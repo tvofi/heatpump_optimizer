@@ -2,7 +2,7 @@
 Metric (one line): probes whose production result contradicts the sentence, per file (one probe = one fact, run on a state the sentence covers).
 Command (from the export root): PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py [--perturb]
 --perturb gives each probe, in memory, the production behaviour (or the caption) its sentence states: every count must fall to 0.
-Expected at baseline: da=28 curve=3 automations=8 index=6 (exact); with --perturb all 0.
+Expected at baseline: da=29 curve=3 automations=8 index=6 (exact); with --perturb all 0.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: box B12 (linux container).
 """
 import os
@@ -163,6 +163,19 @@ def frozen_while_available():
     orig = hybrid_source._freeze_reason
     with sub(hybrid_source, "_freeze_reason", lambda s, r, a, i: orig(s, None if a else r, a, i)):
         return hybrid_source._freeze_reason(True, "hybrid_combi", "manual", None) == "refused_unmodelled"
+@probe("da", "solve_pipeline:SolvePipeline.run_solve", "K1942")
+def lost_prices_raise_the_failure_notice():
+    from unittest.mock import MagicMock
+    from custom_components.heatpump_optimizer import solve_gate, solve_pipeline as sp
+    cls = next(c for c in vars(sp).values() if isinstance(c, type) and "run_solve" in vars(c))
+    failed, reads, effects = [], MagicMock(), MagicMock()
+    reads.stopping.return_value = reads.released.return_value = False; reads.clock.return_value = NOW
+    reads.horizon.return_value.has_min_prices.return_value = False; reads.horizon.return_value.prices = []; reads.horizon.return_value.price_known = []
+    if P: reads.horizon.side_effect = RuntimeError("no prices")
+    effects.failed = failed.append; effects.keep_pace = None
+    with mock.patch.multiple(solve_gate, begin_solve=lambda *a: True, end_solve=lambda *a: None, take_rerun=lambda *a: False, solve_failed=lambda *a: None):
+        asyncio.run(cls(reads=reads, effects=effects).run_solve())
+    return not failed
 @probe("da", "setup_check:outlet_limit", "K2312")
 def every_run_ends_there():
     hw, tank, sup = [0.0], [40.0], [30.0]

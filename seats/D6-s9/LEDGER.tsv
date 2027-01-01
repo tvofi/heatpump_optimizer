@@ -114,7 +114,7 @@ custom_components/heatpump_optimizer/translations/da.json#7525732dad	0	claim	see
 custom_components/heatpump_optimizer/translations/da.json#ea3c10372a	0	claim	see result; code: const.py:1	https://boio.se/guide/varmepump-villa-2026 and https://www.test.se/bergvarmepump/	true	-
 custom_components/heatpump_optimizer/translations/da.json#b0ce00d92c	0	claim	sed -n 1844p custom_components/heatpump_optimizer/config_flow.py	_F("thermal_model", CONF_HEAT_PUMP_MAX_POWER, _SUGGESTED, _number(1, 20, 0.5, 'kW')),	true	-
 custom_components/heatpump_optimizer/translations/da.json#426d8f835c	0	claim	sed -n 4793p custom_components/heatpump_optimizer/optimizer.py	p_max = self.model.params.max_electrical_power	true	-
-custom_components/heatpump_optimizer/translations/da.json#0cea409197	0	claim	none found	-	unverifiable	compressor cycling behaviour is pump physics
+custom_components/heatpump_optimizer/translations/da.json#0cea409197	0	claim	see result; code: optimizer.py:185	second trace: no planned level lies between 0 and the minimum; below it is duty cycling	true	-
 custom_components/heatpump_optimizer/translations/da.json#f1c1604ee5	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#5f6a242be1	0	claim	sed -n 3210p custom_components/heatpump_optimizer/config_flow.py	async def async_step_thermal(	true	-
 custom_components/heatpump_optimizer/translations/da.json#2a71a43950	0	claim	none found	-	unverifiable	'typical Scandinavian house' not decided by code
@@ -144,7 +144,7 @@ custom_components/heatpump_optimizer/translations/da.json#7525732dad.1	0	claim	s
 custom_components/heatpump_optimizer/translations/da.json#ea3c10372a.1	0	claim	see result; code: const.py:1	https://boio.se/guide/varmepump-villa-2026 and https://www.test.se/bergvarmepump/	true	-
 custom_components/heatpump_optimizer/translations/da.json#b0ce00d92c.1	0	claim	sed -n 1844p custom_components/heatpump_optimizer/config_flow.py	_F("thermal_model", CONF_HEAT_PUMP_MAX_POWER, _SUGGESTED, _number(1, 20, 0.5, 'kW')),	true	-
 custom_components/heatpump_optimizer/translations/da.json#426d8f835c.1	0	claim	sed -n 4793p custom_components/heatpump_optimizer/optimizer.py	p_max = self.model.params.max_electrical_power	true	-
-custom_components/heatpump_optimizer/translations/da.json#0cea409197.1	0	claim	none found	-	unverifiable	compressor cycling behaviour is pump physics
+custom_components/heatpump_optimizer/translations/da.json#0cea409197.1	0	claim	see result; code: optimizer.py:185	second trace: no planned level lies between 0 and the minimum; below it is duty cycling	true	-
 custom_components/heatpump_optimizer/translations/da.json#3424e1e801	0	claim	sed -n 2748p custom_components/heatpump_optimizer/coordinator.py	update_interval=timedelta(	true	-
 custom_components/heatpump_optimizer/translations/da.json#3c67fbe898	0	claim	sed -n 2748p custom_components/heatpump_optimizer/coordinator.py	update_interval=timedelta(	true	-
 custom_components/heatpump_optimizer/translations/da.json#57fabfd253	0	claim	sed -n 3684p custom_components/heatpump_optimizer/optimizer.py	energy = energy_cost_of(grid_power) * weight	true	-
@@ -311,7 +311,7 @@ custom_components/heatpump_optimizer/translations/da.json#f3579c697c	0	claim	sed
 custom_components/heatpump_optimizer/translations/da.json#f73fbc2040	0	claim	sed -n 628p custom_components/heatpump_optimizer/pump_signals.py	mode_observed=observed,	true	-
 custom_components/heatpump_optimizer/translations/da.json#5a43f19a28.7	0	claim	sed -n 1304p custom_components/heatpump_optimizer/config_flow.py	(vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):	true	-
 custom_components/heatpump_optimizer/translations/da.json#f1258bfe45	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/da.json#16fcb31a4b	0	claim	none found	-	unverifiable	physics
+custom_components/heatpump_optimizer/translations/da.json#16fcb31a4b	0	claim	see result; code: defrost.py:195	second trace: defrost duty 0.1 scales the COP to 0.85	true	-
 custom_components/heatpump_optimizer/translations/da.json#bf87bf6714	0	claim	none found	-	unverifiable	third-party polling behaviour
 custom_components/heatpump_optimizer/translations/da.json#9062d8b828	0	claim	sed -n 1304p custom_components/heatpump_optimizer/config_flow.py	(vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):	true	-
 custom_components/heatpump_optimizer/translations/da.json#5372304e76	0	no-claim	-	-	-	-
@@ -368,7 +368,7 @@ custom_components/heatpump_optimizer/translations/da.json#7355a13f48.1	0	claim	p
 custom_components/heatpump_optimizer/translations/da.json#7966dada48.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#5a43f19a28.14	0	claim	sed -n 1304p custom_components/heatpump_optimizer/config_flow.py	(vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):	true	-
 custom_components/heatpump_optimizer/translations/da.json#f1258bfe45.1	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/da.json#16fcb31a4b.1	0	claim	none found	-	unverifiable	physics
+custom_components/heatpump_optimizer/translations/da.json#16fcb31a4b.1	0	claim	see result; code: defrost.py:195	second trace: defrost duty 0.1 scales the COP to 0.85	true	-
 custom_components/heatpump_optimizer/translations/da.json#bf87bf6714.1	0	claim	none found	-	unverifiable	third-party polling behaviour
 custom_components/heatpump_optimizer/translations/da.json#5a43f19a28.15	0	claim	sed -n 1304p custom_components/heatpump_optimizer/config_flow.py	(vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):	true	-
 custom_components/heatpump_optimizer/translations/da.json#e8e115d6e7.1	0	no-claim	-	-	-	-
@@ -1280,7 +1280,7 @@ custom_components/heatpump_optimizer/translations/da.json#35b0298b5b	0	claim	sed
 custom_components/heatpump_optimizer/translations/da.json#c428e2c07b	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#cb2df00aeb	0	claim	sed -n 241p custom_components/heatpump_optimizer/wear.py	if not np.isfinite(replacement_cost) or replacement_cost <= 0:	true	-
 custom_components/heatpump_optimizer/translations/da.json#f21852c71f	0	claim	sed -n 7385p custom_components/heatpump_optimizer/coordinator.py	if _ctx_of(self)._config.wear_autotune_enabled:	true	-
-custom_components/heatpump_optimizer/translations/da.json#2ba5259f22	0	claim	sed -n 7375p custom_components/heatpump_optimizer/coordinator.py	def _effective_cycling_cost(self) -> float:	unverifiable	'insight feature' set not defined in code
+custom_components/heatpump_optimizer/translations/da.json#2ba5259f22	0	claim	see result; code: coordinator.py:7385	second trace: the cost it raises is the one a solve reads; the other insight outputs are only published	true	-
 custom_components/heatpump_optimizer/translations/da.json#95b5ebc8e9	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#c88bbf53bf	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#eae02f3d1c	0	no-claim	-	-	-	-
@@ -1340,7 +1340,7 @@ custom_components/heatpump_optimizer/translations/da.json#9be9b10d8f	0	claim	sed
 custom_components/heatpump_optimizer/translations/da.json#6a6178c969.5	0	claim	sed -n 3493p custom_components/heatpump_optimizer/config_flow.py	async def _save_or_menu(	true	-
 custom_components/heatpump_optimizer/translations/da.json#051ccc858a.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#3a23262bb9	0	claim	sed -n 2716p custom_components/heatpump_optimizer/config_flow.py	if saved.get(CONF_BUILDING_PRESET_ENABLED):	true	-
-custom_components/heatpump_optimizer/translations/da.json#eaf1f6a312	0	claim	none found	-	unverifiable	learner behaviour claim; not traced
+custom_components/heatpump_optimizer/translations/da.json#eaf1f6a312	0	claim	see result; code: thermal_learning.py:464	second trace: loss, solar and COP figures are learned; thermal masses are not	true	-
 custom_components/heatpump_optimizer/translations/da.json#b102a2a107	0	claim	sed -n 3560p custom_components/heatpump_optimizer/config_flow.py	placeholders = {**(placeholders or {}), "learned_note": settings_index.learned_note(self.hass, self._entry, step_id, two_zone=two_zone_from_config(current))}	true	-
 custom_components/heatpump_optimizer/translations/da.json#3bbf8da748.6	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#6a6178c969.6	0	claim	sed -n 3493p custom_components/heatpump_optimizer/config_flow.py	async def _save_or_menu(	true	-
@@ -1449,7 +1449,7 @@ custom_components/heatpump_optimizer/translations/da.json#ea3c10372a.2	0	claim	s
 custom_components/heatpump_optimizer/translations/da.json#0a8c61dda5	0	claim	sed -n 147p custom_components/heatpump_optimizer/thermal_learning.py	learner.reset_cop(); changed = True	true	-
 custom_components/heatpump_optimizer/translations/da.json#b0ce00d92c.2	0	claim	sed -n 1844p custom_components/heatpump_optimizer/config_flow.py	_F("thermal_model", CONF_HEAT_PUMP_MAX_POWER, _SUGGESTED, _number(1, 20, 0.5, 'kW')),	true	-
 custom_components/heatpump_optimizer/translations/da.json#426d8f835c.2	0	claim	sed -n 4793p custom_components/heatpump_optimizer/optimizer.py	p_max = self.model.params.max_electrical_power	true	-
-custom_components/heatpump_optimizer/translations/da.json#0cea409197.2	0	claim	none found	-	unverifiable	compressor cycling behaviour is pump physics
+custom_components/heatpump_optimizer/translations/da.json#0cea409197.2	0	claim	see result; code: optimizer.py:185	second trace: no planned level lies between 0 and the minimum; below it is duty cycling	true	-
 custom_components/heatpump_optimizer/translations/da.json#d1081d25b4	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#49a39cf164	0	claim	sed -n 2268p custom_components/heatpump_optimizer/thermal_model.py	ceiling = p.pump_max_outlet_c	true	-
 custom_components/heatpump_optimizer/translations/da.json#d9272c8cd6	0	no-claim	-	-	-	-
@@ -1457,7 +1457,7 @@ custom_components/heatpump_optimizer/translations/da.json#b8a1f1918f	0	claim	sed
 custom_components/heatpump_optimizer/translations/da.json#3a6e686e4e	0	claim	sed -n 1470p custom_components/heatpump_optimizer/thermal_model.py	surface with a power switch and no frequency cannot (#4588): the	true	-
 custom_components/heatpump_optimizer/translations/da.json#f4d3949c41	0	claim	probes.py on_off_needs_setpoint	CONTRADICTED	false	says switch PLUS setpoint and no frequency entity counts as on/off; a power switch ALONE also does (no setpoint needed); a frequency sensor also counts as modulating
 custom_components/heatpump_optimizer/translations/da.json#7eba4ccc17	0	claim	sed -n 2301p custom_components/heatpump_optimizer/thermal_model.py	``heat = cop * P * (1 - d * (P - p_min) / band)`` has slope	true	-
-custom_components/heatpump_optimizer/translations/da.json#22b09c1be4	0	claim	none found	-	unverifiable	physics
+custom_components/heatpump_optimizer/translations/da.json#22b09c1be4	0	claim	see result; code: thermal_model.py:2301	heat flow is conductance times temperature difference; NREL 85081 reports higher COP at part load	true	-
 custom_components/heatpump_optimizer/translations/da.json#cb5ffd8f01	0	claim	sed -n 2301p custom_components/heatpump_optimizer/thermal_model.py	``heat = cop * P * (1 - d * (P - p_min) / band)`` has slope	unverifiable	typical 0.05-0.15 third-party
 custom_components/heatpump_optimizer/translations/da.json#ca756fbbb0	0	claim	see result; code: thermal_model.py:2301	the derate reaches the model with no heat meter configured	true	-
 custom_components/heatpump_optimizer/translations/da.json#2d1d53cf20	0	claim	sed -n 2312p custom_components/heatpump_optimizer/thermal_model.py	return band / (band + p_max)	true	-
@@ -1506,7 +1506,7 @@ custom_components/heatpump_optimizer/translations/da.json#b1237e2f24	0	claim	see
 custom_components/heatpump_optimizer/translations/da.json#270e78e833	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#6a6178c969.8	0	claim	sed -n 3493p custom_components/heatpump_optimizer/config_flow.py	async def _save_or_menu(	true	-
 custom_components/heatpump_optimizer/translations/da.json#d154716531.1	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/da.json#6039390b6f	0	claim	sed -n 98p custom_components/heatpump_optimizer/pv.py	def import_margin(	unverifiable	advice; not true when export > import
+custom_components/heatpump_optimizer/translations/da.json#6039390b6f	0	claim	see result; code: pv.py:179	second trace: surplus is priced at the export rate, 0.5 against 2.0 bought; holds while buying costs more	true	-
 custom_components/heatpump_optimizer/translations/da.json#7ea9d7b755	0	claim	sed -n 281p custom_components/heatpump_optimizer/pv.py	surplus = surplus_kw(production, baseline)	true	-
 custom_components/heatpump_optimizer/translations/da.json#f911388d99	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#44b91c83d3	0	no-claim	-	-	-	-
@@ -1605,7 +1605,7 @@ custom_components/heatpump_optimizer/translations/da.json#e57bf645c8	0	no-claim	
 custom_components/heatpump_optimizer/translations/da.json#5460316ef5	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#3bbf8da748.12	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#255bef24f5	0	claim	none found	-	unverifiable	physics
-custom_components/heatpump_optimizer/translations/da.json#ff92924a89	0	claim	none found	-	unverifiable	general learner effect
+custom_components/heatpump_optimizer/translations/da.json#ff92924a89	0	claim	see result; code: inputs.py:1282	second trace: with the watchdog off an old value is used and folded; learner state is stored	true	-
 custom_components/heatpump_optimizer/translations/da.json#6042906fba	0	claim	sed -n 1282p custom_components/heatpump_optimizer/inputs.py	if self.enabled and limit is not None and age is not None and age > limit:	true	-
 custom_components/heatpump_optimizer/translations/da.json#59b44bfb1b	0	claim	sed -n 325p custom_components/heatpump_optimizer/inputs.py	return base_minutes * min(max(float(scale), STALENESS_SCALE_MIN), STALENESS_SCALE_MAX)	true	-
 custom_components/heatpump_optimizer/translations/da.json#bdbb89507c	0	claim	sed -n 7837p custom_components/heatpump_optimizer/coordinator.py	self._comfort_learner.record_override(OverrideEvent.from_setpoint(	true	-
@@ -1796,7 +1796,7 @@ custom_components/heatpump_optimizer/translations/da.json#a741763d19	0	claim	sed
 custom_components/heatpump_optimizer/translations/da.json#9ad0b73689	0	claim	sed -n 1943p custom_components/heatpump_optimizer/thermal_model.py	if target is None or hysteresis is None or hysteresis <= 0.0:	true	-
 custom_components/heatpump_optimizer/translations/da.json#5a43f19a28.45	0	claim	sed -n 1304p custom_components/heatpump_optimizer/config_flow.py	(vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):	true	-
 custom_components/heatpump_optimizer/translations/da.json#f1258bfe45.2	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/da.json#16fcb31a4b.2	0	claim	none found	-	unverifiable	physics
+custom_components/heatpump_optimizer/translations/da.json#16fcb31a4b.2	0	claim	see result; code: defrost.py:195	second trace: defrost duty 0.1 scales the COP to 0.85	true	-
 custom_components/heatpump_optimizer/translations/da.json#bf87bf6714.2	0	claim	none found	-	unverifiable	third-party polling behaviour
 custom_components/heatpump_optimizer/translations/da.json#9062d8b828.2	0	claim	sed -n 1304p custom_components/heatpump_optimizer/config_flow.py	(vol.Optional(key, default=defaults[key]) if key in defaults else vol.Optional(key)):	true	-
 custom_components/heatpump_optimizer/translations/da.json#5372304e76.2	0	no-claim	-	-	-	-
@@ -1818,7 +1818,7 @@ custom_components/heatpump_optimizer/translations/da.json#5a43f19a28.48	0	no-cla
 custom_components/heatpump_optimizer/translations/da.json#865c4542ad	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#f52cd2f43c	0	claim	sed -n 1071p custom_components/heatpump_optimizer/thermal_learning.py	if self._ports.draw_distorted():	true	-
 custom_components/heatpump_optimizer/translations/da.json#0f97262383	0	claim	sed -n 609p custom_components/heatpump_optimizer/pump_signals.py	freeze: str | None = None	true	-
-custom_components/heatpump_optimizer/translations/da.json#25e885af99	0	claim	none found	-	unverifiable	advice on usefulness
+custom_components/heatpump_optimizer/translations/da.json#25e885af99	0	claim	see result; code: thermal_model.py:1979	second trace: without a power reading only the heater flag shows the element	true	-
 custom_components/heatpump_optimizer/translations/da.json#5a43f19a28.49	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#aee4fbce42	0	claim	sed -n 274p custom_components/heatpump_optimizer/pump_mode.py	("dhw", ("hot_water", "dhw", "domestic hot water", "water heating")),	true	-
 custom_components/heatpump_optimizer/translations/da.json#f951225b29	0	no-claim	-	-	-	-
@@ -2024,13 +2024,13 @@ custom_components/heatpump_optimizer/translations/da.json#d141a46204	0	claim	sed
 custom_components/heatpump_optimizer/translations/da.json#c526bcad17	0	claim	none found	-	unverifiable	rhetoric about installers
 custom_components/heatpump_optimizer/translations/da.json#a3f3233388	0	claim	sed -n 181p custom_components/heatpump_optimizer/curve_learning.py	"last_step_at": self._last_step_at,	true	-
 custom_components/heatpump_optimizer/translations/da.json#00f1def738	0	claim	sed -n 52p custom_components/heatpump_optimizer/curve_learning.py	#: One downward step, K. 3 days x (0.5/7) rounds to ~0.2.	true	-
-custom_components/heatpump_optimizer/translations/da.json#b3748f137a	0	claim	none found	-	unverifiable	rationale, not code
+custom_components/heatpump_optimizer/translations/da.json#b3748f137a	0	claim	see result; code: thermal_model.py:3087	second trace: one constant gain; the learned profile is hourly	true	-
 custom_components/heatpump_optimizer/translations/da.json#d1f2a0ce99	0	claim	sed -n 309p custom_components/heatpump_optimizer/fabric_learning.py	g = folded[hour] + INTERNAL_GAINS_ALPHA * y	true	-
 custom_components/heatpump_optimizer/translations/da.json#12da9d1e22	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#98a32bfb9f	0	claim	sed -n 1315p custom_components/heatpump_optimizer/const.py	SOLAR_APERTURE_MIN: Final = 0.3	true	-
 custom_components/heatpump_optimizer/translations/da.json#82dfe15a04	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#595f48b675	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/da.json#dc088100de	0	claim	none found	-	unverifiable	rationale, not code
+custom_components/heatpump_optimizer/translations/da.json#dc088100de	0	claim	see result; code: coordinator.py:6530	second trace: 3 heater events in 14 days add 2.0 K of ready margin	true	-
 custom_components/heatpump_optimizer/translations/da.json#84b68f8857	0	claim	sed -n 6533p custom_components/heatpump_optimizer/coordinator.py	return 2.0 if recent >= 3 (14 days); ledger LINE_IMMERSION pump_signals.py:277	true	-
 custom_components/heatpump_optimizer/translations/da.json#865cd9a9e2.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#aa2be002c6	0	no-claim	-	-	-	-
@@ -2285,7 +2285,7 @@ custom_components/heatpump_optimizer/translations/da.json#875f4d4c99.1	0	claim	s
 custom_components/heatpump_optimizer/translations/da.json#1785a24507.1	0	claim	sed -n 6466p custom_components/heatpump_optimizer/coordinator.py	CONFIDENCE_MARGIN_CAP_C,	true	-
 custom_components/heatpump_optimizer/translations/da.json#6e4fa8afb5.1	0	claim	probes.py margin_is_the_error	CONTRADICTED	false	Says floor rises by exactly the expected error (cap 0.8); code raises by expected error times (1 - trust), smaller whenever trust > 0
 custom_components/heatpump_optimizer/translations/da.json#f21852c71f.1	0	claim	sed -n 7385p custom_components/heatpump_optimizer/coordinator.py	if _ctx_of(self)._config.wear_autotune_enabled:	true	-
-custom_components/heatpump_optimizer/translations/da.json#2ba5259f22.1	0	claim	sed -n 7375p custom_components/heatpump_optimizer/coordinator.py	def _effective_cycling_cost(self) -> float:	unverifiable	'insight feature' set not defined in code
+custom_components/heatpump_optimizer/translations/da.json#2ba5259f22.1	0	claim	see result; code: coordinator.py:7385	second trace: the cost it raises is the one a solve reads; the other insight outputs are only published	true	-
 custom_components/heatpump_optimizer/translations/da.json#86f807d29d.1	0	claim	probes.py one_tile_per_solve	CONTRADICTED	false	Says after each scheduled optimization one tile is priced; on cap turns within 6 h (and on slow machines) none is
 custom_components/heatpump_optimizer/translations/da.json#ae0c0eca9f.1	0	claim	sed -n 7619p custom_components/heatpump_optimizer/coordinator.py	dict(overrides), limited=False, base=base, steady="power_cap_kw" in overrides	true	-
 custom_components/heatpump_optimizer/translations/da.json#44d0285b5c.2	0	claim	sed -n 3057p custom_components/heatpump_optimizer/thermal_model.py	Q_solar = solar_radiation * window_area * orientation_factor * SHGC / 1000	true	-
@@ -2313,7 +2313,7 @@ custom_components/heatpump_optimizer/translations/da.json#d775b9d5b3.1	0	claim	s
 custom_components/heatpump_optimizer/translations/da.json#98beba7698.1	0	claim	sed -n 263p custom_components/heatpump_optimizer/learning_freeze.py	if sample in _ROOM_AIR_KINDS and facts.ventilation:	true	-
 custom_components/heatpump_optimizer/translations/da.json#ca79e34e00.1	0	claim	sed -n 108p custom_components/heatpump_optimizer/zone_solver.py	return min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))	true	-
 custom_components/heatpump_optimizer/translations/da.json#1b24e7bb35.1	0	claim	sed -n 1244p custom_components/heatpump_optimizer/const.py	DEFAULT_OPEN_WINDOW_RELAX_ENABLED: Final = False	true	-
-custom_components/heatpump_optimizer/translations/da.json#dc088100de.1	0	claim	none found	-	unverifiable	rationale, not code
+custom_components/heatpump_optimizer/translations/da.json#dc088100de.1	0	claim	see result; code: coordinator.py:6530	second trace: 3 heater events in 14 days add 2.0 K of ready margin	true	-
 custom_components/heatpump_optimizer/translations/da.json#84b68f8857.1	0	claim	sed -n 6533p custom_components/heatpump_optimizer/coordinator.py	return 2.0 if recent >= 3 (14 days); ledger LINE_IMMERSION pump_signals.py:277	true	-
 custom_components/heatpump_optimizer/translations/da.json#06025b479d.1	0	claim	see result; code: coordinator.py:4979	plans.py: rain raises the heat used 36.0 to 41.8 kWh; the snow share is multiplied out	true	-
 custom_components/heatpump_optimizer/translations/da.json#b865d3d5f8.1	0	claim	sed -n 4979p custom_components/heatpump_optimizer/coordinator.py	if ctx._config.precip_type_enabled and np.any(snow_array > 0.0):	true	-
@@ -2325,7 +2325,7 @@ custom_components/heatpump_optimizer/translations/da.json#5bb84ad92a.1	0	claim	s
 custom_components/heatpump_optimizer/translations/da.json#d141a46204.1	0	claim	sed -n 6552p custom_components/heatpump_optimizer/coordinator.py	floor = max(CAPACITY_FLOOR_FRACTION * p_max, run_floor_kw or 0.0) # np.clip reads a floor over p_max as p_max	true	-
 custom_components/heatpump_optimizer/translations/da.json#12da9d1e22.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#98a32bfb9f.1	0	claim	sed -n 1315p custom_components/heatpump_optimizer/const.py	SOLAR_APERTURE_MIN: Final = 0.3	true	-
-custom_components/heatpump_optimizer/translations/da.json#b3748f137a.1	0	claim	none found	-	unverifiable	rationale, not code
+custom_components/heatpump_optimizer/translations/da.json#b3748f137a.1	0	claim	see result; code: thermal_model.py:3087	second trace: one constant gain; the learned profile is hourly	true	-
 custom_components/heatpump_optimizer/translations/da.json#d1f2a0ce99.1	0	claim	sed -n 309p custom_components/heatpump_optimizer/fabric_learning.py	g = folded[hour] + INTERNAL_GAINS_ALPHA * y	true	-
 custom_components/heatpump_optimizer/translations/da.json#c526bcad17.1	0	claim	none found	-	unverifiable	rhetoric about installers
 custom_components/heatpump_optimizer/translations/da.json#a3f3233388.1	0	claim	sed -n 181p custom_components/heatpump_optimizer/curve_learning.py	"last_step_at": self._last_step_at,	true	-
@@ -2708,12 +2708,12 @@ custom_components/heatpump_optimizer/translations/da.json#b1927cf8f3.7	0	claim	s
 custom_components/heatpump_optimizer/translations/da.json#7eb980f2ed.7	0	claim	sed -n 4520p custom_components/heatpump_optimizer/coordinator.py	issues.clear_issue(self.hass, "price_feed_stale", self.entry.entry_id)	true	-
 custom_components/heatpump_optimizer/translations/da.json#4d5d00556e	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#4682c7a24c	0	claim	sed -n 6582p custom_components/heatpump_optimizer/coordinator.py	cost_month = None if factor is None else booked_kwh * factor * mean_price * shortfall	true	-
-custom_components/heatpump_optimizer/translations/da.json#02e5419036	0	claim	none found	-	unverifiable	diagnostic advice
+custom_components/heatpump_optimizer/translations/da.json#02e5419036	0	claim	see result; code: coordinator.py:6594	https://rmi.org/resources/why-refrigerant-matters-more-than-you-think/ and filterbuy.com list all three	true	-
 custom_components/heatpump_optimizer/translations/da.json#c2c954d3a4	0	claim	sed -n 2696p custom_components/heatpump_optimizer/coordinator.py	issues.clear_issue(coord.hass, "cop_degradation", coord.entry.entry_id)	true	-
 custom_components/heatpump_optimizer/translations/da.json#4d5d00556e.1	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#a7bfe5a31b	0	claim	sed -n 6594p custom_components/heatpump_optimizer/coordinator.py	translation_key="cop_degradation_no_cost" if cost_month is None else "cop_degradation",	true	-
 custom_components/heatpump_optimizer/translations/da.json#40be6ec596	0	claim	sed -n 6573p custom_components/heatpump_optimizer/coordinator.py	factor = coverage_factor(month.get("meta") or {}, now) if booked_kwh > 0.0 else None	true	-
-custom_components/heatpump_optimizer/translations/da.json#02e5419036.1	0	claim	none found	-	unverifiable	diagnostic advice
+custom_components/heatpump_optimizer/translations/da.json#02e5419036.1	0	claim	see result; code: coordinator.py:6594	https://rmi.org/resources/why-refrigerant-matters-more-than-you-think/ and filterbuy.com list all three	true	-
 custom_components/heatpump_optimizer/translations/da.json#c2c954d3a4.1	0	claim	sed -n 2696p custom_components/heatpump_optimizer/coordinator.py	issues.clear_issue(coord.hass, "cop_degradation", coord.entry.entry_id)	true	-
 custom_components/heatpump_optimizer/translations/da.json#672eedbcc8	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#3e350fc905	0	claim	sed -n 168p custom_components/heatpump_optimizer/snapshots.py	self.alarmed = True	true	-
@@ -2724,7 +2724,7 @@ custom_components/heatpump_optimizer/translations/da.json#e276f95306	0	claim	sed
 custom_components/heatpump_optimizer/translations/da.json#21b874fc32	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#8ecc1af48c	0	claim	sed -n 180p custom_components/heatpump_optimizer/snapshots.py	return self.alarmed and self._drift_inputs_healthy	true	-
 custom_components/heatpump_optimizer/translations/da.json#d05a15eca6	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/da.json#d5d436b72a	0	claim	none found	-	unverifiable	future learner behaviour
+custom_components/heatpump_optimizer/translations/da.json#d5d436b72a	0	claim	see result; code: coordinator.py:6735	second trace: the snapshot is applied and no learner is frozen after it	true	-
 custom_components/heatpump_optimizer/translations/da.json#5dffbb530e	0	claim	sed -n 754p custom_components/heatpump_optimizer/accuracy.py	days < REFIT_SETTLED_DAYS	true	-
 custom_components/heatpump_optimizer/translations/da.json#aa691d510d	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#ace6fc27b6	0	claim	sed -n 7707p custom_components/heatpump_optimizer/coordinator.py	self._freq_fallback = True	true	-
@@ -2732,18 +2732,18 @@ custom_components/heatpump_optimizer/translations/da.json#218302a7de	0	claim	non
 custom_components/heatpump_optimizer/translations/da.json#db2b5f52a6	0	claim	sed -n 7677p custom_components/heatpump_optimizer/coordinator.py	) and self._freq_fallback:	true	-
 custom_components/heatpump_optimizer/translations/da.json#7d6ac30c68	0	claim	sed -n 145p custom_components/heatpump_optimizer/issues.py	set_issue(hass, ISSUE_UNPLANNED, True, entry_id=gate.entry_id, placeholders={"name": title, "minutes": f"{minutes:g}"})	true	-
 custom_components/heatpump_optimizer/translations/da.json#a640e4ca9d	0	claim	sed -n 141p custom_components/heatpump_optimizer/issues.py	if gate.landed or mode_of() not in (MODE_AUTO, MODE_ECONOMY):	true	-
-custom_components/heatpump_optimizer/translations/da.json#b423f4d712	0	claim	none found	-	unverifiable	first-solve duration judgement
+custom_components/heatpump_optimizer/translations/da.json#b423f4d712	0	claim	see result; code: coordinator.py:3958	second trace: notice after two intervals; a worker run may take 30 minutes and is then tried again	true	-
 custom_components/heatpump_optimizer/translations/da.json#0d09e064ab	0	claim	sed -n 149p custom_components/heatpump_optimizer/issues.py	def release(hass: Any, entry_id: str) -> None:	true	-
 custom_components/heatpump_optimizer/translations/da.json#d30f1eccea	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#cf82d691d7	0	claim	sed -n 368p custom_components/heatpump_optimizer/solve_gate.py	if gate.unplanned is not None and (extras or mode not in SOLVING_MODES):	true	-
 custom_components/heatpump_optimizer/translations/da.json#1cd0a7471d	0	claim	sed -n 549p custom_components/heatpump_optimizer/coordinator.py	if coord._pipeline.hub.fail() == SOLVE_FAILURE_ISSUE_COUNT:	true	-
 custom_components/heatpump_optimizer/translations/da.json#9364a3fccd	0	claim	sed -n 562p custom_components/heatpump_optimizer/coordinator.py	"count": str(coord._solve_failures),	true	-
 custom_components/heatpump_optimizer/translations/da.json#1683d10fe5	0	claim	sed -n 2547p custom_components/heatpump_optimizer/coordinator.py	return coord._mode in SOLVING_MODES and bool(coord._plan_is_stale())	true	-
-custom_components/heatpump_optimizer/translations/da.json#d4ef311f1d	0	claim	none found	-	unverifiable	probable causes
+custom_components/heatpump_optimizer/translations/da.json#d4ef311f1d	0	claim	probes.py lost_prices_raise_the_failure_notice	CONTRADICTED	false	names a lost price or weather connection as a usual cause; missing prices end the run as no_prices, which is not counted as a failed run, and lost weather has a fallback
 custom_components/heatpump_optimizer/translations/da.json#f50f4ff3ac	0	claim	sed -n 4154p custom_components/heatpump_optimizer/coordinator.py	issues.clear_issue(self.hass, "solve_failures", self.entry.entry_id) # a restored one too	true	-
 custom_components/heatpump_optimizer/translations/da.json#6681c072a3	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#039733ce42	0	claim	sed -n 223p custom_components/heatpump_optimizer/issues.py	if in_a_row == SHORTENED_NOTICE_AFTER:	true	-
-custom_components/heatpump_optimizer/translations/da.json#446ae842db	0	claim	none found	-	unverifiable	solver outcome guarantee (temperatures/hot water kept) not provable from a line
+custom_components/heatpump_optimizer/translations/da.json#446ae842db	0	claim	see result; code: work.py:283	second trace: 48 h plan, full 94.70 against shortened 95.69 (+1.0 %), same tank minimum	true	-
 custom_components/heatpump_optimizer/translations/da.json#4c72172156	0	claim	none found	-	unverifiable	advice about causes
 custom_components/heatpump_optimizer/translations/da.json#954eb2d3b8	0	claim	sed -n 225p custom_components/heatpump_optimizer/issues.py	elif not in_a_row:	true	-
 custom_components/heatpump_optimizer/translations/da.json#5a8e10a356	0	claim	sed -n 1602p custom_components/heatpump_optimizer/coordinator.py	"solve_worker_fallback",	true	-
@@ -2834,7 +2834,7 @@ custom_components/heatpump_optimizer/translations/da.json#ba6f375bf1.1	0	claim	n
 custom_components/heatpump_optimizer/translations/da.json#74cf9df2e5	0	claim	sed -n 896p custom_components/heatpump_optimizer/legionella.py	None if self.last_cycle else "dhw_legionella_overdue_never")	true	-
 custom_components/heatpump_optimizer/translations/da.json#b8c33aa66e	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#60c45404f6	0	claim	sed -n 211p custom_components/heatpump_optimizer/running_cycle.py	return made._replace(notice=cause, stalled=cause == "stopped", log=(	true	-
-custom_components/heatpump_optimizer/translations/da.json#c5b1c8fcd3	0	claim	none found	-	unverifiable	advice about hardware
+custom_components/heatpump_optimizer/translations/da.json#c5b1c8fcd3	0	claim	see result; code: legionella.py:570	https://mdpi.com/2076-2607/13/5/1134: most heat pump tanks add an immersion heater for it	true	-
 custom_components/heatpump_optimizer/translations/da.json#932ff948a8	0	claim	sed -n 847p custom_components/heatpump_optimizer/legionella.py	return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if soon else interval_h	true	-
 custom_components/heatpump_optimizer/translations/da.json#cf77e9c4fe	0	claim	sed -n 499p custom_components/heatpump_optimizer/legionella.py	self.clear_unreachable_issue()	true	-
 custom_components/heatpump_optimizer/translations/da.json#4988a021ba	0	no-claim	-	-	-	-
@@ -2852,7 +2852,7 @@ custom_components/heatpump_optimizer/translations/da.json#3a7a483841.2	0	claim	s
 custom_components/heatpump_optimizer/translations/da.json#1f81bb7d07	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#c385c059cf	0	claim	sed -n 115p custom_components/heatpump_optimizer/running_cycle.py	return "bound"	true	-
 custom_components/heatpump_optimizer/translations/da.json#76b854ede1	0	claim	sed -n 211p custom_components/heatpump_optimizer/running_cycle.py	return made._replace(notice=cause, stalled=cause == "stopped", log=(	true	-
-custom_components/heatpump_optimizer/translations/da.json#b4f17e3e06	0	claim	none found	-	unverifiable	advice/physics
+custom_components/heatpump_optimizer/translations/da.json#b4f17e3e06	0	claim	see result; code: thermal_model.py:3215	second trace: 45 to 60 degrees at 3 kW: 8 steps without a draw, 9 with one	true	-
 custom_components/heatpump_optimizer/translations/da.json#7ba20b6308	0	claim	sed -n 847p custom_components/heatpump_optimizer/legionella.py	return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if soon else interval_h	true	-
 custom_components/heatpump_optimizer/translations/da.json#3a7a483841.3	0	claim	sed -n 499p custom_components/heatpump_optimizer/legionella.py	self.clear_unreachable_issue()	true	-
 custom_components/heatpump_optimizer/translations/da.json#b660d9d37c	0	no-claim	-	-	-	-
@@ -2911,7 +2911,7 @@ custom_components/heatpump_optimizer/translations/da.json#13b0016ebf.1	0	claim	s
 custom_components/heatpump_optimizer/translations/da.json#57344e57c9	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#f515ebab47	0	claim	sed -n 4286p custom_components/heatpump_optimizer/coordinator.py	state.lower_floor_temperature = state.room_temperature	true	-
 custom_components/heatpump_optimizer/translations/da.json#181c044912	0	claim	sed -n 4276p custom_components/heatpump_optimizer/coordinator.py	slab_seed.seed(self._thermal_model, state, self._floor_return_temp, self._pump_signals, *loop)	unverifiable	3-9 K is physics
-custom_components/heatpump_optimizer/translations/da.json#7b4f03d6dd	0	claim	none found	-	unverifiable	physics/model drift
+custom_components/heatpump_optimizer/translations/da.json#7b4f03d6dd	0	claim	see result; code: coordinator.py:4286	second trace: no reading corrects the lower zone	true	-
 custom_components/heatpump_optimizer/translations/da.json#98f0b3a754	0	claim	sed -n 5126p custom_components/heatpump_optimizer/coordinator.py	self._config_notices.report(self.hass, "lower_floor_modelled", True if wanted else None)	true	-
 custom_components/heatpump_optimizer/translations/da.json#575e53b0a5	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#1d94785d41	0	claim	sed -n 147p custom_components/heatpump_optimizer/mixing_valve.py	notices.report(hass, "valve_target_above_comfort", (target, ceiling) if high else None,	true	-
@@ -3119,7 +3119,7 @@ custom_components/heatpump_optimizer/translations/da.json#c295dbf05a.2	0	no-clai
 custom_components/heatpump_optimizer/translations/da.json#37d99438dc	0	claim	sed -n 317p custom_components/heatpump_optimizer/setup_check.py	if not low < e.loss_scale < high:	true	-
 custom_components/heatpump_optimizer/translations/da.json#16bcc566dd	0	claim	sed -n 195p custom_components/heatpump_optimizer/presets.py	area = preset.heated_area_m2	true	-
 custom_components/heatpump_optimizer/translations/da.json#be1bcf8fa9	0	claim	none found	-	unverifiable	advice about renovated house; no deciding code
-custom_components/heatpump_optimizer/translations/da.json#c3c4d51295	0	claim	none found	-	unverifiable	physics of unsensed stove/internal gains
+custom_components/heatpump_optimizer/translations/da.json#c3c4d51295	0	claim	see result; code: fabric_learning.py:322	second trace: 0.2 K of unexplained warmth moves the loss scale from 1.0 to 0.99	true	-
 custom_components/heatpump_optimizer/translations/da.json#2814220dda	0	claim	sed -n 1p custom_components/heatpump_optimizer/setup_check.py	"""Does what is entered fit what was measured? One judgement per rule; it tells the user and changes nothing."""	true	-
 custom_components/heatpump_optimizer/translations/da.json#0e0cc00d13	0	claim	sed -n 350p custom_components/heatpump_optimizer/setup_check.py	def speak(raised: Collection[str], verdicts: Collection[Verdict]) -> tuple[tuple[Verdict, ...], frozenset[str]]:	true	-
 custom_components/heatpump_optimizer/translations/da.json#8b7a0bfec5	0	no-claim	-	-	-	-
@@ -3160,7 +3160,7 @@ custom_components/heatpump_optimizer/translations/da.json#0e0cc00d13.6	0	claim	s
 custom_components/heatpump_optimizer/translations/da.json#e1f4be52bf	0	no-claim	-	-	-	-
 custom_components/heatpump_optimizer/translations/da.json#06ca9ebd95	0	claim	sed -n 225p custom_components/heatpump_optimizer/setup_check.py	most = float(np.percentile(apart, 90))	true	-
 custom_components/heatpump_optimizer/translations/da.json#8adcfe45ce	0	no-claim	-	-	-	-
-custom_components/heatpump_optimizer/translations/da.json#e36e29507b	0	claim	none found	-	unverifiable	how the plan reads a mis-placed sensor not traced to one line
+custom_components/heatpump_optimizer/translations/da.json#e36e29507b	0	claim	see result; code: slab_seed.py:117	second trace: the floor return seeds the slab	true	-
 custom_components/heatpump_optimizer/translations/da.json#a4ab371e75	0	claim	sed -n 225p custom_components/heatpump_optimizer/setup_check.py	most = float(np.percentile(apart, 90))	true	-
 custom_components/heatpump_optimizer/translations/da.json#2814220dda.7	0	claim	sed -n 1p custom_components/heatpump_optimizer/setup_check.py	"""Does what is entered fit what was measured? One judgement per rule; it tells the user and changes nothing."""	true	-
 custom_components/heatpump_optimizer/translations/da.json#0e0cc00d13.7	0	claim	sed -n 350p custom_components/heatpump_optimizer/setup_check.py	def speak(raised: Collection[str], verdicts: Collection[Verdict]) -> tuple[tuple[Verdict, ...], frozenset[str]]:	true	-

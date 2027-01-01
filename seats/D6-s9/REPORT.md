@@ -8,20 +8,20 @@ Every unit the enumerator prints is a row of `LEDGER.tsv`. Helper agents located
 
 | file | no claim | true | false | unverifiable |
 |---|---|---|---|---|
-| custom_components/heatpump_optimizer/translations/da.json | 1476 | 2127 | 53 | 99 |
+| custom_components/heatpump_optimizer/translations/da.json | 1476 | 2154 | 54 | 71 |
 | docs/heat-curve.md | 13 | 125 | 4 | 31 |
 | docs/automations.md | 8 | 41 | 8 | 0 |
 | docs/index.html | 99 | 92 | 9 | 8 |
 
 ## Findings
 
-### D6-s9-01 (low): da.json: 42 distinct statements contradict the code or name a label that is not shown
+### D6-s9-01 (low): da.json: 43 distinct statements contradict the code or name a label that is not shown
 
 Danish UI text states facts production contradicts: for example, a combi tank's hot-water probe earns a fire credit without a buffer probe, the disinfection switch write is retried at every update, and a power switch needs a set-point to count as on/off.
 
 Most sentences translate an English source that is wrong in the same way; others are Danish only: 'fjerne posten' for unload, 'målt gennemstrømning' for a power meter, and five captions no Danish field carries. Two call 0.6 typical of modern triple glazing, where the same file gives 0.3 for triple low-emission glass.
 
-`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py`: 28 contradicted facts (da_contradicted); 53 ledger rows false; with `--perturb` 0. Fix: Correct the sentences in en.json/strings.json and every translation; for the Danish-only ones, da.json. Resembles D6-s9-01 of the earlier record; its fact list was not available to this seat, so a fixer should merge the two.
+`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py`: 29 contradicted facts (da_contradicted); 54 ledger rows false; with `--perturb` 0. Fix: Correct the sentences in en.json/strings.json and every translation; for the Danish-only ones, da.json. Resembles D6-s9-01 of the earlier record; its fact list was not available to this seat, so a fixer should merge the two.
 
 | unit | probe or line | what differs |
 |---|---|---|
@@ -55,6 +55,7 @@ Most sentences translate an English source that is wrong in the same way; others
 |  options.step.modbus_prefill.data_description.prefill_offer (K1619, 1 unit) | wizard_unchanged_while_off | Says setup wizard unchanged while switch off (off by default); the recommended Quick setup path shows the device pre-fill page first whatever CONF_PREFILL_OFFER says. Default False and stored parts hold (const.py:640) |
 |  options.error.freq_control_needs_modulating (K1654, 1 unit) | named | EN names field "Compressor runs below min power"; DA drops the field name (DA caption "Kompressoren kører under min. effekt"); "husets og varmesystemets indstillinger" matches no page title (page is "Termisk model (ekspert)") |
 |  selector.setup_check_reason.options.duty_not_known (K1843, 1 unit) | named | DA says "sensoren for den igangværende opgave"; field caption in da.json is "Igangværende drift" (heat_pump_duty_entity); EN matches its caption "Duty under way" |
+|  issues.solve_failures.description (K1942, 1 unit) | probe:lost_prices_raise_the_failure_notice | names a lost price or weather connection as a usual cause; missing prices end the run as no_prices, which is not counted as a failed run, and lost weather has a fallback |
 |  issues.dhw_disinfection_write_failed.description (K2002, 1 unit) | notice_means_ha_refused | says HA refused the call; notice also raised when the call succeeds but the switch does not read back the commanded state (and for failed turn_off) |
 |  issues.dhw_disinfection_write_failed.description (K2003, 1 unit) | retried_every_update | says write retried on every update; ON is written at most twice per boost (only OFF retried every cycle) |
 |  issues.dhw_legionella_overdue.description (K2017, 1 unit) | every_short_try_waits | says retried ~a day after each short try (or a whole interval where tank stopped warming) and a separate notice says what ended it; cut-off tries get no retry wait, outlet/store limit also waits a whole interval (running_cycle.py:207 stalled=True), and many closes raise no notice (peak None, reached-but-unconfirmed, by hand) |
@@ -136,7 +137,7 @@ Set aside: Flags read and set aside as holding on a fair reading (rows true): K0
 ## Not finished
 
 - D6.M1: Redispatched items naming files outside the four of this seat were not measured: other seats hold them.
-- D6.M2: 138 claim units stay undecided: advice, building physics, third-party devices, field readings. Each is named in not_reached with its obstacle.
+- D6.M2: 110 claim units stay undecided: advice, building physics, third-party devices, field readings. Each is named in not_reached with its obstacle.
 - D6.M2: True rows were decided by reading the deciding line, located by helper agents, not by running it; the seat compared a random 45 of 1900 distinct ones with their quoted code, and judged every flagged one.
 - D6.M2: Nine false facts rest on the anchored line alone: K0558, K0579, K0681, K0996, K2435, K2862, heat-curve.md#ac95fe41b9, index.html#0e3cd01030, index.html#f324b2e0e0.
 - D6.M2: host blocked (my.home-assistant.io, buymeacoffee.com): the HEAD check of each external link to these hosts. The orchestrator note reports my.home-assistant.io 200. It names buymeacoffee.com/rpgshcwb2tpn; the page links /rpgshcwb2tp, which stays unread.
@@ -161,4 +162,5 @@ docs/index.html, docs/heat-curve.md, docs/automations.md and the live Pages site
 - `dev/audit/rounds/round13/D6/s9/live.sh`
 - `dev/audit/rounds/round13/D6/s9/nav.sh`
 - `dev/audit/rounds/round13/D6/s9/plans.py`
+- `dev/audit/rounds/round13/D6/s9/night.py`
 - `dev/audit/rounds/round13/D6/s9/make_ledger.py`
