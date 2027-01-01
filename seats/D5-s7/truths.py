@@ -247,7 +247,7 @@ NULL = [
 norm = lambda s: " ".join(re.sub(r"(?m)^\s*#+ ?", " ", s).split())
 # A unit that opens with `# 201 ...` is matched on its raw text as well, so the marker can be part of the phrase.
 units = {d: [(u, l, norm(t) + "\n" + " ".join(t.split())) for u, l, _k, t in units_of(F, src, d)] for d in ("D5", "D6")}
-res, n_bad, missing, errors = [], {"D5": 0, "D6": 0}, 0, 0
+res, n_bad, missing, errors = [], {"D5": set(), "D6": set()}, 0, 0
 for kind, phrase, run in ROWS:
     want = " ".join(phrase.split())
     hit = [] if "--corrected" in sys.argv else [(u, l) for u, l, t in units[kind] if want in t]
@@ -257,14 +257,16 @@ for kind, phrase, run in ROWS:
     except Exception as e:  # a broken check is reported, never counted
         bad, why, errors = None, f"ERROR {type(e).__name__}: {e}", errors + 1
     false = bool(hit) and bad is True
-    n_bad[kind] += false
-    res.append({"dim": kind, "units": [u for u, _ in hit], "line": hit[0][1] if hit else 0, "phrase": phrase, "false": false, "why": why})
+    n_bad[kind] |= {u for u, _ in hit[:1]} if false else set()
+    res.append({"dim": kind, "units": [u for u, _ in hit[:1]], "line": hit[0][1] if hit else 0, "phrase": phrase, "false": false, "why": why})
+    if len({u for u, _ in hit}) > 1:
+        print(f"AMBIGUOUS {phrase!r} is in units at {[l for _, l in hit]}")
     print(f"{'FALSE' if false else 'hold '} {hit[0][1] if hit else '-':>6} {phrase[:70]!r} :: {why}"[:230])
 (out / "truths.json").write_text(json.dumps(res, indent=1))
 null_bad = sum(bool(run()[0]) for _k, _p, run in NULL)
-print(f"RESULT candidates={len(ROWS)} units")
-print(f"RESULT contradicted_comments={n_bad['D5']} units")
-print(f"RESULT contradicted_strings={n_bad['D6']} units")
+print(f"RESULT candidates={len(ROWS)} phrases")
+print(f"RESULT contradicted_comments={len(n_bad['D5'])} units")
+print(f"RESULT contradicted_strings={len(n_bad['D6'])} units")
 print(f"RESULT phrase_missing={missing} rows")
 print(f"RESULT check_errors={errors} rows")
 print(f"RESULT null_contradicted={null_bad} of {len(NULL)} rows")

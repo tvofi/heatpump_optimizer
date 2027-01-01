@@ -5,7 +5,7 @@ from pathlib import Path
 
 HERE, LOG, BRIEF = Path(__file__).parent, Path(sys.argv[1]), Path(sys.argv[2])
 B, S = "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894", "dev/audit/rounds/round13/D5/s7"
-R = lambda f: dict(re.findall(r"^RESULT (\w+)=(\S+)", (LOG / f).read_text(), re.M))
+R = lambda f: dict(re.findall(r"^RESULT ([\w-]+)=(\S+)", (LOG / f).read_text(), re.M))
 tr, ba, le, su = R("truths.log"), R("battery.log"), R("ledger.log"), R("suite.log")
 co, pe, sp, ns = R("truths_corrected.log"), R("suite_pert.log"), R("split.log"), R("ledger_nosuite.log")
 chk, pl = R("check_m4.log"), R("check_m3.log")
@@ -74,7 +74,7 @@ cov = [
      "evidence": f"LEDGER_M4.tsv: true={le['m4_true']} false={le['m4_false']} unverifiable={le['m4_unverifiable']} no-claim={le['m4_no-claim']}. Each unit was read beside its code by a helper, its names and paths resolved and its sentences measured by battery.py. 'true' adds that the next check in its code ran and passed; it does not prove every clause. Known open D5-s7-01 met (C5, three dead names)."},
 ]
 unfinished = [
-    {"step": "D5.M4", "what": f"{le['m4_unverifiable']} units rowed unverifiable: history, past measurements or outside facts, or no passing check in their code."},
+    {"step": "D5.M4", "what": f"{le['m4_unverifiable']} units rowed unverifiable: history, past measurements or outside facts that nothing in the tree confirms."},
     {"step": "D5.M4", "what": "C3 (restatement) and C4 (history share) were judged by helpers' reading only, with no executed check, so neither gives a finding. Issue and pull-request numbers were not resolved: the seat reads no GitHub."},
     {"step": "D5.M4", "what": "A second, blind reading of six ranges (5,406 lines) found 5 contradicted units the first had missed, beside 4 both found; the first alone had found 1. Four of the 5 are docstrings misstating a return value, so every docstring's return shape was then swept, which added 1 more. Other kinds of miss were not swept: more false units of the kinds listed likely remain among those rowed true."},
     {"step": "D5.M4", "what": "Handed-over items naming files other than tests/features.py were not measured; they lie outside the cell. An item that names no file is counted there too, though its part inside tests/features.py is done."},
