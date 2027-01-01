@@ -5,3 +5,4 @@
 1798770725 HB alive
 1798770727 HB load 1.48; s2run ended rc=0 lines=187 last=RESULT swapins=0 (counts only); s3all ended rc=0 lines=18 last=AttributeError: 'list' object has no attribute 'get'; s3fetch ended rc=0 lines=88 last=DONE failures=0 []
 1798770866 DONE returned
+1798770871 DONE finished
