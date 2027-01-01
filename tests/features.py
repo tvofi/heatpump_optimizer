@@ -5125,8 +5125,8 @@ class _BlockFloorCoord:
     def arbiter_inputs(self):
         return self._snap
 
-    def floor_rails(self, now, listed=()):
-        return []  # no zone's floor: the room rail holds the 15 degC guard
+    def comfort_floors_c(self, now):
+        return (15.0,)  # the room rail holds the 15 degC guard
 
     def adopt_action(self, action):
         self._current_action = action

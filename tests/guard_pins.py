@@ -7491,7 +7491,7 @@ def _mpc_floor_hold(tank_c):
     host = SimpleNamespace(
         _thermal_params=ThermalParameters(dhw_enabled=True, dhw_min_temp=45.0, two_zone_enabled=False),
         _current_state=SimpleNamespace(dhw_temperature=tank_c, room_temperature=21.0),
-        floor_rails=lambda now: [(21.0, 19.0)])
+        _floor_rails=lambda now: [(21.0, 19.0)])
     return _MPC._guard_floor_hold(host)
 
 
