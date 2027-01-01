@@ -5,18 +5,19 @@ Metric: ``houses`` prints, per house, a hash of the plan's own configuration, ho
     data, after two cycles with every configured sensor alive: equal lines from two trees are equal houses. Houses: every
     install row of ``tests/generality_matrix.py`` (zones, tanks, valve modes, hot water);
     ``dead`` kills every sensor of the same installs and prints how many they named as a problem;
-    ``silence`` hears a meter that never repeats a value for two days, then nothing for a day, and prints per slot
-    whether its last value is still taken as current;
+    ``silence`` hears a source that never repeats a value for two days, then nothing for four, and prints per slot after
+    how many hours its last value is refused, if it is;
     ``switchback`` runs a hot-water cycle and then a heating one with the floor return reading 27 °C, and prints how far
     the slab moved in the second.
 Source: the real coordinator and ``inputs.InputReader`` of ``--repo`` on ``tests/plants.py``'s injected series; no solve runs.
 Run: PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_seam_readings.py houses|dead|silence|switchback [--repo DIR] [--perturb]
 Expect: every ``plan`` hash of ``houses`` is the same at the head and at 4989674191b5; the ``published`` ones differ where the
-    export price of a house without panels, or the name a frequency or buffer-room reading is aged under, does. ``silence`` prints ``taken=0`` at the head and
-    ``taken=13`` there; ``switchback`` prints 0 there and the loop's own merge at the head.
-Null control: ``silence`` also counts a meter that rests at 0, which stays taken at both ends (``resting_taken``).
-    ``--perturb`` moves the indoor reading by 0.1 K (``houses``) or has the meter repeat a value (``silence``): every hash
-    moves, and ``taken`` is 0 at both ends. In ``switchback`` it heats in both cycles, and both ends move the slab alike.
+    export price of a house without panels, or the name a frequency or buffer-room reading is aged under, does. ``silence`` prints ``house_meter_believed=24.5``
+    at the head and ``never`` there, and ``machines_refused=0`` at both; ``switchback`` prints 0 there and the loop's own merge at the head.
+Null control: ``silence`` also lets the house meter rest at 0, which is never refused at either end, and every slot of one
+    machine, which may hold a value for as long as it runs steadily (``machines_refused``).
+    ``--perturb`` moves the indoor reading by 0.1 K (``houses``) or has the source repeat a value (``silence``): every hash
+    moves, and both ends refuse every slot after its polling limit. In ``switchback`` it heats in both cycles, and both ends move the slab alike.
 """
 from __future__ import annotations
 
@@ -51,9 +52,9 @@ from plants import _R9F13_NOW as NOW, _r9f13_make as make  # noqa: E402
 
 from heatpump_optimizer import const, coordinator as cm, inputs  # noqa: E402
 
-#: The slots of a quantity that moves while it is measured, by the unit of their reading.
-MOVING = {
-    **dict.fromkeys((const.CONF_POWER_ENTITY, const.CONF_HOUSE_POWER_ENTITY, const.CONF_THERMAL_POWER_ENTITY,
+#: What one machine shows, by the unit of the reading.
+MACHINE = {
+    **dict.fromkeys((const.CONF_POWER_ENTITY, const.CONF_THERMAL_POWER_ENTITY,
                      const.CONF_ROOM_SOURCE_A_POWER_ENTITY, const.CONF_ROOM_SOURCE_B_POWER_ENTITY), "kW"),
     **dict.fromkeys((const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
                      const.CONF_HOUSE_SUPPLY_TEMP_ENTITY, const.CONF_HOUSE_RETURN_TEMP_ENTITY), "°C"),
@@ -142,8 +143,8 @@ def dead() -> None:
     print(f"RESULT configured={slots} count")
 
 
-def taken(key: str, unit: str | None, last: str) -> bool:
-    """Whether the last value is current a day after a source that changed every ten minutes went silent."""
+def believed_h(key: str, unit: str | None, last: str) -> float | None:
+    """Hours the last value is taken as current after a source that changed every ten minutes went silent; None: all four days."""
     hass, clock = FakeHass({}), [NOW]
     reader = inputs.InputReader(hass, {key: "sensor.x"}, now=lambda: clock[0])
     for i in range(289):
@@ -152,16 +153,22 @@ def taken(key: str, unit: str | None, last: str) -> bool:
         hass.states.set("sensor.x", FakeState(last if i == 288 else str(20 + i / 100), unit=unit, last_reported=clock[0],
                                               last_updated=clock[0] - timedelta(minutes=5 if repeat else 0)))
         reader.read(key)
-    clock[0] += timedelta(hours=24)
-    return reader.read(key).ok
+    died = clock[0]
+    for half_hours in range(193):
+        clock[0] = died + timedelta(minutes=30 * half_hours)
+        if not reader.read(key).ok:
+            return half_hours / 2
+    return None
 
 
 def silence() -> None:
-    moving = {key: taken(key, unit, "34.5") for key, unit in MOVING.items()}
-    for key, still in moving.items():
-        print(f"SLOT {key}: {'taken as current' if still else 'refused'}")
-    print(f"RESULT taken={sum(moving.values())} count")
-    print(f"RESULT resting_taken={sum(taken(key, unit, '0') for key, unit in MOVING.items() if unit == 'kW')} count")
+    machines = {key: believed_h(key, unit, "34.5") for key, unit in MACHINE.items()}
+    for key, hours in machines.items():
+        print(f"SLOT {key}: refused after {hours} h" if hours is not None else f"SLOT {key}: believed")
+    house, rest = (believed_h(const.CONF_HOUSE_POWER_ENTITY, "kW", last) for last in ("6.4", "0"))
+    print(f"RESULT machines_refused={sum(h is not None for h in machines.values())} count")
+    print(f"RESULT house_meter_believed={'never refused' if house is None else house} h")
+    print(f"RESULT resting_house_meter_believed={'never refused' if rest is None else rest} h")
 
 
 def switchback() -> None:

@@ -61,6 +61,7 @@ from .const import (
     CONF_HEAT_PUMP_ONLINE_ENTITY,
     CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
     CONF_HYBRID_SOURCE_COST_ENTITY,
+    CONF_HOUSE_POWER_ENTITY,
     CONF_INDOOR_HUMIDITY_ENTITY,
     CONF_POWER_ENTITY,
     CONF_PV_EXPORT_PRICE_ENTITY,
@@ -70,9 +71,7 @@ from .const import (
     CONF_ROOM_SOURCE_B_POWER_ENTITY,
     CONF_THERMAL_POWER_ENTITY,
     FLOW_UNIT_TO_KG_S,
-    INPUT_CIRCUIT_WATER_KEYS,
     INPUT_MAX_AGE_MINUTES,
-    INPUT_MOVING_KEYS,
     INPUT_ON_CHANGE_MAX_AGE_MINUTES,
     INPUT_PLAUSIBLE_RANGE_C,
     INPUT_RANGE_TEMPERATURE_ONLY,
@@ -362,38 +361,44 @@ class _Source:
     polls: bool = False
     first: datetime | None = None
     last: datetime | None = None
-    #: How long ``last`` had stood at the newest read, and the longest stand a later report ended, minutes.
+    #: How long its running figure had stood at the newest read, and the longest stand a later report ended, minutes.
     standing: float = 0.0
     silence: float = 0.0
 
-    def see(self, stamp: datetime | None, age: float | None) -> None:
-        """One read of its state, reported at ``stamp`` and ``age`` minutes old."""
+    def see(self, stamp: datetime | None, age: float | None, resting: bool) -> None:
+        """One read of its state, reported at ``stamp`` and ``age`` minutes old.
+
+        A stand at rest is no silence: a meter that reads nothing each night would
+        otherwise be believed for days on the figure it died at.
+        """
         if stamp is None or age is None or age < 0.0:
             return
         if self.last is not None and utc_instant(stamp) > utc_instant(self.last):
             self.silence = max(self.silence, self.standing)
-        self.first, self.last, self.standing = self.first or stamp, stamp, age
+        self.first, self.last, self.standing = self.first or stamp, stamp, 0.0 if resting else age
 
-    def patience(self, floor: float) -> float | None:
-        """The age past which its silence is no habit of its own, minutes; ``None`` before :data:`SILENCE_EVIDENCE`."""
-        if self.first is None or self.last is None or utc_instant(self.last) - utc_instant(self.first) < SILENCE_EVIDENCE:
+    def patience(self) -> float | None:
+        """The age past which its silence is no habit of its own, minutes; ``None`` before a day was heard."""
+        if self.first is None or self.last is None or utc_instant(self.last) - utc_instant(self.first) < timedelta(minutes=SILENCE_LEAST_MINUTES):
             return None
-        return SILENCE_FACTOR * max(self.silence, floor)
+        return max(SILENCE_LEAST_MINUTES, SILENCE_FACTOR * self.silence)
 
 
 #: Per ``hass``, every source read so far. A side table on boost.py's precedent, so an entity
 #: whose value changed on its last write keeps the limit it earned on earlier ones.
 _SOURCES: WeakKeyDictionary[Any, dict[str, _Source]] = WeakKeyDictionary()
 
-#: How long a source is heard before its silence is judged: a day, so a night is among what it showed.
-SILENCE_EVIDENCE: Final = timedelta(days=1)
-#: How many times its longest silence, or the slot's polling limit where that is longer, a source may rest.
-#: Wide on purpose: a live meter refused costs a cycle's figure, and its next report brings it back.
-SILENCE_FACTOR: Final = 6.0
+#: The house meter's alone is judged by its silence. A source that never repeats a value cannot be told from one
+#: that reports on change, and had no age limit: a house meter dead at 6.4 kW was planned as 6.4 kW for ever. What one
+#: machine shows (a pump's draw, speed, flow or COP) it may hold for as long as it runs steadily, so a dead
+#: sensor of it looks like a live one and keeps no limit. Nothing holds a whole house at one figure for a day.
+SILENCE_LEAST_MINUTES: Final = 1440.0
+#: How many times its own longest stand at a running figure a house meter may stand, where that is longer.
+SILENCE_FACTOR: Final = 2.0
 
 
 def _at_rest(state: Any) -> bool:
-    """Whether ``state`` shows a machine standing still, which it may do for weeks: 0, or a standby draw."""
+    """Whether ``state`` shows nothing running, which may stand for weeks: 0, or a standby draw."""
     kw = state_power_kw(state)
     return finite_float(state.state) == 0.0 or (kw is not None and abs(kw) <= MIN_RUNNING_DRAW_KW)
 
@@ -406,7 +411,6 @@ QUIET_WHEN_PUSHED_KEYS: frozenset[str] = frozenset({
     CONF_HEAT_PUMP_ONLINE_ENTITY, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
     CONF_PV_PRODUCTION_ENTITY, CONF_BUFFER_ROOM_TEMP_ENTITY, CONF_INDOOR_HUMIDITY_ENTITY,
-    *INPUT_CIRCUIT_WATER_KEYS,  # a stopped circuit's water rests at the room's
 })
 
 
@@ -440,18 +444,19 @@ def age_limit_for(
     The one freshness rule (R10 N-staleness, #2234): a polling source is held
     to :data:`~.const.INPUT_MAX_AGE_MINUTES`, and one seen only on change to
     :data:`~.const.INPUT_ON_CHANGE_MAX_AGE_MINUTES`, because its age measures
-    how still the value is rather than whether the source is alive. Of the
-    :data:`~.const.INPUT_MOVING_KEYS` such a source is held to its own record instead,
-    unless the value is one a machine rests at. ``age_minutes`` is this read's.
+    how still the value is rather than whether the source is alive. Such a
+    house meter is held to its own record instead (:data:`SILENCE_LEAST_MINUTES`), unless
+    the house draws next to nothing. ``age_minutes`` is this read's.
     """
     if source_polls(owner, entity_id, state):
         return max_age_for(key, scale)
     limit = max_age_for(key, scale, on_change=True)
-    if owner is None or limit is not None or key not in INPUT_MOVING_KEYS:
+    if owner is None or limit is not None or key != CONF_HOUSE_POWER_ENTITY:
         return limit
     source: _Source = _SOURCES[owner][entity_id]
-    source.see(state_stamp(state), age_minutes)
-    own = None if _at_rest(state) else source.patience(INPUT_MAX_AGE_MINUTES[key])
+    resting = _at_rest(state)
+    source.see(state_stamp(state), age_minutes, resting)
+    own = None if resting else source.patience()
     return None if own is None else _scaled(own, scale)
 
 

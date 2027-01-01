@@ -1170,11 +1170,11 @@ through a calm night; 180 minutes for outdoor; 30 for a power meter that polls,
 none for one that reports only on change and holds 0 W while the pump idles; 60
 for the valve outlet and the wood tank; with a configurable slack multiplier).
 A meter whose every report differs looks the same as one that reports only on
-change. Once it has been heard for a day, a power, flow, COP, compressor frequency
-or circuit water reading of such a source is refused when it has stood six times as long
-as the longest silence that source has shown, three hours at the least. One that
-rests at nothing or at a standby draw (100 W or less) is never refused for its
-age. This record is kept in memory and starts again when Home Assistant does. The **Input
+change, and what one machine shows it may hold for as long as it runs steadily,
+so such a sensor has no limit. The whole-house meter is the exception: nothing holds a
+whole house at one figure for a day. Once it has been heard for a day, it is
+refused when it has stood at one figure over 100 W for a day, or for twice the longest stand it
+has shown, whichever is longer. This record is kept in memory and starts again when Home Assistant does. The **Input
 Problem** binary sensor names which inputs are stale, how old they are, and why
 the learners paused. A sensor of a function that is switched off, or of something
 the house does not have, is not named there: nothing stands on it. It is on by default, because it protects everything else

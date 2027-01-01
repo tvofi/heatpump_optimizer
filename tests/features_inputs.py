@@ -7459,69 +7459,73 @@ R.check("each frequency slot answers for its own entity: a lost number is not hi
         [_sr_freq(None, _SR_HZ), _sr_freq(_SR_HZ, None), _sr_freq(_SR_HZ, _SR_HZ), _sr_freq(None, _SR_HZ, compressor_modulation="on_off")]
         == [{"compressor_freq_entity": "number.hz"}, {"compressor_freq_sensor": "sensor.hz"}, {}, {}])
 
-R.section("a meter that never repeats a value is held to its own longest silence")
+R.section("a house meter that never repeats a value is held to its own record, and no machine's sensor is")
+_SR_W = _in_const.CONF_HOUSE_POWER_ENTITY
 
 
-def _sr_meter(key, value, *, days=2.0, gap_min=10.0, silent_h=24.0, unit="W", scale=1.0, until=None):
-    """The reading of a source that changed every ``gap_min`` for ``days`` and then stood at ``value`` for ``silent_h``."""
-    hass, t0 = FakeHass({}), _FR_NOW
-    clock = [t0]
+def _sr_walk(key, trace, hours, unit="W", scale=1.0, every=30):
+    """``(hour, ok, limit, named)`` of each read of a source that reports only when ``trace(minute)`` changes; None: it is silent."""
+    hass, clock, held, out = FakeHass({}), [_FR_NOW], None, []
     reader = _InReader(hass, {key: "sensor.x"}, scale=scale, now=lambda: clock[0])
-    steps = int(days * 1440 / gap_min)
-    for i in range(steps + 1):
-        at = t0 + timedelta(minutes=gap_min * i)
-        hass.states.set("sensor.x", FakeState(value if i == steps else str(1000 + i), unit=unit, last_updated=at, last_reported=at))
-        for after in (0.0, gap_min - 0.5):  # read as it reports, and just before the next
-            clock[0] = at + timedelta(minutes=after)
-            reader.read(key)
-    clock[0] = at + timedelta(hours=silent_h)
-    got = reader.read(key)
-    return got.problem, got.max_age_minutes, reader.health.stale_keys
-
-
-_SR_W, _SR_C = _in_const.CONF_HOUSE_POWER_ENTITY, _in_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY
-R.check("a house meter dead at 6.4 kW is refused and named; six polling limits is the least it gets",
-        _sr_meter(_SR_W, "6399") == ("stale", 180.0, [_SR_W]), str(_sr_meter(_SR_W, "6399")))
-_sr_moving = {k: _sr_meter(k, "34.5", unit="°C" if "temp" in k else "Hz" if "freq" in k else None)[0] for k in sorted(_in_const.INPUT_MOVING_KEYS)}
-R.check("so is every quantity that moves while it is measured", set(_sr_moving.values()) == {"stale"} and len(_sr_moving) == 14, str(_sr_moving))
-R.check("a water probe's silence is stale and no Input Problem: a stopped circuit's water rests", _sr_meter(_SR_C, "34.5", unit="°C")[::2] == ("stale", []))
-R.check("null: what a machine rests at may stand for weeks: nothing, or a standby draw at the running threshold, not over it",
-        [_sr_meter(_SR_W, w, silent_h=500)[0] for w in ("0", "40", "100", "-40", "101")] == [None, None, None, None, "stale"])
-R.check("null: no limit before a day has been heard, and one from a whole day on",
-        [_sr_meter(_SR_W, "6399", days=d)[1] for d in (0.5, 0.99, 1.0)] == [None, None, 180.0])
-_sr_slow = [_sr_meter(_SR_W, "6399", days=4, gap_min=300, silent_h=h)[0] for h in (29.9, 30.1)]
-R.check("a meter that has rested five hours may rest six times that: refused past 30 h (less the last half minute), not before",
-        _sr_slow == [None, "stale"], str(_sr_slow))
-
-
-def _sr_dead_watched():
-    """A meter that changed every ten minutes for two days and then died, read each half hour for the day after."""
-    hass, clock = FakeHass({}), [_FR_NOW]
-    reader = _InReader(hass, {_SR_W: "sensor.x"}, now=lambda: clock[0])
-    for i in range(289):
-        clock[0] = _FR_NOW + timedelta(minutes=10 * i)
-        hass.states.set("sensor.x", FakeState(str(6000 + i), unit="W", last_updated=clock[0], last_reported=clock[0]))
-        reader.read(_SR_W)
-    died, out = clock[0], []
-    for h in range(49):
-        clock[0] = died + timedelta(minutes=30 * h)
-        out.append(reader.read(_SR_W).ok)
+    for m in range(0, int(hours * 60) + 1, 10):
+        clock[0], value = _FR_NOW + timedelta(minutes=m), trace(m)
+        if value not in (None, held):
+            held = value
+            hass.states.set("sensor.x", FakeState(value, unit=unit, last_updated=clock[0], last_reported=clock[0]))
+        if m % every == 0:
+            got = reader.read(key)
+            out.append((m / 60, got.ok, got.max_age_minutes, reader.health.stale_keys))
     return out
 
 
-_sr_watched = _sr_dead_watched()
-R.check("reading a dead meter again and again does not lengthen its limit: current for three hours, refused from then on",
-        _sr_watched == [True] * 7 + [False] * 42, str(_sr_watched))
+def _sr_dead(last="6399", days=2.0, rest_h=0.0, stand_h=0.0, hours=120, **kw):
+    """How long, in hours, the last figure of a meter that died after ``days`` is believed; None: as long as it was watched.
+    It rests at 0 for ``rest_h`` of every day and once stood at a running figure for ``stand_h``."""
+    end = int(days * 1440)
+
+    def trace(m):
+        if m > end:
+            return None
+        if m == end:
+            return last
+        h = m % 1440 / 60
+        return "0" if h < rest_h else "2000" if 12 <= h < 12 + stand_h else str(3000 + m)
+
+    late = [h - end / 60 for h, ok, _limit, _named in _sr_walk(_SR_W, trace, end / 60 + hours, **kw) if h > end / 60 and not ok]
+    return late[0] if late else None
+
+
+R.check("a house meter dead at 6.4 kW is believed for a day and not longer, however often it is read, nor longer for the nights it stood at 0",
+        [_sr_dead(), _sr_dead(rest_h=8, days=3), _sr_dead(rest_h=12, days=3)] == [24.5] * 3, str([_sr_dead(), _sr_dead(rest_h=8, days=3)]))
+R.check("it is then named, and its limit is a day", _sr_walk(_SR_W, lambda m: str(3000 + m) if m <= 2880 else None, 73)[-1][1:] == (False, 1440.0, [_SR_W]))
+R.check("one that has stood at a running figure for longer than half a day is given twice that stand",
+        [_sr_dead(days=3, stand_h=h) for h in (6, 11.5, 20)][:2] == [24.5, 24.5] and _sr_walk(
+            _SR_W, lambda m: "2000" if 1500 <= m < 2700 else str(3000 + m) if m <= 4320 else None, 74)[-1][2] == 2 * (1200 - 30),
+        str([_sr_dead(days=3, stand_h=h) for h in (6, 11.5)]))
+R.check("null: what stands at nothing, or at a standby draw up to the running threshold, is never refused for its age",
+        [_sr_dead(w) for w in ("0", "40", "100", "-40")] == [None] * 4 and _sr_dead("101") == 24.5)
+R.check("null: no limit before a whole day was heard", [_sr_dead(days=d) for d in (0.5, 0.99, 1.0)] == [None, None, 24.5],
+        str([_sr_dead(days=d) for d in (0.5, 0.99, 1.0)]))
+R.check("the household's staleness scale stretches the limit", _sr_dead(scale=2.0) == 48.5)
+#: What one machine shows while it runs steadily or rests: a slot, its unit, 36 hours of change and the value it then holds.
+_SR_MACHINES = (
+    (_in_const.CONF_COMPRESSOR_FREQ_SENSOR, "Hz", 45, "30"), (_in_const.CONF_COMPRESSOR_FREQ_ENTITY, "Hz", 30, "44"),
+    (_in_const.CONF_COP_ENTITY, None, 2, "3.4"), (_in_const.CONF_FLOW_METER_ENTITY, "L/min", 14, "16"),
+    (_in_const.CONF_HOUSE_FLOW_METER_ENTITY, "L/min", 14, "16"), (_in_const.CONF_POWER_ENTITY, "W", 1900, "1200"),
+    (_in_const.CONF_THERMAL_POWER_ENTITY, "W", 5000, "4200"), (_in_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, "°C", 30, "21.5"),
+    (_in_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, "°C", 27, "21.5"), (_in_const.CONF_ROOM_SOURCE_A_POWER_ENTITY, "W", 900, "1000"),
+    (_in_const.CONF_ROOM_SOURCE_B_POWER_ENTITY, "W", 900, "1000"), (_in_const.CONF_ENERGY_ENTITY, "kWh", 100, "400"),
+)
+_sr_steady = {key: [h for h, ok, limit, named in _sr_walk(key, lambda m: str(low + m // 10 % 7) if m < 2160 else hold, 132, unit) if not ok or limit or named]
+              for key, unit, low, hold in _SR_MACHINES}
+R.check("a live sensor of one machine is never called dead: four days at one value after a day and a half of change", not any(_sr_steady.values()), str(_sr_steady))
 _sr_src = _sr_in._Source()
 for _sr_args in ((None, 5.0), (_FR_NOW, None), (_FR_NOW, -1.0)):
-    _sr_src.see(*_sr_args)
+    _sr_src.see(*_sr_args, False)
 _sr_unseen = (_sr_src.first, _sr_src.last, _sr_src.standing)
-_sr_src.see(_FR_NOW, 0.0)
+_sr_src.see(_FR_NOW, 0.0, False)
 R.check("a state with no stamp, no age or a stamp ahead of the clock teaches nothing of its source; one read as it reports does",
         _sr_unseen == (None, None, 0.0) and (_sr_src.first, _sr_src.last) == (_FR_NOW, _FR_NOW), str(_sr_unseen))
-R.check("the household's staleness scale stretches the limit", _sr_meter(_SR_W, "6399", scale=2.0)[1] == 360.0)
-R.check("null: a counter, a mode and a price may stand for ever, as before",
-        {_sr_meter(k, "34.5", unit=None)[1] for k in (_in_const.CONF_ENERGY_ENTITY, _in_const.CONF_HEAT_PUMP_MODE_ENTITY, _in_const.CONF_GRID_FEE_ENTITY)} == {None})
 
 R.section("one reader, one clock")
 R.check("the entity reader has no clock of its own: a caller that hands none is refused (D14-s3-02)",
