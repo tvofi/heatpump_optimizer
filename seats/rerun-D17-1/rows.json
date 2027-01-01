@@ -1,0 +1,370 @@
+[
+ {
+  "id": "D17-s1-01",
+  "harness": "dev/audit/rounds/round13/D17/s1/k_hybrid_dhw.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "pump_dhw_kwh_on",
+  "expected": null,
+  "got": "5.58",
+  "rc": 0,
+  "seconds": 93.8,
+  "reproduced": "by-hand",
+  "other": {
+   "pump_dhw_kwh_off": "5.58",
+   "hot_water_mode_writes_off": "2",
+   "pump_dhw_cost_off": "3.72",
+   "hot_water_mode_writes_on": "2",
+   "pump_dhw_cost_on": "3.72",
+   "pump_dhw_kwh_on_flat_price": "5.6",
+   "hot_water_mode_writes_on_flat_price": "0",
+   "pump_dhw_cost_on_flat_price": "4.48",
+   "pump_dhw_kwh_on_source_unavailable": "5.52",
+   "hot_water_mode_writes_on_source_unavailable": "0",
+   "pump_dhw_cost_on_source_unavailable": "3.69",
+   "pump_dhw_kwh_on_perturbed": "0.0",
+   "hot_water_mode_writes_on_perturbed": "0",
+   "pump_dhw_cost_on_perturbed": "0.0",
+   "pump_dhw_kwh_on_tank35": "6.16",
+   "hot_water_mode_writes_on_tank35": "0",
+   "pump_dhw_cost_on_tank35": "4.07",
+   "pump_dhw_kwh_on_tank45": "5.21",
+   "hot_water_mode_writes_on_tank45": "0",
+   "pump_dhw_cost_on_tank45": "3.46",
+   "pump_dhw_kwh_on_tank50": "4.64",
+   "hot_water_mode_writes_on_tank50": "0",
+   "pump_dhw_cost_on_tank50": "3.08",
+   "pump_dhw_kwh_on_tank54": "4.1",
+   "hot_water_mode_writes_on_tank54": "0",
+   "pump_dhw_cost_on_tank54": "2.75"
+  },
+  "held": null,
+  "load1": "3.8095703125",
+  "thread_factor": "1.004",
+  "direction": "to_zero",
+  "perturbed": "0.0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "5.58"
+ },
+ {
+  "id": "D17-s1-02",
+  "harness": "dev/audit/rounds/round13/D17/s1/n_circ.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "paused_warm_no_curve",
+  "expected": null,
+  "got": "0",
+  "rc": 0,
+  "seconds": 43.8,
+  "reproduced": "by-hand",
+  "other": {
+   "idle_warm_no_curve": "24",
+   "idle_warm_no_curve_perturbed": "24",
+   "paused_warm_no_curve_perturbed": "22",
+   "idle_warm_valve_buffer": "24",
+   "paused_warm_valve_buffer": "24",
+   "idle_cold_house": "7",
+   "paused_cold_house": "0",
+   "idle_warm_curve_output": "24",
+   "paused_warm_curve_output": "0",
+   "idle_warm_curve_perturbed": "24",
+   "paused_warm_curve_perturbed": "0"
+  },
+  "held": null,
+  "load1": "3.14013671875",
+  "thread_factor": "1.006",
+  "direction": "up",
+  "perturbed": "22",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D17-s1-03",
+  "harness": "dev/audit/rounds/round13/D17/s1/h_lift.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "lift_max_zoned",
+  "expected": null,
+  "got": "0.7",
+  "rc": 0,
+  "seconds": 26.9,
+  "reproduced": "by-hand",
+  "other": {
+   "lift_max_zoned_measured": "0",
+   "lift_max_unzoned": "0",
+   "lift_max_zoned_off": "0",
+   "lift_max_unzoned_cold_room": "1.0"
+  },
+  "held": null,
+  "load1": "3.00439453125",
+  "thread_factor": "1.006",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D17-s1-04",
+  "harness": "dev/audit/rounds/round13/D17/s1/c3b_rescue.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "rescues_lost_summer_fb",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 141.8,
+  "reproduced": "by-hand",
+  "other": {
+   "rescues_before_summer_fb": "3",
+   "ready_margin_after_restart_summer_fb": "0.0",
+   "rescues_before_summer_fb_saved": "3",
+   "ready_margin_after_restart_summer_fb_saved": "2.0",
+   "rescues_lost_summer_fb_saved": "0",
+   "rescues_before_mild12_fb": "3",
+   "ready_margin_after_restart_mild12_fb": "2.0",
+   "rescues_lost_mild12_fb": "0"
+  },
+  "held": null,
+  "load1": "2.2158203125",
+  "thread_factor": "1.005",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D17-s1-05",
+  "harness": "dev/audit/rounds/round13/D17/s1/t_zones.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "targets_changed",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 10.4,
+  "reproduced": "by-hand",
+  "other": {
+   "zones_held": "9",
+   "zones_failed": "0",
+   "targets_changed_perturbed": "0",
+   "targets_changed_null": "0",
+   "targets_dropped_when_omitted": "4",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.76171875",
+  "thread_factor": "1.001",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D17-s1-71",
+  "harness": "dev/audit/rounds/round13/D17/s1-twin/f_assistant_source_error_clobbered.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "one_source_invalid_config",
+  "expected": null,
+  "got": "0",
+  "rc": 0,
+  "seconds": 1.1,
+  "reproduced": "by-hand",
+  "other": {
+   "one_source_valid_config": "1",
+   "no_source_valid_config": "1",
+   "no_source_invalid_config": "0",
+   "bad_format_field_error_preserved": "1",
+   "valid_paste_succeeds_despite_bad_brief": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.54",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D17-s1-72",
+  "harness": "dev/audit/rounds/round13/D17/s1-twin/f_room_source_rated_kw_no_stored_cap.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "slot_a_excess_over_rated2_kw",
+  "expected": null,
+  "got": "5.869",
+  "rc": 0,
+  "seconds": 0.7,
+  "reproduced": "by-hand",
+  "other": {
+   "slot_a_release_kw": "10.000",
+   "slot_a_stored_peak_rated0_kw": "7.869",
+   "slot_a_stored_peak_rated2_kw": "7.869",
+   "slot_b_stored_peak_rated0_kw": "7.869",
+   "slot_b_stored_peak_rated2_kw": "7.869",
+   "slot_a_perturbed_capped_peak_rated2_kw": "2.000",
+   "instant_flag_only_rated1_kw": "1.000",
+   "instant_flag_only_rated4_kw": "4.000",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.50",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D17-s1-73",
+  "harness": "dev/audit/rounds/round13/D17/s1-twin/f_heat_meter_sees_dhw_thermal_power.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "tp_sees_dhw_false_cop_samples",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 1.2,
+  "reproduced": "by-hand",
+  "other": {
+   "tp_sees_dhw_false_heat_kw": "9.000",
+   "tp_sees_dhw_true_cop_samples": "3",
+   "fm_sees_dhw_false_cop_samples": "0",
+   "fm_sees_dhw_false_heat_kw": "0.000",
+   "fm_sees_dhw_true_cop_samples": "3",
+   "tp_sees_dhw_false_perturbed_cop_samples": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.50",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D17-s2-01",
+  "harness": "dev/audit/rounds/round13/D17/s2/loop_return.py",
+  "flags": [
+   "tree unchecked",
+   "re-take: thread_factor > 1.05"
+  ],
+  "metric": "two_zone_38C_kwh",
+  "expected": null,
+  "got": "0.00",
+  "rc": 0,
+  "seconds": 12.5,
+  "reproduced": "by-hand",
+  "other": {
+   "two_zone_no_sensor_kwh": "16.54",
+   "two_zone_38C_upper_slab": "37.47",
+   "one_zone_spread_kwh": "0.000",
+   "null_mirrored_no_sensor_kwh": "21.28",
+   "null_mirrored_38C_kwh": "21.28",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.81",
+  "thread_factor": "2.429",
+  "direction": "up",
+  "perturbed": "16.43",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "21.28"
+ },
+ {
+  "id": "D17-s2-71",
+  "harness": "dev/audit/rounds/round13/D17/s2-twin/f71_unit_scale.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "wrong_unit_suggestions",
+  "expected": null,
+  "got": "4",
+  "rc": 0,
+  "seconds": 0.7,
+  "reproduced": "by-hand",
+  "other": {
+   "perturbed_wrong_unit_suggestions": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.26",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D17-s2-72",
+  "harness": "dev/audit/rounds/round13/D17/s2-twin/f72_wood_probe_leak.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "leaked_probe_keys",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "perturbed_leaked_probe_keys": "0",
+   "stored_wood_buffer_flipped": "1",
+   "perturbed_stored_wood_buffer_flipped": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.16",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D17-s2-73",
+  "harness": "dev/audit/rounds/round13/D17/s2-twin/f73_dhw_disabled_validation.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "disabled_dhw_refusals",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.7,
+  "reproduced": "by-hand",
+  "other": {
+   "perturbed_disabled_dhw_refusals": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.16",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]
