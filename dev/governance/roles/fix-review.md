@@ -15,7 +15,7 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
    run the closure, confirm the named checks fail, restore. If nothing fails,
    it is vacuous: `blocked <sha> mutation-vacuous: <mutants>`: every survivor
    your driver run at that head reports, which `push-verdict` reads in your
-   evidence (`survivor_list.py`, tvofi 2026-11-07).
+   evidence (`survivor_list.py`).
 2. Measure with the **finder's** harness, not the fixer's: at the baseline
    SHA and the PR head. One flat by design (`fixer.md` step 3): confirm
    it flat at both ends and run its companion yourself at both.
@@ -44,7 +44,7 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
 9. **A finding with no committed harness is itself a finding.**
    An instrument you or the fixer built is disclosed as the builder's, not the
    finder's; one rebuilt from an out-of-tree copy is named and lands (`fixer.md` 18).
-   A feature's harness is its judge's design: a requirement or on-device measurement it names and neither tests nor tvofi waived is `blocked <sha> harness: design-trace-missing <item>` (#1588).
+   A feature's harness is its judge's design: a requirement or on-device measurement it names and neither tests nor tvofi waived is `blocked <sha> harness: design-trace-missing <item>`.
 
 10. **Check the forward-carry before you return `merge`.** Open the carry the
     body names (`finding-propagation.md`) and confirm it states its control as
@@ -60,16 +60,15 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
     `instrument-self-tests` blocks only on `classify --pr`'s INTRODUCED. Answer scoped
     prepr D12-matrix and bare instrument self-test lines in the body (`fixer.md` 5).
 
-    **The head's runs are not the range's** (#1144). The body check prints
+    **The head's runs are not the range's**. The body check prints
     `record`/`skip red-history` for the range; `skip`: every earlier head UNCHECKED.
 
     **A GREEN `mutation` may have evaluated nothing**: on `--scope changed` a red
-    baseline prints `MUTATION TABLE INCONCLUSIVE` and exits 0 (#1120), and a diff
+    baseline prints `MUTATION TABLE INCONCLUSIVE` and exits 0, and a diff
     writing no production code line draws no mutant (`changed_lines`). Where the answer turns on it, read the lane's log.
 
-    **Cite CI's heavy runs** (tvofi, 2026-09-30): never re-run the gate or the
+    **Cite CI's heavy runs**: never re-run the gate or the
     mutation table; cheap checks and your targeted mutants stay yours.
-    **A bug's recorded cause (`caused_by`) is yours to confirm or correct**, in the verdict, never the fixer's.
 
 12. **Re-read the head before you post**: if it moved off your verdict's SHA,
     say which numbers survive, which you re-took.
@@ -79,7 +78,7 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
     <verdicted> <new>` prints `CARRY` (`app_approve.sh --carry`: git-resolved
     main merges, unioned claim files),
     and `bus.sh dispatch` refuses a second reviewer. A red never carries.
-    Else a later round is **its delta** (tvofi 2026-11-09): `git diff <reviewed-head>
+    Else a later round is **its delta**: `git diff <reviewed-head>
     <head>` (a main merge: its resolution), each prior finding resolved, live
     required checks. Only a production (`custom_components/`) delta putting reviewed
     functionality at a non-obvious risk CI would not detect widens it, to exactly
@@ -132,6 +131,7 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
 
 Return your verdict with RESULT lines, first line and `bus-nonce:` line
 in the grammar above (one that does not parse is refused), only once the packet's closing self-audit (`carry_audit.py check`) exits 0.
+**Every bug the fix closes:** run `loop_ledger.py --propose-cause`; your verdict names the `caused_by` you confirm, or your correction and its `note`, never the fixer's.
 
 **Say which round this is**: from the fourth, a re-cut is owed.
 
