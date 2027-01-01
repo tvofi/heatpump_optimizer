@@ -26,7 +26,7 @@ async def main(cfg):
             if arms=='off': d['mode']='off'
             if arms=='recovers' and i>200: room=21.
         n.handle(d)
-        if new: n.watch_cold(d,True); n.tell()
+        if new: n.heard=True; n.watch_cold(d['indoor_temperature'] if d['reading_ok']['upper_floor_temperature'] else None,None if d['mode']=='off' else 20.,True); n.tell()
         if i%50==0: await asyncio.sleep(0)
         if arms!='mixed' and i>400: break
     await hass.async_block_till_done()

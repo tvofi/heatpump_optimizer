@@ -1,6 +1,6 @@
 diff --git a/custom_components/heatpump_optimizer/cold_watch.py b/custom_components/heatpump_optimizer/cold_watch.py
 new file mode 100644
-index 0000000000..1aa2de7dcb
+index 00000000000..1aa2de7dcb5
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/cold_watch.py
 @@ -0,0 +1,65 @@
@@ -70,7 +70,7 @@ index 0000000000..1aa2de7dcb
 +    except (KeyError, TypeError, ValueError):
 +        return Cold()
 diff --git a/custom_components/heatpump_optimizer/issues.py b/custom_components/heatpump_optimizer/issues.py
-index 39f214f2bc..40c9dc814e 100644
+index 39f214f2bc3..40c9dc814e6 100644
 --- a/custom_components/heatpump_optimizer/issues.py
 +++ b/custom_components/heatpump_optimizer/issues.py
 @@ -15,7 +15,7 @@ from weakref import WeakKeyDictionary
@@ -125,7 +125,7 @@ index 39f214f2bc..40c9dc814e 100644
  
 diff --git a/custom_components/heatpump_optimizer/messages.py b/custom_components/heatpump_optimizer/messages.py
 new file mode 100644
-index 0000000000..97b9668680
+index 00000000000..97b96686806
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/messages.py
 @@ -0,0 +1,69 @@
@@ -199,10 +199,10 @@ index 0000000000..97b9668680
 +            rest.setdefault(row_of(k).group, []).append(k)
 +    return out + list(rest.values())
 diff --git a/custom_components/heatpump_optimizer/notifier.py b/custom_components/heatpump_optimizer/notifier.py
-index 0a5f0abeb9..ab7d3b7aad 100644
+index 0a5f0abeb9a..06dcb5c8e6a 100644
 --- a/custom_components/heatpump_optimizer/notifier.py
 +++ b/custom_components/heatpump_optimizer/notifier.py
-@@ -27,16 +27,16 @@ holds its clock and writes it through ``issues.set_issue``.
+@@ -27,16 +27,19 @@ holds its clock and writes it through ``issues.set_issue``.
  """
  from __future__ import annotations
  
@@ -211,39 +211,69 @@ index 0a5f0abeb9..ab7d3b7aad 100644
  from datetime import datetime
  from typing import TYPE_CHECKING, Any, NamedTuple
  
- from homeassistant.core import HomeAssistant
+-from homeassistant.core import HomeAssistant
++from homeassistant.core import CoreState, HomeAssistant, callback
++from homeassistant.helpers import issue_registry as ir
++from homeassistant.helpers.event import async_call_later
++from homeassistant.helpers.start import async_at_started
  from homeassistant.util import dt as dt_util
  
 -from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, DOMAIN
 +from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, DOMAIN, MODE_OFF
  from .drift import utc_elapsed_seconds
 -from . import plan_rows
-+from . import cold_watch, issues, messages, plan_rows
++from . import cold_watch, issues, messages, plan_rows, rooms
  from .payload import InputProblem, Payload
  from .issues import set_issue
  from .wood_fuel import saving_includes_wood
-@@ -236,6 +236,16 @@ def floor_return_silence(
+@@ -236,6 +239,27 @@ def floor_return_silence(
      }
  
  
 +ISSUE_HOUSE_COLD = "house_cold"
 +
 +
-+def measured_room_c(data: Payload) -> float | None:
-+    """The house's temperature a thermometer read this cycle: the indoor sensor, else the listed rooms' mean. Never a plan's."""
++def measured_beside_floor(coordinator: Any, data: Payload, now: datetime) -> tuple[float | None, float | None]:
++    """The temperature a thermometer read this cycle, never a plan's, and the floor in force where it was read, °C.
++
++    The indoor sensor stands in the first zone. Without one: the listed rooms' mean beside the mean of their own zones'
++    floors. No floor in mode off.
++    """
++    if data.get("mode") == MODE_OFF:
++        return None, None
++    floors, params = coordinator.comfort_floors_c(now), coordinator._ctx._thermal_params
 +    if (data.get("reading_ok") or {}).get("upper_floor_temperature"):
-+        return data.get("indoor_temperature")
-+    return None if "lower_floor_temperature" in data and data.get("two_zone_enabled") else (data.get("rooms") or {}).get("average")
++        return data.get("indoor_temperature"), floors[0]
++    readings = rooms.readings_of(coordinator)
++    mean = rooms.measured_c(readings, params.two_floors)
++    own = {name: floor for group, floor in zip(params.zone_groups, floors) for name in group.rooms}
++    beside = [own.get(r.entity_id, floors[0]) for r in readings if rooms.usable_c(r) is not None]
++    return mean, floors[0] if mean is None else sum(beside) / len(beside)
 +
 +
  class FloorReturnWatch:
      """Keeps :func:`floor_return_silence`'s clock and writes its repair."""
  
-@@ -258,6 +268,51 @@ class FloorReturnWatch:
+@@ -258,6 +282,66 @@ class FloorReturnWatch:
          )
  
  
 +EVENT_MESSAGE = f"{DOMAIN}_message"
++#: After Home Assistant has started, s: older versions arm the automations only on the event that says so.
++ARMED_S = 60.0
++
++
++def once_heard(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, tell: Callable[[], None]) -> None:
++    """Call ``tell`` when an automation can hear it: now where Home Assistant runs, else ``ARMED_S`` after it has started."""
++    if hass.state is CoreState.running:
++        tell()
++        return
++
++    @callback
++    def _started(_hass: HomeAssistant) -> None:
++        entry.async_on_unload(async_call_later(hass, ARMED_S, callback(lambda _now: tell())))
++
++    entry.async_on_unload(async_at_started(hass, _started))
 +
 +
 +#: How long a run may take to find again what stood before it, s: past the longest cycle (120 min) and a check's own clock
@@ -291,13 +321,14 @@ index 0a5f0abeb9..ab7d3b7aad 100644
  class Notifier:
      """Fires the events, remembering what it has sent."""
  
-@@ -279,11 +334,19 @@ class Notifier:
+@@ -279,11 +363,20 @@ class Notifier:
          )
          self._sent: dict[str, str] = {}
          self._baseline = True
 +        self._outbox, self._born = Outbox(), hass.loop.time()
 +        self._cold = cold_watch.Cold()
 +        self._seen: dict[str, dict[str, Occurrence]] = {}
++        self.heard = False
  
      async def async_load(self) -> None:
          # A bad store only costs a repeat; one that is not a mapping is a bad store.
@@ -311,7 +342,7 @@ index 0a5f0abeb9..ab7d3b7aad 100644
          if isinstance(sent, dict):
              self._sent = {
                  k: v for k, v in sent.items()
-@@ -293,7 +356,8 @@ class Notifier:
+@@ -293,7 +386,8 @@ class Notifier:
  
      async def _async_save(self) -> None:
          await save_held(
@@ -321,7 +352,7 @@ index 0a5f0abeb9..ab7d3b7aad 100644
          )
  
      def handle(self, data: Payload) -> None:
-@@ -306,12 +370,15 @@ class Notifier:
+@@ -306,12 +400,15 @@ class Notifier:
              seen = detect(data)
              if seen is None:
                  continue
@@ -338,14 +369,12 @@ index 0a5f0abeb9..ab7d3b7aad 100644
                      fields = {"entry_id": self._entry_id, **occurrence.data}
                      self._hass.bus.async_fire(
                          occurrence.event,
-@@ -323,6 +390,41 @@ class Notifier:
+@@ -323,6 +420,41 @@ class Notifier:
          if changed:
              self._spawn(self._async_save())
  
-+    def watch_cold(self, data: Payload, heat_allowed: bool) -> None:
-+        """One cycle of the cold alarm, on what a thermometer read now and the floor a mode holds."""
-+        floor = None if data.get("mode") == MODE_OFF else data.get("min_temperature")
-+        room = measured_room_c(data)
++    def watch_cold(self, room: float | None, floor: float | None, heat_allowed: bool) -> None:
++        """One cycle of the cold alarm, on what :func:`measured_beside_floor` read."""
 +        was, self._cold = self._cold, cold_watch.step(self._cold, dt_util.utcnow(), room, floor, heat_allowed)
 +        if cold_watch.worth_keeping(was, self._cold):
 +            self._spawn(self._async_save())
@@ -355,7 +384,9 @@ index 0a5f0abeb9..ab7d3b7aad 100644
 +            "room": f"{room or 0.0:.1f}", "floor": f"{floor or 0.0:.1f}"})
 +
 +    def tell(self) -> None:
-+        """Fire what the table says is due now."""
++        """Fire what the table says is due now; until an automation can hear it, nothing is fired and nothing marked told."""
++        if not self.heard:
++            return
 +        new, changed = self._outbox.sync(self._standing(), dt_util.utcnow(), self._hass.loop.time() - self._born, self._seen)
 +        for message in new:
 +            self._hass.bus.async_fire(EVENT_MESSAGE, self._message(message))
@@ -380,7 +411,7 @@ index 0a5f0abeb9..ab7d3b7aad 100644
  
  async def async_setup_notifier(
      hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, coordinator: Any
-@@ -336,11 +438,15 @@ async def async_setup_notifier(
+@@ -336,11 +468,26 @@ async def async_setup_notifier(
          ),
      )
      await notifier.async_load()
@@ -391,13 +422,24 @@ index 0a5f0abeb9..ab7d3b7aad 100644
          if coordinator.data is not None:
              notifier.handle(coordinator.data)
              floor_return.handle(coordinator.data)
-+            notifier.watch_cold(coordinator.data, True)
++            notifier.watch_cold(*measured_beside_floor(coordinator, coordinator.data, dt_util.now()), True)
 +        notifier.tell()
++
++    def _heard() -> None:
++        notifier.heard = True
++        notifier.tell()
++
++    @callback
++    def _on_registry(event: Any) -> None:
++        if event.data["domain"] == DOMAIN:
++            notifier.tell()
  
      entry.async_on_unload(coordinator.async_add_listener(_on_update))
++    entry.async_on_unload(hass.bus.async_listen(ir.EVENT_REPAIRS_ISSUE_REGISTRY_UPDATED, _on_registry))
++    once_heard(hass, entry, _heard)
 +    services.offer_messages(hass, entry, notifier.waiting)
 diff --git a/custom_components/heatpump_optimizer/services.py b/custom_components/heatpump_optimizer/services.py
-index be0cc6dc5d..c85cb1a9da 100644
+index be0cc6dc5de..c85cb1a9da6 100644
 --- a/custom_components/heatpump_optimizer/services.py
 +++ b/custom_components/heatpump_optimizer/services.py
 @@ -1731,3 +1731,10 @@ def async_register_services(hass: HomeAssistant) -> None:
