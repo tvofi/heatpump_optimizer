@@ -1,4 +1,4 @@
-ts=2027-01-01T00:05:06Z load1=5.76 current=fork:features_actuation.py
-killed_unique=3001/5813 survived_any_unique=6
-top_scripts={'tests/guard_pins.py': 829, 'tests/config_flow_steps.py': 330, 'tests/features_surface.py': 316, 'tests/debug_collect.py': 236, 'tests/assistant.py': 229, 'tests/features_inputs.py': 225, 'tests/features_dhw.py': 181, 'tests/features_actuation.py': 137, 'tests/block_duty.py': 121, 'tests/typing_ruler.py': 108, 'tests/manual_plan.py': 92, 'tests/open_meteo.py': 65}
-stages_done=3 last=['fork:assistant.py:rc=0:308s', 'fork:guard_pins.py:rc=0:854s', 'fork:features_surface.py:rc=0:414s']
+ts=2027-01-01T00:24:08Z load1=8.42 current=fork:features_model.py
+killed_unique=3174/5813 survived_any_unique=6
+top_scripts={'tests/guard_pins.py': 829, 'tests/config_flow_steps.py': 330, 'tests/features_surface.py': 316, 'tests/debug_collect.py': 236, 'tests/assistant.py': 229, 'tests/features_inputs.py': 225, 'tests/features_dhw.py': 181, 'tests/features_actuation.py': 173, 'tests/features_model.py': 137, 'tests/block_duty.py': 121, 'tests/typing_ruler.py': 108, 'tests/manual_plan.py': 92}
+stages_done=4 last=['fork:guard_pins.py:rc=0:854s', 'fork:features_surface.py:rc=0:414s', 'fork:features_actuation.py:rc=2:1462s']
