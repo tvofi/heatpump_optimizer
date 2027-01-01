@@ -250,9 +250,10 @@ class ValveTarget:
         if grid is not None:
             target_c = grid.bounded(target_c, rounding="down")
         half_step_k = self.epsilon_k if grid is None else max(self.epsilon_k, grid.half_step_k)
-        if self.commanded_c is not None and abs(target_c - self.commanded_c) < self.epsilon_k \
-                and not self.standing.resend(state, reading_c, half_step_k, now):
-            return Sent.HELD
+        if (standing_c := self.commanded_c) is not None and abs(target_c - standing_c) < self.epsilon_k:
+            if not self.standing.resend(state, reading_c, half_step_k, now):
+                return Sent.HELD
+            target_c = standing_c  # that value again, so its bound counts it whatever the plan moved meanwhile
         if not await arm():
             self.standing.unsent()
             return Sent.HELD

@@ -18,8 +18,7 @@ HELD_GRACE_S = 90.0
 NOT_HELD_RETRY_S = 6 * 3600.0
 #: The writes of a standing value again that one entity gets in 24 h.
 RESENDS_PER_DAY = 6
-_DAY_S = 86400.0
-
+DAY_S = 86400.0
 
 
 class Sent(IntEnum):
@@ -63,7 +62,7 @@ class Standing:
     written_at: float = 0.0
     #: Consecutive misses of ``written`` after the grace; two and it is not held.
     misses: int = 0
-    #: A person set the value the entity shows instead: theirs until the next new value.
+    #: A person set the value the entity shows instead (``write_door.watch_person``): theirs until the next new value.
     theirs: bool = False
     #: The stamps of the writes of a standing value again in the last 24 h.
     resent: deque[float] = field(default_factory=deque)
@@ -97,7 +96,7 @@ class Standing:
 
     def resend(self, state: Any, reading: float | None, tolerance: float, now: float) -> bool:
         """:meth:`lost`, at most :data:`RESENDS_PER_DAY` a day, and never over a person's own change."""
-        while self.resent and now - self.resent[0] > _DAY_S:
+        while self.resent and now - self.resent[0] > DAY_S:
             self.resent.popleft()
         if not self.lost(reading, tolerance, now):
             return False

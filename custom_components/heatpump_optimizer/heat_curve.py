@@ -69,7 +69,7 @@ from .entry_config import EntryConfig
 from .payload import CurrentAction, Ecl110Payload
 from .inputs import NumberReading, number_reading, on_entity_grid, setpoint_step, write_setpoint
 from .log_latch import log_held
-from .write_door import send_command
+from .write_door import owed, send_command
 from .write_record import HELD_GRACE_S, NOT_HELD_RETRY_S, Sent, Standing
 
 if TYPE_CHECKING:
@@ -316,7 +316,7 @@ async def publish(
     suspended. ``HELD`` when unconfigured, held back, or a restore of the topics
     is in flight (D16-s3-78). ``OWED`` when a due write did not go
     out (#4406, #4589, #4744): the caller records no send and the next tick
-    sends it again. Where the topics took theirs and only the entity did not,
+    sends it again, until the day's retries are spent (``write_door.owed``). Where the topics took theirs and only the entity did not,
     ``HELD``: a retry each minute would publish to the topics each minute.
     """
     sent = await _fan_out(hass, entry, config, displace_int, legacy_payload, mode_off, released, still)
@@ -352,7 +352,8 @@ async def _fan_out(
     failed = not mode_off and await _entity_failed(hass, entry, config, displace_int, still)
     if failed and topics and landed:
         return Sent.HELD
-    return Sent.LANDED if landed and not failed else Sent.OWED
+    return Sent.LANDED if landed and not failed else owed(
+        hass, config.heat_curve_displace_entity, config.ecl110_displace_set_topic, config.ecl110_command_topic)
 
 
 async def _entity_failed(
@@ -462,10 +463,11 @@ async def write_displace(
         if not (await off_restore.async_arm(hass, entry, config, CONSUMER) and still()):
             held.send_failed = True
             return False
-        if not await _send(hass, entry, entity_id, target):
+        if (sent := await _send(hass, entry, entity_id, target)) is not Sent.HELD:
+            held.writes.append(now)  # W4 counts a call that raised too: it may have arrived
+        if not sent:
             return False
     held.written, held.written_at = target, now
-    held.writes.append(now)
     return True
 
 

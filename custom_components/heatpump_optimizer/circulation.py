@@ -42,7 +42,7 @@ from .entry_config import EntryConfig
 from .inputs import InputHealth
 from .learning_freeze import PUMP_MIXED, PUMP_STILL
 from .log_latch import log_held
-from .write_door import call, send_command
+from .write_door import call, send_command, watch_person
 from .write_record import NOT_HELD_RETRY_S, Sent, Standing, delivers_to
 
 if TYPE_CHECKING:
@@ -134,6 +134,7 @@ async def command(
         _LOGGER.info("Pump %s → %s: %s", entity_id, "turn_on" if on else "turn_off", reason)
         told.note(float(on), now)
         commanded(entry)[entity_id] = told
+        watch_person(hass, entry, entity_id, lambda: commanded(entry).get(entity_id), lambda state: getattr(state, "state", None))
     else:
         told.unsent()
     return sent

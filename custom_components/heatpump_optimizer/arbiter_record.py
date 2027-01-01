@@ -158,7 +158,7 @@ class ArbiterState:
 
     #: slot -> (value written, when); the ownership record, persisted.
     written: dict[str, tuple[Any, datetime]] = field(default_factory=dict)
-    #: slot -> the last write a loop move dropped from ``written`` to resend
+    #: slot -> the last write a loop move replaced in ``written``
     #: (:func:`_note_sent`), read while that record is missing, until a
     #: restore or release ends it; persisted with it. A loop run's reset
     #: keeps it. A write lands only once the off restore is armed, which

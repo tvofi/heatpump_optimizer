@@ -3442,9 +3442,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     async def _async_drive_pumps(self) -> bool:
         """#6: follow the plan with the circulation pumps, transitions only; True while a command is owed.
-        Only entities the user explicitly configured are ever touched, and
-        each is commanded exactly once per state change (``circulation``
-        owns the write, its record and its restore). Off writes nothing.
+        Only entities the user explicitly configured are ever touched, each
+        once per change of the plan's answer and again where it lost that
+        command (``circulation`` owns the write, its record and its restore).
+        Off writes nothing.
         """
         ctx = getattr(self, "_ctx", self)
         vvc_entity = ctx._config.vvc_pump_entity

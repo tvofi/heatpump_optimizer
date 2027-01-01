@@ -11194,8 +11194,8 @@ R.check("a circulation pump that loses its command is told again on the next pas
         all((p["holds"], p["lost"], p["a person's"], p["away"][:2], p["away first"][:2])
             == ((["LANDED", "HELD", "HELD"], 1, 0, "on"), (["LANDED", "LANDED", "HELD"], 2, 0, "on"), (["LANDED", "HELD", "HELD"], 1, 0, "off"),
                 (["LANDED", "OWED", "OWED"], 1), (["OWED"] * 3, 0)) for p in _wd_p), f"{_wd_p!r}")
-R.check("a pump command that fails on 48 passes is sent on each and logged once (D10-s1-01)",
-        all(p["fails"][:3] == (["OWED"] * 48, 48, 1) for p in _wd_p), f"{[p['fails'][1:] for p in _wd_p]!r}")
+R.check("a pump command that fails on 48 passes is sent on each and logged once (D10-s1-01), and owed to the next minute for the day's first 15 only",
+        all(p["fails"][:3] == (["OWED"] * 15 + ["HELD"] * 33, 48, 1) for p in _wd_p), f"{[p['fails'][1:] for p in _wd_p]!r}")
 
 
 async def _wd_valve(unit, low, high, target_c, device, minutes=5):
@@ -11671,6 +11671,134 @@ async def _wd_recuts():
 
 
 R.check("a step's action is cut once, not with each minute its tail owes", (_wd_rc := _wd_run(_wd_recuts())) == 1, f"{_wd_rc!r}")
+
+
+async def _wd_bound():
+    """One entity and one topic whose calls raise, and an entity that is away: what each is owed after n failures, and a day later."""
+    hass, _calls = _wd_hass({"switch.a": FakeState("on"), "switch.b": FakeState("unavailable")}, fail=lambda _d: True)
+    out = {"entity": [], "topic": [], "away": []}
+    sends = {"entity": ("switch", "turn_off", {"entity_id": "switch.a"}), "topic": ("mqtt", "publish", {"topic": "t"}), "away": ("switch", "turn_off", {"entity_id": "switch.b"})}
+    with _WdClock() as clock, _WdLog():
+        for _ in range(17):
+            for name, call in sends.items():
+                out[name].append((await _wd.send_command(hass, *call, owner=hass, key=name, text="%s")).name)
+            clock.on(minutes=1)
+        last = [_wd.owed(hass, "switch.a").name, _wd.owed(hass, None, "switch.b").name, _wd.owed(hass, "switch.b", "t").name]
+        clock.on(hours=23, minutes=44)  # 24 h to the second failure: the first has left the day
+        last.append(_wd.owed(hass, "switch.a").name)
+        clock.on(minutes=1)
+        last.append(_wd.owed(hass, "switch.a").name)
+    return [(v.count("OWED"), v[-1]) for v in out.values()], last
+
+
+_wd_bd = _wd_run(_wd_bound())
+R.check("a call that raises is owed to the next minute 15 times in 24 h and is then the next step's; an entity that is away costs no call and stays owed",
+        _wd_bd == ([(15, "HELD"), (15, "HELD"), (17, "OWED")], ["HELD", "OWED", "HELD", "HELD", "OWED"]), f"{_wd_bd!r}")
+
+
+async def _wd_spent():
+    """With the day's retries spent, what each writer whose call raises answers, and the curve's day count."""
+    hass, calls = _wd_hass({e: FakeState(v, attributes={"min": 15, "max": 80, "step": 1}) for e, v in
+                            (("switch.hp", "on"), ("number.valve", "20"), ("number.freq", "20"), ("number.c", "0"))}, fail=lambda _d: True)
+    c = _wd_curve_coord("K", 0, "offset", heat_pump_switch_entity="switch.hp", mixing_valve_write_entity="number.valve", compressor_freq_entity="number.freq")
+    c.hass.services.async_call = hass.services.async_call
+
+    async def arm(armed):
+        return await armed
+    for entity in ("switch.hp", "number.valve", "number.freq"):
+        c.hass.states.set(entity, hass.states.get(entity))
+
+    async def each():
+        return [(await _ca_pa.switch_supply(c.hass, c.entry, c.effective_config, "switch.hp", False, "t")).name,
+                (await number_restore.command_valve(c.hass, c.entry, c._config, _wd_mv.ValveTarget(0.1), 24.0, arm)).name,
+                (await number_restore.command_frequency(c.hass, c.entry, c._config, freq_control.FrequencyWatchdog(), 50.0, arm)).name,
+                (await _hc_mod.publish(c.hass, c.entry, c.effective_config, 2, {})).name]
+    with _WdLog():
+        first = await each()
+        for entity in ("switch.hp", "number.valve", "number.freq", "number.c"):
+            _wd._raised(c.hass, entity).extend([_ca_dt.utcnow().timestamp()] * 15)
+        return first, await each(), len(_hc_mod.state_for(c.entry).writes)
+
+
+_wd_sp = _wd_run(_wd_spent())
+R.check("the power switch, the valve, the frequency and the curve are owed a call that raised, and no more once the day's retries are spent; the curve's day "
+        "counts a call that raised",
+        _wd_sp == (["OWED"] * 4, ["HELD"] * 4, 2), f"{_wd_sp!r}")
+
+
+async def _wd_drift():
+    """A valve that falls back after every write while the target alternates inside the write threshold, for a day of steps: the values sent."""
+    valve, sent = _wd_mv.ValveTarget(0.25), []
+
+    async def arm():
+        return True
+
+    async def send(value):
+        sent.append(value)
+    for step in range(96):
+        await valve.command(22.0 + 0.1 * (step % 2), arm, send, None, None, 21.0 if step else None, step * 900.0)
+    return sent, valve.standing.misses
+
+
+_wd_df = _wd_run(_wd_drift())
+R.check("a valve that loses each write is sent its standing value within the day's bound, whatever the plan moves inside the write threshold",
+        _wd_df == ([22.0] * 5, 2), f"{_wd_df!r}")
+
+
+async def _wd_person():
+    """A person's change on a climate valve and on a pump, then a report that names no one: whether it is theirs, and what is written an hour on."""
+    out = []
+    for entity, state, attrs, theirs in (("climate.v", "heat", {"min_temp": 15, "max_temp": 45, "target_temp_step": 0.5, "temperature": 21}, {"temperature": 30}),
+                                         ("switch.p", "off", {}, "off")):
+        for user, moves in (("u", True), (None, True), ("u", False)):
+            hass, entry = FakeHass({entity: FakeState(state, attributes=dict(attrs))}), FakeEntry(data={"vvc_pump_entity": "switch.p"})
+            hc_storage._reset_store_disk()
+            valve, calls = _wd_mv.ValveTarget(0.1), []
+
+            def put(text, attributes, who, hass=hass, entity=entity):
+                old, new = hass.states.get(entity), FakeState(text, attributes=attributes)
+                new.context = SimpleNamespace(user_id=who)
+                hass.states.set(entity, new)
+                for ids, heard in list(getattr(hass, "state_listeners", None) or []):
+                    if entity in ids:
+                        heard(SimpleNamespace(data={"entity_id": entity, "old_state": old, "new_state": new}))
+
+            async def call(_domain, service, data=None, calls=calls, put=put, attrs=attrs, **_kw):
+                calls.append(service)
+                put("heat" if "temperature" in data else service[5:], {**attrs, **({"temperature": data["temperature"]} if "temperature" in data else {})}, None)
+            hass.services.async_call = call
+
+            async def arm(armed):
+                return await armed
+
+            async def command(hass=hass, entry=entry, valve=valve, entity=entity):
+                if entity == "switch.p":
+                    return await _wd_ci.command(hass, entry, {"vvc_pump_entity": entity}, _wd_ci.DHW, True, "t")
+                return await number_restore.command_valve(hass, entry, EntryConfig.from_mapping({"mixing_valve_write_entity": entity}), valve, 24.0, arm)
+            with _WdClock() as clock:
+                await command()
+                shown = hass.states.get(entity)
+                changed = {**attrs, **theirs} if isinstance(theirs, dict) else {}
+                if moves:
+                    put("heat" if changed else theirs, changed, user)
+                else:  # the person touches something else; the device loses the value itself
+                    put(shown.state, {**shown.attributes, "fan": 1}, user)
+                    put("heat" if changed else theirs, changed, None)
+                clock.on(minutes=3)
+                put(hass.states.get(entity).state, {**hass.states.get(entity).attributes, "current_temperature": 20.1}, None)
+                clock.on(minutes=60)
+                await command()
+            listening = len(hass.state_listeners)
+            for end in entry._on_unload:
+                end()
+            out.append((len(calls), listening, len(hass.state_listeners)))
+    return out
+
+
+_wd_pe = _wd_run(_wd_person())
+R.check("a value a signed-in person set on a climate valve or a pump is left alone after the device's next report names no one; null: the same change by no "
+        "one, and a person's touch of something else, are losses and the value is sent again; one listener, gone with the entry",
+        _wd_pe == [(1, 1, 0), (2, 1, 0), (2, 1, 0)] * 2, f"{_wd_pe!r}")
 
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

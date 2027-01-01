@@ -21,7 +21,7 @@ from weakref import WeakKeyDictionary
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from . import fault_hold, mixing_valve, off_restore
+from . import fault_hold, mixing_valve, off_restore, write_door
 from .entry_config import EntryConfig
 from .freq_control import FrequencyWatchdog, stands_down_on_off
 from .inputs import number_reading, read_setpoint, setpoint_grid, write_setpoint, write_setpoint_c
@@ -100,6 +100,11 @@ async def _valve_write_problem(hass: HomeAssistant, entity_id: str, target_c: fl
     return None if sent else "is unavailable"
 
 
+def _shown_target(state: Any) -> Any:
+    """The target a valve's state shows: a climate's attribute, a number's state."""
+    return (getattr(state, "attributes", None) or {}).get("temperature", getattr(state, "state", None))
+
+
 async def command_valve(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig, valve: mixing_valve.ValveTarget,
     target_c: float, arm_step: ArmStep,
@@ -117,8 +122,9 @@ async def command_valve(
     if sent is not Sent.HELD:
         log_held(entry, "valve_write", not sent, "Valve write entity %s %s", entity_id, valve.problem)
     if sent:
+        write_door.watch_person(hass, entry, entity_id, lambda: valve.standing, _shown_target)
         _LOGGER.info("Commanded mixing valve target %.1f °C via %s", valve.commanded_c, entity_id)
-    return sent
+    return write_door.owed(hass, entity_id) if sent is Sent.OWED else sent
 
 
 async def command_frequency(
@@ -135,7 +141,7 @@ async def command_frequency(
             lambda value: write_setpoint(hass, entity_id, value)))
     except Exception as err:  # noqa: BLE001 - never break the cycle
         log_held(entry, "freq_write", True, "Error commanding compressor frequency: %s", err, exc_info=err)
-        return Sent.OWED
+        return write_door.owed(hass, entity_id)
     if sent:
         log_held(entry, "freq_write", False)
         _LOGGER.info("Commanded compressor frequency %.1f Hz via %s", hz, entity_id)
