@@ -26,3 +26,5 @@
 1798784792 HB alive
 1798784798 HB load 8.53; queue ended rc=143 lines=0 last=; queue2 ended rc=143 lines=0 last=; sa running 20m lines=0 last=; sb running 20m lines=0 last=; v1drive ended rc=0 lines=23 last=ALLDONE; v1quick ended rc=0 lines=14 last=ALLDONE
 1798785101 HB load 9.12; queue ended rc=143 lines=0 last=; queue2 ended rc=143 lines=0 last=; sa running 25m lines=1 last=v2policy rc=0 1428s load1=5.66; sb running 25m lines=0 last=; v1drive ended rc=0 lines=23 last=ALLDONE; v1quick ended rc=0 lines=14 last=ALLDONE
+1798785387 HB alive
+1798785387 HB load 8.86; agr running 0m lines=17 last=; jeach running 0m lines=0 last=; queue ended rc=143 lines=0 last=; queue2 ended rc=143 lines=0 last=; sa running 30m lines=1 last=v2policy rc=0 1428s load1=5.66; sb running 30m lines=0 last=; utests running 0m lines=9 last=   planted 1 of 1 '$((now - 60))' in merge-main.yml; v1drive ended rc=0 lines=23 last=ALLDONE; v1quick ended rc=0 lines=14 last=ALLDONE
