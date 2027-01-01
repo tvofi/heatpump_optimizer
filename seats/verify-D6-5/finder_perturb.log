@@ -1,0 +1,80 @@
+Could not turn_on the disinfection switch switch.x: refused
+holds        nb.write_retried_every_update [issues.dhw_disinfection_write_failed.description s2] writes=10 updates=10 notice_still_up=True
+holds        nb.off_step_retried_next_day [issues.dhw_legionella_off_step.description s2] peak=57.0 cause=bound waits_whole_interval=False
+holds        nb.never_charged_above_setpoint [issues.dhw_legionella_above_setpoint.description s2] one_store=True setpoint=50.0 everyday_limit=50.00
+holds        nb.refused_reason_while_manual [entity.sensor.hybrid_source.state_attributes.freeze_reason.state.refused_unmodelled] refusal=hybrid_needs_valve availability=None published=refused_unmodelled
+holds        nb.heavy_floor_counted_in_slab [services.set_thermal_parameters.fields.house_thermal_mass.description s3] heavier floor adds house_thermal_mass=1.50 slab_thermal_mass=5.50 kWh/C
+holds        nb.furnace_records_wood_settings [config.step.quick_setup.data_description.wood_furnace s2] keys changed by the answer=['wood_furnace_efficiency', 'wood_furnace_enabled', 'wood_packing', 'wood_price_sek_m3', 'wood_type']
+holds        nb.gchv_alarm_suggested_from_a_device [config.step.device_prefill.data_description.heat_pump_fault_entity s1] roles=['heat_pump_fault_entity', 'outdoor_temp_entity']
+holds        nb.combi_hot_water_probe_credits_fire [config.step.user_sensors.data_description.buffer_tank_temp_entity s3; options.step.building.sections.wood.data_description.valve_outlet_temp_entity s3] hp_tank_temp=[40.0] (None: no credit, external_heat.py)
+holds        nb.switch_alone_counts_as_on_off [options.step.thermal_model.data_description.compressor_modulation s4] writes=['setpoint'] modulating=True
+holds        nb.cooling_set_by_hand_written_back [options.step.entities_pump.data_description.pump_duty_mode s8] mode=Heating command=None
+holds        nb.review_is_the_next_step [config.step.assistant_setup.description s2; config.step.assistant_setup_ai_task.description s2] accepted=1 next page=quick_setup
+holds        nb.outlet_sensor_idle_without_emitter_answers [options.step.building.sections.valve.data_description.valve_outlet_temp_entity s3] emitter answers=None,None curve=26.8 plan's curve moved by 0.0 K
+heatpump_optimizer_x_probe: could not be read (disk); its loader starts afresh, and nothing is saved over the stored file until a restart reads it (delete the file to start over)
+heatpump_optimizer_x_probe: could not be read (disk); its loader starts afresh, and nothing is saved over the stored file until a restart reads it (delete the file to start over)
+holds        store.unread_file_kept_until_restart [store.py _unread_text] text='heatpump_optimizer_x_probe: could not be read (disk); its loader starts afresh, and nothing is saved over the stored file until a restart reads it (delete the file to start over)' first save blocked=True saves after a second read=0
+holds        nb.no_cycle_planned_without_long_stretch [issues.dhw_legionella_overdue.description s3; issues.dhw_legionella_overdue_never.description s3] longest free stretch=1 step, hold wants 3; placed at steps None,None
+holds        nb.radiator_share_ends_mean_none_and_all [config.step.zones.data_description.radiator_power_fraction s2 (and its two options copies); services.set_thermal_parameters.fields.radiator_power_fraction.description s2] share of the radiator floor at 0/0.3/1 = 0.0/0.3/1.0
+holds        nb.contradicted_band_is_permanently_violated [issues.comfort_band_contradiction_{min_above_target,max_below_target,day_outside_band,night_outside_band}.description s4] steps outside the band of steps looked at={'min_above_max': (72, 72)}
+holds        nb.kept_charge_ends_when_the_sensor_leaves_hot_water [options.step.entities_pump.data_description.heat_pump_duty_entity s4] sensor reads idle: leg kept=None
+holds        nb.sweep_pauses_hot_water [options.step.learning.data_description.system_identification_enabled s3 (and its config copy)] tank 50 C, start below 45 C: the sweep's pass serves space
+holds        solve.solve_plans_a_cycle_between_off_windows [issues.dhw_legionella_overdue.description s3 (whole solve)] longest free stretch=1 step; steps the plan tags legionella=0 status=optimal
+holds        nb.holiday_grammar_same [options.step.hot_water.sections.schedule.data_description.holiday_dhw_windows s1] holiday=[(6.0, 8.5)] ordinary_monday=None ordinary_sunday=None
+holds        nb.named_sensor_is_the_label [selector.setup_check_reason.options.duty_not_known] text='ukjent når pumpen lager varmtvann: velg sensoren for pågående oppgave' field label='pågående oppgave'
+holds        sensor.totals_carry_the_month [sensor.py _AccumulatingSensor.period] sensors naming absent attributes=[]
+holds        wood.light_reason_is_a_cheap_night [wood_fuel.py night_advice light] reason='' lights at None:00 price=None night range=0.5-0.5
+holds        wood.skip_reason_is_an_expensive_day [wood_fuel.py night_advice skip] reason='' action=none today=0.2 tomorrow=3.0; control today=0.2 tomorrow=3.0: action=none reason=''
+holds        known.unreadable_day_counts_warn [store_schema.py an unreadable bin restarts the pair with a warning (D6-s11-12)] stored=[5, 2] loaded=[5, 2] warnings=0
+holds        check.curve_creeps_over_six_tenths [options.step.learning_features.sections.model.data_description.curve_learning_enabled s2] largest fall in 7 days=0.600 K
+Optimization failed: feed down
+Traceback (most recent call last):
+  File "/root/audit-r13-baseline/custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-baseline/custom_components/heatpump_optimizer/solve_pipeline.py", line 155, in _plan_and_commit
+    solve_now, horizon, provenance = plan_step_start(now), self.reads.horizon(now), self.reads.provenance()
+                                                           ~~~~~~~~~~~~~~~~~~^^^^^
+  File "/root/audit-r13-baseline/dev/audit/rounds/round13/D6/s11/probes.py", line 449, in boom_sync
+    raise ValueError("feed down")
+ValueError: feed down
+no forecast. Plans continue on the last forecast, marked stale.
+Optimization failed: feed down
+Traceback (most recent call last):
+  File "/root/audit-r13-baseline/custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-baseline/custom_components/heatpump_optimizer/solve_pipeline.py", line 164, in _plan_and_commit
+    pinned = self.reads.pinned()  # #1754: the override the pins come from, by identity
+  File "/root/audit-r13-baseline/dev/audit/rounds/round13/D6/s11/probes.py", line 449, in boom_sync
+    raise ValueError("feed down")
+ValueError: feed down
+Optimization failed: solver
+Traceback (most recent call last):
+  File "/root/audit-r13-baseline/custom_components/heatpump_optimizer/solve_pipeline.py", line 131, in run_solve
+    reason = await self._plan_and_commit()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-baseline/custom_components/heatpump_optimizer/solve_pipeline.py", line 168, in _plan_and_commit
+    result = await self.effects.run_solver(optimizer, record.inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/audit-r13-baseline/dev/audit/rounds/round13/D6/s11/probes.py", line 435, in boom
+    raise ValueError("solver")
+ValueError: solver
+holds        nb.lost_connection_reaches_the_failure_notice [issues.solve_failures.description s3] (failures counted, notice raised, outcome) after 4 runs={'prices lost': (4, True, 'solve_failed'), 'weather lost': (4, True, 'solve_failed'), 'solver raises': (4, True, 'solve_failed')}
+holds        nb.surplus_heating_beats_export [options.step.solar_pv.description s1] kWh of surplus heated with: compensation 0=21.78, equal to import=7.29, 0.5=19.73
+holds        nb.element_use_means_late_heating [options.step.learning_features.sections.plant.data_description.immersion_feedback_enabled s1 (and its assistant copy)] (element runs booked, margin K) by days between cycles={7: (0, 0.0), 3: (0, 0.0)}
+holds        check.ceiling_above_return_plus_lift [options.step.entities.sections.indoor.data_description.flow_heat_c s3] ceiling 40: [38.0, 39.0, 40.0]; ceiling 37: [37.0, 37.0, 37.0] (no room to follow the power)
+RESULT nb_contradicted=0 sentences
+RESULT store_contradicted=0 sentences
+RESULT solve_contradicted=0 sentences
+RESULT sensor_contradicted=0 sentences
+RESULT wood_contradicted=0 sentences
+RESULT known_contradicted=0 sentences
+RESULT check_contradicted=0 sentences
+RESULT thread_factor=0.947
+RESULT load1=1.74462890625
+RESULT swapins=0
+
+real	0m4.122s
+user	0m3.586s
+sys	0m0.069s
