@@ -1,0 +1,11 @@
+RESULT units=4182
+RESULT rows=4182
+RESULT claims=3853
+RESULT false=42
+RESULT stale=0
+RESULT true=3768
+RESULT unverifiable=43
+RESULT unrowed=0
+RESULT orphan=0
+RESULT malformed=0
+RESULT plant_refused=1 planted_units=1 in custom_components/heatpump_optimizer/quick_setup.py

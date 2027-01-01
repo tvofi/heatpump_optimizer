@@ -1,0 +1,38 @@
+Could not turn_on the disinfection switch switch.x: refused
+CONTRADICTED nb.write_retried_every_update [issues.dhw_disinfection_write_failed.description s2] writes=2 updates=10 notice_still_up=True
+CONTRADICTED nb.off_step_retried_next_day [issues.dhw_legionella_off_step.description s2] peak=57.0 cause=stopped waits_whole_interval=True
+CONTRADICTED nb.never_charged_above_setpoint [issues.dhw_legionella_above_setpoint.description s2] one_store=True setpoint=50.0 everyday_limit=62.00
+CONTRADICTED nb.refused_reason_while_manual [entity.sensor.hybrid_source.state_attributes.freeze_reason.state.refused_unmodelled] refusal=hybrid_needs_valve availability=manual published=refused_unmodelled
+CONTRADICTED nb.heavy_floor_counted_in_slab [services.set_thermal_parameters.fields.house_thermal_mass.description s3] heavier floor adds house_thermal_mass=7.00 slab_thermal_mass=0.00 kWh/C
+CONTRADICTED nb.furnace_records_wood_settings [config.step.quick_setup.data_description.wood_furnace s2] keys changed by the answer=['wood_furnace_enabled']
+CONTRADICTED nb.gchv_alarm_suggested_from_a_device [config.step.device_prefill.data_description.heat_pump_fault_entity s1] roles=['outdoor_temp_entity']
+CONTRADICTED nb.combi_hot_water_probe_credits_fire [config.step.user_sensors.data_description.buffer_tank_temp_entity s3; options.step.building.sections.wood.data_description.valve_outlet_temp_entity s3] hp_tank_temp=[None, None] (None: no credit, external_heat.py)
+CONTRADICTED nb.switch_alone_counts_as_on_off [options.step.thermal_model.data_description.compressor_modulation s4] writes=['switch'] modulating=False
+CONTRADICTED nb.cooling_set_by_hand_written_back [options.step.entities_pump.data_description.pump_duty_mode s8] mode=Cooling command=PumpCommand(mode=None, dhw_setpoint=None, space_setpoint=None, silent=None)
+CONTRADICTED nb.review_is_the_next_step [config.step.assistant_setup.description s2; config.step.assistant_setup_ai_task.description s2] accepted=1 next page=device_prefill
+CONTRADICTED nb.outlet_sensor_idle_without_emitter_answers [options.step.building.sections.valve.data_description.valve_outlet_temp_entity s3] emitter answers=None,None curve=26.8 plan's curve moved by 6.0 K
+heatpump_optimizer_x_probe: could not be read (disk); its loader starts afresh, and nothing is saved over the stored file until a restart reads it (delete the file to start over)
+CONTRADICTED store.unread_file_kept_until_restart [store.py _unread_text] text='heatpump_optimizer_x_probe: could not be read (disk); its loader starts afresh, and nothing is saved over the stored file until a restart reads it (delete the file to start over)' first save blocked=True saves after a second read=1
+CONTRADICTED nb.no_cycle_planned_without_long_stretch [issues.dhw_legionella_overdue.description s3; issues.dhw_legionella_overdue_never.description s3] longest free stretch=1 step, hold wants 3; placed at steps 0,40
+CONTRADICTED nb.radiator_share_ends_mean_none_and_all [config.step.zones.data_description.radiator_power_fraction s2 (and its two options copies); services.set_thermal_parameters.fields.radiator_power_fraction.description s2] share of the radiator floor at 0/0.3/1 = 0.5/0.3/0.5
+CONTRADICTED nb.contradicted_band_is_permanently_violated [issues.comfort_band_contradiction_{min_above_target,max_below_target,day_outside_band,night_outside_band}.description s4] steps outside the band of steps looked at={'min_above_target': (0, 72), 'max_below_target': (0, 72), 'day_outside_band': (0, 72), 'night_outside_band': (0, 72)}
+CONTRADICTED nb.kept_charge_ends_when_the_sensor_leaves_hot_water [options.step.entities_pump.data_description.heat_pump_duty_entity s4] sensor reads defrost: leg kept=dhw
+CONTRADICTED nb.sweep_pauses_hot_water [options.step.learning.data_description.system_identification_enabled s3 (and its config copy)] tank 40 C, start below 45 C: the sweep's pass serves dhw
+CONTRADICTED solve.solve_plans_a_cycle_between_off_windows [issues.dhw_legionella_overdue.description s3 (whole solve)] longest free stretch=1 step; steps the plan tags legionella=1 status=optimal
+CONTRADICTED nb.holiday_grammar_same [options.step.hot_water.sections.schedule.data_description.holiday_dhw_windows s1] holiday=[(6.0, 9.5)] ordinary_monday=[(6.0, 8.5)] ordinary_sunday=[(8.0, 9.5)]
+CONTRADICTED nb.named_sensor_is_the_label [selector.setup_check_reason.options.duty_not_known] text='ukjent når pumpen lager varmtvann: velg sensoren for pågående oppgave' field label='Pågående drift'
+CONTRADICTED sensor.totals_carry_the_month [sensor.py _AccumulatingSensor.period] sensors naming absent attributes=['TotalEnergySensor', 'TotalCostSensor']
+CONTRADICTED wood.light_reason_is_a_cheap_night [wood_fuel.py night_advice light] reason='cheap night and a low tank' lights at 20:00 price=3.0 night range=0.5-3.0
+CONTRADICTED wood.skip_reason_is_an_expensive_day [wood_fuel.py night_advice skip] reason='expensive next day and a full tank' action=skip today=3.0 tomorrow=0.2; control today=0.2 tomorrow=3.0: action=none reason=''
+CONTRADICTED known.unreadable_day_counts_warn [store_schema.py an unreadable bin restarts the pair with a warning (D6-s11-12)] stored=['bad', 2] loaded=[0, 0] warnings=0
+holds        check.curve_creeps_over_six_tenths [options.step.learning_features.sections.model.data_description.curve_learning_enabled s2] largest fall in 7 days=0.600 K
+RESULT nb_contradicted=23 sentences
+RESULT store_contradicted=1 sentences
+RESULT solve_contradicted=1 sentences
+RESULT sensor_contradicted=1 sentences
+RESULT wood_contradicted=2 sentences
+RESULT known_contradicted=1 sentences
+RESULT check_contradicted=0 sentences
+RESULT thread_factor=0.973
+RESULT load1=0.4716796875
+RESULT swapins=0
