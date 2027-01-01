@@ -106,6 +106,7 @@ V = {
  "peak_price": lambda f: (f["entry"]["options"].update(peak_tariff_price_per_kw=58.5), f)[1],
  "peak_avg": lambda f: (f["entry"]["options"].update(peak_tariff_peaks_averaged=1.0), f)[1],
  "legionella": lambda f: (f["entry"]["options"].update(dhw_legionella_temperature=65.0, dhw_legionella_interval_days=3.0), f)[1],
+ "data_copy": lambda f: (f["entry"]["data"].update({k: v * 1.3 for k, v in f["entry"]["data"].items() if k in f["entry"]["options"] and isinstance(v, float)}), f)[1],
  "no_weather": lambda f: (f["states"].update({"weather.weather": []}), f)[1],
  "cold": lambda f: ctl(f, cold_restarts=[mid(f).isoformat()]),
  "reload": lambda f: ctl(f, reloads=[mid(f).isoformat()]),
