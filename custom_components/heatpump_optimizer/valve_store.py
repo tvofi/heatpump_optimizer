@@ -642,15 +642,27 @@ def series_lift(
     return (_cap_store(stores, bound) if bound is not None else stores), sources
 
 
-def _topped_up(got: ZoneDelivery, unaided_kw: np.ndarray, behind: np.ndarray) -> ZoneDelivery:
-    """``got``, its stores giving what they would without a source where the circuits are ``behind`` their curve and get less.
+def _at_one_water(
+    got: ZoneDelivery, asked: np.ndarray, node: np.ndarray, flow_c: Any, unaided_kw: np.ndarray, behind: np.ndarray,
+) -> ZoneDelivery:
+    """``got`` where the circuits, ``behind`` what they ``asked`` of the curve, share one water the source could not bring up to it.
 
-    The return the source lifts from is the curve's, which a source too small to reach the curve never makes: left
-    alone it would cost the rooms heat (#5254). Made up to the circuits' sum, so the tank's own bound still holds."""
-    given = got.stores + cast(np.ndarray, got.source)
-    gaps = np.maximum(0.0, unaided_kw - given)
-    short, open_kw = np.where(behind, np.maximum(0.0, sum_circuits(unaided_kw) - sum_circuits(given)), 0.0), sum_circuits(gaps)
-    return got._replace(stores=got.stores + gaps * (short / np.where(open_kw > 0.0, open_kw, 1.0)))
+    The curve's split is not theirs then: it would take heat from a cold room for a warm slab. Their sum is the source's and the
+    tank's, and at least what the tank alone gives (#5254). Each keeps its ``unaided_kw``; what is beyond that goes to those the
+    common water still heats, on the straight line between their node and the curve."""
+    lifted = cast(np.ndarray, got.source)
+    source = sum_circuits(lifted)
+    heat = np.maximum(sum_circuits(got.stores) + source, sum_circuits(unaided_kw))
+    excess = flow_c - node
+    line = asked / np.where(excess > 0.0, excess, 1.0)  # kW/K; 0 where the curve's own water heats nothing
+    given, drawing = unaided_kw, np.ones_like(unaided_kw, dtype=bool)
+    for _ in range(len(asked)):  # each round leaves out those the water heats less than the tank alone did
+        open_kw_k = sum_circuits(held := np.where(drawing, line, 0.0))
+        water_c = (heat - sum_circuits(np.where(drawing, 0.0, unaided_kw) - held * node)) / np.where(open_kw_k > 0.0, open_kw_k, 1.0)
+        drawing &= (at_water := line * (water_c - node)) > unaided_kw
+        given = np.where(drawing, at_water, unaided_kw)
+    part = source / np.where(heat > 0.0, heat, 1.0)
+    return got._replace(stores=np.where(behind, given * (1.0 - part), got.stores), source=np.where(behind, given * part, lifted))
 
 
 def two_tank_active(p: ThermalParameters, state: ThermalState) -> bool:
@@ -1173,7 +1185,8 @@ def nzone_valve_delivery(
         behind = circuit_total(stores) + circuit_total(sources) < circuit_total(asked) * (1.0 - 1e-9)
         if not math.isfinite(source.capacity_kw) or not np.any(behind):  # the curve is the most any source or tank gives
             return got
-        return _topped_up(got, nzone_valve_delivery(p, circuits, node, tanks, flow_set, supply_kw, dt_hours, None).stores, behind)
+        unaided = nzone_valve_delivery(p, circuits, node, tanks, flow_set, supply_kw, dt_hours, None).stores
+        return _at_one_water(got, np.stack(asked), node, flow_set, unaided, behind)
     supply = T_buf if T_wood is None else np.maximum(T_wood, T_buf)
     mixed = np.minimum(supply, flow_set)
     inlet = np.where(circuits.bypasses_valve, T_buf, mixed) if circuits.any_bypass else mixed
