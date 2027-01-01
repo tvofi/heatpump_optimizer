@@ -1,15 +1,13 @@
 {
   "worker": "cloud-5",
-  "updated_at": "2027-01-01T01:52:40Z",
+  "updated_at": "2027-01-01T01:53:34Z",
   "state": "busy",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 2,
   "active_jobs": [
-    "r13-find-D0-s3-neon-resume",
-    "r13-find-D14-s2-neon-resume",
     "r13-find-D3-s1-neon-resume"
   ],
   "load_avg": 0.46,
-  "mem_free_mb": 15225,
-  "note": "claimed 3 jobs"
+  "mem_free_mb": 15143,
+  "note": "2 resume jobs failed (no source at pinned head)"
 }

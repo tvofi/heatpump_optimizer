@@ -1,7 +1,7 @@
 {
   "id": "r13-find-D0-s3-neon-resume",
-  "state": "claimed",
+  "state": "failed",
   "worker": "cloud-5",
-  "updated_at": "2027-01-01T01:52:40Z",
-  "note": "claimed by cloud-5"
+  "updated_at": "2027-01-01T01:53:34Z",
+  "note": "fa48a4c15f9c3b6322b42b48cbd665a682aabe73 blocked: pinned head is the prior orphan report commit (no repo source or policy corpus); needs a full baseline SHA and cell list. Nothing pushed."
 }
