@@ -19855,13 +19855,16 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
     def zones(**slab: float) -> zg.ZoneArrays:
         return zg.zone_arrays((zg.ZoneGroupSpec("air", "air"), zg.ZoneGroupSpec("slab", "slab", emitter_kind="slab", **slab)))
 
+    def through(of: zg.ZoneArrays, fed: np.ndarray, ua: np.ndarray) -> np.ndarray:
+        return vs.through_slab(fed, ua, of.k_slab, of.is_slab)
+
     plain, held = zones(slab_mass_kwh_per_k=5.0, slab_transfer_kw_per_k=0.5), zones(slab_mass_kwh_per_k=5.0, slab_transfer_kw_per_k=0.0)
     air, unfed, shut = np.array([20.0, 21.0]), np.array([7.0, 8.0]), np.zeros(2)
     circuits = [vs.DrawingCircuit(0.2, 40.0, 0.0, 0.3), vs.DrawingCircuit(0.5, 40.0, 0.0, 0.0), vs.DrawingCircuit(0.1, 40.0, 0.0, 0.0)]
     with warnings.catch_warnings():
         warnings.simplefilter("error", RuntimeWarning)
-        series, kw = vs.through_slab(plain, np.array([1.0, 1.0]), np.array([1.0, 1.0])), vs.through_slab(plain, np.array([0.0, 40.0]), np.array([0.0, 1.0]))
-        none = vs.through_slab(held, shut, shut)
+        series, kw = through(plain, np.array([1.0, 1.0]), np.array([1.0, 1.0])), through(plain, np.array([0.0, 40.0]), np.array([0.0, 1.0]))
+        none = through(held, shut, shut)
         rest = vs.slab_at_rest(plain, np.array([0.0, 1.0]), np.array([0.0, 40.0]), air, unfed)
         loose = vs.slab_at_rest(held, shut, shut, air, unfed)
         drawn = vs.node_draw([(0, False), (1, True), (1, False)], circuits, [15.0, 40.0, 30.0], air, np.array([0.0, 25.0]), np.array([1.0, 2.0]))

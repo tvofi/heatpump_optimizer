@@ -239,7 +239,7 @@ def _held_linear_terms(
     """Steady-state balance matrix, total heat shares, and slab heat shares for linear emitters."""
     if valved:
         ua = np.array(zone_conductances(p))
-        gives = np.where(zones.is_slab, through_slab(zones, ua, ua), ua)
+        gives = np.where(zones.is_slab, through_slab(ua, ua, zones.k_slab, zones.is_slab), ua)
         return base_bal + np.diag(gives), gives, gives
     if h is not None and not h.alone:
         every, beside = zone_heat(h, [c.share for c in h.circuits])
@@ -271,7 +271,7 @@ def _held_groups(model: ThermalModel, observed: float, outdoor: float) -> tuple[
         places = [(c.zone, c.slab is not None) for c in h.circuits]
         for _ in range(30):
             ua_air, ua_slab, _, _ = node_draw(places, h.circuits, [driver] * len(places), air, slab, np.zeros(k_n))
-            gives = ua_air + through_slab(zones, ua_slab, ua_slab)
+            gives = ua_air + through_slab(ua_slab, ua_slab, zones.k_slab, zones.is_slab)
             driver, air = _solve_held(base_bal + np.diag(gives), gives)
             slab = slab_at_rest(zones, ua_slab, ua_slab * driver, air, air)
         heat = gives * (driver - air)

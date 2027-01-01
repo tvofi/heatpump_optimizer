@@ -26,7 +26,7 @@ from .const import (
 )
 from .emitters import (
     emitter_circuits,
-    FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, House, bent, buffer_capacity, circuit_total, house_emitters, loop_stopped, steepening, valve_ua, zone_conductances, zone_heat,
+    FLOOR_FLOW_MAX_C, RADIATOR_FLOW_MAX_C, REFERENCE_EXCESS_K, House, bent, buffer_capacity, circuit_total, house_emitters, in_series, loop_stopped, steepening, valve_ua, zone_conductances, zone_heat,
 )
 from .zone_groups import (
     ZoneArrays, sum_circuits, sum_groups, with_zone_temperatures, zone_arrays, zone_loss, zone_temperatures,
@@ -842,10 +842,11 @@ def two_tank_rates(
     )
 
 
-def through_slab(zones: ZoneArrays, fed: np.ndarray, ua: np.ndarray) -> np.ndarray:
-    """What of ``fed`` a steady slab, held by circuits of ``ua`` (kW/K), passes on to its zone's air; 0 without a slab.
+def through_slab(fed: np.ndarray, ua: np.ndarray, k_slab: np.ndarray, on_slab: np.ndarray) -> np.ndarray:
+    """What of ``fed`` a steady slab, held by circuits of ``ua`` and its transfer ``k_slab`` (kW/K), passes on to its
+    zone's air; 0 where ``on_slab`` says there is none. By zone, or by circuit with its slab's whole ``ua``.
     Of ``ua`` itself that is the conductance from the water to the air; of ``ua`` times the water, kW."""
-    return np.divide(fed * zones.k_slab, ua + zones.k_slab, out=np.zeros_like(ua), where=zones.is_slab & (zones.k_slab > 0.0))
+    return np.divide(fed * k_slab, ua + k_slab, out=np.zeros_like(fed), where=on_slab & (k_slab > 0.0))
 
 
 def slab_at_rest(
@@ -891,7 +892,7 @@ def _zone_balance(
     circuit's conductance from flow to air, through the slab it shares where it heats one."""
     (zone, on_slab), count = places, len(zones.c_air)
     k_slab, into_slab = zones.k_slab[zone], np.bincount(zone, np.where(on_slab, ua, 0.0), count)[zone]
-    series = np.where(on_slab, np.divide(ua * k_slab, into_slab + k_slab, out=np.zeros_like(ua), where=on_slab & (k_slab > 0.0)), ua)
+    series = np.where(on_slab, through_slab(ua, into_slab, k_slab, on_slab), ua)
     own = zone_loss_kw_k + np.bincount(zone, series, count) + zones.conductance.sum(axis=1)
     return own[..., None] * np.eye(own.shape[-1]) - zones.conductance, series
 
@@ -900,9 +901,9 @@ def _curve_circuits(p: ThermalParameters) -> tuple[tuple[int, float, float], ...
     """Each circuit's ``(zone, bend, air_ua)`` at the valve curve, kW/K to zone air."""
     if p.nzone_active:
         z = zone_arrays(p.zones)
-        return tuple((k, 0.0, u * ks / (u + ks) if s and ks > 0.0 and u > 0.0 else u)
+        return tuple((k, 0.0, in_series(u, ks) if s and ks > 0.0 and u > 0.0 else u)
                      for k, (u, s, ks) in enumerate(zip(zone_conductances(p), z.is_slab.tolist(), z.k_slab.tolist())))
-    return tuple((c.zone, c.bend, c.ua if c.slab is None else c.ua * c.slab.transfer / (c.ua + c.slab.transfer))
+    return tuple((c.zone, c.bend, c.ua if c.slab is None else in_series(c.ua, c.slab.transfer))
                  for c in house_emitters(p).circuits)
 
 
@@ -1091,8 +1092,8 @@ def _nzone_top_equilibrium(
     solar_vec = zones.solar_share * model.compute_solar_gain(solar_radiation) + zones.area_share * p.internal_gains
     for _ in range(12 if any(dc.bend for dc in circuits) else 1):
         ua_air, ua_slab, kw_air, kw_slab = node_draw(specs, circuits, top.tolist(), air, slab, zone_loss_kw_k * outdoor_temp + solar_vec)
-        mat = np.diag(zone_loss_kw_k + ua_air + through_slab(zones, ua_slab, ua_slab) + zones.conductance.sum(axis=1)) - zones.conductance
-        air = np.linalg.solve(mat, kw_air + through_slab(zones, kw_slab, ua_slab))
+        mat = np.diag(zone_loss_kw_k + ua_air + through_slab(ua_slab, ua_slab, zones.k_slab, zones.is_slab) + zones.conductance.sum(axis=1)) - zones.conductance
+        air = np.linalg.solve(mat, kw_air + through_slab(kw_slab, ua_slab, zones.k_slab, zones.is_slab))
         slab = slab_at_rest(zones, ua_slab, kw_slab, air, slab)
     if any((slab[z_idx] if is_sl else air[z_idx]) >= t_c for (z_idx, is_sl), dc, t_c in zip(specs, circuits, top.tolist()) if dc.ua > 0.0):
         return None
