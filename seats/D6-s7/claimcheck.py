@@ -93,6 +93,9 @@ def one(c):
         if c.get("subj"):
             hits = [h for h in hits if re.search(c["subj"], h[2], re.I)]
         return bool(hits), (f"{hits[0][0][:9]} {hits[0][1]} {hits[0][2][:60]}" if hits else "no such merge in history")
+    if t == "nomerge":       # the PR has NOT reached the baseline's history (what "in review" states)
+        h = index()["pr"].get(int(c["pr"]), [])
+        return not h, f"merged as {h[0][0][:9]} {h[0][1]}" if h else "not merged"
     if t == "sha":           # commit is in the baseline's history; optional date, subject regex
         h = find_sha(c["sha"])
         if not h:
