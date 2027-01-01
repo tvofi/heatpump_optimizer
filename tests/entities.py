@@ -23233,11 +23233,11 @@ except Exception as _a5_entities_exc:  # noqa: BLE001 - the A5 failure is any ra
     _a5_entities_err = f"{type(_a5_entities_exc).__name__}: {_a5_entities_exc}"
 R.check(
     "option_resubmit nests price_entity under the credentials section",
-    isinstance(_a5_entities_posted.get("credentials"), dict)
-    and _a5_entities_posted["credentials"].get(const.CONF_PRICE_ENTITY)
+    isinstance(_a5_entities_posted.get("pricing"), dict)
+    and _a5_entities_posted["pricing"].get(const.CONF_PRICE_ENTITY)
     == "sensor.ci_price"
     and const.CONF_PRICE_ENTITY not in _a5_entities_posted
-    and const.CONF_WEATHER_ENTITY not in _a5_entities_posted["credentials"]
+    and const.CONF_WEATHER_ENTITY not in _a5_entities_posted["pricing"]
     and "indoor" in _a5_entities_posted
     and "plant" in _a5_entities_posted,
     f"posted={_a5_entities_posted!r}",

@@ -129,7 +129,7 @@ from golden import (  # noqa: E402
     schema_fingerprint,
 )
 
-from heatpump_optimizer import config_flow, const, quick_setup, room_source, setting_ranges, settings_index, setup_slots, topology  # noqa: E402
+from heatpump_optimizer import config_flow, const, quick_setup, room_source, setting_ranges, setting_rules, settings_index, setup_slots, topology  # noqa: E402
 from heatpump_optimizer.dhw_schedule import day_overrides_enabled  # noqa: E402
 from heatpump_optimizer.freq_control import (  # noqa: E402
     FREQ_MODE_CONTROL,
@@ -10292,7 +10292,7 @@ async def options_cleared_price_entity_is_refused():
         "error",
         "clearing the stored price entity under an entity source is price_entity_required",
         shows(result, "entities")
-        and result.get("errors") == {const.CONF_PRICE_ENTITY: "price_entity_required", "credentials": "price_entity_required"}
+        and result.get("errors") == {const.CONF_PRICE_ENTITY: "price_entity_required", "pricing": "price_entity_required"}
         and entry.options == stored,
         f"type={result.get('type')} errors={result.get('errors')} "
         f"stored={entry.options.get(const.CONF_PRICE_ENTITY)!r}",
@@ -10632,10 +10632,10 @@ def stored_options_of_the_wrong_type() -> None:
 
     # The pre-fill page's uncapped-schedule rule, on the stored fraction.
     windows = {const.CONF_SILENT_MODE_WINDOWS: "22:00-06:00"}
-    same(lambda v: config_flow._silent_schedule_errors(windows, {const.CONF_SILENT_MODE_FRACTION: v}),
-         config_flow._silent_schedule_errors(windows, {}), "config_flow._silent_schedule_errors")
+    same(lambda v: setting_rules.refusals(windows, {const.CONF_SILENT_MODE_FRACTION: v}),
+         setting_rules.refusals(windows, {}), "setting_rules.refusals on the silent schedule")
     R.check("R11-LATE-P1-OPTIONS: null -- a well-typed stored fraction of 1.0 is still refused",
-            config_flow._silent_schedule_errors(windows, {const.CONF_SILENT_MODE_FRACTION: 1.0})
+            setting_rules.refusals(windows, {const.CONF_SILENT_MODE_FRACTION: 1.0})
             == {const.CONF_SILENT_MODE_FRACTION: "silent_mode_fraction_uncapped"})
 
     R.check("R11-LATE-P1-OPTIONS: null -- derive reads a well-typed area",

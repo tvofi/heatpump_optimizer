@@ -10,6 +10,7 @@ names, and a choice's options stay with the module that gives them their meaning
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any, Final, NamedTuple
 
 from . import const as c, mixing_valve
@@ -585,6 +586,32 @@ OPTION_ROWS: Final[tuple[Row, ...]] = (
     # restart and applies install-wide.
     Row("modbus_prefill", c.CONF_PREFILL_OFFER, c.DEFAULT_PREFILL_OFFER, SWITCH),
 )
+
+
+#: Each assigned entity that only a switch or a mode makes the integration read, with the settings that do: ``None`` for
+#: one that stays at any value. The entity is in use while every other one has the value named.
+READ_BY: Final[dict[str, dict[str, Any]]] = {
+    c.CONF_GRID_FEE_ENTITY: {c.CONF_GRID_FEE_MODE: "entity"},
+    c.CONF_HYBRID_SOURCE_COST_ENTITY: {c.CONF_HYBRID_SOURCE_ENABLED: True, c.CONF_HYBRID_SOURCE_OWNS_DHW: None},
+    c.CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: {c.CONF_HYBRID_SOURCE_ENABLED: True, c.CONF_HYBRID_SOURCE_OWNS_DHW: None},
+    c.CONF_EXTERNAL_HEAT_ENTITY: {c.CONF_EXTERNAL_HEAT_ENABLED: True},
+    c.CONF_PV_PRODUCTION_ENTITY: {c.CONF_PV_ENABLED: True},
+    c.CONF_PV_FORECAST_ENTITIES: {c.CONF_PV_ENABLED: True},
+    c.CONF_PV_EXPORT_PRICE_ENTITY: {c.CONF_PV_ENABLED: True},
+    c.CONF_SCENARIO_ENTITY: {c.CONF_SCENARIO_SAVINGS_ENABLED: True, c.CONF_SCENARIO_SOURCE: None, c.CONF_SCENARIO_TEMPLATE: None,
+                             c.CONF_SCENARIO_CURRENCY_FACTOR: None},
+}
+
+
+def readers_in_use(config: Mapping[str, Any]) -> dict[str, Any]:
+    """The stored settings that make ``config`` read the entities it assigns (``READ_BY``)."""
+    return {
+        key: config[key]
+        for entity, readers in READ_BY.items()
+        if config.get(entity) and all(value is None or config.get(key) == value for key, value in readers.items())
+        for key in readers
+        if key in config
+    }
 
 
 #: Each numeric setting's field, by key: the one range every reader of a setting goes by.

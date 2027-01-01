@@ -11907,7 +11907,7 @@ R.check("the layout three groups run is one the editor offers them; a single gro
 _nz_solo = _nz_topo.describe_setup(_nz_stored(1))["plant"]
 R.check("one group hangs straight on the tank, with no tee",
         _nz_solo["junctions"] == [] and [q["id"] for q in _nz_solo["parts"] if q["kind"] == "zone"] == ["zone_g0"])
-_nz_floors4 = _nz_topo.describe_setup({"two_zone_mode": "on", **_nz_valved, "external_heat_enabled": True,
+_nz_floors4 = _nz_topo.describe_setup({"two_zone_mode": "on", **_nz_valved, "external_heat_detection_enabled": True,
                                        "wood_tank_top_entity": "sensor.w"})
 _nz_rest_of = [[q for q in d["plant"]["pipes"] if "zone" not in q["edge"][1]] for d in (_nz_tank4, _nz_floors4)]
 R.check("behind the 4-way valve the groups hang on the valve, and every pipe that feeds no zone is the two floors' own",
@@ -16090,6 +16090,31 @@ R.check("a weight learned above the form's highest by an older version keeps its
         (_st_old.learned_weight, _st_old.evidence, _st_old.overrides) == (_st_high, 1.5, 4)
         and [_st_schema.admitted("accuracy", {"comfort": {"learned_weight": v, "configured_weight": v}}) for v in (33.0, _st_low, 41.0, _st_low / 2)]
         == [True, True, False, False], str(_st_old))
+
+# -- a reset keeps what reads a kept sensor ----------------------------------------
+from heatpump_optimizer import entry_config as _st_ec, grid_fee as _st_fee, hybrid_source as _st_hy  # noqa: E402
+
+_st_home = {"grid_fee_mode": _st_fee.MODE_ENTITY, "grid_fee_entity": "sensor.fee", "hybrid_source_enabled": True, "hybrid_source_cost_entity": "sensor.cost",
+            "hybrid_source_owns_dhw": True, "pv_enabled": True, "pv_forecast_entities": ["sensor.pv"], "external_heat_detection_enabled": True,
+            "external_heat_entity": "binary_sensor.fire", "scenario_savings_enabled": True, "scenario_source": "external", "scenario_entity": "sensor.other",
+            "comfort_weight": 9.0}
+
+
+def _st_reset(stored):
+    data, options = _st_ec.factory_settings(_ST_BASE, stored, two_zone=False, dhw=True, wood=False)
+    return {**data, **options}
+
+
+_st_after, _st_bare = _st_reset(_st_home), _st_reset({k: v for k, v in _st_home.items() if not k.endswith(("_entity", "_entities"))})
+_st_undone = _st_ec.undone_settings(*_st_ec.placed(_st_after), _st_ec.undo_point("both", _ST_BASE, _st_home))
+R.check("a reset keeps every sensor in use: the fee is read, the second heat source configured; a setting of comfort goes",
+        {k: v for k, v in _st_after.items() if k in _st_home} == {k: v for k, v in _st_home.items() if k != "comfort_weight"}
+        and _st_fee.reads_entity(_st_after) and _st_hy.configured(_st_after), str(_st_after))
+R.check("without an assigned sensor the same modes go back to their defaults, and so does a fee mode that reads none",
+        not {*_st_home} & {*_st_bare} and "grid_fee_mode" not in _st_reset({"grid_fee_mode": "rules", "grid_fee_entity": "sensor.fee"}), str(_st_bare))
+R.check("undoing that reset gives the settings back as they were", {**_st_undone[0], **_st_undone[1]}.items() >= _st_home.items(), str(_st_undone))
+R.check("every mode a sensor waits for is a setting of the form, and the sensor one of its entity rows",
+        {k for e, r in _st_rng.READ_BY.items() for k in (e, *r)} <= {row.key for row in _st_rng.OPTION_ROWS}, "")
 
 # -- what a refusal says --------------------------------------------------------
 _st_refusals = {
