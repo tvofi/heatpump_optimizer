@@ -1,5 +1,6 @@
 sent	head	finding	weight	settled at	how checked
 23:18Z	f31c54c6a6	L1 heat_energy.py:759 a resting pump's flat heat counter is taken for a late one: the next charge is spread over the rest and its heat read as space heat	blocking	open (answered at 2328069453)	probes/e2e.py on both trees
 23:24Z	f31c54c6a6	L2 pump_signals.py:669 the listener reads heating/idle as flags in the defrost, online and fault slots, where the cycle's strict read does not: every start and stop of the pump refuses every learner	blocking	open (answered at 2328069453)	probes/words.py on both trees
-23:26Z	f31c54c6a6	L3 dhw_learning.py:540 a rollback to a snapshot whose tank rate has a count of 0 leaves the live rate in force	blocking	open (answered at 2328069453)	probes/f2_f15.py snap on both trees
+23:26Z	f31c54c6a6	L3 dhw_learning.py:540 a rollback to a snapshot whose tank rate has a count of 0 leaves the live rate in force	blocking	2328069453	probes/f2_f15.py snap on both trees
 23:26Z	f31c54c6a6	L4 coordinator.py:6992 a state that came and went between two reads stops the drift watch for 12 h: with one 20 s drop in 12 h the alarm and the rollback are off for good	blocking	open (answered at 2328069453)	probes/f2_f15.py drift 0 11 6 24 on both trees
+23:46Z	2328069453	L5 coordinator.py:7836 a running experiment is ended by a 20 s drop of the pump's mode select (no online flag set up): reason duty_missed, which still() does not know; an aborted experiment is not armed again by itself	blocking	open	probes/experiment.py on both trees: base phase step, head phase aborted; controls equal
