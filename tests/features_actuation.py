@@ -10762,10 +10762,10 @@ def _sp_written(step, reading, draw, *, offset=0.0, last=None, hyst=5.0, since=6
 
 
 def _sp_grid():
-    """(a draw well over the plan: writes that are not the last value, one step under the rounded target, or on a 0.1 K step not under the
+    """(a draw well over the plan: writes that are not the last value, one step under the rounded target, or on a 0.1 or 0.3 K step not under the
     water; a draw under it: writes not over the water)."""
     wrong = ([], [])
-    for step in (0.1, 0.5, 1.0, 2.0):
+    for step in (0.1, 0.3, 0.5, 1.0, 2.0):
         for tenth in range(300, 420):
             plain = _sp_written(step, tenth / 10, 2.5)[0]
             kept = _sp_written(step, tenth / 10, 2.5, last=plain - step)[0]
@@ -10777,7 +10777,7 @@ def _sp_grid():
 
 
 _sp_over, _sp_under = _af_try(_sp_grid)
-R.check("#5064: on a step of 0.5, 1 or 2 K a draw well over the plan never raises the last value, on one of 0.1 K it is written under the water, and a draw "
+R.check("#5064: on a step of 0.5, 1 or 2 K a draw well over the plan never raises the last value, on one of 0.1 or 0.3 K it is written under the water, and a draw "
         "under the plan is written over it", not _sp_over and not _sp_under, f"over {_sp_over[:3]} ({len(_sp_over)}), under {_sp_under[:3]} ({len(_sp_under)})")
 
 _sp_fine = [_sp_written(0.1, 35.0, d, last=34.0)[0] for d in (1.0, 1.05, 1.1, 2.5)]
