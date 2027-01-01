@@ -36,7 +36,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from . import boost, hybrid_source, pump_arbiter
+from . import away as away_mode, boost, hybrid_source, pump_arbiter
 from .const import MODE_AUTO, MODE_OFF
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 from .entity import DHWEntityMixin
@@ -141,7 +141,7 @@ class AwaySwitch(_KeyedSwitch):
 
     @property
     def is_on(self) -> bool:
-        return bool(self.coordinator.away_state.override_active)
+        return away_mode.wish_of(self.coordinator) is not None
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self.coordinator.async_set_away(active=True, refresh=False)

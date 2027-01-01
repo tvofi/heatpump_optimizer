@@ -195,7 +195,7 @@ from .external_heat import (
 )
 from . import away as away_mode
 from . import external_heat as extheat
-from . import boost
+from . import boost, wishes
 from . import published_plan, thermal_learning
 from . import solve_record
 from .fabric_learning import (
@@ -1721,7 +1721,7 @@ def _whatif_banded(state: Any) -> bool:
     return bool(state.active and (not state.recovery_active or (state.hours_until_return or 0.0) > 0.0))
 
 
-def _fold_away(state: away_mode.AwayState, opt: OptimizationConfig) -> AwayFold:
+def _fold_away(state: away_mode.AwayState, opt: OptimizationConfig, wish: wishes.Wish | None = None) -> AwayFold:
     """The away view, and the floor the plan solved against while away.
 
     The payload's ``min_temperature`` is ``opt``'s configured floor. While a
@@ -1732,9 +1732,9 @@ def _fold_away(state: away_mode.AwayState, opt: OptimizationConfig) -> AwayFold:
     """
     floor = away_mode.setback_floor_c(opt, state)
     if floor is None or floor == opt.min_temp:
-        return cast(AwayFold, state.as_dict())
+        return cast(AwayFold, state.as_dict(wish))
     return {
-        **state.as_dict(),
+        **state.as_dict(wish),
         "min_temperature": floor,
         "configured_min_temperature": opt.min_temp,
     }
@@ -3947,7 +3947,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         handover, self._reload_handover = self._reload_handover, None
         await boost.session_restored(self)
-        if handover is not None and away_mode.published_under(self._away_state, handover):
+        if handover is not None and away_mode.published_under(self._away_state, away_mode.wish_of(self), handover):
             _LOGGER.debug(
                 "First refresh republishes the pre-reload plan; the real "
                 "solve follows in the background"
@@ -5674,7 +5674,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx, cooling = _ctx_of(self), pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
         data["heat_pump_power_series"], data["house_power_series"] = _power_windows(self)
         data = {
-            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, ctx._opt_config),
+            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, ctx._opt_config, away_mode.wish_of(self)),
             **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
             **hybrid_source.coordinator_payload(
                 ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),
@@ -6866,25 +6866,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             attributes = {}
         return getattr(state, "state", None), attributes
 
-    def _expire_away_override(self, now: datetime) -> tuple[bool, datetime | None]:
-        """The override as of ``now``, written back when it lapsed; no await splits it."""
-        parsed = away_mode.parse_return_time(self._away_state.override_return_iso)
-        active, ret = away_mode.expire_override(self._away_state.override_active, parsed, now)
-        if active != self._away_state.override_active or ret != parsed:
-            self._away_state = replace(self._away_state, override_active=active,
-                                       override_return_iso=ret.isoformat() if ret else None)
-            self._spawn(away_mode.persist_override(self, self._away_state))
-        return active, ret
-
     async def _resolve_away(self) -> None:
         """Work out whether the house is empty, and when it must be warm again."""
         await boost.session_restored(self)  # read after the stored override lands, as writers do (L3)
         ctx = getattr(self, "_ctx", self)
         config = away_mode.config_from_mapping(ctx._config)
         now = dt_util.now()
-        active, ret = self._expire_away_override(now)
-        presence_raw, presence_attrs = self._entity_state(config.presence_entity)
+        boost.held_for(self).expire(now)
+        wish = away_mode.wish_of(self)
         written = self._away_state
+        presence_raw, presence_attrs = self._entity_state(config.presence_entity)
         comfort_at = away_mode.comfort_lookup(ctx._opt_config, self.hass, ctx._config.holiday_calendar_entity, now)
         resolved = await away_mode.resolve(
             config,
@@ -6897,16 +6888,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             estimate_recovery=_recovery_off_loop(
                 self.hass, self._thermal_model, ctx._current_state
             ),
-            override_active=active,
-            override_return_time=ret,
+            override_active=wish is not None,
+            override_return_time=away_mode.parse_return_time(written.return_iso(wish)),
         )
         # The await lets async_set_away write the live state; never revert its write.
-        if self._away_state is written:
-            self._away_state = away_mode.with_tank_recovery(replace(resolved, migrated_helpers=written.migrated_helpers), self._thermal_model, ctx._current_state, written)
+        if self._away_state is written and away_mode.wish_of(self) == wish:
+            self._away_state = away_mode.with_tank_recovery(replace(resolved, migrated_helpers=written.migrated_helpers, next_return_iso=written.next_return_iso), self._thermal_model, ctx._current_state, written)
 
     def _adopt_away_override(self, payload: dict[str, Any]) -> away_mode.AwayState:
         """Publish a restored override onto the live away state, whole."""
-        self._away_state = away_mode.apply_override_payload(self._away_state, payload)
+        self._away_state = away_mode.apply_override_payload(self, self._away_state, payload)
         return self._away_state
 
     async def async_set_away(
@@ -6917,15 +6908,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     ) -> None:
         """Persist the Plan-page override. The only writer of that store."""
         await boost.session_restored(self)
-        # Resolved on locals, published whole: a spawned persist keeps its snapshot.
-        on = active if active is not None else self._away_state.override_active
-        iso = None if active is False else self._away_state.override_return_iso
-        if active is not False and return_time is not away_mode.OMIT:
-            parsed = away_mode.parse_return_time(return_time)
-            iso = parsed.isoformat() if parsed else None
-        on, ret = away_mode.expire_override(on, away_mode.parse_return_time(iso), dt_util.now())
-        self._away_state = replace(self._away_state, override_active=on,
-                                   override_return_iso=ret.isoformat() if ret else None)
+        now = dt_util.now()
+        boost.held_for(self).expire(now)
+        self._away_state = away_mode.press(self, self._away_state, active, return_time, now)
+        await boost.persist(self)
         await away_mode.persist_override(self, self._away_state)
         if refresh:
             await self.async_request_refresh()
