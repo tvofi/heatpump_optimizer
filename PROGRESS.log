@@ -21,3 +21,4 @@
 1798805400 HB alive
 1798805404 HB waits for d14_rows_a.json
 1798805534 HB waits for d14_rows_a.json
+1798805646 HB REPLY D14-3: seat worktree holds dev/ only and the baseline has AppleDouble ._* files that break utf-8 reads; re-running 01,03,04,05 in a copy without them
