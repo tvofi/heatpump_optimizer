@@ -122,3 +122,6 @@ No-early-stop kill-overlap sample (`m2_prescreen.py --no-early-stop`, `load1=6.2
 - **D3.M2**: `env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894` timed out (>600s cold baseline+branch capture under shared 4-core load); slower closure scripts (`features.py`, `entities.py`, `features_model.py`, `features_plan.py`, etc.) and `1335` ledger-killed sites were not re-driven.
 - **D3.M3**: Full `GATE_SCOPE=full GOLDEN_MODE=drift` gate for the top six survivors (`C18`/`C20`) is owed to the quiet window; `C19` is round 10's orchestrator artifact.
 - **D3.M5**: Full `1383 x 32` kill-overlap matrix (`C22`/`C23`) and `tests/stress.py` (`C21`) deferred to the quiet window; `28` of `42` closure scripts lack fresh solo wall timings on this box.
+
+## Resume status (blocked)
+The pinned baseline 0c1f6438 is a report-only orphan tree (MODEL.txt plus dev/audit artifacts); no repository source, tests or governance files exist, so the remaining killed_by sites and M3-M5 cannot be executed. No new coverage claimed; existing findings and IDs unchanged. Needs a baseline containing the real source tree.
