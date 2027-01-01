@@ -1,0 +1,405 @@
+[
+ {
+  "id": "D12-s3-01",
+  "scope": "D12-s3",
+  "step": "D12.M3",
+  "title": "A hot-water charge started while the plan idles is booked as space heating",
+  "severity": "medium",
+  "claim": "On a pump with a tank thermometer and a power meter but no mode or duty entity, a charge the pump starts itself in an interval the plan left idle is booked entirely as space heating; the same charge books as hot water when the plan asked for space heat.",
+  "mechanism": "heat_energy.unplanned_charge requires `a.dhw <= 0.0 < a.space`. An idle plan has weight 0/0, so the tank's rise is ignored, and booked_dhw_share falls to dhw_share, where a split with no weight is all space. coordinator._accumulate_energy books kWh and cost on it, _settle_interval_diag apportions the diagnosis on it, and HeatEnergyMeter.dhw_heat_step reads the charge as no hot-water heat.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/idle_charge.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s3/idle_charge.py",
+   "value": 12.6,
+   "unit": "kWh over 5 simulated days (14 idle-plan charges of 0.9 kWh, of 30 charges)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "x86_64, Intel Xeon 2.80 GHz, 4 cores, Python 3.14, cloud box B6",
+   "cpu_or_wall": "count",
+   "contention_note": "shared with this seat's other runs; a deterministic count, not a timing",
+   "tolerance": "exact",
+   "load1": 4.16,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heat_energy:HeatEnergyMeter.booked_dhw_share",
+  "perturbation": {
+   "change": "heat_energy.unplanned_charge also accepts an interval planned idle (a.space <= 0, a.dhw <= 0): idle_charge.py --perturb",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "kWh of self-started hot-water charges added to space_energy_kwh in intervals whose plan asked nothing of either circuit",
+  "phenomenon_property": "An interval whose tank thermometer shows a charge is booked as hot water whatever the plan asked, an idle plan included",
+  "seam_rule": "grep -n 'unplanned_charge(\\|booked_dhw_share(\\|dhw_share(' custom_components/heatpump_optimizer/*.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/idle_charge.py --null",
+   "value": 0.0,
+   "note": "same charges, the pump names its duty (heat_pump_duty_entity): nothing misbooked"
+  },
+  "leave_one_out": {
+   "cells": 5,
+   "min": 0.9,
+   "max": 4.5,
+   "drop_most_favourable": 8.1
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/idle_charge.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/idle_charge.py --perturb",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/idle_charge.py --null"
+  ],
+  "proposed_fix_scope": "heat_energy.unplanned_charge: let the tank's rise decide on an idle split as well; the callers stay as they are",
+  "files": [
+   "custom_components/heatpump_optimizer/heat_energy.py",
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "N-event-misattribution",
+  "report_dir": "dev/audit/rounds/round13/D12/s3"
+ },
+ {
+  "id": "D12-s3-02",
+  "scope": "D12-s3",
+  "step": "D12.M3",
+  "title": "A boost on a pump with no power meter books up to 1.8 times what the pump can draw",
+  "severity": "medium",
+  "claim": "With no power entity, an interval under a space and a hot-water boost books 1.80 times the pump's configured maximum electricity, in every one of six plants; a hot-water boost alone over a heating plan books up to 1.73 times.",
+  "mechanism": "boost.overlay sets space power to max_power and hot water to 0.8 x max_power (or adds the latter to the plan's space power) with no shared ceiling. With no meter coordinator._accumulate_energy takes planned_space + planned_dhw as the interval's real draw, so energy and cost totals gain electricity no pump used.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/boost_unmetered.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s3/boost_unmetered.py",
+   "value": 1.8,
+   "unit": "ratio to the pump's maximum",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "x86_64, Intel Xeon 2.80 GHz, 4 cores, Python 3.14, cloud box B6",
+   "cpu_or_wall": "ratio",
+   "contention_note": "shared with this seat's other runs; a deterministic count, not a timing",
+   "tolerance": "+-0.01",
+   "load1": 4.65,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "boost:overlay",
+  "perturbation": {
+   "change": "boost.overlay's space draw is held to max_power less the hot-water draw: boost_unmetered.py --perturb",
+   "expected_direction": "down",
+   "observed_value": 1.0
+  },
+  "metric_definition": "electricity added to total_energy_kwh in one boosted interval / (max_electrical_power x interval hours)",
+  "phenomenon_property": "No action the overlay publishes asks for more than the pump's maximum over both circuits, and no interval books more",
+  "seam_rule": "grep -n 'max_power\\|dhw_power' custom_components/heatpump_optimizer/boost.py && grep -n '_planned_split(' custom_components/heatpump_optimizer/coordinator.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/boost_unmetered.py",
+   "value": 1.0,
+   "note": "same double boost with a power meter reading the pump's maximum; no boost at all reads 1.000"
+  },
+  "leave_one_out": {
+   "cells": 6,
+   "min": 1.8,
+   "max": 1.8,
+   "drop_most_favourable": 1.8
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/boost_unmetered.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3/boost_unmetered.py --perturb"
+  ],
+  "proposed_fix_scope": "boost.overlay: share max_power between the two boosted circuits; or cap the unmetered draw where it is booked",
+  "files": [
+   "custom_components/heatpump_optimizer/boost.py",
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D12/s3"
+ },
+ {
+  "id": "D12-s3-71",
+  "scope": "D12-s3",
+  "step": "D12.M3",
+  "title": "probe_install ignores freq_control.stands_down_on_off when marking frequency writes",
+  "severity": "high",
+  "claim": "When freq_control_mode is 'control' on a compressor declared on_off (or legacy clamp_planned_levels=True), thermal_model.probe_install still includes 'frequency' in writes even though freq_control.mode_in_force stands down to 'observe'.",
+  "mechanism": "freq_control.stands_down_on_off and freq_control.mode_in_force stand down a stored freq_control_mode='control' to 'observe' when compressor_modulation='on_off' or clamp_planned_levels=True, and number_restore.async_release_on_off releases the entity. thermal_model.probe_install (line 1531) checks only freq_entity and freq_control_mode == 'control', leaving plan_writes_power() True. That falsely disables flow_setpoint_driven(), ceiling_probe_install(), and draw_range ceiling/floor learning (solve_band reason='plan_writes_power'), tags Span as not flow-setpoint-driven (coordinator.py:7039), reports plan_writes_power=True in setup_check/setup_history, and reports control_connected=True in sensor.py:487 on a frequency-only install with zero write surfaces in force.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h71_on_off_freq_writes.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s3-twin/h71_on_off_freq_writes.py",
+   "value": 9,
+   "unit": "failing_checks",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 shared VM",
+   "cpu_or_wall": "count",
+   "contention_note": "shared VM; count metric is contention-immune",
+   "tolerance": "exact",
+   "load1": 2.97,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "thermal_model:probe_install",
+  "perturbation": {
+   "change": "In-memory mock wrapping thermal_model.probe_install to strip 'frequency' from writes whenever freq_control.mode_in_force(cfg, False) != 'control'.",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of failing assertions across on_off, legacy_clamp, and freq_only configs checking plan_writes_power, flow_setpoint_driven, ceiling_probe_install, solve_band.reason, and writes.",
+  "phenomenon_property": "probe_install(cfg).writes contains 'frequency' if and only if freq_control_mode is 'control' and the compressor is not stood down by stands_down_on_off(cfg).",
+  "seam_rule": "rg -n 'CONF_FREQ_CONTROL_MODE|plan_writes_power|stands_down_on_off|mode_in_force' custom_components/heatpump_optimizer/",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h71_on_off_freq_writes.py",
+   "value": 1,
+   "note": "compressor_modulation='modulating' with freq_control_mode='control' keeps mode_in_force=='control' and plan_writes_power()==True (null_control_ok=1)."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h71_on_off_freq_writes.py from repo root.",
+   "Verify BASELINE reports 9 failing checks across on_off, legacy_clamp, and freq_only.",
+   "Verify PERTURBED drops failing checks to 0 while null_control_ok remains 1."
+  ],
+  "proposed_fix_scope": "Consult freq_control.stands_down_on_off(cfg) inside thermal_model.probe_install when computing freq_ctrl (line 1531).",
+  "files": [
+   "custom_components/heatpump_optimizer/thermal_model.py",
+   "custom_components/heatpump_optimizer/freq_control.py",
+   "custom_components/heatpump_optimizer/draw_range.py",
+   "custom_components/heatpump_optimizer/sensor.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D12/s3-twin"
+ },
+ {
+  "id": "D12-s3-72",
+  "scope": "D12-s3",
+  "step": "D12.M3",
+  "title": "HeatEnergyMeter._fold_dhw_step misses UNSEEN excursion on delayed counter tick",
+  "severity": "medium",
+  "claim": "On a mode-observed counter-metered pump, an UNSEEN mode excursion whose heat counter increments on the following HEAT cycle in the same span is admitted to the house learner as pure space heat instead of being refused as blended_duty.",
+  "mechanism": "In heat_energy.HeatEnergyMeter._fold_dhw_step (lines 718-721), when dwell.shares(last_at, at) is None, line 719 sets self._dhw_kwh = None, but line 720 gates self._unseen |= heat_kwh > last and self.dwell.unseen_within(last_at, at). If the counter stays flat (10.0 -> 10.0) during the excursion cycle and steps (10.0 -> 12.0) on the next HEAT cycle, self._unseen and self._dhw_seen both remain False; close_span falls back to the unobserved plan split (1.0, 0.0) and ThermalLearning._async_learn_span invokes _async_learn_house with space_kw=2.0. Resembles known-open D12-s3-03 in consequence, but differs in mechanism and seam: here a live mode entity is configured and ModeDwell explicitly recorded the UNSEEN excursion.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h72_unseen_delayed_counter.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s3-twin/h72_unseen_delayed_counter.py",
+   "value": 1,
+   "unit": "admitted_flag",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 shared VM",
+   "cpu_or_wall": "count",
+   "contention_note": "shared VM; flag/kw metrics are contention-immune",
+   "tolerance": "exact",
+   "load1": 3.12,
+   "thread_factor": 0.9966
+  },
+  "instrumented_symbol": "heat_energy:HeatEnergyMeter._fold_dhw_step",
+  "perturbation": {
+   "change": "In-memory mock wrapping _fold_dhw_step to record self._unseen |= self.dwell.unseen_within(last_at, at) without requiring heat_kwh > last on that same cycle.",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Flag (1=admitted, 0=refused) indicating whether close_span sets house=True and ThermalLearning._async_learn_span calls _async_learn_house for a delayed-tick span containing an UNSEEN excursion.",
+  "phenomenon_property": "Any open span in which ModeDwell observed an UNSEEN excursion and the span's total heat counter advanced must set span.unseen=True regardless of which cycle inside the span carried the counter increment.",
+  "seam_rule": "rg -n 'unseen_within|_unseen|_fold_dhw_step' custom_components/heatpump_optimizer/heat_energy.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h72_unseen_delayed_counter.py",
+   "value": "blended_duty",
+   "note": "Same-cycle counter increment (10.0 -> 12.0 during the excursion cycle) refuses with blended_duty and house_calls=0."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h72_unseen_delayed_counter.py from repo root.",
+   "Verify BASELINE reports span_unseen=False, space_kw=2.0, house=True, house_calls=1.",
+   "Verify PERTURBED reports span_unseen=True, space_kw=None, refusal='blended_duty', house=False, house_calls=0."
+  ],
+  "proposed_fix_scope": "Remove the per-cycle heat_kwh > last gate on self._unseen in HeatEnergyMeter._fold_dhw_step (line 720) so an UNSEEN excursion in an open span taints the span whenever the span's heat delta is nonzero.",
+  "files": [
+   "custom_components/heatpump_optimizer/heat_energy.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-confounded-learner",
+  "report_dir": "dev/audit/rounds/round13/D12/s3-twin"
+ },
+ {
+  "id": "D12-s3-73",
+  "scope": "D12-s3",
+  "step": "D12.M3",
+  "title": "quick_setup.derive writes wood tank probes when wood_buffer_tank is False",
+  "severity": "medium",
+  "claim": "Calling quick_setup.derive (directly on setup submit or via quick_setup.reanswer in options flow) with FIELD_WOOD_BUFFER_TANK=False and wood probe entities supplied still stores both probes and flips stored_answers()[FIELD_WOOD_BUFFER_TANK] to True.",
+  "mechanism": "config_flow._quick_setup_schema renders CONF_WOOD_TANK_TOP_ENTITY and CONF_WOOD_TANK_BOTTOM_ENTITY beside the FIELD_WOOD_BUFFER_TANK toggle. quick_setup.stored_answers (lines 177-182) treats either stored probe as FIELD_WOOD_BUFFER_TANK=True, and _wood_tank_keys (lines 234-235) clears probes on yes->no transitions, yet derive (lines 340-341) writes both probes unconditionally even when FIELD_WOOD_BUFFER_TANK=False. Reachable on the second submit of initial ConfigFlow.async_step_quick_setup (after proposed_answers prompts once) and in OptionsFlow.async_step_quick_setup when current has no wood tank (said=False).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h73_quick_setup_wood_no.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s3-twin/h73_quick_setup_wood_no.py",
+   "value": 2,
+   "unit": "leaks",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 shared VM",
+   "cpu_or_wall": "count",
+   "contention_note": "shared VM; count metric is contention-immune",
+   "tolerance": "exact",
+   "load1": 2.97,
+   "thread_factor": 1.0009
+  },
+  "instrumented_symbol": "quick_setup:derive",
+  "perturbation": {
+   "change": "In-memory mock wrapping quick_setup.derive to drop WOOD_PROBES when FIELD_WOOD_BUFFER_TANK is falsy.",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of flows (initial derive, options reanswer) where FIELD_WOOD_BUFFER_TANK=False with probes present writes probe keys and reads back True from stored_answers.",
+  "phenomenon_property": "Submitting FIELD_WOOD_BUFFER_TANK=False through quick_setup.derive or quick_setup.reanswer must not persist wood-tank probe keys that stored_answers reads back as True.",
+  "seam_rule": "rg -n 'WOOD_PROBES|FIELD_WOOD_BUFFER_TANK|CONF_WOOD_TANK_' custom_components/heatpump_optimizer/quick_setup.py custom_components/heatpump_optimizer/config_flow.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h73_quick_setup_wood_no.py",
+   "value": 1,
+   "note": "FIELD_WOOD_BUFFER_TANK=True stores CONF_WOOD_TANK_TOP_ENTITY and reads back True from stored_answers (null_control_ok=1)."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h73_quick_setup_wood_no.py from repo root.",
+   "Verify BASELINE reports leaks=2 (setup_leak=True, opts_leak=True) and PERTURBED reports leaks=0."
+  ],
+  "proposed_fix_scope": "In quick_setup.derive (lines 340-341), omit WOOD_PROBES when FIELD_WOOD_BUFFER_TANK resolves to False (and clear any stale probe keys consistently with _wood_tank_keys).",
+  "files": [
+   "custom_components/heatpump_optimizer/quick_setup.py",
+   "custom_components/heatpump_optimizer/config_flow.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D12/s3-twin"
+ },
+ {
+  "id": "D12-s3-74",
+  "scope": "D12-s3",
+  "step": "D12.M3",
+  "title": "BoostState.set drops settling tail on post-expiry re-press without expire()",
+  "severity": "low",
+  "claim": "Re-pressing a space boost after a previous space boost expired without an intervening expire() call overwrites space_since without settling the first boost's 900 s duration and tail; in _set_blocked it inflates space_boosted with idle post-expiry time.",
+  "mechanism": "boost.apply and BoostState.as_dict call expire(now) before inspecting until/blocked, whereas BoostState.set (lines 406-410) and boost.set_channel (line 1018) do not. When a 15-minute boost at T0 expires and is re-pressed at T0+20m before expire() runs, CHANNEL_SPACE remains in self.until, _clear_spent(now) no-ops, and self.space_since = now overwrites the start without calling settle(old_end, old_since), losing 900 s of space_boosted and leaving space_settle_until=None. In the sibling _set_blocked branch (lines 366-368), passing now instead of min(now, old_end) adds 1800 s of idle post-expiry time on a 15-minute block re-pressed at T0+45m.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h74_boost_repress_after_expiry.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s3-twin/h74_boost_repress_after_expiry.py",
+   "value": 1,
+   "unit": "lost_first_boost_flag",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 shared VM",
+   "cpu_or_wall": "count",
+   "contention_note": "shared VM; flag/duration metrics are contention-immune",
+   "tolerance": "exact",
+   "load1": 2.97,
+   "thread_factor": 1.0008
+  },
+  "instrumented_symbol": "boost:BoostState.set",
+  "perturbation": {
+   "change": "In-memory mock wrapping boost.BoostState.set to invoke self.expire(now) before delegating.",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Flag (1=lost, 0=kept) for expired 15-min space boost losing its settling tail on re-press without expire(); sibling block_idle_inflated_s drops 1800 -> 0.",
+  "phenomenon_property": "BoostState.set must expire already-elapsed windows before mutating until, blocked, or space_since so prior windows settle at their own end instant.",
+  "seam_rule": "rg -n 'def set\\(|def _set_blocked\\(|\\.expire\\(' custom_components/heatpump_optimizer/boost.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h74_boost_repress_after_expiry.py",
+   "value": 900,
+   "note": "Calling expire(t_repress) before set() preserves space_boosted_s=900 and space_settle_until=2026-01-10T11:45:00+00:00."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h74_boost_repress_after_expiry.py from repo root.",
+   "Verify BASELINE reports lost_first_boost=1, space_boosted_s=0, block_idle_inflated_s=1800.",
+   "Verify PERTURBED reports lost_first_boost=0, space_boosted_s=900, block_idle_inflated_s=0."
+  ],
+  "proposed_fix_scope": "Call self.expire(now) at entry to BoostState.set (boost.py:393) and ensure _set_blocked caps the ended block timestamp at the block's own end.",
+  "files": [
+   "custom_components/heatpump_optimizer/boost.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D12/s3-twin"
+ },
+ {
+  "id": "D12-s3-75",
+  "scope": "D12-s3",
+  "step": "D12.M3",
+  "title": "device_prefill._table_sources misattributes roles to unmatched platform on mixed device",
+  "severity": "low",
+  "claim": "On a device containing a signature-matched tuya_heat_pump entity set plus an unmatched tuya_local entity, device_prefill._table_sources attributes 2 resolved roles to tuya_local and disclaimer() prints 'tuya_heat_pump, tuya_local'.",
+  "mechanism": "device_prefill.resolve() checks every signature group before accepting a platform table, whereas _table_sources() (lines 273-289) iterates alphabetically over all platforms in _SOURCES present in records without checking signature match (inline comment notes #4381; not listed as known-open for round 13). Alphabetically later tuya_local overwrites source for heat_pump_return_temp_entity and outdoor_temp_entity.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h75_mixed_platform_source.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s3-twin/h75_mixed_platform_source.py",
+   "value": 2,
+   "unit": "misattributed_roles",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 shared VM",
+   "cpu_or_wall": "count",
+   "contention_note": "shared VM; count metric is contention-immune",
+   "tolerance": "exact",
+   "load1": 2.97,
+   "thread_factor": 1.0001
+  },
+  "instrumented_symbol": "device_prefill:_table_sources",
+  "perturbation": {
+   "change": "In-memory mock wrapping device_prefill._table_sources to restrict attribution to platforms whose signature matched.",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of resolved roles whose source is attributed to unmatched platform tuya_local on a mixed tuya_heat_pump + tuya_local device.",
+  "phenomenon_property": "Every role's source label in Resolution.source must name the platform whose signature matched and resolved that role.",
+  "seam_rule": "rg -n 'def _table_sources|def resolve\\(' custom_components/heatpump_optimizer/device_prefill.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h75_mixed_platform_source.py",
+   "value": "tuya_heat_pump",
+   "note": "Pure tuya_heat_pump device reports matched_sources='tuya_heat_pump'."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h75_mixed_platform_source.py from repo root.",
+   "Verify BASELINE reports misattributed_roles=2 and matched_sources='tuya_heat_pump, tuya_local'.",
+   "Verify PERTURBED reports misattributed_roles=0 and matched_sources='tuya_heat_pump'."
+  ],
+  "proposed_fix_scope": "Record the winning platform directly during signature-verified resolution in device_prefill.py instead of re-deriving sources in _table_sources.",
+  "files": [
+   "custom_components/heatpump_optimizer/device_prefill.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D12/s3-twin"
+ },
+ {
+  "id": "D12-s3-76",
+  "scope": "D12-s3",
+  "step": "D12.M3",
+  "title": "product_reads.py injects a bare string for list-valued CONF_PV_FORECAST_ENTITIES",
+  "severity": "low",
+  "claim": "When switching CONF_PV_FORECAST_ENTITIES from absent to present, tools/audit/product_reads.py injects bare string 'sensor.product_reads_unheld', which EntryConfig._entities silently drops to (), making the absent level and its 184 pairs unwitnessable (reached-only).",
+  "mechanism": "config_flow.py:1945 declares CONF_PV_FORECAST_ENTITIES with multiple=True, and entry_config.py:95-97 (_entities) returns () for any non-list/non-tuple value. However tools/audit/product_reads.py:209 assigns data[k] = switch['to'] (a bare string UNHELD_ENTITY) for every binary CONF_* axis, so switching absent->present yields pv_forecast_entities=() and leaves CONF_PV_FORECAST_ENTITIES=absent stuck as reached-only (dropping 1 level and 184 pairs from product_reads.py generality).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h76_product_reads_pv_list.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s3-twin/h76_product_reads_pv_list.py",
+   "value": 1,
+   "unit": "reached_only_count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 shared VM",
+   "cpu_or_wall": "count",
+   "contention_note": "shared VM; count metric is contention-immune",
+   "tolerance": "exact",
+   "load1": 8.56,
+   "thread_factor": 1.0008
+  },
+  "instrumented_symbol": "product_reads:switch_of",
+  "perturbation": {
+   "change": "In-memory mock wrapping product_reads.switch_of to return [UNHELD_ENTITY] when keys == ['pv_forecast_entities'] and to is not None.",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of reached-only verdicts printed by product_reads.read_generality for level CONF_PV_FORECAST_ENTITIES=absent on ca_00.py.",
+  "phenomenon_property": "For any list-valued CONF_*_ENTITIES axis, product_reads.py absent->present switching must inject a single-element list [UNHELD_ENTITY] so EntryConfig._entities parses the switched entity instead of dropping it.",
+  "seam_rule": "rg -n 'UNHELD_ENTITY|def switch_of|def _entities|CONF_PV_FORECAST_ENTITIES' tools/audit/product_reads.py custom_components/heatpump_optimizer/entry_config.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h76_product_reads_pv_list.py",
+   "value": 1,
+   "note": "Switching CONF_PV_FORECAST_ENTITIES=present -> absent on ca_01.py removes the list cleanly and is witnessed (levels=1, reached-only=0, null_control_ok=1)."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s3-twin/h76_product_reads_pv_list.py from repo root.",
+   "Verify BASELINE reports bare_string_dropped=1, baseline_reached_only=1, baseline_levels_witnessed=0.",
+   "Verify PERTURBED reports perturbed_reached_only=0, perturbed_levels_witnessed=1, and null_control_ok=1."
+  ],
+  "proposed_fix_scope": "In tools/audit/product_reads.py (switch_of or launch absent->present branch at line 209), inject [UNHELD_ENTITY] for list-valued entity keys such as CONF_PV_FORECAST_ENTITIES.",
+  "files": [
+   "tools/audit/product_reads.py",
+   "custom_components/heatpump_optimizer/entry_config.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D12/s3-twin-more"
+ }
+]

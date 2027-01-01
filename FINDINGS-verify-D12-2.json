@@ -1,0 +1,617 @@
+[
+ {
+  "id": "D12-s2-01",
+  "scope": "D12-s2",
+  "step": "D12.M4",
+  "title": "A house the pump cannot hold is shown a false negative saving, down to -44 % on equal energy",
+  "severity": "high",
+  "claim": "On a house colder than its pump can hold, plan and reference thermostat buy the same 120 kWh, yet the published saving is -14.65 to -43.86 % instead of 0.",
+  "mechanism": "_compute_baseline_power starts the reference from _thermostat_held_state, a house steadily held at the target, while the plan starts from the measured house. When the pump cannot reach the held state the reference carries heat into the day that this pump could never have stored, and _settle_horizon books the difference against the plan as deferred energy; _start_gap_cost does not undo it. A second seam errs the other way: _baseline_dhw_economics adds the reference tank's power on top of a space schedule already at heat_pump_max_power, so the reference buys up to 7.41 kWh a day that the pump cannot draw.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/saturated.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s2/saturated.py",
+   "value": -27.91,
+   "unit": "%",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+   "cpu_or_wall": "n/a",
+   "contention_note": "other runs of this seat on the box; the number is a count or a deterministic model output, no timing: mean published savings_percentage over the six grid cells where plan and reference buy the same energy",
+   "tolerance": "+-5 %",
+   "load1": 4.01,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.optimizer:_thermostat_held_state",
+  "perturbation": {
+   "change": "in memory, _thermostat_held_state returns the measured state it was given (arm measured_start); second: heat_pump_max_power 5 -> 14 kW",
+   "expected_direction": "to_zero",
+   "observed_value": "0.00 to 1.52 % (measured start); at least 5.31 % at 14 kW"
+  },
+  "metric_definition": "published savings_percentage where |plan space kWh - reference space kWh| < 0.5 over the 24 h horizon",
+  "phenomenon_property": "The reference the published saving is measured against must be a day the configured pump could have run: its starting heat reachable with that pump, and its space plus hot-water power within heat_pump_max_power at every step. A plan that buys the same schedule as the reference publishes a saving of 0.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/saturated.py  (cells with equal energy and saving != 0, and reference_over_pump_dhw_max > 0)",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/saturated.py",
+   "value": "-70.54 to -10.82 %",
+   "note": "flat prices: nothing can be shifted, so the honest saving is about 0; the false loss is larger there, which places it in the reference and not in price shifting"
+  },
+  "leave_one_out": {
+   "cells": 6,
+   "min": -43.86,
+   "max": -14.65,
+   "drop_most_favourable": -24.72
+  },
+  "reproduction_steps": [
+   "House loss 0.30 kW/K or more, 5 kW pump, outdoor -16 to -8 C (winter_cold), room 21 C",
+   "Run one coordinator cycle",
+   "Read savings_percentage beside power_schedule and baseline_power_schedule"
+  ],
+  "proposed_fix_scope": "Start the reference from a state its pump can hold (the measured state where the held one is unreachable) and bound the reference's space plus hot-water power by the pump, in optimizer.py and dhw_planner.py; a test that equal schedules publish 0.",
+  "files": [
+   "custom_components/heatpump_optimizer/optimizer.py",
+   "custom_components/heatpump_optimizer/dhw_planner.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-unmetered-reference",
+  "report_dir": "dev/audit/rounds/round13/D12/s2"
+ },
+ {
+  "id": "D12-s2-02",
+  "scope": "D12-s2",
+  "step": "D12.M4",
+  "title": "Live grid fee saved without its sensor: no price, 0.00 booked for real energy, and nothing says why",
+  "severity": "medium",
+  "claim": "With grid_fee_mode=entity and the sensor slot empty, the form reports no error, current_price is unknown, the plan leaves the fee out, 2.8 kWh is booked at 0.00, and no surface names the missing sensor.",
+  "mechanism": "live_price_errors returns no error when the slot is empty, record_secondary records only a mapped sensor, and _with_current_fee turns an unknown fee into an unknown price; fee_vector falls back to the fixed fee, so the plan is solved on the energy price alone.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/fee_entity.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s2/fee_entity.py",
+   "value": 0,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "other runs of this seat on the box; the number is a count or a deterministic model output, no timing: entity_empty_told: form errors + problem inputs + repair notices + warnings + input health not ok",
+   "tolerance": "exact",
+   "load1": 8.06,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.coordinator:_with_current_fee",
+  "perturbation": {
+   "change": "fill the same slot with an unavailable sensor (arm entity_dead): same outputs, but now told",
+   "expected_direction": "up",
+   "observed_value": 2
+  },
+  "metric_definition": "count of disclosures (form errors, problem inputs, repair notices, warnings, input health) for a live-fee install with an empty sensor slot",
+  "phenomenon_property": "A feature switch whose own text requires a sensor is either refused at save without it, or the running integration names the missing sensor on a surface the user sees.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/switches.py  (every RESULT silent_<switch>=1; at the baseline grid_fee_entity, valve_smart_write, mold_guard)",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/fee_entity.py",
+   "value": "4.62 SEK booked, price published",
+   "note": "grid_fee_mode=none on the same house and meter"
+  },
+  "reproduction_steps": [
+   "Options > Transfer fees and contract: Live sensor, leave the sensor empty, save",
+   "Read Current electricity price, Input problem and Total cost after two hours"
+  ],
+  "proposed_fix_scope": "Refuse the empty slot at save as frequency control and disinfection already do, and record an empty required slot in input health for installs already saved so.",
+  "files": [
+   "custom_components/heatpump_optimizer/inputs.py",
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/config_flow.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-swallowed-failure",
+  "report_dir": "dev/audit/rounds/round13/D12/s2"
+ },
+ {
+  "id": "D12-s2-03",
+  "scope": "D12-s2",
+  "step": "D12.M2",
+  "title": "A Tibber account whose first home has no subscription never sets up, though another home has prices",
+  "severity": "medium",
+  "claim": "When the first home in the Tibber answer has no current subscription and the second has one, setup fails on every attempt with 'Price feed covers no step at now'; the same account with the homes swapped plans normally.",
+  "mechanism": "prices_from_tibber_payload reads homes[0] only and returns an empty list when its currentSubscription is null; the coordinator then reports missing coverage. The token check asks only for the viewer's name, so the form accepts the account, and no option picks a home.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/sources.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s2/sources.py",
+   "value": 0,
+   "unit": "bool",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "other runs of this seat on the box; the number is a count or a deterministic model output, no timing: homes_subscribed_second_planned",
+   "tolerance": "exact",
+   "load1": 7.71,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.price_model:prices_from_tibber_payload",
+  "perturbation": {
+   "change": "swap the two homes in the scripted answer (homes_subscribed_first)",
+   "expected_direction": "up",
+   "observed_value": 1
+  },
+  "metric_definition": "1 if the install publishes an optimal plan from an account whose only live subscription is on its second home, else 0",
+  "phenomenon_property": "An account with a live Tibber subscription on any home yields prices, or setup names the home problem; the order of homes in the answer decides nothing silently.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/sources.py  (every homes_* arm with a live subscription and planned=0)",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/sources.py",
+   "value": 1,
+   "note": "single-home account (homes_single_planned)"
+  },
+  "reproduction_steps": [
+   "Tibber account with a former home listed first and the present home second",
+   "Add the integration with its token"
+  ],
+  "proposed_fix_scope": "Use the homes that carry a subscription, let the user choose when there are several, and name the case of none.",
+  "files": [
+   "custom_components/heatpump_optimizer/price_model.py",
+   "custom_components/heatpump_optimizer/config_flow.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-partial-payload-parse",
+  "report_dir": "dev/audit/rounds/round13/D12/s2"
+ },
+ {
+  "id": "D12-s2-04",
+  "scope": "D12-s2",
+  "step": "D12.M4",
+  "title": "Two floors behind a mixing valve, one with two kinds of emitter: every solve crashes and no plan is ever made",
+  "severity": "high",
+  "claim": "A two-zone house with any mixing valve mode on, where at least one floor lists two emitter kinds, gets no plan: every solve raises 'operands could not be broadcast together', in 20 of 20 installs.",
+  "mechanism": "emitter_circuits returns one circuit per listed emitter (3 or 4), while valve_store._zone_balance, reached through _settled_groups and _nzone_steady, combines them with one value per zone (2). The one-zone and the valveless paths do not reach it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/emitters_multi.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s2/emitters_multi.py",
+   "value": 20,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "other runs of this seat on the box; the number is a count or a deterministic model output, no timing: installs without a plan of the 20 two-kind installs behind a valve",
+   "tolerance": "exact",
+   "load1": 3.86,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.emitters:emitter_circuits",
+  "perturbation": {
+   "change": "list one emitter kind per floor instead of two, same house, valve and weather",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "two-zone installs behind a mixing valve, a floor listing two emitter kinds, that publish no plan after one solving cycle",
+  "phenomenon_property": "Every emitter list the options form accepts solves in every valve mode and zone layout: per-circuit and per-zone arrays are never combined without the circuit-to-zone map.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/emitters_multi.py  (every two-kind cell with planned=0; RESULT two_kinds_<valve>_unplanned)",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/emitters_multi.py",
+   "value": "0 of 31",
+   "note": "one kind per floor (0 of 18), the same lists with no valve (0 of 10), in one zone or with no list (0 of 3)"
+  },
+  "reproduction_steps": [
+   "Two zones on, mixing valve mode other than none",
+   "Emitters: lower floor floor heating and radiators; the form reports no error",
+   "Wait for a solve: the log shows the broadcast error, the plan sensors stay without a plan"
+  ],
+  "proposed_fix_scope": "Fold circuits to zones in valve_store's steady-state balance by the circuit's own zone, and add a two-kind, two-zone, valve install to the solve tests.",
+  "files": [
+   "custom_components/heatpump_optimizer/valve_store.py",
+   "custom_components/heatpump_optimizer/emitters.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D12/s2"
+ },
+ {
+  "id": "D12-s2-05",
+  "scope": "D12-s2",
+  "step": "D12.M4",
+  "title": "The generality ledger can never count 42 of its 240 levels, whatever a seat runs",
+  "severity": "low",
+  "claim": "product_reads.py generality has no observable for 41 of the 240 declared levels (operation mode, four unit axes, language, tank volume, house size, both version axes), and it switches the PV forecast list in as a bare string, which production reads as no sensor; so its count stops at 198 although every one of those levels was run.",
+  "mechanism": "observables() knows only OPTION_KEYS, PROFILE_AXES and CONF_ presence axes and answers \"no witness\" for the rest; switch_of writes UNHELD_ENTITY as a string for every presence axis, and entry_config._entities returns an empty tuple for a string.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/ledger_reach.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s2/ledger_reach.py",
+   "value": 41,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, 4 vCPU, Python 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, no timing: unobservable; inert_list_levels=1 beside it",
+   "tolerance": "exact",
+   "load1": 2.02,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/product_reads.py:observables",
+  "perturbation": {
+   "change": "in memory, OPTION_KEYS gains a key for operation_mode (41 -> 36); the switched-in PV forecast sensor written as a list instead of a string (inert_list_levels 1 -> 0)",
+   "expected_direction": "down",
+   "observed_value": 36
+  },
+  "metric_definition": "population levels for which product_reads.observables() returns a no-witness reason",
+  "phenomenon_property": "Every level of the ledger's universe has a switch that can change a run, or is not in the universe the ledger is measured against; a switched-in value has the type its slot is read as.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/ledger_reach.py  (the axes it prints, and the list under inert_list_levels)",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2/ledger_reach.py",
+   "value": "4 of 5",
+   "note": "distinct delivered outputs over the five operation modes on one house: the axis the read calls unobservable does show in the stub"
+  },
+  "reproduction_steps": [
+   "Run the command",
+   "Read RESULT unobservable and RESULT inert_list_levels"
+  ],
+  "proposed_fix_scope": "Give the option-like axes (operation mode, language, sizes) their keys and the unit axes a state switch in product_reads.py, run the version axes elsewhere or take them out of this ledger's universe, and switch list slots in as lists.",
+  "files": [
+   "tools/audit/product_reads.py"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D12/s2"
+ },
+ {
+  "id": "D12-s2-71",
+  "scope": "D12-s2",
+  "step": "D12.M2",
+  "title": "Inactive price, PV export, and grid-fee entity slots still audited for Repairs issues and read into PVConfig",
+  "severity": "medium",
+  "claim": "coordinator._audit_price_units raises Repairs warnings (price_unit_price, price_unit_export, price_unit_grid_fee) for stale entity slots when price_source=tibber, pv_enabled=False, and grid_fee_mode=none/rules, and coordinator._pv_export_price reads the live export entity into PVConfig while pv_enabled=False.",
+  "mechanism": "config_flow.py:2855-2857 retains price_entity on Reconfigure when switching to Tibber and documents at config_flow.py:464 that a stored price_entity under Tibber is not read; coordinator.py:2087 uses price_feed(cfg) for price_currency and inputs.py:1553 gates grid_fee_entity on live_fee and pv_export_price_entity on config.pv_enabled, but coordinator._audit_price_units (lines 2062-2066) checks cfg.price_entity, cfg.pv_export_price_entity, and cfg.grid_fee_entity unconditionally. coordinator._pv_config (line 6817) also calls _pv_export_price() unconditionally, overwriting the static export price with the live entity value even when pv_enabled=False.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h71_inactive_price_slots.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s2-twin/h71_inactive_price_slots.py",
+   "value": 3,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "shared Linux x86_64 container",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; contention-immune count/value",
+   "tolerance": "exact",
+   "load1": 9.99,
+   "thread_factor": 1.001
+  },
+  "instrumented_symbol": "heatpump_optimizer.coordinator:_audit_price_units",
+  "perturbation": {
+   "change": "In-memory hook gating cfg.price_entity on price_feed(ec), cfg.pv_export_price_entity on ec.pv_enabled (in both _audit_price_units and _pv_export_price), and cfg.grid_fee_entity on grid_fee.reads_entity(ec).",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of Repairs issues raised by coordinator._audit_price_units for inactive price/export/grid-fee entity slots when price_source=tibber, pv_enabled=False, and grid_fee_mode=none.",
+  "phenomenon_property": "An entity slot whose owning source/feature axis is disabled or switched away produces no Repairs unit warning and no live entity read into runtime config.",
+  "seam_rule": "grep -n \"cfg\\.price_entity\\|cfg\\.pv_export_price_entity\\|cfg\\.grid_fee_entity\" custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/scenario_offer.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h71_inactive_price_slots.py",
+   "value": 3,
+   "note": "With all three axes active (price_source=entity, pv_enabled=True, grid_fee_mode=entity), active_control_issues=3 confirms the audit fires when slots are live; live pv_export_when_off moved from 9.9 to 0.1 under gating."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h71_inactive_price_slots.py",
+   "Observe RESULT inactive_issues=3 count, RESULT pv_export_when_off=9.9 currency/kWh, RESULT gated_inactive_issues=0 count, RESULT gated_pv_export_when_off=0.1 currency/kWh, RESULT active_control_issues=3 count."
+  ],
+  "proposed_fix_scope": "Gate _audit_price_units on price_feed(cfg), cfg.pv_enabled, and grid_fee.reads_entity(cfg); short-circuit _pv_export_price when not cfg.pv_enabled; review scenario_offer.py:457,474 for the same gating.",
+  "files": [
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-dead-input",
+  "report_dir": "dev/audit/rounds/round13/D12/s2-twin"
+ },
+ {
+  "id": "D12-s2-72",
+  "scope": "D12-s2",
+  "step": "D12.M2",
+  "title": "Disabled-feature and absent-hardware optional entity slots still record missing_entity in input_problems",
+  "severity": "medium",
+  "claim": "When dhw_enabled=False, layout=no_valve, wood_furnace_enabled=False, two_zone_mode=off, and compressor_modulation=on_off, one _update_current_state() cycle records 7 missing_entity input_problems for those disabled/absent-hardware slots while 4 comparable control slots remain silent.",
+  "mechanism": "inputs.py:1546 documents 'A sensor is recorded only where its feature is on', yet record_secondary (inputs.py:1551-1557) hard-codes enabled=True for CONF_DHW_INLET_ENTITY and CONF_BUFFER_ROOM_TEMP_ENTITY and reads compressor frequency unconditionally. Similarly, coordinator.py:3688-3709 (_update_external_heat), 4282 (CONF_LOWER_FLOOR_TEMP_ENTITY, documented in strings.json:277 as 'two-zone only'), and 4320-4321 (CONF_DHW_TEMP_ENTITY, CONF_BUFFER_TANK_TEMP_ENTITY) read those slots into reader.health even when their owning feature/layout is off (contrast line 4334 which guards wood tank reads on two_tank_modelled, while line 3699-3700 omits the guard).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h72_disabled_entity_reads.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s2-twin/h72_disabled_entity_reads.py",
+   "value": 7,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "shared Linux x86_64 container",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; contention-immune count",
+   "tolerance": "exact",
+   "load1": 9.99,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.coordinator:record_secondary",
+  "perturbation": {
+   "change": "Omit the 7 disabled-feature entity keys from the entry config while keeping the 4 silent control keys (mixing_valve_write_entity, pv_production_entity, hybrid_source_cost_entity, grid_fee_entity) mapped to missing entities.",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of missing_entity entries recorded in data['input_problems'] during one coordinator._update_current_state() cycle for optional entity slots whose owning feature or hardware layout is disabled.",
+  "phenomenon_property": "Optional entity slots belonging to a disabled feature or absent hardware topology are not read into input_problems until that feature or topology is enabled.",
+  "seam_rule": "grep -n \"CONF_DHW_INLET_ENTITY\\|CONF_BUFFER_ROOM_TEMP_ENTITY\\|CONF_DHW_TEMP_ENTITY\\|CONF_WOOD_TANK_\\|CONF_LOWER_FLOOR_TEMP_ENTITY\\|CONF_COMPRESSOR_FREQ_\" custom_components/heatpump_optimizer/inputs.py custom_components/heatpump_optimizer/coordinator.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h72_disabled_entity_reads.py",
+   "value": 0,
+   "note": "All 4 silent control slots (mixing_valve_write_entity, pv_production_entity, hybrid_source_cost_entity, grid_fee_entity) remain mapped to missing entities in both runs and produce 0 problems."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h72_disabled_entity_reads.py",
+   "Observe RESULT record_secondary_calls=1 count, RESULT disabled_slot_problems=7 count, RESULT omitted_slot_problems=0 count, RESULT silent_control_slots=4 count."
+  ],
+  "proposed_fix_scope": "Gate record_secondary reads (dhw_inlet_entity, buffer_room_temp_entity, compressor frequency) and coordinator._update_current_state/_update_external_heat reads (dhw_temp_entity, wood_tank_top/bottom_entity, lower_floor_temp_entity) on their active feature/topology predicates.",
+  "files": [
+   "custom_components/heatpump_optimizer/inputs.py",
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-dead-input",
+  "report_dir": "dev/audit/rounds/round13/D12/s2-twin"
+ },
+ {
+  "id": "D12-s2-73",
+  "scope": "D12-s2",
+  "step": "D12.M2",
+  "title": "inputs.record_secondary shadows compressor_freq_entity and mislabels compressor_freq_sensor failures",
+  "severity": "medium",
+  "claim": "When both compressor_freq_sensor and compressor_freq_entity are configured, inputs.record_secondary reads only compressor_freq_sensor under key CONF_COMPRESSOR_FREQ_ENTITY, hiding a missing writable compressor_freq_entity and misreporting a missing compressor_freq_sensor as compressor_freq_entity.",
+  "mechanism": "inputs.py:1557 executes reader.read(CONF_COMPRESSOR_FREQ_ENTITY, entity_id=config.compressor_freq_sensor or config.compressor_freq_entity). Short-circuiting with `or` under the wrong key means a healthy read-only frequency sensor suppresses health reporting for a broken writable frequency control entity, and a broken read-only sensor is blamed on the healthy control entity.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h73_freq_sensor_shadow.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s2-twin/h73_freq_sensor_shadow.py",
+   "value": 1,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "shared Linux x86_64 container",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; contention-immune count",
+   "tolerance": "exact",
+   "load1": 9.99,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.coordinator:record_secondary",
+  "perturbation": {
+   "change": "Remove compressor_freq_sensor from the config while keeping the missing compressor_freq_entity configured.",
+   "expected_direction": "up",
+   "observed_value": 1
+  },
+  "metric_definition": "Count of missed compressor_freq_entity input_problems when compressor_freq_sensor is healthy (plus mislabeled sensor failure under compressor_freq_entity).",
+  "phenomenon_property": "Each configured frequency entity slot (read-only sensor and writable control entity) is health-checked independently and reported under its own config key.",
+  "seam_rule": "grep -n \"compressor_freq_sensor or config.compressor_freq_entity\\|CONF_COMPRESSOR_FREQ_ENTITY\" custom_components/heatpump_optimizer/inputs.py",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h73_freq_sensor_shadow.py",
+   "Observe SHADOW=[] (missed_ctrl_problem=1), PERTURBED=[('compressor_freq_entity', 'missing_entity')] (pert_ctrl_problem=1), MISLABELED=[('compressor_freq_entity', 'missing_entity')] (mislabeled_sensor_problem=1), record_secondary_calls=1."
+  ],
+  "proposed_fix_scope": "In inputs.record_secondary, call reader.read(CONF_COMPRESSOR_FREQ_ENTITY) and reader.read(CONF_COMPRESSOR_FREQ_SENSOR) separately when configured (and gated on modulating mode per D12-s2-72).",
+  "files": [
+   "custom_components/heatpump_optimizer/inputs.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D12/s2-twin"
+ },
+ {
+  "id": "D12-s2-74",
+  "scope": "D12-s2",
+  "step": "D12.M4",
+  "title": "Tibber parser drops multi-home accounts whose homes[0] has no subscription and raises AttributeError on null containers",
+  "severity": "medium",
+  "claim": "price_model.prices_from_tibber_payload returns 0 rows on a multi-home Tibber payload when homes[0] has currentSubscription=None and homes[1] holds 192 valid quarter-hour prices, and raises uncaught AttributeError on HTTP 200 payloads with null data, viewer, or homes[0].",
+  "mechanism": "price_model.py:857-864 chains data.get('data', {}).get('viewer', {}).get('homes', []) without guarding None values returned by JSON null, and reads only homes[0].get('currentSubscription'). Single-home currentSubscription=None returning [] is pinned in tests/features.py:59883, so the finding applies specifically to multi-home payloads with an active subscription on a later home and to null intermediate containers (which coordinator._fetch_tibber_prices catches as 'Unexpected error fetching prices: AttributeError').",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h74_tibber_multihome_null.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s2-twin/h74_tibber_multihome_null.py",
+   "value": 0,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "shared Linux x86_64 container",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; contention-immune count",
+   "tolerance": "exact",
+   "load1": 9.86,
+   "thread_factor": 0.997
+  },
+  "instrumented_symbol": "heatpump_optimizer.price_model:prices_from_tibber_payload",
+  "perturbation": {
+   "change": "Reverse the two entries in data.viewer.homes so the subscribed home sits at index 0 instead of index 1.",
+   "expected_direction": "up",
+   "observed_value": 192
+  },
+  "metric_definition": "Usable rows returned by prices_from_tibber_payload when homes[0] has no subscription and homes[1] has 192 rows (plus AttributeError count on null containers).",
+  "phenomenon_property": "A Tibber GraphQL payload yields usable rows from the first home carrying an active subscription and returns PriceFailure(NO_PRICES/NO_HOMES) instead of AttributeError when intermediate JSON objects are null.",
+  "seam_rule": "grep -n \"def prices_from_tibber_payload\\|homes\\[0\\]\" custom_components/heatpump_optimizer/price_model.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h74_tibber_multihome_null.py",
+   "value": 192,
+   "note": "single_home_control_rows=192 confirms the parser succeeds on a single subscribed home; null_container_attr_errors=3 confirms AttributeError on data=None, viewer=None, and homes=[None]."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h74_tibber_multihome_null.py",
+   "Observe RESULT tibber_parser_calls=6 count, RESULT multihome_rows_home0_empty=0 count, RESULT multihome_rows_reordered=192 count, RESULT single_home_control_rows=192 count, RESULT null_container_attr_errors=3 count."
+  ],
+  "proposed_fix_scope": "Guard None intermediate containers (data, viewer, each home dict) in price_model.prices_from_tibber_payload and select the first home dict with a truthy currentSubscription (preserving single-home currentSubscription=None -> [] pinned in tests/features.py:59883).",
+  "files": [
+   "custom_components/heatpump_optimizer/price_model.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-partial-payload-parse",
+  "report_dir": "dev/audit/rounds/round13/D12/s2-twin"
+ },
+ {
+  "id": "D12-s2-75",
+  "scope": "D12-s2",
+  "step": "D12.M4",
+  "title": "Open-Meteo coordinate path bypasses throttle on NaN, sends invalid coords, and raises on bad hass.config",
+  "severity": "medium",
+  "claim": "coordinator._solar_location returns non-finite (NaN) and out-of-range (999.0) coordinates from solar_location—causing OpenMeteoSolar.matches to return False every cycle and issue 6 HTTP GETs across 3 1-minute cycles instead of 2—and raises uncaught ValueError on non-numeric hass.config.latitude.",
+  "mechanism": "coordinator.py:4676 converts solar_location dict entries with float() without checking math.isfinite or [-90, 90]/[-180, 180] bounds. Because abs(nan - nan) < 1e-6 is False, open_meteo.py:279 rebuilds OpenMeteoSolar on every cycle, resetting _last_attempt and defeating OPEN_METEO_MIN_REFRESH_MINUTES=20. At line 4685, hass.config.latitude/longitude are converted with float() outside any try/except, so a malformed HA home coordinate raises ValueError out of _fetch_solar_forecast.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h75_open_meteo_coords.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s2-twin/h75_open_meteo_coords.py",
+   "value": 6,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "shared Linux x86_64 container",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; contention-immune count",
+   "tolerance": "exact",
+   "load1": 9.95,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._solar_location",
+  "perturbation": {
+   "change": "Replace solar_location={'latitude': float('nan'), 'longitude': 18.07} with valid {'latitude': 59.33, 'longitude': 18.07} across the same 3 1-minute cycles.",
+   "expected_direction": "down",
+   "observed_value": 2
+  },
+  "metric_definition": "Count of HTTP GET requests issued by coordinator._fetch_solar_forecast over 3 consecutive cycles spaced 1 minute apart inside the 20-minute throttle window.",
+  "phenomenon_property": "_solar_location rejects non-finite, out-of-range, and non-numeric coordinates from both solar_location and hass.config, returning None cleanly with a latched log instead of issuing invalid requests or bypassing the refresh throttle.",
+  "seam_rule": "grep -n \"def _solar_location\\|def matches\\|def _point\" custom_components/heatpump_optimizer/coordinator.py custom_components/heatpump_optimizer/open_meteo.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h75_open_meteo_coords.py",
+   "value": 2,
+   "note": "With valid (59.33, 18.07), valid_gets_in_3_cycles=2 (1 forecast + 1 observed). Out-of-range test sent latitude=999.00 deg; malformed hass.config.latitude='not-a-number' raised ValueError (malformed_hass_lat_value_error=1)."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h75_open_meteo_coords.py",
+   "Observe RESULT solar_location_calls=3 count, RESULT nan_gets_in_3_cycles=6 count, RESULT valid_gets_in_3_cycles=2 count, RESULT out_of_range_sent_lat=999.00 deg, RESULT malformed_hass_lat_value_error=1 count."
+  ],
+  "proposed_fix_scope": "Validate both solar_location and hass.config coordinates with finite_float and geographic range checks (-90 <= lat <= 90, -180 <= lon <= 180) inside coordinator._solar_location.",
+  "files": [
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P1",
+  "report_dir": "dev/audit/rounds/round13/D12/s2-twin"
+ },
+ {
+  "id": "D12-s2-76",
+  "scope": "D12-s2",
+  "step": "D12.M2",
+  "title": "D12 population enumerator omits 3 optional entity axes presented in config_flow.py",
+  "severity": "low",
+  "claim": "dev/audit/config/objective.json omits 3 optional entity selector fields present in config_flow.py (CONF_COMPRESSOR_FREQ_SENSOR, CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, CONF_ROOM_TEMPERATURE_ENTITIES), causing enumerate.population_axes and d12-cells to enumerate 240 levels instead of 246.",
+  "mechanism": "objective.json defines optional_entity with regex CONF_[A-Z0-9_]+_ENTITY (matching 65 keys) and special-cases only CONF_PV_FORECAST_ENTITIES. The three additional entity-selector options in config_flow.py lines 1692, 1718, and 1732 end in _SENSOR or _ENTITIES, so check_scopes.py --population and enumerate.py d12-cells silently exclude 6 levels and their cross-axis pairs (an instrument defect per dev/audit/README.md).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h76_population_enum_gap.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s2-twin/h76_population_enum_gap.py",
+   "value": 3,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "shared Linux x86_64 container",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; contention-immune count",
+   "tolerance": "exact",
+   "load1": 9.95,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "enumerate:population_axes",
+  "perturbation": {
+   "change": "Add the 3 missing binary axes to the returned axis mapping in memory.",
+   "expected_direction": "up",
+   "observed_value": 246
+  },
+  "metric_definition": "Count of optional entity selector constants in config_flow.py (_entity_of / _EntityByHass, excluding required CONF_WEATHER_ENTITY) missing from enumerate.population_axes(repo).",
+  "phenomenon_property": "Every optional entity-selector field offered by config_flow.py appears as an axis in dev/audit/config/objective.json and enumerate.py d12-cells.",
+  "seam_rule": "grep -n \"CONF_[A-Z0-9_]*\\(SENSOR\\|ENTITIES\\)\" custom_components/heatpump_optimizer/config_flow.py dev/audit/config/objective.json",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h76_population_enum_gap.py",
+   "Observe MISSING_AXES=['CONF_COMPRESSOR_FREQ_SENSOR', 'CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES', 'CONF_ROOM_TEMPERATURE_ENTITIES'], RESULT missing_entity_axes=3 count, RESULT baseline_levels=240 count, RESULT perturbed_levels=246 count."
+  ],
+  "proposed_fix_scope": "Add CONF_COMPRESSOR_FREQ_SENSOR, CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES, and CONF_ROOM_TEMPERATURE_ENTITIES entries to dev/audit/config/objective.json population (or broaden the regex to include _SENSOR and _ENTITIES).",
+  "files": [
+   "dev/audit/config/objective.json"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D12/s2-twin"
+ },
+ {
+  "id": "D12-s2-77",
+  "scope": "D12-s2",
+  "step": "D12.M4",
+  "title": "economy_mode_on_price_peak blueprint hard-codes max=10, blocking 13 of 20 currencies in currency._UNITS_PER_SEK",
+  "severity": "low",
+  "claim": "blueprints/automation/economy_mode_on_price_peak.yaml caps its price_high and price_back_down number selectors at max: 10, making a 1.0 SEK/kWh-equivalent peak threshold unenterable for 13 of the 20 currencies listed in currency._UNITS_PER_SEK.",
+  "mechanism": "The blueprint advises users to 'Swap the thresholds for your market's prices' in their currency per kWh, but static number selectors with max: 10 reject valid thresholds in ARS, CLP, COP, HUF, IDR, ISK, JPY, KRW, KZT, NGN, PKR, RSD, and VND (money_scale 20 to 5000). INR, PHP, and RUB sit exactly at the cap (10) for 1 SEK/kWh.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h77_blueprint_currency_cap.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s2-twin/h77_blueprint_currency_cap.py",
+   "value": 13,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "shared Linux x86_64 container",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; contention-immune count",
+   "tolerance": "exact",
+   "load1": 9.57,
+   "thread_factor": 0.999
+  },
+  "instrumented_symbol": "heatpump_optimizer.currency:money_scale",
+  "perturbation": {
+   "change": "Scale the blueprint price_high max cap by currency.MAX_MONEY_SCALE (5000) in memory.",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of currencies in currency._UNITS_PER_SEK whose 1.0 SEK/kWh-equivalent threshold (money_scale(code) * 1.0) exceeds economy_mode_on_price_peak.yaml's price_high selector max.",
+  "phenomenon_property": "Currency-denominated price threshold selectors in shipped blueprints accept realistic thresholds across every currency in currency._UNITS_PER_SEK.",
+  "seam_rule": "grep -n \"max:\" blueprints/automation/economy_mode_on_price_peak.yaml",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h77_blueprint_currency_cap.py",
+   "value": 0,
+   "note": "control_sek_eur_blocked=0 for SEK, EUR, NOK, DKK, and GBP."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h77_blueprint_currency_cap.py",
+   "Observe RESULT blocked_currencies=13 count, RESULT perturbed_blocked=0 count, RESULT control_sek_eur_blocked=0 count."
+  ],
+  "proposed_fix_scope": "Raise max or switch price_high/price_back_down to mode: box with a higher cap (e.g., 10 * MAX_MONEY_SCALE) in blueprints/automation/economy_mode_on_price_peak.yaml.",
+  "files": [
+   "blueprints/automation/economy_mode_on_price_peak.yaml"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-table-value",
+  "report_dir": "dev/audit/rounds/round13/D12/s2-twin"
+ },
+ {
+  "id": "D12-s2-78",
+  "scope": "D12-s2",
+  "step": "D12.M4",
+  "title": "setpoint_check._dhw raises fixable dhw_setpoint_below_disinfection Repairs issue when dhw_enabled=False",
+  "severity": "medium",
+  "claim": "When dhw_enabled=False and a leftover dhw_setpoint_entity reports 50.0 C (max 52 C), setpoint_check._dhw raises a fixable dhw_setpoint_below_disinfection Repairs issue offering to write 52.0 C to the entity, while sibling checks _dhw_start and _dhw_maximum in the same module stay silent.",
+  "mechanism": "In custom_components/heatpump_optimizer/setpoint_check.py, _dhw_start (line 137) and _dhw_maximum (line 229) both gate their Repairs issues on bool(params.dhw_enabled) with the explicit rule that no charge is planned and no minimum held while hot water is disabled. _dhw (lines 193-198) omits bool(params.dhw_enabled) and calls set_issue(..., ISSUE_DHW, active, fixable=True, ...), wired to DhwSetpointRepairFlow (repairs.py:72-73), which calls write_setpoint on the heat pump. Uncovered across 230 of 236 CONF_DHW_SETPOINT_ENTITY=present pairs in the full 25061-pair sweep.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h78_dhw_setpoint_when_off.py",
+   "harness_path": "dev/audit/rounds/round13/D12/s2-twin/h78_dhw_setpoint_when_off.py",
+   "value": 1,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "shared Linux x86_64 container",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; contention-immune count",
+   "tolerance": "exact",
+   "load1": 9.08,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.setpoint_check:_dhw",
+  "perturbation": {
+   "change": "In-memory hook on setpoint_check._dhw gating ISSUE_DHW on bool(params.dhw_enabled).",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of fixable dhw_setpoint_below_disinfection Repairs issues raised by setpoint_check._dhw when dhw_enabled=False and a leftover dhw_setpoint_entity reads 50.0 C (max 52 C).",
+  "phenomenon_property": "DHW set-point consistency warnings offering actuator writes fire only while dhw_enabled is True, matching _dhw_start and _dhw_maximum in setpoint_check.py.",
+  "seam_rule": "grep -n \"dhw_enabled\\|def _dhw\" custom_components/heatpump_optimizer/setpoint_check.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h78_dhw_setpoint_when_off.py",
+   "value": 1,
+   "note": "With dhw_enabled=True, dhw_on_control_issues=1 and sibling_on_control_issues=2 (dhw_minimum_above_start + dhw_setpoint_maximum_too_low), confirming all three checks fire when DHW is enabled and only _dhw fails to clear when disabled."
+  },
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D12/s2-twin/h78_dhw_setpoint_when_off.py",
+   "Observe RESULT dhw_calls=1 count, RESULT dhw_off_issues=1 count, RESULT dhw_off_fixable=1 bool, RESULT gated_dhw_off_issues=0 count, RESULT sibling_off_issues=0 count, RESULT dhw_on_control_issues=1 count, RESULT sibling_on_control_issues=2 count."
+  ],
+  "proposed_fix_scope": "Guard active in setpoint_check._dhw on bool(params.dhw_enabled), matching _dhw_start and _dhw_maximum.",
+  "files": [
+   "custom_components/heatpump_optimizer/setpoint_check.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-dead-input",
+  "report_dir": "dev/audit/rounds/round13/D12/s2-twin"
+ }
+]

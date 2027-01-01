@@ -1,0 +1,409 @@
+{
+  "dimension": "D16",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D16/s2-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D16.M3",
+      "enumerator": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+      "universe": 1022,
+      "examined": 1022,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "examined"
+        }
+      ],
+      "evidence": "Tool limit (named once): `product_reads.py operation` cannot witness writers outside `pump_arbiter.apply` or the states `boost-partial`, `disinfection`, and `upgrade`, and skips `unavailable` writes via `delivers_to`. Exact disjoint partition closing all 1022 cells: 91 (`operation.tsv` via `product_reads.py operation`, not re-run) + 63 (`h_group_a_states.py`, 11/11 passed, 0 not_hit, real `v11.3.5` store upgrade) + 588 (`h_group_bc_writers_holds.py`, 33/33 passed, 0 not_hit, all 8 outside write sites + 34 actuator hold sites x 14 states) + 280 (`h_group_d_nonwrite_holds.py`, 16/16 passed, 0 not_hit, 20 remaining non-write hold sites x 14 states, 0 actuator calls) = 1022/1022 (pairwise overlap 0). New D16.M3 finding: `D16-s2-76` (`switch_supply` and `pump_mode.write_mode` omit `delivers_to()`). Prior D16.M3 findings preserved: `D16-s2-73`, `D16-s2-74`."
+    },
+    {
+      "step": "D16.M4",
+      "enumerator": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+      "universe": 1022,
+      "examined": 1022,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C2",
+          "state": "examined"
+        }
+      ],
+      "evidence": "Same exact disjoint 1022/1022 partition as D16.M3 (91 `operation.tsv` + 63 `h_group_a_states.py` + 588 `h_group_bc_writers_holds.py` + 280 `h_group_d_nonwrite_holds.py` = 1022, 0 not_reached, 0 overlap; prior `operation.tsv` cells not re-run). D16.M4 findings: prior `D16-s2-71`, `D16-s2-72` preserved verbatim, plus new `D16-s2-75` (`_feedback_running` commits `sent_c`/`ask_k` and drifts `offset_k` to +0.8400 K while `space_setpoint` is unavailable, jumping recovery setpoint +1.0 K from 35.5 to 36.5 C)."
+    }
+  ],
+  "unfinished": [],
+  "findings": [
+    {
+      "id": "D16-s2-71",
+      "scope": "D16-s2",
+      "step": "D16.M4",
+      "title": "Power-feedback downward clamp stalls on >=0.5 C steps",
+      "severity": "high",
+      "claim": "On a space set-point entity with step >= 0.5 C (default 1.0 C), pump_arbiter._feedback_running clamps the downward target at ceil_step(level - 0.3 C), pinning the pump above its planned partial draw (mean +0.960 kW on step=1.0 C, 7/10 phases stalled at 3.20 kW vs 2.00 kW planned).",
+      "mechanism": "pump_arbiter._feedback_bounds (lines 944-949) sets lo = level - FEEDBACK_DOWN_K (0.3 K) and _feedback_running (lines 900-902) passes lo=rec.w_c into _bounded, which calls SetpointGrid.on_step(..., lo_c=rec.w_c) rounding lo_c UP to the entity grid. Whenever ceil_step(level - 0.3) >= level, negative feedback error collapses to 0 or goes positive (e.g. w=30.4 C writes 30.5 C on step=0.5 C and 31.0 C on step=1.0 C), pinning power at p_max while wanted*sent <= 0 zeroes rec.ask_k and suppresses _learn_offset.",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f1_feedback_step.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s2-twin/h_f1_feedback_step.py",
+        "value": 0.96,
+        "unit": "kW",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux 6.18.65 x86_64 4-core container",
+        "cpu_or_wall": "n/a",
+        "contention_note": "shared 4-core container, pinned to 1 thread",
+        "tolerance": "exact",
+        "load1": 4.09,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.pump_arbiter:_bounded",
+      "perturbation": {
+        "change": "Pass lo=None instead of lo=rec.w_c to pump_arbiter._bounded inside _feedback_running",
+        "expected_direction": "down",
+        "observed_value": 0.164
+      },
+      "metric_definition": "Mean final_power_kw minus planned_kw (2.0 kW) across 10 initial water temperatures (30.0..30.9 C) on entity step=1.0 C.",
+      "phenomenon_property": "When measured compressor draw exceeds the planned partial target on a coarse-stepped water entity, the feedback loop must be able to command at least one entity step below the controlled temperature rather than stalling or stepping upward.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_step_grid.py --no-card",
+      "null_control": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f1_feedback_step.py",
+        "value": 0.08,
+        "note": "step=0.1 C control mean error (0 of 10 phases stalled; step=0.5 C stalled 4/10 with mean 0.600 kW, LOO 0.533 kW)."
+      },
+      "leave_one_out": {
+        "cells": 10,
+        "min": 0.4,
+        "max": 1.2,
+        "drop_most_favourable": 0.933
+      },
+      "reproduction_steps": [
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f1_feedback_step.py",
+        "Compare RESULT step10_mean_err_kw=0.960 kW (7 stalled) vs step10_pert_mean_err_kw=0.164 kW (2 stalled) and step01_mean_err_kw=0.080 kW."
+      ],
+      "proposed_fix_scope": "In pump_arbiter._feedback_running / _feedback_bounds, avoid rounding lo=rec.w_c up onto >= level when the loop is asking to reduce draw, while keeping entity min/heating-floor limits.",
+      "files": [
+        "custom_components/heatpump_optimizer/pump_arbiter.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-step-grid"
+    },
+    {
+      "id": "D16-s2-72",
+      "scope": "D16-s2",
+      "step": "D16.M4",
+      "title": "dhw-only above start hysteresis still switches supply ON",
+      "severity": "high",
+      "claim": "On a dhw-only step where tank temperature is at or above target minus start hysteresis (so _effective marks run_open=False and serves idle), coordinator._apply_action leaves or switches switch.hp_power ON in 5 of 5 tested cells (including off+Heating turning ON in Heating mode at 35.0 C).",
+      "mechanism": "Two coupled omissions disagree with _effective (pump_arbiter.py:1824-1846): (a) cycle_supply, step_supply, and _supply_half (lines 1942, 2001, 2071) never call _effective, and (b) _effective zeroes dhw_power_schedule but leaves plan.heat_pump_on_schedule[i]=True, which plan_step_runs (thermal_model.py:1498-1500) treats as the authority. Fixing either half alone leaves 1/1 wrong switch-on; fixing both drops all 5/5 cells to 0.",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f2_dhw_supply_mismatch.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s2-twin/h_f2_dhw_supply_mismatch.py",
+        "value": 5,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux 6.18.65 x86_64 4-core container",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-core container, pinned to 1 thread",
+        "tolerance": "exact",
+        "load1": 4.09,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.pump_arbiter:step_supply",
+      "perturbation": {
+        "change": "Call _effective inside step_supply/cycle_supply AND clear plan.heat_pump_on_schedule[i] inside _effective when run_open is False",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of dhw-only cells with tank >= target - hysteresis where switch.hp_power ends ON despite run_open=False.",
+      "phenomenon_property": "The supply switch decision and arbitration pass must share one effective DHW run verdict so a dhw-only step that will not start the tank never switches or holds the pump ON.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 tools/audit/classes/p2_fact_twice.py",
+      "null_control": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f2_dhw_supply_mismatch.py",
+        "value": 1,
+        "note": "tank=44.5 C (< 45.0 C) and hyst=None controls keep run_open=True and correctly switch ON in DHW mode."
+      },
+      "reproduction_steps": [
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f2_dhw_supply_mismatch.py",
+        "Check wrong_supply_on_base=5, pert_a_only_sw_on=1, pert_b_only_sw_on=1, wrong_supply_on_pert_ab=0, no_on_sched_base_on=1, no_on_sched_pert_a_on=0."
+      ],
+      "proposed_fix_scope": "Route step_supply/cycle_supply through _effective and clear heat_pump_on_schedule[i] alongside dhw_power_schedule[i] when _effective closes a DHW run (keeping space runs intact).",
+      "files": [
+        "custom_components/heatpump_optimizer/pump_arbiter.py",
+        "custom_components/heatpump_optimizer/thermal_model.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D16-s2-73",
+      "scope": "D16-s2",
+      "step": "D16.M3",
+      "title": "_supply_half records held.supply before write lands, suppressing retry",
+      "severity": "high",
+      "claim": "After either a transient switch.turn_on exception (44/44 ticks stuck OFF across 3 partial steps) or an early_cutoff.allow_on refusal once MIN_OFF expires (22/22 ticks stuck OFF across 2 partial steps), _supply_half never retries because held.supply was overwritten before wiring.write(on) confirmed success.",
+      "mechanism": "pump_arbiter._supply_half (lines 2071-2086) assigns held.supply = (step, on) before awaiting wiring.write(on) and only retries while held.supply_held or held.cooling_asked is True. Neither switch_supply's caught exception (lines 1916-1917) nor supply_hold.hold_supply clearing held.supply_held (line 111) when early_cutoff.allow_on (lines 213-231) refuses restores held.supply or sets supply_held=True, leaving the pump OFF across subsequent ticks and partial steps.",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f3_supply_half_no_retry.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s2-twin/h_f3_supply_half_no_retry.py",
+        "value": 66,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux 6.18.65 x86_64 4-core container",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-core container, pinned to 1 thread",
+        "tolerance": "exact",
+        "load1": 4.16,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.pump_arbiter:_supply_half",
+      "perturbation": {
+        "change": "Roll back held.supply and set supply_held=True when the switch state does not match commanded on after wiring.write",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Total 1-min supply_tick passes where the plan commands ON and no hold forbids it yet switch.hp_power remains OFF (44 transient + 22 allow_on).",
+      "phenomenon_property": "held.supply must record a commanded switch change only after the write lands (or stay marked for retry until the switch reads the commanded state or a hold expires).",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_record_before_send.py",
+      "reproduction_steps": [
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f3_supply_half_no_retry.py",
+        "Check transient_stuck_off_ticks=44 -> 0 and allow_on_stuck_off_ticks=22 -> 0."
+      ],
+      "proposed_fix_scope": "Commit held.supply only after wiring.write confirms the target switch state, or set supply_held=True when switch_supply catches an error or early_cutoff.allow_on refuses.",
+      "files": [
+        "custom_components/heatpump_optimizer/pump_arbiter.py",
+        "custom_components/heatpump_optimizer/supply_hold.py",
+        "custom_components/heatpump_optimizer/early_cutoff.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-record-before-send"
+    },
+    {
+      "id": "D16-s2-74",
+      "scope": "D16-s2",
+      "step": "D16.M3",
+      "title": "pump_arbiter.apply reads stale action dhw_reason across step boundary",
+      "severity": "medium",
+      "claim": "When pump_arbiter.apply fires at a step boundary before supply_tick recuts hub.action, _disinfection_step reads the previous step's dhw_reason and writes the wrong DHW target by +/-10.0 K (60.0 C on legionella->partial exit, 50.0 C on partial->legionella enter), persisting after supply_tick because supply_tick does not re-run apply.",
+      "mechanism": "pump_arbiter._listen._tick (lines 2244-2246) and supply_tick (lines 2044-2066) run on independent 1-minute timers with no ordering guarantee. _disinfection_step (line 1078) reads inp.action['dhw_reason'] from the cached action rather than the plan step covering now; when supply_tick subsequently calls wiring.recut(), it does not invoke apply, so the stale target stays written until the next tick.",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f4_stale_action_race.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s2-twin/h_f4_stale_action_race.py",
+        "value": 10.0,
+        "unit": "K",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux 6.18.65 x86_64 4-core container",
+        "cpu_or_wall": "n/a",
+        "contention_note": "shared 4-core container, pinned to 1 thread",
+        "tolerance": "exact",
+        "load1": 4.16,
+        "thread_factor": 0.9999
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.pump_arbiter:_disinfection_step",
+      "perturbation": {
+        "change": "Run supply_tick recut before pump_arbiter.apply at the step boundary",
+        "expected_direction": "to_zero",
+        "observed_value": 0.0
+      },
+      "metric_definition": "Absolute error (K) between written number.dhw_sp and step k's planned DHW target after boundary apply and supply_tick (exit +10.0 K, enter -10.0 K).",
+      "phenomenon_property": "A disinfection target written for step k must reflect step k's own plan status rather than a previous step's cached action dict, regardless of timer ordering.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_stale_step_actuation.py",
+      "reproduction_steps": [
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f4_stale_action_race.py",
+        "Check exit_err_c=10.0 -> 0.0 and enter_err_c=-10.0 -> 0.0."
+      ],
+      "proposed_fix_scope": "Either derive _disinfection_step from the plan step covering now (or stamp action with its step start and reject stale actions), or trigger apply after supply_tick calls wiring.recut().",
+      "files": [
+        "custom_components/heatpump_optimizer/pump_arbiter.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-stale-step-actuation"
+    },
+    {
+      "id": "D16-s2-75",
+      "scope": "D16-s2",
+      "step": "D16.M4",
+      "title": "Feedback loop commits sent_c/ask_k and drifts offset_k while entity is unavailable",
+      "severity": "high",
+      "claim": "Across a 15-minute outage where number.space_sp is unavailable (zero writes sent), pump_arbiter._feedback_running commits sent_c and ask_k before _write checks delivers_to(), drifting held.offset_k to +0.8400 K (+0.9000 K after recovery) and jumping the first recovery setpoint +1.0 K above partial's initial target (36.5 vs 35.5 C).",
+      "mechanism": "pump_arbiter._feedback_running (lines 895-906) sets rec.w_c, commits rec.ask_k, and calls _note_sent(held, rec, out, base) before _write (lines 1488-1505) checks delivers_to(state) or sends the service call. On subsequent ticks while number.space_sp stays unavailable (0 writes sent), _learn_offset (lines 930-942) blames the pump for ignoring unsent commands and shifts held.offset_k by the same +0.8400 K accumulated when writes actually landed.",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f5_feedback_unavail_drift.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s2-twin/h_f5_feedback_unavail_drift.py",
+        "value": 0.84,
+        "unit": "K",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux 6.18.65 x86_64 4-core container",
+        "cpu_or_wall": "n/a",
+        "contention_note": "shared 4-core container, pinned to 1 thread",
+        "tolerance": "exact",
+        "load1": 5.35,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.pump_arbiter:_note_sent",
+      "perturbation": {
+        "change": "Skip _note_sent and zero rec.ask_k when number.space_sp is unavailable/unknown (write not delivered)",
+        "expected_direction": "to_zero",
+        "observed_value": 0.0
+      },
+      "metric_definition": "held.offset_k (K) accumulated across 15 one-minute passes while number.space_sp is unavailable (0 writes sent); recovery jump_k is first recovery setpoint minus 35.5 C.",
+      "phenomenon_property": "The power-feedback loop must commit sent_c and ask_k (and attribute non-response to held.offset_k) only for targets actually delivered to the space setpoint entity.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_record_before_send.py",
+      "null_control": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f5_feedback_unavail_drift.py",
+        "value": 0.84,
+        "note": "Available control sends 3 writes and learns the identical offset_k=0.8400 K, proving unavailable passes learn identically from unsent commands."
+      },
+      "reproduction_steps": [
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f5_feedback_unavail_drift.py",
+        "Check writes_during_unavail=0, offset_drift_unavail_k=0.8400 -> 0.0000 K, and recovery_sp_jump_k=1.0000 -> 0.0000 K."
+      ],
+      "proposed_fix_scope": "Commit rec.sent_c and rec.ask_k (via _note_sent) only after _write confirms the space_setpoint service call succeeded, clearing pending ask_k when skipped or failed.",
+      "files": [
+        "custom_components/heatpump_optimizer/pump_arbiter.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-record-before-send"
+    },
+    {
+      "id": "D16-s2-76",
+      "scope": "D16-s2",
+      "step": "D16.M3",
+      "title": "switch_supply and pump_mode.write_mode omit delivers_to() on unavailable entities",
+      "severity": "high",
+      "claim": "When switch.hp_power or select.hp_mode is unavailable (with options retained on select), pump_arbiter.switch_supply and pump_mode.write_mode still invoke hass.services.async_call (2/2 sites), clear their failure latches, return True from write_mode, and record the dropped supply call in duty_ledger.",
+      "mechanism": "Unlike pump_arbiter._write (line 1488), coordinator._command_frequency (line 7735), coordinator._command_valve_target (line 5242), off_restore._land (line 557), and disinfection._write (line 290), neither pump_arbiter.switch_supply (lines 1904-1918) nor pump_mode.write_mode (lines 377-390) calls delivers_to(hass.states.get(entity_id)). Home Assistant drops entity calls to unavailable targets without raising, so both report success and switch_supply calls duty_ledger.note_write (appending to held.writes).",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f6_unavail_writes.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s2-twin/h_f6_unavail_writes.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux 6.18.65 x86_64 4-core container",
+        "cpu_or_wall": "count",
+        "contention_note": "shared 4-core container, pinned to 1 thread",
+        "tolerance": "exact",
+        "load1": 2.06,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components.heatpump_optimizer.pump_arbiter:switch_supply",
+      "perturbation": {
+        "change": "Guard both pump_arbiter.switch_supply and pump_mode.write_mode with delivers_to(hass.states.get(entity_id))",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of writers among {pump_arbiter.switch_supply, pump_mode.write_mode} that emit a service call when their target entity state is 'unavailable'.",
+      "phenomenon_property": "Every actuator writer must check delivers_to(state) before calling hass.services.async_call, clearing failure latches, returning True, or recording the write in duty_ledger.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 tools/audit/classes/p11_write_record.py",
+      "null_control": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f6_unavail_writes.py",
+        "value": 2,
+        "note": "Available positive control sends both calls (sw_calls=1, pm_calls=1, pm_ret=True, supply_ledger_entries=1), confirming the delivers_to guard only skips unavailable targets."
+      },
+      "reproduction_steps": [
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f6_unavail_writes.py",
+        "Check unavail_writes_made=2 -> 0, unavail_pm_returned_true=1 -> 0, and unavail_supply_ledger_entries=1 -> 0."
+      ],
+      "proposed_fix_scope": "Add delivers_to(hass.states.get(entity_id)) checks in pump_arbiter.switch_supply (skipping send, latch clear, disarm, and duty_ledger.note_write) and pump_mode.write_mode (returning False before service call and latch clear).",
+      "files": [
+        "custom_components/heatpump_optimizer/pump_arbiter.py",
+        "custom_components/heatpump_optimizer/pump_mode.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P11"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "Cell 3478 clean lands supply switch-on in step k, and P1 shifted 1 step late moves it to step k+1",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_m3_m4_extra.py",
+      "value": "clean=('off','on','off'), P1=('off','off','on'); checks passed"
+    },
+    {
+      "claim": "Cell 3530 writes mode before supply on both tuya (Heating) and gchv (Heating + DHW)",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_m3_m4_extra.py",
+      "value": "3530 tuya mode before supply=ok; 3530 gchv mode before supply=ok"
+    },
+    {
+      "claim": "Cell 3512 holds minimum run to 10 min and gates space at 2 min",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_m3_m4_extra.py",
+      "value": "3512 min-run held to 10m and space gated at 2m=ok (on,on,off,25.0)"
+    },
+    {
+      "claim": "both step writes DHW before space under both min_dhw=0.0 and min_dhw=10.0",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_m3_m4_extra.py",
+      "value": "both min_dhw=0.0 dhw before space=ok; both min_dhw=10.0 dhw before space=ok"
+    },
+    {
+      "claim": "assistant_flow makes no actuator write when unavailable; pump_mode.write_mode accepts offered options and rejects unoffered; ecl110 still guard stops legacy topic; disinfection rejects unverified readback",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_m3_m4_extra.py",
+      "value": "RESULT checks_passed=11 count, checks_total=11 count"
+    },
+    {
+      "claim": "FEEDBACK_START_HOLD ignored in _feedback_running causes negligible offset drift on a 3-min start programme and converges",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_f1_feedback_step.py",
+      "value": "start_prog_hi_offset_k=-0.036 K, start_prog_lo_offset_k=-0.004 K, final=2.00/2.08 kW"
+    },
+    {
+      "claim": "_lead_mode ignores a failed mode write and switches supply on immediately (explicitly documented at pump_arbiter.py:1803-1804)",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/m3_timing_order.py",
+      "value": "LEAD_MODE_FAIL perturb=False: sw=on mode='DHW (Hot Water)'; perturb=True: sw=off"
+    },
+    {
+      "claim": "Open-loop step=0.1 C pins at 3.20 kW while feedback converges to 2.08 kW (step=0.1), 2.00 kW (stopped hyst=2.0 K), and tracks offsets +/-1.0 K",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/m4_effect_pump.py",
+      "value": "open_loop_step01_kw=3.200 kW; fb_step01_final_kw=2.080 kW; fb_start_prog_final_kw=1.960 kW"
+    },
+    {
+      "claim": "Lead rollover at 10:14:59 before an idle step at 10:15 does not turn supply ON",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/m3_timing_order.py",
+      "value": "lead_rollover_on_in_idle=0 count"
+    },
+    {
+      "claim": "known open D16-s1-03 still reproduces",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_m3_m4_extra.py",
+      "value": "INFO known_open_D16-s1-03 space_sp=21 (band top=30, action setpoint=21)"
+    },
+    {
+      "claim": "known open D16-s1-04 still reproduces",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_m3_m4_extra.py",
+      "value": "INFO known_open_D16-s1-04 sw=off (stale plan on idle step)"
+    },
+    {
+      "claim": "known open D16-s1-02 did not reproduce at baseline 9b111749 (pump_arbiter.py:1704 floors DHW gate at min(DHW_GATE_C, tank + hysteresis))",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_m3_m4_extra.py",
+      "value": "INFO known_open_D16-s1-02 dhw_sp=25 (tank=20, hyst=5)"
+    },
+    {
+      "claim": "Group A remaining 63 cells hold: boost-partial flow writes band top 55 C; disinfection writes 60 C and credits only at >= target; v11.3.5 store upgrade preserves off_restore baseline 30.0 C and writes partial row (35.5, Heating); observe/off write 0 in apply and restore baseline 30.0 C once; idle writes no mode",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_group_a_states.py",
+      "value": "RESULT examined_cells=63 count, checks_passed=11 count, checks_total=11 count"
+    },
+    {
+      "claim": "pump_duty_mode observe/off still switching heat_pump_switch_entity matches strings.json ('With any of the three, the heat pump on/off switch, if you have set one, is still switched by the plan'); all 8 outside write sites and 34 actuator hold sites x 14 states (588 cells) examined with 0 not_hit; assistant_flow emits 0 actuator calls across all 14 states",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_group_bc_writers_holds.py",
+      "value": "RESULT examined_cells=588 count, not_hit_cells=0 count, checks_passed=33 count, checks_total=33 count"
+    },
+    {
+      "claim": "All 20 remaining non-write log_held sites x 14 states (280 cells) trigger and emit 0 actuator service calls ('gates no write')",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D16/s2-twin/h_group_d_nonwrite_holds.py",
+      "value": "RESULT examined_cells=280 count, not_hit_cells=0 count, checks_passed=16 count, checks_total=16 count"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D16/s2-twin/h_f1_feedback_step.py",
+    "dev/audit/rounds/round13/D16/s2-twin/h_f2_dhw_supply_mismatch.py",
+    "dev/audit/rounds/round13/D16/s2-twin/h_f3_supply_half_no_retry.py",
+    "dev/audit/rounds/round13/D16/s2-twin/h_f4_stale_action_race.py",
+    "dev/audit/rounds/round13/D16/s2-twin/h_f5_feedback_unavail_drift.py",
+    "dev/audit/rounds/round13/D16/s2-twin/h_f6_unavail_writes.py",
+    "dev/audit/rounds/round13/D16/s2-twin/h_group_a_states.py",
+    "dev/audit/rounds/round13/D16/s2-twin/h_group_bc_writers_holds.py",
+    "dev/audit/rounds/round13/D16/s2-twin/h_group_d_nonwrite_holds.py",
+    "dev/audit/rounds/round13/D16/s2-twin/h_m3_m4_extra.py",
+    "dev/audit/rounds/round13/D16/s2-twin/h_operation_ledger.py",
+    "dev/audit/rounds/round13/D16/s2-twin/m3_timing_order.py",
+    "dev/audit/rounds/round13/D16/s2-twin/m4_effect_pump.py",
+    "dev/audit/rounds/round13/D16/s2-twin/operation.tsv"
+  ],
+  "leads": []
+}

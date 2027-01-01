@@ -1,0 +1,16 @@
+water_heater °C step 0.5: sent [('set_temperature', 50), ('set_temperature', 50)], wanted 50
+water_heater °C step 1: sent [('set_temperature', 50), ('set_temperature', 50)], wanted 50
+water_heater °C step 5: sent [('set_temperature', 50), ('set_temperature', 50)], wanted 50
+water_heater °F step 0.5: sent [('set_temperature', 122), ('set_temperature', 122)], wanted 122.0
+water_heater °F step 1: sent [('set_temperature', 122), ('set_temperature', 122)], wanted 122.0
+water_heater °F step 5: sent [('set_temperature', 120), ('set_temperature', 120)], wanted 122.0
+climate °C step 0.5: sent [('set_temperature', 50), ('set_temperature', 50)], wanted 50
+climate °C step 1: sent [('set_temperature', 50), ('set_temperature', 50)], wanted 50
+climate °C step 5: sent [('set_temperature', 50), ('set_temperature', 50)], wanted 50
+climate °F step 0.5: sent [('set_temperature', 122), ('set_temperature', 122)], wanted 122.0
+climate °F step 1: sent [('set_temperature', 122), ('set_temperature', 122)], wanted 122.0
+climate °F step 5: sent [('set_temperature', 120), ('set_temperature', 120)], wanted 122.0
+RESULT setpoint_unit_violations=0 of 12 cells
+RESULT thread_factor=1.00
+RESULT load1=0.65
+RESULT swapins=0 count

@@ -1,0 +1,531 @@
+{
+  "dimension": "D16",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D16/s1-twin/REPORT.md",
+  "exposure": "Known-open list supplied in task prompt (D16-s1-02, D16-s1-03, D16-s1-04); read bugclasses.json mechanism lines only to assign class_guess IDs. No earlier round reports, paired finder directory, GitHub issues, PRs, or probe/handoff refs read.",
+  "coverage": [
+    {
+      "step": "D16.M1",
+      "enumerator": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+      "universe": 1022,
+      "examined": 1022,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "examined"
+        }
+      ],
+      "evidence": "product_reads.py operation cannot witness writers outside the pump_arbiter.apply pass or the states boost-partial, disinfection, and upgrade (a limit of the tool, not of the cell). Ran enumerate.py d16-writes --cells (1022 lines = 73 sites x 14 states). Preserved 56 cells witnessed by product_reads.py operation on operation.tsv (rc=0, RESULT read=operation universe=1022 examined=56 moved=25 reached=41, unlisted writer disinfection.py:297). Continuation harness d16_s1_twin_full.py + full_cells.tsv drove the remaining 966 disjoint cells (56 + 966 = 1022/1022, 0 overlap) on the real coordinator and a genuine v11.3.5 store dump (v1135_store_keys=2), hitting all 63/63 log_held sites (23 non-write holds emitting 0 actuator writes, 40 write-gating holds) and all 10 write sites across all remaining states (rc=0, unexpected_failures=0). Also noted runtime lambda await alias freq_control.py:390 for coordinator.py:7755."
+    },
+    {
+      "step": "D16.M2",
+      "enumerator": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+      "universe": 1022,
+      "examined": 1022,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C2",
+          "state": "examined"
+        }
+      ],
+      "evidence": "Preserved 56 prior product_reads.py operation cells and prior M2 findings D16-s1-71..77, known-open checks, and P2 perturbation + null controls from d16_s1_twin_findings.py. Continuation harness d16_s1_twin_full.py + full_cells.tsv examined all 966 remaining cells (total 1022/1022) across all 14 states including boost-partial, disinfection, unavailable (with return-to-online retry), observe, off (and coord._mode=off), restart, and upgrade from a genuine git-archive v11.3.5 store dump (v1135_store_keys=2). Found D16-s1-79 (circulation.py:93 turns on space circulation pump on warm dhw-only step via pump_schedule.space_pump_follows reading action['heat_pump_on'])."
+    }
+  ],
+  "unfinished": [],
+  "findings": [
+    {
+      "id": "D16-s1-71",
+      "scope": "D16-s1",
+      "step": "D16.M2",
+      "title": "pump_arbiter.switch_supply and pump_mode.write_mode skip delivers_to on unavailable entities",
+      "severity": "medium",
+      "claim": "On an unavailable entity, pump_arbiter.switch_supply still calls services.async_call, clears log_held, records an unmade write in duty_ledger, and advances held.supply without retrying when the switch returns in the same step; pump_mode.write_mode likewise skips delivers_to and returns True (currently masked by supply_hold.return_heating).",
+      "mechanism": "Six sibling writers (pump_arbiter._write, circulation.command, coordinator._command_frequency, coordinator._command_valve_target, DisinfectionSwitch._write, heat_curve._send) check entity deliverability before calling services.async_call; pump_arbiter.switch_supply (pump_arbiter.py:1904-1918) and pump_mode.write_mode (pump_mode.py:377-390) do not.",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+        "value": 1,
+        "unit": "unmade_ledger_writes",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; counts and delivered values are contention-immune (any timing/RSS provisional)",
+        "tolerance": "exact",
+        "load1": 3.1,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "pump_arbiter:switch_supply",
+      "perturbation": {
+        "change": "Wrap pump_arbiter.switch_supply with the sibling `if not inputs.delivers_to(hass.states.get(entity_id)): return` guard via mock.patch.object",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of duty_ledger writes recorded (and async_call invocations) by switch_supply when the target switch reads unavailable.",
+      "phenomenon_property": "No actuator write helper calls services.async_call, clears its failure latch, returns success, or records a landed write when the target entity fails inputs.delivers_to.",
+      "seam_rule": "python3 -I tools/audit/enumerate.py d16-writes",
+      "stop_rule_class": "bug",
+      "class_guess": "P2",
+      "files": [
+        "custom_components/heatpump_optimizer/pump_arbiter.py",
+        "custom_components/heatpump_optimizer/pump_mode.py"
+      ],
+      "proposed_fix_scope": "Check inputs.delivers_to(hass.states.get(entity_id)) before arming/calling in pump_arbiter.switch_supply (and return/retry without advancing held.supply in _supply_half) and before calling in pump_mode.write_mode.",
+      "reproduction_steps": [
+        "Set switch.hp state to 'unavailable' and call pump_arbiter.switch_supply(hass, entry, cfg, 'switch.hp', False, 'plan').",
+        "Observe 1 services.async_call, 1 entry in state_for(coord).writes, and 0 retries in _supply_half after switch.hp returns 'on' in the same step.",
+        "Set select.u state to 'unavailable' and call pump_mode.write_mode(hass, 'select.u', 'heat'): returns True with 1 services.async_call."
+      ]
+    },
+    {
+      "id": "D16-s1-72",
+      "scope": "D16-s1",
+      "step": "D16.M2",
+      "title": "thermal_model.dhw_step_target_c rounds disinfection target down below dhw_legionella_temp",
+      "severity": "medium",
+      "claim": "When dhw_legionella_temp is not a multiple of the DHW set-point entity step (62.0 C on step=5.0, max=65.0), dhw_step_target_c caps hi at dhw_hard_max_temp (62.0), rounding the write down to 60.0 C so LegionellaGuard.async_track never credits cycle completion.",
+      "mechanism": "config_flow.py:1774 lets users choose integer disinfection temperatures 55..70 C (step 1). thermal_model.dhw_step_target_c (thermal_model.py:1923-1930) passes limit=params.dhw_hard_max_temp (= dhw_cycle_temp) to SetpointGrid.bounded(..., hi=limit), which rounds hi down onto the entity step (60.0 C) even when the entity accepts 65.0 C and pump_arbiter.cycle_write exposes above_c=65.0.",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+        "value": 60,
+        "unit": "C",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; counts and delivered values are contention-immune (any timing/RSS provisional)",
+        "tolerance": "exact",
+        "load1": 3.1,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "thermal_model:dhw_step_target_c",
+      "perturbation": {
+        "change": "Round cycle=True up onto the entity step capped at min(70.0, grid.high_c) via mock.patch.object(pump_arbiter, 'dhw_step_target_c', ...)",
+        "expected_direction": "up",
+        "observed_value": 65
+      },
+      "metric_definition": "Delivered DHW set-point (C) on a disinfection step for dhw_legionella_temp=62.0, step=5.0, max=65.0 (and whether async_track credits at the delivered temperature).",
+      "phenomenon_property": "On a disinfection step, the commanded DHW set-point must be >= dhw_legionella_temp whenever an on-step value <= min(70.0, entity max) exists.",
+      "seam_rule": "python3 -I tools/audit/enumerate.py d16-writes --cells | grep 'disinfection$'",
+      "stop_rule_class": "bug",
+      "class_guess": "N-wrong-law",
+      "files": [
+        "custom_components/heatpump_optimizer/thermal_model.py",
+        "custom_components/heatpump_optimizer/pump_arbiter.py"
+      ],
+      "proposed_fix_scope": "In thermal_model.dhw_step_target_c, round cycle=True targets up onto the entity grid (bounded by 70.0 C and the entity max), and adjust dhw_hard_max_temp check accordingly so credits succeed on coarse-step entities.",
+      "reproduction_steps": [
+        "Configure dhw_legionella_enabled=True, dhw_legionella_temp=62.0, number.dhw min=30 max=65 step=5.",
+        "Call pump_arbiter.apply with disinfecting=True; delivered value is 60 C (credited=0 for both instant and hold-verified modes; controls step=2.0 -> 62 C credited=1, temp=60.0 -> 60 C credited=1)."
+      ]
+    },
+    {
+      "id": "D16-s1-73",
+      "scope": "D16-s1",
+      "step": "D16.M2",
+      "title": "pump_arbiter._boost_ceiling_c drops flow boost to partial power when max > 70 C or is absent",
+      "severity": "medium",
+      "claim": "On a boost-partial step for a flow set-point entity whose max exceeds FLOW_HEAT_C_MAX (70 C) or is omitted, _boost_ceiling_c returns None, causing _map_inputs to pass boosted=False to _level_kw and write the partial set-point (40 C for flow_heat_c=50 C; 42 C for flow_heat_c=55 C) instead of the band top.",
+      "mechanism": "pump_arbiter._boost_ceiling_c (pump_arbiter.py:761-768) returns None when high is None or high > 70.0, and _map_inputs (pump_arbiter.py:841-849) gates _level_kw's boosted flag on boost_c is not None rather than the live boost flag, so neither the entity ceiling nor the configured flow_heat_c / p_max band top is commanded. Distinct from known-open D16-s1-03 (indoor set-point entity).",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+        "value": 40,
+        "unit": "C",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; counts and delivered values are contention-immune (any timing/RSS provisional)",
+        "tolerance": "exact",
+        "load1": 3.1,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "pump_arbiter:_boost_ceiling_c",
+      "perturbation": {
+        "change": "Change number.space attribute max from 75 to 65 (with flow_heat_c=50.0 unchanged)",
+        "expected_direction": "up",
+        "observed_value": 50
+      },
+      "metric_definition": "Delivered flow set-point (C) on boost-partial (f=1.0, P=4.0, power=2.5, space boost live, flow_heat_c=50.0, ret=25.0, max=75 vs max=65).",
+      "phenomenon_property": "When a space boost (channel or global MODE_BOOST) is active on a flow set-point entity, the commanded target reaches at least the configured heating ceiling / band top (p_max), never the partial step's interpolated value.",
+      "seam_rule": "python3 -I tools/audit/enumerate.py d16-writes --cells | grep 'boost-partial$'",
+      "stop_rule_class": "bug",
+      "class_guess": "P2",
+      "files": [
+        "custom_components/heatpump_optimizer/pump_arbiter.py"
+      ],
+      "proposed_fix_scope": "In pump_arbiter._map_inputs / _boost_ceiling_c, keep boosted=True for _level_kw (using flow_heat_c capped by entity max / FLOW_HEAT_C_MAX) even when the entity omits max or declares max > FLOW_HEAT_C_MAX.",
+      "reproduction_steps": [
+        "Configure flow space_setpoint_entity number.space with min=25, max=75 (or no max), step=1, flow_heat_c=50.0, ret=25.0.",
+        "Set f=1.0, P=4.0, power=2.5, activate space boost and run boost.apply + pump_arbiter.apply (or mode='boost').",
+        "Observe 40 C (same as partial) instead of 50 C (observed with max=65)."
+      ]
+    },
+    {
+      "id": "D16-s1-74",
+      "scope": "D16-s1",
+      "step": "D16.M2",
+      "title": "pump_arbiter._idle_row leaves DHW un-gated without switch/known mode and indoor space un-gated on idle",
+      "severity": "medium",
+      "claim": "On an idle step (space=0, dhw=0), pump_arbiter._idle_row writes the configured DHW set-point (50 C for a 35 C tank) when no power switch is configured (supply_on is None) or the mode select is unknown, and writes optimal_setpoints[k] (21 C for a 20 C room) on an indoor set-point entity without a user block.",
+      "mechanism": "pump_arbiter.py:1159 writes `bool(supply_on(inp) and reading.known and reading.dhw)`, treating supply_on==None (unconfigured switch, pump powered) like False (switched off) and ignoring pump_mode's rule that unknown mode means full capability (dhw=True). Line 1162 gates indoor space_setpoint only when space_off is True, leaving ordinary idle steps at the planned room temperature.",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+        "value": 50,
+        "unit": "C",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; counts and delivered values are contention-immune (any timing/RSS provisional)",
+        "tolerance": "exact",
+        "load1": 3.1,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "pump_arbiter:_idle_row",
+      "perturbation": {
+        "change": "Configure heat_pump_switch_entity='switch.hp' reading 'on' (moving supply_on from None to True) for DHW, and patch _idle_row to gate indoor space on idle",
+        "expected_direction": "down",
+        "observed_value": 30
+      },
+      "metric_definition": "Delivered DHW set-point (C) on idle with tank=35 C, configured DHW=50 C (no switch or unknown mode) and indoor space set-point (C) with room=20 C, planned=21 C.",
+      "phenomenon_property": "On an idle step (0 kW space, 0 kW DHW), neither the DHW thermostat nor the indoor space thermostat is commanded above a value that calls for heat when the pump may still be powered.",
+      "seam_rule": "python3 -I tools/audit/enumerate.py d16-writes --cells | grep 'idle$'",
+      "stop_rule_class": "bug",
+      "class_guess": "P2",
+      "files": [
+        "custom_components/heatpump_optimizer/pump_arbiter.py"
+      ],
+      "proposed_fix_scope": "In pump_arbiter._idle_row, check `supply_on(inp) is not False and reading.dhw` (consistent with _pump_off's `supply_on(inp) is False`), and evaluate whether indoor set-points must be gated on idle steps without a power switch.",
+      "reproduction_steps": [
+        "Run pump_arbiter.apply on plan(0.0, 0.0) with mode='Heating + DHW', tank=35 C, dhw_setpoint=50 C, and no heat_pump_switch_entity: writes number.dhw=50 C (vs 30 C with switch.hp='on').",
+        "Same with switch.hp='on' and select.mode='unknown': writes number.dhw=50 C.",
+        "Same with space_setpoint_unit='indoor', room=20 C, optimal_setpoints[0]=21 C: writes number.space=21 C (vs 10 C when gated)."
+      ]
+    },
+    {
+      "id": "D16-s1-75",
+      "scope": "D16-s1",
+      "step": "D16.M2",
+      "title": "inputs.on_entity_grid and pump_arbiter._write night-register int() emit values below entity min",
+      "severity": "low",
+      "claim": "When an entity's [min, max] contains no multiple of step (number min=20.1 max=20.9 step=1.0; climate F min_temp=68.1 max_temp=68.9 target_temp_step=1.0), inputs.on_entity_grid sends 20 / 68 (0.1 below min), and pump_arbiter._write truncates int(on_entity_grid(...)) for GCHV night registers (min=0.5 step=0.5 -> sends 0, 0.5 below min).",
+      "mechanism": "inputs.on_entity_grid (inputs.py:725-732) applies max(out, on_step(low, up)) then min(out, on_step(high, down)); when those bounds cross, min wins and yields a value strictly below low. By contrast coordinator._command_frequency (coordinator.py:7740-7741) checks step_bounds and returns False when hz_min > hz_max. pump_arbiter.py:1482 wraps on_entity_grid in int(), truncating fractional step values below min.",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+        "value": 0.1,
+        "unit": "units_below_min",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; counts and delivered values are contention-immune (any timing/RSS provisional)",
+        "tolerance": "exact",
+        "load1": 3.1,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "inputs:on_entity_grid",
+      "perturbation": {
+        "change": "Lower number.x attribute min from 20.1 to 20.0 (and night register min from 0.5 to 0.0)",
+        "expected_direction": "to_zero",
+        "observed_value": 0.0
+      },
+      "metric_definition": "Entity minimum minus delivered value (max(0, min - sent)) for inputs.write_setpoint / write_setpoint_c and pump_arbiter._write on night registers.",
+      "phenomenon_property": "Every numeric actuator write satisfies entity_min <= sent <= entity_max and aligns to entity_step, or refuses to send when no such value exists.",
+      "seam_rule": "grep -rn 'on_entity_grid' custom_components/heatpump_optimizer/",
+      "stop_rule_class": "bug",
+      "class_guess": "P1",
+      "files": [
+        "custom_components/heatpump_optimizer/inputs.py",
+        "custom_components/heatpump_optimizer/pump_arbiter.py"
+      ],
+      "proposed_fix_scope": "Refuse crossed step bounds in inputs.write_setpoint (or check step_bounds as _command_frequency does), and avoid truncating non-integer on_entity_grid results with int() in pump_arbiter._write line 1482.",
+      "reproduction_steps": [
+        "Call inputs.write_setpoint(hass, 'number.x', 20.5) where min=20.1, max=20.9, step=1.0: sends 20 (0.1 below min).",
+        "Call inputs.write_setpoint_c(hass, 'climate.bad', 20.3) in F where min_temp=68.1, max_temp=68.9, target_temp_step=1.0: sends 68 (0.1 F below min).",
+        "Call pump_arbiter._write on GCHV night_mode_start_hour with min=0.5, max=23.5, step=0.5, value=0.5: sends 0 (0.5 below min)."
+      ]
+    },
+    {
+      "id": "D16-s1-76",
+      "scope": "D16-s1",
+      "step": "D16.M2",
+      "title": "heat_curve persistent and offset-F writes exceed configured band_k after write_setpoint rounds nearest",
+      "severity": "low",
+      "claim": "heat_curve.write_persistent (baseline=0.6, band_k=2.0, step=1.0, displace=+2) sends 3 (0.4 K past band_k while recording written=2.6), and heat_curve.write_displace on a F entity (band_k=2.0, step=1, displace=+2) sends 4 F (2.222 K, 0.222 K past band_k) because inputs.write_setpoint rounds with rounding='nearest'.",
+      "mechanism": "persistent_target (heat_curve.py:554-557) floors the delta toward baseline ('so rounding never leaves the band'), and offset_target (heat_curve.py:404-410) clamps delta*per_k to +-band_k*per_k; both then pass an unrounded absolute value to write_setpoint -> on_entity_grid(..., rounding='nearest'), which rounds away from baseline/zero past the band, and write_persistent stores the pre-rounding value 2.6 in state['written'].",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+        "value": 0.4,
+        "unit": "K",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; counts and delivered values are contention-immune (any timing/RSS provisional)",
+        "tolerance": "exact",
+        "load1": 3.1,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heat_curve:write_persistent",
+      "perturbation": {
+        "change": "Set persistent baseline from 0.6 to step-aligned 0.0 (and offset unit from F to K)",
+        "expected_direction": "to_zero",
+        "observed_value": 0.0
+      },
+      "metric_definition": "Overshoot past configured band_k (|sent - baseline| - band_k in K) for heat_curve.write_persistent and heat_curve.write_displace.",
+      "phenomenon_property": "A curve write stays within baseline +- band_k (in K) after entity-step quantization, and records the exact quantized value sent.",
+      "seam_rule": "grep -rn 'write_setpoint(' custom_components/heatpump_optimizer/heat_curve.py",
+      "stop_rule_class": "bug",
+      "class_guess": "N-wrong-law",
+      "files": [
+        "custom_components/heatpump_optimizer/heat_curve.py"
+      ],
+      "proposed_fix_scope": "Round target toward baseline/zero onto the entity grid before sending in persistent_target and offset_target, and record the quantized value actually sent in state['written'].",
+      "reproduction_steps": [
+        "Call heat_curve.write_persistent with number.c=0.6, min=-5, max=5, step=1, band_k=2.0, displace=+2: sends 3 (overshoot 0.4 K) and records written=2.6.",
+        "Call heat_curve.write_displace with number.o=0 F, min=-9, max=9, step=1, band_k=2.0, displace=+2: sends 4 F (2.222 K, overshoot 0.222 K)."
+      ]
+    },
+    {
+      "id": "D16-s1-77",
+      "scope": "D16-s1",
+      "step": "D16.M2",
+      "title": "heat_curve._write_persistent_target keeps write record and daily count when entity turns unavailable pre-call",
+      "severity": "low",
+      "claim": "When a persistent heat-curve entity becomes unavailable after _saved_ahead and before heat_curve._send's pre-call number_reading check, _send raises without calling services.async_call (0 calls), yet _write_persistent_target retains count=1, written=2.0, and written_at.",
+      "mechanism": "heat_curve._write_persistent_target (heat_curve.py:672-681) persists the write-ahead record before calling _send; when _send (heat_curve.py:491-492) raises RuntimeError('the entity stopped reading before the call') before write_setpoint is ever invoked, it keeps the record and consumes a daily write slot plus min_dwell_minutes even though no service call occurred.",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+        "value": 1,
+        "unit": "recorded_count_with_zero_calls",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; counts and delivered values are contention-immune (any timing/RSS provisional)",
+        "tolerance": "exact",
+        "load1": 3.1,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heat_curve:_write_persistent_target",
+      "perturbation": {
+        "change": "Restore prior consumer state when _write_persistent_target returns False with 0 async_call invocations",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Persisted daily write count in off_restore consumer state when _send aborts before invoking services.async_call on an unavailable entity.",
+      "phenomenon_property": "A write aborted strictly before services.async_call is invoked leaves no landed write recorded and consumes no daily write-budget slot or dwell period.",
+      "seam_rule": "grep -rn '_saved_ahead\\|stopped reading before the call' custom_components/heatpump_optimizer/heat_curve.py",
+      "stop_rule_class": "bug",
+      "class_guess": "N-record-before-send",
+      "files": [
+        "custom_components/heatpump_optimizer/heat_curve.py"
+      ],
+      "proposed_fix_scope": "Distinguish pre-call unavailability (guaranteed not sent) from in-call exceptions in heat_curve._send so _write_persistent_target restores prior and saves when no service call was made.",
+      "reproduction_steps": [
+        "Flip number.c2 state to 'unavailable' immediately after heat_curve._saved_ahead returns during write_persistent(..., displace=2).",
+        "Observe 0 services.async_call, return False, and consumer state retaining count=1, written=2.0."
+      ]
+    },
+    {
+      "id": "D16-s1-78",
+      "scope": "D16-s1",
+      "step": "D16.M1",
+      "title": "enumerate.py d16-writes lists non-actuator ai_task.generate_data and misses disinfection.py:297 call site",
+      "severity": "low",
+      "claim": "tools/audit/enumerate.py d16-writes lists read-only assistant_flow.py:141 (ai_task.generate_data) as a write cell and lists callback reference coordinator.py:2488 instead of runtime call disinfection.py:297, causing product_reads.py operation to flag disinfection.py:297 as an unlisted writer.",
+      "mechanism": "enumerate.py:71 sets READ_ONLY_DOMAINS=('weather',), omitting 'ai_task', and line 142 only inspects literal string AST constants (AI_TASK_DOMAIN is a module-level constant). Line 138 matches the uncalled reference hass.services.async_call at coordinator.py:2488, while DisinfectionSwitch._write invokes self._service at disinfection.py:297, which product_reads.py reports as `unlisted writer custom_components/heatpump_optimizer/disinfection.py:297\t1`.",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_enum.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_enum.py",
+        "value": 1,
+        "unit": "non_actuator_lines",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; counts and delivered values are contention-immune (any timing/RSS provisional)",
+        "tolerance": "exact",
+        "load1": 3.53,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "enumerate:d16",
+      "perturbation": {
+        "change": "Resolve module-level string constant AI_TASK_DOMAIN and add 'ai_task' to READ_ONLY_DOMAINS via mock.patch.object",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of non-actuator services.async_call lines emitted by enumerate.py d16-writes (plus count of disinfection.py:297 unlisted writer mismatches in product_reads.py).",
+      "phenomenon_property": "The D16 write enumerator emits every runtime actuator writer line and excludes non-actuator read/query service domains.",
+      "seam_rule": "python3 -I tools/audit/enumerate.py d16-writes | grep '^write '",
+      "stop_rule_class": "hygiene",
+      "class_guess": "N-instrument-locator",
+      "files": [
+        "tools/audit/enumerate.py",
+        "tools/audit/product_reads.py"
+      ],
+      "proposed_fix_scope": "Resolve module-level string constants for domain= in enumerate.py d16() and include 'ai_task' in READ_ONLY_DOMAINS; map DisinfectionSwitch._service callback site (disinfection.py:297) so product_reads.py does not report it as unlisted.",
+      "reproduction_steps": [
+        "Run python3 -I tools/audit/enumerate.py d16-writes and observe assistant_flow.py:141 domain=? and coordinator.py:2488 domain=? (no disinfection.py:297).",
+        "Run product_reads.py operation on operation.tsv (via d16_s1_twin_ledger.py) and observe `unlisted writer custom_components/heatpump_optimizer/disinfection.py:297\t1`."
+      ]
+    },
+    {
+      "id": "D16-s1-79",
+      "scope": "D16-s1",
+      "step": "D16.M2",
+      "title": "pump_schedule.space_pump_follows starts space circulation pump on warm dhw-only steps",
+      "severity": "medium",
+      "claim": "On a dhw-only step (power_schedule[0]=0.0, dhw_power_schedule[0]=2.5, displace_value=0.0, outdoor=10.0 C, room=21.0 C above floor 19.0 C), pump_schedule.space_pump_follows reads action['heat_pump_on']=True as curve_driven=True, causing circulation.py:93 to call homeassistant.turn_on on space_circulation_pump_entity despite plan_heat_now=False and plan_heat_next=False.",
+      "mechanism": "HeatPumpOptimizer.get_current_action (optimizer.py:6145-6173) sets mode='hot_water', power=0.0, and heat_pump_on=True via plan_step_runs whenever DHW books a draw (#1499). pump_schedule.space_pump_follows (pump_schedule.py:274) passes curve_driven=bool(action.get('heat_pump_on')) or abs(finite_float(action.get('displace_value'), 0.0)) > 0.01 without checking mode != 'hot_water' or planned_draw_runs(power), bypassing channel_heating_steps (line 266) and starting the space circulation loop on a hot-water-only step.",
+      "evidence": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_full.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_full.py",
+        "value": 1,
+        "unit": "space_circ_turn_on_calls",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared container; counts and delivered values are contention-immune (any timing/RSS provisional)",
+        "tolerance": "exact",
+        "load1": 2.56,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "pump_schedule:space_pump_follows",
+      "perturbation": {
+        "change": "Pass {**action, 'heat_pump_on': False} for mode=='hot_water' into pump_schedule.space_pump_follows (same plan, rails, and outdoor=10.0 C)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "null_control": {
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_full.py",
+        "value": 0,
+        "note": "On an idle plan (0.0, 0.0) at the same warm outdoor=10.0 C, room=21.0 C, floor=19.0 C, space_pump_follows returns (False, 'provably idle and warm; trimming pump losses')."
+      },
+      "metric_definition": "Count of homeassistant.turn_on calls emitted for space_circulation_pump_entity on a warm, above-floor dhw-only step (space=0.0, dhw=2.5, displace=0.0, outdoor=10.0 C).",
+      "phenomenon_property": "On a dhw-only step (booked space kW == 0, booked DHW kW > 0, no displace), no actuator command starts the space circulation circuit unless a freeze or room-floor rail requires it.",
+      "seam_rule": "grep -rn 'heat_pump_on' custom_components/heatpump_optimizer/pump_schedule.py",
+      "stop_rule_class": "bug",
+      "class_guess": "P2",
+      "files": [
+        "custom_components/heatpump_optimizer/pump_schedule.py"
+      ],
+      "proposed_fix_scope": "In pump_schedule.space_pump_follows (line 274), gate curve_driven on action.get('mode') != 'hot_water' and planned_draw_runs(action.get('power')) alongside heat_pump_on (or omit heat_pump_on and rely on channel_heating_steps plus displace_value).",
+      "reproduction_steps": [
+        "Build plan(power_schedule=[0,0,0,0], dhw_power_schedule=[2.5,0,0,0]) with space_circulation_pump_entity='switch.circ_space' reading 'off', outdoor=10.0 C, room=21.0 C (above floor 19.0 C).",
+        "Compute action via HeatPumpOptimizer.get_current_action(plan, T0) (mode='hot_water', power=0.0, heat_pump_on=True, displace_value=0.0), adopt it, and call coord._async_drive_pumps().",
+        "Observe 1 homeassistant.turn_on call for switch.circ_space; excluding hot_water (heat_pump_on=False) or using idle (0.0, 0.0) yields 0 turn_on calls."
+      ]
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "known open D16-s1-02 still reproduces (space-only step on GCHV with no heating-only mode writes DHW=30 C when entity min=30 C and tank=20 C)",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+      "value": "known_open_D16_s1_02_dhw_c=30 C (min=10, hyst=None -> 20 C; min=10, hyst=5 -> 25 C; min=10, tank=None -> 30 C)"
+    },
+    {
+      "claim": "known open D16-s1-03 still reproduces on global MODE_BOOST for an indoor set-point entity (channel boost with boost.apply writes max_temp=24 C)",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+      "value": "known_open_D16_s1_03_space_c=21 C (vs known_open_D16_s1_03_max_c=23.0 C)"
+    },
+    {
+      "claim": "known open D16-s1-04 did not reproduce on the direct stale-armed idle path (supply switch turned back on once solved_at is stale)",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+      "value": "known_open_D16_s1_04_stale_handback_calls=1 count (known_open_D16_s1_04_is_stale=1)"
+    },
+    {
+      "claim": "min-cold-tank, partial, and full flow set-points are strictly above the 25 C gate and monotone non-decreasing in booked kW (1.0, 2.5, 4.0 kW)",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+      "value": "nf_flow_monotonic_ok=1 bool (30/42/55 C)"
+    },
+    {
+      "claim": "P2 null controls pass: unedited tree and docstring-only edit both keep space-only DHW write at 20 C (0 violations), while editing docstring+code together moves it to 50 C (1 violation)",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+      "value": "p2_null_dhw_c=20 C (0 viol), p2_doc_only_dhw_c=20 C (0 viol), p2_doc_and_code_dhw_c=50 C (1 viol)"
+    },
+    {
+      "claim": "Disinfection step-aligned controls (62 C step 2, 60 C step 1) write the exact target and credit completion",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+      "value": "s72_ctrl_step2_sent_c=62 C (credited=1), s72_ctrl_60_sent_c=60 C (credited=1)"
+    },
+    {
+      "claim": "Boost-partial flow control with max=55/ceil=55 writes 55 C (and max=65/ceil=50 writes 50 C)",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+      "value": "s73_ctrl_max55_ceil55_c=55 C, s73_pert_max65_ceil50_c=50 C"
+    },
+    {
+      "claim": "dhw-only, both (2-leg DHW 10 min then energy-scaled Heating leg at 55 C), baseline, restart, observe, and off states all passed ledger assertions",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_ledger.py",
+      "value": "RESULT ledger_failures=0 count (39/39 ok)"
+    },
+    {
+      "claim": "operation.tsv verified clean with product_reads.py operation (exit 0, zero unwitnessed rows)",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -I tools/audit/product_reads.py operation --ledger dev/audit/rounds/round13/D16/s1-twin/operation.tsv --repo . --jobs 1",
+      "value": "RESULT read=operation universe=1022 examined=56 moved=25 reached=41"
+    },
+    {
+      "claim": "Independent AST/regex scan confirms no missed .async_call or log_held sites (10 in d16-writes + coordinator.py:4574 weather.get_forecasts; all 63 log_held in d16-writes; no aliases, getattr, call_service, or states.async_set)",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_enum.py",
+      "value": "d16_writes_sites=73 count (10 writes + 63 holds)"
+    },
+    {
+      "claim": "All 63/63 log_held sites (23 non-write holds + 40 write-gating holds) were executed via live frame tracing; all 23 non-write holds emitted 0 actuator writes and all 40 write-gating holds triggered/cleared cleanly (known defects D16-s1-71 and D16-s1-77 preserved)",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_full.py",
+      "value": "hold_sites_hit=63 count (unexpected_failures=0)"
+    },
+    {
+      "claim": "coordinator._command_frequency (coordinator.py:7755, awaited at freq_control.py:390) obeys entity [min, max, step] across all 14 states, refuses crossed step bounds (20.1..20.9 step=1.0), emits 0 calls on idle/baseline/unavailable/coord._mode=off, and retries 35.0 Hz on return",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_full.py",
+      "value": "min-cold-tank=22.0 Hz, partial/dhw-only/disinfection/restart/upgrade/observe/off=35.0 Hz, full/both/boost-partial=60.0 Hz, idle/baseline/unavailable=0 calls"
+    },
+    {
+      "claim": "heat_curve.publish_ecl110_topics (heat_curve.py:287, :310) publishes valid integer /set and command.displace JSON payloads across active states, displace=0 on idle/dhw-only, displace=20 on boost-partial, and 0 calls on baseline and coord._mode=off",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_full.py",
+      "value": "unexpected_failures=0 (13 active/duty-mode states emit 1 call each; baseline=0, coord._mode=off=0)"
+    },
+    {
+      "claim": "assistant_flow.async_answer_from_ai_task (assistant_flow.py:141) emits 0 calls across all 14 coordinator states and calls only ai_task.generate_data (return_response=True) when invoked directly",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_full.py",
+      "value": "0 coordinator calls across 14 states; 1 direct ai_task.generate_data call"
+    },
+    {
+      "claim": "Genuine v11.3.5 store dump (git archive v11.3.5 in isolated subprocess asserting imported package path) reloads cleanly into baseline 9b111749 across arbiter, circulation, disinfection (owned switch released to off), frequency, and MQTT",
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_full.py",
+      "value": "v1135_store_keys=2 count; upgrade drifted rewrite=['Heating']/[42]; owned switch released=[]"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_findings.py",
+    "dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_ledger.py",
+    "dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_enum.py",
+    "dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_full.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D16-s2",
+      "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+      "symbol": "_share",
+      "what": "On a Tuya both step (space=2.5, dhw=2.5), duty_switch orders DHW leg for 10 min then scales the remaining 5 min Heating leg to 55 C (4.0 kW); verify timing and power effect under integrating speed loop (M3/M4)."
+    },
+    {
+      "owner_seat": "D16-s2",
+      "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+      "symbol": "_dhw_gate_c",
+      "what": "With tank=20 C and dhw_start_hysteresis_k=5.0 (min=10 C), _dhw_gate_c writes 25 C so start_below equals 20.0 C; 0.1 K cooling triggers a tank charge on a space-only step under hysteresis (related to D16-s1-02)."
+    },
+    {
+      "owner_seat": "D16-s3",
+      "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+      "symbol": "switch_supply",
+      "what": "When heat_pump_switch_entity is unavailable during switch_supply(off) and _supply_half, verify off_restore SUPPLY hold transition table and recovery without manual intervention (M5; value/recording defect filed as D16-s1-71)."
+    },
+    {
+      "owner_seat": "D16-s3",
+      "file": "custom_components/heatpump_optimizer/heat_curve.py",
+      "symbol": "_write_persistent_target",
+      "what": "Verify dwell/budget hold release path after pre-call unavailable abort leaves count=1 and written_at stamped (M5; recording defect filed as D16-s1-77)."
+    }
+  ]
+}

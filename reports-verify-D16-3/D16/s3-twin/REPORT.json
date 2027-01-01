@@ -1,0 +1,411 @@
+{
+  "dimension": "D16",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D16/s3-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D16.M5",
+      "enumerator": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+      "universe": 1022,
+      "examined": 1022,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C2",
+          "state": "examined"
+        }
+      ],
+      "evidence": "55/1022 cells previously examined via m5_m6_ledger.py + product_reads.py operation (RESULT read=operation universe=1022 examined=55 moved=15 reached=40; not re-run). Tool limit (named once): product_reads.py cannot witness writers outside the arbiter pass or the states boost-partial, disinfection, and upgrade. All remaining 967/1022 cells driven directly on real production modules/coordinator via m5_m6_full_coverage.py (RESULT remaining_examined=967 count, already_examined_skipped=55 count, total_accounted=1022 count, defects_detected=16 count, v1135_upgrade_ok=1 count; per-cell evidence in full_coverage_967.tsv; upgrade state seeded with store payloads captured verbatim from tag v11.3.5). All 63 hold sites accounted for (40 actuator holds audited; 23 non-actuator/helper/persistence holds classified and spot-checked). New M5 finding: D16-s3-78 (heat_curve.publish ignores async_arm=False across all 14 states). Preserved M5 finding: D16-s3-75. C2 examined."
+    },
+    {
+      "step": "D16.M6",
+      "enumerator": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+      "universe": 1022,
+      "examined": 1022,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "examined"
+        },
+        {
+          "item": "C3",
+          "state": "examined"
+        }
+      ],
+      "evidence": "55/1022 cells previously examined via m5_m6_ledger.py + product_reads.py operation (not re-run), plus all remaining 967/1022 cells examined via m5_m6_full_coverage.py (total_accounted=1022 count, per-cell evidence in full_coverage_967.tsv, v11.3.5 upgrade store tested, all 10 write sites and 63 hold sites covered across all 14 states). C1 examined via m6_restore_matrix.py (c1_checks_total=19 c1_checks_passed=19; preserved). C3 examined via m6_restore_matrix.py (other_writers_total=8 other_writers_passed=8, matrix_writers_tested=11; preserved). New M6 finding: D16-s3-77 (switch_supply and pump_mode.write_mode omit delivers_to on unavailable). Preserved M6 findings: D16-s3-71, D16-s3-72, D16-s3-73, D16-s3-74, D16-s3-76. Known-open references preserved in non_findings: D16-s1-02, D16-s1-03, D16-s1-04."
+    }
+  ],
+  "unfinished": [],
+  "findings": [
+    {
+      "id": "D16-s3-71",
+      "scope": "D16-s3",
+      "step": "D16.M6",
+      "title": "Deferred ROW unload restore blocked by fault_hold._RELEASED_HOLDING and never retried",
+      "severity": "high",
+      "claim": "Reloading to change pump_duty_mode from control to off/observe while fault_hold is latched, or removing an entry after unloading while faulted, leaves ROW slots (mode, silent) unrestored even after the fault clears and fresh MODE_AUTO cycles run.",
+      "mechanism": "pump_arbiter._retakes defers ROW across unload(final=False) while fault_hold._RELEASED_HOLDING retains the entry (fault_hold.py:154-164). off_restore.async_setup runs before the new runtime's first apply/fault_hold.consult and invokes _release_row(..., 'unload'), which returns False because fault_hold.unload_holds(coord.entry) is still True (pump_arbiter.py:2206). Because off_restore.async_cycle has _STALE[ROW]=False and _COOLING_RESTORES[ROW]=False (off_restore.py:848-851), no subsequent MODE_AUTO cycle retries ROW once pump_duty_mode is off/observe. On remove after faulted unload, async_expire is likewise blocked by _RELEASED_HOLDING before async_forget drops the store.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/f71_deferred_row_fault_hold.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s3-twin/f71_deferred_row_fault_hold.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared remote VM; exact deterministic count metric (unrestored_row_slots=2, reload_row_still_armed=1, unrestored_on_remove=2)",
+        "tolerance": "exact",
+        "load1": 1.52,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.pump_arbiter:_release_row",
+      "perturbation": {
+        "change": "clear fault_hold._RELEASED_HOLDING before off_restore.async_setup / integration.async_remove_entry",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of changed ROW slots (mode, silent) not restored after fault clears and 3 fresh MODE_AUTO cycles follow a control->off reload; also checked on unload->fault-clear->remove.",
+      "phenomenon_property": "Once a fault clears and the runtime no longer owns ROW (pump_duty_mode off/observe or entry removed), every armed ROW slot is restored to its baseline.",
+      "seam_rule": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+      "proposed_fix_scope": "Clear or re-evaluate fault_hold._RELEASED_HOLDING against the live fault state inside _release_row (and async_expire), and retry any armed ROW/CONSUMER key no longer owned by the runtime in off_restore.async_cycle.",
+      "files": [
+        "custom_components/heatpump_optimizer/pump_arbiter.py",
+        "custom_components/heatpump_optimizer/fault_hold.py",
+        "custom_components/heatpump_optimizer/off_restore.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-unload-return"
+    },
+    {
+      "id": "D16-s3-72",
+      "scope": "D16-s3",
+      "step": "D16.M6",
+      "title": "pump_arbiter._held_back blocks release=True restores during held.retry cooldown",
+      "severity": "medium",
+      "claim": "Inside RETRY_MINUTES (5 min) of an ignored write, _held_back suppresses release=True writes, leaving ROW slots unrestored on unload(final=True), immediate MODE_AUTO->MODE_OFF, and clearing quiet_silent_windows.",
+      "mechanism": "pump_arbiter._held_back checks `if slot in held.retry and utc_elapsed_seconds(now, held.retry[slot]) < 0: return True` (pump_arbiter.py:1594-1595) without exempting release=True. When unload(final=True) runs inside the 5-minute cooldown, ROW stays armed with no future cycle to retry it. Immediate async_mode_change(MODE_AUTO, MODE_OFF) and _write_night_schedule when quiet_silent_windows is cleared similarly skip restoring the slot.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/f72_retry_blocks_release.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s3-twin/f72_retry_blocks_release.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared remote VM; exact deterministic count metric (unload_unrestored=2, unload_row_still_armed=1, mode_off_immediate_unrestored=2, clear_silent_unrestored=1)",
+        "tolerance": "exact",
+        "load1": 1.69,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.pump_arbiter:_held_back",
+      "perturbation": {
+        "change": "bypass held.retry check in pump_arbiter._held_back when release=True",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of armed ROW slots (mode, silent) not written back on unload(final=True) while held.retry is active inside RETRY_MINUTES; also measured on mode_off and clear_silent.",
+      "phenomenon_property": "A release=True restore attempt is never suppressed by a forward-write retry cooldown.",
+      "seam_rule": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+      "proposed_fix_scope": "Add `and not release` to the held.retry cooldown check in pump_arbiter._held_back.",
+      "files": [
+        "custom_components/heatpump_optimizer/pump_arbiter.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-unload-return"
+    },
+    {
+      "id": "D16-s3-73",
+      "scope": "D16-s3",
+      "step": "D16.M6",
+      "title": "_release_row and _return_own short-circuit before restoring available silent and night-mode slots",
+      "severity": "medium",
+      "claim": "When a mode write fails or the first GCHV night-mode register is unavailable during restore, _release_row and _return_own return False early and skip restoring all remaining available slots.",
+      "mechanism": "pump_arbiter._release_row returns False immediately if _command(baseline_row) returns False (pump_arbiter.py:2212-2213), never calling _return_own even when switch.pump_silent or GCHV night-mode registers are fully available. Inside _return_own, the loop returns False on the first failed/unavailable slot in held.night_before (pump_arbiter.py:1645-1648), skipping all later available night registers (leaving 3 of 4 GCHV registers unrestored when start_hour is unavailable).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/f73_release_row_short_circuit.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s3-twin/f73_release_row_short_circuit.py",
+        "value": 3,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared remote VM; exact deterministic count metric (gchv_tail_unrestored=3, silent_unrestored_when_mode_fails=1)",
+        "tolerance": "exact",
+        "load1": 1.52,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.pump_arbiter:_release_row",
+      "perturbation": {
+        "change": "make earlier slot succeed (select.hp_mode write succeeds / number.hp_night_mode_start_hour available)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of available trailing GCHV night_before slots left unrestored when start_hour is unavailable (plus available silent switch left unrestored when mode write fails).",
+      "phenomenon_property": "A restore pass attempts every owed slot independently and returns False only after trying all of them.",
+      "seam_rule": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+      "proposed_fix_scope": "Accumulate `done` across both _command and _return_own in _release_row, and across every slot in _return_own (dropping each slot only when its own write succeeded).",
+      "files": [
+        "custom_components/heatpump_optimizer/pump_arbiter.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-unload-return"
+    },
+    {
+      "id": "D16-s3-74",
+      "scope": "D16-s3",
+      "step": "D16.M6",
+      "title": "ArbiterState.night_before stores no entity_id and writes old baseline onto a replacement entity",
+      "severity": "medium",
+      "claim": "Changing heat_pump_capacity_limited_entity from switch.silent_a (baseline on) to switch.silent_b (baseline off) and reloading in control mode causes mode_off/unload to write turn_on onto switch.silent_b and leave switch.silent_a unrestored.",
+      "mechanism": "ArbiterState.night_before persists only {slot: value} with no entity_id (arbiter_record.py:197-208, 286, 314). On reload in control mode, _retakes keeps ROW armed. When _return_own later runs (pump_arbiter.py:1642-1649), it resolves each slot against the new config's entity_id rather than the entity whose prior value was captured.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/f74_night_before_no_entity_id.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s3-twin/f74_night_before_no_entity_id.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared remote VM; exact deterministic count metric (wrong_entity_writes=1, old_entity_restored=0)",
+        "tolerance": "exact",
+        "load1": 1.57,
+        "thread_factor": 0.9999
+      },
+      "instrumented_symbol": "heatpump_optimizer.arbiter_record:ArbiterState",
+      "perturbation": {
+        "change": "keep heat_pump_capacity_limited_entity unchanged across reload (switch.silent_a)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of restore service calls writing the old entity's saved baseline to the replacement entity_id after reloading with a changed heat_pump_capacity_limited_entity.",
+      "phenomenon_property": "A saved baseline value is written back only to the exact entity_id from which it was captured.",
+      "seam_rule": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+      "proposed_fix_scope": "Store {entity_id, value} pairs in night_before (matching off_restore's Rule R format) and restore to the recorded entity_id when returning a slot.",
+      "files": [
+        "custom_components/heatpump_optimizer/arbiter_record.py",
+        "custom_components/heatpump_optimizer/pump_arbiter.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-unload-return"
+    },
+    {
+      "id": "D16-s3-75",
+      "scope": "D16-s3",
+      "step": "D16.M5",
+      "title": "coordinator._freq_fallback has no automatic release, leaves Hz unrestored, and trips under fault_hold",
+      "severity": "medium",
+      "claim": "After 3 divergent frequency reports (even while fault_hold is latched), _freq_fallback persists across 24 h and reload with no automatic release path and without restoring number.hp_freq to its 30 Hz baseline.",
+      "mechanism": "coordinator._observe_frequency sets self._freq_fallback=True after FREQ_WATCHDOG_TICKS (3) divergent readings (coordinator.py:7698-7722) and persists it via _event_memory/_load_event_memory (coordinator.py:2659, 2681-2690). Per comment, requiring the user to toggle freq_control_mode to observe (or remove the entity) is deliberate to avoid re-arming a faulted path; however (1) per D16.M5, no automatic recovery path exists even after reported Hz converges back to commanded Hz and 24 h pass, (2) tripping does not restore number.hp_freq to its baseline (restored_on_trip=0), and (3) watch_active at coordinator.py:7698-7701 excludes defrost but not fault_hold, so 3 divergent ticks during a latched fault trip the stand-down permanently (fault_hold_trips_fallback=1).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/f75_freq_fallback_no_auto_release.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s3-twin/f75_freq_fallback_no_auto_release.py",
+        "value": 0,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared remote VM; exact deterministic count metric (writes_after_recovery=0, fallback_tripped=1, fallback_persisted=1, restored_on_trip=0, fault_hold_trips_fallback=1)",
+        "tolerance": "exact",
+        "load1": 1.69,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._observe_frequency",
+      "perturbation": {
+        "change": "reduce divergent_ticks from 3 to 2 (below FREQ_WATCHDOG_TICKS)",
+        "expected_direction": "up",
+        "observed_value": 1
+      },
+      "metric_definition": "Count of number.set_value calls from _command_frequency after reported Hz converges back to commanded Hz, 24 h pass, and coordinator reloads from persisted store.",
+      "phenomenon_property": "A frequency watchdog stand-down excludes fault_hold ticks, restores the entity baseline when tripping, and either releases automatically once hardware tracks commands again or records the missing release explicitly.",
+      "seam_rule": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+      "proposed_fix_scope": "Exclude fault_hold.held(self.entry) from watch_active in _observe_frequency, restore number_restore.FREQUENCY_RESTORE when _freq_fallback trips, and evaluate whether a bounded auto-probe/release is acceptable.",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/freq_control.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-unreleased-hold"
+    },
+    {
+      "id": "D16-s3-76",
+      "scope": "D16-s3",
+      "step": "D16.M6",
+      "title": "Unavailable select mode entity makes baseline_row.mode=None and permanently disarms ROW",
+      "severity": "high",
+      "claim": "When select.hp_mode is transiently unavailable during mode_off or unload(final=True), _release_row returns True, clears held.written['mode'], and disarms ROW without ever restoring 'Heating + DHW' after the entity recovers.",
+      "mechanism": "baseline_row calls pump_arbiter.desired (pump_arbiter.py:2193), which inspects select.hp_mode's options attribute. While select.hp_mode is unavailable, options are absent so baseline_row returns PumpCommand(mode=None, ...). In _write (pump_arbiter.py:1484-1487), `if value is None ...: return True` executes BEFORE `if not delivers_to(state): return not release`, treating the owed mode slot as already restored. _release_row therefore clears held.written['mode'], returns True, and off_restore disarms ROW permanently \u2014 leaving the heat pump stuck on 'Heating' (no DHW) across recovery and 3 hand-back ticks.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/f76_mode_unavail_disarms_row.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s3-twin/f76_mode_unavail_disarms_row.py",
+        "value": 0,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared remote VM; exact deterministic count metric (mode_off_row_still_armed=0, mode_off_restored_after_recovery=0, unload_final_row_still_armed=0, unload_final_restored=0)",
+        "tolerance": "exact",
+        "load1": 1.68,
+        "thread_factor": 0.9999
+      },
+      "instrumented_symbol": "heatpump_optimizer.pump_arbiter:_release_row",
+      "perturbation": {
+        "change": "keep select.hp_mode available with options at mode_off / unload(final=True)",
+        "expected_direction": "up",
+        "observed_value": 1
+      },
+      "metric_definition": "Count of select.select_option calls restoring 'Heating + DHW' across mode_off (plus 3 recovery ticks) or unload(final=True) when select.hp_mode is unavailable at the trigger.",
+      "phenomenon_property": "A release pass never disarms or clears a previously written mode slot while the target select entity is unavailable or lacks a resolved baseline option.",
+      "seam_rule": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+      "proposed_fix_scope": "In pump_arbiter._release_row (and _write with release=True), return False when a previously written slot in held.written has an unavailable target entity or resolves to value=None instead of treating None as restored.",
+      "files": [
+        "custom_components/heatpump_optimizer/pump_arbiter.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-unload-return"
+    },
+    {
+      "id": "D16-s3-77",
+      "scope": "D16-s3",
+      "step": "D16.M6",
+      "title": "switch_supply and pump_mode.write_mode omit delivers_to() and record writes on unavailable entities",
+      "severity": "medium",
+      "claim": "When switch.hp_power or select.hp_mode is unavailable (with retained select options), pump_arbiter.switch_supply and pump_mode.write_mode still call services.async_call, clear latched log_held errors, and record or return success.",
+      "mechanism": "Unlike pump_arbiter._write (pump_arbiter.py:1487), circulation.command (circulation.py:110), _command_valve_target (coordinator.py:5242), _command_frequency (coordinator.py:7736), and off_restore._land (off_restore.py:557), neither pump_arbiter.switch_supply (pump_arbiter.py:1904-1917, nor callers write_supply / _write_supply) nor pump_mode.write_mode (pump_mode.py:377-390) checks delivers_to(hass.states.get(entity_id)). On unavailable switch.hp_power, switch_supply(on=True) \u2014 and switch_supply(on=False) whenever SUPPLY is already armed \u2014 emits switch.turn_on/turn_off, clears supply_write:<entity>, and calls duty_ledger.note_write (appending a bogus landed write). On unavailable select.hp_mode retaining Home Assistant's static options attribute, option_for still matches 'Heating', so pump_mode.write_mode emits select.select_option, clears pump_mode_write:<entity>, and returns True.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/f77_unavail_writes_recorded.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s3-twin/f77_unavail_writes_recorded.py",
+        "value": 3,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared remote VM; exact deterministic count metric (unavail_sent_or_recorded=3, switch_on_ledger_delta=1, switch_on_latch_cleared=1, switch_off_ledger_delta=1, pump_mode_returned_true=1, pump_mode_latch_cleared=1)",
+        "tolerance": "exact",
+        "load1": 2.54,
+        "thread_factor": 0.9999
+      },
+      "instrumented_symbol": "heatpump_optimizer.pump_arbiter:switch_supply",
+      "perturbation": {
+        "change": "guard both pump_arbiter.switch_supply and pump_mode.write_mode with delivers_to(hass.states.get(entity_id)) before calling services.async_call",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of unavailable-entity cases (switch_supply on=True, switch_supply on=False with SUPPLY armed, pump_mode.write_mode with retained options) sending a call, clearing log_held, or recording success.",
+      "phenomenon_property": "No actuator writer calls services.async_call, clears its failure latch, or records/returns a landed write while its target entity fails delivers_to().",
+      "seam_rule": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+      "proposed_fix_scope": "Return early (without calling services.async_call, clearing log_held, or recording/returning success) when not delivers_to(hass.states.get(entity_id)) in pump_arbiter.switch_supply and pump_mode.write_mode.",
+      "files": [
+        "custom_components/heatpump_optimizer/pump_arbiter.py",
+        "custom_components/heatpump_optimizer/pump_mode.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-record-before-send"
+    },
+    {
+      "id": "D16-s3-78",
+      "scope": "D16-s3",
+      "step": "D16.M5",
+      "title": "heat_curve.publish ignores off_restore.async_arm returning False and publishes during restore",
+      "severity": "medium",
+      "claim": "When off_restore.async_arm returns False for MQTT_CONSUMER (because MQTT_CONSUMER is in held.busy during an in-flight restore), heat_curve.publish ignores the return value, emits both mqtt.publish calls, and returns True.",
+      "mechanism": "heat_curve.publish (heat_curve.py:360-370) awaits off_restore.async_arm(hass, entry, config, MQTT_CONSUMER) and discards the boolean result, unlike heat_curve.write_displace (heat_curve.py:473), heat_curve.write_persistent (heat_curve.py:668), circulation.command (circulation.py:117), and pump_arbiter.switch_supply (pump_arbiter.py:1909). Because off_restore.writing uses an Event set rather than a mutex, a publish entering while held.busy contains MQTT_CONSUMER gets async_arm=False yet still publishes the non-zero displace right over the restore and returns True (causing coordinator.py:5183 to record _ecl110_last_payload).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/f78_hc_publish_ignores_arm_false.py",
+        "harness_path": "dev/audit/rounds/round13/D16/s3-twin/f78_hc_publish_ignores_arm_false.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared remote VM; exact deterministic count metric (busy_mqtt_publishes=2, baseline_sent_returned=1, baseline_arm_returned=0)",
+        "tolerance": "exact",
+        "load1": 2.54,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.heat_curve:publish",
+      "perturbation": {
+        "change": "abort publish_ecl110_topics and return False in heat_curve.publish when off_restore.async_arm returns False",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of mqtt.publish service calls emitted by heat_curve.publish while MQTT_CONSUMER is in off_restore held.busy (so off_restore.async_arm returns False).",
+      "phenomenon_property": "Every actuator write guarded by off_restore.async_arm aborts before emitting service calls whenever async_arm returns False.",
+      "seam_rule": "python3 -I tools/audit/enumerate.py d16-writes --cells",
+      "proposed_fix_scope": "In heat_curve.publish (heat_curve.py:360), gate publish_ecl110_topics on `if not await off_restore.async_arm(hass, entry, config, MQTT_CONSUMER): return False`.",
+      "files": [
+        "custom_components/heatpump_optimizer/heat_curve.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-restore-race"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "C1 silent switch (initial off and on), GCHV night-mode 4 registers, and space circulation pump (including tank_stop + EVENT_HOMEASSISTANT_STOP) restore once across clean mode_off (double Off), unload(final=True), unload(final=False) reload, and remove",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/m6_restore_matrix.py",
+      "value": "c1_checks_total=19 c1_checks_passed=19"
+    },
+    {
+      "claim": "Remaining registered off_restore consumers (pump_arbiter_supply, pump_arbiter_space, circulation_dhw, heat_curve, compressor_frequency, mixing_valve_target, heat_curve_mqtt) and disinfection unload release restore once on clean triggers",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/m6_restore_matrix.py",
+      "value": "other_writers_total=8 other_writers_passed=8 matrix_writers_tested=11"
+    },
+    {
+      "claim": "All 63 hold sites enumerated by d16-writes accounted for: 23 non-actuator/persistence holds, 40 actuator holds; fault_hold, arbiter retry, early_cutoff, log_latch, and disinfection _write release cleanly on healthy recovery; only coordinator._freq_fallback lacks an automatic release (reported as D16-s3-75)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/m5_hold_transition_audit.py",
+      "value": "m5_hold_sites_total=63 m5_non_actuator_holds_rowed=23 m5_actuator_holds_audited=40 m5_no_auto_release_holds=1"
+    },
+    {
+      "claim": "known open D16-s1-02 check: space-only step with no heating-only mode and cold tank 20 C (entity min=25 C) wrote DHW gate value 25 (baseline pump_arbiter.py:1704 uses min(DHW_GATE_C, tank + hysteresis), clamped to entity min=25)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/m6_restore_matrix.py",
+      "value": "KNOWN D16-s1-02: dhw_gate_written=25"
+    },
+    {
+      "claim": "known open D16-s1-03 check: indoor set-point entity received action setpoint 21.5 rather than band top (baseline pump_arbiter.py:533 documents indoor set-point writes action setpoint; not re-reported)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/m6_restore_matrix.py",
+      "value": "KNOWN D16-s1-03: indoor_setpoint_written=21.5"
+    },
+    {
+      "claim": "known open D16-s1-04 check: calling _async_hand_back when an idle-step plan went stale with supply switch off restored the supply switch in this harness (off_restore.py:844 registers SUPPLY stale=True; not re-reported)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/m6_restore_matrix.py",
+      "value": "KNOWN D16-s1-04: stale=True,supply_restored=True"
+    },
+    {
+      "claim": "All remaining 967 cells outside the 55 already-witnessed pump_arbiter.apply cells examined via m5_m6_full_coverage.py: circulation.command, DisinfectionSwitch, _command_valve_target, _command_frequency, heat_curve offset/persistent, off_restore (all 7 hold sites), pump_arbiter.apply (remaining 7/6 states including boost-partial, disinfection, upgrade from v11.3.5 store, observe, off, unavailable), and all 23 non-actuator/helper/persistence hold sites passed except D16-s3-77 and D16-s3-78",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/m5_m6_full_coverage.py",
+      "value": "remaining_examined=967 already_examined_skipped=55 total_accounted=1022 ok=541 gates_no_write=238 persistence_hold=56 helper=28 non_actuator_call=14 defects=90 v1135_upgrade_ok=1"
+    },
+    {
+      "claim": "assistant_flow.py:141 calls only ai_task.generate_data (non-actuator suggestion service) across all 14 states and never invokes a heat-pump actuator domain",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/m5_m6_full_coverage.py",
+      "value": "non_actuator_call=14"
+    },
+    {
+      "claim": "store.py QuarantiningStore (401, 416, 475, 509) keeps unreadable/newer-release documents without overwriting and off_restore._save documents that save failures never block writes (deliberate downgrade/corruption protection); heat_curve MQTT_CONSUMER topic change/clear on clean unload restores old topic to 0 before reload",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D16/s3-twin/m5_m6_full_coverage.py",
+      "value": "persistence_hold=56"
+    },
+    {
+      "claim": "coordinator.py:4574 is weather.get_forecasts (read-only domain, properly excluded by enumerate.py d16-writes); no other services.async_call sites exist in custom_components/heatpump_optimizer/",
+      "command": "rg -n 'async_call\\(' custom_components/heatpump_optimizer/",
+      "value": "10_non_weather_sites_match_enumerator"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D16/s3-twin/f71_deferred_row_fault_hold.py",
+    "dev/audit/rounds/round13/D16/s3-twin/f72_retry_blocks_release.py",
+    "dev/audit/rounds/round13/D16/s3-twin/f73_release_row_short_circuit.py",
+    "dev/audit/rounds/round13/D16/s3-twin/f74_night_before_no_entity_id.py",
+    "dev/audit/rounds/round13/D16/s3-twin/f75_freq_fallback_no_auto_release.py",
+    "dev/audit/rounds/round13/D16/s3-twin/f76_mode_unavail_disarms_row.py",
+    "dev/audit/rounds/round13/D16/s3-twin/m5_hold_transition_audit.py",
+    "dev/audit/rounds/round13/D16/s3-twin/m6_restore_matrix.py",
+    "dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py",
+    "dev/audit/rounds/round13/D16/s3-twin/f77_unavail_writes_recorded.py",
+    "dev/audit/rounds/round13/D16/s3-twin/f78_hc_publish_ignores_arm_false.py",
+    "dev/audit/rounds/round13/D16/s3-twin/m5_m6_full_coverage.py"
+  ],
+  "leads": []
+}

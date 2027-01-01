@@ -1,0 +1,11 @@
+RESULT units=4377
+RESULT rows=4377
+RESULT claims=4033
+RESULT false=159
+RESULT stale=0
+RESULT true=3678
+RESULT unverifiable=196
+RESULT unrowed=0
+RESULT orphan=0
+RESULT malformed=0
+RESULT plant_refused=1 planted_units=1 in custom_components/heatpump_optimizer/learner_progress.py

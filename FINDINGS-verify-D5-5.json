@@ -1,0 +1,1560 @@
+[
+ {
+  "id": "D5-s5-01",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "merge_train.py: 28 of 886 comment units contradict the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 28 unit(s) of tools/audit/seat/merge_train.py: line 702 (#a4cb2b2f3d) says '`gate` is ci.yml's last job'; sweep-self needs gate and runs after it | line 1486 (#9ba4a78a6c) says 'Every Actions job-log read in the tree goes through here'; replay_draws.py, inherited_red.py and others read the log endpoint themselves | line 2652 (#fd3e3df7d9) says 'the newest failed one carry a stamp'; every failed entry must carry one | line 3064 (#b25616ea05) says 'when a GITHUB_TOKEN push put it there'; None once the head's pull_request runs are approved | line 3113 (#b498d526ed) says 'Reads only.'; it runs git fetch, which moves the remote-tracking ref | line 3250 (#4406be31dc) says 'a HOTFIX name or kind \"bug\"'; is_hotfix ignores kind; it reads the hotfix field or the name | line 3345 (#b0034fe334) says '[] on any failed read'; one proof's failed read drops that proof alone | line 3650 (#ec1208307b) says 'and returns None; success returns'; every refusal raises Stop | line 3966 (#4f55010e8f) says 'the newest review at <h> must carry this body'; any approved review at the head carrying it passes | line 3991 (#78048f2fc1) says '`self.mandate_read` here'; the method is _mandate_read; Train has no mandate_read | line 4649 (#9037d66214) says 'anything else parks the entry with the reason'; a settling approver review run with every context green waits as well | line 4726 (#25feab4313) says 'merge_tries x 30-s loop bounds the wait'; a wait is given back to the attempt count and bounded by polls | line 4887 (#7e2000a3d2) says '(unreadable, or dated ahead of this clock)'; a hold dated ahead returns its negative age, not None | line 4927 (#4a66d9008f) says 'release the worktrees, then the hold, ignoring a second stop'; it resumes the paused CI as a third step | line 5341 (#eb967b39eb) says 'the merge_fastpath classes that route it serial'; a GITHUB_TOKEN tip adds BOT_ROUTE, which is no merge_fastpath class | line 5475 (#3f116ef484) says 'lie in the closure of every script the proof's failing jobs name'; a file in ONE failing script's closure is enough | line 5647 (#ff121620ef) says 'is a function of two things and nothing else'; grade_tree also runs undefined_collisions over base and head, which the key omits | line 5239 (#5cadda6761) says 'the verdict grammar's one Python reader'; churn_guard.parse_verdict reads the same first line | line 6571 (#ad0447e385) says '`_outside_self_test` puts the real reader back'; no such function exists | line 402 (#a1365eaab5) says 'budget_raise_gate.stale_run'; budget_raise_gate has no stale_run | line 6011 (#5cfeab0815) says 'in spool order, then outside entries'; blast keys order the entries inside each rank | line 6134 (#ba56e7a7ba) says 'drain the spool into ONE new batch'; every batch drain_batches returns is appended | line 6184 (#e5d6893505) says 'Rules: `shape`, `open`, `base`, `verdict`'; a ninth rule, `readiness`, refuses too | line 9907 (#840a7a40ed) says 'the spool drains priority (HOTFIX) entries first, then critical-path, then arrival order'; front and roster-hotfix entries rank first, and outside entries with critical | line 13686 (#fe7af16723) says 'a `carry` PARK has none'; it is recorded with class PREFLIGHT_PARK | line 9288 (#ee6dacc619) says 'None an unreadable listing'; None makes one push's check-run read answer HTTP 502; `listed` False is the unreadable listing | line 11230 (#9ee5f796b0) says '(ev/check-runs-head.jsonl)'; no such file is tracked | line 11711 (#73b8f806f2) says 'asks head_ready's table through `Train.readiness`'; classify_cmd calls readiness_facts and head_ready.decide itself. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/merge_train.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 28,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/merge_train.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/merge_train.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/merge_train.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/merge_train.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-02",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "orchestrator_tick.py: 6 of 330 comment units contradict the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 6 unit(s) of tools/audit/seat/orchestrator_tick.py: line 1691 (#9d634c83e7) says '(dispatch/fixer-<topic>, handoff/<topic>, handoff-wip/<topic>)'; SEAT_REFS lists five families | line 1816 (#ed0300baa2) says '`n/a` for a group with no predecessor'; it returns `(no predecessor)` | line 2637 (#1d97026087) says 'Each ORPHAN line is printed whole'; a held topic's repair word is rewritten to `held by ruling` | line 805 (#2429bc9aed) says 'One `ls-remote` over the handoff families'; one ls-remote per family: three | line 1387 (#dd411a6814) says 'One batched GraphQL read for every open PR's updatedAt'; only the first 50 pull requests are read | line 169 (#fd91ec9c86) says '(budget_raise_gate's own shape)'; the gate also takes `issuecomment-<id>`, which the tick's pattern misses. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/orchestrator_tick.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 6,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/orchestrator_tick.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/orchestrator_tick.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/orchestrator_tick.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/orchestrator_tick.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-03",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "corpus_mirror.py: 5 of 104 comment units contradict the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 5 unit(s) of tools/audit/seat/corpus_mirror.py: line 2 (#9030ef040c) says '[--checkout DIR]'; the parser refuses --checkout | line 657 (#89851b6ad8) says 'in a way a later run cannot repair'; a failed depth-1 fetch returns 1, and the next run fetches again | line 119 (#332aa3b5c3) says 'an asset or artifact above this'; the cap is read for release assets alone; no artifact is read | line 136 (#67f3bda79c) says 'Any other state is no answer'; answered() also takes every `refused: ` state | line 1252 (#2df97d4943) says 'MemoryError is no Exception's child'; issubclass(MemoryError, Exception) is True. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/corpus_mirror.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 5,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/corpus_mirror.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/corpus_mirror.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/corpus_mirror.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/corpus_mirror.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-04",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "closeout.py: 3 of 63 comment units contradict the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 3 unit(s) of tools/audit/seat/closeout.py: line 2 (#1ebab90c7d) says '[--json]'; the parser has no --json | line 323 (#b5d662fcff) says 'A count that cannot be read is None, never 0'; a failed tag, worktree or branch read counts 0 | line 440 (#d15fad48f7) says '\"problems\": [...]}'; the returned dict carries a fourth key, gc. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/closeout.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 3,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/closeout.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/closeout.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/closeout.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/closeout.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-05",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "cloud_relay.sh: 3 of 322 comment units contradict the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 3 unit(s) of tools/audit/seat/cloud_relay.sh: line 875 (#5760c14897) says 'is recorded as applied and left alone'; a body newer than the head is owed and NOT recorded | line 572 (#6ac97ca85b) says 'or a detached worktree of this checkout at <head>'; review_freeze reads bus.sh's dispatched record alone | line 2668 (#1901cfe3c6) says 'body_push.sh keeps each refused body as a NEW parentless commit'; a second refusal is committed onto the kept ref's tip. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/cloud_relay.sh",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 3,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/cloud_relay.sh:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/cloud_relay.sh is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/cloud_relay.sh",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/cloud_relay.sh"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-06",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "runs.py: 2 of 36 comment units contradict the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 2 unit(s) of custom_components/heatpump_optimizer/runs.py: line 54 (#b04afbe40d) says 'times the horizon's dearest price'; commit prices it at the largest ABSOLUTE price: a -0.5 hour beside 0.1 gives 0.5 | line 114 (#37ecbd9289) says 'infinite where the scalar is out of bounds'; commit's own rule charges a finite `fine * outside`. No known-open entry names this file.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only custom_components/heatpump_optimizer/runs.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 2,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/runs.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of custom_components/heatpump_optimizer/runs.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only custom_components/heatpump_optimizer/runs.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "custom_components/heatpump_optimizer/runs.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-07",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "archscore_layering_seam_census.py: 2 of 24 comment units contradict the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 2 unit(s) of dev/audit/harnesses/archscore_layering_seam_census.py: line 86 (#9fd7cfc015) says 'as the product of the statement slots against their relations plus the dynamic and guard slots'; keys() also yields read_* slots | line 287 (#bf0aeda515) says 'is planted here without a second edit'; snippet() returns the guard spelling for any slot it does not name. Resembles \"tools/audit, dev/audit/harnesses comments contradict code or dead paths\" (D5-k2/k3), which names no file here.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/archscore_layering_seam_census.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 2,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/harnesses/archscore_layering_seam_census.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of dev/audit/harnesses/archscore_layering_seam_census.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/archscore_layering_seam_census.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "dev/audit/harnesses/archscore_layering_seam_census.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-08",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "beat_jobs_selftest.py: 2 of 53 comment units contradict the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 2 unit(s) of tools/audit/seat/beat_jobs_selftest.py: line 1 (#c0ba364f9a) says 'no subprocess'; the loop-cwd cases start and poll real child processes | line 1150 (#408eccde1e) says 'No row runs git itself'; the gantt row runs git fetch and git show. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/beat_jobs_selftest.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 2,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/beat_jobs_selftest.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/beat_jobs_selftest.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/beat_jobs_selftest.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/beat_jobs_selftest.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-09",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "beatd.py: 2 of 65 comment units contradict the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 2 unit(s) of tools/audit/seat/beatd.py: line 1036 (#1ef1aa0788) says 'no PATH: the fixture sets it'; _shim_env sets PATH from the environment | line 660 (#e9438e44df) says 'Each case has a null control'; case6_beat and case7_cli carry none. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/beatd.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 2,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/beatd.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/beatd.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/beatd.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/beatd.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-10",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "body_push.sh: 2 of 48 comment units contradict the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 2 unit(s) of tools/audit/seat/body_push.sh: line 2 (#1f89f53c5b) says 'leaves a parentless commit the push then refuses as a non-fast-forward'; a failed fetch exits 1 before any commit is made; only a failed ls-remote goes on without a parent | line 14 (#c5f6ee8df5) says 'and still exit 1'; the CARRY-LANDED refusal exits 4, and the test expects 4. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/body_push.sh",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 2,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/body_push.sh:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/body_push.sh is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/body_push.sh",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/body_push.sh"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-11",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "cloud_dispatch.py: 2 of 164 comment units contradict the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 2 unit(s) of tools/audit/seat/cloud_dispatch.py: line 2 (#7bfe6e790a) says 'or a reviewer with no --pr'; render accepts a reviewer with a topic and no --pr | line 852 (#ca35740f96) says '(the verdict ref's commit count plus one)'; design_rounds leaves seat-refused commits out of the count. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/cloud_dispatch.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 2,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/cloud_dispatch.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/cloud_dispatch.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/cloud_dispatch.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/cloud_dispatch.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-12",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "finder_overlap.py: 2 of 25 comment units contradict the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 2 unit(s) of tools/audit/seat/finder_overlap.py: line 58 (#64a98be34a) says 'the one declaration, read by every caller'; paired_dims reads the raw key itself | line 933 (#09f308791f) says '-> seat --prior-estimate'; the self-test never passes --prior-estimate. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/finder_overlap.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 2,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/finder_overlap.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/finder_overlap.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/finder_overlap.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/finder_overlap.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-13",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "hooks_setup.py: 2 of 33 comment units contradict the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 2 unit(s) of tools/audit/seat/hooks_setup.py: line 2 (#9b9c63e257) says 'liveness SessionStart, PostCompact hooks/liveness.py'; HOOKS wires liveness to UserPromptSubmit too | line 256 (#9989033c93) says 'each status line shape it reads'; the stub prints no UNREADABLE line, which liveness.py reads. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/hooks_setup.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 2,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/hooks_setup.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/hooks_setup.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/hooks_setup.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/hooks_setup.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-14",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "ledger.py: 2 of 80 comment units contradict the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 2 unit(s) of tools/audit/seat/ledger.py: line 916 (#9fc895d7fc) says 'of every owed-family kind this module decides'; DESIGN-BUILD and DESIGN-REVIEW OWED have no arm | line 850 (#bbca103501) says 'A draft, DIRTY, BEHIND, UNKNOWN or an unsettled check (one_pr's) prints no merge level'; a draft or unsettled pull request whose merge state is CLEAN prints MERGE-READY. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/ledger.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 2,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/ledger.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/ledger.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/ledger.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/ledger.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-15",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "loop_ledger.py: 2 of 66 comment units contradict the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 2 unit(s) of tools/audit/seat/loop_ledger.py: line 812 (#55c706560a) says 'two countermeasures'; the fixture holds three groups with an rca | line 1333 (#0f3346df15) says 'a two-commit repository'; the loop commits three times. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/loop_ledger.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 2,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/loop_ledger.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/loop_ledger.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/loop_ledger.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/loop_ledger.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-16",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "ancestry_tip_runs.py: 1 of 2 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of dev/audit/harnesses/ancestry_tip_runs.py: line 2 (#786f91d355) says '(each SHA given, else each commit of'; the merged branches' commits are measured besides the SHAs given. Resembles \"tools/audit, dev/audit/harnesses comments contradict code or dead paths\" (D5-k2/k3), which names no file here.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/ancestry_tip_runs.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/harnesses/ancestry_tip_runs.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of dev/audit/harnesses/ancestry_tip_runs.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/ancestry_tip_runs.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "dev/audit/harnesses/ancestry_tip_runs.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-17",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "boost_freeze_fold_walk.py: hooks coordinator.fold_house_heat_loss, which is gone; the harness dies on load",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of dev/audit/harnesses/boost_freeze_fold_walk.py: line 1 (#0471d8242c) says 'patched on the coordinator module'; the coordinator module has no fold_house_heat_loss: the harness dies with AttributeError when loaded (harness_imports.py). Resembles \"tools/audit, dev/audit/harnesses comments contradict code or dead paths\" (D5-k2/k3), which names no file here.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/boost_freeze_fold_walk.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/harnesses/boost_freeze_fold_walk.py:fold_house_heat_loss lookup on custom_components/heatpump_optimizer/coordinator.py",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory; harness_imports.py --perturb puts the symbol back and the harness loads",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of dev/audit/harnesses/boost_freeze_fold_walk.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/boost_freeze_fold_walk.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-move-stale-path",
+  "files": [
+   "dev/audit/harnesses/boost_freeze_fold_walk.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does; hook heatpump_optimizer.fabric_learning.fold_house_heat_loss, or retire the harness.",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-18",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "ceiling_probe.py: 1 of 5 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of dev/audit/harnesses/ceiling_probe.py: line 1 (#ccc0c41d23) says 'an arm whose symbols the tree lacks prints ``absent``'; one of the four arms has an absent branch. Resembles \"tools/audit, dev/audit/harnesses comments contradict code or dead paths\" (D5-k2/k3), which names no file here.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/ceiling_probe.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/harnesses/ceiling_probe.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of dev/audit/harnesses/ceiling_probe.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/ceiling_probe.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "dev/audit/harnesses/ceiling_probe.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-19",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "pr_contract_shapes.py: 1 of 3 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py: line 2 (#9bf6da3c7a) says 'step of .github/workflows/governance.yml'; governance.yml holds no pr-contract job; it has its own file, pr-contract.yml. Resembles \"tools/audit, dev/audit/harnesses comments contradict code or dead paths\" (D5-k2/k3), which names no file here.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "dev/audit/harnesses/ci-version-edit/pr_contract_shapes.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-20",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "ci3885_light.py: 1 of 12 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of dev/audit/harnesses/ci3885_light.py: line 316 (#bb51224e64) says 'its line says jobs_unread'; the line prints `job listings unread`. Resembles \"tools/audit, dev/audit/harnesses comments contradict code or dead paths\" (D5-k2/k3), which names no file here.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/ci3885_light.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/harnesses/ci3885_light.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of dev/audit/harnesses/ci3885_light.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/ci3885_light.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "dev/audit/harnesses/ci3885_light.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-21",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "ci3885_queue.py: 1 of 15 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of dev/audit/harnesses/ci3885_queue.py: line 2 (#d924196e5f) says 'It also counts minutes of jobs that never started'; it counts the jobs, one each, and publishes jobs_started_after_newer_head. Resembles \"tools/audit, dev/audit/harnesses comments contradict code or dead paths\" (D5-k2/k3), which names no file here.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/ci3885_queue.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/harnesses/ci3885_queue.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of dev/audit/harnesses/ci3885_queue.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/ci3885_queue.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "dev/audit/harnesses/ci3885_queue.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-22",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "closing_keyword_ownership.py: 1 of 11 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of dev/audit/harnesses/closing_keyword_ownership.py: line 89 (#5281f0202c) says 'The twelve instances'; REVIEWER holds 13. Resembles \"tools/audit, dev/audit/harnesses comments contradict code or dead paths\" (D5-k2/k3), which names no file here.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/closing_keyword_ownership.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/harnesses/closing_keyword_ownership.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of dev/audit/harnesses/closing_keyword_ownership.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/closing_keyword_ownership.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "dev/audit/harnesses/closing_keyword_ownership.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-23",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "codescan_1217_regex.py: 1 of 22 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of dev/audit/harnesses/codescan_1217_regex.py: line 218 (#d9719386e1) says '3-token tails'; tails run to 4 tokens: range(0, 5). Resembles \"tools/audit, dev/audit/harnesses comments contradict code or dead paths\" (D5-k2/k3), which names no file here.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/codescan_1217_regex.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/harnesses/codescan_1217_regex.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of dev/audit/harnesses/codescan_1217_regex.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/codescan_1217_regex.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "dev/audit/harnesses/codescan_1217_regex.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-24",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "cop_dither_fabric.py: 1 of 8 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of dev/audit/harnesses/cop_dither_fabric.py: line 2 (#c544fd54e5) says '(\"no space interval ...\") ``_interval_space_power`` returns for several gates'; the coordinator's method returns a float or None; the text is built elsewhere. Resembles \"tools/audit, dev/audit/harnesses comments contradict code or dead paths\" (D5-k2/k3), which names no file here.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/cop_dither_fabric.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/harnesses/cop_dither_fabric.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of dev/audit/harnesses/cop_dither_fabric.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only dev/audit/harnesses/cop_dither_fabric.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "dev/audit/harnesses/cop_dither_fabric.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-25",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "agy_cloud_admin_merge.py: 1 of 27 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/agy_cloud_admin_merge.py: line 2 (#481d50d927) says 'unconditionally restores `enforcement: active`'; the finally block puts back the enforcement it read, and only if that was not disabled. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/agy_cloud_admin_merge.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/agy_cloud_admin_merge.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/agy_cloud_admin_merge.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/agy_cloud_admin_merge.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/agy_cloud_admin_merge.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-26",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "agy_cloud_dispatch.py: 1 of 16 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/agy_cloud_dispatch.py: line 2 (#02a14b525b) says 'fire --role fixer|reviewer|designer|design-reviewer --topic'; fire takes ROLES, ci-runner included. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/agy_cloud_dispatch.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/agy_cloud_dispatch.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/agy_cloud_dispatch.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/agy_cloud_dispatch.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/agy_cloud_dispatch.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-27",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "agy_sync_from_claude.py: 1 of 9 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/agy_sync_from_claude.py: line 2 (#c9cccc5f49) says 'skip if origin/main SHA + outputs match'; the fast path compares a digest of the sources' content, never the SHA. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/agy_sync_from_claude.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/agy_sync_from_claude.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/agy_sync_from_claude.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/agy_sync_from_claude.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/agy_sync_from_claude.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-28",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "beat_jobs.py: 1 of 64 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/beat_jobs.py: line 2 (#e22227c2cb) says 'Outside `digest/` the one write is the pulse row's'; scorecard.txt, toolchain.txt and postmerge.drain.log are written outside digest/ too. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/beat_jobs.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/beat_jobs.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/beat_jobs.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/beat_jobs.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/beat_jobs.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-29",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "bottleneck_check.py: 1 of 20 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/bottleneck_check.py: line 420 (#e730069647) says '(`judge`'s, or `state_of`'s)'; run_mutants plants in `worse` and `remembered` too. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/bottleneck_check.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/bottleneck_check.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/bottleneck_check.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/bottleneck_check.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/bottleneck_check.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-30",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "churn_guard.py: 1 of 34 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/churn_guard.py: line 211 (#13ad757512) says '`act(pr, c)` returns'; act is called with three arguments. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/churn_guard.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/churn_guard.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/churn_guard.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/churn_guard.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/churn_guard.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-31",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "ci_pause.py: 1 of 21 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/ci_pause.py: line 72 (#6e695a93d4) says 'through train.run like every other read here'; _roster reads git through roster_lib, not train.run. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/ci_pause.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/ci_pause.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/ci_pause.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/ci_pause.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/ci_pause.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-32",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "ci_predict_replay.sh: 1 of 3 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/ci_predict_replay.sh: line 2 (#d14ad1e379) says 'closures:<ci>/<predicted> mutation:<ci>/<predicted>'; each row ends in a fifth column, fast-unclassified. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/ci_predict_replay.sh",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/ci_predict_replay.sh:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/ci_predict_replay.sh is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/ci_predict_replay.sh",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/ci_predict_replay.sh"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-33",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "ci_probe.py: 1 of 22 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/ci_probe.py: line 107 (#2be206fcc5) says 'JSON fields go as -F / --input'; only --input is ever sent. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/ci_probe.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/ci_probe.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/ci_probe.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/ci_probe.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/ci_probe.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-34",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "content_guard.py: 1 of 28 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/content_guard.py: line 432 (#6c50ab0f3e) says 'each case's content is on main or is empty'; the second-name cases use a new blob, `new here`. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/content_guard.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/content_guard.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/content_guard.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/content_guard.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/content_guard.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-35",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "delivery_row.sh: 1 of 11 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/delivery_row.sh: line 2 (#8d28afa0c6) says 'refuses a head without its row'; dispatch no longer reads the row; bus.sh's self-test pins that. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/delivery_row.sh",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/delivery_row.sh:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/delivery_row.sh is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/delivery_row.sh",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/delivery_row.sh"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-36",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "failure_logs.sh: 1 of 10 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/failure_logs.sh: line 42 (#bf5ee10584) says 'the one reader'; replay_draws.py reads the job-log endpoint itself. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/failure_logs.sh",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/failure_logs.sh:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/failure_logs.sh is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/failure_logs.sh",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/failure_logs.sh"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-37",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "gh_read.py: 1 of 64 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/gh_read.py: line 2 (#df6848354f) says 'stated once in `INSTRUMENTS.md`'; INSTRUMENTS.md states no such rule. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/gh_read.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/gh_read.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/gh_read.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/gh_read.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/gh_read.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-38",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "handoff_push.sh: 1 of 28 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/handoff_push.sh: line 196 (#e481010eaf) says 'the body's own \"Fixes/Closes #N\" lines'; `resolves #N` counts as well. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/handoff_push.sh",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/handoff_push.sh:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/handoff_push.sh is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/handoff_push.sh",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/handoff_push.sh"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-39",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "handover_prompt.py: 1 of 14 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/handover_prompt.py: line 2 (#666735d150) says 'neither not-started nor done'; absorbed, refused and deferred groups are left out as well. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/handover_prompt.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/handover_prompt.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/handover_prompt.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/handover_prompt.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/handover_prompt.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-40",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "git_identity.py: 1 of 1 comment unit contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/hooks/git_identity.py: line 2 (#c408a0dd60) says 'prints one `GIT-IDENTITY set` line'; one line per differing key: two when name and email both differ. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/hooks/git_identity.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/hooks/git_identity.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/hooks/git_identity.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/hooks/git_identity.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/hooks/git_identity.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ },
+ {
+  "id": "D5-s5-41",
+  "scope": "D5-s5",
+  "step": "D5.M4",
+  "title": "owed_watch.py: 1 of 47 comment units contradicts the code (C1)",
+  "severity": "low",
+  "claim": "Criterion C1 (every unit is true of the code it sits on) fails for 1 unit(s) of tools/audit/seat/owed_watch.py: line 403 (#87135fe74e) says 'every timestamp 60 min before now'; the world also stamps t+60, t+90, t+120 and t+300 seconds. D5-k2/k3 entries \"tools/audit/seat comments contradict code or name dead references\" name no file here, so an overlap with one of them cannot be excluded.",
+  "mechanism": "The code moved and the sentence beside it was not changed with it.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/owed_watch.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s5/claims.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, contention-immune",
+   "tolerance": "0",
+   "load1": 0.47,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/owed_watch.py:the symbols each predicate of claims_table.py imports, calls or reads for this file",
+  "perturbation": {
+   "change": "claims.py --perturb: each quoted statement is corrected in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "units of the file whose quoted statement stands in the unit and whose executed predicate shows the opposite",
+  "phenomenon_property": "every comment and docstring unit of tools/audit/seat/owed_watch.py is true of the code it describes",
+  "seam_rule": "python3 dev/audit/rounds/round13/D5/s5/claims.py --only tools/audit/seat/owed_watch.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "tools/audit/seat/owed_watch.py"
+  ],
+  "proposed_fix_scope": "Rewrite the quoted sentences to state what the code does (or change the code where the sentence is the intent).",
+  "report_dir": "dev/audit/rounds/round13/D5/s5"
+ }
+]
