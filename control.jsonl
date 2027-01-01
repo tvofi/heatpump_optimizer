@@ -1,0 +1,1 @@
+{"cell": "summer_negative/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/48h", "C_real": 14.907449974908111, "C_same": 14.907449974908111, "regret": 0.0, "winner": "executed", "violation": 0.0, "kwh": 82.45816658302704, "bad": [], "min_room": 18.145527271358823, "above": 0.0, "below": 0.0, "min_tank": 43.243234392433855, "starts": 6, "tf": 1.0000505804032946}
