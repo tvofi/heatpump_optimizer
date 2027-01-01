@@ -17074,11 +17074,20 @@ from heatpump_optimizer import battery as _oz_bat  # noqa: E402
 
 _oz_mixed = replace(_oz_plants[True], lower_floor_loss_ratio=1.5, zone_loss_ratios=(1.0, 2.0), room_thermal_mass=9.0)
 _oz_state = _oz_tm.ThermalState(room_temperature=20.5, zone_temperatures=(21.0, 20.0), zone_slab_temperatures=(22.0, 22.0))
-_oz_store = {p.two_floors: [(c.name, round(c.capacity_kwh_per_c, 9), round(c.loss_kw_per_c, 9)) for c in _oz_bat.build_battery_view(_oz_state, p).components if c.name in (
+_oz_store = {p.two_floors: [(c.name, round(c.capacity_kwh_per_c, 9), round(c.loss_kw_per_c, 9)) for c in _oz_bat.build(
+        p, _oz_state, comfort_min=19.0, comfort_max=23.0, dhw_min=45.0, dhw_max=60.0, cop=3.0).components if c.name in (
     "house", "upper_floor", "lower_floor")] for p in (_oz_mixed, replace(_oz_mixed, zone_groups=(), zone_loss_ratios=()))}
 R.check("the battery view of a house of zone groups holds their masses and their learned losses; null control, two floors keep their own two",
         _oz_store == {False: [("house", 4.0, 0.7)], True: [
             ("upper_floor", _oz_mixed.upper_floor_thermal_mass, 0.1), ("lower_floor", _oz_mixed.lower_floor_thermal_mass, 0.45)]}, f"{_oz_store}")
+
+# The engine cools the tank of several zones without a valve, whichever way the house states its zones, so its last level is kept too.
+from heatpump_optimizer import entry_config as _oz_ec, tank_memory as _oz_mem  # noqa: E402
+
+_oz_kept_tank = [_oz_mem.TankMemory.stand_in(SimpleNamespace(records={}), p, _oz_ec.EntryConfig.from_mapping({}), datetime(2026, 1, 3, tzinfo=UTC))("buffer")[1]
+                 for p in (_oz_plants[False], replace(_oz_plants[False], zone_groups=_oz_groups[:1]), _oz_tm.ThermalParameters(two_zone_enabled=True), _oz_tm.ThermalParameters())]
+R.check("a buffer tank nothing reads is filled in for two zone groups as for two floors, and not for one zone, a group or the house",
+        _oz_kept_tank == ["assumed", None, "assumed", None], f"{_oz_kept_tank}")
 
 # The hot-water trajectory reads the weather it is given, and copies none of it.
 class _OzWeather(np.ndarray):

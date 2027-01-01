@@ -165,7 +165,7 @@ def _house(config: EntryConfig, space: SpaceFacts) -> pump_schedule.TankHouse:
     health, params, listed = space.health or InputHealth(), space.params, space.listed
     top_c, target_c = away.delivered_band(space.opt_config, space.away_state, space.now, space.holidays)
     floor = space.rails[0][1] if space.rails else 0.0  # no zone groups here: one house, one floor
-    seen = pump_schedule.read_zones(space.state, health, listed, params.two_floors)
+    seen = pump_schedule.read_zones(space.state, health, listed, params.two_zone_enabled)
     rails = pump_schedule.floor_rails(params, seen, (floor,), listed)
     return pump_schedule.TankHouse(
         allowed=not space.overridden and bool(space.result is not None and space.result.power_schedule),
