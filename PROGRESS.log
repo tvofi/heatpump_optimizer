@@ -40,3 +40,5 @@
 1798839885 CKPT suite green but features_plan rerun; pins running; body drafted snapshot 0aff77eb79dc
 1798839890 HB waits for done-r2
 1798840176 HB waits for done-r2
+1798840673 HB waits for done-fp
+1798840674 HB waits for done-pin
