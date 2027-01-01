@@ -175,10 +175,10 @@ def _plan(data: Payload) -> Detected:
 
 
 def _manual(data: Payload) -> Detected:
-    plan = data.get("manual_plan")
+    if "manual_plan" not in data:  # published only while an override is active
+        return None
+    plan = data["manual_plan"] or {}
     found: dict[str, Occurrence] = {}
-    if plan is None:
-        return found
     for channel, rows in (
         ("space", plan.get("released_space")), ("dhw", plan.get("released_dhw")),
     ):

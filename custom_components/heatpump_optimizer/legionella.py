@@ -274,7 +274,12 @@ def predates(plan_start: datetime | None, credit: datetime | None) -> bool:
 
 
 async def _close_disabled(guard: LegionellaGuard) -> None:
-    """Clear a running cycle when disinfection is disabled, persisting a cleared stored start."""
+    """Clear a running cycle when disinfection is disabled, persisting a cleared stored start.
+
+    What it said of a cycle goes with it: no later cycle will clear it (D10-s2-02).
+    """
+    guard.clear_unreachable_issue()
+    guard.clear_unverified_issue()
     had_shown = guard.cycle is not None and guard.cycle.shown
     guard.cycle = None
     if not await guard._drive_switch(False) and had_shown:
@@ -829,9 +834,8 @@ class LegionellaGuard:
             interval_h = max(0.0, float(self._params().dhw_legionella_interval_days) * 24.0)
             age = interval_h - self._retry_hours() + utc_elapsed_seconds(now, attempt) / 3600.0
             since = age if since is None else min(since, age)
-        if since is None:
-            return None
-        return max(0.0, since)
+        # A stamp ahead of the clock has an unknowable age, never 0.
+        return None if since is None or since < 0.0 else since
 
     def _pending_attempt(self) -> datetime | None:
         """The attempt newer than the last completion, which the retry serves."""

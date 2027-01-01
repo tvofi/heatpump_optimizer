@@ -662,6 +662,27 @@ def read_start_hysteresis(state: Any, hass: Any, config: Mapping[str, Any]) -> N
     state.space_start_hysteresis_k = read_temperature_delta_k(hass, cfg.space_hysteresis_entity)
 
 
+class SetpointReadings(NamedTuple):
+    """What the pump's optional set-point entities read, for ``setpoint_check``'s checks."""
+
+    #: The hot-water set-point in degC and its entity's unit.
+    dhw: tuple[float, Any] | None
+    dhw_grid: SetpointGrid | None
+    dhw_hysteresis_k: float | None
+    space_c: float | None
+    #: Any entity's state by its id: a night schedule spans several.
+    state_of: Callable[[str], Any]
+
+
+def read_setpoints(hass: Any, config: Mapping[str, Any]) -> SetpointReadings:
+    """The set-point entities ``config`` names, as they read now."""
+    cfg = EntryConfig.from_mapping(config)
+    return SetpointReadings(
+        dhw=setpoint_and_unit(hass, cfg.dhw_setpoint_entity), dhw_grid=setpoint_grid(hass, cfg.dhw_setpoint_entity),
+        dhw_hysteresis_k=read_temperature_delta_k(hass, cfg.dhw_hysteresis_entity),
+        space_c=read_setpoint(hass, cfg.space_setpoint_entity), state_of=hass.states.get)
+
+
 def setpoint_range_c(hass: Any, entity_id: str | None) -> tuple[float | None, float | None]:
     """The set-point entity's own (min, max) in degC, ``None`` where it states none.
 
