@@ -1,0 +1,60 @@
+[
+ {
+  "id": "D5-s7-01",
+  "harness": "dev/audit/rounds/round13/D5/s7/truths.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted_comments",
+  "expected": null,
+  "got": "63",
+  "rc": 0,
+  "seconds": 25.2,
+  "reproduced": "by-hand",
+  "other": {
+   "candidates": "80",
+   "contradicted_strings": "16",
+   "phrase_missing": "0",
+   "check_errors": "0",
+   "null_contradicted": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.58",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "63"
+ },
+ {
+  "id": "D5-s7-02",
+  "harness": "dev/audit/rounds/round13/D5/s7/truths.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "contradicted_strings",
+  "expected": null,
+  "got": "16",
+  "rc": 0,
+  "seconds": 29.5,
+  "reproduced": "by-hand",
+  "other": {
+   "candidates": "80",
+   "contradicted_comments": "63",
+   "phrase_missing": "0",
+   "check_errors": "0",
+   "null_contradicted": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.90",
+  "thread_factor": "1.00",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "16"
+ }
+]

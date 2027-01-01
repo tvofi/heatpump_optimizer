@@ -1,0 +1,39 @@
+{
+ "unit": "rerun-D5-7",
+ "rows": [
+  {
+   "id": "D5-s7-01",
+   "reproduced": "yes",
+   "expected": "63",
+   "got": "63",
+   "tolerance": "exact",
+   "perturbation": "moved",
+   "perturbed": "0",
+   "null": "holds",
+   "null_value": "null_contradicted=0 of 8 rows (stated 0)",
+   "leave_one_out": "not an aggregate over cells: one file's count",
+   "load1": "0.58",
+   "thread_factor": "1.00",
+   "how": "batch",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s7/truths.py ; perturbation: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s7/truths.py --corrected ; null: the run command, RESULT null_contradicted",
+   "note": "batch marked by-hand (harness header states no EXPECTED RESULT line); got compared by hand to evidence.value, tolerance exact. The null command is the run command, so the batch's null_value column repeats the metric; the null value here is read from the harness's null_contradicted line of one further run. Perturbation arm: truths.py --corrected empties each row's hit list (phrase_missing then equals the row count); the source is not edited in memory. check_errors=0 rows, phrase_missing=0 rows on the further run. The tree is not a git worktree, so the batch flags it tree unchecked."
+  },
+  {
+   "id": "D5-s7-02",
+   "reproduced": "yes",
+   "expected": "16",
+   "got": "16",
+   "tolerance": "exact",
+   "perturbation": "moved",
+   "perturbed": "0",
+   "null": "holds",
+   "null_value": "null_contradicted=0 of 8 rows (stated 0)",
+   "leave_one_out": "not an aggregate over cells: one file's count",
+   "load1": "0.90",
+   "thread_factor": "1.00",
+   "how": "batch",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s7/truths.py ; perturbation: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s7/truths.py --corrected ; null: the run command, RESULT null_contradicted",
+   "note": "batch marked by-hand (harness header states no EXPECTED RESULT line); got compared by hand to evidence.value, tolerance exact. The null command is the run command, so the batch's null_value column repeats the metric; the null value here is read from the harness's null_contradicted line of one further run. Perturbation arm: truths.py --corrected empties each row's hit list (phrase_missing then equals the row count); the source is not edited in memory. check_errors=0 rows, phrase_missing=0 rows on the further run. The tree is not a git worktree, so the batch flags it tree unchecked."
+  }
+ ]
+}
