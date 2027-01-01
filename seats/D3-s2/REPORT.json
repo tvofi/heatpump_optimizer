@@ -164,7 +164,7 @@
      "state": "examined"
     }
    ],
-   "evidence": "Resource table m5.jsonl (solves, checks, wall, CPU; provisional) and a kill-overlap matrix over all 1,383 sites for boost_duration, debug_collect, features_cycle, guard_pins, wood_advisor (overlap.txt: killed_by_two_or_more=129 count of 382 killed). Scripts outside that list are in unfinished."
+   "evidence": "Resource table m5.jsonl (solves, checks, wall, CPU; provisional) and a kill-overlap matrix over all 1,383 sites for boost_duration, debug_collect, features_cycle, guard_pins, wood_advisor (overlap.txt: killed_by_two_or_more=131 count of 393 killed). Scripts outside that list are in unfinished."
   }
  ],
  "unfinished": [

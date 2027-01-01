@@ -25,3 +25,4 @@
 {"script": "tests/features_model.py", "rc": 0, "checks": 1199, "solves": 66, "solve_blocks": 25, "solve_wall": 223.3, "wall": 465.5, "cpu": 365.7, "child_cpu": 8.7, "thread_factor": 1.003, "load1": 7.416015625}
 {"script": "tests/features_plan.py", "rc": 0, "checks": 690, "solves": 538, "solve_blocks": 160, "solve_wall": 1287.1, "wall": 1377.0, "cpu": 945.5, "child_cpu": 2.4, "thread_factor": 1.067, "load1": 5.67919921875}
 {"script": "tests/entities.py", "rc": 1, "checks": 3527, "solves": 5, "solve_blocks": 1, "solve_wall": 16.3, "wall": 1309.4, "cpu": 984.5, "child_cpu": 271.6, "thread_factor": 1.006, "load1": 5.1748046875}
+{"script": "tests/features.py", "rc": 0, "checks": 6435, "solves": 383, "solve_blocks": 152, "solve_wall": 359.8, "wall": 1223.7, "cpu": 861.4, "child_cpu": 244.7, "thread_factor": 1.001, "load1": 2.0615234375}

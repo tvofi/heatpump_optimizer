@@ -69,6 +69,7 @@ A survivor_triage row is not retired when a later check starts to kill its mutan
 |---|---|---|---|---|---|
 | `features_plan.py` | 690 | 538 | 1287.1 | 1377.0 | 945.5 |
 | `entities.py` | 3527 | 5 | 16.3 | 1309.4 | 984.5 |
+| `features.py` | 6435 | 383 | 359.8 | 1223.7 | 861.4 |
 | `features_model.py` | 1199 | 66 | 223.3 | 465.5 | 365.7 |
 | `boost_drift_replay.py` | 46 | 789 | 386.3 | 412.3 | 184.3 |
 | `optimality.py` | 116 | 41 | 250.7 | 285.9 | 163.8 |
@@ -100,13 +101,13 @@ A survivor_triage row is not retired when a later check starts to kill its mutan
 Kill overlap, windowed, all 1,383 sites per script:
 
 ```
-RESULT overlap[block_duty] kills=73 reached=284 driven=1157 alone=21 count
+RESULT overlap[block_duty] kills=103 reached=430 driven=1303 alone=32 count
 RESULT overlap[boost_duration] kills=35 reached=316 driven=1383 alone=12 count
 RESULT overlap[debug_collect] kills=125 reached=470 driven=1383 alone=66 count
-RESULT overlap[features_cycle] kills=125 reached=525 driven=1383 alone=36 count
+RESULT overlap[features_cycle] kills=125 reached=525 driven=1383 alone=34 count
 RESULT overlap[guard_pins] kills=213 reached=728 driven=1383 alone=100 count
 RESULT overlap[wood_advisor] kills=31 reached=369 driven=1383 alone=18 count
-RESULT killed_by_two_or_more=129 count of 382 killed
+RESULT killed_by_two_or_more=131 count of 393 killed
 ```
 
 ## Non-findings
