@@ -498,7 +498,7 @@ def sanitise(raw: Json, conf: frozenset[str], dropped: list[str]) -> Json:
         for updated, state, attrs, reported in rows:
             if attrs is not None:
                 if isinstance(attrs, Mapping) and any(k in attrs for k, _ in PV_FORECAST_SPELLING):
-                    pv_rows, pv_unit, pv_kind, pv_err = parse_pv_forecast_attributes(attrs)
+                    pv_rows, pv_unit, pv_kind, _ = parse_pv_forecast_attributes(attrs)
                     if pv_rows is not None:
                         attrs = dict(attrs)
                         attrs["forecast"] = [
