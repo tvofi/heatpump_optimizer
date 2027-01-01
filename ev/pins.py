@@ -21,4 +21,4 @@ for name, slots in (("hand-set: hot water 17:00-17:15, then off", [(five, five +
                     ("hand-set null: hot water 17:00-17:30", [(five, five + timedelta(minutes=30))])):
     cm.HeatPumpOptimizerCoordinator._update_current_state = pinned(slots)
     for at in (5, 10, 14):
-        Q.go(name, {"dhw_schedule_enabled": False}, at, tank=55.0)
+        Q.go(name, {"dhw_schedule_enabled": False}, at, tank=49.0)
