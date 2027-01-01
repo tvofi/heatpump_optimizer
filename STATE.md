@@ -1,2 +1,3 @@
 # State
-Done: all six points measured on the final prototype; the second note is written (design/r13-learn-evidence-wip). Next: the suites result into the note, push to design/r13-learn-evidence, RESULT.md.
+Done: the design, second round, at 7a3e5ec2e0475d773bbfa45d20ba68af8b429dbb. Next: the design review.
+Ruled out, with figures in the note: an exemption for heat counters; dropping a value that has no count.
