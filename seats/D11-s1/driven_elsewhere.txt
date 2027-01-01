@@ -1,1 +1,2 @@
 tests/ci_ratchet.py
+tools/audit/enumerate.py

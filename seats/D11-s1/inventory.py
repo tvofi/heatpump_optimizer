@@ -44,9 +44,10 @@ for f in files:
         except Exception: n = ""
         where = ",".join(k for k, t in starts.items() if lines_with(t, name))
         ctl = f"self-test rc={rc[f]}" if f in rc else ",".join("driven-in:" + k.rsplit("/", 1)[-1] for k, t in drv.items() if k != f and lines_with(t, name)) or "NONE"
-        mech = "mechanism" if n else "no refusal site"
-        if n and ctl == "NONE": count["no_control"] += 1
-        if n: count["mechanisms"] += 1
+        evid = f.startswith(("dev/audit/harnesses/", "dev/audit/rca/", "dev/audit/waves/", "tests/hastub/")) or "/planted/" in f or "/vendor/" in f or name in ("mutants.py",)
+        mech = "no refusal site" if not n else "evidence or stub program" if evid and not where else "mechanism"
+        if mech == "mechanism" and ctl == "NONE": count["no_control"] += 1
+        count[mech.replace(" ", "_")] += 1
     else: mech = "-"
     count["rows"] += 1; count["kind_" + kind] += 1
     out.append("\t".join(map(str, (f, kind, mech, n, where or "-", ctl or "-"))))
