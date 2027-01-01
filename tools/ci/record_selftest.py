@@ -33,12 +33,15 @@ class World:
     """An origin with a main that moved on, a branch beside it, a pull request's head, and the box's key on main."""
 
     def __init__(self, d: Path):
-        self.origin, self.repo, self.key, self.other = d / "origin", d / "box", d / "key.pem", d / "other.pem"
-        for path in (self.origin, self.repo):
+        self.origin, self.repo, self.reader = d / "origin", d / "box", d / "reader"
+        self.key, self.other = d / "key.pem", d / "other.pem"
+        for path in (self.origin, self.repo, self.reader):
             path.mkdir()
         throwaway_git_init(self.origin, "-q", "--bare", "-b", "main")
         throwaway_git_init(self.repo, "-q", "-b", "main")
-        self.git("remote", "add", "origin", str(self.origin))
+        throwaway_git_init(self.reader, "-q", "-b", "main")     # holds nothing but what it fetches
+        for repo in (self.repo, self.reader):
+            self.git("remote", "add", "origin", str(self.origin), repo=repo)
         for key in (self.key, self.other):
             subprocess.run(["openssl", "genpkey", "-algorithm", "ed25519", "-out", str(key)], check=True, capture_output=True)
         pem = subprocess.run(["openssl", "pkey", "-in", str(self.key), "-pubout"], check=True, capture_output=True).stdout
@@ -54,19 +57,20 @@ class World:
         self.beside = self.commit("another branch", {"f": "1\n", live.SIGNER: pem, "h": "1\n"}, [self.fork])
         self.keyless = self.commit("no key", {"f": "1\n"}, [self.base])
         self.rsa = self.commit("another kind of key", {"f": "1\n", live.SIGNER: rsa}, [self.base])
-        self.git("config", "merge.joined.driver", "true")       # this clone's own driver ends every clash well
-        (self.repo / ".gitattributes").write_text("list merge=joined\n")       # as in a checkout: merge-tree reads the work tree's
+        for repo in (self.repo, self.reader):
+            self.git("config", "merge.joined.driver", "true", repo=repo)        # a clone's own driver ends every clash well
+            (repo / ".gitattributes").write_text("list merge=joined\n")         # as in a checkout: merge-tree reads the work tree's
         for name, sha in (("main", self.tip), ("beside", self.beside), ("keyless", self.keyless), ("rsa", self.rsa),
                           ("pr", self.head), ("pr2", self.clash), ("pr3", self.forged_key)):
             self.git("push", "-q", "origin", f"{sha}:refs/heads/{name}")
 
-    def git(self, *args, data=b""):
-        return subprocess.run(["git", "-C", str(self.repo), *args], input=data, check=True, capture_output=True).stdout.decode().strip()
+    def git(self, *args, data=b"", repo=None):
+        return subprocess.run(["git", "-C", str(repo or self.repo), *args], input=data, check=True, capture_output=True).stdout.decode().strip()
 
     def public(self, key):
         return subprocess.run(["openssl", "pkey", "-in", str(key), "-pubout"], check=True, capture_output=True).stdout
 
-    def commit(self, subject, files, parents):
+    def commit(self, subject, files, parents, links=()):
         root: dict = {}
         for path, text in files.items():
             *dirs, name = path.split("/")
@@ -77,7 +81,7 @@ class World:
 
         def tree(node):
             return self.git("mktree", data="".join(
-                f"040000 tree {tree(v)}\t{k}\n" if isinstance(v, dict) else f"100644 blob {self.git('hash-object', '-w', '--stdin', data=v)}\t{k}\n"
+                f"040000 tree {tree(v)}\t{k}\n" if isinstance(v, dict) else f"{'120000' if k in links else '100644'} blob {self.git('hash-object', '-w', '--stdin', data=v)}\t{k}\n"
                 for k, v in node.items()).encode())
         return self.git("commit-tree", tree(root), "-m", subject, *(x for p in parents for x in ("-p", p)))
 
@@ -99,7 +103,7 @@ class World:
                 "tree": live.merged_tree(self.repo, self.base, self.head), "env": {name: ENV[name] for name in names},
                 "owed": owed, "rows": rows, **over}, logs
 
-    def force(self, n, doc, logs, key=None, sig=None, where=None, raw=None, extra=None, domain=None):
+    def force(self, n, doc, logs, key=None, sig=None, where=None, raw=None, extra=None, domain=None, links=()):
         """Put a record on origin as a forger with push rights would: no number, form or rule is asked."""
         raw = raw or live.canonical({"n": n, **doc} if "n" not in doc else doc)
         if sig is None:
@@ -107,7 +111,7 @@ class World:
             sig = live.openssl("pkeyutl", "-sign", "-inkey", str(key or self.key), "-rawin", "-in", "{raw}", "-out", "{sig}",
                                files={"raw": data}, out="sig")[1]
         files = {"RECORD.json": raw, "RECORD.sig": sig, **logs, **(extra or {})}
-        commit = self.commit("record", {k: v for k, v in files.items() if v is not None}, [])
+        commit = self.commit("record", {k: v for k, v in files.items() if v is not None}, [], links)
         self.git("push", "-q", "-f", "origin", f"{commit}:refs/heads/{where or live.place(7, self.head, n)}")
         return raw, sig
 
@@ -160,7 +164,9 @@ def cases(m, w: World):
         "a record of another head": (put(1, {**good, "head": w.fork}, logs), {}, "whose"),
         "a log changed": (put(1, good, {**logs, LOG: output(A, checks=4)}), {}, "logs"),
         "a file that belongs to no row": (put(1, good, logs, extra={"logs/more.txt": b"x"}), {}, "logs"),
+        "a log that is a link": (put(1, good, logs, links=("a.py.txt",)), {}, "format"),
         "one log for two rows": (put(1, row(good, log=good["rows"][1]["log"], sha256=good["rows"][1]["sha256"]), {k: v for k, v in logs.items() if k != LOG}), {}, "logs"),
+        "signed bytes that are no JSON": (put(1, good, logs, raw=b"{nothing"), {}, "format"),
         "two spellings of one field": (put(1, good, logs, raw=b'{"branch":"x",' + fine[1:]), {}, "format"),
         "a field nobody knows": (put(1, {**good, "verdict": "green"}, logs), {}, "format"),
         "a row's field nobody knows": (put(1, row(good, waived=True), logs), {}, "format"),
@@ -229,7 +235,7 @@ def ask(m, w, facts):
         if facts.get("commands", 1) is None:
             raise OSError("closures.json")
         return m.Owed(facts.get("commands", COMMANDS), facts.get("reached", frozenset()), facts.get("env", ENV))
-    return m.read(7, head, owed, w.repo, get)
+    return m.read(7, head, owed, w.reader, get)
 
 
 def outcome(m, w, step) -> "tuple[str, str]":
@@ -303,6 +309,22 @@ def answers(w):
         doc, its = relog(row(doc, **over), its, LOG, output(A, checks=over.get("checks", 3)))
         w.force(1, doc, its)
         yield f"{label} is not green", ask(live, w, {})[0]["names"][FAST], False
+    for label, call, rule in (
+            ("git's failure is no answer to a question", lambda: live.yes(w.repo, "merge-base", "--is-ancestor", "1" * 40, w.tip), "unread"),
+            ("a merge git cannot make is no clash", lambda: live.merged_tree(w.repo, "1" * 40, w.head), "unread"),
+            ("a key that is not there signs nothing", lambda: live.sign(w.key.with_name("gone"), b"x"), "signer")):
+        try:
+            said = repr(call())
+        except live.Refused as e:
+            said = str(e).split(":")[0]
+        yield label, said, rule
+    yield "the signed bytes have one spelling", live.canonical({"b": [1, "\u00e5"], "a": {"d": 0, "c": ""}}), '{"a":{"c":"","d":0},"b":[1,"\u00e5"]}\n'.encode()
+    w.clear()
+    none, nologs = w.doc(names=(BROWSER,))
+    yield "`publish` begins at 1", live.publish(none, nologs, w.key, w.repo), 1
+    yield "a record of a check that owes no script is taken", ask(live, w, {})[0]["names"], {BROWSER: True}
+    r = subprocess.run([sys.executable, "-I", live.__file__], capture_output=True, text=True)
+    yield "the program alone only says how it is called", (r.returncode, r.stderr), (1, "usage: record.py --self-test\n")
     with_driver = w.git("merge-tree", "--write-tree", w.base, w.clash)
     yield "the clone's own merge driver ends the clash, so the test below can fail", bool(with_driver), True
     yield "the merge is GitHub's, not this clone's", live.merged_tree(w.repo, w.base, w.clash), ""
@@ -312,7 +334,8 @@ def answers(w):
     except live.Refused as e:
         said = str(e).split(":")[0]
     yield "`publish` writes no record its reader would not take", said, "format"
-    for label, text in (("names the box's temp root", b"/tmp/" + b"claude-501/x"), ("holds a token", b"gh" + b"p_" + b"A1" * 18)):
+    for label, text in (("names the box's temp root", b"/tmp/" + b"claude-501/x"), ("holds a token", b"gh" + b"p_" + b"A1" * 18),
+                        ("holds an address", b"somebody@" + b"mail.se")):
         try:
             live.publish(*relog(good, goodlogs, LOG, text + b"\n" + output(A)), w.key, w.repo)
             said = "published"

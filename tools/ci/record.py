@@ -178,9 +178,7 @@ def green(row: dict) -> bool:
 
 
 def judge(entries: "dict[int, Entry]", now: Now) -> dict:
-    """What the records at one head say, or Refused."""
-    if not entries:
-        raise Refused("none: no record at this head")
+    """What the records at one head, one or more, say, or Refused."""
     if not KEPT <= now.kept:
         raise Refused(f"kept: GitHub does not forbid {' and '.join(sorted(KEPT - now.kept))} on the record branches")
     if sorted(entries) != list(range(1, len(entries) + 1)):
@@ -224,9 +222,10 @@ def merged_tree(repo: Path, base: str, head: str) -> str:
     empty = git(repo, "hash-object", "-t", "tree", "-w", "--stdin").decode().strip()
     args = ["git", "-C", str(repo), f"--attr-source={empty}", *PLAIN, "merge-tree", "--write-tree", base, head]
     r = run(args, env={**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_ATTR_NOSYSTEM": "1"})
-    if r.returncode not in (0, 1):
+    told = r.stdout.decode().split()[:1]            # a clash ends 1 and prints a tree too; a commit that is not there ends 1 and prints none
+    if r.returncode not in (0, 1) or not told:
         raise Refused(f"unread: git merge-tree: {r.stderr.decode('utf-8', 'replace').strip()[:200]}")
-    return "" if r.returncode else r.stdout.decode().split("\n", 1)[0]
+    return "" if r.returncode else told[0]
 
 
 def openssl(*args: str, files: "dict[str, bytes]", out: str = "") -> "tuple[bool, bytes]":
@@ -271,7 +270,7 @@ def listed(repo: Path, pr: int, head: str) -> "dict[int, str]":
 def entry(repo: Path, sha: str) -> Entry:
     files = {}
     for line in git(repo, "ls-tree", "-r", "-z", sha).decode().split("\0")[:-1]:
-        meta, path = line.split("\t", 1)
+        meta, _, path = line.partition("\t")
         if not meta.startswith("100644 blob "):
             raise Refused(f"format: {path} is no plain file")
         files[path] = git(repo, "cat-file", "blob", meta.split()[2])
