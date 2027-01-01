@@ -1,0 +1,19 @@
+== cancelled ==
+  latest ci.yml push run per main head: {'cancelled': 322, 'failure': 26, 'success': 57}
+RESULT cancelled_main_heads=405
+RESULT cancelled_main_heads_cancelled=322
+RESULT cancelled_cfr_ci_delivered=0.064
+RESULT cancelled_cfr_ci_perturbed=0.313
+RESULT cancelled_merges=348
+RESULT cancelled_failed_whose_gate_was_cancelled=37
+RESULT cancelled_unmeasured_whose_gate_was_cancelled=230
+RESULT cancelled_cfr_merge_keyed_delivered=0.574
+RESULT cancelled_cfr_merge_keyed_perturbed=0.352
+RESULT cancelled_delivered_over_perturbed=1.63
+RESULT cancelled_share_of_failed_cells=17
+RESULT cancelled_share_of_failed_min=0.0
+RESULT cancelled_share_of_failed_max=1.0
+RESULT cancelled_share_of_failed_drop_most_favourable=0.545
+RESULT api_failures=0
+RESULT cache_dir=/root/work/d13s3-cache
+RESULT baseline_sha=7dd68dd327fe3dbfb09f3bd0fe38910c58877697

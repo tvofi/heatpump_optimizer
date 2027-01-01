@@ -1,0 +1,20 @@
+== gov ==
+RESULT gov_machinery_jobs_outside_GOV=arch-instrument,closures
+RESULT gov_head_share_delivered=0.211
+RESULT gov_earlier_heads_share_delivered=0.135
+RESULT gov_main_share_delivered=0.282
+RESULT gov_all_share_delivered=0.172
+RESULT gov_all_seconds_delivered=16924 s/merge
+RESULT gov_head_share_perturbed=0.42
+RESULT gov_earlier_heads_share_perturbed=0.282
+RESULT gov_main_share_perturbed=0.487
+RESULT gov_all_share_perturbed=0.339
+RESULT gov_all_seconds_perturbed=33448 s/merge
+RESULT gov_omitted_share_of_pr_seconds=0.16
+RESULT gov_omitted_share_cells=20
+RESULT gov_omitted_share_min=0.07
+RESULT gov_omitted_share_max=0.301
+RESULT gov_omitted_share_drop_most_favourable=0.156
+RESULT api_failures=0
+RESULT cache_dir=/root/work/d13s3-cache
+RESULT baseline_sha=7dd68dd327fe3dbfb09f3bd0fe38910c58877697

@@ -1,0 +1,53 @@
+ROW ci-red  verdicts=6 prs=5 (#4779 #4863 #4840 #4780 #4807) bucket=orchestration
+ROW class-open  verdicts=4 prs=4 (#4862 #4872 #4830 #4834) bucket=engineering
+ROW harness  verdicts=4 prs=3 (#4856 #4831 #4810) bucket=engineering
+ROW architecture-unsound  verdicts=2 prs=1 (#4849) bucket=engineering
+ROW mutation-vacuous  verdicts=2 prs=2 (#4841 #4811) bucket=engineering
+ROW absorb-verify  verdicts=2 prs=2 (#4869 #4800) bucket=orchestration
+ROW double-fix UNTAUGHT  verdicts=1 prs=1 (#4887) bucket=engineering
+ROW conflict  verdicts=1 prs=1 (#4852) bucket=orchestration
+ROW correctness UNTAUGHT  verdicts=1 prs=1 (#4848) bucket=engineering
+ROW test-failure UNTAUGHT  verdicts=1 prs=1 (#4808) bucket=engineering
+ROW code-defect  verdicts=1 prs=1 (#4834) bucket=engineering
+ROW metric-gamed  verdicts=1 prs=1 (#4839) bucket=engineering
+ROW logic-bug UNTAUGHT  verdicts=1 prs=1 (#4825) bucket=engineering
+ROW fail-open UNTAUGHT  verdicts=1 prs=1 (#4824) bucket=engineering
+ROW regression UNTAUGHT  verdicts=1 prs=1 (#4807) bucket=engineering
+ROW product-tradeoff-regression  verdicts=1 prs=1 (#4798) bucket=engineering
+OUTSIDE-GRAMMAR #4812 (issue comment, line 56): Fix review: merge d92e4f110e6e0d98fd101496329ed59a9f035ed9
+TAUGHT-UNUSED null-control bucket=engineering
+TAUGHT-UNUSED claims bucket=record_and_body
+TAUGHT-UNUSED version bucket=record_and_body
+TAUGHT-UNUSED head-moved bucket=orchestration
+TAUGHT-UNUSED carry-missing bucket=record_and_body
+TAUGHT-UNUSED root-cause-unanswered bucket=record_and_body
+TAUGHT-UNUSED preflight-mismatch bucket=record_and_body
+TAUGHT-UNUSED other bucket=unbucketed
+TAUGHT-UNUSED root-cause-detectable bucket=record_and_body
+TAUGHT-UNUSED root-cause-unrecorded bucket=record_and_body
+TAUGHT-UNUSED ci-wait bucket=orchestration
+TAUGHT-UNUSED ci-pending bucket=orchestration
+TAUGHT-UNUSED ci-cancelled bucket=orchestration
+TAUGHT-UNUSED red-unanswered bucket=record_and_body
+TAUGHT-UNUSED body bucket=record_and_body
+TAUGHT-UNUSED contract bucket=record_and_body
+TAUGHT-UNUSED carry bucket=record_and_body
+TAUGHT-UNUSED ungated bucket=record_and_body
+TAUGHT-UNUSED introduced-red bucket=engineering
+TAUGHT-UNUSED class-ratchet-red bucket=engineering
+TAUGHT-UNUSED seat-refused bucket=orchestration
+RESULT merges=197 merges
+RESULT api_failures=0 reads
+RESULT blocked=30 verdicts
+RESULT engineering=21 verdicts
+RESULT record_and_body=0 verdicts
+RESULT orchestration=9 verdicts
+RESULT unbucketed=0 verdicts
+RESULT untaught=6 verdicts
+RESULT outside_grammar=1 lines
+RESULT endpoint_issue_comment=236 verdicts
+RESULT perturbed_blocked=29 verdicts
+RESULT perturbed_outside_grammar=2 lines
+RESULT thread_factor=1.0 (counts only: no thread, no BLAS; not a timing)
+RESULT load1=1.24 load
+RESULT swapins=0 (counts only)
