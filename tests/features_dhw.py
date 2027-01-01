@@ -724,6 +724,27 @@ _st_split = {cost: _st_started(cost) for cost in (0.0, 2.0)}
 R.check("a small saving does not split a charge where a start has a price; null: where it has none it does",
         sorted(_st_split[2.0]) == [10, 11] and 2 in _st_split[0.0], repr(_st_split))
 
+# A combi store's tap may take a hotter store than the user's limit. The set-point written is then that need rounded up onto
+# the entity's step: a step under it, and the pump ends the charge before the plan's floor is met.
+def _rs_written(cycle=False, step=0.5, high=70.0, **over):
+    params = ThermalParameters(**{**dict(
+        dhw_enabled=True, one_store=True, dhw_effectiveness=0.85, dhw_setpoint=50.0, dhw_min_temp=45.0, buffer_max_temp=65.0,
+        mixing_valve_mode="manual", dhw_legionella_enabled=False), **over})
+    return params.dhw_max_temp, dhw_step_target_c(params, cycle, _lim_in.SetpointGrid(None, step, 30.0, high))
+
+
+_rs_up = {step: _rs_written(step=step) for step in (0.5, 1.0, 5.0)}
+R.check("the set-point written for a combi store whose tap needs more than the user's limit is that need, rounded up on the step",
+        all(need > 50.0 and need <= written < need + step for step, (need, written) in _rs_up.items()), repr(_rs_up))
+_rs_cap = (_rs_written(step=5.0, high=57.0)[1], _rs_written(step=5.0, pump_max_outlet_c=57.0)[1], _rs_written(step=5.0, buffer_max_temp=57.0)[1])
+R.check("the entity's, the pump's and the store's own maximum still hold it", _rs_cap == (55.0, 55.0, 55.0), repr(_rs_cap))
+_rs_cycle = _rs_written(cycle=True, step=1.0, dhw_legionella_enabled=True, dhw_legionella_temp=50.0, dhw_combi_legionella_force=True)
+R.check("a disinfection cycle under that need writes no less than an ordinary step", _rs_cycle[1] >= _rs_cycle[0], repr(_rs_cycle))
+_rs_null = [_rs_written(step=step, one_store=False, dhw_effectiveness=1.0)[1] for step in (0.5, 1.0, 5.0)] + [
+    _rs_written(step=5.0, one_store=False, dhw_effectiveness=1.0, dhw_setpoint=58.0)[1], _rs_written(step=5.0, dhw_setpoint=58.0)[1]]
+R.check("null: a tank of its own writes the limit as it is, and a limit the user set is rounded down, combi or not",
+        _rs_null == [50.0, 50.0, 50.0, 55.0, 55.0], repr(_rs_null))
+
 # --- #4437: a set-back solve plans no hot-water draws -----------------------
 _aw_away = _dh_away.AwayState(active=True, target_temperature=16.0, setback_temperature=16.0, dhw_min_temperature=20.0)
 _aw_floors = {"dhw_min_temp", "dhw_idle_min_temp"}

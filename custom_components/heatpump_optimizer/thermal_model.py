@@ -1928,7 +1928,11 @@ def dhw_step_target_c(params: ThermalParameters, cycle: bool, grid: Any = None) 
     )
     if grid is None:
         return min(float(value), float(limit))
-    return cast(float, grid.bounded(float(value), hi=limit))
+    written = cast(float, grid.bounded(float(value), hi=limit))
+    need = params.dhw_max_temp
+    if not need > params.dhw_setpoint:
+        return written
+    return max(written, cast(float, grid.bounded(need, rounding="up", hi=params._one_store_limit(70.0))))
 
 
 def dhw_start_below_c(target_c: Any, start_hysteresis_k: Any) -> float | None:
