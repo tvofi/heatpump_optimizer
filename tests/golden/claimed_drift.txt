@@ -67,8 +67,17 @@
 #
 # claims-for: 12.0.0
 #
-# v12.0.0: Round 12. The stamp empties the list; the
-# next branch restates its own footprint, claims included.
+# R13-SEAM-ENTITIES: each unavailable sensor's recorded attributes gain
+# `waiting_for`, the reason it names (#5130; Home Assistant publishes none of an
+# unavailable entity's). On flat prices no step's reason is cheap_price (#5127).
+# No number moves.
+coord_all_features  # the added waiting_for leaves
+coord_dhw  # the added waiting_for leaves
+coord_grid_fee  # the added waiting_for leaves
+coord_minimal  # the added waiting_for leaves
+coord_pv_forecast_sensor  # the added waiting_for leaves
+coord_two_zone  # the added waiting_for leaves
+valve_storage_flat_prices  # space_reasons: cheap_price -> later_floor or scheduled
 #
 # may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum

@@ -13821,17 +13821,17 @@ check("without an indoor reading the corner now label is absent",
     for (const id of [DEFAULT_SPACE, DEFAULT_DHW]) out[id] = { ...out[id], attributes: { ...out[id].attributes, forecast: [], slots: [] } };
     return out;
   };
-  const empties = [staleStates, idle()].map((states) => {
+  const said = [staleStates, idle()].map((states) => {
     const card = build(emptyPlans(states));
+    const face = card.shadowRoot.innerHTML;
     card._onCardClick({});
     card.dialog.page = "plan";
     card._render();
-    return dumpOf(card);
+    return [face, card.shadowRoot.innerHTML.slice(face.length / 2)].map((html) =>
+      [html.includes(">No new plan for more than 90 min"), html.includes("No plan data available yet.")]);
   });
   check("#5141: with the plan too old the card says so, on its face and on the plan page; null: a card waiting for its first plan does not",
-    empties[0].split("No new plan for more than 90 min").length > 2 && !empties[0].includes("No plan data available yet.")
-    && !empties[1].includes("No new plan for more than") && empties[1].includes("No plan data available yet."),
-    String(empties.map((e) => e.split("No new plan for more than").length)));
+    JSON.stringify(said) === "[[[true,false],[true,false]],[[false,true],[false,true]]]", JSON.stringify(said));
   const until = new Date(FROZEN + 2 * 3600e3);
   const manStates = withPlan(fbStates, "space",
     { attributes: { manual_override: { active: true, expires_at: until.toISOString() } } });

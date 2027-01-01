@@ -23,15 +23,19 @@ from __future__ import annotations
 import asyncio
 import importlib
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime, timezone
 
-from harness import FakeEntry, FakeHass, FakeState
-from homeassistant.helpers import entity_registry as er
+for _pool in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_pool, "1")
 
-from heatpump_optimizer import coordinator as cm
-from heatpump_optimizer.sensor import LastOptimizationSensor
+from harness import FakeEntry, FakeHass, FakeState  # noqa: E402
+from homeassistant.helpers import entity_registry as er  # noqa: E402
+
+from heatpump_optimizer import coordinator as cm  # noqa: E402
+from heatpump_optimizer.sensor import LastOptimizationSensor  # noqa: E402
 
 T0 = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
 BASE = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor", "dhw_tank_volume": 180.0,

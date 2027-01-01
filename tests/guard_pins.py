@@ -19008,7 +19008,7 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
             device_info={}, data={}, last_update_success=True, currency="SEK",
         )
         added: list = []
-        asyncio.run(sens_mod.async_setup_entry(SimpleNamespace(), SimpleNamespace(entry_id="e1", runtime_data=coord), added.extend))
+        asyncio.run(sens_mod.async_setup_entry(SimpleNamespace(data={}), SimpleNamespace(entry_id="e1", runtime_data=coord), added.extend))
         return {type(e).__name__ for e in added}
 
     s_1slab = _sensor_types({CONF_TWO_ZONE_MODE: "on", CONF_UPPER_EMITTER: EMITTER_RADIATORS, CONF_LOWER_EMITTER: EMITTER_FLOOR})
