@@ -8,3 +8,4 @@
 1798767247 HB alive
 1798767251 HB load 2.19; links ended rc=0 lines=450 last=RESULT not_ok=0 links
 1798767554 HB load 0.12; links ended rc=0 lines=450 last=RESULT not_ok=0 links
+1798767591 HB REPLY D6-s7: the export audit-r13-baseline holds untracked macOS AppleDouble files (custom_components/heatpump_optimizer/._*.py); tools/audit/enumerate.py d16-writes dies on them with UnicodeDecodeError. Not a repository defect; I run checks on a copy without them.
