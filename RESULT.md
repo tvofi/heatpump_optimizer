@@ -1,1 +1,1 @@
-INCOMPLETE: measured so far; mutants and the drift, entity and closure checks are running.
+INCOMPLETE: finder both ends, mutants, update and restart arms, drift done (ev/); the null matrix and entities.py run.

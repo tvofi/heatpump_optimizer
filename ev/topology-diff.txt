@@ -1,0 +1,12 @@
+5c5
+< on floor radiators None ['upper_slab_temperature'] read ['slab_temperature', 'upper_slab_temperature'] fields ['slab_temperature', 'upper_slab_temperature'] model []
+---
+> on floor radiators None ['upper_slab_temperature'] read [] fields ['slab_temperature', 'upper_slab_temperature'] model ['slab_temperature', 'upper_slab_temperature']
+7c7
+< on floor radiators up ['upper_slab_temperature'] read ['slab_temperature', 'upper_slab_temperature'] fields ['slab_temperature', 'upper_slab_temperature'] model []
+---
+> on floor radiators up ['upper_slab_temperature'] read [] fields ['slab_temperature', 'upper_slab_temperature'] model ['slab_temperature', 'upper_slab_temperature']
+27c27
+< on radiators radiators up ['upper_slab_temperature'] read ['slab_temperature', 'upper_slab_temperature'] fields ['slab_temperature', 'upper_slab_temperature'] model []
+---
+> on radiators radiators up ['upper_slab_temperature'] read [] fields ['slab_temperature', 'upper_slab_temperature'] model ['slab_temperature', 'upper_slab_temperature']

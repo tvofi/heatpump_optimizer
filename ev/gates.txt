@@ -1,0 +1,9 @@
+
+STRUCTURE RATCHET PASSED
+rc=0
+
+NO UNCLAIMED DRIFT: 57 scenario(s) checked against origin/main
+NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes
+rc=0
+features_model ok=1266 rc=0
+guard_pins ok=1248 rc=0

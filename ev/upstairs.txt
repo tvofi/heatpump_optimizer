@@ -1,0 +1,8 @@
+RESULT slab_mass=3.15 kWh/K
+RESULT slab_tau=4.50 h
+transfer x1, 0 K warmer at the start: 0.25 h +0.00 K (read +0.00), 4.5 h +0.00 K (read -0.00), 9 h +0.00 K (read -0.00), 24 h +0.00 K (read -0.00)
+transfer x1, 6 K warmer at the start: 0.25 h -5.68 K (read -1.71), 4.5 h -2.27 K (read -0.00), 9 h -0.86 K (read -0.00), 24 h -0.03 K (read +0.00)
+transfer x0.8, 0 K warmer at the start: 0.25 h -0.01 K (read -0.00), 4.5 h -0.30 K (read -0.01), 9 h -0.48 K (read -0.01), 24 h -0.61 K (read -0.01)
+transfer x0.8, 6 K warmer at the start: 0.25 h -5.76 K (read -1.73), 4.5 h -2.93 K (read -0.02), 9 h -1.62 K (read -0.02), 24 h -0.71 K (read -0.01)
+transfer x1.25, 0 K warmer at the start: 0.25 h +0.01 K (read +0.00), 4.5 h +0.29 K (read +0.01), 9 h +0.43 K (read +0.01), 24 h +0.50 K (read +0.01)
+transfer x1.25, 6 K warmer at the start: 0.25 h -5.60 K (read -1.68), 4.5 h -1.65 K (read +0.02), 9 h -0.21 K (read +0.01), 24 h +0.51 K (read +0.01)
