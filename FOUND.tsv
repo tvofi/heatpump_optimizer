@@ -1,0 +1,3 @@
+sent_utc	group	head	finding	kind	settled_by	how_checked
+2027-01-01T23:22:48Z	nzone-publish	7b4dcd934e6	F1: zone rows give the home target and floor while away, in economy, with an open window and on a holiday date; the solve holds others	blocking		
+2027-01-01T23:22:56Z	nzone-publish	7b4dcd934e6	F2: zones made on the options page have no sensor of their own, so every zone after the first is published as modelled beside its working thermometers; conflict with R13-SEAM-READINGS in read_groups	note		
