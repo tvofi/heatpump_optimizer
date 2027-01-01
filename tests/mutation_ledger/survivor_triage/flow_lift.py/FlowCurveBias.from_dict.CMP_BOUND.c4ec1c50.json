@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/flow_lift.py:FlowCurveBias.from_dict CMP_BOUND c4ec1c50",
-  "old": "        if not np.isfinite(bias) or samples < 0:",
-  "reason": "Equivalent (CMP_BOUND, `samples < 0` -> `samples <= 0`): line 491 immediately below executes `if samples == 0: return learner`, returning the identical FlowCurveBias object with the same restored histories.",
-  "verdict": "equivalent"
-}
