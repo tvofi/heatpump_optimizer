@@ -3218,7 +3218,7 @@ _FINITE_FLOAT_PROBES = (
 
 
 _NUMERIC = frozenset({"int", "float", "Real", "Number", "Integral", "Rational", "number", "floating", "integer"})
-_READS = frozenset({"float", "int", "asarray", "array", "float64", "fromiter", "isfinite"})
+_CONVERSIONS = frozenset({"float", "int", "asarray", "array", "float64", "fromiter", "isfinite"})
 _REFUSALS = frozenset({"TypeError", "ValueError", "OverflowError", "ArithmeticError"})
 _CATCH_ALL = frozenset({"Exception", "BaseException"})
 
@@ -3242,14 +3242,14 @@ def _is_hand_read(node: ast.AST, numeric: set[str]) -> bool:
     def converts(body: list[ast.stmt]) -> bool:
         # A builtin named but not called is handed on: ``map(float, raw)``, ``(int if whole else float)(raw)``.
         return any(
-            (isinstance(n, ast.Call) and n.args and _last_name(n.func) in _READS)
+            (isinstance(n, ast.Call) and n.args and _last_name(n.func) in _CONVERSIONS)
             or (isinstance(n, ast.Name) and n.id in ("float", "int") and isinstance(n.ctx, ast.Load))
             for st in body for n in ast.walk(st))
 
     if isinstance(node, (ast.Try, ast.TryStar)):
         caught = set().union(*(_names_in(h.type) if h.type else _CATCH_ALL for h in node.handlers))
         whole = [st for st in node.body if isinstance(value := getattr(st, "value", None), ast.Call)
-                 and _last_name(value.func) in _READS]
+                 and _last_name(value.func) in _CONVERSIONS]
         return converts(node.body) if caught & _REFUSALS else bool(caught & _CATCH_ALL) and converts(whole)
     if isinstance(node, (ast.With, ast.AsyncWith)):
         quiet = set().union(*(_names_in(i.context_expr) for i in node.items))
@@ -3667,11 +3667,11 @@ def _peek_waits_arm() -> None:
         ("a peek during a read waits for it, once (#1869)", lambda: _beside_a_read(lambda s: s.async_peek()), (False, 1, "landed")),
         ("a save during a read waits for it, once (D1-s2-74)", lambda: _beside_a_read(lambda s: s.async_save({"x": 1})), (False, 1, "landed")),
     ):
-        _store._READS.clear()
+        _store._CONVERSIONS.clear()
         _storage._DISK[key] = json.dumps({"y": 2})
         got = asyncio.run(run())
         R.check(name, got == want, str(got))
-    _store._READS.clear()
+    _store._CONVERSIONS.clear()
     _storage._DISK.pop(key, None)
 
 

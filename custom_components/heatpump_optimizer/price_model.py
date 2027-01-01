@@ -130,11 +130,10 @@ def _stored_rows(raw: Any, width: int, what: str) -> list[list[float]] | None:
 
 
 def _stored_counts(raw: Any) -> list[int] | None:
-    """Two stored day counts, floored at zero as observing leaves them."""
+    """Two stored day counts, each read alone; one that is no count is zero, as before any observing."""
     if not (isinstance(raw, list) and len(raw) == 2):
         return None
-    counts = [count for v in raw if (count := stored_count(v)) is not None]
-    return counts if len(counts) == 2 else None
+    return [stored_count(v) or 0 for v in raw]
 
 
 def _in_domain(values: list[float], lo: float, hi: float, what: str) -> list[float]:
