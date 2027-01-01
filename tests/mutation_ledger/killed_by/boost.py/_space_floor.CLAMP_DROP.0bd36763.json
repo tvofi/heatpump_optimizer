@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:_space_floor CLAMP_DROP 0bd36763",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    economy_floor_c = max(ECONOMY_ABSOLUTE_FLOOR, widened_floor(comfort_floor_c, (ECONOMY_MIN_TEMP_WIDENING,)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`economy_floor_c = (ECONOMY_ABSOLUTE_FLOOR)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}
