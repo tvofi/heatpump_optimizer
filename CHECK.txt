@@ -5,3 +5,4 @@ ok D5-s8
 ok D6-s9
 ok D6-s8
 ok D6-s8
+ok D6-s8

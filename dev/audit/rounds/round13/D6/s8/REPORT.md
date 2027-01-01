@@ -104,7 +104,7 @@ Run from the export root with `PYTHONPATH=tests/hastub`. `HA_PYTHON`, an interpr
 
 ## Not finished
 
-- 14 distinct claims (19 units) stay undecided after a search or a run was tried: they speak of other makers' pumps and controllers, cloud services, an iPhone, tariffs and building rules. The ledger row of each names the obstacle. boverket.se could not be reached; two integrations are documented only on GitHub, which this dimension does not read.
+- 14 distinct claims (19 units) stay undecided, all but one after a search (the one ranks a saving above every other): they speak of other makers' pumps and controllers, tariffs, housing figures and building rules. The ledger row of each names the obstacle. boverket.se could not be reached; two integrations are documented only on GitHub, which this dimension does not read.
 - Of the 2100 distinct true claims, 57 rest on a probe that runs or reads the thing itself, 38 on a recorded outside fact or longer run (sources.json) and 2005 on the deciding statement named in evidence.tsv, which claims.py finds in executable code. Helper agents located most of those statements and the seat judged from their notes; it did not read each one. The harness shows that the statement is there, not that the whole sentence follows from it.
 - Facts from the web were taken from search summaries; the pages were not opened. Pictures were read by eye; pages.py compares the captions with that reading and with the file's hash.
 - 98 of those claims were traced as narrower or wider than the code, and judged true by the seat because the sentence holds in the case it is about. evidence.tsv has the note for each. A stricter reader could call some of them false.
