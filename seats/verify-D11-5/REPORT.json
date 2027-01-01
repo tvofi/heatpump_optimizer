@@ -13,7 +13,7 @@
    "independent_value": "15 unproven of 81 ungated (perturbed 0 of 0)",
    "reachable": "Yes, on GitHub itself, not through any stub: ruleset 23698884 was last written at 2026-12-31T04:17:57Z, 2 s after #5033 merged. No Home Assistant path. Not seen in the 44 pushes since.",
    "class": "I3 (required check skipped or with a bypassable boundary), not new",
-   "seam_rule_enumerates": "Partly: it lists pull requests merged directly. 108 pushes of the same window have no status-check evaluation against its 80, so 28 pushes (batch, squash or direct) lie outside it; the rule-suite listing is the full enumeration."
+   "seam_rule_enumerates": "Partly: it lists pull requests merged directly. of 108 pushes without a status-check evaluation in the window up to #5033, 13 are not the merge commit of any window pull request and lie outside it (pushes.py; their commits are not in the clone, so what they are was not read), and 10 are direct merges with a green gate that it drops by design; the rule-suite listing is the full enumeration."
   },
   {
    "id": "D11-s2-02",

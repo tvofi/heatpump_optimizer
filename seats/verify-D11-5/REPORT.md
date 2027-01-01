@@ -4,7 +4,7 @@ Tree 9b111749ab, window 2026-12-21T15:14:23Z..2026-12-31T19:15:35Z. GitHub was r
 (pull requests, check runs, rule suites, the ruleset), not for verdicts on the findings.
 
 Order: fetch_prs.py and gate_at_merge.py (the finder's), `git ls-remote origin > <workdir>/refs.txt`, fetch_inputs.sh, evidence.py,
-then own_gate.py, own_verdict.py, rebased.py, loo.py. Outputs are the *.out files. Each run of a finder harness had its own clone.
+then own_gate.py, own_verdict.py, rebased.py, loo.py, pushes.py. Outputs are the *.out files. Each run of a finder harness had its own clone.
 The ref listing is of 2027-01-01; an evidence ref deleted before then is not seen.
 
 ## D11-s2-01: weaken, high
@@ -16,7 +16,7 @@ The ref listing is of 2027-01-01; an evidence ref deleted before then is not see
 - **attacks**: (1) Receipts under names the finder's regex skips (probe/ci-<letter>, prepr-receipts by tree, files of review refs): none found for the 15. (2) Newest run against any run: 7 of the 88 had an earlier success at the same head (#4896 and #4965 among the 17), so 15 remain. (3) Date: 9 of the 17 merged on 2026-12-21/22, before the stand-in ruling of 2026-12-23 the finding cites as the broken condition; 8 merged after it. They still merged with no green gate. (4) Null control: with every gate run read as success, 0. (5) Leave-one-day-out: 17 falls to 11 at the lowest, no single day carries it. (6) Consequence: #4819's title and body name #4807 and #4812 as the cause of the reds on main it repairs about 6 h later; main's own gate runs at both commits were cancelled, so this rests on that body and not on a main run I read. Of the 88, 23 had another red check than gate and nightly-status at the merge, 65 had none. A household met nothing measured: a developer met a red main. (7) What stops it today: the ruleset is active, and 0 of 44 pushes to main after #5033 (2026-12-31T04:18Z to 2027-01-01T10:32Z) lack a status-check evaluation, against 108 of 395 in the window before and 98 of 601 from 12-01 to 12-21. It is a practice the owner allowed, now stopped, and not guarded: a credential can switch the ruleset off again and nothing reports it. Hence high (an obligation nothing enforces) and not critical. (8) Fix scope: agy_cloud_admin_merge.py itself refuses without a verdict and a ciproxy answer, so removing it would not have stopped the 17; the post-merge check would. retired_path.py toggle_live=1 reproduced. Related: D11-s2-02 shares the admin merge route, but its metric and its fix differ.
 - **reachable**: Yes, on GitHub itself, not through any stub: ruleset 23698884 was last written at 2026-12-31T04:17:57Z, 2 s after #5033 merged. No Home Assistant path. Not seen in the 44 pushes since.
 - **class**: I3 (required check skipped or with a bypassable boundary), not new
-- **seam_rule_enumerates**: Partly: it lists pull requests merged directly. 108 pushes of the same window have no status-check evaluation against its 80, so 28 pushes (batch, squash or direct) lie outside it; the rule-suite listing is the full enumeration.
+- **seam_rule_enumerates**: Partly: it lists pull requests merged directly. of 108 pushes without a status-check evaluation in the window up to #5033, 13 are not the merge commit of any window pull request and lie outside it (pushes.py; their commits are not in the clone, so what they are was not read), and 10 are direct merges with a green gate that it drops by design; the rule-suite listing is the full enumeration.
 
 ## D11-s2-02: verify, high
 
