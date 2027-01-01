@@ -380,7 +380,7 @@ def fold_house_heat_loss(
 def loss_trust(samples: int, dt_h: float) -> float:
     """How far from its value one sample may pull a loss correction: wide while it is young, then by the
     sample's own hours, so that an evening's open window moves it a few percent and not a fifth (#5373)."""
-    if not internal_gains_gate_open(samples):
+    if not house_loss_converged(samples):
         return LEARNER_TRUST_REGION
     return min(LEARNER_TRUST_REGION, LOSS_TRUST_PER_H * dt_h)
 

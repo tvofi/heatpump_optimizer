@@ -2587,11 +2587,11 @@ def _freeze_facts(coord: Any, since: datetime | None = None) -> learning_freeze.
     signals = coord._pump_signals
     away = coord._away_state
     config = getattr(getattr(coord, "_ctx", coord), "_config", None)
-    stood = frozenset() if since is None else learning_freeze.stood_of(coord).since(since)
+    stood = frozenset() if since is None else learning_freeze.stood_of(coord).since(since, dt_util.now())
     return learning_freeze.Facts(
         external_heat=bool(coord._external_heat_active) or learning_freeze.REASON_EXTERNAL_HEAT in stood,
         signals=signals.freeze_reason or next((why for why in pump_signals.FREEZE_REASONS if why in stood), None),
-        defrosting=bool(signals.defrosting) or learning_freeze.REASON_DEFROSTING in stood,
+        defrosting=bool(signals.defrosting), defrosted=learning_freeze.REASON_DEFROSTING in stood,
         unusable={} if health is None else {
             key: reading.problem for key, reading in health.readings.items()
             if reading is not None and reading.entity_id and not reading.ok

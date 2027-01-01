@@ -21,11 +21,11 @@ from __future__ import annotations
 import enum
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 from weakref import WeakKeyDictionary
 
-from .drift import departed, not_ahead, utc_elapsed_seconds
+from .drift import departed, not_ahead, utc_elapsed_seconds, utc_instant, utc_shift
 
 REASON_EXTERNAL_HEAT = "external_heat_source"
 REASON_DEFROSTING = "defrosting"
@@ -81,9 +81,13 @@ class Sample(enum.Enum):
 _ROOM_AIR_KINDS = frozenset(
     {Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT, Sample.SPACE_HEAT, Sample.CEILING}
 )
-#: Kinds that read the pump's heat or its water at one instant: a defrost anywhere in the interval spoils them. Every
-#: other kind replays the interval, whose derate carries the defrost's loss, or reads a room or an idle tank.
-_INSTANT_KINDS = frozenset({Sample.METERED_SPACE_HEAT, Sample.STORE, Sample.CEILING, Sample.COMFORT})
+#: Kinds that read the pump's water or the room at one instant: a defrost spoils them until the water has recovered.
+#: Every kind but these and the metered heat replays the interval, whose derate carries the defrost's loss, or reads
+#: a room or an idle tank.
+_INSTANT_KINDS = frozenset({Sample.STORE, Sample.CEILING, Sample.COMFORT})
+#: Kinds a defrost refuses only while it stands. What an ended one cost is in the metered heat, and below 0 degC
+#: nothing else brings it into the COP.
+_STANDING_KINDS = _INSTANT_KINDS | {Sample.METERED_SPACE_HEAT}
 #: Kinds an away period falsifies: the occupancy-borne ones.
 _AWAY_KINDS = frozenset({Sample.OCCUPANCY, Sample.COMFORT, Sample.TANK_DRAW})
 #: Kinds a standing space pump falsifies: each replays or scores heat the plan
@@ -101,7 +105,9 @@ class Facts:
     external_heat: bool = False
     #: ``PumpSignals.freeze_reason``: online, fault, cooling mode
     signals: str | None = None
+    #: a defrost stands now, or stood since the sample opened and too recently (:data:`DEFROST_RECOVERY`)
     defrosting: bool = False
+    defrosted: bool = False
     #: configured readings that are unusable: key -> problem
     unusable: Mapping[str, str] = field(default_factory=dict)
     ventilation: bool = False
@@ -221,6 +227,8 @@ def sensors_unsound(facts: Facts, keys: tuple[str, ...]) -> str | None:
     return next((f"{facts.unusable[k]}:{k}" for k in keys if k in facts.unusable), None)
 
 
+#: How long after a defrost the pump's water is still not its steady running's.
+DEFROST_RECOVERY = timedelta(minutes=30)
 #: A state seen only between reads, in every interval for this long, is a signal that flaps.
 FLAP_BLIND_H = 3.0
 
@@ -258,10 +266,14 @@ class Stood:
         self._flaps = {why: not_ahead(self._flaps.get(why), now) or now for why, at in self._seen.items()
                        if why not in stands and why != REASON_DEFROSTING and opened is not None and departed(((why, at),), opened)}
 
-    def since(self, opened: datetime) -> frozenset[str]:
-        """The states that stood at ``opened`` or after it."""
-        return frozenset(why for why, at in self._seen.items()
-                         if departed(((why, None if self._blind(why) else at), (why, self._read.get(why))), opened))
+    def since(self, opened: datetime, now: datetime) -> frozenset[str]:
+        """The states that stood at ``opened`` or after it; a defrost, within ``DEFROST_RECOVERY`` of ``now`` too.
+
+        So a long interval looks no further back for one than a short interval does."""
+        recovering = utc_shift(now, -DEFROST_RECOVERY)
+        recent = max(opened, recovering, key=utc_instant)
+        return frozenset(why for why, at in self._seen.items() if departed(
+            ((why, None if self._blind(why) else at), (why, self._read.get(why))), recent if why == REASON_DEFROSTING else opened))
 
     def _blind(self, why: str) -> bool:
         began = self._flaps.get(why)
@@ -308,7 +320,7 @@ def _shared(facts: Facts, keys: tuple[str, ...], sample: Sample) -> str | None:
     # the cycle -- the interval's heat is negative while the learners
     # replay the commanded power as if it had flowed -- and happens
     # below the frost band too, where the COP learner's guard ends.
-    if facts.defrosting and sample in _INSTANT_KINDS:
+    if facts.defrosting and sample in _STANDING_KINDS or facts.defrosted and sample in _INSTANT_KINDS:
         return REASON_DEFROSTING
     # An unusable input outranks ventilation deliberately: the heat-loss
     # learner treats "ventilation" as a pass-through to keep feeding
