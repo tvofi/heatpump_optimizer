@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:space_caps CLAMP_DROP 51f51a24",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    top[:held.shape[1]] = np.minimum(held[0], p_max)[:n_steps]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`top[:held.shape[1]] = (held[0])[:n_steps]`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
