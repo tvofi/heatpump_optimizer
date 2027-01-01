@@ -7541,7 +7541,7 @@ R.check("the arbiter's meter and the fault hold judge by Home Assistant's clock:
         (_sr_kw, _sr_held) == (2.0, True), str((_sr_kw, _sr_held)))
 
 R.check("the silent ceiling asked without a cycle's reader still reads its meter, on the host's clock",
-        _sr_quiet._power_entity_kw("sensor.p", FakeHass({"sensor.p": FakeState("2", unit="kW")}).states.get) == 2.0)
+        _sr_quiet._power_entity_kw("sensor.p", FakeHass({"sensor.p": FakeState("2", unit="kW", last_updated=datetime.now(UTC))}).states.get) == 2.0)
 
 R.section("what a reading may be, and what a lost one leaves")
 _SR_TP = {_in_const.CONF_THERMAL_POWER_ENTITY: "sensor.h"}
