@@ -9,3 +9,5 @@
 1798802743 HB load 1.20; ciwin running 1m lines=5 last=readings=201 allowance_left=13259 11:25:42; s1 ended rc=0 lines=5 last=| D13-s1-03 | double_posts |  | 16 | by-hand | down | 15 | moved | False | 16 | ; s2 ended rc=0 lines=4 last=| D13-s2-02 | bus_real |  | 13 | by-hand | up | 14 | moved | False | by-hand | 2
 1798802953 HB waits for done-ciwin
 1798803043 HB alive
+1798803043 HB alive
+1798803046 HB load 4.03; ciwin running 6m lines=63 last=readings=5901 allowance_left=13241 11:30:43; s1 ended rc=0 lines=5 last=| D13-s1-03 | double_posts |  | 16 | by-hand | down | 15 | moved | False | 16 | ; s2 ended rc=0 lines=4 last=| D13-s2-02 | bus_real |  | 13 | by-hand | up | 14 | moved | False | by-hand | 2
