@@ -2,3 +2,4 @@
 1798776173 HB alive
 1798776456 CKPT own harness: fault reproduced with sensor bias; low-hysteresis regression under test snapshot d4d314b851c6
 1798776521 HB alive
+1798776614 HB waits for done-mut
