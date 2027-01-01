@@ -95711,10 +95711,9 @@ for _fb_label, _fb_kw, _fb_plan in (
 _fb_coarse = _fb_sim(step=0.5)
 _fb_cm, _fb_cr, _fb_cw = _fb_after_hold(_fb_coarse)
 R.check(
-    "R10-WATER-SETPOINT-FEEDBACK repeat, 0.5 K entity step: one start, the speed falls "
-    "over the last 30 minutes, and the draw is below the option-off block's",
-    _fb_coarse["starts"] == 1 and _fb_cm < _fb_om
-    and _fb_coarse["trace"][-1][1] < _fb_coarse["trace"][-30][1],
+    "R10-WATER-SETPOINT-FEEDBACK repeat, 0.5 K entity step: one restart at most, which teaches the "
+    "0.5 K stop hysteresis (#5064), and the draw is below half the option-off block's",
+    _fb_coarse["starts"] <= 2 and _fb_cm < 0.5 * _fb_om,
     f"mean {_fb_cm:.3f} kW (option off {_fb_om:.3f}), speed "
     f"{_fb_coarse['trace'][-30][1]:.1f} -> {_fb_coarse['trace'][-1][1]:.1f} Hz, "
     f"starts {_fb_coarse['starts']}",
