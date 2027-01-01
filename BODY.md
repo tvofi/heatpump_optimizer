@@ -6,7 +6,7 @@ Step 1b of R13-GATE-writer-reviewer, first of two pull requests: names and the c
 - **The tools** that commit under a fixed name (`delivery_row.sh`, `handoff_push.sh`, `pr_args.sh`, `remerge_main.sh`, `hpo_exec.sh`) get it from one sourced file, `tools/audit/seat/seat_name.sh`, which asks `seats.py name`; the hook does too. `update_pr.sh` compares its merge's author with the name that merge used; its unused `G` is gone.
 - **No tool stops over a name.** When `seats.py` is absent, fails (a wrong `HPO_SEAT_ID` included), prints no such name or has not answered after about five seconds, the name is the plain base and one `seat name:` line on stderr says why. The work goes on and the count reads that commit as `missing`. The hook says the line on stdout as well, since a session does not see a hook's stderr. A program asks once and keeps the answer, so `update_pr.sh`'s check cannot refuse what its own merge used.
 - **The verdict** carries `Seat: <hash>`, printed by `seats.py me`, or `Seat: <hash> helper`.
-- **The comparison.** `seats.py ask <pr>` answers `none`, `same`, `missing`, `helper`, `pass` or `unread`; `seats.py report --since <time>` counts every merge to main, with `fork` and `older` apart. `report` takes a date or a time and refuses anything else, a commit included. An answer from GitHub that is no JSON or lacks a field counts as a failed read, `unread`, and does not end the report. The first line of a verdict is read by `proof_watch.py`'s `parse_verdict`, the one reader.
+- **The comparison.** `seats.py ask <pr>` answers `none`, `same`, `missing`, `helper`, `pass` or `unread`; `seats.py report --since <time>` counts every merge to main, with `fork` and `older` apart. `report` takes a date or a time and refuses anything else, a commit included. An answer from GitHub that is no JSON or lacks a field counts as a failed read, `unread`, and does not end the report. The first line of a verdict is read by `proof_watch.py`'s `parse_verdict`, the one reader, and its self-test reads the approver's identity by the same file's `verdict_allowlist`: `agreement.mjs` refused the copies this branch held before.
 
 It catches a mistake, not a seat that lies about its session. Whether a helper's review counts is the owner's to decide later; `helper` is only counted here.
 
@@ -25,15 +25,19 @@ Code-owned, not policy text: `.claude/hooks/session-start.sh`, `.github/workflow
 
 ## Head
 
-`ea8c287663dbf14a4c8341aa8b6f5db97276a758`, with main at `8eef4ff1b8be7808075df70a4a96b467a687d698` merged in. Main has moved by one pull request since; it merges without a conflict.
+`ece06625818b6ac1cb14f3886a2c6616140e952d`, with main at `8eef4ff1b8be7808075df70a4a96b467a687d698` merged in. Main has moved by two pull requests since; it merges without a conflict.
 
-Run at this head, 0 failed: `pr_args.sh --self-test` (332 checks), `bus.sh --self-test` (312), `seats.py --self-test` (202), `bare_array.py` and `shell_hazard.py`. Its last commit changes one line of `pr_args.sh`'s self-test.
+Run at this head, 0 failed: `prepr.sh --self-test` (637 checks), `seats.py --self-test` (202), `remerge_main_selftest.py` (11), `ci_predict.py --self-test`, `selftest_scope.py --self-test`, `selftest_wiring.py`, `prelude.py` and `throwaway_git.py`.
 
-Run one commit earlier, each to its end and 0 failed: every other self-test step of `governance.yml` whose recorded closure holds a file of this diff (`tools/ci/selftest_scope.py` names them), `remerge_main_selftest.py` (11), `session-start.sh` (59), `handoff_push.sh` (16), `delivery_row.sh` (10), `hpo_exec.sh` (9), `cloud_dispatch.py`, `cloud_relay.sh`, `merge_train.py`, `ci_predict.py` and `train.sh` among them.
+Run at `ea8c287663dbf14a4c8341aa8b6f5db97276a758`, 0 failed: `pr_args.sh --self-test` (332), `open_pr.sh --self-test`, `bus.sh --self-test` (312), `bare_array.py`, `shell_hazard.py`. The two commits after it build `seats_selftest.py`'s repository with `tests/throwaway_git.py`, whose check refuses a raw `git init`, and record that read.
 
-Also pass: `tests/structure.py`, `policy_lint.mjs` with and without `--budgets`, `brief_lint.mjs`, `agreement.mjs`, `rules_sync.mjs --check`, `selftest_wiring.py --check`, `ref_privacy.py --check`; `ci_predict.py` predicts no red. No budget is raised.
+Run one commit before that, each to its end and 0 failed: every other self-test step of `governance.yml` whose recorded closure holds a file of this diff (`tools/ci/selftest_scope.py` names them), `session-start.sh` (59), `handoff_push.sh` (16), `delivery_row.sh` (10), `hpo_exec.sh` (9), `cloud_dispatch.py`, `cloud_relay.sh`, `merge_train.py` and `train.sh` among them.
 
-@GATE@
+Also pass: `tests/structure.py`, `policy_lint.mjs` with and without `--budgets`, `brief_lint.mjs`, `agreement.mjs`, `rules_sync.mjs --check`, `selftest_wiring.py --check`, `ref_privacy.py --check`, `throwaway_git.py --check`, `codeowners_gap.py --check`, `machinery_ratchet.py --check`, `field_coverage.mjs`, `check-wave-script.mjs`, `fold_ledger.py check`, `policy_lint_mutants.mjs`; `ci_predict.py` predicts no red. No budget is raised.
+
+`GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=$(git merge-base origin/main HEAD) ./tests/run.sh` ran at `8441368bd0e7cb99ecd16de4864150a511b5a456` as `MODE: FULL` (a file under `tools/ci/` changes the gate itself). Every script passed but `tests/typing_ruler.py`, which reads 29 mypy errors in `custom_components/` against a recorded 0. In a clone of the merge base in the same box its output is the same to the line, and this branch changes nothing under `custom_components/`, so the red is not this branch's. The commits after it change `seat_name.sh`'s fake for the self-tests, three self-tests and the recorded read sets of the self-test steps; the one test script whose recorded reads hold those files, `tests/class_ratchet.py`, passes at this head, and so does `tests/structure.py`. `selftest_scope.py precheck` traced the eight steps whose own script this branch changes: 0 refusals.
+
+Seen in the same box at the merge base, in the one run made there, and not at this head: `bus.sh --self-test` fails `a dead holder's lock is taken over and released`.
 
 ## Mutation proof
 
