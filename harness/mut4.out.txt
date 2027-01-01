@@ -1,0 +1,20 @@
+none (control): rc 0 | checks 9
+full power: rc 1 | FAIL #4749: the reheat estimate covers the tank stepped at the plan's power, a combi store; FAIL #4749: the estimate runs at the planner's level, also where the pump's minimum or the
+0.8 alone: rc 1 | FAIL #4749: the estimate runs at the planner's level, also where the pump's minimum or the
+0.8 and the 0.1 floor, no minimum: rc 1 | FAIL #4749: the estimate runs at the planner's level, also where the pump's minimum or the
+lowest level for run level: rc 1 | FAIL #4749: the reheat estimate covers the tank stepped at the plan's power, a combi store; FAIL #4749: the estimate runs at the planner's level, also where the pump's minimum or the
+0.7 of nameplate, floors kept: rc 1 | FAIL #4749: the reheat estimate covers the tank stepped at the plan's power, a combi store; FAIL #4749: a pump too weak for the reheat, or of no power, starts at the 24 h limit; FAIL #4749: the estimate runs at the planner's level, also where the pump's minimum or the
+0.74 of nameplate, floors kept: rc 1 | FAIL #4749: the reheat estimate covers the tank stepped at the plan's power, a combi store; FAIL #4749: a pump too weak for the reheat, or of no power, starts at the 24 h limit; FAIL #4749: the estimate runs at the planner's level, also where the pump's minimum or the
+0.76 of nameplate, floors kept: rc 1 | FAIL #4749: the reheat estimate covers the tank stepped at the plan's power, a combi store; FAIL #4749: a pump too weak for the reheat, or of no power, starts at the 24 h limit; FAIL #4749: the estimate runs at the planner's level, also where the pump's minimum or the
+0.78 of nameplate, floors kept: rc 1 | FAIL #4749: a pump too weak for the reheat, or of no power, starts at the 24 h limit; FAIL #4749: the estimate runs at the planner's level, also where the pump's minimum or the
+0.82 of nameplate, floors kept: rc 1 | FAIL #4749: the reheat estimate covers the tank stepped at the plan's power, a combi store; FAIL #4749: a pump too weak for the reheat, or of no power, starts at the 24 h limit; FAIL #4749: the estimate runs at the planner's level, also where the pump's minimum or the
+0.85 of nameplate, floors kept: rc 1 | FAIL #4749: the reheat estimate covers the tank stepped at the plan's power, a combi store; FAIL #4749: a pump too weak for the reheat, or of no power, starts at the 24 h limit; FAIL #4749: the estimate runs at the planner's level, also where the pump's minimum or the
+0.9 of nameplate, floors kept: rc 1 | FAIL #4749: the reheat estimate covers the tank stepped at the plan's power, a combi store; FAIL #4749: a pump too weak for the reheat, or of no power, starts at the 24 h limit; FAIL #4749: the estimate runs at the planner's level, also where the pump's minimum or the
+min power only: rc 1 | FAIL #4749: the reheat estimate covers the tank stepped at the plan's power, a combi store; FAIL #4749: a pump too weak for the reheat, or of no power, starts at the 24 h limit; FAIL #4749: the estimate runs at the planner's level, also where the pump's minimum or the
+heat guard off: rc 1 | FAIL #4749: a store at 46 C still needs a reheat for a 45 C tap behind an exchanger, and n
+COP floor dropped: rc 1 | FAIL #4749: a COP under 1 is estimated as 1, the resistive heat
+24 h limit dropped: rc 1 | FAIL #4749: a pump too weak for the reheat, or of no power, starts at the 24 h limit
+return deleted: rc 1 | TypeError: '<=' not supported between instances of 'float' and 'NoneType'
+heating part's share dropped: rc 1 | FAIL #4749: the reheat estimate covers the tank stepped at the plan's power, a combi store; FAIL #4749: a store at 46 C still needs a reheat for a 45 C tap behind an exchanger, and n
+hold's and -> or: rc 1 | FAIL null control: a warm tank starts none at either of two updates, and a return moved or
+start <= -> <: rc 1 | FAIL #4749: the reheat starts at its estimate and the margin before the return, not a minu
