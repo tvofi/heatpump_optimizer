@@ -1,0 +1,103 @@
+7d052d813c	agree	thermal_model.py:1426	return self.electric_counter if self.heat_counter else self.measured_power	the electric counter is only a COP divisor beside a heat counter; otherwise only published (coordinator.py:5513)
+a60d456ec3	nocode	-	-	description of the meter; selector only filters energy-class sensors (config_flow.py:1685)
+68cb719b38	agree	flow_meter.py:169	if cfg.get(const.CONF_HEAT_ENERGY_ENTITY):	heat counter silences thermal and flow paths; counted as spans of at most about 1.5 h (heat_energy.py:694)
+a57d7063cd	agree	thermal_model.py:1426	return self.electric_counter if self.heat_counter else self.measured_power	COP divides span heat by the energy counter; replay uses span heat (heat_energy.py:848)
+91326792a6	contradict	heat_energy.py:366	and tank_rise_k is not None and tank_rise_k > unplanned_charge_rise_k(capacity_kwh_per_c)	without a mode reading, an unplanned tank charge with no tank thermometer (or a small rise) is read as space heating
+75a4a8a347	nocode	-	-	description of what the sensor is
+d6d96afd0c	agree	coordinator.py:3560	.heat_pump_power_entity:	without the power entity the commanded draw is the only electrical figure
+20a892c82c	agree	coordinator.py:7074	actual_cost=interval_cost(pending, parts, drawn, elapsed),	metered draw gives actual cost; external_heat.py:198 uses measured power; COP learner needs it
+5895b455ec	agree	const.py:220	POWER_UNIT_TO_KW: Final = {	W and kW (also MW, mW) convert
+e39c7b81d0	agree	flow_meter.py:172	heat = reader.read_power_kw(const.CONF_THERMAL_POWER_ENTITY)	read as power in W or kW
+eb00ab86d7	agree	thermal_learning.py:1132	self._fold_capacity(float(observed_cop), heat_kw)	measured COP, capacity curve (flag on) and replay (thermal_learning.py:1448) take the heat reading
+f887c0961c	agree	flow_meter.py:171	if cfg.get(const.CONF_THERMAL_POWER_ENTITY):	thermal branch returns before flow path, so flow sensor unused when set
+e085219a5b	agree	thermal_model.py:1582	return const.ESTIMATE_ID_MARK in str(entity_id or "").lower()	auto source classifies by id mark; meter source forced by const.py:1436 METER_SOURCE_METER
+4af9b25f4b	contradict	thermal_model.py:1444	(self.cop_sensor or self.measured_heat and self.cop_electric())	a non-estimated COP sensor alone is a measured COP (cop_measured 1443-1447), not only metered heat over metered power
+edfaa9ca06	agree	thermal_model.py:1582	return const.ESTIMATE_ID_MARK in str(entity_id or "").lower()	auto reads "estimat" substring (const.py:1439 ESTIMATE_ID_MARK) as estimate
+8ba17c7f84	agree	thermal_model.py:1514	heat_est_raw = _estimated(cfg.get(const.CONF_THERMAL_POWER_SOURCE	thermal power source classified by same _estimated id-mark rule
+8cd51944f2	agree	thermal_model.py:1445	and not self.cop_estimated	an estimated thermal figure never counts as measured COP; with a COP sensor the sensor is the figure (thermal_learning.py:1101)
+96d56a1065	agree	flow_meter.py:171	if cfg.get(const.CONF_THERMAL_POWER_ENTITY):	precedence heat counter, thermal power, flow matches; the rest is instruction
+63a0bc1be0	agree	thermal_model.py:1446	and (self.cop_sees_dhw or not dhw)	hot-water interval not measured unless cop_sees_dhw; default off via heat_sees_dhw (thermal_model.py:1548)
+fc53a151cd	nocode	-	-	example helper description
+51d5205a91	nocode	-	-	instruction on sensor type
+e379d43a61	agree	thermal_learning.py:1101	if (measured := install.cop_sample(observed_cop if install.cop_sensor else heat_kw	COP sensor answers alone when set; range 0.5-10 at flow_meter.py:51,120
+571d63046f	agree	flow_meter.py:103	if changed and saved.get(keys[0]) and not any(map(saved.get, keys[1:])):	save refused when COP entity set without power or heat counter (returns cop_entity_needs_power, flow_meter.py:104)
+76be0111ef	agree	thermal_model.py:1517	return _estimated(cfg.get(const.CONF_COP_SOURCE	COP source classified meter or estimate by same rule
+ce842a7d51	agree	thermal_learning.py:1114	self._apply_cop_scale(cop_scale_step(	estimate trains the scale; measured gate excludes cop_estimated (thermal_model.py:1445)
+6cd0ab699d	agree	thermal_model.py:1548	cop_sees_dhw=bool(cfg.get(const.CONF_COP_SEES_DHW, heat_sees_dhw))	COP sensor hot-water coverage read from its own key when COP entity set
+1cb7567834	agree	thermal_model.py:1548	cop_sees_dhw=bool(cfg.get(const.CONF_COP_SEES_DHW, heat_sees_dhw))	absent key falls back to heat_sees_dhw
+4967593a57	nocode	-	-	description of meter reading
+a303a64949	agree	coordinator.py:6174	CONF_HOUSE_POWER_ENTITY if house else CONF_POWER_ENTITY	peak guard reads house power, else only the pump
+ac29d9663d	nocode	const.py:1406	CONF_COMPRESSOR_FREQ_ENTITY: Final = "compressor_freq_entity"	key exists; integration examples are description
+7721859a60	agree	thermal_model.py:1531	freq_ctrl = freq_entity and cfg.get(const.CONF_FREQ_CONTROL_MODE	observe unless control mode; learned map bucketing at freq_control.py:217
+bfc87794d8	nocode	const.py:1411	CONF_COMPRESSOR_FREQ_SENSOR: Final = "compressor_freq_sensor"	key exists; "actual frequency" is a hardware claim
+2ff237d7dc	agree	freq_control.py:182	entity_id=sensor_id or number_id)	without the sensor the number echo is what watchdog and map read
+9a18327761	nocode	-	-	hardware condition
+77d2a1693c	agree	thermal_model.py:1531	freq_ctrl = freq_entity and cfg.get(const.CONF_FREQ_CONTROL_MODE	control requires number entity; sensor alone sets frequency flag for observe
+302d53e719	agree	thermal_model.py:1531	freq_ctrl = freq_entity and cfg.get(const.CONF_FREQ_CONTROL_MODE	"frequency" write enabled only when freq_ctrl; observe mode has no write
+d84cda5e78	agree	coordinator.py:7744	target = on_entity_grid(self.hass, entity_id, float(np.clip(target, hz_min, hz_max)))	300 s gap (freq_control.py:69), 3 ticks; ticks count only while planned running and reading at or above range minimum (coordinator.py:7699)
+2c23d0ac43	agree	thermal_model.py:1531	freq_ctrl = freq_entity and cfg.get(const.CONF_FREQ_CONTROL_MODE	control flag requires freq_entity
+d5a4c06268	agree	freq_control.py:179	hz_min = hz_min if lo is None else lo	option range stands only where the number publishes no min/max
+1463a3d5f7	agree	freq_control.py:217	decile = int(np.clip((hz - hz_min) / span * FREQ_DECILES, 0, FREQ_DECILES - 1))	map divided across hz_min to hz_max span
+fd300b2444	agree	const.py:1467	DEFAULT_COMPRESSOR_FREQ_MAX_HZ: Final = 120.0	top default 120 Hz
+5227aaddd2	agree	freq_control.py:180	hz_max = hz_max if hi is None else hi	entity max replaces the option
+0c66918ad2	agree	flow_meter.py:88	if changed and saved.get(flow) and not all(map(saved.get, probes)):	needs both pump probes; all four units are in const.py:239-247
+05396e57e3	agree	flow_meter.py:73	if sees_dhw or duty == SPACE:	space-side meter records no hot-water run; covers-hot-water flag allows the other placement
+6cf4ab1de9	agree	flow_meter.py:169	if cfg.get(const.CONF_HEAT_ENERGY_ENTITY):	heat counter and thermal power both return before flow path (flow_meter.py:171)
+28c83512c9	nocode	const.py:1419	CONF_HOUSE_FLOW_METER_ENTITY: Final = "house_flow_meter_entity"	key exists; placement is description
+6add90f7e6	contradict	valve_store.py:687	if not mixing_valve.is_throttling(p.mixing_valve_mode) or zone_bypasses_valve(p):	metered house heat replaces modelled delivery only behind a throttling mixing valve; on unvalved layouts it is ignored
+3ce02c665d	agree	flow_meter.py:206	if cooling or not all(cfg.get(k) for k in HOUSE_HEAT_KEYS):	house flow, supply and return all required; None otherwise
+d0020c721d	nocode	const.py:1420	CONF_HOUSE_SUPPLY_TEMP_ENTITY: Final = "house_supply_temp_entity"	key exists; placement is description
+6ebc0787d1	agree	flow_meter.py:262	return {k: v for k, v in page.items() if k not in probes or not v}	probe values dropped without a house flow sensor; pre-fill at flow_meter.py:219-234
+7ee3c04ceb	nocode	const.py:1421	CONF_HOUSE_RETURN_TEMP_ENTITY: Final = "house_return_temp_entity"	key exists; description
+3b3c42eae8	nocode	-	-	description
+96d94d6604	agree	rooms.py:178	"spread": None if summary is None else round(summary.spread_c, 2),	mean and spread published (quorum of half required)
+86a5a4c731	agree	rooms.py:354	raw_c = min(max(worst[0] - (target_c - house_c), 0.0), ROOM_LIFT_CAP_C)	positive shortfall below own target raises lift, capped at 1 C
+41fa6dc295	agree	rooms.py:347	else "no_rooms" if not readings	no readings gates lift off
+4339ee901b	agree	rooms.py:41	ROOMS_MAX = 32	cap 32; config_flow.py:2674 refuses more
+332207f10f	agree	inputs.py:1491	_scaled(QUIET_STORE_MAX_AGE_MINUTES, reader.scale), entity_id, record=False)	record=False keeps it out of input health; problem rooms excluded at rooms.py:82
+7423b37803	agree	rooms.py:354	raw_c = min(max(worst[0] - (target_c - house_c), 0.0), ROOM_LIFT_CAP_C)	cap 1 C, heat/auto only (rooms.py:224), clipped to comfort band and ramp (rooms.py:421-422)
+29172d5048	agree	rooms.py:291	and r.hvac_mode in TARGET_COUNTS_IN	only heat/auto targets count for the lift
+ec3d752f5b	agree	rooms.py:280	"away": away, "manual_pin": manual_pin, "two_zone": two_zone,	economy, window, away, pin, two floors gate; holiday at rooms.py:346
+4cdebbcf0a	agree	sensor.py:799	for key in ("coldest_entity", "warmest_entity", "lift")	lift size and room are sensor attributes
+13a35aa6d3	nocode	-	-	description
+7da6843c92	nocode	-	-	instruction
+9852259204	agree	supply_hold.py:287	utc_elapsed_seconds(now, last) < RETRY_MINUTES * 60.0)	writes the heating counterpart of the live cooling mode at most every 5 min
+3091842411	agree	supply_hold.py:278	if not cfg.no_cooling_circuit or inp.mode == MODE_OFF or inp.entry_released or not live.cooling:	optimizer off and release return False; fault hold (287) and sensor-domain (286) also refuse
+33026f2fd8	contradict	supply_hold.py:241	elif mode is not None and asks_heat and not held.cooling_asked:	the repair is raised only once heat is asked for; an idle cooling mode raises none
+675e654157	agree	pump_arbiter.py:1722	if mode == DUTY_OFF:	arbiter returns before any write; cooling return is supply_hold.py:278
+3685722a3b	agree	arbiter_record.py:49	return 24 * 60 // PLAN_STEP_MINUTES	96 rows of 15 min; observe returns before commands (pump_arbiter.py:1756); in diagnostics_view
+e25108026e	agree	coordinator.py:5298	await pump_arbiter.write_supply(self, switch_entity, value, reason)	switch write does not depend on duty mode
+b3966f3f60	contradict	duty_legs.py:113	first = "space" if stops[0] and not stops[1] else "dhw"	(1) a both step can be heating first once learned; (2) for a Return set-point the not-in-charge target is 35 or curve minus 5 K (pump_arbiter.py:809,415)
+f0e68eeb4b	agree	pump_arbiter.py:1704	return DHW_GATE_C if tank is None else min(DHW_GATE_C, tank + hysteresis)	other duty lowered (1136-1139); indoor 5, flow gate, all bounded to entity minimum
+dd039b4a9c	contradict	pump_arbiter.py:1398	and not manual_plan.space_held(inp.mode, inp.action) and _below_plan	minor: also no cap while a Comfort/Boost manual pin holds space off, even with the room below plan
+45e0caec97	contradict	pump_arbiter.py:1059	if held.active(boost.CHANNEL_SPACE, now) or held.active(boost.CHANNEL_DHW, now):	a boost or Boost mode turns the switch off inside a silent window
+fcaf9a1e69	contradict	pump_arbiter.py:1120	if cooling_mode(inp):	changing the mode to cooling by hand is not written back (also nothing written during a fault hold or switch off)
+a29db0b181	agree	pump_arbiter.py:1458	held.retry[slot] = utc_shift(now, timedelta(minutes=RETRY_MINUTES))	warning and repair, resend after 5 min (line 271)
+a0f44d93ba	agree	duty_legs.py:240	sandwich = two & (space_run < heat_min)	short heating between hot-water legs becomes hot water; arbiter keeps heating at duty_switch.py:787
+f1281b2c6e	nocode	-	-	install-behaviour claim
+cb3ea0cb7a	agree	duty_legs.py:229	if not (heat_min > 0 or dhw_min > 0):	0 disables the minimum
+a4951f35d8	agree	duty_legs.py:242	lengthen = short & ~whole	short hot-water run lengthened (or takes the whole step)
+6185f3acfe	agree	inputs.py:622	return delta_k if 0.0 <= delta_k <= TEMPERATURE_DELTA_MAX_K else None	0-20 K (line 603), unit scale without offset
+1f69b4af15	agree	thermal_model.py:1900	return lift if hysteresis is None else max(lift, hysteresis)	floor lift never below the read hysteresis (heating ceiling still caps)
+bd7b5cdf41	nocode	-	-	template-sensor advice
+dced045b1b	agree	thermal_model.py:1900	return lift if hysteresis is None else max(lift, hysteresis)	empty or unreadable gives None (inputs.py:619), so configured lift
+daa2324b4a	agree	thermal_model.py:1945	return target - hysteresis	start = target minus hysteresis; 0-20 K and F scaling at inputs.py:606-622
+50231b4c28	agree	dhw_start.py:69	ok: np.ndarray = np.asarray(temps, dtype=float)[: on.size] < start_below[: on.size]	warmer steps unstartable, running charge kept, cycle own target (line 48); duty_ledger.py:214
+0a9b58ab8b	agree	setpoint_check.py:137	bool(params.dhw_enabled) and start is not None and floor > start,	repair when minimum exceeds start temperature
+b9a54ee493	agree	thermal_model.py:1943	if target is None or hysteresis is None or hysteresis <= 0.0:	no start condition
+9c82689244	agree	fault_log.py:202	return ("text", members[:FAULT_TEXT_ENTITIES_MAX])	up to 4, comma lists split (code_text)
+c2e94851fd	agree	fault_log.py:110	if len(log.episodes) > EPISODES_MAX:	200 episodes, in diagnostics_view with code, start, end
+dd93311387	contradict	fault_log.py:59	{"ok", "none", "normal", "no fault", ""} | BOOL_FALSE | AMBIGUOUS_ACTIVITY_TOKENS	also not recorded: none, no fault, off/false/no/0, and heating/running/active (inputs.py:1081), which are not idle words
+fe493bcff7	agree	fault_hold.py:49	FAULT_HOLD_AFTER = timedelta(minutes=10)	consulted by mode, set-point, frequency (coordinator.py:7736), curve (heat_curve.py:355) writers; off turned into leave (gate)
+1a38cccff8	agree	fault_hold.py:49	FAULT_HOLD_AFTER = timedelta(minutes=10)	faults shorter than 10 min do not reach the hold
+a3cb48ce92	agree	fault_hold.py:49	FAULT_HOLD_AFTER = timedelta(minutes=10)	any flag that stays on 10 min holds, whatever its cause; toggle clears the latch
+b42ff630cd	nocode	const.py:181	CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: Final = "heat_pump_backup_heater_entity"	key exists; description
+ff0912075d	agree	pump_signals.py:208	return self.resistive_heat or self.capacity_limited is True	distorted draw blocks the COP fold
+46ea24d947	agree	coordinator.py:3585	return max(0.0, drawn[0] - dhw_share) + drawn[1] / self._thermal_model.compute_cop(	element heat is split off and fed to the house sample at COP 1
+f28da8f207	nocode	-	-	advice on when useful
+4f3944b7b8	agree	pump_mode.py:277	("idle", ("idle", "no_request", "standby")),	vocabulary covers the four states
+405c9b4020	nocode	-	-	advice
+30e4b0aee6	agree	duty_switch.py:787	keep = rule.dhw_min if current == "dhw"	observed charge kept for dhw_min, released when sensor reads another duty (line 809)
+1f1720f09c	nocode	const.py:182	CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY: Final = "heat_pump_dhw_booster_entity"	key exists; description
+e5f65bfdc3	agree	coordinator.py:6530	return 2.0 if recent >= 3 else 0.0	rising edges recorded (line 6441); 3 in 14 days add 2 C readiness when option on
+4739e16e85	nocode	-	-	description of the sensor

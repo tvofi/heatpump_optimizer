@@ -1,0 +1,30 @@
+{"u": "dev/programme/RULINGS.md#6cfa96e10f", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#4a92f58f43", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#d50a9c7bc3", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#02134d9f38", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#d9658ff9f8", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#288566a28b", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#65062974fe", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#5112298b52", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#c9dc3ba8a5", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#f06a47d51f", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#9aba3961ca", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#6b39bb00f2", "k": "claim", "cmd": "grep -n '^  gate:' .github/workflows/ci.yml; grep -n -A2 'gate_required' tools/policy/fixtures/required-contexts.json", "want": "gate:.*gate_required", "v": "true", "why": ""}
+{"u": "dev/programme/RULINGS.md#fa2e21b2ab", "k": "claim", "cmd": "grep -n 'PUSH_REPORT_ONLY' tools/ci/gate.py", "want": "PUSH_REPORT_ONLY = .*ci-ratchet", "v": "true", "why": ""}
+{"u": "dev/programme/RULINGS.md#b10ac10e11", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#56c6100e1a", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#746496e1be", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#979c29e498", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#a8abf3d5d8", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#71a98f6caf", "k": "claim", "cmd": "PYTHONPATH=tests/hastub python3 -c \"import sys;sys.path[:0]=['tests','custom_components'];import stress;print('N',len(stress.sweep_combinations()))\"", "want": "N 55", "v": "true", "why": ""}
+{"u": "dev/programme/RULINGS.md#d9d0aaa1ad", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#aca484b0ce", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#f25f5db6d4", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#f9ddb5c34f", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#4659478944", "k": "claim", "cmd": "grep -c '' dev/archive/rulings-spent-2026-12.md; grep -o '2026-1[12]-[0-9][0-9]' dev/archive/rulings-spent-2026-12.md | sort | tail -1", "want": "^[1-9].*2026-12-2[0-6]", "v": "true", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#6be5d20c63", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#21a2d6a106", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#3d1abe4655", "k": "claim", "cmd": "ls .cursor/rules | wc -l", "want": "^[1-9]", "v": "true", "why": ""}
+{"u": "dev/programme/RULINGS.md#492cf939d9", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#118a9a066f", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}
+{"u": "dev/programme/RULINGS.md#b64138cd9e", "k": "claim", "v": "unverifiable", "why": "the words and circumstances of an owner ruling; nothing in the tree decides them", "ext": 1}

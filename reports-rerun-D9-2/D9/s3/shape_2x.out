@@ -1,0 +1,22 @@
+RESULT scenarios=55 count
+RESULT sampled[zones]=0 count
+RESULT sampled[valve_hold]=0 count
+RESULT sampled[dhw_wood_coil]=0 count
+RESULT plant[winter/coil] does not have shape dhw_wood_coil
+RESULT sampled[two_zone]=31 count
+RESULT work[zones | winter/zones/space]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=3203->6389
+RESULT work[zones | winter/zones/dhw]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=4291->8652
+RESULT work[zones | shoulder/zones/space]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=1214->2512
+RESULT work[zones | shoulder/zones/dhw]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=1329->2678
+RESULT work[zones | flat/zones/dhw]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=4550->8996
+RESULT flags[zones]=0 count
+RESULT work[valve_hold | winter/hold]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=440->830
+RESULT work[valve_hold | shoulder/hold]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=1654->3318
+RESULT flags[valve_hold]=0 count
+RESULT flags[dhw_wood_coil]=0 count
+RESULT work[two_zone | winter/start-price]=2.000 ratio evals=2.000 flag_if_sampled=1 cpu_ms=2266->4559
+RESULT flags[two_zone]=4 count
+RESULT thread_factor=1.0002
+RESULT load1=3.52
+RESULT swapins=0 count
+wall 38 s

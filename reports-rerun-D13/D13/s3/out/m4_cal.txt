@@ -1,0 +1,81 @@
+readings=1 allowance_left=12459 22:34:09
+push-event runs on main returned: 655  span 2026-12-11T00:06:13Z .. 2026-12-19T13:58:35Z
+distinct main heads with a push-event run in window: 151
+heads whose latest run of a workflow failed, by workflow: {'ci.yml': 4}
+Governance failures, failing job (4 failed runs read): {'instrument-self-tests': 1}
+  ci.yml      red episodes=2 median=20.48 h max=20.48 h still_open=False
+  dependency-graph.yml red episodes=0 still_open=False
+  main-cancel.yml red episodes=0 still_open=False
+  merge-main.yml red episodes=0 still_open=False
+  nightly.yml red episodes=0 still_open=False
+version tags in window: 22 ['v10.4.1', 'v10.4.2', 'v10.4.3', 'v10.4.4', 'v10.4.5', 'v10.4.6', 'v10.4.7', 'v10.4.8', 'v10.4.9', 'v10.4.10', 'v10.4.11', 'v10.4.12', 'v10.4.13', 'v10.4.14', 'v10.4.15', 'v10.4.16', 'v10.4.17', 'v10.4.18', 'v10.4.19', 'v10.4.20', 'v10.4.21', 'v10.4.22']
+
+RESULT window_start=2026-12-12T14:15:42Z
+RESULT window_end=2026-12-19T14:15:42Z
+RESULT window_days=7.0 d
+RESULT releases_in_window=22
+RESULT releases_per_day=3.14 releases/day
+RESULT lead_time_median_h=2.99 h
+RESULT lead_time_p90_h=14.03 h
+RESULT lead_time_n=115
+RESULT unreleased_merges_at_baseline=0
+RESULT window_cut=false
+RESULT main_heads=151
+RESULT cfr_any=0.026
+RESULT cfr_ci=0.026
+RESULT cfr_tests=0.02
+RESULT cfr_governance=0.007
+RESULT ttr_median_h_ci.yml=20.48 h
+RESULT ttr_max_h_ci.yml=20.48 h
+RESULT governance_failing_job_record=0
+RESULT governance_failing_job_runs=4
+
+D13 window dc0facbae733e874449a7733d8f349964c8c68a0..20d2f3a9e5: 116 window merges; exclusion list ['record']
+  failing AT THE MERGE COMMIT: {'tests / mutation': 3, 'tests / fast (3.14, 4/4)': 4, 'gate': 3, 'governance / instrument-self-tests': 1, 'tests / fast (3.14, 3/4)': 3, 'tests / fast (3.14, 2/4)': 1, 'tests / closures': 1, 'tests / ci-ratchet': 1}
+  failing AT THE PR HEAD:      {'tests / nightly-status': 66, 'tests / mutation': 4, 'tests / coverage-ratchet': 5, 'tests / nightly-ha (stable)': 7, 'tests / nightly-ha (floor)': 7, 'gate': 15, 'governance / env-matrix': 1, 'governance / policy-docs': 4, 'CodeQL': 2, 'tests / mutation-autofix': 1, 'pr-contract / pr-contract': 5, 'tests / replay': 13, 'tests / closures': 4}
+RESULT d13_window_merges=116
+RESULT d13_window_cut=false
+RESULT d13_window=dc0facbae733e874449a7733d8f349964c8c68a0..20d2f3a9e5
+RESULT cfr_exclusions=["record"]
+RESULT cfr_merge_keyed=0.4
+RESULT cfr_head_keyed=0.681
+RESULT cfr_merge_unexcluded=0.4
+RESULT cfr_head_unexcluded=0.681
+RESULT cfr_merge_unmeasured=81
+RESULT cfr_merge_unexcluded_unmeasured=81
+RESULT cfr_head_unmeasured=0
+RESULT cfr_head_diff_dependent=0.293
+RESULT cfr_exclusions_unmatched=[]
+RESULT cfr_by_name={"CodeQL":[0.0,0.017],"gate":[0.086,0.129],"governance / env-matrix":[0.0,0.009],"governance / instrument-self-tests":[0.029,0.0],"governance / policy-docs":[0.0,0.034],"pr-contract / pr-contract":[0.0,0.043],"tests / ci-ratchet":[0.029,0.0],"tests / closures":[0.029,0.034],"tests / coverage-ratchet":[0.0,0.043],"tests / fast (3.14, 2/4)":[0.029,0.0],"tests / fast (3.14, 3/4)":[0.086,0.0],"tests / fast (3.14, 4/4)":[0.114,0.0],"tests / mutation":[0.086,0.034],"tests / mutation-autofix":[0.0,0.009],"tests / nightly-ha (floor)":[0.0,0.06],"tests / nightly-ha (stable)":[0.0,0.06],"tests / nightly-status":[0.0,0.569],"tests / replay":[0.0,0.112]}
+  per name 'CodeQL': merge_keyed=0.0 head_keyed=0.017
+  per name 'gate': merge_keyed=0.086 head_keyed=0.129
+  per name 'governance / env-matrix': merge_keyed=0.0 head_keyed=0.009
+  per name 'governance / instrument-self-tests': merge_keyed=0.029 head_keyed=0.0
+  per name 'governance / policy-docs': merge_keyed=0.0 head_keyed=0.034
+  per name 'pr-contract / pr-contract': merge_keyed=0.0 head_keyed=0.043
+  per name 'tests / ci-ratchet': merge_keyed=0.029 head_keyed=0.0
+  per name 'tests / closures': merge_keyed=0.029 head_keyed=0.034
+  per name 'tests / coverage-ratchet': merge_keyed=0.0 head_keyed=0.043
+  per name 'tests / fast (3.14, 2/4)': merge_keyed=0.029 head_keyed=0.0
+  per name 'tests / fast (3.14, 3/4)': merge_keyed=0.086 head_keyed=0.0
+  per name 'tests / fast (3.14, 4/4)': merge_keyed=0.114 head_keyed=0.0
+  per name 'tests / mutation': merge_keyed=0.086 head_keyed=0.034
+  per name 'tests / mutation-autofix': merge_keyed=0.0 head_keyed=0.009
+  per name 'tests / nightly-ha (floor)': merge_keyed=0.0 head_keyed=0.06
+  per name 'tests / nightly-ha (stable)': merge_keyed=0.0 head_keyed=0.06
+  per name 'tests / nightly-status': merge_keyed=0.0 head_keyed=0.569
+  per name 'tests / replay': merge_keyed=0.0 head_keyed=0.112
+RESULT api_failures=0
+RESULT cache_dir=/root/work/d13s3-cache
+RESULT baseline_sha=7dd68dd327fe3dbfb09f3bd0fe38910c58877697
+dora_keys exit 0
+gate conclusion x state (unexcluded call first): Counter({('cancelled', 'unmeasured'): 80, ('success', 'passed'): 21, ('cancelled', 'failed'): 10, ('failure', 'failed'): 3, (None, 'unmeasured'): 1, ('success', 'failed'): 1})
+== reverts ==
+RESULT commits_in_window=2139
+RESULT revert_commits_named=3
+  09de1f2632 merged by #4240 reverted by [('17c63a7252', 'Revert "optimality: pin the guess-energy 0.35x start as two-zone only"')] in #4240 same pull request
+  35261b6371 merged by #4240 reverted by [('d08f5178fb', 'Revert "test: the DHW path\'s thermostat 0.20x seed is a two-zone start only (#4240 review)"')] in #4240 same pull request
+  865bac0a61 merged by #4240 reverted by [('9dbd9e8f3b', 'Revert "fix: gate the DHW path\'s thermostat 0.20x seed to two zones (#4240 review)"')] in #4240 same pull request
+  merged Revert pull requests: []
+RESULT merges_failed_by_revert=0
+RESULT merged_revert_prs=0

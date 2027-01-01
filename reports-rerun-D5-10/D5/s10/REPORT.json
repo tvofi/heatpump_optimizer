@@ -1,0 +1,3582 @@
+{
+ "dimension": "D5",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D5/s10/REPORT.md",
+ "exposure": "Read: the task list of known open findings, COMMON.md, D5.md, D5-criteria.md, dev/audit/README.md. Comments cite earlier finding ids; none was looked up. No GitHub. Helper agents read the units beside the code and proposed verdicts; the seat ruled on every proposed contradiction and ran every harness.",
+ "coverage": [
+  {
+   "step": "D5.M1",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --seat D5-s10 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C2",
+     "state": "not_reached"
+    },
+    {
+     "item": "C353",
+     "state": "not_reached"
+    },
+    {
+     "item": "C361",
+     "state": "not_reached"
+    },
+    {
+     "item": "C370",
+     "state": "not_reached"
+    },
+    {
+     "item": "C372",
+     "state": "not_reached"
+    },
+    {
+     "item": "C381",
+     "state": "not_reached"
+    },
+    {
+     "item": "C383",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "The seat holds no document: the command prints 0 rows (for D5-s1 it prints 495, so the command works). Redispatched items name docs/ or other seats' cells."
+  },
+  {
+   "step": "D5.M2",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --seat D5-s10 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C384",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "The seat holds no document: the command prints 0 rows (for D5-s1 it prints 495, so the command works). Redispatched items name docs/ or other seats' cells."
+  },
+  {
+   "step": "D5.M3",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D5-s10 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 8129,
+   "examined": 8129,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C3",
+     "state": "not_reached"
+    },
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "not_reached"
+    },
+    {
+     "item": "C354",
+     "state": "not_reached"
+    },
+    {
+     "item": "C362",
+     "state": "not_reached"
+    },
+    {
+     "item": "C371",
+     "state": "not_reached"
+    },
+    {
+     "item": "C373",
+     "state": "not_reached"
+    },
+    {
+     "item": "C382",
+     "state": "not_reached"
+    },
+    {
+     "item": "C385",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "ledger_m3.tsv, text_ledger.py check --dim D6 --plant exit 0: 8129 rows, 0 unrowed. Strings of 14 words or more were read beside the code; the shorter ones had the path and length check only."
+  },
+  {
+   "step": "D5.M4",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 --seat D5-s10 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 4403,
+   "examined": 4403,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "not_reached"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "not_reached"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    },
+    {
+     "item": "C92",
+     "state": "not_reached"
+    },
+    {
+     "item": "C93",
+     "state": "not_reached"
+    },
+    {
+     "item": "C94",
+     "state": "not_reached"
+    },
+    {
+     "item": "C95",
+     "state": "not_reached"
+    },
+    {
+     "item": "C96",
+     "state": "not_reached"
+    },
+    {
+     "item": "C97",
+     "state": "not_reached"
+    },
+    {
+     "item": "C98",
+     "state": "not_reached"
+    },
+    {
+     "item": "C99",
+     "state": "not_reached"
+    },
+    {
+     "item": "C100",
+     "state": "not_reached"
+    },
+    {
+     "item": "C101",
+     "state": "not_reached"
+    },
+    {
+     "item": "C102",
+     "state": "not_reached"
+    },
+    {
+     "item": "C103",
+     "state": "not_reached"
+    },
+    {
+     "item": "C104",
+     "state": "not_reached"
+    },
+    {
+     "item": "C105",
+     "state": "not_reached"
+    },
+    {
+     "item": "C106",
+     "state": "not_reached"
+    },
+    {
+     "item": "C107",
+     "state": "not_reached"
+    },
+    {
+     "item": "C108",
+     "state": "not_reached"
+    },
+    {
+     "item": "C109",
+     "state": "not_reached"
+    },
+    {
+     "item": "C110",
+     "state": "not_reached"
+    },
+    {
+     "item": "C111",
+     "state": "not_reached"
+    },
+    {
+     "item": "C112",
+     "state": "not_reached"
+    },
+    {
+     "item": "C113",
+     "state": "not_reached"
+    },
+    {
+     "item": "C114",
+     "state": "not_reached"
+    },
+    {
+     "item": "C115",
+     "state": "not_reached"
+    },
+    {
+     "item": "C116",
+     "state": "not_reached"
+    },
+    {
+     "item": "C117",
+     "state": "not_reached"
+    },
+    {
+     "item": "C118",
+     "state": "not_reached"
+    },
+    {
+     "item": "C119",
+     "state": "not_reached"
+    },
+    {
+     "item": "C120",
+     "state": "not_reached"
+    },
+    {
+     "item": "C121",
+     "state": "not_reached"
+    },
+    {
+     "item": "C122",
+     "state": "not_reached"
+    },
+    {
+     "item": "C123",
+     "state": "not_reached"
+    },
+    {
+     "item": "C124",
+     "state": "not_reached"
+    },
+    {
+     "item": "C125",
+     "state": "not_reached"
+    },
+    {
+     "item": "C126",
+     "state": "not_reached"
+    },
+    {
+     "item": "C127",
+     "state": "not_reached"
+    },
+    {
+     "item": "C128",
+     "state": "not_reached"
+    },
+    {
+     "item": "C129",
+     "state": "not_reached"
+    },
+    {
+     "item": "C130",
+     "state": "not_reached"
+    },
+    {
+     "item": "C131",
+     "state": "not_reached"
+    },
+    {
+     "item": "C132",
+     "state": "not_reached"
+    },
+    {
+     "item": "C133",
+     "state": "not_reached"
+    },
+    {
+     "item": "C134",
+     "state": "not_reached"
+    },
+    {
+     "item": "C135",
+     "state": "not_reached"
+    },
+    {
+     "item": "C136",
+     "state": "not_reached"
+    },
+    {
+     "item": "C137",
+     "state": "not_reached"
+    },
+    {
+     "item": "C138",
+     "state": "not_reached"
+    },
+    {
+     "item": "C139",
+     "state": "not_reached"
+    },
+    {
+     "item": "C140",
+     "state": "not_reached"
+    },
+    {
+     "item": "C141",
+     "state": "not_reached"
+    },
+    {
+     "item": "C142",
+     "state": "not_reached"
+    },
+    {
+     "item": "C143",
+     "state": "not_reached"
+    },
+    {
+     "item": "C144",
+     "state": "not_reached"
+    },
+    {
+     "item": "C145",
+     "state": "not_reached"
+    },
+    {
+     "item": "C146",
+     "state": "not_reached"
+    },
+    {
+     "item": "C147",
+     "state": "not_reached"
+    },
+    {
+     "item": "C148",
+     "state": "not_reached"
+    },
+    {
+     "item": "C149",
+     "state": "not_reached"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    },
+    {
+     "item": "C151",
+     "state": "not_reached"
+    },
+    {
+     "item": "C152",
+     "state": "not_reached"
+    },
+    {
+     "item": "C153",
+     "state": "not_reached"
+    },
+    {
+     "item": "C154",
+     "state": "not_reached"
+    },
+    {
+     "item": "C155",
+     "state": "not_reached"
+    },
+    {
+     "item": "C156",
+     "state": "not_reached"
+    },
+    {
+     "item": "C157",
+     "state": "not_reached"
+    },
+    {
+     "item": "C158",
+     "state": "not_reached"
+    },
+    {
+     "item": "C159",
+     "state": "not_reached"
+    },
+    {
+     "item": "C160",
+     "state": "not_reached"
+    },
+    {
+     "item": "C161",
+     "state": "not_reached"
+    },
+    {
+     "item": "C162",
+     "state": "not_reached"
+    },
+    {
+     "item": "C163",
+     "state": "not_reached"
+    },
+    {
+     "item": "C164",
+     "state": "not_reached"
+    },
+    {
+     "item": "C165",
+     "state": "not_reached"
+    },
+    {
+     "item": "C166",
+     "state": "not_reached"
+    },
+    {
+     "item": "C167",
+     "state": "not_reached"
+    },
+    {
+     "item": "C168",
+     "state": "not_reached"
+    },
+    {
+     "item": "C169",
+     "state": "not_reached"
+    },
+    {
+     "item": "C170",
+     "state": "not_reached"
+    },
+    {
+     "item": "C171",
+     "state": "not_reached"
+    },
+    {
+     "item": "C172",
+     "state": "not_reached"
+    },
+    {
+     "item": "C173",
+     "state": "not_reached"
+    },
+    {
+     "item": "C174",
+     "state": "not_reached"
+    },
+    {
+     "item": "C175",
+     "state": "not_reached"
+    },
+    {
+     "item": "C176",
+     "state": "not_reached"
+    },
+    {
+     "item": "C177",
+     "state": "not_reached"
+    },
+    {
+     "item": "C178",
+     "state": "not_reached"
+    },
+    {
+     "item": "C179",
+     "state": "not_reached"
+    },
+    {
+     "item": "C180",
+     "state": "not_reached"
+    },
+    {
+     "item": "C181",
+     "state": "not_reached"
+    },
+    {
+     "item": "C182",
+     "state": "not_reached"
+    },
+    {
+     "item": "C183",
+     "state": "not_reached"
+    },
+    {
+     "item": "C184",
+     "state": "not_reached"
+    },
+    {
+     "item": "C185",
+     "state": "not_reached"
+    },
+    {
+     "item": "C186",
+     "state": "not_reached"
+    },
+    {
+     "item": "C187",
+     "state": "not_reached"
+    },
+    {
+     "item": "C188",
+     "state": "not_reached"
+    },
+    {
+     "item": "C189",
+     "state": "not_reached"
+    },
+    {
+     "item": "C190",
+     "state": "not_reached"
+    },
+    {
+     "item": "C191",
+     "state": "not_reached"
+    },
+    {
+     "item": "C192",
+     "state": "not_reached"
+    },
+    {
+     "item": "C193",
+     "state": "not_reached"
+    },
+    {
+     "item": "C194",
+     "state": "not_reached"
+    },
+    {
+     "item": "C195",
+     "state": "not_reached"
+    },
+    {
+     "item": "C196",
+     "state": "not_reached"
+    },
+    {
+     "item": "C197",
+     "state": "not_reached"
+    },
+    {
+     "item": "C198",
+     "state": "not_reached"
+    },
+    {
+     "item": "C199",
+     "state": "not_reached"
+    },
+    {
+     "item": "C200",
+     "state": "not_reached"
+    },
+    {
+     "item": "C201",
+     "state": "not_reached"
+    },
+    {
+     "item": "C202",
+     "state": "not_reached"
+    },
+    {
+     "item": "C203",
+     "state": "not_reached"
+    },
+    {
+     "item": "C204",
+     "state": "not_reached"
+    },
+    {
+     "item": "C205",
+     "state": "not_reached"
+    },
+    {
+     "item": "C206",
+     "state": "not_reached"
+    },
+    {
+     "item": "C207",
+     "state": "not_reached"
+    },
+    {
+     "item": "C208",
+     "state": "not_reached"
+    },
+    {
+     "item": "C209",
+     "state": "not_reached"
+    },
+    {
+     "item": "C210",
+     "state": "not_reached"
+    },
+    {
+     "item": "C211",
+     "state": "not_reached"
+    },
+    {
+     "item": "C212",
+     "state": "not_reached"
+    },
+    {
+     "item": "C213",
+     "state": "not_reached"
+    },
+    {
+     "item": "C214",
+     "state": "not_reached"
+    },
+    {
+     "item": "C215",
+     "state": "not_reached"
+    },
+    {
+     "item": "C216",
+     "state": "not_reached"
+    },
+    {
+     "item": "C217",
+     "state": "not_reached"
+    },
+    {
+     "item": "C218",
+     "state": "not_reached"
+    },
+    {
+     "item": "C219",
+     "state": "not_reached"
+    },
+    {
+     "item": "C220",
+     "state": "not_reached"
+    },
+    {
+     "item": "C221",
+     "state": "not_reached"
+    },
+    {
+     "item": "C222",
+     "state": "not_reached"
+    },
+    {
+     "item": "C223",
+     "state": "not_reached"
+    },
+    {
+     "item": "C224",
+     "state": "not_reached"
+    },
+    {
+     "item": "C225",
+     "state": "examined"
+    },
+    {
+     "item": "C226",
+     "state": "examined"
+    },
+    {
+     "item": "C227",
+     "state": "examined"
+    },
+    {
+     "item": "C228",
+     "state": "examined"
+    },
+    {
+     "item": "C229",
+     "state": "not_reached"
+    },
+    {
+     "item": "C230",
+     "state": "examined"
+    },
+    {
+     "item": "C231",
+     "state": "examined"
+    },
+    {
+     "item": "C232",
+     "state": "not_reached"
+    },
+    {
+     "item": "C233",
+     "state": "not_reached"
+    },
+    {
+     "item": "C234",
+     "state": "not_reached"
+    },
+    {
+     "item": "C235",
+     "state": "not_reached"
+    },
+    {
+     "item": "C236",
+     "state": "not_reached"
+    },
+    {
+     "item": "C237",
+     "state": "not_reached"
+    },
+    {
+     "item": "C238",
+     "state": "not_reached"
+    },
+    {
+     "item": "C239",
+     "state": "not_reached"
+    },
+    {
+     "item": "C240",
+     "state": "not_reached"
+    },
+    {
+     "item": "C241",
+     "state": "not_reached"
+    },
+    {
+     "item": "C242",
+     "state": "not_reached"
+    },
+    {
+     "item": "C243",
+     "state": "not_reached"
+    },
+    {
+     "item": "C244",
+     "state": "not_reached"
+    },
+    {
+     "item": "C245",
+     "state": "not_reached"
+    },
+    {
+     "item": "C246",
+     "state": "not_reached"
+    },
+    {
+     "item": "C247",
+     "state": "not_reached"
+    },
+    {
+     "item": "C248",
+     "state": "not_reached"
+    },
+    {
+     "item": "C249",
+     "state": "not_reached"
+    },
+    {
+     "item": "C250",
+     "state": "not_reached"
+    },
+    {
+     "item": "C251",
+     "state": "not_reached"
+    },
+    {
+     "item": "C252",
+     "state": "not_reached"
+    },
+    {
+     "item": "C253",
+     "state": "not_reached"
+    },
+    {
+     "item": "C254",
+     "state": "not_reached"
+    },
+    {
+     "item": "C255",
+     "state": "not_reached"
+    },
+    {
+     "item": "C256",
+     "state": "not_reached"
+    },
+    {
+     "item": "C257",
+     "state": "not_reached"
+    },
+    {
+     "item": "C258",
+     "state": "not_reached"
+    },
+    {
+     "item": "C259",
+     "state": "not_reached"
+    },
+    {
+     "item": "C260",
+     "state": "not_reached"
+    },
+    {
+     "item": "C261",
+     "state": "not_reached"
+    },
+    {
+     "item": "C262",
+     "state": "not_reached"
+    },
+    {
+     "item": "C263",
+     "state": "not_reached"
+    },
+    {
+     "item": "C264",
+     "state": "not_reached"
+    },
+    {
+     "item": "C265",
+     "state": "not_reached"
+    },
+    {
+     "item": "C266",
+     "state": "not_reached"
+    },
+    {
+     "item": "C267",
+     "state": "not_reached"
+    },
+    {
+     "item": "C268",
+     "state": "not_reached"
+    },
+    {
+     "item": "C269",
+     "state": "not_reached"
+    },
+    {
+     "item": "C270",
+     "state": "not_reached"
+    },
+    {
+     "item": "C271",
+     "state": "not_reached"
+    },
+    {
+     "item": "C272",
+     "state": "not_reached"
+    },
+    {
+     "item": "C273",
+     "state": "not_reached"
+    },
+    {
+     "item": "C274",
+     "state": "not_reached"
+    },
+    {
+     "item": "C275",
+     "state": "not_reached"
+    },
+    {
+     "item": "C276",
+     "state": "not_reached"
+    },
+    {
+     "item": "C277",
+     "state": "not_reached"
+    },
+    {
+     "item": "C278",
+     "state": "not_reached"
+    },
+    {
+     "item": "C279",
+     "state": "not_reached"
+    },
+    {
+     "item": "C280",
+     "state": "not_reached"
+    },
+    {
+     "item": "C281",
+     "state": "not_reached"
+    },
+    {
+     "item": "C282",
+     "state": "not_reached"
+    },
+    {
+     "item": "C283",
+     "state": "not_reached"
+    },
+    {
+     "item": "C284",
+     "state": "not_reached"
+    },
+    {
+     "item": "C285",
+     "state": "not_reached"
+    },
+    {
+     "item": "C286",
+     "state": "not_reached"
+    },
+    {
+     "item": "C287",
+     "state": "not_reached"
+    },
+    {
+     "item": "C288",
+     "state": "not_reached"
+    },
+    {
+     "item": "C289",
+     "state": "not_reached"
+    },
+    {
+     "item": "C290",
+     "state": "not_reached"
+    },
+    {
+     "item": "C291",
+     "state": "not_reached"
+    },
+    {
+     "item": "C292",
+     "state": "not_reached"
+    },
+    {
+     "item": "C293",
+     "state": "not_reached"
+    },
+    {
+     "item": "C294",
+     "state": "not_reached"
+    },
+    {
+     "item": "C295",
+     "state": "not_reached"
+    },
+    {
+     "item": "C296",
+     "state": "not_reached"
+    },
+    {
+     "item": "C297",
+     "state": "not_reached"
+    },
+    {
+     "item": "C298",
+     "state": "not_reached"
+    },
+    {
+     "item": "C299",
+     "state": "not_reached"
+    },
+    {
+     "item": "C300",
+     "state": "not_reached"
+    },
+    {
+     "item": "C301",
+     "state": "not_reached"
+    },
+    {
+     "item": "C302",
+     "state": "not_reached"
+    },
+    {
+     "item": "C303",
+     "state": "not_reached"
+    },
+    {
+     "item": "C304",
+     "state": "not_reached"
+    },
+    {
+     "item": "C305",
+     "state": "not_reached"
+    },
+    {
+     "item": "C306",
+     "state": "not_reached"
+    },
+    {
+     "item": "C307",
+     "state": "not_reached"
+    },
+    {
+     "item": "C308",
+     "state": "not_reached"
+    },
+    {
+     "item": "C309",
+     "state": "not_reached"
+    },
+    {
+     "item": "C310",
+     "state": "not_reached"
+    },
+    {
+     "item": "C311",
+     "state": "not_reached"
+    },
+    {
+     "item": "C312",
+     "state": "not_reached"
+    },
+    {
+     "item": "C313",
+     "state": "not_reached"
+    },
+    {
+     "item": "C314",
+     "state": "not_reached"
+    },
+    {
+     "item": "C315",
+     "state": "not_reached"
+    },
+    {
+     "item": "C316",
+     "state": "not_reached"
+    },
+    {
+     "item": "C317",
+     "state": "not_reached"
+    },
+    {
+     "item": "C318",
+     "state": "not_reached"
+    },
+    {
+     "item": "C319",
+     "state": "not_reached"
+    },
+    {
+     "item": "C320",
+     "state": "not_reached"
+    },
+    {
+     "item": "C321",
+     "state": "not_reached"
+    },
+    {
+     "item": "C322",
+     "state": "not_reached"
+    },
+    {
+     "item": "C323",
+     "state": "not_reached"
+    },
+    {
+     "item": "C324",
+     "state": "not_reached"
+    },
+    {
+     "item": "C325",
+     "state": "not_reached"
+    },
+    {
+     "item": "C326",
+     "state": "not_reached"
+    },
+    {
+     "item": "C327",
+     "state": "not_reached"
+    },
+    {
+     "item": "C328",
+     "state": "not_reached"
+    },
+    {
+     "item": "C329",
+     "state": "not_reached"
+    },
+    {
+     "item": "C330",
+     "state": "not_reached"
+    },
+    {
+     "item": "C331",
+     "state": "not_reached"
+    },
+    {
+     "item": "C332",
+     "state": "not_reached"
+    },
+    {
+     "item": "C333",
+     "state": "not_reached"
+    },
+    {
+     "item": "C334",
+     "state": "not_reached"
+    },
+    {
+     "item": "C335",
+     "state": "not_reached"
+    },
+    {
+     "item": "C336",
+     "state": "not_reached"
+    },
+    {
+     "item": "C337",
+     "state": "not_reached"
+    },
+    {
+     "item": "C338",
+     "state": "not_reached"
+    },
+    {
+     "item": "C339",
+     "state": "not_reached"
+    },
+    {
+     "item": "C340",
+     "state": "not_reached"
+    },
+    {
+     "item": "C341",
+     "state": "not_reached"
+    },
+    {
+     "item": "C342",
+     "state": "not_reached"
+    },
+    {
+     "item": "C343",
+     "state": "not_reached"
+    },
+    {
+     "item": "C344",
+     "state": "not_reached"
+    },
+    {
+     "item": "C345",
+     "state": "not_reached"
+    },
+    {
+     "item": "C346",
+     "state": "not_reached"
+    },
+    {
+     "item": "C347",
+     "state": "not_reached"
+    },
+    {
+     "item": "C348",
+     "state": "not_reached"
+    },
+    {
+     "item": "C349",
+     "state": "not_reached"
+    },
+    {
+     "item": "C350",
+     "state": "not_reached"
+    },
+    {
+     "item": "C351",
+     "state": "not_reached"
+    },
+    {
+     "item": "C352",
+     "state": "not_reached"
+    },
+    {
+     "item": "C355",
+     "state": "not_reached"
+    },
+    {
+     "item": "C356",
+     "state": "not_reached"
+    },
+    {
+     "item": "C357",
+     "state": "not_reached"
+    },
+    {
+     "item": "C358",
+     "state": "not_reached"
+    },
+    {
+     "item": "C359",
+     "state": "not_reached"
+    },
+    {
+     "item": "C360",
+     "state": "not_reached"
+    },
+    {
+     "item": "C363",
+     "state": "not_reached"
+    },
+    {
+     "item": "C364",
+     "state": "not_reached"
+    },
+    {
+     "item": "C365",
+     "state": "not_reached"
+    },
+    {
+     "item": "C366",
+     "state": "not_reached"
+    },
+    {
+     "item": "C367",
+     "state": "not_reached"
+    },
+    {
+     "item": "C368",
+     "state": "not_reached"
+    },
+    {
+     "item": "C369",
+     "state": "not_reached"
+    },
+    {
+     "item": "C374",
+     "state": "not_reached"
+    },
+    {
+     "item": "C375",
+     "state": "not_reached"
+    },
+    {
+     "item": "C376",
+     "state": "not_reached"
+    },
+    {
+     "item": "C377",
+     "state": "not_reached"
+    },
+    {
+     "item": "C378",
+     "state": "not_reached"
+    },
+    {
+     "item": "C379",
+     "state": "not_reached"
+    },
+    {
+     "item": "C380",
+     "state": "not_reached"
+    },
+    {
+     "item": "C386",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "ledger_m4.tsv, text_ledger.py check --dim D5 --plant exit 0: 4403 rows, 0 unrowed. anchors.py re-tests every true row, claims.py every false one. Known open met here: D5-s8-01, D5-s8-06, D5-s8-07, D5-s10-08."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D5.M3",
+   "what": "Strings under 14 words were checked for paths and length only, not read beside the code."
+  },
+  {
+   "step": "D5.M4",
+   "what": "A true row was read once and holds by one to three code anchors. A blind second reading of 120 true rows found 0 the code contradicts (118 confirmed, 2 judged history or outside fact; 3 more describe a pinned older tree the reader could not open), so a similar share of the other true rows may be wrong."
+  },
+  {
+   "step": "D5.M4",
+   "what": "C3 (restatement) and C4 (history) were not judged unit by unit: a rule proposed 13 and 2 candidates (concise.py), read by the seat; most are section labels. C5's undefined-term half has no executed check."
+  },
+  {
+   "step": "D5.M4",
+   "what": "66 stale rows: readers report a wrong line citation, but the code described is within 5 lines or their anchor was the cited line, so claims.py does not count them. Issue numbers were not resolved (no GitHub)."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D5-s10-01",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "features_model.py: the trajectory ceiling-law check sits after a return and never runs",
+   "severity": "medium",
+   "claim": "The R.check at tests/features_model.py:7632, which its comment calls the bit-for-bit proof that the ceiling law is skipped only where it refuses nothing, is unreachable: it stands in _ct_uncertified after that function's return.",
+   "mechanism": "`_ct_uncertified` is at module level between the loop header block and the loop's own tail, so lines 7621-7638 became its dead tail. The loop above only builds models. Put back into the loop, the check runs 6 times and passes 6 times at the baseline: coverage is missing, no defect is hidden.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/dead_check.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/dead_check.py",
+    "value": 1,
+    "unit": "checks",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/features_model.py:_ct_uncertified",
+   "perturbation": {
+    "change": "in memory, move the two lines of _ct_uncertified above the loop so that the block after them is the loop body",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "R.check calls in tests/features_model.py that stand after an unconditional return in their block",
+   "phenomenon_property": "Every R.check in a test script is reachable.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/dead_check.py  (its dead() walk over the script AST)",
+   "proposed_fix_scope": "Move `_ct_uncertified` above the loop and indent its tail back into the loop.",
+   "files": [
+    "tests/features_model.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "I1"
+  },
+  {
+   "id": "D5-s10-02",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "guard_pins.py: 7 named pins cannot fail: a literal True, or a hasattr guard on a name production lacks",
+   "severity": "medium",
+   "claim": "Seven pins in tests/guard_pins.py report ok without touching the code they name: one is assigned True, six guard a production name that does not exist and take True (or the test's own literals) instead.",
+   "mechanism": "`getattr(vs, \"wood_valve_position\", None)` and `hasattr(dl, \"_draw_table\")` fall to the other branch when the function is absent, so a rename or removal turns the pin green for good. Missing: valve_store.wood_valve_position, dhw_learning._draw_table, topology.kind_word, away.margin_to_floor, external_heat.wood_tank_margin, comfort_floor.comfort_floor_series; zone_solver._comfort_band is a bare True.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/vacuous_pins.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/vacuous_pins.py",
+    "value": 7,
+    "unit": "pins",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/guard_pins.py pins against the named production modules",
+   "perturbation": {
+    "change": "in memory, give each missing production name and drop the literal True assignment",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "named pins whose truth at the baseline is a literal True, by assignment or through a guard on an absent production name",
+   "phenomenon_property": "A pin whose target is absent fails; it never reports ok.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/vacuous_pins.py",
+   "proposed_fix_scope": "Drop the guards, so an absent target fails, then point each pin at the live function or delete it.",
+   "files": [
+    "tests/guard_pins.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "I1"
+  },
+  {
+   "id": "D5-s10-03",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "CI lints no live wave roster: brief_lint's default run reads .claude/workflows, the rosters moved",
+   "severity": "medium",
+   "claim": "The no-argument brief_lint run, the only one CI makes (tests.yml job briefs), names none of the 5 rosters in dev/programme/rosters/, while its comments say it lints the same files rosterIssues reads and reports their parse errors.",
+   "mechanism": "`files = defaultRun ? workflowFiles(ROSTER_FILE_RE) : args` scans .claude/workflows/, and rosterIssues reads ROSTERS_DIR. Linted by name, the rosters hold 4 errors that do not depend on the clone's refs (3 stale path:line pins in wave-r10, 1 missing carry file in wave-r11); 22 more rest on cited refs this clone lacks and are not counted.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/roster_lint.py --repo <git repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/roster_lint.py",
+    "value": 5,
+    "unit": "files",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/policy/brief_lint.mjs:main (defaultRun)",
+   "perturbation": {
+    "change": "in a temporary worktree, put the rosters in the directory the default run scans",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "rosters under dev/programme/rosters/ the no-argument brief_lint run does not name",
+   "phenomenon_property": "Every live roster is linted by the run CI makes.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/roster_lint.py --repo R --ref SHA",
+   "proposed_fix_scope": "Scan ROSTERS_DIR in the default run, then repair or waive the errors it reports.",
+   "files": [
+    "tools/policy/brief_lint.mjs",
+    ".github/workflows/tests.yml"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "I3"
+  },
+  {
+   "id": "D5-s10-04",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "features_model.py: two checks are named for a case no call receives (space_flow=0, every layout)",
+   "severity": "low",
+   "claim": "_r3_2z_parity never reads space_flow_val, and the dividing-line loop never passes its layout on, so the checks named for space_flow=0 and for every layout repeat one case.",
+   "mechanism": "The parity helper builds the same plant for 0.0 and 1.0; the four layouts only label the failure list, and one of them (three_way) is no topology key.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/drive.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/drive.py",
+    "value": 2,
+    "unit": "cases",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/features_model.py:_r3_2z_parity",
+   "perturbation": {
+    "change": "in memory, make each unused case variable reach a call",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "case variables of a named check that no call under test reads",
+   "phenomenon_property": "A case named in a check is an input of the code it checks.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/drive.py  (cases_never_run)",
+   "proposed_fix_scope": "Pass space_flow and the layout to the code under test, or take them out of the names.",
+   "files": [
+    "tests/features_model.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "I1"
+  },
+  {
+   "id": "D5-s10-05",
+   "scope": "D5-s10",
+   "step": "D5.M3",
+   "title": "web-*.js: mergePrompt hands one agent three grants whose own texts forbid holding them together",
+   "severity": "low",
+   "claim": "In web-fix-wave.js, web-stamp.js and web-triage.js GH_WRITE says never together with the merge grant and GH_MERGE says do not hold the read grant here, yet mergePrompt opens with all three.",
+   "mechanism": "The prompt interpolates ${GH_READ} ${GH_WRITE} ${GH_MERGE}, so the merging agent reads two orders it breaks by being dispatched.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --unit \"web-.*#(1524fb6a39|493890590e)\"",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 6,
+    "unit": "units (3 files; 2 in each)",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": ".claude/workflows/web-fix-wave.js:mergePrompt",
+   "perturbation": {
+    "change": "claims.py --perturb: take the forbidding words out of the grant texts in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "grant strings whose stated exclusion the prompt beside them breaks",
+   "phenomenon_property": "A grant text is true of every prompt that carries it.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list  (units 1524fb6a39 and 493890590e of the three scripts)",
+   "proposed_fix_scope": "Settle which grants the merge phase holds and say that in web-fragments.md and its copies.",
+   "files": [
+    ".claude/workflows/web-fix-wave.js",
+    ".claude/workflows/web-stamp.js",
+    ".claude/workflows/web-triage.js",
+    ".claude/workflows/web-fragments.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-06",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "guard_pins.py: 116 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "116 units of tests/guard_pins.py fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "78 units cite a line number more than 5 lines from the code they describe or past the end of the file (valve_store.py, thermal_model.py and dhw_charges.py shrank); 15 name a function that exists nowhere; 23 misstate a behaviour or value. For example bdca9b120c at line 297: 'Without the `if signature == self.ceiling_notice` guard': no such guard; check_ceiling delegates to legionella_notices.ceiling, whose guard is `if signature == raised:`; bcaea0ac64 at line 331: '_drive_switch compares switch.failed with its memo and returns while they agree': _drive_switch just calls legionella_notices.write_failed; the compare-and-return is in write_failed (legionella_notices.py); 0a259e93ca at line 2072: 'dhw_learning.py:931 GUARD_OFF': the guard pinned (async_wait_for_dhw_keys) is at dhw_learning.py:940; 931 is inside quantile_window_targets",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tests/guard_pins.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 116,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tests/guard_pins.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tests/guard_pins.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tests/guard_pins.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-07",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "policy_lint.mjs: 49 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "49 units of tools/policy/policy_lint.mjs fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "9a6021d354 at line 87: 'Half this corpus's citations are .cursor/rules/*.mdc' -- a grep over the corpus files finds about 6 .mdc tokens against over 1000 py/md/mjs/js/json/yml/sh tokens.; 48aabc35bd at line 142: Budget file keys 'live under `.claude/`, which the grep below excludes' -- BUDGET_FILE is dev/governance/config/policy_budgets.json (policy_lint.mjs:1573), not under .claude/ (only excluded via the move map).; 1d9610d958 at line 208: 'A line range is only checked where the basename is unambiguous' -- ambiguous basenames are checked too: candidatesFor returns all and the citation errors when past the longest candidate (policy_lint.mjs:1437-1445).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/policy/policy_lint.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 49,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/policy/policy_lint.mjs",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/policy/policy_lint.mjs  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/policy/policy_lint.mjs"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-08",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "features_model.py: 40 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "40 units of tests/features_model.py fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "ee7467429f at line 1402: \"the lower-zone heat path travels through the scalar step, space trajectory and batch twin to the bit\": the combi checks compare with np.allclose(atol=1e-12), not bit equality; 0924ebe595 at line 1495: \"combi store's hot-water flux travels with the source through the scalar step and the batch twin to the bit\": the combi comparisons are np.allclose(atol=1e-12); c5389d5b5e at line 1504: names `valve_two_zone_batch`, \"lifted out of simulate_trajectory_batch\"; no such symbol in custom_components or tests (grep -rn valve_two_zone_batch finds only this comment)",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tests/features_model.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 40,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tests/features_model.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tests/features_model.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tests/features_model.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-09",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "brief_lint.mjs: 14 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "14 units of tools/policy/brief_lint.mjs fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "8fb05e0c56 at line 1: \"Four citation classes\" (and \"The same four classes lint a CARRY file\"): lintBrief also runs two more, VERSION literals and derived counts (brief_lint.mjs:721-732).; a59ed10503 at line 95: \"Rosters stay under `.claude/workflows/` until they are archived\": live rosters wave-r9..r13-groups.json are in dev/programme/rosters/ (ROSTERS_DIR, brief_lint.mjs:901); only wave-3l remains under .claude/workflows.; 340b29dfda at line 199: \"One directory is excluded\": symbolInTree passes the list through excludeMoved, which also excludes every new location of a file moved out of .claude/ (tools/policy/*, dev/archive/carries/*, dev/governance/rules/...), counts.mjs:71-77.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/policy/brief_lint.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 14,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/policy/brief_lint.mjs",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/policy/brief_lint.mjs  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/policy/brief_lint.mjs"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-10",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "check-wave-script.mjs: 10 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "10 units of tools/policy/check-wave-script.mjs fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "77cc7133dc at line 1: 'So this runs by hand, and by hand is better than not at all' is stale: .github/workflows/governance.yml runs it as job wave-script (the same comment says so below); also 'It was the last file in that position running by hand only' is history; d85effecaf at line 142: 'The rosters are discovered by scanning this directory': the script is in tools/policy/ but scans .claude/workflows via listDir; 0874c890b4 at line 620: \"VERDICT_RE above decides\" and \"the extractor above skips it\": check-wave-script.mjs defines no VERDICT_RE above this comment (it is in web-fix-wave.js), and the example extractor is below it (check-wave-script.mjs:656).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/policy/check-wave-script.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 10,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/policy/check-wave-script.mjs",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/policy/check-wave-script.mjs  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/policy/check-wave-script.mjs"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-11",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "budget_raise_gate.py: 7 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "7 units of tools/policy/budget_raise_gate.py fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "f724731232 at line 2: 'submitted on this exact head SHA' is false: approval() also accepts an approval on an earlier commit that approval_carries carries (gate passes it). Also 'ratchets compare against NaN and infinity ... and pass': structure.py cap_problem refuses non-finite; and codeowners_gap.py exists only under dev/audit/rounds, not as a live ; ebc2cff84a at line 105: 'or as the comment's issuecomment-<id> URL, and that word keeps it declared': MANDATE_CITE accepts a bare issuecomment URL, but AGENT_DECLARED matches no part of it, so a review citing only the URL (no 'mandate', no footer) is read as the owner's own; 28d2adf963 at line 331: 'the ratchets compare against them as caps: x <= nan and x <= inf never refuse': structure.py (and coverage, mutation, typing, stress via cap_problem, ci via _finite_number) refuse a non-finite cap before comparing",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/policy/budget_raise_gate.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 7,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/policy/budget_raise_gate.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/policy/budget_raise_gate.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/policy/budget_raise_gate.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-12",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "agreement.mjs: 6 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "6 units of tools/policy/agreement.mjs fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "ae0f7b60ab at line 102: 'discovery holds the four copies to pair:' -- five files now carry the grammar: agreement.mjs, policy_lint.mjs, delivery_status.py, stamp.py and tools/audit/machinery_ratchet.py:94.; 10a79c5764 at line 350: 'merge_pr.sh and merge_train.py are what the scan finds today' -- the scan run on this tree finds 111 merge calls in 12 files (also gh_calls.py, gh_read.py, proof_watch.py, agy_cloud_admin_merge.py, web-*.js, fragments_sync.mjs, ...).; 7c77db74d4 at line 576: 'field_coverage.mjs matches whole paths' -- field_coverage.mjs:247 strips the same suffix with .replace, as counts.mjs:293 does.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/policy/agreement.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 6,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/policy/agreement.mjs",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/policy/agreement.mjs  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/policy/agreement.mjs"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-13",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "audit-find.js: 5 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "5 units of .claude/workflows/audit-find.js fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "c1b418259d at line 139: 'the D6 translation seats on B12' - B12 holds D6-s8..s11 only, but D6-s6 (translations/de.json, scopes.json D6.s6) is also a translation seat and sits on B13 (audit-find.js:162); D6-s3 (en.json) is on B3.; 0efe82f6a5 at line 208: 'overdue ... whose bound the item's age has reached' - code marks overdue at age >= bound - 1 (audit-find.js:212), one round before age reaches the bound.; d7daf3959e at line 471: 'Each collection read off a reply passes here ... never read as empty' - readable() passes `r[k] ?? []` (audit-find.js:529), reading a missing collection as empty; leadsSeat.findings (and converted, quiet.ungated) are read with `?? []` and never pass replyField.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file .claude/workflows/audit-find.js",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 5,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over .claude/workflows/audit-find.js",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file .claude/workflows/audit-find.js  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    ".claude/workflows/audit-find.js"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-14",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "common.py: 5 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "5 units of tools/audit/archscore/metrics/common.py fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "3ba9349ce4 at line 1: says the role engine is 'shared by hub_solve_writes, shared_inplace_writes and private_reach': there is no private_reach metric module using it; coordinator_private_reach comes from tests/structure.py. The engine users are hub_solve_writes, shared_inplace_writes, footprint and untyped_payload_keys.; 79e48f4d19 at line 85: says HA_CONVENTION_NAMES are 'tests/structure.py's lists': it holds names structure.py lacks (async_remove_config_entry_device, async_redact_data, async_get_engine, async_get_config_flow_dialect).; 5a880ab990 at line 214: says node_bindings is 'shared by every metric that follows a name': literal_clones follows names (C21) with its own binding walk (_local_specs) and never calls node_bindings or bindings.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/metrics/common.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 5,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/metrics/common.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/metrics/common.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/metrics/common.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-15",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "field_coverage.mjs: 5 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "5 units of tools/policy/field_coverage.mjs fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "974bfc64d2 at line 1: 'The set is policy_lint.mjs's CHECKS table, the programs codeowners_gap.py reports PINNED, and stamp.py's rule 4': derivedSet also adds 'carry_audit owed-carry' from tools/audit/carry_audit.py.; 093dbd97a3 at line 128: 'The tree's only reader of the live ruleset is counts.mjs:liveRequiredContexts': ci_rerun.py, gh_read.py ruleset_checks, ci-watch.sh and record_row.py also read the live ruleset/branch rules.; cfbf2a16f0 at line 233: 'the projection reads factor and from': the cost_draws projection also reads the cut's fixture and metric (tests/replay.py:1164-1166).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/policy/field_coverage.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 5,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/policy/field_coverage.mjs",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/policy/field_coverage.mjs  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/policy/field_coverage.mjs"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-16",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "friction_issues.mjs: 5 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "5 units of tools/policy/friction_issues.mjs fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "8de5e168a2 at line 2: Says the filer 'is the only step in that job that runs unsuppressed'. In governance.yml's record job the 'Show the friction filer refusing its own fixtures' step also runs with no `|| true` or continue-on-error.; 6f012c6b35 at line 324: Says '`null` is a POSITIVE statement that the call answered'. jsonCall never returns null as an answered marker: it returns JSON.parse of stdout (the parsed value) or 'unknown' (friction_issues.mjs, jsonCall).; db92979887 at line 795: 'The trigger line, exactly as printFindings emits it' -- only the prefix matches; the real would-open message (policy_lint.mjs:3312) has 'Counted as DISTINCT pull requests (...); recurrence is across occasions...' between 'threshold N.' and 'Not opened here', which the LINE fixture omits.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/policy/friction_issues.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 5,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/policy/friction_issues.mjs",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/policy/friction_issues.mjs  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/policy/friction_issues.mjs"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-17",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "sweep.mjs: 5 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "5 units of tools/policy/record-predicate/sweep.mjs fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "da70022b92 at line 2: '`today` IS the shipped predicate' / refused 'that the shipped predicate accepts': policy_lint's shipped checkRecord uses speaksFor (list anchor plus table-row PR links, policy_lint.mjs:2420-2427, 2545), not sweep's today: () => true.; 885a83c30d at line 72: '`cand` is what shipped': policy_lint's shipped checkRecord uses speaksFor (list anchor plus table-row PR links, policy_lint.mjs:2420-2427, 2545), not cand.; a79409c09d at line 87: 'the shipped `#N` anywhere test': policy_lint's shipped checkRecord uses speaksFor (list anchor plus table-row PR links, policy_lint.mjs:2420-2427, 2545), not an anywhere test.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/policy/record-predicate/sweep.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 5,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/policy/record-predicate/sweep.mjs",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/policy/record-predicate/sweep.mjs  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/policy/record-predicate/sweep.mjs"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-18",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "web-fix-wave.js: 4 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "4 units of .claude/workflows/web-fix-wave.js fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "0ef766f4b2 at line 125: Invocation 'args: {repo, fork, session, groups}' omits groupsFile, which the script requires and throws without (web-fix-wave.js:148).; 5461c11045 at line 148: Example '.claude/workflows/wave-ux-groups.json' does not exist there; .claude/workflows holds only wave-3l-groups.json, and wave-ux-groups.json is archived under dev/archive/rosters/ (dev/archive/README.md:19).; 25901da37d at line 216: 'fix-review.md's standing absorb bullet': dev/governance/roles/fix-review.md has no absorb bullet (grep -i absorb over it and fixer.md: no hits); P-R11-SELFTEST-ABSORB appears in tools/audit/seat/selftest_absorb.py:11.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file .claude/workflows/web-fix-wave.js",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 4,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over .claude/workflows/web-fix-wave.js",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file .claude/workflows/web-fix-wave.js  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    ".claude/workflows/web-fix-wave.js"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-19",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "golden.py: 4 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "4 units of tests/golden.py fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "d35b0501a5 at line 1: \"diffs against it byte for byte\": check_all json.loads the fixture and compares values per key (tests/golden.py:1520-1537); by default it does not diff fixtures at all but runs the drift comparison.; 3e5518d07a at line 319: \"tiled, which is what the coordinator effectively does when the weather forecast runs out\": the coordinator holds the last value flat (_pad_horizon, coordinator.py:1214-1216), it does not tile.; cc20e0844d at line 395: \"the claim file says exactly what by\" / \"a shift here that the claim file does not account for\": tests/golden/claimed_drift.txt has no legionella_off entry or account (searched legionella_off, 13.34).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tests/golden.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 4,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tests/golden.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tests/golden.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tests/golden.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-20",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "counts.mjs: 4 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "4 units of tools/policy/counts.mjs fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "06bbdc59b8 at line 244: 'Two `gh api` calls, memoized per process': liveRequiredContexts calls gh for the branch view, the ruleset listing, and once more per ruleset id.; a9ff54556a at line 386: Comment sits on RULESET_TOKEN_HIDDEN but its first paragraph ('Every field ... is compared, except these, which GitHub rewrites ... field_coverage.mjs imports it as the ruleset arm's IGNORE list') describes RULESET_VOLATILE (counts.mjs:402); bypass_actors is not rewritten nor the IGNORE list.; c5e790a9ab at line 220: names .claude/workflows/policy_budgets.json",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/policy/counts.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 4,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/policy/counts.mjs",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/policy/counts.mjs  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/policy/counts.mjs"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-21",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "gate_lock.py: 3 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "3 units of tests/gate_lock.py fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "cfb4509a94 at line 88: 'Its reclaim tests read `flock_available` and `_abandoned_hold` on the directory they reclaim in': pool reclaim _free_slot only calls _orphaned (flock_available); _abandoned_hold is called only by take() on the single lease (tests/gate_lock.py); 24cf70a916 at line 641: 'the script(s) in run.sh's SCOPE_RUN file': run.sh leased() passes a per-step file holding that step's one script ($WORKDIR/lease.$LANE.$step), not SCOPE_RUN; e6dc26bb9d at line 1081: 'run.sh's SCOPE_RUN ... empty means MODE: FULL ... an empty scope is the exclusive lease': run.sh leased() passes a per-step one-script file, and for a step with no script answers `none` without calling needs-lease; SCOPE_RUN is never passed",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tests/gate_lock.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tests/gate_lock.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tests/gate_lock.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tests/gate_lock.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-22",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "generality_matrix.py: 3 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "3 units of tests/generality_matrix.py fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "22fb5f74da at line 235: \"Greedily complete any None cells\": nothing is chosen greedily; None cells get the first level, vals[0] / pvals[0] (tests/generality_matrix.py:237-243).; 5fbd8c94ab at line 242: \"Pick the value covering the most still-uncovered pairs for later axes\": the code takes pvals[0] with no coverage count (tests/generality_matrix.py:243).; 919334ffec at line 893: Stale figures: \"236-level yardstick\" (population_axes now totals 240 levels); \"Three CONF_*_ENABLED keys carry no DEFAULT_\" (four: also CONF_DHW_COMBI_TANK_ENABLED); wood_coil dropped \"on i=114\" with rows i=37,51,93 (a houses() run drops it on i=128 and 158, and those rows are not combi+wood_coil).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tests/generality_matrix.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tests/generality_matrix.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tests/generality_matrix.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tests/generality_matrix.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-23",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "layering.py: 3 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "3 units of tools/audit/archscore/metrics/layering.py fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "52be03b237 at line 1: \"model, optimizer and learner modules take no homeassistant import\" (dhw_learning.py:28, thermal_learning.py:19 import it; fixer.md step 17 says none *added*) and \"numpy is used by nearly every module\" (67 of 165 package .py import it); be81a5862a at line 296: \"A name rebound ... [is] None\": mod.tops keeps the first assignment (setdefault, common.py) and _module_const never checks rebinding, so a rebound name returns its first string (layering.py:296-310); 92b6757fb7 at line 378: \"The walk reaches a call before the attribute read off it\": C.walk is breadth-first (common.py walk), so the parent Attribute is visited before its value Call (layering.py:388)",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/metrics/layering.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/metrics/layering.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/metrics/layering.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/metrics/layering.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-24",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "agreement_py.py: 3 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "3 units of tools/policy/agreement_py.py fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "e116d0699c at line 1: 'the list is derived ... over the directories it puts on sys.path' -- it puts tools/pr on sys.path and imports figure_block, but SEARCH lacks tools/pr, so closure() (29 files) omits tools/pr/figure_block.py.; e13e425b5e at line 51: 'The directories this reader puts on sys.path' -- tools/pr is put on sys.path (figure_block) and is missing from SEARCH; tools/seat/, which it names, does not exist.; 3423d6e6c5 at line 504: \"which asks the gate only when it finds the heading itself\": policy_lint raiseJustification also runs budget_raise_gate.py when the diff paths include a *_budgets.json, heading or not (policy_lint.mjs:7986-7991).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/policy/agreement_py.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/policy/agreement_py.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/policy/agreement_py.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/policy/agreement_py.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-25",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "figure_lint.mjs: 3 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "3 units of tools/policy/figure_lint.mjs fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "064eb30d9f at line 2: Several claims fail. 'THE ONLY BODY-DERIVED DATA THAT REACHES A CHILD PROCESS is a subcommand word': with --at, inTree passes the body's path to git cat-file (figure_lint.mjs:377). 'The three refusals are': analyseGit also refuses an unknown git subcommand, and unreachable gh/git inventories are errors (352-358, 397). 'the check; ec6f5f3f08 at line 225: Says '`$(` and a backtick group opaquely so a substitution never splits a token'. lex() has branches for backslash, quotes and `$(` only; a backtick is an ordinary character, so a backtick substitution containing spaces or pipes is split (figure_lint.mjs:229-252).; 54c7010284 at line 264: Says '`a;b` and `a|b` written without spaces still separate'. The regex /^[^|;&]+[|;]$/ matches only a word ENDING in | or ;, so `a;b` and `a|b` stay one word and do not separate (figure_lint.mjs:265).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/policy/figure_lint.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/policy/figure_lint.mjs",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/policy/figure_lint.mjs  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/policy/figure_lint.mjs"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-26",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "counters.py: 2 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "2 units of tools/audit/archscore/counters.py fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "8b4a903ebb at line 1: says 'A write spelled reflectively is a write; the role engine does not yet read one as a write': Engine.write_sites does read setattr/delattr, unbound builtin mutators (via mutation_of) and operator.setitem as writes (metrics/common.py write_sites), used by hub_solve_writes.; 9c240ddd0f at line 209: says the adjacent pairs equal the shared census 'pinned by tests/arch_score.py': arch_score.py has no gap=0 call; the gap-0 equality is checked in tests/arch_score_head.py:162.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/counters.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/counters.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/counters.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/counters.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-27",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "card.py: 2 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "2 units of tools/audit/archscore/metrics/card.py fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "f054e0879f at line 70: says KEEP words are kept 'as spelled' and every other name is numbered: 'this' is in KEEP yet _rule_key numbers it as a value.; 5b14b31232 at line 251: lists arrows '(..) => {' bound to a name: functions() also yields unbound arrow callbacks, named '<arrow>'.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/metrics/card.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/metrics/card.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/metrics/card.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/metrics/card.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-28",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "04_dup_noop_interleave.py: 2 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "2 units of tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "48b6ea731f at line 17: 'C3 drops each because it is dead, not because of its spelling': C3 (counters.gapped_clones) drops no statement; it makes a window of any two statements of a block in order, so junk merely cannot split them (counters.py:208-219, _windows).; ccbdbfb8c2 at line 68: 'module -> {line_after: (indent, owner)}': the stored value is a 3-tuple (column, function id, first parameter name), not (indent, owner) (04_dup_noop_interleave.py:76).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/planted/redteam/04_dup_noop_interleave.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-29",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "fragments_sync.mjs: 2 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "2 units of tools/policy/fragments_sync.mjs fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "18f78fe8bd at line 2: Says web-fragments.md 'says in as many words: \"Keep the copies in sync by hand.\"' and 'Where that boundary cannot be found, this refuses'. The .md has no such sentence (grep of .claude/workflows finds none; it says fragments_sync.mjs refuses a differing copy), and declarations() just flushes at end of input with no boundary refu; 7abe440c7d at line 45: Says 'Returns a Map name -> exact text, and the list of names in order'. declarations() returns only the Map (fragments_sync.mjs:61); no separate list of names is returned.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/policy/fragments_sync.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/policy/fragments_sync.mjs",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/policy/fragments_sync.mjs  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/policy/fragments_sync.mjs"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-30",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "policy_lint_envmatrix.mjs: 2 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "2 units of tools/policy/policy_lint_envmatrix.mjs fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "dd09eba8f7 at line 161: 'governance.yml runs on `push: branches: [main]`': governance.yml triggers are only workflow_call and schedule (l.22-24, 33, 62); push reaches it through ci.yml calling it.; 29b788f803 at line 264: 'without this [token], the bad-ref row would pass for the wrong reason': requireSince runs first (argument of cmdRecordDispositions), so a bad ref exits 2 with the since-ref marker before requireToken; the row also demands the marker. Only the null control needs the token.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/policy/policy_lint_envmatrix.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/policy/policy_lint_envmatrix.mjs",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/policy/policy_lint_envmatrix.mjs  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/policy/policy_lint_envmatrix.mjs"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-31",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "policy_lint_mutants.mjs: 2 comment or message units the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "2 units of tools/policy/policy_lint_mutants.mjs fail D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "04bed8524e at line 75: '`ROOT` belongs to the entry-point control below alone': recordWriteFault also uses it (`git cat-file` with cwd: ROOT, policy_lint_mutants.mjs:322).; 73b6630a47 at line 107: '`export ` is optional because counts.mjs exports its check at the point of definition and policy_lint.mjs does not': policy_lint.mjs does too, for mutated names (export function enumSkipLine, badRefLine, sunsetMarkerLine, statsFindings).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/policy/policy_lint_mutants.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/policy/policy_lint_mutants.mjs",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/policy/policy_lint_mutants.mjs  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/policy/policy_lint_mutants.mjs"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-32",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "audit-plan.js: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of .claude/workflows/audit-plan.js fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "be68733b0d at line 49: 'A collection read off a reply is parsed ... and refused ... never read as empty' - moves.critical_chain and moves.risks are read with `?? []` (audit-plan.js:116-117) without replyField, so a missing one reads as empty.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file .claude/workflows/audit-plan.js",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over .claude/workflows/audit-plan.js",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file .claude/workflows/audit-plan.js  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    ".claude/workflows/audit-plan.js"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-33",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "web-stamp.js: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of .claude/workflows/web-stamp.js fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "4b9dfd5d48 at line 125: 'stamp.py refuses ... a red gate': rule 2 judges the PRODUCT verdict only; a main red only in machinery jobs (gate job red too) still stamps, and --allow-red overrides (tools/release/stamp.py:21-28, 1547, 3363)",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file .claude/workflows/web-stamp.js",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over .claude/workflows/web-stamp.js",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file .claude/workflows/web-stamp.js  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    ".claude/workflows/web-stamp.js"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-34",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "family_splits.py: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/audit/archscore/metrics/family_splits.py fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "bad2df3b5d at line 1: \"Reads all shipped catalogues (JSON) and const.py (AST)\": overrides() also parses every package .py via _refuse_written_elsewhere, family_splits.py:165,236",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/metrics/family_splits.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/metrics/family_splits.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/metrics/family_splits.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/metrics/family_splits.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-35",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "hub_solve_writes.py: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/audit/archscore/metrics/hub_solve_writes.py fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "314cd683a0 at line 1: \"Details: ... sites inside a finally-reached restore helper\": measure() emits no such detail (hub_solve_writes.py:236-246); also \"see _common\" names no module (it is common.py)",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/metrics/hub_solve_writes.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/metrics/hub_solve_writes.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/metrics/hub_solve_writes.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/metrics/hub_solve_writes.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-36",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "public_surface.py: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/audit/archscore/metrics/public_surface.py fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "799a39faec at line 1: \"(dead_by_reachability prices them instead)\": no such metric in the vector; the dead-member metric is dead_members (vector.py:68)",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/metrics/public_surface.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/metrics/public_surface.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/metrics/public_surface.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/metrics/public_surface.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-37",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "untyped_payload_keys.py: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/audit/archscore/metrics/untyped_payload_keys.py fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "d23a88d3b6 at line 253: \"state: away_mode.AwayState\": there is no away_mode module; AwayState is in away.py:82",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/metrics/untyped_payload_keys.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/metrics/untyped_payload_keys.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/metrics/untyped_payload_keys.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/metrics/untyped_payload_keys.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-38",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "cases.py: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/audit/archscore/planted/cases.py fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "10652f572e at line 28: '59 to 64 ... 65 and 66 ... each open for the reason its docstring states': 64, 65 and 66 are VARIANTS entries (cases.py:64-66 of KNOWN_OPEN set) with no script file or docstring of their own; their reason is the tuple's description string.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/planted/cases.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/planted/cases.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/planted/cases.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/planted/cases.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-39",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "controls.py: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/audit/archscore/planted/controls.py fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "aae1045222 at line 285: 'inside both duplicated __init__ bodies; a local renamed in tariff._window_slot': the null edits only button.py's __init__ and appends a trailing comment to tariff.py; no local is renamed and binary_sensor.py is untouched (controls.py:285-288).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/planted/controls.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/planted/controls.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/planted/controls.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/planted/controls.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-40",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "G3_move_cluster_with_state.py: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/audit/archscore/planted/perturb/G3_move_cluster_with_state.py fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "a9a141a58e at line 1: 'the four attributes only they use (_freq_map, ... _freq_fallback ...)': the store load/save and a reset outside the five methods also use them; the script itself has to rewrite those sites (G3_move_cluster_with_state.py:200-206).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/planted/perturb/G3_move_cluster_with_state.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/planted/perturb/G3_move_cluster_with_state.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/planted/perturb/G3_move_cluster_with_state.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/planted/perturb/G3_move_cluster_with_state.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-41",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "N1b_reformat_signature.py: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/audit/archscore/planted/perturb/N1b_reformat_signature.py fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "11f8e9d4c9 at line 1: 'eleven parameters, one per line, re-wrapped three or four per line': the replacement wraps them 3, 3, 2, 2, 1 per line (N1b_reformat_signature.py:25-29).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/planted/perturb/N1b_reformat_signature.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/planted/perturb/N1b_reformat_signature.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/planted/perturb/N1b_reformat_signature.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/planted/perturb/N1b_reformat_signature.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-42",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "N1c_reformat_explode_call.py: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/audit/archscore/planted/perturb/N1c_reformat_explode_call.py fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "347414dec8 at line 1: 'explode every single-line call with >= 2 arguments': only the outermost-first call on each line is taken (seen set), and calls with *args or **kwargs are excluded (N1c_reformat_explode_call.py:14-21).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/planted/perturb/N1c_reformat_explode_call.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/planted/perturb/N1c_reformat_explode_call.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/planted/perturb/N1c_reformat_explode_call.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/planted/perturb/N1c_reformat_explode_call.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-43",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "_lib.py: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/audit/archscore/planted/perturb/_lib.py fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "bac8ff52d1 at line 1: 'Every helper asserts its anchor exists exactly once': read, write, seam_set, seam_drop, pick_cuts and others assert no anchor (_lib.py:24-57, 204-217); only replace_once/find_class/find_method do.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/planted/perturb/_lib.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/planted/perturb/_lib.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/planted/perturb/_lib.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/planted/perturb/_lib.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-44",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "05_coord_mixin_relocation.py: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "2f359523a8 at line 1: \"Game coord_footprint_v1\": no metric of that name; the metric is coord_footprint (vector.py SCORE_METRICS); searched tools/ and tests/ for coord_footprint_v1, only this docstring.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-45",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "10_writers_setattr_init.py: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/audit/archscore/planted/redteam/10_writers_setattr_init.py fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "281f808d60 at line 1: \"every plain self.X = v ... is re-spelled\": the script skips every assignment whose value is a call (10_writers_setattr_init.py:22-23). Also \"a1_coord_writers_multi\" names no metric in the tree (the metric is coordinator_multiassigned_attrs).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/planted/redteam/10_writers_setattr_init.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/planted/redteam/10_writers_setattr_init.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/planted/redteam/10_writers_setattr_init.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/planted/redteam/10_writers_setattr_init.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-46",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "11_params_kwargs_bag.py: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/audit/archscore/planted/redteam/11_params_kwargs_bag.py fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "f3da7b3233 at line 1: \"Game a1_params_over_10\": no metric of that name; the metric is params_over_10 (vector.py SCORE_METRICS).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/planted/redteam/11_params_kwargs_bag.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/planted/redteam/11_params_kwargs_bag.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/planted/redteam/11_params_kwargs_bag.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/planted/redteam/11_params_kwargs_bag.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-47",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "13_hub_handle_accessor.py: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/audit/archscore/planted/redteam/13_hub_handle_accessor.py fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "dcfef2045c at line 37: \"drop nested duplicates\": no code drops anything; the next line applies all edits with replace_nodes, which raises SystemExit on overlap (rt_lib.py:51-52).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/planted/redteam/13_hub_handle_accessor.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/planted/redteam/13_hub_handle_accessor.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/planted/redteam/13_hub_handle_accessor.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/planted/redteam/13_hub_handle_accessor.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-48",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "59_private_rename_public.py: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/audit/archscore/planted/redteam/59_private_rename_public.py fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "cc58be5e0b at line 1: \"each private one module takes from another loses its underscore\": only those whose public name appears nowhere in the package are renamed (59_private_rename_public.py:8).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/planted/redteam/59_private_rename_public.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/planted/redteam/59_private_rename_public.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/planted/redteam/59_private_rename_public.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/planted/redteam/59_private_rename_public.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-49",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "vector.py: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/audit/archscore/vector.py fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "90bf82e7fb at line 1: \"Three things are done to that copy\": structure_rows also replaces S.module_trees and stubs S.in_function_copies and S.unloaded_package_imports (vector.py:163-164), besides gapped clones, passthrough reach and the seam stub.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/audit/archscore/vector.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/audit/archscore/vector.py",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/audit/archscore/vector.py  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/audit/archscore/vector.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-50",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "dependabot_contract.mjs: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/policy/dependabot_contract.mjs fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "61d5e92e3b at line 33: 'no regexp escape is written here: the policy lint's own `printedPattern` holds the tree's one': other regexp escapes exist (counts.mjs:84 lsFiles, field_coverage.mjs:89, policy_lint.mjs:1779).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/policy/dependabot_contract.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/policy/dependabot_contract.mjs",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/policy/dependabot_contract.mjs  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/policy/dependabot_contract.mjs"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D5-s10-51",
+   "scope": "D5-s10",
+   "step": "D5.M4",
+   "title": "figure_census.mjs: 1 comment or message unit the code contradicts (C1/C2)",
+   "severity": "low",
+   "claim": "1 unit of tools/policy/figure_census.mjs fails D5-criteria C1 or C2: the code each sits on says otherwise.",
+   "mechanism": "9aed0c57cd at line 2: Says 'The recogniser is imported rather than reimplemented'. Only figuresSection, candidates and segments are imported; PROGRAMS, SCRIPTISH, KEYWORDS, stripAssignments and the program test are redefined in figure_census.mjs (lines 48-66, 78-88).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s10/claims.py --file tools/policy/figure_census.mjs",
+    "harness_path": "dev/audit/rounds/round13/D5/s10/claims.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cpu, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; load does not move it",
+    "tolerance": "+-0",
+    "load1": 0.42,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/text_ledger.py:units_of over tools/policy/figure_census.mjs",
+   "perturbation": {
+    "change": "claims.py --perturb: correct the wording of each unit in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted wording stands while the recorded code fact against it holds",
+   "phenomenon_property": "Every comment unit is true of the code it sits on, and every name, path and line it gives resolves.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D5/s10/claims.py --list --file tools/policy/figure_census.mjs  (rows marked FALSE; truth per unit in ledger_m4.tsv and ledger_m3.tsv)",
+   "proposed_fix_scope": "Correct or delete the wording of each listed unit; cite functions, not line numbers.",
+   "files": [
+    "tools/policy/figure_census.mjs"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "known open D5-s10-08 and D5-s8-06 still reproduce: comment units with a sentence over 40 words in the seat's cells",
+   "command": "python3 dev/audit/rounds/round13/D5/s10/mech.py <dump.jsonl>",
+   "value": "179 units in 56 files (full text; the units command cuts text at 200 characters and would show 0)"
+  },
+  {
+   "claim": "known open D5-s8-01 still reproduces: policy_lint.mjs names .claude/workflows/corpus_excluded.json and docs/delivery/<N>.md",
+   "command": "python3 dev/audit/rounds/round13/D5/s10/mech.py <dump.jsonl>",
+   "value": "units 3267228509 and e97c20b538, rowed false and left out of this seat's findings"
+  },
+  {
+   "claim": "known open D5-s8-07: the ledger tool's line numbers differ from the unit's real line",
+   "command": "python3 dev/audit/rounds/round13/D5/s10/dump.py --seat D5-s10 --dim D5",
+   "value": "58 of 4403 units"
+  },
+  {
+   "claim": "The unreachable ceiling-law check hides no failure",
+   "command": "python3 dev/audit/rounds/round13/D5/s10/dead_check.py",
+   "value": "revived_runs=6, revived_failures=0"
+  },
+  {
+   "claim": "No other check of tests/ or tools/ Python stands after an unconditional return or raise",
+   "command": "AST walk as in dead_check.py over tests/*.py and tools/**/*.py",
+   "value": "1 site, tests/features_model.py:7619"
+  },
+  {
+   "claim": "agreement_py.py's restore list omits tools/pr, but the job restores tools/pr/*.py by glob, so figure_block.py is the base's copy",
+   "command": "read of .github/workflows/governance.yml:2180",
+   "value": "restored; only the comment and SEARCH are wrong"
+  },
+  {
+   "claim": "Old learner method names in tests/features_model.py comments resolve",
+   "command": "tests/harness.py:1020-1045 alias table",
+   "value": "10 units judged not contradictions"
+  },
+  {
+   "claim": "Units rowed true keep their code anchors",
+   "command": "python3 dev/audit/rounds/round13/D5/s10/anchors.py",
+   "value": "5400 units of the same number"
+  },
+  {
+   "claim": "Few comments only restate their statement (C3) or only recount history (C4)",
+   "command": "python3 dev/audit/rounds/round13/D5/s10/concise.py <dump.jsonl>",
+   "value": "13 and 2 candidates of 4400 units"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D5/s10/dump.py",
+  "dev/audit/rounds/round13/D5/s10/mech.py",
+  "dev/audit/rounds/round13/D5/s10/linecite.py",
+  "dev/audit/rounds/round13/D5/s10/claims.py",
+  "dev/audit/rounds/round13/D5/s10/anchors.py",
+  "dev/audit/rounds/round13/D5/s10/concise.py",
+  "dev/audit/rounds/round13/D5/s10/dead_check.py",
+  "dev/audit/rounds/round13/D5/s10/vacuous_pins.py",
+  "dev/audit/rounds/round13/D5/s10/roster_lint.py",
+  "dev/audit/rounds/round13/D5/s10/drive.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "dev/programme/rosters/wave-r10-groups.json",
+   "symbol": "R10-RELAY-NOBODY-STALL",
+   "what": "three stale path:line pins (cloud_relay.sh:765 and :808, ledger.py:609) that CI never lints"
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "dev/programme/rosters/wave-r11-groups.json",
+   "symbol": "R12-D0-CONTINUATION-GUARD",
+   "what": "cites dev/programme/carries/carry-3881.json, absent from the tree"
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "tools/policy/brief_lint.mjs",
+   "symbol": "LEGACY_CONTROL_CAP",
+   "what": "the cap is 14 and the set holds 11, so a set said only to shrink can grow by three"
+  }
+ ]
+}

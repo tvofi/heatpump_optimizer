@@ -1,0 +1,662 @@
+[
+ {
+  "id": "D6-s7-01",
+  "scope": "D6-s7",
+  "step": "D6.M2",
+  "title": "D0.md: 2 sentences the tree or its history contradicts",
+  "severity": "low",
+  "claim": "2 of the sentences text_ledger.py lists for dev/governance/dimensions/D0.md are contradicted by the code, configuration or history that decides them.",
+  "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L50: 'per grid cell ... print C_real, C_same': grid prints values only for plant 'plain' (tools/audit/regret_oracle.py:55 LOOP_PLANTS); every other plant cell prints NO-READ (regret_oracle.py:270-271). L70: DHW cells are already certified: _CERT_DHW_CELLS at tests/optimality.py:696, raced with _CERT_CELLS at :919, so the DHW seed set is no longer unguarded.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D0.md",
+   "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+   "value": 2,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, unaffected by load",
+   "tolerance": "exact",
+   "load1": 4.97,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+  "perturbation": {
+   "change": "add --fix-unit 'dev/governance/dimensions/D0.md#22100e1e4a' to the command: the sentence leaves the text units_of returns",
+   "expected_direction": "down",
+   "observed_value": 1
+  },
+  "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+  "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D0.md | grep -E '^(FALSE|STALE) '",
+  "reproduction_steps": [
+   "export REPO=<git repository holding the baseline commit>; run from the export root",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D0.md",
+   "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+  ],
+  "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/dimensions/D0.md",
+  "files": [
+   "dev/governance/dimensions/D0.md"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s7"
+ },
+ {
+  "id": "D6-s7-02",
+  "scope": "D6-s7",
+  "step": "D6.M2",
+  "title": "D1.md: 1 sentence the tree or its history contradicts",
+  "severity": "low",
+  "claim": "1 of the sentences text_ledger.py lists for dev/governance/dimensions/D1.md are contradicted by the code, configuration or history that decides them.",
+  "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L48: the census prints no self.<attr> line: only coord.<attr> and experiment rows from _hybrid_replayed and _sysid_step_off_loop (tools/audit/enumerate.py:386-423); coordinator.py's self.hass dispatch sites (:4121, :8068) are not listed.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D1.md",
+   "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, unaffected by load",
+   "tolerance": "exact",
+   "load1": 4.97,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+  "perturbation": {
+   "change": "add --fix-unit 'dev/governance/dimensions/D1.md#196aa38145' to the command: the sentence leaves the text units_of returns",
+   "expected_direction": "down",
+   "observed_value": 0
+  },
+  "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+  "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D1.md | grep -E '^(FALSE|STALE) '",
+  "reproduction_steps": [
+   "export REPO=<git repository holding the baseline commit>; run from the export root",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D1.md",
+   "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+  ],
+  "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/dimensions/D1.md",
+  "files": [
+   "dev/governance/dimensions/D1.md"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s7"
+ },
+ {
+  "id": "D6-s7-03",
+  "scope": "D6-s7",
+  "step": "D6.M2",
+  "title": "D11.md: 1 sentence the tree or its history contradicts",
+  "severity": "low",
+  "claim": "1 of the sentences text_ledger.py lists for dev/governance/dimensions/D11.md are contradicted by the code, configuration or history that decides them.",
+  "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L103: proposal-triage.md does not exempt them from gain: they are exempt from the 20% bar only (dev/governance/roles/proposal-triage.md:28-29).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D11.md",
+   "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, unaffected by load",
+   "tolerance": "exact",
+   "load1": 4.97,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+  "perturbation": {
+   "change": "add --fix-unit 'dev/governance/dimensions/D11.md#5189942b7e' to the command: the sentence leaves the text units_of returns",
+   "expected_direction": "down",
+   "observed_value": 0
+  },
+  "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+  "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D11.md | grep -E '^(FALSE|STALE) '",
+  "reproduction_steps": [
+   "export REPO=<git repository holding the baseline commit>; run from the export root",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D11.md",
+   "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+  ],
+  "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/dimensions/D11.md",
+  "files": [
+   "dev/governance/dimensions/D11.md"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s7"
+ },
+ {
+  "id": "D6-s7-04",
+  "scope": "D6-s7",
+  "step": "D6.M2",
+  "title": "D12.md: 2 sentences the tree or its history contradicts",
+  "severity": "low",
+  "claim": "2 of the sentences text_ledger.py lists for dev/governance/dimensions/D12.md are contradicted by the code, configuration or history that decides them.",
+  "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L60: `thermal_model.py:wood_share` does not exist; `wood_share` is defined in custom_components/heatpump_optimizer/valve_store.py:728. L71: (U+L) is 0.150 kW per degree at every lower-floor ratio, the effective loss 0.115 at ratio 0.5 and 0.185 at 1.5: below it only above 1 (sysid._zone_heat_loss against ThermalParameters.house_heat_loss_base; the ratio's range is 0.3 to 3.0, const.py).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D12.md",
+   "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+   "value": 2,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, unaffected by load",
+   "tolerance": "exact",
+   "load1": 4.97,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+  "perturbation": {
+   "change": "add --fix-unit 'dev/governance/dimensions/D12.md#4fc571fa7b' to the command: the sentence leaves the text units_of returns",
+   "expected_direction": "down",
+   "observed_value": 1
+  },
+  "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+  "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D12.md | grep -E '^(FALSE|STALE) '",
+  "reproduction_steps": [
+   "export REPO=<git repository holding the baseline commit>; run from the export root",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D12.md",
+   "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+  ],
+  "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/dimensions/D12.md",
+  "files": [
+   "dev/governance/dimensions/D12.md"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s7"
+ },
+ {
+  "id": "D6-s7-05",
+  "scope": "D6-s7",
+  "step": "D6.M2",
+  "title": "D16.md: 1 sentence the tree or its history contradicts",
+  "severity": "low",
+  "claim": "1 of the sentences text_ledger.py lists for dev/governance/dimensions/D16.md are contradicted by the code, configuration or history that decides them.",
+  "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L46: not every `services.async_call` is listed: READ_ONLY_DOMAINS (weather) calls are excluded (tools/audit/enumerate.py:73,149), e.g. coordinator.py:4574.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D16.md",
+   "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, unaffected by load",
+   "tolerance": "exact",
+   "load1": 4.97,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+  "perturbation": {
+   "change": "add --fix-unit 'dev/governance/dimensions/D16.md#de6709ae03' to the command: the sentence leaves the text units_of returns",
+   "expected_direction": "down",
+   "observed_value": 0
+  },
+  "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+  "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D16.md | grep -E '^(FALSE|STALE) '",
+  "reproduction_steps": [
+   "export REPO=<git repository holding the baseline commit>; run from the export root",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D16.md",
+   "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+  ],
+  "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/dimensions/D16.md",
+  "files": [
+   "dev/governance/dimensions/D16.md"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s7"
+ },
+ {
+  "id": "D6-s7-06",
+  "scope": "D6-s7",
+  "step": "D6.M2",
+  "title": "D6.md: 1 sentence the tree or its history contradicts",
+  "severity": "low",
+  "claim": "1 of the sentences text_ledger.py lists for dev/governance/dimensions/D6.md are contradicted by the code, configuration or history that decides them.",
+  "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L14: nothing orders D6 before D5's comment pass: audit-find.js:150 puts D5-s1 and D6-s1 in box B1 and the boxes are dispatched together (audit-find.js:638).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D6.md",
+   "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, unaffected by load",
+   "tolerance": "exact",
+   "load1": 4.97,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+  "perturbation": {
+   "change": "add --fix-unit 'dev/governance/dimensions/D6.md#e87f8f128e' to the command: the sentence leaves the text units_of returns",
+   "expected_direction": "down",
+   "observed_value": 0
+  },
+  "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+  "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D6.md | grep -E '^(FALSE|STALE) '",
+  "reproduction_steps": [
+   "export REPO=<git repository holding the baseline commit>; run from the export root",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D6.md",
+   "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+  ],
+  "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/dimensions/D6.md",
+  "files": [
+   "dev/governance/dimensions/D6.md"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s7"
+ },
+ {
+  "id": "D6-s7-07",
+  "scope": "D6-s7",
+  "step": "D6.M2",
+  "title": "D8.md: 1 sentence the tree or its history contradicts",
+  "severity": "low",
+  "claim": "1 of the sentences text_ledger.py lists for dev/governance/dimensions/D8.md are contradicted by the code, configuration or history that decides them.",
+  "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L45: no 'first hour' list exists in README.md, docs/ or the card (no match for 'first hour').",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D8.md",
+   "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, unaffected by load",
+   "tolerance": "exact",
+   "load1": 4.97,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+  "perturbation": {
+   "change": "add --fix-unit 'dev/governance/dimensions/D8.md#3d574ed7c3' to the command: the sentence leaves the text units_of returns",
+   "expected_direction": "down",
+   "observed_value": 0
+  },
+  "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+  "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D8.md | grep -E '^(FALSE|STALE) '",
+  "reproduction_steps": [
+   "export REPO=<git repository holding the baseline commit>; run from the export root",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/D8.md",
+   "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+  ],
+  "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/dimensions/D8.md",
+  "files": [
+   "dev/governance/dimensions/D8.md"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s7"
+ },
+ {
+  "id": "D6-s7-08",
+  "scope": "D6-s7",
+  "step": "D6.M2",
+  "title": "D9-criteria.md: 2 sentences the tree or its history contradicts",
+  "severity": "low",
+  "claim": "2 of the sentences text_ledger.py lists for dev/governance/dimensions/criteria/D9-criteria.md are contradicted by the code, configuration or history that decides them.",
+  "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L3: D9.md's Metric definitions (dev/governance/dimensions/D9.md:20-43) define no solver-CPU-per-cycle (B1) and no memory-peak (B5) metric. L16: D9.md Traps (dev/governance/dimensions/D9.md:68-70) says only 'Pin threads before numpy'; no pinning to one core is stated there or in COMMON.md/README.md.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/criteria/D9-criteria.md",
+   "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+   "value": 2,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, unaffected by load",
+   "tolerance": "exact",
+   "load1": 4.97,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+  "perturbation": {
+   "change": "add --fix-unit 'dev/governance/dimensions/criteria/D9-criteria.md#42c958aab5' to the command: the sentence leaves the text units_of returns",
+   "expected_direction": "down",
+   "observed_value": 1
+  },
+  "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+  "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/criteria/D9-criteria.md | grep -E '^(FALSE|STALE) '",
+  "reproduction_steps": [
+   "export REPO=<git repository holding the baseline commit>; run from the export root",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/dimensions/criteria/D9-criteria.md",
+   "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+  ],
+  "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/dimensions/criteria/D9-criteria.md",
+  "files": [
+   "dev/governance/dimensions/criteria/D9-criteria.md"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s7"
+ },
+ {
+  "id": "D6-s7-09",
+  "scope": "D6-s7",
+  "step": "D6.M2",
+  "title": "fix-review.md: 2 sentences the tree or its history contradicts, 1 on record at most",
+  "severity": "low",
+  "claim": "2 of the sentences text_ledger.py lists for dev/governance/roles/fix-review.md are contradicted by the code, configuration or history that decides them.",
+  "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L54: scoped prepr prints no D12-matrix line (no D12 in tools/pr/prepr.sh or ci_predict.py) and fixer.md:68-70 (step 5) asks only for bare self-test lines; a98364af36 removed 'D12 matrix check' from it, not from fix-review.md:60. L138: fix-review.md now numbers 18 steps (step 18 Simplicity/matrix, fix-review.md:130, added by da9e22602b), not 17 as 'steps 1 to 17'. 1 sentence(s) of this file are on record as D6-s7-20, whose sentences were not named to this seat; at least 1 go beyond them.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/fix-review.md",
+   "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+   "value": 2,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, unaffected by load",
+   "tolerance": "exact",
+   "load1": 4.97,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+  "perturbation": {
+   "change": "add --fix-unit 'dev/governance/roles/fix-review.md#665f5d1d56' to the command: the sentence leaves the text units_of returns",
+   "expected_direction": "down",
+   "observed_value": 1
+  },
+  "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+  "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/fix-review.md | grep -E '^(FALSE|STALE) '",
+  "reproduction_steps": [
+   "export REPO=<git repository holding the baseline commit>; run from the export root",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/fix-review.md",
+   "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+  ],
+  "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/roles/fix-review.md",
+  "files": [
+   "dev/governance/roles/fix-review.md"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s7"
+ },
+ {
+  "id": "D6-s7-10",
+  "scope": "D6-s7",
+  "step": "D6.M2",
+  "title": "proposal-triage.md: 1 sentence the tree or its history contradicts",
+  "severity": "low",
+  "claim": "1 of the sentences text_ledger.py lists for dev/governance/roles/proposal-triage.md are contradicted by the code, configuration or history that decides them.",
+  "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L14: dev/audit/README.md:78-82 no longer states the exemption (cut by 75e91b6f67); it only points back to proposal-triage.md and ratchet-budgets.md, where the text is (ratchet-budgets.mdc:105).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/proposal-triage.md",
+   "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, unaffected by load",
+   "tolerance": "exact",
+   "load1": 4.97,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+  "perturbation": {
+   "change": "add --fix-unit 'dev/governance/roles/proposal-triage.md#4f525d705e' to the command: the sentence leaves the text units_of returns",
+   "expected_direction": "down",
+   "observed_value": 0
+  },
+  "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+  "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/proposal-triage.md | grep -E '^(FALSE|STALE) '",
+  "reproduction_steps": [
+   "export REPO=<git repository holding the baseline commit>; run from the export root",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/proposal-triage.md",
+   "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+  ],
+  "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/roles/proposal-triage.md",
+  "files": [
+   "dev/governance/roles/proposal-triage.md"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s7"
+ },
+ {
+  "id": "D6-s7-11",
+  "scope": "D6-s7",
+  "step": "D6.M2",
+  "title": "standing-dispatch.md: 2 sentences the tree or its history contradicts",
+  "severity": "low",
+  "claim": "2 of the sentences text_ledger.py lists for dev/governance/roles/standing-dispatch.md are contradicted by the code, configuration or history that decides them.",
+  "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L3: queue_pre_flight.py:2-20 validates a merge queue's admission preconditions before the train; it does no dispatch routing of three queues to low/mid/top models. L7: card C8 does not refuse at bus.sh dispatch: it is graded when a merge verdict is posted (bus.sh:667-697, post_verdict); only C4 refuses in dispatch (bus.sh:998-1001).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/standing-dispatch.md",
+   "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+   "value": 2,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, unaffected by load",
+   "tolerance": "exact",
+   "load1": 4.97,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+  "perturbation": {
+   "change": "add --fix-unit 'dev/governance/roles/standing-dispatch.md#5b4152fa9b' to the command: the sentence leaves the text units_of returns",
+   "expected_direction": "down",
+   "observed_value": 1
+  },
+  "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+  "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/standing-dispatch.md | grep -E '^(FALSE|STALE) '",
+  "reproduction_steps": [
+   "export REPO=<git repository holding the baseline commit>; run from the export root",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/standing-dispatch.md",
+   "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+  ],
+  "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/roles/standing-dispatch.md",
+  "files": [
+   "dev/governance/roles/standing-dispatch.md"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s7"
+ },
+ {
+  "id": "D6-s7-12",
+  "scope": "D6-s7",
+  "step": "D6.M2",
+  "title": "standing-merge.md: 3 sentences the tree or its history contradicts",
+  "severity": "low",
+  "claim": "3 of the sentences text_ledger.py lists for dev/governance/roles/standing-merge.md are contradicted by the code, configuration or history that decides them.",
+  "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L8: merge_train.py routes serial only workflow/claim/grader/budget/bot-head (merge_fastpath.py:60-72); a code-owned policy head (CLAUDE.md classes None) batches, its approval posted under --mandate (merge_train.py:236-239 doc, policy_approve :4235). L8: merge_pr.sh takes no --merge flag: its usage is <pr> <sha> <evidence-dir> <owner|app> [--mandate id] [--ready] [issues] (merge_pr.sh:2, arg loop ~:590); it always runs gh pr merge --merge itself (:654). L24: empty stdin is not silent: preflight.sh still runs check 5 and prints the 'policy corpus' line and 'clean no refusal' (preflight.sh, final say lines).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/standing-merge.md",
+   "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+   "value": 3,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, unaffected by load",
+   "tolerance": "exact",
+   "load1": 4.97,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+  "perturbation": {
+   "change": "add --fix-unit 'dev/governance/roles/standing-merge.md#aa3c0c7644' to the command: the sentence leaves the text units_of returns",
+   "expected_direction": "down",
+   "observed_value": 2
+  },
+  "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+  "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/standing-merge.md | grep -E '^(FALSE|STALE) '",
+  "reproduction_steps": [
+   "export REPO=<git repository holding the baseline commit>; run from the export root",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/standing-merge.md",
+   "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+  ],
+  "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/roles/standing-merge.md",
+  "files": [
+   "dev/governance/roles/standing-merge.md"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s7"
+ },
+ {
+  "id": "D6-s7-13",
+  "scope": "D6-s7",
+  "step": "D6.M2",
+  "title": "verifier.md: 1 sentence the tree or its history contradicts",
+  "severity": "low",
+  "claim": "1 of the sentences text_ledger.py lists for dev/governance/roles/verifier.md are contradicted by the code, configuration or history that decides them.",
+  "mechanism": "The code, file or sibling contract the sentence describes changed or never was as described, and no check reads the sentence against it. L3: Over SHARD_SIZE (15) findings a dimension gets several verifiers, split by finder seat: .claude/workflows/audit-verify.js:75, shardsFor :160, 'verifiers split by finder seat'.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/verifier.md",
+   "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+   "value": 1,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, unaffected by load",
+   "tolerance": "exact",
+   "load1": 4.97,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+  "perturbation": {
+   "change": "add --fix-unit 'dev/governance/roles/verifier.md#937aa64b60' to the command: the sentence leaves the text units_of returns",
+   "expected_direction": "down",
+   "observed_value": 0
+  },
+  "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+  "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/verifier.md | grep -E '^(FALSE|STALE) '",
+  "reproduction_steps": [
+   "export REPO=<git repository holding the baseline commit>; run from the export root",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/governance/roles/verifier.md",
+   "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+  ],
+  "proposed_fix_scope": "correct, date or delete the listed sentences of dev/governance/roles/verifier.md",
+  "files": [
+   "dev/governance/roles/verifier.md"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s7"
+ },
+ {
+  "id": "D6-s7-14",
+  "scope": "D6-s7",
+  "step": "D6.M2",
+  "title": "plan-2026-09-open-issues.md: 144 sentences the tree or its history contradicts, 21 on record at most",
+  "severity": "low",
+  "claim": "144 of the sentences text_ledger.py lists for dev/programme/plan-2026-09-open-issues.md are contradicted by the code, configuration or history that decides them.",
+  "mechanism": "The table was frozen and the sections superseded, and nobody brought their status words, paths and roles up to date; some records also state a count or file their own commit contradicts.L14: Model routing now says every seat runs as a Claude Code subagent, not a Cursor Task agent (dev/programme/plan-2026-09-open-issues.md:2101-2107). L154: no seat writes a per-PR dev/programme/delivery/<N>.md row any more (dev/governance/rules/delivery-status-tracking.md step 1, card C5). L172: W3-G1 merged as #454 (1585435c24), so it is no longer the next seat. L174: W4-G10 (S9) has since landed (#557 through #666) and Wave 4 is closed (dev/programme/plan-2026-09-open-issues.md:352). L177: 34 items: the collision table it cites lists lanes of 12+9+6+4+2 = 33 items (dev/programme/plan-2026-09-open-issues.md, 'UX programme' table). L182: the docs-examples row is now done, not todo (custom_components/heatpump_optimizer/quality_scale.yaml:130-131). 21 sentence(s) of this file are on record as D6-s7-02, D6-s7-24, whose sentences were not named to this seat; at least 123 go beyond them.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/programme/plan-2026-09-open-issues.md",
+   "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
+   "value": 144,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, unaffected by load",
+   "tolerance": "exact",
+   "load1": 3.98,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
+  "perturbation": {
+   "change": "add --fix-unit 'dev/programme/plan-2026-09-open-issues.md#635c1f2db7' to the command: the sentence leaves the text units_of returns",
+   "expected_direction": "down",
+   "observed_value": 143
+  },
+  "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
+  "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/programme/plan-2026-09-open-issues.md | grep -E '^(FALSE|STALE) '",
+  "reproduction_steps": [
+   "export REPO=<git repository holding the baseline commit>; run from the export root",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/programme/plan-2026-09-open-issues.md",
+   "if the tree holds stray macOS ._*.py files, point CLAIM_ROOT at a copy without them"
+  ],
+  "proposed_fix_scope": "correct, date or delete the listed sentences of dev/programme/plan-2026-09-open-issues.md",
+  "files": [
+   "dev/programme/plan-2026-09-open-issues.md"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s7"
+ },
+ {
+  "id": "D6-s7-15",
+  "scope": "D6-s7",
+  "step": "D6.M2",
+  "title": "D15.md's timeline replay cannot run: debug_replay.py --bundle crashes on every bundle with stores",
+  "severity": "low",
+  "claim": "D15.md step 5 (L25) and step 8 (L28) prescribe debug_replay.py over a bundle, and all three of those forms end in a traceback on the synthetic bundle the brief names as its null control.",
+  "mechanism": "tools/replay/debug_replay.py:enable_store_loads swaps in an async_create_task that returns None after asyncio.run(coro); custom_components/heatpump_optimizer/entry_tasks.py:55 then calls add_done_callback on that None. tests/harness.py's own double returns an EndedTask. Every debugger bundle carries stores, so the swap is always on with --bundle; only a fixture without stores replays. Resembles D6-s7-07 (D15.md, one claim, whose sentence was not named to this seat), which may be one of the two sentences.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/replay_bundle.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s7/replay_bundle.py",
+   "value": 3,
+   "unit": "commands",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 CPUs",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, unaffected by load",
+   "tolerance": "exact",
+   "load1": 4.93,
+   "thread_factor": 1.09
+  },
+  "instrumented_symbol": "tools/replay/debug_replay.py:enable_store_loads",
+  "perturbation": {
+   "change": "--fix: the swapped-in async_create_task returns tests/harness.py:EndedTask instead of None (in memory)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "of the five per-bundle commands D15.md names, those ending in a Python traceback on dbg_bundle_gen.py's bundle",
+  "phenomenon_property": "a test double of Home Assistant returns None where the real call, and production since it tracks its tasks, needs a task object",
+  "seam_rule": "grep -rnE \"def async_create_(background_)?task\" tests tools --include=*.py -A12 | grep -nE \"return None|return$\"",
+  "reproduction_steps": [
+   "from the export root, with numpy installed: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/replay_bundle.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/replay_bundle.py --fix"
+  ],
+  "proposed_fix_scope": "return an EndedTask from the store-load double in tools/replay/debug_replay.py, and have a check replay a bundle that carries stores",
+  "files": [
+   "tools/replay/debug_replay.py",
+   "dev/governance/dimensions/D15.md"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D6/s7"
+ }
+]

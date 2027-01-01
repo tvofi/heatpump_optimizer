@@ -1,0 +1,19 @@
+ci.yml:sweep-self:2 gate-sweep.yml:sweep:1	noticed	10L	last=$(printf '%s\n' "$out" | tail -n 1)	|_workflow_job\(' 25500
+governance.yml:env-matrix:3 governance.yml:policy-docs:2 governance.yml:wave-script:2 tests.yml:briefs:2	noticed	7L	git diff --name-only -z "$(git hash-object -t tree /dev/null)" "$PINNED" -- \	|_workflow_job\(' 25500
+governance.yml:env-matrix:3 governance.yml:policy-docs:2 governance.yml:wave-script:2 pr-contract.yml:pr-contract:2 tests.yml:briefs:2	noticed	6L	'.claude/workflows/*.mjs' \	|_workflow_job\(' 25500
+governance.yml:policy-docs:2 tests.yml:graders-head-copy:2	noticed	10L	'tools/audit/machinery_ratchet.py' \	|_workflow_job\(' 25500
+governance.yml:policy-docs:2 tests.yml:briefs:2 tests.yml:graders-head-copy:2	noticed	7L	'tools/policy/*.py' \	|_workflow_job\(' 25500
+governance.yml:policy-docs:2 governance.yml:wave-script:2 tests.yml:briefs:2 tests.yml:graders-head-copy:2	noticed	6L	'tools/pr/*.py' \	|_workflow_job\(' 25500
+governance.yml:policy-docs:2 pr-contract.yml:pr-contract:2 tests.yml:briefs:2	noticed	7L	test -s "$RUNNER_TEMP/pinned.list"	|_workflow_job\(' 25500
+tests.yml:closure-scope:10 tests.yml:closures:6	noticed	9L	MAIN_TIP=$(git rev-parse --verify --quiet refs/remotes/origin/main) || MAIN_TIP=""	|_workflow_job\(' 25500
+governance.yml:env-matrix:3 governance.yml:policy-docs:2 governance.yml:wave-script:2 tests.yml:briefs:2 tests.yml:graders-head-copy:2	unnoticed	6L	'tools/policy/vendor' \	
+governance.yml:env-matrix:3 governance.yml:policy-docs:2 tests.yml:briefs:2 tests.yml:graders-head-copy:2	unnoticed	6L	'tools/pr/*.sh' \	
+governance.yml:env-matrix:3 governance.yml:policy-docs:2 pr-contract.yml:pr-contract:2 tests.yml:briefs:2 tests.yml:graders-head-copy:2	unnoticed	7L	'tools/coverage/*.sh' \	
+governance.yml:env-matrix:3 governance.yml:policy-docs:2 pr-contract.yml:pr-contract:2 tests.yml:briefs:2	unnoticed	8L	'tools/policy/record-predicate' \	
+governance.yml:env-matrix:3 governance.yml:wave-script:2 pr-contract.yml:pr-contract:2 tests.yml:briefs:2	unnoticed	7L	'.claude/workflows/vendor' \	
+ha-typing-bump.yml:publish:4 ha-typing-bump.yml:withdraw:1	unnoticed	6L	umask 077	
+ha-typing-bump.yml:publish:4 selftest-absorb.yml:selftest-absorb:2	unnoticed	7L	printf '%s\n' "$AUTHOR_APPID" > "$HPO_IDENTITY_DIR/hpo-author.appid.txt"	
+merge-main.yml:merge-main:4 tests.yml:claims-autofix:5 tests.yml:closures-autofix:6 tests.yml:mutation-autofix:6	unnoticed	29L	rm -f "$key" "$jwt_h" "$tok_h"	
+tests.yml:closures-autofix:4 tests.yml:mutation-autofix:4	unnoticed	7L	sys.path.append("tests")	
+tests.yml:claims-autofix:4 tests.yml:closures-autofix:5 tests.yml:mutation-autofix:5	unnoticed	9L	echo "PAT push retriggers pull_request; not dispatching"	
+tests.yml:claims-autofix:5 tests.yml:closures-autofix:6 tests.yml:mutation-autofix:6	unnoticed	65L	waited=0	

@@ -1,0 +1,8 @@
+RESULT base_slope_0C=0.03030 1/K
+RESULT base_slope_27.1C=0.00000 1/K
+flow 45 C: -0.00635/K at 0 C, -0.02667/K at 20 C not as stated
+flow 55 C: -0.01039/K at 0 C, -0.03810/K at 20 C not as stated
+flow 70 C: -0.01429/K at 0 C, -0.04667/K at 20 C as stated
+RESULT matching_flows=1 flows
+RESULT flows=3 flows
+RESULT thread_factor=1.00

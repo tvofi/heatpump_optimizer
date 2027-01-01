@@ -1,0 +1,483 @@
+[
+ {
+  "id": "D8-s3-01",
+  "scope": "D8-s3",
+  "step": "D8.M4",
+  "severity": "medium",
+  "title": "Defaults that follow an input open after registration, so the sensor stays off; the card says nothing to do",
+  "claim": "Nine sensors whose enabled default follows a configured input stay registry-disabled when that input is added in Options after setup, and for three of them the card reads the sensor without saying it is off: with a manual mixing valve the Advisor tab says there is nothing to do while a valve recommendation is waiting.",
+  "mechanism": "Home Assistant reads entity_registry_enabled_default only when an entity is first registered. The integration creates the sensors at setup, and nothing in it enables a registry entry later. The mixing-valve mode and the heat-curve topics are Options-only (the setup assistant excludes the valve mode explicitly), so _MixingValveGate and the heat-curve gates cannot be open at first registration in the normal flow. The probe gates open only if the probe was picked at setup. In the card, advisorRow returns null for a missing entity, and ADVISOR_OPT_IN offers an enable row for wood, fuse and frequency but not for the valve.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3/m4_defaults.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s3/m4_defaults.py",
+   "value": 3,
+   "unit": "sensors hidden with a value, read by the card, with no enable row",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 cpu, 15 GB",
+   "cpu_or_wall": "count",
+   "contention_note": "counts only; no other run",
+   "tolerance": "exact",
+   "load1": 0.37,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.sensor:_MixingValveGate.entity_registry_enabled_default",
+  "perturbation": {
+   "change": "--perturb: store the same features before first registration, as if setup had asked for them",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Sensors available with a value once their feature is on in Options, still registry-disabled, read by the card, no enable row",
+  "phenomenon_property": "When a feature or input is configured after setup, every sensor whose default follows it is either enabled in the registry or named to the user as switched off, and the card never reports nothing to do while such an advisor holds a recommendation.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3/m4_defaults.py  # gate_opens_too_late lists the 9 gated sensors, hidden_with_value all 15, hidden_unannounced the 3 the card is silent on",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3/m4_defaults.py",
+   "value": 0,
+   "note": "the row 'none (control)': no feature added, no sensor hidden with a value"
+  },
+  "reproduction_steps": [
+   "Add the integration with a hot-water tank and finish setup.",
+   "In Options set the mixing valve mode to manual with a target.",
+   "Valve Target Recommendation has a value but stays disabled; the card's Advisor tab has no valve row.",
+   "PYTHONPATH=tests/hastub node dev/audit/rounds/round13/D8/s3/m4_card_advisor.mjs prints silent_advisors=1 [valve], says_nothing_to_do=1; with --perturb (sensor present) 0, 0 and apply_valve_action=1"
+  ],
+  "proposed_fix_scope": "When an options change opens a gate, enable the entries still disabled by the integration (never one the user disabled), or name them to the user. Give the card's valve advisor the same enable row the other three have. The six static default-off sensors in hidden_with_value are documented as opt-in and are a separate choice.",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py",
+   "custom_components/heatpump_optimizer/entity.py",
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "N-entity-metadata",
+  "report_dir": "dev/audit/rounds/round13/D8/s3"
+ },
+ {
+  "id": "D8-s3-02",
+  "scope": "D8-s3",
+  "step": "D8.M5",
+  "severity": "low",
+  "title": "The gate check that no card-read sensor is off by default does not see the card's suffix reads",
+  "claim": "The check 'nothing the card addresses is disabled by default (#1335)' in tests/entities.py passes while the card reads six default-off sensors by suffix, none of which is in the set the check examines.",
+  "mechanism": "_card_ids collects ids spelled in full and the HEADLINE_SUFFIXES list. The card builds other ids at run time from ADVISOR_SUFFIXES, ADVISOR_OPT_IN and the history sources. The card's own comment relies on this check to refuse such a read.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3/m5_gate_reads.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s3/m5_gate_reads.py",
+   "value": 6,
+   "unit": "default-off sensors read by the card and unseen by the check",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 container, 4 cpu, 15 GB",
+   "cpu_or_wall": "count",
+   "contention_note": "counts only; no other run",
+   "tolerance": "exact",
+   "load1": 0.37,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/entities.py:_card_ids",
+  "perturbation": {
+   "change": "--perturb: spell each suffix the card reads as a full id in the text handed to the check's parser",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Default-off sensors named by a suffix literal in the card that tests/entities.py's _card_ids does not contain",
+  "phenomenon_property": "The set the check examines contains every entity the card can read, however the card builds the id; a default-off member is allowed only where the card names it to the user as off.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3/m5_gate_reads.py",
+  "proposed_fix_scope": "Derive the check's set from every suffix literal that is a translation key, and allow a default-off read only where the card offers an enable row.",
+  "files": [
+   "tests/entities.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D8/s3"
+ },
+ {
+  "id": "D8-s3-71",
+  "scope": "D8-s3",
+  "step": "D8.M4",
+  "title": "ObservedCOPSensor._modelled_cop bypasses effective_outdoor and falls back to 5.0 C",
+  "severity": "medium",
+  "claim": "ObservedCOPSensor._modelled_cop computes modelled COP from raw data.get(\"outdoor_temperature\", 5.0) instead of entity.effective_outdoor(data), leaking stale readings or the 5.0 C constructor default when outdoor_temperature is absent or not reading_ok.",
+  "mechanism": "sensor.py:1785 calls model.compute_cop(data.get(\"outdoor_temperature\", 5.0)). Across all 6 D8 entity files, this is the sole reader of outdoor_temperature outside entity.effective_outdoor (entity.py:144-178). When CurrentCOP is None on a stale Cycle 2 reading without forecast, or when outdoor_temperature is missing with or without a weather forecast, ObservedCOPSensor publishes a modelled COP attribute (3.94 or 3.32) that disagrees with CurrentCOP (None or 2.45 at -5.0 C forecast).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_observed_cop.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_observed_cop.py",
+   "value": 3,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.65 x86_64 (4 vCPU)",
+   "cpu_or_wall": "count",
+   "contention_note": "count is contention-immune; shared VM (load1=2.55, swapins=0)",
+   "tolerance": "exact",
+   "load1": 2.55,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.sensor:ObservedCOPSensor._modelled_cop",
+  "perturbation": {
+   "change": "--perturb route_effective_outdoor (routes _modelled_cop through entity.effective_outdoor(data)[0] and returns None when absent)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of 3 outdoor-missing/stale cases where ObservedCOPSensor._modelled_cop disagrees with CurrentCOP's effective_outdoor-based COP (0..3).",
+  "phenomenon_property": "Every entity that evaluates or displays outdoor temperature derives it through entity.effective_outdoor(data), returning None when neither reading_ok outdoor_temperature nor weather forecast is present.",
+  "seam_rule": "rg -n 'outdoor_temperature' custom_components/heatpump_optimizer/{binary_sensor,button,climate,entity,sensor,switch}.py",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_observed_cop.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_observed_cop.py --perturb route_effective_outdoor"
+  ],
+  "proposed_fix_scope": "In ObservedCOPSensor._modelled_cop (sensor.py:1781-1786), call outdoor, _ = effective_outdoor(data) and return None when outdoor is None.",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D8/s3-twin"
+ },
+ {
+  "id": "D8-s3-72",
+  "scope": "D8-s3",
+  "step": "D8.M4",
+  "title": "ECL110EffectiveDisplaceSensor disagrees with climate attribute on state-topic-only installs",
+  "severity": "medium",
+  "claim": "On installs configuring only ecl110_state_topic (no command topic), ECL110EffectiveDisplaceSensor is enabled and publishes 0.0 before MQTT and 2.5 after a real state message while HeatPumpOptimizerClimate publishes ecl110_effective_displace=None.",
+  "mechanism": "ECL110EffectiveDisplaceSensor (sensor.py:1455-1477) uses _input_slots = ECL110_TOPIC_SLOTS (entity.py:518, which includes CONF_ECL110_STATE_TOPIC) and reads payload key ecl110_effective_displace directly. HeatPumpOptimizerClimate (climate.py:237) reads entity.published_displace(data, config, \"ecl110_effective_displace\"), which returns None whenever heat_curve.commanded(config) is False (entity.py:530). ECL110DisplaceSensor (sensor.py:1436) also declares _input_slots = ECL110_TOPIC_SLOTS. Both before any MQTT message (0.0 vs None) and after coord._async_handle_ecl110_state_message (2.5 vs None), the sensor and climate entity disagree.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_ecl110_displace.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_ecl110_displace.py",
+   "value": 2,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.65 x86_64 (4 vCPU)",
+   "cpu_or_wall": "count",
+   "contention_note": "count is contention-immune; shared VM (load1=2.67, swapins=0)",
+   "tolerance": "exact",
+   "load1": 2.67,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.sensor:ECL110EffectiveDisplaceSensor",
+  "perturbation": {
+   "change": "--perturb add_command_topic (adds a heat-curve command topic so heat_curve.commanded(config) becomes True)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of before/after state-message checks where ECL110EffectiveDisplaceSensor disagrees with climate.extra_state_attributes[\"ecl110_effective_displace\"] (0..2).",
+  "phenomenon_property": "A heat-curve displacement value published by a sensor entity and by climate extra_state_attributes obeys a single commanded/availability predicate on every install configuration.",
+  "seam_rule": "rg -n 'ECL110_TOPIC_SLOTS|published_displace' custom_components/heatpump_optimizer/{binary_sensor,button,climate,entity,sensor,switch}.py",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_ecl110_displace.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_ecl110_displace.py --perturb add_command_topic"
+  ],
+  "proposed_fix_scope": "Align ECL110EffectiveDisplaceSensor (sensor.py:1455-1477) and ECL110DisplaceSensor (sensor.py:1436) with published_displace / heat_curve.commanded(config), or clarify and expose the read-only effective displacement consistently on climate.py:237.",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py",
+   "custom_components/heatpump_optimizer/climate.py",
+   "custom_components/heatpump_optimizer/entity.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D8/s3-twin"
+ },
+ {
+  "id": "D8-s3-73",
+  "scope": "D8-s3",
+  "step": "D8.M4",
+  "title": "SensorGapAdvisorSensor._gaps coerces explicit price_per_kw=0.0 to 45.0 via truthy or",
+  "severity": "medium",
+  "claim": "SensorGapAdvisorSensor._gaps evaluates float(peak.get(\"price_per_kw\") or 45.0), so an explicit zero capacity-tariff price produces a phantom 26.25/month house_power_entity recommendation instead of 0.00.",
+  "mechanism": "sensor.py:2974 uses Python truthiness (or 45.0) instead of checking None. When peak_tariff contains {\"price_per_kw\": 0.0} on an install with house power gap, rank_sensor_gaps receives 45.0 and reports top_slot='house_power_entity' at 26.25 currency_per_month. At 0.001, it correctly reports 0.00 and top_slot=None. With an empty meter series (null control) at price_per_kw=0.0, it reports 0.00 and top_slot=None.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_gap_advisor_zero.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_gap_advisor_zero.py",
+   "value": 26.25,
+   "unit": "currency_per_month",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.65 x86_64 (4 vCPU)",
+   "cpu_or_wall": "n/a",
+   "contention_note": "deterministic numeric calculation; shared VM (load1=2.78, swapins=0)",
+   "tolerance": "exact",
+   "load1": 2.78,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.sensor:SensorGapAdvisorSensor._gaps",
+  "perturbation": {
+   "change": "--perturb price_0001 (changes peak_tariff.price_per_kw from 0.0 to 0.001)",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "SensorGapAdvisorSensor.native_value (currency_per_month) when peak_tariff.price_per_kw is explicitly 0.0.",
+  "phenomenon_property": "Explicit numeric zero in peak_tariff.price_per_kw (and sibling optional numeric tariff fields) is preserved as 0.0 and never replaced by a nonzero fallback via truthy `or`.",
+  "seam_rule": "rg -n 'price_per_kw' custom_components/heatpump_optimizer/{binary_sensor,button,climate,entity,sensor,switch}.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_gap_advisor_zero.py --null-control",
+   "value": 0.0,
+   "note": "Empty meter series at price_per_kw=0.0 produces top_slot=None and 0.00 currency_per_month."
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_gap_advisor_zero.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_gap_advisor_zero.py --perturb price_0001",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_gap_advisor_zero.py --null-control"
+  ],
+  "proposed_fix_scope": "In SensorGapAdvisorSensor._gaps (sensor.py:2974-2976), replace `or` fallbacks with explicit None/payload_number checks so 0.0 is honoured.",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D8/s3-twin"
+ },
+ {
+  "id": "D8-s3-74",
+  "scope": "D8-s3",
+  "step": "D8.M4",
+  "title": "Raw float() casts and unguarded horizon indexing in binary_sensor.py and entity.py",
+  "severity": "medium",
+  "claim": "MoldFloorBreachBinarySensor._floor, MoldFloorBreachBinarySensor._plan_outdoor_now, entity._switched_on, and entity.action_heating_channels bypass payload_number and bounds checks, coercing bool True to 1.0 (false mold breach alert) and raising ValueError, TypeError, or IndexError on malformed payloads.",
+  "mechanism": "binary_sensor.py:189 calls float(data[...]) directly, so bool True gives is_on=True, a non-numeric string raises ValueError, and None raises TypeError. binary_sensor.py:212 indexes horizon[\"outdoor\"][i] without checking i < len(horizon[\"outdoor\"]), raising IndexError on a short outdoor array. entity.py:101 (_switched_on) and entity.py:139 (action_heating_channels) call float(action.get(...) or 0.0) directly, coercing bool True into 1.0 (returning True and (True, False)).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_raw_float.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_raw_float.py",
+   "value": 6,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.65 x86_64 (4 vCPU)",
+   "cpu_or_wall": "count",
+   "contention_note": "count is contention-immune; shared VM (load1=2.87, swapins=0)",
+   "tolerance": "exact",
+   "load1": 2.87,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.binary_sensor:MoldFloorBreachBinarySensor._floor",
+  "perturbation": {
+   "change": "--perturb guard_casts (routes _floor, _switched_on, and action_heating_channels through payload_number and bounds-checks horizon[\"outdoor\"][i])",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of 6 malformed/bool/short-horizon cases yielding false True or raising ValueError/TypeError/IndexError (0..6).",
+  "phenomenon_property": "Every numeric field read from coordinator payloads or actions in entity/binary_sensor passes payload_number (rejecting bool, None, strings, non-finite) and bounds-checks parallel horizon arrays before indexing.",
+  "seam_rule": "rg -n 'float\\(' custom_components/heatpump_optimizer/{binary_sensor,entity}.py",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_raw_float.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_raw_float.py --perturb guard_casts"
+  ],
+  "proposed_fix_scope": "Use payload_number in binary_sensor.py:189, entity.py:101, and entity.py:139, and guard i < len(outdoor) in binary_sensor.py:212.",
+  "files": [
+   "custom_components/heatpump_optimizer/binary_sensor.py",
+   "custom_components/heatpump_optimizer/entity.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P1",
+  "report_dir": "dev/audit/rounds/round13/D8/s3-twin"
+ },
+ {
+  "id": "D8-s3-75",
+  "scope": "D8-s3",
+  "step": "D8.M4",
+  "title": "DHWHeavyDaySensor.available omits has_hot_water(self.coordinator) gate",
+  "severity": "low",
+  "claim": "DHWHeavyDaySensor is the sole DHW entity outside _DHWEntityMixin and omits has_hot_water(self.coordinator) in available, so stale dhw_draw_stats leaves it available=True (3.2) when dhw_enabled is False.",
+  "mechanism": "sensor.py:2607-2637 inherits directly from HeatPumpOptimizerSensorBase and checks only super().available and any((v or {}).get(\"events\") for v in stats.values()). coordinator._dhw_view() (coordinator.py:5401-5402) currently emits {} when not params.dhw_enabled, making this a defense-in-depth divergence rather than an active no-DHW leak under a clean coordinator cycle; tests/entities.py:6966 misses it because _no_dhw passes empty dhw_draw_stats.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "harness_path": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py",
+   "value": 1,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.65 x86_64 (4 vCPU)",
+   "cpu_or_wall": "count",
+   "contention_note": "count is contention-immune; shared VM (load1=2.67, swapins=0)",
+   "tolerance": "exact",
+   "load1": 2.67,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.sensor:DHWHeavyDaySensor.available",
+  "perturbation": {
+   "change": "--perturb dhw_heavy_gate (gates DHWHeavyDaySensor.available on has_hot_water(self.coordinator))",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "RESULT dhw_ungated_when_no_dhw: count of DHW entities staying available=True with stale dhw_draw_stats on a dhw_enabled=False coordinator.",
+  "phenomenon_property": "Every DHW entity enforces has_hot_water(self.coordinator) in available so stale payload keys can never revive a DHW sensor when hot water is disabled.",
+  "seam_rule": "rg -n '_DHWEntityMixin|has_hot_water|DHWHeavyDay' custom_components/heatpump_optimizer/{binary_sensor,button,climate,entity,sensor,switch}.py",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --perturb dhw_heavy_gate"
+  ],
+  "proposed_fix_scope": "Guard DHWHeavyDaySensor.available (sensor.py:2631-2637) with has_hot_water(self.coordinator) while keeping its static disabled-by-default setting intact.",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D8/s3-twin"
+ },
+ {
+  "id": "D8-s3-76",
+  "scope": "D8-s3",
+  "step": "D8.M4",
+  "title": "Enabled-by-default entities ship unavailable without waiting_for on minimal and duty installs",
+  "severity": "medium",
+  "claim": "Across feat:finish_setup_now and all 6 golden.coordinator_scenarios(), 4 enabled-by-default entities (IndoorTempSensor, ThermalBatterySensor, ThermalBatteryEnergySensor, HeatPumpOptimizerClimate) ship available=False with waiting_for=None (28 cells), and DutyStepSensor adds 1 cell on feat:pump_duty_control (29 total).",
+  "mechanism": "sensor.py:705, 2275, 2306 and climate.py:146 gate availability on reading_ok['upper_floor_temperature'] without declaring a waiting_for marker or registry-default gate; climate.py:146 makes the entire climate entity (including target_temperature and hvac_mode) unavailable when no indoor thermometer is configured. DutyStepSensor (sensor.py:968-996) is enabled on feat:pump_duty_control and unavailable with no waiting_for before the first arbiter log entry. tests/entities.py:15165 misses all 5 because _honest_coordinator() (tests/entities.py:2809-2827) hardcodes indoor, outdoor, and DHW and leaves pump_duty_mode off.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "harness_path": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py",
+   "value": 29,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.65 x86_64 (4 vCPU)",
+   "cpu_or_wall": "count",
+   "contention_note": "count is contention-immune; shared VM (load1=2.67, swapins=0)",
+   "tolerance": "exact",
+   "load1": 2.67,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.sensor:IndoorTempSensor",
+  "perturbation": {
+   "change": "--perturb enabled_dead (seeds an indoor thermometer on unconfigured installs and appends one arbiter verdict log entry on feat:pump_duty_control)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "RESULT enabled_dead_no_marker: count of (cell, entity) pairs enabled by default, available=False, and waiting_for=None across 29 matrix cells.",
+  "phenomenon_property": "Every entity enabled by default on any supported install configuration is either available=True or declares an explicit waiting_for reason explaining what input or evidence it awaits.",
+  "seam_rule": "python3 tools/audit/enumerate.py d8-cells",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --perturb enabled_dead"
+  ],
+  "proposed_fix_scope": "Add waiting_for markers or dynamic gating for IndoorTempSensor, ThermalBatterySensor, ThermalBatteryEnergySensor, and DutyStepSensor, and scope climate.py availability or missing-thermometer handling so thermostat controls are honestly gated.",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py",
+   "custom_components/heatpump_optimizer/climate.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D8/s3-twin"
+ },
+ {
+  "id": "D8-s3-77",
+  "scope": "D8-s3",
+  "step": "D8.M4",
+  "title": "9 opt-in entities stay statically disabled even when their feature or input is configured",
+  "severity": "low",
+  "claim": "9 opt-in entities keep static entity_registry_enabled_default=False when their feature or input is configured (5 immediately available=True: PVSurplusSensor, MonthlyPeakSensor, PowerHeadroomSensor, MeasuredPowerSensor, CompressorStartsSensor; 4 waiting for evidence: WoodBurnAdvisorSensor, WoodCheaperBinarySensor, ContractComparisonSensor, FrequencyAdvisorSensor).",
+  "mechanism": "Unlike dynamically gated siblings (_ConfiguredInputMixin, _DHWEntityMixin, _MixingValveGate), these 9 classes hardcode _attr_entity_registry_enabled_default = False. tests/entities.py:15252-15257 lists 6 of them in _INPUT_GATE_EXCEPTIONS as pending ruling; the remaining 3 (ContractComparisonSensor, FrequencyAdvisorSensor, WoodBurnAdvisorSensor) are evidence-waiting advisors. Unconditionally setting enabled_default=True raises enabled_dead_no_marker from 29 to 221, confirming dynamic feature/input gating is required.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "harness_path": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py",
+   "value": 5,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.65 x86_64 (4 vCPU)",
+   "cpu_or_wall": "count",
+   "contention_note": "count is contention-immune; shared VM (load1=2.67, swapins=0)",
+   "tolerance": "exact",
+   "load1": 2.67,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.sensor:PVSurplusSensor",
+  "perturbation": {
+   "change": "--perturb opt_in_gate (enables registry defaults for the 9 opt-in entities when configured; also drives opt_in_waiting_but_disabled 4->0 while showing naive unconditional True raises enabled_dead_no_marker 29->221)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "RESULT opt_in_live_but_disabled: count of opt-in entities that are available=True yet entity_registry_enabled_default=False when their feature is configured (plus 4 waiting-for-evidence siblings).",
+  "phenomenon_property": "An opt-in entity's entity_registry_enabled_default tracks whether its owning feature/input is configured (the _ConfiguredInputMixin / _DHWEntityMixin / _MixingValveGate pattern), not a static False.",
+  "seam_rule": "python3 tools/audit/enumerate.py d8-cells",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --perturb opt_in_gate"
+  ],
+  "proposed_fix_scope": "Replace static _attr_entity_registry_enabled_default = False on the 9 opt-in classes in sensor.py and binary_sensor.py with dynamic feature/input-gated properties matching _MixingValveGate, and update tests/entities.py _INPUT_GATE_EXCEPTIONS accordingly.",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py",
+   "custom_components/heatpump_optimizer/binary_sensor.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P2",
+  "report_dir": "dev/audit/rounds/round13/D8/s3-twin"
+ },
+ {
+  "id": "D8-s3-78",
+  "scope": "D8-s3",
+  "step": "D8.M4",
+  "title": "tests/entities.py card-read gate misses ADVISOR_SUFFIXES, HEALTH_WAITING, and statEntity reads",
+  "severity": "medium",
+  "claim": "The card-read gate in tests/entities.py:15344-15370 sees only 10 of 21 card-referenced entity ids and misses 3 sensors that are disabled by default on the ordinary install.",
+  "mechanism": "heatpump-optimizer-card.js:14950-14955 states tests/entities.py refuses any card read of a disabled-by-default sensor, yet tests/entities.py:15347-15360 parses only literal quoted entity ids and HEADLINE_SUFFIXES. It omits ADVISOR_SUFFIXES, HEALTH_WAITING, and statEntity(...) calls, missing 11 ids including 3 disabled on ordinary installs: sensor.heat_pump_optimizer_valve_target_recommendation, sensor.heat_pump_optimizer_compressor_frequency_advisor, and sensor.heat_pump_optimizer_wood_burn_advisor.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_card_gate.py",
+   "harness_path": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_card_gate.py",
+   "value": 3,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.65 x86_64 (4 vCPU)",
+   "cpu_or_wall": "count",
+   "contention_note": "count is contention-immune; shared VM (load1=2.87, swapins=0)",
+   "tolerance": "exact",
+   "load1": 2.87,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests.entities:_card_ids",
+  "perturbation": {
+   "change": "--perturb include_runtime_tables (extends the parser to ADVISOR_SUFFIXES, HEALTH_WAITING, and statEntity(...) calls; card_ids_seen moves 10->21)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "RESULT card_disabled_missed: count of disabled-by-default ordinary-install entities read by card runtime tables that tests/entities.py:15347-15360 fails to enumerate.",
+  "phenomenon_property": "The card-dependency gate enumerates every entity id constructed from card suffix tables and statEntity(...) helpers, failing if any read entity is disabled by default without an explicit opt-in guard.",
+  "seam_rule": "rg -n 'HEADLINE_SUFFIXES|ADVISOR_SUFFIXES|HEALTH_WAITING|statEntity' custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js tests/entities.py",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_card_gate.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_card_gate.py --perturb include_runtime_tables"
+  ],
+  "proposed_fix_scope": "Extend tests/entities.py:15344-15370 to collect ADVISOR_SUFFIXES, HEALTH_WAITING, and statEntity(...) references alongside HEADLINE_SUFFIXES, explicitly exempting guarded opt-in rows only after verifying the card never reads them unconditionally.",
+  "files": [
+   "tests/entities.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-structure-blind",
+  "report_dir": "dev/audit/rounds/round13/D8/s3-twin"
+ },
+ {
+  "id": "D8-s3-79",
+  "scope": "D8-s3",
+  "step": "D8.M5",
+  "title": "No tests/*.py script graduates the D8 entity matrix across scenarios, cycles, and languages",
+  "severity": "medium",
+  "claim": "No script under tests/*.py runs golden.coordinator_scenarios() x feature toggles x 2 changed-input cycles x all 6 languages / 1152 d8-cells with deterministic per-class RESULT lines.",
+  "mechanism": "tests/golden.py:880-881 notes that payload checks alone miss entity property defects, and tests/entities.py never calls golden.coordinator_scenarios() (rg finds it only in tests/plants.py, tests/config_flow_steps.py, tests/golden.py, and tests/env_drift.py). The graduated matrix harness dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py provides that deterministic, network-free matrix check and emits one RESULT line per violation class.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "harness_path": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py",
+   "value": 1,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux 6.18.65 x86_64 (4 vCPU)",
+   "cpu_or_wall": "count",
+   "contention_note": "count is contention-immune; shared VM (load1=2.67, swapins=0)",
+   "tolerance": "exact",
+   "load1": 2.67,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py:_check_graduation",
+  "perturbation": {
+   "change": "--perturb graduation_check (simulates a graduated tests/*.py script containing coordinator_scenarios, d8-cells, and RESULT lines)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "RESULT graduation_gap: 1 if no tests/*.py script covers coordinator_scenarios(), d8-cells, and per-class RESULT lines; 0 once graduated.",
+  "phenomenon_property": "A deterministic, zero-network test under tests/ exercises golden.coordinator_scenarios() and feature toggles across 2 changed-input cycles and all 1152 d8-cells, printing one RESULT line per violation class.",
+  "seam_rule": "rg -n 'coordinator_scenarios' tests/",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --check-determinism",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D8/s3-twin/d8_s3_matrix.py --perturb graduation_check"
+  ],
+  "proposed_fix_scope": "Graduate d8_s3_matrix.py into a tests/ suite script (or integrate into tests/entities.py) once D8-s3-71..78 are resolved or baselined.",
+  "files": [
+   "tests/entities.py",
+   "tests/golden.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D8/s3-twin"
+ }
+]

@@ -1,0 +1,426 @@
+[
+ {
+  "id": "D7-s1-01",
+  "scope": "D7-s1",
+  "step": "D7.M1",
+  "title": "coordinator_module_reach misses private reads spelled as dotted strings",
+  "severity": "low",
+  "claim": "Of the 8 (function, private member) pairs CoordinatorDiagnostics reads off the coordinator at run time, module_reach_sites lists 3; respelling those 3 constant getattr reads through the class's own _read(coord, name) drops the row from 9 to 6 with no reach removed.",
+  "mechanism": "The census sees an attribute access or a getattr with a constant name. CoordinatorDiagnostics.LEARNERS and _read walk constant dotted paths ('_learned.cop_scale'), so those reads carry no member name the census can see.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/reach_runtime.py --perturb",
+   "harness_path": "dev/audit/rounds/round13/D7/s1/reach_runtime.py",
+   "value": 5,
+   "unit": "unlisted reader/member pairs",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, 4 cores, cloud container",
+   "cpu_or_wall": "count",
+   "contention_note": "other harnesses of this seat ran beside it; a count does not depend on load",
+   "tolerance": "exact",
+   "load1": 1.14,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/structure.py:module_reach_sites",
+  "perturbation": {
+   "change": "Spell the three constant getattr reads of CoordinatorDiagnostics.of as cls._read(coord, name), in memory (--perturb)",
+   "expected_direction": "down",
+   "observed_value": "coordinator_module_reach 9 -> 6"
+  },
+  "metric_definition": "Distinct (function, coordinator private member) pairs read at run time by coordinator.py's other classes and absent from module_reach_sites",
+  "phenomenon_property": "A private coordinator member read by a class beside the coordinator is counted however the constant name is spelled",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/reach_runtime.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/reach_runtime.py",
+   "value": 0,
+   "note": "observed_outside_pairs: the same hook over other modules sees no private read, agreeing with coordinator_private_reach=0"
+  },
+  "reproduction_steps": [
+   "Run the harness: observed_beside_pairs=8, observed_beside_pairs_unlisted=5",
+   "Run it with --perturb: module_reach_ratchet_perturbed=6"
+  ],
+  "proposed_fix_scope": "tests/structure.py: read a constant dotted path handed to a reader with the coordinator, or listed in a table such a reader walks, as its first member; re-record the row deliberately. Or give the coordinator a public snapshot for diagnostics.",
+  "files": [
+   "tests/structure.py",
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-structure-blind",
+  "report_dir": "dev/audit/rounds/round13/D7/s1"
+ },
+ {
+  "id": "D7-s1-02",
+  "scope": "D7-s1",
+  "step": "D7.M1",
+  "title": "name_kept_members counts Protocol declarations: 24 of its 33 rows",
+  "severity": "low",
+  "claim": "24 of the 33 name_kept_members rows are members declared in the bodies of four typing.Protocol classes, and declaring one more member on _Horizon raises the row by 1 although nothing untyped was added.",
+  "mechanism": "live_census treats a Protocol-typed receiver as untyped (it reaches no implementer), so a load through it reaches the Protocol's own declaration by name only. The row's stated remedy, type the receiver or delete the member, is unavailable: the receiver is typed and the declaration is the type.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/protocol_rows.py",
+   "harness_path": "dev/audit/rounds/round13/D7/s1/protocol_rows.py",
+   "value": 24,
+   "unit": "rows",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, 4 cores, cloud container",
+   "cpu_or_wall": "count",
+   "contention_note": "other harnesses of this seat ran beside it; a count does not depend on load",
+   "tolerance": "exact",
+   "load1": 1.94,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/structure.py:live_census",
+  "perturbation": {
+   "change": "Declare one more existing name (params) on the Protocol _Horizon, in memory",
+   "expected_direction": "up",
+   "observed_value": "33 -> 34 (on Protocol declarations 24 -> 25)"
+  },
+  "metric_definition": "Rows of name_kept_members whose owning class derives from typing.Protocol",
+  "phenomenon_property": "A member a Protocol declares is not counted as possibly dead when a receiver typed as that Protocol loads it",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/protocol_rows.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/protocol_rows.py strip",
+   "value": 0,
+   "note": "with the Protocol bodies emptied no row sits on a Protocol; the row reads 7, two implementers' members having become unique names"
+  },
+  "reproduction_steps": [
+   "Run the harness: base 33/24, declare 34/25, strip 7/0"
+  ],
+  "proposed_fix_scope": "tests/structure.py: let a load on a Protocol-typed receiver mark that Protocol's own declaration typed-live while implementers stay name-reached; re-record the lower row.",
+  "files": [
+   "tests/structure.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-structure-blind",
+  "report_dir": "dev/audit/rounds/round13/D7/s1"
+ },
+ {
+  "id": "D7-s1-03",
+  "scope": "D7-s1",
+  "step": "D7.M1",
+  "title": "No ratchet row sees members that are written or declared but never read",
+  "severity": "low",
+  "claim": "19 members (10 dataclass fields, 9 instance attributes) are loaded by no package code; the ratchet's dead rows count 3 of them, and ten more unread fields on OptimizationResult move none of its five dead rows.",
+  "mechanism": "live_census leaves record-class bodies out of its class constants and has no node for an attribute stored on self, so a field with no reader is invisible. OptimizationResult.space_drivers and .store_flux are neither written nor read by the package.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/unread.py --perturb --ratchet",
+   "harness_path": "dev/audit/rounds/round13/D7/s1/unread.py",
+   "value": 19,
+   "unit": "members",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, 4 cores, cloud container",
+   "cpu_or_wall": "count",
+   "contention_note": "other harnesses of this seat ran beside it; a count does not depend on load",
+   "tolerance": "exact",
+   "load1": 1.64,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/structure.py:live_census",
+  "perturbation": {
+   "change": "Append one load of the first unread field to const.py, in memory (--perturb)",
+   "expected_direction": "down",
+   "observed_value": "unread record fields 10 -> 9"
+  },
+  "metric_definition": "Dataclass fields plus self-stored attributes whose name no package code loads on any receiver or spells in a string; NamedTuples left out",
+  "phenomenon_property": "A field or instance attribute that no package code reads is counted by a dead row",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/unread.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/read_sentinel.py",
+   "value": 0,
+   "note": "run-time reads by package code over six cycles; 7 of 8 owner classes driven, DhwPlan was not (read by nothing at all), and _ThreadHandle was not watched"
+  },
+  "reproduction_steps": [
+   "Run the harness: unread_record_fields=10, unread_instance_attributes=9, unread_members_a_ratchet_row_counts=3, ratchet_dead_rows_moved_by_ten_more=0",
+   "Run read_sentinel.py: no read of the watched members over six coordinator cycles with a plan"
+  ],
+  "proposed_fix_scope": "tests/structure.py: a row for unread fields and attributes. Then delete the members nothing needs. Kept on purpose and to be exempted by name: _ThreadHandle.library (keeps the library handle alive) and the ThermalModel step ledgers the tests assert on.",
+  "files": [
+   "tests/structure.py",
+   "custom_components/heatpump_optimizer/optimizer.py",
+   "custom_components/heatpump_optimizer/thermal_model.py",
+   "custom_components/heatpump_optimizer/dhw_planner.py",
+   "custom_components/heatpump_optimizer/sysid.py",
+   "custom_components/heatpump_optimizer/emitter_learning.py",
+   "custom_components/heatpump_optimizer/solve_gate.py",
+   "custom_components/heatpump_optimizer/quiet_windows.py",
+   "custom_components/heatpump_optimizer/fd_gradient.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-structure-blind",
+  "report_dir": "dev/audit/rounds/round13/D7/s1"
+ },
+ {
+  "id": "D7-s1-04",
+  "scope": "D7-s1",
+  "step": "D7.M1",
+  "title": "The encapsulation row covers one class: 37 private reaches into others unpriced",
+  "severity": "low",
+  "claim": "37 sites in 10 modules use a private method or property of a class defined in another module on a receiver other than self; coordinator_private_reach reads 0 and stays 0 when one more is added.",
+  "mechanism": "private_reach_sites counts only receivers that hold the coordinator. Code moved out of a large class can keep calling its privates (DhwPlanner 19 sites, HeatPumpOptimizerOptionsFlow 12) while the class and module size rows fall.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/foreign_private.py",
+   "harness_path": "dev/audit/rounds/round13/D7/s1/foreign_private.py",
+   "value": 37,
+   "unit": "sites",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, 4 cores, cloud container",
+   "cpu_or_wall": "count",
+   "contention_note": "other harnesses of this seat ran beside it; a count does not depend on load",
+   "tolerance": "exact",
+   "load1": 1.95,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/structure.py:private_reach_sites",
+  "perturbation": {
+   "change": "Add one planner._dhw_shortfall read to whatif.py, in memory",
+   "expected_direction": "up",
+   "observed_value": "37 -> 38; coordinator_private_reach 0 -> 0"
+  },
+  "metric_definition": "Sites x._m, x not self/cls/super(), _m a private method of a class of another module only, and never stored as an attribute",
+  "phenomenon_property": "A private member of any package class used from another module is counted, not only the coordinator's",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/foreign_private.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/foreign_private.py",
+   "value": 0,
+   "note": "the ratchet's own row over the same trees"
+  },
+  "reproduction_steps": [
+   "Run the harness: 37 sites, 10 modules; one more read gives 38 against a ratchet row still 0"
+  ],
+  "proposed_fix_scope": "tests/structure.py: a package-wide private-reach row recorded at today's value; then make the members other modules need public, DhwPlanner's and the options flow's first.",
+  "files": [
+   "tests/structure.py",
+   "custom_components/heatpump_optimizer/dhw_charges.py",
+   "custom_components/heatpump_optimizer/heat_price.py",
+   "custom_components/heatpump_optimizer/optimizer.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
+   "custom_components/heatpump_optimizer/settings_index.py",
+   "custom_components/heatpump_optimizer/setup_page.py",
+   "custom_components/heatpump_optimizer/whatif.py",
+   "custom_components/heatpump_optimizer/zone_flow.py",
+   "custom_components/heatpump_optimizer/zone_physics.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-structure-blind",
+  "report_dir": "dev/audit/rounds/round13/D7/s1"
+ },
+ {
+  "id": "D7-s1-71",
+  "scope": "D7-s1",
+  "step": "D7.M1",
+  "title": "_OneSpelling misses dict-bound and helper-wrapped attrgetter reads, undercounting coordinator_module_reach (9 vs 16)",
+  "severity": "medium",
+  "claim": "tests/structure.py:module_reach_sites reports coordinator_module_reach=9 instead of 16 because _OneSpelling only normalizes inline attrgetter(...)(x) calls and misses the 4 class-dict LEARNERS entries and 3 cls._read wrapper calls in CoordinatorDiagnostics.",
+  "mechanism": "CoordinatorDiagnostics (coordinator.py:1848-1887) binds four attrgetter callables in LEARNERS ('_accuracy.summary', '_comfort_learner.summary', '_learned.curve_learner.summary', '_price_model.summary') invoked via read(coord) at line 1871, and wraps attrgetter(path)(coord) in staticmethod _read called three times in of() (lines 1884-1886: '_learned.cop_scale', '_learned.cop_samples', '_learned.house_heat_loss_scale'). _OneSpelling.visit_Call (tests/structure.py:2005-2025) only rewrites direct inline attrgetter('...')(x) expressions, so all seven private reads evade module_reach_sites (and any equivalent pattern outside coordinator.py evades private_reach_sites).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1-twin/h_onespelling_indirection.py",
+   "harness_path": "dev/audit/rounds/round13/D7/s1-twin/h_onespelling_indirection.py",
+   "value": 9,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux cloud container (Python 3.14)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared cloud container; deterministic AST count unaffected by load",
+   "tolerance": "exact",
+   "load1": 3.39,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/structure.py:module_reach_sites",
+  "perturbation": {
+   "change": "In memory, rewrite CoordinatorDiagnostics' 4 LEARNERS dict attrgetter entries and 3 cls._read(coord, '...') calls inline as attrgetter('...')(coord)",
+   "expected_direction": "up",
+   "observed_value": 16
+  },
+  "metric_definition": "Weighted private coordinator reach (reads + 3 x writes) in classes beside HeatPumpOptimizerCoordinator in coordinator.py.",
+  "phenomenon_property": "Every constant-path attrgetter bound in a container or passed through a single-call wrapper onto the coordinator is normalized and charged identically to an inline attrgetter('...')(coord) read.",
+  "seam_rule": "rg -n 'attrgetter\\(' custom_components/heatpump_optimizer/",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1-twin/h_onespelling_indirection.py from the repository root.",
+   "Observe RESULT baseline_module_reach=9 count and RESULT perturbed_module_reach=16 count (RESULT module_reach_delta=7 count)."
+  ],
+  "proposed_fix_scope": "Extend _OneSpelling (or CoordinatorRoles preprocessing) to resolve class-dict attrgetter entries and single-wrapper attrgetter(param)(obj) staticmethods, and re-record coordinator_module_reach (9 -> 16) or expose explicit public properties on HeatPumpOptimizerCoordinator.",
+  "files": [
+   "tests/structure.py",
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-structure-blind",
+  "report_dir": "dev/audit/rounds/round13/D7/s1-twin"
+ },
+ {
+  "id": "D7-s1-72",
+  "scope": "D7-s1",
+  "step": "D7.M1",
+  "title": "Package.callee returns skip=1 for @staticmethod calls via self/cls, misbinding CoordinatorRoles parameters",
+  "severity": "medium",
+  "claim": "tests/structure.py:Package.callee unconditionally returns skip=1 for self.m(...)/cls.m(...) calls without checking _is_static(item), causing CoordinatorDiagnostics._read(coord, path) to mark path: str instead of coord as the coordinator and letting a staticmethod delegate hide real coordinator writes while misattributing another object's writes.",
+  "mechanism": "Package.callee (tests/structure.py:2909-2915) returns (item, 1) for any matched method on self/cls even when decorated with @staticmethod. CoordinatorRoles._propagate then slices fn_params(target)[1:], shifting argument 0 (coord) onto parameter 1. Live in coordinator.py:1852-1886, CoordinatorDiagnostics._read gets roles.params={'path'} instead of {'coord'}. In a synthetic helper delegating cls._touch(coord, other), coord._secret = 1 drops from private_reach_sites (0) while other._benign = 2 is falsely charged (3).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1-twin/h_static_callee_skip.py",
+   "harness_path": "dev/audit/rounds/round13/D7/s1-twin/h_static_callee_skip.py",
+   "value": 1,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux cloud container (Python 3.14)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared cloud container; deterministic AST count unaffected by load",
+   "tolerance": "exact",
+   "load1": 3.26,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/structure.py:Package.callee",
+  "perturbation": {
+   "change": "Patch tests/structure.py:Package.callee in memory to return skip=0 when _is_static(res[0]) is True",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of misbound coordinator-role parameters on live @staticmethod CoordinatorDiagnostics._read (plus synthetic _secret reach 0->3 and _benign misattribution 3->0).",
+  "phenomenon_property": "Calling a @staticmethod through self.m(...) or cls.m(...) binds 0 implicit leading parameters during interprocedural argument propagation.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1-twin/h_static_callee_skip.py",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1-twin/h_static_callee_skip.py from the repository root.",
+   "Observe RESULT baseline_read_misbound=1 count (params=['path']) -> RESULT patched_read_misbound=0 count (params=['coord']), and synthetic secret/benign reach flipping from (0, 3) to (3, 0)."
+  ],
+  "proposed_fix_scope": "Change tests/structure.py:Package.callee line 2914 to return (item, 0 if _is_static(item) else 1) and add a self-check in role_self_check().",
+  "files": [
+   "tests/structure.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-structure-blind",
+  "report_dir": "dev/audit/rounds/round13/D7/s1-twin"
+ },
+ {
+  "id": "D7-s1-73",
+  "scope": "D7-s1",
+  "step": "D7.M1",
+  "title": "seam_metrics drops all 8 dotted _view('a.b.c') descriptors, hiding 4 seams reaching _pipeline (306 vs 411)",
+  "severity": "medium",
+  "claim": "tests/structure.py:seam_metrics silently ignores all 8 dotted _view('...') descriptors on HeatPumpOptimizerCoordinator because _const_name rejects dots, leaving 4 non-core seams (dhw, grid, learning, views) touching core's _pipeline cached_property unpriced and under-reporting seam_cut_total as 306 instead of 411 under StateFlow.",
+  "mechanism": "seam_metrics (tests/structure.py:2465) extracts descriptor targets with _const_name (tests/structure.py:1869-1871), which requires node.value.isidentifier(). Eight descriptors at coordinator.py:2714-2722 pass dotted strings ('_learned.measured_cop', '_pipeline.hub.result', '_pipeline.hub.solved_at', '_pipeline.hub.failures', '_pipeline.hub.next_at', '_pipeline.hub.action', '_fuse.verdict', '_fuse.due'). Dropping them makes seam_metrics treat the five _pipeline.hub.* views as unowned plain attributes rather than calls to cached_property _pipeline (core, whose 15 closures read 42 coordinator attributes). Isolated plain-attr views (_learned, _fuse) yield +0 only because learning/views/grid already touch _learned and _fuse directly; all +105 (306 -> 411, cross_edges 196 -> 219, 11 methods losing transparent) comes from the five _pipeline.hub.* descriptors. Even ignoring StateFlow lambda escapes, 4 seams (dhw, grid, learning, views) cross into core's _pipeline unrecorded (independent_census.py without lambda escapes reads 298 raw / 275 dotted because the 5 names collapse to 1 property).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1-twin/h_dotted_view_seam.py",
+   "harness_path": "dev/audit/rounds/round13/D7/s1-twin/h_dotted_view_seam.py",
+   "value": 306,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux cloud container (Python 3.14)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared cloud container; deterministic AST count unaffected by load",
+   "tolerance": "exact",
+   "load1": 3.31,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/structure.py:seam_metrics",
+  "perturbation": {
+   "change": "In an in-memory copy of seam_metrics, resolve dotted identifier strings in descriptor definitions to their root name (c.split('.')[0])",
+   "expected_direction": "up",
+   "observed_value": 411
+  },
+  "metric_definition": "Total seam cut across dhw, learning, fetch, grid, and views returned by tests/structure.py:seam_metrics.",
+  "phenomenon_property": "A class-body descriptor defined with a dotted attribute path resolves to its root attribute or property (and transitively across chained _view aliases) in seam_metrics.",
+  "seam_rule": "rg -n '= _view\\(\".*\\..*\"\\)' custom_components/heatpump_optimizer/coordinator.py",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1-twin/h_dotted_view_seam.py from the repository root.",
+   "Observe RESULT baseline_seam_cut_total=306 count, RESULT dotted_plain_only_seam_cut_total=306 count, RESULT dotted_all_seam_cut_total=411 count, RESULT new_pipeline_buckets=4 count, and RESULT lost_transparent=11 count."
+  ],
+  "proposed_fix_scope": "In tests/structure.py:seam_metrics descriptor extraction (line 2465), accept dot-separated identifier paths and record their root segment (and transitively expand chained descriptor names such as solve_failures -> _solve_failures -> _pipeline), then evaluate whether _pipeline's lazy closure reads should be distinguished from direct reads before re-recording seam_cut_total.",
+  "files": [
+   "tests/structure.py",
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-structure-blind",
+  "report_dir": "dev/audit/rounds/round13/D7/s1-twin"
+ },
+ {
+  "id": "D7-s1-74",
+  "scope": "D7-s1",
+  "step": "D7.M1",
+  "title": "const_names_read misses vars(const) and getattr(const, ...), leaving debugger.py at 7 instead of 321 CONF_* keys",
+  "severity": "medium",
+  "claim": "tests/structure.py:const_names_read ignores vars(const) and getattr(const, ...), reporting debugger.py at 7 const names and const_modules_over_50=4 even though debugger.py:1062 passes vars(const) to replay_doc.conf_keys and consumes all 315 CONF_* symbols (321 distinct names; const_modules_over_50=5).",
+  "mechanism": "const_names_read (tests/structure.py:4732-4772) collects static from .const imports, const.X attributes, and star imports expanded to loaded names. It ignores vars(const) (debugger.py:1062 -> replay_doc.conf_keys reading every CONF_* string, entry_config.py:616 iterating vars(const).items() where static count is 219 vs 486 expanded) and getattr(const, ...) (thermal_model.py:1089, 1101, 1640, already above 50 at 138).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1-twin/h_const_dynamic_reads.py",
+   "harness_path": "dev/audit/rounds/round13/D7/s1-twin/h_const_dynamic_reads.py",
+   "value": 4,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux cloud container (Python 3.14)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared cloud container; deterministic AST count unaffected by load",
+   "tolerance": "exact",
+   "load1": 3.3,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/structure.py:const_names_read",
+  "perturbation": {
+   "change": "Expand vars(const) calls to all 315 CONF_* public symbols in const.py when computing const_modules_over_50",
+   "expected_direction": "up",
+   "observed_value": 5
+  },
+  "metric_definition": "Count of integration modules reading more than 50 distinct public names from const.py (const_modules_over_50).",
+  "phenomenon_property": "A module passing vars(const) to consume CONF_* keys or reading getattr(const, ...) is counted for its const namespace dependency, not exempted by dynamic spelling.",
+  "seam_rule": "rg -n '(vars|getattr|hasattr)\\(const\\b' custom_components/heatpump_optimizer/",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1-twin/h_const_dynamic_reads.py from the repository root.",
+   "Observe RESULT baseline_debugger_const_names=7 count, RESULT expanded_debugger_const_names=321 count, RESULT baseline_const_modules_over_50=4 count, and RESULT expanded_const_modules_over_50=5 count."
+  ],
+  "proposed_fix_scope": "In tests/structure.py:const_names_read, detect vars(const) and getattr(const, ...) on const module bindings (at least flagging CONF_* fan-out or reporting dynamic const readers alongside static counts) and update const_modules_over_50 if debugger.py remains on vars(const).",
+  "files": [
+   "tests/structure.py",
+   "custom_components/heatpump_optimizer/debugger.py",
+   "custom_components/heatpump_optimizer/entry_config.py",
+   "custom_components/heatpump_optimizer/thermal_model.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-structure-blind",
+  "report_dir": "dev/audit/rounds/round13/D7/s1-twin"
+ },
+ {
+  "id": "D7-s1-75",
+  "scope": "D7-s1",
+  "step": "D7.M1",
+  "title": "coordinator_writers omits in-place attr/subscript mutations that _reach_sites counts as writes (70 vs 74/75)",
+  "severity": "low",
+  "claim": "tests/structure.py:coordinator_writers records only ast.Store on coordinator attributes, omitting in-place attribute and subscript mutations that tests/structure.py:_reach_sites treats as 3x writes, under-reporting coordinator_multiassigned_attrs as 70 instead of 74 (75 including MUTATOR_METHODS).",
+  "mechanism": "coordinator_writers (tests/structure.py:3996-4014) only adds a writer when isinstance(n.ctx, ast.Store), whereas _reach_sites (tests/structure.py:3977-3984) also marks targets of attribute/subscript writes (e.g., coord._thermal_model.params = params at coordinator.py:1987, self._external_heat.config = ... at line 3682, self._energy_totals[...] =/+ = at lines 5843/7287-7315, self._sysid.result = ... at line 7939) and MUTATOR_METHODS calls (self._peak_guard.update(...) at line 6216, self._external_heat.update(...) at line 3710) as writes. Four attrs become multi-writer via attribute/subscript mutations (+4 -> 74); adding MUTATOR_METHODS adds _peak_guard (+5 -> 75, though .update() on domain objects is conflated with dict.update()).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1-twin/h_multiassigned_mutators.py",
+   "harness_path": "dev/audit/rounds/round13/D7/s1-twin/h_multiassigned_mutators.py",
+   "value": 70,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux cloud container (Python 3.14)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared cloud container; deterministic AST count unaffected by load",
+   "tolerance": "exact",
+   "load1": 3.4,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/structure.py:coordinator_writers",
+  "perturbation": {
+   "change": "Include in-place attribute and subscript mutation sites (matching _reach_sites lines 3977-3980) when collecting coordinator writers",
+   "expected_direction": "up",
+   "observed_value": 74
+  },
+  "metric_definition": "Count of distinct coordinator attributes mutated by more than one unit (coordinator_multiassigned_attrs).",
+  "phenomenon_property": "The definition of a coordinator write is consistent between coordinator_writers and _reach_sites, pricing in-place attribute/subscript mutations of coordinator slots alike (while distinguishing domain .update() methods from dict.update()).",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1-twin/h_multiassigned_mutators.py",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1-twin/h_multiassigned_mutators.py from the repository root.",
+   "Observe RESULT baseline_multiassigned=70 count, RESULT with_attr_sub_mutations_multiassigned=74 count, and RESULT with_all_reach_mutations_multiassigned=75 count."
+  ],
+  "proposed_fix_scope": "Align coordinator_writers with _reach_sites's in-place attribute/subscript mutation rule (or explicitly document why coordinator_multiassigned_attrs counts slot rebindings only) and avoid treating non-container .update(arg) calls as dict mutations in _reach_sites.",
+  "files": [
+   "tests/structure.py"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-structure-blind",
+  "report_dir": "dev/audit/rounds/round13/D7/s1-twin"
+ }
+]

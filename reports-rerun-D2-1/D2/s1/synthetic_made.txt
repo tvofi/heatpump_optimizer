@@ -1,0 +1,5 @@
+RESULT made_heat_least_change=0.000e+00 kW
+RESULT made_heat_samples=12000 count
+RESULT thread_factor=1.000
+RESULT load1=1.14
+RESULT swapins=0

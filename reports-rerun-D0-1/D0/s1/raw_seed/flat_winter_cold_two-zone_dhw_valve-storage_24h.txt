@@ -1,0 +1,1 @@
+RESULT close[flat/winter_cold/two-zone/dhw/valve-storage/24h] base=132.215 energies=[42.9, 40.9, 68.5, 13.8, 29.3, 7.5, 16.4] found=72.3 {'ranked0.1': 0.0, 'ranked0.6': 0.0, 'ranked1.5': 0.0, 'below_q50': 0.0, 'below_q75': 0.0, 'early': 0.0, 'level': 0.0, 'noisy_best': 0.0, 'rolled_best': 0.0, 'ranked3': 0.0, 'ranked6': 0.0, 'max_when_paid': 0.0}

@@ -1,0 +1,310 @@
+dev/programme/RULINGS.md#0656ea43ed line 1: SECOND RECORD tests/layout.json: the owner s standing rulings
+dev/programme/RULINGS.md#10f5f4273e line 3: SECOND RECORD dev/programme/rosters/wave-r11-groups.json: this is exactly how i see it
+dev/programme/RULINGS.md#658c32d856 line 3: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#f501aafd5a line 3: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#83d573e0b4 line 3: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#ea1bacefee line 3: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#f1a0800f58 line 13: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#51c751bfe7 line 13: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#2cb012dca9 line 13: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#e56e4ac182 line 13: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#d2d6b9904d line 13: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#ee15da4f7d line 25: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#d18ff2b351 line 27: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#ba4459a314 line 27: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#a954f1c38c line 27: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#04ec7f624f line 27: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#bea6e43792 line 27: SECOND RECORD dev/programme/rosters/wave-r10-groups.json: i will extend the mandate when needed
+dev/programme/RULINGS.md#0b8d96d997 line 34: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#e6b1f6a315 line 34: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#38e61ce5ce line 34: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#539fb5f7e1 line 38: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#315f15b6ef line 40: SECOND RECORD dev/programme/rosters/wave-r10-groups.json: the owners own words can also be you under the mandate
+dev/programme/RULINGS.md#048b91170b line 40: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#c961ebc2f4 line 43: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#df5a207b18 line 43: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#0f1fa09217 line 45: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#ff09655631 line 45: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#baf96deb59 line 48: SECOND RECORD dev/archive/handover-spent-2026-12.md: no, mandate stays as is
+dev/programme/RULINGS.md#29f2676644 line 51: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#5d1768e8bc line 53: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#202896781d line 55: SECOND RECORD dev/archive/rulings-spent-2026-12.md: dont default to bring me cards when i have not been active the last hour
+dev/programme/RULINGS.md#be878d06b4 line 55: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#fb675fb296 line 55: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#dc74f3f1cd line 58: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#b469a368f1 line 61: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#50caf2ce4d line 63: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#c3d9b1b040 line 63: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#f7d35690e6 line 65: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#1e74c4e52c line 67: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#c2b55ad254 line 67: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#8ab1ba0c63 line 67: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#0b6b34a4b3 line 72: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#ca19e85859 line 74: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#5b9e88745b line 76: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#a9585cfd64 line 78: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#f46ba296ff line 81: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#8edfc7149e line 83: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#55be7314f9 line 83: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#d13a686fdf line 87: SECOND RECORD dev/programme/rosters/wave-r10-groups.json: as soon as everything that is critical to land before the finder phase, the finding phase 
+dev/programme/RULINGS.md#0e08859e4a line 87: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#8ac35f292a line 87: SECOND RECORD dev/programme/rosters/wave-r10-groups.json: token ledger not critical to land before finders
+dev/programme/RULINGS.md#21a48ab8a1 line 93: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#f334939233 line 95: SECOND RECORD dev/archive/rounds/round10/state/PLAN-TABLE.md: make sure the future rounds can use the audit playbook even with the addition of the objec
+dev/programme/RULINGS.md#7590c65f72 line 95: SECOND RECORD dev/programme/rosters/wave-r10-groups.json: it should also make the round orchestrator pick up the carries and pre-finder carries from
+dev/programme/RULINGS.md#dcea5b44ec line 99: SECOND RECORD commit 40656e6acd: all finders, in every round, should always cover the full universe of that dimension
+dev/programme/RULINGS.md#3bb8c4f860 line 99: SECOND RECORD commit 40656e6acd: rerunning on old ground can find new bugs
+dev/programme/RULINGS.md#61b6670922 line 103: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#ad7fe60f86 line 105: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#3d8698f345 line 108: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#2caa64a1ec line 108: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#c4fbf4a016 line 117: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#0353c3b292 line 119: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#ac8c079b89 line 119: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#1640b8a472 line 126: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#dceb1cd8bf line 128: SECOND RECORD dev/archive/handover-spent-2026-12.md: this should be the shape for instrument fixes, prototype local fixes in-round, file propos
+dev/programme/RULINGS.md#9a7caa76ed line 128: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#4d1feddcd1 line 128: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#9792eeb60d line 134: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#34588bad23 line 134: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#3b1075e615 line 134: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#980a8f84bc line 140: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#da773587e1 line 140: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#69c5e620d3 line 143: SECOND RECORD dev/archive/handover-spent-2026-12.md: limiter first, write that in
+dev/programme/RULINGS.md#2977fbc3b9 line 145: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#345b405917 line 145: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#eb1d7c96a2 line 151: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#8bace19002 line 151: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#9697bd4969 line 155: SECOND RECORD dev/archive/handover-spent-2026-12.md: you may have a fixer have more carries based on their kind, locally for now and filed as a
+dev/programme/RULINGS.md#1e0886d1a0 line 158: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#2fd9afb41b line 158: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#8687f5a87a line 158: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#a2c67ce138 line 158: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#abc30cc1b5 line 163: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#d08aced02b line 165: SECOND RECORD dev/archive/handover-spent-2026-12.md: p1: yes · p2: declining cap, one in one out, severity route narrowed · p3: yes · p4: yes, 
+dev/programme/RULINGS.md#f798c068d3 line 165: SECOND RECORD dev/archive/handover-spent-2026-12.md: they should be fixed in the beginning of round 11 before the finders run
+dev/programme/RULINGS.md#10c6c09285 line 174: SECOND RECORD dev/archive/handover-spent-2026-12.md: if cloud seats for speculative gating is feasible, they should run haiku
+dev/programme/RULINGS.md#a7005c8f9f line 180: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#970c465fad line 182: SECOND RECORD dev/programme/rosters/wave-r10-groups.json: i agree with all the recommendations
+dev/programme/RULINGS.md#a1cca14d12 line 182: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#81a5937d4b line 187: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#81dda22ab4 line 189: SECOND RECORD dev/programme/rosters/wave-r10-groups.json: this should under no circumstances never, ever be allowed to slip since it is outside requ
+dev/programme/RULINGS.md#b0253f1314 line 194: SECOND RECORD dev/programme/rosters/wave-r10-groups.json: all accepted outside issues or contributions should be prioritized higher than audit or ow
+dev/programme/RULINGS.md#b7714a5261 line 197: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#a59aae4232 line 197: SECOND RECORD dev/programme/rosters/wave-r10-groups.json: critical-path prs jump the record step too
+dev/programme/RULINGS.md#d3b82fc21e line 202: SECOND RECORD dev/archive/handover-spent-2026-12.md: all production groups now goes above the cap
+dev/programme/RULINGS.md#9c6fb7b6d0 line 202: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#803c732c34 line 205: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#a268cd931f line 205: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#6f70aee92e line 205: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#20b0ec2acd line 212: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#3a33af635c line 214: SECOND RECORD dev/programme/rosters/wave-r10-groups.json: do it, it is already decided and should be built in, no critical path, outside or hotfix p
+dev/programme/RULINGS.md#be715f4b61 line 217: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#6eedd23541 line 219: SECOND RECORD dev/audit/rca/R10-RCA-OWED-UNACTIONED.md: no pr should wait without reason, in particular not cp prs
+dev/programme/RULINGS.md#2952325dcf line 223: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#1b8fba9f74 line 225: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#580ede9921 line 227: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#270e64c981 line 229: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#6e49cd7e84 line 229: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#75ebe08868 line 231: SECOND RECORD tools/audit/seat/sweep_gantt.py: each time the plan html is updated, compare the real state against the gantt, mechanically
+dev/programme/RULINGS.md#8a27598098 line 234: SECOND RECORD dev/programme/rosters/wave-r10-groups.json: dark mode should absolutely not be scoped out. you have your mandate
+dev/programme/RULINGS.md#b19575a4df line 234: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#a9284701ab line 237: SECOND RECORD dev/programme/rosters/wave-r11-groups.json: merges, ci and reds
+dev/programme/RULINGS.md#75cd9fbf7e line 239: SECOND RECORD dev/programme/rosters/wave-r10-groups.json: batch mode should be the default mode but the merge seats keep dropping that info
+dev/programme/RULINGS.md#b2ac696d75 line 239: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#93ae2ed6be line 248: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#36a81fe230 line 248: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#8520779987 line 248: SECOND RECORD dev/programme/rosters/wave-r11-groups.json: hold delivery rows for the stamp too
+dev/programme/RULINGS.md#3bc8abe304 line 248: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#a649208305 line 256: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#1a9b2d5496 line 256: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#90f855cc30 line 257: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#25313f09f1 line 259: SECOND RECORD dev/programme/triage/s6-batch58.md: keep cancelling them, yes
+dev/programme/RULINGS.md#f061fc406e line 259: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#8025571606 line 263: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#46b28d7ab4 line 265: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#7e58d5cd41 line 267: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#74de619b25 line 269: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#6512a0a29c line 271: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#13e6222cae line 275: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#c7452a4aa1 line 279: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#1435ee090c line 281: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#383af483d9 line 283: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#a3ea11e0fb line 285: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#e8c16fbf26 line 289: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#cd7c940bfd line 289: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#730ad55ab1 line 295: SECOND RECORD dev/archive/handover-spent-2026-12.md: outside contributions
+dev/programme/RULINGS.md#7d4bd64cae line 297: SECOND RECORD tools/audit/seat/plan_public.py: the plan html for an ongoing round should be made publically available from a suitable pla
+dev/programme/RULINGS.md#d70e6a4783 line 297: SECOND RECORD tools/audit/seat/outside_intake.py: when the plan html is done, and any outside submission is on the roster, the plan html sho
+dev/programme/RULINGS.md#65bd889d1b line 297: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#d8cced02fc line 302: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#96980fc415 line 307: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#42984312a1 line 310: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#0fff6bdc30 line 312: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#d9b4f3a0bb line 312: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#55bc443358 line 312: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#2d095d4dfa line 320: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#097803d645 line 320: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#2448dbed96 line 325: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#ccdfc747e6 line 327: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#c108e8364d line 327: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#cb08ab6937 line 331: SECOND RECORD dev/programme/triage/s6-batch26.md: the triage seat should be opus, since it requires judgement
+dev/programme/RULINGS.md#626612cc65 line 333: SECOND RECORD dev/programme/triage/s6-batch51.md: try to keep heavy runs on cloud runners to keep the box load under control
+dev/programme/RULINGS.md#03441dc645 line 336: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#9db1d2799d line 340: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#d59c084e94 line 343: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#d2160ca5e9 line 345: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#27331fe97b line 347: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#cb8636510f line 350: SECOND RECORD dev/programme/rosters/wave-r10-groups.json: drop it, the seats should use cheaper sub seats when the frugal guard says so
+dev/programme/RULINGS.md#5d76ef5123 line 350: SECOND RECORD dev/programme/rosters/wave-r10-groups.json: no seat edits .claude/settings.json
+dev/programme/RULINGS.md#6233f9d198 line 353: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#8d972191a2 line 355: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#25b01d90fa line 357: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#49b9ea949c line 358: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#f45b32ea98 line 358: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#18c6381083 line 362: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#fb77e99865 line 362: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#32936d7a1a line 363: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#50ced7da3f line 365: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#26ce6db2e6 line 367: SECOND RECORD dev/archive/rounds/round11/state/PLAN-TABLE.md: ok, correct any references to that script or remove it entirely
+dev/programme/RULINGS.md#6bbcc7035d line 369: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#ca76f5bc31 line 369: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#08a5c10a8d line 372: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#648d956cff line 374: SECOND RECORD dev/archive/rulings-spent-2026-12.md: retire k11, k12 on parity (recommended
+dev/programme/RULINGS.md#ade5c40f0b line 377: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#dd05eb194d line 377: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#17bbaa82e4 line 381: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#d17481f61b line 383: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#5b7afb4951 line 383: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#1d70d2efd9 line 388: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#f4166b3538 line 391: SECOND RECORD dev/archive/handover-spent-2026-12.md: every release requiring extra steps should either be shipped with an automated migration s
+dev/programme/RULINGS.md#3e8650c053 line 396: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#acd59e8603 line 398: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#3e08873845 line 398: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#92d482f79b line 402: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#4864a79d04 line 402: SECOND RECORD dev/programme/triage/r12-friction-status.md: implemented in pr 2
+dev/programme/RULINGS.md#14586e04ec line 407: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#4864a79d04.1 line 407: SECOND RECORD dev/programme/triage/r12-friction-status.md: implemented in pr 2
+dev/programme/RULINGS.md#5d1d39092a line 411: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#4864a79d04.2 line 411: SECOND RECORD dev/programme/triage/r12-friction-status.md: implemented in pr 2
+dev/programme/RULINGS.md#c71434e062 line 415: SECOND RECORD dev/programme/triage/r12-friction-status.md: implemented in pr 2
+dev/programme/RULINGS.md#bac9339b9a line 415: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#a278acd12a line 419: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#4864a79d04.3 line 419: SECOND RECORD dev/programme/triage/r12-friction-status.md: implemented in pr 2
+dev/programme/RULINGS.md#657be2a117 line 424: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#01b12bacfe line 428: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#8b46735416 line 430: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#fd67a6bbd8 line 432: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#31988999fc line 434: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#c76bd76b20 line 434: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#215d9e43e8 line 434: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#da3822b8d6 line 436: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#b496a1ba3e line 436: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#4cf55df55a line 440: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: when you do optimizations like this, be sure that the solutions is simple, general and doe
+dev/programme/RULINGS.md#d4a6d277eb line 444: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#383dacc765 line 445: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: can you make sure to cleanup the tree to maximum 4 branches
+dev/programme/RULINGS.md#cd6d5c68cd line 446: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: at round end, same as last round
+dev/programme/RULINGS.md#57be5e0da0 line 447: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: archives of past work history should not be classified as dead
+dev/programme/RULINGS.md#b006a58ede line 448: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: also look for dead documents that should be cleaned up
+dev/programme/RULINGS.md#575c35db7b line 450: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#4134d1ca4f line 452: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#cf943ea2e1 line 452: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#6a15b4fbcb line 456: SECOND RECORD dev/archive/rounds/round11/state/PLAN-TABLE.md: yes, do as you recommend
+dev/programme/RULINGS.md#2feaf2b58d line 458: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#e7540384e0 line 460: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: please make sure the playbook is stateless and applicable on any future round
+dev/programme/RULINGS.md#1ed67c73a4 line 462: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: it is key that bankaifans install remains at least as good as today, since it is the one k
+dev/programme/RULINGS.md#78ec119c3a line 462: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: under the generality rule it should also work for any combination of a common combi tank s
+dev/programme/RULINGS.md#dd989b75d1 line 466: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#0862a519d6 line 466: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#a17a4bc66b line 466: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#b3e2828bf9 line 470: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#185440045c line 472: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#d2dab1e283 line 475: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#fad24b1cdc line 475: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#7c3d6e9333 line 477: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#1a5f9d973c line 477: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#189c5c2e58 line 481: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#7e2103ff05 line 486: SECOND RECORD dev/archive/rounds/round12/state/PLAN-TABLE.md: if the planner allows the same colder temperature today at night for everyone and that is 
+dev/programme/RULINGS.md#8475c4cdbf line 489: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#ddebe00fee line 489: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#2d3b2bb10e line 491: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#c53c562dab line 491: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#c53c562dab.1 line 491: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#d37deb5bad line 491: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#bada82e21f line 493: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#e32a49e402 line 493: SECOND RECORD dev/programme/rosters/wave-r10-groups.json: go by your recommendation
+dev/programme/RULINGS.md#c53c562dab.2 line 493: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#b4d3b3e90a line 493: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#951f8f8f71 line 493: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#66afd9a28a line 505: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#e52572bf53 line 505: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#3a01abe64f line 505: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#d341edcd4a line 510: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: the general rule from now on should be that the ai should only do things no reasonably sim
+dev/programme/RULINGS.md#053902bc8c line 512: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: but it also means that the simple checks have to be built
+dev/programme/RULINGS.md#9509a3a105 line 515: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#77309c6218 line 520: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#6b2d5099a0 line 520: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: make sure to identify any more known installs, there are multiple users that has described
+dev/programme/RULINGS.md#98ad922a15 line 526: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#b2e0798ad7 line 530: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#b19f8357d6 line 530: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#d32f27c2a8 line 534: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#6ed500f371 line 536: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#59c6629c8c line 540: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: yes, remove the button once the setup check replaces it
+dev/programme/RULINGS.md#14fa871da7 line 542: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: you may delete the first 2
+dev/programme/RULINGS.md#ed27bbcf6c line 542: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: pictures and logos stay, since they define the integrations visual design voice
+dev/programme/RULINGS.md#4c0149a74a line 542: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: i agree with moving round 9-11 to the archive, i also suggest archiving round documentatio
+dev/programme/RULINGS.md#8c2deb2a28 line 548: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: yes, i still use antigravity
+dev/programme/RULINGS.md#8bd0a7d2fc line 549: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: changed my mind on the cursor rules, they stay
+dev/programme/RULINGS.md#c63623018b line 549: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: both antigravity s and cursors general rules should be generated mechanically from the can
+dev/programme/RULINGS.md#ce4ea2956e line 552: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#540a471fed line 556: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#e903e82909 line 558: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#829a723ce9 line 560: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: maybe go with the version that works the best for the largest number of/most realistic hou
+dev/programme/RULINGS.md#c99c5d8a6d line 560: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#6eae18a7f7 line 566: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#552922629a line 569: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#481121ce06 line 573: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#050a6bfc8b line 573: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#9c31f05616 line 573: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#00ae6c5f22 line 573: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#350ed608b4 line 573: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#78e33a480f line 573: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#744babadef line 583: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#0883447382 line 591: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#ccfd2cae15 line 597: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#fe67d0d143 line 603: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#6cfa96e10f line 608: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#4a92f58f43 line 615: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#d50a9c7bc3 line 619: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#02134d9f38 line 627: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#d9658ff9f8 line 627: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: i still want round 13 to start as early as feasible, defferals allowed
+dev/programme/RULINGS.md#288566a28b line 634: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#65062974fe line 634: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#5112298b52 line 637: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#c9dc3ba8a5 line 637: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#f06a47d51f line 637: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#9aba3961ca line 637: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#6b39bb00f2 line 637: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#fa2e21b2ab line 637: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#b10ac10e11 line 637: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#56c6100e1a line 637: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#746496e1be line 637: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#979c29e498 line 637: SECOND RECORD commit 683dda074a: yes to all three
+dev/programme/RULINGS.md#a8abf3d5d8 line 637: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#71a98f6caf line 637: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#d9d0aaa1ad line 651: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#aca484b0ce line 654: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#f25f5db6d4 line 656: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#f9ddb5c34f line 659: SECOND RECORD dev/archive/rulings-spent-2026-12.md: superseded, spent or expired
+dev/programme/RULINGS.md#4659478944 line 661: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#6be5d20c63 line 664: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#21a2d6a106 line 664: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#3d1abe4655 line 667: SECOND RECORD dev/programme/rosters/wave-r12-groups.json: yes, remove the cursor copy of the rules
+dev/programme/RULINGS.md#492cf939d9 line 669: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#118a9a066f line 669: none in 18060 files and 37181 commit messages
+dev/programme/RULINGS.md#b64138cd9e line 669: none in 18060 files and 37181 commit messages
+RESULT units=305 units
+RESULT second_record=72 units
+RESULT thread_factor=1.00
+RESULT load1=2.77
+RESULT swapins=0

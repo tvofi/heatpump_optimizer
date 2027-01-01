@@ -1,0 +1,7 @@
+RESULT stash_shared=1 bool
+RESULT config_shared=1 bool
+RESULT refs_shared=1 bool
+RESULT pgrep_self=1 bool
+RESULT thread_factor=1.00
+RESULT load1=3.41
+RESULT swapins=0

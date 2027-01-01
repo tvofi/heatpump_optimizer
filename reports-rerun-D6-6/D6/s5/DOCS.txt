@@ -1,0 +1,8 @@
+Claude Code's published documentation, read 2027-01-01 by this seat (quotes verbatim), and two observations in this cloud session.
+https://code.claude.com/docs/en/memory: "CLAUDE.md files are markdown files that give Claude persistent instructions for a project, your personal workflow, or your entire organization. You write these files in plain text; Claude reads them at the start of every session."
+https://code.claude.com/docs/en/memory: "A path-scoped rule loads when Claude uses the Read, Write, or Edit tool on a matching file."
+https://code.claude.com/docs/en/hooks: "A hook's `additionalContext`, `systemMessage`, and `initialUserMessage` strings, and its plain stdout, are capped at 10,000 characters."
+OBSERVED subagent transcripts of this session holding the repository's SessionStart banner ("claim driver:"): 0 of 4; the main session received it at start.
+OBSERVED a foreground cloud command of 150 s (`sleep 150`) given a 200 s limit ended with exit 0.
+OBSERVED this cloud seat has /usr/local/bin/gh installed; a guard ahead of it on PATH refuses it.
+NOT REACHED docs.github.com, cli.github.com, api.met.no: the names do not resolve under this box's network policy.

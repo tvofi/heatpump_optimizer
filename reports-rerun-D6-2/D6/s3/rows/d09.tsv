@@ -1,0 +1,241 @@
+2721	claim	match	setup_history.py:33	SPAN = timedelta(days=10)	-
+2722	claim	match	setup_page.py:144	step_id=STEP, data_schema=vol.Schema({}), last_step=False, description_placeholders=shown))	check page only shows form/menu; writes are behind separate confirm step
+2723	claim	match	setup_page.py:67	pages.add(_BUILDING)	menu built from wanted pages
+2724	label	-	setup_page.py:116	rows = {state: setup_check.lines(evidence, verdicts, state, rules, reasons) for state in _STATES}	headings and placeholders
+2726	label	-	setup_page.py:23	_CONFIRM_SCHEMA = vol.Schema({vol.Required("confirm", default=False): selector.BooleanSelector()})	-
+2727	claim	match	setup_page.py:211	if user_input is not None and not user_input.get("confirm"):	-
+2728	label	-	setup_page.py:170	"unit": item.unit,	template of placeholders
+2729	label	-	setup_page.py:19	APPLY_STEP = "setup_check_apply"	-
+2745	claim	match	quiet_windows.py:764	if _overlaps(window, other):	-
+2746	claim	match	optimizer.py:4813	power_caps = np.where(off_mask, 0.0, power_caps)	-
+2747	no-claim	-	-	-	-
+2748	claim	match	freq_control.py:112	return {CONF_FREQ_CONTROL_MODE: "freq_control_needs_number"}	-
+2749	claim	match	freq_control.py:112	return {CONF_FREQ_CONTROL_MODE: "freq_control_needs_number"}	mode_in_force: sensor alone observes
+2750	claim	match	thermal_model.py:1570	else False if legacy is True	declared on/off or legacy clamp
+2751	claim	mismatch	config_flow.py:1530	_P("thermal_model", "Thermal model (expert)", _THERMAL),	no menu/page named "House and heating system" in en.json; field is on "Thermal model (expert)" under "Heating system & building" > "Thermal model & zones (expert)"
+2752	claim	match	config_flow.py:944	_freq_range_errors = partial(comfort_band.range_errors, fields=_FREQ_RANGE, code="freq_min_not_below_max", strict=True)	strict=True refuses floor>=ceiling
+2753	claim	match	freq_control.py:209	if span <= 0 or not np.isfinite(hz) or not np.isfinite(kw):	-
+2754	claim	match	flow_meter.py:88	if changed and saved.get(flow) and not all(map(saved.get, probes)):	judged only on save changing a flow key; "same water" not checkable
+2755	no-claim	-	-	-	-
+2756	claim	match	flow_meter.py:103	if changed and saved.get(keys[0]) and not any(map(saved.get, keys[1:])):	-
+2757	no-claim	-	-	-	-
+2758	claim	match	flow_meter.py:247	if not all(map(saved.get, probes)):	"same water" not checked
+2759	no-claim	-	-	-	-
+2760	claim	match	flow_meter.py:250	return {"base": "house_flow_meter_direct_slab"} if zone_bypasses_valve(params) else {}	-
+2761	no-claim	-	-	-	-
+2768	claim	match	config_flow.py:3733	errors[CONF_DHW_DISINFECTION_MODE] = "disinfection_control_needs_entity"	-
+2769	no-claim	-	config_flow.py:1788	_F("hot_water_tank", CONF_DHW_DISINFECTION_SWITCH_ENTITY, _STORED, _entity_of(['switch', 'input_boolean']), group="disinfection"),	switch field is above mode field
+2771	claim	match	grid_fee.py:295	return ERROR_NEGATIVE	-
+2772	claim	match	grid_fee.py:271	for chunk in re.split(r"[\r\n;]", str(spec)):	also ; and commas separate rules
+2773	claim	match	cop_law.py:105	raise CopMapError(ERROR_INVALID) from err	-
+2774	claim	match	cop_law.py:54	_SEPARATORS = re.compile(r"[;\t ]+")	-
+2775	claim	match	cop_law.py:124	if any(len(r) != len(outdoor) + 1 for r in rows):	-
+2776	claim	match	cop_law.py:154	if not all(MAP_POINTS_MIN <= len(axis) <= MAP_POINTS_MAX for axis in (outdoor, supply)):	-
+2777	claim	match	cop_law.py:156	if any(b <= a for axis in (outdoor, supply) for a, b in zip(axis, axis[1:])):	-
+2778	claim	match	cop_law.py:37	MAP_OUTDOOR_RANGE_C = (-40.0, 40.0)	-
+2779	claim	match	cop_law.py:38	MAP_SUPPLY_RANGE_C = (20.0, 80.0)	-
+2780	claim	match	cop_law.py:39	MAP_COP_RANGE = (1.0, 10.0)	-
+2781	claim	match	cop_law.py:165	if v > carnot_cop(s, o):	-
+2782	claim	match	grid_fee.py:294	if any(rule.rate < 0.0 for rule in rules):	-
+2783	claim	match	grid_fee.py:294	if any(rule.rate < 0.0 for rule in rules):	-
+2784	claim	match	grid_fee.py:296	if any(rule.rate > fee_bound(currency) for rule in rules):	-
+2785	claim	external	grid_fee.py:296	if any(rule.rate > fee_bound(currency) for rule in rules):	magnitudes of real tariffs in various currencies; bound in code is fee_bound()
+2786	claim	match	config_flow.py:3831	errors[CONF_PEAK_TARIFF_MONTHS] = "invalid_peak_months"	-
+2787	claim	match	grid_fee.py:134	"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,	-
+2788	claim	match	config_flow.py:3833	errors[CONF_PEAK_TARIFF_HOURS] = "invalid_peak_hours"	-
+2789	claim	match	config_flow.py:3832	if not is_valid_spec(submit.get(CONF_PEAK_TARIFF_HOURS, "")):	-
+2796	claim	match	thermal_model.py:2312	return band / (band + p_max)	-
+2797	claim	match	thermal_model.py:2312	return band / (band + p_max)	4/9=0.444; 1/6=0.167
+2803	claim	match	config_flow.py:3757	elif submit.get(CONF_FLOW_CURVE_COP_ENABLED) and mixing_valve.is_throttling(merged.get(CONF_MIXING_VALVE_MODE)):	-
+2804	claim	match	config_flow.py:3757	elif submit.get(CONF_FLOW_CURVE_COP_ENABLED) and mixing_valve.is_throttling(merged.get(CONF_MIXING_VALVE_MODE)):	-
+2805	claim	match	mixing_valve.py	MODE_NONE	label No mixing valve exists
+2809	claim	match	config_flow.py:3975	"prefill_nothing_suggested" if snap or not device_id else "prefill_device_unreadable")	-
+2810	no-claim	-	-	-	-
+2811	claim	match	dhw_schedule.py:747	if parse_weekly_windows(spec) is not None:	-
+2812	claim	match	dhw_schedule.py:747	if parse_weekly_windows(spec) is not None:	ordinary windows field accepts day selectors
+2814	claim	match	config_flow.py	CONF_COMBI_STORE	label Two separate tanks (not a combi store) exists
+2815	claim	match	config_flow.py:2408	return {CONF_HEAT_CURVE_DISPLACE_ENTITY: "heat_curve_not_offset"}	-
+2816	no-claim	-	-	-	-
+2817	claim	match	config_flow.py:2403	return {CONF_HEAT_CURVE_DISPLACE_ENTITY: "heat_curve_unreadable"}	only for persistent kind
+2818	no-claim	-	-	-	-
+2819	claim	match	config_flow.py:2405	return {CONF_HEAT_CURVE_DISPLACE_ENTITY: "heat_curve_out_of_range"}	-
+2820	no-claim	-	-	-	-
+2824	claim	match	config_flow.py:2668	too_many = len(submit.get(CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES) or ()) > FAULT_TEXT_ENTITIES_MAX	-
+2825	claim	match	hybrid_source.py:53	TOPOLOGY_NO_VALVE: "hybrid_needs_valve",	-
+2826	claim	match	hybrid_source.py:54	TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: "hybrid_direct_slab",	-
+2827	no-claim	-	-	-	-
+2828	claim	match	hybrid_source.py:55	TOPOLOGY_TWO_TANK_4WAY: "hybrid_two_tank",	-
+2830	claim	match	hybrid_source.py:56	TOPOLOGY_SLAB_SHUNT: "hybrid_slab_shunt",	-
+2832	claim	match	hybrid_source.py:190	return _LAYOUT_REFUSALS.get(layout) or (REFUSED_WITH_WOOD if wood_furnace_on(config) else None)	-
+2833	no-claim	-	-	-	-
+2834	claim	partial	room_source.py:334	has_probe = bool(spec.surface_entity if spec.stored else spec.power_entity)	needs surface sensor (stored kinds) or power sensor (instant kinds), or flag; a power sensor on a stored kind does not count
+2835	claim	match	room_source.py:345	errors[field_key] = "room_source_entity_shared"	-
+2836	no-claim	-	-	-	-
+2837	claim	match	settings_index.py:366	errors["base"] = _NO_MATCH	-
+2838	no-claim	-	-	-	-
+2843	claim	match	pv_forecast.py:270	if len(entities) > MAX_PV_FORECAST_ENTITIES:	-
+2844	claim	match	replay_doc.py:99	(("detailedForecast", "detailedHourly"), {"shape": "rows", "start": "period_start", "end": "period_end",	-
+2845	claim	match	pv_forecast.py:283	return {CONF_PV_FORECAST_ENTITIES: "pv_forecast_unreadable"}	-
+2846	claim	match	const.py:220	POWER_UNIT_TO_KW: Final = {	-
+2847	claim	match	replay_doc.py:173	raw_u = attrs.get("forecast_unit") or attrs.get("unit") or attrs.get("unit_of_measurement")	read only for the "forecast" attribute spelling
+2852	claim	match	assistant_flow.py:559	errors = {**(errors or {}), "base": "assistant_brief_failed"}	-
+2853	claim	match	settings_index.py:150	REFUSED_PLACEHOLDER: Final = "refused_fields"	placeholder for stored values outside range
+2854	no-claim	-	-	-	-
+2860	no-claim	-	assistant_flow.py:103	return answer, entity, "assistant_no_source"	-
+2871	claim	partial	emitters.py:214	if kinds and answer is not None and (EMITTER_FLOOR in kinds) is not (answer == EMITTER_FLOOR):	an empty kinds list is not refused even when the answer is floor heating ("if kinds and ..."); second half: presets.py derives slab mass from the answer
+2872	claim	match	emitters.py:212	errors = {f"{floor}_{kind}_size": "emitter_size_without_kind" for kind, size in sizes.items() if size and kind not in kinds}	-
+2873	no-claim	-	-	-	-
+2874	claim	match	comfort_band.py:178	return "combi_store_max_below_dhw" if short[1] > short[0] else None	-
+2875	claim	match	comfort_band.py:177	short = [max(0.0, combi_store_needs(p) - p.buffer_max_temp) if p.one_store else 0.0 for p in (before, after)]	refused only if the save makes the shortfall worse
+2876	claim	match	config_flow.py:555	return {"unique_id": unique_id}	-
+2877	no-claim	-	-	-	-
+2878	claim	match	config_flow.py:3636	return self.async_abort(reason="factory_reset_done" if done else "factory_reset_not_applied")	-
+2879	claim	match	coordinator.py:1148	done = await _async_rewrite_entry(coord, voided, settings)	-
+2880	claim	match	coordinator.py:1150	else "not applied: Home Assistant refused to unload the entry")	undo point lasts until next weekly snapshot
+2881	claim	match	config_flow.py:3631	if (coord := getattr(self._entry, "runtime_data", None)) is None:	-
+2882	no-claim	-	-	-	-
+2883	claim	match	coordinator.py:1130	if not all([await store.async_read_landed() for store in (*_restored_stores(coord), coord._snapshot_store)]):	-
+2884	no-claim	-	-	-	-
+2885	label	-	const.py:82	SOLAR_SOURCE_WEATHER: Final = "weather"	-
+2886	label	-	const.py:83	SOLAR_SOURCE_OPEN_METEO: Final = "open_meteo"	-
+2887	label	-	config_flow.py:1168	CONF_BUILDING_STRUCTURE: _select(list(presets.STRUCTURES), "building_structure"),	-
+2888	label	-	config_flow.py:1168	CONF_BUILDING_STRUCTURE: _select(list(presets.STRUCTURES), "building_structure"),	-
+2889	label	-	config_flow.py:1168	CONF_BUILDING_STRUCTURE: _select(list(presets.STRUCTURES), "building_structure"),	-
+2890	label	-	config_flow.py:1168	CONF_BUILDING_STRUCTURE: _select(list(presets.STRUCTURES), "building_structure"),	-
+2891	label	-	config_flow.py:1169	CONF_BUILDING_ERA: _select(list(presets.ERAS), "building_era"),	-
+2892	label	-	config_flow.py:1169	CONF_BUILDING_ERA: _select(list(presets.ERAS), "building_era"),	-
+2893	label	-	config_flow.py:1169	CONF_BUILDING_ERA: _select(list(presets.ERAS), "building_era"),	-
+2894	label	-	config_flow.py:1170	CONF_BUILDING_FOUNDATION: _select(list(presets.FOUNDATIONS), "building_foundation"),	-
+2895	label	-	config_flow.py:1170	CONF_BUILDING_FOUNDATION: _select(list(presets.FOUNDATIONS), "building_foundation"),	-
+2896	label	-	config_flow.py:1170	CONF_BUILDING_FOUNDATION: _select(list(presets.FOUNDATIONS), "building_foundation"),	-
+2897	label	-	const.py:729	EMITTER_FLOOR: Final = "floor"	-
+2898	label	-	const.py:730	EMITTER_RADIATORS: Final = "radiators"	-
+2899	label	-	const.py:731	EMITTER_FAN_CONVECTORS: Final = "fan_convectors"	-
+2900	label	-	config_flow.py:1908	_F("grid", CONF_PEAK_TARIFF_WINDOW, _Computed(lambda cur, hass: grid_fee.peak_window_shown(cur)), _select(list(grid_fee.PEAK_WINDOW_OPTIONS), 'peak_window')),	-
+2901	label	-	config_flow.py:1908	_F("grid", CONF_PEAK_TARIFF_WINDOW, _Computed(lambda cur, hass: grid_fee.peak_window_shown(cur)), _select(list(grid_fee.PEAK_WINDOW_OPTIONS), 'peak_window')),	-
+2902	label	-	config_flow.py:1795	_F("building", CONF_MIXING_VALVE_MODE, mixing_valve.MODE_NONE, _select(list(mixing_valve.SELECTABLE_MODES), 'mixing_valve_mode'), group="valve"),	-
+2903	label	-	config_flow.py:1795	_F("building", CONF_MIXING_VALVE_MODE, mixing_valve.MODE_NONE, _select(list(mixing_valve.SELECTABLE_MODES), 'mixing_valve_mode'), group="valve"),	-
+2904	label	-	config_flow.py:1795	_F("building", CONF_MIXING_VALVE_MODE, mixing_valve.MODE_NONE, _select(list(mixing_valve.SELECTABLE_MODES), 'mixing_valve_mode'), group="valve"),	-
+2905	label	-	config_flow.py:1795	_F("building", CONF_MIXING_VALVE_MODE, mixing_valve.MODE_NONE, _select(list(mixing_valve.SELECTABLE_MODES), 'mixing_valve_mode'), group="valve"),	-
+2906	label	-	const.py:1007	DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND: Final = "indoor"	-
+2907	label	-	const.py:1007	DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND: Final = "indoor"	-
+2908	claim	match	thermal_model.py:1572	else None	undeclared: probe decides
+2909	label	-	const.py:970	COMPRESSOR_MODULATIONS: Final = (	-
+2910	label	-	const.py:970	COMPRESSOR_MODULATIONS: Final = (	-
+2911	claim	match	entry_config.py:751	return any(key in config for key in TWO_ZONE_FIELDS)	-
+2912	label	-	const.py:863	TWO_ZONE_MODES: Final = (TWO_ZONE_MODE_AUTO, TWO_ZONE_MODE_ON, TWO_ZONE_MODE_OFF)	-
+2913	label	-	const.py:863	TWO_ZONE_MODES: Final = (TWO_ZONE_MODE_AUTO, TWO_ZONE_MODE_ON, TWO_ZONE_MODE_OFF)	-
+2914	label	-	const.py:534	DEFAULT_GRID_FEE_MODE: Final = "none"	-
+2915	label	-	const.py:533	CONF_GRID_FEE_MODE: Final = "grid_fee_mode"  # none | rules | entity	-
+2916	label	-	const.py:533	CONF_GRID_FEE_MODE: Final = "grid_fee_mode"  # none | rules | entity	-
+2917	label	-	const.py:36	PRICE_SOURCE_TIBBER: Final = "tibber"	-
+2918	label	-	const.py:37	PRICE_SOURCE_ENTITY: Final = "entity"	-
+2919	label	-	config_flow.py:1923	_F("grid_fees", CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT, _select(grid_fee.catalog_choices(), 'dso_product')),	-
+2920	claim	match	grid_fee.py:505	"label": "Ellevio — villa effekt (to 2026-05-31)",	registry says until 2026-05-31; apply_catalog does not check the date
+2921	claim	match	grid_fee.py:518	"label": "Göteborg Energi — villa elnätsavgift (2026)",	registry dated 2026
+2922	claim	match	disinfection.py:164	if entity_id is None or self.mode != FREQ_MODE_CONTROL:	-
+2923	claim	match	disinfection.py:155	return self.entity_id is not None and self.mode == FREQ_MODE_CONTROL	-
+2924	claim	match	thermal_model.py:1582	return const.ESTIMATE_ID_MARK in str(entity_id or "").lower()	ESTIMATE_ID_MARK="estimat"
+2925	claim	match	thermal_model.py:1580	if source == const.METER_SOURCE_METER:	-
+2926	claim	match	thermal_model.py:1578	if source == const.METER_SOURCE_ESTIMATE:	-
+2927	claim	match	freq_control.py:100	return FREQ_MODE_OBSERVE	-
+2928	claim	match	freq_control.py:98	and not stood_down and not stands_down_on_off(config)):	-
+2929	label	-	const.py:834	AFTER_SAVE_MENU: Final = "menu"	-
+2930	label	-	const.py:835	AFTER_SAVE_CLOSE: Final = "close"	-
+2931	label	-	const.py:386	WOOD_TYPES: Final = ("birch", "pine", "mixed")	-
+2932	label	-	const.py:386	WOOD_TYPES: Final = ("birch", "pine", "mixed")	-
+2933	label	-	const.py:386	WOOD_TYPES: Final = ("birch", "pine", "mixed")	-
+2934	label	-	const.py:387	WOOD_PACKINGS: Final = ("packed", "loose")	-
+2935	label	-	const.py:387	WOOD_PACKINGS: Final = ("packed", "loose")	-
+2936	label	-	const.py:2018	ROOM_SOURCE_KINDS: Final = (ROOM_SOURCE_KIND_NONE, *ROOM_SOURCE_STORED_KINDS, *ROOM_SOURCE_INSTANT_KINDS)	-
+2937	claim	match	room_source.py:137	"masonry": _Preset(True, tau_h=10.0, firing_kwh=30.0, burn_hours=2.0, surface_coeff=0.08, rated_kw=0.0),	-
+2938	claim	match	room_source.py:138	"stove": _Preset(True, tau_h=1.5, firing_kwh=8.0, burn_hours=1.5, surface_coeff=0.08, rated_kw=0.0),	-
+2939	claim	match	room_source.py:139	"fireplace": _Preset(True, tau_h=0.5, firing_kwh=5.0, burn_hours=1.5, surface_coeff=0.08, rated_kw=0.0),	-
+2940	label	-	const.py:2016	ROOM_SOURCE_STORED_KINDS: Final = ("masonry", "stove", "fireplace", "other-stored")	-
+2941	label	-	const.py:2017	ROOM_SOURCE_INSTANT_KINDS: Final = ("air-to-air", "electric-panel", "other-instant")	-
+2942	label	-	const.py:2017	ROOM_SOURCE_INSTANT_KINDS: Final = ("air-to-air", "electric-panel", "other-instant")	-
+2943	label	-	const.py:2017	ROOM_SOURCE_INSTANT_KINDS: Final = ("air-to-air", "electric-panel", "other-instant")	-
+2944	label	-	config_flow.py:1585	_ZONE_SELECT = _select(list(ROOM_SOURCE_ZONES), "room_source_zone")	-
+2945	label	-	config_flow.py:1585	_ZONE_SELECT = _select(list(ROOM_SOURCE_ZONES), "room_source_zone")	-
+2946	label	-	config_flow.py:1585	_ZONE_SELECT = _select(list(ROOM_SOURCE_ZONES), "room_source_zone")	-
+2949	label	-	const.py:906	SPACE_SETPOINT_UNITS: Final = ("indoor", "flow", "return")	-
+2951	claim	match	pump_arbiter.py:239	DUTY_OFF, DUTY_CONTROL = PUMP_DUTY_MODES[0], PUMP_DUTY_MODES[2]	arbiter writes only under control
+2952	claim	match	pump_arbiter.py:239	DUTY_OFF, DUTY_CONTROL = PUMP_DUTY_MODES[0], PUMP_DUTY_MODES[2]	-
+2953	label	-	config_flow.py:2754	vol.Required("scope", default=FACTORY_RESET_SCOPES[2]): _select(list(FACTORY_RESET_SCOPES), "factory_reset_scope"),	-
+2954	label	-	config_flow.py:2754	vol.Required("scope", default=FACTORY_RESET_SCOPES[2]): _select(list(FACTORY_RESET_SCOPES), "factory_reset_scope"),	-
+2955	label	-	config_flow.py:2754	vol.Required("scope", default=FACTORY_RESET_SCOPES[2]): _select(list(FACTORY_RESET_SCOPES), "factory_reset_scope"),	-
+2956	label	-	const.py:1139	DEFAULT_DHW_COMBI_TANK_TYPE: Final = "internal_coil"	-
+2957	label	-	config_flow.py:1807	_F("building", CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE, _select([*COMBI_TANK_PRESETS, COMBI_TANK_CUSTOM], 'dhw_combi_tank_type'), group="combi"),	-
+2958	label	-	config_flow.py:1807	_F("building", CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE, _select([*COMBI_TANK_PRESETS, COMBI_TANK_CUSTOM], 'dhw_combi_tank_type'), group="combi"),	-
+2959	label	-	const.py:1138	COMBI_TANK_CUSTOM: Final = "custom"	-
+2960	claim	match	heat_curve.py:152	return off_restore.Restorer(entity_id, write_setpoint, neutral=0.0, restored=_restore_recorded)	-
+2961	claim	match	heat_curve.py:149	return off_restore.Restorer(entity_id, write_setpoint, baseline_of=_baseline_reading,	-
+2962	label	-	const.py:576	SCENARIO_SOURCES: Final = (SCENARIO_SOURCE_TEMPLATE, SCENARIO_SOURCE_EXTERNAL)	-
+2963	label	-	const.py:576	SCENARIO_SOURCES: Final = (SCENARIO_SOURCE_TEMPLATE, SCENARIO_SOURCE_EXTERNAL)	-
+2965	label	-	const.py:580	SCENARIO_TEMPLATE_SCALED: Final = "scaled"	-
+2967	label	-	repairs.py:120	translation_key="scenario_offer_action",	-
+2968	claim	match	scenario_offer.py:302	if offer["install_declined"] or offer["connect_declined"] or offer["connect_offered"]:	-
+2969	label	-	zone_flow.py:49	PICK_ADD: Final = "add"	-
+2970	label	-	zone_flow.py:50	PICK_DONE: Final = "done"	-
+2971	label	-	zone_flow.py:51	PICK_CLEAR: Final = "clear"	-
+2972	label	-	zone_flow.py:57	FIELD_EMITTER: Final = "zone_emitter"	-
+2973	label	-	zone_flow.py:57	FIELD_EMITTER: Final = "zone_emitter"	-
+2974	label	-	zone_flow.py:57	FIELD_EMITTER: Final = "zone_emitter"	-
+2975	label	-	const.py:186	HEATER_ON_METER_YES: Final = "yes"	-
+2976	label	-	const.py:187	HEATER_ON_METER_NO: Final = "no"	-
+2977	claim	match	setup_check.py:465	if live.cop_observability in (COP_HEAT_METERED, COP_SENSOR):	_cop_ok: heat metered/COP sensor, or thermal-power/counter basis
+2978	label	-	setup_check.py:534	yield Suggestion(key, cand, entered, "kW/°C", 0.01, "house_heat_loss", "up" if cand > entered else "down", why_refused=why)	-
+2979	label	-	setup_check.py:490	yield Suggestion(key, low_cand, entered, "kW", 0.5, "learned_max_kw", "down", why_refused="transient_ceiling_cap")	-
+2980	label	-	setup_check.py:500	if base >= 0 and cand > (1 + AGREE_TOLERANCE) * base:	-
+2981	label	-	setup_page.py:94	label = labels.get(item.key, item.key)	-
+2982	claim	match	setup_check.py:512	yield Suggestion(key, cand, entered, "°C", 1.0, "outlet_limit", "down", why_refused="out_of_widget_range")	-
+2983	claim	match	setup_check.py:258	known = e.max_outlet_c is not None and e.max_outlet_c <= reached + SENSORS_DIFFER_K	-
+2984	claim	match	setup_check.py:300	top = float(np.percentile(drawn, 99))	-
+2985	claim	match	config_flow.py:986	saved[CONF_BUILDING_PRESET_ENABLED] = False	-
+2986	claim	match	setup_check.py:529	"scale_at_limit" if not low < live.house_heat_loss_scale < high	-
+2987	claim	match	setup_check.py:531	else "still_learning" if live.house_heat_loss_samples < MIN_LOSS_SAMPLES	-
+2988	label	-	setup_page.py:120	template = notes.get("take_over", "Use {value} for {setting}")	-
+2989	claim	match	setup_check.py:490	yield Suggestion(key, low_cand, entered, "kW", 0.5, "learned_max_kw", "down", why_refused="transient_ceiling_cap")	refused suggestion, never written; learned ceiling used in solve band
+2990	claim	match	setup_check.py:39	const.CONF_LOWER_FLOOR_TEMP_ENTITY: "any_room",	-
+2991	claim	match	setup_check.py:294	yield Verdict(*name, UNCHECKED, "ask_heater" if e.heater_metered is None else "heater_on_meter")	-
+2992	claim	match	setup_check.py:42	const.CONF_VALVE_OUTLET_TEMP_ENTITY: "blended_water",	-
+2993	claim	match	setup_check.py:153	yield Verdict("order", roles, UNCHECKED, "cooling_not_known")	-
+2994	claim	match	setup_check.py:155	yield Verdict("order", roles, UNCHECKED, "duty_not_known")	duty may also be read from the mode entity; label "Duty under way" exists
+2995	claim	match	setup_check.py:43	const.CONF_WOOD_TANK_TOP_ENTITY: "fire_heated",	-
+2996	claim	match	setup_check.py:50	const.CONF_EXTERNAL_HEAT_ENTITY: "fire_not_recorded",	-
+2997	claim	match	setup_check.py:312	yield Verdict(*name, UNCHECKED, "heat_loss_typed")	-
+2998	claim	match	setup_check.py:294	yield Verdict(*name, UNCHECKED, "ask_heater" if e.heater_metered is None else "heater_on_meter")	-
+2999	claim	match	setup_check.py:45	const.CONF_DHW_INLET_ENTITY: "mains_water",	-
+3000	claim	match	setup_check.py:137	yield Verdict("same_sensor", (a, b), QUESTION if apart else UNCHECKED, "" if apart else "may_be_one_water")	-
+3001	claim	match	setup_check.py:322	yield Verdict(*name, UNCHECKED, "near_the_end", value=e.loss_scale)	-
+3002	claim	match	setup_check.py:267	yield Verdict("loop_level", roles, UNCHECKED, "no_floor_loop")	-
+3003	claim	match	setup_check.py:151	yield Verdict("order", roles, UNCHECKED, "no_power_sensor")	-
+3004	claim	match	setup_check.py:249	yield Verdict(*name, UNCHECKED, "duty_not_known" if e.hot_water is None else "no_set_point")	-
+3005	claim	match	setup_check.py:187	return "no_tank_sensor" if role.startswith("pump") and "hot_water" not in e.c else ""	-
+3006	claim	match	setup_check.py:281	yield Verdict("tank_level", ("hot_water",), UNCHECKED, "not_known_when_asked")	-
+3007	claim	match	setup_check.py:46	const.CONF_BUFFER_ROOM_TEMP_ENTITY: "plant_room_air",	-
+3008	claim	match	setup_check.py:47	const.CONF_MIXING_VALVE_TARGET_ENTITY: "set_point",	-
+3009	claim	match	setup_check.py:314	yield Verdict(*name, UNCHECKED, "still_learning")	-
+3010	claim	match	setup_check.py:122	return Verdict(rule, roles, UNCHECKED, "too_few_hours")	-
+3011	claim	match	setup_check.py:285	yield replace(verdict, why="too_few_hours_since_change") if e.tank_new and verdict.state == UNCHECKED else verdict	entry.modified_at within the 10 days (setup_history.py:217)
+3012	claim	match	setup_check.py:198	yield Verdict(*name, UNCHECKED, why or "too_few_runs")	-
+3013	claim	match	setup_check.py:149	yield Verdict("order", roles, UNCHECKED, "two_circuits")	-
+3014	claim	match	setup_check.py:269	yield Verdict("loop_level", roles, UNCHECKED, "unblended_tank_water")	-
+3015	label	-	setup_check.py:304	def building(e: Evidence) -> Iterator[Verdict]:	-
+3016	label	-	setup_check.py:190	def hot_water_answer(e: Evidence) -> Iterator[Verdict]:	-
+3017	label	-	setup_check.py:262	def loop_level(e: Evidence) -> Iterator[Verdict]:	-
+3018	label	-	setup_check.py:140	def order(e: Evidence) -> Iterator[Verdict]:	-
+3019	label	-	setup_check.py:243	def outlet_limit(e: Evidence) -> Iterator[Verdict]:	-
+3020	label	-	setup_check.py:288	def power(e: Evidence) -> Iterator[Verdict]:	-
+3021	label	-	setup_check.py:127	def same_sensor(e: Evidence) -> Iterator[Verdict]:	-
+3022	label	-	setup_check.py:208	def same_water(e: Evidence) -> Iterator[Verdict]:	-
+3023	label	-	setup_check.py:277	def tank_level(e: Evidence) -> Iterator[Verdict]:	-
+3024	label	-	config_flow.py:1806	_F("building", CONF_COMBI_STORE, _Computed(lambda cur, hass: _combi_store_shown(cur)), _select([COMBI_STORE_SEPARATE, *COMBI_STORE_MODES], "combi_store"), group	-
+3025	label	-	config_flow.py:1806	_F("building", CONF_COMBI_STORE, _Computed(lambda cur, hass: _combi_store_shown(cur)), _select([COMBI_STORE_SEPARATE, *COMBI_STORE_MODES], "combi_store"), group	-
+3026	label	-	config_flow.py:1806	_F("building", CONF_COMBI_STORE, _Computed(lambda cur, hass: _combi_store_shown(cur)), _select([COMBI_STORE_SEPARATE, *COMBI_STORE_MODES], "combi_store"), group	-
+3027	label	-	config_flow.py:1806	_F("building", CONF_COMBI_STORE, _Computed(lambda cur, hass: _combi_store_shown(cur)), _select([COMBI_STORE_SEPARATE, *COMBI_STORE_MODES], "combi_store"), group	-
+3031	label	-	issues.py:186	key, placeholders = stale or ("price_feed_stale", {"error": reason})	-
+3032	claim	match	issues.py:186	key, placeholders = stale or ("price_feed_stale", {"error": reason})	-
+3033	claim	match	issues.py:177	bridged = bool(covering)	repair raised only when last prices cover now
+3034	claim	match	coordinator.py:4514	_raise_price_failed(reason, auth)	-
+3035	claim	match	coordinator.py:4520	issues.clear_issue(self.hass, "price_feed_stale", self.entry.entry_id)	-

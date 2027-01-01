@@ -1,0 +1,318 @@
+{
+ "dimension": "D7",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D7/s1/REPORT.md",
+ "exposure": "The export was not the baseline: tank_memory.py, defrost.py, comfort_band.py, silent_mode.py and dhw_draws.py each differed from 9b111749 by one line, and five macOS ._*.py files made tests/structure.py stop with UnicodeDecodeError. This seat found that by comparing the export with the commit and saw the five changed lines; they are not reported as findings, because comparing is not auditing. Every number was measured on a git archive of the baseline commit. Contract texts read: COMMON.md, D7.md, dev/audit/README.md; a helper searched governance files for rulings on the ratchet's rules. No earlier round's report was read.",
+ "coverage": [
+  {
+   "step": "D7.M1",
+   "enumerator": "python3 dev/audit/rounds/round13/D7/s1/universe.py",
+   "universe": 25,
+   "examined": 25,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    },
+    {
+     "item": "C2",
+     "state": "examined"
+    }
+   ],
+   "evidence": "Every ratchet row was measured and recounted by a second census: recount.py (15), writers.py (4), members.py (2), unread.py (3), seam_recount.py (1). The seat's cells (check_scopes.py --seat D7-s1) are 160 lines of M1; each package module among them is parsed by every census. name_kept_members is explained row by class, not reproduced: this seat's engine keeps 9 to the ratchet's 33. C2 names no item, so it is answered by covering all 25 rows."
+  }
+ ],
+ "unfinished": [],
+ "findings": [
+  {
+   "id": "D7-s1-01",
+   "scope": "D7-s1",
+   "step": "D7.M1",
+   "title": "coordinator_module_reach misses private reads spelled as dotted strings",
+   "severity": "low",
+   "claim": "Of the 8 (function, private member) pairs CoordinatorDiagnostics reads off the coordinator at run time, module_reach_sites lists 3; respelling those 3 constant getattr reads through the class's own _read(coord, name) drops the row from 9 to 6 with no reach removed.",
+   "mechanism": "The census sees an attribute access or a getattr with a constant name. CoordinatorDiagnostics.LEARNERS and _read walk constant dotted paths ('_learned.cop_scale'), so those reads carry no member name the census can see.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/reach_runtime.py --perturb",
+    "harness_path": "dev/audit/rounds/round13/D7/s1/reach_runtime.py",
+    "value": 5,
+    "unit": "unlisted reader/member pairs",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 cores, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "other harnesses of this seat ran beside it; a count does not depend on load",
+    "tolerance": "exact",
+    "load1": 1.14,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/structure.py:module_reach_sites",
+   "perturbation": {
+    "change": "Spell the three constant getattr reads of CoordinatorDiagnostics.of as cls._read(coord, name), in memory (--perturb)",
+    "expected_direction": "down",
+    "observed_value": "coordinator_module_reach 9 -> 6"
+   },
+   "metric_definition": "Distinct (function, coordinator private member) pairs read at run time by coordinator.py's other classes and absent from module_reach_sites",
+   "phenomenon_property": "A private coordinator member read by a class beside the coordinator is counted however the constant name is spelled",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/reach_runtime.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/reach_runtime.py",
+    "value": 0,
+    "note": "observed_outside_pairs: the same hook over other modules sees no private read, agreeing with coordinator_private_reach=0"
+   },
+   "reproduction_steps": [
+    "Run the harness: observed_beside_pairs=8, observed_beside_pairs_unlisted=5",
+    "Run it with --perturb: module_reach_ratchet_perturbed=6"
+   ],
+   "proposed_fix_scope": "tests/structure.py: read a constant dotted path handed to a reader with the coordinator, or listed in a table such a reader walks, as its first member; re-record the row deliberately. Or give the coordinator a public snapshot for diagnostics.",
+   "files": [
+    "tests/structure.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-structure-blind"
+  },
+  {
+   "id": "D7-s1-02",
+   "scope": "D7-s1",
+   "step": "D7.M1",
+   "title": "name_kept_members counts Protocol declarations: 24 of its 33 rows",
+   "severity": "low",
+   "claim": "24 of the 33 name_kept_members rows are members declared in the bodies of four typing.Protocol classes, and declaring one more member on _Horizon raises the row by 1 although nothing untyped was added.",
+   "mechanism": "live_census treats a Protocol-typed receiver as untyped (it reaches no implementer), so a load through it reaches the Protocol's own declaration by name only. The row's stated remedy, type the receiver or delete the member, is unavailable: the receiver is typed and the declaration is the type.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/protocol_rows.py",
+    "harness_path": "dev/audit/rounds/round13/D7/s1/protocol_rows.py",
+    "value": 24,
+    "unit": "rows",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 cores, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "other harnesses of this seat ran beside it; a count does not depend on load",
+    "tolerance": "exact",
+    "load1": 1.94,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/structure.py:live_census",
+   "perturbation": {
+    "change": "Declare one more existing name (params) on the Protocol _Horizon, in memory",
+    "expected_direction": "up",
+    "observed_value": "33 -> 34 (on Protocol declarations 24 -> 25)"
+   },
+   "metric_definition": "Rows of name_kept_members whose owning class derives from typing.Protocol",
+   "phenomenon_property": "A member a Protocol declares is not counted as possibly dead when a receiver typed as that Protocol loads it",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/protocol_rows.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/protocol_rows.py strip",
+    "value": 0,
+    "note": "with the Protocol bodies emptied no row sits on a Protocol; the row reads 7, two implementers' members having become unique names"
+   },
+   "reproduction_steps": [
+    "Run the harness: base 33/24, declare 34/25, strip 7/0"
+   ],
+   "proposed_fix_scope": "tests/structure.py: let a load on a Protocol-typed receiver mark that Protocol's own declaration typed-live while implementers stay name-reached; re-record the lower row.",
+   "files": [
+    "tests/structure.py"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-structure-blind"
+  },
+  {
+   "id": "D7-s1-03",
+   "scope": "D7-s1",
+   "step": "D7.M1",
+   "title": "No ratchet row sees members that are written or declared but never read",
+   "severity": "low",
+   "claim": "19 members (10 dataclass fields, 9 instance attributes) are loaded by no package code; the ratchet's dead rows count 3 of them, and ten more unread fields on OptimizationResult move none of its five dead rows.",
+   "mechanism": "live_census leaves record-class bodies out of its class constants and has no node for an attribute stored on self, so a field with no reader is invisible. OptimizationResult.space_drivers and .store_flux are neither written nor read by the package.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/unread.py --perturb --ratchet",
+    "harness_path": "dev/audit/rounds/round13/D7/s1/unread.py",
+    "value": 19,
+    "unit": "members",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 cores, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "other harnesses of this seat ran beside it; a count does not depend on load",
+    "tolerance": "exact",
+    "load1": 1.64,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/structure.py:live_census",
+   "perturbation": {
+    "change": "Append one load of the first unread field to const.py, in memory (--perturb)",
+    "expected_direction": "down",
+    "observed_value": "unread record fields 10 -> 9"
+   },
+   "metric_definition": "Dataclass fields plus self-stored attributes whose name no package code loads on any receiver or spells in a string; NamedTuples left out",
+   "phenomenon_property": "A field or instance attribute that no package code reads is counted by a dead row",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/unread.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/read_sentinel.py",
+    "value": 0,
+    "note": "run-time reads by package code over six cycles; 7 of 8 owner classes driven, DhwPlan was not (read by nothing at all), and _ThreadHandle was not watched"
+   },
+   "reproduction_steps": [
+    "Run the harness: unread_record_fields=10, unread_instance_attributes=9, unread_members_a_ratchet_row_counts=3, ratchet_dead_rows_moved_by_ten_more=0",
+    "Run read_sentinel.py: no read of the watched members over six coordinator cycles with a plan"
+   ],
+   "proposed_fix_scope": "tests/structure.py: a row for unread fields and attributes. Then delete the members nothing needs. Kept on purpose and to be exempted by name: _ThreadHandle.library (keeps the library handle alive) and the ThermalModel step ledgers the tests assert on.",
+   "files": [
+    "tests/structure.py",
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/dhw_planner.py",
+    "custom_components/heatpump_optimizer/sysid.py",
+    "custom_components/heatpump_optimizer/emitter_learning.py",
+    "custom_components/heatpump_optimizer/solve_gate.py",
+    "custom_components/heatpump_optimizer/quiet_windows.py",
+    "custom_components/heatpump_optimizer/fd_gradient.py"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-structure-blind"
+  },
+  {
+   "id": "D7-s1-04",
+   "scope": "D7-s1",
+   "step": "D7.M1",
+   "title": "The encapsulation row covers one class: 37 private reaches into others unpriced",
+   "severity": "low",
+   "claim": "37 sites in 10 modules use a private method or property of a class defined in another module on a receiver other than self; coordinator_private_reach reads 0 and stays 0 when one more is added.",
+   "mechanism": "private_reach_sites counts only receivers that hold the coordinator. Code moved out of a large class can keep calling its privates (DhwPlanner 19 sites, HeatPumpOptimizerOptionsFlow 12) while the class and module size rows fall.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/foreign_private.py",
+    "harness_path": "dev/audit/rounds/round13/D7/s1/foreign_private.py",
+    "value": 37,
+    "unit": "sites",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 cores, cloud container",
+    "cpu_or_wall": "count",
+    "contention_note": "other harnesses of this seat ran beside it; a count does not depend on load",
+    "tolerance": "exact",
+    "load1": 1.95,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/structure.py:private_reach_sites",
+   "perturbation": {
+    "change": "Add one planner._dhw_shortfall read to whatif.py, in memory",
+    "expected_direction": "up",
+    "observed_value": "37 -> 38; coordinator_private_reach 0 -> 0"
+   },
+   "metric_definition": "Sites x._m, x not self/cls/super(), _m a private method of a class of another module only, and never stored as an attribute",
+   "phenomenon_property": "A private member of any package class used from another module is counted, not only the coordinator's",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/foreign_private.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/foreign_private.py",
+    "value": 0,
+    "note": "the ratchet's own row over the same trees"
+   },
+   "reproduction_steps": [
+    "Run the harness: 37 sites, 10 modules; one more read gives 38 against a ratchet row still 0"
+   ],
+   "proposed_fix_scope": "tests/structure.py: a package-wide private-reach row recorded at today's value; then make the members other modules need public, DhwPlanner's and the options flow's first.",
+   "files": [
+    "tests/structure.py",
+    "custom_components/heatpump_optimizer/dhw_charges.py",
+    "custom_components/heatpump_optimizer/heat_price.py",
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/scenario_offer.py",
+    "custom_components/heatpump_optimizer/scenario_savings.py",
+    "custom_components/heatpump_optimizer/settings_index.py",
+    "custom_components/heatpump_optimizer/setup_page.py",
+    "custom_components/heatpump_optimizer/whatif.py",
+    "custom_components/heatpump_optimizer/zone_flow.py",
+    "custom_components/heatpump_optimizer/zone_physics.py"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-structure-blind"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "All 25 rows measure exactly their budget at the baseline",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/baseline.py",
+   "value": "25 rows, 0 DIFF"
+  },
+  {
+   "claim": "15 size, complexity, clone, import and const rows recounted from the stated rules agree",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/recount.py",
+   "value": "15 of 15"
+  },
+  {
+   "claim": "dead_top_level_symbols, dead_nested_functions: every name no code loads is a Home Assistant entry class, one of the 4 exempted constants or an aliased import; no nested def",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/unread.py",
+   "value": "0 and 0 unexplained"
+  },
+  {
+   "claim": "dead_class_constants: the 4 rows are real; 3 are in this census, the fourth (_step_house) is stored on a parameter, not self, in valve_store.py and never loaded",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/unread.py",
+   "value": "3 of 4 matched, 1 explained"
+  },
+  {
+   "claim": "coordinator_attrs: every one of the 101 is stored at run time and no other but _ctx, which the rule exempts",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/writers.py",
+   "value": "102 observed = 101 + _ctx, 0 run errors over 6 scenarios"
+  },
+  {
+   "claim": "coordinator_multiassigned_attrs: the second role engine agrees; the 5 further names it lists are matched by method name only and are not attributes of a built coordinator",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/writers.py",
+   "value": "70 = 70"
+  },
+  {
+   "claim": "coordinator_private_reach is 0: the second role engine's 2 hits are a planner and a draw range, not the coordinator, and no outside read is observed at run time",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/writers.py",
+   "value": "2 false matches of this engine, 0 observed"
+  },
+  {
+   "claim": "coordinator_module_reach is 9 by its stated rule",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/writers.py",
+   "value": "9 = 9"
+  },
+  {
+   "claim": "dead_methods is 0 by a second receiver-type engine, which reads 1 when one dead method is added",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/members.py --perturb",
+   "value": "0, then 1"
+  },
+  {
+   "claim": "seam_cut_total: a second flow engine matches all call pairs and owned counts and reads 303; the 3 missing pairs are named: _grid_fee_cache handed back through an argument (2) and _unsub_peak_guard stored by a setattr loop (1)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/seam_recount.py --pairs",
+   "value": "303 + 3 = 306"
+  },
+  {
+   "claim": "C1's open reading: one unit need not move seam_cut_total. The cut counts distinct pairs, so a relabel is silent when seam-mates already read the same names. _dhw_confidence_band is no longer a unit; 38 of 268 units move for no relabel, and for each every name it reads is also read by a seam-mate",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/seam_recount.py",
+   "value": "230 of 268 units move for some relabel; 350 of 1340 relabels are silent"
+  },
+  {
+   "claim": "Growth of functions already over cc 15 is unpriced: 96 decision points fit with no row moving. tests/structure.py states that a max row bounds only the worst function and that a sum row was refused (#374), so this is a reading, not a finding",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/bands.py",
+   "value": "96 added, 0 rows moved, excess 222 -> 318"
+  },
+  {
+   "claim": "Clones below the 30-node window: 73 copies at 20 nodes, 16 at 25",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D7/s1/recount.py",
+   "value": "0 at 30, 16 at 25, 73 at 20"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D7/s1/universe.py",
+  "dev/audit/rounds/round13/D7/s1/lib.py",
+  "dev/audit/rounds/round13/D7/s1/tables.py",
+  "dev/audit/rounds/round13/D7/s1/baseline.py",
+  "dev/audit/rounds/round13/D7/s1/recount.py",
+  "dev/audit/rounds/round13/D7/s1/bands.py",
+  "dev/audit/rounds/round13/D7/s1/seam_recount.py",
+  "dev/audit/rounds/round13/D7/s1/writers.py",
+  "dev/audit/rounds/round13/D7/s1/members.py",
+  "dev/audit/rounds/round13/D7/s1/protocol_rows.py",
+  "dev/audit/rounds/round13/D7/s1/unread.py",
+  "dev/audit/rounds/round13/D7/s1/read_sentinel.py",
+  "dev/audit/rounds/round13/D7/s1/reach_runtime.py",
+  "dev/audit/rounds/round13/D7/s1/foreign_private.py"
+ ],
+ "leads": []
+}

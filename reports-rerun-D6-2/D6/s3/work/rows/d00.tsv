@@ -1,0 +1,297 @@
+0	claim	match	custom_components/heatpump_optimizer/learner_progress.py:200	_LOGGER.debug("No %s sample this cycle: " + why + "%s", what, *args, "" if clean else " (the open counter span is spoiled)")	-
+1	claim	match	custom_components/heatpump_optimizer/learner_progress.py:200	_LOGGER.debug("No %s sample this cycle: " + why + "%s", what, *args, "" if clean else " (the open counter span is spoiled)")	-
+2	no-claim	-	custom_components/heatpump_optimizer/learning_freeze.py:1	-	module path
+3	claim	match	custom_components/heatpump_optimizer/ledger.py:527	if isinstance(raw, bool):	-
+4	claim	match	custom_components/heatpump_optimizer/ledger.py:530	if not math.isfinite(value):	-
+5	claim	match	custom_components/heatpump_optimizer/ledger.py:865	if dropped:	-
+6	claim	match	custom_components/heatpump_optimizer/ledger.py:1210	kept[month] = {"month": month, "lines": {}}	-
+7	claim	match	custom_components/heatpump_optimizer/legionella.py:494	self.last_cycle = now	-
+8	label	-	custom_components/heatpump_optimizer/legionella.py:458	await save_held(self.store, "DHW legionella timestamp", lambda: self.store.async_save(payload))	-
+9	claim	match	custom_components/heatpump_optimizer/legionella.py:562	if expired:	-
+10	claim	match	custom_components/heatpump_optimizer/legionella.py:936	if (	-
+11	claim	match	custom_components/heatpump_optimizer/legionella.py:412	except Exception as err:	-
+12	no-claim	-	custom_components/heatpump_optimizer/legionella_notices.py:1	-	module path
+13	claim	match	custom_components/heatpump_optimizer/lockstep.py:256	if not scored:	-
+14	claim	match	custom_components/heatpump_optimizer/lockstep.py:245	except (ValueError, ArithmeticError, RuntimeError):	-
+15	claim	match	custom_components/heatpump_optimizer/lockstep.py:251	except (ValueError, ArithmeticError, RuntimeError):	-
+16	no-claim	-	custom_components/heatpump_optimizer/log_latch.py:1	-	module path
+17	claim	match	custom_components/heatpump_optimizer/manual_plan.py:92	if res is None:	-
+18	claim	match	custom_components/heatpump_optimizer/manual_plan.py:102	if not isinstance(value, (datetime, str)):	-
+19	claim	match	custom_components/heatpump_optimizer/manual_plan.py:108	if parsed is None:	-
+20	claim	match	custom_components/heatpump_optimizer/manual_plan.py:391	if expires_ref is None:	-
+21	claim	match	custom_components/heatpump_optimizer/manual_plan.py:396	if _instant(expires_ref) <= _instant(now):	-
+22	claim	match	custom_components/heatpump_optimizer/manual_plan.py:136	if not isinstance(item, dict) or "start" not in item or "end" not in item:	-
+23	claim	match	custom_components/heatpump_optimizer/manual_plan.py:143	if end <= start:	-
+24	claim	match	custom_components/heatpump_optimizer/manual_plan.py:152	if next_start < prev_end:	-
+25	claim	match	custom_components/heatpump_optimizer/manual_plan.py:354	if expires_at is None:	-
+26	claim	match	custom_components/heatpump_optimizer/manual_plan.py:420	if _slots and _instant(_slots[-1][0]) > _instant(cap):	-
+27	claim	match	custom_components/heatpump_optimizer/manual_plan.py:128	if not isinstance(raw, (list, tuple)):	-
+28	claim	match	custom_components/heatpump_optimizer/manual_plan.py:349	if not isinstance(raw_expiry, str):	-
+29	claim	match	custom_components/heatpump_optimizer/mixing_valve.py:205	target=comfort_max,	target=comfort_max; effect prose not separately code
+30	claim	match	custom_components/heatpump_optimizer/mixing_valve.py:186	if band < 1.0:	band < 1.0
+31	claim	match	custom_components/heatpump_optimizer/mixing_valve.py:195	if price_ratio is not None and price_ratio > 0.9:	price_ratio > 0.9
+32	no-claim	-	custom_components/heatpump_optimizer/modbus_prefill.py:1	-	module path
+33	label	-	custom_components/heatpump_optimizer/name_match.py:65	SOURCE = "name match"	-
+34	label	-	custom_components/heatpump_optimizer/name_match.py:188	"outdoor temperature",	synonym phrase
+35	label	-	custom_components/heatpump_optimizer/name_match.py:189	"outdoor air",	synonym phrase
+36	label	-	custom_components/heatpump_optimizer/name_match.py:190	"ambient temperature",	synonym phrase
+37	label	-	custom_components/heatpump_optimizer/name_match.py:191	"outside temperature",	synonym phrase
+38	label	-	custom_components/heatpump_optimizer/name_match.py:197	"dhw tank",	synonym phrase
+39	label	-	custom_components/heatpump_optimizer/name_match.py:198	"tank temperature",	synonym phrase
+40	label	-	custom_components/heatpump_optimizer/name_match.py:199	"hot water tank",	synonym phrase
+41	label	-	custom_components/heatpump_optimizer/name_match.py:200	"dhw temperature",	synonym phrase
+42	label	-	custom_components/heatpump_optimizer/name_match.py:205	"supply water",	synonym phrase
+43	label	-	custom_components/heatpump_optimizer/name_match.py:206	"leaving water",	synonym phrase
+44	label	-	custom_components/heatpump_optimizer/name_match.py:207	"flow water",	synonym phrase
+45	label	-	custom_components/heatpump_optimizer/name_match.py:208	"flow temperature",	synonym phrase
+46	label	-	custom_components/heatpump_optimizer/name_match.py:209	"supply temperature",	synonym phrase
+47	label	-	custom_components/heatpump_optimizer/name_match.py:210	"outlet water",	synonym phrase
+48	label	-	custom_components/heatpump_optimizer/name_match.py:215	"return water",	synonym phrase
+49	label	-	custom_components/heatpump_optimizer/name_match.py:216	"return temperature",	synonym phrase
+50	label	-	custom_components/heatpump_optimizer/name_match.py:217	"entering water",	synonym phrase
+51	label	-	custom_components/heatpump_optimizer/name_match.py:218	"inlet water",	synonym phrase
+52	label	-	custom_components/heatpump_optimizer/name_match.py:219	"inlet temperature",	synonym phrase
+53	label	-	custom_components/heatpump_optimizer/name_match.py:222	"tw in",	synonym phrase
+54	label	-	custom_components/heatpump_optimizer/name_match.py:226	"compressor frequency",	synonym phrase
+55	label	-	custom_components/heatpump_optimizer/name_match.py:227	"compressor speed",	synonym phrase
+56	label	-	custom_components/heatpump_optimizer/name_match.py:228	"compressor hz",	synonym phrase
+57	label	-	custom_components/heatpump_optimizer/name_match.py:233	"dhw setpoint",	synonym phrase
+58	label	-	custom_components/heatpump_optimizer/name_match.py:234	"dhw set point",	synonym phrase
+59	label	-	custom_components/heatpump_optimizer/name_match.py:235	"hot water setpoint",	synonym phrase
+60	label	-	custom_components/heatpump_optimizer/name_match.py:236	"dhw target",	synonym phrase
+61	label	-	custom_components/heatpump_optimizer/name_match.py:240	"legionella temperature",	synonym phrase
+62	label	-	custom_components/heatpump_optimizer/name_match.py:241	"legionella setpoint",	synonym phrase
+63	label	-	custom_components/heatpump_optimizer/name_match.py:242	"anti legionella",	synonym phrase
+64	label	-	custom_components/heatpump_optimizer/name_match.py:244	"desinfection temperature",	synonym phrase
+65	label	-	custom_components/heatpump_optimizer/name_match.py:247	"dhw minimum temperature",	synonym phrase
+66	label	-	custom_components/heatpump_optimizer/name_match.py:248	"minimum temperature",	synonym phrase
+67	label	-	custom_components/heatpump_optimizer/name_match.py:249	"min temperature",	synonym phrase
+68	label	-	custom_components/heatpump_optimizer/name_match.py:250	"lowest temperature",	synonym phrase
+69	label	-	custom_components/heatpump_optimizer/name_match.py:251	"dhw economic temperature",	synonym phrase
+70	label	-	custom_components/heatpump_optimizer/name_match.py:252	"lägsta temperatur",	synonym phrase
+71	label	-	custom_components/heatpump_optimizer/name_match.py:255	"unit capacity",	synonym phrase
+72	label	-	custom_components/heatpump_optimizer/name_match.py:256	"nominal capacity",	synonym phrase
+73	claim	match	custom_components/heatpump_optimizer/optimizer.py:2252	if prices[i] <= cheap_cut:	reason cheap_price
+74	claim	match	custom_components/heatpump_optimizer/optimizer.py:2239	if room <= temp_min_bounds[i] + 0.15:	reason comfort_floor
+75	claim	match	custom_components/heatpump_optimizer/comfort_floor.py:67	and room_temps[min(i + 1, last)] > temp_min_bounds[i] - room_lifts[i] + 0.15 else reason	reason room_floor
+76	claim	partial	custom_components/heatpump_optimizer/slot_drivers.py:94	need = factor[later] * np.maximum(targets[i] - out[later], 0.0)	sentence says colder weather; test also weighs heat_loss_factors (wind/rain) times target-outdoor need, not temperature alone
+77	claim	match	custom_components/heatpump_optimizer/slot_drivers.py:260	REASON_LATER_FLOOR if reason == REASON_SCHEDULED and i in why.steps else reason	reason later_floor
+78	claim	match	custom_components/heatpump_optimizer/optimizer.py:2258	reasons.append(REASON_SCHEDULED)	reason scheduled
+79	claim	match	custom_components/heatpump_optimizer/optimizer.py:2245	if i >= n_steps - max(1, int(0.08 * n_steps)):	reason terminal_value
+80	claim	match	custom_components/heatpump_optimizer/slot_drivers.py:59	out[: len(sun)] = (sun > 1e-6) & (sun >= 0.5 * np.asarray(draw, dtype=float)[: len(sun)])	reason solar_surplus
+81	claim	match	custom_components/heatpump_optimizer/optimizer.py:2319	if i < len(in_window) and in_window[i]:	reason dhw_window
+82	claim	match	custom_components/heatpump_optimizer/optimizer.py:2316	if i < len(ready_temps) and ready_temps[i] > 0:	reason dhw_ready
+83	claim	match	custom_components/heatpump_optimizer/optimizer.py:2322	reasons.append(REASON_DHW_PREHEAT)	reason dhw_preheat
+84	claim	match	custom_components/heatpump_optimizer/optimizer.py:2313	if i in legionella_block:	reason legionella
+85	claim	match	custom_components/heatpump_optimizer/manual_plan.py:460	out["space_reason"] = REASON_MANUAL	reason manual_plan
+86	claim	match	custom_components/heatpump_optimizer/optimizer.py:2149	codes = np.full(n, REASON_IDLE, dtype=object)	reason idle
+87	claim	match	custom_components/heatpump_optimizer/optimizer.py:2174	codes[_padded(other, n) > threshold] = REASON_IDLE_OTHER	reason idle_other_channel
+88	claim	match	custom_components/heatpump_optimizer/optimizer.py:2173	codes[_padded(caps, n) <= threshold] = REASON_IDLE_FUSE	reason idle_fuse
+89	claim	match	custom_components/heatpump_optimizer/quiet_windows.py:564	caps, reasons = tighten_caps(caps_extra, cap_reasons, own, REASON_IDLE_SILENT_MODE)	reason idle_silent_mode
+90	claim	match	custom_components/heatpump_optimizer/coordinator.py:4062	REASON_IDLE_CAPACITY,	reason idle_capacity
+91	claim	match	custom_components/heatpump_optimizer/optimizer.py:2172	codes[~(sp > 1e-6) & (nxt_sun < nxt_run)] = REASON_IDLE_SOLAR	reason idle_solar
+92	claim	match	custom_components/heatpump_optimizer/optimizer.py:2163	codes[_padded(prices, n) > np.max(used)] = REASON_IDLE_DEARER	reason idle_dearer
+93	claim	match	custom_components/heatpump_optimizer/optimizer.py:2157	codes[lv[np.minimum(idx + 1, len(lv) - 1)] > _padded(floor, n) + 0.15] = REASON_IDLE_COASTING	reason idle_coasting
+94	claim	match	custom_components/heatpump_optimizer/optimizer.py:2390	REASON_PUMP_MODE if reason in IDLE_REASONS else reason	reason pump_mode
+95	claim	match	custom_components/heatpump_optimizer/narrative.py:232	else REASON_UNTAGGED	reason untagged
+96	claim	match	custom_components/heatpump_optimizer/optimizer.py:2252	if prices[i] <= cheap_cut:	reason cheap_price
+97	claim	match	custom_components/heatpump_optimizer/optimizer.py:2239	if room <= temp_min_bounds[i] + 0.15:	reason comfort_floor
+98	claim	match	custom_components/heatpump_optimizer/comfort_floor.py:67	and room_temps[min(i + 1, last)] > temp_min_bounds[i] - room_lifts[i] + 0.15 else reason	reason room_floor
+99	claim	partial	custom_components/heatpump_optimizer/slot_drivers.py:94	need = factor[later] * np.maximum(targets[i] - out[later], 0.0)	sentence says colder weather; test also weighs heat_loss_factors (wind/rain) times target-outdoor need, not temperature alone
+100	claim	match	custom_components/heatpump_optimizer/slot_drivers.py:260	REASON_LATER_FLOOR if reason == REASON_SCHEDULED and i in why.steps else reason	reason later_floor
+101	claim	match	custom_components/heatpump_optimizer/optimizer.py:2258	reasons.append(REASON_SCHEDULED)	reason scheduled
+102	claim	match	custom_components/heatpump_optimizer/optimizer.py:2245	if i >= n_steps - max(1, int(0.08 * n_steps)):	reason terminal_value
+103	claim	match	custom_components/heatpump_optimizer/slot_drivers.py:59	out[: len(sun)] = (sun > 1e-6) & (sun >= 0.5 * np.asarray(draw, dtype=float)[: len(sun)])	reason solar_surplus
+104	claim	match	custom_components/heatpump_optimizer/optimizer.py:2319	if i < len(in_window) and in_window[i]:	reason dhw_window
+105	claim	match	custom_components/heatpump_optimizer/optimizer.py:2316	if i < len(ready_temps) and ready_temps[i] > 0:	reason dhw_ready
+106	claim	match	custom_components/heatpump_optimizer/optimizer.py:2322	reasons.append(REASON_DHW_PREHEAT)	reason dhw_preheat
+107	claim	match	custom_components/heatpump_optimizer/optimizer.py:2313	if i in legionella_block:	reason legionella
+108	claim	match	custom_components/heatpump_optimizer/manual_plan.py:460	out["space_reason"] = REASON_MANUAL	reason manual_plan
+109	claim	match	custom_components/heatpump_optimizer/optimizer.py:2174	codes[_padded(other, n) > threshold] = REASON_IDLE_OTHER	reason idle_other_channel
+110	claim	match	custom_components/heatpump_optimizer/optimizer.py:2173	codes[_padded(caps, n) <= threshold] = REASON_IDLE_FUSE	reason idle_fuse
+111	claim	match	custom_components/heatpump_optimizer/quiet_windows.py:564	caps, reasons = tighten_caps(caps_extra, cap_reasons, own, REASON_IDLE_SILENT_MODE)	reason idle_silent_mode
+112	claim	match	custom_components/heatpump_optimizer/coordinator.py:4062	REASON_IDLE_CAPACITY,	reason idle_capacity
+113	claim	match	custom_components/heatpump_optimizer/optimizer.py:2172	codes[~(sp > 1e-6) & (nxt_sun < nxt_run)] = REASON_IDLE_SOLAR	reason idle_solar
+114	claim	match	custom_components/heatpump_optimizer/optimizer.py:2163	codes[_padded(prices, n) > np.max(used)] = REASON_IDLE_DEARER	reason idle_dearer
+115	claim	match	custom_components/heatpump_optimizer/optimizer.py:2157	codes[lv[np.minimum(idx + 1, len(lv) - 1)] > _padded(floor, n) + 0.15] = REASON_IDLE_COASTING	reason idle_coasting
+116	claim	match	custom_components/heatpump_optimizer/optimizer.py:2390	REASON_PUMP_MODE if reason in IDLE_REASONS else reason	reason pump_mode
+117	claim	match	custom_components/heatpump_optimizer/narrative.py:232	else REASON_UNTAGGED	reason untagged
+118	claim	match	custom_components/heatpump_optimizer/optimizer.py:2252	if prices[i] <= cheap_cut:	reason cheap_price
+119	claim	match	custom_components/heatpump_optimizer/optimizer.py:2239	if room <= temp_min_bounds[i] + 0.15:	reason comfort_floor
+120	claim	match	custom_components/heatpump_optimizer/comfort_floor.py:67	and room_temps[min(i + 1, last)] > temp_min_bounds[i] - room_lifts[i] + 0.15 else reason	reason room_floor
+121	claim	partial	custom_components/heatpump_optimizer/slot_drivers.py:94	need = factor[later] * np.maximum(targets[i] - out[later], 0.0)	sentence says colder weather; test also weighs heat_loss_factors (wind/rain) times target-outdoor need, not temperature alone
+122	claim	match	custom_components/heatpump_optimizer/slot_drivers.py:260	REASON_LATER_FLOOR if reason == REASON_SCHEDULED and i in why.steps else reason	reason later_floor
+123	claim	match	custom_components/heatpump_optimizer/optimizer.py:2258	reasons.append(REASON_SCHEDULED)	reason scheduled
+124	claim	match	custom_components/heatpump_optimizer/optimizer.py:2245	if i >= n_steps - max(1, int(0.08 * n_steps)):	reason terminal_value
+125	claim	match	custom_components/heatpump_optimizer/slot_drivers.py:59	out[: len(sun)] = (sun > 1e-6) & (sun >= 0.5 * np.asarray(draw, dtype=float)[: len(sun)])	reason solar_surplus
+126	claim	match	custom_components/heatpump_optimizer/optimizer.py:2319	if i < len(in_window) and in_window[i]:	reason dhw_window
+127	claim	match	custom_components/heatpump_optimizer/optimizer.py:2316	if i < len(ready_temps) and ready_temps[i] > 0:	reason dhw_ready
+128	claim	match	custom_components/heatpump_optimizer/optimizer.py:2322	reasons.append(REASON_DHW_PREHEAT)	reason dhw_preheat
+129	claim	match	custom_components/heatpump_optimizer/optimizer.py:2313	if i in legionella_block:	reason legionella
+130	claim	match	custom_components/heatpump_optimizer/manual_plan.py:460	out["space_reason"] = REASON_MANUAL	reason manual_plan
+131	claim	match	custom_components/heatpump_optimizer/optimizer.py:2149	codes = np.full(n, REASON_IDLE, dtype=object)	reason idle
+132	claim	match	custom_components/heatpump_optimizer/optimizer.py:2174	codes[_padded(other, n) > threshold] = REASON_IDLE_OTHER	reason idle_other_channel
+133	claim	match	custom_components/heatpump_optimizer/optimizer.py:2173	codes[_padded(caps, n) <= threshold] = REASON_IDLE_FUSE	reason idle_fuse
+134	claim	match	custom_components/heatpump_optimizer/quiet_windows.py:564	caps, reasons = tighten_caps(caps_extra, cap_reasons, own, REASON_IDLE_SILENT_MODE)	reason idle_silent_mode
+135	claim	match	custom_components/heatpump_optimizer/coordinator.py:4062	REASON_IDLE_CAPACITY,	reason idle_capacity
+136	claim	match	custom_components/heatpump_optimizer/optimizer.py:2172	codes[~(sp > 1e-6) & (nxt_sun < nxt_run)] = REASON_IDLE_SOLAR	reason idle_solar
+137	claim	match	custom_components/heatpump_optimizer/optimizer.py:2163	codes[_padded(prices, n) > np.max(used)] = REASON_IDLE_DEARER	reason idle_dearer
+138	claim	match	custom_components/heatpump_optimizer/optimizer.py:2157	codes[lv[np.minimum(idx + 1, len(lv) - 1)] > _padded(floor, n) + 0.15] = REASON_IDLE_COASTING	reason idle_coasting
+139	claim	match	custom_components/heatpump_optimizer/optimizer.py:2390	REASON_PUMP_MODE if reason in IDLE_REASONS else reason	reason pump_mode
+140	claim	match	custom_components/heatpump_optimizer/narrative.py:232	else REASON_UNTAGGED	reason untagged
+141	claim	match	custom_components/heatpump_optimizer/optimizer.py:2252	if prices[i] <= cheap_cut:	reason cheap_price
+142	claim	match	custom_components/heatpump_optimizer/optimizer.py:2239	if room <= temp_min_bounds[i] + 0.15:	reason comfort_floor
+143	claim	match	custom_components/heatpump_optimizer/comfort_floor.py:67	and room_temps[min(i + 1, last)] > temp_min_bounds[i] - room_lifts[i] + 0.15 else reason	reason room_floor
+144	claim	partial	custom_components/heatpump_optimizer/slot_drivers.py:94	need = factor[later] * np.maximum(targets[i] - out[later], 0.0)	sentence says colder weather; test also weighs heat_loss_factors (wind/rain) times target-outdoor need, not temperature alone
+145	claim	match	custom_components/heatpump_optimizer/slot_drivers.py:260	REASON_LATER_FLOOR if reason == REASON_SCHEDULED and i in why.steps else reason	reason later_floor
+146	claim	match	custom_components/heatpump_optimizer/optimizer.py:2258	reasons.append(REASON_SCHEDULED)	reason scheduled
+147	claim	match	custom_components/heatpump_optimizer/optimizer.py:2245	if i >= n_steps - max(1, int(0.08 * n_steps)):	reason terminal_value
+148	claim	match	custom_components/heatpump_optimizer/slot_drivers.py:59	out[: len(sun)] = (sun > 1e-6) & (sun >= 0.5 * np.asarray(draw, dtype=float)[: len(sun)])	reason solar_surplus
+149	claim	match	custom_components/heatpump_optimizer/optimizer.py:2319	if i < len(in_window) and in_window[i]:	reason dhw_window
+150	claim	match	custom_components/heatpump_optimizer/optimizer.py:2316	if i < len(ready_temps) and ready_temps[i] > 0:	reason dhw_ready
+151	claim	match	custom_components/heatpump_optimizer/optimizer.py:2322	reasons.append(REASON_DHW_PREHEAT)	reason dhw_preheat
+152	claim	match	custom_components/heatpump_optimizer/optimizer.py:2313	if i in legionella_block:	reason legionella
+153	claim	match	custom_components/heatpump_optimizer/manual_plan.py:460	out["space_reason"] = REASON_MANUAL	reason manual_plan
+154	claim	match	custom_components/heatpump_optimizer/optimizer.py:2174	codes[_padded(other, n) > threshold] = REASON_IDLE_OTHER	reason idle_other_channel
+155	claim	match	custom_components/heatpump_optimizer/optimizer.py:2173	codes[_padded(caps, n) <= threshold] = REASON_IDLE_FUSE	reason idle_fuse
+156	claim	match	custom_components/heatpump_optimizer/quiet_windows.py:564	caps, reasons = tighten_caps(caps_extra, cap_reasons, own, REASON_IDLE_SILENT_MODE)	reason idle_silent_mode
+157	claim	match	custom_components/heatpump_optimizer/coordinator.py:4062	REASON_IDLE_CAPACITY,	reason idle_capacity
+158	claim	match	custom_components/heatpump_optimizer/optimizer.py:2172	codes[~(sp > 1e-6) & (nxt_sun < nxt_run)] = REASON_IDLE_SOLAR	reason idle_solar
+159	claim	match	custom_components/heatpump_optimizer/optimizer.py:2163	codes[_padded(prices, n) > np.max(used)] = REASON_IDLE_DEARER	reason idle_dearer
+160	claim	match	custom_components/heatpump_optimizer/optimizer.py:2157	codes[lv[np.minimum(idx + 1, len(lv) - 1)] > _padded(floor, n) + 0.15] = REASON_IDLE_COASTING	reason idle_coasting
+161	claim	match	custom_components/heatpump_optimizer/optimizer.py:2390	REASON_PUMP_MODE if reason in IDLE_REASONS else reason	reason pump_mode
+162	claim	match	custom_components/heatpump_optimizer/narrative.py:232	else REASON_UNTAGGED	reason untagged
+163	claim	match	custom_components/heatpump_optimizer/optimizer.py:2252	if prices[i] <= cheap_cut:	reason cheap_price
+164	claim	match	custom_components/heatpump_optimizer/optimizer.py:2239	if room <= temp_min_bounds[i] + 0.15:	reason comfort_floor
+165	claim	match	custom_components/heatpump_optimizer/comfort_floor.py:67	and room_temps[min(i + 1, last)] > temp_min_bounds[i] - room_lifts[i] + 0.15 else reason	reason room_floor
+166	claim	partial	custom_components/heatpump_optimizer/slot_drivers.py:94	need = factor[later] * np.maximum(targets[i] - out[later], 0.0)	sentence says colder weather; test also weighs heat_loss_factors (wind/rain) times target-outdoor need, not temperature alone
+167	claim	match	custom_components/heatpump_optimizer/slot_drivers.py:260	REASON_LATER_FLOOR if reason == REASON_SCHEDULED and i in why.steps else reason	reason later_floor
+168	claim	match	custom_components/heatpump_optimizer/optimizer.py:2258	reasons.append(REASON_SCHEDULED)	reason scheduled
+169	claim	match	custom_components/heatpump_optimizer/optimizer.py:2245	if i >= n_steps - max(1, int(0.08 * n_steps)):	reason terminal_value
+170	claim	match	custom_components/heatpump_optimizer/slot_drivers.py:59	out[: len(sun)] = (sun > 1e-6) & (sun >= 0.5 * np.asarray(draw, dtype=float)[: len(sun)])	reason solar_surplus
+171	claim	match	custom_components/heatpump_optimizer/optimizer.py:2319	if i < len(in_window) and in_window[i]:	reason dhw_window
+172	claim	match	custom_components/heatpump_optimizer/optimizer.py:2316	if i < len(ready_temps) and ready_temps[i] > 0:	reason dhw_ready
+173	claim	match	custom_components/heatpump_optimizer/optimizer.py:2322	reasons.append(REASON_DHW_PREHEAT)	reason dhw_preheat
+174	claim	match	custom_components/heatpump_optimizer/optimizer.py:2313	if i in legionella_block:	reason legionella
+175	claim	match	custom_components/heatpump_optimizer/manual_plan.py:460	out["space_reason"] = REASON_MANUAL	reason manual_plan
+176	claim	match	custom_components/heatpump_optimizer/optimizer.py:2174	codes[_padded(other, n) > threshold] = REASON_IDLE_OTHER	reason idle_other_channel
+177	claim	match	custom_components/heatpump_optimizer/optimizer.py:2173	codes[_padded(caps, n) <= threshold] = REASON_IDLE_FUSE	reason idle_fuse
+178	claim	match	custom_components/heatpump_optimizer/quiet_windows.py:564	caps, reasons = tighten_caps(caps_extra, cap_reasons, own, REASON_IDLE_SILENT_MODE)	reason idle_silent_mode
+179	claim	match	custom_components/heatpump_optimizer/coordinator.py:4062	REASON_IDLE_CAPACITY,	reason idle_capacity
+180	claim	match	custom_components/heatpump_optimizer/optimizer.py:2172	codes[~(sp > 1e-6) & (nxt_sun < nxt_run)] = REASON_IDLE_SOLAR	reason idle_solar
+181	claim	match	custom_components/heatpump_optimizer/optimizer.py:2163	codes[_padded(prices, n) > np.max(used)] = REASON_IDLE_DEARER	reason idle_dearer
+182	claim	match	custom_components/heatpump_optimizer/optimizer.py:2157	codes[lv[np.minimum(idx + 1, len(lv) - 1)] > _padded(floor, n) + 0.15] = REASON_IDLE_COASTING	reason idle_coasting
+183	claim	match	custom_components/heatpump_optimizer/optimizer.py:2390	REASON_PUMP_MODE if reason in IDLE_REASONS else reason	reason pump_mode
+184	claim	match	custom_components/heatpump_optimizer/narrative.py:232	else REASON_UNTAGGED	reason untagged
+185	claim	match	custom_components/heatpump_optimizer/optimizer.py:2252	if prices[i] <= cheap_cut:	reason cheap_price
+186	claim	match	custom_components/heatpump_optimizer/optimizer.py:2239	if room <= temp_min_bounds[i] + 0.15:	reason comfort_floor
+187	claim	match	custom_components/heatpump_optimizer/comfort_floor.py:67	and room_temps[min(i + 1, last)] > temp_min_bounds[i] - room_lifts[i] + 0.15 else reason	reason room_floor
+188	claim	partial	custom_components/heatpump_optimizer/slot_drivers.py:94	need = factor[later] * np.maximum(targets[i] - out[later], 0.0)	sentence says colder weather; test also weighs heat_loss_factors (wind/rain) times target-outdoor need, not temperature alone
+189	claim	match	custom_components/heatpump_optimizer/slot_drivers.py:260	REASON_LATER_FLOOR if reason == REASON_SCHEDULED and i in why.steps else reason	reason later_floor
+190	claim	match	custom_components/heatpump_optimizer/optimizer.py:2258	reasons.append(REASON_SCHEDULED)	reason scheduled
+191	claim	match	custom_components/heatpump_optimizer/optimizer.py:2245	if i >= n_steps - max(1, int(0.08 * n_steps)):	reason terminal_value
+192	claim	match	custom_components/heatpump_optimizer/slot_drivers.py:59	out[: len(sun)] = (sun > 1e-6) & (sun >= 0.5 * np.asarray(draw, dtype=float)[: len(sun)])	reason solar_surplus
+193	claim	match	custom_components/heatpump_optimizer/optimizer.py:2319	if i < len(in_window) and in_window[i]:	reason dhw_window
+194	claim	match	custom_components/heatpump_optimizer/optimizer.py:2316	if i < len(ready_temps) and ready_temps[i] > 0:	reason dhw_ready
+195	claim	match	custom_components/heatpump_optimizer/optimizer.py:2322	reasons.append(REASON_DHW_PREHEAT)	reason dhw_preheat
+196	claim	match	custom_components/heatpump_optimizer/optimizer.py:2313	if i in legionella_block:	reason legionella
+197	claim	match	custom_components/heatpump_optimizer/manual_plan.py:460	out["space_reason"] = REASON_MANUAL	reason manual_plan
+198	claim	match	custom_components/heatpump_optimizer/optimizer.py:2174	codes[_padded(other, n) > threshold] = REASON_IDLE_OTHER	reason idle_other_channel
+199	claim	match	custom_components/heatpump_optimizer/optimizer.py:2173	codes[_padded(caps, n) <= threshold] = REASON_IDLE_FUSE	reason idle_fuse
+200	claim	match	custom_components/heatpump_optimizer/quiet_windows.py:564	caps, reasons = tighten_caps(caps_extra, cap_reasons, own, REASON_IDLE_SILENT_MODE)	reason idle_silent_mode
+201	claim	match	custom_components/heatpump_optimizer/coordinator.py:4062	REASON_IDLE_CAPACITY,	reason idle_capacity
+202	claim	match	custom_components/heatpump_optimizer/optimizer.py:2172	codes[~(sp > 1e-6) & (nxt_sun < nxt_run)] = REASON_IDLE_SOLAR	reason idle_solar
+203	claim	match	custom_components/heatpump_optimizer/optimizer.py:2163	codes[_padded(prices, n) > np.max(used)] = REASON_IDLE_DEARER	reason idle_dearer
+204	claim	match	custom_components/heatpump_optimizer/optimizer.py:2157	codes[lv[np.minimum(idx + 1, len(lv) - 1)] > _padded(floor, n) + 0.15] = REASON_IDLE_COASTING	reason idle_coasting
+205	claim	match	custom_components/heatpump_optimizer/optimizer.py:2390	REASON_PUMP_MODE if reason in IDLE_REASONS else reason	reason pump_mode
+206	claim	match	custom_components/heatpump_optimizer/narrative.py:232	else REASON_UNTAGGED	reason untagged
+207	label	-	custom_components/heatpump_optimizer/notifier.py:285	raw = await load_mapping(self._store, "notifier state")	-
+209	no-claim	-	custom_components/heatpump_optimizer/number_restore.py:1	-	module path
+210	label	-	custom_components/heatpump_optimizer/off_restore.py:430	"pump_arbiter_supply": "the heat pump's power switch",	plain name
+211	label	-	custom_components/heatpump_optimizer/off_restore.py:431	"pump_arbiter_row": "the heat pump's mode, hot-water set-point or night mode",	plain name
+212	label	-	custom_components/heatpump_optimizer/off_restore.py:432	"pump_arbiter_space": "the heating set-point",	plain name
+213	label	-	custom_components/heatpump_optimizer/off_restore.py:433	"heat_curve": "the heat-curve entity",	plain name
+214	label	-	custom_components/heatpump_optimizer/off_restore.py:434	"heat_curve_mqtt": "the heat curve's MQTT topic",	plain name
+215	label	-	custom_components/heatpump_optimizer/off_restore.py:435	"compressor_frequency": "the compressor frequency",	plain name
+216	label	-	custom_components/heatpump_optimizer/off_restore.py:436	"mixing_valve_target": "the mixing valve",	plain name
+217	label	-	custom_components/heatpump_optimizer/off_restore.py:437	"circulation_space": "the heating circulation pump",	plain name
+218	label	-	custom_components/heatpump_optimizer/off_restore.py:438	"circulation_dhw": "the hot-water circulation pump",	plain name
+219	label	-	custom_components/heatpump_optimizer/off_restore.py:439	"disinfection": "the disinfection switch",	plain name
+220	claim	match	custom_components/heatpump_optimizer/off_restore.py:420	late = asyncio.get_running_loop().call_later(entry_tasks.END_WAIT_S, _warn_waiting, held)	-
+221	claim	match	custom_components/heatpump_optimizer/off_restore.py:517	"No baseline readable from %s: %s, nothing to restore it to", restorer.entity_id,	-
+222	claim	match	custom_components/heatpump_optimizer/off_restore.py:556	err: Any = "the entity takes no set-point write"	-
+223	claim	match	custom_components/heatpump_optimizer/off_restore.py:564	"Restore of %s to %s on %s failed: %s", entity_id, value, reason, err):	-
+224	claim	match	custom_components/heatpump_optimizer/off_restore.py:330	log_held(owner, f"off_restore_unusable_{key}", str(key) not in entries,	-
+225	label	-	custom_components/heatpump_optimizer/off_restore.py:342	held.store, "the off-restore store", lambda: held.store.async_save(data),	-
+226	claim	match	custom_components/heatpump_optimizer/off_restore.py:503	if baseline is None and restorer.neutral is None and not restorer.write_unread:	unreadable baseline refuses write unless write_unread
+227	claim	match	custom_components/heatpump_optimizer/off_restore.py:535	_LOGGER.warning("No writer left for %s: %s keeps the optimizer's value; set it to %s by hand",	-
+228	claim	match	custom_components/heatpump_optimizer/off_restore.py:766	for key in (k for k in held.armed if _STOP_RESTORES.get(k)):	-
+229	claim	match	custom_components/heatpump_optimizer/off_restore.py:557	if (restorer is None or restorer.is_entity) and not delivers_to(hass.states.get(entity_id)):	-
+230	claim	match	custom_components/heatpump_optimizer/off_restore.py:789	for key, cb in _BEFORE_STOP.items():	-
+231	label	-	custom_components/heatpump_optimizer/off_restore.py:287	raw = await load_mapping(held.store, "off-restore store") or {}	-
+232	claim	match	custom_components/heatpump_optimizer/off_restore.py:922	if isinstance(current, dict):	-
+233	claim	match	custom_components/heatpump_optimizer/off_restore.py:926	_LOGGER.warning("Removed with %s still armed: what it wrote keeps the optimizer's value", key)	-
+234	claim	match	custom_components/heatpump_optimizer/off_restore.py:928	await store.async_remove()	-
+235	claim	match	custom_components/heatpump_optimizer/off_restore.py:702	done = release is None or await release(hass, owner, config, reason)	-
+236	claim	match	custom_components/heatpump_optimizer/off_restore.py:824	if any(_STOP_RESTORES.get(key) for key in held.armed.keys() | held.writing.keys()):	only stop=True key is the supply switch
+238	claim	match	custom_components/heatpump_optimizer/off_restore.py:795	except Exception as err:  # noqa: BLE001 - a stop hook never blocks stop restores	-
+239	claim	match	custom_components/heatpump_optimizer/open_meteo.py:413	if not isinstance(data, dict) or data.get("error"):	-
+240	claim	match	custom_components/heatpump_optimizer/open_meteo.py:352	if self._failures:	-
+241	claim	match	custom_components/heatpump_optimizer/open_meteo.py:362	if self._failures == 1:	-
+242	claim	match	custom_components/heatpump_optimizer/open_meteo.py:370	else:	-
+243	claim	match	custom_components/heatpump_optimizer/open_meteo.py:388	except Exception as err:  # noqa: BLE001 - never break the update cycle	-
+244	claim	match	custom_components/heatpump_optimizer/open_meteo.py:409	except Exception as err:  # noqa: BLE001 - never break the update cycle	-
+245	claim	match	custom_components/heatpump_optimizer/open_meteo.py:401	if resp.status != 200:	-
+246	claim	match	custom_components/heatpump_optimizer/optimizer.py:1840	else:	-
+247	claim	match	custom_components/heatpump_optimizer/optimizer.py:4437	forecast_analysis["solar_reduction_factor"],	-
+248	claim	match	custom_components/heatpump_optimizer/optimizer.py:554	except Exception as err:  # noqa: BLE001 - a candidate is optional: the incumbent stands	-
+249	claim	match	custom_components/heatpump_optimizer/optimizer.py:765	except Exception as err:  # noqa: BLE001 - the stage is optional: the projection ships	-
+250	claim	match	custom_components/heatpump_optimizer/optimizer.py:1532	except Exception:  # pragma: no cover - solver blow-up	-
+251	claim	match	custom_components/heatpump_optimizer/optimizer.py:1684	raise last_error or ValueError("all starting points failed")	-
+252	claim	match	custom_components/heatpump_optimizer/optimizer.py:2885	except Exception:  # pragma: no cover - defensive	-
+253	claim	partial	custom_components/heatpump_optimizer/optimizer.py:5027	int(np.count_nonzero(refused > 1e-9)),	count printed is steps with refused > 1e-9, not steps whose cap was lowered (cap lowered only where new_cap < cap - 1e-9)
+254	claim	match	custom_components/heatpump_optimizer/optimizer.py:4087	except Exception as err:  # pragma: no cover - defensive	-
+255	claim	match	custom_components/heatpump_optimizer/optimizer.py:4911	except Exception as e:	-
+256	claim	match	custom_components/heatpump_optimizer/optimizer.py:5368	except Exception as e:	-
+257	claim	match	custom_components/heatpump_optimizer/optimizer.py:5399	log=("Optimization completed in %.0fms: cost=%.2f, baseline=%.2f, "	-
+258	claim	match	custom_components/heatpump_optimizer/optimizer.py:5557	log=("DHW+Space optimization completed in %.0fms: cost=%.2f (DHW=%.2f in "	-
+259	claim	match	custom_components/heatpump_optimizer/optimizer.py:4644	if _better_objective(result, candidate) is candidate:	-
+260	label	-	custom_components/heatpump_optimizer/optimizer.py:4598	("hot water", release_dhw, released_dhw, bool(rel_d)),	-
+261	claim	match	custom_components/heatpump_optimizer/optimizer.py:4604	if not _pin_is_free(value) and value < 0.5:	-
+262	no-claim	-	custom_components/heatpump_optimizer/payload.py:1	-	module path
+263	no-claim	-	custom_components/heatpump_optimizer/plan_breach.py:1	-	module path
+264	no-claim	-	custom_components/heatpump_optimizer/plan_rows.py:1	-	module path
+265	no-claim	-	custom_components/heatpump_optimizer/plan_slots.py:1	-	module path
+266	no-claim	-	custom_components/heatpump_optimizer/plan_step.py:1	-	module path
+267	claim	match	custom_components/heatpump_optimizer/power_guard.py:184	if not self.suppressing and self._over_count >= HYSTERESIS_SAMPLES:	-
+268	claim	match	custom_components/heatpump_optimizer/power_guard.py:195	if self.suppressing and self._clear_count >= HYSTERESIS_SAMPLES:	-
+269	claim	match	custom_components/heatpump_optimizer/power_guard.py:116	if not meter:	-
+270	claim	match	custom_components/heatpump_optimizer/power_guard.py:118	return None if self.lever else "nothing to hold back (no hot water, no heat-curve surface)"	-
+271	claim	match	custom_components/heatpump_optimizer/power_guard.py:123	if why:	-
+272	claim	match	custom_components/heatpump_optimizer/power_guard.py:154	if window_key != self._window_key:	-
+273	claim	match	custom_components/heatpump_optimizer/power_guard.py:168	if floor_hold:	-
+274	no-claim	-	custom_components/heatpump_optimizer/prefill_offer.py:1	-	module path
+275	claim	match	custom_components/heatpump_optimizer/config_flow.py:2716	if saved.get(CONF_BUILDING_PRESET_ENABLED):	save derives when enabled; edit of DERIVED_THERMAL_KEYS disarms (config_flow.py:983)
+276	claim	match	custom_components/heatpump_optimizer/config_flow.py:2716	if saved.get(CONF_BUILDING_PRESET_ENABLED):	save derives when enabled; edit of DERIVED_THERMAL_KEYS disarms (config_flow.py:983)
+277	claim	match	custom_components/heatpump_optimizer/config_flow.py:2716	if saved.get(CONF_BUILDING_PRESET_ENABLED):	save derives when enabled; edit of DERIVED_THERMAL_KEYS disarms (config_flow.py:983)
+278	claim	match	custom_components/heatpump_optimizer/config_flow.py:2716	if saved.get(CONF_BUILDING_PRESET_ENABLED):	save derives when enabled; edit of DERIVED_THERMAL_KEYS disarms (config_flow.py:983)
+279	claim	match	custom_components/heatpump_optimizer/config_flow.py:2716	if saved.get(CONF_BUILDING_PRESET_ENABLED):	save derives when enabled; edit of DERIVED_THERMAL_KEYS disarms (config_flow.py:983)
+280	claim	match	custom_components/heatpump_optimizer/config_flow.py:2716	if saved.get(CONF_BUILDING_PRESET_ENABLED):	save derives when enabled; edit of DERIVED_THERMAL_KEYS disarms (config_flow.py:983)
+281	claim	match	custom_components/heatpump_optimizer/price_model.py:855	if "errors" in data:	-
+282	claim	match	custom_components/heatpump_optimizer/price_model.py:1059	if status in (401, 403):	reauth via coordinator.py:4512
+283	claim	match	custom_components/heatpump_optimizer/price_model.py:1064	if status != 200:	-
+285	no-claim	-	custom_components/heatpump_optimizer/price_model.py:683	TIBBER_PRICE_QUERY = """	GraphQL query
+286	no-claim	-	custom_components/heatpump_optimizer/price_model.py:710	TIBBER_PRICE_QUERY_QUARTER = """	GraphQL query
+287	claim	match	custom_components/heatpump_optimizer/price_model.py:155	if low > 0.0 and high <= low * (hi / lo) * (1.0 + 1e-9):	-
+288	claim	match	custom_components/heatpump_optimizer/price_model.py:800	if (mag := abs(entry["total"])) > bound:	-
+289	claim	match	custom_components/heatpump_optimizer/price_model.py:129	if parsed is None or not np.all(np.isfinite(parsed)):	-
+290	label	-	custom_components/heatpump_optimizer/price_model.py:399	shapes = _stored_rows(data.get("shapes"), HOURS_PER_DAY, "price shape")	-
+291	label	-	custom_components/heatpump_optimizer/price_model.py:402	quarters = _stored_rows(data.get("quarter_factors"), QUARTERS_PER_DAY, "quarter factors")	-
+292	label	-	custom_components/heatpump_optimizer/price_model.py:417	var = _stored_rows(data.get("residual_var"), HOURS_PER_DAY, "price variance")	-
+293	claim	match	custom_components/heatpump_optimizer/price_model.py:853	if not isinstance(data, dict):	-
+294	claim	match	custom_components/heatpump_optimizer/price_model.py:858	if not homes:	-
+295	claim	match	custom_components/heatpump_optimizer/price_model.py:885	return prices or PriceFailure("Tibber returned no usable price rows", NO_PRICES)	-
+296	claim	partial	custom_components/heatpump_optimizer/price_model.py:975	if not adjusted:	also emitted when a series was published but no row survived parsing/plausibility bound
+298	claim	match	custom_components/heatpump_optimizer/price_model.py:989	if state is None:	-
+300	claim	match	custom_components/heatpump_optimizer/price_model.py:1054	if not token:	-
+302	claim	match	custom_components/heatpump_optimizer/price_model.py:418	if var is not None and max(max(s) for s in var) <= RESIDUAL_VAR_MAX:	-

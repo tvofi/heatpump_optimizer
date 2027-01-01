@@ -1,0 +1,341 @@
+{
+ "dimension": "D10",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D10/s1/REPORT.md",
+ "exposure": "Two exposures. (1) While tracing UnicodeDecodeErrors this seat compared the export with commit 9b111749: five package modules in the export differ from it by one line each, and five macOS ._*.py files sit beside them. The seat saw those differences, reports none of them as a finding, and told the orchestrator. Coverage was therefore run in a clean checkout of the commit; the other harnesses ran in the export and touch none of the changed lines' behaviour as their subject. (2) To read why a WARNING site is allowed the seat read the allow list in tests/entities.py, whose comments cite earlier finding ids. pyTibber 0.41.0's wheel was read from PyPI.",
+ "coverage": [
+  {
+   "step": "D10.M1",
+   "enumerator": "awk '/^  # /{t=$2} /^  [a-z0-9-]+:/{if(t==\"Bronze\"||t==\"Silver\")print $1}' custom_components/heatpump_optimizer/quality_scale.yaml",
+   "universe": 30,
+   "examined": 30,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C2",
+     "state": "examined"
+    }
+   ],
+   "evidence": "rules_bs.py, outage.py, pump_log.py, retry_log.py, auth_shape.py, coverage_mods.py; rule text: raw.githubusercontent.com/home-assistant/developers.home-assistant (tiers.json and rules/*.md, fetched this run). C1 names gold rules, which another D10 seat's cells hold. Known open D10-s1-03 and D10-s1-05 met here; neither reproduces."
+  },
+  {
+   "step": "D10.M2",
+   "enumerator": "awk '/^  # /{t=$2} /^  [a-z0-9-]+:/{if(t==\"Bronze\"||t==\"Silver\")print $1}' custom_components/heatpump_optimizer/quality_scale.yaml",
+   "universe": 30,
+   "examined": 30,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C3",
+     "state": "examined"
+    }
+   ],
+   "evidence": "tier table in REPORT.md, draft quality_scale.yaml. Two draft todo rows; both fixes use calls the package already makes, so neither needs a release above the 2025.6.0 floor of hacs.json."
+  },
+  {
+   "step": "D10.M3",
+   "enumerator": "git ls-files 'custom_components/heatpump_optimizer/*.py'",
+   "universe": 160,
+   "examined": 160,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C4",
+     "state": "examined"
+    }
+   ],
+   "evidence": "coverage_mods.py over coverage_tree.sh all: package 99.76 statements=43734 missing=103; modules_below_95=0; modules_below_100=32; config_flow 100.00 missing=[]; typing_strict.py: real_errors=0, planted_errors=1, type_ignores=0, untyped_requirements=0 {'numpy': True, 'scipy': True}. Known open D10-s3-01 met here; it does not reproduce."
+  }
+ ],
+ "unfinished": [],
+ "findings": [
+  {
+   "id": "D10-s1-01",
+   "scope": "D10-s1",
+   "step": "D10.M1",
+   "title": "A pump command or write that keeps failing logs the same WARNING on every cycle",
+   "severity": "low",
+   "claim": "Over 48 half-hourly cycles in which the same circulation-pump command keeps failing, circulation.command logs 48 identical WARNING records where the Silver rule log-when-unavailable wants one.",
+   "mechanism": "circulation.command catches the failure, does not record the command, so the next cycle sends it again and logs _LOGGER.warning each time; it does not use log_latch.log_held. pump_arbiter._not_held and supply_hold.return_heating likewise warn on every retry. The gate's allow list (tests/entities.py, _R10_LOG_ALLOWED_BY_REASON) excuses circulation.command as 'one record per failed call, an event and not a held condition' and the other two as spaced or per write; the spacing is RETRY_MINUTES = 5, so it does not bound a condition that persists.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/pump_log.py",
+    "harness_path": "dev/audit/rounds/round13/D10/s1/pump_log.py",
+    "value": 48,
+    "unit": "WARNING records per 48 cycles",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud linux x86-64, 4 CPU, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "coverage run alongside; the number is a count",
+    "tolerance": "exact",
+    "load1": 0.99,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "circulation:command",
+   "perturbation": {
+    "change": "route circulation._LOGGER.warning through log_latch.log_held (in memory)",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "WARNING+ records the integration logs over 48 cycles while one pump command keeps failing with one error",
+   "phenomenon_property": "A persisting actuator failure is logged once when it starts and once when it clears, not once per retry",
+   "seam_rule": "grep -nE '_LOGGER\\.(warning|error|exception)\\(' custom_components/heatpump_optimizer/{circulation,pump_arbiter,supply_hold}.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/pump_log.py",
+    "value": 0,
+    "note": "the same 48 cycles with a pump that answers"
+   },
+   "reproduction_steps": [
+    "Run pump_log.py (circulation pumps)",
+    "Run outage.py: return_warnings_Cooling",
+    "Run retry_log.py: ignored_warnings"
+   ],
+   "proposed_fix_scope": "Route the three sites through log_latch (clearing on success) and drop their rows from the allow list; no change to the retry itself",
+   "files": [
+    "custom_components/heatpump_optimizer/circulation.py",
+    "custom_components/heatpump_optimizer/pump_arbiter.py",
+    "custom_components/heatpump_optimizer/supply_hold.py",
+    "tests/entities.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "N-log-flood"
+  },
+  {
+   "id": "D10-s1-02",
+   "scope": "D10-s1",
+   "step": "D10.M1",
+   "title": "A token refused with a GraphQL UNAUTHENTICATED error never offers reauthentication",
+   "severity": "medium",
+   "claim": "For 2 of 4 refused-token replies (UNAUTHENTICATED on HTTP 200 and on 400) async_setup_entry raises ConfigEntryNotReady, not ConfigEntryAuthFailed, so Home Assistant retries for ever and starts no reauthentication flow.",
+   "mechanism": "price_model.pull_prices gives the reauth verdict for HTTP 401 and 403 alone; an errors list on HTTP 200 becomes a general PriceFailure and 400 a general HTTP failure. The config flow disagrees with it on the 200 reply, which validate_tibber_token calls an invalid token; for 400 the flow says cannot_connect. pyTibber 0.41.0 (tibber/response_handler.py), read from its wheel, raises InvalidLoginError for UNAUTHENTICATED on exactly HTTP 200 and 400. Tibber's live reply was not observed from this box; if it answers 401 or 403 alone, the defect is latent.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/auth_shape.py",
+    "harness_path": "dev/audit/rounds/round13/D10/s1/auth_shape.py",
+    "value": 2,
+    "unit": "refused-token reply shapes of 4",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud linux x86-64, 4 CPU, Python 3.14.7",
+    "cpu_or_wall": "count",
+    "contention_note": "coverage run alongside; the number is a count",
+    "tolerance": "exact",
+    "load1": 0.99,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "coordinator:HeatPumpOptimizerCoordinator._fetch_tibber_prices",
+   "perturbation": {
+    "change": "the session answers the same refusal as HTTP 401",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "refused-token reply shapes for which async_setup_entry raises anything but ConfigEntryAuthFailed",
+   "phenomenon_property": "Every reply that refuses the token reaches ConfigEntryAuthFailed, and the config flow and the coordinator classify a reply alike",
+   "seam_rule": "grep -nE 'status in \\(401, 403\\)|\"errors\" in' custom_components/heatpump_optimizer/{price_model,config_flow}.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/auth_shape.py",
+    "value": 0,
+    "note": "a 503 stays ConfigEntryNotReady"
+   },
+   "reproduction_steps": [
+    "Run auth_shape.py"
+   ],
+   "proposed_fix_scope": "One shared classifier for a Tibber reply, reading errors[].extensions.code, used by pull_prices and validate_tibber_token; tests for both shapes",
+   "files": [
+    "custom_components/heatpump_optimizer/price_model.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/config_flow.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "action-setup holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "services_registered_outside_async_setup=0, service_registrations=18"
+  },
+  {
+   "claim": "appropriate-polling holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "scan_interval_fixed=0; the interval is the optimization_interval setting"
+  },
+  {
+   "claim": "brands holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "brand_assets=8"
+  },
+  {
+   "claim": "common-modules holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "common_modules_missing=0"
+  },
+  {
+   "claim": "config-flow holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "flow_fields=567, flow_fields_without_data_description=0; data_keys=4 ['name', 'price_source', 'tibber_token', 'weather_entity'], options_keys=99"
+  },
+  {
+   "claim": "config-flow-test-coverage holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/coverage_mods.py",
+   "value": "config_flow 100.00 missing=[]; unrecovered_flow_error_triples=0; flow_tests_unique_id_mentions=52, flow_tests_already_configured_mentions=12"
+  },
+  {
+   "claim": "dependency-transparency holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "requirements=2 (numpy, scipy; the licence and the PyPI pipeline were not fetched)"
+  },
+  {
+   "claim": "docs-actions holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "docs_actions_undocumented_services=0, docs_actions_undocumented_fields=0"
+  },
+  {
+   "claim": "docs-triggers holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "triggers_conditions_provided=0"
+  },
+  {
+   "claim": "docs-conditions holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "triggers_conditions_provided=0"
+  },
+  {
+   "claim": "docs-high-level-description holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "readme_heading_what_it_does=1"
+  },
+  {
+   "claim": "docs-installation-instructions holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "readme_heading_installation=1"
+  },
+  {
+   "claim": "docs-removal-instructions holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "readme_heading_removal=1"
+  },
+  {
+   "claim": "entity-event-setup holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "entity_subscriptions_outside_added_to_hass=0"
+  },
+  {
+   "claim": "entity-unique-id holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/outage.py",
+   "value": "entities=84, duplicate_or_missing_unique_ids=0"
+  },
+  {
+   "claim": "has-entity-name holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/outage.py",
+   "value": "without_has_entity_name=0"
+  },
+  {
+   "claim": "runtime-data holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "hass_data_domain_store=0, bare_ConfigEntry_params=0"
+  },
+  {
+   "claim": "test-before-configure holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "test_before_configure_call_sites=2"
+  },
+  {
+   "claim": "test-before-setup holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/auth_shape.py",
+   "value": "control_503_auth=0: 503 raises ConfigEntryNotReady, 401 and 403 ConfigEntryAuthFailed; two refusals misread, see D10-s1-02"
+  },
+  {
+   "claim": "unique-config-entry holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "unique_id_set_and_abort=1"
+  },
+  {
+   "claim": "action-exceptions holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "action_raises_untranslated_or_other_type=1 (AbortFlow, caught two lines on and raised as ServiceValidationError)"
+  },
+  {
+   "claim": "config-entry-unloading holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "async_unload_entry=1"
+  },
+  {
+   "claim": "docs-configuration-parameters holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "docs_configuration_parameters_undocumented_universe=326, docs_configuration_parameters_undocumented=0"
+  },
+  {
+   "claim": "docs-installation-parameters holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "docs_installation_parameters_undocumented_universe=103, docs_installation_parameters_undocumented=0"
+  },
+  {
+   "claim": "entity-unavailable holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/outage.py",
+   "value": "available_after_failure=0 [] of 84, available_when_healthy=57; available_overrides_without_super=0"
+  },
+  {
+   "claim": "integration-owner holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "codeowners=1"
+  },
+  {
+   "claim": "parallel-updates holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "parallel_updates_missing=0"
+  },
+  {
+   "claim": "test-coverage holds",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/coverage_mods.py",
+   "value": "package 99.76 statements=43734 missing=103; modules_below_95=0; modules_below_100=32; config_flow 100.00 missing=[]"
+  },
+  {
+   "claim": "strict-typing holds against real Home Assistant",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/typing_strict.py",
+   "value": "real_errors=0, planted_errors=1, type_ignores=0, untyped_requirements=0 {'numpy': True, 'scipy': True}"
+  },
+  {
+   "claim": "every checklist rule has a row in quality_scale.yaml (Q1)",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/rules_bs.py",
+   "value": "checklist_rules=54, checklist_rules_without_row=0, rows_not_in_checklist=0"
+  },
+  {
+   "claim": "a price outage raises on every fetch and leaves the one log line to Home Assistant's coordinator",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/outage.py",
+   "value": "price_raised=48, price_warnings=0"
+  },
+  {
+   "claim": "known open D10-s1-03 does not reproduce: placed() keeps connection keys and the name in data",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/retry_log.py",
+   "value": "data_keys=4 ['name', 'price_source', 'tibber_token', 'weather_entity'], options_keys=99"
+  },
+  {
+   "claim": "known open D10-s1-05 does not reproduce",
+   "command": "tests/config_flow_steps.py in a clean checkout of the baseline",
+   "value": "RESULT unrecovered_flow_error_triples=0"
+  },
+  {
+   "claim": "known open D10-s3-01 does not reproduce: threadpoolctl is no longer a manifest requirement",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/typing_strict.py",
+   "value": "untyped_requirements=0 {'numpy': True, 'scipy': True}"
+  },
+  {
+   "claim": "harness gap: the stub arm of mypy counts the stub's own gaps, not the integration's",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s1/typing_strict.py",
+   "value": "stub_errors=798"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D10/s1/auth_shape.py",
+  "dev/audit/rounds/round13/D10/s1/coverage_mods.py",
+  "dev/audit/rounds/round13/D10/s1/outage.py",
+  "dev/audit/rounds/round13/D10/s1/pump_log.py",
+  "dev/audit/rounds/round13/D10/s1/retry_log.py",
+  "dev/audit/rounds/round13/D10/s1/rules_bs.py",
+  "dev/audit/rounds/round13/D10/s1/typing_strict.py"
+ ],
+ "leads": []
+}

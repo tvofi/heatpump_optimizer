@@ -1,0 +1,10 @@
+CELL thermal_model.simulate_step(house) ignored=True passed at ['sysid.py:345', 'sysid.py:341', 'optimizer.py:5893']
+CELL valve_store.direct_limits(house) ignored=True passed at []
+CELL room_source._integrate_flag_stored(now) ignored=True passed at ['room_source.py:454']
+CELL setup_check._median(e) ignored=True passed at ['setup_check.py:283', 'setup_check.py:274', 'setup_check.py:158']
+CELL thermal_model._configured(cap) ignored=True passed at []
+RESULT parameters_ignored=5 of 5
+RESULT call_sites_passing_one=7 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=7.01 load
+RESULT swapins=0 count

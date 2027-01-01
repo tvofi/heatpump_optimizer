@@ -1,0 +1,373 @@
+{
+ "dimension": "D1",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D1/s3/REPORT.md",
+ "exposure": "The export differs from the baseline commit. enumerate.py and several test scripts stop on five macOS metadata files (custom_components/heatpump_optimizer/._*.py) that the commit does not hold, so the enumerators ran with --repo on a git archive of the baseline. Comparing the two trees to explain that crash also showed one-line content differences in comfort_band.py, defrost.py, dhw_draws.py, silent_mode.py and tank_memory.py; no object in the repository holds those versions. This seat saw the differences through that diff, not by its method, so it reports none of them as a finding, and its view of those five files is not independent. No earlier round's report was read.",
+ "coverage": [
+  {
+   "step": "D1.M5",
+   "enumerator": "python3 tools/audit/enumerate.py d1-excepts --repo <clean checkout of the baseline>",
+   "universe": 288,
+   "examined": 288,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    },
+    {
+     "item": "C2",
+     "state": "examined"
+    },
+    {
+     "item": "C3",
+     "state": "examined"
+    },
+    {
+     "item": "C4",
+     "state": "examined"
+    },
+    {
+     "item": "C5",
+     "state": "examined"
+    },
+    {
+     "item": "C6",
+     "state": "examined"
+    },
+    {
+     "item": "C7",
+     "state": "examined"
+    },
+    {
+     "item": "C8",
+     "state": "examined"
+    },
+    {
+     "item": "C9",
+     "state": "examined"
+    },
+    {
+     "item": "C10",
+     "state": "examined"
+    },
+    {
+     "item": "C11",
+     "state": "examined"
+    },
+    {
+     "item": "C12",
+     "state": "examined"
+    },
+    {
+     "item": "C13",
+     "state": "examined"
+    },
+    {
+     "item": "C14",
+     "state": "examined"
+    },
+    {
+     "item": "C15",
+     "state": "examined"
+    },
+    {
+     "item": "C16",
+     "state": "examined"
+    },
+    {
+     "item": "C17",
+     "state": "examined"
+    },
+    {
+     "item": "C18",
+     "state": "examined"
+    },
+    {
+     "item": "C19",
+     "state": "examined"
+    },
+    {
+     "item": "C20",
+     "state": "examined"
+    },
+    {
+     "item": "C21",
+     "state": "examined"
+    },
+    {
+     "item": "C22",
+     "state": "examined"
+    },
+    {
+     "item": "C23",
+     "state": "examined"
+    },
+    {
+     "item": "C24",
+     "state": "examined"
+    },
+    {
+     "item": "C25",
+     "state": "examined"
+    },
+    {
+     "item": "C26",
+     "state": "examined"
+    },
+    {
+     "item": "C27",
+     "state": "examined"
+    },
+    {
+     "item": "C28",
+     "state": "examined"
+    },
+    {
+     "item": "C29",
+     "state": "examined"
+    },
+    {
+     "item": "C30",
+     "state": "examined"
+    },
+    {
+     "item": "C31",
+     "state": "examined"
+    },
+    {
+     "item": "C32",
+     "state": "examined"
+    }
+   ],
+   "evidence": "handler_reach.tsv names the driver and exception per handler. C1-C20, C22-C27, C30: driven (handlers_direct.py, cycle_faults.py, loader_fuzz.py, or a repository test under the tracer). C21, C28, C29: the enumerator prints no handler there any more; the functions were driven by repair_write.py (C21 gave D1-s3-03; wood_fuel_ready and _wood_override_fuel raise only on a list or mapping as a wood type). C31, C32: the whole universe was run. Reach is not a proof per handler of every exception type. The five modules named under exposure were run as the export carries them. D1-s1-02 was not met."
+  },
+  {
+   "step": "D1.M6",
+   "enumerator": "python3 tools/audit/enumerate.py d1-parsers --repo <clean checkout of the baseline>",
+   "universe": 42,
+   "examined": 42,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C33",
+     "state": "examined"
+    }
+   ],
+   "evidence": "external_payloads.py (378 payloads, three cycles each; one real solve per process, later solves reuse its result after their inputs were checked for NaN), loader_fuzz.py, parsers_rest.py, handlers_direct.py. services.py:425 reads the integration's own strings file, not outside input."
+  }
+ ],
+ "unfinished": [],
+ "findings": [
+  {
+   "id": "D1-s3-01",
+   "scope": "D1-s3",
+   "step": "D1.M6",
+   "title": "A weather reply without temperatures replaces the held forecast as fresh and plans on 5 °C",
+   "severity": "high",
+   "claim": "A get_forecasts reply whose rows carry no usable temperature is accepted as a successful fetch: it replaces the good held forecast, is published as fresh with no warning, and moves the outdoor input by up to 17.01 K.",
+   "mechanism": "coordinator.forecast_reply_problem asks only that a row covers now. The row reader (coordinator.py:4822) then reads finite_float(entry.get(\"temperature\"), 5.0), so each missing, text or non-finite temperature becomes 5.0 °C. _plausible_forecast_rows itself turns implausible temperatures into None, which reach the same default. From a -10 °C start the second cycle's real solve predicts 8.46 SEK where the held forecast gives 26.30 SEK.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/weather_unusable.py",
+    "harness_path": "dev/audit/rounds/round13/D1/s3/weather_unusable.py",
+    "value": 17.01,
+    "unit": "K (worst outdoor step error against the held forecast)",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux cloud container, 4 cpu",
+    "cpu_or_wall": "n/a",
+    "contention_note": "shared box, other test scripts running; the number is a count or model output, not a timing",
+    "tolerance": "±0.01",
+    "load1": 5.68,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components/heatpump_optimizer/coordinator.py:forecast_reply_problem",
+   "perturbation": {
+    "change": "forecast_reply_problem also refuses a reply in which fewer than half the rows carry a finite temperature (in memory, the harness's fix=1 arm)",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "max |outdoor step input after the bad reply - input from the held good forecast| over the 96 plan steps, K",
+   "phenomenon_property": "An external reply that lacks the quantity the plan needs is never counted as a successful fetch, and no constant stands in for it without the stale mark.",
+   "seam_rule": "grep -nE 'finite_float\\([a-z_]+\\.get\\(\"[a-z_]+\"\\), *[0-9.]+\\)' custom_components/heatpump_optimizer/coordinator.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/weather_unusable.py --plan",
+    "value": "plan[healthy] 26.30 SEK, stale None; plan[temp none] fix=1 26.30 SEK, stale 0.0",
+    "note": "a healthy second reply, and the perturbed arm, both keep the plan; an empty reply is marked stale and warned"
+   },
+   "reproduction_steps": [
+    "Hold a good forecast (-10 °C and falling).",
+    "Answer the next get_forecasts with the same rows and temperature None (or missing, text, NaN).",
+    "Read _forecast_arrays()[1] and weather_forecast_stale_hours."
+   ],
+   "proposed_fix_scope": "Judge the reply on usable temperatures in the horizon beside the covering row; route a reply that fails through _weather_fetch_failed so the held forecast stays and is marked stale; decide per missing row between interpolation and refusal instead of the 5.0 default.",
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
+  },
+  {
+   "id": "D1-s3-02",
+   "scope": "D1-s3",
+   "step": "D1.M5",
+   "title": "Two cycle-path conditions still log at WARNING on every cycle instead of once",
+   "severity": "low",
+   "claim": "While a circulation pump's switch call keeps failing, circulation.command logs one WARNING per pump per cycle (12 in 6 cycles for two pumps), and unparsable stored grid-fee rules log 7 in the same 6 cycles.",
+   "mechanism": "circulation.command (circulation.py:121) and GridFeeSchedule.from_config (grid_fee.py:332, called uncached from _update_current_state at coordinator.py:4396) call _LOGGER.warning directly where every sibling actuator write goes through log_latch.log_held. The failed pump command is rightly retried each cycle; only its log is not latched. ThermalParameters.from_config and parse_day_overrides latch in the main process by running once, but the solve worker re-parses the same config and prints the line to stderr once per cycle (6 in 6).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/cycle_faults.py --cycles 6 --extra '{\"vvc_pump_entity\":\"switch.dhw_pump\",\"space_circulation_pump_entity\":\"switch.space_pump\",\"grid_fee_mode\":\"rules\",\"grid_fee_rules\":\"garbage\"}'",
+    "harness_path": "dev/audit/rounds/round13/D1/s3/cycle_faults.py",
+    "value": 12,
+    "unit": "WARNING records from circulation.command over 6 cycles",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux cloud container, 4 cpu",
+    "cpu_or_wall": "count",
+    "contention_note": "shared box, other test scripts running; the number is a count or model output, not a timing",
+    "tolerance": "exact",
+    "load1": 5.96,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components/heatpump_optimizer/circulation.py:command",
+   "perturbation": {
+    "change": "--latch: route the two warnings through log_latch.log_held in memory",
+    "expected_direction": "down",
+    "observed_value": "2 from circulation (one per pump), 1 from grid_fee"
+   },
+   "metric_definition": "records at WARNING or above per call site over 6 consecutive 30-min update cycles while one fault holds",
+   "phenomenon_property": "A condition that persists across update cycles is logged at WARNING when it starts, not on every cycle, in the main process and in the solve worker.",
+   "seam_rule": "grep -nE '_LOGGER\\.(warning|error)\\(' custom_components/heatpump_optimizer/circulation.py custom_components/heatpump_optimizer/grid_fee.py custom_components/heatpump_optimizer/dhw_schedule.py custom_components/heatpump_optimizer/thermal_model.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/cycle_faults.py --healthy --extra '{\"vvc_pump_entity\":\"switch.dhw_pump\",\"space_circulation_pump_entity\":\"switch.space_pump\"}'",
+    "value": 0,
+    "note": "the same pumps with a service that answers"
+   },
+   "proposed_fix_scope": "log_held per pump entity in circulation.command, cleared on the next landed command; cache or latch the grid-fee schedule by config identity as _grid_fee_schedule does.",
+   "files": [
+    "custom_components/heatpump_optimizer/circulation.py",
+    "custom_components/heatpump_optimizer/grid_fee.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "N-log-flood"
+  },
+  {
+   "id": "D1-s3-03",
+   "scope": "D1-s3",
+   "step": "D1.M5",
+   "title": "The set-point Fix button clears its notice when the entity could not take the write",
+   "severity": "low",
+   "claim": "DhwSetpointRepairFlow.async_step_confirm clears the notice and reports the repair done for an unavailable or missing set-point entity, to which Home Assistant delivers no call: 2 of 2 undelivered writes were cleared.",
+   "mechanism": "write_setpoint sends without asking inputs.delivers_to, and the flow ignores its result; the call to an unavailable entity returns normally, so clear_issue runs. off_restore._land and circulation.command ask delivers_to before the same kind of write. A write that raises is handled: the notice stays. Whether a later set-point check raises the notice again was not measured.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/repair_write.py",
+    "harness_path": "dev/audit/rounds/round13/D1/s3/repair_write.py",
+    "value": 2,
+    "unit": "notices cleared with no write delivered, of 2 undeliverable states",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux cloud container, 4 cpu",
+    "cpu_or_wall": "count",
+    "contention_note": "shared box, other test scripts running; the number is a count or model output, not a timing",
+    "tolerance": "exact",
+    "load1": 5.97,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components/heatpump_optimizer/repairs.py:DhwSetpointRepairFlow.async_step_confirm",
+   "perturbation": {
+    "change": "--guard: write_setpoint refuses an entity delivers_to says cannot hear",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "entity states in which clear_issue ran although delivers_to is false for the entity written",
+   "phenomenon_property": "A user-started write is reported done, and its notice cleared, only when the entity could receive it.",
+   "seam_rule": "grep -rnE 'await write_setpoint(_c)?\\(' custom_components/heatpump_optimizer --include='[a-z]*.py'",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/repair_write.py",
+    "value": "healthy: delivered 1, cleared 1; write_raises: cleared 0",
+    "note": "the deliverable and the raising arm behave"
+   },
+   "proposed_fix_scope": "Ask delivers_to (and read write_setpoint's result) in the flow; answer with a form error or abort, keeping the notice.",
+   "files": [
+    "custom_components/heatpump_optimizer/repairs.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "N-record-before-send"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Each of the 288 handlers was entered with a raised exception by a test script or a harness of this seat",
+   "command": "read dev/audit/rounds/round13/D1/s3/handler_reach.tsv (HANDLER_TRACE runs through trace/sitecustomize.py)",
+   "value": "288 of 288"
+  },
+  {
+   "claim": "61 direct injections stay inside the guarded function or raise its declared error; the one escape needs two faults at once (an unreadable manual-plan record and a store refusing the reset save) and ends only that tracked load task",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/handlers_direct.py",
+   "value": "sites_faulted=61 escaped=1"
+  },
+  {
+   "claim": "Frequency, disinfection and heat-curve writes that keep failing log one record for three failures",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/handlers_direct.py",
+   "value": "warns=1 each"
+  },
+  {
+   "claim": "A silent, live solve worker is timed out and the stop returns; a worker that answers is not cut",
+   "command": "PYTHONPATH=custom_components:tests/hastub:tests python3 dev/audit/harnesses/silent_peer_waits.py --drive --reply-timeout 3 --silent 20 --cap 15 (null: --answer)",
+   "value": "reply_elapsed_s=3.01, stop_elapsed_s=0.00, reply_released_after_stop=1; null 0.11 s"
+  },
+  {
+   "claim": "Stored-record loaders and text parsers raise nothing outside their contract for values the JSON loader can hand them",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/loader_fuzz.py",
+   "value": "calls=13204 escapes=0; perturbed --narrow 100"
+  },
+  {
+   "claim": "Disproved lead: DrawStats.from_dict, priced_pair and _stored_number raise OverflowError on an integer beyond a double; orjson refuses such a file, so no store load can deliver one",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/loader_fuzz.py",
+   "value": "escapes_only_on_an_int_beyond_float=4"
+  },
+  {
+   "claim": "Tibber replies: no escape other than UpdateFailed, one bad row costs that row alone (47 of 48 kept), nothing non-finite published",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/external_payloads.py --source tibber",
+   "value": "esc=0 nf=0 over 83 payloads"
+  },
+  {
+   "claim": "Price-entity attributes: as Tibber",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/external_payloads.py --source entity",
+   "value": "esc=0 rep=0 nf=0 over 54 payloads"
+  },
+  {
+   "claim": "Weather replies: no escape and no repeated warning; a NaN humidity in the solve inputs is the absent-humidity mark and a real solve completes on it",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/external_payloads.py --source weather",
+   "value": "esc=0 rep=0 over 121 payloads"
+  },
+  {
+   "claim": "PV forecast attributes, Open-Meteo replies and pump-signal states: cycle completes, nothing non-finite published",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/external_payloads.py --source {pv,openmeteo,states}",
+   "value": "esc=0 rep=0 nf=0 over 54, 32 and 15 payloads"
+  },
+  {
+   "claim": "ECL110 MQTT payloads, NaN and Infinity included, never leave the handler",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/external_payloads.py --source ecl110",
+   "value": "esc=0 rep=0 nf=0 over 19 payloads"
+  },
+  {
+   "claim": "Assistant answers, token check, debug-bundle store files, snapshots and manual-plan channels: no escape, no non-finite suggestion accepted. The token check answers ok for a 200 reply of [] or {}, which Tibber does not send",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/parsers_rest.py",
+   "value": "calls=299 escapes=0 nonfinite_accepted=0"
+  },
+  {
+   "claim": "A before-stop hook raising its own TimeoutError would skip the hooks after it; only one hook is registered at the baseline, so nothing is skipped today",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3/handlers_direct.py",
+   "value": "registered hooks=1"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D1/s3/cycle_faults.py",
+  "dev/audit/rounds/round13/D1/s3/external_payloads.py",
+  "dev/audit/rounds/round13/D1/s3/weather_unusable.py",
+  "dev/audit/rounds/round13/D1/s3/loader_fuzz.py",
+  "dev/audit/rounds/round13/D1/s3/handlers_direct.py",
+  "dev/audit/rounds/round13/D1/s3/parsers_rest.py",
+  "dev/audit/rounds/round13/D1/s3/repair_write.py",
+  "dev/audit/rounds/round13/D1/s3/trace/sitecustomize.py"
+ ],
+ "leads": []
+}

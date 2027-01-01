@@ -1,0 +1,161 @@
+[
+ {
+  "id": "D6-s11-01",
+  "scope": "D6-s11",
+  "step": "D6.M2",
+  "title": "wood_fuel.py: the wood advice gives the opposite reason for lighting and for skipping",
+  "severity": "medium",
+  "claim": "night_advice says 'cheap night and a low tank' for the night hour where the pump's heat costs most, and 'expensive next day and a full tank' when the next day is cheaper than wood.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s11/probes.py",
+   "value": 2,
+   "unit": "published reasons contradicted by the prices they were chosen on",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, linux x86_64, 4 cpu",
+   "cpu_or_wall": "count",
+   "contention_note": "a count; no timing",
+   "tolerance": "0",
+   "load1": 0.16259765625,
+   "thread_factor": 0.981
+  },
+  "instrumented_symbol": "wood_fuel:night_advice",
+  "perturbation": {
+   "change": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py --perturb patches the named production behaviour in memory (or sets the input the sentence describes), so the sentence holds: a flat night, and a dear next day",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "sentences of the file whose claim the driven production code contradicts, one probe per claim",
+  "phenomenon_property": "the reason text published with an advice names the price condition the advice was chosen on",
+  "seam_rule": "grep -n '\"reason\": \"' custom_components/heatpump_optimizer/wood_fuel.py",
+  "stop_rule_class": "bug",
+  "class_guess": "I5",
+  "files": [
+   "custom_components/heatpump_optimizer/wood_fuel.py"
+  ],
+  "proposed_fix_scope": "Correct the two reason strings in night_advice (or the selection, if the texts state the intent); keep the sensor attribute's key.",
+  "reproduction_steps": [
+   "prices 0.5 all night and 3.0 at 20:00, wood 0.3 per kWh, tank 10 %: lights at 20:00, reason 'cheap night and a low tank'",
+   "today 3.0, tomorrow 0.2, tank 90 %: action skip, reason 'expensive next day and a full tank'; with the prices swapped no advice is given"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D6/s11"
+ },
+ {
+  "id": "D6-s11-02",
+  "scope": "D6-s11",
+  "step": "D6.M2",
+  "title": "sensor.py: the total energy and total cost sensors name two attributes they never publish",
+  "severity": "low",
+  "claim": "The period text on all six lifetime accumulators says this_month_kwh / this_month_cost carry the current month; TotalEnergySensor and TotalCostSensor publish neither.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s11/probes.py",
+   "value": 1,
+   "unit": "text on accumulators contradicted by their own attributes",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, linux x86_64, 4 cpu",
+   "cpu_or_wall": "count",
+   "contention_note": "a count; no timing",
+   "tolerance": "0",
+   "load1": 0.16259765625,
+   "thread_factor": 0.981
+  },
+  "instrumented_symbol": "sensor:_AccumulatingSensor.extra_state_attributes",
+  "perturbation": {
+   "change": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py --perturb patches the named production behaviour in memory (or sets the input the sentence describes), so the sentence holds: _ledger_line set on the two totals",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "sentences of the file whose claim the driven production code contradicts, one probe per claim",
+  "phenomenon_property": "an attribute text names only attributes the same entity publishes",
+  "seam_rule": "grep -n '_ledger_line' custom_components/heatpump_optimizer/sensor.py",
+  "stop_rule_class": "bug",
+  "class_guess": "I5",
+  "files": [
+   "custom_components/heatpump_optimizer/sensor.py"
+  ],
+  "proposed_fix_scope": "Publish the month on the totals, or name the attributes only where _ledger_line is set.",
+  "reproduction_steps": [],
+  "report_dir": "dev/audit/rounds/round13/D6/s11"
+ },
+ {
+  "id": "D6-s11-03",
+  "scope": "D6-s11",
+  "step": "D6.M2",
+  "title": "store.py: an unread store is said to stay blocked until a restart; any later read lifts it",
+  "severity": "low",
+  "claim": "_unread_text says nothing is saved over the stored file until a restart reads it; the next successful async_load, such as an entry reload's, clears the block and saves resume.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s11/probes.py",
+   "value": 1,
+   "unit": "text contradicted by a save after a second read",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, linux x86_64, 4 cpu",
+   "cpu_or_wall": "count",
+   "contention_note": "a count; no timing",
+   "tolerance": "0",
+   "load1": 0.16259765625,
+   "thread_factor": 0.981
+  },
+  "instrumented_symbol": "store:QuarantiningStore.async_load",
+  "perturbation": {
+   "change": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py --perturb patches the named production behaviour in memory (or sets the input the sentence describes), so the sentence holds: the second read fails too",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "sentences of the file whose claim the driven production code contradicts, one probe per claim",
+  "phenomenon_property": "the log text on a refused save names the event that lifts the refusal",
+  "seam_rule": "grep -n '_UNREAD' custom_components/heatpump_optimizer/store.py",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "custom_components/heatpump_optimizer/store.py"
+  ],
+  "proposed_fix_scope": "Say 'until it is read again (a reload or a restart)'. Resembles D6-s11-12, which names the stored-field reasons, not this message.",
+  "reproduction_steps": [],
+  "report_dir": "dev/audit/rounds/round13/D6/s11"
+ },
+ {
+  "id": "D6-s11-04",
+  "scope": "D6-s11",
+  "step": "D6.M2",
+  "title": "nb.json: 26 statements in 36 units that production contradicts when driven",
+  "severity": "low",
+  "claim": "26 statements of nb.json (36 ledger units with repeats and variants) do not hold: retries, combi store limits, the radiator share's 0 and 1, the wood credit, on/off detection, off and holiday windows, a 'permanent' band violation, the causes named for repeated solve failures, surplus heating against export, what repeated element use means and others.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s11/probes.py",
+   "value": 26,
+   "unit": "distinct statements of nb.json contradicted by driven production code",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, linux x86_64, 4 cpu",
+   "cpu_or_wall": "count",
+   "contention_note": "a count; no timing",
+   "tolerance": "0",
+   "load1": 0.16259765625,
+   "thread_factor": 0.981
+  },
+  "instrumented_symbol": "disinfection:DisinfectionSwitch.turn_on, emitters:upper_heat_share, pump_arbiter:desired, dhw_charges:place_legionella_step and the others probes.py names",
+  "perturbation": {
+   "change": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py --perturb patches the named production behaviour in memory (or sets the input the sentence describes), so the sentence holds",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "sentences of the file whose claim the driven production code contradicts, one probe per claim",
+  "phenomenon_property": "a sentence of nb.json states what production does on every install level it is shown for",
+  "seam_rule": "python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s11/LEDGER.tsv --plant --seat D6-s11 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894  (rows with verdict false)",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "custom_components/heatpump_optimizer/translations/nb.json"
+  ],
+  "proposed_fix_scope": "Correct the Norwegian sentences, and the same sentences in en.json, strings.json and the other languages, from which all but one (the name of the Duty under way sensor) are translated. Resembles D6-s11-14 (fifty-four further statements of this file), whose list this seat did not see.",
+  "reproduction_steps": [
+   "solve_failures notice: four runs without prices count 0 failures, four with a lost weather feed 0, four with a raising solver 4 and the notice",
+   "solar_pv: flat import price 1.0; surplus heated with is 21.78 kWh at compensation 0, 7.29 at 1.0 and 0.00 at 3.0",
+   "immersion feedback: element runs only in disinfection cycles every 3 days book 5 runs and a 2 K margin; every 7 days 3 runs and no margin"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D6/s11"
+ }
+]

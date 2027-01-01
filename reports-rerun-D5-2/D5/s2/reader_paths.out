@@ -1,0 +1,10 @@
+RESULT new_user_documents=4 documents
+RESULT new_user_dead_ends=0 places
+RESULT configuring_user_documents=8 documents
+RESULT configuring_user_dead_ends=0 places
+RESULT developer_documents=4 documents
+RESULT developer_dead_ends=0 places
+RESULT unreachable_documents=0 of 10
+RESULT thread_factor=1.00
+RESULT load1=0.12
+RESULT swapins=0

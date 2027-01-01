@@ -1,0 +1,34 @@
+{"u": "CODE_OF_CONDUCT.md#45f6356d3d", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#ae1a2a5d9a", "k": "claim", "cmd": "grep -rn -m2 'hpo-author' .github/CODEOWNERS .github/workflows; grep -n '@tvofi' .github/CODEOWNERS | head -2", "want": "hpo-author.*@tvofi", "v": "true", "why": ""}
+{"u": "CODE_OF_CONDUCT.md#3b074ec2a8", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#53a9f1c17f", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#eb1ef670e2", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#ab34ea55a2", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#e3d4e7a5e6", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#e10f8d3170", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#f260a56cf3", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#1eb746b056", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#632a6a390a", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#5db5246b95", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#97ed76fd52", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#18d93152b9", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#cc6bc903ae", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#169be9e713", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#0f10cdf77b", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#160e61d63f", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#6fc782980a", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#abe233f4f9", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#e59f2cc234", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#a138c2c288", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#6cccbdd6f1", "k": "no-claim", "v": "-"}
+{"u": "CODE_OF_CONDUCT.md#a0922d0250", "k": "claim", "cmd": "grep -n -A2 '\"codeowners\"' custom_components/heatpump_optimizer/manifest.json", "want": "@tvofi", "v": "true", "why": ""}
+{"u": "CODE_OF_CONDUCT.md#d307cf72cc", "k": "claim", "cmd": "grep -n 'security/advisories/new' SECURITY.md .github/ISSUE_TEMPLATE/config.yml", "want": "SECURITY\\.md:\\d+:.*advisories/new.*config\\.yml", "v": "true", "why": "", "ptr": 1}
+{"u": "SECURITY.md#0206a1d922", "k": "no-claim", "v": "-"}
+{"u": "SECURITY.md#932340306c", "k": "claim", "v": "unverifiable", "ext": 1, "why": "GitHub repository setting (private vulnerability reporting), not in the tree"}
+{"u": "SECURITY.md#67b40808aa", "k": "no-claim", "v": "-"}
+{"u": "SECURITY.md#6a18aa2273", "k": "claim", "cmd": "grep -n -A2 'Security vulnerability' .github/ISSUE_TEMPLATE/config.yml", "want": "advisories/new.*advisory form", "v": "true", "why": ""}
+{"u": "SECURITY.md#a5e276a173", "k": "claim", "cmd": "grep -n 'advisories/new' .github/ISSUE_TEMPLATE/config.yml; grep -n '\"documentation\"' custom_components/heatpump_optimizer/manifest.json", "want": "github\\.com/tvofi/heatpump_optimizer/security/advisories/new.*github\\.com/tvofi/heatpump_optimizer\"", "v": "true", "why": ""}
+{"u": "SECURITY.md#5bd16021ea", "k": "claim", "v": "unverifiable", "ext": 1, "why": "GitHub web UI navigation, a third-party product"}
+{"u": "SECURITY.md#4758b0b697", "k": "claim", "cmd": "cat VERSION; grep -n '\"version\"' custom_components/heatpump_optimizer/manifest.json", "want": "^(\\d+\\.\\d+\\.\\d+)\\n.*\"version\": \"\\1\"", "v": "true", "why": ""}
+{"u": "SECURITY.md#00b7d80c0e", "k": "claim", "cmd": "sed -n '3380,3382p' tools/release/stamp.py; grep -n 'git(\"push\", \"-q\", \"origin\", \"main\", \"--tags\")' tools/release/stamp.py", "want": "is not above the highest tag.*\"main\", \"--tags\"", "v": "true", "why": ""}
+{"u": "SECURITY.md#ffa2502c40", "k": "no-claim", "v": "-"}

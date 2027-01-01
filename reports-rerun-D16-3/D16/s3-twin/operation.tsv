@@ -1,0 +1,55 @@
+write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | idle	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::write_idle
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | idle	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_idle
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | idle	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::err_idle
+hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | idle	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_idle
+hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | idle	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_idle
+hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | idle	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::misdeclared_idle
+write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | min-cold-tank	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::write_min-cold-tank
+write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | min-cold-tank	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::write_min-cold-tank
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | min-cold-tank	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_min-cold-tank
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | min-cold-tank	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::err_min-cold-tank
+hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | min-cold-tank	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_min-cold-tank
+hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | min-cold-tank	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_min-cold-tank
+hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | min-cold-tank	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::misdeclared_min-cold-tank
+write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | partial	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::write_partial
+write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | partial	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::write_partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | partial	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | partial	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::err_partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | partial	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | partial	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_partial
+hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | partial	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::misdeclared_partial
+write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | full	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::write_full
+write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | full	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::write_full
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | full	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_full
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | full	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::err_full
+hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | full	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_full
+hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | full	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_full
+hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | full	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::misdeclared_full
+write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | dhw-only	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::write_dhw-only
+write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | dhw-only	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::write_dhw-only
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | dhw-only	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_dhw-only
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | dhw-only	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::err_dhw-only
+hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | dhw-only	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_dhw-only
+hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | dhw-only	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_dhw-only
+hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | dhw-only	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::misdeclared_dhw-only
+write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | both	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::write_both
+write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | both	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::write_both
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | both	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_both
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | both	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::err_both
+hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | both	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_both
+hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | both	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_both
+hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | both	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::misdeclared_both
+write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | baseline	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::write_baseline
+write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | baseline	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::write_baseline
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | baseline	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_baseline
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | baseline	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::err_baseline
+hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | baseline	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_baseline
+hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | baseline	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_baseline
+hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | baseline	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::misdeclared_baseline
+write custom_components/heatpump_optimizer/pump_arbiter.py:1497 _write domain=? | restart	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::write_restart
+write custom_components/heatpump_optimizer/inputs.py:856 write_setpoint domain=? | restart	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::write_restart
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1503 _write | restart	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_restart
+hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write | restart	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::err_restart
+hold custom_components/heatpump_optimizer/pump_arbiter.py:521 _space_limit_c | restart	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_restart
+hold custom_components/heatpump_optimizer/pump_arbiter.py:537 _space_target | restart	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::hold_restart
+hold custom_components/heatpump_optimizer/pump_arbiter.py:547 _space_target | restart	dev/audit/rounds/round13/D16/s3-twin/m5_m6_ledger.py::misdeclared_restart

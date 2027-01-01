@@ -1,0 +1,6 @@
+CELL gone 13
+CELL pinned 196
+RESULT carried=209 count
+RESULT carried_pinned=196 count
+RESULT carried_open=0 count
+RESULT load1=1.03 load

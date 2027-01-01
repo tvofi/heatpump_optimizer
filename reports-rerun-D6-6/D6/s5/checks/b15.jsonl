@@ -1,0 +1,115 @@
+{"u": "dev/programme/RULINGS.md#8d972191a2", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#25b01d90fa", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#49b9ea949c", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#f45b32ea98", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#18c6381083", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#fb77e99865", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#32936d7a1a", "k": "claim", "cmd": "grep -n -A6 '^## Identity' CLAUDE.md", "want": "## Identity.*`@tvofi` reviews", "v": "true", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#50ced7da3f", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#26ce6db2e6", "k": "claim", "cmd": "test ! -e dev/governance/roles/nudge.md && echo absent; ls dev/governance/roles | grep -c '^orchestrator.md'", "want": "absent\\s+1", "v": "stale", "why": "nudge.md is not in dev/governance/roles/ (retired); no file there by that name binds any orchestrator"}
+{"u": "dev/programme/RULINGS.md#6bbcc7035d", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#ca76f5bc31", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#08a5c10a8d", "k": "claim", "v": "unverifiable", "why": "owner's words; the gloss is a practice of a running seat"}
+{"u": "dev/programme/RULINGS.md#648d956cff", "k": "claim", "v": "unverifiable", "why": "owner's card answer and a practice of a running seat"}
+{"u": "dev/programme/RULINGS.md#ade5c40f0b", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#dd05eb194d", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#17bbaa82e4", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#d17481f61b", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#5b7afb4951", "k": "claim", "cmd": "grep -n 'add_argument(\"--allow-red\"' tools/release/stamp.py; grep -n '^## 11\\|`--allow-red` only when' dev/governance/roles/orchestrator.md", "want": "add_argument\\(\\\"--allow-red\\\".*## 11.*--allow-red` only when", "v": "true", "why": ""}
+{"u": "dev/programme/RULINGS.md#1d70d2efd9", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#f4166b3538", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#3e8650c053", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#acd59e8603", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#3e08873845", "k": "claim", "v": "unverifiable", "why": "history of when and from whom the rulings were recorded"}
+{"u": "dev/programme/RULINGS.md#92d482f79b", "k": "claim", "cmd": "sed -n '50,68p' tools/audit/seat/head_ready.py", "want": "\\\"conflict\\\".*\\\"introduced\\\".*\\\"inherited-named\\\", \\{\\\"review\\\": \\(WAIVE, None\\), \\\"verdict\\\": \\(WAIVE, None\\).*\\\"train\\\": \\(NOT_READY, \\\"red-inherited\\\"\\), \\\"merge\\\": \\(NOT_READY, \\\"red-inherited\\\"\\).*\\\"inherited\\\".*\\\"unread\\\".*\\\"pending\\\".*\\\"approval\\\"", "v": "true", "why": ""}
+{"u": "dev/programme/RULINGS.md#4864a79d04", "k": "claim", "cmd": "grep -n -A1 '(\"inherited-named\", {' tools/audit/seat/head_ready.py; grep -n 'waived_named = True' tools/audit/seat/head_ready.py", "want": "WAIVE.*waived_named = True", "v": "true", "why": ""}
+{"u": "dev/programme/RULINGS.md#14586e04ec", "k": "claim", "cmd": "sed -n '215,226p' tools/audit/seat/review_carry.py; grep -n 'if mode == \"ciproxy\":' -A1 tools/audit/seat/review_carry.py", "want": "ci: re-record closures.*MODE: FULL appeared anew.*set\\(p_head\\[\\\"run\\\"\\]\\) - set\\(p_anc\\[\\\"run\\\"\\]\\).*if mode == \\\"ciproxy\\\":.*_ciproxy_extra", "v": "true", "why": ""}
+{"u": "dev/programme/RULINGS.md#4864a79d04.1", "k": "claim", "cmd": "grep -n 'MODES = \\|extra_why = _ciproxy_extra\\|return \"ciproxy: closure scope expanded' tools/audit/seat/review_carry.py", "want": "MODES = .*\\\"ciproxy\\\".*closure scope expanded.*_ciproxy_extra", "v": "true", "why": ""}
+{"u": "dev/programme/RULINGS.md#5d1d39092a", "k": "claim", "v": "unverifiable", "why": "owner's approval of a staged plan"}
+{"u": "dev/programme/RULINGS.md#4864a79d04.2", "k": "claim", "cmd": "grep -n 'carry-shadow.jsonl\" 2>' tools/audit/seat/bus.sh; grep -rn 'first_owed_red(' tools/audit/seat --include=*.py --include=*.sh | cut -d: -f2 | tr '\\n' ' '", "want": "carry-shadow\\.jsonl.*\\b742 105\\d\\d 105\\d\\d 105\\d\\d\\b", "v": "false", "why": "only the P837 shadow row is built (tools/audit/seat/bus.sh:1007-1014); the P835 early ci-red return is not: first_owed_red (tools/audit/seat/merge_train.py:742) is called only by its self-test"}
+{"u": "dev/programme/RULINGS.md#c71434e062", "k": "claim", "cmd": "grep -n 'carry-shadow.jsonl\" 2>' tools/audit/seat/bus.sh; grep -rn 'first_owed_red(' tools/audit/seat --include=*.py --include=*.sh | cut -d: -f2 | tr '\\n' ' '", "want": "carry-shadow\\.jsonl.*\\b742 105\\d\\d 105\\d\\d 105\\d\\d\\b", "v": "true", "why": ""}
+{"u": "dev/programme/RULINGS.md#bac9339b9a", "k": "claim", "cmd": "grep -rn 'first_owed_red(' tools/audit/seat --include=*.py --include=*.sh | cut -d: -f2 | tr '\\n' ' '", "want": "^742 105\\d\\d 105\\d\\d 105\\d\\d\\b", "v": "true", "why": ""}
+{"u": "dev/programme/RULINGS.md#a278acd12a", "k": "claim", "cmd": "grep -n 'return Path(idir) / \"identity-ciproxy.pem\"' tools/audit/seat/merge_train.py; grep -n 'return False, f\"identity-ciproxy.pem missing' tools/audit/seat/merge_train.py; grep -n -A1 '^IDENTITY_FILES' tools/audit/seat/owner_only.py; grep -n 'os.environ.get(\"HPO_IDENTITY_DIR\")' tools/audit/seat/merge_train.py", "want": "identity-ciproxy\\.pem\\\".*missing.*IDENTITY_FILES.*identity-ciproxy\\.pem.*HPO_IDENTITY_DIR", "v": "true", "why": ""}
+{"u": "dev/programme/RULINGS.md#4864a79d04.3", "k": "claim", "cmd": "grep -n 'def _ciproxy_key_path\\|def _verify_ciproxy_sig' tools/audit/seat/merge_train.py; grep -n -A1 '^IDENTITY_FILES' tools/audit/seat/owner_only.py", "want": "_ciproxy_key_path.*_verify_ciproxy_sig.*identity-ciproxy\\.pem", "v": "true", "why": ""}
+{"u": "dev/programme/RULINGS.md#657be2a117", "k": "claim", "cmd": "grep -n '^/dev/governance/roles/\\|^/tools/audit/carry_audit.py\\|^/.claude/workflows/web-fix-wave.js' .github/CODEOWNERS", "want": "/dev/governance/roles/\\s+@tvofi.*/tools/audit/carry_audit\\.py\\s+@tvofi.*web-fix-wave\\.js\\s+@tvofi", "v": "true", "why": ""}
+{"u": "dev/programme/RULINGS.md#01b12bacfe", "k": "claim", "v": "unverifiable", "why": "owner ruling and plan history; the future re-weighting is not in code"}
+{"u": "dev/programme/RULINGS.md#8b46735416", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#fd67a6bbd8", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#31988999fc", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#c76bd76b20", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#215d9e43e8", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#da3822b8d6", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#b496a1ba3e", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#4cf55df55a", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#d4a6d277eb", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#383dacc765", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#cd6d5c68cd", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#57be5e0da0", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#b006a58ede", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#575c35db7b", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#4134d1ca4f", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#cf943ea2e1", "k": "claim", "cmd": "grep -n -A1 '^6\\. \\*\\*Plan the moves' dev/governance/roles/architect-planner.md; grep -n 'where short, add refactor groups' -A1 dev/governance/roles/architect-planner.md; echo JUDGE; grep -ci 'refactor' dev/governance/roles/judge.md", "want": "where short, add refactor groups with\\s.*JUDGE\\s+0", "v": "true", "why": "", "ptr": 1}
+{"u": "dev/programme/RULINGS.md#6a15b4fbcb", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#2feaf2b58d", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#e7540384e0", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#1ed67c73a4", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#78ec119c3a", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#dd989b75d1", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#0862a519d6", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#a17a4bc66b", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#b3e2828bf9", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#185440045c", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#d2dab1e283", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#fad24b1cdc", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#7c3d6e9333", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#1a5f9d973c", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#189c5c2e58", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#7e2103ff05", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#8475c4cdbf", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#ddebe00fee", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#2d3b2bb10e", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#c53c562dab", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#c53c562dab.1", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#d37deb5bad", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#bada82e21f", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#e32a49e402", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#c53c562dab.2", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#b4d3b3e90a", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#951f8f8f71", "k": "claim", "v": "unverifiable", "why": "record of the owner's answers and mandate"}
+{"u": "dev/programme/RULINGS.md#66afd9a28a", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#e52572bf53", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#3a01abe64f", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#d341edcd4a", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#053902bc8c", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#9509a3a105", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#77309c6218", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#6b2d5099a0", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#98ad922a15", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#b2e0798ad7", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#b19f8357d6", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#d32f27c2a8", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#6ed500f371", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#59c6629c8c", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#14fa871da7", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#ed27bbcf6c", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#4c0149a74a", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#8c2deb2a28", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#8bd0a7d2fc", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#c63623018b", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#ce4ea2956e", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#540a471fed", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#e903e82909", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#829a723ce9", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#c99c5d8a6d", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#6eae18a7f7", "k": "claim", "v": "unverifiable", "why": "history of a session and a search for second copies"}
+{"u": "dev/programme/RULINGS.md#552922629a", "k": "claim", "cmd": "sed -n '1979,1982p' custom_components/heatpump_optimizer/const.py", "want": "BACKUP_HEATER.*DHW_BOOSTER.*CAPACITY_LIMITED.*30\\.0", "v": "true", "why": ""}
+{"u": "dev/programme/RULINGS.md#481121ce06", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#050a6bfc8b", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#9c31f05616", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#00ae6c5f22", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#350ed608b4", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#78e33a480f", "k": "no-claim", "v": "-"}
+{"u": "dev/programme/RULINGS.md#744babadef", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#0883447382", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#ccfd2cae15", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}
+{"u": "dev/programme/RULINGS.md#fe67d0d143", "k": "claim", "v": "unverifiable", "why": "owner's words and date; no file in the tree records them independently of this sentence"}

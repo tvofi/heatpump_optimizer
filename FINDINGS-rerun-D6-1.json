@@ -1,0 +1,629 @@
+[
+ {
+  "id": "D6-s1-01",
+  "scope": "D6-s1",
+  "step": "D6.M2",
+  "title": "README.md: 9 statements the code contradicts",
+  "severity": "low",
+  "claim": "9 statements of README.md (learners said to run by default, two retired repair notices, a read-only set-up check, the disinfection target, six entities, a retry on every update, the order of the Quick setup screens) differ from what production does.",
+  "mechanism": "The text was written for an earlier behaviour, or describes one case as the whole. What holds instead, per statement: line 57: Solar-aperture and internal-gains learning are off until switched on under Advanced learning features. | line 57: The comfort preference and the heat-curve correction are learned only after their options are switched on. | line 393: Quick setup opens the heat pump device page first and asks the house questions after it | line 636: Eight more are disabled without a hot water tank: the six sensors and the DHW Boost and Block DHW switches. | line 885: Set-up check saves a suggested figure once it is confirmed; only the overview and the text page are read-only. | line 1001: The turn-on is tried twice in one cycle, then not again until the next cycle. | line 1012: A cycle writes the higher of the charge limit and the disinfection temperature. | line 1032: The notice was retired; the Set-up check's 'One sensor is chosen for two different waters' covers it. | line 1033: The notice was retired; the Set-up check's 'A floor loop is warmer than floor heating gets' covers it. The reading is still ignored.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/doc_probes.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s1/doc_probes.py",
+   "value": 5,
+   "unit": "contradicted statements",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud box B1, 4 cores, Linux",
+   "cpu_or_wall": "count",
+   "contention_note": "nothing else running",
+   "tolerance": "exact",
+   "load1": 0.07,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.thermal_model:ThermalParameters.dhw_cycle_temp",
+  "perturbation": {
+   "change": "doc_probes.py --perturb cycle_above makes a cycle write the disinfection temperature alone",
+   "expected_direction": "down",
+   "observed_value": 4
+  },
+  "metric_definition": "statements of the file whose stated value differs from the value production delivers when driven",
+  "phenomenon_property": "Every present-tense statement of README.md agrees with what the code at the same commit does when driven.",
+  "seam_rule": "awk -F'\\t' '$6==\"false\" && $1 ~ /^README\\.md#/' dev/audit/rounds/round13/D6/s1/LEDGER.tsv",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "README.md"
+  ],
+  "proposed_fix_scope": "Correct the named statements to the truth column of LEDGER.tsv; no code change.",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/doc_probes.py",
+   "the other three: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/part2_probes.py (README count 3; --perturb six_more, disinfection_retry and quick_first each give 2)"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D6/s1"
+ },
+ {
+  "id": "D6-s1-02",
+  "scope": "D6-s1",
+  "step": "D6.M2",
+  "title": "docs/configuration.md: 18 statements the code contradicts",
+  "severity": "low",
+  "claim": "18 statements of docs/configuration.md differ from what production does, among them the stale limit of a room source, a learned ceiling under the pump minimum and what Observe writes.",
+  "mechanism": "The text was written for an earlier behaviour, or describes one case as the whole. What holds instead, per statement: line 150: The pre-fill page comes first in Quick setup, before the house questions, as line 30 says. | line 384: Set-up check saves a confirmed figure, as the page's own section says further down. | line 384: Saving a changed derived value on a thermal page switches off deriving on the building page. | line 727: The window is suggested whenever the register is non-zero, day set or not. | line 1086: An experiment serves its own heating or idle step, not the fallback row. | line 1216: Observe writes no set-point or mode; the plan still switches the power switch. | line 1216: A Heating + DHW run with no tank rise reads as heating. | line 1332: Without a readable indoor sensor the plan starts from the rooms' mean, whatever the setting. | line 1360: The volume no longer enters the heat capacity; it only bears on the anti-legionella rule. | line 1420: 60 minutes holds only for a sensor that polls; a surface sensor that reports on change goes stale after 6 hours and a power sensor never does | line 1489: A power switch with no frequency entity counts as on/off, with or without a set-point. | line 1602: The ratio sets the floors' share of area; the solar split is a separate fixed fraction. | line 1665: A failed turn-on is tried twice per cycle and then not again until the next one. | line 1740: The ceiling is raised to an on/off pump's minimum power, so the pump still runs at those steps and no shortfall is reported. | line 1767: The bound is 10 scaled to the currency (500 for HUF). | line 1914: On a combi store the hot water is fed from the heat pump's tank, not by the heat pump directly. | line 2154: Six self-tests run; the set-up check is the sixth. | line 2154: 'unavailable' and 'unknown' are kept too, and other text becomes a gap mark.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/doc_probes.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s1/doc_probes.py",
+   "value": 14,
+   "unit": "contradicted statements",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud box B1, 4 cores, Linux",
+   "cpu_or_wall": "count",
+   "contention_note": "nothing else running",
+   "tolerance": "exact",
+   "load1": 0.07,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.grid_fee:fee_bound",
+  "perturbation": {
+   "change": "doc_probes.py --perturb fee_bound drops the currency scale of the fee bound",
+   "expected_direction": "down",
+   "observed_value": 13
+  },
+  "metric_definition": "statements of the file whose stated value differs from the value production delivers when driven",
+  "phenomenon_property": "Every present-tense statement of docs/configuration.md agrees with what the code at the same commit does when driven.",
+  "seam_rule": "awk -F'\\t' '$6==\"false\" && $1 ~ /^docs/configuration\\.md#/' dev/audit/rounds/round13/D6/s1/LEDGER.tsv",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "docs/configuration.md"
+  ],
+  "proposed_fix_scope": "Correct the named statements to the truth column of LEDGER.tsv; no code change.",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/doc_probes.py",
+   "the other four: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/part2_probes.py (count 4; --perturb room_source_stale, capacity_off, hp_feeds_dhw and disinfection_retry_doc each give 3)"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D6/s1"
+ },
+ {
+  "id": "D6-s1-03",
+  "scope": "D6-s1",
+  "step": "D6.M2",
+  "title": "RELEASE_NOTES.md: 9 change notes the merges or tags contradict",
+  "severity": "low",
+  "claim": "9 sentences of RELEASE_NOTES.md state a change its merge does not carry, a wrong config-entry version, or that no price is formed while the grid-fee entity is unread.",
+  "mechanism": "The text was written for an earlier behaviour, or describes one case as the whole. What holds instead, per statement: line 134: The merge does not touch the card. | line 326: The plan prices such hours at the fixed fee alone; only the published fee and the bookings are withheld. | line 389: the migration is config entry 7.2 to 7.3 | line 739: The helper was in use; removing it lets an all-off plan that misses hot water be ranked. | line 961: The seed change shipped earlier, with #4136 in v10.2.5. | line 1007: v10.2.5 has no DHW-path space-solve fix. | line 1014: The merge carries no production change. | line 1015: The change gives the card's slots a minimum tap size. | line 1095: On the two-tank layout the previous plan's estimate is used when no probe reads.",
+  "evidence": {
+   "command": "REPO=<full clone> python3 dev/audit/rounds/round13/D6/s1/release_prs.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s1/release_prs.py",
+   "value": 6,
+   "unit": "contradicted statements",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud box B1, 4 cores, Linux",
+   "cpu_or_wall": "count",
+   "contention_note": "nothing else running",
+   "tolerance": "exact",
+   "load1": 0.07,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.const:CONFIG_ENTRY_MINOR_VERSION",
+  "perturbation": {
+   "change": "release_prs.py --perturb gives each merge, in memory, one line that carries the stated change",
+   "expected_direction": "down",
+   "observed_value": 0
+  },
+  "metric_definition": "statements of the file whose stated value differs from the value production delivers when driven",
+  "phenomenon_property": "Every present-tense statement of RELEASE_NOTES.md agrees with what the code at the same commit does when driven.",
+  "seam_rule": "awk -F'\\t' '$6==\"false\" && $1 ~ /^RELEASE_NOTES\\.md#/' dev/audit/rounds/round13/D6/s1/LEDGER.tsv",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "RELEASE_NOTES.md"
+  ],
+  "proposed_fix_scope": "Correct the named statements to the truth column of LEDGER.tsv; no code change.",
+  "reproduction_steps": [
+   "REPO=<full clone> python3 dev/audit/rounds/round13/D6/s1/release_prs.py",
+   "python3 -I dev/audit/rounds/round13/D6/s1/release_entry_version.py <full clone> RELEASE_NOTES.md (1; --perturb 0)",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/doc_probes.py (RELEASE_NOTES count 1; --perturb fee_gap 0)",
+   "It resembles known open D6-s8-02, whose one-line entry names no sentence; overlap with it could not be ruled out from that line."
+  ],
+  "report_dir": "dev/audit/rounds/round13/D6/s1"
+ },
+ {
+  "id": "D6-s1-04",
+  "scope": "D6-s1",
+  "step": "D6.M2",
+  "title": "ROADMAP.md says a house can have as many zones as it needs; the code refuses a 33rd",
+  "severity": "low",
+  "claim": "ROADMAP.md states no limit on zone groups, while zone_answers refuses more than 32.",
+  "mechanism": "The text was written for an earlier behaviour, or describes one case as the whole. What holds instead, per statement: line 11: A house can have up to 32 groups.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/doc_probes.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s1/doc_probes.py",
+   "value": 1,
+   "unit": "contradicted statements",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud box B1, 4 cores, Linux",
+   "cpu_or_wall": "count",
+   "contention_note": "nothing else running",
+   "tolerance": "exact",
+   "load1": 0.07,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.zone_answers:ZONE_GROUPS_MAX",
+  "perturbation": {
+   "change": "doc_probes.py --perturb group_cap lifts the cap in memory",
+   "expected_direction": "down",
+   "observed_value": 0
+  },
+  "metric_definition": "statements of the file whose stated value differs from the value production delivers when driven",
+  "phenomenon_property": "Every present-tense statement of ROADMAP.md agrees with what the code at the same commit does when driven.",
+  "seam_rule": "awk -F'\\t' '$6==\"false\" && $1 ~ /^ROADMAP\\.md#/' dev/audit/rounds/round13/D6/s1/LEDGER.tsv",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "ROADMAP.md"
+  ],
+  "proposed_fix_scope": "Correct the named statements to the truth column of LEDGER.tsv; no code change.",
+  "report_dir": "dev/audit/rounds/round13/D6/s1"
+ },
+ {
+  "id": "D6-s1-05",
+  "scope": "D6-s1",
+  "step": "D6.M2",
+  "title": "Setup overview says the buffer loss is modelled for two zones only; one zone loses the same",
+  "severity": "low",
+  "claim": "The setup overview text in topology.py says the standing loss without a mixing valve is modelled for two zones only, while a one-zone simulation loses as much.",
+  "mechanism": "The text was written for an earlier behaviour, or describes one case as the whole. What holds instead, per statement: 11 rows, one sentence in its languages and layouts: The loss is modelled the same with one zone and with two.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s1/doc_probes.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s1/doc_probes.py",
+   "value": 1,
+   "unit": "contradicted statements",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud box B1, 4 cores, Linux",
+   "cpu_or_wall": "count",
+   "contention_note": "nothing else running",
+   "tolerance": "exact",
+   "load1": 0.07,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.thermal_model:ThermalParameters.buffer_tank_heat_loss_coefficient",
+  "perturbation": {
+   "change": "doc_probes.py --perturb zones_only gives the loss to two-zone houses alone",
+   "expected_direction": "down",
+   "observed_value": 0
+  },
+  "metric_definition": "statements of the file whose stated value differs from the value production delivers when driven",
+  "phenomenon_property": "Every present-tense statement of custom_components/heatpump_optimizer/topology.py agrees with what the code at the same commit does when driven.",
+  "seam_rule": "awk -F'\\t' '$6==\"false\" && $1 ~ /^custom_components/heatpump_optimizer/topology\\.py#/' dev/audit/rounds/round13/D6/s1/LEDGER.tsv",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "custom_components/heatpump_optimizer/topology.py"
+  ],
+  "proposed_fix_scope": "Correct the named statements to the truth column of LEDGER.tsv; no code change.",
+  "report_dir": "dev/audit/rounds/round13/D6/s1"
+ },
+ {
+  "id": "D6-s2-01",
+  "scope": "D6-s2",
+  "step": "D6.M3",
+  "title": "strings.json: 92 distinct sentences state what the code does not do",
+  "severity": "medium",
+  "claim": "92 distinct sentences (150 units) of strings.json contradict production; 76 of them by running it, among them: a refused disinfection switch-on is not \"retried on every update\" but written twice and then dropped for the cycle. The backup heater text says any register value but 7 means electric heat; value 5 is \"Boiler only\" (probes_e.py backup_heater_type: 1 wrong value, 0 when the text excepts 5 too).",
+  "mechanism": "Texts kept from before a change of the code, or written for the default installation and shown on all.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py disinfection_retries",
+   "harness_path": "dev/audit/rounds/round13/D6/s2/probes.py",
+   "value": 2,
+   "unit": "switch-on writes in 10 updates",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 cloud box, 4 cores",
+   "cpu_or_wall": "count",
+   "contention_note": "other readers on the box; counts do not depend on load",
+   "tolerance": "exact",
+   "load1": 0.19,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.disinfection:DisinfectionSwitch.turn_on",
+  "perturbation": {
+   "change": "mock.patch ON_ATTEMPTS_PER_BOOST to 100 (retry every update, as the text says)",
+   "expected_direction": "up",
+   "observed_value": 10
+  },
+  "metric_definition": "switch-on service calls issued over 10 consecutive updates while every call is refused",
+  "phenomenon_property": "A settings, notice or action text states a behaviour that production does not have",
+  "seam_rule": "grep -P '\\t(false|stale)\\t' dev/audit/rounds/round13/D6/s2/LEDGER.tsv",
+  "stop_rule_class": "hygiene",
+  "class_guess": "new",
+  "files": [
+   "custom_components/heatpump_optimizer/strings.json",
+   "custom_components/heatpump_optimizer/translations/en.json"
+  ],
+  "proposed_fix_scope": "Correct each false sentence listed in LEDGER.tsv (and its copy in translations/en.json), or the code where the text is the intent: the disinfection retry, slab thermal mass and radiator rating that the plan ignores, the missing page name.",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py disinfection_retries",
+   "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes_e.py backup_heater_type"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D6/s2"
+ },
+ {
+  "id": "D6-s2-02",
+  "scope": "D6-s2",
+  "step": "D6.M2",
+  "title": "hydronic-single-buffer.svg shows solid black boxes in the dashboard documentation",
+  "severity": "medium",
+  "claim": "docs/img/model/hydronic-single-buffer.svg, embedded by docs/dashboard-card.md, paints 58 percent of its area black: none of the 21 classes it uses has a rule in its own style block.",
+  "mechanism": "The figure was written without the card styles that its two siblings carry inline.",
+  "evidence": {
+   "command": "node dev/audit/rounds/round13/D6/s2/black_figure.cjs",
+   "harness_path": "dev/audit/rounds/round13/D6/s2/black_figure.cjs",
+   "value": 58.1,
+   "unit": "percent",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 cloud box, 4 cores",
+   "cpu_or_wall": "ratio",
+   "contention_note": "other readers on the box; counts do not depend on load",
+   "tolerance": "±1",
+   "load1": 0.19,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "docs/img/model/hydronic-single-buffer.svg:style",
+  "perturbation": {
+   "change": "give it the style block of hydronic-two-tank.svg, in memory (--fix)",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "near-black pixels over all pixels of the figure drawn 720 px wide in Chromium, percent",
+  "phenomenon_property": "A tracked figure is unreadable when shown as an image",
+  "seam_rule": "grep -P '\\t(false|stale)\\t' dev/audit/rounds/round13/D6/s2/LEDGER.tsv",
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "files": [
+   "docs/img/model/hydronic-single-buffer.svg"
+  ],
+  "proposed_fix_scope": "Render the three hydronic figures again with tests/setup_qa_render.mjs, and refuse a tracked SVG that uses a class without a rule.",
+  "reproduction_steps": [
+   "node dev/audit/rounds/round13/D6/s2/black_figure.cjs"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D6/s2"
+ },
+ {
+  "id": "D6-s2-03",
+  "scope": "D6-s2",
+  "step": "D6.M2",
+  "title": "Ten tracked pictures show texts that the product or their generator no longer has",
+  "severity": "low",
+  "claim": "docs/img/setup 02, 04, 06, 07 and 08 and docs/img/card/options-hot-water-by-day.png show older pages, and the four README how-it-works pictures name Tibber as the only price source; 04 still demands a throttling valve for the furnace and 07 says the maximum is priced like the minimum, both since reversed.",
+  "mechanism": "Only the 18 pictures of pages.json are compared with the live pages; these are not.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_setup_screens",
+   "harness_path": "dev/audit/rounds/round13/D6/s2/probes.py",
+   "value": 3,
+   "unit": "screens whose quoted sentence is gone (of 6 quoted)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 cloud box, 4 cores",
+   "cpu_or_wall": "count",
+   "contention_note": "other readers on the box; counts do not depend on load",
+   "tolerance": "exact",
+   "load1": 0.19,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "strings.json:config.step",
+  "perturbation": {
+   "change": "look up the sentence the page has now instead of the one pictured",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "setup pictures whose sentence, read by eye, is absent from the step production renders now",
+  "phenomenon_property": "A documentation screenshot shows wording or fields that differ from the page",
+  "seam_rule": "grep -P '\\t(false|stale)\\t' dev/audit/rounds/round13/D6/s2/LEDGER.tsv",
+  "stop_rule_class": "hygiene",
+  "class_guess": "new",
+  "files": [
+   "docs/img/setup/02-optional-sensors.png",
+   "docs/img/setup/04-quick-setup.png",
+   "docs/img/setup/06-prefill-result.png",
+   "docs/img/setup/07-wizard-temperatures.png",
+   "docs/img/setup/08-setup-overview.png",
+   "docs/img/readme/how-it-works.svg",
+   "docs/img/readme/how-it-works.png",
+   "docs/img/readme/how-it-works-dark.svg",
+   "docs/img/readme/how-it-works-dark.png",
+   "docs/img/card/options-hot-water-by-day.png"
+  ],
+  "proposed_fix_scope": "Take the six screenshots again, run make_readme_figures.py, and give them rows in a manifest as pages.json does for the card pages.",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py stale_setup_screens"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D6/s2"
+ },
+ {
+  "id": "D6-s2-04",
+  "scope": "D6-s2",
+  "step": "D6.M2",
+  "title": "EV blueprint says it subtracts the house draw; without a house meter it subtracts only the pump",
+  "severity": "medium",
+  "claim": "charge_ev_from_grid_headroom.yaml promises headroom \"minus the current house draw\"; with no house meter the sensor subtracts the heat pump alone and offers 11.8 kW where 4.8 kW are free, and with a tariff but no fuse it stays unavailable outside the billing months.",
+  "mechanism": "The sensor falls back to the pump meter and names it only in an attribute the blueprint does not read.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py headroom",
+   "harness_path": "dev/audit/rounds/round13/D6/s2/probes.py",
+   "value": 11.8,
+   "unit": "kW offered, 20 A fuse, pump 2 kW, house 9 kW",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 cloud box, 4 cores",
+   "cpu_or_wall": "n/a",
+   "contention_note": "other readers on the box; counts do not depend on load",
+   "tolerance": "exact",
+   "load1": 0.19,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._power_headroom",
+  "perturbation": {
+   "change": "set the whole-house meter to 9 kW",
+   "expected_direction": "down",
+   "observed_value": 4.8
+  },
+  "metric_definition": "headroom_kw of the sensor the blueprint starts the charger on",
+  "phenomenon_property": "A charger automation is told of more room on the fuse than there is",
+  "seam_rule": "grep -P '\\t(false|stale)\\t' dev/audit/rounds/round13/D6/s2/LEDGER.tsv",
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "files": [
+   "blueprints/automation/charge_ev_from_grid_headroom.yaml"
+  ],
+  "proposed_fix_scope": "Say that a whole-house power meter is required, and check baseline_source in the condition.",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py headroom"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D6/s2"
+ },
+ {
+  "id": "D6-s2-05",
+  "scope": "D6-s2",
+  "step": "D6.M2",
+  "title": "notifications.yaml: six statements its own payloads contradict",
+  "severity": "low",
+  "claim": "notifications.yaml can tell the user that the house is below the minimum and above the floor in one message, and that \"the saving includes heat from wood\" in a month for which it states no saving.",
+  "mechanism": "The branch tests saving_wood_cost, which is not_counted exactly when no saving is stated.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py notification_texts",
+   "harness_path": "dev/audit/rounds/round13/D6/s2/probes.py",
+   "value": 1,
+   "unit": "messages naming a saving they did not state",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 cloud box, 4 cores",
+   "cpu_or_wall": "count",
+   "contention_note": "other readers on the box; counts do not depend on load",
+   "tolerance": "exact",
+   "load1": 0.19,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.notifier:_monthly_receipt",
+  "perturbation": {
+   "change": "a month with a stated saving (savings_sek 120, wood cost estimated)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "rendered receipt texts that refer to a saving without stating one, payload built by production",
+  "phenomenon_property": "A notification contradicts itself or the event it is made from",
+  "seam_rule": "grep -P '\\t(false|stale)\\t' dev/audit/rounds/round13/D6/s2/LEDGER.tsv",
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "files": [
+   "blueprints/automation/notifications.yaml"
+  ],
+  "proposed_fix_scope": "Tie the wood sentence to a stated saving, drop or reword the coasting cause under an alert, add an entry filter input, and correct the two descriptions.",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py notification_texts"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D6/s2"
+ },
+ {
+  "id": "D6-s2-06",
+  "scope": "D6-s2",
+  "step": "D6.M2",
+  "title": "notify_on_manual_plan.yaml notifies twice for one plan and not for some replacements",
+  "severity": "low",
+  "claim": "notify_on_manual_plan.yaml promises one notification per override; after a reload the same override is announced again, and a replacement with the same expiry is never announced.",
+  "mechanism": "Only expires_at is compared, and an unavailable state carries none.",
+  "evidence": {
+   "command": "PYTHONPATH=<jinja2+pyyaml> python3 dev/audit/rounds/round13/D6/s2/probe_blueprints.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s2/probe_blueprints.py",
+   "value": 2,
+   "unit": "notifications for one override across a reload",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 cloud box, 4 cores",
+   "cpu_or_wall": "count",
+   "contention_note": "other readers on the box; counts do not depend on load",
+   "tolerance": "exact",
+   "load1": 0.19,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "blueprints/automation/notify_on_manual_plan.yaml:condition",
+  "perturbation": {
+   "change": "refuse a previous state of unavailable (--fix)",
+   "expected_direction": "down",
+   "observed_value": 1
+  },
+  "metric_definition": "notifications sent while one override stays in force across an unavailable state",
+  "phenomenon_property": "A once-per-event notification repeats or is missed",
+  "seam_rule": "grep -P '\\t(false|stale)\\t' dev/audit/rounds/round13/D6/s2/LEDGER.tsv",
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "files": [
+   "blueprints/automation/notify_on_manual_plan.yaml"
+  ],
+  "proposed_fix_scope": "Skip an unavailable previous state and compare the whole override, or reword the description.",
+  "reproduction_steps": [
+   "PYTHONPATH=<jinja2+pyyaml> python3 dev/audit/rounds/round13/D6/s2/probe_blueprints.py"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D6/s2"
+ },
+ {
+  "id": "D6-s2-07",
+  "scope": "D6-s2",
+  "step": "D6.M2",
+  "title": "notify_wood_cheaper_window.yaml promises one follow-up and sends every one",
+  "severity": "low",
+  "claim": "notify_wood_cheaper_window.yaml says \"one more notification\"; three replans with new windows send three, and a window already announced is announced again after it was gone once.",
+  "mechanism": "The condition compares only with the state just before.",
+  "evidence": {
+   "command": "PYTHONPATH=<jinja2+pyyaml> python3 dev/audit/rounds/round13/D6/s2/probe_blueprints.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s2/probe_blueprints.py",
+   "value": 3,
+   "unit": "follow-ups in one day",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 cloud box, 4 cores",
+   "cpu_or_wall": "count",
+   "contention_note": "other readers on the box; counts do not depend on load",
+   "tolerance": "exact",
+   "load1": 0.19,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "blueprints/automation/notify_wood_cheaper_window.yaml:condition",
+  "perturbation": {
+   "change": "stop after the first follow-up (--fix)",
+   "expected_direction": "down",
+   "observed_value": 1
+  },
+  "metric_definition": "follow-up notifications sent for three replans on one day",
+  "phenomenon_property": "A notification promised once is repeated",
+  "seam_rule": "grep -P '\\t(false|stale)\\t' dev/audit/rounds/round13/D6/s2/LEDGER.tsv",
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "files": [
+   "blueprints/automation/notify_wood_cheaper_window.yaml"
+  ],
+  "proposed_fix_scope": "Keep what was announced that day (a helper or last_triggered), or say that each replan can send one.",
+  "reproduction_steps": [
+   "PYTHONPATH=<jinja2+pyyaml> python3 dev/audit/rounds/round13/D6/s2/probe_blueprints.py"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D6/s2"
+ },
+ {
+  "id": "D6-s2-08",
+  "scope": "D6-s2",
+  "step": "D6.M2",
+  "title": "services.yaml stops the what-if wood price at 10000, the action takes far more",
+  "severity": "low",
+  "claim": "The simulate_plan form in services.yaml bounds wood_price_sek_m3 to 1 to 10000, while the action accepts 0, 20000 and 50000, prices that occur in currencies with large units. Its head comment also credits Home Assistant with a lookup of translations that the named function does not make.",
+  "mechanism": "The options page scales its maximum by currency; the static form cannot.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py service_wood_price",
+   "harness_path": "dev/audit/rounds/round13/D6/s2/probes.py",
+   "value": 3,
+   "unit": "of 3 prices outside the form bounds accepted",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 cloud box, 4 cores",
+   "cpu_or_wall": "count",
+   "contention_note": "other readers on the box; counts do not depend on load",
+   "tolerance": "exact",
+   "load1": 0.19,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.services:SERVICE_SCHEMA_SIMULATE_PLAN",
+  "perturbation": {
+   "change": "the action schema with the form bounds 1 to 10000, in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "prices outside the form bounds that the action schema accepts",
+  "phenomenon_property": "A form refuses values its action accepts",
+  "seam_rule": "grep -P '\\t(false|stale)\\t' dev/audit/rounds/round13/D6/s2/LEDGER.tsv",
+  "stop_rule_class": "hygiene",
+  "class_guess": "new",
+  "files": [
+   "custom_components/heatpump_optimizer/services.yaml"
+  ],
+  "proposed_fix_scope": "Raise the bound to the schema, or leave the maximum out.",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py service_wood_price"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D6/s2"
+ },
+ {
+  "id": "D6-s2-09",
+  "scope": "D6-s2",
+  "step": "D6.M2",
+  "title": "Two figures call a priced temperature floor guaranteed",
+  "severity": "low",
+  "claim": "The hot water figure says the minimum is \"guaranteed inside a frame\" and the README figure says the plan is \"subject to comfort floor\"; with a pump too small the plan goes to 37.6 °C under a 45 °C minimum and the room under its floor.",
+  "mechanism": "Both floors are shortfall prices in the objective.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py soft_floors",
+   "harness_path": "dev/audit/rounds/round13/D6/s2/probes.py",
+   "value": 37.6,
+   "unit": "°C, lowest tank temperature inside a frame",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 cloud box, 4 cores",
+   "cpu_or_wall": "n/a",
+   "contention_note": "other readers on the box; counts do not depend on load",
+   "tolerance": "±0.5",
+   "load1": 0.19,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.optimizer:HeatPumpOptimizer.optimize",
+  "perturbation": {
+   "change": "a 9 kW pump instead of 1 kW",
+   "expected_direction": "up",
+   "observed_value": 45.0
+  },
+  "metric_definition": "lowest planned tank temperature inside the 17:00-22:00 frame, minimum 45 °C",
+  "phenomenon_property": "A figure promises a limit that the plan only prices",
+  "seam_rule": "grep -P '\\t(false|stale)\\t' dev/audit/rounds/round13/D6/s2/LEDGER.tsv",
+  "stop_rule_class": "hygiene",
+  "class_guess": "new",
+  "files": [
+   "docs/img/model/make_model_figures.py",
+   "docs/img/readme/make_readme_figures.py"
+  ],
+  "proposed_fix_scope": "Write \"aimed for inside a frame\" and \"comfort floor at a high price\", then draw the figures again.",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py soft_floors"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D6/s2"
+ },
+ {
+  "id": "D6-s2-10",
+  "scope": "D6-s2",
+  "step": "D6.M2",
+  "title": "Two card figure captions are wrong: solar is not behind the price, and the hot water band need not widen",
+  "severity": "low",
+  "claim": "make_card_figures.mjs captions solar irradiance as \"a relative curve behind the price\"; in the drawn chart the solar path comes after the price path and covers it. chart-dashed-lines.svg says the band \"widens with lead time\"; it follows the recorded error per lead bucket, 2.0 K at 1 h and 0.4 K at 24 h on a record whose errors shrink (probes_e.py band_width_by_lead: 4 narrowing steps, 0 with a running maximum).",
+  "mechanism": "Both are step areas, painted in the order of SERIES_DEFS.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py solar_paint_order",
+   "harness_path": "dev/audit/rounds/round13/D6/s2/probes.py",
+   "value": 1,
+   "unit": "solar painted after the price (1 yes)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 cloud box, 4 cores",
+   "cpu_or_wall": "count",
+   "contention_note": "other readers on the box; counts do not depend on load",
+   "tolerance": "exact",
+   "load1": 0.19,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "www/heatpump-optimizer-card.js:SERIES_DEFS",
+  "perturbation": {
+   "change": "chart-anatomy.svg drawn in a scratch copy by a card that paints its series in reverse (HPO_ANATOMY_SVG)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "1 when the solar path follows the price path among the painted paths of chart-anatomy.svg",
+  "phenomenon_property": "A caption misstates what the chart shows",
+  "seam_rule": "grep -P '\\t(false|stale)\\t' dev/audit/rounds/round13/D6/s2/LEDGER.tsv",
+  "stop_rule_class": "hygiene",
+  "class_guess": "new",
+  "files": [
+   "docs/img/card/make_card_figures.mjs"
+  ],
+  "proposed_fix_scope": "Say \"a relative curve over the price\". Say that the band follows the recorded error at that lead time.",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes.py solar_paint_order",
+   "PYTHONPATH=tests/hastub:tools/audit python3 dev/audit/rounds/round13/D6/s2/probes_e.py band_width_by_lead"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D6/s2"
+ }
+]

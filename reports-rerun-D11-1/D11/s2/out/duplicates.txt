@@ -1,0 +1,60 @@
+1.00	dev/governance/decisions/0001-session-policy-merge-grant.md:43	dev/governance/decisions/0006-policy-merge-grant-regranted-to-the-local-session.md:54
+    A - An adversarial fix-review verdict of `merge`, posted from a detached worktree at the head SHA, by a seat that is not the seat that wrote the change.
+    B - An adversarial fix-review verdict of `merge`, posted from a detached worktree at the head SHA, by a seat that is not the seat that wrote the change.
+1.00	dev/governance/decisions/0001-session-policy-merge-grant.md:47	dev/governance/decisions/0006-policy-merge-grant-regranted-to-the-local-session.md:58
+    A - The body names the measured head SHA, and it is the head the checks ran on.
+    B - The body names the measured head SHA, and it is the head the checks ran on.
+1.00	dev/governance/decisions/0001-session-policy-merge-grant.md:48	dev/governance/decisions/0006-policy-merge-grant-regranted-to-the-local-session.md:59
+    A - The three-dot diff against the merge base is empty for `VERSION`, the integration manifest and the `RELEASE_NOTES.md` heading.
+    B - The three-dot diff against the merge base is empty for `VERSION`, the integration manifest and the `RELEASE_NOTES.md` heading.
+1.00	dev/governance/decisions/0001-session-policy-merge-grant.md:51	dev/governance/decisions/0006-policy-merge-grant-regranted-to-the-local-session.md:62
+    A - One merge at a time, with the unscoped gate on `main` green before the next.
+    B - One merge at a time, with the unscoped gate on `main` green before the next.
+1.00	dev/governance/decisions/0001-session-policy-merge-grant.md:55	dev/governance/decisions/0006-policy-merge-grant-regranted-to-the-local-session.md:73
+    A That covers everything the stamp writes, not only the three files a branch is told never to touch: the bundled card's version constant and the `claims-for:` line in both claim files move with it.
+    B That covers everything the stamp writes, not only the three files a branch is told never to touch: the bundled card's version constant and the `claims-for:` line in both claim files move with it.
+1.00	dev/governance/decisions/0007-after-this-session-owner-approval-per-pull-request.md:78	dev/governance/decisions/0009-agent-identities-for-author-and-approver.md:249
+    A The owner approved this in session (#201 comments 5702359298, *"Approved"*, and 5702401684, *"Add all but HANDOVER.md"*).
+    B The owner approved this in session (#201 comments 5702359298, *"Approved"*, and 5702401684, *"Add all but HANDOVER.md"*).
+1.00	dev/governance/dimensions/criteria/D4-criteria.md:5	dev/governance/dimensions/criteria/D5-criteria.md:5
+    A Drafted by a fixer seat under mandate 6893738184 (scope all); binding as the owner's words until the owner rewrites them.
+    B Drafted by a fixer seat under mandate 6893738184 (scope all); binding as the owner's words until the owner rewrites them.
+1.00	dev/governance/dimensions/criteria/D4-criteria.md:5	dev/governance/dimensions/criteria/D9-criteria.md:6
+    A Drafted by a fixer seat under mandate 6893738184 (scope all); binding as the owner's words until the owner rewrites them.
+    B Drafted by a fixer seat under mandate 6893738184 (scope all); binding as the owner's words until the owner rewrites them.
+1.00	dev/governance/dimensions/criteria/D5-criteria.md:5	dev/governance/dimensions/criteria/D9-criteria.md:6
+    A Drafted by a fixer seat under mandate 6893738184 (scope all); binding as the owner's words until the owner rewrites them.
+    B Drafted by a fixer seat under mandate 6893738184 (scope all); binding as the owner's words until the owner rewrites them.
+0.93	dev/governance/decisions/0016-a-major-version-is-a-closed-audit-round.md:50	dev/governance/decisions/0017-outside-contributors-are-adopted-on-our-machine.md:146
+    A - `dev/governance/` is `@tvofi`'s in `.github/CODEOWNERS`: this record merges on the owner's approving review, or under a mandate in force with scope all.
+    B - `dev/governance/` and `tools/pr/outside.py` are `@tvofi`'s in `.github/CODEOWNERS`: this record merges on the owner's approving review, or under a mandate in force with scope all.
+0.87	dev/governance/roles/designer.md:20	dev/programme/RULINGS.md:510
+    A Permanent rule (tvofi, 2026-12-25): "the general rule from now on should be that the AI should only do things no reasonably simple mechanical check can do".
+    B - 2026-12-25: "the general rule from now on should be that the AI should only do things no reasonably simple mechanical check can do"
+0.82	dev/governance/decisions/0012-process-diet-and-round-cadence.md:123	dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md:128
+    A - `docs/decisions/` is `@tvofi`'s in `.github/CODEOWNERS`; this record is policy and needs the owner's approving review before it merges.
+    B - `docs/decisions/` is `@tvofi`'s; this record needs the owner's approving review before it merges.
+0.80	dev/governance/decisions/0015-the-architects-plan-seam-grouping-and-standing-seats.md:80	dev/governance/decisions/0016-a-major-version-is-a-closed-audit-round.md:50
+    A - `dev/governance/` is `@tvofi`'s in `.github/CODEOWNERS`: this record and the contracts merge on the owner's approving review, or under a mandate in force with scope all.
+    B - `dev/governance/` is `@tvofi`'s in `.github/CODEOWNERS`: this record merges on the owner's approving review, or under a mandate in force with scope all.
+0.75	dev/governance/decisions/0015-the-architects-plan-seam-grouping-and-standing-seats.md:80	dev/governance/decisions/0017-outside-contributors-are-adopted-on-our-machine.md:146
+    A - `dev/governance/` is `@tvofi`'s in `.github/CODEOWNERS`: this record and the contracts merge on the owner's approving review, or under a mandate in force with scope all.
+    B - `dev/governance/` and `tools/pr/outside.py` are `@tvofi`'s in `.github/CODEOWNERS`: this record merges on the owner's approving review, or under a mandate in force with scope all.
+0.71	dev/governance/decisions/0001-session-policy-merge-grant.md:83	dev/governance/decisions/0005-no-codeowners-while-one-identity-authors-and-approves.md:39
+    A # no ruleset, repository or inherited, applies to main GET /repos/tvofi/heatpump_optimizer/rulesets?includes_parents=true -> 200 [] GET /repos/tvofi/heatpump_optimizer/rules/branches/main -> 200 []
+    B `GET /repos/tvofi/heatpump_optimizer/rulesets?includes_parents=true` and `GET .../rules/branches/main` both return `200 []`: no repository ruleset and no inherited ruleset applies to `main`.
+0.67	dev/governance/decisions/0001-session-policy-merge-grant.md:55	dev/governance/decisions/0006-policy-merge-grant-regranted-to-the-local-session.md:73
+    A - **Release stamps.** `tools/release/stamp.py` assigns versions after a merge and the audit takes no stamp.
+    B - **Release stamps.** `tools/release/stamp.py` assigns versions after a merge and this session takes none.
+0.67	dev/governance/decisions/0008-a-seat-identity-distinct-from-the-owner.md:65	dev/governance/decisions/0009-agent-identities-for-author-and-approver.md:139
+    A (c) A seat verifies, and writes into this record's status line: `gh api user --jq .login` prints the machine account, and `gh api repos/tvofi/heatpump_optimizer/collaborators/<login>/permission --jq .
+    B **A seat verifies, and writes into this record's status line**, in 0008's verification shape: `gh api user --jq .login` prints the machine account, and `gh api repos/tvofi/heatpump_optimizer/collabora
+0.64	dev/governance/decisions/0002-self-witnessed-proxy-assertion.md:50	dev/governance/decisions/0004-an-assertion-can-be-correct-and-never-run.md:8
+    A **A property that is false on a healthy tree has no natural witness, so the author writes down a model of the check and pins the model.** The model and the check are authored at the same moment, from 
+    B `0002` names SELF-WITNESSED PROXY ASSERTION: a property that is false on a healthy tree has no natural witness, so the author writes down a model of the check and pins the model.
+0.62	dev/governance/decisions/0008-a-seat-identity-distinct-from-the-owner.md:108	dev/governance/decisions/0009-agent-identities-for-author-and-approver.md:235
+    A - The `--author` every seat pins on its commits changes with the account, in the change that follows (c); no policy file in the tree carries the string, so that change is to the seats' instructions ra
+    B - The `--author` every seat pins on its commits changes with the account switch, in the change that follows verification; no policy file in the tree carries the string (0008's consequence, kept).
+RESULT source_files=77 count
+RESULT units_compared=2532 count
+RESULT duplicate_pairs=19 count

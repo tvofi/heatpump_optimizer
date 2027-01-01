@@ -1,0 +1,394 @@
+[
+ {
+  "id": "D14-s1-01",
+  "title": "23 translated strings use the rarer of two spellings of a percent, degree or number range",
+  "severity": "low",
+  "step": "D14.M4",
+  "claim": "At the baseline 23 shipped translation strings write a percent sign, a degree sign or a prose number range in the spelling the minority of their language uses, 10 of them English.",
+  "mechanism": "Nothing compares a string with its siblings: tests/entities.py checks sentence case only. English has 5 unspaced percents against 7 spaced and 1 unspaced degree against 45; ranges mix hyphen and en dash in all six languages.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/copy_and_names.py",
+   "harness_path": "dev/audit/rounds/round13/D14/s1/copy_and_names.py",
+   "value": 23,
+   "unit": "strings",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "box B7 (x86_64, 4 vCPU)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared fan-out box; a count, immune to contention",
+   "tolerance": "exact",
+   "load1": 1.5,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/translations/*.json as shipped",
+  "perturbation": {
+   "change": "--null: rewrite each delivered string to the majority spelling and count again (--perturb unspaces one Swedish percent: 24)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Strings per language holding the rarer of two spellings of percent, degree, prose range or quote; literal HH-HH input syntax excluded",
+  "phenomenon_property": "Within one language every string spells a percent, a degree and a prose range one way.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/copy_and_names.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/copy_and_names.py --null",
+   "value": 0,
+   "note": "same count on normalised strings"
+  },
+  "proposed_fix_scope": "Respell the 23 strings; add the pair count to the sentence-case check in tests/entities.py (under 1 s).",
+  "files": [
+   "custom_components/heatpump_optimizer/translations/en.json",
+   "custom_components/heatpump_optimizer/strings.json"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-copy-style",
+  "scope": "D14-s1",
+  "report_dir": "dev/audit/rounds/round13/D14/s1"
+ },
+ {
+  "id": "D14-s1-02",
+  "title": "Nine named constants are assigned the same literal in two production modules each",
+  "severity": "low",
+  "step": "D14.M4",
+  "claim": "Nine upper-case constants carry one name and one non-trivial literal in two modules, among them TIBBER_API_URL, SCENARIO_LINE_PREFIX, PRICE_SOURCE_ENTITY and the CHANNEL_DHW/CHANNEL_SPACE pair.",
+  "mechanism": "Each module assigns its own copy, so a change to one leaves the other. ledger.py and scenario_savings.py both filter ledger lines by their own SCENARIO_LINE_PREFIX. KEEP_MONTHS, MODE_NONE, _SLACK and _TALLY_MAX may be separate rules that agree by chance.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/static_seams.py",
+   "harness_path": "dev/audit/rounds/round13/D14/s1/static_seams.py",
+   "value": 9,
+   "unit": "constants",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "box B7 (x86_64, 4 vCPU)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared fan-out box; a count, immune to contention",
+   "tolerance": "exact",
+   "load1": 1.5,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "price_model:TIBBER_API_URL, config_flow:TIBBER_API_URL, ledger:SCENARIO_LINE_PREFIX, scenario_savings:SCENARIO_LINE_PREFIX",
+  "perturbation": {
+   "change": "--perturb: one copy is taken away, as importing it from its owner would",
+   "expected_direction": "down",
+   "observed_value": 8
+  },
+  "metric_definition": "Module-level upper-case constants with one name and one literal (not bool, 0, 1, empty, store versions) in two or more modules",
+  "phenomenon_property": "A literal that states one rule is assigned in one module and imported elsewhere.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/static_seams.py",
+  "proposed_fix_scope": "Import the five one-rule constants from their owner; judge the other four. A structure.py count of the same rule is a possible barrier (about 1 s).",
+  "files": [
+   "custom_components/heatpump_optimizer/config_flow.py",
+   "custom_components/heatpump_optimizer/price_model.py",
+   "custom_components/heatpump_optimizer/ledger.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py",
+   "custom_components/heatpump_optimizer/replay_doc.py",
+   "custom_components/heatpump_optimizer/boost.py",
+   "custom_components/heatpump_optimizer/manual_plan.py"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-duplicated-rule",
+  "scope": "D14-s1",
+  "report_dir": "dev/audit/rounds/round13/D14/s1"
+ },
+ {
+  "id": "D14-s1-03",
+  "title": "Merging main into a branch turned 8 of 21 measurable heads red between 17 and 31 December",
+  "severity": "low",
+  "step": "D14.M4",
+  "claim": "Of the 21 merges of main into a branch from 2026-12-17 to 2026-12-31 with check runs at both ends, 8 have a check that fails at the merge and did not fail at the reviewed parent, 7 on a check not also red on main.",
+  "mechanism": "The class mechanism in bugclasses.json: no local instrument grades the merged tree before it is published. 324 of the 345 merges in the window have no runs at one end, so 8 is a floor and no rate is claimed. The cause of each red was not established: nightly-ha and validate-hacs can fail for outside reasons.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1/gh_rows.py",
+   "harness_path": "dev/audit/rounds/round13/D14/s1/gh_rows.py",
+   "value": 8,
+   "unit": "merges",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "box B7 (x86_64, 4 vCPU)",
+   "cpu_or_wall": "count",
+   "contention_note": "GitHub check runs read once by r12_d14_gh_inputs.py; slice committed",
+   "tolerance": "exact",
+   "load1": 1.5,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/harnesses/r12_d14_gh_inputs.py:N-postreview-merge-red row",
+  "perturbation": {
+   "change": "--perturb: read each merge with its reviewed parent's failures, as if no merge had happened",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Merges of main into a branch with a check failing at the merge that ran and did not fail at parent 1",
+  "phenomenon_property": "A merge of main into a reviewed branch is graded before its head is published.",
+  "seam_rule": "python3 -I dev/audit/harnesses/r12_d14_gh_inputs.py --out OUT --since 2026-12-17T00:00:00Z --until 2026-12-31T19:15:35Z --only N-postreview-merge-red",
+  "proposed_fix_scope": "Run the scoped gate and the ratchet checks on the merged tree before a recarry push. Seconds: that of the scoped gate, not measured here.",
+  "files": [
+   "dev/audit/config/bugclasses.json",
+   "dev/audit/harnesses/r12_d14_gh_inputs.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-postreview-merge-red",
+  "scope": "D14-s1",
+  "report_dir": "dev/audit/rounds/round13/D14/s1"
+ },
+ {
+  "id": "D14-s1-04",
+  "title": "app_comment.sh posts a verdict again at a head that already carries it",
+  "severity": "low",
+  "step": "D14.M4",
+  "claim": "Given one verdict file twice at one head, app_comment.sh sends 2 comment POSTs and never reads the thread first.",
+  "mechanism": "bus.sh remembers posts in a local file and app_comment.sh reads nothing back before posting, so a second caller or machine repeats the comment. On GitHub 6 of 20 merged pull requests since 2026-12-30 carry a second merge verdict at the same head within 13 s; in the three such pairs read, the text is identical but for the bus: line the second lacks. A seventh pull request (5033) has two different review texts and is not counted. Which caller sends that second one was not found in the tree.",
+  "evidence": {
+   "command": "bash dev/audit/rounds/round13/D14/s1/double_post.sh",
+   "harness_path": "dev/audit/rounds/round13/D14/s1/double_post.sh",
+   "value": 2,
+   "unit": "posts",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "box B7 (x86_64, 4 vCPU)",
+   "cpu_or_wall": "count",
+   "contention_note": "shared fan-out box; a count, immune to contention",
+   "tolerance": "exact",
+   "load1": 1.5,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/pr/app_comment.sh:post",
+  "perturbation": {
+   "change": "--perturb: refuse when the posted comment already opens with the same verdict line",
+   "expected_direction": "down",
+   "observed_value": 1
+  },
+  "metric_definition": "Comment POSTs sent over two runs with one verdict body at one head, network tools stubbed",
+  "phenomenon_property": "One verdict at one head is one comment, whoever posts it.",
+  "seam_rule": "bash dev/audit/rounds/round13/D14/s1/double_post.sh",
+  "proposed_fix_scope": "Read the thread in app_comment.sh before the POST and refuse a verdict line the app already posted; add a self-test arm (about 1 s).",
+  "files": [
+   "tools/pr/app_comment.sh",
+   "tools/audit/seat/bus.sh"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "scope": "D14-s1",
+  "report_dir": "dev/audit/rounds/round13/D14/s1"
+ },
+ {
+  "id": "D14-s1-71",
+  "scope": "D14-s1",
+  "step": "D14.M4",
+  "title": "N-copy-style: mixed quote marks across 6 JSON catalogues and 7°C missing space in en/strings",
+  "severity": "low",
+  "claim": "strings.json and 5 shipped translations (da, en, fi, nb, sv) mix 60-66 straight double-quoted strings with 1 typographic single-quote string (.issues.combi_store_layered.fix_flow.step.confirm.data_description.combi_store), and strings.json plus translations/en.json write '7°C' without a space beside 77 spaced '°C' occurrences.",
+  "mechanism": "Translation and strings entries are authored without a style check on quote delimiters or SI degree spacing. In de.json German typographic quotes are consistent (0 straight vs 107 typographic), while all 6 other JSON catalogues have 1 typographic outlier string from combi_store_layered. Additionally, fi.json lines 1452-1453 use '+1…+2' (2 Unicode ellipses vs 0 ASCII '...').",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_copy_style.py",
+   "harness_path": "dev/audit/rounds/round13/D14/s1-twin/detect_copy_style.py",
+   "value": 8,
+   "unit": "outlier strings",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "shared remote container, load1=4.98-6.67; contention-immune counts/values only",
+   "tolerance": "exact",
+   "load1": 6.67,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/translations/en.json:issues.combi_store_layered",
+  "perturbation": {
+   "change": "Run detect_copy_style.py --null (clean 2-file fixture) vs --perturb (plants 1 typographic-quote string and 1 no-space 7°C string in both files)",
+   "expected_direction": "up",
+   "observed_value": "null=0 -> perturb=4 (tree=8: quote_outliers=6, degree_nospace_outliers=2)"
+  },
+  "metric_definition": "Count of minority quote-style strings plus no-space °C/°F strings in spaced-degree JSON catalogues across strings.json and translations/*.json.",
+  "phenomenon_property": "Each shipped translation catalogue uses one quote convention and consistent SI degree spacing (space before °C/°F).",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_copy_style.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_copy_style.py --null",
+   "value": 0,
+   "note": "Synthetic 2-file catalogue with consistent straight quotes and spaced °C returns 0 outliers."
+  },
+  "proposed_fix_scope": "Normalize the single combi_store_layered description quotes in strings.json, en.json, da.json, fi.json, nb.json, and sv.json and add the space in '7 °C' in strings.json and en.json; add this check to tests/entities.py or a fast lint gate (~0.2 s).",
+  "files": [
+   "custom_components/heatpump_optimizer/strings.json",
+   "custom_components/heatpump_optimizer/translations/en.json",
+   "custom_components/heatpump_optimizer/translations/da.json",
+   "custom_components/heatpump_optimizer/translations/fi.json",
+   "custom_components/heatpump_optimizer/translations/nb.json",
+   "custom_components/heatpump_optimizer/translations/sv.json"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-copy-style",
+  "report_dir": "dev/audit/rounds/round13/D14/s1-twin"
+ },
+ {
+  "id": "D14-s1-72",
+  "scope": "D14-s1",
+  "step": "D14.M4",
+  "title": "P10: fold_flow_lift runs ThermalModel.simulate_step inline on the event loop for coupled tanks",
+  "severity": "medium",
+  "claim": "On a coupled two-tank install with a space-dominant cycle and wood-tank rate, coordinator._best_effort_cycle_step(self._record_accuracy) calls ThermalModel.simulate_step synchronously on the asyncio event loop thread via fold_flow_lift -> fold_coupling -> coupling_sample.",
+  "mechanism": "coordinator.py:3854 awaits _best_effort_cycle_step(self._record_accuracy), which invokes step() synchronously on the loop thread (coordinator.py:516). _record_accuracy (coordinator.py:7036) calls ThermalLearning.fold_flow_lift, which calls FlowCurveBias.fold_coupling (thermal_learning.py:1411), calling flow_lift.coupling_sample (flow_lift.py:449), which calls probe.simulate_step(...) directly (flow_lift.py:238) without _await_off_loop.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_p10_coupling_loop.py",
+   "harness_path": "dev/audit/rounds/round13/D14/s1-twin/detect_p10_coupling_loop.py",
+   "value": 1,
+   "unit": "loop-thread simulate_step calls/cycle",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "shared remote container, load1=4.98-6.67; contention-immune counts/values only",
+   "tolerance": "exact",
+   "load1": 5.17,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/flow_lift.py:coupling_sample",
+  "perturbation": {
+   "change": "Patch flow_lift.tanks_coupled to return False (or use separate tanks)",
+   "expected_direction": "to_zero",
+   "observed_value": "coupled=1 -> tanks_coupled_false=0 (null separate tanks=0)"
+  },
+  "metric_definition": "Count of ThermalModel.simulate_step invocations whose threading.get_ident() equals the asyncio event loop thread during one fold_flow_lift cycle step.",
+  "phenomenon_property": "Every ThermalModel simulation kernel call reachable from an async coordinator cycle runs via the process worker (_await_off_loop), never on the event loop thread.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_p10_coupling_loop.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_p10_coupling_loop.py --null",
+   "value": 0,
+   "note": "Identical coupled-geometry parameters with tank_coupling='separate' invoke simulate_step 0 times on the loop thread."
+  },
+  "proposed_fix_scope": "Compute coupling_sample via _await_off_loop (matching _hybrid_replayed at coordinator.py:826) and fold the returned scalar sample on the loop. Extend tests/replay.py's P10 arm with a coupled two-tank scenario as a barrier (~1 s).",
+  "files": [
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/thermal_learning.py",
+   "custom_components/heatpump_optimizer/flow_lift.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "P10",
+  "report_dir": "dev/audit/rounds/round13/D14/s1-twin"
+ },
+ {
+  "id": "D14-s1-73",
+  "scope": "D14-s1",
+  "step": "D14.M4",
+  "title": "N-period-rollover: PeakTracker.observe wipes month peaks on any backward month != self.month sample",
+  "severity": "medium",
+  "claim": "A single backward-dated November sample observed by PeakTracker.observe during December followed by a normal December sample drops billed_peak_kw from 7.000 kW to 1.000 kW and overwrites closed_peaks with November's 2.000 kW.",
+  "mechanism": "tariff.py:277 checks `if month != self.month:` rather than `if month > self.month:`. Both coordinator call sites (coordinator.py:6080 and 6188) pass dt_util.now() without monotonicity filtering across months. A clock step back or out-of-order timestamp crossing a month boundary rolls December into closed_peaks and empties peaks; returning to December then rolls November into closed_peaks and permanently discards December's peaks. Separately, dhw_draws.DrawStats.fold (dhw_draws.py:75) uses `!=` on (label, date_key), splitting direct wrapped tuples at midnight (parse_windows already splits wrapping specs into two segments before calling it).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_period_rollover.py",
+   "harness_path": "dev/audit/rounds/round13/D14/s1-twin/detect_period_rollover.py",
+   "value": 6.0,
+   "unit": "kW lost",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64",
+   "cpu_or_wall": "n/a",
+   "contention_note": "shared remote container, load1=4.98-6.67; contention-immune counts/values only",
+   "tolerance": "±0.001 kW",
+   "load1": 5.17,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/tariff.py:PeakTracker.observe",
+  "perturbation": {
+   "change": "Insert one backward-dated 2026-11-30 sample mid-December (--perturb) vs forward rollover 2026-12 -> 2027-01 (--null)",
+   "expected_direction": "up",
+   "observed_value": "null lost_kw=0.000 (closed=7.000) -> perturb lost_kw=6.000 (active=1.000, closed=2026-11:2.000)"
+  },
+  "metric_definition": "Loss in December billed_peak_kw (before minus after) when a backward-dated prior-month sample precedes a resumed current-month sample.",
+  "phenomenon_property": "A period tracker rolls over only on a strictly advancing period key (new_period > current_period); a backward-dated sample never discards the current or closed period.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_period_rollover.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_period_rollover.py --null",
+   "value": 0.0,
+   "note": "Forward month rollover 2026-12 -> 2027-01 preserves closed_month=2026-12 at 7.000 kW (lost_kw=0.000)."
+  },
+  "proposed_fix_scope": "In tariff.py:277 ignore samples with `month < self.month` (or fold into closed_peaks only when matching closed_month) and roll over only when `month > self.month`. Add a regression assertion in tests/features.py (<0.1 s) and inspect curve_learning.py:89 (same `!=` day rollover pattern).",
+  "files": [
+   "custom_components/heatpump_optimizer/tariff.py",
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-period-rollover",
+  "report_dir": "dev/audit/rounds/round13/D14/s1-twin"
+ },
+ {
+  "id": "D14-s1-74",
+  "scope": "D14-s1",
+  "step": "D14.M4",
+  "title": "N-orphaned-handoff: handoff/handoff-body pair r13-nzone-proto-p1-p3 stranded 56.73 h with no PR",
+  "severity": "low",
+  "claim": "Under r12_d14_gh_inputs.py's 3-juncture orphan predicate over 49 origin handoff/handoff-body refs in window 2026-12-30T00:00:00Z..2026-12-31T19:15:35Z, 1 topic (r13-nzone-proto-p1-p3, age 56.73 h) is stranded with no open/closed PR and not an ancestor of main or any live head (plus 1 dangling handoff-body ref r12-nzone-card-docs-r3 with no handoff ref).",
+  "mechanism": "N-orphaned-handoff remains prototype-only: no standing check enforces that every handoff/handoff-body pair older than 2 h reaches a PR or ancestry in main. Distinct from known open D14-s1-82 (bus.sh orphans false-positiving 57/69 refs that owe no PR): here 46/49 refs are classified no_body and excluded, leaving 1 true stranded pair (handoff_sha 40ece60994b595fecb772a2d002051855993572f, body_sha 53b638dcd56c651a04a801694c2126f57dc8344e, repair=opener).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/analyze_gh_inputs.py",
+   "harness_path": "dev/audit/rounds/round13/D14/s1-twin/analyze_gh_inputs.py",
+   "value": 1,
+   "unit": "stranded handoff pairs",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "shared remote container, load1=4.98-6.67; contention-immune counts/values only",
+   "tolerance": "exact",
+   "load1": 4.98,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/audit/harnesses/r12_d14_gh_inputs.py:ALL_ROWS[N-orphaned-handoff]",
+  "perturbation": {
+   "change": "Run analyze_gh_inputs.py --null (clean fixture) vs --perturb (adds 1 stranded topic)",
+   "expected_direction": "up",
+   "observed_value": "null=0 -> perturb=1 (live window=1 stranded, 1 no_handoff_ref)"
+  },
+  "metric_definition": "Count of origin handoff/handoff-body pairs older than 2 h with no open/closed PR and no ancestry in main or live open heads.",
+  "phenomenon_property": "Every origin handoff-body ref paired with a handoff ref reaches a pull request, ancestry in main, or an explicit retirement disposition within the aged window.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/analyze_gh_inputs.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/analyze_gh_inputs.py --null",
+   "value": 0,
+   "note": "Synthetic 5-row fixture with ancestor-only handoff returns orphaned_handoff_stranded=0."
+  },
+  "proposed_fix_scope": "Disposition r13-nzone-proto-p1-p3 (open PR or retire ref) and r12-nzone-card-docs-r3, and promote the 3-juncture predicate from r12_d14_gh_inputs.py into a standing read-only check replacing bus.sh orphans' no_body false positives (D14-s1-82).",
+  "files": [
+   "dev/audit/harnesses/r12_d14_gh_inputs.py",
+   "tools/audit/seat/bus.sh"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-orphaned-handoff",
+  "report_dir": "dev/audit/rounds/round13/D14/s1-twin"
+ },
+ {
+  "id": "D14-s1-75",
+  "scope": "D14-s1",
+  "step": "D14.M3",
+  "title": "N-period-rollover: 3 day-counter trackers inflate counts and trip bias/alarm on backward dates",
+  "severity": "medium",
+  "claim": "Across only 2 distinct calendar days (2026-12-10 and 2026-12-11), backward-dated day samples drive CurveLearner.observe to step heat-curve bias down to -0.2 K (DAYS_PER_STEP=3), SnapshotRing.observe_bias to bias_days=6 with alarmed=True (BIAS_TRIP_DAYS=5), and DhwProfileLearner.async_learn_usage to daytype_samples[0]=4.",
+  "mechanism": "Three day-boundary trackers compare equality/inequality instead of monotonic forward progression: curve_learning.py:89 checks `day != self.open_day` (and calls record_day(now, open_worst) on the backward day, double-closing the open day into DAYS_PER_STEP=3); snapshots.py:143 checks `if day == self._last_day:` (advancing _bias_days on both the backward day and the resumed day until BIAS_TRIP_DAYS=5 trips alarmed=True); dhw_learning.py:832 checks `if self.daytype_last_day[idx] != day:` (doubling distinct-day trust count daytype_samples[idx]). By contrast, ledger.MonthlyLedger keys months by ISO string and retains all 15.0 kWh on 2026-12.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_r13_full2_items.py",
+   "harness_path": "dev/audit/rounds/round13/D14/s1-twin/detect_r13_full2_items.py",
+   "value": 3,
+   "unit": "inflated day-counter trackers",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "shared remote container, load1=5.49; contention-immune counts/deterministic values only",
+   "tolerance": "exact",
+   "load1": 5.49,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/curve_learning.py:CurveLearner.observe",
+  "perturbation": {
+   "change": "Insert backward-dated 2026-12-10 sample(s) after 2026-12-11 (--perturb) vs forward-only 2026-12-10 -> 2026-12-11 (--null)",
+   "expected_direction": "up",
+   "observed_value": "null=0 (bias=0.0 C, bias_days=2 alarmed=0, dhw_samples=2) -> perturb=3 (bias=-0.2 C, bias_days=6 alarmed=1, dhw_samples=4)"
+  },
+  "metric_definition": "Count of day-counter trackers (curve_learning, snapshots, dhw_learning) whose counter inflates or verdict/alarm fires prematurely under backward-dated day samples across 2 distinct calendar days.",
+  "phenomenon_property": "A distinct-day or day-rollover tracker advances only when `day > last_day` (strictly forward ISO date), ignoring backward-dated samples without re-closing or double-counting.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_r13_full2_items.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s1-twin/detect_r13_full2_items.py --null",
+   "value": 0,
+   "note": "Forward-only 2026-12-10 -> 2026-12-11 leaves curve_bias=0.0 C, snapshot_bias_days=2 (alarmed=0), dhw_daytype_samples=2, ledger_backward_kwh_lost=0."
+  },
+  "proposed_fix_scope": "Guard curve_learning.py:89 (`day <= self.open_day` / `record_day` `day <= self._last_day`), snapshots.py:143 (`day <= self._last_day`), and dhw_learning.py:832 (`day > self.daytype_last_day[idx]`), and add backward-day assertions alongside the tariff.py:277 regression check in tests/features.py (<0.1 s). Also inspect scenario_savings.py:656 (`month != open_m`) when cutoffs could contain future months.",
+  "files": [
+   "custom_components/heatpump_optimizer/curve_learning.py",
+   "custom_components/heatpump_optimizer/snapshots.py",
+   "custom_components/heatpump_optimizer/dhw_learning.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-period-rollover",
+  "report_dir": "dev/audit/rounds/round13/D14/s1-twin"
+ }
+]

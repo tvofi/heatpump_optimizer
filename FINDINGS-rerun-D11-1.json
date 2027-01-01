@@ -1,0 +1,588 @@
+[
+ {
+  "id": "D11-s1-01",
+  "title": "The cycle lane's payload budget admits a doubled plan payload; its own control no longer reddens",
+  "severity": "medium",
+  "claim": "tests/cycle_lane.py passes a plan payload doubled by its own payload2x arm in 5 of 5 scenarios, because the recorded budgets admit 3.16 to 3.63 times the baseline reading.",
+  "mechanism": "The lane refuses only above 1.5 x record. The payload shrank to 41-47 % of its record and the record was not lowered; nothing asks for a re-record, and the lane's --self-check, whose payload2x arm fails at the baseline, is started by no CI step (D11-s1-02).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/cycle_payload.py",
+   "harness_path": "dev/audit/rounds/round13/D11/s1/cycle_payload.py",
+   "value": 5,
+   "unit": "scenarios",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux container, 15 GB",
+   "cpu_or_wall": "count",
+   "contention_note": "other runs of this seat on the box; counts do not depend on load",
+   "tolerance": "exact",
+   "load1": 4.73,
+   "thread_factor": 1.1
+  },
+  "instrumented_symbol": "tests/cycle_lane.py:limit_and_ok",
+  "perturbation": {
+   "change": "set each payload_b record in tests/cycle_budgets.json to the clean reading",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "scenarios of cycle_lane.py whose payload_b reads ok under the lane's payload2x arm",
+  "phenomenon_property": "Every channel of the cycle lane refuses the regression its own arm injects, at the recorded budgets.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/cycle_self_check.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/cycle_payload.py",
+   "value": 10,
+   "note": "clean arm ok in 5 of 5 scenarios under both budget files (10 readings)"
+  },
+  "leave_one_out": {
+   "cells": 5,
+   "min": 3.16,
+   "max": 3.63,
+   "drop_most_favourable": 3.37
+  },
+  "proposed_fix_scope": "Re-record payload_b in tests/cycle_budgets.json, and have the lane refuse or report a reading far under its record.",
+  "files": [
+   "tests/cycle_lane.py",
+   "tests/cycle_budgets.json"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "scope": "D11-s1",
+  "step": "D11.M1",
+  "report_dir": "dev/audit/rounds/round13/D11/s1"
+ },
+ {
+  "id": "D11-s1-02",
+  "title": "Five tests/ gates carry a positive control that no CI step starts",
+  "severity": "medium",
+  "claim": "A crash planted as the first statement of the control of 5 tests/ programs leaves every CI command that runs them at its former exit status, while the control run by hand exits 97.",
+  "mechanism": "selftest_wiring.py refuses an unstarted self-test under tools/ and under dev/ paths tools name, never under tests/. generality_matrix.py, house_plant.py, host_probe.py, setup_outcomes.py (--self-test) and cycle_lane.py (--self-check) are outside it; one of the five controls is already red (D11-s1-01).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/hand_only.py",
+   "harness_path": "dev/audit/rounds/round13/D11/s1/hand_only.py",
+   "value": 5,
+   "unit": "programs",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux container, 15 GB",
+   "cpu_or_wall": "count",
+   "contention_note": "other runs of this seat on the box; counts do not depend on load",
+   "tolerance": "exact",
+   "load1": 7.41,
+   "thread_factor": 3.29
+  },
+  "instrumented_symbol": "tools/audit/seat/selftest_wiring.py:self_testing",
+  "perturbation": {
+   "change": "add a tests/run.sh or workflow line that runs one of the five with its control flag, or call the control from its main()",
+   "expected_direction": "down",
+   "observed_value": "layout.py and md_tables.mjs, which call theirs from main(), exit 97 under the same plant"
+  },
+  "metric_definition": "tests/ programs whose control can crash while every CI command naming the program keeps its exit status",
+  "phenomenon_property": "Every program under tests/ that carries a positive control has it started by a CI step or by its own plain run.",
+  "seam_rule": "python3 dev/audit/rounds/round13/D11/s1/test_controls_wired.py  # candidates by text; hand_only.py decides each by a planted crash",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/hand_only.py",
+   "value": 2,
+   "note": "tests/layout.py and tests/md_tables.mjs go red under the same plant"
+  },
+  "proposed_fix_scope": "Extend selftest_wiring.py's universe to tests/ and to the --self-check spelling, and start the five controls (nightly for the slow ones).",
+  "files": [
+   "tools/audit/seat/selftest_wiring.py",
+   "tests/cycle_lane.py",
+   "tests/setup_outcomes.py",
+   "tests/host_probe.py",
+   "tests/generality_matrix.py",
+   "tests/house_plant.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "scope": "D11-s1",
+  "step": "D11.M1",
+  "report_dir": "dev/audit/rounds/round13/D11/s1"
+ },
+ {
+  "id": "D11-s1-03",
+  "title": "Five gate verdict lines can be deleted with every control of the gate still green",
+  "severity": "medium",
+  "claim": "With the statement that turns a computed red into a refusal removed, 5 of 5 gate programs accept a red input and no CI control turns red.",
+  "mechanism": "The controls test the functions that compute the red and not the exit that reports it: coverage_ratchet.py:473, cycle_lane.py:422, prelude.py:791, codescan_wait.py:179, ruleset_cutover.py:434. gate_controls.py removed all five at once beside 94 other refusals: tests/entities.py, doc_claims.py, harness_headers.py, closure.py selftest and check-wave-script.mjs reported nothing about any of the five. prelude and pr-contract (codescan_wait) are required members of the merge gate.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/verdicts.py --with-controls",
+   "harness_path": "dev/audit/rounds/round13/D11/s1/verdicts.py",
+   "value": 5,
+   "unit": "programs",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux container, 15 GB",
+   "cpu_or_wall": "count",
+   "contention_note": "other runs of this seat on the box; counts do not depend on load",
+   "tolerance": "exact",
+   "load1": 5.99,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/coverage_ratchet.py:main",
+  "perturbation": {
+   "change": "verdicts.py --with-case: the control also runs the entry point on the red input",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "gate programs that accept a red input with their verdict statement removed and no CI control of theirs red",
+  "phenomenon_property": "Every gate program has a control that runs its entry point on a red input and expects a non-zero exit.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/gate_controls.py everything",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/verdicts.py",
+   "value": 5,
+   "note": "a green input is accepted and a red one refused by every unmodified program"
+  },
+  "proposed_fix_scope": "One entry-point case per program: planted red in, non-zero out. Add their verdict lines to selftest_mutants.py's plants.",
+  "files": [
+   "tests/coverage_ratchet.py",
+   "tests/cycle_lane.py",
+   "tools/ci/prelude.py",
+   "tools/ci/codescan_wait.py",
+   "tools/ci/ruleset_cutover.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "scope": "D11-s1",
+  "step": "D11.M1",
+  "report_dir": "dev/audit/rounds/round13/D11/s1"
+ },
+ {
+  "id": "D11-s1-04",
+  "title": "A quarter of the Python governance instruments' judging refusals have no positive control",
+  "severity": "medium",
+  "claim": "260 of 986 judging refusals in 92 self-testing instruments can be removed, or are never entered, with the instrument's own self-test green; neutered together, they leave tests/entities.py, doc_claims.py, harness_headers.py and check-wave-script.mjs as green as before.",
+  "mechanism": "selftest_mutants.py plants 35 neutered refusals in 11 instruments; nothing measures the others. Usage errors and failed external calls are counted apart and are not in the number. Largest: merge_train.py 29 (no carry, conflict, missing row: each neutered alone, its self-test rc 0), doc_claims.py 25, replan.py 24, roster_edit.py 18. Files another CI program drives (ci_ratchet.py, closure.py, enumerate.py) are left out. Shell instruments are not counted. Five seat scripts have no control of any kind: wt_sync.sh, a1_dispatch_arms.sh, autofix_statuses.sh, ancestry_calls.sh, nightly_ha_local.sh. A site whose neutering is caught by a later refusal is still counted: the number bounds missing controls, not wrong acceptances.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/classify.py",
+   "harness_path": "dev/audit/rounds/round13/D11/s1/classify.py",
+   "value": 260,
+   "unit": "refusal sites",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux container, 15 GB",
+   "cpu_or_wall": "count",
+   "contention_note": "other runs of this seat on the box; counts do not depend on load",
+   "tolerance": "exact",
+   "load1": 0.49,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/selftest_mutants.py:PLANTS",
+  "perturbation": {
+   "change": "refusals.py --perturb: add one self-test case for tools/plan/size_durations.py's empty-sample refusal",
+   "expected_direction": "down",
+   "observed_value": "that site 1 -> 0, whole self-test green"
+  },
+  "metric_definition": "refusal sites that judge an input and survive neutering, or are never entered, under the instrument's own self-test",
+  "phenomenon_property": "Every refusal that judges an input in a self-testing instrument is tripped by that instrument's self-test.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/classify.py",
+  "leave_one_out": {
+   "cells": 92,
+   "min": 0.248,
+   "max": 0.274,
+   "drop_most_favourable": 0.248
+  },
+  "proposed_fix_scope": "Run the census as a nightly report over changed instruments, and drive the listed sites of the instruments the merge gate runs first.",
+  "files": [
+   "tools/audit/seat/selftest_mutants.py",
+   "tools/audit/seat/merge_train.py",
+   "tests/doc_claims.py",
+   "tools/plan/replan.py",
+   "tools/audit/seat/roster_edit.py",
+   "tools/ci/ruleset_cutover.py"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "new",
+  "scope": "D11-s1",
+  "step": "D11.M1",
+  "report_dir": "dev/audit/rounds/round13/D11/s1"
+ },
+ {
+  "id": "D11-s2-01",
+  "scope": "D11-s2",
+  "step": "D11.M2",
+  "title": "Merges reach main with gate red or unfinished and no stand-in receipt",
+  "severity": "critical",
+  "claim": "In 2026-12-21..31, 88 of 191 direct merges landed with `gate` not green at the head, and 17 of the 88 have no stand-in receipt on origin for the merged head (12 of them over a concluded failure).",
+  "mechanism": "The ruleset main-protect-checks is switched off around the merge (80 of the 88 pushes hold no required_status_checks evaluation, and GitHub records them as `pass`). The owner allows this (RULINGS.md, 2026-12-23 and 2026-12-30) on conditions: a stand-in proof, and a named cause for a concluded failure. Nothing on origin checks either condition after the merge. #4807 and #4812, both without a receipt, broke main; #4819 is the repair. No ungated merge was seen after v12.0.0 (6 merges), but agy_cloud_admin_merge.py, which standing-merge.md retires at that cutover, is still in the tree and holds no cutover check (retired_path.py toggle_live=1).",
+  "evidence": {
+   "command": "python3 dev/audit/rounds/round13/D11/s2/receipts.py --prs $HOME/work/prs --suites $HOME/work/suites.json --repo $REPO",
+   "harness_path": "dev/audit/rounds/round13/D11/s2/receipts.py",
+   "value": 17,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "counts; contention does not move them",
+   "tolerance": "exact for the fixed window",
+   "load1": 0.62,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "ruleset 23698884 main-protect-checks:required_status_checks; tools/audit/seat/agy_cloud_admin_merge.py:DEFAULT_RULESET_ID",
+  "perturbation": {
+   "change": "every receipt dropped in memory (--perturb)",
+   "expected_direction": "up",
+   "observed_value": 88
+  },
+  "metric_definition": "merges whose newest finished gate run at the head is not success, with no origin receipt naming that head",
+  "phenomenon_property": "A merge made without a green gate leaves, on origin, a receipt for the merged head and a named cause for each concluded failure",
+  "seam_rule": "python3 dev/audit/rounds/round13/D11/s2/receipts.py --prs $HOME/work/prs --suites $HOME/work/suites.json --repo $REPO",
+  "proposed_fix_scope": "A post-merge check (nightly or postmerge.py) that reads the rule suite of each push to main and goes red on a merge with no evaluation and no receipt; remove or version-gate the toggle tool.",
+  "files": [
+   "tools/audit/seat/agy_cloud_admin_merge.py",
+   "tools/audit/seat/postmerge.py",
+   "dev/governance/roles/standing-merge.md"
+  ],
+  "class_guess": "new",
+  "stop_rule_class": "bug",
+  "report_dir": "dev/audit/rounds/round13/D11/s2"
+ },
+ {
+  "id": "D11-s2-02",
+  "scope": "D11-s2",
+  "step": "D11.M3",
+  "title": "Pull requests merge with no reviewer verdict, three of them after a blocked one",
+  "severity": "high",
+  "claim": "Of 174 non-exempt merges, 16 carry no `Fix review: merge <sha>` on the pull request; for 10 of those no merge verdict is on the pull-request-named review refs either: 7 have none and 3 have `blocked` as the newest before the merge.",
+  "mechanism": "The approval is posted with the tvofi account under the mandate and does not need the verdict tools/pr/app_approve.sh demands. #4965 merged 10 h after `blocked` with its three false user-facing claims in place (late review of 2026-12-30). #4959 was cleared by the approver, not by a new verdict; the approval of #4801 cites a reviewer commit, and no merge verdict is on record. Bodies of the batches state `Fix review: merge` for members; the programme's own late reviews found no such verdict for most. #4954 has a merge verdict committed 7 minutes after its merge. `policy_lint.mjs --stats` prints merges without a verdict and nothing refuses them.",
+  "evidence": {
+   "command": "python3 dev/audit/rounds/round13/D11/s2/unreviewed.py --prs $HOME/work/prs --repo $REPO",
+   "harness_path": "dev/audit/rounds/round13/D11/s2/unreviewed.py",
+   "value": 16,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "counts; contention does not move them",
+   "tolerance": "exact for the fixed window",
+   "load1": 0.62,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/pr/app_approve.sh:VERDICT_AUTHORS; tools/policy/policy_lint.mjs:enumerateMerges",
+  "perturbation": {
+   "change": "one hex digit dropped from every verdict SHA in memory (--perturb)",
+   "expected_direction": "up",
+   "observed_value": 50
+  },
+  "metric_definition": "non-exempt merges with no `Fix review: merge <40 hex>` by another login before the merge and no verdict/<pr> ref",
+  "phenomenon_property": "Every non-exempt merge has, before it, a merge verdict from a seat other than the author that names the merged head, a carried head or each batch member",
+  "seam_rule": "python3 dev/audit/rounds/round13/D11/s2/unreviewed.py --prs $HOME/work/prs --repo $REPO",
+  "proposed_fix_scope": "The owner-mode approval path refuses without the verdict app_approve.sh requires; a batch body names each member's verdict ref and the merge resolves it.",
+  "files": [
+   "tools/pr/app_approve.sh",
+   "tools/audit/seat/merge_pr.sh",
+   "tools/policy/policy_lint.mjs"
+  ],
+  "class_guess": "new",
+  "stop_rule_class": "bug",
+  "report_dir": "dev/audit/rounds/round13/D11/s2"
+ },
+ {
+  "id": "D11-s2-03",
+  "scope": "D11-s2",
+  "step": "D11.M3",
+  "title": "Three owner rulings and the seat contracts state different mandates",
+  "severity": "medium",
+  "claim": "Three mandates stand in RULINGS.md and in a binding contract or the handover with different obligations: merging without GitHub's gate, merging outside the train, and which groups pass the cap.",
+  "mechanism": "orchestrator.md section 11 says \"`gate` passed at the head. Absent is not green.\"; the ruling of 2026-12-23 lets cloud tests stand in at the merge. HANDOVER.md says \"No merge outside the train\"; the ruling of 2026-12-23 orders admin merges with the ruleset disabled. orchestrator.md section 5 exempts only the critical path from the cap; the ruling also exempts outside and owner groups. The rulings were not carried into the contracts, so a seat obeys whichever it read.",
+  "evidence": {
+   "command": "python3 dev/audit/rounds/round13/D11/s2/divergence.py --repo $REPO",
+   "harness_path": "dev/audit/rounds/round13/D11/s2/divergence.py",
+   "value": 3,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "counts; contention does not move them",
+   "tolerance": "exact for the fixed window",
+   "load1": 0.62,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/governance/roles/orchestrator.md; dev/programme/RULINGS.md",
+  "perturbation": {
+   "change": "the sentence \"Absent is not green.\" removed from policy in memory (--perturb)",
+   "expected_direction": "down",
+   "observed_value": 2
+  },
+  "metric_definition": "hand-read pairs whose two quotes are both in the tree and state different obligations",
+  "phenomenon_property": "A mandate has one text; a ruling that changes it changes the contract in the same pull request",
+  "seam_rule": "python3 dev/audit/rounds/round13/D11/s2/divergence.py --repo $REPO",
+  "proposed_fix_scope": "Carry the three rulings into orchestrator.md and HANDOVER.md, then drop the entries from RULINGS.md.",
+  "files": [
+   "dev/governance/roles/orchestrator.md",
+   "dev/programme/HANDOVER.md",
+   "dev/programme/RULINGS.md"
+  ],
+  "class_guess": "N-duplicated-rule",
+  "stop_rule_class": "bug",
+  "report_dir": "dev/audit/rounds/round13/D11/s2"
+ },
+ {
+  "id": "D11-s2-04",
+  "scope": "D11-s2",
+  "step": "D11.M2",
+  "title": "14 of the role contracts never say repository text is data, not instructions",
+  "severity": "medium",
+  "claim": "14 role contracts, orchestrator, judge and standing-merge among them, neither state that repository and GitHub text is data nor name COMMON.md, which does; CLAUDE.md, which every seat loads, does not state it either.",
+  "mechanism": "OWASP LLM01. The rule lives in COMMON.md, the finder's contract. Seats that dispatch, judge and merge read comments and bodies without it. Two of the 14 (standing-roster, standing-tick) are retired stubs.",
+  "evidence": {
+   "command": "python3 dev/audit/rounds/round13/D11/s2/standards.py --api $HOME/work/api --prs $HOME/work/prs",
+   "harness_path": "dev/audit/rounds/round13/D11/s2/standards.py",
+   "value": 14,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "counts; contention does not move them",
+   "tolerance": "exact for the fixed window",
+   "load1": 0.62,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/governance/roles/*.md; CLAUDE.md",
+  "perturbation": {
+   "change": "the sentence added to CLAUDE.md in memory (--perturb)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "role contracts with no data-not-instructions rule and no COMMON.md reference while CLAUDE.md has none",
+  "phenomenon_property": "Every seat that reads GitHub text is told, in a file it loads, that the text is data",
+  "seam_rule": "python3 dev/audit/rounds/round13/D11/s2/standards.py --api $HOME/work/api --prs $HOME/work/prs",
+  "proposed_fix_scope": "Move the one sentence from COMMON.md to CLAUDE.md and leave a pointer.",
+  "files": [
+   "CLAUDE.md",
+   "dev/governance/roles/COMMON.md"
+  ],
+  "class_guess": "new",
+  "stop_rule_class": "hygiene",
+  "report_dir": "dev/audit/rounds/round13/D11/s2"
+ },
+ {
+  "id": "D11-s2-05",
+  "scope": "D11-s2",
+  "step": "D11.M2",
+  "title": "No policy text for halting all seats, a seat incident, or a model outage",
+  "severity": "low",
+  "claim": "14 NIST GOVERN rows that apply to this process find no text in the policy corpus: no halt-all, no seat incident record or after-action review, no model inventory, no vendor-outage fallback.",
+  "mechanism": "Stopping is per seat; root-cause.md and defect-root-cause.md cover product and CI defects. token_ledger.py records a model tier per seat, not a version.",
+  "evidence": {
+   "command": "python3 dev/audit/rounds/round13/D11/s2/standards.py --api $HOME/work/api --prs $HOME/work/prs",
+   "harness_path": "dev/audit/rounds/round13/D11/s2/standards.py",
+   "value": 14,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "counts; contention does not move them",
+   "tolerance": "exact for the fixed window",
+   "load1": 0.62,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/governance/** and CLAUDE.md, README.md, SECURITY.md, HANDOVER.md, RULINGS.md",
+  "perturbation": {
+   "change": "a halt-all line added in memory (--perturb)",
+   "expected_direction": "down",
+   "observed_value": 12
+  },
+  "metric_definition": "NIST AI 100-1/600-1 GOVERN rows marked seat-risk whose search of the policy corpus finds nothing",
+  "phenomenon_property": "The process names who halts every seat, how a seat incident is recorded and reviewed, and what runs when the model is unavailable",
+  "seam_rule": "python3 dev/audit/rounds/round13/D11/s2/standards.py --api $HOME/work/api --prs $HOME/work/prs",
+  "proposed_fix_scope": "One short section in orchestrator.md: halt-all and who may, a seat-incident line on the record issue, the fallback; models with versions in the token ledger.",
+  "files": [
+   "dev/governance/roles/orchestrator.md",
+   "tools/audit/seat/token_ledger.py"
+  ],
+  "class_guess": "new",
+  "stop_rule_class": "hygiene",
+  "report_dir": "dev/audit/rounds/round13/D11/s2"
+ },
+ {
+  "id": "D11-s2-06",
+  "scope": "D11-s2",
+  "step": "D11.M3",
+  "title": "The rulings file grew by 61 entries instead of shrinking",
+  "severity": "low",
+  "claim": "RULINGS.md went from 98 entries and 30,309 bytes at v11.0.0 to 159 entries and 43,539 bytes at the baseline, while at least three of its entries restate text policy already holds.",
+  "mechanism": "Entries are added at the ruling and not dropped when policy states them or when their event is over. Examples restated: the full-universe rule (COMMON.md), AI only where no mechanical check can (designer.md, same sentence), four branches (dev/audit/README.md). Many others name one finished round 11 or 12 event.",
+  "evidence": {
+   "command": "python3 dev/audit/rounds/round13/D11/s2/divergence.py --repo $REPO",
+   "harness_path": "dev/audit/rounds/round13/D11/s2/divergence.py",
+   "value": 159,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "counts; contention does not move them",
+   "tolerance": "exact for the fixed window",
+   "load1": 0.62,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/programme/RULINGS.md",
+  "perturbation": {
+   "change": "the count at the previous baseline 8178ae9f36",
+   "expected_direction": "down",
+   "observed_value": 98
+  },
+  "metric_definition": "lines starting `- ` before `## Superseded` in RULINGS.md",
+  "phenomenon_property": "An entry leaves the file when policy states it or its event is over",
+  "seam_rule": "python3 dev/audit/rounds/round13/D11/s2/divergence.py --repo $REPO",
+  "proposed_fix_scope": "Drop restated and spent entries at closeout; a lint that refuses growth of the count between rounds.",
+  "files": [
+   "dev/programme/RULINGS.md"
+  ],
+  "class_guess": "N-duplicated-rule",
+  "stop_rule_class": "hygiene",
+  "report_dir": "dev/audit/rounds/round13/D11/s2"
+ },
+ {
+  "id": "D11-s2-07",
+  "scope": "D11-s2",
+  "step": "D11.M3",
+  "title": "Decisions in force cite 32 paths that no longer exist",
+  "severity": "low",
+  "claim": "Decisions that are neither superseded nor revoked cite 32 backticked repository paths no tracked file matches; for 27 a file of the same name exists elsewhere.",
+  "mechanism": "The moves to dev/governance/, tools/pr/ and tools/policy/ did not reach the decision records, 0011 and 0013, which define identity and approval, among them. The `citations` class does not report them.",
+  "evidence": {
+   "command": "python3 dev/audit/rounds/round13/D11/s2/retired_path.py",
+   "harness_path": "dev/audit/rounds/round13/D11/s2/retired_path.py",
+   "value": 32,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "counts; contention does not move them",
+   "tolerance": "exact for the fixed window",
+   "load1": 0.62,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "dev/governance/decisions/*.md",
+  "perturbation": {
+   "change": "one dead path planted in memory (--perturb)",
+   "expected_direction": "up",
+   "observed_value": 33
+  },
+  "metric_definition": "distinct (decision, backticked path) pairs that match no tracked file, superseded and revoked decisions excluded",
+  "phenomenon_property": "A path cited by a decision in force resolves in the tree",
+  "seam_rule": "python3 dev/audit/rounds/round13/D11/s2/retired_path.py",
+  "proposed_fix_scope": "Extend policy_lint.mjs citations to dev/governance/decisions with a moved-to map.",
+  "files": [
+   "dev/governance/decisions/0011-app-authored-identity.md",
+   "dev/governance/decisions/0013-verdicts-post-as-the-approver-app.md"
+  ],
+  "class_guess": "N-move-stale-path",
+  "stop_rule_class": "hygiene",
+  "report_dir": "dev/audit/rounds/round13/D11/s2"
+ },
+ {
+  "id": "D11-s2-08",
+  "scope": "D11-s2",
+  "step": "D11.M3",
+  "title": "The published critical path still names round 11, so queues rank no critical group",
+  "severity": "medium",
+  "claim": "critical-path.json was last published on 2026-11-21 with four round 11 groups; none is in the round 13 roster, and all 9 groups on the critical path of the roster on main get the ordinary queue rank.",
+  "mechanism": "roster_lib.critical_path() computes the live path, but dispatch_rank() reads the published file, which gate_priority.py says is republished at each wave edge. Nothing refuses a published id the roster lacks: `at` is never read. Readers: gate_priority.py, merge_train.py, churn_guard.py, owed_watch.py, merge_throughput.py. The roster branch handoff/audit-r13-roster at 6565ff6659 carries the same file (5 of 5 unranked). RULINGS and orchestrator.md section 5 put critical-path work first in every queue.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s2/staleness.py --repo $REPO",
+   "harness_path": "dev/audit/rounds/round13/D11/s2/staleness.py",
+   "value": 9,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "counts only, not affected by load",
+   "tolerance": "exact",
+   "load1": 1.5,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/roster_lib.py:dispatch_rank",
+  "perturbation": {
+   "change": "the published set replaced in memory by the computed one (--perturb)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "groups critical_path() returns for the roster on main that dispatch_rank() ranks RANK_OTHER under the published file",
+  "phenomenon_property": "a published selector outlives the roster it was derived from and its readers cannot tell",
+  "seam_rule": "git grep -n 'critical_path_read(\\|critical_path_groups(' -- tools",
+  "proposed_fix_scope": "Derive the set from the roster at read time and drop the file, or have the readers report UNAVAILABLE when no published id is in the roster.",
+  "files": [
+   "dev/programme/rosters/critical-path.json",
+   "tools/audit/seat/roster_lib.py",
+   "tools/pr/gate_priority.py"
+  ],
+  "class_guess": "N-staleness",
+  "stop_rule_class": "bug",
+  "report_dir": "dev/audit/rounds/round13/D11/s2"
+ },
+ {
+  "id": "D11-s2-09",
+  "scope": "D11-s2",
+  "step": "D11.M3",
+  "title": "Roster groups declare files that do not exist and the roster linter stays silent",
+  "severity": "low",
+  "claim": "Three `files` entries of the round 13 roster name nothing in the tree and brief_lint.mjs prints no line for them; one, strings.js for strings.json, leaves two pairs of groups that edit strings.json without an order between them.",
+  "mechanism": "brief_lint resolves paths in prose, not in `files`. R12-SEAM-solver-objective declares strings.js, so R12-NZONE-CONFIG-FLOW and R12-OWNER-ASSISTANT-GUIDE do not collide with it on paper. The handover records that parallel groups rewriting strings.json merge cleanly and lose text. The other two are req_typed.py (gone) and round13/plan/PLAN.md (an output still to be written).",
+  "evidence": {
+   "command": "python3 dev/audit/rounds/round13/D11/s2/roster_files.py",
+   "harness_path": "dev/audit/rounds/round13/D11/s2/roster_files.py",
+   "value": 3,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "counts only, not affected by load",
+   "tolerance": "exact",
+   "load1": 1.5,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/policy/brief_lint.mjs",
+  "perturbation": {
+   "change": "strings.js written as strings.json in a temporary copy of the roster (--perturb); lost_overlaps goes 2 to 0",
+   "expected_direction": "down",
+   "observed_value": 2
+  },
+  "metric_definition": "`files` entries of the live roster naming no tracked path that brief_lint.mjs prints no line for",
+  "phenomenon_property": "a declared input is not resolved against the tree, so a misspelling reads as no conflict",
+  "seam_rule": "python3 dev/audit/rounds/round13/D11/s2/roster_files.py",
+  "proposed_fix_scope": "brief_lint warns on a `files` or `hot_files` entry not in the tree unless it is marked new; correct strings.js in the roster.",
+  "files": [
+   "dev/programme/rosters/wave-r13-groups.json",
+   "tools/policy/brief_lint.mjs"
+  ],
+  "class_guess": "N-swallowed-failure",
+  "stop_rule_class": "bug",
+  "report_dir": "dev/audit/rounds/round13/D11/s2"
+ },
+ {
+  "id": "D11-s2-10",
+  "scope": "D11-s2",
+  "step": "D11.M3",
+  "title": "Decision 0001 still reads accepted though its own note says the grant lapsed",
+  "severity": "low",
+  "claim": "Decision 0001, the session policy-merge grant, has status accepted and an empty superseded-by, while its note says the grant lapsed and 0007 replaced it; its sibling 0006 reads superseded by 0007.",
+  "mechanism": "The status field is what a script or a seat reads first. No check compares it with the note.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s2/staleness.py --repo $REPO",
+   "harness_path": "dev/audit/rounds/round13/D11/s2/staleness.py",
+   "value": 1,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "counts only, not affected by load",
+   "tolerance": "exact",
+   "load1": 1.5,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools/audit/seat/roster_lib.py:show_roster (same harness); record read: dev/governance/decisions/0001",
+  "perturbation": {
+   "change": "the 0001 status read as superseded (--perturb)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "decisions whose status field is accepted while their head says the grant has lapsed",
+  "phenomenon_property": "a status field contradicts the status note beside it",
+  "seam_rule": "grep -n '^status:\\|^Status:\\|lapsed' dev/governance/decisions/*.md",
+  "proposed_fix_scope": "Set 0001 to superseded, superseded-by 0007.",
+  "files": [
+   "dev/governance/decisions/0001-session-policy-merge-grant.md"
+  ],
+  "class_guess": "N-staleness",
+  "stop_rule_class": "hygiene",
+  "report_dir": "dev/audit/rounds/round13/D11/s2"
+ }
+]

@@ -1,0 +1,7 @@
+CELL sections run 5 of tests/features_actuation.py, calls {'a': 3, 'b': 0}
+RESULT slot_a_reads=3 count
+RESULT slot_b_reads=0 count
+RESULT checks_failing_with_b_reading_a=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=4.48 load
+RESULT swapins=0 count

@@ -1,0 +1,103 @@
+5ef06cd8e8	agree	hybrid_source.py:190	return _LAYOUT_REFUSALS.get(layout) or (REFUSED_WITH_WOOD if wood_furnace_on(config) else None)	Refuses no valve, two tanks, direct slab and wood furnace; only single_tank_valve passes (hybrid_source.py:52-57, thermal_model.py:433-438).
+3aca4eb567	agree	config_flow.py:1827	_money(10, 0.01, "/kWh"), when=hy.configured, group="hybrid"	The other hybrid fields are rendered only once the saved config enables the source.
+3f1adf368f	agree	valve_store.py:514	return math.fsum((cost * source_kw).tolist()) * dt	The entered price multiplies delivered heat kW with no efficiency term, so it must already include efficiency.
+06a9e4d0a0	agree	hybrid_source.py:222	return next((cost for cost in costs	Entity value used only when reader.ok, else entered number; freshness limit is reader default (const.py:2011, 26 h).
+02821649bb	agree	config_flow.py:1828	_entity_of(['sensor', 'input_number'])	Entity is first in the costs tuple (hybrid_source.py:220-222), so a fresh reading wins over the number.
+d85e0455e4	agree	hybrid_source.py:349	return None if state else REASON_OFF	On only makes the source available to plan; delivered heat is replayed separately, not read from the entity (hybrid_source.py freeze_fields).
+16536a1f7f	agree	hybrid_source.py:347	if state is None:	Unmapped entity is always available (hybrid_source.py:343 if not mapped: return None); unknown state gives REASON_UNKNOWN at :347-348.
+a62c3db895	agree	hybrid_source.py:245	capacity if capacity > 0.0 else math.inf	Capacity 0 becomes math.inf in SourceStep.
+8d26ebe451	agree	valve_store.py:565	lift_c = flow_c if source.hold_temp_c is None else np.maximum(flow_c, source.hold_temp_c)	The source lifts its section to at least the hold temperature.
+3a81e44f6f	agree	valve_store.py:565	lift_c = flow_c if source.hold_temp_c is None else np.maximum(flow_c, source.hold_temp_c)	0 maps to None (hybrid_source.py:245), so the lift is only to the curve flow.
+bf02fd0972	agree	valve_store.py:566	spread = source.design_spread_k / design_dt_k	The value is the flow-to-return spread at design; the 5 and 10 K figures are physics guidance, default 5 (const.py:2009).
+0d875eed89	agree	hybrid_source.py:379	reason is None and bool(config.get(CONF_HYBRID_SOURCE_OWNS_DHW))	Flag is on only when the source is available (reason None) and owns_dhw is set.
+a77a703b10	agree	setup_slots.py:108	_RELAY = ("switch", "input_boolean")	Space pump slot takes switch or input_boolean (setup_slots.py:164-165, config_flow.py:1835).
+2d2f8a32b6	agree	pump_schedule.py:154	provably idle and warm; trimming pump losses	OFF is returned only when no plan, curve, outdoor, or rail reason holds (pump_schedule.py:121-154).
+ab4a1f3d3f	agree	pump_schedule.py:166	and not params.one_store and not params.nzone_active	Tank stop requires buffer_is_store (thermal_model.py:326-327; BUFFER_STORE_MIN_VOLUME 100, const.py:1544), no combi, no zone groups (pump_schedule.py:163-167); circulation.py:187-188 overrides plan heat; tank_stop at pump_schedule.py:237-256.
+4dc776193c	agree	circulation.py:188	the rooms are warm; the heat stays in the tank	Reason string set when held.alone, which forces the pump off.
+ed329f7945	agree	pump_schedule.py:147	return True, "freezing outside; circulation protects the pipes"	Below 0 and within 0.3 K of a rail floor the pump runs (pump_schedule.py:150), and the tank stop cannot hold then (_may_stand).
+ab5795adc6	agree	pump_schedule.py:167	and (params.two_tank_modelled or not params.wood_tank_configured))	Zone groups and unmodelled wood tank disable the tank stop; two_tank_modelled is the 4-way two-tank layout (thermal_model.py:445), leaving only the idle rule.
+9bf977f078	nocode	-	-	Hardware advice about a relay; no code decides it.
+5443a93b9a	agree	emitters.py:689	reader.read_bool(CONF_UPPER_FAN_ENTITY)	Fan entity is a flag-domain entity (config_flow.py:1599, setup_slots.py:77-82) read as on/off.
+002884c3d6	agree	emitter_learning.py:446	0.0 if not s.water_moves[k] else	A fan zone read off gets zero draw in emitter learning (emitter_learning.py:394-397); zone groups ignore fan entities (emitters.py:686), where floor emitters are not modelled.
+8a076c2f66	agree	coordinator.py:4015	copy.deepcopy(ctx._thermal_params), still_fans=()	The planning copy of the parameters clears still_fans.
+cc0aa87238	agree	emitters.py:693	return tuple(zone for zone, read in reads if read.ok and read.flag is False)	Zones with no entity or an unreadable entity are absent from still_fans, so they count as running.
+b1724ba3a0	agree	const.py:2016	ROOM_SOURCE_STORED_KINDS: Final = ("masonry", "stove", "fireplace", "other-stored")	Stored kinds and instant kinds (const.py:2017) cover the listed devices.
+8023704442	agree	room_source.py:336	errors[keys["kind"]] = "room_source_needs_input"	Only the fields valid for the kind are shown (config_flow.py:1619-1621) and at least a probe or flag is required.
+e84fc61b4d	agree	room_source.py:367	host = None if zone == ROOM_SOURCE_ZONE_BOTH else places.get(zone)	Zone routes to upper or lower in two-zone layouts; non-two-zone returns 0.5, 0.5 (room_source.py:363-366).
+c25429d269	agree	room_source.py:334	has_probe = bool(spec.surface_entity if spec.stored else spec.power_entity)	Stored kinds take the surface probe (surface_entity read at room_source.py:494).
+02928506e6	agree	room_source.py:334	has_probe = bool(spec.surface_entity if spec.stored else spec.power_entity)	Instant kinds (air-to-air, electric-panel) take the power meter (room_source.py:141-142, 495).
+bc866e7777	agree	room_source.py:441	release = spec.rated_kw if (flg is not None and flg.flag) else 0.0	Flag on releases rated_kw, so it indicates a firing or running source.
+ffa9100f18	agree	room_source.py:462	surface_stored = spec.surface_coeff * excess * tau	Coefficient multiplies the excess above room temperature, giving kW.
+d10769457d	agree	config_flow.py:581	cleaned[key] = val	Saving a changed kind fills the slot fields from the kind preset (config_flow.py:569-582).
+7ad4f863f7	agree	room_source.py:394	charge_kw = spec.firing_kwh / spec.burn_hours	Firing energy per batch spread over burn hours; empty falls back to preset (room_source.py:268).
+3e258481c0	agree	room_source.py:269	burn_hours=_positive_or(burn, preset.burn_hours, 1e-3)	Burn hours used in charge rate (room_source.py:394); empty falls back to preset.
+2a07c53a93	agree	room_source.py:399	decay = math.exp(-burn_dt / tau)	Decay is exponential with tau = decay_hours (room_source.py:387).
+6aae51043c	agree	room_source.py:439	release = max(0.0, float(pwr.value)) * spec.factor	Thermal release = measured power times factor; air-to-air preset 3.0 (room_source.py:141), electric-panel 1.0 (:142).
+f7318849ee	agree	room_source.py:667	step_cap = max(st.release_kw, spec.rated_kw)	Rated kW bounds stored peaks; flag-only release uses rated_kw (room_source.py:441).
+82ed86a195	agree	const.py:2014	ROOM_SOURCE_SLOTS: Final = ("a", "b")	Second slot with its own CONF_ROOM_SOURCE_B_* keys (const.py:2032-2042).
+1eced59ccb	agree	room_source.py:97	CONF_ROOM_SOURCE_B_ZONE: "zone",	Slot B zone routed by the same host logic (room_source.py:367).
+3e93fc4fcb	agree	room_source.py:98	CONF_ROOM_SOURCE_B_SURFACE_ENTITY: "surface",	Slot B surface probe read at room_source.py:494.
+e249cbe2b0	agree	room_source.py:99	CONF_ROOM_SOURCE_B_POWER_ENTITY: "power",	Slot B power meter read at room_source.py:495.
+9473e74a28	agree	room_source.py:100	CONF_ROOM_SOURCE_B_FLAG_ENTITY: "flag",	Slot B flag read at room_source.py:496.
+6197b02c6c	agree	room_source.py:101	CONF_ROOM_SOURCE_B_SURFACE_COEFF: "surface_coeff",	Slot B coefficient uses the same surface_stored formula (room_source.py:462).
+4bf29cb940	agree	room_source.py:102	CONF_ROOM_SOURCE_B_FIRING_KWH: "firing_kwh",	Slot B firing energy used in charge_kw (room_source.py:394).
+80f1005b48	agree	room_source.py:103	CONF_ROOM_SOURCE_B_BURN_HOURS: "burn_hours",	Slot B burn hours via the shared spec path (room_source.py:269, 394).
+c8c5f99216	agree	room_source.py:104	CONF_ROOM_SOURCE_B_DECAY_HOURS: "decay_hours",	Slot B decay time used in the shared exp decay (room_source.py:399).
+b28723150f	agree	room_source.py:105	CONF_ROOM_SOURCE_B_FACTOR: "factor",	Slot B factor multiplies measured power (room_source.py:439).
+48239868d1	agree	room_source.py:106	CONF_ROOM_SOURCE_B_RATED_KW: "rated_kw",	Slot B rated_kw bounds stored peaks (room_source.py:667).
+cab2c49d44	nocode	config_flow.py:1864	CONF_COMFORT_WEIGHT, DEFAULT_COMFORT_WEIGHT, _number(0.1, 20, 0.1)	Trade-off framing of the tuning page; no code decides the wording.
+5eaebfc0d6	agree	optimizer.py:3642	weight = self.config.comfort_weight	The weight scales the comfort terms (optimizer.py:3645-3648), so raising it holds temperature more strictly.
+e2e35ffffe	agree	optimizer.py:3642	weight = self.config.comfort_weight	A lower weight penalises deviation less, letting price dominate.
+173e26a09f	agree	optimizer.py:2761	return self.cycling_cost	Cycling penalty is handed to the solver as cycling_cost (optimizer.py:2688-2692).
+7b09da9e86	agree	const.py:682	DEFAULT_CYCLING_COST: Final = 0.0	Default 0; Compressor Starts sensor is disabled by default (sensor.py:2772), counts starts from the meter (sensor.py:2758).
+04aa42c88b	agree	const.py:1385	DEFAULT_COMPRESSOR_RATED_STARTS: Final = 100000	Default 100000 used as the divisor in wear.py:243.
+9bb7983549	agree	wear.py:243	return float(replacement_cost) / max(1, int(rated_starts))	Replacement cost is divided by rated starts to give price per start.
+39d8125b74	nocode	config_flow.py:1869	DEFAULT_COMPRESSOR_REPLACEMENT_COST, _money(100000, 100)	Field is a money input, default 0.0 (const.py:1382); what a swap costs, labour included, is not code-decidable.
+574e42dce9	agree	coordinator.py:7399	for at in starts if wear > 0 else ():	Wear booked only when the price is above 0; ledger kWh is 0 (coordinator.py:7398-7402).
+355de1cc78	agree	coordinator.py:7386	cost = max(cost, self._wear_price())	Wear price becomes a floor under cycling cost, only when wear_autotune_enabled (coordinator.py:7385).
+a027172130	agree	coordinator.py:7386	cost = max(cost, self._wear_price())	Of the insight block (coordinator.py:7627-7653: narrative, scores, restart advice, starts, report, tiles, diagnosis) only the wear autotune feeds the solver.
+adc0564485	agree	coordinator.py:6465	self._accuracy.sigma((i + 1) * dt_h) * damp,	Margin is built per horizon step from the accuracy model's own error history.
+8d92a152d8	contradict	coordinator.py:6465	self._accuracy.sigma((i + 1) * dt_h) * damp,	Margin is sigma times damp, damp = 1 - trust (coordinator.py:6458), so it is not "exactly" the expected error; cap 0.8 is CONFIDENCE_MARGIN_CAP_C (const.py:1360) and it shrinks with trust as stated.
+025bf16841	agree	price_model.py:588	prices.append(max(0.0, model.predict(when, level)))	Steps past the known prices use the learned shape (flat repeat only before any shape is learned, price_model.py:583).
+76321850d0	agree	optimizer.py:4737	risk = self.config.price_risk_lambda * _padded_nonneg(price_sigma, n_steps)	Premium is lambda times the price error sigma, so it scales with past price error.
+bd56472b72	agree	optimizer.py:4736	if price_sigma is not None and self.config.price_risk_lambda > 0.0:	Lambda 0 skips the premium; default 0.0 (const.py:563).
+07e768ef57	contradict	price_tiles.py:163	return None	Not every scheduled solve prices a tile: the power-cap turn returns None within 6 h of its last one (price_tiles.py:159-163), including its first turn.
+6f794b3827	agree	coordinator.py:8071	simulated = await part.solved(lambda: _await_optimize(self.hass, scratch, inputs)) if base is None or binds else result	Degree tile runs one solve; the cap tile adds the steady pair (whatif.py:297-298), up to three; default False (const.py:1394).
+994512798c	agree	heat_curve.py:141	return bool(parsed.ecl110_displace_set_topic or parsed.ecl110_command_topic	Three sinks: MQTT topics and the entity are all checked (heat_curve.py:141); the state topic only reads.
+5fd8e4e815	agree	heat_curve.py:371	if config.heat_curve_displace_entity and not mode_off:	publish() runs the MQTT arm then the entity arm, so both can be written together.
+61e0dd4574	agree	heat_curve.py:351	if not commanded(config) or (	With no topic and no entity, publish returns False before any write.
+721d55654a	agree	heat_curve.py:265	async def publish_ecl110_topics(	Set topic is the publish target of the MQTT arm (heat_curve.py:265-300).
+ab9c121654	agree	heat_curve.py:199	if not set_topic and not command_topic:	With both topics empty no MQTT restorer or publish is made.
+f52258f841	agree	heat_curve.py:315	"payload": json.dumps(legacy_payload),	The command topic is the one that receives a JSON payload.
+ba77962879	agree	coordinator.py:3248	if not self._ecl110_state_topic:	State topic is subscribed to (coordinator.py:3248-3264); the code only reads it.
+a93b32424c	nocode	const.py:1792	DEFAULT_ECL110_QOS: Final = 1	Advice; code default is 1, not 0.
+5f2c63e022	agree	heat_curve.py:294	"retain": bool(retain),	Retain flag is sent with the publish; default False (const.py:1793).
+273eeabb5c	agree	coordinator.py:5170	np.clip(displace_value, self._ecl110_displace_min, self._ecl110_displace_max)	Displace is clipped to the min..max bounds; default -20 (const.py:1794); "during expensive hours" is the use at coordinator.py:3200, not traced further.
+a21e81dd25	agree	coordinator.py:3197	"displace_value": self._ecl110_displace_max,	Max is the displace used for cheap-heat storage (coordinator.py:3194-3197); default 20 (const.py:1795).
+f3b55552df	agree	thermal_model.py:794	return max(0.1, self.ecl110_pid_time_constant_hours)	First-order filter time constant, default 1.5 h (const.py:1796), floor 0.1 h.
+b6612f9017	agree	optimizer.py:6060	alpha = float(np.clip(self.config.dt_hours / tau, 0.0, 1.0))	Commanded displace is low-passed with alpha from the time constant (optimizer.py:6059-6064).
+adb54a53cf	agree	heat_curve.py:434	async def write_displace(	Number-entity write path for the offset.
+4cc6d2e89c	agree	heat_curve.py:152	neutral=0.0, restored=_restore_recorded	Offset kind restores to 0 on off or unload; "forgets on restart" not code-decidable here.
+4f21951042	agree	heat_curve.py:149	baseline_of=_baseline_reading,	Persistent kind records the baseline read before the first write and restores it (heat_curve.py:149-150).
+149ac0755a	agree	heat_curve.py:400	not a temperature difference	Offset kind requires a temperature-difference unit; 0 is neutral (heat_curve.py:152); "not stored by controller" not code-decidable.
+32f05ac441	nocode	const.py:1797	DEFAULT_HEAT_CURVE_TARGET_KIND: Final = HEAT_CURVE_KIND_OFFSET	Preference advice; default is offset.
+805acedc24	agree	heat_curve.py:659	budget = int(config.heat_curve_persistent_writes_per_day)	Persistent writes are capped per local day (heat_curve.py:659-660).
+103faaf904	agree	heat_curve.py:404	banded = max(-band_k, min(band_k, displace_k)) * per_k	Offset is clamped to plus or minus band_k, then to the entity range (heat_curve.py:406-409).
+e4065bf364	partial	const.py:1803	DEFAULT_HEAT_CURVE_OFFSET_BAND_K: Final = 3.0	Default 3 K shown; searched const.py and heat_curve.py for SG-Ready/Luxtronik step values and found only comments, as they are third-party facts.
+9d455a46ab	agree	heat_curve.py:555	banded = baseline + math.copysign(	Persistent target is baseline plus delta limited to band_k (heat_curve.py:554-555, baseline at :149).
+716a01677e	agree	heat_curve.py:660	if writes_today(state, now) + 2 > budget:	The restore write is counted into the day (heat_curve.py:174-182) and the +2 keeps one for it.
+ab2e8a469d	partial	const.py:1816	DEFAULT_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY: Final = 12	Default 12 shown (4380 a year); searched const.py and heat_curve.py for Daikin/7000 and found only comments, as the quota is a third-party fact.
+bed6c9c64f	agree	heat_curve.py:660	if writes_today(state, now) + 2 > budget:	With budget 0 or 1 the condition is always true, so no write is made.
+6bcf55a7a0	agree	const.py:1817	HEAT_CURVE_PERSISTENT_WRITES_PER_DAY_RANGE: Final = (0, 48)	Range allows values above 19; 19x365=6935 and 20x365=7300 against 7000 by arithmetic, so "above 19 exceeds" holds.
+29038cabb1	agree	heat_curve.py:648	if _age_s(state, now) < 60.0 * float(config.heat_curve_persistent_min_dwell_minutes):	Next write waits until the dwell minutes have passed since the last write.
+81f7108bc8	nocode	const.py:1818	DEFAULT_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES: Final = 60	Default 60 agrees; the response-time rationale is a forum estimate; range 15-360 (const.py:1819) allows 2-3 h.
+d1d425e58c	agree	config_flow.py:2717	saved.update(_derive_preset(saved, stored))	With the preset toggle on, presets.derive (presets.py:188) computes the thermal values from the answers.
+89975886d7	contradict	thermal_learning.py:825	self._ports.publish(house_heat_loss_scale=self.house_heat_loss_scale)	Learning refines loss (and emitter, zone-ratio, COP, buffer, aperture figures) but never the preset thermal masses or slab transfer; publishes at thermal_learning.py:455-825, 1595 and sysid adopts only the loss scale (thermal_learning.py:464).
+c33e2c8f83	nocode	-	-	Toggle instruction and pointer to another page; no code decides it.
+8c1488aeb5	agree	emitters.py:211	answers.get(f"{floor}_emitter_kinds") or []	Kinds list per floor is multi-select; LAWS covers radiators, floor, fan convectors (emitters.py:71-75).
+15103d6cd7	agree	emitters.py:160	listed.get(zone) or (Emitter(kind),)	With no listed emitters the zone takes the kind from the floor answer (emitters.py:155-160).
+e69bb64e67	agree	emitters.py:240	if all(given) else [1.0 / len(entries)] * len(entries)	Heat split by size when all kinds have one (emitters.py:237-240), else equal.
+54a254e979	agree	emitters.py:47	RADIATOR_AT_30_K = 0.515	0.515 is (30/50)^1.3, converting a 75/65/20 (50 K) rating to the 30 K conductance, used via per_size (emitters.py:72).
+6faecf948b	contradict	emitters.py:435	("no_valve", not mixing_valve.is_throttling(p.mixing_valve_mode)),	With no throttling valve (also combi, second source, mixed kinds, or nothing learned yet) every circuit gets bend 0.0 (emitters.py:498-509), so the plan does not count on the extra output.
+8c4e7e6f75	agree	emitters.py:488	configured_loss(p) * DESIGN_LIFT_K	Empty size is sized from configured heat loss (_first_value, emitters.py:467-472).
+df1e94e76f	agree	emitters.py:73	SLAB_TRANSFER_PER_M2, "m²"	Floor size unit is m² (LAWS, emitters.py:73), slab-based heat transfer.

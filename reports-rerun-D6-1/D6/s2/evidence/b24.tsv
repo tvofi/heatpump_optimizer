@@ -1,0 +1,123 @@
+d7fe3d979d	agree	hybrid_source.py:497	"freeze_reason": _freeze_reason(	Reason published while space learning is frozen.
+5ab9aea47b	partial	hybrid_source.py:377	"hybrid_source": reason in _UNMODELLED or (reason is None and delivered > 0.0),	delivered is the replayed modelled source kWh, not an observed delivery.
+0599915ee1	agree	hybrid_source.py:71	_UNMODELLED = frozenset({REASON_MANUAL, REASON_UNKNOWN, REASON_STALE})	Manual control freezes learning.
+adad497024	agree	hybrid_source.py:348	return REASON_UNKNOWN	Availability state unknown.
+b07dca66b8	agree	hybrid_source.py:346	return REASON_STALE	Availability state stale.
+b008bad5b0	agree	hybrid_source.py:408	return FREEZE_REASONS[4] if interval is None else FREEZE_REASONS[0]	Available and no replay yet.
+67ae66d80d	contradict	hybrid_source.py:405	return FREEZE_REASONS[5]	On a refused layout this is returned for any frozen case, including manual control or a stale or unknown season switch, not only while the source is available.
+378486b9f5	agree	binary_sensor.py:282	return bool(self._data().get("away_active"))	On while away.
+8d47e9543b	agree	binary_sensor.py:249	return bool(self._data().get("external_heat_active"))	On while external heat is detected.
+2059dcf17b	agree	binary_sensor.py:90	return bool(data.get("stale_inputs") or data.get("input_problems"))	On for stale or problem inputs.
+f306a1b3ac	agree	binary_sensor.py:130	return bool(self._data().get("ventilation_active"))	Ventilation detector tripped.
+3861502d79	agree	binary_sensor.py:218	return bool(shortfall is not None and shortfall >= self._margin_c())	Room below the mold floor by the margin.
+230a10aba7	partial	wood_fuel.py:548	cheaper = count > 0	On if wood beats the pump in at least one planned running step, not necessarily now or overall.
+be45a5164e	agree	button.py:247	await self.coordinator.async_diagnose_interval()	Diagnoses the last settled interval.
+73f33b1d19	agree	button.py:298	collector.finalize(self.coordinator)	Finalizes the debug collection.
+a48ab37c3d	agree	button.py:178	coordinator, entry, "power_response_sweep", "learning_measure_power_response"	Arms the power response sweep.
+4079e07438	agree	button.py:199	await self.coordinator.async_reset_comfort_weight()	Resets the comfort weight.
+cee3b5d428	agree	button.py:218	await self.coordinator.async_reset_heat_loss_learners()	Resets the heat-loss learners.
+2af895a68e	partial	button.py:145	refused = await async_arm_sysid(self.coordinator, sweep=self._sweep)	The press only arms the test; it runs later when conditions allow.
+a88f829020	agree	button.py:108	reason = await async_optimize_now(self.coordinator)	Runs the optimization now.
+4fae892966	agree	switch.py:147	await self.coordinator.async_set_away(active=True, refresh=False)	Sets away.
+08dc60d8cd	agree	switch.py:236	_unique_key = "boost_dhw"	Boosts the DHW channel.
+680a3d0592	agree	switch.py:244	_unique_key = "boost_space"	Boosts the space channel.
+86164ef200	agree	switch.py:253	_unique_key = "block_dhw"	Blocks the DHW channel.
+b5fe702fef	agree	switch.py:262	_unique_key = "block_space"	Blocks space heating; flags cooling it cannot block.
+336439d6a5	agree	switch.py:282	await boost.set_extheat_block_ignored(self.coordinator, True)	Ignores the external-heat block.
+9bc133314f	agree	switch.py:319	return hybrid_source.flags_of(self.coordinator).manual	Manual control flag.
+8ad183fad7	agree	switch.py:299	return hybrid_source.flags_of(self.coordinator).enabled	Source enable flag.
+47f3ecb6de	agree	switch.py:90	return live_mode(self.coordinator) != MODE_OFF	On while mode is not off.
+8ddf8267f3	agree	datetime.py:44	return parse_return_time(self.coordinator.away_state.override_return_iso)	The away return instant.
+4a302e75c6	agree	services.py:625	reason = await async_optimize_now(coord)	Runs an optimization per entry.
+032e6a80de	agree	services.py:649	await coord.async_set_away(**kwargs)	Sets the away override.
+42c3a9e1ad	agree	services.py:201	vol.Optional("return_time"): vol.Any(None, cv.string),	Return time field.
+3c321216db	agree	services.py:731	write = setter(	Starts, extends or cancels a boost or block.
+879f0b1bef	agree	services.py:216	vol.Required("channel"): vol.In((*boost.CHANNELS, boost.CHANNEL_ALL)),	Channel field.
+58fbc996f7	agree	services.py:217	vol.Optional("entry_id"): cv.string,	Config entry id field.
+1370004da7	agree	services.py:220	vol.Exclusive("duration", "length"): vol.Coerce(float),	Duration field.
+82dd2cdf36	agree	services.py:219	vol.Optional("block", default=False): cv.boolean,	Block field.
+0cfe7ce183	agree	services.py:221	vol.Exclusive("extend", "length"): vol.Coerce(float),	Extend by minutes.
+304b3faa95	agree	services.py:745	await coord.async_set_mode(mode)	Sets the optimizer mode.
+a7b93d2128	agree	services.py:185	vol.Required("mode"): vol.In(	Mode field.
+e0e12610ed	agree	services.py:897	await coord.async_update_thermal_params(params)	Updates thermal parameters.
+4dd84a62b9	agree	coordinator.py:1927	"house_thermal_mass": "	Mapped to the model parameter.
+3aa67168f6	agree	coordinator.py:1926	"house_heat_loss_coefficient": "	Mapped to the model parameter.
+55bfecc7cc	agree	coordinator.py:1928	"slab_thermal_mass": "	Mapped to the model parameter.
+634f1391ac	agree	coordinator.py:1929	"slab_heat_transfer": "	Mapped to the model parameter.
+37cc6d6145	agree	coordinator.py:1930	"heat_pump_cop_nominal": "	Mapped to the model parameter.
+52b9c49aec	agree	coordinator.py:1931	"upper_floor_thermal_mass": "	Mapped to the model parameter.
+dc1d144f90	agree	coordinator.py:1932	"lower_floor_thermal_mass": "	Mapped to the model parameter.
+d17ab9805c	agree	coordinator.py:1933	"inter_zone_heat_transfer": "	Mapped to the model parameter.
+62d815fb33	agree	coordinator.py:1934	"radiator_power_fraction": "	Mapped to the model parameter.
+7abc57c2ff	agree	coordinator.py:1935	"window_area": "	Mapped to the model parameter.
+f6856ecef0	agree	coordinator.py:1936	"solar_heat_gain_coefficient": "	Mapped to the model parameter.
+4c2527c322	agree	coordinator.py:1937	"dhw_tank_volume": "	Mapped to the model parameter.
+30078557ee	agree	coordinator.py:1938	"dhw_setpoint": "	Mapped to the model parameter.
+516e1f7003	agree	coordinator.py:1939	"dhw_min_temperature": "	Mapped to the model parameter.
+21fa8fddb3	agree	coordinator.py:1940	"dhw_daily_consumption": "	Mapped to the model parameter.
+dbc170859f	agree	services.py:536	"dhw_tank_volume", "dhw_setpoint", "dhw_min_temperature", "dhw_daily_consumption", "dhw_cooling_rate",	DHW cooling rate field, applied through apply_dhw_param_edit (coordinator.py).
+d6b4ebf380	agree	coordinator.py:4200	self._learned.reset_buffer(float(params["buffer_cooling_rate"])); save_learned = True	Sets the buffer cooling rate.
+e24631e9c4	agree	coordinator.py:1949	(CONF_DHW_SCHEDULE_ENABLED, "dhw_schedule_enabled", bool),	Enables the time frames.
+255f83d212	agree	coordinator.py:1968	changes["dhw_windows"] = parse_windows(params[CONF_DHW_WINDOWS])	Demand windows.
+92d70cb628	agree	coordinator.py:1950	(CONF_DHW_IDLE_MIN_TEMP, "dhw_idle_min_temp", float),	Idle minimum.
+3465cf7cf8	agree	coordinator.py:1951	(CONF_DHW_LEGIONELLA_ENABLED, "dhw_legionella_enabled", bool),	Legionella enable.
+4e212087b5	agree	coordinator.py:1952	(CONF_DHW_LEGIONELLA_TEMP, "dhw_legionella_temp", float),	Legionella temperature.
+723eed3c53	agree	coordinator.py:1953	(CONF_DHW_LEGIONELLA_INTERVAL_DAYS, "dhw_legionella_interval_days", float),	Legionella interval.
+3cd0ea8f90	agree	coordinator.py:1942	"wind_sensitivity_factor": "	Mapped to the model parameter.
+09ca843781	agree	coordinator.py:1943	"rain_heat_loss_multiplier": "	Mapped to the model parameter.
+cfce5c4295	agree	coordinator.py:1941	"ecl110_pid_time_constant_hours": "	Mapped to the model parameter.
+7952e1c9c6	agree	coordinator.py:1944	"ecl110_displace_min": "	Mapped to the model parameter.
+bf1e47b46e	agree	coordinator.py:1945	"ecl110_displace_max": "	Mapped to the model parameter.
+0384dd013d	agree	services.py:548	vol.Optional("quiet_silent_windows"): cv.string,	Silent window rows.
+7e233cd93b	agree	services.py:549	vol.Optional("quiet_off_windows"): cv.string,	Off window rows.
+9f7ed42f71	agree	services.py:540	"silent_mode_power_fraction", "wind_sensitivity_factor", "rain_heat_loss_multiplier",	Silent power fraction field.
+f3cb39a65f	agree	services.py:925	results[entry_id] = await coord.async_simulate(overrides, steady=True)	Simulates without writing.
+7623c7193a	agree	whatif.py:83	("target_temp", 	Override applied to the scratch config.
+59732f23a3	agree	whatif.py:84	("min_temp", 	Override applied to the scratch config.
+95299ec921	agree	whatif.py:85	("max_temp", 	Override applied to the scratch config.
+0c420addf7	agree	whatif.py:92	("comfort_weight", 	Override applied to the scratch config.
+974b9d1f69.2	agree	whatif.py:86	("comfort_temp_day", 	Override applied to the scratch config.
+2736716108	agree	whatif.py:87	("comfort_temp_night", 	Override applied to the scratch config.
+b93eda3c71	agree	whatif.py:99	("dhw_setpoint", "dhw_setpoint"),	Hot water setpoint override.
+48de1f69d8	agree	whatif.py:100	("dhw_min_temperature", "dhw_min_temp"),	Hot water minimum override.
+3508732600	agree	whatif.py:93	("day_start_hour", 	Override applied to the scratch config.
+46df2e3dac	agree	whatif.py:94	("day_end_hour", 	Override applied to the scratch config.
+95855febb4	agree	whatif.py:144	scratch_params.dhw_windows = parse_windows(spec)	Demand windows override.
+aeb8ca7ef4	agree	wood_fuel.py:447	slots = overrides.get("wood_slots")	Wood slots override.
+86cb3d039b.1	agree	wood_fuel.py:430	wtype = overrides.get(CONF_WOOD_TYPE, config.get(CONF_WOOD_TYPE))	Wood type override.
+1a7b510045	agree	wood_fuel.py:431	packing = overrides.get(CONF_WOOD_PACKING, config.get(CONF_WOOD_PACKING))	Packing override.
+ca8192f019	agree	wood_fuel.py:432	price = finite_float(overrides.get(CONF_WOOD_PRICE_SEK_M3, cfg.wood_price_sek_m3))	Price override.
+6452bea8fe	agree	wood_fuel.py:433	eff = finite_float(overrides.get(CONF_WOOD_FURNACE_EFFICIENCY, cfg.wood_furnace_efficiency))	Efficiency override.
+3be7825e23	agree	services.py:1034	hass.config_entries.async_update_entry(entry, options=options, **identity)	Assigns or clears an entity.
+fb449f7183.1	agree	services.py:236	vol.Required("key"): vol.In(sorted(setup_slots.ASSIGNABLE_KEYS)),	The slot setting key.
+c7fb317725	agree	services.py:237	vol.Required("entity_id"): cv.string,	Entity id.
+aba75d7fee	agree	services.py:241	vol.Optional("manual_setpoint"): _option_number(CONF_MIXING_VALVE_TARGET),	Manual set-point.
+ea131a05dc	agree	services.py:1112	written = {**({CONF_TOPOLOGY_LAYOUT: layout} if layout else {}), **plumbing, **toggles}	Writes the layout.
+972ad8d8a5	agree	services.py:257	vol.Optional("layout"): vol.In(	Layout field.
+358972d5aa	agree	services.py:1122	options[CONF_TOPOLOGY_POSITIONS] = {	Box positions stored.
+4a7c087319	agree	services.py:1107	("dhw", CONF_DHW_ENABLED),	Hot water tank toggle.
+c5f57f9ffd	partial	services.py:1108	("wood", CONF_WOOD_FURNACE_ENABLED),	The field toggles the whole wood furnace group, not only a wood tank.
+4ef73161a3	agree	valve_store.py:124	PLUMBING_ANSWERS: dict[str, tuple[str, ...]] = {CONF_TANK_COUPLING: TANK_COUPLINGS	Tank coupling plumbing answer.
+8e1a9bd781	agree	valve_store.py:124	CONF_PUMP_INLET: PUMP_INLETS}	Pump inlet plumbing answer.
+064aef4fa9	agree	process_plant.py:195	{CONF_DHW_EXCHANGER: DHW_EXCHANGERS}	Hot-water exchanger answer.
+c426e7a726	agree	services.py:1183	updates.update(_quiet_schedule_fields(data))	Persists the schedule.
+0152d4cc9a	agree	services.py:1155	CONF_DHW_MIN_TEMP, CONF_DHW_SETPOINT, CONF_TARGET_TEMP,	Minimum hot water temperature stored.
+d93cc200fc	agree	services.py:1155	CONF_DHW_MIN_TEMP, CONF_DHW_SETPOINT, CONF_TARGET_TEMP,	Target temperature stored.
+9d752e0e3b	agree	services.py:1370	applied[entry_id] = await coord.async_apply_manual_plan(this_override)	Applies the manual plan.
+8c49977c47	agree	services.py:313	vol.Optional("space_slots"): _MANUAL_SLOT_LIST,	Space slots.
+8086140342	agree	services.py:312	vol.Optional("dhw_slots"): _MANUAL_SLOT_LIST,	Hot water slots.
+d0fce90247	agree	services.py:1320	raw_expires = data.get("expires_at")	Expiry field.
+a6c135b0e2	agree	services.py:1380	await coord.async_clear_manual_plan()	Clears the override.
+4d1221ef05	agree	services.py:1435	else coord.async_restore_learned_snapshot()	Restores the snapshot.
+80a98390ca	agree	services.py:332	vol.Optional("source", default="snapshot"): vol.In(("snapshot", "refit")),	Which restart point.
+1f60620c14	agree	services.py:1390	await coord.async_reset_heat_loss_learners(learners)	Resets heat-loss learners.
+3a94190cf9	agree	services.py:340	vol.Optional("learners", default=list): [vol.In(HEAT_LOSS_LEARNERS)],	Learners field.
+551a682c37	agree	services.py:1457	reports[entry_id] = await coord.async_diagnose_interval()	Diagnoses the last interval.
+dd5dbe2fda	agree	services.py:1481	entry.entry_id: debugger.async_command(hass, entry, data["action"])	Debug collection control.
+ff83f1c8b6	agree	services.py:1399	if not await async_factory_reset(coord, data["scope"]):	Factory reset.
+4651a34e4d	agree	services.py:348	vol.Required("scope"): vol.In(FACTORY_RESET_SCOPES),	Scope field.
+c948431c95	agree	services.py:1520	return {"entry_id": entry.entry_id, "brief": brief, "prompt": prompt}	Returns the tuning brief.
+f1c1730462	agree	services.py:1555	parsed = assistant.parse_tuning_answer(	Validates a suggestion reply.
+8269b5395f	agree	services.py:1526	answer: str = data.get("answer") or ""	Assistant reply field.
+34ceb8358e.2	agree	services.py:1527	entity = data.get("ai_task_entity")	AI Task entity field.
+f6f5037b21	agree	services.py:1572	if data.get("stage") and parsed.accepted:	Stages the proposal for the configure flow.

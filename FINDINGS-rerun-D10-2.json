@@ -1,0 +1,429 @@
+[
+ {
+  "id": "D10-s2-01",
+  "scope": "D10-s2",
+  "step": "D10.M1",
+  "title": "Persistent repair notices outlive the config entry they describe",
+  "severity": "medium",
+  "claim": "After an entry is unloaded and removed, all 6 persistent repair notices it raised are still in the issue registry, and nothing is left that could clear them.",
+  "mechanism": "issues.release keeps persistent notices at unload because their fact is in a store or the configuration, and drops the holder; async_remove_entry deletes that store and configuration but clears only the set-up check repairs. The rule asks for repairs the user can act on; this one names an installation that is gone. Fails Q2 of D10-criteria.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/repairs_lifecycle.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s2/repairs_lifecycle.py",
+   "value": 6,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64, 4 CPU, 15 GB, Python 3.14",
+   "cpu_or_wall": "count",
+   "contention_note": "count, contention-immune",
+   "tolerance": "exact",
+   "load1": 0.48,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer:async_remove_entry",
+  "perturbation": {
+   "change": "after async_remove_entry, clear each persistent notice through issues.clear_issue (in memory, printed as persistent_after_removal_perturbed)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "persistent (domain, issue_id) rows left in the issue registry after unload and async_remove_entry of the entry that raised them",
+  "phenomenon_property": "A repair notice an entry raised does not outlive that entry, while a notice another entry still holds stays.",
+  "seam_rule": "grep -nE 'persistent=True' custom_components/heatpump_optimizer/*.py",
+  "stop_rule_class": "bug",
+  "class_guess": "N-uncleared-issue",
+  "files": [
+   "custom_components/heatpump_optimizer/__init__.py",
+   "custom_components/heatpump_optimizer/issues.py"
+  ],
+  "proposed_fix_scope": "async_remove_entry clears the entry's persistent notices; the holder must be known at removal, also after a restart restored the notice without one, and a notice another entry holds stays.",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/repairs_lifecycle.py",
+   "read \"after removal:\" and RESULT persistent_after_removal"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D10/s2"
+ },
+ {
+  "id": "D10-s2-02",
+  "scope": "D10-s2",
+  "step": "D10.M1",
+  "title": "Three persistent repairs stay up after the feature they describe is switched off",
+  "severity": "medium",
+  "claim": "With disinfection turned off, or the power entity removed, the disinfection-unreachable, disinfection-unverified and efficiency-dropped notices are still up after a reload and 5 cycles.",
+  "mechanism": "The only clears are a tank reading at disinfection temperature and an efficiency sample. Turning the cycle off runs _close_disabled, which clears neither notice; the unverified notice is raised only where no tank sensor exists, so without one its clear cannot run at all. Without a power reading _observe_cop_health is not reached. _observe_frequency states and implements the opposite for freq_watchdog, the control here. Resembles D10-s2-01 of this report but the entry lives on. Fails Q2 of D10-criteria.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/repairs_lifecycle.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s2/repairs_lifecycle.py",
+   "value": 3,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64, 4 CPU, 15 GB, Python 3.14",
+   "cpu_or_wall": "count",
+   "contention_note": "count, contention-immune",
+   "tolerance": "exact",
+   "load1": 0.48,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.legionella:_close_disabled",
+  "perturbation": {
+   "change": "legionella._close_disabled also calls clear_unverified_issue and clear_unreachable_issue (patched in memory); the efficiency notice remains",
+   "expected_direction": "down",
+   "observed_value": 1
+  },
+  "metric_definition": "persistent notices of 5 tested still in the registry after their option is off, the entry reloaded and 5 input cycles run",
+  "phenomenon_property": "A persistent notice about a feature is withdrawn when the user turns that feature off or removes the entity it reads.",
+  "seam_rule": "grep -nE 'persistent=True' custom_components/heatpump_optimizer/*.py",
+  "stop_rule_class": "bug",
+  "class_guess": "N-uncleared-issue",
+  "files": [
+   "custom_components/heatpump_optimizer/legionella.py",
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/thermal_learning.py"
+  ],
+  "proposed_fix_scope": "Clear the two disinfection notices where the cycle is inactive or hot water is off, and the efficiency notice where no power or heat reading is configured.",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s2/repairs_lifecycle.py",
+   "read \"left after its feature is off:\" and RESULT stale_after_feature_off; control_freq_watchdog_left is the control"
+  ],
+  "report_dir": "dev/audit/rounds/round13/D10/s2"
+ },
+ {
+  "id": "D10-s2-71",
+  "scope": "D10-s2",
+  "step": "D10.M1",
+  "title": "repair-issues: 35/37 issue sites use bare cross-entry issue_ids; 3 repair clears wipe all entries",
+  "severity": "medium",
+  "claim": "In multi-entry installs, 35 of 37 set_issue/create_issue/_create_issue call sites use bare domain-global issue_ids without embedding entry_id (and without config_entry_id, which requires HA 2026.11.0 above hacs.json's 2025.6.0 floor), so a second entry overwrites the first entry's visible notice in IssueRegistry; 3 repairs.py clear_issue calls omit entry_id and wipe peer entries' holders, 6 sites omit entry_id, and coordinator.py:1623 calls ir.async_delete_issue directly.",
+  "mechanism": "issues.create_issue tracks holders only in an in-memory WeakKeyDictionary while passing bare issue_ids to ir.async_create_issue; repairs.py:74, 106, and 146 call clear_issue without entry_id; coordinator.py:1599/1623 bypass issues._HOLDERS for solve_worker_fallback.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s2-twin/h_repair_issues.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s2-twin/h_repair_issues.py",
+   "value": 35,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 shared cloud container",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune count measured on shared container",
+   "tolerance": "exact",
+   "load1": 2.4,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.issues:create_issue",
+  "perturbation": {
+   "change": "Run h_repair_issues.py --perturb=scope (suffixes issue_id with entry_id in memory and passes entry_id to clear_issue)",
+   "expected_direction": "to_zero",
+   "observed_value": "overwritten_visible_issues=0, clear_without_entry_id_wipes_peer=0, distinct_registry_ids_two_entries=2"
+  },
+  "metric_definition": "Count of set_issue/create_issue/_create_issue call sites whose issue_id omits entry_id, plus overwritten_visible_issues and clear_without_entry_id_wipes_peer in IssueRegistry across two entries.",
+  "phenomenon_property": "Every config-entry-scoped repair issue has an entry_id-unique issue_id (and config_entry_id when HA >= 2026.11.0), passes entry_id on create and clear, and routes deletes through issues.clear_issue.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s2-twin/h_repair_issues.py",
+  "proposed_fix_scope": "Scope entry-owned issue_ids by entry_id across issues.py and callers (35 sites), pass entry_id in repairs.py clear_issue calls and 6 omit sites, and route coordinator.py:1623 through issues.clear_issue.",
+  "files": [
+   "custom_components/heatpump_optimizer/issues.py",
+   "custom_components/heatpump_optimizer/repairs.py",
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/fault_hold.py",
+   "custom_components/heatpump_optimizer/scenario_offer.py",
+   "custom_components/heatpump_optimizer/store.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D10/s2-twin"
+ },
+ {
+  "id": "D10-s2-72",
+  "scope": "D10-s2",
+  "step": "D10.M1",
+  "title": "repair-issues: unload deletes active plan-breach, non-persistent, and persistent worker-fallback issues",
+  "severity": "low",
+  "claim": "Unloading or reloading a config entry deletes active repair issues at __init__.py:450 (issues.note_plan_breaches with data=None), coordinator.py:2832 (issues.release), and coordinator.py:2831 (_clear_worker_fallback deleting persistent solve_worker_fallback), and re-creates shared peer notices, violating the repair-issues rule not to delete issues on entry unload.",
+  "mechanism": "async_unload_entry calls note_plan_breaches(hass, entry, None) and coordinator._release_registrations calls issues.release and _clear_worker_fallback on every reload (including options saves), erasing any user-ignored flag.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s2-twin/h_repair_issues.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s2-twin/h_repair_issues.py",
+   "value": 4,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 shared cloud container",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune count measured on shared container",
+   "tolerance": "exact",
+   "load1": 2.4,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.issues:release",
+  "perturbation": {
+   "change": "Run h_repair_issues.py --perturb=keep-on-unload (suppresses delete calls inside issues.release, note_plan_breaches(None), and _clear_worker_fallback)",
+   "expected_direction": "to_zero",
+   "observed_value": "unload_deleted_issues=0, recreated_peer_issues=0"
+  },
+  "metric_definition": "Count of ir.async_delete_issue calls emitted during unload cleanup for one entry holding plan-breach, non-persistent, and persistent worker-fallback issues.",
+  "phenomenon_property": "Unloading/reloading a config entry never deletes active repair issues (deletion occurs only when the underlying problem clears or the entry is removed).",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s2-twin/h_repair_issues.py",
+  "proposed_fix_scope": "Move issue cleanup from unload (_release_registrations / async_unload_entry) to problem-recovery paths and async_remove_entry (or config_entry_id on HA >= 2026.11.0).",
+  "files": [
+   "custom_components/heatpump_optimizer/__init__.py",
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/issues.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D10/s2-twin"
+ },
+ {
+  "id": "D10-s2-73",
+  "scope": "D10-s2",
+  "step": "D10.M1",
+  "title": "exception-translations: 42 sites pass a positional English message alongside translation_key",
+  "severity": "low",
+  "claim": "All 42 HomeAssistantError, ServiceValidationError, UpdateFailed, and ConfigEntryAuthFailed constructor sites carrying translation_domain and translation_key across button.py (3), coordinator.py (4), debugger.py (1), and services.py (34) also pass a positional English message string, violating the exception-translations rule (home-assistant-exception-message-with-translation).",
+  "mechanism": "Helpers and direct raises retain a positional English fallback message alongside translation_key, causing the pylint rule home-assistant-exception-message-with-translation to fail unconditionally.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s2-twin/h_exception_translations.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s2-twin/h_exception_translations.py",
+   "value": 42,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 shared cloud container",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune count measured on shared container",
+   "tolerance": "exact",
+   "load1": 2.13,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.coordinator:_raise_update_failed",
+  "perturbation": {
+   "change": "Run h_exception_translations.py --perturb=drop-msg (removes positional message argument from coordinator._raise_update_failed in memory and source copy)",
+   "expected_direction": "down",
+   "observed_value": "msg_and_tkey_calls=41, runtime_pos_arg_calls=2"
+  },
+  "metric_definition": "Count of HomeAssistantError/subclass calls passing both positional args and translation_key across custom_components/heatpump_optimizer/*.py.",
+  "phenomenon_property": "Every HomeAssistantError or subclass raised with translation_key and translation_domain omits positional message arguments so text comes solely from strings.json.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s2-twin/h_exception_translations.py",
+  "proposed_fix_scope": "Remove positional English message arguments from all 42 translated exception construction sites across button.py, coordinator.py, debugger.py, and services.py (and update tests that assert str(err) on hastub).",
+  "files": [
+   "custom_components/heatpump_optimizer/button.py",
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/debugger.py",
+   "custom_components/heatpump_optimizer/services.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D10/s2-twin"
+ },
+ {
+  "id": "D10-s2-74",
+  "scope": "D10-s2",
+  "step": "D10.M1",
+  "title": "docs-supported-functions: README lists 62 sensors vs 68, omits 5 table rows, and says 6 vs 8 no-DHW disabled",
+  "severity": "low",
+  "claim": "README.md:516 reads '### Sensors (62 total)' while the integration defines 68 sensors across sensor.py/strings.json/icons.json, 5 conditional sensors have no row in the Entities tables, and README.md:642-646 claims 'six more are disabled by default too' without DHW while runtime async_setup_entry disables 8 additional entities (28 vs 20, omitting switch.dhw_boost and switch.block_dhw).",
+  "mechanism": "Hand-maintained README entity headings, table rows, and disabled-by-default prose drifted behind conditional sensors and DHW-gated switches.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s2-twin/h_entities_gold.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s2-twin/h_entities_gold.py",
+   "value": 6,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 shared cloud container",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune count measured on shared container",
+   "tolerance": "exact",
+   "load1": 2.17,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.sensor:async_setup_entry",
+  "perturbation": {
+   "change": "Run h_entities_gold.py --perturb=fix-readme (updates README header, adds 5 rows, fixes six->eight in memory) or --perturb=enable-dhw-switches (patches BoostDhwSwitch/BlockDhwSwitch enabled default)",
+   "expected_direction": "to_zero",
+   "observed_value": "fix-readme: sensor_header_delta=0, missing_sensor_table_rows=0, no_dhw_extra_disabled_delta=0; enable-dhw-switches: min_disabled_runtime=26, no_dhw_extra_disabled_delta=0"
+  },
+  "metric_definition": "Delta between runtime sensor count (68) and README header (62), plus missing sensor table rows (5) and extra no-DHW disabled count delta (8 - 6 = 2).",
+  "phenomenon_property": "README.md's Entities counts, tables, and disabled-by-default list agree with every entity registered by async_setup_entry across all platforms.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s2-twin/h_entities_gold.py",
+  "proposed_fix_scope": "Update README.md Entities sensor header, add rows for the 5 conditional sensors, and update the no-DHW disabled count from six to eight including DHW Boost and Block DHW.",
+  "files": [
+   "README.md"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D10/s2-twin"
+ },
+ {
+  "id": "D10-s2-75",
+  "scope": "D10-s2",
+  "step": "D10.M1",
+  "title": "docs-data-update: no Data updates section in README and Open-Meteo 20 min / 90 min limits undocumented",
+  "severity": "low",
+  "claim": "README.md has no 'Data updates' section explaining how and how often external APIs are polled, and neither README.md nor docs/*.md documents Open-Meteo's OPEN_METEO_MIN_REFRESH_MINUTES (20 min) refresh throttle or OPEN_METEO_OBSERVED_MAX_AGE_MINUTES (90 min) observation max age.",
+  "mechanism": "External-service refresh throttling and freshness limits live in const.py/open_meteo.py without corresponding user-facing documentation under a Data updates section.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s2-twin/h_docs_data_update.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s2-twin/h_docs_data_update.py",
+   "value": 2,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 shared cloud container",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune count measured on shared container",
+   "tolerance": "exact",
+   "load1": 2.13,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.open_meteo:OpenMeteoSolar._should_refresh",
+  "perturbation": {
+   "change": "Run h_docs_data_update.py --perturb=document-cadence (appends a Data updates section naming 20 minutes and 90 minutes in memory)",
+   "expected_direction": "to_zero",
+   "observed_value": "readme_data_update_heading=1, undocumented_cadence_constants=0"
+  },
+  "metric_definition": "Count of Open-Meteo cadence constants (20 min refresh, 90 min observed max age) absent from Open-Meteo lines in README.md and docs/*.md, plus README '## Data updates' heading check.",
+  "phenomenon_property": "README.md includes a Data updates section documenting polling cadence and API refresh/staleness limits matching production constants.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s2-twin/h_docs_data_update.py",
+  "proposed_fix_scope": "Add a Data updates section to README.md covering coordinator interval, Tibber/price-sensor fetches, weather entity reads, and Open-Meteo's 20 min refresh throttle and 90 min observation max age.",
+  "files": [
+   "README.md"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D10/s2-twin"
+ },
+ {
+  "id": "D10-s2-76",
+  "scope": "D10-s2",
+  "step": "D10.M1",
+  "title": "docs-examples: quality_scale.yaml claims every blueprint is linked on Blueprints Exchange; 2 of 5 are absent",
+  "severity": "low",
+  "claim": "quality_scale.yaml:139-142 claims topic 1025351 'links every one of those blueprints by its raw import URL', whereas fetching https://community.home-assistant.io/t/heat-pump-optimizer-blueprints/1025351.json finds 3 of 5 blueprints under blueprints/automation/ and omits notifications.yaml and notify_wood_cheaper_window.yaml.",
+  "mechanism": "Two blueprints added in-tree after the initial forum post were never added to the Blueprints Exchange topic, while quality_scale.yaml kept claiming every blueprint is linked there.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s2-twin/h_docs_examples.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s2-twin/h_docs_examples.py",
+   "value": 2,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 shared cloud container",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune count measured on shared container (live HTTPS fetch 2026-12-31, topic updated 2026-11-27)",
+   "tolerance": "exact",
+   "load1": 2.13,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/quality_scale.yaml:docs-examples",
+  "perturbation": {
+   "change": "Run h_docs_examples.py --perturb=add-missing-links (appends missing blueprint filenames into fetched topic body in memory)",
+   "expected_direction": "to_zero",
+   "observed_value": "linked_on_exchange=5, missing_from_exchange=0"
+  },
+  "metric_definition": "Count of blueprints/automation/*.yaml filenames absent from the rendered posts of the Blueprints Exchange topic cited in quality_scale.yaml.",
+  "phenomenon_property": "Every blueprint claimed as linked in quality_scale.yaml's docs-examples comment actually appears in the cited Blueprints Exchange topic (or the comment states the linked subset accurately).",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s2-twin/h_docs_examples.py",
+  "proposed_fix_scope": "Add notifications.yaml and notify_wood_cheaper_window.yaml to Blueprints Exchange topic 1025351 or update quality_scale.yaml's docs-examples comment to list the 3 linked blueprints accurately.",
+  "files": [
+   "custom_components/heatpump_optimizer/quality_scale.yaml"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D10/s2-twin"
+ },
+ {
+  "id": "D10-s3-01",
+  "scope": "D10-s3",
+  "step": "D10.M1",
+  "title": "Four class attributes holding the config entry are typed Any while the strict-typing row says none are",
+  "severity": "low",
+  "claim": "At the baseline 4 class attributes that hold the config entry are annotated Any, although Home Assistant's strict-typing rule requires the typed config entry throughout and the register's row reads done and says every attribute annotation is typed.",
+  "mechanism": "away._AwayCoord.entry, boost._BoostCoord.entry, early_cutoff.CutoffInputs.entry and pump_arbiter.ArbiterInputs.entry are Any. Any silences mypy --strict (0 errors), and tests/doc_claims.py:untyped_entry_params walks function parameters only, so no check sees a class field. The coordinator passes self.entry into all four.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub D10_MYPY_PY=<typing venv>/bin/python $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s3/entry_attr_types.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s3/entry_attr_types.py",
+   "value": 4,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-vCPU Linux x86_64 cloud box",
+   "cpu_or_wall": "count",
+   "contention_note": "none that moves a count; the three mypy arms run side by side",
+   "tolerance": "exact",
+   "load1": 1.73,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/early_cutoff.py:CutoffInputs.entry (with pump_arbiter:ArbiterInputs, away:_AwayCoord, boost:_BoostCoord)",
+  "perturbation": {
+   "change": "annotate the four fields HeatPumpOptimizerConfigEntry (in a temp copy): the census reads 0, and mypy then reports 4 of 4 reads of a non-existent entry attribute where it reported 0",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "class-level annotated fields named entry, config_entry or _entry whose annotation is Any, object or bare ConfigEntry",
+  "phenomenon_property": "No class attribute that holds the config entry is typed Any, object or bare ConfigEntry; each names HeatPumpOptimizerConfigEntry, so mypy checks every read through it.",
+  "seam_rule": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s3/entry_attr_types.py | grep ^UNTYPED",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub D10_MYPY_PY=<typing venv>/bin/python $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D10/s3/entry_attr_types.py",
+   "value": 0,
+   "note": "HeatPumpOptimizerCoordinator.config_entry, already typed, is not counted; the typed arm without the misuse probe reports 0 misuses"
+  },
+  "reproduction_steps": [
+   "build a venv from tests/requirements-typing.txt",
+   "run the harness from the export root",
+   "read the UNTYPED lines and missed_misuse_as_shipped=4 against missed_misuse_typed=0"
+  ],
+  "proposed_fix_scope": "Annotate the four fields HeatPumpOptimizerConfigEntry under TYPE_CHECKING. ArbiterInputs.entry defaults to None: drop the default, or narrow at early_cutoff.py:373, where mypy then reports one arg-type error. Extend untyped_entry_params to class fields.",
+  "files": [
+   "custom_components/heatpump_optimizer/away.py",
+   "custom_components/heatpump_optimizer/boost.py",
+   "custom_components/heatpump_optimizer/early_cutoff.py",
+   "custom_components/heatpump_optimizer/pump_arbiter.py",
+   "custom_components/heatpump_optimizer/quality_scale.yaml",
+   "tests/doc_claims.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D10/s3"
+ },
+ {
+  "id": "D10-s3-71",
+  "scope": "D10-s3",
+  "step": "D10.M1",
+  "title": "strict-typing marked done while manifest req scipy ships no py.typed or types-scipy; untyped_requirements unchecked",
+  "severity": "low",
+  "claim": "custom_components/heatpump_optimizer/quality_scale.yaml declares strict-typing done with untyped_requirements=0, but manifest.json requirement scipy>=1.10.0 (installed scipy==1.18.1) ships 0 py.typed files and has no types-scipy package, producing 2 mypy --strict [import-untyped] errors on dhw_planner.py:30 and optimizer.py:56 against the runtime venv while tests/doc_claims.py has 0 checks for untyped_requirements.",
+  "mechanism": "Under Home Assistant's official strict-typing rule (contributors.home-assistant.io/core/quality-scale/strict-typing/, updated 2026-10-23), every requirement in manifest.json must ship a PEP 561 py.typed file or have a separate types- stubs package. At baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, numpy==2.5.5 ships numpy/py.typed, and threadpoolctl (previously recorded as D10-s3-01) has been removed from manifest.json and replaced by fd_gradient.py:BlasThreadController. However, scipy==1.18.1 ships 0 py.typed files, no types-scipy distribution exists on PyPI (only types-scipy-sparse, limited to scipy.sparse and numpy<2), and mypy --strict run against the manifest runtime venv emits 2 [import-untyped] errors (dhw_planner.py:30, optimizer.py:56). The CI typing lane (tests/requirements-typing.txt) instead installs the third-party PEP 561 stub package scipy-stubs==1.18.1.1 (which does provide full typed overloads for linprog and minimize, passing tests/typing_ruler.py with 0 errors, though its [scipy] extra pins scipy>=1.18.1,<1.19 against manifest.json's scipy>=1.10.0). Meanwhile quality_scale.yaml:210 states untyped_requirements=0, and tests/doc_claims.py enforces qs_py_typed_files=1 and qs_entry_param_bare=0 but performs 0 checks for untyped_requirements. Resembles known-open D10-s3-01 (threadpoolctl) on a distinct requirement (scipy); D10-s3-01 itself no longer reproduces.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s3-twin/platinum_strict_typing.py",
+   "harness_path": "dev/audit/rounds/round13/D10/s3-twin/platinum_strict_typing.py",
+   "value": 1,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; count metric is contention-immune (wall/CPU/RSS numbers provisional: true)",
+   "tolerance": "exact",
+   "load1": 4.71,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/manifest.json:requirements",
+  "perturbation": {
+   "change": "Run platinum_strict_typing.py --perturb (drops scipy>=1.10.0 from the in-memory manifest requirements list and skips scipy caller files during the mypy check)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of manifest.json requirements lacking both an installed py.typed marker and a types-<pkg> stub package (0 = pass); paired with mypy --strict [import-untyped] errors on scipy callers.",
+  "phenomenon_property": "Every requirement in manifest.json ships a PEP 561 py.typed marker or has a matching types-<pkg> stub package for the declared version range, and every key=value anchor in quality_scale.yaml is verified by an automated gate check.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s3-twin/platinum_strict_typing.py",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D10/s3-twin/platinum_strict_typing.py from the repository root using the CI runtime venv (numpy 2.5.5, scipy 1.18.1, no scipy-stubs).",
+   "Observe RESULT manifest_reqs_missing_py_typed=1 count, RESULT manifest_reqs_missing_types_pkg=1 count, RESULT scipy_import_untyped_errors=2 count, and RESULT doc_claims_untyped_req_checks=0 count.",
+   "Re-run with --perturb and observe manifest_reqs_missing_py_typed=0, manifest_reqs_missing_types_pkg=0, and scipy_import_untyped_errors=0."
+  ],
+  "proposed_fix_scope": "Either document an explicit custom-integration exception for scipy covered by scipy-stubs (matching quality_scale.yaml's wording without claiming untyped_requirements=0, or marking strict-typing todo with manifest.json adjusted per tests/entities.py's cumulative tier rule until scipy ships py.typed), and add an automated check in tests/doc_claims.py for the untyped_requirements anchor plus scipy-stubs version compatibility against manifest.json's lower bound.",
+  "files": [
+   "custom_components/heatpump_optimizer/manifest.json",
+   "custom_components/heatpump_optimizer/quality_scale.yaml",
+   "custom_components/heatpump_optimizer/dhw_planner.py",
+   "custom_components/heatpump_optimizer/optimizer.py",
+   "tests/doc_claims.py",
+   "tests/requirements-typing.txt"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D10/s3-twin"
+ }
+]

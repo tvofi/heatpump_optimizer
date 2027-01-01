@@ -1,0 +1,577 @@
+[
+ {
+  "id": "D6-s8-01",
+  "scope": "D6-s8",
+  "step": "D6.M2",
+  "title": "sv.json: 15 distinct sentences (26 text units) state something production or recorded facts contradict",
+  "severity": "low",
+  "claim": "Fifteen distinct Swedish sentences in sv.json, standing in 26 text units, state something false: thirteen are contradicted by production, two by recorded outside figures (pump efficiency, primary temperature of a fresh-water station).",
+  "mechanism": "Nine of the sentences describe a condition or case differently from the code, three use an entity name the file does not give that entity, three state a figure or ranking that the model or recorded outside figures contradict. bfaf51a0d3: With room thermometers listed in a one-zone house their mean is used; the model only when none reads.; c81c2ec406: Only a run that takes the tank to the legionella temperature resets the timer; one to the default 55 °C set-point does not.; ab943cfd4c: A combi tank with only a hot-water probe gives no pump-side temperature either, so a fire earns no credit there too.; 7b96d89590: The bottom probe alone also turns the two-tank model on.; f9a4815794: The message also appears when the device reads but every value it maps is already set.; 6b7257aa8d: A combi tank with only a hot-water probe gives no pump-side temperature either, so a fire earns no credit there too.; 2a404a8a8d: A heat pump on/off switch with no set-point entity and no frequency entity is also taken as on/off; the set-point plays no part.; 4614ff8605: Each minute row also stores text from the optimizer's pump arbiter: the duty asked for and where the write came from.; 2a4e479187: none, no fault, heating, running and active are also taken as no fault and are not stored.; b2bac80e17: The sensor is named Kostnad avtalsjämförelse.; 93fa84b48e: The switch is named Optimeraren aktiv.; 57ec6c020a: The switch is named Optimeraren aktiv. 93bc793d9c: The median of models sold is 4.73 at 7/35 °C for air to water and 5.14 at 0/35 °C for ground source (recorded web figures); the model takes the entered figure at 7/35 °C. c75eef64c2: One maker's sheet allows 70 °C and another advises 60 to 70 °C; 60 °C is the limit for hard water only (recorded web figures). 55a50bd1b1: By the integration's own monthly figure, one degree lower has saved more than a week at the away temperature after five weeks. Resembles the known open D6-s8-01 of the same file, whose entry names no sentence, so an overlap cannot be decided from it; the unit ids are listed so that it can be.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py sv",
+   "harness_path": "dev/audit/rounds/round13/D6/s8/claims.py",
+   "value": 15,
+   "unit": "distinct false sentences",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, x86_64, 4 CPUs, Linux 6.18",
+   "cpu_or_wall": "count",
+   "contention_note": "a count does not depend on load",
+   "tolerance": "exact",
+   "load1": 2.13,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.thermal_model:InstallCapability.can_duty_cycle",
+  "perturbation": {
+   "change": "InstallCapability.can_duty_cycle patched in memory so that a power switch without a set-point is not on/off, as the sentence says",
+   "expected_direction": "down",
+   "observed_value": 14
+  },
+  "metric_definition": "Distinct claim sentences of the file whose harness check returns false when production is driven or its named text is read at the baseline.",
+  "phenomenon_property": "Every sentence of the file states what production does, in every configuration the sentence covers.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py sv",
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-vocabulary-drift",
+  "files": [
+   "custom_components/heatpump_optimizer/translations/sv.json"
+  ],
+  "reproduction_steps": [
+   "cd to an export of the baseline",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py (15 and 23 FALSE lines, each with the observed value)",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py --perturb (14 and 22)"
+  ],
+  "proposed_fix_scope": "Correct the 15 sentences in sv.json. The English source carries the same statement for most of them; correct both together (see leads).",
+  "report_dir": "dev/audit/rounds/round13/D6/s8"
+ },
+ {
+  "id": "D6-s8-02",
+  "scope": "D6-s8",
+  "step": "D6.M2",
+  "title": "docs/dashboard-card.md: 23 sentences contradict the card, its pictures or Home Assistant",
+  "severity": "low",
+  "claim": "Twenty-three sentences of docs/dashboard-card.md state an order, a label, a condition, a figure, the content of a picture or a configuration that the card, the picture or Home Assistant contradicts.",
+  "mechanism": "line 53 (a44c253dc1): Planning… is decided before Comfort/Boost and Fallback; the table lists it after them.; line 90 (1a59aec501): The pressed pill keeps its length; Starting… is a note after the pills.; line 143 (1557938637): The Advisor picture is of an older card: its heading reads More advice, once turned on; the shipped card's reads More advice.; line 143 (f550565144): The Advisor pictures and chart-anatomy.svg show texts the shipped card no longer has.; line 237 (95be861122): The savings sensors keep the last run's value between runs.; line 264 (3afac2d5e3): The tooltip in the picture, and the card today, give two reasons: a dearer hour and coasting above the floor. No night run, next heating run, last tank heating or next hot-water run.; line 269 (db8a5c0960): The card tests the channel's own draw over 0.05 kW alone; a 0.08 kW step counts as heating.; line 337 (63dbe87005): The picture ends at the slot lanes; no schedule editor is in it.; line 429 (b0cce8e851): The button is labelled Undo my changes.; line 455 (af69e86acd): The label says Press Enter to add or edit a slot.; line 482 (969f5a5166): A wood change's spend is added to the schedule figure.; line 644 (e63f0ffee3): The section is headed More advice.; line 673 (0ad03aac59): The section is headed More advice.; line 690 (0a5f0ca539): Only for an administrator; for any other user the picker does not open.; line 709 (ff29ff1a06): The card computes figures on this page: the lower floor's per cent is the product of two attributes, and the plan's age limit is three solve intervals.; line 749 (dfdf049a00): The row is drawn for administrators only.; line 754 (9d28f3e05e): The button is drawn for administrators only.; line 782 (e56a76e75a): The drawing shows as black boxes with no readable label: its style block is empty.; line 796 (b7f6ae7148): Only for an administrator; for any other user the picker does not open.; line 927 (186f0b48f9): The sensor is named only when it is missing, unavailable or unknown.; line 984 (a03da2c4a7): Home Assistant 2026.12.4 has removed the mode option and loads YAML resources only with resource_mode: yaml, so the example registers nothing.; line 1088 (80e903bf42): Back to automatic also calls clear_manual_plan.; line 1167 (bd8d931fbd): Five series (silent and off windows, the three heat prices) get no chip at all without data. Resembles the known open D6-s1-96 (three descriptions wider or narrower than the card), whose entry names no sentence, so an overlap of up to three cannot be excluded.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py card",
+   "harness_path": "dev/audit/rounds/round13/D6/s8/claims.py",
+   "value": 23,
+   "unit": "distinct false sentences",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, x86_64, 4 CPUs, Linux 6.18",
+   "cpu_or_wall": "count",
+   "contention_note": "no other measurement running; a count does not depend on load",
+   "tolerance": "exact",
+   "load1": 1.03,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "www/heatpump-optimizer-card.js:statusPill",
+  "perturbation": {
+   "change": "statusPill edited in memory so that Planning is decided where the document lists it",
+   "expected_direction": "down",
+   "observed_value": 22
+  },
+  "metric_definition": "Distinct claim sentences of the file whose harness check returns false when production is driven or its named text is read at the baseline.",
+  "phenomenon_property": "Every sentence of the file states what production does, in every configuration the sentence covers.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py card",
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-vocabulary-drift",
+  "files": [
+   "docs/dashboard-card.md"
+  ],
+  "reproduction_steps": [
+   "cd to an export of the baseline",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py (12 and 23 FALSE lines, each with the observed value)",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s8/claims.py --perturb (11 and 22)"
+  ],
+  "proposed_fix_scope": "Correct the sentences in docs/dashboard-card.md, take the pictures again with tests/card_browser.mjs and make_card_figures.mjs, and use resource_mode: yaml in the example. No code change; the black drawing is D6-s8-03.",
+  "report_dir": "dev/audit/rounds/round13/D6/s8"
+ },
+ {
+  "id": "D6-s8-03",
+  "scope": "D6-s8",
+  "step": "D6.M2",
+  "title": "The single-buffer setup drawing in the card document shows as black boxes",
+  "severity": "low",
+  "claim": "The drawing docs/dashboard-card.md shows as the setup schematic for a single buffer tank is painted by a browser as solid black boxes with no readable label.",
+  "mechanism": "tests/setup_qa_render.mjs cuts the setup page's style rules out of the card source with a pattern that ends at \".setup-pipe.invalid {\". The card now writes \".setup-pipe.invalid, .layout-pipe-paint.invalid {\", so the pattern matches nothing, no error is raised and the file gets an empty style block. The two sibling drawings are older and still styled; drawing them again at the baseline makes them black too. No known open id resembles it.",
+  "evidence": {
+   "command": "node dev/audit/rounds/round13/D6/s8/picture_fill.mjs",
+   "harness_path": "dev/audit/rounds/round13/D6/s8/picture_fill.mjs",
+   "value": 30,
+   "unit": "rect elements painted black",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, x86_64, 4 CPUs, Linux 6.18",
+   "cpu_or_wall": "count",
+   "contention_note": "no other measurement running; a count does not depend on load",
+   "tolerance": "exact",
+   "load1": 1.03,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/setup_qa_render.mjs:styleBlock",
+  "perturbation": {
+   "change": "the single-buffer drawing is given, in memory, the style block of hydronic-two-tank.svg",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Rect elements at least 100 units wide in the committed drawing whose computed fill in Chromium is opaque black.",
+  "phenomenon_property": "Every drawing the card document shows is readable, and the renderer stops with an error when it finds no style rules in the card source.",
+  "seam_rule": "node dev/audit/rounds/round13/D6/s8/picture_fill.mjs",
+  "stop_rule_class": "bug",
+  "class_guess": "N-silent-zero",
+  "files": [
+   "docs/img/model/hydronic-single-buffer.svg",
+   "tests/setup_qa_render.mjs"
+  ],
+  "null_control": {
+   "command": "node dev/audit/rounds/round13/D6/s8/picture_fill.mjs",
+   "value": 0,
+   "note": "hydronic-two-tank.svg and hydronic-coil.svg, drawn before the change, in the same run"
+  },
+  "reproduction_steps": [
+   "cd to an export of the baseline",
+   "node dev/audit/rounds/round13/D6/s8/picture_fill.mjs (30, 0, 0; renderer_css_chars=0)",
+   "node dev/audit/rounds/round13/D6/s8/picture_fill.mjs --perturb (0, 0, 0)"
+  ],
+  "proposed_fix_scope": "Make the pattern in tests/setup_qa_render.mjs match the present rule, fail when it matches nothing, and draw the three files again.",
+  "report_dir": "dev/audit/rounds/round13/D6/s8"
+ },
+ {
+  "id": "D6-s9-01",
+  "scope": "D6-s9",
+  "step": "D6.M3",
+  "title": "da.json: 46 distinct statements contradict the code or name a label that is not shown",
+  "severity": "low",
+  "claim": "Danish UI text states facts production contradicts: for example, a combi tank's hot-water probe earns a fire credit without a buffer probe, the disinfection switch write is retried at every update, and a power switch needs a set-point to count as on/off.",
+  "mechanism": "Most sentences translate an English source that is wrong in the same way; others are Danish only: 'fjerne posten' for unload, 'målt gennemstrømning' for a power meter, and five captions no Danish field carries. Two call 0.6 typical of modern triple glazing, where the same file gives 0.3 for triple low-emission glass. Part 2: probes2.py drives four more (da_contradicted=4, 0 under --perturb). The mould-floor help says a hot-water-only mode lets the plan still promise the floor; the plan solved with space heating blocked runs 4.9 K under it in its own room curve (decide.py mold_plan_below_floor_K=4.932, 0 when not blocked). Two texts say transfer fees run a few tenths of a euro and tens of yen per kWh; published averages are 0.09 EUR and under 10 yen (sources, not a run). The set-up text says the defaults fit a typical well-insulated house on a concrete slab; on the package's own presets at 140 m2 the default heat loss is nearest 1960-1980 and 1.95 times post-2005 (decide2.py default_loss_over_post_2005=1.95, 1.00 when started from that preset).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s9/probes.py",
+   "value": 29,
+   "unit": "contradicted facts (da_contradicted); 58 ledger rows false",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "box B12, 4-core Xeon 2.10 GHz linux container",
+   "cpu_or_wall": "count",
+   "contention_note": "count, immune to load",
+   "tolerance": "exact",
+   "load1": 0.13,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tank_memory:tank_levels (and the 28 further symbols probes.py prints)",
+  "perturbation": {
+   "change": "probes.py --perturb gives each probe, in memory, the behaviour, setting or caption its sentence states",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "probes on a state the sentence covers whose production result contradicts the sentence",
+  "phenomenon_property": "A sentence a user reads states behaviour, a condition or a label that production does not have on a state the sentence covers.",
+  "seam_rule": "grep -P '^custom_components/heatpump_optimizer/translations/da.json#\\S*\\t.*\\tfalse\\t' dev/audit/rounds/round13/D6/s9/LEDGER.tsv",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py --perturb",
+   "value": 0,
+   "note": "no cost or time claim; the perturbed arm is the control"
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py --perturb",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes2.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes2.py --perturb",
+   "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide.py",
+   "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide.py --perturb",
+   "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide2.py",
+   "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D6/s9/decide2.py --perturb"
+  ],
+  "proposed_fix_scope": "Correct the sentences in en.json/strings.json and every translation; for the Danish-only ones, da.json. Resembles D6-s9-01 of the earlier record; its fact list was not available to this seat, so a fixer should merge the two.",
+  "files": [
+   "custom_components/heatpump_optimizer/translations/da.json"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D6/s9"
+ },
+ {
+  "id": "D6-s9-02",
+  "scope": "D6-s9",
+  "step": "D6.M3",
+  "title": "heat-curve.md: 4 statements the code contradicts (peak guard over off, curve bias, dwell, removal)",
+  "severity": "low",
+  "claim": "The page says the peak guard can override off, the learned bias stays well inside the configured range, every write waits the dwell, and removing the integration writes nothing; production does none of these.",
+  "mechanism": "async_publish_current_action returns in off; BIAS_MIN is a fixed -4 K whatever the configured range; the off write-back bypasses the dwell; removal unloads first, which restores the baseline, and async_remove_entry itself runs the let-go restore. probes2.py runs the dwell fact: the off write-back goes out one minute after a plan write, while a plan write at the same moment is held (curve_contradicted=1, 0 under --perturb).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s9/probes.py",
+   "value": 3,
+   "unit": "contradicted facts (curve_contradicted); 4 ledger rows false",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "box B12, 4-core Xeon 2.10 GHz linux container",
+   "cpu_or_wall": "count",
+   "contention_note": "count, immune to load",
+   "tolerance": "exact",
+   "load1": 0.13,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "coordinator:HeatPumpOptimizerCoordinator.async_publish_current_action",
+  "perturbation": {
+   "change": "probes.py --perturb gives each probe, in memory, the behaviour, setting or caption its sentence states",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "probes on a state the sentence covers whose production result contradicts the sentence",
+  "phenomenon_property": "A sentence a user reads states behaviour, a condition or a label that production does not have on a state the sentence covers.",
+  "seam_rule": "grep -P '^docs/heat-curve.md#\\S*\\t.*\\tfalse\\t' dev/audit/rounds/round13/D6/s9/LEDGER.tsv",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py --perturb",
+   "value": 0,
+   "note": "no cost or time claim; the perturbed arm is the control"
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py --perturb",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes2.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes2.py --perturb"
+  ],
+  "proposed_fix_scope": "Correct the four sentences. The removal sentence has the mechanism of known open D6-s1-85 (README) at another site.",
+  "files": [
+   "docs/heat-curve.md"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D6/s9"
+ },
+ {
+  "id": "D6-s9-03",
+  "scope": "D6-s9",
+  "step": "D6.M3",
+  "title": "automations.md: 8 statements about the headroom sensor, price, events and example the code contradicts",
+  "severity": "low",
+  "claim": "With a capacity tariff that bills winter months only, the headroom sensor is unavailable in summer, not reporting 0.0 kW; the manual-plan example fires again for the same override after an unavailable state; quiet inputs send no stale event.",
+  "mechanism": "_power_headroom needs sample_factor(now) > 0 where no peak exists; the example's condition passes when from_state lacks the attribute; a pushed-on-change input is left out of InputHealth.details; the release occurrence is keyed on expires_at alone; an entity price includes VAT and surcharge; the sensor is kW where a charger's current entity takes amperes.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s9/probes.py",
+   "value": 8,
+   "unit": "contradicted facts (automations_contradicted); 8 ledger rows false",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "box B12, 4-core Xeon 2.10 GHz linux container",
+   "cpu_or_wall": "count",
+   "contention_note": "count, immune to load",
+   "tolerance": "exact",
+   "load1": 0.13,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "coordinator:HeatPumpOptimizerCoordinator._power_headroom",
+  "perturbation": {
+   "change": "probes.py --perturb gives each probe, in memory, the behaviour, setting or caption its sentence states",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "probes on a state the sentence covers whose production result contradicts the sentence",
+  "phenomenon_property": "A sentence a user reads states behaviour, a condition or a label that production does not have on a state the sentence covers.",
+  "seam_rule": "grep -P '^docs/automations.md#\\S*\\t.*\\tfalse\\t' dev/audit/rounds/round13/D6/s9/LEDGER.tsv",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py --perturb",
+   "value": 0,
+   "note": "no cost or time claim; the perturbed arm is the control"
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py --perturb"
+  ],
+  "proposed_fix_scope": "Correct the sentences; make the example's condition require the attribute on from_state, in the page and in its blueprint.",
+  "files": [
+   "docs/automations.md"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D6/s9"
+ },
+ {
+  "id": "D6-s9-04",
+  "scope": "D6-s9",
+  "step": "D6.M3",
+  "title": "index.html: 9 ledger sentences that hold only after an opt-in, or not at all",
+  "severity": "low",
+  "claim": "The landing page says solar aperture, internal gains, comfort preference, curve correction and the heavy-day hot-water target are learned, and the month is settled three ways; each is off or absent at the shipped defaults.",
+  "mechanism": "The five learners default to False and the fixed contract column needs a fixed price, default 0. Also, realised savings settle at published prices, not forecast ones, and data-copy text is exempt from the test the page says covers every sentence. A document page also changes when README's table does (nav.sh: 8 pages changed, 0 in the control). In six one-day plans of one test house, hot-water windows make at most 12 % of the saving against the baseline (plans.py windows_share_max=0.123, 0.083 without the largest cell), where the page says most of the saving; read as the hot-water saving alone, that sentence was not tested. probes2.py runs the published-price and data-copy facts (index_contradicted=2, 0 under --perturb).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s9/probes.py",
+   "value": 6,
+   "unit": "contradicted facts (index_contradicted); 9 ledger rows false",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "box B12, 4-core Xeon 2.10 GHz linux container",
+   "cpu_or_wall": "count",
+   "contention_note": "count, immune to load",
+   "tolerance": "exact",
+   "load1": 0.13,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "entry_config:EntryConfig.from_mapping",
+  "perturbation": {
+   "change": "probes.py --perturb gives each probe, in memory, the behaviour, setting or caption its sentence states",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "probes on a state the sentence covers whose production result contradicts the sentence",
+  "phenomenon_property": "A sentence a user reads states behaviour, a condition or a label that production does not have on a state the sentence covers.",
+  "seam_rule": "grep -P '^docs/index.html#\\S*\\t.*\\tfalse\\t' dev/audit/rounds/round13/D6/s9/LEDGER.tsv",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py --perturb",
+   "value": 0,
+   "note": "no cost or time claim; the perturbed arm is the control"
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes.py --perturb",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes2.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s9/probes2.py --perturb"
+  ],
+  "proposed_fix_scope": "Say which learners are opt-in, and qualify the contract, savings and test sentences. Resembles D6-s9-02 of the earlier record, whose fact list was not available to this seat.",
+  "files": [
+   "docs/index.html"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D6/s9"
+ },
+ {
+  "id": "D6-s10-01",
+  "scope": "D6-s10",
+  "step": "D6.M2",
+  "title": "fi.json states 25 facts the code contradicts",
+  "severity": "low",
+  "claim": "25 facts stated in 30 text units of fi.json are false when the deciding production code is run. The sentences of findings 03 and 05 are counted here too.",
+  "mechanism": "Automatic plans on/off for a power switch with no frequency entity whether or not a set-point is mapped (InstallCapability.can_duty_cycle), and for an entry still carrying clamp_planned_levels=True; a combi tank with only its hot water probe earns no fire credit: tank_levels gives no pump-side reading; a combi tank's hot water probe gives the fire no credit unless the store is layered and has a second probe; a refused layout shows this reason also while the availability reading is stale or manual control is on; a refused switch-on is tried twice per cycle (ON_ATTEMPTS_PER_BOOST), then not again until the next cycle; a target or comfort temperature above the maximum breaks no bound: the plan spends 0 of 97 steps outside the band; at weight 20 a cold spell with extreme prices still takes the room 3.4 K under comfort, as weight 5 does; on a combi tank a normal charge goes above the set-point where the tap temperature asks for it; on an ordinary tank the cycle is still planned in an isolated 15-minute gap; only a limited store is checked for the hold; on flat prices, with no expensive hour, the plan also sits well under the comfort temperatures; the building's structure does not enter the derived heat loss: area, era and foundation do (presets.derive); the capacity curve learns only from measured heat over measured power, never from an estimate; the forecast cap is max(current release, rated), so the rated output never bounds a stored source's peak; the measured ceiling replaces the fraction only for the user's silent windows; the pump's own silent schedule is capped by the configured fraction; this notice is raised only for data saved by a newer release, never after an upgrade; under Pump duty control the learned offset also moves the fallback flow set-point that is written, price lift off or on; with a throttling mixing valve set up the buffer loss is never learned; with no readable supply switch a cooling pump keeps cooling under channel all; without a throttling mixing valve, or with a bypassing circuit, the metered house heat is not used (valve_store.metered_step)",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py fi",
+   "harness_path": "dev/audit/rounds/round13/D6/s10/findings.py",
+   "value": 25,
+   "unit": "facts",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 cloud container, 4 cores",
+   "cpu_or_wall": "count",
+   "contention_note": "count only; contention-immune",
+   "tolerance": "exact",
+   "load1": 2.34,
+   "thread_factor": 0.992
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/thermal_model.py:InstallCapability.can_duty_cycle",
+  "perturbation": {
+   "change": "--perturb: can_duty_cycle plans on/off only where a set-point is mapped too, as the compressor_modulation text says",
+   "expected_direction": "down",
+   "observed_value": 24
+  },
+  "metric_definition": "distinct facts stated in fi.json that production contradicts when the deciding code runs",
+  "phenomenon_property": "Every sentence of a translation file holds on every configuration in which the page or notice shows it",
+  "seam_rule": "awk -F'\\t' '$6==\"false\" && $1 ~ /fi.json/' dev/audit/rounds/round13/D6/s10/LEDGER.tsv",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py fi (facts that hold)",
+   "value": 2014,
+   "note": "fi.json units decided true by the same probes"
+  },
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-vocabulary-drift",
+  "files": [
+   "custom_components/heatpump_optimizer/translations/fi.json"
+  ],
+  "proposed_fix_scope": "Correct the sentences in fi.json; the same English sentences stand in strings.json and the other languages (leads).",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py fi",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py fi --perturb"
+  ],
+  "expected_golden_drift": [],
+  "report_dir": "dev/audit/rounds/round13/D6/s10"
+ },
+ {
+  "id": "D6-s10-02",
+  "scope": "D6-s10",
+  "step": "D6.M2",
+  "title": "docs/architecture.md states 19 facts the code contradicts",
+  "severity": "low",
+  "claim": "19 facts in 13 units of docs/architecture.md are false, among them that Tibber and Open-Meteo are reached through a Home Assistant entity or service.",
+  "mechanism": "The export gives 19 because the stray ._ files stop one probe from loading; a git archive of the commit gives 20. line 9: the core knows nothing about HA: every module outside the module-level importers imports with homeassistant blocked; line 9: the core knows nothing about HA: every module outside the module-level importers imports with homeassistant blocked; line 19: 48 facts hold, 2 contradict: architecture.md:22 the Tibber feed requested is hourly prices (first query does not ask for quarter-hour resolution); architecture.md:35 inputs.py, drawn in the 'imports homeassistant' glue box, imports homeassistant at module level; line 87: Open-Meteo is reached through a HA entity or service, not a direct HTTP request; line 91: open_meteo.py owns the network client: no other module opens a client session; line 105: snapshots reaches persistence through store.py (snapshots.py imports store); line 114: 173 facts hold, 5 contradict: architecture.md:168 room history saved every 6 h at a 120-minute interval; architecture.md:168 room history saved every 6 h at a 60-minute interval; architecture.md:277 while the fault holds, a circulation-pump command is not written; architecture.md:277 while the fault holds, a power-switch ON is not written; architecture.md:353 switch row names every switch a hybrid-source install constructs; line 389: no module outside the set loads homeassistant on import; line 397: every other module can be driven with no Home Assistant present; line 492: switch row names every entity the switch platform can construct; line 499: a missing path and an undeclared diagram node are both reported; line 517: electric meter with no measured heat reads not measurable, with a COP sensor too; line 521: the zone-group editor page, which edits the stored zone list, is built from the field registry",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py arch",
+   "harness_path": "dev/audit/rounds/round13/D6/s10/findings.py",
+   "value": 19,
+   "unit": "facts",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 cloud container, 4 cores",
+   "cpu_or_wall": "count",
+   "contention_note": "count only; contention-immune",
+   "tolerance": "exact",
+   "load1": 2.82,
+   "thread_factor": 0.998
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/accuracy.py:cop_observability",
+  "perturbation": {
+   "change": "--perturb: cop_observability asks for measured heat before it honours a COP sensor, as line 517 says",
+   "expected_direction": "down",
+   "observed_value": 18
+  },
+  "metric_definition": "distinct facts stated in docs/architecture.md that production contradicts",
+  "phenomenon_property": "Every ownership, import, cadence and transport fact of the architecture page holds for the tree and for every install it describes",
+  "seam_rule": "awk -F'\\t' '$6==\"false\" && $1 ~ /architecture/' dev/audit/rounds/round13/D6/s10/LEDGER.tsv",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py arch (facts that hold)",
+   "value": 67,
+   "note": "architecture.md units decided true"
+  },
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-vocabulary-drift",
+  "files": [
+   "docs/architecture.md"
+  ],
+  "proposed_fix_scope": "Correct the sentences; add the hybrid switches to the switch row and make the entities.py row check construct a hybrid install.",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py arch",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py arch --perturb"
+  ],
+  "expected_golden_drift": [],
+  "report_dir": "dev/audit/rounds/round13/D6/s10"
+ },
+ {
+  "id": "D6-s10-03",
+  "scope": "D6-s10",
+  "step": "D6.M2",
+  "title": "A combi tank earns no fire credit the wood-furnace help promises",
+  "severity": "medium",
+  "claim": "In 5 of 6 combi-tank cells whose hot water probe reads, a burning fire books 0 kW of credit, while the help text says the combi hot water probe gives it.",
+  "mechanism": "The detector takes the pump-side temperature from tank_levels(...)[1]. For a combi store that second level exists only where the store is layered and has two probes, so the detector gets None and books nothing. The plan then buys electric heat the fire already supplies. Separate tanks with a buffer probe book 1.143 kW in the same rig.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py wood",
+   "harness_path": "dev/audit/rounds/round13/D6/s10/findings.py",
+   "value": 5,
+   "unit": "cells",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 cloud container, 4 cores",
+   "cpu_or_wall": "count",
+   "contention_note": "count only; contention-immune",
+   "tolerance": "exact",
+   "load1": 2.55,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._update_external_heat_detection",
+  "perturbation": {
+   "change": "--perturb: a combi store without a second level passes its hot water probe as the pump-side level",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "combi cells (store kind x probes, hot water probe reading) in which a burning fire earns 0 kW credit",
+  "phenomenon_property": "Wherever the help text says a probe gives a fire its credit, the detector receives that reading",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py wood",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py wood",
+   "value": 1.143,
+   "note": "kW: separate tanks with a buffer probe, same fire and demand"
+  },
+  "stop_rule_class": "bug",
+  "class_guess": "N-dead-input",
+  "files": [
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/translations/fi.json"
+  ],
+  "proposed_fix_scope": "Pass the combi store's own reading as the pump-side level, or take the promise out of the text in every language.",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py wood",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py wood --perturb"
+  ],
+  "expected_golden_drift": [],
+  "report_dir": "dev/audit/rounds/round13/D6/s10"
+ },
+ {
+  "id": "D6-s10-05",
+  "scope": "D6-s10",
+  "step": "D6.M2",
+  "title": "The comfort-weight help promises a near-thermostat at 20; the plan dips 3.4 K under comfort",
+  "severity": "medium",
+  "claim": "At comfort weight 20, the maximum, the plan for a cold spell with extreme prices lets the room fall 3.42 K under the comfort temperature, the same as at weight 5, while the help says 20 behaves almost like an ordinary thermostat.",
+  "mechanism": "The comfort pull (optimizer._COMFORT_PULL, 0.025) is small beside the price term, so raising the weight to its maximum changes nothing on extreme prices. The dip is also there without a price reason: on flat prices the default weight dips 3.61 K and weight 20 2.13 K, although the temperature help says the plan drifts from comfort only to avoid expensive hours. The pump can hold the room: with a stronger pull the same case dips 0.82 K. The room stays above its minimum throughout. One synthetic house (tests/profiles.py), start at target.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py comfort",
+   "harness_path": "dev/audit/rounds/round13/D6/s10/findings.py",
+   "value": 3.42,
+   "unit": "K",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 cloud container, 4 cores",
+   "cpu_or_wall": "count",
+   "contention_note": "count only; contention-immune",
+   "tolerance": "exact",
+   "load1": 3.19,
+   "thread_factor": 1.001
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize",
+  "perturbation": {
+   "change": "--perturb: _COMFORT_PULL fifty times stronger",
+   "expected_direction": "down",
+   "observed_value": 0.82
+  },
+  "metric_definition": "deepest dip of the planned room under that hour's comfort temperature, K, weight 20, extreme prices, cold spell",
+  "phenomenon_property": "What the help says a comfort weight does is what the plan does in every price and weather profile",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py comfort",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py comfort",
+   "value": 0.83,
+   "note": "K: weight 20, flat prices, shoulder weather"
+  },
+  "stop_rule_class": "bug",
+  "class_guess": "N-vocabulary-drift",
+  "files": [
+   "custom_components/heatpump_optimizer/translations/fi.json",
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "proposed_fix_scope": "Say what 20 does, or scale the pull so that the maximum weight holds the room as the text says; the owner decides which.",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py comfort",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py comfort --perturb"
+  ],
+  "expected_golden_drift": [],
+  "report_dir": "dev/audit/rounds/round13/D6/s10"
+ },
+ {
+  "id": "D6-s10-06",
+  "scope": "D6-s10",
+  "step": "D6.M2",
+  "title": "docs/architecture.md overstates what doc_claims.py and the architecture score read",
+  "severity": "low",
+  "claim": "Four wrong counts planted in docs/architecture.md (99 sensors, 99 switches, 99 actions, ninety-nine services) all pass the count scan of tests/doc_claims.py, which line 497 says scans every count of a tree-measurable set.",
+  "mechanism": "prose_count_census reads only digit counts in the fixed shapes of _PROSE_COUNT_SHAPES, so sensors, switches, actions and number words go unread; '99 services' is refused. Running the whole script on a commit checkout with the page's 'eight actions' changed to nine, or with '99 sensors and 99 actions' added, also exits 0. Second sentence, lines 503-506: a decomposition of the optimizer 'reads NULL'. python3 dev/audit/rounds/round13/D6/s10/optimizer_move.py OUTDIR moves 55 self-contained functions (844 lines) out of optimizer.py and the score reads dS -1.0, WORSENS, because layer_violations and private_cross_module count every module; moving only the 21 functions that name no other package module reads 0, NULL. Separate from finding 02 because both harnesses need a git checkout of the commit: in the export the ._ files stop doc_claims.py from loading.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D6/s10/count_scan.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s10/count_scan.py",
+   "value": 4,
+   "unit": "counts",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86_64 cloud container, 4 cores",
+   "cpu_or_wall": "count",
+   "contention_note": "count only; contention-immune",
+   "tolerance": "exact"
+  },
+  "instrumented_symbol": "tests/doc_claims.py:prose_count_census",
+  "perturbation": {
+   "change": "--perturb: the scan also reads '<n> actions' as the service count",
+   "expected_direction": "down",
+   "observed_value": 3
+  },
+  "metric_definition": "wrong counts of tree-measured sets planted in docs/architecture.md that the scan does not refuse, of four",
+  "phenomenon_property": "Each instrument docs/architecture.md describes reads what the page says it reads",
+  "seam_rule": "awk -F'\\t' '$6==\"false\" && $1 ~ /architecture/' dev/audit/rounds/round13/D6/s10/LEDGER.tsv",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D6/s10/count_scan.py",
+   "value": 0,
+   "note": "'99 services' planted the same way is refused (missed: 0)"
+  },
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-vocabulary-drift",
+  "files": [
+   "docs/architecture.md"
+  ],
+  "proposed_fix_scope": "Name the counts doc_claims.py reads, and say that package-wide metrics can move on an optimizer split; or widen the scan.",
+  "reproduction_steps": [
+   "from a git checkout of the baseline: PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D6/s10/count_scan.py",
+   "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D6/s10/count_scan.py --perturb",
+   "python3 dev/audit/rounds/round13/D6/s10/optimizer_move.py OUTDIR",
+   "python3 dev/audit/rounds/round13/D6/s10/optimizer_move.py OUTDIR --perturb"
+  ],
+  "expected_golden_drift": [],
+  "report_dir": "dev/audit/rounds/round13/D6/s10"
+ }
+]

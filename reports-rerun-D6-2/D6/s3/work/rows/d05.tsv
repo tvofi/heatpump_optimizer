@@ -1,0 +1,213 @@
+1476	label	-	custom_components/heatpump_optimizer/config_flow.py:1820	CONF_EXTERNAL_HEAT_DECAY_MINUTES	-
+1477	label	-	custom_components/heatpump_optimizer/config_flow.py:1817	CONF_EXTERNAL_HEAT_ENABLED	-
+1478	label	-	custom_components/heatpump_optimizer/config_flow.py:1818	CONF_EXTERNAL_HEAT_ENTITY	-
+1479	label	-	custom_components/heatpump_optimizer/config_flow.py:1819	CONF_EXTERNAL_HEAT_MIN_RISE	-
+1481	label	-	custom_components/heatpump_optimizer/config_flow.py:1824	CONF_WOOD_FURNACE_EFFICIENCY	-
+1482	label	-	custom_components/heatpump_optimizer/config_flow.py:1825	CONF_WOOD_LIGHTING_LEAD_MINUTES	-
+1484	label	-	custom_components/heatpump_optimizer/config_flow.py:1822	CONF_WOOD_PACKING	-
+1485	label	-	custom_components/heatpump_optimizer/config_flow.py:1823	CONF_WOOD_PRICE_SEK_M3	-
+1488	label	-	custom_components/heatpump_optimizer/config_flow.py:1815	CONF_WOOD_TANK_VOLUME	-
+1489	label	-	custom_components/heatpump_optimizer/config_flow.py:1821	CONF_WOOD_TYPE	-
+1490	claim	match	custom_components/heatpump_optimizer/thermal_model.py:2615	t_in = inlet_temp + DHW_WOOD_COIL_EFFECTIVENESS * max(	-
+1491	claim	match	custom_components/heatpump_optimizer/thermal_model.py:383	self.dhw_wood_coil_enabled and self.dhw_enabled and self.two_tank_modelled	also needs hot water enabled
+1492	claim	match	custom_components/heatpump_optimizer/external_heat.py:632	remaining = max(0.0, 1.0 - elapsed / cfg.decay_minutes)	-
+1493	claim	match	custom_components/heatpump_optimizer/external_heat.py:632	remaining = max(0.0, 1.0 - elapsed / cfg.decay_minutes)	suppressing = active or fading
+1494	claim	match	custom_components/heatpump_optimizer/external_heat.py:462	if idle: ... if rate > ceiling * cfg.capacity_margin	idle from meter or compressor frequency
+1495	claim	partial	custom_components/heatpump_optimizer/dhw_planner.py:1164	mask[:horizon] = covered[:horizon]	only next 2 h, only slots where coasting still meets requirement; legionella step exempt; block-ignore switch lifts it
+1496	no-claim	-	custom_components/heatpump_optimizer/config_flow.py:1818	CONF_EXTERNAL_HEAT_ENTITY	advice
+1497	claim	match	custom_components/heatpump_optimizer/external_heat.py:409	if obs.override is not None:	only while detection enabled
+1498	claim	match	custom_components/heatpump_optimizer/coordinator.py:3667	CONF_EXTERNAL_HEAT_ENTITY, max_age_minutes=UNBOUNDED	-
+1499	claim	match	custom_components/heatpump_optimizer/const.py:1931	INPUT_MAX_AGE_MINUTES[CONF_EXTERNAL_HEAT_ENTITY] = 60.0	-
+1500	no-claim	-	custom_components/heatpump_optimizer/config_flow.py:1819	CONF_EXTERNAL_HEAT_MIN_RISE	advice
+1501	no-claim	-	custom_components/heatpump_optimizer/config_flow.py:1819	CONF_EXTERNAL_HEAT_MIN_RISE	advice on asymmetry
+1502	claim	external	custom_components/heatpump_optimizer/coordinator.py:3699	outlet_temp=reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY).ok_value	physical meaning of the probe
+1503	claim	match	custom_components/heatpump_optimizer/external_heat.py:532	fraction = (obs.outlet_temp - obs.hp_tank_temp) / denom	forecast limited to 2 h with fade
+1504	claim	match	custom_components/heatpump_optimizer/coordinator.py:3701	hp_tank_temp=tank_levels(one_store, dhw, buffer, result if two_tank_modelled else None, now, read_lower=...)[1]	-
+1505	claim	match	custom_components/heatpump_optimizer/wood_fuel.py:61	return WOOD_KWH_M3[wood_type][packing] * float(efficiency) / 100.0	-
+1506	claim	match	custom_components/heatpump_optimizer/wood_fuel.py:277	return max(utc_shift(first_start, -timedelta(minutes=lead_minutes)), now, key=utc_instant), first_start	-
+1507	claim	match	custom_components/heatpump_optimizer/binary_sensor.py:323	"lighting_start": fuel.get("lighting_start"),	-
+1508	claim	match	custom_components/heatpump_optimizer/config_flow.py:1812	when=wood_furnace_on, group="wood"	valve outlet still shown in valve group behind a throttling valve
+1509	claim	match	custom_components/heatpump_optimizer/wood_fuel.py:84	if config.get(CONF_DHW_WOOD_COIL_ENABLED):	wood_furnace_inferred never reads tank volume
+1510	claim	partial	custom_components/heatpump_optimizer/wood_fuel.py:34	"birch": {"packed": 1900.0, "loose": 1140.0},	0.60 scales energy per m3, not the price/bill; stacked/dumped wording not in code
+1511	claim	match	custom_components/heatpump_optimizer/wood_fuel.py:76	return float(price_sek_m3) / useful	-
+1512	claim	match	custom_components/heatpump_optimizer/wood_fuel.py:191	or price is None	-
+1517	claim	match	custom_components/heatpump_optimizer/external_heat.py:567	budget = (self.state.wood_energy_kwh if ... not tank_modelled else float("inf"))	in two-tank mode energy enters as initial state instead of a bound
+1518	claim	match	custom_components/heatpump_optimizer/wood_fuel.py:61	WOOD_KWH_M3[wood_type][packing]	-
+1519	claim	match	custom_components/heatpump_optimizer/const.py:379	DEFAULT_WOOD_TYPE: Final = "mixed"	-
+1520	label	-	custom_components/heatpump_optimizer/config_flow.py:1826	group="hybrid"	-
+1521	label	-	custom_components/heatpump_optimizer/config_flow.py:1826	CONF_HYBRID_SOURCE_ENABLED	-
+1522	label	-	custom_components/heatpump_optimizer/config_flow.py:1827	CONF_HYBRID_SOURCE_COST	-
+1523	label	-	custom_components/heatpump_optimizer/config_flow.py:1828	CONF_HYBRID_SOURCE_COST_ENTITY	-
+1524	label	-	custom_components/heatpump_optimizer/config_flow.py:1829	CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY	-
+1525	label	-	custom_components/heatpump_optimizer/config_flow.py:1830	CONF_HYBRID_SOURCE_CAPACITY_KW	-
+1526	label	-	custom_components/heatpump_optimizer/config_flow.py:1831	CONF_HYBRID_SOURCE_HOLD_TEMP	-
+1527	label	-	custom_components/heatpump_optimizer/config_flow.py:1832	CONF_HYBRID_SOURCE_DESIGN_SPREAD	-
+1528	label	-	custom_components/heatpump_optimizer/config_flow.py:1833	CONF_HYBRID_SOURCE_OWNS_DHW	-
+1529	claim	match	custom_components/heatpump_optimizer/valve_store.py:539	return throttled and not (zone_bypasses_valve(p) or two_tank)	series lift split in series_lift (valve_store.py:609)
+1530	claim	partial	custom_components/heatpump_optimizer/valve_store.py:631	total_kw > source.capacity_kw, source.capacity_kw / np.where(...)	capacity-limited source: pump also supplies the excess even when dearer; no switching call for the source
+1531	claim	match	custom_components/heatpump_optimizer/hybrid_source.py:190	return _LAYOUT_REFUSALS.get(layout) or (REFUSED_WITH_WOOD if wood_furnace_on(config) else None)	-
+1532	claim	match	custom_components/heatpump_optimizer/config_flow.py:1827	when=hy.configured, group="hybrid"	-
+1533	claim	match	custom_components/heatpump_optimizer/hybrid_source.py:222	return next((cost for cost in costs if cost is not None and cost >= 0.0), None)	-
+1534	claim	match	custom_components/heatpump_optimizer/hybrid_source.py:220	finite_float(reading.value) if reading is not None and reading.ok else None	entity max age 26 h; also used when unavailable or negative
+1535	claim	match	custom_components/heatpump_optimizer/hybrid_source.py:222	return next((cost for cost in costs if cost is not None and cost >= 0.0), None)	-
+1536	claim	match	custom_components/heatpump_optimizer/hybrid_source.py:343	if not mapped: return None ... return None if state else REASON_OFF	-
+1537	claim	match	custom_components/heatpump_optimizer/hybrid_source.py:343	if not mapped: return None; if stale: ...; if state is None: return REASON_UNKNOWN	also blocked by the enable/manual switches and cooling
+1538	claim	match	custom_components/heatpump_optimizer/hybrid_source.py:245	SourceStep(capacity if capacity > 0.0 else math.inf, ...	-
+1539	claim	match	custom_components/heatpump_optimizer/valve_store.py:581	lift_c = flow_c if source.hold_temp_c is None else np.maximum(flow_c, source.hold_temp_c)	-
+1540	claim	match	custom_components/heatpump_optimizer/hybrid_source.py:245	hold if hold > 0.0 else None	-
+1541	claim	external	custom_components/heatpump_optimizer/const.py:2009	DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K: Final = 5.0	typical emitter figures
+1542	no-claim	-	custom_components/heatpump_optimizer/hybrid_source.py:379	"hybrid_owns_dhw": reason is None and bool(config.get(CONF_HYBRID_SOURCE_OWNS_DHW)),	when-to-turn-on instruction; code uses it only for learning freeze and topology
+1543	label	-	custom_components/heatpump_optimizer/config_flow.py:1835	group="circulation"	-
+1544	label	-	custom_components/heatpump_optimizer/config_flow.py:1835	CONF_SPACE_PUMP_ENTITY	-
+1545	label	-	custom_components/heatpump_optimizer/config_flow.py:1836	CONF_UPPER_FAN_ENTITY	-
+1546	label	-	custom_components/heatpump_optimizer/config_flow.py:1837	CONF_LOWER_FAN_ENTITY	-
+1547	claim	match	custom_components/heatpump_optimizer/config_flow.py:1835	CONF_SPACE_PUMP_ENTITY, _STORED, _entity_of(...)	-
+1548	claim	match	custom_components/heatpump_optimizer/pump_schedule.py:154	return False, "provably idle and warm; trimming pump losses"	-
+1549	claim	match	custom_components/heatpump_optimizer/pump_schedule.py:234	return min(temps) > house.target_c and (begun or max(temps) >= house.top_c)	also 30 min wait, 24 h max stand, needs stored volume answer
+1550	claim	match	custom_components/heatpump_optimizer/circulation.py:188	on, reason = False, "the rooms are warm; the heat stays in the tank"	-
+1551	claim	match	custom_components/heatpump_optimizer/pump_schedule.py:146	if float(outdoor_temp) < 0.0: return True, "freezing outside; ..."	-
+1552	claim	match	custom_components/heatpump_optimizer/pump_schedule.py:165	buffer_is_store and ... not one_store and not nzone_active and (two_tank_modelled or not wood_tank_configured)	-
+1553	no-claim	-	custom_components/heatpump_optimizer/circulation.py:90	await hass.services.async_call("homeassistant", "turn_on" if on else "turn_off", ...)	advice
+1555	claim	match	custom_components/heatpump_optimizer/config_flow.py:1836	CONF_UPPER_FAN_ENTITY, _STORED, _flag_entity()	-
+1556	claim	match	custom_components/heatpump_optimizer/emitter_learning.py:394	moves = (None, None), ("upper" not in params.still_fans, "lower" not in params.still_fans)	-
+1557	claim	match	custom_components/heatpump_optimizer/coordinator.py:4015	copy.deepcopy(ctx._thermal_params), still_fans=()	-
+1558	claim	match	custom_components/heatpump_optimizer/emitters.py:693	return tuple(zone for zone, read in reads if read.ok and read.flag is False)	-
+1564	label	-	custom_components/heatpump_optimizer/config_flow.py:1614	group="room_source"	-
+1565	label	-	custom_components/heatpump_optimizer/config_flow.py:1614	room_source_a_kind	-
+1566	label	-	custom_components/heatpump_optimizer/config_flow.py:1615	room_source_a_zone	-
+1567	label	-	custom_components/heatpump_optimizer/config_flow.py:1619	room_source_a_surface_entity	-
+1568	label	-	custom_components/heatpump_optimizer/config_flow.py:1620	room_source_a_power_entity	-
+1569	label	-	custom_components/heatpump_optimizer/config_flow.py:1621	room_source_a_flag_entity	-
+1570	label	-	custom_components/heatpump_optimizer/config_flow.py:1604	room_source_a_surface_coeff	-
+1571	label	-	custom_components/heatpump_optimizer/config_flow.py:1605	room_source_a_firing_kwh	-
+1572	label	-	custom_components/heatpump_optimizer/config_flow.py:1606	room_source_a_burn_hours	-
+1573	label	-	custom_components/heatpump_optimizer/config_flow.py:1607	room_source_a_decay_hours	-
+1574	label	-	custom_components/heatpump_optimizer/config_flow.py:1608	room_source_a_factor	-
+1575	label	-	custom_components/heatpump_optimizer/config_flow.py:1609	room_source_a_rated_kw	-
+1576	label	-	custom_components/heatpump_optimizer/config_flow.py:1614	room_source_b_kind	-
+1577	label	-	custom_components/heatpump_optimizer/config_flow.py:1615	room_source_b_zone	-
+1578	label	-	custom_components/heatpump_optimizer/config_flow.py:1622	room_source_b_surface_entity	-
+1579	label	-	custom_components/heatpump_optimizer/config_flow.py:1623	room_source_b_power_entity	-
+1580	label	-	custom_components/heatpump_optimizer/config_flow.py:1624	room_source_b_flag_entity	-
+1581	label	-	custom_components/heatpump_optimizer/config_flow.py:1604	room_source_b_surface_coeff	-
+1582	label	-	custom_components/heatpump_optimizer/config_flow.py:1605	room_source_b_firing_kwh	-
+1583	label	-	custom_components/heatpump_optimizer/config_flow.py:1606	room_source_b_burn_hours	-
+1584	label	-	custom_components/heatpump_optimizer/config_flow.py:1607	room_source_b_decay_hours	-
+1585	label	-	custom_components/heatpump_optimizer/config_flow.py:1608	room_source_b_factor	-
+1586	label	-	custom_components/heatpump_optimizer/config_flow.py:1609	room_source_b_rated_kw	-
+1587	claim	match	custom_components/heatpump_optimizer/const.py:2016	ROOM_SOURCE_STORED_KINDS = ("masonry","stove","fireplace","other-stored"); INSTANT = ("air-to-air","electric-panel",...)	-
+1588	claim	match	custom_components/heatpump_optimizer/room_source.py:336	errors[keys["kind"]] = "room_source_needs_input"	-
+1589	claim	match	custom_components/heatpump_optimizer/room_source.py:366	places = {"upper": 0, "lower": 1, **{group.group_id: k ...}}	-
+1590	claim	match	custom_components/heatpump_optimizer/room_source.py:264	surface_entity=surf if preset.stored else None,	-
+1591	claim	match	custom_components/heatpump_optimizer/room_source.py:265	power_entity=pwr if not preset.stored else None,	-
+1592	claim	match	custom_components/heatpump_optimizer/room_source.py:266	flag_entity=flg,	-
+1593	claim	match	custom_components/heatpump_optimizer/room_source.py:462	surface_stored = spec.surface_coeff * excess * tau	-
+1594	claim	match	custom_components/heatpump_optimizer/config_flow.py:581	cleaned[key] = val	filled on save when the kind changes, not in the form before saving
+1595	claim	match	custom_components/heatpump_optimizer/room_source.py:394	charge_kw = spec.firing_kwh / spec.burn_hours	-
+1597	claim	match	custom_components/heatpump_optimizer/room_source.py:394	charge_kw = spec.firing_kwh / spec.burn_hours	-
+1599	claim	match	custom_components/heatpump_optimizer/room_source.py:399	decay = math.exp(-burn_dt / tau)	-
+1601	claim	match	custom_components/heatpump_optimizer/room_source.py:439	release = max(0.0, float(pwr.value)) * spec.factor	presets 1.0 electric, 3.0 air-to-air
+1602	claim	match	custom_components/heatpump_optimizer/room_source.py:667	step_cap = max(st.release_kw, spec.rated_kw)	flag-only release at room_source.py:441
+1603	claim	match	custom_components/heatpump_optimizer/config_flow.py:1622	*_slot("b", ...)	-
+1604	claim	match	custom_components/heatpump_optimizer/room_source.py:366	places = {"upper": 0, "lower": 1, ...}	-
+1605	claim	match	custom_components/heatpump_optimizer/room_source.py:264	surface_entity=surf if preset.stored else None,	-
+1606	claim	match	custom_components/heatpump_optimizer/room_source.py:265	power_entity=pwr if not preset.stored else None,	-
+1607	claim	match	custom_components/heatpump_optimizer/room_source.py:266	flag_entity=flg,	-
+1608	claim	match	custom_components/heatpump_optimizer/room_source.py:462	surface_stored = spec.surface_coeff * excess * tau	-
+1609	claim	match	custom_components/heatpump_optimizer/room_source.py:394	charge_kw = spec.firing_kwh / spec.burn_hours	-
+1610	claim	match	custom_components/heatpump_optimizer/room_source.py:394	charge_kw = spec.firing_kwh / spec.burn_hours	-
+1611	claim	match	custom_components/heatpump_optimizer/room_source.py:399	decay = math.exp(-burn_dt / tau)	-
+1612	claim	match	custom_components/heatpump_optimizer/room_source.py:439	release = max(0.0, float(pwr.value)) * spec.factor	-
+1613	claim	match	custom_components/heatpump_optimizer/room_source.py:667	step_cap = max(st.release_kw, spec.rated_kw)	-
+1615	no-claim	-	custom_components/heatpump_optimizer/config_flow.py:1863	group="weights"	framing sentence
+1616	no-claim	-	custom_components/heatpump_optimizer/config_flow.py:1864	CONF_COMFORT_WEIGHT	advice
+1617	no-claim	-	custom_components/heatpump_optimizer/config_flow.py:1864	CONF_COMFORT_WEIGHT	advice
+1630	label	-	custom_components/heatpump_optimizer/config_flow.py:1866	group="wear"	-
+1631	label	-	custom_components/heatpump_optimizer/config_flow.py:1866	CONF_CYCLING_COST	-
+1632	label	-	custom_components/heatpump_optimizer/config_flow.py:1870	CONF_COMPRESSOR_RATED_STARTS	-
+1633	label	-	custom_components/heatpump_optimizer/config_flow.py:1869	CONF_COMPRESSOR_REPLACEMENT_COST	-
+1634	label	-	custom_components/heatpump_optimizer/config_flow.py:1871	CONF_WEAR_AUTOTUNE_ENABLED	-
+1635	claim	match	custom_components/heatpump_optimizer/coordinator.py:4003	cycling_cost=self._effective_cycling_cost(),	-
+1636	claim	match	custom_components/heatpump_optimizer/sensor.py:2772	_attr_entity_registry_enabled_default = False	counter needs the measured-power entity
+1637	claim	match	custom_components/heatpump_optimizer/wear.py:239	def wear_price_per_start(replacement_cost: float, rated_starts: int) -> float:	-
+1638	claim	match	custom_components/heatpump_optimizer/coordinator.py:7371	return wear_price_per_start(ctx._config.compressor_replacement_cost, int(ctx._config.compressor_rated_starts),)	-
+1639	no-claim	-	custom_components/heatpump_optimizer/config_flow.py:1869	CONF_COMPRESSOR_REPLACEMENT_COST	field definition
+1640	claim	match	custom_components/heatpump_optimizer/coordinator.py:7371	return wear_price_per_start(ctx._config.compressor_replacement_cost, int(...rated_starts))	-
+1641	claim	match	custom_components/heatpump_optimizer/coordinator.py:7386	cost = max(cost, self._wear_price())	-
+1642	claim	match	custom_components/heatpump_optimizer/coordinator.py:7385	if _ctx_of(self)._config.wear_autotune_enabled:	"insight feature" set is not defined in code
+1643	label	-	custom_components/heatpump_optimizer/config_flow.py:1867	group="risk"	-
+1644	label	-	custom_components/heatpump_optimizer/config_flow.py:1868	CONF_CONFIDENCE_MARGINS_ENABLED	-
+1645	label	-	custom_components/heatpump_optimizer/config_flow.py:1867	CONF_PRICE_RISK_LAMBDA	-
+1646	label	-	custom_components/heatpump_optimizer/config_flow.py:1872	CONF_PRICE_TILES_ENABLED	-
+1647	claim	match	custom_components/heatpump_optimizer/coordinator.py:6465	self._accuracy.sigma((i + 1) * dt_h) * damp,	floor rises only when margins enabled
+1648	claim	mismatch	custom_components/heatpump_optimizer/coordinator.py:6465	min(self._accuracy.sigma((i + 1) * dt_h) * damp, CONFIDENCE_MARGIN_CAP_C) ; damp = 1.0 - self._accuracy.trust()	rise is expected error times (1 - trust), not exactly that error; 0.8 cap matches
+1649	claim	match	custom_components/heatpump_optimizer/optimizer.py:4738	risk = np.where(price_known, 0.0, risk)	-
+1650	claim	match	custom_components/heatpump_optimizer/optimizer.py:4737	risk = self.config.price_risk_lambda * _padded_nonneg(price_sigma, n_steps)	-
+1651	claim	match	custom_components/heatpump_optimizer/optimizer.py:4736	if price_sigma is not None and self.config.price_risk_lambda > 0.0:	-
+1652	claim	partial	custom_components/heatpump_optimizer/price_tiles.py:162	if 0.0 <= utc_elapsed_seconds(now, turn.steady_taken) < STEADY_REFRESH_HOURS * 3600.0: return None	not one tile after every solve: cap tile only every 6 h (its turn solves nothing), slow machines leave the rotation; +-1, 75 %, 30 days match
+1653	claim	match	custom_components/heatpump_optimizer/const.py:1394	DEFAULT_PRICE_TILES_ENABLED: Final = False	three solves for cap tile taken from module text; not traced
+1655	claim	match	custom_components/heatpump_optimizer/heat_curve.py:371	if config.heat_curve_displace_entity and not mode_off: ... write_persistent if persistent else write_displace	-
+1656	claim	match	custom_components/heatpump_optimizer/heat_curve.py:361	sent = await publish_ecl110_topics(...) ; then entity arm	-
+1657	no-claim	-	custom_components/heatpump_optimizer/heat_curve.py:130	return bool(parsed.ecl110_displace_set_topic or parsed.ecl110_command_topic or parsed.heat_curve_displace_entity)	instruction
+1658	label	-	custom_components/heatpump_optimizer/config_flow.py:1880	CONF_ECL110_DISPLACE_SET_TOPIC	-
+1659	label	-	custom_components/heatpump_optimizer/config_flow.py:1881	CONF_ECL110_COMMAND_TOPIC	-
+1660	label	-	custom_components/heatpump_optimizer/config_flow.py:1882	CONF_ECL110_STATE_TOPIC	-
+1661	label	-	custom_components/heatpump_optimizer/config_flow.py:1883	CONF_ECL110_QOS	-
+1662	label	-	custom_components/heatpump_optimizer/config_flow.py:1884	CONF_ECL110_RETAIN	-
+1663	label	-	custom_components/heatpump_optimizer/config_flow.py:1885	CONF_ECL110_DISPLACE_MIN	-
+1664	label	-	custom_components/heatpump_optimizer/config_flow.py:1886	CONF_ECL110_DISPLACE_MAX	-
+1665	label	-	custom_components/heatpump_optimizer/config_flow.py:1887	CONF_ECL110_PID_TIME_CONSTANT	-
+1666	label	-	custom_components/heatpump_optimizer/config_flow.py:1890	CONF_HEAT_CURVE_DISPLACE_ENTITY	-
+1667	label	-	custom_components/heatpump_optimizer/config_flow.py:1891	CONF_HEAT_CURVE_TARGET_KIND	-
+1668	label	-	custom_components/heatpump_optimizer/config_flow.py:1892	CONF_HEAT_CURVE_OFFSET_BAND_K	-
+1669	label	-	custom_components/heatpump_optimizer/config_flow.py:1893	CONF_HEAT_CURVE_PERSISTENT_BAND_K	-
+1670	label	-	custom_components/heatpump_optimizer/config_flow.py:1894	CONF_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY	-
+1671	label	-	custom_components/heatpump_optimizer/config_flow.py:1895	CONF_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES	-
+1673	claim	match	custom_components/heatpump_optimizer/heat_curve.py:285	if set_topic and sent:	-
+1674	claim	match	custom_components/heatpump_optimizer/heat_curve.py:351	if not commanded(config) ...: return False	nothing over MQTT; entity arm still writes
+1675	claim	match	custom_components/heatpump_optimizer/heat_curve.py:315	"payload": json.dumps(legacy_payload),	-
+1676	claim	match	custom_components/heatpump_optimizer/coordinator.py:3253	self._ecl110_state_topic,	-
+1677	no-claim	-	custom_components/heatpump_optimizer/config_flow.py:1883	CONF_ECL110_QOS	advice; default is 1
+1678	claim	match	custom_components/heatpump_optimizer/heat_curve.py:294	"retain": bool(retain),	broker keeps it only with the switch on
+1679	claim	match	custom_components/heatpump_optimizer/coordinator.py:5170	np.clip(displace_value, self._ecl110_displace_min, self._ecl110_displace_max)	-
+1680	claim	match	custom_components/heatpump_optimizer/coordinator.py:5170	np.clip(displace_value, self._ecl110_displace_min, self._ecl110_displace_max)	-
+1681	claim	match	custom_components/heatpump_optimizer/optimizer.py:6060	alpha = float(np.clip(self.config.dt_hours / tau, 0.0, 1.0))	-
+1682	claim	match	custom_components/heatpump_optimizer/optimizer.py:6064	effective = effective + alpha * (cmd - effective)	first-order low-pass on planned displace
+1683	claim	match	custom_components/heatpump_optimizer/config_flow.py:1890	CONF_HEAT_CURVE_DISPLACE_ENTITY, _STORED, _entity_of(['number', 'input_number'])	-
+1684	claim	match	custom_components/heatpump_optimizer/heat_curve.py:152	return off_restore.Restorer(entity_id, write_setpoint, neutral=0.0, restored=_restore_recorded)	forgets-on-restart is device behaviour
+1685	claim	match	custom_components/heatpump_optimizer/heat_curve.py:150	off_restore.Restorer(entity_id, write_setpoint, baseline_of=_baseline_reading, restored=_persistent_restored)	-
+1686	claim	match	custom_components/heatpump_optimizer/heat_curve.py:404	banded = max(-band_k, min(band_k, displace_k)) * per_k	-
+1687	no-claim	-	custom_components/heatpump_optimizer/config_flow.py:1891	CONF_HEAT_CURVE_TARGET_KIND	advice
+1688	claim	match	custom_components/heatpump_optimizer/heat_curve.py:660	if writes_today(state, now) + 2 > budget:	-
+1689	claim	match	custom_components/heatpump_optimizer/heat_curve.py:404	banded = max(-band_k, min(band_k, displace_k)) * per_k	-
+1690	claim	external	custom_components/heatpump_optimizer/const.py:1803	DEFAULT_HEAT_CURVE_OFFSET_BAND_K: Final = 3.0	third-party figures
+1691	claim	match	custom_components/heatpump_optimizer/heat_curve.py:555	banded = baseline + math.copysign(math.floor(abs(delta) / step + 1e-9) * step, delta)	baseline moves if the user edits the setting
+1693	claim	match	custom_components/heatpump_optimizer/heat_curve.py:660	if writes_today(state, now) + 2 > budget:	-
+1694	claim	external	custom_components/heatpump_optimizer/const.py:1816	DEFAULT_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY: Final = 12	Daikin quota; 12*365=4380<7000
+1695	claim	match	custom_components/heatpump_optimizer/heat_curve.py:660	if writes_today(state, now) + 2 > budget:	-
+1696	claim	external	custom_components/heatpump_optimizer/const.py:1817	HEAT_CURVE_PERSISTENT_WRITES_PER_DAY_RANGE: Final = (0, 48)	20*365=7300>7000 by arithmetic; quota external
+1697	claim	partial	custom_components/heatpump_optimizer/heat_curve.py:648	if _age_s(state, now) < 60.0 * float(config.heat_curve_persistent_min_dwell_minutes):	holds plan writes only; the off/unload restore write is not dwell-held
+1698	claim	external	custom_components/heatpump_optimizer/const.py:1818	DEFAULT_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES: Final = 60	response-time estimate; default 60 matches
+1701	claim	match	custom_components/heatpump_optimizer/config_flow.py:2716	if saved.get(CONF_BUILDING_PRESET_ENABLED):	derivation only with the derive toggle on (default off)
+1702	claim	external	custom_components/heatpump_optimizer/config_flow.py:1192	def _derive_preset(answers, current): derived = presets.derive(...)	learners refine; no single deciding line traced
+1703	claim	match	custom_components/heatpump_optimizer/config_flow.py:973	if not current.get(CONF_BUILDING_PRESET_ENABLED, DEFAULT_BUILDING_PRESET_ENABLED): return ""	advice; off means derived values not written
+1706	label	-	custom_components/heatpump_optimizer/config_flow.py:1897	group="questionnaire"	-
+1721	label	-	custom_components/heatpump_optimizer/config_flow.py:1898	group="emitters"	-
+1722	label	-	custom_components/heatpump_optimizer/emitters.py:184	upper_emitter_kinds	-
+1723	label	-	custom_components/heatpump_optimizer/emitters.py:184	upper_radiators_size	-
+1724	label	-	custom_components/heatpump_optimizer/emitters.py:184	upper_floor_size	-
+1725	label	-	custom_components/heatpump_optimizer/emitters.py:184	upper_fan_convectors_size	-
+1726	label	-	custom_components/heatpump_optimizer/emitters.py:184	lower_emitter_kinds	-
+1727	label	-	custom_components/heatpump_optimizer/emitters.py:184	lower_radiators_size	-
+1728	label	-	custom_components/heatpump_optimizer/emitters.py:184	lower_floor_size	-
+1729	label	-	custom_components/heatpump_optimizer/emitters.py:184	lower_fan_convectors_size	-
+1731	no-claim	-	custom_components/heatpump_optimizer/emitters.py:184	f"{floor}_emitter_kinds": None	instruction
+1732	claim	match	custom_components/heatpump_optimizer/emitters.py:204	zones = {zone: entries for zone, (refused, entries) in floors.items() if entries and not refused}	-
+1733	claim	partial	custom_components/heatpump_optimizer/emitters.py:240	[kw / sum(given) for kw in given] if all(given) else [1.0 / len(entries)] * len(entries)	split is by design-day kW from size, floor heating weighted at half, not by size itself
+1735	no-claim	-	custom_components/heatpump_optimizer/emitters.py:468	return emitter.size * law.per_size	instruction
+1736	claim	match	custom_components/heatpump_optimizer/emitters.py:469	want = load_kw / law.design_k / float(steepening(law.design_k, law.bend))	output bend grows with evidence, nameplate starts linear
+1737	claim	match	custom_components/heatpump_optimizer/emitters.py:469	want = load_kw / law.design_k / float(...)  (when emitter.size is None)	-
+1739	claim	match	custom_components/heatpump_optimizer/emitters.py:468	return emitter.size * law.per_size	definition of area field
+1742	no-claim	-	custom_components/heatpump_optimizer/emitters.py:468	return emitter.size * law.per_size	instruction
+1743	claim	match	custom_components/heatpump_optimizer/emitters.py:693	return tuple(zone for zone, read in reads if read.ok and read.flag is False)	picker on "Heating system and heat storage" shown once fan kind saved
+1747	claim	match	custom_components/heatpump_optimizer/emitters.py:175	return dict(zip(zone_ids(two_zone), ("upper", "lower") if two_zone else ("lower",)))	-

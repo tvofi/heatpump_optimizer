@@ -1,0 +1,73 @@
+SITE literal_clone 2 __init__:163 store:384
+SITE literal_clone 5 accuracy:367 accuracy:367 sysid:2360 sysid:2361 sysid:2362
+SITE literal_clone 2 config_flow:1172 config_flow:1173
+SITE literal_clone 2 config_flow:1695 config_flow:1696
+SITE literal_clone 3 config_flow:1739 config_flow:1743 config_flow:1747
+SITE literal_clone 3 config_flow:1740 config_flow:1744 config_flow:1748
+SITE literal_clone 3 config_flow:1741 config_flow:1745 config_flow:1749
+SITE literal_clone 3 config_flow:1742 config_flow:1746 config_flow:1750
+SITE literal_clone 7 config_flow:1757 config_flow:1758 config_flow:1766 config_flow:1909 config_flow:1910 config_flow:1920 config_flow:1970
+SITE literal_clone 2 config_flow:1770 config_flow:1950
+SITE literal_clone 2 config_flow:1796 config_flow:1886
+SITE literal_clone 2 config_flow:1801 config_flow:1812
+SITE literal_clone 3 config_flow:1859 config_flow:1861 config_flow:1912
+SITE literal_clone 2 config_flow:2755 setup_page:23
+SITE literal_clone 3 const:261 const:262 const:263
+SITE literal_clone 2 coordinator:5688 dhw_learning:831
+SITE literal_clone 2 debugger:534 debugger:566
+SITE literal_clone 3 defrost:93 defrost:181 defrost:597
+SITE literal_clone 3 defrost:97 defrost:180 defrost:598
+SITE literal_clone 2 dhw_schedule:126 dhw_schedule:155
+SITE literal_clone 2 emitter_learning:715 emitter_learning:923
+SITE literal_clone 4 name_match:156 name_match:157 name_match:158 name_match:160
+SITE literal_clone 3 name_match:166 name_match:167 name_match:168
+SITE literal_clone 2 narrative:244 narrative:278
+SITE literal_clone 2 store_schema:146 store_schema:310
+SITE literal_clone 3 store_schema:398 store_schema:399 store_schema:400
+SITE literal_clone 2 store_schema:416 store_schema:417
+SITE literal_clone 2 sysid:165 sysid:381
+SITE literal_clone 2 sysid:2329 sysid:2661
+SITE literal_clone 2 sysid:2358 sysid:2664
+SITE literal_clone 3 sysid:2397 sysid:2522 sysid:2718
+SITE literal_clone 2 sysid:949 sysid:2536
+SITE literal_clone 2 sysid:951 sysid:2567
+SITE literal_clone 2 sysid:956 sysid:2603
+SITE literal_clone 6 thermal_model:396 thermal_model:700 thermal_model:752 thermal_model:841 thermal_model:844 thermal_model:847
+SITE literal_clone 2 zone_physics:655 zone_physics:656
+SITE duplication sysid.py:249:_held_groups | valve_store.py:1017:_nzone_top_equilibrium
+SITE duplication zone_physics.py:884:_step_unvalved_1z | zone_physics.py:906:_step_unvalved_fast | zone_physics.py:952:_step_valved_fast
+SITE params emitter_learning.make_sample
+SITE params optimizer.HeatPumpOptimizer._build_result
+SITE params thermal_learning.replay_step
+SITE params thermal_model.ThermalModel.simulate_step
+SITE params thermal_model.ThermalModel.simulate_trajectory_with_dhw
+SITE params topology.rank_sensor_gaps
+SITE private_cross dhw_planner -> manual_plan._pin_is_free
+SITE private_cross optimizer -> manual_plan._pin_is_free
+SITE layer setpoint_check (0 -> 2)
+RESULT _inlined_bases=0 count
+RESULT card_clone_copies=38 count
+RESULT card_dead_definitions=0 count
+RESULT card_rule_copies=12 count
+RESULT computed_attr_access=26 count
+RESULT coord_footprint=2068 count
+RESULT coordinator_multiassigned_attrs=70 count
+RESULT coordinator_private_reach=2 count
+RESULT dead_members=0 count
+RESULT duplication_copies=3 count
+RESULT family_orphan_overrides=0 count
+RESULT family_splits=0 count
+RESULT hub_solve_writes=0 count
+RESULT import_cycle_modules=0 count
+RESULT layer_violations=1 count
+RESULT literal_clone_copies=97 count
+RESULT params_over_10=6 count
+RESULT private_cross_module=2 count
+RESULT public_unused=0 count
+RESULT reflective_writes=13 count
+RESULT shape_copies=21 count
+RESULT shared_inplace_writes=0 count
+RESULT unread_private_globals=0 count
+RESULT untyped_payload_keys=0 count
+RESULT unused_boundary_imports=0 count
+NOTE job seconds {'structure': 41.3, 'hub_solve_writes': 52.2, 'shared_inplace_writes': 20.1, 'untyped_payload_keys': 22.9, 'family_splits': 1.2, 'public_unused': 3.0, 'footprint': 13.4, 'layering': 5.4, 'literal_clone_copies': 4.6, 'card': 2.7, 'shape_copies': 7.4, 'reflective_writes': 0.7, 'computed_attr_access': 0.9, 'family_orphan_overrides': 1.1, 'unread_private_globals': 3.2}

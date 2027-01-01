@@ -1,0 +1,555 @@
+[
+ {
+  "id": "D17-s1-01",
+  "scope": "D17-s1",
+  "step": "D17.M3",
+  "title": "\"It makes the hot water\" leaves the whole hot-water plan on the heat pump",
+  "severity": "high",
+  "claim": "With the hybrid source active, available and hybrid_source_owns_dhw on, the published 24 h plan still gives the heat pump 5.58 kWh for hot water, the same as with the option off, and pump duty control still writes the Hot water mode.",
+  "mechanism": "hybrid_source.freeze_fields turns the option into hybrid_owns_dhw, whose only consumers are learning_freeze and the topology text; no planner, solve config or arbiter reads it. In the measured state the freeze itself is not reached either (freeze_reason unreplayed).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/k_hybrid_dhw.py",
+   "harness_path": "dev/audit/rounds/round13/D17/s1/k_hybrid_dhw.py",
+   "value": 5.58,
+   "unit": "kWh",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core x86_64 linux container",
+   "cpu_or_wall": "n/a",
+   "contention_note": "other seats and helpers may share the box; the number is a count or a solver-plan quantity, not a timing",
+   "tolerance": "+-0.3 kWh (solver floats)",
+   "load1": 2.78,
+   "thread_factor": 1.008
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/hybrid_source.py:freeze_fields",
+  "perturbation": {
+   "change": "arm on_perturbed: ThermalParameters.dhw_enabled set False while hybrid_source.offered holds, the source is available and the option is on",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "Electricity in kWh the published 24 h plan gives the heat pump for hot water, option on, source available, after a restart",
+  "phenomenon_property": "A heat source option that says another source makes the hot water removes hot-water work from the pump plan, its cost and its commanded mode while that source is available, and hands it back when it is not.",
+  "seam_rule": "grep -rn 'owns_dhw' custom_components/heatpump_optimizer --include=*.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/k_hybrid_dhw.py",
+   "value": "off 5.58 kWh; source unavailable 5.52 kWh; flat price, option on 5.60 kWh",
+   "note": "The defect is that on equals off; it is no price effect"
+  },
+  "reproduction_steps": [
+   "Save hybrid_source_enabled with a throttling valve, then hybrid_source_owns_dhw on, on the building page",
+   "Build the coordinator from the entry, run a cycle",
+   "Read horizon.dhw_power and the select.select_option calls"
+  ],
+  "proposed_fix_scope": "Read the option where the hot-water demand is built for the solve, conditional on source availability; decide what the legionella cycle and duty control do then. Not the learner freeze alone.",
+  "files": [
+   "custom_components/heatpump_optimizer/hybrid_source.py",
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/dhw_planner.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "N-dead-input",
+  "report_dir": "dev/audit/rounds/round13/D17/s1"
+ },
+ {
+  "id": "D17-s1-02",
+  "scope": "D17-s1",
+  "step": "D17.M3",
+  "title": "The space circulation pump is never paused in a house with no heat-curve output",
+  "severity": "medium",
+  "claim": "In a warm mild house without a heat-curve output, 24 of 24 half-hour cycles have no space heat planned now or next and the configured circulation pump is paused in 0 of them.",
+  "mechanism": "pump_schedule.space_pump_follows reads curve_driven from the action displace_value, which the solve sets for every plan whether or not heat_curve.commanded; an idle plan carries -3.3, so the rail \"the heat curve is being driven\" always holds. The doc (docs/how-it-works.md, space circulation pump) promises the pause when no heat is planned and the curve is not being driven.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/n_circ.py",
+   "harness_path": "dev/audit/rounds/round13/D17/s1/n_circ.py",
+   "value": 0,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core x86_64 linux container",
+   "cpu_or_wall": "count",
+   "contention_note": "other seats and helpers may share the box; the number is a count or a solver-plan quantity, not a timing",
+   "tolerance": "exact",
+   "load1": 2.07,
+   "thread_factor": 1.008
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/pump_schedule.py:space_pump_follows",
+  "perturbation": {
+   "change": "arm warm_no_curve_perturbed: space_pump_follows is handed displace_value 0 when heat_curve.commanded(config) is false",
+   "expected_direction": "up",
+   "observed_value": 22
+  },
+  "metric_definition": "Idle warm half-hour cycles (no space heat planned now or next), of 24, after which the circulation relay is off",
+  "phenomenon_property": "A rail that protects a commanded output counts only while that output is configured and commanded; an uncommanded planned offset is not a driven heat curve.",
+  "seam_rule": "grep -rn 'displace_value' custom_components/heatpump_optimizer --include=*.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/n_circ.py",
+   "value": "cold house 0 of 7; warm with a curve output 0 of 24 (documented); warm behind valve and buffer tank 24 of 24",
+   "note": "The tank-stop path works and hides the defect in houses that have it"
+  },
+  "proposed_fix_scope": "Gate curve_driven on heat_curve.commanded; tests that hand the function displace 0.0 need a coordinator-built arm.",
+  "files": [
+   "custom_components/heatpump_optimizer/pump_schedule.py",
+   "custom_components/heatpump_optimizer/circulation.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D17/s1"
+ },
+ {
+  "id": "D17-s1-03",
+  "scope": "D17-s1",
+  "step": "D17.M3",
+  "title": "With zones, room lift raises the minimum for a room that is exactly at its own target",
+  "severity": "medium",
+  "claim": "With zones saved, house sensor, room thermostat and both targets all at 21.0 C, room lift publishes a raise of 0.70 C; the same room without zones gets 0.",
+  "mechanism": "The lift subtracts the zone model temperature, not a reading. inputs.read_groups reads a zone only from sensor_entity, which no form writes, so every zone after the first is carried open loop (21.7 C here) although the page was given its room thermometer; the room at target then looks 0.7 C short.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/h_lift.py",
+   "harness_path": "dev/audit/rounds/round13/D17/s1/h_lift.py",
+   "value": 0.7,
+   "unit": "C",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core x86_64 linux container",
+   "cpu_or_wall": "n/a",
+   "contention_note": "other seats and helpers may share the box; the number is a count or a solver-plan quantity, not a timing",
+   "tolerance": "+-0.1 C",
+   "load1": 2.6,
+   "thread_factor": 1.006
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/rooms.py:resolve",
+  "perturbation": {
+   "change": "arm zoned_measured: zone B's stored sensor_entity set to its own room thermostat",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Largest published rooms.lift.size in C over 8 half-hour cycles with house, room and both targets at 21.0 C",
+  "phenomenon_property": "A room lift is non-zero only when the room reads further below its own target than the house reads below its target, in every zone layout.",
+  "seam_rule": "grep -rn 'zone_temps\\|zone_temperatures' custom_components/heatpump_optimizer --include=*.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/h_lift.py",
+   "value": "unzoned 0; option off 0; unzoned room 1.5 C short 1.0",
+   "note": "The lift works as documented without zones"
+  },
+  "proposed_fix_scope": "Compare against a reading (the zone rooms, or the house sensor) rather than an unmeasured model state; whether a zone starts from its rooms is a separate decision (see leads).",
+  "files": [
+   "custom_components/heatpump_optimizer/rooms.py",
+   "custom_components/heatpump_optimizer/inputs.py",
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D17/s1"
+ },
+ {
+  "id": "D17-s1-04",
+  "scope": "D17-s1",
+  "step": "D17.M3",
+  "title": "Recorded hot-water rescues are lost on a restart in summer, and the earlier heating with them",
+  "severity": "medium",
+  "claim": "At 18 C outside with 30-min cycles, 3 of 3 booster switch-ons recorded over three days are gone after a restart and the immersion-feedback margin falls from 2.0 to 0.0 C.",
+  "mechanism": "pump_signals.record_immersion appends to memory and saves nothing. The event list rides the thermal_learning store, written only when some other learner happens to save; above the heat-loss learner range none does.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/c3b_rescue.py --summer",
+   "harness_path": "dev/audit/rounds/round13/D17/s1/c3b_rescue.py",
+   "value": 3,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core x86_64 linux container",
+   "cpu_or_wall": "count",
+   "contention_note": "other seats and helpers may share the box; the number is a count or a solver-plan quantity, not a timing",
+   "tolerance": "exact",
+   "load1": 2.21,
+   "thread_factor": 1.005
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/pump_signals.py:record_immersion",
+  "perturbation": {
+   "change": "arm summer_fb_saved: the learned store is saved after each cycle",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Rescue events held before a restart and not after it; one booster switch-on a day for 3 days, 30-min cycles, 18 C outside",
+  "phenomenon_property": "An event the help says is recorded is on disk before the cycle that recorded it ends, whatever the other learners do.",
+  "seam_rule": "grep -rn '_immersion_events\\|record_immersion' custom_components/heatpump_optimizer --include=*.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/c3b_rescue.py --half-hour",
+   "value": "0 of 3 lost in winter; 0 of 3 lost at 12 C (mild12_fb, --summer)",
+   "note": "15 incidental saves in three days hide it. The default 6 h arms overstate the loss and are not the finding"
+  },
+  "proposed_fix_scope": "Save the store when an event is recorded, on every path that records one.",
+  "files": [
+   "custom_components/heatpump_optimizer/pump_signals.py",
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "N-restart",
+  "report_dir": "dev/audit/rounds/round13/D17/s1"
+ },
+ {
+  "id": "D17-s1-05",
+  "scope": "D17-s1",
+  "step": "D17.M3",
+  "title": "The assistant page says comfort temperatures are never proposed, but a zone proposal changes them",
+  "severity": "medium",
+  "claim": "A pasted reply that proposes 25/24 C for a zone stored at 21/19 C passes the assistant's check and, approved at the review page's defaults, changes 2 stored comfort targets, though the page, README and setup guide say comfort temperatures are never proposed.",
+  "mechanism": "zone_answers._SUGGESTED_KEYS and SUGGESTED_RANGES accept day_c and night_c, and assistant.with_zones puts them with their 5-28 C range in the brief whose own rules say 'never propose comfort temperatures'. Nothing compares a proposed target with the stored one. A reply that follows the rule and leaves the targets out drops all 4 stored targets instead, because _one_suggested starts a stored zone from ZoneAnswer's defaults. The house's own comfort temperature is refused as not suggestible.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/t_zones.py",
+   "harness_path": "dev/audit/rounds/round13/D17/s1/t_zones.py",
+   "value": 2,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core x86_64 linux container",
+   "cpu_or_wall": "count",
+   "contention_note": "count; one harness at a time",
+   "tolerance": "exact",
+   "load1": 1.21,
+   "thread_factor": 1.001
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/zone_answers.py:suggested_answers",
+  "perturbation": {
+   "change": "day_c and night_c removed from zone_answers._SUGGESTED_KEYS and SUGGESTED_RANGES (in the harness)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Stored zone comfort targets (comfort_day_c, comfort_night_c) that differ after an assistant reply is approved at the review defaults",
+  "phenomenon_property": "No assistant proposal, zones included, changes or removes a stored comfort target: approving one leaves every zone's day and night target as it was.",
+  "seam_rule": "grep -rnE 'day_c|night_c|SUGGESTED_RANGES|_SUGGESTED_KEYS' custom_components/heatpump_optimizer/zone_answers.py custom_components/heatpump_optimizer/assistant.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1/t_zones.py",
+   "value": 0,
+   "note": "The same reply with the zones' own targets changes 0; the house's comfort_temp_day proposed is refused."
+  },
+  "proposed_fix_scope": "Take the targets out of the assistant's zone form and carry each stored zone's own targets through; or, if zone targets are meant to be proposable, say so on the page, in the docs and in the prompt's rule, and keep the stored target when a reply omits it. A new zone with no emitter needs a day target, so that case needs an answer from the person.",
+  "files": [
+   "custom_components/heatpump_optimizer/zone_answers.py",
+   "custom_components/heatpump_optimizer/assistant.py",
+   "custom_components/heatpump_optimizer/strings.json"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "reproduction_steps": [
+   "Store two zones with day 21 and night 19 on the zones page.",
+   "Open the AI setup assistant and paste a reply proposing the same zones with day_c 25 and night_c 24 for zone 1.",
+   "Submit the review page unchanged: zone 1 is saved at 25/24; the 24 h space heating plan goes from 29.4 to 55.3 kWh."
+  ],
+  "report_dir": "dev/audit/rounds/round13/D17/s1"
+ },
+ {
+  "id": "D17-s1-71",
+  "scope": "D17-s1",
+  "step": "D17.M3",
+  "title": "assistant_brief_failed overwrites base-keyed source errors on assistant export re-render",
+  "severity": "low",
+  "claim": "In OptionsAssistantMixin._render_assistant_export, when build_entry_brief raises ValueError, base-keyed input validation errors (assistant_one_source, assistant_no_source) are overwritten by assistant_brief_failed instead of preserved.",
+  "mechanism": "OptionsAssistantMixin.async_step_assistant checks assistant_source(user_input, sole_ai_task_entity(self.hass)) and passes errors={'base': 'assistant_one_source'} or {'base': 'assistant_no_source'} into _render_assistant_export. When build_entry_brief raises ValueError (for example, StoredValueError on an invalid stored enum), assistant_flow.py:559 computes errors = {**(errors or {}), 'base': 'assistant_brief_failed'}, which unconditionally overwrites errors['base']. Field-keyed errors such as {'assistant_answer': 'assistant_bad_format'} survive alongside 'base', and pasting valid JSON directly succeeds without calling build_entry_brief.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/f_assistant_source_error_clobbered.py",
+   "harness_path": "dev/audit/rounds/round13/D17/s1-twin/f_assistant_source_error_clobbered.py",
+   "value": 0,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux-x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; count metric is deterministic and unaffected by wall contention",
+   "tolerance": "exact",
+   "load1": 0.69,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.assistant_flow:OptionsAssistantMixin._render_assistant_export",
+  "perturbation": {
+   "change": "Entry data compressor_modulation changed from 'auto' (valid brief) to 'BOGUS_ENUM' (raises StoredValueError in build_entry_brief) while submitting both assistant_answer and ai_task_entity (and separately submitting neither)",
+   "expected_direction": "to_zero",
+   "observed_value": "one_source_valid_config=1 -> one_source_invalid_config=0; no_source_valid_config=1 -> no_source_invalid_config=0; bad_format_field_error_preserved=1; valid_paste_succeeds_despite_bad_brief=1"
+  },
+  "metric_definition": "Exact indicator (0 or 1) that errors['base'] equals assistant_one_source when both assistant_answer and ai_task_entity are submitted to async_step_assistant.",
+  "phenomenon_property": "When build_entry_brief fails while re-rendering the assistant export form, any caller-supplied form-validation error (assistant_one_source, assistant_no_source) remains visible rather than being overwritten on errors['base'].",
+  "seam_rule": "rg -n 'errors\\s*=\\s*\\{\\*\\*' custom_components/heatpump_optimizer/",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/f_assistant_source_error_clobbered.py",
+   "Observe seen_in=[{'base': 'assistant_one_source'}, {'base': 'assistant_no_source'}, {'assistant_answer': 'assistant_bad_format'}]",
+   "Observe seen_out for invalid config=[{'base': 'assistant_brief_failed'}, {'base': 'assistant_brief_failed'}, {'assistant_answer': 'assistant_bad_format', 'base': 'assistant_brief_failed'}]",
+   "Observe valid JSON paste still returns type='form' and errors={} on the same invalid config"
+  ],
+  "proposed_fix_scope": "custom_components/heatpump_optimizer/assistant_flow.py:OptionsAssistantMixin._render_assistant_export — preserve caller base errors (e.g. attach assistant_brief_failed only when 'base' is absent, or key assistant_one_source/assistant_no_source on their own field or combine errors) so source validation feedback is not silently discarded.",
+  "files": [
+   "custom_components/heatpump_optimizer/assistant_flow.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D17/s1-twin"
+ },
+ {
+  "id": "D17-s1-72",
+  "scope": "D17-s1",
+  "step": "D17.M3",
+  "title": "room_source_a/b_rated_kw never bounds stored room-source forecast peaks",
+  "severity": "medium",
+  "claim": "In room_source.slot_forecast, step_cap = max(st.release_kw, spec.rated_kw) prevents building.room_source_a_rated_kw and building.room_source_b_rated_kw from ever bounding stored room-source forecast peaks.",
+  "mechanism": "strings.json documents room_source_a_rated_kw and room_source_b_rated_kw as 'Rated thermal output (kW) used when only an on/off flag is configured, or to bound stored peaks.' For every stored kind (masonry, stove, fireplace, other-stored), st.release_kw equals st.stored_kwh / tau, and each forecast step averages stored_kwh * (exp(-t0/tau) - exp(-t1/tau)) / dt_hours <= stored_kwh / tau == st.release_kw. Because room_source.py:667 sets step_cap = max(st.release_kw, spec.rated_kw), spec.rated_kw is never smaller than the step power and is mathematically dead for stored sources. Setting rated_kw=2.0 vs rated_kw=0.0 on a stove with surface=70 C, room=20 C, surface_coeff=0.20, decay_hours=1.0 (release_kw=10.0 kW) leaves total-house peak forecast power at 7.869 kW (5.869 kW above rated_kw) on both slots a and b, while instant flag-only control moves 1.0 -> 4.0 kW.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/f_room_source_rated_kw_no_stored_cap.py",
+   "harness_path": "dev/audit/rounds/round13/D17/s1-twin/f_room_source_rated_kw_no_stored_cap.py",
+   "value": 5.869,
+   "unit": "kW",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux-x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; deterministic model calculation unaffected by wall contention",
+   "tolerance": "±0.001 kW",
+   "load1": 5.27,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.room_source:slot_forecast",
+  "perturbation": {
+   "change": "Patch room_source.slot_forecast so stored kinds use cap = spec.rated_kw when rated_kw > 0 (instead of max(st.release_kw, spec.rated_kw)) with rated_kw=2.0 and release_kw=10.0 kW",
+   "expected_direction": "to_zero",
+   "observed_value": "slot_a_stored_peak_rated0_kw=7.869 -> slot_a_stored_peak_rated2_kw=7.869 (excess=5.869 kW); slot_b same (7.869 -> 7.869); perturbed capped peak=2.000 kW (excess=0.000 kW); instant_flag_only_rated1_kw=1.000 -> rated4_kw=4.000"
+  },
+  "metric_definition": "Excess total-house forecast peak power (kW, summed across zone columns) above spec.rated_kw=2.0 kW for a stored stove slot with release_kw=10.0 kW.",
+  "phenomenon_property": "When a stored room heat source configures a positive rated_kw, its forecast peak per step must not exceed rated_kw (or strings.json must not promise stored-peak bounding).",
+  "seam_rule": "rg -n 'step_cap\\s*=\\s*max\\(' custom_components/heatpump_optimizer/",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/f_room_source_rated_kw_no_stored_cap.py",
+   "Observe slot_a_stored_peak_rated0_kw=7.869 kW and slot_a_stored_peak_rated2_kw=7.869 kW (slot_b identical)",
+   "Observe slot_a_excess_over_rated2_kw=5.869 kW",
+   "Observe slot_a_perturbed_capped_peak_rated2_kw=2.000 kW when slot_forecast caps stored peaks at spec.rated_kw"
+  ],
+  "proposed_fix_scope": "custom_components/heatpump_optimizer/room_source.py:slot_forecast — for spec.stored with spec.rated_kw > 0, use spec.rated_kw (or min(st.release_kw, spec.rated_kw)) as step_cap so stored forecast peaks are actually bounded (or clarify strings.json and mutation tests if max was intended to raise a floor).",
+  "files": [
+   "custom_components/heatpump_optimizer/room_source.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-dead-input",
+  "report_dir": "dev/audit/rounds/round13/D17/s1-twin"
+ },
+ {
+  "id": "D17-s1-73",
+  "scope": "D17-s1",
+  "step": "D17.M3",
+  "title": "heat_meter_sees_dhw=False still records measured COP on DHW runs with thermal_power_entity",
+  "severity": "high",
+  "claim": "In flow_meter.read_heat_output_kw, the CONF_THERMAL_POWER_ENTITY branch ignores run == RUN_UNSEEN, so entities_metering.heat_meter_sees_dhw=False still publishes heat_output_kw and records measured_cop on DHW-only runs.",
+  "mechanism": "strings.json documents entities_metering.heat_meter_sees_dhw as 'Turn on only if the heat reading also measures the heat sent to the hot-water tank: the heat energy meter, else the thermal power meter, else the water flow sensor, placed ahead of the diverter valve. Off, hot-water runs record no measured COP.' During a DHW-only run with settled running_signal.running_now=True, duty='dhw', and heat_meter_sees_dhw=False, observe_water computes run='unseen' (RUN_UNSEEN) and passes it to read_heat_output_kw. flow_meter.py:171-174 returns the thermal_power_entity value without checking run == RUN_UNSEEN (only the flow-meter branch at lines 177-184 passes run to thermal_output_kw). Across 3 DHW intervals with thermal_power=9.0 kW and power=3.0 kW, the coordinator records measured_cop=3.0, cop_samples=3, refusal=None, whereas the flow-meter branch correctly returns heat_output_kw=None, cop=None, cop_samples=0, refusal='no_heat_reading'. Note: when running_signal.running_now returns None (unsettled), metered_run(None, 'dhw', False) also returns None rather than RUN_UNSEEN.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/f_heat_meter_sees_dhw_thermal_power.py",
+   "harness_path": "dev/audit/rounds/round13/D17/s1-twin/f_heat_meter_sees_dhw_thermal_power.py",
+   "value": 3,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux-x86_64",
+   "cpu_or_wall": "count",
+   "contention_note": "shared container; deterministic count unaffected by wall contention",
+   "tolerance": "exact",
+   "load1": 5.27,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.flow_meter:read_heat_output_kw",
+  "perturbation": {
+   "change": "Patch flow_meter.read_heat_output_kw to return None when run == flow_meter.RUN_UNSEEN (matching thermal_output_kw on the flow-meter branch)",
+   "expected_direction": "to_zero",
+   "observed_value": "tp_sees_dhw_false_cop_samples=3 (heat_kw=9.000, cop=3.0, last_run='unseen') -> perturbed cop_samples=0 (cop=None, refusal='no_heat_reading'); flow-meter control fm_sees_dhw_false_cop_samples=0 (heat_kw=0.000), fm_sees_dhw_true_cop_samples=3 (cop=3.35)"
+  },
+  "metric_definition": "Count of cop_samples recorded over 3 consecutive DHW-only 30-min intervals (running=True, duty='dhw', heat_meter_sees_dhw=False) with thermal_power_entity configured.",
+  "phenomenon_property": "When heat_meter_sees_dhw is False and a DHW-only run is classified RUN_UNSEEN, every heat-reading source (heat energy meter, thermal power entity, and flow meter) returns no heat reading and records no measured COP.",
+  "seam_rule": "rg -n 'CONF_THERMAL_POWER_ENTITY' custom_components/heatpump_optimizer/flow_meter.py",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s1-twin/f_heat_meter_sees_dhw_thermal_power.py",
+   "Observe tp_off={'cop': 3.0, 'cop_samples': 3, 'refusal': None, 'last_heat_kw': 9.0, 'last_run': 'unseen'}",
+   "Observe fm_off={'cop': None, 'cop_samples': 0, 'refusal': 'no_heat_reading', 'last_heat_kw': None, 'last_run': 'unseen'}",
+   "Observe tp_off_perturbed={'cop': None, 'cop_samples': 0, 'refusal': 'no_heat_reading', 'last_heat_kw': None, 'last_run': 'unseen'}"
+  ],
+  "proposed_fix_scope": "custom_components/heatpump_optimizer/flow_meter.py:read_heat_output_kw — return None when run == RUN_UNSEEN before reading CONF_THERMAL_POWER_ENTITY so the thermal power meter respects heat_meter_sees_dhw identically to thermal_output_kw.",
+  "files": [
+   "custom_components/heatpump_optimizer/flow_meter.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D17/s1-twin"
+ },
+ {
+  "id": "D17-s2-01",
+  "scope": "D17-s2",
+  "step": "D17.M3",
+  "title": "A radiator loop's return reading is stored as upper-floor slab heat, or dropped, not as that loop's heat",
+  "severity": "high",
+  "claim": "With the lower floor on radiators, the loop return sensor placed where its help says (in the radiator loop) is written to the upper floor's slab on a two-zone house, taking planned heating from 16.54 to 0.00 kWh at 38 C, and has no effect at all on a one-zone house.",
+  "mechanism": "emitters.read_fields names the house's only slab whichever floor it is on, so on radiators below and floor heating above ThermalModel.update_slab_from_return_temp merges the radiator water into upper_slab_temperature (3.15 kWh/K). slab_seed.above_room_limit lifts the 12 K guard because the lower emitter is radiators, so the hot water is accepted. On a one-zone radiator house slabs() is empty, read_fields is (), and the accepted reading is written nowhere.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2/loop_return.py",
+   "harness_path": "dev/audit/rounds/round13/D17/s2/loop_return.py",
+   "value": 0.0,
+   "unit": "kWh planned over 24 h (no sensor: 16.54)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 cloud container, 4 vCPU, Python 3.14",
+   "cpu_or_wall": "n/a",
+   "contention_note": "solver output, not a timing; three harness processes shared the box",
+   "tolerance": "±0.1 kWh",
+   "load1": 2.49,
+   "thread_factor": 2.276
+  },
+  "instrumented_symbol": "heatpump_optimizer.thermal_model:ThermalModel.update_slab_from_return_temp (its read_fields call)",
+  "perturbation": {
+   "change": "loop_return.py --fix: thermal_model.read_fields names no slab when the lower floor has none",
+   "expected_direction": "up",
+   "observed_value": 16.43
+  },
+  "metric_definition": "space_plan.total_energy_kwh of the second solved cycle, lower radiator loop reading 38 C, outdoor -3 C, quick setup two zones, radiators below, floor above",
+  "phenomenon_property": "A loop return reading updates only the heat store of the loop the sensor is in: never another floor's store, and never nothing while the page says it gauges that loop.",
+  "seam_rule": "grep -rn 'read_fields\\|above_room_limit' custom_components/heatpump_optimizer --include=*.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2/loop_return.py",
+   "value": "21.28 kWh with the sensor at 38 C and 21.28 without",
+   "note": "mirrored house, floor heating below and radiators above: the 12 K guard holds. In the failing house a 21 C reading plans 16.43 kWh, 25 C 12.68, 30 C 7.91, 34 C and above 0.00."
+  },
+  "reproduction_steps": [
+   "Quick setup: two-zone on, lower floor radiators, upper floor floor heating; loop return sensor assigned",
+   "Set the sensor to 38 C (radiator water), indoor 21 C, outdoor -3 C; run two cycles",
+   "Read space_plan.total_energy_kwh and upper_floor slab: 0.00 kWh, 37.47 C; without the sensor 16.54 kWh, 21.89 C",
+   "One zone, radiators: readings 21 to 45 C all plan 18.06 kWh with the slab at 22.00 C"
+  ],
+  "proposed_fix_scope": "Resolve the reading's store from the lower floor's emitter: its slab where it has one, its radiator circuit's store where it is radiators, else refuse the reading with the page saying so.",
+  "files": [
+   "custom_components/heatpump_optimizer/emitters.py",
+   "custom_components/heatpump_optimizer/thermal_model.py",
+   "custom_components/heatpump_optimizer/slab_seed.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D17/s2"
+ },
+ {
+  "id": "D17-s2-71",
+  "scope": "D17-s2",
+  "step": "D17.M3",
+  "title": "device_prefill name match accepts W as kW and K as degC with fixed scale 1.0",
+  "severity": "high",
+  "claim": "In HeatPumpOptimizerConfigFlow.async_step_device_prefill, name-matched unit_capacity sensors in W and DHW setpoint numbers in K are accepted at scale 1.0 and suggested as unscaled kW and degC values (e.g. 60 W -> 17.1 kW, 55 K -> 55.0 degC, 14000 W -> 4000.0 kW inferred and silently dropped).",
+  "mechanism": "name_match._FAMILIES groups 'w' with 'kw' and 'k'/'kelvin' with 'c'/'degc'/'celsius', while device_prefill.resolve_with_fallback assigns every name-matched role scale=1.0 and modbus_prefill.infer divides raw unit_capacity by COP and multiplies raw r404/r405/r406 by role scale without unit conversion or unit rejection. docs/configuration.md:730 and strings.json config.step.device_prefill.data_description.heat_pump_max_power state the capacity is read as kW of heat divided by COP, and the setpoint fields are in degC.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/f71_unit_scale.py",
+   "harness_path": "dev/audit/rounds/round13/D17/s2-twin/f71_unit_scale.py",
+   "value": 4,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 4-vCPU container",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune deterministic count",
+   "tolerance": "exact",
+   "load1": 1.08,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.name_match:_FAMILIES",
+  "perturbation": {
+   "change": "Patch name_match._FAMILIES in memory to {'temperature': frozenset({'c', 'degc', 'celsius'}), 'frequency': frozenset({'hz'}), 'power': frozenset({'kw'})}",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of wrong-unit device_prefill suggestions emitted by HeatPumpOptimizerConfigFlow.async_step_device_prefill for W power and K temperature entities.",
+  "phenomenon_property": "Every entity accepted by name_match for a physical-quantity prefill role must either be converted from its declared unit into the role's canonical unit (kW or degC) before inference or be rejected by the unit filter.",
+  "seam_rule": "rg -n \"_FAMILIES|ROLE_FILTERS\" custom_components/heatpump_optimizer/name_match.py",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/f71_unit_scale.py from the repository root.",
+   "Observe BASELINE details=['cap_60W:heat_pump_max_power=17.1', 'dhw_set_55K:dhw_setpoint=55.0', 'dhw_min_45K:dhw_min_temperature=45.0', 'dhw_leg_60K:dhw_legionella_temperature=60.0', 'cap_14000W_infer=4000.0'] and wrong_unit_suggestions=4.",
+   "Under the strict _FAMILIES perturbation, observe perturbed_wrong_unit_suggestions=0 and cap_14000W_infer=None."
+  ],
+  "proposed_fix_scope": "Convert W->kW and K->degC (or restrict _FAMILIES to kw and c/degc/celsius while keeping scale consistent) in name_match.py / device_prefill.py.",
+  "files": [
+   "custom_components/heatpump_optimizer/name_match.py",
+   "custom_components/heatpump_optimizer/device_prefill.py",
+   "custom_components/heatpump_optimizer/modbus_prefill.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-missing-unit-scale",
+  "report_dir": "dev/audit/rounds/round13/D17/s2-twin"
+ },
+ {
+  "id": "D17-s2-72",
+  "scope": "D17-s2",
+  "step": "D17.M3",
+  "title": "Fresh quick_setup persists wood tank probes when wood_buffer_tank=False, flipping stored answer back to True",
+  "severity": "medium",
+  "claim": "When a user selects wood tank probes on fresh Quick setup and then explicitly submits wood_buffer_tank=False and wood_furnace=False, quick_setup.derive still writes both wood_tank_top_entity and wood_tank_bottom_entity into the entry, causing stored_answers[wood_buffer_tank] and wood_furnace_inferred to evaluate to True after entry creation and restart.",
+  "mechanism": "quick_setup.py:340-341 unconditionally writes CONF_WOOD_TANK_TOP_ENTITY and CONF_WOOD_TANK_BOTTOM_ENTITY whenever truthy in answers, without checking answers[FIELD_WOOD_BUFFER_TANK]. On reload/Options, quick_setup.stored_answers (quick_setup.py:177-182) infers wood_buffer_tank=True from probe presence, and wood_fuel.wood_furnace_inferred (wood_fuel.py:80-83) returns True. Workaround: reopen Quick setup in Options and toggle Wood buffer tank off again, which calls changed_answers to clear the probes.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/f72_wood_probe_leak.py",
+   "harness_path": "dev/audit/rounds/round13/D17/s2-twin/f72_wood_probe_leak.py",
+   "value": 2,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 4-vCPU container",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune deterministic count",
+   "tolerance": "exact",
+   "load1": 1.08,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.quick_setup:derive",
+  "perturbation": {
+   "change": "Patch quick_setup.derive in memory to omit CONF_WOOD_TANK_TOP_ENTITY and CONF_WOOD_TANK_BOTTOM_ENTITY when answers['wood_buffer_tank'] is False",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of wood-tank probe keys persisted into entry data when the user submits wood_buffer_tank=False and wood_furnace=False on fresh Quick setup.",
+  "phenomenon_property": "A fresh quick_setup submission answering wood_buffer_tank=False must not persist wood_tank_top_entity or wood_tank_bottom_entity in a way that flips stored_answers[wood_buffer_tank] or wood_furnace_inferred back to True.",
+  "seam_rule": "rg -n \"CONF_WOOD_TANK_(TOP|BOTTOM)_ENTITY\" custom_components/heatpump_optimizer/quick_setup.py",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/f72_wood_probe_leak.py from the repository root.",
+   "Observe BASELINE leaked=2 stored_wood_buffer=True wood_furnace_inferred=True.",
+   "Under the patched quick_setup.derive perturbation, observe PERTURBED leaked=0 stored_wood_buffer=False wood_furnace_inferred=False."
+  ],
+  "proposed_fix_scope": "Gate writing CONF_WOOD_TANK_TOP_ENTITY and CONF_WOOD_TANK_BOTTOM_ENTITY in quick_setup.derive on bool(answers.get(FIELD_WOOD_BUFFER_TANK)).",
+  "files": [
+   "custom_components/heatpump_optimizer/quick_setup.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D17/s2-twin"
+ },
+ {
+  "id": "D17-s2-73",
+  "scope": "D17-s2",
+  "step": "D17.M3",
+  "title": "async_step_dhw refuses invalid dhw_windows and close dhw_min_temperature even when dhw_enabled=False",
+  "severity": "low",
+  "claim": "In HeatPumpOptimizerConfigFlow.async_step_dhw, submitting dhw_enabled=False with an invalid dhw_windows string or dhw_min_temperature within 5 K of dhw_setpoint is refused with form errors instead of passing, contradicting strings.json config.step.dhw.data_description.dhw_enabled ('the other fields only apply when this is on').",
+  "mechanism": "config_flow.py:3302-3307 runs dhw_spec_problem() and _dhw_min_too_close() unconditionally before checking user_input.get(CONF_DHW_ENABLED). In the coordinator (h2_plan_and_restart.py), when dhw_enabled=False all other DHW fields have zero effect on the plan. Workaround: leave the default DHW values intact when setting dhw_enabled=False.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/f73_dhw_disabled_validation.py",
+   "harness_path": "dev/audit/rounds/round13/D17/s2-twin/f73_dhw_disabled_validation.py",
+   "value": 2,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64 4-vCPU container",
+   "cpu_or_wall": "count",
+   "contention_note": "contention-immune deterministic count",
+   "tolerance": "exact",
+   "load1": 1.16,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.config_flow:dhw_spec_problem",
+  "perturbation": {
+   "change": "Patch config_flow.dhw_spec_problem to return None and config_flow._dhw_min_too_close to return False (simulating gating both on dhw_enabled)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of DHW validation refusals raised when submitting async_step_dhw with dhw_enabled=False.",
+  "phenomenon_property": "When dhw_enabled is False on the setup DHW step, inactive DHW fields must not block step completion with validation errors for rules that only govern an active tank plan.",
+  "seam_rule": "rg -n \"dhw_spec_problem|_dhw_min_too_close\" custom_components/heatpump_optimizer/config_flow.py",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D17/s2-twin/f73_dhw_disabled_validation.py from the repository root.",
+   "Observe BASELINE disabled_dhw_refusals=2 (invalid_dhw_windows and dhw_min_too_close).",
+   "Under the perturbation gating those checks off, observe perturbed_disabled_dhw_refusals=0 (both accepted -> weather_sensitivity)."
+  ],
+  "proposed_fix_scope": "Guard dhw_spec_problem, _dhw_min_too_close, and _warn_legionella_ceiling in config_flow.py:async_step_dhw on bool(user_input.get(CONF_DHW_ENABLED, False)).",
+  "files": [
+   "custom_components/heatpump_optimizer/config_flow.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D17/s2-twin"
+ }
+]

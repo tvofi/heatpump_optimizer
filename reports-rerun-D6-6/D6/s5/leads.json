@@ -1,0 +1,14 @@
+[
+ {
+  "owner_seat": "unknown",
+  "file": "tools/audit/prepare_baseline.sh",
+  "symbol": "the finder export",
+  "what": "The export on this box holds 5 AppleDouble files (custom_components/heatpump_optimizer/._*.py) that the baseline commit does not; tools/audit/archscore's loader and tests/doc_claims.py raise UnicodeDecodeError on them, so a seat running either there fails for the export, not for the tree."
+ },
+ {
+  "owner_seat": "unknown",
+  "file": "README.md",
+  "symbol": "Quick start flow diagram (README.md:404-405)",
+  "what": "The diagram draws Quick setup before the device page; config_flow.py:3084-3086 shows the device page first. docs/setup.md points to this diagram as the whole flow as walked."
+ }
+]

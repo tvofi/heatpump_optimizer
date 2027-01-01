@@ -1,0 +1,9 @@
+hold modules loaded before the hook: ['inputs', 'log_latch']
+RESULT hold_cells_blind=42 of 1022
+RESULT recorded_at_inputs=0 count
+RESULT null_recorded_at_store=1602 count
+RESULT perturbed_recorded_at_inputs=2630 count
+RESULT calls_made_at_inputs=2630 count
+RESULT thread_factor=1.06
+RESULT load1=3.48
+RESULT swapins=0 count

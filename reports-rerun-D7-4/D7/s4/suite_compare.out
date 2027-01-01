@@ -1,0 +1,61 @@
+assistant: rc [0]->[0] lines 239->239 FAIL 0->0 differing 0
+backtest: rc [0]->[0] lines 43->43 FAIL 0->0 differing 0
+block_duty: rc [0]->[0] lines 292->292 FAIL 0->0 differing 2
+boost_drift_replay: rc [0]->[0] lines 70->70 FAIL 0->0 differing 0
+boost_duration: rc [0]->[0] lines 79->79 FAIL 0->0 differing 0
+card: rc [0, 0, 0]->[0, 0, 0] lines 2527->2527 FAIL 0->0 differing 0
+class_ratchet: rc [0]->[0] lines 621->621 FAIL 1->1 differing 28
+closure: rc [0]->[0] lines 156->156 FAIL 0->0 differing 0
+config_flow_steps: rc [0]->[0] lines 1700->1700 FAIL 0->0 differing 0
+cycle_lane: rc [0]->[0] lines 33->33 FAIL 0->0 differing 24
+debug_collect: rc [0]->[0] lines 259->259 FAIL 7->7 differing 0
+deployment_shape: rc [0]->[0] lines 48->48 FAIL 0->0 differing 0
+doc_claims: rc [1]->[0] lines 674->675 FAIL 5->3 differing 5
+    GONE-FAIL   FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)  [REFUSE comment_ratchet: no ratchet base in this checkout (a shallow clone fails closed; fetch the merge base)]
+    GONE-FAIL 1 of 493 checks FAILED
+edge: rc [0]->[0] lines 31->31 FAIL 0->0 differing 0
+entities: rc [1]->[1] lines 4358->4358 FAIL 87->88 differing 61
+    NEW-FAIL   FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['apply_topology__dup', 'reset_heat_loss_learners__dup', 'set_mode__dup']; missing=[]]
+    NEW-FAIL   FAIL and every mark still names a mutant this tree generates, pin and all (#1217)  [stale=['custom_components/heatpump_optimizer/sysid.py:_held_groups CMP_BOUND a79f6182', 'custom_components/heatpump_optimizer/valve_store.py:_zone_balance CMP_BOUND 0a0e9c09'
+    NEW-FAIL   FAIL hb:positive_control  [a 600 ms spin read as 600.2 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+    NEW-FAIL   FAIL hb:positive_control  [a 600 ms spin read as 727.3 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+    NEW-FAIL 7 of 3527 ENTITY CHECKS FAILED
+    GONE-FAIL   FAIL a8:register_once  [21 registered after two entries; catalog 18; extra=['debug_collect__dup', 'diagnose_interval__dup', 'factory_reset__dup']; missing=[]]
+    GONE-FAIL   FAIL hb:positive_control  [a 600 ms spin read as 600.4 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+    GONE-FAIL   FAIL hb:positive_control  [a 600 ms spin read as 741.0 ms; dump names the spin: True; sampler rc=0 names it: False; try 3 of 3 (at most 3)]
+    GONE-FAIL 6 of 3527 ENTITY CHECKS FAILED
+features: rc [0]->[0] lines 8001->8001 FAIL 3->3 differing 22
+features_actuation: rc [0]->[0] lines 1945->1945 FAIL 0->0 differing 2
+features_cycle: rc [0]->[0] lines 208->208 FAIL 0->0 differing 0
+features_dhw: rc [0]->[0] lines 401->401 FAIL 0->0 differing 0
+features_inputs: rc [0]->[0] lines 506->506 FAIL 0->0 differing 4
+features_model: rc [0]->[0] lines 2339->2339 FAIL 0->0 differing 6
+features_plan: rc [0]->[0] lines 1474->1474 FAIL 0->0 differing 2
+features_surface: rc [0]->[0] lines 2304->2304 FAIL 0->0 differing 0
+finite_boundary: rc [0]->[0] lines 485->485 FAIL 0->0 differing 4
+frontend: rc [0]->[0] lines 25->25 FAIL 0->0 differing 0
+golden: rc [1]->[1] lines 428->428 FAIL 0->0 differing 0
+guard_pins: rc [0]->[0] lines 1234->1234 FAIL 0->0 differing 0
+ha_contract: rc [0]->[0] lines 300->300 FAIL 0->0 differing 0
+layout: rc [0]->[0] lines 89->89 FAIL 0->0 differing 2
+manual_plan: rc [0]->[0] lines 275->275 FAIL 0->0 differing 0
+md_tables: rc [0]->[0] lines 7->7 FAIL 0->0 differing 0
+open_meteo: rc [0]->[0] lines 124->124 FAIL 0->0 differing 0
+optimality: rc [0]->[0] lines 175->175 FAIL 0->0 differing 0
+setup_check: rc [0]->[0] lines 410->410 FAIL 0->0 differing 0
+solar_alignment: rc [0]->[0] lines 26->26 FAIL 0->0 differing 0
+stress: rc [1]->[0] lines 278->233 FAIL 9->0 differing 219
+    GONE-FAIL   FAIL ...and one whose single reading is over the factor -- the nightly null's 2.13x (#1947) -- takes the same real re-solve and is confirmed on the medians, not waved through  [no worktree to re-solve ['winter/1z/space'] in: master IS this commit (9b7d0a124d
+    GONE-FAIL   FAIL a real per-call regression read once inside the kernel doubt band is re-solved on both trees and confirmed by the rule the sweep applies (round-5 D9-07)  [no worktree to re-solve ['winter/1z/space'] in: master IS this commit (9b7d0a124d9a). A tree compa
+    GONE-FAIL   FAIL production calls were captured on this tree and the baseline  [no capture, so the production-call check compared nothing: master IS this commit (9b7d0a124d9a). A tree compared against itself reports no drift whatever it did, so there is nothing to learn
+    GONE-FAIL   FAIL the baseline capture carries simulate counts, kernel seconds and solve CPU this meter can read (#1229, round-5 D9-07, R10 D9-s3-01)  [no baseline was captured (master IS this commit (9b7d0a124d9a). A tree compared against itself reports no drift whateve
+    GONE-FAIL   FAIL the empty probe's peak stays within 1.5x of the baseline tree's on this host (D9-s3-04)  [135.9 MiB here against None MiB at master IS this commit (9b7d0a124d9a). A tree compared against itself reports no drift whatever it did, so there is nothing to le
+    GONE-FAIL   FAIL the solver-work check still covers most of the sweep  [only 0 of 55 scenarios are judged, against a floor of 40: there was no baseline at all, so nothing could be judged: master IS this commit (9b7d0a124d9a). A tree compared against itself reports no dr
+    GONE-FAIL   FAIL the whole-solve CPU channel judged every covered scenario (R10 D9-s3-01)  [0 of 0 judged]
+    GONE-FAIL   FAIL this tree's solver work has a baseline to be judged against  [no baseline was captured, so the checks below compared nothing: master IS this commit (9b7d0a124d9a). A tree compared against itself reports no drift whatever it did, so there is nothing to l
+    GONE-FAIL 8 of 130 STRESS CHECKS FAILED
+structure: rc [0]->[2] lines 340->362 FAIL 0->0 differing 73
+typing_ruler: rc [1]->[1] lines 44->44 FAIL 7->7 differing 0
+validate: rc [0]->[0] lines 30->30 FAIL 0->0 differing 44
+wood_advisor: rc [0]->[0] lines 54->54 FAIL 0->0 differing 0
+RESULT scripts_with_new_fail_or_rc=4 count

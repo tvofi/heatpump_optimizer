@@ -1,0 +1,97 @@
+SILENT agreement-exit tools/policy/agreement.mjs:1438 clean=- refused_rc=1 neutered_rc=0 control=[0]
+     base: AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered
+     mut:  AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered
+SILENT agreement_py-exit tools/policy/agreement_py.py:584 clean=0 refused_rc=2 neutered_rc=0 control=[0, 0]
+     base: policy-docs restore note) and is a registry entry the base cannot carry.
+     mut:  
+SILENT budget_gate-exit tools/policy/budget_raise_gate.py:2094 clean=0 refused_rc=1 neutered_rc=0 control=[0]
+     base: `## Raise justification` lacks a `Payments tried:` line
+     mut:  
+SILENT role_pack-exit tools/policy/role_pack.py:371 clean=0 refused_rc=1 neutered_rc=0 control=[0]
+     base:      tools/audit/seat/INSTRUMENTS.md: in the role's plan, absent from the pack
+     mut:  
+SILENT rules_sync-exit tools/policy/rules_sync.mjs:460 clean=0 refused_rc=1 neutered_rc=0 control=[0]
+     base: RULES-SYNC: 1 file(s) out of date. Run without --check.
+     mut:  RULES-SYNC: 1 file(s) out of date. Run without --check.
+SILENT fragments-exit tools/policy/fragments_sync.mjs:224 clean=0 refused_rc=1 neutered_rc=0 control=[0]
+     base: FRAGMENTS: 1 copy(ies) differ from .claude/workflows/web-fragments.md. That file is the canonical text; change it there and copy it out, never the oth
+     mut:  FRAGMENTS: 1 copy(ies) differ from .claude/workflows/web-fragments.md. That file is the canonical text; change it there and copy it out, never the oth
+SILENT fragments-keyless-exit tools/policy/fragments_sync.mjs:236 clean=0 refused_rc=1 neutered_rc=0 control=[0]
+     base: FRAGMENTS: 1 stamp push(es) without the deploy key. After decision 0009 step 5 main refuses them; pass --push-key ~/.zcode/stamp-deploy.key --known-ho
+     mut:  FRAGMENTS: 1 stamp push(es) without the deploy key. After decision 0009 step 5 main refuses them; pass --push-key ~/.zcode/stamp-deploy.key --known-ho
+SILENT field_coverage-exit tools/policy/field_coverage.mjs:805 clean=0 refused_rc=1 neutered_rc=0 control=[0]
+     base: FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
+     mut:  FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
+SILENT figure_lint-exit tools/policy/figure_lint.mjs:665 clean=- refused_rc=1 neutered_rc=0 control=[0]
+     base: A figure whose command cannot run states the same number whatever the world holds. Repair the command, or state the figure without one and say what it
+     mut:  
+SILENT friction-die tools/policy/friction_issues.mjs:629 clean=- refused_rc=1 neutered_rc=0 control=[0]
+     base: FRICTION FILED: nothing -- refusing: the stats output is unreadable (ENOENT: no such file or directory, open 'nosuch') -- a filing step with no histog
+     mut:  FRICTION FILED: nothing -- refusing: the stats output is unreadable (ENOENT: no such file or directory, open 'nosuch') -- a filing step with no histog
+SILENT figure_lint-git tools/policy/figure_lint.mjs:357 clean=- refused_rc=1 neutered_rc=0 control=[0]
+     base: A figure whose command cannot run states the same number whatever the world holds. Repair the command, or state the figure without one and say what it
+     mut:  FIGURES: 0 resolved, 0 not verified, 0 refused
+held   rules_sync-hook tools/policy/rules_sync.mjs:93 clean=- refused_rc=1 neutered_rc=1 control=[0]
+     base: Node.js v22.24.0
+     mut:  RULES-SYNC: 1 file(s) out of date. Run without --check.
+SILENT brief_lint-exit tools/policy/brief_lint.mjs:2033 clean=0 refused_rc=1 neutered_rc=0 control=[0]
+     base: TOTAL: 2 error(s) across 1 file(s)
+     mut:  TOTAL: 2 error(s) across 1 file(s)
+held   brief_lint-dotted tools/policy/brief_lint.mjs:694 clean=0 refused_rc=1 neutered_rc=1 control=[0]
+     base: TOTAL: 2 error(s) across 1 file(s)
+     mut:  TOTAL: 1 error(s) across 1 file(s)
+SILENT brief_lint-groups tools/policy/brief_lint.mjs:1283 clean=- refused_rc=1 neutered_rc=0 control=[0]
+     base: TOTAL: 1 error(s) across 1 file(s)
+     mut:  TOTAL: 0 error(s) across 1 file(s)
+SILENT brief_lint-carries tools/policy/brief_lint.mjs:981 clean=- refused_rc=1 neutered_rc=0 control=[0]
+     base: TOTAL: 1 error(s) across 1 file(s)
+     mut:  TOTAL: 0 error(s) across 1 file(s)
+SILENT policy-metric tools/policy/policy_lint.mjs:1490 clean=0 refused_rc=1 neutered_rc=0 control=[0]
+     base: TOTAL: 1 error(s) across 1 policy file(s)
+     mut:  TOTAL: 0 error(s) across 1 policy file(s)
+SILENT policy-symbol tools/policy/policy_lint.mjs:1524 clean=0 refused_rc=1 neutered_rc=0 control=[0]
+     base: TOTAL: 1 error(s) across 1 policy file(s)
+     mut:  TOTAL: 0 error(s) across 1 policy file(s)
+SILENT policy-commits-file tools/policy/policy_lint.mjs:8340 clean=0 refused_rc=1 neutered_rc=0 control=[0]
+     base:   ERROR   [pr-body] --commits-file nosuch: unreadable.
+     mut:    ERROR   [pr-body] --commits-file nosuch: unreadable.
+SILENT policy-paths-file tools/policy/policy_lint.mjs:8282 clean=0 refused_rc=1 neutered_rc=0 control=[0]
+     base:   ERROR   [pr-body] --paths-file nosuch: unreadable. The approval gate reads the diff; a list that cannot be read is not an empty diff.
+     mut:    ERROR   [pr-body] --paths-file nosuch: unreadable. The approval gate reads the diff; a list that cannot be read is not an empty diff.
+SILENT policy-existing-file tools/policy/policy_lint.mjs:8297 clean=0 refused_rc=1 neutered_rc=0 control=[0]
+     base:   ERROR   [pr-body] --existing-file nosuch: unreadable. A list that cannot be read is not a diff that added everything.
+     mut:    ERROR   [pr-body] --existing-file nosuch: unreadable. A list that cannot be read is not a diff that added everything.
+SILENT replan-after-typo tools/plan/replan.py:411 clean=0 refused_rc=1 neutered_rc=0 control=[0]
+     base: replan.PlanError: A: after-edge names no group: TYPO
+     mut:  
+SILENT replan-capacity-kind tools/plan/replan.py:2197 clean=- refused_rc=1 neutered_rc=0 control=[0]
+     base: replan.PlanError: capacity window 0: kind 'puase' is not run or pause
+     mut:  
+SILENT replan-capacity-order tools/plan/replan.py:2205 clean=- refused_rc=1 neutered_rc=0 control=[0]
+     base: replan.PlanError: capacity window 0: a pause needs from < to
+     mut:  
+SILENT replan-capacity-overlap tools/plan/replan.py:2210 clean=- refused_rc=1 neutered_rc=0 control=[0]
+     base: replan.PlanError: capacity: two pause windows overlap
+     mut:  
+SILENT fragments-issue_read tools/policy/fragments_sync.mjs:215 clean=- refused_rc=1 neutered_rc=0 control=[0]
+     base: FRAGMENTS: write-grant split failed. issue_read and merge_pull_request must not share a grant.
+     mut:  FRAGMENTS ok: 13 canonical fragment(s) [GH_READ, GH_WRITE, GH_MERGE, GATE, DOC, WT, WT_REVIEW, RANK, tierOk, MERGE, mergePrompt, waitMainPrompt, stamp
+SILENT fragments-missing-merge tools/policy/fragments_sync.mjs:212 clean=- refused_rc=1 neutered_rc=0 control=[0]
+     base: FRAGMENTS: write-grant split failed. issue_read and merge_pull_request must not share a grant.
+     mut:  FRAGMENTS ok: 13 canonical fragment(s) [GH_READ, GH_WRITE, GH_MRG, GATE, DOC, WT, WT_REVIEW, RANK, tierOk, MERGE, mergePrompt, waitMainPrompt, stampPr
+SILENT agreement-pair tools/policy/agreement.mjs:812 clean=0 refused_rc=1 neutered_rc=0 control=[0]
+     base: AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered
+     mut:  AGREEMENT ok
+SILENT field_coverage-noreason tools/policy/field_coverage.mjs:421 clean=- refused_rc=1 neutered_rc=0 control=[0]
+     base: FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
+     mut:  FIELD COVERAGE ok
+held   field_coverage-stamp tools/policy/field_coverage.mjs:406 clean=- refused_rc=1 neutered_rc=1 control=[0]
+     base: FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
+     mut:  FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
+RESULT driven=30 count
+RESULT baseline_refusals=30 count
+RESULT silent_entry_exits=11 count
+RESULT silent_rule_refusals=16 count
+RESULT thread_factor=1.0
+RESULT load1=5.41
+RESULT swapins=0

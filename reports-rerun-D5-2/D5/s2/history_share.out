@@ -1,0 +1,7 @@
+dev/audit/harnesses/r10_seat_selftests_mutants.py#06b04e9477	263	2/2	# Round 2: GitHub's merge under a local driver, and the reviewer's R1-R4.
+dev/audit/harnesses/r11_dhw_start_drop_scan.py#64434c06c9	45	2/2	# The return list of `_dhw_space_starts` at the head this scan was written at; # the scan refuses when the tree no longer carries it verbatim.
+RESULT units=4212 units
+RESULT candidates=2 units
+RESULT thread_factor=1.00
+RESULT load1=0.95
+RESULT swapins=0

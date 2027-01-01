@@ -1,0 +1,103 @@
+ab4b5ebbd0	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:590	for entry in hass.config_entries.async_entries(DOMAIN)	Without entry_id every loaded entry is taken.
+862918bb8f	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:218	vol.Optional("active", default=True): cv.boolean	Active defaults to True.
+cfc36430a6	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/boost.py:412	was_live = self.active(channel, now)	The inactive branch pops the running boost (next line).
+07c09e2e60	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/boost.py:62	BOOST_MIN = timedelta(minutes=15)	15 min to BOOST_MAX_HOURS 8 h (const.py), run from now.
+613dd1e3c4	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/boost.py:409	self.until[channel] = utc_shift(now, duration)	A press resets the end from now.
+4d1c020c98	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:221	vol.Exclusive("extend", "length"): vol.Coerce(float)	Duration and extend share one exclusive group.
+821e7d7ca3	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/boost.py:692	action["dhw_power"] = 0.0	Blocked power is zeroed; a safety floor can hold the block off (hold_off), which the sentence does not mention.
+95c3044fe1	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/boost.py:1055	return tuple(one for one in entry if held.block_active(one, now))	Channel all with extend only lengthens blocks already live and blocks nothing when none runs (set_block: extending=active and extend is not None).
+4ee9879688	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/boost.py:368	self._block_ended(channel, now, self.started(channel, block=True))	An inactive block press ends the running block.
+4ddb6796bc	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/boost.py:447	self.set(channel, True, now, block=block, duration=delta)	Off starts one of that length, else the end moves with start kept; the total is capped at 8 h from start (boost.py BOOST_MAX cap).
+e8587681f2	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:220	vol.Exclusive("duration", "length"): vol.Coerce(float)	Same exclusive group.
+4394117c76	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:745	await coord.async_set_mode(mode)	The handler sets the mode.
+8e63852e7a	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:185	vol.Required("mode"): vol.In(	Required mode out of OPERATION_MODES.
+6b292606a5	partial	/root/audit-r13-baseline/custom_components/heatpump_optimizer/coordinator.py:3192	MODE_COMFORT: {"mode": "comfort", "power_normalized": 0.7, "heat_pump_on": True,	Other modes hold, but searched the fixed row, pump_arbiter duty code and every reader of action setpoint and found nothing regulating the room to a comfort temperature in comfort mode (fixed 70 % power, setpoint is target_temp).
+5978e11f14	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/coordinator.py:4195	_publish_params(self, **_thermal_param_changes(params))	The call publishes the model parameters.
+05b413e84a	nocode	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:550	vol.Optional("dhw_legionella_enabled"): cv.boolean,	Usefulness statement.
+71582824a8	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:540	"silent_mode_power_fraction", "wind_sensitivity_factor", "rain_heat_loss_multiplier",	Schema carries single-zone, two-zone, DHW and weather keys.
+a35803053f	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:1639	partial(handle_set_thermal_params, hass),	All ten actions are registered admin; a call with no user still runs.
+f44f3aeb86	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/const.py:838	CONF_HOUSE_THERMAL_MASS: Final = "house_thermal_mass"	Room store in kWh/°C.
+49c6ce5953	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/zone_physics.py:162	rows = [(ua + out) / mass for	Response rate is loss divided by mass.
+e0fb76273a	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/presets.py:254	house_mass += slow_mass	Timber fast mass is 0.020/m², but for a one-zone radiator house the heavy floor is counted under house_thermal_mass, not slab_thermal_mass.
+389f5fbbad	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:799	translation_key="set_thermal_params_house_field_two_zone",	Refused on two zones, naming the floor masses.
+da82830179	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/config_flow.py:1840	_number(*RANGE_HOUSE_HEAT_LOSS, 0.01, 'kW/°C')	Unit kW/°C.
+892c6557d0	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/presets.py:247	loss = _ERA_LOSS_W_PER_M2K[preset.era] * area	Newer, better insulated eras give a lower coefficient.
+ee31d0953a	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:795	"two zones. Set upper_floor_thermal_mass and "	Refused on two zones, pointing at the Two-zone model page.
+c2f5efa208	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/presets.py:241	slab_mass = radiator_loop_mass(preset)	Store is the slab or the much smaller radiator loop.
+9f653af1bb	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/const.py:841	CONF_SLAB_HEAT_TRANSFER: Final = "slab_heat_transfer"	Store to room transfer in kW/°C.
+d46eac344f	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/presets.py:143	_EMITTER_RADIATOR_TRANSFER_PER_M2 = 0.002	0.002 against SLAB_TRANSFER_PER_M2 0.010 (emitters.py:57).
+b7c13db233	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/thermal_model.py:592	cop_reference_temp: float = 7.0	Nominal COP is referenced to 7 °C.
+d785e37788	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/presets.py:270	if preset.upper_emitter == EMITTER_FLOOR:	The upper floor can be floor heated, so it is not necessarily the radiator zone (minor: default setup matches).
+2139b7dacd	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/presets.py:273	if preset.lower_emitter == EMITTER_FLOOR:	The lower floor can have radiators, so it is not necessarily the slab zone (minor: default setup matches).
+a44a3a9844	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/const.py:880	CONF_INTER_ZONE_TRANSFER: Final = "inter_zone_heat_transfer"	Inter-floor transfer in kW/°C.
+1b0d1dee13	nocode	/root/audit-r13-baseline/custom_components/heatpump_optimizer/const.py:880	CONF_INTER_ZONE_TRANSFER: Final = "inter_zone_heat_transfer"	Building physics advice.
+0a5ba24a96	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/emitters.py:358	return (p.radiator_power_fraction, 1.0 - p.radiator_power_fraction)	The value is the upper floor's share whatever emitter it has; with floor heating upstairs it is not the radiator share.
+6903ffc04c	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/emitters.py:380	return round(ratio, 2) if stored in (0.0, 1.0,	With both floor emitters answered, a stored 0.0 or 1.0 is replaced by the upper floor's area share on load (presets.setup_floors, thermal_model.py:1200).
+4d82a2f2f5	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/thermal_model.py:3069	* p.window_area	Window area in the solar gain product.
+e771e75456	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/thermal_model.py:3071	* p.solar_heat_gain_coefficient	Fraction multiplying radiation through the window.
+18fafd010d	nocode	/root/audit-r13-baseline/custom_components/heatpump_optimizer/config_flow.py:1901	_number(0.1, 1.0, 0.05, slider=True)	Glazing market values; the selector allows 0.1 to 1.0.
+004f54b30a	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/const.py:895	CONF_DHW_TANK_VOLUME: Final = "dhw_tank_volume"	Tank volume in litres.
+8e1ca49e0b	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/const.py:896	CONF_DHW_SETPOINT: Final = "dhw_setpoint"	Tank set-point in °C.
+a4a56cd0b7	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/dhw_planner.py:844	floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp)	Minimum is the floor inside windows.
+199f673035	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/const.py:976	CONF_DHW_DAILY_CONSUMPTION: Final = "dhw_daily_consumption"	Litres per day.
+03c05e4bbf	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/const.py:1571	DHW_COOLING_REFERENCE_TANK_TEMP: Final = 45.0	Reference 45 °C tank and 20 °C ambient.
+6e3b259519	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/dhw_learning.py:946	learner.standby.reset(float(params[CONF_DHW_COOLING_RATE]))	An explicit rate reseeds the standby learner.
+56fcc54b1e	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/const.py:1573	DHW_COOLING_REFERENCE_DELTA: Final = DHW_COOLING_REFERENCE_TANK_TEMP	Reference delta is 25 K.
+ec4b0f7a9d	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/thermal_learning.py:703	if mixing_valve.is_throttling(self._ports.params().mixing_valve_mode):	With a throttling mixing valve the buffer rate is never learned, even with a sensor (reset and sample count part holds).
+8835fea753	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/thermal_model.py:929	return bool(self.dhw_schedule_enabled and self.dhw_windows)	Schedule on makes the frames govern; empty frames give learned ones.
+64552bdfa7	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/dhw_schedule.py:436	if day_overrides is not None and weekday is not None:	Per-weekday override (and holiday) windows still apply with the schedule off, so those days are not around the clock.
+8c6daa37a4	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/dhw_schedule.py:224	return raw.replace(";", ",").replace("\n", ",").strip()	Comma separated clock ranges.
+c9bd908adf	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/dhw_schedule.py:494	flat.append((start, 24.0))	Wrapping frames are split at midnight.
+d30018eaa5	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/coordinator.py:1965	if CONF_DHW_WINDOWS in params:	Leaving the field out keeps the stored frames; only an explicit empty string clears them, and learned frames then apply only with the schedule on (dhw_planner.py:416).
+7b554cd466	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:515	raise _windows_refused(err.reason, err.token) from err	Bad frames raise.
+5445a9e62a	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/dhw_planner.py:820	idle_min_temp = min(store.store_temp_for_tap(params.dhw_idle_min_temp), dhw_min_temp)	Floor outside windows.
+f60d6fe6e8	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/thermal_model.py:980	return self.dhw_legionella_temp if self.legionella_cycle_active else None	Periodic disinfection target while enabled.
+11413edff8	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/thermal_model.py:975	return min(70.0, self.dhw_tank_setpoint if top is None else top)	70 cap; selector 55 to 70 (config_flow.py:1774).
+a76fd4c9aa	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/legionella.py:767	return anchor + timedelta(days=float(self._params().dhw_legionella_interval_days))	Deadline is the interval after the last cycle.
+81d376766f	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/thermal_model.py:3030	u_wind = base_u * wind_factor	Wind raises the loss.
+e44d5b4ce7	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/thermal_model.py:3029	wind_factor = 1.0 + p.wind_sensitivity * wind_speed	Fraction per m/s.
+248879f609	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/thermal_model.py:3029	wind_factor = 1.0 + p.wind_sensitivity * wind_speed	Scales the convective loss term.
+8c7be56fa6	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/thermal_model.py:3037	u_wind *= rain_factor	Multiplier applied in rain.
+41d10c7585	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/thermal_model.py:3035	rain_intensity = min(precipitation / 2.0, 1.0)	Full at 2 mm/h, proportional below, none at 0.1 or less.
+8c049a1a0b	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/thermal_model.py:794	return max(0.1, self.ecl110_pid_time_constant_hours)	Time constant of the response lag.
+182b33357b	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/thermal_model.py:3105	alpha = float(np.clip(dt_hours / tau, 0.0, 1.0))	Smaller tau moves faster.
+188128c57b	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/optimizer.py:6032	d_min = p.ecl110_displace_min	Lower bound of the displace search.
+708d358cbc	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/optimizer.py:6033	d_max = p.ecl110_displace_max	Upper bound of the displace search.
+bc96ff49cd	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/quiet_windows.py:81	parse_weekly_windows,	Quiet specs are parsed with the hot water window parsers.
+1005a90cdd	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/quiet_windows.py:482	return max(measured, CAPACITY_FLOOR_FRACTION * float(p_max))	A measured ceiling below 60 % of nameplate is raised to 60 %, so the cap is not the measured figure.
+fe574743b3	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:398	out[key] = _canonical_quiet_spec(raw)	An empty string is stored as no rows.
+e693df635b	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/optimizer.py:4813	power_caps = np.where(off_mask, 0.0, power_caps)	Space zeroed and hot water forced off (dhw_planner.py:1040).
+6b9c72a817	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/dhw_schedule.py:127	if t in ("weekend", "weekends"):	Example parses; on the default hot water windows it would be refused for overlapping 06:00-07:00.
+bcff4c336e	partial	/root/audit-r13-baseline/custom_components/heatpump_optimizer/optimizer.py:4404	off_steps = runs.off_under_floor(limits.off_steps	Searched every off_steps use in optimizer.py and dhw_planner.py: they zero the window; no line orders pre-heating, it only follows from the cost objective.
+06b4027490	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/quiet_windows.py:761	for kind, others in (("hot_water",	Save refuses an off/hot-water overlap.
+feac55efd9	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:398	out[key] = _canonical_quiet_spec(raw)	An empty string is stored as no rows.
+701514bb21	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/quiet_windows.py:482	return max(measured, CAPACITY_FLOOR_FRACTION * float(p_max))	A measured ceiling below 60 % does not take the fraction's place as measured; it is raised to 60 % (range part holds).
+35bb6d8091	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:826	targets = _loaded_coordinators(hass, params.pop("entry_id", None))	Only the named entry is updated.
+52e225e362	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/whatif.py:124	scratch_config = copy.deepcopy(config)	What-if runs on copies.
+9a9a194da6	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/coordinator.py:8092	"cost_delta": round(simulated.predicted_cost - result.predicted_cost + wood_sek, 2),	Difference against the live plan.
+fe2da10d1b	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/coordinator.py:8026	if limited and (kept := whatif.limited_answer(held, dt_util.now())) is not None:	Within 3 s the previous answer is returned.
+1858c7a03e	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:932	raise _simulate_refused(errors)	Errors are raised.
+e30a7fd774	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/whatif.py:83	("target_temp", float),	Comfort target override.
+be9beef2ef	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/whatif.py:84	("min_temp", float),	Floor override.
+c1a8c5b3be	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/whatif.py:98	("max_temp", "comfort_ceiling"),	Ceiling override.
+2e4e16d342	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/optimizer.py:3642	weight = self.config.comfort_weight	Weight of comfort against cost.
+e14c8b1c00	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/optimizer.py:2831	if start <= hour < end:	Day temperature inside the heating day.
+3d8aa78a0e	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/optimizer.py:2833	return night	Night temperature otherwise.
+0ad3b73765	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/whatif.py:99	("dhw_setpoint", "dhw_setpoint"),	Set-point override.
+e4e1b7be92	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/whatif.py:100	("dhw_min_temperature", "dhw_min_temp"),	Window minimum override.
+36875da5ee	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/optimizer.py:2830	day, night, start, end = self._comfort_pair(when)	Day temperature from the start hour (weekend overrides separate).
+8a8d2cd2fc	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/optimizer.py:2831	if start <= hour < end:	Night from the end hour.
+62c26444cb	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/whatif.py:144	scratch_params.dhw_windows = parse_windows(spec)	The frames given are tested.
+a07cad54e1	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/whatif.py:140	scratch_params.dhw_windows = []	Only the main spec is emptied; per-weekday override and holiday windows still apply on top (dhw_planner.py:91).
+8118ed82dc	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/wood_fuel.py:370	liters = finite_float(slot.get("liters"))	Each slot needs liters, start and end.
+d5e382411c	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/coordinator.py:8128	wood_err, wood_kw, wood_sek = simulate_wood_slots(dict(overrides)	Used only in the what-if solve; nothing writes the entry.
+4596e5c512	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:176	vol.Optional("wood_type"): vol.In(WOOD_TYPES),	birch, pine, mixed (const.py:386).
+2c8442e4a9	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:177	vol.Optional("wood_packing"): vol.In(WOOD_PACKINGS),	packed or loose (const.py:387).
+6bc7cd811a	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/wood_fuel.py:460	wood_sek = price * sum(finite_float(slot.get("liters"), 0.0)	Price per 1000 litres of the billed volume.
+61fabb2bc1	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/config_flow.py:1824	_number(10, 95, 1, '%', slider=True)	Efficiency in percent.
+1180963ad2	contradict	/root/audit-r13-baseline/custom_components/heatpump_optimizer/quiet_windows.py:481	if measured is not None:	A measured silent ceiling still caps when the fraction is 1.0 (leaving the field out does price the stored one).
+165b8be334	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:1004	value = raw or None	Assigns or clears; the slot list also holds control entities such as switches.
+ad25c65290	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:16445	await send("assign_entity",	The card calls it and it writes entry options.
+d1dca8fde2	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/__init__.py:410	await hass.config_entries.async_reload(entry.entry_id)	A changed configuration reloads.
+d40d335169	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:236	vol.Required("key"): vol.In(sorted(setup_slots.ASSIGNABLE_KEYS)),	Key names the slot.
+043fcf50a8	agree	/root/audit-r13-baseline/custom_components/heatpump_optimizer/services.py:973	raw = str(call.data["entity_id"]).strip()	The entity assigned.

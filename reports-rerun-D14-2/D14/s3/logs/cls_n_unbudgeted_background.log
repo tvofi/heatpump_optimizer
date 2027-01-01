@@ -1,0 +1,2 @@
+SEAM coordinator.py:7590 HeatPumpOptimizerCoordinator.async_diagnose_interval unbudgeted _await_process
+RESULT seams=1

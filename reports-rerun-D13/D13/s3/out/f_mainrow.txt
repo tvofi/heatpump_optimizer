@@ -1,0 +1,11 @@
+== mainrow ==
+RESULT mainrow_merges_landed_inside_another=8
+  pull requests [4809, 4842, 4857, 4858, 4896, 4910, 4912, 4951]
+RESULT mainrow_merge_commits_not_on_main_at_all=0
+RESULT mainrow_delivered=n/a s/merge
+RESULT mainrow_perturbed_main_governance_seconds_mean=4554
+RESULT mainrow_perturbed_main_gate_seconds_mean=11580
+RESULT mainrow_perturbed_main_governance_share=0.282
+RESULT api_failures=0
+RESULT cache_dir=/root/work/d13s3-cache
+RESULT baseline_sha=7dd68dd327fe3dbfb09f3bd0fe38910c58877697

@@ -1,0 +1,292 @@
+{
+ "dimension": "D11",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D11/s1/REPORT.md",
+ "exposure": "GitHub API, read only: the repository's five rulesets, branch protection of main. Repository history (git log of tests/cycle_*). The harness clones hold the full baseline tree, earlier rounds' files included; none was opened, though CI commands that execute files under dev/audit/rounds/round4 and round6 were run.",
+ "coverage": [
+  {
+   "step": "D11.M1",
+   "enumerator": "python3 tools/audit/check_scopes.py --repo . --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D11-s1",
+   "universe": 1956,
+   "examined": 1956,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    }
+   ],
+   "evidence": "inventory.py opens every one of the 1956 files and writes inventory.tsv: kind, refusal sites, what starts it, its control. Mechanisms then had their control run (controls.py, other_controls.py) and their refusals neutered one at a time (refusals.py, 814 sites) or logged on entry in one run (reach.py, 1173 sites in 54 slower instruments; 13 whose self-test reads its own text had their never-entered sites neutered instead). Refusals in .mjs/.js programs were not neutered one by one: policy_lint's by its own mutants, the rest by running their controls. Known open: D11-s3-01 (not reproduced), D11-s3-03 (reproduced). C1: the whole step was measured afresh."
+  }
+ ],
+ "unfinished": [],
+ "findings": [
+  {
+   "id": "D11-s1-01",
+   "title": "The cycle lane's payload budget admits a doubled plan payload; its own control no longer reddens",
+   "severity": "medium",
+   "claim": "tests/cycle_lane.py passes a plan payload doubled by its own payload2x arm in 5 of 5 scenarios, because the recorded budgets admit 3.16 to 3.63 times the baseline reading.",
+   "mechanism": "The lane refuses only above 1.5 x record. The payload shrank to 41-47 % of its record and the record was not lowered; nothing asks for a re-record, and the lane's --self-check, whose payload2x arm fails at the baseline, is started by no CI step (D11-s1-02).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/cycle_payload.py",
+    "harness_path": "dev/audit/rounds/round13/D11/s1/cycle_payload.py",
+    "value": 5,
+    "unit": "scenarios",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux container, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "other runs of this seat on the box; counts do not depend on load",
+    "tolerance": "exact",
+    "load1": 4.73,
+    "thread_factor": 1.1
+   },
+   "instrumented_symbol": "tests/cycle_lane.py:limit_and_ok",
+   "perturbation": {
+    "change": "set each payload_b record in tests/cycle_budgets.json to the clean reading",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "scenarios of cycle_lane.py whose payload_b reads ok under the lane's payload2x arm",
+   "phenomenon_property": "Every channel of the cycle lane refuses the regression its own arm injects, at the recorded budgets.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/cycle_self_check.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/cycle_payload.py",
+    "value": 10,
+    "note": "clean arm ok in 5 of 5 scenarios under both budget files (10 readings)"
+   },
+   "leave_one_out": {
+    "cells": 5,
+    "min": 3.16,
+    "max": 3.63,
+    "drop_most_favourable": 3.37
+   },
+   "proposed_fix_scope": "Re-record payload_b in tests/cycle_budgets.json, and have the lane refuse or report a reading far under its record.",
+   "files": [
+    "tests/cycle_lane.py",
+    "tests/cycle_budgets.json"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new",
+   "scope": "D11-s1",
+   "step": "D11.M1"
+  },
+  {
+   "id": "D11-s1-02",
+   "title": "Five tests/ gates carry a positive control that no CI step starts",
+   "severity": "medium",
+   "claim": "A crash planted as the first statement of the control of 5 tests/ programs leaves every CI command that runs them at its former exit status, while the control run by hand exits 97.",
+   "mechanism": "selftest_wiring.py refuses an unstarted self-test under tools/ and under dev/ paths tools name, never under tests/. generality_matrix.py, house_plant.py, host_probe.py, setup_outcomes.py (--self-test) and cycle_lane.py (--self-check) are outside it; one of the five controls is already red (D11-s1-01).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/hand_only.py",
+    "harness_path": "dev/audit/rounds/round13/D11/s1/hand_only.py",
+    "value": 5,
+    "unit": "programs",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux container, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "other runs of this seat on the box; counts do not depend on load",
+    "tolerance": "exact",
+    "load1": 7.41,
+    "thread_factor": 3.29
+   },
+   "instrumented_symbol": "tools/audit/seat/selftest_wiring.py:self_testing",
+   "perturbation": {
+    "change": "add a tests/run.sh or workflow line that runs one of the five with its control flag, or call the control from its main()",
+    "expected_direction": "down",
+    "observed_value": "layout.py and md_tables.mjs, which call theirs from main(), exit 97 under the same plant"
+   },
+   "metric_definition": "tests/ programs whose control can crash while every CI command naming the program keeps its exit status",
+   "phenomenon_property": "Every program under tests/ that carries a positive control has it started by a CI step or by its own plain run.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D11/s1/test_controls_wired.py  # candidates by text; hand_only.py decides each by a planted crash",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/hand_only.py",
+    "value": 2,
+    "note": "tests/layout.py and tests/md_tables.mjs go red under the same plant"
+   },
+   "proposed_fix_scope": "Extend selftest_wiring.py's universe to tests/ and to the --self-check spelling, and start the five controls (nightly for the slow ones).",
+   "files": [
+    "tools/audit/seat/selftest_wiring.py",
+    "tests/cycle_lane.py",
+    "tests/setup_outcomes.py",
+    "tests/host_probe.py",
+    "tests/generality_matrix.py",
+    "tests/house_plant.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new",
+   "scope": "D11-s1",
+   "step": "D11.M1"
+  },
+  {
+   "id": "D11-s1-03",
+   "title": "Five gate verdict lines can be deleted with every control of the gate still green",
+   "severity": "medium",
+   "claim": "With the statement that turns a computed red into a refusal removed, 5 of 5 gate programs accept a red input and no CI control turns red.",
+   "mechanism": "The controls test the functions that compute the red and not the exit that reports it: coverage_ratchet.py:473, cycle_lane.py:422, prelude.py:791, codescan_wait.py:179, ruleset_cutover.py:434. gate_controls.py removed all five at once beside 94 other refusals: tests/entities.py, doc_claims.py, harness_headers.py, closure.py selftest and check-wave-script.mjs reported nothing about any of the five. prelude and pr-contract (codescan_wait) are required members of the merge gate.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/verdicts.py --with-controls",
+    "harness_path": "dev/audit/rounds/round13/D11/s1/verdicts.py",
+    "value": 5,
+    "unit": "programs",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux container, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "other runs of this seat on the box; counts do not depend on load",
+    "tolerance": "exact",
+    "load1": 5.99,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/coverage_ratchet.py:main",
+   "perturbation": {
+    "change": "verdicts.py --with-case: the control also runs the entry point on the red input",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "gate programs that accept a red input with their verdict statement removed and no CI control of theirs red",
+   "phenomenon_property": "Every gate program has a control that runs its entry point on a red input and expects a non-zero exit.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/gate_controls.py everything",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/verdicts.py",
+    "value": 5,
+    "note": "a green input is accepted and a red one refused by every unmodified program"
+   },
+   "proposed_fix_scope": "One entry-point case per program: planted red in, non-zero out. Add their verdict lines to selftest_mutants.py's plants.",
+   "files": [
+    "tests/coverage_ratchet.py",
+    "tests/cycle_lane.py",
+    "tools/ci/prelude.py",
+    "tools/ci/codescan_wait.py",
+    "tools/ci/ruleset_cutover.py"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "new",
+   "scope": "D11-s1",
+   "step": "D11.M1"
+  },
+  {
+   "id": "D11-s1-04",
+   "title": "A quarter of the Python governance instruments' judging refusals have no positive control",
+   "severity": "medium",
+   "claim": "260 of 986 judging refusals in 92 self-testing instruments can be removed, or are never entered, with the instrument's own self-test green; neutered together, they leave tests/entities.py, doc_claims.py, harness_headers.py and check-wave-script.mjs as green as before.",
+   "mechanism": "selftest_mutants.py plants 35 neutered refusals in 11 instruments; nothing measures the others. Usage errors and failed external calls are counted apart and are not in the number. Largest: merge_train.py 29 (no carry, conflict, missing row: each neutered alone, its self-test rc 0), doc_claims.py 25, replan.py 24, roster_edit.py 18. Files another CI program drives (ci_ratchet.py, closure.py, enumerate.py) are left out. Shell instruments are not counted. Five seat scripts have no control of any kind: wt_sync.sh, a1_dispatch_arms.sh, autofix_statuses.sh, ancestry_calls.sh, nightly_ha_local.sh. A site whose neutering is caught by a later refusal is still counted: the number bounds missing controls, not wrong acceptances.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/classify.py",
+    "harness_path": "dev/audit/rounds/round13/D11/s1/classify.py",
+    "value": 260,
+    "unit": "refusal sites",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux container, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "other runs of this seat on the box; counts do not depend on load",
+    "tolerance": "exact",
+    "load1": 0.49,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/selftest_mutants.py:PLANTS",
+   "perturbation": {
+    "change": "refusals.py --perturb: add one self-test case for tools/plan/size_durations.py's empty-sample refusal",
+    "expected_direction": "down",
+    "observed_value": "that site 1 -> 0, whole self-test green"
+   },
+   "metric_definition": "refusal sites that judge an input and survive neutering, or are never entered, under the instrument's own self-test",
+   "phenomenon_property": "Every refusal that judges an input in a self-testing instrument is tripped by that instrument's self-test.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/classify.py",
+   "leave_one_out": {
+    "cells": 92,
+    "min": 0.248,
+    "max": 0.274,
+    "drop_most_favourable": 0.248
+   },
+   "proposed_fix_scope": "Run the census as a nightly report over changed instruments, and drive the listed sites of the instruments the merge gate runs first.",
+   "files": [
+    "tools/audit/seat/selftest_mutants.py",
+    "tools/audit/seat/merge_train.py",
+    "tests/doc_claims.py",
+    "tools/plan/replan.py",
+    "tools/audit/seat/roster_edit.py",
+    "tools/ci/ruleset_cutover.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "scope": "D11-s1",
+   "step": "D11.M1"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Every check class policy_lint.mjs runs turns its acceptance red when emptied",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/other_controls.py policy_lint_mutants",
+   "value": "PIN 33, DRIVEN 1, ACCEPTED 0, SKIP 0, CRASH 0"
+  },
+  {
+   "claim": "The 17 positive controls that are programs of their own are green (brief_lint, check-wave-script 383, selftest_mutants 35/35, selftest_wiring, codeowners_gap and others)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/other_controls.py",
+   "value": "red=0 of 17"
+  },
+  {
+   "claim": "Self-tests of the instruments pass in a clone with no GitHub token",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/controls.py",
+   "value": "controls=204, red=1 (always-fails.sh is red by design); class_ratchet.py timed out once at load 13 and passed alone in 692 s"
+  },
+  {
+   "claim": "No self-test under tools/ is left unstarted by a workflow",
+   "command": "python3 -I tools/audit/seat/selftest_wiring.py --check",
+   "value": "185 self-testing, 185 wired, 0 unwired; 0 index gaps"
+  },
+  {
+   "claim": "The live rulesets equal the recorded ones: main needs only `gate` from app 15368, one approving code-owner review, no force push or deletion",
+   "command": "python3 dev/audit/rounds/round13/D11/s1/rulesets.py",
+   "value": "differences=0 over 5 rulesets against tools/policy/fixtures/required-contexts.json; bypass actors of 23698884 are the deploy key and app 5094721, as decision 0011 records"
+  },
+  {
+   "claim": "tests/entities.py drives the refusals of tests/nightly_status.py, tools/ci/ha_typing_bump.py and the verdict of tests/ci_ratchet.py, which their own controls miss or do not have",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/gate_controls.py null everything",
+   "value": "14 new FAIL lines with 99 refusals neutered; doc_claims, harness_headers, closure selftest, ci_ratchet and check-wave-script stayed green"
+  },
+  {
+   "claim": "known open D11-s3-03 still reproduces",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/known_open.py",
+   "value": "policy_lint --hooks exits 0 with pre-bash.sh replaced by `exit 0`"
+  },
+  {
+   "claim": "known open D11-s3-01 does not reproduce at this baseline: pre-edit.sh:77-88 reads MultiEdit's edits[] and its self-test drives it",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/known_open.py",
+   "value": "MultiEdit heading edit rc=2, plain Edit rc=2, MultiEdit body line rc=0"
+  },
+  {
+   "claim": "tests/layout.py and tests/md_tables.mjs start their own control from the plain CI call",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s1/hand_only.py",
+   "value": "nulls_red=2"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D11/s1/classify.py",
+  "dev/audit/rounds/round13/D11/s1/controls.py",
+  "dev/audit/rounds/round13/D11/s1/cycle_payload.py",
+  "dev/audit/rounds/round13/D11/s1/cycle_self_check.py",
+  "dev/audit/rounds/round13/D11/s1/gate_controls.py",
+  "dev/audit/rounds/round13/D11/s1/hand_only.py",
+  "dev/audit/rounds/round13/D11/s1/inventory.py",
+  "dev/audit/rounds/round13/D11/s1/known_open.py",
+  "dev/audit/rounds/round13/D11/s1/other_controls.py",
+  "dev/audit/rounds/round13/D11/s1/reach.py",
+  "dev/audit/rounds/round13/D11/s1/refusals.py",
+  "dev/audit/rounds/round13/D11/s1/rulesets.py",
+  "dev/audit/rounds/round13/D11/s1/test_controls_wired.py",
+  "dev/audit/rounds/round13/D11/s1/verdicts.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "D11-s2",
+   "file": "dev/governance/decisions/0011-app-authored-identity.md",
+   "symbol": "hpo-ledger bypass, 'The owner's setup'",
+   "what": "says app 5094721 is an always-bypass actor on ruleset 22628467 as well; the live ruleset lists no bypass actor"
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "tests/cycle_budgets.json",
+   "symbol": "payload_b",
+   "what": "the plan payload reads 41-47 % of its record on all five labels; whether the shrink was meant is not measured here"
+  }
+ ]
+}

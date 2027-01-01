@@ -1,0 +1,939 @@
+{
+  "dimension": "D1",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D1/s3-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D1.M5",
+      "enumerator": "python3 tools/audit/enumerate.py d1-excepts",
+      "universe": 288,
+      "examined": 288,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "examined"
+        },
+        {
+          "item": "C2",
+          "state": "examined"
+        },
+        {
+          "item": "C3",
+          "state": "examined"
+        },
+        {
+          "item": "C4",
+          "state": "examined"
+        },
+        {
+          "item": "C5",
+          "state": "examined"
+        },
+        {
+          "item": "C6",
+          "state": "examined"
+        },
+        {
+          "item": "C7",
+          "state": "examined"
+        },
+        {
+          "item": "C8",
+          "state": "examined"
+        },
+        {
+          "item": "C9",
+          "state": "examined"
+        },
+        {
+          "item": "C10",
+          "state": "examined"
+        },
+        {
+          "item": "C11",
+          "state": "examined"
+        },
+        {
+          "item": "C12",
+          "state": "examined"
+        },
+        {
+          "item": "C13",
+          "state": "examined"
+        },
+        {
+          "item": "C14",
+          "state": "examined"
+        },
+        {
+          "item": "C15",
+          "state": "examined"
+        },
+        {
+          "item": "C16",
+          "state": "examined"
+        },
+        {
+          "item": "C17",
+          "state": "examined"
+        },
+        {
+          "item": "C18",
+          "state": "examined"
+        },
+        {
+          "item": "C19",
+          "state": "examined"
+        },
+        {
+          "item": "C20",
+          "state": "examined"
+        },
+        {
+          "item": "C21",
+          "state": "examined"
+        },
+        {
+          "item": "C22",
+          "state": "examined"
+        },
+        {
+          "item": "C23",
+          "state": "examined"
+        },
+        {
+          "item": "C24",
+          "state": "examined"
+        },
+        {
+          "item": "C25",
+          "state": "examined"
+        },
+        {
+          "item": "C26",
+          "state": "examined"
+        },
+        {
+          "item": "C27",
+          "state": "examined"
+        },
+        {
+          "item": "C28",
+          "state": "examined"
+        },
+        {
+          "item": "C29",
+          "state": "examined"
+        },
+        {
+          "item": "C30",
+          "state": "examined"
+        },
+        {
+          "item": "C31",
+          "state": "examined"
+        },
+        {
+          "item": "C32",
+          "state": "examined"
+        }
+      ],
+      "evidence": "Prior sweep m5_excepts_sweep.py traced 172/288 d1-excepts handlers (RC=0; --perturb dropped examined to 166/288). Continuation sweep m5_remaining_sweep.py strictly body-traced all 116/116 remaining handlers (RC=0, thread_factor=1.013, load1=2.52, swapins=0; --perturb dropped examined to 107/116, not_reached=9, RC=0), reaching 288/288 total. Note: m5_remaining_sweep.py printed two post-handler stub BLKERR lines (coord._record_accuracy after line 7088 and opt._solve_space_only after line 5368); both target handler bodies executed. fd_gradient.py:261 (_darwin_loaded_libraries) hit its AttributeError handler natively on Linux; a real macOS _dyld_image_count OSError is untested on Linux x86_64. m5_redispatched.py directly drove C1..C30 (30/30, c_defects=5, --perturb c_defects=4, RC=0); C31 resolved by direct driver coverage; C32 resolved by round-13 D1.M5 sweep. silent_peer_waits.py --scan reported unbounded_sites=8 (RC=0); --drive returned SolveDeadline at 2.00 s (stop 0.00 s, RC=0) with --answer null control returning None at 0.10 s (RC=0). Findings: D1-s3-77..D1-s3-88 (D1-s3-85..D1-s3-88 added in continuation). Known open D1-s1-02 was not re-reported."
+    },
+    {
+      "step": "D1.M6",
+      "enumerator": "python3 tools/audit/enumerate.py d1-parsers",
+      "universe": 42,
+      "examined": 42,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C33",
+          "state": "examined"
+        }
+      ],
+      "evidence": "m6_parsers.py exercised all 42/42 d1-parsers sites (RC=0, defect_probes=11, parser_defects=3; --perturb defect_probes=0, parser_defects=0, RC=0). C33 resolved by round-13 D1.M6 42/42 sweep. Dedicated finding harnesses m6_tibber_shape.py, m6_tibber_token.py, m6_assistant_inf.py, m6_debugger_nan.py, m6_pv_unbounded.py, and m6_emitter_bool.py all exited RC=0 with baseline and --perturb. Findings: D1-s3-71..D1-s3-76."
+    }
+  ],
+  "unfinished": [],
+  "findings": [
+    {
+      "id": "D1-s3-71",
+      "scope": "D1-s3",
+      "step": "D1.M6",
+      "title": "Malformed Tibber HTTP-200 JSON crashes prices_from_tibber_payload",
+      "severity": "medium",
+      "claim": "Seven malformed HTTP-200 Tibber JSON shapes raise AttributeError or TypeError in prices_from_tibber_payload instead of returning PriceFailure.",
+      "mechanism": "price_model.py:857-885 assumes nested data/viewer/homes/currentSubscription/priceInfo/today values are dicts/lists when non-falsy, bypassing PriceFailure and bubbling to coordinator.py:4498 broad except.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_tibber_shape.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m6_tibber_shape.py",
+        "value": 7,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 1.2,
+        "thread_factor": 1.008
+      },
+      "instrumented_symbol": "heatpump_optimizer.price_model:prices_from_tibber_payload",
+      "perturbation": {
+        "change": "--perturb wraps prices_from_tibber_payload to catch (AttributeError, TypeError, IndexError) and return PriceFailure",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of 7 malformed HTTP-200 Tibber JSON payloads that raise an exception instead of returning PriceFailure.",
+      "phenomenon_property": "prices_from_tibber_payload returns PriceFailure for any non-conforming JSON shape rather than raising AttributeError or TypeError.",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m6_tibber_shape.py",
+      "stop_rule_class": "bug",
+      "class_guess": "P1",
+      "files": [
+        "custom_components/heatpump_optimizer/price_model.py"
+      ],
+      "proposed_fix_scope": "Validate dict/list types at each nested lookup in price_model.prices_from_tibber_payload and return PriceFailure on shape mismatch."
+    },
+    {
+      "id": "D1-s3-72",
+      "scope": "D1-s3",
+      "step": "D1.M6",
+      "title": "Non-dict HTTP-200 JSON misclassified by validate_tibber_token",
+      "severity": "medium",
+      "claim": "Non-dict HTTP-200 JSON bodies ([], 'ok', 'no errors') bypass isinstance checks in validate_tibber_token and return 'ok' or 'invalid_auth' instead of 'cannot_connect'.",
+      "mechanism": "config_flow.py:443-444 evaluates 'errors' not in data on arbitrary decoded JSON without verifying isinstance(data, dict).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_tibber_token.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m6_tibber_token.py",
+        "value": 3,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 1.2,
+        "thread_factor": 0.965
+      },
+      "instrumented_symbol": "heatpump_optimizer.config_flow:validate_tibber_token",
+      "perturbation": {
+        "change": "--perturb guards the HTTP-200 response body with isinstance(data, dict) before checking 'errors'",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of 4 non-dict HTTP-200 JSON bodies where validate_tibber_token does not return 'cannot_connect'.",
+      "phenomenon_property": "validate_tibber_token returns 'cannot_connect' when an HTTP-200 JSON body is not a JSON object.",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m6_tibber_token.py",
+      "stop_rule_class": "bug",
+      "class_guess": "P1",
+      "files": [
+        "custom_components/heatpump_optimizer/config_flow.py"
+      ],
+      "proposed_fix_scope": "Check isinstance(data, dict) before inspecting 'errors' in config_flow.validate_tibber_token."
+    },
+    {
+      "id": "D1-s3-73",
+      "scope": "D1-s3",
+      "step": "D1.M6",
+      "title": "JSON 1e999 overflows past parse_constant and leaks inf into RefusedSuggestion.value",
+      "severity": "medium",
+      "claim": "JSON numeric literals 1e999 and -1e999 bypass parse_constant=_reject_constant in assistant._parse_json_envelope and leak float inf/-inf into RefusedSuggestion.value.",
+      "mechanism": "assistant.py:513 accepts overflowing numeric tokens that Python json.loads converts to inf/-inf without calling parse_constant; assistant.py:515 allows allow_nan=True and assistant.py:533 _shown_value does not sanitize non-finite floats.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_assistant_inf.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m6_assistant_inf.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 1.26,
+        "thread_factor": 1.001
+      },
+      "instrumented_symbol": "heatpump_optimizer.assistant:_shown_value",
+      "perturbation": {
+        "change": "--perturb patches assistant._shown_value to replace non-finite floats with type name string",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of 3 tested payloads producing non-finite RefusedSuggestion.value failing json.dumps(allow_nan=False).",
+      "phenomenon_property": "assistant._parse_json_envelope rejects non-finite numbers including overflow literals, and _shown_value never returns inf or NaN.",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m6_assistant_inf.py",
+      "stop_rule_class": "bug",
+      "class_guess": "P1",
+      "files": [
+        "custom_components/heatpump_optimizer/assistant.py"
+      ],
+      "proposed_fix_scope": "Serialize check with allow_nan=False in _parse_json_envelope and sanitize non-finite floats in _shown_value."
+    },
+    {
+      "id": "D1-s3-74",
+      "scope": "D1-s3",
+      "step": "D1.M6",
+      "title": "debugger._read_stores omits _finite scrub, leaking NaN/inf into diagnostics bundles",
+      "severity": "medium",
+      "claim": "Corrupted store files containing NaN or 1e999 pass unmodified through debugger._read_stores into capped diagnostics bundles that fail json.dumps(allow_nan=False).",
+      "mechanism": "Unlike sibling debugger._parsed (line 264), debugger._read_stores (line 254) calls json.loads without wrapping the result in _finite(...).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_debugger_nan.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m6_debugger_nan.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 1.26,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.debugger:_read_stores",
+      "perturbation": {
+        "change": "--perturb wraps debugger._read_stores loaded values through debugger._finite",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of 3 store JSON fixtures whose diagnostics bundle fails json.dumps(capped(bundle), allow_nan=False).",
+      "phenomenon_property": "All JSON documents loaded by debugger._read_stores are scrubbed via _finite so diagnostics bundles stay strict RFC 8259 JSON.",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m6_debugger_nan.py",
+      "stop_rule_class": "bug",
+      "class_guess": "P2",
+      "files": [
+        "custom_components/heatpump_optimizer/debugger.py"
+      ],
+      "proposed_fix_scope": "Apply _finite(...) to doc returned by json.loads in debugger._read_stores."
+    },
+    {
+      "id": "D1-s3-75",
+      "scope": "D1-s3",
+      "step": "D1.M6",
+      "title": "parse_pv_forecast_attributes lacks upper bound, admitting 1e308 W into pv.merge_forecast",
+      "severity": "high",
+      "claim": "With peak_kw=0.0, a 1e308 W forecast attribute passes replay_doc.parse_pv_forecast_attributes unchecked and produces 1.000e+305 kW peak surplus in pv.merge_forecast.",
+      "mechanism": "replay_doc._pv_value (line 125) and parse_pv_forecast_attributes (line 185) enforce no upper plausibility bound; coordinator.py:6837 allows peak_kw=0.0 when forecast_entities is configured, bypassing the peak_kw clip.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_pv_unbounded.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m6_pv_unbounded.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 1.26,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.replay_doc:_pv_value",
+      "perturbation": {
+        "change": "--perturb patches replay_doc._pv_value to reject values above 1e6 W",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "1 if a 1e308 W forecast sample survives parse_pv_forecast_attributes -> map_to_grid -> merge_forecast (peak_kw=0.0) as implausible surplus (>1e6 kW).",
+      "phenomenon_property": "PV forecast parsing rejects physically implausible watt magnitudes regardless of whether peak_kw is configured.",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m6_pv_unbounded.py",
+      "stop_rule_class": "bug",
+      "class_guess": "P1",
+      "files": [
+        "custom_components/heatpump_optimizer/replay_doc.py",
+        "custom_components/heatpump_optimizer/pv_forecast.py"
+      ],
+      "proposed_fix_scope": "Add an upper plausibility bound on parsed PV forecast values in replay_doc._pv_value / parse_pv_forecast_attributes."
+    },
+    {
+      "id": "D1-s3-76",
+      "scope": "D1-s3",
+      "step": "D1.M6",
+      "title": "emitter_learning._parse_matrices coerces JSON booleans to float",
+      "severity": "medium",
+      "claim": "emitter_learning._parse_matrices accepts JSON boolean arrays ([[True]], [False], [True]) via np.array(..., dtype=float), allowing _load_learner to restore count=5 with A=[[1.0]], B=[0.0].",
+      "mechanism": "Unlike sibling _parse_zone_payload (lines 587, 592), _parse_matrices (lines 567-577) passes raw parsed lists directly to np.array(..., dtype=float) without rejecting bool leaves.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_emitter_bool.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m6_emitter_bool.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 1.26,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.emitter_learning:_parse_matrices",
+      "perturbation": {
+        "change": "--perturb patches emitter_learning._parse_matrices to reject bool leaves",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of boolean-matrix payloads accepted by emitter_learning._load_learner as learned state (count=5).",
+      "phenomenon_property": "emitter_learning._parse_matrices rejects JSON booleans instead of coercing them to 1.0 or 0.0.",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m6_emitter_bool.py",
+      "stop_rule_class": "bug",
+      "class_guess": "P2",
+      "files": [
+        "custom_components/heatpump_optimizer/emitter_learning.py"
+      ],
+      "proposed_fix_scope": "Reject isinstance(x, bool) leaves before calling np.array(..., dtype=float) in emitter_learning._parse_matrices."
+    },
+    {
+      "id": "D1-s3-77",
+      "scope": "D1-s3",
+      "step": "D1.M5",
+      "title": "14 narrow except (TypeError, ValueError) float/int guards omit OverflowError",
+      "severity": "medium",
+      "claim": "Fourteen narrow except (TypeError, ValueError) guards around float() or int() raise unhandled OverflowError on 10**400 (or float('inf') at config_flow.py:2079).",
+      "mechanism": "Affected sites: boost.py:1127, config_flow.py:784, config_flow.py:2079, coordinator.py:4677, debugger.py:311, dhw_learning.py:583, dhw_planner.py:867, diagnosis.py:105 (C10), duty_legs.py:298, emitter_learning.py:285, inputs.py:1320, scenario_offer.py:251, thermal_model.py:286, thermal_model.py:305.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_overflow_guards.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m5_overflow_guards.py",
+        "value": 14,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 1.2,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.diagnosis:attribute",
+      "perturbation": {
+        "change": "--perturb wraps the 14 tested float()/int() conversion guards in memory to catch OverflowError",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of 14 narrow float()/int() guard sites raising unhandled OverflowError on 10**400 (or float('inf') for int()).",
+      "phenomenon_property": "Numeric parsing guards around float()/int() handle OverflowError identically to TypeError and ValueError (and reject non-finite conversions).",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m5_overflow_guards.py",
+      "stop_rule_class": "bug",
+      "class_guess": "P1",
+      "files": [
+        "custom_components/heatpump_optimizer/boost.py",
+        "custom_components/heatpump_optimizer/config_flow.py",
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/debugger.py",
+        "custom_components/heatpump_optimizer/dhw_learning.py",
+        "custom_components/heatpump_optimizer/dhw_planner.py",
+        "custom_components/heatpump_optimizer/diagnosis.py",
+        "custom_components/heatpump_optimizer/duty_legs.py",
+        "custom_components/heatpump_optimizer/emitter_learning.py",
+        "custom_components/heatpump_optimizer/inputs.py",
+        "custom_components/heatpump_optimizer/scenario_offer.py",
+        "custom_components/heatpump_optimizer/thermal_model.py"
+      ],
+      "proposed_fix_scope": "Add OverflowError to the 14 except (TypeError, ValueError) float()/int() guards."
+    },
+    {
+      "id": "D1-s3-78",
+      "scope": "D1-s3",
+      "step": "D1.M5",
+      "title": "ECL110 MQTT state subscription failure logged only at DEBUG with no retry (C7)",
+      "severity": "medium",
+      "claim": "When mqtt.async_subscribe fails at setup, coordinator._async_setup_ecl110_state_subscription logs only at DEBUG and emits zero WARNING/ERROR records with no retry.",
+      "mechanism": "coordinator.py:3265 catches Exception and calls _LOGGER.debug; the method is only called once at setup (coordinator.py:2781).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_ecl110_sub.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m5_ecl110_sub.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 1.2,
+        "thread_factor": 1.001
+      },
+      "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._async_setup_ecl110_state_subscription",
+      "perturbation": {
+        "change": "--perturb logs the subscription failure at WARNING level",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "1 if mqtt.async_subscribe failure during _async_setup_ecl110_state_subscription emits zero WARNING/ERROR log records.",
+      "phenomenon_property": "Failure to subscribe to the ECL110 MQTT state topic surfaces a WARNING log (and avoids silent permanent loss of feedback).",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m5_ecl110_sub.py",
+      "stop_rule_class": "bug",
+      "class_guess": "P6",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py"
+      ],
+      "proposed_fix_scope": "Emit a WARNING log (and consider retry/latch) on subscription failure in coordinator._async_setup_ecl110_state_subscription."
+    },
+    {
+      "id": "D1-s3-79",
+      "scope": "D1-s3",
+      "step": "D1.M5",
+      "title": "OpenMeteoSolar._fenced swallows single-arm failures while async_refresh resets _failures=0",
+      "severity": "medium",
+      "claim": "When _fetch_observed raises KeyError while _fetch_forecast succeeds across two consecutive cycles, OpenMeteoSolar emits zero WARNING/ERROR logs and resets _failures to 0.",
+      "mechanism": "open_meteo.py:388 logs fenced arm exceptions only at DEBUG and returns _EMPTY; async_refresh (lines 350-374) then sees the other arm succeed and resets _failures=0.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_open_meteo_fence.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m5_open_meteo_fence.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 1.26,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.open_meteo:OpenMeteoSolar._fenced",
+      "perturbation": {
+        "change": "--perturb patches OpenMeteoSolar._fenced to emit a WARNING on failure",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of consecutive refresh cycles with _fetch_observed raising KeyError while _fetch_forecast succeeds and zero WARNING/ERROR logs are emitted.",
+      "phenomenon_property": "Persistent single-arm failures inside OpenMeteoSolar._fenced are surfaced instead of masked by _failures=0 resets.",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m5_open_meteo_fence.py",
+      "stop_rule_class": "bug",
+      "class_guess": "P6",
+      "files": [
+        "custom_components/heatpump_optimizer/open_meteo.py"
+      ],
+      "proposed_fix_scope": "Track per-arm failures or emit WARNING/latched notice from OpenMeteoSolar._fenced instead of silent DEBUG-only return."
+    },
+    {
+      "id": "D1-s3-80",
+      "scope": "D1-s3",
+      "step": "D1.M5",
+      "title": "_shutdown_process_pool kill() unguarded/unreaped and _run_in_process load-err unreaped (C5/C6)",
+      "severity": "medium",
+      "claim": "Process worker teardown exhibits 3 lifecycle gaps: kill() OSError escapes _shutdown_process_pool, no bounded wait() follows kill(), and load-err drops _PROCESS_WORKER without reaping.",
+      "mechanism": "coordinator.py:1371-1372 calls worker.kill() outside try/except with no follow-up bounded wait(); coordinator.py:1466-1475 clears _PROCESS_WORKER = None on load-err without terminating or reaping the child. (At-exit line 1364 also uses unbounded worker.wait().)",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_shutdown_pool.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m5_shutdown_pool.py",
+        "value": 3,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 1.26,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.coordinator:_shutdown_process_pool",
+      "perturbation": {
+        "change": "--perturb applies guarded kill() and bounded wait() reap semantics in memory",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of 3 worker-lifecycle fault checks failing (kill OSError escape, missing wait after kill, missing wait on load-err).",
+      "phenomenon_property": "Every worker abandonment or forced-kill path guards kill() against OSError and executes a bounded wait() reap.",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m5_shutdown_pool.py",
+      "stop_rule_class": "bug",
+      "class_guess": "N-reap-lock",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py"
+      ],
+      "proposed_fix_scope": "Guard worker.kill() and perform bounded wait() in _shutdown_process_pool and reap the worker on load-err in _run_in_process."
+    },
+    {
+      "id": "D1-s3-81",
+      "scope": "D1-s3",
+      "step": "D1.M5",
+      "title": "coordinator._solar_location never clears log_held latch on recovery",
+      "severity": "low",
+      "claim": "After a malformed solar_location triggers a WARNING, a valid location recovery never clears log_held('solar_location', False), so a subsequent malformed location emits zero WARNING logs.",
+      "mechanism": "coordinator.py:4677-4679 calls log_held(self, 'solar_location', True, ...) with no matching False call on the valid return path.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_solar_latch.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m5_solar_latch.py",
+        "value": 0,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 1.26,
+        "thread_factor": 1.002
+      },
+      "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._solar_location",
+      "perturbation": {
+        "change": "--perturb clears log_held('solar_location', False) when a valid location is returned",
+        "expected_direction": "up",
+        "observed_value": 1
+      },
+      "metric_definition": "Count of WARNING logs emitted on the second malformed solar_location after an intervening valid reading.",
+      "phenomenon_property": "log_held latches clear upon valid recovery so recurring faults re-emit a WARNING.",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m5_solar_latch.py",
+      "stop_rule_class": "bug",
+      "class_guess": "N-no-expiry",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py"
+      ],
+      "proposed_fix_scope": "Call log_held(self, 'solar_location', False) on valid location return in coordinator._solar_location."
+    },
+    {
+      "id": "D1-s3-82",
+      "scope": "D1-s3",
+      "step": "D1.M5",
+      "title": "async_simulate failure leaves stale successful held.answer for next rate-limited call (C4)",
+      "severity": "medium",
+      "claim": "When async_simulate raises during a solve after spending held.last_at = now, the next rate-limited call omits 'error' and returns the stale prior successful answer (cost_delta: -1.0).",
+      "mechanism": "coordinator.py:8065 writes held.last_at = now before the try block; lines 8075-8077 return {'error': ..., 'rate_limited': False} without updating or clearing held.answer.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_sim_stale_rl.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m5_sim_stale_rl.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 1.24,
+        "thread_factor": 1.001
+      },
+      "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator.async_simulate",
+      "perturbation": {
+        "change": "--perturb stores the error dictionary in held.answer when the solve fails",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "1 if the rate-limited call immediately after a failed async_simulate omits 'error' and returns stale cost_delta.",
+      "phenomenon_property": "A rate-limited async_simulate call following a failed solve returns the failure rather than a stale prior success.",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m5_sim_stale_rl.py",
+      "stop_rule_class": "bug",
+      "class_guess": "N-swallowed-failure",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py"
+      ],
+      "proposed_fix_scope": "Record the error response in held.answer (or clear held.answer) on exception in coordinator.async_simulate."
+    },
+    {
+      "id": "D1-s3-83",
+      "scope": "D1-s3",
+      "step": "D1.M5",
+      "title": "diagnosis.diagnose_record reads record['when'] outside its try block (C12)",
+      "severity": "low",
+      "claim": "diagnosis.diagnose_record raises unhandled KeyError('when') on a record missing 'when' instead of returning None.",
+      "mechanism": "diagnosis.py:158 indexes record['when'] after the try/except block (lines 145-156) closes.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_diagnosis_when.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m5_diagnosis_when.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 1.24,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.diagnosis:diagnose_record",
+      "perturbation": {
+        "change": "--perturb guards the record['when'] lookup inside try/except KeyError -> None",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "1 if diagnose_record raises KeyError on a record missing 'when' instead of returning None.",
+      "phenomenon_property": "diagnose_record never raises KeyError for missing record keys and returns None when required metadata is absent.",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m5_diagnosis_when.py",
+      "stop_rule_class": "bug",
+      "class_guess": "P2",
+      "files": [
+        "custom_components/heatpump_optimizer/diagnosis.py"
+      ],
+      "proposed_fix_scope": "Read record['when'] inside the try block (or use .get()) in diagnosis.diagnose_record."
+    },
+    {
+      "id": "D1-s3-84",
+      "scope": "D1-s3",
+      "step": "D1.M5",
+      "title": "lockstep._Lane.proceed and stop wait without deadline on back.get() and thread.join()",
+      "severity": "medium",
+      "claim": "lockstep._Lane.stop() fails to return within 0.5 s when a lane stalls inside work() because both back.get() and thread.join() lack timeouts.",
+      "mechanism": "lockstep.py:66 calls self.back.get() and lockstep.py:75 calls self.thread.join() with no deadline (flagged by silent_peer_waits.py --scan).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_lockstep_wait.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m5_lockstep_wait.py",
+        "value": 0,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention; multi-thread harness waiting on stalled worker thread",
+        "tolerance": "exact",
+        "load1": 1.24,
+        "thread_factor": 1.915
+      },
+      "instrumented_symbol": "heatpump_optimizer.lockstep:_Lane.stop",
+      "perturbation": {
+        "change": "--perturb bounds back.get and thread.join with timeout=0.1",
+        "expected_direction": "up",
+        "observed_value": 1
+      },
+      "metric_definition": "1 if _Lane.stop() returns within 0.5 s when a lane stalls inside work() (0 means blocked beyond cap).",
+      "phenomenon_property": "lockstep._Lane.proceed and _Lane.stop bound waits on worker queues and thread joins with a deadline.",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m5_lockstep_wait.py",
+      "stop_rule_class": "bug",
+      "class_guess": "N-reap-lock",
+      "files": [
+        "custom_components/heatpump_optimizer/lockstep.py"
+      ],
+      "proposed_fix_scope": "Add bounded timeouts to back.get() and thread.join() in lockstep._Lane (and propagate cancellation/failure)."
+    },
+    {
+      "id": "D1-s3-85",
+      "scope": "D1-s3",
+      "step": "D1.M5",
+      "title": "HeatPumpOptimizer._co_optimize leaks _space_avail and _dhw_requirement on discarded pass",
+      "severity": "medium",
+      "claim": "HeatPumpOptimizer._co_optimize leaves self._space_avail and self._dhw_requirement holding discarded candidate-pass values when returning the original plan via its except handler or same-schedule early return.",
+      "mechanism": "optimizer.py:4071 saves (kept_avail, kept_requirement), optimizer.py:4072 overwrites self._dhw_requirement, and solve_space can overwrite self._space_avail. Restoration at optimizer.py:4086 runs only after fall-through; both the np.allclose early return (optimizer.py:4078-4079) and the except Exception path (optimizer.py:4087-4088) skip restoration. Callers at optimizer.py:5555, 5569, 4671-4672, and 4859 subsequently read those attributes to score the returned plan, compute dhw_breach_cost, and report tank gaps/shortfall.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_co_opt_leak.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m5_co_opt_leak.py",
+        "value": 3,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 2.83,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.optimizer:HeatPumpOptimizer._co_optimize",
+      "perturbation": {
+        "change": "--perturb wraps _co_optimize to restore (_space_avail, _dhw_requirement) whenever the original plan tuple is returned",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of 3 state-mismatch assertions (_space_avail and _dhw_requirement after exception; _dhw_requirement after same-schedule return) when _co_optimize returns the original plan.",
+      "phenomenon_property": "When _co_optimize returns the original (space_power, dhw_power, status), self._space_avail and self._dhw_requirement match their pre-call values.",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m5_co_opt_leak.py",
+      "stop_rule_class": "bug",
+      "class_guess": "N-swallowed-failure",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "proposed_fix_scope": "Restore (self._space_avail, self._dhw_requirement) = (kept_avail, kept_requirement) on both the np.allclose early return and the except branch (or in a try/finally restoring whenever the candidate is not adopted) in HeatPumpOptimizer._co_optimize."
+    },
+    {
+      "id": "D1-s3-86",
+      "scope": "D1-s3",
+      "step": "D1.M5",
+      "title": "Two additional narrow except guards miss OverflowError (accuracy.py:583, thermal_model.py:3088)",
+      "severity": "medium",
+      "claim": "accuracy.plan_promise (accuracy.py:583) and ThermalModel.internal_gains_at (thermal_model.py:3088) omit OverflowError from their narrow except clauses, raising uncaught OverflowError on huge integers or non-finite hour inputs.",
+      "mechanism": "Same P1 phenomenon as D1-s3-77, at two sites outside D1-s3-77's 14-site list discovered in the 116-handler continuation sweep. accuracy.py:583 catches (TypeError, ValueError) around np.asarray(..., dtype=float), crashing on 10**400 in space, dhw, prices, or room (4 cases). thermal_model.py:3088 catches (TypeError, ValueError, IndexError) around float(profile[int(hour_of_day) % 24]), crashing on hour_of_day=float('inf')/float('-inf') and profile=[10**400]*24 (3 cases).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_rem_overflow.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m5_rem_overflow.py",
+        "value": 7,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 2.83,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.accuracy:plan_promise,heatpump_optimizer.thermal_model:ThermalModel.internal_gains_at",
+      "perturbation": {
+        "change": "--perturb catches OverflowError at both seams and returns None / self.params.internal_gains",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of 7 huge-int or inf-hour inputs (4 in plan_promise, 3 in internal_gains_at) that raise uncaught OverflowError instead of returning the fallback value.",
+      "phenomenon_property": "Narrow numeric-conversion except guards in plan_promise and internal_gains_at include OverflowError so huge integers and inf hours return their documented fallback.",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m5_rem_overflow.py",
+      "stop_rule_class": "bug",
+      "class_guess": "P1",
+      "files": [
+        "custom_components/heatpump_optimizer/accuracy.py",
+        "custom_components/heatpump_optimizer/thermal_model.py"
+      ],
+      "proposed_fix_scope": "Add OverflowError to the except tuples at accuracy.py:583 and thermal_model.py:3088 (alongside D1-s3-77's 14 sites)."
+    },
+    {
+      "id": "D1-s3-87",
+      "scope": "D1-s3",
+      "step": "D1.M5",
+      "title": "thermal_learning._stored_learner mutates state before count check and logs INFO on refused NaN",
+      "severity": "medium",
+      "claim": "thermal_learning._stored_learner calls apply(float(value)) before validating _storable_sample_count, mutating live learner state while returning None on corrupt sample counts that survive QuarantiningStore._sanitize, and logs INFO Loaded learned <key> nan when @_refuses_non_finite drops a non-finite write.",
+      "mechanism": "thermal_learning.py:242 executes apply(float(value)) before thermal_learning.py:243 validates stored.get(samples, 0). Payloads {'cop_scale': 1.25, 'cop_samples': 'bad'}, {'cop_scale': 1.35, 'cop_samples': 10**12}, and {'cop_scale': 1.45, 'cop_samples': '3.5'} all pass store._sanitize unchanged, mutate state via apply(), then raise ValueError and return None. Separately, direct-call payload {'cop_scale': 'nan', 'cop_samples': 5} is rejected by @_refuses_non_finite inside apply(), yet line 247 logs INFO 'Loaded learned cop_scale nan (5 samples)' and returns 5 (QuarantiningStore._sanitize scrubs 'nan' on store load).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_stored_learner.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m5_stored_learner.py",
+        "value": 4,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 2.83,
+        "thread_factor": 1.003
+      },
+      "instrumented_symbol": "heatpump_optimizer.thermal_learning:_stored_learner",
+      "perturbation": {
+        "change": "--perturb validates math.isfinite(float(value)) and _storable_sample_count before calling apply()",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of 4 corrupt payloads causing either live state mutation while returning None (3 surviving _sanitize) or a false INFO load log and count return on refused 'nan' (1).",
+      "phenomenon_property": "_stored_learner validates value finiteness and sample count before mutating state or emitting an INFO load log, returning None on any invalid pair.",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m5_stored_learner.py",
+      "stop_rule_class": "bug",
+      "class_guess": "P2",
+      "files": [
+        "custom_components/heatpump_optimizer/thermal_learning.py"
+      ],
+      "proposed_fix_scope": "Parse and validate math.isfinite(parsed) and count = _storable_sample_count(...) before calling apply(parsed) and logging INFO in thermal_learning._stored_learner."
+    },
+    {
+      "id": "D1-s3-88",
+      "scope": "D1-s3",
+      "step": "D1.M5",
+      "title": "HeatPumpOptimizer._solve_space calls objective unguarded inside its except Exception fallback",
+      "severity": "medium",
+      "claim": "When objective raises inside HeatPumpOptimizer._solve_space, the except Exception fallback at optimizer.py:4916 re-invokes float(objective(guess, dhw_plan)) without a guard and lets the exception escape instead of returning a failed (...) tuple.",
+      "mechanism": "Unlike _solve_space_only (optimizer.py:5381, which wraps objective via slot_drivers.scored), _solve_space's except Exception handler at optimizer.py:4911-4916 evaluates float(objective(guess, dhw_plan)) directly on line 4916. Any failure originating inside objective therefore crashes out of the fallback handler instead of returning (guess, f'failed ({e})', ...).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_solve_space_except.py",
+        "harness_path": "dev/audit/rounds/round13/D1/s3-twin/m5_solve_space_except.py",
+        "value": 1,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "linux x86_64",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box; count metric immune to contention",
+        "tolerance": "exact",
+        "load1": 2.93,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.optimizer:HeatPumpOptimizer._solve_space",
+      "perturbation": {
+        "change": "--perturb guards the fallback objective evaluation so a failing objective yields math.inf inside the failed (...) return tuple",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "1 if an exception raised by objective escapes HeatPumpOptimizer._solve_space's except Exception fallback instead of returning a failed (...) tuple.",
+      "phenomenon_property": "HeatPumpOptimizer._solve_space's except Exception handler never raises while scoring the fallback guess and always returns a failed (...) status tuple.",
+      "seam_rule": "dev/audit/rounds/round13/D1/s3-twin/m5_solve_space_except.py",
+      "stop_rule_class": "bug",
+      "class_guess": "N-swallowed-failure",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "proposed_fix_scope": "Guard the fallback float(objective(guess, dhw_plan)) call at optimizer.py:4916 (returning math.inf or reusing slot_drivers.scored if it raises)."
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "silent_peer_waits.py --drive holds bounded worker reply timeout and clean stop (null control --answer returns promptly)",
+      "command": "PYTHONPATH=tests/hastub:custom_components python3 dev/audit/harnesses/silent_peer_waits.py --drive --cap 6 --silent 30 --reply-timeout 2",
+      "value": "reply_elapsed_s=2.00 SolveDeadline, stop_elapsed_s=0.00, reply_released_after_stop=1 (--answer: reply_elapsed_s=0.10, returned None)"
+    },
+    {
+      "claim": "worker_pipe.py:180 read_reply (flagged by silent_peer_waits.py --scan) enforces a single monotonic deadline via frame_reader(fd, REPLY_FRAME_TIMEOUT_S)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/harnesses/silent_peer_waits.py --scan custom_components/heatpump_optimizer",
+      "value": "unbounded_sites=8 scanned; worker_pipe.py:180 uses frame_reader with REPLY_FRAME_TIMEOUT_S"
+    },
+    {
+      "claim": "off_restore.py:704 done = not log_held(...) keeps retries armed on failure because log_held returns active (True)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_redispatched.py",
+      "value": "C18/C19 examined with done=False retaining armed entry; redispatched_examined=30"
+    },
+    {
+      "claim": "coordinator.py:7759 _command_frequency (C2) returning True on exception intentionally signals retry on the next tick",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_redispatched.py",
+      "value": "C2 examined; no defect flagged"
+    },
+    {
+      "claim": "grid_fee parser rejects unicode digit '2\u00b2' cleanly with GridFeeError",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_parsers.py",
+      "value": "NOTE grid_fee unicode digit raised GridFeeError cleanly: Invalid window '2\u00b2' (expected HH:MM-HH:MM)"
+    },
+    {
+      "claim": "price_model.py:1069 pull_prices second HTTP POST on GraphQL errors is an intentional legacy fallback for unsupported quarter queries",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_parsers.py",
+      "value": "examined_sites=42 (noted behavior, not classified as defect)"
+    },
+    {
+      "claim": "Remaining 36/42 d1-parsers entries outside D1-s3-71..76 held under m6_parsers.py fuzz probes (observations logged for snapshots.py allow_nan=True and coordinator._parse_ecl110_state errors='ignore')",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m6_parsers.py",
+      "value": "examined_sites=42 defect_probes=11 parser_defects=3"
+    },
+    {
+      "claim": "Known open D1-s1-02 (mid-solve mode write overwritten by AUTO plan) is outside D1.M5/M6 except/parser scope and was not re-reported",
+      "command": "python3 tools/audit/check_scopes.py --seat D1-s3",
+      "value": "M5+M6 scope only; no D1-s1-02 duplicate reported"
+    },
+    {
+      "claim": "dhw_learning.py:519, slab_keep.py:53, and tank_memory.py:187 logging at DEBUG on store load exceptions is intentional because QuarantiningStore.async_load (store.py:416) already emits a latched log_held warning/error.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_remaining_sweep.py",
+      "value": "all 3 handlers entered cleanly (examined=116/116); store.py:416 calls log_held before re-raising"
+    },
+    {
+      "claim": "comfort_learning.py:293,304 and fabric_learning.py:451 bool/NaN/Infinity inputs are scrubbed to None by QuarantiningStore flags_apart(_sanitize(...)), and negative evidence in ComfortLearner is intentional signed evidence (comfort_learning.py:97).",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_remaining_sweep.py",
+      "value": "comfort bool/nan -> scrubbed to None (w=1.0, ev=0.0, ov=0); gains bool/nan/inf -> scrubbed to None; negative evidence -10.0 accepted by design"
+    },
+    {
+      "claim": "coordinator.py:1970 (_thermal_param_changes) sees identical DHWWindowError refusals from parse_windows and parse_weekly_windows on invalid specs, avoiding partial updates.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_remaining_sweep.py",
+      "value": "tested 5 specs ('06:00-09:00', 'mon:06:00-09:00', 'bad', 'mon-fri:06:00-09:00', '25:00-26:00'); valid parses both, invalid raises DHWWindowError on both"
+    },
+    {
+      "claim": "store.py:70 ImportError fallback keeps _DOWNGRADE == () safely when UnsupportedStorageVersionError is absent.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_remaining_sweep.py",
+      "value": "handler body entered via module exec with UnsupportedStorageVersionError removed; _DOWNGRADE stays ()"
+    },
+    {
+      "claim": "fd_gradient.py:261 (_darwin_loaded_libraries) catches AttributeError natively on Linux (no _dyld_image_count symbol) and returns []; real macOS OSError path is untested on Linux x86_64.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_remaining_sweep.py",
+      "value": "handler body entered on Linux x86_64 returning []"
+    },
+    {
+      "claim": "Remaining continuation handlers across coordinator (_fail_update_held, _fetch_tibber_prices, _await_process, _await_optimize, _with_sensor_advisor, CoordinatorDiagnostics.of, _record_accuracy, _maybe_refresh_price_tile), worker_pipe.send_job, process_worker, debugger, services, assistant_flow, zone_flow, pump_arbiter, pump_mode, circulation, sysid, and store parsers entered cleanly without defect.",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D1/s3-twin/m5_remaining_sweep.py",
+      "value": "target=116 examined=116 not_reached=0 (--perturb examined=107 not_reached=9)"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D1/s3-twin/m6_parsers.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m6_tibber_shape.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m6_tibber_token.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m6_assistant_inf.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m6_debugger_nan.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m6_pv_unbounded.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m6_emitter_bool.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m5_excepts_sweep.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m5_redispatched.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m5_overflow_guards.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m5_ecl110_sub.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m5_open_meteo_fence.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m5_shutdown_pool.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m5_solar_latch.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m5_sim_stale_rl.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m5_diagnosis_when.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m5_lockstep_wait.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m5_remaining_sweep.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m5_co_opt_leak.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m5_rem_overflow.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m5_stored_learner.py",
+    "dev/audit/rounds/round13/D1/s3-twin/m5_solve_space_except.py"
+  ],
+  "leads": []
+}

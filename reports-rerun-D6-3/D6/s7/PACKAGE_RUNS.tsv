@@ -1,0 +1,23 @@
+holds	D1.md#828cd7d54b	set-up and unload of one entry wait on that entry's setup_lock
+holds	D9-criteria.md#0eeb4c6116	recorder attribute limit is 16384 bytes
+holds	D10.md#e54928b6a9	a custom integration's tier is always read as 'custom'
+holds	D11.md#fa13b6de4c	the ten named Scorecard checks exist
+holds	plan #d423178979 (part)	section is in data_entry_flow.py from 2024.7.0
+RESULT contradicted=0 statements
+RESULT statements=5 statements
+RESULT thread_factor=1.00
+holds	92cce8af01	ha-markdown gets additional_info without allow-svg; whitelist has no svg	<ha-markdown .content="${e=this._repository.additional_info,r=this._re
+holds	b4d8475d49	a fence is <pre><code> and its language class is gone	<pre><code>flowchart
+holds	d4f098008a	zero <svg> from README.md, and home-assistant/frontend's worker wraps a table with its own renderer	svg=0 own table renderer: home-assistant/frontend 20260128.6 true, the copy inside hacs-frontend 20250128065759 false
+holds	c6159574cc	the regex, the first '(' replacement, and the .md test on the whole span	\[.*?\]\([^#](?!.*?:\/\/).*?\)
+holds	d2a30be06f	js-xss keeps absolute, /-, ./- and ../-rooted src and blanks the other relative paths	bare fragment '#a' -> '#a'
+holds	389090c33a	a reference image: relative blank, absolute renders	
+holds	d6ffcfe495	an alt naming a .md file goes to github.com/.../blob, without it to raw	https://github.com/tvofi/heatpump_optimizer/blob/6.3.17/docs/img/arch.svg https://raw.githubusercontent.com/tvofi/heatpump_optimizer/6.3.17/docs/img/arch.svg
+holds	ed1f34b622	one-line image survives on raw; wrapped alt and HTML relative src are blank	'https://raw.githubusercontent.com/tvofi/heatpump_optimizer/6.3.17/docs/img/a.svg' '' ''
+holds	ecd030ad01	the badge with an absolute target renders	https://img.shields.io/badge/License-MIT-green.svg
+holds	29b1d78a52	a relative target leaves <a> with no href	<p><a href><img src="https://raw.githubusercontent.com/tvofi/heatpump_optimizer/6.3.17/https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a></p>
+badge src with a relative target: https://raw.githubusercontent.com/tvofi/heatpump_optimizer/6.3.17/https://img.shields.io/badge/License-MIT-green.svg
+RESULT contradicted=0 statements
+RESULT statements=10 statements
+RESULT svg_allowed=0 tags
+RESULT thread_factor=1.00

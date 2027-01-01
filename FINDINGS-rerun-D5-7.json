@@ -1,0 +1,98 @@
+[
+ {
+  "id": "D5-s7-01",
+  "scope": "D5-s7",
+  "step": "D5.M4",
+  "title": "tests/features.py: 63 comment and docstring units contradict the code (C1, C2)",
+  "severity": "low",
+  "claim": "63 of the 4452 comment and docstring units of tests/features.py state a count, constant, name, location, direction or return value the code they sit on or name does not have.",
+  "mechanism": "Code moved or changed and its comment did not: functions renamed (_simulate_step_two_zone, _substeps_and_loss), early_cutoff.py line numbers, counts of handlers and keys, docstrings listing other return values.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s7/truths.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s7/truths.py",
+   "value": 63,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux x86_64 cloud container, CPython 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "a count; contention cannot move it",
+   "tolerance": "exact",
+   "load1": 1.66,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/features.py units via tools/audit/text_ledger.py:units_of; each row's production symbol, e.g. heatpump_optimizer.store:_sanitize",
+  "perturbation": {
+   "change": "truths.py --corrected: delete each row's false phrase from the source in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "text units of tests/features.py whose stated fact the executed code contradicts, one per unit",
+  "phenomenon_property": "Each comment or docstring of tests/features.py is true of the code it sits on, and each name or line it cites is there (C1, C2).",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s7/truths.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s7/truths.py",
+   "value": 0,
+   "note": "8 facts of the same kinds that the code confirms"
+  },
+  "reproduction_steps": [
+   "from the export root, run the command",
+   "read each FALSE line: the unit's line, its phrase, what the code answers"
+  ],
+  "proposed_fix_scope": "Correct or delete the false phrase in each listed unit; cite functions by name, never by line number. No executable line changes.",
+  "files": [
+   "tests/features.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-comment-style",
+  "report_dir": "dev/audit/rounds/round13/D5/s7"
+ },
+ {
+  "id": "D5-s7-02",
+  "scope": "D5-s7",
+  "step": "D5.M3",
+  "title": "tests/features.py: 16 check labels or messages state what the check or the code contradicts",
+  "severity": "low",
+  "claim": "16 R.check labels, messages or section titles of tests/features.py state a value or behaviour that the condition beside them or the production code contradicts.",
+  "mechanism": "A passing check prints its label as the fact it proved, so a false label reads as verified; two (38310, 38374) compare one call with itself, since _baseline_dhw_economics takes no wood argument.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s7/truths.py",
+   "harness_path": "dev/audit/rounds/round13/D5/s7/truths.py",
+   "value": 16,
+   "unit": "units",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "4-core Linux x86_64 cloud container, CPython 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "a count; contention cannot move it",
+   "tolerance": "exact",
+   "load1": 1.66,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tests/features.py labels via text_ledger.py:units_of; e.g. heatpump_optimizer.tariff:realised_peak, dhw_planner:DhwPlanner._baseline_dhw_economics",
+  "perturbation": {
+   "change": "truths.py --corrected: delete each row's false phrase from the source in memory",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "text units of tests/features.py whose stated fact the executed code contradicts, one per unit",
+  "phenomenon_property": "Each R.check label and message states what its condition tests and what production does.",
+  "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s7/truths.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s7/truths.py",
+   "value": 0,
+   "note": "8 facts of the same kinds that the code confirms"
+  },
+  "reproduction_steps": [
+   "from the export root, run the command",
+   "read each FALSE line: the unit's line, its phrase, what the code answers"
+  ],
+  "proposed_fix_scope": "Reword each label or message to what its condition tests; give the two refill-coil checks an arm that differs, or delete them.",
+  "files": [
+   "tests/features.py"
+  ],
+  "expected_golden_drift": [],
+  "stop_rule_class": "hygiene",
+  "class_guess": "N-comment-style",
+  "report_dir": "dev/audit/rounds/round13/D5/s7"
+ }
+]

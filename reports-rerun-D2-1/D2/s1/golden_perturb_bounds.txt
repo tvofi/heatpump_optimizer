@@ -1,0 +1,19 @@
+CELL winter_single_dhw matched=True track=7.1e-15 energy=2.59e+00 node=1.1e-14 dt60=315.000 dt15=300.000 dt3.75=240.000 dt_bad=24/96 mono=0.00e+00  mono_total=0.00e+00 bounds=4.70e+02 steps=96
+CELL winter_two_zone_dhw matched=True track=0.0e+00 energy=2.59e+00 node=1.4e-14 dt60=315.000 dt15=300.000 dt3.75=240.000 dt_bad=24/120 mono=0.00e+00  mono_total=0.00e+00 bounds=4.70e+02 steps=96
+CELL wood_coil matched=True track=5.9e+00 energy=1.12e+01 node=1.4e-14 dt60=315.000 dt15=300.000 dt3.75=240.000 dt_bad=24/144 mono=-7.98e-05 space@0->12:wood mono_total=0.00e+00 bounds=7.31e+02 steps=96
+CELL valve_storage matched=True track=6.0e+00 energy=1.10e+01 node=1.4e-14 dt60=315.000 dt15=300.000 dt3.75=240.000 dt_bad=24/120 mono=0.00e+00  mono_total=0.00e+00 bounds=7.15e+02 steps=96
+CELL valve_upper_direct_slab matched=True track=3.5e+01 energy=1.10e+01 node=3.6e-14 dt60=315.000 dt15=300.000 dt3.75=240.000 dt_bad=24/120 mono=0.00e+00  mono_total=0.00e+00 bounds=4.70e+02 steps=96
+RESULT cells=5 count
+RESULT energy_residual_max=1.124e+01 kWh
+RESULT energy_cells_over_1e-9=5 count
+RESULT dt_error_60min_max=315.0000 K
+RESULT dt_error_4x15min_max=300.0000 K
+RESULT dt_cells_not_converging=5 count
+RESULT monotone_worst=-7.979e-05 K
+RESULT monotone_cells_failing=1 count
+RESULT monotone_total_worst=0.000e+00 kWh
+RESULT monotone_total_cells_failing=0 count
+RESULT bounds_worst=7.313e+02 K
+RESULT thread_factor=1.009
+RESULT load1=1.08
+RESULT swapins=0

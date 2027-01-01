@@ -1,0 +1,407 @@
+[
+ {
+  "id": "D2-s3-01",
+  "scope": "D2-s3",
+  "step": "D2.M4",
+  "severity": "medium",
+  "title": "The solver's comfort price is a fixed number of money units, so the same day plans differently per currency",
+  "claim": "With every money input multiplied by 0.1 (EUR-sized prices) and nothing else changed, the plan costs 9.3 % to 87.3 % more of the same money on 16 of 16 days; at 20 times (JPY-sized) it goes up to 0.40 K under the comfort floor where the unscaled plan holds it.",
+  "mechanism": "comfort_terms prices the breach and the pull at comfort_weight x fixed constants (_COMFORT_FLOOR_L1 2.0, _COMFORT_PULL 0.025, 10 and 5 per K^2) while energy, peak, start and end-heat terms are in the installation's currency. comfort_weight defaults to 5 and the coordinator passes 5 in SEK, EUR and JPY alike; currency.money_scale widens the money inputs' ranges but is not applied here. The same holds for CLAMPED_DEFAULT_START_PRICE (0.1 of any currency): over 8 days a clamped install plans 20 fewer starts at 0.1x and 15 more at 20x (comfort already scaled), against +3 and +4 when that constant is scaled too.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3/m4_money.py --scale",
+   "harness_path": "dev/audit/rounds/round13/D2/s3/m4_money.py",
+   "value": 1.8731,
+   "unit": "predicted_cost(0.1x)/0.1 over predicted_cost(1x), maximum of 16 days",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux x86-64, 4 vCPU cloud container",
+   "cpu_or_wall": "ratio",
+   "contention_note": "other harness shards of this seat ran beside it; the number is not a timing",
+   "tolerance": "±0.03 (local minima)",
+   "load1": 2.43,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.optimizer:HeatPumpOptimizer.optimize",
+  "perturbation": {
+   "change": "scale config.comfort_weight by the same factor as the prices (m4_money.py --scale --perturb)",
+   "expected_direction": "down",
+   "observed_value": "max ratio 1.0273, min 0.9766; added breach 0.000 K h, worst margin -0.000 K"
+  },
+  "metric_definition": "predicted_cost with all money inputs times k, over k, relative to k=1; and K h of room below min_temp",
+  "phenomenon_property": "Multiplying every money input of a solve by one factor changes neither the plan's power nor its temperatures, beyond solver tolerance: no objective term holds an absolute money amount.",
+  "seam_rule": "grep -nE '_COMFORT_FLOOR_L1|_COMFORT_PULL|CLAMPED_DEFAULT_START_PRICE|comfort_weight' custom_components/heatpump_optimizer/*.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3/m4_money.py --scale --perturb",
+   "value": 0.9993,
+   "note": "mean cost ratio at 0.1x with the comfort weight scaled alike (top day dropped): the effect vanishes. At the flat profile the unscaled effect stays (1.23, 1.14), as expected of a comfort-against-money exchange rate rather than of load shifting."
+  },
+  "leave_one_out": {
+   "cells": 16,
+   "min": 1.0931,
+   "max": 1.8731,
+   "drop_most_favourable": 1.258
+  },
+  "reproduction_steps": [
+   "Run m4_money.py --scale",
+   "Run m4_money.py --scale --perturb",
+   "Run m4_money.py --clamped, with and without --perturb"
+  ],
+  "proposed_fix_scope": "State the comfort price (and the clamped default start price) relative to the price level or by currency, at the one place the solver's configuration is built; the SEK plan can stay as it is.",
+  "files": [
+   "custom_components/heatpump_optimizer/optimizer.py",
+   "custom_components/heatpump_optimizer/zone_solver.py",
+   "custom_components/heatpump_optimizer/coordinator.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-missing-unit-scale",
+  "report_dir": "dev/audit/rounds/round13/D2/s3"
+ },
+ {
+  "id": "D2-s3-71",
+  "scope": "D2-s3",
+  "step": "D2.M4",
+  "title": "Duplicate final timestamp in covering_index drops last published price slot(s)",
+  "severity": "medium",
+  "claim": "When a price series ends with a duplicated timestamp (such as an entity exposing both raw_today and today dict rows), plan_step.covering_index computes span = start - previous = 0.0 and returns None, causing known_prices_for to drop the final slot(s) and covers_now to report False.",
+  "mechanism": "price_model.entity_rows appends raw_today, raw_tomorrow, today, and tomorrow without deduplicating identical starts. price_model.known_prices_for sorts rows stably and invokes covering_index with last_span=None. At the final index i, plan_step.py sets span = start - previous using starts[i - 1], which equals starts[i] when duplicated, yielding span=0 and failing point < start + span.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_dup_last_slot.py",
+   "harness_path": "dev/audit/rounds/round13/D2/s3-twin/h_m4_dup_last_slot.py",
+   "value": 4,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux-6.18.65-x86_64-with-glibc2.39",
+   "cpu_or_wall": "count",
+   "contention_note": "shared box B6, deterministic logic check (load1=3.16)",
+   "tolerance": "exact",
+   "load1": 3.16,
+   "thread_factor": 1.0003
+  },
+  "instrumented_symbol": "heatpump_optimizer.price_model:covering_index",
+  "perturbation": {
+   "change": "Walk previous backward in covering_index to the last strictly earlier timestamp when last_span is None (--perturb)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of 15-min steps dropped from known_prices_for in the final hour when raw_today and today both publish hourly dict rows.",
+  "phenomenon_property": "A valid trailing entry whose timestamp is duplicated must retain the span from the last strictly earlier distinct timestamp (or lone_span if none exists), never zero.",
+  "seam_rule": "rg -n 'covering_index\\(' custom_components/heatpump_optimizer/",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_dup_last_slot.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_dup_last_slot.py --perturb"
+  ],
+  "proposed_fix_scope": "In custom_components/heatpump_optimizer/plan_step.py:covering_index walk backward past equal timestamps when computing span (and optionally deduplicate by instant in price_model.py:entity_rows keeping the preferred source).",
+  "files": [
+   "custom_components/heatpump_optimizer/plan_step.py",
+   "custom_components/heatpump_optimizer/price_model.py",
+   "custom_components/heatpump_optimizer/scenario_savings.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-step-grid",
+  "report_dir": "dev/audit/rounds/round13/D2/s3-twin"
+ },
+ {
+  "id": "D2-s3-72",
+  "scope": "D2-s3",
+  "step": "D2.M4",
+  "title": "PriceShapeModel.sigma returns negative dispersion for negative price levels",
+  "severity": "medium",
+  "claim": "PriceShapeModel.sigma multiplies level by sqrt(var) * confidence without taking abs(level), returning negative one-sigma values (min_sigma=-0.834305 currency/kWh for known prices [-0.5]*24) that turn a price_risk_lambda premium into a risk discount.",
+  "mechanism": "In price_model.py line 377, sigma(when, level) returns float(level * np.sqrt(var) * self.confidence(when)). When extend_price_series computes a negative level from negative known prices, sigma becomes strictly negative across all guessed steps.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_neg_sigma.py",
+   "harness_path": "dev/audit/rounds/round13/D2/s3-twin/h_m4_neg_sigma.py",
+   "value": -0.834305,
+   "unit": "currency_per_kwh",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux-6.18.65-x86_64-with-glibc2.39",
+   "cpu_or_wall": "n/a",
+   "contention_note": "shared box B6, deterministic check (load1=3.16)",
+   "tolerance": "±1e-6",
+   "load1": 3.16,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.price_model:PriceShapeModel.sigma",
+  "perturbation": {
+   "change": "Replace level with abs(level) inside PriceShapeModel.sigma (--perturb)",
+   "expected_direction": "sign_flip",
+   "observed_value": 0.233465
+  },
+  "metric_definition": "Minimum one-sigma dispersion returned by extend_price_series over unknown steps 24..95 for known prices [-0.5]*24 with a trained PriceShapeModel.",
+  "phenomenon_property": "A one-sigma price dispersion estimate must be non-negative for every finite price level, including negative prices.",
+  "seam_rule": "rg -n 'def sigma\\(|\\.sigma\\(' custom_components/heatpump_optimizer/price_model.py",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_neg_sigma.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_neg_sigma.py --perturb"
+  ],
+  "proposed_fix_scope": "Use abs(level) in custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.sigma.",
+  "files": [
+   "custom_components/heatpump_optimizer/price_model.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-wrong-law",
+  "report_dir": "dev/audit/rounds/round13/D2/s3-twin"
+ },
+ {
+  "id": "D2-s3-73",
+  "scope": "D2-s3",
+  "step": "D2.M4",
+  "title": "extend_price_series clamps negative model predictions to 0.0 for trained models",
+  "severity": "low",
+  "claim": "When known prices are negative and PriceShapeModel has confidence > 0, extend_price_series clamps model.predict(when, level) with max(0.0, ...), returning 0.0 across all unknown steps while the unconfident fallback repeats -0.5.",
+  "mechanism": "price_model.py line 588 calls prices.append(max(0.0, model.predict(when, level))) even though electricity markets regularly clear negative and line 586 repeats negative last_known verbatim when confidence <= 0.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_neg_extend_clamp.py",
+   "harness_path": "dev/audit/rounds/round13/D2/s3-twin/h_m4_neg_extend_clamp.py",
+   "value": 0.0,
+   "unit": "currency_per_kwh",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux-6.18.65-x86_64-with-glibc2.39",
+   "cpu_or_wall": "n/a",
+   "contention_note": "shared box B6, deterministic check (load1=3.16)",
+   "tolerance": "±1e-6",
+   "load1": 3.16,
+   "thread_factor": 1.0002
+  },
+  "instrumented_symbol": "heatpump_optimizer.price_model:extend_price_series",
+  "perturbation": {
+   "change": "Remove the max(0.0, ...) clamp on model.predict(when, level) inside extend_price_series (--perturb)",
+   "expected_direction": "down",
+   "observed_value": -0.626984
+  },
+  "metric_definition": "Mean extended price over unknown steps 24..95 for known prices [-0.5]*24 with a trained PriceShapeModel.",
+  "phenomenon_property": "Extending a negative known price series with a confident shape model must preserve negative predicted prices consistently with the flat-repeat fallback.",
+  "seam_rule": "rg -n 'max\\(0\\.0, model\\.predict' custom_components/heatpump_optimizer/price_model.py",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_neg_extend_clamp.py",
+   "value": -0.5,
+   "note": "With model=None (unconfident fallback), extend_price_series preserves negative prices at -0.5."
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_neg_extend_clamp.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_neg_extend_clamp.py --perturb"
+  ],
+  "proposed_fix_scope": "Remove max(0.0, ...) clamp in custom_components/heatpump_optimizer/price_model.py:extend_price_series (or preserve sign consistently with documented negative-price support).",
+  "files": [
+   "custom_components/heatpump_optimizer/price_model.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-silent-zero",
+  "report_dir": "dev/audit/rounds/round13/D2/s3-twin"
+ },
+ {
+  "id": "D2-s3-74",
+  "scope": "D2-s3",
+  "step": "D2.M4",
+  "title": "_plateau_aware_topk_sum computes gap from peak instead of s[-k], killing smoothing for k>1 tied runner-ups",
+  "severity": "medium",
+  "claim": "In tariff._plateau_aware_topk_sum and _plateau_aware_topk_sum_batch, the tie gap is computed as peak - s[-k - 1] instead of s[-k] - s[-k - 1], so for k=3 on distinct-day excesses [5, 5, 5, 5, 10] the blend weight is 0.0 and the downward FD slope at eps=1e-4 is 0.0 while upward is 20.0.",
+  "mechanism": "When a single peak window exceeds k tied runner-ups at the top-k cutoff (s[-k] == s[-k - 1] < s[-1]), the active boundary tie is between rank k and rank k+1, not rank 1 and rank k+1. Using peak - s[-k - 1] exceeds _PEAK_TIE_BAND (1e-3) and leaves peak_cost_smooth(..., hinge_kw=None) on the non-differentiable hard top-k kink.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_topk_plateau_gap.py",
+   "harness_path": "dev/audit/rounds/round13/D2/s3-twin/h_m4_topk_plateau_gap.py",
+   "value": 0.0,
+   "unit": "currency_per_kw",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux-6.18.65-x86_64-with-glibc2.39",
+   "cpu_or_wall": "n/a",
+   "contention_note": "shared box B6, deterministic check (load1=2.98)",
+   "tolerance": "±1e-6",
+   "load1": 2.98,
+   "thread_factor": 1.001
+  },
+  "instrumented_symbol": "heatpump_optimizer.tariff:_plateau_aware_topk_sum",
+  "perturbation": {
+   "change": "Compute tie gap as float(s[-k]) - float(s[-k - 1]) instead of peak - float(s[-k - 1]) (--perturb)",
+   "expected_direction": "up",
+   "observed_value": 9.587131
+  },
+  "metric_definition": "Downward finite-difference slope (eps=1e-4) of peak_cost_smooth at a tied runner-up window for distinct-day excesses [5, 5, 5, 5, 10], k=3, marginal price 20.0.",
+  "phenomenon_property": "Smooth top-k tie blending must activate whenever the k-th and (k+1)-th largest window excesses lie within _PEAK_TIE_BAND, regardless of how far the 1st largest sits above them.",
+  "seam_rule": "rg -n 'peak - .*s\\[' custom_components/heatpump_optimizer/tariff.py",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_topk_plateau_gap.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_topk_plateau_gap.py --perturb"
+  ],
+  "proposed_fix_scope": "Use s[:, -k] - s[:, -k - 1] and float(s[-k]) - float(s[-k - 1]) in _plateau_aware_topk_sum_batch and _plateau_aware_topk_sum in custom_components/heatpump_optimizer/tariff.py.",
+  "files": [
+   "custom_components/heatpump_optimizer/tariff.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-wrong-law",
+  "report_dir": "dev/audit/rounds/round13/D2/s3-twin"
+ },
+ {
+  "id": "D2-s3-75",
+  "scope": "D2-s3",
+  "step": "D2.M4",
+  "title": "dhw_planner.shortfall_price additive +1.0 breaks money-scale invariance of breach penalty",
+  "severity": "low",
+  "claim": "dhw_planner.shortfall_price computes 1000.0 * (max(|prices|) + 1.0), so scaling prices by S and price_weight by 1/S yields a 50.746269x larger weighted hot_water_breach_cost at S=0.01 than at S=100.0 for the same physical shortfall.",
+  "mechanism": "Adding the unit-free constant 1.0 unconditionally inside shortfall_price mixes currency-scaled prices with a fixed 1.0 currency/kWh floor, which dominates low-unit-value currencies (e.g. GBP/EUR near zero) and vanishes in high-unit-value currencies (e.g. HUF).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_shortfall_scale.py",
+   "harness_path": "dev/audit/rounds/round13/D2/s3-twin/h_m4_shortfall_scale.py",
+   "value": 50.746269,
+   "unit": "ratio",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux-6.18.65-x86_64-with-glibc2.39",
+   "cpu_or_wall": "ratio",
+   "contention_note": "shared box B6, deterministic check (load1=3.16)",
+   "tolerance": "±1e-6",
+   "load1": 3.16,
+   "thread_factor": 1.0034
+  },
+  "instrumented_symbol": "heatpump_optimizer.dhw_planner:shortfall_price",
+  "perturbation": {
+   "change": "Use 1000.0 * max(|prices|) when max(|prices|) > 0, falling back to 1000.0 only when all prices are zero (--perturb)",
+   "expected_direction": "down",
+   "observed_value": 1.0
+  },
+  "metric_definition": "Ratio of (1/S) * hot_water_breach_cost(prices * S) between S=0.01 and S=100.0 for a fixed 2 K DHW shortfall.",
+  "phenomenon_property": "For any non-zero price vector, scaling all prices by S > 0 and price_weight by 1/S must leave price_weight * hot_water_breach_cost invariant.",
+  "seam_rule": "rg -n 'def shortfall_price|hot_water_breach_cost' custom_components/heatpump_optimizer/",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_shortfall_scale.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_shortfall_scale.py --perturb"
+  ],
+  "proposed_fix_scope": "Replace + 1.0 with a zero-only fallback in custom_components/heatpump_optimizer/dhw_planner.py:shortfall_price.",
+  "files": [
+   "custom_components/heatpump_optimizer/dhw_planner.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-missing-unit-scale",
+  "report_dir": "dev/audit/rounds/round13/D2/s3-twin"
+ },
+ {
+  "id": "D2-s3-76",
+  "scope": "D2-s3",
+  "step": "D2.M3",
+  "title": "_solve_space_only replays shipped optimal_power instead of received heat_space for end state under Approach",
+  "severity": "medium",
+  "claim": "In optimizer._solve_space_only, walk and predicted_cost use received heat_space (with runs.Approach applied) whereas _replay_end_state receives shipped optimal_power, diverging by 0.4685 K slab / 0.248906 K room and shifting deferred_energy_cost and predicted_savings by 2.3862 currency on a 3 kW pump.",
+  "mechanism": "optimizer.py line 5377 computes heat_space = _shipped_and_received(self, optimal_power, None, None)[2] and passes heat_space to ref.space_traj (line 5378), ref.paid_cost_of (line 5383), and _zone_walk (line 5392), but line 5393 passes optimal_power to _replay_end_state. By contrast, _solve_with_dhw (_played_plan, line 1962) takes end from the walk on received heat.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m3_space_only_approach_end.py",
+   "harness_path": "dev/audit/rounds/round13/D2/s3-twin/h_m3_space_only_approach_end.py",
+   "value": 0.4685,
+   "unit": "K",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux-6.18.65-x86_64-with-glibc2.39",
+   "cpu_or_wall": "n/a",
+   "contention_note": "shared box B6, deterministic check (load1=3.42)",
+   "tolerance": "±1e-6",
+   "load1": 3.42,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "heatpump_optimizer.optimizer:HeatPumpOptimizer._replay_end_state",
+  "perturbation": {
+   "change": "Pass runs.received(power_schedule, 0.0, approach, ...) matching heat_space into _replay_end_state (--perturb)",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "Absolute difference |replay_end.slab_temperature - slab_temp_trajectory[-1]| in _solve_space_only on winter_single_no_dhw (3 kW pump) with a real runs.Approach.",
+  "phenomenon_property": "The horizon end state feeding _settle_horizon (deferred_energy_cost and predicted_savings) must come from the exact same received power schedule as the published trajectory and predicted_cost.",
+  "seam_rule": "rg -n '_replay_end_state\\(|_shipped_and_received\\(' custom_components/heatpump_optimizer/optimizer.py",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m3_space_only_approach_end.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m3_space_only_approach_end.py --perturb"
+  ],
+  "proposed_fix_scope": "Pass heat_space instead of optimal_power to self._replay_end_state at line 5393 of custom_components/heatpump_optimizer/optimizer.py.",
+  "files": [
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-duplicated-rule",
+  "report_dir": "dev/audit/rounds/round13/D2/s3-twin"
+ },
+ {
+  "id": "D2-s3-77",
+  "scope": "D2-s3",
+  "step": "D2.M3",
+  "title": "ledger.book_metered misprices grid_fee when spot is None and fee/PV surplus vary across pieces",
+  "severity": "medium",
+  "claim": "When a SettledPart produced by interval_parts has spot=None, fee!=None, and positive PV-covered share with varying fee and surplus across pieces, ledger.book_metered falls back to bought * part.fee (product of means) instead of the piecewise sum, booking 0.25 SEK instead of 0.10 SEK (2.5x over-charge).",
+  "mechanism": "ledger.py line 920 writes fee_sek = energy * (price - at_spot) if share and part.spot is not None else bought * part.fee. Because interval_parts groups consecutive pieces with spot=None even when fee and surplus differ, the fallback assumes mean(1 - share) * mean(fee) == mean((1 - share) * fee), which fails whenever fee and PV surplus co-vary within the interval.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m3_book_metered_none_spot.py",
+   "harness_path": "dev/audit/rounds/round13/D2/s3-twin/h_m3_book_metered_none_spot.py",
+   "value": 0.25,
+   "unit": "currency",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux-6.18.65-x86_64-with-glibc2.39",
+   "cpu_or_wall": "n/a",
+   "contention_note": "shared box B6, deterministic check (load1=3.21)",
+   "tolerance": "±1e-9",
+   "load1": 3.21,
+   "thread_factor": 1.0012
+  },
+  "instrumented_symbol": "heatpump_optimizer.ledger:book_metered",
+  "perturbation": {
+   "change": "Compute grid_fee_sek piecewise from each piece's own fee and (1 - covered_share) (--perturb)",
+   "expected_direction": "down",
+   "observed_value": 0.1
+  },
+  "metric_definition": "Booked grid_fee line SEK for a 1.0 kWh draw over two equal pieces (fee=0.20, surplus=0.0) and (fee=0.80, surplus=10.0) with spot=None.",
+  "phenomenon_property": "When every piece carries a finite fee and surplus, grid_fee booking must equal the hours-weighted piecewise sum of (1 - covered_share) * fee * energy even when spot is None.",
+  "seam_rule": "rg -n 'def book_metered|part\\.spot is not None' custom_components/heatpump_optimizer/ledger.py",
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m3_book_metered_none_spot.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m3_book_metered_none_spot.py --perturb"
+  ],
+  "proposed_fix_scope": "Compute fee_sek directly from part.pieces (hours-weighted (1 - covered_share(draw_kw, p.surplus)) * p.fee) in custom_components/heatpump_optimizer/ledger.py:book_metered whenever share is active and fees are finite.",
+  "files": [
+   "custom_components/heatpump_optimizer/ledger.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-wrong-law",
+  "report_dir": "dev/audit/rounds/round13/D2/s3-twin"
+ },
+ {
+  "id": "D2-s3-78",
+  "scope": "D2-s3",
+  "step": "D2.M4",
+  "title": "PRICE_MINOR_UNITS omits cent symbol '¢', causing 100x raw fallback in price_per_kwh",
+  "severity": "low",
+  "claim": "const.PRICE_MINOR_UNITS omits '¢', so inputs.normalize_price_per_kwh(15.0, '¢/kWh') returns None and inputs.price_per_kwh(15.0, '¢/kWh') returns raw 15.0 (100x too high) while 'c/kWh' returns 0.15.",
+  "mechanism": "const.py line 281 lists öre, ore, øre, c, ct, cent, cents, snt, p, gr, omitting the standard Unicode cent sign '¢' even though PRICE_MAJOR_SYMBOLS includes '$', '€', '£', 'zł', 'kr'. While coordinator.py emits a price_unit_unrecognised warning, inputs.price_per_kwh line 943 falls back to the unscaled raw value for planning.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_cent_symbol.py",
+   "harness_path": "dev/audit/rounds/round13/D2/s3-twin/h_m4_cent_symbol.py",
+   "value": 15.0,
+   "unit": "currency_per_kwh",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux-6.18.65-x86_64-with-glibc2.39",
+   "cpu_or_wall": "n/a",
+   "contention_note": "shared box B6, deterministic check (load1=1.07)",
+   "tolerance": "±1e-12",
+   "load1": 1.07,
+   "thread_factor": 1.0473
+  },
+  "instrumented_symbol": "heatpump_optimizer.inputs:normalize_price_per_kwh",
+  "perturbation": {
+   "change": "Add '¢' to inputs.PRICE_MINOR_UNITS (--perturb)",
+   "expected_direction": "down",
+   "observed_value": 0.15
+  },
+  "metric_definition": "Value returned by inputs.price_per_kwh(15.0, '¢/kWh') in major currency per kWh.",
+  "phenomenon_property": "Standard minor currency symbols matching supported major symbols must normalize by 1/100 in normalize_price_per_kwh.",
+  "seam_rule": "rg -n 'PRICE_MINOR_UNITS' custom_components/heatpump_optimizer/",
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_cent_symbol.py",
+   "value": 0.15,
+   "note": "inputs.price_per_kwh(15.0, 'c/kWh') returns 0.15 as expected."
+  },
+  "reproduction_steps": [
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_cent_symbol.py",
+   "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s3-twin/h_m4_cent_symbol.py --perturb"
+  ],
+  "proposed_fix_scope": "Add '¢' to PRICE_MINOR_UNITS in custom_components/heatpump_optimizer/const.py.",
+  "files": [
+   "custom_components/heatpump_optimizer/const.py",
+   "custom_components/heatpump_optimizer/inputs.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-table-value",
+  "report_dir": "dev/audit/rounds/round13/D2/s3-twin"
+ }
+]

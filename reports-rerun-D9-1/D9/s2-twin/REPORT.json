@@ -1,0 +1,240 @@
+{
+  "dimension": "D9",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D9/s2-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D9.M1",
+      "enumerator": "python3 tools/audit/enumerate.py d9-collections; python3 tools/audit/enumerate.py d9-attributes",
+      "universe": 68,
+      "examined": 68,
+      "not_reached": [],
+      "redispatched": [
+        {"item": "C1", "state": "examined"},
+        {"item": "C2", "state": "examined"},
+        {"item": "C3", "state": "examined"},
+        {"item": "C4", "state": "examined"},
+        {"item": "C5", "state": "examined"},
+        {"item": "C6", "state": "examined"},
+        {"item": "C7", "state": "examined"},
+        {"item": "C8", "state": "examined"},
+        {"item": "C9", "state": "examined"},
+        {"item": "C10", "state": "examined"},
+        {"item": "C11", "state": "not_reached"},
+        {"item": "C12", "state": "not_reached"},
+        {"item": "C13", "state": "not_reached"},
+        {"item": "C14", "state": "not_reached"},
+        {"item": "C15", "state": "examined"},
+        {"item": "C16", "state": "not_reached"},
+        {"item": "C17", "state": "not_reached"},
+        {"item": "C18", "state": "examined"},
+        {"item": "C19", "state": "not_reached"}
+      ],
+      "evidence": "All 10 d9-collections measured dynamically across 1,100 synthetic cycles (h_retained.py --cycles 1100 --warmup 700 --tm-from 700, total post-700 slope 18.14 B/cycle << 199 B/cycle B4; _accuracy.samples plateau observed directly at 672 across 1,099 record() calls and perturbed to 100 via --perturb-cap 100). All 58 d9-attributes classes accounted for across static source audit and h_payload.py (abstract bases _PlanSensorBase and _AccumulatingSensor covered via subclasses; conditional DutyStepSensor at sensor.py:968 and TimedDutySwitch at switch.py:155 verified in source). All 161 scoped files (160 *.py + www/heatpump-optimizer-card.js) statically scanned for module globals, WeakKeyDictionary side tables (43 module-level WeakKeyDictionary assignments — note enumerate.py d9-collections prints only 10 coordinator.py containers and omits these 43 tables and helper objects, which h_retained.py walks directly), unbounded deques, mutating calls, and _unrecorded_attributes. C1-C4 examined dynamically in h_features_c1_c4.py; C5-C9/C18 examined dynamically at 500 and 2,000 iterations in h_setup_repairs_c5_c9.py; C10/C15 examined via h_rss.py (uncontaminated process_worker.py child via stdlib-only spawner + VmHWM plus coordinator RSS) and 1,100-cycle h_retained.py. C16 completed only short owner-fixture arms (1-solve worker RSS, 2-cycle coord RSS, 2-cycle payload) because full 1,100/160 cycles require ~10 h / ~90 min at ~36-38 s/solve on this shared host. Known open D9-s1-01 and D9-s1-02 live on D9-s1's axes and are not re-reported."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D9.M1",
+      "what": "C16: Full owner-fixture (tests/replay/install-away.json) runs (retained.py --cycles 1100 and payload.py --cycles 160) were not finished because a single owner solve takes ~36.35 s CPU / 38.04 s wall on this shared box (~10-11 h for 1,100 cycles, ~90 min for 160 cycles). Short owner arms completed (h_rss.py --mode worker --fixture owner; h_rss.py --mode coord --fixture owner --cycles 2; h_payload.py --mode fixture --fixture owner --cycles 2). Next: run full 1,100-cycle retained and 160-cycle payload owner arms on a quiet window."
+    },
+    {
+      "step": "D9.M1",
+      "what": "C11, C12, C13, C14, C17: Outside D9-s2's axes (gil_hold, solves_per_cycle shadow/diagnose, DHW SSE/gradient, loop_thread_work for C1-C4); routed to D9-s1 as leads."
+    },
+    {
+      "step": "D9.M1",
+      "what": "C19: Round 12 first-cut report archive absent; process artifact outside baseline source audit."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D9-s2-71",
+      "scope": "D9-s2",
+      "step": "D9.M1",
+      "title": "MonthlySavingsSensor records savings_months (8,497 B/cycle), 24.5% of B6 daily budget",
+      "severity": "low",
+      "claim": "MonthlySavingsSensor omits savings_months from _unrecorded_attributes, so up to 24 months of savings rows (8,497 B/cycle, 1,223,568 B/day at 10-min interval) are rewritten every cycle and leave 143,744 B/day (2.9%) compact-JSON headroom under B6 (5,000,000 B/day) in a maximally configured install.",
+      "mechanism": "sensor.py:522 excludes receipts, plan_replay, and scenario_savings from the recorder, but keeps savings_months recorded. With 24 months including wood and hybrid fuel_sek columns, MonthlySavingsSensor alone publishes 8,613 B compact JSON (9,411 B stdlib default JSON), of which savings_months is 8,497 B (rewriting 23 immutable closed months whenever the open month ticks). Under compact JSON (Home Assistant recorder's orjson format), the 90-entity maximal config (24 months, 32 fresh rooms, 4 fault_text, 8 pv_forecast, PV+wood+hybrid, real freeze_month_report, stale core inputs) totals 33,724 B/cycle (4,856,256 B/day, 97.1% of 5,000,000 B/day; default-enabled entities 31,520 B/cycle = 4,538,880 B/day), so B6 is NOT yet exceeded under compact JSON and single-entity max (8,613 B) stays under 16,384 B. Under stdlib default spaced JSON it reaches 36,466 B/cycle (5,251,104 B/day > 5,000,000 B/day).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_payload.py --mode full --months 24 --rooms 32 --stale-inputs",
+        "harness_path": "dev/audit/rounds/round13/D9/s2-twin/h_payload.py",
+        "value": 33724,
+        "unit": "bytes/cycle compact JSON (4,856,256 B/day at 10-min; MonthlySavingsSensor=8,613 B, savings_months=8,497 B)",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, 15 GiB RAM, Python 3.14.7, numpy 2.5.5, scipy 1.18.1 (shared cloud container)",
+        "cpu_or_wall": "bytes",
+        "contention_note": "shared box; byte counts are deterministic (load1=3.03, swapins=0)",
+        "tolerance": "exact",
+        "load1": 3.03,
+        "thread_factor": 1.0025
+      },
+      "instrumented_symbol": "heatpump_optimizer.sensor:MonthlySavingsSensor",
+      "perturbation": {
+        "change": "Add --exclude-savings-months (simulates adding 'savings_months' to MonthlySavingsSensor._unrecorded_attributes)",
+        "expected_direction": "down",
+        "observed_value": "25,210 B/cycle (3,630,240 B/day, delta -8,514 B/cycle = -1,226,016 B/day; max single entity drops 8,613 -> 4,039 B)"
+      },
+      "metric_definition": "Compact JSON bytes of all entities' extra_state_attributes excluding _unrecorded_attributes, per cycle and extrapolated to 144 cycles/day (10-min shortest interval).",
+      "phenomenon_property": "A monthly ledger entity should not rewrite 23 immutable closed months of attributes into the recorder every 10-minute cycle when the recorder budget covers all entities combined.",
+      "seam_rule": "python3 tools/audit/enumerate.py d9-attributes",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_payload.py --mode full --months 24 --rooms 32 --stale-inputs",
+        "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_payload.py --mode full --months 24 --rooms 32 --stale-inputs --exclude-savings-months"
+      ],
+      "proposed_fix_scope": "Add 'savings_months' to MonthlySavingsSensor._unrecorded_attributes in custom_components/heatpump_optimizer/sensor.py (or keep only the open month recorded while the card reads full savings_months live, matching receipts/plan_replay/scenario_savings), verifying no history consumer requires closed rows on every state write.",
+      "files": ["custom_components/heatpump_optimizer/sensor.py"],
+      "stop_rule_class": "hygiene",
+      "class_guess": "new"
+    },
+    {
+      "id": "D9-s2-72",
+      "scope": "D9-s2",
+      "step": "D9.M1",
+      "title": "In-process fallback coordinator RSS reaches 129.72 MiB (>128 MiB B5) on owner fixture",
+      "severity": "low",
+      "claim": "While the normal process_worker.py child stays well inside B5 (101.23 MiB peak, 12.30 MiB attrib on install-away.json), the in-process fallback coordinator path (InProcessWorker) reaches 129.72 MiB on install-away.json (2 cycles) and 130.35 MiB on synthetic-dhw-only.json (1,100 cycles), exceeding B5's 128 MiB solving-process ceiling on Python 3.14.7.",
+      "mechanism": "When process_worker.py cannot spawn, coordinator.py falls back to running optimize_in_process in the coordinator process itself. Importing coordinator pulls in numpy, scipy, and the integration graph (110.25-113.37 MiB import baseline on Python 3.14.7 / numpy 2.5.5 / scipy 1.18.1 vs 88.94 MiB for optimizer alone in process_worker.py and ~75 MiB recorded for optimizer in tests/stress_budgets.json on CI). Solving two cycles of install-away.json raises coordinator ru_maxrss to 129.72 MiB (rss_attrib_mib=19.47 MiB <= 32 MiB), and 1,100 cycles of synthetic-dhw-only.json reach 130.35 MiB (200-cycle --perturb-cap 100 run: 129.95 MiB). Marked provisional because RSS baseline depends on Python/numpy/scipy version and container glibc arenas.",
+      "provisional": true,
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_rss.py --mode coord --fixture owner --cycles 2",
+        "harness_path": "dev/audit/rounds/round13/D9/s2-twin/h_rss.py",
+        "value": 129.72,
+        "unit": "MiB ru_maxrss (132,832 KiB; baseline=110.25 MiB, rss_attrib_mib=19.47 MiB; provisional)",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, 15 GiB RAM, Python 3.14.7, numpy 2.5.5, scipy 1.18.1 (shared cloud container)",
+        "cpu_or_wall": "bytes",
+        "contention_note": "shared box (other audit probes observed during session; load1=3.90, swapins=0; provisional)",
+        "tolerance": "provisional (±5 MiB across Python/OpenBLAS versions)",
+        "load1": 3.9,
+        "thread_factor": 1.0002
+      },
+      "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._async_update_data",
+      "perturbation": {
+        "change": "Pass --no-solve (skip _async_update_data() calls while keeping setup and fixture state loading identical)",
+        "expected_direction": "down",
+        "observed_value": "117.90 MiB (120,728 KiB, rss_attrib_mib=4.53 MiB, delta -11.82 MiB)"
+      },
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_rss.py --mode coord --fixture owner --no-solve --cycles 2",
+        "value": "117.90 MiB (120,728 KiB)",
+        "note": "No-solve coordinator stays 10.10 MiB below 128 MiB; process_worker.py child --no-solve null control reads vmhwm=0.01 MiB, ru_maxrss=13.33 MiB."
+      },
+      "metric_definition": "Subprocess RUSAGE_SELF ru_maxrss (MiB) without tracemalloc, compared against a fresh import-only baseline subprocess (rss_attrib_mib = peak - baseline).",
+      "phenomenon_property": "When the solving fallback runs inside the coordinator process, total solving-process RSS peak should remain within B5 (128 MiB) on Pi-class memory budgets.",
+      "seam_rule": "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_rss.py --mode coord --fixture owner --cycles 2",
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_rss.py --mode coord --fixture owner --cycles 2",
+        "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_rss.py --mode coord --fixture owner --no-solve --cycles 2",
+        "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_rss.py --mode worker --fixture owner"
+      ],
+      "proposed_fix_scope": "Trim eager heavy imports or lazy-load optional scipy/coordinator modules only when needed; re-measure B5 RSS on Python 3.12/3.13/ARM64 Pi-class hardware before altering fallback architecture, since process_worker.py already meets B5 (101.23 MiB).",
+      "files": ["custom_components/heatpump_optimizer/coordinator.py"],
+      "stop_rule_class": "hygiene",
+      "class_guess": "new"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "All 10 enumerated coordinator collections (d9-collections) stay far below B4 (199 B/cycle) after 700 warm-up cycles across a 1,100-cycle synthetic run.",
+      "command": "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_retained.py --fixture synthetic --cycles 1100 --warmup 700 --sample-every 50 --tm-from 700",
+      "value": "total end=45,707 B, post-700 slope=18.14 B/cycle (_month_reports=14.79 B/cycle capped KEEP_MONTHS=24; _score_day=3.34 B/cycle resets daily; all others 0.00-0.01 B/cycle)"
+    },
+    {
+      "claim": "_accuracy.samples plateaus directly at HISTORY_LENGTH=672 across 1,099 record() calls and responds causally to --perturb-cap 100 (C10, C15).",
+      "command": "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_retained.py --fixture synthetic --cycles 1100 --warmup 700 --sample-every 50 --tm-from 700 && --cycles 200 --warmup 120 --perturb-cap 100 --no-tracemalloc",
+      "value": "1,100-cycle run: acc=199@200, 399@400, 599@600, 672@800, 672@1000, max=672, lead_pending=92, promises=2; --perturb-cap 100: max=100, final=100, calls=199; helper__accuracy not in top-10 post-700 slopes (0.00 B/cycle)"
+    },
+    {
+      "claim": "Coordinator helper objects and all 43 module-level WeakKeyDictionary side tables stay bounded post-plateau (B4).",
+      "command": "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_retained.py --fixture synthetic --cycles 1100 --warmup 700 --sample-every 50 --tm-from 700",
+      "value": "owner-excluded top helper slopes: _ledger=11.72, _start_counter=10.42 (both capped KEEP_MONTHS=24), _price_learner=5.64 (_newest_days cap), _dhw_learner=1.27, others 0.00 B/cycle; top WeakKeyDictionary slope: boost:_PLAN_BASES=10.47 B/cycle (single dict replaced wholesale per cycle), cycle_draw:_DRAWS=0.01, others 0.00 B/cycle"
+    },
+    {
+      "claim": "The 1,213.04 B/cycle tracemalloc_post_warmup_slope under --tm-from 700 is explained by FakeServices.calls/call_flags test-stub retention (tests/harness.py:328-329) and ring-buffer replacement of pre-700 allocations (coordinator.py:7064 AccuracySample count_diff=400, worker_pipe.py:180 pickle.load), not a production leak.",
+      "command": "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_retained.py --fixture synthetic --cycles 1100 --warmup 200 --sample-every 100 --no-tracemalloc",
+      "value": "without tracemalloc, RSS stepped only +132 KiB across cycles 800..1100 (133,344 -> 133,476 KiB; end 130.35 MiB, attrib 16.89 MiB)"
+    },
+    {
+      "claim": "Production solving child process (process_worker.py) passes B5 (<= 128 MiB peak, <= 32 MiB attrib) on both synthetic and owner fixtures when spawned from a tiny stdlib-only parent to avoid Linux fork() ru_maxrss inheritance.",
+      "command": "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_rss.py --mode worker --fixture owner && --fixture synthetic && --fixture synthetic --no-solve",
+      "value": "null control (--no-solve): vmhwm=0.01 MiB, ru_maxrss=13.33 MiB, attrib=0.00 MiB; synthetic: vmhwm=98.18 MiB, ru_maxrss=98.17 MiB, attrib=9.15 MiB (baseline 89.02 MiB); owner: vmhwm=101.23 MiB, ru_maxrss=101.23 MiB, attrib=12.30 MiB (baseline 88.94 MiB); reference_solve ruler: wall=90.58 ms, cpu=85.38 ms (provisional)"
+    },
+    {
+      "claim": "C1-C4 (power_guard.py, pump_schedule.py, open_meteo.py, notifier.py) retain zero unbounded memory and bounded payload bytes across 1,500 events.",
+      "command": "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_features_c1_c4.py --events 1500",
+      "value": "power_guard delta=0 B (payload=503 B); pump_schedule delta=-28 B (payload=127 B); open_meteo delta=0 B (diagnostics_payload=312 B); notifier delta=-489 B (sent_keys=1, payload=21 B; perturb 21 distinct keys: late=2,260 B, payload=691 B)"
+    },
+    {
+      "claim": "C5-C9 and C18 (device_prefill.py, name_match.py, prefill_offer.py, quick_setup.py, repairs.py) show zero module-global growth and flat tracemalloc delta from 500 to 2,000 iterations.",
+      "command": "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_setup_repairs_c5_c9.py --iters 2000 --warmup 500",
+      "value": "globals_delta=0 B for all 5; tm_delta 500->2000 iters: device_prefill 8,497->8,410 B (payload 135 B), name_match 4,038->4,061 B (payload 465 B), prefill_offer 128->96 B (payload 266 B), quick_setup 160->128 B (payload 646 B), repairs 13,347->9,855 B (payload 60 B)"
+    },
+    {
+      "claim": "All 6 golden coordinator scenarios stay well below B6 (5,000,000 B/day and 16,384 B/entity).",
+      "command": "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_payload.py --mode scenarios",
+      "value": "rec_bytes=7,774-8,397 B/cycle (1,119,456-1,209,168 B/day at 10-min), max_entity_rec=645-689 B"
+    },
+    {
+      "claim": "Synthetic 160-cycle replay payload and short 2-cycle owner-fixture replay payload stay well below B6.",
+      "command": "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_payload.py --mode fixture --fixture synthetic --cycles 160 && --fixture owner --cycles 2",
+      "value": "synthetic 160c: max_rec=10,623 B/cycle (509,904 B/day @ 30m, 1,529,712 B/day @ 10m), max_entity=916 B (ModelStatusSensor); owner 2c: max_rec=12,810 B/cycle (1,229,760 B/day @ 15m, 1,844,640 B/day @ 10m), max_entity=1,321 B (InputHealthBinarySensor)"
+    },
+    {
+      "claim": "Full 90-entity worst-case config stays under B6 compact-JSON limits (single-entity max 8,613 B <= 16,384 B; total 4,856,256 B/day <= 5,000,000 B/day; default-enabled 4,538,880 B/day); --months 1, --rooms 0, and --rooms-stale arms all drop lower.",
+      "command": "PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round13/D9/s2-twin/h_payload.py --mode full --months 24 --rooms 32 --stale-inputs",
+      "value": "full: 33,724 B/cycle (4,856,256 B/day compact), enabled: 31,520 B/cycle (4,538,880 B/day); months=1: 25,639 B (3,692,016 B/day); rooms=0: 26,003 B (3,744,432 B/day); rooms-stale: 31,682 B (4,562,208 B/day); SpaceHeatingPlanSensor all=37,117 B but rec=928 B"
+    },
+    {
+      "claim": "Lovelace card (www/heatpump-optimizer-card.js, 1,239,566 B) shows flattening V8 heap under explicit GC across 950 hass updates and 100 disconnect/connect cycles.",
+      "command": "node --expose-gc dev/audit/rounds/round13/D9/s2-twin/h_card_retained.mjs",
+      "value": "heap_after_warmup=8,828,232 B, delta_400a=81,056 B, delta_100_cycles=17,032 B, delta_400b=18,656 B (46.64 B/update), delta_after_disconnect=116,736 B"
+    },
+    {
+      "claim": "store.py module maps (_READS, _NEWER_ON_DISK, _UNREAD) do not grow per cycle; they grow only per distinct config entry key on entry removal/recreation (~3 KB per removed entry), and DebugCollector is opt-in and auto-stops at 7 days (~2.76 MB serialized).",
+      "command": "static inspection of custom_components/heatpump_optimizer/store.py:78,86,318,359 and debugger.py:88,875,913",
+      "value": "DebugCollector 7-day estimate: rows_1008=342,721 B, snaps_7x70k=490,391 B, trace_7d_25cols=1,272,391 B, issued_forecasts_1008=654,193 B, total=2,759,747 B"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D9/s2-twin/h_retained.py",
+    "dev/audit/rounds/round13/D9/s2-twin/h_payload.py",
+    "dev/audit/rounds/round13/D9/s2-twin/h_rss.py",
+    "dev/audit/rounds/round13/D9/s2-twin/h_features_c1_c4.py",
+    "dev/audit/rounds/round13/D9/s2-twin/h_setup_repairs_c5_c9.py",
+    "dev/audit/rounds/round13/D9/s2-twin/h_card_retained.mjs"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D9-s1",
+      "file": "custom_components/heatpump_optimizer/optimizer.py",
+      "symbol": "optimize_in_process",
+      "what": "B1 lead: a single owner-fixture (tests/replay/install-away.json) solve inside process_worker.py took child_cpu_s=36.35 s (child_wall_s=38.04 s, load1=3.56, thread_factor=0.9556) vs reference_solve ruler 85.38 ms CPU (426x ruler); scaled by assumed F=5 this is ~182 Pi s >> 60 Pi s B1 budget (provisional on shared host)."
+    },
+    {
+      "owner_seat": "D9-s1",
+      "file": "custom_components/heatpump_optimizer/optimizer.py",
+      "symbol": "_gil_yield",
+      "what": "C11 / C17: Quiet-window re-take of gil_hold and contyield arm requested on D9-s1's axis (relates to known open D9-s1-02)."
+    },
+    {
+      "owner_seat": "D9-s1",
+      "file": "custom_components/heatpump_optimizer/coordinator.py",
+      "symbol": "async_diagnose_interval",
+      "what": "C12 / C17: solves_per_cycle shadow/what-if and diagnose paths were not triggered by the D9-s2 rig; measure on D9-s1's axis."
+    },
+    {
+      "owner_seat": "D9-s1",
+      "file": "custom_components/heatpump_optimizer/optimizer.py",
+      "symbol": "_multi_start_minimize",
+      "what": "C13 / C17: DHW planning loops' SSE per gradient not split out separately; measure on D9-s1's axis (relates to known open D9-s1-01)."
+    },
+    {
+      "owner_seat": "D9-s1",
+      "file": "custom_components/heatpump_optimizer/power_guard.py",
+      "symbol": "PowerGuard",
+      "what": "C14: loop_thread_work with power_guard.py, pump_schedule.py, open_meteo.py, and notifier.py each configured; outside D9-s2's axes."
+    }
+  ]
+}

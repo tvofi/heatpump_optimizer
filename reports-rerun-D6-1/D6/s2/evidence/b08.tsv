@@ -1,0 +1,103 @@
+367dae7cf1	agree	emitters.py:74	EMITTER_FAN_CONVECTORS: Law(FAN_DESIGN_DELTA_T_K, 0.0, FAN_AT_30_K / REFERENCE_EXCESS_K	Conductance = size*(30/50)/30 = size/50 kW/K, i.e. the size is read as the rating at 50 K (75/65/20).
+b1d70008b7	agree	emitters.py:694	return tuple(zone for zone, read in reads if read.ok and read.flag is False)	Only a readable off counts, so a stand-still or unreadable fan is running; entity set on config_flow.py:1836 (building page).
+6d45ef694e	agree	emitters.py:178	("upper", "lower") if two_zone else ("lower",)	Single zone maps to the lower floor fields (_form_places).
+980dd738c1	agree	config_flow.py:2716	if saved.get(CONF_BUILDING_PRESET_ENABLED):	Each save with preset on runs _derive_preset (config_flow.py:2717) and overwrites derived keys; field-by-field overwrite not fully traced.
+8c2cb44c13	agree	thermal_learning.py:145	learner.reset_solar_aperture(); changed = True	A changed SHGC moves the aperture product and resets the factor (whether or not learning is on).
+78c6404b7d	contradict	config_flow.py:1848	_F("thermal_model", CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, _SUGGESTED	Max outlet temp, modulation, part-load derate and COP map on this page are never asked during setup (wizard async_step_thermal, config_flow.py:3226-3240, lacks them).
+c356141e58	agree	config_flow.py:1435	_SUGGESTED: Final = _Suggested(None)	Emptied stores the stored value (emptied=_STORED), so an empty number adds no key and no zone key appears.
+8bb52ab562	agree	entry_config.py:760	return any(key in config for key in TWO_ZONE_FIELDS)	Auto = presence of zone keys; on/off forced at entry_config.py:745-748; preset/learned note placeholders not traced.
+6792fcaa39	agree	config_flow.py:1839	when=_single_zone, suggest=True	House thermal mass shown only for single zone.
+67e8727893	contradict	zone_groups.py:543	if not void and abs(total_now / total_then - 1.0) <= step:	A loss change of 5 % or less (HOUSE_LOSS_MAX_STEP, fabric_learning.py:82) returns None and the learned factor is not re-anchored at all.
+f78743d30e	agree	thermal_learning.py:146	if params.cop_map is None and _cop_nominal_anchor(prior_params) != _cop_nominal_anchor(params):	Without map, nominal change calls reset_cop (thermal_learning.py:147).
+ac914fee5e	nocode	config_flow.py:1846	_number(40, 85, 1, '°C')	Definition only; range 40-85 C on config_flow.py:1846.
+9bd5d26edf	agree	thermal_model.py:2271	return min(heat_kw, max(ceiling - temp, 0.0) * store.capacity_kwh_per_c	Hot-water charge is bounded to the outlet temperature (taper dhw_cap_per_cop_kw), unbounded when none.
+fe137facf3	agree	thermal_model.py:1569	else True if mode == const.COMPRESSOR_MODULATION_MODULATING	Modulating declared gives True (thermal_model.py:1553-1571); below-min operation in planning not traced.
+35bb6164c9	agree	optimizer.py:204	tank = project_planned_levels(dhw, p_min, p_max)	On/off clamps (levels_clamped) and space projects against hot water so each step total is 0 or within min..max.
+2a12024229	agree	thermal_model.py:1663	return declared_modulation(cfg) is True or cap.can_duty_cycle()	Modulating keeps levels unclamped, so below-min averages are planned.
+1fcaac8773	contradict	thermal_model.py:1477	return self.frequency or "frequency" in self.writes or "switch" not in self.writes	Any power switch without a frequency entity counts as on/off, with or without a setpoint; legacy clamp_planned_levels also overrides Automatic.
+3257a8ef38	agree	thermal_model.py:2345	return 1.0 - params.cop_partload_derate * x	x runs 0 at min to 1 at max power, so the value is the fraction lost at max.
+56db7421b8	nocode	thermal_model.py:2312	return band / (band + p_max)	Physics explanation; no code decides.
+36b433151b	agree	thermal_model.py:2362	if not params.cop_partload_derate:	0 leaves power out of the COP; the 0.05-0.15 range is a market figure.
+c09e0dd033	agree	thermal_model.py:2324	derate = const.finite_float(value, DEFAULT_HEAT_PUMP_COP_PARTLOAD_DERATE)	The derate is the configured number; no heat-meter gate.
+c52a38b783	agree	config_flow.py:955	if derate >= limit:	Limit is band/(band+p_max) (thermal_model.py:2312), refusal at or above it; keep-below wording matches.
+a5cad3291b	agree	cop_law.py:184	return parse_map(text if isinstance(text, str)	Map used as cop_map when it parses (thermal_learning.py:146 cop_map None check).
+82fa9ec18d	agree	cop_law.py:122	outdoor = _row_values(lines[0])	First non-comment line is outdoor axis.
+6ccb3226ac	agree	cop_law.py:123	rows = [_row_values(ln) for ln in lines[1:]]	Each following line is supply then COP per outdoor point (cop_law.py:124 length check).
+5478061b22	agree	cop_law.py:54	_SEPARATORS = re.compile(r"[;\t ]+")	Separators are semicolon, tab or space.
+0e9d20aba1	agree	cop_law.py:118	lines = [ln for ln in str(text or "").splitlines()	Blank text gives None (cop_law.py:120) so map_from_config returns None and nominal is used.
+f53ceed44a	agree	cop_law.py:305	if not law_moved(stored, cop_map):	Stored scale on another law is dropped and restarts (cop_law.py:305-308).
+49b95175d0	agree	cop_law.py:289	if params.defrost_derate is not None and not params.cop_map.includes_defrost:	Defrost derate skipped when map includes defrost; default True at const.py:1514.
+b78bc91b66	agree	cop_law.py:289	not params.cop_map.includes_defrost:	Off means the learned defrost derate is applied.
+e4fc464f4e	agree	const.py:1452	DEFAULT_COP_LEARNING_ENABLED: Final = True	Default on; learner inputs (power, heat meter, COP sensor) per flow_meter.py:101.
+8e3d19f935	agree	thermal_learning.py:174	if not learns_cop(learner._ports.config()):	Off: stored scale is not loaded, configured cop_scale stands and no fold (the separate defrost derate still applies).
+f6ebaf6c89	nocode	-	-	Description of cost types; no code decides.
+72188d5d9a	nocode	-	-	Market fact and judgement about capacity charges; no code decides.
+61229b90ab	agree	tariff.py:166	return self.price_per_kw / float(self.peaks_averaged)	Enabled tariff adds marginal cost per kW into plan cost (solve_record.py:47).
+f2faaf7d56	nocode	-	-	Instruction to use invoice; no code decides.
+42abbd4f79	nocode	const.py:520	DEFAULT_PEAK_TARIFF_COUNT: Final = 3	Default 3 matches; "most Swedish tariffs" is market fact.
+60336efe33	nocode	-	-	Instruction to check invoice; no code decides.
+657b854c0f	nocode	const.py:521	DEFAULT_PEAK_TARIFF_WINDOW: Final = 60	Default 60 matches; "hourly for most tariffs" is market fact.
+5c4fea7997	nocode	grid_fee.py:113	PEAK_WINDOW_OPTIONS = ("15", "60")	15-minute option exists; "much less forgiving" is judgement.
+97fd9b5b33	nocode	config_flow.py:3830	grid_fee.valid_months_spec(submit.get(CONF_PEAK_TARIFF_MONTHS	Example text only.
+6497a15b81	agree	tariff.py:174	if self.months and when.month not in self.months:	Empty month set skips month filter, so every month bills; default frozenset() at tariff.py:127.
+10a6957ee8	agree	tariff.py:174	if self.months and when.month not in self.months:	Outside months sample_factor returns 0.0 (tariff.py:175); plan uses it via coordinator.py:6287.
+8ccc6d9443	nocode	config_flow.py:3832	if not is_valid_spec(submit.get(CONF_PEAK_TARIFF_HOURS	Example text only; validation exists.
+55dde4f68f	contradict	tariff.py:177	if self.weekdays_only and when.weekday() >= 5:	With weekdays-only on, weekend hours count at the off-peak factor even with Hours empty, so not every hour counts in full.
+0d604343e5	agree	tariff.py:184	return float(min(1.0, max(0.0, self.offpeak_factor)))	Off-peak hours count at offpeak_factor.
+40a92e053e	nocode	tariff.py:142	weekdays_only: bool = False	Default off; "many tariffs only bill weekdays" is market fact.
+2230c1519d	agree	tariff.py:177	if self.weekdays_only and when.weekday() >= 5:	Weekend is off-peak when set, then factor applies (tariff.py:184).
+c2b0c217ba	agree	tariff.py:184	return float(min(1.0, max(0.0, self.offpeak_factor)))	Factor 1.0 gives 1.0 in every hour; default 1.0 at const.py:553.
+7a8df46097	agree	tariff.py:184	return float(min(1.0, max(0.0, self.offpeak_factor)))	Factor 0 gives 0.0 contribution to billed peak; "exactly the cheap-hour concentration" is opinion.
+b4846b0b82	agree	tariff.py:363	ranked = _one_per_day(ranked)	distinct_days default True (tariff.py:152) applies one peak per day.
+a88689ebef	agree	tariff.py:362	if tariff.distinct_days:	Off skips per-day reduction, giving plain highest windows.
+c1f8b11392	nocode	-	-	Economic/market claim about surplus versus export compensation.
+0a7238eb7d	agree	pv.py:110	return np.asarray(import_prices, dtype=float) - float(export_price)	Surplus-covered energy is priced at export price, the rest at import price.
+27264c3676	agree	pv.py:76	config.peak_kw * config.system_efficiency * irradiance / STC_IRRADIANCE	The one factor between horizontal irradiance and output; no separate orientation/dirt/temperature term.
+36fa9ade61	agree	const.py:695	DEFAULT_PV_EFFICIENCY: Final = 0.80	Default 0.80; "typical" is a market fact.
+ae1156b4cb	agree	coordinator.py:6824	return self.effective_config.pv_export_price if live is None else live	Static export price used unless live entity readable.
+9af94a46f8	agree	pv.py:110	return np.asarray(import_prices, dtype=float) - float(export_price)	A self-consumed surplus kWh costs the export price.
+7c810811f1	agree	coordinator.py:6823	live = reading_price(_live_reader(self).read(CONF_PV_EXPORT_PRICE_ENTITY))	Entity value replaces static price when readable.
+ec519c3340	agree	optimizer.py:4129	margin = pv.import_margin(prices, self.config.pv_export_price)	The objective discounts surplus-covered draw to the export price.
+aa867a7e92	agree	const.py:694	DEFAULT_PV_PEAK_KW: Final = 0.0	Rated peak kW used as cap (pv.py:275-276).
+95f7d4f43c	agree	pv.py:76	config.peak_kw * config.system_efficiency * irradiance / STC_IRRADIANCE	peak_kw scales modelled production forecast.
+ed6b217d6e	agree	pv.py:229	out[0] = min(measured_kw, peak_kw) if peak_kw > 0 else measured_kw	Step 0 takes the meter, capped at capacity when one is entered (none to cap at when 0).
+56a5e9c6cb	agree	replay_doc.py:99	(("detailedForecast", "detailedHourly"), {"shape": "rows"	Attributes forecast, detailedForecast, detailedHourly, watts; max 8 (pv_forecast.py:35,270).
+6e685e08d1	agree	coordinator.py:6848	surplus, self._pv_summary = pv_model.merge_forecast(	Covered steps replace modelled output (pv.py np.where(cov,...)); 1440 min limit const.py:1905, scaled by the watchdog settings.
+239efa745a	agree	coordinator.py:4991	surplus = self._pv_surplus_series(solar_array, n_steps, midnight, step_offset)	Only PV surplus takes the sensor; house solar stays the weather/Open-Meteo array.
+50c7af2051	nocode	-	-	Judgement claim about savings; no code decides.
+454f3fa023	agree	away.py:468	return {**_solve_fields(opt_config, zones, None, widen_by), "away_until": until, "away_band": fields}	Setback ends before the return inside the plan and the cost solve buys the recovery.
+7daf70310f	agree	config_flow.py:1947	_entity_of(['person', 'device_tracker', 'calendar', 'binary_sensor'])	Selector domains match sentence.
+e476ac2bc6	agree	away.py:684	if override_active:	Override branch sets active before presence is read, so toggle wins until cleared.
+96b63bc727	agree	away.py:185	if domain in ("person", "device_tracker"):	Person not_home/away returns True (away.py:186) independent of toggle; toggle is the override only.
+c41ca54dda	agree	optimizer.py:2807	if when is not None and when.date() in self.holiday_dates:	Holiday comfort pair and holiday windows (dhw_schedule.py:441) win on holiday dates; per-weekday window overrides still outrank them.
+6e497083af	agree	dhw_planner.py:464	interval_hours = float(params.dhw_legionella_interval_days) * 24.0	Cycle placement uses interval and price only, no return time.
+e8decf90a4	agree	const.py:706	DEFAULT_AWAY_TEMPERATURE: Final = 16.0	Default hold 16 C; config_flow.py:1949 range 5-21.
+bad357c3cc	nocode	config_flow.py:1949	_number(5, 21, 0.5, '°C', slider=True)	Advice on choosing a value; range only.
+d51e017149	agree	config_flow.py:3665	data_schema=_options_schema(dict(_quick_setup_schema(self._current, suggest_stored=True).schema)),	Same schema builder as setup, suggesting stored answers (superseded questions dropped).
+5f3357880d	agree	quick_setup.py:275	if CONF_DHW_ENABLED not in changed:	Answers equal to current write nothing (changed_answers, quick_setup.py:210); re-derive only on changed answers (quick_setup.py:277).
+84066e3e72	agree	config_flow.py:3665	data_schema=_options_schema(dict(_quick_setup_schema(self._current, suggest_stored=True).schema)),	Options quick setup shows the form with no device pre-fill step; pre-fill is async_step_modbus_prefill.
+9264109dbc	nocode	-	-	Heading; no code decides.
+aa17c92be8	agree	inputs.py:1164	enabled=config.staleness_watchdog_enabled,	The one switch gates staleness on every input reader.
+530c2a2ff9	agree	const.py:711	DEFAULT_SYSID_ENABLED: Final = False	Learning page defaults: staleness and price prior True (const.py:311, 506); comfort, sysid, debug False (const.py:715, 711, 719).
+192d9ba49f	nocode	-	-	Physical example about sensor failure; no code decides.
+eb7f926dda	agree	inputs.py:1282	if self.enabled and limit is not None and age is not None and age > limit:	With it off nothing is marked stale, learners fold the flat value and persist it (thermal_learning.py:552).
+83ad043af6	agree	learning_freeze.py:254	return f"{problem}:{key}"	A stale reading is unusable and freezes the learners that name it.
+d356a8c45c	agree	inputs.py:325	return base_minutes * min(max(float(scale), STALENESS_SCALE_MIN), STALENESS_SCALE_MAX)	Scale multiplies the age limit, so raising it loosens flagging.
+8dc65e3c25	agree	comfort_learning.py:106	return float(np.sign(self.delta_c)) * min(abs(self.delta_c), 3.0) * weight	An override is read as directional evidence (under 0.3 K or frozen is not counted).
+5cc119c0c9	agree	comfort_learning.py:205	updated = self.learned_weight * (1.0 + direction * step)	Comfort weight moves by small steps once evidence passes the threshold.
+388e5e1f51	agree	button.py:199	await self.coordinator.async_reset_comfort_weight()	Reset button exists (button.py:182-199); learned value sensor at sensor.py:258.
+c4a26e51a0	agree	sysid.py:1699	experiment._step_power, experiment._step_hours, experiment.probe_run = max_power_kw, hours, now	Button-armed only; night, outdoor and cheap gates (sysid.py conditions_met); probe at max, sweep up to 5 levels.
+74cc933002	agree	sysid.py:78	DEFAULT_MAX_EXCURSION_C = 0.8	The house step is sized and aborted to keep the room within 0.8 K.
+eec4150f00	contradict	pump_arbiter.py:1349	return "dhw" if _sweep_tank_cold(inp) else ("space" if planned_draw_runs(experiment_kw) else "idle")	A sweep does not pause hot water when the tank is below the pump hot water start temperature; it stands down and serves dhw.
+5a65be63f7	agree	sysid.py:2204	if self._over_excursion(room_temp):	Abort on room excursion (_over_excursion, sysid.py:2065).
+cfd2429a0c	nocode	-	-	Publication time is a docstring claim only (price_model.py:3); no executable constant.
+39de2b7642	agree	coordinator.py:4767	prices, price_known, price_sigma = extend_price_series(	Tail filled from learned prior with price_known mask.
+7922d756ad	agree	price_model.py:586	prices.append(last_known)	Prior off (model None) repeats last known price.
+ff69f94432	agree	debugger.py:875	if utc_elapsed_seconds(now, self.started_at) >= COLLECT_SPAN.total_seconds():	Rows, daily snapshot and minute trace stop after 7 days and finalize.
+1b8de20040	contradict	debugger.py:332	return _trace_text(value) if isinstance(value, str) else TRACE_GAP	The minute trace also keeps arbiter record text (duty, origin, mode) and "unavailable"/"unknown" for any entity (debugger.py _TRACE_WORDS).
+e27ae77431	agree	debugger.py:958	], SELF_TEST_BUDGET.total_seconds())	Six read-only checks (stores, accuracy, what-if solve, sensors, setup, feeds) under a 15 min budget.
+c96187c134	agree	diagnostics.py:494	await collector.async_bundle(coord, snapshot, entry, limit),	Diagnostics carries the bundle with rows and self_tests (over the 8 MB cap it is cut to a summary).
+94490e1aeb	agree	debugger.py:1079	await _store(hass, entry.entry_id).async_remove()	Store removed on this path (debugger.py:1078-1079), deleting collected data.
+e485ff1da3	nocode	-	-	Section description; no code decides.
+f590ba1b49	nocode	-	-	Setup instruction; no code decides.
+f0992cc8f1	agree	heat_energy.py:429	elec_kw = None if e.elec_kwh is None else e.elec_kwh / e.hours	Span heat and span electricity from the two counters feed the COP fold.

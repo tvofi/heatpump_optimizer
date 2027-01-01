@@ -1,0 +1,2880 @@
+{
+ "dimension": "D5",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D5/s9/REPORT.md",
+ "exposure": "The seat's own brief with the titles of the open D5 findings; comments in the 80 files cite earlier finding and issue numbers; dev/governance and dev/audit/README.md. No GitHub, no earlier round's report.",
+ "coverage": [
+  {
+   "step": "D5.M1",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --seat D5-s9 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 | grep -P '\\tdocument\\t'",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C2",
+     "state": "not_reached"
+    },
+    {
+     "item": "C353",
+     "state": "not_reached"
+    },
+    {
+     "item": "C361",
+     "state": "not_reached"
+    },
+    {
+     "item": "C370",
+     "state": "not_reached"
+    },
+    {
+     "item": "C372",
+     "state": "not_reached"
+    },
+    {
+     "item": "C381",
+     "state": "not_reached"
+    },
+    {
+     "item": "C383",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "0 rows: the 80 files of this seat are code, none is a document. Every redispatched item of this step names documents or files outside these cells; the seats that hold them decide it."
+  },
+  {
+   "step": "D5.M2",
+   "enumerator": "python3 tools/audit/text_ledger.py outline --seat D5-s9 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C384",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "0 rows: the 80 files of this seat are code, none is a document. Every redispatched item of this step names documents or files outside these cells; the seats that hold them decide it."
+  },
+  {
+   "step": "D5.M3",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D5-s9 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 | grep -P '^\\S+\\.(md|mdc|html)#'",
+   "universe": 0,
+   "examined": 0,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C3",
+     "state": "not_reached"
+    },
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "not_reached"
+    },
+    {
+     "item": "C354",
+     "state": "not_reached"
+    },
+    {
+     "item": "C362",
+     "state": "not_reached"
+    },
+    {
+     "item": "C371",
+     "state": "not_reached"
+    },
+    {
+     "item": "C373",
+     "state": "not_reached"
+    },
+    {
+     "item": "C382",
+     "state": "not_reached"
+    },
+    {
+     "item": "C385",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "0 rows: the 80 files of this seat are code, none is a document. The step reads the D6 units of the documents outline prints, and there are none; without that filter the command prints 9250 string literals of the test files, which are D6 material. Docstrings that explain a mechanism are rowed under D5.M4. Every redispatched item of this step names documents or files outside these cells; the seats that hold them decide it."
+  },
+  {
+   "step": "D5.M4",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D5 --seat D5-s9 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 4377,
+   "examined": 4377,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "not_reached"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "not_reached"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    },
+    {
+     "item": "C92",
+     "state": "not_reached"
+    },
+    {
+     "item": "C93",
+     "state": "not_reached"
+    },
+    {
+     "item": "C94",
+     "state": "not_reached"
+    },
+    {
+     "item": "C95",
+     "state": "not_reached"
+    },
+    {
+     "item": "C96",
+     "state": "not_reached"
+    },
+    {
+     "item": "C97",
+     "state": "not_reached"
+    },
+    {
+     "item": "C98",
+     "state": "not_reached"
+    },
+    {
+     "item": "C99",
+     "state": "not_reached"
+    },
+    {
+     "item": "C100",
+     "state": "not_reached"
+    },
+    {
+     "item": "C101",
+     "state": "not_reached"
+    },
+    {
+     "item": "C102",
+     "state": "not_reached"
+    },
+    {
+     "item": "C103",
+     "state": "not_reached"
+    },
+    {
+     "item": "C104",
+     "state": "not_reached"
+    },
+    {
+     "item": "C105",
+     "state": "not_reached"
+    },
+    {
+     "item": "C106",
+     "state": "not_reached"
+    },
+    {
+     "item": "C107",
+     "state": "not_reached"
+    },
+    {
+     "item": "C108",
+     "state": "not_reached"
+    },
+    {
+     "item": "C109",
+     "state": "not_reached"
+    },
+    {
+     "item": "C110",
+     "state": "not_reached"
+    },
+    {
+     "item": "C111",
+     "state": "not_reached"
+    },
+    {
+     "item": "C112",
+     "state": "not_reached"
+    },
+    {
+     "item": "C113",
+     "state": "not_reached"
+    },
+    {
+     "item": "C114",
+     "state": "not_reached"
+    },
+    {
+     "item": "C115",
+     "state": "not_reached"
+    },
+    {
+     "item": "C116",
+     "state": "not_reached"
+    },
+    {
+     "item": "C117",
+     "state": "not_reached"
+    },
+    {
+     "item": "C118",
+     "state": "not_reached"
+    },
+    {
+     "item": "C119",
+     "state": "not_reached"
+    },
+    {
+     "item": "C120",
+     "state": "not_reached"
+    },
+    {
+     "item": "C121",
+     "state": "not_reached"
+    },
+    {
+     "item": "C122",
+     "state": "not_reached"
+    },
+    {
+     "item": "C123",
+     "state": "not_reached"
+    },
+    {
+     "item": "C124",
+     "state": "not_reached"
+    },
+    {
+     "item": "C125",
+     "state": "not_reached"
+    },
+    {
+     "item": "C126",
+     "state": "not_reached"
+    },
+    {
+     "item": "C127",
+     "state": "not_reached"
+    },
+    {
+     "item": "C128",
+     "state": "not_reached"
+    },
+    {
+     "item": "C129",
+     "state": "not_reached"
+    },
+    {
+     "item": "C130",
+     "state": "not_reached"
+    },
+    {
+     "item": "C131",
+     "state": "not_reached"
+    },
+    {
+     "item": "C132",
+     "state": "not_reached"
+    },
+    {
+     "item": "C133",
+     "state": "not_reached"
+    },
+    {
+     "item": "C134",
+     "state": "not_reached"
+    },
+    {
+     "item": "C135",
+     "state": "not_reached"
+    },
+    {
+     "item": "C136",
+     "state": "not_reached"
+    },
+    {
+     "item": "C137",
+     "state": "not_reached"
+    },
+    {
+     "item": "C138",
+     "state": "not_reached"
+    },
+    {
+     "item": "C139",
+     "state": "not_reached"
+    },
+    {
+     "item": "C140",
+     "state": "not_reached"
+    },
+    {
+     "item": "C141",
+     "state": "not_reached"
+    },
+    {
+     "item": "C142",
+     "state": "examined"
+    },
+    {
+     "item": "C143",
+     "state": "examined"
+    },
+    {
+     "item": "C144",
+     "state": "examined"
+    },
+    {
+     "item": "C145",
+     "state": "examined"
+    },
+    {
+     "item": "C146",
+     "state": "examined"
+    },
+    {
+     "item": "C147",
+     "state": "examined"
+    },
+    {
+     "item": "C148",
+     "state": "examined"
+    },
+    {
+     "item": "C149",
+     "state": "examined"
+    },
+    {
+     "item": "C150",
+     "state": "examined"
+    },
+    {
+     "item": "C151",
+     "state": "examined"
+    },
+    {
+     "item": "C152",
+     "state": "examined"
+    },
+    {
+     "item": "C153",
+     "state": "examined"
+    },
+    {
+     "item": "C154",
+     "state": "examined"
+    },
+    {
+     "item": "C155",
+     "state": "examined"
+    },
+    {
+     "item": "C156",
+     "state": "examined"
+    },
+    {
+     "item": "C157",
+     "state": "examined"
+    },
+    {
+     "item": "C158",
+     "state": "examined"
+    },
+    {
+     "item": "C159",
+     "state": "examined"
+    },
+    {
+     "item": "C160",
+     "state": "examined"
+    },
+    {
+     "item": "C161",
+     "state": "examined"
+    },
+    {
+     "item": "C162",
+     "state": "examined"
+    },
+    {
+     "item": "C163",
+     "state": "examined"
+    },
+    {
+     "item": "C164",
+     "state": "examined"
+    },
+    {
+     "item": "C165",
+     "state": "examined"
+    },
+    {
+     "item": "C166",
+     "state": "examined"
+    },
+    {
+     "item": "C167",
+     "state": "examined"
+    },
+    {
+     "item": "C168",
+     "state": "examined"
+    },
+    {
+     "item": "C169",
+     "state": "examined"
+    },
+    {
+     "item": "C170",
+     "state": "examined"
+    },
+    {
+     "item": "C171",
+     "state": "examined"
+    },
+    {
+     "item": "C172",
+     "state": "examined"
+    },
+    {
+     "item": "C173",
+     "state": "examined"
+    },
+    {
+     "item": "C174",
+     "state": "examined"
+    },
+    {
+     "item": "C175",
+     "state": "examined"
+    },
+    {
+     "item": "C176",
+     "state": "examined"
+    },
+    {
+     "item": "C177",
+     "state": "examined"
+    },
+    {
+     "item": "C178",
+     "state": "examined"
+    },
+    {
+     "item": "C179",
+     "state": "examined"
+    },
+    {
+     "item": "C180",
+     "state": "examined"
+    },
+    {
+     "item": "C181",
+     "state": "examined"
+    },
+    {
+     "item": "C182",
+     "state": "examined"
+    },
+    {
+     "item": "C183",
+     "state": "examined"
+    },
+    {
+     "item": "C184",
+     "state": "examined"
+    },
+    {
+     "item": "C185",
+     "state": "examined"
+    },
+    {
+     "item": "C186",
+     "state": "examined"
+    },
+    {
+     "item": "C187",
+     "state": "examined"
+    },
+    {
+     "item": "C188",
+     "state": "examined"
+    },
+    {
+     "item": "C189",
+     "state": "examined"
+    },
+    {
+     "item": "C190",
+     "state": "examined"
+    },
+    {
+     "item": "C191",
+     "state": "examined"
+    },
+    {
+     "item": "C192",
+     "state": "examined"
+    },
+    {
+     "item": "C193",
+     "state": "examined"
+    },
+    {
+     "item": "C194",
+     "state": "examined"
+    },
+    {
+     "item": "C195",
+     "state": "examined"
+    },
+    {
+     "item": "C196",
+     "state": "examined"
+    },
+    {
+     "item": "C197",
+     "state": "examined"
+    },
+    {
+     "item": "C198",
+     "state": "examined"
+    },
+    {
+     "item": "C199",
+     "state": "examined"
+    },
+    {
+     "item": "C200",
+     "state": "examined"
+    },
+    {
+     "item": "C201",
+     "state": "examined"
+    },
+    {
+     "item": "C202",
+     "state": "examined"
+    },
+    {
+     "item": "C203",
+     "state": "examined"
+    },
+    {
+     "item": "C204",
+     "state": "examined"
+    },
+    {
+     "item": "C205",
+     "state": "examined"
+    },
+    {
+     "item": "C206",
+     "state": "examined"
+    },
+    {
+     "item": "C207",
+     "state": "examined"
+    },
+    {
+     "item": "C208",
+     "state": "examined"
+    },
+    {
+     "item": "C209",
+     "state": "examined"
+    },
+    {
+     "item": "C210",
+     "state": "examined"
+    },
+    {
+     "item": "C211",
+     "state": "examined"
+    },
+    {
+     "item": "C212",
+     "state": "examined"
+    },
+    {
+     "item": "C213",
+     "state": "examined"
+    },
+    {
+     "item": "C214",
+     "state": "examined"
+    },
+    {
+     "item": "C215",
+     "state": "examined"
+    },
+    {
+     "item": "C216",
+     "state": "examined"
+    },
+    {
+     "item": "C217",
+     "state": "examined"
+    },
+    {
+     "item": "C218",
+     "state": "examined"
+    },
+    {
+     "item": "C219",
+     "state": "examined"
+    },
+    {
+     "item": "C220",
+     "state": "examined"
+    },
+    {
+     "item": "C221",
+     "state": "examined"
+    },
+    {
+     "item": "C222",
+     "state": "examined"
+    },
+    {
+     "item": "C223",
+     "state": "examined"
+    },
+    {
+     "item": "C224",
+     "state": "examined"
+    },
+    {
+     "item": "C225",
+     "state": "not_reached"
+    },
+    {
+     "item": "C226",
+     "state": "not_reached"
+    },
+    {
+     "item": "C227",
+     "state": "not_reached"
+    },
+    {
+     "item": "C228",
+     "state": "not_reached"
+    },
+    {
+     "item": "C229",
+     "state": "not_reached"
+    },
+    {
+     "item": "C230",
+     "state": "not_reached"
+    },
+    {
+     "item": "C231",
+     "state": "not_reached"
+    },
+    {
+     "item": "C232",
+     "state": "not_reached"
+    },
+    {
+     "item": "C233",
+     "state": "not_reached"
+    },
+    {
+     "item": "C234",
+     "state": "not_reached"
+    },
+    {
+     "item": "C235",
+     "state": "not_reached"
+    },
+    {
+     "item": "C236",
+     "state": "not_reached"
+    },
+    {
+     "item": "C237",
+     "state": "not_reached"
+    },
+    {
+     "item": "C238",
+     "state": "not_reached"
+    },
+    {
+     "item": "C239",
+     "state": "not_reached"
+    },
+    {
+     "item": "C240",
+     "state": "not_reached"
+    },
+    {
+     "item": "C241",
+     "state": "not_reached"
+    },
+    {
+     "item": "C242",
+     "state": "not_reached"
+    },
+    {
+     "item": "C243",
+     "state": "not_reached"
+    },
+    {
+     "item": "C244",
+     "state": "not_reached"
+    },
+    {
+     "item": "C245",
+     "state": "not_reached"
+    },
+    {
+     "item": "C246",
+     "state": "not_reached"
+    },
+    {
+     "item": "C247",
+     "state": "not_reached"
+    },
+    {
+     "item": "C248",
+     "state": "not_reached"
+    },
+    {
+     "item": "C249",
+     "state": "not_reached"
+    },
+    {
+     "item": "C250",
+     "state": "not_reached"
+    },
+    {
+     "item": "C251",
+     "state": "not_reached"
+    },
+    {
+     "item": "C252",
+     "state": "not_reached"
+    },
+    {
+     "item": "C253",
+     "state": "not_reached"
+    },
+    {
+     "item": "C254",
+     "state": "not_reached"
+    },
+    {
+     "item": "C255",
+     "state": "not_reached"
+    },
+    {
+     "item": "C256",
+     "state": "not_reached"
+    },
+    {
+     "item": "C257",
+     "state": "not_reached"
+    },
+    {
+     "item": "C258",
+     "state": "not_reached"
+    },
+    {
+     "item": "C259",
+     "state": "not_reached"
+    },
+    {
+     "item": "C260",
+     "state": "not_reached"
+    },
+    {
+     "item": "C261",
+     "state": "not_reached"
+    },
+    {
+     "item": "C262",
+     "state": "not_reached"
+    },
+    {
+     "item": "C263",
+     "state": "not_reached"
+    },
+    {
+     "item": "C264",
+     "state": "not_reached"
+    },
+    {
+     "item": "C265",
+     "state": "not_reached"
+    },
+    {
+     "item": "C266",
+     "state": "not_reached"
+    },
+    {
+     "item": "C267",
+     "state": "not_reached"
+    },
+    {
+     "item": "C268",
+     "state": "not_reached"
+    },
+    {
+     "item": "C269",
+     "state": "not_reached"
+    },
+    {
+     "item": "C270",
+     "state": "not_reached"
+    },
+    {
+     "item": "C271",
+     "state": "not_reached"
+    },
+    {
+     "item": "C272",
+     "state": "not_reached"
+    },
+    {
+     "item": "C273",
+     "state": "not_reached"
+    },
+    {
+     "item": "C274",
+     "state": "not_reached"
+    },
+    {
+     "item": "C275",
+     "state": "not_reached"
+    },
+    {
+     "item": "C276",
+     "state": "not_reached"
+    },
+    {
+     "item": "C277",
+     "state": "not_reached"
+    },
+    {
+     "item": "C278",
+     "state": "not_reached"
+    },
+    {
+     "item": "C279",
+     "state": "not_reached"
+    },
+    {
+     "item": "C280",
+     "state": "not_reached"
+    },
+    {
+     "item": "C281",
+     "state": "not_reached"
+    },
+    {
+     "item": "C282",
+     "state": "not_reached"
+    },
+    {
+     "item": "C283",
+     "state": "not_reached"
+    },
+    {
+     "item": "C284",
+     "state": "not_reached"
+    },
+    {
+     "item": "C285",
+     "state": "not_reached"
+    },
+    {
+     "item": "C286",
+     "state": "not_reached"
+    },
+    {
+     "item": "C287",
+     "state": "not_reached"
+    },
+    {
+     "item": "C288",
+     "state": "not_reached"
+    },
+    {
+     "item": "C289",
+     "state": "not_reached"
+    },
+    {
+     "item": "C290",
+     "state": "not_reached"
+    },
+    {
+     "item": "C291",
+     "state": "not_reached"
+    },
+    {
+     "item": "C292",
+     "state": "not_reached"
+    },
+    {
+     "item": "C293",
+     "state": "not_reached"
+    },
+    {
+     "item": "C294",
+     "state": "not_reached"
+    },
+    {
+     "item": "C295",
+     "state": "not_reached"
+    },
+    {
+     "item": "C296",
+     "state": "not_reached"
+    },
+    {
+     "item": "C297",
+     "state": "not_reached"
+    },
+    {
+     "item": "C298",
+     "state": "not_reached"
+    },
+    {
+     "item": "C299",
+     "state": "not_reached"
+    },
+    {
+     "item": "C300",
+     "state": "not_reached"
+    },
+    {
+     "item": "C301",
+     "state": "not_reached"
+    },
+    {
+     "item": "C302",
+     "state": "not_reached"
+    },
+    {
+     "item": "C303",
+     "state": "not_reached"
+    },
+    {
+     "item": "C304",
+     "state": "not_reached"
+    },
+    {
+     "item": "C305",
+     "state": "not_reached"
+    },
+    {
+     "item": "C306",
+     "state": "not_reached"
+    },
+    {
+     "item": "C307",
+     "state": "not_reached"
+    },
+    {
+     "item": "C308",
+     "state": "not_reached"
+    },
+    {
+     "item": "C309",
+     "state": "not_reached"
+    },
+    {
+     "item": "C310",
+     "state": "not_reached"
+    },
+    {
+     "item": "C311",
+     "state": "not_reached"
+    },
+    {
+     "item": "C312",
+     "state": "not_reached"
+    },
+    {
+     "item": "C313",
+     "state": "not_reached"
+    },
+    {
+     "item": "C314",
+     "state": "not_reached"
+    },
+    {
+     "item": "C315",
+     "state": "not_reached"
+    },
+    {
+     "item": "C316",
+     "state": "not_reached"
+    },
+    {
+     "item": "C317",
+     "state": "not_reached"
+    },
+    {
+     "item": "C318",
+     "state": "not_reached"
+    },
+    {
+     "item": "C319",
+     "state": "not_reached"
+    },
+    {
+     "item": "C320",
+     "state": "not_reached"
+    },
+    {
+     "item": "C321",
+     "state": "not_reached"
+    },
+    {
+     "item": "C322",
+     "state": "not_reached"
+    },
+    {
+     "item": "C323",
+     "state": "not_reached"
+    },
+    {
+     "item": "C324",
+     "state": "not_reached"
+    },
+    {
+     "item": "C325",
+     "state": "not_reached"
+    },
+    {
+     "item": "C326",
+     "state": "not_reached"
+    },
+    {
+     "item": "C327",
+     "state": "not_reached"
+    },
+    {
+     "item": "C328",
+     "state": "not_reached"
+    },
+    {
+     "item": "C329",
+     "state": "not_reached"
+    },
+    {
+     "item": "C330",
+     "state": "not_reached"
+    },
+    {
+     "item": "C331",
+     "state": "not_reached"
+    },
+    {
+     "item": "C332",
+     "state": "not_reached"
+    },
+    {
+     "item": "C333",
+     "state": "not_reached"
+    },
+    {
+     "item": "C334",
+     "state": "not_reached"
+    },
+    {
+     "item": "C335",
+     "state": "not_reached"
+    },
+    {
+     "item": "C336",
+     "state": "not_reached"
+    },
+    {
+     "item": "C337",
+     "state": "not_reached"
+    },
+    {
+     "item": "C338",
+     "state": "not_reached"
+    },
+    {
+     "item": "C339",
+     "state": "not_reached"
+    },
+    {
+     "item": "C340",
+     "state": "not_reached"
+    },
+    {
+     "item": "C341",
+     "state": "not_reached"
+    },
+    {
+     "item": "C342",
+     "state": "not_reached"
+    },
+    {
+     "item": "C343",
+     "state": "not_reached"
+    },
+    {
+     "item": "C344",
+     "state": "not_reached"
+    },
+    {
+     "item": "C345",
+     "state": "not_reached"
+    },
+    {
+     "item": "C346",
+     "state": "not_reached"
+    },
+    {
+     "item": "C347",
+     "state": "not_reached"
+    },
+    {
+     "item": "C348",
+     "state": "not_reached"
+    },
+    {
+     "item": "C349",
+     "state": "not_reached"
+    },
+    {
+     "item": "C350",
+     "state": "not_reached"
+    },
+    {
+     "item": "C351",
+     "state": "not_reached"
+    },
+    {
+     "item": "C352",
+     "state": "not_reached"
+    },
+    {
+     "item": "C355",
+     "state": "not_reached"
+    },
+    {
+     "item": "C356",
+     "state": "not_reached"
+    },
+    {
+     "item": "C357",
+     "state": "not_reached"
+    },
+    {
+     "item": "C358",
+     "state": "not_reached"
+    },
+    {
+     "item": "C359",
+     "state": "not_reached"
+    },
+    {
+     "item": "C360",
+     "state": "not_reached"
+    },
+    {
+     "item": "C363",
+     "state": "not_reached"
+    },
+    {
+     "item": "C364",
+     "state": "not_reached"
+    },
+    {
+     "item": "C365",
+     "state": "not_reached"
+    },
+    {
+     "item": "C366",
+     "state": "not_reached"
+    },
+    {
+     "item": "C367",
+     "state": "not_reached"
+    },
+    {
+     "item": "C368",
+     "state": "not_reached"
+    },
+    {
+     "item": "C369",
+     "state": "not_reached"
+    },
+    {
+     "item": "C374",
+     "state": "examined"
+    },
+    {
+     "item": "C375",
+     "state": "examined"
+    },
+    {
+     "item": "C376",
+     "state": "examined"
+    },
+    {
+     "item": "C377",
+     "state": "not_reached"
+    },
+    {
+     "item": "C378",
+     "state": "not_reached"
+    },
+    {
+     "item": "C379",
+     "state": "not_reached"
+    },
+    {
+     "item": "C380",
+     "state": "not_reached"
+    },
+    {
+     "item": "C386",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "dev/audit/rounds/round13/D5/s9/LEDGER.tsv, text_ledger.py check --plant exit 0 (unrowed=0, orphan=0, malformed=0, plant_refused=1). 3678 true, 159 false (6 of them the dead paths of the open D5-s9-01 in the brief), 196 unverifiable, 344 no-claim. 6240 code literals re-run, all stand. Redispatched items not_reached name files of other seats."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D5.M4",
+   "what": "196 units are rowed unverifiable: they rest on past events, measurements, or Home Assistant, GitHub, CPython and scipy behaviour that the repository does not hold."
+  },
+  {
+   "step": "D5.M4",
+   "what": "A true row says that one to three code literals chosen beside the comment stand, not that every sentence of a long unit was executed. A blind second reading of 342 units found 4 more false ones, now rowed false, so about 1 in 100 of the rows marked true that were read once may still be wrong."
+  },
+  {
+   "step": "D5.M4",
+   "what": "C3 (restatement), C4 (history over half) and the undefined-term half of C5 were judged by one reading only, with no executed check; no finding rests on them. Issue numbers were not resolved, as the seat reads no GitHub."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D5-s9-01",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/entities.py: 63 of 2225 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "63 of the 2225 comment and docstring units of tests/entities.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 520: comment says the projection attribute reads horizon off the optimizer's own configuration; sensor.py:1617-1618 reads it from self._data() (the published payload); line 548: comment says the room list's two sensors exist only where a list is configured; the test covers three keys (562) and adds +3 (568). The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 63,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/entities.py:_OPTION_PAGES check",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/entities.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/entities.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/entities.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/semantic.py"
+   ]
+  },
+  {
+   "id": "D5-s9-02",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/stress.py: 18 of 281 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "18 of the 281 comment and docstring units of tests/stress.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 58: Says harness imports only stdlib and the pin (stress.py:81-83) precedes numpy; harness.py:40 imports heatpump_optimizer.thermal_model, which imports numpy (thermal_model.py:44), and stress.py:53 imports harness before the pin; line 964: Says both production call sites pass every argument by keyword, so the kwargs fallback fires; optimizer.py:5290-5292 passes power_matrix by keyword but optimizer.py:5320-5321 passes it positionally (as do :6010, zone_physics.py:682, thermal_model.py:3407), so args[2] is used there. Which two sites the comment means is not fixed by the packet. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 18,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/stress.py:_threads",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/stress.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/stress.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/stress.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/semantic.py"
+   ]
+  },
+  {
+   "id": "D5-s9-03",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/setup_check.py: 13 of 122 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "13 of the 122 comment and docstring units of tests/setup_check.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 640: claims 518 and 519 are a name-plate capacity; code maps 518/519 to CONF_SILENT_MODE_WINDOWS (modbus_prefill.py:241), night-mode hour/minute registers; line 1233: comment says exact AGREE_TOLERANCE boundary; lines 1238-1239 test only cand == base (10.0 vs 10.0), no AGREE_TOLERANCE value. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 13,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/setup_check.py:_device_first",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/setup_check.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/setup_check.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/setup_check.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/semantic.py"
+   ]
+  },
+  {
+   "id": "D5-s9-04",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/setup_outcomes.py: 10 of 101 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "10 of the 101 comment and docstring units of tests/setup_outcomes.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 2: Module docstring line 7 says the file uses generality_matrix houses(); setup_outcomes never calls M.houses() (only load_population at 2038/2084/2123; houses() appears in comments/docstrings at 2448, 2594); line 170: Comment cites coordinator.py:5416, 9074-9075 and 9514-9515 for the price_risk_lambda/comfort_weight/cycling_cost checks; coordinator.py has 8218 lines, 5416 and 9074+ do not hold those reads, and price_risk_lambda is read at :4001 (comfort_weight at :3158). The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 10,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/setup_outcomes.py:_v",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/setup_outcomes.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/setup_outcomes.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/setup_outcomes.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/semantic.py"
+   ]
+  },
+  {
+   "id": "D5-s9-05",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/ha_contract.py: 7 of 142 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "7 of the 142 comment and docstring units of tests/ha_contract.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 2: docstring L46-47 says --compare prints the unmodelled public names of every module the stub touches; _report_unmodelled (L4233-4244) prints only the hand-kept UNMODELLED dict of whole areas (L901), not a computed per-module name list; line 136: comment L139-141 says the container mounts this file and nothing else from tests/; nightly_ha.py L177-183 also mounts tests/hastub. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 7,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/ha_contract.py:UPSTREAM",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/ha_contract.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/ha_contract.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/ha_contract.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/semantic.py"
+   ]
+  },
+  {
+   "id": "D5-s9-06",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/plants.py: 5 of 111 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "5 of the 111 comment and docstring units of tests/plants.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 1: Docstring says nothing here patches a production module at import; import solve_state (plants.py:12) runs setattr on HeatPumpOptimizerCoordinator (solve_state.py:20-22); line 741: Default window 08:00-09:00 (plants.py:729) does not cover the cycle clock, which is T0 06:00 plus 1 and 31 min (350, 854, 864); no caller passes windows for the null arm. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 5,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/plants.py:_R9F13_NOW",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/plants.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/plants.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/plants.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/semantic.py"
+   ]
+  },
+  {
+   "id": "D5-s9-07",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/nightly_ha.py: 4 of 166 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "4 of the 166 comment and docstring units of tests/nightly_ha.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 463: Comment says BLOCKING_CALL is built FROM BLOCKING_AT_OURS; code (480) builds it from the shared string _BLOCKING_AT, not from the BLOCKING_AT_OURS object (479). Intent (no drift) holds; the named source does not; line 950: Docstring (951-955) says the fallback is json.dumps over the payload alone; code (967) wraps the payload as {\"data\": payload}. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 4,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/nightly_ha.py:_BLOCKING_AT",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/nightly_ha.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/nightly_ha.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/nightly_ha.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/semantic.py"
+   ]
+  },
+  {
+   "id": "D5-s9-08",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/nightly_status.py: 4 of 39 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "4 of the 39 comment and docstring units of tests/nightly_status.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 2: docstring (line 120-121) says --run refuses a run whose event is not schedule; code (712) refuses only events outside {schedule, workflow_dispatch}, so a workflow_dispatch run is accepted; line 170: comment says a scheduled run of this workflow (nightly.yml) skips fast, browser, typing, closure-scope by design; those jobs are defined in .github/workflows/tests.yml (189, 595, 777, 2011), not in nightly.yml, whose job keys are the ones listed. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 4,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/nightly_status.py:API",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/nightly_status.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/nightly_status.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/nightly_status.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py"
+   ]
+  },
+  {
+   "id": "D5-s9-09",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "ledger.py: 3 of 105 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "3 of the 105 comment and docstring units of custom_components/heatpump_optimizer/ledger.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 50: The module defines savings_plan, savings_stored, savings_comfort, two wood-free lines and a savings_fuel_ prefix, not two savings_ lines; line 277: Says each price source answers None for what it does not know; spots (ledger.py:280, coordinator.py:4782) returns list[float] and never None, unknown starts are a shorter leading run. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components/heatpump_optimizer/ledger.py:BILLED_LINES",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb custom_components/heatpump_optimizer/ledger.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for custom_components/heatpump_optimizer/ledger.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "custom_components/heatpump_optimizer/ledger.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py"
+   ]
+  },
+  {
+   "id": "D5-s9-10",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/lane_skip.py: 3 of 31 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "3 of the 31 comment and docstring units of tests/lane_skip.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 91: comment says tests/closures.json records no script reading a roster or delivery row; closures.json lists dev/programme/rosters/wave-r10-groups.json under a script (line 3904) and critical-path.json, wave-r9-groups.json under tests/entities.py (4895-4896); coverage is in RECORD_INERT_LANES (lane_skip.py:101) and also CLOSURE_LANES; line 188: comment says the fallback is for forged plans only; the select-refused path in _decide_cmd (lines 265-268) sets run to [] so the selectable_scripts() fallback is reached in a real run. The rows `false` of LEDGER.tsv list every one with its code literal. Executed: read_state on a state file holding the JSON list `[]` raises AttributeError where its docstring promises None (semantic.py).",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/lane_skip.py:RECORD_INERT_LANES",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/lane_skip.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/lane_skip.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/lane_skip.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/semantic.py"
+   ]
+  },
+  {
+   "id": "D5-s9-11",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/profiles.py: 3 of 16 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "3 of the 16 comment and docstring units of tests/profiles.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 17: Comment says sharp peaks at 07-09 and 17-20; code has the morning peak at 07-10 (line 21) and the evening peak from 16 (line 23); line 51: Says every other curve has cheap:dear ratio 0.12-0.25; winter_moderate (69,71) is 0.95/1.85 = 0.51 and flat (74) is 1.0. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 3,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/profiles.py:prices",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/profiles.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/profiles.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/profiles.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/semantic.py"
+   ]
+  },
+  {
+   "id": "D5-s9-12",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/open_meteo.py: 2 of 57 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "2 of the 57 comment and docstring units of tests/open_meteo.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 58: stub docstring says the client only stores the hass reference; async_refresh also passes it to async_get_clientsession (open_meteo.py:340); line 78: docstring says drift imports nothing from the package; drift.py:26 imports from .const. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/open_meteo.py:HomeAssistant",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/open_meteo.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/open_meteo.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/open_meteo.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/semantic.py"
+   ]
+  },
+  {
+   "id": "D5-s9-13",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/wood_advisor.py: 2 of 27 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "2 of the 27 comment and docstring units of tests/wood_advisor.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 129: Comment (129-131) says COP folds to 0.0 through wood_fuel's own _force_float; no such symbol exists in the repo (grep). raw_heat_prices (heat_price.py:188) returns None for COP <= 0; line 657: Comment (657-659) says derated at the step's space draw alone; space_heat_cops passes dhw_power_schedule as other_draws and _heat_cops adds it to the level wherever space draw > 0 (heat_price.py:146), so the derate uses the combined level. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 2,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/wood_advisor.py:cheaper_hour_count check",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/wood_advisor.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/wood_advisor.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/wood_advisor.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/semantic.py"
+   ]
+  },
+  {
+   "id": "D5-s9-14",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "learner_progress.py: 1 of 31 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of the 31 comment and docstring units of custom_components/heatpump_optimizer/learner_progress.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 65: Docstring says LearnerInputs is passed in by the coordinator; it is built only inside learner_progress_view (lines 284, 322, 327, 334), and coordinator.py:5437 passes raw counts/freezes, never LearnerInputs. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components/heatpump_optimizer/learner_progress.py:LearnerInputs",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb custom_components/heatpump_optimizer/learner_progress.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for custom_components/heatpump_optimizer/learner_progress.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "custom_components/heatpump_optimizer/learner_progress.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py"
+   ]
+  },
+  {
+   "id": "D5-s9-15",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "learning_freeze.py: 1 of 49 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of the 49 comment and docstring units of custom_components/heatpump_optimizer/learning_freeze.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 178: Says _unpumped holds the two space-pump reasons for every other kind; _unpumped (learning_freeze.py:206-208) returns them only for _PUMPED_KINDS (plus STORE when mixed), and the additive entries (179-180) refuse only DELIVERED_RATIO. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components/heatpump_optimizer/learning_freeze.py:reason",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb custom_components/heatpump_optimizer/learning_freeze.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for custom_components/heatpump_optimizer/learning_freeze.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "custom_components/heatpump_optimizer/learning_freeze.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py"
+   ]
+  },
+  {
+   "id": "D5-s9-16",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "legionella.py: 1 of 102 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of the 102 comment and docstring units of custom_components/heatpump_optimizer/legionella.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 1: The guard raises unreachable, unverified, overdue, mode_blocked and switch-lost notices: more than three. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components/heatpump_optimizer/legionella.py:_LOGGER",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb custom_components/heatpump_optimizer/legionella.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for custom_components/heatpump_optimizer/legionella.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "custom_components/heatpump_optimizer/legionella.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py"
+   ]
+  },
+  {
+   "id": "D5-s9-17",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/ha_floor.py: 1 of 42 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of the 42 comment and docstring units of tests/ha_floor.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 260: docstring says a chain one deeper (z.C.n) is kind X; code at 368-369 emits kind Y for len(rest)==2, and Y is not in the docstring. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/ha_floor.py:floor_reach",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/ha_floor.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/ha_floor.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/ha_floor.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py"
+   ]
+  },
+  {
+   "id": "D5-s9-18",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/harness.py: 1 of 100 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of the 100 comment and docstring units of tests/harness.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 48: comment says paths are read relative to the working directory; code joins _ROOT, which line 27 anchors to the file tree, not the cwd. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/harness.py:SHIPPED_LANGS",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/harness.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/harness.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/harness.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py"
+   ]
+  },
+  {
+   "id": "D5-s9-19",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/harness_headers.py: 1 of 35 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of the 35 comment and docstring units of tests/harness_headers.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 1168: comment (1168-1172) says run.sh exports PYTHONPATH=$PWD/tests/hastub and nothing else; tests/run.sh:103 exports $PWD/tests:$PWD/tests/hastub:${PYTHONPATH:-}, so the tests/ insert is present. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/harness_headers.py:check_repo_roots",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/harness_headers.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/harness_headers.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/harness_headers.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py"
+   ]
+  },
+  {
+   "id": "D5-s9-20",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "hastub/components/ai_task.py: 1 of 2 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of the 2 comment and docstring units of tests/hastub/homeassistant/components/ai_task.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 43: docstring (43-46) says the returned list records each accepted call; code appends every call at line 52 before the entity-id and feature checks at 54-59 raise ServiceValidationError, so calls those checks reject are recorded. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/hastub/homeassistant/components/ai_task.py:_handler",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/hastub/homeassistant/components/ai_task.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/hastub/homeassistant/components/ai_task.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/hastub/homeassistant/components/ai_task.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py"
+   ]
+  },
+  {
+   "id": "D5-s9-21",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "hastub/components/sensor.py: 1 of 8 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of the 8 comment and docstring units of tests/hastub/homeassistant/components/sensor.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 103: docstring says the transcription is from HA 2025.2.0, 'the floor hacs.json declares'; hacs.json:3 declares 2025.6.0. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/hastub/homeassistant/components/sensor.py:state",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/hastub/homeassistant/components/sensor.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/hastub/homeassistant/components/sensor.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/hastub/homeassistant/components/sensor.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/semantic.py"
+   ]
+  },
+  {
+   "id": "D5-s9-22",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "hastub/helpers/entity.py: 1 of 8 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of the 8 comment and docstring units of tests/hastub/homeassistant/helpers/entity.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 16: docstring says entity_category is 'the one member that is modelled here'; Entity also defines hass (:28), async_added_to_hass, async_on_remove and async_write_ha_state (:54). The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/hastub/homeassistant/helpers/entity.py:Entity",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/hastub/homeassistant/helpers/entity.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/hastub/homeassistant/helpers/entity.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/hastub/homeassistant/helpers/entity.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py"
+   ]
+  },
+  {
+   "id": "D5-s9-23",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "hastub/util/dt.py: 1 of 7 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of the 7 comment and docstring units of tests/hastub/homeassistant/util/dt.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 73: comment says that under the default identity-timezone stub both clocks are naive; now() returns aware (dt.py:60, DEFAULT_TIME_ZONE is timezone.utc at dt.py:29) and utcnow() returns aware (dt.py:69). The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/hastub/homeassistant/util/dt.py:as_utc",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/hastub/homeassistant/util/dt.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/hastub/homeassistant/util/dt.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/hastub/homeassistant/util/dt.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/semantic.py"
+   ]
+  },
+  {
+   "id": "D5-s9-24",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/layout.py: 1 of 39 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of the 39 comment and docstring units of tests/layout.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 523: docstring says a two-commit repo per case; code makes one repo for all cases (layout.py:589) with one commit \"base\" (597) and each case stages its change on the index (600-609), no second commit. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/layout.py:guard_self_test",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/layout.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/layout.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/layout.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py"
+   ]
+  },
+  {
+   "id": "D5-s9-25",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/optimality.py: 1 of 54 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of the 54 comment and docstring units of tests/optimality.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 297: comment (line ~340s) says the bound is half the 1.687% gap, 0.84%; the check at line 399 uses 1.0 - 0.0103, i.e. 1.03%. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/optimality.py:_r7",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/optimality.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/optimality.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/optimality.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py"
+   ]
+  },
+  {
+   "id": "D5-s9-26",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/physics_metamorphic.py: 1 of 26 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of the 26 comment and docstring units of tests/physics_metamorphic.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 1: Docstring line 19 says pre-existing flat-price defects are marked strict xfail; no xfail marker exists in the file (grep: only line 19), and the flat-price checks at 554-636 are plain rec.check calls. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/physics_metamorphic.py:_UTC",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/physics_metamorphic.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/physics_metamorphic.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/physics_metamorphic.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py"
+   ]
+  },
+  {
+   "id": "D5-s9-27",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/solar_alignment.py: 1 of 18 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of the 18 comment and docstring units of tests/solar_alignment.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 82: Comment says hourly forecast starts at the current hour; code (86) builds each datetime from midnight (78), i.e. from 00:00 of the day. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/solar_alignment.py:make_coordinator",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/solar_alignment.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/solar_alignment.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/solar_alignment.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py"
+   ]
+  },
+  {
+   "id": "D5-s9-28",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/validate.py: 1 of 16 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of the 16 comment and docstring units of tests/validate.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 167: Comment (168) says reported rather than asserted on; lines 175-177 call issue() (plan chatters) when total_starts > N*DT, which asserts. The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/validate.py:run",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/validate.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/validate.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/validate.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py"
+   ]
+  },
+  {
+   "id": "D5-s9-29",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "tests/worker_deadlines.py: 1 of 48 comment units contradict the code (C1/C2)",
+   "severity": "low",
+   "claim": "1 of the 48 comment and docstring units of tests/worker_deadlines.py state something the code at the baseline contradicts, or name a symbol it does not have. Examples: line 774: Comment says replay and sensor advisor log timeouts at DEBUG; replay is wrapped by async_call_held (coordinator.py:2626) which calls log_held(...,True,...) at WARNING (log_latch.py:124). Only the sensor advisor logs DEBUG (coordinator.py:1572). The rows `false` of LEDGER.tsv list every one with its code literal.",
+   "mechanism": "The code under the comment changed, or the comment was wider than the code from the start, and no check reads the comment.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 1,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/worker_deadlines.py:run",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb tests/worker_deadlines.py (in memory, rewords the quoted claims of this file, as the fix would)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units of the file whose quoted claim stands while the code literal that contradicts it stands in the code-only text",
+   "phenomenon_property": "A comment states a fact (count, name, order, condition) the code beneath or beside it contradicts; owner criteria C1 and C2 of D5-criteria.md.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py, then the rows with verdict false for tests/worker_deadlines.py in dev/audit/rounds/round13/D5/s9/LEDGER.tsv",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "tests/worker_deadlines.py"
+   ],
+   "proposed_fix_scope": "Reword or delete each listed comment to what the code does; where the comment states the intended behaviour, decide which of the two is right first.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py"
+   ]
+  },
+  {
+   "id": "D5-s9-30",
+   "scope": "D5-s9",
+   "step": "D5.M4",
+   "title": "529 comment units in 25 files of the D5-s9 cells hold a sentence over 40 words (C5)",
+   "severity": "low",
+   "claim": "529 of the 4377 comment units of this seat hold a sentence of more than 40 words, which criterion C5 of D5-criteria.md refuses. It resembles D5-k3-128 and D5-k3-158, which name the class at tests/features.py and not these files.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "harness_path": "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+    "value": 529,
+    "unit": "units",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, Python 3.14 (cloud box B12)",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; contention does not move it",
+    "tolerance": "exact",
+    "load1": 0.58,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/entities.py:module comments, through tools/audit/text_ledger.py:units_of",
+   "perturbation": {
+    "change": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py --perturb-c5 (in memory, ends every sentence at 20 words)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "units whose longest sentence, split at . ! ?, blank lines and list items, has more than 40 words",
+   "phenomenon_property": "A comment sentence runs past 40 words (C5).",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py: RESULT long_units",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-comment-style",
+   "files": [
+    "custom_components/heatpump_optimizer/learning_freeze.py",
+    "custom_components/heatpump_optimizer/legionella.py",
+    "custom_components/heatpump_optimizer/legionella_notices.py",
+    "custom_components/heatpump_optimizer/lockstep.py",
+    "tests/entities.py",
+    "tests/ha_contract.py",
+    "tests/ha_floor.py",
+    "tests/harness.py",
+    "tests/harness_headers.py",
+    "tests/host_probe.py",
+    "tests/issue996_count.py",
+    "tests/lane_skip.py",
+    "tests/layout.py",
+    "tests/nightly_ha.py",
+    "tests/nightly_status.py",
+    "tests/open_meteo.py",
+    "tests/optimality.py",
+    "tests/plan_view.py",
+    "tests/plants.py",
+    "tests/stress.py",
+    "tests/throwaway_git.py",
+    "tests/typing_ruler.py",
+    "tests/validate.py",
+    "tests/wood_advisor.py",
+    "tests/worker_deadlines.py"
+   ],
+   "proposed_fix_scope": "Split the sentences when the comment is next touched; no check is asked for."
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Every anchor of a row marked true stands in the code-only text of its window",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+   "value": "6240 of 6240 literals"
+  },
+  {
+   "claim": "No unit is skipped and a planted comment is refused",
+   "command": "python3 tools/audit/text_ledger.py check --dim D5 dev/audit/rounds/round13/D5/s9/LEDGER.tsv --plant --seat D5-s9 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "value": "unrowed=0 orphan=0 malformed=0 plant_refused=1, exit 0"
+  },
+  {
+   "claim": "known open D5-s9-01 still reproduces",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+   "value": "6 units of tests/entities.py still name paths the tree does not hold"
+  },
+  {
+   "claim": "sensor.py defines _gaps, which the fixture comment at tests/entities.py:275 names",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+   "value": "row tests/entities.py#d7935a2b5e true"
+  },
+  {
+   "claim": "The pump switch of the anti-legionella guard is released, not driven, in observe mode, as its comment says",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+   "value": "row custom_components/heatpump_optimizer/legionella.py#7c0dd3bc16 true"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D5/s9/ledger_m4.py",
+  "dev/audit/rounds/round13/D5/s9/semantic.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "unknown",
+   "file": "tests/features.py",
+   "symbol": "module comment at line 12879",
+   "what": "The comment names `single_valve_rates`, which no file defines; tests/setup_outcomes.py:1647 names the same symbol in valve_store."
+  }
+ ]
+}

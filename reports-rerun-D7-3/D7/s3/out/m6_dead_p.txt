@@ -1,0 +1,11 @@
+RESULT modules=160 count
+RESULT dead_param=39 count
+RESULT dead_attr=43 count
+RESULT dead_field=24 count
+RESULT dead_field_by_string=49 count
+RESULT dead_const=13 count
+RESULT dead_constant_branch=0 count
+RESULT dead_after_jump=0 count
+RESULT thread_factor=1.000 ratio
+RESULT load1=6.84 load
+RESULT swapins=0 count

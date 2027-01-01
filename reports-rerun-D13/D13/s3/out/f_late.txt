@@ -1,0 +1,13 @@
+== late ==
+RESULT late_merges_whose_red_set_moves=81
+RESULT late_share_of_merges=0.228
+RESULT late_null_control_all_attempts_without_the_cut=1
+RESULT late_gate_reds_delivered=53
+RESULT late_gate_reds_perturbed_cut_at_the_merge=86
+RESULT late_share_cells=20
+RESULT late_share_min=0.0
+RESULT late_share_max=0.483
+RESULT late_share_drop_most_favourable=0.205
+RESULT api_failures=0
+RESULT cache_dir=/root/work/d13s3-cache
+RESULT baseline_sha=7dd68dd327fe3dbfb09f3bd0fe38910c58877697

@@ -1,0 +1,299 @@
+[
+ {
+  "id": "D2-s1-01",
+  "scope": "D2-s1",
+  "step": "D2.M1",
+  "title": "One-zone houses: the scalar step and its batch twin differ in the last bits",
+  "severity": "low",
+  "claim": "On a one-zone house a chain of simulate_step ends on other floats than simulate_trajectory_batch for the same schedule: 8735 compared values differ over 5 of the 7 parity inputs, where the documented contract is equality to the last bit.",
+  "mechanism": "with_zone_temperatures writes the house slab as house_temperatures' mass-weighted mean, (c*T)/c, which for a single zone is not T in floating point. The scalar chain feeds that value back into its next step; the batch carries the node itself and only reports the mean. Behind a valve the difference reaches room and buffer, at most 2.8e-13 K. The published walk of a one-zone combi store that also charges below steps the scalar way, the objective the batch way (540 values differ). Not a BLAS effect: step law, gain and einsum are equal bit for bit, and two-zone houses differ in 0 values. A schedule alone and inside a batch also agree exactly, so the solver's gradient is not touched.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub:tests python3 dev/audit/rounds/round13/D2/s1/synthetic_identities.py --part parity",
+   "harness_path": "dev/audit/rounds/round13/D2/s1/synthetic_identities.py",
+   "value": 8735,
+   "unit": "compared values differing (parity_one_zone_differing)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86-64, 4 vCPU cloud box, Python 3.14.7",
+   "cpu_or_wall": "count",
+   "contention_note": "other harnesses of this seat; a count, not a timing",
+   "tolerance": "any value above 0; the exact count follows rounding",
+   "load1": 1.24,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "zone_groups:house_temperatures",
+  "perturbation": {
+   "change": "--perturb exact: house_temperatures returns a one-zone house's own air and slab temperature instead of (c*T)/c (in memory)",
+   "expected_direction": "to_zero",
+   "observed_value": 0
+  },
+  "metric_definition": "Count of (case, track, step) temperatures where a simulate_step chain and simulate_trajectory_batch differ in any bit",
+  "phenomenon_property": "For every plant a schedule stepped one step at a time ends on the same floats as the same schedule run as a batch row; writing the house summary into a state never changes the node it summarises.",
+  "seam_rule": "grep -rn 'house_temperatures(\\|with_zone_temperatures(' custom_components/heatpump_optimizer --include=*.py",
+  "reproduction_steps": [
+   "Run the command: parity_one_zone_differing > 0, parity_two_zone_differing = 0",
+   "Add --perturb exact: every parity RESULT is 0"
+  ],
+  "proposed_fix_scope": "Return the single group's own temperature from house_temperatures when there is one group; add one-zone unvalved and valved cases to the scalar/batch bit-equality test.",
+  "files": [
+   "custom_components/heatpump_optimizer/zone_groups.py",
+   "custom_components/heatpump_optimizer/zone_physics.py"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D2/s1"
+ },
+ {
+  "id": "D2-s1-71",
+  "scope": "D2-s1",
+  "step": "D2.M1",
+  "title": "series_lift dumps capped second-source heat into the buffer tank and cuts or zeroes emitter delivery",
+  "severity": "high",
+  "claim": "When tank_c (clamped to lift_c) falls below the emitter return temperature in valve_store.series_lift with a capped second source, stores becomes negative, driving source heat into the buffer tank and reducing emitter delivery below the source-off delivery (to 0.0000 kW on 1z-floor).",
+  "mechanism": "In custom_components/heatpump_optimizer/valve_store.py:626-636, st = (t_cl - ret) / safe_sp * q goes negative whenever t_cl = min(tank_c, lift_c) < ret. After clipping sources to source.capacity_kw, line 636 computes stores = np.maximum(0.0, st + src) - src without clamping stores >= 0 or keeping delivery >= source-off. On 1z-floor (hold_temp_c=None, flow_set=39.21 C, ret=33.14 C, buf0=24.0 C, slab0=21.0 C, P=0), source=None delivers 3.0856 kW while SourceStep(5.0, None, 5.0) delivers 0.0000 kW with store=-5.0000 kW and heats the buffer +3.5902 K (24.0->27.5902 C) as the slab cools (21.0->20.9575 C). With cap=inf, src=37.3817 kW exceeds delivery (25.0603 kW), storing -12.3213 kW. On 1z-rad (buf0=28.0, cap=0.1), emitter delivery drops -85.75% (8.3516->1.1901 kW); on 2z valve_storage (buf0=28.0, cap=0.1), -70.68% (1.9600->0.5746 kW); on 35L buffer (buf0=22.0, cap=0.5), 0.3547->0.0000 kW. Direct series_lift call yields store=-1.0000 kW, src=1.0000 kW, sum=0.0000 kW.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s1-twin/h71_series_lift.py",
+   "harness_path": "dev/audit/rounds/round13/D2/s1-twin/h71_series_lift.py",
+   "value": 5.0,
+   "unit": "kW",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux-x86_64-4cpu",
+   "cpu_or_wall": "n/a",
+   "contention_note": "shared 4-cpu VM (ambient load1=2.26; physical deterministic metric, not timing)",
+   "tolerance": "±1e-3 kW",
+   "load1": 2.26,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.valve_store:series_lift",
+  "perturbation": {
+   "change": "raise buf0 from 24.0 C to 35.0 C (above ret=33.14 C) on 1z-floor with SourceStep(5.0, None, 5.0)",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "negative_store_kw = max(0, source_kw - emitter_kw) on 1z-floor (buf0=24.0 C, slab0=21.0 C, P=0, SourceStep(5.0, None, 5.0)) through valve_store.series_lift.",
+  "phenomenon_property": "A series-lift second source never draws negative heat from a cold buffer (store >= 0) to charge the buffer above its starting temperature and never cuts emitter delivery below the source-off delivery.",
+  "seam_rule": "rg -n \"series_lift|np\\.maximum\\(0\\.0, st \\+ src\\)\" custom_components/heatpump_optimizer/",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s1-twin/h71_series_lift.py from the export root.",
+   "Confirm RESULT series_lift_calls=87, RESULT negative_store_kw=5.0000 kW, RESULT floor_emit_off_kw=3.0856 kW, RESULT floor_emit_cap5_kw=0.0000 kW, RESULT negative_store_pert_buf35_kw=0.0000 kW."
+  ],
+  "proposed_fix_scope": "Clamp negative store draw to >= 0 (or model series bypass explicitly) and ensure capped second-source dispatch never delivers less emitter heat than source=None in valve_store.series_lift (lines 615-637).",
+  "files": [
+   "custom_components/heatpump_optimizer/valve_store.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-wrong-law",
+  "report_dir": "dev/audit/rounds/round13/D2/s1-twin"
+ },
+ {
+  "id": "D2-s1-72",
+  "scope": "D2-s1",
+  "step": "D2.M1",
+  "title": "optimizer._with_dhw_power uses static midpoint tank_c and omits outlet_bounded_kw for combi store_below_kw",
+  "severity": "medium",
+  "claim": "When dhw_charge_below > 0 on a combi store, optimizer._with_dhw_power precomputes store_below_kw at a static midpoint tank temperature without outlet_bounded_kw, diverging by +2.7951 K (+0.8106 kWh) in buffer temperature from ThermalModel.simulate_trajectory_with_dhw over a 96-step day.",
+  "mechanism": "In custom_components/heatpump_optimizer/optimizer.py:1705-1714, _with_dhw_power evaluates charge_below_kw(p, dhw_heat_kw(p, model.marginal_cop(..., tank_c, h), tank_c, ...)) at fixed tank_c = 0.5 * (p.dhw_store.store_temp_for_tap(p.dhw_min_temp) + p.dhw_max_temp) and does not apply outlet_bounded_kw. In contrast, ThermalModel.simulate_trajectory_with_dhw evaluates charge_below_kw using live state.dhw_temperature after outlet_bounded_kw. On a 96-step combi-uniform day (dhw_charge_below=0.7, 250L/250L, pump_max_outlet_c=60.0 C, dhw0=58.0 C, buf0=35.0 C), max buffer gap is +2.7951 K (+0.8106 kWh) at step 64 (batch=25.658 C vs with_dhw=22.863 C, live dhw=59.559 C) and max room gap is 0.4717 K. On an 8-step charge sweep, gaps flip sign from -1.8752 K (dhw0=35.0 C) to +3.2158 K (dhw0=58.0 C) and +4.3290 K (dhw0=59.5 C).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s1-twin/h72_combi_store_below.py",
+   "harness_path": "dev/audit/rounds/round13/D2/s1-twin/h72_combi_store_below.py",
+   "value": 2.7951,
+   "unit": "K",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux-x86_64-4cpu",
+   "cpu_or_wall": "n/a",
+   "contention_note": "shared 4-cpu VM (ambient load1=2.32; physical deterministic metric, not timing)",
+   "tolerance": "±1e-3 K",
+   "load1": 2.32,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.optimizer:_with_dhw_power",
+  "perturbation": {
+   "change": "set dhw_charge_below from COMBI_CHARGE_BELOW_UNIFORM (0.7) to 0.0",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "max_buffer_gap_k = max(|batch_buffer - with_dhw_buffer|) over 96 steps comparing optimizer._with_dhw_power + simulate_trajectory_batch against simulate_trajectory_with_dhw.",
+  "phenomenon_property": "The batch rollout of a combi store with dhw_charge_below > 0 applies the same live tank temperature and outlet_bounded_kw cap to store_below_kw as simulate_trajectory_with_dhw.",
+  "seam_rule": "rg -n \"store_below_kw|charge_below_kw|def _with_dhw_power\" custom_components/heatpump_optimizer/",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s1-twin/h72_combi_store_below.py from the export root.",
+   "Confirm RESULT with_dhw_power_calls=5, RESULT max_buffer_gap_k=2.7951 K, RESULT buffer_gap_kwh=0.8106 kWh, RESULT max_room_gap_k=0.4717 K, RESULT pert_below0_buffer_gap_k=0.0000 K."
+  ],
+  "proposed_fix_scope": "Feed the simulated DHW trajectory (with outlet_bounded_kw) into _with_dhw_power's store_below_kw computation in optimizer.py:1697-1715 so batch and sequential combi rollouts agree.",
+  "files": [
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-wrong-law",
+  "report_dir": "dev/audit/rounds/round13/D2/s1-twin"
+ },
+ {
+  "id": "D2-s1-73",
+  "scope": "D2-s1",
+  "step": "D2.M1",
+  "title": "Switch-back cycle after DHW run freezes floor-return-sensed slab across all 15 layout x combi_tank cells",
+  "severity": "medium",
+  "claim": "On the DHW->heat switch-back cycle with a valid floor_return reading (27.0 C), HeatPumpOptimizerCoordinator._update_current_state leaves slab_temperature unchanged (delta = 0.0000 K) in all 15/15 (layout x combi_tank) cells because slab_seed.seed checks prior DHW signals while slab_seed.judge checks new heat signals.",
+  "mechanism": "In custom_components/heatpump_optimizer/coordinator.py:4276, slab_seed.seed runs before self._pump_signals is updated at line 4369, so it evaluates prior DHW mode and refuses floor_return=27.0 C. At line 4425, slab_seed.judge evaluates the newly read heat mode and returns slab_sensed=True. Line 4433 therefore passes slab_unsensed=False to async_learn, so _propagated_slab skips slab_temperature. Neither the return sensor nor the thermal model updates slab_temperature for the entire switch-back cycle across all 5 layouts x 3 combi_tank presets (no_valve 22.8826->22.8826 C; all 4 valved layouts 23.1718->23.1718 C). Making floor_return unavailable on t1 flips slab_sensed=False and lets the model update slab_temperature by +0.0065 K (no_valve) and +0.3353 K (valved).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s1-twin/h73_switchback_slab.py",
+   "harness_path": "dev/audit/rounds/round13/D2/s1-twin/h73_switchback_slab.py",
+   "value": 0.0,
+   "unit": "K",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux-x86_64-4cpu",
+   "cpu_or_wall": "n/a",
+   "contention_note": "shared 4-cpu VM (ambient load1=2.37; physical deterministic metric, not timing)",
+   "tolerance": "exact (1e-9 K)",
+   "load1": 2.37,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._update_current_state",
+  "perturbation": {
+   "change": "set sensor.floor_return from '27.0' to 'unavailable' on switch-back cycle t1 (with sensor.power='3.0' kW)",
+   "expected_direction": "up",
+   "observed_value": 0.0065
+  },
+  "metric_definition": "max_abs_delta_fr27_k = max(|slab_t1 - slab_t0|) on switch-back cycle t1 (DHW->heat, floor_return=27.0 C, power=3.0 kW) across all 15 (layout x combi_tank) cells.",
+  "phenomenon_property": "On any cycle where slab_seed.judge declares slab_sensed=True, slab_seed.seed must have applied that same decision (or slab_unsensed must reflect whether seed actually ran) so the slab never freezes.",
+  "seam_rule": "rg -n \"slab_seed\\.(seed|judge)\" custom_components/heatpump_optimizer/",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s1-twin/h73_switchback_slab.py from the export root.",
+   "Confirm RESULT update_current_state_calls=64, RESULT frozen_cells=15, RESULT max_abs_delta_fr27_k=0.0000 K, RESULT min_pert_abs_delta_k=0.0065 K, RESULT max_pert_abs_delta_k=0.3353 K."
+  ],
+  "proposed_fix_scope": "Align slab_seed.seed and slab_seed.judge on the same cycle's pump signals (or pass slab_unsensed = not seeded) in coordinator.py:4276,4425-4433.",
+  "files": [
+   "custom_components/heatpump_optimizer/coordinator.py",
+   "custom_components/heatpump_optimizer/slab_seed.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-order-coupling",
+  "report_dir": "dev/audit/rounds/round13/D2/s1-twin"
+ },
+ {
+  "id": "D2-s1-74",
+  "scope": "D2-s1",
+  "step": "D2.M1",
+  "title": "Undated DHW->heat transition in ModeDwell.observe attributes 100% of switch-back interval to space heat",
+  "severity": "medium",
+  "claim": "When a DHW->heat switch-back arrives with mode_changed_at=None, ModeDwell.observe anchors the new heat segment at the previous read timestamp (seen), causing 100% of the interval's draw (3.0000 kW) to be attributed to space heat across all 5 layouts even when the DHW tank rose +2.0 K and the plan asked (0.0, 2.0).",
+  "mechanism": "In custom_components/heatpump_optimizer/heat_energy.py:222, ModeDwell.observe appends Segment(changed_at if changed_at is not None and moved else seen, duty). On an undated DHW->heat transition (changed_at=None, e.g. when mode_state has no last_changed or mode_source!=live), starting the new heat segment at seen assigns the full 15-minute window to space: split=(0.250, 0.000, True) and attributed_space_kw=3.0000 kW on all 5 layouts. Anchoring the same transition at t1 yields split=(0.000, 0.250, True) and 0.0000 kW. On no_valve, this produces +0.3603 K phantom slab warming in one cycle (22.8826->23.1293 C vs 22.8826->22.7690 C); on valved layouts the 42 C buffer masks the single-step slab delta while ModeDwell still misattributes 3.0000 kW to space.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s1-twin/h74_undated_switchback.py",
+   "harness_path": "dev/audit/rounds/round13/D2/s1-twin/h74_undated_switchback.py",
+   "value": 3.0,
+   "unit": "kW",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux-x86_64-4cpu",
+   "cpu_or_wall": "n/a",
+   "contention_note": "shared 4-cpu VM (ambient load1=2.37; physical deterministic metric, not timing)",
+   "tolerance": "±1e-3 kW",
+   "load1": 2.37,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.heat_energy:ModeDwell.observe",
+  "perturbation": {
+   "change": "provide mode_changed_at = t1 on the DHW->heat transition instead of None",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "attributed_space_kw = min attributed space draw (kW) across all 5 layouts on an undated DHW->heat switch-back (power=3.0 kW, plan=(0.0, 2.0), DHW +2.0 K, floor_return=unavailable).",
+  "phenomenon_property": "An undated DHW->heat transition does not retrospectively assign the whole prior interval to space heat when the start-of-interval mode was DHW and the DHW tank rose.",
+  "seam_rule": "rg -n \"def observe\\(|else seen, duty\" custom_components/heatpump_optimizer/heat_energy.py",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s1-twin/h74_undated_switchback.py from the export root.",
+   "Confirm RESULT mode_dwell_observe_calls=20, RESULT attributed_space_kw=3.0000 kW, RESULT pert_t1_attributed_space_kw=0.0000 kW, RESULT no_valve_phantom_slab_k=0.3603 K."
+  ],
+  "proposed_fix_scope": "In ModeDwell.observe (heat_energy.py:222), anchor an undated transition conservatively (e.g. mark the interval UNSEEN or anchor at 'at' when leaving DHW for SPACE) so DHW energy is not attributed to space heat.",
+  "files": [
+   "custom_components/heatpump_optimizer/heat_energy.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-wrong-law",
+  "report_dir": "dev/audit/rounds/round13/D2/s1-twin"
+ },
+ {
+  "id": "D2-s1-75",
+  "scope": "D2-s1",
+  "step": "D2.M1",
+  "title": "Unobserved mode with (0.0, 0.0) plan bypasses unplanned_charge and attributes 100% of DHW charge to slab",
+  "severity": "medium",
+  "claim": "On an unobserved interval with plan_split=(0.0, 0.0) and a +2.0 K DHW tank rise (> UNPLANNED_CHARGE_RISE_K), heat_energy.unplanned_charge returns False and draw_range.space_share returns 1.0, attributing 3.0000 kW (100%) to space/slab across all 15 (layout x combi_tank) cells.",
+  "mechanism": "In custom_components/heatpump_optimizer/heat_energy.py:365, unplanned_charge requires `not a.observed and a.dhw <= 0.0 < a.space and tank_rise_k > unplanned_charge_rise_k(...)`. When the plan asked (0.0, 0.0), `0.0 < a.space` is False so unplanned_charge returns False and slab_space_split returns SlabSplit(space=0.0, dhw=0.0, served=True). In custom_components/heatpump_optimizer/draw_range.py:796, space_share(0.0, 0.0) returns 1.0 because `total <= 1e-6`, sending 3.0000 kW (100% of drawn power) into the space/slab model across all 15/15 (layout x combi_tank) cells. Changing plan_split to (1e-3, 0.0) flips unplanned_charge to True and drops space_draw_kw to 0.0000 kW.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s1-twin/h75_zero_plan_unplanned_charge.py",
+   "harness_path": "dev/audit/rounds/round13/D2/s1-twin/h75_zero_plan_unplanned_charge.py",
+   "value": 3.0,
+   "unit": "kW",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux-x86_64-4cpu",
+   "cpu_or_wall": "n/a",
+   "contention_note": "shared 4-cpu VM (ambient load1=2.37; physical deterministic metric, not timing)",
+   "tolerance": "±1e-3 kW",
+   "load1": 2.37,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.heat_energy:unplanned_charge",
+  "perturbation": {
+   "change": "change plan_split from (0.0, 0.0) to (1e-3, 0.0) with mode_observed=False and +2.0 K DHW rise",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "space_draw_kw = min attributed space draw (kW) across all 15 (layout x combi_tank) cells for mode_observed=False, plan_split=(0.0, 0.0), DHW rise +2.0 K, drawn_kw=3.0 kW.",
+  "phenomenon_property": "When mode is unobserved, no DHW charge was planned, and the DHW tank rose past unplanned_charge_rise_k, the interval is flagged as an unplanned DHW charge (0.0 kW to space/slab) even when plan_split=(0.0, 0.0).",
+  "seam_rule": "rg -n \"def unplanned_charge|def space_share\" custom_components/heatpump_optimizer/",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s1-twin/h75_zero_plan_unplanned_charge.py from the export root.",
+   "Confirm RESULT unplanned_charge_calls=60, RESULT space_share_calls=15, RESULT affected_cells=15, RESULT space_draw_kw=3.0000 kW, RESULT pert_space_draw_kw=0.0000 kW."
+  ],
+  "proposed_fix_scope": "Relax heat_energy.unplanned_charge (line 365) from `a.dhw <= 0.0 < a.space` to `a.dhw <= 0.0` (consistent with space_share(0.0, 0.0) treating a zero plan as space), or avoid defaulting space_share(0.0, 0.0) to 1.0 during a tank rise.",
+  "files": [
+   "custom_components/heatpump_optimizer/heat_energy.py",
+   "custom_components/heatpump_optimizer/draw_range.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-wrong-law",
+  "report_dir": "dev/audit/rounds/round13/D2/s1-twin"
+ },
+ {
+  "id": "D2-s1-76",
+  "scope": "D2-s1",
+  "step": "D2.M1",
+  "title": "Joined two-tank coupling lets buffer end below wood under draw and cools buffer when pump turns on",
+  "severity": "medium",
+  "claim": "Under valve_store.coupling_flux_kw and two_tank_rates, a joined 35L/500L plant with default phi=None under draw (P=1.0 kW, buf0=55.0 C, wood0=25.0 C) finishes with buffer 0.8278 K below the wood tank (24.5316 vs 25.3594 C), contradicting coupling_flux_kw's docstring guarantee, and adding pump power cools the buffer store (-25.2531 K on 35L/500L P=0->1 kW; -8.2838 K on 500L/500L P=0->3 kW) even with zero emitter draw.",
+  "mechanism": "In custom_components/heatpump_optimizer/valve_store.py:105-112, coupling_flux_kw bounds q_x <= C_eq * (buf_c - wood_c) / dt_hours while two_tank_rates (lines 817-818) subtracts q_x from the buffer and adds q_x to the wood tank alongside emitter draw and pump heat. The bound ignores emitter draw, so on 35L/500L (default phi=c_w/(c_buf+c_w)), P=1.0 kW, buf0=55.0 C, wood0=25.0 C, buf1=24.5316 C ends 0.8278 K below wood1=25.3594 C, contradicting line 103 ('So the buffer never ends below the wood tank'). Furthermore, because q_x scales with pump_heat_kw and outlet lead (buf_c + offset - wood_c), turning the pump on with zero emitter draw cools the buffer store: 35L/500L P=0->1 kW drops buf1 from 55.0000 to 29.7469 C (-25.2531 K), and 500L/500L (default phi=0.5) P=0->3 kW drops buf1 from 59.9348 to 51.6510 C (-8.2838 K). Note: total two-tank enthalpy IS strictly monotone in pump power (500L/500L P=0: 799.2574 kWh -> P=3: 801.4516 kWh, dE=+2.1941 kWh); the violation is on the individual buffer store temperature monotonicity and the no-overshoot bound.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s1-twin/h76_coupled_two_tank.py",
+   "harness_path": "dev/audit/rounds/round13/D2/s1-twin/h76_coupled_two_tank.py",
+   "value": 0.8278,
+   "unit": "K",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "linux-x86_64-4cpu",
+   "cpu_or_wall": "n/a",
+   "contention_note": "shared 4-cpu VM (ambient load1=2.37; physical deterministic metric, not timing)",
+   "tolerance": "±1e-3 K",
+   "load1": 2.37,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.valve_store:coupling_flux_kw",
+  "perturbation": {
+   "change": "set tank_coupling from 'joined' to 'separate' on the same 35L/500L and 500L/500L states",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "wood_minus_buf_overshoot_k = max(0, wood1 - buf1) on joined 35L/500L two-tank step (default phi=None, P=1.0 kW, buf0=55.0 C, wood0=25.0 C, dt=0.25 h).",
+  "phenomenon_property": "Joined two-tank coupling never drives the buffer below the wood tank in one step (including under emitter draw), and D2.M1 should state explicitly whether power-monotone applies to combined enthalpy rather than buffer temperature when tanks mix.",
+  "seam_rule": "rg -n \"def coupling_flux_kw|def two_tank_rates\" custom_components/heatpump_optimizer/",
+  "reproduction_steps": [
+   "Run PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s1-twin/h76_coupled_two_tank.py from the export root.",
+   "Confirm RESULT coupling_flux_calls=111, RESULT wood_minus_buf_overshoot_k=0.8278 K, RESULT pert_sep_overshoot_k=0.0000 K, RESULT buf_drop_35l_p1_k=25.2531 K, RESULT buf_drop_500l_p3_k=8.2838 K, RESULT enthalpy_delta_500l_kwh=2.1941 kWh."
+  ],
+  "proposed_fix_scope": "Include net buffer/wood step heat rates (emitter draw, pump heat, losses) in coupling_flux_kw's equalisation bound (valve_store.py:108) or solve the linear mixing step implicitly so buf1 >= wood1 whenever buf0 >= wood0; document/verify whether per-store power-monotone is intended for joined mixing tanks.",
+  "files": [
+   "custom_components/heatpump_optimizer/valve_store.py"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "N-wrong-law",
+  "report_dir": "dev/audit/rounds/round13/D2/s1-twin"
+ }
+]

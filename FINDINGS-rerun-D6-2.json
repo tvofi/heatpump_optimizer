@@ -1,0 +1,361 @@
+[
+ {
+  "id": "D6-s3-01",
+  "scope": "D6-s3",
+  "step": "D6.M2",
+  "title": "en.json: 28 sentences say something the code, when driven, does not do",
+  "severity": "low",
+  "claim": "28 distinct sentences of en.json (38 ledger rows with repeats) state a condition, scope, count or place that production contradicts on a reachable state.",
+  "mechanism": "The text was not changed with the rule it describes, or states the common case as the only one.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/ui_claims.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s3/ui_claims.py",
+   "value": 28,
+   "unit": "sentences",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud box B3, 4 cores, Linux",
+   "cpu_or_wall": "count",
+   "contention_note": "count, contention-immune",
+   "tolerance": "exact",
+   "load1": 0.29,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.room_source:refusal (and the symbol named on each FALSE line)",
+  "perturbation": {
+   "change": "In memory (--perturb): room_source.refusal accepts any probe, and prices_from_entity_attributes stops reporting a published series as absent",
+   "expected_direction": "down",
+   "observed_value": 26
+  },
+  "metric_definition": "distinct sentences of en.json whose stated fact differs from what the named production symbol delivers",
+  "phenomenon_property": "A user-visible or reader-facing sentence states a fact that the code deciding it does not deliver",
+  "seam_rule": "grep -P '\\tfalse\\t' dev/audit/rounds/round13/D6/s3/LEDGER.tsv | grep '^custom_components/heatpump_optimizer/translations/en.json#'",
+  "reproduction_steps": [
+   "\"Choose at least one sensor or switch for this room heat source\" -- [room_source:refusal] stove with a power sensor chosen: {'room_source_a_kind': 'room_source_needs_input'}; with a surface sensor: {}",
+   "\"After each scheduled optimization, price one what-if tile\" -- [price_tiles:take] 8 of 12 half-hourly optimizations priced a tile",
+   "\"Frozen: saved mode cannot be modelled on this layout while the switch is on and the source\" -- [hybrid_source:_freeze_reason] the same text while availability is ['manual', 'stale', 'unknown']",
+   "\"heavy floors are counted under slab_thermal_mass instead\" -- [presets:derive] one-zone radiator house, 100 m2: {'timber_slab': (7.5, 0.2), 'masonry': (12.5, 0.2)} kWh/K as (house, slab)",
+   "\"Same grammar as the ordinary windows.\" -- [thermal_model:_holiday_dhw_windows] ordinary field Mon [(6.0, 8.5)] Sun [(8.0, 9.5)]; holiday field [(6.0, 9.5)] on every day",
+   "\"Home Assistant sends the text shown here and the description you type to the AI Task entit\" -- [assistant:_sanitize_reason] 599 characters typed, 200 sent",
+   "\"unless the buffer is a combi tank whose hot water probe reads\" -- [tank_memory:tank_levels] combi store, hot-water probe 50 C, no buffer probe: heat-pump side [None, None]",
+   "\"a fire earns no credit unless a combi tank's hot water probe reads\" -- [tank_memory:tank_levels] combi store, hot-water probe 50 C, no buffer probe: heat-pump side [None, None]",
+   "\"a power switch plus a setpoint and no frequency entity counts as on/off, anything else as \" -- [thermal_model:duty_cycle_realizable] power switch with no set-point: modulating=False; nothing mapped: modulating=True",
+   "\"its hottest water is then {value} each time\" -- [setup_check:outlet_limit] raised with 55.0 C though 8 of 12 runs ended at 45 C",
+   "\"One sensor is chosen for two different waters\" -- [setup_check:same_sensor] raised for roles [('indoor', 'outdoor')]: room air and outdoor air",
+   "\"only while that schedule has a day set\" -- [modbus_prefill:infer] day bits 0xfe; register 1 (no day bit) suggests '06:00-08:00', register 0 None",
+   "\"not from a reading of your unit - so check them.\" -- [modbus_prefill:infer] entity reads 48.0 / 52.0, suggestion [48.0, 52.0]",
+   "\"under House and heating system, to modulating\" -- [config_flow:_MENU_NODES] no page among 40 menu nodes, and no label, has that name",
+   "\"the price entity publishes no today/tomorrow series.\" -- [price_model:prices_from_entity_attributes] raw_today published with one implausible row: Price entity published no today/tomorrow series",
+   "\"the comfort floor rises by exactly that expected error\" -- [coordinator:_confidence_margins] expected error 0.6 C, trust 0.5, floor rise 0.300 C",
+   "\"Configured: the measured maximum agrees with it\" -- [draw_range:solve_band] configured 4 kW; reason by measured maximum: {3.0: 'measured_below_configured', 4.0: 'not_below_configured', 8.0: 'not_below_configured'}",
+   "\"The write is retried on every update\" -- [disinfection:DisinfectionSwitch.turn_on] 2 writes in 10 updates of one cycle",
+   "\"The anti-legionella cycle was due {overdue_days} day(s) ago\" -- [legionella:LegionellaGuard.check_mode_block] hours overdue -> days stated: {1.0: 1, 25.0: 2, 49.0: 3}",
+   "\"no cycle is planned until one opens\" -- [dhw_charges:place_legionella_step] longest free run one 15-min step: cycle placed at step 92",
+   "\"the integration learns how fast the buffer tank loses heat instead of relying on the confi\" -- [thermal_learning:ThermalLearning.async_learn_buffer] folds of one quiet hour by valve mode: {'none': 1, 'manual': 0}",
+   "\"Only these two are reset:\" -- [thermal_learning:ThermalLearning.async_reset] loss ratios reset: ['lower floor', 'attic']",
+   "\"On its own the learned offset is recorded only.\" -- [pump_arbiter / thermal_model:curve_flow_temp] supply curve at -5 C with offset 0 / 4 K, pricing off: [24.34285714285714, 28.34285714285714]; written through pump_arbiter._flow_target",
+   "\"Find a setting searches every page.\" -- [settings_index:index] 233 settings listed over 23 of 31 pages; of the zones page: 0",
+   "\"Every setting on the settings pages and its current value\" -- [settings_index:index] 233 settings listed over 23 of 31 pages; of the zones page: 0",
+   "\"gave no answer within {minutes} minutes and was restarted\" -- [coordinator:_run_in_process] ProcessWorkerTimeout: starts 1 (the job's own), kills 1, worker running afterwards: False",
+   "\"Off, hot-water runs record no measured COP.\" -- [thermal_model:InstallCapability.cop_measured] COP sensor covering hot water, this switch off: hot-water run measured=True (24 of 432 installs, capability_grid.py)",
+   "\"The heat pump reports a fault; the plan is suspended\" -- [fault_hold:gate] while the hold stands the plan's switch-on passes (True), only its switch-off is withheld (None); en.json's fault_hold text: the plan keeps being made"
+  ],
+  "proposed_fix_scope": "Correct the sentences in strings.json and en.json and their translations; for room_source_needs_input the alternative is to accept or name the sensor the kind needs.",
+  "files": [
+   "custom_components/heatpump_optimizer/translations/en.json"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s3"
+ },
+ {
+  "id": "D6-s3-02",
+  "scope": "D6-s3",
+  "step": "D6.M2",
+  "title": "price_model.py reports a published price series as not published when every row was dropped",
+  "severity": "low",
+  "claim": "prices_from_entity_attributes returns \"Price entity published no today/tomorrow series\" for an entity whose raw_today was published and whose rows were all refused.",
+  "mechanism": "The failure after apply_price_adjustments reuses the text of the absent-attribute branch. Resembles D6-s6-14 (log and error strings with a wrong cause), which names coordinator.py and not this path.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/ui_claims.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s3/ui_claims.py",
+   "value": 1,
+   "unit": "sentences",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud box B3, 4 cores, Linux",
+   "cpu_or_wall": "count",
+   "contention_note": "count, contention-immune",
+   "tolerance": "exact",
+   "load1": 0.29,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.price_model:prices_from_entity_attributes",
+  "perturbation": {
+   "change": "In memory (--perturb): the function returns no failure for a published series",
+   "expected_direction": "down",
+   "observed_value": 0
+  },
+  "metric_definition": "distinct sentences of price_model.py whose stated fact differs from what the named production symbol delivers",
+  "phenomenon_property": "A user-visible or reader-facing sentence states a fact that the code deciding it does not deliver",
+  "seam_rule": "grep -P '\\tfalse\\t' dev/audit/rounds/round13/D6/s3/LEDGER.tsv | grep '^custom_components/heatpump_optimizer/price_model.py#'",
+  "reproduction_steps": [
+   "\"Price entity published no today/tomorrow series\" -- [price_model:prices_from_entity_attributes] raw_today published with one implausible row: Price entity published no today/tomorrow series"
+  ],
+  "proposed_fix_scope": "Give the all-rows-dropped branch its own message and failure class.",
+  "files": [
+   "custom_components/heatpump_optimizer/price_model.py"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s3"
+ },
+ {
+  "id": "D6-s3-03",
+  "scope": "D6-s3",
+  "step": "D6.M2",
+  "title": "optimizer.py logs \"Buffer cap tightened N step(s)\" with the refused steps, not the tightened ones",
+  "severity": "low",
+  "claim": "With four refused steps of which one cap is lowered, _tighten_buffer_caps logs 4 steps tightened.",
+  "mechanism": "The log counts refused > 1e-9 while the cap is lowered only where new_cap is under the present cap. Resembles D6-s6-14, which does not name this site.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/ui_claims.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s3/ui_claims.py",
+   "value": 1,
+   "unit": "sentences",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud box B3, 4 cores, Linux",
+   "cpu_or_wall": "count",
+   "contention_note": "count, contention-immune",
+   "tolerance": "exact",
+   "load1": 0.29,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.optimizer:_tighten_buffer_caps",
+  "perturbation": {
+   "change": "In memory (--perturb): np.count_nonzero in optimizer returns the one lowered step",
+   "expected_direction": "down",
+   "observed_value": 0
+  },
+  "metric_definition": "distinct sentences of optimizer.py whose stated fact differs from what the named production symbol delivers",
+  "phenomenon_property": "A user-visible or reader-facing sentence states a fact that the code deciding it does not deliver",
+  "seam_rule": "grep -P '\\tfalse\\t' dev/audit/rounds/round13/D6/s3/LEDGER.tsv | grep '^custom_components/heatpump_optimizer/optimizer.py#'",
+  "reproduction_steps": [
+   "\"Buffer cap tightened %d step(s); re-solving\" -- [optimizer:_tighten_buffer_caps] log says 4 tightened, 1 lowered"
+  ],
+  "proposed_fix_scope": "Count the caps that were lowered.",
+  "files": [
+   "custom_components/heatpump_optimizer/optimizer.py"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s3"
+ },
+ {
+  "id": "D6-s3-04",
+  "scope": "D6-s3",
+  "step": "D6.M2",
+  "title": "platform_antigravity.md names the wrong source for a generated skill and claims to be the only place",
+  "severity": "low",
+  "claim": "The orchestrator SKILL.md header says it is generated from orchestrator.md, but it changes only with this file; and Antigravity text is also hard-coded in agy_sync_from_claude.py.",
+  "mechanism": "compute_targets renders skills/hpo-orchestrator/SKILL.md from this file's orchestrator section; render_policy_rules_skill carries its own Antigravity sentence.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/ui_claims.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s3/ui_claims.py",
+   "value": 2,
+   "unit": "sentences",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud box B3, 4 cores, Linux",
+   "cpu_or_wall": "count",
+   "contention_note": "count, contention-immune",
+   "tolerance": "exact",
+   "load1": 0.29,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "tools.audit.seat.agy_sync_from_claude:compute_targets",
+  "perturbation": {
+   "change": "In memory (--perturb): render_policy_rules_skill returns no text of its own",
+   "expected_direction": "down",
+   "observed_value": 1
+  },
+  "metric_definition": "distinct sentences of platform_antigravity.md whose stated fact differs from what the named production symbol delivers",
+  "phenomenon_property": "A user-visible or reader-facing sentence states a fact that the code deciding it does not deliver",
+  "seam_rule": "grep -P '\\tfalse\\t' dev/audit/rounds/round13/D6/s3/LEDGER.tsv | grep '^tools/policy/platform_antigravity.md#'",
+  "reproduction_steps": [
+   "\"AUTO-GENERATED from {ref}:dev/governance/roles/orchestrator.md.\" -- [agy_sync_from_claude:compute_targets] SKILL.md changes with orchestrator.md: False; with the platform file's section: True",
+   "\"Hand-written, and the only place they are.\" -- [agy_sync_from_claude:compute_targets] Antigravity text generated with the platform file's sections emptied: {'skills/hpo-policy-rules/SKILL.md': ['Synced from `REF`. Claude Code loads these lazily via `.claude/rules/*.md` path globs; in ']}"
+  ],
+  "proposed_fix_scope": "Name platform_antigravity.md as the source in the generated header, and move the hard-coded sentence into this file.",
+  "files": [
+   "tools/policy/platform_antigravity.md"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s3"
+ },
+ {
+  "id": "D6-s3-05",
+  "scope": "D6-s3",
+  "step": "D6.M2",
+  "title": "en.json: four pieces of settings advice disagree with the program or with the makers' sheets",
+  "severity": "low",
+  "claim": "Four distinct sentences of en.json (8 ledger rows with repeats) give advice that the model contradicts: the defaults suit a well-insulated house, an air-to-water COP of 3 to 4 is typical, 0.3 is typical for triple glazing, and comfort weight is the most effective setting.",
+  "mechanism": "Advice written beside a field and never compared with the building table, the COP reference point, the other text for the same parameter, or a sweep of the settings. The COP and glazing sentences also rest on figures quoted in web search results. Resembles D6-s3-01, which holds sentences about what the code does.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/more_claims.py",
+   "harness_path": "dev/audit/rounds/round13/D6/s3/more_claims.py",
+   "value": 4,
+   "unit": "sentences",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud box B3, 4 cores, Linux",
+   "cpu_or_wall": "count",
+   "contention_note": "count, contention-immune",
+   "tolerance": "exact",
+   "load1": 2.24,
+   "thread_factor": 1.27
+  },
+  "instrumented_symbol": "custom_components.heatpump_optimizer.presets:derive (and the symbol named on each FALSE line)",
+  "perturbation": {
+   "change": "In memory (--perturb): the default heat loss becomes the building table's figure for a house built after 2005, and the COP reference point moves to -7 C",
+   "expected_direction": "down",
+   "observed_value": 2
+  },
+  "metric_definition": "distinct sentences of en.json whose advice differs from what the named production symbol delivers, for COP together with nine makers' A7/W35 figures",
+  "phenomenon_property": "A user-visible or reader-facing sentence states a fact that the code deciding it does not deliver",
+  "seam_rule": "grep -P '\\tfalse\\t' dev/audit/rounds/round13/D6/s3/LEDGER.tsv | grep 'more_claims.py'",
+  "reproduction_steps": [
+   "\"Default values work for a typical well-insulated Scandinavian house with slab floor heatin\" -- [presets:derive] default 0.150 kW/K on the default 140 m2; the building table gives {'pre_1960': 0.217, '1960_1980': 0.161, '1980_2005': 0.112, 'post_2005': 0.077, 'low_energy': 0.049}; leakier than ['1980_2005', 'post_2005']",
+   "\"Check the data sheet; 3 to 4 is typical for air-to-water, 4 to 5 for ground source.\" -- [thermal_model:ThermalModel._cop_law] the setting is the COP at 7 C air / 35 C water (model returns it there: True); 9 of 9 makers' A7/W35 figures lie outside 3 to 4: 4.48 to 5.72",
+   "\"Typical values: 0.3 (triple low-e) to 0.8 (single clear).\" -- [thermal_model:ThermalModel.compute_solar_gain] the settings page calls 0.6 typical of the same glazing; gain at 500 W/m2 2.10 kW against 1.05 kW",
+   "\"The counterweight to the setting above, and the most effective knob you have.\" -- [optimizer:HeatPumpOptimizer.optimize] swept over its offered range, this setting moves the day's cost most in 1 of 10 price and weather cells and the mean room most in 0; median spread (cost, K): {'comfort_weight': (9.4, 1.13), 'price_weight': (14.2, 1.26), 'comfort_temp_day+night': (6.0, 1.58)}"
+  ],
+  "proposed_fix_scope": "Lower the default heat loss or describe the house it fits; say that the COP field means air at 7 C and water at 35 C and give the range for it; give one glazing range in both texts; drop \"the most effective knob you have\". Same in strings.json and the translations.",
+  "files": [
+   "custom_components/heatpump_optimizer/translations/en.json"
+  ],
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "report_dir": "dev/audit/rounds/round13/D6/s3"
+ },
+ {
+  "id": "D6-s4-01",
+  "scope": "D6-s4",
+  "step": "D6.M3",
+  "title": "Card: 18 texts in six languages and 2 German ones state what the code does not do",
+  "severity": "low",
+  "claim": "heatpump-optimizer-card.js prints 110 sentences (18 keys in six languages, 2 more in German) in states production emits that refute them.",
+  "mechanism": "One text key serves several backend states, or the code moved on and the text did not: block row names cooling while it continues; minimum-hot-water cap refers to an unknown setpoint; score says no grade without a heat reading though a COP sensor grades; \"heat meter\" named on flow-meter installs; experiment intervals called off the ask; open-window pause called unusable inputs; an upward counter jump called a rollover; wood and second-source notes speak of a saving on months that state none; receipt says the saving compares only spot and grid fee though fuel cost is subtracted; \"No power meter\" on an unpriced day; \"never proposed\" though zone day and night temperatures are accepted; \"No recorded history\" after one refused request with rows loaded; energy pushes toward running \"only\" below zero price though it also does with surplus and a negative export price; the advisor calls a plan as cheap as the settings allow without comparing costs; German assistant results name a button \"Übernehmen\" that reads \"Anwenden\".",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub PY=$HOME/venv-ci/bin/python3 node dev/audit/rounds/round13/D6/s4/refuted_total.mjs",
+   "harness_path": "dev/audit/rounds/round13/D6/s4/refuted_total.mjs",
+   "value": 110,
+   "unit": "sentences (key x language)",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "Linux x86_64, 4 vCPU cloud container",
+   "cpu_or_wall": "count",
+   "contention_note": "count; not sensitive to load",
+   "tolerance": "exact",
+   "load1": 0.09,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:STRINGS (through BoostStrip, WhatIfPanel, copReading, learnerPhase, receiptHtml, replayHtml, HistorySource)",
+  "perturbation": {
+   "change": "refuted_total.mjs --perturb: each probe puts the install into the state its sentence describes (supply switch, known setpoint, heat meter, priced fuel, known price, no refused request, paying export, ...)",
+   "expected_direction": "down",
+   "observed_value": 1
+  },
+  "metric_definition": "Card sentences (key x language) printed for a state production code emits that refutes the sentence, summed over eight probes.",
+  "phenomenon_property": "Every card sentence holds in every backend state for which the card selects its key.",
+  "seam_rule": "awk -F'\\t' '$6==\"false\"' dev/audit/rounds/round13/D6/s4/LEDGER.tsv",
+  "reproduction_steps": [
+   "cd <export root>; export PYTHONPATH=tests/hastub PY=<venv python>",
+   "node dev/audit/rounds/round13/D6/s4/refuted_total.mjs",
+   "node dev/audit/rounds/round13/D6/s4/refuted_total.mjs --perturb"
+  ],
+  "proposed_fix_scope": "Reword the 18 keys in six languages and the 2 German rows, or split a key where two states share it (flow meter and heat meter, open window and unusable input, unpriced day and no meter, refused request and empty recorder).",
+  "files": [
+   "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"
+  ],
+  "stop_rule_class": "bug",
+  "class_guess": "new",
+  "report_dir": "dev/audit/rounds/round13/D6/s4"
+ },
+ {
+  "id": "D6-s6-01",
+  "scope": "D6-s6",
+  "step": "D6.M2",
+  "title": "how-it-works.md describes five mechanisms the code does not have",
+  "severity": "low",
+  "claim": "docs/how-it-works.md states five mechanisms that production contradicts: (1) line 704, a stalled disinfection cycle \"stays due\": the next is due only after the whole interval (167.9 h), against 24 h after a shortfall; (2) lines 1473-1507, the experiment fit is a rate regression with a +-0.5 kW ridge and a two-column fallback: a finished experiment calls identify_slab (two-state fit, 0.1 kW prior, learned night gains) 3 of 3 times and the described fit never; (3) line 1583, the snapshot bias alarm uses the CUSUM: it counts days and makes 0 CUSUM updates; (4) line 926, the fuse advisor asks monthly: it asks again every 7 days, 4 times in 27 days; (5) line 1112, the recovery lead is capped at 24 hours: 1 h of margin is added after the cap, 25 h. A smaller one is in the ledger: line 568 says the tank is perturbed by one kWh, the script injects 0.05; line 457 says the valve hold is worth 1-2 SEK a day, and on the four winter curves the tree holds it saves 0.43 to 0.80 SEK (the curve the page means is not in the tree).",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s6/h_false_rows.py how",
+   "harness_path": "dev/audit/rounds/round13/D6/s6/h_false_rows.py",
+   "value": 5.0,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, 4 cores, Linux, CPython 3.14",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, exact; box otherwise idle",
+   "tolerance": "0",
+   "load1": 3.37,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "the production functions each sub-harness names in its header; aggregated in h_false_rows.FALSE",
+  "perturbation": {
+   "change": "--perturb gives every sub-harness its own in-memory production perturbation, under which the sentence holds",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "Count of mechanisms the file states that the production code measurably contradicts, one harness each.",
+  "mechanism": "The code moved (two-state fit, weekly re-ask, day counter, margin after the cap, interval kept on a stall) and these sentences did not.",
+  "phenomenon_property": "A sentence states a rule, cadence, cap or method that the deciding code does not follow.",
+  "seam_rule": "Every claim sentence of a shipped text agrees with the code that decides it.",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "docs/how-it-works.md"
+  ],
+  "proposed_fix_scope": "Rewrite the five passages of docs/how-it-works.md to what the code does; whether the stall rule should instead change is the owner of legionella.py to decide.",
+  "null_control": "Each sub-harness prints its own control (no valve, a shortfall retry, the English title, no entered target, the seven other wirings), and --perturb gives 0.",
+  "reproduction_steps": "Run the command, then each h_*.py the INFO line names for the single figures. It resembles the open D6-s1-87, whose seven sentences are not named in the brief; some of these may be among them.",
+  "report_dir": "dev/audit/rounds/round13/D6/s6"
+ },
+ {
+  "id": "D6-s6-02",
+  "scope": "D6-s6",
+  "step": "D6.M2",
+  "title": "de.json states five behaviours the code does not have",
+  "severity": "low",
+  "claim": "translations/de.json states five behaviours that production contradicts: (1) the setup-check notice title says the house loses not as much heat as the answers say, and the same notice is raised when it loses 3.00x as much; (2) buffer_tank_temp_entity and buffer_cooling_rate say the cooling rate is learned once a buffer sensor is set: in all 3 throttling valve modes it never is; (3) price_tiles_enabled says a what-if tile is priced after every scheduled optimization: 8 of 12 solves take one; (4) mixing_valve_write_entity says the recommended target is written: with a target of 20 entered, 20 is written while the recommendation sensor says 23; (5) compressor_modulation says automatic counts as on/off only for a switch plus a set-point: a switch alone counts as on/off too.",
+  "evidence": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s6/h_false_rows.py de",
+   "harness_path": "dev/audit/rounds/round13/D6/s6/h_false_rows.py",
+   "value": 5.0,
+   "unit": "count",
+   "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "machine": "cloud container, 4 cores, Linux, CPython 3.14",
+   "cpu_or_wall": "count",
+   "contention_note": "a count, exact; box otherwise idle",
+   "tolerance": "0",
+   "load1": 3.34,
+   "thread_factor": 1.0
+  },
+  "instrumented_symbol": "the production functions each sub-harness names in its header; aggregated in h_false_rows.FALSE",
+  "perturbation": {
+   "change": "--perturb gives every sub-harness its own in-memory production perturbation, under which the sentence holds",
+   "expected_direction": "to_zero",
+   "observed_value": 0.0
+  },
+  "metric_definition": "Count of mechanisms the file states that the production code measurably contradicts, one harness each.",
+  "mechanism": "Conditions the code tests (valve mode, power-cap turn, entered target, switch without set-point, direction of the deviation) are missing from the sentences. All but the first are equal in en.json; the title is wrong in German alone.",
+  "phenomenon_property": "A sentence states a rule, cadence, cap or method that the deciding code does not follow.",
+  "seam_rule": "Every claim sentence of a shipped text agrees with the code that decides it.",
+  "stop_rule_class": "hygiene",
+  "class_guess": "I5",
+  "files": [
+   "custom_components/heatpump_optimizer/translations/de.json"
+  ],
+  "proposed_fix_scope": "Correct the five strings in de.json; the four shared with en.json belong in strings.json, en.json and the other languages in the same change.",
+  "null_control": "Each sub-harness prints its own control (no valve, a shortfall retry, the English title, no entered target, the seven other wirings), and --perturb gives 0.",
+  "reproduction_steps": "Run the command, then each h_*.py the INFO line names for the single figures. It resembles the open D6-s6-13 and D6-s6-83, whose sentences are not named in the brief.",
+  "report_dir": "dev/audit/rounds/round13/D6/s6"
+ }
+]

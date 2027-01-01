@@ -1,0 +1,24 @@
+diverging BOTH PRESENT a merge without GitHub's gate
+    dev/programme/RULINGS.md: cloud tests stand in for GitHub at every step, review start, mint, posting the signed verdict, approval and merge
+    dev/governance/roles/orchestrator.md: `gate` passed at the head. Absent is not green.
+diverging BOTH PRESENT a merge outside the train
+    dev/programme/RULINGS.md: admin merges with ruleset disable for instrument only errors
+    dev/programme/HANDOVER.md: **No merge outside the train** (tvofi, 2026-10-26)
+diverging BOTH PRESENT which groups pass the cap
+    dev/programme/RULINGS.md: Critical path, outside and owner groups are never on hold, they go above the cap
+    dev/governance/roles/orchestrator.md: **The soft cap gates only dispatching a new roster group**
+restated BOTH PRESENT finders cover everything
+    dev/programme/RULINGS.md: check everything in their dimension
+    dev/governance/roles/COMMON.md: check everything in their dimension
+restated BOTH PRESENT AI only where no mechanical check can
+    dev/programme/RULINGS.md: the AI should only do things no reasonably simple mechanical check can do
+    dev/governance/roles/designer.md: the AI should only do things no reasonably simple mechanical check can do
+restated BOTH PRESENT four branches at round end
+    dev/programme/RULINGS.md: maximum 4 branches
+    dev/audit/README.md: leaving at most four branches on `origin`
+RESULT rulings_entries_prev=98 count
+RESULT rulings_bytes_prev=30309 bytes
+RESULT rulings_entries_baseline=159 count
+RESULT rulings_bytes_baseline=43539 bytes
+RESULT diverging=3 count
+RESULT restated=3 count

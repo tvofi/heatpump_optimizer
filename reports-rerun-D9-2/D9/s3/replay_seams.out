@@ -1,0 +1,40 @@
+RESULT base[install-away.json] cycles=16 evals=48312 simulate=212879410
+RESULT hits[install-away.json] {"path _avoid_priced_switches <- optimizer.py:1857 _self_priced_descent": 25, "path _co_optimize <- optimizer.py:5512 HeatPumpOptimizer._solve_with_dhw.arm_through": 25, "path _descend <- optimizer.py:303 _relaxed_plans.descend": 28, "path _optimize_with_dhw <- optimizer.py:4547 HeatPumpOptimizer.optimize._solve": 25, "path _published_walk <- optimizer.py:5516 HeatPumpOptimizer._solve_with_dhw.arm_through": 50, "path _relaxed_plans <- optimizer.py:4896 HeatPumpOptimizer._solve_space": 28, "path _self_priced_descent <- optimizer.py:1915 _published_walk": 25, "path _solve <- optimizer.py:4554 HeatPumpOptimizer.optimize": 25, "path _solve_space <- optimizer.py:5487 HeatPumpOptimizer._solve_with_dhw.solve_space": 78, "path _solve_with_dhw <- optimizer.py:5458 HeatPumpOptimizer._optimize_with_dhw": 25, "path arm_through <- optimizer.py:5527 HeatPumpOptimizer._solve_with_dhw (ref)": 50, "path descend <- optimizer.py:1675 _multi_start_minimize (ref)": 194, "path descend <- optimizer.py:307 _relaxed_plans": 28, "path optimize <- optimizer.py:6222 optimize_in_process": 25, "path optimize_in_process <- coordinator.py:1642 _await_optimize (ref)": 25, "path solve_space <- optimizer.py:5508 HeatPumpOptimizer._solve_with_dhw.arm_through (ref)": 78, "solve _multi_start_minimize <- optimizer.py:268 _descend": 28}
+RESULT base[synthetic-dhw-only.json] cycles=48 evals=0 simulate=190883
+RESULT hits[synthetic-dhw-only.json] {"path _avoid_priced_switches <- optimizer.py:1916 _published_walk": 96, "path _co_optimize <- optimizer.py:5512 HeatPumpOptimizer._solve_with_dhw.arm_through": 96, "path _optimize_with_dhw <- optimizer.py:4547 HeatPumpOptimizer.optimize._solve": 48, "path _published_walk <- optimizer.py:5516 HeatPumpOptimizer._solve_with_dhw.arm_through": 96, "path _solve <- optimizer.py:4554 HeatPumpOptimizer.optimize": 48, "path _solve_space <- optimizer.py:5487 HeatPumpOptimizer._solve_with_dhw.solve_space": 96, "path _solve_with_dhw <- optimizer.py:5458 HeatPumpOptimizer._optimize_with_dhw": 48, "path arm_through <- optimizer.py:5527 HeatPumpOptimizer._solve_with_dhw (ref)": 96, "path optimize <- optimizer.py:6222 optimize_in_process": 48, "path optimize_in_process <- coordinator.py:1642 _await_optimize (ref)": 48, "path solve_space <- optimizer.py:5508 HeatPumpOptimizer._solve_with_dhw.arm_through (ref)": 96}
+RESULT seam[path _avoid_priced_switches <- optimizer.py:1857 _self_priced_descent] install-a:hits=25 work=1.000 evals=1.000  synthetic:hits=0
+RESULT seam[path _avoid_priced_switches <- optimizer.py:1916 _published_walk] install-a:hits=0  synthetic:hits=96
+RESULT seam[path _co_optimize <- optimizer.py:5512 HeatPumpOptimizer._solve_with_dhw.arm_through] install-a:hits=25  synthetic:hits=96
+RESULT seam[path _descend <- optimizer.py:303 _relaxed_plans.descend] install-a:hits=28  synthetic:hits=0
+RESULT seam[path _optimize_space_only <- optimizer.py:4547 HeatPumpOptimizer.optimize._solve] install-a:hits=0  synthetic:hits=0
+RESULT seam[path _optimize_with_dhw <- optimizer.py:4547 HeatPumpOptimizer.optimize._solve] install-a:hits=25  synthetic:hits=48
+RESULT seam[path _published_walk <- optimizer.py:5516 HeatPumpOptimizer._solve_with_dhw.arm_through] install-a:hits=50  synthetic:hits=96
+RESULT seam[path _relaxed_plans <- optimizer.py:4896 HeatPumpOptimizer._solve_space] install-a:hits=28  synthetic:hits=0
+RESULT seam[path _self_priced_descent <- optimizer.py:1915 _published_walk] install-a:hits=25 work=1.000 evals=1.000  synthetic:hits=0
+RESULT seam[path _solve <- optimizer.py:4554 HeatPumpOptimizer.optimize] install-a:hits=25  synthetic:hits=48
+RESULT seam[path _solve <- optimizer.py:4584 HeatPumpOptimizer.optimize] install-a:hits=0  synthetic:hits=0
+RESULT seam[path _solve <- optimizer.py:4615 HeatPumpOptimizer.optimize] install-a:hits=0  synthetic:hits=0
+RESULT seam[path _solve <- optimizer.py:4643 HeatPumpOptimizer.optimize] install-a:hits=0  synthetic:hits=0
+RESULT seam[path _solve <- optimizer.py:4654 HeatPumpOptimizer.optimize (ref)] install-a:hits=0  synthetic:hits=0
+RESULT seam[path _solve_space <- optimizer.py:5487 HeatPumpOptimizer._solve_with_dhw.solve_space] install-a:hits=78  synthetic:hits=96
+RESULT seam[path _solve_space_only <- optimizer.py:5327 HeatPumpOptimizer._optimize_space_only] install-a:hits=0  synthetic:hits=0
+RESULT seam[path _solve_with_dhw <- optimizer.py:5458 HeatPumpOptimizer._optimize_with_dhw] install-a:hits=25  synthetic:hits=48
+RESULT seam[path _with_group_continuation <- optimizer.py:271 _descend (ref)] install-a:hits=0  synthetic:hits=0
+RESULT seam[path _with_group_continuation <- optimizer.py:5357 HeatPumpOptimizer._solve_space_only (ref)] install-a:hits=0  synthetic:hits=0
+RESULT seam[path arm_through <- optimizer.py:5527 HeatPumpOptimizer._solve_with_dhw (ref)] install-a:hits=50  synthetic:hits=96
+RESULT seam[path descend <- optimizer.py:1675 _multi_start_minimize (ref)] install-a:hits=194  synthetic:hits=0
+RESULT seam[path descend <- optimizer.py:307 _relaxed_plans] install-a:hits=28  synthetic:hits=0
+RESULT seam[path descend <- optimizer.py:311 _relaxed_plans] install-a:hits=0  synthetic:hits=0
+RESULT seam[path optimize <- optimizer.py:6222 optimize_in_process] install-a:hits=25  synthetic:hits=48
+RESULT seam[path optimize <- whatif.py:223 reference_cost] install-a:hits=0  synthetic:hits=0
+RESULT seam[path optimize_in_process <- coordinator.py:1642 _await_optimize (ref)] install-a:hits=25  synthetic:hits=48
+RESULT seam[path optimize_in_process <- coordinator.py:1665 _await_optimize (ref)] install-a:hits=0  synthetic:hits=0
+RESULT seam[path optimize_in_process <- coordinator.py:8080 HeatPumpOptimizerCoordinator.async_simulate._held_solve (ref)] install-a:hits=0  synthetic:hits=0
+RESULT seam[path solve_space <- optimizer.py:4081 HeatPumpOptimizer._co_optimize] install-a:hits=0  synthetic:hits=0
+RESULT seam[path solve_space <- optimizer.py:549 _avoid_priced_switches] install-a:hits=0  synthetic:hits=0
+RESULT seam[path solve_space <- optimizer.py:5508 HeatPumpOptimizer._solve_with_dhw.arm_through (ref)] install-a:hits=78  synthetic:hits=96
+RESULT seam[solve _multi_start_minimize <- optimizer.py:1603 _with_group_continuation] install-a:hits=0  synthetic:hits=0
+RESULT seam[solve _multi_start_minimize <- optimizer.py:268 _descend] install-a:hits=28  synthetic:hits=0
+RESULT seam[solve _multi_start_minimize <- optimizer.py:5361 HeatPumpOptimizer._solve_space_only] install-a:hits=0  synthetic:hits=0
+RESULT seams_never_run_by_replays=16 count
+RESULT load1=4.88

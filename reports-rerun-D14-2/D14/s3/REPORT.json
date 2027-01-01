@@ -1,0 +1,1207 @@
+{
+ "dimension": "D14",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D14/s3/REPORT.md",
+ "exposure": "dev/audit/config/bugclasses.json (mechanisms, instances, detector ideas) and its git log; the known-open list in the task; d14-gh-inputs.json (GitHub pull-request, review and Actions records). Pre-fix commits read: none beyond production trees 203b4dfc72, 86376ab448, 7aaeca63f4 and first-parent merges to the baseline, for D14-s3-06. gh was not run. Two web searches read public pages on Swedish grid tariffs.",
+ "coverage": [
+  {
+   "step": "D14.M1",
+   "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+   "universe": 88,
+   "examined": 88,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "ledger_check.py over 88 classes: 0 inconsistent rows; finding 01 on the unfolded round 12."
+  },
+  {
+   "step": "D14.M2",
+   "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+   "universe": 88,
+   "examined": 88,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    },
+    {
+     "item": "C2",
+     "state": "examined"
+    },
+    {
+     "item": "C3",
+     "state": "examined"
+    },
+    {
+     "item": "C4",
+     "state": "examined"
+    },
+    {
+     "item": "C5",
+     "state": "examined"
+    },
+    {
+     "item": "C6",
+     "state": "examined"
+    },
+    {
+     "item": "C7",
+     "state": "examined"
+    },
+    {
+     "item": "C8",
+     "state": "examined"
+    },
+    {
+     "item": "C9",
+     "state": "examined"
+    },
+    {
+     "item": "C10",
+     "state": "examined"
+    },
+    {
+     "item": "C11",
+     "state": "examined"
+    },
+    {
+     "item": "C12",
+     "state": "examined"
+    },
+    {
+     "item": "C13",
+     "state": "examined"
+    },
+    {
+     "item": "C14",
+     "state": "examined"
+    },
+    {
+     "item": "C15",
+     "state": "examined"
+    },
+    {
+     "item": "C16",
+     "state": "examined"
+    },
+    {
+     "item": "C17",
+     "state": "examined"
+    },
+    {
+     "item": "C18",
+     "state": "examined"
+    },
+    {
+     "item": "C19",
+     "state": "examined"
+    },
+    {
+     "item": "C20",
+     "state": "examined"
+    },
+    {
+     "item": "C21",
+     "state": "examined"
+    },
+    {
+     "item": "C22",
+     "state": "examined"
+    },
+    {
+     "item": "C23",
+     "state": "examined"
+    },
+    {
+     "item": "C24",
+     "state": "examined"
+    },
+    {
+     "item": "C25",
+     "state": "examined"
+    },
+    {
+     "item": "C146",
+     "state": "examined"
+    },
+    {
+     "item": "C149",
+     "state": "examined"
+    }
+   ],
+   "evidence": "Each examined class has a command that ran: its ledger detector or barrier (run_detectors.py, 59 cells), a replay variant (replay_variants.py), or its row of d14-gh-inputs.json (window 2026-12-30 to 2026-12-31T19:15:35Z). The 11 open classes the fixtures publish no figure for were driven at their seams (open_classes.py) or by the census the tree carries (comment_ratchet.py, archscore vector.py, entities.py #1760). Known D14-s2-81 and D14-issue-3757/4767 seams met, not re-reported."
+  },
+  {
+   "step": "D14.M3",
+   "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+   "universe": 88,
+   "examined": 88,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C26",
+     "state": "examined"
+    },
+    {
+     "item": "C27",
+     "state": "examined"
+    },
+    {
+     "item": "C28",
+     "state": "examined"
+    },
+    {
+     "item": "C29",
+     "state": "examined"
+    },
+    {
+     "item": "C30",
+     "state": "examined"
+    },
+    {
+     "item": "C31",
+     "state": "examined"
+    },
+    {
+     "item": "C32",
+     "state": "examined"
+    },
+    {
+     "item": "C33",
+     "state": "examined"
+    },
+    {
+     "item": "C34",
+     "state": "examined"
+    },
+    {
+     "item": "C35",
+     "state": "examined"
+    },
+    {
+     "item": "C36",
+     "state": "examined"
+    },
+    {
+     "item": "C37",
+     "state": "examined"
+    },
+    {
+     "item": "C38",
+     "state": "examined"
+    },
+    {
+     "item": "C39",
+     "state": "examined"
+    },
+    {
+     "item": "C40",
+     "state": "examined"
+    },
+    {
+     "item": "C41",
+     "state": "examined"
+    },
+    {
+     "item": "C42",
+     "state": "examined"
+    },
+    {
+     "item": "C43",
+     "state": "examined"
+    },
+    {
+     "item": "C44",
+     "state": "examined"
+    },
+    {
+     "item": "C45",
+     "state": "examined"
+    },
+    {
+     "item": "C46",
+     "state": "examined"
+    },
+    {
+     "item": "C47",
+     "state": "examined"
+    },
+    {
+     "item": "C48",
+     "state": "examined"
+    },
+    {
+     "item": "C49",
+     "state": "examined"
+    },
+    {
+     "item": "C50",
+     "state": "examined"
+    },
+    {
+     "item": "C51",
+     "state": "examined"
+    },
+    {
+     "item": "C52",
+     "state": "examined"
+    },
+    {
+     "item": "C53",
+     "state": "examined"
+    },
+    {
+     "item": "C54",
+     "state": "examined"
+    },
+    {
+     "item": "C55",
+     "state": "examined"
+    },
+    {
+     "item": "C56",
+     "state": "examined"
+    },
+    {
+     "item": "C57",
+     "state": "examined"
+    },
+    {
+     "item": "C58",
+     "state": "examined"
+    },
+    {
+     "item": "C59",
+     "state": "examined"
+    },
+    {
+     "item": "C60",
+     "state": "examined"
+    },
+    {
+     "item": "C61",
+     "state": "examined"
+    },
+    {
+     "item": "C62",
+     "state": "examined"
+    },
+    {
+     "item": "C63",
+     "state": "examined"
+    },
+    {
+     "item": "C64",
+     "state": "examined"
+    },
+    {
+     "item": "C65",
+     "state": "examined"
+    },
+    {
+     "item": "C66",
+     "state": "examined"
+    },
+    {
+     "item": "C67",
+     "state": "examined"
+    },
+    {
+     "item": "C68",
+     "state": "examined"
+    },
+    {
+     "item": "C69",
+     "state": "examined"
+    },
+    {
+     "item": "C70",
+     "state": "examined"
+    },
+    {
+     "item": "C71",
+     "state": "examined"
+    },
+    {
+     "item": "C72",
+     "state": "examined"
+    },
+    {
+     "item": "C73",
+     "state": "examined"
+    },
+    {
+     "item": "C74",
+     "state": "examined"
+    },
+    {
+     "item": "C75",
+     "state": "examined"
+    },
+    {
+     "item": "C76",
+     "state": "examined"
+    },
+    {
+     "item": "C77",
+     "state": "examined"
+    },
+    {
+     "item": "C78",
+     "state": "examined"
+    },
+    {
+     "item": "C79",
+     "state": "examined"
+    },
+    {
+     "item": "C80",
+     "state": "examined"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C143",
+     "state": "examined"
+    },
+    {
+     "item": "C144",
+     "state": "not_reached"
+    },
+    {
+     "item": "C147",
+     "state": "not_reached"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "Replay detectors: 27 variants, 23 of them on both fixtures, four re-introductions move them, twin null 0. class_ratchet.py --self-test: 27 classes, null and perturbation controls pass. Findings 02, 03, 04."
+  },
+  {
+   "step": "D14.M4",
+   "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+   "universe": 88,
+   "examined": 88,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C82",
+     "state": "examined"
+    },
+    {
+     "item": "C83",
+     "state": "examined"
+    },
+    {
+     "item": "C84",
+     "state": "examined"
+    },
+    {
+     "item": "C85",
+     "state": "examined"
+    },
+    {
+     "item": "C86",
+     "state": "examined"
+    },
+    {
+     "item": "C87",
+     "state": "examined"
+    },
+    {
+     "item": "C88",
+     "state": "examined"
+    },
+    {
+     "item": "C89",
+     "state": "examined"
+    },
+    {
+     "item": "C90",
+     "state": "examined"
+    },
+    {
+     "item": "C91",
+     "state": "examined"
+    },
+    {
+     "item": "C92",
+     "state": "examined"
+    },
+    {
+     "item": "C93",
+     "state": "examined"
+    },
+    {
+     "item": "C94",
+     "state": "examined"
+    },
+    {
+     "item": "C95",
+     "state": "examined"
+    },
+    {
+     "item": "C96",
+     "state": "examined"
+    },
+    {
+     "item": "C97",
+     "state": "examined"
+    },
+    {
+     "item": "C98",
+     "state": "examined"
+    },
+    {
+     "item": "C99",
+     "state": "examined"
+    },
+    {
+     "item": "C100",
+     "state": "examined"
+    },
+    {
+     "item": "C101",
+     "state": "examined"
+    },
+    {
+     "item": "C102",
+     "state": "examined"
+    },
+    {
+     "item": "C103",
+     "state": "examined"
+    },
+    {
+     "item": "C104",
+     "state": "examined"
+    },
+    {
+     "item": "C105",
+     "state": "examined"
+    },
+    {
+     "item": "C106",
+     "state": "examined"
+    },
+    {
+     "item": "C107",
+     "state": "examined"
+    },
+    {
+     "item": "C108",
+     "state": "examined"
+    },
+    {
+     "item": "C109",
+     "state": "examined"
+    },
+    {
+     "item": "C110",
+     "state": "examined"
+    },
+    {
+     "item": "C111",
+     "state": "examined"
+    },
+    {
+     "item": "C112",
+     "state": "examined"
+    },
+    {
+     "item": "C113",
+     "state": "examined"
+    },
+    {
+     "item": "C114",
+     "state": "examined"
+    },
+    {
+     "item": "C115",
+     "state": "examined"
+    },
+    {
+     "item": "C116",
+     "state": "examined"
+    },
+    {
+     "item": "C117",
+     "state": "examined"
+    },
+    {
+     "item": "C118",
+     "state": "examined"
+    },
+    {
+     "item": "C119",
+     "state": "examined"
+    },
+    {
+     "item": "C120",
+     "state": "examined"
+    },
+    {
+     "item": "C121",
+     "state": "examined"
+    },
+    {
+     "item": "C122",
+     "state": "examined"
+    },
+    {
+     "item": "C123",
+     "state": "examined"
+    },
+    {
+     "item": "C124",
+     "state": "examined"
+    },
+    {
+     "item": "C125",
+     "state": "examined"
+    },
+    {
+     "item": "C126",
+     "state": "examined"
+    },
+    {
+     "item": "C127",
+     "state": "examined"
+    },
+    {
+     "item": "C128",
+     "state": "examined"
+    },
+    {
+     "item": "C129",
+     "state": "examined"
+    },
+    {
+     "item": "C130",
+     "state": "examined"
+    },
+    {
+     "item": "C131",
+     "state": "examined"
+    },
+    {
+     "item": "C132",
+     "state": "examined"
+    },
+    {
+     "item": "C133",
+     "state": "examined"
+    },
+    {
+     "item": "C134",
+     "state": "examined"
+    },
+    {
+     "item": "C135",
+     "state": "examined"
+    },
+    {
+     "item": "C136",
+     "state": "examined"
+    },
+    {
+     "item": "C137",
+     "state": "examined"
+    },
+    {
+     "item": "C138",
+     "state": "examined"
+    },
+    {
+     "item": "C139",
+     "state": "examined"
+    },
+    {
+     "item": "C140",
+     "state": "examined"
+    },
+    {
+     "item": "C141",
+     "state": "not_reached"
+    },
+    {
+     "item": "C142",
+     "state": "examined"
+    },
+    {
+     "item": "C145",
+     "state": "examined"
+    },
+    {
+     "item": "C148",
+     "state": "not_reached"
+    },
+    {
+     "item": "C151",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "Production classes swept through the replay variants for new seams: no production finding. Finding 06: the replay cycle_cost invariant breaks at the baseline on a quiet box."
+  },
+  {
+   "step": "D14.M5",
+   "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+   "universe": 88,
+   "examined": 88,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "Barrier and home checked for all 53 barriered classes (paths exist, commands run); ratchet slack is finding 05. Stop rule not met: the ledger shows 58 classes gaining an instance in R11, open round-12 issues name 16 more that it does not hold (01), and cycle_cost is a new replay break (06). Gate seconds: class_ratchet 228 s contended, replay 1288 s quiet."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D14.M3",
+   "what": "C81: I1 ran its inventory (0 unpinned of 13417 sites) and null control in a complete clone; its kill arm was not verified, because baselining every driver did not finish and a run limited to two drivers cannot judge a survivor. C144: config-flow currency seams, burst tests of 14 task spawns and await interleaving at 28 async_load sites need more than the replay drives; D14-s1 and D14-s2 hold those classes. C147, C150: the named classes were executed here, but the pre-fix historical re-finds, the quiet-night fixture and the call-order permutation over every interval were not; the committed fixtures hold no quiet night."
+  },
+  {
+   "step": "D14.M4",
+   "what": "C141, C148, C151: the q255 seam keys and 20 census candidates belong to D14-s2 and were not re-read. Seams that no replayed input reaches (services, config flow, card) were not swept here."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D14-s3-01",
+   "scope": "D14-s3",
+   "step": "D14.M1",
+   "title": "The class ledger check passes while the closed round 12 was never folded in",
+   "severity": "low",
+   "claim": "At the baseline fold_ledger.py check exits 0 although round 12 is closed (VERSION 12.0.0), no round-12 JUDGE.json is in the tree, and none of the 16 classes the open round-12 issues name gained an R12 instance in the ledger.",
+   "mechanism": "check() derives its survivor set from the JUDGE.json files that exist, so a round whose record is absent contributes zero survivors, the same answer as a round with none. The ledger holds 5 R12 instances in 2 classes, and 4 of the 16 named classes (N12-scope-mismatch, N12-feature-ungated, N12-objective-shape, N12-reset-scope) are not ledger keys, so the D14 universe and the stop rule both read short.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/ledger_round_gap.py",
+    "harness_path": "dev/audit/rounds/round13/D14/s3/ledger_round_gap.py",
+    "value": 16,
+    "unit": "classes",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 vCPU cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "counts and money only; contention-immune",
+    "tolerance": "exact",
+    "load1": 1.0,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/fold_ledger.py:check",
+   "perturbation": {
+    "change": "judge_files gains one round-12 record with an unplaced survivor: violations go 0 -> 1",
+    "expected_direction": "up",
+    "observed_value": 1
+   },
+   "metric_definition": "classes named by open round-12 issues with no R12 instance in bugclasses.json; violations of check with and without a round-12 record",
+   "phenomenon_property": "A coverage check enumerates its obligation from the artefacts that happen to exist, so a missing artefact reads as an empty clean one.",
+   "seam_rule": "grep -rn \"round\\*/JUDGE.json\" tools tests .claude/workflows",
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-silent-zero",
+   "files": [
+    "tools/audit/fold_ledger.py",
+    "dev/audit/config/bugclasses.json"
+   ],
+   "proposed_fix_scope": "Make check require a judge record, or a recorded exemption, for every round from the first in-tree one to the VERSION major, then fold round 12. Barrier home: fold_ledger.py check in governance.yml and prepr.sh, under 1 s."
+  },
+  {
+   "id": "D14-s3-02",
+   "scope": "D14-s3",
+   "step": "D14.M3",
+   "title": "The nightly replay freezes dt_util only, so 170 fresh readings are judged stale",
+   "severity": "low",
+   "claim": "In a 2 h replay of install-away.json, 342 of 790 InputReader._age_gate calls judge a reading at the wall clock, and 170 of those readings are marked stale that the replayed instant calls fresh.",
+   "mechanism": "entry_reader without now= falls back to datetime.now(UTC). pump_arbiter, duty_switch and fault_hold build readers that way, and run_fixture freezes homeassistant.util.dt alone. In production the two clocks agree. In the replay the pump arbiter and duty switch always run on missing inputs, and no invariant says so: published series differ in 0 places, offenders are 0 in both arms.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_clock.py",
+    "harness_path": "dev/audit/rounds/round13/D14/s3/replay_clock.py",
+    "value": 170,
+    "unit": "readings",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 vCPU cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "counts and money only; contention-immune",
+    "tolerance": "exact",
+    "load1": 10.57,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.inputs:InputReader._age_gate",
+   "perturbation": {
+    "change": "inputs.datetime.now answers the frozen instant (arm frozen): off_clock 342 -> 0, false_stale 170 -> 0",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "readings marked stale at the wall clock that are within their limit at the frozen cycle clock, 2 h window",
+   "phenomenon_property": "A replayed cycle holds two different answers to \"now\", so a path reading the second one is exercised only in its degraded branch.",
+   "seam_rule": "grep -rnE \"datetime\\.now\\(|time\\.time\\(\" custom_components/heatpump_optimizer",
+   "stop_rule_class": "bug",
+   "class_guess": "P2",
+   "files": [
+    "tests/replay.py",
+    "custom_components/heatpump_optimizer/inputs.py",
+    "custom_components/heatpump_optimizer/pump_arbiter.py",
+    "custom_components/heatpump_optimizer/duty_switch.py",
+    "custom_components/heatpump_optimizer/fault_hold.py"
+   ],
+   "proposed_fix_scope": "Have the reader fall back to dt_util.utcnow, or have replay.py freeze inputs.datetime, and add an off-clock count of 0 to the replay as an invariant. Barrier home: tests/replay.py; no extra replay needed."
+  },
+  {
+   "id": "D14-s3-03",
+   "scope": "D14-s3",
+   "step": "D14.M3",
+   "title": "The nightly replay fires no state-change event, so booked cost is 4.6 % off unnoticed",
+   "severity": "low",
+   "claim": "Replaying synthetic-dhw-only.json 00:00-12:00 delivers 0 calls to the 2 registered heat_pump_power listeners and books 1.147 SEK where the recorded meter times the recorded price is 1.202 SEK (-4.58 %), with 0 invariant offenders.",
+   "mechanism": "run_fixture sets states at cycle instants and calls no listener. cycle_draw.attach therefore hears nothing, CycleDraw.close falls back to the closing reading, and each run is booked one interval early at the previous price. With the recorded changes delivered the booked cost equals the meter integral, so production is right and the replay grades the fallback path.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_events.py",
+    "harness_path": "dev/audit/rounds/round13/D14/s3/replay_events.py",
+    "value": -4.58,
+    "unit": "%",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 vCPU cloud container, Python 3.14",
+    "cpu_or_wall": "ratio",
+    "contention_note": "counts and money only; contention-immune",
+    "tolerance": "+-0.1",
+    "load1": 3.09,
+    "thread_factor": 1.007
+   },
+   "instrumented_symbol": "heatpump_optimizer.cycle_draw:attach",
+   "perturbation": {
+    "change": "each recorded change between two cycles is set and its listeners are called at its own instant (276 calls): cost error -4.58 % -> 0.00 %",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "100*(published lifetime heating cost / minute integral of recorded meter x recorded price - 1) at the last replayed cycle",
+   "phenomenon_property": "The replay double omits an input channel Home Assistant delivers, so event-driven code runs only its unheard fallback and no invariant compares the books with the recording.",
+   "seam_rule": "grep -rnE \"async_track_state_change_event|async_track_state_report_event\" custom_components/heatpump_optimizer",
+   "stop_rule_class": "bug",
+   "class_guess": "P11",
+   "files": [
+    "tests/replay.py",
+    "custom_components/heatpump_optimizer/cycle_draw.py"
+   ],
+   "proposed_fix_scope": "Deliver the recorded rows between cycles to the registered listeners, and add an invariant that booked energy and cost equal the meter integral within 1 %. Barrier home: tests/replay.py; no extra replay needed.",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_events.py",
+    "value": 0.0,
+    "note": "booked energy is 2.745 kWh in both arms and equals the recorded integral; only the price attribution moves"
+   }
+  },
+  {
+   "id": "D14-s3-04",
+   "scope": "D14-s3",
+   "step": "D14.M3",
+   "title": "The replay no_default invariant flags a correct install whose sensors report in °F",
+   "severity": "low",
+   "claim": "With the install-away temperature sensors reporting in °F, inv_no_default raises 6 offenders in 8 cycles on values identical to those the °C replay publishes with 0 offenders.",
+   "mechanism": "readings is filled with float(state) in the source unit and compared with published °C, so a published 5.0 or 22.0 that a sensor did read (41.0 or 71.6 °F) counts as a constructor default. Both committed fixtures are in °C, so the lane stays green until a °F install is recorded.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/no_default_units.py",
+    "harness_path": "dev/audit/rounds/round13/D14/s3/no_default_units.py",
+    "value": 6,
+    "unit": "offenders",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 vCPU cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "counts and money only; contention-immune",
+    "tolerance": "exact",
+    "load1": 7.83,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/replay.py:inv_no_default",
+   "perturbation": {
+    "change": "the readings handed to the invariant also carry their °C value: 6 -> 0",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "no_default offenders over a 2 h replay with °F sources, on values equal to those of the °C replay",
+   "phenomenon_property": "An invariant compares published model-unit values with raw source-unit readings.",
+   "seam_rule": "grep -n \"readings\" tests/replay.py",
+   "stop_rule_class": "bug",
+   "class_guess": "N-missing-unit-scale",
+   "files": [
+    "tests/replay.py"
+   ],
+   "proposed_fix_scope": "Normalise each reading by its unit_of_measurement before inv_no_default. Barrier: a °F pair in controls() of tests/replay.py, under 1 s."
+  },
+  {
+   "id": "D14-s3-05",
+   "scope": "D14-s3",
+   "step": "D14.M5",
+   "title": "Seven class ratchets sit 13 seams above their count, so a new seam of the class passes",
+   "severity": "low",
+   "claim": "At the baseline 7 of the 27 class_ratchet.json records exceed the measured count by 13 seams in total, and class_ratchet.py exits 0 with one N-record-before-send seam planted in the package.",
+   "mechanism": "judge_count passes a count below its record and only prints a request to re-record. Seams closed since 0607c41b14 left slack in N-order-coupling 3, N-record-before-send 2, N-solve-recompute 1, N-stale-step-actuation 1, P1 4, P2 1 and P7 1. The docstring says the ratchet only ever tightens, and nothing tightens it.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/ratchet_slack.py",
+    "harness_path": "dev/audit/rounds/round13/D14/s3/ratchet_slack.py",
+    "value": 13,
+    "unit": "seams",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 vCPU cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "counts and money only; contention-immune",
+    "tolerance": "exact",
+    "load1": 11.38,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/class_ratchet.py:judge_count",
+   "perturbation": {
+    "change": "the N-record-before-send record is lowered to its measured count: the planted run goes from exit 0 to exit 1",
+    "expected_direction": "up",
+    "observed_value": 1
+   },
+   "metric_definition": "sum over class_ratchet.json of recorded minus measured count; exit code with one planted seam",
+   "phenomenon_property": "A one-sided ratchet whose record is not lowered when a seam closes admits that many re-introductions of the class.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 tests/class_ratchet.py | grep \"below its recorded\"",
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tests/class_ratchet.py",
+    "dev/audit/config/class_ratchet.json"
+   ],
+   "proposed_fix_scope": "Lower the 7 records now, and fail (or auto-re-record on main) when a measured count is below its record. Barrier home: tests/class_ratchet.py, no added seconds."
+  },
+  {
+   "id": "D14-s3-06",
+   "scope": "D14-s3",
+   "step": "D14.M4",
+   "title": "The replayed day makes 16 % more production calls than on 23 December; its cost check is red",
+   "severity": "medium",
+   "claim": "Replaying synthetic-dhw-only.json makes 4,707,413 production function calls at the baseline against 4,049,228 at 7aaeca63f4 (2026-12-23), and on a quiet box the lane reads cpu_ratio 3.35 over its 2.7082 budget and loop_cpu_ratio 0.231 over 0.1838.",
+   "mechanism": "Per-cycle work grew over several merges: 2,543,551 calls at 203b4dfc72 (2026-11-04/05), 4,049,228 on 2026-12-23, 4,707,413 now. zone_physics._direct_span and _step_unvalved_1z and the buffer-loss helpers they call lead the added own time. Alternating runs on one machine give cpu_ratio 2.25, 2.46 (2026-12-11), 2.65 (2026-12-23) and 3.30, and loop_cpu_ratio 0.137, 0.174, 0.178 and 0.23. COST_CUTS and LOOP_CREEP_STEPS declare no step after 2026-12-13, and tests/stress.py passes at the baseline. The CPU figures are provisional: true; the call counts are exact.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/cycle_calls.py 7aaeca63f4 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "harness_path": "dev/audit/rounds/round13/D14/s3/cycle_calls.py 7aaeca63f4 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "value": 4707413,
+    "unit": "calls",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "Linux x86_64, 4 vCPU cloud container, Python 3.14",
+    "cpu_or_wall": "count",
+    "contention_note": "counts and money only; contention-immune",
+    "tolerance": "exact",
+    "load1": 2.51,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._async_update_data",
+   "perturbation": {
+    "change": "the production tree of 7aaeca63f4 replaces the baseline: 4,707,413 -> 4,049,228 calls, cpu_ratio 3.30 -> 2.65",
+    "expected_direction": "down",
+    "observed_value": 4049228
+   },
+   "metric_definition": "Python calls in package modules over the 48 replayed cycles of synthetic-dhw-only.json under cProfile",
+   "phenomenon_property": "Work per cycle grows across merges while each gate compares only with its own budget band, so the sum is seen by no merge.",
+   "seam_rule": "python3 dev/audit/rounds/round13/D14/s3/cycle_calls.py <older commit> HEAD",
+   "stop_rule_class": "bug",
+   "class_guess": "N-solve-recompute",
+   "files": [
+    "custom_components/heatpump_optimizer/zone_physics.py",
+    "custom_components/heatpump_optimizer/zone_groups.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "tests/replay.py"
+   ],
+   "proposed_fix_scope": "Hold what is constant per solve (buffer loss and capacity, zone groups) outside the step loop, and gate the exact call count of the synthetic day as a ratchet. Barrier home: tests/replay.py on the pull-request lane, about 20 s.",
+   "null_control": {
+    "command": "python3 dev/audit/rounds/round13/D14/s3/cycle_cost_ab.py 3 9b111749ab ... 9b111749ab",
+    "value": "3.3123 vs 3.3001",
+    "note": "the baseline listed twice in the alternating run agrees within 0.4 %"
+   }
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Null control: the same replay twice publishes the same series, both fixtures",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_variants.py --report",
+   "value": "0 series"
+  },
+  {
+   "claim": "N-unordered-tiebreak: PYTHONHASHSEED 0, 1 and 2, and reversed input and config order, change no published series",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_variants.py --report",
+   "value": "0 series in 6 variants"
+  },
+  {
+   "claim": "P8: a EUR feed changes unit labels and the cost wording only, no figure (syn); the install day publishes no change",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_variants.py --report (syn:eur, ins:eur)",
+   "value": "14 label series, 0 figures"
+  },
+  {
+   "claim": "P8, N-missing-unit-scale: öre/kWh and SEK/MWh feeds equal the SEK/kWh replay to float rounding (syn)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_variants.py --report",
+   "value": "1 series, last-digit rounding"
+  },
+  {
+   "claim": "N-missing-unit-scale: W for kW changes nothing; °F for °C changes 0.1-degree rounding ties only on the DHW day",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_variants.py --report",
+   "value": "0 and 7 series"
+  },
+  {
+   "claim": "Harness gap: ins:ore differs in 84 series because run_fixture feeds price_series_entity past the unit reader, as the Tibber path does; not a production defect",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_variants.py --report",
+   "value": "84 series"
+  },
+  {
+   "claim": "P4: a 4e-15 °C input change on the install day moves the plan inside the stop tolerance; cost plus deferred cost moves at most 0.048 SEK",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_variants.py --report (ins:fahrenheit)",
+   "value": "0.048 SEK of about 40"
+  },
+  {
+   "claim": "P7: a window on the 2026-03-29 and 2026-10-25 transitions raises no invariant offender, and money, feed, energy identities hold",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_class_checks.py",
+   "value": "0 broken"
+  },
+  {
+   "claim": "N-objective-as-money: cost_predicted equals the published schedule priced at the published price",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_class_checks.py",
+   "value": "0 broken cycles, 104 when planted"
+  },
+  {
+   "claim": "N-partial-payload-parse: every schedule row inside the feed carries the recorded feed price",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_class_checks.py",
+   "value": "0 broken cycles, 96 when planted"
+  },
+  {
+   "claim": "N-unmetered-reference: published lifetime energy equals the recorded meter integral on 4 replays",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_class_checks.py",
+   "value": "2.745 kWh = 2.745 kWh"
+  },
+  {
+   "claim": "N-period-rollover: a window across the month end books the same energy as the unshifted one",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_class_checks.py",
+   "value": "0 broken, 1 when planted"
+  },
+  {
+   "claim": "N-wrong-law: 8 °C colder outdoors raises the planned space energy and the baseline cost",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_variants.py --report (ins:colder)",
+   "value": "8.17 -> 21.84 kWh; 46.73 -> 85.04 SEK"
+  },
+  {
+   "claim": "P1: nan, unavailable and 1e9 bursts over 30 % of the window raise no finite, no_default or cycle offender",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_variants.py --report",
+   "value": "0 offenders in 6 variants"
+  },
+  {
+   "claim": "N-staleness, N-no-expiry: sources that stop at a quarter of the window raise no offender and log one warning per condition",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_variants.py --report",
+   "value": "0 offenders, 0 repeated warnings"
+  },
+  {
+   "claim": "N-log-flood: no variant repeats a warning in more than 2 cycles; with the latch removed the no-weather day does",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/reintroduce.py",
+   "value": "0 -> 1 planted"
+  },
+  {
+   "claim": "The replay unit detectors move on re-introduction: power scale, price scale, °F table",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/reintroduce.py",
+   "value": "0->14, 1->45, 7->127 series"
+  },
+  {
+   "claim": "N-restart, N-future-clamp: a cold restart and a reload mid-window raise no offender, and the return ahead survives the reload (away invariant)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_variants.py --report",
+   "value": "0 offenders in 4 variants"
+  },
+  {
+   "claim": "N-unbounded-retention: the only containers growing over the day are DefrostDerate._factor_memo and AccuracyTracker.lead_pending, both capped in code (_FACTOR_MEMO_MAX, 512)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_variants.py --report",
+   "value": "2 growing, 2 capped"
+  },
+  {
+   "claim": "N-dead-input: of 242 option keys one has no reader (buffer_tank_heat_loss, a legacy key no page offers)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/dead_fields.py",
+   "value": "1 unread, 0 offered"
+  },
+  {
+   "claim": "N-dead-input on the replay: keys that move no published series in one cycle of either fixture, all with a reader in dead_fields.py; the feature is off in the fixtures",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/dead_inputs.py",
+   "value": "74 of 154 keys unmoved in one cycle, 1 without a reader; null arm 0 series"
+  },
+  {
+   "claim": "Peak-tariff price and peaks averaged move nothing in the first cycle and move the plan from the third: with no peak on record the threshold is a documented solver sentinel (tariff.py, threshold_kw)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_variants.py --report (ins:peak_price, ins:peak_avg)",
+   "value": "projected_peak_cost 82.98 -> 107.87 and 144.0 SEK"
+  },
+  {
+   "claim": "N-inverted-aggregate: the billed peak equals the brute-force mean of the three highest windows or days",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/open_classes.py",
+   "value": "0 of 40 months, 40 when planted"
+  },
+  {
+   "claim": "N-partial-window-extrapolation: coverage_factor answers nothing before 24 settled hours and month over settled hours after",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/open_classes.py",
+   "value": "0 of 149 instants, 47 when planted"
+  },
+  {
+   "claim": "N-event-misattribution: the replayed morning publishes one draw for the one shower recorded, none for the charge at 04:00",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/open_classes.py",
+   "value": "1 event"
+  },
+  {
+   "claim": "N-reap-lock: shutdown terminates the worker before the solve releases the transport lock",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/open_classes.py",
+   "value": "0 late, 1 when planted"
+  },
+  {
+   "claim": "N-stamp-claim-conflict: a branch that adds a claim merges over a claim-emptying stamp and keeps its own line and the new stamp",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/open_classes.py",
+   "value": "driver exit 0"
+  },
+  {
+   "claim": "N-table-value: unit, emitter, era and fuse constants equal their defining values; the Göteborg Energi 49 SEK/kW row matches a public price report",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/open_classes.py",
+   "value": "0 of 11, 1 when planted"
+  },
+  {
+   "claim": "N-copy-style: no shipped language mixes straight and curly double quotes",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/open_classes.py",
+   "value": "0 in 6 languages, 6 when planted"
+  },
+  {
+   "claim": "N-entry-data-placement: 41 numeric options are also held in entry.data; scaling the data copy changes no published series",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/open_classes.py",
+   "value": "0 series"
+  },
+  {
+   "claim": "N-name-sort: every entity family sorts as one run in every shipped language",
+   "command": "entities.py #1760; python3 tools/audit/archscore/vector.py <tree root>",
+   "value": "family_splits 0"
+  },
+  {
+   "claim": "N-duplicated-rule: clone counts of the tree; known open D14-issue-4734, no new site judged",
+   "command": "python3 tools/audit/archscore/vector.py <tree root>",
+   "value": "duplication 3, shape 21, literal 97 copies"
+  },
+  {
+   "claim": "known open D14-s1-04 class N-comment-style still reproduces: units with a sentence over 40 words, unchanged against the base",
+   "command": "PYTHONPATH=tests/hastub python3 tests/comment_ratchet.py",
+   "value": "1844 units, 0 added"
+  },
+  {
+   "claim": "P10: every kernel arm of tests/replay.py passes; its only failures are cycle_cost (D14-s3-06)",
+   "command": "PYTHONPATH=tests/hastub python3 tests/replay.py",
+   "value": "232 of 234 pass"
+  },
+  {
+   "claim": "27 class-ratchet enumerators with their null, perturbation and refuse controls: none over its record",
+   "command": "PYTHONPATH=tests/hastub python3 tests/class_ratchet.py --self-test",
+   "value": "27 controls run, 0 failed, 1 void (P4, #3785)"
+  },
+  {
+   "claim": "Barrier scripts at the baseline: features 6435, features_inputs 386, features_cycle 105, features_surface 1474, finite_boundary 167, dst_checks 162, doc_claims 493, optimality 116, ha_contract 131, structure, arch_score_head, stress, card.mjs, card_browser.mjs",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/run_detectors.py",
+   "value": "all exit 0"
+  },
+  {
+   "claim": "Instrument barriers at the baseline: merge_train, roster_sync, roster_edit, topic_grammar, record_row, pulse, relay_handoff_lag, check_scopes, selftest_scope, selftest_absorb, budget_raise_gate and body_push self-tests, shell_hazard, field_coverage, agreement",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/run_detectors.py",
+   "value": "all exit 0"
+  },
+  {
+   "claim": "entities.py in a complete clone at the baseline; its two failures in the audit export are judged against this run",
+   "command": "PYTHONPATH=tests/hastub python3 tests/entities.py",
+   "value": "export: 2 of 3527 fail; clone: 2 of 3527 fail, two other checks that need a github.com origin; no check fails in both"
+  },
+  {
+   "claim": "I1: the mutation site inventory agrees with the ledger and the comment-only null control survives every driver in play",
+   "command": "PYTHONPATH=tests/hastub python3 tests/mutation_table.py --scope full --max 6 --seed 13 --scripts tests/finite_boundary.py,tests/features_cycle.py",
+   "value": "0 unpinned of 13417 sites"
+  },
+  {
+   "claim": "N-unmetered-reference census",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r10_rca_sav_estimate.py census",
+   "value": "6 of 6 cells, 0 out of band"
+  },
+  {
+   "claim": "N-approval-rebuy: no verdict was re-bought on an unchanged patch-id",
+   "command": "the file dev/audit/harnesses/r12_d14_gh_inputs.py wrote ($HOME/d14-gh-inputs.json), window 2026-12-30T00:00:00Z to 2026-12-31T19:15:35Z",
+   "value": "0 of 20 pull requests"
+  },
+  {
+   "claim": "N-dispatch-overreach: 70 dispatches lost no ledger runner-minute",
+   "command": "the file dev/audit/harnesses/r12_d14_gh_inputs.py wrote ($HOME/d14-gh-inputs.json), window 2026-12-30T00:00:00Z to 2026-12-31T19:15:35Z",
+   "value": "0.0 min"
+  },
+  {
+   "claim": "N-gate-yield: no blocked verdict in the window",
+   "command": "the file dev/audit/harnesses/r12_d14_gh_inputs.py wrote ($HOME/d14-gh-inputs.json), window 2026-12-30T00:00:00Z to 2026-12-31T19:15:35Z",
+   "value": "0 of 43"
+  },
+  {
+   "claim": "N-p2b-assembly-reader: 16 main push runs read; every name mismatch is the run-name rewrite of known D14-s1-84",
+   "command": "the file dev/audit/harnesses/r12_d14_gh_inputs.py wrote ($HOME/d14-gh-inputs.json), window 2026-12-30T00:00:00Z to 2026-12-31T19:15:35Z",
+   "value": "16 of 16"
+  },
+  {
+   "claim": "N-postreview-merge-red: none of 6 re-carry merges was reddened, but none had runs at both ends",
+   "command": "the file dev/audit/harnesses/r12_d14_gh_inputs.py wrote ($HOME/d14-gh-inputs.json), window 2026-12-30T00:00:00Z to 2026-12-31T19:15:35Z",
+   "value": "0 measured of 6"
+  },
+  {
+   "claim": "known open D14-s2-81 still reproduces: n_staleness.py exits 1 on an import error without custom_components on the path",
+   "command": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_staleness.py",
+   "value": "rc 1; rc 0 with custom_components on PYTHONPATH"
+  },
+  {
+   "claim": "Ledger self-consistency: totals, per-round sums, maxima, status against barrier, cited paths and schema enum",
+   "command": "python3 dev/audit/rounds/round13/D14/s3/ledger_check.py",
+   "value": "0 bad rows of 88 classes"
+  },
+  {
+   "claim": "Harness gap: a window dated after the real clock logs a stamp-ahead warning every cycle, because two reader clocks disagree only in the replay (D14-s3-02)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s3/replay_variants.py --report",
+   "value": "24 of 24 cycles at 2027-03-28; 0 at 2026-03-29"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D14/s3/run_detectors.py",
+  "dev/audit/rounds/round13/D14/s3/replay_variants.py",
+  "dev/audit/rounds/round13/D14/s3/show_diff.py",
+  "dev/audit/rounds/round13/D14/s3/reintroduce.py",
+  "dev/audit/rounds/round13/D14/s3/replay_class_checks.py",
+  "dev/audit/rounds/round13/D14/s3/open_classes.py",
+  "dev/audit/rounds/round13/D14/s3/replay_clock.py",
+  "dev/audit/rounds/round13/D14/s3/replay_events.py",
+  "dev/audit/rounds/round13/D14/s3/no_default_units.py",
+  "dev/audit/rounds/round13/D14/s3/cycle_calls.py",
+  "dev/audit/rounds/round13/D14/s3/cycle_cost_ab.py",
+  "dev/audit/rounds/round13/D14/s3/cycle_cost_bisect.py",
+  "dev/audit/rounds/round13/D14/s3/dead_fields.py",
+  "dev/audit/rounds/round13/D14/s3/dead_inputs.py",
+  "dev/audit/rounds/round13/D14/s3/ledger_check.py",
+  "dev/audit/rounds/round13/D14/s3/ledger_round_gap.py",
+  "dev/audit/rounds/round13/D14/s3/ratchet_slack.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "D14-s2",
+   "file": ".github/workflows/ci.yml",
+   "symbol": "N-livehead-operator-cancel",
+   "what": "d14-gh-inputs.json counts 25 class instances and 260.3 runner-minutes lost to cancels at live heads between 2026-12-30T00:00Z and 2026-12-31T19:15Z, 2 of them unattributed."
+  },
+  {
+   "owner_seat": "D14-s1",
+   "file": "tools/audit/seat/bus.sh",
+   "symbol": "N-orphaned-handoff",
+   "what": "One handoff is stranded in the window: topic r13-nzone-proto-p1-p3, 56.7 h old, no pull request."
+  },
+  {
+   "owner_seat": "D14-s1",
+   "file": "custom_components/heatpump_optimizer/grid_fee.py",
+   "symbol": "SWEDEN_CATALOG ellevio_villa_effekt_2026",
+   "what": "The row is labelled to 2026-05-31 and is still offered; Swedish press reports that Ellevio ended the villa capacity fee on 2026-06-01. Göteborg Energi announced time-of-use capacity fees from 2026-09-01 for remaining groups, so its row may be out of date too."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "dev/audit/README.md",
+   "symbol": "Round start, step 2",
+   "what": "The documented command python3 tools/audit/archscore/vector.py custom_components/heatpump_optimizer exits 1 (FileNotFoundError); the tool takes the tree root and exits 0 with a dot."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/zone_physics.py",
+   "symbol": "_direct_span, _step_unvalved_1z",
+   "what": "The largest added own time on the replayed day between 7aaeca63f4 and the baseline (D14-s3-06); a CPU seat can measure it on the Raspberry-Pi class."
+  }
+ ]
+}
