@@ -1,0 +1,11 @@
+  FAIL sustained evidence does move it
+  FAIL the learned derate lowers the COP the optimizer uses
+  FAIL the ambient humidity selects the bucket that was learned  [3.062 vs 3.062]
+  FAIL an explicit humidity still wins over the ambient default
+  ok   an unresolvable recorded_at FAILS the ratchet, it is not merely noted (#361)
+  FAIL a populated frost-band bucket really does reach the COP the plan prices  [clamped 3.0625, unclamped 3.0625, none 3.0625 — if these were equal this fixture would prove nothing about the bound]
+  FAIL and the new bound can only ever make the frost band MORE careful  [clamped 3.0625 <= plain 3.0625 < old 3.0625: an upgrading install with a learned factor above 1.0 loses exactly that optimism 
+  FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']
+  ok   the ratchet FAILS on an improvement instead of printing a note (#350)
+  ok   a pump command that FAILED is not remembered as done
+7 of 6435 FEATURE CHECKS FAILED

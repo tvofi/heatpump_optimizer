@@ -1,6 +1,6 @@
 # verify-D7-3
 
-22 votes: verify 12, weaken 8, unresolved 1, refute 1.
+22 votes: verify 13, weaken 8, refute 1.
 
 V1 logs are in `v1/`, run on 4 cores with one thread each at load1 1.7 to 3.3 and thread_factor 1.00; every number is a count, so load does not bear on it. Harnesses: `run_v1.sh`, `run_twin.sh` (finders'), `v2_*.py`, `v2_card.mjs`, `v2_slotb.sh` (mine).
 
@@ -68,13 +68,13 @@ V1 logs are in `v1/`, run on 4 cores with one thread each at load1 1.7 to 3.3 an
 
 - value: 496 of 5000 random points after one learned bucket; 0.0 to 3.5% of weather in a simulated winter
 - metric_definition: random weather points (-20..15 C, 40..100 %) where factor() differs from my own four-corner blend, after 61 observations in one bucket; then the same over weather drawn from three simulated climates at days 7, 30 and 90
-- method: V1: m5_defrost.py and --perturb. V2: v2_runtime.py f06.
+- method: V1: m5_defrost.py and --perturb. V2: v2_runtime.py f06. tests/features.py was run on the tree as it stands (v2_slotb_rest.sh) and with only the short cut changed (v2_defrostfix.sh).
 - reproduced: 372 of 5040, worst overstatement 0.231; perturbed 0 of 5040
 - independent_value: 496 of 5000; 0.0..3.5% in simulated weather
-- attacks: The defect is in the measured tree and is real. Consequence tested: it needs three of four neighbouring buckets at exactly the same value. In a 90-day simulated winter the wrong share was 3.5% on day 7 in the mild climate (mean COP overstatement 0.0045) and 0.0% by day 30; 0.0% in the continental climate; 0.1% in the near-zero humid one. The worst single point overstates by 0.14 to 0.24. The house then plans on a slightly optimistic COP in some frost hours early in learning; comfort is not at stake. The finder itself records that the pinned commit does not hold this line, so the judge should settle first whether it ships; I did not compare with history.
+- attacks: The defect is in the measured tree and is real. Consequence tested: it needs three of four neighbouring buckets at exactly the same value. In a 90-day simulated winter the wrong share was 3.5% on day 7 in the mild climate (mean COP overstatement 0.0045) and 0.0% by day 30; 0.0% in the continental climate; 0.1% in the near-zero humid one. The worst single point overstates by 0.14 to 0.24. The house then plans on a slightly optimistic COP in some frost hours early in learning; comfort is not at stake. The finder itself records that the pinned commit does not hold this line, so the judge should settle first whether it ships; I did not compare with history. Six checks of tests/features.py are red on this tree, so the gate would stop it today.
 - reachable: yes: coordinator.py and thermal_model.py both call factor() in every solve
 - class: new (nearest P2: a guard complete at one seam, short at its sibling)
-- seam_rule_enumerates: partly: the seam_rule lists failing checks, not the seams; the short cut has one site.
+- seam_rule_enumerates: partly: the seam_rule lists failing checks, not the seams; the short cut has one site. Its count, six, is right.
 
 ## D7-s3-07: verify, low
 
@@ -112,14 +112,14 @@ V1 logs are in `v1/`, run on 4 cores with one thread each at load1 1.7 to 3.3 an
 - class: new
 - seam_rule_enumerates: yes: m9_ledger.py enumerates 158 special cases, 3 of them without reason or gain
 
-## D7-s3-10: unresolved, medium
+## D7-s3-10: verify, medium
 
-- value: pending
+- value: 0 calls of slot B's reader in 9 scripts; 0 FAIL lines caused by the mutation
 - metric_definition: calls of _read_slot_b, and FAIL lines only on the mutant, while nine test scripts run on a tree whose _read_slot_b reads slot A's three keys
 - method: V1: m5_slot_b.py features_inputs, and --perturb on features_actuation. V2: v2_slotb.sh, an on-disk production mutation in a copy.
 - reproduced: 0 calls of slot B's reader, 16 of slot A's; perturbed 1
-- independent_value: pending
-- attacks: Single-line production mutation: custom_components/heatpump_optimizer/room_source.py, in _read_slot_b, CONF_ROOM_SOURCE_B_POWER_ENTITY -> CONF_ROOM_SOURCE_A_POWER_ENTITY (all three keys were swapped at once here, which is the stronger form). The tests do configure slot B entities in the options flow and entity checks, so the attack was that one of those reads it.  Today's code is right; what is missing is the alarm if it breaks, and the failure would be silent: room B's heat taken from room A's sensors.
+- independent_value: 0 calls of slot B's reader in 9 scripts; 0 FAIL lines caused by the mutation
+- attacks: Single-line production mutation: custom_components/heatpump_optimizer/room_source.py, in _read_slot_b, CONF_ROOM_SOURCE_B_POWER_ENTITY -> CONF_ROOM_SOURCE_A_POWER_ENTITY (all three keys were swapped at once here, which is the stronger form). The tests do configure slot B entities in the options flow and entity checks, so the attack was that one of those reads it. It does not: the mutant logs every call, and the count is 0 in all of features, entities, features_inputs, features_plan, features_surface, features_actuation, config_flow_steps, guard_pins and setup_outcomes. Six of them have no failure; entities (75) and setup_outcomes (2) fail identically on the unmutated tree, because the unpacked tree is no git repository; the 7 in features are the six of D7-s3-06 and one git check. Today's code is right; what is missing is the alarm if it breaks, and the failure would be silent: room B's heat taken from room A's sensors.
 - reachable: yes: observe_cycle reads slot B for any entry with a second room source
 - class: I1 is not a fit (it is about miscounted kills); nearest P11, else new
 - seam_rule_enumerates: the rule is a trace of every script and was not repeated in full; my mutant run covers the nine scripts that name slot B or step a room source

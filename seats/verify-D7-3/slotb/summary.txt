@@ -1,3 +1,12 @@
 clean features_inputs rc=0 fails=0 marks=0 secs=69
 mut features_inputs rc=0 fails=0 marks=0 secs=72
 mut guard_pins rc=0 fails=0 marks=0 secs=112
+mut setup_outcomes rc=0 fails=2 marks=0 secs=640
+clean setup_outcomes rc=0 fails=2 marks=0 secs=643
+mut features_surface rc=0 fails=0 marks=0 secs=366
+mut entities rc=1 fails=78 marks=0 secs=505
+mut features_actuation rc=0 fails=0 marks=0 secs=527
+mut config_flow_steps rc=0 fails=0 marks=0 secs=45
+clean entities rc=1 fails=78 marks=0 secs=142
+mut features_plan rc=0 fails=0 marks=0 secs=1193
+mut features rc=1 fails=11 marks=0 secs=1759
