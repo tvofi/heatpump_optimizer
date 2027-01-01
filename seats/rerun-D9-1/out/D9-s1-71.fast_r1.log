@@ -1,0 +1,16 @@
+
+=== Stress and economics ===
+RESULT ref_proc_ms=30.040 ms
+RESULT perturb=wood_share_fast_r1 label
+RESULT micro_parity_hot=1 bool
+RESULT micro_parity_mix=1 bool
+RESULT micro_orig_hot_ms=1012.57 ms
+RESULT micro_fast_hot_ms=234.29 ms
+RESULT micro_hot_speedup=4.32 ratio
+RESULT micro_orig_mix_ms=1021.23 ms
+RESULT micro_fast_mix_ms=1043.20 ms
+RESULT solve_cost_match=1 bool
+RESULT solve_hook_proc_ms=8600.44 ms
+RESULT thread_factor=1.0000 ratio
+RESULT load1=0.595 load
+RESULT swapins=0 count
