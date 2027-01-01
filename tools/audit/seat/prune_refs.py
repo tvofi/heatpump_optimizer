@@ -278,8 +278,7 @@ def done_group_branches(roster_path: str) -> frozenset:
     import os
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import roster_lib
-    with open(roster_path, encoding="utf-8") as fh:
-        roster = json.load(fh)
+    roster = roster_lib.load_roster_file(roster_path)
     return frozenset(
         roster_lib.branch_of(g)
         for g in roster.get("groups", [])
@@ -290,8 +289,7 @@ def open_group_ids(roster_path: str) -> frozenset:
     """The ids of the roster's groups that are not done (`roster_lib.is_open`)."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import roster_lib
-    with open(roster_path, encoding="utf-8") as fh:
-        return frozenset(roster_lib.open_groups(json.load(fh)))
+    return frozenset(roster_lib.open_groups(roster_lib.load_roster_file(roster_path)))
 
 
 _TOKEN = re.compile(r"[A-Za-z0-9_./+-]+")
@@ -1009,6 +1007,57 @@ def _write_stub(path: str, text: str, mode: int) -> None:
         fh.write(text)
 
 
+def _self_test_derived(results: list) -> None:
+    """Which branches go is read off the DERIVED roster: a `done` no carry
+    proves is an open group, so its branch is kept and named."""
+    import contextlib
+    import io
+    import tempfile
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import roster_lib
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
+    from throwaway_git import throwaway_git_init
+    with tempfile.TemporaryDirectory(prefix="prune_refs_derived.") as td:
+        d = Path(td)
+
+        def g(*a):
+            return subprocess.run(["git", "-C", td, "-c", "user.name=t", "-c", "user.email=t@t", *a],
+                                  capture_output=True, text=True, check=True, env=env).stdout.strip()
+
+        env = throwaway_git_init(td, "-q", "-b", "main")
+        (d / "a.py").write_text("a")
+        g("add", "a.py")
+        g("commit", "-qm", "a")
+        sha = g("rev-parse", "HEAD")
+        g("update-ref", "refs/remotes/origin/main", "main")
+        groups = [{"group": f"R13-{n}", "files": ["a.py"], "carry": carry,
+                   "resume": {"stage": "done", "branch": f"handoff/{n.lower()}"}}
+                  for n, carry in (("PROVEN", [f"c [implemented: {sha}]"]), ("UNPROVEN", []))]
+        roster = d / f"wave-r{roster_lib.DERIVED_DONE_ROUND}-groups.json"
+        roster.write_text(json.dumps({"groups": groups}))
+        got = done_group_branches(str(roster))
+        _check("derived roster: only a proven group's branch is a done branch",
+               got == {"handoff/proven"}, results)
+        (d / "refs").write_text("".join(f"{sha}\trefs/heads/handoff/{n}\n" for n in ("proven", "unproven")))
+        (d / "prs").write_text("[]")
+        seen: dict = {}
+
+        def spy(*_a, **kw):
+            seen.update(kw)
+            raise ValueError("seen")
+
+        saved = globals()["plan"], globals()["refs_reachable_from_main"]
+        globals()["plan"], globals()["refs_reachable_from_main"] = spy, lambda _m: set()
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                main(["--refs-file", str(d / "refs"), "--prs-file", str(d / "prs"),
+                      "--roster-file", str(roster)])
+        finally:
+            globals()["plan"], globals()["refs_reachable_from_main"] = saved
+        _check("derived roster: main names an unproven group's branch, not a proven one's",
+               seen.get("named") == {"handoff/unproven"}, results)
+
+
 def _self_test_git(results: list) -> None:
     """The push arm and --topic against a throwaway bare remote (tests/throwaway_git.py)."""
     import os
@@ -1672,6 +1721,7 @@ def self_test() -> int:
     _self_test_keeps(results)
     _self_test_lossless(results)
     _self_test_cli(results)
+    _self_test_derived(results)
     _self_test_git(results)
     _self_test_receipts(results)
 
@@ -1749,8 +1799,8 @@ def main(argv: list) -> int:
         return 2
     roster = None
     if args.roster_file:
-        with open(args.roster_file, encoding="utf-8") as fh:
-            roster = json.load(fh)
+        import roster_lib
+        roster = roster_lib.load_roster_file(args.roster_file)
     named = named_refs(refs, prs_list, roster)
     ages = (None if args.refs_file
             else tip_ages(refs.values(), time.time()))
