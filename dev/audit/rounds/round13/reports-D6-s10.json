@@ -6,7 +6,7 @@
       "dimension": "D6",
       "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
       "report_path": "dev/audit/rounds/round13/D6/s10/REPORT.md",
-      "exposure": "docs/architecture.md was read as an audited text; the task itself lists known open findings. No earlier report, ledger or register was opened.",
+      "exposure": "docs/architecture.md was read as an audited text; the task itself lists known open findings. No earlier report, ledger or register was opened. Part 2 read this seat's own part 1 report, and the repository's git history for the sentences about its past. Web searches were run on outside facts (tariffs, products, physics), none on this project.",
       "coverage": [
         {
           "step": "D6.M1",
@@ -850,118 +850,81 @@
           "step": "D6.M2",
           "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s10 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
           "universe": 4217,
-          "examined": 4088,
+          "examined": 4135,
           "not_reached": [
-            "fi.json#3277aba9a6: Tibber developer site",
             "fi.json#28f47baddf: open to interpretation: the price scale can be read as the size of the penalty, not as prices under which the floor holds",
-            "fi.json#b758511128: money and sleep advice",
-            "fi.json#dc9ad64b31: emitter response physics",
+            "fi.json#b758511128: saving is supported; studies on sleep disagree",
             "fi.json#16f2d54a6d: preheat value: floor saves more one-zone, less two-zone; no metric decides",
-            "fi.json#e159947508: typical data-sheet COP values",
+            "fi.json#e159947508: sources disagree: brine units near 4.4-4.5, air-water 4.5 at A7/W35",
             "fi.json#bb468a864e: judgement of what defaults suit",
-            "fi.json#e159947508.1: physics, law, product fact or advice: no code in the tree decides it",
+            "fi.json#e159947508.1: sources disagree: brine units near 4.4-4.5, air-water 4.5 at A7/W35",
             "fi.json#fb1064e657: open to interpretation: a superlative (\"most effective knob\"); by plan cost over the full sliders price_weight moves the plan more",
-            "fi.json#9fc38f7104: typical glazing value",
-            "fi.json#ab1605bd14: shower temperature",
+            "fi.json#9fc38f7104: one table found gives 0.49 for the glass and 0.37 for the window; no source gives 0.6",
             "fi.json#4cebb6e10a: sensor versus forecast accuracy",
-            "fi.json#afd79a99c2: how often weather integrations publish irradiance",
             "fi.json#9faa630411: open to interpretation: true below the 12 K limit the same text states",
-            "fi.json#67000caba6: defrost physics",
             "fi.json#eb8461f6cc: pump polling intervals",
             "fi.json#4662d98f94: LAN integration behaviour",
             "fi.json#4cebb6e10a.1: physics, law, product fact or advice: no code in the tree decides it",
-            "fi.json#afd79a99c2.1: physics, law, product fact or advice: no code in the tree decides it",
             "fi.json#9faa630411.1: open to interpretation: true below the 12 K limit the same text states",
             "fi.json#eb8461f6cc.1: physics, law, product fact or advice: no code in the tree decides it",
             "fi.json#4662d98f94.1: physics, law, product fact or advice: no code in the tree decides it",
-            "fi.json#65edde0710.1: physics, law, product fact or advice: no code in the tree decides it",
             "fi.json#16f2d54a6d.1: preheat value: floor saves more one-zone, less two-zone; no metric decides",
-            "fi.json#0909460595: GCHV register behaviour",
             "fi.json#5fe6fce2a2: universal over dozens of entities; no common observable for \"more accurate\"",
-            "fi.json#94a95e63b0.1: physics, law, product fact or advice: no code in the tree decides it",
             "fi.json#4cebb6e10a.2: physics, law, product fact or advice: no code in the tree decides it",
             "fi.json#276ae8cf89: controller behaviour assumption and advice",
             "fi.json#88cf6cfd55: requirements on third-party controller",
             "fi.json#9faa630411.2: open to interpretation: true below the 12 K limit the same text states",
             "fi.json#28f47baddf.1: physics, law, product fact or advice: no code in the tree decides it",
-            "fi.json#b758511128.1: money and sleep advice",
-            "fi.json#ab1605bd14.1: physics, law, product fact or advice: no code in the tree decides it",
-            "fi.json#037173b16a: station physics and manufacturer recommendation",
+            "fi.json#b758511128.1: saving is supported; studies on sleep disagree",
+            "fi.json#037173b16a: manuals differ: a 60 C limit on the tap side, up to 70 C or 95 C on the primary side",
             "fi.json#5bdc59d6fc: relative cost of detection errors; advice",
-            "fi.json#bd66f2c1fc: design-point spread guidance for heating circuits",
+            "fi.json#bd66f2c1fc: one commercial page gives 3-5 K and 7-10 K, then 10-15 K for radiators",
             "fi.json#a6e2140f76: physics of a stopped circulation pump",
             "fi.json#fb1064e657.1: open to interpretation: a superlative (\"most effective knob\"); by plan cost over the full sliders price_weight moves the plan more",
-            "fi.json#6323083e08: MQTT QoS recommendation",
             "fi.json#584cdb900a: rationale for an estimate from third-party controller figures",
             "fi.json#584cdb900a.1: rationale for an estimate from third-party controller figures",
-            "fi.json#2fe734b95b: arithmetic against manufacturer quota; no code decides",
             "fi.json#788987c020: forum estimate of radiator response times",
-            "fi.json#65edde0710.2: physics, law, product fact or advice: no code in the tree decides it",
             "fi.json#16f2d54a6d.2: preheat value: floor saves more one-zone, less two-zone; no metric decides",
-            "fi.json#9fc38f7104.1: typical glazing value",
-            "fi.json#116bcde5a4.1: physics, law, product fact or advice: no code in the tree decides it",
-            "fi.json#e159947508.2: typical datasheet COP ranges for real units",
+            "fi.json#9fc38f7104.1: one table found gives 0.49 for the glass and 0.37 for the window; no source gives 0.6",
+            "fi.json#e159947508.2: sources disagree: brine units near 4.4-4.5, air-water 4.5 at A7/W35",
             "fi.json#dc66bc359c: heat exchanger physics",
             "fi.json#fbd7298ded: open to interpretation: true of what the factor is learned from; a COP sensor alone also needs a power or heat meter, which the form enforces",
-            "fi.json#005f7c0fc9: Swedish grid tariffs",
-            "fi.json#99b892a36f: what Swedish tariffs average",
-            "fi.json#c7ada1b74e: what most tariffs use",
-            "fi.json#67d3b417a1: what some grid companies meter",
-            "fi.json#ba92c8d871: what Swedish tariffs bill",
+            "fi.json#005f7c0fc9: market fact that moved: from June 2026 no company must bill a capacity charge; Ellevio and Malarenergi dropped theirs, others paused (hurbra.se/effektavgift-2026)",
+            "fi.json#99b892a36f: market fact that moved: from June 2026 no company must bill a capacity charge; Ellevio and Malarenergi dropped theirs, others paused (hurbra.se/effektavgift-2026)",
+            "fi.json#67d3b417a1: market fact that moved: from June 2026 no company must bill a capacity charge; Ellevio and Malarenergi dropped theirs, others paused (hurbra.se/effektavgift-2026)",
+            "fi.json#ba92c8d871: market fact that moved: from June 2026 no company must bill a capacity charge; Ellevio and Malarenergi dropped theirs, others paused (hurbra.se/effektavgift-2026)",
             "fi.json#7c6b377a80: market economics of self-consumption",
-            "fi.json#c24b05b1fa: typical PV system efficiency",
             "fi.json#c03a903b7c: savings magnitude claim about heating systems",
-            "fi.json#65edde0710.3: physics, law, product fact or advice: no code in the tree decides it",
             "fi.json#16f2d54a6d.3: preheat value: floor saves more one-zone, less two-zone; no metric decides",
-            "fi.json#d86ae39052: how a dead battery's sensor behaves in Home Assistant",
-            "fi.json#a17a0b1aec: market publication time of tomorrow's prices",
+            "fi.json#a17a0b1aec: the text names no time zone: Nord Pool publishes from 12:45 CET, 13:45 in Finland",
             "fi.json#7c65e5b20e: open to interpretation: unavailable/unknown are availability markers; wording",
-            "fi.json#afd79a99c2.2: physics, law, product fact or advice: no code in the tree decides it",
             "fi.json#75452f913d: open to interpretation: the set-point unit's own help states the 5 K shift of a Return temperature",
             "fi.json#6f33de4511: pump's own protection behaviour",
-            "fi.json#27814613af: Luxtronik register behaviour and template advice",
+            "fi.json#27814613af: no public register list found for input 10107",
             "fi.json#eb8461f6cc.2: physics, law, product fact or advice: no code in the tree decides it",
             "fi.json#4662d98f94.2: physics, law, product fact or advice: no code in the tree decides it",
             "fi.json#99cf493b40: advice on which installs benefit",
-            "fi.json#b04985386f: whether 10 \u00b0C suits most homes is not code",
-            "fi.json#8ff7f334ef: fact about Swedish houses",
+            "fi.json#8ff7f334ef: only a forum post says it; no statistic found",
             "fi.json#f65e030c84: post-outage grid and neighbourhood behaviour",
-            "fi.json#4946c7bed0: building physics of rain versus snow",
             "fi.json#46febea91f: claim about installers",
             "fi.json#36d1e0d99b: physical diagnosis of why the immersion element runs",
-            "fi.json#037173b16a.1: physics, law, product fact or advice: no code in the tree decides it",
+            "fi.json#037173b16a.1: manuals differ: a 60 C limit on the tap side, up to 70 C or 95 C on the primary side",
             "fi.json#5bdc59d6fc.1: relative cost of detection errors; advice",
-            "fi.json#116bcde5a4.2: physics, law, product fact or advice: no code in the tree decides it",
-            "fi.json#a1113f65fe.2: physics, law, product fact or advice: no code in the tree decides it",
             "fi.json#fb1064e657.2: open to interpretation: a superlative (\"most effective knob\"); by plan cost over the full sliders price_weight moves the plan more",
-            "fi.json#9fc38f7104.2: typical glazing solar heat gain coefficient",
-            "fi.json#c24b05b1fa.1: typical PV system efficiency is a market figure",
-            "fi.json#a17a0b1aec.1: physics, law, product fact or advice: no code in the tree decides it",
+            "fi.json#9fc38f7104.2: one table found gives 0.49 for the glass and 0.37 for the window; no source gives 0.6",
+            "fi.json#a17a0b1aec.1: the text names no time zone: Nord Pool publishes from 12:45 CET, 13:45 in Finland",
             "fi.json#f65e030c84.1: grid behaviour after outages",
             "fi.json#36d1e0d99b.1: rationale: why an immersion element steps in",
             "fi.json#46febea91f.1: installers' habits",
-            "fi.json#bdf8403a95.1: Nord Pool product; instruction",
             "fi.json#b6bf7ad398: open to interpretation: the Finnish text names the settings group the page is in",
-            "fi.json#edef25a1a2: usual fault causes of a pump",
-            "fi.json#edef25a1a2.1: usual fault causes of a pump",
             "fi.json#3785bd50c1: likely hardware causes",
             "fi.json#6ab058d636: slow-device timing",
             "fi.json#610dd39457: usual suspects, troubleshooting advice",
             "fi.json#aaa765c182: hardware speed",
-            "fi.json#08ebfecd0e: Python interpreter lock behaviour",
+            "fi.json#08ebfecd0e: open to interpretation: lateness is small on this machine, whether it is felt on a slow one was not measurable here",
             "fi.json#cb5a143c4c: other pumps' behaviour",
             "fi.json#b23ce16b0b: drove combi at -25 C, 1 kW: plan still books 60 C; real pump priority",
             "fi.json#b23ce16b0b.1: combi tank in hard cold needs full simulation",
-            "fi.json#2144d134a1: heat pump physics",
-            "fi.json#972b15913e: physics of reheating",
-            "fi.json#8108905123: release history before 5.1.7",
-            "fi.json#8108905123.1: release history before 5.1.7",
-            "fi.json#8108905123.2: release history before 5.1.7",
-            "fi.json#8108905123.3: release history before 5.1.7",
-            "fi.json#8108905123.4: release history before 5.1.7",
-            "fi.json#3515a42317.1: no-violation outcome needs a full solve",
-            "fi.json#8108905123.5: release history before 5.1.7",
-            "fi.json#8108905123.6: release history before 5.1.7",
             "fi.json#00fc6b8926: open to interpretation: the product names compressor frequency apart from \"set-points\"; wording",
             "fi.json#a4c3cf3230: pump behaviour after power cut or reconnect",
             "fi.json#00fc6b8926.1: open to interpretation: the product names compressor frequency apart from \"set-points\"; wording",
@@ -969,18 +932,8 @@
             "fi.json#077e66f73d: pump's own time limit",
             "fi.json#e7e0446bc1: question with a tank stratification rule of thumb",
             "fi.json#d693561dde: open to interpretation: the entry_id field's own help says omitted means all",
-            "architecture.md#41111e9851: design rationale about failure modes",
-            "architecture.md#f81438d74b: opinion on testing method",
-            "architecture.md#f2665a0d86: repository history",
-            "architecture.md#8dd900f067: version history",
-            "architecture.md#772ab5b3cc: CI and installation history",
-            "architecture.md#fa561975a2: decision history",
-            "architecture.md#283b302ddf: Home Assistant release history",
-            "architecture.md#02063cb797: Home Assistant release history",
-            "architecture.md#d2361803d6: Home Assistant release metadata",
-            "architecture.md#23251ad25f: rationale about past objection",
-            "architecture.md#f467fbba3d: open to interpretation: tests/entities.py may catch what doc_claims.py passes; not separated",
-            "architecture.md#b5f0869f6d: vector.py takes 60 s per tree, over file budget; manual optimizer move read NULL"
+            "docs/architecture.md#41111e9851: design rationale about failure modes",
+            "docs/architecture.md#f81438d74b: opinion on testing method"
           ],
           "redispatched": [
             {
@@ -1757,7 +1710,7 @@
             },
             {
               "item": "C394",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C395",
@@ -1813,7 +1766,7 @@
             },
             {
               "item": "C408",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C409",
@@ -1833,7 +1786,7 @@
             },
             {
               "item": "C413",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C414",
@@ -1841,7 +1794,7 @@
             },
             {
               "item": "C415",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C416",
@@ -1861,7 +1814,7 @@
             },
             {
               "item": "C420",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C421",
@@ -1893,7 +1846,7 @@
             },
             {
               "item": "C428",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C429",
@@ -1941,7 +1894,7 @@
             },
             {
               "item": "C440",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C441",
@@ -2029,7 +1982,7 @@
             },
             {
               "item": "C462",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C463",
@@ -2037,7 +1990,7 @@
             },
             {
               "item": "C464",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C465",
@@ -2049,7 +2002,7 @@
             },
             {
               "item": "C467",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C468",
@@ -2157,7 +2110,7 @@
             },
             {
               "item": "C494",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C495",
@@ -2173,7 +2126,7 @@
             },
             {
               "item": "C498",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C499",
@@ -2189,7 +2142,7 @@
             },
             {
               "item": "C502",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C503",
@@ -2197,7 +2150,7 @@
             },
             {
               "item": "C504",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C505",
@@ -2205,7 +2158,7 @@
             },
             {
               "item": "C506",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C507",
@@ -2213,7 +2166,7 @@
             },
             {
               "item": "C508",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C509",
@@ -2221,7 +2174,7 @@
             },
             {
               "item": "C510",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C511",
@@ -2229,7 +2182,7 @@
             },
             {
               "item": "C512",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C513",
@@ -2237,7 +2190,7 @@
             },
             {
               "item": "C514",
-              "state": "not_reached"
+              "state": "examined"
             },
             {
               "item": "C515",
@@ -3796,7 +3749,7 @@
               "state": "not_reached"
             }
           ],
-          "evidence": "2235 true, 44 false, 129 unverifiable. 2091 true rows rest on running production or reading a constant at run time (PROBES.tsv), 144 on reading the code line that emits a log string (TRACES.tsv). The install levels of --population were driven only where a probe builds them."
+          "evidence": "2280 true, 46 false, 82 unverifiable. Of the true rows 144 rest on reading the code line that emits a log string (TRACES.tsv), 15 on git history and package metadata (HISTORY.tsv), 14 on a published web source (EXTRA.tsv), the other 2107 on running production or reading a constant at run time (PROBES.tsv). The install levels of --population were driven only where a probe builds them."
         },
         {
           "step": "D6.M3",
@@ -3816,7 +3769,7 @@
       "unfinished": [
         {
           "step": "D6.M2",
-          "what": "129 units stay undecided, each with its obstacle in LEDGER.tsv: 105 where no code in the tree decides them: physics, law, markets, other products, release history of other projects; 15 where a probe disagrees on one reading of the wording only (ASIDE.tsv); 9 where a drive was tried or set up and only half the sentence could be reached offline."
+          "what": "82 units stay undecided, each with its obstacle in LEDGER.tsv: 60 where no code in the tree decides them (physics, law, markets, other products); web searches were run for the main measurable ones and settled 14 units; 15 open to interpretation; 7 where a drive reached only half the sentence offline."
         }
       ],
       "findings": [
@@ -4056,6 +4009,53 @@
             "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py comfort --perturb"
           ],
           "expected_golden_drift": []
+        },
+        {
+          "id": "D6-s10-06",
+          "scope": "D6-s10",
+          "step": "D6.M2",
+          "title": "docs/architecture.md overstates what doc_claims.py and the architecture score read",
+          "severity": "low",
+          "claim": "Four wrong counts planted in docs/architecture.md (99 sensors, 99 switches, 99 actions, ninety-nine services) all pass the count scan of tests/doc_claims.py, which line 497 says scans every count of a tree-measurable set.",
+          "mechanism": "prose_count_census reads only digit counts in the fixed shapes of _PROSE_COUNT_SHAPES, so sensors, switches, actions and number words go unread; '99 services' is refused. Running the whole script on a commit checkout with the page's 'eight actions' changed to nine, or with '99 sensors and 99 actions' added, also exits 0. Second sentence, lines 503-506: a decomposition of the optimizer 'reads NULL'. python3 dev/audit/rounds/round13/D6/s10/optimizer_move.py OUTDIR moves 55 self-contained functions (844 lines) out of optimizer.py and the score reads dS -1.0, WORSENS, because layer_violations and private_cross_module count every module; moving only the 21 functions that name no other package module reads 0, NULL. Separate from finding 02 because both harnesses need a git checkout of the commit: in the export the ._ files stop doc_claims.py from loading.",
+          "evidence": {
+            "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D6/s10/count_scan.py",
+            "harness_path": "dev/audit/rounds/round13/D6/s10/count_scan.py",
+            "value": 4,
+            "unit": "counts",
+            "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+            "machine": "linux x86_64 cloud container, 4 cores",
+            "cpu_or_wall": "count",
+            "contention_note": "count only; contention-immune",
+            "tolerance": "exact"
+          },
+          "instrumented_symbol": "tests/doc_claims.py:prose_count_census",
+          "perturbation": {
+            "change": "--perturb: the scan also reads '<n> actions' as the service count",
+            "expected_direction": "down",
+            "observed_value": 3
+          },
+          "metric_definition": "wrong counts of tree-measured sets planted in docs/architecture.md that the scan does not refuse, of four",
+          "phenomenon_property": "Each instrument docs/architecture.md describes reads what the page says it reads",
+          "seam_rule": "awk -F'\\t' '$6==\"false\" && $1 ~ /architecture/' dev/audit/rounds/round13/D6/s10/LEDGER.tsv",
+          "null_control": {
+            "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D6/s10/count_scan.py",
+            "value": 0,
+            "note": "'99 services' planted the same way is refused (missed: 0)"
+          },
+          "stop_rule_class": "hygiene",
+          "class_guess": "N-vocabulary-drift",
+          "files": [
+            "docs/architecture.md"
+          ],
+          "proposed_fix_scope": "Name the counts doc_claims.py reads, and say that package-wide metrics can move on an optimizer split; or widen the scan.",
+          "reproduction_steps": [
+            "from a git checkout of the baseline: PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D6/s10/count_scan.py",
+            "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D6/s10/count_scan.py --perturb",
+            "python3 dev/audit/rounds/round13/D6/s10/optimizer_move.py OUTDIR",
+            "python3 dev/audit/rounds/round13/D6/s10/optimizer_move.py OUTDIR --perturb"
+          ],
+          "expected_golden_drift": []
         }
       ],
       "non_findings": [
@@ -4093,6 +4093,16 @@
           "claim": "The probes give the same verdicts at the commit and in the export, but for the swapped message",
           "command": "run_probes.py over every probe file in both trees, outputs compared",
           "value": "2 verdicts differ: the swapped message, and one probe of tests/doc_claims.py that the ._ files stop from loading"
+        },
+        {
+          "claim": "Release-history sentences hold (part 2): the 5.1.7 slider, the version floors, Home Assistant's requires_python and section(), the drifted objectives",
+          "command": "python3 dev/audit/rounds/round13/D6/s10/history_checks.py REPO WHEELDIR",
+          "value": "15 units hold, 0 contradict; 7 contradict under --perturb"
+        },
+        {
+          "claim": "16 fi.json sentences decided by a twin probe or a new drive hold (part 2)",
+          "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/run_probes.py dev/audit/rounds/round13/D6/s10/probes/p2.py",
+          "value": "16 hold, 0 contradict"
         }
       ],
       "harnesses": [
@@ -4121,7 +4131,12 @@
         "dev/audit/rounds/round13/D6/s10/probes/s7.py",
         "dev/audit/rounds/round13/D6/s10/probes/s8.py",
         "dev/audit/rounds/round13/D6/s10/probes/s9.py",
-        "dev/audit/rounds/round13/D6/s10/run_probes.py"
+        "dev/audit/rounds/round13/D6/s10/run_probes.py",
+        "dev/audit/rounds/round13/D6/s10/history_checks.py",
+        "dev/audit/rounds/round13/D6/s10/gil_probe.py",
+        "dev/audit/rounds/round13/D6/s10/count_scan.py",
+        "dev/audit/rounds/round13/D6/s10/optimizer_move.py",
+        "dev/audit/rounds/round13/D6/s10/probes/p2.py"
       ],
       "leads": [
         {
@@ -4195,6 +4210,12 @@
           "file": "custom_components/heatpump_optimizer/tank_memory.py",
           "symbol": "store_temp_for_tap",
           "what": "The export differs from the commit here (finding 04)."
+        },
+        {
+          "owner_seat": "unknown",
+          "file": "custom_components/heatpump_optimizer/grid_fee.py",
+          "symbol": "SWEDEN_CATALOG",
+          "what": "The row ellevio_villa_effekt_2026 offers a capacity charge that, by Swedish news reports (SVT, Vi Bilagare), Ellevio removed from 1 June 2026 and the regulator no longer requires. Not measured here."
         }
       ]
     }

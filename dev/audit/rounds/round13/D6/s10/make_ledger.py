@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build LEDGER.tsv: one row per text unit of seat D6-s10, each verdict traced to what decided it.
 
-Inputs: UNITS.tsv (text_ledger.py units), PROBES.tsv (run_probes.py --tsv), CLASS.tsv (unit, noclaim|external|partial, reason), TRACES.tsv (path, verdict, fact, anchor, code); a
+Inputs: UNITS.tsv (text_ledger.py units), PROBES.tsv (run_probes.py --tsv), CLASS.tsv (unit, noclaim|external|partial, reason), TRACES.tsv (path, verdict, fact, anchor, code),
+EXTRA.tsv (unit, command, result, verdict, truth; part 2); a
 trace (a code line read, not run) decides only a log or document string, never a sentence of fi.json.
 A probe decides the one sentence of its text whose English it shares most words with; a sentence no probe or trace
 matches is claim/unverifiable, never true. Run from the repository root:
@@ -134,6 +135,8 @@ for u in units:
     if d is None: d = ("no-claim", "-", "heading", "-", "") if u[3].startswith("#") else ("claim", "none run for this sentence", "no probe or trace of this seat decides it", "unverifiable", "not decided by this seat")
     rows.append((u[0], u[1], *d))
 rows = [by_unit(r) for r in rows]
+EXTRA = dict((c[0], c[1:]) for c in (l.rstrip("\n").split("\t") for l in open(H / "EXTRA.tsv", encoding="utf-8")))  # part 2: git history, PyPI, git-checkout harnesses
+rows = [(*r[:2], "claim", *EXTRA[k]) if (k := r[0].replace("custom_components/heatpump_optimizer/", "")) in EXTRA else r for r in rows]
 order = {u[0]: i for i, u in enumerate(units)}; rows.sort(key=lambda r: order[r[0]])
 clean = lambda c: " ".join(str(c).split())
 (H / "LEDGER.tsv").write_text("\t".join(tl.HEADER) + "\n" + "\n".join("\t".join(map(clean, r)) for r in rows) + "\n", encoding="utf-8")

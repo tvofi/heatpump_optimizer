@@ -11,3 +11,4 @@ ok D6-s11
 ok D6-s11
 ok D6-s8
 ok D6-s11
+ok D6-s10

@@ -4,9 +4,9 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. 4217 text units in 44 files
 
 | verdict | units |
 |---|---|
-| true | 2235 |
-| false | 44 |
-| unverifiable | 129 |
+| true | 2280 |
+| false | 46 |
+| unverifiable | 82 |
 | no claim | 1809 |
 
 `text_ledger.py check --plant` exits 0 with `unrowed=0`.
@@ -14,6 +14,10 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. 4217 text units in 44 files
 ## The tree is not the commit
 
 `$HOME/audit-r13-baseline` differs from `9b111749ab` in five production files, one small edit each. Finding 04 lists them. I noticed only when I compared the export with git. One edit is in a text of this seat's cells, and my claim check had passed it as correct. Every probe was run on both trees. Two verdicts differ: that message, and one probe the stray `._` files stop from loading, whose verdict here is the commit's. Findings 01 to 03 hold on both trees.
+
+## Part 2
+
+A second session took up the 129 units part 1 left undecided and decided 47: 45 true, 2 false. 14 of the true ones rest on a published source, not on code. It re-ran nothing part 1 measured. `EXTRA.tsv` and `HISTORY.tsv` hold its rows, `probes/p2.py` its probes. `gil_probe.py` measured the event loop beside a solve (at most 9.7 ms late, 2.9 ms idle; provisional); its unit stays undecided, because whether that is felt on a slow machine could not be measured here.
 
 ## Method
 
@@ -80,6 +84,17 @@ The comfort pull (optimizer._COMFORT_PULL, 0.025) is small beside the price term
 - Control: 0.83 (K: weight 20, flat prices, shoulder weather).
 - Fix: Say what 20 does, or scale the pull so that the maximum weight holds the room as the text says; the owner decides which.
 
+### D6-s10-06 (low) docs/architecture.md overstates what doc_claims.py and the architecture score read
+
+Four wrong counts planted in docs/architecture.md (99 sensors, 99 switches, 99 actions, ninety-nine services) all pass the count scan of tests/doc_claims.py, which line 497 says scans every count of a tree-measurable set.
+
+prose_count_census reads only digit counts in the fixed shapes of _PROSE_COUNT_SHAPES, so sensors, switches, actions and number words go unread; '99 services' is refused. Running the whole script on a commit checkout with the page's 'eight actions' changed to nine, or with '99 sensors and 99 actions' added, also exits 0. Second sentence, lines 503-506: a decomposition of the optimizer 'reads NULL'. python3 dev/audit/rounds/round13/D6/s10/optimizer_move.py OUTDIR moves 55 self-contained functions (844 lines) out of optimizer.py and the score reads dS -1.0, WORSENS, because layer_violations and private_cross_module count every module; moving only the 21 functions that name no other package module reads 0, NULL. Separate from finding 02 because both harnesses need a git checkout of the commit: in the export the ._ files stop doc_claims.py from loading.
+
+- Command: `PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D6/s10/count_scan.py` gives 4 counts.
+- Perturbation: --perturb: the scan also reads '<n> actions' as the service count. Result: 3.
+- Control: 0 missed when '99 services' is planted.
+- Fix: Name the counts doc_claims.py reads, and say that package-wide metrics can move on an optimizer split; or widen the scan.
+
 ## Set aside
 
 A probe disagreed, but only on one reading of the wording. These units are unverifiable in the ledger.
@@ -89,7 +104,6 @@ A probe disagreed, but only on one reading of the wording. These units are unver
 - `translations/fi.json#7c65e5b20e`: unavailable/unknown are availability markers; wording
 - `translations/fi.json#b6bf7ad398`: the Finnish text names the settings group the page is in
 - `translations/fi.json#d693561dde`: the entry_id field's own help says omitted means all
-- `docs/architecture.md#f467fbba3d`: tests/entities.py may catch what doc_claims.py passes; not separated
 - `translations/fi.json#fbd7298ded`: true of what the factor is learned from; a COP sensor alone also needs a power or heat meter, which the form enforces
 - `translations/fi.json#75452f913d`: the set-point unit's own help states the 5 K shift of a Return temperature
 - `translations/fi.json#28f47baddf`: the price scale can be read as the size of the penalty, not as prices under which the floor holds
@@ -109,17 +123,25 @@ A probe disagreed, but only on one reading of the wording. These units are unver
 - No placeholder of fi.json differs from en.json: 0 of 2378 keys (`placeholder multiset per key, fi against en`)
 - The probes give the same verdicts at the commit and in the export, but for the swapped message: 2 verdicts differ: the swapped message, and one probe of tests/doc_claims.py that the ._ files stop from loading (`run_probes.py over every probe file in both trees, outputs compared`)
 
+- Release-history sentences hold (part 2): the 5.1.7 slider, the version floors, Home Assistant's requires_python and section(), the drifted objectives: 15 units hold, 0 contradict; 7 contradict under --perturb (`python3 dev/audit/rounds/round13/D6/s10/history_checks.py REPO WHEELDIR`)
+- 16 fi.json sentences decided by a twin probe or a new drive hold (part 2): 16 hold, 0 contradict (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/run_probes.py dev/audit/rounds/round13/D6/s10/probes/p2.py`)
+
 ## Not finished
 
-- 129 units stay undecided, each with its obstacle in LEDGER.tsv: 105 where no code in the tree decides them: physics, law, markets, other products, release history of other projects; 15 where a probe disagrees on one reading of the wording only (ASIDE.tsv); 9 where a drive was tried or set up and only half the sentence could be reached offline.
+- 82 units stay undecided, each with its obstacle in LEDGER.tsv: 60 where no code in the tree decides them (physics, law, markets, other products); web searches were run for the main measurable ones and settled 14 units; 15 open to interpretation; 7 where a drive reached only half the sentence offline.
 - A probe that holds can cover less than its whole sentence, above all in `b1` to `b6`.
-- Redispatched items: M1 9 examined, 198 not reached; M2 65 examined, 638 not reached; M3 0 examined, 1 not reached. Nearly all of the rest name files outside these cells. 9 name fi.json sentences that no longer exist at this baseline: C405, C430, C449, C483, C485, C489, C500, C513, C515.
+- Redispatched items: M1 9 examined, 198 not reached; M2 84 examined, 619 not reached; M3 0 examined, 1 not reached. Nearly all of the rest name files outside these cells. 9 name fi.json sentences that no longer exist at this baseline: C405, C430, C449, C483, C485, C489, C500, C513, C515.
 - Finding 01 may overlap the known open D6-s10-01, whose 67 texts the brief does not list.
+
+## Lead added in part 2
+
+- `grid_fee.py` `SWEDEN_CATALOG`: The row ellevio_villa_effekt_2026 offers a capacity charge that, by Swedish news reports (SVT, Vi Bilagare), Ellevio removed from 1 June 2026 and the regulator no longer requires. Not measured here.
 
 ## Exposure
 
-docs/architecture.md was read as an audited text. The task lists known open findings. No earlier report, ledger or register was opened.
+docs/architecture.md was read as an audited text. The task lists known open findings. Part 2 read this seat's own part 1 report and the git history, and ran web searches on outside facts. No other earlier report, ledger or register was opened.
 
 ## Token row
 
 `token_ledger.py publish-cloud`: token_ledger: published 30 cloud row(s) and yield counts for h-8c9b941d522ae9b4 to refs/heads/cloud-telemetry 8187a887912fdd4e995603bf2865c6d0bcd7b16c
+Part 2: token_ledger: published 4 cloud row(s) and yield counts for h-3d67212542e2c92d to refs/heads/cloud-telemetry 647757b9ca06bbea6933e231acd6e5a2954d03a5
