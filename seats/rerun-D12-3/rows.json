@@ -1,0 +1,241 @@
+[
+ {
+  "id": "D12-s3-01",
+  "harness": "dev/audit/rounds/round13/D12/s3/idle_charge.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "idle_misbooked_kwh",
+  "expected": null,
+  "got": "12.600",
+  "rc": 0,
+  "seconds": 267.4,
+  "reproduced": "by-hand",
+  "other": {
+   "misbooked_other_mild_8C_200L": "0.095",
+   "misbooked_other_summer_18C_200L": "0.000",
+   "misbooked_other_winter_300L": "0.878",
+   "idle_misbooked_min": "0.900",
+   "idle_misbooked_max": "4.500",
+   "idle_misbooked_drop_best": "8.100",
+   "null_duty_entity_misbooked": "0.000",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.91",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0.000",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0.000"
+ },
+ {
+  "id": "D12-s3-02",
+  "harness": "dev/audit/rounds/round13/D12/s3/boost_unmetered.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "over_nameplate_max",
+  "expected": null,
+  "got": "1.800",
+  "rc": 0,
+  "seconds": 76.4,
+  "reproduced": "by-hand",
+  "other": {
+   "over_nameplate_min": "1.800",
+   "cells": "6",
+   "null_metered": "1.000",
+   "null_no_boost": "1.000",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.08",
+  "thread_factor": "1.000",
+  "direction": "down",
+  "perturbed": "1.000",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "1.000"
+ },
+ {
+  "id": "D12-s3-71",
+  "harness": "dev/audit/rounds/round13/D12/s3-twin/h71_on_off_freq_writes.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "baseline_failing_checks",
+  "expected": null,
+  "got": "9",
+  "rc": 0,
+  "seconds": 0.3,
+  "reproduced": "by-hand",
+  "other": {
+   "instrumented_symbol": "thermal_model.probe_install",
+   "perturbed_failing_checks": "0",
+   "null_control_ok": "1",
+   "swapins": "0",
+   "elapsed_s": "0.004"
+  },
+  "held": null,
+  "load1": "0.99",
+  "thread_factor": "1.0006",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D12-s3-72",
+  "harness": "dev/audit/rounds/round13/D12/s3-twin/h72_unseen_delayed_counter.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "baseline_admitted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.4,
+  "reproduced": "by-hand",
+  "other": {
+   "instrumented_symbol": "heat_energy.HeatEnergyMeter._fold_dhw_step",
+   "baseline_space_kw": "2.0",
+   "baseline_house_calls": "1",
+   "perturbed_admitted": "0",
+   "perturbed_refusal": "blended_duty",
+   "null_control_refusal": "blended_duty",
+   "swapins": "0",
+   "elapsed_s": "0.002"
+  },
+  "held": null,
+  "load1": "0.99",
+  "thread_factor": "1.0007",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D12-s3-73",
+  "harness": "dev/audit/rounds/round13/D12/s3-twin/h73_quick_setup_wood_no.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "baseline_leaks",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "instrumented_symbol": "quick_setup.derive",
+   "perturbed_leaks": "0",
+   "null_control_ok": "1",
+   "swapins": "0",
+   "elapsed_s": "0.001"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.0003",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D12-s3-74",
+  "harness": "dev/audit/rounds/round13/D12/s3-twin/h74_boost_repress_after_expiry.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "baseline_lost_first_boost",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.4,
+  "reproduced": "by-hand",
+  "other": {
+   "instrumented_symbol": "boost.BoostState.set",
+   "baseline_space_boosted_s": "0",
+   "baseline_block_idle_inflated_s": "1800",
+   "perturbed_lost_first_boost": "0",
+   "perturbed_space_boosted_s": "900",
+   "perturbed_block_idle_inflated_s": "0",
+   "null_control_space_boosted_s": "900",
+   "swapins": "0",
+   "elapsed_s": "0.001"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.0017",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D12-s3-75",
+  "harness": "dev/audit/rounds/round13/D12/s3-twin/h75_mixed_platform_source.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "baseline_misattributed_roles",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "instrumented_symbol": "device_prefill._table_sources",
+   "baseline_matched_sources": "tuya_heat_pump,",
+   "perturbed_misattributed_roles": "0",
+   "perturbed_matched_sources": "tuya_heat_pump",
+   "null_matched_sources": "tuya_heat_pump",
+   "swapins": "0",
+   "elapsed_s": "0.008"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.0001",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D12-s3-76",
+  "harness": "dev/audit/rounds/round13/D12/s3-twin/h76_product_reads_pv_list.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "baseline_reached_only",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 14.9,
+  "reproduced": "by-hand",
+  "other": {
+   "read": "generality",
+   "bare_string_dropped": "1",
+   "baseline_levels_witnessed": "0",
+   "perturbed_reached_only": "0",
+   "perturbed_levels_witnessed": "1",
+   "null_control_ok": "1",
+   "swapins": "0",
+   "elapsed_s": "14.619"
+  },
+  "held": null,
+  "load1": "0.93",
+  "thread_factor": "1.0019",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]
