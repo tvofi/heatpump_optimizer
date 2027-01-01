@@ -3091,7 +3091,7 @@ print(json.dumps(pr))' "$@"
   throwaway_git_init "$A/src" -q -b main; ag() { git -C "$A/src" -c user.name=t -c user.email=t@t "$@"; }
   ag remote add origin "$A/origin.git"; ag remote add fork "$A/gh/bankaifan/hpo.git"
   mkdir -p "$A/src/tests" "$A/src/.github" "$A/src/dev/governance/config" "$A/src/custom_components/x"
-  cp -R "$ROOT/tools" "$A/src/tools"; cp "$ROOT/tests/layout.py" "$ROOT/tests/layout.json" "$ROOT/tests/closure.py" "$ROOT/tests/throwaway_git.sh" "$ROOT/tests/mutation_table.py" "$ROOT/tests/closures.json" "$A/src/tests/"
+  cp -R "$ROOT/tools" "$A/src/tools"; cp "$ROOT/tests/layout.py" "$ROOT/tests/layout.json" "$ROOT/tests/closure.py" "$ROOT/tests/throwaway_git.sh" "$ROOT/tests/mutation_table.py" "$ROOT/tests/closures.json" "$ROOT/tests/comment_ratchet.py" "$A/src/tests/"
   cp "$ROOT/.github/CODEOWNERS" "$A/src/.github/"; echo a > "$A/src/custom_components/x/a.py"; echo r > "$A/src/README.md"
   printf '{"contributors": []}\n' > "$A/src/dev/governance/config/outside_contributors.json"
   ag add -A -f .; ag commit -q -m "main, no contributor yet"; ag push -q origin main
@@ -3110,7 +3110,7 @@ print(json.dumps(pr))' "$@"
   aset() { # head verdict-first-line [comment-first-line] [extra file in the review commit]: the pull ref, the fork's review commit, the API's answers
     local h=$1 vf=$2 cf=${3:-$2} extra=${4:-}
     git -C "$A/src" push -q -f origin "$h:refs/pull/7/head"
-    rm -rf "$A/rc"; mkdir -p "$A/rc/ev"; printf '%s\n\nRESULT measured\n' "$vf" > "$A/rc/VERDICT.md"; printf 'measured at %s\n' "$h" > "$A/rc/ev/run.log"
+    rm -rf "$A/rc"; mkdir -p "$A/rc/ev"; printf '%s\n\nRESULT measured\n%s\n' "$vf" "${ADOPT_DOCS-Docs: none: a fixture | none | none}" > "$A/rc/VERDICT.md"; printf 'measured at %s\n' "$h" > "$A/rc/ev/run.log"
     [ -z "$extra" ] || { mkdir -p "$A/rc/$(dirname "$extra")"; echo x > "$A/rc/$extra"; }
     AC=$(cd "$A/rc" && export GIT_DIR="$A/src/.git" GIT_INDEX_FILE="$A/rc.index" GIT_WORK_TREE="$A/rc" && rm -f "$A/rc.index" \
          && git add -A -f . && git -c user.name=t -c user.email=t@t commit-tree "$(git write-tree)" -m "verdict 7 $h")
@@ -3135,6 +3135,10 @@ G
                  HPO_BUS_POSTER=$W/poster HPO_BUS_REPO=o/r HPO_BUS_BODYLINT="$A/bin/lint" HPO_BUS_CARRYAUDIT="$A/bin/carryaudit" \
                  HPO_CLASSIFY="bash $W/classifier" HPO_BUS_INHERITED="bash $W/inherited" HOME=$W HPO_IDENTITY_DIR=${BUS_ID:-$W/noid} bash "$ROOT/tools/audit/seat/bus.sh" "$@") 2>&1; }
   atip() { git -C "$A/origin.git" rev-parse -q --verify refs/heads/review/7 2>/dev/null || echo none; }
+  ADOPT_DOCS= aset "$AH" "Fix review: merge $AH"
+  out=$(adopt_run adopt 7 31); rc=$?
+  [ $rc != 0 ] && outhas -q "no .Docs:. line, and the change alters the meaning of custom_components/x/a.py" && [ "$(atip)" = none ]
+  expect "adopt: a contributor's verdict without the docs line its change owes is refused, and proposes nothing" $?
   aset "$AH" "Fix review: merge $AH"
   out=$(adopt_run adopt 7 31); rc=$?
   [ $rc = 0 ] || printf '%s\n' "$out" | tail -n 5

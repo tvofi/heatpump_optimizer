@@ -80,7 +80,7 @@ Long jobs, CI waits and rotation through refs follow `fixer.md`'s preamble: betw
     <head>` (a main merge: its resolution), each prior finding resolved, live
     required checks. Only a production (`custom_components/`) delta putting reviewed
     functionality at a non-obvious risk CI would not detect widens it, to exactly
-    that code; the verdict names path and risk.
+    that code; the verdict names path and risk. Other deltas never widen it.
     A head whose own diff moved under you is `blocked <sha> head-moved: measured <sha>, head is <other>`.
 
 13. **Confirm a conflict before you block** (`DIRTY`: `claim-files.md`):
