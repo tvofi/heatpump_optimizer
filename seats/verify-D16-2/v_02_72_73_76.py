@@ -1,5 +1,5 @@
 """V2 for D16-s2-02, -72, -73, -76. Own metrics, counts on a frozen clock, exact.
-Run from the seat worktree: PYTHONPATH=tests/hastub python3 $HOME/verify-D16-2/v_02_72_73_76.py
+Run from the seat worktree: PYTHONPATH=tests/hastub python3 $HOME/verify-D16-2/v_02_72_73_76.py [lost|cut0|cut1|cut2|cut3|closed]  (no argument: all)
 -02/-73 lost_*: mean minutes the reachable entity differs from the booked step after ONE lost boundary call, over every cycle phase (5 min
     steps), real cycles included; arms raise/away(3 min), entity switch/valve; `fix` retries until the switch reads the command; null: no miss.
 -73 arm two, cut_refusals_on_tick: on-plans of 4 steps x a hot-room cut at each minute through production's on_room_event; refusals by
@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from world import *
 from types import SimpleNamespace as NS
 from heatpump_optimizer.inputs import delivers_to
+PART = sys.argv[1] if len(sys.argv) > 1 else "all"
 REAL, STEP = arb.switch_supply, arb.step_supply
 ON, OFF, HW = (2.0, 0.0), (0.0, 0.0), (0.0, 2.6)
 
@@ -46,7 +47,7 @@ def lost(entity, arm, way, every, phase, sw_impl=REAL):
     return w.wrong(45, 45 + every + 15, ok), len(rows), sum(c[1] == SW and c[3] == "ok" for c in w.calls)
 
 
-for every in (30, 60):
+for every in (30, 60) if PART in ("all", "lost") else ():
     for entity, arm, impl, nm in ((SW, "none", REAL, "null"), (SW, "raise", REAL, "switch_raise"), (SW, "raise", retry, "switch_raise_fix"), (SW, "away", REAL, "switch_away"),
                                   (SW, "away", retry, "switch_away_fix"), (SW, "away", guard, "switch_away_guard_only"), (VA, "none", REAL, "valve_null"), (VA, "away", REAL, "valve_away")):
         r = [lost(entity, arm, way, every, ph, impl) for way in ("start", "stop") for ph in range(0, every, 5)]
@@ -62,9 +63,10 @@ def spy(held, on, now=None):
     refused[0] += bool(on and not got)
     return got
 early_cutoff.allow_on = spy
-for seq in it.product((ON, OFF), repeat=4):
+SEQS = list(it.product((ON, OFF), repeat=4)) if PART == "all" else list(it.product((ON, OFF), repeat=4))[int(PART[3])::4] if PART[:3] == "cut" else []
+for seq in SEQS:
     for at in range(1, 60):
-        w = World(list(seq) + [ON] * 2, room=20.5, every=30, phase=0, sw="on" if seq[0] == ON else "off")
+        w = World(list(seq) + [ON] * 2, room=20.5, tank=47.0, every=30, phase=0, sw="on" if seq[0] == ON else "off")
         def each(w, m, at=at):
             if m == at:
                 h = early_cutoff.state_for(w.c)
@@ -77,7 +79,7 @@ for seq in it.product((ON, OFF), repeat=4):
         w.each = each; w.cut = False
         w.run(75)
         cuts += w.cut
-print(f"RESULT cuts_made={cuts} count\nRESULT cut_refusals={refused[0]} count of {16 * 59} plan-minute cells")
+print(f"RESULT cuts_made={cuts} count\nRESULT cut_refusals={refused[0]} count of {len(SEQS) * 59} plan-minute cells")
 early_cutoff.allow_on = real_allow
 
 
@@ -97,7 +99,7 @@ def fixed(inp, boosts, now):
 
 
 CUR = [None]
-for unit in ("flow", "return", "indoor"):
+for unit in ("flow", "return", "indoor") if PART in ("all", "closed") else ():
     for pre in ("idle", "space"):
         row = {}
         for nm, tank, hw, impl in (("closed", 47.0, HW, STEP), ("closed_at_start", 45.0, HW, STEP), ("fix", 47.0, HW, fixed), ("null_cold_tank", 41.0, HW, STEP), ("null_idle_plan", 47.0, OFF, STEP)):

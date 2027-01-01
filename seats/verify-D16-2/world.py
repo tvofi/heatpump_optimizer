@@ -13,12 +13,16 @@ import solve_state  # noqa: F401
 from harness import FakeEntry, FakeHass, FakeState
 from homeassistant.util import dt as dt_util
 from heatpump_optimizer import pump_arbiter as arb, early_cutoff, supply_hold, pump_mode, disinfection  # noqa: F401
+from heatpump_optimizer.inputs import InputReader
 from heatpump_optimizer.optimizer import OptimizationResult
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 logging.disable(logging.CRITICAL)
 T0 = datetime(2026, 2, 3, 6, 0, tzinfo=timezone.utc)
 SW, MO, DH, SP, FQ, VA, DI = "switch.v_hp", "select.v_mode", "number.v_dhw", "number.v_space", "number.v_freq", "number.v_valve", "switch.v_dis"
 N = itertools.count()
+
+CLOCK = [T0]
+InputReader._utcnow = staticmethod(lambda: CLOCK[0])  # sensors age on the frozen clock, not the host's
 
 
 class World:
@@ -27,6 +31,7 @@ class World:
         self.kw, self.every, self.phase, self.a, self.s, self.now = kw, every, phase, a, s, T0
         self.dirty, self.calls, self.trace, self.down, self.fail, self.plant, self.depth, self.each = False, [], [], {}, None, None, 0, None
         dt_util.freeze(T0)
+        CLOCK[0], self.t = T0, 0.0
         old = T0 - timedelta(hours=3)
         rng = {"min": 20, "max": 60, "step": step} if unit != "indoor" else {"min": 5, "max": 30, "step": 0.5}
         mk = lambda v, u=None, at=None: FakeState(str(v), last_updated=old, unit=u, attributes=at or {})
@@ -38,7 +43,7 @@ class World:
         if shyst is not None:
             self.sens["sensor.v_shyst"] = (shyst, "K")
         for e, (v, u) in self.sens.items():
-            st[e] = FakeState(str(v), unit=u)
+            st[e] = FakeState(str(v), unit=u, last_updated=T0)
         self.hass = FakeHass(st)
         cfg = {"price_source": "entity", "price_entity": "sensor.p", "weather_entity": "weather.h", "frost_hold": False, "pump_duty_mode": "control",
                "heat_pump_switch_entity": SW, "heat_pump_mode_entity": MO, "dhw_setpoint_entity": DH, "space_setpoint_entity": SP,
@@ -138,6 +143,7 @@ class World:
                     self.t = m + sec / 60.0
                     self.now = T0 + timedelta(seconds=60 * m + sec)
                     dt_util.freeze(self.now)
+                    CLOCK[0] = self.now
                     if kind == "sense":
                         for e, (x, y) in self.down.items():
                             if x <= m < y and self.val(e) != "unavailable":
