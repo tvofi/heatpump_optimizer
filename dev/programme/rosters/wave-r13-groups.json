@@ -4211,7 +4211,7 @@
    "source": "user",
    "brief": "Owner order (tvofi, 26 December): \"I want you to add recording the cause of every bug\". Extend loop_ledger.py and roster_edit.py, no second record: every verified objective bug (by finding id or issue) gets found_by, owned_by, caused_by = the pull request that introduced it, \"original\" or \"external\". A command proposes the cause from the fix's changed lines (blame to the introducing merge); the fix reviewer confirms or corrects it, never the fixer. --require-recorded refuses a round close with a gap. Backfill round 12's judged bugs and escapes and print injected, whole and per dimension; unread stays unread. Null: a planted wrong cause is refused; a deleted row reddens.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "handoff/r12-owner-bug-cause",
     "commit": "8eb4a0f4f7608feb81ee015a876dcdebb7dad08f",
     "last_step": null,
@@ -5254,7 +5254,7 @@
    "brief": "The approved page without AI, 28 rows, in its own four steps. The AI box only if its test passes. Everyone in the home may read it; what it changes stays with administrators. Home Assistant opens an options menu to administrators only, so the others read it through the action and through a tab on the card, which is the last step here. It waits for no settings table: the page is an entry in the options menu and adds no setting. If R13-HOT-WATER-STEP is on main first, the row `hot_water` ships without the sentence about running short.",
    "carry": [],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
@@ -6746,7 +6746,7 @@
    "reviewerModel": "opus",
    "gates_finders": false,
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
@@ -7013,7 +7013,8 @@
    "adr": "ADR-R13-007",
    "design": "owed",
    "carry": [
-    "Standing goal of the owner, 1 January 2027: \"The long term goal for all solve speed work should still be below 60s on all houses\" (Raspberry Pi 4). Kinds of house still slower may ship with their plans unchanged, each listed with its time, a limit that may only go down. The list is open work, not an end state: say for each kind which part of the solve takes the time and what would lower it next with the plan unchanged."
+    "Standing goal of the owner, 1 January 2027: \"The long term goal for all solve speed work should still be below 60s on all houses\" (Raspberry Pi 4). Kinds of house still slower may ship with their plans unchanged, each listed with its time, a limit that may only go down. The list is open work, not an end state: say for each kind which part of the solve takes the time and what would lower it next with the plan unchanged.",
+    "From R13-STRESS-GUARD's second review (refs/heads/probe/pre-t-review2-r13-stress-guard, 2 January 2027): the two small-tank rows of tests/stress.py solve a day of six hours, about 1/18 of the cost of a real day (7.8 s printed against 141 s for 96 quarters at the file's Pi 4 factor); two zone groups with a 35 l tank take 286 s for a full day and stand in no row. The limits of this group (60 s for a plan, 9 s for a quick solve) are read on full days of 96 quarters only. Control: the same house with six and with 24 hours, both printed beside each other. Measure again at your own base: the figures move with the kernel."
    ],
    "architect_note": "The valved walk. First re-measure at main: pull requests 5045 and 5058 made a step cheaper after the baseline. Then the valved sub-step walk as one array operation. One limit for a plan: 60 s on a Pi 4 (B1 of D9-criteria.md), the box figure derived from it; the older 30 s on the box goes. The two reflective writes the merged step-speed work added to zone_physics.py go here. It also pays the larger part of the what-if page's aim: the house with two zones and a tank needs a walk about five times cheaper for a quick solve under 9 s on a Pi 4. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.",
    "brief": "The valved walk. First re-measure at main: pull requests 5045 and 5058 made a step cheaper after the baseline. Then the valved sub-step walk as one array operation. One limit for a plan: 60 s on a Pi 4 (B1 of D9-criteria.md), the box figure derived from it; the older 30 s on the box goes. The two reflective writes the merged step-speed work added to zone_physics.py go here. It also pays the larger part of the what-if page's aim: the house with two zones and a tank needs a walk about five times cheaper for a quick solve under 9 s on a Pi 4. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; reflective_writes back to 13, its value at the baseline; golden plans equal, or claimed with their direction; duplication_copies and params_over_10 do not rise.",
@@ -10561,7 +10562,8 @@
    "adr": "ADR-R13-007",
    "design": "owed",
    "carry": [
-    "Standing goal of the owner, 1 January 2027: \"The long term goal for all solve speed work should still be below 60s on all houses\" (Raspberry Pi 4). Kinds of house still slower may ship with their plans unchanged, each listed with its time, a limit that may only go down. The list is open work, not an end state: say for each kind which part of the solve takes the time and what would lower it next with the plan unchanged."
+    "Standing goal of the owner, 1 January 2027: \"The long term goal for all solve speed work should still be below 60s on all houses\" (Raspberry Pi 4). Kinds of house still slower may ship with their plans unchanged, each listed with its time, a limit that may only go down. The list is open work, not an end state: say for each kind which part of the solve takes the time and what would lower it next with the plan unchanged.",
+    "From R13-STRESS-GUARD's second review (refs/heads/probe/pre-t-review2-r13-stress-guard, 2 January 2027): the two small-tank rows of tests/stress.py solve a day of six hours, about 1/18 of the cost of a real day (7.8 s printed against 141 s for 96 quarters at the file's Pi 4 factor); two zone groups with a 35 l tank take 286 s for a full day and stand in no row. The limits of this group (60 s for a plan, 9 s for a quick solve) are read on full days of 96 quarters only. Control: the same house with six and with 24 hours, both printed beside each other. Measure again at your own base: the figures move with the kernel."
    ],
    "architect_note": "The solve from the plan in hand, and the quick solve. A solve after a changed bound descends from the plan that stands; one quick solve (from today's plan, one start) serves the what-if page, the wish's answer and the room ceilings. Background solves take their turn by what they cost. Aim: the quick solve under 9 s on a Pi 4 in every kind of house; estimated before this round's work 1 to 4 s without a buffer tank, 12 s with one zone and a tank, 40 s with two, 33 to 45 s with a wood tank. The check: one row per kind of house in the stress run. A kind that reads under 9 s may not rise above it; a kind above it stands in a list with its figure, which may only fall. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target. If R13-THERMOSTAT is on main first, its answer to a wish moves to the quick solve here. In optimizer.py it goes before R13-SEAM-OBJECTIVE where both are ready.",
    "brief": "The solve from the plan in hand, and the quick solve. A solve after a changed bound descends from the plan that stands; one quick solve (from today's plan, one start) serves the what-if page, the wish's answer and the room ceilings. Background solves take their turn by what they cost. Aim: the quick solve under 9 s on a Pi 4 in every kind of house; estimated before this round's work 1 to 4 s without a buffer tank, 12 s with one zone and a tank, 40 s with two, 33 to 45 s with a wood tank. The check: one row per kind of house in the stress run. A kind that reads under 9 s may not rise above it; a kind above it stands in a list with its figure, which may only fall. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target. If R13-THERMOSTAT is on main first, its answer to a wish moves to the quick solve here. In optimizer.py it goes before R13-SEAM-OBJECTIVE where both are ready.  Checks of this group: structure budgets; gate-only tripwires; behaviour inventory; mutation kill rate; change coupling; quick solve per kind of house: under 9 s on a Pi 4 it stays there, above it the listed figure only falls; duplication_copies and params_over_10 do not rise.",
