@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/replay_doc.py:_too_precise CMP_BOUND 4fc3addb",
+  "killed_by": "tests/debug_collect.py",
+  "old": "    return places if places is not None and places > MAX_COORDINATE_DECIMALS else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return places if places is not None and places >= MAX_COORDINATE_DECIMALS else None`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+}
