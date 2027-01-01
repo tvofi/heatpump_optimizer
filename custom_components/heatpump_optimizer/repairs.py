@@ -15,7 +15,6 @@ if TYPE_CHECKING:
 
 from homeassistant.components.repairs import ConfirmRepairFlow, RepairsFlow
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import selector
 
 from . import scenario_offer
@@ -56,23 +55,16 @@ class DhwSetpointRepairFlow(RepairsFlow):
     ) -> RepairsFlowResult:
         data = self.data or {}
         target = data.get("target")
+        told = {"entity": str(data.get("entity_id") or ""), "target": f"{float(target):.4g}" if target is not None else ""}
         if user_input is None:
-            return self.async_show_form(
-                step_id="confirm",
-                description_placeholders={
-                    "entity": str(data.get("entity_id") or ""),
-                    "target": f"{float(target):.4g}"
-                    if target is not None
-                    else "",
-                },
-            )
+            return self.async_show_form(step_id="confirm", description_placeholders=told)
         entity_id = data.get("entity_id")
         # ``value`` is the target in the entity's own unit (#1513); a notice
         # raised before it existed carries only the degC ``target``.
         value = data.get("value", target)
         settable = value is not None and str(entity_id).split(".", 1)[0] in SETPOINT_SERVICES
         if settable and not await write_setpoint(self.hass, str(entity_id), float(value)):
-            raise HomeAssistantError(f"{entity_id} is unavailable or cannot take {value}")  # the notice stays (D1-s3-03)
+            return self.async_abort(reason="not_written", description_placeholders=told)  # the notice stays (D1-s3-03)
         clear_issue(self.hass, ISSUE_DHW)
         return self.async_create_entry(data={})
 

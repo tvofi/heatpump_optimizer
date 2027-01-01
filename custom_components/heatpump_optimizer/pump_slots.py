@@ -7,7 +7,7 @@ written is :mod:`pump_arbiter`'s.
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import HomeAssistant
 
@@ -17,6 +17,9 @@ from .entry_config import EntryConfig
 from .inputs import parse_bool, read_setpoint, write_setpoint_c
 from .log_latch import log_held
 from .modbus_prefill import night_mode_write_ids, package_prefix
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 #: A set-point reading this far from the value, K, still reads as the value.
 SETPOINT_TOLERANCE = 0.3
@@ -87,7 +90,7 @@ def service(slot: str, state: Any, value: Any) -> tuple[str, dict[str, Any]] | N
     return None
 
 
-async def send(hass: Any, entry: Any, slot: str, entity: str, state: Any, value: Any) -> bool:
+async def send(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, slot: str, entity: str, state: Any, value: Any) -> bool:
     """The slot's one service call; True once it landed. A failure is logged once and retried on the next tick."""
     made = service(slot, state, value)
     try:

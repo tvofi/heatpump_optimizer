@@ -11396,22 +11396,18 @@ R.check("the tick's run of a step again is the owing writer's alone, so what lan
 
 
 async def _wd_fix(state, low=30, high=65, entity="number.sp"):
-    """The set-point Fix button over an entity in ``state`` and range: (raised, notice cleared)."""
+    """The set-point Fix button over an entity in ``state`` and range: (the flow's end, its reason, notice cleared)."""
     hass, _calls = _wd_hass({} if state is None else {entity: FakeState(state, attributes={"min": low, "max": high, "step": 1})})
     cleared, flow = [], _wd_rp.DhwSetpointRepairFlow()
     flow.hass, flow.data = hass, {"entity_id": entity, "target": 50.0, "value": 50.0}
     with _BrSwap(_wd_rp, clear_issue=lambda _h, issue: cleared.append(issue)):
-        try:
-            await flow.async_step_confirm({})
-            raised = None
-        except Exception as err:  # noqa: BLE001
-            raised = type(err).__name__
-    return raised, len(cleared)
+        answer = await flow.async_step_confirm({})
+    return answer["type"], answer.get("reason"), len(cleared)
 
 
 _wd_fx = [_wd_run(_wd_fix(*s)) for s in (("45",), ("unavailable",), (None,), ("45.5", 45.2, 45.9), ("on", 0, 1, "switch.sp"))]
 R.check("the set-point Fix button keeps its notice where the entity is away, missing or has no step in its range (D1-s3-03); null: one that took it, or that no service can set, clears it",
-        _wd_fx == [(None, 1)] + [("HomeAssistantError", 0)] * 3 + [(None, 1)], f"{_wd_fx!r}")
+        _wd_fx == [("create_entry", None, 1)] + [("abort", "not_written", 0)] * 3 + [("create_entry", None, 1)], f"{_wd_fx!r}")
 
 
 def _wd_loop():
