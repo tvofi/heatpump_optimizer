@@ -1,1 +1,10 @@
-INCOMPLETE: only the pin run and the last gate scripts are open. Head `37189b668be2f4740db09331922e66b3302cb4f9`; no production line moves any more. `BODY.md` and `TITLE.txt` lie beside this file; the body's `## Unpinned sites` is filled when the pins are in.
+INCOMPLETE. Stopped on the orchestrator's STOP; a local fixer takes over from `37189b668be2f4740db09331922e66b3302cb4f9`.
+
+## State for the next fixer
+
+- **Open, the review's block B6**: `ArbiterState.coarse_gap_k` looks at the one-day bar (`low_stop`) only when no start hysteresis is read. Not started here: no test and no code. The plant `_sc_loop` already takes `stop_k` and `start_k` apart, and `hyst=True` gives the arbiter `start_k`. The houses grid sets `start_k` to at most 2 K and never over `stop_k`, so it never drew a pump that stops nearer than the value read.
+- **Open, the pins**: no pin is committed. The `--pin-killed` run over the 48 new sites was ended after more than two hours without a verdict. Only its baselines were in: `env_drift.py`, `features_actuation.py` (538 s) and `features.py` (1698 s) green. `--max 0` was not run.
+- **Open, `BODY.md`**: `prepr.sh` refuses it for two things, both the missing pins: `## Unpinned sites` names none of the 39 sites, and `mutation` is predicted red. Its head, its figures and the sentence on the start hysteresis describe `37189b66` and need another look after B6.
+- **Done**: the scoped gate at `272447d1`, 35 scripts of 35 green (`gate-272447d1.txt`), run one process a script and not through `run.sh`. `37189b66` differs from it by two lines of `tests/closures.json` only. 52 hand mutants of the new lines killed, on a head whose production code differs in one split call, comments and the `store_schema.py` line.
+- **Closures**: `tests/class_ratchet.py` and `tests/entities.py` were recorded with `derive_closures.sh --single`. `class_ratchet.py` gained the new harness and nothing else. The recording of `entities.py` also gained 355 old files this diff does not touch, so I did not commit it: I added the harness to the committed entry by hand. `closure.py check` was not run against a recording.
+- **Grids**: both full grids were taken before the lines were paid. After that, 300 cells without the hysteresis read were the same.
