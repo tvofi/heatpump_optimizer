@@ -1,0 +1,10 @@
+dependabot-automerge.yml	unnoticed	
+arch-score.yml	unnoticed	
+dependency-graph.yml	unnoticed	
+ha-beta.yml	unnoticed	
+ha-typing-bump.yml	unnoticed	
+hassfest.yml	unnoticed	
+kernel-points.yml	unnoticed	
+nightly.yml	unnoticed	
+tests.yml	noticed	field_coverage.mjs: FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
+validate.yml	unnoticed	
