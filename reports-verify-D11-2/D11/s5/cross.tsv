@@ -1,0 +1,25 @@
+tools/audit/seat/resume_doc.py	CONTROL	ok	33.3	python3 tools/audit/seat/state_docs.py --self-test -> 0 state_docs self-test: all checks passed
+tools/audit/seat/roster_sync.py	CONTROL	ok	59.7	python3 tools/audit/seat/state_docs.py --self-test -> 0 state_docs self-test: all checks passed | python3 tools/audit/seat/postmerge.py --self-test -> 0 postmerge self-test: 97 checks, 0 failed
+tools/audit/seat/queue_pre_flight.py	CONTROL	ok	87.6	python3 tools/audit/seat/merge_train.py --self-test -> 0 merge_train self-test: 1002 checks, 0 failed
+tools/audit/seat/review_packet.py	CONTROL	ok	274.5	bash tools/audit/seat/bus.sh --self-test -> 0 bus self-test: 314 checks, 0 failed
+tools/audit/seat/review_carry.py	CONTROL	RED	2124.6	bash tools/audit/seat/bus.sh --self-test -> 0 bus self-test: 314 checks, 0 failed | bash tools/audit/seat/cloud_relay.sh --self-test -> 0 cloud_relay self-test: 601 checks, 0 failed | python3 tools/audit/seat/merge_train.py --self-test -> 0 merge_train self-test: 1002 checks, 0 failed | python3 tests/entities.py -> TIMEOUT Accuracy store: ignoring non-list 'samples' field (str); the other learned fields are unaffected // Traceback (most recent call last): // AttributeError: 'FakeCoordinator' object has no attribute 'entry' // Traceback (most recent call last): // AttributeError: 'FakeCoordinator' object has no attribute 'entry' // Traceback (most recent call last): // AttributeError: 'FakeCoordinator' object has no attribute 'entry' // Traceback (most recent call last): // AttributeError: 'FakeCoordinator' object has no attribute 'entry' // Traceback (most recent call last):
+tools/audit/seat/resume_doc.py	54:raise:2229	SURVIVED	44.4	
+tools/audit/seat/roster_sync.py	177:raise:8720	SURVIVED	54.0	
+tools/audit/seat/roster_sync.py	152:raise:7839	SURVIVED	62.8	
+tools/audit/seat/roster_sync.py	233:raise:11363	SURVIVED	41.2	
+tools/audit/seat/roster_sync.py	212:raise:10323	SURVIVED	63.4	
+tools/audit/seat/queue_pre_flight.py	129:guard:6730	SURVIVED	111.2	
+tools/audit/seat/queue_pre_flight.py	134:guard:7017	SURVIVED	117.2	
+tools/audit/seat/queue_pre_flight.py	189:guard:9919	SURVIVED	118.9	
+tools/audit/seat/queue_pre_flight.py	219:guard:11700	SURVIVED	118.9	
+tools/audit/seat/queue_pre_flight.py	285:status:14775	SURVIVED	116.3	
+tools/audit/seat/review_packet.py	2314:return:138083	killed	284.4	1 bus self-test: 314 checks, 1 failed // FAIL a packet naming another head dispatches, names no packet, and says why
+tools/audit/seat/review_packet.py	2321:return:138295	SURVIVED	296.9	
+tools/audit/seat/review_packet.py	2337:return:139010	SURVIVED	298.6	
+tools/audit/seat/review_packet.py	2342:status:139209	SURVIVED	254.4	
+tools/audit/seat/review_carry.py	CONTROL	ok	590.8	bash tools/audit/seat/bus.sh --self-test -> 0 bus self-test: 314 checks, 0 failed | bash tools/audit/seat/cloud_relay.sh --self-test -> 0 cloud_relay self-test: 601 checks, 0 failed | python3 tools/audit/seat/merge_train.py --self-test -> 0 merge_train self-test: 1002 checks, 0 failed
+tools/audit/seat/review_carry.py	92:raise:4148	killed	204.6	1 bus self-test: 314 checks, 1 failed // FAIL P850 fail-closed (changed-files-bool): dispatches full review
+tools/audit/seat/review_carry.py	137:raise:6136	SURVIVED	494.6	
+tools/audit/seat/review_carry.py	241:raise:10916	SURVIVED	479.7	
+tools/audit/seat/review_carry.py	348:status:15657	killed	189.9	1 bus self-test: 314 checks, 5 failed // FAIL null control (automatic carry): a commit editing the PR's own file is FRESH-REVIEW, so card C8 grades the // FAIL null control (automatic carry): a main merge whose conflict in reviewed code is resolved by hand is FRESH // FAIL automatic carry: a carried head still red takes no merge verdict (card C8 graded at the live head), recor // FAIL automatic carry: a mutation-pin commit carries the verdict, so the red it cured no longer refuses it; the // FAIL null control: a head with no verdict, carrying code since the merge verdict (h2c; h2 alone carries under 
+tools/audit/seat/review_carry.py	812:return:41774	killed	453.7	1 merge_train self-test: 1002 checks, 1 failed // ok   fork head recarry: whatever remerge_main.sh would answer (`REMERGE FAILED 7 at push`), it is never run // ok   P590 a rollup holding a success gate and a deferral failure gate (FAILURE first) waits, with no review wo // ok   P436 A: a gate FAILURE while a ci.yml run is unfinished is a deferral wait (reason names it) // ok   P436 A null: the same gate FAILURE with no unfinished ci.yml run is red, never a wait // ok   P436 barrier: each of the 9 planted deferral-blind readers, planted in each of 4 modules, refuses a red g // ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once // ok   #3293 null: once the code run ends in a content FAIL, no run in progress and no settle -- RED (exit 1) // FAIL R12 ciproxy: closer non-carried ancestor FAIL stops lookup (never resurrects older PASS); equal-distance  // ok   P-R12-CIPROXY-SELFTEST-CANCELLED 2a: Selftest-Status: FAIL receipt refuses waiving cancelled SELFTESTS

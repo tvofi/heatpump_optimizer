@@ -1,0 +1,5 @@
+ROW {"cell": "summer_negative/summer_cool/two-zone/no-dhw/valve-storage/48h", "prod": {"paid": -0.5106467619489681, "kwh": 4.255389682908067, "ends": [[20.48986554864852, 20.53499552413038, 21.03043257447769], [20.46200208942808, 20.487727998728367, 20.959292098364024]], "comfort": [0.0, 0.0]}, "seeded": {"paid": -0.5125991294391297, "kwh": 4.271659411992749, "ends": [[20.46722560651632, 20.516923825100363, 21.016835364995064], [20.45574443411311, 20.48244973731223, 20.954681831620494]], "comfort": [0.0, 0.0]}}
+RESULT realised_gain[summer_negative/summer_cool/two-zone/no-dhw/valve-storage/48h]=0.0026 SEK/day
+RESULT thread_factor=1.000
+RESULT load1=2.93
+RESULT swapins=0

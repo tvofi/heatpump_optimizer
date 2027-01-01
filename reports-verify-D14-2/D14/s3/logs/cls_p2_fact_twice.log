@@ -1,0 +1,136 @@
+SEAM F01_unbounded_reap custom_components/heatpump_optimizer/coordinator.py:1364 _shutdown_process_pool -- wait() with no timeout
+ok   F01_unbounded_reap custom_components/heatpump_optimizer/coordinator.py:1370 _shutdown_process_pool -- wait(timeout=...)
+ok   F01_unbounded_reap custom_components/heatpump_optimizer/worker_pipe.py:67 reap_killed -- wait(timeout=...)
+ok   F01_unbounded_reap custom_components/heatpump_optimizer/worker_pipe.py:87 broken -- wait(timeout=...)
+SEAM F02_reader_settings custom_components/heatpump_optimizer/fault_hold.py:91 holding -- defaults (kwargs [])
+ok   F02_reader_settings custom_components/heatpump_optimizer/inputs.py:1161 entry_reader -- entry enabled=/scale=
+ok   F02_reader_settings custom_components/heatpump_optimizer/pump_arbiter.py:620 _reader -- entry enabled=/scale=
+SEAM F02_reader_settings custom_components/heatpump_optimizer/quiet_windows.py:387 _power_entity_kw -- defaults (kwargs [])
+ok   F03_data_shadow custom_components/heatpump_optimizer/__init__.py:217 async_migrate_entry -- data= and options= in one write
+ok   F03_data_shadow custom_components/heatpump_optimizer/config_flow.py:3019 HeatPumpOptimizerConfigFlow._async_save_reconfigure -- data= and options= in one write
+ok   F03_data_shadow custom_components/heatpump_optimizer/config_flow.py:3426 HeatPumpOptimizerConfigFlow.async_step_reauth_confirm -- data= and options= in one write
+ok   F03_data_shadow custom_components/heatpump_optimizer/coordinator.py:1121 _async_rewrite_entry -- data= and options= in one write
+ok   F04_zone_fact custom_components/heatpump_optimizer/config_flow.py:1839 _OPTION_FIELDS.CONF_HOUSE_THERMAL_MASS -- when= gates it on the zone mode
+ok   F04_zone_fact custom_components/heatpump_optimizer/config_flow.py:1840 _OPTION_FIELDS.CONF_HOUSE_HEAT_LOSS_COEFFICIENT -- when= gates it on the zone mode
+ok   F04_zone_fact custom_components/heatpump_optimizer/config_flow.py:3265 HeatPumpOptimizerConfigFlow.async_step_zones -- a form answer from the stored override, not a topology verdict: `mode == TWO_ZONE_MODE_ON`
+SEAM F04_zone_fact custom_components/heatpump_optimizer/coordinator.py:1786 _sim_coldest -- zone columns from trajectory presence
+SEAM F04_zone_fact custom_components/heatpump_optimizer/coordinator.py:1926 _THERMAL_PARAM_FIELDS.house_heat_loss_coefficient -- service sets a field one zone mode never reads, no mode check
+SEAM F04_zone_fact custom_components/heatpump_optimizer/coordinator.py:1927 _THERMAL_PARAM_FIELDS.house_thermal_mass -- service sets a field one zone mode never reads, no mode check
+SEAM F04_zone_fact custom_components/heatpump_optimizer/coordinator.py:1931 _THERMAL_PARAM_FIELDS.upper_floor_thermal_mass -- service sets a field one zone mode never reads, no mode check
+SEAM F04_zone_fact custom_components/heatpump_optimizer/coordinator.py:1932 _THERMAL_PARAM_FIELDS.lower_floor_thermal_mass -- service sets a field one zone mode never reads, no mode check
+SEAM F04_zone_fact custom_components/heatpump_optimizer/coordinator.py:1933 _THERMAL_PARAM_FIELDS.inter_zone_heat_transfer -- service sets a field one zone mode never reads, no mode check
+SEAM F04_zone_fact custom_components/heatpump_optimizer/entry_config.py:747 two_zone_from_config -- raw two_zone_mode decides two-zone: `two_zone_mode == const.TWO_ZONE_MODE_ON`
+SEAM F04_zone_fact custom_components/heatpump_optimizer/entry_config.py:749 two_zone_from_config -- raw two_zone_mode decides two-zone: `two_zone_mode == const.TWO_ZONE_MODE_OFF`
+ok   F04_zone_fact custom_components/heatpump_optimizer/quick_setup.py:168 stored_answers -- a form answer from the stored override, not a topology verdict: `mode in (TWO_ZONE_MODE_ON, TWO_ZONE_MODE_OFF)`
+ok   F04_zone_fact custom_components/heatpump_optimizer/quick_setup.py:169 stored_answers -- a form answer from the stored override, not a topology verdict: `mode == TWO_ZONE_MODE_ON`
+ok   F05_modulation custom_components/heatpump_optimizer/thermal_model.py:1568 declared_modulation.on_off -- owner: on_off -> False (not modulating)
+SEAM F06_setpoint_range custom_components/heatpump_optimizer/coordinator.py:583 _valve_write_problem -- value written as handed in; no entity range in the writer
+SEAM F06_setpoint_range custom_components/heatpump_optimizer/heat_curve.py:493 _send -- value written as handed in; no entity range in the writer
+SEAM F06_setpoint_range custom_components/heatpump_optimizer/pump_arbiter.py:1495 _write -- value written as handed in; no entity range in the writer
+SEAM F06_setpoint_range custom_components/heatpump_optimizer/repairs.py:73 DhwSetpointRepairFlow.async_step_confirm -- value written as handed in; no entity range in the writer
+SEAM F07_domain_refuse custom_components/heatpump_optimizer/boost.py:840 _restored_length -- refusal drops the whole row/record
+ok   F07_domain_refuse custom_components/heatpump_optimizer/boost.py:857 _restore_settle -- refusal skips one field
+SEAM F07_domain_refuse custom_components/heatpump_optimizer/coordinator.py:2260 _stored_fuse_advisor -- refusal drops the whole row/record
+ok   F07_domain_refuse custom_components/heatpump_optimizer/coordinator.py:5754 HeatPumpOptimizerCoordinator._async_load_ledger -- refusal skips one field
+ok   F07_domain_refuse custom_components/heatpump_optimizer/coordinator.py:5761 HeatPumpOptimizerCoordinator._async_load_ledger -- refusal skips one field
+ok   F07_domain_refuse custom_components/heatpump_optimizer/coordinator.py:5763 HeatPumpOptimizerCoordinator._async_load_ledger -- refusal skips one field
+ok   F07_domain_refuse custom_components/heatpump_optimizer/coordinator.py:5752 HeatPumpOptimizerCoordinator._async_load_ledger -- refusal skips one field
+SEAM F07_domain_refuse custom_components/heatpump_optimizer/debugger.py:218 _repair -- refusal drops the whole row/record
+SEAM F07_domain_refuse custom_components/heatpump_optimizer/debugger.py:409 _blocks -- refusal drops the whole row/record
+ok   F07_domain_refuse custom_components/heatpump_optimizer/driving_grade.py:159 restore -- refusal skips one field
+SEAM F07_domain_refuse custom_components/heatpump_optimizer/fault_log.py:184 loaded -- refusal drops the whole row/record
+ok   F07_domain_refuse custom_components/heatpump_optimizer/snapshots.py:271 SnapshotRing.from_dict -- refusal skips one field
+ok   F07_domain_refuse custom_components/heatpump_optimizer/thermal_learning.py:1403 ThermalLearning.fold_flow_lift -- refusal skips one field
+ok   F07_domain_refuse custom_components/heatpump_optimizer/thermal_learning.py:1408 ThermalLearning.fold_flow_lift -- refusal skips one field
+ok   F08_seeded_zero custom_components/heatpump_optimizer/freq_control.py:221 FrequencyMap.observe -- count +1 in place before any save
+SEAM F08_seeded_zero custom_components/heatpump_optimizer/thermal_learning.py:1268 ThermalLearning._fold_capacity -- count can stay 0 when stored
+ok   F09_boost_branch custom_components/heatpump_optimizer/boost.py:134 settle_tail:134 -- after the function's boost exit
+ok   F09_boost_branch custom_components/heatpump_optimizer/boost.py:131 settle_tail:131 -- after the function's boost exit
+ok   F09_boost_branch custom_components/heatpump_optimizer/boost.py:133 settle_tail:133 -- after the function's boost exit
+ok   F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:555 _space_target:555 -- branch reads the boost
+ok   F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:538 _space_target:538 -- branch reads the boost
+SEAM F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:553 _space_target:553 -- returns `None` blind to the boost
+ok   F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:576 _level_kw:576 -- after the function's boost exit
+SEAM F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:573 _level_kw:573 -- returns `kw` blind to the boost
+ok   F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:575 _level_kw:575 -- after the function's boost exit
+SEAM F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:811 _flow_target:811 -- returns `_bounded(inp, "space_setpoint", hold, _gate_floor_c(inp.conf` blind to the boost
+ok   F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:794 _flow_target:794 -- branch reads the boost
+SEAM F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:803 _flow_target:803 -- returns `_gate_c(inp)` blind to the boost
+ok   F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:849 _map_inputs:849 -- branch reads the boost
+ok   F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:1263 _pass_record:1263 -- branch reads the boost
+SEAM F09_boost_branch custom_components/heatpump_optimizer/pump_arbiter.py:1261 _pass_record:1261 -- returns `None` blind to the boost
+SEAM F10_record_trust custom_components/heatpump_optimizer/pump_arbiter.py:994 _note_sent:994 -- decides from the record against its own value (recorded[0], out)
+ok   F10_record_trust custom_components/heatpump_optimizer/pump_arbiter.py:1307 dhw_gated:1307 -- compares the record against a live reading
+ok   F10_record_trust custom_components/heatpump_optimizer/pump_arbiter.py:1451 _edited:1451 -- compares the record against a live reading
+ok   F10_record_trust custom_components/heatpump_optimizer/pump_arbiter.py:1452 _edited:1452 -- compares the record against a live reading
+SEAM F10_record_trust custom_components/heatpump_optimizer/pump_arbiter.py:1484 _write:1484 -- decides from the record against its own value (recorded[0], value)
+ok   F10_record_trust custom_components/heatpump_optimizer/pump_arbiter.py:1819 _lead_mode:1819 -- compares the record against a live reading
+ok   F11_computed_eval custom_components/heatpump_optimizer/config_flow.py:2535 _omit_unstored_computed -- evaluated over `saving` while judging the submit
+SEAM F12_wood_valve custom_components/heatpump_optimizer/quick_setup.py:320 derive -- stores the wood furnace and its probes, no throttling valve
+ok   F13_run_publish custom_components/heatpump_optimizer/coordinator.py:3838 HeatPumpOptimizerCoordinator._async_update_data -- inside the refresh cycle
+ok   F13_run_publish custom_components/heatpump_optimizer/solve_gate.py:524 async_optimize_now -- refresh requested after the run
+SEAM F14_flat_windows custom_components/heatpump_optimizer/coordinator.py:3372 HeatPumpOptimizerCoordinator._dhw_plan_fields -- time test over the flat union (`.dhw_demand_windows`)
+SEAM F14_flat_windows custom_components/heatpump_optimizer/coordinator.py:3808 HeatPumpOptimizerCoordinator._dhw_in_demand_window -- time test over the flat union (`_dhw_effective_windows(`)
+SEAM F14_flat_windows custom_components/heatpump_optimizer/coordinator.py:3814 HeatPumpOptimizerCoordinator._dhw_next_window_in_hours -- time test over the flat union (`_dhw_effective_windows(`)
+SEAM F14_flat_windows custom_components/heatpump_optimizer/dhw_learning.py:739 DhwProfileLearner.async_fold_draw_stats -- time test over the flat union (`.dhw_demand_windows`)
+SEAM F15_twin_formula custom_components/heatpump_optimizer/thermal_model.py:2935 ThermalModel.flow_lift_factor~_batch_cop -- twins disagree: scalar None vs batch None
+ok   F15_twin_formula custom_components/heatpump_optimizer/tariff.py:1056 _exact_topk_sum~_plateau_aware_topk_sum_batch -- same shape: scalar largest-k=True vs batch largest-k=True
+ok   F16_small_rules custom_components/heatpump_optimizer/accuracy.py:654 _stored_promise:naive->none (refused or kept naive) -- naive instant read as none (refused or kept naive)
+ok   F16_small_rules custom_components/heatpump_optimizer/accuracy.py:483 AccuracyTracker.from_dict:naive->none (refused or kept naive) -- naive instant read as none (refused or kept naive)
+ok   F16_small_rules custom_components/heatpump_optimizer/const.py:1631 finite_float -- the owner
+ok   F16_small_rules custom_components/heatpump_optimizer/const.py:1633 finite_float -- the owner
+ok   F16_small_rules custom_components/heatpump_optimizer/const.py:1635 finite_float -- the owner
+ok   F16_small_rules custom_components/heatpump_optimizer/const.py:1636 finite_float -- the owner
+ok   F16_small_rules custom_components/heatpump_optimizer/debugger.py:149 _finite -- refuses NaN, inf and bool as finite_float does
+ok   F16_small_rules custom_components/heatpump_optimizer/defrost.py:707 DefrostWindow._elapsed:naive->none (refused or kept naive) -- naive instant read as none (refused or kept naive)
+ok   F16_small_rules custom_components/heatpump_optimizer/drift.py:42 utc_instant:naive->UTC -- naive instant read as UTC
+ok   F16_small_rules custom_components/heatpump_optimizer/drift.py:61 comparable_ts:naive->UTC -- naive instant read as UTC
+ok   F16_small_rules custom_components/heatpump_optimizer/drift.py:123 utc_shift:naive->none (refused or kept naive) -- naive instant read as none (refused or kept naive)
+ok   F16_small_rules custom_components/heatpump_optimizer/drift.py:443 _finite_floats -- refuses NaN, inf and bool as finite_float does
+ok   F16_small_rules custom_components/heatpump_optimizer/duty_switch.py:290 _stored_number -- refuses NaN, inf and bool as finite_float does
+ok   F16_small_rules custom_components/heatpump_optimizer/emitter_learning.py:558 _finite_real -- refuses NaN, inf and bool as finite_float does
+ok   F16_small_rules custom_components/heatpump_optimizer/entity.py:201 payload_number -- refuses NaN, inf and bool as finite_float does
+SEAM F16_small_rules custom_components/heatpump_optimizer/entity.py:235 _finite -- answers `finite number?` without finite_float's NaN/inf/bool refusal
+SEAM F16_small_rules custom_components/heatpump_optimizer/entity.py:286 _finite_foreign -- answers `finite number?` without finite_float's NaN/inf/bool refusal
+ok   F16_small_rules custom_components/heatpump_optimizer/heat_price.py:74 _finite -- refuses NaN, inf and bool as finite_float does
+ok   F16_small_rules custom_components/heatpump_optimizer/inputs.py:274 state_age:naive->none (refused or kept naive) -- naive instant read as none (refused or kept naive)
+ok   F16_small_rules custom_components/heatpump_optimizer/issued_forecasts.py:69 _is_nonneg_finite -- refuses NaN, inf and bool as finite_float does
+ok   F16_small_rules custom_components/heatpump_optimizer/issued_forecasts.py:75 _parse_aware_iso:naive->none (refused or kept naive) -- naive instant read as none (refused or kept naive)
+ok   F16_small_rules custom_components/heatpump_optimizer/modbus_prefill.py:182 _number -- refuses NaN, inf and bool as finite_float does
+ok   F16_small_rules custom_components/heatpump_optimizer/replay_doc.py:109 _pv_time:naive->UTC -- naive instant read as UTC
+ok   F16_small_rules custom_components/heatpump_optimizer/replay_doc.py:295 numeric -- refuses NaN, inf and bool as finite_float does
+SEAM F16_small_rules custom_components/heatpump_optimizer/replay_doc.py:381 _number -- answers `finite number?` without finite_float's NaN/inf/bool refusal
+ok   F16_small_rules custom_components/heatpump_optimizer/scenario_offer.py:240 _finite_field -- refuses NaN, inf and bool as finite_float does
+SEAM F16_small_rules custom_components/heatpump_optimizer/sensor.py:84 _as_float -- answers `finite number?` without finite_float's NaN/inf/bool refusal
+ok   F16_small_rules custom_components/heatpump_optimizer/store_schema.py:88 _number -- refuses NaN, inf and bool as finite_float does
+SEAM F16_small_rules custom_components/heatpump_optimizer/thermal_learning.py:297 _refuses_non_finite -- answers `finite number?` without finite_float's NaN/inf/bool refusal
+ok   F16_small_rules custom_components/heatpump_optimizer/zone_groups.py:114 _number -- refuses NaN, inf and bool as finite_float does
+ok   F17_gap_feature custom_components/heatpump_optimizer/topology.py:1397 rank_sensor_gaps.CONF_HOUSE_POWER_ENTITY -- no optional feature behind it
+ok   F17_gap_feature custom_components/heatpump_optimizer/topology.py:1405 rank_sensor_gaps.CONF_OUTDOOR_TEMP_ENTITY -- no optional feature behind it
+SEAM F17_gap_feature custom_components/heatpump_optimizer/topology.py:1417 rank_sensor_gaps.CONF_DHW_TEMP_ENTITY -- priced without dhw_enabled
+SEAM F18_waiting_key custom_components/heatpump_optimizer/sensor.py:545 MonthlySavingsSensor._waiting_for -- keys on a value native_value does not read
+ok   F18_waiting_key custom_components/heatpump_optimizer/sensor.py:1793 ObservedCOPSensor._waiting_for -- keys on what native_value reads (['cop_refusal'])
+ok   F18_waiting_key custom_components/heatpump_optimizer/sensor.py:1984 PredictionAccuracySensor._waiting_for -- keys on what native_value reads (['accuracy', 'temperature_mae'])
+ok   F18_waiting_key custom_components/heatpump_optimizer/sensor.py:2026 PredictedIndoorTempSensor._waiting_for -- keys on what native_value reads (same accessor)
+SEAM F18_waiting_key custom_components/heatpump_optimizer/sensor.py:3020 WoodBurnAdvisorSensor._waiting_for -- keys on a value native_value does not read
+RESULT F01_unbounded_reap=1
+RESULT F02_reader_settings=2
+RESULT F03_data_shadow=0
+RESULT F04_zone_fact=8
+RESULT F05_modulation=0
+RESULT F06_setpoint_range=4
+RESULT F07_domain_refuse=5
+RESULT F08_seeded_zero=1
+RESULT F09_boost_branch=5
+RESULT F10_record_trust=2
+RESULT F11_computed_eval=0
+RESULT F12_wood_valve=1
+RESULT F13_run_publish=0
+RESULT F14_flat_windows=4
+RESULT F15_twin_formula=1
+RESULT F16_small_rules=5
+RESULT F17_gap_feature=1
+RESULT F18_waiting_key=2
+RESULT sites_total=115
+RESULT seams_total=42
+RESULT seams_live=32

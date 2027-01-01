@@ -1,0 +1,13 @@
+{
+ "tools/audit/seat/review_packet.py": [
+  "bash tools/audit/seat/body_push.sh --self-test",
+  "python3 tools/audit/seat/cloud_dispatch.py --self-test",
+  "python3 tools/audit/seat/batch_build.py --self-test"
+ ],
+ "ONLY": [
+  [
+   "tools/audit/seat/review_packet.py",
+   2342
+  ]
+ ]
+}

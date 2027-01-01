@@ -1,0 +1,104 @@
+#4799 2026-12-21T23:37:35Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / nightly-status'] 'card: mark Process Flow schematic view BETA'
+#4801 2026-12-22T01:34:47Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / fast (3.14, 1/4)', 'tests / nightly-status'] 'evaluation r12: E12-COVERAGE, E12-D12, E12-D16 non'
+#4807 2026-12-21T23:37:11Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'test(solver): kill surviving mutants on R12-SEAM-s'
+#4808 2026-12-23T15:01:55Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / fast (3.14, 4/4)'] 'R12-SEAM-kernel-time: route instant decoding and D'
+#4810 2026-12-22T00:17:04Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / nightly-status'] 'Remove test-oracle and dead name-kept production s'
+#4811 2026-12-23T04:14:39Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'Fix R12-SEAM-inputs-guards (#4501, #4503, #4691, #'
+#4812 2026-12-21T23:13:05Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'tests(ledger): drop 8 stale mutation anchors moved'
+#4815 2026-12-22T00:17:27Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=['tests / nightly-status'] 'record: delivery rows for #4799, #4805, #4807, #48'
+#4816 2026-12-22T01:02:23Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / nightly-status'] 'record: delivery rows for #4810 (autofix)'
+#4819 2026-12-22T05:31:35Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / fast (3.14, 1/4)', 'tests / nightly-status', 'tests / replay'] 'fix(main): restore fast 1/4, 2/4, 3/4, 4/4 and nig'
+#4822 2026-12-22T05:28:14Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / fast (3.14, 1/4)', 'tests / nightly-status'] 'R12-DESIGN-REVIEW-READINESS PR 1: verdict vocabula'
+#4834 2026-12-23T10:42:21Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate'] 'R12-INSTR-REF-PRIVACY-ATTRIB: widen ATTRIBUTION cl'
+#4839 2026-12-23T10:27:54Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate'] 'R12-INSTR-CLASS-BARRIERS: fail-closed class enumer'
+#4842 2026-12-23T22:32:01Z by tvofi gate=failure rule=no suite suite=None red-before-merge=['gate', 'tests / fast (3.14, 3/4)', 'tests / mutation'] 'R12-SEAM-money-scenario-hybrid: route unit, curren'
+#4843 2026-12-24T07:13:45Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / nightly-status'] 'R12-SEAM-learners-admission: one learner admission'
+#4847 2026-12-23T05:04:29Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'R12-SEAM-blueprints: fix manual-plan spam, wood no'
+#4850 2026-12-23T22:30:40Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['budget-raise-gate / budget-raise-gate', 'gate', 'pr-contract / pr-contract'] 'R12-CI-STRESS-SCOPE: scope the PR stress lane, flo'
+#4851 2026-12-23T23:14:30Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'R12-SEAM-entity-metadata: align entity metadata wi'
+#4852 2026-12-23T21:59:03Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate'] 'R12-SEAM-plant-shape: gate features, curves, heat-'
+#4853 2026-12-23T22:31:59Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'R12-SEAM-entry-config: one option parse, migrated-'
+#4856 2026-12-23T22:17:27Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'R12-HARN-D6-M2: flow, coordinator and golden claim'
+#4857 2026-12-23T22:32:01Z by tvofi gate=failure rule=no suite suite=None red-before-merge=['gate', 'tests / fast (3.14, 3/4)', 'tests / mutation'] 'R12-SEAM-modes: away, holiday, comfort and manual '
+#4860 2026-12-23T10:20:24Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate'] 'R12-SEAM-services-repairs: a handler logs or raise'
+#4869 2026-12-23T15:27:48Z by tvofi gate=failure rule=pass suite=pass red-before-merge=['gate'] "ci: absorb main's measured self-test reads"
+#4870 2026-12-24T01:38:19Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate'] 'R12-CLASS-R11-RESIDUE: instrument fixes and class-'
+#4875 2026-12-23T19:33:12Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['CodeQL', 'gate', 'tests / fast (3.14, 2/4)'] 'tests: the blueprint template environment states i'
+#4877 2026-12-23T22:48:34Z by hpo-author[bot] gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'record: delivery rows for #4780, #4808, #4814, #48'
+#4881 2026-12-23T22:45:42Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate'] 'R12-HARN-D15-INPUTS: replay reads cold restarts an'
+#4886 2026-12-23T22:29:44Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'policy_lint: a Dependabot head answers the owed re'
+#4888 2026-12-24T09:51:53Z by tvofi gate=failure rule=pass suite=pass red-before-merge=['gate', 'tests / nightly-status'] 'R12-GOV-RECORD-CONTRACTS: enforce record shapes an'
+#4890 2026-12-23T21:40:03Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'R12-GOV-SUPPLY-CHAIN: scope workflow write grants '
+#4891 2026-12-23T21:45:46Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'R12-GOV-IDENTITY-EXEMPTION: record the direct-to-m'
+#4893 2026-12-23T21:49:45Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'pr-contract / pr-contract'] 'R12-EVAL-RULE-YIELD: yield reads both sides of a r'
+#4894 2026-12-23T21:54:23Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'R12-OBJECTIVE-THRESHOLDS: set the four R12 thresho'
+#4895 2026-12-23T22:09:49Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'pr-contract / pr-contract'] 'env-matrix: use origin/main for since-ref empty-wi'
+#4896 2026-12-26T03:19:21Z by tvofi gate=failure rule=no suite suite=None red-before-merge=['gate', 'governance / wave-script', 'pr-contract / pr-contract'] 'R12-EVAL-COVERAGE: seats for the steps one seat co'
+#4900 2026-12-23T22:53:36Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate'] "Register the structure ratchet's owner as pending "
+#4910 2026-12-25T01:20:18Z by tvofi gate=no gate run at the head finished before the merge rule=no suite suite=None red-before-merge=['arch-score / arch-score', 'tests / mutation', 'tests / nightly-status'] "R12-NZONE-SCHEMA: the zone schema's refusals reach"
+#4918 2026-12-25T01:20:16Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'governance / policy-docs', 'tests / nightly-status'] 'Batch B of round 12: schema, tariff, validation an'
+#4919 2026-12-25T06:29:57Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / nightly-status', 'tests / replay'] 'Batch C of round 12: zone modes and physics, the i'
+#4920 2026-12-25T09:49:40Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / nightly-status'] 'Card batch of round 12: the card states what it kn'
+#4921 2026-12-26T00:14:16Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / nightly-status'] 'Archscore recalibration: respellings no longer rai'
+#4922 2026-12-25T15:34:20Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['budget-raise-gate / budget-raise-gate', 'gate', 'tests / coverage-ratchet', 'tests / nightly-status', 'tests / replay'] 'v11.1.1: a ready plan is shown and used at once, a'
+#4924 2026-12-26T03:19:19Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / nightly-ha (stable)', 'tests / nightly-status'] 'Round 12 tools batch: checks that stayed green und'
+#4935 2026-12-26T09:28:03Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / nightly-status', 'tests / replay', 'validate / validate-hacs'] 'Round 12 batch F: the power switch is handed back '
+#4937 2026-12-26T12:01:08Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'pr-contract / pr-contract', 'tests / coverage-ratchet', 'tests / nightly-status', 'tests / replay'] 'Why now tells the real reason of a heating run, a '
+#4944 2026-12-26T19:19:29Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'governance / wave-script', 'tests / nightly-status'] 'ci(r12): tools batch 1 — stateless moves, platform'
+#4951 2026-12-29T20:26:45Z by tvofi gate=failure rule=no suite suite=None red-before-merge=['gate'] 'feat(r12): Batch H — emitter conductance P1, simpl'
+#4955 2026-12-28T19:55:12Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'R12 Tools Batch 4: round playbook, stateless docs,'
+#4958 2026-12-29T20:46:19Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'test(mutation): triage 210 open mutation survivors'
+#4961 2026-12-28T19:36:27Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / closures', 'tests / closures-autofix', 'tests / fast (3.14, 1/4)'] 'R12 Tools Batch 7: finder-pairs + P849/P850/P851/P'
+#4962 2026-12-29T20:26:42Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'R12-OWNER-CIRCULATION-PLANNING: circulation planni'
+#4963 2026-12-28T17:35:06Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate'] 'R12 Tools Batch 6: class-close-gov-p2 + closeout-p'
+#4964 2026-12-29T00:54:05Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate'] 'feat(r12): Batch L — R12-OWNER-NIGHT-MINIMUM + R12'
+#4965 2026-12-28T03:35:17Z by tvofi gate=failure rule=pass suite=pass red-before-merge=['gate', 'tests / nightly-status'] 'docs(r12): Batch 8 — R12-TEXT-product-strings + R1'
+#4966 2026-12-29T00:39:19Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'refactor(r12): R12-MOVE-M8-LEARNER-STATE — extract'
+#4967 2026-12-29T19:58:39Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=['tests / nightly-status'] 'test(r12): R12-OWNER-SETUP-TESTS Part 2 — realism '
+#4970 2026-12-29T01:16:59Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'fix(r12): Batch M — owner disinfection cycle and s'
+#4975 2026-12-28T16:03:56Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate'] "ci: absorb main's measured self-test reads"
+#4982 2026-12-28T17:20:32Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / replay'] 'feat(replay): Batch U — install replay across regi'
+#4983 2026-12-28T20:32:31Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'gov(r12): merge methods study, batch-aware instrum'
+#4985 2026-12-28T22:03:02Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'chore(r12): R12-OWNER-PROPOSAL-TRIAGE + R12-OWNER-'
+#4987 2026-12-28T22:51:30Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'fix(ci): runner-calibrated limits/timeouts, CodeQL'
+#4988 2026-12-29T00:25:05Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'fix(tests): select closure.py select --diff lines '
+#4991 2026-12-29T01:26:40Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] "Merge remote-tracking branch 'origin/main' into HE"
+#4992 2026-12-29T02:00:30Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=['validate / validate-hacs'] "Merge remote-tracking branch 'origin/main' into HE"
+#4993 2026-12-29T02:39:20Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'fix(fd_gradient): rename _ThreadHandle._library to'
+#4994 2026-12-29T04:20:31Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / fast (3.14, 1/4)'] 'fix(harness): register thermal_learning in feature'
+#4995 2026-12-29T04:36:24Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate'] 'fix(tests): import heatpump_optimizer.fd_gradient '
+#4997 2026-12-29T05:07:07Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'chore(batch-k): drop 10 redundant D5 s4 docstrings'
+#4999 2026-12-29T05:55:06Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=['tests / nightly-status'] 'fix(settings_index): type learned_note entry as He'
+#5003 2026-12-29T09:06:38Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=['tests / nightly-status'] 'fix(r12): cure #4997 Batch K x #4966 M8 main-red r'
+#5006 2026-12-29T12:33:26Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'pr-contract / pr-contract', 'prelude', 'tests / coverage', 'tests / coverage-ratchet', 'tests / fast (3.14, 1/4)'] 'fix(card): use auth/sign_path and DOM-attached anc'
+#5009 2026-12-29T11:47:38Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'fix(closures): except dev/audit/config/bundles.jso'
+#5013 2026-12-29T13:05:41Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'fix(tests): drop stale entities.py entry and raise'
+#5016 2026-12-29T23:57:18Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'feat(r12): Batch E r6 v12 cold-house emitter learn'
+#5017 2026-12-29T20:55:53Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=['tests / nightly-status'] 'feat(r12): Batch P r8 — options schema, nzone conf'
+#5018 2026-12-29T21:00:24Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'fix(r12): omit <config>/tests from worker PYTHONPA'
+#5019 2026-12-29T21:11:28Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'feat(r12): Unified Batch V — card modules, docs, p'
+#5021 2026-12-30T00:17:28Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=[] 'feat(r12): slow-device fallback (R12-OWNER-SLOW-DE'
+#5022 2026-12-30T00:59:53Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=['tests / arch-instrument', 'tests / fast (3.14, 3/4)', 'tests / nightly-status'] 'fix(card): cure v11.3.4 card syntax error and main'
+#5023 2026-12-30T05:50:02Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=['budget-raise-gate / budget-raise-gate', 'tests / nightly-status'] 'feat(r12): Batch Q-AG r9 over v11.3.5'
+#5024 2026-12-30T02:53:20Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / nightly-status'] 'fix(ci): cure v11.3.5 main-red checks (8 files, +6'
+#5025 2026-12-30T04:12:35Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=['tests / nightly-status'] 'fix(main): cure stress, features #546, coverage-ra'
+#5026 2026-12-30T06:28:50Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=['tests / nightly-status'] 'feat(r12): Batch I-2 r13 (clean merge over #5023)'
+#5027 2026-12-30T07:26:13Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=['tests / nightly-status'] 'fix(ci): pre-full-CI fixes, coverage ratchet, and '
+#5028 2026-12-30T09:24:57Z by tvofi gate=no gate run at the head finished before the merge rule=not evaluated suite=pass red-before-merge=['tests / nightly-status'] "ci: absorb main's measured self-test reads"
+#5033 2026-12-31T04:17:55Z by tvofi gate=failure rule=not evaluated suite=pass red-before-merge=['gate', 'tests / nightly-status'] 'feat(r12): combi tanks planned in two layers, one '
+
+  93 gate success | required_status_checks pass | suite pass
+  42 gate no gate run at the head finished before the merge | required_status_checks not evaluated | suite pass
+  38 gate failure | required_status_checks not evaluated | suite pass
+  22 not a direct merge of the head (batched, squashed or pushed)
+  10 gate success | required_status_checks not evaluated | suite pass
+   4 gate failure | required_status_checks no suite | suite None
+   3 gate failure | required_status_checks pass | suite pass
+   1 gate no gate run at the head finished before the merge | required_status_checks no suite | suite None
+ungated per day {'2026-12-21': 3, '2026-12-22': 6, '2026-12-23': 24, '2026-12-24': 3, '2026-12-25': 5, '2026-12-26': 6, '2026-12-28': 9, '2026-12-29': 23, '2026-12-30': 8, '2026-12-31': 1}
+rule on green merges {'pass': 93, 'not evaluated': 10}
+RESULT merged_prs=213 count
+RESULT direct_merges=191 count
+RESULT ungated=88 count
+RESULT ungated_red=45 count
+RESULT unevaluated=80 count

@@ -1,0 +1,60 @@
+UNTYPED custom_components/heatpump_optimizer/cop_law.py:234 map_cop s > ys[-1]
+UNTYPED custom_components/heatpump_optimizer/dhw_charges.py:654 hold_to_the_hour room < trial[hour + 1:]
+UNTYPED custom_components/heatpump_optimizer/dhw_start.py:69 startable_steps np.asarray(temps, dtype=float)[:on.size] < start_below[:on.size]
+UNTYPED custom_components/heatpump_optimizer/dhw_start.py:119 drop_unstartable temps_of(plan)[i] >= start_below[i]
+UNTYPED custom_components/heatpump_optimizer/diagnostics.py:198 _over_age age > limit
+UNTYPED custom_components/heatpump_optimizer/duty_legs.py:210 _mode_runs e_idx < idx[-1]
+UNTYPED custom_components/heatpump_optimizer/duty_switch.py:284 Direction.from_row first > last
+UNTYPED custom_components/heatpump_optimizer/fd_gradient.py:114 _fd_steps lb < ub
+UNTYPED custom_components/heatpump_optimizer/fd_gradient.py:131 _fd_steps x < lb
+UNTYPED custom_components/heatpump_optimizer/fd_gradient.py:131 _fd_steps x > ub
+UNTYPED custom_components/heatpump_optimizer/fd_gradient.py:132 _fd_steps np.abs(h) <= np.maximum(lower_dist, upper_dist)
+UNTYPED custom_components/heatpump_optimizer/fd_gradient.py:134 _fd_steps upper_dist >= lower_dist
+UNTYPED custom_components/heatpump_optimizer/fd_gradient.py:136 _fd_steps upper_dist < lower_dist
+UNTYPED custom_components/heatpump_optimizer/optimizer.py:580 _projection raised > hi
+UNTYPED custom_components/heatpump_optimizer/optimizer.py:1296 _unit_stride_minimize start > low
+UNTYPED custom_components/heatpump_optimizer/optimizer.py:1296 _unit_stride_minimize start < high
+UNTYPED custom_components/heatpump_optimizer/optimizer.py:2163 idle_codes _padded(prices, n) > np.max(used)
+UNTYPED custom_components/heatpump_optimizer/optimizer.py:2172 idle_codes nxt_sun < nxt_run
+UNTYPED custom_components/heatpump_optimizer/optimizer.py:4967 HeatPumpOptimizer._derive_hold_schedule prices >= p85
+UNTYPED custom_components/heatpump_optimizer/optimizer.py:4968 HeatPumpOptimizer._derive_hold_schedule prices <= p40
+UNTYPED custom_components/heatpump_optimizer/quiet_windows.py:507 tighten_caps other < caps
+UNTYPED custom_components/heatpump_optimizer/sysid.py:2512 SystemIdentification.identify rank < n_cols
+UNTYPED custom_components/heatpump_optimizer/thermal_model.py:1736 heat_loss_basis_voids bases.index(stored) < bases.index(basis)
+UNTYPED custom_components/heatpump_optimizer/valve_store.py:551 _cap_store drawn > bounded
+UNTYPED custom_components/heatpump_optimizer/valve_store.py:585 _step_series_lift tank_c >= lift_c
+UNTYPED custom_components/heatpump_optimizer/valve_store.py:798 _stores_backing delivered < drawn
+UNTYPED custom_components/heatpump_optimizer/valve_store.py:1012 _settled_groups water > node
+UNTYPED custom_components/heatpump_optimizer/zone_physics.py:379 _zone_spans apart < ends[:, None]
+UNTYPED custom_components/heatpump_optimizer/zone_physics.py:382 _zone_spans apart < last
+SEAM custom_components/heatpump_optimizer/accuracy.py:611 measured_since start < s.when
+SEAM custom_components/heatpump_optimizer/accuracy.py:611 measured_since s.when <= end
+SEAM custom_components/heatpump_optimizer/accuracy.py:709 _refit_start max(tagged)
+SEAM custom_components/heatpump_optimizer/accuracy.py:710 _refit_start max(bounds)
+SEAM custom_components/heatpump_optimizer/accuracy.py:815 heat_loss_refit min((s.when for s in settled))
+SEAM custom_components/heatpump_optimizer/accuracy.py:817 heat_loss_refit max((s.when for s in settled))
+SEAM custom_components/heatpump_optimizer/away.py:296 expire_override now >= return_time
+SEAM custom_components/heatpump_optimizer/away.py:734 _holiday_span end > start
+SEAM custom_components/heatpump_optimizer/coordinator.py:602 covering_forecast_row sorted(((ts, entry) for entry in forecast if (ts := _comparable_ts(entry.get('datetime'), now)) is not None), key=lambda item: item[0])
+SEAM custom_components/heatpump_optimizer/coordinator.py:615 covering_forecast_row now < starts[0]
+SEAM custom_components/heatpump_optimizer/coordinator.py:4849 HeatPumpOptimizerCoordinator._weather_series sorted(datable, key=lambda item: item[0])
+SEAM custom_components/heatpump_optimizer/coordinator.py:4857 HeatPumpOptimizerCoordinator._weather_series bisect_right(starts, step_start)
+SEAM custom_components/heatpump_optimizer/debugger.py:513 collection_window min(stamps)
+SEAM custom_components/heatpump_optimizer/debugger.py:513 collection_window max(stamps)
+SEAM custom_components/heatpump_optimizer/dhw_schedule.py:631 hours_until_next_window min(opens)
+SEAM custom_components/heatpump_optimizer/manual_plan.py:143 parse_channel end <= start
+SEAM custom_components/heatpump_optimizer/manual_plan.py:150 parse_channel slots.sort(key=lambda s: s[0])
+SEAM custom_components/heatpump_optimizer/manual_plan.py:152 parse_channel next_start < prev_end
+SEAM custom_components/heatpump_optimizer/open_meteo.py:166 IrradianceSeries.latest_before t > best[0]
+SEAM custom_components/heatpump_optimizer/open_meteo.py:214 _parse_block sorted(range(len(times)), key=lambda i: times[i])
+SEAM custom_components/heatpump_optimizer/open_meteo.py:473 OpenMeteoSolar._fetch_forecast fine.end >= coarse.end - timedelta(hours=6)
+SEAM custom_components/heatpump_optimizer/plan_step.py:87 covering_index point < start + span
+SEAM custom_components/heatpump_optimizer/pump_arbiter.py:1569 _switch_context max((at for _value, at in held.written.values()), default=None)
+SEAM custom_components/heatpump_optimizer/quiet_windows.py:274 next_gchv_window now < finish
+SEAM custom_components/heatpump_optimizer/quiet_windows.py:275 next_gchv_window now >= begin
+SEAM custom_components/heatpump_optimizer/quiet_windows.py:286 next_gchv_window now < finish
+SEAM custom_components/heatpump_optimizer/replay_doc.py:165 _pv_rows_from_spelling sorted(by_start)
+SEAM custom_components/heatpump_optimizer/scenario_savings.py:227 _resolve_entity_price sorted(((ts, float(r['total'])) for r in adjusted if (ts := comparable_ts(r.get('starts_at'), now)) is not None), key=lambda item: item[0])
+SEAM custom_components/heatpump_optimizer/store.py:220 _bound_leaf when <= limit
+SEAM custom_components/heatpump_optimizer/sysid.py:2238 SystemIdentification.book_measured end > start
+RESULT comparisons_checked=71 untyped=29 seams=30

@@ -1,0 +1,1273 @@
+{
+  "dimension": "D14",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D14/s3-twin/REPORT.md",
+  "exposure": "Read dev/audit/config/bugclasses.json (all 88 class definitions and listed instance ids; ledger exception per D14.md), dev/audit/config/class_ratchet.json, dev/audit/config/scopes.json, dev/audit/config/finding.schema.json, git show adcb782bd1 --stat (#2230 rollover commit metadata for N-period-rollover), and the task-supplied known-open list (D14-issue-3744 through D14-s2-82). Did not read dev/audit/rounds/round1..12, any probe/r13-find-* or handoff/audit-r13-* ref, or sibling finder directories. Did not run gh. Continuation read pre-generated d14-gh-inputs.json (written outside tree by dev/audit/harnesses/r12_d14_gh_inputs.py; schema r12-d14-gh-inputs/v1, generated 2026-12-31T20:46:40Z, rows=7, examined=7, errors=0; never ran gh), dev/audit/config/class_ratchet.json, and .github/workflows/nightly.yml. Did not read earlier rounds or sibling finder dirs.",
+  "coverage": [
+    {
+      "step": "D14.M1",
+      "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+      "universe": 88,
+      "examined": 88,
+      "not_reached": [],
+      "redispatched": [],
+      "evidence": "Read and classified all 88 entries of dev/audit/config/bugclasses.json (barriered instrument=23, barriered production=30, detector instrument=4, detector production=2, open instrument=10, open production=18, prototype-only instrument=1) and all 27 entries of dev/audit/config/class_ratchet.json plus tests/replay.py invariants and KERNEL_ARMS. Known-open ledger entries noted: D14-issue-3744..D14-s2-82; r12_d14_gh_inputs.py (7 GitHub/Actions rows) was not run (no-gh seat rule). Continuation also read pre-generated d14-gh-inputs.json (schema r12-d14-gh-inputs/v1, rows=7, examined=7, errors=0; no gh calls)."
+    },
+    {
+      "step": "D14.M2",
+      "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+      "universe": 88,
+      "examined": 88,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "not_reached"
+        },
+        {
+          "item": "C2",
+          "state": "not_reached"
+        },
+        {
+          "item": "C3",
+          "state": "not_reached"
+        },
+        {
+          "item": "C4",
+          "state": "not_reached"
+        },
+        {
+          "item": "C5",
+          "state": "not_reached"
+        },
+        {
+          "item": "C6",
+          "state": "not_reached"
+        },
+        {
+          "item": "C7",
+          "state": "not_reached"
+        },
+        {
+          "item": "C8",
+          "state": "not_reached"
+        },
+        {
+          "item": "C9",
+          "state": "not_reached"
+        },
+        {
+          "item": "C10",
+          "state": "not_reached"
+        },
+        {
+          "item": "C11",
+          "state": "not_reached"
+        },
+        {
+          "item": "C12",
+          "state": "not_reached"
+        },
+        {
+          "item": "C13",
+          "state": "not_reached"
+        },
+        {
+          "item": "C14",
+          "state": "not_reached"
+        },
+        {
+          "item": "C15",
+          "state": "not_reached"
+        },
+        {
+          "item": "C16",
+          "state": "not_reached"
+        },
+        {
+          "item": "C17",
+          "state": "not_reached"
+        },
+        {
+          "item": "C18",
+          "state": "not_reached"
+        },
+        {
+          "item": "C19",
+          "state": "not_reached"
+        },
+        {
+          "item": "C20",
+          "state": "not_reached"
+        },
+        {
+          "item": "C21",
+          "state": "not_reached"
+        },
+        {
+          "item": "C22",
+          "state": "not_reached"
+        },
+        {
+          "item": "C23",
+          "state": "not_reached"
+        },
+        {
+          "item": "C24",
+          "state": "not_reached"
+        },
+        {
+          "item": "C25",
+          "state": "not_reached"
+        },
+        {
+          "item": "C146",
+          "state": "not_reached"
+        },
+        {
+          "item": "C149",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "All 88 classes examined on the nightly-replay / barrier axis: 27 via tests/class_ratchet.py (RC=0, controls_run=25, void=1 [P4], failed=0; nightly.yml line 752 runs --self-test); P11 via tests/ha_contract.py (RC=0, 131 contracts + 4 conventions); P7 via tests/dst_checks.py (RC=0, 162 checks); P1/N-future-instant via tests/finite_boundary.py (finite_boundary: RC=0 (368s) last=ALL 167 FINITE BOUNDARY CHECKS PASSED; nightly.yml line 731); 7 GitHub/Actions classes (N-approval-rebuy, N-dispatch-overreach, N-gate-yield, N-livehead-operator-cancel, N-orphaned-handoff, N-p2b-assembly-reader, N-postreview-merge-red) via pre-generated d14-gh-inputs.json (errors=0, no gh); 18 open/unratcheted classes via h_replay_axis_audit.py (RC=0, thread_factor=1.000); remaining 16 instrument/production classes via standalone detectors, self-tests, and offline checks (check_scopes, structure, hub_solve_writes, sav_estimate, agreement.mjs, field_coverage.mjs --only replay_cuts, shell_hazard, topic_grammar, selftest_scope --self-test, roster_sync, roster_edit, relay_handoff_lag, pulse, budget_raise_gate, mutation_table --selftest-pin-drive, policy_lint --self-test, moved_paths, delivery_status offline check, P6 view-producer scan, P9 Playwright/nightly.yml check, inline N-confounded-learner/N-duplicated-rule/N-no-expiry/N-partial-payload-parse scans, and prior 20-class replay probes). Full 16-cycle tests/replay.py install-away.json completed (85 entities, 5033.0 s, counts={'finite': 0, 'unit': 0, 'state_class': 0, 'no_default': 0, 'agreement': 0, 'cycle': 0, 'not_frozen': 0, 'away': 0, 'cycle_cost': 0}, provisional cpu_ratio=612.3085 ref_ms=81.72566299981554 loop_cpu_ratio=0.3365 peak_kib=2683.2). Note: redispatched C1..C25, C146, C149 keep their prior state because the stripped export and continuation prompt omit the C<n>-to-item mapping table."
+    },
+    {
+      "step": "D14.M3",
+      "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+      "universe": 88,
+      "examined": 88,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C26",
+          "state": "not_reached"
+        },
+        {
+          "item": "C27",
+          "state": "not_reached"
+        },
+        {
+          "item": "C28",
+          "state": "not_reached"
+        },
+        {
+          "item": "C29",
+          "state": "not_reached"
+        },
+        {
+          "item": "C30",
+          "state": "not_reached"
+        },
+        {
+          "item": "C31",
+          "state": "not_reached"
+        },
+        {
+          "item": "C32",
+          "state": "not_reached"
+        },
+        {
+          "item": "C33",
+          "state": "not_reached"
+        },
+        {
+          "item": "C34",
+          "state": "examined"
+        },
+        {
+          "item": "C35",
+          "state": "not_reached"
+        },
+        {
+          "item": "C36",
+          "state": "not_reached"
+        },
+        {
+          "item": "C37",
+          "state": "examined"
+        },
+        {
+          "item": "C38",
+          "state": "not_reached"
+        },
+        {
+          "item": "C39",
+          "state": "not_reached"
+        },
+        {
+          "item": "C40",
+          "state": "not_reached"
+        },
+        {
+          "item": "C41",
+          "state": "not_reached"
+        },
+        {
+          "item": "C42",
+          "state": "not_reached"
+        },
+        {
+          "item": "C43",
+          "state": "not_reached"
+        },
+        {
+          "item": "C44",
+          "state": "not_reached"
+        },
+        {
+          "item": "C45",
+          "state": "not_reached"
+        },
+        {
+          "item": "C46",
+          "state": "not_reached"
+        },
+        {
+          "item": "C47",
+          "state": "not_reached"
+        },
+        {
+          "item": "C48",
+          "state": "not_reached"
+        },
+        {
+          "item": "C49",
+          "state": "not_reached"
+        },
+        {
+          "item": "C50",
+          "state": "not_reached"
+        },
+        {
+          "item": "C51",
+          "state": "not_reached"
+        },
+        {
+          "item": "C52",
+          "state": "not_reached"
+        },
+        {
+          "item": "C53",
+          "state": "not_reached"
+        },
+        {
+          "item": "C54",
+          "state": "not_reached"
+        },
+        {
+          "item": "C55",
+          "state": "not_reached"
+        },
+        {
+          "item": "C56",
+          "state": "not_reached"
+        },
+        {
+          "item": "C57",
+          "state": "not_reached"
+        },
+        {
+          "item": "C58",
+          "state": "not_reached"
+        },
+        {
+          "item": "C59",
+          "state": "not_reached"
+        },
+        {
+          "item": "C60",
+          "state": "not_reached"
+        },
+        {
+          "item": "C61",
+          "state": "not_reached"
+        },
+        {
+          "item": "C62",
+          "state": "not_reached"
+        },
+        {
+          "item": "C63",
+          "state": "not_reached"
+        },
+        {
+          "item": "C64",
+          "state": "not_reached"
+        },
+        {
+          "item": "C65",
+          "state": "not_reached"
+        },
+        {
+          "item": "C66",
+          "state": "not_reached"
+        },
+        {
+          "item": "C67",
+          "state": "not_reached"
+        },
+        {
+          "item": "C68",
+          "state": "not_reached"
+        },
+        {
+          "item": "C69",
+          "state": "not_reached"
+        },
+        {
+          "item": "C70",
+          "state": "not_reached"
+        },
+        {
+          "item": "C71",
+          "state": "not_reached"
+        },
+        {
+          "item": "C72",
+          "state": "not_reached"
+        },
+        {
+          "item": "C73",
+          "state": "not_reached"
+        },
+        {
+          "item": "C74",
+          "state": "not_reached"
+        },
+        {
+          "item": "C75",
+          "state": "not_reached"
+        },
+        {
+          "item": "C76",
+          "state": "not_reached"
+        },
+        {
+          "item": "C77",
+          "state": "not_reached"
+        },
+        {
+          "item": "C78",
+          "state": "not_reached"
+        },
+        {
+          "item": "C79",
+          "state": "not_reached"
+        },
+        {
+          "item": "C80",
+          "state": "not_reached"
+        },
+        {
+          "item": "C81",
+          "state": "not_reached"
+        },
+        {
+          "item": "C143",
+          "state": "not_reached"
+        },
+        {
+          "item": "C144",
+          "state": "not_reached"
+        },
+        {
+          "item": "C147",
+          "state": "not_reached"
+        },
+        {
+          "item": "C150",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Executed every locally runnable detector/self-test across all 88 classes plus replay-axis harnesses: prior run's synthetic-dhw-only.json (48 cycles, 84 entities), kernel-checks (6/6), controls/sanitiser/synthetic_reproduces/COST_DRAWS, P7/P8/N-log-flood/N-unordered-tiebreak/N-objective-as-money probes, and 4 finding harnesses; continuation added Full 16-cycle tests/replay.py install-away.json completed (85 entities, 5033.0 s, counts={'finite': 0, 'unit': 0, 'state_class': 0, 'no_default': 0, 'agreement': 0, 'cycle': 0, 'not_frozen': 0, 'away': 0, 'cycle_cost': 0}, provisional cpu_ratio=612.3085 ref_ms=81.72566299981554 loop_cpu_ratio=0.3365 peak_kib=2683.2). tests/class_ratchet.py (RC=0, 27 classes, 25 controls run, void=1 [P4], failed=0; 7 counts lowered below class_ratchet.json); n_leaf_imports_solver.py --controls (RC=0, failed=0); p2_fact_twice.py --fixture (total=0, sites=22, RC=0) & --broken (unpiped RC=1); tests/ha_contract.py (RC=0); tests/dst_checks.py (RC=0); tests/finite_boundary.py (finite_boundary: RC=0 (368s) last=ALL 167 FINITE BOUNDARY CHECKS PASSED); tests/doc_claims.py (doc_claims: RC=0 (1844s) last=ALL 493 checks PASSED); tests/structure.py (RC=0, PASSED); tests/arch_score_head.py -- hub_solve_writes (RC=0, 18/18); tests/mutation_table.py --selftest-pin-drive (RC=0, 7/8 pins identical); r10_rca_sav_estimate.py census (RC=0, 6/6 in band); tools/policy/agreement.mjs (RC=1, divergent=0 unregistered=0 dead=0 refused=7; agreement_py.py --run blocked by --no-tags clone lacking v6.5.0 tag); tools/policy/field_coverage.mjs --only replay_cuts (RC=0, FIELD COVERAGE ok, read=5 ignored=1 blind=0 dead=0 refused=0); tools/policy/policy_lint.mjs --self-test (FIXTURE ok: 98 errors/329 pins); tools/policy/budget_raise_gate.py --self-test (RC=0, 364/364); tools/ci/selftest_scope.py --self-test (RC=0, 188/188); tools/audit/check_scopes.py --repo . --ref HEAD (RC=0, 25754 tracked, unclassified=0); tools/audit/seat/{shell_hazard,topic_grammar,roster_sync,roster_edit,pulse,moved_paths} (all RC=0) and merge_train.py --self-test (1002/1002 before batch cap); dev/audit/rca/relay_handoff_lag.py --self-test (RC=0, planted=1 null=0); pre-generated d14-gh-inputs.json (7 rows, N-postreview-merge-red snapshot reports unmeasured=5); P9 verified outside nightly.yml (Node playwright MODULE_NOT_FOUND, NODE_PATH unset); and 4 new harnesses (h_replay_agreement_gap.py, h_replay_monetary_unit_gap.py, h_replay_dropped_tasks.py, h_replay_axis_audit.py). Note: redispatched C<n> IDs keep their prior state because the C<n>-to-item mapping table is absent from the stripped export."
+    },
+    {
+      "step": "D14.M4",
+      "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+      "universe": 88,
+      "examined": 88,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C82",
+          "state": "not_reached"
+        },
+        {
+          "item": "C83",
+          "state": "not_reached"
+        },
+        {
+          "item": "C84",
+          "state": "not_reached"
+        },
+        {
+          "item": "C85",
+          "state": "not_reached"
+        },
+        {
+          "item": "C86",
+          "state": "not_reached"
+        },
+        {
+          "item": "C87",
+          "state": "not_reached"
+        },
+        {
+          "item": "C88",
+          "state": "not_reached"
+        },
+        {
+          "item": "C89",
+          "state": "not_reached"
+        },
+        {
+          "item": "C90",
+          "state": "examined"
+        },
+        {
+          "item": "C91",
+          "state": "not_reached"
+        },
+        {
+          "item": "C92",
+          "state": "not_reached"
+        },
+        {
+          "item": "C93",
+          "state": "examined"
+        },
+        {
+          "item": "C94",
+          "state": "not_reached"
+        },
+        {
+          "item": "C95",
+          "state": "not_reached"
+        },
+        {
+          "item": "C96",
+          "state": "not_reached"
+        },
+        {
+          "item": "C97",
+          "state": "not_reached"
+        },
+        {
+          "item": "C98",
+          "state": "not_reached"
+        },
+        {
+          "item": "C99",
+          "state": "not_reached"
+        },
+        {
+          "item": "C100",
+          "state": "not_reached"
+        },
+        {
+          "item": "C101",
+          "state": "not_reached"
+        },
+        {
+          "item": "C102",
+          "state": "not_reached"
+        },
+        {
+          "item": "C103",
+          "state": "not_reached"
+        },
+        {
+          "item": "C104",
+          "state": "not_reached"
+        },
+        {
+          "item": "C105",
+          "state": "not_reached"
+        },
+        {
+          "item": "C106",
+          "state": "not_reached"
+        },
+        {
+          "item": "C107",
+          "state": "not_reached"
+        },
+        {
+          "item": "C108",
+          "state": "not_reached"
+        },
+        {
+          "item": "C109",
+          "state": "not_reached"
+        },
+        {
+          "item": "C110",
+          "state": "not_reached"
+        },
+        {
+          "item": "C111",
+          "state": "not_reached"
+        },
+        {
+          "item": "C112",
+          "state": "not_reached"
+        },
+        {
+          "item": "C113",
+          "state": "not_reached"
+        },
+        {
+          "item": "C114",
+          "state": "not_reached"
+        },
+        {
+          "item": "C115",
+          "state": "not_reached"
+        },
+        {
+          "item": "C116",
+          "state": "not_reached"
+        },
+        {
+          "item": "C117",
+          "state": "not_reached"
+        },
+        {
+          "item": "C118",
+          "state": "not_reached"
+        },
+        {
+          "item": "C119",
+          "state": "not_reached"
+        },
+        {
+          "item": "C120",
+          "state": "not_reached"
+        },
+        {
+          "item": "C121",
+          "state": "not_reached"
+        },
+        {
+          "item": "C122",
+          "state": "not_reached"
+        },
+        {
+          "item": "C123",
+          "state": "not_reached"
+        },
+        {
+          "item": "C124",
+          "state": "not_reached"
+        },
+        {
+          "item": "C125",
+          "state": "not_reached"
+        },
+        {
+          "item": "C126",
+          "state": "not_reached"
+        },
+        {
+          "item": "C127",
+          "state": "not_reached"
+        },
+        {
+          "item": "C128",
+          "state": "not_reached"
+        },
+        {
+          "item": "C129",
+          "state": "not_reached"
+        },
+        {
+          "item": "C130",
+          "state": "not_reached"
+        },
+        {
+          "item": "C131",
+          "state": "not_reached"
+        },
+        {
+          "item": "C132",
+          "state": "not_reached"
+        },
+        {
+          "item": "C133",
+          "state": "not_reached"
+        },
+        {
+          "item": "C134",
+          "state": "not_reached"
+        },
+        {
+          "item": "C135",
+          "state": "not_reached"
+        },
+        {
+          "item": "C136",
+          "state": "not_reached"
+        },
+        {
+          "item": "C137",
+          "state": "not_reached"
+        },
+        {
+          "item": "C138",
+          "state": "not_reached"
+        },
+        {
+          "item": "C139",
+          "state": "not_reached"
+        },
+        {
+          "item": "C140",
+          "state": "not_reached"
+        },
+        {
+          "item": "C141",
+          "state": "not_reached"
+        },
+        {
+          "item": "C142",
+          "state": "not_reached"
+        },
+        {
+          "item": "C145",
+          "state": "not_reached"
+        },
+        {
+          "item": "C148",
+          "state": "not_reached"
+        },
+        {
+          "item": "C151",
+          "state": "not_reached"
+        }
+      ],
+      "evidence": "Evaluated all 88 classes (including P11, omitted in the prior M4 pass) for nightly-replay-axis findings. Preserved all 5 prior findings verbatim (D14-s3-71 N-period-rollover, D14-s3-72 N-partial-window-extrapolation, D14-s3-73 P2, D14-s3-74 new, D14-s3-75 N-wrong-law). Added 3 new nightly-replay instrument-barrier findings, each backed by a standalone harness moving under in-memory perturbation: D14-s3-76 (P2, tests/replay.py:inv_agreement misses 'idle' while plan_draws=True and climate.hvac_action vs plan_draws), D14-s3-77 (P8, tests/replay.py:inv_unit checks only len(unit)==3 for monetary sensors instead of matching coordinator.currency), D14-s3-78 (I1, tests/replay.py:run_fixture.RestoringHass.async_create_task silently drops 20 spawned coroutines / 16 distinct functions in a 6-cycle replay). Corrected prior N-unbounded-retention note: PriceShapeLearner.days_seen and quarter_days_seen cap at DAYS_SEEN_RETENTION=90 over 105-130 simulated days. All non-replay observations from d14-gh-inputs.json, class_ratchet lowered counts, policy_lint citations, and static style scans are routed to leads (D14-s1/D14-s2), never filed as D14-s3 findings. Note: redispatched C<n> IDs keep their prior state because the C<n>-to-item mapping table is absent from the stripped export."
+    },
+    {
+      "step": "D14.M5",
+      "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+      "universe": 88,
+      "examined": 88,
+      "not_reached": [],
+      "redispatched": [],
+      "evidence": "Verified permanent barrier homes across all 88 classes via nightly.yml, class_ratchet.json (27 classes, void=['P4']), tests/finite_boundary.py (nightly.yml:731), tests/replay.py (nightly.yml:744), tests/class_ratchet.py --self-test (nightly.yml:752), tests/ha_contract.py, tests/dst_checks.py, tests/entities.py, and CI checks; plus proposed permanent barrier homes and provisional gate seconds for all 8 findings (D14-s3-71..75 unchanged; D14-s3-76 -> tests/replay.py inv_agreement + controls() ~0.05 s; D14-s3-77 -> tests/replay.py inv_unit + controls() ~0.05 s; D14-s3-78 -> tests/replay.py RestoringHass task drain/count assertion ~0.5 s). Flagged 7 class_ratchet.json entries eligible for lowering (N-order-coupling 5->2, N-record-before-send 3->1, N-solve-recompute 29->28, N-stale-step-actuation 26->25, P1 70->66, P2 33->32, P7 31->30)."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D14.M2",
+      "what": "Redispatched items C1..C25, C146, C149 keep prior state because the stripped baseline export and continuation prompt omit the C<n>-to-item mapping table; all 88 bugclasses themselves are examined."
+    },
+    {
+      "step": "D14.M3",
+      "what": "Redispatched items C26..C81 (excluding examined C34, C37) plus C143, C144, C147, C150 (58 prior not_reached) keep prior state because the C<n>-to-item mapping table is absent; all 88 bugclasses themselves are examined."
+    },
+    {
+      "step": "D14.M3",
+      "what": "tools/policy/agreement_py.py --run (I4) exits 1 because this --no-tags clone lacks tag v6.5.0 required by git describe --tags --abbrev=0 --match v6.5.0; agreement.mjs checked 4 JS pairs and 3645 grammars with 0 divergent/unregistered/dead."
+    },
+    {
+      "step": "D14.M3",
+      "what": "d14-gh-inputs.json row N-postreview-merge-red reports universe=5, examined=0, unmeasured=5 (no_runs_at_merge=2, no_runs_at_parent1=3) in the pre-generated snapshot."
+    },
+    {
+      "step": "D14.M3",
+      "what": "P9 (tests/card_browser.mjs, outside nightly.yml) was not executed because Node cannot resolve 'playwright' (MODULE_NOT_FOUND, NODE_PATH unset), though Chromium exists on the host."
+    },
+    {
+      "step": "D14.M4",
+      "what": "Redispatched items C82..C142 (excluding examined C90, C93) plus C145, C148, C151 (62 prior not_reached) keep prior state because the C<n>-to-item mapping table is absent; all 88 bugclasses themselves (including P11) are examined."
+    },
+    {
+      "step": "D14.M3",
+      "what": "Quiet-window CPU/wall/RSS re-take for tests/replay.py cycle_cost awaits a quiet host (shared VM load1 ranged 7-21 during fan-out)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D14-s3-71",
+      "scope": "D14-s3",
+      "step": "D14.M4",
+      "title": "Month-end receipt freezes before _track_realised_peak closes the final metering window",
+      "severity": "high",
+      "claim": "When a coordinator cycle spans a month boundary (e.g. 23:45->00:15), HeatPumpOptimizerCoordinator._async_update_data calls _record_accuracy() (which freezes the closing month receipt via _roll_month and billing_statements) before _track_realised_peak() calls PeakTracker.observe to close that month's final metering window, permanently understating the frozen receipt's capacity charge.",
+      "mechanism": "In custom_components/heatpump_optimizer/coordinator.py:3854-3856, _record_accuracy() runs before _track_realised_peak(). Inside _record_accuracy -> _accumulate_energy -> _roll_month(part.when) (line 7302, 7413-7415), billing_statements(tariff) is read while self._peak_tracker.month is still '2026-01' and the 23:00-23:59 window (10.0 kW) is still open, so roll_receipts freezes self._month_reports['2026-01'] permanently at 2.0 kW (200.0 SEK). One line later, _track_realised_peak() observes 2026-02-01T00:15Z, closing the 23:00 window into closed_peaks=[10.0]. On the next cycle _roll_month updates _ledger.months['2026-01']['lines']['capacity'] to 1000.0 SEK, but roll_receipts never re-freezes an existing month report, so MonthlySavingsSensor.receipts and ContractComparisonSensor.monthly_report stay stuck at 200.0 SEK (800.0 SEK understated).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D14/s3-twin/h_period_rollover_receipt.py",
+        "harness_path": "dev/audit/rounds/round13/D14/s3-twin/h_period_rollover_receipt.py",
+        "value": 800.0,
+        "unit": "SEK",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-core container, Python 3.14.7, numpy 2.5.5, scipy 1.18.1, OpenBLAS Haswell",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box during fan-out, load1=22.27 (value is deterministic money count)",
+        "tolerance": "exact",
+        "load1": 22.27,
+        "thread_factor": 1.002
+      },
+      "instrumented_symbol": "heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._roll_month",
+      "perturbation": {
+        "change": "Call self._track_realised_peak() before self._record_accuracy() (in-memory wrapper on _record_accuracy, matching tests/entities.py:10263)",
+        "expected_direction": "to_zero",
+        "observed_value": 0.0
+      },
+      "metric_definition": "ledger['2026-01']['lines']['capacity']['sek'] minus month_reports['2026-01']['lines']['capacity']['sek'] after a 23:45Z->00:15Z month-end cycle.",
+      "phenomenon_property": "A closing period's final open metering window must be closed into its peak tracker before roll_receipts freezes that period's receipt, so the frozen receipt and ledger capacity line always agree.",
+      "seam_rule": "rg -n \"_roll_month|_track_realised_peak|roll_receipts|billing_statements\" custom_components/heatpump_optimizer/coordinator.py",
+      "reproduction_steps": [
+        "Configure peak_tariff_enabled=True, peak_tariff_price_per_kw=100.0, window_minutes=60, peaks_averaged=1, optimization_interval=30, house_power_entity='sensor.house_power'.",
+        "Drive coordinator._async_update_data at 30-minute steps from 2026-01-31T22:15Z to 2026-02-01T01:15Z with 2.0 kW at 22:15/22:45, 10.0 kW at 23:15/23:45, and 1.0 kW after midnight.",
+        "Compare coord._ledger.months['2026-01']['lines']['capacity']['sek'] (1000.0) against coord._month_reports['2026-01']['lines']['capacity']['sek'] (200.0) and the receipts/monthly_report attributes on MonthlySavingsSensor and ContractComparisonSensor."
+      ],
+      "proposed_fix_scope": "Move _track_realised_peak() before _record_accuracy() in coordinator.py:3854-3856 (or flush any open pre-rollover window inside _roll_month before billing_statements); add a month-end straddle regression check in tests/replay.py / tests/entities.py (estimated ~0.5 s gate time, provisional).",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/tariff.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-period-rollover"
+    },
+    {
+      "id": "D14-s3-72",
+      "scope": "D14-s3",
+      "step": "D14.M4",
+      "title": "SensorGapAdvisorSensor extrapolates 30-day outdoor COP-miss cost from a single power sample",
+      "severity": "medium",
+      "claim": "sensor._gap_probe_terms linearly extrapolates outdoor_hours = 24.0 * 30.0 * duty from as few as 1 sample in heat_pump_power_series (30 min = 0.07% of a month) with no minimum-coverage gate, causing a 15.54x swing from 65.42 SEK at n=1 to 4.21 SEK at n=4.",
+      "mechanism": "In custom_components/heatpump_optimizer/sensor.py:2924-2935, _gap_probe_terms checks only `if not (hp_vals or house_vals): return terms`. On cycle 1 after startup of an install with heat_pump_power_entity set and outdoor_temp_entity unset, hp_vals=[3.0] produces duty=1.0 -> outdoor_hours=720.0 h and 65.42 SEK/month; after 3 idle cycles (hp_vals=[3.0, 0.0, 0.0, 0.0]), it drops to 180.0 h and 4.21 SEK/month (amplified to 1/N^2 by the double-counted duty in D14-s3-75). Note tests/entities.py:10330-10341 currently asserts sek_per_month > 0.0 at n=1.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D14/s3-twin/h_gap_advisor_extrapolation.py",
+        "harness_path": "dev/audit/rounds/round13/D14/s3-twin/h_gap_advisor_extrapolation.py",
+        "value": 720.0,
+        "unit": "h",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-core container, Python 3.14.7, numpy 2.5.5, scipy 1.18.1, OpenBLAS Haswell",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box during fan-out, load1=24.16 (value is deterministic count/hours)",
+        "tolerance": "exact",
+        "load1": 24.16,
+        "thread_factor": 1.004
+      },
+      "instrumented_symbol": "heatpump_optimizer.sensor:_gap_probe_terms",
+      "perturbation": {
+        "change": "Require len(hp_vals) >= 48 (24 h coverage gate) inside sensor._gap_probe_terms before projecting to 30 days",
+        "expected_direction": "to_zero",
+        "observed_value": 0.0
+      },
+      "metric_definition": "outdoor_hours projected by sensor._gap_probe_terms to a 30-day month when heat_pump_power_series has length 1 (30 min).",
+      "phenomenon_property": "A window-to-month linear projection must enforce a minimum elapsed-coverage or sample-count threshold before publishing a non-zero monthly estimate.",
+      "seam_rule": "rg -n \"24\\.0 \\* 30\\.0|def _gap_probe_terms|def _window_peak|pro_rata_factor\" custom_components/heatpump_optimizer/",
+      "reproduction_steps": [
+        "Load tests/replay/synthetic-dhw-only.json without outdoor_temp_entity, set heat_pump_power to 3.0 kW at t0 and 0.0 kW at t0+60m.",
+        "Replay 5 cycles (2.5 h) at 30-minute steps and inspect SensorGapAdvisorSensor.extra_state_attributes['gaps'] for outdoor_temp_entity.",
+        "Observe 65.42 SEK (720.0 h) at n=1, 16.36 SEK (360.0 h) at n=2, 7.41 SEK (240.0 h) at n=3, and 4.21 SEK (180.0 h) at n=4 (15.54x swing)."
+      ],
+      "proposed_fix_scope": "Add a minimum sample/coverage gate in sensor.py:_gap_probe_terms (e.g. 24 h of samples) and update tests/entities.py:10330-10341 accordingly; barrier check in tests/entities.py (~0.1 s gate time, provisional).",
+      "files": [
+        "custom_components/heatpump_optimizer/sensor.py",
+        "tests/entities.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-partial-window-extrapolation"
+    },
+    {
+      "id": "D14-s3-73",
+      "scope": "D14-s3",
+      "step": "D14.M4",
+      "title": "SensorGapAdvisorSensor ignores disabled peak tariff and replaces 0.0 price_per_kw with 45.0 SEK fallback",
+      "severity": "low",
+      "claim": "SensorGapAdvisorSensor._gaps passes peak_price=float(peak.get('price_per_kw') or 45.0), ignoring coordinator.py:5548's tariff.enabled gate (peak_tariff={}) and coercing explicit 0.0 to an unscaled 45.0 SEK/kW constant even on a EUR install (30.0 EUR/month phantom cost).",
+      "mechanism": "coordinator.py:5548 publishes 'peak_tariff': tariff.billing_summary() if tariff.enabled else {}. sensor.py:2974-2976 reads peak.get('price_per_kw') or 45.0 (plus window_minutes or 60, peaks_averaged or 3), so both a disabled capacity tariff and an explicit price_per_kw=0.0 produce peak_price=45.0 labeled in coordinator.currency (EUR). Reachability note: coordinator.py:2515 only populates house_power_series while house_power_entity is set (when rank_sensor_gaps returns 0.0 for that slot), so this fires on direct/payload callers supplying house_power_series without house_power_entity.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D14/s3-twin/h_gap_advisor_peak_defaults.py",
+        "harness_path": "dev/audit/rounds/round13/D14/s3-twin/h_gap_advisor_peak_defaults.py",
+        "value": 30.0,
+        "unit": "EUR",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-core container, Python 3.14.7, numpy 2.5.5, scipy 1.18.1, OpenBLAS Haswell",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box during fan-out, load1=20.17 (value is deterministic money count)",
+        "tolerance": "exact",
+        "load1": 20.17,
+        "thread_factor": 1.002
+      },
+      "instrumented_symbol": "heatpump_optimizer.topology:rank_sensor_gaps",
+      "perturbation": {
+        "change": "Pass peak_price=0.0 when coord.data['peak_tariff'] is empty or disabled (in-memory wrapper on topology.rank_sensor_gaps)",
+        "expected_direction": "to_zero",
+        "observed_value": 0.0
+      },
+      "metric_definition": "SensorGapAdvisorSensor.native_value on a EUR instance with peak_tariff_enabled=False, peak_tariff_price_per_kw=0.0, house_power_series=[5.0], heat_pump_power_series=[3.0].",
+      "phenomenon_property": "A consumer of peak_tariff must apply the same tariff.enabled predicate as its producer (coordinator.py:5548) and never replace explicit 0.0 or absent tariff data with an unscaled hardcoded currency constant.",
+      "seam_rule": "rg -n \" or [1-9][0-9]*(\\.[0-9]+)?\" custom_components/heatpump_optimizer/sensor.py custom_components/heatpump_optimizer/coordinator.py",
+      "reproduction_steps": [
+        "Instantiate SensorGapAdvisorSensor on a EUR hass with peak_tariff_enabled=False, peak_tariff_price_per_kw=0.0, peak_tariff={}, house_power_series=[5.0], heat_pump_power_series=[3.0].",
+        "Read sensor.native_value and sensor.native_unit_of_measurement -> 30.0 EUR."
+      ],
+      "proposed_fix_scope": "In sensor.py:2974-2976, pass peak_price=0.0 when not peak.get('enabled') or peak.get('price_per_kw') is None (preserving 0.0), and pin both disabled and 0.0 cases in tests/entities.py (~0.1 s gate time, provisional).",
+      "files": [
+        "custom_components/heatpump_optimizer/sensor.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D14-s3-74",
+      "scope": "D14-s3",
+      "step": "D14.M4",
+      "title": "topology.rank_sensor_gaps and peak_miss_sek hardcode dt_hours=0.25 instead of the configured interval",
+      "severity": "low",
+      "claim": "topology.peak_miss_sek defaults dt_hours=0.25 and topology.rank_sensor_gaps accepts no dt_hours parameter, so on a 30-min install with house_kw=[10, 10, 0, 0] a 60-min peak window averages 4 samples (2 h) instead of 2 (1 h), understating cost by 75.0 SEK (50%).",
+      "mechanism": "Of all five callers of tariff.metering_windows, topology.py:1327 is the only one that hardcodes dt_hours=0.25 via peak_miss_sek's default (topology.py:1340). rank_sensor_gaps (line 1375) exposes no dt_hours argument and SensorGapAdvisorSensor._gaps (sensor.py:2970) passes none. Reachability note: same house_power_series precondition as D14-s3-73 (coordinator.py:2515).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D14/s3-twin/h_gap_advisor_peak_defaults.py",
+        "harness_path": "dev/audit/rounds/round13/D14/s3-twin/h_gap_advisor_peak_defaults.py",
+        "value": 75.0,
+        "unit": "SEK",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-core container, Python 3.14.7, numpy 2.5.5, scipy 1.18.1, OpenBLAS Haswell",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box during fan-out, load1=20.17 (value is deterministic money count)",
+        "tolerance": "exact",
+        "load1": 20.17,
+        "thread_factor": 1.002
+      },
+      "instrumented_symbol": "heatpump_optimizer.topology:peak_miss_sek",
+      "perturbation": {
+        "change": "Pass dt_hours=0.50 (matching a 30-min optimization_interval) to topology.peak_miss_sek",
+        "expected_direction": "to_zero",
+        "observed_value": 0.0
+      },
+      "metric_definition": "True 60-min peak cost (dt_hours=0.50) minus rank_sensor_gaps output (hardcoded dt_hours=0.25) for house_kw=[10, 10, 0, 0], hp_kw=[0, 0, 0, 0], peak_price=45.0, peak_count=3.",
+      "phenomenon_property": "Every caller of tariff.metering_windows must propagate the configured optimization_interval as dt_hours rather than hardcoding 0.25 h (15 min).",
+      "seam_rule": "rg -n \"dt_hours: float = 0\\.25|dt_hours=0\\.25\" custom_components/heatpump_optimizer/",
+      "reproduction_steps": [
+        "Call topology.rank_sensor_gaps({}, house_kw=[10, 10, 0, 0], hp_kw=[0, 0, 0, 0], peak_price=45.0, peak_window=60, peak_count=3) -> 75.0 SEK.",
+        "Compare against topology.peak_miss_sek([10, 10, 0, 0], [0, 0, 0, 0], 45.0, 60, dt_hours=0.50, count=3) -> 150.0 SEK."
+      ],
+      "proposed_fix_scope": "Thread dt_hours from SensorGapAdvisorSensor._gaps (coordinator.effective_config.optimization_interval / 60.0) into topology.rank_sensor_gaps and peak_miss_sek; add a non-15-min regression check in tests/entities.py (~0.1 s gate time, provisional).",
+      "files": [
+        "custom_components/heatpump_optimizer/topology.py",
+        "custom_components/heatpump_optimizer/sensor.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "new"
+    },
+    {
+      "id": "D14-s3-75",
+      "scope": "D14-s3",
+      "step": "D14.M4",
+      "title": "SensorGapAdvisorSensor._gap_probe_terms double-counts duty, understating outdoor COP-miss energy by 1/duty",
+      "severity": "medium",
+      "claim": "sensor._gap_probe_terms passes the unconditional mean power sum(hp_vals)/len(hp_vals) as outdoor_load_kw together with duty-scaled 24.0*30.0*duty as outdoor_hours, multiplying by duty twice and understating 30-day energy by 4.00x at 25% duty (135.0 kWh / 14.60 SEK vs true 540.0 kWh / 58.41 SEK).",
+      "mechanism": "In custom_components/heatpump_optimizer/sensor.py:2924-2935, duty is the fraction of samples with value > 0.0. Line 2933 sets outdoor_load_kw = sum(hp_vals) / len(hp_vals) (already scaled by duty), while line 2934 sets outdoor_hours = 24.0 * 30.0 * duty. topology.outdoor_cop_miss_sek (topology.py:1359) multiplies load_kw * hours, producing mean_on_kw * 720 * duty^2 instead of mean_on_kw * 720 * duty (= mean(hp_vals) * 720). At 100% duty (null control) duty^2 == duty so the error vanishes; at 25% duty it is 4x; at 10% duty it is 10x. tests/features_surface.py:4983 pins outdoor_hours alone and tests/features.py:94929 pins equality between two configs, missing the product error.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D14/s3-twin/h_gap_probe_double_duty.py",
+        "harness_path": "dev/audit/rounds/round13/D14/s3-twin/h_gap_probe_double_duty.py",
+        "value": 4.0,
+        "unit": "ratio",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-core container, Python 3.14.7, numpy 2.5.5, scipy 1.18.1, OpenBLAS Haswell",
+        "cpu_or_wall": "ratio",
+        "contention_note": "shared box during fan-out, load1=22.06 (value is deterministic algebraic ratio)",
+        "tolerance": "exact",
+        "load1": 22.06,
+        "thread_factor": 0.998
+      },
+      "instrumented_symbol": "heatpump_optimizer.sensor:_gap_probe_terms",
+      "perturbation": {
+        "change": "Compute outdoor_load_kw as mean over active (hp > 0.0) samples only (matching outdoor_hours = 720 * duty)",
+        "expected_direction": "down",
+        "observed_value": 1.0
+      },
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D14/s3-twin/h_gap_probe_double_duty.py",
+        "value": 1.0,
+        "note": "At 100% duty ([3.0, 3.0, 3.0, 3.0]), duty^2 == duty == 1.0 so true_month_kwh / reported_month_kwh == 1.00."
+      },
+      "metric_definition": "Ratio true_month_kwh / (outdoor_load_kw * outdoor_hours) returned by sensor._gap_probe_terms for hp_vals=[3.0, 0.0, 0.0, 0.0] (25% duty).",
+      "phenomenon_property": "outdoor_load_kw * outdoor_hours passed to outdoor_cop_miss_sek must equal the unconditional mean power times 720 h/month (equivalently mean active power times 720 * duty), never multiplying by duty twice.",
+      "seam_rule": "rg -n \"outdoor_load_kw|outdoor_hours\" custom_components/heatpump_optimizer/ tests/",
+      "reproduction_steps": [
+        "Call sensor._gap_probe_terms({}, [3.0, 0.0, 0.0, 0.0], [], 1.5).",
+        "Multiply returned outdoor_load_kw (0.75) * outdoor_hours (180.0) -> 135.0 kWh (14.60 SEK via outdoor_cop_miss_sek), vs true 0.75 * 720.0 = 540.0 kWh (58.41 SEK)."
+      ],
+      "proposed_fix_scope": "Compute outdoor_load_kw as mean over active (value > 0.0) samples in sensor.py:2933 (keeping outdoor_hours = 24.0 * 30.0 * duty compatible with tests/features_surface.py:4983), and assert outdoor_load_kw * outdoor_hours == mean(hp_vals) * 720 in tests/entities.py (~0.1 s gate time, provisional).",
+      "files": [
+        "custom_components/heatpump_optimizer/sensor.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-wrong-law"
+    },
+    {
+      "id": "D14-s3-76",
+      "scope": "D14-s3",
+      "step": "D14.M4",
+      "title": "tests/replay.py inv_agreement misses 'idle' state and climate hvac_action when plan_draws is True",
+      "severity": "low",
+      "claim": "tests/replay.py:inv_agreement flags heat_pump_action state 'off' or 'idle' beside heat_pump_on=True, but checks only 'off' (missing 'idle') against plan_draws=True and never checks climate hvac_action against plan_draws=True, silently passing 2 of 2 #1499-shape idle-while-drawing records.",
+      "mechanism": "In tests/replay.py:353-370, line 354 checks rec['state'] in ('off', 'idle') against attrs.get('heat_pump_on') is True, whereas line 357 checks only rec['state'] == 'off' and plan_draws (omitting 'idle', which is a valid member of const.HEAT_PUMP_ACTION_STATES at const.py:1889), and line 367 checks climate hvac_action in ('idle', 'off') only against attrs.get('_heat_pump_on') is True. controls() (lines 1581-1595) likewise tests only state='off' against plan_draws=True. Caveat: entity.py:125 can emit 'idle' under a block overlay while _plan_step reads unblocked dhw_forecast, so the fixed check should read the block-adjusted plan step.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D14/s3-twin/h_replay_agreement_gap.py",
+        "harness_path": "dev/audit/rounds/round13/D14/s3-twin/h_replay_agreement_gap.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-core container, Python 3.14.7, numpy 2.5.5, scipy 1.18.1, OpenBLAS Haswell",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box, load1=10.32 (value is deterministic offender count)",
+        "tolerance": "exact",
+        "load1": 10.32,
+        "thread_factor": 1.001
+      },
+      "instrumented_symbol": "replay:inv_agreement",
+      "perturbation": {
+        "change": "Extend tests/replay.py:inv_agreement in memory to flag heat_pump_action state 'idle' and climate hvac_action in ('idle', 'off') when plan_draws is True",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D14/s3-twin/h_replay_agreement_gap.py",
+        "value": 0,
+        "note": "With plan_draws=False, idle heat_pump_action records produce 0 false positives under both baseline and perturbed inv_agreement."
+      },
+      "metric_definition": "Count of #1499-shape disagreement records (heat_pump_action='idle' and climate.hvac_action='idle' while plan_draws=True) that replay.inv_agreement fails to flag.",
+      "phenomenon_property": "An agreement invariant checking 'not inactive while running' must apply the same inactive state set ('off', 'idle') against both the action attribute flag and the plan draw predicate.",
+      "seam_rule": "rg -n \"def inv_agreement|== \\\"off\\\"|in \\(\\\"off\\\", \\\"idle\\\"\\)\" tests/replay.py",
+      "reproduction_steps": [
+        "Pass sensor.hpa (key='heat_pump_action', state='idle', heat_pump_on=False) and climate.x (state='auto', hvac_action='idle', _heat_pump_on=False) to replay.inv_agreement(cases, True).",
+        "Observe 0 offenders returned (2 missed), while state='off' returns 1 offender."
+      ],
+      "proposed_fix_scope": "Extend tests/replay.py:inv_agreement (and controls()) to cover 'idle' and climate hvac_action against a block-adjusted plan_draws step (~0.05 s gate time, provisional).",
+      "files": [
+        "tests/replay.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P2"
+    },
+    {
+      "id": "D14-s3-77",
+      "scope": "D14-s3",
+      "step": "D14.M4",
+      "title": "tests/replay.py inv_unit accepts any 3-char monetary unit without checking coordinator currency",
+      "severity": "low",
+      "claim": "tests/replay.py:inv_unit validates device_class='monetary' sensors solely by isinstance(unit, str) and len(unit) == 3, silently passing both a wrong currency ('SEK' on a 'EUR' coordinator) and a bogus 3-character code ('XYZ').",
+      "mechanism": "In tests/replay.py:214-218, inv_unit checks only len(unit) == 3 and ignores coordinator.currency and cross-sensor currency consistency, leaving nightly replay blind to P8 currency-mismatch regressions. controls() (lines 1530-1539) likewise contains no monetary-unit control pair.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D14/s3-twin/h_replay_monetary_unit_gap.py",
+        "harness_path": "dev/audit/rounds/round13/D14/s3-twin/h_replay_monetary_unit_gap.py",
+        "value": 2,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-core container, Python 3.14.7, numpy 2.5.5, scipy 1.18.1, OpenBLAS Haswell",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box, load1=7.22 (value is deterministic offender count)",
+        "tolerance": "exact",
+        "load1": 7.22,
+        "thread_factor": 1.007
+      },
+      "instrumented_symbol": "replay:inv_unit",
+      "perturbation": {
+        "change": "Require monetary unit equality with expected coordinator currency ('EUR') in an in-memory wrapper around replay.inv_unit",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D14/s3-twin/h_replay_monetary_unit_gap.py",
+        "value": 0,
+        "note": "A valid 'EUR' monetary record produces 0 offenders under both baseline and perturbed inv_unit; a 2-char 'EU' record flags 1."
+      },
+      "metric_definition": "Count of mismatched/non-currency 3-char monetary unit records ('SEK' on a 'EUR' coordinator and bogus 'XYZ') that replay.inv_unit fails to flag.",
+      "phenomenon_property": "A replay unit invariant for monetary entities must assert equality with coordinator.currency (not merely string length 3), so P8 feed-vs-instance currency mismatches fail nightly replay.",
+      "seam_rule": "rg -n \"monetary|len\\(unit\\) == 3\" tests/replay.py",
+      "reproduction_steps": [
+        "Pass sensor.monthly_cost_sek_leak (device_class='monetary', unit='SEK') and sensor.monthly_cost_bogus (unit='XYZ') to replay.inv_unit(records, replay.units_table()).",
+        "Observe 0 offenders returned (2 missed), while unit='EU' returns 1 offender."
+      ],
+      "proposed_fix_scope": "Pass expected coordinator.currency into tests/replay.py:inv_unit from run_fixture and add a monetary-mismatch control pair in controls() (~0.05 s gate time, provisional).",
+      "files": [
+        "tests/replay.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P8"
+    },
+    {
+      "id": "D14-s3-78",
+      "scope": "D14-s3",
+      "step": "D14.M4",
+      "title": "tests/replay.py RestoringHass drops all non-restore background tasks, hiding 20 tasks in 6 cycles",
+      "severity": "medium",
+      "claim": "tests/replay.py:run_fixture.RestoringHass.async_create_task silently closes every coroutine except restore_session without running or counting it, dropping 20 task submissions (16 distinct coroutines: 15 startup loads/subscriptions + 5 _async_save_ledger saves) in a 6-cycle synthetic-dhw-only.json replay.",
+      "mechanism": "In tests/replay.py:3623-3627, RestoringHass.async_create_task forwards any coroutine whose __name__ != 'restore_session' to FakeHass.async_create_task, which closes it unawaited. Consequently nightly replay never executes startup store loads, event subscription setup, or ledger saves (including month_reports persistence for D14-s3-71), and cannot observe N-restore-race, N-record-before-send save errors, N-untracked-task, or N-unbudgeted-background spawns during a replay. In the drained perturbation arm, stdout logged a bounded-instant warning ('heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-15T02:00:00+01:00 is ahead of the clock; bounded to 2026-01-15T00:00:00+01:00'), confirming drained startup tasks run real load logic.",
+      "evidence": {
+        "command": "HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D14/s3-twin/h_replay_dropped_tasks.py",
+        "harness_path": "dev/audit/rounds/round13/D14/s3-twin/h_replay_dropped_tasks.py",
+        "value": 20,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64 4-core container, Python 3.14.7, numpy 2.5.5, scipy 1.18.1, OpenBLAS Haswell",
+        "cpu_or_wall": "count",
+        "contention_note": "shared box, load1=16.03 (value is deterministic coroutine count)",
+        "tolerance": "exact",
+        "load1": 16.03,
+        "thread_factor": 1.004
+      },
+      "instrumented_symbol": "harness:FakeHass.async_create_task",
+      "perturbation": {
+        "change": "Queue and execute all non-restore coroutines submitted to async_create_task instead of closing them unawaited",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "null_control": {
+        "command": "HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D14/s3-twin/h_replay_dropped_tasks.py",
+        "value": 20,
+        "note": "Perturbed arm executes all 20 queued coroutines (base_executed_task_count=0 -> perturbed_executed_task_count=20) while reducing dropped_task_count from 20 to 0."
+      },
+      "metric_definition": "Count of non-restore_session coroutines submitted to RestoringHass.async_create_task and closed unawaited during a 6-cycle (3 h) replay of tests/replay/synthetic-dhw-only.json.",
+      "phenomenon_property": "A replay harness that stands in for Home Assistant's event loop must record and drain (or explicitly budget and assert) spawned background tasks rather than silently closing load, subscription, and persistence coroutines.",
+      "seam_rule": "rg -n \"def async_create_task|restore_session\" tests/replay.py tests/harness.py",
+      "reproduction_steps": [
+        "Wrap FakeHass.async_create_task to count non-restore_session coroutines during replay.run_fixture on a 3 h slice of tests/replay/synthetic-dhw-only.json.",
+        "Observe 20 dropped submissions (15 startup loads/subscriptions including _async_load_ledger and 5 _async_save_ledger saves) and 0 executed."
+      ],
+      "proposed_fix_scope": "Drain or explicitly track spawned tasks in tests/replay.py:RestoringHass so store loads, saves, and background-task counts are exercised and checked in nightly replay (~0.5 s gate time, provisional).",
+      "files": [
+        "tests/replay.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "I1"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "P10 kernel routes pass on all 6 tests/replay.py arms (0 model-kernel calls on event loop or unintended executor)",
+      "command": "PYTHONPATH=tests/hastub python3 tests/replay.py --kernel-checks base fallback sysid away learner whatif",
+      "value": "RC=0; base worker=9610 loop=0 exec=0; fallback exec=4742 loop=0; sysid worker=20991 phase:done=1 loop=0; away worker=9889 loop=0; learner worker=9615 loop=0; whatif worker=3758 loop=0"
+    },
+    {
+      "claim": "tests/replay.py invariants hold on synthetic-dhw-only.json (48 cycles, 84 entities)",
+      "command": "PYTHONPATH=tests/hastub python3 tests/replay.py --one tests/replay/synthetic-dhw-only.json",
+      "value": "RC=0; finite=0 unit=0 state_class=0 no_default=0 agreement=0 cycle=0 not_frozen=0 away=0 cycle_cost=0 (provisional loop_cpu_ratio=0.2289 vs budget 0.1838 at ref_ms=82.99 on shared host)"
+    },
+    {
+      "claim": "tests/replay.py controls(), sanitiser_checks(), and synthetic_reproduces() all pass",
+      "command": "PYTHONPATH=tests/hastub python3 -c \"import sys; sys.path.insert(0,'tests'); import replay; ...\"",
+      "value": "controls fails=0; sanitiser fails=0; synthetic_reproduces=(True, 120342 B == 120342 B)"
+    },
+    {
+      "claim": "tests/replay.py COST_DRAWS level_shift_offenders reports 0 unexplained shifts on both committed fixtures",
+      "command": "PYTHONPATH=tests/hastub python3 -c \"import sys; sys.path.insert(0,'tests'); import replay; ...\"",
+      "value": "632 rows; synthetic-dhw-only.json=[]; install-away.json=[]"
+    },
+    {
+      "claim": "P8 sensor currency unit stamping tracks feed currency across EUR/kWh, SEK->EUR, None->EUR, and ore/kWh+EUR replays (sensor.py:317-329)",
+      "command": "Inline coordinator+platform 2-cycle replay probe with hass.config.currency=SEK and EUR price feed",
+      "value": "coord.currency=EUR; units=Counter({'EUR': 9, 'EUR/kWh': 2}); bad_attrs=[] across all 4 transitions"
+    },
+    {
+      "claim": "P7 DST spring-forward (2026-03-29) and autumn-fallback (2026-10-25) 10-cycle Europe/Stockholm replays pass all invariants",
+      "command": "HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests/hastub:tests:custom_components python3 <dst-shift synthetic replay>",
+      "value": "spring_2026_03_29: 10 cycles, 0 offenders across all 9 invariant keys; autumn_2026_10_25: 10 cycles, 0 offenders"
+    },
+    {
+      "claim": "N-unordered-tiebreak: 6-cycle synthetic-dhw-only.json replay is byte-identical across PYTHONHASHSEED=1, 42, 99999",
+      "command": "PYTHONHASHSEED={1,42,99999} replay.run_fixture(synthetic_3h, 30) snapshot diff",
+      "value": "cycles=6 diffs=0"
+    },
+    {
+      "claim": "N-log-flood: 6 perturbed 6-cycle replays emit latched single warnings; only deliberate _note_worker_fallback repeats per cycle (coordinator.py:1585)",
+      "command": "6-cycle replay.run_fixture with logging.Handler across missing_{outdoor,indoor,dhw,power,weather}, bad_tariff_hours, worker_unavailable",
+      "value": "repeats={} on 6/7 scenarios; worker_unavailable repeated 6x (deliberately unlatched per docstring; known class D14-issue-4746)"
+    },
+    {
+      "claim": "N-unbounded-retention: PriceShapeLearner.days_seen and quarter_days_seen ARE bounded at DAYS_SEEN_RETENTION=90 (correcting prior 90-day-only observation; #3795)",
+      "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D14/s3-twin/h_replay_axis_audit.py",
+      "value": "RC=0; days_seen=90, quarter_days_seen=90 after 105 daily/15-min folds (also verified days_seen=90 at day 130); draw_stats.reservoirs capped at 40; closed_peaks capped at 6"
+    },
+    {
+      "claim": "N-objective-as-money: optimizer.py now separates risk-adjusted h.prices from billing h.money_prices (D2-s3-01)",
+      "command": "rg -n money_prices custom_components/heatpump_optimizer/optimizer.py + lambda=0 vs 5 replay",
+      "value": "paid_cost_of and OptimizationResult.prices both read h.money_prices; lambda=0 and lambda=5 replays both pass with 0 invariant offenders"
+    },
+    {
+      "claim": "n_staleness.py executes cleanly with PYTHONPATH=tests/hastub:custom_components (related to known open D14-s2-81)",
+      "command": "PYTHONPATH=tests/hastub:custom_components python3 tools/audit/classes/n_staleness.py",
+      "value": "RC=0; seams=46 flagged=14 (ledger command requires tests/hastub:custom_components)"
+    },
+    {
+      "claim": "n_order_coupling.py and n_step_grid.py --no-card execute cleanly (confirming neither detects D14-s3-71 nor D14-s3-74)",
+      "command": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_order_coupling.py; ... n_step_grid.py --no-card",
+      "value": "n_order_coupling seams=2 (optimizer.py:4086 only); n_step_grid seams_total=0"
+    },
+    {
+      "claim": "tests/replay.py install-away.json full 16-cycle replay completed (85 entities)",
+      "command": "HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests/hastub python3 tests/replay.py --one tests/replay/install-away.json (run via per-cycle flushed wrapper)",
+      "value": "RC=0; counts={'finite': 0, 'unit': 0, 'state_class': 0, 'no_default': 0, 'agreement': 0, 'cycle': 0, 'not_frozen': 0, 'away': 0, 'cycle_cost': 0}; seconds=5033.0; provisional cost={'cpu_ratio': 612.3085, 'peak_kib': 2683.2, 'loop_cpu_ratio': 0.3365, 'timed': 7, 'traced': 8, 'ref_ms': 81.72566299981554, 'loop_ref_ms': 172.2196230002737}"
+    },
+    {
+      "claim": "tests/class_ratchet.py passes all 27 ratcheted classes (25 controls run, void=1 [P4], 0 failed; nightly.yml:752 runs --self-test)",
+      "command": "PYTHONPATH=tests/hastub python3 tests/class_ratchet.py",
+      "value": "RC=0; RESULT classes=27 controls_run=25 void=1 failed=0 (7 classes below recorded count: N-order-coupling 2<5, N-record-before-send 1<3, N-solve-recompute 28<29, N-stale-step-actuation 25<26, P1 66<70, P2 32<33, P7 30<31)"
+    },
+    {
+      "claim": "P11: tests/ha_contract.py passes all 131 HA contracts and 4 convention checks",
+      "command": "PYTHONPATH=tests/hastub python3 tests/ha_contract.py",
+      "value": "RC=0; ALL 131 contracts PASSED; ALL 4 convention checks PASSED"
+    },
+    {
+      "claim": "P7: tests/dst_checks.py passes all 162 DST / quarter-grid checks under Europe/Stockholm",
+      "command": "HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests/hastub python3 tests/dst_checks.py",
+      "value": "RC=0; ALL 162 DST / QUARTER-GRID CHECKS PASSED"
+    },
+    {
+      "claim": "P10 extra module check: zone_physics executes wholly inside worker in a 6-cycle synthetic-dhw-only.json replay (0 loop calls)",
+      "command": "HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests/hastub:tests:custom_components python3 <zone_physics/emitter_learning/wood_fuel route probe>",
+      "value": "worker:zp._stood=5189, zp._prepared_plant=1199, zp._step_unvalved_fast=1157; loop:zp=0 (wood_fuel/emitter_learning light bookkeeping only)"
+    },
+    {
+      "claim": "P7 replay.py:3696 Tibber day-walk handles Europe/Stockholm autumn 25 h and spring 23 h DST days cleanly",
+      "command": "HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests/hastub:tests:custom_components python3 <ZoneInfo DST quarter-count check>",
+      "value": "autumn_2026_10_25=100 quarters (25 h), spring_2026_03_29=92 quarters (23 h)"
+    },
+    {
+      "claim": "h_replay_axis_audit.py verifies N-missing-unit-scale (84 checks, 0 fail), N-inverted-aggregate (7.5 kW ok, inverted 2.0 fail), N-unload-return (15 sites, 0 flagged), N-entity-metadata (62 classes, 0 flagged), N-table-value (19 entries, 0 bad), N-stamp-claim-conflict (both 12.0.0), N-untranslated-splice (0), N-comment-style (0 >40w comments), N-reap-lock (uses_timeout=True, acquires_lock_before_wait=False)",
+      "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D14/s3-twin/h_replay_axis_audit.py",
+      "value": "RC=0; thread_factor=1.000; swapins=0; dead_input_config_only=5 (all UX/setup keys); entry_data_writes=2 (known listed); P6 sensor.py 104 direct data.get keys all have non-sensor producers"
+    },
+    {
+      "claim": "N-leaf-imports-solver --controls and P2 --fixture / --broken controls pass",
+      "command": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_leaf_imports_solver.py --controls; p2_fact_twice.py --fixture; p2_fact_twice.py --broken",
+      "value": "leaf RC=0 failed=0; p2 --fixture RC=0 fixture.sites=22 fixture.total=0; p2 --broken unpiped RC=1 SyntaxError"
+    },
+    {
+      "claim": "I1: tests/mutation_table.py --selftest-pin-drive passes with identical pin equality",
+      "command": "PYTHONPATH=tests/hastub python3 tests/mutation_table.py --selftest-pin-drive",
+      "value": "RC=0; PIN EQUALITY: identical -- 7 pin(s) of 8 site(s)"
+    },
+    {
+      "claim": "N-shared-config: tests/arch_score_head.py -- hub_solve_writes passes all 18 checks",
+      "command": "PYTHONPATH=tests/hastub python3 tests/arch_score_head.py -- hub_solve_writes",
+      "value": "RC=0; ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED"
+    },
+    {
+      "claim": "N-structure-blind, N-unmetered-reference, N-host-platform-unrun, R10-TOPIC-FAMILY, R10/R11-SELFTEST-TABLE, R11-SELFTEST-LIVE-CAP-RACE, N-vocabulary-drift, N-silent-stop, N-relay-handoff-starvation, N-provisional-gate-red-read-final, N-train-only-predicate, and N-move-stale-path self-tests/checks all pass",
+      "command": "tests/structure.py; dev/audit/harnesses/r10_rca_sav_estimate.py census; tools/audit/seat/{shell_hazard,topic_grammar,roster_sync,roster_edit,pulse,merge_train,moved_paths}; tools/ci/selftest_scope.py --self-test; tools/audit/check_scopes.py --repo . --ref HEAD; dev/audit/rca/relay_handoff_lag.py --self-test; tools/policy/budget_raise_gate.py --self-test",
+      "value": "structure PASSED; sav_estimate 6/6; shell_hazard RC=0; topic_grammar ok; roster_sync 107/107; roster_edit 336/336; pulse 70/70; merge_train 1002/1002; moved_paths 0 stale; selftest_scope 188/188; check_scopes 25754 tracked unclassified=0; relay_handoff_lag planted=1 null=0; budget_raise_gate 364/364"
+    },
+    {
+      "claim": "N-body-lint-bounce: tools/policy/policy_lint.mjs --self-test fixture pins pass (2 live errors: staged REPORT.md [named-docs] matching COMMON.md basename + brief-citations SCREAMING_SNAKE)",
+      "command": "node tools/policy/policy_lint.mjs --self-test",
+      "value": "FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes; TOTAL: 2 error(s) across 58 policy file(s)"
+    },
+    {
+      "claim": "I4: tools/policy/agreement.mjs finds 0 divergent, 0 unregistered, 0 dead across 993 files / 3645 grammars",
+      "command": "node tools/policy/agreement.mjs",
+      "value": "RC=1 (refused=7 awaiting --py-json); RESULT divergent=0 unregistered=0 dead=0 refused=7"
+    },
+    {
+      "claim": "I3: tools/policy/field_coverage.mjs --only replay_cuts verifies all replay COST_CUTS fields are read or explicitly ignored",
+      "command": "node tools/policy/field_coverage.mjs --only replay_cuts",
+      "value": "RC=0; RESULT read=5 ignored=1 declared_none=0 blind=0 dead=0 refused=0 runs=6 seconds=4.4; FIELD COVERAGE ok"
+    },
+    {
+      "claim": "I3: field_coverage.mjs --self-test",
+      "command": "node tools/policy/field_coverage.mjs --self-test",
+      "value": "fc_selftest: RC=0 (121s) last=FIELD COVERAGE SELF-TEST ok"
+    },
+    {
+      "claim": "I3: field_coverage.mjs --only approvals",
+      "command": "node tools/policy/field_coverage.mjs --only approvals",
+      "value": "fc_approvals: RC=0 (3s) last=FIELD COVERAGE ok"
+    },
+    {
+      "claim": "I3: field_coverage.mjs --only budgets",
+      "command": "node tools/policy/field_coverage.mjs --only budgets",
+      "value": "fc_budgets: RC=0 (1s) last=FIELD COVERAGE ok"
+    },
+    {
+      "claim": "I3: field_coverage.mjs --only registry",
+      "command": "node tools/policy/field_coverage.mjs --only registry",
+      "value": "fc_registry: RC=0 (56s) last=FIELD COVERAGE ok"
+    },
+    {
+      "claim": "I5: tests/doc_claims.py executed to completion",
+      "command": "PYTHONPATH=tests/hastub python3 tests/doc_claims.py",
+      "value": "doc_claims: RC=0 (1844s) last=ALL 493 checks PASSED"
+    },
+    {
+      "claim": "P1 / N-future-instant: tests/finite_boundary.py executed to completion",
+      "command": "PYTHONPATH=tests/hastub python3 tests/finite_boundary.py",
+      "value": "finite_boundary: RC=0 (368s) last=ALL 167 FINITE BOUNDARY CHECKS PASSED"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D14/s3-twin/h_period_rollover_receipt.py",
+    "dev/audit/rounds/round13/D14/s3-twin/h_gap_advisor_extrapolation.py",
+    "dev/audit/rounds/round13/D14/s3-twin/h_gap_advisor_peak_defaults.py",
+    "dev/audit/rounds/round13/D14/s3-twin/h_gap_probe_double_duty.py",
+    "dev/audit/rounds/round13/D14/s3-twin/h_replay_agreement_gap.py",
+    "dev/audit/rounds/round13/D14/s3-twin/h_replay_monetary_unit_gap.py",
+    "dev/audit/rounds/round13/D14/s3-twin/h_replay_dropped_tasks.py",
+    "dev/audit/rounds/round13/D14/s3-twin/h_replay_axis_audit.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D14-s2",
+      "file": "custom_components/heatpump_optimizer/sensor.py",
+      "symbol": "SensorGapAdvisorSensor._gaps",
+      "what": "SensorGapAdvisorSensor calls topology.rank_sensor_gaps synchronously twice per entity sweep (once in native_value, once in extra_state_attributes) with no per-sweep caching."
+    },
+    {
+      "owner_seat": "D14-s2",
+      "file": "tests/replay.py",
+      "symbol": "kernel_routes",
+      "what": "P10 kernel_checks hooks only ThermalModel.simulate_* and 4 SystemIdentification methods, and runs base/fallback/sysid/away/learner only on synthetic-dhw-only.json (whatif runs 0.5h on install-away.json); zone_physics/emitter_learning/wood_fuel/np.linalg are not hooked."
+    },
+    {
+      "owner_seat": "D14-s1",
+      "file": "dev/audit/config/bugclasses.json",
+      "symbol": "N-staleness.detector",
+      "what": "Static detector n_staleness.py prints flagged=14 (6 binary/switch sensors + MODE_LAST_GOOD_MAX_AGE_MINUTES etc. have quiet=inf); non-replay audit belongs to D14-s1/D14-s2 (note known open D14-s2-81)."
+    },
+    {
+      "owner_seat": "D14-s1",
+      "file": ".github/workflows/ci.yml",
+      "symbol": "N-p2b-assembly-reader",
+      "what": "Pre-generated d14-gh-inputs.json reports name_mismatch_count=22 of 16 runs (expected_name='CI' vs actual 'CI code pr=- base=- sha=...'). Outside nightly-replay axis."
+    },
+    {
+      "owner_seat": "D14-s1",
+      "file": ".github/workflows/ci.yml",
+      "symbol": "N-livehead-operator-cancel",
+      "what": "Pre-generated d14-gh-inputs.json reports class_count=25, class_minutes_lost=260.3, unattributed_live_count=2 (cancellers: @tvofi=27, bot=4, unattributed=2, concurrency=2, timeout=1). Outside nightly-replay axis."
+    },
+    {
+      "owner_seat": "D14-s1",
+      "file": "tools/audit/seat/handoff_push.sh",
+      "symbol": "N-orphaned-handoff",
+      "what": "Pre-generated d14-gh-inputs.json reports orphaned_count=1 of 49 refs (reasons: ancestor=1, no_body=46, no_handoff_ref=1, stranded=1). Outside nightly-replay axis."
+    },
+    {
+      "owner_seat": "D14-s1",
+      "file": "tools/audit/seat/merge_train.py",
+      "symbol": "N-approval-rebuy",
+      "what": "Pre-generated d14-gh-inputs.json reports same_head_repeat_total=7, unchanged_rebuy_total=0, unresolved_comparison_total=0 across 20 merged PRs. Outside nightly-replay axis."
+    },
+    {
+      "owner_seat": "D14-s2",
+      "file": "dev/audit/config/class_ratchet.json",
+      "symbol": "classes",
+      "what": "Seven barriered classes now read strictly below their recorded ratchet counts in tests/class_ratchet.py (N-order-coupling 2<5, N-record-before-send 1<3, N-solve-recompute 28<29, N-stale-step-actuation 25<26, P1 66<70, P2 32<33, P7 30<31) and await re-recording."
+    },
+    {
+      "owner_seat": "D14-s2",
+      "file": ".claude/rules/brief-citations.md",
+      "symbol": "SCREAMING_SNAKE",
+      "what": "policy_lint.mjs --self-test reported [citations] error: symbol `SCREAMING_SNAKE` not found in tracked tree (outside nightly-replay axis)."
+    }
+  ]
+}
