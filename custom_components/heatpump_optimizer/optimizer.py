@@ -55,7 +55,7 @@ from typing import Any, Callable, Iterable, NamedTuple, NoReturn
 import numpy as np
 from scipy.optimize import minimize
 
-from . import heat_price, mixing_valve, pv, slot_drivers
+from . import heat_price, mixing_valve, pv, slot_drivers, solve_lead
 from .const import (
     DEFAULT_CYCLING_COST, DEFAULT_NIGHT_MIN_OFFSET,
     DEFAULT_PRICE_RISK_LAMBDA,
@@ -3071,6 +3071,7 @@ class SolveLimits:
     dhw_blocked: bool = False
     off_steps: np.ndarray | None = None
     quiet_actions: np.ndarray | None = None
+    held_kw: np.ndarray | None = None  #: ``solve_lead.held_kw``: heating and hot water, in the steps over when the plan lands.
     #: The configured floor less the one the away setback solves against, °C,
     #: for the steps it is in force; None when it is in force at none.
     away_floor_drop_c: float | None = None
@@ -4399,10 +4400,8 @@ class HeatPumpOptimizer:
         price_sigma, external_heat_kw = series.price_sigma, series.external_heat_kw
         space_pins, dhw_pins = limits.space_pins, limits.dhw_pins
         power_caps_extra = limits.power_caps_extra
-        min_temp_margins, min_temp_floors = limits.min_temp_margins, limits.min_temp_floors
         space_blocked, dhw_blocked = limits.space_blocked, limits.dhw_blocked
         off_steps = runs.off_under_floor(limits.off_steps, power_caps_extra, _duty_floor(self))
-        quiet_actions = limits.quiet_actions
 
         n_steps = min(len(prices), len(outdoor_temps), self.config.n_steps)
         dt = self.config.dt_hours
@@ -4454,7 +4453,7 @@ class HeatPumpOptimizer:
 
         comfort_targets, temp_min_bounds, temp_max_bounds, room_lifts = (
             self._build_comfort_bounds(
-                step_hours, n_steps, min_temp_margins, min_temp_floors,
+                step_hours, n_steps, limits.min_temp_margins, limits.min_temp_floors,
                 step_datetimes, limits.room_lifts, limits.zone_lifts,
             )
         )
@@ -4486,6 +4485,7 @@ class HeatPumpOptimizer:
         throttling, power_caps, caps_extra_arr = self._build_space_power_caps(
             n_steps, power_caps_extra, space_blocked, off_steps
         )
+        power_caps = solve_lead.space_caps(power_caps, limits.held_kw, n_steps, self.model.params.max_electrical_power)
         repair_caps = power_caps if throttling else None  # lowered in place by the cap repair
 
         # Per-step valve target schedule, set by the hold-candidate pass below
@@ -4534,7 +4534,7 @@ class HeatPumpOptimizer:
                 humidity=humidity,
                 space_blocked=space_blocked,
                 dhw_blocked=dhw_blocked,
-                off_steps=off_steps,
+                off_steps=solve_lead.hot_water_off(off_steps, limits.held_kw, n_steps, self.model.params.max_electrical_power),
                 extra_starts=extra_starts,
                 away_floor_drops=away_drops,
                 room_lifts=room_lifts,
@@ -4666,7 +4666,7 @@ class HeatPumpOptimizer:
 
         room_gaps = self._publish_breach_reports(
             result, power_caps_extra, space_blocked, dhw_blocked, n_steps,
-            temp_min_bounds, off_steps, quiet_actions,
+            temp_min_bounds, off_steps, limits.quiet_actions,
         )
         tank_gaps = None if self._dhw_requirement is None or not result.dhw_temp_trajectory else hot_water_gaps(
             self._dhw_requirement, result.dhw_temp_trajectory)

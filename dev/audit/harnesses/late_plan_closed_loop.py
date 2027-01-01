@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""A cold tank in its evening window, re-planned by solves that take minutes (#5065).
+
+The coordinator's own cycle on a simulated clock: it reads the sensors, solves for
+real, and the answer lands ``--solve`` minutes later. Until then the plan in force
+runs, a step at a time, as the arbiter's minute tick runs it. The house and the tank
+are the package's own thermal model, so the plan and the plant agree and what is
+lost is lost to the clock alone. The next cycle starts one interval after the last
+ended, as Home Assistant schedules it.
+
+Each row is one solve time and one phase (minutes past the quarter of the cycle that
+first sees the cold tank): the tank an hour into the window and at its end, °C, the
+minutes of the window it spent under ``WARM_C``, then over the evening the kWh of hot
+water and of heating a plan booked in steps that were over when it landed and that the
+plan before it did not run. Null control: ``--solve 0.3`` loses nothing and reads the same at the base.
+
+    PYTHONPATH=tests/hastub:custom_components:tests \\
+        python3 dev/audit/harnesses/late_plan_closed_loop.py [--solve 0.3 4 8 14 21] [--phase 0 5 10]
+
+From the root of the tree to measure; run this file by its path for another tree.
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import dataclasses
+import logging
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from datetime import timedelta
+from functools import partial
+from types import SimpleNamespace
+from unittest import mock
+
+import numpy as np
+
+from harness import FakeState
+from homeassistant.util import dt as dt_util
+from plants import _R9F13_NOW, _r9f13_inline, _r9f13_make
+from heatpump_optimizer import coordinator as cm, solve_gate
+from heatpump_optimizer.plan_step import plan_step_index
+from heatpump_optimizer.thermal_model import WeatherSeries
+
+INTERVAL_MIN = 15.0
+COLD_C, WARM_C = 44.0, 45.0
+WINDOW = (17, 21)
+OPTIONS = {
+    "dhw_enabled": True, "dhw_tank_volume": 200, "dhw_temp_entity": "sensor.dhw", "dhw_schedule_enabled": True,
+    "dhw_windows": "17:00-21:00", "dhw_legionella_enabled": False, "optimization_interval": 15,
+}
+
+
+class Loop:
+    """One house: its clock, its plant, and the coordinator that plans for it."""
+
+    def __init__(self, name: str, start_min: float, cold_at_min: float, **options: object) -> None:
+        """``start_min`` and ``cold_at_min`` count from 17:00."""
+        self.five = _R9F13_NOW.replace(hour=WINDOW[0])
+        self.at, self.cold_at = start_min, cold_at_min
+        self._freeze()
+        self.hass, _entry, self.coord = _r9f13_make(name, {**OPTIONS, **options})
+        self.tank, self.room, self.state = 50.0, 21.0, None
+        self.track: list[tuple[float, float]] = []
+        self.lost = np.zeros(2)
+        self.plans: list[tuple[float, float, object]] = []  # (asked at, landed at, plan)
+
+    def _freeze(self) -> None:
+        self.now = self.five + timedelta(minutes=self.at)
+        dt_util.freeze(self.now)
+
+    @property
+    def plan(self) -> object:
+        return self.coord._pipeline.hub.result
+
+    def legs(self, plan: object, at: object) -> np.ndarray:
+        """What ``plan`` runs at ``at``, kW: heating and hot water."""
+        i = None if plan is None else plan_step_index(plan, at)
+        return np.zeros(2) if i is None else np.array([plan.power_schedule[i], (plan.dhw_power_schedule or [0.0] * (i + 1))[i]])
+
+    def advance(self, minutes: float) -> None:
+        """The plant under the plan in force, in steps of at most a minute."""
+        end = self.at + minutes
+        while self.at < end - 1e-9:
+            dt_min = min(1.0, end - self.at)
+            model = self.coord._thermal_model
+            if self.state is None:
+                self.state = self.coord._current_state
+            self.state = dataclasses.replace(self.state, dhw_temperature=self.tank)
+            space, dhw = self.legs(self.plan, self.now)
+            one = np.ones(1)
+            room, slab, upper, lower, tank, buffer = (float(track[-1]) for track in model.simulate_trajectory_with_dhw(
+                self.state, one * space, one * dhw, WeatherSeries(
+                    outdoor_temps=one * -5.0, wind_speeds=one * 3.0, precipitation=one * 0.0, solar_radiation=one * 0.0),
+                step_hours=one * self.now.hour, dt_hours=dt_min / 60.0)[:6])
+            self.tank, self.state = tank, dataclasses.replace(
+                self.state, room_temperature=room, slab_temperature=slab, upper_floor_temperature=upper,
+                lower_floor_temperature=lower, buffer_tank_temperature=buffer)
+            if self.at < self.cold_at <= self.at + dt_min:
+                self.tank = COLD_C
+            self.at += dt_min
+            self._freeze()
+            self.track.append((self.at, self.tank))
+
+    async def cycle(self, minutes: float, fails: bool = False) -> None:
+        """Read, solve for ``minutes``, land; then the wait for the next cycle."""
+        asked = self.at
+        for name, value in (("sensor.dhw", self.tank), ("sensor.indoor", 21.0 if self.state is None else self.state.room_temperature)):
+            self.hass.states.set(name, FakeState(f"{value:.2f}", unit="°C"))
+        await self.coord._update_current_state()
+
+        async def solve(hass: object, optimizer: object, inputs: object) -> object:
+            result = await _r9f13_inline(hass, optimizer, inputs)
+            ran = {}
+            for i, start in enumerate(result.timestamps[:4]):
+                ran[i] = self.legs(self.plan, start)
+            self.advance(minutes)
+            if fails:
+                raise RuntimeError("no plan")
+            for i, was in ran.items():
+                if self.at >= self.cold_at and result.timestamps[i] + timedelta(minutes=15) <= self.now:
+                    booked = np.array([result.power_schedule[i], result.dhw_power_schedule[i]])
+                    self.lost += np.maximum(booked - was, 0.0) * 0.25
+            self.plans.append((asked, self.at, result))
+            return result
+
+        clock = SimpleNamespace(monotonic=lambda: self.at * 60.0)
+        with mock.patch.object(cm, "_await_optimize", solve), mock.patch.object(solve_gate, "time", clock):
+            await self.coord.async_run_optimization()
+
+    async def run(self, until_min: float, times: list[float], fail_every: int = 0) -> None:
+        """Cycles until ``until_min``, the solve times taken in turn; every ``fail_every``-th solve fails at its end."""
+        n = 0
+        while self.at < until_min:
+            await self.cycle(times[n % len(times)], fails=fail_every > 0 and n % fail_every == fail_every - 1)
+            self.advance(INTERVAL_MIN)
+            n += 1
+
+
+def row(times: list[float], phase: float, warm_cycles: int = 2, fail_every: int = 0) -> str:
+    """One house's evening, as a printed row."""
+    # With two cycles before it, a plan is in force and a solve has been timed when the tank is first read cold.
+    lead = sum(times[i % len(times)] + INTERVAL_MIN for i in range(warm_cycles))
+    house = Loop(f"late_{times}_{phase}", phase - lead, phase - 0.5)
+    if not warm_cycles:
+        house.tank, house.cold_at = COLD_C, phase
+    try:
+        asyncio.run(house.run(240.0, times, fail_every))
+    finally:
+        dt_util.freeze(None)
+    window = [(m, t) for m, t in house.track if 0.0 <= m <= 240.0]
+    hour = min(window, key=lambda point: abs(point[0] - 60.0))[1]
+    under = sum(b[0] - a[0] for a, b in zip(window, window[1:]) if b[1] < WARM_C)
+    return (f"{'/'.join(f'{t:g}' for t in times):>9} | {phase:5g} | {hour:10.1f} | {window[-1][1]:10.1f} | {under:13.0f} | "
+            f"{house.lost[1]:18.2f} | {house.lost[0]:16.2f} | {len(house.plans)}")
+
+
+def main() -> int:
+    ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ask.add_argument("--solve", type=float, nargs="+", default=[0.3, 4.0, 8.0, 14.0, 21.0])
+    ask.add_argument("--phase", type=float, nargs="+", default=[0.0, 5.0, 10.0])
+    ask.add_argument("--mixed", action="store_true", help="one house whose solves take the --solve times in turn")
+    ask.add_argument("--warm-cycles", type=int, default=2, help="cycles before the tank is cold; 0 is a start with a cold tank")
+    ask.add_argument("--fail-every", type=int, default=0, help="every n-th solve fails at its end")
+    ask.add_argument("--jobs", type=int, default=4)
+    args = ask.parse_args()
+    logging.disable(logging.CRITICAL)  # a planned failure is logged by the pipeline with its traceback
+    print("solve min | phase | tank 18:00 | tank 21:00 | min under 45 | hot water lost kWh | heating lost kWh | cycles")
+    cases = [(times, phase) for times in ([args.solve] if args.mixed else [[t] for t in args.solve]) for phase in args.phase]
+    with ProcessPoolExecutor(args.jobs) as pool:
+        for line in pool.map(partial(row, warm_cycles=args.warm_cycles, fail_every=args.fail_every), *zip(*cases)):
+            print(line, flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
