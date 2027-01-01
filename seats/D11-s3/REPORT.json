@@ -8,7 +8,7 @@
    "step": "D11.M4",
    "enumerator": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/inventory.py",
    "universe": 347,
-   "examined": 301,
+   "examined": 312,
    "not_reached": [
     "audit-tool tools/audit/repo_root.mjs",
     "audit-tool tools/audit/repo_root.sh",
@@ -39,23 +39,12 @@
     "pr-tool tools/pr/lang_subsets.py",
     "pr-tool tools/pr/preflight.sh",
     "pr-tool tools/pr/prepr.sh",
-    "workflow-job tests.yml:briefs",
-    "workflow-job tests.yml:browser",
     "workflow-job tests.yml:ci-ratchet",
     "workflow-job tests.yml:claims-autofix",
-    "workflow-job tests.yml:closure-scope",
-    "workflow-job tests.yml:closures",
     "workflow-job tests.yml:closures-autofix",
-    "workflow-job tests.yml:coverage-ratchet",
-    "workflow-job tests.yml:graders-head-copy",
     "workflow-job tests.yml:lane-proofs",
-    "workflow-job tests.yml:mutation",
     "workflow-job tests.yml:mutation-autofix",
-    "workflow-job tests.yml:nightly-status",
-    "workflow-job tests.yml:replay",
-    "workflow-job tests.yml:setup-outcomes",
-    "workflow-job tests.yml:typing",
-    "workflow-job validate.yml:validate-hacs"
+    "workflow-job tests.yml:setup-outcomes"
    ],
    "redispatched": [
     {
@@ -336,15 +325,15 @@
     },
     {
      "item": "C70",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C71",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C72",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C73",
@@ -352,11 +341,11 @@
     },
     {
      "item": "C74",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C75",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C76",
@@ -368,15 +357,15 @@
     },
     {
      "item": "C78",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C79",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C80",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C81",
@@ -384,11 +373,11 @@
     },
     {
      "item": "C82",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C83",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C84",
@@ -408,7 +397,7 @@
     },
     {
      "item": "C88",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C89",
@@ -438,7 +427,7 @@
  "unfinished": [
   {
    "step": "D11.M4",
-   "what": "not reached: each needs tests/entities.py (25 to 39 minutes a run here, 1.8 GB, three at a time; seven at once were killed for memory and taken again) or prepr.sh (about an hour a run), and the lead closed the seat before they ended. The commands are in results/todo.txt and results/todo2.txt. Items: audit-tool tools/audit/repo_root.mjs; audit-tool tools/audit/repo_root.sh; gate-script tests/card_drift.mjs; gate-script tests/coverage_ratchet.py; gate-script tests/delivery_status.py; gate-script tests/derive_closures.sh; gate-script tests/doc_claims.py; gate-script tests/env_drift.py; gate-script tests/features.py; gate-script tests/finite_boundary.py; gate-script tests/gate_lock.py; gate-script tests/ha_contract.py; gate-script tests/harness.py; gate-script tests/harness_headers.py; gate-script tests/issue996_count.py; gate-script tests/mutation_table.py; gate-script tests/nightly_ha.py; gate-script tests/nightly_status.py; gate-script tests/plan_view.py; gate-script tests/replay.py; gate-script tests/run.sh; gate-script tests/stress.py; gate-script tests/structure.py; gate-script tests/typing_ruler.py; policy-tool tools/policy/brief_lint.mjs; pr-tool tools/pr/hunks.py; pr-tool tools/pr/lang_subsets.py; pr-tool tools/pr/preflight.sh; pr-tool tools/pr/prepr.sh; workflow-job tests.yml:briefs; workflow-job tests.yml:browser; workflow-job tests.yml:ci-ratchet; workflow-job tests.yml:claims-autofix; workflow-job tests.yml:closure-scope; workflow-job tests.yml:closures; workflow-job tests.yml:closures-autofix; workflow-job tests.yml:coverage-ratchet; workflow-job tests.yml:graders-head-copy; workflow-job tests.yml:lane-proofs; workflow-job tests.yml:mutation; workflow-job tests.yml:mutation-autofix; workflow-job tests.yml:nightly-status; workflow-job tests.yml:replay; workflow-job tests.yml:setup-outcomes; workflow-job tests.yml:typing; workflow-job validate.yml:validate-hacs"
+   "what": "not reached: each needs tests/entities.py (25 to 39 minutes a run here, 1.8 GB, three at a time; seven at once were killed for memory and taken again) or prepr.sh (about an hour a run), and the lead closed the seat before they ended. The commands are in results/todo.txt and results/todo2.txt. Items: audit-tool tools/audit/repo_root.mjs; audit-tool tools/audit/repo_root.sh; gate-script tests/card_drift.mjs; gate-script tests/coverage_ratchet.py; gate-script tests/delivery_status.py; gate-script tests/derive_closures.sh; gate-script tests/doc_claims.py; gate-script tests/env_drift.py; gate-script tests/features.py; gate-script tests/finite_boundary.py; gate-script tests/gate_lock.py; gate-script tests/ha_contract.py; gate-script tests/harness.py; gate-script tests/harness_headers.py; gate-script tests/issue996_count.py; gate-script tests/mutation_table.py; gate-script tests/nightly_ha.py; gate-script tests/nightly_status.py; gate-script tests/plan_view.py; gate-script tests/replay.py; gate-script tests/run.sh; gate-script tests/stress.py; gate-script tests/structure.py; gate-script tests/typing_ruler.py; policy-tool tools/policy/brief_lint.mjs; pr-tool tools/pr/hunks.py; pr-tool tools/pr/lang_subsets.py; pr-tool tools/pr/preflight.sh; pr-tool tools/pr/prepr.sh; workflow-job tests.yml:ci-ratchet; workflow-job tests.yml:claims-autofix; workflow-job tests.yml:closures-autofix; workflow-job tests.yml:lane-proofs; workflow-job tests.yml:mutation-autofix; workflow-job tests.yml:setup-outcomes"
   },
   {
    "step": "D11.M4",
@@ -697,15 +686,15 @@
    "id": "D11-s3-05",
    "scope": "D11-s3",
    "step": "D11.M4",
-   "title": "9 workflow jobs can be emptied with every control that reads their file green",
+   "title": "14 workflow jobs can be emptied with every control that reads their file green",
    "severity": "medium",
-   "claim": "With each `run:` step of the job replaced by `true`, the jobs dependabot-automerge.yml:arm, dependency-graph.yml:check, dependency-graph.yml:submit, governance.yml:wave-script, ha-typing-bump.yml:check, hassfest.yml:hassfest, kernel-points.yml:kernel-points, nightly.yml:nightly-gate, nightly.yml:nightly-gate-record change the verdict of no self-test step, gate script or lint whose measured read set holds their workflow file.",
+   "claim": "With each `run:` step of the job replaced by `true`, the jobs dependabot-automerge.yml:arm, dependency-graph.yml:check, dependency-graph.yml:submit, governance.yml:wave-script, ha-typing-bump.yml:check, hassfest.yml:hassfest, kernel-points.yml:kernel-points, nightly.yml:nightly-gate, nightly.yml:nightly-gate-record, tests.yml:briefs, tests.yml:browser, tests.yml:coverage-ratchet, tests.yml:typing, validate.yml:validate-hacs change the verdict of no self-test step, gate script or lint whose measured read set holds their workflow file.",
    "mechanism": "tests/entities.py states the shape of most jobs by name and misses these. An emptied job ends green, and the CI gate reads a green job as judged. CODEOWNERS puts workflows under the owner's review, the one reader left.",
    "evidence": {
     "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR --arm empty",
     "harness_path": "dev/audit/rounds/round13/D11/s3/jobs_entities.py",
-    "value": 9,
-    "unit": "jobs of 56 decided",
+    "value": 14,
+    "unit": "jobs of 67 decided",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "cloud box B7, 4 vCPU, 15 GB, Linux 6.18, Python 3.14.7, Node 22.24",
     "cpu_or_wall": "count",
@@ -718,14 +707,14 @@
    "perturbation": {
     "change": "state in tests/entities.py that the job's step runs its program",
     "expected_direction": "down",
-    "observed_value": "46 jobs of the same universe are noticed under the same edit"
+    "observed_value": "52 jobs of the same universe are noticed under the same edit"
    },
    "metric_definition": "workflow jobs whose emptied form adds no failing check to any control that reads the workflow file",
    "phenomenon_property": "each job a gate or the record relies on has a check that goes red when the job runs nothing",
    "seam_rule": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs.py --controls; $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR --arm empty",
    "null_control": {
     "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR",
-    "value": 45,
+    "value": 51,
     "note": "jobs of the same universe whose emptied form is noticed"
    },
    "reproduction_steps": [
@@ -742,6 +731,8 @@
     ".github/workflows/hassfest.yml",
     ".github/workflows/kernel-points.yml",
     ".github/workflows/nightly.yml",
+    ".github/workflows/tests.yml",
+    ".github/workflows/validate.yml",
     "tests/entities.py"
    ],
    "expected_golden_drift": [],
@@ -874,7 +865,7 @@
   {
    "claim": "workflow jobs whose emptied form a control notices",
    "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR --arm empty",
-   "value": "47 of 56 decided"
+   "value": "53 of 67 decided"
   },
   {
    "claim": "a homeassistant import added to optimizer.py is refused by tests/entities.py (the HA boundary of architecture.md), so fixer.md 17 is held by a check",

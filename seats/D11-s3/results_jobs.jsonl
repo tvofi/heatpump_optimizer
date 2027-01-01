@@ -186,3 +186,4 @@
 {"cell": "empty ha-typing-bump.yml:check @ tool:codeowners_gap", "rc": 0, "sec": 3.3, "fails": []}
 {"cell": "empty ha-typing-bump.yml:check @ tool:policy_lint", "rc": 0, "sec": 85.3, "fails": ["FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/", "TOTAL: 0 error(s) across 58 policy file(s)"]}
 {"cell": "empty selftest-absorb.yml:selftest-absorb @ step:selftest-absorb", "rc": 1, "sec": 2.9, "fails": ["FAIL .github/workflows/selftest-absorb.yml: main's copy on CI's completion, record-writer's Apps through app_mint.sh, a read-only GITHUB_TOKEN, the land call's exit the job's; each plant reads as a defect"]}
+{"cell": "empty validate.yml:validate-hacs @ step:ci-prelude", "rc": 0, "sec": 0.7, "fails": []}
