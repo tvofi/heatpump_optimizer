@@ -95,7 +95,7 @@ V1 logs are in `v1/`, run on 4 cores with one thread each at load1 1.7 to 3.3 an
 - method: V1: m6_params.py and --perturb. V2: v2_static.py, v2_more.py calls.
 - reproduced: 5 of 5, 7 call sites; perturbed 0 of 5 and 0 sites
 - independent_value: 38, which contains all 5
-- attacks: The other 33 are mostly signatures Home Assistant or a shared table prescribes (hass, user_input, default), so the finder's five are a fair cut, though not proven complete: emitter_learning._read_zone_vectors(cfg) and setup_history._loss(params) also look free of a protocol.  No wrong answer results; the cost is a reader believing a computation is reused.
+- attacks: The other 33 are mostly signatures Home Assistant or a shared table prescribes (hass, user_input, default), so the finder's five are a fair cut, though not proven complete: emitter_learning._read_zone_vectors(cfg) and setup_history._loss(params) also look free of a protocol. My AST pass finds house= passed at optimizer.py:5893 and sysid.py:341 and :345, three calls of _median and one of _integrate_flag_stored, which is the finder's seven. No wrong answer results; the cost is a reader believing a computation is reused.
 - reachable: yes as code: simulate_step is the hot path; no user effect
 - class: N-dead-input
 - seam_rule_enumerates: yes: m6_dead.py --list prints 38 parameters, the same count as mine
@@ -106,8 +106,8 @@ V1 logs are in `v1/`, run on 4 cores with one thread each at load1 1.7 to 3.3 an
 - metric_definition: distinct (target - comfort_max) over 4000 random inputs; objective without minus with _anticipatory_weights, every golden scenario
 - method: V1: m9_worth.py and --perturb. V2: v2_runtime.py f09, v2_more.py warm over all golden scenarios.
 - reproduced: 1 distinct target, warm gain 0.0167, 0.0016 without the best, null 0; perturbed 2 targets
-- independent_value: 1 of 4000 inputs; warm gain in shoulder 0.0151
-- attacks: The valve half holds: three reasons, one target. The warm-start half does not hold as titled: the branches do have an objective gain where they matter.  Leave-one-out: dropping shoulder leaves 0.0016 in the finder's run. Removal is then a trade of 0.27% in one scenario against simpler code, not a free deletion. The null arm changes nothing (0).
+- independent_value: 1 of 4000 inputs; warm gain in 2 of 7 shaped scenarios out of 50, sum 0.0167
+- attacks: The valve half holds: three reasons, one target. The warm-start half does not hold as titled: the branches do have an objective gain where they matter. My own sweep of all 50 golden scenarios: the branches shape 7, and removing them costs 0.015144 in shoulder (0.27%) and 0.001558 in precip_snow (0.005%), and 0.0 in the other five; the finder's list lacked negative_prices, which adds a zero. Leave-one-out: dropping shoulder leaves 0.0016 in the finder's run. Removal is then a trade of 0.27% in one scenario against simpler code, not a free deletion. The null arm changes nothing (0).
 - reachable: yes: coordinator.py calls recommend_target; the warm start seeds every solve
 - class: new
 - seam_rule_enumerates: yes: m9_ledger.py enumerates 158 special cases, 3 of them without reason or gain
@@ -186,12 +186,12 @@ V1 logs are in `v1/`, run on 4 cores with one thread each at load1 1.7 to 3.3 an
 
 ## D7-s3-75: verify, low
 
-- value: 3 after review of 9
+- value: 3 named, 9 under my wider rule
 - metric_definition: names stored in a function and never loaded in its subtree, closures counted as use
 - method: V1: m6_dead_code.py and --perturb. The twin harnesses stop on macOS ._* sidecar files in the unpacked tree (UnicodeDecodeError); they were run in a copy without those files. V2: v2_static.py, v2_more.py calls.
 - reproduced: 3, wasted call 1; perturbed 2 and 0
 - independent_value: 9, including the 3
-- attacks: My wider rule gives 9: the three named, four unpacked names in optimizer._solve_with_dhw (line 5529) and two in zone_physics._assemble_nzone_run (569, 570), which the finder's harness leaves out; so 3 is a floor.  The result is discarded, so no temperature or cost changes. Whether valved plants ought to apply the limits is not shown here.
+- attacks: My wider rule gives 9: the three named, four unpacked names in optimizer._solve_with_dhw (line 5529) and two in zone_physics._assemble_nzone_run (569, 570), which the finder's harness leaves out; so 3 is a floor. Run time: over six golden captures _PreparedPlant.direct_limits was called 288 times from _step_valved_fast, every one for the discarded local, as often as from the unvalved step that uses it. The result is discarded, so no temperature or cost changes. Whether valved plants ought to apply the limits is not shown here.
 - reachable: yes: the valved step runs for plants with a mixing valve
 - class: N-structure-blind
 - seam_rule_enumerates: no: it misses six names of the same kind
@@ -224,10 +224,10 @@ V1 logs are in `v1/`, run on 4 cores with one thread each at load1 1.7 to 3.3 an
 
 - value: 5 of 5 probed helpers of 21 sites
 - metric_definition: probed helpers that accept True as 1 where const.typed_number gives None
-- method: V1: m8_duplicated_shapes.py and --perturb. The twin harnesses stop on macOS ._* sidecar files in the unpacked tree (UnicodeDecodeError); they were run in a copy without those files. V2: the five values re-read from the harness's printed results, and the callers of each helper (excerpts) for reach.
+- method: V1: m8_duplicated_shapes.py and --perturb. The twin harnesses stop on macOS ._* sidecar files in the unpacked tree (UnicodeDecodeError); they were run in a copy without those files. V2: v2_bool.py: an AST census, and a stored JSON `true` sent through _stored_peaks and DrawStats.from_dict.
 - reproduced: 5; perturbed 0
-- independent_value: 5, no separate harness: a second call of the same five functions would measure the same thing
-- attacks: All five accept True, as Python's isinstance does. Reach attacked through the callers: tariff and dhw_draws read the integration's own store, diagnostics and notifier its own payload, assistant its own selector table; all of these are written by this package as numbers, so a bool needs a hand-edited store. Consequence if it did: a 1 kW peak or a 1 kWh draw. Nothing stops it, and nothing produces it.
+- independent_value: 17 sites under my census; stored true -> 1.0 in both store readers driven
+- attacks: All five accept True; a stored [true, 2.0] gives peaks (2.0, 1.0) and a stored true a 1.0 kWh draw, while plain numbers pass unchanged. My census gives 17 sites against 21: it drops a site when bool is mentioned anywhere in the same statement, the finder's does not. Reach attacked through the callers: tariff and dhw_draws read the integration's own store, diagnostics and notifier its own payload, assistant its own selector table; all of these are written by this package as numbers, so a bool needs a hand-edited store. Consequence if it did: a 1 kW peak or a 1 kWh draw. Nothing stops it, and nothing produces it.
 - reachable: only through a hand-edited store file
 - class: N-duplicated-rule (near P1)
 - seam_rule_enumerates: yes as a list: 21 sites by --list, 5 of them probed
@@ -236,22 +236,22 @@ V1 logs are in `v1/`, run on 4 cores with one thread each at load1 1.7 to 3.3 an
 
 - value: derate 0.55, overlap 1.0 on NaN
 - metric_definition: the value each clamp returns for a NaN input
-- method: V1: m8_duplicated_shapes.py and --perturb. The twin harnesses stop on macOS ._* sidecar files in the unpacked tree (UnicodeDecodeError); they were run in a copy without those files. V2: v2_runtime.py (derate_from_duty, overlap_fraction).
+- method: V1: m8_duplicated_shapes.py and --perturb. The twin harnesses stop on macOS ._* sidecar files in the unpacked tree (UnicodeDecodeError); they were run in a copy without those files. V2: v2_runtime.py (derate_from_duty, overlap_fraction) and v2_bool.py (the battery, each field NaN in turn).
 - reproduced: 1; perturbed 0
-- independent_value: overlap 1.0 against derate 0.55
-- attacks: The two nestings do answer NaN differently, but the metric is a yes/no indicator over two functions, not a count of 75 sites. Reach attacked: overlap_fraction's callers pass float(hour) from a loop; loss_kw_per_c comes from constructor arguments built from configured tank figures; I found no route for a NaN to either. round_trip_efficiency's only caller publishes it as a percentage in as_dict. For finite inputs with lo <= hi both orders are equal, so the 52/23 split alone is no defect.
+- independent_value: battery 1.0 for 3 of 6 NaN fields, 0.0 for 2, unchanged for 1; overlap 1.0; derate 0.55
+- attacks: In the battery a NaN loss, ambient temperature or capacity reads as efficiency 1.0 and a NaN temperature as 0.0; the finite control reads 0.85. The two nestings do answer NaN differently, but the metric is a yes/no indicator over two functions, not a count of 75 sites. Reach attacked: overlap_fraction's callers pass float(hour) from a loop; loss_kw_per_c comes from constructor arguments built from configured tank figures; I found no route for a NaN to either. round_trip_efficiency's only caller publishes it as a percentage in as_dict. For finite inputs with lo <= hi both orders are equal, so the 52/23 split alone is no defect.
 - reachable: no route found for a NaN in production
 - class: N-duplicated-rule (near P1)
 - seam_rule_enumerates: yes as a list: 75 clamps by --list; a list of clamps is not a list of NaN hazards
 
 ## D7-s3-80: weaken, low
 
-- value: 4 differing leaves of 10, 1 of them a hole
+- value: 3 differing leaves of 10, 1 of them a hole
 - metric_definition: leaves for which entity._finite and store._sanitize give different results
 - method: V1: m8_duplicated_shapes.py and --perturb. The twin harnesses stop on macOS ._* sidecar files in the unpacked tree (UnicodeDecodeError); they were run in a copy without those files. V2: v2_runtime.py.
 - reproduced: 5 of 9; perturbed 4
 - independent_value: 3 clear differences of 10 leaves (1e300, 'NaN', np.float32 NaN)
-- attacks: Three of my four (1e300 and the string 'NaN' in store, plus the unwrapping of numpy) are two jobs, not one rule: one prepares a published attribute, the other refuses absurd stored values. Only np.float32(nan) is a hole in store._sanitize, and the package has one mention of float32 (published_plan.py); np.float64(nan), which the numerics do produce, is refused by both.
+- attacks: Two of my three (1e300 and the string 'NaN') are two jobs, not one rule: one prepares a published attribute, the other refuses absurd stored values. Only np.float32(nan) is a hole in store._sanitize, and the package has one mention of float32 (published_plan.py); np.float64(nan), which the numerics do produce, is refused by both.
 - reachable: np.float32 NaN into a store: no route found
 - class: N-duplicated-rule (near P1)
 - seam_rule_enumerates: yes as a list: 6 sanitiser sites by --list

@@ -1,0 +1,30 @@
+RESULT isinstance_without_bool_in_statement=17
+   assistant.py 192 raw_step
+   boost.py 840 hours
+   boost.py 856 hours
+   coordinator.py 1563 v
+   coordinator.py 5759 score
+   coordinator.py 5838 value
+   debugger.py 330 value
+   dhw_draws.py 149 e
+   diagnostics.py 196 age
+   diagnostics.py 197 limit
+   diagnostics.py 269 minutes
+   notifier.py 136 room
+   pump_arbiter.py 713 written[0]
+   replay_doc.py 312 value
+   replay_doc.py 385 value
+   tariff.py 549 p
+   topology.py 1654 v
+   peaks [3.5, 2.0] -> [(3.5, '2026-01-01'), (2.0, '2026-01-02')]
+   peaks [True, 2.0] -> [(2.0, '2026-01-02'), (1.0, '2026-01-01')]
+   draws [1.2] -> {'w1': [1.2]}
+   draws [True] -> {'w1': [1.0]}
+   component fields [('name', 'str'), ('capacity_kwh_per_c', 'float'), ('temperature', 'float'), ('min_temperature', 'float'), ('max_temperature', 'float'), ('loss_kw_per_c', 'float'), ('ambient_temperature', 'float')]
+   battery NaN in None -> (7.800000000000001, 0.195, 0.85)
+   battery NaN in capacity_kwh_per_c -> (nan, 0.195, 1.0)
+   battery NaN in temperature -> (0.0, 0.0, 0.0)
+   battery NaN in min_temperature -> (0.0, 0.195, 0.0)
+   battery NaN in max_temperature -> (7.800000000000001, 0.195, 0.85)
+   battery NaN in loss_kw_per_c -> (7.800000000000001, 0.0, 1.0)
+   battery NaN in ambient_temperature -> (7.800000000000001, 0.0, 1.0)

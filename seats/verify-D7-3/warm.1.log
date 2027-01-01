@@ -12,11 +12,14 @@ WARM narrow_band shaped 0 objective 94.17979 without-with 0.0
 WARM horizon_48h shaped 0 objective 132.15039 without-with 0.0
 WARM capacity_tariff shaped 0 objective 72.60163 without-with 0.0
 WARM cycling_cost shaped 0 objective 77.62629 without-with 0.0
-WARM cop_scale_learned shaped 0 obSKIP valve_storage_small_tank IndexError list index out of range
-SKIP wood_two_tank IndexError list index out of range
-SKIP wood_coil IndexError list index out of range
-SKIP tariff_plus_two_zone IndexError list index out of range
-SKIP peak_masked IndexError list index out of range
-SKIP fuse_guard IndexError list index out of range
-SKIP precip_snow IndexError list index out of range
-SKIP direct_flow_carnot IndexError list index out of range
+WARM cop_scale_learned shaped 0 objective 52.16819 without-with 0.0
+WARM building_preset shaped 0 objective 67.92053 without-with 0.0
+WARM valve_storage_low_target shaped 0 objective 96.13762 without-with 0.0
+WARM valve_storage_small_tank shaped 0 objective 77.23764 without-with 0.0
+WARM wood_two_tank shaped 0 objective 83.77733 without-with 0.0
+WARM wood_coil shaped 0 objective 92.56811 without-with 0.0
+WARM tariff_plus_two_zone shaped 0 objective 92.01507 without-with 0.0
+WARM peak_masked shaped 0 objective 69.8725 without-with 0.0
+WARM fuse_guard shaped 0 objective 75.38947 without-with 0.0
+WARM precip_snow shaped 1 objective 29.62626 without-with 0.001558
+WARM direct_flow_carnot shaped 0 objective 128091.03743 without-with 0.0

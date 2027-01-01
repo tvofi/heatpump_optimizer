@@ -6,3 +6,4 @@
    setup_check.py 158 _median(e, 'order', roles, e.c[warm] - e.c[cool], mask, lambda m: m < -SENSORS_DIFFER_K)
    sysid.py 345 simulate_step house=
    sysid.py 341 simulate_step house=
+RESULT direct_limits calls by caller over ['winter_two_zone_dhw', 'winter_two_zone_no_dhw', 'shoulder_two_zone', 'valve_storage', 'valve_storage_low_target', 'valve_storage_flat_prices'] {'_step_unvalved_fast': 288, '_step_valved_fast': 288}
