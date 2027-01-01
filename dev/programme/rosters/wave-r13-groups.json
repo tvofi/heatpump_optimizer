@@ -8617,7 +8617,8 @@
    "findings": [],
    "after": [
     "R13-FIX-LOOP-READING",
-    "R13-HOTFIX-LIVE-1"
+    "R13-HOTFIX-LIVE-1",
+    "R13-SEAM-LEARN-EVIDENCE"
    ],
    "files": [
     "custom_components/heatpump_optimizer/emitters.py",
