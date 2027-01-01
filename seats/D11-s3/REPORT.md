@@ -40,11 +40,11 @@ Measured: `$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/tally.py --
 
 Fix: one shared step wrapper (tools/ci/selftest_step.sh already wraps each step) that refuses a self-test with no tally line, in place of 41 greps
 
-### D11-s3-04 (medium): At least 1134 refusals of the governance programs can be emptied with every control green
+### D11-s3-04 (medium): At least 1134 refusals of the governance programs can be emptied with every self-test that tests them green
 
-Of 2969 refusal statements (a nonzero exit or return, a raise, a die, an appended error) driven one at a time in the programs that have a self-test, 1134 in 153 programs can be emptied without that self-test or any other CI self-test step that reads the program by name changing its verdict; 933 of them are never executed by their own self-test.
+Of 2969 refusal statements (a nonzero exit or return, a raise, a die, an appended error) driven one at a time in the programs that have a self-test, 1134 in 153 programs can be emptied without the program's own self-test, or any other CI self-test step that reads the program and not most of the tree, changing its verdict; 933 of them are never executed by their own self-test.
 
-The self-tests drive the answers a tool gives and seldom the reads that fail: an unread API page, a missing tool, an unresolvable ref. A further 109 survivors are held open until each is run alone at a step that saw its program's group. Among the unpinned: app_approve.sh's check that the posted review reads back as APPROVED at the head (line 827), ruleset_cutover.py's check that the ruleset did not change before the PUT (282, 423), content_guard.py's five unread-object refusals. Many are environment arms (no mktemp, no repository root) whose loss costs little, which is why this is one finding and not one per tool.
+The self-tests drive the answers a tool gives and seldom the reads that fail: an unread API page, a missing tool, an unresolvable ref. Not put to each survivor: tests/entities.py, which drives some of these programs too, the 12 steps that open over 40 % of all programs, and self-tests-outside-seat, so a few of the count may be held there. A further 109 survivors are held open until each is run alone at a step that saw its program's group. Among the unpinned: app_approve.sh's check that the posted review reads back as APPROVED at the head (line 827), ruleset_cutover.py's check that the ruleset did not change before the PUT (282, 423), content_guard.py's five unread-object refusals. Many are environment arms (no mktemp, no repository root) whose loss costs little, which is why this is one finding and not one per tool.
 
 Measured: `$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/unpinned.py` gives 1134 refusals of 2969. Perturbation: add a self-test arm that drives one listed refusal (one printed by unpinned.py --list); observed: 1705 refusals that do have a control turned it red under the same edit. Null control: 1 (the same controls over a comment-only edit: red only for always-fails.sh, which is built to fail).
 
@@ -56,7 +56,7 @@ With each `run:` step of the job replaced by `true`, the jobs dependabot-automer
 
 tests/entities.py states the shape of most jobs by name and misses these. An emptied job ends green, and the CI gate reads a green job as judged. CODEOWNERS puts workflows under the owner's review, the one reader left.
 
-Measured: `$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR --arm empty` gives 16 jobs of 73 decided. Perturbation: state in tests/entities.py that the job's step runs its program; observed: 56 jobs of the same universe are noticed under the same edit. Null control: 55 (jobs of the same universe whose emptied form is noticed).
+Measured: `$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR --arm empty` gives 16 jobs of 73 decided. Perturbation: state in tests/entities.py that the job's step runs its program; observed: 57 jobs of the same universe are noticed under the same edit. Null control: 57 (jobs of the same universe whose emptied form is noticed).
 
 Fix: one table in tests/entities.py, job to the program its step must run, over every job of .github/workflows
 
@@ -93,8 +93,8 @@ Fix: machinery_ratchet.py prints the size in its pull-request report, or the sen
 
 ## Coverage
 
-- D11.M4: 344 of 347 (`$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/inventory.py`). inventory.py prints the mechanisms from the tree; --sites their refusals. 2969 refusals emptied one at a time (results_sites.jsonl), programs without a self-test emptied whole (results_orphans.jsonl, results_jobs_entities.jsonl), every workflow job emptied (results_jobs_entities.jsonl, results_jobs.jsonl). known open D11-s3-03 met and still there; D11-s3-01 no longer reproduces.
-- D11.M5: 146 of 146 (`python3 dev/audit/rounds/round13/D11/s3/operations.py`). 146 recurring operations of CLAUDE.md, the rules, the role contracts and the steward skill: 109 held by a named instrument, 27 judgement, 10 a script could check; the two with a number are findings 06 and 07, the other candidates are in REPORT.md with the reason none was costed in.
+- D11.M4: 347 of 347 (`$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/inventory.py`). inventory.py prints the mechanisms from the tree; --sites their refusals. 2969 refusals emptied one at a time (results_sites.jsonl), programs without a self-test emptied whole (results_orphans.jsonl, results_jobs_entities.jsonl), every workflow job emptied (results_jobs_entities.jsonl, results_jobs.jsonl). known open D11-s3-03 met and still there; D11-s3-01 no longer reproduces.
+- D11.M5: 146 of 146 (`python3 dev/audit/rounds/round13/D11/s3/operations.py`). 146 recurring operations of CLAUDE.md, the rules, the role contracts and the steward skill: 109 held by a named instrument, 27 judgement, 10 a script could check; the two measured are findings 06 and 07; the other candidates are listed in REPORT.md, not measured.
 
 Helper boxes ran cells of tools/pr/prepr.sh with this harness; take_rows.py takes a row only where cell, source line and exit status agree with this tree. One of their rows was run again here (prepr.sh:97:25, red both times).
 
@@ -122,8 +122,11 @@ Gate scripts with no self-test, emptied whole and not noticed by tests/entities.
 - tools/audit/seat/verify_eight.py
 - tools/ci/nightly_gate.py
 - tools/merge/d6_register.py
+- tools/policy/brief_lint.mjs
 - tools/policy/check-wave-script.mjs
 - tools/policy/policy_lint_envmatrix.mjs
+- tools/pr/hunks.py
+- tools/pr/lang_subsets.py
 
 ## M5: what a script could check and none does
 
@@ -138,13 +141,12 @@ Gate scripts with no self-test, emptied whole and not noticed by tests/entities.
 - dev/governance/roles/standing.md:7-10 | wait in a run_in_background shell loop that touches your alive file ... every 25 s | candidate | the alive-file wait loop is typed by each seat
 - dev/governance/roles/standing.md:40 | once your context passes about 150k tokens or you have run 4 h | candidate | context rotation by token count
 
-Findings 06 and 07 carry a number. The others recur too seldom, or need a reader of a session's own context, for an instrument at the cost D11.M5 sets.
+Findings 06 and 07 carry a number. The others were found by reading and searching, with no measured breach, so they are candidates for proposal-triage and not findings.
 
 ## Unfinished
 
-- D11.M4: not reached: each needs tests/entities.py (25 to 39 minutes a run here, 1.8 GB, three at a time; seven at once were killed for memory and taken again) or prepr.sh (about an hour a run), and the lead closed the seat before they ended. The commands are in results/todo.txt and results/todo2.txt. Items: policy-tool tools/policy/brief_lint.mjs; pr-tool tools/pr/hunks.py; pr-tool tools/pr/lang_subsets.py
 - D11.M4: 109 surviving refusals whose program's group changed the verdict of another self-test step are not run there one by one: policy_lint.mjs at the policy-lint-mutants step (8 to 15 minutes and 2.5 GB a run, one at a time) and prepr.sh at the cloud-relay step; they are left out of finding 04's count (unpinned.py, open)
 
 ## Exposure
 
-the repository's git history (first-parent merges, for finding 07); no GitHub record, issue or pull-request text was read. Three helper agents located and quoted tree text; eight helper boxes ran cells of tools/pr/prepr.sh with this seat's harness (rows marked box: helper).
+the repository's git history (first-parent merges, for finding 07); no GitHub record, issue or pull-request text was read. Helper agents of this session located and quoted tree text, which this seat then judged; eight helper boxes ran cells of tools/pr/prepr.sh with this seat's harness (rows marked box: helper).

@@ -2,18 +2,14 @@
  "dimension": "D11",
  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
  "report_path": "dev/audit/rounds/round13/D11/s3/REPORT.md",
- "exposure": "the repository's git history (first-parent merges, for finding 07); no GitHub record, issue or pull-request text was read. Three helper agents located and quoted tree text; eight helper boxes ran cells of tools/pr/prepr.sh with this seat's harness (rows marked box: helper).",
+ "exposure": "the repository's git history (first-parent merges, for finding 07); no GitHub record, issue or pull-request text was read. Helper agents of this session located and quoted tree text, which this seat then judged; eight helper boxes ran cells of tools/pr/prepr.sh with this seat's harness (rows marked box: helper).",
  "coverage": [
   {
    "step": "D11.M4",
    "enumerator": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/inventory.py",
    "universe": 347,
-   "examined": 344,
-   "not_reached": [
-    "policy-tool tools/policy/brief_lint.mjs",
-    "pr-tool tools/pr/hunks.py",
-    "pr-tool tools/pr/lang_subsets.py"
-   ],
+   "examined": 347,
+   "not_reached": [],
    "redispatched": [
     {
      "item": "C1",
@@ -21,7 +17,7 @@
     },
     {
      "item": "C2",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C3",
@@ -369,7 +365,7 @@
     },
     {
      "item": "C89",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C90",
@@ -389,14 +385,10 @@
    "examined": 146,
    "not_reached": [],
    "redispatched": [],
-   "evidence": "146 recurring operations of CLAUDE.md, the rules, the role contracts and the steward skill: 109 held by a named instrument, 27 judgement, 10 a script could check; the two with a number are findings 06 and 07, the other candidates are in REPORT.md with the reason none was costed in."
+   "evidence": "146 recurring operations of CLAUDE.md, the rules, the role contracts and the steward skill: 109 held by a named instrument, 27 judgement, 10 a script could check; the two measured are findings 06 and 07; the other candidates are listed in REPORT.md, not measured."
   }
  ],
  "unfinished": [
-  {
-   "step": "D11.M4",
-   "what": "not reached: each needs tests/entities.py (25 to 39 minutes a run here, 1.8 GB, three at a time; seven at once were killed for memory and taken again) or prepr.sh (about an hour a run), and the lead closed the seat before they ended. The commands are in results/todo.txt and results/todo2.txt. Items: policy-tool tools/policy/brief_lint.mjs; pr-tool tools/pr/hunks.py; pr-tool tools/pr/lang_subsets.py"
-  },
   {
    "step": "D11.M4",
    "what": "109 surviving refusals whose program's group changed the verdict of another self-test step are not run there one by one: policy_lint.mjs at the policy-lint-mutants step (8 to 15 minutes and 2.5 GB a run, one at a time) and prepr.sh at the cloud-relay step; they are left out of finding 04's count (unpinned.py, open)"
@@ -548,10 +540,10 @@
    "id": "D11-s3-04",
    "scope": "D11-s3",
    "step": "D11.M4",
-   "title": "At least 1134 refusals of the governance programs can be emptied with every control green",
+   "title": "At least 1134 refusals of the governance programs can be emptied with every self-test that tests them green",
    "severity": "medium",
-   "claim": "Of 2969 refusal statements (a nonzero exit or return, a raise, a die, an appended error) driven one at a time in the programs that have a self-test, 1134 in 153 programs can be emptied without that self-test or any other CI self-test step that reads the program by name changing its verdict; 933 of them are never executed by their own self-test.",
-   "mechanism": "The self-tests drive the answers a tool gives and seldom the reads that fail: an unread API page, a missing tool, an unresolvable ref. A further 109 survivors are held open until each is run alone at a step that saw its program's group. Among the unpinned: app_approve.sh's check that the posted review reads back as APPROVED at the head (line 827), ruleset_cutover.py's check that the ruleset did not change before the PUT (282, 423), content_guard.py's five unread-object refusals. Many are environment arms (no mktemp, no repository root) whose loss costs little, which is why this is one finding and not one per tool.",
+   "claim": "Of 2969 refusal statements (a nonzero exit or return, a raise, a die, an appended error) driven one at a time in the programs that have a self-test, 1134 in 153 programs can be emptied without the program's own self-test, or any other CI self-test step that reads the program and not most of the tree, changing its verdict; 933 of them are never executed by their own self-test.",
+   "mechanism": "The self-tests drive the answers a tool gives and seldom the reads that fail: an unread API page, a missing tool, an unresolvable ref. Not put to each survivor: tests/entities.py, which drives some of these programs too, the 12 steps that open over 40 % of all programs, and self-tests-outside-seat, so a few of the count may be held there. A further 109 survivors are held open until each is run alone at a step that saw its program's group. Among the unpinned: app_approve.sh's check that the posted review reads back as APPROVED at the head (line 827), ruleset_cutover.py's check that the ruleset did not change before the PUT (282, 423), content_guard.py's five unread-object refusals. Many are environment arms (no mktemp, no repository root) whose loss costs little, which is why this is one finding and not one per tool.",
    "evidence": {
     "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/unpinned.py",
     "harness_path": "dev/audit/rounds/round13/D11/s3/unpinned.py",
@@ -571,7 +563,7 @@
     "expected_direction": "down",
     "observed_value": "1705 refusals that do have a control turned it red under the same edit"
    },
-   "metric_definition": "refusal statements whose removal leaves every CI self-test step reading the program at its unedited verdict",
+   "metric_definition": "refusals whose removal leaves the program's own self-test, and the CI self-test steps that read it, at their unedited verdict",
    "phenomenon_property": "a refusal in a governance program has a control that goes red when the refusal is emptied",
    "seam_rule": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/inventory.py --sites; $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/perturb.py --clones DIR; $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/unpinned.py --list",
    "null_control": {
@@ -675,14 +667,14 @@
    "perturbation": {
     "change": "state in tests/entities.py that the job's step runs its program",
     "expected_direction": "down",
-    "observed_value": "56 jobs of the same universe are noticed under the same edit"
+    "observed_value": "57 jobs of the same universe are noticed under the same edit"
    },
    "metric_definition": "workflow jobs whose emptied form adds no failing check to any control that reads the workflow file",
    "phenomenon_property": "each job a gate or the record relies on has a check that goes red when the job runs nothing",
    "seam_rule": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs.py --controls; $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR --arm empty",
    "null_control": {
     "command": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/jobs_entities.py --clones DIR",
-    "value": 55,
+    "value": 57,
     "note": "jobs of the same universe whose emptied form is noticed"
    },
    "reproduction_steps": [
