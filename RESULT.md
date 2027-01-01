@@ -1,3 +1,3 @@
 INCOMPLETE
 
-The climb is reproduced in a closed loop; the repair is being tested.
+The repair is committed on `handoff-wip/r13-hotfix-setpoint-climb`; the scoped gate is running.
