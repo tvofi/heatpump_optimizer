@@ -54,7 +54,7 @@ from .const import (
 from .dhw_schedule import hour_in_windows, windows_in_force
 from .drift import stored_instant
 from .entity import has_hot_water
-from .payload import CurrentAction, REASON_BLOCK, REASON_BOOST, REASON_LEGIONELLA, REASON_PUMP_MODE, planned_split
+from .payload import CurrentAction, REASON_BLOCK, REASON_BOOST, REASON_LEGIONELLA, REASON_PUMP_MODE
 
 BOOST_STORE_VERSION = 1
 #: The switch's boost length, and the length of a boost stored without one.
@@ -541,8 +541,7 @@ def overlay(action: CurrentAction, held: BoostState, specs: BoostOverlay) -> Non
         if action.get("mode") in (None, "off", "idle"):
             action["mode"] = "hot_water"
     if held.wish(CHANNEL_SPACE) or held.wish(CHANNEL_DHW):  # one pump serves both: together they draw what it can
-        space, dhw = planned_split(action)
-        action["power"] = min(space, specs.max_power - dhw)
+        action["power"] = min(action.get("power", 0.0), specs.max_power - action.get("dhw_power", 0.0))
     _zero_blocked(action, held, specs)
 
 
