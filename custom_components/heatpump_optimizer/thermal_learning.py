@@ -31,6 +31,7 @@ from .accuracy import (
     MeasuredCop, utc_elapsed_seconds,
 )
 from .const import (
+    CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_BUFFER_COOLING_RATE, CONF_BUFFER_TANK_VOLUME,
     CAPACITY_FORGET, CONF_BUFFER_TANK_TEMP_ENTITY, CONF_COP_ENTITY, CONF_COP_SCALE, CONF_DHW_TEMP_ENTITY,
     CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_POWER_ENTITY, CONF_SOLAR_RADIATION_ENTITY,
@@ -983,12 +984,12 @@ class ThermalLearning:
         self._fold_aperture(previous_state, residual, dt_h, heat_kw)
         if is_sunlit_interval(previous_state.solar_radiation):
             return log_skip(clean, "house heat loss", "sunlit interval")
+        joint = ctx_config.internal_gains_learning_enabled and self._ports.frozen(
+            CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.OCCUPANCY,
+            evidence=room_source.occupancy_evidence(self._ports.room_sources())) is None
         step = fold_house_heat_loss_step(
-            joint_gains_moments(self), self.house_heat_loss_scale, self.internal_gains_profile,
+            joint_gains_moments(self) if joint else None, self.house_heat_loss_scale, self.internal_gains_profile,
             params, previous_time, residual, delta_t, dt_h,
-            joint_enabled=ctx_config.internal_gains_learning_enabled and self._ports.frozen(
-                CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.OCCUPANCY,
-                evidence=room_source.occupancy_evidence(self._ports.room_sources())) is None,
             trust=loss_trust(self.house_heat_loss_samples, dt_h),
             fallback=(lambda: self._fold_gains(previous_time, previous_state, residual, dt_h),
                       lambda: self.internal_gains_profile),
@@ -1513,7 +1514,7 @@ class ThermalLearning:
         self, split: tuple[float, float], *, room_heat: str = learning_freeze.ROOM_HEAT_UNSEEN,
     ) -> learning_freeze.Evidence:
         """A space-heat ask's evidence for the interval ``split`` planned (#3760, D12-s3-03)."""
-        return learning_freeze.Evidence(unplanned_charge=(by := self._meter.attribution(split).by) == heat_energy.TANK, duty_missed=by == heat_energy.MISSED, room_heat=room_heat)
+        return learning_freeze.Evidence(unplanned_charge=(by := self._meter.attribution(split).by) == heat_energy.TANK, duty_missed=by == heat_energy.MISSED and not self._meter.counter, room_heat=room_heat)
 
     def _store_admitted(self, split: tuple[float, float], since: datetime | None, *keys: str) -> bool:
         """Whether the interval ``split`` planned may teach a learner of a charged store read through ``keys``."""

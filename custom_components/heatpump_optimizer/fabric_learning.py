@@ -322,7 +322,7 @@ def fold_internal_gains(
 
 
 def fold_house_heat_loss(
-    scale: float, params: ThermalParameters, residual: float, delta_t: float, dt_h: float, trust: float,
+    scale: float, params: ThermalParameters, residual: float, delta_t: float, dt_h: float, trust: float = LEARNER_TRUST_REGION,
 ) -> tuple[float, float] | None:
     """``(target scale, new scale)`` of one accepted residual, or ``None``.
 
@@ -471,7 +471,7 @@ def restored_gains_profile(stored: Any, held: list[float] | None) -> list[float]
 
 
 def fold_house_heat_loss_step(
-    moments: JointGainsMoments,
+    moments: JointGainsMoments | None,
     scale: float,
     profile: list[float] | None,
     params: ThermalParameters,
@@ -480,12 +480,11 @@ def fold_house_heat_loss_step(
     delta_t: float,
     dt_h: float,
     *,
-    joint_enabled: bool,
     fallback: tuple[Any, Any],
     trust: float,
 ) -> tuple[float, float, list[float] | None] | None:
     """Fold one dark interval via joint ``(dT, z)`` OLS when enabled and ready, else legacy folds (#4667, #4668)."""
-    if joint_enabled and (joint := fold_joint_heat_loss_and_gains(
+    if moments is not None and (joint := fold_joint_heat_loss_and_gains(
         moments, scale, profile, params, previous_time, residual, delta_t, dt_h,
     )) is not None:
         return joint[0], joint[0], joint[1]

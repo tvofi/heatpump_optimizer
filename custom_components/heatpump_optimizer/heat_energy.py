@@ -619,7 +619,7 @@ class HeatEnergyMeter:
         self, plan_split: tuple[float, float], capacity_kwh_per_c: float | None = None
     ) -> bool:
         """This cycle's interval, on ``plan_split``, was a charge the plan never asked for."""
-        return self.attribution(plan_split).by == TANK
+        return self.attribution(plan_split, capacity_kwh_per_c).by == TANK
 
     def booked_dhw_share(
         self, plan_split: tuple[float, float], capacity_kwh_per_c: float | None = None
@@ -667,13 +667,13 @@ class HeatEnergyMeter:
         """Whether a pending interval's commanded split saw an unplanned DHW tank charge."""
         return plan_split is not None and self.unplanned_charge(plan_split, capacity_kwh_per_c)
 
-    def attribution(self, plan_split: tuple[float, float]) -> Attribution:
+    def attribution(self, plan_split: tuple[float, float], capacity_kwh_per_c: float | None = None) -> Attribution:
         """This cycle's interval, split by the dwell where observed, else by ``plan_split``."""
         a = attribution(self.dwell.shares(*self.cycle), plan_split)
         if a.observed:
             return a
         prev, now = self.tank_c
-        if unplanned_charge(a, None if prev is None or now is None else now - prev, self._store_cap):
+        if unplanned_charge(a, None if prev is None or now is None else now - prev, self._store_cap if capacity_kwh_per_c is None else capacity_kwh_per_c):
             return Attribution(0.0, 1.0, False, TANK)
         since, at = self.cycle
         missed = since is not None and at is not None and self.dwell.unseen_within(since, at)
