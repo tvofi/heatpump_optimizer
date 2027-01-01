@@ -28,7 +28,6 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from .const import (
-    CONF_COMFORT_WEIGHT,
     CONF_COMFORT_WEIGHT_OLD_SCALE,
     CONFIG_ENTRY_MINOR_VERSION,
     CONFIG_ENTRY_VERSION,
@@ -216,7 +215,7 @@ async def async_migrate_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfi
         effective = repaired(effective, repairs)
         if minor < 4:
             effective = (await _async_lazy(hass, "thermal_model")).store_as_two_tanks(effective)
-        if minor < 5 and effective.get(CONF_COMFORT_WEIGHT, DEFAULT_COMFORT_WEIGHT) != DEFAULT_COMFORT_WEIGHT:
+        if minor < 5 and EntryConfig.from_mapping(effective).comfort_weight != DEFAULT_COMFORT_WEIGHT:
             effective[CONF_COMFORT_WEIGHT_OLD_SCALE] = True
         data, options = placed(effective)
         hass.config_entries.async_update_entry(

@@ -28,7 +28,7 @@ import logging
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -36,6 +36,9 @@ from .const import CONF_COMFORT_WEIGHT, CONF_COMFORT_WEIGHT_OLD_SCALE, DEFAULT_C
 from .drift import utc_elapsed_seconds
 from .drift import stored_instant
 from .payload import ComfortLearning
+
+if TYPE_CHECKING:
+    from .entry_config import EntryConfig
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -330,10 +333,11 @@ def restated(learner: ComfortLearner, level: float) -> ComfortLearner:
     return replace(learner, configured_weight=configured, learned_weight=learned, per_currency=True)
 
 
-def restated_options(options: Mapping[str, Any], weight: float, level: float) -> dict[str, Any] | None:
-    """The entry's options with the restated ``weight`` and without the mark; None where they stand, at the krona's level always."""
-    marked = CONF_COMFORT_WEIGHT_OLD_SCALE in options
-    if level == 1.0 or not marked and weight == options.get(CONF_COMFORT_WEIGHT, DEFAULT_COMFORT_WEIGHT):
+def restated_options(
+    options: Mapping[str, Any], config: EntryConfig, weight: float, level: float
+) -> dict[str, Any] | None:
+    """``options``, which ``config`` is read from, with the restated ``weight`` and without the mark; None where they stand, as at the krona's level."""
+    if level == 1.0 or (weight == config.comfort_weight and not config.comfort_weight_old_scale):
         return None
     return {**{k: v for k, v in options.items() if k != CONF_COMFORT_WEIGHT_OLD_SCALE}, CONF_COMFORT_WEIGHT: weight}
 

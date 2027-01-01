@@ -1098,12 +1098,13 @@ async def _async_restate_comfort(coord: HeatPumpOptimizerCoordinator) -> None:
     """Restate a comfort weight of before the currency's own scale while prices are held, which
     makes the currency certain; the record first, then the entry, whose write reloads it."""
     await coord._accuracy_store.async_wait_for_read()
-    if coord._prices and (_ctx_of(coord)._config.comfort_weight_old_scale or not coord._comfort_learner.per_currency):
-        level = price_level(coord.currency)
+    ctx = _ctx_of(coord)
+    level = price_level(coord.currency)
+    if coord._prices and (ctx._config.comfort_weight_old_scale or not coord._comfort_learner.per_currency):
         coord._comfort_learner = restated(coord._comfort_learner, level)
         coord._apply_comfort_weight()
         await coord._async_save_accuracy()
-        if options := restated_options(coord.entry.options, coord._comfort_learner.configured_weight, level):
+        if options := restated_options(coord.entry.options, ctx._config, coord._comfort_learner.configured_weight, level):
             coord.hass.config_entries.async_update_entry(coord.entry, options=options)
 
 
