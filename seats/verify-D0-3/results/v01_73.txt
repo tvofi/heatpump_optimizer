@@ -1,0 +1,17 @@
+RESULT open_mean=0.1391 SEK/day over 35 cells max=1.2013 min=-0.1989 drop_best_mean=0.1079
+RESULT open_gross_mean=0.5163 SEK/day over 35 cells max=1.6500 min=0.0000 drop_best_mean=0.4829
+RESULT loop_mean=0.0259 SEK/day over 35 cells max=0.6307 min=-0.3181 drop_best_mean=0.0081
+RESULT loop_gross_mean=0.0726 SEK/day over 35 cells max=1.0439 min=-0.6666 drop_best_mean=0.0440
+RESULT regret_prod_mean=0.0019 SEK/day over 35 cells max=0.0679 min=0.0000 drop_best_mean=0.0000
+RESULT regret_slow_mean=0.0010 SEK/day over 35 cells max=0.0340 min=0.0000 drop_best_mean=0.0000
+RESULT bill_mean=15.960 SEK/day
+RESULT open_flat_mean=-0.0142 SEK/day over 5 cells max=0.1368 min=-0.2143 drop_best_mean=-0.0519
+RESULT open_gross_flat_mean=0.5050 SEK/day over 5 cells max=0.7200 min=0.1851 drop_best_mean=0.4513
+RESULT loop_flat_mean=0.0227 SEK/day over 5 cells max=0.1120 min=-0.0006 drop_best_mean=0.0004
+RESULT loop_gross_flat_mean=-0.6434 SEK/day over 5 cells max=0.0309 min=-3.0566 drop_best_mean=-0.8120
+RESULT regret_prod_flat_mean=0.0000 SEK/day over 5 cells max=0.0000 min=0.0000 drop_best_mean=0.0000
+RESULT regret_slow_flat_mean=0.0000 SEK/day over 5 cells max=0.0000 min=0.0000 drop_best_mean=0.0000
+RESULT bill_flat_mean=27.458 SEK/day
+RESULT thread_factor=1.0004 ratio
+RESULT load1=2.45 load
+RESULT swapins=0 count

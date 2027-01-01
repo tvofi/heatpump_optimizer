@@ -7,3 +7,11 @@ LOOP ('summer_negative', 'winter_cold', 'valve-storage', 7) bill 0.937->1.830 ad
 LOOP ('summer_negative', 'shoulder', 'plain', 7) bill -1.368->-1.515 adj_gain=+0.327 SEK/2d kwh 11.4->12.6 neg solves-calls 485/485 min_room 19.44->19.59 first-plan bill -0.407->-1.180 savings 5.211->4.962 tf=1.000
 LOOP ('summer_negative', 'shoulder', 'valve-storage', 7) bill -2.247->-2.901 adj_gain=+1.018 SEK/2d kwh 18.7->24.2 neg solves-calls 970/970 min_room 20.40->20.40 first-plan bill -2.946->-2.946 savings 6.775->6.901 tf=1.000
 LOOP ('summer_negative', 'winter_cold', 'plain', 9) bill -10.307->-8.802 adj_gain=-0.938 SEK/2d kwh 116.8->121.9 neg solves-calls 485/485 min_room 17.08->17.45 first-plan bill -6.480->-6.480 savings 18.336->16.472 tf=1.000
+LOOP ('summer_negative', 'winter_cold', 'valve-storage', 9) adj_gain=-1.121627
+LOOP ('summer_negative', 'shoulder', 'plain', 9) adj_gain=+0.266408
+LOOP ('summer_negative', 'shoulder', 'valve-storage', 9) adj_gain=+0.894399
+LOOP ('summer_negative', 'winter_cold', 'plain', 12) adj_gain=+0.629612
+LOOP ('summer_negative', 'winter_cold', 'valve-storage', 12) adj_gain=+0.000000
+LOOP ('summer_negative', 'shoulder', 'plain', 12) adj_gain=+0.214548
+LOOP ('summer_negative', 'shoulder', 'valve-storage', 12) adj_gain=+1.110038
+LOOP ('flat', 'winter_cold', 'valve-storage', 0) adj_gain=+0.000000

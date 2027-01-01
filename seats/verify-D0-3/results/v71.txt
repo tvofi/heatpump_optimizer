@@ -1,0 +1,21 @@
+LOOP ('flat', 'winter_cold', 'valve-storage', 0) bill 118.764->118.764 adj_gain=+0.000 SEK/2d kwh 99.0->99.0 neg solves-calls 0/485 min_room 17.19->17.19 first-plan bill 57.309->57.309 savings 14.166->14.166 tf=1.000
+RESULT gain_negasish_mean=0.0000 SEK/2d
+RESULT gain_negasish_min=0.0000
+RESULT gain_negasish_max=0.0000
+RESULT gain_negasish_drop_best=0.0000
+RESULT gain_neg7h_mean=0.1205 SEK/2d
+RESULT gain_neg7h_min=-0.5710
+RESULT gain_neg7h_max=1.0180
+RESULT gain_neg7h_drop_best=-0.1787
+RESULT gain_neg9h_mean=-0.2247 SEK/2d
+RESULT gain_neg9h_min=-1.1216
+RESULT gain_neg9h_max=0.8944
+RESULT gain_neg9h_drop_best=-0.5977
+RESULT gain_neg12h_mean=0.4885 SEK/2d
+RESULT gain_neg12h_min=0.0000
+RESULT gain_neg12h_max=1.1100
+RESULT gain_neg12h_drop_best=0.2814
+RESULT gain_flat=0.000000
+RESULT thread_factor=1.0000 ratio
+RESULT load1=1.00 load
+RESULT swapins=0 count

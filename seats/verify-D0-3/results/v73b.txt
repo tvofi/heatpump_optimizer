@@ -1,0 +1,49 @@
+CELL {'cell': 'winter_typical/winter_cold', 'real': 52.59761, 'over_exec': 0.0, 'regret': 0.0, 'win': 'executed', 'over_win': 0.0, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.00079}
+CELL {'cell': 'winter_typical/winter_mild', 'real': 19.00538, 'over_exec': 0.0, 'regret': 0.0, 'win': 'executed', 'over_win': 0.0, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.00067}
+CELL {'cell': 'winter_typical/shoulder', 'real': 6.50411, 'over_exec': -1.2, 'regret': 0.00022, 'win': 'greedy', 'over_win': 1.38439, 'over_steps': 1, 'regret_joint': 0.00022, 'win_joint': 'greedy', 'tf': 1.00049}
+CELL {'cell': 'winter_typical/summer_warm', 'real': 4.41892, 'over_exec': -1.21233, 'regret': 0.0, 'win': 'executed', 'over_win': -1.21233, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'winter_typical/summer_cool', 'real': 4.94916, 'over_exec': -1.2, 'regret': 0.0, 'win': 'executed', 'over_win': -1.2, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'winter_extreme/winter_cold', 'real': 72.33965, 'over_exec': 0.0, 'regret': 0.0, 'win': 'executed', 'over_win': 0.0, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'winter_extreme/winter_mild', 'real': 29.16249, 'over_exec': 0.0, 'regret': 0.0, 'win': 'executed', 'over_win': 0.0, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'winter_extreme/shoulder', 'real': 12.93198, 'over_exec': -1.2, 'regret': 0.0, 'win': 'executed', 'over_win': -1.2, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'winter_extreme/summer_warm', 'real': 8.55059, 'over_exec': -1.21233, 'regret': 0.0, 'win': 'executed', 'over_win': -1.21233, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'winter_extreme/summer_cool', 'real': 9.44681, 'over_exec': -1.2, 'regret': 0.0, 'win': 'executed', 'over_win': -1.2, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'winter_narrow/winter_cold', 'real': 82.10465, 'over_exec': 0.0, 'regret': 0.0, 'win': 'executed', 'over_win': 0.0, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'winter_narrow/winter_mild', 'real': 29.9422, 'over_exec': 0.0, 'regret': 0.0, 'win': 'executed', 'over_win': 0.0, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'winter_narrow/shoulder', 'real': 6.90653, 'over_exec': -1.2, 'regret': 0.0, 'win': 'executed', 'over_win': -1.2, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'winter_narrow/summer_warm', 'real': 5.0748, 'over_exec': -1.21233, 'regret': 0.0, 'win': 'executed', 'over_win': -1.21233, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'winter_narrow/summer_cool', 'real': 5.85997, 'over_exec': -1.2, 'regret': 0.0, 'win': 'executed', 'over_win': -1.2, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'winter_moderate/winter_cold', 'real': 62.34092, 'over_exec': 0.0, 'regret': 0.0, 'win': 'executed', 'over_win': 0.0, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'winter_moderate/winter_mild', 'real': 20.11326, 'over_exec': 0.0, 'regret': 0.0, 'win': 'executed', 'over_win': 0.0, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'winter_moderate/shoulder', 'real': 5.83532, 'over_exec': -1.2, 'regret': 0.0, 'win': 'executed', 'over_win': -1.2, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'winter_moderate/summer_warm', 'real': 4.23962, 'over_exec': -1.21233, 'regret': 0.0, 'win': 'executed', 'over_win': -1.21233, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.00001}
+CELL {'cell': 'winter_moderate/summer_cool', 'real': 4.89333, 'over_exec': -1.2, 'regret': 0.0, 'win': 'executed', 'over_win': -1.2, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'summer_typical/winter_cold', 'real': 15.86808, 'over_exec': 0.0, 'regret': 0.28655, 'win': 'greedy', 'over_win': 4.8, 'over_steps': 7, 'regret_joint': 0.0, 'win_joint': 'greedy', 'tf': 1.0}
+CELL {'cell': 'summer_typical/winter_mild', 'real': 6.86305, 'over_exec': 0.0, 'regret': 0.2497, 'win': 'greedy', 'over_win': 1.18541, 'over_steps': 1, 'regret_joint': 0.2497, 'win_joint': 'greedy', 'tf': 1.0}
+CELL {'cell': 'summer_typical/shoulder', 'real': 2.12372, 'over_exec': -0.81967, 'regret': 0.0, 'win': 'executed', 'over_win': -0.81967, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'summer_typical/summer_warm', 'real': 1.2847, 'over_exec': -1.2, 'regret': 0.0, 'win': 'executed', 'over_win': -1.2, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'summer_typical/summer_cool', 'real': 1.50638, 'over_exec': -1.2, 'regret': 0.0, 'win': 'executed', 'over_win': -1.2, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'summer_negative/winter_cold', 'real': 12.69488, 'over_exec': 0.0, 'regret': 0.0, 'win': 'executed', 'over_win': 0.0, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'summer_negative/winter_mild', 'real': -0.27582, 'over_exec': 0.0, 'regret': 0.26626, 'win': 'perturbed', 'over_win': 2.53577, 'over_steps': 1, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'summer_negative/shoulder', 'real': 0.37552, 'over_exec': 0.0, 'regret': 0.0, 'win': 'executed', 'over_win': 0.0, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'summer_negative/summer_warm', 'real': 0.85139, 'over_exec': -2.28533, 'regret': 0.0, 'win': 'executed', 'over_win': -2.28533, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'summer_negative/summer_cool', 'real': 0.59398, 'over_exec': -1.2, 'regret': 0.0, 'win': 'executed', 'over_win': -1.2, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'shoulder/winter_cold', 'real': 44.56705, 'over_exec': 0.0, 'regret': 0.0, 'win': 'executed', 'over_win': 0.0, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'shoulder/winter_mild', 'real': 13.48683, 'over_exec': 0.0, 'regret': 0.0, 'win': 'executed', 'over_win': 0.0, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'shoulder/shoulder', 'real': 4.80451, 'over_exec': -1.59119, 'regret': 0.0, 'win': 'executed', 'over_win': -1.59119, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'shoulder/summer_warm', 'real': 2.71071, 'over_exec': -1.66456, 'regret': 0.0, 'win': 'executed', 'over_win': -1.66456, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'shoulder/summer_cool', 'real': 3.21674, 'over_exec': -1.58914, 'regret': 0.0, 'win': 'executed', 'over_win': -1.58914, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'flat/winter_cold', 'real': 81.98451, 'over_exec': 0.0, 'regret': 0.0, 'win': 'executed', 'over_win': 0.0, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'flat/winter_mild', 'real': 36.34389, 'over_exec': -0.00191, 'regret': 0.0, 'win': 'executed', 'over_win': -0.00191, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'flat/shoulder', 'real': 9.74509, 'over_exec': -1.59119, 'regret': 0.0, 'win': 'executed', 'over_win': -1.59119, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'flat/summer_warm', 'real': 4.737, 'over_exec': -1.66456, 'regret': 0.0, 'win': 'executed', 'over_win': -1.66456, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+CELL {'cell': 'flat/summer_cool', 'real': 4.22767, 'over_exec': -1.2, 'regret': 0.0, 'win': 'executed', 'over_win': -1.2, 'over_steps': 0, 'regret_joint': 0.0, 'win_joint': 'executed', 'tf': 1.0}
+RESULT regret_mean=0.02007 SEK/day over 40 cells max=0.28655 drop_best_mean=0.01324
+RESULT regret_flat_mean=0.00000 SEK/day over 5 cells max=0.00000 drop_best_mean=0.00000
+RESULT regret_joint_mean=0.00625 SEK/day over 40 cells max=0.24970 drop_best_mean=0.00001
+RESULT regret_joint_flat_mean=0.00000 SEK/day over 5 cells max=0.00000 drop_best_mean=0.00000
+RESULT winners_over_pump_limit=4 of 4
+RESULT executed_over_pump_limit=0
+RESULT thread_factor=1.0008 ratio
+RESULT load1=6.35 load
+RESULT swapins=0 count
