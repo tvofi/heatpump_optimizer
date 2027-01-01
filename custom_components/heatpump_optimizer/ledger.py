@@ -916,8 +916,8 @@ def book_metered(
         ledger.add(when, f"reason:{reason}", kwh=kwh, sek=kwh * at_spot)
     bought = energy * (1.0 - share)
     if part.fee is not None and part.fee != 0.0 and bought > 0:
-        # Covered: what is paid over the spot line, as fee and cover vary together.
-        fee_sek = energy * (price - at_spot) if share and part.spot is not None else bought * part.fee
+        fees = tuple((p.hours, cast(float, p.fee), p.surplus) for p in part.pieces)
+        fee_sek = energy * drawn(fees, 0.0, metered.draw_kw)[0]
         ledger.add(when, "grid_fee", kwh=bought, sek=fee_sek)
     if resistive_line:
         ledger.add(when, resistive_line, kwh=resistive_kwh, sek=resistive_kwh * at_spot)
