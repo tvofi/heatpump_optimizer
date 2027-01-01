@@ -599,7 +599,7 @@ def without_swapped(stored: Mapping[str, Any], was: Any, now: Mapping[str, Any])
             kept[head] = {k: v for k, v in kept[head].items() if k != leaf}
         else:
             del kept[head]
-        _LOGGER.warning("Learned %s starts again: its temperature sensor changed", path)
+        _LOGGER.warning("Learned %s starts again: its sensor changed", path)
     return kept
 
 
