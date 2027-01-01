@@ -1,2 +1,3 @@
 1798787020 INIT r12-gate-1b-build-2
 1798787030 HB alive
+1798787356 CKPT main merged, earlier work read, self-tests green but pr_args still running snapshot fa82e9ca3bb7
