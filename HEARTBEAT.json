@@ -1,0 +1,16 @@
+{
+  "seat": "r13-find-D3-s1-neon",
+  "ts": "2027-01-01T11:35:26Z",
+  "model": "gemini-3-flash",
+  "state": "running",
+  "step": "d3_s1_fork_verify (features, probe_features_surface, probe_features_actuation running)",
+  "examined": 2244,
+  "universe": 5658,
+  "last_cell": "features.jsonl:269",
+  "eta": null,
+  "notes_seen": 1,
+  "replies": {
+    "1": "Run is live: 7 shards in DONE.txt; features.py, probe_features_surface.py, and probe_features_actuation.py are actively running (2244 rows in out/*.jsonl). Continuing without restarting."
+  },
+  "question": null
+}
