@@ -176,7 +176,7 @@ def note_price_outage(
     """
     bridged = bool(covering)
     if cycles > 1:
-        _LOGGER.debug("Tibber still failing (%s)", reason)
+        _LOGGER.debug("Prices still failing (%s)", reason)
     elif bridged:
         _LOGGER.warning("%s; planning on the last published prices", reason)
     else:
@@ -193,9 +193,9 @@ def log_price_recovered(cycles: int | None, bridged: bool) -> None:
     if not cycles:
         return
     if bridged:
-        _LOGGER.info("Tibber prices recovered after %d failed cycle(s)", cycles)
+        _LOGGER.info("Prices recovered after %d failed cycle(s)", cycles)
     else:
-        _LOGGER.debug("Tibber prices recovered after %d failed cycle(s)", cycles)
+        _LOGGER.debug("Prices recovered after %d failed cycle(s)", cycles)
 
 
 def sync_combi_store_issue(

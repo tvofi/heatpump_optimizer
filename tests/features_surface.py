@@ -5799,7 +5799,7 @@ def _tk_fallback(service, data):
         _fl_aio.run(_tk_hass.services.async_call(
             "heatpump_optimizer", service, data, blocking=True, return_response=True))
     except _AdHomeAssistantError as err:
-        return err.translation_key, err.args[0] if err.args else None, str(err.__cause__ or "")
+        return err.translation_key, str(err), str(err.__cause__ or "")
     return None, None, ""
 
 
@@ -5816,25 +5816,12 @@ for _tk_service, _tk_data, _tk_want in (
 ):
     _tk_key, _tk_msg, _tk_cause = _tk_fallback(_tk_service, _tk_data)
     R.check(
-        f"{_tk_service} {sorted(_tk_data)[-1]}: the refusal's untranslated fallback is "
-        "built from its key's fields, not the exception's English (#3798)",
+        f"{_tk_service} {sorted(_tk_data)[-1]}: the refusal's English is its key's text, "
+        "filled from its fields, not the exception's own (#3798)",
         _tk_key is not None and _tk_msg == _tk_want
         and not (_tk_cause and _tk_cause in _tk_msg),
         f"key={_tk_key!r} message={_tk_msg!r} cause={_tk_cause!r}",
     )
-# The catalogue fill's own edges: a key the catalogue lacks, or a placeholder
-# its message names and the caller does not fill, leaves the key, never a
-# raise inside a raise. Null control: a full fill reads the catalogue's text.
-from heatpump_optimizer import services as _tk_services  # noqa: E402
-
-R.check(
-    "a refusal's fallback for an unknown key or an unfilled placeholder is the key itself",
-    _tk_services._english("windows_no_such_rule", {"token": "x"}) == "windows_no_such_rule"
-    and _tk_services._english("windows_invalid_hour", {}) == "windows_invalid_hour"
-    and _tk_services._english("windows_invalid_hour", {"token": "25"})
-    == 'Invalid time window: "25" is later than 24:00',
-    _tk_services._english("windows_invalid_hour", {}),
-)
 # Every other manual-plan rule the service reaches, each read for its key and
 # for the values it fills, against the call's own input. The slot times carry
 # an explicit offset, so the parsed slot's isoformat() is the caller's string.

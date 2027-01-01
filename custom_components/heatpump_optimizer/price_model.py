@@ -999,9 +999,12 @@ def prices_from_entity_state(
     )
 
 
-def series_error(state: Any, owner: Any) -> str | None:
-    """The form error for a price series the cycle's reader cannot read, keyed on its failure (#4463)."""
-    parsed = prices_from_entity_state(state, owner=owner)
+def series_error(state: Any, config: Mapping[str, Any], owner: Any, currency: Any = None) -> str | None:
+    """The form error for a price series the cycle's reader cannot read, keyed on its failure (#4463).
+
+    Read as the cycle will read it: with the multiplier and the surcharge ``config`` would store."""
+    cfg = EntryConfig.from_mapping(config)
+    parsed = prices_from_entity_state(state, cfg.price_vat, cfg.price_surcharge, currency, owner=owner)
     return f"price_{parsed.kind}" if isinstance(parsed, PriceFailure) else None
 
 

@@ -4156,7 +4156,7 @@ R.section("R12-SEAM-config-validation: a compressor declared on/off has no frequ
 # A stored control mode only observes there, and what an earlier release wrote
 # is handed back in the next cycle with nobody asked. The null controls are
 # the compressor undeclared and declared modulating.
-from heatpump_optimizer import fault_hold as _oo_fh, freq_control as _oo_fc  # noqa: E402
+from heatpump_optimizer import fault_hold as _oo_fh, freq_control as _oo_fc, setting_rules as _oo_rules  # noqa: E402
 from heatpump_optimizer import number_restore as _oo_nr, off_restore as _oo_or  # noqa: E402
 
 _OO_NUMBER, _OO_CONTROL = {"compressor_freq_entity": "number.freq"}, {"freq_control_mode": "control"}
@@ -4238,7 +4238,7 @@ R.check(
     "the frequency rules answer with a stage and with an empty refusal: nothing to observe, a sensor alone "
     "observes under control, a stood-down controller observes, and an allowed save refuses nothing",
     _oo_modes == ["unconfigured", "unconfigured", "observe", "observe", "control", "observe"]
-    and _oo_fc.mode_errors({**_OO_NUMBER, **_OO_CONTROL}, {}) == {} == _oo_fc.modulation_errors(_OO_OFF, _OO_NUMBER),
+    and _oo_rules.refusals({**_OO_NUMBER, **_OO_CONTROL}, {}) == {} == _oo_rules.refusals(_OO_OFF, _OO_NUMBER),
     repr(_oo_modes),
 )
 

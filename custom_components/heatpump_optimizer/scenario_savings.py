@@ -462,7 +462,7 @@ def _thermostat_weight(
     u_calm: float,
 ) -> float:
     p = thermal_model.params
-    t_target = opt_config.get_comfort_temp(h_local.hour + h_local.minute / 60.0)
+    t_target = opt_config.get_comfort_temp(h_local.hour + h_local.minute / 60.0, h_local)
     cop_h = max(float(thermal_model.compute_cop(t_out)), 1e-3)
     demand_th = max(0.0, u_calm * (t_target - t_out) - p.internal_gains)
     return min(p.max_electrical_power, max(0.0, power_for_heat_kw(p, cop_h, demand_th)))

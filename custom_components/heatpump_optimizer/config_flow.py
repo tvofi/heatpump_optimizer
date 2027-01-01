@@ -186,7 +186,7 @@ def price_entity_error(hass: HomeAssistant, view: Mapping[str, Any], current: Ma
     if not entity_id:
         return "price_entity_required"
     newly = newly_read(CONF_PRICE_ENTITY, view, current, _reads_price_entity)
-    return series_error(hass.states.get(entity_id), hass) if newly else None
+    return series_error(hass.states.get(entity_id), view, hass, figure_currency(hass, price_feed(view))) if newly else None
 
 
 # The first-screen answers that identify the plant an entry describes
@@ -2394,7 +2394,7 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
                 suggested={**given, **dict.fromkeys(fresh, True)}),
             description_placeholders={
                 "proposed": await setup_page.proposals(self.hass, proposed),
-                **comfort_band.combi_store_text("en", {**self._data, **quick_setup.derive(given, self._data)}),
+                **(comfort_band.combi_store_text("en", {**self._data, **quick_setup.derive(given, self._data)}) if errors else {}),
             },
         )
 
