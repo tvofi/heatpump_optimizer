@@ -1,0 +1,133 @@
+no-unit	docs/configuration.md	'Leaving the review form unchanged or clearing proposed fields writes n'	states={}	live={'wind_sensitivity': 0.05}
+no-unit	README.md	'**The pump return and the floor loop return are the same sensor**'	states=True	live=False
+no-unit	docs/configuration.md	'*Set-up check* and *All settings as text* are read-only'	states=True	live=False
+no-unit	docs/dashboard-card.md	'the first plan is still being calculated, for at most one optimization'	states=0.0	live=1800.0
+no-unit	docs/dashboard-card.md	'Press Enter to add a slot"'	states='{lane} lane. Press Enter to add a slot'	live='{lane} lane. Press Enter to add or edit a slot.'
+no-unit	docs/dashboard-card.md	'offered under **More advice, once turned on** instead'	states='More advice, once turned on'	live='More advice'
+no-unit	docs/dashboard-card.md	'only the Simulate, Save and Apply buttons reach Home Assistant'	states=True	live=False
+no-unit	docs/how-it-works.md	'the shipped tank simulation perturbed by one kWh'	states=1.0	live=0.05
+no-unit	docs/how-it-works.md	'The external clamp predicts the tank without draw relief'	states=True	live=False
+no-unit	docs/how-it-works.md	'whole occurrences, weekdays and weekends separately'	states=True	live=False
+no-unit	docs/how-it-works.md	'once a hot top sits over a cold bottom, because that charge is nearly '	states=True	live=False
+no-unit	docs/how-it-works.md	"with a Bayesian weight calibrated by the data's own noise"	states=True	live=False
+no-unit	docs/how-it-works.md	'ease the heating target by 1 °C while the window is open'	states='target'	live='min_temp'
+no-unit	docs/setup.md	'**System overview & setup → Quick setup** is the second page of the fi'	states=2	live=3
+no-unit	dev/audit/harnesses/r10_seat_selftests_mutants.py	'the #201 line carries the whole sha'	states=201	live=3394
+no-unit	dev/audit/harnesses/r12_emitter_rows.py	'its own ``emitter_evidence.EmitterEvidence``'	states='emitter_evidence'	live='emitter_evidence_p1'
+no-unit	dev/audit/harnesses/r12_inherited_selftest_steps.py	'The (conclusion, red step names) of the self-test job'	states=False	live=True
+no-unit	dev/audit/harnesses/r10_gate_stale_jobs/recover.py	'For each attempt whose every stale job was really success'	states=True	live=False
+no-unit	tools/pr/app_comment.sh	"the last arg defaults to the case's own verdict file"	states=True	live=False
+no-unit	tools/pr/app_push.sh	'The stub gh: only the open-pull-request query'	states=True	live=False
+no-unit	tools/pr/outside.py	'each body produced by the writer itself, never copied here'	states=True	live=False
+no-unit	tests/features_actuation.py	"every case's null control is the first row"	states=True	live=False
+no-unit	docs/how-it-works.md	'so the two tanks cost the same per kWh at the same water temperature'	states=0.0	live=1.066
+no-unit	docs/how-it-works.md	'the lower zone starts from the room sensor and is carried forward by t'	states=False	live=True
+no-unit	docs/how-it-works.md	'but only when a buffer tank temperature sensor is configured'	states=False	live=True
+no-unit	docs/how-it-works.md	'the fit degrades to the two-column form and reports no gains figure'	states='identify'	live='identify_slab'
+no-unit	docs/how-it-works.md	'All three detectors'	states=3	live=2
+no-unit	docs/how-it-works.md	'once that is established'	states=0.0	live=0.375
+no-unit	docs/how-it-works.md	'counts realised starts from the power meter'	states='sensor.power'	live='sensor.freq'
+no-unit	docs/how-it-works.md	'A COP is *measured* only where both sides are meters'	states=False	live=True
+no-unit	docs/how-it-works.md	'**The fuse advisor** answers, monthly,'	states=30	live=7
+no-unit	docs/configuration.md	'or toward 35 °C when no return sensor is configured'	states=1	live=4
+no-unit	docs/configuration.md	'return sits at least 5 K below the ceiling'	states=5.0	live=10.0
+no-unit	docs/configuration.md	'a system-identification experiment and unloading the integration all g'	states=True	live=False
+no-unit	docs/configuration.md	'nothing is written to the pump, not even the fallback row'	states=True	live=False
+no-unit	docs/configuration.md	'and the plan uses the rooms only with the setting below'	states=22.0	live=18.0
+no-unit	docs/configuration.md	'Turning it on adds the *Second Heat Source* and *Manual Control* switc'	states='Manual Control'	live='Second Heat Source Manual Control'
+no-unit	docs/configuration.md	'Applied to entity-sourced prices as value × VAT + surcharge'	states=0.0	live=1.0
+no-unit	dev/audit/harnesses/r10_weekday_range_twins.py	'range with its own wrap'	states=True	live=False
+no-unit	dev/audit/harnesses/r11_advisor_measures.py	"beside the estimate's two ends at the loop's first solve"	states=True	live=False
+no-unit	dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py	'(time, reading, heating, true_offset_k)'	states=4	live=3
+no-unit	docs/how-it-works.md	'`ThermalModel._zone_loss`'	states=True	live=False
+no-unit	README.md	'Eight more exist only while their feature is configured'	states=8	live=9
+no-unit	README.md	'is capped at a few writes a day'	states=True	live=False
+no-unit	tools/pr/preflight.sh	'its `Before step 1:` line'	states=True	live=False
+no-unit	tools/pr/ci_predict.py	'the 2.3 s the four drivers take'	states=4	live=6
+no-unit	tools/pr/ci_predict.py	"but the `agreement` arm's and `GRADER_EXEMPT`'s"	states=True	live=False
+no-unit	tools/pr/codeql_scope.py	"a leg skips only when EVERY changed file has a suffix on that leg's IN"	states='analyze'	live='skip'
+no-unit	tools/pr/codeql_scope.py	"`.github/workflows/codeql.yml`'s `scope` job runs it"	states=True	live=False
+no-unit	tools/pr/lang_subsets.py	'Exit 0 always (advisory)'	states=0	live=2
+no-unit	tools/pr/prepr.sh	'`preflight.sh ... || true`, so the check binds nowhere'	states=True	live=False
+no-unit	tools/pr/prepr.sh	'It runs after 7b because it reads the remote head ref 7b derives'	states=True	live=False
+no-unit	tests/features_actuation.py	'Minute 17 is 14:17'	states='14:17'	live='06:17'
+no-unit	tests/features_actuation.py	'a warm heating pass 5 K colder than the top'	states=5.0	live=2.0
+no-unit	docs/img/card/make_card_figures.mjs	'so the generator needs no closure entry'	states=True	live=False
+no-unit	dev/audit/harnesses/r12_capacity_envelope_solve.py	'dev/audit/rounds/round12/D2/m2_capacity_solve.py'	states=False	live=True
+no-unit	dev/audit/harnesses/ux10_flow_into_model.py	'Function ``_single_zone_rates`` puts'	states=True	live=False
+no-unit	dev/audit/harnesses/ux10_flow_into_model.py	'prints one SCALE line per variant'	states=1	live=12
+no-unit	dev/audit/harnesses/r12_circulation_tank_stop.py	'``off`` (stands all day)'	states=True	live=False
+no-unit	dev/audit/harnesses/r10_dhw_start_hysteresis.py	'and judges raw set-point'	states=True	live=False
+no-unit	dev/audit/harnesses/r10_dhw_charge_settle_p90.py	'Draw 5 min after the last heated sample.'	states=5	live=10
+no-unit	dev/audit/harnesses/r10_ci_layout_u5/unitcheck.py	'Then three plants'	states=3	live=4
+no-unit	dev/audit/harnesses/r10_ci_layout_u4/unitcheck.sh	'the caller passes no `with:`'	states=False	live=True
+no-unit	dev/audit/harnesses/r10_cop_gate_vent.py	'Four arms, all through'	states=4	live=7
+no-unit	dev/audit/harnesses/r10_cop_partload.py	'Four parts:'	states=4	live=3
+no-unit	dev/audit/harnesses/r10_cop_partload_equiv.py	'every RESULT count above must read 0'	states=True	live=False
+no-unit	dev/audit/harnesses/r10_plan_page_mutants.py	'and every one for M0'	states=True	live=False
+no-unit	dev/audit/harnesses/r12_direct_slab_curve.py	'refuses the row, but for an entity'	states=True	live=False
+no-unit	dev/audit/harnesses/r10_pusher_reap_launch_mutants.sh	'exact-once, or exit 3'	states=True	live=False
+no-unit	dev/audit/harnesses/r10_tick_owed_level.py	'followed by four event lines'	states=4	live=5
+no-unit	dev/audit/harnesses/r10_train_raise_hold_mutants.sh	'runs both self-tests'	states=0	live=2
+no-unit	dev/audit/harnesses/r10_vent_probe_companion.py	"side=-1)`` -- the primitive's default"	states=-1	live=1
+no-unit	dev/audit/harnesses/r10_two_zone_hhl_inert.py	'only when every two_zone_* line is 0'	states=True	live=False
+no-unit	dev/audit/harnesses/r10_carry_sink_barrier.py	"count under that live owner's stage"	states=True	live=False
+no-unit	dev/audit/harnesses/r10_channel_running_rule.py	'on a payload carrying only ``dhw_schedule``'	states=1	live=2
+no-unit	dev/audit/harnesses/h8_single_scenario.py	'is run three times over its own'	states=3	live=4
+no-unit	dev/audit/harnesses/host_zone_features.py	'when a zone other than UTC reads it red'	states=True	live=False
+no-unit	dev/audit/harnesses/hotfile_conflicts.py	'refuses (exit 2)'	states=2	live=1
+no-unit	dev/audit/harnesses/lane_reads_delivery.py	'under one `strace -f -y`'	states=True	live=False
+no-unit	dev/audit/harnesses/r10_roster_sync_base.py	'The fixture is built twice'	states=2	live=3
+no-unit	dev/audit/harnesses/r10_sav_baseline_mutants.py	'Three mutants are retired'	states=3	live=2
+no-unit	dev/audit/harnesses/r11_nightly_gate_replay.py	'against five lanes a night'	states=5	live=6
+no-unit	dev/audit/harnesses/r11_owner_criteria.py	'one met and one unmet plant per criteria file'	states=1	live=2
+no-unit	dev/audit/harnesses/r11_owner_flow_meter_house.py	'and PC +30.00 (as scale 1.30)'	states=30.0	live=0.0
+no-unit	dev/audit/harnesses/r11_owner_scenario_savings.py	'Analytical `flat` and `scaled`'	states=True	live=False
+no-unit	dev/audit/harnesses/r11_owner_wood_cost_saving.py	'Three arms, each printing'	states=3	live=4
+no-unit	dev/audit/harnesses/merge_collision_names.py	'Exit 0 always'	states=0	live=2
+no-unit	dev/audit/harnesses/prepr_slot_nested.py	'no slot, no label (:4192)'	states=True	live=False
+no-unit	dev/audit/harnesses/r10_advisor_steady_bracket.py	'The last line times ``reference_day``'	states=True	live=False
+no-unit	dev/audit/harnesses/mode_legs.py	'redraws the hot water of the step being served and the next one'	states=1	live=2
+no-unit	dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py	'every two-zone figure re-solved with the BLAS'	states=True	live=False
+no-unit	dev/audit/harnesses/r12_slow_device_cycles.py	'Not one line of ThermalModel is in the plant.'	states=0	live=1
+no-unit	dev/audit/harnesses/r12_simplify_p09.py	'(30..120, multiple of 15)'	states=30	live=10
+no-unit	dev/audit/harnesses/room_lift_solve.py	'B and C at theirs'	states=0.0	live=4.399999999999999
+no-unit	dev/audit/harnesses/sav_reasons_booking.py	'it always exits 0'	states=0	live=1
+no-unit	dev/audit/harnesses/vendor_text_census.py	'prints `thermia 1`'	states='thermia'	live='Thermia'
+no-unit	dev/audit/harnesses/r10_gh_read_retry_mutants.py	'-> n-1 (when >= 0)'	states=True	live=False
+no-unit	dev/audit/harnesses/r10_gh_read_retry_mutants.py	'Each mutant runs `bash tools/pr/app_approve.sh --self-test`'	states=True	live=False
+no-unit	dev/audit/harnesses/r10_i1_sweep_guards.py	"get_current_action's twelve sites"	states=12	live=7
+no-unit	dev/audit/harnesses/r10_mandate_guard_instances.py	'`gh_comment.py post --dry-run` for #201'	states=201	live=3394
+no-unit	README.md	'one field the config flow will not proceed without'	states=0	live=1
+no-unit	docs/architecture.md	'Each is reached through a Home Assistant entity or service, never impo'	states=0	live=2
+no-unit	docs/configuration.md	'and if nothing is found, nothing is written at all'	states=False	live=True
+no-unit	docs/configuration.md	'On an on/off compressor whose minimum power is above that ceiling the '	states=True	live=False
+no-unit	docs/configuration.md	'On every layout the heat pump also feeds the hot water tank directly'	states=0	live=1
+no-unit	docs/setup.md	'clear what does not, and the wizard continues to the menu'	states=False	live=True
+no-unit	docs/setup.md	'Nothing is written, and the flow continues to the menu'	states=False	live=True
+no-unit	docs/dashboard-card.md	'pressed pill reads *Starting…* until'	states=True	live=False
+no-unit	docs/dashboard-card.md	"zooming out stops at the plan's real extent rather than at the configu"	states=0	live=1
+no-unit	docs/dashboard-card.md	'A hot water, quiet-hours or wood change sent together with a comfort c'	states=0	live=1
+no-unit	docs/dashboard-card.md	'**More advice, once turned on** offers the price'	states='More advice, once turned on'	live='More advice'
+no-unit	docs/dashboard-card.md	'the card computes no figure of its own'	states=0	live=1
+no-unit	docs/dashboard-card.md	'Everything clickable is a real button:'	states=0	live=4
+no-unit	docs/dashboard-card.md	'The id you configured, if that entity exists'	states=0	live=1
+no-unit	docs/how-it-works.md	'inside a window undoes nothing'	states=False	live=True
+no-unit	docs/how-it-works.md	'decides only whether a COP counts as measured, not what the learners t'	states='same basis'	live='measured_heat / metered'
+no-unit	docs/how-it-works.md	'Cost accounting against a real meter rather than integrated power'	states=True	live=False
+no-unit	docs/how-it-works.md	'runs a small deliberate heating step and fits the first-order response'	states='identify'	live='identify_slab'
+no-unit	docs/how-it-works.md	'Observed tank temperature drops per frame | Weekday/weekend split;'	states=True	live=False
+no-unit	docs/how-it-works.md	'Everything below is built on those codes'	states=True	live=False
+no-unit	dev/audit/harnesses/r10_seat_selftests_mutants.py	"-1 skips the read-back's second half, -2 its first"	states=True	live=False
+no-unit	dev/audit/harnesses/r10_product_page.mjs	'What layout gives every element but the progress line'	states=0	live=1
+no-unit	docs/how-it-works.md	'an unavailable entity, an unrecognised mode and a reading past its age'	states=None	live='pump_cooling'
+no-unit	tools/pr/cancel_superseded.py	'sweep, pinned arm by arm (each names the mutant it kills)'	states=True	live=False
+no-unit	tools/pr/prepr.sh	'no step from 3 to 3h runs a program in the foreground'	states=0	live=3
+no-unit	docs/how-it-works.md	'and no lower bound tighter than'	states=0	live=1
+RESULT rows=126 claims
+RESULT contradicted=0 units
+RESULT files=0 files
+RESULT thread_factor=1.00
+RESULT load1=1.28
+RESULT swapins=0
+rc=0

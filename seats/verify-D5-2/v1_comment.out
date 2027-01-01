@@ -1,0 +1,7 @@
+RESULT units=4222 units
+RESULT dead_path=11 units
+RESULT dead_symbol=23 units
+RESULT long=569 units
+RESULT thread_factor=1.00
+RESULT load1=2.69
+RESULT swapins=0

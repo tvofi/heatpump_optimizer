@@ -1,0 +1,182 @@
+LEDGER ledger_m3.tsv rows 14081 true 3755
+[m3-1] docs/configuration.md#5d142102b5:437
+   TEXT | Thermal model (expert) | Under **Thermal model & zones (expert)**.
+   SAID anchors.py | live in custom_components/heatpump_optimizer/config_flow.py: _P("thermal_model", "Thermal model (expert)", _THERMAL),
+[m3-2] docs/configuration.md#65e4d56cee:622
+   TEXT A `climate` is read and written for its set-point only ([A mode select you built yourself](#a-mode-select-you-built-yourself)). |
+   SAID comment_check.py; read beside the code | 1 named anchors resolve; no contradiction read
+[m3-3] docs/dashboard-card.md#3dcf37ce94:938
+   TEXT The overlay is a native `<dialog>` opened with `showModal()`, so the browser traps focus and closes it on Escape.
+   SAID comment_check.py; read beside the code | 1 named anchors resolve; no contradiction read
+[m3-4] docs/setup.md#ed7a8d7b72:296
+   TEXT | `heat_pump_return_temp_entity` | Return water temperature. |
+   SAID comment_check.py; read beside the code | 1 named anchors resolve; no contradiction read
+[m3-5] docs/dashboard-card.md#511ba00c3e:921
+   TEXT The flow dashes stand still while the card is scrolled out of sight, and always when your system asks for reduced motion.
+   SAID anchors.py | live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: :host([data-offscreen]) .pv-dots { animation: none; }
+[m3-6] docs/how-it-works.md#026cccb547:790
+   TEXT Pick the location on the map in the configurator; no API key or account is needed.
+   SAID anchors.py | live in custom_components/heatpump_optimizer/config_flow.py: return selector.LocationSelector(selector.LocationSelectorConfig(radius=False))
+[m3-7] docs/how-it-works.md#be0fb8c3a5:1425
+   TEXT It then commands up to five levels, half an hour each, across the configured power range.
+   SAID anchors.py | live in custom_components/heatpump_optimizer/sysid.py: SWEEP_FRACTIONS = (0.0, 0.5, 0.25, 1.0, 0.75)
+[m3-8] docs/setup.md#822d852a8e:148
+   TEXT The next page asks for the one field the chosen source needs, and it is required there:
+   SAID anchors.py | live in custom_components/heatpump_optimizer/config_flow.py: fields: dict[Any, Any] = {vol.Required(own): _prefill_row(own).widget}
+[m3-9] docs/automations.md#4f00a58d19:159
+   TEXT | `heatpump_optimizer_plan_stale` | the plan is older than three solve cycles (at least 90 minutes) | `entry_id`, `age_minutes` |
+   SAID comment_check.py; read beside the code | 4 named anchors resolve; no contradiction read
+[m3-10] docs/dashboard-card.md#9c572eaa5c:720
+   TEXT A healthy input says how long ago it reported.
+   SAID anchors.py | live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: rows.push(row(key, entityOf(key), "ok", [L("health.ago", { age: fmtMinutes(Number(age)) })], L("health.fresh")));
+[m3-11] docs/configuration.md#3a6ecb6cd7:269
+   TEXT | Slab-to-room heat transfer | 0.8 kW/°C | 0.02–5.0 | How fast that store gives its heat to the room.
+   SAID comment_check.py; read beside the code | 3 named anchors resolve; no contradiction read
+[m3-12] docs/dashboard-card.md#4378cbe201:816
+   TEXT A missing buffer appears as a dashed header captioned "no buffer configured", and two tanks show top and bottom joining pipes only when set.
+   SAID anchors.py | live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: return part.presence === "absent" ? L("process.no_buffer") : "";
+[m3-13] docs/CONTRIBUTING.md#c34315780e:3
+   TEXT Pull requests in this repository are normally written, reviewed and merged by the project's own tooling.
+   SAID anchors.py | live in tools/pr/app_approve.sh: VERDICT_AUTHORS="hpo-approver[bot]"
+[m3-14] docs/how-it-works.md#f1a1390cf1:1653
+   TEXT - consecutive plans do not contradict each other (mean first-step swing under half the pump's rated power);
+   SAID anchors.py | live in tests/rolling.py: float(np.mean(swings)) < p_max * 0.5,
+[m3-15] docs/configuration.md#83c8914ab6:234
+   TEXT | Heated floor area | 140 m² | 20–1000 | Everything is scaled by this, so it is the number worth getting closest to right. |
+   SAID comment_check.py; read beside the code | 3 named anchors resolve; no contradiction read
+[m3-16] docs/dashboard-card.md#eedafd70e9:644
+   TEXT Figures average the last 30 days so one unusual day moves them by a thirtieth.
+   SAID comment_check.py; read beside the code | 1 named anchors resolve; no contradiction read
+[m3-17] docs/heat-curve.md#479c8bea8c:261
+   TEXT If it still does not land, a warning is logged and that value is sent again only every 6 hours (on the wall clock across restarts) until the target changes or the reading matches.
+   SAID anchors.py | live in custom_components/heatpump_optimizer/heat_curve.py: if latched and _age_s(state, now) < NOT_HELD_RETRY_S:
+[m3-18] docs/automations.md#d7682f7183:189
+   TEXT - [Economy mode through the evening price peak](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/economy_mode_on_price_peak.yaml) — from the second example above.
+   SAID comment_check.py; read beside the code | 2 named anchors resolve; no contradiction read
+[m3-19] README.md#4c03507a03:1038
+   TEXT The optimizer stops changing its mode and set-points and does not switch it off until the alarm clears, when the notice clears itself.
+   SAID anchors.py | live in custom_components/heatpump_optimizer/fault_hold.py: "%s has reported a fault since %s: the optimizer stops actuating the pump "
+[m3-20] README.md#16ef0ca10b:665
+   TEXT Needs Pump duty control set to Control, a flow or return set-point and a power meter, and the same option as the step test.
+   SAID anchors.py | live in custom_components/heatpump_optimizer/sysid.py: probe = draw if ceiling_probe_install(config) else None
+[m3-21] docs/configuration.md#ef294d5344:2001
+   TEXT Setting a time while the override is off stores it without turning away on.
+   SAID anchors.py | live in custom_components/heatpump_optimizer/coordinator.py: on = active if active is not None else self._away_state.override_active
+[m3-22] docs/how-it-works.md#c987dac5c2:1394
+   TEXT **Experiments and the update interval.** While an experiment settles, steps or relaxes, the plan is recalculated every 30 minutes (15 where *Recalculate every* is 15 to 25 minutes, 10 at 10), so its half-hour levels are half an hour at any setting.
+   SAID comment_check.py; read beside the code | 4 named anchors resolve; no contradiction read
+[m3-23] docs/configuration.md#50cf5ebbfa:161
+   TEXT | Heat pump device | none | The pump's device.
+   SAID anchors.py | live in custom_components/heatpump_optimizer/config_flow.py: _PREFILL_DEVICE: Final = "prefill_device"
+[m3-24] docs/how-it-works.md#fb66082149:100
+   TEXT - **One co-optimization pass.** Once the space profile is known, hot water is re-planned against it — but the second plan is adopted *only if it scores strictly better on the same objective*.
+   SAID anchors.py | live in custom_components/heatpump_optimizer/optimizer.py: if not _failed(candidate_status) and _hot_water_better(
+[m3-25] docs/configuration.md#2141e812b4:640
+   TEXT 0 trusts them at face value. |
+   SAID anchors.py | live in custom_components/heatpump_optimizer/optimizer.py: if price_sigma is not None and self.config.price_risk_lambda > 0.0:
+[m3-26] README.md#149b3eef4f:314
+   TEXT > on an older Home Assistant is not offered updates through the Marketplace or
+   SAID anchors.py | live in hacs.json: "homeassistant": "2025.6.0",
+[m3-27] docs/configuration.md#e2cfd86c3c:1420
+   TEXT A stored source can learn two of its own numbers when you leave them empty: the surface heat-release coefficient, on a slot with a surface sensor and no firing sensor, from the part of the house's temperature error that rises and falls with the surface excess (about a week of daily firings settles it); and the decay time constant, on a slot with both a surface sensor and a firing sensor, from how fast the surface cools while the flag is off.
+   SAID anchors.py | live in custom_components/heatpump_optimizer/room_source.py: coeff = _clamp(coeff + COEFF_ALPHA * ((mxz - mx * mz) / var - coeff), COEFF_RANGE_KW_PER_K)
+[m3-28] README.md#8bfaad1e43:1026
+   TEXT - **The hot water sensor reads far under your minimum** — the tank probe stays well below your hot-water minimum during demand hours; check the tank sensor assignment on *Set-up check*.
+   SAID anchors.py | live in custom_components/heatpump_optimizer/setup_check.py: e.tank_kept, lambda m: m < -TANK_BELOW_MIN_K)
+[m3-29] docs/how-it-works.md#102e2e967e:1279
+   TEXT A sample only counts if the pump is genuinely running: the draw and the plan's ask must both reach 80 % of the configured minimum power (with no minimum configured, 30 % of the maximum), and never less than 0.2 kW, because below that the reading is mostly auxiliaries.
+   SAID comment_check.py; read beside the code | 3 named anchors resolve; no contradiction read
+[m3-30] docs/dashboard-card.md#186f0b48f9:927
+   TEXT Until the integration has published a description of your system, the card says so and names the sensor it is waiting for.
+   SAID anchors.py | live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: const why = [undefined, "unavailable", "unknown"].includes(this._sensorState())
+LEDGER ledger_m4.tsv rows 4222 true 3595
+[m4-1] dev/audit/harnesses/r10_seat_selftests_mutants.py#7a4d32d410:435
+   TEXT # r10-ci-layout-p2-u9a (B3): the stamp reads the push gate; Tests is the pre-umbrella fallback only.
+   SAID anchors.py | live in dev/audit/harnesses/r10_seat_selftests_mutants.py: ("stamp-1", "tools/release/stamp.py", "    if not ci:\n        return None\n", "    return None\n"),
+[m4-2] dev/audit/harnesses/r10_tick_drivers.py#9761722788:2
+   TEXT The round drivers against round 10's own replies (R10-TICK e, g, h; #2265). Written by the R10-TICK-DRIVERS fixer. It drives `--tree`'s `.claude/workflows/audit-find.js` and `audit-verify.js` in node with every agent() stubbed, the way tools/policy/check-wave-script.mjs does, and feeds the stubs round 10's real box reports: `dev/audit/rounds/round10/reports-B<n>.json` of `--evidence` (a checkout carrying them; main since the round-10 register). form_gap box findings finding.schema.json rejects (jsonschema, draft-07) that the finder's return schema, the one the driver hands the runtime, accepts: what reaches intake to be rejected on form rather than being refused at return (g); form_file_rej the first term alone: box findings the file rejects; gather_max_kb the largest single gather reply a `from: "intake"` run asks for, in KiB of JSON: one reply for every box, or one per box (e); gather_missing seats intake reads as not reported once the replies are read; text_read findings reaching the judge when the register read returns them as one JSON string (h); -1 when the driver throws; text_gather gather_missing when every box reply is JSON text (e, h). Perturbation (`--perturb`): drop the expected_direction enum from the finder's return schema before measuring, as a hand-kept copy would; form_gap rises at a head that derives the schema. Null control: the findings both schemas accept are counted the same way (`form_both_ok`), and the file's own verdict (`form_file_rej`) does not depend on the tree. python3 dev/audit/harnesses/r10_tick_drivers.py --tree <worktree> [--evidence <repo>] [--perturb]
+   SAID comment_check.py; read beside the code | 19 named anchors resolve; no contradiction read
+[m4-3] tools/pr/ci_predict.py#867574c4b1:2733
+   TEXT `under_scoped` and `inert_siblings` over a throwaway repository: an INERT module newly imported, by bare name from its own directory, by a file a closure executes is UNDER-SCOPED INERT. The cases are #3345's `import topic_grammar` from roster_sync.py, loaded in process by tests/entities.py, and the `from m import n` and `from d import m` spellings. Such a module is never an `--apply-inert` pair, under either arm (fail-before: unresolved, the sibling arm read it INERT READS). A new INERT sibling nothing imports stays INERT READS and paired (null control), as does a non-INERT target's UNDER-SCOPED (the arm's prior shape).
+   SAID comment_check.py; read beside the code | 9 named anchors resolve; no contradiction read
+[m4-4] tools/pr/ci_predict.py#ddab8fb19d:2380
+   TEXT Per class, the tracked files its enumerator opens, and the package it lacked, if any.
+   SAID anchors.py | live in tools/pr/ci_predict.py: return {ln[len(f"{root}/"):] for ln in seen if ln.startswith(f"{root}/")} & tracked, _missing_dep(out)
+[m4-5] tools/pr/prepr.sh#18d456726a:2425
+   TEXT # A missing matcher, `""` and `"*"` are Claude Code's own "match every tool" # spellings, not a pattern to compile -- `"*"` alone threw out of `RegExp` # and read as MATCHER BLIND on a group that in fact fires on every edit # (Cloud reviewer 2, PR #1692). Each fixture below is otherwise a complete, # correctly-wired settings file, so a regression here shows up as this # loop's REFUSE, not as the bad-matcher.json loop's silence. # The output is kept, and printed when a row fails: this row failed once # in five serial runs on a loaded box (R9-RCA-prepr-tmp) and did not # reproduce in 18 more, and a discarded output left nothing to read.
+   SAID comment_check.py; read beside the code | 2 named anchors resolve; no contradiction read
+[m4-6] tools/pr/prepr.sh#a608db8bc6:5336
+   TEXT # --- 3f7. no host path in an added line, no unregistered push site: the # `ref_privacy --check` `instrument-self-tests` runs (`privacy_line` above).
+   SAID comment_check.py; read beside the code | 3 named anchors resolve; no contradiction read
+[m4-7] dev/audit/harnesses/r10_plan_issues_chart_mutants.py#4f280a3fa9:2
+   TEXT R10-PLAN-ISSUES-CHART: each behaviour the issues chart's self-test pins dies alone. Each mutant is one exact one-occurrence replacement in tools/audit/seat/plan_page.py. The driver applies one, runs `plan_page.py --self-test`, restores the file byte for byte, and refuses to start on a file with uncommitted edits. One line per mutant: RESULT mutant=<name> rc=<rc> fails=<n> verdict=killed|SURVIVED|CRASHED then the FAIL lines. A mutant that kills only by crashing (no FAIL line) is CRASHED, not killed. Null control: M0, nothing replaced, must print rc=0 fails=0; a replacement whose text is not found exactly once aborts. python3 dev/audit/harnesses/r10_plan_issues_chart_mutants.py [NAME ...]
+   SAID comment_check.py; read beside the code | 5 named anchors resolve; no contradiction read
+[m4-8] tools/pr/approve_held_runs.sh#7749fd5c38:3
+   TEXT # Approve the workflow runs GitHub is holding `action_required` on a branch. # # tools/pr/approve_held_runs.sh [--dry-run] <owner/repo> [branch] # tools/pr/approve_held_runs.sh --self-test # # WHY THIS EXISTS. Since the seats hand their branches to the orchestrator, # who pushes as the `hpo-author` App (tools/pr/app_push.sh), the # `pull_request` workflows of that push are created by the pusher -- and a # workflow run created from GITHUB_TOKEN side a push lands held: GitHub marks # it `action_required` and waits for a maintainer's approval before it runs. # Measured tonight on PR #1276: run 35500365827 (`Tests`) sat action_required # beside green workflow_dispatch equivalents of the same workflows, and its # held check shadowed the dispatched one in the merge box. This tool lists # exactly those held runs on one branch and approves each through # POST /actions/runs/<id>/approve, then reads the branch back. # # IT REFUSES, AND APPROVES NOTHING, UNLESS ALL OF THESE HOLD: # - the repo argument is owner/repo shaped, and an explicit branch argument # is a plain ref name (both checked before any subprocess runs); # - `gh` is on PATH and authenticated (`gh auth status` fails closed); # - with no branch argument, the checked-out branch of the current git # directory has exactly the open pull request this tool reads: its head # ref becomes the branch, so a local checkout name is normalised to the # pull request's own head ref. No open pull request refuses; # - the held-run listing answers with JSON a parser can read -- a failed # call or prose refuses before anything is approved (push.sh's # "no answer, no push", one action over). # # WHAT IT DOES AFTER THOSE PASS: lists the branch's workflow runs with # status/conclusion action_required, re-verifying each run's own status in # the parsed listing (the query filters; the read verifies -- a run the # server returns in another state is reported and skipped, never approved); # POSTs /actions/runs/<id>/approve for each held run; then re-lists and # reports approved / still-held / failed with run ids and URLs. Approval is # not synchronous on GitHub's side, so a run still reading action_required # on the re-list is reported still-held and re-running the tool is the # retry; the exit code is 0 only when every targeted run approved. # # THE SECRETS, AND THEIR ABSENCE. This tool mints and holds no credential: # every call rides `gh` as whatever GH_TOKEN the caller set, so a token # never sits on this script's argv, in its files, or in its output, and # there is nothing to revoke or clean up on exit. # # --dry-run lists what would be approved and touches nothing.
+   SAID comment_check.py; read beside the code | 13 named anchors resolve; no contradiction read
+[m4-9] dev/audit/harnesses/r10_row_head_carry.py#e39a38b58c:2
+   TEXT Would carrying a row-only head's CI results save CI? (R10-FLY-ROW-HEAD-CARRY, arm a) python3 dev/audit/harnesses/r10_row_head_carry.py --since 2026-10-28 --limit 40 \ [--cache pairs.jsonl] python3 dev/audit/harnesses/r10_row_head_carry.py --self-test The carry arm proposed: when a PR's new head R differs from its first parent P by exactly `dev/programme/delivery/<N>.md` (open_pr.sh's second push), keep P's ci.yml run instead of cancelling it. It then lets R skip the four code units (tests, codeql, hassfest, validate) and reuse P's. GitHub cancels a run, never a part of one, so keeping P keeps ALL of P's run. THE RULES. - Row-only: `git diff --name-only R^1 R` is exactly `[dev/programme/delivery/<N>.md]` for the PR's own N (`classify`). The window is every first-parent "Merge pull request #N" commit on origin/main since --since; a PR's commits are `M^1..M^2`. The newest --limit row-only pairs are read from the API. - Job-seconds: per ci.yml run at a head, latest attempt, the sum over jobs of `completed_at - started_at`, grouped by the job name's unit (text before ` / `). Job-seconds, not billed minutes. - Per pair, from the CODE runs (display_title `CI code ...`): gain = P's job-seconds already spent in the four units (today wasted by the cancel, under the carry kept and reused). Variable loss is R's code-run job-seconds outside the four units (what P's kept run would also spend: prelude, governance, body units, gate) minus what P already spent outside them. Metric net = gain - loss, summed over the pairs (`net`). Negative: the carry costs CI. - gap = R's first code run created minus P's (s): the lead time a carry could save. NULL CONTROL (`--self-test`, offline). The classifier reads a row-only head as row-only and refuses each other shape the brief named (the row plus a CLAUDE.md byte, another PR's row, a new unclassified .md). `net` reads negative on a pair whose P was cancelled at once and POSITIVE on the same pair had P run to completion (P's spend equal to R's). Had the premise "P is cancelled early" been false, the harness would have said the carry pays.
+   SAID comment_check.py; read beside the code | 19 named anchors resolve; no contradiction read
+[m4-10] tools/pr/cancel_superseded.py#203be628ea:875
+   TEXT # null control: a non-409 failure (rc 1, HTTP 500) is retried
+   SAID comment_check.py; read beside the code | 2 named anchors resolve; no contradiction read
+[m4-11] dev/audit/harnesses/r10_gate_stale_jobs/harness.py#e889dafb0d:2
+   TEXT Finder's harness for the stale jobs listing: gate.judge over a world whose listing catches up at a set time. Command python3 -I harness.py [tree with tools/ci, default this checkout] prints one line per shape, then the mismatch count; rc 1 on any mismatch. Shapes carry the measured lower-bound lags of the runs they name.
+   SAID comment_check.py; read beside the code | 1 named anchors resolve; no contradiction read
+[m4-12] tools/pr/push.sh#80c130549b:173
+   TEXT # SETS THE SHA AND LEAVES THE SECTION ALONE. It replaced the WHOLE `## Head` # section until #715 round twelve, on the reading that a section naming two SHAs # has no single token to substitute. That reading cost the record: `## Head` in # this programme carries the round-by-round history beside the SHA, and the # section's every line but the declaration went with it -- so a push through # this script deleted the provenance the script exists to protect. It was never what the contract asked for either: # `policy_lint --pr-body --head` tests the section with `includes`, a substring, # so naming the SHA is sufficient and the prose may stay. # # WHAT IS SUBSTITUTED IS THE DECLARATION LINE, not every hex token in the # section. A declaration line is one whose whole content, backticks and space # stripped, is a single 7-40 hex token -- the shape every body in this programme # writes, and the shape `head_section_sha` already reads. Prose that CITES a # commit is a different thing and is left standing, which is the whole point. # When the section declares no SHA at all the declaration is inserted under the # heading instead, because there is then nothing to substitute. # # THE RESIDUAL IS WARNED, NOT REFUSED. If the prose also cites the superseded # SHA it survives the substitution, and the contract check -- a substring -- # would then still be satisfied at that old head. Refusing there would refuse # the prescribed order on a body that is doing nothing wrong, and this file's # own `approval_prefix_agrees` already settles that trade: a check that blocks # the legitimate path is one a seat routes around. So it states the invariant on # stderr and leaves the seat to act on it. # # Refused when the heading is absent -- a body with no `## Head` is # `missing-section`, which the contract check refuses with a better message than # this could -- and when the section holds a code fence, because this reader # does not track fences and `policy_lint`'s does.
+   SAID comment_check.py; read beside the code | 7 named anchors resolve; no contradiction read
+[m4-13] dev/audit/harnesses/r10_review_strength_mutants.py#888e5323ce:256
+   TEXT ids of the nodes that are human text: help, refusal messages, docstrings.
+   SAID anchors.py | live in dev/audit/harnesses/r10_review_strength_mutants.py: if _call_name(node) in TEXT_CALLS:
+[m4-14] tools/pr/app_push.sh#e053323b5f:606
+   TEXT # Under gh_read's git retry (git_transient only: a 5xx, a reset, a timeout; a # rejection answers at once), as remerge_main.sh's fetches are. # The push carries the covering receipt ref when origin lacks it (prepr_receipt.py push: atomic, # and a refused receipt is re-pushed without it, so it costs the receipt, never the branch).
+   SAID comment_check.py; read beside the code | 6 named anchors resolve; no contradiction read
+[m4-15] tools/pr/merge_main_bot.py#75e9a59d9c:293
+   TEXT The merge verdict pull request <n> holds AT <head>, as the train reads it (`merge_train.py posted-verdict`, the queue's own admission read): `comment <id>` when it is a merge verdict naming <head>; "" when there is none, or it names an older head (that verdict is already lost, and the head merges as before); None when the read failed (fail closed).
+   SAID comment_check.py; read beside the code | 3 named anchors resolve; no contradiction read
+[m4-16] dev/audit/harnesses/r10_plan_page_mutants.py#f0d9d88408:110
+   TEXT # R10-ORCH-PLANPAGE: the scratch generator's five defects (orch-machinery # DESIGN.md S8, 6.7), each mutant restoring its pre-fix shape.
+   SAID comment_check.py; read beside the code | 1 named anchors resolve; no contradiction read
+[m4-17] dev/audit/harnesses/r10_family_replay.mjs#86e7e2ddfa:1
+   TEXT // R10-POLICY-LINT-FAMILY (#2410): what does policy_lint.mjs's family arm file // over a recorded window, and on which distinct pull requests? // // node dev/audit/harnesses/r10_family_replay.mjs [<repo root>] // // Replays dev/audit/rca/harness-friction/verdict_first_lines.tsv -- every // `Fix review:` first line of every merged pull request in v7.0.0..df6ca4bc, // fetched for #2561 -- through the `statsFindings` of the policy_lint.mjs under // <repo root> (default: this tree). Thus the same recorded input is read by the // base's fold and the head's. No API read. Metric, one line each: // RESULT line=<key> kind=<kind> count=<n> -- every would-open line of the // mutation family and its members // // PRS <key> <pr,...> -- the distinct-PR list per member // word: the null control a count // is checked against // // CLAUSE <text> -- the family line's own account // of what it counted // The tsv's bodies are first lines; statsFindings reads a verdict's first line // only, so nothing it keys on is missing.
+   SAID comment_check.py; read beside the code | 7 named anchors resolve; no contradiction read
+[m4-18] dev/audit/harnesses/r10_carry_field_figures.py#05b954e7f1:39
+   TEXT # roster_lib, which carry_audit imports
+   SAID comment_check.py; read beside the code | 2 named anchors resolve; no contradiction read
+[m4-19] tests/features_actuation.py#36aaee2c42:7758
+   TEXT The stop's end where the switch refuses the first ``times`` calls, and how often it was asked.
+   SAID comment_check.py; read beside the code | 1 named anchors resolve; no contradiction read
+[m4-20] tools/pr/prepr.sh#63587b01f1:5200
+   TEXT # --- 3. the policy corpus.
+   SAID anchors.py | live in tools/pr/prepr.sh: heavy_run /tmp/prepr-policy.$$ node .claude/workflows/policy_lint.mjs
+[m4-21] dev/audit/harnesses/r10_rca_sweep_settle_loop.py#aebb586884:75
+   TEXT # the re-run transition, relative to the new gate's start (recorded attempt 2)
+   SAID anchors.py | live in dev/audit/harnesses/r10_rca_sweep_settle_loop.py: tmpl = {j["name"]: {k: (None if j[k] is None else epoch(j[k]) - t2)
+[m4-22] tools/pr/outside.py#b3a5e01f5a:352
+   TEXT Step 7: every other pull request, of any state, whose head is this head. Its runs leave check runs of the same names on the commit.
+   SAID anchors.py | live in tools/pr/outside.py: return sorted(n for n in seen if n != pr)
+[m4-23] dev/audit/harnesses/r10_title_seam.sh#ce1944c3b7:2
+   TEXT # R10-POLICY-LINT-FAMILY (dev/audit/rca/R10-RCA-RAISE-GATE-GRAMMAR.md, the # title seam): does any merged pull-request title fail the preflight.sh run the # merge train applies to the title alone (merge_train.py `land`, merge_pr.sh)? # No pre-train path runs it on the title, so an instance would be a title the # train refused; this counts the titles that would have been. # # bash dev/audit/harnesses/r10_title_seam.sh [<range>] (default v7.0.0..origin/main) # # The title is the merge commit's body (GitHub writes `Merge pull request #N # from ...`, a blank line, then the title), so no API read. Each is piped to # tools/pr/preflight.sh with no intended issue, the strictest reading: a title # clean with none is clean with any. Metric: # # BAD <merge> <title> -- a title preflight refuses or never calls clean # # RESULT titles=<n> refused=<n> -- over every first-parent merge with a body # # CONTROL refused=<0|1> -- `Closes #1` as a title, which must refuse # # Limit: a title the train refused and someone then edited merges clean and is # not seen; train Stop lines are not in the tree.
+   SAID comment_check.py; read beside the code | 12 named anchors resolve; no contradiction read
+[m4-24] dev/audit/harnesses/m4_effect.py#bb90373e6f:225
+   TEXT # two idle steps then eight consecutive partial steps, water starting at room + 7 K
+   SAID anchors.py | live in dev/audit/harnesses/m4_effect.py: ap.add_argument("--water0", type=float, default=28.0, help="cell a: initial water temperature, C")
+[m4-25] dev/audit/harnesses/r12_refusal_reach.py#2be19e5cf7:58
+   TEXT # byte offsets -> replace the statement's span
+   SAID anchors.py | live in dev/audit/harnesses/r12_refusal_reach.py: new = la[:node.col_offset].decode() + text + lb[node.end_col_offset:].decode()
+[m4-26] dev/audit/harnesses/r10_duty_switch_section.py#52aeaf5072:2
+   TEXT Run the duty-switch section of ``tests/features.py`` alone, in seconds. WHY IT EXISTS. ``tests/features.py`` has no section filter, and a mutation proof over the duty-switch learner (R10-DUTY-SWITCH-RESTART-LEARNING) runs it once per mutant. This cuts the section out of the script at its two markers, gives it the names the script had bound by then, and runs it, so one mutant costs the section and not the suite. It executes the tree's own text: a check edited in ``tests/features.py`` is the check run here. It refuses (exit 2) when a marker is missing or the section holds no check, so a moved marker cannot read as a pass. PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r10_duty_switch_section.py
+   SAID comment_check.py; read beside the code | 4 named anchors resolve; no contradiction read
+[m4-27] tools/pr/prepr.sh#7f5ff6295b:4795
+   TEXT # The receipt: a passing full run with a body over a clean tree, and nothing else.
+   SAID anchors.py | live in tools/pr/prepr.sh: printf '%s\n' "$3" > "$f" \
+[m4-28] tools/pr/ci_predict.py#4b6a135d44:2402
+   TEXT Each measured read whose change `class_ratchet_select` would not run its class for.
+   SAID comment_check.py; read beside the code | 1 named anchors resolve; no contradiction read
+[m4-29] tools/pr/app_approve.sh#e502a1dba3:502
+   TEXT # The driver files' end state (#3077 round 1). Every comparison above leaves # main's merge-driver files out, so a budget, closure or claim line written # by a commit of the branch's own, by a `ci:` subject anyone can write, or by # a merge's hand resolution would otherwise carry unreviewed. What each holds # at the head must be what an automatic writer produced: git's merge of the # reviewed head onto main as this clone's drivers write it; main's own # driver on the two, for a clone without them; for a claim file, the union # of both sides, the resolution the merge check above also takes; or the # file as the newest carried bot commit to change it left it, a bot being # an author-checked subject (`bot_author`), never a bare `ci:`, and the file # one of that subject's own paths (`bot_paths`): a closures bot rewriting a # budget is not that budget's writer.
+   SAID comment_check.py; read beside the code | 4 named anchors resolve; no contradiction read
+[m4-30] dev/audit/harnesses/lane_reads_delivery.py#94e3f60a8f:331
+   TEXT One recording across lane output directories: per lane, each run step's exit, trace lines, syscall kinds and the commands that read a row. A lane still running is read from the steps whose trace has closed (`.n` written) and marked partial; a partial lane can show a reader, never clear one.
+   SAID anchors.py | live in dev/audit/harnesses/lane_reads_delivery.py: "trace_lines": int(n.read_text().strip() or 0),

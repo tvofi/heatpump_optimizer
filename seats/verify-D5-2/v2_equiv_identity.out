@@ -1,0 +1,10 @@
+RESULT equiv_cells=40 count
+RESULT equiv_differs=0 count
+RESULT equiv_config_differs=0 count
+RESULT equiv_ties=7 count
+RESULT equiv_sign_only=0 count
+RESULT equiv_control_differs=0 count
+RESULT equiv_control_untied=0 count
+RESULT equiv_positive_differs=0 count
+RESULT load1=0.46
+rc=0

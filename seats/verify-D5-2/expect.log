@@ -1,0 +1,82 @@
+cell pin_only_vs_carry.py rc 0 0.9 s
+cell ux10_flow_into_model.py rc 1 4.3 s
+cell r10_cop_partload_equiv.py rc 0 0.4 s
+cell r10_errexit_capture.py rc 0 0.7 s
+cell r10_house_grade.py rc 0 1.4 s
+cell plan_breach_matrix.py rc 0 30.8 s
+cell r10_scores_envelope.py rc 0 1.1 s
+cell r10_cop_gate_band.py rc 0 0.6 s
+cell r11_fabric_alpha_tie.py rc 0 0.4 s
+cell r11_main_cancel_mutants.py rc 0 1.1 s
+cell r10_open_driver_mutants.py rc 2 20.1 s
+cell r11_monthly_savings_sensor.py rc 0 1.2 s
+cell r11_pickers_p3_slots.py rc 0 1.3 s
+cell r11_denominator_planted.py rc 0 0.1 s
+cell r11_recut_dhw_step0_residual.py rc 0 0.4 s
+cell r12_seat_capacity.py rc 0 3.6 s
+cell r11_toolchain_mutants.py rc 2 14.5 s
+cell r12_order_trace.py rc 0 4.6 s
+cell mode_legs.py rc 1 0.6 s
+cell start_counter_edges.py rc 1 1.5 s
+cell m4_freq.py rc 0 1.1 s
+cell r10_archscore_any_spellings.py rc 1 8.7 s
+cell r10_sav_null_terms.py rc 0 21.1 s
+cell r10_night_folds_learners.py rc 1 1.1 s
+cell r10_merge_subject_argv_seam.mjs rc 0 0.1 s
+cell r10_carry_parser_mutants.py rc 0 142.7 s
+cell r11_sysid_measured_heat.py rc 0 41.8 s
+cell r10_sav_valuation_residue.py rc 0 104.7 s
+cell r10_leaf_solver_closure.py rc 0 29.3 s
+OK    plan_breach_matrix.py bad_mode_cells=0 got ['0']
+OK    plan_breach_matrix.py bad_cells=0 got ['0']
+OK    pin_only_vs_carry.py shapes=3 got ['3']
+OK    pin_only_vs_carry.py gate_carries=1 got ['1']
+OK    pin_only_vs_carry.py pin_only_carries=3 got ['3']
+OK    pin_only_vs_carry.py pin_only_over_gate=2 got ['2']
+OK    r10_carry_parser_mutants.py unmapped=0 got ['0']
+OK    r10_carry_parser_mutants.py survived=0 got ['0']
+OK    r10_cop_partload_equiv.py equiv_cells=40 got ['40']
+OK    r10_cop_partload_equiv.py equiv_differs=0 got ['0']
+OK    r10_house_grade.py era_spread=0.0 got ['0.0']
+OK    r10_house_grade.py owner_min=35.2 got ['35.2']
+OK    r10_house_grade.py monotone=True got ['True']
+STALE r10_open_driver_mutants.py mutants=33 got []
+STALE r10_open_driver_mutants.py survived=0 got []
+OK    r10_scores_envelope.py split_cells=10 got ['10']
+OK    r10_scores_envelope.py split_max_abs_gap=0.0 got ['0.0']
+OK    r11_fabric_alpha_tie.py nonties_differing=0 got ['0']
+OK    r11_fabric_alpha_tie.py tie_max_ulps=1 got ['1']
+OK    r11_main_cancel_mutants.py mutants=18 got ['18']
+OK    r11_main_cancel_mutants.py survived=0 got ['0']
+OK    r11_monthly_savings_sensor.py checks=8 got ['8']
+OK    r11_monthly_savings_sensor.py failed=0 got ['0']
+OK    r11_pickers_p3_slots.py p3_cells=16 got ['16']
+OK    r11_pickers_p3_slots.py p3_roles=10 got ['10']
+OK    r11_pickers_p3_slots.py p3_bad=0 got ['0']
+OK    r11_pickers_p3_slots.py p3_untranslated=0 got ['0']
+STALE r11_toolchain_mutants.py mutants=37 got []
+STALE r11_toolchain_mutants.py survived=0 got []
+OK    r11_denominator_planted.py driver_refuses_bare=1 got ['1']
+OK    r11_denominator_planted.py driver_passes_full=1 got ['1']
+OK    r11_denominator_planted.py reader_rows=2 got ['2']
+OK    r11_denominator_planted.py reader_counted=1 got ['1']
+OK    r11_denominator_planted.py reader_counts_bare=0 got ['0']
+OK    r11_recut_dhw_step0_residual.py kept_settled_wrong=0 got ['0']
+OK    r12_seat_capacity.py over=0 got ['0']
+OK    start_counter_edges.py control=3 got ['3']
+OK    start_counter_edges.py perturbed=4 got ['4']
+OK    start_counter_edges.py restored=8 got ['8']
+STALE start_counter_edges.py s7_60s=0 got ['{s7(60)}")']
+STALE start_counter_edges.py s7_30s=0 got []
+STALE start_counter_edges.py s7r_60s=0 got []
+STALE start_counter_edges.py s7r_30s=0 got []
+STALE start_counter_edges.py s7r_real=6 got []
+STALE mode_legs.py space_priced_minus_delivered_kwh=0 got []
+STALE mode_legs.py tank_unpriced_kwh=0 got []
+BROKEN mode_legs.py r10_archscore_any_spellings.py r10_night_folds_learners.py r10_open_driver_mutants.py r11_toolchain_mutants.py start_counter_edges.py ux10_flow_into_model.py
+RESULT broken=7 harnesses
+RESULT stated=46 values
+RESULT stale=11 values
+RESULT load1=2.48
+RESULT thread_factor=1.00
+RESULT swapins=0
