@@ -1,6 +1,8 @@
 #!/bin/bash
 # verify-D14-2 / D14-s3-02, 03, 76, 77, 78 (own harness): one-line PRODUCTION mutants, judged by tests/replay.py (synthetic day) and by the suites
 # that own the behaviour. Metric: does each judge's verdict differ from the unmutated copy's. Run: v_mutants.sh <audit tree> <outdir>
+# tests/entities.py stops early in these git-less copies, baseline included, so its verdict says nothing; compare every suite with base's own failures.
+# m02 was also run by hand, the same way, on features_plan, features_surface, features_dhw, guard_pins and dst_checks.
 set -u; T=$1; O=$2; mkdir -p "$O"
 mk() { d=$O/$1; rm -rf "$d"; mkdir -p "$d"; tar -C "$T" --exclude=.git --exclude=dev/audit/rounds -cf - . | tar -C "$d" -xf -
   python3 - "$d/custom_components/heatpump_optimizer" "$1" <<'P'
