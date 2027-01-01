@@ -53947,7 +53947,6 @@ _R11_CL_REGISTRY = {
     ('store.py', 'QuarantiningStore.async_save'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('store.py', 'QuarantiningStore.async_save_if_changed'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('sysid.py', 'SystemIdentification.book_measured'): ('non_parameter', _R11_CL_WHY["sysid"]),
-    ('sysid.py', 'SystemIdentification.identify'): ('non_parameter', _R11_CL_WHY["sysid"]),
     ('sysid.py', 'SystemIdentification.identify_slab'): ('non_parameter', _R11_CL_WHY["sysid"]),
     ('sysid.py', 'SystemIdentification.step'): ('non_parameter', _R11_CL_WHY["sysid"]),
     ('power_guard.py', 'GuardState.update'): ('non_parameter', _R11_CL_WHY["ledger"]),

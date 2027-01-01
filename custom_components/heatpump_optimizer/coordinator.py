@@ -7909,7 +7909,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             cop=self._thermal_model.compute_cop(state.outdoor_temperature),
             plan_power_kw=float(self._current_action.get("power", 0.0)), interval_start=heat_energy.meter_of(self).cycle[0],
             # The slab pair must be the configured house's own (#943); the heat's interval is the meter's cycle.
-            house=HousePlant.of_params(params), measured_heat_kw=self._learned.measured_heat_kw(),
+            house=HousePlant.of_params(params, self._current_weather()), measured_heat_kw=self._learned.measured_heat_kw(),
         )
         if override is None:
             return

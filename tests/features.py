@@ -8501,20 +8501,11 @@ for i in range(40):
 
 R.check("the experiment injects a step", override_seen)
 R.check("it completes", run_sysid.phase == PHASE_DONE)
-result = run_sysid.result
-R.check("it identifies something", result.completed, result.reason)
-if result.completed:
-    R.check(
-        "the identified heat loss is close to the truth",
-        abs(result.heat_loss_kw_per_c - ua) < ua * 0.35,
-        f"got {result.heat_loss_kw_per_c:.4f}, truth {ua}",
-    )
-    R.check(
-        "the identified capacity is close to the truth",
-        abs(result.thermal_mass_kwh_per_c - capacity) < capacity * 0.35,
-        f"got {result.thermal_mass_kwh_per_c:.2f}, truth {capacity}",
-    )
-    R.check("confidence is reported", 0.0 <= result.confidence <= 1.0)
+R.check(
+    "a run that declared no plant publishes a refusal by name, not a figure",
+    not run_sysid.result.completed and run_sysid.result.reason == "no declared plant to fit on",
+    run_sysid.result.reason,
+)
 
 # Comfort is a hard constraint on the experiment, not a cost term.
 strict = SystemIdentification(
@@ -8535,141 +8526,15 @@ R.check(
 )
 R.check("the abort is recorded with a reason", "excursion" in strict.result.reason)
 
-no_data = SystemIdentification(SysIdConfig())
-R.check(
-    "a fit with no samples fails cleanly",
-    not no_data.identify().completed,
-)
-
-# The plausible-bounds refusal is the last thing between a completed fit and
-# a downstream consumer that weights it as evidence. The guards above reject
-# bad SIGNALS (gains, drift, noise); this one rejects a fit whose recovered
-# (tau, UA) is physically impossible even though the regression solved. Build
-# a house so over-insulated that the fit lands near UA 0.005 kW/C -- below the
-# 0.01 floor -- and require identify() to refuse it rather than report done.
 from heatpump_optimizer.sysid import (
     PHASE_RELAX as _SID_RELAX,
     PHASE_STEP as _SID_STEP,
     SysIdSample as _SID_SAMPLE,
 )
 
-_impossible = SystemIdentification(SysIdConfig())
-_impossible.samples = []
-_imp_room, _imp_when = 20.7, datetime(2026, 2, 1, 0, 0, tzinfo=UTC)
-for _imp_phase, _imp_power, _imp_steps in (
-    (_SID_STEP, 3.0, 12), (_SID_RELAX, 0.0, 19),
-):
-    for _ in range(_imp_steps):
-        _impossible.samples.append(
-            _SID_SAMPLE(_imp_when, _imp_room, 0.0, _imp_power, _imp_phase)
-        )
-        _imp_room += (1.0 / 6.0) * (
-            _imp_power + 0.5 - 0.005 * _imp_room
-        ) / 6.0
-        _imp_when += timedelta(minutes=10)
-_impossible_res = _impossible.identify()
-R.check(
-    "a fit outside the plausible (tau, UA) box is refused, not reported done",
-    not _impossible_res.completed
-    and "plausible bounds" in (_impossible_res.reason or ""),
-    f"completed={_impossible_res.completed} reason={_impossible_res.reason!r} "
-    f"ua={_impossible_res.heat_loss_kw_per_c}",
-)
-
 repeat = SystemIdentification(SysIdConfig(min_days_between_runs=30))
 repeat.last_run = NOW - timedelta(days=2)
 R.check("a recent run blocks another", not repeat.arm(NOW))
-
-# ``identify()`` (the one-state regression) is HARNESS-ONLY (#1395). Every
-# production experiment arms with a declared plant, so ``_finish`` routes it to
-# ``identify_slab()``; the one-state regression is reached only by a caller
-# that declares no plant. A static scan cannot pin this -- ``_finish`` DOES
-# call ``identify`` through ``self``, so the member census reads it live (which
-# is what ``tests/structure.py``'s #1395 metric checks) -- so the shape is pinned here,
-# by counting entries along each sequence. The no-plant arm is the null
-# control: it must reach ``identify()``, or a screen that counted 0 everywhere
-# would read as proof of a property it never tested.
-from heatpump_optimizer.sysid import slab_mode_identifiability as _sid_idable
-
-_sid_plant = ThermalParameters()
-R.check(
-    "the default plant passes the arm-time identifiability gate",
-    _sid_idable(_sid_plant)[0],
-    "production arms with a declared plant; the gate must accept it, or the "
-    "production sequence the pin below drives is not the production one",
-)
-
-_sid_calls = {"identify": 0, "identify_slab": 0}
-_sid_identify = SystemIdentification.identify
-_sid_identify_slab = SystemIdentification.identify_slab
-
-
-def _sid_count(method, key):
-    def _wrapper(self, *args, **kwargs):
-        _sid_calls[key] += 1
-        return method(self, *args, **kwargs)
-
-    return _wrapper
-
-
-SystemIdentification.identify = _sid_count(_sid_identify, "identify")
-SystemIdentification.identify_slab = _sid_count(_sid_identify_slab, "identify_slab")
-
-
-def _sid_drive(with_plant):
-    experiment = SystemIdentification(
-        SysIdConfig(
-            settle_hours=0.5,
-            step_hours=2.0,
-            relax_hours=2.0,
-            max_excursion_c=5.0,
-        )
-    )
-    if with_plant:
-        experiment.arm(night, plant=_sid_plant)
-    else:
-        experiment.arm(night)
-    house_capacity, house_ua, outdoor, cop = 8.0, 0.2, 0.0, 3.0
-    room, when = 20.0, night
-    for _ in range(40):
-        power = experiment.step(
-            now=when, room_temp=room, outdoor_temp=outdoor, price=0.55,
-            price_horizon=cheap, learner_samples=5, max_power_kw=5.0, cop=cop,
-        )
-        room += (
-            (power or 0.0) * cop - house_ua * (room - outdoor)
-        ) / house_capacity * 0.25
-        when += timedelta(minutes=15)
-    return experiment
-
-
-_sid_before = dict(_sid_calls)
-_sid_prod = _sid_drive(with_plant=True)
-_sid_prod_calls = {k: _sid_calls[k] - _sid_before[k] for k in _sid_calls}
-R.check(
-    "the production sequence (declared plant) never enters identify()",
-    _sid_prod.phase == PHASE_DONE
-    and _sid_prod_calls["identify"] == 0
-    and _sid_prod_calls["identify_slab"] == 1,
-    f"phase={_sid_prod.phase} identify={_sid_prod_calls['identify']} "
-    f"identify_slab={_sid_prod_calls['identify_slab']}",
-)
-
-_sid_before = dict(_sid_calls)
-_sid_harness = _sid_drive(with_plant=False)
-_sid_harness_calls = {k: _sid_calls[k] - _sid_before[k] for k in _sid_calls}
-R.check(
-    "the no-plant harness path still reaches identify()",
-    _sid_harness.phase == PHASE_DONE
-    and _sid_harness_calls["identify"] >= 1
-    and _sid_harness_calls["identify_slab"] == 0,
-    f"phase={_sid_harness.phase} identify={_sid_harness_calls['identify']} "
-    f"identify_slab={_sid_harness_calls['identify_slab']}",
-)
-
-SystemIdentification.identify = _sid_identify
-SystemIdentification.identify_slab = _sid_identify_slab
-
 
 # ===========================================================================
 # Item 19: revealed-preference comfort tuning
@@ -29884,314 +29749,11 @@ R.check(
     "colder inlet gives the wood tank more of the rise to pre-heat",
 )
 
-# ---------------------------------------------------------------------------
-R.section("v4.0.5 — sysid: the intercept the relax phase was smuggling")
-
 from heatpump_optimizer.sysid import (
     PHASE_RELAX as _PH_RELAX,
     PHASE_SETTLING as _PH_SETTLE,
     PHASE_STEP as _PH_STEP,
     SysIdSample as _SidSample,
-)
-
-_SID_C, _SID_UA, _SID_G = 6.0, 0.12, 0.5
-
-
-def _sid_samples(gains):
-    """A synthetic step response with a known constant free heat."""
-    out = []
-    temp, tout = 20.7, 0.0
-    when = datetime(2026, 2, 10, 0, 0, tzinfo=UTC)
-    for phase, power, steps in ((_PH_STEP, 3.0, 12), (_PH_RELAX, 0.0, 19)):
-        for _ in range(steps):
-            out.append(_SidSample(when, temp, tout, power, phase))
-            temp += (1.0 / 6.0) * (
-                power + gains - _SID_UA * (temp - tout)
-            ) / _SID_C
-            when += timedelta(minutes=10)
-    return out
-
-
-_sid = SystemIdentification()
-_sid.samples = _sid_samples(_SID_G)
-_sid_res = _sid.identify()
-R.check(
-    "known UA, C and gains are recovered together",
-    _sid_res.completed
-    and abs(_sid_res.heat_loss_kw_per_c - _SID_UA) < 0.01
-    and abs(_sid_res.thermal_mass_kwh_per_c - _SID_C) < 0.3
-    and abs(_sid_res.internal_gains_kw - _SID_G) < 0.05,
-    f"UA {_sid_res.heat_loss_kw_per_c} C {_sid_res.thermal_mass_kwh_per_c} "
-    f"G {_sid_res.internal_gains_kw} ({_sid_res.reason})",
-)
-# The defect this section exists for: without the intercept, the same data
-# pushes the gains into UA and C. Fit the old two-column form on the same
-# samples and show the bias the fix removes.
-_sid_rows, _sid_targets = [], []
-for _prev, _cur in zip(_sid.samples, _sid.samples[1:]):
-    _dt_h = (_cur.when - _prev.when).total_seconds() / 3600.0
-    _sid_rows.append(
-        [-(_prev.room_temp - _prev.outdoor_temp), _prev.power_kw]
-    )
-    _sid_targets.append((_cur.room_temp - _prev.room_temp) / _dt_h)
-_sid_old, *_ = np.linalg.lstsq(
-    np.asarray(_sid_rows), np.asarray(_sid_targets), rcond=None
-)
-_sid_old_ua = float(_sid_old[0]) / float(_sid_old[1])
-R.check(
-    "the old no-intercept fit really was biased on this data",
-    abs(_sid_old_ua - _SID_UA) > 0.02,
-    f"no-intercept UA {_sid_old_ua:.4f} vs truth {_SID_UA}",
-)
-_sid_wild = SystemIdentification()
-_sid_wild.samples = _sid_samples(5.0)
-R.check(
-    "an implausible fitted gain rejects the experiment instead of adopting it",
-    not _sid_wild.identify().completed,
-    _sid_wild.identify().reason,
-)
-
-# --- D2-01/D7-02: noise-robust sysid, and an adoption gate that can open --
-R.section("sysid under sensor noise (D2-01) and a reachable gate (D7-02)")
-
-_NOISE_SEED = 20260902
-
-
-def _noisy_sid_samples(noise_c, cadence_min=30, seed=_NOISE_SEED):
-    """A truth-known step/relax window with iid sensor noise, one seed."""
-    rng = np.random.default_rng(seed)
-    ua, cap, gains = 0.28, 12.0, 0.3
-    p_step, t_out = 10.8, -3.0
-    temp = 20.5
-    when = datetime(2026, 2, 12, 23, 30, tzinfo=UTC)
-    dt_h = cadence_min / 60.0
-    out = []
-    t = 0.0
-    while t < 5.0:
-        phase = (
-            _PH_STEP if 1.0 <= t < 3.0
-            else (_PH_RELAX if 3.0 <= t < 5.0 else "settle")
-        )
-        power = p_step if phase == _PH_STEP else 0.0
-        if phase in (_PH_STEP, _PH_RELAX):
-            out.append(_SidSample(
-                when, temp + rng.normal(0.0, noise_c),
-                t_out + rng.normal(0.0, noise_c * 0.5), power, phase,
-            ))
-        temp += (power + gains - ua * (temp - t_out)) / cap * dt_h
-        when += timedelta(minutes=cadence_min)
-        t += dt_h
-    return out
-
-
-# Ensemble-level assertion (single-seed checks cannot separate the
-# correction from the Bayesian prior: the mutation proof caught exactly
-# that -- a one-seed bias bound passed with the correction deleted).
-# The pre-C2 production code measured p90 +54 % at 0.10 degC noise on
-# this same harness; the load-bearing half of the fix is the noise
-# gate, and the p90 over an ensemble is what it protects.
-_ens_bias, _ens_done, _ens_refused = [], 0, 0
-for _seed in range(20260902, 20260942):
-    _e = SystemIdentification()
-    _e.samples = _noisy_sid_samples(0.10, seed=_seed)
-    _er = _e.identify()
-    if _er.completed and _er.heat_loss_kw_per_c is not None:
-        _ens_done += 1
-        _ens_bias.append(
-            (_er.heat_loss_kw_per_c - 0.28) / 0.28 * 100.0
-        )
-    elif _er.reason == "sensor noise dominates the excursion":
-        _ens_refused += 1
-R.check(
-    "a 40-seed 0.10 degC ensemble: the worst-window noise gate engages",
-    _ens_refused >= 10 and _ens_done >= 15,
-    f"completed {_ens_done}, refused-for-noise {_ens_refused} of 40",
-)
-R.check(
-    "the ensemble's UA bias p90 is inside 15 % (pre-fix production: +54 %)",
-    bool(_ens_bias)
-    and float(np.percentile(np.abs(_ens_bias), 90)) < 15.0
-    and abs(float(np.median(_ens_bias))) < 8.0,
-    f"n={len(_ens_bias)}, median {np.median(_ens_bias):+.1f} %, "
-    f"|bias| p90 {np.percentile(np.abs(_ens_bias), 90):.1f} %",
-)
-# The uncorrected comparator on the worst completing seed's rows -- the
-# v4.0.5 section's own technique -- showing what the gate + correction
-# stand between.
-_worst_i = int(np.argmax(np.abs(_ens_bias))) if _ens_bias else 0
-_WORST = SystemIdentification()
-_WORST.samples = _noisy_sid_samples(0.10, seed=20260902 + _worst_i)
-_wr = _WORST.identify()
-_nr, _nt = [], []
-for _prv, _cur in zip(_WORST.samples, _WORST.samples[1:]):
-    _dth = (_cur.when - _prv.when).total_seconds() / 3600.0
-    _nr.append([-(_prv.room_temp - _prv.outdoor_temp), _prv.power_kw, 1.0])
-    _nt.append((_cur.room_temp - _prv.room_temp) / _dth)
-_ols, *_ = np.linalg.lstsq(np.asarray(_nr), np.asarray(_nt), rcond=None)
-_uncorrected_bias = (float(_ols[0]) / float(_ols[1]) - 0.28) / 0.28 * 100.0
-R.check(
-    "raw uncorrected OLS on the same rows is far worse (the comparator)",
-    abs(_uncorrected_bias) > 20.0,
-    f"raw OLS {_uncorrected_bias:+.1f} % vs production "
-    f"{_wr.heat_loss_kw_per_c and round((_wr.heat_loss_kw_per_c - 0.28) / 0.28 * 100, 1):+} %"
-    if _wr.completed
-    else f"raw OLS {_uncorrected_bias:+.1f} % (production refused: {_wr.reason})",
-)
-_BRUTAL = SystemIdentification()
-_BRUTAL.samples = _noisy_sid_samples(0.45)
-R.check(
-    "a window whose noise swamps the excursion is refused outright",
-    (not _BRUTAL.identify().completed)
-    and _BRUTAL.identify().reason == "sensor noise dominates the excursion",
-    _BRUTAL.identify().reason,
-)
-# D7-02: at the DEFAULT protocol (30-min cadence, excursion bounded by the
-# 0.8 °C comfort constraint) the gate can actually open. The old formula
-# capped confidence at rows/20 x excursion/2 ~ 0.13 -- unreachable.
-_CLEAN = SystemIdentification()
-_CLEAN.samples = _noisy_sid_samples(0.0)
-_clean_res = _CLEAN.identify()
-R.check(
-    "a clean default-protocol experiment is adoptable (gate can open)",
-    _clean_res.completed and _clean_res.confidence >= 0.3,
-    f"confidence {_clean_res.confidence:.3f} (reason {_clean_res.reason})",
-)
-_NOISY2 = SystemIdentification()
-_NOISY2.samples = _noisy_sid_samples(0.08, cadence_min=15, seed=20260904)
-R.check(
-    "a noisy experiment's confidence is discounted, not just its bias",
-    _NOISY2.identify().confidence < _clean_res.confidence,
-    f"noisy {_NOISY2.identify().confidence:.3f} vs clean "
-    f"{_clean_res.confidence:.3f}",
-)
-
-# --- D2-07: a drifting sensor is neither trusted nor believed (#310) ------
-R.section("sysid vs a drifting room sensor, and a bound-blind gate (D2-07)")
-
-_DRIFT_UA, _DRIFT_CAP, _DRIFT_G = 0.28, 12.0, 0.3
-
-
-def _drifting_sid_samples(
-    drift_c_per_h, cadence_min=30, settle_power_kw=0.0, record_settle_kw=None,
-):
-    """The 0.10 °C harness's plant, noise-free, with a LINEAR sensor drift.
-
-    Euler-integrated so the discrete regression's model is exact: with no
-    drift the fit must recover UA, C and G to machine precision, which makes
-    this the unbiasedness null control. A drifting sensor adds ``d·t`` to the
-    room reading only — the contaminant a second-difference noise estimate is
-    structurally blind to, because a straight line has no second difference.
-
-    This plant coasts at ``settle_power_kw`` during settle (0 kW by default,
-    the committed #325 instrument). Recorded settle power defaults to what
-    was actually applied; pass ``record_settle_kw`` only to lie.
-    """
-    ua, cap, gains = _DRIFT_UA, _DRIFT_CAP, _DRIFT_G
-    p_step, t_out = 10.8, -3.0
-    temp = 20.5
-    when = datetime(2026, 2, 12, 23, 30, tzinfo=UTC)
-    dt_h = cadence_min / 60.0
-    out = []
-    t = 0.0
-    while t < 5.0:
-        phase = (
-            _PH_STEP if 1.0 <= t < 3.0
-            else (_PH_RELAX if 3.0 <= t < 5.0 else _PH_SETTLE)
-        )
-        if phase == _PH_STEP:
-            applied = recorded = p_step
-        elif phase == _PH_SETTLE:
-            applied = settle_power_kw
-            recorded = (
-                settle_power_kw if record_settle_kw is None else record_settle_kw
-            )
-        else:
-            applied = recorded = 0.0
-        out.append(_SidSample(
-            when, temp + drift_c_per_h * t, t_out, recorded, phase,
-        ))
-        temp += (applied + gains - ua * (temp - t_out)) / cap * dt_h
-        when += timedelta(minutes=cadence_min)
-        t += dt_h
-    return out
-
-
-def _sid_on(samples, **cfg):
-    _s = SystemIdentification(SysIdConfig(**cfg))
-    _s.samples = samples
-    return _s.identify()
-
-
-_D_CLEAN = _sid_on(_drifting_sid_samples(0.0))
-R.check(
-    "the unbiasedness null: a noise-free window recovers UA exactly",
-    _D_CLEAN.completed
-    and abs(_D_CLEAN.heat_loss_kw_per_c / _DRIFT_UA - 1.0) < 5e-4,
-    f"UA {_D_CLEAN.heat_loss_kw_per_c} vs truth {_DRIFT_UA} "
-    f"({_D_CLEAN.reason})",
-)
-R.check(
-    "a clean sensor is still adopted (the gate stays open at the low end)",
-    _D_CLEAN.completed and _D_CLEAN.confidence >= 0.3,
-    f"confidence {_D_CLEAN.confidence:.3f} ({_D_CLEAN.reason})",
-)
-_D_DRIFT = _sid_on(_drifting_sid_samples(0.10))
-# The comparator: the same rows through a plain three-column OLS, the fit
-# this section's mechanism has to survive.
-_dr_rows, _dr_targets = [], []
-_D_DRIFT_S = _drifting_sid_samples(0.10)
-for _prv, _cur in zip(_D_DRIFT_S, _D_DRIFT_S[1:]):
-    _dth = (_cur.when - _prv.when).total_seconds() / 3600.0
-    _dr_rows.append([-(_prv.room_temp - _prv.outdoor_temp), _prv.power_kw, 1.0])
-    _dr_targets.append((_cur.room_temp - _prv.room_temp) / _dth)
-_dr_ols, *_ = np.linalg.lstsq(
-    np.asarray(_dr_rows), np.asarray(_dr_targets), rcond=None
-)
-_dr_ols_ua = float(_dr_ols[0]) / float(_dr_ols[1])
-R.check(
-    "the comparator: a plain fit on the drifting rows IS biased",
-    abs(_dr_ols_ua / _DRIFT_UA - 1.0) > 0.05,
-    f"plain OLS UA {_dr_ols_ua:.4f} vs truth {_DRIFT_UA} "
-    f"({(_dr_ols_ua / _DRIFT_UA - 1.0) * 100:+.1f} %)",
-)
-R.check(
-    "a 0.10 °C/h drifting sensor no longer biases the identified UA",
-    _D_DRIFT.completed
-    and abs(_D_DRIFT.heat_loss_kw_per_c / _DRIFT_UA - 1.0) < 0.02,
-    f"UA {_D_DRIFT.heat_loss_kw_per_c} vs truth {_DRIFT_UA} "
-    f"({_D_DRIFT.reason})",
-)
-R.check(
-    "the drift is identified as such, not absorbed into the house",
-    _D_DRIFT.completed
-    and getattr(_D_DRIFT, "sensor_drift_c_per_h", None) is not None
-    and abs(_D_DRIFT.sensor_drift_c_per_h - 0.10) < 0.01,
-    f"fitted drift {getattr(_D_DRIFT, 'sensor_drift_c_per_h', 'ABSENT')} "
-    f"°C/h vs 0.10",
-)
-R.check(
-    "drift buys no confidence: the excursion it fakes is not identifiability",
-    _D_DRIFT.confidence <= _D_CLEAN.confidence + 1e-3,
-    f"drift {_D_DRIFT.confidence:.3f} vs clean {_D_CLEAN.confidence:.3f}",
-)
-# D7-01's positive control, as a property: the same experiment scored under
-# a WIDER comfort bound gathered no less information, so it cannot earn
-# less confidence. Normalising the achieved excursion by the CONFIGURED
-# bound inverted exactly this, and collapsed the D7 harness's own control.
-_D_TIGHT = _sid_on(_drifting_sid_samples(0.0), max_excursion_c=0.8)
-_D_WIDE = _sid_on(_drifting_sid_samples(0.0), max_excursion_c=8.0)
-R.check(
-    "widening the comfort bound cannot lower a finished experiment's "
-    "confidence",
-    _D_WIDE.completed and _D_TIGHT.completed
-    and _D_WIDE.confidence >= _D_TIGHT.confidence - 1e-12,
-    f"bound 8.0 -> {_D_WIDE.confidence:.3f}, bound 0.8 -> "
-    f"{_D_TIGHT.confidence:.3f}",
-)
-R.check(
-    "an experiment run under a lifted bound is still adoptable",
-    _D_WIDE.completed and _D_WIDE.confidence >= 0.3,
-    f"confidence {_D_WIDE.confidence:.3f} ({_D_WIDE.reason})",
 )
 
 # --- W2-G5: settle power recorded, step sized, settle rows in the fit ------
@@ -30207,11 +29769,7 @@ from heatpump_optimizer.sysid import (  # noqa: E402
 
 
 def _drive_sysid_step(ua, cap, gains, cop, max_el=5.0, cadence_min=30, size=True):
-    """Drive an experiment on the one-state plant the fit still assumes.
-
-    The sizer (#779) uses the two-state plant; these historical pins
-    characterize ``identify()``, which is still a room-only lumped UA.
-    """
+    """Drive an experiment on a one-state plant; the sizer (#779) assumes two states."""
     sid = SystemIdentification(SysIdConfig())
     t0 = datetime(2026, 1, 15, 23, 0, tzinfo=UTC)
     sid.arm(t0)
@@ -30297,52 +29855,26 @@ def _drive_sysid_step_plant(ua, cap, gains, cop, max_el=5.0, cadence_min=15, siz
     return sid
 
 
-_g5_midstep = _g5_done = 0
+_g5_midstep = 0
 for _cap in (4, 8, 16, 25):
     for _ua in (0.10, 0.20, 0.35, 0.50):
         for _cop in (2.0, 2.5, 3.0, 3.5):
             _run = _drive_sysid_step_plant(_ua, _cap, 0.3, _cop)
             _reason = _run.result.reason or ""
-            if _run.phase == PHASE_DONE and _run.result.completed:
-                _g5_done += 1
-            elif "drifted beyond" in _reason:
+            if "drifted beyond" in _reason:
                 _g5_midstep += 1
 R.check(
     "#779: sized step does not abort mid-step on the two-state plant",
     _g5_midstep == 0,
-    f"{_g5_midstep} mid-step aborts, {_g5_done}/64 first-order-completed",
-)
-R.check(
-    "#779: first-order identify still admits 2 of the 64 two-state cells",
-    # The explicit 15 min plant gave 1; at 60 s steps it gives these 2 as well.
-    _g5_done == 2,
-    f"{_g5_done}/64 completed — the identified UA stays a room-only lumped figure",
-)
-_g5_null = _drive_sysid_step(0.20, 8.0, 0.3, 1.0, max_el=6.0)
-_g5_sr = [s for s in _g5_null.samples if s.phase in (_PH_STEP, _PH_RELAX)]
-_g5_sr_sid = SystemIdentification(SysIdConfig())
-_g5_sr_sid.samples = _g5_sr
-_g5_sr_res = _g5_sr_sid.identify()
-_g5_full = _g5_null.identify()
-R.check(
-    "null: 6.0 kW thermal via real step() completes rows=7 at conf 0.445 "
-    "matching identify() on the STEP+RELAX samples (sysid_bias.py plant)",
-    _g5_null.result.completed
-    and abs(_g5_null._step_power * 1.0 - 6.0) < 1e-9
-    and len(_g5_sr) - 1 == 7
-    and abs(_g5_sr_res.confidence - 0.445) < 5e-4
-    and abs(_g5_full.confidence - _g5_null.result.confidence) < 1e-12,
-    f"Pel={_g5_null._step_power:.3f} rows={len(_g5_sr) - 1} "
-    f"sr_conf={_g5_sr_res.confidence:.3f} full={_g5_full.confidence:.3f}",
+    f"{_g5_midstep} mid-step aborts",
 )
 _g5_frac30 = _drive_sysid_step(0.20, 8.0, 0.3, 3.0, max_el=6.0, size=False)
 _g5_frac15 = _drive_sysid_step(0.20, 8.0, 0.3, 3.0, max_el=3.0, size=False)
 R.check(
-    "perturbation: 0.3 x nameplate (6 kW el, COP 3, no sizer) completes",
+    "perturbation: 0.3 x nameplate (6 kW el, COP 3, no sizer) runs to the end",
     _g5_frac30.phase == PHASE_DONE
-    and _g5_frac30.result.completed
     and abs(_g5_frac30._step_power - 1.8) < 1e-9,
-    f"phase={_g5_frac30.phase} conf={_g5_frac30.result.confidence:.3f} "
+    f"phase={_g5_frac30.phase} "
     f"Pel={_g5_frac30._step_power}",
 )
 R.check(
@@ -30415,90 +29947,6 @@ R.check(
     and all(abs(s.power_kw - 6.0) < 1e-9 for s in _settle_rows),
     f"powers {[s.power_kw for s in _settle_rows]}",
 )
-_D_LIE = _sid_on(_drifting_sid_samples(0.0, settle_power_kw=3.0, record_settle_kw=0.0))
-_D_TRUE3 = _sid_on(_drifting_sid_samples(0.0, settle_power_kw=3.0))
-R.check(
-    "mis-recorded settle 3 kW as 0 kW biases clean UA (#325 trap)",
-    _D_LIE.completed
-    and (_D_LIE.heat_loss_kw_per_c / _DRIFT_UA - 1.0) < -0.04,
-    f"UA err {_D_LIE.heat_loss_kw_per_c / _DRIFT_UA - 1.0:+.3f}",
-)
-R.check(
-    "the same 3 kW settle hour recorded correctly stays unbiased",
-    _D_TRUE3.completed
-    and abs(_D_TRUE3.heat_loss_kw_per_c / _DRIFT_UA - 1.0) < 5e-4,
-    f"UA {_D_TRUE3.heat_loss_kw_per_c} ({_D_TRUE3.reason})",
-)
-R.check(
-    "including the settle hour keeps a clean sensor unbiased (#325 guard)",
-    _D_CLEAN.completed
-    and abs(_D_CLEAN.heat_loss_kw_per_c / _DRIFT_UA - 1.0) < 5e-4,
-    f"UA {_D_CLEAN.heat_loss_kw_per_c} ({_D_CLEAN.reason})",
-)
-R.check(
-    "sigma->0 recovers d exactly on both arms",
-    _D_CLEAN.completed
-    and abs((_D_CLEAN.sensor_drift_c_per_h or 0.0) - 0.0) < 5e-5
-    and _D_DRIFT.completed
-    and abs(_D_DRIFT.sensor_drift_c_per_h - 0.10) < 5e-5,
-    f"clean d={_D_CLEAN.sensor_drift_c_per_h} drift d={_D_DRIFT.sensor_drift_c_per_h}",
-)
-
-# --- R3-D2-03 / #778: shrunk drift column lands in UA ----------------------
-R.section("sysid refuses a shrunk drift that landed in UA (R3-D2-03 / #778)")
-
-
-def _sid_contaminate(samples, drift_c_per_h, noise_c=0.0, seed=20260911):
-    """Add a sensor ramp (and optional iid noise) after a legal experiment."""
-    rng = np.random.default_rng(seed)
-    t0 = samples[0].when
-    out = []
-    for s in samples:
-        t = (s.when - t0).total_seconds() / 3600.0
-        noise = float(rng.normal(0.0, noise_c)) if noise_c else 0.0
-        out.append(_SidSample(
-            s.when,
-            s.room_temp + drift_c_per_h * t + noise,
-            s.outdoor_temp,
-            s.power_kw,
-            s.phase,
-        ))
-    return out
-
-
-_R3_LEGAL = _drive_sysid_step(0.20, 8.0, 0.3, 3.0, size=False)
-_R3_NOISY_DRIFT = _sid_on(
-    _sid_contaminate(_R3_LEGAL.samples, 0.10, 0.02, 20260911)
-)
-R.check(
-    "0.02 C noise + 0.10 C/h drift is not adopted: the ridge had shrunk d into UA",
-    (not _R3_NOISY_DRIFT.completed)
-    and "disagrees" in (_R3_NOISY_DRIFT.reason or ""),
-    f"completed={_R3_NOISY_DRIFT.completed} ua={_R3_NOISY_DRIFT.heat_loss_kw_per_c} "
-    f"d={_R3_NOISY_DRIFT.sensor_drift_c_per_h} conf={_R3_NOISY_DRIFT.confidence} "
-    f"({_R3_NOISY_DRIFT.reason})",
-)
-_R3_NOISY_NULL = _sid_on(
-    _sid_contaminate(_R3_LEGAL.samples, 0.0, 0.02, 20260911)
-)
-R.check(
-    "the same 0.02 C noise with no drift stays adoptable (null)",
-    _R3_NOISY_NULL.completed and _R3_NOISY_NULL.confidence >= 0.3,
-    f"completed={_R3_NOISY_NULL.completed} ua={_R3_NOISY_NULL.heat_loss_kw_per_c} "
-    f"({_R3_NOISY_NULL.reason})",
-)
-_R3_CLEAN_DRIFT = _sid_on(
-    _sid_contaminate(_R3_LEGAL.samples, 0.10, 0.0, 20260911)
-)
-R.check(
-    "noise-free 0.10 C/h drift is still identified, not refused",
-    _R3_CLEAN_DRIFT.completed
-    and abs((_R3_CLEAN_DRIFT.sensor_drift_c_per_h or 0.0) - 0.10) < 0.01
-    and abs(_R3_CLEAN_DRIFT.heat_loss_kw_per_c / 0.20 - 1.0) < 0.02,
-    f"d={_R3_CLEAN_DRIFT.sensor_drift_c_per_h} ua={_R3_CLEAN_DRIFT.heat_loss_kw_per_c} "
-    f"({_R3_CLEAN_DRIFT.reason})",
-)
-
 # --- D7-05: detected free heat skips the accuracy sample, like a freeze ---
 R.section("Free heat skips the accuracy sample (D7-05)")
 
@@ -43840,9 +43288,7 @@ R.check(
 # round 9 found), and a load reaches a member by its receiver, so a bare name
 # that happens to match keeps nothing alive. The census still cannot see
 # #1395's own shape -- a member CALLED from live code on a path production
-# never takes (`SystemIdentification.identify`, reached by `_finish` but never
-# on a declared plant) -- so that half is pinned behaviourally in the sysid
-# block above, not here.
+# never takes (round 13 removed the one-state fit that was the instance).
 #
 # Driven through the predicate and ``dead_members`` on a package of our own,
 # NOT by calling measure() (#374's rule: measure() walks custom_components/
@@ -55319,7 +54765,7 @@ R.check(
 
 # -- #942/#1329: arming and adoption are decided by the fit that RUNS --------
 # The plant is two-state (heat lands in the slab, the room sees only
-# k_s(T_s - T_r)), and identify() fits ONE state to it -- its guards refuse
+# k_s(T_s - T_r)), and a ONE-STATE fit of it -- whose guards refuse
 # a slow slab mode, which is the model-class error the #991 predicate
 # (3*tau_fast <= shortest phase) names. But the DECLARED-plant experiment is
 # fitted in the TWO-STATE form (identify_slab, the wave block below): the fit
@@ -55634,12 +55080,8 @@ R.check(
     "#1329: the cadence-gap fallback refuses a slow-slab plant BY NAME, not "
     "by handing it to the one-state regression",
     not _fb1329_res.completed
-    and "slab mode too slow" in _fb1329_res.reason
-    and _fb1329._slab_fit_used is False,
-    f"completed {_fb1329_res.completed} used {_fb1329._slab_fit_used} "
-    f"reason {_fb1329_res.reason!r} -- before the fix this fell straight "
-    "through to identify(), whose guards refuse the same plant silently "
-    "(the #942 defect) whenever they refuse it at all",
+    and "slab mode too slow" in _fb1329_res.reason,
+    f"completed {_fb1329_res.completed} reason {_fb1329_res.reason!r}",
 )
 
 
@@ -55767,10 +55209,9 @@ R.check(
     "a gate-passing plant arms WITH its slab pair recorded for the two-state "
     "fit, and the fit that ran is the slab fit (absent before the wave)",
     getattr(_ridge_sid0, "_slab_pair", None) is not None
-    and callable(getattr(_ridge_sid0, "identify_slab", None))
-    and getattr(_ridge_sid0, "_slab_fit_used", False) is True,
+    and _ridge_res0.slab_mode_tau_hours is not None,
     f"pair {getattr(_ridge_sid0, '_slab_pair', None)!r} "
-    f"used {getattr(_ridge_sid0, '_slab_fit_used', None)!r} "
+    f"tau {_ridge_res0.slab_mode_tau_hours!r} "
     f"reason {_ridge_res0.reason!r} -- the pre-study's probe had to fit in "
     "/tmp because no production two-state fit existed; this pins that the "
     "wave landed one and routed the experiment through it",
@@ -55810,20 +55251,12 @@ _ridge_sidn, _ridge_null, _ = _ridge_drive(
     _p942("typical_slab"), 0.01, _RIDGE_SEED0, declare_plant=False
 )
 R.check(
-    "armed without a plant the fit is still the one-state regression (null "
-    "control: the slab fit does not run ungated, so gate-refused presets "
-    "keep the #942 refusals)",
+    "armed without a plant nothing is fitted (null control: the slab fit does "
+    "not run ungated)",
     not _ridge_null.completed
     and _ridge_sidn.phase == "done"
-    and getattr(_ridge_sidn, "_slab_fit_used", False) is False,
-    f"phase {_ridge_sidn.phase!r} reason {_ridge_null.reason!r} -- the "
-    "experiment ran to completion and the ONE-STATE fit refused it on "
-    "model-class grounds ('fit gave implausible signs', the #942 finding's "
-    "own mechanism), exactly as before the wave: the harness caller that "
-    "declares no plant keeps the one-state behavior, and the gate-refused "
-    "presets' arm-time refusals are pinned in the #942 block above",
-
-
+    and _ridge_null.reason == "no declared plant to fit on",
+    f"phase {_ridge_sidn.phase!r} reason {_ridge_null.reason!r}",
 )
 
 
@@ -56279,9 +55712,9 @@ R.check(
     _gap_null_res.completed
     and abs(_gap_null_bias) <= 0.01
     and _gap_null_res.confidence >= 0.3
-    and getattr(_gap_null_sid, "_slab_fit_used", False) is True,
+    and _gap_null_res.slab_mode_tau_hours is not None,
     f"bias {_gap_null_bias:+.4f} conf {_gap_null_res.confidence:.3f} "
-    f"slab_used {getattr(_gap_null_sid, '_slab_fit_used', None)!r} reason "
+    f"slab_tau {_gap_null_res.slab_mode_tau_hours!r} reason "
     f"{_gap_null_res.reason!r} -- the finding's own perturbation, run at this "
     "head: removing the >2 h gap returns the two-state slab fit at the "
     "plant's own UA (the bias above), still admitted. Red here means the "
@@ -61224,12 +60657,10 @@ R.check(
     "ordinary plan while the experiment waits for a steady baseline",
 )
 R.check(
-    "the run's nearly collinear fit takes the two-column fallback and ends on its own verdict, "
-    "not a swallowed exception",
-    _g8_sid_run.result.reason == "fit gave implausible signs"
+    "the run that declared no plant ends on its own verdict, not a swallowed exception",
+    _g8_sid_run.result.reason == "no declared plant to fit on"
     and _g8_sid_run.result.completed is False,
-    f"result {_g8_sid_run.result!r}: the three-column solve is singular here, so the "
-    "lstsq fallback's solution is what the sign check reads",
+    f"result {_g8_sid_run.result!r}",
 )
 _g8_sid_drift = _g8_sid_new(max_excursion_c=0.5, settle_hours=1.0)
 _g8_sid_drift.arm(_G8_SID_T0)

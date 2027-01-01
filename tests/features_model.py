@@ -17047,4 +17047,68 @@ _sk_even = [(b - q * 0.25 / 0.04, w + q * 0.25 / 0.58) for b, w, q in (
 R.check("the joining pipes' flux alone never takes the buffer below the wood tank",
         all(b >= w - 1e-9 for b, w in _sk_even) and any(abs(b - w) < 1e-9 for b, w in _sk_even), repr(_sk_even))
 
+
+from heatpump_optimizer import coordinator as _wx_co
+
+# #5475: the experiment steps its candidate and its sizing plant in the wind and rain its samples carry.
+def _wx_night(plant, sky):
+    """A whole experiment through step() on ``plant`` itself, standing in ``sky`` (wind m/s, rain mm/h)."""
+    house = _oe_sys.HousePlant.of_params(plant, sky)
+    run = _oe_sys.SystemIdentification(_oe_sys.SysIdConfig())
+    at = datetime(2026, 2, 1, tzinfo=UTC)
+    assert run.arm(at, plant=plant)
+    model = _oe_Model(plant)
+    cop = float(model.compute_cop(0.0))
+    state, hold = _oe_sys._held_equilibrium(model, 21.0, 0.0, sky)
+    held = house.power_for_heat(cop, hold)
+    for _ in range(60):
+        power = run.step(now=at, room_temp=float(state.upper_floor_temperature), outdoor_temp=0.0, price=0.5,
+                         price_horizon=np.linspace(0.5, 2.0, 96), learner_samples=0, max_power_kw=plant.max_electrical_power,
+                         cop=cop, plan_power_kw=held, house=house)
+        if not run.active:
+            break
+        for _ in range(10):
+            state = model.simulate_step(state, 0.0, 0.0, wind_speed=sky[0], precipitation=sky[1], dt_hours=1.0 / 60.0,
+                                        external_heat_kw=house.delivered_heat(cop, held if power is None else power))
+        at += timedelta(minutes=10)
+    return run.result
+
+
+for _wx_name in ("one zone of radiators", "floor heating on both"):
+    _wx_p = _sh_plants[_wx_name]
+    _wx_calm, _wx_blown = _wx_night(_wx_p, (0.0, 0.0)), _wx_night(_wx_p, (8.0, 2.0))
+    _wx_errs = [abs(r.heat_loss_kw_per_c / _wx_p.house_heat_loss_base - 1.0) for r in (_wx_calm, _wx_blown) if r.completed]
+    R.check(f"#5475: a windy, rainy night fits the house's own calm-air loss, as a calm one does ({_wx_name})",
+            len(_wx_errs) == 2 and max(_wx_errs) < 0.02, f"{_wx_calm.reason!r} {_wx_blown.reason!r} {_wx_errs}")
+
+_wx_grouped = _oe_P(room_thermal_mass=4.0, zone_groups=(_tr_tm.ZoneGroupSpec(group_id="a", label="a", thermal_mass_kwh_per_k=9.0, ua_share=1.0),))
+R.check("one zone group is the house the experiment sizes: its mass is the capacity, not the floor figure's",
+        _oe_sys.HousePlant.of_params(_wx_grouped).capacity == 9.0, str(_oe_sys.HousePlant.of_params(_wx_grouped).capacity))
+
+
+def _wx_coordinator_house():
+    """The plant the coordinator hands the experiment's step."""
+    seen = {}
+
+    async def stepped(_hass, _experiment, **kwargs):
+        seen.update(kwargs)
+
+    params = _sh_plants["one zone of radiators"]
+    host = SimpleNamespace(
+        hass=None, _ctx=None, _thermal_params=params, _thermal_model=_oe_Model(params), _current_action={}, _pump_signals=None,
+        _current_state=SimpleNamespace(room_temperature=21.0, outdoor_temperature=0.0), _sysid=SimpleNamespace(active=True, samples=[], kind="fit"),
+        _learned=SimpleNamespace(house_heat_loss_samples=0, measured_heat_kw=lambda: None, space_evidence=lambda _s: None),
+        _learning_frozen=lambda *a, **k: None, _commanded_split=lambda: None, _get_current_price=lambda: 1.0,
+        _current_weather=lambda: (6.0, 1.5), arbiter_inputs=lambda: None)
+    host._ctx = host
+    with mock.patch.object(_wx_co.sysid, "hold_reason", lambda *a: None), mock.patch.object(_wx_co, "_sysid_step_off_loop", stepped), \
+            mock.patch.object(_wx_co.sysid, "sweep_hold_reason", lambda *a: None), \
+            mock.patch.object(_wx_co.heat_energy, "meter_of", lambda _c: SimpleNamespace(cycle=(None, None))):
+        asyncio.run(_wx_co.HeatPumpOptimizerCoordinator._run_system_identification(host, np.zeros(4)))
+    return seen["house"]
+
+
+R.check("the coordinator hands the experiment the weather now", _wx_coordinator_house().weather == (6.0, 1.5),
+        str(_wx_coordinator_house().weather))
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
