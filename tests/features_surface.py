@@ -14087,12 +14087,12 @@ def _zn_frozen(groups, more=(), **facts):
 
 
 _zn_whys = {name: [_zn_frozen(groups, **facts) for groups in ((), _zn_groups())] for name, facts in (
-    ("defrost", {"defrosting": True}), ("a stove", {"external_heat": True}), ("a window", {"ventilation": True}), ("cooling", {"signals": "cooling"}))}
-R.check("what freezes the lower floor's ratio freezes every group's, by the same reason: defrost, a stove, a window, cooling",
+    ("a stove", {"external_heat": True}), ("a window", {"ventilation": True}), ("cooling", {"signals": "cooling"}))}
+R.check("what freezes the lower floor's ratio freezes every group's, by the same reason: a stove, a window, cooling; a defrost freezes neither, the model's derate carries it",
         all(floors == groups == ({1.0}, {0}, floors[2]) and floors[2] for floors, groups in _zn_whys.values()), f"{_zn_whys}")
 _zn_free = {name: [_zn_frozen(groups, more, **facts) for groups in ((), _zn_groups())] for name, more, facts in (
-    ("nothing", (), {}), ("away", (), {"away": True}), ("a valve, no meter", {**_zn_valve, "heat_pump_power_entity": None}, {}))}
-R.check("... null control: a day without any of them teaches both, and so does one that stops neither: away, or a valve on the commanded heat",
+    ("nothing", (), {}), ("a defrost", (), {"defrosting": True}), ("away", (), {"away": True}), ("a valve, no meter", {**_zn_valve, "heat_pump_power_entity": None}, {}))}
+R.check("... null control: a day without any of them teaches both, and so does one that stops neither: defrosts, away, or a valve on the commanded heat",
         all(1.0 not in ratios and 0 not in counts and why is None for pair in _zn_free.values() for ratios, counts, why in pair), f"{_zn_free}")
 
 

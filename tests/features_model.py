@@ -10479,7 +10479,7 @@ _la_ids = _la_cm.learner_entities({_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.in"})
 _la_proof = [len(_la_fab.swapped_learners(w, _la_ids)) for w in (
     None, 3.0, {}, {_la_c.CONF_INDOOR_TEMP_ENTITY: None}, {_la_c.CONF_INDOOR_TEMP_ENTITY: 7.0}, _la_ids,
     {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: ""}, {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"})]
-R.check("... an absent or unreadable id proves no change; an added or replaced sensor is one", _la_proof == [0] * 6 + [10, 10], f"{_la_proof}")
+R.check("... an absent or unreadable id proves no change; an added or replaced sensor is one", _la_proof == [0] * 6 + [11, 11], f"{_la_proof}")
 _la_was = {_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"}
 _la_doc = {"house_heat_loss_scale": 1.3, "vent_cusum": {"stat": 1.0}, "cop_scale": 1.2}
 R.check("... the heat-loss pair is left to its own void path, which re-anchors what remains", _la_cm.without_swapped(

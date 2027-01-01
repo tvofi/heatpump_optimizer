@@ -53318,7 +53318,7 @@ _R11_CL_NAME_RE = re.compile(
     r"|_track_curve_comfort|_record_accuracy|_interval_measured_heat_kw"
     r"|_closed_interval|track_comfort|measured_heat_kw"
     r"|_interval_space_power|span_heat|bridges_hot_water"
-    r"|slab_space_split|pending_unplanned_charge|unplanned_charge"
+    r"|slab_space_split|unplanned_charge"
     r"|_settle_|async_adopt_|(?:identify|identify_slab|step|book_measured|record_day|record_miss|attribute)$)"
 )
 _R11_CL_CALLS = frozenset({"learner_newton_step"})
@@ -53698,9 +53698,9 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._power_headroom'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_forecast'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._pv_surplus_series'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, unplanned)', "pending is not None and pending.get('split') is not None", 'pairs_interval(elapsed, ', 'power_frozen in'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._record_accuracy'): ('guarded', ('_accuracy_freeze_allows_sample(indoor_frozen, told.unplanned_charge)', "pending is not None and pending.get('split') is not None", 'pairs_interval(elapsed, ', '_learning_frozen(CONF_POWER_ENTITY, CONF_OUTDOOR_TEMP_ENTITY'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._run_system_identification'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._settle_defrost'): ('guarded', ('unplanned_charge=unplanned', 'in_frost_band', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator._settle_defrost'): ('guarded', ('evidence=replace(told, ', 'in_frost_band', '_cop_fold_blocked'), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._solve_hubs'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._solve_record'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._track_realised_peak'): ('non_parameter', _R11_CL_WHY["orch"]),
@@ -53832,7 +53832,6 @@ _R11_CL_REGISTRY = {
     ('heat_energy.py', 'HeatEnergyMeter.observe_counters'): ('non_parameter', 'counter reset/read boundary upstream of span_heat'),
     ('heat_energy.py', 'HeatEnergyMeter.observe_cycle'): ('non_parameter', 'cycle counter/tank snapshot recorder; feeds attribution and unplanned_charge'),
     ('heat_energy.py', 'HeatEnergyMeter.observe_mode'): ('non_parameter', 'mode state sampler; feeds ModeDwell'),
-    ('heat_energy.py', 'HeatEnergyMeter.pending_unplanned_charge'): ('guarded', ('unplanned_charge',), 'features_model.py', 'R11-N-CONFOUNDED-LEARNER'),
     ('heat_energy.py', 'HeatEnergyMeter.restore_basis'): ('non_parameter', _R11_CL_WHY["split"]),
     ('heat_energy.py', 'HeatEnergyMeter.served_space_alone'): ('guarded', ('unplanned_charge', 'dhw <= 0.0'), 'features.py', 'served_space_alone'),
     ('heat_energy.py', 'HeatEnergyMeter.settle'): ('non_parameter', _R11_CL_WHY["split"]),
@@ -53897,7 +53896,6 @@ _R11_CL_REGISTRY = {
     ('settings_index.py', 'back_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'menu_step.step'): ('non_parameter', _R11_CL_WHY["stepper"]),
     ('settings_index.py', 'learned_note'): ('non_parameter', 'options-page display helper reading learner state; writes no model parameter'),
-    ('learning_freeze.py', 'space_evidence'): ('non_parameter', 'decides whether space-learning evidence is admitted; writes no model parameter'),
     ('setup_history.py', 'async_check_inputs'): ('non_parameter', 'reads recorder history for the setup check; writes no model parameter'),
     ('setup_history.py', 'async_evidence'): ('non_parameter', 'builds read-only setup-check evidence from recorder history; writes no model parameter'),
     ('setup_history.py', 'async_repairs'): ('non_parameter', 'publishes setup-check repair issues from read-only evidence; writes no model parameter'),
@@ -53965,7 +53963,7 @@ _R11_CL_REGISTRY = {
     ('thermal_learning.py', '_learned_pair'): ('non_parameter', 'stored parameter dict reader; updates no model parameter'),
     ('thermal_learning.py', 'ThermalLearning._propagated_slab'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'), ('thermal_learning.py', 'ThermalLearning.measured_heat_kw')), "replays the slab on the meter's slab split and interval heat"),
     ('thermal_learning.py', 'ThermalLearning._replay_gate'): ('non_parameter', _R11_CL_WHY["orch"]),
-    ('thermal_learning.py', 'ThermalLearning.space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.unplanned_charge'),), "the freeze evidence is the meter's unplanned-charge verdict"),
+    ('thermal_learning.py', 'ThermalLearning.space_evidence'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.attribution'),), "the freeze evidence is the meter's own answer for the interval"),
     ('thermal_learning.py', 'ThermalLearning._space_interval'): ('routed', (('heat_energy.py', 'HeatEnergyMeter.slab_space_split'),), "the interval's draw is the meter's slab split of the commanded power; None without a usable reading, unless planned: then the commanded draw, for the slab carry alone, never a learner"),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._init_learned'): ('no_fold', _R11_CL_WHY["restore"]),
     ('coordinator.py', '_learning_ports'): ('non_parameter', 'wires what the learners read off the coordinator; writes nothing'),

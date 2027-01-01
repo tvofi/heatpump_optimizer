@@ -56416,7 +56416,10 @@ R.check(
 )
 
 
-# -- `_on_defrost_event`: a transition is a report by definition ------------
+# -- `pump_signals.watch_plant`, the defrost slot: a transition is a report by definition ------------
+from heatpump_optimizer import pump_signals as _t4_ps  # noqa: E402
+
+
 class _T4DefrostState:
     """The one attribute the defrost listener reads off a state."""
 
@@ -56428,7 +56431,7 @@ class _T4DefrostEvent:
     """The one key the defrost listener reads off an event."""
 
     def __init__(self, new_state):
-        self.data = {"new_state": new_state}
+        self.data = {"entity_id": "binary_sensor.d", "new_state": new_state}
 
 
 def _t4_defrost(new_state):
@@ -56436,7 +56439,8 @@ def _t4_defrost(new_state):
     c = _t4_coord()
     dt_util.freeze(_T4_NOW)
     try:
-        c._t4_escaped = _t4_call(c._on_defrost_event, _T4DefrostEvent(new_state))
+        _t4_ps.watch_plant(c, None, {"heat_pump_defrost_entity": "binary_sensor.d"}, lambda _hass, _ids, action: action, dt_util.now)
+        c._t4_escaped = _t4_call(_t4_ps._PLANT_UNSUBS.pop(c), _T4DefrostEvent(new_state))
     finally:
         dt_util.freeze(None)
     return c
