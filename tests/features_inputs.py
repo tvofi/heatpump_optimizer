@@ -7291,9 +7291,9 @@ for _pw_key in (_in_const.CONF_FLOW_METER_ENTITY, _in_const.CONF_HOUSE_FLOW_METE
             all(g == (None, "implausible", "implausible") for g in _pw_got), f"{_pw_got}")
     R.check(f"{_pw_key}: an ordinary flow stands (null control)",
             _pw_ok[1:] == (None, None) and 0.9 < _pw_ok[0] < 1.1, f"{_pw_ok}")
-    _pw_edge = [_pw_read(_pw_key, raw, "L/h", "read_flow_kg_s") for raw in ("0", "54000")]
+    _pw_edge = [_pw_read(_pw_key, raw, "kg/s", "read_flow_kg_s") for raw in ("0", "15")]
     R.check(f"{_pw_key}: a flow of zero and one at the ceiling both stand",
-            _pw_edge == [(0.0, None, None), (_in_const.FLOW_UNIT_TO_KG_S["L/h"] * 54000, None, None)],
+            _pw_edge == [(0.0, None, None), (15.0, None, None)],
             f"{_pw_edge}")
 R.check(
     "a power reading exactly at its ceiling stands",
