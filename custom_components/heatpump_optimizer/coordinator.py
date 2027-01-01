@@ -6644,8 +6644,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         comfort = learners.get("comfort")
         if isinstance(comfort, dict):
             self._comfort_learner = ComfortLearner.from_dict(
-                comfort, self._comfort_learner.configured_weight, not self._comfort_learner.per_currency
-            )
+                comfort, self._comfort_learner.configured_weight, not self._comfort_learner.per_currency)
             self._apply_comfort_weight()
         defrost = learners.get("defrost")
         if isinstance(defrost, dict):
