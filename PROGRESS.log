@@ -12,3 +12,5 @@
 1798799319 CKPT self-tests of the selected steps running snapshot f183eae4d883
 1798799341 HB waits for done-dbg
 1798799613 HB waits for done-old
+1798799850 HB alive
+1798799851 HB waits for done-pa3
