@@ -39,7 +39,7 @@ import numpy as np
 from .batchmath import row_sums
 from .const import HISTORY_LENGTH
 from .dhw_schedule import DHWWindowError, Window, hour_in_windows, parse_windows
-from .drift import utc_elapsed_seconds
+from .drift import stored_instant, utc_elapsed_seconds
 from .grid_fee import GridFeeError, parse_month_range
 from .payload import PeakTariff
 
@@ -381,9 +381,9 @@ class PeakTracker:
         last window included, and the open month's running one. A window that
         ended by ``when`` is closed first, whoever observes or settles first.
         """
-        opened = self._window_key.partition("|")[0]
-        now = _window_slot(when, tariff.window_minutes).isoformat()
-        if opened and opened != now and utc_elapsed_seconds(when, datetime.fromisoformat(opened)) > 0:
+        opened = stored_instant(self._window_key.partition("|")[0], when.tzinfo)
+        slot = _window_slot(when, tariff.window_minutes)
+        if opened is not None and utc_elapsed_seconds(slot, opened) > 0:
             self._close_window(tariff)
             self._clear_window()
         statements = [(self.month, self.billed_peak_kw(tariff))]
