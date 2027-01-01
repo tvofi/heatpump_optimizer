@@ -1,3 +1,4 @@
 1798808049 INIT r13-verify-D11-4
 1798808195 HB load 2.28
 1798808195 HB alive
+1798808498 HB load 15.70; f1 running 4m lines=13 last=RESULT swapins=0; f2 running 4m lines=0 last=; f67 ended rc=0 lines=38 last=RESULT swapins=0
