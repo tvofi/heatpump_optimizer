@@ -321,6 +321,18 @@ def read(pr: int, head: str, owed: "Callable[[str, str], Owed]", repo: Path, get
     return got, f"record {got['n']}, {got['red_before']} red before it, tested on {branch} at {got['base'][:12]}"
 
 
+def leak(repo: Path, commit: str, ref: str, logs: "dict[str, bytes]") -> "str | None":
+    """Why pushing this record would publish the box's own paths or name, or None, by the one owner of that rule."""
+    seat_tools = str(HERE.parents[1] / "tools/audit/seat")      # asked only here: a reader runs without that file
+    if seat_tools not in sys.path:
+        sys.path.append(seat_tools)
+    import ref_privacy
+    author, committer = git(repo, "log", "-1", "--format=%ae%n%ce", commit).decode().split()
+    held = ((path, ref_privacy.body_refusal(log.decode("utf-8", "replace"))) for path, log in sorted(logs.items()))
+    return ref_privacy.refusal(ref, [("the commit", ref)], emails=[("the author email", author), ("the committer email", committer)]) \
+        or next((f"{path}: {why}" for path, why in held if why), None)
+
+
 def publish(doc: dict, logs: "dict[str, bytes]", key: Path, repo: Path) -> int:
     """Sign `doc`, every field but `n`, as the next number at its head, and create its branch. The number, or Refused: a number
     that appeared in the meantime is never written over."""
@@ -337,6 +349,8 @@ def publish(doc: dict, logs: "dict[str, bytes]", key: Path, repo: Path) -> int:
         written = run(["git", "-C", str(repo), "write-tree"], env=env).stdout.decode().strip()
     ref = place(doc["pr"], doc["head"], n)
     commit = git(repo, "commit-tree", written, "-m", ref).decode().strip()
+    if why := leak(repo, commit, ref, logs):
+        raise Refused(f"privacy: {why}")
     git(repo, "push", "-q", f"--force-with-lease=refs/heads/{ref}:", "origin", f"{commit}:refs/heads/{ref}")
     return n
 
