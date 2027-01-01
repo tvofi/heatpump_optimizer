@@ -1,4 +1,4 @@
-INCOMPLETE: all points below are settled and point to merge, except one house of item 3 (radiators on both floors, 27 C) that moved between the trees; being repeated now.
+Fix review: merge c626824436f5d5c9c7278bab654d79bab4a16707
 
 Instruments: seats/D17-s2/loop_return.py is the finder's; r13_loop_reading_null.py and its --upstairs arm are the builder's;
 ev/update_arm.py, ev/topo_enum.py and the mutants are this reviewer's. Base f7caa76e9c, whose custom_components equal origin/main's 4989674191b5.
@@ -10,6 +10,8 @@ ev/update_arm.py, ev/topo_enum.py and the mutants are this reviewer's. Base f7ca
 3. Null matrix, 96 houses, no sensor, 27 C and 38 C, two cycles: 0 of 96 houses without the sensor differ, and 1 of the other houses' 160
    sensor arms; 32 of the fault's 32 arms do. Of those 32, 32 were unlike the house without the sensor before, 0 are now. The harness sees:
    in 49 arms of other houses the sensor does act (ev/null.txt).
+   The one other arm (radiators on both floors, smart_read, no tank, 27 C; 96.07 to 95.90 kWh) has no slab in either tree. Repeated twice in
+   each tree, all readings, every row is byte-identical (ev/one-house.txt): not the change. Cause not found; the box was fully loaded then.
 4. Mutants of the three changed lines: 11 of 11 killed by features_model.py or guard_pins.py, among them the base's own line put back
    (ev/mut.txt, ev/mut2.txt). Two of slab_keep's die by a KeyError that stops features_model.py, not by a named check.
 5. A restart in the middle: six hours at 38 C, disk kept, 15 minutes off, six more half hours: every plan and slab equal to the house without
@@ -23,7 +25,7 @@ ev/update_arm.py, ev/topo_enum.py and the mutants are this reviewer's. Base f7ca
 9. Siblings that read this sensor: read_fields' other callers (reading_ok, modelled_slabs, _propagated_slab) follow the new answer. flow_anchor
    and setup_check take it as water, not as a slab; flow_meter offers it on one zone only. None has the fault.
 10. Gates at the head: features_model 1266 ok, guard_pins 1248 ok, structure passes, env_drift --all: no unclaimed drift, no stale fixture.
-    entities.py: 3533 ok, rc 0.
+    entities.py: 3533 ok, rc 0, the features freeze among them.
     VERSION, manifest, notes and golden files untouched. merge-tree onto origin/main is clean. All six languages carry the new sentence.
 11. The delta since 9a93d4e6fc: two mutation pins and the harness's --upstairs arm; no production code.
 
