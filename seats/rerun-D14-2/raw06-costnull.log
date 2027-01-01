@@ -1,0 +1,13 @@
+CELL 9b111749ab (2.3185, 0.2107, 2045.3)
+CELL 9b111749ab (2.2449, 0.204, 2046.4)
+CELL 9b111749ab (2.2653, 0.2053, 2041.0)
+CELL 9b111749ab (2.2406, 0.1993, 2042.9)
+CELL 9b111749ab (2.1724, 0.1988, 2044.4)
+CELL 9b111749ab (2.2766, 0.2058, 2042.4)
+RESULT 0_9b111749ab_cpu_ratio=2.2653 ratio range 2.172-2.318
+RESULT 0_9b111749ab_loop_cpu_ratio=0.2053 ratio range 0.199-0.211
+RESULT 1_9b111749ab_cpu_ratio=2.2449 ratio range 2.241-2.277
+RESULT 1_9b111749ab_loop_cpu_ratio=0.2040 ratio range 0.199-0.206
+RESULT thread_factor=1.0
+RESULT load1=1.05
+RESULT swapins=0

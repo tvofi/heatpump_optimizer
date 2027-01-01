@@ -1,0 +1,31 @@
+RESULT 9b111749ab_calls=4707413 calls tottime 7.0 s
+RESULT 9b111749ab_calls=4707413 calls tottime 7.0 s
+-- 9b111749ab -> 9b111749ab most added calls
+          +0   +0.00s zone_physics.py:_direct_span
+          +0   +0.00s cop_law.py:carnot_ratio
+          +0   +0.00s worker_pipe.py:send_job
+          +0   +0.00s batchmath.py:row_sums
+          +0   +0.00s zone_solver.py:shortfall_kw
+          +0   +0.00s zone_physics.py:uncoupled_dhw_tracks
+          +0   +0.00s optimizer.py:_power_to_displace_schedule
+          +0   +0.00s dhw_schedule.py:binding_windows
+          +0   +0.00s duty_legs.py:_mode_runs
+          +0   +0.00s thermal_model.py:store_step
+          +0   +0.00s thermal_model.py:compute_solar_gain
+          +0   +0.00s thermal_model.py:_cop_law
+          +0   +0.00s optimizer.py:objective
+          +0   +0.00s dhw_planner.py:_dhw_cop_profile
+   most added own time
+          +0   +0.00s zone_physics.py:_direct_span
+          +0   +0.00s cop_law.py:carnot_ratio
+          +0   +0.00s worker_pipe.py:send_job
+          +0   +0.00s batchmath.py:row_sums
+          +0   +0.00s zone_solver.py:shortfall_kw
+          +0   +0.00s zone_physics.py:uncoupled_dhw_tracks
+          +0   +0.00s optimizer.py:_power_to_displace_schedule
+          +0   +0.00s dhw_schedule.py:binding_windows
+          +0   +0.00s duty_legs.py:_mode_runs
+          +0   +0.00s thermal_model.py:store_step
+RESULT thread_factor=1.0
+RESULT load1=0.98
+RESULT swapins=0

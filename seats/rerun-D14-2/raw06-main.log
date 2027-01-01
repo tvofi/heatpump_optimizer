@@ -1,0 +1,31 @@
+RESULT 7aaeca63f4_calls=4049228 calls tottime 5.8 s
+RESULT 9b111749ab_calls=4707413 calls tottime 7.2 s
+-- 7aaeca63f4 -> 9b111749ab most added calls
+      +73338   +0.01s thermal_model.py:nzone_active
+      +57020   +0.01s thermal_model.py:step_humidity
+      +46990   +0.01s thermal_model.py:buffer_tank_thermal_mass
+      +46536   +0.01s thermal_model.py:delivered_heat_kw
+      +41855   +0.02s thermal_model.py:buffer_tank_heat_loss_coefficient
+      +41759   +0.02s emitters.py:buffer_capacity
+      +41519   +0.03s zone_physics.py:_stood
+      +41519   +0.03s valve_store.py:buffer_loss_kw
+      +41519   +0.01s thermal_model.py:buffer_room_temp
+      +36612   +0.01s thermal_model.py:dhw_tank_setpoint
+      +34255   +0.01s zone_physics.py:<genexpr>
+      +34075   +0.01s thermal_model.py:slab_heat_transfer_floored
+      +31984   +0.00s defrost.py:_trusted
+      +31676   +0.01s dhw_planner.py:_beside_at
+   most added own time
+        +336   +0.12s zone_physics.py:_direct_span
+       +9263   +0.11s zone_physics.py:_step_unvalved_1z
+       +4894   +0.08s zone_groups.py:zone_loss
+         +88   +0.07s dhw_planner.py:_clamp_dhw_to_capacity
+      +17656   +0.06s zone_groups.py:legacy_zone_groups
+       +4800   +0.05s zone_solver.py:thermostat_demand_kw
+      +18211   +0.05s thermal_model.py:store_step
+       +9263   +0.05s zone_physics.py:step_nodes
+      +29563   +0.05s emitters.py:floor_slabs
+        +528   +0.04s zone_solver.py:comfort_terms
+RESULT thread_factor=1.0
+RESULT load1=0.66
+RESULT swapins=0
