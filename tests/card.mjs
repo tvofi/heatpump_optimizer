@@ -21293,7 +21293,16 @@ print(json.dumps({
 
   const nouns = words(shown(receipt, { language: "de" }, "savings")).find((w) => w.startsWith("Umfasst")) || "";
   check("D4-s1-04: the German receipt keeps the capitals of its nouns", nouns.startsWith("Umfasst Spot-Energie, Netzentgelt Energie, Leistungspreis."), nouns);
-  check("D4-s3-06: an amount in the receipt stays on one line with its unit", /\.receipt-table \.num \{ white-space: nowrap; \}/.test(fn("RECEIPT_CSS")));
+  fn("setLanguage")("en");
+  check("D4-s3-06: no line break parts an amount from its currency, and the receipt writes its amounts so", fn("fmtMoney")(498.25, "SEK") === "498.25\u00a0SEK"
+    && ["498.25", "612.25", "21.00"].every((n) => collect(shown(receipt, { language: "en" }, "savings").shadowRoot).join("\n").includes(`${n}\u00a0SEK`)));
+  const ticks = (locale) => { fn("setLanguage")(locale.language, locale); const out = [0, 6, 18].map(fn("fmtHourTick")).join().replace(/\s/g, " "); fn("setLanguage")("en"); return out; };
+  const under = [ticks({ language: "en" }), ticks({ language: "en", time_format: "24" }), ticks({ language: "sv" })].join(" | ");
+  check("an hour under the replay's axis is short on a 12-hour clock, whose full form does not fit a phone", under === "12 AM,6 AM,6 PM | 00:00,06:00,18:00 | 00:00,06:00,18:00", under);
+  const clocked = Object.entries(vm.runInContext("STRINGS.de", ctx)).filter(([, v]) => /\{(?:time|from|to|when)\} Uhr/.test(v)).map(([k]) => k);
+  check("no German sentence puts Uhr behind a time the profile may write as 06:00 PM", !clocked.length, clocked.join());
+  const degree = fn("degreeRow")({ down: { monthly_cost_delta: -3150, horizon_days: 30 }, up: { monthly_cost_delta: 3325, horizon_days: 30 } }, "HUF");
+  check("the price of a degree is grouped like the amount beside it", degree.detail.includes("3,325 HUF"), degree.detail);
 
   // Text and its ground from one switch: no status word of the panel without its own ground, no theme colour in the chart.
   const css = collect(shown(slotStates, { language: "en" }).shadowRoot).join("\n").replace(/\\n/g, " ").replace(/\/\*.*?\*\//g, " ");

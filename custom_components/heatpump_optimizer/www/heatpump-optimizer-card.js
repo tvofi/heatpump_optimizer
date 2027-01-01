@@ -2589,7 +2589,7 @@ const STRINGS = {
     "health.model_cop_low": "Unter dem eigenen Verlauf",
     "health.model_cop_fine": "Keine Anzeichen von Verschlechterung.",
     "health.model_cop_alarm": "Sie liefert weniger Wärme pro kWh als früher; prüfe Filter, Abtauung und Durchfluss.",
-    "health.model_gains_peak": "Personen, Kochen und Geräte tragen gegen {time} Uhr zusammen {kw} kW bei.",
+    "health.model_gains_peak": "Personen, Kochen und Geräte tragen gegen {time} zusammen {kw} kW bei.",
     "health.support_title": "Stimmt etwas nicht?",
     "health.support_detail": "„Diagnose herunterladen“ speichert eine Datei für einen Fehlerbericht: Sie enthält die letzte Diagnose, Eingangszustände, den aktuellen Plan und das, was das Modell gelernt hat, ohne Token, Namen, Personen, Kalender und Standorte.",
     "health.act_diagnostics": "Diagnose herunterladen",
@@ -6241,24 +6241,36 @@ function fmtPrice(v) {
   return fmtNum(v, Math.abs(v) < PRICE_FINE_BELOW ? 3 : 2);
 }
 
-/** An amount of money with its currency. */
+/** An amount of money with its currency, which no line break parts from it. */
 function fmtMoney(v, currency) {
-  return `${fmtNum(v, 2)} ${currency}`;
+  return `${fmtNum(v, 2)}\u00a0${currency}`;
 }
 
-/** A time of day as hours and minutes, in the reader's own clock. */
-function fmtClock(ms) {
+/** The reader's own clock: hours and minutes, or the bare hour for `narrow`. */
+function clockFormat(narrow) {
   const { time, own, formats } = READER;
-  if (!formats.has("clock")) {
-    formats.set("clock", new Intl.DateTimeFormat(time === "system" ? undefined : own, {
-      hour: "2-digit", minute: "2-digit", hourCycle: TIME_FORMAT_CYCLES[time] }));
+  const key = narrow ? "hour" : "clock";
+  if (!formats.has(key)) {
+    formats.set(key, new Intl.DateTimeFormat(time === "system" ? undefined : own, {
+      ...(narrow ? { hour: "numeric" } : { hour: "2-digit", minute: "2-digit" }), hourCycle: TIME_FORMAT_CYCLES[time] }));
   }
-  return formats.get("clock").format(new Date(ms));
+  return formats.get(key);
+}
+
+/** A time of day as hours and minutes. */
+function fmtClock(ms) {
+  return clockFormat(false).format(new Date(ms));
 }
 
 /** An hour of the day that belongs to no date, 7.5 for half past seven, in the reader's own clock. */
 function fmtHour(hour) {
   return fmtClock(new Date(2024, 0, 1, 0, Math.round(hour * 60)));
+}
+
+/** A whole hour under an axis: "6 AM" on a 12-hour clock, where five of "06:00 AM" do not fit a phone. */
+function fmtHourTick(hour) {
+  const bare = clockFormat(true);
+  return bare.resolvedOptions().hour12 ? bare.format(new Date(2024, 0, 1, hour)) : fmtHour(hour);
 }
 
 /** The translation for `key`, with `{name}` placeholders interpolated.
@@ -15221,7 +15233,7 @@ function degreeRow(tiles, currency) {
   const at = tiles.down.status
     ? new Date(Math.min(Date.parse(tiles.down.computed_at), Date.parse(tiles.up.computed_at))) : null;
   return { ...row, value: save, title: L("advisor.degree_title"),
-    detail: [L("advisor.degree_detail", { up: cost, currency, days }),
+    detail: [L("advisor.degree_detail", { up: fmtNum(cost, 0), currency, days }),
       at && Number.isFinite(at.getTime()) ? L("advisor.degree_at", { when: fmtExpiry(at) }) : ""].filter(Boolean).join(" ") };
 }
 
@@ -16038,7 +16050,6 @@ const RECEIPT_CSS = `
 .receipt-sub, .replay-sub { color: var(--hpo-text-2, #727272); font-size: var(--hpo-text-sm, 13px); }
 .receipt-total { font-size: var(--hpo-text-xl, 28px); font-weight: 600; font-variant-numeric: tabular-nums; }
 .receipt-h { margin: 0 0 6px; font-size: 1em; font-weight: 600; }
-.receipt-table .num { white-space: nowrap; }
 .receipt-bar {
   display: grid; grid-template-columns: minmax(0, 1fr) 7em auto;
   gap: 8px; align-items: center; font-size: var(--hpo-text-sm, 13px); padding: 3px 0;
@@ -16183,7 +16194,7 @@ function replayHtml(st, cur, widthPx) {
   }
   const W = replayWidth(widthPx);
   const ticks = [0, 6, 12, 18, 24].map((h) =>
-    `<text x="${(40 + ((W - 48) * h) / 24).toFixed(1)}" y="324" font-size="12" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}" fill="var(--hpo-text-2, #727272)">${fmtHour(h % 24)}</text>`).join("");
+    `<text x="${(40 + ((W - 48) * h) / 24).toFixed(1)}" y="324" font-size="12" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}" fill="var(--hpo-text-2, #727272)">${fmtHourTick(h % 24)}</text>`).join("");
   const house = "var(--hpo-series-house_temp, #008300)";
   const price = "var(--hpo-series-price, #4a3aa7)";
   const svg = `<svg viewBox="0 0 ${W} 330" role="img" aria-label="${esc(L("replay.title"))}">${

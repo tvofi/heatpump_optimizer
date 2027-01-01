@@ -490,6 +490,45 @@ function hpoContrastKit() {
 }
 const contrastKitScript = { content: hpoContrastKit.toString() };
 
+/** The receipt and the replay on a phone: figures whole, hours apart, in the longest languages and on a 12-hour clock. */
+async function receiptOnPhone({ browser, check, plan }) {
+  const st = pageStates(plan), EUR = (k) => k / 10;
+  delete st["sensor.heat_pump_optimizer_plan_monthly_savings"];
+  st["sensor.heat_pump_optimizer_monthly_savings"] = { state: "10", attributes: { unit_of_measurement: "EUR",
+    savings_months: [{ month: "2026-01", baseline_sek: 80, actual_sek: 65.2, savings_sek: 14.8, savings_pct: 18.5 }],
+    receipts: [{ month: "2026-01", lines: { spot: { kwh: 1238, sek: EUR(498) }, grid_fee: { kwh: 1238, sek: EUR(74) }, capacity: { kwh: 0, sek: EUR(40) } },
+      basis: ["spot", "grid_fee", "capacity"], total_sek: EUR(612), capacity_peak_kw: 5.8, compressor_starts: 212, reasons: {} }],
+    plan_replay: { start: "2026-02-14T00:05:00+01:00", step_minutes: 15, room: Array(97).fill(21), cost: Array.from({ length: 97 }, (_, i) => i / 20),
+      measured: { t: [6, 12, 24], room: [20.7, 20.4, 20], cost: [1, 2, 5] } } } };
+  const seen = [];
+  for (const [language, width] of [["de", 360], ["fi", 360], ["en", 360]]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 1000 }, deviceScaleFactor: 1 });
+    await ctx.clock.setFixedTime(Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR);
+    const page = await ctx.newPage();
+    await page.setContent(`<!doctype html><style>html{${THEMES.light}}body{margin:0;padding:8px;font-family:Roboto,sans-serif}</style>`);
+    await page.addScriptTag({ path: CARD_SRC });
+    seen.push({ language, ...await page.evaluate(([states, language]) => {
+      const c = document.createElement("heatpump-optimizer-card");
+      document.body.appendChild(c);
+      c.setConfig({ type: "custom:heatpump-optimizer-card" });
+      c.hass = { states, language, themes: { darkMode: false } };
+      c._onCardClick({});
+      c.dialog.page = "savings";
+      c._render();
+      const body = c.shadowRoot.querySelector("dialog[open] .dlg-body"), edge = body.getBoundingClientRect().left + body.clientWidth, range = document.createRange();
+      const ink = (e) => { range.selectNodeContents(e); return range; };
+      const cells = [...body.querySelectorAll(".receipt-table .num")].filter((e) => e.textContent.trim());
+      const ticks = [...body.querySelectorAll(".replay > svg text")].slice(-5).map((e) => e.getBoundingClientRect());
+      return { cells: cells.length, cut: cells.filter((e) => ink(e).getBoundingClientRect().right > edge).map((e) => e.textContent),
+        parted: cells.filter((e) => /\d\s(?:EUR)$/.test(e.textContent) && ink(e).getClientRects().length > 1).map((e) => e.textContent),
+        gap: Math.min(...ticks.slice(1).map((r, i) => r.left - ticks[i].right)) };
+    }, [st, language]) });
+    await ctx.close();
+  }
+  check("D4-s3-06 on a 360 px phone the receipt cuts no figure and parts no amount from its unit, and the replay's hours stand apart",
+    seen.every((s) => s.cells >= 9 && !s.cut.length && !s.parted.length && s.gap > 8), JSON.stringify(seen));
+}
+
 /** R9-UI-3 review, widened by R10-HOTFIX-CARD-HEALTH-TEXT: the card's text in
  * all four theme/darkMode pairings. The two mismatched ones are what Home
  * Assistant produces but no P9 grid cell renders. HA reports
@@ -4558,6 +4597,7 @@ try {
   // must clear 4.5:1 against what it is painted on, in that mismatch and in
   // its mirror image -- on the tile and on every dialog page.
   await themeMismatch({ browser, check, plan });
+  await receiptOnPhone({ browser, check, plan });
   // Carry 0: the default theme switched live, both directions, dialog open.
   await themeLiveSwitch({ browser, check, plan });
   await blockerHide({ browser, check, plan });
