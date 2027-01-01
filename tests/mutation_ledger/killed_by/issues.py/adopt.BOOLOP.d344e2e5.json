@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/issues.py:adopt BOOLOP d344e2e5",
-  "killed_by": "tests/features_surface.py",
-  "old": "        lost = issue_id.startswith(_UNSCOPED_PREFIX) and not issue_id.endswith(tuple(notice_id(\"\", i) for i in ids))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`lost = issue_id.startswith(_UNSCOPED_PREFIX) or not issue_id.endswith(tuple(notice_id(\"\", i) for i in ids))`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
-}
