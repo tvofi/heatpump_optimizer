@@ -38,7 +38,7 @@ from types import SimpleNamespace
 import numpy as np
 from homeassistant.util import dt as _sa_dt
 
-from harness import notice_key, SEPARATE_TANK, EndedTask, with_learners, learners_of, LEARNERS_CODE, FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC, with_rows
+from harness import ENTRY_IDS, notice_key, SEPARATE_TANK, EndedTask, with_learners, learners_of, LEARNERS_CODE, FakeEntry as _DsFakeEntry, FakeHass, FakeState, Results, UTC, with_rows
 from plants import _run_supply  # noqa: E402
 from profiles import house as _un_house, prices as _un_prices, solve_inputs, weather as _un_weather
 
@@ -2025,7 +2025,7 @@ _HDR_N = 32
 def _hdr_rig(*, start=0.5, clamped=False, running=False, prices=None, draws=None, t0=50.0, p_min=1.0, n=_HDR_N, dt=0.25,
              p_run=4.8):
     """A planner that plans runs, on the default 200 l tank, and its context."""
-    params = ThermalParameters(min_electrical_power=p_min, max_electrical_power=6.0)
+    params = ThermalParameters(dhw_enabled=True, min_electrical_power=p_min, max_electrical_power=6.0)
     planner = DhwPlanner(
         ThermalModel(params), SimpleNamespace(pv_export_price=0.0),
         charge_runs=_hdr_dc.ChargeRuns(start, running, clamped))
@@ -5446,6 +5446,7 @@ try:
         def arbiter_inputs(self):
             return SimpleNamespace(config={}, hass=_cl_hass, entry_id="cl")
 
+    ENTRY_IDS.add("cl")
     _cl_pc = _ClPumpCoord()
     _cl_held = _cl_pump.state_for(_cl_pc)
     _cl_held.written, _cl_held.misses = {"space_setpoint": (23.0, _cl_t0)}, {"space_setpoint": 1}

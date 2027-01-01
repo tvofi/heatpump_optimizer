@@ -161,7 +161,7 @@ def _runup_stops_at_the_ordinary_floor() -> bool:
     A high ordinary floor is already the heat the plan owes. Continuing
     the walk writes earlier run-up floors below that, including negatives.
     """
-    params = ThermalParameters()
+    params = ThermalParameters(dhw_enabled=True)
     opt = HeatPumpOptimizer(
         ThermalModel(params),
         OptimizationConfig(

@@ -11976,11 +11976,12 @@ def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str
             fn = node.func
             name = fn.id if isinstance(fn, ast.Name) else (fn.attr if isinstance(fn, ast.Attribute) else "")
             is_notice_report = name == "report" and isinstance(fn, ast.Attribute) and "notice" in ast.unparse(fn.value).lower()
-            if name not in ("set_issue", "create_issue", "_create_issue", "async_create_issue") and not is_notice_report:
+            if name not in ("set_issue", "create_issue", "_create_issue", "async_create_issue", "Finding") and not is_notice_report:
                 continue
             if fname == "issues.py" and name in ("create_issue", "async_create_issue"):
                 continue
-            if fname == "setpoint_check.py" and name == "set_issue" and len(node.args) >= 2 and isinstance(node.args[1], ast.Name) and node.args[1].id == "issue_id":
+            # The writer's own forwards: each ``report`` and ``Finding`` call names its key itself.
+            if fname == "issues.py" and name == "set_issue" and len(node.args) >= 2 and ast.unparse(node.args[1]) in ("issue_id", "found.issue_id"):
                 continue
             if name == "set_issue" and len(node.args) >= 3 and isinstance(node.args[2], ast.Constant) and node.args[2].value is False:
                 continue
@@ -11993,6 +11994,8 @@ def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str
                 key_expr = node.args[4]
             elif name in ("create_issue", "_create_issue", "async_create_issue") and len(node.args) >= 3:
                 key_expr = node.args[2]
+            elif name == "Finding":
+                key_expr = node.args[0]
             elif len(node.args) >= 2:
                 key_expr = node.args[1]
             else:
