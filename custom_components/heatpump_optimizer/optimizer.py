@@ -77,7 +77,7 @@ from .fd_gradient import (
     run_once as _run_once,
 )
 from .manual_plan import _pin_is_free
-from .comfort_floor import FloorRaise, mark_room_floor, raised_by, raised_floor
+from .comfort_floor import FloorRaise, mark_room_floor, solve_floor, stacked_raises
 from .payload import (
     CurrentAction,
     IDLE_REASONS,
@@ -3410,14 +3410,10 @@ def _comfort_bounds(
     comfort_targets = np.array([own.get_comfort_temp(hour, when) for own, hour, when in held])
     low, temp_max_bounds = np.array([own.get_temp_bounds(hour, when) for own, hour, when in held]).T
     margins = None if min_temp_margins is None else _padded_nonneg(min_temp_margins, n_steps)
-    temp_min_bounds, comfort, mold = raised_floor(low, temp_max_bounds, margins, min_temp_floors, n_steps)
-    lifts, unlifted = None, margins
-    if room_lifts is not None:  # the same arithmetic on the margins less the lift, clipped at 0
-        unlifted = _padded_nonneg((0.0 if margins is None else margins) - _padded_nonneg(room_lifts, n_steps), n_steps)
-        lifts = temp_min_bounds - raised_floor(
-            low, temp_max_bounds, unlifted, min_temp_floors, n_steps)[0]  # >= 0: each step is monotone in the margins
-    return comfort_targets, temp_min_bounds, temp_max_bounds, FloorRaise(
-        low, raised_by(low, temp_min_bounds, comfort, mold, unlifted), lifts)
+    unlifted = None if room_lifts is None else _padded_nonneg(  # the margins less the lift, clipped at 0
+        (0.0 if margins is None else margins) - _padded_nonneg(room_lifts, n_steps), n_steps)
+    temp_min_bounds, floor_raise = solve_floor(low, temp_max_bounds, margins, unlifted, min_temp_floors, n_steps)
+    return comfort_targets, temp_min_bounds, temp_max_bounds, floor_raise
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -4004,8 +4000,7 @@ class HeatPumpOptimizer:
                         h.n_steps,
                         idle=IdleContext(other=plan.dhw_power, caps=idle_caps),
                         outlook=slot_drivers.WeatherOutlook(h.outdoor_temps, judged.comfort_targets, h.dt),
-                    ), plan.run_why.get(slot_drivers.SPACE)), h.power_caps_reasons), room, judged.temp_min_bounds,
-                        None if judged.floor_raise is None else judged.floor_raise.room_lifts),
+                    ), plan.run_why.get(slot_drivers.SPACE)), h.power_caps_reasons), room, judged.temp_min_bounds, judged.floor_raise),
                     h.space_pins,
                 ),
                 h.space_blocked,
@@ -4774,9 +4769,7 @@ class HeatPumpOptimizer:
                 own, steps, min_temp_margins if zone_lifts is None else margins + zone_lifts[k], mold,
                 None if zone_lifts is None else zone_lifts[k])
             for k, (own, mold) in enumerate(zip(zone_configs(self.config), zone_mold_floors(self.config, min_temp_floors)))))
-        configured, by, lifts = zip(*raises)
-        return np.array(targets), np.array(lows), np.array(highs), FloorRaise(
-            np.array(configured), np.array(by), None if lifts[0] is None else np.array(lifts))
+        return np.array(targets), np.array(lows), np.array(highs), stacked_raises(raises)
 
     def _build_space_power_caps(
         self,
