@@ -292,7 +292,7 @@
   },
   {
    "seam": "other writes",
-   "best_move": "one hold ledger in place of five tables",
+   "best_move": "one hold ledger in place of eight tables",
    "made_in": "R13-SEAM-HOLD-LEDGER, read by room control and R13-NZONE-BARE-VALVES",
    "left": "none found"
   },
@@ -458,13 +458,13 @@
   },
   {
    "lane": "severity-definition",
-   "what": "round 11 to 13 rated again, blind",
+   "what": "rounds 11 to 13 rated again, blind: in, as update 1",
    "files": [
     "dev/governance/roles/COMMON.md"
    ],
    "may_start": "every group",
    "waits": [],
-   "why": "the order here follows the effect on a house and the edges, not the word"
+   "why": "done on 1 January; what is high comes first (UPDATE-1.md)"
   },
   {
    "lane": "issue-numbers",
@@ -525,6 +525,10 @@
   {
    "risk": "A valve that does not open by itself is shut when Home Assistant crashes: the room goes cold, or the pump's flow falls too low. The owner has accepted it with a warning.",
    "check": "the measured share of valves found shut by a crash at any hour, in the design note; the warning accepted for each valve; v12.3 does not wait for the group, v13.0 does"
+  },
+  {
+   "risk": "A house that pays in euro and has turned its comfort weight down against today's scale gets colder rooms after R13-COMFORT-MONEY",
+   "check": "the design note's rule for a stored weight; breach of the comfort floor per currency, before and after"
   }
  ],
  "release_cuts": [
@@ -540,7 +544,8 @@
     "R13-SEAM-WRITE-DOOR",
     "R13-SEAM-NOTICES",
     "R13-CALENDAR-AND-SMALL",
-    "R13-BLUEPRINTS"
+    "R13-BLUEPRINTS",
+    "R13-COMFORT-MONEY"
    ]
   },
   {
@@ -636,8 +641,8 @@
   }
  },
  "closing": {
-  "p50": "2027-01-24",
-  "p80": "2027-01-27",
+  "p50": "2027-01-25",
+  "p80": "2027-01-28",
   "start": "2027-01-03T06:00:00Z",
   "method": "closing_mc.py, 1200 seeded runs over the plan's own edges: 20 slots, three groups at once in coordinator.py, the weekly allowance priced at round 12's measured pace, design notes charged, 15 to 60 late groups, what an earlier release needs goes first",
   "allowance_no_limit": {
@@ -645,30 +650,34 @@
    "p80": "2027-01-22"
   },
   "allowance_half_again": {
-   "p50": "2027-01-21",
-   "p80": "2027-01-23"
+   "p50": "2027-01-22",
+   "p80": "2027-01-24"
   },
   "allowance_a_third_less": {
-   "p50": "2027-01-30",
-   "p80": "2027-02-04"
+   "p50": "2027-01-31",
+   "p80": "2027-02-05"
   },
   "two_at_once_in_coordinator": {
+   "p50": "2027-01-27",
+   "p80": "2027-01-30"
+  },
+  "late_groups_55_to_80": {
    "p50": "2027-01-26",
    "p80": "2027-01-29"
   },
-  "late_groups_55_to_80": {
-   "p50": "2027-01-25",
-   "p80": "2027-01-28"
-  },
-  "replan": "2027-01-20T11:31Z with two at once in coordinator.py, without an allowance limit and without late groups of its own",
+  "replan": "2027-01-22T22:15Z with two at once in coordinator.py, without an allowance limit and without late groups of its own",
   "cuts_p50": {
    "v12.1.0": "2027-01-10",
    "v12.2.0": "2027-01-15",
-   "v12.3.0": "2027-01-17",
+   "v12.3.0": "2027-01-18",
    "v13.0.0": "2027-01-24"
   },
   "bare_valves": "about a day at even odds together with the slider's own group, against revision 2",
-  "moves_it_most": "what one week's token allowance buys"
+  "moves_it_most": "what one week's token allowance buys",
+  "early_repairs_before_the_plan": {
+   "p50": "2027-01-24",
+   "p80": "2027-01-28"
+  }
  },
  "wrong_way": [
   [

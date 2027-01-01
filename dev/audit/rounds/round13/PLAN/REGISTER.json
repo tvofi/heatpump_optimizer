@@ -32,7 +32,7 @@
 {
 "id": "D0-s3-72",
 "verdict": "weakened",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "P2"
 },
@@ -690,7 +690,7 @@
 {
 "id": "D0-s1-01",
 "verdict": "weakened",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "P4"
 },
@@ -704,14 +704,14 @@
 {
 "id": "D0-s1-71",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "P2"
 },
 {
 "id": "D0-s1-72",
 "verdict": "weakened",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "P4"
 },
@@ -725,7 +725,7 @@
 {
 "id": "D0-s1-74",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "P2"
 },
@@ -4722,28 +4722,28 @@
 {
 "id": "D12-s2-01",
 "verdict": "weakened",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "N-unmetered-reference"
 },
 {
 "id": "D12-s2-02",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "N-swallowed-failure"
 },
 {
 "id": "D12-s2-03",
 "verdict": "verified",
-"severity": "medium",
+"severity": "high",
 "stop_rule_class": "bug",
 "class": "N-partial-payload-parse"
 },
 {
 "id": "D12-s2-04",
 "verdict": "verified",
-"severity": "high",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "N-index-space-mix"
 },
@@ -4771,7 +4771,7 @@
 {
 "id": "D12-s2-73",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "P2"
 },
@@ -4799,14 +4799,14 @@
 {
 "id": "D12-s2-77",
 "verdict": "verified",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "N-table-value"
 },
 {
 "id": "D12-s2-78",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "P2"
 },
@@ -4883,7 +4883,7 @@
 {
 "id": "D16-s1-03",
 "verdict": "weakened",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "P2"
 },
@@ -4974,21 +4974,21 @@
 {
 "id": "D16-s1-79",
 "verdict": "weakened",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "P2"
 },
 {
 "id": "D16-s2-01",
 "verdict": "verified",
-"severity": "medium",
+"severity": "high",
 "stop_rule_class": "bug",
 "class": "N-stale-step-actuation"
 },
 {
 "id": "D16-s2-02",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "N-record-before-send"
 },
@@ -5058,7 +5058,7 @@
 {
 "id": "D16-s3-02",
 "verdict": "weakened",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "N-unreleased-hold"
 },
@@ -5072,7 +5072,7 @@
 {
 "id": "D16-s3-04",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "N-unreleased-hold"
 },
@@ -5093,7 +5093,7 @@
 {
 "id": "D16-s3-71",
 "verdict": "weakened",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "N-unreleased-hold"
 },
@@ -5121,14 +5121,14 @@
 {
 "id": "D16-s3-75",
 "verdict": "weakened",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "N-unreleased-hold"
 },
 {
 "id": "D16-s3-76",
 "verdict": "weakened",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "N-unreleased-hold"
 },
@@ -5597,14 +5597,14 @@
 {
 "id": "D10-s2-01",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "N-uncleared-issue"
 },
 {
 "id": "D10-s2-02",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "N-uncleared-issue"
 },
@@ -5779,7 +5779,7 @@
 {
 "id": "D17-s1-72",
 "verdict": "weakened",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "N-dead-input"
 },
@@ -5793,7 +5793,7 @@
 {
 "id": "D17-s2-01",
 "verdict": "weakened",
-"severity": "medium",
+"severity": "high",
 "stop_rule_class": "bug",
 "class": "N-event-misattribution"
 },
@@ -5828,14 +5828,14 @@
 {
 "id": "D17-s3-02",
 "verdict": "weakened",
-"severity": "low",
+"severity": "high",
 "stop_rule_class": "bug",
 "class": "P2"
 },
 {
 "id": "D17-s3-03",
 "verdict": "weakened",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "P2"
 },
@@ -5863,14 +5863,14 @@
 {
 "id": "D17-s3-07",
 "verdict": "verified",
-"severity": "medium",
+"severity": "high",
 "stop_rule_class": "bug",
 "class": "N-dead-input"
 },
 {
 "id": "D17-s3-71",
 "verdict": "weakened",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "P2"
 },
@@ -6017,7 +6017,7 @@
 {
 "id": "D1-s2-71",
 "verdict": "weakened",
-"severity": "low",
+"severity": "high",
 "stop_rule_class": "bug",
 "class": "N-restore-race"
 },
@@ -6052,7 +6052,7 @@
 {
 "id": "D1-s3-01",
 "verdict": "weakened",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "P1"
 },
@@ -6101,7 +6101,7 @@
 {
 "id": "D1-s3-75",
 "verdict": "weakened",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "P1"
 },
@@ -6129,7 +6129,7 @@
 {
 "id": "D1-s3-79",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "N-swallowed-failure"
 },
@@ -6206,7 +6206,7 @@
 {
 "id": "D2-s1-71",
 "verdict": "weakened",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "N-wrong-law"
 },
@@ -6283,7 +6283,7 @@
 {
 "id": "D2-s2-75",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "N-wrong-law"
 },
@@ -6311,7 +6311,7 @@
 {
 "id": "D2-s3-01",
 "verdict": "verified",
-"severity": "medium",
+"severity": "high",
 "stop_rule_class": "bug",
 "class": "N-missing-unit-scale"
 },
@@ -6353,7 +6353,7 @@
 {
 "id": "D2-s3-76",
 "verdict": "weakened",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "P2"
 },
@@ -6367,14 +6367,14 @@
 {
 "id": "D2-s3-78",
 "verdict": "verified",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "N-missing-unit-scale"
 },
 {
 "id": "D2-s4-01",
 "verdict": "verified",
-"severity": "high",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "N-confounded-learner"
 },
@@ -6395,7 +6395,7 @@
 {
 "id": "D2-s4-04",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "N-confounded-learner"
 },
@@ -6430,7 +6430,7 @@
 {
 "id": "D2-s4-74",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "P2"
 },
@@ -6465,7 +6465,7 @@
 {
 "id": "D2-s4-79",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "P2"
 },
@@ -6479,7 +6479,7 @@
 {
 "id": "D4-s1-02",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "P8"
 },
@@ -6500,7 +6500,7 @@
 {
 "id": "D4-s1-71",
 "verdict": "weakened",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "P9"
 },
@@ -6542,7 +6542,7 @@
 {
 "id": "D4-s2-02",
 "verdict": "weakened",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "N-dead-input"
 },
@@ -6570,7 +6570,7 @@
 {
 "id": "D4-s2-06",
 "verdict": "weakened",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "N-vocabulary-drift"
 },
@@ -6717,14 +6717,14 @@
 {
 "id": "D4-s3-71",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "P9"
 },
 {
 "id": "D4-s3-72",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "P9"
 },
@@ -6759,7 +6759,7 @@
 {
 "id": "D8-s1-02",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "P2"
 },
@@ -6857,7 +6857,7 @@
 {
 "id": "D8-s3-02",
 "verdict": "verified",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "hygiene",
 "class": "N-structure-blind"
 },
@@ -6899,7 +6899,7 @@
 {
 "id": "D8-s3-76",
 "verdict": "weakened",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "P2"
 },
@@ -6941,14 +6941,14 @@
 {
 "id": "D9-s1-03",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "N-solve-recompute"
 },
 {
 "id": "D9-s1-04",
 "verdict": "weakened",
-"severity": "low",
+"severity": "medium",
 "stop_rule_class": "bug",
 "class": "N-unbudgeted-background"
 },
@@ -6997,7 +6997,7 @@
 {
 "id": "D9-s1-77",
 "verdict": "weakened",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "N-solve-recompute"
 },
@@ -7018,7 +7018,7 @@
 {
 "id": "D9-s3-01",
 "verdict": "verified",
-"severity": "medium",
+"severity": "low",
 "stop_rule_class": "bug",
 "class": "I1"
 },

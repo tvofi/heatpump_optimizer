@@ -28,6 +28,9 @@ out = repo / "dev/audit/rounds/round13/PLAN"
 
 tsv = lambda p: list(csv.DictReader(open(p), delimiter="\t", quoting=csv.QUOTE_NONE))  # noqa: E731
 table = {r["id"]: r for r in tsv(W / "TABLE-with-issues.tsv" if (W / "TABLE-with-issues.tsv").exists() else W / "TABLE.tsv")}
+RERATED = {r["id"]: r["new"] for r in tsv(W / "RERATED.tsv")}  # severities rated again, 1 January
+for i, sev in RERATED.items():
+    table[i]["severity"] = sev
 live = {g["group"]: g for g in json.loads((W / "live-roster.json").read_text() if (W / "live-roster.json").exists() else subprocess.run(["git", "-C", str(repo), "show", LIVE], capture_output=True, text=True, check=True).stdout)["groups"]}
 cards = json.loads((W / "cards.json").read_text())
 items = json.loads((W / "items.json").read_text())
@@ -90,6 +93,8 @@ for g in groups:
 
 # ---- triage
 judge = json.loads((REG / "JUDGE.json" if REG.exists() else out / "REGISTER.json").read_text())["verdicts"]
+for v in judge:
+    v["severity"] = RERATED.get(v["id"], v["severity"])
 kind = {v["id"]: v for v in judge}
 triage, where = [], {}
 for g in groups:
@@ -216,6 +221,8 @@ draft = {"_comment": ["Round 13 draft roster of the P3 plan (plan/r13). Generate
 git = lambda *x: subprocess.run(["git", "-C", str(repo), *x], capture_output=True, text=True, check=True).stdout.strip()  # noqa: E731
 plan["objective"]["pin"] = {"roster_path": roster_path, "roster_blob": git("hash-object", roster_path), "start": a.start,
                             "durations_blob": git("rev-parse", "HEAD:tools/plan/durations.json")}
+plan["first"] = D.FIRST
+plan["delta"] = D.DELTA
 (out / "PLAN.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False) + "\n")
 # The register on the plan's ref holds ids, verdicts and classes; the findings themselves are the orchestrator's to publish.
 (out / "REGISTER.json").write_text(json.dumps({"round": 13, "verdicts": [{k: v.get(k) for k in ("id", "verdict", "severity", "stop_rule_class", "class")} for v in judge]}, indent=0) + "\n")

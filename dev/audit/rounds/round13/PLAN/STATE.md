@@ -6,16 +6,17 @@ For a session that takes the plan over with nothing but this branch, `plan/r13`.
 
 - The planning workflow for round 13: `source/tool/` (audit-plan.js, its checker, its tests, and CHANGES.md with every change and why). `.claude/workflows/` is untouched; making it permanent is the group R13-AUDIT-PLAN-PERMANENT.
 - Survey: eleven read-only seats, answers in `source/survey/`. The `.tsv` files give each finding its verdict, root and mechanism; the `.md` files explain them. `components.md`: seams, wrong-way calls, facts with two owners. `features.md`: every feature, who it may harm, its control. `moves-*.md`: measured architecture moves, and those refused. `intake.tsv`: every open issue and carry.
-- Plan: 953 findings, 17 cards, 62 open groups, 64 owner items and 333 carries, each placed once, in 105 groups. Architecture, scenarios, 19 decisions, roster draft, projections, closing date, convergence proposal.
+- Plan: 953 findings, 17 cards, 62 open groups, 64 owner items and 333 carries, each placed once, in 111 groups. Architecture, scenarios, 19 decisions, roster draft, projections, closing date, convergence proposal.
 - Checks: `plan_check.py` PASS, `brief_lint.mjs` 0 errors, `objective-check` PASS.
 
 - Attack: four seats against revision 1, 44 points, each answered in ATTACK.md; their own texts are in `source/attack/`. Revision 2 carries the changes, as one block at the end of `source/groups.py`.
 - Revision 3: the owner's answers of 1 January (PLAN.md, section 9), the issue numbers, R13-NZONE-BARE-VALVES, and the plan review's first round (REVIEW.md), as the last two blocks of `source/groups.py`.
+- Update 1: severities rated again (`source/RERATED.tsv`), six small groups in front, one edge dropped; the last block of `source/groups.py`, explained in UPDATE-1.md. Its prototypes are `source/prototypes/early-*.patch`.
 
 ## Next
 
 1. The second round of the plan review, on the difference from `b34cfb8d19a`; two rounds are the limit. Only `Plan review: approve` sends the plan to the owner.
-2. An update for the late lanes (D3, class sweep, severity rated again): list only what changes, and let `plan_check.py --previous <this PLAN.json> --late <ids>` prove that nothing else moved.
+2. An update for the late lanes (D3, class sweep): list only what changes, and let `plan_check.py --previous <this PLAN.json> --late <ids>` prove that nothing else moved.
 
 ## How to change the plan
 
@@ -46,6 +47,8 @@ Commit PROJECTION.json that the last command writes, run it again without `--wri
 | The closing date uses the pace round 12 reached | tokens, not edges, set the speed |
 | Three groups at once in coordinator.py | the owner's cap of November; two would cost about two days. replan.py and so PROJECTION.json use two |
 | Valves without a thermostat in a group of their own, not a need of v12.3 | a crash leaves some of them shut, which the owner accepted with a warning; their note may be turned back |
+| Faults of high effect before everything else | five repairs are small and in the form the seams need; only the comfort price owes a note |
+| The thermostat does not wait for the quick solve | the solve record carries the target; a slower answer is not a wrong one |
 | The what-if page without warmth by day, in v12.2 | ruled; only that slider needed the thermostat and the new objective |
 | Pause after the hold ledger, in v12.2 | Off must first give back every device |
 | Where no sensor can see it, the plan's word still teaches | otherwise a house with only an indoor sensor stops learning |
