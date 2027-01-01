@@ -32,7 +32,7 @@ from scipy.optimize import linprog
 from . import pv, solve_lead, work
 from .const import DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
-    beside_series, ChargeRuns, forced_off_with, legionella_charge, legionella_off_mask,
+    beside_series, ChargeRuns, forced_off_steps, forced_off_with, legionella_charge, legionella_off_mask,
     place_legionella_step, refill_premium, run_levels, ship_charges, SHORTFALL_K, walk_beside,
     walk_to_shortfall, whole_charges, with_placement_ban,
 )
@@ -1012,39 +1012,8 @@ class DhwPlanner:
         owed[legionella_step:] = requirement[legionella_step:]  # the hold a cycle is credited on is the cycle
         requirement.owed = owed
 
-        # Steps a manual plan forces off. The planners must know these up
-        # front: overlaying the pins on a finished schedule deleted the energy
-        # in those steps without moving it anywhere, so the tank simply missed
-        # its requirement — by several degrees in a demand window — and nothing
-        # re-bought the shortfall in the steps that remained free. Force-on
-        # stays an overlay below, because it adds energy rather than removing
-        # planned energy the tank was counting on.
-        forced_off: np.ndarray | None = None
-        if dhw_pins is not None:
-            pins_arr = np.asarray(dhw_pins, dtype=float)[:n_steps]
-            mask = np.zeros(n_steps, dtype=bool)
-            mask[: pins_arr.size] = ~np.isnan(pins_arr) & (pins_arr < 0.5)
-            if mask.any():
-                forced_off = mask
-        if blocked:
-            # v5.3.0: the pump's mode makes no hot water at all. Entering
-            # through the same door as a forced-off pin is what keeps the
-            # planners coherent: the LP, the greedy pass and the floor repair
-            # all already know how to plan *around* unusable steps, so the
-            # requirement stays visibly unmet rather than being deleted, and
-            # nothing tries to buy the shortfall in a step that is equally
-            # unusable. The difference from a pin is that this one is never
-            # released — see ``optimize``'s docstring.
-            forced_off = np.ones(n_steps, dtype=bool)
-        if off_steps is not None:
-            # #1910 (D1): a quiet Off window plans no hot-water slots in
-            # exactly its steps, through that same door — the anti-legionella
-            # run and every window's pre-heat are planned around it like any
-            # other unusable step, buying their energy in the steps that
-            # remain. Not a pin: the window is a scheduled decision, so the
-            # pin-safety release loop in ``optimize`` never frees these.
-            forced_off = forced_off_with(forced_off, off_steps, n_steps)
-        forced_off = with_placement_ban(forced_off, placement_ban, n_steps)
+        # Known before the placement, so the energy is bought in the steps that remain.
+        forced_off = with_placement_ban(forced_off_steps(dhw_pins, blocked, off_steps, n_steps), placement_ban, n_steps)
 
         # Pre-heating is allowed anywhere in the horizon: the planners price the
         # standby losses of storing heat, so an early cheap hour wins only when

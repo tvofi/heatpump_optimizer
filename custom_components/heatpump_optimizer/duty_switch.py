@@ -763,25 +763,41 @@ def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetim
         legs = (*legs[:i], rec.order[1], *legs[i + 1:])
     if duty == "both":
         duty = legs[i][0][0] if utc_elapsed_seconds(now, start) < legs[i][0][1] * 60.0 else legs[i][-1][0]
-    served = _kept_leg(rec, duty, now, rule, legs[i:], start, observed)
+    shut = duty == "space" and _room_kw(result, i) == 0.0  # a limit or an order ends hot water, its minimum leg with it
+    served = duty if shut else _kept_leg(rec, duty, now, rule, legs[i:], start, observed)
     if served == "dhw":
         planned = sum((getattr(result, "dhw_power_schedule", None) or [])[i:i + 1])  # 0 where a minimum leg keeps the charge
         rec.charge_kw = (planned or (rec.charge_kw or (0.0, now))[0], now)
     return served
 
 
-def carried(rec: _Record, plan: Any, now: datetime, cfg: Any) -> Any:
+def _room_kw(plan: Any, i: int) -> float | None:
+    """The most hot water may draw in step ``i`` under the bounds ``plan`` was solved with, kW; ``None`` with none given."""
+    room = getattr(plan, "dhw_room_kw", None) or ()
+    return float(room[i]) if i < len(room) else None
+
+
+def _going_kw(rec: _Record, plan: Any, i: int) -> float:
+    """The level the charge ``rec`` is in may go on at in step ``i`` of ``plan``, kW: its own, within the step's room; 0 with none."""
+    if rec.leg is None or rec.charge_kw is None or pump_mode.SINGLE_DUTY.get(rec.leg[0]) != "dhw" or rec.charge_kw[1] < rec.leg[1]:
+        return 0.0
+    return min(rec.charge_kw[0], _room_kw(plan, i) or 0.0)
+
+
+def carried(rec: _Record, plan: Any, now: datetime, cfg: Any, blocked: bool = False) -> Any:
     """``plan`` with the charge that runs kept on through an idle step until its shortest run is over (#5079); else itself.
 
     What the minimum leg is to a step planned as heating, for a plan that went idle under a charge: every reader of the
     control's inputs, mode, set-points and supply alike, sees the charge. Only a charge the plan started is carried:
-    one a boost or a cycle entered ends with it.
+    one a boost or a cycle entered ends with it. Nor is one carried past a limit or an order: it draws no more than the
+    step's own bounds leave hot water (:func:`_room_kw`), and ends where they leave none, or are not known. ``blocked``
+    is a person's block of hot water, which no plan sees.
     """
-    i = None if plan is None else plan_step_index(plan, now)
-    if i is None or rec.leg is None or rec.charge_kw is None or pump_mode.SINGLE_DUTY.get(rec.leg[0]) != "dhw":
+    i = None if plan is None or blocked else plan_step_index(plan, now)
+    if i is None or rec.leg is None or not (kw := _going_kw(rec, plan, i)):
         return plan
-    (kw, at), since, dhw = rec.charge_kw, rec.leg[1], list(plan.dhw_power_schedule or ())
-    if not kw or at < since or i >= len(dhw) or not 0.0 <= utc_elapsed_seconds(now, since) < leg_rule(rec, cfg).dhw_min * 60.0 or plan_step_runs(plan, i):
+    dhw = list(plan.dhw_power_schedule or ())
+    if i >= len(dhw) or not 0.0 <= utc_elapsed_seconds(now, rec.leg[1]) < leg_rule(rec, cfg).dhw_min * 60.0 or plan_step_runs(plan, i):
         return plan
     kept = copy.copy(plan)
     kept.dhw_power_schedule = [*dhw[:i], kw, *dhw[i + 1:]]

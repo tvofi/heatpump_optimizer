@@ -1354,7 +1354,7 @@ def _ml_idled(minute, minimum=10, served=True):
         start = _R9F13_NOW.replace(hour=17)
         c._optimization_result = SimpleNamespace(
             timestamps=[start + timedelta(minutes=15 * k) for k in range(4)], power_schedule=[0.0] * 4, dhw_power_schedule=[0.0] * 4,
-            heat_pump_on_schedule=[False] * 4, duty_floor_kw=None, status="optimal")
+            heat_pump_on_schedule=[False] * 4, duty_floor_kw=None, dhw_room_kw=[5.0] * 4, status="optimal")
         rec = _ds_mod.record_for(c)
         rec.leg, rec.charge_kw = (_ML_D, start, _ML_H), (2.0, start) if served else None
         inp = c.arbiter_inputs()
@@ -1369,6 +1369,65 @@ R.check(
     "idle; null controls, past it, with the shortest at 0, and for a charge no plan started, the plan is read as it is",
     _ml_idles == [("dhw", True, False)] * 2 + [("idle", False, True)] * 3,
     str(_ml_idles),
+)
+
+
+def _ml_limited(name, minimum=10, slots=None, house_kw=0.3, order=None, **options):
+    """A 4 kW charge the plan began at 17:14 meets, at 17:16, a plan solved for a warm house under ``options``: the supply
+    the control commands and the hot water it is served at, kW. ``slots``: a hand-set plan's hot water; ``order``: one on the coordinator."""
+    now = _R9F13_NOW.replace(hour=17) + timedelta(minutes=16)
+    _sa_dt.freeze(now)
+    try:
+        hass, _entry, c = _r9f13_make(f"ml_limited_{name}", {
+            "dhw_enabled": True, "dhw_tank_volume": 200, "dhw_temp_entity": "sensor.dhw", "dhw_legionella_enabled": False,
+            "mode_leg_dhw_min_minutes": minimum, "pump_duty_mode": "control", "house_power_entity": "sensor.house", **options})
+        for entity, state in (("sensor.dhw", FakeState("50", unit="°C")), ("sensor.indoor", FakeState("25", unit="°C")),
+                              ("sensor.house", FakeState(str(house_kw), unit="kW"))):
+            hass.states.set(entity, state)
+        _ml_aio.run(c._update_current_state())
+        if slots is not None:
+            c._manual_override = _ml_manual.ManualOverride(space_slots=None, dhw_slots=slots, expires_at=now + timedelta(hours=4))
+        with _ml_mock.patch.object(_ml_cm, "_await_optimize", _r9f13_inline):
+            _ml_aio.run(c.async_run_optimization())
+        rec, began = _ds_mod.record_for(c), now - timedelta(minutes=2)
+        rec.leg, rec.charge_kw = (_ML_D, began, _ML_H), (4.0, began)
+        if order is not None:
+            order(c, now)
+        inp = c.arbiter_inputs()
+        assert not _ds_mod.plan_step_runs(c._optimization_result, 0), name  # the plan itself is idle
+        return _sa_pa.step_supply(inp, boost_mod.held_for(c), now), round(float((inp.plan.dhw_power_schedule or [0.0])[0]), 2)
+    finally:
+        _sa_dt.freeze(None)
+
+
+import asyncio as _ml_aio  # noqa: E402
+from heatpump_optimizer import coordinator as _ml_cm, manual_plan as _ml_manual  # noqa: E402
+from plants import _r9f13_inline  # noqa: E402
+
+_ml_quarter = _R9F13_NOW.replace(hour=17)
+_ml_fuse = {"fuse_guard_enabled": True, "main_fuse_amperes": 25, "main_fuse_phases": 1}
+_ml_ended = {
+    "main fuse": _ml_limited("fuse", house_kw=5.7, **_ml_fuse),
+    "off window": _ml_limited("window", quiet_off_windows="17:15-19:00"),
+    "hand-set plan": _ml_limited("hand", slots=[(_ml_quarter, _ml_quarter + timedelta(minutes=15))]),
+    "a block of hot water": _ml_limited("block", order=lambda c, now: boost_mod.held_for(c).set("dhw", True, now, block=True)),
+    "hot water switched off": _ml_limited("no_dhw", dhw_enabled=False),
+    "shortest run 0": _ml_limited("none", minimum=0),
+}
+_ml_paused = _ml_limited("off", order=lambda c, now: setattr(c, "_mode", "off"))
+_ml_room = {name: _ml_limited(f"room_{kw}", house_kw=kw, **_ml_fuse) for name, kw in (("cap above", 0.3), ("cap below", 3.0))}
+_ml_free = _ml_limited("free")
+R.check(
+    "#5079: a limit or a person's order that leaves the step no hot water ends the charge at once: the main fuse, an off window, a "
+    "hand-set plan, a block of hot water, hot water switched off; a mode that is off leaves the supply to the action",
+    set(_ml_ended.values()) == {(False, 0.0)} and _ml_paused[0] is None,
+    f"{_ml_ended} {_ml_paused}",
+)
+R.check(
+    "#5079: a charge carried draws no more than the step's cap leaves, 2.75 kW under 5.75 less 3; null controls, a cap above it "
+    "and none, carry it at its own 4 kW",
+    (_ml_free, _ml_room["cap above"]) == ((True, 4.0),) * 2 and _ml_room["cap below"][0] is True and 2.0 < _ml_room["cap below"][1] <= 2.75,
+    f"{_ml_free} {_ml_room}",
 )
 _ml_flows = [_ml_flow(0.0, 2.0, 0.0), _ml_flow(0.0, 2.0, 0.0, low=0.0), _ml_flow(0.0, 2.0, 5.0), _ml_flow(3.0, 0.0, 3.0),
              _ml_flow(0.0, 2.0, 0.0, kept=False), _ml_flow(0.0, 2.0, 0.0, high=1.0), _ml_flow(0.0, 2.0, 0.0, low=None)]

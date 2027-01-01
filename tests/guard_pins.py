@@ -9115,7 +9115,7 @@ def _late_run_pins() -> dict[str, bool]:
         [(entered(0.0, 9.9), rec.kept_at)] == [("space", five)]
         and (setattr(rec, "kept_at", None), entered(0.0, 15.0), rec.kept_at)[1:] == ("dhw", None))
     plan = SimpleNamespace(timestamps=[five, five + timedelta(minutes=15)], power_schedule=[0.0, 1.0], dhw_power_schedule=[0.0, 0.0],
-                           duty_floor_kw=None, heat_pump_on_schedule=[False, True])
+                           duty_floor_kw=None, heat_pump_on_schedule=[False, True], dhw_room_kw=[5.0, 5.0])
     cfg = SimpleNamespace(mode_leg_dhw_min_minutes=10.0, mode_leg_heat_min_minutes=10.0)
 
     def carries(minute, charge=(2.0, 0), mode=duty_switch.pump_mode.MODE_DHW, runs=(False, True), of=plan):
@@ -9134,6 +9134,45 @@ def _late_run_pins() -> dict[str, bool]:
              carries(5, of=SimpleNamespace(**{**vars(plan), "dhw_power_schedule": []}))] == [None] * 8
         and duty_switch.carried(duty_switch._Record(None, None), plan, five, cfg) is plan
         and duty_switch.carried(duty_switch._Record(None, None), None, five, cfg) is None)
+
+    def room(*kw, blocked=False):
+        """The hot water a 2 kW charge is carried at where the plan's bounds leave ``kw``; None for the plan itself."""
+        rec = duty_switch._Record(None, None, leg=(duty_switch.pump_mode.MODE_DHW, five, None), charge_kw=(2.0, five))
+        of = SimpleNamespace(**{**vars(plan), "dhw_room_kw": list(kw)})
+        got = duty_switch.carried(rec, of, five, cfg, blocked)
+        return None if got is of else got.dhw_power_schedule[0]
+
+    bare = SimpleNamespace(**{k: v for k, v in vars(plan).items() if k != "dhw_room_kw"})
+    pins["a carried charge keeps to the step's own room, and ends with none, one not known, or a person's block"] = (
+        [room(3.0, 0.0), room(1.5, 0.0), room(0.0, 3.0), room(), room(3.0, blocked=True), carries(5, of=bare)] == [2.0, 1.5, None, None, None, None])
+
+    def leg_in(room_kw, was):
+        """The duty served a minute into a leg ``was``, in a step planned as the other duty."""
+        rec = duty_switch._Record(None, None, leg=(was, five - timedelta(minutes=1), duty_switch.pump_mode.MODE_DHW))
+        heat = was == duty_switch.pump_mode.MODE_DHW
+        step = SimpleNamespace(timestamps=[five], power_schedule=[float(heat)], dhw_power_schedule=[float(not heat)], duty_floor_kw=None, dhw_room_kw=room_kw)
+        return duty_switch.served_leg(rec, step, 0, "space" if heat else "dhw", five, cfg, 15.0)
+
+    dhw, heat = duty_switch.pump_mode.MODE_DHW, duty_switch.pump_mode.MODE_HEAT
+    pins["a step planned as heating keeps the charge its shortest run but where the step is shut to hot water; heating is kept as ever"] = (
+        [leg_in([5.0], dhw), leg_in([0.5], dhw), leg_in([], dhw), leg_in([0.0], dhw), leg_in([0.0], heat)] == ["dhw", "dhw", "dhw", "space", "space"])
+
+    from heatpump_optimizer import dhw_charges
+
+    params = ThermalParameters(dhw_enabled=True, dhw_tank_volume=200.0, max_electrical_power=5.0, min_electrical_power=1.0)
+    nan, off = float("nan"), np.array([False, True])
+
+    def rooms(pins=None, blocked=False, off_steps=None, caps=None, of=params, clamped=False):
+        return dhw_charges.room_kw(pins, blocked, off_steps, caps, 3, of, clamped)
+
+    pins["the room of a step is the pump's size or its cap, and none where a pin, the mode, a window or too small a cap forbids it"] = (
+        rooms() == [5.0] * 3 and rooms(pins=[1.0, 0.0, nan]) == [5.0, 0.0, 5.0] and rooms(pins=[0.5]) == [5.0] * 3
+        and rooms(pins=[0.4]) == [0.0, 5.0, 5.0] and rooms(blocked=True) == rooms(of=replace(params, dhw_enabled=False)) == [0.0] * 3
+        and rooms(off_steps=off) == [5.0, 0.0, 5.0] and rooms(pins=[0.0], off_steps=off) == [0.0, 0.0, 5.0]
+        and rooms(caps=[0.8, 0.1, 9.0]) == [0.8, 0.0, 5.0] and rooms(caps=[0.8, 2.0], clamped=True) == [0.0, 2.0, 5.0])
+    pins["with no order and no limit no step is forced off"] = (
+        dhw_charges.forced_off_steps(None, False, None, 3) is None and dhw_charges.forced_off_steps([1.0, nan], False, None, 3) is None
+        and dhw_charges.forced_off_steps([1.0], False, off, 3).tolist() == [False, True, False])
 
     def level(duty, dhw, before=None, kept=False):
         """What the record holds of the charge after a pass that wants ``duty`` in a step planned at ``dhw`` kW of hot water."""

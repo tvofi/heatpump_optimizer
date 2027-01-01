@@ -64,7 +64,7 @@ from .const import (
 )
 from .batchmath import row_sums
 from .zone_groups import sum_groups
-from .dhw_charges import ChargeRuns, padded as _padded, planned_tank, tank_shared
+from .dhw_charges import ChargeRuns, padded as _padded, planned_tank, room_kw, tank_shared
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps
 from .drift import utc_step_starts
 from .ledger import savings_pct
@@ -2598,6 +2598,9 @@ class OptimizationResult:
     #: Absent (None) keeps ``step_duty``'s duty-cycle reading. Not a
     #: caller argument: the plan carries the floor it was solved under.
     duty_floor_kw: float | None = None
+    #: Per step, the most hot water may draw under the limits and orders this solve was given, kW
+    #: (``dhw_charges.room_kw``); empty on a plan no solve bounded. ``duty_switch`` carries a charge by it.
+    dhw_room_kw: list[float] = field(default_factory=list)
     #: ``draw_range.SolveBand.as_dict()`` of the band this plan was solved
     #: on, stamped by the coordinator; empty means the hub's configured band.
     #: The arbiter maps the plan's steps by it (R10-COP-GATE part D).
@@ -4661,6 +4664,7 @@ class HeatPumpOptimizer:
         result.manual_released_dhw = sorted(released_dhw)
         result.mode_blocked_space = bool(space_blocked)
         result.mode_blocked_dhw = bool(dhw_blocked)
+        result.dhw_room_kw = room_kw(limits.dhw_pins, dhw_blocked, off_steps, caps_extra_arr, n_steps, self.model.params, self.config.clamp_planned_levels)
 
         existing_info = result.predictive_info if result.predictive_info else {}
         result.predictive_info = {**forecast_analysis, **existing_info}
