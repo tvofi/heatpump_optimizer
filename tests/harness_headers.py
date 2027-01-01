@@ -1221,9 +1221,11 @@ def call_misfits(harness: str, functions: dict[str, dict[str, ast.arguments]]) -
 
 def check_harness_calls() -> None:
     """Every harness's calls into tests/ against the functions as they stand."""
+    texts = {p.name: p.read_text() for p in sorted((ROOT / "dev/audit/harnesses").glob("*.py"))}
+    called = {m for s in texts.values() for m in re.findall(r"\b(\w+)\.\w+\(", s) + re.findall(r"^\s*import (\w+) as ", s, re.M)}
     functions = {p.stem: {f.name: f.args for f in ast.parse(p.read_text()).body if isinstance(f, ast.FunctionDef)}
-                 for p in sorted((ROOT / "tests").glob("*.py"))}
-    found = {p.name: bad for p in sorted((ROOT / "dev/audit/harnesses").glob("*.py")) if (bad := call_misfits(p.read_text(), functions))}
+                 for p in sorted((ROOT / "tests").glob("*.py")) if p.stem in called}
+    found = {n: bad for n, s in texts.items() if any(f"import {m}" in s for m in functions) and (bad := call_misfits(s, functions))}
     R.check("every call a harness makes into a tests/ module fits that function's signature", not found, f"{found}")
     f = {"m": {"f": ast.parse("def f(a, b, c=1, *, d): pass").body[0].args}}
     plants = {"m.f(1, 2, d=3)": 0, "m.f(1, b=2, c=3, d=4)": 0, "m.f(*x)": 0, "m.g(1)": 0, "f(1)": 0,
