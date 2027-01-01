@@ -1,0 +1,16 @@
+t	seat_class	tokens	input_tokens	output_tokens	cache_creation_input_tokens	cache_read_input_tokens	session	agent	group	role	dimension	model	seat	telemetry
+2027-01-01T01:13:28.859Z	cloud	16846688	101	79163	497549	16269875	h-a036aded1848f33b	-	-	-	-	claude-opus-5-6	-	recorded
+2027-01-01T00:59:54.468Z	cloud	2964624	94	37620	93125	2833785	h-a036aded1848f33b	a0bc2a68126cb44ed	-	-	-	claude-haiku-5-5	-	recorded
+2027-01-01T01:00:50.369Z	cloud	4778681	128	49489	123175	4605889	h-a036aded1848f33b	a16de673b54737a83	-	-	-	claude-haiku-5-5	-	recorded
+2027-01-01T01:01:51.969Z	cloud	153833	4	72657	66867	14305	h-a036aded1848f33b	a1ca4f619cafdee8e	-	-	-	claude-haiku-5-5	-	recorded
+2027-01-01T01:00:21.248Z	cloud	138748	6	49370	63021	26351	h-a036aded1848f33b	a293c88275af4b9ec	-	-	-	claude-haiku-5-5	-	recorded
+2027-01-01T01:02:46.699Z	cloud	8303592	142	74361	172776	8056313	h-a036aded1848f33b	a4de6ef422e6a9d5e	-	-	-	claude-haiku-5-5	-	recorded
+2027-01-01T00:59:53.239Z	cloud	121008	4	40063	66650	14291	h-a036aded1848f33b	a4dfa1ca7cb383c08	-	-	-	claude-haiku-5-5	-	recorded
+2027-01-01T00:55:39.131Z	cloud	55624	4	14943	26317	14360	h-a036aded1848f33b	a56612045dbc7db95	-	-	-	claude-haiku-5-5	-	recorded
+2027-01-01T01:06:49.699Z	cloud	13035287	224	61937	171186	12801940	h-a036aded1848f33b	a67e45aa18c7bde74	-	-	-	claude-haiku-5-5	-	recorded
+2027-01-01T00:55:33.800Z	cloud	410958	22	12884	48030	350022	h-a036aded1848f33b	a6d8057995169f025	-	-	-	claude-haiku-5-5	-	recorded
+2027-01-01T01:10:56.112Z	cloud	2175074	80	29412	80477	2065105	h-a036aded1848f33b	a9470c763c8a1d019	-	-	-	claude-haiku-5-5	-	recorded
+2027-01-01T01:00:37.585Z	cloud	127248	4	50593	62346	14305	h-a036aded1848f33b	aa779e4becc8c8c79	-	-	-	claude-haiku-5-5	-	recorded
+2027-01-01T00:59:12.349Z	cloud	1565564	56	28182	80313	1457013	h-a036aded1848f33b	aaa9c22638162f219	-	-	-	claude-haiku-5-5	-	recorded
+2027-01-01T01:00:06.906Z	cloud	133720	6	44050	63345	26319	h-a036aded1848f33b	ab953ddafc6d2825a	-	-	-	claude-haiku-5-5	-	recorded
+2027-01-01T01:05:27.959Z	cloud	13081303	192	109930	232699	12738482	h-a036aded1848f33b	abe9b72901025a49b	-	-	-	claude-haiku-5-5	-	recorded
