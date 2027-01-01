@@ -265,10 +265,6 @@
 "unverifiable",
 "searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read"
 ],
-"1690": [
-"unverifiable",
-"searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read"
-],
 "1194": [
 "unverifiable",
 "searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read"
@@ -349,39 +345,7 @@
 "unverifiable",
 "a pointer to local guidance, not a rule in the tree"
 ],
-"634": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
-"671": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
-"674": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
-"675": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
-"2143": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
 "3093": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
-"3174": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
-"3359": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
-"3509": [
 "unverifiable",
 "how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
 ],
@@ -521,8 +485,48 @@
 "unverifiable",
 "the direction holds (physics.py); searched three times, boverket.se included: no Swedish text states 0.75 (UK guidance does), and boverket.se cannot be opened from this box"
 ],
+"675": [
+"true",
+"",
+"web search 2027-01-01",
+"home-assistant.io, bluetti_modbus: \"If the device does not answer a poll, its entities become unavailable\"; intesis_modbus the same  [limits: holds for integrations that poll the device themselves]"
+],
+"3509": [
+"true",
+"",
+"web search 2027-01-01",
+"Midea M thermal t_DHWHP_MAX; Mitsubishi manual: a maximum hot-water time of 30 to 120 minutes"
+],
+"634": [
+"unverifiable",
+"searched again 2027-01-01: no published error of a local sensor against a forecast for the current hour; no weather record on this box to measure it"
+],
+"671": [
+"unverifiable",
+"searched again 2027-01-01: defrosts last about 5 to 15 minutes by contractors' pages; no source gives how often pumps are polled"
+],
+"674": [
+"unverifiable",
+"searched again 2027-01-01: the behaviour is described only on GitHub, which this dimension may not read; no such pump on this box"
+],
+"1690": [
+"unverifiable",
+"searched again 2027-01-01: the 5 K correction stands in the maker's manual; no source gives the SG-Ready boost of 1 to 2 steps"
+],
+"2143": [
+"unverifiable",
+"searched again 2027-01-01: no source ties the changeover to hot water to a protection trip; no pump on this box"
+],
+"3174": [
+"unverifiable",
+"searched again 2027-01-01: makers place the program among the hot-water settings; none states that it depends on the operating mode"
+],
+"3359": [
+"unverifiable",
+"searched again 2027-01-01: no maker's text on the mode after a power cut; no pump on this box"
+],
 "4131": [
 "unverifiable",
-"antigravity.google cannot be opened from this box and no search result states the shell or the missing CLAUDE_ENV_FILE"
+"searched again 2027-01-01: the product's pages in the search results state neither the shell nor a missing CLAUDE_ENV_FILE; the pages cannot be opened from this box"
 ]
 }
