@@ -36,7 +36,6 @@ from . import comfort_band
 from . import debugger
 from . import mixing_valve
 from . import quiet_windows, room_source
-from . import settings_index
 from . import setup_slots
 from . import topology, valve_store
 from .currency import MAX_MONEY_SCALE

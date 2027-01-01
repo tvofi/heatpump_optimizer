@@ -8734,6 +8734,8 @@ for _sm in _SUBMENUS:
         str(list(_sm_menu.get("menu_options", []))),
     )
 
+#: The slots an options page offers with no default, so that emptying one clears it.
+_CLEARABLE_SLOTS = {row.key for row in config_flow._OPTION_FIELDS if row.default is config_flow._STORED}
 for key in (
     const.CONF_POWER_ENTITY,
     const.CONF_ENERGY_ENTITY,
@@ -8745,7 +8747,7 @@ for key in (
 ):
     R.check(
         f"{key} can be cleared again once set",
-        key in config_flow._FLOW_OPTIONAL_ENTITY_KEYS,
+        key in _CLEARABLE_SLOTS,
         "options merge over setup data, so an absent key restores the old value",
     )
 
@@ -9339,7 +9341,7 @@ for _key in (const.CONF_DHW_DISINFECTION_SWITCH_ENTITY, const.CONF_DHW_DISINFECT
     )
 R.check(
     "the disinfection switch can be cleared again once set",
-    const.CONF_DHW_DISINFECTION_SWITCH_ENTITY in config_flow._FLOW_OPTIONAL_ENTITY_KEYS,
+    const.CONF_DHW_DISINFECTION_SWITCH_ENTITY in _CLEARABLE_SLOTS,
     "options merge over setup data, so an absent key restores the old value",
 )
 R.check(
@@ -54065,11 +54067,11 @@ from heatpump_optimizer import pv_forecast as _pvf_mod  # noqa: E402
 
 _pvf_k = const.CONF_PV_FORECAST_ENTITIES
 R.check(
-    "pv_forecast_entities is registered in const, age maps, _FLOW_OPTIONAL_ENTITY_KEYS and FACTORY_KEPT",
+    "pv_forecast_entities is registered in const, age maps, the clearable slots and FACTORY_KEPT",
     _pvf_k == "pv_forecast_entities"
     and const.INPUT_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
     and const.INPUT_ON_CHANGE_MAX_AGE_MINUTES.get(_pvf_k) == 1440.0
-    and _pvf_k in _pvf_cf._FLOW_OPTIONAL_ENTITY_KEYS
+    and _pvf_k in {row.key for row in _pvf_cf._OPTION_FIELDS if row.default is _pvf_cf._STORED}
     and _pvf_k in _pvf_ec.FACTORY_KEPT
     and hasattr(_pvf_mod, "read_forecast") and hasattr(_pvf_mod, "save_errors"),
     f"k={_pvf_k!r} age={const.INPUT_MAX_AGE_MINUTES.get(_pvf_k)!r}",

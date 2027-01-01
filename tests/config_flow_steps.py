@@ -5894,7 +5894,7 @@ async def registry_drives_every_page():
                     two_armed.setdefault(key, [])
                     if page not in two_armed[key]:
                         two_armed[key].append(page)
-    roster = set(config_flow._FLOW_OPTIONAL_ENTITY_KEYS)
+    roster = {row.key for row in config_flow._OPTION_FIELDS if row.default is config_flow._STORED}
     check(
         "registry",
         "happy",
@@ -11413,7 +11413,7 @@ async def options_settings_index_optional_slots():
     from heatpump_optimizer.diagnostics import AWAY_ENTITY_KEYS, REDACTED
 
     R.section("options: every optional entity slot, absent and mapped (#4244, D12)")
-    slots = config_flow._FLOW_OPTIONAL_ENTITY_KEYS
+    slots = tuple(dict.fromkeys(row.key for row in config_flow._OPTION_FIELDS if row.default is config_flow._STORED))
     wrong = {}
     for key in slots:
         absent = fresh_options(pre_options={key: None})[0]

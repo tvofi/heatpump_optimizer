@@ -386,7 +386,6 @@ from .entry_config import placed
 from . import cop_law, quiet_windows, silent_mode
 from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
 from .thermal_model import (
-    TWO_ZONE_FIELDS,
     ThermalParameters,
     dhw_enabled_from_config,
     dhw_windows_save_updates,
@@ -1971,9 +1970,6 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # restart and applies install-wide.
     _F("modbus_prefill", CONF_PREFILL_OFFER, DEFAULT_PREFILL_OFFER, selector.BooleanSelector()),
 )
-_FLOW_OPTIONAL_ENTITY_KEYS: Final = tuple(dict.fromkeys(row.key for row in _OPTION_FIELDS if row.default is _STORED))
-
-
 def option_range(key: str) -> tuple[float, float]:
     """The ``(min, max)`` the options flow's number field for ``key`` offers.
 
