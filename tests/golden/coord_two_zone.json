@@ -1244,7 +1244,9 @@
    "native_value": null
   },
   "buffer_tank_temp": {
-   "extra_state_attributes": null,
+   "extra_state_attributes": {
+    "waiting_for": "buffer_tank_temp_entity"
+   },
    "native_value": 40.0
   },
   "comfort_weight": {
@@ -1261,6 +1263,7 @@
    "extra_state_attributes": {
     "lifetime": 0,
     "month": 0,
+    "waiting_for": "measured_power_entity",
     "wear_price_per_start": 0.0
    },
    "native_value": 0
@@ -1297,9 +1300,10 @@
     "counting_since": "2026-01-15",
     "measured": false,
     "period": "lifetime accumulator; never reset. The state is the whole history, not today's or this month's figure; this_month_kwh / this_month_cost carry the current month.",
-    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured",
+    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured",
     "this_month_cost": 0.0,
-    "this_month_kwh": 0.0
+    "this_month_kwh": 0.0,
+    "waiting_for": "hot_water"
    },
    "native_value": 0.0
   },
@@ -1308,14 +1312,17 @@
     "counting_since": "2026-01-15",
     "measured": false,
     "period": "lifetime accumulator; never reset. The state is the whole history, not today's or this month's figure; this_month_kwh / this_month_cost carry the current month.",
-    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured",
+    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured",
     "this_month_cost": 0.0,
-    "this_month_kwh": 0.0
+    "this_month_kwh": 0.0,
+    "waiting_for": "hot_water"
    },
    "native_value": 0.0
   },
   "dhw_heating_cost": {
-   "extra_state_attributes": null,
+   "extra_state_attributes": {
+    "waiting_for": "hot_water"
+   },
    "native_value": 0.0
   },
   "dhw_heating_plan": {
@@ -1384,7 +1391,7 @@
      },
      "catalog": [
       {
-       "description": "Everything the pump makes reaches the emitters; the tank is a pass-through with a standing loss.",
+       "description": "Everything the pump makes reaches the emitters; the tank is a pass-through, with a standing loss modelled for two zones only.",
        "edges": [
         [
          "heat_pump",
@@ -1457,7 +1464,7 @@
        ],
        "key": "two_tank_4way",
        "label": "Two tanks, one 4-way valve",
-       "requirement": "a throttling valve, two zones and a wood-tank top probe",
+       "requirement": "a throttling valve, two zones and a wood-tank probe (top or bottom)",
        "selectable": true,
        "valid": false
       },
@@ -1905,6 +1912,7 @@
       "volume_l": 500.0
      }
     },
+    "waiting_for": "hot_water",
     "wood_fuel": {
      "cheaper": false,
      "cheaper_hour_count": 0,
@@ -1921,11 +1929,15 @@
    "native_value": "no plan"
   },
   "dhw_heavy_day": {
-   "extra_state_attributes": {},
+   "extra_state_attributes": {
+    "waiting_for": "first_hot_water_draw"
+   },
    "native_value": null
   },
   "dhw_mixed_water": {
-   "extra_state_attributes": {},
+   "extra_state_attributes": {
+    "waiting_for": "hot_water"
+   },
    "native_value": null
   },
   "dhw_schedule": {
@@ -1939,12 +1951,15 @@
     "dhw_preheat_hours": null,
     "dhw_schedule": [],
     "dhw_schedule_enabled": true,
-    "dhw_windows": "06:00-08:30, 17:00-22:00"
+    "dhw_windows": "06:00-08:30, 17:00-22:00",
+    "waiting_for": "hot_water"
    },
    "native_value": "no schedule"
   },
   "dhw_setpoint_advisor": {
-   "extra_state_attributes": {},
+   "extra_state_attributes": {
+    "waiting_for": "hot_water"
+   },
    "native_value": null
   },
   "dhw_temperature": {
@@ -1963,23 +1978,29 @@
     "dhw_next_window_in_hours": 6.0,
     "dhw_required_temperature": 45.0,
     "dhw_setpoint": 55.0,
-    "dhw_windows": "06:00-08:30, 17:00-22:00"
+    "dhw_windows": "06:00-08:30, 17:00-22:00",
+    "waiting_for": "hot_water"
    },
    "native_value": 55.0
   },
   "ecl110_displace": {
-   "extra_state_attributes": null,
+   "extra_state_attributes": {
+    "waiting_for": "ecl110_displace_set_topic"
+   },
    "native_value": 0.0
   },
   "ecl110_effective_displace": {
    "extra_state_attributes": {
     "command_topic": "",
-    "state_topic": ""
+    "state_topic": "",
+    "waiting_for": "ecl110_displace_set_topic"
    },
-   "native_value": 0.0
+   "native_value": null
   },
   "floor_return_temp": {
-   "extra_state_attributes": null,
+   "extra_state_attributes": {
+    "waiting_for": "floor_return_temp_entity"
+   },
    "native_value": null
   },
   "frequency_advisor": {
@@ -2009,7 +2030,8 @@
   },
   "indoor_temp": {
    "extra_state_attributes": {
-    "source_entity": null
+    "source_entity": null,
+    "waiting_for": "indoor_temperature_reading"
    },
    "native_value": 21.0
   },
@@ -2020,14 +2042,17 @@
    "native_value": null
   },
   "lower_floor_temp": {
-   "extra_state_attributes": null,
+   "extra_state_attributes": {
+    "waiting_for": "lower_floor_temp_entity"
+   },
    "native_value": 21.0
   },
   "measured_power": {
    "extra_state_attributes": {
     "energy_meter": null,
     "house_power": null,
-    "recommended_power": null
+    "recommended_power": null,
+    "waiting_for": "measured_power_entity"
    },
    "native_value": null
   },
@@ -2149,7 +2174,8 @@
     "free_headroom_threshold_kw": null,
     "month": "",
     "projected_peak_cost": 0.0,
-    "projected_peak_kw": 0.0
+    "projected_peak_kw": 0.0,
+    "waiting_for": "capacity_tariff"
    },
    "native_value": 0.0
   },
@@ -2232,7 +2258,9 @@
    "native_value": null
   },
   "power_headroom": {
-   "extra_state_attributes": {},
+   "extra_state_attributes": {
+    "waiting_for": "main_fuse_or_capacity_tariff"
+   },
    "native_value": null
   },
   "predicted_cost": {
@@ -2312,7 +2340,8 @@
   },
   "pv_surplus": {
    "extra_state_attributes": {
-    "self_consumed_kwh": 0.0
+    "self_consumed_kwh": 0.0,
+    "waiting_for": "solar_panels"
    },
    "native_value": null
   },
@@ -2380,7 +2409,9 @@
    "native_value": 0.0
   },
   "slab_temp": {
-   "extra_state_attributes": null,
+   "extra_state_attributes": {
+    "waiting_for": "floor_return_temp_entity"
+   },
    "native_value": 22.0
   },
   "solar_heat_gain": {
@@ -2406,7 +2437,7 @@
     "counting_since": "2026-01-15",
     "measured": false,
     "period": "lifetime accumulator; never reset. The state is the whole history, not today's or this month's figure; this_month_kwh / this_month_cost carry the current month.",
-    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured",
+    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured",
     "this_month_cost": 0.0,
     "this_month_kwh": 0.0
    },
@@ -2417,7 +2448,7 @@
     "counting_since": "2026-01-15",
     "measured": false,
     "period": "lifetime accumulator; never reset. The state is the whole history, not today's or this month's figure; this_month_kwh / this_month_cost carry the current month.",
-    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured",
+    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured",
     "this_month_cost": 0.0,
     "this_month_kwh": 0.0
    },
@@ -2489,7 +2520,7 @@
      },
      "catalog": [
       {
-       "description": "Everything the pump makes reaches the emitters; the tank is a pass-through with a standing loss.",
+       "description": "Everything the pump makes reaches the emitters; the tank is a pass-through, with a standing loss modelled for two zones only.",
        "edges": [
         [
          "heat_pump",
@@ -2562,7 +2593,7 @@
        ],
        "key": "two_tank_4way",
        "label": "Two tanks, one 4-way valve",
-       "requirement": "a throttling valve, two zones and a wood-tank top probe",
+       "requirement": "a throttling valve, two zones and a wood-tank probe (top or bottom)",
        "selectable": true,
        "valid": false
       },
@@ -3079,7 +3110,8 @@
     "round_trip_efficiency_6h": 79.3,
     "state_of_charge_percent": 74.2,
     "stored_energy_kwh": 69.93,
-    "usable_capacity_kwh": 94.21
+    "usable_capacity_kwh": 94.21,
+    "waiting_for": "temperature_reading"
    },
    "native_value": 74.2
   },
@@ -3095,7 +3127,8 @@
      "buffer_tank"
     ],
     "round_trip_efficiency_6h": 79.3,
-    "usable_capacity_kwh": 94.21
+    "usable_capacity_kwh": 94.21,
+    "waiting_for": "temperature_reading"
    },
    "native_value": 69.93
   },
@@ -3104,7 +3137,7 @@
     "counting_since": "2026-01-15",
     "measured": false,
     "period": "lifetime accumulator; never reset. The state is the whole history, not today's or this month's figure; this_month_kwh / this_month_cost carry the current month.",
-    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured"
+    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured"
    },
    "native_value": 0.0
   },
@@ -3113,24 +3146,28 @@
     "counting_since": "2026-01-15",
     "measured": false,
     "period": "lifetime accumulator; never reset. The state is the whole history, not today's or this month's figure; this_month_kwh / this_month_cost carry the current month.",
-    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; on a combi store hot water is counted by use and space heat drawn from the store books as space; the total is measured when a power entity is configured"
+    "split_method": "apportioned by the time the mode entity shows in each duty, else from the planned space/DHW power split; the total is measured when a power entity is configured"
    },
    "native_value": 0.0
   },
   "upper_floor_temp": {
    "extra_state_attributes": {
-    "source": "indoor_temperature"
+    "source": "indoor_temperature",
+    "waiting_for": "indoor_temperature_reading"
    },
    "native_value": 21.0
   },
   "valve_target_recommendation": {
-   "extra_state_attributes": {},
+   "extra_state_attributes": {
+    "waiting_for": "mixing_valve"
+   },
    "native_value": null
   },
   "wood_burn_advisor": {
    "extra_state_attributes": {
     "action": "none",
     "reason": "",
+    "waiting_for": "wood_furnace",
     "when": null
    },
    "native_value": null
