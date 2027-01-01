@@ -147,9 +147,9 @@ What the space heating solve minimizes:
 | capacity tariff | The month's peak charge exposure, × `price_weight` |
 | terminal cost | The value of heat left stored at the end of the horizon |
 
-Every term is in the currency of your prices. The comfort terms are the
-exchange rate between money and warmth, and `comfort_weight` (default 5) is the
-dial that sets it. Their constants are written in Swedish kronor and multiplied
+Every term is in the currency of your prices. The comfort
+terms are the exchange rate between money and warmth, and `comfort_weight`
+(default 5) is the dial that sets it. Their constants are written in Swedish kronor and multiplied
 by what a krona is worth in your currency, from a fixed table of exchange rates
 (`currency.price_level`). So the same house and day get the same plan in any
 currency with a rate; an unknown currency code counts as kronor.
