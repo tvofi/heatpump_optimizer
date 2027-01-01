@@ -1,7 +1,7 @@
 """Drive many mutants through one flat test script, forking at each section boundary.
 
 metric: per mutant, the first section of SCRIPT in which a check fails (or an exception escapes) that is green at the baseline
-cmd: PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/forkdrive.py reach SCRIPT OUT.json
+cmd: PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/forkdrive.py reach SCRIPT OUT.json [fine]
      PYTHONPATH=tests/hastub python dev/audit/rounds/round13/D3/s4/forkdrive.py drive SCRIPT REACH.json ANCHORS.txt OUT.jsonl
 expected: one JSON line per mutant: killed (span, line), survived, timeout, noswap (needs an on-disk run) or same-bytecode
 env: MINSPAN < section seconds <= MAXSPAN picks the sections of this tier; "othertier" means none of the reaching ones is in it
@@ -36,8 +36,13 @@ def lifted(tree):
         else: out.append([n])
     return out
 
-def spans(path):
+def spans(path, cuts=None):
+    """The script's sections; with ``cuts`` (statement indexes, or "all") the finer pieces `reach fine` measured."""
     tree = ast.parse(open(path).read(), path)
+    if cuts is not None:
+        cuts = list(range(len(tree.body))) if cuts == "all" else cuts
+        out = [tree.body[a:b] for a, b in zip(cuts, [*cuts[1:], len(tree.body)])]
+        return [compile(ast.Module(body=b, type_ignores=[]), path, "exec", dont_inherit=True) for b in out], [b[0].lineno for b in out]
     if os.path.basename(path) in ("guard_pins.py", "setup_check.py"):
         out = [tree.body[:-1], *lifted(tree)]
         return [compile(ast.Module(body=b, type_ignores=[]), path, "exec", dont_inherit=True) for b in out], [b[0].lineno for b in out]
@@ -56,14 +61,14 @@ def namespace(path):
     sys.path[0] = os.path.dirname(os.path.abspath(path)); sys.argv = [path]
     return m.__dict__
 
-def reach(path, out):
+def reach(path, out, fine=False):
     mon, hits = sys.monitoring, set()
     def line(code, no):
         if PKG in code.co_filename: hits.add((code.co_filename.split(PKG)[1], no))
         return mon.DISABLE
     mon.use_tool_id(mon.COVERAGE_ID, "reach"); mon.register_callback(mon.COVERAGE_ID, mon.events.LINE, line)
     mon.set_events(mon.COVERAGE_ID, mon.events.LINE)
-    codes, linenos = spans(path); ns = namespace(path); rows = []; rc = None
+    codes, linenos = spans(path, "all" if fine else None); ns = namespace(path); rows = []; rc = None
     for c, ln in zip(codes, linenos):
         hits.clear(); mon.restart_events(); t = time.time()
         try: exec(c, ns)
@@ -72,7 +77,16 @@ def reach(path, out):
         for f, n in hits: d.setdefault(f, []).append(n)
         rows.append({"line": ln, "s": round(time.time() - t, 3), "hits": d})
         if rc is not None: break
-    json.dump({"rc": rc, "spans": rows}, open(out, "w"))
+    doc = {"rc": rc, "spans": rows}
+    if fine:  # merge neighbours up to 3 s, so a child costs seconds and a fork is worth it
+        cuts, merged = [], []
+        for i, r in enumerate(rows):
+            if merged and merged[-1]["s"] + r["s"] <= 3.0:
+                merged[-1]["s"] = round(merged[-1]["s"] + r["s"], 3)
+                for f, ns_ in r["hits"].items(): merged[-1]["hits"][f] = sorted({*merged[-1]["hits"].get(f, []), *ns_})
+            else: cuts.append(i); merged.append({"line": r["line"], "s": r["s"], "hits": dict(r["hits"])})
+        doc = {"rc": rc, "spans": merged, "cuts": cuts}
+    json.dump(doc, open(out, "w"))
     print("REACH", path, "rc", rc, "spans", len(rows)); sys.stdout.flush(); os._exit(0 if not rc else 1)
 
 def tree_of(code, pre=""):
@@ -197,12 +211,13 @@ def drive(path, reachf, anchors, out):
         if not sp: rec(m, "othertier"); continue
         live[m["key"]] = {"m": m, "plan": plan, "sp": set(sp), "last": max(sp), "to": 0, "ran": 0}
     if not live: return
-    codes, _ = spans(path); ns = namespace(path); lastspan = max(v["last"] for v in live.values())
+    prog = out + ".prog"; upto = int(open(prog).read()) if os.path.exists(prog) else -1  # sections an interrupted run finished
+    codes, _ = spans(path, R.get("cuts")); ns = namespace(path); lastspan = max(v["last"] for v in live.values())
     # the parent's own check output is not wanted
     devnull = open(os.devnull, "w"); real = sys.stdout; sys.stdout = devnull
     for i, c in enumerate(codes):
         if i > lastspan or not live: break
-        todo = [v for v in live.values() if i in v["sp"]]
+        todo = [v for v in live.values() if i in v["sp"] and i > upto]
         if todo:
             idx = {}
             for o in gc.get_objects():
@@ -255,6 +270,7 @@ def drive(path, reachf, anchors, out):
             reap(True)
         for k in [k for k, v in live.items() if v["last"] <= i]:
             v = live.pop(k); rec(v["m"], "timeout" if v["to"] else "odd" if v.get("odd") else "survived", ran=v["ran"])
+        if i > upto: open(prog, "w").write(str(i))
         t = time.time()
         try: exec(c, ns)
         except SystemExit: break
@@ -263,4 +279,4 @@ def drive(path, reachf, anchors, out):
     fh.flush(); os._exit(0)
 
 if __name__ == "__main__":
-    reach(*sys.argv[2:4]) if sys.argv[1] == "reach" else drive(*sys.argv[2:6])
+    reach(*sys.argv[2:4], fine="fine" in sys.argv) if sys.argv[1] == "reach" else drive(*sys.argv[2:6])
