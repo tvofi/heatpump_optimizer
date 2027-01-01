@@ -4177,7 +4177,7 @@ docs/how-it-works.md#8f977e9dc5	1023	claim	PYTHONPATH=tests/hastub python3 dev/a
 docs/how-it-works.md#21ae104c4e	1023	claim	sed -n 565p custom_components/heatpump_optimizer/sensor.py	sensor.py:565: if (wood_cost := saving_wood_cost(data)) is not None:	true	-
 docs/how-it-works.md#617cd042c0	1023	claim	PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s6/run_anchors.py dev/audit/rounds/round13/D6/s6/checks/b_how.txt	custom_components/heatpump_optimizer/ledger.py:489: return max(1.0, measured), "wood_floor"	true	-
 docs/how-it-works.md#6c295af75d	1023	claim	PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s6/run_anchors.py dev/audit/rounds/round13/D6/s6/checks/b_how.txt	custom_components/heatpump_optimizer/valve_store.py:644: return p.two_tank_modelled and state.wood_tank_temperature is not None	true	-
-docs/how-it-works.md#8b3445f5f8	1023	claim	-	not executed	unverifiable	H427-PENDING
+docs/how-it-works.md#8b3445f5f8	1023	claim	PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s6/h_wood_response.py	0.01 to 3.70 % less over nine fires of one day; 0.00 % without a fire	true	-
 docs/how-it-works.md#fb0ba4bde6	1023	claim	sed -n 489p custom_components/heatpump_optimizer/ledger.py	ledger.py:489: return max(1.0, measured), "wood_floor"	true	-
 docs/how-it-works.md#c1799d9080	1023	claim	sed -n 644p custom_components/heatpump_optimizer/valve_store.py	valve_store.py:644: return p.two_tank_modelled and state.wood_tank_temperature is not None	true	-
 docs/how-it-works.md#6390e49a68	1058	claim	sed -n 131p custom_components/heatpump_optimizer/valve_store.py	valve_store.py:131: return p.tank_coupling == TANK_COUPLING_JOINED and p.pump_inlet == PUMP_INLET_JOINING_PIPE	true	-

@@ -846,10 +846,9 @@
    "step": "D6.M2",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s6 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4460,
-   "examined": 4456,
+   "examined": 4457,
    "not_reached": [
     "how-it-works.md lines 100-199: 1 claim units; obstacle: Historical measurement of earlier validation scenarios; the sentence itself says no script reproduces it, and the scenarios are not in the tree (b5625c708e; all in LEDGER.tsv)",
-    "how-it-works.md lines 1000-1099: 1 claim units; obstacle: H427-PENDING (8b3445f5f8; all in LEDGER.tsv)",
     "how-it-works.md lines 1400-1499: 1 claim units; obstacle: The note stands in sysid.py (v4.0.5 review, about +34 %); the sentence itself says no script reproduces the measurement (c3714fe54a; all in LEDGER.tsv)",
     "how-it-works.md lines 400-499: 1 claim units; obstacle: Tried: on golden scenario valve_storage_smart_write the hold is worth 0.52 SEK of objective, and at flat prices none is planned (that half holds); the price curve the 1-2 SEK figure names is not in the tree (8537df4818; all in LEDGER.tsv)"
    ],
@@ -3667,7 +3666,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "2504 claims: 2478 true, 22 false or stale, 4 unverifiable. A true row names an executed expression over the production modules, or the deciding code line the sentence was read against; only the false rows and the non-findings were measured by running the mechanism. Known open and near: D6-s1-87, D6-s6-10, D6-s6-13, D6-s6-83. C637 is re-examined here; C878 and C888 span files of other seats."
+   "evidence": "2504 claims: 2479 true, 22 false or stale, 3 unverifiable. A true row names an executed expression over the production modules, or the deciding code line the sentence was read against; only the false rows and the non-findings were measured by running the mechanism. Known open and near: D6-s1-87, D6-s6-10, D6-s6-13, D6-s6-83. C637 is re-examined here; C878 and C888 span files of other seats."
   },
   {
    "step": "D6.M3",
@@ -3687,7 +3686,7 @@
  "unfinished": [
   {
    "step": "D6.M2",
-   "what": "4 claim units stay unverifiable, each with the obstacle tried in LEDGER.tsv: past measurements whose inputs are not in the tree."
+   "what": "3 claim units stay unverifiable, each with the obstacle tried in LEDGER.tsv: past measurements whose inputs are not in the tree."
   },
   {
    "step": "D6.M2",
@@ -3712,7 +3711,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, exact; box otherwise idle",
     "tolerance": "0",
-    "load1": 1.98,
+    "load1": 2.94,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "the production functions each sub-harness names in its header; aggregated in h_false_rows.FALSE",
@@ -3751,7 +3750,7 @@
     "cpu_or_wall": "count",
     "contention_note": "a count, exact; box otherwise idle",
     "tolerance": "0",
-    "load1": 1.98,
+    "load1": 2.94,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "the production functions each sub-harness names in its header; aggregated in h_false_rows.FALSE",
@@ -3796,6 +3795,16 @@
    "value": "weight 5: 19.44 C and 52.2 % (page 19.4 and 53 %); weight 40: 20.39 C and 46.6 %"
   },
   {
+   "claim": "With a fire the plan did not foresee, the pump draws 0 to 4.5 % less than planned in the simulated house.",
+   "command": "PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D6/s6/h_wood_response.py",
+   "value": "0.01 to 3.70 % over nine one-day fires; 0.00 % without a fire"
+  },
+  {
+   "claim": "The commanded-valve hold plans nothing at flat prices.",
+   "command": "golden scenario valve_storage_smart_write with its prices replaced by their mean",
+   "value": "0 scheduled targets, cost equal with and without the hold; at its own prices the hold is worth 0.52 SEK of objective"
+  },
+  {
    "claim": "A hot-water kWh delivered 24 h ahead keeps about 75 % in a 300 L tank.",
    "command": "one-kWh perturbation of the simulated 300 L tank",
    "value": "2.88 C per kWh, 75 % left after 24 h (page 2.87)"
@@ -3827,6 +3836,7 @@
   "dev/audit/rounds/round13/D6/s6/h_stalled_cycle_due.py",
   "dev/audit/rounds/round13/D6/s6/h_sysid_fit_route.py",
   "dev/audit/rounds/round13/D6/s6/h_valve_recommendation.py",
+  "dev/audit/rounds/round13/D6/s6/h_wood_response.py",
   "dev/audit/rounds/round13/D6/s6/run_anchors.py",
   "dev/audit/rounds/round13/D6/s6/run_checks.py"
  ],

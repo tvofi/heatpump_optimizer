@@ -2,7 +2,7 @@
 """D6-s6 check: the deciding code line named for each ledger sentence still stands in production code, comments stripped.
 Metric: count of anchors found.  Run from the repository root:
   python3 dev/audit/rounds/round13/D6/s6/run_anchors.py dev/audit/rounds/round13/D6/s6/checks/b_how.txt dev/audit/rounds/round13/D6/s6/checks/m_de.txt
-Expected (exact): anchors ok 306, no MISS line. Perturbation: change any anchored line; its MISS line appears.
+Expected (exact): anchors ok 336, no MISS line. Perturbation: change any anchored line; its MISS line appears.
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: cloud container, 4 cores, Linux, CPython 3.14.
 """
 import sys,re,io,tokenize,os

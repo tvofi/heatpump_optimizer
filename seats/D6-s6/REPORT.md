@@ -11,11 +11,11 @@ Read: docs/how-it-works.md (my cell), the docs/ pages it links to for link check
 | step | universe | examined | not reached |
 |---|---|---|---|
 | D6.M1 | 4460 | 4460 | 0 |
-| D6.M2 | 4460 | 4456 | 4 |
+| D6.M2 | 4460 | 4457 | 3 |
 | D6.M3 | 4460 | 4460 | 0 |
 
 - D6.M1: LEDGER.tsv rows every unit; text_ledger.py check --plant exits 0 with unrowed=0, orphan=0, malformed=0. 2504 claim and 1956 no-claim rows. The redispatched items name files of other seats, apart from the how-it-works.md share of C197, which is rowed in full.
-- D6.M2: 2504 claims: 2478 true, 22 false or stale, 4 unverifiable. A true row names an executed expression over the production modules, or the deciding code line the sentence was read against; only the false rows and the non-findings were measured by running the mechanism. Known open and near: D6-s1-87, D6-s6-10, D6-s6-13, D6-s6-83. C637 is re-examined here; C878 and C888 span files of other seats.
+- D6.M2: 2504 claims: 2479 true, 22 false or stale, 3 unverifiable. A true row names an executed expression over the production modules, or the deciding code line the sentence was read against; only the false rows and the non-findings were measured by running the mechanism. Known open and near: D6-s1-87, D6-s6-10, D6-s6-13, D6-s6-83. C637 is re-examined here; C878 and C888 span files of other seats.
 - D6.M3: rc 0; unrowed=0, plant_refused=1, planted_units=1. C911 names round 12 reports of other seats.
 
 ## Findings
@@ -77,6 +77,8 @@ Run the command, then each h_*.py the INFO line names for the single figures. It
 - The rule sentences with a located deciding line still have that line in production code. 336 anchors found, 0 missing. (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s6/run_anchors.py dev/audit/rounds/round13/D6/s6/checks/b_how.txt dev/audit/rounds/round13/D6/s6/checks/m_de.txt`)
 - The comfort-pull paragraph: twice the pull costs about 18 % of the bill for about 0.32 K. 23.28 against 28.32 SEK (17.8 %), mean +0.30 K; the page says 28.55 SEK and 0.32 K, within solver rounding. (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s6/h_docs_figures.py`)
 - The comfort-weight table of the docs page holds within the tolerance tests/stress.py allows. weight 5: 19.44 C and 52.2 % (page 19.4 and 53 %); weight 40: 20.39 C and 46.6 %. (`tests/stress.py comfort-weight scenario, weights 5 and 40`)
+- With a fire the plan did not foresee, the pump draws 0 to 4.5 % less than planned in the simulated house. 0.01 to 3.70 % over nine one-day fires; 0.00 % without a fire. (`PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/rounds/round13/D6/s6/h_wood_response.py`)
+- The commanded-valve hold plans nothing at flat prices. 0 scheduled targets, cost equal with and without the hold; at its own prices the hold is worth 0.52 SEK of objective. (`golden scenario valve_storage_smart_write with its prices replaced by their mean`)
 - A hot-water kWh delivered 24 h ahead keeps about 75 % in a 300 L tank. 2.88 C per kWh, 75 % left after 24 h (page 2.87). (`one-kWh perturbation of the simulated 300 L tank`)
 - In two-zone mode a floor's slab cap comes from that floor alone. 22.65 C, unchanged by the upper floor loss or the coupling; 26.06 C when its own loss changes. (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s6/h_docs_figures.py`)
 - Keys and placeholders of de.json equal those of en.json. 0 differences. (`set comparison of every key and every {placeholder}`)
@@ -84,11 +86,10 @@ Run the command, then each h_*.py the INFO line names for the single figures. It
 
 ## Not reached and unfinished
 
-- 4 claim units stay unverifiable, each with the obstacle tried in LEDGER.tsv: past measurements whose inputs are not in the tree.
+- 3 claim units stay unverifiable, each with the obstacle tried in LEDGER.tsv: past measurements whose inputs are not in the tree.
 - Most true rows of behavioural sentences rest on reading the located code line, not on running the mechanism; for a few of them the named line is the nearest gate, not the whole rule.
 
 - how-it-works.md lines 100-199: 1 claim units; obstacle: Historical measurement of earlier validation scenarios; the sentence itself says no script reproduces it, and the scenarios are not in the tree (b5625c708e; all in LEDGER.tsv)
-- how-it-works.md lines 1000-1099: 1 claim units; obstacle: H427-PENDING (8b3445f5f8; all in LEDGER.tsv)
 - how-it-works.md lines 1400-1499: 1 claim units; obstacle: The note stands in sysid.py (v4.0.5 review, about +34 %); the sentence itself says no script reproduces the measurement (c3714fe54a; all in LEDGER.tsv)
 - how-it-works.md lines 400-499: 1 claim units; obstacle: Tried: on golden scenario valve_storage_smart_write the hold is worth 0.52 SEK of objective, and at flat prices none is planned (that half holds); the price curve the 1-2 SEK figure names is not in the tree (8537df4818; all in LEDGER.tsv)
 
