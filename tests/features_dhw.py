@@ -642,6 +642,88 @@ R.check(
     f"steps after the two opening walks {sum(_mr_over[0][2:])}, raised {_mr_over[1]}",
 )
 
+# #5327, #5330, #5333: the last pass over a finished hot-water plan takes back what a later stage made needless, moves a dear
+# step to a cheaper one, and adds heat only for a need some plan meets. Each row is one plan through ``ship_charges``.
+from heatpump_optimizer import dhw_charges as _st_dc  # noqa: E402
+
+_ST_N = 32
+_ST_DEAR = np.where((np.arange(_ST_N) >= 16) & (np.arange(_ST_N) < 24), 5.0, 1.0)
+
+
+def _st_ship(plan, need, *, prices=_ST_DEAR, runs=None, start_below=None, top=None, off=None, space=None, tank_c=46.0, running=False, **house):
+    """What ships of ``plan`` (kW by step) on a 200 l tank that must hold ``need`` (degC by step, else 40), its walk, and the rig."""
+    model = ThermalModel(ThermalParameters(dhw_enabled=True, dhw_tank_volume=200.0, min_electrical_power=1.0, max_electrical_power=4.0, **house))
+    planner = _sc_dp.DhwPlanner(model, SimpleNamespace(pv_export_price=0.0), charge_runs=runs)
+    ctx = _sc_ctx(prices=np.asarray(prices, dtype=float), outdoor=np.full(_ST_N, 2.0), n=_ST_N, dt=0.25,
+                  c_dhw=model.params.dhw_store.capacity_kwh_per_c, p_dhw_max=3.0, params=model.params, min_run_power=0.6, max_lead_steps=_ST_N)
+    if top is not None:
+        ctx = _dh_replace(ctx, top_kw=np.asarray(top, dtype=float))
+    series, asked, draws = np.zeros(_ST_N), np.full(_ST_N, 40.0), np.full(_ST_N, 0.1)
+    for step, level in plan.items():
+        series[step] = level
+    for step, level in need.items():
+        asked[step] = level
+    out = _st_dc.ship_charges(planner, series.copy(), (ctx, tank_c, draws), (asked, np.full(_ST_N, 60.0)), off, start_below, space, running)
+    temps = planner._ctx_temps(ctx, tank_c, draws, out)
+    return {int(i): round(float(out[i]), 3) for i in np.flatnonzero(out)}, asked - temps[1:]
+
+
+_ST_WARM = {20: 47.0}
+
+
+def _st_holds(got):
+    return float(np.max(got[1])) <= _st_dc.SHORTFALL_K
+
+
+_st_drop = _st_ship({8: 2.0, 9: 1.0, 18: 1.0}, _ST_WARM)
+R.check("#5333: charges that the tank holds its need without are taken back, the dear hour's first",
+        _st_drop[0] == {8: 2.0} and _st_holds(_st_drop), repr(_st_drop[0]))
+_st_move = _st_ship({18: 1.5}, _ST_WARM)
+R.check("#5330: what a dear hour held is bought in cheap ones, and the tap still gets its water",
+        _st_move[0] != {} and max(_st_move[0]) < 16 and _st_holds(_st_move), repr(_st_move[0]))
+_st_flat = _st_ship({18: 1.5}, _ST_WARM, prices=np.ones(_ST_N))
+R.check("null: at one price for all hours the charge stays where it was", _st_flat[0].get(18) == 1.5 and min(_st_flat[0]) == 18, repr(_st_flat[0]))
+
+_st_held = _st_ship({18: 1.5}, _ST_WARM, top=np.where(np.arange(_ST_N) == 18, 1.5, np.inf))
+_st_shut = _st_ship({18: 1.5}, _ST_WARM, top=np.where(np.arange(_ST_N) < 16, 0.0, np.inf))
+_st_ban = _st_ship({18: 1.5}, _ST_WARM, off=np.arange(_ST_N) < 16)
+R.check("a held step keeps what is booked in it, and no heat moves into a held step or one forced off",
+        _st_held[0][18] == 1.5 and min(_st_shut[0]) >= 16 and min(_st_ban[0]) >= 16, repr((_st_held[0], _st_shut[0], _st_ban[0])))
+
+# A pump that starts only under 44.5 C opens no charge on the warmer tank of the first hours.
+_st_start = {below: _st_ship({18: 1.5}, _ST_WARM, start_below=np.full(_ST_N, below)) for below in (44.5, 50.0)}
+R.check("no charge moves to a step the pump would not start in; null: one that starts on a warmer tank takes the cheap first hour",
+        min(_st_start[44.5][0]) >= 6 and min(_st_start[50.0][0]) < 2 and all(map(_st_holds, _st_start.values())),
+        repr([out for out, _gap in _st_start.values()]))
+
+_st_add = _st_ship({}, {20: 50.0})
+R.check("a need the plan misses and some plan meets is heated for, before it is due",
+        _st_add[0] != {} and max(_st_add[0]) <= 20 and _st_holds(_st_add), repr(_st_add[0]))
+
+
+def _st_bought(limit):
+    """kWh the last pass adds for a need of 58 C behind an outlet limit of ``limit``."""
+    need = {step: 58.0 for step in range(20, 32)}
+    after = _st_ship({12: 2.0, 13: 2.0}, need, pump_max_outlet_c=limit, tank_c=50.0)[0]
+    with _lim_mock.patch.object(_st_dc, "settle", lambda _rule, plan, _free: plan, create=True):
+        return (sum(after.values()) - sum(_st_ship({12: 2.0, 13: 2.0}, need, pump_max_outlet_c=limit, tank_c=50.0)[0].values())) * 0.25
+
+
+_st_far = {limit: _st_bought(limit) for limit in (50.0, None)}
+R.check("a need over the pump's outlet limit buys no power; null: without the limit the same need does",
+        _st_far[50.0] <= 1e-9 and _st_far[None] > 0.1, repr(_st_far))
+
+
+def _st_started(cost):
+    """What the last pass makes of one charge beside a cheap step, where a start costs ``cost``: the commit left out."""
+    with _lim_mock.patch.object(_st_dc, "commit_charges", lambda _planner, plan, *_a, **_k: plan):
+        return _st_ship({10: 2.0, 11: 2.0}, {14: 50.0}, prices=np.where(np.arange(_ST_N) == 2, 0.8, 1.0), runs=_st_dc.ChargeRuns(cost, False, True))[0]
+
+
+_st_split = {cost: _st_started(cost) for cost in (0.0, 2.0)}
+R.check("a small saving does not split a charge where a start has a price; null: where it has none it does",
+        sorted(_st_split[2.0]) == [10, 11] and 2 in _st_split[0.0], repr(_st_split))
+
 # --- #4437: a set-back solve plans no hot-water draws -----------------------
 _aw_away = _dh_away.AwayState(active=True, target_temperature=16.0, setback_temperature=16.0, dhw_min_temperature=20.0)
 _aw_floors = {"dhw_min_temp", "dhw_idle_min_temp"}
