@@ -28,3 +28,4 @@
 1798833590 HB alive
 1798833696 CKPT resumed; merged main 4989674191b5 at 3ff20ae497; scoped gate running snapshot 23afc7afe5e3
 1798834196 HB alive
+1798834529 CKPT harness at both ends; state published; prediction running snapshot 1e2227e49ed6
