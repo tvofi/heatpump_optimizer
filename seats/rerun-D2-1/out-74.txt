@@ -1,0 +1,12 @@
+  no_valve                 | undated: kw=3.00 split=(0.250,0.000,True) slab=22.8826->23.1293 | t1-anchored: kw=0.00 split=(0.000,0.250,True) slab=22.8826->22.7690
+  single_tank_valve        | undated: kw=3.00 split=(0.250,0.000,True) slab=23.1718->23.5071 | t1-anchored: kw=0.00 split=(0.000,0.250,True) slab=23.1718->23.5071
+  slab_shunt               | undated: kw=3.00 split=(0.250,0.000,True) slab=23.1718->23.5071 | t1-anchored: kw=0.00 split=(0.000,0.250,True) slab=23.1718->23.5071
+  two_tank_4way            | undated: kw=3.00 split=(0.250,0.000,True) slab=23.1718->23.5071 | t1-anchored: kw=0.00 split=(0.000,0.250,True) slab=23.1718->23.5071
+  valve_upper_direct_slab  | undated: kw=3.00 split=(0.250,0.000,True) slab=23.1718->23.5071 | t1-anchored: kw=0.00 split=(0.000,0.250,True) slab=23.1718->23.5071
+RESULT mode_dwell_observe_calls=20 count
+RESULT attributed_space_kw=3.0000 kW
+RESULT pert_t1_attributed_space_kw=0.0000 kW
+RESULT no_valve_phantom_slab_k=0.3603 K
+RESULT thread_factor=1.0000 ratio
+RESULT load1=1.76 load
+RESULT swapins=0 count

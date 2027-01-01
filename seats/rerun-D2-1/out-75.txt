@@ -1,0 +1,23 @@
+  no_valve                 external_station | plan=(0,0): uc=False kw=3.00 split=SlabSplit(space=0.0, dhw=0.0, served=True) | plan=(1e-3,0): uc=True kw=0.00 split=SlabSplit(space=0.001, dhw=0.0, served=False)
+  no_valve                 internal_coil    | plan=(0,0): uc=False kw=3.00 split=SlabSplit(space=0.0, dhw=0.0, served=True) | plan=(1e-3,0): uc=True kw=0.00 split=SlabSplit(space=0.001, dhw=0.0, served=False)
+  no_valve                 tank_in_tank     | plan=(0,0): uc=False kw=3.00 split=SlabSplit(space=0.0, dhw=0.0, served=True) | plan=(1e-3,0): uc=True kw=0.00 split=SlabSplit(space=0.001, dhw=0.0, served=False)
+  single_tank_valve        external_station | plan=(0,0): uc=False kw=3.00 split=SlabSplit(space=0.0, dhw=0.0, served=True) | plan=(1e-3,0): uc=True kw=0.00 split=SlabSplit(space=0.001, dhw=0.0, served=False)
+  single_tank_valve        internal_coil    | plan=(0,0): uc=False kw=3.00 split=SlabSplit(space=0.0, dhw=0.0, served=True) | plan=(1e-3,0): uc=True kw=0.00 split=SlabSplit(space=0.001, dhw=0.0, served=False)
+  single_tank_valve        tank_in_tank     | plan=(0,0): uc=False kw=3.00 split=SlabSplit(space=0.0, dhw=0.0, served=True) | plan=(1e-3,0): uc=True kw=0.00 split=SlabSplit(space=0.001, dhw=0.0, served=False)
+  slab_shunt               external_station | plan=(0,0): uc=False kw=3.00 split=SlabSplit(space=0.0, dhw=0.0, served=True) | plan=(1e-3,0): uc=True kw=0.00 split=SlabSplit(space=0.001, dhw=0.0, served=False)
+  slab_shunt               internal_coil    | plan=(0,0): uc=False kw=3.00 split=SlabSplit(space=0.0, dhw=0.0, served=True) | plan=(1e-3,0): uc=True kw=0.00 split=SlabSplit(space=0.001, dhw=0.0, served=False)
+  slab_shunt               tank_in_tank     | plan=(0,0): uc=False kw=3.00 split=SlabSplit(space=0.0, dhw=0.0, served=True) | plan=(1e-3,0): uc=True kw=0.00 split=SlabSplit(space=0.001, dhw=0.0, served=False)
+  two_tank_4way            external_station | plan=(0,0): uc=False kw=3.00 split=SlabSplit(space=0.0, dhw=0.0, served=True) | plan=(1e-3,0): uc=True kw=0.00 split=SlabSplit(space=0.001, dhw=0.0, served=False)
+  two_tank_4way            internal_coil    | plan=(0,0): uc=False kw=3.00 split=SlabSplit(space=0.0, dhw=0.0, served=True) | plan=(1e-3,0): uc=True kw=0.00 split=SlabSplit(space=0.001, dhw=0.0, served=False)
+  two_tank_4way            tank_in_tank     | plan=(0,0): uc=False kw=3.00 split=SlabSplit(space=0.0, dhw=0.0, served=True) | plan=(1e-3,0): uc=True kw=0.00 split=SlabSplit(space=0.001, dhw=0.0, served=False)
+  valve_upper_direct_slab  external_station | plan=(0,0): uc=False kw=3.00 split=SlabSplit(space=0.0, dhw=0.0, served=True) | plan=(1e-3,0): uc=True kw=0.00 split=SlabSplit(space=0.001, dhw=0.0, served=False)
+  valve_upper_direct_slab  internal_coil    | plan=(0,0): uc=False kw=3.00 split=SlabSplit(space=0.0, dhw=0.0, served=True) | plan=(1e-3,0): uc=True kw=0.00 split=SlabSplit(space=0.001, dhw=0.0, served=False)
+  valve_upper_direct_slab  tank_in_tank     | plan=(0,0): uc=False kw=3.00 split=SlabSplit(space=0.0, dhw=0.0, served=True) | plan=(1e-3,0): uc=True kw=0.00 split=SlabSplit(space=0.001, dhw=0.0, served=False)
+RESULT unplanned_charge_calls=60 count
+RESULT space_share_calls=15 count
+RESULT affected_cells=15 count
+RESULT space_draw_kw=3.0000 kW
+RESULT pert_space_draw_kw=0.0000 kW
+RESULT thread_factor=1.0000 ratio
+RESULT load1=1.76 load
+RESULT swapins=0 count

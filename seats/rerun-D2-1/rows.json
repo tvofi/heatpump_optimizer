@@ -1,0 +1,209 @@
+[
+ {
+  "id": "D2-s1-01",
+  "harness": "dev/audit/rounds/round13/D2/s1/synthetic_identities.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "parity_one_zone_differing",
+  "expected": null,
+  "got": "8735",
+  "rc": 0,
+  "seconds": 20.6,
+  "reproduced": "by-hand",
+  "other": {
+   "parity_cells": "7",
+   "parity_two_zone_differing": "0",
+   "parity_combi_walk_differing": "540",
+   "parity_max_gap": "2.842e-13",
+   "parity_bits_differing": "8735",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.57",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D2-s1-71",
+  "harness": "dev/audit/rounds/round13/D2/s1-twin/h71_series_lift.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "negative_store_kw",
+  "expected": null,
+  "got": "5.0000",
+  "rc": 0,
+  "seconds": 0.6,
+  "reproduced": "by-hand",
+  "other": {
+   "series_lift_calls": "87",
+   "negative_store_pert_buf35_kw": "0.0000",
+   "floor_emit_off_kw": "3.0856",
+   "floor_emit_cap5_kw": "0.0000",
+   "floor_emit_deficit_kw": "3.0856",
+   "floor_buf_rise_k": "3.5902",
+   "rad_emit_drop_pct": "-85.75",
+   "valve2z_emit_drop_pct": "-70.68",
+   "direct_store_kw": "-1.0000",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.74",
+  "thread_factor": "1.0000",
+  "direction": "to_zero",
+  "perturbed": "0.0000",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s1-72",
+  "harness": "dev/audit/rounds/round13/D2/s1-twin/h72_combi_store_below.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "max_buffer_gap_k",
+  "expected": null,
+  "got": "2.7951",
+  "rc": 0,
+  "seconds": 0.5,
+  "reproduced": "by-hand",
+  "other": {
+   "with_dhw_power_calls": "5",
+   "signed_buffer_gap_k": "2.7951",
+   "buffer_gap_kwh": "0.8106",
+   "max_room_gap_k": "0.4717",
+   "pert_below0_buffer_gap_k": "0.0000",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.74",
+  "thread_factor": "1.0000",
+  "direction": "to_zero",
+  "perturbed": "0.0000",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s1-73",
+  "harness": "dev/audit/rounds/round13/D2/s1-twin/h73_switchback_slab.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "max_abs_delta_fr27_k",
+  "expected": null,
+  "got": "0.0000",
+  "rc": 0,
+  "seconds": 1.9,
+  "reproduced": "by-hand",
+  "other": {
+   "update_current_state_calls": "64",
+   "frozen_cells": "15",
+   "min_pert_abs_delta_k": "0.0065",
+   "max_pert_abs_delta_k": "0.3353",
+   "extra_vuds_upper_fr27_delta_k": "0.0000",
+   "extra_vuds_upper_unavail_delta_k": "0.0000",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.76",
+  "thread_factor": "1.0000",
+  "direction": "up",
+  "perturbed": "0.0065",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s1-74",
+  "harness": "dev/audit/rounds/round13/D2/s1-twin/h74_undated_switchback.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "attributed_space_kw",
+  "expected": null,
+  "got": "3.0000",
+  "rc": 0,
+  "seconds": 1.1,
+  "reproduced": "by-hand",
+  "other": {
+   "mode_dwell_observe_calls": "20",
+   "pert_t1_attributed_space_kw": "0.0000",
+   "no_valve_phantom_slab_k": "0.3603",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.76",
+  "thread_factor": "1.0000",
+  "direction": "to_zero",
+  "perturbed": "0.0000",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s1-75",
+  "harness": "dev/audit/rounds/round13/D2/s1-twin/h75_zero_plan_unplanned_charge.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "space_draw_kw",
+  "expected": null,
+  "got": "3.0000",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "unplanned_charge_calls": "60",
+   "space_share_calls": "15",
+   "affected_cells": "15",
+   "pert_space_draw_kw": "0.0000",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.78",
+  "thread_factor": "1.0001",
+  "direction": "to_zero",
+  "perturbed": "0.0000",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s1-76",
+  "harness": "dev/audit/rounds/round13/D2/s1-twin/h76_coupled_two_tank.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "wood_minus_buf_overshoot_k",
+  "expected": null,
+  "got": "0.8278",
+  "rc": 0,
+  "seconds": 0.4,
+  "reproduced": "by-hand",
+  "other": {
+   "coupling_flux_calls": "111",
+   "pert_sep_overshoot_k": "0.0000",
+   "buf_drop_35l_p1_k": "25.2531",
+   "pert_sep_buf_drop_35l_k": "0.0000",
+   "buf_drop_500l_p3_k": "8.2838",
+   "pert_sep_buf_drop_500l_k": "0.0000",
+   "enthalpy_delta_500l_kwh": "2.1941",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.78",
+  "thread_factor": "1.0001",
+  "direction": "to_zero",
+  "perturbed": "0.0000",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]

@@ -1,0 +1,26 @@
+  no_valve                 external_station | fr=27: 22.8826->22.8826 (d=+0.0000) | fr=unavail: d=+0.0065
+  no_valve                 internal_coil    | fr=27: 22.8826->22.8826 (d=+0.0000) | fr=unavail: d=+0.0065
+  no_valve                 tank_in_tank     | fr=27: 22.8826->22.8826 (d=+0.0000) | fr=unavail: d=+0.0065
+  single_tank_valve        external_station | fr=27: 23.1718->23.1718 (d=+0.0000) | fr=unavail: d=+0.3353
+  single_tank_valve        internal_coil    | fr=27: 23.1718->23.1718 (d=+0.0000) | fr=unavail: d=+0.3353
+  single_tank_valve        tank_in_tank     | fr=27: 23.1718->23.1718 (d=+0.0000) | fr=unavail: d=+0.3353
+  slab_shunt               external_station | fr=27: 23.1718->23.1718 (d=+0.0000) | fr=unavail: d=+0.3353
+  slab_shunt               internal_coil    | fr=27: 23.1718->23.1718 (d=+0.0000) | fr=unavail: d=+0.3353
+  slab_shunt               tank_in_tank     | fr=27: 23.1718->23.1718 (d=+0.0000) | fr=unavail: d=+0.3353
+  two_tank_4way            external_station | fr=27: 23.1718->23.1718 (d=+0.0000) | fr=unavail: d=+0.3353
+  two_tank_4way            internal_coil    | fr=27: 23.1718->23.1718 (d=+0.0000) | fr=unavail: d=+0.3353
+  two_tank_4way            tank_in_tank     | fr=27: 23.1718->23.1718 (d=+0.0000) | fr=unavail: d=+0.3353
+  valve_upper_direct_slab  external_station | fr=27: 23.1718->23.1718 (d=+0.0000) | fr=unavail: d=+0.3353
+  valve_upper_direct_slab  internal_coil    | fr=27: 23.1718->23.1718 (d=+0.0000) | fr=unavail: d=+0.3353
+  valve_upper_direct_slab  tank_in_tank     | fr=27: 23.1718->23.1718 (d=+0.0000) | fr=unavail: d=+0.3353
+  vuds_upper_floor_lower_rad (P=3.0) | fr=27: slab=23.0000->23.0000 upper=23.0000->23.0000 | fr=unavail: slab=23.0000->23.0000 upper=23.0000->23.0000
+RESULT update_current_state_calls=64 count
+RESULT frozen_cells=15 count
+RESULT max_abs_delta_fr27_k=0.0000 K
+RESULT min_pert_abs_delta_k=0.0065 K
+RESULT max_pert_abs_delta_k=0.3353 K
+RESULT extra_vuds_upper_fr27_delta_k=0.0000 K
+RESULT extra_vuds_upper_unavail_delta_k=0.0000 K
+RESULT thread_factor=1.0000 ratio
+RESULT load1=1.76 load
+RESULT swapins=0 count
