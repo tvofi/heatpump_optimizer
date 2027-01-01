@@ -7,3 +7,4 @@
 1798779162 HB load 0.81; pages ended rc=1 lines=1 last=FAIL: plan payload /root/work/plandata not found  run tests/plan_view.py first; pages2 ended rc=1 lines=24 last=HPO_PLANDATA must live under a temp root (/tmp, /tmp): /root/work/plandata; pages3 running 0m lines=88 last=  ok    P9 instrument: a text run clipped by its own box reads as clipped, and a
 1798779467 HB load 1.51; pages ended rc=1 lines=1 last=FAIL: plan payload /root/work/plandata not found  run tests/plan_view.py first; pages2 ended rc=1 lines=24 last=HPO_PLANDATA must live under a temp root (/tmp, /tmp): /root/work/plandata; pages3 running 5m lines=194 last=  ok    a tooltip value stays on one line with its unit
 1798779551 DONE returned
+1798779560 DONE finished
