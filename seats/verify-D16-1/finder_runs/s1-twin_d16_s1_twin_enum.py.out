@@ -1,0 +1,10 @@
+RESULT d16_writes_sites=73 count
+RESULT non_actuator_ai_task_domain=ai_task string
+RESULT non_actuator_in_d16_writes=1 count
+RESULT pert_non_actuator_with_ai_task_excluded=0 count
+RESULT callback_ref_coordinator_2488=1 count
+RESULT runtime_call_disinfection_297_listed=0 count
+RESULT runtime_call_disinfection_self_service=1 bool
+RESULT thread_factor=1.0000 ratio
+RESULT load1=2.34 load
+RESULT swapins=0 count

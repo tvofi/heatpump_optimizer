@@ -1,0 +1,15 @@
+RESULT 72_uncredited_though_reachable=27 of 256 combinations; by step {5: 27}
+RESULT 72_of_them_with_notice=27 e.g. [(57, 5, 60, 55.0, True, ['dhw_legionella_off_step']), (58, 5, 60, 55.0, True, ['dhw_legionella_off_step'])] silent []
+RESULT 72_default_temperature=60.0 C (on a 5 C step: credited)
+RESULT 75_out_of_range_where_range_holds_a_step=0 of 58950
+RESULT 75_out_of_range_where_it_holds_none=1050 of 1050
+RESULT 75_night_hours_0..23_sent_out_of_range_by_(min,step)={(0, 0.5): 0, (0, 1): 0, (0.5, 0.5): 1, (0.5, 1): 0, (1, 0.5): 0, (1, 1): 0} count of 24
+RESULT 76_persistent_over_band=108 of 456; worst (K,baseline,band,displace,sent,recorded) (0.5, 0.5, 3.0, 3, 4, 3.5)
+RESULT 76_aligned_baseline_over_band=0 count
+RESULT 76_fine_step_0.1_over_band=0 count
+RESULT 76_offset_K_overshoot_band1..4=[0.0, 0.0, 0.0, 0.0] K
+RESULT 76_offset_°F_overshoot_band1..4=[0.111, 0.222, -0.222, -0.111] K
+RESULT 77_flip_sent/recorded/count/calls=(None, 2.0, 1, 0) 
+RESULT 77_null_no_flip=(2, 2.0, 1, 1) 
+RESULT thread_factor=1.0 ratio
+RESULT load1=0.57 load

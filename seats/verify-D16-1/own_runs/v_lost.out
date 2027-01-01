@@ -1,0 +1,15 @@
+RESULT 06_circ_lossTrue_fixFalse_min_off_target/heating_min_without_loop=(150, 150) min of 1440
+RESULT 06_circ_lossFalse_fixFalse_min_off_target/heating_min_without_loop=(0, 0) min of 1440
+RESULT 06_circ_lossTrue_fixTrue_min_off_target/heating_min_without_loop=(30, 30) min of 1440
+RESULT 06_valve_loss_min_off=150 min of 1440, target moving every 3 h
+RESULT 06_valve_null=0 min
+RESULT 07_71_want_on_guardFalse_ledger_notes/min_to_wanted_after_return=(1, 25) count,min (30 min cycle, switch back at min 5)
+RESULT 07_71_want_on_guardTrue_ledger_notes/min_to_wanted_after_return=(0, 25) count,min (30 min cycle, switch back at min 5)
+RESULT 07_71_want_off_guardFalse_ledger_notes/min_to_wanted_after_return=(1, 25) count,min (30 min cycle, switch back at min 5)
+RESULT 07_71_want_off_guardTrue_ledger_notes/min_to_wanted_after_return=(0, 25) count,min (30 min cycle, switch back at min 5)
+RESULT 79_winter_single_dhw_outdoor5.0_loop_hours_as_is/without_dhw_clause/dhw_only_steps=(24.0, 24.0, 4.0) h of 24; displace 19.30
+RESULT 79_winter_single_dhw_outdoor-5.0_loop_hours_as_is/without_dhw_clause/dhw_only_steps=(24.0, 24.0, 4.0) h of 24; displace 19.30
+RESULT 79_summer_dhw_only_outdoor5.0_loop_hours_as_is/without_dhw_clause/dhw_only_steps=(24.0, 24.0, 4.25) h of 24; displace 20.00
+RESULT 79_summer_dhw_only_outdoor-5.0_loop_hours_as_is/without_dhw_clause/dhw_only_steps=(24.0, 24.0, 4.25) h of 24; displace 20.00
+RESULT thread_factor=1.03 ratio
+RESULT load1=0.1 load

@@ -1,0 +1,12 @@
+RESULT 79_winter_single_dhw={'dhw_only': 16, 'of_them_displace0': 0, 'only_by_clause': 0, 'only_by_clause_if_displace0': 16, 'idle': 56, 'idle_loop_off': 0, 'idle_loop_off_if_displace0': 55} steps of 96
+RESULT 79_winter_two_zone_dhw={'dhw_only': 5, 'of_them_displace0': 0, 'only_by_clause': 0, 'only_by_clause_if_displace0': 4, 'idle': 27, 'idle_loop_off': 0, 'idle_loop_off_if_displace0': 25} steps of 96
+RESULT 79_winter_single_no_dhw={'dhw_only': 0, 'of_them_displace0': 0, 'only_by_clause': 0, 'only_by_clause_if_displace0': 0, 'idle': 72, 'idle_loop_off': 0, 'idle_loop_off_if_displace0': 71} steps of 96
+RESULT 79_winter_two_zone_no_dhw={'dhw_only': 0, 'of_them_displace0': 0, 'only_by_clause': 0, 'only_by_clause_if_displace0': 0, 'idle': 42, 'idle_loop_off': 0, 'idle_loop_off_if_displace0': 39} steps of 96
+RESULT 79_summer_dhw_only={'dhw_only': 17, 'of_them_displace0': 0, 'only_by_clause': 0, 'only_by_clause_if_displace0': 17, 'idle': 79, 'idle_loop_off': 0, 'idle_loop_off_if_displace0': 79} steps of 96
+RESULT 79_cool_rainy_summer={'dhw_only': 15, 'of_them_displace0': 0, 'only_by_clause': 0, 'only_by_clause_if_displace0': 15, 'idle': 78, 'idle_loop_off': 0, 'idle_loop_off_if_displace0': 77} steps of 96
+RESULT 79_dhw_schedule_off={'dhw_only': 24, 'of_them_displace0': 0, 'only_by_clause': 0, 'only_by_clause_if_displace0': 24, 'idle': 48, 'idle_loop_off': 0, 'idle_loop_off_if_displace0': 47} steps of 96
+RESULT 79_dhw_learned_windows={'dhw_only': 12, 'of_them_displace0': 0, 'only_by_clause': 0, 'only_by_clause_if_displace0': 12, 'idle': 60, 'idle_loop_off': 0, 'idle_loop_off_if_displace0': 59} steps of 96
+RESULT 79_dhw_cold_tank={'dhw_only': 15, 'of_them_displace0': 0, 'only_by_clause': 0, 'only_by_clause_if_displace0': 14, 'idle': 50, 'idle_loop_off': 0, 'idle_loop_off_if_displace0': 49} steps of 96
+RESULT 79_dhw_large_tank={'dhw_only': 6, 'of_them_displace0': 0, 'only_by_clause': 0, 'only_by_clause_if_displace0': 6, 'idle': 66, 'idle_loop_off': 0, 'idle_loop_off_if_displace0': 65} steps of 96
+RESULT thread_factor=1.0 ratio
+RESULT load1=0.41 load

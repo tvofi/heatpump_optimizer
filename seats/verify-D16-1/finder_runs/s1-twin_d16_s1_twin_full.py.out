@@ -1,0 +1,119 @@
+RESULT v1135_store_keys=2 count
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+The disinfection switch switch.leg did not read back on after turn_on
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+Pump duty: the pump's mode reads Cooling on an install with no cooling circuit; writing heat
+mixing_valve_write_target_kind=flow needs two-zone
+Valve write entity number.valve could not be commanded: valve boom
+Error commanding compressor frequency: freq boom
+Traceback (most recent call last):
+  File "/root/audit-r13-D16-s1/custom_components/heatpump_optimizer/coordinator.py", line 7753, in _command_frequency
+    if not await off_restore.in_flight(self.hass, self.entry, number_restore.FREQUENCY_RESTORE, self._freq_watchdog.command(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )):
+    ^^
+  File "/root/audit-r13-D16-s1/custom_components/heatpump_optimizer/off_restore.py", line 371, in in_flight
+    return await write
+           ^^^^^^^^^^^
+  File "/root/audit-r13-D16-s1/custom_components/heatpump_optimizer/freq_control.py", line 390, in command
+    await send(hz)
+  File "/root/audit-r13-D16-s1/dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_full.py", line 1073, in _boom_f
+    raise RuntimeError("freq boom")
+RuntimeError: freq boom
+Disinfection switch switch.leg has been unreadable for 30 min; the optimizer can no longer turn it off, and it may still be on
+Could not turn_on the disinfection switch switch.leg: disinf boom
+The disinfection switch switch.leg did not read back on after turn_on
+Error publishing ECL110 direct displace MQTT command: mqtt boom
+Traceback (most recent call last):
+  File "/root/audit-r13-D16-s1/custom_components/heatpump_optimizer/heat_curve.py", line 287, in publish_ecl110_topics
+    await hass.services.async_call(
+    ...<9 lines>...
+    )
+  File "/root/audit-r13-D16-s1/dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_full.py", line 1126, in _boom_m
+    raise RuntimeError("mqtt boom")
+RuntimeError: mqtt boom
+Error publishing ECL110 legacy MQTT command: mqtt boom
+Traceback (most recent call last):
+  File "/root/audit-r13-D16-s1/custom_components/heatpump_optimizer/heat_curve.py", line 310, in publish_ecl110_topics
+    await hass.services.async_call(
+    ...<9 lines>...
+    )
+  File "/root/audit-r13-D16-s1/dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_full.py", line 1126, in _boom_m
+    raise RuntimeError("mqtt boom")
+RuntimeError: mqtt boom
+Heat-curve entity sensor.bad is a sensor, not a number: not written
+Heat-curve entity number.off range narrower than the displace 3 K: sending 1.0
+Heat-curve entity number.off write failed: send boom
+Heat-curve entity number.p is unavailable: not written
+Heat-curve entity number.p does not hold 21.0 after a rewrite: resent every 6 h until it holds
+The value stored to restore for circulation_space is unusable ('not-a-dict-or-float'): nothing is restored
+No baseline readable from switch.circ_space: not written, nothing to restore it to
+Restore of switch.circ_space to 1.0 on off failed: the entity is unavailable, so Home Assistant would drop the call
+Release of fake_rel_err on off failed: release boom
+Before-stop hook for fake_bs failed: before_stop boom
+Gave up running before-stop hooks for fake_bs_slow and the heating circulation pump; continuing shutdown
+Pump duty: number.space is declared an indoor set-point but its minimum is 25.0 degC; set its unit to Flow temperature. Not writing it.
+Pump duty: writing 42.0 to number.space failed: sp boom
+Error toggling heat pump switch switch.hp: sw boom
+Traceback (most recent call last):
+  File "/root/audit-r13-D16-s1/custom_components/heatpump_optimizer/pump_arbiter.py", line 1910, in switch_supply
+    await _send_supply(hass, entity_id, on)
+  File "/root/audit-r13-D16-s1/custom_components/heatpump_optimizer/pump_arbiter.py", line 1899, in _send_supply
+    await hass.services.async_call(
+        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
+    )
+  File "/root/audit-r13-D16-s1/dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_full.py", line 1242, in _boom_sw
+    raise RuntimeError("sw boom")
+RuntimeError: sw boom
+Writing Heating to select.m failed: pm boom
+to; main.<locals>._c_nw_all.<locals>.<lambda> skipped this cycle
+to; keeping the last plan, a fresh worker starts next cycle
+Optimization failed: solve fail
+RuntimeError: solve fail
+Ignoring malformed solar location {'latitude': 'bad', 'longitude': 'loc'}
+Open-Meteo solar is selected but no coordinate is available; set one in the integration options or configure the Home Assistant home location
+No electricity price data available; skipping optimization until prices can be fetched
+No published prices cover the planning horizon; skipping
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+msg: ll fail
+Dropped 1 price row(s) exceeding 10 per kWh (largest magnitude 1e+04)
+PV forecast sensor(s) sensor.pv fell back to modelled PV on uncovered steps (unavailable)
+Could not persist test_store: disk full
+Traceback (most recent call last):
+  File "/root/audit-r13-D16-s1/custom_components/heatpump_optimizer/store.py", line 299, in save_held
+    await save()
+  File "/root/audit-r13-D16-s1/dev/audit/rounds/round13/D16/s1-twin/d16_s1_twin_full.py", line 1334, in _bad_save
+    raise OSError("disk full")
+OSError: disk full
+d16_qs_bad: could not be read (corrupt); its loader starts afresh, and nothing is saved over the stored file until a restart reads it (delete the file to start over)
+d16_qs_test: stored v99 > v2; no migration reads it, so its loader starts afresh
+RESULT s79_dhw_only_space_turn_on=1 count
+RESULT s79_pert_mode_guard_turn_on=0 count
+RESULT s79_null_idle_turn_on=0 count
+RESULT universe=1022 count
+RESULT prior_examined_skipped=56 count
+RESULT continuation_examined=966 count
+RESULT total_examined=1022 count
+RESULT hold_sites_hit=63 count
+RESULT known_hits=2 count
+KNOWN D16-s1-71:pump_arbiter.py:1899:unavailable:calls=1:ledger=1
+KNOWN D16-s1-71:pump_mode.py:384:unavailable:returns_True_calls=1
+ANOMALY D16-s1-79:space_circ_turn_on_on_dhw_only=1
+RESULT new_findings=1 count
+RESULT unexpected_failures=0 count
+RESULT wall_s=2.6333 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=2.24 load
+RESULT swapins=0 count

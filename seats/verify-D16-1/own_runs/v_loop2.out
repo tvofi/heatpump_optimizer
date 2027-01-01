@@ -1,0 +1,14 @@
+RESULT 79_coord_winter_single_dhw_as_solved={'dhw_only': 16, 'on': 16, 'idle': 56, 'idle_on': 56} steps of 15 min; displace on those steps [-19.3, -19.2, -19.1, -19.0, -18.9, -18.8]
+RESULT 79_coord_winter_single_dhw_displace_zeroed={'dhw_only': 16, 'on': 16, 'idle': 56, 'idle_on': 1} steps of 15 min; displace on those steps [0]
+RESULT 74_indoor_winter_single_dhw_idle_steps_calling_heat_room_0K_under_plan=0 of 56
+RESULT 74_indoor_winter_single_dhw_idle_steps_calling_heat_room_0.25K_under_plan=3 of 56
+RESULT 74_indoor_winter_single_dhw_idle_steps_calling_heat_room_0.5K_under_plan=6 of 56
+RESULT 74_indoor_winter_single_dhw_idle_steps_calling_heat_room_1.0K_under_plan=7 of 56
+RESULT 79_coord_summer_dhw_only_as_solved={'dhw_only': 17, 'on': 17, 'idle': 79, 'idle_on': 79} steps of 15 min; displace on those steps [-20.0, -19.9, -19.8, -19.7, -19.6, -19.5]
+RESULT 79_coord_summer_dhw_only_displace_zeroed={'dhw_only': 17, 'on': 17, 'idle': 79, 'idle_on': 0} steps of 15 min; displace on those steps [0]
+RESULT 74_indoor_summer_dhw_only_idle_steps_calling_heat_room_0K_under_plan=0 of 79
+RESULT 74_indoor_summer_dhw_only_idle_steps_calling_heat_room_0.25K_under_plan=0 of 79
+RESULT 74_indoor_summer_dhw_only_idle_steps_calling_heat_room_0.5K_under_plan=0 of 79
+RESULT 74_indoor_summer_dhw_only_idle_steps_calling_heat_room_1.0K_under_plan=0 of 79
+RESULT thread_factor=1.01 ratio
+RESULT load1=0.57 load
