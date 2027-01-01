@@ -3,6 +3,11 @@
 - `bus.sh` — git refs as the programme's message bus: seats publish verdicts
   on refs, the orchestrator watches. When: a reviewer seat with no other
   channel, or an orchestrator collecting several lanes' verdicts at once.
+  `push-verdict` refuses a verdict, relayed or not, without the well-formed `Docs:`
+  line of `fix-review.md` step 19 where `review_packet.py docs-line` reads that the
+  change (for a delta review, its delta) alters the meaning of code under
+  `custom_components/` or `tools/`; a nonce absent from `$HPO_BUS_STATE/docs-nonces`
+  was minted before the rule and posts without it.
   `orphans` discharges a handoff by name only when that `fix/<t>` or
   `fix/<t>-pr` head carries the tip; a named head behind it is
   `repair=update`. A topic whose return is a seat or state ref

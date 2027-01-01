@@ -88,7 +88,7 @@ fix, handoff) through refs, never mid-task, by ~150 k tokens (S, M), ~300 k (L, 
 
    `GOLDEN_MODE=drift` against the merge base always (`CLAUDE.md` rule 3);
    `python3 tests/structure.py` before every push.
-6. Hand off to the adversarial fix reviewer. **After any rebase or merge,
+6. Do `fix-review.md` step 19's reading yourself, then hand off to the adversarial fix reviewer. **After any rebase or merge,
    steps 2–8 are re-executed** (past the handoff, where its delta reaches):
    the evidence describes one tree, and either makes a new one — **the body
    included**, because a figure that is a function of `origin/main`'s tip is
