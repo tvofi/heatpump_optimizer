@@ -1,3 +1,4 @@
 1798774559 INIT r13-verify-D5-4
 1798774697 HB load 1.84
 1798774697 HB alive
+1798775001 HB load 2.87; hdr_base running 3m lines=5 last=RESULT header_run[draw_map_sweep_night]=crash rc=1 AttributeError: 'types.Simple; hdr_pert ended rc=0 lines=7 last=RESULT swapins=0
