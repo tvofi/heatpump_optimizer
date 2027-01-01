@@ -5628,7 +5628,7 @@ def _as_wake(lag=3.0, armed=None, takes=True, restart=False, on="on", off="25", 
         passed(16, True)
     kept = _asyncio.run(_hc_or.async_armed_entry(coord.hass, coord.entry, _pa.CONSUMER))
     held = _pa.state_for(coord)
-    return (kept and float(kept["value"]), float(coord.hass.states.get(water).state), seen, bool(held.retry))
+    return (kept and float(kept.before), float(coord.hass.states.get(water).state), seen, bool(held.retry))
 
 
 _as_plan_c = _as_wake(armed="40")[1]
@@ -5705,7 +5705,7 @@ def _as_restarted():
         _pa_settled(again, minute)
     again.device("number.water_set", "47")
     _pa_settled(again, 15)
-    return _asyncio.run(_hc_or.async_armed_entry(again.hass, again.entry, _pa.CONSUMER))["value"]
+    return _asyncio.run(_hc_or.async_armed_entry(again.hass, again.entry, _pa.CONSUMER)).before
 
 
 _as_rest = _as_restarted(), _as_wake(armed="40", takes=False)[0]
@@ -5759,7 +5759,7 @@ def _as_cut(gap, own="45", user="40", flow=True, early=True, dead_water="unavail
         put(edit)
         go(360)
     kept = _asyncio.run(_hc_or.async_armed_entry(coord.hass, coord.entry, _pa.CONSUMER))
-    return kept and float(kept["value"])
+    return kept and float(kept.before)
 
 
 _as_cuts = {
@@ -5817,7 +5817,7 @@ def _as_adopt_edges():
     c_eq, h_eq = setup(t_eq, t_eq)
     c_eq.hass.states.set("number.water_set", FakeState("47", attributes={"min": 25, "max": 63}))
     _asyncio.run(_pa._adopt(c_eq.arbiter_inputs(), c_eq.entry, h_eq, t_eq + timedelta(minutes=2)))
-    kept = lambda c: float(_asyncio.run(_hc_or.async_armed_entry(c.hass, c.entry, _pa.CONSUMER))["value"])
+    kept = lambda c: float(_asyncio.run(_hc_or.async_armed_entry(c.hass, c.entry, _pa.CONSUMER)).before)
     return h_unstamped.space_before, kept(c_future), kept(c_eq)
 
 
@@ -7505,7 +7505,7 @@ _rf_keep = _rf_try(lambda: [_ca_run(_rf_keeps(*case)) for case in (
     ("night_start_hour", ("unknown", "22")), ("silent", ("on",), 0.0), ("mode", ("Heating", "DHW (Hot Water)")))])
 R.check("D16-s3-05: a slot goes back to the reading before the first write, never to one over the optimizer's own standing "
         "write; an unread switch to off, an unread register to nothing, and a select with no Heating + DHW to what it read",
-        _rf_keep == [0.0, 0.0, 21, None, 0.0, "HEAT"], f"{_rf_keep}")
+        _rf_keep == [0.0, 0.0, 21, None, 0.0, "heat"], f"{_rf_keep}")
 _rf_own = [ArbiterState(written={"space_setpoint": (40.0, None)}, dropped={"space_setpoint": 38.0}),
            ArbiterState(dropped={"space_setpoint": 38.0}), ArbiterState(written={"mode": ("heat", None)})]
 _rf_own_got = []

@@ -2233,7 +2233,7 @@ boost.bind_cold_lease(block_cold_lease)
 
 #: The holds of the power switch and of the space set-point; the others' are :data:`HOLD_KEYS`'.
 SUPPLY = "pump_arbiter_supply"
-CONSUMER = HOLD_KEYS["space_setpoint"]
+CONSUMER = "pump_arbiter_space"
 
 
 def _supply_restorer(config: EntryConfig) -> off_restore.Restorer:

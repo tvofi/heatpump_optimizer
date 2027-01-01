@@ -45227,11 +45227,16 @@ def _ghcp_coord(value="22", entry_id=None, hass=None, entity=_GHCP_ENT, unit="°
     return Coord(hass, _ghc_entry(data=cfg, entry_id=entry_id or f"ghcp_{next(_ghc_seq)}"))
 
 
+async def _ghcp_held(hass, entry, key):
+    hold = await _ghc_restore.async_armed_entry(hass, entry, key)
+    return None if hold is None else {"entity_id": hold.entity_id, "value": hold.before}
+
+
 def _ghcp_record(coord):
     """The off-restore record as saved, or None."""
     raw = _ghcp_disk.get(f"heatpump_optimizer_{coord.entry.entry_id}_off_restore")
     record = None if raw is None else _ghcp_json.loads(raw)
-    for hold in [*record["armed"].values(), *record.get("left", ())] if record else ():
+    for hold in [*record["armed"].values(), *(h for rows in record.get("left", {}).values() for h in rows)] if record else ():
         hold.pop("written", None)
     return record
 
@@ -45326,7 +45331,7 @@ _ghc_pub(_gp1, 2.0)
 R.check(
     "a reading that holds the last write is ours, never an edit: the baseline is not re-saved",
     _ghcp_saves.get(_gp1_key) == _gp1_saves
-    and _asyncio.run(_ghc_restore.async_armed_entry(_gp1.hass, _gp1.entry, "heat_curve"))
+    and _asyncio.run(_ghcp_held(_gp1.hass, _gp1.entry, "heat_curve"))
     == {"entity_id": _GHCP_ENT, "value": 22.0},
     "saves=%r/%r" % (_gp1_saves, _ghcp_saves.get(_gp1_key)),
 )
@@ -45443,7 +45448,7 @@ _ghc_pub(_gpw, 2.0)
 _gpw.hass.services = _gpw_real
 _ghcp_age(_gpw, _GHCP_DWELL_S)
 _ghc_pub(_gpw, 2.0)
-_gpw_retry = (list(_ghc_writes(_gpw)), _asyncio.run(_ghc_restore.async_armed_entry(_gpw.hass, _gpw.entry, "heat_curve")))
+_gpw_retry = (list(_ghc_writes(_gpw)), _asyncio.run(_ghcp_held(_gpw.hass, _gpw.entry, "heat_curve")))
 _ghcp_age(_gpw, _GHCP_DWELL_S)
 _gpw_ret = []
 _gpw_warn = _ghc_logged(lambda: _gpw_ret.append(
@@ -45483,7 +45488,7 @@ _ghc_pub(_gpe, 2.0)
 _ghcp_reads(_gpe, "21")
 _ghcp_age(_gpe, _GHCP_DWELL_S)
 _ghc_pub(_gpe, 2.0)
-_gpe_after = (list(_ghc_writes(_gpe)), _asyncio.run(_ghc_restore.async_armed_entry(_gpe.hass, _gpe.entry, "heat_curve")))
+_gpe_after = (list(_ghc_writes(_gpe)), _asyncio.run(_ghcp_held(_gpe.hass, _gpe.entry, "heat_curve")))
 _ghcp_off(_gpe)
 _gpe_in_grace = _ghcp_coord(entry_id="ghcp_edit_grace")
 _ghc_pub(_gpe_in_grace, 2.0)
@@ -45497,7 +45502,7 @@ R.check(
 )
 R.check(
     "inside the grace a differing reading proves nothing: the baseline is kept, nothing written",
-    _asyncio.run(_ghc_restore.async_armed_entry(_gpe_in_grace.hass, _gpe_in_grace.entry, "heat_curve"))
+    _asyncio.run(_ghcp_held(_gpe_in_grace.hass, _gpe_in_grace.entry, "heat_curve"))
     == {"entity_id": _GHCP_ENT, "value": 22.0} and _ghc_writes(_gpe_in_grace) == [24],
     repr(_ghc_writes(_gpe_in_grace)),
 )
@@ -45516,7 +45521,7 @@ def _ghcp_edge_edit(name, start, displace, edit, then=None):
     _ghcp_reads(coord, edit, attrs=_GHCP_EDGE)
     _ghcp_age(coord, _GHCP_DWELL_S)
     _ghc_pub(coord, displace)
-    armed = _asyncio.run(_ghc_restore.async_armed_entry(coord.hass, coord.entry, "heat_curve"))
+    armed = _asyncio.run(_ghcp_held(coord.hass, coord.entry, "heat_curve"))
     warned = None
     if then is not None:
         _ghcp_reads(coord, str(_ghcp_state(coord)["written"]), attrs=_GHCP_EDGE)
@@ -45617,8 +45622,8 @@ finally:
     _ghc.dt_util = _ghcp_real_dt
 R.check(
     "at exactly 90 s the grace is over: a differing reading then is the user's edit (the grace's bound)",
-    _asyncio.run(_ghc_restore.async_armed_entry(_gbg.hass, _gbg.entry, "heat_curve"))["value"] == 19.0,
-    repr(_asyncio.run(_ghc_restore.async_armed_entry(_gbg.hass, _gbg.entry, "heat_curve"))),
+    _asyncio.run(_ghcp_held(_gbg.hass, _gbg.entry, "heat_curve"))["value"] == 19.0,
+    repr(_asyncio.run(_ghcp_held(_gbg.hass, _gbg.entry, "heat_curve"))),
 )
 R.check(
     "and at exactly 60 min the dwell is over: the second change is written (the dwell's bound)",
@@ -45642,8 +45647,8 @@ R.check(
     "half a step from the last write is still ours, and half a step from the write before is still "
     "missed: neither moves the baseline (classify's bounds)",
     _ghc_writes(_ghb) == [24] and _ghc_writes(_ghp) == [24]
-    and _asyncio.run(_ghc_restore.async_armed_entry(_ghb.hass, _ghb.entry, "heat_curve"))["value"] == 22.0
-    and _asyncio.run(_ghc_restore.async_armed_entry(_ghp.hass, _ghp.entry, "heat_curve"))["value"] == 22.0,
+    and _asyncio.run(_ghcp_held(_ghb.hass, _ghb.entry, "heat_curve"))["value"] == 22.0
+    and _asyncio.run(_ghcp_held(_ghp.hass, _ghp.entry, "heat_curve"))["value"] == 22.0,
     "ours=%r missed=%r" % (_ghc_writes(_ghb), _ghc_writes(_ghp)),
 )
 _glo = _ghcp_coord(entry_id="ghcp_low_range", value="6")
@@ -45769,7 +45774,7 @@ R.check(
     "the A restore fails: the failure is latched and A still owed its 22, and B is written all the same",
     _ghcp_sent(_gaf2) == [(_GHCP_ENT, 24), (_GHCP_B, 42)]
     and _ghcp_record(_gaf2)["armed"] == {"heat_curve": {"entity_id": _GHCP_B, "value": 40.0}}
-    and [(h["entity_id"], h["value"]) for h in _ghcp_record(_gaf2)["left"]] == [(_GHCP_ENT, 22.0)]
+    and [(h["entity_id"], h["value"]) for h in _ghcp_record(_gaf2)["left"]["heat_curve"]] == [(_GHCP_ENT, 22.0)]
     and any(_GHCP_ENT in m and "failed" in m for m in _gaf_warn),
     "sent=%r record=%r warn=%r" % (_ghcp_sent(_gaf2), _ghcp_record(_gaf2), _gaf_warn),
 )
@@ -66780,7 +66785,7 @@ async def _r11ar_race_scn(serial):
             sent = await _r11ar_or.async_restore(hass, entry, config, "mode_off")
             seen = await first
     writes = [(s, (d or {}).get("value")) for _do, s, d in hass.services.calls if _r11ar_key(d) == "number.curve"]
-    return sent, writes, seen, _r11ar_json.loads(_r11ar_storage._DISK[key]), loaded_in_flight
+    return sent, writes, seen and {"entity_id": seen.entity_id, "value": seen.before}, _r11ar_json.loads(_r11ar_storage._DISK[key]), loaded_in_flight
 
 
 _r11ar_race = _r11ar_try(_r11ar_aio.run, _r11ar_race_scn(False))
@@ -96441,7 +96446,7 @@ def _fb_own(moves, wrote=True, arm=True):
 def _fb_baseline(coord):
     """The space baseline the off restore holds, or None when unarmed."""
     armed = _fb_aio.run(_pa_or.async_armed_entry(coord.hass, coord.entry, _fb_pa.CONSUMER))
-    return None if armed is None else armed["value"]
+    return None if armed is None else armed.before
 
 
 # Re-pinned by R10-HOTFIX-FLOW-SETPOINT-STUCK: the own write is no longer

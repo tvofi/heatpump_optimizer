@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.core import HomeAssistant
 
 from . import pump_mode, quiet_windows, write_door
-from .arbiter_record import NIGHT_KEYS, SLOTS
+from .arbiter_record import NIGHT_KEYS
 from .entry_config import EntryConfig
 from .inputs import parse_bool, read_setpoint, write_setpoint, write_setpoint_c
 from .log_latch import log_held
@@ -22,7 +22,16 @@ if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
 
 #: Slot -> its hold's key in :data:`off_restore.HOLDS`: one hold per slot.
-HOLD_KEYS = {**{slot: f"pump_arbiter_{slot}" for slot in (*SLOTS, *NIGHT_KEYS)}, "space_setpoint": "pump_arbiter_space"}
+HOLD_KEYS = {
+    "mode": "pump_arbiter_mode",
+    "dhw_setpoint": "pump_arbiter_dhw_setpoint",
+    "space_setpoint": "pump_arbiter_space",
+    "silent": "pump_arbiter_silent",
+    "night_start_hour": "pump_arbiter_night_start_hour",
+    "night_start_minute": "pump_arbiter_night_start_minute",
+    "night_end_hour": "pump_arbiter_night_end_hour",
+    "night_end_minute": "pump_arbiter_night_end_minute",
+}
 
 #: A set-point reading this far from the value, K, still reads as the value.
 SETPOINT_TOLERANCE = 0.3
