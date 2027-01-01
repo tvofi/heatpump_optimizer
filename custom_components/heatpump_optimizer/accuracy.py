@@ -58,6 +58,7 @@ from .draw_range import (
     DrawRange,
     ask_evidence,
     asks_state,
+    near_top,
     follows_ask,
     power_floor_kw,
 )
@@ -1170,8 +1171,9 @@ class ScaleProbe:
         force: the probe moved the scale this cycle, or still owes its base."""
         return self.moved or self.owed is not None
 
-    def admit(self, row: CopInterval, draw_follows_ask: bool = False) -> str:
+    def admit(self, row: CopInterval, draw_follows_ask: bool = False, capped: bool = False) -> str:
         """Admit ``row``; the verdict after it (``draw_follows_ask``: :meth:`ScaleDither.take`'s).
+        A ``capped`` row (``draw_range.near_top``) is read by no pair, which waits for one that can answer.
 
         A latched verdict, or a restore not yet applied, keeps no row. The
         first row read at a clamp (``COP_SCALE_MIN``/``COP_SCALE_MAX``) is
@@ -1191,7 +1193,7 @@ class ScaleProbe:
             self.base = float(row.cop_scale)
             if self.voided >= PROBE_VOID_CAP:
                 self.parked_at = row.at
-        if self.parked_at is not None:
+        if capped or self.parked_at is not None:
             return ASK_PENDING
         self.dither.take(row, draw_follows_ask)
         self.response = self.dither.verdict()
@@ -1384,10 +1386,9 @@ class MeasuredCop:
         return before
 
     def _evidence(self, draw: DrawRange | None, params: Any) -> str:
-        """Whether the draw follows the electrical ask: ``draw_range.ask_evidence``
-        of the window or, while that is pending, the same rule on ``judged``. A
-        season of hot water alone gives the window no sample. Where neither says
-        yet, a probe begun or decided goes on."""
+        """Whether the draw follows the electrical ask: ``ask_evidence`` of the window or, while
+        that is pending (hot water alone gives it no sample), the same rule on ``judged``.
+        Where neither says yet, a probe begun or decided goes on."""
         state = ask_evidence(draw)
         if state == ASK_PENDING:
             run = [pair for pair in self.judged if pair[1] >= params.min_electrical_power]
@@ -1412,9 +1413,8 @@ class MeasuredCop:
         return state in (ASK_UNOBTAINABLE, ASK_FOLLOWS) and draw is not None and not measured_heat
 
     def sets_own_power(self, draw: DrawRange | None) -> bool:
-        """Whether the draw answers neither ask, so drawn over asked is no
-        delivery ratio. One that ignores the heat ask alone still answers the
-        electrical one, and its shortfall is a shortfall."""
+        """Whether the draw answers neither ask, so drawn over asked is no delivery ratio.
+        Where it ignores the heat ask alone, a shortfall is a shortfall."""
         return self.scale_response == ASK_IGNORED and ask_evidence(draw) == ASK_UNOBTAINABLE
 
     def owed_scale(self, configured: Callable[[], float], now: datetime, read: bool = True) -> float | None:
@@ -1462,7 +1462,8 @@ class MeasuredCop:
         not move the scale it is judged against. So is an interval judged
         while the probe is ``unsettled``, by whichever evidence: it ran under
         another scale than the one in force, and folds from the hold against
-        its own.
+        its own. An interval at the pump's maximum (``draw_range.near_top``)
+        neither folds nor waits.
         """
         ratio = row.ratio
         if abs(ratio - ewma) / max(ewma, 1e-6) > COP_TRACKING_ERROR_GATE:
@@ -1474,9 +1475,12 @@ class MeasuredCop:
             # efficiency reading at ANY ratio; one within the tolerance only
             # happened to land near the ask.
             return COP_REFUSED_OFF_ASK
-        verdict = self.probe.admit(row, state == ASK_FOLLOWS) if self._admits(state, draw, measured_heat) else None
+        capped = draw is not None and not measured_heat and near_top(draw, max(row.asked_kw, row.drawn_kw), params, row.at.timestamp())
+        verdict = self.probe.admit(row, state == ASK_FOLLOWS, capped) if self._admits(state, draw, measured_heat) else None
         if verdict == ASK_IGNORED:
             return COP_REFUSED_OFF_ASK
+        if capped:
+            return COP_REFUSED_NO_EVIDENCE
         if verdict == ASK_PENDING or self.probe.unsettled:
             self.held.append(row)
             return COP_REFUSED_NO_EVIDENCE
@@ -1493,21 +1497,19 @@ class MeasuredCop:
         """The held intervals to fold now, oldest first; the one place one is judged.
 
         Called ahead of a cycle's own judgement, never on a frozen or unread cycle. On evidence
-        the hold empties: every row folds where the draw follows the ask, none
-        where it does not. Where the evidence is unobtainable it empties by
-        base's rule (:meth:`_base_folds`). While the evidence is pending a row
-        waits for it, however long: it does come, on ``judged`` if not on the
-        window. Only the oldest over ``draw_range.WINDOW`` rows is dropped. An
-        install that measures its heat folds by base's rule instead, once a row
-        has waited past ``COP_HOLD_HORIZON_S`` or its age is unknowable.
+        the hold empties: every row folds where the draw follows the ask, none where it does
+        not, and by :meth:`_base_folds` where it is unobtainable. While it is pending a row
+        waits, however long: the evidence does come, on ``judged`` if not on the window.
+        Only the oldest over ``draw_range.WINDOW`` rows is dropped. An install that measures
+        its heat folds by base's rule once a row has waited past ``COP_HOLD_HORIZON_S`` or
+        its age is unknowable.
 
         The state is read first. Where :meth:`_admits` holds, the probe's
         verdict stands in for the evidence: every row folds once it reads
         ``ASK_FOLLOWS``, none under ``ASK_IGNORED``, and while it is pending
-        each waits as above. Where it does not hold, the probe resets
-        (``ScaleProbe.reset``) and the arms above run as before. Either way no
-        row leaves while the probe still owes a scale (``ScaleProbe.owed``):
-        the folds would start from the scale it is about to replace.
+        each waits as above. Where it does not hold, the probe resets. No row
+        leaves while the probe still owes a scale (``ScaleProbe.owed``): the
+        folds would start from the scale it is about to replace.
         """
         state, rows = self._evidence(draw, params), list(self.held)
         self.held.clear()

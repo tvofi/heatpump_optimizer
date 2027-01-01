@@ -977,6 +977,13 @@ def at_running_floor(draw: DrawRange, drawn_kw: float | None, cfg_min_kw: float)
     return drawn_kw is not None and floor > 0.0 and drawn_kw <= (1.0 + AGREE_TOLERANCE) * floor
 
 
+def near_top(draw: DrawRange, kw: float, params: Any, now_s: float) -> bool:
+    """Whether ``kw``, asked or drawn, is within one ``FOLLOW_ASK_SPAN`` of the pump's
+    maximum, configured or learned: it draws that whatever COP priced the ask."""
+    learned = draw.learned_max_kw(now_s)
+    return bool(kw * FOLLOW_ASK_SPAN >= min(params.max_electrical_power, np.inf if learned is None else learned))
+
+
 def ceiling_contradicted(draw: DrawRange) -> bool:
     """Whether the ceiling store's own samples overdraw its median (D2-k3-14).
 
