@@ -6,3 +6,8 @@ translations/fi.json#d693561dde	the entry_id field's own help says omitted means
 docs/architecture.md#f467fbba3d	tests/entities.py may catch what doc_claims.py passes; not separated
 translations/fi.json#fbd7298ded	true of what the factor is learned from; a COP sensor alone also needs a power or heat meter, which the form enforces
 translations/fi.json#75452f913d	the set-point unit's own help states the 5 K shift of a Return temperature
+translations/fi.json#28f47baddf	the price scale can be read as the size of the penalty, not as prices under which the floor holds
+translations/fi.json#9faa630411	true below the 12 K limit the same text states
+translations/fi.json#fb1064e657	a superlative ("most effective knob"); by plan cost over the full sliders price_weight moves the plan more
+translations/fi.json#fb1064e657.1	a superlative ("most effective knob"); by plan cost over the full sliders price_weight moves the plan more
+translations/fi.json#fb1064e657.2	a superlative ("most effective knob"); by plan cost over the full sliders price_weight moves the plan more

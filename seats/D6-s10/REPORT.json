@@ -846,13 +846,137 @@
    "step": "D6.M2",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s10 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4217,
-   "examined": 3953,
+   "examined": 4088,
    "not_reached": [
-    "fi.json: no code decides it (86 units; ids and reasons in LEDGER.tsv)",
-    "fi.json: needs a full solve or live Home Assistant (73 units; ids and reasons in LEDGER.tsv)",
-    "fi.json: other (86 units; ids and reasons in LEDGER.tsv)",
-    "architecture.md: needs a full solve or live Home Assistant (9 units; ids and reasons in LEDGER.tsv)",
-    "architecture.md: no code decides it (10 units; ids and reasons in LEDGER.tsv)"
+    "fi.json#3277aba9a6",
+    "fi.json#28f47baddf",
+    "fi.json#b758511128",
+    "fi.json#dc9ad64b31",
+    "fi.json#16f2d54a6d",
+    "fi.json#e159947508",
+    "fi.json#bb468a864e",
+    "fi.json#e159947508.1",
+    "fi.json#fb1064e657",
+    "fi.json#9fc38f7104",
+    "fi.json#ab1605bd14",
+    "fi.json#4cebb6e10a",
+    "fi.json#afd79a99c2",
+    "fi.json#9faa630411",
+    "fi.json#67000caba6",
+    "fi.json#eb8461f6cc",
+    "fi.json#4662d98f94",
+    "fi.json#4cebb6e10a.1",
+    "fi.json#afd79a99c2.1",
+    "fi.json#9faa630411.1",
+    "fi.json#eb8461f6cc.1",
+    "fi.json#4662d98f94.1",
+    "fi.json#65edde0710.1",
+    "fi.json#16f2d54a6d.1",
+    "fi.json#0909460595",
+    "fi.json#5fe6fce2a2",
+    "fi.json#94a95e63b0.1",
+    "fi.json#4cebb6e10a.2",
+    "fi.json#276ae8cf89",
+    "fi.json#88cf6cfd55",
+    "fi.json#9faa630411.2",
+    "fi.json#28f47baddf.1",
+    "fi.json#b758511128.1",
+    "fi.json#ab1605bd14.1",
+    "fi.json#037173b16a",
+    "fi.json#5bdc59d6fc",
+    "fi.json#bd66f2c1fc",
+    "fi.json#a6e2140f76",
+    "fi.json#fb1064e657.1",
+    "fi.json#6323083e08",
+    "fi.json#584cdb900a",
+    "fi.json#584cdb900a.1",
+    "fi.json#2fe734b95b",
+    "fi.json#788987c020",
+    "fi.json#65edde0710.2",
+    "fi.json#16f2d54a6d.2",
+    "fi.json#9fc38f7104.1",
+    "fi.json#116bcde5a4.1",
+    "fi.json#e159947508.2",
+    "fi.json#dc66bc359c",
+    "fi.json#fbd7298ded",
+    "fi.json#005f7c0fc9",
+    "fi.json#99b892a36f",
+    "fi.json#c7ada1b74e",
+    "fi.json#67d3b417a1",
+    "fi.json#ba92c8d871",
+    "fi.json#7c6b377a80",
+    "fi.json#c24b05b1fa",
+    "fi.json#c03a903b7c",
+    "fi.json#65edde0710.3",
+    "fi.json#16f2d54a6d.3",
+    "fi.json#d86ae39052",
+    "fi.json#a17a0b1aec",
+    "fi.json#7c65e5b20e",
+    "fi.json#afd79a99c2.2",
+    "fi.json#75452f913d",
+    "fi.json#6f33de4511",
+    "fi.json#27814613af",
+    "fi.json#eb8461f6cc.2",
+    "fi.json#4662d98f94.2",
+    "fi.json#99cf493b40",
+    "fi.json#b04985386f",
+    "fi.json#8ff7f334ef",
+    "fi.json#f65e030c84",
+    "fi.json#4946c7bed0",
+    "fi.json#46febea91f",
+    "fi.json#36d1e0d99b",
+    "fi.json#037173b16a.1",
+    "fi.json#5bdc59d6fc.1",
+    "fi.json#116bcde5a4.2",
+    "fi.json#a1113f65fe.2",
+    "fi.json#fb1064e657.2",
+    "fi.json#9fc38f7104.2",
+    "fi.json#c24b05b1fa.1",
+    "fi.json#a17a0b1aec.1",
+    "fi.json#f65e030c84.1",
+    "fi.json#36d1e0d99b.1",
+    "fi.json#46febea91f.1",
+    "fi.json#bdf8403a95.1",
+    "fi.json#b6bf7ad398",
+    "fi.json#edef25a1a2",
+    "fi.json#edef25a1a2.1",
+    "fi.json#3785bd50c1",
+    "fi.json#6ab058d636",
+    "fi.json#610dd39457",
+    "fi.json#aaa765c182",
+    "fi.json#08ebfecd0e",
+    "fi.json#cb5a143c4c",
+    "fi.json#b23ce16b0b",
+    "fi.json#b23ce16b0b.1",
+    "fi.json#2144d134a1",
+    "fi.json#972b15913e",
+    "fi.json#8108905123",
+    "fi.json#8108905123.1",
+    "fi.json#8108905123.2",
+    "fi.json#8108905123.3",
+    "fi.json#8108905123.4",
+    "fi.json#3515a42317.1",
+    "fi.json#8108905123.5",
+    "fi.json#8108905123.6",
+    "fi.json#00fc6b8926",
+    "fi.json#a4c3cf3230",
+    "fi.json#00fc6b8926.1",
+    "fi.json#a4c3cf3230.1",
+    "fi.json#077e66f73d",
+    "fi.json#e7e0446bc1",
+    "fi.json#d693561dde",
+    "architecture.md#41111e9851",
+    "architecture.md#f81438d74b",
+    "architecture.md#f2665a0d86",
+    "architecture.md#8dd900f067",
+    "architecture.md#772ab5b3cc",
+    "architecture.md#fa561975a2",
+    "architecture.md#283b302ddf",
+    "architecture.md#02063cb797",
+    "architecture.md#d2361803d6",
+    "architecture.md#23251ad25f",
+    "architecture.md#f467fbba3d",
+    "architecture.md#b5f0869f6d"
    ],
    "redispatched": [
     {
@@ -1665,11 +1789,11 @@
     },
     {
      "item": "C403",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C404",
-     "state": "examined"
+     "state": "not_reached"
     },
     {
      "item": "C405",
@@ -1681,7 +1805,7 @@
     },
     {
      "item": "C407",
-     "state": "examined"
+     "state": "not_reached"
     },
     {
      "item": "C408",
@@ -1689,7 +1813,7 @@
     },
     {
      "item": "C409",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C410",
@@ -1697,7 +1821,7 @@
     },
     {
      "item": "C411",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C412",
@@ -1741,7 +1865,7 @@
     },
     {
      "item": "C422",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C423",
@@ -1801,15 +1925,15 @@
     },
     {
      "item": "C437",
-     "state": "examined"
+     "state": "not_reached"
     },
     {
      "item": "C438",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C439",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C440",
@@ -1825,7 +1949,7 @@
     },
     {
      "item": "C443",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C444",
@@ -1833,7 +1957,7 @@
     },
     {
      "item": "C445",
-     "state": "examined"
+     "state": "not_reached"
     },
     {
      "item": "C446",
@@ -1853,7 +1977,7 @@
     },
     {
      "item": "C450",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C451",
@@ -1885,7 +2009,7 @@
     },
     {
      "item": "C458",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C459",
@@ -1913,7 +2037,7 @@
     },
     {
      "item": "C465",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C466",
@@ -1933,7 +2057,7 @@
     },
     {
      "item": "C470",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C471",
@@ -1973,7 +2097,7 @@
     },
     {
      "item": "C480",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C481",
@@ -1989,7 +2113,7 @@
     },
     {
      "item": "C484",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C485",
@@ -2013,7 +2137,7 @@
     },
     {
      "item": "C490",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C491",
@@ -2049,7 +2173,7 @@
     },
     {
      "item": "C499",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C500",
@@ -2057,7 +2181,7 @@
     },
     {
      "item": "C501",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C502",
@@ -2065,7 +2189,7 @@
     },
     {
      "item": "C503",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C504",
@@ -2073,7 +2197,7 @@
     },
     {
      "item": "C505",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C506",
@@ -2081,7 +2205,7 @@
     },
     {
      "item": "C507",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C508",
@@ -2089,7 +2213,7 @@
     },
     {
      "item": "C509",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C510",
@@ -2097,7 +2221,7 @@
     },
     {
      "item": "C511",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C512",
@@ -2125,7 +2249,7 @@
     },
     {
      "item": "C518",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C519",
@@ -2145,7 +2269,7 @@
     },
     {
      "item": "C523",
-     "state": "not_reached"
+     "state": "examined"
     },
     {
      "item": "C524",
@@ -3668,7 +3792,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "2107 true, 33 false, 264 unverifiable. 1963 true rows rest on running production or reading a constant at run time (PROBES.tsv), 144 on reading the code line that emits a log string (TRACES.tsv). The install levels of --population were driven only where a probe builds them."
+   "evidence": "2235 true, 44 false, 129 unverifiable. 2091 true rows rest on running production or reading a constant at run time (PROBES.tsv), 144 on reading the code line that emits a log string (TRACES.tsv). The install levels of --population were driven only where a probe builds them."
   },
   {
    "step": "D6.M3",
@@ -3688,7 +3812,7 @@
  "unfinished": [
   {
    "step": "D6.M2",
-   "what": "264 units have no deciding check; LEDGER.tsv names the reason for each"
+   "what": "129 units stay undecided, each with its obstacle in LEDGER.tsv: 105 where no code in the tree decides them: physics, law, markets, other products, release history of other projects; 15 where a probe disagrees on one reading of the wording only (ASIDE.tsv); 9 where a drive was tried or set up and only half the sentence could be reached offline."
   }
  ],
  "findings": [
@@ -3696,35 +3820,35 @@
    "id": "D6-s10-01",
    "scope": "D6-s10",
    "step": "D6.M2",
-   "title": "fi.json states 17 facts the code contradicts",
+   "title": "fi.json states 25 facts the code contradicts",
    "severity": "low",
-   "claim": "17 facts stated in 19 text units of fi.json are false when the deciding production code is run.",
-   "mechanism": "Automatic plans on/off for a power switch with no frequency entity whether or not a set-point is mapped (InstallCapability.can_duty_cycle), and for an entry still carrying clamp_planned_levels=True; a combi tank with only its hot water probe earns no fire credit: tank_levels gives no pump-side reading; a combi tank's hot water probe gives the fire no credit unless the store is layered and has a second probe; a refused layout shows this reason also while the availability reading is stale or manual control is on; a refused switch-on is tried twice per cycle (ON_ATTEMPTS_PER_BOOST), then not again until the next cycle; on an ordinary tank the cycle is still planned in an isolated 15-minute gap; only a limited store is checked for the hold; the building's structure does not enter the derived heat loss: area, era and foundation do (presets.derive); the forecast cap is max(current release, rated), so the rated output never bounds a stored source's peak; the measured ceiling replaces the fraction only for the user's silent windows; the pump's own silent schedule is capped by the configured fraction; this notice is raised only for data saved by a newer release, never after an upgrade; under Pump duty control the learned offset also moves the fallback flow set-point that is written, price lift off or on; with a throttling mixing valve set up the buffer loss is never learned; with no readable supply switch a cooling pump keeps cooling under channel all; without a throttling mixing valve, or with a bypassing circuit, the metered house heat is not used (valve_store.metered_step)",
+   "claim": "25 facts stated in 30 text units of fi.json are false when the deciding production code is run. The sentences of findings 03 and 05 are counted here too.",
+   "mechanism": "Automatic plans on/off for a power switch with no frequency entity whether or not a set-point is mapped (InstallCapability.can_duty_cycle), and for an entry still carrying clamp_planned_levels=True; a combi tank with only its hot water probe earns no fire credit: tank_levels gives no pump-side reading; a combi tank's hot water probe gives the fire no credit unless the store is layered and has a second probe; a refused layout shows this reason also while the availability reading is stale or manual control is on; a refused switch-on is tried twice per cycle (ON_ATTEMPTS_PER_BOOST), then not again until the next cycle; a target or comfort temperature above the maximum breaks no bound: the plan spends 0 of 97 steps outside the band; at weight 20 a cold spell with extreme prices still takes the room 3.4 K under comfort, as weight 5 does; on a combi tank a normal charge goes above the set-point where the tap temperature asks for it; on an ordinary tank the cycle is still planned in an isolated 15-minute gap; only a limited store is checked for the hold; on flat prices, with no expensive hour, the plan also sits well under the comfort temperatures; the building's structure does not enter the derived heat loss: area, era and foundation do (presets.derive); the capacity curve learns only from measured heat over measured power, never from an estimate; the forecast cap is max(current release, rated), so the rated output never bounds a stored source's peak; the measured ceiling replaces the fraction only for the user's silent windows; the pump's own silent schedule is capped by the configured fraction; this notice is raised only for data saved by a newer release, never after an upgrade; under Pump duty control the learned offset also moves the fallback flow set-point that is written, price lift off or on; with a throttling mixing valve set up the buffer loss is never learned; with no readable supply switch a cooling pump keeps cooling under channel all; without a throttling mixing valve, or with a bypassing circuit, the metered house heat is not used (valve_store.metered_step)",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py fi",
     "harness_path": "dev/audit/rounds/round13/D6/s10/findings.py",
-    "value": 17,
+    "value": 25,
     "unit": "facts",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "linux x86_64 cloud container, 4 cores",
     "cpu_or_wall": "count",
     "contention_note": "count only; contention-immune",
     "tolerance": "exact",
-    "load1": 1.8,
-    "thread_factor": 0.995
+    "load1": 2.34,
+    "thread_factor": 0.992
    },
    "instrumented_symbol": "custom_components/heatpump_optimizer/thermal_model.py:InstallCapability.can_duty_cycle",
    "perturbation": {
     "change": "--perturb: can_duty_cycle plans on/off only where a set-point is mapped too, as the compressor_modulation text says",
     "expected_direction": "down",
-    "observed_value": 16
+    "observed_value": 24
    },
    "metric_definition": "distinct facts stated in fi.json that production contradicts when the deciding code runs",
    "phenomenon_property": "Every sentence of a translation file holds on every configuration in which the page or notice shows it",
    "seam_rule": "awk -F'\\t' '$6==\"false\" && $1 ~ /fi.json/' dev/audit/rounds/round13/D6/s10/LEDGER.tsv",
    "null_control": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py fi (facts that hold)",
-    "value": 1893,
+    "value": 2014,
     "note": "fi.json units decided true by the same probes"
    },
    "stop_rule_class": "hygiene",
@@ -3757,8 +3881,8 @@
     "cpu_or_wall": "count",
     "contention_note": "count only; contention-immune",
     "tolerance": "exact",
-    "load1": 1.94,
-    "thread_factor": 0.997
+    "load1": 2.82,
+    "thread_factor": 0.998
    },
    "instrumented_symbol": "custom_components/heatpump_optimizer/accuracy.py:cop_observability",
    "perturbation": {
@@ -3771,7 +3895,7 @@
    "seam_rule": "awk -F'\\t' '$6==\"false\" && $1 ~ /architecture/' dev/audit/rounds/round13/D6/s10/LEDGER.tsv",
    "null_control": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py arch (facts that hold)",
-    "value": 60,
+    "value": 67,
     "note": "architecture.md units decided true"
    },
    "stop_rule_class": "hygiene",
@@ -3804,7 +3928,7 @@
     "cpu_or_wall": "count",
     "contention_note": "count only; contention-immune",
     "tolerance": "exact",
-    "load1": 1.86,
+    "load1": 2.55,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._update_external_heat_detection",
@@ -3852,8 +3976,8 @@
     "cpu_or_wall": "count",
     "contention_note": "count only; contention-immune",
     "tolerance": "exact",
-    "load1": 1.86,
-    "thread_factor": 0.991
+    "load1": 3.12,
+    "thread_factor": 0.993
    },
    "instrumented_symbol": "custom_components/heatpump_optimizer/comfort_band.py:COMBI_STORE_NOTE",
    "perturbation": {
@@ -3880,13 +4004,61 @@
     "git show 9b111749ab:custom_components/heatpump_optimizer/comfort_band.py | diff - custom_components/heatpump_optimizer/comfort_band.py"
    ],
    "expected_golden_drift": []
+  },
+  {
+   "id": "D6-s10-05",
+   "scope": "D6-s10",
+   "step": "D6.M2",
+   "title": "The comfort-weight help promises a near-thermostat at 20; the plan dips 3.4 K under comfort",
+   "severity": "medium",
+   "claim": "At comfort weight 20, the maximum, the plan for a cold spell with extreme prices lets the room fall 3.42 K under the comfort temperature, the same as at weight 5, while the help says 20 behaves almost like an ordinary thermostat.",
+   "mechanism": "The comfort pull (optimizer._COMFORT_PULL, 0.025) is small beside the price term, so raising the weight to its maximum changes nothing on extreme prices. The dip is also there without a price reason: on flat prices the default weight dips 3.61 K and weight 20 2.13 K, although the temperature help says the plan drifts from comfort only to avoid expensive hours. The pump can hold the room: with a stronger pull the same case dips 0.82 K. The room stays above its minimum throughout. One synthetic house (tests/profiles.py), start at target.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py comfort",
+    "harness_path": "dev/audit/rounds/round13/D6/s10/findings.py",
+    "value": 3.42,
+    "unit": "K",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 cloud container, 4 cores",
+    "cpu_or_wall": "count",
+    "contention_note": "count only; contention-immune",
+    "tolerance": "exact",
+    "load1": 3.19,
+    "thread_factor": 1.001
+   },
+   "instrumented_symbol": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize",
+   "perturbation": {
+    "change": "--perturb: _COMFORT_PULL fifty times stronger",
+    "expected_direction": "down",
+    "observed_value": 0.82
+   },
+   "metric_definition": "deepest dip of the planned room under that hour's comfort temperature, K, weight 20, extreme prices, cold spell",
+   "phenomenon_property": "What the help says a comfort weight does is what the plan does in every price and weather profile",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py comfort",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py comfort",
+    "value": 0.83,
+    "note": "K: weight 20, flat prices, shoulder weather"
+   },
+   "stop_rule_class": "bug",
+   "class_guess": "N-vocabulary-drift",
+   "files": [
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/optimizer.py"
+   ],
+   "proposed_fix_scope": "Say what 20 does, or scale the pull so that the maximum weight holds the room as the text says; the owner decides which.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py comfort",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py comfort --perturb"
+   ],
+   "expected_golden_drift": []
   }
  ],
  "non_findings": [
   {
    "claim": "Every other fact probed in fi.json, docs/architecture.md and the 42 Python files holds",
    "command": "run_probes.py over probes/*.py (dev/audit/rounds/round13/D6/s10/PROBES.tsv)",
-   "value": "2137 facts hold"
+   "value": "2259 facts hold"
   },
   {
    "claim": "The numbers fi.json states (limits, defaults, cadences) equal the production values",
@@ -3925,6 +4097,7 @@
   "dev/audit/rounds/round13/D6/s10/probelib.py",
   "dev/audit/rounds/round13/D6/s10/probes/b0.py",
   "dev/audit/rounds/round13/D6/s10/probes/b1.py",
+  "dev/audit/rounds/round13/D6/s10/probes/b10.py",
   "dev/audit/rounds/round13/D6/s10/probes/b2.py",
   "dev/audit/rounds/round13/D6/s10/probes/b3.py",
   "dev/audit/rounds/round13/D6/s10/probes/b4.py",
@@ -3935,12 +4108,15 @@
   "dev/audit/rounds/round13/D6/s10/probes/b9.py",
   "dev/audit/rounds/round13/D6/s10/probes/s0.py",
   "dev/audit/rounds/round13/D6/s10/probes/s1.py",
+  "dev/audit/rounds/round13/D6/s10/probes/s10.py",
   "dev/audit/rounds/round13/D6/s10/probes/s2.py",
   "dev/audit/rounds/round13/D6/s10/probes/s3.py",
   "dev/audit/rounds/round13/D6/s10/probes/s4.py",
   "dev/audit/rounds/round13/D6/s10/probes/s5.py",
   "dev/audit/rounds/round13/D6/s10/probes/s6.py",
   "dev/audit/rounds/round13/D6/s10/probes/s7.py",
+  "dev/audit/rounds/round13/D6/s10/probes/s8.py",
+  "dev/audit/rounds/round13/D6/s10/probes/s9.py",
   "dev/audit/rounds/round13/D6/s10/run_probes.py"
  ],
  "leads": [
@@ -3985,6 +4161,12 @@
    "file": "custom_components/heatpump_optimizer/translations/en.json",
    "symbol": "options.error.freq_control_needs_modulating",
    "what": "options.error.freq_control_needs_modulating sends the user to \"House and heating system\"; no page or menu has that title."
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "custom_components/heatpump_optimizer/optimizer.py",
+   "symbol": "_COMFORT_PULL",
+   "what": "The comfort pull is too weak for the maximum comfort weight to hold the room on extreme prices (finding 05)."
   },
   {
    "owner_seat": "D6-s11",

@@ -28,5 +28,14 @@
  "docs/architecture.md#71b38813a2": "an undeclared node used twice passes the check",
  "translations/fi.json#d6eb6095b8": "a combi tank's hot water probe gives the fire no credit unless the store is layered and has a second probe",
  "comfort_band.py:157": "{tap} and {needed} stand in each other's place in this export; the commit has them right",
- "translations/fi.json#d7877e581f": "the measured ceiling replaces the fraction only for the user's silent windows; the pump's own silent schedule is capped by the configured fraction"
+ "translations/fi.json#d7877e581f": "the measured ceiling replaces the fraction only for the user's silent windows; the pump's own silent schedule is capped by the configured fraction",
+ "translations/fi.json#0f5bae794c": "the capacity curve learns only from measured heat over measured power, never from an estimate",
+ "translations/fi.json#afaf21ecae": "on a combi tank a normal charge goes above the set-point where the tap temperature asks for it",
+ "translations/fi.json#42605df26a": "at weight 20 a cold spell with extreme prices still takes the room 3.4 K under comfort, as weight 5 does",
+ "translations/fi.json#ecf94a5ecd.1": "on flat prices, with no expensive hour, the plan also sits well under the comfort temperatures",
+ "translations/fi.json#6fd6309356": "a target or comfort temperature above the maximum breaks no bound: the plan spends 0 of 97 steps outside the band",
+ "translations/fi.json#6fd6309356.1": "a target or comfort temperature above the maximum breaks no bound: the plan spends 0 of 97 steps outside the band",
+ "translations/fi.json#6fd6309356.2": "a target or comfort temperature above the maximum breaks no bound: the plan spends 0 of 97 steps outside the band",
+ "translations/fi.json#6fd6309356.3": "a target or comfort temperature above the maximum breaks no bound: the plan spends 0 of 97 steps outside the band",
+ "translations/fi.json#6fd6309356.4": "a target or comfort temperature above the maximum breaks no bound: the plan spends 0 of 97 steps outside the band"
 }

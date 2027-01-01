@@ -107,9 +107,10 @@ rows = [by_unit(r) for r in rows]
 leaf, done = {}, {}; k = 0
 for p, v in fi.items():
     for s in tl.sentences(v):
-        leaf[fu[k][0]] = (p.rsplit("/", 1)[-1] if "data_description" in p else short(p), " ".join(s.split()), short(p)); k += 1
+        leaf[fu[k][0]] = (p.rsplit("/", 1)[-1] if "data_description" in p else re.sub(r"(pump_mode_unreadable)_\w+", r"\1", short(p)), " ".join(s.split()), short(p)); k += 1
 for r in rows:
-    if r[5] in ("true", "false"): done.setdefault(leaf[r[0]][:2], r)
+    if r[5] in ("true", "false"): done[leaf[r[0]][:2]] = r
+    elif leaf[r[0]][0] and "not decided by this seat" not in r[6] and r[4] != "label: names a field, page, option or entity": done.setdefault(leaf[r[0]][:2], r)   # a twin's class
 for j, r in enumerate(rows):
     if r[5] == "unverifiable" and "not decided by this seat" in r[6] and (o := done.get(leaf[r[0]][:2])): rows[j] = (r[0], r[1], *o[2:])
     elif r[5] == "unverifiable" and "not decided by this seat" in r[6] and traces.get(leaf[r[0]][2]) and all(t[1] == "noclaim" for t in traces[leaf[r[0]][2]]): rows[j] = (r[0], r[1], "no-claim", "-", "wording or advice: states nothing code decides", "-", "")

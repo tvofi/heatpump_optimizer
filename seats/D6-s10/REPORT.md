@@ -4,10 +4,10 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. 4217 text units in 44 files
 
 | verdict | units |
 |---|---|
-| true | 2107 |
-| false | 33 |
-| unverifiable | 264 |
-| no claim | 1813 |
+| true | 2235 |
+| false | 44 |
+| unverifiable | 129 |
+| no claim | 1809 |
 
 `text_ledger.py check --plant` exits 0 with `unrowed=0`.
 
@@ -20,19 +20,20 @@ Baseline `9b111749abb52c7e075c7b6c1f5afe1ebb2d0894`. 4217 text units in 44 files
 1. `text_ledger.py units` gave the units. Each fi.json unit was paired with its key and its English text.
 2. Helper sessions located the deciding code and wrote most of the probes in `probes/`. I ran every probe, and checked each reported contradiction against the code before keeping it. Most of the probes that hold were not reviewed line by line.
 3. `make_ledger.py` joins probes to units. In the first pass (`b1` to `b6`) a probe was matched to the sentence of its text that shares most words with it, so a match can be wrong. From `s0` on, probes carry the unit id.
-4. A code line that was read but not run decides only log strings (144 rows). In a sample of 36 such rows about half of the fi.json ones did not decide their sentence, so no fi.json row rests on reading.
+4. A code line that was read but not run decides only log strings (144 rows). I sampled 36 rows of that kind. The log-string rows held; about half of the fi.json rows did not decide their sentence, so every fi.json row of that kind was probed or classed again.
+5. Sentences about what a plan does were decided by paired solves on the synthetic houses of `tests/golden.py` and `tests/profiles.py`, two profiles or more where the case allowed it. A direction shown there is not shown for every house.
 
 ## Findings
 
-### D6-s10-01 (low) fi.json states 17 facts the code contradicts
+### D6-s10-01 (low) fi.json states 25 facts the code contradicts
 
-17 facts stated in 19 text units of fi.json are false when the deciding production code is run.
+25 facts stated in 30 text units of fi.json are false when the deciding production code is run. The sentences of findings 03 and 05 are counted here too.
 
-Automatic plans on/off for a power switch with no frequency entity whether or not a set-point is mapped (InstallCapability.can_duty_cycle), and for an entry still carrying clamp_planned_levels=True; a combi tank with only its hot water probe earns no fire credit: tank_levels gives no pump-side reading; a combi tank's hot water probe gives the fire no credit unless the store is layered and has a second probe; a refused layout shows this reason also while the availability reading is stale or manual control is on; a refused switch-on is tried twice per cycle (ON_ATTEMPTS_PER_BOOST), then not again until the next cycle; on an ordinary tank the cycle is still planned in an isolated 15-minute gap; only a limited store is checked for the hold; the building's structure does not enter the derived heat loss: area, era and foundation do (presets.derive); the forecast cap is max(current release, rated), so the rated output never bounds a stored source's peak; the measured ceiling replaces the fraction only for the user's silent windows; the pump's own silent schedule is capped by the configured fraction; this notice is raised only for data saved by a newer release, never after an upgrade; under Pump duty control the learned offset also moves the fallback flow set-point that is written, price lift off or on; with a throttling mixing valve set up the buffer loss is never learned; with no readable supply switch a cooling pump keeps cooling under channel all; without a throttling mixing valve, or with a bypassing circuit, the metered house heat is not used (valve_store.metered_step)
+Automatic plans on/off for a power switch with no frequency entity whether or not a set-point is mapped (InstallCapability.can_duty_cycle), and for an entry still carrying clamp_planned_levels=True; a combi tank with only its hot water probe earns no fire credit: tank_levels gives no pump-side reading; a combi tank's hot water probe gives the fire no credit unless the store is layered and has a second probe; a refused layout shows this reason also while the availability reading is stale or manual control is on; a refused switch-on is tried twice per cycle (ON_ATTEMPTS_PER_BOOST), then not again until the next cycle; a target or comfort temperature above the maximum breaks no bound: the plan spends 0 of 97 steps outside the band; at weight 20 a cold spell with extreme prices still takes the room 3.4 K under comfort, as weight 5 does; on a combi tank a normal charge goes above the set-point where the tap temperature asks for it; on an ordinary tank the cycle is still planned in an isolated 15-minute gap; only a limited store is checked for the hold; on flat prices, with no expensive hour, the plan also sits well under the comfort temperatures; the building's structure does not enter the derived heat loss: area, era and foundation do (presets.derive); the capacity curve learns only from measured heat over measured power, never from an estimate; the forecast cap is max(current release, rated), so the rated output never bounds a stored source's peak; the measured ceiling replaces the fraction only for the user's silent windows; the pump's own silent schedule is capped by the configured fraction; this notice is raised only for data saved by a newer release, never after an upgrade; under Pump duty control the learned offset also moves the fallback flow set-point that is written, price lift off or on; with a throttling mixing valve set up the buffer loss is never learned; with no readable supply switch a cooling pump keeps cooling under channel all; without a throttling mixing valve, or with a bypassing circuit, the metered house heat is not used (valve_store.metered_step)
 
-- Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py fi` gives 17 facts.
-- Perturbation: --perturb: can_duty_cycle plans on/off only where a set-point is mapped too, as the compressor_modulation text says. Result: 16.
-- Control: 1893 (fi.json units decided true by the same probes).
+- Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py fi` gives 25 facts.
+- Perturbation: --perturb: can_duty_cycle plans on/off only where a set-point is mapped too, as the compressor_modulation text says. Result: 24.
+- Control: 2014 (fi.json units decided true by the same probes).
 - Fix: Correct the sentences in fi.json; the same English sentences stand in strings.json and the other languages (leads).
 
 ### D6-s10-02 (low) docs/architecture.md states 19 facts the code contradicts
@@ -43,7 +44,7 @@ The export gives 19 because the stray ._ files stop one probe from loading; a gi
 
 - Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py arch` gives 19 facts.
 - Perturbation: --perturb: cop_observability asks for measured heat before it honours a COP sensor, as line 517 says. Result: 18.
-- Control: 60 (architecture.md units decided true).
+- Control: 67 (architecture.md units decided true).
 - Fix: Correct the sentences; add the hybrid switches to the switch row and make the entities.py row check construct a hybrid install.
 
 ### D6-s10-03 (medium) A combi tank earns no fire credit the wood-furnace help promises
@@ -68,6 +69,17 @@ Each of the five differs by one small edit and has a ._ AppleDouble file beside 
 - Control: 0 (the commit itself).
 - Fix: Check the export against the SHA before a seat starts; if the five edits are deliberate, treat this as their disclosure.
 
+### D6-s10-05 (medium) The comfort-weight help promises a near-thermostat at 20; the plan dips 3.4 K under comfort
+
+At comfort weight 20, the maximum, the plan for a cold spell with extreme prices lets the room fall 3.42 K under the comfort temperature, the same as at weight 5, while the help says 20 behaves almost like an ordinary thermostat.
+
+The comfort pull (optimizer._COMFORT_PULL, 0.025) is small beside the price term, so raising the weight to its maximum changes nothing on extreme prices. The dip is also there without a price reason: on flat prices the default weight dips 3.61 K and weight 20 2.13 K, although the temperature help says the plan drifts from comfort only to avoid expensive hours. The pump can hold the room: with a stronger pull the same case dips 0.82 K. The room stays above its minimum throughout. One synthetic house (tests/profiles.py), start at target.
+
+- Command: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/findings.py comfort` gives 3.42 K.
+- Perturbation: --perturb: _COMFORT_PULL fifty times stronger. Result: 0.82.
+- Control: 0.83 (K: weight 20, flat prices, shoulder weather).
+- Fix: Say what 20 does, or scale the pull so that the maximum weight holds the room as the text says; the owner decides which.
+
 ## Set aside
 
 A probe disagreed, but only on one reading of the wording. These units are unverifiable in the ledger.
@@ -80,11 +92,16 @@ A probe disagreed, but only on one reading of the wording. These units are unver
 - `docs/architecture.md#f467fbba3d`: tests/entities.py may catch what doc_claims.py passes; not separated
 - `translations/fi.json#fbd7298ded`: true of what the factor is learned from; a COP sensor alone also needs a power or heat meter, which the form enforces
 - `translations/fi.json#75452f913d`: the set-point unit's own help states the 5 K shift of a Return temperature
+- `translations/fi.json#28f47baddf`: the price scale can be read as the size of the penalty, not as prices under which the floor holds
+- `translations/fi.json#9faa630411`: true below the 12 K limit the same text states
+- `translations/fi.json#fb1064e657`: a superlative ("most effective knob"); by plan cost over the full sliders price_weight moves the plan more
+- `translations/fi.json#fb1064e657.1`: a superlative ("most effective knob"); by plan cost over the full sliders price_weight moves the plan more
+- `translations/fi.json#fb1064e657.2`: a superlative ("most effective knob"); by plan cost over the full sliders price_weight moves the plan more
 - architecture.md: "84 entities" (default install), "monthly fuse what-if" (asked weekly, per-month figure), "a degree held" (one tile caps power), zone_learning.py listed twice, "every drift detector". Their probes were removed.
 
 ## Non-findings
 
-- Every other fact probed in fi.json, docs/architecture.md and the 42 Python files holds: 2137 facts hold (`run_probes.py over probes/*.py (dev/audit/rounds/round13/D6/s10/PROBES.tsv)`)
+- Every other fact probed in fi.json, docs/architecture.md and the 42 Python files holds: 2259 facts hold (`run_probes.py over probes/*.py (dev/audit/rounds/round13/D6/s10/PROBES.tsv)`)
 - The numbers fi.json states (limits, defaults, cadences) equal the production values: 64 hold, 0 contradict (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/run_probes.py dev/audit/rounds/round13/D6/s10/probes/b0.py`)
 - curve_learning_enabled: at most six tenths of a degree a week, though the constant reads 0.5 per week: largest rolling 7-day drop 0.600 K over 60 days: holds (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/run_probes.py dev/audit/rounds/round13/D6/s10/probes/b4.py`)
 - The valve-write refusal names exactly the domains the valve slot takes: 1 hold (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/run_probes.py dev/audit/rounds/round13/D6/s10/probes/b7.py`)
@@ -94,9 +111,9 @@ A probe disagreed, but only on one reading of the wording. These units are unver
 
 ## Not finished
 
-- 264 units have no deciding check. The ledger gives the reason per unit: a full solve or a live Home Assistant is needed, or no code decides the fact.
+- 129 units stay undecided, each with its obstacle in LEDGER.tsv: 105 where no code in the tree decides them: physics, law, markets, other products, release history of other projects; 15 where a probe disagrees on one reading of the wording only (ASIDE.tsv); 9 where a drive was tried or set up and only half the sentence could be reached offline.
 - A probe that holds can cover less than its whole sentence, above all in `b1` to `b6`.
-- Redispatched items: M1 9 examined, 198 not reached; M2 46 examined, 657 not reached; M3 0 examined, 1 not reached. Nearly all of the rest name files outside these cells. 9 name fi.json sentences that no longer exist at this baseline: C405, C430, C449, C483, C485, C489, C500, C513, C515.
+- Redispatched items: M1 9 examined, 198 not reached; M2 65 examined, 638 not reached; M3 0 examined, 1 not reached. Nearly all of the rest name files outside these cells. 9 name fi.json sentences that no longer exist at this baseline: C405, C430, C449, C483, C485, C489, C500, C513, C515.
 - Finding 01 may overlap the known open D6-s10-01, whose 67 texts the brief does not list.
 
 ## Exposure

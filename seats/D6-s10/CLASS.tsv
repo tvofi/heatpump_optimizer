@@ -268,3 +268,17 @@ translations/fi.json#4946c7bed0	external	building physics of rain versus snow
 translations/fi.json#36d1e0d99b	external	physical diagnosis of why the immersion element runs
 translations/fi.json#5bce4b2aea	partial	what Tibber's and sensor prices include is outside code
 translations/fi.json#0ab752e420	partial	auto's predictive MPC needs full solves; whole mode list not driven
+translations/fi.json#3277aba9a6.1	noclaim	bare instruction where to create the token
+translations/fi.json#16f2d54a6d.1	partial	preheat value: floor saves more one-zone, less two-zone; no metric decides
+translations/fi.json#5fe6fce2a2	partial	universal over dozens of entities; no common observable for "more accurate"
+translations/fi.json#b20c441423.1	noclaim	cross-reference to the top sensor help
+translations/fi.json#67580e973d.2	noclaim	question wording, states nothing about the program
+translations/fi.json#e159947508.2	external	typical datasheet COP ranges for real units
+translations/fi.json#9fc38f7104.2	external	typical glazing solar heat gain coefficient
+translations/fi.json#c24b05b1fa.1	external	typical PV system efficiency is a market figure
+translations/fi.json#f65e030c84.1	external	grid behaviour after outages
+translations/fi.json#36d1e0d99b.1	external	rationale: why an immersion element steps in
+translations/fi.json#46febea91f.1	external	installers' habits
+translations/fi.json#2f2e63bf25.1	noclaim	field description wording
+translations/fi.json#b23ce16b0b	partial	drove combi at -25 C, 1 kW: plan still books 60 C; real pump priority
+docs/architecture.md#b5f0869f6d	partial	vector.py takes 60 s per tree, over file budget; manual optimizer move read NULL
