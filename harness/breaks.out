@@ -1,0 +1,21 @@
+-- helper
+ok writer A's helper: helper (wanted helper) -- a helper of session aaaaaaaaaaaa, which wrote 0000000000, reviewed
+ok CRLF line ends: helper (wanted helper) -- a helper of session aaaaaaaaaaaa, which wrote 0000000000, reviewed
+ok 'helper' spelled with a capital or a full stop: missing (wanted missing) -- the verdict names no session
+ok hash in backticks: missing (wanted missing) -- the verdict names no session
+ok A's helper and an independent reviewer B at one head: helper (wanted helper) -- a helper of session aaaaaaaaaaaa, which wrote 0000000000, reviewed
+ok A's helper first, then A plain at a later head carried from it: same (wanted same) -- session aaaaaaaaaaaa wrote 0000000000 and reviewed
+ok two writers A and C, helper of A, C plain: same (wanted same) -- session cccccccccccc wrote 0000000000 and reviewed
+ok a helper of B repaired as B; helper of B reviews: helper (wanted helper) -- a helper of session bbbbbbbbbbbb, which wrote 0000000000, reviewed
+-- several verdicts
+!! two verdicts in one comment, only the second has a seat line: pass (wanted missing) -- 1 writer(s), 1 reviewer(s), all different
+!! a verdict without a line beside one with a line, two comments: pass (wanted missing) -- 1 writer(s), 1 reviewer(s), all different
+-- names
+ok both bases, one session, it reviews: same (wanted same) -- session aaaaaaaaaaaa wrote 0000000000 and reviewed
+ok bare author, hashed committer (update_pr.sh as on main): same (wanted same) -- session aaaaaaaaaaaa wrote 0000000000 and reviewed
+   {'HPO_SEAT_ID': 'session_1234'} -> (empty)
+   {'HPO_SEAT_ID': 'fixer-tariff-1'} -> a8d883a01ba3
+   {'HPO_SEAT_ID': 'fixer-tariff-2'} -> a8d883a01ba3
+-- report: a commit whose tree has no seats.py, bare author, hashed committer who also reviews
+!! SEATS 7 pass: 1 writer(s), 1 reviewer(s), all different; 1 older commit(s) not counted (wanted same)
+not as wanted: 3
