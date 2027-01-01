@@ -2219,8 +2219,8 @@ _OSB_FUSE = {"fuse_guard_enabled": True, "main_fuse_amperes": 16}
 _OSB_HOUSES = {
     "one zone": ({}, None, None),
     "two zones, hot water": ({"two_zone_mode": "on", "dhw_tank_volume": 200.0}, None, None),
-    "buffer tank, smart valve": ({"buffer_tank_volume": 300.0, "mixing_valve_mode": "smart"}, None, None),
-    "buffer tank, no valve": ({"buffer_tank_volume": 300.0, "mixing_valve_mode": "none"}, None, None),
+    "buffer tank, manual valve": ({"buffer_tank_volume": 750.0, "mixing_valve_mode": "manual"}, None, None),
+    "buffer tank, smart valve": ({"buffer_tank_volume": 750.0, "mixing_valve_mode": "smart_read"}, None, None),
     "manual pins": ({}, _osb_pins, "space_pins"),
     "fuse guard": (_OSB_FUSE, lambda c: setattr(c, "_measured_house_power", 8.0), "power_caps_extra"),
     "learned capacity": ({"capacity_curve_enabled": True},
