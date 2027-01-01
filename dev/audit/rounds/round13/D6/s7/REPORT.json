@@ -2,7 +2,7 @@
  "dimension": "D6",
  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
  "report_path": "dev/audit/rounds/round13/D6/s7/REPORT.md",
- "exposure": "The task named the open findings of dimension D6 by title. The plan record quotes earlier findings and dispositions; commit messages and, at past commits, docs/audit-2026-09.md and tools/audit/round4/ledger/findings-index.tsv were read to decide the sentences that cite them. No GitHub API was read; 447 GitHub pages got a HEAD request.",
+ "exposure": "The task named the open findings of dimension D6 by title. The plan record quotes earlier findings and dispositions; commit messages and, at past commits, docs/audit-2026-09.md and tools/audit/round4/ledger/findings-index.tsv were read to decide the sentences that cite them. No GitHub API was read; 447 GitHub pages got a HEAD request. Part 2 also ran two earlier-round finder harnesses that the briefs or the plan name (round 4 D7 sysid_plant_r4.py, round 5 D8 naming_splits.py) and read the head and the unit key of round 4 D12 units.py; no earlier report was read. git ls-remote of origin was read for two cited refs.",
  "coverage": [
   {
    "step": "D6.M1",
@@ -846,47 +846,37 @@
    "step": "D6.M2",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s7 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 3927,
-   "examined": 3163,
+   "examined": 3199,
    "not_reached": [
-    "dev/governance/dimensions/D0.md#b6b5ceb0ae (L65; obstacle: no deciding source on this box, tried in two passes over the tree and the history: the +0.15/-0.79/1-of-6 figures are restated in a roster; only running r10_solver_winner_polish.py at #2612 (BLAS-dependent, slow) or its PR body decid)",
-    "dev/governance/dimensions/D1.md#828cd7d54b (L70; obstacle: no deciding source on this box, tried in two passes over the tree and the history: Home Assistant core's config-entry state machine is an outside product)",
-    "dev/governance/dimensions/D10.md#6f34fff64d (L11; obstacle: no deciding source on this box, tried in two passes over the tree and the history: external Home Assistant documentation)",
-    "dev/governance/dimensions/D10.md#e54928b6a9 (L22; obstacle: no deciding source on this box, tried in two passes over the tree and the history: external Home Assistant documentation)",
-    "dev/governance/dimensions/D11.md#a6b2b54c03 (L33; obstacle: no deciding source on this box, tried in two passes over the tree and the history: external Scorecard / OWASP publications)",
-    "dev/governance/dimensions/D11.md#fa13b6de4c (L33; obstacle: no deciding source on this box, tried in two passes over the tree and the history: external Scorecard / OWASP publications)",
-    "dev/governance/dimensions/D11.md#16ccae7b10 (L51; obstacle: no deciding source on this box, tried in two passes over the tree and the history: external Scorecard / OWASP publications)",
-    "dev/governance/dimensions/D11.md#1a50aec2ff (L120; obstacle: no deciding source on this box, tried in two passes over the tree and the history: live GitHub API behaviour)",
-    "dev/governance/dimensions/D13.md#d6fcfb1dcf (L78; obstacle: no deciding source on this box, tried in two passes over the tree and the history: live GitHub API behaviour)",
-    "dev/governance/dimensions/D13.md#850f432351 (L81; obstacle: no deciding source on this box, tried in two passes over the tree and the history: live GitHub API behaviour)",
-    "dev/governance/dimensions/D4.md#3719dacd36 (L50; obstacle: no deciding source on this box, tried in two passes over the tree and the history: depends on the audit environment and the owner's install)",
-    "dev/governance/dimensions/D7.md#dcc3b0c3d3 (L35; obstacle: no deciding source on this box, tried in two passes over the tree and the history: ref audit/r12-special-cases-judge is not in this clone)",
-    "dev/governance/dimensions/D8.md#b65e522b36 (L58; obstacle: no deciding source on this box, tried in two passes over the tree and the history: the finder harness and its readings are round evidence this pass may not read)",
-    "dev/governance/dimensions/D9.md#87e2d18fdd (L47; obstacle: no deciding source on this box, tried in two passes over the tree and the history: 757e164 is not an object in this clone)",
-    "dev/governance/dimensions/criteria/D9-criteria.md#0eeb4c6116 (L37; obstacle: no deciding source on this box, tried in two passes over the tree and the history: the 16384-byte limit is Home Assistant recorder's constant, an outside product)",
-    "dev/governance/roles/COMMON.md#04fb61829e (L49; obstacle: no deciding source on this box, tried in two passes over the tree and the history: the harness is under dev/audit/rounds/, which may not be read)",
-    "dev/governance/roles/fixer.md#78ef0c3ffd (L190; obstacle: no deciding source on this box, tried in two passes over the tree and the history: numpy reduction behaviour across architectures needs runs on several of them)",
-    "dev/governance/roles/orchestrator.md#f4e172b19d (L59; obstacle: no deciding source on this box, tried in two passes over the tree and the history: GitHub closing-keyword behaviour)",
-    "dev/governance/roles/orchestrator.md#67a9855eac (L59; obstacle: no deciding source on this box, tried in two passes over the tree and the history: GitHub closing-keyword behaviour)",
-    "dev/governance/roles/orchestrator.md#28556edf48 (L59; obstacle: no deciding source on this box, tried in two passes over the tree and the history: GitHub closing-keyword behaviour)",
-    "dev/governance/roles/orchestrator.md#8eff5571c6 (L127; obstacle: no deciding source on this box, tried in two passes over the tree and the history: past damage to a seat's work is a session event)",
-    "dev/governance/roles/orchestrator.md#a2a750d007 (L185; obstacle: no deciding source on this box, tried in two passes over the tree and the history: the twenty undispositioned PRs are a past GitHub measurement)",
-    "dev/governance/roles/root-cause.md#b4925110ac (L18; obstacle: no deciding source on this box, tried in two passes over the tree and the history: how #511 was filed and what a collision was first read as are issue/session history)",
-    "dev/governance/roles/root-cause.md#7b8f445fd9 (L21; obstacle: no deciding source on this box, tried in two passes over the tree and the history: how #511 was filed and what a collision was first read as are issue/session history)",
-    "dev/governance/roles/standing-merge.md#80a86489e4 (L28; obstacle: no deciding source on this box, tried in two passes over the tree and the history: which issues GitHub closed on 2026-09-07 is an issue timeline record)",
-    "dev/programme/plan-2026-09-open-issues.md, section \"preamble\": 2 claims (2 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
-    "dev/programme/plan-2026-09-open-issues.md, section \"Why this order\": 4 claims (4 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
-    "dev/programme/plan-2026-09-open-issues.md, section \"Round-9 endgame dispositions (2026-09-28, ALT plan adoption)\": 1 claims (1 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
-    "dev/programme/plan-2026-09-open-issues.md, section \"Round-9 ALT rev-2 dispositions (2026-09-29)\": 2 claims (2 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
-    "dev/programme/plan-2026-09-open-issues.md, section \"Round-9 ALT rev-3.1 dispositions (2026-09-30, adoption)\": 13 claims (13 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
-    "dev/programme/plan-2026-09-open-issues.md, section \"Delivery status\": 626 claims (625 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold, 1 known only from the merge message); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
-    "dev/programme/plan-2026-09-open-issues.md, section \"Open friction issues — dispositions\": 33 claims (33 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
-    "dev/programme/plan-2026-09-open-issues.md, section \"Carried findings awaiting a stage\": 38 claims (38 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
-    "dev/programme/plan-2026-09-open-issues.md, section \"Round template, from round 11\": 1 claims (1 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
-    "dev/programme/plan-2026-09-open-issues.md, section \"Standing rules\": 4 claims (4 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
-    "dev/programme/plan-2026-09-open-issues.md, section \"Model routing\": 3 claims (3 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
-    "dev/programme/plan-2026-09-open-issues.md, section \"What the runner changes\": 3 claims (3 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
-    "dev/programme/plan-2026-09-open-issues.md, section \"When a merge turns main red\": 1 claims (1 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv",
-    "dev/programme/plan-2026-09-open-issues.md, section \"The UX programme (#558) — what lane B's figure items measured\": 8 claims (8 a part needs a GitHub, session, owner or outside record, which D6 may not read or the box does not hold); obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: two passes over the tree and the content of the named commits; ids and per-claim reason in LEDGER.tsv"
+    "dev/governance/dimensions/D10.md#6f34fff64d (L11; obstacle: developers.home-assistant.io is refused by this box's network; the orchestrator's note of 19:35Z reads it as 200)",
+    "dev/governance/dimensions/D11.md#a6b2b54c03 (L33; obstacle: external Scorecard / OWASP publications)",
+    "dev/governance/dimensions/D11.md#16ccae7b10 (L51; obstacle: the current list is on genai.owasp.org, which this box's network refuses)",
+    "dev/governance/dimensions/D11.md#1a50aec2ff (L120; obstacle: live GitHub API behaviour)",
+    "dev/governance/dimensions/D13.md#d6fcfb1dcf (L78; obstacle: live GitHub API behaviour)",
+    "dev/governance/dimensions/D13.md#850f432351 (L81; obstacle: live GitHub API behaviour)",
+    "dev/governance/dimensions/D4.md#3719dacd36 (L50; obstacle: depends on the audit environment and the owner's install)",
+    "dev/governance/roles/fixer.md#78ef0c3ffd (L190; obstacle: on this x86_64 box axis sums and row sums differ for Fortran order in 1169 of 1400 rows and never for C order, and row views never differ from copies; the other architectures the sentence is about are not at hand)",
+    "dev/governance/roles/orchestrator.md#f4e172b19d (L59; obstacle: GitHub closing-keyword behaviour)",
+    "dev/governance/roles/orchestrator.md#67a9855eac (L59; obstacle: GitHub closing-keyword behaviour)",
+    "dev/governance/roles/orchestrator.md#28556edf48 (L59; obstacle: GitHub closing-keyword behaviour)",
+    "dev/governance/roles/orchestrator.md#8eff5571c6 (L127; obstacle: past damage to a seat's work is a session event)",
+    "dev/governance/roles/orchestrator.md#a2a750d007 (L185; obstacle: the twenty undispositioned PRs are a past GitHub measurement)",
+    "dev/governance/roles/root-cause.md#b4925110ac (L18; obstacle: how #511 was filed and what a collision was first read as are issue/session history)",
+    "dev/governance/roles/root-cause.md#7b8f445fd9 (L21; obstacle: how #511 was filed and what a collision was first read as are issue/session history)",
+    "dev/governance/roles/standing-merge.md#80a86489e4 (L28; obstacle: which issues GitHub closed on 2026-09-07 is an issue timeline record)",
+    "dev/programme/plan-2026-09-open-issues.md, section \"preamble\": 2 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Why this order\": 4 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Round-9 endgame dispositions (2026-09-28, ALT plan adoption)\": 1 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Round-9 ALT rev-2 dispositions (2026-09-29)\": 2 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Round-9 ALT rev-3.1 dispositions (2026-09-30, adoption)\": 13 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Delivery status\": 603 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Open friction issues — dispositions\": 33 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Carried findings awaiting a stage\": 38 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Standing rules\": 4 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"Model routing\": 3 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"What the runner changes\": 3 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"When a merge turns main red\": 1 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv",
+    "dev/programme/plan-2026-09-open-issues.md, section \"The UX programme (#558) — what lane B's figure items measured\": 5 claims, each with a part that needs a GitHub, session, owner or outside record; obstacle: COMMON.md bars D6 from GitHub, which holds the deciding comments, reviews, runs and issue states; tried: three passes over the tree, the named commits, and runs of the old suites and instruments; ids and per-claim reason in LEDGER.tsv"
    ],
    "redispatched": [
     {
@@ -3702,7 +3692,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "claimcheck.py ran 2289 claims: true 2094, false 92, stale 103; 764 claims unverifiable, listed in not_reached; the 874 no-claim units hold nothing to check. Known open entries met: D6-s7-01, D6-s7-25 (CONTRIBUTING.md); D6-s7-02, D6-s7-24 (plan-2026-09-open-issues.md); D6-s7-05 (D13.md); D6-s7-07 (D15.md); D6-s7-10 (D3.md); D6-s7-11 (D4.md); D6-s7-12 (D5.md); D6-s7-14 (D7.md); D6-s7-16 (D9.md); D6-s7-18 (COMMON.md); D6-s7-19 (designer.md); D6-s7-20 (fix-review.md); D6-s7-21 (fixer.md); D6-s7-22 (orchestrator.md); D6-s7-23 (standing.md). D6-s7-07 (D15.md) was not met again: two passes found no contradicted sentence there. 448 links answered 200 (LINKS.tsv)."
+   "evidence": "claimcheck.py ran 2325 claims: true 2123, false 98, stale 104; 728 claims unverifiable, listed in not_reached; the 874 no-claim units hold nothing to check. Known open entries met: D6-s7-01, D6-s7-25 (CONTRIBUTING.md); D6-s7-02, D6-s7-24 (plan-2026-09-open-issues.md); D6-s7-05 (D13.md); D6-s7-07 (D15.md); D6-s7-10 (D3.md); D6-s7-11 (D4.md); D6-s7-12 (D5.md); D6-s7-14 (D7.md); D6-s7-16 (D9.md); D6-s7-18 (COMMON.md); D6-s7-19 (designer.md); D6-s7-20 (fix-review.md); D6-s7-21 (fixer.md); D6-s7-22 (orchestrator.md); D6-s7-23 (standing.md). D6-s7-07 (D15.md): part 1 found no contradicted sentence there. 448 links answered 200 (LINKS.tsv). Part 2 decided 36 of the 764 claims part 1 left open (31 true, 5 false or stale) by running past commits (past_runs.sh, pin_mutants.py) and reading published packages (package_facts.py, hacs_pipeline.mjs), and found two rows of D15.md that part 1 had as true to be false (replay_bundle.py)."
   },
   {
    "step": "D6.M3",
@@ -3722,11 +3712,11 @@
  "unfinished": [
   {
    "step": "D6.M2",
-   "what": "764 claims have no deciding source in the tree or the git history: GitHub comments, runs and issue state, session events, outside products, or a merge commit's own message as the only record. Obstacle tried: a second pass searched the tree and the content of the named commits for each of them; what is left needs GitHub comments, reviews, runs or issue state, which COMMON.md bars D6 from reading, or records nobody kept. Each has its reason in LEDGER.tsv."
+   "what": "728 claims stay undecided: no deciding source in the tree or the git history: GitHub comments, runs and issue state, session events, outside products, or a merge commit's own message as the only record. Obstacle tried: a second and a third pass searched the tree and the content of the named commits for each of them; what is left needs GitHub comments, reviews, runs or issue state, which COMMON.md bars D6 from reading, or records nobody kept. Each has its reason in LEDGER.tsv. The third pass also ran old commits and read published packages."
   },
   {
    "step": "D6.M2",
-   "what": "host blocked (developers.home-assistant.io, img.shields.io): the HEAD check of each external link to these hosts. The orchestrator's note of 19:35Z reports that every link of the tree to them answers 200."
+   "what": "host blocked (developers.home-assistant.io, img.shields.io): the HEAD check of each external link to these hosts. The orchestrator's note of 19:35Z reports that every link of the tree to them answers 200. developers.home-assistant.io, docs.github.com, genai.owasp.org and community.home-assistant.io are refused by this box's network."
   },
   {
    "step": "D6.M2",
@@ -3734,11 +3724,15 @@
   },
   {
    "step": "D6.M2",
-   "what": "Known open D6-s7-07 (D15.md, one claim), and part of D6-s7-10, -12, -18, -01 and -25, were not found again: fewer contradicted sentences were found in those files than are on record, so the true rows of these files may hold misses."
+   "what": "Part of the known open D6-s7-10, -12, -18, -01 and -25 was not found again: fewer contradicted sentences were found in those files than are on record, so the true rows of these files may hold misses. Whether D6-s7-07 is one of the two D15.md sentences of D6-s7-15 cannot be told from its title."
   },
   {
    "step": "D6.M2",
    "what": "Most true rows rest on a pattern match of the deciding file, flag, step or commit, not on running the behaviour the sentence describes."
+  },
+  {
+   "step": "D6.M2",
+   "what": "Runs of old commits used Python 3.14.7, numpy 2.5.5 and scipy 1.18.1 on this box, not the toolchain of their day; where a figure came out near but not equal (89.7 % coverage at 8e99ad1, 427 and 743 typing errors) the claim stays undecided."
   }
  ],
  "findings": [
@@ -4305,28 +4299,28 @@
    "id": "D6-s7-14",
    "scope": "D6-s7",
    "step": "D6.M2",
-   "title": "plan-2026-09-open-issues.md: 139 sentences the tree or its history contradicts, 21 on record at most",
+   "title": "plan-2026-09-open-issues.md: 144 sentences the tree or its history contradicts, 21 on record at most",
    "severity": "low",
-   "claim": "139 of the sentences text_ledger.py lists for dev/programme/plan-2026-09-open-issues.md are contradicted by the code, configuration or history that decides them.",
-   "mechanism": "The table was frozen and the sections superseded, and nobody brought their status words, paths and roles up to date; some records also state a count or file their own commit contradicts.L14: Model routing now says every seat runs as a Claude Code subagent, not a Cursor Task agent (dev/programme/plan-2026-09-open-issues.md:2101-2107). L154: no seat writes a per-PR dev/programme/delivery/<N>.md row any more (dev/governance/rules/delivery-status-tracking.md step 1, card C5). L172: W3-G1 merged as #454 (1585435c24), so it is no longer the next seat. L174: W4-G10 (S9) has since landed (#557 through #666) and Wave 4 is closed (dev/programme/plan-2026-09-open-issues.md:352). L177: 34 items: the collision table it cites lists lanes of 12+9+6+4+2 = 33 items (dev/programme/plan-2026-09-open-issues.md, 'UX programme' table). L182: the docs-examples row is now done, not todo (custom_components/heatpump_optimizer/quality_scale.yaml:130-131). 21 sentence(s) of this file are on record as D6-s7-02, D6-s7-24, whose sentences were not named to this seat; at least 118 go beyond them.",
+   "claim": "144 of the sentences text_ledger.py lists for dev/programme/plan-2026-09-open-issues.md are contradicted by the code, configuration or history that decides them.",
+   "mechanism": "The table was frozen and the sections superseded, and nobody brought their status words, paths and roles up to date; some records also state a count or file their own commit contradicts.L14: Model routing now says every seat runs as a Claude Code subagent, not a Cursor Task agent (dev/programme/plan-2026-09-open-issues.md:2101-2107). L154: no seat writes a per-PR dev/programme/delivery/<N>.md row any more (dev/governance/rules/delivery-status-tracking.md step 1, card C5). L172: W3-G1 merged as #454 (1585435c24), so it is no longer the next seat. L174: W4-G10 (S9) has since landed (#557 through #666) and Wave 4 is closed (dev/programme/plan-2026-09-open-issues.md:352). L177: 34 items: the collision table it cites lists lanes of 12+9+6+4+2 = 33 items (dev/programme/plan-2026-09-open-issues.md, 'UX programme' table). L182: the docs-examples row is now done, not todo (custom_components/heatpump_optimizer/quality_scale.yaml:130-131). 21 sentence(s) of this file are on record as D6-s7-02, D6-s7-24, whose sentences were not named to this seat; at least 123 go beyond them.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\" --file dev/programme/plan-2026-09-open-issues.md",
     "harness_path": "dev/audit/rounds/round13/D6/s7/claimcheck.py",
-    "value": 139,
+    "value": 144,
     "unit": "units",
     "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
     "machine": "linux x86_64 container, 4 CPUs",
     "cpu_or_wall": "count",
     "contention_note": "a count, unaffected by load",
     "tolerance": "exact",
-    "load1": 4.97,
+    "load1": 3.98,
     "thread_factor": 1.0
    },
    "instrumented_symbol": "tools/audit/text_ledger.py:units_of",
    "perturbation": {
-    "change": "add --fix-unit 'dev/programme/plan-2026-09-open-issues.md#e7cae009c5' to the command: the sentence leaves the text units_of returns",
+    "change": "add --fix-unit 'dev/programme/plan-2026-09-open-issues.md#635c1f2db7' to the command: the sentence leaves the text units_of returns",
     "expected_direction": "down",
-    "observed_value": 138
+    "observed_value": 143
    },
    "metric_definition": "text units of the file whose executed check (checks.jsonl, keyed on unit id) contradicts the sentence",
    "phenomenon_property": "a sentence of a governance or programme document states a fact that the deciding file, command output or git history contradicts",
@@ -4343,6 +4337,49 @@
    "expected_golden_drift": [],
    "stop_rule_class": "hygiene",
    "class_guess": "I5"
+  },
+  {
+   "id": "D6-s7-15",
+   "scope": "D6-s7",
+   "step": "D6.M2",
+   "title": "D15.md's timeline replay cannot run: debug_replay.py --bundle crashes on every bundle with stores",
+   "severity": "low",
+   "claim": "D15.md step 5 (L25) and step 8 (L28) prescribe debug_replay.py over a bundle, and all three of those forms end in a traceback on the synthetic bundle the brief names as its null control.",
+   "mechanism": "tools/replay/debug_replay.py:enable_store_loads swaps in an async_create_task that returns None after asyncio.run(coro); custom_components/heatpump_optimizer/entry_tasks.py:55 then calls add_done_callback on that None. tests/harness.py's own double returns an EndedTask. Every debugger bundle carries stores, so the swap is always on with --bundle; only a fixture without stores replays. Resembles D6-s7-07 (D15.md, one claim, whose sentence was not named to this seat), which may be one of the two sentences.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/replay_bundle.py",
+    "harness_path": "dev/audit/rounds/round13/D6/s7/replay_bundle.py",
+    "value": 3,
+    "unit": "commands",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 container, 4 CPUs",
+    "cpu_or_wall": "count",
+    "contention_note": "a count, unaffected by load",
+    "tolerance": "exact",
+    "load1": 4.93,
+    "thread_factor": 1.09
+   },
+   "instrumented_symbol": "tools/replay/debug_replay.py:enable_store_loads",
+   "perturbation": {
+    "change": "--fix: the swapped-in async_create_task returns tests/harness.py:EndedTask instead of None (in memory)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "of the five per-bundle commands D15.md names, those ending in a Python traceback on dbg_bundle_gen.py's bundle",
+   "phenomenon_property": "a test double of Home Assistant returns None where the real call, and production since it tracks its tasks, needs a task object",
+   "seam_rule": "grep -rnE \"def async_create_(background_)?task\" tests tools --include=*.py -A12 | grep -nE \"return None|return$\"",
+   "reproduction_steps": [
+    "from the export root, with numpy installed: PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/replay_bundle.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/replay_bundle.py --fix"
+   ],
+   "proposed_fix_scope": "return an EndedTask from the store-load double in tools/replay/debug_replay.py, and have a check replay a bundle that carries stores",
+   "files": [
+    "tools/replay/debug_replay.py",
+    "dev/governance/dimensions/D15.md"
+   ],
+   "expected_golden_drift": [],
+   "stop_rule_class": "bug",
+   "class_guess": "new"
   }
  ],
  "non_findings": [
@@ -4427,9 +4464,54 @@
    "value": "2025.5.0=0 2025.7.4=0 2025.8.0=1"
   },
   {
-   "claim": "no contradicted sentence in: D10.md, D14.md, D15.md, D17.md, D2.md, DX0.md, D10-criteria.md, D4-criteria.md, D5-criteria.md, architect-planner.md, design-review.md, evaluator.md, judge.md, plan-review.md, root-cause.md, standing-roster.md, standing-tick.md",
+   "claim": "no contradicted sentence in: D10.md, D14.md, D17.md, D2.md, DX0.md, D10-criteria.md, D4-criteria.md, D5-criteria.md, architect-planner.md, design-review.md, evaluator.md, judge.md, plan-review.md, root-cause.md, standing-roster.md, standing-tick.md",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo \"$REPO\"",
    "value": "contradicted=0 for each"
+  },
+  {
+   "claim": "the plan record states the figures its old commits still give: 13 and 11 matrix rows, the record check, the #606 brief repair, 1105 to 1112 entity checks",
+   "command": "bash dev/audit/rounds/round13/D6/s7/past_runs.sh matrix|record|brief|entities, each but the last also with --perturb",
+   "value": "13/0 and 11/2; rc 0/0 and 1/1; 1 and 0 errors; 1105 and 1112"
+  },
+  {
+   "claim": "the plan's coverage figures for coordinator.py at #788 and config_flow.py at #543 hold, and the leave-one-out at 8e99ad1",
+   "command": "bash dev/audit/rounds/round13/D6/s7/past_runs.sh coverage <sha>",
+   "value": "83.32 to 85.35 %, 75 newly covered, 0 newly missed; 96.13 to 99.26 %; 90.42 against 90.41 or 90.42 %"
+  },
+  {
+   "claim": "the null control of #659, the #546 schema refusal and the #843 chip contrast hold",
+   "command": "bash dev/audit/rounds/round13/D6/s7/past_runs.sh matrix659|tidy; contrast from the card source",
+   "value": "12 held across 5 shapes at rc 0; outdoor refused at v6.3.16 and accepted at 137b6d5; 16.10:1 and 13.03:1"
+  },
+  {
+   "claim": "all 21 config_flow.py statements #543 covered are pinned one by one",
+   "command": "python3 dev/audit/rounds/round13/D6/s7/pin_mutants.py",
+   "value": "killed=21 of 21; 0 of 21 with no mutation"
+  },
+  {
+   "claim": "D0.md's winner-only polish figures hold at the merge of #2612",
+   "command": "bash dev/audit/rounds/round13/D6/s7/past_runs.sh polish",
+   "value": "+0.15 %, flat -0.79 %, 1 of 6 cells worse"
+  },
+  {
+   "claim": "D8.md's carried card_headline reading still holds at the baseline",
+   "command": "bash dev/audit/rounds/round13/D6/s7/past_runs.sh d8 [--perturb]",
+   "value": "1 block and 1 interloper; 0 and 0 with the id added"
+  },
+  {
+   "claim": "the plan's ten decidable statements about the HACS README view hold on the published packages; the table renderer of its own is in home-assistant-frontend 20260128.6 and not in the copy inside hacs-frontend 20250128065759, and a bare '#a' src is kept as well",
+   "command": "node dev/audit/rounds/round13/D6/s7/hacs_pipeline.mjs",
+   "value": "contradicted=0 of 10"
+  },
+  {
+   "claim": "four statements of D1.md, D9-criteria.md, D10.md and D11.md about Home Assistant and Scorecard hold",
+   "command": "python3 dev/audit/rounds/round13/D6/s7/package_facts.py DIR",
+   "value": "contradicted=0 of 5 (the fifth is part of a plan sentence)"
+  },
+  {
+   "claim": "D3.md's 'flat_prices may drift' holds: env_drift.py:_may_drift lists it at the baseline",
+   "command": "PYTHONPATH=tests/hastub:tests, tests/env_drift.py:_may_drift('.')",
+   "value": "22 names, flat_prices among them"
   }
  ],
  "harnesses": [
@@ -4437,7 +4519,13 @@
   "dev/audit/rounds/round13/D6/s7/link_heads.py",
   "dev/audit/rounds/round13/D6/s7/ha_wheel_frame.py",
   "dev/audit/rounds/round13/D6/s7/past_record.sh",
-  "dev/audit/rounds/round13/D6/s7/past_rows.py"
+  "dev/audit/rounds/round13/D6/s7/past_rows.py",
+  "dev/audit/rounds/round13/D6/s7/past_runs.sh",
+  "dev/audit/rounds/round13/D6/s7/pin_mutants.py",
+  "dev/audit/rounds/round13/D6/s7/package_facts.py",
+  "dev/audit/rounds/round13/D6/s7/hacs_pipeline.mjs",
+  "dev/audit/rounds/round13/D6/s7/cop_slopes.py",
+  "dev/audit/rounds/round13/D6/s7/replay_bundle.py"
  ],
  "leads": [
   {
@@ -4445,6 +4533,12 @@
    "file": "tools/audit/enumerate.py",
    "symbol": "parse",
    "what": "a .py file that is not UTF-8 (here an untracked macOS ._*.py file in the seat export) ends the enumerator in a UnicodeDecodeError traceback; the comment on that line says only a missing source is refused"
+  },
+  {
+   "owner_seat": "unknown",
+   "file": "tools/replay/debug_replay.py",
+   "symbol": "enable_store_loads",
+   "what": "its async_create_task double returns None, so any seat or person replaying a bundle with stores gets a traceback at entry_tasks.py:55; no check runs --bundle (D6-s7-15)"
   }
  ]
 }

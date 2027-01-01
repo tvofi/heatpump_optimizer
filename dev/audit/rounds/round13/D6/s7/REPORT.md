@@ -8,7 +8,9 @@ Each unit was read and classed as a claim or as no claim. Each claim got a list 
 
 Rules of judgement: a record of the plan is read at its own commit; a status word ("in review", "unstamped", "next"), an open row and a standing section are read at the baseline. A claim supported only by the message of its own merge commit is unverifiable, not true.
 
-Result: 2094 true, 92 false, 103 stale, 764 unverifiable, 874 without a claim.
+Part 2 (second session) took the 764 claims part 1 left open. It ran past commits' own suites and instruments (`past_runs.sh`, `pin_mutants.py`; readings in `PAST_RUNS.tsv`), read published packages (`package_facts.py`, `hacs_pipeline.mjs`; readings in `PACKAGE_RUNS.tsv`) and drove the D15 brief's commands (`replay_bundle.py`). The rows cite those readings. A sentence is true only when its whole statement was decided.
+
+Result: 2123 true, 98 false, 104 stale, 728 unverifiable, 874 without a claim.
 
 ## Findings
 
@@ -123,9 +125,9 @@ Severity low, hygiene, class I5. Value: 1; with one sentence taken out: 0.
 
 - L3 (false): Over SHARD_SIZE (15) findings a dimension gets several verifiers, split by finder seat: .claude/workflows/audit-verify.js:75, shardsFor :160, 'verifiers split by finder seat'
 
-### D6-s7-14 plan-2026-09-open-issues.md: 139 sentences the tree or its history contradicts, 21 on record at most
+### D6-s7-14 plan-2026-09-open-issues.md: 144 sentences the tree or its history contradicts, 21 on record at most
 
-Severity low, hygiene, class I5. Value: 139; with one sentence taken out: 138.
+Severity low, hygiene, class I5. Value: 144; with one sentence taken out: 143.
 
 `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo "$REPO" --file dev/programme/plan-2026-09-open-issues.md`
 
@@ -268,6 +270,19 @@ Severity low, hygiene, class I5. Value: 139; with one sentence taken out: 138.
 - L2213 (stale): the Delivery-status table is frozen (plan:157) and the wave record goes on #3394, not #201 (.claude/workflows/web-stamp.js:168)
 - L2215 (stale): volatile state, including running seats and next action, goes on #3394 (dev/governance/rules/writing-for-agents.md 'Volatile state goes on #3394')
 - L2232 (false): lanes B-F had a roster when this was written and have one now: dev/archive/rosters/wave-ux-groups.json lists B1..F2 (added ac84d86c26, before f0042ad183)
+- L598 (false): they do not predate the wave rows: the plan's wave table came with #375 on 2026-09-03 and wave 1a's record with #380; #391, #392 and #393 merged later on 2026-09-04
+- L633 (false): records already covered four of the ten: on the tree before #612 the record check names six merges without a disposition (#601, #604, #607, #608, #610, #611), and #602, #603, #605 and #606 were already in the plan or the handover
+- L966 (false): 6 of 18 and 0.486 to 1.329 reproduce, but (0.24, 0.24) to (23.0, 2.0) is the range of the harness's three houses: the shipped presets' derive() also gives (26.5, 2.0), masonry of before 1960 on a heated basement at 200 m2
+- L1228 (false): the two ratio figures are those of 70 C water alone, not of 'any ratio': at the commit that wrote them (f7b58811cf) the 55 C ratio gives -0.01039/K and -0.03810/K, the 45 C one -0.00635/K and -0.02667/K
+- L2006 (stale): the cited branch claude/dazzling-gauss-7l3u2b is no longer on origin and 30c57744a is no object of the repository, so the citation cannot be followed
+
+### D6-s7-15 D15.md's timeline replay cannot run: debug_replay.py --bundle crashes on every bundle with stores
+
+Severity low, bug, class new. Value: 3 of 5 commands; with `--fix`: 0.
+
+`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/replay_bundle.py`
+
+D15.md step 5 (L25) and step 8 (L28) prescribe debug_replay.py over a bundle, and all three of those forms end in a traceback on the synthetic bundle the brief names as its null control. tools/replay/debug_replay.py:enable_store_loads swaps in an async_create_task that returns None after asyncio.run(coro); custom_components/heatpump_optimizer/entry_tasks.py:55 then calls add_done_callback on that None. tests/harness.py's own double returns an EndedTask. Every debugger bundle carries stores, so the swap is always on with --bundle; only a fixture without stores replays. Resembles D6-s7-07 (D15.md, one claim, whose sentence was not named to this seat), which may be one of the two sentences.
 
 ## Non-findings
 
@@ -287,7 +302,17 @@ Severity low, hygiene, class I5. Value: 139; with one sentence taken out: 138.
 - every link of these files to this repository's own GitHub pages and to slsa.dev answers: links=448 not_ok=0 (`python3 dev/audit/rounds/round13/D6/s7/link_heads.py dev/audit/rounds/round13/D6/s7/LINKS.tsv <urls.json>`)
 - enumerate.py d16-writes does not crash on the repository: the crash seen in this box's export comes from untracked macOS ._*.py files: 1022 lines, exit 0 (`python3 -I tools/audit/enumerate.py d16-writes --cells, on a copy without ._* files`)
 - the plan row that the frame guard of an entry-less DataUpdateCoordinator dates from Home Assistant 2025.5 is wrong; it first appears in 2025.8.0: 2025.5.0=0 2025.7.4=0 2025.8.0=1 (`python3 dev/audit/rounds/round13/D6/s7/ha_wheel_frame.py`)
-- no contradicted sentence in: D10.md, D14.md, D15.md, D17.md, D2.md, DX0.md, D10-criteria.md, D4-criteria.md, D5-criteria.md, architect-planner.md, design-review.md, evaluator.md, judge.md, plan-review.md, root-cause.md, standing-roster.md, standing-tick.md: contradicted=0 for each (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo "$REPO"`)
+- no contradicted sentence in: D10.md, D14.md, D17.md, D2.md, DX0.md, D10-criteria.md, D4-criteria.md, D5-criteria.md, architect-planner.md, design-review.md, evaluator.md, judge.md, plan-review.md, root-cause.md, standing-roster.md, standing-tick.md: contradicted=0 for each (`PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s7/claimcheck.py --repo "$REPO"`)
+
+- the plan record states the figures its old commits still give: 13 and 11 matrix rows, the record check, the #606 brief repair, 1105 to 1112 entity checks: 13/0 and 11/2; rc 0/0 and 1/1; 1 and 0 errors; 1105 and 1112 (`bash dev/audit/rounds/round13/D6/s7/past_runs.sh matrix|record|brief|entities, each but the last also with --perturb`)
+- the plan's coverage figures for coordinator.py at #788 and config_flow.py at #543 hold, and the leave-one-out at 8e99ad1: 83.32 to 85.35 %, 75 newly covered, 0 newly missed; 96.13 to 99.26 %; 90.42 against 90.41 or 90.42 % (`bash dev/audit/rounds/round13/D6/s7/past_runs.sh coverage <sha>`)
+- the null control of #659, the #546 schema refusal and the #843 chip contrast hold: 12 held across 5 shapes at rc 0; outdoor refused at v6.3.16 and accepted at 137b6d5; 16.10:1 and 13.03:1 (`bash dev/audit/rounds/round13/D6/s7/past_runs.sh matrix659|tidy; contrast from the card source`)
+- all 21 config_flow.py statements #543 covered are pinned one by one: killed=21 of 21; 0 of 21 with no mutation (`python3 dev/audit/rounds/round13/D6/s7/pin_mutants.py`)
+- D0.md's winner-only polish figures hold at the merge of #2612: +0.15 %, flat -0.79 %, 1 of 6 cells worse (`bash dev/audit/rounds/round13/D6/s7/past_runs.sh polish`)
+- D8.md's carried card_headline reading still holds at the baseline: 1 block and 1 interloper; 0 and 0 with the id added (`bash dev/audit/rounds/round13/D6/s7/past_runs.sh d8 [--perturb]`)
+- the plan's ten decidable statements about the HACS README view hold on the published packages; the table renderer of its own is in home-assistant-frontend 20260128.6 and not in the copy inside hacs-frontend 20250128065759, and a bare '#a' src is kept as well: contradicted=0 of 10 (`node dev/audit/rounds/round13/D6/s7/hacs_pipeline.mjs`)
+- four statements of D1.md, D9-criteria.md, D10.md and D11.md about Home Assistant and Scorecard hold: contradicted=0 of 5 (the fifth is part of a plan sentence) (`python3 dev/audit/rounds/round13/D6/s7/package_facts.py DIR`)
+- D3.md's 'flat_prices may drift' holds: env_drift.py:_may_drift lists it at the baseline: 22 names, flat_prices among them (`PYTHONPATH=tests/hastub:tests, tests/env_drift.py:_may_drift('.')`)
 
 ### Sentences behind the known open entries
 
@@ -334,19 +359,25 @@ Severity low, hygiene, class I5. Value: 139; with one sentence taken out: 138.
 - `past_record.sh`, `past_rows.py`: called by checks that replay a past commit.
 - `link_heads.py`: the link check.
 - `ha_wheel_frame.py`: reads three Home Assistant wheels from PyPI.
+- `past_runs.sh`, `pin_mutants.py`: figures of past commits, re-run there.
+- `package_facts.py`, `hacs_pipeline.mjs`: statements about Home Assistant, Scorecard and the HACS README view, on the published packages.
+- `cop_slopes.py`: the log-slopes of the COP law; `COP_RUN.txt` is its output at f7b58811cf.
+- `replay_bundle.py`: the D15 brief's commands on the synthetic bundle.
 
 ## Not finished
 
-- 764 claims have no deciding source in the tree or the git history: GitHub comments, runs and issue state, session events, outside products, or a merge commit's own message as the only record. Obstacle tried: a second pass searched the tree and the content of the named commits for each of them; what is left needs GitHub comments, reviews, runs or issue state, which COMMON.md bars D6 from reading, or records nobody kept. Each has its reason in LEDGER.tsv.
-- host blocked (developers.home-assistant.io, img.shields.io): the HEAD check of each external link to these hosts. The orchestrator's note of 19:35Z reports that every link of the tree to them answers 200.
+- 728 claims stay undecided: no deciding source in the tree or the git history: GitHub comments, runs and issue state, session events, outside products, or a merge commit's own message as the only record. Obstacle tried: a second and a third pass searched the tree and the content of the named commits for each of them; what is left needs GitHub comments, reviews, runs or issue state, which COMMON.md bars D6 from reading, or records nobody kept. Each has its reason in LEDGER.tsv. The third pass also ran old commits and read published packages.
+- host blocked (developers.home-assistant.io, img.shields.io): the HEAD check of each external link to these hosts. The orchestrator's note of 19:35Z reports that every link of the tree to them answers 200. developers.home-assistant.io, docs.github.com, genai.owasp.org and community.home-assistant.io are refused by this box's network.
 - https://github.com/ossf/scorecard (D11.md) was not requested: this session may read no GitHub repository but tvofi/heatpump_optimizer.
-- Known open D6-s7-07 (D15.md, one claim), and part of D6-s7-10, -12, -18, -01 and -25, were not found again: fewer contradicted sentences were found in those files than are on record, so the true rows of these files may hold misses.
+- Part of the known open D6-s7-10, -12, -18, -01 and -25 was not found again: fewer contradicted sentences were found in those files than are on record, so the true rows of these files may hold misses. Whether D6-s7-07 is one of the two D15.md sentences of D6-s7-15 cannot be told from its title.
 - Most true rows rest on a pattern match of the deciding file, flag, step or commit, not on running the behaviour the sentence describes.
+- Runs of old commits used Python 3.14.7, numpy 2.5.5 and scipy 1.18.1 on this box, not the toolchain of their day; where a figure came out near but not equal (89.7 % coverage at 8e99ad1, 427 and 743 typing errors) the claim stays undecided.
 
 ## Leads
 
 - tools/audit/enumerate.py:parse: a .py file that is not UTF-8 (here an untracked macOS ._*.py file in the seat export) ends the enumerator in a UnicodeDecodeError traceback; the comment on that line says only a missing source is refused
+- tools/replay/debug_replay.py:enable_store_loads: its async_create_task double returns None, so any seat or person replaying a bundle with stores gets a traceback at entry_tasks.py:55; no check runs --bundle (D6-s7-15)
 
 ## Exposure
 
-The task named the open findings of dimension D6 by title. The plan record quotes earlier findings and dispositions; commit messages and, at past commits, docs/audit-2026-09.md and tools/audit/round4/ledger/findings-index.tsv were read to decide the sentences that cite them. No GitHub API was read; 447 GitHub pages got a HEAD request.
+The task named the open findings of dimension D6 by title. The plan record quotes earlier findings and dispositions; commit messages and, at past commits, docs/audit-2026-09.md and tools/audit/round4/ledger/findings-index.tsv were read to decide the sentences that cite them. No GitHub API was read; 447 GitHub pages got a HEAD request. Part 2 also ran two earlier-round finder harnesses that the briefs or the plan name (round 4 D7 sysid_plant_r4.py, round 5 D8 naming_splits.py) and read the head and the unit key of round 4 D12 units.py; no earlier report was read. git ls-remote of origin was read for two cited refs.

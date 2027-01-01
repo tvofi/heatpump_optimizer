@@ -9,6 +9,8 @@ FALSE dev/governance/dimensions/D13.md#c24ee9479c L44: histogram keys do not res
 FALSE dev/governance/dimensions/D13.md#adb407b6f2 L49: proposal-triage.md does not exempt them from being priced against gain: they are exempt from the 20% bar only (dev/governance/roles/proposal-triage.md:28-29), so the benefit-outweighs-cost bar still applies
 FALSE dev/governance/dimensions/D13.md#22b7a16c02 L55: excluding a job does not move the rate by that job's count: a merge stays failed while any other check-run name is red, and one whose only red is excluded without a green gate leaves the denominator (dev/audit/rounds/round4/D11/dora_keys.py failing/kept/judged)
 FALSE dev/governance/dimensions/D13.md#6425706e72 L75: d11lib.py does not decode concatenated page objects one by one: it passes --paginate --slurp and parses one array once, then joins check_runs (tools/audit/round4/D11/d11lib.py api() and check_runs :203-206)
+FALSE dev/governance/dimensions/D15.md#9e24365a4c L25: debug_replay.py --bundle ends in a traceback on every bundle that carries stores, the synthetic one included: its enable_store_loads returns None where entry_tasks.py:55 adds a callback to the task
+FALSE dev/governance/dimensions/D15.md#c3ce2d93ea L28: debug_replay.py --bundle ends in a traceback on every bundle that carries stores, the synthetic one included: its enable_store_loads returns None where entry_tasks.py:55 adds a callback to the task; with --start/--end too
 FALSE dev/governance/dimensions/D16.md#de6709ae03 L46: not every `services.async_call` is listed: READ_ONLY_DOMAINS (weather) calls are excluded (tools/audit/enumerate.py:73,149), e.g. coordinator.py:4574
 FALSE dev/governance/dimensions/D3.md#8415baea71 L25: a finder's output has no `prescreened` list: the return schema's fields are findings, non_findings, harnesses, leads etc. (dev/audit/config/finding.schema.json; .claude/workflows/audit-find.js FINDING_REPORT); only the quiet-window prompt uses the word (audit-find.js:767)
 FALSE dev/governance/dimensions/D4.md#aaf1311257 L12: the round driver's BASELINE.md says nothing about the browser lane's lock: Prepare records only paths, python, node and the Chromium path (.claude/workflows/audit-find.js:493) and calls prepare_baseline.sh --strip, which exits before writing its BASELINE.md (tools/audit/prepare_baseline.sh:238-243); only the non-driver full mode writes the lock recipe (:410-413)
@@ -102,12 +104,14 @@ STALE dev/programme/plan-2026-09-open-issues.md#2a76d72ca4 L538: #732 merged (83
 STALE dev/programme/plan-2026-09-open-issues.md#a3373c4acf L544: docs/HANDOVER.md is gone (now dev/programme/HANDOVER.md) and its traps are unnumbered bullets (line 315 on), so there is no 16-18 renumbering to fix
 STALE dev/programme/plan-2026-09-open-issues.md#308099e2f1 L544: HANDOVER.md is no longer policy: CLAUDE.md excludes dev/programme/HANDOVER.md from the policy set
 FALSE dev/programme/plan-2026-09-open-issues.md#7834af9519 L590: a blocked tag push is not one of stamp.py's refusals: it is reported and returns exit 3, distinct from a refusal, with nothing rolled back (tools/release/stamp.py:3225-3238; a2c4982 message)
+FALSE dev/programme/plan-2026-09-open-issues.md#0c3070999b L598: they do not predate the wave rows: the plan's wave table came with #375 on 2026-09-03 and wave 1a's record with #380; #391, #392 and #393 merged later on 2026-09-04
 FALSE dev/programme/plan-2026-09-open-issues.md#8af474724c L599: the list is not complete: record PRs merged before it was written are missing, e.g. #413, #434, #442, #446, #450, #452, #459, #508 (git log: 00d8079, bd4bb99, 24c5f07, e744792, 6cc3318, cd4c5a5, a5797eb, e46fb15)
 FALSE dev/programme/plan-2026-09-open-issues.md#5237b5773f L600: at the merged head the count re-derives to 70 entities (57 sensors), not 69 (f0042ad message; README.md at f0042ad line 337 'All 70 entities')
 FALSE dev/programme/plan-2026-09-open-issues.md#6db54add4b L626: preflight's 0 of 3 is not because the figures are spelled as words: HANDOVER at 3b5a318 trap 12 says rewriting all three with digits leaves them just as clean
 FALSE dev/programme/plan-2026-09-open-issues.md#25e10a3010 L627: a killed run does not report success: held-open stdin blocks and reports 143 when killed; it is empty stdin that prints clean and exits 0 (5a7c9e6 message and orchestrator.md diff)
 FALSE dev/programme/plan-2026-09-open-issues.md#2301b2fe09 L632: the rosters used four stage values (done, in-review, pending, blocked), not six, and a pending/blocked group was not skipped: it fell to the fresh-fixer branch (web-fix-wave.js at 6438406~1 lines 271-292; 6438406 message)
 FALSE dev/programme/plan-2026-09-open-issues.md#8689e5a73a L632: there is no `STAGES` definition: the symbols are STAGE_ALIASES and KNOWN_STAGES (web-fix-wave.js at 6438406 lines 163-164)
+FALSE dev/programme/plan-2026-09-open-issues.md#b14c824659 L633: records already covered four of the ten: on the tree before #612 the record check names six merges without a disposition (#601, #604, #607, #608, #610, #611), and #602, #603, #605 and #606 were already in the plan or the handover
 FALSE dev/programme/plan-2026-09-open-issues.md#6a07b5af29 L641: _async_save is a prefix of twelve method names at 6b71e85^1 (eleven in coordinator.py, one in config_flow.py), not five; the rest holds
 FALSE dev/programme/plan-2026-09-open-issues.md#d9dee94407 L666: Only two of the three sites say why in place (__init__.py cancel callback, frontend.py getattr); b8de27d adds no comment at the services.py parsed-expiry local
 FALSE dev/programme/plan-2026-09-open-issues.md#7a9795fe22 L716: nightly-ha and slow run on workflow_dispatch as well as schedule (tests.yml nightly-ha/slow `if:` at 4e287241c8)
@@ -134,6 +138,7 @@ FALSE dev/programme/plan-2026-09-open-issues.md#4b745fa958 L851: #858 also chang
 FALSE dev/programme/plan-2026-09-open-issues.md#070eec0375 L856: the roster change at #757 is one line (git diff 5eb606c9b0^1 5eb606c9b0 -- .claude/workflows/wave-3l-groups.json: the note only), as the same row says later ('one changed line in the roster')
 FALSE dev/programme/plan-2026-09-open-issues.md#73f45fc12f L939: not every row is `reported`: at ea0e045 tools/audit/round4/ledger/findings-index.tsv gives D9-06 status 'quiet-confirmed' (D11-06/07 'reported (provisional)', the D3 rows 'survivor')
 FALSE dev/programme/plan-2026-09-open-issues.md#5e7caf7c71 L949: delivery-status.json as #972 committed it (f593eee) holds 15 rowed / 0 pending / 0 overdue, not 14 (docs/delivery-status.json at f593eee, counts.rowed = 15)
+FALSE dev/programme/plan-2026-09-open-issues.md#10718dc0ad L966: 6 of 18 and 0.486 to 1.329 reproduce, but (0.24, 0.24) to (23.0, 2.0) is the range of the harness's three houses: the shipped presets' derive() also gives (26.5, 2.0), masonry of before 1960 on a heated basement at 200 m2
 FALSE dev/programme/plan-2026-09-open-issues.md#3b1452cc60 L997: the guard is not in Home Assistant 2025.5.0 or 2025.7.4 and first appears in 2025.8.0 (helpers/update_coordinator.py of the released wheels; probe ha_wheel_frame.py); the merged check says 2025.8 too
 FALSE dev/programme/plan-2026-09-open-issues.md#b039b2f505 L997: the guard is not in Home Assistant 2025.5.0 or 2025.7.4 and first appears in 2025.8.0 (helpers/update_coordinator.py of the released wheels; probe ha_wheel_frame.py); the merged check says 2025.8 too
 FALSE dev/programme/plan-2026-09-open-issues.md#7e0c011d3b L1000: the +4 feature checks are #1013's (b2478d4, tests/features.py), not #1010's: 2e9a4d8 does not touch tests/features.py (#1010 supplies the +2 entities checks)
@@ -151,6 +156,7 @@ STALE dev/programme/plan-2026-09-open-issues.md#cd3a3f83b0 L1124: rule 3 is now 
 STALE dev/programme/plan-2026-09-open-issues.md#d81b455f7a L1132: C4 has landed (#633): the contrast witness already covers dark theme and graphics, so it no longer 'fails immediately' (tests/card_browser.mjs:103,494)
 FALSE dev/programme/plan-2026-09-open-issues.md#c505724c99 L1147: #385 (W1-G10) closed #247 #248 #249 #250 #252, not #251; #251 belongs to #402 (commit 48f4263 subject; wave-1b-groups.json)
 FALSE dev/programme/plan-2026-09-open-issues.md#41b3f1ec4d L1149: #433 was not a record PR: it is the W1-G16 fixer PR (Tidy up button, merge ac35bf8); 3bcea26 is a direct commit 'Record W1-G16 merge (PR #433, ac35bf8)'
+FALSE dev/programme/plan-2026-09-open-issues.md#635c1f2db7 L1228: the two ratio figures are those of 70 C water alone, not of 'any ratio': at the commit that wrote them (f7b58811cf) the 55 C ratio gives -0.01039/K and -0.03810/K, the 45 C one -0.00635/K and -0.02667/K
 FALSE dev/programme/plan-2026-09-open-issues.md#0a161661b6 L1256: at 8e99ad1e files on main did name the SHAs: .claude/workflows/web-triage.js:144 names 757e164 and docs/audit-2026-09.md:428,433 name c398fc8
 STALE dev/programme/plan-2026-09-open-issues.md#5b8b890703 L1320: section 5 of delivery-status-tracking.md no longer states any seat grep/re-check (dev/governance/rules/delivery-status-tracking.md, item 5)
 STALE dev/programme/plan-2026-09-open-issues.md#5a33fca3e1 L1359: dev/programme/HANDOVER.md no longer has an "Owed from #1116" entry
@@ -165,6 +171,7 @@ STALE dev/programme/plan-2026-09-open-issues.md#312d641a87 L1617: tests/entities
 STALE dev/programme/plan-2026-09-open-issues.md#d676f3a096 L1627: the HANDOVER cap deadlock was closed by #660 (graduation rule; plan Standing rules "CLOSED by #660"), so it is no longer true that the file can take nothing new
 STALE dev/programme/plan-2026-09-open-issues.md#1b34b93f45 L1627: Standing rules marks that constraint "CLOSED by #660", not owed work
 STALE dev/programme/plan-2026-09-open-issues.md#9f4f47fb38 L1851: HANDOVER has no line cap since 2026-09-16 (tools/policy/policy_lint.mjs:498-501) and #660 landed the graduation rule (dev/programme/HANDOVER.md:317), so it can accept new facts
+STALE dev/programme/plan-2026-09-open-issues.md#fed4cc1dd5 L2006: the cited branch claude/dazzling-gauss-7l3u2b is no longer on origin and 30c57744a is no object of the repository, so the citation cannot be followed
 STALE dev/programme/plan-2026-09-open-issues.md#8ee9511ff8 L2024: the section is not unchanged from the protocol: it says 'Part of #201' and '#201' records where the protocol uses #3394 (.claude/workflows/web-fix-wave.js:419, dev/governance/rules/delivery-status-tracking.md:13)
 STALE dev/programme/plan-2026-09-open-issues.md#7ed7d6f6f5 L2027: HANDOVER has no cap since 2026-09-16 (tools/policy/policy_lint.mjs:498-501; no row in policy_budgets.json)
 STALE dev/programme/plan-2026-09-open-issues.md#c897015854 L2040: the living handover has no cap since 2026-09-16 (tools/policy/policy_lint.mjs:498-501), so nothing stops it taking new facts
@@ -200,7 +207,7 @@ RESULT contradicted[dev/governance/dimensions/D11.md]=1 units
 RESULT contradicted[dev/governance/dimensions/D12.md]=2 units
 RESULT contradicted[dev/governance/dimensions/D13.md]=5 units
 RESULT contradicted[dev/governance/dimensions/D14.md]=0 units
-RESULT contradicted[dev/governance/dimensions/D15.md]=0 units
+RESULT contradicted[dev/governance/dimensions/D15.md]=2 units
 RESULT contradicted[dev/governance/dimensions/D16.md]=1 units
 RESULT contradicted[dev/governance/dimensions/D17.md]=0 units
 RESULT contradicted[dev/governance/dimensions/D2.md]=0 units
@@ -234,15 +241,15 @@ RESULT contradicted[dev/governance/roles/standing-roster.md]=0 units
 RESULT contradicted[dev/governance/roles/standing-tick.md]=0 units
 RESULT contradicted[dev/governance/roles/standing.md]=1 units
 RESULT contradicted[dev/governance/roles/verifier.md]=1 units
-RESULT contradicted[dev/programme/plan-2026-09-open-issues.md]=139 units
+RESULT contradicted[dev/programme/plan-2026-09-open-issues.md]=144 units
 RESULT contradicted[docs/CONTRIBUTING.md]=4 units
 RESULT claims=3053 units
-RESULT true=2094 units
-RESULT false=92 units
-RESULT stale=103 units
-RESULT unverifiable=764 units
+RESULT true=2123 units
+RESULT false=98 units
+RESULT stale=104 units
+RESULT unverifiable=728 units
 RESULT check_errors=0 units
 RESULT mismatches=0 units
-RESULT thread_factor=10.58
-RESULT load1=2.49
+RESULT thread_factor=10.31
+RESULT load1=3.18
 RESULT swapins=0
