@@ -2249,7 +2249,7 @@ STUB
     HPO_SEATS_PY=$(seat_name_fake $g "$t"); export HPO_SEATS_PY
     git -C "$t/nm" checkout -q -B side HEAD && git -C "$t/nm" commit -q --allow-empty -m side && git -C "$t/nm" checkout -q main \
       && mkdir -p "$t/nm/tests" "$t/nm/tools/merge" && : > "$t/nm/tests/env_drift.py" && : > "$t/nm/tools/merge/ledger_merge.py"
-    ( . "$seat/pr_args.sh"; merge_main_with_drivers "$t/nm" side --no-ff -q ) > "$t/out" 2>&1 \
+    ( unset GIT_AUTHOR_NAME GIT_COMMITTER_NAME; . "$seat/pr_args.sh"; merge_main_with_drivers "$t/nm" side --no-ff -q ) > "$t/out" 2>&1 \
       && [ "$(git -C "$t/nm" log -1 --format='%an|%cn|%s')" = "tvofi|tvofi|Merge branch 'side'" ] && [ "$(grep -c '^seat name: .* plain name tvofi' "$t/out")" = 1 ]
     ck "merge_main_with_drivers: with a seats.py that is $g the merge is made as tvofi, and one line says so" $?
     # The head update_pr.sh starts from lacks the code head, whatever an arm above pushed: its stub pushes nothing.
