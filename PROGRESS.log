@@ -1,3 +1,4 @@
 1798827318 INIT r12-fix-r13-ha-rules
 1798827734 HB waits for done-dc
 1798828007 HB waits for done-dc
+1798828216 CKPT failing tests then fix committed and pushed snapshot 5e5436bd332e
