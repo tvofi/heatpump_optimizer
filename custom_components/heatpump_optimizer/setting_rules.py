@@ -43,7 +43,7 @@ def _vat_is_a_rate(config: EntryConfig) -> bool:
 
 def _vat_cuts_prices(config: EntryConfig) -> bool:
     """Only a price entity's rows are multiplied, and an unreadable or zero multiplier reads as the default."""
-    return config.price_vat < PRICE_VAT_LOWEST and (
+    return config.price_vat == c.finite_float(config.get(c.CONF_PRICE_VAT, c.DEFAULT_PRICE_VAT)) and (
         config.get(c.CONF_PRICE_SOURCE, c.DEFAULT_PRICE_SOURCE) == c.PRICE_SOURCE_ENTITY)
 
 
