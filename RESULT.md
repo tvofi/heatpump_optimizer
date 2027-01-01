@@ -1,4 +1,4 @@
-INCOMPLETE (9 of 12)
+INCOMPLETE (10 of 12)
 
 Rows are in rows.jsonl, as perturb.py printed them. Load is /proc/loadavg (1, 5, 15 min) at start and end of each cell.
 
@@ -10,6 +10,7 @@ Rows are in rows.jsonl, as perturb.py printed them. Load is /proc/loadavg (1, 5,
 | tools/pr/prepr.sh:822:4 | red | 1 | 651.5 | start 2027-01-01T10:50:35Z load 4.82 2.37 1.48 | end 2027-01-01T11:01:46Z load 2.89 4.92 3.54 exit 0 |
 | tools/pr/prepr.sh:965:38 | red | 1 | 3463.9 | start 2027-01-01T10:50:35Z load 4.82 2.37 1.48 | end 2027-01-01T11:48:39Z load 4.22 4.23 4.39 exit 0 |
 | tools/pr/prepr.sh:1242:22 | red | 1 | 3528.7 | start 2027-01-01T11:01:50Z load 2.98 4.90 3.55 | end 2027-01-01T12:00:59Z load 2.93 3.90 4.25 exit 0 |
+| tools/pr/prepr.sh:1389:4 | red | 1 | 3508.1 | start 2027-01-01T11:48:43Z load 4.20 4.22 4.39 | end 2027-01-01T12:47:31Z load 3.63 3.41 3.49 exit 0 |
 | tools/pr/prepr.sh:1451:2 | red | 1 | 664.8 | start 2027-01-01T11:49:24Z load 5.31 4.48 4.46 | end 2027-01-01T12:00:49Z load 2.83 3.91 4.26 exit 0 |
 | tools/pr/prepr.sh:1749:112 | red | 1 | 346.3 | start 2027-01-01T11:49:28Z load 5.21 4.47 4.46 | end 2027-01-01T11:55:36Z load 4.87 4.08 4.27 exit 0 |
 | tools/pr/prepr.sh:1884:2 | red | 1 | 654.4 | start 2027-01-01T11:55:40Z load 5.20 4.16 4.30 | end 2027-01-01T12:06:54Z load 4.24 4.00 4.23 exit 0 |
