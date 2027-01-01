@@ -6,3 +6,4 @@
 1798836132 CKPT all findings coded, harnesses flat at head; browser lane extended snapshot 897d34c95645
 1798836425 CKPT card suite and browser lane running on the full diff snapshot e27746156d06
 1798836613 HB alive
+1798836965 HB waits for done-c5
