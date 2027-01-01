@@ -1,7 +1,10 @@
 {
   "job_id": "r13-find-D3-s3-neon-resume2",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2027-01-01T02:22:21Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/probe/r13-find-D3-s3-neon"
+  ],
+  "updated_at": "2027-01-01T03:25:25Z",
+  "note": "commit 25e134b43c81d0bea1b59e9a59cc151af8708fd5 atop 5fb24fc0f2; D3-s3 M2+M3+M4 universe=5813, examined=2581 unique sites (killed=507, survived=1705, needs_subprocess=221, no_live_fn=75, timeout_only=64, not_hit=7, null_failed=2), not_reached=2957+194 triaged/debt; preserved D3-s3-71..75; role_pack.py render finder rc=0 ''; d3_s4_fork_verify.py --script tests/wood_advisor.py rc=0 'RESULT swapins=0 count'; run_all_fork_verify.sh rc=-1 (10m timeout) '2,581 unique sites recorded'; NOT RUN: tests/stress.py, tests/edge.py, tests/backtest.py, GATE_SCOPE=full GOLDEN_MODE=drift, remaining 2957 killed_by + 194 triaged/debt sites"
 }
