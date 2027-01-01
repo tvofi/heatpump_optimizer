@@ -38,3 +38,4 @@
 1798773139 HB REPLY D6-s5 part 2: part 1 left 288 of 4225 claims undecided; working on them. Question: may I read from origin by git only (no gh, no issue/PR text) the exact refs the documents name: the 11 r13 branches of HANDOVER.md 480-490, SHA 757e164 / tag audit-round2-evidence, study/archscore/judge 624787ea? COMMON.md bars D6 from reading GitHub, so until you answer they stay unverifiable.
 1798773302 HB load 0.29
 1798773604 HB alive
+1798773605 HB load 3.28; hubnofilter running 0m lines=1 last=RESULT shipped {"arm": "shipped", "cpu": 26.3, "load1": 3.26953125, "reading": {; selftests running 1m lines=26 last=tools/audit/seat/carry_fold.py 0 0.2s offline_spy: tools/audit/seat/carry_fold.p
