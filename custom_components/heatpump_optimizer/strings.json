@@ -617,6 +617,9 @@
     "manual_plan_no_hot_water": {
       "message": "No hot water is configured for {entry_ids}: there is no tank to run the slots on"
     },
+    "target_temperature_not_finite": {
+      "message": "The target temperature is not a finite number"
+    },
     "away_invalid_return_time": {
       "message": "Invalid return_time \"{return_time}\": not a date and time"
     },

@@ -12097,6 +12097,58 @@ async def wizard_pages_keep_held_answers():
           len(freq) == 5 and freq == list(range(freq[0], freq[0] + 5)), str([r.key for r in rows]))
 
 
+async def _to_hot_water_step(tank_sensor):
+    """A real setup walk to the Hot water page, each page before it submitted
+    as shown; ``tank_sensor`` picks a tank thermometer on the sensors page."""
+    flow = fresh_flow()
+    picked = {const.CONF_DHW_TEMP_ENTITY: "sensor.tank"} if tank_sensor else {}
+    await submit_first_screen(flow, FIRST_SCREEN, {**USER_SENSORS, **picked})
+    result = await flow.async_step_temperature(None)
+    for _ in range(8):
+        if result.get("type") == "menu":
+            result = await flow.async_step_thermal(None)
+        elif result.get("step_id") != "dhw":
+            result = await submit(flow, result["step_id"], _shown_values(result))
+    return flow, result
+
+
+async def hot_water_step_suggests_what_the_model_runs():
+    """The wizard's Hot water page suggests hot water on where the answers held
+    already plan it (a tank sensor), so an untouched submit keeps it; the
+    page's own defaulted fields still switch nothing on (R9 D12-s3-01)."""
+    R.section("config: the hot water page suggests what the answers held already plan")
+    from heatpump_optimizer.thermal_model import ThermalParameters
+
+    key = const.CONF_DHW_ENABLED
+    real = install_session(config_flow, FakeSession([TIBBER_VIEWER_OK]))
+    try:
+        for label, sensor, typed, want in (
+            ("tank sensor, untouched", True, {}, True),
+            ("no sensor, untouched", False, {}, False),
+            ("tank sensor, unticked", True, {key: False}, False),
+        ):
+            flow, page = await _to_hot_water_step(sensor)
+            await submit(flow, "dhw", {**_shown_values(page), **typed})
+            got = (flow._data.get(key), ThermalParameters.from_config(flow._data).dhw_enabled)
+            check("dhw", "happy", f"{label}: stored and planned hot water is {want}",
+                  page.get("step_id") == "dhw" and got == (want, want), f"{page.get('step_id')} {got}")
+
+        flow, _page = await _to_hot_water_step(True)
+        flow._data[key] = False
+        again = await flow.async_step_dhw(None)
+        check("dhw", "happy", "a stored no beside a tank sensor is suggested back",
+              schema_default(again, key) is False, str(schema_default(again, key)))
+
+        for sensor, typed in ((True, False), (False, True)):
+            flow, page = await _to_hot_water_step(sensor)
+            refused = await submit(flow, "dhw", {**_shown_values(page), key: typed, const.CONF_DHW_WINDOWS: "nonsense"})
+            check("dhw", "error", f"a refused hot water page keeps the typed {typed}",
+                  bool(refused.get("errors")) and schema_default(refused, key) is typed,
+                  f"{refused.get('errors')} {schema_default(refused, key)}")
+    finally:
+        config_flow.async_get_clientsession = real
+
+
 async def _quick_setup_edit(stored, change, close, clear=()):
     """The Quick setup page over ``stored``, submitted as shown but for ``change``
     and the ``clear``-ed fields: what it suggested, and the config left in force."""
@@ -12689,6 +12741,7 @@ async def main() -> int:
     await device_prefill_windows_switch_hot_water_on()
     await quick_setup_tank_answers_are_kept()
     await wizard_pages_keep_held_answers()
+    await hot_water_step_suggests_what_the_model_runs()
     await quick_setup_takes_every_answer()
     await price_pages_ask_their_own_field()
     await saved_choices_rewrite_nothing()

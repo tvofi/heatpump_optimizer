@@ -3311,15 +3311,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return EntryConfig.from_mapping({**self.entry.data, **self.entry.options}).target_temperature
 
     async def async_set_target_temperature(self, temperature: float, *, override: bool = False) -> None:
-        """Check the target against the comfort band, then persist it in the entry options.
-        The band runs first (v5.1.7): its bounds are priced, not fenced, so a
-        target outside it would plan in permanent violation. The options write
-        reloads the entry, and the reload saves no learner, so a thermostat
-        ``override`` is recorded once the band accepts it and saved before that
-        write (#4457); in memory alone it was gone with this coordinator.
+        """Check the target is finite and in the comfort band, then persist it in the entry options.
+        The band's bounds are priced, not fenced (v5.1.7): outside it the plan is in
+        permanent violation. The options write reloads the entry, saving no learner, so
+        an accepted thermostat ``override`` is saved first (#4457).
         """
-        ctx = getattr(self, "_ctx", self)
-        found = comfort_band.violations({CONF_TARGET_TEMP: float(temperature)}, ctx._config)
+        if finite_float(temperature) is None:  # "nan" passes HA's min/max test
+            raise ServiceValidationError("The target temperature is not a finite number",
+                                         translation_domain=DOMAIN, translation_key="target_temperature_not_finite")
+        found = comfort_band.violations({CONF_TARGET_TEMP: float(temperature)}, _ctx_of(self)._config)
         if found:
             raise ServiceValidationError(
                 comfort_band.describe(found), translation_domain=DOMAIN,
