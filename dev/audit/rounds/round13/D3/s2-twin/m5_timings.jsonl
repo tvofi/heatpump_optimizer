@@ -20,3 +20,6 @@
 {"script": "tests/typing_ruler.py", "rc": 1, "wall_s": 117.67, "load1": 9.63, "stdout_tail": "1 of 15 typing-ruler source checks FAILED", "stderr_tail": ""}
 {"script": "tests/card.mjs", "rc": 0, "wall_s": 675.51, "load1": 5.3, "ts": "2027-01-01T13:30:44Z", "last_line": "ALL CARD CHECKS PASSED"}
 {"script": "tests/card_drift.mjs", "rc": 1, "wall_s": 0.16, "load1": 5.3, "ts": "2027-01-01T13:30:44Z", "last_line": "for a push to main -- or set GOLDEN_REF."}
+{"script": "tests/env_drift.py (cold)", "rc": 0, "wall_s": 999.0, "load1": 5.45, "stdout_tail": "NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes", "stderr_tail": ""}
+{"script": "tests/env_drift.py (warm)", "rc": 0, "wall_s": 423.0, "load1": 5.45, "stdout_tail": "NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes", "stderr_tail": ""}
+{"script": "tests/card_drift.mjs (synthetic_commit)", "rc": 1, "wall_s": 0.13, "load1": 4.62, "stdout_tail": "", "stderr_tail": "FAIL: plan payload /tmp/plandata-9a86a619bd6d.json not found -- run tests/plan_view.py first"}
