@@ -3,7 +3,7 @@
 Pure over one evidence tree that ``help_page.gather`` fills, so no Home Assistant
 import, no solve and no write. Each row returns parts, and its result is its worst
 part. A Fine part names the keys that prove its reading was read (``proof``);
-:func:`run` turns it into Cannot tell when one is missing: ``D.x`` must not be None,
+:func:`judge_page` turns it into Cannot tell when one is missing: ``D.x`` must not be None,
 ``!D.x`` must be True, ``+D.x`` a count above zero or a list with something in it.
 What a coordinator holds before its first reading proves nothing. No number here is
 a limit: a verdict is the program's own, or a limit the owner set.
@@ -129,7 +129,7 @@ def _silent(ev: Evidence, readings: Mapping[str, Any]) -> list[Part]:
     ]
 
 
-def sensors(ev: Evidence) -> list[Part]:
+def sensor_row(ev: Evidence) -> list[Part]:
     if ev("D.input_health") in (None, "unknown"):
         return one(CANNOT, "unread")
     readings = {role: r for role, r in (ev("H") or {}).items() if r}
@@ -365,10 +365,10 @@ def plan_dhw(ev: Evidence) -> list[Part]:
 
 
 #: (row id, the symptoms it belongs to, the row), in the order the page lists them.
-ROWS: tuple[tuple[str, str, Row], ...] = (
+PAGE_ROWS: tuple[tuple[str, str, Row], ...] = (
     ("run_pump", "ABDEFGJK", run_pump),
     ("plan", "ABDFIK", plan),
-    ("sensors", "ABCDEFIK", sensors),
+    ("sensors", "ABCDEFIK", sensor_row),
     ("why_heat", "ABEFGK", why_heat),
     ("why_water", "DEFGK", why_water),
     ("obeyed", "ABDFGJK", obeyed),
@@ -382,13 +382,13 @@ ROWS: tuple[tuple[str, str, Row], ...] = (
 )
 
 
-def run(ev: Evidence) -> dict[str, tuple[str, list[Part]]]:
+def judge_page(ev: Evidence) -> dict[str, tuple[str, list[Part]]]:
     """``{row id: (result, parts)}``. A Fine part without its proof is Cannot tell.
 
     A row that raises is Cannot tell on its own, and the page stands.
     """
     page: dict[str, tuple[str, list[Part]]] = {}
-    for row_id, _symptoms, judge in ROWS:
+    for row_id, _symptoms, judge in PAGE_ROWS:
         try:
             parts = judge(ev)
         except Exception as err:  # noqa: BLE001 - one row's fault must not lose the page

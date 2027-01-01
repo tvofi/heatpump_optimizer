@@ -25,7 +25,7 @@ from . import (
     quiet_windows,
     rooms,
 )
-from .help_checks import ROWS, SYMPTOMS, Evidence, Part, run
+from .help_checks import PAGE_ROWS, SYMPTOMS, Evidence, Part, judge_page
 from .plan_step import PLAN_STEP_MINUTES
 
 if TYPE_CHECKING:
@@ -81,7 +81,7 @@ def paths(cfg: Mapping[str, Any]) -> tuple[dict[str, str], dict[str, str]]:
     return how, to
 
 
-def _answers(coord: HeatPumpOptimizerCoordinator, target: str) -> bool | None:
+def _has_state(coord: HeatPumpOptimizerCoordinator, target: str) -> bool | None:
     """Whether ``target`` has a state; None for an MQTT topic, which has none to read."""
     if "." not in target or "/" in target:
         return None
@@ -121,7 +121,7 @@ def _facts(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
         "tank_read": reads.tank,
         "tank_set": plan_start.tank_key(config, params) is not None,
         "paths": ways,
-        "answers": {name: _answers(coord, target) for name, target in targets.items()},
+        "answers": {name: _has_state(coord, target) for name, target in targets.items()},
         "switch": bool(cfg.get(const.CONF_HEAT_PUMP_SWITCH_ENTITY)),
         "quiet_set": bool(cfg.get(const.CONF_QUIET_OFF_WINDOWS) or cfg.get(const.CONF_QUIET_SILENT_WINDOWS)),
         "quiet": quiet_windows.quiet_reason(cfg, now),
@@ -225,9 +225,9 @@ async def troubleshoot(
     """The page for one symptom, every row listed, as data and as text."""
     symptom = symptom.upper() if symptom.upper() in SYMPTOMS else "A"
     say = await _words(coord.hass, language)
-    page = run(gather(coord, symptom))
+    page = judge_page(gather(coord, symptom))
     rows = []
-    for row_id, symptoms, _judge in ROWS:
+    for row_id, symptoms, _judge in PAGE_ROWS:
         result, parts = page[row_id]
         row: dict[str, Any] = {
             "id": row_id,

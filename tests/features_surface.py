@@ -15835,7 +15835,7 @@ from heatpump_optimizer import config_flow as _hp_flow, help_checks as _hp_check
 from heatpump_optimizer import services as _hp_services
 from homeassistant.util import dt as _hp_dt
 
-_hp_E, _hp_run = _hp_checks.Evidence, _hp_checks.run
+_hp_E, _hp_run = _hp_checks.Evidence, _hp_checks.judge_page
 
 
 @_hp_cm
@@ -16020,7 +16020,7 @@ for _hp_row, _hp_symptom, _hp_edits, _hp_want in _HP_CASES:
 R.check("each Fine part loses Fine when any one of its proofs is taken away", not _HP_KEPT_PARTS, f"{_HP_KEPT_PARTS[:5]}")
 
 # the proof check itself: a part that names a proof the tree has not is demoted, whatever the row said
-_hp_rows, _hp_checks.ROWS = _hp_checks.ROWS, (
+_hp_rows, _hp_checks.PAGE_ROWS = _hp_checks.PAGE_ROWS, (
     ("lies", "A", lambda ev: _hp_checks.one("fine", "made", ("D.nothing",))),
     ("raises", "A", lambda ev: ev.nothing),
     ("counts", "A", lambda ev: _hp_checks.one("fine", "x", ("+D.n",))),
@@ -16030,7 +16030,7 @@ _hp_rows, _hp_checks.ROWS = _hp_checks.ROWS, (
 try:
     _hp_got = _hp_run(_hp_E({"D": {"n": 0, "b": 1}}))
 finally:
-    _hp_checks.ROWS = _hp_rows
+    _hp_checks.PAGE_ROWS = _hp_rows
 R.check("an unproved Fine and a row that raises are Cannot tell alone; a count of zero and a truthy flag prove nothing; the worst part names the row",
         [(r, _hp_got[r][0], _hp_got[r][1][0].code) for r in _hp_got] == [
             ("lies", "cannot_tell", "unproved"), ("raises", "cannot_tell", "check_failed"), ("counts", "cannot_tell", "unproved"),
@@ -16039,7 +16039,7 @@ R.check("an unproved Fine and a row that raises are Cannot tell alone; a count o
 
 # --- the texts: every code a row can write has one in every language, and no text is unused
 _HP_PKG = _fl_pathlib.Path(__file__).resolve().parent.parent / "custom_components" / "heatpump_optimizer"
-_HP_ROWIDS = [r for r, _s, _j in _hp_checks.ROWS]
+_HP_ROWIDS = [r for r, _s, _j in _hp_checks.PAGE_ROWS]
 _HP_CODES = {(row, code) for row, _sym, _edits, want in _HP_CASES for _res, code in want}
 _HP_TEXTS = {lang: _fl_json.loads((_HP_PKG / name).read_text(encoding="utf-8"))["selector"]["help_check"]["options"]
              for lang, name in [("source", "strings.json")] + [(n, f"translations/{n}.json") for n in ("en", "sv", "da", "nb", "de", "fi")]}
@@ -16112,8 +16112,8 @@ R.check("each way to the device is listed as commanded or watched with its targe
                          "mixing_valve": "commanded", "circulation": "commanded", "disinfection": "watched"}
         and _HP_MODES[1]["pump_control"] == "select.m" and _hp_page.paths({}) == ({}, {}), f"{_HP_MODES}")
 R.check("an MQTT topic has no state to read; an entity answers only with a value",
-        [_hp_page._answers(_hp_live, t) for t in ("home/pump/set", "sensor.in", "sensor.none")] == [None, True, False]
-        and _hp_page._answers(_hp_dead, "sensor.in") is False, "")
+        [_hp_page._has_state(_hp_live, t) for t in ("home/pump/set", "sensor.in", "sensor.none")] == [None, True, False]
+        and _hp_page._has_state(_hp_dead, "sensor.in") is False, "")
 R.check("only an administrator is one; no user reads as a member",
         [_hp_page.is_admin(u) for u in (None, SimpleNamespace(is_admin=False), SimpleNamespace(is_admin=True))] == [False, False, True], "")
 _hp_admin = _hp_asyncio.run(_hp_page.troubleshoot(_hp_dead, "d", "en", True))
