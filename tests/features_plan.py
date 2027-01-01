@@ -8211,8 +8211,8 @@ for _cr_wt_arg in ({"wood_temps": _cr_wt}, {}):
                         or _bp_sw_planner._build_dhw_requirements(h, **k),
                         _dhw_coil_wood_forecast=lambda h, *a: None,
                         _dhw_shortfall=lambda *a: (None, np.zeros(_bp_sw_opt.config.n_steps), None)),
-        lambda dhw, warm: (np.asarray(warm, float), "candidate", 0.0), lambda *a: 0.0, _bp_sw_pmax,
-        _bp_sw_incumbent, **_cr_wt_arg)
+        lambda dhw, requirement, warm: plan_record(np.asarray(warm, float), dhw, status="candidate", requirement=requirement),
+        _bp_sw_pmax, _bp_sw_incumbent, **_cr_wt_arg)
 R.check("the priced-switch candidate is built at the coil read it is handed, else at the zero-power forecast",
         len(_cr_wt_seen) == 2 and _cr_wt_seen[0] is _cr_wt and _cr_wt_seen[1] is None,
         f"wood temps seen {[None if w is None else float(np.max(w)) for w in _cr_wt_seen]}")
@@ -13464,7 +13464,7 @@ R.check("a day tied with the last one billed has a slope whatever stands above t
         _sr_slopes[0] > 5.0 and _sr_slopes[1] > 5.0 and _sr_slopes[2] == _sr_slopes[3] == 0.0, repr(_sr_slopes))
 
 # #5119: the end the settlement is handed is the published walk's own, on both paths, with a learned approach and without.
-_sr_ends = {name: [abs(getattr(s.got["_settle_horizon"][0][4], field) - getattr(s.result, track)[-1]) for field, track in (
+_sr_ends = {name: [abs(getattr(s.got["_settle_horizon"][0][5], field) - getattr(s.result, track)[-1]) for field, track in (
     ("room_temperature", "room_temp_trajectory"), ("slab_temperature", "slab_temp_trajectory"))] for name, s in _fr_all.items()}
 R.check("the saving settles the heat the published walk ends with (#5119)", all(gap == [0.0, 0.0] for gap in _sr_ends.values()), repr(_sr_ends))
 
