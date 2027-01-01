@@ -74,15 +74,98 @@
    "step": "D5.M3",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D5-s2 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 14081,
-   "examined": 13988,
+   "examined": 13991,
    "not_reached": [
-    "docs/how-it-works.md: 25 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "README.md: 21 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "docs/heat-curve.md: 17 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "docs/dashboard-card.md: 16 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "docs/configuration.md: 11 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "docs/architecture.md: 3 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "docs/setup.md: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)"
+    "README.md#37c736e984 line 19: obstacle: outside: support policy, no code implements it",
+    "README.md#afc8b667ff line 35: obstacle: history: upstream authorship",
+    "README.md#2c9a3d8b9e line 35: obstacle: outside: companion project",
+    "README.md#507cba039e line 35: obstacle: outside: licences of two projects",
+    "README.md#f0dcec5cc5 line 74: obstacle: outside: separate integration",
+    "README.md#ca72c01fc0 line 370: obstacle: outside: Home Assistant recorder behaviour",
+    "README.md#1b9a991a78 line 742: obstacle: outside: external example project",
+    "README.md#49d330257e line 855: obstacle: outside: what weather integrations publish",
+    "README.md#761170a083 line 944: obstacle: outside line",
+    "README.md#b3beefe684 line 995: obstacle: measurement line",
+    "README.md#e6eb69dcc5 line 1002: obstacle: outside line",
+    "README.md#537a4d4694 line 1039: obstacle: outside line",
+    "README.md#65fb230ec7 line 1097: obstacle: outside line",
+    "README.md#8917e97496 line 1109: obstacle: outside line",
+    "README.md#b9d50f281d line 1119: obstacle: history line",
+    "README.md#96b14075f3 line 1119: obstacle: history line",
+    "README.md#de82fad801 line 1123: obstacle: history line",
+    "README.md#9622174302 line 1125: obstacle: history line",
+    "README.md#f3dfdcf7e6 line 1128: obstacle: history line",
+    "README.md#01a7e7f483 line 1185: obstacle: outside line",
+    "README.md#5fe9228c82 line 1185: obstacle: outside line",
+    "docs/architecture.md#f2665a0d86 line 449: obstacle: history line",
+    "docs/architecture.md#fa561975a2 line 462: obstacle: history line",
+    "docs/architecture.md#a88c68ad42 line 483: obstacle: history line",
+    "docs/configuration.md#bcd5ff16e0 line 649: obstacle: outside: how grid companies bill",
+    "docs/configuration.md#258a8479ae line 692: obstacle: outside: external ESPHome example project",
+    "docs/configuration.md#b0429d0f90 line 710: obstacle: outside: how the Modbus YAML package defines sensors",
+    "docs/configuration.md#dcb009c588 line 844: obstacle: outside: physical behaviour of the pipes",
+    "docs/configuration.md#1aef7e1527 line 857: obstacle: outside: what a pump left alone does",
+    "docs/configuration.md#90d58262ae line 870: obstacle: outside: emitter physics",
+    "docs/configuration.md#b09fed4f61 line 870: obstacle: history: earlier behaviour without the rule",
+    "docs/configuration.md#98d0243603 line 925: obstacle: outside: controller behaviour",
+    "docs/configuration.md#59e42d7289 line 1370: obstacle: outside: sensor noise below the threshold",
+    "docs/configuration.md#34ae395dbc line 1750: obstacle: outside: fact about Swedish houses",
+    "docs/configuration.md#1cbf892b2e line 1813: obstacle: measurement: states a value is an estimate",
+    "docs/dashboard-card.md#f550565144 line 143: obstacle: outside: provenance of the documentation pictures",
+    "docs/dashboard-card.md#3b7b7f6db1 line 184: obstacle: outside: a remark about the illustrative figure",
+    "docs/dashboard-card.md#2ac117be6b line 414: obstacle: outside: iOS platform behaviour",
+    "docs/dashboard-card.md#7b61b3b320 line 482: obstacle: measurement: spread seen on peak-price days",
+    "docs/dashboard-card.md#8b52b84e38 line 482: obstacle: outside: expected effect of a temperature floor on savings",
+    "docs/dashboard-card.md#7fca2d3344 line 495: obstacle: measurement: observed variation of the estimate",
+    "docs/dashboard-card.md#9a94f99993 line 495: obstacle: measurement: observed variation of the estimate",
+    "docs/dashboard-card.md#b9ae46cb7b line 495: obstacle: measurement: observed variation of the estimate",
+    "docs/dashboard-card.md#0614d137a0 line 495: obstacle: measurement: observed variation of the estimate",
+    "docs/dashboard-card.md#95fa3074fb line 495: obstacle: measurement: observed variation of the estimate",
+    "docs/dashboard-card.md#5e8f2eab38 line 885: obstacle: outside: Home Assistant UI step",
+    "docs/dashboard-card.md#1bda10e9b6 line 891: obstacle: outside: screenshot of Home Assistant card picker",
+    "docs/dashboard-card.md#8cfc41368c line 913: obstacle: outside: Home Assistant panel view behaviour",
+    "docs/dashboard-card.md#72612fada8 line 977: obstacle: outside: Home Assistant menu path",
+    "docs/heat-curve.md#993e0b9769 line 190: obstacle: history: cites an earlier web survey",
+    "docs/heat-curve.md#8fc7436a94 line 190: obstacle: outside fact about a Luxtronik controller",
+    "docs/heat-curve.md#cbab925eaa line 190: obstacle: outside estimate from third-party controllers",
+    "docs/heat-curve.md#6624153f38 line 190: obstacle: outside literature survey finding",
+    "docs/heat-curve.md#f52b8c8289 line 227: obstacle: outside fact about another integration",
+    "docs/heat-curve.md#67b7413f87 line 227: obstacle: measurement reported by one user",
+    "docs/heat-curve.md#5ec0d3c9db line 227: obstacle: outside controller behaviour the integration cannot detect",
+    "docs/heat-curve.md#210cb610d3 line 227: obstacle: outside fact about Luxtronik parameters",
+    "docs/heat-curve.md#fe44cd02cc line 293: obstacle: history: cites an earlier web survey",
+    "docs/heat-curve.md#3bd2f02000 line 300: obstacle: outside sources for a default",
+    "docs/heat-curve.md#b2ebe8e2b1 line 305: obstacle: outside unverified third-party figures",
+    "docs/heat-curve.md#096966605f line 321: obstacle: outside fact about controller curve settings",
+    "docs/heat-curve.md#04054f2069 line 331: obstacle: outside controller formula",
+    "docs/heat-curve.md#ea3435a46c line 331: obstacle: outside controller behaviour",
+    "docs/heat-curve.md#929c87b9f8 line 331: obstacle: outside analysis of controller firmware",
+    "docs/heat-curve.md#853dae9153 line 331: obstacle: outside consequence of controller formula",
+    "docs/heat-curve.md#2b2ff241ec line 331: obstacle: measurement not made",
+    "docs/how-it-works.md#57d9a061b4 line 17: obstacle: outside fact about heat pump controllers",
+    "docs/how-it-works.md#0aaf5364b2 line 17: obstacle: outside fact about houses",
+    "docs/how-it-works.md#85cc41034c line 17: obstacle: outside fact about tanks",
+    "docs/how-it-works.md#d7b40fbb67 line 37: obstacle: outside fact about houses",
+    "docs/how-it-works.md#ab426ff623 line 332: obstacle: outside: fact about physics, APIs or the market",
+    "docs/how-it-works.md#5ef1c7bc0c line 404: obstacle: outside: fact about physics, APIs or the market",
+    "docs/how-it-works.md#d58d465ff6 line 543: obstacle: outside: fact about physics, APIs or the market",
+    "docs/how-it-works.md#5d51d8d557 line 600: obstacle: history: past defect behaviour",
+    "docs/how-it-works.md#d8a58db3d8 line 680: obstacle: measurement: past or measured figure, not code behaviour",
+    "docs/how-it-works.md#fc7b19db41 line 801: obstacle: outside: fact about physics, APIs or the market",
+    "docs/how-it-works.md#18cfd7f410 line 851: obstacle: outside: fact about physics, APIs or the market",
+    "docs/how-it-works.md#01fb51306e line 900: obstacle: outside: fact about physics, APIs or the market",
+    "docs/how-it-works.md#66a8f22865 line 941: obstacle: outside: fact about physics, APIs or the market",
+    "docs/how-it-works.md#58ba3fda6e line 1152: obstacle: outside: how a dead sensor behaves",
+    "docs/how-it-works.md#880ffa98cd line 1152: obstacle: outside: hypothetical consequence of a stale sensor",
+    "docs/how-it-works.md#28a8b1f93e line 1186: obstacle: outside: vendor cloud integration behaviour",
+    "docs/how-it-works.md#d3e22127b6 line 1186: obstacle: outside: vendor cloud integration behaviour",
+    "docs/how-it-works.md#a5d6016d73 line 1200: obstacle: outside: integration polling and push behaviour",
+    "docs/how-it-works.md#bde6a27b35 line 1333: obstacle: outside: polling integration misses short defrosts",
+    "docs/how-it-works.md#aa034f48f0 line 1333: obstacle: outside: MQTT push resolution",
+    "docs/how-it-works.md#9d6adb115d line 1362: obstacle: history: rationale about a rejected gate design",
+    "docs/how-it-works.md#a26ab5f423 line 1482: obstacle: measurement: past noise study of the unregularised fit",
+    "docs/how-it-works.md#8b376373aa line 1482: obstacle: measurement: past noise study of the unregularised fit",
+    "docs/how-it-works.md#67b7503160 line 1559: obstacle: outside: hypothetical way learning drifts"
    ],
    "redispatched": [
     {
@@ -134,7 +217,7 @@
      "state": "examined"
     }
    ],
-   "evidence": "ledger_m3.tsv: {'-': 10161, 'true': 3752, 'unverifiable': 112, 'false': 56}. All ten documents were read in full beside the code by delegated readers; every contradiction kept is re-executed by claims.py, and anchors.py checks the code line under each unit that names none. Units of kind string are code literals, not document paragraphs, and are rowed no-claim after a path check. Known open met: D5-s1-02..06, D5-s2-08, D5-s2-10, D5-s2-11."
+   "evidence": "ledger_m3.tsv: {'-': 10161, 'true': 3755, 'unverifiable': 109, 'false': 56}. All ten documents were read in full beside the code by delegated readers; every contradiction kept is re-executed by claims.py, and anchors.py checks the code line under each unit that names none. Units of kind string are code literals, not document paragraphs, and are rowed no-claim after a path check. Known open met: D5-s1-02..06, D5-s2-08, D5-s2-10, D5-s2-11."
   },
   {
    "step": "D5.M4",
@@ -142,13 +225,9 @@
    "universe": 4222,
    "examined": 4219,
    "not_reached": [
-    "dev/audit/harnesses/r10_duty_switch_price_section.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r11_kernel_step_agree.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/superseded_runs.py: 1 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/learner_state_bits.py: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r10_diag_ages_export.py: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "dev/audit/harnesses/r9_rc_blas_kernel_red_f21_p3.py: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)",
-    "tools/pr/app_approve.sh: 0 units (history, past measurement or an outside fact; obstacle per unit in the ledger)"
+    "dev/audit/harnesses/r10_duty_switch_price_section.py#01ed929467 line 142: obstacle: history: names the reviewer's survivors at a past commit",
+    "dev/audit/harnesses/r11_kernel_step_agree.py#90ad0fd6fd line 83: obstacle: history: says where sites were dispositioned, in a PR body",
+    "dev/audit/harnesses/superseded_runs.py#17e1627460 line 68: obstacle: history: pre-umbrella pr-contract.yml concurrency; the tree now sets none there"
    ],
    "redispatched": [
     {
@@ -1626,7 +1705,7 @@
   },
   {
    "step": "D5.M3",
-   "what": "93 document units are rowed unverifiable, each with its obstacle in ledger_m3.tsv: the sentence states a third party's product, physics, a licence or service of another project, a field measurement or this project's own history. Tried: the tree, this repository's git history (4 units settled) and a re-solve (1 settled). Pages of other GitHub repositories are outside the seat's repository scope and answer 403; their read was refused and not repeated."
+   "what": "90 document units are rowed unverifiable, each with its obstacle in ledger_m3.tsv: the sentence states a third party's product, physics, a licence or service of another project, a field measurement or this project's own history. Tried: the tree, this repository's git history (4 units settled) two re-solves (2 settled) and the picture generators (2 settled). Pages of other GitHub repositories are outside the seat's repository scope and answer 403; their read was refused and not repeated."
   },
   {
    "step": "D5.M3",
@@ -1638,7 +1717,7 @@
   },
   {
    "step": "D5.M4",
-   "what": "3 comment units are rowed unverifiable, each with its obstacle in ledger_m4.tsv: the sentence states a third party's product, physics, a licence or service of another project, a field measurement or this project's own history. Tried: the tree, this repository's git history (4 units settled) and a re-solve (1 settled). Pages of other GitHub repositories are outside the seat's repository scope and answer 403; their read was refused and not repeated."
+   "what": "3 comment units are rowed unverifiable, each with its obstacle in ledger_m4.tsv: the sentence states a third party's product, physics, a licence or service of another project, a field measurement or this project's own history. Tried: the tree, this repository's git history (4 units settled) two re-solves (2 settled) and the picture generators (2 settled). Pages of other GitHub repositories are outside the seat's repository scope and answer 403; their read was refused and not repeated."
   },
   {
    "step": "D5.M4",
@@ -4231,6 +4310,11 @@
    "value": "drift=0, shape_breaks=0; --null gives 5 and 3"
   },
   {
+   "claim": "Below the shipped comfort pull the saving plateaus, as how-it-works.md says",
+   "command": "pull_plateau.py",
+   "value": "halving_gain_pct=0.0 against chosen_gain_pct=17.8"
+  },
+  {
    "claim": "Four history statements hold at the commits they name",
    "command": "history_checks.py",
    "value": "held=4 of 4"
@@ -4333,6 +4417,7 @@
   "dev/audit/rounds/round13/D5/s2/history_share.py",
   "dev/audit/rounds/round13/D5/s2/history_checks.py",
   "dev/audit/rounds/round13/D5/s2/comfort_table.py",
+  "dev/audit/rounds/round13/D5/s2/pull_plateau.py",
   "dev/audit/rounds/round13/D5/s2/build_report.py"
  ],
  "leads": [

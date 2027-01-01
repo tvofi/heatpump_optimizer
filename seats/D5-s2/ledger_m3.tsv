@@ -9466,7 +9466,7 @@ docs/dashboard-card.md#d439098e49	33	claim	anchors.py	live in custom_components/
 docs/dashboard-card.md#9647f54c9b	35	claim	anchors.py	live in tests/card.mjs: check(`no two series in one panel are the same colour to a ${name} (${tag})`,	true	
 docs/dashboard-card.md#ab0a655156	39	no-claim	comment_check.py; read beside the code	label: heading	-	
 docs/dashboard-card.md#d6dd961e04	41	no-claim	comment_check.py; read beside the code	label: image and its alt text	-	
-docs/dashboard-card.md#2159381261	46	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: outside: how the documentation screenshots were produced
+docs/dashboard-card.md#2159381261	46	claim	read: tests/card_browser.mjs, docs/img/model/make_card_weekly_figure.mjs	both launch chromium; card_browser.mjs loads heatpump-optimizer-card.js under each colorScheme and writes HPO_PAGES_OUT	true	
 docs/dashboard-card.md#cf0573d63d	46	claim	comment_check.py; read beside the code	3 named anchors resolve; no contradiction read	true	
 docs/dashboard-card.md#3ade3b3c30	51	no-claim	comment_check.py; read beside the code	label: heading	-	
 docs/dashboard-card.md#9fe607c94b	53	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: <path class="mark-line" d="M6 12 H13 V19 H20 V26 H27 V35 H36 V13 H42"/></svg>	true	
@@ -9527,7 +9527,7 @@ docs/dashboard-card.md#65ae2f0099	134	claim	anchors.py	live in custom_components
 docs/dashboard-card.md#dce91403ed	139	no-claim	comment_check.py; read beside the code	label: heading	-	
 docs/dashboard-card.md#98216d8c4a	141	no-claim	comment_check.py; read beside the code	label: image and its alt text	-	
 docs/dashboard-card.md#8a1398756b	143	claim	comment_check.py; read beside the code	8 named anchors resolve; no contradiction read	true	
-docs/dashboard-card.md#1557938637	143	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: outside: provenance of the documentation pictures
+docs/dashboard-card.md#1557938637	143	claim	read: tests/card_browser.mjs, docs/img/model/make_card_weekly_figure.mjs	both launch chromium; card_browser.mjs loads heatpump-optimizer-card.js under each colorScheme and writes HPO_PAGES_OUT	true	
 docs/dashboard-card.md#f550565144	143	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: outside: provenance of the documentation pictures
 docs/dashboard-card.md#4b959e4195	151	no-claim	comment_check.py; read beside the code	label: heading	-	
 docs/dashboard-card.md#c5854571bb	153	claim	anchors.py	live in custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: extra: ["dhw_temp_lo", "dhw_temp_hi"],	true	
@@ -10417,7 +10417,7 @@ docs/how-it-works.md#d78171b156	154	claim	anchors.py	live in custom_components/h
 docs/how-it-works.md#28cfc803c5	164	claim	comment_check.py; read beside the code	3 named anchors resolve; no contradiction read	true	
 docs/how-it-works.md#5f876533d1	164	claim	comment_check.py; read beside the code	4 named anchors resolve; no contradiction read	true	
 docs/how-it-works.md#c92d5f4e73	164	claim	comment_check.py; read beside the code	3 named anchors resolve; no contradiction read	true	
-docs/how-it-works.md#eb406d70c6	164	claim	anchors.py; read beside the code	no executed check settles it	unverifiable	obstacle: measurement: past or measured figure, not code behaviour
+docs/how-it-works.md#eb406d70c6	164	claim	pull_plateau.py	17.8 % saved down to the shipped pull, 0.0 % by each of three halvings below it	true	
 docs/how-it-works.md#85155f3af6	172	claim	comment_check.py; read beside the code	1 named anchors resolve; no contradiction read	true	
 docs/how-it-works.md#127d93300d	177	claim	comment_check.py; read beside the code	6 named anchors resolve; no contradiction read	true	
 docs/how-it-works.md#d1f25928e1	177	claim	anchors.py	live in custom_components/heatpump_optimizer/optimizer.py: return cost * count(power, p_min, running)	true	

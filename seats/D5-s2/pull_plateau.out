@@ -1,0 +1,14 @@
+
+=== Stress and economics ===
+pull x2: cost 28.32, room 19.75 C, saving 50.9 %
+pull x1: cost 23.28, room 19.44 C, saving 52.2 %
+pull x0.5: cost 23.28, room 19.44 C, saving 52.2 %
+pull x0.25: cost 23.28, room 19.44 C, saving 52.2 %
+pull x0.125: cost 23.28, room 19.44 C, saving 52.2 %
+RESULT chosen_gain_pct=17.8 pct
+RESULT halving_gain_pct=0.0 pct
+RESULT second_halving_gain_pct=0.0 pct
+RESULT third_halving_gain_pct=0.0 pct
+RESULT thread_factor=1.000
+RESULT load1=0.26
+RESULT swapins=0

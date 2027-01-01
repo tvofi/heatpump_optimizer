@@ -1,6 +1,6 @@
 # D5-s2, audit round 13
 
-Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Findings: 71; non-findings: 21.
+Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Findings: 71; non-findings: 22.
 
 ## Method
 
@@ -441,6 +441,7 @@ Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/expect
 - Eleven documented numbers of how-it-works.md and configuration.md hold, the starting-point counts among them: `held.py`, differs=0 of 11; --perturb gives 2.
 - configuration.md's cooling hand-back, idle-step and pump-off paragraphs (lines 1014, 1022, 1173, 1179) agree with the code: `pump_arbiter._mode_for, off_restore._COOLING_RESTORES, pump_arbiter._pump_off`, read beside the code: circulation_space, mixing_valve_target and heat_curve True.
 - how-it-works.md's comfort-weight table and its shape sentence hold: `comfort_table.py`, drift=0, shape_breaks=0; --null gives 5 and 3.
+- Below the shipped comfort pull the saving plateaus, as how-it-works.md says: `pull_plateau.py`, halving_gain_pct=0.0 against chosen_gain_pct=17.8.
 - Four history statements hold at the commits they name: `history_checks.py`, held=4 of 4.
 - No comment unit fails C4 by the history-marker count: `history_share.py`, candidates=2 of 4212 units, both labels when read; --plant gives 3.
 - 22 of 29 harnesses re-run by their documented command finish at the baseline: `expect_rerun.py`, broken=7.
@@ -464,17 +465,17 @@ Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/expect
 
 - D5.M1: 10 of 10 examined. reader_paths.py: 0 dead ends on the three paths, 0 of 10 documents unreachable; each document also read in full. The scope gives this seat M1 only on code files, which hold no document rows; the enumerator prints the 10 documents, so all were walked. Known open D5-s1-01, D5-s1-03, D5-s1-05.
 - D5.M2: 486 of 495 examined. structure_check.py --external: 0 broken internal links but dev/archive/backlog.md, which the export strips and the baseline holds; 0 depth skips; one repeated heading, no repeated paragraph; 0 orphans. The blocked hosts' links answer 200 by the orchestrator's note of 19:35Z in the task. Known open D5-s2-02 no longer reproduces: docs/CONTRIBUTING.md is linked.
-- D5.M3: 13988 of 14081 examined. ledger_m3.tsv: {'-': 10161, 'true': 3752, 'unverifiable': 112, 'false': 56}. All ten documents were read in full beside the code by delegated readers; every contradiction kept is re-executed by claims.py, and anchors.py checks the code line under each unit that names none. Units of kind string are code literals, not document paragraphs, and are rowed no-claim after a path check. Known open met: D5-s1-02..06, D5-s2-08, D5-s2-10, D5-s2-11.
+- D5.M3: 13991 of 14081 examined. ledger_m3.tsv: {'-': 10161, 'true': 3755, 'unverifiable': 109, 'false': 56}. All ten documents were read in full beside the code by delegated readers; every contradiction kept is re-executed by claims.py, and anchors.py checks the code line under each unit that names none. Units of kind string are code literals, not document paragraphs, and are rowed no-claim after a path check. Known open met: D5-s1-02..06, D5-s2-08, D5-s2-10, D5-s2-11.
 - D5.M4: 4219 of 4222 examined. ledger_m4.tsv: {'-': 551, 'true': 3595, 'false': 68, 'unverifiable': 8}; text_ledger.py check passes (check.out). Every file was read in full beside its code; a true row means its named anchors, or the code line recorded in anchors.jsonl, stand in live code and the reading found no contradiction, not that each sentence was executed. Known open met: D5-s5-01, D5-s5-02, D5-s5-03, D5-k1-51, D5-s10-07, D5-s2-04, D5-s2-06, D5-k2-1.
 
 ## Could not finish
 
 - D5.M2: host blocked (github.com, repositories other than this one: the box's proxy answers 403 for them): the HEAD check of 8 external link rows
 - D5.M2: host blocked (buymeacoffee.com): 403 to scripts by the orchestrator's note, so unread
-- D5.M3: 93 document units are rowed unverifiable, each with its obstacle in ledger_m3.tsv: the sentence states a third party's product, physics, a licence or service of another project, a field measurement or this project's own history. Tried: the tree, this repository's git history (4 units settled) and a re-solve (1 settled). Pages of other GitHub repositories are outside the seat's repository scope and answer 403; their read was refused and not repeated.
+- D5.M3: 90 document units are rowed unverifiable, each with its obstacle in ledger_m3.tsv: the sentence states a third party's product, physics, a licence or service of another project, a field measurement or this project's own history. Tried: the tree, this repository's git history (4 units settled) two re-solves (2 settled) and the picture generators (2 settled). Pages of other GitHub repositories are outside the seat's repository scope and answer 403; their read was refused and not repeated.
 - D5.M3: 24 units of M3 and M4 together stay unverifiable because the wording decides; the other units the first part left so were settled by an executed check and are in the findings.
 - D5.M3: The documents' other measured figures (savings in prose, rollouts, SVG contents) were not re-run: the documents name no command that prints them.
-- D5.M4: 3 comment units are rowed unverifiable, each with its obstacle in ledger_m4.tsv: the sentence states a third party's product, physics, a licence or service of another project, a field measurement or this project's own history. Tried: the tree, this repository's git history (4 units settled) and a re-solve (1 settled). Pages of other GitHub repositories are outside the seat's repository scope and answer 403; their read was refused and not repeated.
+- D5.M4: 3 comment units are rowed unverifiable, each with its obstacle in ledger_m4.tsv: the sentence states a third party's product, physics, a licence or service of another project, a field measurement or this project's own history. Tried: the tree, this repository's git history (4 units settled) two re-solves (2 settled) and the picture generators (2 settled). Pages of other GitHub repositories are outside the seat's repository scope and answer 403; their read was refused and not repeated.
 - D5.M4: C1 was not executed sentence by sentence. expect_rerun.py re-ran 29 harnesses; values a header dates to another commit, or that need a past commit, CI logs, macOS or a private bundle, were not compared. A helper's keyword pass over the first 60 lines of each file chose the 29, so a value stated lower down may be missed. C3 was judged by reading only (about 120 candidates, not returned as findings). Issue numbers were not resolved, since the seat reads no GitHub.
 - D5.M4: Redispatched items naming files outside this seat's cells, or remainders spread over many files, are not_reached here.
 
@@ -491,6 +492,7 @@ Evidence: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D5/s2/expect
 - `dev/audit/rounds/round13/D5/s2/history_share.py`
 - `dev/audit/rounds/round13/D5/s2/history_checks.py`
 - `dev/audit/rounds/round13/D5/s2/comfort_table.py`
+- `dev/audit/rounds/round13/D5/s2/pull_plateau.py`
 - `dev/audit/rounds/round13/D5/s2/build_report.py`
 
 ## Leads
