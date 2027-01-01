@@ -26,7 +26,7 @@ import asyncio
 import math
 from functools import partial
 from collections.abc import Callable, Coroutine, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any, Protocol
 from weakref import WeakKeyDictionary
@@ -169,54 +169,6 @@ class _BoostCoord(Protocol):
     def adopt_action(self, action: CurrentAction) -> None: ...
 
 
-class _Ends(dict[str, datetime]):
-    """SPIKE ONLY: the old dict of ends over the one record, so today's tests run as they are."""
-
-    def __init__(self, held: wishes.Wishes, kind: str) -> None:
-        super().__init__()
-        self._w, self._k = held, kind
-
-    def _now(self) -> dict[str, datetime]:
-        return {t: w.until for (k, t), w in self._w.held.items() if k == self._k and w.until is not None}
-
-    def __getitem__(self, c: str) -> datetime: return self._now()[c]
-    def __contains__(self, c: object) -> bool: return c in self._now()
-    def __iter__(self): return iter(self._now())
-    def __len__(self) -> int: return len(self._now())
-    def __bool__(self) -> bool: return bool(self._now())
-    def __eq__(self, o: object) -> bool: return self._now() == o
-    def __repr__(self) -> str: return repr(self._now())
-    def get(self, c, d=None): return self._now().get(c, d)
-    def items(self): return self._now().items()
-    def keys(self): return self._now().keys()
-    def values(self): return self._now().values()
-    def __setitem__(self, c: str, end: datetime) -> None:
-        old = self._w.get(self._k, c)
-        length = _BOOST_WINDOW if old is None or old.start is None or old.until is None else dt_util.as_utc(old.until) - dt_util.as_utc(old.start)
-        self._w.put(wishes.Wish(self._k, c, utc_shift(end, -length), end))
-    def update(self, o) -> None:
-        for c, e in o.items(): self[c] = e
-    def pop(self, c, *d):
-        w = self._w.take(self._k, c)
-        return w.until if w else (d[0] if d else None)
-    def clear(self) -> None:
-        for c in list(self._now()): self._w.take(self._k, c)
-
-
-class _Lengths(_Ends):
-    """SPIKE ONLY: likewise the lengths."""
-
-    def _now(self):
-        return {t: dt_util.as_utc(w.until) - dt_util.as_utc(w.start) for (k, t), w in self._w.held.items()
-                if k == self._k and w.until is not None and w.start is not None}
-    def __setitem__(self, c, length) -> None:
-        w = self._w.get(self._k, c)
-        if w is not None and w.until is not None:
-            self._w.put(wishes.Wish(self._k, c, utc_shift(w.until, -length), w.until))
-    def pop(self, c, *d): return d[0] if d else None
-    def clear(self) -> None: return None
-
-
 @dataclass
 class BoostState:
     """Per-channel expiry. A missing key is off."""
@@ -258,17 +210,6 @@ class BoostState:
     #: The interval learners' longest sample at the configured interval; the coordinator sets it. Never persisted.
     sample_floor: timedelta = _SETTLE_FLOOR
 
-    @property
-    def until(self): return _Ends(self.book, wishes.BOOST)
-    @property
-    def length(self): return _Lengths(self.book, wishes.BOOST)
-    @property
-    def blocked(self): return _Ends(self.book, wishes.BLOCK)
-    @property
-    def block_length(self): return _Lengths(self.book, wishes.BLOCK)
-    @property
-    def held_to_length(self) -> bool: return self.book.shortened
-
     def settle(self, end: datetime, since: datetime | None) -> None:
         """Start the tail a space boost live from ``since`` until ``end`` owes.
 
@@ -298,10 +239,11 @@ class BoostState:
         already running from an earlier boost is kept when it outlasts the
         live overlay's.
         """
-        end, since = self.until.get(CHANNEL_SPACE), self.space_since
-        if end is None and CHANNEL_SPACE in self.blocked:
+        boosted, blocked = self.wish(CHANNEL_SPACE), self.wish(CHANNEL_SPACE, block=True)
+        end, since = boosted and boosted.until, self.space_since
+        if boosted is None and blocked is not None:
             # A space block diverges the slab the other way, and is priced alike.
-            end, since = self.blocked[CHANNEL_SPACE], self.started(CHANNEL_SPACE, block=True)
+            end, since = blocked.until, blocked.start
         projected = None if end is None else utc_shift(
             end, settle_tail(self._boosted_with(end, since), self.sample_floor))
         held = self.space_settle_until
@@ -313,7 +255,7 @@ class BoostState:
         """Free the learners of past boosts once their tail ran out with no overlay live."""
         tail = self.space_settle_until
         if (tail is not None and utc_elapsed_seconds(tail, now) <= 0
-                and CHANNEL_SPACE not in self.until and CHANNEL_SPACE not in self.blocked
+                and self.wish(CHANNEL_SPACE) is None and self.wish(CHANNEL_SPACE, block=True) is None
                 and self.mode_since is None):
             self.space_settle_until, self.space_boosted = None, timedelta(0)
 
@@ -332,36 +274,25 @@ class BoostState:
             self.settle(now, self.mode_since)
             self.mode_since = None
 
+    def wish(self, channel: str, *, block: bool = False) -> wishes.Wish | None:
+        """The boost (or block) held on ``channel``, ended or not."""
+        return self.book.get(wishes.BLOCK if block else wishes.BOOST, channel)
+
     def active(self, channel: str, now: datetime) -> bool:
-        end = self.until.get(channel)
-        return end is not None and utc_elapsed_seconds(end, now) > 0
+        return self.book.live(wishes.BOOST, channel, now)
 
     def block_active(self, channel: str, now: datetime) -> bool:
-        end = self.blocked.get(channel)
-        return end is not None and utc_elapsed_seconds(end, now) > 0
+        return self.book.live(wishes.BLOCK, channel, now)
 
     def block_in_force(self, channel: str, now: datetime | None = None) -> bool:
         """A block set on ``channel`` and not held off; ``now`` also tests it live."""
-        if channel not in self.blocked or channel in self.held_off:
+        if self.wish(channel, block=True) is None or channel in self.held_off:
             return False
         return now is None or self.block_active(channel, now)
 
     def full_block(self, now: datetime | None = None) -> bool:
         """Every channel the entry has is blocked and in force: no duty left."""
         return all(self.block_in_force(c, now) for c in self.channels)
-
-    def _slots(self, block: bool) -> tuple[dict[str, datetime], dict[str, timedelta]]:
-        """The (expiry, length) pair a boost or a block is kept in."""
-        return (self.blocked, self.block_length) if block else (self.until, self.length)
-
-    def length_of(self, channel: str, *, block: bool = False) -> timedelta:
-        """The boost's (or block's) length on ``channel``: what it was pressed or extended to."""
-        return self._slots(block)[1].get(channel, _BOOST_WINDOW)
-
-    def started(self, channel: str, *, block: bool = False) -> datetime | None:
-        """When the running boost (or block) on ``channel`` began, ``None`` while off."""
-        end = self._slots(block)[0].get(channel)
-        return None if end is None else utc_shift(end, -self.length_of(channel, block=block))
 
     def expire(self, now: datetime) -> None:
         """Settle what has ended, each at its own end and not at this look."""
@@ -408,17 +339,10 @@ class BoostState:
                 self.space_since = now
         self.book.put(wishes.Wish(kind, channel, now, utc_shift(now, duration)))
 
-    def overlay_start(self, end: datetime) -> datetime:
-        """When the live space overlay ending at ``end`` began: its first
-        press, else its window's start (a restore that kept no start)."""
-        return self.space_since or utc_shift(end, -self.length_of(CHANNEL_SPACE))
-
     def drop(self, channel: str) -> None:
         """Forget ``channel``'s boost and block, settling no tail."""
-        self.until.pop(channel, None)
-        self.length.pop(channel, None)
-        self.blocked.pop(channel, None)
-        self.block_length.pop(channel, None)
+        for kind in (wishes.BOOST, wishes.BLOCK):
+            self.book.take(kind, channel)
         self.held_off.pop(channel, None)
 
     def restore_boost(self, channel: str, end: datetime, length: timedelta, now: datetime, kind: str = wishes.BOOST) -> None:
@@ -432,25 +356,12 @@ class BoostState:
         Capped at ``BOOST_MAX`` from the start, so the countdown's bar and the
         learners' boosted sum both stay continuous.
         """
-        start = self.started(channel, block=block)
-        live = self.block_active(channel, now) if block else self.active(channel, now)
-        if start is None or not live:
+        running = self.wish(channel, block=block)
+        if running is None or running.start is None or running.until is None:
             self.set(channel, True, now, block=block, duration=delta)
             return
-        kind = wishes.BLOCK if block else wishes.BOOST
-        until, cap = utc_shift(self._slots(block)[0][channel], delta), utc_shift(start, BOOST_MAX)
-        self.book.put(wishes.Wish(kind, channel, start, min(until, cap, key=lambda at: at.timestamp())))
-
-    def as_dict(self) -> dict[str, Any]:
-        self.expire(dt_util.now())
-        dhw = self.until.get(CHANNEL_DHW)
-        space = self.until.get(CHANNEL_SPACE)
-        return {
-            "boost_dhw_active": dhw is not None,
-            "boost_dhw_until": dhw.isoformat() if dhw is not None else None,
-            "boost_space_active": space is not None,
-            "boost_space_until": space.isoformat() if space is not None else None,
-        }
+        cap = utc_shift(running.start, BOOST_MAX)
+        self.book.put(replace(running, until=min(utc_shift(running.until, delta), cap, key=datetime.timestamp)))
 
 
 _STATES: WeakKeyDictionary[Any, BoostState] = WeakKeyDictionary()
@@ -541,7 +452,7 @@ def space_learning_frozen(coord: Any, now: datetime | None = None) -> bool:
     held = held_for(coord)
     # A space block is frozen like a boost (R11-OWNER-HEAT-BLOCK): the plant
     # state it leaves is as far from the plan's trajectory, the other way.
-    if space_boost_active(coord, now) or CHANNEL_SPACE in held.until or CHANNEL_SPACE in held.blocked:
+    if space_boost_active(coord, now) or held.wish(CHANNEL_SPACE) or held.wish(CHANNEL_SPACE, block=True):
         return True
     tail = held.space_settle_until
     return tail is not None and utc_elapsed_seconds(tail, now) > 0
@@ -573,10 +484,11 @@ def interval_boosted(pending: Mapping[str, Any], coord: Any) -> bool:
         return True
     now = dt_util.now()
     held = held_for(coord)
-    end = held.until.get(CHANNEL_SPACE)
-    if end is None or utc_elapsed_seconds(end, now) <= 0:
+    wish = held.wish(CHANNEL_SPACE)
+    if wish is None or wish.ended(now):
         return False
-    return utc_elapsed_seconds(held.overlay_start(end), now) < 0
+    start = held.space_since or wish.start
+    return start is not None and utc_elapsed_seconds(start, now) < 0
 
 
 def note_mode_change(coord: Any, old: str | None, new: str, now: datetime | None = None) -> None:
@@ -614,7 +526,7 @@ def overlay(
     ``legionella.py`` reads ``dhw_reason`` to know the cycle is running and to
     credit it, and a user boost does not stop it.
     """
-    if CHANNEL_SPACE in held.until:
+    if held.wish(CHANNEL_SPACE):
         action["power"] = max_power
         action["setpoint"] = max_temp
         action["mode"] = "boost"
@@ -623,7 +535,7 @@ def overlay(
         action["displace_value"] = ecl_max
         action["boost_space"] = True
         action["space_reason"] = REASON_BOOST
-    if CHANNEL_DHW in held.until:
+    if held.wish(CHANNEL_DHW):
         action["dhw_power"] = max(0.1, max_power * 0.8)
         action["dhw_heating_active"] = True
         action["heat_pump_on"] = True
@@ -634,7 +546,7 @@ def overlay(
         # publish a false Heat Pump Action (#1499).
         if action.get("mode") in (None, "off", "idle"):
             action["mode"] = "hot_water"
-    if held.until:  # one pump serves both circuits: together they draw no more than it can
+    if held.wish(CHANNEL_SPACE) or held.wish(CHANNEL_DHW):  # one pump serves both circuits: together they draw no more than it can
         action["power"] = min(float(action.get("power") or 0.0), max_power - float(action.get("dhw_power") or 0.0))
     _zero_unserved(action, no_duty)
     _zero_blocked(action, held, ecl_min)
@@ -781,21 +693,11 @@ def _parse_until(raw: Any) -> datetime | None:
 
 def _store_payload(held: BoostState) -> dict[str, Any]:
     """What ``persist`` stores: an install that never boosted stores what it always did."""
-    payload: dict[str, Any] = {
-        channel: {"until": end.isoformat()}
-        for channel, end in held.until.items()
-    }
-    # A length is stored only when it is not the switch's two hours, so a
-    # two-hour boost stores what it always did.
-    for channel, record in payload.items():
-        if held.length_of(channel) != _BOOST_WINDOW:
-            record["hours"] = held.length_of(channel).total_seconds() / 3600.0
-    # Absent when no block is set, so a boost-only store is unchanged; a
-    # block's length likewise only when not a switch's two hours.
-    for channel, end in held.blocked.items():
-        record = payload[f"block_{channel}"] = {"until": end.isoformat()}
-        if held.length_of(channel, block=True) != _BLOCK_LEAD:
-            record["hours"] = held.length_of(channel, block=True).total_seconds() / 3600.0
+    payload: dict[str, Any] = {}
+    for wish in held.book.held.values():
+        record = payload[wish.target if wish.kind == wishes.BOOST else f"{wish.kind}_{wish.target}"] = wish.stored()
+        if wish.length == _BOOST_WINDOW:  # the switch's two hours are not written
+            record.pop("hours", None)
     if held.cool_off:
         payload["block_cool_off"] = True
     # #1935: the settling tail, the boosted time it was priced on, and the
@@ -807,7 +709,7 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
             "until": held.space_settle_until.isoformat(),
             "boosted_h": None if boosted is None else boosted.total_seconds() / 3600.0,
         }
-    if held.space_since is not None and CHANNEL_SPACE in held.until:
+    if held.space_since is not None and held.wish(CHANNEL_SPACE):
         payload[CHANNEL_SPACE]["since"] = held.space_since.isoformat()
     # Only when on, so the store of an install that never touches it is unchanged.
     if held.ignore_extheat_block:
@@ -849,7 +751,7 @@ async def restore(coord: Any) -> None:
     held.ignore_extheat_block = raw.get("ignore_extheat_block") is True
     held.cool_off = raw.get("block_cool_off") is True
     _restore_settle(held, raw, now)
-    if held.held_to_length:
+    if held.book.shortened:
         # A stored end lies past the window it was pressed for: a later boot
         # would open that window afresh from the same stamp (#4481).
         await persist(coord)
@@ -885,10 +787,10 @@ def _restore_settle(held: BoostState, raw: Mapping[str, Any], now: datetime) -> 
                               and held.space_boosted is not None else None)
     space = raw.get(CHANNEL_SPACE)
     since = _parse_until(space.get("since")) if isinstance(space, Mapping) else None
-    if since is not None and CHANNEL_SPACE in held.until:
+    if since is not None and held.wish(CHANNEL_SPACE):
         held.space_since = since
     end = _parse_until(space.get("until")) if isinstance(space, Mapping) else None
-    if end is not None and CHANNEL_SPACE not in held.until:
+    if end is not None and not held.wish(CHANNEL_SPACE):
         # The overlay ended while Home Assistant was down: it owes its tail.
         held.settle(end, since)
         held._clear_spent(now)
@@ -1232,9 +1134,9 @@ def hold_off(held: BoostState, reason_of: Callable[..., str | None], now: dateti
     the cycle's snapshot; ``apply`` skips the verdict with none.
     """
     for channel in list(held.held_off):
-        if channel not in held.blocked:
+        if held.wish(channel, block=True) is None:
             held.held_off.pop(channel)
-    for channel in held.blocked:
+    for channel in CHANNELS:
         if not held.block_active(channel, now):
             continue
         prior = held.held_off.get(channel)

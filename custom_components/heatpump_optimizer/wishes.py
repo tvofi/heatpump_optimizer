@@ -9,9 +9,6 @@ from .drift import utc_elapsed_seconds, utc_shift
 
 BOOST = "boost"
 BLOCK = "block"
-AWAY = "away"
-#: The target of a wish for the whole house; otherwise a duty, later a zone.
-HOUSE = "house"
 
 
 @dataclass(frozen=True)
@@ -22,6 +19,18 @@ class Wish:
     target: str
     start: datetime | None
     until: datetime | None
+
+    @property
+    def length(self) -> timedelta | None:
+        if self.start is None or self.until is None:
+            return None
+        return timedelta(seconds=utc_elapsed_seconds(self.until, self.start))
+
+    def stored(self) -> dict[str, object]:
+        """The wish as the store keeps it."""
+        length = self.length
+        return {**({} if self.until is None else {"until": self.until.isoformat()}),
+                **({} if length is None else {"hours": length.total_seconds() / 3600.0})}
 
     def ended(self, now: datetime) -> bool:
         return self.until is not None and utc_elapsed_seconds(self.until, now) <= 0
@@ -48,11 +57,10 @@ class Wishes:
         for wish in over:
             del self.held[wish.kind, wish.target]
         for key, wish in self.held.items():
-            if wish.until is None or wish.start is None:
+            if wish.until is None or (length := wish.length) is None:
                 continue
-            length = utc_elapsed_seconds(wish.until, wish.start)
-            if utc_elapsed_seconds(wish.until, now) > length:
-                self.held[key] = replace(wish, start=now, until=utc_shift(now, timedelta(seconds=length)))
+            if utc_elapsed_seconds(wish.until, now) > length.total_seconds():
+                self.held[key] = replace(wish, start=now, until=utc_shift(now, length))
                 self.shortened = True
         return over
 

@@ -117,7 +117,7 @@ def cycle_interrupt(
     now = dt_util.now()
     if mode not in (MODE_AUTO, MODE_ECONOMY):
         return "hand"
-    blocked_at = held.started(boost.CHANNEL_DHW, block=True)
+    blocked_at = getattr(held.wish(boost.CHANNEL_DHW, block=True), "start", None)
     if (held.block_active(boost.CHANNEL_DHW, now) and blocked_at is not None
             and utc_elapsed_seconds(blocked_at, started) > 0):
         return "hand"
