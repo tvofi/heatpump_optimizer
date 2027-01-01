@@ -16103,6 +16103,13 @@ _HP_LIVE_PAGE = _hp_page_of(_hp_live)
 R.check("null: with the sensors live the plan rows are not calculated and no row fails",
         not any(code in ("unproved", "check_failed", "calculated") for parts in _HP_LIVE_PAGE.values() for _r, code in parts),
         f"{_HP_LIVE_PAGE}")
+_hp_key = lambda one, dhw, buffer: _hp_start.tank_key(
+    SimpleNamespace(dhw_temp_entity=dhw, buffer_tank_temp_entity=buffer),
+    SimpleNamespace(one_store=one, combi_read_lower_probe=True))
+R.check("the tank's sensor is the one the store reads: a combi's single sensor in the buffer's place counts, and none is None",
+        [_hp_key(True, None, "sensor.b"), _hp_key(True, "sensor.d", "sensor.b"), _hp_key(False, None, "sensor.b"), _hp_key(False, "sensor.d", None)]
+        == ["buffer_tank_temp_entity", "dhw_temp_entity", None, "dhw_temp_entity"],
+        f"{_hp_key(True, None, 'sensor.b')}")
 _HP_MODES = _hp_page.paths(_hp_page.EntryConfig.from_mapping(
     {"heat_pump_switch_entity": "switch.a", "heat_curve_displace_entity": "number.c",
      "pump_duty_mode": "observe", "heat_pump_mode_entity": "select.m", "compressor_freq_entity": "number.f",

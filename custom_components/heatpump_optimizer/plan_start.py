@@ -10,13 +10,14 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, NamedTuple
 
-from . import rooms, tank_memory
+from . import rooms
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
     CONF_INDOOR_TEMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
 )
+from .store_probes import store_probes
 
 if TYPE_CHECKING:
     from .entry_config import EntryConfig
@@ -47,7 +48,7 @@ def reading_ok(health: InputHealth | None, key: str | None) -> bool:
 def tank_key(config: EntryConfig, params: ThermalParameters) -> str | None:
     """The setting whose sensor the store reads as its hot water, or None where none is set up."""
     dhw, buffer = config.dhw_temp_entity, config.buffer_tank_temp_entity
-    probe = tank_memory.store_probes(
+    probe = store_probes(
         params.one_store, dhw, buffer, read_lower=params.combi_read_lower_probe
     ).direct_dhw
     key, entity = (

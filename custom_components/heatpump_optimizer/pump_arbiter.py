@@ -207,7 +207,7 @@ from .entry_tasks import EntryTasks
 from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
 from .const import finite_float
-from .tank_memory import store_probes
+from .store_probes import store_probes
 from .pump_slots import (
     SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, differs as _differs, entities as _entities, observed,
     service as _service, slot_entity as _slot_entity,

@@ -356,6 +356,7 @@ custom_components/heatpump_optimizer/
 ├── help_checks.py        # The help page's rows: pure over one evidence tree, never Fine without a reading
 ├── help_page.py          # Gathers that evidence, words it, decides what a member sees
 ├── plan_start.py         # Which sensors were read when a plan was made
+├── store_probes.py       # Which probe each of the two stores reads, records and falls back on
 ├── services.py           # The domain's 17 services: schemas, handlers and registration
 ├── debugger.py           # A week of cycle rows and a minute trace of the inputs
 │                         #   for one entry, kept across a reload and carried by

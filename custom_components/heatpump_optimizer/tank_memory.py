@@ -20,6 +20,7 @@ from . import mixing_valve
 from .const import typed_number
 from .drift import stored_instant, utc_elapsed_seconds
 from .plan_step import PLAN_STEP_MINUTES, covering_index
+from .store_probes import TANKS as _TANKS, store_probes
 from .store import EntryRecord, QuarantiningStore, save_held
 
 from .inputs import InputReading
@@ -34,7 +35,6 @@ _LOGGER = logging.getLogger(__name__)
 TANK_MEMORY_STORE_VERSION = 1
 #: A crash loses at most this much of the newest reading.
 SAVE_EVERY_H = 0.25
-_TANKS = ("dhw", "buffer")
 #: A level that came from neither a reading nor a plan.
 _UNMEASURED = ("kept", "assumed")
 
@@ -97,35 +97,6 @@ def _tank_seed(
     if planned is not None:
         return planned, "plan"
     return (None, None) if fallback is None else fallback(tank)
-
-
-class StoreProbes(NamedTuple):
-    """Probes and fallback order for a plant's hot-water and buffer slots."""
-
-    direct_dhw: str
-    read_lower: bool
-    record: tuple[str, ...]
-    dhw: tuple[str, ...]
-    buffer: tuple[str, ...]
-
-
-def store_probes(
-    one_store: bool,
-    dhw_entity: str | None,
-    buffer_entity: str | None,
-    *,
-    read_lower: bool = True,
-) -> StoreProbes:
-    """Single owner mapping store settings and probe IDs to read/record/fallback roles."""
-    dhw_id, buf_id = dhw_entity or None, buffer_entity or None
-    if not one_store:
-        return StoreProbes("dhw", True, _TANKS, ("dhw",), ("buffer",))
-    if read_lower and dhw_id is not None and buf_id is not None and dhw_id != buf_id:
-        return StoreProbes("dhw", True, _TANKS, _TANKS, ("buffer",))
-    if dhw_id is None and buf_id is None:
-        return StoreProbes("dhw", False, (), (), ())
-    single = "dhw" if dhw_id is not None else "buffer"
-    return StoreProbes(single, False, (single,), (single,), ("buffer",) if read_lower else (single,))
 
 
 def probe_readings(
