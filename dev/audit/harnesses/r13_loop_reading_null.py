@@ -133,12 +133,13 @@ def effect(row):
             {k: v for k, v in row["disk"].items() if k.endswith("_slab_state")}]
 
 
-def taken(tree, only, parts=4):
+def taken(tree, only, parts=2):
     """Every arm's result in ``tree``, by house and reading."""
     runs = [subprocess.Popen([sys.executable, str(HERE), "--part", f"{k}/{parts}", "--only", only], cwd=tree, stdout=subprocess.PIPE, text=True) for k in range(parts)]
     rows = {}
-    for run in runs:
-        text, _ = run.communicate()
+    with ThreadPoolExecutor(parts) as pool:  # read side by side: a full pipe would hold its part still
+        texts = list(pool.map(lambda run: run.communicate()[0], runs))
+    for run, text in zip(runs, texts):
         if run.returncode:
             raise SystemExit(f"a part ended {run.returncode}")
         for line in text.splitlines():
