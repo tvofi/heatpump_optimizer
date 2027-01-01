@@ -1,2 +1,2 @@
 # State
-Done: the third prototype exists (comms snapshot c456dec36276, base d162a52a). Next: points 1 to 6 measured on it again with logs, then the note.
+Done: all six points measured on the final prototype; the second note is written (design/r13-learn-evidence-wip). Next: the suites result into the note, push to design/r13-learn-evidence, RESULT.md.
