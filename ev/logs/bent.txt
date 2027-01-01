@@ -1,0 +1,1 @@
+RESULT bent_settled n=2916 houses_with_bend=18 max_circuits=6 over_0.05=0 worst=(9.237055564881302e-11, ('floor', 'radiators'), ('radiators', 'floor'), {'topology_layout': 'valve_upper_direct_slab'}, 0.5, 'none', (-18.0, 8.0, 1.0, 0.0), 60.0, 9.866088951609926, [(0.233, 0.0), (0.233, 0.0), (0.35, 0.0), (0.35, 0.0)])

@@ -1,0 +1,6 @@
+modes ['auto', 'boost', 'comfort', 'economy', 180.0, 'off']
+== ('fan_convectors', 'radiators')|('floor', 'radiators') manual mode=auto: planned=True cost=53.763 entities=84 entity_errors=[] exc=None
+   diag ok 13 keys issues []
+   learned {'heat_loss_coefficient': 0.15, 'upper_floor_heat_loss': 0.08, 'lower_floor_heat_loss': 0.07, 'emitter_evidence': 0.0, 'emitter_output': (), 'cop_nominal': 3.5, 'internal_gains': 0.3}
+   calls 5 [('06:00', 'switch', 'turn_on', {'entity_id': 'switch.heat_pump_switch'}), ('06:00', 'number', 'set_value', {'entity_id': 'number.heat_curve_displace', 'value': 2}), ('06:30', 'switch', 'turn_on', {'entity_id': 'switch.heat_pump_switch'}), ('06:30', 'number', 'set_value', {'entity_id': 'number.heat_curve_displace', 'value': 3}), ('07:00', 'number', 'set_value', {'entity_id': 'number.heat_curve_displace', 'value': -3})]
+   plan [0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 3.45, 2.55, 1.86, 1.36, 2.76, 2.56]

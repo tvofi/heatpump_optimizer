@@ -1,0 +1,73 @@
+1 floor one none 500 l e0                  same
+1 floor two none 500 l e0                  same
+1 floor one smart_read 500 l e0            same
+1 floor two smart_read 500 l e0            same
+2 floors one,one none 500 l e0             same
+2 floors two,one none 500 l e0             same
+2 floors one,two none 500 l e0             same
+2 floors two,two none 500 l e0             same
+2 floors one,one smart_read 500 l e0       same
+2 floors two,one smart_read 500 l e0       new plan
+2 floors one,two smart_read 500 l e0       new plan
+2 floors two,two smart_read 500 l e0       new plan
+2 floors one,one direct 500 l e0           same
+2 floors two,one direct 500 l e0           new plan
+2 floors one,two direct 500 l e0           new plan
+2 floors two,two direct 500 l e0           new plan
+1 floor one none 500 l e1                  same
+1 floor two none 500 l e1                  same
+1 floor one smart_read 500 l e1            same
+1 floor two smart_read 500 l e1            same
+2 floors one,one none 500 l e1             same
+2 floors two,one none 500 l e1             same
+2 floors one,two none 500 l e1             same
+2 floors two,two none 500 l e1             same
+2 floors one,one smart_read 500 l e1       same
+2 floors two,one smart_read 500 l e1       new plan
+2 floors one,two smart_read 500 l e1       new plan
+2 floors two,two smart_read 500 l e1       new plan
+2 floors one,one direct 500 l e1           same
+2 floors two,one direct 500 l e1           new plan
+2 floors one,two direct 500 l e1           new plan
+2 floors two,two direct 500 l e1           new plan
+1 floor one none 0 l e0                    same
+1 floor two none 0 l e0                    same
+1 floor one smart_read 0 l e0              same
+1 floor two smart_read 0 l e0              same
+2 floors one,one none 0 l e0               same
+2 floors two,one none 0 l e0               same
+2 floors one,two none 0 l e0               same
+2 floors two,two none 0 l e0               same
+2 floors one,one smart_read 0 l e0         same
+2 floors two,one smart_read 0 l e0         new plan
+2 floors one,two smart_read 0 l e0         new plan
+2 floors two,two smart_read 0 l e0         new plan
+2 floors one,one direct 0 l e0             same
+2 floors two,one direct 0 l e0             new plan
+2 floors one,two direct 0 l e0             new plan
+2 floors two,two direct 0 l e0             new plan
+1 floor one none 0 l e1                    same
+1 floor two none 0 l e1                    same
+1 floor one smart_read 0 l e1              same
+1 floor two smart_read 0 l e1              same
+2 floors one,one none 0 l e1               same
+2 floors two,one none 0 l e1               same
+2 floors one,two none 0 l e1               same
+2 floors two,two none 0 l e1               same
+2 floors one,one smart_read 0 l e1         same
+2 floors two,one smart_read 0 l e1         new plan
+2 floors one,two smart_read 0 l e1         new plan
+2 floors two,two smart_read 0 l e1         new plan
+2 floors one,one direct 0 l e1             same
+2 floors two,one direct 0 l e1             new plan
+2 floors one,two direct 0 l e1             new plan
+2 floors two,two direct 0 l e1             new plan
+2 groups none                              same
+2 groups smart_read                        same
+3 groups none                              same
+3 groups smart_read                        same
+RESULT houses=68
+RESULT planned_before=44
+RESULT planned_after=68
+RESULT moved=0
+RESULT seen_nudge=64

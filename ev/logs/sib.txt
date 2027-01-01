@@ -1,0 +1,1 @@
+RESULT experiment_start n=576 worst_imbalance_kw=(3.552713678800501e-15, ('floor', 'radiators'), ('radiators', 'floor'), {}, 0.0, 'manual', 19.0, -15.0) zone_heat_read_off_by=3.3306690738754696e-15 errors=0 []

@@ -1,0 +1,2 @@
+layouts direct: [False, False, True, False]
+RESULT settled_drift n=2160 over_0.05K_per_h=0 worst=(9.237055564881302e-11, (('floor', 'radiators'), ('radiators', 'floor'), {'topology_layout': 'valve_upper_direct_slab'}, 0.0, (-18.0, 8.0, 1.0, 0.0), 57.142857142857146, 9.497, 9.497)) heat_not_monotone=0

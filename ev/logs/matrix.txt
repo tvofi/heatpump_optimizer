@@ -1,0 +1,14 @@
+{'H': 448, 'B': 448}
+('buf_e1', 'new_plan') 24
+('buf_e1', 'same') 88
+('combi_all', 'new_plan') 24
+('combi_all', 'same') 88
+('direct', 'new_plan') 24
+('direct', 'same') 88
+('two_tank', 'new_plan') 24
+('two_tank', 'same') 88
+[]
+Counter({'ERR ValueError: operands could not be broadcast together with shapes (3,) (2,) ': 48, 'ERR ValueError: operands could not be broadcast together with shapes (4,) (2,) ': 48})
+flags {'two_tank': {'two': 54, 'direct': 0, 'one': 0}, 'direct': {'two': 0, 'direct': 54, 'one': 0}, 'combi_all': {'two': 0, 'direct': 0, 'one': 42}, 'buf_e1': {'two': 0, 'direct': 0, 'one': 0}}
+{'room_temp_trajectory': [19.672961383903672, 21.396465934062878], 'slab_temp_trajectory': [22.075845336604083, 23.985385753289755], 'upper_temp_trajectory': [19.11548926545373, 21.5609515446094], 'lower_temp_trajectory': [19.787742133372753, 21.419865273465053], 'buffer_temp_trajectory': [19.445660077767748, 69.99996676211715], 'upper_slab_temp_trajectory': [20.937176727578745, 23.054013105036248], 'dhw_temp_trajectory': [43.338149901526585, 55.48794466632775], 'wood_temp_trajectory': [22.882883492389706, 52.0]}
+NORMALISED Counter()

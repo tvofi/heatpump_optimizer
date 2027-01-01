@@ -1,0 +1,66 @@
+cell (('radiators',), ('floor',), True, 'none', 'shoulder') 1 2 []
+cell (('radiators',), ('floor',), True, 'none', 'winter_mild') 1 2 []
+cell (('radiators',), ('floor',), True, 'smart_read', 'shoulder') 1 2 []
+cell (('radiators',), ('floor',), True, 'manual', 'shoulder') 1 2 []
+cell (('fan_convectors',), ('radiators',), True, 'none', 'winter_mild') 1 2 []
+cell (('fan_convectors',), ('radiators',), True, 'none', 'shoulder') 1 2 []
+cell (('radiators',), ('floor',), True, 'smart_write', 'shoulder') 1 2 []
+cell (('fan_convectors',), ('radiators',), True, 'smart_read', 'shoulder') 1 2 []
+cell (('fan_convectors',), ('radiators',), True, 'manual', 'shoulder') 1 2 []
+cell (('radiators',), ('radiators',), True, 'none', 'winter_mild') 1 2 []
+cell (('radiators',), ('radiators',), True, 'none', 'shoulder') 1 0 []
+cell (('radiators',), ('floor',), True, 'smart_read', 'winter_mild') 1 2 []
+cell (('fan_convectors',), ('radiators',), True, 'smart_write', 'shoulder') 1 2 []
+cell (('fan_convectors',), ('radiators',), True, 'smart_read', 'winter_mild') 1 2 []
+cell (('radiators',), ('radiators',), True, 'smart_read', 'shoulder') 1 2 []
+cell (('fan_convectors', 'radiators'), ('fan_convectors', 'radiators'), True, 'none', 'winter_mild') 1 4 []
+cell (('fan_convectors', 'radiators'), ('fan_convectors', 'radiators'), True, 'none', 'shoulder') 1 0 []
+cell (('radiators',), ('radiators',), True, 'smart_write', 'shoulder') 1 2 []
+cell (('radiators',), ('radiators',), True, 'manual', 'shoulder') 1 2 []
+cell (('radiators',), ('radiators',), True, 'smart_read', 'winter_mild') 1 2 []
+cell (('fan_convectors', 'radiators'), ('fan_convectors', 'radiators'), True, 'manual', 'shoulder') 1 4 []
+cell (('fan_convectors', 'radiators'), ('fan_convectors', 'radiators'), True, 'smart_read', 'shoulder') 1 4 []
+cell (('fan_convectors', 'radiators'), ('floor', 'radiators'), True, 'none', 'shoulder') 1 4 []
+cell (('fan_convectors', 'radiators'), ('fan_convectors', 'radiators'), True, 'smart_write', 'shoulder') 1 4 []
+cell (('fan_convectors', 'radiators'), ('floor', 'radiators'), True, 'none', 'winter_mild') 1 4 []
+cell (('fan_convectors', 'radiators'), ('fan_convectors', 'radiators'), True, 'smart_read', 'winter_mild') 1 4 []
+cell (('fan_convectors', 'radiators'), ('floor', 'radiators'), True, 'smart_read', 'shoulder') 1 4 []
+cell (('fan_convectors', 'radiators'), ('floor', 'radiators'), True, 'manual', 'shoulder') 1 4 []
+cell (('floor', 'radiators'), ('floor', 'radiators'), True, 'none', 'shoulder') 1 4 []
+cell (('floor', 'radiators'), ('floor', 'radiators'), True, 'none', 'winter_mild') 1 4 []
+cell (('fan_convectors', 'radiators'), ('floor', 'radiators'), True, 'smart_write', 'shoulder') 1 4 []
+cell (('floor', 'radiators'), ('floor', 'radiators'), True, 'smart_read', 'shoulder') 1 4 []
+cell (('floor', 'radiators'), ('floor', 'radiators'), True, 'manual', 'shoulder') 1 4 []
+cell (('fan_convectors', 'radiators'), ('floor',), True, 'none', 'winter_mild') 1 3 []
+cell (('fan_convectors', 'radiators'), ('floor',), True, 'none', 'shoulder') 1 0 []
+cell (('floor', 'radiators'), ('floor', 'radiators'), True, 'smart_write', 'shoulder') 1 4 []
+cell (('fan_convectors', 'radiators'), ('floor', 'radiators'), True, 'smart_read', 'winter_mild') 1 4 []
+cell (('floor', 'radiators'), ('floor', 'radiators'), True, 'smart_read', 'winter_mild') 1 4 []
+cell (('fan_convectors', 'radiators'), ('floor',), True, 'manual', 'shoulder') 1 3 []
+cell (('fan_convectors', 'radiators'), ('floor',), True, 'smart_read', 'shoulder') 1 3 []
+cell (('radiators',), ('floor', 'radiators'), True, 'none', 'shoulder') 1 3 []
+cell (('radiators',), ('floor', 'radiators'), True, 'none', 'winter_mild') 1 3 []
+cell (('fan_convectors', 'radiators'), ('floor',), True, 'smart_write', 'shoulder') 1 3 []
+cell (('radiators',), ('floor', 'radiators'), True, 'smart_read', 'shoulder') 1 3 []
+cell (('radiators',), ('floor', 'radiators'), True, 'manual', 'shoulder') 1 3 []
+cell (('radiators',), ('floor', 'radiators'), True, 'smart_write', 'shoulder') 1 3 []
+cell (('fan_convectors', 'radiators'), ('floor',), True, 'smart_read', 'winter_mild') 1 3 []
+cell (('radiators',), ('floor', 'radiators'), True, 'smart_read', 'winter_mild') 1 3 []
+cell ((), ('fan_convectors', 'radiators'), False, 'smart_read', 'winter_mild') 1 2 []
+cell ((), ('floor', 'radiators'), False, 'smart_read', 'winter_mild') 1 2 []
+cell ((), (), True, 'smart_read', 'winter_mild') 1 2 []
+   form: {} {'upper': [{'kind': 'radiators'}], 'lower': [{'kind': 'radiators'}, {'kind': 'floor'}]}
+RESULT form_errors_two_kinds=0 count
+   [[], ['fan_convectors', 'radiators'], False, 'smart_read', 'winter_mild'] {'planned': 1, 'circuits': 2, 'err': [], 'where': [], 'issues': [], 'exc': None}
+   [[], ['floor', 'radiators'], False, 'smart_read', 'winter_mild'] {'planned': 1, 'circuits': 2, 'err': [], 'where': [], 'issues': [], 'exc': None}
+   [[], [], True, 'smart_read', 'winter_mild'] {'planned': 1, 'circuits': 2, 'err': [], 'where': [], 'issues': ['lower_floor_modelled'], 'exc': None}
+RESULT one_kind_unplanned=0 count of 18
+RESULT two_kinds_unplanned=0 count of 30
+RESULT control_unplanned=0 count of 3
+RESULT two_kinds_none_unplanned=0 count of 10
+RESULT two_kinds_manual_unplanned=0 count of 5
+RESULT two_kinds_smart_read_unplanned=0 count of 10
+RESULT two_kinds_smart_write_unplanned=0 count of 5
+RESULT thread_factor=1.0 (pinned; no timing claimed)
+RESULT load1=8.81
+RESULT swapins=0

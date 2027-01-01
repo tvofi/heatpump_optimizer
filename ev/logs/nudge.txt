@@ -1,0 +1,10 @@
+R|F      nudge=0      cost=34.1646 objective=43.2522 base=62.5965 work=120384.0/None dropped={} cpu=48.1s
+G+R|F    nudge=0      cost=34.0827 objective=43.2564 base=62.5965 work=130848.0/None dropped={} cpu=53.9s
+R|F      nudge=1e-12  cost=34.2058 objective=43.2676 base=62.5965 work=123168.0/None dropped={} cpu=47.2s
+R|R      nudge=0      cost=41.9069 objective=48.2081 base=62.1389 work=150336.0/None dropped={} cpu=60.1s
+G+R|G+R  nudge=0      cost=42.0019 objective=48.1108 base=62.1389 work=153888.0/None dropped={} cpu=79.3s
+R|R      nudge=1e-12  cost=41.8558 objective=48.1565 base=62.1389 work=156096.0/None dropped={} cpu=69.4s
+R|F      nudge=-1e-12 cost=34.1222 objective=43.0769 base=62.3756 work=114336.0/None dropped={} cpu=41.8s
+R|F+R    nudge=0      cost=36.0820 objective=44.8941 base=61.1379 work=146112.0/None dropped={} cpu=56.6s
+F+R|R+F  nudge=0      cost=29.5717 objective=56.6679 base=61.4730 work=123840.0/None dropped={} cpu=56.3s
+R|F      nudge=3e-12  cost=34.3208 objective=43.0763 base=62.3756 work=132672.0/None dropped={} cpu=47.8s

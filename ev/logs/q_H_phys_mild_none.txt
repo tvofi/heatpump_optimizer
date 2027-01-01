@@ -1,0 +1,15 @@
+layouts direct: [False, False, True, False]
+RESULT settled_drift n=0 over_0.05K_per_h=0 worst=(0, None) heat_not_monotone=0
+mild none       ev0 R|F      C=2 ua=[0.467, 0.7] cost=6.3144 base=20.554281059177082 kWh=19.183 up=[18.50,21.19] lo=[19.91,20.65] t=3.74s
+mild none       ev0 G+R|F    C=3 ua=[0.233, 0.233, 0.7] cost=6.3478 base=20.554281059176965 kWh=19.206 up=[18.51,21.19] lo=[19.91,20.64] t=3.37s
+mild none       ev0 R+R|F    C=2 ua=[0.467, 0.7] cost=6.3144 base=20.554281059177082 kWh=19.183 up=[18.50,21.19] lo=[19.91,20.65] t=2.63s
+mild none       ev0 R|F+F    C=2 ua=[0.467, 0.7] cost=6.3144 base=20.554281059177082 kWh=19.183 up=[18.50,21.19] lo=[19.91,20.65] t=3.87s
+mild none       ev0 R|F+R    C=3 ua=[0.467, 0.35, 0.35] cost=6.5915 base=20.538759591237767 kWh=19.650 up=[18.51,21.67] lo=[19.99,20.97] t=2.90s
+mild none       ev0 R|R      C=2 ua=[0.467, 0.7] cost=8.5065 base=21.067516614624072 kWh=20.976 up=[18.53,21.54] lo=[19.51,21.15] t=2.25s
+mild none       ev0 G+R|G+R  C=4 ua=[0.233, 0.233, 0.35, 0.35] cost=8.4942 base=21.06751661462395 kWh=20.985 up=[18.53,21.54] lo=[19.51,21.16] t=2.19s
+mild none       ev0 F+R|R+F  C=4 ua=[0.233, 0.233, 0.35, 0.35] cost=4.7835 base=22.768320204171516 kWh=19.595 up=[18.76,20.79] lo=[19.71,21.05] t=1.60s
+mild none       ev1 R|F      C=2 ua=[0.467, 0.7] cost=6.3144 base=20.554281059177082 kWh=19.183 up=[18.50,21.19] lo=[19.91,20.65] t=3.92s
+mild none       ev1 R+R|F    C=2 ua=[0.467, 0.7] cost=6.3144 base=20.554281059177082 kWh=19.183 up=[18.50,21.19] lo=[19.91,20.65] t=3.08s
+mild none       ev1 G+R|F    C=3 ua=[0.233, 0.233, 0.7] cost=6.3478 base=20.554281059176965 kWh=19.206 up=[18.51,21.19] lo=[19.91,20.64] t=2.91s
+mild none       ev1 R|F+R    C=3 ua=[0.467, 0.35, 0.35] cost=6.5915 base=20.538759591237767 kWh=19.650 up=[18.51,21.67] lo=[19.99,20.97] t=2.84s
+mild none       ev1 R|F+F    C=2 ua=[0.467, 0.7] cost=6.3144 base=20.554281059177082 kWh=19.183 up=[18.50,21.19] lo=[19.91,20.65] t=4.84s

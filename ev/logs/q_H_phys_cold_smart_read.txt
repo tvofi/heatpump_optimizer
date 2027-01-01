@@ -1,0 +1,16 @@
+layouts direct: [False, False, True, False]
+RESULT settled_drift n=0 over_0.05K_per_h=0 worst=(0, None) heat_not_monotone=0
+fields ['power_schedule', 'room_temp_trajectory', 'slab_temp_trajectory', 'timestamps', 'prices', 'predicted_cost', 'baseline_cost', 'predicted_savings', 'savings_percentage', 'optimal_setpoints', 'status', 'solve_time_ms', 'work_budget', 'work_spent', 'work_dropped', 'deferred_energy_cost', 'fuel_cost', 'outdoor_temps', 'displace_schedule', 'heat_pump_on_schedule', 'buffer_temp_trajectory', 'valve_target_schedule', 'wood_temp_trajectory', 'objective_value', 'dhw_breach_cost', '_ranked_dhw_breach_cost', 'store_flux', 'upper_slab_temp_trajectory', 'upper_temp_trajectory', 'lower_temp_trajectory', 'zone_temps', 'source_kw_schedule', 'source_fuel_cost', 'solar_gain_trajectory', 'upper_setpoints', 'lower_setpoints', 'dhw_power_schedule', 'baseline_power_schedule', 'settlement_schedule', 'dhw_temp_trajectory', 'dhw_heating_cost', 'space_cop', 'dhw_cop', 'predictive_info', 'space_reasons', 'dhw_reasons', 'run_why', 'space_drivers', 'price_known', 'projected_peak_kw', 'peak_cost', 'compressor_starts', 'pv_surplus', 'pv_export_price', 'pv_self_consumed_kwh', 'manual_pins_active', 'manual_released_space', 'manual_released_dhw', 'mode_blocked_space', 'mode_blocked_dhw', 'duty_floor_kw', 'dhw_room_kw', 'solve_band']
+cold smart_read ev0 R|F      C=2 ua=[0.467, 0.7] cost=34.1480 base=62.83795048392331 kWh=56.485 up=[18.50,21.02] lo=[19.35,20.27] t=108.27s
+cold smart_read ev0 G+R|F    C=3 ua=[0.233, 0.233, 0.7] cost=34.7245 base=62.837950483923 kWh=57.944 up=[18.50,21.05] lo=[19.35,20.27] t=67.89s
+cold smart_read ev0 R+R|F    C=2 ua=[0.467, 0.7] cost=34.1480 base=62.83795048392331 kWh=56.485 up=[18.50,21.02] lo=[19.35,20.27] t=117.24s
+cold smart_read ev0 R|F+F    C=2 ua=[0.467, 0.7] cost=34.1480 base=62.83795048392331 kWh=56.485 up=[18.50,21.02] lo=[19.35,20.27] t=74.93s
+cold smart_read ev0 R|F+R    C=3 ua=[0.467, 0.35, 0.35] cost=36.4370 base=61.753104988027374 kWh=58.710 up=[18.50,20.94] lo=[19.81,20.88] t=159.51s
+cold smart_read ev0 R|R      C=2 ua=[0.467, 0.7] cost=42.1697 base=62.611085890805356 kWh=63.235 up=[18.50,20.90] lo=[19.57,21.29] t=96.69s
+cold smart_read ev0 G+R|G+R  C=4 ua=[0.233, 0.233, 0.35, 0.35] cost=42.0019 base=62.13892371940287 kWh=63.677 up=[18.50,21.04] lo=[19.56,21.37] t=77.31s
+cold smart_read ev0 F+R|R+F  C=4 ua=[0.233, 0.233, 0.35, 0.35] cost=29.8270 base=62.06598940756422 kWh=56.462 up=[18.50,20.60] lo=[19.68,20.90] t=76.19s
+cold smart_read ev1 R|F      C=2 ua=[0.061, 0.326] cost=83.6979 base=61.70646290260993 kWh=86.934 up=[18.49,20.60] lo=[20.20,21.93] t=17.53s
+cold smart_read ev1 R+R|F    C=2 ua=[0.061, 0.326] cost=83.6979 base=61.70646290260993 kWh=86.934 up=[18.49,20.60] lo=[20.20,21.93] t=19.62s
+cold smart_read ev1 G+R|F    C=3 ua=[0.233, 0.233, 0.7] cost=34.0827 base=62.59648676260718 kWh=56.542 up=[18.50,21.08] lo=[19.36,20.27] t=61.74s
+cold smart_read ev1 R|F+R    C=3 ua=[0.467, 0.35, 0.35] cost=36.3766 base=61.48156631981372 kWh=58.952 up=[18.50,20.97] lo=[19.80,20.91] t=65.11s
+cold smart_read ev1 R|F+F    C=2 ua=[0.061, 0.326] cost=83.6979 base=61.70646290260993 kWh=86.934 up=[18.49,20.60] lo=[20.20,21.93] t=25.10s

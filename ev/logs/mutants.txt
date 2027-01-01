@@ -1,0 +1,7 @@
+null [('features_model', 0, []), ('guard_pins', 0, [])]
+unshared_slab [('features_model', 0, []), ('guard_pins', 0, [])]
+places_by_zone [('features_model', 1, ["  FAIL the heat booked for the steady house is the sum over its circuits, each floor's air and slab balances on its own circuits, and the house loses what it is given: one kind a floor or several, a s", '1 of 1227 FEATURE CHECKS (MODEL SEAM) FAILED']), ('guard_pins', 0, [])]
+slab_takes_all [('features_model', 1, ["  FAIL the heat booked for the steady house is the sum over its circuits, each floor's air and slab balances on its own circuits, and the house loses what it is given: one kind a floor or several, a s", '1 of 1227 FEATURE CHECKS (MODEL SEAM) FAILED']), ('guard_pins', 0, [])]
+node_air_only [('features_model', 0, []), ('guard_pins', 0, [])]
+booked_air_only [('features_model', 1, ["  FAIL the heat booked for the steady house is the sum over its circuits, each floor's air and slab balances on its own circuits, and the house loses what it is given: one kind a floor or several, a s", '1 of 1227 FEATURE CHECKS (MODEL SEAM) FAILED']), ('guard_pins', 1, ['  FAIL batch-e-36 valve_store L409 dt=0, L626/640 settled, L673/680 top_eq', '1 of 1248 GUARD PIN CHECKS FAILED'])]
+flow_unsummed [('features_model', 1, ["  FAIL the heat booked for the steady house is the sum over its circuits, each floor's air and slab balances on its own circuits, and the house loses what it is given: one kind a floor or several, a s", '1 of 1227 FEATURE CHECKS (MODEL SEAM) FAILED']), ('guard_pins', 0, [])]

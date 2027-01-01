@@ -1,0 +1,6 @@
+modes ['auto', 'boost', 'comfort', 'economy', 180.0, 'off']
+== ('fan_convectors', 'radiators')|('floor', 'radiators') manual mode=auto: planned=False cost=None entities=84 entity_errors=[] exc=None
+   diag ok 13 keys issues ['solve_failures']
+   learned {'heat_loss_coefficient': 0.15, 'upper_floor_heat_loss': 0.08, 'lower_floor_heat_loss': 0.07, 'emitter_evidence': 0.0, 'emitter_output': (), 'cop_nominal': 3.5, 'internal_gains': 0.3}
+   calls 0 []
+   log 1 ERROR:log_latch:Optimization failed: operands could not be broadcast together with shapes (4,) (2,) 

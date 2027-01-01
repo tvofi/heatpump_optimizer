@@ -1,0 +1,12 @@
+== ('fan_convectors', 'radiators')|('floor', 'radiators') smart_write mode=auto: planned=True cost=59.023 entities=84 entity_errors=[] exc=None
+   diag ok 13 keys issues []
+   learned {'heat_loss_coefficient': 0.15, 'upper_floor_heat_loss': 0.08, 'lower_floor_heat_loss': 0.07, 'emitter_evidence': 0.0, 'emitter_output': (), 'cop_nominal': 3.5, 'internal_gains': 0.3}
+   calls 2 [('06:00', 'number', 'set_value', {'entity_id': 'number.mixing_valve_write', 'value': 23}), ('09:00', 'number', 'set_value', {'entity_id': 'number.heat_curve_displace', 'value': -3})]
+   log 1 ERROR:log_latch:Optimization failed: operands could not be broadcast together with shapes (4,) (2,) 
+   plan [0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.39, 1.42, 1.47, 1.55, 4.03, 4.01, 4.0, 3.99, 4.07, 4.01]
+   _comfort_learner {'configured_weight': 5.0, 'learned_weight': 5.0, 'evidence': 0.0, 'overrides': 0, 'last_update': None, 'history': []}
+   _dhw_learner {'_tank_entity': '', '_params': <function HeatPumpOptimizerCoordinator._init_dhw_learning.<locals>.<lambda> at 0x7f37dad67c10>, '_holidays': <function HeatPumpOptimizerCoordinator._init_dhw_learning.<locals>.<lambda> at 0x7f37dad67e20>, '_publish': functools.p
+   _learned {'_ports': LearningPorts(params=<function _learning_ports.<locals>.<lambda> at 0x7f37dad58460>, config=<function _learning_ports.<locals>.<lambda> at 0x7f37dad58510>, comfort_floor_c=<function _learning_ports.<locals>.<lambda> at 0x7f37dad585c0>, state=<functi
+   _learner_freezes {}
+   _price_learner {'model': PriceShapeModel(shapes=[[0.42477876106194684, 0.42477876106194684, 0.42477876106194684, 0.42477876106194684, 0.42477876106194684, 0.6508706822723378, 0.6508706822723378, 1.6100485298315728, 1.6100485298315728, 1.6100485298315728, 0.7878960890665143, 
+   _sysid {'config': SysIdConfig(min_outdoor_temp=-5.0, max_outdoor_temp=10.0, max_price_percentile=30.0, start_hour=23, end_hour=5, max_excursion_c=0.8, settle_hours=1.0, step_hours=2.0, relax_hours=2.0, gains_prior_kw=0.3, thermal_mass_prior=10.0, sensor_drift_prior_c
