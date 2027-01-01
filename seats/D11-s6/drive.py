@@ -5,9 +5,9 @@ METRIC  silent = driven sites where the violating input is refused (rc != 0) at 
         neutered tool, while the tool's own CI control exits 0 on that same neutered tool.
 KEY     exit statuses of the production command line. Each row re-runs the control itself; nothing is read from a file.
 RUN     python3 dev/audit/rounds/round13/D11/s6/drive.py [case-substring]   (repository root, PYTHONPATH=tests/hastub)
-        `drive.py union {entry|rule|null}` writes $UNION_TREE for union_controls.sh, the secondary controls.
+        `drive.py union {entry|rule|null}` writes $UNION_TREE for union_controls.sh, the secondary controls (EXCLUDE=<case,...> leaves cases out).
 EXPECT  see REPORT.md, exact. BASELINE 9b111749abb5. MACHINE linux x86_64.
-PERTURB the neutered site; the null control column `clean` is the unmutated tool on the unviolated tree (rc 0).
+PERTURB NEUTER=0 leaves every site as it ships: both silent_* counts -> 0 (each violating input is refused). The null control column `clean` is the unmutated tool on the unviolated tree (rc 0).
 """
 import os
 for _v in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","NUMEXPR_NUM_THREADS","VECLIB_MAXIMUM_THREADS"):
@@ -79,7 +79,7 @@ def main():
     if sys.argv[1:2] == ["union"]:   # union {entry|rule|null}: every neuter of that class, in one tree
         t = pathlib.Path(os.environ["UNION_TREE"]); S.make_tree(t)
         for tool in {c[2] for c in C}:
-            src = (S.ROOT/tool).read_text(); lines = {c[3] for c in C if c[2] == tool and c[1] == sys.argv[2]}
+            src = (S.ROOT/tool).read_text(); lines = {c[3] for c in C if c[2] == tool and c[1] == sys.argv[2] and c[0] not in os.environ.get("EXCLUDE", "").split(",")}
             for s in sorted((x for x in S.sites(tool) if x["line"] in lines), key=lambda x: -x["start"]): src = src[:s["start"]] + s["repl"] + src[s["end"]:]
             (t/tool).write_text(src)
         return 0
@@ -95,9 +95,11 @@ def main():
         cur = (t/tool).read_text(); src = (S.ROOT/tool).read_text(); s = next(x for x in S.sites(tool) if x["line"] == line)
         frag_txt = src[s["start"]:s["end"]]; pre = src[max(0, s["start"]-60):s["start"]]
         assert cur.count(pre + frag_txt) == 1, name
-        (t/tool).write_text(cur.replace(pre + frag_txt, pre + s["repl"]))
+        KEEP = os.environ.get("NEUTER") == "0"
+        if not KEEP: (t/tool).write_text(cur.replace(pre + frag_txt, pre + s["repl"]))
         m, _, mt = S.control(t, cmd, tmp, 300)
-        g(); (t/tool).write_text(src[:s["start"]] + s["repl"] + src[s["end"]:]); rcs = [S.control(t, k, tmp, 300)[0] for k in S.TOOLS[tool][1]]
+        g(); (t/tool).write_text(src if KEEP else src[:s["start"]] + s["repl"] + src[s["end"]:])
+        rcs = ["-"] if KEEP else [S.control(t, k, tmp, 900)[0] for k in S.TOOLS[tool][1]]
         silent = b != 0 and m == 0 and not any(rcs); n[kind] += silent; red += b != 0
         lastb = [l for l in bt.splitlines() if l.strip()][-1:]; lastm = [l for l in mt.splitlines() if l.strip()][-1:]
         print(f"{'SILENT' if silent else 'held  '} {name} {tool}:{line} clean={c0} refused_rc={b} neutered_rc={m} control={rcs}\n     base: {(lastb or [''])[0][:150]}\n     mut:  {(lastm or [''])[0][:150]}", flush=True)

@@ -1,2 +1,7 @@
 RESULT policy_lint_rc=1 count
 FIXTURE VACUOUS: the raise-justification arm on prepr/raise/bare-payments.md drew 0 error(s) (); budget_raise_gate.py refuses this body on its `Payments tried` clause, so pr-body must refuse it alone
+RESULT mutants_rc=1 count
+MUTANTS: null control FAILED -- the unmutated acceptance returned 1, so no mutant below proves anything. First refusal: FIXTURE VACUOUS: the raise-justification arm on prepr/raise/bare-payments.md drew 0 error(s) (); budget_raise_
+RESULT ci_predict_rc=0 count
+RESULT check_wave_rc=0 count
+  FAIL (probe, expected) threw: deliberate

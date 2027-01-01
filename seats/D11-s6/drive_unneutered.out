@@ -1,0 +1,85 @@
+held   agreement-exit tools/policy/agreement.mjs:1438 clean=- refused_rc=1 neutered_rc=1 control=['-']
+     base: AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered
+     mut:  AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered
+held   agreement_py-exit tools/policy/agreement_py.py:584 clean=0 refused_rc=2 neutered_rc=2 control=['-']
+     base: policy-docs restore note) and is a registry entry the base cannot carry.
+     mut:  policy-docs restore note) and is a registry entry the base cannot carry.
+held   budget_gate-exit tools/policy/budget_raise_gate.py:2094 clean=0 refused_rc=1 neutered_rc=1 control=['-']
+     base: `## Raise justification` lacks a `Payments tried:` line
+     mut:  `## Raise justification` lacks a `Payments tried:` line
+held   role_pack-exit tools/policy/role_pack.py:371 clean=0 refused_rc=1 neutered_rc=1 control=['-']
+     base:      tools/audit/seat/INSTRUMENTS.md: in the role's plan, absent from the pack
+     mut:       tools/audit/seat/INSTRUMENTS.md: in the role's plan, absent from the pack
+held   rules_sync-exit tools/policy/rules_sync.mjs:460 clean=0 refused_rc=1 neutered_rc=1 control=['-']
+     base: RULES-SYNC: 1 file(s) out of date. Run without --check.
+     mut:  RULES-SYNC: 1 file(s) out of date. Run without --check.
+held   fragments-exit tools/policy/fragments_sync.mjs:224 clean=0 refused_rc=1 neutered_rc=1 control=['-']
+     base: FRAGMENTS: 1 copy(ies) differ from .claude/workflows/web-fragments.md. That file is the canonical text; change it there and copy it out, never the oth
+     mut:  FRAGMENTS: 1 copy(ies) differ from .claude/workflows/web-fragments.md. That file is the canonical text; change it there and copy it out, never the oth
+held   fragments-keyless-exit tools/policy/fragments_sync.mjs:236 clean=0 refused_rc=1 neutered_rc=1 control=['-']
+     base: FRAGMENTS: 1 stamp push(es) without the deploy key. After decision 0009 step 5 main refuses them; pass --push-key ~/.zcode/stamp-deploy.key --known-ho
+     mut:  FRAGMENTS: 1 stamp push(es) without the deploy key. After decision 0009 step 5 main refuses them; pass --push-key ~/.zcode/stamp-deploy.key --known-ho
+held   field_coverage-exit tools/policy/field_coverage.mjs:805 clean=0 refused_rc=1 neutered_rc=1 control=['-']
+     base: FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
+     mut:  FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
+held   figure_lint-exit tools/policy/figure_lint.mjs:665 clean=- refused_rc=1 neutered_rc=1 control=['-']
+     base: A figure whose command cannot run states the same number whatever the world holds. Repair the command, or state the figure without one and say what it
+     mut:  A figure whose command cannot run states the same number whatever the world holds. Repair the command, or state the figure without one and say what it
+held   friction-die tools/policy/friction_issues.mjs:629 clean=- refused_rc=1 neutered_rc=1 control=['-']
+     base: FRICTION FILED: nothing -- refusing: the stats output is unreadable (ENOENT: no such file or directory, open 'nosuch') -- a filing step with no histog
+     mut:  FRICTION FILED: nothing -- refusing: the stats output is unreadable (ENOENT: no such file or directory, open 'nosuch') -- a filing step with no histog
+held   figure_lint-git tools/policy/figure_lint.mjs:357 clean=- refused_rc=1 neutered_rc=1 control=['-']
+     base: A figure whose command cannot run states the same number whatever the world holds. Repair the command, or state the figure without one and say what it
+     mut:  A figure whose command cannot run states the same number whatever the world holds. Repair the command, or state the figure without one and say what it
+held   rules_sync-hook tools/policy/rules_sync.mjs:93 clean=- refused_rc=1 neutered_rc=1 control=['-']
+     base: Node.js v22.24.0
+     mut:  Node.js v22.24.0
+held   brief_lint-exit tools/policy/brief_lint.mjs:2033 clean=0 refused_rc=1 neutered_rc=1 control=['-']
+     base: TOTAL: 2 error(s) across 1 file(s)
+     mut:  TOTAL: 2 error(s) across 1 file(s)
+held   brief_lint-dotted tools/policy/brief_lint.mjs:694 clean=0 refused_rc=1 neutered_rc=1 control=['-']
+     base: TOTAL: 2 error(s) across 1 file(s)
+     mut:  TOTAL: 2 error(s) across 1 file(s)
+held   brief_lint-groups tools/policy/brief_lint.mjs:1283 clean=- refused_rc=1 neutered_rc=1 control=['-']
+     base: TOTAL: 1 error(s) across 1 file(s)
+     mut:  TOTAL: 1 error(s) across 1 file(s)
+held   brief_lint-carries tools/policy/brief_lint.mjs:981 clean=- refused_rc=1 neutered_rc=1 control=['-']
+     base: TOTAL: 1 error(s) across 1 file(s)
+     mut:  TOTAL: 1 error(s) across 1 file(s)
+held   policy-metric tools/policy/policy_lint.mjs:1490 clean=0 refused_rc=1 neutered_rc=1 control=['-']
+     base: TOTAL: 1 error(s) across 1 policy file(s)
+     mut:  TOTAL: 1 error(s) across 1 policy file(s)
+held   policy-symbol tools/policy/policy_lint.mjs:1524 clean=0 refused_rc=1 neutered_rc=1 control=['-']
+     base: TOTAL: 1 error(s) across 1 policy file(s)
+     mut:  TOTAL: 1 error(s) across 1 policy file(s)
+held   policy-commits-file tools/policy/policy_lint.mjs:8340 clean=0 refused_rc=1 neutered_rc=1 control=['-']
+     base:   ERROR   [pr-body] --commits-file nosuch: unreadable.
+     mut:    ERROR   [pr-body] --commits-file nosuch: unreadable.
+held   policy-paths-file tools/policy/policy_lint.mjs:8282 clean=0 refused_rc=1 neutered_rc=1 control=['-']
+     base:   ERROR   [pr-body] --paths-file nosuch: unreadable. The approval gate reads the diff; a list that cannot be read is not an empty diff.
+     mut:    ERROR   [pr-body] --paths-file nosuch: unreadable. The approval gate reads the diff; a list that cannot be read is not an empty diff.
+held   policy-existing-file tools/policy/policy_lint.mjs:8297 clean=0 refused_rc=1 neutered_rc=1 control=['-']
+     base:   ERROR   [pr-body] --existing-file nosuch: unreadable. A list that cannot be read is not a diff that added everything.
+     mut:    ERROR   [pr-body] --existing-file nosuch: unreadable. A list that cannot be read is not a diff that added everything.
+held   fragments-issue_read tools/policy/fragments_sync.mjs:215 clean=- refused_rc=1 neutered_rc=1 control=['-']
+     base: FRAGMENTS: write-grant split failed. issue_read and merge_pull_request must not share a grant.
+     mut:  FRAGMENTS: write-grant split failed. issue_read and merge_pull_request must not share a grant.
+held   fragments-missing-merge tools/policy/fragments_sync.mjs:212 clean=- refused_rc=1 neutered_rc=1 control=['-']
+     base: FRAGMENTS: write-grant split failed. issue_read and merge_pull_request must not share a grant.
+     mut:  FRAGMENTS: write-grant split failed. issue_read and merge_pull_request must not share a grant.
+held   agreement-pair tools/policy/agreement.mjs:812 clean=0 refused_rc=1 neutered_rc=1 control=['-']
+     base: AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered
+     mut:  AGREEMENT REFUSED: one concept, readers that disagree or a grammar written twice and unregistered
+held   field_coverage-noreason tools/policy/field_coverage.mjs:421 clean=- refused_rc=1 neutered_rc=1 control=['-']
+     base: FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
+     mut:  FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
+held   field_coverage-stamp tools/policy/field_coverage.mjs:406 clean=- refused_rc=1 neutered_rc=1 control=['-']
+     base: FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
+     mut:  FIELD COVERAGE REFUSED: a BLIND field, a DEAD entry or a REFUSED run above
+RESULT driven=26 count
+RESULT baseline_refusals=26 count
+RESULT silent_entry_exits=0 count
+RESULT silent_rule_refusals=0 count
+RESULT thread_factor=1.0
+RESULT load1=10.33
+RESULT swapins=0

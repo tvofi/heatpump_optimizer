@@ -1,0 +1,26 @@
+ok      rc=2 items=0 mistyped arm: tools/policy/agreement.mjs --only pair | --only pair: no such arm
+ok      rc=0 items=1 real arm (null control): tools/policy/agreement.mjs --only discovery | AGREEMENT ok
+ok      rc=2 items=0 unknown flag: tools/policy/agreement.mjs --no-such | usage: agreement.mjs [--only pairs|discovery | --self-test]
+ok      rc=2 items=0 mistyped arm: tools/policy/field_coverage.mjs --only registri | --only registri: no such arm
+ok      rc=2 items=0 unknown flag: tools/policy/field_coverage.mjs --no-such | usage: field_coverage.mjs [--only hooks|ruleset|budgets|approvals|replay_cuts|registry|census] [--ruleset-json
+ok      rc=0 items=32 real arm (null control): tools/policy/field_coverage.mjs --only registry | FIELD COVERAGE ok
+ok      rc=2 items=0 unknown flag: tools/policy/figure_lint.mjs --no-such | usage: figure_lint.mjs --pr-body <file> [--at <rev>] | --self-test
+ok      rc=0 items=0 mistyped --check on a clean tree: tools/policy/rules_sync.mjs --chek | RULES-SYNC: 0 file(s) written, 10 source(s)
+ok      rc=1 items=2 missing file: tools/policy/brief_lint.mjs no-such-file.json | TOTAL: 1 error(s) across 1 file(s)
+ok      rc=2 items=0 unknown flag: tools/policy/friction_issues.mjs --no-such | usage: friction_issues.mjs --stats-file <path> --since <ref> [--dry-run]
+ok      rc=2 items=0 unknown flag: tools/policy/record-predicate/sweep.mjs --no-such | usage: sweep.mjs --range <since>..<ref> [--verify] | --in-flight --since <tag> | --self-test
+ok      rc=1 items=2 missing body: tools/policy/policy_lint.mjs --pr-body no-such.md | PR-BODY: 1 error(s) in no-such.md
+ok      rc=1 items=1 missing file: tools/policy/policy_lint.mjs no-such-file.md | TOTAL: 1 error(s) across 1 policy file(s)
+ok      rc=2 items=4 unknown flag: -I tools/policy/agreement_py.py --no-such | policy-docs restore note) and is a registry entry the base cannot carry.
+ok      rc=2 items=5 unknown flag: -I tools/policy/agy_hook_bridge.py --no-such |   python3 -I tools/policy/agy_hook_bridge.py --self-test
+ok      rc=2 items=0 unknown flag: -I tools/policy/budget_raise_gate.py --no-such | python3 -I tools/policy/budget_raise_gate.py --base SHA --head SHA --pr N [--repo O/R]
+ok      rc=2 items=0 mistyped role: -I tools/policy/role_pack.py check fixr | role_pack: REFUSE role must be one of fixer, fix-review, designer, design-review, root-cause, verifier, judge,
+ok      rc=2 items=0 mistyped mode: -I tools/policy/role_pack.py chek | role_pack.py: error: argument cmd: invalid choice: 'chek' (choose from 'render', 'sizes', 'check')
+ok      rc=2 items=4 unknown flag: -I tools/plan/group_costs.py --no-such | group_costs.py: error: unrecognized arguments: --no-such
+ok      rc=2 items=14 unknown flag: -I tools/plan/replan.py --no-such | replan.py: error: unrecognized arguments: --no-such
+ok      rc=2 items=5 unknown flag: -I tools/plan/size_durations.py --no-such | size_durations.py: error: unrecognized arguments: --no-such
+RESULT rows=21 count
+RESULT vacuous=0 count
+RESULT thread_factor=1.0
+RESULT load1=8.89
+RESULT swapins=0

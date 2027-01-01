@@ -1,0 +1,762 @@
+{
+ "dimension": "D11",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D11/s6/REPORT.md",
+ "exposure": "No GitHub history or API read by the finder; git log -S once, for the commit that dropped coordinator_loc (16e8fef927). The harness trees restore the files the seat export strips because CI lints the whole tree; the finder did not read them. Inventory and extraction helpers were told not to open earlier rounds.",
+ "coverage": [
+  {
+   "step": "D11.M4",
+   "enumerator": "python3 tools/audit/check_scopes.py --repo . --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D11-s6",
+   "universe": 134,
+   "examined": 134,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    },
+    {
+     "item": "C2",
+     "state": "examined"
+    },
+    {
+     "item": "C3",
+     "state": "examined"
+    },
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "not_reached"
+    },
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "not_reached"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "not_reached"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "not_reached"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "24 programs: 420 of 518 refusal sites neutered one at a time against the program's own CI control (205 survive), 26 selected survivors driven end to end; 97 data and fixture files removed one at a time; 13 prepr fixtures removed together. C1 to C3 examined. C4 to C88 lie in cells of other seats (the cells of seats s3, s4, s5 and s7 decide it). C89 to C91 are mixed: their policy-tool and plan-tool share is done here in full, replan.py at all its sites; the rest is other seats' and so they are marked not_reached. Known open D11-s3-03 met at cmdHooks."
+  },
+  {
+   "step": "D11.M5",
+   "enumerator": "python3 tools/audit/check_scopes.py --repo . --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D11-s6",
+   "universe": 134,
+   "examined": 134,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "wiring.py over the 24 programs (who executes each, live or self-test only); the 110 data files by the program that reads them (data_mutants.py, prepr_fixtures.sh). Each finding carries its mechanisation as proposed_fix_scope, costed in REPORT.md; D11-s6-02 proposes the site sweep as a diff-scoped lane."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D11.M4",
+   "what": "98 of 518 refusal sites not run"
+  }
+ ],
+ "findings": [
+  {
+   "scope": "D11-s6",
+   "step": "D11.M4",
+   "stop_rule_class": "bug",
+   "id": "D11-s6-01",
+   "severity": "medium",
+   "class_guess": "I1",
+   "title": "Eight policy-gate verdict exits can be dropped with every control driven here still green",
+   "claim": "11 entry exits of ten tools/policy programs each turn a refused input into exit 0 when neutered while that program's own self-test step exits 0; three are held by another program's control (budget_raise_gate.py:2094 by policy_lint, figure_lint.mjs:665 by the prepr self-test, role_pack.py:371 by the session-start hook self-test), eight by none.",
+   "mechanism": "governance.yml runs `<tool> --self-test`, which calls the checking functions in-process and never starts the program on a bad input. The line that turns the verdict into an exit status is therefore driven by nobody: agreement.mjs:1438, agreement_py.py:584, rules_sync.mjs:460, fragments_sync.mjs:224 and :236, field_coverage.mjs:805, friction_issues.mjs:629, brief_lint.mjs:2033. For the Python tools the same line carries the self-test, so its step is green having run nothing. policy_lint.mjs alone has the answer: policy_lint_mutants.mjs entryExitControl drives the entry as a process on a red and a green input. Resembles D11-s3-03 (a status read without a tally), at another seam: the gates' own live verdict.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/drive.py",
+    "harness_path": "dev/audit/rounds/round13/D11/s6/drive.py",
+    "value": 11,
+    "unit": "entry exits silent under the tool's own control",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, 15 GB (cloud box B3)",
+    "cpu_or_wall": "count",
+    "contention_note": "other runs of this seat on the box; exit statuses and counts only",
+    "tolerance": "exact",
+    "load1": 9.4,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/policy/agreement.mjs:main (process.exit(bad ? 1 : 0)) and the seven other entry exits the mechanism lists",
+   "perturbation": {
+    "change": "NEUTER=0: every exit left as it ships; each violating input is then refused",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "entry exits where a violating input goes rc!=0 to rc 0 once neutered while the tool's CI control exits 0",
+   "phenomenon_property": "Every program a CI step trusts by exit status has a control that starts it as a process on a red input and requires non-zero, and on a green input and requires 0.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/site_mutants.py list | grep -E ':exit:'",
+   "null_control": {
+    "command": "clean= column of drive.py",
+    "value": 0,
+    "note": "the unmutated tool on the unviolated tree exits 0 wherever a clean arm exists"
+   },
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/drive.py exit",
+    "bash dev/audit/rounds/round13/D11/s6/union_controls.sh entry (EXCLUDE=budget_gate-exit,figure_lint-exit,role_pack-exit for the remaining eight)"
+   ],
+   "proposed_fix_scope": "One shared entry-exit driver (the entryExitControl shape) over a table of {program, red argv, green argv}, run in the self-test job; no per-tool copy.",
+   "files": [
+    "tools/policy/agreement.mjs",
+    "tools/policy/agreement_py.py",
+    "tools/policy/rules_sync.mjs",
+    "tools/policy/fragments_sync.mjs",
+    "tools/policy/field_coverage.mjs",
+    "tools/policy/friction_issues.mjs",
+    "tools/policy/brief_lint.mjs"
+   ]
+  },
+  {
+   "scope": "D11-s6",
+   "step": "D11.M4",
+   "stop_rule_class": "bug",
+   "id": "D11-s6-02",
+   "severity": "medium",
+   "class_guess": "I1",
+   "title": "Refusal rules of six policy gates have no control row: deleting one lets its violation through",
+   "claim": "12 rule-level refusals, each driven with an input that breaks exactly that rule, go from refused to accepted when the one line is neutered, with the tool's own control and the policy_lint, mutants-lane, ci_predict and check-wave controls green.",
+   "mechanism": "The self-tests pin one representative refusal per function. Unpinned siblings: figure_lint.mjs:357 (a `git` subcommand that does not exist; only the `gh` arm has a fixture), fragments_sync.mjs:212 and :215 (GH_MERGE missing; GH_WRITE holding issue_read), agreement.mjs:812 (a grammar excused by a pair that does not exist), field_coverage.mjs:421, brief_lint.mjs:981 and :1283 (`carries` or `groups` not an array), policy_lint.mjs:1490 and :1524 (metric literal, unknown symbol) and its --commits-file, --paths-file and --existing-file refusals (8340, 8282, 8297). Site sweep: 205 of 420 neutered refusal sites survive their own control; the survivors not driven are error-path fallbacks behind a second refusal, informational lines, or sites other lanes hold, listed in results_*.jsonl.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/drive.py",
+    "harness_path": "dev/audit/rounds/round13/D11/s6/drive.py",
+    "value": 12,
+    "unit": "rule refusals silent when neutered",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, 15 GB (cloud box B3)",
+    "cpu_or_wall": "count",
+    "contention_note": "other runs of this seat on the box; exit statuses and counts only",
+    "tolerance": "exact",
+    "load1": 9.4,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/policy/figure_lint.mjs:analyseGit; fragments_sync.mjs:grantSplit; agreement.mjs:discovery; field_coverage.mjs:registryRun; brief_lint.mjs:checkCarryShape; policy_lint.mjs:checkCitations, cmdPrBody",
+   "perturbation": {
+    "change": "NEUTER=0: the refusal line left as it ships",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "driven rule refusals where the violating input goes rc!=0 to rc 0 once neutered and the tool's CI control exits 0",
+   "phenomenon_property": "Every refusal line of a policy gate is reached by a control row whose input breaks only that rule, so deleting the line turns a control red.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/site_mutants.py run && python3 dev/audit/rounds/round13/D11/s6/summary.py",
+   "null_control": {
+    "command": "clean= column of drive.py",
+    "value": 0,
+    "note": "the same command on the unviolated input exits 0"
+   },
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/drive.py",
+    "bash dev/audit/rounds/round13/D11/s6/union_controls.sh rule"
+   ],
+   "proposed_fix_scope": "Commit the site sweep as a diff-scoped lane (neuter only refusal sites a pull request adds or edits; 1 to 60 s each) and add one fixture per site named here.",
+   "files": [
+    "tools/policy/figure_lint.mjs",
+    "tools/policy/fragments_sync.mjs",
+    "tools/policy/agreement.mjs",
+    "tools/policy/field_coverage.mjs",
+    "tools/policy/brief_lint.mjs",
+    "tools/policy/policy_lint.mjs"
+   ]
+  },
+  {
+   "scope": "D11-s6",
+   "step": "D11.M4",
+   "stop_rule_class": "bug",
+   "id": "D11-s6-03",
+   "severity": "medium",
+   "class_guess": "I1",
+   "title": "policy_lint --hooks: four of five per-hook verdicts are masked by NOT WIRED in their own fixtures",
+   "claim": "BAD TYPE, UNREADABLE, MISSING and SELF-TEST FAILED can each be removed from cmdHooks with all 12 --hooks rows of prepr.sh --self-test, the policy_lint acceptance and the field_coverage hooks arm unchanged, and this repository's settings plus one such hook then pass.",
+   "mechanism": "Each rot fixture in fixtures/policy-rot/hooks/ wires only its defective hook, so the later required-hook check adds NOT WIRED and the run exits 1 whatever the intended verdict does; the rows assert only exit 1. The four passing fixtures (star-matcher and its siblings) do carry all four required hooks. Resembles D11-s3-03 but is another mechanism: that one is what the SELF-TEST verdict reads, this is that no control holds the verdicts.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/hook_verdicts.py",
+    "harness_path": "dev/audit/rounds/round13/D11/s6/hook_verdicts.py",
+    "value": 4,
+    "unit": "unheld verdicts of 5",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, 15 GB (cloud box B3)",
+    "cpu_or_wall": "count",
+    "contention_note": "other runs of this seat on the box; exit statuses and counts only",
+    "tolerance": "exact",
+    "load1": 14.59,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/policy/policy_lint.mjs:cmdHooks",
+   "perturbation": {
+    "change": "WIRED=1 adds the four required hooks beside each rot fixture's defect; each removed verdict then turns its own row red",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "cmdHooks verdicts whose removal changes no control status while a planted hook of that defect goes rc 1 to 0",
+   "phenomenon_property": "A rot fixture is refused for the one defect it is named for and for nothing else.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/rot_absent.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/hook_verdicts.py",
+    "value": 0,
+    "note": "own settings rc=0 in every row"
+   },
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/hook_verdicts.py",
+    "WIRED=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/hook_verdicts.py"
+   ],
+   "proposed_fix_scope": "Put the four required hooks in the six single-hook rot fixtures, and assert the verdict word as well as exit 1.",
+   "files": [
+    "tools/policy/policy_lint.mjs",
+    "tools/policy/fixtures/policy-rot/hooks/",
+    "tools/pr/prepr.sh"
+   ]
+  },
+  {
+   "scope": "D11-s6",
+   "step": "D11.M4",
+   "stop_rule_class": "bug",
+   "id": "D11-s6-04",
+   "severity": "low",
+   "class_guess": "I1",
+   "title": "All 19 refusal-loop rows of the prepr self-test stay green with their rot fixture deleted",
+   "claim": "For each of the 11 body and 8 hook rot fixtures prepr.sh --self-test loops over, the asserted exit 1 is unchanged when the fixture file is removed.",
+   "mechanism": "`--pr-body` and `--hooks` exit 1 on an unreadable file, and the loops assert the status alone with output discarded. The upstream/ loop in the same self-test tests `[ ! -f \"$c\" ]` first and says a missing file is a FAIL, not a skip.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/rot_absent.py",
+    "harness_path": "dev/audit/rounds/round13/D11/s6/rot_absent.py",
+    "value": 19,
+    "unit": "vacuous refusal rows",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, 15 GB (cloud box B3)",
+    "cpu_or_wall": "count",
+    "contention_note": "other runs of this seat on the box; exit statuses and counts only",
+    "tolerance": "exact",
+    "load1": 7.26,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/policy/policy_lint.mjs:cmdPrBody, cmdHooks over fixtures/policy-rot/{prepr,hooks}",
+   "perturbation": {
+    "change": "GUARD=1 requires the fixture to be present first, as the upstream loop does",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "refusal-loop rows whose asserted exit status holds with the fixture deleted",
+   "phenomenon_property": "A control row that asserts a refusal fails when the input it is named for is absent.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/rot_absent.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/rot_absent.py",
+    "value": 0,
+    "note": "the 4 passing hook rows do change status when their fixture is deleted"
+   },
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/rot_absent.py",
+    "GUARD=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/rot_absent.py"
+   ],
+   "proposed_fix_scope": "The `-f` test of the upstream loop in both loops, and a grep for the intended message.",
+   "files": [
+    "tools/pr/prepr.sh",
+    "tools/policy/fixtures/policy-rot/prepr/",
+    "tools/policy/fixtures/policy-rot/hooks/"
+   ]
+  },
+  {
+   "scope": "D11-s6",
+   "step": "D11.M4",
+   "stop_rule_class": "bug",
+   "id": "D11-s6-05",
+   "severity": "low",
+   "class_guess": "I5",
+   "title": "The metric-literal rot line names a metric the budget file dropped, so that refusal has no fixture",
+   "claim": "Line 7 of fixtures/policy-rot/citations.md quotes coordinator_loc, which tests/structure_budgets.json no longer holds, so policy_lint.mjs reports 4 of the fixture's 5 defects and its acceptance still prints FIXTURE ok.",
+   "mechanism": "checkCitations skips a word that resolves to no budget metric (policy_lint.mjs:1488). The acceptance asks only that the citations check fires at all on the file, so a line that stopped drawing its refusal is not missed. With a live metric on the line the tally moves 98 to 99, and neutering the refusal still exits 0: the arm counts checks, not lines.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/rot_lines.py",
+    "harness_path": "dev/audit/rounds/round13/D11/s6/rot_lines.py",
+    "value": 1,
+    "unit": "dead defect lines of 5",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, 15 GB (cloud box B3)",
+    "cpu_or_wall": "count",
+    "contention_note": "other runs of this seat on the box; exit statuses and counts only",
+    "tolerance": "exact",
+    "load1": 8.24,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/policy/policy_lint.mjs:checkCitations; brief_lint.mjs:resolveMetricName",
+   "perturbation": {
+    "change": "METRIC=coordinator_attrs puts a metric the budget file holds on that line",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "defect lines of policy-rot/citations.md for which policy_lint.mjs reports no error",
+   "phenomenon_property": "Every line a rot fixture presents as a defect draws its own refusal, and the acceptance fails when one stops.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/rot_lines.py",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/rot_lines.py",
+    "value": 4,
+    "note": "the other four lines are refused"
+   },
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/rot_lines.py",
+    "METRIC=coordinator_attrs PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/rot_lines.py"
+   ],
+   "proposed_fix_scope": "Derive the metric on that line from the budget file at run time and pin one refusal per defect line.",
+   "files": [
+    "tools/policy/fixtures/policy-rot/citations.md",
+    "tools/policy/policy_lint.mjs"
+   ]
+  },
+  {
+   "scope": "D11-s6",
+   "step": "D11.M4",
+   "stop_rule_class": "bug",
+   "id": "D11-s6-06",
+   "severity": "low",
+   "class_guess": "N-silent-zero",
+   "title": "agreement.mjs --only with a mistyped arm examines nothing and prints AGREEMENT ok, exit 0",
+   "claim": "`node tools/policy/agreement.mjs --only pair` runs neither arm, prints AGREEMENT ok and exits 0; 1 of 18 mistyped or missing selectors over the policy and plan tools passes this way.",
+   "mechanism": "main() refuses an unknown flag and a missing value but never compares the value with pairs|discovery. field_coverage.mjs refuses the same slip with `no such arm`, exit 2. CI passes no --only, so the exposure is a seat running one arm by hand.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/vacuous_args.py",
+    "harness_path": "dev/audit/rounds/round13/D11/s6/vacuous_args.py",
+    "value": 1,
+    "unit": "vacuous selector rows",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64, 4 cores, 15 GB (cloud box B3)",
+    "cpu_or_wall": "count",
+    "contention_note": "other runs of this seat on the box; exit statuses and counts only",
+    "tolerance": "exact",
+    "load1": 8.89,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/policy/agreement.mjs:main",
+   "perturbation": {
+    "change": "GUARD=1 adds field_coverage.mjs's own arm check to agreement.mjs in a private tree",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "selector rows naming no arm that exit 0 with no per-item verdict line",
+   "phenomenon_property": "A selector that names no arm is refused, never read as a run that found nothing.",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/vacuous_args.py",
+   "null_control": {
+    "command": "the two real-arm rows of vacuous_args.py",
+    "value": 0,
+    "note": "a real arm exits 0 with verdict lines and is not counted"
+   },
+   "reproduction_steps": [
+    "node tools/policy/agreement.mjs --only pair; echo $?"
+   ],
+   "proposed_fix_scope": "One line in main(), with a self-test row.",
+   "files": [
+    "tools/policy/agreement.mjs"
+   ]
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Every policy and plan control is green on the unmutated baseline (the null of every row above)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/site_mutants.py run",
+   "value": "22 of 22 tools rc 0"
+  },
+  {
+   "claim": "Neutered refusal sites a tool's own control does notice",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/site_mutants.py run; python3 dev/audit/rounds/round13/D11/s6/summary.py",
+   "value": "215 of 420 sites turn the control red"
+  },
+  {
+   "claim": "budget_raise_gate.py: the deleted-budget-file refusal (line 406) survives its self-test but hides nothing: every live budget file draws leaf raises when deleted",
+   "command": "file_raises(path, text, None) over the 11 tracked *_budgets.json, with and without line 406",
+   "value": "11 of 11 files still refused, 2 to 224 raises each"
+  },
+  {
+   "claim": "Path selectors of the policy tools still select tracked files after the tree move (tests/layout.json canon)",
+   "command": "node --expose-internals dev/audit/rounds/round13/D11/s6/path_selectors.mjs",
+   "value": "42 selectors, 1 dead: the `tools/audit/briefs/*.(json|txt|png|svg)` asset guard, which has no such asset to exempt; decisions seen 18 of 18 under both spellings"
+  },
+  {
+   "claim": "The 13 upstream/ and red-ancestry/ fixtures are load-bearing",
+   "command": "bash dev/audit/rounds/round13/D11/s6/prepr_fixtures.sh null; bash dev/audit/rounds/round13/D11/s6/prepr_fixtures.sh removed",
+   "value": "failed rows 0 -> 27"
+  },
+  {
+   "claim": "Data and fixture files whose removal turns a control red",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/data_mutants.py run",
+   "value": "75 of 97; of the 22 others, the prepr/ and hooks/ rot fixtures are D11-s6-04, and sunset-healthy.md, bound.donotdelete and markdown-it.LICENSE change no exit status"
+  },
+  {
+   "claim": "brief_lint.mjs:694 (dotted symbol), rules_sync.mjs:93 (unmapped hook command) and field_coverage.mjs:406 (stamp rule 4 gone) survive their control, but a second arm still refuses the violating input",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/drive.py",
+   "value": "all three neutered_rc=1"
+  },
+  {
+   "claim": "M5: every policy and plan tool but two is executed by the machinery; row_files_replay.py and sweep.mjs run only their --self-test",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/wiring.py",
+   "value": "selftest_only=2 of 24; both are measuring instruments for the record predicate, run by hand when it changes, so no wiring is proposed"
+  },
+  {
+   "claim": "known open D11-s3-03 still reproduces in kind: the SELF-TEST verdict is taken from the exit status alone",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s6/hook_verdicts.py",
+   "value": "the verdict line reads `code === 0`, and replacing it by `ok` changes no control (row SELF-TEST FAILED)"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D11/s6/data_mutants.py",
+  "dev/audit/rounds/round13/D11/s6/drive.py",
+  "dev/audit/rounds/round13/D11/s6/hook_verdicts.py",
+  "dev/audit/rounds/round13/D11/s6/js_sites.cjs",
+  "dev/audit/rounds/round13/D11/s6/path_selectors.mjs",
+  "dev/audit/rounds/round13/D11/s6/prepr_fixtures.sh",
+  "dev/audit/rounds/round13/D11/s6/prepr_upto.sh",
+  "dev/audit/rounds/round13/D11/s6/rot_absent.py",
+  "dev/audit/rounds/round13/D11/s6/rot_lines.py",
+  "dev/audit/rounds/round13/D11/s6/site_mutants.py",
+  "dev/audit/rounds/round13/D11/s6/summary.py",
+  "dev/audit/rounds/round13/D11/s6/union_controls.sh",
+  "dev/audit/rounds/round13/D11/s6/vacuous_args.py",
+  "dev/audit/rounds/round13/D11/s6/wiring.py",
+  "dev/audit/rounds/round13/D11/s6/gitshim/git"
+ ],
+ "leads": [
+  {
+   "owner_seat": "D11-s7",
+   "file": "tools/pr/prepr.sh",
+   "symbol": "--self-test refusal loops (lines 2379 and 2403)",
+   "what": "The loops that assert exit 1 alone are the consumer half of D11-s6-03 and -04; the same status-only shape may hold in the other st rows of that file."
+  }
+ ]
+}

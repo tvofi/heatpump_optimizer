@@ -1,1 +1,7 @@
 grep: /tmp/tmp.NsSrn0HYJg/log: No such file or directory
+RESULT rows_null=119 count
+RESULT rc_null=0 count
+RESULT failed_null=0 count
+RESULT thread_factor=1.0
+RESULT load1=9.46
+RESULT swapins=0

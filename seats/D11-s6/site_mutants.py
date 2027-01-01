@@ -37,7 +37,8 @@ TOOLS = {
  P+"fragments_sync.mjs": ([(134,197)], [N(P+"fragments_sync.mjs","--self-test")]),
  P+"friction_issues.mjs": ([(787,1278)], [N(P+"friction_issues.mjs","--self-test")]),
  P+"policy_lint.mjs": ([(4125,7092)], [PL]),
- P+"policy_lint_envmatrix.mjs": ([], []),
+ # no self-test: its declared-row roster is the control, so the lane is run as governance.yml runs it
+ P+"policy_lint_envmatrix.mjs": ([], [["bash","-c",'rm -rf "$TMPDIR/em"; node tools/policy/policy_lint_envmatrix.mjs "$PWD" "$TMPDIR/em" "$(git rev-parse HEAD)"']]),
  P+"policy_lint_mutants.mjs": ([], [N(P+"policy_lint_mutants.mjs")]),
  P+"render_md.mjs": ([], [PL]),
  P+"rules_sync.mjs": ([(276,451)], [N(P+"rules_sync.mjs","--self-test")]),
@@ -47,7 +48,7 @@ TOOLS = {
  L+"replan.py": ([(700,1026),(2786,4608)], [Y(L+"replan.py","--self-test")]),
  L+"size_durations.py": ([(643,850)], [Y(L+"size_durations.py","--self-test")]),
 }
-LIMIT = {P+x: 900 for x in ('brief_lint.mjs','policy_lint.mjs','counts.mjs','render_md.mjs','dependabot_contract.mjs')} | {P+'field_coverage.mjs': 240, P+'policy_lint_mutants.mjs': 900, L+'replan.py': 1200}
+LIMIT = {P+x: 900 for x in ('brief_lint.mjs','policy_lint.mjs','counts.mjs','render_md.mjs','dependabot_contract.mjs')} | {P+'field_coverage.mjs': 240, P+'policy_lint_mutants.mjs': 900, P+'policy_lint_envmatrix.mjs': 1500, L+'replan.py': 1200}
 SINK = re.compile(r"bad|err|prob|fail|refus|find|viol|miss|out$|issue|why|reason|dead|stale|orphan|drift|hits", re.I)
 
 def py_sites(path, ranges):
@@ -97,14 +98,21 @@ def make_tree(dst):
     # CI lints the whole baseline: put back what the seat export strips (never read by the finder)
     g("checkout", "-q", "--", ".")
 
-def control(tree, cmd, tmpdir, limit=90):
-    env = dict(os.environ, PYTHONPATH="tests/hastub", TMPDIR=tmpdir, HPO_PLANDATA=tmpdir + "/plandata", GIT_OPTIONAL_LOCKS="0")
+def control(tree, cmd, tmpdir, limit=90, failfast=False):
+    env = dict(os.environ, PYTHONPATH="tests/hastub", PYTHONUNBUFFERED="1", TMPDIR=tmpdir, HPO_PLANDATA=tmpdir + "/plandata", GIT_OPTIONAL_LOCKS="0")
     if not os.environ.get("NOCACHE"):   # NOCACHE=1 re-takes a row without the grep cache
         cache = pathlib.Path(tree).parent / "grepcache"; cache.mkdir(exist_ok=True)
         env.update(GREPCACHE=str(cache), GREPCACHE_ROOT=os.path.realpath(tree), GREPCACHE_PATH=env["PATH"], PATH=f"{HERE}/gitshim:{env['PATH']}")
     t = time.time()
     # A mutant that loops for ever hangs the CI job, which is a noticed failure: rc 124.
     p = subprocess.Popen(cmd, cwd=tree, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, stdin=subprocess.DEVNULL, errors="replace", start_new_session=True)
+    if failfast:   # the self-test returns 1 if any row FAILed (replan.py selftest), so the first FAIL row decides the verdict
+        kill = threading.Timer(limit, lambda: os.killpg(p.pid, 9)); kill.start(); seen = []
+        for line in p.stdout:
+            seen.append(line)
+            if line.startswith("FAIL"):
+                os.killpg(p.pid, 9); p.wait(); kill.cancel(); return 1, time.time() - t, line
+        kill.cancel(); rc = p.wait(); return (124 if rc == -9 else rc), time.time() - t, "".join(seen)[-4000:]
     try: o, _ = p.communicate(timeout=limit)
     except subprocess.TimeoutExpired:
         os.killpg(p.pid, 9); p.communicate(); return 124, time.time() - t, "TIMEOUT"
@@ -136,7 +144,7 @@ def main():
             if s: f.write_text(orig[:s["start"]] + s["repl"] + orig[s["end"]:])
             rcs = []; secs = 0; tail = ""
             for cmd in TOOLS[t][1]:
-                rc, dt, tail = control(tree, cmd, str(base / f"tmp{i}"), LIMIT.get(t, 90)); rcs.append(rc); secs += dt
+                rc, dt, tail = control(tree, cmd, str(base / f"tmp{i}"), LIMIT.get(t, 90), failfast=t.endswith('replan.py')); rcs.append(rc); secs += dt
                 if rc and s: break
             rec = dict(key=key, tool=t, line=s["line"] if s else 0, fn=s["fn"] if s else "", kind=key[2], rcs=rcs, verdict="KILLED" if any(rcs) else "SURVIVED", secs=round(secs,1),
                        text=orig[s["start"]:s["end"]][:160] if s else "", tail=tail.strip().splitlines()[-1][:200] if tail.strip() else "")
