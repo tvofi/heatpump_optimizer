@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_load_learner CLAMP_DROP 68155515",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        lr.scales, lr.seed_position = lr._solved(), min(1.0, max(0.0, seed_position))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`lr.scales, lr.seed_position = lr._solved(), (1.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

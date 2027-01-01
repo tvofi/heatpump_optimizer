@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_moved_start CLAMP_DROP 490d1460",
+  "killed_by": "tests/features_model.py",
+  "old": "        first = min(1.0, max(0.0, measured) / expected) ** 2 if expected > 0.0 else 1.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`first = (1.0) ** 2 if expected > 0.0 else 1.0`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:EmitterLearner.in_use CMP_BOUND 960af100",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        informed = self.count > 0 or any(self.zone_counts) or self.seeded_from_evidence",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`informed = self.count >= 0 or any(self.zone_counts) or self.seeded_from_evidence`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_old_law RETURN_DEL 84b1acca",
+  "killed_by": "tests/features_model.py",
+  "old": "    return np.array([steepening(excess_k or NOMINAL_EXCESS_K, LAWS[s.first_values[0][0]].bend) for s in specs], dtype=float)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
