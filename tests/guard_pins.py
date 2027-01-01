@@ -10833,6 +10833,7 @@ def _r12_batch_e_el_windows_pins() -> dict[str, bool]:
     # _record_state_residual boundaries
     lr_r = el.EmitterLearner()
     lr_r.ensure_specs(p_2z)
+    lr_r.scales = np.ones(len(lr_r.scales))
     lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=1.0), 0.0)
     lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=1.0, off_seen=False), 4.0)  # exact 0.25*drawn -> skipped
     lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=2e-6, off_seen=True), 4.0)  # >1e-6 -> skipped
@@ -10985,11 +10986,15 @@ def _r12_batch_e_el_io_diag_pins() -> dict[str, bool]:
     lr_cl.load(raw_neg, p_2z)
     lr_oob = el.EmitterLearner()
     lr_oob.load({**raw_neg, "prior_scales": [-1.0, 99.0]}, p_2z)
+    lr_sd = el.EmitterLearner()
+    lr_sd.load({**raw_neg, "seeded_from_evidence": True, "seed_position": 0.5}, p_2z)
+    starts_2z = [s.start for s in el.zone_specs(p_2z)]
     clamped_ok = (
         lr_cl.count == 0 and lr_cl.zone_counts == [0, 0]
         and lr_cl.excess_sum == 0.0 and lr_cl.excess_weight == 0.0 and lr_cl.excess_max == 0.0
-        and float(lr_cl._prior_scales[0]) == el.SCALE_MIN and float(lr_cl._prior_scales[1]) == el.SCALE_MAX
-        and float(lr_oob._prior_scales[0]) == 1.0 and float(lr_oob._prior_scales[1]) == 1.0
+        and np.allclose(lr_cl._prior_scales, starts_2z)
+        and np.allclose(lr_oob._prior_scales, starts_2z)
+        and list(lr_sd._prior_scales) == [el.SCALE_MIN, el.SCALE_MAX] and lr_sd.seed_position == 0.5
     )
 
     # covariance singular fallback & rel_uncertainties clamps
@@ -11383,6 +11388,7 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
 
     lr_cs = el.EmitterLearner()
     lr_cs.ensure_specs(p_2z)
+    lr_cs.scales = np.ones(2)
     s_nan = el.make_sample(p_2z, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(20.0, 20.0), outdoor_c=25.0,
                            pump_heat_kw=2.0, pump_on=True, has_heat_meter=True, has_outlet=True)
     lr_cs._slabs_c["lower"] = 21.5
@@ -11507,6 +11513,7 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
     lr_oa.scales = np.array([1.0])
     oa_empty = lr_oa.output_at(45.0, 21.0)
     lr_oa.ensure_specs(p_rad0)
+    lr_oa.scales = np.ones(1)
     with mock.patch.object(el, "_zone_unit_draw", return_value=(1e-9, 0.0, 0.0, 0.0)):
         oa_1e9 = lr_oa.output_at(45.0, 21.0)
     lr_oa.excess_weight = 0.0
@@ -17762,7 +17769,7 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
     _v_met = _lr_met.diagnostics_view(_p_mig)
     migrate_ok = (
         _lr_src.as_dict().get("pump_off_confirmed") is True
-        and _lr_unm.count == 0 and abs(float(_lr_unm.scales[0]) - 1.0) < 1e-6
+        and _lr_unm.count == 0 and abs(float(_lr_unm.scales[0]) - el.zone_specs(_p_mig)[0].start) < 1e-6
         and _lr_met.count == 12 and abs(float(_lr_met.scales[0]) - 0.1) < 1e-3
         and _lr_mrk.count == 12 and abs(float(_lr_mrk.scales[0]) - 0.1) < 1e-3
         and _lr_badm.count == 0
@@ -18538,6 +18545,7 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
     el_853 = tot_853 > 0.0 and sd_853 == 0.0
     lr_854 = el.EmitterLearner()
     lr_854._sync_specs(el.zone_specs(p_rad))
+    lr_854.scales = np.ones(1)
     lr_854.A = np.array([[4.0]])
     lr_854.excess_weight = 0.0
     lr_854.excess_sum = 0.0
@@ -18653,7 +18661,7 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
         tlo.space_evidence = lambda *_a, **_kw: None
         tlo.emitter_learner = SimpleNamespace(
             observe=lambda _p, s: (seen_samples.append(s), False)[1],
-            count=0, zone_counts=[0], seeded_from_evidence=False,
+            in_use=lambda _p: ((), 0.0),
         )
         rdr = SimpleNamespace(read=lambda _k: SimpleNamespace(ok=False, ok_value=None, value=None, problem="not_configured"), read_bool=lambda _k: SimpleNamespace(ok=False, flag=None, problem="not_configured"))
         asyncio.run(tlo._async_learn_emitters(rdr, None))
@@ -18763,9 +18771,9 @@ def _r12_batch_e_v13_pins() -> dict[str, bool]:
     )
 
     p1 = ThermalParameters()
-    checks["v13 el _parse_matrices L563 enforces both SCALE_MIN and SCALE_MAX"] = (
-        _raises_val(lambda: el._parse_matrices({"precision": [[1.0]], "rhs": [1.0], "prior_scales": [el.SCALE_MIN - 0.05]}, 1))
-        and _raises_val(lambda: el._parse_matrices({"precision": [[1.0]], "rhs": [1.0], "prior_scales": [el.SCALE_MAX + 0.5]}, 1))
+    checks["v13 el _parse_matrices L563 enforces both START_MIN and START_MAX"] = (
+        _raises_val(lambda: el._parse_matrices({"precision": [[1.0]], "rhs": [1.0], "prior_scales": [el.START_MIN / 2]}, 1))
+        and _raises_val(lambda: el._parse_matrices({"precision": [[1.0]], "rhs": [1.0], "prior_scales": [el.START_MAX * 2]}, 1))
     )
 
     def _base_raw(**over):
