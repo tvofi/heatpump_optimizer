@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """metric: hub_solve_writes reading and seconds with Engine._fits as shipped and with it keeping every value
 command: python3 dev/audit/rounds/round13/D6/s5/hub_nofilter.py --out <results.jsonl>
-expected: readings as committed in HUB_NOFILTER.jsonl, exact; seconds provisional; an arm already in --out is skipped
+expected: shipped reads 0; every_value is killed out of memory near 13.6 GB after about 50 minutes on 15 GB; seconds provisional; an arm already in --out is skipped
 baseline: 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; machine: cloud container, 4 cores, linux x86_64
 Hooks tools/audit/archscore/metrics/common.py:Engine._fits (ABOUT.md line 239)."""
 import os
