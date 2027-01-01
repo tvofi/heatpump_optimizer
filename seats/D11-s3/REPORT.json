@@ -8,18 +8,13 @@
    "step": "D11.M4",
    "enumerator": "$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/inventory.py",
    "universe": 347,
-   "examined": 331,
+   "examined": 336,
    "not_reached": [
     "audit-tool tools/audit/repo_root.mjs",
     "audit-tool tools/audit/repo_root.sh",
-    "gate-script tests/features.py",
     "gate-script tests/finite_boundary.py",
     "gate-script tests/ha_contract.py",
     "gate-script tests/harness_headers.py",
-    "gate-script tests/issue996_count.py",
-    "gate-script tests/mutation_table.py",
-    "gate-script tests/nightly_ha.py",
-    "gate-script tests/nightly_status.py",
     "gate-script tests/plan_view.py",
     "gate-script tests/replay.py",
     "policy-tool tools/policy/brief_lint.mjs",
@@ -408,7 +403,7 @@
  "unfinished": [
   {
    "step": "D11.M4",
-   "what": "not reached: each needs tests/entities.py (25 to 39 minutes a run here, 1.8 GB, three at a time; seven at once were killed for memory and taken again) or prepr.sh (about an hour a run), and the lead closed the seat before they ended. The commands are in results/todo.txt and results/todo2.txt. Items: audit-tool tools/audit/repo_root.mjs; audit-tool tools/audit/repo_root.sh; gate-script tests/features.py; gate-script tests/finite_boundary.py; gate-script tests/ha_contract.py; gate-script tests/harness_headers.py; gate-script tests/issue996_count.py; gate-script tests/mutation_table.py; gate-script tests/nightly_ha.py; gate-script tests/nightly_status.py; gate-script tests/plan_view.py; gate-script tests/replay.py; policy-tool tools/policy/brief_lint.mjs; pr-tool tools/pr/hunks.py; pr-tool tools/pr/lang_subsets.py; pr-tool tools/pr/preflight.sh"
+   "what": "not reached: each needs tests/entities.py (25 to 39 minutes a run here, 1.8 GB, three at a time; seven at once were killed for memory and taken again) or prepr.sh (about an hour a run), and the lead closed the seat before they ended. The commands are in results/todo.txt and results/todo2.txt. Items: audit-tool tools/audit/repo_root.mjs; audit-tool tools/audit/repo_root.sh; gate-script tests/finite_boundary.py; gate-script tests/ha_contract.py; gate-script tests/harness_headers.py; gate-script tests/plan_view.py; gate-script tests/replay.py; policy-tool tools/policy/brief_lint.mjs; pr-tool tools/pr/hunks.py; pr-tool tools/pr/lang_subsets.py; pr-tool tools/pr/preflight.sh"
   },
   {
    "step": "D11.M4",

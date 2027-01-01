@@ -93,14 +93,14 @@ Fix: machinery_ratchet.py prints the size in its pull-request report, or the sen
 
 ## Coverage
 
-- D11.M4: 331 of 347 (`$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/inventory.py`). inventory.py prints the mechanisms from the tree; --sites their refusals. 2969 refusals emptied one at a time (results_sites.jsonl), programs without a self-test emptied whole (results_orphans.jsonl, results_jobs_entities.jsonl), every workflow job emptied (results_jobs_entities.jsonl, results_jobs.jsonl). known open D11-s3-03 met and still there; D11-s3-01 no longer reproduces.
+- D11.M4: 336 of 347 (`$HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D11/s3/inventory.py`). inventory.py prints the mechanisms from the tree; --sites their refusals. 2969 refusals emptied one at a time (results_sites.jsonl), programs without a self-test emptied whole (results_orphans.jsonl, results_jobs_entities.jsonl), every workflow job emptied (results_jobs_entities.jsonl, results_jobs.jsonl). known open D11-s3-03 met and still there; D11-s3-01 no longer reproduces.
 - D11.M5: 146 of 146 (`python3 dev/audit/rounds/round13/D11/s3/operations.py`). 146 recurring operations of CLAUDE.md, the rules, the role contracts and the steward skill: 109 held by a named instrument, 27 judgement, 10 a script could check; the two with a number are findings 06 and 07, the other candidates are in REPORT.md with the reason none was costed in.
 
 Helper boxes ran cells of tools/pr/prepr.sh with this harness; take_rows.py takes a row only where cell, source line and exit status agree with this tree. One of their rows was run again here (prepr.sh:97:25, red both times).
 
 Jobs set never to run (`if: false`) were read only all together: tests/entities.py notices some, doc_claims.py and harness_headers.py none. tools/ci/gate.py fails a required job that was skipped, so that arm was not split by job.
 
-Gate scripts with no self-test, emptied whole and not noticed by tests/entities.py: tests/arch_score.py, tests/card_browser.mjs, tests/card_drift.mjs, tests/doc_claims.py.
+Gate scripts with no self-test, emptied whole and not noticed by tests/entities.py: tests/arch_score.py, tests/card_browser.mjs, tests/card_drift.mjs, tests/doc_claims.py, tests/features.py.
 
 ## Programs no control notices when all their refusals are gone
 
@@ -142,7 +142,7 @@ Findings 06 and 07 carry a number. The others recur too seldom, or need a reader
 
 ## Unfinished
 
-- D11.M4: not reached: each needs tests/entities.py (25 to 39 minutes a run here, 1.8 GB, three at a time; seven at once were killed for memory and taken again) or prepr.sh (about an hour a run), and the lead closed the seat before they ended. The commands are in results/todo.txt and results/todo2.txt. Items: audit-tool tools/audit/repo_root.mjs; audit-tool tools/audit/repo_root.sh; gate-script tests/features.py; gate-script tests/finite_boundary.py; gate-script tests/ha_contract.py; gate-script tests/harness_headers.py; gate-script tests/issue996_count.py; gate-script tests/mutation_table.py; gate-script tests/nightly_ha.py; gate-script tests/nightly_status.py; gate-script tests/plan_view.py; gate-script tests/replay.py; policy-tool tools/policy/brief_lint.mjs; pr-tool tools/pr/hunks.py; pr-tool tools/pr/lang_subsets.py; pr-tool tools/pr/preflight.sh
+- D11.M4: not reached: each needs tests/entities.py (25 to 39 minutes a run here, 1.8 GB, three at a time; seven at once were killed for memory and taken again) or prepr.sh (about an hour a run), and the lead closed the seat before they ended. The commands are in results/todo.txt and results/todo2.txt. Items: audit-tool tools/audit/repo_root.mjs; audit-tool tools/audit/repo_root.sh; gate-script tests/finite_boundary.py; gate-script tests/ha_contract.py; gate-script tests/harness_headers.py; gate-script tests/plan_view.py; gate-script tests/replay.py; policy-tool tools/policy/brief_lint.mjs; pr-tool tools/pr/hunks.py; pr-tool tools/pr/lang_subsets.py; pr-tool tools/pr/preflight.sh
 - D11.M4: 109 surviving refusals whose program's group changed the verdict of another self-test step are not yet run there one by one (unpinned.py, open)
 
 ## Exposure
