@@ -120,8 +120,9 @@ def landed(result: Any, limits: Any, optimizer: Any) -> Any:
     for leg, series in legs.items():
         if series and planned_draw_runs(series[k]) and np.isfinite(held[leg, k]):
             level = (series[k] - held[leg, k] * over) / (1.0 - over)
-            series[k] = max(series[k], min(level, room)) if level <= full[leg] + 1e-6 else series[k]
-            if leg == _SPACE and series[k] > room:
-                series[k] = float(room) if planned_draw_runs(room, modulation_floor=result.duty_floor_kw) else 0.0
-        room = max(room - (series[k] if series else 0.0), 0.0)
+            series[k] = max(series[k], min(level, room)) if round(level - full[leg], 6) <= 0.0 else series[k]
+            if leg == _SPACE:
+                beside = float(min(series[k], room))
+                series[k] = beside if planned_draw_runs(beside, modulation_floor=result.duty_floor_kw) else 0.0
+        room -= series[k] if series else 0.0
     return replace(result, power_schedule=legs[_SPACE], dhw_power_schedule=legs[_DHW])

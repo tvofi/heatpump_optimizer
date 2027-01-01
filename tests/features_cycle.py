@@ -1283,7 +1283,7 @@ def _sp_rig(*, stopping=False, enough=True, during=None, release=None):
     state = {"released": False, "mode": "auto", "solves": 0}
     record = SimpleNamespace(
         optimizer=lambda: SimpleNamespace(get_current_action=lambda r, now: {"by": "record"}),
-        inputs=SimpleNamespace(limits=None), band=SimpleNamespace(as_dict=lambda: {"top": 1.0}),
+        inputs=SimpleNamespace(limits=SimpleNamespace(held_kw=None)), band=SimpleNamespace(as_dict=lambda: {"top": 1.0}),
         params=SimpleNamespace(dhw_enabled=False))
     horizon = SimpleNamespace(has_min_prices=lambda: enough, prices=_sp_np.zeros(4), price_known=_sp_np.ones(4),
                               wind_speeds=[0.0], precipitation=[0.0], solar_radiation=[0.0])
