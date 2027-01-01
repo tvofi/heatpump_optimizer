@@ -687,7 +687,7 @@ def replay_document(
     conf: frozenset[str],
 ) -> dict[str, Any]:
     """The sealed ``hpo-replay/1`` document over ``window``, and under ``withheld`` the
-    name of each setting it does not carry whole; ``replay_doc.Refused`` when it may
+    name of each setting, state and option list it does not carry whole; ``replay_doc.Refused`` when it may
     not leave the install."""
     start, end = window
     offered = {eid: state.attributes.get("options") for eid, state in recorded.live.items()}
@@ -707,7 +707,8 @@ def replay_document(
         conf=conf,
     )
     sealed = replay_doc.seal(raw, conf)
-    return {**sealed, "withheld": replay_doc.withheld(wants["stored"], sealed, conf)}
+    return {**sealed, "withheld": {
+        "settings": replay_doc.withheld(wants["stored"], sealed, conf), **replay_doc.unread(raw, sealed)}}
 
 
 async def _async_history(

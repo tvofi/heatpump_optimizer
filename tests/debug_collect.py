@@ -3859,7 +3859,7 @@ async def _home_download():
     end = T0 + timedelta(days=1)
     ha_history.record(hass, "select.pump", [_state("Auto", T0 - _hour, reported=T0 + 3 * _hour),
                                             _state("Heat", T0 + 4 * _hour, reported=end)])
-    hass.states.set("select.pump", _state("Heat", T0 + 4 * _hour, {"options": ["Auto", "Heat"]}, end))
+    hass.states.set("select.pump", _state("Heat", T0 + 4 * _hour, {"options": ["Auto", "Heat", "Annas 12"]}, end))
     ha_history.record(hass, "sensor.outdoor", [_state("-3.5", T0 - _hour, reported=end)])
     dt_util.freeze(end)
     try:
@@ -3880,8 +3880,9 @@ R.check(
 R.check(
     "what the replay half does not carry whole is named in it, and no word of it survives: "
     "the token, a calendar, the location, free text and a grammar setting that does not read",
-    {"tibber_token", "solar_location", *_unread} <= set(_home["withheld"])
-    and not set(_grammar_kept) & set(_home["withheld"]) and "Anna" not in json.dumps(_home)
+    {"tibber_token", "solar_location", *_unread} <= set(_home["withheld"]["settings"])
+    and not set(_grammar_kept) & set(_home["withheld"]["settings"])
+    and _home["withheld"]["options"] == ["select.heat_pump_mode"] and _home["withheld"]["states"] == [] and "Anna" not in json.dumps(_home)
     and "0701234567" not in json.dumps(_home),
     str(_home["withheld"]),
 )
@@ -3900,6 +3901,17 @@ R.check(
     replay_doc.with_options([["t", "a", {"options": ["x"]}, None], ["t", "b", None, None]], ["y"])
     == [["t", "a", {"options": ["x"]}, None], ["t", "b", None, None]]
     and replay_doc.with_options([["t", "a", {}, None]], None) == [["t", "a", {}, None]],
+)
+
+
+_held = {"sensor.a": [["t", "1", None, None], ["t", "Anna, hem", {"options": None}, None]],
+         "sensor.b": [["t", "unknown", {"options": ["x", "y"]}, None]]}
+_cut = {"sensor.a": [["t", "1", None, None], ["t", None, {"options": None}, None]],
+        "sensor.b": [["t", "unknown", {"options": ["x"]}, None]]}
+R.check(
+    "a state and an option list the rules cut are named by their entity; an untouched one is not",
+    replay_doc.unread({"states": _held}, {"states": _cut}) == {"states": ["sensor.a"], "options": ["sensor.b"]}
+    and replay_doc.unread({"states": _held}, {"states": _held}) == {"states": [], "options": []},
 )
 
 
@@ -3956,7 +3968,8 @@ for _key, (_parser, _pieces) in _GRAMMARS.items():
             # A text that says nothing reads as nothing in the product too.
             _ok = _meant in ("refused", [], ([], None), None)
         else:
-            _ok = _read(_parser, _said) == _meant and replay_doc.structured(_key, _said) == _said
+            # Only a COP map's own rules (its size, its order) are left to the product.
+            _ok = (_meant != "refused" or _key == "heat_pump_cop_map") and _read(_parser, _said) == _meant and replay_doc.structured(_key, _said) == _said
             _agreed[_key] += _meant != "refused"
         if not _ok:
             _differ.append((_key, _text, _said, _meant))

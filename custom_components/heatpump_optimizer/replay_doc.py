@@ -239,7 +239,8 @@ def _clock(text: str) -> str:
 
 
 def _days(text: str) -> list[int]:
-    """A hot-water day selector as weekday numbers; empty for no selector."""
+    """A hot-water day selector as weekday numbers; empty for no selector, ``ValueError``
+    for a range between anything but two days."""
     word = text.strip().lower()
     if word in _DAY_SETS:
         return list(_DAY_SETS[word])
@@ -252,8 +253,6 @@ def _days(text: str) -> list[int]:
         return []
     if len(ends) == 1:
         return sorted(set(ends[0]))
-    if len(ends) > 2 or any(len(end) > 1 for end in ends):
-        return []
     (first,), (last,) = ends
     return sorted((first + step) % 7 for step in range((last - first) % 7 + 1))
 
@@ -828,6 +827,16 @@ def withheld(entry: Json, doc: Json, conf: frozenset[str]) -> list[str]:
     return sorted({str(key) for section in ("data", "options")
                    for key, value in (entry.get(section) or {}).items()
                    if key in conf and _lost(value, kept[section].get(key))})
+
+
+def unread(raw: Json, sealed: Json) -> dict[str, list[str]]:
+    """The entities of ``sealed`` with a state, or a select's option, that ``raw``, the
+    masked document it was sealed from, held and the rules for text refused."""
+    rows = [(eid, before, after) for eid, held in raw["states"].items()
+            for before, after in zip(held, sealed["states"][eid])]
+    return {"states": sorted({eid for eid, before, after in rows if _lost(before[1], after[1])}),
+            "options": sorted({eid for eid, before, after in rows
+                               if before[2] and _lost(before[2].get("options"), after[2].get("options"))})}
 
 
 def with_options(rows: Iterable[list[Any]], options: object) -> list[list[Any]]:
