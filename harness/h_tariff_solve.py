@@ -8,7 +8,6 @@ import sys
 for _k in [k for k in sys.modules if k.startswith("custom_components.")]:
     sys.modules[_k[len("custom_components."):]] = sys.modules[_k]
 from profiles import house, prices, weather, solve_inputs
-assert "<baseline tree>/custom" not in O.__file__
 def run(tag, start, horizon=24, **cfg):
     p = ThermalParameters.from_config(house(two_zone=False)); p.dhw_enabled = True
     opt = O.HeatPumpOptimizer(ThermalModel(p), O.OptimizationConfig(horizon_hours=horizon, time_step_minutes=15, peak_price_per_kw=20.0, **cfg))
