@@ -439,8 +439,7 @@ def delivered_floors_c(
     """``delivered_floor_c`` for each zone group, on its own figures; the house's one without groups."""
     if not opt_config.zones:
         return (delivered_floor_c(opt_config, state, when, holidays, outdoor_c, mold_series),)
-    banded = replace(opt_config, zone_bands=tuple(own_figures(opt_config, zone, None, ()) for zone in opt_config.zones))
-    return tuple(delivered_floor_c(own, state, when, holidays, outdoor_c, mold_series) for own in zone_configs(banded))
+    return tuple(delivered_floor_c(own, state, when, holidays, outdoor_c, mold_series) for own in zone_configs(opt_config))
 
 
 def delivered_floor_c(
