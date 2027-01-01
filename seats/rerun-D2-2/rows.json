@@ -1,0 +1,227 @@
+[
+ {
+  "id": "D2-s2-01",
+  "harness": "dev/audit/rounds/round13/D2/s2/h2_defrost_corner.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "understated_max",
+  "expected": null,
+  "got": "10.487",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "null_empty_learner": "0",
+   "null_dry_max": "0",
+   "understated_min": "3.997",
+   "understated_max_drop_most_favourable": "10.013",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.12",
+  "thread_factor": "1.000",
+  "direction": "to_zero",
+  "perturbed": "0.000",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D2-s2-71",
+  "harness": "dev/audit/rounds/round13/D2/s2-twin/d2_s2_71_cop_map_carnot.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "eta_clamped",
+  "expected": null,
+  "got": "0.5227",
+  "rc": 0,
+  "seconds": 0.3,
+  "reproduced": "by-hand",
+  "other": {
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.12",
+  "thread_factor": "1.0",
+  "direction": "up",
+  "perturbed": "1.2631",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s2-72",
+  "harness": "dev/audit/rounds/round13/D2/s2-twin/d2_s2_72_cop_map_nonfinite.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "nonfinite_map",
+  "expected": null,
+  "got": "0",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.12",
+  "thread_factor": "1.0",
+  "direction": "up",
+  "perturbed": "2",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s2-73",
+  "harness": "dev/audit/rounds/round13/D2/s2-twin/d2_s2_73_defrost_nan_poison.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "poisoned_cop_perturbed",
+  "expected": null,
+  "got": "0",
+  "rc": 0,
+  "seconds": 0.3,
+  "reproduced": "by-hand",
+  "other": {
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.12",
+  "thread_factor": "1.0",
+  "direction": "up",
+  "perturbed": "2",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s2-74",
+  "harness": "dev/audit/rounds/round13/D2/s2-twin/d2_s2_74_max_pump_rise_lift.py",
+  "flags": [
+   "tree unchecked",
+   "perturb rc=1"
+  ],
+  "metric": "dhw_55_ratio",
+  "expected": null,
+  "got": "1.6098",
+  "rc": 0,
+  "seconds": 1.0,
+  "reproduced": "by-hand",
+  "other": {
+   "dhw_65_ratio": "1.8877",
+   "buf_55_ratio": "1.6098",
+   "detected_bug": "0",
+   "detected_fixed": "1",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.12",
+  "thread_factor": "1.0",
+  "direction": "down",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s2-75",
+  "harness": "dev/audit/rounds/round13/D2/s2-twin/d2_s2_75_interval_space_power_element.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "abs_err_perturbed",
+  "expected": null,
+  "got": "0.0000",
+  "rc": 0,
+  "seconds": 0.7,
+  "reproduced": "by-hand",
+  "other": {
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.12",
+  "thread_factor": "1.0",
+  "direction": "up",
+  "perturbed": "0.3549",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s2-76",
+  "harness": "dev/audit/rounds/round13/D2/s2-twin/d2_s2_76_capacity_envelope_defrost.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "cap_drop_dry_pl0_kw",
+  "expected": null,
+  "got": "0.0000",
+  "rc": 0,
+  "seconds": 0.8,
+  "reproduced": "by-hand",
+  "other": {
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.19",
+  "thread_factor": "1.0",
+  "direction": "up",
+  "perturbed": "0.0000",
+  "perturbation": "not-moved",
+  "void": true,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s2-77",
+  "harness": "dev/audit/rounds/round13/D2/s2-twin/d2_s2_77_quiet_windows_hz_standby.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "silent_cap_hz_kw",
+  "expected": null,
+  "got": "0.0000",
+  "rc": 0,
+  "seconds": 0.3,
+  "reproduced": "by-hand",
+  "other": {
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.19",
+  "thread_factor": "1.0",
+  "direction": "up",
+  "perturbed": "3.6000",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D2-s2-78",
+  "harness": "dev/audit/rounds/round13/D2/s2-twin/d2_s2_78_flow_curve_bias_lower_bound.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "samples_low_accepted",
+  "expected": null,
+  "got": "0",
+  "rc": 0,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "other": {
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.19",
+  "thread_factor": "1.0",
+  "direction": "up",
+  "perturbed": "1",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]
