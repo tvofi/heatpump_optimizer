@@ -5,3 +5,4 @@
 1798775662 HB alive
 1798775663 HB load 0.43; v1 ended rc=0 lines=37 last=ALL-DONE; warn ended rc=1 lines=860 last=RESULT warnings=37 {'heatpump_optimizer.config_flow': 27, 'heatpump_optimizer.th
 1798775674 DONE returned
+1798775680 DONE finished
