@@ -619,10 +619,13 @@ def series_lift(
     """Each emitter circuit's heat split between the store and the source:
     ``(store kW per circuit, source kW per circuit)``, floats or batch arrays
     through one expression, so the scalar step and its twin agree bit for bit.
+
+    A tank colder than a circuit's return water gives that circuit nothing, and the
+    source gives no more than the circuit takes: it never heats the tank (#5254).
     """
     lift_c, prep, capped = _prep if _prep is not None else _prep_lift(circuits, flow_c, source, design_dt_k)
     t_cl = np.minimum(tank_c, lift_c)
-    stores = [np.where(pos, (t_cl - ret) / safe_sp, 1.0) * q for q, ret, pos, safe_sp, _ in prep]
+    stores = [np.where(pos, np.maximum(0.0, t_cl - ret) / safe_sp, 1.0) * q for q, ret, pos, safe_sp, _ in prep]
     sources = [q - st for (q, *_), st in zip(prep, stores)]
     if capped:
         total_kw = circuit_total(sources)
@@ -632,8 +635,19 @@ def series_lift(
             1.0,
         )
         sources = [src * clip for src in sources]
-        stores = [np.maximum(0.0, st + src) - src for st, src in zip(stores, sources)]
     return (_cap_store(stores, bound) if bound is not None else stores), sources
+
+
+def _topped_up(got: ZoneDelivery, unaided_kw: np.ndarray) -> ZoneDelivery:
+    """``got`` of a capped source, its stores giving what they would without one where the two together give less.
+
+    The return the source lifts from is the curve's, which a source too small to reach the curve never makes: left
+    alone it would cost the rooms heat (#5254). Made up to the circuits' sum, so the tank's own bound still holds."""
+    given = got.stores + cast(np.ndarray, got.source)
+    gaps = np.maximum(0.0, unaided_kw - given)
+    short, open_kw = np.maximum(0.0, sum_circuits(unaided_kw) - sum_circuits(given)), sum_circuits(gaps)
+    return got._replace(stores=got.stores + gaps * (short / np.where(open_kw > 0.0, open_kw, 1.0)))
+
 
 def two_tank_active(p: ThermalParameters, state: ThermalState) -> bool:
     """Whether a valved step models the wood tank as its own store (issue
@@ -1149,7 +1163,9 @@ def nzone_valve_delivery(
             flow_set, T_buf, floor_temp, charge, loss, circuits.c_buf, dt_hours,
             source, p.emitter_design_delta_t_floored,
         )
-        return ZoneDelivery(np.stack(stores), np.stack(sources))
+        got = ZoneDelivery(np.stack(stores), np.stack(sources))
+        return got if not math.isfinite(source.capacity_kw) else _topped_up(
+            got, nzone_valve_delivery(p, circuits, node, tanks, flow_set, supply_kw, dt_hours, None).stores)
     supply = T_buf if T_wood is None else np.maximum(T_wood, T_buf)
     mixed = np.minimum(supply, flow_set)
     inlet = np.where(circuits.bypasses_valve, T_buf, mixed) if circuits.any_bypass else mixed
