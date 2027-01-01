@@ -2824,6 +2824,45 @@ R.check(
 
 
 
+R.section("D17-s3-02: a space block holds the heat off down to the economy floor, not to 15.25 degC (#5108)")
+
+
+from dataclasses import replace as _bf_replace  # noqa: E402
+from heatpump_optimizer import away as _bf_away  # noqa: E402
+from heatpump_optimizer import zone_groups as _bf_zg  # noqa: E402
+from heatpump_optimizer.zone_solver import zone_comforts as _bf_comforts  # noqa: E402
+
+
+def _bf_reason(indoor, floor=19.0, away_to=None, group_floors=()):
+    """Why a space block is released for a room at ``indoor`` with the house's comfort floor ``floor``."""
+    c = _nh_cycle(indoor, None, outdoor=5.0, plan=_nh_plan([21.0] * 8, start=_NH_NOW - timedelta(minutes=15)))
+    ctx = c._ctx
+    opt, params = _bf_replace(ctx._opt_config, min_temp=floor), ctx._thermal_params
+    if group_floors:
+        groups = tuple(_bf_zg.ZoneGroupSpec(f"z{i}", "Zone", emitter_share=1.0 / len(group_floors), comfort_min_c=f,
+                                            comfort_day_c=f + 1.0, comfort_max_c=f + 4.0)
+                       for i, f in enumerate(group_floors))
+        opt = _bf_replace(opt, zones=_bf_comforts(groups))
+        params = _bf_replace(params, zone_groups=groups)
+    c._ctx = _bf_replace(ctx, _opt_config=opt, _thermal_params=params)
+    if away_to is not None:
+        c._away_state = _bf_away.AwayState(active=True, target_temp=away_to)
+    return _nh_boost.block_release_reason(c, "space", _NH_NOW, c.arbiter_inputs())
+
+
+# Each cell: at 0.1 K inside the release line, then 0.1 K above it.
+_bf = {name: tuple(_bf_reason(t + d, **kw) for d in (-0.1, 0.1)) for name, t, kw in (
+    ("floor 19", 17.8, {}), ("floor 21", 19.8, {"floor": 21.0}), ("floor 18", 16.8, {"floor": 18.0}),
+    ("floor 16: the 15 degC guard", 15.3, {"floor": 16.0}), ("floor 14: the 15 degC guard", 15.3, {"floor": 14.0}),
+    ("away to 16", 15.3, {"away_to": 16.0}),
+    ("first group at 17", 15.8, {"group_floors": (17.0, 20.0)}), ("first group at 21", 19.8, {"group_floors": (21.0, 17.0)}))}
+R.check(
+    "D17-s3-02: the block is released within 0.3 K of the comfort floor in force less 1.5 K, never "
+    "below 15 degC, and not above it",
+    _bf == {name: (_nh_boost.RELEASE_ROOM, None) for name in _bf},
+    str(_bf),
+)
+
 R.section("R11-D12-peak-guard-lever: the peak guard latches only with a lever, and always feeds the tariff")
 # The guard holds back exactly two things: the hot-water plan
 # (``peak_guard_active``) and the displace nudge, which reaches only the ECL110
