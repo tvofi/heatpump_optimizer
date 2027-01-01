@@ -163,3 +163,4 @@
 1798804057 HB alive
 1798804495 HB alive
 1798804515 HB waits for done-mut
+1798804611 CKPT container restarted, nothing lost; last scripts on the final head snapshot 619deb400b9b
