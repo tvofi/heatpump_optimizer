@@ -17,3 +17,4 @@
 1798804151 HB load 1.11; shards running 18m lines=2 last=shard 1 rc=0
 1798804397 HB waits for done-shards
 1798804456 HB load 1.00; shards running 23m lines=2 last=shard 1 rc=0
+1798804669 HB waits for done-shards
