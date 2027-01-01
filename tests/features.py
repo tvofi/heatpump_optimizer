@@ -17629,9 +17629,10 @@ R.check(
     # 6.531307 before R8-P3 (#1530): the tank now pays the buffer's Carnot lift
     # under this valve, so the same plan buys more hot-water electricity.
     # 7.082905 before da370ea4b4: that plan reached 54.44 of the 55 C due at the evening window; a last block now holds the hour.
+    # 7.209834 before #5333: the last pass takes one needless block of 0.6 kW back.
     and _coil_off_res.dhw_breach_cost == 0.0
-    and abs(float(np.sum(_coil_off_dhw) * _coil_dt) - 7.209834) < 1e-6,
-    f"off {float(np.sum(_coil_off_dhw)*_coil_dt):.6f} kWh vs HEAD 7.209834, breach {_coil_off_res.dhw_breach_cost}; "
+    and abs(float(np.sum(_coil_off_dhw) * _coil_dt) - 7.059834) < 1e-6,
+    f"off {float(np.sum(_coil_off_dhw)*_coil_dt):.6f} kWh vs HEAD 7.059834, breach {_coil_off_res.dhw_breach_cost}; "
     f"max|diff|={float(np.max(np.abs(_coil_off_dhw - _coil_null_dhw)))}",
 )
 
@@ -30706,7 +30707,8 @@ _FlOpt = DhwPlanner
 _fl_orig = _FlOpt._repair_dhw_floor
 try:
     _FlOpt._repair_dhw_floor = lambda self, ctx, *, plan, **kw: plan
-    _fl_mutant = _fl_worst(_fl_low["optimizer"], _fl_low)
+    with _src_mock.patch("heatpump_optimizer.dhw_charges.settle", lambda _rule, plan, _free: plan):  # it cures the mutant too
+        _fl_mutant = _fl_worst(_fl_low["optimizer"], _fl_low)
 finally:
     _FlOpt._repair_dhw_floor = _fl_orig
 R.check(
