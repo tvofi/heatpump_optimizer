@@ -1049,7 +1049,8 @@ async def async_adopt_heat_loss_refit(coord: Any) -> bool:
         return False
     previous = coord._learned.house_heat_loss_scale
     coord._apply_learner_payloads(
-        {"thermal_learning": {**coord._learned.payload(), "house_heat_loss_scale": scale}}
+        {"thermal_learning": {**(held := coord._learned.payload()), "house_heat_loss_scale": scale,
+                              "house_heat_loss_samples": max(1, held["house_heat_loss_samples"])}}
     )
     _LOGGER.info(
         "House heat-loss scale restarted from the drift refit on request: "

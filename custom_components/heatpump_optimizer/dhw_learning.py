@@ -572,7 +572,7 @@ class DhwProfileLearner:
         # day shapes — half of one week, half of another.
         self._restore_daytypes(profile, reset_missing=False)
         rate = profile.get("cooling_rate")
-        if rate is not None and not self.standby.superseded(profile):
+        if rate is not None and taught(profile.get("cooling_samples")) and not self.standby.superseded(profile):
             try:
                 self.standby.apply(float(rate))
             except (TypeError, ValueError):

@@ -79,7 +79,7 @@ _ROOM_AIR_KINDS = frozenset(
 )
 #: Kinds that read the pump's heat or its water at one instant: a defrost anywhere in the interval spoils them. Every
 #: other kind replays the interval, whose derate carries the defrost's loss, or reads a room or an idle tank.
-_INSTANT_KINDS = frozenset({Sample.METERED_SPACE_HEAT, Sample.STORE, Sample.CEILING})
+_INSTANT_KINDS = frozenset({Sample.METERED_SPACE_HEAT, Sample.STORE, Sample.CEILING, Sample.COMFORT})
 #: Kinds an away period falsifies: the occupancy-borne ones.
 _AWAY_KINDS = frozenset({Sample.OCCUPANCY, Sample.COMFORT, Sample.TANK_DRAW})
 #: Kinds a standing space pump falsifies: each replays or scores heat the plan
@@ -175,11 +175,8 @@ _ADDITIVE: tuple[tuple[str, frozenset[Sample], Callable[[Facts, Evidence], bool]
     (REASON_ROOM_SOURCE, _ROOM_SOURCE_KINDS,
      lambda f, e: f.room_source_releasing and e.room_heat == ROOM_HEAT_UNSEEN),
     # The delivered ratio reads the whole meter against a space ask: a tank charge is no derate (#3760).
-    (REASON_UNPLANNED_CHARGE, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT, Sample.STORE,
-                                         Sample.DELIVERED_RATIO}),
-     lambda f, e: e.unplanned_charge),
-    (REASON_DUTY_MISSED, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT, Sample.STORE,
-                                    Sample.DELIVERED_RATIO}), lambda f, e: e.duty_missed),
+    *((why, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT, Sample.STORE, Sample.DELIVERED_RATIO}), stands) for why, stands in (
+        (REASON_UNPLANNED_CHARGE, lambda f, e: e.unplanned_charge), (REASON_DUTY_MISSED, lambda f, e: e.duty_missed))),
     (REASON_AT_RUNNING_FLOOR, frozenset({Sample.CEILING}), lambda f, e: e.at_running_floor),
     (REASON_CHARGE_OPEN, frozenset({Sample.TANK_DRAW}), lambda f, e: e.charge_open),
     (REASON_ASK_IGNORED, frozenset({Sample.DELIVERED_RATIO}), lambda f, e: e.ask_ignored),

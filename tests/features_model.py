@@ -9902,6 +9902,7 @@ async def _sg_seeded(route, learns):
         c = _sr_cm.HeatPumpOptimizerCoordinator(hass, entry)
         learners_of(c).internal_gains_profile = [0.9] * 24
         learners_of(c)._apply_house_scale(1.3)
+        learners_of(c).house_heat_loss_samples = 1
         c._refresh_model_corrections()
         if route in ("rollback", "reset", "started"):
             await _sr_cm.async_arm_sysid(c)
@@ -9911,7 +9912,7 @@ async def _sg_seeded(route, learns):
                 await c.async_reset_heat_loss_learners()
             else:
                 c._apply_learner_payloads({"thermal_learning": {
-                    **learners_of(c).payload(), "internal_gains_profile": [0.5] * 24, "house_heat_loss_scale": 1.1}})
+                    **learners_of(c).payload(), "internal_gains_profile": [0.5] * 24, "house_heat_loss_scale": 1.1, "house_heat_loss_samples": 1}})
             c._refresh_model_corrections()
         else:
             await learners_of(c).async_save()
@@ -10476,7 +10477,7 @@ _la_ids = _la_cm.learner_entities({_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.in"})
 _la_proof = [len(_la_fab.swapped_learners(w, _la_ids)) for w in (
     None, 3.0, {}, {_la_c.CONF_INDOOR_TEMP_ENTITY: None}, {_la_c.CONF_INDOOR_TEMP_ENTITY: 7.0}, _la_ids,
     {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: ""}, {**_la_ids, _la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"})]
-R.check("... an absent or unreadable id proves no change; an added or replaced sensor is one", _la_proof == [0] * 6 + [7, 7], f"{_la_proof}")
+R.check("... an absent or unreadable id proves no change; an added or replaced sensor is one", _la_proof == [0] * 6 + [10, 10], f"{_la_proof}")
 _la_was = {_la_c.CONF_INDOOR_TEMP_ENTITY: "sensor.old"}
 _la_doc = {"house_heat_loss_scale": 1.3, "vent_cusum": {"stat": 1.0}, "cop_scale": 1.2}
 R.check("... the heat-loss pair is left to its own void path, which re-anchors what remains", _la_cm.without_swapped(
@@ -11658,7 +11659,7 @@ def _sf_cycle(minutes, gap_min):
     try:
         with _la_mock.patch.object(type(c), "_interval_space_power", lambda self: 1.0), _la_mock.patch.object(LEARNERS_CODE, '_replay_interval', replay), \
                 _la_mock.patch.object(_la_cm.draw_range, "space_draw_kw", lambda *a, **k: 1.0), \
-                _la_mock.patch.object(_la_he.HeatEnergyMeter, "observe_cycle", lambda self, *a: seen.append(a)):
+                _la_mock.patch.object(_la_he.HeatEnergyMeter, "observe_cycle", lambda self, *a, **k: seen.append(a)):
             _la_aio.run(learners_of(c)._propagated_slab(st, prior_at))
             slab = len(seen) == 1
             _la_cm._observe_heat_energy(c, _la_ns(read=lambda key: _la_ns(ok=False, value=None)), now)

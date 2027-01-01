@@ -557,7 +557,7 @@ SENSOR_LEARNERS: dict[str, tuple[str, ...]] = {
 
 
 def taught(count: Any) -> bool:
-    """THE COUNT RULE: whether a stored value with this sample count is evidence. 0 is none; an absent count is older than the counts."""
+    """THE COUNT RULE: a stored value whose sample count is 0 is no evidence. A value with no count beside it is kept (#5070), as one sample."""
     return count is None or count > 0
 
 
@@ -599,7 +599,7 @@ def without_swapped(stored: Mapping[str, Any], was: Any, now: Mapping[str, Any])
             kept[head] = {k: v for k, v in kept[head].items() if k != leaf}
         else:
             del kept[head]
-        _LOGGER.warning("Learned %s starts again: its temperature sensor changed", path)
+        _LOGGER.warning("Learned %s starts again: its sensor changed", path)
     return kept
 
 

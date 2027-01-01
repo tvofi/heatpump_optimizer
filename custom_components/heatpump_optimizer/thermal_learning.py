@@ -1517,7 +1517,7 @@ class ThermalLearning:
         self, split: tuple[float, float], *, room_heat: str = learning_freeze.ROOM_HEAT_UNSEEN,
     ) -> learning_freeze.Evidence:
         """A space-heat ask's evidence for the interval ``split`` planned (#3760, D12-s3-03)."""
-        return learning_freeze.Evidence(unplanned_charge=(by := self._meter.attribution(split).by) == heat_energy.TANK, duty_missed=by == heat_energy.MISSED and not self._meter.counter, room_heat=room_heat)
+        return learning_freeze.Evidence(unplanned_charge=(by := self._meter.attribution(split).by) == heat_energy.TANK, duty_missed=by == heat_energy.MISSED, room_heat=room_heat)
 
     def _store_admitted(self, split: tuple[float, float], since: datetime | None, *keys: str) -> bool:
         """Whether the interval ``split`` planned may teach a learner of a charged store read through ``keys``."""
