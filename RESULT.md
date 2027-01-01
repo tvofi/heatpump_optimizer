@@ -36,6 +36,10 @@ House with levels held to the floor, five timings of slow solves (3 to 10 min), 
 - Asked: a leg the plan books as running is not published at a level the control will not run, and the closed loop is shown for a floor-held house by its compressor stops.
 Carry: #5065
 
+**B3. Two new type errors, where the repository's count may not grow.**
+`tests/typing_ruler.py` measures 31 errors here, 29 at round 1's head and 29 on the merge base, in the same box. The 29 are the same on both of those and lie in files this branch does not touch. The two new ones are `no-any-return` in `solve_lead.py`, line 34 (`steps_over`) and line 70 (`_top`): each returns an untyped numpy result from a function declared to return an array. By the pinned count of 0 this turns the check red by itself.
+Carry: #5065
+
 ## Round 1's findings
 
 1. **B1 (capped charge stopped by every slow plan): settled.** Fuse at 2.1 kW, 8-minute solves, a plan every 15 minutes, asked at the quarter's start: minutes under 45 °C round 1 97, here 35, merge base 18; hot-water starts 15, here 4, base 4; K min short 83.2, here 22.7, base 20.9. Shape round 1 did not use, a 7 A fuse: 240 min and 16 starts at round 1's head, here 41 and 3, base 24 and 3. 14-minute solves, 2.1 kW, plan 15 min after the last: here 27 to 28 min, base 28 to 64.
