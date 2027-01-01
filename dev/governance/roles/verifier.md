@@ -21,14 +21,14 @@ finding:
    contention (`COMMON.md`); was the wrong gate mode used (a mutant that passes the default 5-fixture
    golden check but fails `env_drift.py --all` is not a suite gap — CI runs
    `--all`); is the aggregate a grid artefact (drop cells, re-aggregate); is
-   the null control missing or failing (a gain at flat prices is not a gain);
+   the null control missing or failing;
    is the path reachable in real Home Assistant or only through the test stub
    (`FakeHass` serialises the executor and closes coroutines; real HA does
-   not); is the severity earned by consequence.
+   not); do effect and reach, read from `COMMON.md` step 7, give this severity.
 4. **For any test-gap claim**, name the single-line production mutation that
    the suite fails to notice and the *file* it lives in. If the only killing
    mutation is in a test file, the test measures itself and the gap stands.
-5. **Vote** `verify`, `weaken` (with the severity you would give and why), or
+5. **Vote** `verify`, `weaken` (with the effect, the reach and the severity they give), or
    `refute`, each with an executed number. A refute that rests on a timing
    mismatch alone is recorded as `unresolved` until the judge re-takes the
    number on the quiet box.
@@ -36,4 +36,4 @@ finding:
 An attached earlier-round refutation is one argument to attack, not a verdict.
 
 Return, per finding: your number, your method, the attacks you ran and their
-outcomes, your vote, and the one-line metric definition you measured under.
+outcomes, your vote, and your one-line metric definition.
