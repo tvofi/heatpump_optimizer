@@ -1,12 +1,12 @@
 # Round 13: the plan
 
-Revision 3, 1 January 2027: revision 2 with the owner's answers (section 9) and both rounds of the plan review (REVIEW.md). With update 1: severities rated again, what is high comes first (UPDATE-1.md). Drawn on main `080843615d9`. Baseline of the round: `9b111749abb`.
+Revision 4, 1 January 2027: revision 2 with the owner's answers (section 9) and both rounds of the plan review (REVIEW.md). With update 1: severities rated again, what is high comes first (UPDATE-1.md). Drawn on main `080843615d9`. Baseline of the round: `9b111749abb`.
 Status: waits for plan review, then for the owner. No product fixer starts before that, except the crash repair the owner sent into v12.0.1.
 
 ## 1. In short
 
 - The plan places **all 953 findings that stand at the baseline, all 17 open cards, all 62 open roster groups and every accepted feature**, each in exactly one of **112 groups**. Nothing is deferred to round 14 and no smaller set of features is offered.
-- **Closing date: 24 January with even odds (P50), 27 January with four in five (P80).** The weekly token allowance decides more of it than the work's own order (section 6).
+- **Closing date: 25 January with even odds (P50), 28 January with four in five (P80).** The weekly token allowance decides more of it than the work's own order (section 6).
 - Releases on the way, at even odds: **v12.1 around 10 January, v12.2 around 15 January, v12.3 around 18 January**, v13.0 at the close. Hotfixes go out at once.
 - **12 kinds of bug lose their last way in** (section 7): most of them about writing to the pump and giving it back.
 - **The architecture target is reached in size, not under its rule on spread.** The gain is +26.2 against +22.2, counted before the features land, but 68 % of it comes from one measure and the limit is 40 %. The owner has ruled: counted as measured, exception recorded, rule changed from round 14 (section 3).
