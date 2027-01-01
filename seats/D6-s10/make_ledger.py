@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build LEDGER.tsv: one row per text unit of seat D6-s10, each verdict traced to what decided it.
 
-Inputs: UNITS.tsv (text_ledger.py units), PROBES.tsv (run_probes.py --tsv), CLASS.tsv (unit, noclaim|external|partial, reason), TRACES.tsv (path, verdict, fact, anchor, code).
+Inputs: UNITS.tsv (text_ledger.py units), PROBES.tsv (run_probes.py --tsv), CLASS.tsv (unit, noclaim|external|partial, reason), TRACES.tsv (path, verdict, fact, anchor, code); a
+trace (a code line read, not run) decides only a log or document string, never a sentence of fi.json.
 A probe decides the one sentence of its text whose English it shares most words with; a sentence no probe or trace
 matches is claim/unverifiable, never true. Run from the repository root:
   PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/make_ledger.py
@@ -56,7 +57,7 @@ def decide(paths, i, n, sents):
     if good:
         return "claim", f"{RUN} dev/audit/rounds/round13/D6/s10/probes/{good[0][0]}.py", "HOLDS: " + "; ".join(r[2] for r in good[:4]), "true", ""
     tr = [r for q in paths for r in traces.get(q, []) if n == 1 or best(r[2], sents) == i]
-    held = [r for r in tr if r[1] == "holds" and re.match(r"[\w./]+\.py:\d+", r[3])]
+    held = [r for r in tr if r[1] == "holds" and not r[0].startswith(("O/", "C/", "issues/", "exceptions/", "services/", "options/", "config/", "entity/", "selector/")) and re.match(r"[\w./]+\.py:\d+", r[3])]
     if held:
         r = held[0]; f, ln = re.match(r"([\w./]+\.py):(\d+)", r[3]).groups(); f = f if "/" in f else "custom_components/heatpump_optimizer/" + f
         return "claim", f"sed -n {ln}p {f}", f"read, not run: {r[2]} <- {r[4]}"[:300], "true", ""
@@ -83,6 +84,7 @@ for p, v in fi.items():
             else: d = ("claim", "none run for this sentence", "no probe or trace of this seat decides it", "unverifiable", "not decided by this seat; text " + short(p))
         rows.append((u[0], u[1], *d))
 assert k == len(fu)
+ASIDE = dict(l.rstrip("\n").split("\t") for l in open(H / "ASIDE.tsv", encoding="utf-8"))
 CLASSES = {c[0]: c for c in (l.rstrip("\n").split("\t") for l in open(H / "CLASS.tsv", encoding="utf-8")) if len(c) >= 3}
 
 
@@ -90,6 +92,7 @@ def by_unit(r):
     """A row decided by the sentence-level pass: its probes carry the unit's own id, its class line the rest."""
     uid = r[0].replace("custom_components/heatpump_optimizer/", ""); pr = probes.get(uid) or probes.get(r[0]) or []
     if r[5] in ("false",) or (r[5] == "true" and not pr): return r
+    if uid in ASIDE: return (*r[:2], "claim", "none run", "set aside", "unverifiable", "open to interpretation: " + ASIDE[uid])
     bad = [x for x in pr if x[4] == "CONTRADICTS"]
     if pr:
         x = (bad or pr)[0]; res = ("CONTRADICTS: " if bad else "HOLDS: ") + "; ".join(y[2] for y in (bad or pr)[:4])

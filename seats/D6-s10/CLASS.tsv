@@ -1,0 +1,270 @@
+translations/fi.json#7a517d4f12	noclaim	legal warranty disclaimer
+translations/fi.json#3277aba9a6	external	Tibber developer site
+translations/fi.json#28f47baddf	partial	penalty versus prices needs a full solve
+translations/fi.json#e3a0b68378	partial	savings versus band width needs full solves
+translations/fi.json#b758511128	external	money and sleep advice
+translations/fi.json#dc9ad64b31	external	emitter response physics
+translations/fi.json#e159947508	external	typical data-sheet COP values
+translations/fi.json#e9ae1942ae	partial	hourly storable energy needs a full solve
+translations/fi.json#54837605d7	noclaim	instruction
+translations/fi.json#bb468a864e	external	judgement of what defaults suit
+translations/fi.json#33e4ee6e85	noclaim	instruction
+translations/fi.json#9a0ed2fc51	partial	earlier charging needs a full solve
+translations/fi.json#9636866fe8.1	partial	no-cycling minimum needs a solve or pump behaviour
+translations/fi.json#57f58a4f11	partial	shifting and swing need full solves
+translations/fi.json#fb1064e657	noclaim	opinion on the most effective setting
+translations/fi.json#a3c0039bc9	noclaim	field definition
+translations/fi.json#585076a5a3	partial	readiness and cheapest hours need a DHW solve
+translations/fi.json#ab1605bd14	external	shower temperature
+translations/fi.json#e3781029ed	partial	savings need full solves
+translations/fi.json#e6c1ccca89	partial	overfill only when it pays needs a DHW solve
+translations/fi.json#1670386dae	partial	cycle overshooting limit needs a DHW solve
+translations/fi.json#b919d503dc	partial	charging further ahead needs a DHW solve
+translations/fi.json#4cebb6e10a	external	sensor versus forecast accuracy
+translations/fi.json#38f423ad63	noclaim	field definition
+translations/fi.json#7305aa286d	partial	learning use needs live learner cycles
+translations/fi.json#5e13ca8ed9	noclaim	field definition
+translations/fi.json#afd79a99c2	external	how often weather integrations publish irradiance
+translations/fi.json#706a0e89e0	noclaim	which sensor to pick
+translations/fi.json#9faa630411	partial	"plans no heating" needs a full solve
+translations/fi.json#67000caba6	external	defrost physics
+translations/fi.json#eb8461f6cc	external	pump polling intervals
+translations/fi.json#d0ae3bc1a6	noclaim	field definition of defrost
+translations/fi.json#9b1e5bf536	noclaim	field definition
+translations/fi.json#4662d98f94	external	LAN integration behaviour
+translations/fi.json#cf79e6ef0c	noclaim	field definition
+translations/fi.json#aa32d8a7e4.1	noclaim	field definition
+translations/fi.json#43954aa64f	partial	balancing floors needs a full solve
+translations/fi.json#4ee415644d	noclaim	field definition
+translations/fi.json#6abff6c1a0	noclaim	field definition
+translations/fi.json#d29f0ade2a	partial	held-back charging needs a DHW solve with fire
+translations/fi.json#b20c441423	noclaim	cross-reference
+translations/fi.json#16f2d54a6d.1	partial	pre-heating value needs full solves
+translations/fi.json#84d28040a3.1	noclaim	instruction
+translations/fi.json#0909460595	external	GCHV register behaviour
+translations/fi.json#2f2e63bf25	noclaim	field definition
+translations/fi.json#03815af9f9	noclaim	instruction
+translations/fi.json#03815af9f9.1	noclaim	instruction
+translations/fi.json#7e8eb68806.1	noclaim	instruction
+translations/fi.json#5fe6fce2a2	partial	"more accurate or enables control" per entity undriven
+translations/fi.json#623b045e36	partial	per-step writes need a live arbiter pass
+translations/fi.json#510bb0f8c8	noclaim	unit definition
+translations/fi.json#276ae8cf89	external	controller behaviour assumption and advice
+translations/fi.json#7feeb752d6	noclaim	choosing advice
+translations/fi.json#88cf6cfd55	external	requirements on third-party controller
+translations/fi.json#61e34a451e	noclaim	which sensor to pick
+translations/fi.json#db50f2158f	partial	pull normalisation is built inside the solve
+translations/fi.json#7d1754fe0c.1	noclaim	page heading describing what the page is for
+translations/fi.json#dfba1b9d39.1	partial	wider band letting the house coast needs full solve
+translations/fi.json#ecf94a5ecd.1	partial	aiming at comfort, drifting only for price, needs full solve
+translations/fi.json#bab4e9845b	partial	hot-water-only mode versus promised floor needs live cycle
+translations/fi.json#2be8253e3c.1	noclaim	advice: ask installer
+translations/fi.json#bac12c4757.1	noclaim	advice: take value from local guidance
+translations/fi.json#2d04dc4c67	partial	tank kept warm for cold floor needs full solve
+translations/fi.json#0b12a4127e	noclaim	example of which option to pick
+translations/fi.json#037173b16a	external	station physics and manufacturer recommendation
+translations/fi.json#b5e210affb	noclaim	manual measurement instructions
+translations/fi.json#60d1d04eeb	noclaim	field definition with typical product volumes
+translations/fi.json#ef97bcdafe	noclaim	question to the user
+translations/fi.json#eafe59c7b9	noclaim	hardware definition of tank-in-tank
+translations/fi.json#76a5b65bc3	noclaim	hardware definition of the source
+translations/fi.json#c002726e5f	partial	buying pump heat only when cheaper needs full solve
+translations/fi.json#a6e2140f76	external	physics of a stopped circulation pump
+translations/fi.json#653e2f2fef	noclaim	relay purchasing advice
+translations/fi.json#2fcc1b3a83	noclaim	field definition
+translations/fi.json#2520ba684d	partial	'only insight feature' is negative over all features
+translations/fi.json#6323083e08	external	MQTT QoS recommendation
+translations/fi.json#76b7e395ce	noclaim	recommendation
+translations/fi.json#2fe734b95b	external	arithmetic against manufacturer quota; no code decides
+translations/fi.json#9fc38f7104.1	external	typical glazing value
+translations/fi.json#7b7ea1da99.1	partial	optimizer pre-heating on windy forecast needs full solve
+translations/fi.json#dc66bc359c	external	heat exchanger physics
+translations/fi.json#63fc475398	partial	typical 0.05-0.15 for units is product fact
+translations/fi.json#47c4dbfa1f	noclaim	page heading
+translations/fi.json#005f7c0fc9	external	Swedish grid tariffs
+translations/fi.json#effef1dd4e	noclaim	instruction
+translations/fi.json#c7ada1b74e	external	what most tariffs use
+translations/fi.json#7c6b377a80	external	market economics of self-consumption
+translations/fi.json#c03a903b7c	external	savings magnitude claim about heating systems
+translations/fi.json#38e38ca30e	partial	buying recovery heat cheapest needs full solve
+translations/fi.json#b2e2a82c3a.1	noclaim	field definition
+translations/fi.json#6b5534a250	noclaim	page heading
+translations/fi.json#2f0e9d1794	noclaim	slogan, no testable fact
+translations/fi.json#bc634ae813	partial	learning from flatline and surviving restart needs live learner
+translations/fi.json#2cc7494f26	partial	'too small to notice' needs experiment on a house
+translations/fi.json#0c45a43fb3	partial	negative over every planner and learner input
+translations/fi.json#ce99fb6f1f	partial	house learner reading delivered heat needs live cycle
+translations/fi.json#b849f2834f	partial	learner and capacity curve reading heat need live cycles
+translations/fi.json#0f5bae794c	partial	'every learner trains on either' needs all learners live
+translations/fi.json#d1618928c3	noclaim	requirement on the user's sensor; no program behaviour stated
+translations/fi.json#34055c16c2	noclaim	describes which sensor to pick and where it sits
+translations/fi.json#6db57c5f0f	noclaim	describes which temperature to assign
+translations/fi.json#2c8e1f5003	noclaim	describes which temperature to assign
+translations/fi.json#c35b9919e6	noclaim	page heading
+translations/fi.json#6f33de4511	external	pump's own protection behaviour
+translations/fi.json#27814613af	external	Luxtronik register behaviour and template advice
+translations/fi.json#dabfe25bbf	noclaim	describes what the entity should report
+translations/fi.json#776428dabf	noclaim	describes what the entity should report
+translations/fi.json#5e6dc6d523	noclaim	describes the entity; unit naming is other products
+translations/fi.json#a8829f5d75	noclaim	describes which temperature to assign
+translations/fi.json#99cf493b40	external	advice on which installs benefit
+translations/fi.json#67580e973d.1	noclaim	field definition
+translations/fi.json#72b44c8938	noclaim	describes which sensor to assign
+translations/fi.json#c0a09440d3	noclaim	page heading
+translations/fi.json#237bb99b45	noclaim	field definition
+translations/fi.json#8ff7f334ef	external	fact about Swedish houses
+translations/fi.json#f4bb0c9e52	noclaim	defines what a grid fee is
+translations/fi.json#f8e3f88ed8	noclaim	instruction
+translations/fi.json#0cce606577	noclaim	page heading
+translations/fi.json#46febea91f	external	claim about installers
+translations/fi.json#ab736802a4.1	noclaim	field definition
+translations/fi.json#5bdc59d6fc.1	external	relative cost of detection errors; advice
+translations/fi.json#25d8350a68.1	noclaim	instruction
+translations/fi.json#2b42cbc220	noclaim	headings with placeholders
+translations/fi.json#459ad338d2.1	noclaim	instruction
+translations/fi.json#a0c7ac410a.1	noclaim	instruction
+translations/fi.json#bdf8403a95.1	external	Nord Pool product; instruction
+translations/fi.json#28a449fe69.1	noclaim	instruction
+translations/fi.json#a8e5821ece	noclaim	instruction
+translations/fi.json#02de0d0098	partial	"no other way to notice" needs every detector driven in live cycles
+translations/fi.json#307ad1f3df	noclaim	bare instruction
+translations/fi.json#2cf31be136.1	noclaim	bare instruction with placeholder
+translations/fi.json#57642754c1	noclaim	bare instruction
+translations/fi.json#7e8eb68806.2	noclaim	bare instruction
+translations/fi.json#03815af9f9.2	noclaim	bare instruction
+translations/fi.json#c718ffbe70.1	noclaim	bare instruction
+translations/fi.json#b1680ad167	noclaim	bare instruction
+translations/fi.json#d92111f2bc	noclaim	bare advice
+translations/fi.json#393f00693c	noclaim	option label
+translations/fi.json#8629ec3be6	noclaim	option label
+translations/fi.json#d1403249d9	noclaim	option label
+translations/fi.json#7c14181a19	noclaim	option label
+translations/fi.json#e577de8e3b	noclaim	bare instruction
+translations/fi.json#5f4503a676	noclaim	bare instruction
+translations/fi.json#a160bf84b2	noclaim	bare instruction
+translations/fi.json#24603dc1b8	noclaim	bare instruction
+translations/fi.json#2fb753521a	noclaim	bare instruction
+translations/fi.json#846d8c8581	noclaim	advice listing ways forward
+translations/fi.json#26cfe60601	noclaim	caveat wording, states no behaviour
+translations/fi.json#0081f44799	noclaim	bare instruction
+translations/fi.json#4ea3c7b984	noclaim	explains why the notice exists
+translations/fi.json#edef25a1a2	external	usual fault causes of a pump
+translations/fi.json#edef25a1a2.1	external	usual fault causes of a pump
+translations/fi.json#610dd39457	external	usual suspects, troubleshooting advice
+translations/fi.json#3785bd50c1	external	likely hardware causes
+translations/fi.json#6ab058d636	external	slow-device timing
+translations/fi.json#aaa765c182	external	hardware speed
+translations/fi.json#08ebfecd0e	external	Python interpreter lock behaviour
+translations/fi.json#cb5a143c4c	external	other pumps' behaviour
+translations/fi.json#2144d134a1	external	heat pump physics
+translations/fi.json#972b15913e	external	physics of reheating
+translations/fi.json#b91fcf6007	partial	pump following own curve needs live writes
+translations/fi.json#cba95ba453	partial	restart and reload need live HA
+translations/fi.json#8605434b43	partial	hand-back to pump curve needs live entities
+translations/fi.json#06c02df514	partial	relearning needs days of live learning
+translations/fi.json#164a6422bb	partial	plan quality needs full solve comparison
+translations/fi.json#b23ce16b0b	partial	combi tank in hard cold needs full simulation
+translations/fi.json#b23ce16b0b.1	partial	combi tank in hard cold needs full simulation
+translations/fi.json#afaf21ecae	partial	never charged above limit needs full solves and live modes
+translations/fi.json#21ae1e7e37	partial	sensor units after reload need live HA
+translations/fi.json#b31449466e	partial	3-9 K is physics; slab-estimate use needs live cycle
+translations/fi.json#d84ffa7ecd	partial	drift over cold spell needs live multi-cycle run
+translations/fi.json#8108905123	external	release history before 5.1.7
+translations/fi.json#6fd6309356	partial	permanent violation needs a full solve
+translations/fi.json#8108905123.1	external	release history before 5.1.7
+translations/fi.json#6fd6309356.1	partial	permanent violation needs a full solve
+translations/fi.json#8108905123.2	external	release history before 5.1.7
+translations/fi.json#6fd6309356.2	partial	permanent violation needs a full solve
+translations/fi.json#8108905123.3	external	release history before 5.1.7
+translations/fi.json#3515a42317	partial	no-violation outcome needs a full solve
+translations/fi.json#8108905123.4	external	release history before 5.1.7
+translations/fi.json#3515a42317.1	partial	no-violation outcome needs a full solve
+translations/fi.json#8108905123.5	external	release history before 5.1.7
+translations/fi.json#6fd6309356.3	partial	permanent violation needs a full solve
+translations/fi.json#8108905123.6	external	release history before 5.1.7
+translations/fi.json#6fd6309356.4	partial	permanent violation needs a full solve
+translations/fi.json#fd2b78b0d0	noclaim	fix-flow title instruction
+translations/fi.json#06af1eb2d7	noclaim	bare instruction
+translations/fi.json#a4c3cf3230	external	pump behaviour after power cut or reconnect
+translations/fi.json#a4c3cf3230.1	external	pump behaviour after power cut or reconnect
+translations/fi.json#d96cc4737c	noclaim	bare advice
+translations/fi.json#d96cc4737c.1	noclaim	bare advice
+translations/fi.json#f599520f8f	noclaim	troubleshooting advice
+translations/fi.json#ca107dcc4c	partial	charge placement and tank trace need full solve
+translations/fi.json#befa423249	noclaim	advice about another heat source
+translations/fi.json#66887d03d5	noclaim	bare instruction
+translations/fi.json#befa423249.1	noclaim	advice about another heat source
+translations/fi.json#66887d03d5.1	noclaim	bare instruction
+translations/fi.json#023edd7fa5.1	noclaim	bare instruction
+translations/fi.json#ed098f98a9	noclaim	title
+translations/fi.json#cb18a78545	noclaim	question to the user
+translations/fi.json#37f3020b0a	noclaim	guidance on answering a question
+translations/fi.json#17f4ee5911	noclaim	question to the user
+translations/fi.json#73fd47370c	noclaim	hypothesis offered to the user
+translations/fi.json#893cb50720	noclaim	question to the user
+translations/fi.json#64dfa7aff9	noclaim	question to the user
+translations/fi.json#077e66f73d	external	pump's own time limit
+translations/fi.json#7dca0b4aa2	noclaim	question to the user
+translations/fi.json#504cc6f4cb	noclaim	a question to the user
+translations/fi.json#55398788e4	noclaim	a question to the user
+translations/fi.json#aef540a007	partial	effect on the planned loop needs a full solve
+translations/fi.json#9acd8f814e	noclaim	bare instruction to pick and save
+translations/fi.json#ff16a1b859	noclaim	flow title
+translations/fi.json#e7e0446bc1	external	question with a tank stratification rule of thumb
+translations/fi.json#4031e3cb7b	noclaim	field label
+translations/fi.json#18fc4d4098	noclaim	truncated field label with e.g.
+translations/fi.json#c46306ad15	partial	card click calling the action needs card JS driven
+translations/fi.json#9b6ff41a96	noclaim	usage advice
+translations/fi.json#23552ee15f	partial	relearning after a restore needs live operation
+translations/fi.json#6bb74361a1	noclaim	usage advice
+translations/fi.json#b572590bbe	noclaim	field label
+translations/fi.json#1245276fd0.1	partial	AI Task send drivable; provider receipt and retention external
+translations/fi.json#fb47017d67	partial	legionella release not isolated from tank-minimum release offline
+docs/architecture.md#910bdb596d	noclaim	audience statement
+docs/architecture.md#7be7e2cd4c	partial	claims CONTRIBUTING.md content; no code decides it
+docs/architecture.md#e3e380936a	noclaim	reading instruction
+docs/architecture.md#41111e9851	external	design rationale about failure modes
+docs/architecture.md#f81438d74b	external	opinion on testing method
+docs/architecture.md#f2665a0d86	external	repository history
+docs/architecture.md#8dd900f067	external	version history
+docs/architecture.md#772ab5b3cc	external	CI and installation history
+docs/architecture.md#fa561975a2	external	decision history
+docs/architecture.md#283b302ddf	external	Home Assistant release history
+docs/architecture.md#02063cb797	external	Home Assistant release history
+docs/architecture.md#d2361803d6	external	Home Assistant release metadata
+docs/architecture.md#23251ad25f	external	rationale about past objection
+docs/architecture.md#a88c68ad42	partial	presence of old shims needs source inspection
+docs/architecture.md#84dc14e25f	noclaim	lead-in to a list
+docs/architecture.md#b5f0869f6d	partial	architecture score scope needs an archscore run
+docs/architecture.md#90b3700d21	partial	required-check status lives in GitHub settings
+docs/architecture.md#f9f0a2a894	noclaim	describes the list format
+docs/architecture.md#734cf87198	partial	away recovery job not driven; only parameter copy visible
+docs/architecture.md#d5a3541093	partial	counter span and duty time need a metered run
+docs/architecture.md#06611c2a31	partial	four card views need the card JS rendered
+docs/architecture.md#810cea51d7	partial	four flow pages' form building needs source inspection
+docs/architecture.md#b446b96c8a	noclaim	reading pointer
+docs/architecture.md#88e5383fc5	noclaim	how-to instruction
+translations/fi.json#42605df26a	partial	how weights 5, 10, 20 behave needs full solves
+translations/fi.json#5c4c799cdd	partial	building-code guidance is external; only the guard direction is code
+translations/fi.json#7bb6cb9b4e	partial	cheap-up, expensive-down shift needs a full solve
+translations/fi.json#584cdb900a	external	rationale for an estimate from third-party controller figures
+translations/fi.json#584cdb900a.1	external	rationale for an estimate from third-party controller figures
+translations/fi.json#788987c020	external	forum estimate of radiator response times
+translations/fi.json#bd66f2c1fc	external	design-point spread guidance for heating circuits
+translations/fi.json#99b892a36f	external	what Swedish tariffs average
+translations/fi.json#67d3b417a1	external	what some grid companies meter
+translations/fi.json#ba92c8d871	external	what Swedish tariffs bill
+translations/fi.json#d95a039dc1	partial	market half-rate claim external; stacking concentration needs a solve
+translations/fi.json#3c9eed03b6	partial	what Swedish tariffs count is external
+translations/fi.json#c24b05b1fa	external	typical PV system efficiency
+translations/fi.json#d86ae39052	external	how a dead battery's sensor behaves in Home Assistant
+translations/fi.json#a17a0b1aec	external	market publication time of tomorrow's prices
+translations/fi.json#60e5649a53	noclaim	bare instruction to check and switch off
+translations/fi.json#b633cc5739	noclaim	option label
+translations/fi.json#b633cc5739.1	noclaim	option label
+translations/fi.json#b04985386f	external	whether 10 °C suits most homes is not code
+translations/fi.json#f65e030c84	external	post-outage grid and neighbourhood behaviour
+translations/fi.json#4946c7bed0	external	building physics of rain versus snow
+translations/fi.json#36d1e0d99b	external	physical diagnosis of why the immersion element runs
+translations/fi.json#5bce4b2aea	partial	what Tibber's and sensor prices include is outside code
+translations/fi.json#0ab752e420	partial	auto's predictive MPC needs full solves; whole mode list not driven

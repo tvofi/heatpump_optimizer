@@ -14,5 +14,19 @@
  "architecture.md:277": "a supply ON and the hot-water circulation command are still written during a hold",
  "architecture.md:495": "the switch row omits HybridSourceSwitch and HybridManualSwitch, and the check passes",
  "architecture.md:517": "with a COP sensor the state is the sensor's before measured heat is asked",
- "architecture.md:521": "the zone-group editor builds its own form too"
+ "architecture.md:521": "the zone-group editor builds its own form too",
+ "translations/fi.json#2f30c0ce1b.1": "this notice is raised only for data saved by a newer release, never after an upgrade",
+ "translations/fi.json#7dda8da9ae": "the building's structure does not enter the derived heat loss: area, era and foundation do (presets.derive)",
+ "translations/fi.json#ab7c552638": "on an ordinary tank the cycle is still planned in an isolated 15-minute gap; only a limited store is checked for the hold",
+ "translations/fi.json#ab7c552638.1": "on an ordinary tank the cycle is still planned in an isolated 15-minute gap; only a limited store is checked for the hold",
+ "translations/fi.json#cfea60edf4": "without a throttling mixing valve, or with a bypassing circuit, the metered house heat is not used (valve_store.metered_step)",
+ "translations/fi.json#88cb3e8807": "under Pump duty control the learned offset also moves the fallback flow set-point that is written, price lift off or on",
+ "translations/fi.json#65d37db53d": "a combi tank with only its hot water probe earns no fire credit: tank_levels gives no pump-side reading",
+ "translations/fi.json#3f240623cc": "with a throttling mixing valve set up the buffer loss is never learned",
+ "translations/fi.json#8c2c8649e2": "with no readable supply switch a cooling pump keeps cooling under channel all",
+ "docs/architecture.md#082a0fbb8e": "setpoint_check works on hass and loads homeassistant through issues",
+ "docs/architecture.md#71b38813a2": "an undeclared node used twice passes the check",
+ "translations/fi.json#d6eb6095b8": "a combi tank's hot water probe gives the fire no credit unless the store is layered and has a second probe",
+ "comfort_band.py:157": "{tap} and {needed} stand in each other's place in this export; the commit has them right",
+ "translations/fi.json#d7877e581f": "the measured ceiling replaces the fraction only for the user's silent windows; the pump's own silent schedule is capped by the configured fraction"
 }

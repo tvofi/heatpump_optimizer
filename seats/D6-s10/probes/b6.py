@@ -30,7 +30,7 @@ def V(line, fact, fn):
 
 
 # ---------------------------------------------------------------- import graph (AST)
-TREES = {f.stem: ast.parse(f.read_text()) for f in D.glob("*.py")}
+TREES = {f.stem: ast.parse(f.read_text()) for f in D.glob("[!.]*.py")}
 
 
 def _imports(tree):
@@ -391,7 +391,7 @@ V(109, "snapshots reaches persistence through store.py (snapshots.py imports sto
 # ---------------------------------------------------------------- module map
 DOC = Path("docs/architecture.md").read_text().splitlines()
 MAPPED = [l.split("── ")[1].split()[0] for l in DOC[114:385] if "── " in l]
-V(115, "every module on disk is in the map and every mapped .py exists", lambda: {x for x in MAPPED if x.endswith(".py")} == {f.name for f in D.glob("*.py")})
+V(115, "every module on disk is in the map and every mapped .py exists", lambda: {x for x in MAPPED if x.endswith(".py")} == {f.name for f in D.glob("[!.]*.py")})
 
 
 def _registered():

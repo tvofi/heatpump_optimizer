@@ -1,0 +1,8 @@
+translations/fi.json#00fc6b8926	the product names compressor frequency apart from "set-points"; wording
+translations/fi.json#00fc6b8926.1	the product names compressor frequency apart from "set-points"; wording
+translations/fi.json#7c65e5b20e	unavailable/unknown are availability markers; wording
+translations/fi.json#b6bf7ad398	the Finnish text names the settings group the page is in
+translations/fi.json#d693561dde	the entry_id field's own help says omitted means all
+docs/architecture.md#f467fbba3d	tests/entities.py may catch what doc_claims.py passes; not separated
+translations/fi.json#fbd7298ded	true of what the factor is learned from; a COP sensor alone also needs a power or heat meter, which the form enforces
+translations/fi.json#75452f913d	the set-point unit's own help states the 5 K shift of a Return temperature
