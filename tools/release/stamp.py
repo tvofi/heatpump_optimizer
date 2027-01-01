@@ -132,7 +132,8 @@ later stamp sees it (TAG_RE). Rules 1, 2, 3, 4 and 6 hold, with these difference
 TRIALS_PER_ROUND is the most one major gets (rule "trial"); rule 4's window starts at
 the previous trial when one is above the last stamp, and may not be empty; the tool
 adds the way back to the notes. Rules 5, "flush", "claims" and "register" guard what a
-trial does not touch. `trial_run` writes nothing in the checkout.
+trial does not touch. Origin is read again before the push, and a regular version at
+or above the trial's own refuses. `trial_run` writes nothing in the checkout.
 
 What it writes: VERSION, the manifest version, CARD_VERSION in the bundled
 card (console banner only -- card_drift.mjs is unchanged), both claim files
@@ -506,7 +507,7 @@ def notes_section(text: str, version: str) -> str | None:
     lines = text.splitlines()
     for i, line in enumerate(lines):
         if line.startswith("## "):
-            if line.strip() != f"## v{version}":
+            if line != f"## v{version}":
                 return None
             body: list[str] = []
             for rest in lines[i + 1:]:
@@ -1058,6 +1059,7 @@ def _stamp_run_rows(check) -> None:
             return ["9"], "merged"
 
         cli = ["--bump", "patch", "--title", "t", "--dry-run"]
+        said = []  # the last row's output
 
         # (name, rule, words, then: args, doubles, change, argv for main)
         def row(name, rule, words, args=None, doubles=None, change=None, argv=None):
@@ -1076,6 +1078,7 @@ def _stamp_run_rows(check) -> None:
                      trial=False, known_hosts=None, dry_run=True, allow_red=False, allow_rowless=False, no_flush=False)
             a.update(args or {})
             got, out = None, io.StringIO()
+            said[:] = [out]
             with _rebound({**fixture, **(doubles or {})}):
                 try:
                     if change:
@@ -1243,6 +1246,38 @@ def _stamp_run_rows(check) -> None:
         trial("a rejected push", "trial", "none was made here: rejected",
               doubles={"content_held": lambda c: [], "push_via": fail_push}, **pushing)
         check("stamp rows: trial: a rejected push leaves no tag", git("tag", "--list").split() == ["v1.2.3"])
+        trial("without --push nothing is pushed", None, "", dry_run=False,
+              doubles={"content_held": lambda c: 1 / 0, "push_via": lambda *a: 1 / 0})
+        check("stamp rows: trial: without --push the run says how to remove its local tag",
+              "git tag -d v1.3.0-beta.1" in said[0].getvalue())
+        keyed = []
+        trial("a keyed push", None, "", push_key="k", known_hosts="h",
+              doubles={"content_held": lambda c: [], "push_via": lambda *a: keyed.append(a)}, **pushing)
+        check("stamp rows: trial: the push carries the key arguments and does not force",
+              keyed == [(f"{git('rev-parse', 'v1.3.0-beta.1').strip()}:refs/tags/v1.3.0-beta.1", "k", "h")])
+        trial("a heading with a trailing blank", 4, "'## v1.3.0-beta.1' section",
+              change=lambda: put(notes, "## v1.3.0-beta.1 \n\n- work (#7).\n\n# Notes\n"))
+
+        def lands(tag: str | None = None, main_at: str | None = None):
+            """content_held's double: origin moves while the trial is between its checks and its push."""
+            def held(commit_id):
+                if tag:
+                    git("push", "-q", "origin", f"{base}:refs/tags/{tag}")
+                if main_at:
+                    put(version, main_at + "\n")
+                    git("commit", "-q", "-am", "stamp elsewhere")
+                    git("push", "-q", "origin", "HEAD:main")
+                    git("reset", "-q", "--hard", base)
+                    git("update-ref", "refs/remotes/origin/main", base)
+                    put(notes, "## v1.3.0-beta.1\n\n- work (#7).\n\n# Notes\n")
+                return []
+            return held
+
+        for name, late in (("tag", lands(tag="v1.3.0")), ("VERSION on main", lands(main_at="1.4.0"))):
+            trial(f"a regular {name} at or above its own lands before the push", "trial", "landed while",
+                  doubles={"content_held": late, "push_via": lambda *a: 1 / 0}, **pushing)
+        trial("a lower regular version landing does not stop it", None, "",
+              doubles={"content_held": lands(tag="v1.2.4"), "push_via": lambda *a: None}, **pushing)
         routed = []
         row("trial: main hands --trial to trial_run, with no hold on main", None, "",
             argv=["--trial", "--bump", "minor", "--title", "t", "--push"],
@@ -3533,12 +3568,20 @@ def trial_run(args) -> int:
         if held:
             raise Refuse("content", "the trial commit would publish a host or a credential; "
                                     "nothing was pushed or tagged: " + "; ".join(held))
+        # Origin again, as late as it gets: a regular stamp may have landed since.
+        sh("git", "fetch", "origin", "--quiet", "--tags")
+        landed = bump_base(sh("git", "show", "origin/main:VERSION").strip(), sum(tag_names(), []))
+        if version_tuple(landed) >= version_tuple(nxt):
+            raise Refuse("trial", f"v{landed} landed while this trial of {nxt} was being cut; "
+                                  "nothing was pushed or tagged")
         try:
             push_via(f"{commit}:refs/tags/v{trial}", args.push_key, args.known_hosts)
         except subprocess.CalledProcessError as exc:
             said = (exc.stderr or "").strip().splitlines() or ["git push failed"]
             raise Refuse("trial", f"the tag v{trial} was not pushed, and none was made here: {said[-1]}") from exc
     sh("git", "tag", f"v{trial}", commit)
+    if not args.push:
+        print(f"the local tag v{trial} counts as taken; to cut that number with --push, first: git tag -d v{trial}")
     print(f"RESULT trial=v{trial} tag_pushed={'true' if args.push else 'false'}")
     return 0
 
