@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/const.py:same_setting GUARD_OFF 640f81a2",
-  "killed_by": "tests/assistant.py",
+  "killed_by": "tests/config_flow_steps.py",
   "old": "    if isinstance(stored, bool) != isinstance(posted, bool):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/assistant.py from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Re-driven by `mutation_table.py --anchor` after tests/assistant.py was removed: GUARD_OFF is killed by tests/config_flow_steps.py."
 }
