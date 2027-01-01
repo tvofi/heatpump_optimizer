@@ -17080,16 +17080,17 @@ R.check("D2-s4-04: without a configured minimum to compare with, a store alone r
 # D2-s4-02: one standby decay. A pure decay read in steps teaches its own rate.
 
 
-def _ll_decay(step_c, cadence_h, bounds, gates, true_rate, days=40):
+def _ll_decay(step_c, cadence_h, bounds, gates, true_rate, days=40, room=lambda _h: 20.0):
     decay, rate, temp, prev, tail = _ll_fab.StandbyDecay(*gates), true_rate, 55.0, None, []
     for i in range(int(24 * days / cadence_h)):
         read = round(temp / step_c) * step_c if step_c else temp
         if prev is not None:
-            got = decay.fold(rate, prev, read, cadence_h, bounds, 20.0)
+            got = decay.fold(rate, prev, read, cadence_h, bounds, room(i * cadence_h))
             rate = rate if got is None else got[1]
         else:
             decay.interrupt()
-        prev, temp = read, 20.0 + (temp - 20.0) * _ll_np.exp(-true_rate / 25.0 * cadence_h)
+        prev, air = read, room((i + 0.5) * cadence_h)
+        temp = air + (temp - air) * _ll_np.exp(-true_rate / 25.0 * cadence_h)
         if temp < 42.0:
             temp, prev = 55.0, None
         if i * cadence_h > 12.0 * days:
@@ -17105,6 +17106,19 @@ _ll_ratios = {(step, cad, rate): round(_ll_decay(step, cad, *gates, rate), 3)
 R.check("D2-s4-02: a sensor reporting in 0.5 or 1 C steps teaches both tanks their rate within 20 %",
         all(0.8 <= v <= 1.2 for v in _ll_ratios.values()), f"{_ll_ratios}")
 _ll_fine = [_ll_decay(0.0, cad, *_LL_TANK, 0.3) for cad in (0.25, 0.5, 1.0)]
+_ll_outdoors = {(step, cad, swing): round(_ll_decay(step, cad, *_LL_BUFFER, 0.6, room=lambda h, k=swing: 5.0 + k * _ll_np.sin(h * _ll_np.pi / 12.0)), 3)
+                for step in (0.1, 0.5) for cad in (1 / 6, 0.5) for swing in (0.0, 5.0, 8.0)}
+R.check("D2-s4-02: a stepped sensor on a buffer whose air swings 5 or 8 C over the day teaches its rate within 20 %, "
+        "as in still air: the air's own move is no loss", all(0.8 <= v <= 1.2 for v in _ll_outdoors.values()), f"{_ll_outdoors}")
+_ll_short = {rate: round(_ll_decay(0.1, 1 / 6, *_LL_TANK, rate), 3) for rate in (0.3, 0.4, 0.6, 0.8)}
+R.check("D2-s4-02: at a 10-minute interval the falls that come fast teach with the slow ones: within 10 % at four rates",
+        all(0.9 <= v <= 1.1 for v in _ll_short.values()), f"{_ll_short}")
+_ll_warmer = _ll_fab.StandbyDecay(0.25, 5.0)
+_ll_warmer.coarse, _ll_warmed = True, []
+for _ll_pair in ((30.0, 29.0, 5.0), (29.0, 29.0, 5.0), (29.0, 28.0, 23.0), (28.0, 27.0, 5.0)):
+    _ll_warmed.append((_ll_warmer.fold(0.3, _ll_pair[0], _ll_pair[1], 0.5, (0.05, 30.0), _ll_pair[2]), _ll_warmer.pooled[2]))
+R.check("D2-s4-02: a fall is measured against the air of its own hours: 5 and 23 C, 14 on average",
+        [n for _, n in _ll_warmed] == [0, 0, 1, 2] and abs(_ll_warmer.pooled[0] - _ll_np.log(15.0 / 14.0) - _ll_np.log(23.0 / 22.0)) < 1e-9, f"{_ll_warmed}")
 R.check("D2-s4-02 null: a sensor that moves every interval is measured interval by interval, to its rate",
         all(abs(v - 1.0) < 1e-9 for v in _ll_fine), f"{_ll_fine}")
 
@@ -17460,7 +17474,29 @@ R.check("D2-s4-02: both tanks learn from a quiet fall, neither from a heated one
 _ll_zero = _ll_fab.StandbyDecay(0.25, 5.0)
 for _ll_pair in ((30.0, 30.0, 0.5), (30.0, 29.5, 0.5), (29.5, 29.5, 0.0)):
     _ll_zero.fold(0.3, 20.0 + _ll_pair[0], 20.0 + _ll_pair[1], _ll_pair[2], (0.05, 3.0), 20.0)
-R.check("D2-s4-02: an interval of no length ends the quiet run", _ll_zero.mark_k is None)
+R.check("D2-s4-02: an interval of no length ends the quiet run", _ll_zero.mark_c is None)
+
+
+def _ll_stepped(start_c, end_c, dt_h, high):
+    """Falls pooled from one fall of a stepped reading, marked at ``start_c``, in air of 20 C."""
+    d = _ll_fab.StandbyDecay(0.25, 5.0)
+    d.coarse, d.mark_c = True, start_c
+    d.fold(0.3, start_c, end_c, dt_h, (0.05, high), 20.0)
+    return d.pooled[2]
+
+
+_ll_seen_rate = float(-_ll_np.log(9.0 / 10.0)) / 0.5 * 25.0
+_ll_plain = [_ll_fab.StandbyDecay(0.25, 5.0).fold(rate, 30.0, 29.0, 0.5, bounds, 20.0)
+             for rate, bounds in ((6.0, (_ll_seen_rate, 30.0)), (5.0, (0.05, _ll_seen_rate)))]
+R.check("D2-s4-02: a rate at either bound is taken, a lower one by a quarter and a higher one by a fiftieth",
+        None not in _ll_plain and abs(_ll_plain[0][1] - 0.75 * 6.0 - 0.25 * _ll_seen_rate) < 1e-9
+        and abs(_ll_plain[1][1] - 0.98 * 5.0 - 0.02 * _ll_seen_rate) < 1e-9, f"{_ll_plain}")
+_ll_step_edges = (_ll_stepped(30.0, 29.0, 0.5, _ll_seen_rate), _ll_stepped(30.0, 29.0, 0.5, 0.99 * _ll_seen_rate),
+                  _ll_stepped(30.0, 29.0, 0.25, 30.0), _ll_stepped(30.0, 29.0, 0.24, 30.0), _ll_stepped(26.0, 25.0, 0.5, 30.0))
+R.check("D2-s4-02: a stepped fall counts at the highest plausible rate, over the least hours and down to the least "
+        "difference; a faster or a shorter one does not",
+        _ll_step_edges == (1, 0, 1, 0, 1)
+        and _ll_fab.StandbyDecay(0.25, 5.0).fold(6.0, 30.0, 29.0, 0.25, (0.05, 30.0), 20.0) is not None, f"{_ll_step_edges}")
 _ll_least = [_ll_fab.StandbyDecay(0.25, 5.0).fold(0.3, 20.0 + end + 0.05, 20.0 + end, 0.5, (0.05, 3.0), 20.0) for end in (5.0, 4.9)]
 R.check("D2-s4-02: a fall ending at the least useful difference is read, one under it is not",
         _ll_least[0] is not None and _ll_least[1] is None, f"{_ll_least}")
