@@ -12,3 +12,4 @@
 1798824070 HB waits for done-mut
 1798824360 HB alive
 1798824379 CKPT finder harness 20->0, null matrix 0 moved, settled state still; live probe and mutants running snapshot ce5286d1b669
+1798824385 HB waits for done-mut
