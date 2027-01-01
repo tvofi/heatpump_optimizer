@@ -1154,20 +1154,14 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> st
     return None
 
 
-def _economy_floor(coord: Any, now: datetime) -> float:
-    """The comfort floor in force less economy's widening, never under 15 degC.
-
-    With zone groups the first one's: the indoor thermometer stands in it (``coordinator.house_level``).
-    """
-    return max(ECONOMY_ABSOLUTE_FLOOR, widened_floor(coord.comfort_floors_c(now)[0], (ECONOMY_MIN_TEMP_WIDENING,)))
-
-
-def _space_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> str | None:
+def _space_floor(comfort_floor_c: float, snap: Any, now: datetime, resume: bool = False) -> str | None:
+    """Released at the comfort floor in force less economy's widening, never under 15 degC."""
+    economy_floor_c = max(ECONOMY_ABSOLUTE_FLOOR, widened_floor(comfort_floor_c, (ECONOMY_MIN_TEMP_WIDENING,)))
     room = snap.room_c()
     room_k = RESUME_ROOM_K if resume else 0.0
     if (
         room is not None
-        and float(room) <= _economy_floor(coord, now) + SPACE_PUMP_FLOOR_MARGIN_C + room_k
+        and float(room) <= economy_floor_c + SPACE_PUMP_FLOOR_MARGIN_C + room_k
     ):
         return RELEASE_ROOM
     if _cold_lease is not None and _cold_lease(snap, now, room_k, RESUME_OUTDOOR_K if resume else 0.0):
@@ -1194,7 +1188,8 @@ def block_release_reason(
         if why is not None:
             return why
     elif channel == CHANNEL_SPACE:
-        why = _space_floor(coord, snap, now, resume)
+        # With zone groups the first one's floor: the indoor thermometer stands in it (``coordinator.house_level``).
+        why = _space_floor(coord.comfort_floors_c(now)[0], snap, now, resume)
         if why is not None:
             return why
     action = snap.action or {}
