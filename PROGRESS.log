@@ -8,3 +8,5 @@
 1798767264 HB alive
 1798767268 HB load 0.53
 1798767572 HB load 0.12
+1798767889 HB alive
+1798767889 HB load 1.13; seam_pair ended rc=0 lines=12 last=RESULT pair dhw_min_temperature 45 to 50: both signs False, widest spread by sta; seam_pv ended rc=0 lines=8 last=RESULT pv day+1 09:00 surplus to 2.5 kW, 08..16: mean-price figure +68.2 own-pri
