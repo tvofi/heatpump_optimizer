@@ -1,0 +1,28 @@
+calm, pump sized for -15                                   alarms    1 in   1 of 100 houses, deepest 3.5 K {'light': 0, 'leaky': 1, 'default': 0, 'slab': 0, 'heavy slab': 0} 
+undersized pump, holds to -8                               alarms   99 in  52 of 100 houses, deepest 9.9 K {'light': 40, 'leaky': 37, 'default': 15, 'slab': 7, 'heavy slab': 0} 
+night set-back 17, day 21 (by clock)                       alarms    0 in   0 of 100 houses, deepest 4.9 K  
+10 days away at 15, back to 21                             alarms   21 in  21 of 100 houses, deepest 5.6 K {'light': 0, 'leaky': 3, 'default': 0, 'slab': 0, 'heavy slab': 18} 
+10 days away at 15, back to 21, pump holds to -8           alarms  185 in  88 of 100 houses, deepest 10.8 K {'light': 61, 'leaky': 62, 'default': 22, 'slab': 18, 'heavy slab': 22} 
+weekends away at 15, back to 21, pump holds to -10         alarms  464 in  81 of 100 houses, deepest 9.3 K {'light': 15, 'leaky': 26, 'default': 21, 'slab': 113, 'heavy slab': 289} 
+power cut of 12 h (alarm wanted)                           alarms   60 in  59 of 100 houses, deepest 14.4 K {'light': 20, 'leaky': 21, 'default': 18, 'slab': 1, 'heavy slab': 0} 
+dead pump day 30, no window                                alarms  100 in 100 of 100 houses, deepest 38.8 K  | found 100, median 10.9 h
+dead pump, Off 8 h in every 24 h, clock resets             alarms  108 in 100 of 100 houses, deepest 38.8 K  | found 92, median 12.0 h
+dead pump, Off 8 h in every 24 h, clock pauses             alarms  118 in 100 of 100 houses, deepest 38.8 K  | found 89, median 12.0 h
+healthy,   Off 8 h in every 24 h, clock resets             alarms   81 in  38 of 100 houses, deepest 17.7 K {'light': 0, 'leaky': 0, 'default': 0, 'slab': 62, 'heavy slab': 19} 
+healthy,   Off 8 h in every 24 h, clock pauses             alarms  245 in  96 of 100 houses, deepest 17.7 K {'light': 33, 'leaky': 84, 'default': 47, 'slab': 62, 'heavy slab': 19} 
+dead pump, Off 2 h in every 8 h, clock resets              alarms  102 in 100 of 100 houses, deepest 38.8 K  | found 99, median 14.0 h
+dead pump, Off 2 h in every 8 h, clock pauses              alarms  105 in 100 of 100 houses, deepest 38.8 K  | found 96, median 11.0 h
+healthy,   Off 2 h in every 8 h, clock resets              alarms   51 in  38 of 100 houses, deepest 12.5 K {'light': 0, 'leaky': 5, 'default': 14, 'slab': 26, 'heavy slab': 6} 
+healthy,   Off 2 h in every 8 h, clock pauses              alarms  191 in  78 of 100 houses, deepest 12.5 K {'light': 53, 'leaky': 72, 'default': 34, 'slab': 26, 'heavy slab': 6} 
+dead pump, Off 2 h in every 6 h, clock resets              alarms    0 in   0 of 100 houses, deepest 38.8 K  | found 0
+dead pump, Off 2 h in every 6 h, clock pauses              alarms  129 in 100 of 100 houses, deepest 38.8 K  | found 71, median 10.5 h
+healthy,   Off 2 h in every 6 h, clock resets              alarms    0 in   0 of 100 houses, deepest 15.5 K  
+healthy,   Off 2 h in every 6 h, clock pauses              alarms  349 in  98 of 100 houses, deepest 15.5 K {'light': 132, 'leaky': 90, 'default': 57, 'slab': 49, 'heavy slab': 21} 
+dead pump, Off 1 h in every 4 h, clock resets              alarms    0 in   0 of 100 houses, deepest 38.8 K  | found 0
+dead pump, Off 1 h in every 4 h, clock pauses              alarms  112 in 100 of 100 houses, deepest 38.8 K  | found 95, median 10.0 h
+healthy,   Off 1 h in every 4 h, clock resets              alarms    0 in   0 of 100 houses, deepest 12.2 K  
+healthy,   Off 1 h in every 4 h, clock pauses              alarms  226 in  80 of 100 houses, deepest 12.2 K {'light': 71, 'leaky': 82, 'default': 40, 'slab': 27, 'heavy slab': 6} 
+dead pump, Off 2 h in every 4 h, clock resets              alarms    0 in   0 of 100 houses, deepest 38.8 K  | found 0
+dead pump, Off 2 h in every 4 h, clock pauses              alarms  108 in 100 of 100 houses, deepest 38.8 K  | found 3, median 10.0 h
+healthy,   Off 2 h in every 4 h, clock resets              alarms    0 in   0 of 100 houses, deepest 21.3 K  
+healthy,   Off 2 h in every 4 h, clock pauses              alarms  111 in 100 of 100 houses, deepest 21.3 K {'light': 30, 'leaky': 20, 'default': 21, 'slab': 20, 'heavy slab': 20} 

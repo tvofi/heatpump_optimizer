@@ -1,0 +1,7 @@
+first start, registry sync before the first payload = False -> told []
+first start, registry sync before the first payload = True -> told ['receipt']
+before the restart told ['OLD comfort_at_risk', 'pump_fault_hold', 'plan_below_comfort_floor', 'solve_failures']
+restart 1 | registry says standing at load ['solve_failures'] | told ['pump_fault_hold', 'plan_below_comfort_floor']
+restart 2 | registry says standing at load ['solve_failures'] | told ['pump_fault_hold', 'plan_below_comfort_floor']
+NULL restart, all up before the first sync | told []
+16 C house, restart at 13.3 h | house_cold up from [(False, '0.0 h'), (True, '4.2 h'), ('told before', ['house_cold']), (False, '13.3 h'), (True, '17.5 h')] | told after ['house_cold']

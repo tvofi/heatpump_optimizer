@@ -1,0 +1,17 @@
+no room sensor, outdoor sensor dies              told at each step: [['cold_unwatched'], [], []]
+accuracy drift up, plan goes stale               told at each step: [['accuracy_drift'], [], []]
+one dead sensor, a second dies                   told at each step: [['input_stale:a'], [], []]
+dhw setting notice up, tank floor breached       told at each step: [['dhw_x'], [], []]
+price notice a up, price feed stale              told at each step: [['price_x'], [], []]
+NULL: other group                                told at each step: [['price_x'], ['plan_stale'], []]
+dead pump, 1 h Off window every 3 h: alarm after None h
+dead pump, 1 h Off window every 4 h: alarm after None h
+dead pump, 1 h Off window every 5 h: alarm after None h
+dead pump, 1 h Off window every 6 h: alarm after 29.2 h
+dead pump, 1 h Off window every 8 h: alarm after 29.2 h
+dead pump, 1 h Off window every 24 h: alarm after 29.2 h
+NULL dead pump, no window: 24.3
+21 C house, one 12 C reading, silent 3 h, one 12 C reading: alarm at None
+21 C house, one 12 C reading, silent 4.5 h, one 12 C reading: alarm at 9.7
+21 C house, one 12 C reading, silent 10 h, one 12 C reading: alarm at 15.2
+cold house standing before restart True | first cycle after, floors kept as the note says False

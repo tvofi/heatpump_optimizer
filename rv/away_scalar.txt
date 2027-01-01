@@ -1,0 +1,2 @@
+10 days at 15, back to 21 (vectorised)                     alarms   21 in  21 of 100 houses, deepest 5.6 K {'light': 0, 'leaky': 3, 'default': 0, 'slab': 0, 'heavy slab': 18} 
+the note's own step() on 20 of the houses: alarms 4 hours after the return [52, 53, 53, 56] | variant that keeps the old floor until the room is back: 0

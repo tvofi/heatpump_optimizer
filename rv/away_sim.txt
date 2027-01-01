@@ -1,0 +1,17 @@
+3 days away at 16, back to 20, pump holds to -15           alarms    1 in   1 of 100 houses, deepest 3.9 K {'light': 0, 'leaky': 1, 'default': 0, 'slab': 0, 'heavy slab': 0} 
+3 days away at 16, back to 20, pump holds to -20           alarms    0 in   0 of 100 houses, deepest 3.8 K  
+10 days away at 16, back to 20, pump holds to -15          alarms    2 in   2 of 100 houses, deepest 3.6 K {'light': 0, 'leaky': 1, 'default': 0, 'slab': 0, 'heavy slab': 1} 
+10 days away at 16, back to 20, pump holds to -20          alarms    1 in   1 of 100 houses, deepest 3.6 K {'light': 0, 'leaky': 0, 'default': 0, 'slab': 0, 'heavy slab': 1} 
+3 days away at 15, back to 20, pump holds to -15           alarms    3 in   3 of 100 houses, deepest 4.9 K {'light': 0, 'leaky': 1, 'default': 0, 'slab': 0, 'heavy slab': 2} 
+3 days away at 15, back to 20, pump holds to -20           alarms    0 in   0 of 100 houses, deepest 4.8 K  
+10 days away at 15, back to 20, pump holds to -15          alarms   11 in  11 of 100 houses, deepest 4.6 K {'light': 0, 'leaky': 1, 'default': 0, 'slab': 0, 'heavy slab': 10} 
+10 days away at 15, back to 20, pump holds to -20          alarms    4 in   4 of 100 houses, deepest 4.6 K {'light': 0, 'leaky': 0, 'default': 0, 'slab': 0, 'heavy slab': 4} 
+3 days away at 15, back to 21, pump holds to -15           alarms    7 in   7 of 100 houses, deepest 5.8 K {'light': 0, 'leaky': 2, 'default': 0, 'slab': 0, 'heavy slab': 5} 
+3 days away at 15, back to 21, pump holds to -20           alarms    2 in   2 of 100 houses, deepest 5.8 K {'light': 0, 'leaky': 0, 'default': 0, 'slab': 0, 'heavy slab': 2} 
+10 days away at 15, back to 21, pump holds to -15          alarms   22 in  22 of 100 houses, deepest 5.6 K {'light': 0, 'leaky': 3, 'default': 0, 'slab': 0, 'heavy slab': 19} 
+10 days away at 15, back to 21, pump holds to -20          alarms   16 in  16 of 100 houses, deepest 5.6 K {'light': 0, 'leaky': 0, 'default': 0, 'slab': 0, 'heavy slab': 16} 
+3 days away at 12, back to 20, pump holds to -15           alarms    9 in   9 of 100 houses, deepest 7.6 K {'light': 0, 'leaky': 1, 'default': 0, 'slab': 1, 'heavy slab': 7} 
+3 days away at 12, back to 20, pump holds to -20           alarms    2 in   2 of 100 houses, deepest 7.6 K {'light': 0, 'leaky': 0, 'default': 0, 'slab': 0, 'heavy slab': 2} 
+10 days away at 12, back to 20, pump holds to -15          alarms   23 in  23 of 100 houses, deepest 7.6 K {'light': 0, 'leaky': 1, 'default': 0, 'slab': 2, 'heavy slab': 20} 
+10 days away at 12, back to 20, pump holds to -20          alarms   20 in  20 of 100 houses, deepest 7.6 K {'light': 0, 'leaky': 0, 'default': 0, 'slab': 0, 'heavy slab': 20} 
+NULL no away, holds to -20                                 alarms    0 in   0 of 100 houses, deepest 0.3 K  
