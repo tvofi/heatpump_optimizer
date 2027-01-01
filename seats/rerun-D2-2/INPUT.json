@@ -59,7 +59,7 @@
    "run": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h2_defrost_corner.py",
    "metric": "understated_max",
    "perturb": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h2_defrost_corner.py --perturb",
-   "null": "python3 /root/rerun-D2-2/rename.py null_dry_max understated_max 'PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h2_defrost_corner.py'"
+   "null": "python3 $HOME/rerun-D2-2/rename.py null_dry_max understated_max 'PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h2_defrost_corner.py'"
   }
  },
  {
@@ -106,7 +106,7 @@
   "class_guess": "N-wrong-law",
   "report_dir": "dev/audit/rounds/round13/D2/s2-twin",
   "judge_batch": {
-   "run": "python3 /root/rerun-D2-2/rename.py eta_control eta_clamped 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_71_cop_map_carnot.py'",
+   "run": "python3 $HOME/rerun-D2-2/rename.py eta_control eta_clamped 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_71_cop_map_carnot.py'",
    "metric": "eta_clamped",
    "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_71_cop_map_carnot.py"
   }
@@ -154,7 +154,7 @@
   "class_guess": "P2",
   "report_dir": "dev/audit/rounds/round13/D2/s2-twin",
   "judge_batch": {
-   "run": "python3 /root/rerun-D2-2/rename.py nonfinite_nameplate nonfinite_map 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_72_cop_map_nonfinite.py'",
+   "run": "python3 $HOME/rerun-D2-2/rename.py nonfinite_nameplate nonfinite_map 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_72_cop_map_nonfinite.py'",
    "metric": "nonfinite_map",
    "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_72_cop_map_nonfinite.py"
   }
@@ -203,7 +203,7 @@
   "class_guess": "P2",
   "report_dir": "dev/audit/rounds/round13/D2/s2-twin",
   "judge_batch": {
-   "run": "python3 /root/rerun-D2-2/rename.py poisoned_cop_control poisoned_cop_perturbed 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_73_defrost_nan_poison.py'",
+   "run": "python3 $HOME/rerun-D2-2/rename.py poisoned_cop_control poisoned_cop_perturbed 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_73_defrost_nan_poison.py'",
    "metric": "poisoned_cop_perturbed",
    "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_73_defrost_nan_poison.py"
   }
@@ -254,7 +254,7 @@
   "judge_batch": {
    "run": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_74_max_pump_rise_lift.py",
    "metric": "dhw_55_ratio",
-   "perturb": "PYTHONPATH=tests/hastub python3 /root/rerun-D2-2/lift74.py"
+   "perturb": "PYTHONPATH=tests/hastub python3 $HOME/rerun-D2-2/lift74.py"
   }
  },
  {
@@ -300,7 +300,7 @@
   "class_guess": "P2",
   "report_dir": "dev/audit/rounds/round13/D2/s2-twin",
   "judge_batch": {
-   "run": "python3 /root/rerun-D2-2/rename.py abs_err_control abs_err_perturbed 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_75_interval_space_power_element.py'",
+   "run": "python3 $HOME/rerun-D2-2/rename.py abs_err_control abs_err_perturbed 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_75_interval_space_power_element.py'",
    "metric": "abs_err_perturbed",
    "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_75_interval_space_power_element.py"
   }
@@ -349,7 +349,7 @@
   "class_guess": "N-confounded-learner",
   "report_dir": "dev/audit/rounds/round13/D2/s2-twin",
   "judge_batch": {
-   "run": "python3 /root/rerun-D2-2/rename.py cap_drop_humid_kw cap_drop_dry_pl0_kw 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_76_capacity_envelope_defrost.py'",
+   "run": "python3 $HOME/rerun-D2-2/rename.py cap_drop_humid_kw cap_drop_dry_pl0_kw 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_76_capacity_envelope_defrost.py'",
    "metric": "cap_drop_dry_pl0_kw",
    "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_76_capacity_envelope_defrost.py"
   }
@@ -397,7 +397,7 @@
   "class_guess": "P2",
   "report_dir": "dev/audit/rounds/round13/D2/s2-twin",
   "judge_batch": {
-   "run": "python3 /root/rerun-D2-2/rename.py silent_cap_power_kw silent_cap_hz_kw 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_77_quiet_windows_hz_standby.py'",
+   "run": "python3 $HOME/rerun-D2-2/rename.py silent_cap_power_kw silent_cap_hz_kw 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_77_quiet_windows_hz_standby.py'",
    "metric": "silent_cap_hz_kw",
    "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_77_quiet_windows_hz_standby.py"
   }
@@ -445,7 +445,7 @@
   "class_guess": "P2",
   "report_dir": "dev/audit/rounds/round13/D2/s2-twin",
   "judge_batch": {
-   "run": "python3 /root/rerun-D2-2/rename.py samples_high_rejected samples_low_accepted 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_78_flow_curve_bias_lower_bound.py'",
+   "run": "python3 $HOME/rerun-D2-2/rename.py samples_high_rejected samples_low_accepted 'PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_78_flow_curve_bias_lower_bound.py'",
    "metric": "samples_low_accepted",
    "perturb": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D2/s2-twin/d2_s2_78_flow_curve_bias_lower_bound.py"
   }
