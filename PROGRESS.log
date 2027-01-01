@@ -1,3 +1,4 @@
 1798761553 INIT r13-finder-D5-s7
 1798761700 HB alive
 1798761700 HB load 2.04
+1798762005 HB load 2.29; suite running 1m lines=1652 last=  ok   and it holds dhw_min_temp to the repair's 0.05 K in-window at cop_scale 0; suite_pert running 1m lines=1652 last=  ok   and it holds dhw_min_temp to the repair's 0.05 K in-window at cop_scale 0
