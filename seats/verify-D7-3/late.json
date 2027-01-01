@@ -9,5 +9,5 @@
  "10a": "It does not: the mutant logs every call, and the count is 0 in all of features, entities, features_inputs, features_plan, features_surface, features_actuation, config_flow_steps, guard_pins and setup_outcomes. Six of them have no failure; entities (75) and setup_outcomes (2) fail identically on the unmutated tree, because the unpacked tree is no git repository; the 7 in features are the six of D7-s3-06 and one git check.",
  "06m": "tests/features.py was run on the tree as it stands (v2_slotb_rest.sh) and with only the short cut changed (v2_defrostfix.sh).",
  "06s": "Its count, six, is right.",
- "06a": "Six checks of tests/features.py are red on this tree, so the gate would stop it today."
+ "06a": "Six checks of tests/features.py are red on this tree and all six turn green when the short cut alone also compares f11 (read from that run's log at 7935 of 8001 lines, past all six); the seventh red one is a git check and stays red. So the gate stops this line today."
 }
