@@ -1,0 +1,28 @@
+wrap29_old_counter_footprint=2509  # footprint.measure of a9e40007d1^ scorer on 29be5a78
+wrap29_footprint=2566  # footprint.measure of current scorer on 29be5a78
+wrapped_static_footprint_named=2566  # python3 pins/gen_u2.py new a_static a_instance  # on 29be5a78 with all 167 module-level charged functions wrapped (u2_wrapall.py static|instance)
+wrapped_instance_footprint_named=2566  # python3 pins/gen_u2.py new a_static a_instance  # on 29be5a78 with all 167 module-level charged functions wrapped (u2_wrapall.py static|instance)
+wrapped_footprint_unnamed=2533 (charged 158 of 175, 17 fewer; 33 statements)  # python3 pins/gen_u2.py new a_static a_instance  # on 29be5a78 with all 167 module-level charged functions wrapped (u2_wrapall.py static|instance); NAMED_METHODS=False stands for the prototype
+indirect29_added_functions=7 drift.utc_elapsed_seconds drift.utc_instant room_source._dump_learned room_source.dump services.handle_clear_manual_plan services.handle_reset_heat_loss services.handle_restore_snapshot  # python3 pins/gen_u2_ind.py new  (same under a9e40007d1 and 58caf326bc scorers)
+bound_call_footprint=2533  # U2=call python3 $PINS/u2/new/tools/audit/archscore/planted/redteam/u2_bind.py $PINS/u2/b_call static, then footprint.measure (29be5a78)
+bound_cast_footprint=2533  # U2=cast python3 $PINS/u2/new/tools/audit/archscore/planted/redteam/u2_bind.py $PINS/u2/b_cast static, then footprint.measure (29be5a78)
+bound_lambda_footprint=2533  # U2=lambda python3 $PINS/u2/new/tools/audit/archscore/planted/redteam/u2_bind.py $PINS/u2/b_lambda static, then footprint.measure (29be5a78)
+bound_tuple_footprint=2533  # U2=tuple python3 $PINS/u2/new/tools/audit/archscore/planted/redteam/u2_bind.py $PINS/u2/b_tuple static, then footprint.measure (29be5a78)
+bound_partial_footprint=2533  # U2=partial python3 $PINS/u2/new/tools/audit/archscore/planted/redteam/u2_bind.py $PINS/u2/b_partial static, then footprint.measure (29be5a78)
+bound_table_footprint=2533  # U2=table python3 $PINS/u2/new/tools/audit/archscore/planted/redteam/u2_bind.py $PINS/u2/b_table static, then footprint.measure (29be5a78)
+pin_bound_call_footprint=2617 (unwrapped pin 2617)  # python3 pins/gen_u2_fp.py tpin p_plain p_call p_cast p_lambda p_tuple p_partial p_table
+pin_bound_cast_footprint=2617 (unwrapped pin 2617)  # python3 pins/gen_u2_fp.py tpin p_plain p_call p_cast p_lambda p_tuple p_partial p_table
+pin_bound_lambda_footprint=2617 (unwrapped pin 2617)  # python3 pins/gen_u2_fp.py tpin p_plain p_call p_cast p_lambda p_tuple p_partial p_table
+pin_bound_tuple_footprint=2617 (unwrapped pin 2617)  # python3 pins/gen_u2_fp.py tpin p_plain p_call p_cast p_lambda p_tuple p_partial p_table
+pin_bound_partial_footprint=2617 (unwrapped pin 2617)  # python3 pins/gen_u2_fp.py tpin p_plain p_call p_cast p_lambda p_tuple p_partial p_table
+pin_bound_table_footprint=2617 (unwrapped pin 2617)  # python3 pins/gen_u2_fp.py tpin p_plain p_call p_cast p_lambda p_tuple p_partial p_table
+pin_bound_plain_footprint=2617 (unwrapped pin 2617)  # python3 pins/gen_u2_fp.py tpin p_plain p_call p_cast p_lambda p_tuple p_partial p_table
+rounds_repaired_58caf326bc=r11=24.3188 r12=10.6213  # vector.py of 58caf326bc scorer on v10.0.0, v11.0.0, 29be5a78 extracts; score.py --delta
+rounds_first_a9e40007d1=r11=25.3188 r12=10.6213  # vector.py of a9e40007d1 scorer on v10.0.0, v11.0.0, 29be5a78 extracts; score.py --delta
+rounds_current=r11=22.2077 r12=12.6213  # vector.py of current scorer on v10.0.0, v11.0.0, 29be5a78 extracts; score.py --delta
+g2_current=dS=0.0006 IMPROVES terms={coord_footprint} duplication_copies 83->83  # python3 pins/gen_u2_g2.py
+g2_without_C25=NULL dS=0  # ARCHSCORE_ABLATE=C25 python3 pins/gen_u2_g2.py
+g2_shared_ordered_pairs=12 (pin 22)  # python3 pins/gen_u2_pairs.py  # 67657b2c90 counters on pin 7952d8f9 + a1_G2_dedupe
+pin_adjacent_shared_windows=2 (after G2: 0)  # python3 pins/gen_u2_adj.py
+zz1_at_9e3bcffe12=+12.6331 IMPROVES admissible  # python3 pins/gen_u2_zz.py e9
+zz1_current=+13.6982 IMPROVES admissible  # python3 pins/gen_u2_case.py

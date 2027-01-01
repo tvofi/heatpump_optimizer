@@ -1,0 +1,2 @@
+{"arm": "shipped", "cpu": 26.3, "load1": 3.26953125, "reading": {"_inlined_bases": 0, "hub_solve_writes": 0}, "rss_mb": 288, "seconds": 26.2, "thread_factor": 1.0}
+{"arm": "every_value", "reading": {"hub_solve_writes": "none, killed out of memory twice, the second time running alone"}, "seconds": "over 3061", "rss_mb": 13590}
