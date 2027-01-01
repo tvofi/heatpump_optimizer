@@ -311,7 +311,7 @@ def gate_checks() -> list[tuple[str, bool, str]]:
         return issued_forecasts.encode_row(
             start.replace(hour=hour, minute=minute), 15, "tibber", {
                 "prices": [p or 0.0 for p in prices], "price_known": [p is not None for p in prices],
-                "grid_fee": [fee] * len(prices), **{key: count for key in (
+                **({"grid_fee": [fee] * len(prices)} if fee else {}), **{key: count for key in (
                     "outdoor_temps", "wind_speeds", "precipitation", "solar_radiation", "humidity")}},
             price_sources=const.PRICE_SOURCES)
 
