@@ -19414,6 +19414,10 @@ def _r13_floor_raise_pins() -> dict[str, bool]:
 
     now = [datetime(2026, 1, 15, 14, tzinfo=timezone.utc)] * 2
     house, tank = (sd._missed_floor(z, plan(22.0), plan(20.0), now, 0.25, one) for z in ("house", "hot_water"))
+    # The step the sentence names is the one whose setting and source are read: here the second of two that differ.
+    late = cf.FloorRaise(np.array([18.0, 19.5]), np.array(["none", "mold_guard"]), None)
+    missed = plan(20.0)._replace(held={"house": (np.array([21.0, 20.0]), np.full(2, 21.0))})
+    second = sd._missed_floor("house", plan(22.0), missed, now, 0.25, late)
     stacked, bare = (cf.stacked_raises([r]) for r in (one, one._replace(room_lifts=None)))
     return {
         "comfort_floor.raised_by: a guard at the margined floor leaves the margin named, a guard over it is named, a clipped "
@@ -19426,6 +19430,8 @@ def _r13_floor_raise_pins() -> dict[str, bool]:
         "slot_drivers._missed_floor: a room's setting to a tenth and its source, hot water neither": (
             (house["limit_c"], house["configured_c"], house["raised_by"]) == (21.0, 19.5, "mold_guard")
             and "raised_by" not in tank and "configured_c" not in tank),
+        "slot_drivers._missed_floor: the setting and the source are those of the step it names": (
+            (second["configured_c"], second["raised_by"]) == (19.5, "mold_guard")),
         "comfort_floor.stacked_raises: a single group is one row, with or without a lift": (
             stacked.at(0, 1) == (19.46, "mold_guard") and stacked.room_lifts is not None
             and stacked.room_lifts.tolist() == [[0.1, 0.2]] and bare.room_lifts is None),
