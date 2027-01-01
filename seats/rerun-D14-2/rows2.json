@@ -1,0 +1,69 @@
+[
+ {
+  "id": "D14-s3-06",
+  "harness": "dev/audit/rounds/round13/D14/s3/cycle_calls.py 7aaeca63f4 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "flags": [
+   "harness not found"
+  ],
+  "reproduced": "by-hand",
+  "perturbation": "by-hand",
+  "void": null
+ },
+ {
+  "id": "D14-s3-76",
+  "harness": "dev/audit/rounds/round13/D14/s3-twin/h_replay_agreement_gap.py",
+  "flags": [],
+  "metric": "missed_agreement_offenders",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.3,
+  "reproduced": "by-hand",
+  "held": null,
+  "load1": "0.93",
+  "thread_factor": "1.001",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D14-s3-77",
+  "harness": "dev/audit/rounds/round13/D14/s3-twin/h_replay_monetary_unit_gap.py",
+  "flags": [],
+  "metric": "missed_monetary_offenders",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 0.3,
+  "reproduced": "by-hand",
+  "held": null,
+  "load1": "0.93",
+  "thread_factor": "0.999",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D14-s3-78",
+  "harness": "dev/audit/rounds/round13/D14/s3-twin/h_replay_dropped_tasks.py",
+  "flags": [],
+  "metric": "dropped_task_count",
+  "expected": null,
+  "got": "20",
+  "rc": 0,
+  "seconds": 7.8,
+  "reproduced": "by-hand",
+  "held": null,
+  "load1": "0.86",
+  "thread_factor": "1.005",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]
