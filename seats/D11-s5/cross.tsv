@@ -17,3 +17,4 @@ tools/audit/seat/review_packet.py	2314:return:138083	killed	284.4	1 bus self-tes
 tools/audit/seat/review_packet.py	2321:return:138295	SURVIVED	296.9	
 tools/audit/seat/review_packet.py	2337:return:139010	SURVIVED	298.6	
 tools/audit/seat/review_packet.py	2342:status:139209	SURVIVED	254.4	
+tools/audit/seat/review_carry.py	CONTROL	ok	590.8	bash tools/audit/seat/bus.sh --self-test -> 0 bus self-test: 314 checks, 0 failed | bash tools/audit/seat/cloud_relay.sh --self-test -> 0 cloud_relay self-test: 601 checks, 0 failed | python3 tools/audit/seat/merge_train.py --self-test -> 0 merge_train self-test: 1002 checks, 0 failed

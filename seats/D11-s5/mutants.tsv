@@ -688,7 +688,6 @@ tools/audit/seat/train.sh	91:die:5610	SURVIVED	40.6
 tools/audit/seat/train.sh	100:die:6178	killed	38.1	2 train.sh: REFUSE: self-test: add left rc 0, pidfile absent, --queue rc 0
 tools/audit/seat/train.sh	110:die:6626	SURVIVED	39.1	
 tools/audit/seat/train.sh	111:die:6704	SURVIVED	38.3	
-tools/audit/seat/train.sh	56:exit:3670	killed	138.7	TIMEOUT 
 tools/audit/seat/train.sh	112:die:6785	SURVIVED	36.5	
 tools/audit/seat/train.sh	113:die:6871	SURVIVED	36.6	
 tools/audit/seat/train.sh	114:die:6959	SURVIVED	36.6	
@@ -703,7 +702,6 @@ tools/audit/seat/train.sh	186:die:10705	SURVIVED	39.1
 tools/audit/seat/train.sh	191:die:10857	SURVIVED	39.0	
 tools/audit/seat/train.sh	208:die:11784	SURVIVED	40.2	
 tools/audit/seat/train.sh	212:die:11903	SURVIVED	39.5	
-tools/audit/seat/train.sh	126:die:7682	killed	138.7	TIMEOUT 
 tools/audit/seat/train.sh	221:die:12253	SURVIVED	40.8	
 tools/audit/seat/train.sh	226:die:12395	SURVIVED	39.9	
 tools/audit/seat/train.sh	237:die:12789	SURVIVED	42.7	
@@ -863,3 +861,19 @@ tools/audit/seat/roster_edit.py	1519:raise:71480	killed	40.6	1 StopIteration // 
 tools/audit/seat/roster_edit.py	1510:raise:70974	killed	61.6	1 ) // FAIL a non-race push failure refuses at once (rc 2), no retry (got: v/programme/rosters/wave-r9-groups.json on
 tools/audit/seat/roster_edit.py	1649:raise:78744	SURVIVED	60.8	
 tools/audit/seat/roster_edit.py	1661:raise:79261	killed	51.9	1 FAIL set-resume refuses an unreadable cut-over and writes nothing (got: (0, "roster: dev/programme/rosters/wave-r9-groups.json on mark-1\nset-resume R9-L: done  // FAIL set-stage refuses an unreadable cut-over and writes nothing (got: (0, 'roster: dev/programme/rosters/wave // FAIL set-resume refuses an unreadable cut-over and writes nothing (got: (0, "roster: dev/programme/rosters/wav
+tools/audit/seat/roster_edit.py	1671:raise:79968	SURVIVED	53.3	
+tools/audit/seat/roster_edit.py	1800:raise:85803	killed	47.6	1 FAIL lane: set-source without the marker is refused, naming the queue runner (got: (2, "otes/origin/main (in .) failed: fatal: cannot change to '/tmp/hpo-fr8-se // FAIL lane: append-carry without the marker is refused, naming the queue runner (got: (2, "otes/origin/main (in // FAIL lane: drop-carry without the marker is refused, naming the queue runner (got: (2, "otes/origin/main (in . // FAIL lane: wire-issue without the marker is refused, naming the queue runner (got: (2, "otes/origin/main (in . // FAIL lane: unwire-issue without the marker is refused, naming the queue runner (got: (2, "otes/origin/main (in // FAIL lane: set-after without the marker is refused, naming the queue runner (got: (2, "otes/origin/main (in .) // FAIL lane: edit-brief without the marker is refused, naming the queue runner (got: (2, "otes/origin/main (in . // FAIL lane: set-source without the marker is refused, naming the queue runner (got: (2, "otes/origin/main (in .
+tools/audit/seat/roster_edit.py	1806:raise:86105	killed	47.6	1 FAIL and pushes nothing (got: ) // FAIL a branch naming a host path refuses (got: 0) // FAIL and pushes nothing (got: )
+tools/audit/seat/roster_edit.py	1812:return:86471	killed	45.6	1 FAIL lane: set-source without the marker is refused, naming the queue runner (got: (0, "is the roster seat's lane: queue it and run tools/audit/seat/roster_queu // FAIL set-stage refuses an unclassified stage (got: (0, ": stage 'reviewed' for R9-B is not a classified roster // FAIL an edit that adds an address is refused over a branch that holds one (got: (0, 'TOTAL: 0 error(s) across  // FAIL dup wire-issue refused (got: ) // FAIL unwire-issue absent refused (got: ) // FAIL unwire-issue default field is issues, not fixes (got: ) // FAIL unwire-issue non-integer refused (got: ) // FAIL unwire-issue unknown group refused (got: ) // FAIL dup wire-issue --field fixes refused (got: ) // FAIL dup append-group refused (got: )
+tools/audit/seat/seat_gen.py	CONTROL	ok	5.9	python3 tools/audit/seat/seat_gen.py --self-test -> 0 seat_gen self-test: 63 checks, 0 failed
+tools/audit/seat/seat_gen.py	54:guard:2856	SURVIVED	6.1	
+tools/audit/seat/seat_gen.py	85:raise:4138	SURVIVED	6.2	
+tools/audit/seat/seat_gen.py	126:guard:5451	killed	0.1	1 ValueError: invalid literal for int() with base 10: '' // Traceback (most recent call last): // ValueError: invalid literal for int() with base 10: ''
+tools/audit/seat/seat_gen.py	116:guard:5163	killed	5.9	1 seat_gen self-test: 63 checks, 5 failed // FAIL check: a lower generation is SUPERSEDED, exit 1 // FAIL check-env: a superseded seat is refused // FAIL the CLI exits 1 and prints SUPERSEDED for a lower generation // FAIL mutant gen_ge: its site appears 0 times // FAIL mutant gen_le: its site appears 0 times
+tools/audit/seat/seat_gen.py	174:guard:7477	killed	6.3	1 seat_gen self-test: 63 checks, 5 failed // FAIL lock: dead caller pid fails closed with UNREADABLE // FAIL lock: non-positive caller pid 0 fails closed rc 2 // FAIL the CLI lock --pid dead fails closed rc 2 without replacing lock // FAIL the CLI lock rejects dead HPO_SESSION_PID rc 2 without ancestor fallback // FAIL mutant lock_dead_caller: its site appears 0 times
+tools/audit/seat/seat_gen.py	188:guard:8126	killed	6.7	1 seat_gen self-test: 63 checks, 6 failed // FAIL lock: a live other holder whose command is the session binary refuses, naming both pids // FAIL lock: live antigravity holder refuses language_server caller, naming both pids // FAIL lock: cur_start == 1 matching holder refuses // FAIL mutant lock_no_command_match killed by: lock null: a reused pid naming another command is taken over // FAIL mutant lock_own_pid killed by: lock null: the session's own pid is not a duplicate // FAIL mutant lock_reused_start: its site appears 0 times
+tools/audit/seat/seat_gen.py	225:guard:10045	killed	6.6	1 seat_gen self-test: 63 checks, 2 failed // FAIL the CLI lock rejects non-numeric HPO_SESSION_PID rc 2 without overwriting lock // FAIL the CLI lock --pid abc fails closed rc 2 with UNREADABLE on stderr
+tools/audit/seat/seat_gen.py	227:return:10107	killed	7.9	1 seat_gen self-test: 63 checks, 3 failed // FAIL the CLI lock rejects non-numeric HPO_SESSION_PID rc 2 without overwriting lock // FAIL the CLI lock rejects HPO_SESSION_PID=0 rc 2 without overwriting lock // FAIL the CLI lock --pid abc fails closed rc 2 with UNREADABLE on stderr
+tools/audit/seat/seat_gen.py	231:return:10216	killed	7.5	1 seat_gen self-test: 63 checks, 2 failed // FAIL the CLI lock rejects extra args after --pid with rc 2 // FAIL the CLI lock rejects unknown flag --bad with rc 2
+tools/audit/seat/train.sh	56:exit:3670	killed	138.8	TIMEOUT 
+tools/audit/seat/train.sh	126:die:7682	killed	138.8	TIMEOUT 

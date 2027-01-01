@@ -1,0 +1,699 @@
+{
+ "dimension": "D11",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D11/s5/REPORT.md",
+ "exposure": "No GitHub record and no history was read: M4 and M5 needed the tree only. dev/governance/decisions/0018, the audit README and the release notes' lines naming verify_eight.py were seen.",
+ "coverage": [
+  {
+   "step": "D11.M4",
+   "enumerator": "python3 $REPO/tools/audit/check_scopes.py --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D11-s5",
+   "universe": 70,
+   "examined": 70,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C2",
+     "state": "not_reached"
+    },
+    {
+     "item": "C3",
+     "state": "not_reached"
+    },
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "not_reached"
+    },
+    {
+     "item": "C8",
+     "state": "not_reached"
+    },
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "examined"
+    },
+    {
+     "item": "C15",
+     "state": "examined"
+    },
+    {
+     "item": "C16",
+     "state": "examined"
+    },
+    {
+     "item": "C17",
+     "state": "examined"
+    },
+    {
+     "item": "C18",
+     "state": "examined"
+    },
+    {
+     "item": "C19",
+     "state": "examined"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "not_reached"
+    },
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "not_reached"
+    },
+    {
+     "item": "C32",
+     "state": "not_reached"
+    },
+    {
+     "item": "C33",
+     "state": "not_reached"
+    },
+    {
+     "item": "C34",
+     "state": "not_reached"
+    },
+    {
+     "item": "C35",
+     "state": "not_reached"
+    },
+    {
+     "item": "C36",
+     "state": "not_reached"
+    },
+    {
+     "item": "C37",
+     "state": "not_reached"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "not_reached"
+    },
+    {
+     "item": "C41",
+     "state": "not_reached"
+    },
+    {
+     "item": "C42",
+     "state": "not_reached"
+    },
+    {
+     "item": "C43",
+     "state": "not_reached"
+    },
+    {
+     "item": "C44",
+     "state": "not_reached"
+    },
+    {
+     "item": "C45",
+     "state": "not_reached"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "not_reached"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "not_reached"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "not_reached"
+    },
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "not_reached"
+    },
+    {
+     "item": "C88",
+     "state": "not_reached"
+    },
+    {
+     "item": "C89",
+     "state": "not_reached"
+    },
+    {
+     "item": "C90",
+     "state": "not_reached"
+    },
+    {
+     "item": "C91",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "832 refusal sites neutered one at a time (refusal_mutants.py --list prints 845; not driven: 9); no-site files by ALLIF=1 and template.py. C14-C19 are this seat's; the other items are in another seat's cells: C1-C5, C20-C88 wholly, and C6-C13 (a*-o* files, D11-s4); C89-C91 span seats, and their p*-z* part is examined here (all of roster_edit.py's and pr_args.sh's sites), the rest is not_reached here."
+  },
+  {
+   "step": "D11.M5",
+   "enumerator": "python3 $REPO/tools/audit/check_scopes.py --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --seat D11-s5",
+   "universe": 70,
+   "examined": 70,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "m5_started.py: one row per file, its run lines, callers, beat jobs and wave scripts"
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D11.M4",
+   "what": "not driven: tools/audit/seat/pr_args.sh:283:return, tools/audit/seat/pr_args.sh:284:return, tools/audit/seat/pr_args.sh:290:return, tools/audit/seat/pr_args.sh:291:return, tools/audit/seat/pr_args.sh:292:return, tools/audit/seat/pr_args.sh:293:return, tools/audit/seat/pr_args.sh:295:return, tools/audit/seat/pr_args.sh:296:return, tools/audit/seat/pr_args.sh:496:exit"
+  }
+ ],
+ "findings": [
+  {
+   "id": "D11-s5-01",
+   "scope": "D11-s5",
+   "step": "D11.M4",
+   "title": "An instrument's exit status can be neutered and its self-test stays green",
+   "severity": "medium",
+   "claim": "68 of 103 exit-status sites in the p*-z* seat instruments can be made to return 0 with every control run here green; review_carry.py's 'cannot decide' exit then reads as CARRY to its merge-path callers in 2 of 2 arms.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/classes.py -v",
+    "harness_path": "dev/audit/rounds/round13/D11/s5/classes.py",
+    "value": 68,
+    "unit": "sites",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux container, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; not timing dependent",
+    "tolerance": "0",
+    "load1": 4.86,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/review_carry.py:main",
+   "perturbation": {
+    "change": "add the missing assertion on main()'s and run()'s status as a control (pins.py exit; CMAP=perturb_map.json refusal_mutants.py)",
+    "expected_direction": "to_zero",
+    "observed_value": "review_carry.py: 3 surviving exit sites -> 0"
+   },
+   "metric_definition": "status-returning sites of main/run whose neutering leaves the instrument's controls green",
+   "phenomenon_property": "every non-zero exit an instrument documents is asserted by a control on the process or on main(), not only on the inner function",
+   "seam_rule": "python3 dev/audit/rounds/round13/D11/s5/classes.py -v  (lines starting 'exit')",
+   "stop_rule_class": "bug",
+   "class_guess": "I1",
+   "files": [
+    "tools/audit/seat/review_carry.py",
+    "tools/audit/seat/plan_audit.py",
+    "tools/audit/seat/plan_phases.py",
+    "tools/audit/seat/queue_pre_flight.py",
+    "tools/audit/seat/proof_watch.py",
+    "tools/audit/seat/review_packet.py",
+    "tools/audit/seat/selftest_mutants.py"
+   ],
+   "proposed_fix_scope": "Assert the status of main() in each self-test (a shared helper over a table of argv and expected status); review_carry.py first.",
+   "leave_one_out": {
+    "cells": 30,
+    "min": 1,
+    "max": 5,
+    "drop_most_favourable": 63
+   },
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/refusal_mutants.py $TMPDIR/m.tsv tools/audit/seat/review_carry.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/carry_exit.py",
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/entities_slice.py"
+   ]
+  },
+  {
+   "id": "D11-s5-02",
+   "scope": "D11-s5",
+   "step": "D11.M4",
+   "title": "Refusals on a failed read are deleted with every self-test green",
+   "severity": "medium",
+   "claim": "75 of 114 `raise` sites that stop an instrument when a command it reads fails can be deleted with every control run here green (roster_sync.py, review_packet.py and proof_watch.py hold the most).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/classes.py -v",
+    "harness_path": "dev/audit/rounds/round13/D11/s5/classes.py",
+    "value": 75,
+    "unit": "sites",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux container, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; not timing dependent",
+    "tolerance": "0",
+    "load1": 4.86,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/roster_sync.py:run",
+   "perturbation": {
+    "change": "add a control that makes the read fail (pins.py read; CMAP=perturb_map.json refusal_mutants.py)",
+    "expected_direction": "to_zero",
+    "observed_value": "roster_sync.py lines 152, 174: 2 survivors -> 0"
+   },
+   "metric_definition": "raise sites guarded by a return code or an except clause whose deletion leaves the instrument's controls green",
+   "phenomenon_property": "every fail-closed read has one control in which the read fails and the instrument refuses",
+   "seam_rule": "python3 dev/audit/rounds/round13/D11/s5/classes.py -v  (lines starting 'read')",
+   "stop_rule_class": "bug",
+   "class_guess": "I1",
+   "files": [
+    "tools/audit/seat/roster_sync.py",
+    "tools/audit/seat/review_packet.py",
+    "tools/audit/seat/proof_watch.py",
+    "tools/audit/seat/roster_queue.py",
+    "tools/audit/seat/state_docs.py",
+    "tools/audit/seat/plan_audit.py",
+    "tools/audit/seat/roster_lib.py",
+    "tools/audit/seat/toolchain.py"
+   ],
+   "proposed_fix_scope": "One failing-command fixture per instrument's reader function; a shared 'reader refuses rc != 0' check covers most sites.",
+   "leave_one_out": {
+    "cells": 18,
+    "min": 1,
+    "max": 12,
+    "drop_most_favourable": 63
+   },
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/refusal_mutants.py $TMPDIR/m.tsv tools/audit/seat/roster_sync.py"
+   ]
+  },
+  {
+   "id": "D11-s5-03",
+   "scope": "D11-s5",
+   "step": "D11.M4",
+   "title": "Three seat instruments have no control, nothing refuses that, and two no longer work",
+   "severity": "medium",
+   "claim": "r9_rc_bus_fetchhead.sh, row_position.py and verify_eight.py have no self-test and no caller, selftest_wiring.py names none of them, and without network 4 of 5 r9_rc modes stop before their verdict while 9 of 9 verify_eight default targets are gone.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub unshare -n python3 dev/audit/rounds/round13/D11/s5/nocontrol.py",
+    "harness_path": "dev/audit/rounds/round13/D11/s5/nocontrol.py",
+    "value": 3,
+    "unit": "files",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux container, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; not timing dependent",
+    "tolerance": "0",
+    "load1": 4.86,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/selftest_wiring.py:check_controls",
+   "perturbation": {
+    "change": "load row_position.py from another tool's code, in memory (nocontrol.py --plant)",
+    "expected_direction": "down",
+    "observed_value": "3 -> 2 files; and with --repair (the r9_rc checkout is given the repository's tools/) its modes reaching a verdict go 1 -> 2 of 5"
+   },
+   "metric_definition": "instruments p*-z* with no --self-test, no run line and no tool that loads them",
+   "phenomenon_property": "every executable under tools/audit/seat/ has a control that runs, or selftest_wiring.py --check refuses it",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/nocontrol.py  (RESULT uncontrolled)",
+   "stop_rule_class": "hygiene",
+   "class_guess": "new",
+   "files": [
+    "tools/audit/seat/r9_rc_bus_fetchhead.sh",
+    "tools/audit/seat/row_position.py",
+    "tools/audit/seat/verify_eight.py",
+    "tools/audit/seat/selftest_wiring.py"
+   ],
+   "proposed_fix_scope": "Delete the three one-shot tools (no code starts them), and make selftest_wiring.py --check refuse a seat executable with no control."
+  },
+  {
+   "id": "D11-s5-04",
+   "scope": "D11-s5",
+   "step": "D11.M4",
+   "title": "verify_eight.py counts a mutant whose test run crashed or timed out as killed",
+   "severity": "low",
+   "claim": "When tests/features.py times out under a mutant, verify_eight.main records RUNERROR in the kill set, prints 'killed 1 survivors 0' and exits 0.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/uncontrolled.py verify",
+    "harness_path": "dev/audit/rounds/round13/D11/s5/uncontrolled.py",
+    "value": 0,
+    "unit": "exit",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux container, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; not timing dependent",
+    "tolerance": "0",
+    "load1": 4.86,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/verify_eight.py:main",
+   "perturbation": {
+    "change": "let the features.py run answer cleanly instead of timing out",
+    "expected_direction": "up",
+    "observed_value": "exit 1, 'killed 0 survivors 1'"
+   },
+   "metric_definition": "exit status of verify_eight.main for one site when the features.py run raises TimeoutExpired",
+   "phenomenon_property": "a mutation driver reports a run that produced no result as inconclusive, never as a kill",
+   "seam_rule": "git grep -n 'RUNERROR' tools/audit/seat",
+   "stop_rule_class": "bug",
+   "class_guess": "I1",
+   "files": [
+    "tools/audit/seat/verify_eight.py"
+   ],
+   "proposed_fix_scope": "Falls away if the tool is deleted (D11-s5-03); else keep run errors in their own class and exit non-zero."
+  },
+  {
+   "id": "D11-s5-05",
+   "scope": "D11-s5",
+   "step": "D11.M4",
+   "title": "row_position.py grades a failed read as a fact about the pull request",
+   "severity": "low",
+   "claim": "A failed comment read is counted no-merge-verdict and a verdict SHA absent from the clone is counted row-AFTER-verdict, the friction the census measures: 2 of 2 failed reads.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/uncontrolled.py row",
+    "harness_path": "dev/audit/rounds/round13/D11/s5/uncontrolled.py",
+    "value": 2,
+    "unit": "arms",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux container, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; not timing dependent",
+    "tolerance": "0",
+    "load1": 4.86,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/row_position.py:classify",
+   "perturbation": {
+    "change": "let the same two reads answer (arms answered_before, answered_after)",
+    "expected_direction": "down",
+    "observed_value": "both arms take the class their answer states"
+   },
+   "metric_definition": "failed-read arms that classify() returns a content class for",
+   "phenomenon_property": "a census keeps an unreadable input in a class of its own",
+   "seam_rule": "git grep -n 'capture_output=True, text=True).stdout' tools/audit/seat/row_position.py",
+   "stop_rule_class": "bug",
+   "class_guess": "N-silent-zero",
+   "files": [
+    "tools/audit/seat/row_position.py"
+   ],
+   "proposed_fix_scope": "Falls away if the tool is deleted (D11-s5-03); else check both return codes."
+  },
+  {
+   "id": "D11-s5-06",
+   "scope": "D11-s5",
+   "step": "D11.M4",
+   "title": "An unreadable check never escalates when its count cannot be saved",
+   "severity": "low",
+   "claim": "unread.tally swallows a failed state write, so five consecutive unread results count 1,1,1,1,1 and the promised third-time refusal never fires.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/uncontrolled.py unread",
+    "harness_path": "dev/audit/rounds/round13/D11/s5/uncontrolled.py",
+    "value": 0,
+    "unit": "escalations of 5",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core Linux container, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "a count; not timing dependent",
+    "tolerance": "0",
+    "load1": 4.86,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/seat/unread.py:tally",
+   "perturbation": {
+    "change": "make the state directory writable",
+    "expected_direction": "up",
+    "observed_value": "3 of 5"
+   },
+   "metric_definition": "escalated() results over five consecutive unread tallies on one key",
+   "phenomenon_property": "a count that decides a fail-closed escalation refuses when it cannot be stored",
+   "seam_rule": "git grep -n 'unread.tally' tools tests",
+   "stop_rule_class": "bug",
+   "class_guess": "N-swallowed-failure",
+   "files": [
+    "tools/audit/seat/unread.py",
+    "tools/audit/seat/review_packet.py"
+   ],
+   "proposed_fix_scope": "Return the escalating count (or raise) when the state write fails."
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Every self-testing p*-z* instrument is green at the baseline (55 direct; helpers run through their parents)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/controls.py $TMPDIR/c.tsv",
+   "value": "no direct --self-test red; the 9 non-zero rows are files with no such flag"
+  },
+  {
+   "claim": "review_carry.py's 'fresh review' exit is pinned, by tests/entities.py and not by its own self-test",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/entities_slice.py",
+   "value": "3 of 5 arms red on that edit, 0 unedited; the script's closure holds the file"
+  },
+  {
+   "claim": "sweep_render.py refuses every dropped placeholder row of sweep_template.md",
+   "command": "in a clone: python3 template.py",
+   "value": "33 of 33"
+  },
+  {
+   "claim": "seat_gen.py's self-test does not flake under load",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/flake.py",
+   "value": "0 red of 40 at 8 in parallel; the red seen first was the harness's PID namespace"
+  },
+  {
+   "claim": "The harness's own artefact: pr_args.sh, update_pr.sh, seat_gen.py and merge_train.py self-tests go red in a PID namespace; they were driven without one",
+   "command": "NOPID=1 PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/refusal_mutants.py",
+   "value": "controls green"
+  },
+  {
+   "claim": "M5: the seven mutant drivers and probe_bridge, replay_draws, run_twins are started by a CI run line for their self-test; no mechanisation is proposed beyond D11-s5-01..03, whose cost is one shared helper and one wiring rule",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D11/s5/m5_started.py",
+   "value": "12 of 70 files have no caller beyond that; 11 under --plant"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D11/s5/carry_exit.py",
+  "dev/audit/rounds/round13/D11/s5/classes.py",
+  "dev/audit/rounds/round13/D11/s5/controls.py",
+  "dev/audit/rounds/round13/D11/s5/entities_slice.py",
+  "dev/audit/rounds/round13/D11/s5/flake.py",
+  "dev/audit/rounds/round13/D11/s5/m5_started.py",
+  "dev/audit/rounds/round13/D11/s5/nocontrol.py",
+  "dev/audit/rounds/round13/D11/s5/pins.py",
+  "dev/audit/rounds/round13/D11/s5/refusal_mutants.py",
+  "dev/audit/rounds/round13/D11/s5/survivors.py",
+  "dev/audit/rounds/round13/D11/s5/template.py",
+  "dev/audit/rounds/round13/D11/s5/uncontrolled.py"
+ ],
+ "leads": []
+}

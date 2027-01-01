@@ -7,8 +7,8 @@ c = dict(re.findall(r"RESULT (\w+)=(\d+)", subprocess.run([sys.executable, H + "
 rows = [l.rstrip("\n").split("\t") for t in ("mutants", "mutants_pr", "mutants_np") for l in open(H + t + ".tsv")]
 sites = {(r[0], r[1]) for r in rows if r[1] != "CONTROL"}
 listed = subprocess.run([sys.executable, H + "refusal_mutants.py", "--list"], capture_output=True, text=True, check=True).stdout.split()
-have = {f"{f}:{s.rsplit(':', 1)[0]}" for f, s in sites}; missing = sorted(set(listed) - have)
-def ev(cmd, val, unit, note, tol="0"):
+have = {f"{f}:{s.rsplit(':', 1)[0]}" for f, s in sites}; missing = sorted(x for x in set(listed) - have if "verify_eight.py" not in x)  # no control to drive: uncontrolled.py drives it
+def ev(cmd, val, unit, tol="0"):
     return dict(command=cmd, harness_path=H + re.search(r"s5/(\w+\.py)", cmd).group(1), value=val, unit=unit, baseline_sha=SHA,
                 machine="4-core Linux container, 15 GB", cpu_or_wall="count", contention_note="a count; not timing dependent", tolerance=tol, load1=round(os.getloadavg()[0], 2), thread_factor=1.0)
 def F(n, sev, cls, title, claim, e, sym, change, direction, obs, metric, prop, rule, files, fix, kind="bug", **k):
@@ -37,10 +37,10 @@ f = [
    "One failing-command fixture per instrument's reader function; a shared 'reader refuses rc != 0' check covers most sites.",
    leave_one_out=dict(cells=int(c["read_instruments_with_survivor"]), min=1, max=rd - int(c["read_survivors_worst_instrument_dropped"]), drop_most_favourable=int(c["read_survivors_worst_instrument_dropped"])),
    reproduction_steps=[P + "refusal_mutants.py $TMPDIR/m.tsv " + S + "roster_sync.py"]),
- F(3, "medium", "N-dead-input" if False else "new", "Three seat instruments have no control, nothing refuses that, and two no longer work",
+ F(3, "medium", "new", "Three seat instruments have no control, nothing refuses that, and two no longer work",
    "r9_rc_bus_fetchhead.sh, row_position.py and verify_eight.py have no self-test and no caller, selftest_wiring.py names none of them, and without network 4 of 5 r9_rc modes stop before their verdict while 9 of 9 verify_eight default targets are gone.",
    ev("PYTHONPATH=tests/hastub unshare -n python3 " + H + "nocontrol.py", 3, "files"), "tools/audit/seat/selftest_wiring.py:check_controls",
-   "give the r9_rc throwaway checkout the repository's tools/ (nocontrol.py --repair)", "up", "modes reaching their verdict 1 -> 2 of 5 (the harness's r9_modes_reaching_verdict)",
+   "load row_position.py from another tool's code, in memory (nocontrol.py --plant)", "down", "3 -> 2 files; and with --repair (the r9_rc checkout is given the repository's tools/) its modes reaching a verdict go 1 -> 2 of 5",
    "instruments p*-z* with no --self-test, no run line and no tool that loads them",
    "every executable under tools/audit/seat/ has a control that runs, or selftest_wiring.py --check refuses it",
    "PYTHONPATH=tests/hastub python3 " + H + "nocontrol.py  (RESULT uncontrolled)", [S + "r9_rc_bus_fetchhead.sh", S + "row_position.py", S + "verify_eight.py", S + "selftest_wiring.py"],
@@ -84,7 +84,7 @@ hs = sorted(H + x for x in os.listdir(H) if x.endswith(".py") and x != "report.p
 rep = dict(dimension="D11", baseline_sha=SHA, report_path=H + "REPORT.md", exposure="No GitHub record and no history was read: M4 and M5 needed the tree only. dev/governance/decisions/0018, the audit README and the release notes' lines naming verify_eight.py were seen.",
            coverage=cov, unfinished=unf, findings=f, non_findings=[dict(claim=a, command=b, value=v) for a, b, v in nf], harnesses=hs, leads=[])
 json.dump(rep, open(H + "REPORT.json", "w"), indent=1)
-kill = sum(r[2] == "killed" for r in rows); surv = sum(r[2] == "SURVIVED" for r in rows)
+res = {(r[0], r[1]): r[2] for r in rows if r[1] != "CONTROL"}; kill = sum(v == "killed" for v in res.values()); surv = len(res) - kill
 md = ["# D11-s5: seat instruments p*-z*, steps M4 and M5", "", "## Method", "",
  f"Each refusal site of each instrument was neutered alone in a private clone, without network or credentials, and its control run: {len(sites)} sites, {kill} killed, {surv} survived. "
  "Survivors that matter to a caller were run again under the callers' own controls (cross.tsv). Counts below are after both passes. A site is by syntax, so some survivors are argument checks; the property, not the count, is what a fix is held to.", "", "## Findings", ""]

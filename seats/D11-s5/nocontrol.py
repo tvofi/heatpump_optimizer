@@ -4,8 +4,9 @@
 Metric 1: instruments p*-z* (.py/.sh) with no --self-test, no run line, and no other tool's code that loads them.
 Metric 2: of those, how many selftest_wiring.report names. Metric 3: r9_rc_bus_fetchhead.sh modes (of 5) that reach their verdict.
 Hooks: selftest_wiring.py:self_testing, :wired, :loads, :check_controls; r9_rc_bus_fetchhead.sh (all modes).
-Run: PYTHONPATH=tests/hastub unshare -n python3 dev/audit/rounds/round13/D11/s5/nocontrol.py [--repair]
+Run: PYTHONPATH=tests/hastub unshare -n python3 dev/audit/rounds/round13/D11/s5/nocontrol.py [--plant|--repair]
 Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894. Run without network: the script says it is hermetic (its line 32).
+Perturbation --plant: another tool loads row_position.py, in memory -> uncontrolled falls to 2 (the modes are not run).
 Perturbation --repair: the throwaway checkout is given the repository's tools/ -> modes reaching a verdict rises.
 """
 import concurrent.futures as cf, os, re, shutil, subprocess, sys, tempfile
@@ -14,12 +15,14 @@ sys.path.insert(0, "tools/audit/seat"); import selftest_wiring as sw
 root = Path("."); S = "tools/audit/seat/"
 DRIVEN = {"wt_sync.sh"}  # ref_privacy.py's self-test runs it from a command list, which sw.loads does not read
 code = {p.as_posix(): sw.code_text(p) for p in Path("tools").rglob("*") if p.suffix in sw.CODE and "__pycache__" not in p.parts}
+if "--plant" in sys.argv: code["tools/plant.py"] = "import row_position\n"
 tested, started = sw.wired(root); own = {"tools/" + t for t in sw.self_testing(root)}
 bare = [f for f in sorted(code) if re.match(re.escape(S) + "[p-z][^/]*$", f) and f not in own | tested | started and Path(f).name not in DRIVEN
         and not any(g != f and Path(f).stem in t and sw.loads(g, t, Path(f).name) for g, t in code.items())]
 _, dev, un = sw.check_controls(root)
 print(f"RESULT uncontrolled={len(bare)} files  # {' '.join(Path(b).name for b in bare)}")
 print(f"RESULT uncontrolled_refused_by_wiring={len(set(bare) & set(dev + un))} files")
+if "--plant" in sys.argv: sys.exit(0)
 T = Path(tempfile.mkdtemp())
 subprocess.run(["git", "clone", "-q", "--shared", "--no-checkout", os.getcwd(), str(T / "t")], check=True)
 subprocess.run(["git", "-C", str(T / "t"), "checkout", "-q", "--detach", "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894"], check=True)
