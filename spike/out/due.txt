@@ -1,0 +1,12 @@
+hot at its time | ahead 13:00-13:15 48.0 | timer ['13:00']
+   at its time None | store "{}" | timer ['13:00']
+   30 min on, water used None | plan 45 min later 35.9
+   61 min on None | errors []
+cold at its time | ahead 13:00-13:15 48.0 | timer ['13:00']
+   at its time 13:00-14:00 48.0 | store "{\"hot_water_by_dhw\": {\"until\": \"2026-01-14T14:00:00+00:00\", \"value\": 48.0}}" | timer ['14:00']
+   30 min on, water used 13:00-14:00 48.0 | plan 45 min later 52.8
+   61 min on None | errors []
+no probe | ahead 13:00-13:15 48.0 | timer ['13:00']
+   at its time 13:00-14:00 48.0 | store "{\"hot_water_by_dhw\": {\"until\": \"2026-01-14T14:00:00+00:00\", \"value\": 48.0}}" | timer ['14:00']
+   30 min on, water used 13:00-14:00 48.0 | plan 45 min later 49.6
+   61 min on None | errors []

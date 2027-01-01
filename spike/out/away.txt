@@ -1,0 +1,6 @@
+separate/away 0 none {'tap': 46.765, 'sek': 18.839, 'cold': 37.518, 'miss': 0.0, 'end': 45.974, 'dig': 'eb992b10116b'}
+separate/away 0 45/15min {'tap': 46.765, 'sek': 18.839, 'cold': 37.518, 'miss': 0.0, 'end': 45.974, 'dig': 'eb992b10116b'}
+separate/away 0 45/1h {'tap': 46.765, 'sek': 18.839, 'cold': 37.518, 'miss': 0.0, 'end': 45.974, 'dig': 'eb992b10116b'}
+separate/away 0 50/1h {'tap': 50.0, 'sek': 19.432, 'cold': 37.387, 'miss': 0.064, 'end': 49.113, 'dig': '69e6a6fa650e'}
+separate/away 0 window {'tap': 46.765, 'sek': 18.839, 'cold': 37.518, 'miss': 0.0, 'end': 45.974, 'dig': 'eb992b10116b'}
+DONE plans jobs=5 wall_s=3

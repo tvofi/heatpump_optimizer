@@ -1,0 +1,582 @@
+diff --git a/custom_components/heatpump_optimizer/boost.py b/custom_components/heatpump_optimizer/boost.py
+index eb3b58f35c..a4751124ea 100644
+--- a/custom_components/heatpump_optimizer/boost.py
++++ b/custom_components/heatpump_optimizer/boost.py
+@@ -348,7 +348,7 @@ class BoostState:
+ 
+     def drop(self, channel: str) -> None:
+         """Forget ``channel``'s boost and block, settling no tail."""
+-        for kind in (wishes.BOOST, wishes.BLOCK):
++        for kind in (wishes.BOOST, wishes.BLOCK, wishes.HOT_WATER_BY):
+             self.book.take(kind, channel)
+         self.held_off.pop(channel, None)
+ 
+@@ -640,11 +640,11 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
+     action: CurrentAction = {**base} if base else {}
+     overlay(action, held, specs)
+     coord.adopt_action(action)
+-    if (first := held.book.next_end()) is None:
++    if (first := held.book.next_end(now)) is None:
+         held.end.drop()
+     else:
+         due = coord.async_apply_held if first.kind in wishes.ON_THE_ACTION else coord.async_request_refresh
+-        held.end.arm(first.until, now, coord.hass, coord.entry, lambda: coord.tasks.spawn(due()))
++        held.end.arm(first.wakes(now), now, coord.hass, coord.entry, lambda: coord.tasks.spawn(due()))
+     if held.space_settle_until != tail:
+         _schedule_persist(coord)
+ 
+@@ -661,6 +661,7 @@ def _store(coord: _BoostCoord) -> QuarantiningStore[dict[str, Any]]:
+ 
+ #: Each stored wish: its key in the document, its kind and its channel.
+ AWAY_KEY = f"{wishes.AWAY}_{wishes.HOUSE}"
++HOT_WATER_BY_KEY = f"{wishes.HOT_WATER_BY}_{CHANNEL_DHW}"
+ _STORED = tuple((prefix + channel, kind, channel) for kind, prefix in ((wishes.BOOST, ""), (wishes.BLOCK, "block_")) for channel in CHANNELS)
+ 
+ 
+@@ -723,6 +724,9 @@ def _adopt_stored(held: BoostState, raw: Mapping[str, Any], now: datetime) -> No
+     if isinstance(away := raw.get(AWAY_KEY), Mapping) and held.book.get(wishes.AWAY, wishes.HOUSE) is None:
+         held.book.put(wishes.Wish(wishes.AWAY, wishes.HOUSE, None, _parse_until(away.get("until"))))
+         held.book.lapse(now)
++    if isinstance(by := raw.get(HOT_WATER_BY_KEY), Mapping) and admitted("boost", {HOT_WATER_BY_KEY: {"value": by.get("value")}}) and (end := _parse_until(by.get("until"))):
++        held.book.put(wishes.Wish(wishes.HOT_WATER_BY, CHANNEL_DHW, None, end, by["value"]))
++        held.book.lapse(now)
+     held.ignore_extheat_block = raw.get("ignore_extheat_block") is True
+     held.cool_off = raw.get("block_cool_off") is True
+     _restore_settle(held, raw, now)
+@@ -1027,7 +1031,7 @@ def _due_inside_horizon(coord: Any) -> bool:
+ def _window_open(snap: Any, now: datetime) -> bool:
+     holidays = away_mode.holiday_dates(
+         getattr(snap, "hass", None), getattr(getattr(snap, "config", None), "holiday_calendar_entity", None), now)
+-    windows = windows_in_force(snap.params, snap.plan, now, holidays, binding=True)
++    windows = windows_in_force(snap.params, snap.plan, now, holidays, binding=True, wish=getattr(snap, "hot_water_by", None))
+     return hour_in_windows(now.hour + now.minute / 60.0, windows)
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 4aefa12206..823c537702 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -195,7 +195,7 @@ from .external_heat import (
+ )
+ from . import away as away_mode
+ from . import external_heat as extheat
+-from . import boost, wishes
++from . import boost, hot_water_by, wishes
+ from . import published_plan, thermal_learning
+ from . import solve_record
+ from .fabric_learning import (
+@@ -3242,7 +3242,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
+             measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
+             draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
+-            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None, tank_measured=self._reading_ok(CONF_DHW_TEMP_ENTITY))
++            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None, tank_measured=self._reading_ok(CONF_DHW_TEMP_ENTITY), hot_water_by=hot_water_by.window(self))
+ 
+     def diagnostics_state(self) -> CoordinatorDiagnostics:
+         """What diagnostics may read about this instance, as one view (#1739)."""
+@@ -3389,7 +3389,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             "dhw_hourly_draw_pattern": self._dhw_learner.pattern_for(
+                 now.weekday() >= 5
+             ),
+-            "dhw_window_ready_energy": None,
++            "dhw_window_ready_energy": None, "dhw_wish": hot_water_by.window(self),
+             # T4a #11 (gated): a recurring immersion rescue asks the plan to
+             # arrive a little earlier. 0.0 with the flag off — byte-inert.
+             "dhw_ready_margin_c": self._immersion_dhw_margin(now),
+@@ -3486,7 +3486,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             scheduled = params.dhw_enabled and params.dhw_windows_active
+             on, reason = pump_schedule.vvc_should_run_at(
+                 now, params if scheduled else None, ctx._config.vvc_lead_minutes,
+-                away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, now),
++                away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, now), hot_water_by.window(self),
+             )
+             await circulation.command(self.hass, self.entry, ctx._config, circulation.DHW, on, reason)
+         if space_entity:
+@@ -3808,7 +3808,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """Demand windows the optimizer plans against, today or ``days`` on, as it binds them (#4242)."""
+         ctx, now = getattr(self, "_ctx", self), dt_util.now()
+         holidays = away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, now)
+-        return windows_in_force(ctx._thermal_params, self._optimization_result, now, holidays, days, binding=True)
++        return windows_in_force(ctx._thermal_params, self._optimization_result, now, holidays, days, binding=True, wish=hot_water_by.window(self))
+ 
+     def _dhw_in_demand_window(self) -> bool:
+         """Whether hot water is required right now."""
+@@ -3838,6 +3838,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         try:
+             await self._async_read_inputs()
+             await self._resolve_away()
++            await hot_water_by.met(self, self._dhw_temperature if self._reading_ok(CONF_DHW_TEMP_ENTITY) else None)
+             if self.plan_mode in SOLVING_MODES:
+                 if solve_gate.reads_ahead(self.data, self._thermal_view()["reading_ok"]):
+                     await _publish_uncycled(self)  # THE READS AHEAD (solve_gate)
+diff --git a/custom_components/heatpump_optimizer/dhw_planner.py b/custom_components/heatpump_optimizer/dhw_planner.py
+index e681fb2427..ae8673460c 100644
+--- a/custom_components/heatpump_optimizer/dhw_planner.py
++++ b/custom_components/heatpump_optimizer/dhw_planner.py
+@@ -22,7 +22,7 @@ from __future__ import annotations
+ 
+ import logging
+ from dataclasses import dataclass
+-from datetime import datetime
++from datetime import datetime, timedelta, timezone
+ from functools import partial
+ from typing import Any, Callable, Iterator, NamedTuple, Protocol
+ 
+@@ -38,6 +38,7 @@ from .dhw_charges import (
+ )
+ from .dhw_draws import window_label as draw_window_label
+ from .dhw_schedule import (
++    _normalize,
+     FULL_DAY,
+     Window,
+     binding_windows,
+@@ -111,7 +112,10 @@ def _dhw_next_window_hours(
+     else:
+         nxt = None if weekdays is None else [cyclic_span(int(d), int(d) + 1, 7)[-1] for d in weekdays[1:2]]
+         tomorrow = _dhw_windows_at(params, nxt, 0, windows, None)
+-    return hours_until_next_window(start, binding_windows(today, dt), binding_windows(tomorrow, dt))
++    def whole(own: list[Window], days: int) -> list[Window]:
++        wish = params.dhw_wish
++        return binding_windows(own if wish is None else _normalize([*own, *wish.on((start + timedelta(days=days)).date(), start.tzinfo or timezone.utc)]), dt)
++    return hours_until_next_window(start, whole(today, 0), whole(tomorrow, 1))
+ 
+ 
+ #: Steps the DHW min-run repair extends a raised slot by before it checks the
+@@ -812,6 +816,7 @@ class DhwPlanner:
+         n_steps: int,
+         wood_temps: np.ndarray | None,
+         holiday_flags: np.ndarray | None = None,
++        start: datetime | None = None,
+     ) -> tuple[
+         DhwStore, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray
+     ]:
+@@ -896,6 +901,15 @@ class DhwPlanner:
+             # The tank must be ready by the END of the step before the window.
+             ready_idx = max(0, start_idx - 1)
+             ready_temps[ready_idx] = max(ready_temps[ready_idx], required_ready)
++        wish = params.dhw_wish
++        if wish is not None and start is not None and (span := wish.steps(start, dt, n_steps)) is not None:
++            least = min(store.store_temp_for_tap(wish.tap_c), dhw_setpoint)
++            first, end = max(0, span[0]), span[1]
++            in_window[first:end] = True
++            floor_temps[first:end] = np.maximum(floor_temps[first:end], least)
++            if span[0] >= 0:
++                ready_idx = max(0, first - 1)
++                ready_temps[ready_idx] = max(ready_temps[ready_idx], least)
+         return (
+             store,
+             hours_mod,
+@@ -967,6 +981,7 @@ class DhwPlanner:
+             n_steps,
+             wood_temps,
+             holiday_flags,
++            h.start_time,
+         )
+ 
+         # An external per-step cap (fuse guard, envelope, silent window) bounds
+diff --git a/custom_components/heatpump_optimizer/dhw_schedule.py b/custom_components/heatpump_optimizer/dhw_schedule.py
+index 6c49491026..f8ff650e7f 100644
+--- a/custom_components/heatpump_optimizer/dhw_schedule.py
++++ b/custom_components/heatpump_optimizer/dhw_schedule.py
+@@ -54,10 +54,11 @@ override, else the holiday overlay, else the default spec's own structure.
+ from __future__ import annotations
+ 
+ import logging
++import math
+ import re
+ from collections.abc import Collection, Mapping
+ from datetime import date, datetime, time, timedelta, timezone, tzinfo
+-from typing import Any, Final
++from typing import Any, Final, NamedTuple
+ 
+ import numpy as np
+ 
+@@ -73,6 +74,29 @@ _LOGGER = logging.getLogger(__name__)
+ 
+ _TIME_RE = re.compile(r"^(\d{1,2})(?::(\d{1,2}))?$")
+ 
++class HotWaterBy(NamedTuple):
++    """One dated demand window: hot water of ``tap_c`` at the tap from ``by``, asked for until ``until``."""
++
++    by: datetime
++    until: datetime
++    tap_c: float
++
++    def steps(self, start: datetime, dt: float, n_steps: int) -> tuple[int, int] | None:
++        """The plan's steps it asks for, first and end: from the step ``by`` falls in, as a window binds (``binding_windows``); below 0 while under way."""
++        first, end = (utc_elapsed_seconds(at, start) / (3600.0 * dt) for at in (self.by, self.until))
++        lo, hi = math.floor(first + 1e-9), min(n_steps, math.ceil(end - 1e-9))
++        return (lo, hi) if lo < n_steps and hi > 0 else None
++
++    def on(self, day: date, zone: tzinfo) -> list[Window]:
++        """Its hours on ``day``'s clock."""
++        a, b = (utc_instant(t).astimezone(zone) for t in (self.by, self.until))
++        if not a.date() <= day <= b.date():
++            return []
++        lo = a.hour + a.minute / 60.0 if a.date() == day else 0.0
++        hi = b.hour + b.minute / 60.0 if b.date() == day else 24.0
++        return [(lo, hi)] if hi > lo else []
++
++
+ # Full-day window used when the user asks for "always available".
+ FULL_DAY: Window = (0.0, 24.0)
+ 
+@@ -452,6 +476,7 @@ def windows_in_force(
+     holiday_dates: Collection[date] = (),
+     days: int = 0,
+     binding: bool = False,
++    wish: HotWaterBy | None = None,
+ ) -> list[Window]:
+     """The hot-water demand windows in force at ``when`` (D17-s3-51); with ``binding``, as the plan binds them (#4242).
+ 
+@@ -481,6 +506,8 @@ def windows_in_force(
+         holiday=day in holiday_dates,
+         day_overrides=getattr(params, "dhw_day_windows", None),
+     )
++    if wish is not None:
++        windows = _normalize([*windows, *wish.on(day, when.tzinfo or timezone.utc)])
+     return binding_windows(windows) if binding else windows
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/hot_water_by.py b/custom_components/heatpump_optimizer/hot_water_by.py
+new file mode 100644
+index 0000000000..fd3ad9e027
+--- /dev/null
++++ b/custom_components/heatpump_optimizer/hot_water_by.py
+@@ -0,0 +1,56 @@
++"""Hot water by a chosen time: the wish as the plan's demand window, and the one way to ask for it or take it back."""
++from __future__ import annotations
++
++from datetime import datetime, timedelta
++from typing import Any
++
++from homeassistant.util import dt as dt_util
++
++from . import boost, wishes
++from .dhw_schedule import HotWaterBy
++from .drift import utc_shift
++
++DHW = boost.CHANNEL_DHW
++STEP = timedelta(minutes=15)
++
++
++#: A tank this near is what was asked for: no pump starts for less (``boost`` resumes a blocked tank by the same step).
++NEAR_K = 0.5
++
++
++def window(coord: Any) -> HotWaterBy | None:
++    """The wish as a demand window; its due time is its end less ``HELD``, never stored twice."""
++    wish = wishes.book_of(coord).get(wishes.HOT_WATER_BY, DHW)
++    if wish is None or wish.until is None or wish.value is None or wish.ended(now := dt_util.now()):
++        return None
++    by = utc_shift(wish.until, -wishes.HELD)
++    # Ahead of its time one step is asked for; past it, the rest of the hour, until ``met`` takes it out.
++    return HotWaterBy(by, wish.until if by <= now else utc_shift(by, STEP), wish.value)
++
++
++async def met(coord: Any, tank: float | None) -> None:
++    """Take the wish out once due and the measured tank has it: what the water is used for afterwards is the plan's own business."""
++    wish = window(coord)
++    if wish is None or wish.by > dt_util.now() or tank is None:
++        return
++    if coord.thermal_params.dhw_store.tap_temp_for_store(float(tank)) >= wish.tap_c - NEAR_K:
++        wishes.book_of(coord).take(wishes.HOT_WATER_BY, DHW)
++        await boost.persist(coord)
++
++
++def most_c(params: Any) -> float:
++    """The warmest tap water the tank's everyday charge gives: the most a wish may ask."""
++    return float(params.dhw_store.tap_temp_for_store(params.dhw_tank_setpoint))
++
++
++async def ask(coord: Any, by: datetime | None, tap_c: float | None = None) -> None:
++    """Hot water of ``tap_c`` (a full tank when omitted) by ``by``; ``None`` takes the wish back."""
++    await boost.session_restored(coord)
++    book, now = wishes.book_of(coord), dt_util.now()
++    book.lapse(now)
++    if by is None:
++        book.take(wishes.HOT_WATER_BY, DHW)
++    else:
++        top = most_c(coord.thermal_params)
++        book.put(wishes.Wish(wishes.HOT_WATER_BY, DHW, None, utc_shift(max(by, now, key=datetime.timestamp), wishes.HELD), top if tap_c is None else min(tap_c, top)))
++    await boost.persist(coord)
+diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+index ad6d449b9a..f7f49349c3 100644
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py
+@@ -363,6 +363,7 @@ class ArbiterInputs:
+     #: The outdoor reading the frost hold judges, °C (``frost_hold.outdoor_reading``); ``None`` is none.
+     outdoor_c: float | None = None
+     house_measured: bool = True  # ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in
++    hot_water_by: Any = None
+     tank_measured: bool = True  # likewise ``state.dhw_temperature``, not the model's first guess
+     cycle_duty: str | None = None  # ``LegionellaGuard.cycle_duty``
+     cycle_refused: bool = False  # a person ended the cycle and that interrupt stands
+diff --git a/custom_components/heatpump_optimizer/pump_schedule.py b/custom_components/heatpump_optimizer/pump_schedule.py
+index db949179a6..483d559c39 100644
+--- a/custom_components/heatpump_optimizer/pump_schedule.py
++++ b/custom_components/heatpump_optimizer/pump_schedule.py
+@@ -32,7 +32,7 @@ from .const import (
+     CONF_BUFFER_TANK_TEMP_ENTITY, CONF_BUFFER_TANK_VOLUME, CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY,
+     CONF_WOOD_TANK_TOP_ENTITY, SPACE_PUMP_FLOOR_MARGIN_C, finite_float,
+ )
+-from .dhw_schedule import Window, hour_in_windows, hours_until_next_window, windows_in_force
++from .dhw_schedule import HotWaterBy, Window, hour_in_windows, hours_until_next_window, windows_in_force
+ from .drift import utc_elapsed_seconds
+ from .entry_config import EntryConfig
+ from .inputs import InputHealth
+@@ -50,7 +50,7 @@ STAND_MAX_S = 24 * 3600.0
+ EXERCISE_S = 10 * 60.0
+ 
+ def vvc_should_run_at(
+-    now: datetime, params: Any | None, lead_minutes: float, holidays: Collection[date] = (),
++    now: datetime, params: Any | None, lead_minutes: float, holidays: Collection[date] = (), wish: HotWaterBy | None = None,
+ ) -> tuple[bool, str]:
+     """``vvc_should_run`` at ``now`` on the windows in force (D17-s3-51).
+ 
+@@ -62,9 +62,9 @@ def vvc_should_run_at(
+         return vvc_should_run(now, None, lead_minutes)
+     return vvc_should_run(
+         now,
+-        windows_in_force(params, None, now, holidays),
++        windows_in_force(params, None, now, holidays, wish=wish),
+         lead_minutes,
+-        windows_in_force(params, None, now, holidays, days=1),
++        windows_in_force(params, None, now, holidays, days=1, wish=wish),
+     )
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/services.py b/custom_components/heatpump_optimizer/services.py
+index be0cc6dc5d..2a12f05e22 100644
+--- a/custom_components/heatpump_optimizer/services.py
++++ b/custom_components/heatpump_optimizer/services.py
+@@ -31,7 +31,8 @@ from homeassistant.util import dt as dt_util
+ 
+ from . import assistant, assistant_flow, process_plant
+ from . import away as away_mode
+-from . import boost
++from . import boost, hot_water_by
++from .drift import stored_instant
+ from . import comfort_band
+ from . import debugger
+ from . import mixing_valve
+@@ -737,6 +738,14 @@ async def handle_set_boost(hass: HomeAssistant, call: ServiceCall) -> None:
+                           name="heatpump_optimizer_action_refresh"))
+ 
+ 
++async def handle_hot_water_by(hass: HomeAssistant, call: ServiceCall) -> None:
++    by = stored_instant(call.data["by"], dt_util.DEFAULT_TIME_ZONE) if call.data.get("by") else None
++    for entry in _loaded_entries(hass, call.data.get("entry_id")):
++        _refuse_hot_water_without_tank([(entry.entry_id, entry.runtime_data)], "boost_no_hot_water", "there is no tank to heat")
++        await hot_water_by.ask(entry.runtime_data, by, call.data.get("temperature"))
++        await entry.runtime_data.async_request_refresh()
++
++
+ async def handle_set_mode(hass: HomeAssistant, call: ServiceCall) -> None:
+     """Handle the set_mode service call."""
+     mode = call.data["mode"]
+@@ -1632,6 +1641,10 @@ def async_register_services(hass: HomeAssistant) -> None:
+         partial(handle_set_boost, hass),
+         schema=SERVICE_SCHEMA_SET_BOOST,
+     )
++    hass.services.async_register(
++        DOMAIN, "set_hot_water_by", partial(handle_hot_water_by, hass),
++        schema=vol.Schema({vol.Optional("by"): str, vol.Optional("temperature"): vol.Coerce(float), vol.Optional("entry_id"): str}),
++    )
+     async_register_admin_service(
+         hass,
+         DOMAIN,
+diff --git a/custom_components/heatpump_optimizer/store_schema.py b/custom_components/heatpump_optimizer/store_schema.py
+index 97c6b651b8..d242cd7684 100644
+--- a/custom_components/heatpump_optimizer/store_schema.py
++++ b/custom_components/heatpump_optimizer/store_schema.py
+@@ -558,6 +558,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
+     "boost": {
+         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,
+         "block_dhw/until": _AT, "block_space/until": _AT,
++        "hot_water_by_dhw/until": Domain("instant", ahead_h=8 * 24), "hot_water_by_dhw/value": Domain("real", 30.0, 70.0),
+         "away_house/until": Domain("instant", ahead_h=10 * 366 * 24),
+         # boost.supply_link's mark: the block wrote OFF over cooling.
+         "block_cool_off": _FLAG,
+diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
+index b8db11def5..f76901043b 100644
+--- a/custom_components/heatpump_optimizer/thermal_model.py
++++ b/custom_components/heatpump_optimizer/thermal_model.py
+@@ -135,6 +135,7 @@ from .zone_physics import (
+ from .dhw_schedule import (
+     DHWWindowError,
+     FULL_DAY,
++    HotWaterBy,
+     Window,
+     overlap_fraction,
+     parse_day_overrides,
+@@ -539,6 +540,8 @@ class ThermalParameters:
+     #: Holiday-profile windows (#700). None unless the user stored a spec.
+     dhw_holiday_windows: list[Window] | None = None
+     dhw_idle_min_temp: float = DEFAULT_DHW_IDLE_MIN_TEMP  # °C outside windows
++    #: What a person asked for by a time; only a solve's own copy carries it.
++    dhw_wish: HotWaterBy | None = None
+ 
+     dhw_legionella_enabled: bool = DEFAULT_DHW_LEGIONELLA_ENABLED
+     dhw_legionella_temp: float = DEFAULT_DHW_LEGIONELLA_TEMP  # °C
+diff --git a/custom_components/heatpump_optimizer/water_heater.py b/custom_components/heatpump_optimizer/water_heater.py
+new file mode 100644
+index 0000000000..e1c2ee9db4
+--- /dev/null
++++ b/custom_components/heatpump_optimizer/water_heater.py
+@@ -0,0 +1,79 @@
++"""Hot water as Home Assistant's own kind of device: a face on the plan, the boost, the wish and away. It holds nothing."""
++from __future__ import annotations
++
++from functools import partial
++from typing import Any
++
++from homeassistant.components.water_heater import STATE_ECO, STATE_OFF, STATE_PERFORMANCE, WaterHeaterEntity, WaterHeaterEntityFeature
++from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
++from homeassistant.util import dt as dt_util
++
++from . import away, boost, hot_water_by
++from .const import MODE_OFF
++from .entity import DHWEntityMixin, live_mode, off_the_action, publish_then_refresh
++
++PARALLEL_UPDATES = 1
++
++
++async def async_setup_entry(hass: Any, entry: Any, async_add_entities: Any) -> None:
++    async_add_entities([HotWater(entry.runtime_data, entry)])
++
++
++class HotWater(DHWEntityMixin, WaterHeaterEntity):
++    _attr_translation_key = "hot_water"
++    _platform_domain = "water_heater"
++    _attr_temperature_unit = UnitOfTemperature.CELSIUS
++    _attr_operation_list = [STATE_ECO, STATE_PERFORMANCE]
++    _attr_supported_features = (
++        WaterHeaterEntityFeature.TARGET_TEMPERATURE | WaterHeaterEntityFeature.OPERATION_MODE | WaterHeaterEntityFeature.AWAY_MODE)
++    _attr_min_temp = 30.0
++
++    def __init__(self, coordinator: Any, entry: Any) -> None:
++        super().__init__(coordinator)
++        self._pin_identity(entry, "hot_water")
++
++    @property
++    def max_temp(self) -> float:
++        return hot_water_by.most_c(self.coordinator.thermal_params)
++
++    @property
++    def current_temperature(self) -> float | None:
++        tank = (self.coordinator.data or {}).get("dhw_temperature")
++        return None if tank is None else round(self.coordinator.thermal_params.dhw_store.tap_temp_for_store(float(tank)), 1)
++
++    @property
++    def target_temperature(self) -> float:
++        wish = hot_water_by.window(self.coordinator)
++        return self.max_temp if wish is None else wish.tap_c
++
++    @property
++    def current_operation(self) -> str:
++        if live_mode(self.coordinator) == MODE_OFF:
++            return STATE_OFF
++        return STATE_PERFORMANCE if boost.held_for(self.coordinator).active(boost.CHANNEL_DHW, dt_util.now()) else STATE_ECO
++
++    @property
++    def is_away_mode_on(self) -> bool:
++        return away.wish_of(self.coordinator) is not None
++
++    @property
++    def extra_state_attributes(self) -> dict[str, Any]:
++        wish = hot_water_by.window(self.coordinator)
++        return {} if wish is None else {"hot_water_by": wish.by.isoformat()}
++
++    async def async_set_temperature(self, **kwargs: Any) -> None:
++        await hot_water_by.ask(self.coordinator, dt_util.now(), float(kwargs[ATTR_TEMPERATURE]))
++        publish_then_refresh(self)
++
++    async def async_set_operation_mode(self, operation_mode: str) -> None:
++        await boost.press(
++            self.coordinator, boost.set_channel(self.coordinator, boost.CHANNEL_DHW, operation_mode == STATE_PERFORMANCE, refresh=False),
++            publish=self.async_write_ha_state, spawn=partial(off_the_action, self))
++
++    async def async_turn_away_mode_on(self) -> None:
++        await self.coordinator.async_set_away(active=True, refresh=False)
++        publish_then_refresh(self)
++
++    async def async_turn_away_mode_off(self) -> None:
++        await self.coordinator.async_set_away(active=False, refresh=False)
++        publish_then_refresh(self)
+diff --git a/custom_components/heatpump_optimizer/wishes.py b/custom_components/heatpump_optimizer/wishes.py
+index 8538ab7d9c..0f4283f9a3 100644
+--- a/custom_components/heatpump_optimizer/wishes.py
++++ b/custom_components/heatpump_optimizer/wishes.py
+@@ -15,6 +15,9 @@ from .drift import utc_elapsed_seconds, utc_shift
+ BOOST = "boost"
+ BLOCK = "block"
+ AWAY = "away"
++HOT_WATER_BY = "hot_water_by"
++#: How long hot water stays asked for past its due time while the tank is not there yet.
++HELD = timedelta(hours=1)
+ HOUSE = "house"
+ #: Laid on the action in hand; the end of any other kind needs a new plan.
+ ON_THE_ACTION = (BOOST, BLOCK)
+@@ -28,6 +31,8 @@ class Wish:
+     target: str
+     start: datetime | None
+     until: datetime | None
++    #: What was asked for, where a kind has a figure: degC at the tap.
++    value: float | None = None
+ 
+     @property
+     def length(self) -> timedelta | None:
+@@ -39,8 +44,15 @@ class Wish:
+         """The wish as the store keeps it."""
+         length = self.length
+         return {**({} if self.until is None else {"until": self.until.isoformat()}),
++                **({} if self.value is None else {"value": self.value}),
+                 **({} if length is None else {"hours": length.total_seconds() / 3600.0})}
+ 
++    def wakes(self, now: datetime) -> datetime | None:
++        """Its next moment: hot water's due time, else its end."""
++        if self.kind == HOT_WATER_BY and self.until is not None and utc_elapsed_seconds(due := utc_shift(self.until, -HELD), now) > 0:
++            return due
++        return self.until
++
+     def ended(self, now: datetime) -> bool:
+         return self.until is not None and utc_elapsed_seconds(self.until, now) <= 0
+ 
+@@ -82,9 +94,9 @@ class Wishes:
+     def take(self, kind: str, target: str) -> Wish | None:
+         return self.held.pop((kind, target), None)
+ 
+-    def next_end(self) -> Wish | None:
+-        """The wish the one timer is set for: the first to end."""
+-        return min((w for w in self.held.values() if w.until is not None), key=lambda w: w.until.timestamp(), default=None)
++    def next_end(self, now: datetime) -> Wish | None:
++        """The wish the one timer is set for: the first with something to do."""
++        return min((w for w in self.held.values() if w.until is not None), key=lambda w: w.wakes(now).timestamp(), default=None)
+ 
+ 
+ _BOOKS: WeakKeyDictionary[Any, Wishes] = WeakKeyDictionary()
+diff --git a/tests/hastub/homeassistant/components/water_heater.py b/tests/hastub/homeassistant/components/water_heater.py
+new file mode 100644
+index 0000000000..dc5e1e2f92
+--- /dev/null
++++ b/tests/hastub/homeassistant/components/water_heater.py
+@@ -0,0 +1,18 @@
++"""Minimal stand-in for the water heater platform's entity API."""
++from enum import IntFlag
++
++from homeassistant.helpers.entity import Entity
++
++STATE_ECO, STATE_PERFORMANCE, STATE_OFF = "eco", "performance", "off"
++
++
++class WaterHeaterEntityFeature(IntFlag):
++    TARGET_TEMPERATURE = 1
++    OPERATION_MODE = 2
++    AWAY_MODE = 4
++
++
++class WaterHeaterEntity(Entity):
++    _attr_has_entity_name = False
++    _attr_name = None
++    _attr_unique_id = None

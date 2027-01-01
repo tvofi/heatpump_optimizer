@@ -1,0 +1,8 @@
+separate/one 0 ('none', 45.0, 0.0) True {'paid': 2.105, 'lowest': 27.543, 'second': 32.044, 'end': 34.584, 'reached': 999}
+separate/one 0 ('fixed', 45.0, 0.25) True {'paid': 2.564, 'lowest': 31.724, 'second': 36.231, 'end': 35.89, 'reached': 999}
+separate/one 0 ('fixed', 45.0, 1.0) True {'paid': 5.212, 'lowest': 36.256, 'second': 40.427, 'end': 43.581, 'reached': 999}
+separate/one 0 ('until_hot', 45.0, 1.0) True {'paid': 5.212, 'lowest': 36.256, 'second': 40.427, 'end': 43.581, 'reached': 999}
+layered/two 0 ('none', 45.0, 0.0) True {'paid': 2.765, 'lowest': 27.919, 'second': 31.75, 'end': 43.392, 'reached': 999}
+layered/two 0 ('fixed', 45.0, 0.25) True {'paid': 2.727, 'lowest': 31.267, 'second': 35.102, 'end': 40.319, 'reached': 999}
+layered/two 0 ('fixed', 45.0, 1.0) True {'paid': 5.212, 'lowest': 35.127, 'second': 38.474, 'end': 46.28, 'reached': 999}
+layered/two 0 ('until_hot', 45.0, 1.0) True {'paid': 5.212, 'lowest': 35.127, 'second': 38.474, 'end': 46.28, 'reached': 999}

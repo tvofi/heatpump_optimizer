@@ -1,0 +1,20 @@
+scenario, wish, SEK a day, rooms kWh, hot water kWh, mean of the coldest room, K h under 20.5
+winter_two_zone_dhw None 70.1 69.08 7.21 18.969 40.2
+winter_two_zone_dhw 44.3 69.17 68.07 7.34 18.893 41.61
+winter_two_zone_dhw 44.5 68.7 67.98 7.17 18.895 41.47
+winter_two_zone_dhw 45.0 75.31 73.03 7.54 19.084 37.44
+winter_two_zone_dhw 45.1 68.55 66.65 7.56 18.902 41.21
+winter_two_zone_dhw 46.0 69.09 67.46 7.45 18.907 41.15
+winter_two_zone_dhw 47.0 71.85 69.55 7.7 18.953 40.12
+tariff_plus_two_zone None 72.86 66.81 7.21 18.685 44.74
+tariff_plus_two_zone 44.3 77.5 71.25 7.34 18.83 41.12
+tariff_plus_two_zone 44.5 81.32 74.51 7.17 18.918 38.81
+tariff_plus_two_zone 45.0 78.86 71.31 7.54 18.81 41.61
+tariff_plus_two_zone 45.1 70.65 62.93 7.56 18.584 47.16
+tariff_plus_two_zone 46.0 81.58 73.31 7.45 18.895 39.69
+tariff_plus_two_zone 47.0 74.17 68.04 7.7 18.799 41.99
+capacity_tariff_15min None 33.04 32.58 7.21 19.104 34.34
+capacity_tariff_15min 44.5 34.24 34.15 7.17 19.037 35.96
+capacity_tariff_15min 45.0 30.99 30.01 7.54 18.945 38.18
+capacity_tariff_15min 46.0 32.3 31.62 7.45 18.952 38.0
+capacity_tariff_15min 47.0 35.3 34.08 7.7 19.015 36.49

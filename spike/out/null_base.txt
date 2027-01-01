@@ -1,0 +1,22 @@
+separate/one 0 none {'tap': 37.634, 'sek': 21.871, 'cold': 39.101, 'miss': 0.0, 'end': 37.113, 'dig': 'de22ace3808e'}
+separate/two 0 none {'tap': 37.694, 'sek': 25.792, 'cold': 38.302, 'miss': 0.0, 'end': 37.171, 'dig': '29523ea4c8dd'}
+layered/one 0 none {'tap': 37.999, 'sek': 23.145, 'cold': 39.357, 'miss': 0.0, 'end': 42.261, 'dig': '41d52578f7a5'}
+layered/two 0 none {'tap': 37.999, 'sek': 26.468, 'cold': 37.875, 'miss': 0.0, 'end': 42.261, 'dig': '3be3996989fa'}
+tank_in_tank/one 0 none {'tap': 37.999, 'sek': 23.145, 'cold': 39.357, 'miss': 0.0, 'end': 42.261, 'dig': '41d52578f7a5'}
+tank_in_tank/two 0 none {'tap': 37.999, 'sek': 26.468, 'cold': 37.875, 'miss': 0.0, 'end': 42.261, 'dig': '3be3996989fa'}
+uniform/one 0 none {'tap': 30.498, 'sek': 23.069, 'cold': 37.525, 'miss': 14.24, 'end': 33.698, 'dig': '0ca25327a9e7'}
+uniform/two 0 none {'tap': 30.355, 'sek': 25.742, 'cold': 38.512, 'miss': 14.24, 'end': 33.534, 'dig': 'c96f77abf930'}
+separate/mild 0 none {'tap': 37.772, 'sek': 6.624, 'cold': 2.438, 'miss': 0.0, 'end': 37.247, 'dig': '9a701f1130d0'}
+uniform/limit45 0 none {'tap': 30.323, 'sek': 26.076, 'cold': 33.98, 'miss': 23.96, 'end': 33.498, 'dig': '88b2b6ad23c9'}
+layered/limit45 0 none {'tap': 34.764, 'sek': 25.499, 'cold': 38.441, 'miss': 12.342, 'end': 38.568, 'dig': '9e6c74dc9b18'}
+separate/small150 0 none {'tap': 35.672, 'sek': 22.381, 'cold': 39.133, 'miss': 0.0, 'end': 35.208, 'dig': '01958bd7c5fc'}
+separate/weak2kW 0 none {'tap': 38.292, 'sek': 20.526, 'cold': 45.634, 'miss': 0.137, 'end': 37.751, 'dig': '76b02b7a4c2d'}
+separate/derate 0 none {'tap': 37.826, 'sek': 26.136, 'cold': 45.392, 'miss': 0.0, 'end': 37.298, 'dig': '782c70f14074'}
+separate/start_rule 0 none {'tap': 37.645, 'sek': 22.647, 'cold': 37.493, 'miss': 4.559, 'end': 37.123, 'dig': '595b05df27dc'}
+separate/windows17-22 0 none {'tap': 42.077, 'sek': 22.006, 'cold': 38.8, 'miss': 0.0, 'end': 42.123, 'dig': 'bf50c60a1032'}
+separate/always 0 none {'tap': 43.054, 'sek': 21.415, 'cold': 38.8, 'miss': 0.0, 'end': 41.973, 'dig': '2d6775443982'}
+separate/learned 0 none {'tap': 44.817, 'sek': 21.434, 'cold': 39.047, 'miss': 0.0, 'end': 40.13, 'dig': 'bcac8ec1ac2b'}
+separate/on-off 0 none {'tap': 39.071, 'sek': 22.185, 'cold': 39.047, 'miss': 0.253, 'end': 38.507, 'dig': 'f3e3ef7d34a5'}
+separate/novalve 0 none {'tap': 37.694, 'sek': 23.57, 'cold': 39.055, 'miss': 0.0, 'end': 37.171, 'dig': '6b8e08bfbccd'}
+separate/away 0 none {'tap': 46.765, 'sek': 18.839, 'cold': 37.518, 'miss': 0.0, 'end': 45.974, 'dig': 'eb992b10116b'}
+DONE null jobs=21 wall_s=26

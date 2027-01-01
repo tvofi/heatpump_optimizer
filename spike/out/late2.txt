@@ -1,0 +1,9 @@
+uniform/two 0 ('none', 45.0, 0.0) True {'paid': 4.223, 'lowest': 26.207, 'second': 30.035, 'end': 34.411, 'reached': 999}
+uniform/two 0 ('fixed', 45.0, 0.25) True {'paid': 4.518, 'lowest': 26.448, 'second': 30.276, 'end': 34.673, 'reached': 999}
+uniform/two 0 ('fixed', 45.0, 1.0) True {'paid': 6.568, 'lowest': 28.649, 'second': 31.393, 'end': 37.014, 'reached': 999}
+uniform/two 0 ('until_hot', 45.0, 1.0) True {'paid': 6.568, 'lowest': 28.649, 'second': 31.393, 'end': 37.014, 'reached': 999}
+separate/weak2kW 0 ('none', 45.0, 0.0) True {'paid': 2.328, 'lowest': 26.021, 'second': 30.519, 'end': 37.886, 'reached': 999}
+separate/weak2kW 0 ('fixed', 45.0, 0.25) True {'paid': 2.576, 'lowest': 28.885, 'second': 33.388, 'end': 38.668, 'reached': 999}
+separate/weak2kW 0 ('fixed', 45.0, 1.0) True {'paid': 4.049, 'lowest': 33.408, 'second': 36.334, 'end': 42.348, 'reached': 999}
+separate/weak2kW 0 ('until_hot', 45.0, 1.0) True {'paid': 4.049, 'lowest': 33.408, 'second': 36.334, 'end': 42.348, 'reached': 999}
+DONE late jobs=8 wall_s=351

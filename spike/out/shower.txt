@@ -1,0 +1,9 @@
+separate/one 0 ('none', 45.0, 0.0) False {'paid': 0.0, 'lowest': 35.936, 'second': 40.449, 'end': 35.816, 'reached': 0}
+separate/one 0 ('fixed', 45.0, 0.25) False {'paid': 0.154, 'lowest': 36.484, 'second': 40.998, 'end': 36.361, 'reached': 0}
+separate/one 0 ('fixed', 45.0, 1.0) False {'paid': 2.358, 'lowest': 40.899, 'second': 44.873, 'end': 44.563, 'reached': 0}
+separate/one 0 ('until_hot', 45.0, 1.0) False {'paid': 0.0, 'lowest': 35.936, 'second': 40.449, 'end': 35.816, 'reached': 0}
+layered/two 0 ('none', 45.0, 0.0) False {'paid': 0.452, 'lowest': 37.272, 'second': 41.116, 'end': 45.645, 'reached': 0}
+layered/two 0 ('fixed', 45.0, 0.25) False {'paid': 0.154, 'lowest': 37.7, 'second': 41.545, 'end': 42.419, 'reached': 0}
+layered/two 0 ('fixed', 45.0, 1.0) False {'paid': 2.393, 'lowest': 41.229, 'second': 44.554, 'end': 50.046, 'reached': 0}
+layered/two 0 ('until_hot', 45.0, 1.0) False {'paid': 0.452, 'lowest': 37.272, 'second': 41.116, 'end': 45.645, 'reached': 0}
+DONE shower jobs=8 wall_s=120
