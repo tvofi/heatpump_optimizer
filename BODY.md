@@ -14,7 +14,9 @@ Closes #5138
 
 ## The valve fault
 
-`emitter_circuits` gives one circuit per listed emitter, and the steady balance in `valve_store.py` combined them with one value per floor, so every solve of such a house raised `operands could not be broadcast together`. A steady house now sums its emitter circuits by floor. The new solve test in `tests/features_model.py` is red on the base and green here. In the null matrix no house that solved before gets another plan. Cause, process state and since when: in the builder's record on `refs/heads/probe/pre-t-hotfix-r13-two-floor-valve`, taken into this body when his gate is through.
+`emitter_circuits` gives one circuit per listed emitter, and the steady balance in `valve_store.py` combined them with one value per floor, so every solve of such a house raised `operands could not be broadcast together`. A steady house now sums its emitter circuits by floor. The new solve test in `tests/features_model.py` is red on the base and green here. In the null matrix no house that solved before gets another plan. In the null matrix, 68 houses, 44 had a plan before and 68 have one now; none of the 44 moved by a bit.
+
+Root cause, process state (c): followed without the intended result. Several emitters on a floor and the move of two floors onto the zone-group balance each had checks; no check solved a house with both. Since 12.0.0 (#5033): 11.3.4 and 11.3.5 plan the same house. Cheaper detector, built here: one solve of such a house in `tests/features_model.py`, about 4 s in a script the gate already runs, against a release that left those houses without a plan.
 
 ## The fault and the rule
 
@@ -33,7 +35,7 @@ Two neighbours are repaired for everyone. An unavailable set-point entity no lon
 
 ## Head
 
-`b6a4f5f041c4b9d00fe089bceed820c73dde80f9`
+`d162a52a6ae45f8774d5795d4018bd75d8fc53a0`
 
 The three-hour and three-day rows and the 370 cells ran again at `33e8cc9f0a`, the last code commit of the set-point part, with the results below. They were not run again with the valve repair merged in.
 
@@ -88,7 +90,7 @@ The reporting house over a day, by its meter: 48.14 kWh and highest 46 with a re
 
 None of these is repaired here. All need the hysteresis read, but the fourth and fifth.
 
-1. **A power meter that lags but reports often.** The reviewer measured 2 starts on main and 34 here in 24 hours, with a 2 K step, and 20 against 42 in another row. The rule sees how often a meter reports, not how late its value is. `docs/configuration.md` asks for a meter that reports every 2 minutes and does not lag. `Carry: R13-HOTFIX-LIVE-1`
+1. **A power meter that lags but reports often.** The reviewer measured 2 starts on main and 34 here in 24 hours, with a 2 K step, and 20 against 42 in another row. The rule sees how often a meter reports, not how late its value is. A meter that reports each minute for 4 minutes and is then silent for 6 goes from 18 to 31 starts (the reviewer's row). `docs/configuration.md` asks for a meter that reports every 2 minutes and does not lag. `Carry: R13-HOTFIX-LIVE-1`
 2. **A value that is not the pump's own.** One 1 K too high, on a pump that stops 0.5 K over: up to 11 % more energy, and 27 to 41 starts in four three-day runs (the reviewer's figures). One too low can keep a stopped pump off for hours, since the start lift is taken from it too: with the lift set to 1 K, a pump that starts 3 K under began again at minute 339 with 2 typed, and at 63 with 3. Main does the same. No right or low value broke a limit. `Carry: R13-HOTFIX-LIVE-1`
 3. **A pump that starts 2 K under and stops 0.5 K over, cold.** 9 and 22 starts in three days on a 1 K step, 25 and 31 on a 0.5 K step; 109.41 and 106.34 kWh, 102.19 and 104.30. Mild it is better: 38 and 33 starts, 84.36 and 45.56 kWh. The pump stops nearer its set-point than it starts, which no sensor says. `Carry: R13-HOTFIX-LIVE-1`
 4. **The climb itself where no hysteresis is named.** As on main. `Carry: R13-HOTFIX-LIVE-1`
@@ -143,45 +145,11 @@ Process state (c): the process was followed and did not give the intended result
 
 ## Unpinned sites
 
-- `custom_components/heatpump_optimizer/arbiter_record.py:84 CONST`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:132 GUARD_OFF`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:135 CMP_BOUND`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:135 GUARD_OFF`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:138 BOOLOP`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:138 CMP_BOUND*2`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:138 RETURN_DEL`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:146 CMP_BOUND`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:147 CLAMP_DROP`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:147 CMP_BOUND*4`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:148 BOOLOP`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:148 CMP_BOUND`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:149 RETURN_DEL`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:243 BOOLOP`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:243 CMP_BOUND*2`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:243 GUARD_OFF`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:245 CLAMP_DROP`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:245 CMP_BOUND`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:245 RETURN_DEL`: being measured
-- `custom_components/heatpump_optimizer/arbiter_record.py:346 BOOLOP`: being measured
-- `custom_components/heatpump_optimizer/pump_arbiter.py:830 GUARD_OFF`: being measured
-- `custom_components/heatpump_optimizer/pump_arbiter.py:832 CMP_BOUND`: being measured
-- `custom_components/heatpump_optimizer/pump_arbiter.py:832 GUARD_OFF`: being measured
-- `custom_components/heatpump_optimizer/pump_arbiter.py:834 RETURN_DEL`: being measured
-- `custom_components/heatpump_optimizer/pump_arbiter.py:836 CLAMP_DROP*2`: being measured
-- `custom_components/heatpump_optimizer/pump_arbiter.py:836 RETURN_DEL`: being measured
-- `custom_components/heatpump_optimizer/pump_arbiter.py:869 GUARD_OFF`: being measured
-- `custom_components/heatpump_optimizer/pump_arbiter.py:896 CMP_BOUND`: being measured
-- `custom_components/heatpump_optimizer/pump_arbiter.py:896 GUARD_OFF`: being measured
-- `custom_components/heatpump_optimizer/pump_arbiter.py:899 BOOLOP`: being measured
-- `custom_components/heatpump_optimizer/pump_arbiter.py:899 CMP_BOUND`: being measured
-- `custom_components/heatpump_optimizer/pump_arbiter.py:900 RETURN_DEL`: being measured
-- `custom_components/heatpump_optimizer/pump_arbiter.py:920 GUARD_OFF`: being measured
-
-The pins follow as the last commit.
+None at this head: `python3 tests/mutation_table.py --scope changed --base 080843615d90567e9709fc13e88368f4169f3285 --max 0` counts 0. Of the 39 sites this branch added without a pin, `tests/features_actuation.py` kills 38. One of those, the 0.3 K limit in `_on_step`, survived until the check's steps held 0.3 K. One is marked equivalent: a removed `return space` in `_unplanned_heat_c`, where the last line returns the same value.
 
 ## Red checks
 
-- `tests / mutation`: red until the sites above are pinned; `mutation-autofix` pins killed sites after the push. A cheaper detector exists and ran: `tools/pr/ci_predict.py` lists them.
+- `tests / mutation`: red on the earlier heads, whose new sites had no pins; pinned at this head. A cheaper detector exists and ran: `tools/pr/ci_predict.py` lists them.
 
 - `tests / closures` on #5540 and `tests / fast` on an earlier head of this branch: a helper with a production function's name, and a docstring over 40 words; both repaired here. The cheaper detectors exist and run in seconds and minutes: `tests/closure.py no-copies` and `tests/doc_claims.py`.
 
