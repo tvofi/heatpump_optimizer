@@ -2470,4 +2470,42 @@ R.check(
 )
 
 
+# What a background ask answers: a paced degree tile the thermostat's side alone, another the whole figure, the month's only when asked.
+async def _osb_answers():
+    coord = _osb_coord()
+    record = coord._solve_record(_osb_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
+    plan = _osb_cm.optimize_in_process(_osb_cm.HeatPumpOptimizer(_osb_cm.ThermalModel(record.params), record.config), record.inputs)
+    solves = []
+
+    async def _solve(_hass, optimizer, inputs):
+        solves.append(1)
+        return _osb_cm.optimize_in_process(optimizer, inputs)
+
+    async def _here(_hass, fn, *args):
+        return fn(*args)
+
+    out = {}
+    with _osb_mock.patch.multiple(_osb_cm, _await_optimize=_solve, _await_off_loop=_here), _osb_mock.patch.object(
+            _osb_cm.HeatPumpOptimizerCoordinator, "_optimization_result", property(lambda _c: plan)), \
+            _osb_mock.patch.object(_osb_cm, "_publish_uncycled", _osb_mock.AsyncMock()):
+        for name, paced, steady in (("paced", True, False), ("whole", False, False), ("month", False, True)):
+            with _osb_mock.patch.object(_osb_cm.solve_gate, "turn_for", lambda *_a, paced=paced: _osb_cm.solve_gate.Turn(paced=paced)):
+                solves.clear()
+                got = await coord._simulate_against({"power_cap_kw": 2.0}, base=record, steady=steady) or {}
+                out[name] = (len(solves), "monthly_held_cost_delta" in got, "cost_delta" in got, _osb_cm.whatif.STEADY_KEY in got)
+    return out
+
+
+_osb_clock.freeze(_OSB_T0)
+try:
+    _osb_answer = _osb_aio.run(_osb_answers())
+finally:
+    _osb_clock.freeze(None)
+R.check(
+    "a paced background ask solves nothing and answers the thermostat's figure alone; an unpaced one solves and answers all but the month's figure, which only a steady ask adds",
+    _osb_answer == {"paced": (0, True, False, False), "whole": (1, True, True, False), "month": (1, True, True, True)},
+    repr(_osb_answer),
+)
+
+
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

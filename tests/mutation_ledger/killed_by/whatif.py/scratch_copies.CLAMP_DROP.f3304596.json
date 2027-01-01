@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/whatif.py:scratch_copies CLAMP_DROP f3304596",
-  "killed_by": "tests/features_cycle.py",
-  "old": "        scratch_config.min_temp = min(asked, max(ECONOMY_ABSOLUTE_FLOOR, asked - (config.unwidened_min_temp - config.min_temp)))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`scratch_config.min_temp = (asked)`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}
