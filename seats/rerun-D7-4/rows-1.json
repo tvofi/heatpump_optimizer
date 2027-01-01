@@ -1,0 +1,199 @@
+[
+ {
+  "id": "D7-s4-01",
+  "harness": "dev/audit/rounds/round13/D7/s4/arch_delta.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "duplication_copies",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 58.4,
+  "reproduced": "by-hand",
+  "other": {
+   "share30_nonzero": "6.6174",
+   "ceiling_all_zero": "53.8974",
+   "share30": "22.2214",
+   "bar150": "33.3321",
+   "A_duplication_copies": "3->0",
+   "dS_A": "17.8556",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.89",
+  "thread_factor": "1.0",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D7-s4-03",
+  "harness": "dev/audit/rounds/round13/D7/s4/arch_delta.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "params_over_10",
+  "expected": null,
+  "got": "6",
+  "rc": 0,
+  "seconds": 64.4,
+  "reproduced": "by-hand",
+  "other": {
+   "share30_nonzero": "6.6174",
+   "ceiling_all_zero": "53.8974",
+   "share30": "22.2214",
+   "bar150": "33.3321",
+   "C_params_over_10": "6->4",
+   "C_private_cross_module": "2->0",
+   "dS_C": "2.0704",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.65",
+  "thread_factor": "1.0",
+  "direction": "down",
+  "perturbed": "4",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D7-s4-05",
+  "harness": "dev/audit/rounds/round13/D7/s4/arch_delta.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "card_rule_copies",
+  "expected": null,
+  "got": "12",
+  "rc": 0,
+  "seconds": 56.6,
+  "reproduced": "by-hand",
+  "other": {
+   "share30_nonzero": "6.6174",
+   "ceiling_all_zero": "53.8974",
+   "share30": "22.2214",
+   "bar150": "33.3321",
+   "D_card_clone_copies": "38->34",
+   "D_card_rule_copies": "12->3",
+   "dS_D": "0.1561",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.56",
+  "thread_factor": "1.0",
+  "direction": "down",
+  "perturbed": "3",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D7-s4-72",
+  "harness": "dev/audit/rounds/round13/D7/s4-twin/literal_clones_unsound_inline.py",
+  "flags": [
+   "tree unchecked",
+   "rc=1",
+   "load1 from batch",
+   "no thread_factor",
+   "perturb rc=1",
+   "null rc=1"
+  ],
+  "metric": "baseline_total",
+  "expected": null,
+  "got": null,
+  "rc": 1,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "held": null,
+  "load1": "2.52",
+  "thread_factor": null,
+  "direction": "down",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": null
+ },
+ {
+  "id": "D7-s4-74",
+  "harness": "dev/audit/rounds/round13/D7/s4-twin/layering_rank0_glue.py",
+  "flags": [
+   "tree unchecked",
+   "rc=1",
+   "load1 from batch",
+   "no thread_factor",
+   "perturb rc=1",
+   "null rc=1"
+  ],
+  "metric": "layer_violations",
+  "expected": null,
+  "got": null,
+  "rc": 1,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "held": null,
+  "load1": "2.52",
+  "thread_factor": null,
+  "direction": "to_zero",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": null
+ },
+ {
+  "id": "D7-s4-76",
+  "harness": "dev/audit/rounds/round13/D7/s4-twin/target_headroom.py",
+  "flags": [
+   "tree unchecked",
+   "rc=1",
+   "load1 from batch",
+   "no thread_factor",
+   "perturb rc=1",
+   "null rc=1"
+  ],
+  "metric": "dup_zero_share_of_target",
+  "expected": null,
+  "got": null,
+  "rc": 1,
+  "seconds": 0.2,
+  "reproduced": "by-hand",
+  "held": null,
+  "load1": "2.52",
+  "thread_factor": null,
+  "direction": "down",
+  "perturbed": null,
+  "perturbation": "by-hand",
+  "void": null,
+  "null_value": null
+ },
+ {
+  "id": "D7-s4-78",
+  "harness": "dev/audit/rounds/round13/D7/s4-twin/gate_selftest_no_git.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "unpatched_raised",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 0.1,
+  "reproduced": "by-hand",
+  "other": {
+   "patched_cases": "10",
+   "patched_passed": "10",
+   "patched_failed": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "2.52",
+  "thread_factor": "1.0000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "10"
+ }
+]

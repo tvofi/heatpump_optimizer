@@ -1,0 +1,232 @@
+[
+ {
+  "id": "D7-s4-71",
+  "harness": "dev/audit/rounds/round13/D7/s4-twin/c5_view_blindspot.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "baseline_private_reach",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 23.6,
+  "reproduced": "by-hand",
+  "other": {
+   "c5_props": "1",
+   "public_view_props": "7",
+   "missed_view_reads": "16",
+   "mode_view_rewrite_private_reach": "0",
+   "mode_view_rewrite_dS": "1.5850",
+   "mode_getattr_rewrite_private_reach": "0",
+   "patched_c5_baseline_private_reach": "18",
+   "patched_c5_mode_view_private_reach": "18",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.79",
+  "thread_factor": "1.0000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "18"
+ },
+ {
+  "id": "D7-s4-72",
+  "harness": "dev/audit/rounds/round13/D7/s4-twin/literal_clones_unsound_inline.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "baseline_total",
+  "expected": null,
+  "got": "97",
+  "rc": 0,
+  "seconds": 7.2,
+  "reproduced": "by-hand",
+  "other": {
+   "baseline_classes": "36",
+   "patched_local_specs_total": "90",
+   "patched_local_specs_delta": "-7",
+   "patched_local_specs_dS": "0.1069",
+   "inline_locals_false_total": "88",
+   "mutated_local_list_copies": "5",
+   "impure_local_call_copies": "2",
+   "runtime_clock_call_copies": "4",
+   "subscript_slice_tuple_copies": "2",
+   "non_declaration_total": "13",
+   "control_local_hop_kept": "1",
+   "control_local_hop_value": "2",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.38",
+  "thread_factor": "1.0000",
+  "direction": "down",
+  "perturbed": "90",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "2"
+ },
+ {
+  "id": "D7-s4-73",
+  "harness": "dev/audit/rounds/round13/D7/s4-twin/c3_duplication_census.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "gapped_copies",
+  "expected": null,
+  "got": "3",
+  "rc": 0,
+  "seconds": 12.1,
+  "reproduced": "by-hand",
+  "other": {
+   "gapped_classes": "2",
+   "adjacent_copies": "0",
+   "zone_physics_held_limits_dead": "1",
+   "after_removing_dead_held_limits_copies": "3",
+   "after_removing_dead_held_limits_dS": "0.0000",
+   "gapped_to_zero_dS": "17.8556",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.23",
+  "thread_factor": "1.0000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "3"
+ },
+ {
+  "id": "D7-s4-74",
+  "harness": "dev/audit/rounds/round13/D7/s4-twin/layering_rank0_glue.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "layer_violations",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 9.2,
+  "reproduced": "by-hand",
+  "other": {
+   "typed_hass_layer_violations": "0",
+   "typed_hass_dS": "1.0000",
+   "rank0_ha_like_modules": "13",
+   "setpoint_check_pure_callers": "0",
+   "null_control_drift_rank": "0",
+   "null_control_drift_violations": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.14",
+  "thread_factor": "1.0000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0"
+ },
+ {
+  "id": "D7-s4-75",
+  "harness": "dev/audit/rounds/round13/D7/s4-twin/private_cross_census.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "private_cross_module",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 7.0,
+  "reproduced": "by-hand",
+  "other": {
+   "pin_is_free_call_sites": "7",
+   "renamed_private_cross_module": "0",
+   "renamed_dS": "1.5850",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.09",
+  "thread_factor": "1.0000",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "7"
+ },
+ {
+  "id": "D7-s4-76",
+  "harness": "dev/audit/rounds/round13/D7/s4-twin/target_headroom.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "dup_zero_share_of_target",
+  "expected": null,
+  "got": "0.8035",
+  "rc": 0,
+  "seconds": 68.9,
+  "reproduced": "by-hand",
+  "other": {
+   "scored_metrics": "16",
+   "zeroed_metrics": "7",
+   "nonzero_metrics": "9",
+   "total_weight": "43.1841",
+   "zeroed_weight": "26.2563",
+   "zeroed_weight_share": "0.6080",
+   "target_30pct_all": "22.2214",
+   "max_dS_all_to_zero": "53.8974",
+   "nonzero_30pct_dS": "6.6174",
+   "nonzero_150pct_of_30pct_dS": "9.9262",
+   "floor_all_max_dS": "36.0419",
+   "floor_excl_coord_and_multi_max_dS": "18.8774",
+   "base_dup_share_of_target": "0.0000",
+   "dup_zero_dS": "17.8556",
+   "dup_zero_non_dup_needed_for_40pct_cap": "26.7834",
+   "dup_one_dS": "8.9278",
+   "dup_one_share_of_target": "0.4018",
+   "dup_one_non_dup_needed_for_40pct_cap": "13.3917",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.02",
+  "thread_factor": "1.0000",
+  "direction": "down",
+  "perturbed": "0.4018",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "0.0000"
+ },
+ {
+  "id": "D7-s4-77",
+  "harness": "dev/audit/rounds/round13/D7/s4-twin/genuine_literal_clones.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "total_copies",
+  "expected": null,
+  "got": "97",
+  "rc": 0,
+  "seconds": 6.3,
+  "reproduced": "by-hand",
+  "other": {
+   "total_classes": "36",
+   "genuine_classes": "20",
+   "genuine_copies": "55",
+   "non_spec_classes": "5",
+   "non_spec_copies": "13",
+   "distinct_or_idiom_classes": "11",
+   "distinct_or_idiom_copies": "29",
+   "defrost_dedup_total": "91",
+   "defrost_dedup_dS": "0.0911",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "1.00",
+  "thread_factor": "1.0000",
+  "direction": "down",
+  "perturbed": "91",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "29"
+ }
+]
