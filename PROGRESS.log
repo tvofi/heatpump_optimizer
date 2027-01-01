@@ -19,3 +19,4 @@
 1798844685 HB waits for done-drift
 1798844866 CKPT goldens byte-identical to the base; pins and gate running snapshot 3be70696a012
 1798844886 HB waits for done-pin
+1798844994 HB alive
