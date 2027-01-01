@@ -389,7 +389,7 @@ custom_components/heatpump_optimizer/thermal_learning.py#3d49ddcd2b	1503	no-clai
 custom_components/heatpump_optimizer/thermal_learning.py#fa2a951956	1469	no-claim	ledger.py	label, type string, key or format fragment	-	
 custom_components/heatpump_optimizer/thermal_learning.py#20ed46a86b	1474	no-claim	ledger.py	label, type string, key or format fragment	-	
 custom_components/heatpump_optimizer/thermal_learning.py#8ceb4c39ae	1578	no-claim	ledger.py	label, type string, key or format fragment	-	
-custom_components/heatpump_optimizer/thermal_model.py#0769175075	1184	claim	ledger.py anchor	custom_components/heatpump_optimizer/dhw_schedule.py:816 days.append(parse_windows(spec)) -- leaves out: enabled per-weekday overrides still restrict those days	true	
+custom_components/heatpump_optimizer/thermal_model.py#0769175075	1184	claim	ledger.py anchor	custom_components/heatpump_optimizer/dhw_schedule.py:816 days.append(parse_windows(spec))	false	the per-weekday windows still limit hot water, so it is not always available (known open D6-s11-11)
 custom_components/heatpump_optimizer/translations/nb.json#36b4ebadb3	0	claim	ledger.py label: key in production, figures and placeholders as en.json	key=config.step.user.title found=True same=True	true	
 custom_components/heatpump_optimizer/translations/nb.json#8fe629ec02	0	no-claim	ledger.py	instruction	-	
 custom_components/heatpump_optimizer/translations/nb.json#94ee2c8d93	0	claim	ledger.py anchor	custom_components/heatpump_optimizer/config_flow.py:2820 return await self.async_step_price_sensor()	true	

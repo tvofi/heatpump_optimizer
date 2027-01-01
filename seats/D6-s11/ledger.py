@@ -43,14 +43,14 @@ FALSE = {
  "Y380": ("light_reason_is_a_cheap_night", "the hour advised is the night hour where the pump's heat costs most"),
  "Y381": ("skip_reason_is_an_expensive_day", "the advice is given when the next day is cheaper than wood"),
 }
-KNOWN = {"Y195": "the day counts restart without a warning (probes.py unreadable_day_counts_warn)", "Y211": "only the unreadable half of the bucket restarts", "Y212": "an unreadable accumulator resets only itself or its partner",
+KNOWN = {"Y375": "the per-weekday windows still limit hot water, so it is not always available", "Y195": "the day counts restart without a warning (probes.py unreadable_day_counts_warn)", "Y211": "only the unreadable half of the bucket restarts", "Y212": "an unreadable accumulator resets only itself or its partner",
          "Y219": "the loader reads only position", "Y239": "no code saves or reads the end points"}
 #: helper verdicts overruled on a second reading or a run
 TRUE = {"958.1": "probes.py curve_creeps_over_six_tenths: largest fall in 7 days 0.600 K", "1724.2": "the zone groups' ratios are the same loss-ratio learner, per zone; no other learned value is reset",
         "1011.1": "the page is reached through 'Varmesystem og bygning'", "1266.0": "signature needs legionella > setpoint", "1592.0": "emitters.py heat_shares: the figure is the upper floor's share", "1266.2": "issue raised only for that pair"}
 #: partly settled by the helper, and the sentence holds as written; the note names the condition it leaves out
 HOLDS = set("48.1 183.3 183.4 213.3 214.2 220.0 247.0 294.1 471.0 472.4 585.1 605.1 605.2 678.1 680.0 732.0 788.0 805.0 819.3 820.1 820.2 822.1 824.1 834.1 864.4 865.6 993.1 1033.0 1053.0 "
-            "1221.0 1238.0 1242.0 1244.1 1262.0 1276.0 1276.1 1276.2 1346.0 1550.1 1557.0 1566.0 1586.0 1588.0 1719.3 1747.2 Y37 Y83 Y171 Y337 Y344 Y345 Y370 Y375 Y410".split())
+            "1221.0 1238.0 1242.0 1244.1 1262.0 1276.0 1276.1 1276.2 1346.0 1550.1 1557.0 1566.0 1586.0 1588.0 1719.3 1747.2 Y37 Y83 Y171 Y337 Y344 Y345 Y370 Y410".split())
 
 
 def num(s):
@@ -96,7 +96,7 @@ def main():
             name, truth = FALSE[sid]
             row = ("claim", f"probes.py {name}", "CONTRADICTED", "false", truth)
         elif sid in KNOWN:
-            row = ("claim", "ledger.py anchor", anchored(a) or "gone", "false", KNOWN[sid] + " (known open D6-s11-12)")
+            row = ("claim", "ledger.py anchor", (anchored(a) if a[2] != "-" else "read: " + a[4]) or "gone", "false", KNOWN[sid] + (" (known open D6-s11-11)" if sid == "Y375" else " (known open D6-s11-12)"))
         elif sid in TRUE:
             row = ("claim", "ledger.py overruled anchor", TRUE[sid], "true", "")
         elif a is None:  # a label: the key it names exists in production, and its figures and placeholders are the English label's
