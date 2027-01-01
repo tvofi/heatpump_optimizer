@@ -1,0 +1,146 @@
+ABSENT tests/case_select.py 135 n decorator_list
+ABSENT tests/cycle_lane.py 285 hass _tasks
+ABSENT tests/entities.py 42810 _cov budget_problems
+ABSENT tests/entities.py 43283 _mut LISTED
+ABSENT tests/entities.py 43327 _mut listed_sites
+ABSENT tests/entities.py 43377 _mut LISTED
+ABSENT tests/entities.py 43417 _mut inventory
+ABSENT tests/entities.py 43418 _mut unpinned_sites
+ABSENT tests/entities.py 43419 _mut completeness_problems
+ABSENT tests/entities.py 43420 _mut cap_problems
+ABSENT tests/entities.py 43476 _mut ratchet_refusal
+ABSENT tests/entities.py 43496 _mut added_unpinned
+ABSENT tests/entities.py 43574 _mut added_keys
+ABSENT tests/entities.py 43753 _mut ledger_form_problems
+ABSENT tests/entities.py 43938 _mut new_unpinned
+ABSENT tests/entities.py 43939 _mut pin_entry
+ABSENT tests/entities.py 43998 _mut pin_results
+ABSENT tests/entities.py 45390 _mut DEFAULT_SCRIPTS
+ABSENT tests/entities.py 45415 _mut DRIVER_EXCLUSIONS
+ABSENT tests/entities.py 45427 _mut drive_spec
+ABSENT tests/entities.py 45428 _mut ref_skip_reason
+ABSENT tests/entities.py 45429 _mut gate_ref
+ABSENT tests/entities.py 45452 _mut drivable
+ABSENT tests/entities.py 45484 _mut triage_key
+ABSENT tests/entities.py 45485 _mut triaged_equivalent
+ABSENT tests/entities.py 45486 _mut survivor_gaps
+ABSENT tests/entities.py 45487 _mut triage_problems
+ABSENT tests/entities.py 46455 _mut ScriptRun
+ABSENT tests/entities.py 46493 _mut baseline_refusal
+ABSENT tests/entities.py 46573 _mut failed_checks
+ABSENT tests/entities.py 46620 _mut drive_baselines
+ABSENT tests/entities.py 46621 _mut drive_pool
+ABSENT tests/entities.py 46795 _mut deferred_drivers
+ABSENT tests/entities.py 46817 _mut scope_deferred
+ABSENT tests/entities.py 46870 _mut deferred_dispositions
+ABSENT tests/entities.py 46896 _mut census_deferral_note
+ABSENT tests/entities.py 46914 _mut lazy_drivers
+ABSENT tests/entities.py 46957 _mut LazyBaselines
+ABSENT tests/entities.py 46994 _mut driver_order
+ABSENT tests/entities.py 47140 _mut driver_timeout
+ABSENT tests/entities.py 47179 _mut seed_pool_seconds
+ABSENT tests/entities.py 47180 _mut pool_seconds
+ABSENT tests/entities.py 47181 _mut write_pool_seconds
+ABSENT tests/entities.py 47182 _mut driver_timeout
+ABSENT tests/entities.py 47272 _mut baseline_refusal
+ABSENT tests/entities.py 47530 _mut budget_refusal
+ABSENT tests/entities.py 47635 _mut drain_survivors
+ABSENT tests/entities.py 47749 _mut partial_note
+ABSENT tests/entities.py 47790 _mut drive_pin_pool
+ABSENT tests/entities.py 48015 _mut budget_seconds
+ABSENT tests/entities.py 48279 _mut triaged_site
+ABSENT tests/entities.py 48298 _mut pin_reverification
+ABSENT tests/entities.py 48346 _mut sampled_pool
+ABSENT tests/entities.py 48391 _mut COSTLY_PIN_DRAWS
+ABSENT tests/entities.py 48445 _mut order_pool_drivers
+ABSENT tests/entities.py 48612 _mut invalidated_rows
+ABSENT tests/entities.py 48667 _mut changed_lines
+ABSENT tests/entities.py 48744 _mut null_for
+ABSENT tests/entities.py 48770 _mut null_edit
+ABSENT tests/entities.py 35012 _ds direct_pushes
+ABSENT tests/entities.py 47227 _mut recorded_seconds
+ABSENT tests/entities.py 48349 _mut TRIAGE_JUDGE
+ABSENT tests/entities.py 14525 _sw ha_state_writes
+ABSENT tests/entities.py 14532 _sw ha_state_writes
+ABSENT tests/entities.py 14534 _sw ha_state_writes
+ABSENT tests/entities.py 42688 _mut NON_VIOLATION_EXITS
+ABSENT tests/entities.py 43907 _mut base_unpinned
+ABSENT tests/entities.py 46723 _mut EXCLUSIVE
+ABSENT tests/entities.py 46742 _mut EXCLUSIVE
+ABSENT tests/entities.py 46743 _mut LEASED
+ABSENT tests/entities.py 46746 _mut EXCLUSIVE
+ABSENT tests/entities.py 46747 _mut LEASED
+ABSENT tests/entities.py 46905 _mut DEFER_WHY
+ABSENT tests/entities.py 46929 _mut recorded_seconds
+ABSENT tests/entities.py 46934 _mut REF_DRIVEN
+ABSENT tests/entities.py 46938 _mut REF_DRIVEN
+ABSENT tests/entities.py 54530 req full_url
+ABSENT tests/entities.py 14523 _sw ha_state_writes
+ABSENT tests/entities.py 17632 e _attr_icon
+ABSENT tests/entities.py 46710 _mut EXCLUSIVE
+ABSENT tests/entities.py 14623 _ent ha_state_writes
+ABSENT tests/entities.py 14614 _e ha_state_writes
+ABSENT tests/entities.py 14631 _ent ha_state_writes
+ABSENT tests/entities.py 35023 _ds direct_pushes
+ABSENT tests/entities.py 35025 _ds DIRECT_PUSHES
+ABSENT tests/entities.py 43671 n decorator_list
+TRUE tests/features.py 1259 'ok' occurrences 3
+ABSENT tests/features.py 33419 hass state_listeners
+ABSENT tests/features.py 42894 pv piecewise_cost
+ABSENT tests/features.py 33481 hass state_listeners
+ABSENT tests/features.py 54515 c _t3_escaped
+ABSENT tests/features.py 54508 c _t3_escaped
+ABSENT tests/features_actuation.py 3295 hass timers
+ABSENT tests/features_actuation.py 3278 hass timers
+ABSENT tests/features_actuation.py 7468 hass timers
+ABSENT tests/features_actuation.py 8001 hass shutdown_jobs
+ABSENT tests/features_actuation.py 8171 hass state_listeners
+ABSENT tests/features_actuation.py 7779 hass shutdown_jobs
+ABSENT tests/features_inputs.py 4835 hass state_listeners
+ABSENT tests/features_inputs.py 6244 hass state_listeners
+ABSENT tests/features_model.py 5193 _hy _pump_heat_costs
+ABSENT tests/features_surface.py 2078 hass state_listeners
+ABSENT tests/features_surface.py 2171 hass timers
+ABSENT tests/features_surface.py 2267 hass state_listeners
+ABSENT tests/features_surface.py 2097 hass timers
+ABSENT tests/features_surface.py 2197 hass timers
+ABSENT tests/features_surface.py 2331 hass timers
+TRUE tests/generality_matrix.py 1027 const.CONF_AWAY_ENABLED occurrences 3
+TRUE tests/generality_matrix.py 1045 const.CONF_PEAK_TARIFF_ENABLED occurrences 3
+TRUE tests/generality_matrix.py 1048 const.CONF_PV_ENABLED occurrences 3
+TRUE tests/guard_pins.py 14496 'zone_solver._comfort_band clamp' occurrences 0
+TRUE tests/guard_pins.py 16565 '_fold_aperture and track_comfort disabled guards' occurrences 0
+TRUE tests/guard_pins.py 16582 'async_learn_buffer no-op without valve' occurrences 0
+TRUE tests/guard_pins.py 16587 '_load_folds handles empty dict' occurrences 0
+ABSENT tests/guard_pins.py 10574 cf comfort_floor_series
+ABSENT tests/guard_pins.py 10579 dl _draw_table
+ABSENT tests/guard_pins.py 10589 topo kind_word
+ABSENT tests/guard_pins.py 10598 aw margin_to_floor
+ABSENT tests/guard_pins.py 10601 eh wood_tank_margin
+ABSENT tests/guard_pins.py 16374 vs wood_valve_position
+ABSENT tests/guard_pins.py 16374 vs _wood_valve_position
+ABSENT tests/ha_floor.py 99 enum StrEnum
+ABSENT tests/harness.py 1065 mine __func__
+ABSENT tests/harness_headers.py 963 ast TryStar
+ABSENT tests/mutation_table.py 182 node end_lineno
+ABSENT tests/mutation_table.py 4806 args pool_seconds
+ABSENT tests/mutation_table.py 3285 c co_lines
+ABSENT tests/nightly_ha.py 2741 err schema_errors
+ABSENT tests/setup_check.py 1363 vs wood_valve_position
+ABSENT tests/setup_check.py 1363 vs _wood_valve_position
+ABSENT tests/setup_outcomes.py 2344 node orelse
+ABSENT tests/setup_outcomes.py 1040 hass _tasks
+ABSENT tests/setup_outcomes.py 2358 node type_params
+ABSENT tests/stress.py 946 res njev
+ABSENT tests/structure.py 512 node decorator_list
+ABSENT tests/structure.py 3017 fn decorator_list
+ABSENT tests/structure.py 3023 fn decorator_list
+ABSENT tests/structure.py 3931 fn decorator_list
+ABSENT tests/structure.py 755 node orelse
+ABSENT tests/structure.py 758 node finalbody
+ABSENT tests/zone_rows.py 111 kind __forward_arg__
+{('tests/assistant.py', True): 9, ('tests/block_duty.py', True): 7, ('tests/boost_drift_replay.py', True): 2, ('tests/boost_duration.py', True): 5, ('tests/case_select.py', True): 7, ('tests/case_select.py', False): 1, ('tests/closure.py', True): 1, ('tests/comment_ratchet.py', True): 1, ('tests/config_flow_steps.py', True): 37, ('tests/cycle_lane.py', False): 1, ('tests/deployment_shape.py', True): 3, ('tests/doc_claims.py', True): 15, ('tests/entities.py', False): 84, ('tests/entities.py', True): 94, ('tests/features.py', True): 63, ('tests/features.py', 'True'): 1, ('tests/features.py', False): 5, ('tests/features_actuation.py', True): 3, ('tests/features_actuation.py', False): 6, ('tests/features_cycle.py', True): 3, ('tests/features_dhw.py', True): 1, ('tests/features_inputs.py', False): 2, ('tests/features_inputs.py', True): 1, ('tests/features_model.py', True): 14, ('tests/features_model.py', False): 1, ('tests/features_plan.py', True): 13, ('tests/features_surface.py', True): 11, ('tests/features_surface.py', False): 6, ('tests/finite_boundary.py', True): 18, ('tests/generality_matrix.py', True): 3, ('tests/generality_matrix.py', 'True'): 3, ('tests/golden.py', True): 5, ('tests/guard_pins.py', 'True'): 4, ('tests/guard_pins.py', True): 6, ('tests/guard_pins.py', False): 7, ('tests/ha_contract.py', True): 2, ('tests/ha_floor.py', False): 1, ('tests/harness.py', True): 6, ('tests/harness.py', False): 1, ('tests/harness_headers.py', False): 1, ('tests/harness_headers.py', True): 1, ('tests/mutation_table.py', False): 3, ('tests/mutation_table.py', True): 3, ('tests/nightly_ha.py', True): 7, ('tests/nightly_ha.py', False): 1, ('tests/plants.py', True): 6, ('tests/replay.py', True): 22, ('tests/setup_check.py', False): 2, ('tests/setup_outcomes.py', True): 4, ('tests/setup_outcomes.py', False): 3, ('tests/stress.py', True): 2, ('tests/stress.py', False): 1, ('tests/structure.py', True): 9, ('tests/structure.py', False): 6, ('tests/worker_deadlines.py', True): 1, ('tests/zone_rows.py', False): 1}
+RESULT absent_guards_guard_pins=7 guards
+RESULT bare_true_guard_pins=4 pins
+RESULT absent_guards_all_tests=133 guards
+RESULT control_present_guards=385 guards

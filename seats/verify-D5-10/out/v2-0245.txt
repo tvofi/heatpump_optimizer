@@ -1,0 +1,16 @@
+  empty module -> True checks['comfort_floor floor_series returns held, comfort, mold']
+  empty module -> True checks['dhw_learning draw table empty vs populated']
+  control entry_config -> raises AttributeError
+  empty module -> True checks['topology emitter_kind helpers']
+  empty module -> True checks['away margin helper returns None without floor']
+  empty module -> True checks['external_heat tank margin positive above hp_tank']
+  empty module -> True out['zone_solver._comfort_band clamp']
+  empty module -> True wood_valve_position
+RESULT pins_true_on_empty_module=7 of 7 pins
+  loads: space_flow_val 0 ef (control) 1 | module _lay 1 _two (control) 3
+RESULT unread_case_inputs=2 cases
+   .claude/workflows/web-fix-wave.js ['GH_MERGE', 'GH_READ', 'GH_WRITE'] broken sentences 2
+   .claude/workflows/web-fragments.md ['GH_MERGE', 'GH_READ', 'GH_WRITE'] broken sentences 2
+   .claude/workflows/web-stamp.js ['GH_MERGE', 'GH_READ', 'GH_WRITE'] broken sentences 2
+   .claude/workflows/web-triage.js ['GH_MERGE', 'GH_READ', 'GH_WRITE'] broken sentences 2
+RESULT broken_grant_sentences=8 sentences

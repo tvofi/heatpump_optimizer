@@ -12,3 +12,9 @@
 RESULT live_rosters=5 files
 RESULT default_run_names=0 files
 RESULT unlinted_errors=4 errors
+   ran default in 227 s
+RESULT named_after=5 files
+RESULT unlinted_errors_after=0 errors
+RESULT load1=2.93
+RESULT thread_factor=1.0
+RESULT swapins=0

@@ -1,0 +1,3 @@
+[(7632, 'the ceiling law is skipped only where it refuses nothing, sc')]
+RESULT dropped_checks=1 of 973 checks
+RESULT dropped_after_move=0 of 973 checks

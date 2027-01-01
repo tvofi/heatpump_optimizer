@@ -1,0 +1,8 @@
+4
+RESULT dead_checks=1 calls
+RESULT dead_checks_after_dedent=0 calls
+RESULT revived_runs=6 checks
+RESULT revived_failures=4 checks
+RESULT thread_factor=1.047
+RESULT load1=1.48
+RESULT swapins=0
