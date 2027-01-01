@@ -65,3 +65,4 @@
 1798777730 HB waits for done-pin
 1798778002 HB waits for done-pin
 1798778343 CKPT review B1 B2 taken up: causal memory, hold while barred snapshot 2b7ff29e32ba
+1798779255 CKPT B1 cleared: evidence rule plus hold; tests being rewritten snapshot 76552c38a5db
