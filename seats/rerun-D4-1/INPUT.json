@@ -51,11 +51,11 @@
   "class_guess": "P9",
   "report_dir": "dev/audit/rounds/round13/D4/s1",
   "judge_batch": {
-   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1/slot_cuts.mjs",
-   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1/slot_cuts.mjs --perturb",
+   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1/slot_cuts.mjs",
+   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1/slot_cuts.mjs --perturb",
    "metric": "cut_rows",
    "tolerance": "exact",
-   "null": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1/slot_cuts.mjs"
+   "null": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1/slot_cuts.mjs"
   }
  },
  {
@@ -110,8 +110,8 @@
   "class_guess": "new",
   "report_dir": "dev/audit/rounds/round13/D4/s1",
   "judge_batch": {
-   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PLANDATA=/tmp/rerun-d4/plandata.json python3 $HOME/rerun-D4-1/sum.py node dev/audit/rounds/round13/D4/s1/copy.mjs",
-   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PLANDATA=/tmp/rerun-d4/plandata.json python3 $HOME/rerun-D4-1/sum.py node dev/audit/rounds/round13/D4/s1/copy.mjs --perturb tile",
+   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PLANDATA=$PLANDIR/plandata.json python3 $HOME/rerun-D4-1/sum.py node dev/audit/rounds/round13/D4/s1/copy.mjs",
+   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PLANDATA=$PLANDIR/plandata.json python3 $HOME/rerun-D4-1/sum.py node dev/audit/rounds/round13/D4/s1/copy.mjs --perturb tile",
    "metric": "dot_decimals",
    "tolerance": "exact"
   }
@@ -159,11 +159,11 @@
   "class_guess": "N-instrument-locator",
   "report_dir": "dev/audit/rounds/round13/D4/s1",
   "judge_batch": {
-   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1/drift_reach.mjs",
-   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1/drift_reach.mjs --unfold",
+   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1/drift_reach.mjs",
+   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1/drift_reach.mjs --unfold",
    "metric": "picker_open_filtered.setup-picker",
    "tolerance": "exact",
-   "null": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1/drift_reach.mjs"
+   "null": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1/drift_reach.mjs"
   }
  },
  {
@@ -204,8 +204,8 @@
   "class_guess": "N-copy-style",
   "report_dir": "dev/audit/rounds/round13/D4/s1",
   "judge_batch": {
-   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1/copy.mjs",
-   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1/copy.mjs --perturb covers",
+   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1/copy.mjs",
+   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1/copy.mjs --perturb covers",
    "metric": "de_lowered",
    "tolerance": "exact"
   }
@@ -258,11 +258,11 @@
   "class_guess": "P9",
   "report_dir": "dev/audit/rounds/round13/D4/s1-twin",
   "judge_batch": {
-   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1-twin/advisor_unpriced_overflow.mjs",
-   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1-twin/advisor_unpriced_overflow.mjs --perturb",
+   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1-twin/advisor_unpriced_overflow.mjs",
+   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1-twin/advisor_unpriced_overflow.mjs --perturb",
    "metric": "max_btn_overflow_px",
    "tolerance": "±1",
-   "null": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1-twin/advisor_unpriced_overflow.mjs"
+   "null": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1-twin/advisor_unpriced_overflow.mjs"
   }
  },
  {
@@ -312,11 +312,11 @@
   "class_guess": "P9",
   "report_dir": "dev/audit/rounds/round13/D4/s1-twin",
   "judge_batch": {
-   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1-twin/html_target_floor_gaps.mjs",
-   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1-twin/html_target_floor_gaps.mjs --perturb",
+   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1-twin/html_target_floor_gaps.mjs",
+   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1-twin/html_target_floor_gaps.mjs --perturb",
    "metric": "violations_fine",
    "tolerance": "exact",
-   "null": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1-twin/html_target_floor_gaps.mjs"
+   "null": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1-twin/html_target_floor_gaps.mjs"
   }
  },
  {
@@ -366,11 +366,11 @@
   "class_guess": "P9",
   "report_dir": "dev/audit/rounds/round13/D4/s1-twin",
   "judge_batch": {
-   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1-twin/savings_table_overflow.mjs",
-   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1-twin/savings_table_overflow.mjs --perturb",
+   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1-twin/savings_table_overflow.mjs",
+   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1-twin/savings_table_overflow.mjs --perturb",
    "metric": "total_whole_body_scroll_cells",
    "tolerance": "exact",
-   "null": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1-twin/savings_table_overflow.mjs"
+   "null": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1-twin/savings_table_overflow.mjs"
   }
  },
  {
@@ -420,11 +420,11 @@
   "class_guess": "P9",
   "report_dir": "dev/audit/rounds/round13/D4/s1-twin",
   "judge_batch": {
-   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1-twin/wi_field_overflow.mjs",
-   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1-twin/wi_field_overflow.mjs --perturb",
+   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1-twin/wi_field_overflow.mjs",
+   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1-twin/wi_field_overflow.mjs --perturb",
    "metric": "max_overflow_px",
    "tolerance": "±1",
-   "null": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1-twin/wi_field_overflow.mjs"
+   "null": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1-twin/wi_field_overflow.mjs"
   }
  },
  {
@@ -474,11 +474,11 @@
   "class_guess": "P9",
   "report_dir": "dev/audit/rounds/round13/D4/s1-twin",
   "judge_batch": {
-   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1-twin/chart_secondary_line_contrast.mjs",
-   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1-twin/chart_secondary_line_contrast.mjs --perturb",
+   "run": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1-twin/chart_secondary_line_contrast.mjs",
+   "perturb": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1-twin/chart_secondary_line_contrast.mjs --perturb",
    "metric": "below_3_count",
    "tolerance": "exact",
-   "null": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/s1-twin/chart_secondary_line_contrast.mjs"
+   "null": "env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/s1-twin/chart_secondary_line_contrast.mjs"
   }
  }
 ]

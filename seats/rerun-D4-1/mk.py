@@ -1,8 +1,8 @@
 import json,os
 h=os.environ["HOME"]
 f=json.load(open(h+"/FINDINGS.json"))
-E="env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=/tmp/rerun-d4/plandata.json node dev/audit/rounds/round13/D4/"
-S="env NODE_PATH=/usr/local/lib/node_modules_global HPO_PLANDATA=/tmp/rerun-d4/plandata.json python3 $HOME/rerun-D4-1/sum.py node dev/audit/rounds/round13/D4/s1/copy.mjs"
+E="env NODE_PATH=/usr/local/lib/node_modules_global HPO_PY=$HOME/venv-ci/bin/python3 PYTHON=$HOME/venv-ci/bin/python3 HPO_PLANDATA=$PLANDIR/plandata.json node dev/audit/rounds/round13/D4/"
+S="env NODE_PATH=/usr/local/lib/node_modules_global HPO_PLANDATA=$PLANDIR/plandata.json python3 $HOME/rerun-D4-1/sum.py node dev/audit/rounds/round13/D4/s1/copy.mjs"
 def jb(run,pert,metric,tol,null=None):
     d={"run":run,"perturb":pert,"metric":metric,"tolerance":tol}
     if null: d["null"]=null

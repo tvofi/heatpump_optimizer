@@ -1,0 +1,213 @@
+=== dev/audit/rounds/round13/D4/s1/slot_cuts.mjs
+RESULT rows_da=31 count
+RESULT cut_da=20 count
+RESULT name_cut_da=5 count
+  Udetempera… / ikke konfigu… | Solcelleprod… / ikke konfigu… | Varmepumpensafbryder / ikke konfigu… | Energimåler / ikke konfigure… | Husetssamlede effekt / ikke konfigu…
+RESULT rows_de=31 count
+RESULT cut_de=22 count
+RESULT name_cut_de=9 count
+  Sonneneinstrahl… / 120 W/m² | Außentempe… / nicht konfig… | PV-Erzeugung / nicht konfig… | Wärmepump… / nicht konfig… | Leistungsme… / nicht konfig…
+RESULT rows_en=31 count
+RESULT cut_en=0 count
+RESULT name_cut_en=0 count
+RESULT rows_fi=31 count
+RESULT cut_fi=0 count
+RESULT name_cut_fi=0 count
+RESULT rows_nb=31 count
+RESULT cut_nb=18 count
+RESULT name_cut_nb=4 count
+  Utetemperatur / ikke konfigu… | Solcelleprod… / ikke konfigu… | Varmepumpensbryter / ikke konfigu… | Husets totaleeffekt / ikke konfigu… | Tilkoblingss… / ikke konfigu…
+RESULT rows_sv=31 count
+RESULT cut_sv=20 count
+RESULT name_cut_sv=5 count
+  Utetemperatur / inte konfigu… | Solcellsprod… / inte konfigu… | Värmepumpensbrytare / inte konfigu… | Effektmätare / inte konfigur… | Energimätare / inte konfigur…
+RESULT rows=186 count
+RESULT cut_rows=80 count
+RESULT thread_factor=1 ratio
+RESULT load1=0.33 load
+RESULT swapins=0 count
+=== dev/audit/rounds/round13/D4/s1/drift_reach.mjs
+RESULT picker_open_filtered.setup-picker=0 count
+RESULT picker_open_filtered.sp-filter=0 count
+RESULT picker_open_filtered.setup-fold-hit=3 count
+RESULT shared_steps_hover.tooltip=2 count
+RESULT tooltip_hover.tooltip=2 count
+RESULT layout_editing_dragged.layout-save=1 count
+RESULT picker_edit_seen=0 count
+RESULT thread_factor=1 ratio
+RESULT load1=0 load
+RESULT swapins=0 count
+=== dev/audit/rounds/round13/D4/s1/drift_reach.mjs --unfold
+RESULT picker_open_filtered.setup-picker=1 count
+RESULT picker_open_filtered.sp-filter=1 count
+RESULT picker_open_filtered.setup-fold-hit=3 count
+RESULT shared_steps_hover.tooltip=2 count
+RESULT tooltip_hover.tooltip=2 count
+RESULT layout_editing_dragged.layout-save=1 count
+RESULT picker_edit_seen=1 count
+RESULT thread_factor=1 ratio
+RESULT load1=0 load
+RESULT swapins=0 count
+=== dev/audit/rounds/round13/D4/s1/copy.mjs
+RESULT dot_decimals_da=223 count
+RESULT states_with_dot_decimals_da=37 count
+RESULT dot_decimals_de=223 count
+RESULT states_with_dot_decimals_de=37 count
+  e.g. 0.95 | 41.6 | 31.46 | 0.5 | 1.5 | 12.34 SEK (8 %) | 0.00 SEK | gleich wie der gespeicherte Plan (33.01 → 33.01 SEK, geschätzt) | 21.0 °C | 45.0 °C | +0.50 SEK | teurer als der gespeicherte Plan (33.01 → 33.51 SEK, geschätzt)
+RESULT dot_decimals_fi=223 count
+RESULT states_with_dot_decimals_fi=37 count
+RESULT dot_decimals_nb=223 count
+RESULT states_with_dot_decimals_nb=37 count
+RESULT dot_decimals_sv=223 count
+RESULT states_with_dot_decimals_sv=37 count
+RESULT dot_decimals_en=0 count
+RESULT states_with_dot_decimals_en=0 count
+RESULT ampm_24=313 count
+RESULT states_with_ampm_24=35 count
+  e.g. 06:00 AM | 10:00 AM | 12:00 PM | 02:00 PM | 04:00 PM | 06:00 PM | 08:00 PM | 10:00 PM
+RESULT ampm_12=313 count
+RESULT states_with_ampm_12=35 count
+RESULT de_lowered=5 count
+  Umfasst spot-energie, netzentgelt energie, leistungspreis. Der Einsparungswert vergleicht nur den Spotpreis und das Netzentgelt pro kWh. Vom Solarüberschuss ged
+RESULT threw=0 count
+RESULT thread_factor=1 ratio
+RESULT load1=3.12 load
+RESULT swapins=0 count
+=== dev/audit/rounds/round13/D4/s1/copy.mjs --perturb clock
+RESULT dot_decimals_da=223 count
+RESULT states_with_dot_decimals_da=37 count
+RESULT dot_decimals_de=223 count
+RESULT states_with_dot_decimals_de=37 count
+  e.g. 0.95 | 41.6 | 31.46 | 0.5 | 1.5 | 12.34 SEK (8 %) | 0.00 SEK | gleich wie der gespeicherte Plan (33.01 → 33.01 SEK, geschätzt) | 21.0 °C | 45.0 °C | +0.50 SEK | teurer als der gespeicherte Plan (33.01 → 33.51 SEK, geschätzt)
+RESULT dot_decimals_fi=223 count
+RESULT states_with_dot_decimals_fi=37 count
+RESULT dot_decimals_nb=223 count
+RESULT states_with_dot_decimals_nb=37 count
+RESULT dot_decimals_sv=223 count
+RESULT states_with_dot_decimals_sv=37 count
+RESULT dot_decimals_en=0 count
+RESULT states_with_dot_decimals_en=0 count
+RESULT ampm_24=0 count
+RESULT states_with_ampm_24=0 count
+  e.g. 
+RESULT ampm_12=0 count
+RESULT states_with_ampm_12=0 count
+RESULT de_lowered=5 count
+  Umfasst spot-energie, netzentgelt energie, leistungspreis. Der Einsparungswert vergleicht nur den Spotpreis und das Netzentgelt pro kWh. Vom Solarüberschuss ged
+RESULT threw=0 count
+RESULT thread_factor=1 ratio
+RESULT load1=4.06 load
+RESULT swapins=0 count
+=== dev/audit/rounds/round13/D4/s1-twin/advisor_unpriced_overflow.mjs
+  375x812 da: first=0px (12px) second_btn=613.2px second_dlg=582.2px (14px)
+  375x812 de: first=0px (12px) second_btn=765.8px second_dlg=734.8px (14px)
+  375x812 en: first=0px (12px) second_btn=579.1px second_dlg=548.1px (14px)
+  375x812 fi: first=0px (12px) second_btn=488.6px second_dlg=457.6px (14px)
+  375x812 nb: first=0px (12px) second_btn=617.7px second_dlg=586.7px (14px)
+  375x812 sv: first=0px (12px) second_btn=619.7px second_dlg=588.7px (14px)
+  768x1024 da: first=0px (12px) second_btn=243.9px second_dlg=208.9px (14px)
+  768x1024 de: first=0px (12px) second_btn=396.5px second_dlg=361.5px (14px)
+  768x1024 en: first=0px (12px) second_btn=209.9px second_dlg=174.9px (14px)
+  768x1024 fi: first=0px (12px) second_btn=119.4px second_dlg=84.4px (14px)
+  768x1024 nb: first=0px (12px) second_btn=248.4px second_dlg=213.4px (14px)
+  768x1024 sv: first=0px (12px) second_btn=250.4px second_dlg=215.4px (14px)
+  1280x800 da: first=0px (12px) second_btn=0px second_dlg=0px (14px)
+  1280x800 de: first=0px (12px) second_btn=0px second_dlg=0px (14px)
+  1280x800 en: first=0px (12px) second_btn=0px second_dlg=0px (14px)
+  1280x800 fi: first=0px (12px) second_btn=0px second_dlg=0px (14px)
+  1280x800 nb: first=0px (12px) second_btn=0px second_dlg=0px (14px)
+  1280x800 sv: first=0px (12px) second_btn=0px second_dlg=0px (14px)
+RESULT perturbed=0 flag
+RESULT max_btn_overflow_px=765.8 px
+RESULT max_dlg_overflow_px=734.8 px
+RESULT non_admin_en_375_overflow_px=579.1 px
+RESULT rows_overflowing=12 count
+RESULT null_control_first_row_overflow_px=0 px
+RESULT thread_factor=1.0 ratio
+RESULT load1=3.89 load
+RESULT swapins=0 count
+=== dev/audit/rounds/round13/D4/s1-twin/html_target_floor_gaps.mjs
+  coarse=false target .savings-scenario-chip: 105.8x23 px
+  coarse=false target .wi-wood-start: 211.3x21.3 px
+  coarse=false target .wi-wood-end: 211.3x21.3 px
+  coarse=false target .wi-wood-liters: 185x21 px
+  coarse=false control .wi-remove-wood: 35.3x35 px
+  coarse=false control .wi-quiet-frac: 129x24 px
+  coarse=true target .savings-scenario-chip: 105.8x23 px
+  coarse=true target .wi-wood-start: 211.3x21.3 px
+  coarse=true target .wi-wood-end: 211.3x21.3 px
+  coarse=true target .wi-wood-liters: 185x21 px
+  coarse=true control .wi-remove-wood: 44x44 px
+  coarse=true control .wi-quiet-frac: 129x44 px
+RESULT perturbed=0 flag
+RESULT violations_fine=4 count
+RESULT violations_coarse=4 count
+RESULT min_height_px=21 px
+RESULT null_control_violations=0 count
+RESULT thread_factor=1.0 ratio
+RESULT load1=3.89 load
+RESULT swapins=0 count
+=== dev/audit/rounds/round13/D4/s1-twin/savings_table_overflow.mjs
+  375 savings scen=false da: bodyOver=19px tblOver=19.3px recOver=0px
+  375 savings scen=false de: bodyOver=51px tblOver=51.3px recOver=0px
+  375 savings scen=false en: bodyOver=0px tblOver=0px recOver=0px
+  375 savings scen=false fi: bodyOver=69px tblOver=68.7px recOver=0px
+  375 savings scen=false nb: bodyOver=31px tblOver=30.5px recOver=0px
+  375 savings scen=false sv: bodyOver=12px tblOver=11.8px recOver=0px
+  375 savings scen=true da: bodyOver=170px tblOver=169.9px recOver=0px
+  375 savings scen=true de: bodyOver=144px tblOver=144.1px recOver=0px
+  375 savings scen=true en: bodyOver=73px tblOver=72.7px recOver=0px
+  375 savings scen=true fi: bodyOver=197px tblOver=197px recOver=0px
+  375 savings scen=true nb: bodyOver=181px tblOver=181.3px recOver=0px
+  375 savings scen=true sv: bodyOver=156px tblOver=156.2px recOver=0px
+  375 asst-table da: bodyOver=133px tblOver=128.8px
+  375 asst-table de: bodyOver=139px tblOver=134.7px
+  375 asst-table en: bodyOver=105px tblOver=101px
+  375 asst-table fi: bodyOver=109px tblOver=104.7px
+  375 asst-table nb: bodyOver=129px tblOver=124.5px
+  375 asst-table sv: bodyOver=133px tblOver=128.5px
+RESULT perturbed=0 flag
+RESULT savings_whole_body_scroll_cells=11 count
+RESULT asst_whole_body_scroll_cells=6 count
+RESULT total_whole_body_scroll_cells=17 count
+RESULT max_table_overflow_px=197 px
+RESULT null_control_receipt_375=0 count
+RESULT null_control_1280=0 count
+RESULT thread_factor=1.0 ratio
+RESULT load1=3.66 load
+RESULT swapins=0 count
+=== dev/audit/rounds/round13/D4/s1-twin/wi_field_overflow.mjs
+  375 da: bodyOver=83px fieldOver=82.9px label="Minimum for varmt brugsvand 45.0 °C"
+  375 de: bodyOver=36px fieldOver=36.2px label="Warmwasser-Minimum 45.0 °C"
+  375 en: bodyOver=22px fieldOver=22.4px label="Comfort temperature 21.0 °C"
+  375 fi: bodyOver=100px fieldOver=100.4px label="Käyttöveden vähimmäislämpötila 45.0 °C"
+  375 nb: bodyOver=18px fieldOver=18.5px label="Minimum varmtvann 45.0 °C"
+  375 sv: bodyOver=9px fieldOver=8.8px label="Komforttemperatur 21.0 °C"
+RESULT perturbed=0 flag
+RESULT langs_overflowing=6 count
+RESULT max_overflow_px=100.4 px
+RESULT null_control_1280=0 count
+RESULT thread_factor=1.0 ratio
+RESULT load1=3.61 load
+RESULT swapins=0 count
+=== dev/audit/rounds/round13/D4/s1-twin/chart_secondary_line_contrast.mjs
+  light dhw_temp dash=false so=1 ratio=4.69:1
+  light dhw_temp dash=true so=0.7 ratio=2.87:1
+  light dhw_temp dash=true so=0.7 ratio=2.87:1
+  light house_temp dash=false so=1 ratio=4.95:1
+  light house_temp dash=true so=0.7 ratio=2.99:1
+  light house_temp dash=true so=0.7 ratio=2.99:1
+  dark dhw_temp dash=false so=1 ratio=4.32:1
+  dark dhw_temp dash=true so=0.7 ratio=2.74:1
+  dark dhw_temp dash=true so=0.7 ratio=2.74:1
+  dark house_temp dash=false so=1 ratio=4.79:1
+  dark house_temp dash=true so=0.7 ratio=2.99:1
+  dark house_temp dash=true so=0.7 ratio=2.99:1
+RESULT perturbed=0 flag
+RESULT secondary_lines_measured=8 count
+RESULT below_3_count=8 count
+RESULT min_ratio=2.74 ratio
+RESULT null_control_primary_below_3=0 count
+RESULT thread_factor=1.0 ratio
+RESULT load1=3.61 load
+RESULT swapins=0 count
