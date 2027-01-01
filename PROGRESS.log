@@ -1,3 +1,4 @@
 1798774564 INIT r13-verify-D5-7
 1798774727 HB load 1.97
 1798774727 HB alive
+1798775030 HB load 1.26; num_coil running 0m lines=1061 last=Invalid DHW window configuration 0.25 (Invalid window '0.25' (expected HH:MM-HH:; num_slab running 0m lines=1059 last=Invalid DHW window configuration 0.25 (Invalid window '0.25' (expected HH:MM-HH:
