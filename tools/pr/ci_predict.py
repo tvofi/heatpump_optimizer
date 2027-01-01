@@ -1641,7 +1641,7 @@ def eval_class_ratchet(root: Path, changed: set[str], runner=None) -> dict:
                             f"the seam regex and the count disagree")
             summary.append(f"MISMATCH {cid}: {n_seams} seam line(s) for {key}={got}")
         elif got < rec:
-            drops.append(f"{cid}: {key}={got} below recorded {rec}: re-record count={got} in {CLASS_RATCHET_CONFIG}")
+            drops.append(f"{cid}: {key}={got} below recorded {rec}: set count={got} in {CLASS_RATCHET_CONFIG}")
             summary.append(f"DROP {cid}: {key}={got} below recorded {rec} (-{rec - got}; re-record count={got})")
         else:
             summary.append(f"ok {cid}: {key}={got} (recorded {rec})")
@@ -1650,12 +1650,11 @@ def eval_class_ratchet(root: Path, changed: set[str], runner=None) -> dict:
 
 def class_ratchet_preds(root: Path, changed: set[str], notes: list | None = None,
                         runner=None) -> list[tuple[str, str]]:
-    """Diff-scoped class_ratchet arm: refuse rises/silent enumerators, note drops and unmeasured classes."""
+    """Diff-scoped class_ratchet arm: refuse a count off its record, above or below, and a silent enumerator; note unmeasured classes."""
     res = eval_class_ratchet(root, changed, runner=runner)
     if notes is not None:
-        notes += [f"CLASS RATCHET DROP {d}" for d in res["drops"]]
         notes += [f"CLASS RATCHET UNAVAILABLE {u}" for u in res["unavailable"]]
-    return [("fast", f"CLASS RATCHET {r}") for r in res["refusals"]]
+    return [("fast", f"CLASS RATCHET {r}") for r in [*res["refusals"], *(f"DROP {d}" for d in res["drops"])]]
 
 
 # The arms, in the order they run. `--only` selects one where a caller needs a
@@ -2588,7 +2587,7 @@ def class_ratchet_self_test(root: Path) -> int:
            any("tests/class_ratchet.py" in ln for ln in repairs(r, p3, set()))
            and not any("tests/class_ratchet.py" in ln for ln in repairs(r, [], set())))
 
-        # Drop control: recorded count 1 while tree reads 0 -> advisory note, rc=0.
+        # Drop control: recorded count 1 while tree reads 0 -> refused, as tests/class_ratchet.py refuses it.
         g("checkout", "-q", "-B", "drop", base)
         drop_cfg = {"classes": {**fixture_cfg["classes"],
                                 "N-dropped-refresh": {**fixture_cfg["classes"]["N-dropped-refresh"], "count": 1}}}
@@ -2597,8 +2596,8 @@ def class_ratchet_self_test(root: Path) -> int:
         g("commit", "-qam", "drop")
         n4: list[str] = []
         rc4, p4, _ = predict(r, base, only="class-ratchet", notes=n4)
-        ck("drop control emits advisory note and keeps rc=0",
-           rc4 == 0 and p4 == [] and any("CLASS RATCHET DROP N-dropped-refresh: open=0 below recorded 1" in x for x in n4),
+        ck("a count below its record is a predicted red",
+           rc4 == 1 and any("CLASS RATCHET DROP N-dropped-refresh: open=0 below recorded 1" in line for _j, line in p4),
            str((rc4, p4, n4)))
 
         # Pure deletion of a production file must still trigger selection in predict()
