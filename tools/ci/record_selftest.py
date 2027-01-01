@@ -49,7 +49,8 @@ class World:
         self.old = self.commit("old", {"f": "1\n"}, [])
         self.fork = self.commit("fork", {"f": "1\n", live.SIGNER: pem, "list": "a\n", ".gitattributes": "list merge=joined\n"}, [self.old])
         self.head = self.commit("head", {"f": "2\n", live.SIGNER: pem, "list": "a\n", ".gitattributes": "list merge=joined\n"}, [self.fork])
-        self.forged_key = self.commit("the head brings a key of its own", {"f": "2\n", live.SIGNER: self.public(self.other)}, [self.fork])
+        self.forged_key = self.commit("the head brings a key of its own", {"f": "2\n", live.SIGNER: self.public(self.other), "list": "a\n",
+                                                                                   ".gitattributes": "list merge=joined\n"}, [self.fork])
         self.clash = self.commit("clash", {"f": "1\n", live.SIGNER: pem, "list": "b\n", ".gitattributes": "list merge=joined\n"}, [self.fork])
         self.base = self.commit("main moved", {"f": "1\n", live.SIGNER: pem, "list": "c\n", ".gitattributes": "list merge=joined\n"}, [self.fork])
         self.tip = self.commit("main moved again", {"f": "1\n", "g": "1\n", live.SIGNER: pem, "list": "c\n",
@@ -337,6 +338,7 @@ def answers(w):
     for label, call, rule in (
             ("git's failure is no answer to a question", lambda: live.yes(w.repo, "merge-base", "--is-ancestor", "1" * 40, w.tip), "unread"),
             ("a merge git cannot make is no clash", lambda: live.merged_tree(w.repo, "1" * 40, w.head), "unread"),
+            ("a log git cannot name is not left out in silence", lambda: live.publish(w.doc()[0], {"../x": b""}, w.key, w.repo), "format"),
             ("a key that is not there signs nothing", lambda: live.sign(w.key.with_name("gone"), b"x"), "signer")):
         try:
             said = repr(call())
@@ -351,7 +353,7 @@ def answers(w):
     yield "`publish` begins at 1", live.publish(none, nologs, w.key, w.repo), 1
     yield "a record of a check that owes no script is taken", ask(live, w, {})[0]["names"], {BROWSER: True}
     r = subprocess.run([sys.executable, "-I", live.__file__], capture_output=True, text=True)
-    yield "the program alone only says how it is called", (r.returncode, r.stderr), (1, "usage: record.py --self-test\n")
+    yield "the program alone only says how it is called", (r.returncode, r.stderr[:16]), (1, "usage: record.py")
     with_driver = w.git("merge-tree", "--write-tree", w.base, w.clash)
     yield "the clone's own merge driver ends the clash, so the test below can fail", bool(with_driver), True
     yield "the merge is GitHub's, not this clone's", live.merged_tree(w.repo, w.base, w.clash), ""

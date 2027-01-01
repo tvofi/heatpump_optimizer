@@ -343,11 +343,12 @@ def publish(doc: dict, logs: "dict[str, bytes]", key: Path, repo: Path) -> int:
         env = {**os.environ, "GIT_INDEX_FILE": str(Path(d, "index"))}
         lines = b"".join(b"100644 %s\t%s\0" % (git(repo, "hash-object", "-w", "--stdin", data=data).strip(), path.encode())
                          for path, data in tree.items())
-        if run(["git", "-C", str(repo), "update-index", "-z", "--index-info"], lines, env).returncode:
-            raise Refused("unread: the record's tree could not be written")
+        run(["git", "-C", str(repo), "update-index", "-z", "--index-info"], lines, env)
         written = run(["git", "-C", str(repo), "write-tree"], env=env).stdout.decode().strip()
     ref = place(doc["pr"], doc["head"], n)
     commit = git(repo, "commit-tree", written, "-m", ref).decode().strip()
+    if entry(repo, commit) != Entry(raw, tree["RECORD.sig"], logs):     # git passes over a name it cannot hold, and ends well
+        raise Refused("format: a log's name is none git can hold")
     if why := leak(repo, commit, ref):
         raise Refused(f"privacy: {why}")
     git(repo, "push", "-q", f"--force-with-lease=refs/heads/{ref}:", "origin", f"{commit}:refs/heads/{ref}")
