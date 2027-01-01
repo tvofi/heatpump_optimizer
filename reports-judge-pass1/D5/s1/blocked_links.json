@@ -1,0 +1,22 @@
+[
+ "README.md:7 https://img.shields.io/badge/HACS-custom-026aa8.svg -- obstacle: tried with curl through the session proxy: CONNECT refused with 403, the environment's network policy does not allow the host",
+ "README.md:7 https://hacs.xyz -- obstacle: tried with curl through the session proxy: CONNECT refused with 403, the environment's network policy does not allow the host",
+ "README.md:8 https://img.shields.io/badge/Home%20Assistant-2025.6.0%2B-026aa8.svg -- obstacle: tried with curl through the session proxy: CONNECT refused with 403, the environment's network policy does not allow the host",
+ "README.md:9 https://img.shields.io/badge/Python-3.13%2B-026aa8.svg -- obstacle: tried with curl through the session proxy: CONNECT refused with 403, the environment's network policy does not allow the host",
+ "README.md:9 https://www.python.org -- obstacle: tried with curl through the session proxy: CONNECT refused with 403, the environment's network policy does not allow the host",
+ "README.md:10 https://img.shields.io/badge/License-MIT-d2601f.svg -- obstacle: tried with curl through the session proxy: CONNECT refused with 403, the environment's network policy does not allow the host",
+ "README.md:14 https://buymeacoffee.com/rpgshcwb2tp -- obstacle: tried with curl through the session proxy: CONNECT refused with 403, the environment's network policy does not allow the host",
+ "README.md:36 https://github.com/strutsfarm/heatpump_optimizer -- obstacle: tried with curl through the session proxy: github.com answers 403, the repository is outside this session's scope",
+ "README.md:37 https://github.com/strutsfarm/ecl110 -- obstacle: tried with curl through the session proxy: github.com answers 403, the repository is outside this session's scope",
+ "README.md:75 https://github.com/tvofi/ha-nuclear-whatif -- obstacle: tried with curl through the session proxy: github.com answers 403, the repository is outside this session's scope",
+ "README.md:187 https://developer.tibber.com -- obstacle: tried with curl through the session proxy: CONNECT refused with 403, the environment's network policy does not allow the host",
+ "README.md:318 https://my.home-assistant.io/badges/hacs_repository.svg -- obstacle: tried with curl through the session proxy: CONNECT refused with 403, the environment's network policy does not allow the host",
+ "README.md:318 https://my.home-assistant.io/redirect/hacs_repository/?owner=tvofi&repository=heatpump_optimizer&category=integration -- obstacle: tried with curl through the session proxy: CONNECT refused with 403, the environment's network policy does not allow the host",
+ "README.md:375 https://developer.tibber.com -- obstacle: tried with curl through the session proxy: CONNECT refused with 403, the environment's network policy does not allow the host",
+ "README.md:743 https://github.com/tvofi/esphome-heating-monitor -- obstacle: tried with curl through the session proxy: github.com answers 403, the repository is outside this session's scope",
+ "README.md:1198 https://github.com/strutsfarm/heatpump_optimizer -- obstacle: tried with curl through the session proxy: github.com answers 403, the repository is outside this session's scope",
+ "docs/configuration.md:695 https://github.com/tvofi/tuya_heat_pump -- obstacle: tried with curl through the session proxy: github.com answers 403, the repository is outside this session's scope",
+ "docs/configuration.md:701 https://github.com/tvofi/esphome-heating-monitor -- obstacle: tried with curl through the session proxy: github.com answers 403, the repository is outside this session's scope",
+ "docs/heat-curve.md:14 https://github.com/strutsfarm/ecl110 -- obstacle: tried with curl through the session proxy: github.com answers 403, the repository is outside this session's scope",
+ "docs/setup.md:36 https://developer.tibber.com -- obstacle: tried with curl through the session proxy: CONNECT refused with 403, the environment's network policy does not allow the host"
+]

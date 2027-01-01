@@ -1,0 +1,199 @@
+3878	claim	match	custom_components/heatpump_optimizer/services.py:826	targets = _loaded_coordinators(hass, params.pop("entry_id", None))	-
+3880	label	-	custom_components/heatpump_optimizer/const.py:753	SERVICE_SIMULATE_PLAN: Final = "simulate_plan"	-
+3881	claim	match	custom_components/heatpump_optimizer/whatif.py:124	scratch_config = copy.deepcopy(config)	-
+3882	claim	match	custom_components/heatpump_optimizer/coordinator.py:8092	"cost_delta": round(simulated.predicted_cost - result.predicted_cost + wood_sek, 2),	-
+3883	claim	match	custom_components/heatpump_optimizer/whatif.py:179	< SIMULATE_MIN_INTERVAL_SECONDS	3 s user slot; last answer marked rate_limited
+3884	claim	match	custom_components/heatpump_optimizer/services.py:932	raise _simulate_refused(errors)	-
+3885	label	-	custom_components/heatpump_optimizer/services.py:156	vol.Optional("target_temp"): _option_number(CONF_TARGET_TEMP),	-
+3886	claim	match	custom_components/heatpump_optimizer/services.py:156	vol.Optional("target_temp"): _option_number(CONF_TARGET_TEMP),	-
+3887	label	-	custom_components/heatpump_optimizer/services.py:157	vol.Optional("min_temp"): _option_number(CONF_MIN_TEMP),	-
+3888	claim	match	custom_components/heatpump_optimizer/services.py:157	vol.Optional("min_temp"): _option_number(CONF_MIN_TEMP),	-
+3889	label	-	custom_components/heatpump_optimizer/services.py:158	vol.Optional("max_temp"): _option_number(CONF_MAX_TEMP),	-
+3890	claim	match	custom_components/heatpump_optimizer/services.py:158	vol.Optional("max_temp"): _option_number(CONF_MAX_TEMP),	-
+3891	label	-	custom_components/heatpump_optimizer/whatif.py:92	("comfort_weight", float),	-
+3892	claim	match	custom_components/heatpump_optimizer/whatif.py:92	("comfort_weight", float),	override of the price/comfort weight
+3894	claim	match	custom_components/heatpump_optimizer/optimizer.py:2804	day, night = self.comfort_temp_day, self.comfort_temp_night	-
+3895	label	-	custom_components/heatpump_optimizer/whatif.py:87	("comfort_temp_night", float),	-
+3896	claim	match	custom_components/heatpump_optimizer/optimizer.py:2804	day, night = self.comfort_temp_day, self.comfort_temp_night	-
+3897	label	-	custom_components/heatpump_optimizer/whatif.py:99	("dhw_setpoint", "dhw_setpoint"),	-
+3898	claim	match	custom_components/heatpump_optimizer/whatif.py:99	("dhw_setpoint", "dhw_setpoint"),	-
+3899	label	-	custom_components/heatpump_optimizer/whatif.py:100	("dhw_min_temperature", "dhw_min_temp"),	-
+3900	claim	match	custom_components/heatpump_optimizer/whatif.py:100	("dhw_min_temperature", "dhw_min_temp"),	-
+3901	label	-	custom_components/heatpump_optimizer/services.py:164	vol.Optional("day_start_hour"): _option_hour(CONF_DAY_START_HOUR),	-
+3902	claim	match	custom_components/heatpump_optimizer/optimizer.py:2804	day, night = self.comfort_temp_day, self.comfort_temp_night	-
+3903	label	-	custom_components/heatpump_optimizer/services.py:165	vol.Optional("day_end_hour"): _option_hour(CONF_DAY_END_HOUR),	-
+3904	claim	match	custom_components/heatpump_optimizer/optimizer.py:2804	day, night = self.comfort_temp_day, self.comfort_temp_night	-
+3905	label	-	custom_components/heatpump_optimizer/services.py:169	vol.Optional("dhw_windows"): cv.string,	-
+3906	no-claim	-	-	-	-
+3907	claim	match	custom_components/heatpump_optimizer/dhw_planner.py:416	if not params.dhw_schedule_enabled:	empty list -> learned windows, FULL_DAY when schedule off
+3908	label	-	custom_components/heatpump_optimizer/services.py:175	vol.Optional("wood_slots"): [dict],	-
+3909	claim	match	custom_components/heatpump_optimizer/wood_fuel.py:373	if liters is None or liters <= 0.0 or start is None or end is None:	-
+3910	claim	match	custom_components/heatpump_optimizer/coordinator.py:8128	wood_err, wood_kw, wood_sek = simulate_wood_slots(dict(overrides), snap.config_raw, n_steps, snap.dt_hours, solve_at)	used only in _whatif_solve; no async_update_entry
+3912	claim	match	custom_components/heatpump_optimizer/const.py:386	WOOD_TYPES: Final = ("birch", "pine", "mixed")	-
+3913	label	-	custom_components/heatpump_optimizer/services.py:177	vol.Optional("wood_packing"): vol.In(WOOD_PACKINGS),	-
+3914	claim	match	custom_components/heatpump_optimizer/const.py:387	WOOD_PACKINGS: Final = ("packed", "loose")	-
+3915	label	-	custom_components/heatpump_optimizer/services.py:179	vol.Optional("wood_price_sek_m3"): _float_range(0, 10000 * MAX_MONEY_SCALE),	-
+3916	claim	match	custom_components/heatpump_optimizer/wood_fuel.py:460	wood_sek = price * sum(finite_float(slot.get("liters"), 0.0) for slot in typed_slots) / 1000.0	price per m3 x litres/1000, unconverted currency
+3917	label	-	custom_components/heatpump_optimizer/services.py:161	"silent_mode_power_fraction", "wood_furnace_efficiency",	-
+3918	claim	match	custom_components/heatpump_optimizer/const.py:381	DEFAULT_WOOD_FURNACE_EFFICIENCY: Final = 75.0	percent (default 75.0)
+3931	claim	match	custom_components/heatpump_optimizer/quiet_windows.py:648	if CONF_SILENT_MODE_FRACTION in overrides:	-
+3932	label	-	custom_components/heatpump_optimizer/const.py:760	SERVICE_ASSIGN_ENTITY: Final = "assign_entity"	-
+3933	claim	partial	custom_components/heatpump_optimizer/setup_slots.py:171	(CONF_MIXING_VALVE_WRITE_ENTITY, "mixing_valve", "Valve set-point control",	assigns/clears slots, but not only sensors: also actuators/controls (pumps, disinfection switch, valve write entity)
+3934	claim	match	custom_components/heatpump_optimizer/services.py:1034	hass.config_entries.async_update_entry(entry, options=options, **identity)	card sends assign_entity (www js)
+3935	claim	match	custom_components/heatpump_optimizer/__init__.py:355	entry.async_on_unload(entry.add_update_listener(async_update_options))	reload only if save changed something
+3938	claim	match	custom_components/heatpump_optimizer/setup_slots.py:166	(CONF_BUFFER_TANK_TEMP_ENTITY, "buffer_tank", "Buffer tank temperature",	key=buffer_tank_temp_entity
+3939	label	-	custom_components/heatpump_optimizer/services.py:237	vol.Required("entity_id"): cv.string,	-
+3940	no-claim	-	-	-	-
+3941	claim	match	custom_components/heatpump_optimizer/services.py:1004	value = raw or None	-
+3942	claim	match	custom_components/heatpump_optimizer/services.py:986	if domain not in domains:	-
+3944	claim	match	custom_components/heatpump_optimizer/services.py:1000	targets = _loaded_entries(hass, target_entry)	-
+3946	label	-	custom_components/heatpump_optimizer/services.py:241	vol.Optional("manual_setpoint"): _option_number(CONF_MIXING_VALVE_TARGET),	-
+3947	claim	match	custom_components/heatpump_optimizer/mixing_valve.py:145	target, ceiling = params.mixing_valve_target, params.comfort_ceiling	assigned target entity overrides (coordinator.py publishes its value)
+3948	claim	match	custom_components/heatpump_optimizer/coordinator.py:5233	target = params.mixing_valve_target or params.comfort_ceiling if planned is None else float(planned)	-
+3949	claim	match	custom_components/heatpump_optimizer/services.py:1006	setpoint = call.data.get("manual_setpoint") if key == CONF_MIXING_VALVE_TARGET_ENTITY else None	-
+3950	label	-	custom_components/heatpump_optimizer/const.py:764	SERVICE_APPLY_TOPOLOGY: Final = "apply_topology"	-
+3951	claim	match	custom_components/heatpump_optimizer/services.py:1122	options[CONF_TOPOLOGY_POSITIONS] = {	-
+3952	claim	match	custom_components/heatpump_optimizer/const.py:467	def topology_layout_valid(	catalog keys selectable only; per-entry check _layout_in_force
+3955	label	-	custom_components/heatpump_optimizer/services.py:257	vol.Optional("layout"): vol.In(	-
+3956	claim	match	custom_components/heatpump_optimizer/const.py:438	TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: Final = "valve_upper_direct_slab"	-
+3957	claim	match	custom_components/heatpump_optimizer/services.py:1112	written = {**({CONF_TOPOLOGY_LAYOUT: layout} if layout else {}), **plumbing, **toggles}	-
+3958	label	-	custom_components/heatpump_optimizer/services.py:260	vol.Optional("positions"): vol.Schema(	-
+3959	claim	match	custom_components/heatpump_optimizer/services.py:1124	for place, (x, y) in positions.items()	-
+3960	claim	match	custom_components/heatpump_optimizer/services.py:1122	options[CONF_TOPOLOGY_POSITIONS] = {	stored for drawing; no model reader found
+3964	label	-	custom_components/heatpump_optimizer/services.py:268	vol.Optional("dhw"): cv.boolean,	-
+3965	claim	match	custom_components/heatpump_optimizer/topology.py:1054	"dhw_tank": p.dhw_enabled,	-
+3966	claim	match	custom_components/heatpump_optimizer/services.py:1127	options[CONF_DHW_TANK_VOLUME] = DEFAULT_DHW_TANK_VOLUME	-
+3967	claim	match	custom_components/heatpump_optimizer/services.py:1110	if field in call.data	-
+3968	label	-	custom_components/heatpump_optimizer/services.py:269	vol.Optional("wood"): cv.boolean,	-
+3969	claim	partial	custom_components/heatpump_optimizer/coordinator.py:3596	enabled=wood_furnace_on(ctx._config) and ctx._config.external_heat_detection_enabled,	external-heat detection also needs external_heat_detection_enabled, not the wood switch alone
+3971	label	-	custom_components/heatpump_optimizer/const.py:463	TANK_COUPLINGS: Final = (TANK_COUPLING_SEPARATE, TANK_COUPLING_JOINED)	-
+3972	claim	match	custom_components/heatpump_optimizer/valve_store.py:131	return p.tank_coupling == TANK_COUPLING_JOINED and p.pump_inlet == PUMP_INLET_JOINING_PIPE	-
+3973	claim	match	custom_components/heatpump_optimizer/services.py:1103	plumbing = {k: call.data[k] for k in _PLUMBING_ANSWERS if k in call.data}	-
+3974	label	-	custom_components/heatpump_optimizer/const.py:464	PUMP_INLETS: Final = (PUMP_INLET_BUFFER_BOTTOM, PUMP_INLET_JOINING_PIPE)	-
+3975	claim	match	custom_components/heatpump_optimizer/const.py:461	PUMP_INLET_JOINING_PIPE: Final = "joining_pipe"	-
+3977	label	-	custom_components/heatpump_optimizer/process_plant.py:195	DHW_ANSWERS: dict[str, tuple[str, ...]] = {CONF_DHW_EXCHANGER: DHW_EXCHANGERS}	-
+3978	claim	match	custom_components/heatpump_optimizer/process_plant.py:194	DHW_EXCHANGERS = ("coil", "jacket")	-
+3979	claim	match	custom_components/heatpump_optimizer/process_plant.py:204	return not p.dhw_enabled or p.one_store	-
+3981	label	-	custom_components/heatpump_optimizer/const.py:754	SERVICE_APPLY_SCHEDULE: Final = "apply_schedule"	-
+3982	claim	match	custom_components/heatpump_optimizer/services.py:1264	hass.config_entries.async_update_entry(entry, options=options)	-
+3983	claim	match	custom_components/heatpump_optimizer/whatif.py:124	scratch_config = copy.deepcopy(config)	-
+3991	claim	match	custom_components/heatpump_optimizer/services.py:1175	updates[CONF_DHW_WINDOWS] = (	-
+3992	claim	match	custom_components/heatpump_optimizer/dhw_planner.py:416	if not params.dhw_schedule_enabled:	empty spec stored; learned windows, or full day when schedule off
+3994	claim	match	custom_components/heatpump_optimizer/optimizer.py:2804	day, night = self.comfort_temp_day, self.comfort_temp_night	-
+3995	label	-	custom_components/heatpump_optimizer/services.py:294	"silent_mode_power_fraction", "comfort_temp_day", CONF_DHW_SETPOINT, CONF_TARGET_TEMP, "dhw_min_temperature",	-
+3996	claim	match	custom_components/heatpump_optimizer/whatif.py:100	("dhw_min_temperature", "dhw_min_temp"),	-
+3997	claim	match	custom_components/heatpump_optimizer/services.py:1239	if wanted > ceiling:	margin 5 degC (DHW_MIN_TEMP_SETPOINT_MARGIN)
+3999	claim	match	custom_components/heatpump_optimizer/services.py:1148	targets = _loaded_entries(hass, data.pop("entry_id", None))	-
+4000	claim	match	custom_components/heatpump_optimizer/services.py:591	if entry.state is ConfigEntryState.LOADED	loaded entries only
+4013	claim	match	custom_components/heatpump_optimizer/services.py:415	out = {**out, CONF_SILENT_MODE_FRACTION: data[CONF_SILENT_MODE_FRACTION]}	-
+4015	claim	match	custom_components/heatpump_optimizer/whatif.py:99	("dhw_setpoint", "dhw_setpoint"),	-
+4016	claim	match	custom_components/heatpump_optimizer/services.py:1264	hass.config_entries.async_update_entry(entry, options=options)	options write
+4017	label	-	custom_components/heatpump_optimizer/services.py:294	"silent_mode_power_fraction", "comfort_temp_day", CONF_DHW_SETPOINT, CONF_TARGET_TEMP, "dhw_min_temperature",	-
+4018	claim	match	custom_components/heatpump_optimizer/services.py:1155	CONF_DHW_MIN_TEMP, CONF_DHW_SETPOINT, CONF_TARGET_TEMP,	-
+4020	label	-	custom_components/heatpump_optimizer/const.py:766	SERVICE_APPLY_MANUAL_PLAN: Final = "apply_manual_plan"	-
+4021	claim	match	custom_components/heatpump_optimizer/const.py:1836	MANUAL_PLAN_WINDOW_HOURS: Final = 20	20 h; safety may release
+4022	claim	match	custom_components/heatpump_optimizer/manual_plan.py:259	pins.append(PIN_ON if in_slot else PIN_OFF)	-
+4023	claim	match	custom_components/heatpump_optimizer/optimizer.py:5070	def _safety_release_steps(	requirement folds usable min, idle floor, legionella; comfort floor for space
+4024	claim	match	custom_components/heatpump_optimizer/manual_plan.py:313	if mode == MODE_OFF or self.is_expired(solve_now):	comfort/boost: judge_now releases cold room/tank
+4025	label	-	custom_components/heatpump_optimizer/services.py:313	vol.Optional("space_slots"): _MANUAL_SLOT_LIST,	-
+4026	claim	match	custom_components/heatpump_optimizer/manual_plan.py:136	if not isinstance(item, dict) or "start" not in item or "end" not in item:	-
+4027	claim	match	custom_components/heatpump_optimizer/manual_plan.py:258	in_slot = any(start < step_end and end > ref_at for start, end in spans)	[] pins all OFF until expiry, None returns no pins; safety can release
+4028	label	-	custom_components/heatpump_optimizer/services.py:312	vol.Optional("dhw_slots"): _MANUAL_SLOT_LIST,	-
+4029	claim	match	custom_components/heatpump_optimizer/manual_plan.py:136	if not isinstance(item, dict) or "start" not in item or "end" not in item:	-
+4030	claim	match	custom_components/heatpump_optimizer/manual_plan.py:258	in_slot = any(start < step_end and end > ref_at for start, end in spans)	same rule for dhw; safety can release
+4031	label	-	custom_components/heatpump_optimizer/services.py:314	vol.Optional("expires_at"): cv.string,	-
+4032	claim	match	custom_components/heatpump_optimizer/manual_plan.py:253	if _instant(ref) >= expires:	-
+4033	claim	match	custom_components/heatpump_optimizer/services.py:1326	expires_at = utc_shift(now, timedelta(hours=MANUAL_PLAN_WINDOW_HOURS))	-
+4034	claim	match	custom_components/heatpump_optimizer/optimizer.py:2671	horizon_hours: float = 24.0	20 < 24
+4035	claim	match	custom_components/heatpump_optimizer/manual_plan.py:408	requested = expires_ref if _instant(expires_ref) > _instant(cap) else None	reply adds requested_expires_at
+4037	claim	match	custom_components/heatpump_optimizer/services.py:1354	targets = _manual_targets(hass, target_entry)	-
+4038	claim	match	custom_components/heatpump_optimizer/services.py:591	if entry.state is ConfigEntryState.LOADED	loaded entries only
+4039	label	-	custom_components/heatpump_optimizer/const.py:767	SERVICE_CLEAR_MANUAL_PLAN: Final = "clear_manual_plan"	-
+4040	claim	match	custom_components/heatpump_optimizer/coordinator.py:6008	self._manual_override = None	-
+4042	claim	match	custom_components/heatpump_optimizer/services.py:1379	for entry_id, coord in _manual_targets(hass, target_entry):	-
+4043	claim	match	custom_components/heatpump_optimizer/services.py:591	if entry.state is ConfigEntryState.LOADED	loaded entries only
+4044	label	-	custom_components/heatpump_optimizer/const.py:768	SERVICE_RESTORE_SNAPSHOT: Final = "restore_learned_snapshot"	-
+4045	claim	match	custom_components/heatpump_optimizer/snapshots.py:229	if bias is None or abs(bias) > BIAS_BAND_C:	newest healthy in-band; accuracy tracker deliberately not rolled back; weekly = 7 d
+4046	no-claim	-	-	-	-
+4047	claim	match	custom_components/heatpump_optimizer/coordinator.py:6730	self._snapshot_ring.auto_rollback_justified	-
+4048	claim	partial	custom_components/heatpump_optimizer/coordinator.py:6778	self._apply_learner_payloads(snap.get("learners") or {})	learning continues, but state learned since the snapshot is overwritten with no copy taken
+4049	claim	match	custom_components/heatpump_optimizer/services.py:1445	f"restore_learned_snapshot_no_{'refit' if from_refit else 'snapshot'}", ", ".join(unqualified))	-
+4050	claim	match	custom_components/heatpump_optimizer/accuracy.py:754	days < REFIT_SETTLED_DAYS	needs alarm and 3 settled days; also a day of admitted pairs
+4051	claim	match	custom_components/heatpump_optimizer/snapshots.py:242	if self.snapshots and "before_reset" in self.snapshots[-1]:	newest until next weekly take(); source=snapshot only
+4054	claim	match	custom_components/heatpump_optimizer/services.py:1379	for entry_id, coord in _manual_targets(hass, target_entry):	-
+4055	claim	match	custom_components/heatpump_optimizer/services.py:591	if entry.state is ConfigEntryState.LOADED	loaded entries only
+4056	label	-	custom_components/heatpump_optimizer/services.py:332	vol.Optional("source", default="snapshot"): vol.In(("snapshot", "refit")),	-
+4057	claim	match	custom_components/heatpump_optimizer/services.py:332	vol.Optional("source", default="snapshot"): vol.In(("snapshot", "refit")),	-
+4058	label	-	custom_components/heatpump_optimizer/const.py:774	SERVICE_RESET_HEAT_LOSS: Final = "reset_heat_loss_learners"	-
+4059	claim	match	custom_components/heatpump_optimizer/thermal_learning.py:830	self._apply_house_scale(DEFAULT_HOUSE_HEAT_LOSS_SCALE)	scale 1.0, Split() for lower; samples zeroed
+4060	no-claim	-	-	-	-
+4061	claim	partial	custom_components/heatpump_optimizer/thermal_learning.py:1357	self._void(learners, [z for z in self.splits if z != LOWER and HEAT_LOSS_LEARNERS[1] in learners], "reset on request")	resetting lower_floor_loss_ratio also resets every zone group loss ratio; scale reset also clears joint gains moments
+4062	claim	match	custom_components/heatpump_optimizer/services.py:1391	await coord.async_request_refresh()	-
+4065	claim	match	custom_components/heatpump_optimizer/services.py:1389	for entry_id, coord in _manual_targets(hass, data.get("entry_id")):	-
+4066	claim	match	custom_components/heatpump_optimizer/services.py:591	if entry.state is ConfigEntryState.LOADED	loaded entries only
+4067	label	-	custom_components/heatpump_optimizer/services.py:340	vol.Optional("learners", default=list): [vol.In(HEAT_LOSS_LEARNERS)],	-
+4068	claim	match	custom_components/heatpump_optimizer/const.py:1757	HEAT_LOSS_LEARNERS: Final = ("house_heat_loss_scale", "lower_floor_loss_ratio")	-
+4069	claim	match	custom_components/heatpump_optimizer/services.py:1387	learners = tuple(data.get("learners") or HEAT_LOSS_LEARNERS)	-
+4070	label	-	custom_components/heatpump_optimizer/const.py:770	SERVICE_DIAGNOSE_INTERVAL: Final = "diagnose_interval"	-
+4071	claim	match	custom_components/heatpump_optimizer/diagnosis.py:99	for key in SWAPPABLE:	-
+4072	claim	match	custom_components/heatpump_optimizer/coordinator.py:938	"solar_radiation": ctx._current_state.solar_radiation,	realised: power (space share), outdoor, solar
+4073	claim	match	custom_components/heatpump_optimizer/diagnosis.py:124	unexplained = residual - sum(contributions.values())	-
+4074	claim	match	custom_components/heatpump_optimizer/sensor.py:2004	return self._evidence_attributes("accuracy", "last_diagnosis")	-
+4076	claim	match	custom_components/heatpump_optimizer/services.py:1379	for entry_id, coord in _manual_targets(hass, target_entry):	-
+4077	claim	match	custom_components/heatpump_optimizer/services.py:591	if entry.state is ConfigEntryState.LOADED	loaded entries only
+4078	label	-	custom_components/heatpump_optimizer/const.py:772	SERVICE_DEBUG_COLLECT: Final = "debug_collect"	-
+4079	claim	match	custom_components/heatpump_optimizer/debugger.py:88	COLLECT_SPAN = timedelta(days=7)	-
+4080	claim	match	custom_components/heatpump_optimizer/debugger.py:1130	elif action == "start" and collector.final:	status gives rows and bytes; stop finalizes
+4081	claim	match	custom_components/heatpump_optimizer/services.py:1480	return {"debug": {	-
+4084	claim	match	custom_components/heatpump_optimizer/debugger.py:91	DEBUG_ACTIONS = ("start", "stop", "status")	-
+4086	claim	match	custom_components/heatpump_optimizer/services.py:1482	for entry in _loaded_entries(hass, data.get("entry_id"))	-
+4087	claim	match	custom_components/heatpump_optimizer/services.py:591	if entry.state is ConfigEntryState.LOADED	loaded entries only
+4088	label	-	custom_components/heatpump_optimizer/const.py:776	SERVICE_FACTORY_RESET: Final = "factory_reset"	-
+4089	claim	match	custom_components/heatpump_optimizer/const.py:1760	FACTORY_RESET_SCOPES: Final = ("settings", "learners", "both")	-
+4090	claim	match	custom_components/heatpump_optimizer/entry_config.py:613	FACTORY_KEPT: Mapping[str, str] = MappingProxyType({	listed items kept (ledger store, peaks, mode not voided); further wiring also kept
+4091	claim	match	custom_components/heatpump_optimizer/coordinator.py:1136	coord._snapshot_ring.take(dt_util.now(), coord._learner_snapshot_payloads(), coord._accuracy.summary(),	undo while newest snapshot
+4092	claim	match	custom_components/heatpump_optimizer/coordinator.py:1122	await hass.config_entries.async_setup(entry.entry_id)	-
+4095	claim	match	custom_components/heatpump_optimizer/services.py:347	vol.Required("entry_id"): cv.string,	-
+4096	label	-	custom_components/heatpump_optimizer/services.py:348	vol.Required("scope"): vol.In(FACTORY_RESET_SCOPES),	-
+4098	label	-	custom_components/heatpump_optimizer/const.py:778	SERVICE_EXPORT_TUNING_BRIEF: Final = "export_tuning_brief"	-
+4099	claim	match	custom_components/heatpump_optimizer/services.py:1520	return {"entry_id": entry.entry_id, "brief": brief, "prompt": prompt}	-
+4102	claim	match	custom_components/heatpump_optimizer/services.py:1517	entry = _assistant_target_entry(hass, dict(call.data).get("entry_id"))	-
+4103	claim	match	custom_components/heatpump_optimizer/services.py:1489	if len(entries) > 1:	-
+4104	label	-	custom_components/heatpump_optimizer/const.py:779	SERVICE_SUGGEST_SETTINGS: Final = "suggest_settings"	-
+4105	claim	match	custom_components/heatpump_optimizer/services.py:1556	answer, catalog, stored, assistant_flow.shape_tuple	-
+4106	claim	match	custom_components/heatpump_optimizer/assistant.py:52	STAGING_TTL_SECONDS: Final = 300	single-use pop on options init
+4109	claim	match	custom_components/heatpump_optimizer/services.py:1534	entry = _assistant_target_entry(hass, data.get("entry_id"))	-
+4111	label	-	custom_components/heatpump_optimizer/services.py:366	vol.Optional("answer"): cv.string,	-
+4112	claim	match	custom_components/heatpump_optimizer/assistant.py:46	_MAX_SUGGESTIONS: Final = 12	-
+4113	claim	match	custom_components/heatpump_optimizer/services.py:1528	if bool(answer) == bool(entity):	-
+4115	claim	match	custom_components/heatpump_optimizer/services.py:1540	answer = await assistant_flow.async_answer_from_ai_task(hass, entity, prompt, tuple(catalog.items))	-
+4118	label	-	custom_components/heatpump_optimizer/services.py:368	vol.Optional("stage", default=False): cv.boolean,	-
+4119	claim	match	custom_components/heatpump_optimizer/config_flow.py:3583	if user_input is None and (staged := self._pop_staged()) is not None:	300 s TTL, WeakKeyDictionary in memory
+4120	label	-	tools/policy/platform_antigravity.md:1	# Antigravity platform details	-
+4121	claim	partial	tools/audit/seat/agy_sync_from_claude.py:162	"in Antigravity, read the applicable reference file(s) below before acting on their paths.\n\n"	Antigravity-specific text is also hardcoded in agy_sync_from_claude.py skill renderers
+4122	claim	mismatch	tools/policy/rules_sync.mjs:226	renderPolicyRulesSkill(parsedRules, platformSection(root, 'index')),	neither copies each section: rules_sync copies only index; agy_sync copies header, header-minimal, orchestrator, not index
+4123	claim	partial	tools/audit/seat/agy_sync_from_claude.py:176	text = text.replace("{" + key + "}", str(value))	only agy_sync fills; rules_sync inserts its section raw (index holds no placeholders)
+4124	no-claim	-	-	-	-
+4125	claim	match	tools/policy/rules_sync.mjs:58	const PLATFORM_REL = 'tools/policy/platform_antigravity.md'	only platform file; no Cursor one
+4126	claim	external	tools/policy/rules_sync.mjs:224	'.agents/skills/policy-rules/SKILL.md',	Antigravity loading and prompt caching behaviour
+4127	claim	match	tools/audit/seat/agy_sync_from_claude.py:125	header = platform_section(platform, "header", ref=ref, repo=repo, state_dir=state_dir)	leading instruction plus generated header
+4128	no-claim	-	-	-	-
+4129	label	-	tools/policy/platform_antigravity.md:17	# Antigravity Harness Adapter for `tvofi/heatpump_optimizer`	-
+4130	claim	match	tools/audit/seat/agy_sync_from_claude.py:126	out = header + claude_md	-
+4131	claim	external	-	-	Antigravity product shell and env support
+4132	claim	partial	tools/audit/seat/hpo_exec.sh:97	export PATH="$HPO_BIN:$VENV_BIN:/opt/homebrew/bin:$PATH"	script sets no Python 3.14/shims version and prefers venv-ci python as PYTHON; rest (exports, identity, bash) holds
+4133	claim	external	-	-	state-dir overlays and memory index live outside the tree
+4134	claim	match	tools/audit/seat/agy_sync_from_claude.py:221	targets["skills/hpo-orchestrator/SKILL.md"] = platform_section(	steward, orchestrator, policy-rules generated
+4135	claim	notfound	tools/policy/rules_sync.mjs:241	'.agents/hooks.json',	no hpo-main-checkout-guard.sh in tree; generated .agents/hooks.json has session-start, pre-edit, pre-bash, stop only; plugin hooks.json not in tree
+4136	no-claim	-	-	-	-
+4137	no-claim	-	-	-	-
+4138	claim	match	tools/audit/seat/agy_sync_from_claude.py:221	targets["skills/hpo-orchestrator/SKILL.md"] = platform_section(	-
+4139	claim	partial	tools/audit/seat/agy_sync_from_claude.py:225	targets["skills/hpo-orchestrator/references/orchestrator.md"] = orch_md	SKILL body comes from platform_antigravity.md section; only references/orchestrator.md is copied from orchestrator.md, CLAUDE.md is not used in it
+4140	no-claim	-	-	-	-
+4141	claim	mismatch	tools/audit/seat/agy_sync_from_claude.py:222	platform, "orchestrator", ref=claude_src, repo=repo, state_dir=state_dir, plugin_root=plugin_root	SKILL.md is generated from platform_antigravity.md section orchestrator, not from orchestrator.md
+4142	no-claim	-	-	-	-
+4143	label	-	tools/policy/platform_antigravity.md:45	# Heatpump Optimizer — Antigravity Orchestrator Runbook	-
+4144	claim	match	tools/audit/seat/agy_sync_from_claude.py:225	targets["skills/hpo-orchestrator/references/orchestrator.md"] = orch_md	-
+4145	no-claim	-	-	-	-
+4146	label	-	tools/policy/platform_antigravity.md:51	## 1. Shared Machinery Used As-Is (`S={state_dir}`)	-
+4147	claim	external	-	-	daemons and overlays in state dir, outside tree

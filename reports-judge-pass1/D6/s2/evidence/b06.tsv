@@ -1,0 +1,103 @@
+16d276f468	agree	config_flow.py:1752	_entity_of('sensor', 'humidity')	The selector takes a humidity sensor.
+751d63e62a	agree	whatif.py:313	if rh is None or room is None or not np.isfinite(room):	No humidity reading gives no floor (unset entity returns None, coordinator.py:6477).
+d463fc1122	agree	const.py:1370	MOLD_SURFACE_RH_LIMIT: Final = 0.8	The guard's limit is 80 %; the rest is physics.
+5c405d5ded	agree	whatif.py:316	[mold_safe_room_floor(float(room), rh, float(t), frsi, MOLD_SURFACE_RH_LIMIT) for t in outdoor],	Floor computed from measured humidity (and room temp) per forecast outdoor step, raised into the solve bounds (comfort_floor.py:42); capped at target.
+6c0cc3514d	agree	coordinator.py:6511	return np.asarray(np.minimum(floors, cap))	Floor is capped at the configured comfort target; humidity gate at coordinator.py:6507.
+c0b752b026	agree	binary_sensor.py:218	return bool(shortfall is not None and shortfall >= self._margin_c())	On when measured room is at least the margin below the floor.
+b9cb402727	agree	optimizer.py:4805	power_caps = np.zeros(n_steps, dtype=float)	A mode without space heat zeroes space power while the mold floor stays in the bounds (comfort_floor.py:42); the mode test is pump_signals.py space_blocked.
+8bf4795ac6	agree	thermal_model.py:2578	return outdoor_temp_c + (t_surface_min - outdoor_temp_c) / frsi	This inverts surface = outdoor + fRsi x (room - outdoor).
+945a604978	agree	const.py:1368	DEFAULT_THERMAL_BRIDGE_FRSI: Final = 0.75	Default 0.75; lower fRsi divides to a higher floor (thermal_model.py:2578); the Swedish-code attribution is a market fact.
+e68ff2af32	agree	dhw_planner.py:844	floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)	Outside windows only the idle floor (default 20 C, const.py:1767) is held.
+fe4fe306f9	agree	dhw_planner.py:419	pattern = params.effective_dhw_draw_pattern()	With schedule on and empty windows they are derived from the learned usage; the field stores '' when emptied (config_flow.py:1757).
+ae6b156d42	contradict	dhw_schedule.py:306	chunk = chunk[m.end():]	The holiday field is read only by parse_windows (thermal_model.py:164), which accepts and ignores day selectors, so the ordinary grammar's per-day times do not work there (all days get every range).
+3d8be7177e	agree	dhw_schedule.py:442	return holiday_windows	Holiday set replaces the weekly/flat set on holiday days (a weekday override still wins).
+c1706ee1f3	agree	thermal_model.py:160	spec = config.get(const.CONF_HOLIDAY_DHW_WINDOWS)	Empty returns None, so the ordinary schedule applies (thermal_model.py:162).
+b0e7b29055	agree	dhw_schedule.py:438	override = day_overrides[index] if index < len(day_overrides) else None	A filled weekday field is returned before holiday and ordinary windows; blank ones inherit.
+0a6370377d	agree	dhw_schedule.py:441	if holiday and holiday_windows is not None:	With overrides off, holiday windows on holiday days, else ordinary (parse_day_overrides returns None).
+bd7a167505	agree	dhw_schedule.py:436	if day_overrides is not None and weekday is not None:	Order in windows_for_day: weekday override, holiday, ordinary.
+eacd2a97cd	agree	dhw_schedule.py:438	override = day_overrides[index] if index < len(day_overrides) else None	Each weekday field (Monday-first, const.py:1040) is that day's window list, planned as the in-window floor.
+ff31d2211d	agree	dhw_schedule.py:438	override = day_overrides[index] if index < len(day_overrides) else None	Each weekday field (Monday-first, const.py:1040) is that day's window list, planned as the in-window floor.
+fe462a1987	agree	dhw_schedule.py:438	override = day_overrides[index] if index < len(day_overrides) else None	Each weekday field (Monday-first, const.py:1040) is that day's window list, planned as the in-window floor.
+6a59cb9c26	agree	dhw_schedule.py:438	override = day_overrides[index] if index < len(day_overrides) else None	Each weekday field (Monday-first, const.py:1040) is that day's window list, planned as the in-window floor.
+44f6eb1c76	agree	dhw_schedule.py:438	override = day_overrides[index] if index < len(day_overrides) else None	Each weekday field (Monday-first, const.py:1040) is that day's window list, planned as the in-window floor.
+d2b2c86d1a	agree	dhw_schedule.py:438	override = day_overrides[index] if index < len(day_overrides) else None	Each weekday field (Monday-first, const.py:1040) is that day's window list, planned as the in-window floor.
+130f141efb	agree	dhw_schedule.py:438	override = day_overrides[index] if index < len(day_overrides) else None	Each weekday field (Monday-first, const.py:1040) is that day's window list, planned as the in-window floor.
+cfe52597b1	agree	dhw_schedule.py:441	if holiday and holiday_windows is not None:	Empty day slot falls to holiday windows on holiday days, else the ordinary ones.
+08fbf79854	agree	config_flow.py:1772	_entity_of(['number', 'input_number', 'climate', 'water_heater'])	Selector offers those domains for the set-point entity.
+f704dee9f6	agree	setpoint_check.py:196	and pump < on_step_c - MIXING_VALVE_WRITE_EPSILON	Fixable repair when below max(hot-water minimum, disinfection temp) (setpoint_check.py:159), except on the arbiter's own writes.
+44f77f6121	nocode			Page heading.
+a3270d8db9	nocode			Instruction; default mode is none (config_flow.py:1795).
+6f5db32e29	agree	mixing_valve.py:79	return kind == WRITE_TARGET_FLOW and not two_zone	Only the flow write kind is refused on one zone.
+feabf282d6	agree	const.py:1013	DEFAULT_FLOW_CURVE_COP_ENABLED: Final = False	Default is off.
+d4b2871126	agree	thermal_model.py:184	"flow_curve_cop": enabled and not cop_flow_carnot,	Applies only without a throttling valve.
+5996f95b8e	agree	thermal_model.py:2870	return min(curve + p.flow_curve_bias, FLOW_SUPPLY_MAX_C)	Supply is the nameplate weather curve plus the learned bias and prices the space COP (thermal_model.py:2848).
+3c0ecef1c9	agree	thermal_learning.py:1392	if supply is None:	Space samples are divided by the lift factor at the measured supply and skipped without a fresh one; hot-water samples are still judged (thermal_learning.py:1678).
+8fc29d6183	agree	flow_lift.py:409	max(FLOW_SUPPLY_MAX_C - float(curve_supply), 0.0),	Bias clipped to -15 K (flow_lift.py:49 FLOW_BIAS_CLAMP_K) and to supply 75 C.
+2e685c2c8a	agree	thermal_model.py:184	"flow_curve_cop": enabled and not cop_flow_carnot,	Refused behind a throttling valve, where tank temperature prices the COP.
+f951b3330c	nocode			Instruction describing the manual mode.
+de8e3ac23d	agree	coordinator.py:5226	if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self._mode == MODE_OFF or _space_let_go(self):	Only smart_write writes; smart_read only reads the target entity.
+73f3502544	agree	coordinator.py:5244	lambda target_c: _valve_write_problem(self.hass, entity_id, target_c), setpoint_grid(self.hass, entity_id),	smart_write writes the target to the configured entity.
+8e71043c87	agree	mixing_valve.py:131	def target_above_comfort(target: float, comfort_ceiling: float) -> bool:	The target is compared with room temperatures and converted to flow by flow_setpoint's target_temp.
+72ff1b348d	agree	coordinator.py:5233	target = params.mixing_valve_target or params.comfort_ceiling if planned is None else float(planned)	0 falls back to the comfort ceiling.
+d24618747c	agree	coordinator.py:4295	_publish_params(self, mixing_valve_target=float(valve_value))	A readable entity value replaces the configured target.
+48d58e1854	agree	setup_slots.py:172	("number", "input_number", "climate"), None),	Accepted write entities are number, input_number and climate.
+7fc16df860	agree	mixing_valve.py:244	if self.commanded_c is not None and abs(target_c - self.commanded_c) < self.epsilon_k:	Runs each cycle and skips changes under 0.25 K (not in off mode).
+734ff7ac72	agree	const.py:1007	DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND: Final = "indoor"	Indoor is the default.
+1e3f0a41f9	agree	coordinator.py:5240	target = self._thermal_model.flow_target_for_indoor(target, ctx._current_state.outdoor_temperature)	Flow kind converts through the same curve.
+10833d22b5	agree	coordinator.py:5239	if kind == mixing_valve.WRITE_TARGET_FLOW:	Indoor kind writes the room target unconverted (default ceiling is about 21-23 C).
+77e19c67dd	agree	valve_store.py:1248	outlet = reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY)	Read as the water leaving the valve.
+d0bb8dc7e2	agree	emitter_learning.py:402	outlet = reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY)	Outlet with tank temperature and heat feeds the emitter learner and valve curve shift (valve_store.py:1248).
+488a781fc3	contradict	valve_store.py:1243	if p.nzone_active or p.mixing_valve_mode not in (mixing_valve.MODE_MANUAL, mixing_valve.MODE_SMART_READ):	With two floors (not zone groups), manual/read valve and no emitter answers, the outlet-driven curve shift is still learned and planned (coordinator.py:4402, zone_physics.py:311); only the emitter learner is gated (emitters.py:439).
+01aa1bbf24	agree	valve_store.py:196	dT_cap = np.maximum(0.0, p.buffer_max_temp - T_buf) / per_hour	All heat into the tank is clamped at the maximum.
+9cc4c80cc9	agree	thermal_model.py:327	and self.buffer_tank_volume + (self.dhw_tank_volume if self.one_store else 0.0) >= BUFFER_STORE_MIN_VOLUME	A combi store is the two volumes added; half each matches COMBI_UPPER_SHARE 0.5 (const.py:1092).
+87ae78bc32	agree	thermal_model.py:327	and self.buffer_tank_volume + (self.dhw_tank_volume if self.one_store else 0.0) >= BUFFER_STORE_MIN_VOLUME	The two fields add, so the whole tank here would double count.
+6cbe0871d3	agree	thermal_model.py:551	tank_room_temp: float = DEFAULT_TANK_ROOM_TEMP	Standby losses of every tank use this air temperature.
+67e0c5712c	agree	const.py:1572	DHW_COOLING_REFERENCE_AMBIENT_TEMP: Final = 20.0	Default tank room temperature is 20 C.
+39ac87cf4d	agree	config_flow.py:1805	_F("building", CONF_BUFFER_ROOM_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="plant_room"),	Optional temperature sensor field.
+bfbd7275fa	agree	thermal_model.py:879	return self.tank_room_temp if self.buffer_room_current is None else self.buffer_room_current	Live reading used for buffer/combi, number when the read is not ok (coordinator.py:2122).
+66718aad18	agree	thermal_model.py:2198	p.dhw_inlet_reference, p.buffer_room_temp if p.one_store else p.tank_room_temp,	A separate hot-water tank (and the wood tank, valve_store.py:782) keeps the number.
+455f67bfc7	agree	config_flow.py:634	cleaned[CONF_COMBI_DHW_EFFECTIVENESS] = preset.effectiveness	A changed type writes both preset numbers; custom has no preset.
+537e8e2419	nocode			Worked example.
+cbd3ef9d90	agree	thermal_model.py:2180	return self.inlet_c + self.effectiveness * (store_c - self.inlet_c)	Model is eps = (tap - inlet)/(tank - inlet), bounded 0.1 to 1 (config_flow.py:1808).
+b94dd1b5cb	agree	const.py:1134	"internal_coil": CombiTankPreset(0.85, 30.0),	Presets are 0.85, 0.95 (const.py:1135) and 0.75 (const.py:1136).
+021df084cb	nocode			Physics and manufacturer facts.
+7163c10a02	nocode			Measurement instruction; the named page and field labels exist in strings.json.
+ee97120add	nocode			Definition and typical market sizes.
+60b9412b58	agree	const.py:1136	"external_station": CombiTankPreset(0.75, 0.0),	Station preset has 0 L potable.
+2387e638dd	agree	thermal_model.py:352	or self.combi_potable_volume_l > const.COMBI_LEGIONELLA_POTABLE_LIMIT_L	At or under 3 L a combi store runs no cycle unless forced (the legionella switch must also be on).
+395436c1c5	nocode			Advice about local guidance.
+a669f02230	nocode			Heading for the choice.
+697b533e62	nocode			Question to the user.
+66b3009fa4	agree	config_flow.py:599	cleaned[CONF_COMBI_CHARGE_BELOW] = 0.0	Layered saves a zero share below: hot water in the upper zone, buffer below.
+aae865463c	agree	config_flow.py:597	cleaned[CONF_COMBI_CHARGE_BELOW] = COMBI_CHARGE_BELOW_UNIFORM	Uniform sends 0.7 of a hot-water charge to the lower part (const.py:1095).
+1ab0a20758	nocode			Definition of the option.
+411097a010	agree	config_flow.py:619	options.pop(CONF_COMBI_STORE, None)	Separate removes the combi keys.
+7de8455615	agree	thermal_model.py:1212	if not (candidate.dhw_enabled and candidate.buffer_is_store and not candidate.dhw_coil_active):	buffer_is_store is throttling valve plus at least 100 L over both volumes; plus hot water on, no coil.
+dc89da521c	agree	thermal_model.py:2581	def dhw_coil_draw_reduction(	Draw is reduced by a refill coil preheating from the wood tank temperature (dhw_planner.py:794).
+37d90ee97d	agree	thermal_model.py:385	and self.two_tank_modelled	Coil is active only with the two-tank model.
+567dd511d9	agree	external_heat.py:632	remaining = max(0.0, 1.0 - elapsed / cfg.decay_minutes)	Confidence fades over the decay minutes and keeps suppressing.
+6fb9a62be9	agree	external_heat.py:659	return self.state.active or self.state.fading	Longer fading keeps the plan held back.
+f3d3a5ed7c	agree	external_heat.py:468	if rate > ceiling * cfg.capacity_margin:	Rise with pump idle by meter/compressor, or beyond 1.6x pump capability.
+59dc59489a	agree	dhw_planner.py:1168	schedule = np.where(mask, 0.0, schedule)	Near-term charges are removed while coasting still meets need; legionella step and shortfall steps are kept.
+ced88791b9	nocode			Advice.
+62877a944f	agree	external_heat.py:409	if obs.override is not None:	The entity bypasses inference in both directions (only with detection on, external_heat.py:403; an off still decays).
+c82a756612	agree	coordinator.py:3667	CONF_EXTERNAL_HEAT_ENTITY, max_age_minutes=UNBOUNDED	Non-numeric states are read with no age limit.
+75ea6ccbca	agree	const.py:1931	INPUT_MAX_AGE_MINUTES[CONF_EXTERNAL_HEAT_ENTITY] = 60.0	Numeric probe readings expire after 60 minutes.
+eed5ad7857	agree	external_heat.py:460	if refused or rate is None or rate < cfg.min_rise_c_per_h:	A higher threshold ignores smaller rises.
+fa2110f92e	nocode			Risk rationale.
+dbbb7057b5	agree	external_heat.py:532	fraction = (obs.outlet_temp - obs.hp_tank_temp) / denom	Outlet is treated as the blend of wood and heat-pump water.
+e4bf193d78	agree	external_heat.py:535	state.free_heat_kw = state.displacement * max(	Share of demand covered becomes free heat, proportionally (needs detection on).
+9a5d92c446	contradict	tank_memory.py:160	buffer_level, buffer_source = _tank_seed(buffer, result,	The hot-water-tank side is only tank_levels(...)[1], the buffer level (coordinator.py:3701), with no plan or fallback when not two-tank; a combi hot-water probe only seeds hot water, so no credit comes from it (and uniform/tank-in-tank ignore even a buffer sensor, tank_memory.py:137).
+5f9358f4a9	agree	wood_fuel.py:61	return WOOD_KWH_M3[wood_type][packing] * float(efficiency) / 100.0	Efficiency is the percent of wood energy counted.
+0a3cd3620b	agree	wood_fuel.py:277	return max(utc_shift(first_start, -timedelta(minutes=lead_minutes)), now, key=utc_instant), first_start	Lighting starts lead minutes before the first cheaper window.
+049c3aea1f	agree	binary_sensor.py:323	"lighting_start": fuel.get("lighting_start"),	The window is published on the Wood Cheaper sensor.
+c7d59a4b29	agree	config_flow.py:1817	_F("building", CONF_EXTERNAL_HEAT_ENABLED, DEFAULT_EXTERNAL_HEAT_ENABLED, bool, when=wood_furnace_on, group="wood"),	Wood rows (probes, detection, price) show only when on; runtime also gates on wood_furnace_on (coordinator.py:3596).
+6cd2412c94	agree	wood_fuel.py:88	if config.get(CONF_EXTERNAL_HEAT_ENTITY):	Inference reads probes, coil, detection and entity, never the volume.
+538b900c1b	agree	wood_fuel.py:36	"mixed": {"packed": 1700.0, "loose": 1020.0},	Loose is 0.60 of packed for all species.
+8126034be4	agree	wood_fuel.py:76	return float(price_sek_m3) / useful	Price is divided by energy per billed cubic metre.
+c421ba2b95	agree	wood_fuel.py:191	or price is None	No price makes wood_fuel_ready false, so the sensor is unavailable (binary_sensor.py:309).
+e31557960c	agree	external_heat.py:507	* self.config.wood_tank_volume_l	Volume sets the remaining energy that bounds the free-heat forecast.
+01b1e137ea	agree	wood_fuel.py:530	wtype = config.get(CONF_WOOD_TYPE)	The type selects the species energy figure.
+b3f90f75a7	agree	const.py:379	DEFAULT_WOOD_TYPE: Final = "mixed"	Default is mixed.
+b5b8c4d60e	agree	valve_store.py:438	class SourceStep:	Modelled as a source in series on the emitter flow after the store; the device examples are descriptive.
+8b9fa115cb	contradict	optimizer.py:5778	if include_dhw and source_price is not None:	Only space heat is compared with the source: hot water is bought from the pump at any price (the source heats space, never the tank), and a capacity limit also leaves the pump covering the rest (valve_store.py:502).

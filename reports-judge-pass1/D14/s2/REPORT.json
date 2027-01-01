@@ -1,0 +1,1003 @@
+{
+ "dimension": "D14",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D14/s2/REPORT.md",
+ "exposure": "Read dev/audit/config/bugclasses.json, class_ratchet.json, the package at 92d38ecb64 and 17f1c55fad (rounds 11 and 10), part of dev/audit/rca/r10-livehead-cancel.md, commit subjects naming class issues, and ~/d14-gh-inputs.json. No gh call.",
+ "coverage": [
+  {
+   "step": "D14.M1",
+   "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+   "universe": 88,
+   "examined": 88,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "ledger_check.py: contradictions=0 over 88 classes, perturbed 1."
+  },
+  {
+   "step": "D14.M2",
+   "enumerator": "python3 tools/audit/enumerate.py d14-classes | grep -E '^(detector|barriered) '",
+   "universe": 59,
+   "examined": 59,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "not_reached"
+    },
+    {
+     "item": "C2",
+     "state": "not_reached"
+    },
+    {
+     "item": "C3",
+     "state": "not_reached"
+    },
+    {
+     "item": "C4",
+     "state": "not_reached"
+    },
+    {
+     "item": "C5",
+     "state": "not_reached"
+    },
+    {
+     "item": "C6",
+     "state": "not_reached"
+    },
+    {
+     "item": "C7",
+     "state": "examined"
+    },
+    {
+     "item": "C8",
+     "state": "not_reached"
+    },
+    {
+     "item": "C9",
+     "state": "not_reached"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "not_reached"
+    },
+    {
+     "item": "C13",
+     "state": "not_reached"
+    },
+    {
+     "item": "C14",
+     "state": "not_reached"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "examined"
+    },
+    {
+     "item": "C17",
+     "state": "not_reached"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "examined"
+    },
+    {
+     "item": "C20",
+     "state": "not_reached"
+    },
+    {
+     "item": "C21",
+     "state": "not_reached"
+    },
+    {
+     "item": "C22",
+     "state": "not_reached"
+    },
+    {
+     "item": "C23",
+     "state": "not_reached"
+    },
+    {
+     "item": "C24",
+     "state": "not_reached"
+    },
+    {
+     "item": "C25",
+     "state": "examined"
+    },
+    {
+     "item": "C146",
+     "state": "not_reached"
+    },
+    {
+     "item": "C149",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "run_barriers.py: 98 detector and barrier cells executed, non-zero: I1:scope_changed: needs a tree without deleted tracked files; re-run in a full worktree: rc 0, 0 unpinned of 13417 candidate sites; node:agreement: finding D14-s2-04; with its readers rc 0; st:check_scopes: called without --repo; with it, in a full worktree, SELF-TEST passed (rc 0); test:entities: 2 of 3527 checks fail on this export, which has the audit registers removed: in a full worktree the suite is rc 0, failed 0; tool:selftest_scope: finding D14-s2-04; its --self-test rc 0. Redispatched open classes are held by D14-s1 (status open or prototype-only)."
+  },
+  {
+   "step": "D14.M3",
+   "enumerator": "python3 tools/audit/enumerate.py d14-classes | grep -E '^(detector|barriered) '",
+   "universe": 59,
+   "examined": 59,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C26",
+     "state": "not_reached"
+    },
+    {
+     "item": "C27",
+     "state": "not_reached"
+    },
+    {
+     "item": "C28",
+     "state": "not_reached"
+    },
+    {
+     "item": "C29",
+     "state": "not_reached"
+    },
+    {
+     "item": "C30",
+     "state": "not_reached"
+    },
+    {
+     "item": "C31",
+     "state": "examined"
+    },
+    {
+     "item": "C32",
+     "state": "examined"
+    },
+    {
+     "item": "C33",
+     "state": "examined"
+    },
+    {
+     "item": "C34",
+     "state": "examined"
+    },
+    {
+     "item": "C35",
+     "state": "examined"
+    },
+    {
+     "item": "C36",
+     "state": "examined"
+    },
+    {
+     "item": "C37",
+     "state": "examined"
+    },
+    {
+     "item": "C38",
+     "state": "examined"
+    },
+    {
+     "item": "C39",
+     "state": "examined"
+    },
+    {
+     "item": "C40",
+     "state": "examined"
+    },
+    {
+     "item": "C41",
+     "state": "examined"
+    },
+    {
+     "item": "C42",
+     "state": "examined"
+    },
+    {
+     "item": "C43",
+     "state": "examined"
+    },
+    {
+     "item": "C44",
+     "state": "examined"
+    },
+    {
+     "item": "C45",
+     "state": "examined"
+    },
+    {
+     "item": "C46",
+     "state": "not_reached"
+    },
+    {
+     "item": "C47",
+     "state": "not_reached"
+    },
+    {
+     "item": "C48",
+     "state": "not_reached"
+    },
+    {
+     "item": "C49",
+     "state": "not_reached"
+    },
+    {
+     "item": "C50",
+     "state": "not_reached"
+    },
+    {
+     "item": "C51",
+     "state": "not_reached"
+    },
+    {
+     "item": "C52",
+     "state": "examined"
+    },
+    {
+     "item": "C53",
+     "state": "not_reached"
+    },
+    {
+     "item": "C54",
+     "state": "not_reached"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "not_reached"
+    },
+    {
+     "item": "C59",
+     "state": "not_reached"
+    },
+    {
+     "item": "C60",
+     "state": "not_reached"
+    },
+    {
+     "item": "C61",
+     "state": "examined"
+    },
+    {
+     "item": "C62",
+     "state": "not_reached"
+    },
+    {
+     "item": "C63",
+     "state": "not_reached"
+    },
+    {
+     "item": "C64",
+     "state": "examined"
+    },
+    {
+     "item": "C65",
+     "state": "not_reached"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "examined"
+    },
+    {
+     "item": "C71",
+     "state": "not_reached"
+    },
+    {
+     "item": "C72",
+     "state": "not_reached"
+    },
+    {
+     "item": "C73",
+     "state": "not_reached"
+    },
+    {
+     "item": "C74",
+     "state": "not_reached"
+    },
+    {
+     "item": "C75",
+     "state": "not_reached"
+    },
+    {
+     "item": "C76",
+     "state": "not_reached"
+    },
+    {
+     "item": "C77",
+     "state": "not_reached"
+    },
+    {
+     "item": "C78",
+     "state": "not_reached"
+    },
+    {
+     "item": "C79",
+     "state": "not_reached"
+    },
+    {
+     "item": "C80",
+     "state": "not_reached"
+    },
+    {
+     "item": "C81",
+     "state": "examined"
+    },
+    {
+     "item": "C143",
+     "state": "not_reached"
+    },
+    {
+     "item": "C144",
+     "state": "not_reached"
+    },
+    {
+     "item": "C147",
+     "state": "examined"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "27 ratcheted classes: own null and perturbation green in tests/class_ratchet.py --self-test; suite_plants.py refused 11 of 12 planted classes, blind ['P6']; prefix_recall.py on rounds 10 and 11 trees; known D14-issue-4751, D14-issue-3757, D14-issue-3744 met. GitHub inputs 2026-12-30T00:00:00Z..2026-12-31T19:15:35Z, status 0, no row not_reached. N-relay-handoff-starvation ran on refs rebuilt from main's history (relay_lag_history.py), not on origin's live refs. Suite-held classes without a plant of ours rest on the suite's own controls."
+  },
+  {
+   "step": "D14.M4",
+   "enumerator": "python3 tools/audit/enumerate.py d14-classes | grep -E '^(detector|barriered) '",
+   "universe": 59,
+   "examined": 59,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C82",
+     "state": "not_reached"
+    },
+    {
+     "item": "C83",
+     "state": "not_reached"
+    },
+    {
+     "item": "C84",
+     "state": "not_reached"
+    },
+    {
+     "item": "C85",
+     "state": "not_reached"
+    },
+    {
+     "item": "C86",
+     "state": "not_reached"
+    },
+    {
+     "item": "C87",
+     "state": "examined"
+    },
+    {
+     "item": "C88",
+     "state": "examined"
+    },
+    {
+     "item": "C89",
+     "state": "examined"
+    },
+    {
+     "item": "C90",
+     "state": "examined"
+    },
+    {
+     "item": "C91",
+     "state": "examined"
+    },
+    {
+     "item": "C92",
+     "state": "examined"
+    },
+    {
+     "item": "C93",
+     "state": "examined"
+    },
+    {
+     "item": "C94",
+     "state": "examined"
+    },
+    {
+     "item": "C95",
+     "state": "examined"
+    },
+    {
+     "item": "C96",
+     "state": "examined"
+    },
+    {
+     "item": "C97",
+     "state": "examined"
+    },
+    {
+     "item": "C98",
+     "state": "examined"
+    },
+    {
+     "item": "C99",
+     "state": "examined"
+    },
+    {
+     "item": "C100",
+     "state": "examined"
+    },
+    {
+     "item": "C101",
+     "state": "examined"
+    },
+    {
+     "item": "C102",
+     "state": "not_reached"
+    },
+    {
+     "item": "C103",
+     "state": "not_reached"
+    },
+    {
+     "item": "C104",
+     "state": "not_reached"
+    },
+    {
+     "item": "C105",
+     "state": "not_reached"
+    },
+    {
+     "item": "C106",
+     "state": "not_reached"
+    },
+    {
+     "item": "C107",
+     "state": "examined"
+    },
+    {
+     "item": "C108",
+     "state": "not_reached"
+    },
+    {
+     "item": "C109",
+     "state": "not_reached"
+    },
+    {
+     "item": "C110",
+     "state": "not_reached"
+    },
+    {
+     "item": "C111",
+     "state": "not_reached"
+    },
+    {
+     "item": "C112",
+     "state": "examined"
+    },
+    {
+     "item": "C113",
+     "state": "not_reached"
+    },
+    {
+     "item": "C114",
+     "state": "not_reached"
+    },
+    {
+     "item": "C115",
+     "state": "not_reached"
+    },
+    {
+     "item": "C116",
+     "state": "not_reached"
+    },
+    {
+     "item": "C117",
+     "state": "examined"
+    },
+    {
+     "item": "C118",
+     "state": "not_reached"
+    },
+    {
+     "item": "C119",
+     "state": "not_reached"
+    },
+    {
+     "item": "C120",
+     "state": "not_reached"
+    },
+    {
+     "item": "C121",
+     "state": "not_reached"
+    },
+    {
+     "item": "C122",
+     "state": "not_reached"
+    },
+    {
+     "item": "C123",
+     "state": "examined"
+    },
+    {
+     "item": "C124",
+     "state": "not_reached"
+    },
+    {
+     "item": "C125",
+     "state": "not_reached"
+    },
+    {
+     "item": "C126",
+     "state": "examined"
+    },
+    {
+     "item": "C127",
+     "state": "not_reached"
+    },
+    {
+     "item": "C128",
+     "state": "not_reached"
+    },
+    {
+     "item": "C129",
+     "state": "not_reached"
+    },
+    {
+     "item": "C130",
+     "state": "not_reached"
+    },
+    {
+     "item": "C131",
+     "state": "not_reached"
+    },
+    {
+     "item": "C132",
+     "state": "examined"
+    },
+    {
+     "item": "C133",
+     "state": "not_reached"
+    },
+    {
+     "item": "C134",
+     "state": "not_reached"
+    },
+    {
+     "item": "C135",
+     "state": "not_reached"
+    },
+    {
+     "item": "C136",
+     "state": "not_reached"
+    },
+    {
+     "item": "C137",
+     "state": "not_reached"
+    },
+    {
+     "item": "C138",
+     "state": "not_reached"
+    },
+    {
+     "item": "C139",
+     "state": "examined"
+    },
+    {
+     "item": "C140",
+     "state": "examined"
+    },
+    {
+     "item": "C141",
+     "state": "examined"
+    },
+    {
+     "item": "C142",
+     "state": "not_reached"
+    },
+    {
+     "item": "C145",
+     "state": "not_reached"
+    },
+    {
+     "item": "C148",
+     "state": "examined"
+    },
+    {
+     "item": "C151",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "seam_turnover.py: seams new since 488b1e37c3 in 27 classes; restore_window.py; findings D14-s2-01 to -05. GitHub inputs 2026-12-30T00:00:00Z..2026-12-31T19:15:35Z, status 0, no row not_reached."
+  },
+  {
+   "step": "D14.M5",
+   "enumerator": "python3 tools/audit/enumerate.py d14-classes",
+   "universe": 88,
+   "examined": 88,
+   "not_reached": [],
+   "redispatched": [],
+   "evidence": "ledger_check.py: every barriered class names a file run.sh or a workflow runs; ratchet_slack.py. Gate seconds per barrier are in REPORT.md, provisional."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D14.M3",
+   "what": "C144: only the restore interleavings were driven; its config_flow currency part is P8, held by D14-s1. C142 and C151 ask for a nightly replay sweep and quiet-window cycle_cost: this box was never quiet."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D14-s2-01",
+   "scope": "D14-s2",
+   "step": "D14.M5",
+   "title": "The class ratchet holds 13 seams of slack over 7 classes, so new P1 and P7 seams pass the gate",
+   "severity": "low",
+   "claim": "At the baseline 7 ratcheted classes sit below their recorded count by 13 seams in all, and tests/class_ratchet.py exits 0 on a newly planted P1 seam and a newly planted P7 seam.",
+   "mechanism": "judge_count passes a count below its record and only prints \"re-record\"; the drop is never written back, so the record becomes headroom: N-order-coupling 3, N-record-before-send 2, N-solve-recompute 1, N-stale-step-actuation 1, P1 4, P7 1, P2 1.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/ratchet_slack.py",
+    "harness_path": "dev/audit/rounds/round13/D14/s2/ratchet_slack.py",
+    "value": 13,
+    "unit": "seams",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "box B7, x86_64 Linux, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; other suites of this seat were running",
+    "tolerance": "exact",
+    "load1": 8.18,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/class_ratchet.py:judge_count",
+   "perturbation": {
+    "change": "re-record each planted class's count at the enumerator's reading (a tight record)",
+    "expected_direction": "to_zero",
+    "observed_value": "planted_accepted 2 -> 0 of 2"
+   },
+   "metric_definition": "sum over ratcheted classes of recorded count minus enumerated count at the baseline; and planted new seams the gate accepts",
+   "phenomenon_property": "A class barrier refuses every new seam of its class: its recorded count equals the count the enumerator reads on main",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/ratchet_slack.py",
+   "null_control": {
+    "command": "the same harness, unplanted copy",
+    "value": 0,
+    "note": "base_rc=0, classes_read=27 of 27"
+   },
+   "proposed_fix_scope": "Refuse (or auto-commit, as the ledger autofix jobs do) a count below its record, so the record follows each fix; about 0 added gate seconds, the counts are already taken.",
+   "files": [
+    "tests/class_ratchet.py",
+    "dev/audit/config/class_ratchet.json"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-structure-blind"
+  },
+  {
+   "id": "D14-s2-02",
+   "scope": "D14-s2",
+   "step": "D14.M3",
+   "title": "The live-head cancel detector counts the merge train's own recorded pause as an outside cancel",
+   "severity": "low",
+   "claim": "livehead_cancels.in_class puts a cancel POSTed by the in-tree tools/audit/seat/ci_pause.py into the class whose definition is \"outside every in-tree canceller\" (1 of 1), so its reading cannot separate the owner-ruled pause from the class.",
+   "mechanism": "in_class keys on the canceller's login alone. ci_pause.CiPause.poll cancels at the live head under the operator's credential and records the run ids in paused.json, which the detector neither reads nor reports. Over 2026-12-30T00:00Z..2026-12-31T19:15:35Z it reads 25 attempts of 245 and 260.3 min (15 dropped, 7 restarted, 3 duplicate); none can be attributed to or cleared of the pause.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/livehead_pause_blind.py",
+    "harness_path": "dev/audit/rounds/round13/D14/s2/livehead_pause_blind.py",
+    "value": 1,
+    "unit": "misread cancels of 1",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "box B7, x86_64 Linux, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; other suites of this seat were running",
+    "tolerance": "exact",
+    "load1": 5.0,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "dev/audit/harnesses/livehead_cancels.py:in_class",
+   "perturbation": {
+    "change": "drop the run ids in the pause's own paused.json record before counting",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "cancels POSTed by CiPause.poll that in_class counts as the class",
+   "phenomenon_property": "The detector of N-livehead-operator-cancel counts only cancels no in-tree canceller made",
+   "seam_rule": "grep -rnE \"actions/runs/.*/cancel\" tools --include=*.py (cancel_superseded.py, ci_pause.py, ci_probe.py)",
+   "null_control": {
+    "command": "the same harness, canceller github-actions[bot]",
+    "value": 0
+   },
+   "proposed_fix_scope": "Have ci_pause publish each pause where the detector can read it (its record is local to the train host) and subtract those run ids; list ci_pause among the in-tree cancellers in the ledger entry.",
+   "files": [
+    "dev/audit/harnesses/livehead_cancels.py",
+    "tools/audit/seat/ci_pause.py",
+    "dev/audit/config/bugclasses.json"
+   ],
+   "stop_rule_class": "bug",
+   "class_guess": "N-livehead-operator-cancel"
+  },
+  {
+   "id": "D14-s2-03",
+   "scope": "D14-s2",
+   "step": "D14.M3",
+   "title": "The N-step-grid barrier skips card inputs: an off-grid slider minimum passes every gate arm",
+   "severity": "low",
+   "claim": "Of 4 planted off-grid edits of the card's what-if sliders, the full enumerator flags 4; 2 (a minimum of 16.05 on wi-temp, 0.605 on wi-quiet-frac) pass both the ratcheted --no-card form and tests/card.mjs.",
+   "mechanism": "class_ratchet.json runs n_step_grid.py with --no-card, so surface C, where 4 of the 7 ledger instances sit, is not ratcheted. tests/card.mjs reads each slider's step but hardcodes its minimum (16, 35, 0.6).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/step_grid_card_gap.py",
+    "harness_path": "dev/audit/rounds/round13/D14/s2/step_grid_card_gap.py",
+    "value": 2,
+    "unit": "planted edits missed of 4",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "box B7, x86_64 Linux, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; other suites of this seat were running",
+    "tolerance": "exact",
+    "load1": 6.91,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/audit/classes/n_step_grid.py:probe_card",
+   "perturbation": {
+    "change": "judge with the card arm (drop --no-card from the ratchet args)",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "planted off-grid card inputs the full enumerator flags while the ratchet form reads 0 and tests/card.mjs exits 0",
+   "phenomenon_property": "Every card number input can show and submit every stored value its backend validator admits (min + k*step)",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 tools/audit/classes/n_step_grid.py",
+   "null_control": {
+    "command": "the same harness, unedited copy",
+    "value": 0,
+    "note": "full=0, ratchet form 0, card.mjs rc 0"
+   },
+   "proposed_fix_scope": "Read each slider's own min in the #3783 check of tests/card.mjs (no added seconds), or run surface C in tests.yml's browser job (about 3 s, provisional).",
+   "files": [
+    "dev/audit/config/class_ratchet.json",
+    "tests/card.mjs",
+    "tools/audit/classes/n_step_grid.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "N-step-grid"
+  },
+  {
+   "id": "D14-s2-04",
+   "scope": "D14-s2",
+   "step": "D14.M1",
+   "title": "Three classes record a detector command that exits without a reading when run as recorded",
+   "severity": "low",
+   "claim": "Run as recorded, the detector commands of I4 (rc 1, 7 concepts REFUSED), R10-SELFTEST-TABLE-SHRINK and R11-SELFTEST-TABLE-ADDITIONS (rc 2, usage text) give no seam count.",
+   "mechanism": "agreement.mjs needs --py-json from agreement_py.py --out, and selftest_scope.py check needs --traces; governance.yml passes both, the ledger's command names neither. Resembles D14-s2-81, which is N-staleness alone and an import error.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/ledger_commands.py",
+    "harness_path": "dev/audit/rounds/round13/D14/s2/ledger_commands.py",
+    "value": 3,
+    "unit": "classes of 3",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "box B7, x86_64 Linux, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; other suites of this seat were running",
+    "tolerance": "exact",
+    "load1": 7.0,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools/policy/agreement.mjs (whole program) and tools/ci/selftest_scope.py:main",
+   "perturbation": {
+    "change": "give I4 the --py-json file the governance lane gives it",
+    "expected_direction": "down",
+    "observed_value": 2
+   },
+   "metric_definition": "classes whose recorded detector command exits non-zero without a reading",
+   "phenomenon_property": "A detector command in the ledger, run from the root as written, prints its class's reading",
+   "seam_rule": "jq -r 'to_entries[]|select(.value.detector?)|.key+\"\\t\"+.value.detector' dev/audit/config/bugclasses.json",
+   "null_control": {
+    "command": "the same harness, N-restore-race's recorded command",
+    "value": 0
+   },
+   "proposed_fix_scope": "Record the runnable form (the agreement_py.py --out step, the --traces directory and how it is made) in the three entries.",
+   "files": [
+    "dev/audit/config/bugclasses.json"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D14-s2-05",
+   "scope": "D14-s2",
+   "step": "D14.M3",
+   "title": "The P6 barrier judges payload reads in eleven named modules only; a new consumer module passes",
+   "severity": "low",
+   "claim": "A new package module that reads a coordinator.data key nothing produces passes tests/entities.py's P6 section (1 of 1), and 2 live payload reads, in notifier.py and plan_rows.py, are judged by no arm.",
+   "mechanism": "_p6_arm_k skips every module not in the hand-kept P6_CONSUMER_MODULES set (ten files) or __init__.py, and it does not follow a payload handed on as an argument (notifier.handle, plan_rows.horizon_of). Neither live read lacks a producer today.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/p6_unread_modules.py",
+    "harness_path": "dev/audit/rounds/round13/D14/s2/p6_unread_modules.py",
+    "value": 1,
+    "unit": "planted reads accepted of 1",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "box B7, x86_64 Linux, 4 vCPU, 15 GB",
+    "cpu_or_wall": "count",
+    "contention_note": "counts only; other suites of this seat were running",
+    "tolerance": "exact",
+    "load1": 8.0,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tests/entities.py:_p6_arm_k",
+   "perturbation": {
+    "change": "judge every package module as a consumer, following a handed-on payload",
+    "expected_direction": "to_zero",
+    "observed_value": 0
+   },
+   "metric_definition": "planted reads of an unproduced coordinator.data key in a new module that the P6 arm accepts",
+   "phenomenon_property": "Every literal key read off the coordinator payload, in any package module, has a producer",
+   "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/p6_unread_modules.py",
+   "null_control": {
+    "command": "the same harness, the same read planted in sensor.py",
+    "value": 0
+   },
+   "proposed_fix_scope": "Judge every package module and keep only a reasoned exemption list; follow a payload passed as an argument one call deep. Under 15 s added (provisional).",
+   "files": [
+    "tests/entities.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "P6"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "Every ledger entry agrees with its counts, paths and gate home",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/ledger_check.py",
+   "value": "contradictions=0 of 88; perturbed=1"
+  },
+  {
+   "claim": "A manual plan or mode set while a restore is still reading is not lost (N-restore-race)",
+   "command": "PYTHONPATH=tests:tests/hastub python3 dev/audit/rounds/round13/D14/s2/restore_window.py",
+   "value": "lost=0 of 2; null 0; barrier removed 2 of 2"
+  },
+  {
+   "claim": "All 27 ratcheted classes pass their own null, perturbation and refusal controls",
+   "command": "PYTHONPATH=tests/hastub python3 tests/class_ratchet.py --self-test",
+   "value": "failed=0 in 27 of 27"
+  },
+  {
+   "claim": "The leaf-import detector reads 0 at round 11's tree, where the ledger's six instances are import edges that reach no solver",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/prefix_recall.py OUTDIR N-leaf-imports-solver",
+   "value": "leaf_seams=0, rc 0"
+  },
+  {
+   "claim": "known open D14-s2-81 does not reproduce here: the recorded N-staleness command runs",
+   "command": "PYTHONPATH=tests/hastub:custom_components /root/venv-ci/bin/python3 tools/audit/classes/n_staleness.py",
+   "value": "rc=0, flagged=14"
+  },
+  {
+   "claim": "No dispatch in the window lost ledger minutes (N-dispatch-overreach)",
+   "command": "row N-dispatch-overreach of d14-gh-inputs.json",
+   "value": "70 dispatches, lost_ledger_min=0.0"
+  },
+  {
+   "claim": "The coarse slider steps the ledger names are refused by tests/card.mjs",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/step_grid_card_gap.py",
+   "value": "2 of 2 refused"
+  },
+  {
+   "claim": "No production mutation site is unpinned at the baseline (I1), in a full worktree",
+   "command": "PYTHONPATH=tests/hastub python3 tests/mutation_table.py --scope changed --base HEAD~1",
+   "value": "rc 0; 0 unpinned of 13417"
+  },
+  {
+   "claim": "The pre-push self-test holds (N-body-lint-bounce, N-host-platform-unrun)",
+   "command": "bash tools/pr/prepr.sh --self-test",
+   "value": "637 passed, 0 failed"
+  },
+  {
+   "claim": "N-relay-handoff-starvation is not shown: handoffs on main history wait past the 15 min limit, but the merges found include batch merges, so this wait mixes batching with the relay pass and bounds the relay lag from above only",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/relay_lag_history.py",
+   "value": "37 of 53 late, median 51.7 min, max 2198 min; null 0; limit 0 gives 53"
+  },
+  {
+   "claim": "P1's barrier in tests/finite_boundary.py refuses a planted re-introduction",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR p1",
+   "value": "FAIL the boundary quarantines nan at every depth  [scrubbed={'leaf': nan, 'nested': [[nan], {'k': nan}]}]"
+  },
+  {
+   "claim": "N-future-instant's barrier in tests/finite_boundary.py refuses a planted re-introduction",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR instant",
+   "value": "FAIL a minute-precision stamp (16 characters) beyond the clock is bounded; inside it, and a date-only key, are kept  [bounded=['2030-01-01T00:00', '2025-06-01T1"
+  },
+  {
+   "claim": "N-missing-unit-scale's barrier in tests/features_inputs.py refuses a planted re-introduction",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR unit",
+   "value": "FAIL N-missing-unit-scale: normalize_price_per_kwh divides every PRICE_MINOR_UNITS x PRICE_ENERGY_TO_KWH pair by 100  [30 mismatch(es): [('c/kwh', 2.0, 0.02), ("
+  },
+  {
+   "claim": "N-structure-blind's barrier in tests/structure.py refuses a planted re-introduction",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR structure",
+   "value": "FAIL dead_top_level_symbols 1 > 0 (+1)"
+  },
+  {
+   "claim": "P11's barrier in tests/ha_contract.py refuses a planted re-introduction",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR p11",
+   "value": "FAIL util.dt.parse_datetime: an unparseable string is None rather than an exception  [AssertionError: ]"
+  },
+  {
+   "claim": "N-unload-return's barrier in tests/entities.py refuses a planted re-introduction",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR entities",
+   "value": "FAIL R11-HOTFIX-10416 class barrier: every on_unload registration returns None (or is an unsubscribe factory's result)  [zz_planted.py:12 _stop is not annotated"
+  },
+  {
+   "claim": "N-log-flood's barrier in tests/entities.py refuses a planted re-introduction",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR entities",
+   "value": "FAIL R10 N-log-flood barrier: every unlatched WARNING/ERROR is on the reasoned list with its exact count -- a persisting condition goes through log_held  [misma"
+  },
+  {
+   "claim": "N-no-expiry's barrier in tests/entities.py refuses a planted re-introduction",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR entities",
+   "value": "FAIL R10 N-no-expiry barrier: every 'entry covering now' lookup goes through plan_step.covering_index or is on the reasoned list with its exact count  [mismatch"
+  },
+  {
+   "claim": "P3's barrier in tests/features_cycle.py refuses a planted re-introduction",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR p3",
+   "value": "FAIL R9-P3: every floor on a thermal parameter lives in one function with one constant, and nothing divides by that parameter raw  [160 modules; slab_thermal_ma"
+  },
+  {
+   "claim": "N-staleness's barrier in tests/features.py refuses a planted re-introduction",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR staleness",
+   "value": "FAIL every age-limited key declares its on-change limit, no lower than its polling one, and each kept equal is named with its reason  [undeclared [], equal unna"
+  },
+  {
+   "claim": "P7's barrier in tests/features.py refuses a planted re-introduction",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D14/s2/suite_plants.py OUTDIR staleness",
+   "value": "FAIL the next-window countdown is the zone's real hours across a DST change (00:30 to a 04:00 window: 2.5 h spring, 4.5 h autumn, 3.5 h plain)  [{'spring': 3.5,"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D14/s2/ledger_check.py",
+  "dev/audit/rounds/round13/D14/s2/ledger_commands.py",
+  "dev/audit/rounds/round13/D14/s2/livehead_pause_blind.py",
+  "dev/audit/rounds/round13/D14/s2/livehead_window.py",
+  "dev/audit/rounds/round13/D14/s2/p6_unread_modules.py",
+  "dev/audit/rounds/round13/D14/s2/prefix_recall.py",
+  "dev/audit/rounds/round13/D14/s2/ratchet_slack.py",
+  "dev/audit/rounds/round13/D14/s2/relay_lag_history.py",
+  "dev/audit/rounds/round13/D14/s2/restore_window.py",
+  "dev/audit/rounds/round13/D14/s2/run_barriers.py",
+  "dev/audit/rounds/round13/D14/s2/seam_turnover.py",
+  "dev/audit/rounds/round13/D14/s2/step_grid_card_gap.py",
+  "dev/audit/rounds/round13/D14/s2/suite_plants.py"
+ ],
+ "leads": []
+}

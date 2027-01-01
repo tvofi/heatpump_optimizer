@@ -1,0 +1,23 @@
+CHECK True dhw_windows weekend selector :: {('sel', 'thu'): (45.0, 27.4, 6.0), ('sel', 'sat'): (25.8, 45.9, 12.0), ('days', 'thu'): (45.0, 27.4, 6.0), ('days', 'sat'): (25.8, 45.9, 12.0)}
+CHECK True dhw_windows across midnight and at Friday's midnight :: {'wrap': (True, 0.0, 31.1), 'fri18': (False, 14.0, 45.0), 'fri18 wrap': (False, 4.0, 45.0)}
+CHECK True day_start_hour after day_end_hour (night worker) :: refused: ('temperature', {'day_end_hour': 'day_window_empty'})
+CHECK True day hours 0 and 24 :: [(20.62296491637754, 20.27678825954398), (19.344038583886277, 18.98213869222809)]
+CHECK True comfort_weight 5/10/20 monotone, room deviation :: [0.6811775630011457, 0.49178767118334493, 0.48355006811913087, 0.4798046785742658]
+CHECK True optimization_interval drives the refresh timer :: [(10, 10.0), (45, 45.0), (120, 120.0)]
+CHECK True indoor/outdoor/tank sensors in degF :: (20.0, -5.0, 50.0)
+CHECK True indoor sensor unavailable: the model carries on :: (20.0, 19.868526802959547, 'optimal', '1 missing')
+CHECK True solar_radiation sensor: now only, later sun from the source :: [(0.0, 0.0, 0.0), (3.43, 0.0, 0.0)]
+CHECK True fault for 10 min suspends the switch write until it clears; under 10 min does not :: ([('00:00', 'turn_off'), ('01:00', 'turn_off')], 1, 1, 2, 'supply_held')
+CHECK True switch role as input_boolean and climate :: {'input_boolean': [('input_boolean', 'turn_off')], 'climate': [('climate', 'turn_off')]}
+CHECK False floor return: 12 K rule waived for a radiator loop derived from the building :: {'floor': (22.0, 38.0), 'radiators': (22.0, 38.0)}
+CHECK True reconfigure: a cleared sensor is removed, an untouched one and later options are kept :: (None, 58.0, 'New', None)
+CHECK True zone day target empty follows the house :: [23.2, 25.48, 37.59]
+CHECK True zones replace the two-zone choice; all removed gives it back :: (3, None, False)
+CHECK True zone areas and loss factors: only the proportions count :: [24.41, 24.41, 24.65, 24.65]
+CHECK True zone with no emitter :: {'no target': "('zone_group', {'zone_day_c': 'zone_target_needed'})", 'none': 38.8, 'none+18': 21.2}
+CHECK True restart keeps every flow-only row (JSON round trip, new coordinator) :: {'quick': (True, 19.79, 19.79), 'tibber': (True, 22.13, 22.13), 'weather': (True, 24.09, 24.09), 'zones': (True, 36.7, 36.7)}
+RESULT checks=18 count
+RESULT checks_failing=1 count
+RESULT thread_factor=2.145 ratio
+RESULT load1=5.71 load
+RESULT swapins=0 count

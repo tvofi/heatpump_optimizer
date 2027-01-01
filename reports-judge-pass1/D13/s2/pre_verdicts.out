@@ -1,0 +1,182 @@
+UNSEEN 12-23T10:20 pre-4853-bc7a794f class-open landed
+UNSEEN 12-23T11:18 pre-hotfix-86ff6a50 class-open landed
+UNSEEN 12-23T12:04 pre-4873-20c96653 class-open landed
+UNSEEN 12-23T12:41 pre-untracked-task-df432638 class-open landed
+UNSEEN 12-23T13:52 pre-class-gaps-75d03fb2 class-open landed
+UNSEEN 12-23T14:01 pre-merge-integrity-4c25f7ee class-open landed
+UNSEEN 12-23T14:08 pre-harn-d14-gh-8930832a harness landed
+UNSEEN 12-23T14:08 pre-4867-ea1c5325 wrong-caption landed
+UNSEEN 12-23T14:08 pre-4854-a1f7a189 harness
+UNSEEN 12-23T14:17 pre-harn-d15-inputs-69d561b4 class-open landed
+UNSEEN 12-23T15:02 pre-4845-ad1ea5dc mutation-vacuous landed
+UNSEEN 12-23T15:04 pre-4809-b779d7ff class-open landed
+UNSEEN 12-23T15:15 pre-4879-211b9612 class-open landed
+UNSEEN 12-23T16:20 pre-4873-f6db76ab class-open landed
+UNSEEN 12-23T16:21 pre-4858-8dfa1a74 mutation-vacuous landed
+UNSEEN 12-23T16:22 pre-4859-216040cb class-open landed
+UNSEEN 12-23T16:48 pre-4870-189e8cf0 harness landed
+UNSEEN 12-23T16:52 pre-4859-a585cd63 class-open
+UNSEEN 12-23T17:03 pre-4862-cc061185 class-open landed
+UNSEEN 12-23T17:25 pre-4888-905ed933-local harness landed
+UNSEEN 12-23T17:26 pre-4843-f6b680b6-local correctness landed
+UNSEEN 12-23T17:31 pre-4889-2f184224-local rule-lost landed
+UNSEEN 12-23T17:32 pre-4890-ec43ace2-local readback-regression landed
+UNSEEN 12-23T17:39 pre-4849-145018f7-local architecture-unsound landed
+UNSEEN 12-23T17:41 pre-4867-839de51d-local wrong-caption landed
+UNSEEN 12-23T17:42 pre-4892-65bbd929-local prompt-contradiction landed
+UNSEEN 12-23T17:53 pre-4782-7ace3c5a-local harness
+UNSEEN 12-23T17:59 pre-4885-e9339831-local2 class-open landed
+UNSEEN 12-23T18:07 pre-4889-120c233c-local2 budget landed
+UNSEEN 12-23T18:56 pre-seam-store-caae4689 class-open landed
+UNSEEN 12-23T20:30 pre-4854-190613f1 history-drops-code
+UNSEEN 12-23T20:31 pre-4899-553bac30 class-open landed
+UNSEEN 12-23T20:31 pre-4888-d9816a94-local2 harness landed
+UNSEEN 12-23T20:50 pre-4849-1f907121 class-open landed
+UNSEEN 12-23T21:04 pre-4862-87d3f4c5 class-open landed
+UNSEEN 12-23T21:34 pre-4899-bab690e1 regression landed
+UNSEEN 12-23T21:39 pre-4843-6f765279 correctness landed
+UNSEEN 12-23T22:36 pre-test-barriers-ca3d7afb class-open landed
+UNSEEN 12-23T22:51 pre-4862-fc4088ca class-open landed
+UNSEEN 12-23T22:55 pre-4849-53fb9802 mutation-vacuous landed
+UNSEEN 12-23T22:59 pre-4899-b5bc7cb2 regression landed
+UNSEEN 12-23T23:07 pre-4859-0cfc99a3 regression landed
+UNSEEN 12-24T00:57 pre-4899-50a225b2 instrument-self-tests landed
+UNSEEN 12-24T01:12 pre-4880-99608e52 merge-conflict landed
+UNSEEN 12-24T01:42 pre-4879-21b15ccd copy-claimed landed
+UNSEEN 12-24T02:01 pre-4862-3d323ccd class-open landed
+UNSEEN 12-24T03:10 pre-nzone-561637d9 log-flood landed
+UNSEEN 12-24T04:21 pre-4855-885689e7-local ratchet landed
+UNSEEN 12-24T04:47 pre-nzone-schema-ca6960e5 repository-checks-red landed
+UNSEEN 12-24T04:54 pre-act-wrong-first-40f28ce0 text-false landed
+UNSEEN 12-24T06:35 pre-modes-f-5f4e25bb class-open landed
+UNSEEN 12-24T06:41 pre-entry-config-f-beb3f686 class-ratchet landed
+UNSEEN 12-24T06:55 pre-services-repairs-f-c2efbac3 no-hot-water-regression landed
+UNSEEN 12-24T07:01 pre-harn-d15-replay-56c597df mutation-vacuous landed
+UNSEEN 12-24T07:03 pre-config-validation-p2-9c9b0068 class-open landed
+UNSEEN 12-24T07:19 pre-4862-r5-0dfab883 harness landed
+UNSEEN 12-24T07:47 pre-actuation-step-ab8602d7-local code landed
+UNSEEN 12-24T08:06 pre-solver-tank-credit-eacf4814-local repository-checks-red landed
+UNSEEN 12-24T08:38 pre-solver-tank-credit-eacf4814 merge-conflict landed
+UNSEEN 12-24T09:16 pre-actuation-feedback-c2802d6e unread-meter-as-stop
+UNSEEN 12-24T09:27 pre-4909-b0c9bc5c-local tests-red landed
+UNSEEN 12-24T09:27 pre-4910-dba91e16-local tests-red landed
+UNSEEN 12-24T10:15 pre-4912-3e7dd8f4-local false-text landed
+UNSEEN 12-24T10:31 pre-learners-admission-f-184f5c22-local merge-conflict landed
+UNSEEN 12-24T10:51 pre-4909-ab8f1d38-local tests-red landed
+UNSEEN 12-24T11:29 pre-money-settlement-35de7ae6 score-regression landed
+UNSEEN 12-24T11:30 pre-money-settlement-e64103d8-local score-regression landed
+UNSEEN 12-24T11:50 pre-nzone-solver-89a40b4e-local copy-claimed landed
+UNSEEN 12-24T13:01 pre-learners-sysid-f-40dc2bb2-local last-command-overrun landed
+UNSEEN 12-24T13:42 pre-solver-tank-credit-7877bed3-local solve-time landed
+UNSEEN 12-24T14:09 pre-config-flow-input-ad4e0112-local copied-name landed
+UNSEEN 12-24T14:09 pre-card-visual-f-b9de86c4 class-open landed
+UNSEEN 12-24T16:21 pre-solver-tank-credit-d41af7ab-local product-tradeoff-regression landed
+UNSEEN 12-24T17:36 pre-m3-duplication-554e1989-local product-tradeoff-regression landed
+UNSEEN 12-24T19:23 pre-solver-tank-credit-3bc41d87-local product-tradeoff-regression landed
+UNSEEN 12-24T19:31 pre-archscore-recalibration-9607b6d7-local class-open landed
+UNSEEN 12-24T20:15 pre-m2-p4-58906407-local regression landed
+UNSEEN 12-24T21:10 pre-nzone-learner-p2-c8e5df65-local other landed
+UNSEEN 12-24T21:39 pre-nzone-cycle-surface-p1-0339d225-local other landed
+UNSEEN 12-24T21:40 pre-m5-card-split-p1-66417391-local class-open
+UNSEEN 12-24T22:35 pre-m5-card-split-p1-60783008-local class-open
+UNSEEN 12-24T23:20 pre-nzone-config-flow-f756df06-local stale-layout landed
+UNSEEN 12-24T23:36 pre-batch-b-459a8346-local test landed
+UNSEEN 12-25T00:17 pre-archscore-recalibration-5e4a1d7c-local class-open landed
+UNSEEN 12-25T00:42 pre-m4-options-schema-b264afde-local behaviour-changed landed
+UNSEEN 12-25T00:52 pre-m5-card-split-p4-864e26b6-local class-open
+UNSEEN 12-25T01:35 pre-cycle-mean-draw-8ad7219f-local class-open
+UNSEEN 12-25T01:37 pre-batch-c-2d960d09-local pending landed
+UNSEEN 12-25T01:42 pre-batch-c-fcc82e02-local pending landed
+UNSEEN 12-25T01:51 pre-power-switch-on-stop-bede7452-local class-open
+UNSEEN 12-25T03:46 pre-nzone-card-docs-82b033b4-local harness
+UNSEEN 12-25T04:38 pre-batch-c-f53f834f-local regression landed
+UNSEEN 12-25T05:25 pre-nzone-card-docs-c621c322-local harness
+UNSEEN 12-25T05:38 pre-power-switch-on-stop-df511d10-local owner-confirmation
+UNSEEN 12-25T06:41 pre-recalibration-f85a49ed-local tests-red landed
+UNSEEN 12-25T08:17 pre-gov-merge-classes-3f7d6857-local carry-runner landed
+UNSEEN 12-25T09:28 pre-gov-metrics-4874e2b0-local mutation-vacuous landed
+UNSEEN 12-25T09:40 pre-owner-disinfection-cycle-a2db412a-local false-credit
+UNSEEN 12-25T09:54 pre-eval-coverage-read-c670e34a-local carry-overcredit landed
+UNSEEN 12-25T10:10 pre-nzone-config-flow-8ddde99a-local stale-layout landed
+UNSEEN 12-25T10:12 pre-text-tools-stable-ad26e30f-local text-false landed
+UNSEEN 12-25T10:45 pre-batch-d1-d4a8445a-local code landed
+UNSEEN 12-25T10:46 pre-batch-d1-join-d4a8445a-local tests landed
+UNSEEN 12-25T11:53 pre-hotfix-1111-be5aa443-local own-red landed
+UNSEEN 12-25T11:54 pre-owner-disinfection-cycle-ab74c976-local stall-after-a-draw
+UNSEEN 12-25T14:08 pre-owner-batch-builder-a0696d34-local false-reviewed landed
+UNSEEN 12-25T15:12 pre-ledgered-survivors-p2-24e881b9-local test-copies-formula landed
+UNSEEN 12-25T15:51 pre-owner-circulation-planning-ece754ae-local row-worse
+UNSEEN 12-25T18:14 pre-class-close-product-p3-00860f72-local class-open landed
+UNSEEN 12-25T18:58 pre-disinfection-2a6d5846-local product-tradeoff-regression
+UNSEEN 12-25T20:18 pre-owner-circulation-planning-0d93479e-local row-worse
+UNSEEN 12-25T20:43 pre-outside-why-now-8dd9bac6-local false-statement landed
+UNSEEN 12-25T20:52 pre-simplify-p07-44b614ca-local tests landed
+UNSEEN 12-25T20:57 pre-outside-learn-freeze-a9b97795-local class-open landed
+UNSEEN 12-25T22:37 pre-class-close-product-p2-9ad9937c-local null-control-fails landed
+UNSEEN 12-25T23:01 pre-outside-why-now-79ddea0d-local false-statement landed
+UNSEEN 12-25T23:12 pre-archscore-c15-memo-f407f540-local regression landed
+UNSEEN 12-26T00:13 pre-outside-learn-freeze-a31ceba5-local combination-worse landed
+UNSEEN 12-26T01:01 pre-rca-released-heat-f915b047-local harness landed
+UNSEEN 12-26T01:19 pre-owner-slow-device-fallback-992a9923-local setup-worse
+UNSEEN 12-26T01:23 pre-owner-assistant-guide-p0-06f04a4f-local mutation-vacuous
+UNSEEN 12-26T01:38 pre-4924-b1e996e6-local test-regression
+UNSEEN 12-26T02:00 pre-owner-disinfection-cycle-0a477715-local product-tradeoff-regression
+UNSEEN 12-26T02:19 pre-simplify-p03-b96f5e29-local class-open landed
+UNSEEN 12-26T03:18 pre-learned-edits-p1-098bc645-local mutation-vacuous landed
+UNSEEN 12-26T05:18 pre-class-close-product-p4-8c3ba902-local setup-worse landed
+UNSEEN 12-26T06:04 pre-batch-g-86d9a849-local tests landed
+UNSEEN 12-26T06:05 pre-owner-circulation-planning-b9759189-local row-worse
+UNSEEN 12-26T06:05 pre-batch-tools2-a0fafb8a-local tooling landed
+UNSEEN 12-26T06:25 pre-simplify-p08-9e7ba119-local setup-worse landed
+UNSEEN 12-26T06:51 pre-owner-emitter-conductance-p1-2cfa042c-local class-open landed
+UNSEEN 12-26T07:00 pre-move-m7-store-schema-c8a16288-local test-broken landed
+UNSEEN 12-26T07:24 pre-simplify-p17-a0da6e41-local card-regression landed
+UNSEEN 12-26T08:39 pre-owner-bug-cause-0445b7ff-local harness landed
+UNSEEN 12-26T09:54 pre-text-comments-tooling-tools-1f8f1050-local comment-false landed
+UNSEEN 12-26T10:52 pre-owner-install-replay-9d7b2d4c-local harness landed
+UNSEEN 12-26T11:13 pre-simplify-p04-6b75d3c3-local setup-worse landed
+UNSEEN 12-26T11:23 pre-owner-disinfection-cycle-2c4d51f6-local product-tradeoff-regression
+UNSEEN 12-26T11:36 pre-owner-release-speed-5fe39e23-local harness landed
+UNSEEN 12-26T12:39 pre-owner-bug-cause-466c209d-local harness landed
+UNSEEN 12-26T13:27 pre-owner-night-minimum-df12bb7e-local test-regression
+UNSEEN 12-26T13:31 pre-owner-circulation-planning-64c2335a-local conflict
+UNSEEN 12-26T14:29 pre-owner-assistant-guide-1a-70802c11-local conflict landed
+UNSEEN 12-26T14:39 pre-text-comments-tooling-tools-330d9dec-local conflict landed
+UNSEEN 12-26T15:14 pre-simplify-p09-45e02aa3-local class-open
+UNSEEN 12-26T15:42 pre-owner-disinfection-cycle-cd29bc73-local ci-red
+UNSEEN 12-26T16:21 pre-owner-assistant-guide-1a-8bc3ccc0-local claims-uncovered landed
+UNSEEN 12-26T16:26 pre-text-tests-readme-73d96ed2-local conflict
+UNSEEN 12-26T16:38 pre-text-dev-docs-a98364af-local conflict landed
+UNSEEN 12-26T17:11 pre-owner-circulation-planning-2ccf35eb-local shutdown-ordering
+UNSEEN 12-26T17:33 pre-batch-h-1c21543d-local merge-join landed
+UNSEEN 12-26T18:14 pre-owner-install-replay-2c66c285-local head-moved landed
+UNSEEN 12-26T19:18 pre-owner-disinfection-cycle-28ae9ef8-local mutation-ledger-stale
+UNSEEN 12-26T21:50 pre-text-dev-docs-081f855e-local conflict landed
+UNSEEN 12-26T22:28 pre-setup-tests-p1-1db04a23-local harness landed
+UNSEEN 12-26T22:38 pre-owner-finder-pairs-237e2364-local code-defect landed
+UNSEEN 12-26T22:42 pre-owner-combi-layered-c86794fc-local architecture-unsound landed
+UNSEEN 12-26T23:33 pre-d2-combi-v1133-429de99a-local code landed
+UNSEEN 12-27T01:01 pre-one-engine-p3-01808f99-local class-open landed
+UNSEEN 12-27T01:06 pre-one-engine-cpu-6e1387eb-local structure-budget landed
+UNSEEN 12-27T02:42 pre-owner-disinfection-cycle-b719ac41-local conflict
+UNSEEN-CLASSES class-open=37 harness=15 mutation-vacuous=7 conflict=7 regression=6 product-tradeoff-regression=6 tests-red=4 setup-worse=4 merge-conflict=3 code=3 tests=3 row-worse=3 wrong-caption=2 correctness=2 architecture-unsound=2 copy-claimed=2 repository-checks-red=2 text-false=2 score-regression=2 other=2 stale-layout=2 pending=2 false-statement=2 test-regression=2 rule-lost=1 readback-regression=1 prompt-contradiction=1 budget=1 history-drops-code=1 instrument-self-tests=1 log-flood=1 ratchet=1 class-ratchet=1 no-hot-water-regression=1 unread-meter-as-stop=1 false-text=1 last-command-overrun=1 solve-time=1 copied-name=1 test=1 behaviour-changed=1 owner-confirmation=1 carry-runner=1 false-credit=1 carry-overcredit=1 own-red=1 stall-after-a-draw=1 false-reviewed=1 test-copies-formula=1 null-control-fails=1 combination-worse=1 tooling=1 test-broken=1 card-regression=1 comment-false=1 ci-red=1 claims-uncovered=1 shutdown-ordering=1 merge-join=1 head-moved=1 mutation-ledger-stale=1 code-defect=1 structure-budget=1
+RESULT pre_refs=880 refs
+RESULT pre_refs_outside_grammar_or_unread=22 refs
+RESULT pre_merge=425 verdicts
+RESULT pre_blocked_rounds=161 rounds
+RESULT unseen_blocked_rounds=161 rounds
+RESULT unseen_landed=129 rounds
+RESULT unseen_after_last_counted_block=115 rounds
+RESULT counted_after_last_counted_block=0 rounds
+RESULT unseen_untaught_class=82 rounds
+UNSEEN-DAYS 12-23=42 12-24=41 12-25=34 12-26=41 12-27=3
+RESULT unseen_result_md_blocked=15 rounds
+RESULT unseen_result_md_landed=6 rounds
+RESULT unseen_drop_largest_day=119 rounds
+RESULT perturbed_unseen_blocked_rounds=160 rounds
+RESULT bus_blocked=23 verdicts
+RESULT bus_real=13 verdicts
+RESULT bus_real_with_code_defect=14 verdicts
+RESULT thread_factor=1.000 ratio
+RESULT load1=0.92 load
+RESULT swapins=0 (counts only)

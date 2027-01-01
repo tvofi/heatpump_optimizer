@@ -1,0 +1,103 @@
+16a9233be9	agree	curve_learning.py:160	step = min(STEP_K, max_now)	Steps of 0.2 K need 3 comfortable days (curve_learning.py:51,53,128), so days 0, 3, 6 give 0.6 K inside one week (the 0.5 cap at :157 only spaces consecutive steps); a miss zeroes the bias (curve_learning.py:95-97,121,147).
+9dc3906d77	agree	curve_learning.py:163	self.bias = float(np.clip(self.bias - step, BIAS_MIN, BIAS_MAX))	Bias clipped to [BIAS_MIN, BIAS_MAX] = [-4, 0] (curve_learning.py:43-44): cools only, never heats.
+06ff52357a	nocode	-	-	Occupant and appliance daily pattern is physics or behaviour; no code decides.
+7661700fb9	contradict	thermal_model.py:619	internal_gains: float = 0.3	There is no configured value: no setting or config key sets internal_gains, so the bounds are fixed 0 to 0.9 kW (fabric_learning.py:277,310); 0 floor and no pull-back agree.
+7105fd67e0	agree	config_flow.py:1900	_F("building_preset", CONF_WINDOW_AREA, DEFAULT_WINDOW_AREA	Window area and gain coefficient (config_flow.py:1901) are user-entered figures with defaults.
+0a03ed85da	agree	thermal_learning.py:170	float(np.clip(learner.solar_aperture["scale"], SOLAR_APERTURE_MIN, SOLAR_APERTURE_MAX))	Scale clipped to 0.3-2.0 (const.py:1315-1316); sunny gate SOLAR_APERTURE_MIN_IRRADIANCE at thermal_learning.py:1288.
+6fc7c687d5	nocode	-	-	Physical diagnosis of why an element steps in; the code only counts events (coordinator.py:6522-6530).
+00c7d5334d	agree	pump_signals.py:278	line = LINE_IMMERSION	3 events in 14 days add 2 C margin (coordinator.py:6530, dhw_planner.py:885); excess is carved to its own ledger line (coordinator.py:7292, ledger.py:55).
+79e638c79c	agree	config_flow.py:1861	_F("thermal_model_zones", CONF_SOLAR_ORIENTATION_FACTOR	The page holds split, inter-zone transfer (config_flow.py:1858) and solar orientation; warnings are placeholders (config_flow.py:3575).
+1c8984b32b	agree	entry_config.py:747	if two_zone_mode == const.TWO_ZONE_MODE_ON:	On forces two-zone, Off single (entry_config.py:747-750); absent zone values take const defaults (thermal_model.py:1042-1048).
+38b14a0ce2	agree	entry_config.py:751	return any(key in config for key in TWO_ZONE_FIELDS)	Auto is presence of any zone key; presence rule can only turn two-zone on.
+b2c6836aea	contradict	zone_groups.py:543	if not void and abs(total_now / total_then - 1.0) <= step:	Marginal: a change of 5 percent or less (fabric_learning.py:82) does not re-anchor; the stored factor stays. The blend by evidence agrees for larger changes (zone_groups.py:559-606).
+07141c93a5	agree	device_prefill.py:304	for match in name_match.matches(pool, taken=roles):	Package route reads mapped registers and names (modbus_prefill.py:81-101); device route uses tables then names. The Windmi example is an external fact.
+a0a0e4fd00	agree	modbus_prefill.py:269	and not current.get(slot):	Pump sensors suggested only for empty slots (269); register suggestions in _hot_water and _plant (226-252).
+2c9cdf27be	agree	config_flow.py:3982	if value not in (None, "")	Cleared fields are not in saved, so the prior value stays; merge into options at config_flow.py:3995 not traced further.
+b9114afd7c	contradict	modbus_prefill.py:243	round(capacity / cop, 1) if capacity and capacity > 0 else None	Page reads unit capacity into max power and the control mode into set-point unit and valve target (modbus_prefill.py:242-252).
+12048e9b0b	agree	config_flow.py:3961	resolution, sourced = _device_source(self.hass, str(device_id))	Device picked: device route replaces the prefix resolver (config_flow.py:3959-3964).
+abfd118202	agree	config_flow.py:3966	or DEFAULT_MODBUS_PREFILL_PREFIX	No device: prefix is the input or the default (config_flow.py:3963-3966).
+dd113a1fb9	contradict	config_flow.py:3969	snap = modbus_prefill.snapshot(self.hass.states.get, resolved)	Wording-dependent: definitions or names only choose the entity; values such as the hot water set-point (device_prefill.py DHWSET to r404) are read from the unit's entity states.
+5690d4d7c8	agree	modbus_prefill.py:95	sensor.{p}_outdoor_air_temperature	Prefix hp gives sensor.hp_outdoor_air_temperature.
+32fd7885fc	agree	config_flow.py:3976	self._prefill = (prefix if snap else None, tuple(suggested), notes)	Prefix kept only when the snapshot is non-empty; saved under matched_prefix at config_flow.py:3995.
+4b7f5c6647	agree	modbus_prefill.py:226	CONF_DHW_SETPOINT: _scaled(snap, 404)	404 is 0194H in tenths (modbus_prefill.py:81); Tuya DHWSET maps to r404 at scale 1.0 (device_prefill.py).
+be41835985	agree	modbus_prefill.py:228	CONF_DHW_MIN_TEMP: _scaled(snap, 406)	0196H = 406 decimal, tenths (_TENTHS modbus_prefill.py:81).
+a01b7bd92b	agree	modbus_prefill.py:229	CONF_DHW_WINDOWS: _window(snap, 712, 713) if schedule else None	02C8H/02C9H = 712/713; gate on register 711 truthy; _clock is hour*256+minute (modbus_prefill.py:198-202).
+3ac0d7b2f9	agree	thermal_model.py:1266	return {const.CONF_DHW_ENABLED: True}	Pre-fill save (config_flow.py:3996) and Hot water page (config_flow.py:4005) both enable DHW when a time frame is saved.
+0f3254b572	agree	modbus_prefill.py:227	CONF_DHW_LEGIONELLA_TEMP: _scaled(snap, 405)	0195H = 405 decimal, tenths.
+ae931a6065	agree	modbus_prefill.py:220	return float(7 // days) if days else None	Floor of 7 over set-day bit count (_DAY_BITS); register 714 = 02CAH (modbus_prefill.py:230).
+e0aab03afb	agree	modbus_prefill.py:241	CONF_SILENT_MODE_WINDOWS: _window(snap, 518, 519)	0206H = 518, 0207H = 519; _clock hour*256+minute.
+b17ff25dc9	agree	modbus_prefill.py:243	round(capacity / cop, 1) if capacity and capacity > 0 else None	Package unit_capacity sensor (modbus_prefill.py:94) divided by nominal COP in force (:238).
+b9a9da1b32	agree	modbus_prefill.py:245	CONF_SPACE_SETPOINT_UNIT: WRITE_TARGET_FLOW if water else None	water = register 4109 == _WATER_TEMPERATURE_CONTROL 0 (modbus_prefill.py:111).
+598ad26e45	agree	modbus_prefill.py:252	if water and ThermalParameters.from_config(dict(current)).two_zone_enabled	Flow target only on water control and two-zone.
+c92b709009	agree	modbus_prefill.py:95	sensor.{p}_outdoor_air_temperature	Name mapped (95); suggested only while slot empty (269).
+ec6e222232	agree	modbus_prefill.py:96	sensor.{p}_dhw_tank_temperature	Name mapped (96); suggested only while slot empty (269).
+cc0ae3fe30	agree	modbus_prefill.py:97	sensor.{p}_leaving_water_temperature_t1	Name mapped (97); suggested only while slot empty (269).
+2f6ac4f493	agree	modbus_prefill.py:98	sensor.{p}_entering_water_temperature_tw_in	Name mapped (98); suggested only while slot empty (269).
+a8020694b6	agree	modbus_prefill.py:99	sensor.{p}_actual_compressor_frequency	Name mapped (99); suggested only while slot empty (269).
+24402354db	agree	modbus_prefill.py:101	binary_sensor.{p}_night_mode_frequency_reduction_active	Name mapped (100-101); suggested only while slot empty (269).
+9670b18cdc	contradict	prefill_offer.py:84	return tabled > 0 or fallback_roles(resolution) >= minimum	Any registry device (config_flow.py:2892) with one resolved role triggers the offer; it need not be a heat pump nor fill anything (config_flow.py:2958 can then report nothing to suggest).
+ff13edf073	agree	const.py:640	DEFAULT_PREFILL_OFFER: Final = False	Default False; stored in options (config_flow.py:3991) and read back at config_flow.py:2383.
+44a01a3bc3	agree	entry_config.py:646	return ({k: v for k, v in data.items() if k not in FACTORY_KEPT}	Settings outside FACTORY_KEPT are dropped and learned keys voided (coordinator.py:1071-1084); the exceptions are listed further down the page.
+c67e9c9bac	agree	coordinator.py:1081	("accuracy", ("accuracy", "dhw_accuracy", "defrost", "comfort", "sysid")),	Peaks and mode live in the accuracy document and are not voided (coordinator.py:5823,5826); the ledger store is not among the reset stores (coordinator.py:944-948).
+3335982a5e	contradict	entry_config.py:660	const.CONF_TWO_ZONE_MODE: "an auto-mode house is two-zone by the zone masses the reset drops"	Kept but at best implied by the list: two_zone_mode (written on/off, not default auto; 'zones'), combi_store and combi_charge_below (entry_config.py:583-584; 'type'), tibber_token (:578; 'price source'). Nothing listed is reset.
+f2e08424b4	agree	entry_config.py:613	FACTORY_KEPT: Mapping[str, str] = MappingProxyType({	Each listed item is in FACTORY_KEPT (entry_config.py:572-620); listed learned values are all voided (coordinator.py:1071-1084). Unnamed kept keys are reported on 3335982a5e.
+bf165cbd79	agree	coordinator.py:1136	coord._snapshot_ring.take(dt_util.now(), coord._learner_snapshot_payloads(), coord._accuracy.summary(),	Snapshot taken in voided(), run by _async_rewrite_entry before any store write or settings update (coordinator.py:1110-1124, 1136).
+799ee346d9	agree	snapshots.py:242	if self.snapshots and "before_reset" in self.snapshots[-1]:	Undo point is the target only while newest; the next weekly snapshot (SNAPSHOT_INTERVAL_DAYS 7.0, snapshots.py:48) displaces it. Routed at coordinator.py:6776.
+a8b12c0f71	agree	coordinator.py:1122	await hass.config_entries.async_setup(entry.entry_id)	Setup runs a first refresh and schedules the first solve at once (__init__.py:316,363-367).
+fdf1db8163	agree	config_flow.py:2754	vol.Required("scope", default=FACTORY_RESET_SCOPES[2])	Scope options settings, learners, both (const.py:1760); default both.
+d7da6258ad	agree	config_flow.py:3629	if not user_input.get("confirm"):	Confirm default False (config_flow.py:2755); unticked returns parent menu (3629-3630), no reset call.
+657acd1751	agree	assistant_flow.py:627	kept = _approved_changes(flat, (self._assistant_review or {}).get("items") or ()	Parsed replies only stage a review (assistant_flow.py:538-543); saving happens on the review submit.
+fb07540ebe	agree	assistant_flow.py:247	sections = diagnostics.redacted_published_sections(hass, entry, now or dt_util.utcnow())	The pasted text is fixed instructions plus the redacted brief (assistant.py:795-801).
+4b84dbef1f	agree	assistant.py:525	if len(items) > _MAX_SUGGESTIONS:	Cap _MAX_SUGGESTIONS = 12 (assistant.py:46) enforced on parsed reply.
+ca434d2f4c	agree	assistant_flow.py:568	schema = schema.extend({field: ai_task_entity_selector()})	AI Task field offered when an AI Task entity is available (assistant_flow.py:561-568).
+093fabd9c3	agree	assistant_flow.py:533	answer = await async_answer_from_ai_task(self.hass, entity, prompt, tuple(catalog.items))	The built prompt is sent to the chosen entity (setup path :713 also includes typed notes); retention is the provider's.
+0db540fa2f	agree	assistant_flow.py:101	return answer, entity, "assistant_one_source"	Instruction enforced; the preselected sole entity beside a reply is ignored (assistant_flow.py:98-99).
+e9677890fc	agree	assistant_flow.py:397	zones_approved = flat.pop(CONF_ZONE_GROUPS, None) is True	Ticked saves the whole proposed list (:399-400); unticked adds nothing.
+6b7e850bff	agree	setup_history.py:33	SPAN = timedelta(days=10)	Ten-day span of history read (setup_history.py:272, 282).
+28ea100615	agree	setup_page.py:154	flow.async_show_menu(step_id=STEP, menu_options=options	check_step writes nothing (setup_page.py:135-154: no async_update_entry).
+8b02bb635e	agree	setup_page.py:154	flow.async_show_menu(step_id=STEP, menu_options=options	Submit lists the concerned pages to open (setup_page.py:146-154).
+bb8232b280	agree	setup_page.py:144	step_id=STEP, data_schema=vol.Schema({}), last_step=False, description_placeholders=shown))	Headings with placeholders filled from the check.
+1f51389619	agree	setup_page.py:211	if user_input is not None and not user_input.get("confirm"):	Unticked returns parent menu with no write; _CONFIRM_SCHEMA default False (setup_page.py:23).
+d3f3ce9558	agree	setup_page.py:167	"setting": labels.get(item.key, item.key),	Placeholders filled at setup_page.py:166-173.
+e5a1c1413b	agree	config_flow.py:2461	quiet_windows.save_overlap(current, after)	Overlap check returns dhw_windows_overlap_off (config_flow.py:2461).
+b62dd02588	agree	optimizer.py:4813	power_caps = np.where(off_mask, 0.0, power_caps)	Off steps get zero power; hot water is forced off too (dhw_planner.py:1040).
+aa5b12f695	nocode	-	-	Instruction to the user; no code decides.
+4974febcca	agree	config_flow.py:1691	_F("entities_metering", CONF_COMPRESSOR_FREQ_ENTITY, _STORED, _entity_of('number')	The control entity is a number, written by number.set_value (coordinator.py:7756).
+9804b4254c	agree	freq_control.py:109	if cfg.freq_control_mode != FREQ_MODE_CONTROL:	Observe mode returns no error, so a sensor alone only observes (freq_control.py:109-115).
+387755b8bc	agree	freq_control.py:82	return chosen == FREQ_MODE_CONTROL and declared_modulation(config) is False	Control refused for compressor declared on/off (freq_control.py:74-82; declared_modulation thermal_model.py:1553-1560).
+feef5a750f	contradict	config_flow.py:1529	_M(_THERMAL, "Thermal model & zones (expert)", _HEATING),	No page or menu is called House and heating system; the setting is on Thermal model (expert) (config_flow.py:1847) under Heating system & building.
+16c5f960c8	agree	config_flow.py:944	code="freq_min_not_below_max", strict=True	Strict comparison: min must be below max.
+5ea4ec4965	agree	freq_control.py:209	if span <= 0 or not np.isfinite(hz) or not np.isfinite(kw):	An empty or reversed range folds nothing.
+0da3db665c	agree	flow_meter.py:88	if changed and saved.get(flow) and not all(map(saved.get, probes)):	A flow sensor is refused without both supply and return probes.
+88448ca648	nocode	-	-	Instruction to the user; no code decides.
+3dcb125252	agree	flow_meter.py:103	if changed and saved.get(keys[0]) and not any(map(saved.get, keys[1:])):	COP sensor refused without power or heat energy entity (flow_meter.py:96-104).
+55c59739ac	nocode	-	-	Instruction to the user; no code decides.
+232a34e351	agree	flow_meter.py:247	if not all(map(saved.get, probes)):	House flow sensor needs both house probes (HOUSE_HEAT_KEYS flow_meter.py:188-190).
+3e50877f04	nocode	-	-	Instruction to the user; no code decides.
+ae76824e5f	agree	flow_meter.py:250	return {"base": "house_flow_meter_direct_slab"} if zone_bypasses_valve(params) else {}	zone_bypasses_valve (valve_store.py:542-544) refuses the house flow sensor.
+9b16b25dce	nocode	-	-	Instruction to the user; no code decides.
+a566376665	agree	config_flow.py:3733	errors[CONF_DHW_DISINFECTION_MODE] = "disinfection_control_needs_entity"	Refused when mode is control and no switch is stored or submitted (config_flow.py:3730-3733).
+fd15b8bc1b	nocode	-	-	Instruction to the user; no code decides.
+9a97af4d85	agree	grid_fee.py:293	return ERROR_INVALID	GridFeeError from parse_rules returns invalid_grid_fee_rules (grid_fee.py:290-293).
+cb9551c937	agree	grid_fee.py:271	for chunk in re.split(r"[\r\n;]", str(spec)):	Each line is one rule (commas also separate, :272); the example fits the month, day, hours = rate parser.
+8d53722282	agree	cop_law.py:105	raise CopMapError(ERROR_INVALID) from err	Parse failure raises cop_map_invalid (cop_law.py:105-107).
+2eb136d83b	agree	cop_law.py:54	_SEPARATORS = re.compile(r"[;\t ]+")	Separators are semicolon, tab and space.
+6ee3c4fd9d	agree	cop_law.py:124	if any(len(r) != len(outdoor) + 1 for r in rows):	Ragged rows refused (cop_map_ragged).
+4c8a74f4aa	agree	cop_law.py:154	if not all(MAP_POINTS_MIN <= len(axis) <= MAP_POINTS_MAX for axis in (outdoor, supply)):	Axis length 2 to 16 (cop_law.py:35-36).
+71ef3b225a	agree	cop_law.py:156	if any(b <= a for axis in (outdoor, supply) for a, b in zip(axis, axis[1:])):	Strictly increasing axes required.
+faa1119dc4	agree	cop_law.py:37	MAP_OUTDOOR_RANGE_C = (-40.0, 40.0)	Outdoor range -40 to 40 C.
+872461e0b3	agree	cop_law.py:38	MAP_SUPPLY_RANGE_C = (20.0, 80.0)	Supply range 20 to 80 C.
+0e259e9737	agree	cop_law.py:39	MAP_COP_RANGE = (1.0, 10.0)	COP range 1.0 to 10.0.
+4100dae92c	agree	cop_law.py:165	if v > carnot_cop(s, o):	Carnot refusal per cell (cop_map_above_carnot).
+85b79897a6	agree	grid_fee.py:294	if any(rule.rate < 0.0 for rule in rules):	Negative rate refused (grid_fee_rules_negative).
+18c813e4ae	agree	coordinator.py:4780	return (prices + grid_fee if grid_fee.size else prices)	A negative fee would lower planning prices; negative rates are refused (grid_fee.py:294).
+14aada0d7e	agree	grid_fee.py:296	if any(rule.rate > fee_bound(currency) for rule in rules):	fee_bound = 10 x money_scale (grid_fee.py:79, 87); SEK bound 10.
+17786a6008	agree	grid_fee.py:296	if any(rule.rate > fee_bound(currency) for rule in rules):	Bound scales by currency (grid_fee.py:79, currency.py:37-38); the market remark is not code-decidable.
+551cd18167	agree	config_flow.py:3830	if not grid_fee.valid_months_spec(submit.get(CONF_PEAK_TARIFF_MONTHS, "")):	Month spec parse check (grid_fee.py:180-189).
+6d696206ad	agree	grid_fee.py:186	parse_month_range(chunk)	Ranges and single months both parse.
+ca88541f33	agree	config_flow.py:3832	if not is_valid_spec(submit.get(CONF_PEAK_TARIFF_HOURS, "")):	Hour windows parse check (dhw_schedule.py:674).
+bd9cafa1da	agree	dhw_schedule.py:677	parse_windows(spec)	Hour ranges are validated by the window parser.
+cb8b6d894f	agree	config_flow.py:955	if derate >= limit:	Refused when derate at or above partload_derate_limit (thermal_model.py:2298-2312).
+8ba8e4d830	agree	thermal_model.py:2312	return band / (band + p_max)	Limit = band/(band+max): 4/9 = 0.44 for 1-5 kW; 1/6 = 0.16 for 4-5 kW.
+10d4dbbfa0	agree	mixing_valve.py:62	{MODE_MANUAL, MODE_SMART_READ, MODE_SMART_WRITE}	Refused for every mode with a valve; only mode none has none (config_flow.py:3757).
+9d84d8fae7	agree	thermal_model.py:3443	if flow_carnot_eligible and p.cop_flow_carnot:	Behind a valve the buffer temperature prices the lift (thermal_model.py:3446), and the curve lift is switched off (:184).

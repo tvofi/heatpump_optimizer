@@ -1,0 +1,4062 @@
+{
+ "dimension": "D6",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D6/s3/REPORT.md",
+ "exposure": "Read: the known-open list in the seat brief. Public web pages were searched for market and vendor claims; two search results listed GitHub pages, none was opened there except a documentation file of the P1P2MQTT project fetched from raw.githubusercontent.com, which holds no record of this repository. The docs/ tree, this repository on GitHub and earlier reports were not read. Part 2: web searches only; the pages themselves could not be opened from this box. One search result quoted pull requests of this repository on GitHub (the Luxtronik search); none was opened and no row rests on them.",
+ "coverage": [
+  {
+   "step": "D6.M1",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s3 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 4177,
+   "examined": 4177,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    },
+    {
+     "item": "C2",
+     "state": "examined"
+    },
+    {
+     "item": "C3",
+     "state": "examined"
+    },
+    {
+     "item": "C4",
+     "state": "examined"
+    },
+    {
+     "item": "C5",
+     "state": "examined"
+    },
+    {
+     "item": "C6",
+     "state": "examined"
+    },
+    {
+     "item": "C7",
+     "state": "examined"
+    },
+    {
+     "item": "C8",
+     "state": "examined"
+    },
+    {
+     "item": "C9",
+     "state": "examined"
+    },
+    {
+     "item": "C10",
+     "state": "examined"
+    },
+    {
+     "item": "C11",
+     "state": "not_reached"
+    },
+    {
+     "item": "C12",
+     "state": "examined"
+    },
+    {
+     "item": "C13",
+     "state": "examined"
+    },
+    {
+     "item": "C14",
+     "state": "examined"
+    },
+    {
+     "item": "C15",
+     "state": "examined"
+    },
+    {
+     "item": "C16",
+     "state": "examined"
+    },
+    {
+     "item": "C17",
+     "state": "examined"
+    },
+    {
+     "item": "C18",
+     "state": "examined"
+    },
+    {
+     "item": "C19",
+     "state": "examined"
+    },
+    {
+     "item": "C20",
+     "state": "examined"
+    },
+    {
+     "item": "C21",
+     "state": "examined"
+    },
+    {
+     "item": "C22",
+     "state": "examined"
+    },
+    {
+     "item": "C23",
+     "state": "examined"
+    },
+    {
+     "item": "C24",
+     "state": "examined"
+    },
+    {
+     "item": "C25",
+     "state": "examined"
+    },
+    {
+     "item": "C26",
+     "state": "examined"
+    },
+    {
+     "item": "C27",
+     "state": "examined"
+    },
+    {
+     "item": "C28",
+     "state": "examined"
+    },
+    {
+     "item": "C29",
+     "state": "examined"
+    },
+    {
+     "item": "C30",
+     "state": "examined"
+    },
+    {
+     "item": "C31",
+     "state": "examined"
+    },
+    {
+     "item": "C32",
+     "state": "examined"
+    },
+    {
+     "item": "C33",
+     "state": "examined"
+    },
+    {
+     "item": "C34",
+     "state": "examined"
+    },
+    {
+     "item": "C35",
+     "state": "examined"
+    },
+    {
+     "item": "C36",
+     "state": "examined"
+    },
+    {
+     "item": "C37",
+     "state": "examined"
+    },
+    {
+     "item": "C38",
+     "state": "not_reached"
+    },
+    {
+     "item": "C39",
+     "state": "not_reached"
+    },
+    {
+     "item": "C40",
+     "state": "examined"
+    },
+    {
+     "item": "C41",
+     "state": "examined"
+    },
+    {
+     "item": "C42",
+     "state": "examined"
+    },
+    {
+     "item": "C43",
+     "state": "examined"
+    },
+    {
+     "item": "C44",
+     "state": "examined"
+    },
+    {
+     "item": "C45",
+     "state": "examined"
+    },
+    {
+     "item": "C46",
+     "state": "examined"
+    },
+    {
+     "item": "C47",
+     "state": "examined"
+    },
+    {
+     "item": "C48",
+     "state": "examined"
+    },
+    {
+     "item": "C49",
+     "state": "examined"
+    },
+    {
+     "item": "C50",
+     "state": "examined"
+    },
+    {
+     "item": "C51",
+     "state": "examined"
+    },
+    {
+     "item": "C52",
+     "state": "examined"
+    },
+    {
+     "item": "C53",
+     "state": "examined"
+    },
+    {
+     "item": "C54",
+     "state": "examined"
+    },
+    {
+     "item": "C55",
+     "state": "not_reached"
+    },
+    {
+     "item": "C56",
+     "state": "not_reached"
+    },
+    {
+     "item": "C57",
+     "state": "not_reached"
+    },
+    {
+     "item": "C58",
+     "state": "examined"
+    },
+    {
+     "item": "C59",
+     "state": "examined"
+    },
+    {
+     "item": "C60",
+     "state": "examined"
+    },
+    {
+     "item": "C61",
+     "state": "examined"
+    },
+    {
+     "item": "C62",
+     "state": "examined"
+    },
+    {
+     "item": "C63",
+     "state": "examined"
+    },
+    {
+     "item": "C64",
+     "state": "not_reached"
+    },
+    {
+     "item": "C65",
+     "state": "examined"
+    },
+    {
+     "item": "C66",
+     "state": "not_reached"
+    },
+    {
+     "item": "C67",
+     "state": "not_reached"
+    },
+    {
+     "item": "C68",
+     "state": "not_reached"
+    },
+    {
+     "item": "C69",
+     "state": "not_reached"
+    },
+    {
+     "item": "C70",
+     "state": "not_reached"
+    },
+    {
+     "item": "C71",
+     "state": "examined"
+    },
+    {
+     "item": "C72",
+     "state": "examined"
+    },
+    {
+     "item": "C73",
+     "state": "examined"
+    },
+    {
+     "item": "C74",
+     "state": "examined"
+    },
+    {
+     "item": "C75",
+     "state": "examined"
+    },
+    {
+     "item": "C76",
+     "state": "examined"
+    },
+    {
+     "item": "C77",
+     "state": "examined"
+    },
+    {
+     "item": "C78",
+     "state": "examined"
+    },
+    {
+     "item": "C79",
+     "state": "examined"
+    },
+    {
+     "item": "C80",
+     "state": "examined"
+    },
+    {
+     "item": "C81",
+     "state": "examined"
+    },
+    {
+     "item": "C82",
+     "state": "examined"
+    },
+    {
+     "item": "C83",
+     "state": "examined"
+    },
+    {
+     "item": "C84",
+     "state": "examined"
+    },
+    {
+     "item": "C85",
+     "state": "examined"
+    },
+    {
+     "item": "C86",
+     "state": "examined"
+    },
+    {
+     "item": "C87",
+     "state": "examined"
+    },
+    {
+     "item": "C88",
+     "state": "examined"
+    },
+    {
+     "item": "C89",
+     "state": "examined"
+    },
+    {
+     "item": "C90",
+     "state": "examined"
+    },
+    {
+     "item": "C91",
+     "state": "examined"
+    },
+    {
+     "item": "C92",
+     "state": "examined"
+    },
+    {
+     "item": "C93",
+     "state": "examined"
+    },
+    {
+     "item": "C94",
+     "state": "examined"
+    },
+    {
+     "item": "C95",
+     "state": "examined"
+    },
+    {
+     "item": "C96",
+     "state": "examined"
+    },
+    {
+     "item": "C97",
+     "state": "examined"
+    },
+    {
+     "item": "C98",
+     "state": "examined"
+    },
+    {
+     "item": "C99",
+     "state": "examined"
+    },
+    {
+     "item": "C100",
+     "state": "examined"
+    },
+    {
+     "item": "C101",
+     "state": "examined"
+    },
+    {
+     "item": "C102",
+     "state": "examined"
+    },
+    {
+     "item": "C103",
+     "state": "examined"
+    },
+    {
+     "item": "C104",
+     "state": "examined"
+    },
+    {
+     "item": "C105",
+     "state": "examined"
+    },
+    {
+     "item": "C106",
+     "state": "examined"
+    },
+    {
+     "item": "C107",
+     "state": "examined"
+    },
+    {
+     "item": "C108",
+     "state": "examined"
+    },
+    {
+     "item": "C109",
+     "state": "not_reached"
+    },
+    {
+     "item": "C110",
+     "state": "not_reached"
+    },
+    {
+     "item": "C111",
+     "state": "examined"
+    },
+    {
+     "item": "C112",
+     "state": "examined"
+    },
+    {
+     "item": "C113",
+     "state": "examined"
+    },
+    {
+     "item": "C114",
+     "state": "not_reached"
+    },
+    {
+     "item": "C115",
+     "state": "not_reached"
+    },
+    {
+     "item": "C116",
+     "state": "not_reached"
+    },
+    {
+     "item": "C117",
+     "state": "not_reached"
+    },
+    {
+     "item": "C118",
+     "state": "not_reached"
+    },
+    {
+     "item": "C119",
+     "state": "not_reached"
+    },
+    {
+     "item": "C120",
+     "state": "not_reached"
+    },
+    {
+     "item": "C121",
+     "state": "not_reached"
+    },
+    {
+     "item": "C122",
+     "state": "not_reached"
+    },
+    {
+     "item": "C123",
+     "state": "not_reached"
+    },
+    {
+     "item": "C124",
+     "state": "not_reached"
+    },
+    {
+     "item": "C125",
+     "state": "not_reached"
+    },
+    {
+     "item": "C126",
+     "state": "not_reached"
+    },
+    {
+     "item": "C127",
+     "state": "not_reached"
+    },
+    {
+     "item": "C128",
+     "state": "not_reached"
+    },
+    {
+     "item": "C129",
+     "state": "not_reached"
+    },
+    {
+     "item": "C130",
+     "state": "not_reached"
+    },
+    {
+     "item": "C131",
+     "state": "not_reached"
+    },
+    {
+     "item": "C132",
+     "state": "not_reached"
+    },
+    {
+     "item": "C133",
+     "state": "not_reached"
+    },
+    {
+     "item": "C134",
+     "state": "not_reached"
+    },
+    {
+     "item": "C135",
+     "state": "not_reached"
+    },
+    {
+     "item": "C136",
+     "state": "not_reached"
+    },
+    {
+     "item": "C137",
+     "state": "not_reached"
+    },
+    {
+     "item": "C138",
+     "state": "not_reached"
+    },
+    {
+     "item": "C139",
+     "state": "not_reached"
+    },
+    {
+     "item": "C140",
+     "state": "not_reached"
+    },
+    {
+     "item": "C141",
+     "state": "not_reached"
+    },
+    {
+     "item": "C142",
+     "state": "not_reached"
+    },
+    {
+     "item": "C143",
+     "state": "not_reached"
+    },
+    {
+     "item": "C144",
+     "state": "not_reached"
+    },
+    {
+     "item": "C145",
+     "state": "not_reached"
+    },
+    {
+     "item": "C146",
+     "state": "not_reached"
+    },
+    {
+     "item": "C147",
+     "state": "not_reached"
+    },
+    {
+     "item": "C148",
+     "state": "not_reached"
+    },
+    {
+     "item": "C149",
+     "state": "not_reached"
+    },
+    {
+     "item": "C150",
+     "state": "not_reached"
+    },
+    {
+     "item": "C151",
+     "state": "not_reached"
+    },
+    {
+     "item": "C152",
+     "state": "not_reached"
+    },
+    {
+     "item": "C153",
+     "state": "not_reached"
+    },
+    {
+     "item": "C154",
+     "state": "not_reached"
+    },
+    {
+     "item": "C155",
+     "state": "not_reached"
+    },
+    {
+     "item": "C156",
+     "state": "not_reached"
+    },
+    {
+     "item": "C157",
+     "state": "not_reached"
+    },
+    {
+     "item": "C158",
+     "state": "not_reached"
+    },
+    {
+     "item": "C159",
+     "state": "not_reached"
+    },
+    {
+     "item": "C160",
+     "state": "not_reached"
+    },
+    {
+     "item": "C161",
+     "state": "not_reached"
+    },
+    {
+     "item": "C162",
+     "state": "not_reached"
+    },
+    {
+     "item": "C163",
+     "state": "not_reached"
+    },
+    {
+     "item": "C164",
+     "state": "not_reached"
+    },
+    {
+     "item": "C165",
+     "state": "not_reached"
+    },
+    {
+     "item": "C166",
+     "state": "not_reached"
+    },
+    {
+     "item": "C167",
+     "state": "not_reached"
+    },
+    {
+     "item": "C168",
+     "state": "not_reached"
+    },
+    {
+     "item": "C169",
+     "state": "not_reached"
+    },
+    {
+     "item": "C170",
+     "state": "not_reached"
+    },
+    {
+     "item": "C171",
+     "state": "not_reached"
+    },
+    {
+     "item": "C172",
+     "state": "not_reached"
+    },
+    {
+     "item": "C173",
+     "state": "not_reached"
+    },
+    {
+     "item": "C174",
+     "state": "not_reached"
+    },
+    {
+     "item": "C175",
+     "state": "not_reached"
+    },
+    {
+     "item": "C176",
+     "state": "not_reached"
+    },
+    {
+     "item": "C177",
+     "state": "not_reached"
+    },
+    {
+     "item": "C178",
+     "state": "not_reached"
+    },
+    {
+     "item": "C179",
+     "state": "not_reached"
+    },
+    {
+     "item": "C180",
+     "state": "not_reached"
+    },
+    {
+     "item": "C181",
+     "state": "not_reached"
+    },
+    {
+     "item": "C182",
+     "state": "not_reached"
+    },
+    {
+     "item": "C183",
+     "state": "not_reached"
+    },
+    {
+     "item": "C184",
+     "state": "not_reached"
+    },
+    {
+     "item": "C185",
+     "state": "not_reached"
+    },
+    {
+     "item": "C186",
+     "state": "not_reached"
+    },
+    {
+     "item": "C187",
+     "state": "not_reached"
+    },
+    {
+     "item": "C188",
+     "state": "not_reached"
+    },
+    {
+     "item": "C189",
+     "state": "not_reached"
+    },
+    {
+     "item": "C190",
+     "state": "not_reached"
+    },
+    {
+     "item": "C191",
+     "state": "not_reached"
+    },
+    {
+     "item": "C192",
+     "state": "not_reached"
+    },
+    {
+     "item": "C193",
+     "state": "not_reached"
+    },
+    {
+     "item": "C194",
+     "state": "not_reached"
+    },
+    {
+     "item": "C195",
+     "state": "not_reached"
+    },
+    {
+     "item": "C196",
+     "state": "not_reached"
+    },
+    {
+     "item": "C197",
+     "state": "not_reached"
+    },
+    {
+     "item": "C198",
+     "state": "not_reached"
+    },
+    {
+     "item": "C199",
+     "state": "not_reached"
+    },
+    {
+     "item": "C200",
+     "state": "not_reached"
+    },
+    {
+     "item": "C889",
+     "state": "not_reached"
+    },
+    {
+     "item": "C893",
+     "state": "not_reached"
+    },
+    {
+     "item": "C897",
+     "state": "not_reached"
+    },
+    {
+     "item": "C898",
+     "state": "not_reached"
+    },
+    {
+     "item": "C903",
+     "state": "not_reached"
+    },
+    {
+     "item": "C906",
+     "state": "not_reached"
+    },
+    {
+     "item": "C909",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "LEDGER.tsv: 4177 rows, 2651 claims and 1526 no-claim rows (labels, questions, instructions, files with no text). Redispatched items not in this seat's 39 files, and the general \"unfinished\" notes, which mix files of several seats, are not_reached; their en.json and module parts are in the ledger."
+  },
+  {
+   "step": "D6.M2",
+   "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s3 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 4177,
+   "examined": 4130,
+   "not_reached": [
+    "custom_components/heatpump_optimizer/translations/en.json#0e48a8bfde -- obstacle: a pointer to local guidance, not a rule in the tree",
+    "custom_components/heatpump_optimizer/translations/en.json#ff9192028f -- obstacle: searched again 2027-01-01: no published error of a local sensor against a forecast for the current hour; no weather record on this box to measure it",
+    "custom_components/heatpump_optimizer/translations/en.json#e4307f3436 -- obstacle: searched again 2027-01-01: defrosts last about 5 to 15 minutes by contractors' pages; no source gives how often pumps are polled",
+    "custom_components/heatpump_optimizer/translations/en.json#bec1e06873 -- obstacle: searched again 2027-01-01: the behaviour is described only on GitHub, which this dimension may not read; no such pump on this box",
+    "custom_components/heatpump_optimizer/translations/en.json#ff9192028f.1 -- obstacle: searched again 2027-01-01: no published error of a local sensor against a forecast for the current hour; no weather record on this box to measure it",
+    "custom_components/heatpump_optimizer/translations/en.json#e4307f3436.1 -- obstacle: searched again 2027-01-01: defrosts last about 5 to 15 minutes by contractors' pages; no source gives how often pumps are polled",
+    "custom_components/heatpump_optimizer/translations/en.json#bec1e06873.1 -- obstacle: searched again 2027-01-01: the behaviour is described only on GitHub, which this dimension may not read; no such pump on this box",
+    "custom_components/heatpump_optimizer/translations/en.json#2deca6724c -- obstacle: searched: nothing found on the GCHV register map; its package is on GitHub, which this dimension may not read",
+    "custom_components/heatpump_optimizer/translations/en.json#f163589128 -- obstacle: searched: nothing found on the GCHV register map; its package is on GitHub, which this dimension may not read",
+    "custom_components/heatpump_optimizer/translations/en.json#ff9192028f.2 -- obstacle: searched again 2027-01-01: no published error of a local sensor against a forecast for the current hour; no weather record on this box to measure it",
+    "custom_components/heatpump_optimizer/translations/en.json#95370c5fa4 -- obstacle: searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read",
+    "custom_components/heatpump_optimizer/translations/en.json#75576a060c -- obstacle: the 0.5 K hysteresis holds (alpha innotec manual: 0.5 to 6.0 K); the 600 s drop was found only on GitHub, which this dimension may not read",
+    "custom_components/heatpump_optimizer/translations/en.json#945a604978 -- obstacle: the direction holds (physics.py); searched three times, boverket.se included: no Swedish text states 0.75 (UK guidance does), and boverket.se cannot be opened from this box",
+    "custom_components/heatpump_optimizer/translations/en.json#0e48a8bfde.1 -- obstacle: a pointer to local guidance, not a rule in the tree",
+    "custom_components/heatpump_optimizer/translations/en.json#e4065bf364 -- obstacle: searched again 2027-01-01: the 5 K correction stands in the maker's manual; no source gives the SG-Ready boost of 1 to 2 steps",
+    "custom_components/heatpump_optimizer/translations/en.json#e4065bf364.1 -- obstacle: searched again 2027-01-01: the 5 K correction stands in the maker's manual; no source gives the SG-Ready boost of 1 to 2 steps",
+    "custom_components/heatpump_optimizer/translations/en.json#50c7af2051 -- obstacle: an opinion or a superlative; no measurement defines it",
+    "custom_components/heatpump_optimizer/translations/en.json#f1281b2c6e -- obstacle: searched again 2027-01-01: no source ties the changeover to hot water to a protection trip; no pump on this box",
+    "custom_components/heatpump_optimizer/translations/en.json#bd7b5cdf41 -- obstacle: searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read",
+    "custom_components/heatpump_optimizer/translations/en.json#e4307f3436.2 -- obstacle: searched again 2027-01-01: defrosts last about 5 to 15 minutes by contractors' pages; no source gives how often pumps are polled",
+    "custom_components/heatpump_optimizer/translations/en.json#bec1e06873.2 -- obstacle: searched again 2027-01-01: the behaviour is described only on GitHub, which this dimension may not read; no such pump on this box",
+    "custom_components/heatpump_optimizer/translations/en.json#2deca6724c.1 -- obstacle: searched: nothing found on the GCHV register map; its package is on GitHub, which this dimension may not read",
+    "custom_components/heatpump_optimizer/translations/en.json#f163589128.1 -- obstacle: searched: nothing found on the GCHV register map; its package is on GitHub, which this dimension may not read",
+    "custom_components/heatpump_optimizer/translations/en.json#becd34d60f -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
+    "custom_components/heatpump_optimizer/translations/en.json#b147736704 -- obstacle: searched again 2027-01-01: makers place the program among the hot-water settings; none states that it depends on the operating mode",
+    "custom_components/heatpump_optimizer/translations/en.json#4e76be7856 -- obstacle: driven (combi_grid.py): the plan brings the water to 60 C in 24 of 24 installs at -22 C, cooling the rooms instead; whether a real store falls short needs a plant, and this box has none",
+    "custom_components/heatpump_optimizer/translations/en.json#4e76be7856.1 -- obstacle: driven (combi_grid.py): the plan brings the water to 60 C in 24 of 24 installs at -22 C, cooling the rooms instead; whether a real store falls short needs a plant, and this box has none",
+    "custom_components/heatpump_optimizer/translations/en.json#5a94902229 -- obstacle: the krona part agrees with SWEDEN_CATALOG (0.07 and 0.23 per kWh); no forint or yen tariff is in the tree or was looked up",
+    "custom_components/heatpump_optimizer/translations/en.json#b66cba45f2 -- obstacle: searched again 2027-01-01: no maker's text on the mode after a power cut; no pump on this box",
+    "custom_components/heatpump_optimizer/translations/en.json#b66cba45f2.1 -- obstacle: searched again 2027-01-01: no maker's text on the mode after a power cut; no pump on this box",
+    "tools/policy/platform_antigravity.md#987bfe9b3f -- obstacle: searched again 2027-01-01: the product's pages in the search results state neither the shell nor a missing CLAUDE_ENV_FILE; the pages cannot be opened from this box",
+    "tools/policy/platform_antigravity.md#2dd44df055 -- obstacle: names $HPO_PLUGIN_ROOT and a Python version the script does not set; the plugin install is not in the tree",
+    "tools/policy/platform_antigravity.md#72f9efb15b -- obstacle: names files of the state directory on the orchestrator host; searched the tree: not there",
+    "tools/policy/platform_antigravity.md#ca4bafbcf2 -- obstacle: the plugin's hooks.json is not in the tree; no file in tools/ names hpo-main-checkout-guard.sh",
+    "tools/policy/platform_antigravity.md#4334e5d690 -- obstacle: names files of the state directory on the orchestrator host; searched the tree: not there",
+    "tools/policy/platform_antigravity.md#3690fa889e -- obstacle: names files of the state directory on the orchestrator host; searched the tree: not there",
+    "tools/policy/platform_antigravity.md#c0a865d00d -- obstacle: names files of the state directory on the orchestrator host; searched the tree: not there",
+    "tools/policy/platform_antigravity.md#9722f4777a -- obstacle: names files of the state directory on the orchestrator host; searched the tree: not there",
+    "tools/policy/platform_antigravity.md#d1ac40d1dd -- obstacle: the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there",
+    "tools/policy/platform_antigravity.md#7c4cb6acaa -- obstacle: the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there",
+    "tools/policy/platform_antigravity.md#81ff9e39ae -- obstacle: the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there",
+    "tools/policy/platform_antigravity.md#1a897e83cf -- obstacle: the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there",
+    "tools/policy/platform_antigravity.md#5e7116f457 -- obstacle: the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there",
+    "tools/policy/platform_antigravity.md#c8f1808e99 -- obstacle: the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there",
+    "tools/policy/platform_antigravity.md#2ffb890ed1 -- obstacle: the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there",
+    "tools/policy/platform_antigravity.md#375db6c806 -- obstacle: the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there",
+    "tools/policy/platform_antigravity.md#4ae1982328 -- obstacle: the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there"
+   ],
+   "redispatched": [
+    {
+     "item": "C201",
+     "state": "not_reached"
+    },
+    {
+     "item": "C202",
+     "state": "not_reached"
+    },
+    {
+     "item": "C203",
+     "state": "not_reached"
+    },
+    {
+     "item": "C204",
+     "state": "not_reached"
+    },
+    {
+     "item": "C205",
+     "state": "not_reached"
+    },
+    {
+     "item": "C206",
+     "state": "not_reached"
+    },
+    {
+     "item": "C207",
+     "state": "not_reached"
+    },
+    {
+     "item": "C208",
+     "state": "not_reached"
+    },
+    {
+     "item": "C209",
+     "state": "not_reached"
+    },
+    {
+     "item": "C210",
+     "state": "not_reached"
+    },
+    {
+     "item": "C211",
+     "state": "not_reached"
+    },
+    {
+     "item": "C212",
+     "state": "not_reached"
+    },
+    {
+     "item": "C213",
+     "state": "not_reached"
+    },
+    {
+     "item": "C214",
+     "state": "not_reached"
+    },
+    {
+     "item": "C215",
+     "state": "not_reached"
+    },
+    {
+     "item": "C216",
+     "state": "not_reached"
+    },
+    {
+     "item": "C217",
+     "state": "not_reached"
+    },
+    {
+     "item": "C218",
+     "state": "not_reached"
+    },
+    {
+     "item": "C219",
+     "state": "not_reached"
+    },
+    {
+     "item": "C220",
+     "state": "not_reached"
+    },
+    {
+     "item": "C221",
+     "state": "not_reached"
+    },
+    {
+     "item": "C222",
+     "state": "not_reached"
+    },
+    {
+     "item": "C223",
+     "state": "not_reached"
+    },
+    {
+     "item": "C224",
+     "state": "not_reached"
+    },
+    {
+     "item": "C225",
+     "state": "not_reached"
+    },
+    {
+     "item": "C226",
+     "state": "not_reached"
+    },
+    {
+     "item": "C227",
+     "state": "not_reached"
+    },
+    {
+     "item": "C228",
+     "state": "not_reached"
+    },
+    {
+     "item": "C229",
+     "state": "not_reached"
+    },
+    {
+     "item": "C230",
+     "state": "not_reached"
+    },
+    {
+     "item": "C231",
+     "state": "not_reached"
+    },
+    {
+     "item": "C232",
+     "state": "not_reached"
+    },
+    {
+     "item": "C233",
+     "state": "not_reached"
+    },
+    {
+     "item": "C234",
+     "state": "not_reached"
+    },
+    {
+     "item": "C235",
+     "state": "not_reached"
+    },
+    {
+     "item": "C236",
+     "state": "not_reached"
+    },
+    {
+     "item": "C237",
+     "state": "not_reached"
+    },
+    {
+     "item": "C238",
+     "state": "not_reached"
+    },
+    {
+     "item": "C239",
+     "state": "not_reached"
+    },
+    {
+     "item": "C240",
+     "state": "not_reached"
+    },
+    {
+     "item": "C241",
+     "state": "not_reached"
+    },
+    {
+     "item": "C242",
+     "state": "not_reached"
+    },
+    {
+     "item": "C243",
+     "state": "not_reached"
+    },
+    {
+     "item": "C244",
+     "state": "not_reached"
+    },
+    {
+     "item": "C245",
+     "state": "not_reached"
+    },
+    {
+     "item": "C246",
+     "state": "not_reached"
+    },
+    {
+     "item": "C247",
+     "state": "not_reached"
+    },
+    {
+     "item": "C248",
+     "state": "not_reached"
+    },
+    {
+     "item": "C249",
+     "state": "not_reached"
+    },
+    {
+     "item": "C250",
+     "state": "not_reached"
+    },
+    {
+     "item": "C251",
+     "state": "not_reached"
+    },
+    {
+     "item": "C252",
+     "state": "not_reached"
+    },
+    {
+     "item": "C253",
+     "state": "not_reached"
+    },
+    {
+     "item": "C254",
+     "state": "not_reached"
+    },
+    {
+     "item": "C255",
+     "state": "not_reached"
+    },
+    {
+     "item": "C256",
+     "state": "not_reached"
+    },
+    {
+     "item": "C257",
+     "state": "not_reached"
+    },
+    {
+     "item": "C258",
+     "state": "not_reached"
+    },
+    {
+     "item": "C259",
+     "state": "not_reached"
+    },
+    {
+     "item": "C260",
+     "state": "not_reached"
+    },
+    {
+     "item": "C261",
+     "state": "not_reached"
+    },
+    {
+     "item": "C262",
+     "state": "not_reached"
+    },
+    {
+     "item": "C263",
+     "state": "not_reached"
+    },
+    {
+     "item": "C264",
+     "state": "not_reached"
+    },
+    {
+     "item": "C265",
+     "state": "not_reached"
+    },
+    {
+     "item": "C266",
+     "state": "not_reached"
+    },
+    {
+     "item": "C267",
+     "state": "not_reached"
+    },
+    {
+     "item": "C268",
+     "state": "not_reached"
+    },
+    {
+     "item": "C269",
+     "state": "not_reached"
+    },
+    {
+     "item": "C270",
+     "state": "not_reached"
+    },
+    {
+     "item": "C271",
+     "state": "not_reached"
+    },
+    {
+     "item": "C272",
+     "state": "not_reached"
+    },
+    {
+     "item": "C273",
+     "state": "not_reached"
+    },
+    {
+     "item": "C274",
+     "state": "not_reached"
+    },
+    {
+     "item": "C275",
+     "state": "not_reached"
+    },
+    {
+     "item": "C276",
+     "state": "not_reached"
+    },
+    {
+     "item": "C277",
+     "state": "not_reached"
+    },
+    {
+     "item": "C278",
+     "state": "not_reached"
+    },
+    {
+     "item": "C279",
+     "state": "not_reached"
+    },
+    {
+     "item": "C280",
+     "state": "not_reached"
+    },
+    {
+     "item": "C281",
+     "state": "not_reached"
+    },
+    {
+     "item": "C282",
+     "state": "not_reached"
+    },
+    {
+     "item": "C283",
+     "state": "not_reached"
+    },
+    {
+     "item": "C284",
+     "state": "not_reached"
+    },
+    {
+     "item": "C285",
+     "state": "not_reached"
+    },
+    {
+     "item": "C286",
+     "state": "not_reached"
+    },
+    {
+     "item": "C287",
+     "state": "not_reached"
+    },
+    {
+     "item": "C288",
+     "state": "not_reached"
+    },
+    {
+     "item": "C289",
+     "state": "not_reached"
+    },
+    {
+     "item": "C290",
+     "state": "not_reached"
+    },
+    {
+     "item": "C291",
+     "state": "not_reached"
+    },
+    {
+     "item": "C292",
+     "state": "not_reached"
+    },
+    {
+     "item": "C293",
+     "state": "not_reached"
+    },
+    {
+     "item": "C294",
+     "state": "not_reached"
+    },
+    {
+     "item": "C295",
+     "state": "not_reached"
+    },
+    {
+     "item": "C296",
+     "state": "not_reached"
+    },
+    {
+     "item": "C297",
+     "state": "not_reached"
+    },
+    {
+     "item": "C298",
+     "state": "not_reached"
+    },
+    {
+     "item": "C299",
+     "state": "not_reached"
+    },
+    {
+     "item": "C300",
+     "state": "not_reached"
+    },
+    {
+     "item": "C301",
+     "state": "not_reached"
+    },
+    {
+     "item": "C302",
+     "state": "not_reached"
+    },
+    {
+     "item": "C303",
+     "state": "not_reached"
+    },
+    {
+     "item": "C304",
+     "state": "not_reached"
+    },
+    {
+     "item": "C305",
+     "state": "not_reached"
+    },
+    {
+     "item": "C306",
+     "state": "not_reached"
+    },
+    {
+     "item": "C307",
+     "state": "not_reached"
+    },
+    {
+     "item": "C308",
+     "state": "not_reached"
+    },
+    {
+     "item": "C309",
+     "state": "not_reached"
+    },
+    {
+     "item": "C310",
+     "state": "not_reached"
+    },
+    {
+     "item": "C311",
+     "state": "not_reached"
+    },
+    {
+     "item": "C312",
+     "state": "not_reached"
+    },
+    {
+     "item": "C313",
+     "state": "not_reached"
+    },
+    {
+     "item": "C314",
+     "state": "not_reached"
+    },
+    {
+     "item": "C315",
+     "state": "not_reached"
+    },
+    {
+     "item": "C316",
+     "state": "not_reached"
+    },
+    {
+     "item": "C317",
+     "state": "not_reached"
+    },
+    {
+     "item": "C318",
+     "state": "not_reached"
+    },
+    {
+     "item": "C319",
+     "state": "not_reached"
+    },
+    {
+     "item": "C320",
+     "state": "not_reached"
+    },
+    {
+     "item": "C321",
+     "state": "not_reached"
+    },
+    {
+     "item": "C322",
+     "state": "not_reached"
+    },
+    {
+     "item": "C323",
+     "state": "not_reached"
+    },
+    {
+     "item": "C324",
+     "state": "not_reached"
+    },
+    {
+     "item": "C325",
+     "state": "not_reached"
+    },
+    {
+     "item": "C326",
+     "state": "not_reached"
+    },
+    {
+     "item": "C327",
+     "state": "not_reached"
+    },
+    {
+     "item": "C328",
+     "state": "not_reached"
+    },
+    {
+     "item": "C329",
+     "state": "not_reached"
+    },
+    {
+     "item": "C330",
+     "state": "not_reached"
+    },
+    {
+     "item": "C331",
+     "state": "not_reached"
+    },
+    {
+     "item": "C332",
+     "state": "not_reached"
+    },
+    {
+     "item": "C333",
+     "state": "not_reached"
+    },
+    {
+     "item": "C334",
+     "state": "not_reached"
+    },
+    {
+     "item": "C335",
+     "state": "not_reached"
+    },
+    {
+     "item": "C336",
+     "state": "not_reached"
+    },
+    {
+     "item": "C337",
+     "state": "not_reached"
+    },
+    {
+     "item": "C338",
+     "state": "not_reached"
+    },
+    {
+     "item": "C339",
+     "state": "not_reached"
+    },
+    {
+     "item": "C340",
+     "state": "not_reached"
+    },
+    {
+     "item": "C341",
+     "state": "not_reached"
+    },
+    {
+     "item": "C342",
+     "state": "not_reached"
+    },
+    {
+     "item": "C343",
+     "state": "not_reached"
+    },
+    {
+     "item": "C344",
+     "state": "not_reached"
+    },
+    {
+     "item": "C345",
+     "state": "not_reached"
+    },
+    {
+     "item": "C346",
+     "state": "not_reached"
+    },
+    {
+     "item": "C347",
+     "state": "not_reached"
+    },
+    {
+     "item": "C348",
+     "state": "not_reached"
+    },
+    {
+     "item": "C349",
+     "state": "not_reached"
+    },
+    {
+     "item": "C350",
+     "state": "not_reached"
+    },
+    {
+     "item": "C351",
+     "state": "not_reached"
+    },
+    {
+     "item": "C352",
+     "state": "not_reached"
+    },
+    {
+     "item": "C353",
+     "state": "not_reached"
+    },
+    {
+     "item": "C354",
+     "state": "not_reached"
+    },
+    {
+     "item": "C355",
+     "state": "not_reached"
+    },
+    {
+     "item": "C356",
+     "state": "not_reached"
+    },
+    {
+     "item": "C357",
+     "state": "not_reached"
+    },
+    {
+     "item": "C358",
+     "state": "not_reached"
+    },
+    {
+     "item": "C359",
+     "state": "not_reached"
+    },
+    {
+     "item": "C360",
+     "state": "not_reached"
+    },
+    {
+     "item": "C361",
+     "state": "not_reached"
+    },
+    {
+     "item": "C362",
+     "state": "not_reached"
+    },
+    {
+     "item": "C363",
+     "state": "not_reached"
+    },
+    {
+     "item": "C364",
+     "state": "not_reached"
+    },
+    {
+     "item": "C365",
+     "state": "not_reached"
+    },
+    {
+     "item": "C366",
+     "state": "not_reached"
+    },
+    {
+     "item": "C367",
+     "state": "not_reached"
+    },
+    {
+     "item": "C368",
+     "state": "not_reached"
+    },
+    {
+     "item": "C369",
+     "state": "not_reached"
+    },
+    {
+     "item": "C370",
+     "state": "not_reached"
+    },
+    {
+     "item": "C371",
+     "state": "not_reached"
+    },
+    {
+     "item": "C372",
+     "state": "not_reached"
+    },
+    {
+     "item": "C373",
+     "state": "not_reached"
+    },
+    {
+     "item": "C374",
+     "state": "not_reached"
+    },
+    {
+     "item": "C375",
+     "state": "not_reached"
+    },
+    {
+     "item": "C376",
+     "state": "not_reached"
+    },
+    {
+     "item": "C377",
+     "state": "not_reached"
+    },
+    {
+     "item": "C378",
+     "state": "not_reached"
+    },
+    {
+     "item": "C379",
+     "state": "not_reached"
+    },
+    {
+     "item": "C380",
+     "state": "not_reached"
+    },
+    {
+     "item": "C381",
+     "state": "not_reached"
+    },
+    {
+     "item": "C382",
+     "state": "not_reached"
+    },
+    {
+     "item": "C383",
+     "state": "not_reached"
+    },
+    {
+     "item": "C384",
+     "state": "not_reached"
+    },
+    {
+     "item": "C385",
+     "state": "not_reached"
+    },
+    {
+     "item": "C386",
+     "state": "not_reached"
+    },
+    {
+     "item": "C387",
+     "state": "not_reached"
+    },
+    {
+     "item": "C388",
+     "state": "not_reached"
+    },
+    {
+     "item": "C389",
+     "state": "not_reached"
+    },
+    {
+     "item": "C390",
+     "state": "not_reached"
+    },
+    {
+     "item": "C391",
+     "state": "not_reached"
+    },
+    {
+     "item": "C392",
+     "state": "not_reached"
+    },
+    {
+     "item": "C393",
+     "state": "not_reached"
+    },
+    {
+     "item": "C394",
+     "state": "not_reached"
+    },
+    {
+     "item": "C395",
+     "state": "not_reached"
+    },
+    {
+     "item": "C396",
+     "state": "not_reached"
+    },
+    {
+     "item": "C397",
+     "state": "not_reached"
+    },
+    {
+     "item": "C398",
+     "state": "not_reached"
+    },
+    {
+     "item": "C399",
+     "state": "not_reached"
+    },
+    {
+     "item": "C400",
+     "state": "not_reached"
+    },
+    {
+     "item": "C401",
+     "state": "not_reached"
+    },
+    {
+     "item": "C402",
+     "state": "not_reached"
+    },
+    {
+     "item": "C403",
+     "state": "not_reached"
+    },
+    {
+     "item": "C404",
+     "state": "not_reached"
+    },
+    {
+     "item": "C405",
+     "state": "not_reached"
+    },
+    {
+     "item": "C406",
+     "state": "not_reached"
+    },
+    {
+     "item": "C407",
+     "state": "not_reached"
+    },
+    {
+     "item": "C408",
+     "state": "not_reached"
+    },
+    {
+     "item": "C409",
+     "state": "not_reached"
+    },
+    {
+     "item": "C410",
+     "state": "not_reached"
+    },
+    {
+     "item": "C411",
+     "state": "not_reached"
+    },
+    {
+     "item": "C412",
+     "state": "not_reached"
+    },
+    {
+     "item": "C413",
+     "state": "not_reached"
+    },
+    {
+     "item": "C414",
+     "state": "not_reached"
+    },
+    {
+     "item": "C415",
+     "state": "not_reached"
+    },
+    {
+     "item": "C416",
+     "state": "not_reached"
+    },
+    {
+     "item": "C417",
+     "state": "not_reached"
+    },
+    {
+     "item": "C418",
+     "state": "not_reached"
+    },
+    {
+     "item": "C419",
+     "state": "not_reached"
+    },
+    {
+     "item": "C420",
+     "state": "not_reached"
+    },
+    {
+     "item": "C421",
+     "state": "not_reached"
+    },
+    {
+     "item": "C422",
+     "state": "not_reached"
+    },
+    {
+     "item": "C423",
+     "state": "not_reached"
+    },
+    {
+     "item": "C424",
+     "state": "not_reached"
+    },
+    {
+     "item": "C425",
+     "state": "not_reached"
+    },
+    {
+     "item": "C426",
+     "state": "not_reached"
+    },
+    {
+     "item": "C427",
+     "state": "not_reached"
+    },
+    {
+     "item": "C428",
+     "state": "not_reached"
+    },
+    {
+     "item": "C429",
+     "state": "not_reached"
+    },
+    {
+     "item": "C430",
+     "state": "not_reached"
+    },
+    {
+     "item": "C431",
+     "state": "not_reached"
+    },
+    {
+     "item": "C432",
+     "state": "not_reached"
+    },
+    {
+     "item": "C433",
+     "state": "not_reached"
+    },
+    {
+     "item": "C434",
+     "state": "not_reached"
+    },
+    {
+     "item": "C435",
+     "state": "not_reached"
+    },
+    {
+     "item": "C436",
+     "state": "not_reached"
+    },
+    {
+     "item": "C437",
+     "state": "not_reached"
+    },
+    {
+     "item": "C438",
+     "state": "not_reached"
+    },
+    {
+     "item": "C439",
+     "state": "not_reached"
+    },
+    {
+     "item": "C440",
+     "state": "not_reached"
+    },
+    {
+     "item": "C441",
+     "state": "not_reached"
+    },
+    {
+     "item": "C442",
+     "state": "not_reached"
+    },
+    {
+     "item": "C443",
+     "state": "not_reached"
+    },
+    {
+     "item": "C444",
+     "state": "not_reached"
+    },
+    {
+     "item": "C445",
+     "state": "not_reached"
+    },
+    {
+     "item": "C446",
+     "state": "not_reached"
+    },
+    {
+     "item": "C447",
+     "state": "not_reached"
+    },
+    {
+     "item": "C448",
+     "state": "not_reached"
+    },
+    {
+     "item": "C449",
+     "state": "not_reached"
+    },
+    {
+     "item": "C450",
+     "state": "not_reached"
+    },
+    {
+     "item": "C451",
+     "state": "not_reached"
+    },
+    {
+     "item": "C452",
+     "state": "not_reached"
+    },
+    {
+     "item": "C453",
+     "state": "not_reached"
+    },
+    {
+     "item": "C454",
+     "state": "not_reached"
+    },
+    {
+     "item": "C455",
+     "state": "not_reached"
+    },
+    {
+     "item": "C456",
+     "state": "not_reached"
+    },
+    {
+     "item": "C457",
+     "state": "not_reached"
+    },
+    {
+     "item": "C458",
+     "state": "not_reached"
+    },
+    {
+     "item": "C459",
+     "state": "not_reached"
+    },
+    {
+     "item": "C460",
+     "state": "not_reached"
+    },
+    {
+     "item": "C461",
+     "state": "not_reached"
+    },
+    {
+     "item": "C462",
+     "state": "not_reached"
+    },
+    {
+     "item": "C463",
+     "state": "not_reached"
+    },
+    {
+     "item": "C464",
+     "state": "not_reached"
+    },
+    {
+     "item": "C465",
+     "state": "not_reached"
+    },
+    {
+     "item": "C466",
+     "state": "not_reached"
+    },
+    {
+     "item": "C467",
+     "state": "not_reached"
+    },
+    {
+     "item": "C468",
+     "state": "not_reached"
+    },
+    {
+     "item": "C469",
+     "state": "not_reached"
+    },
+    {
+     "item": "C470",
+     "state": "not_reached"
+    },
+    {
+     "item": "C471",
+     "state": "not_reached"
+    },
+    {
+     "item": "C472",
+     "state": "not_reached"
+    },
+    {
+     "item": "C473",
+     "state": "not_reached"
+    },
+    {
+     "item": "C474",
+     "state": "not_reached"
+    },
+    {
+     "item": "C475",
+     "state": "not_reached"
+    },
+    {
+     "item": "C476",
+     "state": "not_reached"
+    },
+    {
+     "item": "C477",
+     "state": "not_reached"
+    },
+    {
+     "item": "C478",
+     "state": "not_reached"
+    },
+    {
+     "item": "C479",
+     "state": "not_reached"
+    },
+    {
+     "item": "C480",
+     "state": "not_reached"
+    },
+    {
+     "item": "C481",
+     "state": "not_reached"
+    },
+    {
+     "item": "C482",
+     "state": "not_reached"
+    },
+    {
+     "item": "C483",
+     "state": "not_reached"
+    },
+    {
+     "item": "C484",
+     "state": "not_reached"
+    },
+    {
+     "item": "C485",
+     "state": "not_reached"
+    },
+    {
+     "item": "C486",
+     "state": "not_reached"
+    },
+    {
+     "item": "C487",
+     "state": "not_reached"
+    },
+    {
+     "item": "C488",
+     "state": "not_reached"
+    },
+    {
+     "item": "C489",
+     "state": "not_reached"
+    },
+    {
+     "item": "C490",
+     "state": "not_reached"
+    },
+    {
+     "item": "C491",
+     "state": "not_reached"
+    },
+    {
+     "item": "C492",
+     "state": "not_reached"
+    },
+    {
+     "item": "C493",
+     "state": "not_reached"
+    },
+    {
+     "item": "C494",
+     "state": "not_reached"
+    },
+    {
+     "item": "C495",
+     "state": "not_reached"
+    },
+    {
+     "item": "C496",
+     "state": "not_reached"
+    },
+    {
+     "item": "C497",
+     "state": "not_reached"
+    },
+    {
+     "item": "C498",
+     "state": "not_reached"
+    },
+    {
+     "item": "C499",
+     "state": "not_reached"
+    },
+    {
+     "item": "C500",
+     "state": "not_reached"
+    },
+    {
+     "item": "C501",
+     "state": "not_reached"
+    },
+    {
+     "item": "C502",
+     "state": "not_reached"
+    },
+    {
+     "item": "C503",
+     "state": "not_reached"
+    },
+    {
+     "item": "C504",
+     "state": "not_reached"
+    },
+    {
+     "item": "C505",
+     "state": "not_reached"
+    },
+    {
+     "item": "C506",
+     "state": "not_reached"
+    },
+    {
+     "item": "C507",
+     "state": "not_reached"
+    },
+    {
+     "item": "C508",
+     "state": "not_reached"
+    },
+    {
+     "item": "C509",
+     "state": "not_reached"
+    },
+    {
+     "item": "C510",
+     "state": "not_reached"
+    },
+    {
+     "item": "C511",
+     "state": "not_reached"
+    },
+    {
+     "item": "C512",
+     "state": "not_reached"
+    },
+    {
+     "item": "C513",
+     "state": "not_reached"
+    },
+    {
+     "item": "C514",
+     "state": "not_reached"
+    },
+    {
+     "item": "C515",
+     "state": "not_reached"
+    },
+    {
+     "item": "C516",
+     "state": "not_reached"
+    },
+    {
+     "item": "C517",
+     "state": "not_reached"
+    },
+    {
+     "item": "C518",
+     "state": "not_reached"
+    },
+    {
+     "item": "C519",
+     "state": "not_reached"
+    },
+    {
+     "item": "C520",
+     "state": "not_reached"
+    },
+    {
+     "item": "C521",
+     "state": "not_reached"
+    },
+    {
+     "item": "C522",
+     "state": "not_reached"
+    },
+    {
+     "item": "C523",
+     "state": "not_reached"
+    },
+    {
+     "item": "C524",
+     "state": "not_reached"
+    },
+    {
+     "item": "C525",
+     "state": "not_reached"
+    },
+    {
+     "item": "C526",
+     "state": "not_reached"
+    },
+    {
+     "item": "C527",
+     "state": "not_reached"
+    },
+    {
+     "item": "C528",
+     "state": "not_reached"
+    },
+    {
+     "item": "C529",
+     "state": "not_reached"
+    },
+    {
+     "item": "C530",
+     "state": "not_reached"
+    },
+    {
+     "item": "C531",
+     "state": "not_reached"
+    },
+    {
+     "item": "C532",
+     "state": "not_reached"
+    },
+    {
+     "item": "C533",
+     "state": "not_reached"
+    },
+    {
+     "item": "C534",
+     "state": "not_reached"
+    },
+    {
+     "item": "C535",
+     "state": "not_reached"
+    },
+    {
+     "item": "C536",
+     "state": "not_reached"
+    },
+    {
+     "item": "C537",
+     "state": "not_reached"
+    },
+    {
+     "item": "C538",
+     "state": "not_reached"
+    },
+    {
+     "item": "C539",
+     "state": "not_reached"
+    },
+    {
+     "item": "C540",
+     "state": "not_reached"
+    },
+    {
+     "item": "C541",
+     "state": "not_reached"
+    },
+    {
+     "item": "C542",
+     "state": "not_reached"
+    },
+    {
+     "item": "C543",
+     "state": "not_reached"
+    },
+    {
+     "item": "C544",
+     "state": "not_reached"
+    },
+    {
+     "item": "C545",
+     "state": "not_reached"
+    },
+    {
+     "item": "C546",
+     "state": "not_reached"
+    },
+    {
+     "item": "C547",
+     "state": "not_reached"
+    },
+    {
+     "item": "C548",
+     "state": "not_reached"
+    },
+    {
+     "item": "C549",
+     "state": "not_reached"
+    },
+    {
+     "item": "C550",
+     "state": "not_reached"
+    },
+    {
+     "item": "C551",
+     "state": "not_reached"
+    },
+    {
+     "item": "C552",
+     "state": "not_reached"
+    },
+    {
+     "item": "C553",
+     "state": "not_reached"
+    },
+    {
+     "item": "C554",
+     "state": "not_reached"
+    },
+    {
+     "item": "C555",
+     "state": "not_reached"
+    },
+    {
+     "item": "C556",
+     "state": "not_reached"
+    },
+    {
+     "item": "C557",
+     "state": "not_reached"
+    },
+    {
+     "item": "C558",
+     "state": "not_reached"
+    },
+    {
+     "item": "C559",
+     "state": "not_reached"
+    },
+    {
+     "item": "C560",
+     "state": "not_reached"
+    },
+    {
+     "item": "C561",
+     "state": "not_reached"
+    },
+    {
+     "item": "C562",
+     "state": "not_reached"
+    },
+    {
+     "item": "C563",
+     "state": "not_reached"
+    },
+    {
+     "item": "C564",
+     "state": "not_reached"
+    },
+    {
+     "item": "C565",
+     "state": "not_reached"
+    },
+    {
+     "item": "C566",
+     "state": "not_reached"
+    },
+    {
+     "item": "C567",
+     "state": "not_reached"
+    },
+    {
+     "item": "C568",
+     "state": "not_reached"
+    },
+    {
+     "item": "C569",
+     "state": "not_reached"
+    },
+    {
+     "item": "C570",
+     "state": "not_reached"
+    },
+    {
+     "item": "C571",
+     "state": "not_reached"
+    },
+    {
+     "item": "C572",
+     "state": "not_reached"
+    },
+    {
+     "item": "C573",
+     "state": "not_reached"
+    },
+    {
+     "item": "C574",
+     "state": "not_reached"
+    },
+    {
+     "item": "C575",
+     "state": "not_reached"
+    },
+    {
+     "item": "C576",
+     "state": "not_reached"
+    },
+    {
+     "item": "C577",
+     "state": "not_reached"
+    },
+    {
+     "item": "C578",
+     "state": "not_reached"
+    },
+    {
+     "item": "C579",
+     "state": "not_reached"
+    },
+    {
+     "item": "C580",
+     "state": "not_reached"
+    },
+    {
+     "item": "C581",
+     "state": "not_reached"
+    },
+    {
+     "item": "C582",
+     "state": "not_reached"
+    },
+    {
+     "item": "C583",
+     "state": "not_reached"
+    },
+    {
+     "item": "C584",
+     "state": "not_reached"
+    },
+    {
+     "item": "C585",
+     "state": "not_reached"
+    },
+    {
+     "item": "C586",
+     "state": "not_reached"
+    },
+    {
+     "item": "C587",
+     "state": "not_reached"
+    },
+    {
+     "item": "C588",
+     "state": "not_reached"
+    },
+    {
+     "item": "C589",
+     "state": "not_reached"
+    },
+    {
+     "item": "C590",
+     "state": "not_reached"
+    },
+    {
+     "item": "C591",
+     "state": "not_reached"
+    },
+    {
+     "item": "C592",
+     "state": "not_reached"
+    },
+    {
+     "item": "C593",
+     "state": "not_reached"
+    },
+    {
+     "item": "C594",
+     "state": "not_reached"
+    },
+    {
+     "item": "C595",
+     "state": "not_reached"
+    },
+    {
+     "item": "C596",
+     "state": "not_reached"
+    },
+    {
+     "item": "C597",
+     "state": "not_reached"
+    },
+    {
+     "item": "C598",
+     "state": "not_reached"
+    },
+    {
+     "item": "C599",
+     "state": "not_reached"
+    },
+    {
+     "item": "C600",
+     "state": "not_reached"
+    },
+    {
+     "item": "C601",
+     "state": "not_reached"
+    },
+    {
+     "item": "C602",
+     "state": "not_reached"
+    },
+    {
+     "item": "C603",
+     "state": "not_reached"
+    },
+    {
+     "item": "C604",
+     "state": "not_reached"
+    },
+    {
+     "item": "C605",
+     "state": "not_reached"
+    },
+    {
+     "item": "C606",
+     "state": "not_reached"
+    },
+    {
+     "item": "C607",
+     "state": "not_reached"
+    },
+    {
+     "item": "C608",
+     "state": "not_reached"
+    },
+    {
+     "item": "C609",
+     "state": "not_reached"
+    },
+    {
+     "item": "C610",
+     "state": "not_reached"
+    },
+    {
+     "item": "C611",
+     "state": "not_reached"
+    },
+    {
+     "item": "C612",
+     "state": "not_reached"
+    },
+    {
+     "item": "C613",
+     "state": "not_reached"
+    },
+    {
+     "item": "C614",
+     "state": "not_reached"
+    },
+    {
+     "item": "C615",
+     "state": "not_reached"
+    },
+    {
+     "item": "C616",
+     "state": "not_reached"
+    },
+    {
+     "item": "C617",
+     "state": "not_reached"
+    },
+    {
+     "item": "C618",
+     "state": "not_reached"
+    },
+    {
+     "item": "C619",
+     "state": "not_reached"
+    },
+    {
+     "item": "C620",
+     "state": "not_reached"
+    },
+    {
+     "item": "C621",
+     "state": "not_reached"
+    },
+    {
+     "item": "C622",
+     "state": "not_reached"
+    },
+    {
+     "item": "C623",
+     "state": "not_reached"
+    },
+    {
+     "item": "C624",
+     "state": "not_reached"
+    },
+    {
+     "item": "C625",
+     "state": "not_reached"
+    },
+    {
+     "item": "C626",
+     "state": "not_reached"
+    },
+    {
+     "item": "C627",
+     "state": "not_reached"
+    },
+    {
+     "item": "C628",
+     "state": "not_reached"
+    },
+    {
+     "item": "C629",
+     "state": "not_reached"
+    },
+    {
+     "item": "C630",
+     "state": "not_reached"
+    },
+    {
+     "item": "C631",
+     "state": "not_reached"
+    },
+    {
+     "item": "C632",
+     "state": "not_reached"
+    },
+    {
+     "item": "C633",
+     "state": "not_reached"
+    },
+    {
+     "item": "C634",
+     "state": "not_reached"
+    },
+    {
+     "item": "C635",
+     "state": "not_reached"
+    },
+    {
+     "item": "C636",
+     "state": "not_reached"
+    },
+    {
+     "item": "C637",
+     "state": "not_reached"
+    },
+    {
+     "item": "C638",
+     "state": "not_reached"
+    },
+    {
+     "item": "C639",
+     "state": "not_reached"
+    },
+    {
+     "item": "C640",
+     "state": "not_reached"
+    },
+    {
+     "item": "C641",
+     "state": "not_reached"
+    },
+    {
+     "item": "C642",
+     "state": "not_reached"
+    },
+    {
+     "item": "C643",
+     "state": "not_reached"
+    },
+    {
+     "item": "C644",
+     "state": "not_reached"
+    },
+    {
+     "item": "C645",
+     "state": "not_reached"
+    },
+    {
+     "item": "C646",
+     "state": "not_reached"
+    },
+    {
+     "item": "C647",
+     "state": "not_reached"
+    },
+    {
+     "item": "C648",
+     "state": "not_reached"
+    },
+    {
+     "item": "C649",
+     "state": "not_reached"
+    },
+    {
+     "item": "C650",
+     "state": "not_reached"
+    },
+    {
+     "item": "C651",
+     "state": "not_reached"
+    },
+    {
+     "item": "C652",
+     "state": "not_reached"
+    },
+    {
+     "item": "C653",
+     "state": "not_reached"
+    },
+    {
+     "item": "C654",
+     "state": "not_reached"
+    },
+    {
+     "item": "C655",
+     "state": "not_reached"
+    },
+    {
+     "item": "C656",
+     "state": "not_reached"
+    },
+    {
+     "item": "C657",
+     "state": "not_reached"
+    },
+    {
+     "item": "C658",
+     "state": "examined"
+    },
+    {
+     "item": "C659",
+     "state": "examined"
+    },
+    {
+     "item": "C660",
+     "state": "examined"
+    },
+    {
+     "item": "C661",
+     "state": "examined"
+    },
+    {
+     "item": "C662",
+     "state": "examined"
+    },
+    {
+     "item": "C663",
+     "state": "examined"
+    },
+    {
+     "item": "C664",
+     "state": "examined"
+    },
+    {
+     "item": "C665",
+     "state": "examined"
+    },
+    {
+     "item": "C666",
+     "state": "examined"
+    },
+    {
+     "item": "C667",
+     "state": "examined"
+    },
+    {
+     "item": "C668",
+     "state": "not_reached"
+    },
+    {
+     "item": "C669",
+     "state": "examined"
+    },
+    {
+     "item": "C670",
+     "state": "examined"
+    },
+    {
+     "item": "C671",
+     "state": "examined"
+    },
+    {
+     "item": "C672",
+     "state": "examined"
+    },
+    {
+     "item": "C673",
+     "state": "examined"
+    },
+    {
+     "item": "C674",
+     "state": "examined"
+    },
+    {
+     "item": "C675",
+     "state": "examined"
+    },
+    {
+     "item": "C676",
+     "state": "examined"
+    },
+    {
+     "item": "C677",
+     "state": "examined"
+    },
+    {
+     "item": "C678",
+     "state": "examined"
+    },
+    {
+     "item": "C679",
+     "state": "examined"
+    },
+    {
+     "item": "C680",
+     "state": "examined"
+    },
+    {
+     "item": "C681",
+     "state": "examined"
+    },
+    {
+     "item": "C682",
+     "state": "examined"
+    },
+    {
+     "item": "C683",
+     "state": "examined"
+    },
+    {
+     "item": "C684",
+     "state": "examined"
+    },
+    {
+     "item": "C685",
+     "state": "examined"
+    },
+    {
+     "item": "C686",
+     "state": "examined"
+    },
+    {
+     "item": "C687",
+     "state": "examined"
+    },
+    {
+     "item": "C688",
+     "state": "examined"
+    },
+    {
+     "item": "C689",
+     "state": "examined"
+    },
+    {
+     "item": "C690",
+     "state": "examined"
+    },
+    {
+     "item": "C691",
+     "state": "examined"
+    },
+    {
+     "item": "C692",
+     "state": "examined"
+    },
+    {
+     "item": "C693",
+     "state": "examined"
+    },
+    {
+     "item": "C694",
+     "state": "examined"
+    },
+    {
+     "item": "C695",
+     "state": "not_reached"
+    },
+    {
+     "item": "C696",
+     "state": "not_reached"
+    },
+    {
+     "item": "C697",
+     "state": "examined"
+    },
+    {
+     "item": "C698",
+     "state": "examined"
+    },
+    {
+     "item": "C699",
+     "state": "examined"
+    },
+    {
+     "item": "C700",
+     "state": "examined"
+    },
+    {
+     "item": "C701",
+     "state": "examined"
+    },
+    {
+     "item": "C702",
+     "state": "examined"
+    },
+    {
+     "item": "C703",
+     "state": "examined"
+    },
+    {
+     "item": "C704",
+     "state": "examined"
+    },
+    {
+     "item": "C705",
+     "state": "examined"
+    },
+    {
+     "item": "C706",
+     "state": "examined"
+    },
+    {
+     "item": "C707",
+     "state": "examined"
+    },
+    {
+     "item": "C708",
+     "state": "examined"
+    },
+    {
+     "item": "C709",
+     "state": "examined"
+    },
+    {
+     "item": "C710",
+     "state": "examined"
+    },
+    {
+     "item": "C711",
+     "state": "examined"
+    },
+    {
+     "item": "C712",
+     "state": "not_reached"
+    },
+    {
+     "item": "C713",
+     "state": "not_reached"
+    },
+    {
+     "item": "C714",
+     "state": "not_reached"
+    },
+    {
+     "item": "C715",
+     "state": "examined"
+    },
+    {
+     "item": "C716",
+     "state": "examined"
+    },
+    {
+     "item": "C717",
+     "state": "examined"
+    },
+    {
+     "item": "C718",
+     "state": "examined"
+    },
+    {
+     "item": "C719",
+     "state": "examined"
+    },
+    {
+     "item": "C720",
+     "state": "examined"
+    },
+    {
+     "item": "C721",
+     "state": "not_reached"
+    },
+    {
+     "item": "C722",
+     "state": "examined"
+    },
+    {
+     "item": "C723",
+     "state": "not_reached"
+    },
+    {
+     "item": "C724",
+     "state": "not_reached"
+    },
+    {
+     "item": "C725",
+     "state": "not_reached"
+    },
+    {
+     "item": "C726",
+     "state": "not_reached"
+    },
+    {
+     "item": "C727",
+     "state": "not_reached"
+    },
+    {
+     "item": "C728",
+     "state": "examined"
+    },
+    {
+     "item": "C729",
+     "state": "examined"
+    },
+    {
+     "item": "C730",
+     "state": "examined"
+    },
+    {
+     "item": "C731",
+     "state": "examined"
+    },
+    {
+     "item": "C732",
+     "state": "examined"
+    },
+    {
+     "item": "C733",
+     "state": "examined"
+    },
+    {
+     "item": "C734",
+     "state": "examined"
+    },
+    {
+     "item": "C735",
+     "state": "examined"
+    },
+    {
+     "item": "C736",
+     "state": "examined"
+    },
+    {
+     "item": "C737",
+     "state": "examined"
+    },
+    {
+     "item": "C738",
+     "state": "examined"
+    },
+    {
+     "item": "C739",
+     "state": "examined"
+    },
+    {
+     "item": "C740",
+     "state": "examined"
+    },
+    {
+     "item": "C741",
+     "state": "examined"
+    },
+    {
+     "item": "C742",
+     "state": "examined"
+    },
+    {
+     "item": "C743",
+     "state": "examined"
+    },
+    {
+     "item": "C744",
+     "state": "examined"
+    },
+    {
+     "item": "C745",
+     "state": "examined"
+    },
+    {
+     "item": "C746",
+     "state": "examined"
+    },
+    {
+     "item": "C747",
+     "state": "examined"
+    },
+    {
+     "item": "C748",
+     "state": "examined"
+    },
+    {
+     "item": "C749",
+     "state": "examined"
+    },
+    {
+     "item": "C750",
+     "state": "examined"
+    },
+    {
+     "item": "C751",
+     "state": "examined"
+    },
+    {
+     "item": "C752",
+     "state": "examined"
+    },
+    {
+     "item": "C753",
+     "state": "examined"
+    },
+    {
+     "item": "C754",
+     "state": "examined"
+    },
+    {
+     "item": "C755",
+     "state": "examined"
+    },
+    {
+     "item": "C756",
+     "state": "examined"
+    },
+    {
+     "item": "C757",
+     "state": "examined"
+    },
+    {
+     "item": "C758",
+     "state": "examined"
+    },
+    {
+     "item": "C759",
+     "state": "examined"
+    },
+    {
+     "item": "C760",
+     "state": "examined"
+    },
+    {
+     "item": "C761",
+     "state": "examined"
+    },
+    {
+     "item": "C762",
+     "state": "examined"
+    },
+    {
+     "item": "C763",
+     "state": "examined"
+    },
+    {
+     "item": "C764",
+     "state": "examined"
+    },
+    {
+     "item": "C765",
+     "state": "examined"
+    },
+    {
+     "item": "C766",
+     "state": "not_reached"
+    },
+    {
+     "item": "C767",
+     "state": "not_reached"
+    },
+    {
+     "item": "C768",
+     "state": "examined"
+    },
+    {
+     "item": "C769",
+     "state": "examined"
+    },
+    {
+     "item": "C770",
+     "state": "examined"
+    },
+    {
+     "item": "C771",
+     "state": "not_reached"
+    },
+    {
+     "item": "C772",
+     "state": "not_reached"
+    },
+    {
+     "item": "C773",
+     "state": "not_reached"
+    },
+    {
+     "item": "C774",
+     "state": "not_reached"
+    },
+    {
+     "item": "C775",
+     "state": "not_reached"
+    },
+    {
+     "item": "C776",
+     "state": "not_reached"
+    },
+    {
+     "item": "C777",
+     "state": "not_reached"
+    },
+    {
+     "item": "C778",
+     "state": "not_reached"
+    },
+    {
+     "item": "C779",
+     "state": "not_reached"
+    },
+    {
+     "item": "C780",
+     "state": "not_reached"
+    },
+    {
+     "item": "C781",
+     "state": "not_reached"
+    },
+    {
+     "item": "C782",
+     "state": "not_reached"
+    },
+    {
+     "item": "C783",
+     "state": "not_reached"
+    },
+    {
+     "item": "C784",
+     "state": "not_reached"
+    },
+    {
+     "item": "C785",
+     "state": "not_reached"
+    },
+    {
+     "item": "C786",
+     "state": "not_reached"
+    },
+    {
+     "item": "C787",
+     "state": "not_reached"
+    },
+    {
+     "item": "C788",
+     "state": "not_reached"
+    },
+    {
+     "item": "C789",
+     "state": "not_reached"
+    },
+    {
+     "item": "C790",
+     "state": "not_reached"
+    },
+    {
+     "item": "C791",
+     "state": "not_reached"
+    },
+    {
+     "item": "C792",
+     "state": "not_reached"
+    },
+    {
+     "item": "C793",
+     "state": "not_reached"
+    },
+    {
+     "item": "C794",
+     "state": "not_reached"
+    },
+    {
+     "item": "C795",
+     "state": "not_reached"
+    },
+    {
+     "item": "C796",
+     "state": "not_reached"
+    },
+    {
+     "item": "C797",
+     "state": "not_reached"
+    },
+    {
+     "item": "C798",
+     "state": "not_reached"
+    },
+    {
+     "item": "C799",
+     "state": "not_reached"
+    },
+    {
+     "item": "C800",
+     "state": "not_reached"
+    },
+    {
+     "item": "C801",
+     "state": "not_reached"
+    },
+    {
+     "item": "C802",
+     "state": "not_reached"
+    },
+    {
+     "item": "C803",
+     "state": "not_reached"
+    },
+    {
+     "item": "C804",
+     "state": "not_reached"
+    },
+    {
+     "item": "C805",
+     "state": "not_reached"
+    },
+    {
+     "item": "C806",
+     "state": "not_reached"
+    },
+    {
+     "item": "C807",
+     "state": "not_reached"
+    },
+    {
+     "item": "C808",
+     "state": "not_reached"
+    },
+    {
+     "item": "C809",
+     "state": "not_reached"
+    },
+    {
+     "item": "C810",
+     "state": "not_reached"
+    },
+    {
+     "item": "C811",
+     "state": "not_reached"
+    },
+    {
+     "item": "C812",
+     "state": "not_reached"
+    },
+    {
+     "item": "C813",
+     "state": "not_reached"
+    },
+    {
+     "item": "C814",
+     "state": "not_reached"
+    },
+    {
+     "item": "C815",
+     "state": "not_reached"
+    },
+    {
+     "item": "C816",
+     "state": "not_reached"
+    },
+    {
+     "item": "C817",
+     "state": "not_reached"
+    },
+    {
+     "item": "C818",
+     "state": "not_reached"
+    },
+    {
+     "item": "C819",
+     "state": "not_reached"
+    },
+    {
+     "item": "C820",
+     "state": "not_reached"
+    },
+    {
+     "item": "C821",
+     "state": "not_reached"
+    },
+    {
+     "item": "C822",
+     "state": "not_reached"
+    },
+    {
+     "item": "C823",
+     "state": "not_reached"
+    },
+    {
+     "item": "C824",
+     "state": "not_reached"
+    },
+    {
+     "item": "C825",
+     "state": "not_reached"
+    },
+    {
+     "item": "C826",
+     "state": "not_reached"
+    },
+    {
+     "item": "C827",
+     "state": "not_reached"
+    },
+    {
+     "item": "C828",
+     "state": "not_reached"
+    },
+    {
+     "item": "C829",
+     "state": "not_reached"
+    },
+    {
+     "item": "C830",
+     "state": "not_reached"
+    },
+    {
+     "item": "C831",
+     "state": "not_reached"
+    },
+    {
+     "item": "C832",
+     "state": "not_reached"
+    },
+    {
+     "item": "C833",
+     "state": "not_reached"
+    },
+    {
+     "item": "C834",
+     "state": "not_reached"
+    },
+    {
+     "item": "C835",
+     "state": "not_reached"
+    },
+    {
+     "item": "C836",
+     "state": "not_reached"
+    },
+    {
+     "item": "C837",
+     "state": "not_reached"
+    },
+    {
+     "item": "C838",
+     "state": "not_reached"
+    },
+    {
+     "item": "C839",
+     "state": "not_reached"
+    },
+    {
+     "item": "C840",
+     "state": "not_reached"
+    },
+    {
+     "item": "C841",
+     "state": "not_reached"
+    },
+    {
+     "item": "C842",
+     "state": "not_reached"
+    },
+    {
+     "item": "C843",
+     "state": "not_reached"
+    },
+    {
+     "item": "C844",
+     "state": "not_reached"
+    },
+    {
+     "item": "C845",
+     "state": "not_reached"
+    },
+    {
+     "item": "C846",
+     "state": "not_reached"
+    },
+    {
+     "item": "C847",
+     "state": "not_reached"
+    },
+    {
+     "item": "C848",
+     "state": "not_reached"
+    },
+    {
+     "item": "C849",
+     "state": "not_reached"
+    },
+    {
+     "item": "C850",
+     "state": "not_reached"
+    },
+    {
+     "item": "C851",
+     "state": "not_reached"
+    },
+    {
+     "item": "C852",
+     "state": "not_reached"
+    },
+    {
+     "item": "C853",
+     "state": "not_reached"
+    },
+    {
+     "item": "C854",
+     "state": "not_reached"
+    },
+    {
+     "item": "C855",
+     "state": "not_reached"
+    },
+    {
+     "item": "C856",
+     "state": "not_reached"
+    },
+    {
+     "item": "C857",
+     "state": "not_reached"
+    },
+    {
+     "item": "C858",
+     "state": "not_reached"
+    },
+    {
+     "item": "C859",
+     "state": "not_reached"
+    },
+    {
+     "item": "C860",
+     "state": "not_reached"
+    },
+    {
+     "item": "C861",
+     "state": "not_reached"
+    },
+    {
+     "item": "C862",
+     "state": "not_reached"
+    },
+    {
+     "item": "C863",
+     "state": "not_reached"
+    },
+    {
+     "item": "C864",
+     "state": "not_reached"
+    },
+    {
+     "item": "C865",
+     "state": "not_reached"
+    },
+    {
+     "item": "C866",
+     "state": "not_reached"
+    },
+    {
+     "item": "C867",
+     "state": "not_reached"
+    },
+    {
+     "item": "C868",
+     "state": "not_reached"
+    },
+    {
+     "item": "C869",
+     "state": "not_reached"
+    },
+    {
+     "item": "C870",
+     "state": "not_reached"
+    },
+    {
+     "item": "C871",
+     "state": "not_reached"
+    },
+    {
+     "item": "C872",
+     "state": "not_reached"
+    },
+    {
+     "item": "C873",
+     "state": "not_reached"
+    },
+    {
+     "item": "C874",
+     "state": "not_reached"
+    },
+    {
+     "item": "C875",
+     "state": "not_reached"
+    },
+    {
+     "item": "C876",
+     "state": "not_reached"
+    },
+    {
+     "item": "C877",
+     "state": "not_reached"
+    },
+    {
+     "item": "C878",
+     "state": "not_reached"
+    },
+    {
+     "item": "C879",
+     "state": "not_reached"
+    },
+    {
+     "item": "C880",
+     "state": "not_reached"
+    },
+    {
+     "item": "C881",
+     "state": "not_reached"
+    },
+    {
+     "item": "C882",
+     "state": "not_reached"
+    },
+    {
+     "item": "C883",
+     "state": "not_reached"
+    },
+    {
+     "item": "C884",
+     "state": "not_reached"
+    },
+    {
+     "item": "C885",
+     "state": "not_reached"
+    },
+    {
+     "item": "C886",
+     "state": "not_reached"
+    },
+    {
+     "item": "C887",
+     "state": "not_reached"
+    },
+    {
+     "item": "C888",
+     "state": "not_reached"
+    },
+    {
+     "item": "C890",
+     "state": "not_reached"
+    },
+    {
+     "item": "C891",
+     "state": "not_reached"
+    },
+    {
+     "item": "C892",
+     "state": "not_reached"
+    },
+    {
+     "item": "C894",
+     "state": "not_reached"
+    },
+    {
+     "item": "C895",
+     "state": "not_reached"
+    },
+    {
+     "item": "C896",
+     "state": "not_reached"
+    },
+    {
+     "item": "C899",
+     "state": "not_reached"
+    },
+    {
+     "item": "C900",
+     "state": "not_reached"
+    },
+    {
+     "item": "C901",
+     "state": "not_reached"
+    },
+    {
+     "item": "C902",
+     "state": "not_reached"
+    },
+    {
+     "item": "C904",
+     "state": "not_reached"
+    },
+    {
+     "item": "C905",
+     "state": "not_reached"
+    },
+    {
+     "item": "C907",
+     "state": "not_reached"
+    },
+    {
+     "item": "C908",
+     "state": "not_reached"
+    },
+    {
+     "item": "C910",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "ui_claims.py (32 false sentences, 43 rows), physics.py (model and solver), capability_grid.py (432 installs), build_ledger.py (deciding line re-read for every other claim). Met in these cells: known open D6-s6-05 and D6-s6-11 (narrative.py). not_reached is the 47 claim rows still undecided, the obstacle in LEDGER.tsv. Part 2 took up the 86 rows part 1 left: more_claims.py (4 false sentences, 8 rows), combi_grid.py and web searches decided 37, two are instructions and now no-claim rows."
+  },
+  {
+   "step": "D6.M3",
+   "enumerator": "python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s3/LEDGER.tsv --plant --seat D6-s3 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "universe": 4177,
+   "examined": 4177,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C911",
+     "state": "not_reached"
+    }
+   ],
+   "evidence": "check.log: unrowed=0 orphan=0 malformed=0 plant_refused=1, exit 0."
+  }
+ ],
+ "unfinished": [
+  {
+   "step": "D6.M2",
+   "what": "47 claim rows stay undecided: behaviour of third-party devices, opinions, sensor placement, sources on GitHub (barred to this dimension) or antigravity.google (cannot be opened here), and the orchestrator host's state directory and plugin install. LEDGER.tsv names the obstacle for each."
+  },
+  {
+   "step": "D6.M2",
+   "what": "Of the 2553 true rows most rest on the deciding line of code, located by read-only helper agents and read by the seat beside the sentence; they were not each driven. Where a sentence leaves out a condition but states nothing false, the row says so under [limits: ...]."
+  },
+  {
+   "step": "D6.M2",
+   "what": "Meter-dependent claims ran on every combination of the meter levels; the other axes of --population (28425 pairs) were used only where a claim names them."
+  }
+ ],
+ "findings": [
+  {
+   "id": "D6-s3-01",
+   "scope": "D6-s3",
+   "step": "D6.M2",
+   "title": "en.json: 28 sentences say something the code, when driven, does not do",
+   "severity": "low",
+   "claim": "28 distinct sentences of en.json (38 ledger rows with repeats) state a condition, scope, count or place that production contradicts on a reachable state.",
+   "mechanism": "The text was not changed with the rule it describes, or states the common case as the only one.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/ui_claims.py",
+    "harness_path": "dev/audit/rounds/round13/D6/s3/ui_claims.py",
+    "value": 28,
+    "unit": "sentences",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud box B3, 4 cores, Linux",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.29,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components.heatpump_optimizer.room_source:refusal (and the symbol named on each FALSE line)",
+   "perturbation": {
+    "change": "In memory (--perturb): room_source.refusal accepts any probe, and prices_from_entity_attributes stops reporting a published series as absent",
+    "expected_direction": "down",
+    "observed_value": 26
+   },
+   "metric_definition": "distinct sentences of en.json whose stated fact differs from what the named production symbol delivers",
+   "phenomenon_property": "A user-visible or reader-facing sentence states a fact that the code deciding it does not deliver",
+   "seam_rule": "grep -P '\\tfalse\\t' dev/audit/rounds/round13/D6/s3/LEDGER.tsv | grep '^custom_components/heatpump_optimizer/translations/en.json#'",
+   "reproduction_steps": [
+    "\"Choose at least one sensor or switch for this room heat source\" -- [room_source:refusal] stove with a power sensor chosen: {'room_source_a_kind': 'room_source_needs_input'}; with a surface sensor: {}",
+    "\"After each scheduled optimization, price one what-if tile\" -- [price_tiles:take] 8 of 12 half-hourly optimizations priced a tile",
+    "\"Frozen: saved mode cannot be modelled on this layout while the switch is on and the source\" -- [hybrid_source:_freeze_reason] the same text while availability is ['manual', 'stale', 'unknown']",
+    "\"heavy floors are counted under slab_thermal_mass instead\" -- [presets:derive] one-zone radiator house, 100 m2: {'timber_slab': (7.5, 0.2), 'masonry': (12.5, 0.2)} kWh/K as (house, slab)",
+    "\"Same grammar as the ordinary windows.\" -- [thermal_model:_holiday_dhw_windows] ordinary field Mon [(6.0, 8.5)] Sun [(8.0, 9.5)]; holiday field [(6.0, 9.5)] on every day",
+    "\"Home Assistant sends the text shown here and the description you type to the AI Task entit\" -- [assistant:_sanitize_reason] 599 characters typed, 200 sent",
+    "\"unless the buffer is a combi tank whose hot water probe reads\" -- [tank_memory:tank_levels] combi store, hot-water probe 50 C, no buffer probe: heat-pump side [None, None]",
+    "\"a fire earns no credit unless a combi tank's hot water probe reads\" -- [tank_memory:tank_levels] combi store, hot-water probe 50 C, no buffer probe: heat-pump side [None, None]",
+    "\"a power switch plus a setpoint and no frequency entity counts as on/off, anything else as \" -- [thermal_model:duty_cycle_realizable] power switch with no set-point: modulating=False; nothing mapped: modulating=True",
+    "\"its hottest water is then {value} each time\" -- [setup_check:outlet_limit] raised with 55.0 C though 8 of 12 runs ended at 45 C",
+    "\"One sensor is chosen for two different waters\" -- [setup_check:same_sensor] raised for roles [('indoor', 'outdoor')]: room air and outdoor air",
+    "\"only while that schedule has a day set\" -- [modbus_prefill:infer] day bits 0xfe; register 1 (no day bit) suggests '06:00-08:00', register 0 None",
+    "\"not from a reading of your unit - so check them.\" -- [modbus_prefill:infer] entity reads 48.0 / 52.0, suggestion [48.0, 52.0]",
+    "\"under House and heating system, to modulating\" -- [config_flow:_MENU_NODES] no page among 40 menu nodes, and no label, has that name",
+    "\"the price entity publishes no today/tomorrow series.\" -- [price_model:prices_from_entity_attributes] raw_today published with one implausible row: Price entity published no today/tomorrow series",
+    "\"the comfort floor rises by exactly that expected error\" -- [coordinator:_confidence_margins] expected error 0.6 C, trust 0.5, floor rise 0.300 C",
+    "\"Configured: the measured maximum agrees with it\" -- [draw_range:solve_band] configured 4 kW; reason by measured maximum: {3.0: 'measured_below_configured', 4.0: 'not_below_configured', 8.0: 'not_below_configured'}",
+    "\"The write is retried on every update\" -- [disinfection:DisinfectionSwitch.turn_on] 2 writes in 10 updates of one cycle",
+    "\"The anti-legionella cycle was due {overdue_days} day(s) ago\" -- [legionella:LegionellaGuard.check_mode_block] hours overdue -> days stated: {1.0: 1, 25.0: 2, 49.0: 3}",
+    "\"no cycle is planned until one opens\" -- [dhw_charges:place_legionella_step] longest free run one 15-min step: cycle placed at step 92",
+    "\"the integration learns how fast the buffer tank loses heat instead of relying on the confi\" -- [thermal_learning:ThermalLearning.async_learn_buffer] folds of one quiet hour by valve mode: {'none': 1, 'manual': 0}",
+    "\"Only these two are reset:\" -- [thermal_learning:ThermalLearning.async_reset] loss ratios reset: ['lower floor', 'attic']",
+    "\"On its own the learned offset is recorded only.\" -- [pump_arbiter / thermal_model:curve_flow_temp] supply curve at -5 C with offset 0 / 4 K, pricing off: [24.34285714285714, 28.34285714285714]; written through pump_arbiter._flow_target",
+    "\"Find a setting searches every page.\" -- [settings_index:index] 233 settings listed over 23 of 31 pages; of the zones page: 0",
+    "\"Every setting on the settings pages and its current value\" -- [settings_index:index] 233 settings listed over 23 of 31 pages; of the zones page: 0",
+    "\"gave no answer within {minutes} minutes and was restarted\" -- [coordinator:_run_in_process] ProcessWorkerTimeout: starts 1 (the job's own), kills 1, worker running afterwards: False",
+    "\"Off, hot-water runs record no measured COP.\" -- [thermal_model:InstallCapability.cop_measured] COP sensor covering hot water, this switch off: hot-water run measured=True (24 of 432 installs, capability_grid.py)",
+    "\"The heat pump reports a fault; the plan is suspended\" -- [fault_hold:gate] while the hold stands the plan's switch-on passes (True), only its switch-off is withheld (None); en.json's fault_hold text: the plan keeps being made"
+   ],
+   "proposed_fix_scope": "Correct the sentences in strings.json and en.json and their translations; for room_source_needs_input the alternative is to accept or name the sensor the kind needs.",
+   "files": [
+    "custom_components/heatpump_optimizer/translations/en.json"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s3-02",
+   "scope": "D6-s3",
+   "step": "D6.M2",
+   "title": "price_model.py reports a published price series as not published when every row was dropped",
+   "severity": "low",
+   "claim": "prices_from_entity_attributes returns \"Price entity published no today/tomorrow series\" for an entity whose raw_today was published and whose rows were all refused.",
+   "mechanism": "The failure after apply_price_adjustments reuses the text of the absent-attribute branch. Resembles D6-s6-14 (log and error strings with a wrong cause), which names coordinator.py and not this path.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/ui_claims.py",
+    "harness_path": "dev/audit/rounds/round13/D6/s3/ui_claims.py",
+    "value": 1,
+    "unit": "sentences",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud box B3, 4 cores, Linux",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.29,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components.heatpump_optimizer.price_model:prices_from_entity_attributes",
+   "perturbation": {
+    "change": "In memory (--perturb): the function returns no failure for a published series",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "distinct sentences of price_model.py whose stated fact differs from what the named production symbol delivers",
+   "phenomenon_property": "A user-visible or reader-facing sentence states a fact that the code deciding it does not deliver",
+   "seam_rule": "grep -P '\\tfalse\\t' dev/audit/rounds/round13/D6/s3/LEDGER.tsv | grep '^custom_components/heatpump_optimizer/price_model.py#'",
+   "reproduction_steps": [
+    "\"Price entity published no today/tomorrow series\" -- [price_model:prices_from_entity_attributes] raw_today published with one implausible row: Price entity published no today/tomorrow series"
+   ],
+   "proposed_fix_scope": "Give the all-rows-dropped branch its own message and failure class.",
+   "files": [
+    "custom_components/heatpump_optimizer/price_model.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s3-03",
+   "scope": "D6-s3",
+   "step": "D6.M2",
+   "title": "optimizer.py logs \"Buffer cap tightened N step(s)\" with the refused steps, not the tightened ones",
+   "severity": "low",
+   "claim": "With four refused steps of which one cap is lowered, _tighten_buffer_caps logs 4 steps tightened.",
+   "mechanism": "The log counts refused > 1e-9 while the cap is lowered only where new_cap is under the present cap. Resembles D6-s6-14, which does not name this site.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/ui_claims.py",
+    "harness_path": "dev/audit/rounds/round13/D6/s3/ui_claims.py",
+    "value": 1,
+    "unit": "sentences",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud box B3, 4 cores, Linux",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.29,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components.heatpump_optimizer.optimizer:_tighten_buffer_caps",
+   "perturbation": {
+    "change": "In memory (--perturb): np.count_nonzero in optimizer returns the one lowered step",
+    "expected_direction": "down",
+    "observed_value": 0
+   },
+   "metric_definition": "distinct sentences of optimizer.py whose stated fact differs from what the named production symbol delivers",
+   "phenomenon_property": "A user-visible or reader-facing sentence states a fact that the code deciding it does not deliver",
+   "seam_rule": "grep -P '\\tfalse\\t' dev/audit/rounds/round13/D6/s3/LEDGER.tsv | grep '^custom_components/heatpump_optimizer/optimizer.py#'",
+   "reproduction_steps": [
+    "\"Buffer cap tightened %d step(s); re-solving\" -- [optimizer:_tighten_buffer_caps] log says 4 tightened, 1 lowered"
+   ],
+   "proposed_fix_scope": "Count the caps that were lowered.",
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s3-04",
+   "scope": "D6-s3",
+   "step": "D6.M2",
+   "title": "platform_antigravity.md names the wrong source for a generated skill and claims to be the only place",
+   "severity": "low",
+   "claim": "The orchestrator SKILL.md header says it is generated from orchestrator.md, but it changes only with this file; and Antigravity text is also hard-coded in agy_sync_from_claude.py.",
+   "mechanism": "compute_targets renders skills/hpo-orchestrator/SKILL.md from this file's orchestrator section; render_policy_rules_skill carries its own Antigravity sentence.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/ui_claims.py",
+    "harness_path": "dev/audit/rounds/round13/D6/s3/ui_claims.py",
+    "value": 2,
+    "unit": "sentences",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud box B3, 4 cores, Linux",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 0.29,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "tools.audit.seat.agy_sync_from_claude:compute_targets",
+   "perturbation": {
+    "change": "In memory (--perturb): render_policy_rules_skill returns no text of its own",
+    "expected_direction": "down",
+    "observed_value": 1
+   },
+   "metric_definition": "distinct sentences of platform_antigravity.md whose stated fact differs from what the named production symbol delivers",
+   "phenomenon_property": "A user-visible or reader-facing sentence states a fact that the code deciding it does not deliver",
+   "seam_rule": "grep -P '\\tfalse\\t' dev/audit/rounds/round13/D6/s3/LEDGER.tsv | grep '^tools/policy/platform_antigravity.md#'",
+   "reproduction_steps": [
+    "\"AUTO-GENERATED from {ref}:dev/governance/roles/orchestrator.md.\" -- [agy_sync_from_claude:compute_targets] SKILL.md changes with orchestrator.md: False; with the platform file's section: True",
+    "\"Hand-written, and the only place they are.\" -- [agy_sync_from_claude:compute_targets] Antigravity text generated with the platform file's sections emptied: {'skills/hpo-policy-rules/SKILL.md': ['Synced from `REF`. Claude Code loads these lazily via `.claude/rules/*.md` path globs; in ']}"
+   ],
+   "proposed_fix_scope": "Name platform_antigravity.md as the source in the generated header, and move the hard-coded sentence into this file.",
+   "files": [
+    "tools/policy/platform_antigravity.md"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  },
+  {
+   "id": "D6-s3-05",
+   "scope": "D6-s3",
+   "step": "D6.M2",
+   "title": "en.json: four pieces of settings advice disagree with the program or with the makers' sheets",
+   "severity": "low",
+   "claim": "Four distinct sentences of en.json (8 ledger rows with repeats) give advice that the model contradicts: the defaults suit a well-insulated house, an air-to-water COP of 3 to 4 is typical, 0.3 is typical for triple glazing, and comfort weight is the most effective setting.",
+   "mechanism": "Advice written beside a field and never compared with the building table, the COP reference point, the other text for the same parameter, or a sweep of the settings. The COP and glazing sentences also rest on figures quoted in web search results. Resembles D6-s3-01, which holds sentences about what the code does.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/more_claims.py",
+    "harness_path": "dev/audit/rounds/round13/D6/s3/more_claims.py",
+    "value": 4,
+    "unit": "sentences",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud box B3, 4 cores, Linux",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 2.24,
+    "thread_factor": 1.27
+   },
+   "instrumented_symbol": "custom_components.heatpump_optimizer.presets:derive (and the symbol named on each FALSE line)",
+   "perturbation": {
+    "change": "In memory (--perturb): the default heat loss becomes the building table's figure for a house built after 2005, and the COP reference point moves to -7 C",
+    "expected_direction": "down",
+    "observed_value": 2
+   },
+   "metric_definition": "distinct sentences of en.json whose advice differs from what the named production symbol delivers, for COP together with nine makers' A7/W35 figures",
+   "phenomenon_property": "A user-visible or reader-facing sentence states a fact that the code deciding it does not deliver",
+   "seam_rule": "grep -P '\\tfalse\\t' dev/audit/rounds/round13/D6/s3/LEDGER.tsv | grep 'more_claims.py'",
+   "reproduction_steps": [
+    "\"Default values work for a typical well-insulated Scandinavian house with slab floor heatin\" -- [presets:derive] default 0.150 kW/K on the default 140 m2; the building table gives {'pre_1960': 0.217, '1960_1980': 0.161, '1980_2005': 0.112, 'post_2005': 0.077, 'low_energy': 0.049}; leakier than ['1980_2005', 'post_2005']",
+    "\"Check the data sheet; 3 to 4 is typical for air-to-water, 4 to 5 for ground source.\" -- [thermal_model:ThermalModel._cop_law] the setting is the COP at 7 C air / 35 C water (model returns it there: True); 9 of 9 makers' A7/W35 figures lie outside 3 to 4: 4.48 to 5.72",
+    "\"Typical values: 0.3 (triple low-e) to 0.8 (single clear).\" -- [thermal_model:ThermalModel.compute_solar_gain] the settings page calls 0.6 typical of the same glazing; gain at 500 W/m2 2.10 kW against 1.05 kW",
+    "\"The counterweight to the setting above, and the most effective knob you have.\" -- [optimizer:HeatPumpOptimizer.optimize] swept over its offered range, this setting moves the day's cost most in 1 of 10 price and weather cells and the mean room most in 0; median spread (cost, K): {'comfort_weight': (9.4, 1.13), 'price_weight': (14.2, 1.26), 'comfort_temp_day+night': (6.0, 1.58)}"
+   ],
+   "proposed_fix_scope": "Lower the default heat loss or describe the house it fits; say that the COP field means air at 7 C and water at 35 C and give the range for it; give one glazing range in both texts; drop \"the most effective knob you have\". Same in strings.json and the translations.",
+   "files": [
+    "custom_components/heatpump_optimizer/translations/en.json"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "text_ledger.py check --plant refuses a skipped unit and finds none",
+   "command": "python3 tools/audit/text_ledger.py check --dim D6 dev/audit/rounds/round13/D6/s3/LEDGER.tsv --plant --seat D6-s3 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+   "value": "unrowed=0 orphan=0 malformed=0 plant_refused=1"
+  },
+  {
+   "claim": "Six meter-dependent sentence rules hold on every one of 432 installs (power, heat, COP sensor and their flags)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/capability_grid.py",
+   "value": "0 violations each; the seventh is the heat_meter_sees_dhw sentence of D6-s3-01"
+  },
+  {
+   "claim": "2553 claim rows agree with their deciding line, experiment or source",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/build_ledger.py dev/audit/rounds/round13/D6/s3/ui_claims.log dev/audit/rounds/round13/D6/s3/more_claims.log",
+   "value": "rows_true=2553 anchor_missing=0; control with the quotes shuffled among rows (--control): 2344 missing"
+  },
+  {
+   "claim": "Disproved lead: the learned internal-gains ceiling exceeds 3 times the configured value below 0.05 kW",
+   "command": "config_flow._F and const have no internal_gains setting",
+   "value": "default 0.3 kW is the only value; ceiling is exactly 3 times"
+  },
+  {
+   "claim": "Disproved lead: solve_failures says \"until recently acting on\" while the plan is still followed",
+   "command": "coordinator constants",
+   "value": "3 failures at the default 30 min interval = 90 min = the stale limit"
+  },
+  {
+   "claim": "Physical or outcome sentences hold when the model or solver is driven (mass, loss, zones, sun, snow, comfort weight, evening coast, ...)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/physics.py",
+   "value": "13 of 13 hold"
+  },
+  {
+   "claim": "known open D6-s6-05 still reproduces",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/known_open.py",
+   "value": "1: steps tagged before colder weather at a constant 0 C with rising wind"
+  },
+  {
+   "claim": "known open D6-s6-11 still reproduces",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/known_open.py",
+   "value": "1"
+  },
+  {
+   "claim": "With the staleness limit off a dead indoor sensor corrupts the learned heat loss, and a restart keeps it, as en.json says",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/more_claims.py flatline",
+   "value": "scale 1.064 to 1.346 in one day, healthy 1.068, limit on 1.089; equal after a restart"
+  },
+  {
+   "claim": "A lower night temperature saves money, as en.json says",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/more_claims.py night",
+   "value": "0.0 to 12.4 % over ten price and weather cells; 0.0 in the three where the pump runs at full power"
+  },
+  {
+   "claim": "Six more sentences hold when driven or timed (stale reading, exchanger, response time, insight switch, loop seed, busy computer)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/more_claims.py dead_battery exchanger dwell insight loop_warm cpu",
+   "value": "6 of 6 hold; the busy-computer wall is provisional"
+  },
+  {
+   "claim": "Not reproduced, not disproved: hard cold keeps a combi store's due cycle from completing",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/combi_grid.py",
+   "value": "0 of 24 installs in the plan; the harness has no real plant behind the plan, so the two rows stay undecided"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D6/s3/ui_claims.py",
+  "dev/audit/rounds/round13/D6/s3/physics.py",
+  "dev/audit/rounds/round13/D6/s3/capability_grid.py",
+  "dev/audit/rounds/round13/D6/s3/build_ledger.py",
+  "dev/audit/rounds/round13/D6/s3/known_open.py",
+  "dev/audit/rounds/round13/D6/s3/more_claims.py",
+  "dev/audit/rounds/round13/D6/s3/combi_grid.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "D6-s2",
+   "file": "custom_components/heatpump_optimizer/strings.json",
+   "symbol": "the sentences of D6-s3-01",
+   "what": "strings.json carries every en.json sentence of D6-s3-01 verbatim"
+  },
+  {
+   "owner_seat": "D6-s2",
+   "file": "custom_components/heatpump_optimizer/strings.json",
+   "symbol": "the sentences of D6-s3-05",
+   "what": "strings.json is the source text of the four en.json sentences of D6-s3-05"
+  }
+ ]
+}

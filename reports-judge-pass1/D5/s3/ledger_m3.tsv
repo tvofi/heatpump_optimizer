@@ -1,0 +1,1316 @@
+unit	line	kind	command	result	verdict	truth
+custom_components/heatpump_optimizer/__init__.py#ccab0398a3	186	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/__init__.py#c1156c1d1f	196	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/__init__.py#c58aa710c2	406	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/__init__.py#1d927b7ac2	206	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/__init__.py#9aa1fb9f12	252	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/__init__.py#6f84e46574	314	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/accuracy.py#5eff52802c	1398	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/accuracy.py#80a6115fad	500	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/approach.py#1ce28ddad9	0	no-claim			-	
+custom_components/heatpump_optimizer/arbiter_record.py#b1fa145ef2	283	no-claim			-	
+custom_components/heatpump_optimizer/arbiter_record.py#b1fa145ef2.1	300	no-claim			-	
+custom_components/heatpump_optimizer/assistant.py#271b0dc4a9	796	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#0aaa3679f1	238	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#24832ec290	241	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#4a6a5c319f	244	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#ef735e5b7d	247	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#35a805ac77	504	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#63eb2ef7fa	627	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#362feada4f	879	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#3c808fd14b	252	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#b9d63fc412	415	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#2988f29ffc	418	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#d578cbbdc1	420	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#f8c42080b9	422	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#7bacc0e9c3	424	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#ce824b9cc6	430	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#6d9da62928	436	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#eba1b4767d	438	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#9cee2497c7	779	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#d529f611be	794	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#025e0bd1f0	804	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#7c54b70169	617	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#21f8818c8e	621	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#5438513a61	625	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#863652a15b	727	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#a0b1db6d4f	743	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#630e84dad3	662	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#fd410d64a7	813	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#2ef8442a2b	815	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#3ca5930fbd	883	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#216d2dcc61	885	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#09435a9288	345	no-claim			-	
+custom_components/heatpump_optimizer/assistant.py#46f4672545	873	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#c6c145d765	552	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#7ebee24a1d	555	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#e372e97819	557	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#31d85be4fc	560	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#1cab8b7bb0	477	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#a0f3ca5293	487	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant.py#f2c85e02f4	738	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant_flow.py#8194a05bd3	603	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	unverifiable	Whether the staging call came from the dashboard is not visible to the code: any caller of the suggest-settings action with stage=true stages a proposal (services.py:1572-1575). The UTC timestamp part holds.
+custom_components/heatpump_optimizer/assistant_flow.py#cca45735f1	54	no-claim			-	
+custom_components/heatpump_optimizer/assistant_flow.py#0e18386def	356	no-claim			-	
+custom_components/heatpump_optimizer/assistant_flow.py#be9eb52767	365	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant_flow.py#2222a48a25	607	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant_flow.py#74d378269a	558	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/assistant_flow.py#b606f6bc0f	574	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	failed	false	assistant_flow.py:574 sends stage_banner 'Copy the prompt below into your assistant' unconditionally; when build_entry_brief raises ValueError (assistant_flow.py:555-559) there is no prompt below, only 'Could not build a tuning brief for the current state.'
+custom_components/heatpump_optimizer/away.py#7ec5169ed9	557	no-claim			-	
+custom_components/heatpump_optimizer/away.py#7ec5169ed9.1	572	no-claim			-	
+custom_components/heatpump_optimizer/batchmath.py#7894f7fa4c	0	no-claim			-	
+custom_components/heatpump_optimizer/battery.py#9ab8a76157	0	no-claim			-	
+custom_components/heatpump_optimizer/binary_sensor.py#7a0575d6c3	0	no-claim			-	
+custom_components/heatpump_optimizer/boost.py#7341f5ddf4	82	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/boost.py#f5b930558b	83	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/boost.py#52331311f0	84	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/boost.py#a86e11d684	85	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/boost.py#cb05b66d5c	86	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	failed	false	'below its plan' is not established: pump_arbiter.py:1372 returns True when room is None or there is no planned value, and block_cold_lease passes plan=None when the plan is stale (pump_arbiter.py:1366). boost.py:1163-1164 then publishes this reason (before the stale check at 1193) with a warm or unread room.
+custom_components/heatpump_optimizer/boost.py#a5042631c6	87	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/boost.py#b058a51327	88	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/boost.py#6683e7967c	870	no-claim			-	
+custom_components/heatpump_optimizer/boost.py#666fa08cea	893	no-claim			-	
+custom_components/heatpump_optimizer/boost.py#3eb73d36a2	920	no-claim			-	
+custom_components/heatpump_optimizer/boost.py#d44dae6568	789	no-claim			-	
+custom_components/heatpump_optimizer/boost.py#d44dae6568.1	794	no-claim			-	
+custom_components/heatpump_optimizer/button.py#a0b767b292	149	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/button.py#72d1e73e9c	156	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/button.py#9dff8bf0ab	254	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/button.py#cefca5469b	107	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	unverifiable	The press handler cannot tell where a press came from: an automation calling button.press logs the same line (button.py:107). That a run is requested holds.
+custom_components/heatpump_optimizer/button.py#7bceaa2f36	251	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/circulation.py#1e0fed31af	188	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/circulation.py#9f276f13b4	237	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/circulation.py#95ac84cd3c	121	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/climate.py#97492cc6db	283	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	failed	false	Logged before anything is set: climate.py:283 precedes async_set_target_temperature, which raises ServiceValidationError on a comfort-band violation (coordinator.py:3322-3327) and writes nothing, after the log already said the target was set.
+custom_components/heatpump_optimizer/climate.py#514d2b2614	259	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/comfort_band.py#3802387fcb	243	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/comfort_band.py#5a19180dd4	255	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/comfort_band.py#9516e7ef27	277	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/comfort_band.py#eb976ed10b	288	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/comfort_band.py#91b0f30f66	341	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/comfort_band.py#22e52bb731	351	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/comfort_band.py#2bc234a3e2	298	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/comfort_band.py#1da1dc995d	152	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/comfort_band.py#1a691f9f2b	153	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/comfort_band.py#7a1acc33fb	154	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/comfort_band.py#bc73c444cd	155	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/comfort_band.py#9c03d24650	156	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/comfort_band.py#7962494ae7	157	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	failed	false	The Finnish text swaps the two figures: 'hanaan noin {needed} °C' and 'vaatii varaajaan {tap} °C' (comfort_band.py:157); {tap} is the tap temperature and {needed} the tank temperature (comfort_band.py:218-219), as the other five languages have it.
+custom_components/heatpump_optimizer/comfort_floor.py#bec79eb955	0	no-claim			-	
+custom_components/heatpump_optimizer/comfort_learning.py#b146055227	214	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/config_flow.py#a494f33d72	1496	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#09e1e06f2a	1499	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#e2ad1763cb	1500	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#f6aff8baa0	1501	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#cffb248eca	1502	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#06ce1f435b	1503	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#218c4c6a6d	1504	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#e2a9ac6c40	1507	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#24cc2440fd	1508	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#b4f2b9aafa	1509	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#9ab2a96ed6	1510	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#2caf0a03bb	1511	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#3b0f4f3f82	1512	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#0b10e83cde	1513	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#fbc3d2df5f	1514	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#73aa4b733c	1515	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#f39f9f3e31	1516	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#7454a4b2d0	1517	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#ad8a0ce69a	1518	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#3f42d64639	1519	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#5dc5c4c0ff	1520	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#db5c2d4c22	1521	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#a9fccb8b89	1522	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#b674417330	1523	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#2c4bf4d5ad	1524	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#ae1387ce8b	1525	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#3849287c22	1526	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#49da5b0ef2	1527	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#e6dc56670a	1528	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#6b62a2b8b1	1529	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#0f49484267	1530	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#64bba91267	1531	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#fa2a951956	1532	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#471cc35f68	1533	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#66f84a0ae4	1534	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#022a3c8338	1535	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#b9cb7e8402	1536	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#465faee0e5	1537	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#1ab98aa9b9	1540	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#ac95897f5c	2063	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/config_flow.py#44c4e2ef2f	447	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/config_flow.py#d6b1ac5ebb	451	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/config_flow.py#1f3bd83612	3044	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#9ab2a96ed6.1	3044	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#e0d1295210	764	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/config_flow.py#085af62c98	2537	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/config_flow.py#43e530f695	3044	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#7a4e54ca71	3046	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#442cb8a862	3046	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#5fbdf6ed09	3158	no-claim			-	
+custom_components/heatpump_optimizer/config_flow.py#2388f85be7	3159	no-claim			-	
+custom_components/heatpump_optimizer/const.py#bbf77a74c9	1871	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#cf5e6f3f92	587	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/coordinator.py#69e21ac550	763	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/coordinator.py#85a113ff21	649	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/coordinator.py#89bacfa6dd	651	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/coordinator.py#824793fe05	8189	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/coordinator.py#8a6132079b	430	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/coordinator.py#648290dffa	586	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/coordinator.py#36ebd0f5e8	1167	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/coordinator.py#37a2e5fdd1	1434	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/coordinator.py#4c9abebc71	1474	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/coordinator.py#ee19fa0a17	1652	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/coordinator.py#27b7021d23	1661	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/coordinator.py#f3aa2b174e	2625	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_1	held	true	
+custom_components/heatpump_optimizer/coordinator.py#0e1e15fcc2	4609	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#ab71bf0532	4613	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#7fc826135e	6424	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#21e51b85eb	4497	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#4dacea9af3	4500	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#a37f47a6e5	1279	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#e26c104753	548	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#aa51c35b6a	760	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#563656344f	1053	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#e51f3e7196	1149	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#c399bf3d9b	1592	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	failed	false	Says 'solving in this process instead', but _await_optimize calls _note_worker_fallback (coordinator.py:1657) before 'if n > WORKER_FALLBACK_CAP' (1659): from the 4th consecutive failure it raises UpdateFailed and does not solve in process, yet the warning still says it does.
+custom_components/heatpump_optimizer/coordinator.py#d6644bb800	2998	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#42f6f5f915	8188	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#7bd2ff3407	1044	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#1c21d8b9de	1149	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#d4f53b74d4	1150	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#71c111145a	1378	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#f449b8c556	2687	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#07561cb189	3786	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#15b7b332f9	4180	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#4f5a274c13	4210	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	failed	false	Says 're-running optimization', but async_update_thermal_params only requests a refresh (coordinator.py:4210-4211) unconditionally; _async_update_data solves only when self._mode in SOLVING_MODES (3836-3841, const.py:1868), so in comfort/boost/off no optimization runs.
+custom_components/heatpump_optimizer/coordinator.py#d4bcd29916	4542	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#36bff5abb7	4695	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#962ecc16ab	4744	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#860feec9d5	4760	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#7fb9e38f1d	4802	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#3cbb15ce68	5237	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#f02c791956	5247	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#a5353d015f	5249	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#8d06b24245	6108	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#7a074f5d7b	6145	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#4db72a8cd7	6306	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#08dfb79bdb	6386	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#49940484c3	6584	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#f57b8836dd	6780	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#ea4c9524bd	7764	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#a81ca38ed0	7950	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#60e3840413	825	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#dfc85500c4	1506	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#77a73457a6	1511	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#ffbf3b42d2	1572	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#236c02fc02	1649	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#00f44b1cf1	2137	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#1d22af156e	2269	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#8588ff0bec	3264	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#76f6b90bbb	3292	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#38b065585c	3713	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#16aaa2abb8	3946	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#ab78ca39a7	3954	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#1e026a6a19	4148	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#7bf4bd3e91	4164	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#495e1869e8	4165	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#193daed5ff	4167	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#6792458b18	4570	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#2b4ea5d3e5	4629	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	failed	false	Says 'Plans continue on the last forecast', but _weather_fetch_failed (coordinator.py:4627-4630) logs it on any first failure without looking at self._weather_forecast; with no forecast ever fetched (no entity, or first reply empty, 4613-4615) there is no last forecast and planning uses current conditions (4797-4803).
+custom_components/heatpump_optimizer/coordinator.py#9b8282d649	4632	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#860a9df3b8	4641	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#a57ac698a2	4912	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#995a2be521	5230	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#2a1e79dbc5	5268	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#4a49abbcba	5270	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#9f3e1a81c5	5278	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#d56c90d2c2	5726	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#d56c90d2c2.1	5736	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#2c43e22fd8	5794	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#2c43e22fd8.1	5830	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#03a6ae1226	5833	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#03a6ae1226.1	5871	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#334a1e7e98	5921	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#bca5eea0c7	6286	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#03d0003caa	6286	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#3d2a305803	6297	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#7034f0e3c0	6309	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#9d00433ad2	6314	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#a5173b7458	6772	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#37657ca44e	6798	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#506a2d2397	7598	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	failed	false	Says 'No settled interval to diagnose yet', but the report is also None when a settled record exists and diagnosis fails (diagnosis.py:150-152 except returns None; 91-96 non-finite actual or baseline not simulated); async_diagnose_interval logs the same line (coordinator.py:7596-7600).
+custom_components/heatpump_optimizer/coordinator.py#48ba7a061f	7835	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#6f7a93d8d5	7942	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#acae2140ab	1441	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#3f9d4a912b	1458	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#a603977610	1878	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#1279577d60	1971	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#ad83aaea4a	3266	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#93f7c17831	3276	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#180d637d30	3651	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#d79ec83553	3844	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#4f55b59cbf	3850	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#67af2e7d56	3854	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#a936706f7a	3856	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#588798b999	3859	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#a85cc8cee7	3862	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#e1420e9b72	3868	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#09891f83a9	4340	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#32df8395a0	5900	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#dedae7330f	5911	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#a75db9b9c7	6429	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#c2fbfdb60e	6439	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	failed	false	Says 'draw back under nameplate', but the release runs on two readings where immersion_over is False (coordinator.py:6436-6440), which also happens when commanded power <= 0.1 kW with the draw still high, when the measurement is None, or when the draw is between nameplate and 1.15x nameplate (thermal_model.py:1978-1983).
+custom_components/heatpump_optimizer/coordinator.py#37657ca44e.1	6789	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#1c024187e9	7559	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#dc60f3ab47	7565	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#442c82d9e0	7622	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#00a647e77f	7713	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#d172d268a2	7760	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#e3e2f466bc	527	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#b939a898b7	1444	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#56c800f1b7	1877	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#a75bbbaa91	3884	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#7ceb0f6b9e	3886	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#1ca6010b0e	4345	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#c780ce01e1	4492	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#ae136ca2c3	4603	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	failed	false	Says 'full 24h+ trajectory', but forecast_reply_problem (coordinator.py:639-652) accepts any reply with a row covering now, so a one-row or few-hour forecast is logged as full 24h+ (4616-4621).
+custom_components/heatpump_optimizer/coordinator.py#91bc67b8bd	6739	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#99e6342b1d	7089	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#83cc7c46b9	8076	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#cdd05d4011	4489	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#a8eede39e3	4679	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#7ceb0f6b9e.1	5208	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#4eb14320b8	5210	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#3b2c66476b	5211	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#addd5a0454	5212	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#ad7f85607d	5213	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/coordinator.py#c401e42a68	4147	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#2b8f007c7d	4147	no-claim			-	
+custom_components/heatpump_optimizer/coordinator.py#dca7f08833	4587	no-claim			-	
+custom_components/heatpump_optimizer/cop_law.py#9d6aee44fc	307	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/currency.py#cca9498482	0	no-claim			-	
+custom_components/heatpump_optimizer/curve_learning.py#db93ee60f7	142	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/curve_learning.py#83844e85c0	166	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/cycle_draw.py#0f7f335337	0	no-claim			-	
+custom_components/heatpump_optimizer/datetime.py#af5dccd2b8	0	no-claim			-	
+custom_components/heatpump_optimizer/debugger.py#99aef3cc61	685	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/debugger.py#6d7bef4e55	1123	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/debugger.py#8eb2697862	709	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/debugger.py#2374f5912a	739	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/debugger.py#10b6bb8136	711	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/debugger.py#2374f5912a.1	735	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/debugger.py#d4f41279cf	746	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/debugger.py#305beb07ab	118	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/debugger.py#b302cfe005	679	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/debugger.py#e78c128a7e	432	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/debugger.py#5f2e134336	392	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/debugger.py#1872cfb382	890	no-claim			-	
+custom_components/heatpump_optimizer/debugger.py#91d2e1c55e	1048	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/debugger.py#1872cfb382.1	802	no-claim			-	
+custom_components/heatpump_optimizer/defrost.py#a0f127d22f	432	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	failed	false	Says the measured duty 'takes over from the inferred estimate: X -> Y' with X the inferred value, but below 12 samples _decide already uses the measured value whenever it is the lower (defrost.py:295-297), so in that case measured was already in force and the factor did not move from X.
+custom_components/heatpump_optimizer/defrost.py#7bca4f6c1b	580	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/defrost.py#d9df861b95	557	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/device_prefill.py#4955745175	0	no-claim			-	
+custom_components/heatpump_optimizer/dhw_approach.py#75c8deae5a	0	no-claim			-	
+custom_components/heatpump_optimizer/dhw_charges.py#b7d452d467	0	no-claim			-	
+custom_components/heatpump_optimizer/dhw_draws.py#6b73516b76	0	no-claim			-	
+custom_components/heatpump_optimizer/dhw_learning.py#be8677dc0a	287	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/dhw_learning.py#31a8a47033	393	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/dhw_learning.py#0884654b17	409	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/dhw_learning.py#539c67d089	837	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/dhw_learning.py#b48741cbdb	529	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/dhw_learning.py#3c4b3b93db	620	no-claim			-	
+custom_components/heatpump_optimizer/dhw_learning.py#eef99c7bf7	624	no-claim			-	
+custom_components/heatpump_optimizer/dhw_learning.py#eef99c7bf7.1	631	no-claim			-	
+custom_components/heatpump_optimizer/dhw_learning.py#be33633ae8	284	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/dhw_learning.py#f6f52c13de	520	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	held	true	
+custom_components/heatpump_optimizer/dhw_planner.py#c197b56cef	1402	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	failed	false	Says 'using greedy planner', but the failure path returns best (dhw_planner.py:1397-1406): on the second COP-refinement pass best holds the first pass's LP schedule (1411), which is used as the seed instead of falling back (None) to the greedy planner.
+custom_components/heatpump_optimizer/dhw_planner.py#a378b32639	1397	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_2	failed	false	Says 'using greedy planner', but the failure path returns best (dhw_planner.py:1397-1406): on the second COP-refinement pass best holds the first pass's LP schedule (1411), which is used as the seed instead of falling back (None) to the greedy planner.
+custom_components/heatpump_optimizer/dhw_schedule.py#3bd3c8b99b	178	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/dhw_schedule.py#586b0b9718	184	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/dhw_schedule.py#e2ae2c24fa	190	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/dhw_schedule.py#8fa832c471	262	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/dhw_schedule.py#37f58bf344	309	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/dhw_schedule.py#3e15672da6	322	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/dhw_schedule.py#53db1480dc	819	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/dhw_start.py#ffe989010c	0	no-claim			-	
+custom_components/heatpump_optimizer/diagnosis.py#18836ced70	95	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/diagnosis.py#353037f96e	155	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/diagnosis.py#d44c7245b0	117	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/diagnostics.py#d47771bf1b	378	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/diagnostics.py#be9d3625f8	409	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/disinfection.py#23f47c1130	317	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/disinfection.py#6b18e08d22	246	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/disinfection.py#ea1cd0cb13	310	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/disinfection.py#30a57799dd	170	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/disinfection.py#0be0e70183	303	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/disinfection.py#0dbcf4d47f	341	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	unverifiable	The code (disinfection.py observe) only sees the switch read off after it wrote ON; nothing tells the device apart from a user or automation switching it off.
+custom_components/heatpump_optimizer/draw_range.py#29a7eaaca0	0	no-claim			-	
+custom_components/heatpump_optimizer/drift.py#5172362d05	386	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/drift.py#13b6134bcc	301	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/drift.py#6af2686c7f	307	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/driving_grade.py#7580b809f5	0	no-claim			-	
+custom_components/heatpump_optimizer/duty_ledger.py#5fa9dd223a	68	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/duty_legs.py#3495020f16	0	no-claim			-	
+custom_components/heatpump_optimizer/duty_switch.py#bb63d2276b	661	no-claim			-	
+custom_components/heatpump_optimizer/duty_switch.py#bb63d2276b.1	655	no-claim			-	
+custom_components/heatpump_optimizer/early_cutoff.py#b24503d3e2	369	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/early_cutoff.py#d844ad6f09	204	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/emitter_learning.py#b5b233f286	572	no-claim			-	
+custom_components/heatpump_optimizer/emitter_learning.py#8c25c1f66b	576	no-claim			-	
+custom_components/heatpump_optimizer/emitter_learning.py#0354e308ba	593	no-claim			-	
+custom_components/heatpump_optimizer/emitters.py#49b5ebff50	0	no-claim			-	
+custom_components/heatpump_optimizer/entity.py#edddde774c	0	no-claim			-	
+custom_components/heatpump_optimizer/entry_config.py#3b93979ac8	570	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#189415b15f	571	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#53ef101561	572	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#112915b086	573	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#4fa1767ac0	574	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#fde390de6f	575	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	failed	false	'its default would leave an assigned radiation sensor unread': the radiation entity is read on every cycle whatever the source (coordinator.py:4310 `solar, om = reader.read(CONF_SOLAR_RADIATION_ENTITY), self._open_meteo`); the source only gates the Open-Meteo fetch (coordinator.py:4689).
+custom_components/heatpump_optimizer/entry_config.py#5923ab0981	577	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#641679b0c4	578	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#641679b0c4.1	579	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#046ff404c7	580	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#5ab69ae3ae	581	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#262d9c60a8	582	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#69d6ecc35b	583	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#ecaabe94a5	584	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#bb75ebb2be	585	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#71d67dc6fe	586	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#1c8d9750d7	587	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#db89319846	588	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#e569720425	589	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#43e5b749ff	590	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#3a2cbf4fb9	591	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#895d00f41a	592	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#a41f357de6	593	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#2bae1047fe	594	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#bcbbac1cdb	595	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#f50b5749e1	596	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#50d69bbadc	597	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#49e451d84e	598	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#c8151e3297	599	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#3eb3532712	600	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#3eb3532712.1	601	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#3eb3532712.2	602	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#3eb3532712.3	603	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#3eb3532712.4	604	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#a8cbaa0031	607	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#1a6cac363a	608	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#95bf2934c9	609	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	failed	false	'a default arms the fuse guard against a fuse the house does not have': DEFAULT_MAIN_FUSE_A = 0 (const.py:601) and fuse_kw() returns None unless amps > 0 (entry_config.py:494-495), so a dropped key disarms the guard; it cannot arm one.
+custom_components/heatpump_optimizer/entry_config.py#b1970da83f	611	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#be0981f173	660	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#43f836cdf9	661	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#1456dbc568	662	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#0a937d8f8a	132	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#189415b15f.1	615	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_config.py#3dfff6e874	127	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_tasks.py#9da1837121	130	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/entry_tasks.py#7c71490b5e	99	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/external_heat.py#c0f1e01975	525	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/external_heat.py#d4d5f909c4	464	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/external_heat.py#b00b048894	470	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/external_heat.py#bc6adcde17	53	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/external_heat.py#4a7c087319	457	no-claim			-	
+custom_components/heatpump_optimizer/external_heat.py#f8ca42518e	458	no-claim			-	
+custom_components/heatpump_optimizer/external_heat.py#5c1aaf6bd6	592	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/external_heat.py#04eec3a6aa	604	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/external_heat.py#d1f4636fb3	411	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/fabric_learning.py#06630d3268	110	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/fabric_learning.py#f9d99c96f1	605	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/fabric_learning.py#ecc82090b2	555	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/fabric_learning.py#0f33a422e8	599	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/fabric_learning.py#efe004fb43	594	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/fault_hold.py#9a9cae713e	144	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/fault_hold.py#61f3ce9147	105	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	failed	false	'the optimizer stops actuating the pump until it clears': a switch-ON still goes through while the hold is on (fault_hold.py:141 `if value is not False or not consult(entry, inp): return value`, last gate of supply_hold.gated; docstring 'An ON passes'), so coordinator._write_supply still turns the pump on.
+custom_components/heatpump_optimizer/fault_log.py#b9842f0d18	294	no-claim			-	
+custom_components/heatpump_optimizer/fault_log.py#b9842f0d18.1	309	no-claim			-	
+custom_components/heatpump_optimizer/fault_log.py#2f64861f90	59	no-claim			-	
+custom_components/heatpump_optimizer/fd_gradient.py#0130a6cf19	0	no-claim			-	
+custom_components/heatpump_optimizer/flow_anchor.py#faca738753	0	no-claim			-	
+custom_components/heatpump_optimizer/flow_lift.py#41e80cd26a	0	no-claim			-	
+custom_components/heatpump_optimizer/flow_limit.py#82a245970f	0	no-claim			-	
+custom_components/heatpump_optimizer/flow_meter.py#2e3481105f	265	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/freq_control.py#fd342eda49	0	no-claim			-	
+custom_components/heatpump_optimizer/frontend.py#0a4fd253e5	169	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/frontend.py#e2ae39b3b5	71	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/frontend.py#5357be9260	80	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/frontend.py#a792371a17	93	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/frontend.py#aa810fe554	101	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/frontend.py#2ad1baa33f	162	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/frontend.py#82bda5d372	172	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/frontend.py#c8c536f960	137	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/frontend.py#c4b6ce8d07	150	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/frontend.py#2da97545cc	155	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/frontend.py#c4b6c8cacd	64	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/frost_hold.py#5932eb5ab6	135	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/fuse_advisor.py#559c8ad9af	76	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/grid_fee.py#fe54bdb3fb	222	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/grid_fee.py#3a7cb5fe66	228	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/grid_fee.py#3a7cb5fe66.1	226	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/grid_fee.py#94bcbbcc51	240	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/grid_fee.py#4ed9324cde	249	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/grid_fee.py#1af9099ec6	256	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/grid_fee.py#95c5c2b7a6	253	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/grid_fee.py#39fef837a3	505	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	unverifiable	External tariff fact (product name and validity); the code only stores the row.
+custom_components/heatpump_optimizer/grid_fee.py#225a28529c	518	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	unverifiable	External tariff fact (product name and validity); the code only stores the row.
+custom_components/heatpump_optimizer/grid_fee.py#e560567b80	553	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/grid_fee.py#206af2d60c	543	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/grid_fee.py#94b9485122	550	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/grid_fee.py#557f417cc0	333	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_curve.py#279fae24f0	400	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_curve.py#a19dc2d38d	403	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_curve.py#e0d4255710	587	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_curve.py#ed7fb0164d	589	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_curve.py#71b720465e	455	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_curve.py#c7e16fd36b	462	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_curve.py#b0ca15e0aa	470	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_curve.py#d89d1e85b7	541	no-claim			-	
+custom_components/heatpump_optimizer/heat_curve.py#71b720465e.1	631	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	failed	false	'range narrower than the displace': the persistent arm flags saturation when baseline+delta leaves [lo, hi] (heat_curve.py persistent_target: `target = _within_range(banded, reading); return target, target != banded`), e.g. range 20..90 (70 K wide) with baseline 89 and displace +5 K logs it.
+custom_components/heatpump_optimizer/heat_curve.py#c7e16fd36b.1	654	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_curve.py#b2a9e0c59b	397	no-claim			-	
+custom_components/heatpump_optimizer/heat_curve.py#8c7397ca2e	451	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_curve.py#b2a9e0c59b.1	584	no-claim			-	
+custom_components/heatpump_optimizer/heat_curve.py#8c7397ca2e.1	603	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_curve.py#3aa7a6d331	625	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	unverifiable	The code only sees a reading that is neither the value written nor the previous one after the grace (heat_curve.py classify); it cannot tell a hand edit from an automation or the controller.
+custom_components/heatpump_optimizer/heat_curve.py#05e7e07327	207	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_curve.py#9589262349	492	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_curve.py#8426424dd4	496	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_curve.py#a0048ccdd5	664	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	failed	false	'%d writes a day reached': it refuses once writes_today + 2 > budget (heat_curve.py _write_persistent_target), i.e. at budget-1 writes, and prints the budget; with budget 10 it says 10 reached after 9.
+custom_components/heatpump_optimizer/heat_curve.py#d515b4e646	301	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_curve.py#7d43e33b9a	324	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_energy.py#eb7edce442	829	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_energy.py#00919755a5	806	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/heat_price.py#86ed752389	0	no-claim			-	
+custom_components/heatpump_optimizer/hybrid_source.py#deb88b9c9f	0	no-claim			-	
+custom_components/heatpump_optimizer/inputs.py#ae313136bd	1725	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/inputs.py#1e1d0d5d4c	1012	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/inputs.py#69dd7bbb2d	1701	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/inputs.py#3cae9b1c66	1702	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/inputs.py#ffb0aac6c8	1703	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/inputs.py#d54b1fffea	1704	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/inputs.py#62a8f70fa9	1708	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/inputs.py#5762a3f6f3	1709	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_3	held	true	
+custom_components/heatpump_optimizer/inputs.py#bbb7efbe71	1275	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/inputs.py#3ccf37fe3a	998	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	failed	false	The debug line says 'which no reader converts', but _value_in_model_units (custom_components/heatpump_optimizer/inputs.py:989-1004) only exempts temperature, energy and power units. read_flow_kg_s (inputs.py:1442-1445) calls read(), which logs this for L/min, m³/h etc., and then converts the value with normalize_flow_kg_s; price units such as SEK/kWh read through read() are likewise converted later by reading_price.
+custom_components/heatpump_optimizer/inputs.py#519528f820	1291	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/inputs.py#4061c2fcda	1333	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#7e5e860b28	358	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#9c4e4f2a22	78	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#7cdfcaf9ce	82	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#f7afe443e3	88	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#b4481c2188	90	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#f56114331f	207	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#3c7a8bb835	244	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#a9850586a5	280	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#7ed4d25078	262	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#089ec536d5	266	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#b66143f80f	217	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#204c947411	228	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#c154bb9882	234	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#8df5a6222b	80	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#4157711f33	153	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#1211d4ef72	242	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#01f7058c68	278	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issued_forecasts.py#dbd315ef94	254	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issues.py#7e5fd40cd4	143	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issues.py#d5d9a5c283	144	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issues.py#66407fdeca	144	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issues.py#3219dc1567	179	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	failed	false	The message names Tibber, but 'Tibber still failing' (custom_components/heatpump_optimizer/issues.py:179) is emitted for every price source: _fetch_tibber_prices (coordinator.py:4465-4500, 'Tibber or a price entity') calls _tibber_fetch_failed and the recovery path for a Home Assistant price entity too (price_model.py:1044-1051), so a price-entity install logs 'Tibber'.
+custom_components/heatpump_optimizer/issues.py#49866fd952	196	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	failed	false	The message names Tibber, but 'Tibber prices recovered' (INFO) (custom_components/heatpump_optimizer/issues.py:196) is emitted for every price source: _fetch_tibber_prices (coordinator.py:4465-4500, 'Tibber or a price entity') calls _tibber_fetch_failed and the recovery path for a Home Assistant price entity too (price_model.py:1044-1051), so a price-entity install logs 'Tibber'.
+custom_components/heatpump_optimizer/issues.py#49866fd952.1	198	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	failed	false	The message names Tibber, but 'Tibber prices recovered' (DEBUG) (custom_components/heatpump_optimizer/issues.py:198) is emitted for every price source: _fetch_tibber_prices (coordinator.py:4465-4500, 'Tibber or a price entity') calls _tibber_fetch_failed and the recovery path for a Home Assistant price entity too (price_model.py:1044-1051), so a price-entity install logs 'Tibber'.
+custom_components/heatpump_optimizer/issues.py#14cb78a4f2	114	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+custom_components/heatpump_optimizer/issues.py#010ee70eba	181	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#da2f3d4a54	1418	no-claim			-	
+tests/features_inputs.py#2fdf8cd86a	2696	no-claim			-	
+tests/features_inputs.py#8b647b9ac8	2731	no-claim			-	
+tests/features_inputs.py#ffe030b0a9	2756	no-claim			-	
+tests/features_inputs.py#221ca83cf1	2790	no-claim			-	
+tests/features_inputs.py#25dbfba8bd	3781	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#1d96b2ec0d	4164	no-claim			-	
+tests/features_inputs.py#409ad62c70	5064	no-claim			-	
+tests/features_inputs.py#ac810991ca	6691	no-claim			-	
+tests/features_inputs.py#e130adbc22	4043	no-claim			-	
+tests/features_inputs.py#a467fc61c5	4632	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#5991085744	5350	no-claim			-	
+tests/features_inputs.py#866e3e7445	5354	no-claim			-	
+tests/features_inputs.py#c68a6c8b08	6111	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#ffcb9f63d1	6292	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#6b7b346310	6294	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#7cbda6100b	6297	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#7d5c85df6b	6299	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#f67477ba71	6449	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#ab392e8ad1	6473	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#4c3dea4747	6475	no-claim			-	
+tests/features_inputs.py#7c7fe6be41	6487	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#810ea4b0f5	6773	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#017fa61fae	6976	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#f592ed0096	5348	no-claim			-	
+tests/features_inputs.py#6edf874662	5355	no-claim			-	
+tests/features_inputs.py#ad8944d475	6491	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#b2decffa08	695	no-claim			-	
+tests/features_inputs.py#06d92fd2f1	696	no-claim			-	
+tests/features_inputs.py#9bca41399f	51	no-claim			-	
+tests/features_inputs.py#ec1366d670	65	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#777b574b35	68	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#260b807892	75	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#4b8f97e66a	79	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#5504a52639	83	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#594edf427a	95	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#3b12b5a494	122	no-claim			-	
+tests/features_inputs.py#74a99e8c93	123	no-claim			-	
+tests/features_inputs.py#d755dbc5a1	124	no-claim			-	
+tests/features_inputs.py#9e7337b7b0	125	no-claim			-	
+tests/features_inputs.py#5bdd3a79b5	126	no-claim			-	
+tests/features_inputs.py#bfae24241e	127	no-claim			-	
+tests/features_inputs.py#f78cfeeb6f	128	no-claim			-	
+tests/features_inputs.py#538715e692	129	no-claim			-	
+tests/features_inputs.py#a32b0cd222	130	no-claim			-	
+tests/features_inputs.py#c2356aa565	131	no-claim			-	
+tests/features_inputs.py#e8021ea5b0	132	no-claim			-	
+tests/features_inputs.py#8e94552c5e	133	no-claim			-	
+tests/features_inputs.py#931941f953	134	no-claim			-	
+tests/features_inputs.py#72d60fe4e2	137	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#f9cef77d39	153	no-claim			-	
+tests/features_inputs.py#74a99e8c93.1	154	no-claim			-	
+tests/features_inputs.py#d755dbc5a1.1	155	no-claim			-	
+tests/features_inputs.py#178f70bb85	156	no-claim			-	
+tests/features_inputs.py#538715e692.1	157	no-claim			-	
+tests/features_inputs.py#755c4976e3	158	no-claim			-	
+tests/features_inputs.py#8e94552c5e.1	159	no-claim			-	
+tests/features_inputs.py#723ead1162	162	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#0a51ce6aa9	202	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#b12efa5538	222	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#dd9f8d887a	252	no-claim			-	
+tests/features_inputs.py#8ee913811f	255	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#74b5f7aa5c	273	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#108012899c	281	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#3ae4b314c2	303	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#c204368741	309	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#91504a5995	318	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#35b9ed15ad	335	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#4f4332e06d	344	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#f179468b5c	358	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#8685abc8aa	375	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#15c5e98c27	406	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#896e2f54ed	414	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#68f25cbb1f	423	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#1bd1d864f3	429	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#bd4cc53d60	446	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#d38ae07d80	467	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#afad07a811	472	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#1c6dad61e5	481	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#bd20e67c36	494	no-claim			-	
+tests/features_inputs.py#ec35baf104	494	no-claim			-	
+tests/features_inputs.py#8dd4436a30	495	no-claim			-	
+tests/features_inputs.py#b7967438b1	495	no-claim			-	
+tests/features_inputs.py#df48e2636f	497	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#a0e3e7f079	522	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#1558f1c670	530	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#ee63e9ffdf	537	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#37e4cddc73	551	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#5f05a7704b	565	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#a520350ae3	583	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#baf5c3a226	601	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#58b9b64239	608	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#423485da65	651	no-claim			-	
+tests/features_inputs.py#4218da288d	652	no-claim			-	
+tests/features_inputs.py#543135becc	653	no-claim			-	
+tests/features_inputs.py#5620833bfd	654	no-claim			-	
+tests/features_inputs.py#cef22a68aa	655	no-claim			-	
+tests/features_inputs.py#ae68e0edef	656	no-claim			-	
+tests/features_inputs.py#71ddec5f7a	657	no-claim			-	
+tests/features_inputs.py#9aa8337c77	658	no-claim			-	
+tests/features_inputs.py#df6e2008e7	659	no-claim			-	
+tests/features_inputs.py#ebc6367bd4	660	no-claim			-	
+tests/features_inputs.py#1bc3d3c635	661	no-claim			-	
+tests/features_inputs.py#ef55a384e1	662	no-claim			-	
+tests/features_inputs.py#2502d7f456	666	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#548a506557	672	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#dbe2969425	677	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#645ba9f650	683	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#ae83c73f80	711	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#d306a6703a	719	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#8bccd3cefb	734	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#22fdef184a	775	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#2cbfda8629	791	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#8643c63062	809	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#c9b9ac2800	833	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#ffca312573	906	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#9e8e6a5f1b	931	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#3562a2c386	938	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#6372488208	948	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#5880385892	952	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#ecc2a888d9	961	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#6098260f1e	991	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#043b81e5a6	1008	no-claim			-	
+tests/features_inputs.py#a4361599dc	1009	no-claim			-	
+tests/features_inputs.py#5d870bdcdf	1012	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#647f2a879d	1020	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#c8b97a653f	1027	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#b6f25f1f88	1039	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#b54e073877	1103	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#ebc0e989b3	1131	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#ade6c0fbfe	1146	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#313aa7f32e	1157	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#b8587c7511	1191	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#841f6522d4	1228	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_4	held	true	
+tests/features_inputs.py#ffc5955aad	1242	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#2478a87e1c	1255	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#e10a779cec	1271	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#294c853d45	1278	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#1c6665bffb	1308	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#0a714e5f90	1324	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#745a6897f1	1341	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#c100ce75a1	1352	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#d6c4b71f88	1361	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#ec2910450e	1371	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#8a23e13029	1379	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#ed3385e120	1389	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#898f3540bc	1409	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#d3c581624b	1431	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	failed	false	'never judges draw tracking' is false: with a dead COP sensor bias.observed is False, so thermal_learning.py _fold_cop runs `if not observed and (refusal := self.measured_cop.judge_ratio(...))`, and accuracy.py MeasuredCop._judge_ratio applies `abs(ratio - ewma)/ewma > COP_TRACKING_ERROR_GATE: return COP_REFUSED_TRACKING` first, whatever measured_heat/reads_cop says (draw off-ask refusal applies too). The test's flat cycles never blip.
+tests/features_inputs.py#b7e563ab82	1445	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#67ebb66ce8	1478	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#f44c651665	1500	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#3f30c07c61	1517	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#ed5c30dfc7	1563	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#3028759479	1575	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#8e2c21904f	1580	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#95bf3b1c1e	1620	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#278ad47c61	1635	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#29c9079c15	1642	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#836af61d70	1730	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#4dc53527fe	1744	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#8f31e9dad5	1760	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#3b16b539b1	1782	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#09a5aba09e	1794	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#901bec2ba8	1831	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#f5f4782f2b	1860	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#dbc1b31d17	1887	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#1b556f06b8	1904	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#3ec30a0fbe	1930	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#9ad360be9a	1957	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#d5f7005d8b	1995	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#771214e5b7	2003	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#c669f3e79e	2037	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#575a418a6d	2044	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#86f938e903	2051	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#47b6257b69	2061	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#7667454639	2068	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#201a51429c	2076	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#32833f71a0	2084	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#af3846898c	2092	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#7c5ec53e27	2097	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#20885b7b0d	2143	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	failed	false	'every coordinator ok_value line is a dhw/buffer/solar reading or an inline read of a census key' omits coordinator.py:4275 `self._floor_return_temp = floor_return.ok_value` (CONF_FLOOR_RETURN_TEMP_ENTITY, not a census key; the test's regex quietly admits floor_return).
+tests/features_inputs.py#43dd0c9e66	2151	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	failed	false	'every key the coordinator reads ok_value from' is not what is tested: coordinator.py:4273-4275 reads ok_value from CONF_FLOOR_RETURN_TEMP_ENTITY, which is absent from _OV_KEYS (the ageing loop covers only _OV_KEYS).
+tests/features_inputs.py#7a29a1e6d6	2157	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#bcb628f1eb	2163	no-claim			-	
+tests/features_inputs.py#feeb4a9c0c	2219	no-claim			-	
+tests/features_inputs.py#bed8b5c6c0	2219	no-claim			-	
+tests/features_inputs.py#a5c07ac530	2219	no-claim			-	
+tests/features_inputs.py#17986943d8	2224	no-claim			-	
+tests/features_inputs.py#9b874331a8	2224	no-claim			-	
+tests/features_inputs.py#473949a296	2225	no-claim			-	
+tests/features_inputs.py#514105c9a0	2225	no-claim			-	
+tests/features_inputs.py#6a088bc37b	2226	no-claim			-	
+tests/features_inputs.py#a31fdfd410	2231	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#a31f78cc9e	2255	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#1753fe7757	2292	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#2aeba55630	2321	no-claim			-	
+tests/features_inputs.py#59a58b1be8	2322	no-claim			-	
+tests/features_inputs.py#a9529d8505	2324	no-claim			-	
+tests/features_inputs.py#c2b85a3ac3	2326	no-claim			-	
+tests/features_inputs.py#9d2a1e1a23	2328	no-claim			-	
+tests/features_inputs.py#ef1b42dea0	2330	no-claim			-	
+tests/features_inputs.py#45e85164e5	2332	no-claim			-	
+tests/features_inputs.py#ac55cd761b	2337	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#00b3531e88	2365	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#f29796bc8e	2386	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#a70b15bd4b	2406	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#37b488fb2e	2416	no-claim			-	
+tests/features_inputs.py#413c61e028	2438	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#73dbb0a1b3	2452	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#5e13cf4a2f	2468	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#d667c320f9	2481	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#374fda4338	2497	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#b98d488940	2512	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#f4575dc1bf	2547	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#c8d345ad33	2563	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#05ef88092b	2604	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	failed	false	'17' callers is wrong: production has about 25 call sites of the shared freeze (coordinator.py 11 `_learning_frozen(` calls, thermal_learning.py 11 `_ports.frozen(`, dhw_learning.py:684/690/735); the test's table is 17 hand-written argument shapes and omits e.g. thermal_learning.py solar aperture, emitters and split fits and the override comfort caller coordinator.py:7834.
+tests/features_inputs.py#ca1fa354a2	2659	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	failed	false	'17' callers is wrong: production has about 25 call sites of the shared freeze (coordinator.py 11 `_learning_frozen(` calls, thermal_learning.py 11 `_ports.frozen(`, dhw_learning.py:684/690/735); the test's table is 17 hand-written argument shapes and omits e.g. thermal_learning.py solar aperture, emitters and split fits and the override comfort caller coordinator.py:7834.
+tests/features_inputs.py#dc164f3c9d	2694	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#13d20005ac	2714	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#381f303a76	2729	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#30ea008298	2754	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#d28f3cbc38	2766	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#32589eb518	2788	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#1df969bade	2820	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#2848c0248a	2828	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#1d90da6df7	2835	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#176653b2db	2848	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#5ed05b66d8	2886	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#f58c4bed7a	2931	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#e0e0ea8335	2940	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#43c0c791ef	2973	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#0b949a8d81	2988	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#f1f04aa300	3004	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#5059cfb735	3017	no-claim			-	
+tests/features_inputs.py#617ea0b423	3068	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#130154a588	3086	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#7c68516f6e	3141	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#ee8f003f40	3165	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#eebc977abf	3201	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#b7ff161f54	3219	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#699f7a1cc2	3250	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#39aa97b4e1	3281	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#78922dc062	3298	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#4976d43e7f	3337	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#b4ed81d056	3407	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#c9908214a7	3435	no-claim			-	
+tests/features_inputs.py#e9bd4b4b19	3512	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#3b285d1819	3518	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#3b9deacfc6	3523	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#2ee2008ae2	3529	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#aade36eb24	3545	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#f1d2700bf8	3555	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#430596dca3	3561	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#c571058e10	3566	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#aadeafc503	3579	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#a4100a91c8	3600	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#6bf6eb848f	3615	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#9b0d7f185a	3641	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#762e16a309	3785	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#b831b9e4c6	3788	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#0e3360af57	3832	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#d40cb2a98a	3839	no-claim			-	
+tests/features_inputs.py#15a6f5852a	3893	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#37d41da9b2	3919	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#71818a9932	3930	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#32f64ac7b9	3942	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#f8b0025a40	3972	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#9260827a75	4081	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#ff9a2da824	4095	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	failed	false	'every live input passes InputReader' is false: coordinator.py:6861 _entity_state reads `self.hass.states.get(entity_id)` directly (used for the away presence input at coordinator.py:6888), and the weather fallback at coordinator.py:4614 reads the weather state directly.
+tests/features_inputs.py#85515714b5	4151	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#fb0795c5d1	4158	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#6b8f490925	4168	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#a8abb51d76	4216	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#f19d7c6feb	4241	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#1308947616	4248	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#5c7a78de44	4296	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#a1ec54792e	4323	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#9962e800aa	4393	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#d2921b9fdc	4406	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#45854e005d	4452	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#9b00bbc2c0	4497	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#37bb4bd7fb	4525	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#3ee2a0c786	4565	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#406526825e	4578	no-claim			-	
+tests/features_inputs.py#256968a4ba	4579	no-claim			-	
+tests/features_inputs.py#f3a868e26a	4580	no-claim			-	
+tests/features_inputs.py#64eea258bc	4581	no-claim			-	
+tests/features_inputs.py#3b5cb829b2	4583	no-claim			-	
+tests/features_inputs.py#745bc37589	4635	no-claim			-	
+tests/features_inputs.py#6969143317	4709	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#d221f4117d	4720	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#16f8ec8786	4730	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#2d4721f3a4	4735	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#99baaff4c8	4753	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#148818314e	4780	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	failed	false	no `_interval_measured_heat_kw` exists; the method is `measured_heat_kw` (thermal_learning.py:1434), which the test itself calls.
+tests/features_inputs.py#88115e3840	4798	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_5	held	true	
+tests/features_inputs.py#386e1bfac2	4814	no-claim			-	
+tests/features_inputs.py#6eb5192def	4815	no-claim			-	
+tests/features_inputs.py#34de43dcac	4816	no-claim			-	
+tests/features_inputs.py#aaac31f82e	4817	no-claim			-	
+tests/features_inputs.py#c17ec59fec	4820	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#9e822c8c3b	4828	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#5a91157310	4890	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#f8b53baf26	4897	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#ac92c63865	4924	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#00a68591e4	4929	no-claim			-	
+tests/features_inputs.py#2b30c49cd6	4961	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#c16f9b1652	4970	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#e7582a5f38	5005	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#55581e24d9	5012	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#ecdf6ad319	5060	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#d7e94bc464	5069	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#8b15c2b4a7	5086	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#b732c18a9d	5093	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#700d3af6d5	5096	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#ecf35af7bb	5101	no-claim			-	
+tests/features_inputs.py#8a3c83d450	5111	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#c5323303c8	5134	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#3ff04fe41d	5143	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#007dc48d7a	5152	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#941a4270a4	5199	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#d63a5b1905	5206	no-claim			-	
+tests/features_inputs.py#618d2c0413	5235	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#068ddbf242	5243	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#6c9a99a0a1	5255	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#2b84cc37d3	5268	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#b67d6a0a82	5287	no-claim			-	
+tests/features_inputs.py#05ef3f1dae	5328	no-claim			-	
+tests/features_inputs.py#87e650290a	5330	no-claim			-	
+tests/features_inputs.py#0ed002238a	5331	no-claim			-	
+tests/features_inputs.py#5fd5e01088	5332	no-claim			-	
+tests/features_inputs.py#c809c17bd2	5333	no-claim			-	
+tests/features_inputs.py#b976edb8bd	5334	no-claim			-	
+tests/features_inputs.py#a5a9673e66	5335	no-claim			-	
+tests/features_inputs.py#b20cd7e695	5336	no-claim			-	
+tests/features_inputs.py#f99932c7b4	5337	no-claim			-	
+tests/features_inputs.py#7319a677a0	5338	no-claim			-	
+tests/features_inputs.py#92c82deb08	5339	no-claim			-	
+tests/features_inputs.py#b9b3862e95	5340	no-claim			-	
+tests/features_inputs.py#80ab6b8805	5341	no-claim			-	
+tests/features_inputs.py#d71a1e4a49	5342	no-claim			-	
+tests/features_inputs.py#2167e47268	5343	no-claim			-	
+tests/features_inputs.py#57aa89fb73	5344	no-claim			-	
+tests/features_inputs.py#74e7bc4086	5345	no-claim			-	
+tests/features_inputs.py#4e6eac29a3	5346	no-claim			-	
+tests/features_inputs.py#69fa7e2599	5347	no-claim			-	
+tests/features_inputs.py#a72bd7779d	5353	no-claim			-	
+tests/features_inputs.py#c1421b66ff	5356	no-claim			-	
+tests/features_inputs.py#3da1385aed	5357	no-claim			-	
+tests/features_inputs.py#6196e501f8	5358	no-claim			-	
+tests/features_inputs.py#92d2934aca	5359	no-claim			-	
+tests/features_inputs.py#7d90774e38	5360	no-claim			-	
+tests/features_inputs.py#d069b6c57d	5361	no-claim			-	
+tests/features_inputs.py#c59188cb7a	5362	no-claim			-	
+tests/features_inputs.py#4e65a9e193	5363	no-claim			-	
+tests/features_inputs.py#8aa8c06a62	5364	no-claim			-	
+tests/features_inputs.py#c8eb307f4f	5365	no-claim			-	
+tests/features_inputs.py#845a56ab39	5366	no-claim			-	
+tests/features_inputs.py#93d16e1365	5368	no-claim			-	
+tests/features_inputs.py#b17ebc361c	5369	no-claim			-	
+tests/features_inputs.py#aed26f68ba	5370	no-claim			-	
+tests/features_inputs.py#a439a50d77	5371	no-claim			-	
+tests/features_inputs.py#ff4d973f11	5372	no-claim			-	
+tests/features_inputs.py#aa8d8fb3ee	5373	no-claim			-	
+tests/features_inputs.py#9c6a8dc745	5374	no-claim			-	
+tests/features_inputs.py#d082d3dd2a	5375	no-claim			-	
+tests/features_inputs.py#f68d4fb398	5376	no-claim			-	
+tests/features_inputs.py#440bcb27b5	5377	no-claim			-	
+tests/features_inputs.py#ce4f215d76	5378	no-claim			-	
+tests/features_inputs.py#322f46d4c1	5381	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#77ca712318	5392	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#1484c4fc10	5393	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#87ec569464	5398	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#80bddc1107	5403	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#0f91a6c1f7	5411	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#69679dae35	5417	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#09961dda83	5420	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#297ffdd979	5426	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#2aac94afe1	5431	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	failed	false	Label says 'the hidden slot included' (actuation_slot), but the stored list the test uses, _zg_house() (tests/features_inputs.py:5292), holds no actuation_slot, so lines 5432-5433 never exercise it. Production keeps the raw list, unasserted for the slot.
+tests/features_inputs.py#acf17be1de	5452	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#8712a756e2	5455	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#c6f7ab85b7	5480	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#7939dfe7fa	5520	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#ec33ece6ed	5525	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#49d0eebd74	5540	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#39c3d5ff32	5550	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#22a1deb0d0	5553	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	failed	false	Label says 'every figure the parameter itself or what it leaves of 1'; the lower floor's exposure_factor is the constant 0.5 (zone_groups.py:405), neither, and the test asserts exposure_factor=0.5.
+tests/features_inputs.py#6b22341ba7	5563	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#660933cde8	5568	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#feea84c57b	5570	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#8665bea943	5572	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#021420e75d	5579	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#8c56990452	5585	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#52cbd1875d	5590	no-claim			-	
+tests/features_inputs.py#ef4c855676	5629	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#30e5bc4e8d	5633	no-claim			-	
+tests/features_inputs.py#ccd455c109	5694	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#1ae556a5c6	5699	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#7e3bc5715e	5703	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#8c91bf54c6	5707	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#b0f668ec46	5711	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#cb2213b729	5720	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#ef0340a896	5735	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#7db3cbb41f	5741	no-claim			-	
+tests/features_inputs.py#6c3313eef4	5742	no-claim			-	
+tests/features_inputs.py#a7018eff90	5743	no-claim			-	
+tests/features_inputs.py#4cb680a448	5758	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#6f15920278	5784	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#2b8ab60412	5788	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#4fa535d75e	5813	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#729c28449b	5827	no-claim			-	
+tests/features_inputs.py#02e49a913b	5827	no-claim			-	
+tests/features_inputs.py#b46e1180a3	5827	no-claim			-	
+tests/features_inputs.py#694a8a8a86	5828	no-claim			-	
+tests/features_inputs.py#94104c3063	5828	no-claim			-	
+tests/features_inputs.py#07b0fa553f	5829	no-claim			-	
+tests/features_inputs.py#08b86951dc	5832	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#975bc4446b	5845	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#e0cf77bea9	5852	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#3d4ff2f4d4	5861	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#dc28ccea4f	5880	no-claim			-	
+tests/features_inputs.py#67c882a90c	5881	no-claim			-	
+tests/features_inputs.py#2937c34c5e	5882	no-claim			-	
+tests/features_inputs.py#c7e7cc3df5	5883	no-claim			-	
+tests/features_inputs.py#d76bfaf1a5	5884	no-claim			-	
+tests/features_inputs.py#d2726d9424	5885	no-claim			-	
+tests/features_inputs.py#01471fac10	5886	no-claim			-	
+tests/features_inputs.py#ffbdbbc9e1	5889	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#1bbf9ab1d9	5895	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#9e57869941	5912	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#b0bd8a304e	5916	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#06bc96af0d	5925	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#6f52a7b1b6	5930	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#97d1a0bd89	5935	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#bbdad75ba1	5953	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#7642090599	5989	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#702c88806f	6021	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#b91c724609	6028	no-claim			-	
+tests/features_inputs.py#256968a4ba.1	6028	no-claim			-	
+tests/features_inputs.py#f3a868e26a.1	6029	no-claim			-	
+tests/features_inputs.py#64eea258bc.1	6030	no-claim			-	
+tests/features_inputs.py#3b5cb829b2.1	6032	no-claim			-	
+tests/features_inputs.py#8660aa8ade	6053	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#0dafeaffa4	6058	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#cebd345ac3	6119	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#37ca50b0b9	6163	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#202a6a0a0f	6168	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#a7582ed92f	6178	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#8493a8748b	6196	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#1c48bc8a6b	6200	no-claim			-	
+tests/features_inputs.py#1021481cde	6341	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#356d30162a	6343	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#ff8550e79b	6354	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#d1d9f3ca3a	6357	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#6e7e5b2896	6361	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#9790bfe463	6370	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#cdfe2b99b7	6379	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#f7843297ed	6381	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#d1957f28a1	6384	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#37090cb306	6389	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#38c574a167	6393	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#a74e28567a	6412	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#e2a59995eb	6417	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_6	held	true	
+tests/features_inputs.py#a1fb9506f5	6422	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#fafd42a93e	6427	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#1f57f290ea	6433	no-claim			-	
+tests/features_inputs.py#f4189a01ef	6434	no-claim			-	
+tests/features_inputs.py#e33ced017c	6435	no-claim			-	
+tests/features_inputs.py#5be4c17672	6437	no-claim			-	
+tests/features_inputs.py#83f3dfa883	6439	no-claim			-	
+tests/features_inputs.py#8ab1a1b7c9	6441	no-claim			-	
+tests/features_inputs.py#d2c697b700	6442	no-claim			-	
+tests/features_inputs.py#90faf5861e	6444	no-claim			-	
+tests/features_inputs.py#8aae5878fa	6445	no-claim			-	
+tests/features_inputs.py#efb788fb14	6499	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#e172964b32	6504	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#e44b8cfe0f	6506	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#4e4043e39e	6514	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#09b2b949ef	6519	no-claim			-	
+tests/features_inputs.py#cb0a20128a	6554	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#e53be540eb	6558	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#37e5fba029	6562	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#0bb00e3302	6564	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#313709af8c	6568	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#0bc399ba83	6570	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#4183d47b61	6575	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#7c24cd1e41	6582	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#661f0ee4ea	6584	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#ce46afa76e	6588	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#ddaa46686f	6593	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#f7aea4b151	6597	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#830934a8f5	6604	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#1fb2d7f7d3	6619	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#27b9a09451	6624	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#4d733d60fa	6627	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#19ad9c7c3b	6640	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#dce96da147	6644	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#07ed4bede3	6689	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#514529cb95	6692	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#8552faa2f7	6696	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#bebcdeb69e	6700	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#10d3562f01	6704	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#a742951892	6734	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#7fc5ce0993	6739	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#9f64e32dbf	6745	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#7d23f37373	6776	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#032a4826d5	6859	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#12eea6d6d2	6862	no-claim			-	
+tests/features_inputs.py#305c780bc7	6894	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#f3e2769735	6919	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#4bb53134de	6932	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#d8253a026d	6946	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#6a12a85253	6958	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#926ea3ac99	6991	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#47fe4d0e80	7003	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#cac60fb0f3	7023	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#62f5be1910	7050	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#000b37fe0c	7055	no-claim			-	
+tests/features_inputs.py#cbfa9396e7	7069	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#ff89e8c57a	7081	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#eeea40ae5d	7093	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#09da8b5a58	7111	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#2b46d63bbf	7130	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#275e29cac4	7147	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#b28773fb37	7158	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#39bebcbd79	7164	no-claim			-	
+tests/features_inputs.py#e782c24c2a	7177	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#6d7aef1028	7186	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#1f7f8541a0	7220	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#b617147307	7239	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#394628dbcc	269	no-claim			-	
+tests/features_inputs.py#baf5996762	463	no-claim			-	
+tests/features_inputs.py#ebdef92e1d	2250	no-claim			-	
+tests/features_inputs.py#f114b2a6c8	3684	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#1256a188f0	3687	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#791d7b43e9	3690	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#2e9b28a5fe	3693	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#bf4c1ace6c	3697	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#646cb3b105	3700	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#b85e39d312	3703	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#446db1294b	3705	no-claim			-	
+tests/features_inputs.py#a1510a06a4	3705	no-claim			-	
+tests/features_inputs.py#f471eded9c	3705	no-claim			-	
+tests/features_inputs.py#4dfc2e634a	3706	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#446db1294b.1	3716	no-claim			-	
+tests/features_inputs.py#618c41a262	3717	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#3bc056e535	5170	no-claim			-	
+tests/features_inputs.py#19d91766b6	5171	no-claim			-	
+tests/features_inputs.py#da04a948dd	5172	no-claim			-	
+tests/features_inputs.py#72b0a10c3f	5173	no-claim			-	
+tests/features_inputs.py#64eea258bc.2	5174	no-claim			-	
+tests/features_inputs.py#e902a7d2ce	5175	no-claim			-	
+tests/features_inputs.py#995652ca3a	5176	no-claim			-	
+tests/features_inputs.py#5856bc733b	5177	no-claim			-	
+tests/features_inputs.py#c4a60b464c	5179	no-claim			-	
+tests/features_inputs.py#17c6efa5d8	5330	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#35ab3102e4	5331	no-claim			-	
+tests/features_inputs.py#0b0fcb22fe	5340	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#0b0fcb22fe.1	5341	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#b985309408	5342	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#eadc84cce5	5343	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#a425867268	5344	no-claim			-	
+tests/features_inputs.py#a425867268.1	5345	no-claim			-	
+tests/features_inputs.py#16f30be8f8	5346	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#6a29248e19	5347	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#c0655f74db	5353	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#ff37c530eb	5356	no-claim			-	
+tests/features_inputs.py#c83958f44b	5357	no-claim			-	
+tests/features_inputs.py#ae3a2f6ffd	5358	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#f34fca17e9	5359	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#ae3a2f6ffd.1	5360	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#35be368e74	5361	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#60a6b05ad4	5362	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#7acac7f4f9	5363	no-claim			-	
+tests/features_inputs.py#52c58af452	5364	no-claim			-	
+tests/features_inputs.py#52c58af452.1	5365	no-claim			-	
+tests/features_inputs.py#52c58af452.2	5367	no-claim			-	
+tests/features_inputs.py#1132c5b65f	5368	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#bac1487b88	5369	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#3608a6c33e	5370	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#d2b612af5c	5372	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#ce93345551	5373	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#380a87b026	5374	no-claim			-	
+tests/features_inputs.py#380a87b026.1	5375	no-claim			-	
+tests/features_inputs.py#380a87b026.2	5376	no-claim			-	
+tests/features_inputs.py#0abe3b8929	5377	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#0abe3b8929.1	5378	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_7	held	true	
+tests/features_inputs.py#762b634fd0	5753	no-claim			-	
+tests/features_inputs.py#dac50bd564	6013	no-claim			-	
+tests/features_inputs.py#a69468db6f	6015	no-claim			-	
+tests/features_inputs.py#f8b2f3d361	6105	no-claim			-	
+tests/features_inputs.py#67b8a19b71	6106	no-claim			-	
+tests/features_inputs.py#9df61302ce	6107	no-claim			-	
+tests/features_inputs.py#cacd59df1c	6108	no-claim			-	
+tests/features_inputs.py#b57510b027	6288	no-claim			-	
+tests/features_inputs.py#fde717e704	6288	no-claim			-	
+tests/features_inputs.py#c101482ace	6468	no-claim			-	
+tests/features_inputs.py#fabde72790	6468	no-claim			-	
+tests/features_inputs.py#30d52a1c80	6483	no-claim			-	
+tests/features_inputs.py#a5367e5d25	6484	no-claim			-	
+tests/features_inputs.py#202c3bb313	6485	no-claim			-	
+tests/features_inputs.py#c6d514c109	6767	no-claim			-	
+tests/features_inputs.py#dc8dbd72ab	6768	no-claim			-	
+tests/features_inputs.py#1ff5746c1d	6769	no-claim			-	
+tests/features_inputs.py#f9456b6b00	6770	no-claim			-	
+tests/features_inputs.py#b67ae32dd1	6771	no-claim			-	
+tests/features_inputs.py#f555c152ac	7244	no-claim			-	
+tests/features_inputs.py#3b12b5a494.1	141	no-claim			-	
+tests/features_inputs.py#74a99e8c93.2	141	no-claim			-	
+tests/features_inputs.py#d755dbc5a1.2	141	no-claim			-	
+tests/features_inputs.py#9e7337b7b0.1	142	no-claim			-	
+tests/features_inputs.py#5bdd3a79b5.1	142	no-claim			-	
+tests/features_inputs.py#bfae24241e.1	142	no-claim			-	
+tests/features_inputs.py#f78cfeeb6f.1	143	no-claim			-	
+tests/features_inputs.py#538715e692.2	143	no-claim			-	
+tests/features_inputs.py#a32b0cd222.1	144	no-claim			-	
+tests/features_inputs.py#c2356aa565.1	144	no-claim			-	
+tests/features_inputs.py#e8021ea5b0.1	145	no-claim			-	
+tests/features_inputs.py#8e94552c5e.2	145	no-claim			-	
+tests/features_inputs.py#931941f953.1	146	no-claim			-	
+tests/features_inputs.py#f9cef77d39.1	166	no-claim			-	
+tests/features_inputs.py#74a99e8c93.3	167	no-claim			-	
+tests/features_inputs.py#d755dbc5a1.3	168	no-claim			-	
+tests/features_inputs.py#178f70bb85.1	169	no-claim			-	
+tests/features_inputs.py#538715e692.3	170	no-claim			-	
+tests/features_inputs.py#755c4976e3.1	171	no-claim			-	
+tests/features_inputs.py#8e94552c5e.3	172	no-claim			-	
+tests/features_inputs.py#9dd006368c	206	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#660d5d448f	207	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#e83d9a4d5a	208	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#9be30db16e	209	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#74a99e8c93.4	219	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#d755dbc5a1.4	219	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#dd9f8d887a.1	260	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#394628dbcc.1	276	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#baf5996762.1	465	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#baf5996762.2	469	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#376a215aaf	1148	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#326a923df6	1382	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#d66f7b8632	1382	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#3eb38bc0b0	1382	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#a19fedfbba	1391	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#f3612e2d97	1391	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#f120def0da	1392	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#95a6067978	1392	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#a5153841da	2524	no-claim			-	
+tests/features_inputs.py#a5153841da.1	2910	no-claim			-	
+tests/features_inputs.py#ab7d7ccf2d	3356	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#386e1bfac2.1	4823	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#6eb5192def.1	4823	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#34de43dcac.1	4823	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#aaac31f82e.1	4823	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#78b343a508	5047	no-claim			-	
+tests/features_inputs.py#beb45b73e9	5144	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#eb6e417b7b	5144	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#62beef860d	5144	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#09b8223c3d	5236	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#90310e3f77	5236	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#3b5cb829b2.2	5236	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#bf3bd64927	5236	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#2f4354ecca	5350	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#f2ca354ad1	5399	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#1110e4ddc8	5404	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#461f065496	5453	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#b4eefac313	5564	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#2022201d6d	5564	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#a98a238534	5565	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#762b634fd0.1	5759	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#dc28ccea4f.1	5891	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#67c882a90c.1	5891	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#2937c34c5e.1	5891	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#c7e7cc3df5.1	5891	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#d76bfaf1a5.1	5892	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#d2726d9424.1	5892	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#01471fac10.1	5892	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#dac50bd564.1	6022	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#a69468db6f.1	6022	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#cfa4cf727d	6741	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#d256c038d7	6741	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#8b2878ac61	6741	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#9dd006368c.1	195	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#660d5d448f.1	196	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#e83d9a4d5a.1	197	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#9be30db16e.1	198	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#74a99e8c93.5	224	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#d755dbc5a1.5	224	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#d1f4636fb3	345	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#bd20e67c36.1	499	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#b7967438b1.1	499	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#ec35baf104.1	500	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#8dd4436a30.1	500	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#543135becc.1	668	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#ae68e0edef.1	668	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#5620833bfd.1	668	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#df6e2008e7.1	673	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#ebc6367bd4.1	673	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#1bc3d3c635.1	679	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#ef55a384e1.1	679	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#376a215aaf.1	1094	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#376a215aaf.2	1128	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#a5a6c4b128	1160	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#326a923df6.1	1376	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#d66f7b8632.1	1376	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#3eb38bc0b0.1	1377	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#a19fedfbba.1	1386	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#f3612e2d97.1	1387	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#f120def0da.1	1387	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#95a6067978.1	1387	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#1236eb5ebd	1560	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#1236eb5ebd.1	1565	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#1236eb5ebd.2	1617	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#e446c13af1	1618	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#1236eb5ebd.3	1624	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#e446c13af1.1	1625	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#ebdef92e1d.1	2259	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#ebdef92e1d.2	2262	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#2aeba55630.1	2341	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#59a58b1be8.1	2341	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#a9529d8505.1	2342	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#c2b85a3ac3.1	2342	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#9d2a1e1a23.1	2342	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#ef1b42dea0.1	2343	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#45e85164e5.1	2343	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#446db1294b.2	3718	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#96b5da358e	4724	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#96b5da358e.1	4727	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#7410759d3d	5476	no-claim			-	
+tests/features_inputs.py#0cdb1ffbb7	258	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#d16bfad370	259	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#376a215aaf.3	1111	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#376a215aaf.4	1436	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#feeb4a9c0c.1	2236	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#a5c07ac530.1	2236	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#feeb4a9c0c.2	2237	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#bed8b5c6c0.1	2237	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#bed8b5c6c0.2	2238	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#bed8b5c6c0.3	2238	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#775b53b81d	2251	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#97c6c78eeb	2251	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#edd9781882	2252	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#775b53b81d.1	2258	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#775b53b81d.2	2258	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#775b53b81d.3	2259	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#775b53b81d.4	2259	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#97c6c78eeb.1	2260	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#97c6c78eeb.2	2260	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#97c6c78eeb.3	2262	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#97c6c78eeb.4	2262	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#beb45b73e9.1	5140	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#eb6e417b7b.1	5140	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#62beef860d.1	5141	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#09b8223c3d.1	5233	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#90310e3f77.1	5233	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#3b5cb829b2.3	5233	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#bf3bd64927.1	5233	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#72f661d546	5352	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#6f3eb47a37	5383	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#355de4319a	5385	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#b604f2ed3e	5386	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#4e1932d6b8	5387	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#2a3ad1fd61	5388	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#069a75359c	5389	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#629e1c7b74	5390	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#b4eefac313.1	5561	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#2022201d6d.1	5561	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#a98a238534.1	5562	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#90faf5861e.1	6469	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#8aae5878fa.1	6469	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#423485da65.1	685	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#4218da288d.1	685	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#cef22a68aa.1	685	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#71ddec5f7a.1	685	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#9aa8337c77.1	686	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#376a215aaf.5	1137	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#376a215aaf.6	1137	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#376a215aaf.7	1144	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#feeb4a9c0c.3	2239	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#013d19cc06	5376	no-claim			-	
+tests/features_inputs.py#729c28449b.1	5834	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#02e49a913b.1	5834	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#b46e1180a3.1	5834	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#694a8a8a86.1	5835	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#94104c3063.1	5835	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#07b0fa553f.1	5836	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#423485da65.2	688	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#4218da288d.2	688	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#cef22a68aa.2	688	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#71ddec5f7a.2	688	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#cfa4cf727d.1	6740	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#d256c038d7.1	6740	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#8b2878ac61.1	6740	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	
+tests/features_inputs.py#edd9781882.1	2264	claim	dev/audit/rounds/round13/D5/s3/run_checks.py m3_8	held	true	

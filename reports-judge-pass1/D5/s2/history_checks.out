@@ -1,0 +1,9 @@
+held  	docs/configuration.md#4cb6d8175e	the version before 1ec0c8cacb has no return unit and falls back to indoor
+held  	dev/audit/harnesses/r10_ci_gate_core.py#09bf3eb16b	gate.py holds `> bound:` before #3287's merge 5c1fa41f and not after
+held  	dev/audit/harnesses/r10_seat_selftests_mutants.py#cb8720980a	tick_loop.sh at 0cc148b2f runs the relay step serially
+held  	dev/audit/harnesses/r10_tick_train_mutants.sh#548ef0e3a4	dad8e723cb (R10-TRAIN-RAISE-HOLD) removes _owner_at_head, which raise_hold replaces
+RESULT rows=4 units
+RESULT held=4 units
+RESULT thread_factor=1.00
+RESULT load1=0.31
+RESULT swapins=0

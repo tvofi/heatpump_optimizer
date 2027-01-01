@@ -1,0 +1,4467 @@
+[
+ {
+  "u": "tests/backtest.py#8ba66fc0c1",
+  "quote": "publishes a prediction with no realised counterpart",
+  "why": "'PredictedSavingsSensor publishes a prediction with no realised counterpart, so the savings figure has always been a simulation result' -> MonthlySavingsSensor (sensor.py:516-572) publishes the open month's saving computed against the metered actual.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/sensor.py",
+    "re": "class MonthlySavingsSensor\\("
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/sensor.py",
+    "re": "payload_number\\(row\\.get\\(\"savings_sek\"\\)\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/coordinator.py",
+    "re": "\"realised\": \\{"
+   }
+  ]
+ },
+ {
+  "u": "tests/block_duty.py#377daedc7a",
+  "quote": "without that script's solves",
+  "why": "'driven without a solve' / 'without that script's solves' -> the script runs the real optimizer: _solve_winter_mild calls opt.optimize (block_duty.py:1981), used by hysteresis_checks' end-to-end section.",
+  "a": [
+   {
+    "f": "tests/block_duty.py",
+    "re": "result = opt\\.optimize\\(inputs=solve_inputs\\("
+   },
+   {
+    "f": "tests/block_duty.py",
+    "re": "solved\\[hysteresis\\] = _solve_winter_mild\\(hysteresis\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/boost_drift_replay.py#b610d08ad4",
+  "quote": "The true house and the configured model share a parameter set",
+  "why": "'The true house and the configured model share a parameter set' -> build_house sets heat_pump_max_power 6.0 while build_coord sets none, so the model's max_electrical_power is the 5.0 default (checked by building both).",
+  "a": [
+   {
+    "f": "tests/boost_drift_replay.py",
+    "re": "\"max_temperature\": 23\\.0, \"heat_pump_max_power\": 6\\.0",
+    "lo": 126,
+    "hi": 134
+   },
+   {
+    "f": "tests/boost_drift_replay.py",
+    "re": "heat_pump_max_power",
+    "lo": 149,
+    "hi": 161,
+    "n": 0
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/const.py",
+    "re": "DEFAULT_HEAT_PUMP_MAX_POWER: Final = 5\\.0"
+   }
+  ]
+ },
+ {
+  "u": "tests/boost_drift_replay.py#72e759ff06",
+  "quote": "driven only by dev/audit/harnesses/boost_press_tail_walk.py",
+  "why": "'driven only by dev/audit/harnesses/boost_press_tail_walk.py' -> dev/audit/harnesses/boost_freeze_fold_walk.py also drives these surfaces (defaults freeze:120:1 and freeze:10:1, line 83).",
+  "a": [
+   {
+    "f": "dev/audit/harnesses/boost_freeze_fold_walk.py",
+    "re": "\"f120=freeze:120:1\", \"f10=freeze:10:1\""
+   }
+  ]
+ },
+ {
+  "u": "tests/boost_drift_replay.py#62d6e1cad9",
+  "quote": "so the learner never sees an identical day twice",
+  "why": "'so the learner never sees an identical day twice' -> base = -6 + 3*sin(day_index*pi/8) repeats: days 3 and 5, 2 and 6, 1 and 7, 0 and 8 are identical.",
+  "a": [
+   {
+    "f": "tests/boost_drift_replay.py",
+    "re": "3\\.0 \\* np\\.sin\\(\\(day_index / 4\\.0\\) \\* np\\.pi / 2\\.0\\)",
+    "lo": 120,
+    "hi": 120
+   },
+   {
+    "f": "tests/boost_drift_replay.py",
+    "re": "DAYS = 9"
+   }
+  ]
+ },
+ {
+  "u": "tests/boost_drift_replay.py#24ad19548a",
+  "quote": "the mode select is driven only when its wanted mode differs from auto",
+  "why": "'the mode select is driven only when its wanted mode differs from auto' -> it is driven when the wanted mode differs from the current one (want != mode_is_boost state), so it is also driven to 'auto' after a window (boost_drift_replay.py:343).",
+  "a": [
+   {
+    "f": "tests/boost_drift_replay.py",
+    "re": "if want != \\(\"boost\" if st\\[\"mode_is_boost\"\\] else \"auto\"\\):"
+   }
+  ]
+ },
+ {
+  "u": "tests/boost_drift_replay.py#a47a180722",
+  "quote": "the 03:00 row before the first window",
+  "why": "'the 03:00 row before the first window' -> pre is daily[BOOST_DAYS[0]-1] (day 4's row); the last 03:00 row before the first window (day 5 07:00) is daily[5].",
+  "a": [
+   {
+    "f": "tests/boost_drift_replay.py",
+    "re": "pre = daily\\[BOOST_DAYS\\[0\\] - 1\\]"
+   },
+   {
+    "f": "tests/boost_drift_replay.py",
+    "re": "st\\[\"daily\"\\]\\[day_index\\] = round"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#a3fa84fe9d",
+  "quote": "the link census at the end of this file records through it",
+  "why": "'the link census at the end of this file records through it': the census block closes at tests/card.mjs:15759 and some 5000 lines of other checks follow it.",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "navHook\\.record = \\(via, v\\)",
+    "lo": 15232,
+    "hi": 15232
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "ALL CARD CHECKS PASSED",
+    "lo": 20000,
+    "hi": 21057
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#79e2c0279c",
+  "quote": "the link census at the end of the file wraps each member of the graph with a recorder",
+  "why": "'the link census at the end of the file wraps each member of the graph with a recorder': the census ends at tests/card.mjs:15759 of 21057 and wraps nothing there; it sets navHook.record for members instrumented at lines 93-139.",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "navHook\\.record = \\(via, v\\) =>",
+    "lo": 15232,
+    "hi": 15232
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "const NAV = \\(\\(\\) =>",
+    "lo": 93,
+    "hi": 93
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "ALL CARD CHECKS PASSED",
+    "lo": 20000,
+    "hi": 21057
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#c1a4ccbbb7",
+  "quote": "a click anywhere in the panel reaches the card handler and collapses the dialog",
+  "why": "'a click anywhere in the panel reaches the card handler and collapses the dialog': the card handler only calls dialog.open(), which returns when already expanded (card.js:23451, 16626); only a backdrop or close-button click closes it.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "this\\.dialog\\.open\\(\\);",
+    "lo": 23438,
+    "hi": 23452
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "if \\(this\\.expanded\\) return;",
+    "lo": 16625,
+    "hi": 16627
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "if \\(onBackdrop \\|\\| onClose\\) this\\.close\\(\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#eeb738b39c",
+  "quote": "The gap between the price axis and the left-hand value axes (price excluded from solar, all drawn on `side: \"left\"`) share a fixed gap",
+  "why": "'The gap between the price axis and the left-hand value axes (price excluded from solar, all drawn on `side: \"left\"`) share a fixed gap': there is one value axis per panel, stacked, and solar has no axis or title (card.js:6616-6631).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "key: \"power\", axes: \\[\"power\"\\]",
+    "lo": 6629,
+    "hi": 6629
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "left: 52 \\}",
+    "lo": 6618,
+    "hi": 6618
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "solar gets no W/m2 axis title",
+    "lo": 719,
+    "hi": 719
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#a354e2c3e5",
+  "quote": "with solar hidden this stops testing the two-axis case",
+  "why": "'`_hidden` is persisted ... with solar hidden this stops testing the two-axis case': the field is Legend.hidden (card.js:13832) and solar has no axis since the three-panel split.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "this\\.hidden = \\{\\};",
+    "lo": 13832,
+    "hi": 13832
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "_hidden\\b",
+    "n": 0
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "c\\.legend\\.hidden = \\{\\};",
+    "lo": 1794,
+    "hi": 1794
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#9dbbd85b0c",
+  "quote": "its ceiling is one the dialog's 1700 px width cap can actually reach",
+  "why": "'its ceiling is one the dialog's 1700 px width cap can actually reach': 1700 x 0.0105 = 17.85 px, below DIALOG_FONT_PX_MAX 18 (card.js:7043-7045); the check allows 0.2 short.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "DIALOG_FONT_RATIO = 0\\.0105",
+    "lo": 7043,
+    "hi": 7043
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "DIALOG_FONT_PX_MAX = 18",
+    "lo": 7045,
+    "hi": 7045
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "\"DIALOG_FONT_PX_MAX\", ctx\\) - 0\\.2",
+    "lo": 1877,
+    "hi": 1877
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#17498fbe18",
+  "quote": "the authored 92-unit left margin",
+  "why": "'the authored 92-unit left margin': MARGIN.left is 52 (card.js:6618).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "left: 52 \\}",
+    "lo": 6618,
+    "hi": 6618
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#3493b4ae39",
+  "quote": "Every setting the panel shows is changed, so every one it may send is sent",
+  "why": "'Every setting the panel shows is changed, so every one it may send is sent': only day start, first window start, comfort and DHW minimum change; the day end and quiet settings are untouched and not sent (lines 2204-2208).",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "\"\\.wi-day-start\"\\)\\.value = \"06:00\"",
+    "lo": 2204,
+    "hi": 2204
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "wi-day-end",
+    "lo": 2191,
+    "hi": 2227,
+    "n": 0
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "value !== was\\[key\\]"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#58f3689af3",
+  "quote": "never taps past x=651 on a 900-wide stub chart",
+  "why": "'never taps past x=651 on a 900-wide stub chart': with MARGIN.left 52 the frozen fixture's hi-60000 maps to about x=672 (plotR 880); 651 matches the former 92-unit margin.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "left: 52 \\}",
+    "lo": 6618,
+    "hi": 6618
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "right: 20,",
+    "lo": 6618,
+    "hi": 6618
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "evAt\\(hi - 60000",
+    "lo": 2642,
+    "hi": 2642
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#a35321971a",
+  "quote": "The forecast's `t` is local wall time with no offset, as the sensor publishes it",
+  "why": "'The forecast's `t` is local wall time with no offset, as the sensor publishes it': the sensor publishes ts.isoformat() of a timezone-aware anchor, so real timestamps carry an offset (published_plan.py:115, plan_step.py:50-54).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/published_plan.py",
+    "re": "\\[ts\\.isoformat\\(\\) for ts in result\\.timestamps\\]"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/plan_step.py",
+    "re": "return now\\.replace\\(minute="
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#f24ba2b3b6",
+  "quote": "sending [] would switch hot water off until midnight",
+  "why": "'sending [] would switch hot water off until midnight': an override lasts MANUAL_PLAN_WINDOW_HOURS = 20 from when it is applied (const.py:1836, manual_plan.py), not until midnight.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/const.py",
+    "re": "MANUAL_PLAN_WINDOW_HOURS: Final = 20"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/manual_plan.py",
+    "re": "utc_shift\\(now, timedelta\\(hours=MANUAL_PLAN_WINDOW_HOURS\\)\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/md_tables.mjs#0cfa4f6c08",
+  "quote": "The finder's copy is under dev/audit/rounds/round9/ (evidence-only, not in main's tree",
+  "why": "'The finder's copy is under dev/audit/rounds/round9/ (evidence-only, not in main's tree': dev/audit/rounds/round9/D5/s1/md_tables.mjs is present in this tree.",
+  "a": [
+   {
+    "path": "dev/audit/rounds/round9/D5/s1/md_tables.mjs"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#b93682bc22",
+  "quote": "there is no recorded history to scroll back into",
+  "why": "'there is no recorded history to scroll back into': the card extends leftBound with a history source's historyLeft (card.js ViewWindow.apply), so the view can pan before the plan start.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": ": Math\\.min\\(defaultStart, historyLeft\\);"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#7dd5dc4d19",
+  "quote": "or _scaleDialogFont skips the write",
+  "why": "'or _scaleDialogFont skips the write': no such function exists; the method is ExpandedDialog.scaleFont, with resetFontMemo.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "_scaleDialogFont\\(",
+    "n": 0
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "scaleFont\\(\\) \\{"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "resetFontMemo\\(\\) \\{"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#877ea328fb",
+  "quote": "with a valve BOTH floor boxes hang off the mixing valve",
+  "why": "'with a valve BOTH floor boxes hang off the mixing valve' and the slab-from-tank drawing is 'unmodelled': layout valve_upper_direct_slab feeds the lower zone from buffer_tank (topology.py:952-959).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/topology.py",
+    "re": "\\*_feeding\\(\"buffer_tank\", around\\),"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/const.py",
+    "re": "return throttling and two_zone and not wood_probe"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#eb0217f74e",
+  "quote": "the two slots the advisor rows below act on",
+  "why": "'the two slots the advisor rows below act on': advTopo declares four slots (indoor, lower floor, buffer tank, outdoor).",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "\\{ key: \"outdoor_temp_entity\", label: \"Outdoor temperature\",\\s*\\n\\s*place: \"outdoor\", entity: null"
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "const advTopo = \\{"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#8226780168",
+  "quote": "An advisor that is off by default is offered, never read: tests/entities.py refuses a card read of one",
+  "why": "'An advisor that is off by default is offered, never read: tests/entities.py refuses a card read of one': the card reads the off-by-default wood-burn and frequency advisor entities (card.js ADVISOR_OPT_IN.on), and entities.py scans only full ids and HEADLINE_SUFFIXES (entities.py:15346-15361), so it does not refuse a suffix read.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "on: \\(plan\\) => plan\\.statEntity\\(\"_wood_burn_advisor\"\\)"
+   },
+   {
+    "f": "tests/entities.py",
+    "re": "const HEADLINE_SUFFIXES = \\\\\\["
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#85d409a9e9",
+  "quote": "only a key -- never a free-form graph -- is ever saved",
+  "why": "'only a key -- never a free-form graph -- is ever saved': the editor saves the layout key and the box positions (card.js LayoutEditor.save).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "\\{ layout: ed\\.match\\.key, positions: ed\\.positions \\}"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#99474e0c95",
+  "quote": "from `_layoutBoxes`",
+  "why": "'from `_layoutBoxes`': no such member exists; boxes come from layoutEditor.boxes.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "_layoutBoxes",
+    "n": 0
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "card\\.layoutEditor\\.boxes \\|\\| \\[\\]"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#7f7267ee90",
+  "quote": "Only the key travels",
+  "why": "'Only the key travels': the save call also sends positions, which the check below requires.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "\\{ layout: ed\\.match\\.key, positions: ed\\.positions \\}"
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "calls\\[0\\]\\[2\\]\\.positions"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#285726942c",
+  "quote": "the layout editor has no keyboard route -- removing a pipe, drawing a pipe and moving a box are all pointer-only",
+  "why": "'the layout editor has no keyboard route -- removing a pipe, drawing a pipe and moving a box are all pointer-only': onKeyDown does all three (card.js LayoutEditor).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "canvas\\.addEventListener\\(\"keydown\", this\\.onKeyDown\\);"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "ed\\.kbConnectFrom = place;"
+   }
+  ]
+ },
+ {
+  "u": "tests/dom_stub.mjs#432566bd43",
+  "quote": "both harnesses build it against their own `document`",
+  "why": "'both harnesses build it against their own `document`': makeDomStub is called only by tests/card_rig.mjs, which the harnesses import.",
+  "a": [
+   {
+    "f": "tests/card_rig.mjs",
+    "re": "makeDomStub\\(domRef\\)"
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "makeDomStub\\(",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/dom_stub.mjs#c2cf6364fb",
+  "quote": "the card and its editor only ever listen on the element the event is dispatched on",
+  "why": "'the card and its editor only ever listen on the element the event is dispatched on': the editor listens on .setup-canvas and reads ev.target (delegation from boxes and pipes).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "canvas\\.addEventListener\\(\"keydown\", this\\.onKeyDown\\);"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "const target = ev\\.target;\\s*\\n\\s*const data"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#8f3c903bf8",
+  "quote": "no stroke lands anywhere on a card but its outline and its header rule",
+  "why": "'no stroke lands anywhere on a card but its outline and its header rule': cards also draw the corner type badge disc and glyph (card.js:9107)",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "<g class=\"type-badge"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "<circle class=\"badge-disc\""
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#f246d2e3fa",
+  "quote": "level only when its two boxes have equal heights AND equal tops",
+  "why": "'The five orientations' and 'level only when its two boxes have equal heights AND equal tops': six cases are listed (card.mjs:8102-8111) and flatCard levels by equal centres, yB = 100 + a.h/2 - b.h/2 (8085)",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "slopes\\.length === 6",
+    "lo": 8158,
+    "hi": 8158
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "const yB = 100 \\+ a\\.h / 2 - b\\.h / 2;",
+    "lo": 8085,
+    "hi": 8085
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#dbac697812",
+  "quote": "the margin is 14 units on both sides",
+  "why": "'against contour walls at x and x+w' and 'the margin is 14 units on both sides': the card border is the rect at x..x+colW and text is inset SETUP_PAD=16, so the margin is 16 (card.js:7071,9121,9125)",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "const SETUP_PAD = 16;"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "<text class=\"setup-title\" x=\"\\$\\{b\\.x \\+ SETUP_PAD\\}\""
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#78e9b30851",
+  "quote": "only the LABEL is ever ellipsized",
+  "why": "'only the LABEL is ever ellipsized': the label wraps and the VALUE is ellipsized when no spelling fits (card.js:7338-7340)",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "value = ellipsize\\(value, inner - SETUP_ROW_GAP - reserve"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#3e7a5c33db",
+  "quote": "Every spelling of the fallback the card can actually produce",
+  "why": "'in both languages' / 'Every spelling of the fallback the card can actually produce': STRINGS has en, sv, de, fi, nb and da, each with its own setup.source_weather",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "\"setup\\.source_weather\": \"Wettervorhersage\""
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "\"setup\\.source_weather\": \"sääennuste\""
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#b0836940ab",
+  "quote": "the longest fallback the card can write",
+  "why": "'the longest fallback the card can write': the German 'Wettervorhersage' spelling measures wider (177 vs 170 units by setupTextW) than 'weather forecast'",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "\"setup\\.source_weather\": \"Wettervorhersage\""
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "1000 W/m² · weather forecast",
+    "lo": 8539,
+    "hi": 8539
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#8d5eb9480c",
+  "quote": "past the cap alphabetically",
+  "why": "'past the cap alphabetically': the searched 'sensor.example' sorts before the 400 'sensor.zz_probe_*' ids, so it is inside the first 200",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "reachable\\(\"example\"\\)",
+    "lo": 8864,
+    "hi": 8864
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "sensor\\.zz_probe_",
+    "lo": 8720,
+    "hi": 8720
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "return a < b \\? -1 : a > b \\? 1 : 0;"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#e2f8b96df2",
+  "quote": "Focus goes back to the row only when the keyboard sent it there",
+  "why": "'Focus goes back to the row only when the keyboard sent it there': the Escape handler calls restoreFocus(key) unconditionally, also for a mouse-opened picker (card.js onEscape); only Cancel checks viaKeyboard",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "this\\.host\\.render\\(\\);\\s*this\\.restoreFocus\\(key\\);"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "if \\(viaKeyboard\\) this\\.restoreFocus\\(key\\);"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#73f1c88fbd",
+  "quote": "The id is scoped to the legend COPY (card-/dlg-)",
+  "why": "'The id is scoped to the legend COPY (card-/dlg-)': the only legend rendered passes \"dlg-\" (card.js:23054); there is no card- copy",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "this\\.legend\\.html\\(this\\._series, \"dlg-\"\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "legend\\.html\\(",
+    "n": 1
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#28511378a0",
+  "quote": "The legend chip carries the explanation",
+  "why": "'The legend chip carries the explanation': the band's explanation is a separate p.legend-note under the chips, not in the chip or its title (card.js:13957-13978)",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "<p class=\"legend-note\" id=\"\\$\\{n\\.id\\}\">"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#340e04bd39",
+  "quote": "the explanatory sentence that follows legitimately contains them again",
+  "why": "'the explanatory sentence that follows legitimately contains them again': a title with extras is legend.multi_trace_title, ending 'Hover the chart to read each trace.', with no band note",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "\"Hover the chart to read each trace\\.\""
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "const title = extras\\.length"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#9878fdfa14",
+  "quote": "This branch draws one chip per named trace",
+  "why": "'This branch draws one chip per named trace': the card draws one chip per series and names the extras in its title (card.js:13955-13970)",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "names: extras\\.map"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#d2b614446c",
+  "quote": "both dictionaries carry the new keys, or the band is explained to half the users only",
+  "why": "'both dictionaries carry the new keys, or the band is explained to half the users only': STRINGS has six languages (en, sv, de, fi, nb, da)",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "^  de: \\{\\s*\""
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "^  fi: \\{\\s*\""
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "^  da: \\{\\s*\""
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#61c0c69cb7",
+  "quote": "`_onWhatIfInput` writes one number into the memoised draft and schedules `_runWhatIf`",
+  "why": "\"`_onWhatIfInput` writes one number into the memoised draft and schedules `_runWhatIf`\" validating the \"20:00-24:00\" seed: neither method exists (they are onInput and run(), card.js:18476-18501), and rows are now seeded through endOfDayAsMidnight (card.js:7706-7707), so the draft no longer holds 24:00.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "_onWhatIfInput|_runWhatIf",
+    "n": 0
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "this\\.timer = setTimeout\\(\\(\\) => this\\.run\\(\\), 400\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "end: endOfDayAsMidnight\\(w\\.end\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#c0916e06f0",
+  "quote": "that is the live bug: set_away is called and the signature ignores the switch",
+  "why": "The comment says \"that is the live bug: set_away is called and the signature ignores the switch\": the card's _signature includes plan.awaySignature() (card.js:22895), which hashes the away switch state (card.js:11146-11154).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "this\\.plan\\.awaySignature\\(\\),"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "on: \\[\"switch\\.heat_pump_optimizer_away\""
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#714150b3e4",
+  "quote": "env_drift.py runs `inherited_claims_error` against the CARD claim file gated on this same predicate",
+  "why": "\"env_drift.py runs `inherited_claims_error` against the CARD claim file gated on this same predicate\" (the union): env_drift gates the card file on moves_card_claimable only (env_drift.py:2464, 2525-2527).",
+  "a": [
+   {
+    "f": "tests/env_drift.py",
+    "re": "CARD_CLAIM_FILE: moves_card_claimable\\(changed\\),"
+   },
+   {
+    "f": "tests/env_drift.py",
+    "re": "elif kinds\\[claim_file\\]:"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#09d1a9e2cf",
+  "quote": "slot/action bands at 35%",
+  "why": "\"slot/action bands at 35%\": the step-bar slot series are 0.35 (card.js:13329) but the actioned band is drawn at fill-opacity=\"0.3\" (card.js:12933).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "s\\.style === \"stepBars\" \\? 0\\.35"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "fill-opacity=\"0\\.3\" stroke=\"\\$\\{act\\.color\\}\""
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#6a03be5f08",
+  "quote": "in every shipped language",
+  "why": "\"in every shipped language\": the test maps only [\"en\", \"sv\", \"de\"] (tests/card.mjs:14165) while STRINGS also ships fi, nb and da.",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "\\[\"en\", \"sv\", \"de\"\\]\\.map\\(\\(lang\\)",
+    "lo": 14158,
+    "hi": 14168
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "Vinduet \\\\\"\\{window\\}\\\\\" er ikke et gyldigt"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#a1bbc0c99b",
+  "quote": "the lower floor only once learned",
+  "why": "\"the lower floor only once learned\": the row is also drawn when unlearned if learner_progress has a lower phase (`lf.learned || lower`, card.js:15725).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "if \\(\\(lf\\.learned \\|\\| lower\\) && Number\\.isFinite"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#1bda94570b",
+  "quote": "has words in both languages",
+  "why": "\"has words in both languages\": the card ships six STRINGS tables and the loop below checks each (tests/card.mjs:14429).",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "for \\(const lang of Object\\.keys\\(strings\\)\\)",
+    "lo": 14411,
+    "hi": 14436
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "Vinduet \\\\\"\\{window\\}\\\\\" er ikke et gyldigt"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#2e5e69a463",
+  "quote": "read from both tables directly",
+  "why": "\"read from both tables directly\": the loop is over Object.keys(strings), six tables (tests/card.mjs:14429).",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "for \\(const lang of Object\\.keys\\(strings\\)\\)",
+    "lo": 14425,
+    "hi": 14433
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "Vinduet \\\\\"\\{window\\}\\\\\" er ikke et gyldigt"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#cd3bfe681b",
+  "quote": "in both languages",
+  "why": "\"in both languages\": the hover loop runs NO_DATA for en, sv, de, fi, nb and da (tests/card.mjs:14572-14578).",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "for \\(const \\[lang, noData\\] of Object\\.entries\\(NO_DATA\\)\\)",
+    "lo": 14551,
+    "hi": 14581
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "da: /uden m",
+    "lo": 14551,
+    "hi": 14577
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#4ea5396cab",
+  "quote": "has words in both languages",
+  "why": "\"has words in both languages\": the loop covers every STRINGS language, six of them (tests/card.mjs:14681).",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "for \\(const lang of Object\\.keys\\(fn\\(\"STRINGS\"\\)\\)\\)",
+    "lo": 14677,
+    "hi": 14685
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "Vinduet \\\\\"\\{window\\}\\\\\" er ikke et gyldigt"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#92aceed4ff",
+  "quote": "heat metered, estimated inputs, the COP sensor, and a watched COP",
+  "why": "\"heat metered, estimated inputs, the COP sensor, and a watched COP\": the row set has no watched-COP row; its last row is `unwatched: { watched_buckets: 0, cop_refusal: \"duty_floor\" }` (tests/card.mjs:14702).",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "unwatched: \\{ watched_buckets: 0, cop_refusal: \"duty_floor\" \\}",
+    "lo": 14687,
+    "hi": 14707
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#163934a6c8",
+  "quote": "never fetchWithAuth/blob:",
+  "why": "\"never fetchWithAuth/blob:\": downloadDiagnostics calls hass.fetchWithAuth(endpoint) before signing (card.js downloadDiagnostics) and the check asserts fetched[0] is that endpoint (tests/card.mjs:14804).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "res = await hass\\.fetchWithAuth\\(endpoint\\)"
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "fetched\\[0\\] === `/api/diagnostics",
+    "lo": 14788,
+    "hi": 14808
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#f214c851a5",
+  "quote": "whose two branches no other scenario renders",
+  "why": "\"whose two branches no other scenario renders\": the R9-UX-9 scenarios render the feedback row through fbStates and press dismiss_feedback (tests/card.mjs:5398-5416).",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "press\\(fb\\.c, \\'\\[data-act=\"dismiss_feedback\"\\]\\'\\)",
+    "lo": 5390,
+    "hi": 5425
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "fbStates\\(fbGaps\\)",
+    "lo": 5390,
+    "hi": 5425
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#7357835ecf",
+  "quote": "Every new string in every card language",
+  "why": "\"Every new string in every card language\": only en, sv and de are compared (tests/card.mjs:16017); fi, nb and da are not.",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "\\[\"sv\", \"de\"\\]\\.every",
+    "lo": 16014,
+    "hi": 16019
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "Vinduet \\\\\"\\{window\\}\\\\\" er ikke et gyldigt"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#732cda151e",
+  "quote": "the geometry reads the plant and the template only",
+  "why": "'the geometry reads the plant and the template only': processGeometry and processLabelBoxes also read the current language's strings (processModeWidth(), L(\"process.to_taps\"), L(k)), card.js:19793,20015,20124,20148.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "L\\(\"process\\.to_taps\"\\)\\.length\\ \\*\\ G\\.capW"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "\\.map\\(\\(k\\)\\ =>\\ L\\(k\\)\\.length\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "L\\(`process\\.valve_mode\\.\\$\\{m\\}`\\)\\.length"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#8831b61a79",
+  "quote": "3-way mixing_valve and slab_shunt match processPlace port triangles and labels",
+  "why": "'3-way mixing_valve and slab_shunt match processPlace port triangles and labels': only mixing_valve on a single_tank_valve cell is checked here (card.mjs:18138-18145); slab_shunt is not.",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "data\\-part=\"mixing_valve\"",
+    "lo": 18117,
+    "hi": 18155
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "slab_shunt",
+    "lo": 18117,
+    "hi": 18155,
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#0c7c546a1e",
+  "quote": "11 ramp samples per theme against --hpo-surface",
+  "why": "'11 ramp samples per theme against --hpo-surface': surf is computed from toks[\"--hpo-plot\"] (card.mjs:18220).",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "toks\\[\"\\-\\-hpo\\-plot\"\\]\\.dark\\ :\\ toks\\[\"\\-\\-hpo\\-plot\"\\]\\.light"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#2d3842da21",
+  "quote": "over the cells, each run state and the alerts",
+  "why": "'over the cells, each run state and the alerts': the loop draws only PV_RUN.none, stopped and metered (not power, vvcOff, vvcOn) and sets no alert entity, though the view has alerts (card.js:20269-20275).",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "for\\ \\(const\\ vals\\ of\\ \\[PV_RUN\\.none,\\ PV_RUN\\.stopped,\\ PV_RUN\\.metered\\]\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "out\\.push\\(\\[\"process\\.alert\\.defrost\",\\ \"warn\"\\]\\)"
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "defrost",
+    "lo": 18780,
+    "hi": 18798,
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#2981bcd3df",
+  "quote": "keeps both 11px lines",
+  "why": "'keeps both 11px lines': .setup-chip-label and .setup-chip-page are var(--hpo-text-xs, 12px) and --hpo-text-xs is 12px (card.js:10134-10141, 9213).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "\"\\-\\-hpo\\-text\\-xs\":\\ \"12px\""
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "\\.setup-chip-label \\{\\s*font-size: var\\(--hpo-text-xs, 12px\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "\\.setup-chip-page \\{\\s*font-size: var\\(--hpo-text-xs, 12px\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/card.mjs#2d773f0fe1",
+  "quote": "Every button of the panel stops its press and reads the open fields before it acts",
+  "why": "'Every button of the panel stops its press and reads the open fields before it acts': onReset only stops and discards the draft without reading fields (card.js:18603), and only four buttons are tested.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "onReset\\(ev\\) \\{\\s+stop\\(ev\\);\\s+this\\.values = null;"
+   },
+   {
+    "f": "tests/card.mjs",
+    "re": "\\[\"onAddWindow\",\\ \"onAddQuietWindow\",\\ \"onApplySlots\",\\ \"onSaveSchedule\"\\]"
+   }
+  ]
+ },
+ {
+  "u": "tests/card_drift.mjs#10fea5935a",
+  "quote": "the tree's card has no `_` seams",
+  "why": "'the tree's card has no `_` seams ... Every driver goes through these': drivers call c._onCardClick, c._render, c._geom, c._plot and c._onPointerMove directly, and the tree card defines _onCardClick (card.js:23438).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "_onCardClick\\(ev\\)\\ \\{"
+   },
+   {
+    "f": "tests/card_drift.mjs",
+    "re": "c\\._onCardClick\\(\\{\\}\\);"
+   },
+   {
+    "f": "tests/card_drift.mjs",
+    "re": "const\\ geom\\ =\\ c\\._geom;"
+   }
+  ]
+ },
+ {
+  "u": "tests/card_drift.mjs#e247dea55f",
+  "quote": "through the same tab switch a reader uses",
+  "why": "'through the same tab switch a reader uses': api.setPage assigns dialog.page and the state calls _render, while a reader's tab press runs goTo, which also resets scroll (card.js:16484, 16576).",
+  "a": [
+   {
+    "f": "tests/card_drift.mjs",
+    "re": "if\\ \\(c\\.dialog\\)\\ c\\.dialog\\.page\\ =\\ page;"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "this\\.goTo\\(page\\);"
+   }
+  ]
+ },
+ {
+  "u": "tests/card_drift.mjs#6e925e1b5e",
+  "quote": "The comparison ref has no history at all, so its window stays clamped at now",
+  "why": "'The comparison ref has no history at all, so its window stays clamped at now': the default ref is origin/main, and the card this tree ships already has the history pan (HistorySource), so current refs render history too.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "class\\ HistorySource\\ \\{"
+   },
+   {
+    "f": "tests/card_drift.mjs",
+    "re": "process\\.env\\.GOLDEN_REF\\ \\|\\|\\ \"origin/main\""
+   }
+  ]
+ },
+ {
+  "u": "tests/card_drift.mjs#cdd6b3bba0",
+  "quote": "The stamp check above is NOT gated on it",
+  "why": "'The stamp check above is NOT gated on it': the claimVersionError stamp check comes below this comment and the claimsAreOurs line (card_drift.mjs:811).",
+  "a": [
+   {
+    "f": "tests/card_drift.mjs",
+    "re": "const\\ claimsAreOurs\\ =",
+    "lo": 808,
+    "hi": 808
+   },
+   {
+    "f": "tests/card_drift.mjs",
+    "re": "const\\ stampError\\ =\\ claimVersionError",
+    "lo": 811,
+    "hi": 811
+   }
+  ]
+ },
+ {
+  "u": "tests/card_drift.mjs#7306683173",
+  "quote": "The shared-step pattern ids count up per render, process-wide",
+  "why": "'The shared-step pattern ids count up per render, process-wide': the page-global counter is gone (card.mjs:11225 asserts no _sharedPatternSeq on Card); ids are handed out by the card's nextPatternId.",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "!\\(\"_sharedPatternSeq\"\\ in\\ Card\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "_sharedPatternSeq",
+    "n": 0
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "const\\ pid\\ =\\ nextPatternId\\(\\);"
+   }
+  ]
+ },
+ {
+  "u": "tests/card_browser.mjs#01d7c545cc",
+  "quote": "its dependency closure is the card source, the payload and itself",
+  "why": "\"its dependency closure is the card source, the payload and itself\": the lane also imports tests/card_rig.mjs (card_browser.mjs:51), reads translations/*.json (:2466) and docs/img/card/pages.json (:1775), and runs the integration's Python topology modules (:118-121, :1105-1121).",
+  "a": [
+   {
+    "f": "tests/card_browser.mjs",
+    "re": "from \"\\./card_rig\\.mjs\"",
+    "lo": 51,
+    "hi": 54
+   },
+   {
+    "f": "tests/card_browser.mjs",
+    "re": "translations/\\$\\{l\\}\\.json",
+    "lo": 2466,
+    "hi": 2467
+   },
+   {
+    "f": "tests/card_browser.mjs",
+    "re": "from heatpump_optimizer\\.process_plant import describe_plant",
+    "lo": 1105,
+    "hi": 1121
+   },
+   {
+    "f": "tests/card_browser.mjs",
+    "re": "FIGURES_MANIFEST\\), \"utf8\"",
+    "lo": 1775,
+    "hi": 1775
+   }
+  ]
+ },
+ {
+  "u": "tests/card_browser.mjs#0551ab571c",
+  "quote": "Same plan-payload resolution as tests/card.mjs",
+  "why": "\"Same plan-payload resolution as tests/card.mjs\": card.mjs:25-32 falls back to the legacy /tmp/plandata.json when the default is missing; this lane exits 1 (card_browser.mjs:69-71).",
+  "a": [
+   {
+    "f": "tests/card.mjs",
+    "re": "const legacy = \"/tmp/plandata\\.json\"",
+    "lo": 25,
+    "hi": 38
+   },
+   {
+    "f": "tests/card_browser.mjs",
+    "re": "process\\.exit\\(1\\)",
+    "lo": 69,
+    "hi": 72
+   }
+  ]
+ },
+ {
+  "u": "tests/card_browser.mjs#44372b6244",
+  "quote": "owner's reference cell and the no-buffer cell",
+  "why": "\"owner's reference cell and the no-buffer cell\": the list holds three process cells; process_dhw_charge (card_browser.mjs:341) is not mentioned.",
+  "a": [
+   {
+    "f": "tests/card_browser.mjs",
+    "re": "\\[\"process_owner\"",
+    "lo": 316,
+    "hi": 316
+   },
+   {
+    "f": "tests/card_browser.mjs",
+    "re": "\\[\"process_no_buffer\"",
+    "lo": 337,
+    "hi": 337
+   },
+   {
+    "f": "tests/card_browser.mjs",
+    "re": "\\[\"process_dhw_charge\"",
+    "lo": 341,
+    "hi": 341
+   }
+  ]
+ },
+ {
+  "u": "tests/card_browser.mjs#b9e503955d",
+  "quote": "the three default-on advisors",
+  "why": "\"the three default-on advisors\": the card's advisor inbox reads four default-on suffixes (gap, dhw, valve, restart; card.js:14956-14961); the fixture supplies only three.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "restart: \"_model_restart_advisor\"",
+    "lo": 14956,
+    "hi": 14961
+   },
+   {
+    "f": "tests/card_browser.mjs",
+    "re": "_sensor_gap_advisor|_dhw_setpoint_advisor|_valve_target_recommendation",
+    "lo": 411,
+    "hi": 419
+   }
+  ]
+ },
+ {
+  "u": "tests/card_browser.mjs#58f2490179",
+  "quote": "These are narrative.render's English lines",
+  "why": "\"These are narrative.render's English lines\": \"hot water needed now\" and \"charging the tank while electricity is cheap\" are in no template; dhw_window renders \"hot water inside a hot water window\" and dhw_preheat \"charging the tank ahead of the hot water windows\" (narrative.py).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/narrative.py",
+    "re": "\"dhw_window\": \"hot water inside a hot water window"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/narrative.py",
+    "re": "\"dhw_preheat\": \"charging the tank ahead of the hot water windows"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/narrative.py",
+    "re": "needed now|while electricity is cheap",
+    "n": 0
+   },
+   {
+    "f": "tests/card_browser.mjs",
+    "re": "hot water needed now: 2\\.5 kWh",
+    "lo": 439,
+    "hi": 439
+   }
+  ]
+ },
+ {
+  "u": "tests/card_browser.mjs#93fd91c68f",
+  "quote": "Playwright 1.49's emulateMedia",
+  "why": "\"Playwright 1.49's emulateMedia\": the lane's pinned playwright is 1.66.1 (tests/pwlane/package.json).",
+  "a": [
+   {
+    "f": "tests/pwlane/package.json",
+    "re": "\"playwright\": \"1\\.66\\.1\""
+   }
+  ]
+ },
+ {
+  "u": "tests/card_browser.mjs#aada22da70",
+  "quote": "through every view (the tile and each dialog page)",
+  "why": "\"through every view (the tile and each dialog page)\": ORDER_VIEWS has no health page (card_browser.mjs:4348-4355) although the dialog has one.",
+  "a": [
+   {
+    "f": "tests/card_browser.mjs",
+    "re": "page: \"(plan|setup|savings|advisor)\"",
+    "lo": 4348,
+    "hi": 4355
+   },
+   {
+    "f": "tests/card_browser.mjs",
+    "re": "page: \"health\"",
+    "lo": 4348,
+    "hi": 4355,
+    "n": 0
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "this\\.page === \"health\"\\) return \"health\""
+   }
+  ]
+ },
+ {
+  "u": "tests/card_browser.mjs#43fca7e802",
+  "quote": "Every view the card draws",
+  "why": "\"Every view the card draws ... and each dialog page\": ORDER_VIEWS omits the health dialog page.",
+  "a": [
+   {
+    "f": "tests/card_browser.mjs",
+    "re": "const ORDER_VIEWS = \\[",
+    "lo": 4348,
+    "hi": 4348
+   },
+   {
+    "f": "tests/card_browser.mjs",
+    "re": "page: \"health\"",
+    "lo": 4348,
+    "hi": 4355,
+    "n": 0
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "re": "this\\.page === \"health\"\\) return \"health\""
+   }
+  ]
+ },
+ {
+  "u": "tests/card_rig.mjs#8a5b780e09",
+  "quote": "for the Node card harnesses: tests/card.mjs, tests/setup_qa_render.mjs and tests/card_drift.mjs",
+  "why": "'for the Node card harnesses: tests/card.mjs, tests/setup_qa_render.mjs and tests/card_drift.mjs' / 'three importers', but tests/card_browser.mjs:54 also imports ./card_rig.mjs.",
+  "a": [
+   {
+    "f": "tests/card_browser.mjs",
+    "re": "from \"\\./card_rig\\.mjs\""
+   }
+  ]
+ },
+ {
+  "u": "tests/card_rig.mjs#7e07533fc3",
+  "quote": "minimal_response/no_attributes honored",
+  "why": "'minimal_response/no_attributes honored', but the stub reads only no_attributes (card_rig.mjs:237) and drives both the later-row truncation and empty attributes from it; minimal_response is never read.",
+  "a": [
+   {
+    "f": "tests/card_rig.mjs",
+    "re": "const lean = q\\.has\\(\"no_attributes\"\\)"
+   },
+   {
+    "f": "tests/card_rig.mjs",
+    "re": "q\\.has\\(\"minimal_response\"\\)",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/card_rig.mjs#df59b2602a",
+  "quote": "a multi-hour stable stretch overnight",
+  "why": "'The price only when it steps, roughly hourly' - the price is pushed every second phase with steps of 4..11 min (about 15 min); and 'a multi-hour stable stretch overnight' - temperatures pause five hours in every six, round the clock (card_rig.mjs:409,419,444).",
+  "a": [
+   {
+    "f": "tests/card_rig.mjs",
+    "re": "if \\(phase % 2 === 0\\)"
+   },
+   {
+    "f": "tests/card_rig.mjs",
+    "re": "t \\+= \\(4 \\+ \\(\\(phase \\* 7\\) % 8\\)\\) \\* 60000"
+   },
+   {
+    "f": "tests/card_rig.mjs",
+    "re": "\\(t % \\(6 \\* HOUR\\)\\) < 1 \\* HOUR"
+   }
+  ]
+ },
+ {
+  "u": "tests/card_rig.mjs#f1db4eb476",
+  "quote": "the temperatures record only during the first hour of every six",
+  "why": "'the temperatures record only during the first hour of every six', but the tank temperature is pushed every third phase regardless of `recording` (card_rig.mjs:415-417).",
+  "a": [
+   {
+    "f": "tests/card_rig.mjs",
+    "re": "if \\(phase % 3 === 0\\) \\{\\s*\\n\\s*entries\\[HISTORY_IDS\\.tank\\]\\.push"
+   },
+   {
+    "f": "tests/card_rig.mjs",
+    "re": "const recording = \\(t % \\(6 \\* HOUR\\)\\) < 1 \\* HOUR"
+   }
+  ]
+ },
+ {
+  "u": "tests/card_rig.mjs#7b32ee61d3",
+  "quote": "The attributes below are the ones a real install publishes",
+  "why": "'The attributes below are the ones a real install publishes', but the fixture's options list includes \"unknown\", which HEAT_PUMP_ACTION_STATES (const.py:1888) does not.",
+  "a": [
+   {
+    "f": "tests/card_rig.mjs",
+    "re": "\"system_identification\", \"unknown\"\\]"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/const.py",
+    "re": "\"system_identification\",\\s*\\n\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/card_rig.mjs#8a88d64afb",
+  "quote": "gated on this same union",
+  "why": "'env_drift.py runs inherited_claims_error against the CARD claim file too, gated on this same union' - claims_hygiene_verdict gates per file on claim_kinds (card only when the card JS moved), and card_drift.mjs:808 itself passes justifiesCardClaim, not the union.",
+  "a": [
+   {
+    "f": "tests/env_drift.py",
+    "re": "elif kinds\\[claim_file\\]:"
+   },
+   {
+    "f": "tests/env_drift.py",
+    "re": "CARD_CLAIM_FILE: moves_card_claimable\\(changed\\)"
+   },
+   {
+    "f": "tests/card_drift.mjs",
+    "re": "claimsAreThisBranchs\\(git, refName, justifiesCardClaim\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/case_select.py#a9e949b40c",
+  "quote": "until the nightly re-records it",
+  "why": "'plan runs the script whole until the nightly re-records it' - no workflow runs case_select record or derive_closures --cases (derive_closures.sh says 'No workflow runs --cases').",
+  "a": [
+   {
+    "f": "tests/derive_closures.sh",
+    "re": "case_select\\.py record"
+   },
+   {
+    "f": ".github/workflows/nightly.yml",
+    "re": "case_select|--cases",
+    "n": 0
+   },
+   {
+    "f": ".github/workflows/tests.yml",
+    "re": "case_select\\.py record|--cases",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/case_select.py#b8c82edf96",
+  "quote": "a stale entry is the nightly's work",
+  "why": "'a stale entry is the nightly's work' - no workflow runs case_select stale or record.",
+  "a": [
+   {
+    "f": "tests/case_select.py",
+    "re": "todo\\.append\\(script\\)"
+   },
+   {
+    "f": ".github/workflows/nightly.yml",
+    "re": "case_select",
+    "n": 0
+   },
+   {
+    "f": ".github/workflows/tests.yml",
+    "re": "case_select\\.py stale",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/comment_ratchet.py#8f2a4aaeb7",
+  "quote": "(base sha or None, refusal lines, summary line)",
+  "why": "'(base sha or None, refusal lines, summary line)' - measure returns four values, adding the head unit map (comment_ratchet.py:222,227).",
+  "a": [
+   {
+    "f": "tests/comment_ratchet.py",
+    "re": "return base_ref, decide\\(old, new\\), summary, new"
+   },
+   {
+    "f": "tests/comment_ratchet.py",
+    "re": "closed; fetch the merge base\\)\"\\], \"\", \\{\\}"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#045a9b83c2",
+  "quote": "the one WARNING the dhw branch provokes",
+  "why": "\"the one WARNING the dhw branch provokes\": a run with a counting handler on the root logger recorded 1666 WARNING records from five modules; the sink hangs on the root logger and swallows all of them.",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "logging\\.getLogger\\(\\)\\.addHandler\\(sink\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/coverage_ratchet.py#446480ae28",
+  "quote": "Three numbers, all recorded in",
+  "why": "'Three numbers, all recorded in coverage_budgets.json' - five recorded numbers are required: package floor, ceiling, config-flow floor, module floor and pragmas (coverage_ratchet.py:253-256).",
+  "a": [
+   {
+    "f": "tests/coverage_ratchet.py",
+    "re": "for key in \\(\"package_percent_floor\", \"package_percent_ceiling\",\\s*\\n\\s*\"config_flow_percent_floor\", \"module_percent_floor\"\\)\\]"
+   },
+   {
+    "f": "tests/coverage_ratchet.py",
+    "re": "cap_problem\\(where, budgets, \"pragmas\", integer=True\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/coverage_ratchet.py#f0dc26d162",
+  "quote": "The pattern is coverage.py's own default",
+  "why": "\"The pattern is coverage.py's own default\": coverage==7.18.0's default takes an optional colon and any spacing; PRAGMA (tests/coverage_ratchet.py:83) needs the colon and at most one space, so three spellings coverage.py excludes are not counted (pragma_pattern.py).",
+  "a": [
+   {
+    "f": "tests/coverage_ratchet.py",
+    "re": "PRAGMA = re\\.compile\\(r\"#\\\\s\\*pragma:\\\\s\\*no\\\\s\\?cover\""
+   }
+  ]
+ },
+ {
+  "u": "tests/coverage_ratchet.py#d5e61a6967",
+  "quote": "the recorded-number barrier every ratchet shares",
+  "why": "'the recorded-number barrier every ratchet shares' - tests/ci_ratchet.py and tests/class_ratchet.py do not call cap_problem (ci_ratchet has its own _finite_number).",
+  "a": [
+   {
+    "f": "tests/ci_ratchet.py",
+    "re": "def _finite_number"
+   },
+   {
+    "f": "tests/ci_ratchet.py",
+    "re": "cap_problem",
+    "n": 0
+   },
+   {
+    "f": "tests/class_ratchet.py",
+    "re": "cap_problem",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/coverage_ratchet.py#c06ed46745",
+  "quote": "So every ratchet calls this on load",
+  "why": "'So every ratchet calls this on load' - tests/ci_ratchet.py and tests/class_ratchet.py never call it.",
+  "a": [
+   {
+    "f": "tests/ci_ratchet.py",
+    "re": "cap_problem",
+    "n": 0
+   },
+   {
+    "f": "tests/class_ratchet.py",
+    "re": "cap_problem",
+    "n": 0
+   },
+   {
+    "f": "tests/class_ratchet.py",
+    "re": "rec = entry\\[\"count\"\\]"
+   }
+  ]
+ },
+ {
+  "u": "tests/coverage_ratchet.py#000ee8b2db",
+  "quote": "the barrier every ratchet shares",
+  "why": "'cap_problem ... the barrier every ratchet shares' - tests/ci_ratchet.py and tests/class_ratchet.py do not use it.",
+  "a": [
+   {
+    "f": "tests/ci_ratchet.py",
+    "re": "cap_problem",
+    "n": 0
+   },
+   {
+    "f": "tests/class_ratchet.py",
+    "re": "cap_problem",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/ci_ratchet.py#4b2a20a013",
+  "quote": "stdlib only besides the archscore import",
+  "why": "\"stdlib only besides the archscore import\" is contradicted: ci_ratchet.py also imports the repo modules gh_read (line 699) and unread (line 846) from tools/audit/seat.",
+  "a": [
+   {
+    "f": "tests/ci_ratchet.py",
+    "re": "import gh_read"
+   },
+   {
+    "f": "tests/ci_ratchet.py",
+    "re": "import unread as l3"
+   }
+  ]
+ },
+ {
+  "u": "tests/ci_ratchet.py#d433a11a8a",
+  "quote": "This lane's input is two API calls: the artifacts list",
+  "why": "\"This lane's input is two API calls: the artifacts list ... and up to 45 artifact zips\" - fetch_window loops over three WINDOW_LANES and makes one list call per lane (lines 289-295).",
+  "a": [
+   {
+    "f": "tests/ci_ratchet.py",
+    "re": "for lane in WINDOW_LANES:"
+   },
+   {
+    "f": "tests/ci_ratchet.py",
+    "re": "WINDOW_LANES = \\(\"fast\", \\*LANES\\)"
+   },
+   {
+    "f": "tests/ci_ratchet.py",
+    "re": "LANES = \\(\"closures\", \"coverage\"\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/ci_ratchet.py#2df1059104",
+  "quote": "Every arm goes through this, so a mutant that crashes REDDENS its own named check",
+  "why": "\"Every arm goes through this, so a mutant that crashes REDDENS its own named check\" - safe catches only SystemExit (line 961), and arms such as run_minutes(tests_run) and compare call directly, so a crash aborts the self-test.",
+  "a": [
+   {
+    "f": "tests/ci_ratchet.py",
+    "re": "def safe\\(fn\\):[\\s\\S]{0,900}?except SystemExit as exc:"
+   },
+   {
+    "f": "tests/ci_ratchet.py",
+    "re": "run_minutes\\(tests_run\\) == 50\\.0\\)"
+   },
+   {
+    "f": "tests/ci_ratchet.py",
+    "re": "l_cp, g_cp = compare\\("
+   }
+  ]
+ },
+ {
+  "u": "tests/ci_ratchet.py#7794e8e4bd",
+  "quote": "300 more seconds of work on the same hosts, in the newest 9 of 16 runs",
+  "why": "\"300 more seconds of work on the same hosts, in the newest 9 of 16 runs\" - the grown runs are i in range(1, 10), and probed(i) is created at t0 + i*7200, so they are the oldest 9.",
+  "a": [
+   {
+    "f": "tests/ci_ratchet.py",
+    "re": "probed\\(i, 1911 \\+ 300, P\\) for i in range\\(1, 10\\)"
+   },
+   {
+    "f": "tests/ci_ratchet.py",
+    "re": "timestamp\\(\\) \\+ i \\* 7200"
+   }
+  ]
+ },
+ {
+  "u": "tests/cycle_lane.py#dcc9691526",
+  "quote": "one pause per L-BFGS-B restart and one per start after the first of each multi-start",
+  "why": "real_yields floor is not \"one pause per L-BFGS-B restart and one per start after the first of each multi-start\": starts counts only callers named _multi_start_minimize and none calls _lbfgsb_run (it is called from _Descents.run, optimizer.py:1559), so starts stays 0 and the floor is restarts minus multi-starts (a run read starts=0, msm=10, restarts=43).",
+  "a": [
+   {
+    "f": "tests/cycle_lane.py",
+    "re": "co_name == \"_multi_start_minimize\""
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/optimizer.py",
+    "re": "_lbfgsb_run\\(",
+    "n": 0,
+    "lo": 1630,
+    "hi": 1697
+   },
+   {
+    "f": "tests/cycle_lane.py",
+    "re": "_C\\[\"restarts\"\\] - x0 \\+ _C\\[\"starts\"\\] - s0"
+   }
+  ]
+ },
+ {
+  "u": "tests/cycle_lane.py#070d0a06fe",
+  "quote": "and the function-local `import time` site",
+  "why": "\"and the function-local `import time` site\" - optimizer.py has no function-local import of time; all three sleeps use the module-level _time_mod.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/optimizer.py",
+    "re": "^\\s+(import time|from time )",
+    "n": 0
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/optimizer.py",
+    "re": "_time_mod\\.sleep\\(",
+    "n": 3
+   }
+  ]
+ },
+ {
+  "u": "tests/cycle_lane.py#48afae5890",
+  "quote": "A multi-start's own starts",
+  "why": "\"A multi-start's own starts\" - the counter requires the caller to be named _multi_start_minimize, which never calls _lbfgsb_run (starts run from _Descents.run, optimizer.py:1559), so no start is ever counted.",
+  "a": [
+   {
+    "f": "tests/cycle_lane.py",
+    "re": "co_name == \"_multi_start_minimize\""
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/optimizer.py",
+    "re": "res = _lbfgsb_run\\(self\\.objective"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/optimizer.py",
+    "re": "_lbfgsb_run\\(",
+    "n": 0,
+    "lo": 1630,
+    "hi": 1697
+   }
+  ]
+ },
+ {
+  "u": "tests/delivery_status.py#89b3bc899f",
+  "quote": "Both are read whole: a row in either satisfies `record`, and this must agree with it",
+  "why": "\"Both are read whole: a row in either satisfies `record`, and this must agree with it\" - record reads only the plan's \"Delivery status\" section (policy_lint.mjs recordRegion), while read_texts reads the whole plan.",
+  "a": [
+   {
+    "f": "tools/policy/policy_lint.mjs",
+    "re": "inside = h2\\[1\\] === RECORD_SECTION"
+   },
+   {
+    "f": "tests/delivery_status.py",
+    "re": "texts\\.append\\(path\\.read_text\\(\\)\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/delivery_status.py#4dd0efa4dd",
+  "quote": "`merges` carries, per entry",
+  "why": "\"`merges` carries, per entry, ... `merged_at`\" - collect builds number, title, merge_sha, commits_after and record_class only; no merged_at exists.",
+  "a": [
+   {
+    "f": "tests/delivery_status.py",
+    "re": "merged_at",
+    "n": 0
+   },
+   {
+    "f": "tests/delivery_status.py",
+    "re": "\"record_class\": bool\\(commit\\.get\\(\"record_class\"\\)\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/delivery_status.py#5e853989e0",
+  "quote": "a ledger that could not be built must not read as a ledger with nothing in it",
+  "why": "\"a ledger that could not be built must not read as a ledger with nothing in it\" - git log runs without check, so a failing git yields EMPTY and exit 0 (run in the non-git baseline tree: \"DELIVERY STATUS EMPTY\", rc 0).",
+  "a": [
+   {
+    "f": "tests/delivery_status.py",
+    "re": "capture_output=True, text=True\\)\\.stdout\\s+commits = parse_log\\(log\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/delivery_status.py#7d1e3173e6",
+  "quote": "The `delivery-status-publish` lane passes `--emit`",
+  "why": "\"The `delivery-status-publish` lane passes `--emit`\" and \"`delivery-status` is not a required context\" lane - no workflow runs delivery_status.py; only stamp.py invokes it.",
+  "a": [
+   {
+    "f": ".github/workflows/governance.yml",
+    "re": "^  delivery-status(-publish)?:",
+    "n": 0
+   },
+   {
+    "f": ".github/workflows/nightly.yml",
+    "re": "delivery_status\\.py",
+    "n": 0
+   },
+   {
+    "f": "tools/release/stamp.py",
+    "re": "DISPOSITION_GATE_SCRIPT = \"tests/delivery_status\\.py\""
+   }
+  ]
+ },
+ {
+  "u": "tests/deployment_shape.py#f3739026c9",
+  "quote": "reach every production file",
+  "why": "Contradicted: \"Every other script ... imports the integration as heatpump_optimizer.*\" (features.py imports custom_components.heatpump_optimizer.coordinator); \"_worker_env branches on that sibling directory\" (it adds both parents unconditionally, coordinator.py:1300); \"Only three closures ... reach every production file\" (class_ratchet.py too); \"tests/arch_score.py ... have none\" (its closure holds package modules).",
+  "a": [
+   {
+    "f": "tests/features.py",
+    "re": "import custom_components\\.heatpump_optimizer\\.coordinator as"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/coordinator.py",
+    "re": "extra = \\[str\\(here\\.parent\\), str\\(here\\.parent\\.parent\\)\\]"
+   },
+   {
+    "f": "tests/entities.py",
+    "re": "\"tests/class_ratchet\\.py\", \"tests/entities\\.py\"\\]"
+   }
+  ]
+ },
+ {
+  "u": "tests/deployment_shape.py#4c82efa874",
+  "quote": "the only package file it covers",
+  "why": "\"INERT means no test reads it, and `quality_scale.yaml` -- the only package file it covers\" - closure.is_inert returns False for quality_scale.yaml (it left INERT when entities.py began reading it; closure.py:1870 NEVER_WIDENED), so INERT covers no package file.",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "^INERT = \\(\\s+\\\"LICENSE\\\""
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "custom_components/heatpump_optimizer/quality_scale\\.yaml",
+    "n": 1
+   },
+   {
+    "f": "tests/doc_claims.py",
+    "re": "QUALITY_SCALE = \\(PKG / \"quality_scale\\.yaml\"\\)\\.read_text\\(\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#4c2fbd4996",
+  "quote": "[--out-dir DIR]",
+  "why": "\"records ... every compile/exec of a file\" is contradicted: the hook does `pass` for compile/exec (tests/closure.py:1466-1467); also \"lane-plan ... [--out-dir DIR]\" shows it optional but it is required=True (tests/closure.py:5694).",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "elif event in \\(\"compile\", \"exec\"\\):\\n\\s+pass",
+    "lo": 1466,
+    "hi": 1467
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "lp\\.add_argument\\(\"--out-dir\", required=True\\)",
+    "lo": 5694,
+    "hi": 5694
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#20b38aab5a",
+  "quote": "which strace on main will grow with dom_stub.mjs next run",
+  "why": "\"which strace on main will grow with dom_stub.mjs next run\" is stale: the committed card.mjs closure already lists tests/dom_stub.mjs (tests/closures.json).",
+  "a": [
+   {
+    "f": "tests/closures.json",
+    "re": "\"tests/dom_stub\\.mjs\""
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "\"card_browser\\.mjs\", \"nightly_ha\\.py\"",
+    "lo": 161,
+    "hi": 161
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#d0db22742b",
+  "quote": "Each has its own CI job, which is never scoped and runs on every pull request",
+  "why": "\"Each has its own CI job, which is never scoped and runs on every pull request\" is contradicted: coverage measures the closure.py select plan and is skipped on coverage_skip (.github/workflows/tests.yml:869-880), and coverage-ratchet skips when coverage is skipped.",
+  "a": [
+   {
+    "f": ".github/workflows/tests.yml",
+    "re": "needs\\.closure-scope\\.outputs\\.coverage_skip != 'skip'",
+    "lo": 869,
+    "hi": 885
+   },
+   {
+    "f": ".github/workflows/tests.yml",
+    "re": "needs\\.coverage\\.result != 'skipped'"
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#45f4d0076a",
+  "quote": "which is never scoped",
+  "why": "\"--check and --self-test run in governance's instrument-self-tests, which is never scoped\" is contradicted: that step runs only if steps.scope.outputs.throwaway-git-helper is true and the job is conditional (.github/workflows/governance.yml).",
+  "a": [
+   {
+    "f": ".github/workflows/governance.yml",
+    "re": "if: steps\\.scope\\.outputs\\.throwaway-git-helper == 'true'"
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#b12e3586ba",
+  "quote": "the nightly's `case_select.py underscoped` read",
+  "why": "\"Only `case_select.plan` reads it\" and \"the nightly's `case_select.py underscoped` read\" are contradicted: tools/ci/nightly_gate.py:347 also reads tests/case_closures.json, and no workflow runs `underscoped`.",
+  "a": [
+   {
+    "f": "tools/ci/nightly_gate.py",
+    "re": "read_json\\(root / \"tests/case_closures\\.json\"\\)"
+   },
+   {
+    "f": ".github/workflows/nightly.yml",
+    "re": "underscoped",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#9f54d6b3cf",
+  "quote": "No gate script reads it",
+  "why": "\"No gate script reads it\" is contradicted: tests/entities.py reads the committed record (tests/closures.json lists it for entities.py; INERT_EXCEPT names it, tests/closure.py:1159).",
+  "a": [
+   {
+    "f": "tests/entities.py",
+    "re": "\\(_mut\\.ROOT / _SV_REL\\)\\.is_file\\(\\)"
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "\"tests/mutation_survivors\\.json\",",
+    "lo": 1159,
+    "hi": 1159
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#822c403441",
+  "quote": "nothing in this gate opens it",
+  "why": "\"nothing in this gate opens it\" is contradicted: tests/closures.json records .github/CODEOWNERS under inert_reads for tests/entities.py.",
+  "a": [
+   {
+    "f": "tests/closures.json",
+    "re": "\"inert_reads\""
+   },
+   {
+    "f": "tests/closures.json",
+    "re": "\"\\.github/CODEOWNERS\""
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#c27a652564",
+  "quote": "`recorded_table` is the one reader",
+  "why": "\"`recorded_table` is the one reader\" is contradicted: recorded_table_at reads the same files through git ls-tree/show (tests/closure.py:2080-2096) and tools/ci/shards.py uses it.",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "def recorded_table_at",
+    "lo": 2080,
+    "hi": 2080
+   },
+   {
+    "f": "tools/ci/shards.py",
+    "re": "recorded_table_at\\(ref, ROOT\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#13b90552a7",
+  "quote": "File `tests.yml` ALONE, not the whole directory",
+  "why": "\"File `tests.yml` ALONE, not the whole directory\" is contradicted: GATE_FILES also lists ci.yml, gate-sweep.yml and nightly.yml (tests/closure.py:509,512,521).",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "\"\\.github/workflows/(ci|gate-sweep|nightly)\\.yml\",",
+    "lo": 505,
+    "hi": 522,
+    "n": 3
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#656e922b41",
+  "quote": "PR 0 lands it as an inert `workflow_dispatch` stub",
+  "why": "\"PR 0 lands it as an inert `workflow_dispatch` stub\" is stale: ci.yml is the live umbrella triggered on pull_request (.github/workflows/ci.yml:31).",
+  "a": [
+   {
+    "f": ".github/workflows/ci.yml",
+    "re": "^on:\\n  pull_request:"
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "\"\\.github/workflows/ci\\.yml\",",
+    "lo": 509,
+    "hi": 509
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#545bb2eb89",
+  "quote": "preflight.sh is the exception",
+  "why": "\"preflight.sh is the exception\" to the tools/audit/ prefix and \"policy_lint.mjs\" under `.claude/workflows/` are stale: the excepted file is tools/pr/preflight.sh (tests/closure.py:600) and policy_lint.mjs is in tools/policy/ (:925).",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "\"tools/pr/preflight\\.sh\",",
+    "lo": 600,
+    "hi": 600
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "\"tools/policy/policy_lint\\.mjs\",",
+    "lo": 925,
+    "hi": 925
+   },
+   {
+    "absent_path": "tools/audit/preflight.sh"
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#70f7b23e57",
+  "quote": "a reader doc like the four above",
+  "why": "\"a reader doc like the four above\" is a wrong count: the block above lists five reader docs, dashboard-card, ecl110, heat-curve, how-it-works and setup (tests/closure.py:788-792).",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "^\\s+\"docs/[a-z0-9-]+\\.md\",",
+    "lo": 788,
+    "hi": 792,
+    "n": 5
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#50fedfbdbc",
+  "quote": "the page's images are only stat()ed by that arm",
+  "why": "\"the page's images are only stat()ed by that arm ... so they stay under the docs/ prefix\" is contradicted: the page's PNGs are excepted from docs/ right below (tests/closure.py:814-823).",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "\"docs/img/setup/01-first-screen\\.png\",",
+    "lo": 820,
+    "hi": 820
+   },
+   {
+    "f": "docs/index.html",
+    "re": "src=\"img/setup/01-first-screen\\.png\""
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#106fc98ce1",
+  "quote": "The `.json` artifact is under the `.claude/` prefix",
+  "why": "\"The `.json` artifact is under the `.claude/` prefix\" is contradicted: cfr_exclusions.json is dev/governance/config/cfr_exclusions.json (tests/closure.py:989).",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "\"dev/governance/config/cfr_exclusions\\.json\",",
+    "lo": 989,
+    "hi": 989
+   },
+   {
+    "absent_path": ".claude/workflows/cfr_exclusions.json"
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#2fe3d08b77",
+  "quote": "carry-201 commands this one",
+  "why": "\"carry-201 commands this one\" is stale: dev/programme/carries/ holds no carry-201.json (only carry-3529 and carry-3885).",
+  "a": [
+   {
+    "absent_path": "dev/programme/carries/carry-201.json"
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "\"dev/audit/rounds/round5/D11/seat-b/corpus_churn\\.py\",",
+    "lo": 1016,
+    "hi": 1016
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#ab20785e58",
+  "quote": "tests/harness_headers.py imports repo_root.py",
+  "why": "\"tests/harness_headers.py imports repo_root.py\" and \"_is_header_corpus (five)\" are contradicted: harness_headers reads it with read_text (tests/harness_headers.py:426-427) and the predicate requires six or four parts (tests/closure.py:1196,1201).",
+  "a": [
+   {
+    "f": "tests/harness_headers.py",
+    "re": "helper = ROOT / \"tools\" / \"audit\" / \"repo_root\\.py\""
+   },
+   {
+    "f": "tests/harness_headers.py",
+    "re": "^import repo_root|from repo_root import",
+    "n": 0
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "len\\(parts\\) == 6",
+    "lo": 1196,
+    "hi": 1196
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#1bde777cda",
+  "quote": "dev/audit/rounds/round4/D11/governance_cost.py",
+  "why": "\"dev/audit/rounds/round4/D11/governance_cost.py\" does not exist: entities.py loads tools/audit/round4/D11/governance_cost.py (tests/entities.py:38040).",
+  "a": [
+   {
+    "absent_path": "dev/audit/rounds/round4/D11/governance_cost.py"
+   },
+   {
+    "f": "tests/entities.py",
+    "re": "Path\\(\"tools/audit/round4/D11/governance_cost\\.py\"\\)"
+   }
+  ],
+  "known": "D5-s8-03"
+ },
+ {
+  "u": "tests/closure.py#415fec0699",
+  "quote": "The merge fast path (`tools/audit/merge_fastpath.py`) must know which INERT files such a script actually opened",
+  "why": "\"The merge fast path (`tools/audit/merge_fastpath.py`) must know which INERT files such a script actually opened\": merge_fastpath.py never reads inert_reads (its ask-step is retired; it only classifies files for merge_train.py).",
+  "a": [
+   {
+    "f": "tools/audit/merge_fastpath.py",
+    "re": "inert_reads",
+    "n": 0
+   },
+   {
+    "f": "tools/audit/merge_fastpath.py",
+    "re": "def\\ file_class\\("
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#42bec0bf4b",
+  "quote": "``_apply_house_heat_loss_scale``",
+  "why": "\"a test file defining its own `_apply_house_heat_loss_scale` is exactly as bad\": no production symbol has that name (the method is _apply_house_scale, thermal_learning.py:822, and methods are not top-level), so production_names never lists it.",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "for\\ node\\ in\\ tree\\.body:",
+    "lo": 2428,
+    "hi": 2445
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/thermal_learning.py",
+    "re": "def _apply_house_heat_loss_scale",
+    "n": 0
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/thermal_learning.py",
+    "re": "^    def _apply_house_scale\\("
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#ea74737bcd",
+  "quote": "The merge fast path then believes a script reads a file that cannot change",
+  "why": "\"The merge fast path then believes a script reads a file that cannot change\": merge_fastpath.py does not read inert_reads at all.",
+  "a": [
+   {
+    "f": "tools/audit/merge_fastpath.py",
+    "re": "inert_reads",
+    "n": 0
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "for\\ table_key\\ in\\ \\(\"closures\",\\ \"inert_reads\"\\)",
+    "lo": 2577,
+    "hi": 2583
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#aa94bf36b6",
+  "quote": "The INERT reads the merge fast path trusts",
+  "why": "\"The INERT reads the merge fast path trusts\": merge_fastpath.py does not read inert_reads.",
+  "a": [
+   {
+    "f": "tools/audit/merge_fastpath.py",
+    "re": "inert_reads",
+    "n": 0
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "for\\ name\\ in\\ rec\\.get\\(\"inert_reads\",\\ \\(\\)\\)",
+    "lo": 2622,
+    "hi": 2627
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#8a57afc266",
+  "quote": "Quiet is true only where that check PASSED",
+  "why": "\"Quiet is true only where that check PASSED\" and \"any other failure (INERT READS, PHANTOM...) is not the bot's to repair\": a missing check.txt is also quiet (lines is None, closure.py:2959) and INERT READS is a failure this function repairs (2950).",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "if\\ lines\\ is\\ None\\ or\\ _CHECK_OK_LINE\\ in\\ lines:",
+    "lo": 2959,
+    "hi": 2960
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "_INERT_READS_HEAD\\ not\\ in\\ said",
+    "lo": 2950,
+    "hi": 2950
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#b7768245ad",
+  "quote": "Past this line UNDER-SCOPED was printed",
+  "why": "\"Past this line UNDER-SCOPED was printed\": the guard above also lets an INERT READS UNDER-APPROXIMATED output with no UNDER-SCOPED through (tests/closure.py:2950).",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "if\\ \"UNDER\\-SCOPED\"\\ not\\ in\\ said\\ and\\ _INERT_READS_HEAD\\ not\\ in\\ said:",
+    "lo": 2950,
+    "hi": 2950
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#7d05964a16",
+  "quote": "the arm that prevents the merge fast path from treating a read INERT file as unread",
+  "why": "\"the arm that prevents the merge fast path from treating a read INERT file as unread\": merge_fastpath.py does not read inert_reads.",
+  "a": [
+   {
+    "f": "tools/audit/merge_fastpath.py",
+    "re": "inert_reads",
+    "n": 0
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "\"inert_reads\":\\ \\{grower:\\ \\[\"LICENSE\"\\]\\},",
+    "lo": 4675,
+    "hi": 4675
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#ff5182514b",
+  "quote": "a stub planner that derives its roster the way the real one does: from the tree",
+  "why": "\"a stub planner that derives its roster the way the real one does: from the tree\": the stub prints a hard-coded tests/q1.py, q2.py, q3.py into scripts.txt (tests/closure.py:5141-5142).",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "printf 'tests/q1\\.py",
+    "lo": 5141,
+    "hi": 5141
+   },
+   {
+    "f": "tests/closure.py",
+    "re": ">\\ \\\\\"\\$6/scripts\\.txt\\\\\"",
+    "lo": 5142,
+    "hi": 5142
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#2c44012650",
+  "quote": "Two branches re-record the same script, both inside the band",
+  "why": "\"Two branches re-record the same script, both inside the band\": branch b records 450.0 against 200.0, outside the 2x band, and is pinned as outside-band (tests/closure.py:5368-5371).",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "record\\(td,\\ \"rb\",\\ 450\\.0",
+    "lo": 5368,
+    "hi": 5368
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "\"outside\\-band\"\\)",
+    "lo": 5368,
+    "hi": 5368
+   }
+  ]
+ },
+ {
+  "u": "tests/closure.py#ccb6e02aec",
+  "quote": "so the table is in its layout and check() reaches the phantom test rather than refusing the order",
+  "why": "\"so the table is in its layout and check() reaches the phantom test rather than refusing the order\": check() runs the phantom test (line 2584) before layout_errors (2704), so order could never stop it reaching it.",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "if\\ phantoms:",
+    "lo": 2584,
+    "hi": 2584
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "layout\\ =\\ layout_errors\\(table,\\ CLOSURES\\.read_text\\(\\)\\)",
+    "lo": 2704,
+    "hi": 2704
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#131a1c1f0d",
+  "quote": "It breaks the duplicate guard, the token probe",
+  "why": "\"It breaks the duplicate guard, the token probe, ... grammar\" lists five mutations but self_check runs six (the nest no-op too, config_flow_steps.py:6641, \"all six mutations\"); \"29-page OPTIONS flow\" is 31 pages and the walk \"user -> user_sensors\" skips the price_tibber page config_flow.py async_step_user opens.",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "all six mutations caught"
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "real_nest = _nightly\\.nest_user_sensors_input"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "return await self\\.async_step_price_tibber\\(\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#5c2acbfd28",
+  "quote": "at the defaults the forms themselves pre-fill",
+  "why": "\"at the defaults the forms themselves pre-fill\" is contradicted: DHW_SCREEN_ANSWERS gives set-point 52.0 (config_flow_steps.py:212) where DEFAULT_DHW_SETPOINT is 55.0, and ZONES_ANSWERS 4.0/3.0/0.1 differ from defaults 3.0/8.0/0.5.",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "CONF_DHW_SETPOINT: 52\\.0",
+    "lo": 210,
+    "hi": 222
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/const.py",
+    "re": "^DEFAULT_DHW_SETPOINT: Final = 55\\.0"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#3f6aafd985",
+  "quote": "Valid answers for the 29 options pages",
+  "why": "\"Valid answers for the 29 options pages\" and \"One dict per page\": the registry holds 31 pages (_OPTION_PAGES) and several, such as rooms, have no dict here.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "_P\\(\"setup_check\""
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "_P\\(\"rooms\""
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "_P\\(\"factory_reset\""
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#c5d3bb7671",
+  "quote": "three lines above",
+  "why": "\"the module import of grid_fee sitting three lines above the .dhw_schedule one\": grid_fee is imported at config_flow.py:358, some forty lines above from .dhw_schedule at config_flow.py:400.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "^    grid_fee,",
+    "lo": 358,
+    "hi": 358
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "^from \\.dhw_schedule import \\(",
+    "lo": 400,
+    "hi": 400
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#8375934c95",
+  "quote": "the 25 options-flow steps. Each row is one of HeatPumpOptimizerOptionsFlow's step methods",
+  "why": "\"the 25 options-flow steps. Each row is one of HeatPumpOptimizerOptionsFlow's step methods\": the class has no async_step_advanced for the opt_advanced row, and it has far more than 25 step methods (rooms, factory_reset, the menu_* steps).",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "\"opt_advanced\",",
+    "lo": 639,
+    "hi": 665
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "def async_step_advanced\\b",
+    "n": 0
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "async def async_step_factory_reset"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#3ea3a2338f",
+  "quote": "Second-screen submit opened the continue-or-finish menu",
+  "why": "\"Second-screen submit opened the continue-or-finish menu\": since the price page split, the menu opens on the third screen's submit (user, then price_tibber/price_sensor, then user_sensors).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "return await self\\.async_step_price_tibber\\(\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "return await self\\.async_step_finish_setup\\(\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#e0d1dc2de5",
+  "quote": "user: the credential screen. Token verdicts through the real validate",
+  "why": "\"user: the credential screen. Token verdicts through the real validate\": the user page takes no token (name, price source, weather only); the verdicts are shown by price_tibber.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "def _user_credentials_fields\\(\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "error = None if user_input is None else await tibber_token_error"
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "shows\\(result, \"price_tibber\"\\)",
+    "lo": 741,
+    "hi": 760
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#5dfae24bfc",
+  "quote": "finish-setup-now after the second screen",
+  "why": "\"finish-setup-now after the second screen\": the menu now follows the third screen (user, price page, user_sensors).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "return await self\\.async_step_price_tibber\\(\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "return await self\\.async_step_finish_setup\\(\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#228529222e",
+  "quote": "Every page is submitted through the handler that really runs",
+  "why": "\"Every page is submitted through the handler that really runs\": the registry page setup_check has no async_step_setup_check call anywhere in this driver, so it is never submitted.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "_P\\(\"setup_check\""
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "async_step_setup_check\\(",
+    "n": 0
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "submit\\([a-z_0-9]+, \"setup_check\"",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#1adc452158",
+  "quote": "Both seams -- the user step and the options entities page -- now read the entity",
+  "why": "\"Both seams -- the user step and the options entities page -- now read the entity\": async_step_user only dispatches; the read is in async_step_price_sensor (config_flow.py price_entity_error).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "if _reads_price_entity\\(user_input\\):\\s*\\n\\s*return await self\\.async_step_price_sensor\\(\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "error = None if user_input is None else price_entity_error\\("
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#306d9e3699",
+  "quote": "six top pages",
+  "why": "\"six top pages\": options_walk shows and submits ten pages (setup_overview, comfort, hot_water, hot_water_tank, hot_water_pumps, building, tuning, grid, grid_fees, away).",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "async_step_hot_water_tank\\(None\\)",
+    "lo": 2392,
+    "hi": 2392
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "async_step_hot_water_pumps\\(None\\)",
+    "lo": 2394,
+    "hi": 2394
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "async_step_grid_fees\\(None\\)",
+    "lo": 2432,
+    "hi": 2432
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#3074cf3bf6",
+  "quote": "grid: the fee and tariff page",
+  "why": "\"grid: the fee and tariff page\": the fees are a separate page, grid_fees (config_flow.py _F(\"grid_fees\", CONF_GRID_FEE_MODE ...)), submitted separately below.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "_F\\(\"grid_fees\", CONF_GRID_FEE_MODE"
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "submit\\(flow, \"grid_fees\", GRID_FEES_ANSWERS\\)",
+    "lo": 2433,
+    "hi": 2433
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#5382e4ae3f",
+  "quote": "(_omit_unstored_defaults)",
+  "why": "\"(_omit_unstored_defaults)\": the window row is _Computed, so it is not in _ABSENT_FALLBACKS and _omit_unstored_defaults keeps it; _omit_unstored_computed is what drops it.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "_F\\(\"grid\", CONF_PEAK_TARIFF_WINDOW, _Computed\\("
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "if isinstance\\(row\\.default, \\(_Rule, _Computed\\)\\):\\s*\\n\\s*return _STORED"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#ba7b4d4997",
+  "quote": "Six pages in",
+  "why": "\"Six pages in\": by this point ten pages were submitted and the check requires nine saves (updated == 9).",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "len\\(hass\\.config_entries\\.updated\\) == 9",
+    "lo": 2489,
+    "hi": 2489
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "async_step_hot_water_tank\\(None\\)",
+    "lo": 2392,
+    "hi": 2392
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#ac38082a02",
+  "quote": "The seven advanced pages",
+  "why": "\"The seven advanced pages\": the function drives eight pages (entities, building, thermal_model, thermal_model_zones, building_preset, solar_pv, learning, heat_curve), and no \"advanced\" menu exists.",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "async_step_thermal_model_zones\\(None\\)",
+    "lo": 3374,
+    "hi": 3374
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "def async_step_advanced\\b",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#2a61ede2c5",
+  "quote": "is dead code (#542)",
+  "why": "\"the arm on learning is dead code (#542)\": there is no per-page arm on learning any more; one _field_marker serves every page and learning has no _STORED row.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "_F\\(\"learning[a-z_]*\", [A-Z0-9_]+, _STORED",
+    "n": 0
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "def _field_marker\\("
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#f86eb769dd",
+  "quote": "every other check in this file drives the empty one",
+  "why": "\"every other check in this file drives the empty one\": entity_clear_survives_the_flow_manager seeds stored values and renders the stored arm (config_flow_steps.py:3873).",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "flow, entry, _ = fresh_options\\(pre_options=seed\\)",
+    "lo": 3873,
+    "hi": 3873
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "schema\\(_nested_drop\\(_untouched_post\\(schema\\), key\\)\\)",
+    "lo": 3932,
+    "hi": 3932
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#b489fedab3",
+  "quote": "the one post a browser never sends is the only one ever tested",
+  "why": "\"every other check in this file skips\" the submit path and \"the one post a browser never sends is the only one ever tested\": other checks now pass posts through data_schema (config_flow_steps.py:5302, 7657, 7763).",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "shown\\[\"data_schema\"\\]\\(_untouched_post\\(shown\\[\"data_schema\"\\]\\)\\)",
+    "lo": 5302,
+    "hi": 5302
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "shown\\[\"data_schema\"\\]\\(_nightly\\.option_resubmit\\(step, current\\)\\)",
+    "lo": 7763,
+    "hi": 7763
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#1d0b8a58a1",
+  "quote": "the path every other check takes: no schema call at all",
+  "why": "\"the path every other check takes: no schema call at all\": other checks do call data_schema on the post before the step (config_flow_steps.py:5302, 7657, 7763).",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "shown\\[\"data_schema\"\\]\\(_untouched_post\\(shown\\[\"data_schema\"\\]\\)\\)",
+    "lo": 5302,
+    "hi": 5302
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "shown\\[\"data_schema\"\\]\\(_nightly\\.option_resubmit\\(step, current\\)\\)",
+    "lo": 7763,
+    "hi": 7763
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#ea4ecaac95",
+  "quote": "Every per-page validation error",
+  "why": "\"Every per-page validation error\": the function probes only comfort, hot_water, thermal_model and the grid pages; flow_target_needs_two_zone and other building errors are not in it.",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "flow_target_needs_two_zone|too_many_rooms|combi_needs_store",
+    "lo": 4235,
+    "hi": 4462,
+    "n": 0
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "\"flow_target_needs_two_zone\""
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#26e7387c47",
+  "quote": "the comfort band, one rule at a time",
+  "why": "\"the comfort band, one rule at a time\": only one rule, min_above_target, is probed here.",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "max_below_target|night_above_day|day_window_empty|night_below_limit",
+    "lo": 4239,
+    "hi": 4266,
+    "n": 0
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "\"min_above_target\"",
+    "lo": 4256,
+    "hi": 4256
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#df124d1df2",
+  "quote": "it is not written at all (_omit_unstored_defaults)",
+  "why": "\"it is not written at all (_omit_unstored_defaults)\": the window row is _Computed, excluded from _ABSENT_FALLBACKS, so _omit_unstored_defaults keeps it; _omit_unstored_computed drops it.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "_F\\(\"grid\", CONF_PEAK_TARIFF_WINDOW, _Computed\\("
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "if isinstance\\(row\\.default, \\(_Rule, _Computed\\)\\):\\s*\\n\\s*return _STORED"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#c37f9c4af7",
+  "quote": "empty-group guard",
+  "why": "\"One branch here is NOT covered: _page_schema's empty-group guard\": _page_schema has no empty-group guard in this tree; it was removed.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "if not bucket",
+    "lo": 2118,
+    "hi": 2150,
+    "n": 0
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "def _page_schema\\("
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#f17885ba97",
+  "quote": "reads as undefaulted there",
+  "why": "\"schema_default reads marker.default; a suggested value ... reads as undefaulted there\": schema_default falls back to description[\"suggested_value\"] (config_flow_steps.py:5450 onwards).",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "def schema_default\\(result, key\\):"
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "suggested_value",
+    "lo": 5450,
+    "hi": 5475
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#bd136f91e6",
+  "quote": "two arms differ only in whether a default is attached",
+  "why": "\"two arms differ only in whether a default is attached\" and \"Every walk above starts from an entry with no options\": the stored arm attaches a suggested_value, never a default (config_flow.py:968), and walks above seed options (tests/config_flow_steps.py:5395).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "return vol\\.Optional\\(key, description=None if shown is None else \\{\"suggested_value\": shown\\}\\)"
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "flow,\\ entry,\\ hass\\ =\\ fresh_options\\(stored\\)",
+    "lo": 5395,
+    "hi": 5395
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#28d23a54fc",
+  "quote": "Every page re-rendered over stored values",
+  "why": "\"Every page re-rendered over stored values\": the loop iterates only the six pages of SEEDED_ENTITIES (tests/config_flow_steps.py:5482).",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "for page, fields in SEEDED_ENTITIES\\.items\\(\\):"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#ae8b421408",
+  "quote": "Every list below is DERIVED",
+  "why": "\"Every list below is DERIVED\": WIDE_PAGES below is a hand-written page list (tests/config_flow_steps.py:6050).",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "WIDE_PAGES = \\(\\s+\"building\",",
+    "lo": 6050,
+    "hi": 6052
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#943e693025",
+  "quote": "without it eight of the building page's fields never render",
+  "why": "\"without it eight of the building page's fields never render\": the wood toggle alone reveals 14 fields and the hybrid toggle 7, more with the room-source kinds.",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "const\\.CONF_HYBRID_SOURCE_ENABLED: True,",
+    "lo": 5669,
+    "hi": 5681
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "_F\\(\"building\", CONF_VALVE_OUTLET_TEMP_ENTITY, _STORED[^\\n]*when=wood_furnace_on, group=\"wood\"\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#471e4525c6",
+  "quote": "the two checks after the loop hold it to being transient",
+  "why": "\"the two checks after the loop hold it to being transient\": the transient checks run before the page loop (tests/config_flow_steps.py:5813-5831; loop at 5836).",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "\"the non-registry controls are transient: none is an option key anywhere\"",
+    "lo": 5813,
+    "hi": 5831
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "for page in pages:",
+    "lo": 5836,
+    "hi": 5836
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#ef6049a31a",
+  "quote": "three surfaces, one secret",
+  "why": "\"three surfaces, one secret\": only two surfaces render the token; the check asserts the options page omits it (tests/config_flow_steps.py:6996).",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "not _token_marker\\(schema_fingerprint\\(options\\.get\\(\"data_schema\"\\)\\)\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#122c7f732d",
+  "quote": "diagnostics.py echoes the stored entry verbatim",
+  "why": "\"diagnostics.py echoes the stored entry verbatim\": it redacts the token, name, location and away entities (diagnostics.py:116, 180).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/diagnostics.py",
+    "re": "TO_REDACT = \\{CONF_TIBBER_TOKEN, CONF_NAME"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/diagnostics.py",
+    "re": "async_redact_data\\(_without_private_ids\\(payload\\), TO_REDACT\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#af00050688",
+  "quote": "Submit every options page untouched",
+  "why": "\"Submit every options page untouched\": setup_overview is skipped (tests/config_flow_steps.py:7631).",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "if page\\.step == \"setup_overview\":\\s+continue"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#75b6aa9706",
+  "quote": "With the switch off the wizard is the merge base's, page for page: nothing new renders",
+  "why": "\"With the switch off the wizard is the merge base's, page for page: nothing new renders\": the quick-setup path opens device_prefill whatever the switch says (config_flow.py:3083-3085).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "if user_input is None and not self\\._quick_path:\\s+self\\._quick_path = True\\s+return await self\\.async_step_device_prefill\\(\\)"
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "shows\\(opened, \"device_prefill\"\\),"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#5201b53850",
+  "quote": "A hass holding the G7b fixture device, its states, and one entry",
+  "why": "\"A hass holding the G7b fixture device, its states, and one entry\": an entry is added only when options is given, and the default call holds none (tests/config_flow_steps.py:8574, 9008).",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "if options is not None:\\s+hass\\.config_entries\\.entries\\.append",
+    "lo": 8558,
+    "hi": 8577
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "_post1_hass\\(\\)\\.config_entries\\.async_entries\\(const\\.DOMAIN\\) == \\[\\]"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#aeb63fdbe2",
+  "quote": "The fix is a page on the options top menu",
+  "why": "\"The fix is a page on the options top menu\": quick_setup is listed under System overview & setup (config_flow.py:1508) and the test asserts it is not on the top menu.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "_P\\(\"quick_setup\", \"Quick setup\", _OVERVIEW\\)"
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "\"quick_setup\" not in top\\.get\\(\"menu_options\", \\{\\}\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#ce7a468d9a",
+  "quote": "an untouched submit re-derives the entry",
+  "why": "\"an untouched submit re-derives the entry\": reanswer returns None before derive is ever called (quick_setup.py:270-272), so nothing is re-derived.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/quick_setup.py",
+    "re": "return None\\s+changed = changed_answers\\(answers, current\\)\\s+derived = derive\\(answers, current\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#0bff2f401e",
+  "quote": "its own page on the first menu",
+  "why": "\"its own page on the first menu\": modbus_prefill is registered under menu_overview_setup, a submenu, not the first (init) menu (config_flow.py:1509).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "_P\\(\"modbus_prefill\", \"Pre-fill from a heat pump device\", _OVERVIEW\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "\"menu_overview_setup\", \"menu_comfort_hot_water\""
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#407e734d5a",
+  "quote": "its navigation being always finish_setup",
+  "why": "\"its navigation being always finish_setup\": after the device page the wizard goes to quick_setup when _quick_path is set, else finish_setup (config_flow.py _after_device_page).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "self\\.async_step_quick_setup\\(\\) if self\\._quick_path else self\\.async_step_finish_setup\\(\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#5ce88e6bc4",
+  "quote": "an unchanged submit stores nothing of the pre-fill",
+  "why": "\"an unchanged submit stores nothing of the pre-fill\": only values equal to a default are dropped, so the suggested entity ids and the 50.0 set-point (default 55.0) would be stored; the check below submits an empty post, not an unchanged one.",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "empty = await submit\\(flow, \"device_prefill\", \\{\\}\\)",
+    "lo": 9116,
+    "hi": 9121
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/const.py",
+    "re": "DEFAULT_DHW_SETPOINT: Final = 55\\.0"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "_omit_unstored_defaults\\(\\n\\s+_omit_unstored_computed\\(saved, self\\._data"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#2a07cba5b7",
+  "quote": "The preview renders six suggested fields plus the after-save choice",
+  "why": "\"The preview renders six suggested fields plus the after-save choice\": the wizard preview is _prefill_fields without _options_schema and this file checks it has no after-save choice (config_flow_steps.py:9080).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "self, \"device_prefill\", vol\\.Schema\\(_prefill_fields\\(keys, saved, self\\._data\\)\\)"
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "const\\.CONF_AFTER_SAVE not in rendered_keys\\(preview\\)",
+    "lo": 9077,
+    "hi": 9082
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#0d02103b24",
+  "quote": "the options twin, which ships the nine texts",
+  "why": "\"the options twin, which ships the nine texts\": the walk covers the universe of hot_water, plant and _NAMED fields, which is 16 fields.",
+  "a": [
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "set\\(modbus_prefill\\._hot_water\\(\\{\\}\\)\\)\\n\\s+\\| set\\(modbus_prefill\\._plant",
+    "lo": 9748,
+    "hi": 9752
+   },
+   {
+    "f": "tests/config_flow_steps.py",
+    "re": "k for k in universe if not \\(options_step\\.get\\(\"data\"\\)",
+    "lo": 9806,
+    "hi": 9808
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#6a3323efff",
+  "quote": "finishing quick setup lands on the menu that offers it again",
+  "why": "\"finishing quick setup lands on the menu that offers it again\": finish_setup drops the quick_setup entry once the building structure is answered (config_flow.py async_step_finish_setup).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "qs = \\{\\} if CONF_BUILDING_STRUCTURE in self\\._data else"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#690681f149",
+  "quote": "every validating options page runs ``_page``'s one sequence",
+  "why": "\"every validating options page runs _page's one sequence\": async_step_modbus_prefill is an options page with its own validation (_prefill_errors) and never calls _page.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "errors = _prefill_errors\\(saved, current\\) or comfort_band\\.combi_store_errors\\(\"modbus_prefill\""
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "_P\\(\"modbus_prefill\""
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#ff8e8c43e5",
+  "quote": "The page writes that default before ``_page`` lifts any section",
+  "why": "\"The page writes that default before _page lifts any section\": _page flattens first, calling _store_emptied(_flatten_section_input(user_input), ...), which writes the emptied default into the already lifted dict.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "flat = _store_emptied\\(_flatten_section_input\\(user_input\\), step_id"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "emptied = \\{row\\.key: row\\.default\\.emptied for row in shown"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#626ed0fd80",
+  "quote": "The data-only set is derived from the forms, never carried: a new options row",
+  "why": "\"The data-only set is derived from the forms, never carried: a new options row ... moves that key to options\": DATA_ONLY is a literal frozenset in entry_config.py:629; only the test derives a set to compare with it.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/entry_config.py",
+    "re": "DATA_ONLY: frozenset\\[str\\] = frozenset\\(\\{\\n\\s+\"name\",\\n\\s+const\\.CONF_PRICE_SOURCE"
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#7b2f487c8c",
+  "quote": "presets.grade passes the stored configuration as the answers",
+  "why": "\"presets.grade passes the stored configuration as the answers\": presets.py has no grade function; the callers are house_grade and setup_floors.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/presets.py",
+    "re": "^def house_grade\\("
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/presets.py",
+    "re": "^def grade\\(",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/config_flow_steps.py#55a80b0d98",
+  "quote": "persists decline & clears offer placeholder",
+  "why": "\"persists decline & clears offer placeholder\": the options step only saves the declined flags; it clears no placeholder or offer issue (that is done in repairs.py).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/scenario_offer.py",
+    "re": "if was_enabled and not now_enabled:\\n\\s+await async_mark_declined\\(flow\\.hass\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/scenario_offer.py",
+    "re": "clear_issue",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/debug_collect.py#8fb6e21ad1",
+  "quote": "the domain declares predicted_cost not nullable",
+  "why": "'the domain declares predicted_cost not nullable': predicted_cost takes _N, which is Domain(\"real\", null=True) (store_schema.py:143, 207).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/store_schema.py",
+    "re": "_N = Domain\\(\"real\"\\), Domain\\(\"real\", 0\\.0\\), Domain\\(\"real\", null=True\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/store_schema.py",
+    "re": "\"predicted_cost\", \"actual_cost\",",
+    "lo": 200,
+    "hi": 212
+   }
+  ]
+ },
+ {
+  "u": "tests/debug_collect.py#a1968bd82c",
+  "quote": "refuses to write",
+  "why": "'seal refuses to write a dropped value in it': seal searches only Credential values (credential-named keys), not a dropped name or coordinate (replay_doc.py:849-865).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/replay_doc.py",
+    "re": "if isinstance\\(s, Credential\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/replay_doc.py",
+    "re": "class Credential\\(str\\):"
+   }
+  ]
+ },
+ {
+  "u": "tests/debug_collect.py#f33ff3aa5a",
+  "quote": "3-tuple monkeypatch compatibility",
+  "why": "'3-tuple monkeypatch compatibility': the monkeypatched _price_series returns four arrays and _forecast_arrays unpacks four (coordinator.py:4956).",
+  "a": [
+   {
+    "f": "tests/debug_collect.py",
+    "re": "_ifc_np\\.ones\\(n\\), _ifc_np\\.ones\\(n, dtype=bool\\), _ifc_np\\.zeros\\(n\\), _ifc_np\\.array\\(\\[\\]\\)",
+    "lo": 3399,
+    "hi": 3399
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/coordinator.py",
+    "re": "prices, price_known, price_sigma, grid_fee = priced"
+   }
+  ]
+ },
+ {
+  "u": "tests/debug_collect.py#46f04e6803",
+  "quote": "returns (status, rows, meta, horizon, raised)",
+  "why": "'returns (status, rows, meta, horizon, raised)': the fifth value is c._solve_failures, a failure count, not anything raised.",
+  "a": [
+   {
+    "f": "tests/debug_collect.py",
+    "re": "return status, list\\(col\\.issued_forecasts\\), c\\._forecast_meta\\(\\), seen\\[0\\], c\\._solve_failures",
+    "lo": 3479,
+    "hi": 3479
+   }
+  ]
+ },
+ {
+  "u": "tests/doc_claims.py#930c97aaab",
+  "quote": "for nine claim shapes",
+  "why": "\"for nine claim shapes\": main() runs dozens of further arms (initial setup, duty switch, ... late delta, surfaces) from tests/doc_claims.py:6202.",
+  "a": [
+   {
+    "f": "tests/doc_claims.py",
+    "re": "check_late_delta_claims\\(\\)",
+    "lo": 6202,
+    "hi": 6262
+   },
+   {
+    "f": "tests/doc_claims.py",
+    "re": "check_initial_setup_menu\\(\\)",
+    "lo": 6202,
+    "hi": 6262
+   }
+  ],
+  "known": "D5-s8-04"
+ },
+ {
+  "u": "tests/doc_claims.py#05f70c6ec5",
+  "quote": "CONF_ECL110_*_TOPIC, \"\", str)",
+  "why": "\"_F(\\\"heat_curve\\\", CONF_ECL110_*_TOPIC, \\\"\\\", str)\": the rows pass _Suggested(\"\", \"\") as default (config_flow.py:1880-1882), not \"\".",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/config_flow.py",
+    "re": "CONF_ECL110_\\w+_TOPIC, _Suggested\\(\"\", \"\"\\), str",
+    "n": 3
+   }
+  ]
+ },
+ {
+  "u": "tests/doc_claims.py#80ddfd8112",
+  "quote": "{self._attr_translation_key}",
+  "why": "\"object_id = f\\\"<prefix>_{self._attr_translation_key}\\\"\": the base rule is f\"heat_pump_optimizer_{lead}{translation_key}\" with a local (entity.py:431).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/entity.py",
+    "re": "object_id\\ =\\ f\"heat_pump_optimizer_\\{lead\\}\\{translation_key\\}\""
+   }
+  ]
+ },
+ {
+  "u": "tests/doc_claims.py#b9342cac4e",
+  "quote": "The six DHW entities gated on has_hot_water() alone (no separate probe)",
+  "why": "\"The six DHW entities gated on has_hot_water() alone (no separate probe)\": the DHW Boost and Block DHW switches use the same mixin with no probe slot, so at least eight are (switch.py:225,247).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/switch.py",
+    "re": "^class (BoostDhwSwitch|BlockDhwSwitch)\\(DHWEntityMixin, TimedDutySwitch\\)",
+    "n": 2
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/switch.py",
+    "re": "_dhw_probe_slot",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/doc_claims.py#f7c84a8208",
+  "quote": "What the arms above cannot see. Each of them",
+  "why": "\"What the arms above cannot see. Each of them ... check_service_fields reads\": check_service_fields is defined and run below this comment (tests/doc_claims.py:2345).",
+  "a": [
+   {
+    "f": "tests/doc_claims.py",
+    "re": "^def check_service_fields\\(",
+    "lo": 2345,
+    "hi": 2345
+   }
+  ]
+ },
+ {
+  "u": "tests/doc_claims.py#95106c589a",
+  "quote": "This predicate is the one entities.py's #939 derived figures use",
+  "why": "\"This predicate is the one entities.py's #939 derived figures use\": entities.py's _arch_toplevel skips `if TYPE_CHECKING:` blocks (tests/entities.py:1242-1243); this one descends into every if.",
+  "a": [
+   {
+    "f": "tests/entities.py",
+    "re": "node\\.test\\.id\\ ==\\ \"TYPE_CHECKING\""
+   },
+   {
+    "f": "tests/doc_claims.py",
+    "re": "TYPE_CHECKING",
+    "lo": 1318,
+    "hi": 1340,
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/doc_claims.py#7f37180097",
+  "quote": "the helper the F8.3 arm above uses",
+  "why": "\"the helper the F8.3 arm above uses\": registered_service_fields and the F8.3 arms are below (tests/doc_claims.py:2302).",
+  "a": [
+   {
+    "f": "tests/doc_claims.py",
+    "re": "^def registered_service_fields\\(",
+    "lo": 2302,
+    "hi": 2302
+   }
+  ]
+ },
+ {
+  "u": "tests/doc_claims.py#dca99610a7",
+  "quote": "planted in both documents that state it",
+  "why": "\"planted in both documents that state it\": four documents state an options-page count (README.md:885, architecture.md:124 too); only configuration.md and setup.md use the replaced phrase.",
+  "a": [
+   {
+    "f": "README.md",
+    "re": "menu of 31 pages"
+   },
+   {
+    "f": "docs/architecture.md",
+    "re": "31 option pages"
+   },
+   {
+    "f": "tests/doc_claims.py",
+    "re": "named == \\[\"configuration\\.md\", \"setup\\.md\"\\]",
+    "lo": 1568,
+    "hi": 1568
+   }
+  ]
+ },
+ {
+  "u": "tests/doc_claims.py#6fcaae9592",
+  "quote": "README.md is the one document stating the editable-page and named-field shapes",
+  "why": "\"README.md is the one document stating the editable-page and named-field shapes\": no shape reads an editable-page count; _PROSE_COUNT_SHAPES has none (tests/doc_claims.py:1249-1289).",
+  "a": [
+   {
+    "f": "tests/doc_claims.py",
+    "re": "editable",
+    "lo": 1249,
+    "hi": 1289,
+    "n": 0
+   },
+   {
+    "f": "tests/doc_claims.py",
+    "re": "\"a\\ named\\ service's\\ field\\ count\"",
+    "lo": 1271,
+    "hi": 1271
+   }
+  ]
+ },
+ {
+  "u": "tests/doc_claims.py#70b44d7724",
+  "quote": "through the next rule's key",
+  "why": "\"through the next rule's key\": the lookahead stops before the next key and does not include it (tests/doc_claims.py:1606).",
+  "a": [
+   {
+    "f": "tests/doc_claims.py",
+    "re": "\\(\\.\\*\\?\\)\\(\\?=\\^\\ \\ \\[a\\-z\\-\\]\\+:\\|\\\\Z\\)",
+    "lo": 1606,
+    "hi": 1606
+   }
+  ]
+ },
+ {
+  "u": "tests/doc_claims.py#49bb5c876a",
+  "quote": "Hold all three censuses",
+  "why": "\"Hold all three censuses\": it holds four (bare_entry_annotations, untyped_entry_params, untyped_coordinators, exception_raise_census).",
+  "a": [
+   {
+    "f": "tests/doc_claims.py",
+    "re": "hits\\ =\\ bare_entry_annotations\\(",
+    "lo": 1916,
+    "hi": 1916
+   },
+   {
+    "f": "tests/doc_claims.py",
+    "re": "untyped_entry_params\\(_ue_bad\\)",
+    "lo": 1939,
+    "hi": 1939
+   },
+   {
+    "f": "tests/doc_claims.py",
+    "re": "seen,\\ untyped\\ =\\ untyped_coordinators\\(",
+    "lo": 1947,
+    "hi": 1947
+   },
+   {
+    "f": "tests/doc_claims.py",
+    "re": "exception_raise_census\\(_fixture\\(_RAISE_BAD\\)\\)",
+    "lo": 1954,
+    "hi": 1954
+   }
+  ]
+ },
+ {
+  "u": "tests/doc_claims.py#01d58bd629",
+  "quote": "the per-fold step a settled fold takes at a +10 K residual",
+  "why": "\"the per-fold step a settled fold takes at a +10 K residual\": the measured fold is observe(40.0, 40.0), a 0 K residual after settling at +10 K (tests/doc_claims.py:2202).",
+  "a": [
+   {
+    "f": "tests/doc_claims.py",
+    "re": "ewma\\.observe\\(40\\.0,\\ 40\\.0\\)",
+    "lo": 2202,
+    "hi": 2202
+   },
+   {
+    "f": "tests/doc_claims.py",
+    "re": "ewma\\.observe\\(50\\.0,\\ 40\\.0\\)",
+    "lo": 2200,
+    "hi": 2200
+   }
+  ]
+ },
+ {
+  "u": "tests/doc_claims.py#d085f370ef",
+  "quote": "The scanned corpus above (README.md and DOCS) plus every top-level docs/*.html, which GitHub Pages serves",
+  "why": "\"The scanned corpus above (README.md and DOCS) plus every top-level docs/*.html, which GitHub Pages serves\": CORPUS also holds the blueprints (line 96), and pages.yml stages only docs/index.html of the top-level html.",
+  "a": [
+   {
+    "f": "tests/doc_claims.py",
+    "re": "\\*\\*\\{\"blueprints/automation/\"\\ \\+\\ k",
+    "lo": 96,
+    "hi": 96
+   },
+   {
+    "f": ".github/workflows/pages.yml",
+    "re": "git\\ ls\\-files\\ \\-z\\ \\-\\-\\ docs/index\\.html\\ 'docs/site/\\*'\\ 'docs/\\*\\.png'\\ 'docs/\\*\\.svg'"
+   }
+  ]
+ },
+ {
+  "u": "tests/doc_claims.py#34068053f7",
+  "quote": "(dev/programme/designs/R10-ARCH-DOCS-FIRST.md, section 3)",
+  "why": "\"(dev/programme/designs/R10-ARCH-DOCS-FIRST.md, section 3)\": that directory and file are not in the tree.",
+  "a": [
+   {
+    "absent_path": "dev/programme/designs/R10-ARCH-DOCS-FIRST.md"
+   }
+  ],
+  "known": "D5-s8-04"
+ },
+ {
+  "u": "tests/doc_claims.py#b32560c883",
+  "quote": "the group's design note, dev/programme/designs/R10-USER-DOCS-FINAL.md",
+  "why": "\"the group's design note, dev/programme/designs/R10-USER-DOCS-FINAL.md\" is not in the tree; also \"never from a list kept here\" has one literal, \"compact\" (tests/doc_claims.py:4774).",
+  "a": [
+   {
+    "absent_path": "dev/programme/designs/R10-USER-DOCS-FINAL.md"
+   },
+   {
+    "f": "tests/doc_claims.py",
+    "re": "\\[\"compact\",\\ \\*dict\\.fromkeys\\("
+   }
+  ],
+  "known": "D5-s8-04"
+ },
+ {
+  "u": "tests/doc_claims.py#fe2334ed73",
+  "quote": "needs the buffer probe (or a combi tank's hot-water probe)",
+  "why": "\"needs the buffer probe (or a combi tank's hot-water probe)\": with only a hot-water probe a combi store reads no lower probe (tank_memory.py:127-128,137), so hp_tank_temp is None; the buffer probe is needed.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/tank_memory.py",
+    "re": "return\\ StoreProbes\\(single,\\ False,\\ \\(single,\\),\\ \\(single,\\),\\ \\(\"buffer\",\\)\\ if\\ read_lower\\ else\\ \\(single,\\)\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/tank_memory.py",
+    "re": "return\\ direct,\\ buffer\\ if\\ probes\\.read_lower\\ else\\ InputReading\\(buffer\\.key,\\ None\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/doc_claims.py#4bbb1c75d9",
+  "quote": "`hours:<field>`",
+  "why": "\"`hours:<field>`\": hours recurses on the rest as a full reference (hours:age:<slot>); a bare field has no kind and would fail (tests/doc_claims.py:5953).",
+  "a": [
+   {
+    "f": "tests/doc_claims.py",
+    "re": "return\\ mechanism_default_value\\(rest\\)\\ /\\ 60\\.0"
+   },
+   {
+    "f": "tests/doc_claims.py",
+    "re": "\"hours:age:indoor_temp_entity\""
+   }
+  ]
+ },
+ {
+  "u": "tests/features_cycle.py#7de4cef619",
+  "quote": "The first span is D1-s1-02",
+  "why": "\"The first span is D1-s1-02 ... The second is R9-P3\": the first span is Batch D (line 57) and D1-s1-02 is at line 384; also the exclusion list \"const, coordinator and __init__\" omits solve_pipeline, solve_record, fuse_advisor (features_freeze.py:143).",
+  "a": [
+   {
+    "f": "tests/features_cycle.py",
+    "re": "R\\.section\\(\"Batch\\ D:\\ what\\ the\\ coordinator\\ carries,\\ learns\\ and\\ settles\\ over\\ one\\ interval\"\\)"
+   },
+   {
+    "f": "tests/features_cycle.py",
+    "re": "R\\.section\\(\"D1\\-s1\\-02:\\ the\\ harness\\ runs\\ on_unload"
+   },
+   {
+    "f": "dev/audit/harnesses/features_freeze.py",
+    "re": "\"__init__\",\\ \"solve_pipeline\",\\ \"solve_record\",\\ \"fuse_advisor\""
+   }
+  ]
+ },
+ {
+  "u": "tests/features_cycle.py#add2986ddb",
+  "quote": "The update-failure hold (``_fail_update_held``) and the price latch both raise inside ``_async_read_inputs``",
+  "why": "\"The update-failure hold (``_fail_update_held``) and the price latch both raise inside ``_async_read_inputs``\": _fail_update_held is called from the except clause of _async_update_data (coordinator.py:3881), not inside _async_read_inputs.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/coordinator.py",
+    "re": "_fail_update_held\\(err\\)",
+    "lo": 3875,
+    "hi": 3881
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/coordinator.py",
+    "re": "_fail_update_held",
+    "lo": 3914,
+    "hi": 3926,
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/dst_checks.py#9eceb34845",
+  "quote": "every divisor-of-60 config",
+  "why": "\"a full day ... minute by minute\" (and \"every divisor-of-60 config\") is contradicted: the loop at tests/dst_checks.py:216 steps range(0, 26*60, 7), every seventh minute, and only windows (15, 30, 60) at line 205.",
+  "a": [
+   {
+    "f": "tests/dst_checks.py",
+    "re": "range\\(0, 26 \\* 60, 7\\)",
+    "lo": 216,
+    "hi": 216
+   },
+   {
+    "f": "tests/dst_checks.py",
+    "re": "for window in \\(15, 30, 60\\)",
+    "lo": 205,
+    "hi": 205
+   }
+  ]
+ },
+ {
+  "u": "tests/dst_checks.py#8b3dbdf12e",
+  "quote": "a backward clock step publishes negative weather staleness",
+  "why": "\"Every seam below subtracts two datetimes ... so an age spanning a transition is off\" and \"a backward clock step publishes negative weather staleness\" are contradicted: coordinator.py:4656-4657 and 5255 age through _utc_age_seconds (true UTC) and clamp with max(0.0, ...).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/coordinator.py",
+    "re": "stale_s = _utc_age_seconds\\(dt_util\\.now\\(\\), self\\._weather_stale_since\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/coordinator.py",
+    "re": "max\\(0\\.0, round\\(stale_s / 3600\\.0, 1\\)\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/coordinator.py",
+    "re": "max\\(0\\.0, _utc_age_seconds\\(dt_util\\.now\\(\\), self\\._last_optimization\\) / 60\\.0\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/dst_checks.py#49689d6aa3",
+  "quote": "across a fold the handover reads half its true age, and a 2 h-old plan is reborn as fresh",
+  "why": "\"across a fold the handover reads half its true age, and a 2 h-old plan is reborn as fresh\" is contradicted: __init__.py:163 subtracts dt_util.as_utc(now) - dt_util.as_utc(stamped_at), the true age.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/__init__.py",
+    "re": "span = dt_util\\.as_utc\\(dt_util\\.now\\(\\)\\) - dt_util\\.as_utc\\(stamped_at\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/dst_checks.py#7e3a5c717c",
+  "quote": "the same shared-ZoneInfo shape",
+  "why": "\"The plan-step walk in _async_drive_pumps derives the step index from now - timestamps[0] -- the same shared-ZoneInfo shape\" is contradicted: the walk is pump_schedule.space_pump_follows (pump_schedule.py:269), reached via circulation.async_drive_space, and uses utc_elapsed_seconds.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/pump_schedule.py",
+    "re": "since0_h = utc_elapsed_seconds\\(now, result\\.timestamps\\[0\\]\\) / 3600\\.0"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/coordinator.py",
+    "re": "await circulation\\.async_drive_space\\("
+   }
+  ]
+ },
+ {
+  "u": "tests/dst_checks.py#fb7c47d909",
+  "quote": "The fold reads a true-200-minute-old mode as 140 minutes",
+  "why": "\"The fold reads a true-200-minute-old mode as 140 minutes ... keeps suppressing\" is contradicted: coordinator.py:4362 ages _pump_mode_last_good_at with _utc_age_seconds (also 200 min is 3 h 20 min, not \"three and a half hours\").",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/coordinator.py",
+    "re": "_utc_age_seconds\\(_mode_now, self\\._pump_mode_last_good_at\\) / 60\\.0"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/const.py",
+    "re": "MODE_LAST_GOOD_MAX_AGE_MINUTES: Final = 180\\.0"
+   }
+  ]
+ },
+ {
+  "u": "tests/dst_checks.py#2691337fc2",
+  "quote": "across the fold a true-2 h defrost settles as one hour of duty",
+  "why": "\"across the fold a true-2 h defrost settles as one hour of duty\" (the shared-ZoneInfo subtraction) is contradicted: defrost.py:721-722 _elapsed subtracts dt_util.as_utc(now) - dt_util.as_utc(then).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/defrost.py",
+    "re": "dt_util\\.as_utc\\(now\\) - dt_util\\.as_utc\\(then\\)"
+   },
+   {
+    "f": "tests/dst_checks.py",
+    "re": "_fold_seconds == 7200\\.0"
+   }
+  ]
+ },
+ {
+  "u": "tests/dst_checks.py#14b40b6d2f",
+  "quote": "2.5 true days after the last heavy fall",
+  "why": "\"2.5 true days after the last heavy fall\" is contradicted: the fall is 2026-10-23 02:55 CEST and _hold_now 10-25 02:25 CET (dst_checks.py:1811-1813), 2 days 30 minutes true, as the check text at line 1815 says.",
+  "a": [
+   {
+    "f": "tests/dst_checks.py",
+    "re": "_c\\._last_heavy_snow = datetime\\(2026, 10, 23, 2, 55, tzinfo=STHLM\\)",
+    "lo": 1811,
+    "hi": 1811
+   },
+   {
+    "f": "tests/dst_checks.py",
+    "re": "_hold_now = datetime\\(2026, 10, 25, 2, 25, tzinfo=STHLM, fold=1\\)",
+    "lo": 1813,
+    "hi": 1813
+   }
+  ]
+ },
+ {
+  "u": "tests/dst_checks.py#9755ccad2b",
+  "quote": "tests/open_meteo.py execs open_meteo.py and const.py",
+  "why": "\"tests/open_meteo.py execs open_meteo.py and const.py\" is stale: tests/open_meteo.py:87 loads const, drift, replay_doc and open_meteo.",
+  "a": [
+   {
+    "f": "tests/open_meteo.py",
+    "re": "for name in \\(\\\"const\\\", \\\"drift\\\", \\\"replay_doc\\\", \\\"open_meteo\\\"\\)"
+   },
+   {
+    "f": "tests/dst_checks.py",
+    "re": "_loaded = \\(\\\"const\\\", \\\"drift\\\", \\\"replay_doc\\\", \\\"open_meteo\\\"\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/dst_checks.py#e9f01a976d",
+  "quote": "a 30-minute run",
+  "why": "\"a 30-minute run\" is contradicted: the switch is on since 02:30Z and the reading that the guard judges is at 03:10Z (dst_checks.py:2467-2468), a 40-minute run.",
+  "a": [
+   {
+    "f": "tests/dst_checks.py",
+    "re": "datetime\\(2026, 3, 29, 2, 30, tzinfo=_EC_UTC\\)",
+    "lo": 2466,
+    "hi": 2468
+   },
+   {
+    "f": "tests/dst_checks.py",
+    "re": "datetime\\(2026, 3, 29, 3, 10, tzinfo=_EC_UTC\\)",
+    "lo": 2466,
+    "hi": 2468
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/early_cutoff.py",
+    "re": "run = switch_age\\(switch, now\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#41ffa30954",
+  "quote": "a green one kills under any baseline",
+  "why": "\"a green one kills under any baseline\" is contradicted: killed() returns run.rc != 0 and ..., and LazyBaselines.killed returns False for rc == 0 (tests/mutation_table.py:4150), so a green run never kills.",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "return run\\.rc != 0 and failing_count\\(run\\) > failing_count\\(baseline\\)"
+   },
+   {
+    "f": "tests/mutation_table.py",
+    "re": "if run\\.rc == 0 or self\\.stop is not None:\\s+return False"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#86d9972de6",
+  "quote": "need the pair there",
+  "why": "\"--pin-killed and --drain both need the pair there [pull-request scope]\" is contradicted: main() refuses --drain unless --scope full (tests/mutation_table.py:4466), the scope that drops the pair.",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "if args\\.drain and \\(args\\.scope != \\\"full\\\" or args\\.pin_killed\\)"
+   },
+   {
+    "f": "tests/mutation_table.py",
+    "re": "return SCOPE_DEFERRED\\.get\\(scope, \\(\\)\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#d5f7fc575c",
+  "quote": "it holds one script's wall-clock seconds in the 3-worker pool",
+  "why": "\"it holds one script's wall-clock seconds in the 3-worker pool\" is contradicted: write_pool_seconds stores every script's seconds, and the saved measurement comes from the --make-plan job run with --jobs 4 (.github/workflows/nightly.yml:305).",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "for s, v in sorted\\(seconds\\.items\\(\\)\\)\\}"
+   },
+   {
+    "f": ".github/workflows/nightly.yml",
+    "re": "--jobs 4 --seed \\\"\\$\\{\\{ github\\.run_id \\}\\}\\\" --budget-minutes 200"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#f6b74e044b",
+  "quote": "The pool cost is what the 3-worker lane actually pays",
+  "why": "\"The pool cost is what the 3-worker lane actually pays\" is contradicted: the measurement the cache saves is the --make-plan job's, run with --jobs 4 (.github/workflows/nightly.yml:305).",
+  "a": [
+   {
+    "f": ".github/workflows/nightly.yml",
+    "re": "--jobs 4 --seed \\\"\\$\\{\\{ github\\.run_id \\}\\}\\\" --budget-minutes 200"
+   },
+   {
+    "f": ".github/workflows/nightly.yml",
+    "re": "cp \\\"\\$RUNNER_TEMP/drain-plan/pool_seconds\\.json\\\""
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#9cb45f2233",
+  "quote": "One script's seconds",
+  "why": "\"in the canonical layout closure.write_closures uses for the solo table\" and \"One script's seconds\" are stale: solo recordings are per-script files written by closure.write_recorded, and this payload holds all scripts.",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "def write_recorded\\(table: Path, entries: dict"
+   },
+   {
+    "f": "tests/mutation_table.py",
+    "re": "for s, v in sorted\\(seconds\\.items\\(\\)\\)\\}"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#826004efe6",
+  "quote": "a solo recording",
+  "why": "\"this lane bounds it by TIMEOUT_SCALE x a solo recording\" is contradicted: the bound is driver_timeout(args.timeout, seed_pool_seconds(recorded, prior pool)), the larger of solo and pool cost with a --timeout floor (tests/mutation_table.py:4823,4834).",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "own_s = seed_pool_seconds\\(recorded_seconds\\(\\), prior_pool\\)"
+   },
+   {
+    "f": "tests/mutation_table.py",
+    "re": "limit = driver_timeout\\(args\\.timeout, own_s\\.get\\(s, 0\\.0\\)\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/manual_plan.py#36af25d6a9",
+  "quote": "a coordinator restore",
+  "why": "'a coordinator restore' passes datetime objects: the restore goes through ManualOverride.from_dict, which hands parse_channel the stored ISO strings written by to_dict (manual_plan.py:_slots_to_payload isoformat; from_dict parse_channel(data.get(\"space_slots\"), ...)).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/manual_plan.py",
+    "re": "parse_channel\\(data\\.get\\(\"space_slots\"\\), expires_at\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/manual_plan.py",
+    "re": "\\[\\{\"start\": s\\.isoformat\\(\\), \"end\": e\\.isoformat\\(\\)\\}"
+   }
+  ]
+ },
+ {
+  "u": "tests/manual_plan.py#6915fdc270",
+  "quote": "The one place the Off mask is fitted to the horizon",
+  "why": "'The one place the Off mask is fitted to the horizon': optimizer._padded_mask also cuts and pads off_steps to n_steps (optimizer.py:791-805) and _build_space_power_caps uses it.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/optimizer.py",
+    "re": "off_mask = _padded_mask\\(off_steps, n_steps\\)"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/optimizer.py",
+    "re": "head = np\\.pad\\(head, \\(0, n_steps - head\\.size\\)\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/manual_plan.py#2990f73397",
+  "quote": "the test stub's clock is naive",
+  "why": "'the test stub's clock is naive': the stub's dt_util.now() returns an aware datetime (tests/hastub/homeassistant/util/dt.py:60 datetime.now(DEFAULT_TIME_ZONE); a frozen naive value gets tzinfo at :59).",
+  "a": [
+   {
+    "f": "tests/hastub/homeassistant/util/dt.py",
+    "re": "return datetime\\.now\\(DEFAULT_TIME_ZONE\\)"
+   },
+   {
+    "f": "tests/hastub/homeassistant/util/dt.py",
+    "re": "return _FROZEN\\.replace\\(tzinfo=DEFAULT_TIME_ZONE\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/manual_plan.py#b1c2f19473",
+  "quote": "Letting it raise would abort the whole integration's setup",
+  "why": "'Letting it raise would abort the whole integration's setup': _async_load_manual_plan is not awaited by setup; the coordinator spawns it as a tracked task (coordinator.py:2789-2800 for load in (...): self._spawn(load())), so a raise fails that task only.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/coordinator.py",
+    "re": "self\\._async_load_manual_plan,",
+    "lo": 2785,
+    "hi": 2800
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/coordinator.py",
+    "re": "self\\._spawn\\(load\\(\\)\\)",
+    "lo": 2795,
+    "hi": 2802
+   }
+  ]
+ },
+ {
+  "u": "tests/manual_plan.py#7fd1a96546",
+  "quote": "nothing was written here, so no consumer reads it",
+  "why": "'nothing was written here, so no consumer reads it': unload passes coordinator.effective_config to boost.persist_room_source, which reads it via room_source.configured(config) (__init__.py:445-446, boost.py:946); the stub's async_shutdown only skips the off restore.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/__init__.py",
+    "re": "persist_room_source\\(\\s+coordinator, coordinator\\.effective_config, throttle=False"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/boost.py",
+    "re": "if not room_source\\.configured\\(config\\):"
+   }
+  ]
+ },
+ {
+  "u": "tests/manual_plan.py#a677ab2334",
+  "quote": "the docs example is the blueprint's own trigger and condition",
+  "why": "'the docs example is the blueprint's own trigger and condition': the check compares only condition (doc_conditions == bp[\"condition\"]); the trigger is never compared.",
+  "a": [
+   {
+    "f": "tests/manual_plan.py",
+    "re": "doc_conditions == bp\\[\"condition\"\\]",
+    "lo": 2047,
+    "hi": 2051
+   },
+   {
+    "f": "tests/manual_plan.py",
+    "re": "bp\\[\"trigger\"\\]",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/replay.py#ab89461c40",
+  "quote": "the thread-local flags below",
+  "why": "'the thread-local flags below': the flags are a contextvars.ContextVar, not thread-local (tests/replay.py:4080 flags: ContextVar[dict]).",
+  "a": [
+   {
+    "f": "tests/replay.py",
+    "re": "flags: ContextVar\\[dict\\] = ContextVar\\(\"flags\", default=\\{\\}\\)"
+   },
+   {
+    "f": "tests/replay.py",
+    "re": "threading\\.local",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/replay.py#f6f26f39f0",
+  "quote": "(``_replay_step``)",
+  "why": "'a job shipped by name (_replay_step)': no _replay_step exists; the job shipped is thermal_learning.replay_step (coordinator.py:2626, thermal_learning.py:320).",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/thermal_learning.py",
+    "re": "^def replay_step\\("
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/coordinator.py",
+    "re": "def _replay_step\\b",
+    "n": 0
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/thermal_learning.py",
+    "re": "def _replay_step\\b",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/replay.py#9a58e2823a",
+  "quote": "True when every present doubled arm fired over budget",
+  "why": "'True when every present doubled arm fired over budget': an absent arm makes it False -- if kind not in hots: return False (tests/replay.py:4335-4336), so all three arms must be present.",
+  "a": [
+   {
+    "f": "tests/replay.py",
+    "re": "if kind not in hots:\\s+return False",
+    "lo": 4333,
+    "hi": 4337
+   }
+  ]
+ },
+ {
+  "u": "tests/rolling.py#42c79e8537",
+  "quote": "Every other test solves once",
+  "why": "'Every other test solves once': tests/replay.py drives the real coordinator through many cycles of recorded days, and tests/manual_plan.py runs repeated coordinator cycles.",
+  "a": [
+   {
+    "f": "tests/replay.py",
+    "re": "while t < end:"
+   },
+   {
+    "f": "tests/replay.py",
+    "re": "data = asyncio\\.run\\(coord\\._async_update_data\\(\\)\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/rolling.py#03885a16be",
+  "quote": "Nothing else tests the heat-loss learner against a house that really is different from its model",
+  "why": "'Nothing else tests the heat-loss learner against a house that really is different from its model ... every other suite hands the optimizer a model that is true by construction': tests/features_model.py:4192-4216 drives the coordinator's learner against a truth model with a different house_heat_loss_scale.",
+  "a": [
+   {
+    "f": "tests/features_model.py",
+    "re": "truth_model\\.params = replace\\(truth_model\\.params, house_heat_loss_scale=truth_scale\\)"
+   },
+   {
+    "f": "tests/features_model.py",
+    "re": "learners_of\\(c\\)\\.house_heat_loss_scale, key=lambda v: abs\\(v - truth_scale\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/rolling.py#390dd777d7",
+  "quote": "the cap itself, read from the module's documented limit",
+  "why": "'the cap itself, read from the module's documented limit': the test writes the literal 512 and reads nothing from accuracy.py (tests/rolling.py:566), which holds its own literal at :265.",
+  "a": [
+   {
+    "f": "tests/rolling.py",
+    "re": "<= 512,"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/accuracy.py",
+    "re": "del self\\.lead_pending\\[:-512\\]"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#a6b27ae3f7",
+  "quote": "Every run also drives one comment-only edit through every driver in play",
+  "why": "\"The budget carries two caps\" and \"committed nowhere\": a third committed cap max_unpinned_sites exists (tests/mutation_table.py:927, tests/mutation_budgets.json:42); also \"Every run also drives one comment-only edit through every driver in play\" is untrue for lazy drivers under --scope changed, whose null control runs only after a red mutant run (lazy_drivers, LazyBaselines.killed).",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "TOTAL_CAP = \"max_unpinned_sites\""
+   },
+   {
+    "f": "tests/mutation_budgets.json",
+    "re": "\"max_unpinned_sites\": \\d+"
+   },
+   {
+    "f": "tests/mutation_table.py",
+    "re": "if run\\.rc == 0 or self\\.stop is not None:"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#546f7da5ed",
+  "quote": "the three drivers that keep their own counter",
+  "why": "\"the three drivers that keep their own counter\": more than three recorded drivers count and print FAIL themselves (frontend.py:30, deployment_shape.py:107, edge.py:58, open_meteo.py:106, solar_alignment.py:48, typing_ruler.py:185, structure.py:5015).",
+  "a": [
+   {
+    "f": "tests/open_meteo.py",
+    "re": "FAILS \\+= 1"
+   },
+   {
+    "f": "tests/frontend.py",
+    "re": "FAILS \\+= 1"
+   },
+   {
+    "f": "tests/deployment_shape.py",
+    "re": "FAILS \\+= 1"
+   },
+   {
+    "f": "tests/solar_alignment.py",
+    "re": "FAILS \\+= 1"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#2dbe7f2cdb",
+  "quote": "assistant.py:228,234,240",
+  "why": "\"ast.Assert (22 total, 19 dark ... assistant.py:228,234,240 ... replay_doc.py:442)\": the package now has 28 asserts, assistant.py asserts sit at lines 237,240,243,246,252 and replay_doc.py at 445.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/replay_doc.py",
+    "re": "assert set\\(ATTRIBUTE_SHAPES\\) == ATTRIBUTE_KEYS"
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/assistant.py",
+    "re": "assert has_gate"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#677445791a",
+  "quote": "the completeness check refuses when the ledger disagrees with the inventory in either direction",
+  "why": "\"the completeness check refuses when the ledger disagrees with the inventory in either direction\": completeness_problems only refuses dispositions naming no site.",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "if \\(key, old\\) not in named:"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#8b7b2844aa",
+  "quote": "`rglob` sorts the files",
+  "why": "\"rglob sorts the files\": rglob does not sort; the order comes from the sorted() wrapped around it (tests/mutation_table.py:847).",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "files if files is not None else sorted\\(PRODUCTION\\.rglob\\(\"\\*\\.py\"\\)\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#0ba2eeb279",
+  "quote": "Three shapes",
+  "why": "\"Three shapes\": ledger_form_problems checks four, also refusing keys that are neither line keys nor FILE:SCOPE KIND DIGEST (tests/mutation_table.py:1515).",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "bad = \\[k for k in keys if not _LINE_KEY\\.match\\(k\\)"
+   },
+   {
+    "f": "tests/mutation_table.py",
+    "re": "if keys != sorted\\(keys\\):"
+   },
+   {
+    "f": "tests/mutation_table.py",
+    "re": "if \"unpinned_sites\" in budgets:"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#a5b2b942d6",
+  "quote": "{anchor: {\"old\", \"run\", \"head\"}}",
+  "why": "\"{anchor: {\\\"old\\\", \\\"run\\\", \\\"head\\\"}}\": record_survivors also writes a \"since\" key (tests/mutation_table.py:1635) and rows may carry an owner.",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "record\\[anchor\\] = \\{\"old\": old, \"run\": str\\(run\\), \"head\": head,\\n\\s+\"since\": since\\}"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#18c696d169",
+  "quote": "Only files whose bytes change are written",
+  "why": "\"Only files whose bytes change are written\": the caps file is rewritten unconditionally (tests/mutation_table.py:2328), and any file under the row directory not wanted is unlinked, not only departed rows.",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "^    BUDGETS\\.write_text\\(json\\.dumps\\(caps, indent=2\\) \\+ \"\\\\n\"\\)"
+   },
+   {
+    "f": "tests/mutation_table.py",
+    "re": "for p in d\\.rglob\\(\"\\*\"\\) if p\\.is_file\\(\\)\\}"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#340427fa34",
+  "quote": "The fix for every one is `--normalize`",
+  "why": "\"The fix for every one is `--normalize`\": an anchor recorded in both maps survives --normalize, which rewrites each map separately and dedupes nothing across them.",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "for m in LEDGER_MAPS:\\n\\s+fixed: dict\\[str, dict\\] = \\{\\}"
+   },
+   {
+    "f": "tests/mutation_table.py",
+    "re": "recorded under both"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#7b0d01c1f9",
+  "quote": "Every way the ledger and the deterministic inventory disagree. Two directions",
+  "why": "\"Every way the ledger and the deterministic inventory disagree. Two directions\": only stale dispositions (and an empty inventory) are refused; a site with no disposition is not checked here.",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "for key, entry in sorted\\(dispositions\\(budgets\\)\\.items\\(\\)\\):\\n\\s+old = entry\\.get\\(\"old\"\\)"
+   },
+   {
+    "f": "tests/mutation_table.py",
+    "re": "if \\(key, old\\) not in named:"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#ce5bed5d0a",
+  "quote": "This grader is a single standard-library file on purpose",
+  "why": "\"This grader is a single standard-library file on purpose\": it imports tests/closure.py, loads tools/audit/check_scopes.py and imports roster_lib.",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "import closure  # |^    import closure\\b"
+   },
+   {
+    "f": "tests/mutation_table.py",
+    "re": "\"check_scopes\", ROOT / \"tools/audit/check_scopes\\.py\"\\)"
+   },
+   {
+    "f": "tests/mutation_table.py",
+    "re": "^    import roster_lib"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#4fa198b270",
+  "quote": "(exit status, failed-check count, seconds, stdout, stderr)",
+  "why": "\"(exit status, failed-check count, seconds, stdout, stderr)\": the returned ScriptRun has a sixth field, timed_out.",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "timed_out: bool = False"
+   },
+   {
+    "f": "tests/mutation_table.py",
+    "re": "f\"\\{script\\}: timed out after \\{timeout\\}s\", True\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#5216fc258e",
+  "quote": "or a count that does not add up either way",
+  "why": "\"or a count that does not add up either way\": reach_problems refuses only recorded < started; extra records are accepted.",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "if p\\[\"recorded\"\\] < p\\[\"started\"\\]:"
+   },
+   {
+    "f": "tests/mutation_table.py",
+    "re": "p\\[\"recorded\"\\] > p\\[\"started\"\\]",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#f07a083263",
+  "quote": "`H` an executed line, `R` a source read, `F`",
+  "why": "\"`H` an executed line, `R` a source read, `F` ..., `U` ..., `C` a counted one\" as the records: the hook also writes an `S` record per process start, which collect() counts.",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "_emit\\(\"S\", str\\(os\\.getpid\\(\\)\\)\\)"
+   },
+   {
+    "f": "tests/mutation_table.py",
+    "re": "if tag == \"S\":"
+   }
+  ]
+ },
+ {
+  "u": "tests/mutation_table.py#3ccbcb4b91",
+  "quote": "900 s sits between the two drivers over it (features.py, entities.py) and the next shared one by `recorded_seconds` (boost_drift_replay.py)",
+  "why": "\"900 s sits between the two drivers over it (features.py, entities.py) and the next shared one by `recorded_seconds` (boost_drift_replay.py)\": recordings now put features_plan.py (1891 s) and features_model.py (1331 s) over 900 s, and boost_drift_replay.py at 341 s.",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "COSTLY_PIN_SECONDS = 900\\.0"
+   },
+   {
+    "f": "tests/closures_recorded/tests/features_plan.py.json",
+    "re": "\"seconds\": 1890\\.8"
+   },
+   {
+    "f": "tests/closures_recorded/tests/features_model.py.json",
+    "re": "\"seconds\": 1330\\.7"
+   },
+   {
+    "f": "tests/closures_recorded/tests/boost_drift_replay.py.json",
+    "re": "\"seconds\": 341\\.1"
+   }
+  ]
+ },
+ {
+  "u": "tests/replay.py#17c1cb47b5",
+  "quote": "WHAT IS SUBSTITUTED, and nothing else",
+  "why": "'WHAT IS SUBSTITUTED, and nothing else' lists worker, forecasts and Tibber price, but run_fixture also replaces coord._fetch_solar_forecast (tests/replay.py:3679-3684); also 'three more times' is skipped for install-away (:4464) and replay_reach also fires on tools/replay/install_replay.py (tests/closure.py:3931).",
+  "a": [
+   {
+    "f": "tests/replay.py",
+    "re": "coord\\._fetch_solar_forecast\\ =\\ no_solar_fetch"
+   },
+   {
+    "f": "tests/replay.py",
+    "re": "if\\ path\\.name\\ in\\ COST_ARMS_SKIPPED:"
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "reach\\.add\\(\"tools/replay/install_replay\\.py\"\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/replay.py#9256b1fd23",
+  "quote": "Used only when the real table is not importable",
+  "why": "'Used only when the real table is not importable' is wrong: controls() assigns table = UNITS_FALLBACK unconditionally (tests/replay.py:1520).",
+  "a": [
+   {
+    "f": "tests/replay.py",
+    "re": "table\\ =\\ UNITS_FALLBACK"
+   },
+   {
+    "f": "tests/replay.py",
+    "re": "return\\ UNITS_FALLBACK"
+   }
+  ]
+ },
+ {
+  "u": "tests/replay.py#3625d4f41e",
+  "quote": "Synthetic ``cpu_ratio`` is keyed by runner class, ``COST_CLASS_BUDGETS``",
+  "why": "'Synthetic ``cpu_ratio`` is keyed by runner class, ``COST_CLASS_BUDGETS``' is wrong: every synthetic class entry there is empty and cpu_ratio 2.7082 is flat in COST_BUDGETS (tests/replay.py:605, 646).",
+  "a": [
+   {
+    "f": "tests/replay.py",
+    "re": "\"synthetic\\-dhw\\-only\\.json\":\\ \\{c:\\ \\{\\}\\ for\\ c\\ in\\ COST_RUNNER_CLASSES\\},"
+   },
+   {
+    "f": "tests/replay.py",
+    "re": "\"synthetic-dhw-only\\.json\": \\{\"cpu_ratio\": 2\\.7082"
+   }
+  ]
+ },
+ {
+  "u": "tests/replay.py#f0c78fbf40",
+  "quote": "median ``ref_ms`` over the fixture's runs in one job",
+  "why": "'median ``ref_ms`` over the fixture's runs in one job' is wrong: draw_rulers and grade_ran pool every run of every fixture in the job (tests/replay.py:1388-1391, 4361).",
+  "a": [
+   {
+    "f": "tests/replay.py",
+    "re": "runs\\.setdefault\\(job,\\ \\[\\]\\)\\.extend\\(arms\\.values\\(\\)\\)"
+   },
+   {
+    "f": "tests/replay.py",
+    "re": "job_rulers\\(\\[r\\[\"cost\"\\]\\ for\\ _,\\ out,\\ hots\\ in\\ ran\\ for\\ r\\ in\\ \\(out,\\ \\*hots\\.values\\(\\)\\)\\]\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/replay.py#95c845a0ea",
+  "quote": "``from`` is the commit's own time, not its merge's",
+  "why": "'``from`` is the commit's own time, not its merge's' is wrong: cuts such as 2c84a85c8c and the LOOP_CREEP_STEPS rows use the merge's time as from (tests/replay.py:707-708, 813-821).",
+  "a": [
+   {
+    "f": "tests/replay.py",
+    "re": "\"from\":\\ \"2026\\-11\\-16T19:03:07Z\",\\ \"factor\":\\ 1\\.7719,"
+   },
+   {
+    "f": "tests/replay.py",
+    "re": "\"from\":\\ at,"
+   }
+  ]
+ },
+ {
+  "u": "tests/replay.py#afbbdb5761",
+  "quote": "the table's one draw before it on the new rows is main's nightly (job 150873224933)",
+  "why": "'the table's one draw before it on the new rows is main's nightly (job 150873224933)': tests/replay_cost_draws.tsv has no job 150873224933.",
+  "a": [
+   {
+    "f": "tests/replay_cost_draws.tsv",
+    "re": "^150873224933\\t",
+    "n": 0
+   },
+   {
+    "f": "tests/replay.py",
+    "re": "\"factor\": 1\\.0912,"
+   }
+  ]
+ },
+ {
+  "u": "tests/replay.py#02e3048885",
+  "quote": "(``export.py``'s TIBBER_* cite the source)",
+  "why": "'(``export.py``'s TIBBER_* cite the source)' is wrong: TIBBER_PLATFORM and TIBBER_PRICE_KEY are defined in replay_doc.py:227-228; export.py has no TIBBER_ name.",
+  "a": [
+   {
+    "f": "tools/replay/export.py",
+    "re": "TIBBER_",
+    "n": 0
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/replay_doc.py",
+    "re": "^TIBBER_PLATFORM = \"tibber\""
+   }
+  ]
+ },
+ {
+  "u": "tests/replay.py#b9881e5a41",
+  "quote": "``MySQLdb`` (and ``pymysql``) replaced by ``fake``",
+  "why": "'``MySQLdb`` (and ``pymysql``) replaced by ``fake``' is wrong: pymysql is always set to None, only MySQLdb gets fake (tests/replay.py:2679-2680).",
+  "a": [
+   {
+    "f": "tests/replay.py",
+    "re": "sys\\.modules\\[\"pymysql\"\\]\\ =\\ None",
+    "lo": 2670,
+    "hi": 2698
+   },
+   {
+    "f": "tests/replay.py",
+    "re": "sys\\.modules\\[\"MySQLdb\"\\]\\ =\\ fake",
+    "lo": 2670,
+    "hi": 2698
+   }
+  ]
+ },
+ {
+  "u": "tests/replay.py#5cfc541ec6",
+  "quote": "on each of its three branches",
+  "why": "'on each of its three branches' is wrong: open_recorder prints on four branches (MySQL, sqlite URL, --db, default; tools/replay/export.py:366-380) and this function drives four cases.",
+  "a": [
+   {
+    "f": "tools/replay/export.py",
+    "re": "print\\(f\"reading the recorder:",
+    "n": 4
+   },
+   {
+    "f": "tests/replay.py",
+    "re": "\\(\"sqlite_url\",\\ install,\\ None,\\ \"sqlite:///home\\-assistant_v2\\.db\"\\)\\):"
+   }
+  ]
+ },
+ {
+  "u": "tests/replay.py#5d50320955",
+  "quote": "none is in the installed allowlist",
+  "why": "'none is in the installed allowlist' (no ``_entities`` key) is wrong: const.py defines room_temperature_entities, heat_pump_fault_text_entities and pv_forecast_entities CONF_ values, which conf_keys includes.",
+  "a": [
+   {
+    "f": "custom_components/heatpump_optimizer/const.py",
+    "re": "CONF_PV_FORECAST_ENTITIES:\\ Final\\ =\\ \"pv_forecast_entities\""
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/const.py",
+    "re": "CONF_ROOM_TEMPERATURE_ENTITIES:\\ Final\\ =\\ \"room_temperature_entities\""
+   },
+   {
+    "f": "custom_components/heatpump_optimizer/replay_doc.py",
+    "re": "if\\ name\\.startswith\\(\"CONF_\"\\)\\ and\\ isinstance\\(value,\\ str\\)\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#7b0fdb9b4f",
+  "quote": "the only files any of them write are the plan payload above and per-run temporary directories. Two scripts touch git",
+  "why": "\"the only files any of them write are the plan payload above and per-run temporary directories. Two scripts touch git\": setup_qa_render.mjs:58-89 writes SVGs to ../setup-qa/, and card_drift.mjs:724, arch_score.py:79, entities.py:21212, doc_claims.py:4123 and others also run git; \"the smaller of `nproc` and 3 lanes\" while run.sh:873 starts all three lanes whatever JOBS>1 is; \"four concurrent scripts\" when at most three lanes run at once.",
+  "a": [
+   {
+    "f": "tests/setup_qa_render.mjs",
+    "re": "fs\\.writeFileSync\\(file, withStyle\\)"
+   },
+   {
+    "f": "tests/card_drift.mjs",
+    "re": "execFileSync\\(\"git\""
+   },
+   {
+    "f": "tests/run.sh",
+    "re": "for lane in \\$LANES; do",
+    "lo": 873,
+    "hi": 873
+   },
+   {
+    "f": "tests/run.sh",
+    "re": "^LANES=\"units golden e2e\"",
+    "lo": 857,
+    "hi": 857
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#aaed801772",
+  "quote": "this prints first, on every run of this script",
+  "why": "\"this prints first, on every run of this script\": when GATE_JOBS is unset run.sh:127 echoes the \"lane count:\" line before the environment block at run.sh:202-208.",
+  "a": [
+   {
+    "f": "tests/run.sh",
+    "re": "echo \"lane count: nproc=",
+    "lo": 127,
+    "hi": 127
+   },
+   {
+    "f": "tests/run.sh",
+    "re": "echo \"########## environment ##########\"",
+    "lo": 203,
+    "hi": 203
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#56279de354",
+  "quote": "(>= SLOT_MIN_SECONDS in closures.json's recordings)",
+  "why": "\"(>= SLOT_MIN_SECONDS in closures.json's recordings)\": the recordings live in the per-script tests/closures_recorded/ directory (closure.py:2041-2043 recorded_dir); closures.json holds only closures and inert_reads.",
+  "a": [
+   {
+    "f": "tests/closure.py",
+    "re": "def recorded_dir\\("
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "Path\\(RECORDED_REL\\)\\.name"
+   },
+   {
+    "f": "tests/closures.json",
+    "re": "\"seconds\"",
+    "n": 0
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#4b779d2d2f",
+  "quote": "tests/<name>` grep above cannot see that",
+  "why": "\"the `run ... tests/<name>` grep above cannot see that\": that grep is below skip(), at run.sh:586.",
+  "a": [
+   {
+    "f": "tests/run.sh",
+    "re": "run\\(_always\\)\\? \\.\\*tests/",
+    "lo": 586,
+    "hi": 586
+   },
+   {
+    "f": "tests/run.sh",
+    "re": "^skip\\(\\) \\{",
+    "lo": 485,
+    "hi": 485
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#fa46df0113",
+  "quote": "Wiring it into the suite would make the suite run itself",
+  "why": "\"Wiring it into the suite would make the suite run itself\": closure.py is wired into the suite, as `run_always ... tests/closure.py selftest` at run.sh:602.",
+  "a": [
+   {
+    "f": "tests/run.sh",
+    "re": "run_always \"\\$PYTHON\" tests/closure\\.py selftest",
+    "lo": 602,
+    "hi": 602
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#0ce5c13f3e",
+  "quote": "instrument-self-tests runs it on every pull request",
+  "why": "\"instrument-self-tests runs it on every pull request\": that job runs on a pull request only when inputs.selftests != 'none', and the step only when steps.scope.outputs.lane-skip-decision is true (governance.yml:287-295,492).",
+  "a": [
+   {
+    "f": ".github/workflows/governance.yml",
+    "re": "inputs\\.selftests != 'none'"
+   },
+   {
+    "f": ".github/workflows/governance.yml",
+    "re": "if: steps\\.scope\\.outputs\\.lane-skip-decision == 'true'"
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#62abc91807",
+  "quote": "Each has its own CI job, which is never scoped and runs on every pull request",
+  "why": "\"Each has its own CI job, which is never scoped and runs on every pull request\": coverage-ratchet is skipped when coverage is skipped and stands down when the prelude lists coverage in stand_down (tests.yml coverage-ratchet if/env).",
+  "a": [
+   {
+    "f": ".github/workflows/tests.yml",
+    "re": "needs\\.coverage\\.result != 'skipped'"
+   },
+   {
+    "f": ".github/workflows/tests.yml",
+    "re": "inputs\\.stand_down\\), ' coverage '\\)"
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#25cf2b265a",
+  "quote": "Unit-style checks: fast",
+  "why": "\"Unit-style checks: fast\": lane_units runs features.py and entities.py, recorded at about 3183 s and 4065 s in tests/closures_recorded/, and run.sh:756 says lane_units ends last in CI's fast job.",
+  "a": [
+   {
+    "f": "tests/run.sh",
+    "re": "run \"\\$PYTHON\" tests/features\\.py",
+    "lo": 603,
+    "hi": 603
+   },
+   {
+    "f": "tests/run.sh",
+    "re": "run \"\\$PYTHON\" tests/entities\\.py",
+    "lo": 629,
+    "hi": 629
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#5129c940f2",
+  "quote": "a span naming no production module but const, coordinator and the package",
+  "why": "\"a span naming no production module but const, coordinator and the package\": the excluded set also holds solve_pipeline, solve_record and fuse_advisor (features_freeze.py:143), so such spans go to cycle too.",
+  "a": [
+   {
+    "f": "dev/audit/harnesses/features_freeze.py",
+    "re": "\"__init__\", \"solve_pipeline\", \"solve_record\", \"fuse_advisor\""
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#82607002b8",
+  "quote": "The `# type: ignore` count is a source scan and runs here on every pull request",
+  "why": "\"The `# type: ignore` count is a source scan and runs here on every pull request\": it is wired with scopable `run`, and CI pull requests run GATE_SCOPE=auto, which skips it when no file in its closure changed.",
+  "a": [
+   {
+    "f": "tests/run.sh",
+    "re": "run \"\\$PYTHON\" tests/typing_ruler\\.py",
+    "lo": 682,
+    "hi": 682
+   },
+   {
+    "f": ".github/workflows/tests.yml",
+    "re": "GATE_SCOPE: \\$\\{\\{ inputs\\.gate_scope == 'auto'"
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#928da11407",
+  "quote": "it is the longest single step in the suite",
+  "why": "\"it is the longest single step in the suite\": the recordings the tree holds put features.py above env_drift.py (563 s against 484 s in tests/mutation_table.py SELFTEST_COST), and entities.py at 4065 s and features.py at 3183 s lead tests/closures_recorded/.",
+  "a": [
+   {
+    "f": "tests/mutation_table.py",
+    "re": "\"tests/features\\.py\": 563\\.0, \"tests/env_drift\\.py\": 484\\.0"
+   }
+  ]
+ },
+ {
+  "u": "tests/run.sh#d67156806d",
+  "quote": "it measures a pinned tree, so the integration does not select it",
+  "why": "\"it measures a pinned tree, so the integration does not select it\": tests/arch_score.py's closure in closures.json lists custom_components files such as const.py, so closure.py select runs it when they change.",
+  "a": [
+   {
+    "f": "tests/closures.json",
+    "re": "\"tests/arch_score\\.py\": \\[[^\\]]*custom_components/heatpump_optimizer/const\\.py"
+   },
+   {
+    "f": "tests/closure.py",
+    "re": "& set\\(closures\\[s\\]\\)"
+   }
+  ]
+ }
+]

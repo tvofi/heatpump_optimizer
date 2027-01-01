@@ -1,0 +1,33 @@
+  FAIL the detached push-order fixture is present (got 1, wanted 0)
+  FAIL the no-upstream push-order fixture is present (got 1, wanted 0)
+  FAIL the remote-at-head push-order fixture is present (got 1, wanted 0)
+  FAIL the unpushed-head push-order fixture is present (got 1, wanted 0)
+  FAIL the remote-ahead push-order fixture is present (got 1, wanted 0)
+  FAIL the diverged push-order fixture is present (got 1, wanted 0)
+  FAIL the main-tracking push-order fixture is present (got 1, wanted 0)
+  FAIL a red an earlier pushed commit carried and the body does not name is refused (got 3, wanted 1)
+  FAIL and the refusal is the red gate's own, naming the check (got 0, wanted 1)
+  FAIL the same ancestry with a body that names the red passes (null control) (got 3, wanted 0)
+  FAIL and the ok line names what was answered (got 0, wanted 1)
+  FAIL an answered red with a prose ## Friction line is refused (got 3, wanted 1)
+  FAIL and the refusal prints the error, not only its count (got 0, wanted 1)
+  FAIL an unnamed red AND a prose ## Friction line is refused (got 3, wanted 1)
+  FAIL and the refusal is the red's sentence, not the earlier Friction error, with both counted (got 0, wanted 1)
+  FAIL an ancestry whose only failure is pr-contract's own run passes (the exclusion key) (got 3, wanted 0)
+  FAIL and the ok line says no red stands, so green was measured, not assumed (got 0, wanted 1)
+  FAIL and the skip line names the boundary (got 0, wanted 1)
+  FAIL null control: a 2-commit all-green branch makes 2 calls (the merge base made 3), never more than before (got 1, wanted 2)
+  FAIL an open code-scanning alert the body does not name is refused (got 3, wanted 1)
+  FAIL and the refusal names the alert (got 0, wanted 1)
+  FAIL a listing with no alert passes (null control) (got 3, wanted 0)
+  FAIL alerts that were not read leave the arm passing, never refusing (got 3, wanted 0)
+  FAIL and the line says they were not read (got 0, wanted 1)
+  FAIL reds_arm refuses a body that leaves an ancestry red unanswered (P351) (got 3, wanted 1)
+  FAIL and the refusal is the red gate's own sentence (got 0, wanted 1)
+  FAIL reds_arm passes the body that answers it (null control) (got 3, wanted 0)
+RESULT rows_removed=112 count
+RESULT rc_removed=1 count
+RESULT failed_removed=27 count
+RESULT thread_factor=1.0
+RESULT load1=9.37
+RESULT swapins=0

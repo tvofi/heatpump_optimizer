@@ -1,0 +1,79 @@
+# same format as b_how.txt: ids ~ file ~ exact code substring
+G17 ~ const.py ~ CONF_TIBBER_TOKEN
+G26 ~ price_model.py ~ return PriceFailure("Price entity published no today/tomorrow series", ENTITY_NO_SERIES)
+G632 ~ diagnostics.py ~ TO_REDACT = {CONF_TIBBER_TOKEN, CONF_NAME, *LOCATION_KEYS, *AWAY_ENTITY_KEYS}
+G388,G1638 ~ assistant.py ~ never propose comfort temperatures
+G426 ~ price_model.py ~ return PriceFailure("Price entity published no today/tomorrow series", ENTITY_NO_SERIES)
+G567 ~ coordinator.py ~ _raise_update_failed(f"tibber_fetch_failed{failure.price_suffix}", failure, None, **failure.price_placeholders())
+G560-G566,G1890 ~ coordinator.py ~ (f"price_feed_stale{reason.price_suffix}", reason.price_placeholders()),
+G531,G537,G2383 ~ coordinator.py ~ return int(np.sum(self.price_known)) >= 4
+G533-G535 ~ services.py ~ return _refused(f"run_optimization_{reason if reason in _NOT_RUN else 'refresh_failed'}", ", ".join(not_run))
+G2382 ~ optimizer.py ~ horizon_hours: float = 24.0
+G2212 ~ plan_slots.py ~ result.dhw_heating_cost = spend(result.dhw_power_schedule, paid_prices(result), dt_hours)
+G1090 ~ config_flow.py ~ saved.update(_derive_preset(saved, stored))
+G1099,G1568,G1569 ~ entry_config.py ~ return any(key in config for key in TWO_ZONE_FIELDS)
+G1225 ~ const.py ~ DEFAULT_STALENESS_ENABLED
+G1246 ~ debugger.py ~ COLLECT_SPAN = timedelta(days=7)
+G1248 ~ debugger.py ~ SELF_TEST_BUDGET = timedelta(minutes=15)
+G1250 ~ debugger.py ~ await _store(hass, entry.entry_id).async_remove()
+G1338-G1341 ~ rooms.py ~ ROOM_LIFT_CAP_C = 1.0
+G1333 ~ rooms.py ~ ROOM_LIFT_CAP_C = 1.0
+G1591,G1592,G1603 ~ modbus_prefill.py ~ _TENTHS = (404, 405, 406)
+G1606-G1608,G1611 ~ modbus_prefill.py ~ _TENTHS = (404, 405, 406)
+G1609,G1613 ~ modbus_prefill.py ~ CONF_DHW_WINDOWS: _window(snap, 712, 713) if schedule else None,
+G1612 ~ modbus_prefill.py ~ CONF_DHW_LEGIONELLA_INTERVAL_DAYS: _interval_days(_register(snap, 714)),
+G1614,G365 ~ modbus_prefill.py ~ round(capacity / cop, 1) if capacity and capacity > 0 else None
+G360-G364 ~ modbus_prefill.py ~ if value is not None and current.get(key) != value
+G366,G368-G374,G377 ~ modbus_prefill.py ~ if slot in snap and slot != "unit_capacity" and not current.get(slot):
+G1626-G1628,G2661,G2662 ~ entry_config.py ~ return ({k: v for k, v in data.items() if k not in FACTORY_KEPT},
+G1629 ~ coordinator.py ~ unhealthy is None, {**undo_point(scope, entry.data, entry.options), "stores": documents})
+G1630,G2663,G2632 ~ snapshots.py ~ if self.snapshots and "before_reset" in self.snapshots[-1]:
+G1761,G1762 ~ const.py ~ window_minutes
+G2012 ~ thermal_model.py ~ p.pump_max_outlet_c
+G2015 ~ optimizer.py ~ float(p.buffer_max_temp), max(ceiling, float(initial))
+G2385,G2387,G2389,G2390 ~ coordinator.py ~ iso = None if active is False else self._away_state.override_return_iso
+G2386 ~ services.py ~ if "active" not in data and "return_time" not in data:
+G2392-G2394 ~ away.py ~ def expire_override(
+G2518 ~ coordinator.py ~ return {**held.answer, "rate_limited": True}
+G2519,G536 ~ coordinator.py ~ return {"error": "no_plan", "rate_limited": False}
+G2638-G2641 ~ coordinator.py ~ async def async_reset_heat_loss_learners(self, learners: Sequence[str] = HEAT_LOSS_LEARNERS) -> None:
+G2649,G2650 ~ diagnosis.py ~ "unexplained": round(unexplained, 3),
+G2651 ~ sensor.py ~ return self._evidence_attributes("accuracy", "last_diagnosis")
+G1924 ~ coordinator.py ~ return max(PLAN_STALE_INTERVALS * interval, PLAN_STALE_FLOOR_MINUTES)
+G2034 ~ config_flow.py ~ currency = figure_currency(hass, price_feed(current), current.get(ADOPTED_KEY))
+G9 ~ entity.py ~ if title and title != DEFAULT_DEVICE_NAME:
+G1044-G1047,G1049 ~ heat_curve.py ~ return off_restore.Restorer(entity_id, write_setpoint, neutral=0.0, restored=_restore_recorded)
+G1053-G1055 ~ heat_curve.py ~ if writes_today(state, now) + 2 > budget:
+G1187 ~ pv.py ~ out[0] = min(measured_kw, peak_kw) if peak_kw > 0 else measured_kw
+G1188,G1189 ~ pv.py ~ production = np.where(cov, np.asarray(user_kw, dtype=float)[:n_steps], production)
+G1190 ~ coordinator.py ~ irradiance = om.current_irradiance(dt_util.utcnow())
+G1490 ~ coordinator.py ~ limit_source = "capacity tariff with no peak reference yet"
+G1529,G1530 ~ coordinator.py ~ if kwh > 0 and fixed_price > 0:
+G1541 ~ coordinator.py ~ minutes=OUTAGE_DHW_DELAY_MINUTES
+G1542,G1543 ~ coordinator.py ~ np.clip((precip - snow_water) / precip, 0.0, 1.0),
+G1545 ~ coordinator.py ~ solar_list = [s * SNOW_ROOF_DAMPING for s in solar_list]
+G1564 ~ coordinator.py ~ return 2.0 if recent >= 3 else 0.0
+G2427,G2669 ~ services.py ~ admin
+G1083,G1082 ~ emitters.py ~ def _first_value(
+G146,G324,G1211 ~ thermal_model.py ~ def buffer_is_store(self) -> bool:
+G268 ~ coordinator.py ~ if self._solar_forecast_source() != SOLAR_SOURCE_OPEN_METEO:
+G212 ~ thermal_model.py ~ return self._one_store_limit(max(self.dhw_setpoint, inlet + (self.dhw_min_temp + const.COMBI_TAP_MARGIN_K - inlet) / _clamp_effectiveness(self.dhw_effectiveness)))
+G219 ~ dhw_learning.py ~ stored.get("cooling_configured") != self.configured
+G217,G1427 ~ dhw_learning.py ~ if observed < self.rate
+G1119 ~ thermal_learning.py ~ if params.cop_map is None and _cop_nominal_anchor(prior_params) != _cop_nominal_anchor(params):
+G1131 ~ cop_law.py ~ return parse_map(text if isinstance(text, str) else "", bool(includes_defrost))
+G283,G2092 ~ supply_hold.py ~ if not cfg.no_cooling_circuit or inp.mode == MODE_OFF or inp.entry_released or not live.cooling:
+G1305,G1309 ~ coordinator.py ~ ctx._config.freq_control_mode != FREQ_MODE_CONTROL
+G1440 ~ coordinator.py ~ inlet = _dhw_inlet_c(reader, config.dhw_inlet_entity)
+G1434 ~ coordinator.py ~ flow = ctx._config.shower_flow_lpm
+G551 ~ services.py ~ return _refused(f"simulate_plan_{error if error in known else 'failed'}", entry_ids)
+G538 ~ wood_fuel.py ~ def _wood_slots_error(
+G1493 ~ optimizer.py ~ plan_breach.publish_causes(result, room_gaps, tank_gaps, plan_breach.Limits(
+G1637 ~ assistant.py ~ def build_tuning_brief(
+G185,G210 ~ dhw_planner.py ~ needed_delta + params.dhw_ready_margin_c
+G1631 ~ coordinator.py ~ done = await _async_rewrite_entry(coord, voided, settings)
+G23 ~ price_model.py ~ if entity_priced(config):
+G2179 ~ slab_seed.py ~ if return_c is not None and refusal(return_c, state.room_temperature, signals, stopped, limit_k) is None:
+G753 ~ dhw_planner.py ~ floor_temps = np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)
+G2424 ~ services.py ~ SERVICE_SCHEMA_SET_THERMAL_PARAMS = vol.Schema(
+G1646 ~ setup_page.py ~ return cast("ConfigFlowResult", flow.async_show_menu(step_id=STEP, menu_options=options, description_placeholders=shown))

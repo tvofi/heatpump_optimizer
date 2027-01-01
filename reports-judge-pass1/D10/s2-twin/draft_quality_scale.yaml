@@ -1,0 +1,176 @@
+# Draft quality_scale.yaml produced by D10-s2-twin (audit round 13, baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894).
+# Scope: Gold tier (21 rules) re-evaluated against https://contributors.home-assistant.io/core/quality-scale/rules/
+# Bronze, Silver, and Platinum rows are carried unchanged from baseline (owned by D10-s1 and D10-s3).
+# Gold summary: 13 done, 4 exempt, 4 todo (docs-data-update, docs-supported-functions, exception-translations, repair-issues).
+# Minimum HA release API notes (vs hacs.json floor 2025.6.0):
+#   - repair-issues config_entry_id / async_refresh_issues: HA 2026.11.0
+#   - entity-device-class SensorDeviceClass.TEMPERATURE_DELTA: HA 2025.11.0 (currently getattr-guarded)
+rules:
+  # Bronze (unchanged; owned by D10-s1)
+  action-setup: done
+  appropriate-polling: done
+  brands:
+    status: done
+    comment: carried from baseline (out of D10-s2 scope)
+  common-modules: done
+  config-flow: done
+  config-flow-test-coverage:
+    status: done
+    comment: carried from baseline (out of D10-s2 scope)
+  dependency-transparency: done
+  docs-actions: done
+  docs-triggers:
+    status: done
+    comment: carried from baseline (out of D10-s2 scope)
+  docs-conditions:
+    status: done
+    comment: carried from baseline (out of D10-s2 scope)
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+
+  # Silver (unchanged; owned by D10-s1)
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable:
+    status: done
+    comment: carried from baseline (out of D10-s2 scope)
+  parallel-updates: done
+  reauthentication-flow: done
+  test-coverage:
+    status: done
+    comment: carried from baseline (out of D10-s2 scope)
+
+  # Gold (re-evaluated by D10-s2-twin)
+  devices:
+    status: done
+    comment: >-
+      All 92 entities share one DeviceInfo instance (identifiers={(DOMAIN, entry_id)},
+      manufacturer, model, sw_version, entry_type=SERVICE, configuration_url,
+      name/translation_key). Verified by h_entities_gold.py.
+  diagnostics:
+    status: done
+    comment: >-
+      diagnostics.py implements async_get_config_entry_diagnostics returning 13
+      top-level sections using async_redact_data. Verified by h_reconfigure_and_diag.py.
+  discovery:
+    status: exempt
+    comment: cloud API (Tibber) + user-picked HA entities; 0 discovery manifest keys and 0 discovery flow steps
+  discovery-update-info:
+    status: exempt
+    comment: no network addresses to update; same basis as discovery
+  docs-data-update:
+    status: todo
+    comment: >-
+      D10-s2-75: README.md lacks a Data updates section stating how and how often
+      external services are polled, and neither README.md nor docs/*.md documents
+      Open-Meteo's 20 min refresh throttle (OPEN_METEO_MIN_REFRESH_MINUTES) or
+      90 min observation max age (OPEN_METEO_OBSERVED_MAX_AGE_MINUTES).
+  docs-examples:
+    status: done
+    comment: >-
+      Rule satisfied by YAML examples in docs/automations.md and 3 of 5 shipped
+      blueprints linked on https://community.home-assistant.io/t/heat-pump-optimizer-blueprints/1025351.
+      Stale baseline claim tracked as D10-s2-76: notifications.yaml and
+      notify_wood_cheaper_window.yaml are absent from topic 1025351.
+  docs-known-limitations:
+    status: done
+    comment: README.md "## Known limitations" documents functional and architectural limits.
+  docs-supported-devices:
+    status: done
+    comment: >-
+      README.md "## Supported heat pumps and controls" lists supported control paths
+      and "## Known limitations" names unsupported categories (cooling, non-Tibber/entity
+      price sources, absolute curve points excluding 0). Note: no dedicated Unsupported
+      devices subsection.
+  docs-supported-functions:
+    status: todo
+    comment: >-
+      D10-s2-74: README.md "### Sensors (62 total)" contradicts 68 sensors in sensor.py,
+      strings.json, and icons.json; 5 conditional sensors lack sensor-table rows;
+      README.md:642-646 says "six more" disabled without DHW while runtime disables 8
+      additional entities (omitting switch.dhw_boost and switch.block_dhw).
+  docs-troubleshooting:
+    status: done
+    comment: >-
+      README.md "## Troubleshooting" and "### Repair notices" cover 90 of 91 strings.json
+      issues; note dhw_legionella_unreachable (reachable via running_cycle.py:109) is
+      absent from Repair notices.
+  docs-use-cases:
+    status: done
+    comment: >-
+      README.md "## At a glance" and "## What it does" describe user value and use cases
+      substantively; note no dedicated "## Use cases" heading.
+  dynamic-devices:
+    status: exempt
+    comment: 0 device-registry create/remove sites; single static service DeviceInfo per config entry
+  entity-category:
+    status: done
+    comment: >-
+      23 diagnostic sensors, 3 diagnostic binary sensors, 1 diagnostic button, and
+      2 config buttons carry EntityCategory; primary entities stay uncategorized.
+  entity-device-class:
+    status: done
+    comment: >-
+      Appropriate device classes set where compatible with state_class (ENERGY/MONETARY
+      disallowed with MEASUREMENT). Note for HA version floor (D10.M2): 4 delta sensors
+      use SensorDeviceClass.TEMPERATURE_DELTA, added in HA 2025.11.0 (above hacs.json
+      2025.6.0), so they resolve to None on HA 2025.6.0-2025.10.x.
+  entity-disabled-by-default:
+    status: done
+    comment: >-
+      20 optional/advisory/compatibility entities disabled by default with DHW enabled;
+      8 additional DHW entities disabled without DHW (28 total on minimal setup).
+  entity-translations:
+    status: done
+    comment: >-
+      All 92 entities set has_entity_name=True and translation_key present in strings.json
+      and all 6 translations/*.json; device name translated in all 6 languages.
+  exception-translations:
+    status: todo
+    comment: >-
+      D10-s2-73: 42 HomeAssistantError/ServiceValidationError/UpdateFailed/ConfigEntryAuthFailed
+      constructor sites across button.py, coordinator.py, debugger.py, and services.py pass
+      a positional English message alongside translation_domain and translation_key,
+      violating home-assistant-exception-message-with-translation.
+  icon-translations:
+    status: done
+    comment: >-
+      All 92 entities and 18 services are present in icons.json with valid mdi: prefixes,
+      0 state==default duplicates, and 0 Python icon/_attr_icon pins.
+  reconfiguration-flow:
+    status: done
+    comment: >-
+      async_step_reconfigure pre-fills via add_suggested_values_to_schema and saves via
+      entry_config.placed. Known-open D10-s2-01 did not reproduce at baseline 9b111749
+      (h_reconfigure_and_diag.py: d10_s2_01_reproduces=0).
+  repair-issues:
+    status: todo
+    comment: >-
+      D10-s2-71: 35/37 issue sites use bare cross-entry issue_ids (overwriting peer
+      entries in IssueRegistry), 3 repairs.py clears omit entry_id, 6 sites omit entry_id,
+      and coordinator.py:1623 calls ir.async_delete_issue directly. D10-s2-72: unload deletes
+      plan-breach, non-persistent, and persistent solve_worker_fallback issues. Note for
+      HA version floor (D10.M2): ir.async_create_issue(..., config_entry_id=...) requires
+      HA 2026.11.0 (above hacs.json 2025.6.0).
+  stale-devices:
+    status: exempt
+    comment: single static service device lifetime equals config-entry lifetime; 0 removal sites
+
+  # Platinum (unchanged; owned by D10-s3)
+  async-dependency: done
+  inject-websession: done
+  strict-typing:
+    status: done
+    comment: carried from baseline (out of D10-s2 scope)

@@ -1,0 +1,98 @@
+{
+ "tools/audit/seat/review_carry.py": [
+  "bash tools/audit/seat/bus.sh --self-test",
+  "bash tools/audit/seat/cloud_relay.sh --self-test",
+  "python3 tools/audit/seat/merge_train.py --self-test"
+ ],
+ "tools/audit/seat/review_packet.py": [
+  "bash tools/audit/seat/bus.sh --self-test"
+ ],
+ "tools/audit/seat/resume_doc.py": [
+  "python3 tools/audit/seat/state_docs.py --self-test"
+ ],
+ "tools/audit/seat/roster_sync.py": [
+  "python3 tools/audit/seat/state_docs.py --self-test",
+  "python3 tools/audit/seat/postmerge.py --self-test"
+ ],
+ "tools/audit/seat/queue_pre_flight.py": [
+  "python3 tools/audit/seat/merge_train.py --self-test"
+ ],
+ "ONLY": [
+  [
+   "tools/audit/seat/review_carry.py",
+   92
+  ],
+  [
+   "tools/audit/seat/review_carry.py",
+   137
+  ],
+  [
+   "tools/audit/seat/review_carry.py",
+   241
+  ],
+  [
+   "tools/audit/seat/review_carry.py",
+   348
+  ],
+  [
+   "tools/audit/seat/review_carry.py",
+   812
+  ],
+  [
+   "tools/audit/seat/review_packet.py",
+   2314
+  ],
+  [
+   "tools/audit/seat/review_packet.py",
+   2321
+  ],
+  [
+   "tools/audit/seat/review_packet.py",
+   2337
+  ],
+  [
+   "tools/audit/seat/review_packet.py",
+   2342
+  ],
+  [
+   "tools/audit/seat/resume_doc.py",
+   54
+  ],
+  [
+   "tools/audit/seat/roster_sync.py",
+   152
+  ],
+  [
+   "tools/audit/seat/roster_sync.py",
+   177
+  ],
+  [
+   "tools/audit/seat/roster_sync.py",
+   212
+  ],
+  [
+   "tools/audit/seat/roster_sync.py",
+   233
+  ],
+  [
+   "tools/audit/seat/queue_pre_flight.py",
+   129
+  ],
+  [
+   "tools/audit/seat/queue_pre_flight.py",
+   134
+  ],
+  [
+   "tools/audit/seat/queue_pre_flight.py",
+   189
+  ],
+  [
+   "tools/audit/seat/queue_pre_flight.py",
+   219
+  ],
+  [
+   "tools/audit/seat/queue_pre_flight.py",
+   285
+  ]
+ ]
+}

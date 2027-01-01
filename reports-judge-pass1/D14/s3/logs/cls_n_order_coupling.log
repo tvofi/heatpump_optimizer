@@ -1,0 +1,3 @@
+SEAM optimizer.py:4086 HeatPumpOptimizer._co_optimize unrestored-save self._dhw_requirement (except :4087)
+SEAM optimizer.py:4086 HeatPumpOptimizer._co_optimize unrestored-save self._space_avail (except :4087)
+RESULT seams=2

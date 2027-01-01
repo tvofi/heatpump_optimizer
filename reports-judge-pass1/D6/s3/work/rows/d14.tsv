@@ -1,0 +1,29 @@
+4148	claim	partial	tools/audit/seat/agy_compact_done.sh:224	if ! ov=$(run_with_timeout 180 bash "$S/overlays/overlays.sh" check 2>&1); then	only check verb has an in-tree caller; overlays.sh is outside tree, status and start-all undecidable
+4149	claim	partial	tools/audit/seat/agy_board.sh:97	"beatd|tools/audit/seat/beatd.py run" \	guard.sh is outside tree: --once and what it monitors undecidable; agy_board only lists the daemon names
+4150	claim	partial	tools/audit/seat/agy_board.sh:141	sed -n '1,22p' "$S/state-mirror/RESUME-CURRENT.md"	runtime files outside tree; board reads RESUME-CURRENT.md first (not listed), RESUME-auto.md as fallback
+4151	claim	partial	tools/audit/seat/agy_board.sh:131	(cd "$S" && run_with_timeout 20 python3 -I r11/proto/board-undisposed/board_undisposed.py \	{plugin_root}/scripts/ not installed by anything in tree; script lives in tools/audit/seat/
+4152	claim	match	tools/audit/seat/agy_cloud_dispatch.py:450	beat_tools = sd / "beatd" / "beatd.tools"	beatd.tools holds the beat worktree path; sentence continues in 4153
+4153	claim	match	tools/audit/seat/agy_cloud_dispatch.py:450	beat_tools = sd / "beatd" / "beatd.tools"	-
+4154	claim	partial	tools/audit/seat/train.sh:110	--queue) [ $# -ge 2 ] || die "--queue needs a value"; queue=$2; shift 2 ;;	flags match; classify.sh outside tree; {plugin_root}/scripts/ not installed by anything in tree; script lives in tools/audit/seat/
+4155	claim	match	tools/audit/seat/merge_train.py:5136	return [dict(e) for e in ready if int(e["pr"]) not in have]	add that starts a train batches every ready verdicted PR
+4156	label	-	tools/policy/platform_antigravity.md:65	## 2. Antigravity Equivalents for Claude Code Primitives	section heading
+4157	label	-	tools/policy/platform_antigravity.md:67	| Claude Code | Antigravity Equivalent |	table header
+4158	claim	partial	tools/audit/seat/hpo_exec.sh:105	export GIT_AUTHOR_NAME="tvofi"	PATH (line 97) and identity set as stated; {plugin_root}/scripts/ not installed by anything in tree; script lives in tools/audit/seat/
+4159	claim	partial	tools/audit/seat/agy_wake.sh:93	out=$(/bin/bash "$S/s9/wake.sh" 2>&1)	runs one wake.sh cycle and exits; undisposed board lines come from out-of-tree wake.sh; run_command params external; {plugin_root}/scripts/ not installed by anything in tree; script lives in tools/audit/seat/
+4160	claim	external	tools/audit/seat/agy_wake.sh:98	exit "$rc"	whether exit wakes the turn is Antigravity behaviour
+4161	claim	external	-	-	schedule tool is third-party; no cron expression in any in-tree code; guard.sh outside tree
+4162	claim	external	-	-	define_subagent/invoke_subagent/send_message are Antigravity tools
+4163	no-claim	-	-	-	fragment of 4162: example seat names
+4164	claim	mismatch	tools/audit/seat/agy_cloud_dispatch.py:94	"opus": "pro",	only in-tree map sends opus to pro, not inherit (cloud dispatcher; row does not say it is local-only); haiku, sonnet, fable match
+4165	claim	notfound	-	-	no code caps concurrent local subagents at 5
+4166	claim	partial	tools/audit/seat/agy_cloud_dispatch.py:193	if not proj or not env_id:	CreateConversation (line 370) and fail-closed match; {plugin_root}/scripts/ not installed by anything in tree; script lives in tools/audit/seat/
+4167	claim	partial	tools/audit/seat/agy_dispatch_brief.py:189	mode = "inspect"	command as written only inspects (needs HPO_REPO[_DIR]); local-fallback brief needs --mode subagent; {plugin_root}/scripts/ not installed by anything in tree; script lives in tools/audit/seat/
+4168	claim	partial	tools/audit/seat/agy_compact_done.sh:140	AGY_MARKER="$AGY_STATE_DIR/compact-owed"	separate marker as stated; {plugin_root}/scripts/ not installed by anything in tree; script lives in tools/audit/seat/
+4169	claim	partial	tools/policy/agy_hook_bridge.py:162	if event == "session-start":	in-tree SessionStart hook runs only session-start.sh, no sync; no PreInvocation hook in tree (rules_sync asserts omission); plugin hooks outside tree; --sync flag exists; {plugin_root}/scripts/ not installed by anything in tree; script lives in tools/audit/seat/
+4170	label	-	tools/policy/platform_antigravity.md:78	## 3. Takeover Protocol (ONLY after explicit owner go-ahead)	section heading
+4171	no-claim	-	-	-	instruction
+4172	claim	partial	tools/audit/seat/seat_gen.py:189	return 1, f"seat_gen: REFUSED session lock held by pid {held} (this session is pid {mine}); stop and dispatch nothing"	lock and REFUSED match; {plugin_root}/scripts/ not installed by anything in tree; script lives in tools/audit/seat/
+4173	no-claim	-	-	-	instruction; same plugin_root path caveat as 4151; overlays.sh outside tree
+4174	no-claim	-	-	-	instruction
+4175	no-claim	-	-	-	instruction
+4176	no-claim	-	-	-	instruction

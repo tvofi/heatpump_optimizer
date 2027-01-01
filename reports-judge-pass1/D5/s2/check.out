@@ -1,0 +1,11 @@
+RESULT units=4222
+RESULT rows=4222
+RESULT claims=3671
+RESULT false=68
+RESULT stale=0
+RESULT true=3595
+RESULT unverifiable=8
+RESULT unrowed=0
+RESULT orphan=0
+RESULT malformed=0
+RESULT plant_refused=1 planted_units=1 in dev/audit/harnesses/gate_lease_spawn_window.py

@@ -1,0 +1,174 @@
+2066	claim	match	freq_control.py:179	hz_min = hz_min if lo is None else lo	options used unless number attrs publish min/max
+2067	claim	match	freq_control.py:208	span = float(hz_max) - float(hz_min)	FREQ_DECILES buckets over range
+2068	label	-	config_flow.py:1696	_F("entities_metering", CONF_COMPRESSOR_FREQ_MAX_HZ, DEFAULT_COMPRESSOR_FREQ_MAX_HZ, _number(1, 250, 1, 'Hz'), group="compressor"),	-
+2069	claim	match	freq_control.py:180	hz_max = hz_max if hi is None else hi	-
+2070	label	-	config_flow.py:1697	_F("entities_metering", CONF_FLOW_METER_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_FLOW_METER_ENTITY])), group="flow"),	-
+2071	label	-	config_flow.py:1697	_F("entities_metering", CONF_FLOW_METER_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_FLOW_METER_ENTITY])), group="flow"),	-
+2072	label	-	config_flow.py:1699	_F("entities_metering", CONF_HOUSE_FLOW_METER_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_FLOW_METER_ENTITY])), group="flow"),	-
+2073	label	-	config_flow.py:1700	_F("entities_metering", CONF_HOUSE_SUPPLY_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_SUPPLY_TEMP_ENTITY]), 'temperature'), gro	-
+2074	label	-	config_flow.py:1701	_F("entities_metering", CONF_HOUSE_RETURN_TEMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HOUSE_RETURN_TEMP_ENTITY]), 'temperature'), gro	-
+2075	claim	match	flow_meter.py:88	if changed and saved.get(flow) and not all(map(saved.get, probes)):	units in const.py FLOW_UNIT_TO_KG_S (also L/h, m3/s, kg/min accepted); probes required by form; placement is advice
+2076	claim	match	config_flow.py	CONF_HEAT_METER_SEES_DHW	label: Heat reading (meter or flow sensor) covers hot water
+2077	claim	match	flow_meter.py:169	if cfg.get(const.CONF_HEAT_ENERGY_ENTITY):	energy then thermal power meter answer first
+2078	no-claim	-	-	-	what to assign
+2079	claim	match	flow_meter.py:371	house_heat_kw=read_house_heat_kw(reader, config, cooling), returned=temps[1],	needs all three; None in cooling; replay uses flow_bias.house_heat_kw (coordinator.py _hybrid_replayed)
+2080	claim	match	flow_meter.py:206	if cooling or not all(cfg.get(k) for k in HOUSE_HEAT_KEYS):	-
+2081	no-claim	-	-	-	what to assign
+2082	claim	match	flow_meter.py:262	return {k: v for k, v in page.items() if k not in probes or not v}	prefill via house_probe_suggestions
+2083	no-claim	-	-	-	what to assign
+2086	no-claim	-	-	-	what the page lists
+2087	claim	match	rooms.py:88	spread_c=warmest[0] - coldest[0],	mean and spread; none under half-quorum
+2088	claim	match	rooms.py:354	raw_c = min(max(worst[0] - (target_c - house_c), 0.0), ROOM_LIFT_CAP_C)	opt-in room_lift_enabled, default False
+2089	no-claim	-	-	-	-
+2091	label	-	config_flow.py:1733	_F("rooms", CONF_ROOM_LIFT_ENABLED, DEFAULT_ROOM_LIFT_ENABLED, bool),	-
+2093	claim	match	rooms.py:41	ROOMS_MAX = 32	selector domains sensor (temperature) and climate, config_flow.py:1732
+2094	claim	match	inputs.py:1491	ROOM_READING_KEY, _scaled(QUIET_STORE_MAX_AGE_MINUTES, reader.scale), entity_id, record=False)	record=False keeps it out of input health; range gate ROOM_AIR_RANGE_C
+2096	claim	match	rooms.py:354	raw_c = min(max(worst[0] - (target_c - house_c), 0.0), ROOM_LIFT_CAP_C)	cap 1.0; heat/auto only; ramp 0.25 K/h; clipped to comfort target
+2097	claim	match	rooms.py:224	TARGET_COUNTS_IN = frozenset({"heat", "auto"})	-
+2098	claim	match	coordinator.py:4081	rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self._mode == MODE_ECONOMY, open_window=self._learned.ve	holiday gate in rooms.resolve; zone groups bypass two_zone gate (two_floors)
+2099	claim	match	sensor.py:799	return {key: block.get(key) for key in ("coldest_entity", "warmest_entity", "lift")}	lift carries size, entity, gate
+2102	no-claim	-	-	-	page summary
+2104	label	-	config_flow.py:1704	_F("entities_pump", CONF_NO_COOLING_CIRCUIT, DEFAULT_NO_COOLING_CIRCUIT, selector.BooleanSelector(), when=lambda c: bool(c.get(CONF_HEAT_PUMP_MODE_ENTITY))),	-
+2105	label	-	config_flow.py:1705	_F("entities_pump", CONF_PUMP_DUTY_MODE, DEFAULT_PUMP_DUTY_MODE, _select(list(PUMP_DUTY_MODES), 'pump_duty_mode')),	-
+2106	label	-	const.py:1185	CONF_MODE_LEG_HEAT_MIN_MINUTES: Final = "mode_leg_heat_min_minutes"	-
+2107	label	-	const.py:1186	CONF_MODE_LEG_DHW_MIN_MINUTES: Final = "mode_leg_dhw_min_minutes"	-
+2108	label	-	const.py:1195	CONF_SPACE_HYSTERESIS_ENTITY: Final = "space_hysteresis_entity"	-
+2109	label	-	const.py:1196	CONF_DHW_HYSTERESIS_ENTITY: Final = "dhw_hysteresis_entity"	-
+2114	label	-	config_flow.py:1719	_F("entities_pump", CONF_FAULT_HOLD, DEFAULT_FAULT_HOLD, selector.BooleanSelector()),	-
+2115	label	-	config_flow.py:1721	_F("entities_pump", CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, _STORED, _flag_entity()),	-
+2116	label	-	config_flow.py:1722	_F("entities_pump", CONF_HEAT_PUMP_DUTY_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_HEAT_PUMP_DUTY_ENTITY]))),	-
+2117	label	-	config_flow.py:1723	_F("entities_pump", CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, _STORED, _flag_entity()),	-
+2122	label	-	config_flow.py:1724	_F("entities_pump", CONF_HEATER_ON_POWER_METER, _STORED, _select([HEATER_ON_METER_YES, HEATER_ON_METER_NO], "heater_on_power_meter")),	-
+2129	claim	match	supply_hold.py:278	if not cfg.no_cooling_circuit or inp.mode == MODE_OFF or inp.entry_released or not live.cooling:	advice plus option effect
+2130	claim	match	supply_hold.py:287	or (last is not None and utc_elapsed_seconds(now, last) < RETRY_MINUTES * 60.0) or fault_hold.consult(entry, inp, now):	RETRY_MINUTES=5; heating_for() picks counterpart
+2131	claim	match	supply_hold.py:286	if entity.split(".", 1)[0] not in pump_mode.WRITABLE_DOMAINS or key is None \	Off and fault hold checked in same function
+2132	claim	partial	supply_hold.py:241	elif mode is not None and asks_heat and not held.cooling_asked:	repair raised only once the supply gate asks for heat (asks_heat); mode merely reading cooling raises none
+2133	claim	match	pump_arbiter.py:1722	if mode == DUTY_OFF:	return_heating in supply_hold.py is the only Off mode write; default "off"
+2134	claim	partial	duty_ledger.py:72	def dhw_evidence(served: str | None, climate: bool | None, mode_dhw: bool, reads_back: bool) -> bool | None:	ledger is 24 h and in diagnostics, but "what the pump did" also reads the pump duty sensor and hot-water climate (pump_arbiter._observe), not only power, mode, tank temp
+2135	claim	match	pump_arbiter.py:2067	if EntryConfig.from_mapping(wiring.inputs().config).heat_pump_switch_entity:	supply half runs on every duty mode
+2136	claim	partial	pump_arbiter.py:1133	space = _feedback(state_for(coord), inp, now, space, _feedback_on(inp, duty, now, boost.held_for(coord), rec), rec)	mode/set-point rules found; omits that on Flow/Return units the power feedback (default on) and boost (entity maximum) override the "follows planned power" set-point; non-plan hold is 35/curve in supply terms, 5 K lower for Return and capped by ceiling; idle step also gates tank when supply on (#4408)
+2137	claim	match	pump_arbiter.py:1704	return DHW_GATE_C if tank is None else min(DHW_GATE_C, tank + hysteresis)	indoor 5 in desired(); flow gate via _gate_c; bounded to entity min
+2138	claim	partial	pump_arbiter.py:1398	and not manual_plan.space_held(inp.mode, inp.action) and _below_plan(inp, inp.plan, now))	cap 90/30 below -10 and room-at-plan exemption match; also never lapses while a comfort/boost manual pin holds space off
+2139	claim	partial	pump_arbiter.py:1061	return quiet_windows.inside_silent(spec, cfg.quiet_off_windows, now)	boost (space, DHW or global) releases the switch (returns False) even inside a silent window
+2140	claim	partial	pump_arbiter.py:1418	if not settled or observed is None or utc_elapsed_seconds(now, at) < ECHO_GRACE_S:	not "at once" in all cases: 20 s echo grace, nothing compared while supply switch off/unsettled or fault latched; a hand space edit is adopted as the Off baseline
+2141	claim	match	pump_arbiter.py:1458	held.retry[slot] = utc_shift(now, timedelta(minutes=RETRY_MINUTES))	warning on failure of first rewrite; RETRY_MINUTES=5
+2142	claim	match	duty_legs.py:240	sandwich = two & (space_run < heat_min) & (left[..., s_slot] == DHW) & (right[..., s_slot] == DHW)	default 10 min
+2143	claim	external	-	-	pump protection behaviour
+2144	claim	match	duty_legs.py:91	return 0.0 if value is None else min(max(value, 0.0), LEG_MIN_MAX_MINUTES)	-
+2145	claim	match	duty_legs.py:239	longer = dhw_leg + (dhw_min - dhw_run)	-
+2148	claim	match	inputs.py:622	return delta_k if 0.0 <= delta_k <= TEMPERATURE_DELTA_MAX_K else None	also input_number; unitless taken as K; max 20
+2149	claim	match	thermal_model.py:1887	def start_flow_min_lift_k(config: Any, start_hysteresis_k: Any = None) -> float:	lift = max(configured, hysteresis)
+2150	claim	external	-	-	third-party register
+2151	claim	match	inputs.py:641	state.space_start_hysteresis_k = read_temperature_delta_k(hass, cfg.space_hysteresis_entity)	None leaves configured lift
+2153	claim	match	thermal_model.py:1945	return target - hysteresis	-
+2154	claim	match	dhw_start.py:48	start[cycle_step] = dhw_start_below_c(dhw_step_target_c(params, True, grid), hysteresis_k)	charge_running kept in startable_steps; ledger not-startable duty_ledger.py _against_plan
+2155	claim	match	setpoint_check.py:137	bool(params.dhw_enabled) and start is not None and floor > start,	-
+2156	claim	match	thermal_model.py:1943	if target is None or hysteresis is None or hysteresis <= 0.0:	-
+2170	claim	match	const.py:158	FAULT_TEXT_ENTITIES_MAX: Final = 4	Tuya/GCHV names are external
+2171	claim	match	fault_log.py:49	EPISODES_MAX = 200	diagnostics.py:446 exports fault_log
+2172	claim	partial	fault_log.py:59	{"ok", "none", "normal", "no fault", ""} | BOOL_FALSE | AMBIGUOUS_ACTIVITY_TOKENS	also "none", "no fault", empty, off/false count healthy, and unavailable/unknown unread; close to claim but "any text other than OK, normal or idle word" is not exact
+2174	claim	match	fault_hold.py:49	FAULT_HOLD_AFTER = timedelta(minutes=10)	freq gate coordinator.py:7736, curve heat_curve.py:355; off-write left by fault_hold.gate
+2175	claim	match	fault_hold.py:98	return _move(latch, hass, latch.since is not None and utc_elapsed_seconds(now, latch.since) >= FAULT_HOLD_AFTER.total_seconds())	-
+2176	claim	match	fault_hold.py:94	elif reading.flag and reading.ok and latch.since is None:	any on reading latches
+2178	claim	match	pump_signals.py:186	def resistive_heat(self) -> bool:	definition of the slot
+2179	claim	match	coordinator.py:796	or coord._pump_signals.electric_heat.compressor_draw_distorted	-
+2180	claim	match	coordinator.py:3567	if self._measured_power is None or (self._immersion_active and not element.resistive_heat):	no learning freeze reason set for electric heat
+2181	claim	match	coordinator.py:6417	if immersion_over(measured, params, self._commanded_power()):	draw-based latch needs a power reading
+2183	claim	match	pump_mode.py:277	("idle", ("idle", "no_request", "standby")),	-
+2184	no-claim	-	-	-	-
+2185	claim	match	duty_switch.py:787	keep = rule.dhw_min if current == "dhw" else rule.heat_min if previous == pump_mode.MODE_DHW else 0.0	kept for dhw_min; observed leg ends when sensor reads another duty
+2187	claim	match	pump_signals.py:186	def resistive_heat(self) -> bool:	definition of the slot
+2188	claim	partial	coordinator.py:6530	return 2.0 if recent >= 3 else 0.0	rescues booked and gated by immersion_feedback_enabled; effect is +2 C ready margin after 3 events in 14 days, not an explicit earlier start
+2190	claim	match	pump_signals.py:495	capacity_limited=limited,	definition of the slot
+2191	claim	match	pump_signals.py:208	return self.resistive_heat or self.capacity_limited is True	-
+2192	claim	match	coordinator.py:3567	if self._measured_power is None or (self._immersion_active and not element.resistive_heat):	capacity_limited does not stop accounting
+2194	no-claim	-	-	-	definition
+2195	claim	match	coordinator.py:3367	"flow_curve_bias": self._learned.flow_bias.bias_k,	-
+2196	claim	match	thermal_model.py:1201	space_k, dhw_k = charge_offset_priors(bool(config.get(const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)), params)	-
+2197	claim	partial	thermal_model.py:2870	return min(curve + p.flow_curve_bias, FLOW_SUPPLY_MAX_C)	not only recorded: curve_flow_temp (with bias, toggle not required) is also written by Pump duty Control as the non-plan hold (pump_arbiter._flow_target)
+2198	claim	match	thermal_model.py:3449	elif p.flow_curve_cop and not p.cop_flow_carnot:	plans/costs gated; same arbiter hold caveat as 2197
+2199	no-claim	-	-	-	advice
+2201	no-claim	-	-	-	definition
+2202	no-claim	-	-	-	-
+2203	no-claim	-	-	-	advice
+2204	claim	match	coordinator.py:4273	floor_return = reader.read(CONF_FLOOR_RETURN_TEMP_ENTITY)	floor return seeds slab estimate (slab_seed.seed)
+2206	no-claim	-	-	-	question
+2207	claim	match	setup_check.py:293	elif e.heater_unseen and e.heater_metered is not False:	-
+2208	no-claim	-	-	-	-
+2210	no-claim	-	-	-	page summary
+2213	label	-	config_flow.py:1777	_F("hot_water_tank", CONF_DHW_TANK_VOLUME, DEFAULT_DHW_TANK_VOLUME, _number(50, 1500, 10, 'L'), group="tank"),	-
+2217	label	-	config_flow.py:1790	_F("hot_water_tank", CONF_SHOWER_FLOW_LPM, DEFAULT_SHOWER_FLOW_LPM, _number(4, 20, 0.5, 'L/min'), group="tank", suggest=True),	-
+2226	claim	match	dhw_learning.py:948	if "dhw_tank_volume" in params and new_volume != prior_volume:	-
+2227	claim	match	thermal_model.py:327	and self.buffer_tank_volume + (self.dhw_tank_volume if self.one_store else 0.0) >= BUFFER_STORE_MIN_VOLUME	combi total = buffer + DHW volume; half-each is advice
+2229	no-claim	-	-	-	definition
+2230	claim	match	coordinator.py:3443	flow = ctx._config.shower_flow_lpm	only consumer; sensor DHW Mixed Water exists
+2231	label	-	config_flow.py:1782	_F("hot_water_tank", CONF_DHW_INLET_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="inlet"),	-
+2232	label	-	config_flow.py:1782	_F("hot_water_tank", CONF_DHW_INLET_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="inlet"),	-
+2233	label	-	config_flow.py:1781	_F("hot_water_tank", CONF_DHW_INLET_SEASONAL_AMPLITUDE, DEFAULT_DHW_INLET_SEASONAL_AMPLITUDE, _number(0, 8, 0.5, '°C'), group="inlet", suggest=True),	-
+2234	label	-	config_flow.py:1780	_F("hot_water_tank", CONF_DHW_INLET_TEMP, DEFAULT_DHW_INLET_TEMP, _number(2, 25, 0.5, '°C'), group="inlet", suggest=True),	-
+2235	no-claim	-	-	-	definition
+2236	claim	match	coordinator.py:2121	return {"dhw_inlet_current": params.seasonal_inlet_temp(now.timetuple().tm_yday) if inlet is None else inlet,	-
+2237	claim	match	thermal_model.py:906	phase = 2.0 * np.pi * (float(day_of_year) - 60.0) / 365.0	min day 60
+2238	claim	match	thermal_model.py:904	if swing <= 0.0:	-
+2239	no-claim	-	-	-	definition
+2240	claim	match	const.py:1063	DEFAULT_DHW_INLET_TEMP: Final = 10.0	"right for most homes" is advice
+2241	label	-	config_flow.py:1783	_F("hot_water_tank", CONF_GREYWATER_RECOVERY, DEFAULT_GREYWATER_RECOVERY, _number(0, 0.9, 0.05, None, slider=True), group="recovery", suggest=True),	-
+2242	label	-	config_flow.py:1783	_F("hot_water_tank", CONF_GREYWATER_RECOVERY, DEFAULT_GREYWATER_RECOVERY, _number(0, 0.9, 0.05, None, slider=True), group="recovery", suggest=True),	-
+2243	claim	match	thermal_model.py:920	recovery = float(np.clip(self.greywater_recovery, 0.0, 0.9))	-
+2244	claim	match	const.py:1072	DEFAULT_GREYWATER_RECOVERY: Final = 0.0	-
+2245	label	-	config_flow.py:1785	_F("hot_water_tank", CONF_DHW_FREE_DISINFECTION_ENABLED, DEFAULT_DHW_FREE_DISINFECTION_ENABLED, selector.BooleanSelector(), group="disinfection"),	-
+2246	label	-	config_flow.py:1789	_F("hot_water_tank", CONF_DHW_DISINFECTION_MODE, DEFAULT_DHW_DISINFECTION_MODE, _select([FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL], 'dhw_disinfection_mode'), group=	-
+2247	label	-	config_flow.py:1788	_F("hot_water_tank", CONF_DHW_DISINFECTION_SWITCH_ENTITY, _STORED, _entity_of(['switch', 'input_boolean']), group="disinfection"),	-
+2248	label	-	config_flow.py:1786	_F("hot_water_tank", CONF_DHW_ELASTIC_LEGIONELLA_ENABLED, DEFAULT_DHW_ELASTIC_LEGIONELLA_ENABLED, selector.BooleanSelector(), group="disinfection"),	-
+2249	label	-	config_flow.py:1785	_F("hot_water_tank", CONF_DHW_FREE_DISINFECTION_ENABLED, DEFAULT_DHW_FREE_DISINFECTION_ENABLED, selector.BooleanSelector(), group="disinfection"),	-
+2250	label	-	config_flow.py:1787	_F("hot_water_tank", CONF_DHW_LEGIONELLA_MIN_INTERVAL_DAYS, DEFAULT_DHW_LEGIONELLA_MIN_INTERVAL_DAYS, _number(1, 14, 1, 'days', slider=True), group="disinfectio	-
+2251	claim	match	disinfection.py:164	if entity_id is None or self.mode != FREQ_MODE_CONTROL:	-
+2252	claim	match	disinfection.py:166	if dhw_blocked:	OFF via legionella._drive_switch release
+2253	claim	match	disinfection.py:178	if self.observed is True:	already-on switch not added to owned
+2254	claim	match	disinfection.py:190	claimed = entity_id not in self.owned	-
+2255	claim	match	disinfection.py:155	return self.entity_id is not None and self.mode == FREQ_MODE_CONTROL	-
+2256	claim	match	config_flow.py:1788	_F("hot_water_tank", CONF_DHW_DISINFECTION_SWITCH_ENTITY, _STORED, _entity_of(['switch', 'input_boolean']), group="disinfection"),	what the switch drives is external
+2257	claim	match	disinfection.py:155	return self.entity_id is not None and self.mode == FREQ_MODE_CONTROL	-
+2258	claim	partial	dhw_planner.py:534	and params.dhw_legionella_price_ceiling is not None	early run also requires a fully trained price prior (ceiling) and a known price below it; sentence states only cheapness and min interval
+2259	claim	match	const.py:1083	DEFAULT_DHW_LEGIONELLA_MIN_INTERVAL_DAYS: Final = 5.0	14-5=9
+2260	claim	match	dhw_planner.py:527	first = min(max(reach_step, 0), n_steps - 1)	hard-deadline branch runs independent of elastic option
+2261	claim	match	legionella.py:487	elif dhw_temp < target - CREDIT_INSTANT_MARGIN_K:	any source; by tank temperature
+2262	claim	match	legionella.py:484	if self.hold_last is None or self.hold_minutes < DHW_LEGIONELLA_HOLD_MINUTES:	HOLD_MINUTES=20
+2263	claim	match	dhw_planner.py:536	>= float(params.dhw_legionella_min_interval_days) * 24.0	-
+2264	claim	match	dhw_planner.py:533	params.dhw_elastic_legionella_enabled	-
+2265	label	-	config_flow.py:1784	_F("hot_water_tank", CONF_DHW_QUANTILE_TARGETS_ENABLED, DEFAULT_DHW_QUANTILE_TARGETS_ENABLED, selector.BooleanSelector(), group="heavy_days"),	-
+2266	label	-	config_flow.py:1784	_F("hot_water_tank", CONF_DHW_QUANTILE_TARGETS_ENABLED, DEFAULT_DHW_QUANTILE_TARGETS_ENABLED, selector.BooleanSelector(), group="heavy_days"),	-
+2267	claim	match	dhw_planner.py:870	w = min(1.0, count / float(DHW_QUANTILE_MIN_EVENTS))	p90 blended by n/8
+2268	claim	partial	coordinator.py:3399	if params.dhw_enabled and params.dhw_windows_active and ctx._config.dhw_quantile_targets_enabled:	windows requirement found; tank-sensor requirement not located in gate; "couple of weeks" is a ramp over 8 events per frame
+2270	claim	match	pump_schedule.py:71	def vvc_should_run(	-
+2271	label	-	config_flow.py:1792	_F("hot_water_pumps", CONF_VVC_PUMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_VVC_PUMP_ENTITY]))),	-
+2272	label	-	config_flow.py:1793	_F("hot_water_pumps", CONF_VVC_LEAD_MINUTES, DEFAULT_VVC_LEAD_MINUTES, _number(0, 120, 5, 'min', slider=True), suggest=True),	-
+2274	claim	match	config_flow.py:1792	_F("hot_water_pumps", CONF_VVC_PUMP_ENTITY, _STORED, _entity_of(list(setup_slots.ASSIGNABLE_KEYS[CONF_VVC_PUMP_ENTITY]))),	definition of slot
+2275	claim	match	pump_schedule.py:96	if lead_h > 0.0 and until is not None and 0.0 < until <= lead_h:	-
+2276	claim	match	coordinator.py:3481	scheduled = params.dhw_enabled and params.dhw_windows_active	not scheduled -> on
+2277	claim	match	pump_schedule.py:97	return True, f"window opens within {int(lead_minutes)} min; pre-heating the loop"	default 20 min
+2280	claim	match	config_flow.py:1523	_P("grid_connection", "Fuse and peak guards", _GRID),	page holds fuse, peak guard, silent mode fields
+2281	label	-	config_flow.py:1915	_F("grid_connection", CONF_MAIN_FUSE_A, DEFAULT_MAIN_FUSE_A, _number(0, 125, 1, 'A')),	-
+2282	label	-	config_flow.py:1916	_F("grid_connection", CONF_MAIN_FUSE_PHASES, DEFAULT_MAIN_FUSE_PHASES, _number(1, 3, 1, slider=True)),	-
+2283	label	-	config_flow.py:1917	_F("grid_connection", CONF_FUSE_GUARD_ENABLED, DEFAULT_FUSE_GUARD_ENABLED, bool),	-
+2284	label	-	config_flow.py:1918	_F("grid_connection", CONF_PEAK_GUARD_ENABLED, DEFAULT_PEAK_GUARD_ENABLED, bool, when=power_guard.has_lever),	-
+2285	label	-	config_flow.py:1919	_F("grid_connection", CONF_PEAK_GUARD_MARGIN_KW, DEFAULT_PEAK_GUARD_MARGIN_KW, _number(0.0, 3.0, 0.1, 'kW', slider=True), when=power_guard.has_lever),	-
+2286	label	-	config_flow.py:1920	_F("grid_connection", CONF_SILENT_MODE_WINDOWS, _Suggested(DEFAULT_SILENT_MODE_WINDOWS, ""), selector.TextSelector(selector.TextSelectorConfig(type=selector.Tex	-
+2287	label	-	config_flow.py:1921	_F("grid_connection", CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION, _number(CAPACITY_FLOOR_FRACTION, 1.0, 0.05, slider=True)),	-
+2289	no-claim	-	-	-	definition
+2290	claim	match	solve_record.py:85	fuse_kw = config.fuse_kw() if config.fuse_guard_enabled else None	live peak guard (off by default) also uses fuse
+2291	claim	match	entry_config.py:495	return self.fuse_kw_at(amps) if amps > 0 else None	headroom: coordinator._power_headroom falls to tariff threshold, else available False
+2292	claim	external	-	-	Swedish housing fact; default 3 (const.py:603)
+2293	claim	match	solve_record.py:86	return None if fuse_kw is None else np.clip(fuse_kw - house_kw, 0.0, None)	-
+2294	claim	match	plan_breach.py:34	_FIGURE: Final = {"space": "power_cap_breach_c", "dhw": "dhw_floor_breach_c"}	breach figure and cause on plan sensors, plus repair notice
+2295	claim	partial	coordinator.py:6210	candidates.append((projection, fuse))	also triggers on the main-fuse line, not only a projected billed peak; release can come before window end (2 clear samples); DHW hold applies at next solve
+2296	claim	match	power_guard.py:71	return dhw_enabled_from_config(config) or any(config.get(key) for key in CURVE_SURFACE_KEYS)	-
+2297	claim	match	coordinator.py:6237	if store_short_of_tap(params, state.dhw_temperature):	meter = house or heat pump power entity
+2298	claim	match	power_guard.py:179	and projection_kw > threshold_kw - margin_kw	-
+2299	claim	match	power_guard.py:179	and projection_kw > threshold_kw - margin_kw	-
+2300	claim	match	config_flow.py:3842	problem = dhw_spec_problem(submit.get(CONF_SILENT_MODE_WINDOWS, ""))	-
+2301	claim	match	silent_mode.py:77	if fraction >= 1.0 or p_max <= 0.0 or n_steps <= 0:	without windows no caps; pump schedule not readable
+2302	no-claim	-	-	-	-
+2303	claim	match	silent_mode.py:99	return held_fraction(fraction) * float(p_max)	-
+2304	claim	match	silent_mode.py:77	if fraction >= 1.0 or p_max <= 0.0 or n_steps <= 0:	-
+2305	claim	match	config_flow.py:1921	_F("grid_connection", CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION, _number(CAPACITY_FLOOR_FRACTION, 1.0, 0.05, slider=True)),	floor 0.6; declared on/off with ceiling below min power is refused by form (silent_mode.no_level_left)

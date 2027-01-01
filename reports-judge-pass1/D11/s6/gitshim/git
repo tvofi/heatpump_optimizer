@@ -1,0 +1,11 @@
+#!/bin/bash
+# site_mutants.py's read-through cache of `git grep` at a mutant tree's root: the trees differ only in the one mutated tool.
+# Every other git command, and any grep from another directory, runs untouched.
+if [ "$1" = grep ] && [ "$PWD" = "${GREPCACHE_ROOT:-}" ]; then
+  k=$GREPCACHE/$(printf '%s\0' "$@" | md5sum | cut -c1-32)
+  if [ ! -f "$k.rc" ]; then
+    /usr/bin/env PATH="$GREPCACHE_PATH" git "$@" >"$k.$$" 2>/dev/null; r=$?; mv "$k.$$" "$k.out"; echo $r >"$k.rc.$$"; mv "$k.rc.$$" "$k.rc"
+  fi
+  cat "$k.out"; exit "$(<"$k.rc")"
+fi
+PATH="$GREPCACHE_PATH" exec git "$@"

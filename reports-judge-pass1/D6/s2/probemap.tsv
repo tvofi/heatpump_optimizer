@@ -1,0 +1,135 @@
+ae6b156d42	false	probes_b.py p_ae6b156d42	observed=1 count; perturbed=0 count	
+488a781fc3	false	probes_b.py p_488a781fc3	observed=18.25 K; perturbed=0.0 K	
+9a5d92c446	false	probes_b.py p_9a5d92c446	observed=0.0 kW; perturbed=1.71 kW	
+8b9fa115cb	true	probes_b.py p_8b9fa115cb	observed=6.14 kWh; perturbed=0.0 kWh	The sentence is about space heat; hot water is what "It makes the hot water" decides.
+4af9b25f4b	false	probes_b.py p_4af9b25f4b	observed=1 count; perturbed=0 count	
+91326792a6	false	probes_b.py p_91326792a6	observed=5.0 kW; perturbed=None kW	
+6add90f7e6	false	probes_b.py p_6add90f7e6	observed=0.0 K; perturbed=1.074 K	
+45e0caec97	false	probes_b.py p_45e0caec97	observed=0 count; perturbed=1 count	
+fcaf9a1e69	false	probes_b.py p_fcaf9a1e69	observed=0 count; perturbed=1 count	
+dd93311387	false	probes_b.py p_dd93311387	observed=0 count; perturbed=5 count	
+33026f2fd8	false	probes_b.py p_33026f2fd8	observed=0 count; perturbed=1 count	
+b3966f3f60	false	probes_b.py p_b3966f3f60	observed=space first_leg; perturbed=dhw first_leg; return_hold_observed=30.0 C; return_hold_perturbed=35.0 C	
+dd039b4a9c	false	probes_b.py p_dd039b4a9c	observed=dhw served; perturbed=None served	
+ad5cf5c7aa	false	probes_b.py p_ad5cf5c7aa	observed=35.6 C; perturbed=35.0 C	
+206f34a662	false	probes_b.py p_206f34a662	observed=1 count; perturbed=0 count	
+6d1aa0f5fe	false	probes_b.py p_6d1aa0f5fe	observed=49.54 C; perturbed=45.24 C	
+67e487bf17	false	probes_b.py p_67e487bf17	observed=0 count; perturbed=1 count	
+4feb9046a6	false	probes_b.py p_4feb9046a6	observed=5.0 kW; perturbed=3.0 kW	
+95c3044fe1	false	probes_b.py p_95c3044fe1	observed=0 count; perturbed=1 count	
+6b292606a5	false	probes_b.py p_6b292606a5	comfort_power_room15=3.5 kW; comfort_power_room28=3.5 kW; comfort_setpoint=21.0 C; comfort_normalized=0.7 share; observed=18.0 C; perturbed=21.0 C	
+e0fb76273a	false	probes_b.py p_e0fb76273a	observed=0.075 kWh/C/m2; perturbed=0.02 kWh/C/m2	
+0a5ba24a96	false	probes_b.py p_0a5ba24a96	observed=0.4 share; perturbed=1.0 share	
+6903ffc04c	false	probes_b.py p_6903ffc04c	observed=0.5 share; perturbed=0.0 share	
+ec4b0f7a9d	false	probes_b.py p_ec4b0f7a9d	observed=0 count; perturbed=1 count	
+64552bdfa7	false	probes_b.py p_64552bdfa7	observed=1.0 h; perturbed=24.0 h	
+d30018eaa5	false	probes_b.py p_d30018eaa5	observed=0 count; perturbed=1 count	
+1005a90cdd	false	probes_b.py p_1005a90cdd	observed=6.0 kW; perturbed=3.0 kW	
+701514bb21	false	probes_b.py p_701514bb21	observed=6.0 kW; perturbed=7.0 kW	
+1180963ad2	true	probes_b.py p_1180963ad2	observed=7.0 kW; perturbed=None kW	The sentence before it says a measured ceiling takes the fraction's place.
+a07cad54e1	false	probes_b.py p_a07cad54e1	observed=1.0 h; perturbed=24.0 h	
+6b9c72a817	false	probes_b.py p_6b9c72a817	observed=1 count; perturbed=0 count	
+05514f0615	false	probes_d.py p_05514f0615	still_acting_when_notice_rises_15min=1 flag; still_acting_perturbed_no_floor=0 flag	
+faf976461b	false	probes_d.py p_faf976461b	curve_restore_writes_at_stop_and_planless_start=0 count; optimizer_offset_still_owed=1 flag; curve_restore_writes_perturbed_stop_true=1 count	
+3358b15d95	false	probes_d.py p_3358b15d95	error_for_kWh_sample_series=pv_forecast_no_unit key; error_perturbed_kWh_period_series=none key	
+726bdbc231	false	probes_d.py p_726bdbc231	suggestions_for_held_unset_63C=0 count; suggestions_perturbed_no_range_filter=1 count	
+87e25dbf50	true	probes_d.py p_87e25dbf50	writes_when_switch_unavailable=0 count; notice_condition_when_unavailable=1 flag; writes_perturbed_switch_reads_off=2 count	Two refusals raise it; only an unavailable switch is an exception.
+5cda3fbd5a	false	probes_d.py p_5cda3fbd5a	plan_held_to_Heating_under_duty_control=0 flag; plan_held_to_Heating_perturbed_duty_off=1 flag	
+cdc4fdc43f	false	probes_d.py p_cdc4fdc43f	whole_interval_although_still_warming=1 flag; attempts_stamped_after_cut_off=0 count; notice_after_hand_end=None key; notice_after_unhonoured_end=None key; whole_interval_perturbed_no_limit=0 flag	
+eba01f8118	false	probes_d.py p_eba01f8118	step_placed_with_one_free_step=40 index; step_placed_perturbed_no_free_step=None index	
+e9c5066437	false	probes_d.py p_e9c5066437	written_for_chosen_58_free_disinfection_headroom_5=60.0 C; written_perturbed_headroom_0=55.0 C	
+9968584d08	false	probes_d.py p_9968584d08	whole_interval_with_probe_tank_parked=1 flag; whole_interval_perturbed_tank_not_stalled=0 flag	
+b287b6a5f4	false	probes_d.py p_b287b6a5f4	everyday_charge_combi_setpoint_45=49.0 C; everyday_charge_perturbed_separate_tank=45.0 C	
+6b697a6be8	false	probes_d.py p_6b697a6be8	min_above_target_hours_with_unsatisfiable_band=0 hours; max_below_target_hours_with_unsatisfiable_band=0 hours; day_outside_band_hours_with_unsatisfiable_band=0 hours; hours_unsatisfiable_perturbed_min_above_max=24 hours	
+cf29adcf2f	false	probes_d.py p_cf29adcf2f	switch_write_cooling_full_block=False value; switch_write_perturbed_no_block=None value	
+e8ed8239e4	false	probes_d.py p_e8ed8239e4	value=52.0 C; runs_of_8_within_1K_of_value=4 count; perturbed_equal_tops_value=52.0 C; perturbed_equal_tops_runs_of_8_within_1K_of_value=8 count	
+0c20eecb7a	false	probes_d.py p_0c20eecb7a	solves_in_comfort=1 count; action_actuated_in_comfort=comfort mode; action_actuated_perturbed_auto=optimized mode	
+3c779c805e	false	probes_d.py p_3c779c805e	time_kept_active_false_time_omitted=0 flag; time_kept_perturbed_active_omitted=1 flag	
+b535b915ef	false	probes_d.py p_b535b915ef	max_ready_temp_setpoint_60_draw_100l=45.0 C; max_ready_temp_perturbed_draw_2000l=60.0 C	
+96082facf4	false	probes_d.py p_96082facf4	max_move_of_targets_and_bounds_target_19_to_23=0.0 K; max_move_perturbed_comfort_day_21_to_23=2.0 K	
+0313b8b4de	false	probes_d.py p_0313b8b4de	snapshot_tagged_healthy_tank_probe_unavailable=1 flag; snapshot_tagged_healthy_perturbed_indoor_unavailable=0 flag	
+339253722b	false	probes_d.py p_339253722b	copies_of_pre_restore_learning_left=0 count; copies_left_perturbed_snapshot_taken_first=1 count	
+c31b4ad4e1	true	probes_d.py p_c31b4ad4e1	extra_group_ratios_reset=1 count; group_ratio_after_reset_was_1.3=1.0 ratio; extra_ratios_reset_perturbed_no_groups=0 count	The group ratios belong to the same learner.
+2786fb5a5f	false	probes_c.py p_2786fb5a5f	one_zone_radiators_max_plan_change_mass_0.2_vs_20=0.0 kW; one_zone_radiators_max_room_change=0.0 K; one_zone_perturbed_floor_max_plan_change=6.0 kW; one_zone_perturbed_floor_max_room_change=3.309431 K; two_zone_radiators_max_plan_change_mass_0.2_vs_20=0.0 kW; two_zone_radiators_max_room_change=0.0 K; two_zone_perturbed_floor_max_plan_change=5.969245 kW; two_zone_perturbed_floor_max_room_change=1.559474 K	
+b3a2c02938	false	probes.py knobs	cost share of the thermostat at 20: 0.36; at 2000: 0.69	At 20 the plan costs 36 percent of the thermostat baseline and sits 0.8 K off the target.
+470fde94de	true	probes_c.py p_470fde94de	breach_penalty_one_quarter_1K=60.0 SEK; breakeven_price_vs_loss_saved_that_quarter=5600.0 SEK/kWh; ratio_to_2.85_SEK_peak=1964.9 x; breakeven_price_vs_1K_of_air_and_slab_not_stored=14.0 SEK/kWh; plan_depth_under_floor_20_prices_x1=0.097 K; plan_steps_under_floor_prices_x1=7 count; plan_depth_under_floor_20_prices_x10=0.209 K; plan_steps_under_floor_prices_x10=10 count; plan_depth_under_floor_20_prices_x100=0.55 K; plan_steps_under_floor_prices_x100=38 count; plan_depth_x1_perturbed_floor_price_x1000=0.133 K; plan_steps_x1_perturbed=7 count	A quarter hour 1 K low costs about 2000 times the loss saved.
+c06080b451	true	probes_c.py p_c06080b451	combi_2L_enabled_cycle_active=0 count; combi_2L_enabled_cycle_temp=None degC; perturbed_no_potable_limit_cycle_active=1 count	The combi page states that a small drinking-water volume switches the cycle off.
+11843342e8	false	probes_c.py p_11843342e8	throttling_valve_buffer_samples_after_5h=0 count; throttling_valve_rate_before_after=0.3959/0.3959 rate; perturbed_not_throttling_samples=5 count; perturbed_rate_before_after=0.3959/0.5709 rate	Behind a throttling mixing valve the loss is never learned.
+4f28428cad	false	probes_c.py p_4f28428cad	combi_dhw_probe_only_buffer_level=None degC; combi_dhw_probe_only_wood_displacement=0.0 fraction; perturbed_buffer_level_from_dhw_probe_displacement=0.5 fraction	
+1f998f1ac8	false	probes_c.py p_1f998f1ac8	flat_price_min_4kW_peak_tank=56.97 degC; flat_price_min_4kW_dhw_energy=4.56 kWh; perturbed_min_0.3kW_peak_tank=53.3 degC; perturbed_min_0.3kW_dhw_energy=3.58 kWh	
+7d95be3796	false	probes_c.py p_7d95be3796	radiators_both_floors_fraction_0.0_slab_radiator_share=0.0/1.0 share; perturbed_radiators_up_floor_down_fraction_0.0_slab_radiator_share=1.0/0.0 share; radiators_both_floors_fraction_1.0_slab_radiator_share=0.0/1.0 share; perturbed_radiators_up_floor_down_fraction_1.0_slab_radiator_share=0.0/1.0 share	
+8b2455d121	false	probes_c.py p_8b2455d121	floor_loop_24K_over_ignored=1 count; floor_loop_24K_unblended_tank_verdict=unchecked:unblended_tank_water state; perturbed_tempered_loop_verdict=question:- state; radiator_loop_one_zone_limit=inf K; radiator_loop_with_zone_groups_limit=12.0 K	
+4731fb898d	true	probes_c.py p_4731fb898d	slab_after_return_45_floor_loop=22.0 degC; slab_after_return_32_floor_loop=29.7 degC; perturbed_no_limit_slab_after_return_45=38.8 degC	The next sentence states the 12 K refusal.
+3697806818	false	probes_c.py p_3697806818	stall_deadline_in_production=60.0 s; stalled_send_message_placeholders={'minutes': '30'} min; perturbed_reply_deadline_equal_to_stall_placeholders={'minutes': '1'} min	
+547628eacd	false	probes_c.py p_547628eacd	value_before_first_write=53 degC; first_writes=[48, 55] degC; written_back_after_hand_edit_45=[45] degC; perturbed_no_edit_adoption_written_back=[53] degC	
+7cea118361	false	probes_c.py p_7cea118361	inlet_plus_lift=33.0 degC; writes_with_power_sensor_default_loop=[38, 38] degC; perturbed_feedback_off_writes=[33, 33] degC	
+8d92a152d8	true	probes_c.py p_8d92a152d8	margin_for_expected_error_0.6_trust_0.5=0.3 K; perturbed_trust_0_margin=0.6 K; margin_for_expected_error_2.0_trust_0=0.8 K	The sentence says itself that the margin shrinks as accuracy improves.
+07e768ef57	false	probes_c.py p_07e768ef57	tiles_in_rotation=3 count; solves_with_no_tile_of_24_at_30min=7 count; perturbed_no_steady_clock_solves_with_no_tile=0 count	
+89975886d7	false	probes_c.py p_89975886d7	preset_values_on_the_model=4 count; preset_values_the_learner_seams_move=1 count; moved_keys=['house_heat_loss_coefficient'] keys; unmoved_keys=['house_thermal_mass', 'slab_heat_transfer', 'slab_thermal_mass'] keys; perturbed_preset_gives_loss_only_moved_of=1/1 count	
+6faecf948b	false	probes_c.py p_6faecf948b	no_valve_radiator_bend_exponent_over_linear=0.0 count; no_valve_plan_change_radiators_3kW_vs_30kW=0.0 kW; valve_but_nothing_learned_bend=0.0 count; perturbed_valve_and_evidence_bend=0.3 count; perturbed_valve_and_evidence_plan_change=5.4778 kW	
+686f2d0a21	false	probes.py disinfection_retries	writes in 10 updates 2; with the cap lifted 10	A refused switch-on is written twice per cycle, then not again until the cycle ends.
+36d8a80696	true	probes.py breach_attribute	floor_breach_causes published	
+16a9233be9	true	probes.py curve_weekly_creep	largest creep in any 7 days 0.6 K; 0.0 after a miss	
+745bee5c6f	false	probes.py assistant_notes_cut	150 typed: 150 sent; 500 typed: 199 sent	The description is cut to 200 characters without a word to the user.
+111423d2ae	false	probes.py assistant_notes_cut	150 typed: 150 sent; 500 typed: 199 sent	The description is cut to 200 characters without a word to the user.
+5b1823cf37	false	probes.py quick_setup_device_page	page opened with no device installed: 1	Quick setup opens this page whether or not a heat pump device exists.
+feef5a750f	false	probes.py page_names	pages of that name 0; the field is on Thermal model (expert)	No page or section is called House and heating system.
+78c6404b7d	false	probes.py thermal_page_asked_in_setup	6 of 13 fields are never asked in setup	Outlet limit, modulation, part-load loss, COP map, its defrost flag and COP learning exist only here.
+charge_ev_from_grid_headroom.yaml#862727ce77	false	probes.py headroom	11.8 kW without a house meter, 4.8 kW with one reading 9 kW	Without a house meter only the heat pump's own draw is subtracted.
+charge_ev_from_grid_headroom.yaml#d0d64e5e92	false	probes.py headroom	tariff on, out of its months: available 0; in season 1	With a tariff and no fuse it stays unavailable outside the billing months.
+notifications.yaml#346e56338d	false	probes.py notification_texts	names a saving it did not state: 1; control 0	The row that sets not_counted states no saving.
+notifications.yaml#c83359bb7b	false	probes.py notification_texts	one message says below the minimum and above the floor: 1	The reason is judged against the night or economy floor, the alert against the day minimum.
+notifications.yaml#4f0d719abc	false	probes.py notification_texts	entry_id filters in the blueprint: 0	One copy per entry sends every entry's events once per copy.
+notify_on_manual_plan.yaml#0464d6ba39	false	probe_blueprints.py	same override after a reload: 2 notifications; replacement with the same expiry: 1 in all	
+notify_on_manual_plan.yaml#8140d54173	false	probe_blueprints.py	same override after a reload: 2 notifications	
+notify_wood_cheaper_window.yaml#38928c3e3e	false	probe_blueprints.py	follow-ups on one day: 3	
+notify_wood_cheaper_window.yaml#ea07457a0c	false	probe_blueprints.py	follow-ups on one day: 3; a window that vanished and came back: 1	
+notify_wood_cheaper_window.yaml#1866732e44	false	probe_blueprints.py	a window already announced, gone and back: 1 more	
+services.yaml#393dbd9f50	false	probes.py service_wood_price	0, 20000 and 50000 accepted: 3 of 3	The action takes 0 to 50 million; the form stops at 10000, too low where a cubic metre costs more in the currency's units.
+make_card_figures.mjs#03cf841127	false	probes.py solar_paint_order	solar painted after the price: 1	
+make_model_figures.py#4dfbf50d5d	false	probes.py soft_floors	tank minimum inside a frame 37.6 C with a 1 kW pump, 45.0 C with 9 kW	The minimum is a priced floor; a pump too small for the load goes under it.
+make_readme_figures.py#897c115e98	false	probes.py soft_floors	room 8.0 C with a 1 kW pump under an 18.5 C floor	The comfort floor is a price, not a constraint.
+c429ff8975	false	probes_c.py p_7d95be3796	radiators_both_floors_fraction_0.0_slab_radiator_share=0.0/1.0 share; perturbed_radiators_up_floor_down_fraction_0.0_slab_radiator_share=1.0/0.0 share; radiators_both_floors_fraction_1.0_slab_radiator_share=0.0/1.0 share; perturbed_radiators_up_floor_down_fraction_1.0_slab_radiator_share=0.0/1.0 share	Holds only with radiators upstairs and floor heating downstairs.
+678336a7a4	false	probes_c.py p_89975886d7	preset_values_on_the_model=4 count; preset_values_the_learner_seams_move=1 count; moved_keys=['house_heat_loss_coefficient'] keys; unmoved_keys=['house_thermal_mass', 'slab_heat_transfer', 'slab_thermal_mass'] keys; perturbed_preset_gives_loss_only_moved_of=1/1 count	Only the heat loss is refined; the thermal masses and the slab transfer stay as derived.
+9176166bf7	false	probes_b.py p_206f34a662	observed=1 count; perturbed=0 count	
+8086f0bb01	false	probes_d.py p_5cda3fbd5a	plan_held_to_Heating_under_duty_control=0 flag; plan_held_to_Heating_perturbed_duty_off=1 flag	
+10cf3f4f04	false	probes_d.py p_5cda3fbd5a	plan_held_to_Heating_under_duty_control=0 flag; plan_held_to_Heating_perturbed_duty_off=1 flag	
+e09634fdca	false	probes_d.py p_726bdbc231	suggestions_for_held_unset_63C=0 count; suggestions_perturbed_no_range_filter=1 count	
+18b73630ef	false	probes.py typed_heat_loss	never typed: counts as answered 0	A heat loss nobody typed is reported as typed in.
+36f31092e8	false	probes.py knobs	cost span 16.57 SEK by comfort weight, 25.54 SEK by price weight	Price weight moves the cost more over the offered ranges.
+notifications.yaml#ab4dc5f116	false	probes.py future_stamp_text	renders without a limit: 0	For an input without an age limit the text does not render.
+pages.json#16a6f3ae6a	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#1a9c16525d	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#e51212b395	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#45860ee579	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#40013546c8	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#3e2b5dd1cf	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#c9a69a00c7	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#d7980faece	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#b4d3bb87d4	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#16a6f3ae6a.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#1a9c16525d.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#e51212b395.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#45860ee579.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#40013546c8.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#3e2b5dd1cf.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#c9a69a00c7.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#d7980faece.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+pages.json#b4d3bb87d4.1	true	HPO_PAGES_OUT=<dir> node tests/card_browser.mjs	digest equal to the live page, 18 of 18	
+bcff4c336e	true	probes.py preheat_before_off	28.06 kWh in the 6 h before, 27.64 without a window, 0 inside	
+31fdd7ef41	true	git show v5.1.6:custom_components/heatpump_optimizer/climate.py (and v5.1.7)	_attr_max_temp is the warmest temperature + 1 at v5.1.6, the warmest temperature at v5.1.7	
+65c7965881@options/error/prefill_device_unreadable	false	check.py dev/audit/rounds/round13/D6/s2/evidence/b04.tsv --unit 65c7965881	live: config_flow.py: resolved = modbus_prefill.candidates(prefix)	On the options page an empty device reads the Modbus prefix; there is no setup to continue.
+services.yaml#b2198ae84e	true	probes_e.py hassfest_either_place	hassfest 2026.12.4: 4 checks for a missing name or description, 0 of them applied to a custom integration	
+services.yaml#8acb3a7ffb	true	probes_e.py hassfest_either_place	hassfest 2026.12.4: 0 comparisons of a services.yaml text with its translation	
+45889e57ec	true	probes_e.py weather_irradiance	29 of 30 weather integrations of Home Assistant 2026.12.4 name no irradiance; the weather entity has no such key	
+bec1e06873	true	probes_e.py cloud_republishes	myuplink: 0 reading sensors check the connection, which a separate binary sensor reports	
+705d073eea	true	probes_e.py lan_unavailable	5 of 5 local heat pump integrations read raise UpdateFailed on a failed read, which makes the entities unavailable; so do core modbus entities	
+e4307f3436	true	probes_e.py polled_every_few_minutes	MELCloud 15 min, Weheat 2 min per pump, Daikin Onecta 7.2 min at best (200 calls a day); "many" read as three makers	
+2deca6724c	false	probes_e.py backup_heater_type	1 register value with a wrong page text: 5; 0 when the text excepts 5 too	Value 5 is "Boiler only" in the option table of the package the page reads: a boiler, no electric heat.
+make_card_figures.mjs#0d9ee93123	false	probes_e.py band_width_by_lead	2.0 K at 1 h, 0.4 K at 24 h on a record whose errors shrink; 4 narrowing steps, 0 with a running maximum	The band follows the recorded error of the nearest lead bucket; it widens only where that record grows.
+5c4fea7997	true	WebSearch Fluvius capaciteitstarief kwartierpiek	Flanders has billed the highest quarter-hour average of the month since 2023 (stad.gent, vlaamsenutsregulator.be); a quarter-hour peak is never below the hourly mean	
+ab2e8a469d	true	WebSearch Daikin 7000 write cycles per year	two P1/P2 gateway projects quote a Daikin manual with at most 7000 setting changes a year; 12 a day is 4380, 19 is 6935, 20 is 7300. Daikin's own page is blocked here	
+e4065bf364	true	WebFetch github.com/Bankaifan/ha-luxtronik-shi	its README gives -5.0 to +5.0 K for the overall offset and says the firmware resets anything beyond; the SG-Ready step is not sourced, the text calls the 3 K an estimate	
+75576a060c	true	WebFetch github.com/Bankaifan/ha-luxtronik-shi	its README: values are dropped after 600 s without access and after a restart; error 816 (several writers) drops writes without an error code. The 0.5 K hysteresis minimum rests on pump_arbiter.py:295 only	
+f1281b2c6e	true	WebSearch heat pump low flow error on switching to hot water	an installer describes the switch to the cylinder coil choking the flow below the threshold, which raises the flow fault (bespokeheatingandcooling.co.uk, search extract)	
+b147736704	true	WebSearch disinfection only works in DHW mode	manual extracts for the MQD-8DC, Midea and Auratsu tie disinfection to the hot water mode; Grant does not. "Many" read as three brands	

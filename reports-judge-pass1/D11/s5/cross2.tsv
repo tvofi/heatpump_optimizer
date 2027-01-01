@@ -1,0 +1,2 @@
+tools/audit/seat/review_packet.py	CONTROL	ok	41.6	bash tools/audit/seat/body_push.sh --self-test -> 0 body_push self-test: 81 checks, 0 failed | python3 tools/audit/seat/cloud_dispatch.py --self-test -> 0 cloud_dispatch self-test: 272 checks, 0 failed | python3 tools/audit/seat/batch_build.py --self-test -> 0 batch_build self-test: 158 checks, 0 failed
+tools/audit/seat/review_packet.py	2342:status:139209	SURVIVED	42.5	

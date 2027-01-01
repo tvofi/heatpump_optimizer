@@ -1,0 +1,3 @@
+ebe830fc10	agree	zone_flow.py:56	FIELD_ROOMS: Final = "zone_rooms"	The zone form offers the room thermometers once rooms are listed.
+46bbe89f1e	agree	zone_flow.py:62	FIELD_REMOVE: Final = "zone_remove"	The zone form offers removal for an existing zone.
+6fb9861c73	agree	setup_page.py:23	vol.Required("confirm", default=False)	The apply page asks for the tick.

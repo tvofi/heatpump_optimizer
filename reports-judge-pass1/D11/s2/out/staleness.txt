@@ -1,0 +1,90 @@
+published ['r11-seam-actuation-writes', 'r11-seam-docs', 'r11-seam-kernel-step', 'r11-seam-product-text'] | in roster: []
+critical R13-ARCHITECT-PLAN rank 2
+critical R12-SEAM-solver-tank-credit rank 2
+critical R12-SIMPLIFY-P08 rank 2
+critical R12-OWNER-COMBI-LAYERED rank 2
+critical R12-ONE-ENGINE rank 2
+critical R12-TEXT-comments-production rank 2
+critical R12-CLASS-CLOSE-GOV rank 2
+critical R13-CLOSEOUT-CLEANUP rank 2
+critical R13-STAMP-ROUND-MAJOR rank 2
+handover-unresolved ${PIPESTATUS}
+handover-unresolved -c
+handover-unresolved /repos/<owner>/<repo>/rulesets/<id>
+handover-unresolved 4551357
+handover-unresolved ?per_page=100&page=N
+handover-unresolved GET /repos/.../rules/branches/<branch>
+handover-unresolved WIP n/6
+handover-unresolved all
+handover-unresolved all(())
+handover-unresolved archive/<ref>
+handover-unresolved bin
+handover-unresolved fda9bed
+handover-unresolved list_start_targets
+handover-unresolved now
+handover-unresolved pipestatus
+handover-unresolved r13_card_design_concepts.html
+handover-unresolved r13_card_design_concepts.md
+handover-unresolved ssh.github.com:443
+handover-unresolved step.<id>.sections.<s>.data.<field>
+handover-unresolved tasks/<agentId>.output
+ref ok design/r13-per-room 13d3703a2a52 13d3703a2a52
+ref ok design/r13-per-room-r5 50a19362678f 50a19362678f
+ref ok design/r13-help-page-v2 d0a5958696e0 d0a5958696e0
+ref ok design-verdict/r13-per-room 6cd951234694 6cd951234694
+ref ok handoff/r13-nzone-proto-p1-p3 40ece60994b5 40ece60994b5
+ref ok handoff-body/r13-nzone-proto-p1-p3 53b638dcd56c 53b638dcd56c
+ref ok handoff/r13-nzone-p4-v1 ca9d9ea6bd0a ca9d9ea6bd0a
+ref ok handoff/r13-nzone-p5-v1 36bf3bc12fc8 36bf3bc12fc8
+ref ok handoff/r13-nzone-p6a-v1 c76fd1e50d35 c76fd1e50d35
+ref ok handoff/r13-nzone-p6b-v1 35bc9f82a6a7 35bc9f82a6a7
+ref ok handoff/r13-nzone-integrated-v1 bffa124db3a6 bffa124db3a6
+ref ok handoff-wip/r13-ha-deps-pr1 b1b9164b9228 b1b9164b9228
+roster-unresolved R12-CLASS-CLOSE-PRODUCT dev/audit/harnesses/m4_runs.py 
+roster-unresolved R12-OWNER-STATELESS-DOCS .claude/workflows/web-decomp-stage.js 
+roster-unresolved R12-SEAM-solver-objective custom_components/heatpump_optimizer/strings.js 
+roster-unresolved R12-SEAM-solver-objective dev/audit/rounds/round12/D17/k2/c_evening_sag.py 
+roster-unresolved R12-SEAM-solver-objective dev/audit/rounds/round12/plan/PLAN.md 
+roster-unresolved R12-TEXT-dev-docs dev/README 
+roster-unresolved R12-TEXT-dev-docs dev/audit/README 
+roster-unresolved R12-TEXT-dev-docs dev/audit/rounds/round12/D10/req_typed.py 
+roster-unresolved R12-TEXT-product-strings custom_components/heatpump_optimizer/strings.js 
+roster-unresolved R12-TEXT-product-strings custom_components/heatpump_optimizer/translations/da.js 
+roster-unresolved R12-TEXT-product-strings custom_components/heatpump_optimizer/translations/de.js 
+roster-unresolved R12-TEXT-product-strings custom_components/heatpump_optimizer/translations/en.js 
+roster-unresolved R12-TEXT-product-strings custom_components/heatpump_optimizer/translations/nb.js 
+roster-unresolved R12-TEXT-verify-strings dev/audit/rounds/round12/plan/TEXT-PLACEMENT.md 
+roster-unresolved R13-ARCHITECT-PLAN dev/audit/rounds/round13/plan/PLAN.md 
+decision 0001 accepted | STATUS IN FORCE, NOTE SAYS LAPSED
+decision 0002 accepted 
+decision 0003 accepted 
+decision 0004 accepted. Supersedes nothing; sits beside `0002`, which it i 
+decision 0005 superseded 
+decision 0006 superseded 
+decision 0007 accepted, 2026-09-09, by the repository owner; amended 2026- 
+decision 0008 accepted in principle by the repository owner on 2026-09-10  
+decision 0009 recorded 2026-09-14 from the repository owner's in-session i 
+decision 0010 recorded 2026-09-16 from the repository owner's ruling, take 
+decision 0011 recorded 2026-09-19 from the repository owner's decision, #2 
+decision 0012 Revoked 2026-10-21 (owner addendum 6322712314); kept as hist 
+decision 0013 recorded 2026-09-24 from the repository owner's ruling of th 
+decision 0014 recorded 2026-10-21 from the repository owner's rulings R16– 
+decision 0015 recorded 2026-10-22 from the repository owner's rulings of 2 
+decision 0016 recorded 2026-10-29 from the repository owner's ruling of th 
+decision 0017 recorded 2026-11-12 from the repository owner's rulings of t 
+decision 0018 accepted 2026-11-15 (PR #3575, approved by `tvofi` at 
+RESULT critical_groups=9 count
+RESULT critical_unpublished=9 count
+RESULT published_in_roster=0 count
+RESULT handover_tokens=316 count
+RESULT handover_unresolved=20 count
+RESULT handover_refs_moved=0 count
+RESULT roster_paths_cited=471 count
+RESULT roster_unresolved=15 count
+RESULT plan_paths_cited=143 count
+RESULT plan_paths_gone=62 count
+RESULT decisions=18 count
+RESULT decisions_lapsed_in_force=1 count
+RESULT thread_factor=1.0 ratio
+RESULT load1=1.32 load
+RESULT swapins=0 count

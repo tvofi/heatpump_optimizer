@@ -1,0 +1,380 @@
+{
+  "dimension": "D4",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D4/s1-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D4.M1",
+      "enumerator": "node tests/card_drift.mjs --list (50 states) x language row of python3 tools/audit/check_scopes.py --repo <repo> --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 --population (da,de,en,fi,nb,sv)",
+      "universe": 300,
+      "examined": 300,
+      "not_reached": [],
+      "redispatched": [
+        {"item": "C1", "state": "examined"},
+        {"item": "C2", "state": "examined"},
+        {"item": "C3", "state": "examined"},
+        {"item": "C4", "state": "examined"},
+        {"item": "C5", "state": "not_reached"}
+      ],
+      "evidence": "Drove all 49 renderable card_drift.mjs states x 6 languages (294 cells) x 3 viewports (375x812, 768x1024, 1280x800) x 2 themes (light, dark) x 3 modes (fine, coarse, reduced) = 5,292 Chromium renders via dev/audit/rounds/round13/D4/s1-twin/d4_m1_sweep.mjs, plus tests/card_browser.mjs (165/165 ok) and targeted Chromium checks for unrendered states (scenario savings, wood slots, AI task select, assistant accepted table, non-admin advisor, mismatched themes, dual-zone lines). Completed the remaining 6 cells (editor_schema x {da,de,en,fi,nb,sv}) inside a locally stood-up Home Assistant 2026.12.4 instance with real home-assistant-frontend==20261125.7 (<ha-form>, series expanded, scenario_savings enabled) via dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs: 108 editor renders (6 langs x 3 viewports x 2 themes x 3 modes), 24 refused-config error renders (hours=0, currency='INVALID'), 24 process-card editor renders, and 108 live Lovelace heatpump-optimizer-card renders using entity states posted via /api/states (rather than the owner's live backend install), plus dev/audit/rounds/round13/D4/s1-twin/editor_tab_edges_ha.mjs (27/27 keyboard Tab stops reached in expanded <ha-form>, 9/9 CONFIG_CHECKS edge cases, 5/5 dialog pages inside HA Lovelace with 0 px body overflow at 1280x900). Known open findings encountered: D4-s1-01 (still reproduces on layout-editor pipes), D4-s1-02 (no longer overflows chart bottom at baseline: fitWhy drops .tt-shared), D4-s3-03 (tooltip text >= 12 px at baseline). Findings: D4-s1-71 through D4-s1-75 (no new defects in editor_schema or live HA Lovelace beyond D4-s1-75, which reproduces in real HA 2026.12.4 at 2.87:1 light / 2.74:1 dark). C5 (round 12 first-cut report not archived) remains not_reached under the finder wall."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D4.M1",
+      "what": "C5: round 12 first-cut report not archived (s1); cannot be inspected under the finder wall."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D4-s1-71",
+      "scope": "D4-s1",
+      "step": "D4.M1",
+      "title": "Advisor page 2nd+ unpriced .fact-row overflows button and clips at dialog edge",
+      "severity": "high",
+      "claim": "On the Advisor page, every unpriced sensor row after the first omits max-width: 60% and drops from 12 px to 14 px, overflowing .fact-row and clipping past dialog.expanded in all six languages at 375x812 (up to 703.0 px past button / 672.0 px past dialog in de) and 768x1024 (up to 333.8 px / 298.8 px).",
+      "mechanism": "CSS line 10461 targets '.fact-unpriced-head + .fact-row .fact-value, .fact-row.unpriced .fact-value { font-size: var(--hpo-text-xs, 12px); max-width: 60%; }', using the adjacent-sibling combinator '+' instead of '~'. renderAdvisorPage (line 16074) emits class='fact-row' without the 'unpriced' class for unpriced rows, so the 2nd+ unpriced row inherits .fact-value { flex: 0 0 auto; } with no width cap and renders its full explanation sentence on one line (660.7-919.6 px wide), clipping against dialog.expanded { overflow: hidden } for both admin (<button>) and non-admin (<div>) users.",
+      "evidence": {
+        "command": "node dev/audit/rounds/round13/D4/s1-twin/advisor_unpriced_overflow.mjs",
+        "harness_path": "dev/audit/rounds/round13/D4/s1-twin/advisor_unpriced_overflow.mjs",
+        "value": 703,
+        "unit": "px",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, 15 GiB RAM, Chromium 161.0.8219.4 (Playwright 1.66.1)",
+        "cpu_or_wall": "n/a",
+        "contention_note": "pixel geometry is contention-immune",
+        "tolerance": "±1.0 px",
+        "load1": 7.75,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:renderAdvisorPage",
+      "perturbation": {
+        "change": "In-memory CSS selector change '.fact-unpriced-head + .fact-row .fact-value,' -> '.fact-unpriced-head ~ .fact-row .fact-value,' (same effect as adding the 'unpriced' class in rowHtml)",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Maximum horizontal overflow (px) of .fact-value right edge past its owning .fact-row across da,de,en,fi,nb,sv x {375x812,768x1024,1280x800}",
+      "phenomenon_property": "Every unpriced .fact-row on the Advisor page wraps its .fact-value inside its row container (max-width: 60%, 12 px) so no explanation overflows or clips at any viewport or language (fails D4-criteria.md P1).",
+      "seam_rule": "dev/audit/rounds/round13/D4/s1-twin/advisor_unpriced_overflow.mjs",
+      "null_control": {
+        "command": "node dev/audit/rounds/round13/D4/s1-twin/advisor_unpriced_overflow.mjs",
+        "value": 0,
+        "note": "First unpriced row (dhw_temp_entity) matches '+' and measures 0.0 px overflow at all 18 lang x viewport cells"
+      },
+      "reproduction_steps": [
+        "Open the card dialog on the Advisor page with at least two unpriced sensor_advisor candidates (e.g. card_drift.mjs advisor_page fixture).",
+        "View at 375x812 or 768x1024 in any of da, de, en, fi, nb, sv.",
+        "Scroll to the second unpriced row (outdoor_temp_entity): its .fact-value overflows the button right edge and clips at dialog.expanded (screenshot: screens/advisor-unpriced-en-375.png)."
+      ],
+      "proposed_fix_scope": "Add the 'unpriced' class to unpriced rows in renderAdvisorPage (line 16074) and/or change '+' to '~' in the CSS rule at line 10461.",
+      "files": ["custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"],
+      "stop_rule_class": "bug",
+      "class_guess": "P9"
+    },
+    {
+      "id": "D4-s1-72",
+      "scope": "D4-s1",
+      "step": "D4.M1",
+      "title": "Four HTML controls omitted from htmlTargetFloor render below 24 px fine and 44 px coarse floors",
+      "severity": "high",
+      "claim": "Four interactive HTML controls (.savings-scenario-chip at 22.0 px, .wi-wood-start at 21.3 px, .wi-wood-end at 21.3 px, and .wi-wood-liters at 21.0 px) are omitted from htmlTargetFloor and render below both the 24 px fine-pointer and 44 px coarse-pointer hit-target floors.",
+      "mechanism": "htmlTargetFloor (lines 9307-9334) is a hand-maintained CSS selector allowlist. .savings-scenario-chip (line 16338, padding: 3px 10px, font-size: 12px) and the three wood-slot inputs (.wi-wood-start, .wi-wood-end, .wi-wood-liters at lines 18258-18266) are absent from that allowlist and fall back to compact padding or browser-default ~21 px control heights under both fine and coarse pointers. Distinct from known open D4-s1-01 (which covers SVG layout-editor path.setup-pipe hit targets).",
+      "evidence": {
+        "command": "node dev/audit/rounds/round13/D4/s1-twin/html_target_floor_gaps.mjs",
+        "harness_path": "dev/audit/rounds/round13/D4/s1-twin/html_target_floor_gaps.mjs",
+        "value": 4,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, 15 GiB RAM, Chromium 161.0.8219.4 (Playwright 1.66.1)",
+        "cpu_or_wall": "n/a",
+        "contention_note": "pixel geometry and counts are contention-immune",
+        "tolerance": "exact for counts, ±0.5 px",
+        "load1": 7.88,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:cardStyles",
+      "perturbation": {
+        "change": "In-memory addition of '.savings-scenario-chip, .wi-wood-start, .wi-wood-end, .wi-wood-liters' to htmlTargetFloor selector list",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of the 4 controls (.savings-scenario-chip, .wi-wood-start, .wi-wood-end, .wi-wood-liters) below 23.5 px (fine) or 43.5 px (coarse) at 375x812",
+      "phenomenon_property": "Every interactive HTML control rendered by the card meets >= 24x24 px on fine pointers and >= 44x44 px on coarse pointers (fails D4-criteria.md F1).",
+      "seam_rule": "dev/audit/rounds/round13/D4/s1-twin/html_target_floor_gaps.mjs",
+      "null_control": {
+        "command": "node dev/audit/rounds/round13/D4/s1-twin/html_target_floor_gaps.mjs",
+        "value": 0,
+        "note": "In-allowlist controls .wi-remove-wood (34.2x34 px fine, 44x44 px coarse) and .wi-quiet-frac (129x24 px fine, 129x44 px coarse) have 0 violations"
+      },
+      "reproduction_steps": [
+        "Open Savings with a scenario_savings row: .savings-scenario-chip measures 100.7x22.0 px under both fine and coarse pointers.",
+        "Open Plan with what_if enabled and wood_fuel.show_whatif=true, click Add wood slot: .wi-wood-start and .wi-wood-end measure 211.3x21.3 px and .wi-wood-liters measures 185.0x21.0 px under both fine and coarse pointers."
+      ],
+      "proposed_fix_scope": "Add .savings-scenario-chip, .wi-wood-start, .wi-wood-end, and .wi-wood-liters to htmlTargetFloor (lines 9307-9331) and cover them in card_browser.mjs.",
+      "files": ["custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"],
+      "stop_rule_class": "bug",
+      "class_guess": "P9"
+    },
+    {
+      "id": "D4-s1-73",
+      "scope": "D4-s1",
+      "step": "D4.M1",
+      "title": "Unwrapped .savings-table and .asst-table force whole .dlg-body horizontal scroll without hint",
+      "severity": "medium",
+      "claim": "At 375x812, .savings-table (11 of 12 language x scenario cells, up to 187.9 px overflow in fi with scenario savings) and .asst-table (6 of 6 languages, 91.5-128.0 px overflow) lack local scroll wrappers and scroll hints, forcing the entire .dlg-body to scroll horizontally.",
+      "mechanism": "Only .setup-canvas, .replay, and .pv-canvas wrap wide content in a local overflow-x:auto container (with .pv-scroll-hint on the Process view). .savings-table (line 23353) and .asst-table (line 16167) rely on .dlg-body { overflow-x: auto } (R7-D4-01, line 9848), so on phones with overlay scrollbars trailing columns (% and Scenario savings) disappear off the right edge with no scroll cue, and sideways dragging shifts headings, toggle chip, receipt, and notes out of view. Note: .dlg-body remains scrollable, so severity is medium.",
+      "evidence": {
+        "command": "node dev/audit/rounds/round13/D4/s1-twin/savings_table_overflow.mjs",
+        "harness_path": "dev/audit/rounds/round13/D4/s1-twin/savings_table_overflow.mjs",
+        "value": 17,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, 15 GiB RAM, Chromium 161.0.8219.4 (Playwright 1.66.1)",
+        "cpu_or_wall": "n/a",
+        "contention_note": "pixel geometry and counts are contention-immune",
+        "tolerance": "exact for counts, ±1.0 px",
+        "load1": 2.7,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:renderSavingsPage",
+      "perturbation": {
+        "change": "In-memory wrap of .savings-table and .asst-table in local <div style='overflow-x:auto'> containers",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of 375x812 cells across da,de,en,fi,nb,sv where .savings-table (scen=false/true) or .asst-table causes .dlg-body.scrollWidth > .dlg-body.clientWidth + 0.5",
+      "phenomenon_property": "Wide card tables scroll inside their own local overflow-x:auto wrapper (with a scroll hint when overflowing) without dragging the surrounding dialog body horizontally (D4-criteria.md P1 / D4.M1).",
+      "seam_rule": "dev/audit/rounds/round13/D4/s1-twin/savings_table_overflow.mjs",
+      "null_control": {
+        "command": "node dev/audit/rounds/round13/D4/s1-twin/savings_table_overflow.mjs",
+        "value": 0,
+        "note": ".receipt-table fits inside 321 px at 375x812 across all 6 languages (0 cells) and all tables fit at 1280x800 (0 cells)"
+      },
+      "reproduction_steps": [
+        "Open Savings at 375x812 in de/fi/nb/da/sv (without scenario: +3.4 to +60.6 px; en fits at 0 px) or any of the 6 languages with scenario_savings (+58.3 to +187.9 px); see screens/savings-de-375.png and screens/savings-fi-scen-375.png.",
+        "Open Setup with an accepted setup-assistant proposal table at 375x812 in any of the 6 languages (+91.5 to +128.0 px table overflow, +95 to +132 px .dlg-body overflow)."
+      ],
+      "proposed_fix_scope": "Wrap .savings-table (line 23353) and .asst-table (line 16167) in overflow-x:auto containers with the existing scroll-hint pattern when scrollWidth > clientWidth.",
+      "files": ["custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"],
+      "stop_rule_class": "bug",
+      "class_guess": "P9"
+    },
+    {
+      "id": "D4-s1-74",
+      "scope": "D4-s1",
+      "step": "D4.M1",
+      "title": "What-if .wi-field slider rows overflow .dlg-body at 375 px in five of six languages",
+      "severity": "medium",
+      "claim": "At 375x812 on the expanded Plan dialog, .whatif .wi-field slider rows overflow the 321 px .dlg-body horizontally in 5 of 6 languages (fi +86 px, da +67 px, de +24 px, en +11 px, nb +7 px; only sv fits), forcing the entire Plan dialog body to scroll sideways.",
+      "mechanism": "CSS lines 10476-10479 declare '.whatif .wi-field { display: flex; align-items: center; gap: 8px; }' without flex-wrap, '.whatif .wi-field > span { white-space: nowrap; }', and '.whatif input[type=\"range\"] { width: 10em; }'. Combined with .wi-value (min-width: 3.5em), the label + slider + value readout exceed 321 px on a phone in every language except Swedish, causing .dlg-body to scroll horizontally and push the chart, buttons, and slider readout off screen.",
+      "evidence": {
+        "command": "node dev/audit/rounds/round13/D4/s1-twin/wi_field_overflow.mjs",
+        "harness_path": "dev/audit/rounds/round13/D4/s1-twin/wi_field_overflow.mjs",
+        "value": 86,
+        "unit": "px",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, 15 GiB RAM, Chromium 161.0.8219.4 (Playwright 1.66.1)",
+        "cpu_or_wall": "n/a",
+        "contention_note": "pixel geometry is contention-immune",
+        "tolerance": "±1.0 px",
+        "load1": 2.31,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:WhatIfPanel",
+      "perturbation": {
+        "change": "In-memory CSS change adding 'flex-wrap: wrap; max-width: 100%;' to .whatif .wi-field and changing '.whatif .wi-field > span' to 'white-space: normal;'",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Maximum horizontal overflow (px) of .whatif .wi-field / .dlg-body past .dlg-body.clientWidth at 375x812 across da,de,en,fi,nb,sv",
+      "phenomenon_property": "Every .whatif .wi-field row wraps within .dlg-body at 375x812 across all six languages without introducing horizontal dialog scroll (D4-criteria.md P1).",
+      "seam_rule": "dev/audit/rounds/round13/D4/s1-twin/wi_field_overflow.mjs",
+      "null_control": {
+        "command": "node dev/audit/rounds/round13/D4/s1-twin/wi_field_overflow.mjs",
+        "value": 0,
+        "note": "At 1280x800 all 6 languages measure 0.0 px overflow (and sv fits at 375x812)"
+      },
+      "reproduction_steps": [
+        "Open expanded_plan at 375x812 with language fi (or da, de, en, nb).",
+        "Scroll down to the Temperatures slider section: the DHW-minimum label (fi/da/de/nb) or Comfort temperature label (en) plus range input plus readout exceed 321 px and force .dlg-body to scroll horizontally (screenshot: screens/wi-dhw-fi-375.png)."
+      ],
+      "proposed_fix_scope": "Add flex-wrap: wrap and max-width: 100% to .whatif .wi-field and remove white-space: nowrap on .whatif .wi-field > span (lines 10476-10479).",
+      "files": ["custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"],
+      "stop_rule_class": "bug",
+      "class_guess": "P9"
+    },
+    {
+      "id": "D4-s1-75",
+      "scope": "D4-s1",
+      "step": "D4.M1",
+      "title": "Non-primary dashed smooth-line traces fall below 3:1 contrast due to stroke-opacity 0.7",
+      "severity": "medium",
+      "claim": "All non-primary smooth-line chart traces (dhw_temp_lo, dhw_temp_hi, and house_temp upper/lower zone lines) render with stroke-opacity=\"0.7\", dropping below the 3.0:1 WCAG 1.4.11 / D4-criteria.md P2 chart-mark contrast floor in both light and dark themes (worst: 2.74:1 for dhw_temp dark, 2.87:1 light; 2.99:1 for house_temp in both themes).",
+      "mechanism": "Line 13349 emits `stroke-dasharray=\"3 3\" stroke-opacity=\"0.7\"` for every `!line.primary` smooth curve. Unlike area washes, these dashed lines have no opaque backing stroke, so 0.7 opacity pulls dhw_temp (#c2477a/#d55181, 4.69:1/4.32:1 opaque) to 2.87:1/2.74:1 and house_temp (#008300/#1f9d1f, 4.95:1/4.79:1 opaque) to 2.99:1/2.99:1. tests/card_browser.mjs R9-UI-4 (line 579) multiplies only cs.opacity and ignores cs.strokeOpacity, so it missed this failure.",
+      "evidence": {
+        "command": "node dev/audit/rounds/round13/D4/s1-twin/chart_secondary_line_contrast.mjs",
+        "harness_path": "dev/audit/rounds/round13/D4/s1-twin/chart_secondary_line_contrast.mjs",
+        "value": 8,
+        "unit": "count",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, 4 vCPU, 15 GiB RAM, Chromium 161.0.8219.4 (Playwright 1.66.1)",
+        "cpu_or_wall": "n/a",
+        "contention_note": "composited colour contrast is contention-immune",
+        "tolerance": "exact counts, ±0.05 ratio",
+        "load1": 2.37,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:renderChart",
+      "perturbation": {
+        "change": "In-memory removal of 'stroke-opacity=\"0.7\"' from line 13349 while keeping 'stroke-dasharray=\"3 3\"'",
+        "expected_direction": "to_zero",
+        "observed_value": 0
+      },
+      "metric_definition": "Count of rendered non-primary dashed smooth-line paths (dhw_temp_lo/hi and house_temp upper/lower) with composited stroke contrast < 3.0:1 against rect.panel across light and dark themes",
+      "phenomenon_property": "Every stroked smooth-line chart series, primary or secondary/dashed, achieves >= 3.0:1 composited contrast against rect.panel in both light and dark themes (fails D4-criteria.md P2).",
+      "seam_rule": "dev/audit/rounds/round13/D4/s1-twin/chart_secondary_line_contrast.mjs",
+      "null_control": {
+        "command": "node dev/audit/rounds/round13/D4/s1-twin/chart_secondary_line_contrast.mjs",
+        "value": 0,
+        "note": "Primary solid lines (stroke-opacity: 1.0) measure 4.69:1/4.32:1 (dhw_temp) and 4.95:1/4.79:1 (house_temp), 0 below 3.0:1"
+      },
+      "reproduction_steps": [
+        "Render plan_inline with dhw_temp_lo/dhw_temp_hi (default fixture) and/or house_temp upper/lower zone temperatures in light and dark themes.",
+        "Composite getComputedStyle(el).stroke at getComputedStyle(el).strokeOpacity (0.7) over rect.panel fill: dhw_temp measures 2.87:1 (light) and 2.74:1 (dark); house_temp measures 2.99:1 in both themes."
+      ],
+      "proposed_fix_scope": "Remove stroke-opacity=\"0.7\" at line 13349 (dashes already distinguish secondary traces) and include strokeOpacity/fillOpacity in tests/card_browser.mjs R9-UI-4.",
+      "files": ["custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js"],
+      "stop_rule_class": "bug",
+      "class_guess": "P9"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "known open D4-s1-01 still reproduces",
+      "command": "node dev/audit/rounds/round13/D4/s1-twin/d4_m1_sweep.mjs --states layout_editing_dragged --langs en --viewports 375x812 --themes light --modes fine,coarse",
+      "value": "path.setup-pipe.layout-match bounding boxes measure 34.22x5.44, 0x10.89, 34.22x29.55, 34.22x16.33 px (stroke-width 3.5px) at 375x812"
+    },
+    {
+      "claim": "known open D4-s1-02 no longer overflows chart bottom at baseline (fitWhy now drops .tt-shared when too tall)",
+      "command": "shared_steps_hover across da,de,en,fi,nb,sv at 375x812 (Chromium)",
+      "value": "bottomOver=-9.1 (da), -22.3 (de), -48.6 (en), -35.5 (fi,nb,sv) px; hasShared=false on all 6"
+    },
+    {
+      "claim": "known open D4-s3-03 tooltip text meets 12 px floor at baseline (not checked on .sp-note/.layout-verdict in same snippet)",
+      "command": "getComputedStyle(el).fontSize on .tooltip, .tooltip * in shared_steps_hover at 375x812",
+      "value": "0 elements below 11.9 px"
+    },
+    {
+      "claim": "tests/card_browser.mjs passes all existing browser checks on Chromium 1260",
+      "command": "PLAYWRIGHT_BROWSERS_PATH=<pw-browsers> node tests/card_browser.mjs",
+      "value": "exit=0, 165 ok lines, ALL BROWSER CHECKS PASSED"
+    },
+    {
+      "claim": "Full 49-state x 6-language x 3-viewport x 2-theme x 3-mode sweep (5,292 runs) shows zero runtime, contrast, motion, i18n, focus-ring, dialog-escape, or hover-shift failures",
+      "command": "node dev/audit/rounds/round13/D4/s1-twin/d4_m1_sweep.mjs (across en,de,sv,da,fi,nb)",
+      "value": "console_errors=0, page_errors=0, contrast=0, svgContrast=0 (with fillOpacity), motion=0, i18n=0, tabNoRing=0, tabDialogEscape=0, hoverShift=0"
+    },
+    {
+      "claim": "Mismatched HA theme pairings (darkVars+lightMode and lightVars+darkMode) pass 4.5:1 text contrast on 7 additional interactive states (boost_running, away_return, wood_alert, score_open, picker_open, draft_menu, layout_edit)",
+      "command": "Chromium sweep of 7 states x 2 mismatched pairings at 375x812",
+      "value": "0 text runs below 4.5:1"
+    },
+    {
+      "claim": "Keyboard Tab reaches every focusable control on expanded_plan and whatif_weekly once consecutive same-element <input type=time> sub-fields are skipped",
+      "command": "Real Playwright page.keyboard.press('Tab') loop at 1280x800",
+      "value": "expanded_plan: 36/36 reached (0 unreached); whatif_weekly: 44/44 reached (0 unreached)"
+    },
+    {
+      "claim": "text.lane-more ('»') clears 4.5:1 contrast once SVG fillOpacity (0.07 lane, 0.12 past, 0.35 slot-past) is applied",
+      "command": "Composited luminance ratio calculation over card background tokens",
+      "value": "light: lane=14.79, past=13.89, dhw_past=9.67, space_past=10.13; dark: lane=11.74, past=10.79, dhw_past=7.60, space_past=7.92"
+    },
+    {
+      "claim": "editor_schema JS schema/labels/helpers are complete across all 6 languages; sv stats.delta_detail_same {verdict} placeholder is populated by caller",
+      "command": "Node vm audit of HeatpumpOptimizerCardEditor._schema()/_data()/computeLabel/computeHelper across da,de,en,fi,nb,sv",
+      "value": "23 fields, 0 missing labels, 938/938 STRINGS keys in all 6 languages; line 16905 passes {verdict}"
+    },
+    {
+      "claim": "dialog.expanded .tooltip at max-width:600px sets line-height:1.1 (13.2px at 12px), producing 0.8 px Range bounding-box touch without visible glyph collision",
+      "command": "d4_m1_sweep.mjs + screenshot inspection (shared_steps_hover 375x812)",
+      "value": "h=0.8 px Range box overlap across all 6 languages; glyphs remain visually separated"
+    },
+    {
+      "claim": ".asst-ai-entity select stretches to 44 px inside flex .asst-row beside 44 px .asst-btn (passes F1 fine and coarse)",
+      "command": "Chromium getBoundingClientRect() with ai_task.generate_data service and supported_features=1",
+      "value": "137x44 px in both fine and coarse, light and dark"
+    },
+    {
+      "claim": "editor_schema x {da,de,en,fi,nb,sv} rendered inside real Home Assistant 2026.12.4 (<ha-form>, home-assistant-frontend==20261125.7, series expanded, scenario_savings enabled) shows zero layout, overflow, ellipsis, fine hit-target, motion, i18n, hover-shift, or console/page errors",
+      "command": "node dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs",
+      "value": "runs=108, overlap=0, overflow=0, ellipsis=0, hit_fine=0, motion=0, i18n=0, console_errors=0, page_errors=0, docOverflowMax=0, scopeOverflowMax=0, hoverShiftPx=0"
+    },
+    {
+      "claim": "editor_schema refused-config error alerts (hours=0, currency='INVALID') render in all 6 languages inside real HA <ha-form>, naming both field and accepted range/format (F3), with zero defects",
+      "command": "node dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs",
+      "value": "runs=24, alerts_per_run=2, overlap=0, overflow=0, contrast=0, hit_fine=0, hit_coarse=0, motion=0, i18n=0, console_errors=0, page_errors=0"
+    },
+    {
+      "claim": "HeatpumpOptimizerProcessCardEditor renders all 3 fields (title, space_entity, show_stats) cleanly in all 6 languages inside real HA <ha-form>",
+      "command": "node dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs",
+      "value": "runs=24, selectorCount=3, overlap=0, overflow=0, contrast=0, hit_fine=0, hit_coarse=0, motion=0, i18n=0, console_errors=0, page_errors=0"
+    },
+    {
+      "claim": "Expanded editor_schema <ha-form> keyboard Tab order, CONFIG_CHECKS edge cases (incl. hours=1.5 matching errors.cfg_hours), and all 5 card dialog pages inside real HA Lovelace pass cleanly",
+      "command": "node dev/audit/rounds/round13/D4/s1-twin/editor_tab_edges_ha.mjs",
+      "value": "tab_stops_inside=26 (+Title start = 27/27), edge_cases_total=9, edge_failures=0, dialog_pages_ok=5, max_dialog_body_overflow_px=0"
+    },
+    {
+      "claim": "Two HA-upstream <ha-form> styling observations inside Home Assistant 2026.12.4 are not caused by heatpump-optimizer-card.js: dark-mode select placeholder contrast and 32x32 px coarse-pointer picker buttons",
+      "command": "node dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs",
+      "value": "span.placeholder dark=4.35:1 (rgb(155,155,155) on rgb(54,54,54)); ha-picker-field::ha-icon-button.clear=32x32 px; ha-button::button.button.has-label=32x32 px"
+    },
+    {
+      "claim": "Released-build heatpump-optimizer-card inside real Home Assistant 2026.12.4 Lovelace (108 inline runs, posted entity states) shows zero overlap, overflow, ellipsis, enabled text contrast, hit-target, motion, i18n, or console/page errors; dhw_temp dashed stroke reproduces D4-s1-75",
+      "command": "node dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs",
+      "value": "runs=108, overlap=0, overflow=0, ellipsis=0, contrast=0, hit_fine=0, hit_coarse=0, motion=0, i18n=0, console_errors=0, page_errors=0; dhw_temp dashed=2.87:1 light / 2.74:1 dark (D4-s1-75); remaining 8 chartContrast entries are translucent washes (price 0.16, dhw_slots 0.35, space_slots 0.35, dhw_temp.band 0.28) paired with opaque borders/strokes; disabled button.vc-reset (2.58:1 light / 3.19:1 dark) is WCAG-exempt"
+    },
+    {
+      "claim": "All 24 editor_schema fields (11 top-level + 13 series toggles) satisfy F4 across all 6 languages: every label with a unit, acronym, or physics term carries a helper; all 11 helperless fields use plain self-evident labels (no units/acronyms/physics terms)",
+      "command": "node dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs",
+      "value": "fieldCount=24 per language (da,de,en,fi,nb,sv; includes conditional show_scenario_savings), 13 with helpers (incl. solar_entity W/m², hours h, currency, dhw_slots DHW/kW, dhw_temp DHW, solar W/m², heat_space/heat_dhw/heat_source COP/kWh), 0 missing required helpers"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D4/s1-twin/d4_m1_sweep.mjs",
+    "dev/audit/rounds/round13/D4/s1-twin/advisor_unpriced_overflow.mjs",
+    "dev/audit/rounds/round13/D4/s1-twin/html_target_floor_gaps.mjs",
+    "dev/audit/rounds/round13/D4/s1-twin/savings_table_overflow.mjs",
+    "dev/audit/rounds/round13/D4/s1-twin/wi_field_overflow.mjs",
+    "dev/audit/rounds/round13/D4/s1-twin/chart_secondary_line_contrast.mjs",
+    "dev/audit/rounds/round13/D4/s1-twin/editor_schema_ha_frontend.mjs",
+    "dev/audit/rounds/round13/D4/s1-twin/editor_tab_edges_ha.mjs"
+  ],
+  "leads": [
+    {
+      "owner_seat": "unknown",
+      "file": "tests/card_browser.mjs",
+      "symbol": "themeMismatch / gridStates (R9-UI-4)",
+      "what": "P9 grid checks only en/sv light + 375 px dark (missing da, de, fi, nb), omits scenario_savings / wood slots / assistant accepted table / 2nd unpriced advisor row from fixtures, and ignores cs.strokeOpacity on chart marks (line 579)."
+    },
+    {
+      "owner_seat": "D4-s3",
+      "file": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+      "symbol": "setupAssistantHtml / WhatIfPanel (.asst-ai-entity, .wi-wood-*)",
+      "what": "Native <select class='asst-ai-entity'> and <input class='wi-wood-*'> render black-on-white inside dark-mode dialogs because no card colors or color-scheme: dark are applied."
+    },
+    {
+      "owner_seat": "D4-s3",
+      "file": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+      "symbol": ".legend-chips (@media max-width:600px, line 10662)",
+      "what": "On 375 px phones, .legend-chips sets overflow-x: auto and scrollbar-width: none with no fade or arrow cue indicating additional chips exist off screen."
+    },
+    {
+      "owner_seat": "D4-s2",
+      "file": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+      "symbol": "receiptHtml (de receipt.covers)",
+      "what": "German receipt summary splices lowercase line names ('Umfasst spot-energie, netzentgelt energie, leistungspreis.')."
+    }
+  ]
+}

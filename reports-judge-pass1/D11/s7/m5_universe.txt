@@ -1,0 +1,116 @@
+hand	.github/ISSUE_TEMPLATE/2-feature_request.yml:40	description: Optional. An automation, a manual step, or not at all.
+hand	.github/workflows/governance.yml:206	# keep them in sync by hand. The copy was not byte-identical in the commit
+hand	.github/workflows/governance.yml:571	# measurement needs the replay dependencies and is run by hand.
+hand	.github/workflows/governance.yml:840	# orchestrator runs it by hand before a merge; nothing else would notice
+hand	.github/workflows/governance.yml:1871	# read here; the plants themselves run by hand, one deep-link plant being
+hand	.github/workflows/governance.yml:2208	# is derived and checked here rather than carried by hand.
+hand	.github/workflows/ha-typing-bump.yml:387	echo "::notice title=ha-typing-bump::no hpo-approver secret; #$1 left for manual review"
+hand	.github/workflows/hassfest.yml:41	# each to recover by hand (root-cause section on #201).
+hand	.github/workflows/kernel-points.yml:11	# request, a push to a pull request that carries it, or a manual dispatch. It is
+hand	.github/workflows/nightly.yml:721	# own step, so its red is its own; the whole sweep, by hand, is
+hand	.github/workflows/nightly.yml:905	# on main after every rowless merge, and clearing it was fully manual: a seat
+hand	.github/workflows/nightly.yml:907	# request by hand — five such rows were owed in one day (2026-10-04). This
+hand	.github/workflows/nightly.yml:922	# THE REVIEW IS A PREDICATE (tvofi, 2026-10-07, superseding the manual
+hand	.github/workflows/nightly.yml:929	# App's approvals dismissed and keeps the manual review. KEPT MANUAL, deliberately: the living handover's updated-for line
+hand	.github/workflows/nightly.yml:1075	echo "::notice::HPO_APPROVER_PEM or HPO_APPROVER_APPID is not set in the record-writer environment; the record pull request is not approved here (skip-no-approver) and ke
+hand	.github/workflows/nightly.yml:1079	echo "::warning::minting the approver App installation token failed; the record pull request keeps the manual path"
+hand	.github/workflows/nightly.yml:1136	# phrasing a seat edits at approval.
+hand	.github/workflows/nightly.yml:1384	-d '{"message":"The automerge guard refused this head; its review is manual.","event":"DISMISS"}' \
+hand	.github/workflows/nightly.yml:1392	echo "::warning::the automerge guard refused #$NUM at $HEAD; it keeps the manual review"
+hand	.github/workflows/pr-contract.yml:195	# `pull_request` event, so a manual re-run was the only route to green
+hand	.github/workflows/pr-contract.yml:299	# 34896491442 sat exactly there), a manual re-run's new attempt. A key
+hand	.github/workflows/release.yml:8	# * Run the workflow by hand with a tag name and it CREATES the tag at
+hand	.github/workflows/release.yml:140	# v7.1.2 was tagged by hand at a tree whose VERSION read 7.1.1 and was
+hand	.github/workflows/selftest-absorb.yml:35	# pull request keeps the manual review (`review-manual`), as record-autofix's.
+hand	.github/workflows/selftest-absorb.yml:78	# the job's: 0 merged, pending, review-manual, opened, updated or clean;
+hand	.github/workflows/tests.yml:25	#   fixture so a human can decide what to re-record.
+hand	.github/workflows/tests.yml:67	#   the re-record down. On a pull request
+hand	.github/workflows/tests.yml:301	# the step by its name, interpreter included -- keep the two in step.
+hand	.github/workflows/tests.yml:696	# position and still runs by hand only, which leaves the wave resume control
+hand	.github/workflows/tests.yml:2280	# A full re-record finishes in up to 99.0 min (job 157209464706), and on a
+hand	.github/workflows/tests.yml:2413	# the ~28-55 min re-record again. Every refusal here is a fallback to
+hand	.github/workflows/tests.yml:2462	- name: Re-record the closures
+hand	.github/workflows/tests.yml:2517	# Full arm only, with the recordings the re-record step above made.
+hand	.github/workflows/tests.yml:2684	# contradiction, or its own follow-up commit (`ci: re-record closures`).
+hand	.github/workflows/tests.yml:2792	git commit -m "ci: re-record closures"
+hand	tools/ci/ha_typing_bump.py:657	why.append(f"new sdist-only package(s) require manual review: {new_sdist!r}")
+hand	tools/ci/prelude.py:96	# closures (its re-record), governance / env-matrix and governance /
+hand	tools/ci/prelude.py:141	# keeps the lane grading without a list to keep in step (rev-3888).
+hand	tools/ci/prelude.py:153	# diff stand down as well: the closures re-record and the environment matrix.
+hand	tools/ci/selftest_scope.py:61	for this run missing it. Commit that file, or re-record with `record` (Linux,
+hand	tools/ci/selftest_scope.py:137	"MEASURED, not written by hand. Regenerate with `python3 tools/ci/selftest_scope.py "
+hand	tools/ci/selftest_scope.py:1315	problems.append(f"STALE {TABLE}: {why} -- re-record the changed step(s) with "
+hand	tools/ci/sweep.py:67	re-run by hand). So the sweep of the fresh run itself -- ci.yml's sweep-self, its actor being the
+hand	tools/pr/app_approve.sh:242	"ci: pin killed mutants"|"ci: re-record closures"|"ci: drop inherited claims")
+hand	tools/pr/app_approve.sh:251	"ci: re-record closures") printf '%s\n' tests/closures.json tests/closures_recorded ;;
+hand	tools/pr/app_approve.sh:330	# write by hand when the driver refuses. Read at main like the list above,
+hand	tools/pr/app_approve.sh:350	# claim file resolved by hand rather than unioned.
+hand	tools/pr/app_approve.sh:458	elif [ "$subj" = "ci: re-record closures" ] && [ "$e" = "tests/closures_recorded" ]; then
+hand	tools/pr/app_approve.sh:459	# Re-record rewrites existing closure JSONs; end-state is checked against $lb below.
+hand	tools/pr/app_approve.sh:663	# on #1591 until it was killed by hand. POSIX ERE (`grep -E`) has no
+hand	tools/pr/app_approve.sh:701	# volume for 17 minutes, then again for 9 hours, both killed by hand.
+hand	tools/pr/app_approve.sh:986	g checkout -q --detach "$V"; echo rec > "$W/clone/c.json"; g add c.json; g commit -qm "ci: re-record closures"; H_CI=$(g rev-parse HEAD)
+hand	tools/pr/app_approve.sh:988	g checkout -q --detach "$V"; ed1 's/^c9$/C9/' tests/closures.json; GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" g commit -qam "ci: re-record c
+hand	tools/pr/app_approve.sh:989	g checkout -q --detach "$V"; ed1 's/^l9$/L9/' led.json; GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" g commit -qam "ci: re-record closures"; H
+hand	tools/pr/app_approve.sh:1002	H_PINELSE=$(pin_commit "$V" "ci: re-record closures" tests/mutation_ledger/killed_by/a.json)
+hand	tools/pr/app_approve.sh:1526	# listed by hand: ALTS derives them from gh_transient's own source -- each
+hand	tools/pr/app_approve.sh:1832	git commit -qam "ci: re-record closures"
+hand	tools/pr/app_approve.sh:1956	printf 'c9 # by hand\n' >> tests/golden/claimed_drift.txt; git add tests/golden/claimed_drift.txt
+hand	tools/pr/app_approve.sh:1963	# dropped main's side of the claim file by hand.
+hand	tools/pr/app_approve.sh:1969	st $? 1 "NO CARRY: main's side dropped by hand, which only the head's own driver would write"
+hand	tools/pr/app_approve.sh:2054	carried "$H_MERGELED"; st $? 1 "NO CARRY: a merge from main whose merge-driver file is resolved by hand"
+hand	tools/pr/app_approve.sh:2190	# 1. Genuine ci: re-record closures rewriting existing golden.py.json -> CARRY
+hand	tools/pr/app_approve.sh:2195	g commit -qm "ci: re-record closures"
+hand	tools/pr/app_approve.sh:2199	st $? 0 "CARRY: genuine ci: re-record closures rewriting tests/closures_recorded/tests/golden.py.json"
+hand	tools/pr/app_approve.sh:2217	# 4. Genuine ci: re-record closures deleting golden.py.json -> REFUSE (no empty OID bypass at :524)
+hand	tools/pr/app_approve.sh:2222	g commit -qm "ci: re-record closures"
+hand	tools/pr/app_push.sh:410	bad\ state=*) die "the pull request did not read back at $head and the read was refused (the read answered ${v#bad }) -- re-read #$num by hand before touching anything" ;
+hand	tools/pr/app_push.sh:423	die "pushed $head but the pull request did not read back at it: pushed and not visible within the budget ($RB_TRIES attempts over ~$(((delay - RB_SLEEP) / 2))s; $detail) 
+hand	tools/pr/app_push.sh:425	die "the pull request did not read back at $head and the read was refused ($detail) -- re-read #$num by hand before touching anything"
+hand	tools/pr/app_push.sh:629	|| die "the pull-request POST was refused; the branch IS pushed as the App -- open or re-body the pull request by hand from $body"
+hand	tools/pr/app_push.sh:636	|| die "the body PATCH on #$num was refused; the branch IS pushed as the App -- set the body by hand from $body"
+hand	tools/pr/app_push.sh:1131	# conflicted merge resolved by hand (both refuse).
+hand	tools/pr/app_push.sh:1164	st "$(rv conf)" "parent 1 and parent 2 do not merge cleanly; a resolution goes through prepr" "real git: a conflicted merge resolved by hand refuses (b)"
+hand	tools/pr/approve_held_runs.sh:166	|| die "the re-list after approving failed; read the runs on $repo:$branch by hand before merging -- the URLs are above"
+hand	tools/pr/cancel_superseded.py:71	superseded `push` runs on main, run by hand; `run` and `sweep` still never touch one. Per workflow
+hand	tools/pr/cancel_superseded.py:84	MAIN_POLL_S apart) and be the newest main run, or a newer push decides. Whether fired or by hand,
+hand	tools/pr/cancel_superseded.py:519	"""By hand, or fired by a push to main (main-cancel.yml, #3885: --head-sha and --scope). A push
+hand	tools/pr/cancel_superseded.py:1114	check("#3885 null: by hand (no --scope, no --head-sha) the health gate still holds",
+hand	tools/pr/ci_predict.py:1010	on a seat adds the seat's home and name, which CI never judges by. CI's run
+hand	tools/pr/ci_predict.py:1644	drops.append(f"{cid}: {key}={got} below recorded {rec}: re-record count={got} in {CLASS_RATCHET_CONFIG}")
+hand	tools/pr/ci_predict.py:1645	summary.append(f"DROP {cid}: {key}={got} below recorded {rec} (-{rec - got}; re-record count={got})")
+hand	tools/pr/ci_predict.py:2057	"deleted by hand; `mutation-autofix` never drops one, and pins "
+hand	tools/pr/ci_predict.py:2672	g("commit", "-qam", "wrong re-record")
+hand	tools/pr/ci_predict.py:2800	check("the executing script is named for its --single re-record", scripts == {"tests/s.py"})
+hand	tools/pr/preflight.sh:193	#    reviewer runs by hand.
+hand	tools/pr/prepr.sh:29	# This file. A seat runs `bash tools/pr/prepr.sh`; CI may restore the base
+hand	tools/pr/prepr.sh:1402	# caller's. #2838 round 1: `prepr.sh <body> 2428` forwarded 2428 by hand, so
+hand	tools/pr/prepr.sh:2574	# reason had to be re-derived by hand. The plant is the answered fixture
+hand	tools/pr/prepr.sh:3613	# over-budget path and the re-record is exercised wherever this runs.
+hand	tools/pr/prepr.sh:3662	st $? 0 "the fixture's origin/main is cut from a breached budget table, so its re-record runs on every host (the body_push block's precondition)"
+hand	tools/pr/prepr.sh:5447	# file is compared and never rewritten, and a full re-record is never run here
+hand	tools/pr/push.sh:53	# whose environment has no such binary drives the same two arms by hand; the
+hand	tools/pr/push.sh:231	printf 'push.sh: WARN     `## Head` still names the superseded %s in its prose, so the contract check -- a substring -- is satisfied at that old head too. Left as written
+hand	tools/pr/push.sh:242	# by hand with this same PATCH. `gh pr create` and `gh pr list` were measured
+hand	tools/pr/push.sh:677	2) say REFUSE "head" "the \`## Head\` section holds a code fence; this reader does not track fences, so write the SHA by hand"; exit 3 ;;
+hand	tools/pr/push.sh:695	say REFUSE "client" "no GitHub client on PATH, so the body cannot be written and NOTHING was pushed. Drive the arm by hand -- no pull request: push, then open it with thi
+hand	tools/pr/push.sh:703	say REFUSE "pr query" "the pull-request query neither named an open pull request on $BR nor stated that none is open (it exited $PR_RC and returned <<$PR_LISTING>>), so w
+copy	3x 65L	tests.yml:claims-autofix:5 tests.yml:closures-autofix:6 tests.yml:mutation-autofix:6
+copy	4x 29L	merge-main.yml:merge-main:4 tests.yml:claims-autofix:5 tests.yml:closures-autofix:6 tests.yml:mutation-autofix:6
+copy	4x 8L	governance.yml:env-matrix:3 governance.yml:policy-docs:2 pr-contract.yml:pr-contract:2 tests.yml:briefs:2
+copy	3x 9L	tests.yml:claims-autofix:4 tests.yml:closures-autofix:5 tests.yml:mutation-autofix:5
+copy	2x 10L	ci.yml:sweep-self:2 gate-sweep.yml:sweep:1
+copy	2x 10L	governance.yml:policy-docs:2 tests.yml:graders-head-copy:2
+copy	5x 7L	governance.yml:env-matrix:3 governance.yml:policy-docs:2 pr-contract.yml:pr-contract:2 tests.yml:briefs:2 ...
+copy	4x 7L	governance.yml:env-matrix:3 governance.yml:policy-docs:2 governance.yml:wave-script:2 tests.yml:briefs:2
+copy	4x 7L	governance.yml:env-matrix:3 governance.yml:wave-script:2 pr-contract.yml:pr-contract:2 tests.yml:briefs:2
+copy	2x 9L	tests.yml:closure-scope:10 tests.yml:closures:6
+copy	3x 7L	governance.yml:policy-docs:2 tests.yml:briefs:2 tests.yml:graders-head-copy:2
+copy	3x 7L	governance.yml:policy-docs:2 pr-contract.yml:pr-contract:2 tests.yml:briefs:2
+copy	5x 6L	governance.yml:env-matrix:3 governance.yml:policy-docs:2 governance.yml:wave-script:2 pr-contract.yml:pr-contract:2 ...
+copy	5x 6L	governance.yml:env-matrix:3 governance.yml:policy-docs:2 governance.yml:wave-script:2 tests.yml:briefs:2 ...
+copy	4x 6L	governance.yml:policy-docs:2 governance.yml:wave-script:2 tests.yml:briefs:2 tests.yml:graders-head-copy:2
+copy	4x 6L	governance.yml:env-matrix:3 governance.yml:policy-docs:2 tests.yml:briefs:2 tests.yml:graders-head-copy:2
+copy	2x 7L	ha-typing-bump.yml:publish:4 selftest-absorb.yml:selftest-absorb:2
+copy	2x 7L	tests.yml:closures-autofix:4 tests.yml:mutation-autofix:4
+copy	2x 6L	ha-typing-bump.yml:publish:4 ha-typing-bump.yml:withdraw:1

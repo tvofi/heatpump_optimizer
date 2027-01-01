@@ -1,0 +1,5 @@
+Layout commit a58779919d against its parent, one plan.json (python3 tools/plan/replan.py --out plan.json), each side rendered with
+python3 tools/audit/seat/plan_page.py --plan plan.json --html <side>.html --repo . --no-fetch --github-snapshot <empty snapshot>, then
+python3 dev/audit/harnesses/r11_plan_page_inventory.py before.html after.html:
+MISSING link: fonts.googleapis.com/css#
+RESULT other=after.html missing=1 added=1

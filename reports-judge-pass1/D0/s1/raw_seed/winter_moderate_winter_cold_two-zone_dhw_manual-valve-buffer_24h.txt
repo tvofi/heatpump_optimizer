@@ -1,0 +1,1 @@
+RESULT close[winter_moderate/winter_cold/two-zone/dhw/manual-valve-buffer/24h] base=109.585 energies=[43.4, 41.8, 68.4, 13.9, 29.1, 7.6, 16.3] found=58.6 {'ranked0.1': 0.021, 'ranked0.6': 0.0, 'ranked1.5': 0.267, 'below_q50': 0.0, 'below_q75': 0.0, 'early': 0.0, 'level': 0.0, 'noisy_best': 0.0, 'rolled_best': 0.0, 'ranked3': 0.0, 'ranked6': 0.0, 'max_when_paid': 0.0}

@@ -1,0 +1,36 @@
+flat/shoulder/single-zone/dhw/plain/24h              r30   bill=10.062 dhw=6.670 saved=+0.0000 dhw_saved=+0.0000 plan_gain=0.00 tank_short=0.015/0.015 tank_end=54.48/54.48 dhw_starts=9/9
+flat/winter_mild/single-zone/dhw/plain/24h           r30   bill=41.130 dhw=5.966 saved=+0.0000 dhw_saved=+0.0000 plan_gain=0.00 tank_short=0.015/0.015 tank_end=45.37/45.37 dhw_starts=5/5
+shoulder/shoulder/single-zone/dhw/plain/24h          r30   bill=4.639 dhw=3.720 saved=+0.4525 dhw_saved=+0.1825 plan_gain=1.18 tank_short=0.015/0.015 tank_end=45.93/44.73 dhw_starts=8/7
+shoulder/winter_mild/single-zone/dhw/plain/24h       r30   bill=13.039 dhw=4.280 saved=+0.0000 dhw_saved=+0.0000 plan_gain=4.55 tank_short=0.015/0.015 tank_end=45.37/45.37 dhw_starts=6/6
+summer_negative/shoulder/single-zone/dhw/plain/24h   r30   bill=0.478 dhw=1.148 saved=+0.0000 dhw_saved=+0.0000 plan_gain=0.00 tank_short=0.000/0.000 tank_end=54.48/54.48 dhw_starts=9/9
+summer_negative/winter_mild/single-zone/dhw/plain/24h r30   bill=0.023 dhw=1.279 saved=+0.0000 dhw_saved=+0.0000 plan_gain=0.00 tank_short=0.000/0.000 tank_end=45.11/45.11 dhw_starts=11/11
+summer_typical/shoulder/single-zone/dhw/plain/24h    r30   bill=2.102 dhw=1.714 saved=+0.0946 dhw_saved=+0.0760 plan_gain=13284.92 tank_short=0.031/0.031 tank_end=44.50/44.50 dhw_starts=9/8
+summer_typical/winter_mild/single-zone/dhw/plain/24h r30   bill=7.057 dhw=1.918 saved=+0.0000 dhw_saved=+0.0000 plan_gain=0.50 tank_short=0.015/0.015 tank_end=45.37/45.37 dhw_starts=5/5
+winter_extreme/shoulder/single-zone/dhw/plain/24h    r30   bill=13.716 dhw=10.804 saved=+0.1559 dhw_saved=+0.2052 plan_gain=2.92 tank_short=0.031/0.031 tank_end=44.52/44.52 dhw_starts=8/7
+winter_extreme/winter_mild/single-zone/dhw/plain/24h r30   bill=28.967 dhw=12.392 saved=+0.0000 dhw_saved=+0.0000 plan_gain=17.94 tank_short=0.015/0.015 tank_end=45.37/45.37 dhw_starts=7/7
+winter_moderate/shoulder/single-zone/dhw/plain/24h   r30   bill=5.786 dhw=5.760 saved=+0.0822 dhw_saved=+0.0822 plan_gain=1.19 tank_short=0.031/0.031 tank_end=44.52/44.52 dhw_starts=8/7
+winter_moderate/winter_mild/single-zone/dhw/plain/24h r30   bill=21.747 dhw=6.510 saved=+0.0000 dhw_saved=+0.0000 plan_gain=2.35 tank_short=0.015/0.015 tank_end=45.37/45.37 dhw_starts=7/7
+winter_narrow/shoulder/single-zone/dhw/plain/24h     r30   bill=6.976 dhw=6.962 saved=+0.1109 dhw_saved=+0.0392 plan_gain=0.46 tank_short=0.031/0.031 tank_end=44.52/44.52 dhw_starts=8/7
+winter_narrow/winter_mild/single-zone/dhw/plain/24h  r30   bill=30.568 dhw=7.869 saved=+0.0000 dhw_saved=+0.0000 plan_gain=1.64 tank_short=0.015/0.015 tank_end=45.37/45.37 dhw_starts=7/7
+winter_typical/shoulder/single-zone/dhw/plain/24h    r30   bill=7.669 dhw=5.784 saved=+0.0000 dhw_saved=+0.0000 plan_gain=2.64 tank_short=0.031/0.031 tank_end=44.52/44.52 dhw_starts=9/9
+winter_typical/winter_mild/single-zone/dhw/plain/24h r30   bill=18.190 dhw=6.616 saved=+0.0000 dhw_saved=+0.0000 plan_gain=5.62 tank_short=0.015/0.015 tank_end=45.37/45.37 dhw_starts=8/8
+flat/shoulder/single-zone/dhw/plain/24h              r120  bill=9.145 dhw=6.648 saved=+0.0000 dhw_saved=+0.0000 plan_gain=0.00 tank_short=0.000/0.000 tank_end=54.48/54.48 dhw_starts=8/8
+flat/winter_mild/single-zone/dhw/plain/24h           r120  bill=37.701 dhw=5.992 saved=+0.0000 dhw_saved=+0.0000 plan_gain=0.00 tank_short=0.000/0.000 tank_end=45.49/45.49 dhw_starts=5/5
+shoulder/shoulder/single-zone/dhw/plain/24h          r120  bill=4.336 dhw=3.716 saved=+0.4807 dhw_saved=+0.1818 plan_gain=0.43 tank_short=0.000/0.001 tank_end=46.09/44.92 dhw_starts=7/7
+shoulder/winter_mild/single-zone/dhw/plain/24h       r120  bill=13.097 dhw=4.321 saved=+0.2219 dhw_saved=+0.2850 plan_gain=1.21 tank_short=0.000/0.000 tank_end=45.49/44.80 dhw_starts=6/5
+summer_negative/shoulder/single-zone/dhw/plain/24h   r120  bill=0.451 dhw=1.127 saved=+0.0000 dhw_saved=+0.0000 plan_gain=0.00 tank_short=0.000/0.000 tank_end=54.48/54.48 dhw_starts=10/10
+summer_negative/winter_mild/single-zone/dhw/plain/24h r120  bill=-0.188 dhw=0.934 saved=+0.0000 dhw_saved=+0.0000 plan_gain=0.00 tank_short=0.000/0.000 tank_end=45.11/45.11 dhw_starts=6/6
+summer_typical/shoulder/single-zone/dhw/plain/24h    r120  bill=2.195 dhw=1.804 saved=+0.0173 dhw_saved=+0.0573 plan_gain=3997.31 tank_short=0.000/0.000 tank_end=46.12/45.56 dhw_starts=8/9
+summer_typical/winter_mild/single-zone/dhw/plain/24h r120  bill=6.970 dhw=1.893 saved=+0.0000 dhw_saved=+0.0000 plan_gain=0.07 tank_short=0.000/0.000 tank_end=45.82/45.82 dhw_starts=4/4
+winter_extreme/shoulder/single-zone/dhw/plain/24h    r120  bill=12.665 dhw=10.625 saved=+0.3561 dhw_saved=+0.1997 plan_gain=0.84 tank_short=0.000/0.000 tank_end=45.25/45.25 dhw_starts=8/8
+winter_extreme/winter_mild/single-zone/dhw/plain/24h r120  bill=28.140 dhw=11.456 saved=+0.0000 dhw_saved=+0.0000 plan_gain=3.71 tank_short=0.000/0.000 tank_end=44.80/44.80 dhw_starts=5/5
+winter_moderate/shoulder/single-zone/dhw/plain/24h   r120  bill=5.833 dhw=5.813 saved=+0.0783 dhw_saved=+0.0783 plan_gain=0.27 tank_short=0.000/0.000 tank_end=45.21/45.21 dhw_starts=7/7
+winter_moderate/winter_mild/single-zone/dhw/plain/24h r120  bill=20.609 dhw=6.283 saved=+0.0000 dhw_saved=+0.0000 plan_gain=0.47 tank_short=0.000/0.000 tank_end=44.80/44.80 dhw_starts=5/5
+winter_narrow/shoulder/single-zone/dhw/plain/24h     r120  bill=7.265 dhw=7.037 saved=+0.0709 dhw_saved=+0.0345 plan_gain=0.12 tank_short=0.000/0.000 tank_end=45.21/45.21 dhw_starts=7/7
+winter_narrow/winter_mild/single-zone/dhw/plain/24h  r120  bill=30.094 dhw=7.624 saved=+0.0000 dhw_saved=+0.0000 plan_gain=0.35 tank_short=0.000/0.000 tank_end=44.80/44.80 dhw_starts=5/5
+winter_typical/shoulder/single-zone/dhw/plain/24h    r120  bill=7.078 dhw=5.791 saved=+0.0000 dhw_saved=+0.0000 plan_gain=0.38 tank_short=0.000/0.000 tank_end=45.26/45.26 dhw_starts=9/9
+winter_typical/winter_mild/single-zone/dhw/plain/24h r120  bill=18.046 dhw=6.259 saved=+0.0000 dhw_saved=+0.0000 plan_gain=1.49 tank_short=0.000/0.000 tank_end=44.80/44.80 dhw_starts=6/6
+RESULT realised_priced_r30=0.8961 SEK over 14 days (min 0.0000, max 0.4525, drop best 0.4436), hot water 76.76 SEK, bill 160.96 SEK
+RESULT realised_flat_r30=0.0000 SEK over 2 days (min 0.0000, max 0.0000, drop best 0.0000), hot water 12.64 SEK, bill 51.19 SEK
+RESULT realised_priced_r120=1.2251 SEK over 14 days (min 0.0000, max 0.4807, drop best 0.7444), hot water 74.68 SEK, bill 156.59 SEK
+RESULT realised_flat_r120=0.0000 SEK over 2 days (min 0.0000, max 0.0000, drop best 0.0000), hot water 12.64 SEK, bill 46.85 SEK

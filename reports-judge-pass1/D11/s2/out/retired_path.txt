@@ -1,0 +1,38 @@
+self-test rc 0 agy_cloud_admin_merge self-test: 95 checks, 0 failed
+guard tokens in the tool: []
+callers: ['.github/workflows/governance.yml', 'dev/governance/roles/standing-merge.md', 'tools/audit/seat/INSTRUMENTS.md', 'tools/audit/seat/agy_cloud_admin_merge.py', 'tools/audit/seat/instruments/agy_cloud_admin_merge.py.md', 'tools/ci/selftest_closures.json', 'tools/policy/budget_raise_gate.py']
+dead 0002 .claude/workflows/policy_lint.mjs
+dead 0002 .claude/workflows/policy_lint_mutants.mjs
+dead 0003 docs/COMMON.md
+dead 0003 docs/Zednotes.md
+dead 0003 docs/fixer.md
+dead 0003 docs/gate-scoping.md
+dead 0004 .claude/workflows/policy_lint_envmatrix.mjs
+dead 0009 docs/HANDOVER.md
+dead 0009 tools/audit/README.md
+dead 0009 tools/audit/harnesses/README.md
+dead 0009 tools/audit/round6/D11/fix/codeowners_gap.py
+dead 0010 .claude/workflows/audit-merge.js
+dead 0010 .claude/workflows/carry-752.json
+dead 0010 .claude/workflows/policy_lint.mjs
+dead 0010 docs/plan-2026-09-open-issues.md
+dead 0010 tools/audit/briefs/fixer.md
+dead 0010 tools/audit/briefs/orchestrator.md
+dead 0011 docs/HANDOVER.md
+dead 0011 tools/audit/app_approve.sh
+dead 0011 tools/audit/app_push.sh
+dead 0011 tools/audit/briefs/fix-review.md
+dead 0011 tools/audit/briefs/fixer.md
+dead 0011 tools/audit/briefs/orchestrator.md
+dead 0011 tools/audit/prepr.sh
+dead 0011 tools/audit/push.sh
+dead 0013 .claude/workflows/budget_raise_gate.py
+dead 0013 .github/workflows/budget-raise-gate-rerun.yml
+dead 0013 tools/audit/app_approve.sh
+dead 0013 tools/audit/app_comment.sh
+dead 0014 dev/programme/flow-study/RULINGS-201-3.md
+dead 0015 dev/programme/flow-study/architect-planner/STUDY.md
+dead 0017 tools/audit/app_approve.sh
+RESULT toggle_live=1 count
+RESULT dead_paths=32 count
+RESULT resolvable_by_name=27 count

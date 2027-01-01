@@ -1,0 +1,25 @@
+ARM lower=radiators upper=floor two_zone=True reading=None | planned 16.54 kWh upper_slab 21.891599168722284 slab 21.89 slab_reading_ok False lower_min 19.17 stored 30.1 problems ([], ['upper_floor'])
+ARM lower=radiators upper=floor two_zone=True reading=21 | planned 16.43 kWh upper_slab None slab 22.00 slab_reading_ok True lower_min 19.17 stored 30.4 problems ([], ['upper_floor', 'upper_slab'])
+ARM lower=radiators upper=floor two_zone=True reading=25 | planned 16.43 kWh upper_slab None slab 22.00 slab_reading_ok True lower_min 19.17 stored 30.4 problems ([], ['upper_floor', 'upper_slab'])
+ARM lower=radiators upper=floor two_zone=True reading=30 | planned 16.43 kWh upper_slab None slab 22.00 slab_reading_ok True lower_min 19.17 stored 30.4 problems ([], ['upper_floor', 'upper_slab'])
+ARM lower=radiators upper=floor two_zone=True reading=34 | planned 16.43 kWh upper_slab None slab 22.00 slab_reading_ok True lower_min 19.17 stored 30.4 problems ([], ['upper_floor', 'upper_slab'])
+ARM lower=radiators upper=floor two_zone=True reading=38 | planned 16.43 kWh upper_slab None slab 22.00 slab_reading_ok True lower_min 19.17 stored 30.4 problems ([], ['upper_floor', 'upper_slab'])
+ARM lower=radiators upper=floor two_zone=True reading=45 | planned 16.43 kWh upper_slab None slab 22.00 slab_reading_ok True lower_min 19.17 stored 30.4 problems ([], ['upper_floor', 'upper_slab'])
+ARM lower=radiators upper=radiators two_zone=False reading=None | planned 18.06 kWh upper_slab None slab 22.00 slab_reading_ok False lower_min None stored 21.0 problems ([], ['house'])
+ARM lower=radiators upper=radiators two_zone=False reading=21 | planned 18.06 kWh upper_slab None slab 22.00 slab_reading_ok False lower_min None stored 21.0 problems ([], ['house'])
+ARM lower=radiators upper=radiators two_zone=False reading=25 | planned 18.06 kWh upper_slab None slab 22.00 slab_reading_ok False lower_min None stored 21.0 problems ([], ['house'])
+ARM lower=radiators upper=radiators two_zone=False reading=30 | planned 18.06 kWh upper_slab None slab 22.00 slab_reading_ok False lower_min None stored 21.0 problems ([], ['house'])
+ARM lower=radiators upper=radiators two_zone=False reading=34 | planned 18.06 kWh upper_slab None slab 22.00 slab_reading_ok False lower_min None stored 21.0 problems ([], ['house'])
+ARM lower=radiators upper=radiators two_zone=False reading=38 | planned 18.06 kWh upper_slab None slab 22.00 slab_reading_ok False lower_min None stored 21.0 problems ([], ['house'])
+ARM lower=radiators upper=radiators two_zone=False reading=45 | planned 18.06 kWh upper_slab None slab 22.00 slab_reading_ok False lower_min None stored 21.0 problems ([], ['house'])
+ARM lower=floor upper=radiators two_zone=True reading=None | planned 21.28 kWh upper_slab None slab 21.97 slab_reading_ok False lower_min 19.72 stored 37.8 problems ([], ['upper_floor'])
+ARM lower=floor upper=radiators two_zone=True reading=38 | planned 21.28 kWh upper_slab None slab 21.97 slab_reading_ok True lower_min 19.72 stored 37.8 problems ([], ['upper_floor', 'slab'])
+RESULT two_zone_no_sensor_kwh=16.54 kWh
+RESULT two_zone_38C_kwh=16.43 kWh
+RESULT two_zone_38C_upper_slab=nan degC
+RESULT one_zone_spread_kwh=0.000 kWh
+RESULT null_mirrored_no_sensor_kwh=21.28 kWh
+RESULT null_mirrored_38C_kwh=21.28 kWh
+RESULT thread_factor=2.611 ratio
+RESULT load1=2.38 load
+RESULT swapins=0 count

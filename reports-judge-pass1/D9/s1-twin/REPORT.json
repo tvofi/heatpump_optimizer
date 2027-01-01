@@ -1,0 +1,535 @@
+{
+  "dimension": "D9",
+  "model": "neon-high",
+  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+  "report_path": "dev/audit/rounds/round13/D9/s1-twin/REPORT.md",
+  "exposure": "",
+  "coverage": [
+    {
+      "step": "D9.M1",
+      "enumerator": "python3 tools/audit/enumerate.py d9-solves",
+      "universe": 34,
+      "examined": 34,
+      "not_reached": [],
+      "redispatched": [
+        {
+          "item": "C1",
+          "state": "examined"
+        },
+        {
+          "item": "C2",
+          "state": "examined"
+        },
+        {
+          "item": "C3",
+          "state": "examined"
+        },
+        {
+          "item": "C4",
+          "state": "examined"
+        },
+        {
+          "item": "C5",
+          "state": "examined"
+        },
+        {
+          "item": "C6",
+          "state": "examined"
+        },
+        {
+          "item": "C7",
+          "state": "examined"
+        },
+        {
+          "item": "C8",
+          "state": "examined"
+        },
+        {
+          "item": "C9",
+          "state": "examined"
+        },
+        {
+          "item": "C10",
+          "state": "not_reached",
+          "reason": "Out of D9-s1 scope (D9-s2 retained_bytes axis): scopes.json assigns retained_bytes to D9-s2, and D9.md places ru_maxrss subprocess and >672-cycle _accuracy plateau retention checks under Retained bytes (routed as lead to D9-s2)."
+        },
+        {
+          "item": "C11",
+          "state": "examined"
+        },
+        {
+          "item": "C12",
+          "state": "examined"
+        },
+        {
+          "item": "C13",
+          "state": "examined"
+        },
+        {
+          "item": "C14",
+          "state": "examined"
+        },
+        {
+          "item": "C15",
+          "state": "not_reached",
+          "reason": "Out of D9-s1 scope (D9-s2 retained_bytes axis): duplicate carry of C10 explicitly assigned to D9-s2's retained_bytes axis for ru_maxrss subprocess and >672-cycle _accuracy plateau measurement (routed as lead to D9-s2)."
+        },
+        {
+          "item": "C16",
+          "state": "not_reached",
+          "reason": "Out of D9-s1 scope (D9-s2 retained_bytes and payload_bytes axes): owner fixture tests/replay/install-away.json retained.py (--cycles 1100) and payload.py (--cycles 160) runs belong to D9-s2 per scopes.json (routed as lead to D9-s2)."
+        },
+        {
+          "item": "C17",
+          "state": "examined"
+        },
+        {
+          "item": "C18",
+          "state": "not_reached",
+          "reason": "Out of D9-s1 scope (D9-s2 retained_bytes axis): dynamic retained-bytes check for C5-C9 (device_prefill, name_match, prefill_offer, quick_setup, repairs) belongs to D9-s2 per scopes.json; D9-s1 loop_thread_work for C5-C9 is already examined (routed as lead to D9-s2)."
+        },
+        {
+          "item": "C19",
+          "state": "not_reached",
+          "reason": "Out of D9-s1 scope (round-12 archival process note): rotation.json U1 records that the round-12 first-cut report was not archived, which is not a baseline code cell on any D9-s1 axis (sse_per_gradient, solves_per_cycle, gil_hold, loop_thread_work) and earlier rounds must not be read per COMMON.md."
+        }
+      ],
+      "evidence": "Enumerated and dynamically exercised all 34/34 lines of `python3 tools/audit/enumerate.py d9-solves` (30 across sse_per_gradient.py, solves_per_cycle.py, and gil_hold.py; plus the remaining 4 \u2014 optimizer.py:4584, optimizer.py:4615, optimizer.py:4654/5061, and coordinator.py:1665, along with optimizer.py:4643 sanity check \u2014 traced and executed dynamically in unreached_solves.py with exact line hits: opt_4554=16, opt_4584=8, opt_4615=2, opt_4643=1, opt_4654=3, opt_5061=4, coord_1642=4, coord_1665=3). Ran sse_per_gradient.py across all 50/50 golden.SCENARIOS plus 11 extra scenarios (61 total, 0 scalar-FD fallbacks; horizon_6h max=125 traced to lockstep.py thread interleaving of global in_grad counter with avg=25.0). Met known open D9-s1-01 (did NOT reproduce at baseline: winter_two_zone_no_dhw _with_continuation measured 97.0 SSE/grad, optimizer.py:5358 passes free_batch) and known open D9-s1-02 (STILL reproduces in gil_hold.py and coordinator.py:1665 fallback: wood_coil max_gap=368.85 ms, starv=0.7615 in gil_hold.py and 196.29 ms / starv=0.5980 via coordinator.py:1665 fallback; wood_two_tank max_gap=161.80 ms, starv=0.8060; two_zone_dhw_48h max_gap=103.70 ms). Completed the full 14/14 x 5-arm gil_hold.py matrix (6x5=30 initial + 8x5=40 continuation cells = 70/70 cells, 2 repeats each, provisional: true) and both solves_per_cycle.py perturbations (--perturb disable_steady and --perturb no_price_tiles). Found D9-s1-77 in optimizer.py:4654/5031-5068 (_repair_throttled_buffer_caps re-solves 2x on hot small tanks -> 384.30 s Pi on 50 L, 543.65 s Pi on 35 L). Examined C1-C9 and C14 in loop_thread_work.py (0 cycle calls for C5-C9; open_meteo overlay -> D9-s1-75; prefill_offer/name_match -> D9-s1-73). Examined C11 (gil_hold.py 70/70 -> D9-s1-74), C12 (solves_per_cycle.py -> D9-s1-72), and C13 (50 DHW scenarios -> D9-s1-76). C10, C15, C16, C18 belong to D9-s2 axes (retained_bytes/payload_bytes) and C19 is an archive process item; all remain not_reached with leads routed outside D9-s1 scope."
+    }
+  ],
+  "unfinished": [
+    {
+      "step": "D9.M1",
+      "what": "Redispatched C10, C15, C16, and C18 belong to D9-s2 axes (retained_bytes / payload_bytes), outside D9-s1 scope; not measured here and routed as leads to D9-s2."
+    },
+    {
+      "step": "D9.M1",
+      "what": "Redispatched C19 (round 12 first-cut report archive) is a process item outside D9-s1 measurement scope; earlier rounds were not read."
+    },
+    {
+      "step": "D9.M1",
+      "what": "All wall/CPU/GIL numbers are provisional: true (ambient load1 1.051-6.083 on a 4-vCPU shared host, not a quiet container); re-take C11 (gil_hold.py), wood_valved_cost.py, and unreached_solves.py (D9-s1-77) on a quiet container via the judge batch re-runner."
+    }
+  ],
+  "findings": [
+    {
+      "id": "D9-s1-71",
+      "scope": "D9-s1",
+      "step": "D9.M1",
+      "title": "Valved and two-tank per-substep Python loop exceeds B1 (398.5 s Pi on small tank, 113.9 s Pi on two-tank)",
+      "severity": "high",
+      "claim": "On valved buffer and two-tank wood topologies, zone_physics._run_span drops into a per-substep Python loop calling _valved_flows, nzone_valve_delivery, _stores_backing, and wood_share up to 711,936 times per solve, inflating CPU per 1,000 SSE by 3.58x-23.80x over direct two-zone and pushing four golden scenarios above the 60 s Pi B1 budget (up to 398.5 s Pi on valve_storage_small_tank).",
+      "mechanism": "When mixing_valve throttling is active, zone_physics._run_span (lines 472-486) bypasses _direct_span and loops over every step and every Euler substep (nzone_substeps at lines 144-176). For valve_storage_small_tank (35 L buffer), n_sub rises to 9, yielding 711,936 Python calls to _valved_flows (1,012.78 ms/1k SSE vs 42.55 ms/1k SSE direct, 23.80x). For wood_two_tank and wood_coil (n_sub=1), _stores_backing calls valve_store.wood_share (lines 728-763) 86,976 and 55,104 times respectively with 14+ temporary numpy array allocations per call (262.67 and 285.54 ms/1k SSE, 6.17x-6.71x direct), and wood_coil adds 9 scalar-walk calls to DhwPlanner._dhw_coil_wood_forecast (527.88 ms). Only 6.2% (5,430/86,976) of wood_share calls are all-r1, so a naive all-r1 short-circuit gives no end-to-end speedup (measured via --perturb wood_share_fast_r1). All valved scenarios have avg_sse=97.0 and sfd=0, so this is distinct from D9-s1-01 (batching) and D9-s1-02 (_gil_yield sleep(0)). Provisional: true (Pi figures assume F=5).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py",
+        "harness_path": "dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py",
+        "value": 79691.31,
+        "unit": "ms host CPU (398.457 s Pi at F=5, 982.1x ref, 711,936 _valved_flows calls, 1,012.78 ms/1k SSE; wood_two_tank 22,783.40 ms / 113.917 s Pi; wood_coil 15,047.53 ms / 75.238 s Pi; provisional: true)",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, Intel Xeon @ 2.00GHz, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+        "cpu_or_wall": "cpu",
+        "contention_note": "shared box load1=5.846, swapins=0, ref_proc_ms=81.144 ms (sse_per_gradient.py batch B measured valve_storage_small_tank=81,724.2 ms / 408.621 s Pi at load1=2.099, wood_two_tank_smart_write=39,659.7 ms / 198.3 s Pi, valve_storage_smart_write=16,692.8 ms / 83.5 s Pi); provisional: true",
+        "tolerance": "\u00b110 % host CPU, exact call counts",
+        "load1": 5.846,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.zone_physics:_valved_flows",
+      "perturbation": {
+        "change": "--perturb horizon_6h (reduces wood_two_tank horizon from 24 h / 96 steps to 6 h / 24 steps); also --perturb wood_share_fast_r1 (checks all-r1 short-circuit parity & microbench: 3.78x faster on hot rows, slower 2022.08 -> 2298.91 ms on mixed rows, no solve speedup at 22,952.18 ms)",
+        "expected_direction": "down",
+        "observed_value": "valved_flows_calls 86976 -> 1512, clean_proc_ms 22783.40 -> 524.46 ms (pi_s 113.917 -> 2.622 s) at load1=6.083"
+      },
+      "metric_definition": "Process CPU (time.process_time()) and call counts of _valved_flows, nzone_valve_delivery, _stores_backing, wood_share, and _dhw_coil_wood_forecast per 1,000 SSE vs direct two-zone and reference_solve.",
+      "phenomenon_property": "A throttled or two-tank solve over a 24 h horizon executes without exceeding the 60 s Pi B1 budget (F=5) or inflating per-SSE CPU more than an order of magnitude above direct two-zone.",
+      "seam_rule": "rg -n \"def _run_span|def _valved_flows|def nzone_valve_delivery|def wood_share|def _dhw_coil_wood_forecast\" custom_components/heatpump_optimizer/",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py --perturb null_direct",
+        "value": 0,
+        "note": "winter_two_zone_no_dhw (direct two-zone, no valve): valved_flows_calls=0, wood_share_calls=0, clean_proc_ms=2705.38 ms, cpu_ms_per_1k_sse=43.10 ms (main pass: 2671.1 ms, 42.55 ms/1k SSE)"
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py --perturb null_direct",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py --perturb horizon_6h",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py --perturb wood_share_fast_r1"
+      ],
+      "proposed_fix_scope": "Replace explicit substep Python dispatch in zone_physics._run_span / _valved_flows with an unconditionally stable or semi-implicit tank step (removing n_sub=9 explosion on small buffer tanks) and fuse _stores_backing / wood_share / two_tank_rates to eliminate per-substep intermediate array allocations.",
+      "files": [
+        "custom_components/heatpump_optimizer/zone_physics.py",
+        "custom_components/heatpump_optimizer/valve_store.py",
+        "custom_components/heatpump_optimizer/dhw_planner.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-solve-recompute"
+    },
+    {
+      "id": "D9-s1-72",
+      "scope": "D9-s1",
+      "step": "D9.M1",
+      "title": "Priced-stops wood-coil self-pricing fan-out multiplies _multi_start_minimize to 8-16 calls (290-341 s Pi)",
+      "severity": "high",
+      "claim": "Enabling priced duty-switch stops on a wood-coil installation multiplies _multi_start_minimize entries from 3 (wood_coil) to 8 (loop A + B) and 16 (with branch_descents=True), burning 58.0-68.2 s host CPU (290.1-340.8 s Pi at F=5, 4.8x-5.7x B1) inside a single optimize() call.",
+      "mechanism": "optimizer._self_priced_descent (lines 1847-1871) runs _self_priced_rounds (lines 1817-1844, up to _DESCENDED_PRICING_ROUNDS=6 outer space+DHW rounds plus 3 fixed-space rounds) in loop A and again in loop B after _avoid_priced_switches, multiplying every descended arm by repeated full _multi_start_minimize descents. Even without a wood coil, priced stops raise _multi_start_minimize from 2 (opt:cycling_cost_dhw, 649.7 ms) to 8 (opt:priced_stops_dhw, 1,924.3 ms). On wood_coil, the same algorithmic fan-out amplifies 3 -> 8 -> 16 _multi_start_minimize calls (62 -> 124 _lbfgsb_run calls) and 16.1 s -> 58.0 s -> 68.2 s host CPU (80.4 s -> 290.1 s -> 340.8 s Pi). Distinct from D9-s1-71: this is outer-loop solve multiplication rather than per-substep valve physics. Provisional: true (Pi figures assume F=5).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/solves_per_cycle.py",
+        "harness_path": "dev/audit/rounds/round13/D9/s1-twin/solves_per_cycle.py",
+        "value": 68164.0,
+        "unit": "ms host CPU (340.820 s Pi at F=5, 874.2x ref, msm=16, lbf=124; without branch_descents: 58,021.0 ms / 290.11 s Pi, msm=8, lbf=62; provisional: true)",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, Intel Xeon @ 2.00GHz, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+        "cpu_or_wall": "cpu",
+        "contention_note": "shared box load1=2.089, swapins=0, ref_proc_ms=77.971 ms; provisional: true",
+        "tolerance": "\u00b110 % host CPU, exact msm/lbfgsb counts",
+        "load1": 2.089,
+        "thread_factor": 1.0001
+      },
+      "instrumented_symbol": "heatpump_optimizer.optimizer:_multi_start_minimize",
+      "perturbation": {
+        "change": "Compare opt:cycling_cost_dhw / opt:wood_coil (no priced stops) vs opt:priced_stops_wood_coil vs opt:priced_stops_wood_coil_branch (branch_descents=True)",
+        "expected_direction": "up",
+        "observed_value": "msm 3 (16076.8 ms) -> 8 (58021.0 ms) -> 16 (68164.0 ms); without wood coil msm 2 (649.7 ms) -> 8 (1924.3 ms)"
+      },
+      "metric_definition": "Entries into optimizer._multi_start_minimize, _lbfgsb_run calls, and process CPU inside one HeatPumpOptimizer.optimize() call across coordinator and heavy feature configurations.",
+      "phenomenon_property": "A single optimize() call with priced duty-switch stops and wood coil stays within the 60 s Pi B1 cycle budget (F=5) instead of fanning out to 8-16 full multi-start descents.",
+      "seam_rule": "python3 tools/audit/enumerate.py d9-solves",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/solves_per_cycle.py",
+        "value": 429.0,
+        "note": "coord:coord_minimal in the same run: optimize=1, msm=1, lbf=10, cpu=429.0 ms (2.15 s Pi); opt:cycling_cost_dhw: msm=2, cpu=649.7 ms (3.25 s Pi)"
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/solves_per_cycle.py"
+      ],
+      "proposed_fix_scope": "Cap total self-pricing _multi_start_minimize descents across _self_priced_descent / _self_priced_rounds and warm-start or reuse the prior round's optimum / skip redundant loop-B re-descents when space power and wood forecast converge or move negligibly.",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-solve-recompute"
+    },
+    {
+      "id": "D9-s1-73",
+      "scope": "D9-s1",
+      "step": "D9.M1",
+      "title": "Synchronous prefill_offer.offered / name_match.score_name stalls the asyncio event loop 283-1,258 ms on setup submit",
+      "severity": "medium",
+      "claim": "config_flow.py:2891 invokes prefill_offer.offered synchronously on the event-loop thread across all entity-registry devices, calling name_match.score_name (regex tokenization + difflib.SequenceMatcher) 4,500-27,000 times and blocking a real asyncio 1 ms heartbeat loop for 283-1,258 ms on Xeon (2.8x-12.6x B2; 1.40-6.18 s Pi at F=5).",
+      "mechanism": "On fresh setup submission in async_step_user_sensors (config_flow.py:2891-2893), prefill_offer.offered(_records_by_device(self.hass)) runs inline on the event loop without executor offload or early exit. name_match.score_name (lines 289-302) re-tokenizes both phrase and entity name via regex (tokens, lines 278-286) and constructs a fresh difflib.SequenceMatcher for every (role, entity, name_field, phrase) combination. At 50 temperature entities (5 devices), max_gap hits 283.10 ms (1.398 s Pi, load1=4.762); at 100 entities, 379.98 ms (1.882 s Pi); at 300 entities, 1,228.55 ms (load1=1.909, 5.980 s Pi) to 1,257.61 ms (load1=4.762, 6.182 s Pi). Provisional: true (Pi figures assume F=5).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb entities_300",
+        "harness_path": "dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py",
+        "value": 1228.55,
+        "unit": "ms max asyncio heartbeat gap (loop_thread_ms=1195.935 ms, 5.9797 s Pi at F=5, 27,000 score_name calls, 57,900 tokens calls; provisional: true)",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, Intel Xeon @ 2.00GHz, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+        "cpu_or_wall": "wall",
+        "contention_note": "shared box load1=1.909, swapins=0 (main table run at load1=4.762: temp_20 gap=79.07 ms, temp_50 gap=283.10 ms, temp_100 gap=379.98 ms, temp_300 gap=1257.61 ms); provisional: true",
+        "tolerance": "\u00b115 % wall gap, exact call counts",
+        "load1": 1.909,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.name_match:score_name",
+      "perturbation": {
+        "change": "--perturb entities_300 (300 temperature entities across 10 devices vs 20 temp entities on 1 device)",
+        "expected_direction": "up",
+        "observed_value": "score_name_calls 1800 -> 27000, max_gap_ms 79.07 -> 1228.55 ms (1257.61 ms in main table)"
+      },
+      "metric_definition": "Event-loop thread CPU (time.thread_time()) and max gap of a 1 ms asyncio heartbeat during synchronous prefill_offer.offered(devices) matching config_flow.py:2891.",
+      "phenomenon_property": "Setup prefill discovery never stalls the event loop beyond the 100 ms B2 callback limit (offloaded to executor and/or pre-tokenized without repeated per-pair regex + SequenceMatcher work).",
+      "seam_rule": "rg -n \"prefill_offer\\.offered|name_match\\.(score_name|matches)\" custom_components/heatpump_optimizer/",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb null_humidity",
+        "value": 5.13,
+        "note": "300 humidity entities failing hard device_class/unit filter: score_name_calls=0, tokens_calls=300, loop_thread_ms=3.931 ms, max_gap_ms=5.13 ms (main table: 3.73 ms, gap=5.86 ms)"
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb entities_300",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb null_humidity"
+      ],
+      "proposed_fix_scope": "Offload prefill_offer.offered to hass.async_add_executor_job in config_flow.py:2891 and cache tokenized phrases/names (or stop scanning after the first qualifying device).",
+      "files": [
+        "custom_components/heatpump_optimizer/config_flow.py",
+        "custom_components/heatpump_optimizer/prefill_offer.py",
+        "custom_components/heatpump_optimizer/name_match.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P10"
+    },
+    {
+      "id": "D9-s1-74",
+      "scope": "D9-s1",
+      "step": "D9.M1",
+      "title": "Executor-thread whatif.reference_days starves the event loop 135-227 ms (96-98% starvation, >B2 on Xeon)",
+      "severity": "medium",
+      "claim": "coordinator.py:8074 dispatches whatif.reference_days to the executor thread via _await_off_loop (never optimize_in_process and zero _gil_yield calls), holding the GIL and stalling a real asyncio 1 ms heartbeat for 135.11-227.48 ms (starvation share 0.963-0.976, exceeding the 100 ms B2 budget on Xeon in 4 of 5 arms).",
+      "mechanism": "whatif.reference_days (whatif.py:229-235) calls optimizer.reference_day (optimizer.py:5785-5817) on both live and simulated sides, running _compute_baseline_power 4 times (8 times when weekday/weekend schedules differ) inside a single Python ThreadPoolExecutor job with zero _gil_yield calls (yc=0 across all 5 arms of gil_hold.py). Because it runs via _await_off_loop rather than _await_process / optimize_in_process, it escapes process isolation and cannot be helped by patching optimizer._gil_yield. Across arms: baseline max_gap=135.11 ms (starv=0.9705), no_yield=186.21 ms (0.976), sleep_1ms=227.48 ms (0.974), contyield_5ms=157.59 ms (0.963); sleep_2ms happened to hit OS switchinterval luck at 26.51 ms (0.172) despite yc=0. Distinct from known open D9-s1-02 (which concerns _gil_yield's sleep(0) inside an in-process solve). Provisional: true.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/gil_hold.py --repeats 2 --only winter_single_dhw,winter_two_zone_dhw,wood_coil,dhw_build_store_program,whatif_reference_days,two_zone_dhw_48h",
+        "harness_path": "dev/audit/rounds/round13/D9/s1-twin/gil_hold.py",
+        "value": 135.11,
+        "unit": "ms max asyncio heartbeat gap (baseline wall=174.8 ms, p99=134.11 ms, starvation=0.9705, yc=0; no_yield=186.21 ms, sleep_1ms=227.48 ms, contyield_5ms=157.59 ms; provisional: true)",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, Intel Xeon @ 2.00GHz, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+        "cpu_or_wall": "wall",
+        "contention_note": "shared box load1_start=2.397, load1=2.115, swapins=0, ref_proc_ms=86.094 ms, adjusted thread_factor=1.0100 (subtracted_exec_cpu_ms=359168.77 ms); provisional: true",
+        "tolerance": "\u00b125 % wall gap (load/scheduler sensitive)",
+        "load1": 2.115,
+        "thread_factor": 1.01
+      },
+      "instrumented_symbol": "heatpump_optimizer.whatif:reference_days",
+      "perturbation": {
+        "change": "Run across _gil_yield arms (no_yield, sleep_1ms, sleep_2ms, contyield_5ms) vs baseline \u2014 yc stays 0 in every arm, confirming reference_days bypasses _gil_yield completely; compare against idle 1 ms heartbeat",
+        "expected_direction": "up",
+        "observed_value": "yc=0 in all 5 arms; max_gap_ms 135.11 (baseline), 186.21 (no_yield), 227.48 (sleep_1ms), 157.59 (contyield_5ms) vs 5.13 ms idle heartbeat"
+      },
+      "metric_definition": "Maximum gap between 1 ms heartbeat ticks on a real asyncio event loop while whatif.reference_days runs in ThreadPoolExecutor(max_workers=1), and starvation share (sum(gaps > 5 ms) / wall_ms).",
+      "phenomenon_property": "whatif.reference_days executes in the process worker (or yields cleanly) so steady what-if calls never hold the GIL beyond the 100 ms B2 callback limit.",
+      "seam_rule": "rg -n \"_await_off_loop\\(\" custom_components/heatpump_optimizer/coordinator.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py --perturb null_humidity",
+        "value": 5.13,
+        "note": "Same host and Python 3.14 real asyncio 1 ms heartbeat loop with near-zero GIL work (3.931 ms): max_gap_ms=5.13 ms"
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/gil_hold.py --repeats 2 --only winter_single_dhw,winter_two_zone_dhw,wood_coil,dhw_build_store_program,whatif_reference_days,two_zone_dhw_48h"
+      ],
+      "proposed_fix_scope": "Route whatif.reference_days (and if warranted whatif.reference_cost) through _await_process (the worker pipe) instead of _await_off_loop in coordinator.py:8074.",
+      "files": [
+        "custom_components/heatpump_optimizer/coordinator.py",
+        "custom_components/heatpump_optimizer/whatif.py",
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "P10"
+    },
+    {
+      "id": "D9-s1-75",
+      "scope": "D9-s1",
+      "step": "D9.M1",
+      "title": "Open-Meteo IrradianceSeries.mean_over linear scan takes 52% of cycle loop CPU and hits 1.65 s Pi at 10x density",
+      "severity": "medium",
+      "claim": "IrradianceSeries.mean_over linearly scans every timestamp in the sorted series on every horizon step from the event-loop thread, consuming 32.9 ms (51.6% of the 63.7 ms cycle loop CPU) at 24h/1x, 79.9-85.8 ms (0.40-0.43 s Pi, 80-86% of B3) at 48h/1x, and 329.3-336.5 ms (1.65-1.68 s Pi, 3.3x B3) at 24h/10x.",
+      "mechanism": "open_meteo._parse_block (line 214) sorts self.times ascending, yet IrradianceSeries.mean_over (lines 142-150) scans the entire tuple of (t, v) pairs with Python timedelta subtraction on every call. Both coordinator._apply_open_meteo (line 4902) and open_meteo.overlay_humidity_snow (line 540) invoke it per step on the event-loop thread (296 calls / 57,600 iterations at 24h/1x; 680 calls / 140,544 iterations at 48h/1x; 296 calls / 576,000 iterations at 24h/10x). Scaling is strictly linear in series length (ratio_10x_to_1x=10.20). Provisional: true (Pi figures assume F=5).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb scale_10x",
+        "harness_path": "dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py",
+        "value": 329.332,
+        "unit": "ms loop-thread CPU (1.6467 s Pi at F=5, 3.3x B3, 576,000 iterations; 24h/1x: 32.999 ms / 0.1650 s Pi, 57,600 iters; 48h/1x: 79.896 ms / 0.3995 s Pi, 140,544 iters; provisional: true)",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, Intel Xeon @ 2.00GHz, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+        "cpu_or_wall": "cpu",
+        "contention_note": "shared box load1=1.900, swapins=0 (main table at load1=4.762: 24h/1x 32.999 ms, 48h/1x 85.767 ms, 10x 336.534 ms, ratio_10x_to_1x=10.20; loop_thread_work.py cycle:feat_open_meteo_1x=63.677 ms with overlay=32.886 ms at load1=1.900); provisional: true",
+        "tolerance": "\u00b110 % CPU, exact call/iteration counts",
+        "load1": 1.9,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.open_meteo:IrradianceSeries.mean_over",
+      "perturbation": {
+        "change": "--perturb scale_10x (10x series density, 2880 forecast + 4320 observed points vs 288 + 432) and --perturb horizon_48h (192 steps vs 96)",
+        "expected_direction": "up",
+        "observed_value": "iters 57600 -> 576000 (10x) / 140544 (48h); loop_thread_ms 32.999 -> 329.332 ms (10x) / 79.896 ms (48h)"
+      },
+      "metric_definition": "time.thread_time() on the event-loop thread and loop iterations inside IrradianceSeries.mean_over per cycle across coordinator._apply_open_meteo and overlay_humidity_snow.",
+      "phenomenon_property": "Window-mean lookups on sorted IrradianceSeries run in O(log N + k) via bisect (or single-pass merge) so Open-Meteo overlay work stays O(steps + samples) on the event-loop thread.",
+      "seam_rule": "rg -n \"for t, v in zip\\(self\\.times, self\\.values\\)\" custom_components/heatpump_optimizer/open_meteo.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb null_empty",
+        "value": 0,
+        "note": "Empty OpenMeteoSolar series: 192 calls, 0 iterations, 0.103 ms (0.0005 s Pi)"
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb scale_10x",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb horizon_48h",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py --perturb null_empty"
+      ],
+      "proposed_fix_scope": "Use bisect_left/bisect_right on the sorted self.times tuple in IrradianceSeries.mean_over (and latest_before) so each query touches only overlapping samples instead of scanning the full series.",
+      "files": [
+        "custom_components/heatpump_optimizer/open_meteo.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-solve-recompute"
+    },
+    {
+      "id": "D9-s1-76",
+      "scope": "D9-s1",
+      "step": "D9.M1",
+      "title": "DhwPlanner._apply_dhw_min_run refreshes base suffix to horizon on every rejected weak slot (30,444 step-eq on 48h)",
+      "severity": "low",
+      "claim": "In DhwPlanner._apply_dhw_min_run (dhw_planner.py:1889), every rejected weak slot calls self._dhw_extend_temps(base, slot, ...) unconditionally to the end of the horizon, producing 30,444 step-equivalents across 2 builds on horizon_48h (~79 full horizons/build, 133.8 ms) and 13,544 step-equivalents on dhw_schedule_off (59.8 ms).",
+      "mechanism": "Although _dhw_raise_fits (dhw_planner.py:1893-1923) chunks candidate raises by _DHW_MIN_RUN_CHUNK and stops at the first breaching chunk, the rejection branch at line 1889 always extends base from slot all the way to len(plan) before iterating to the next weak slot. When many weak slots are rejected consecutively, base[slot+2:] is repeatedly recomputed and discarded. Across the 50 golden scenarios, apply_dhw_min_run averages 25-35% of DHW build CPU: 30,444 step-eq / 133.8 ms on horizon_48h (and 128.4 ms on extra_two_zone_dhw_48h), 13,544 step-eq / 59.8 ms on dhw_schedule_off, and 9,784 step-eq / 41.7 ms on winter_single_dhw.",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only winter_single_dhw,horizon_48h",
+        "harness_path": "dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py",
+        "value": 30444,
+        "unit": "DHW step-equivalents across 2 builds (horizon_48h, 133.8 ms thread CPU = 25.1% of 533.8 ms DHW build; winter_single_dhw: 9,784 step-eq / 41.7 ms; dhw_schedule_off: 13,544 step-eq / 59.8 ms; provisional: true for ms)",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, Intel Xeon @ 2.00GHz, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+        "cpu_or_wall": "count",
+        "contention_note": "exact step-equivalent count; timing measured at load1=1.926 (horizon_48h), load1=2.029 (dhw_schedule_off/horizon_6h), swapins=0; provisional: true for ms",
+        "tolerance": "exact count",
+        "load1": 1.926,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.dhw_planner:DhwPlanner._apply_dhw_min_run",
+      "perturbation": {
+        "change": "Shorten horizon from 48 h (192 steps) to 24 h (winter_single_dhw, 96 steps) to 6 h (horizon_6h, 24 steps)",
+        "expected_direction": "down",
+        "observed_value": "30444 step-eq (horizon_48h, 133.8 ms) -> 9784 step-eq (winter_single_dhw, 41.7 ms) -> 0 step-eq (horizon_6h, 0.0 ms)"
+      },
+      "metric_definition": "Total DHW step-equivalents (extend_dhw_temps + simulate_dhw_only + simulate_dhw_step steps) executed inside DhwPlanner._apply_dhw_min_run per solve.",
+      "phenomenon_property": "On rejected weak slots, _apply_dhw_min_run advances base lazily only up to the next weak slot / needed chunk rather than re-simulating to the horizon on every rejection.",
+      "seam_rule": "rg -n \"_dhw_extend_temps\\(\" custom_components/heatpump_optimizer/dhw_planner.py",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only horizon_6h",
+        "value": 0,
+        "note": "horizon_6h (24 steps, 1 build): apply_dhw_min_run eq=0, ms=0.0"
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only winter_single_dhw,horizon_48h,dhw_schedule_off,horizon_6h"
+      ],
+      "proposed_fix_scope": "Track a valid_until cursor on base inside _apply_dhw_min_run so a rejected slot invalidates past slot and refreshes base lazily only as far as the next weak slot (and _dhw_raise_fits chunk) actually reads.",
+      "files": [
+        "custom_components/heatpump_optimizer/dhw_planner.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-solve-recompute"
+    },
+    {
+      "id": "D9-s1-77",
+      "scope": "D9-s1",
+      "step": "D9.M1",
+      "title": "Throttled buffer cap repair re-solves 2x on hot small tanks, hitting 384-544 s Pi (6.4x-9.1x B1)",
+      "severity": "high",
+      "claim": "When a throttled buffer tank starts near its maximum temperature, HeatPumpOptimizer._repair_throttled_buffer_caps (optimizer.py:4651-4655, 5031-5068) triggers 2 additional full _multi_start_minimize solves (msm 1 -> 3, lbfgsb 15 -> 47, SSE 39,718 -> 104,731), multiplying host CPU 2.88x from 26,649.91 ms (133.25 s Pi) to 76,860.77 ms (384.30 s Pi, 6.4x B1) on a 50 L tank and reaching 108,730.57 ms (543.65 s Pi, 9.1x B1, 1,315.2x ref, 771,264 _valved_flows calls) on a 35 L tank.",
+      "mechanism": "In HeatPumpOptimizer.optimize (optimizer.py:4651-4655), any throttling configuration enters _repair_throttled_buffer_caps (lines 5031-5068), which loops up to _SAFETY_REPAIR_ROUNDS=3 times calling solve(_cap_tighten_starts(...)) whenever _tighten_buffer_caps lowers a ceiling. With default work_budget=None, work.current().affords_repair(...) never stops the loop. Distinct from D9-s1-71 (per-substep valve physics inside a single solve) and D9-s1-72 (self-priced wood-coil fan-out), this is an outer-loop solve multiplier on throttled buffer topologies: on a single-zone + DHW + smart_write 50 L tank, raising tank temperature from 25.0/70.0 C (cap_repair_cold_null, cap_repair_solves=0) to 44.5/45.0 C (cap_repair_v3, cap_repair_solves=2) raises msm 1 -> 3, lbfgsb 15 -> 47, SSE 39,718 -> 104,731 (2.64x), valved_calls 182,016 -> 521,472 (2.87x), and host CPU 26,649.91 -> 76,860.77 ms (2.88x). On a 35 L tank (cap_repair_35l), the same 2 repair re-solves reach 108,730.57 ms (543.65 s Pi, 9.1x B1, 1,315.2x ref, 771,264 _valved_flows calls). Provisional: true (Pi figures assume F=5).",
+      "evidence": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py --perturb cap_repair_35l",
+        "harness_path": "dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py",
+        "value": 108730.57,
+        "unit": "ms host CPU (543.653 s Pi at F=5, 1,315.2x ref, msm=3, lbf=47, sse=100,491, valved_calls=771,264, cap_repair_solves=2; 50 L cap_repair_v3: 76,860.77 ms / 384.304 s Pi, 976.2x ref, msm=3, lbf=47, sse=104,731, valved_calls=521,472; provisional: true)",
+        "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+        "machine": "Linux x86_64, Intel Xeon @ 2.00GHz, 4 vCPU, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+        "cpu_or_wall": "cpu",
+        "contention_note": "shared box load1_start=4.310, load1=3.020, swapins=0, ref_proc_ms=82.676 ms (cap_repair_v3 run in unreached_solves.py default at load1_start=2.838, load1=4.310, ref_proc_ms=78.735 ms, swapins=0; cold null standalone at load1_start=1.087, load1=1.051, ref_proc_ms=87.681 ms, 26,783.34 ms); provisional: true",
+        "tolerance": "\u00b110 % host CPU, exact msm/lbfgsb/cap_repair_solves/valved_calls counts",
+        "load1": 3.02,
+        "thread_factor": 1.0
+      },
+      "instrumented_symbol": "heatpump_optimizer.optimizer:HeatPumpOptimizer._repair_throttled_buffer_caps",
+      "perturbation": {
+        "change": "Raise initial/max buffer tank temperature from cold null (25.0 C / 70.0 C max) to hot throttled (44.5 C / 45.0 C max) on 50 L (cap_repair_v3) and shrink tank 50 L -> 35 L (--perturb cap_repair_35l)",
+        "expected_direction": "up",
+        "observed_value": "cap_repair_solves 0 -> 2, msm 1 -> 3, lbfgsb 15 -> 47, SSE 39,718 -> 104,731 (50 L) / 100,491 (35 L), valved_calls 182,016 -> 521,472 (50 L) / 771,264 (35 L), cpu_ms 26,649.91 (26,783.34 standalone) -> 76,860.77 ms (50 L, 384.30 s Pi) -> 108,730.57 ms (35 L, 543.65 s Pi)"
+      },
+      "metric_definition": "Process CPU (time.process_time()), _multi_start_minimize / _lbfgsb_run / SSE / _valved_flows counts, and cap_repair_solves inside HeatPumpOptimizer._repair_throttled_buffer_caps.",
+      "phenomenon_property": "Throttled buffer cap repair enforces refused-heat limits without multiplying a full multi-start solve up to 4x beyond the 60 s Pi B1 budget on small hot tanks.",
+      "seam_rule": "rg -n \"def _repair_throttled_buffer_caps|_repair_throttled_buffer_caps\\(\" custom_components/heatpump_optimizer/",
+      "null_control": {
+        "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py --perturb cap_repair_cold",
+        "value": 26783.34,
+        "note": "Same 50 L single-zone + DHW + smart_write tank starting cold (25.0 C / 70.0 C max): cap_repair_solves=0, msm=1, lbf=15, sse=39,718, valved_calls=182,016, cpu_ms=26,783.34 ms (133.92 s Pi, ref_x=305.5, load1=1.051, tf=1.0004; default batch: 26,649.91 ms / 133.25 s Pi). Still >B1 due to D9-s1-71 substep physics."
+      },
+      "reproduction_steps": [
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py --perturb cap_repair_35l",
+        "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py --perturb cap_repair_cold"
+      ],
+      "proposed_fix_scope": "Warm-start and narrow multi-start seeds (or run a single bounded local descent from the clamped incumbent) inside _repair_throttled_buffer_caps, tighten caps in fewer rounds using the analytical refused-heat margin, and enforce a per-cycle repair time/work budget alongside fixing D9-s1-71's substep cost.",
+      "files": [
+        "custom_components/heatpump_optimizer/optimizer.py"
+      ],
+      "stop_rule_class": "bug",
+      "class_guess": "N-solve-recompute"
+    }
+  ],
+  "non_findings": [
+    {
+      "claim": "known open D9-s1-01 did NOT reproduce at baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894: two-zone continuation now passes free_batch (optimizer.py:5358) and every single one of 61 scenarios (50/50 golden + 11 extra) had 0 scalar-FD fallbacks and avg_sse <= n_steps + 1",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only winter_two_zone_no_dhw",
+      "value": "winter_two_zone_no_dhw _with_continuation: evals=567, min=97, avg=97.0, max=97, sfd=0 (across all 50 golden + 11 extra scenarios: total_scalar_fd_lbfgsb_calls=0; horizon_6h raw max=125 traced to lockstep.py thread interleaving of global in_grad counter with avg=25.0)"
+    },
+    {
+      "claim": "known open D9-s1-02 still reproduces: _gil_yield's sleep(0) does not bound event-loop starvation of an in-process solve, and even sleep_1ms/sleep_2ms/contyield_5ms leave wood_coil at 235-529 ms because single gradient evaluations inside _run_span exceed 100 ms with no inner yield",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/gil_hold.py --repeats 2 --only winter_single_dhw,winter_two_zone_dhw,wood_coil,dhw_build_store_program,whatif_reference_days,two_zone_dhw_48h",
+      "value": "baseline: winter_single_dhw max_gap=40.79 ms starv=0.3881 (yc=52, sl=0); winter_two_zone_dhw max_gap=51.13 ms starv=0.0665 (yc=661); two_zone_dhw_48h max_gap=103.70 ms starv=0.0640 (yc=889); wood_coil max_gap=368.85 ms starv=0.7615 (yc=558, >100=5); wood_coil arms: no_yield=331.01 ms, sleep_1ms=528.83 ms, sleep_2ms=235.32 ms, contyield_5ms=290.93 ms"
+    },
+    {
+      "claim": "C1 (power_guard.py), C2 (pump_schedule.py), and C4 (notifier.py) configured on the event-loop thread stay well inside B2/B3 budgets",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/loop_thread_work.py",
+      "value": "cycle:feat_power_guard=35.147 ms, burst:power_guard_60evt=18.100 ms (suppressing=True, 0.30 ms/evt); cycle:feat_pump_schedule=21.472 ms, hook:pump_schedule_drive=0.199 ms; cycle:feat_notifier=20.969 ms, hook:notifier_all5_fire=0.191 ms (events=6, saves=1)"
+    },
+    {
+      "claim": "C5-C9 (device_prefill, name_match, prefill_offer, quick_setup, repairs) make zero calls on periodic coordinator cycles, and quick_setup/repairs setup steps take <1 ms",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/loop_thread_work.py",
+      "value": "check:c5_c9_cycle_calls all_zero=True {'device_prefill': 0, 'name_match': 0, 'prefill_offer': 0, 'quick_setup': 0, 'repairs': 0}; setup:quick_setup_derive=0.165 ms; setup:repairs_fix_flow=0.951 ms"
+    },
+    {
+      "claim": "C12: diagnosis.diagnose_record / async_diagnose_interval runs zero full solves, and solve_gate caps background what-if solves to one per cycle",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/solves_per_cycle.py",
+      "value": "diagnose:settled_two_zone opt=0 msm=0 diag=1 sstep=6 cpu=2.6 ms (0.01 s Pi, report=ok); diagnose:no_record opt=0 cpu=0.1 ms; whatif:reference_cost opt=1 msm=0 rc=1 cpu=21.2 ms; combined_cycle:main+fuse+cap_tile opt=1 msm=2 rd=1 extras=2 bg=True cpu=775.1 ms (admitted fuse_advisor, skipped cap tile)"
+    },
+    {
+      "claim": "DhwPlanner _StoreProgram.plan DP costs 94-100 ms per call (51.5-61.5% of DHW build when cycling_cost > 0), recorded under C13 without a separate finding (no redundant recompute perturbation isolated inside plan())",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py --only cycling_cost,everything_on,extra_priced_stops_two_zone_dhw",
+      "value": "cycling_cost: store_program_plan c=2 ms=188.9 (51.5% of 366.8 ms DHW build); everything_on: c=1 ms=98.4 (61.5% of 160.0 ms); extra_priced_stops_two_zone_dhw: c=8 ms=669.4 (54.2% of 1234.4 ms)"
+    },
+    {
+      "claim": "optimizer.py:4584 (manual-pin safety release) and optimizer.py:4615 (wholesale forced-off pin abandonment after _SAFETY_REPAIR_ROUNDS=3) stay under B1 on non-valved topologies (2.48 s -> 3.39 s Pi natural single-zone; 8.68 s 1z / 28.62 s 2z forced abandonment via tests/manual_plan.py's 1-step/round spy; compounding risk if paired with valved topologies)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py",
+      "value": "pin_release_null: msm=1, sse=3312, 496.66 ms (2.48 s Pi); pin_release_natural: msm=2, sse=3423, rel=96/0, 677.70 ms (3.39 s Pi, opt_4584=1); pin_abandon_natural_attempt: msm=2, sse=33276, rel=24/0, 2999.18 ms (15.00 s Pi, opt_4584=1); pin_abandon_forced_1z: msm=5, sse=3781, rel=96/0, 1735.40 ms (8.68 s Pi, opt_4584=3, opt_4615=1); pin_abandon_forced_2z: msm=5, sse=67730, rel=96/0, 5723.48 ms (28.62 s Pi, opt_4584=3, opt_4615=1)"
+    },
+    {
+      "claim": "coordinator.py:1665 (ProcessWorkerUnavailable executor fallback) skips the in-process solve once worker_fallbacks hits WORKER_FALLBACK_CAP; while active it reproduces known open D9-s1-02 on wood_coil (max_gap=196.29 ms, starv=0.5980)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py",
+      "value": "worker_fallback_capped_null: inproc=0, raised=UpdateFailed, fb=4, max_gap=2.39 ms, starv=0.0000; worker_fallback_single: inproc=1, fb=1, exec=384.8 ms, max_gap=24.01 ms, starv=0.3699 (coord_1665=1); worker_fallback_two_zone: inproc=1, fb=1, exec=3961.5 ms, max_gap=45.64 ms, starv=0.0751 (coord_1665=1); worker_fallback_wood_coil: inproc=1, fb=1, exec=19387.5 ms, max_gap=196.29 ms, starv=0.5980 (coord_1665=1)"
+    },
+    {
+      "claim": "solves_per_cycle.py perturbations (--perturb disable_steady and --perturb no_price_tiles) move shadow/tile solve counts cleanly in the expected direction",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/solves_per_cycle.py --perturb disable_steady && ... --perturb no_price_tiles",
+      "value": "disable_steady (rc=0, load1=5.397, tf=1.0001): cap_steady_cold opt=1, msm=1, 675.2 ms (3.38 s Pi) vs no_price_tiles opt=3, msm=4, 1967.0 ms (9.84 s Pi); schedule_steady opt=1 vs 3; no_price_tiles (rc=0, load1=3.594, tf=1.0001): price_tile:turn_0..3 all opt=0, msm=0, 0.0 ms (vs turn_0 opt=1, turn_1 opt=1, turn_3 opt=3 when enabled); priced_stops_wood_coil_branch msm=15 (354.98-358.78 s Pi) in both runs"
+    },
+    {
+      "claim": "Completed remaining 8/14 gil_hold.py scenarios across all 5 yield arms (40 cells, completing 70/70 scenario-arm cells): 7/8 stay under 100 ms B2 on Xeon, while wood_two_tank exceeds 100 ms in 4/5 arms (105.02-166.62 ms, starv=0.724-0.806) and valve_storage shows 0.577-0.791 starvation share, corroborating known open D9-s1-02 (provisional: true)",
+      "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1-twin/gil_hold.py --arm <arm> --only <case> --repeats 2",
+      "value": "worst max_gap_ms across 5 arms (baseline/no_yield/sleep_1ms/sleep_2ms/contyield_5ms): winter_single_no_dhw 26.42/14.14/29.83/20.57/35.42 ms; winter_two_zone_no_dhw 43.35/30.82/28.03/74.13/51.33 ms; horizon_48h 44.32/47.04/48.27/74.41/81.04 ms; valve_storage 56.40/87.88/60.02/66.99/90.25 ms (starv 0.577-0.791); everything_on 42.41/59.68/68.18/59.54/51.10 ms; nzone_3_dhw 42.85/34.41/42.27/64.43/64.56 ms; priced_stops_2z_dhw 54.97/53.12/58.12/52.71/58.51 ms; wood_two_tank 161.80/132.78/75.11/166.62/105.02 ms (starv 0.724-0.806, load1=1.062-1.383, tf=1.0001-1.0002)"
+    }
+  ],
+  "harnesses": [
+    "dev/audit/rounds/round13/D9/s1-twin/sse_per_gradient.py",
+    "dev/audit/rounds/round13/D9/s1-twin/solves_per_cycle.py",
+    "dev/audit/rounds/round13/D9/s1-twin/gil_hold.py",
+    "dev/audit/rounds/round13/D9/s1-twin/loop_thread_work.py",
+    "dev/audit/rounds/round13/D9/s1-twin/open_meteo_scan.py",
+    "dev/audit/rounds/round13/D9/s1-twin/name_match_loop.py",
+    "dev/audit/rounds/round13/D9/s1-twin/wood_valved_cost.py",
+    "dev/audit/rounds/round13/D9/s1-twin/unreached_solves.py"
+  ],
+  "leads": [
+    {
+      "owner_seat": "D9-s2",
+      "file": "custom_components/heatpump_optimizer/coordinator.py",
+      "symbol": "_accuracy",
+      "what": "Redispatched C10 / C15: ru_maxrss in a subprocess and a >672-cycle run to observe the _accuracy plateau belong to D9-s2's retained_bytes axis (not measured here)."
+    },
+    {
+      "owner_seat": "D9-s2",
+      "file": "tests/replay/install-away.json",
+      "symbol": "retained.py/payload.py",
+      "what": "Redispatched C16: owner fixture 1100-cycle retained run and 160-cycle payload run in a quiet window belong to D9-s2's retained_bytes and payload_bytes axes (not measured here)."
+    },
+    {
+      "owner_seat": "D9-s2",
+      "file": "custom_components/heatpump_optimizer/device_prefill.py",
+      "symbol": "device_prefill/name_match/prefill_offer/quick_setup/repairs",
+      "what": "Redispatched C18: dynamic retained_bytes check for setup and repair flows (C5-C9) belongs to D9-s2's retained_bytes axis (not measured here)."
+    },
+    {
+      "owner_seat": "D9-s2",
+      "file": "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+      "symbol": "set hass / _signature",
+      "what": "Card element re-evaluates _signature() on every HA state update in Lovelace; payload size and frontend render/serialization cost are outside backend Python cycle measurement."
+    }
+  ]
+}

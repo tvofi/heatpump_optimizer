@@ -1,0 +1,146 @@
+{
+ "dimension": "D2",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D2/s2/REPORT.md",
+ "exposure": "Code comments citing earlier ids (R6-D2-01, #4653, #1067) were met while reading production and tests. No earlier report, register or GitHub text was read.",
+ "coverage": [
+  {
+   "step": "D2.M2",
+   "enumerator": "python3 tools/audit/enumerate.py d2-identities --cells | grep '^M2 '",
+   "universe": 39,
+   "examined": 39,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    }
+   ],
+   "evidence": "cop-monotone 5, carnot-band 5, derate-unit-interval 5: h1_cop_identities.py; capacity-envelope 15: h3_capacity.py; priced-inputs-surface 9: h4_priced_inputs.py. C1 answered by running the whole step afresh. Known-open D2-s3-06 (tariff.py) is not in this step's cells and was not met."
+  }
+ ],
+ "unfinished": [],
+ "findings": [
+  {
+   "id": "D2-s2-01",
+   "scope": "D2-s2",
+   "step": "D2.M2",
+   "severity": "medium",
+   "stop_rule_class": "bug",
+   "class_guess": "new",
+   "title": "Defrost derate is dropped whole below the coldest learned bucket centre: the bilinear shortcut skips a corner",
+   "claim": "With only frost-band humid buckets learned, DefrostDerate.factor returns 1.0 up to 1.0 degC and the full derate at 1.0 degC, so the priced COP is up to 33.02 % too high and a humid winter_mild day's electricity is priced 4.0 to 10.5 % too low.",
+   "mechanism": "_factor_uncached returns f00 when f00 == f10 == f01 without comparing f11. When the warmer, humid corner is the only learned one, its weight tu*hu is discarded, and the factor steps at the next temperature centre. The inferred estimator is fed only at 0 to 5 degC (in_frost_band), so its -2.5 degC neighbour is never learned and the state is its normal one. COP falls as outdoor rises through 1.0 degC (2.9749 to 2.2328).",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h2_defrost_corner.py",
+    "harness_path": "dev/audit/rounds/round13/D2/s2/h2_defrost_corner.py",
+    "value": 10.487,
+    "unit": "% kWh understated (worst of 6 cells)",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "linux x86_64 cloud box, 4 cores",
+    "cpu_or_wall": "ratio",
+    "contention_note": "deterministic arithmetic; no timing in the number",
+    "tolerance": "0.05 points",
+    "load1": 0.15,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "custom_components.heatpump_optimizer.defrost:DefrostDerate._factor_uncached",
+   "perturbation": {
+    "change": "make the shortcut compare all four corners (f11 included), or drop it: h2_defrost_corner.py --perturb, in memory",
+    "expected_direction": "to_zero",
+    "observed_value": 0.0
+   },
+   "metric_definition": "Percent by which 24 h of kWh for steady 1 kW heat at 90 %RH, priced by compute_cop, falls short of the same learner's four-corner bilinear",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h2_defrost_corner.py",
+    "value": 0,
+    "note": "null_dry_max (same learners, 30 %RH) and null_empty_learner are both 0"
+   },
+   "leave_one_out": {
+    "cells": 6,
+    "min": 3.997,
+    "max": 10.487,
+    "drop_most_favourable": 10.013
+   },
+   "phenomenon_property": "The defrost factor equals the bilinear interpolation of its four surrounding bucket values and is continuous in outdoor temperature and humidity for every learner state, not only an empty or single-cold-bucket one.",
+   "seam_rule": "grep -nE 'f00 == f10' custom_components/heatpump_optimizer/defrost.py (one shortcut); sweep every single-bucket learner over TEMP_CENTERS and HUMIDITY_CENTERS with h1_cop_identities.py",
+   "files": [
+    "custom_components/heatpump_optimizer/defrost.py",
+    "tests/features.py"
+   ],
+   "proposed_fix_scope": "Include f11 in the shortcut's comparison. Extend the continuity check in tests/features.py, which samples only 0 degC and 70 %RH, where both sides return 1.0, to every bucket centre.",
+   "reproduction_steps": [
+    "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h1_cop_identities.py (derate_jump_max 0.224596 in shoulder and winter_mild)",
+    "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h1_cop_identities.py --perturb (0.0)",
+    "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h2_defrost_corner.py",
+    "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h2_defrost_corner.py --perturb (all 0)"
+   ],
+   "expected_golden_drift": []
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "COP never falls as outdoor rises and never rises with flow (no derate learned): 5 climates x 18 parameter sets, 61 outdoors, 56 flows 20..75 degC",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h1_cop_identities.py",
+   "value": "0 violations at 1e-12"
+  },
+  {
+   "claim": "The batch COP equals the scalar COP bit for bit on the same grid",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h1_cop_identities.py",
+   "value": "0 mismatches"
+  },
+  {
+   "claim": "The priced COP never exceeds Carnot, learned scale 0.5 to 1.6. No band is stated in the product; the fraction at scale 1.0 is reported instead",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h1_cop_identities.py",
+   "value": "0 above Carnot; fraction 0.1647 to 0.4472"
+  },
+  {
+   "claim": "Defrost, part-load and flow-lift factors stay in [0, 1]",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h1_cop_identities.py",
+   "value": "0 outside, all 5 climates"
+  },
+  {
+   "claim": "The defrost factor is continuous over the ranges of winter_cold, summer_cool and summer_warm (the finding shows in shoulder and winter_mild)",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h1_cop_identities.py",
+   "value": "largest jump 0.0"
+  },
+  {
+   "claim": "The learned capacity cap allows the heat the pump delivered: 15 cells x 6 plants x 2 output shares",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h3_capacity.py",
+   "value": "least ratio 1.000000000; with --perturb 0.600000000 to 0.652941176"
+  },
+  {
+   "claim": "Every capped step carries idle_capacity through tighten_caps, none under 60 % of nameplate, none under an on/off pump's minimum",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h3_capacity.py",
+   "value": "0, 0 and 0 of 2250 capped steps"
+  },
+  {
+   "claim": "With flow-curve pricing on and a supply probe, the priced flow is the supply read, in all 9 cells",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h4_priced_inputs.py",
+   "value": "flow_error_max 0 K; with --perturb 48.7 K"
+  },
+  {
+   "claim": "space_setpoint_unit and compressor_modulation do not change the COP of a given draw; modulation acts on the planned levels only",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h4_priced_inputs.py",
+   "value": "differs_from_first_cell 0 in 9 of 9; levels_clamped 1 only for on_off"
+  },
+  {
+   "claim": "Power for heat inverts delivered heat, and heat never falls with power, derates 0 to 0.4",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h4_priced_inputs.py",
+   "value": "inverse_error_max 7.11e-15 kW; 0 falls"
+  },
+  {
+   "claim": "Without a probe or flow-curve pricing (off by default) a direct plant is priced at the 35 degC rating point: a documented constant, not a defect",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D2/s2/h4_priced_inputs.py",
+   "value": "COP(35)/COP(55) 1.3386 at -12, 1.5867 at 6 degC"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D2/s2/common_pin.py",
+  "dev/audit/rounds/round13/D2/s2/h1_cop_identities.py",
+  "dev/audit/rounds/round13/D2/s2/h2_defrost_corner.py",
+  "dev/audit/rounds/round13/D2/s2/h3_capacity.py",
+  "dev/audit/rounds/round13/D2/s2/h4_priced_inputs.py"
+ ],
+ "leads": []
+}

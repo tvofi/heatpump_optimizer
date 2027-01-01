@@ -1,0 +1,5 @@
+RESULT accepted=1 count
+RESULT refused_exit1=1 count
+RESULT thread_factor=1.0
+RESULT load1=0.51
+RESULT swapins=0

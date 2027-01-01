@@ -1,0 +1,108 @@
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/winter_cold/single-zone/dhw/plain/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/winter_mild/two-zone/no-dhw/flow-setpoint-behind-valve/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/shoulder/two-zone/no-dhw/wood/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_cold/two-zone/dhw/manual-valve-buffer/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/shoulder/single-zone/no-dhw/plain/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/winter_cold/two-zone/dhw/valve-storage/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/winter_cold/two-zone/dhw/manual-valve-buffer/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/winter_cold/two-zone/dhw/valve-storage/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/winter_cold/two-zone/dhw/wood/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_mild/two-zone/dhw/plain/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/winter_mild/two-zone/dhw/manual-valve-buffer/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/winter_mild/two-zone/dhw/valve-storage/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/shoulder/single-zone/no-dhw/manual-valve-buffer/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_cold/two-zone/dhw/plain/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_cold/single-zone/no-dhw/valve-storage/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/shoulder/single-zone/dhw/manual-valve-buffer/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/winter_cold/two-zone/dhw/manual-valve-buffer/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_cold/two-zone/dhw/plain/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/winter_cold/two-zone/dhw/wood/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/summer_cool/two-zone/no-dhw/manual-valve-buffer/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_mild/two-zone/dhw/manual-valve-buffer/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_cold/two-zone/dhw/wood/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/shoulder/single-zone/dhw/plain/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_cold/two-zone/dhw/valve-storage/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/shoulder/two-zone/dhw/flow-setpoint-behind-valve/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/winter_mild/two-zone/dhw/manual-valve-buffer/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/shoulder/single-zone/no-dhw/manual-valve-buffer/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/winter_cold/two-zone/dhw/manual-valve-buffer/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/winter_cold/two-zone/dhw/wood/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/shoulder/single-zone/no-dhw/manual-valve-buffer/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/shoulder/single-zone/no-dhw/plain/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/winter_mild/two-zone/dhw/plain/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_cold/single-zone/no-dhw/flow-setpoint-behind-valve/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/winter_mild/two-zone/no-dhw/manual-valve-buffer/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_mild/two-zone/dhw/flow-setpoint-behind-valve/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/winter_mild/two-zone/no-dhw/flow-setpoint-behind-valve/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_mild/two-zone/no-dhw/flow-setpoint-behind-valve/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_mild/two-zone/dhw/wood/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/winter_cold/two-zone/dhw/plain/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/shoulder/single-zone/dhw/flow-setpoint-behind-valve/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/winter_cold/two-zone/dhw/valve-storage/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/winter_mild/two-zone/dhw/wood/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/shoulder/single-zone/dhw/manual-valve-buffer/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/winter_cold/two-zone/dhw/manual-valve-buffer/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/winter_mild/two-zone/dhw/wood/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/winter_mild/two-zone/dhw/plain/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/winter_cold/two-zone/dhw/plain/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/winter_mild/two-zone/dhw/plain/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/winter_mild/two-zone/dhw/manual-valve-buffer/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/winter_mild/two-zone/no-dhw/manual-valve-buffer/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/shoulder/single-zone/no-dhw/plain/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/winter_cold/two-zone/dhw/wood/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/shoulder/single-zone/dhw/plain/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/winter_cold/two-zone/dhw/manual-valve-buffer/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/shoulder/single-zone/no-dhw/plain/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_cold/single-zone/no-dhw/wood/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_mild/two-zone/dhw/valve-storage/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/winter_mild/two-zone/no-dhw/plain/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/winter_cold/two-zone/dhw/wood/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_typical/winter_cold/two-zone/dhw/plain/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/winter_mild/two-zone/dhw/plain/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/shoulder/single-zone/dhw/manual-valve-buffer/48h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/winter_cold/two-zone/dhw/wood/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/winter_cold/two-zone/dhw/valve-storage/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_narrow/winter_cold/two-zone/no-dhw/flow-setpoint-behind-valve/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/winter_mild/two-zone/no-dhw/flow-setpoint-behind-valve/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_extreme/shoulder/single-zone/dhw/plain/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/winter_mild/two-zone/dhw/manual-valve-buffer/24h
+--mode mask --out dev/audit/rounds/round13/D0/s2/results/m6_mask.jsonl --cells winter_moderate/shoulder/single-zone/dhw/plain/48h
+--mode loop --arm hop --replan 8 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_moderate/winter_cold/two-zone/dhw/wood/24h
+--mode loop --arm hop --replan 8 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells flat/winter_cold/two-zone/dhw/wood/24h
+--mode loop --arm hop --replan 8 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_typical/winter_cold/two-zone/dhw/wood/24h
+--mode loop --arm hop --replan 8 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_typical/winter_cold/two-zone/dhw/manual-valve-buffer/24h
+--mode loop --arm hop --replan 8 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells flat/winter_cold/two-zone/dhw/manual-valve-buffer/24h
+--mode loop --arm hop --replan 8 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_narrow/winter_cold/two-zone/dhw/manual-valve-buffer/24h
+--mode loop --arm hop --replan 8 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h
+--mode loop --arm hop --replan 8 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells flat/winter_cold/two-zone/dhw/valve-storage/24h
+--mode loop --arm hop --replan 8 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_extreme/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h
+--mode loop --arm hop --replan 8 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_moderate/winter_mild/two-zone/dhw/wood/24h
+--mode loop --arm hop --replan 8 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_extreme/winter_mild/two-zone/dhw/manual-valve-buffer/24h
+--mode loop --arm hop --replan 8 --days 2 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_moderate/winter_cold/two-zone/dhw/wood/24h
+--mode loop --arm hop --replan 8 --plant-error 1.25 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_moderate/winter_cold/two-zone/dhw/wood/24h
+--mode loop --arm hop --replan 2 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_moderate/winter_cold/two-zone/dhw/wood/24h
+--mode loop --arm hop --replan 8 --days 2 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h
+--mode loop --arm hop --replan 8 --plant-error 1.25 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h
+--mode loop --arm hop --replan 2 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h
+--mode loop --arm hop --replan 8 --days 2 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_extreme/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h
+--mode loop --arm hop --replan 8 --plant-error 1.25 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_extreme/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h
+--mode loop --arm hop --replan 2 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_extreme/winter_cold/two-zone/dhw/flow-setpoint-behind-valve/24h
+--mode loop --arm hop --replan 8 --days 2 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_narrow/winter_cold/two-zone/dhw/manual-valve-buffer/24h
+--mode loop --arm hop --replan 8 --plant-error 1.25 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_narrow/winter_cold/two-zone/dhw/manual-valve-buffer/24h
+--mode loop --arm hop --replan 2 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells winter_narrow/winter_cold/two-zone/dhw/manual-valve-buffer/24h
+--mode loop --arm hop --replan 8 --days 2 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells flat/winter_cold/two-zone/dhw/valve-storage/24h
+--mode loop --arm hop --replan 8 --plant-error 1.25 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells flat/winter_cold/two-zone/dhw/valve-storage/24h
+--mode loop --arm hop --replan 2 --out dev/audit/rounds/round13/D0/s2/results/m6_loop.jsonl --cells flat/winter_cold/two-zone/dhw/valve-storage/24h

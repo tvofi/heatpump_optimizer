@@ -1,0 +1,385 @@
+{
+ "dimension": "D9",
+ "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+ "report_path": "dev/audit/rounds/round13/D9/s1/REPORT.md",
+ "exposure": "",
+ "coverage": [
+  {
+   "step": "D9.M1",
+   "enumerator": "python3 tools/audit/enumerate.py d9-solves",
+   "universe": 34,
+   "examined": 34,
+   "not_reached": [],
+   "redispatched": [
+    {
+     "item": "C1",
+     "state": "examined"
+    },
+    {
+     "item": "C2",
+     "state": "examined"
+    },
+    {
+     "item": "C3",
+     "state": "examined"
+    },
+    {
+     "item": "C4",
+     "state": "examined"
+    },
+    {
+     "item": "C5",
+     "state": "examined"
+    },
+    {
+     "item": "C6",
+     "state": "examined"
+    },
+    {
+     "item": "C7",
+     "state": "examined"
+    },
+    {
+     "item": "C8",
+     "state": "examined"
+    },
+    {
+     "item": "C9",
+     "state": "examined"
+    },
+    {
+     "item": "C10",
+     "state": "not_reached"
+    },
+    {
+     "item": "C11",
+     "state": "examined"
+    },
+    {
+     "item": "C12",
+     "state": "examined"
+    },
+    {
+     "item": "C13",
+     "state": "examined"
+    },
+    {
+     "item": "C14",
+     "state": "examined"
+    },
+    {
+     "item": "C15",
+     "state": "not_reached"
+    },
+    {
+     "item": "C16",
+     "state": "not_reached"
+    },
+    {
+     "item": "C17",
+     "state": "examined"
+    },
+    {
+     "item": "C18",
+     "state": "not_reached"
+    },
+    {
+     "item": "C19",
+     "state": "examined"
+    }
+   ],
+   "evidence": "Every printed site executed, by sys.monitoring LINE hits: 33 in sse_per_gradient.py (127 cases; the abandoned-pins site optimizer.py:4615 with a forced breach, coordinator.py:1665 with the worker taken away), coordinator.py:8080 in cycle_cost.py --features --fuse 20. All four axes measured. Loop-thread work of all package files: 120 of 160 ran in a profiled featured cycle, the flow and repair modules in loop_extras.py and prefill_flow.py; the others did no loop work in a cycle. C10, C15, C18 and the retained and payload halves of C16 are on retained_bytes / payload_bytes, D9-s2's cells, so not_reached here; the owner fixture was measured on this seat's axes. C11's contyield arm was not re-run: the quiet re-take of both routes answers the question. C19: that report is not in reach, so the whole universe was measured again. Known open D9-s1-01 met at optimizer.py:5357-5361 (no longer reproduces), D9-s1-02 at coordinator.py:1665 (still does)."
+  }
+ ],
+ "unfinished": [],
+ "findings": [
+  {
+   "id": "D9-s1-01",
+   "scope": "D9-s1",
+   "step": "D9.M1",
+   "title": "The setup wizard's pre-fill offer scans every device on the event loop, 1.6 Pi s at 2000 entities",
+   "severity": "low",
+   "claim": "With the pre-fill offer on, submitting the entity page holds the event loop for about 1650 Pi ms on an install of 2000 entities (348 at 500, 4604 at 5000), failing B2's 100 ms. F = 5 is D9-criteria.md's assumption (host 2.3 GHz Xeon core to Pi 4 core), not a measurement.",
+   "mechanism": "async_step_user_sensors calls prefill_offer.offered over the whole entity registry without a suspension. For each device name_match._candidates scores every filtered record against every phrase of every role with difflib, and re-tokenises the same names each time: 3360 score_name and 7710 tokens calls at 500 entities. The caller uses only whether any device qualifies.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/prefill_flow.py",
+    "harness_path": "dev/audit/rounds/round13/D9/s1/prefill_flow.py",
+    "value": 1650,
+    "unit": "Pi ms (F=5) of one loop callback, n2000_t10",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core x86-64 cloud container, Xeon 2.30 GHz, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+    "cpu_or_wall": "cpu",
+    "contention_note": "other harnesses of this seat on the other cores; provisional, for the quiet re-take",
+    "tolerance": "±45 % (330, 356 and 208 ms host in three runs); calls exact",
+    "load1": 2.64,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.prefill_offer:offered",
+   "perturbation": {
+    "change": "switch the offer off (null_offer_off_500), or put no entity in a device",
+    "expected_direction": "to_zero",
+    "observed_value": "0.7 Pi ms; score_name calls 0"
+   },
+   "metric_definition": "thread CPU of the loop callback that runs async_step_user_sensors's submit, x F = 5",
+   "phenomenon_property": "No config-flow or options-flow step runs name matching over registry records on the event loop for longer than B2 allows, whatever the registry's size.",
+   "seam_rule": "grep -nE 'prefill_offer\\.offered\\(|_device_source\\(' custom_components/heatpump_optimizer/config_flow.py",
+   "stop_rule_class": "bug",
+   "class_guess": "P10",
+   "files": [
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/prefill_offer.py",
+    "custom_components/heatpump_optimizer/name_match.py",
+    "custom_components/heatpump_optimizer/device_prefill.py"
+   ],
+   "proposed_fix_scope": "Run the scan off the loop, or stop at the first qualifying device and tokenise each name and phrase once; the single-device page (_device_source, 278 Pi ms at 160 entities in one device) takes the same matcher.",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/prefill_flow.py",
+    "value": "0.7 Pi ms, 0 score_name calls",
+    "note": "offer off, 500 entities; 0.8 Pi ms with 500 entities in no device; 67 Pi ms with no temperature sensor among them"
+   },
+   "provisional": true
+  },
+  {
+   "id": "D9-s1-02",
+   "scope": "D9-s1",
+   "step": "D9.M1",
+   "title": "A solve of a small tank behind a mixing valve costs up to 198 Pi s: the gradient walks each sub-step",
+   "severity": "medium",
+   "claim": "One full solve of the golden valve house costs 198 Pi s with its 35 l tank, 115 at 60 l and 61 at 100 l, over B1's 60, against 14 at 750 l for a like number of gradients. F = 5 is D9-criteria.md's assumption (host 2.3 GHz Xeon core to Pi 4 core), not a measurement.",
+   "mechanism": "nzone_substeps cuts a 15 min step into 9 sub-steps at 35 l (1 at 500 l). _run_span walks every sub-step of every step in the interpreter through _valved_flows, for each of ~900 gradients. The cost per gradient follows: 42.7 ms at 9 sub-steps, 24.7 at 6, 5.2 at 1; a house without a valve pays about 2. Rows per gradient stay 97, so B7's count and Work.ran's units (evaluations x variables) do not see it.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group tank --jobs 1",
+    "harness_path": "dev/audit/rounds/round13/D9/s1/solve_cpu.py",
+    "value": 197.7,
+    "unit": "Pi s (F=5) per solve, tank.l35",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core x86-64 cloud container, Xeon 2.30 GHz, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+    "cpu_or_wall": "cpu",
+    "contention_note": "other harnesses of this seat on the other cores; provisional, for the quiet re-take",
+    "tolerance": "±25 %; n_sub=9 and grads=925 exact",
+    "load1": 2.73,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.zone_physics:nzone_substeps",
+   "perturbation": {
+    "change": "buffer_tank_volume 35 -> 750 l",
+    "expected_direction": "down",
+    "observed_value": "14.1 Pi s, n_sub 1, 540 gradients"
+   },
+   "metric_definition": "process CPU of one HeatPumpOptimizer.optimize without a work budget, x F = 5",
+   "phenomenon_property": "One full solve stays inside B1 whatever the plumbing: the cost of a gradient does not multiply with the valve's sub-steps.",
+   "seam_rule": "grep -nE 'n_sub\\b|_valved_flows\\(' custom_components/heatpump_optimizer/zone_physics.py",
+   "stop_rule_class": "bug",
+   "class_guess": "N-solve-recompute",
+   "files": [
+    "custom_components/heatpump_optimizer/zone_physics.py",
+    "custom_components/heatpump_optimizer/optimizer.py"
+   ],
+   "proposed_fix_scope": "The valved span's sub-step walk (_run_span, _valved_flows): fewer interpreter operations per sub-step, or an exact step that needs no subdivision.",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture synthetic --heat --set 'mixing_valve_mode=\"manual\"' --set buffer_tank_volume=500.0",
+    "value": "28 Pi s per cycle at 500 l against 146 at 60 l",
+    "note": "whole coordinator cycles, the same two-zone house in both arms"
+   },
+   "leave_one_out": {
+    "cells": 7,
+    "min": 14.1,
+    "max": 197.7,
+    "drop_most_favourable": 115.0
+   },
+   "provisional": true
+  },
+  {
+   "id": "D9-s1-03",
+   "scope": "D9-s1",
+   "step": "D9.M1",
+   "title": "On a wood coil a start price and learned duty-switch stops take a solve from 26 to 152 Pi s",
+   "severity": "medium",
+   "claim": "The golden wood_coil house solves in 26 Pi s with 530 gradients in 18 descents; with a start price of 0.5 and a stop learned in both directions it takes 152 Pi s, 3045 gradients in 91 descents, over B1's 60. F = 5 is D9-criteria.md's assumption (host 2.3 GHz Xeon core to Pi 4 core), not a measurement.",
+   "mechanism": "With a priced stop _first_solve_branches runs both descents of _relaxed_plans and two more arms through every stage call, and on a coil _self_priced_descent adds up to six re-pricing rounds, twice (kept and candidate), each a fresh multi-start. Each gradient costs about 10 ms here because the house has two tanks behind a valve.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group coil --jobs 1",
+    "harness_path": "dev/audit/rounds/round13/D9/s1/solve_cpu.py",
+    "value": 152.4,
+    "unit": "Pi s (F=5) per solve, coil.wood_coil_start_stop",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core x86-64 cloud container, Xeon 2.30 GHz, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+    "cpu_or_wall": "cpu",
+    "contention_note": "other harnesses of this seat on the other cores; provisional, for the quiet re-take",
+    "tolerance": "±25 %; grads=3045 and runs=91 exact",
+    "load1": 2.72,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.optimizer:_scoped_minimize",
+   "perturbation": {
+    "change": "take the start price and the learned stop away (priced_none)",
+    "expected_direction": "down",
+    "observed_value": "26.1 Pi s, 530 gradients, 18 descents; 61.1 with the start price alone"
+   },
+   "metric_definition": "process CPU of one HeatPumpOptimizer.optimize without a work budget, x F = 5",
+   "phenomenon_property": "Pricing starts and stops does not multiply a solve's descents past B1 on any house.",
+   "seam_rule": "grep -nE '_self_priced_rounds\\(|_lowest_arm\\(|_relaxed_plans\\(' custom_components/heatpump_optimizer/optimizer.py",
+   "stop_rule_class": "bug",
+   "class_guess": "N-solve-recompute",
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py"
+   ],
+   "proposed_fix_scope": "How many arms and self-pricing rounds each start a full multi-start on a coil; warm-start the later rounds from the previous round's end.",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/solve_cpu.py --group coil --jobs 1",
+    "value": "26.1 Pi s",
+    "note": "the same house unpriced; without a coil the same prices cost 24.6 Pi s (two-zone) and 5 (one-zone), under B1"
+   },
+   "provisional": true
+  },
+  {
+   "id": "D9-s1-04",
+   "scope": "D9-s1",
+   "step": "D9.M1",
+   "title": "On the recorded real install a price tile's solve takes the cycle to 177 Pi s of solver CPU",
+   "severity": "medium",
+   "claim": "Replaying tests/replay/install-away.json with the install's own options, 12 of 17 cycles spend over B1's 60 Pi s of solver CPU, at most 177; without the tiles at most 106. F = 5 is D9-criteria.md's assumption (host 2.3 GHz Xeon core to Pi 4 core), not a measurement.",
+   "mechanism": "After the main solve solve_gate.admit_background lets one what-if run in the same cycle, and the only cost it weighs is wall time: it paces when three main solves would fill the interval (300 s each at 15 min). A 60 Pi s main solve is far below that, so a tile adds a second full solve and the fuse advisor three. This house's main solve alone reaches 106 Pi s at about 10 ms a gradient (two tanks behind a valve, the cost D9-s1-02 describes), so the tile lands on a cycle with no room.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16",
+    "harness_path": "dev/audit/rounds/round13/D9/s1/cycle_cost.py",
+    "value": 177.2,
+    "unit": "Pi s (F=5), the dearest cycle",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "4-core x86-64 cloud container, Xeon 2.30 GHz, Python 3.14.7, numpy 2.5.5, scipy 1.18.1",
+    "cpu_or_wall": "cpu",
+    "contention_note": "other harnesses of this seat on the other cores; provisional, for the quiet re-take",
+    "tolerance": "±20 %; optimize_per_cycle_max=2 exact",
+    "load1": 1.56,
+    "thread_factor": 1.0
+   },
+   "instrumented_symbol": "heatpump_optimizer.solve_gate:admit_background",
+   "perturbation": {
+    "change": "--set price_tiles_enabled=false",
+    "expected_direction": "down",
+    "observed_value": "105.8 Pi s; optimize_per_cycle_max 1; 10 of 17 cycles still over B1"
+   },
+   "metric_definition": "solver CPU summed over the solves of one coordinator cycle, x F = 5",
+   "phenomenon_property": "The solves of one cycle, background what-ifs included, stay inside B1 together.",
+   "seam_rule": "grep -nE 'admit_background\\(|TURN_SOLVES' -r custom_components/heatpump_optimizer --include=*.py",
+   "stop_rule_class": "bug",
+   "class_guess": "N-unbudgeted-background",
+   "files": [
+    "custom_components/heatpump_optimizer/solve_gate.py",
+    "custom_components/heatpump_optimizer/price_tiles.py",
+    "custom_components/heatpump_optimizer/coordinator.py"
+   ],
+   "proposed_fix_scope": "The background admission's rule: weigh the main solve's measured CPU against the cycle's budget, and split or defer a what-if that does not fit.",
+   "null_control": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16 --set price_tiles_enabled=false",
+    "value": "105.8 Pi s at most, 10 of 17 cycles over",
+    "note": "the synthetic heated house with tiles on stays at 21.9 Pi s"
+   },
+   "reproduction_steps": [
+    "With --features --fuse 20 --cycles 4 the fuse advisor's cycle runs 4 solves and spends 197 Pi s."
+   ],
+   "provisional": true
+  }
+ ],
+ "non_findings": [
+  {
+   "claim": "B7: every descent of every solve pays one simulated row per free variable plus one",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/sse_per_gradient.py --jobs 3",
+   "value": "65707 gradients in 127 cases (golden scenarios, stress sweep, 24 shapes for rare paths): at most 97 rows at 96 steps, 0 over the floor, 0 descents off the batch; 25 at 6 h, 193 at 48 h"
+  },
+  {
+   "claim": "known open D9-s1-01 no longer reproduces: the two-zone continuation is on the fused batch",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/sse_per_gradient.py --only winter_two_zone_no_dhw,winter_two_zone_dhw",
+   "value": "max 97 rows per gradient in both, not 288; two-zone and zone-group continuations included"
+  },
+  {
+   "claim": "known open D9-s1-02 still reproduces: the in-process fallback starves the loop",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/loop_hold.py --solves",
+   "value": "thread route longest hold 136 ms and starvation share 0.75 on wood_coil (load1 1.3)"
+  },
+  {
+   "claim": "B2 holds on the shipped solve route, a worker process",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/loop_hold.py --solves",
+   "value": "longest gap 2.3 ms over 7 houses, starvation share 0, idle null 1.3 ms, load1 1.3 (the quiet re-take)"
+  },
+  {
+   "claim": "B2 holds in a whole cycle",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/loop_hold.py --cycle --fixture owner --features --cycles 3",
+   "value": "longest loop callback 15.7 ms host, 78 Pi ms; synthetic house 49 Pi ms median"
+  },
+  {
+   "claim": "harness gap: a 67-73 ms heartbeat gap in the owner replay is the interpreter's full garbage collection over the rig's own heap",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/loop_hold.py --cycle --fixture owner --features --cycles 3",
+   "value": "gc generation 2 on the main thread, 70.0 ms, no callback and 1 ms of job CPU beside it"
+  },
+  {
+   "claim": "B3 holds: loop-thread work per cycle, entity reads included",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 16",
+   "value": "at most 0.12 Pi s (24 ms host); 0.17 with every feature on; 120 of 160 modules run on the loop in a featured cycle"
+  },
+  {
+   "claim": "Full solves per cycle: one main, one more with a tile, three more in the fuse advisor's cycle, three in a user what-if, none in a diagnosis",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture synthetic --heat --features --fuse 20 --cycles 3",
+   "value": "optimize_per_cycle_max=4; --asks: whatif_user 3, diagnose 0"
+  },
+  {
+   "claim": "A user's steady what-if on the recorded install runs three solves outside the cycle",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/cycle_cost.py --fixture owner --cycles 3 --asks",
+   "value": "up to 62 s host CPU, 309 Pi s, rate limited and asked for; 4.4 ms on the loop"
+  },
+  {
+   "claim": "The DHW planning loops do no gradient work; their tank walk is a bounded share of a solve",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/sse_per_gradient.py --jobs 3",
+   "value": "at most 42399 tank steps per solve (stops_coil); planner CPU share median 0.10, at most 0.56, that on a one-zone solve of 0.2 s"
+  },
+  {
+   "claim": "whatif.reference_cost prices its reference without a descent",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/sse_per_gradient.py --only reference_cost",
+   "value": "0 gradients, 96 step-equivalents"
+  },
+  {
+   "claim": "power_guard: one meter event is arithmetic",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/loop_extras.py",
+   "value": "0.25 to 0.45 Pi ms, at most one per 10 s; 0.01 without a tariff or fuse"
+  },
+  {
+   "claim": "open_meteo: the overlay multiplies _forecast_arrays 17-fold but stays inside B2 and B3",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/loop_extras.py",
+   "value": "25 to 48 Pi ms per call against 1.4 to 2.7 without a client, 1.7 calls per cycle; refresh 7 to 14 Pi ms"
+  },
+  {
+   "claim": "notifier, pump_schedule, quick_setup and repairs cost nothing measurable on the loop",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D9/s1/loop_extras.py",
+   "value": "0.02, 0.17, 0.08 and 0.03 Pi ms per call"
+  }
+ ],
+ "harnesses": [
+  "dev/audit/rounds/round13/D9/s1/_rig.py",
+  "dev/audit/rounds/round13/D9/s1/sse_per_gradient.py",
+  "dev/audit/rounds/round13/D9/s1/cycle_cost.py",
+  "dev/audit/rounds/round13/D9/s1/solve_cpu.py",
+  "dev/audit/rounds/round13/D9/s1/loop_hold.py",
+  "dev/audit/rounds/round13/D9/s1/loop_extras.py",
+  "dev/audit/rounds/round13/D9/s1/prefill_flow.py"
+ ],
+ "leads": [
+  {
+   "owner_seat": "D9-s2",
+   "file": "custom_components/heatpump_optimizer/coordinator.py",
+   "symbol": "_accuracy",
+   "what": "C10 and C15, handed to this seat: ru_maxrss in a subprocess and a run of over 672 cycles to see the _accuracy plateau; not measured here."
+  },
+  {
+   "owner_seat": "D9-s2",
+   "file": "tests/replay/install-away.json",
+   "symbol": "run_fixture",
+   "what": "C16: retained and payload runs on the owner fixture. A cycle costs 7 to 35 s of solver CPU, so 1100 cycles need several hours or a stubbed solve."
+  },
+  {
+   "owner_seat": "D9-s2",
+   "file": "custom_components/heatpump_optimizer/device_prefill.py",
+   "symbol": "resolve_with_fallback",
+   "what": "C18: the dynamic retained-bytes check of device_prefill, name_match, prefill_offer, quick_setup and repairs; not measured here."
+  }
+ ]
+}

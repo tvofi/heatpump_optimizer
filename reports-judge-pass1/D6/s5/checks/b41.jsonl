@@ -1,0 +1,3 @@
+{"u": "tools/pr/README.md#90879f5e33", "k": "no-claim", "v": "-"}
+{"u": "tools/pr/README.md#006051dbf1", "k": "claim", "cmd": "grep -n 'gate lease\\|gate_lock.py' .claude/rules/gate-scoping.md", "want": "gate_lock\\.py", "v": "true", "why": "", "ptr": 1}
+{"u": "tools/pr/README.md#d19347efc8", "k": "claim", "cmd": "sed -n '1,5p' tools/audit/seat/INSTRUMENTS.md", "want": "operator's guide to tools/audit/ and tools/audit/seat/", "v": "true", "why": "", "ptr": 1}

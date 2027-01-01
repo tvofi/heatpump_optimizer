@@ -1,0 +1,16 @@
+holds   how-it-works.md:110 one-zone space-only starts documented 5 live 5
+holds   how-it-works.md:110 one-zone starts beside hot water documented 6 live 6
+holds   how-it-works.md:113 two-zone _space_only_starts documented 6 live 6
+holds   how-it-works.md:114 two-zone _dhw_space_starts documented 7 live 7
+holds   how-it-works.md:114 continuation starts kept documented 2 live 2
+holds   how-it-works.md:1421 learned maximum lapses, days documented 45 live 45.0
+holds   how-it-works.md:1421 overdraw share documented 0.15 live 0.15
+holds   how-it-works.md:1421 overdraws that clear it documented 2 live 2
+holds   how-it-works.md:1421 probe days unlearned documented 7 live 7.0
+holds   how-it-works.md:1421 probe days learned documented 30 live 30.0
+holds   configuration.md:1227 tank rise read as hot water, K documented 0.5 live 0.5
+RESULT rows=11 values
+RESULT differs=0 values
+RESULT thread_factor=1.00
+RESULT load1=0.68
+RESULT swapins=0

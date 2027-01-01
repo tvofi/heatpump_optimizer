@@ -1,0 +1,30 @@
+{"path": "A", "doc": "README.md", "visited": true, "trouble": [{"line": 404, "kind": "contradiction", "what": "Quick start diagram (and line 435) puts the heat-pump device page after the Quick setup questions; docs/setup.md:183/219 and the flow put it first.", "evidence": "custom_components/heatpump_optimizer/config_flow.py:3083-3085; docs/setup.md:219; README.md:435"}, {"line": 451, "kind": "contradiction", "what": "Says the direct path's \"two-zone and solar values\" include buffer tank volume; configuration.md puts Buffer tank size on the \"Thermal model & optimization\" screen, as does the flow strings file.", "evidence": "docs/configuration.md:273; docs/configuration.md:280; custom_components/heatpump_optimizer/translations/en.json config.step.thermal (buffer_tank_volume)"}]}
+{"path": "A", "doc": "docs/setup.md", "visited": true, "trouble": [{"line": 263, "kind": "contradiction", "what": "\"Submitting the page moves straight to a screen that reads your heat pump's own entities\" (device pre-fill after the questions) against lines 183 and 219, where the device page comes first; the code runs it first.", "evidence": "docs/setup.md:183,219; custom_components/heatpump_optimizer/config_flow.py:3083-3085"}, {"line": 200, "kind": "contradiction", "what": "Says options Quick setup is the second page of System overview & setup; it is third (after Your system and Set-up check).", "evidence": "custom_components/heatpump_optimizer/config_flow.py:1504-1508; docs/configuration.md overview table"}]}
+{"path": "A", "doc": "docs/configuration.md", "visited": true, "trouble": [{"line": 150, "kind": "contradiction", "what": "\"After Quick setup, and on the full path ...\" the pre-fill screen appears, while line 30 says Quick setup first offers the device read, then the questions.", "evidence": "docs/configuration.md:30; custom_components/heatpump_optimizer/config_flow.py:3083-3085"}]}
+{"path": "A", "doc": "docs/dashboard-card.md", "visited": true, "trouble": []}
+{"path": "A", "doc": "docs/automations.md", "visited": false, "trouble": []}
+{"path": "A", "doc": "docs/heat-curve.md", "visited": true, "trouble": []}
+{"path": "A", "doc": "docs/ecl110.md", "visited": false, "trouble": []}
+{"path": "A", "doc": "docs/how-it-works.md", "visited": false, "trouble": []}
+{"path": "A", "doc": "docs/architecture.md", "visited": true, "trouble": []}
+{"path": "A", "doc": "docs/CONTRIBUTING.md", "visited": false, "trouble": []}
+{"path": "B", "doc": "README.md", "visited": true, "trouble": []}
+{"path": "B", "doc": "docs/setup.md", "visited": true, "trouble": []}
+{"path": "B", "doc": "docs/configuration.md", "visited": true, "trouble": [{"line": 840, "kind": "dead-end", "what": "\"Duty under way\" row sends the reader to \"A mode select that shows its own write\", which is no heading or bullet; the real text is under \"A mode select you built yourself\" / \"A select that shows what was written\".", "evidence": "docs/configuration.md:1244,1270; grep over docs finds the cited title only at :840"}]}
+{"path": "B", "doc": "docs/dashboard-card.md", "visited": true, "trouble": []}
+{"path": "B", "doc": "docs/automations.md", "visited": true, "trouble": []}
+{"path": "B", "doc": "docs/heat-curve.md", "visited": true, "trouble": []}
+{"path": "B", "doc": "docs/ecl110.md", "visited": true, "trouble": []}
+{"path": "B", "doc": "docs/how-it-works.md", "visited": true, "trouble": [{"line": 1108, "kind": "contradiction", "what": "Says away state can come from a plain toggle and the return time from a datetime helper; the Away page offers neither (indicator domains: person, device_tracker, calendar, binary_sensor; no return-helper field; old input_boolean/helper are migrated away).", "evidence": "docs/configuration.md Away table; custom_components/heatpump_optimizer/away.py:301-321,590-617"}, {"line": 1710, "kind": "dead-end", "what": "Link ../dev/archive/backlog.md does not exist.", "evidence": "ls dev/archive; link check of docs/how-it-works.md:1710"}]}
+{"path": "B", "doc": "docs/architecture.md", "visited": false, "trouble": []}
+{"path": "B", "doc": "docs/CONTRIBUTING.md", "visited": false, "trouble": []}
+{"path": "C", "doc": "README.md", "visited": true, "trouble": []}
+{"path": "C", "doc": "docs/setup.md", "visited": false, "trouble": []}
+{"path": "C", "doc": "docs/configuration.md", "visited": false, "trouble": []}
+{"path": "C", "doc": "docs/dashboard-card.md", "visited": false, "trouble": []}
+{"path": "C", "doc": "docs/automations.md", "visited": false, "trouble": []}
+{"path": "C", "doc": "docs/heat-curve.md", "visited": false, "trouble": []}
+{"path": "C", "doc": "docs/ecl110.md", "visited": false, "trouble": []}
+{"path": "C", "doc": "docs/how-it-works.md", "visited": false, "trouble": []}
+{"path": "C", "doc": "docs/architecture.md", "visited": true, "trouble": []}
+{"path": "C", "doc": "docs/CONTRIBUTING.md", "visited": true, "trouble": []}

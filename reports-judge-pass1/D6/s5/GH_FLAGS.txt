@@ -1,0 +1,18 @@
+RESULT issue_view=1 bool
+RESULT issue_comment=1 bool
+RESULT issue_edit=1 bool
+RESULT issue_close=1 bool
+RESULT pr_create=1 bool
+RESULT api=1 bool
+RESULT pr_view=1 bool
+RESULT pr_diff=1 bool
+RESULT pr_merge=1 bool
+RESULT run_list=1 bool
+RESULT workflow_run=1 bool
+RESULT run_view=1 bool
+RESULT pr_fields=1 bool
+RESULT issue_fields=1 bool
+RESULT run_fields=1 bool
+close reasons: ['"reason", "r", "", []string{"completed", "not planned", "duplicate"}, "Reason for closing")']
+api field: ['"field", "F", nil, "Add a typed parameter in `key=value` format (use \\"@<path>\\" or \\"@-\\" to read value from file or stdin)")', '"raw-field", "f", nil, "Add a string parameter in `key=value` format")']
+workflow run field: ['"field", "F", nil, "Add a string parameter in `key=value` format, respecting @ syntax (see \\"gh help api\\").")', '"raw-field", "f", nil, "Add a string parameter in `key=value` format")']

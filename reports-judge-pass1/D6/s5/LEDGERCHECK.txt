@@ -1,0 +1,11 @@
+RESULT units=4225
+RESULT rows=4225
+RESULT claims=3419
+RESULT false=268
+RESULT stale=19
+RESULT true=2868
+RESULT unverifiable=264
+RESULT unrowed=0
+RESULT orphan=0
+RESULT malformed=0
+RESULT plant_refused=1 planted_units=1 in .claude/skills/steward/SKILL.md

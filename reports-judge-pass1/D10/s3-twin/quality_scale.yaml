@@ -1,0 +1,132 @@
+# Draft quality_scale.yaml — audit round 13, dimension D10, seat D10-s3-twin (Platinum axis only)
+# Baseline SHA: 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894
+#
+# Scope note: D10-s3 owns only the Platinum tier (3 rules). Bronze (20 rules) and
+# Silver (10 rules) are owned by D10-s1; Gold (21 rules) is owned by D10-s2.
+# Those 51 rows are carried verbatim from custom_components/heatpump_optimizer/quality_scale.yaml
+# without re-examination here.
+#
+# Cumulative tier implication: under tests/entities.py's cumulative walk, if
+# strict-typing is held at `todo` pending PEP 561 py.typed / types-scipy on scipy
+# (D10-s3-71), manifest.json would declare `gold` rather than `platinum`.
+# If the owner accepts third-party PEP 561 stub package `scipy-stubs` as
+# satisfying strict-typing for a custom integration, strict-typing remains `done`
+# and manifest.json remains `platinum` (and tests/doc_claims.py should enforce
+# the `untyped_requirements` claim or reword quality_scale.yaml:210).
+rules:
+  # Bronze (unexamined by D10-s3; owned by D10-s1)
+  action-setup: done
+  appropriate-polling: done
+  brands:
+    status: done
+    comment: carried unexamined from baseline (owned by D10-s1)
+  common-modules: done
+  config-flow: done
+  config-flow-test-coverage:
+    status: done
+    comment: carried unexamined from baseline (owned by D10-s1)
+  dependency-transparency: done
+  docs-actions: done
+  docs-triggers:
+    status: done
+    comment: carried unexamined from baseline (owned by D10-s1)
+  docs-conditions:
+    status: done
+    comment: carried unexamined from baseline (owned by D10-s1)
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+
+  # Silver (unexamined by D10-s3; owned by D10-s1)
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable:
+    status: done
+    comment: carried unexamined from baseline (owned by D10-s1)
+  parallel-updates: done
+  reauthentication-flow: done
+  test-coverage:
+    status: done
+    comment: carried unexamined from baseline (owned by D10-s1)
+
+  # Gold (unexamined by D10-s3; owned by D10-s2)
+  devices: done
+  diagnostics: done
+  discovery:
+    status: exempt
+    comment: cloud API (Tibber) + user-picked HA entities; 0 discovery-mechanism imports (carried unexamined; owned by D10-s2)
+  discovery-update-info:
+    status: exempt
+    comment: no network addresses to update; same basis as discovery (carried unexamined; owned by D10-s2)
+  docs-data-update: done
+  docs-examples:
+    status: done
+    comment: carried unexamined from baseline (owned by D10-s2)
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: 0 device-registry create sites; single static DeviceInfo (carried unexamined; owned by D10-s2)
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default: done
+  entity-translations:
+    status: done
+    comment: carried unexamined from baseline (owned by D10-s2)
+  exception-translations:
+    status: done
+    comment: carried unexamined from baseline (owned by D10-s2)
+  icon-translations:
+    status: done
+    comment: carried unexamined from baseline (owned by D10-s2)
+  reconfiguration-flow:
+    status: done
+    comment: carried unexamined from baseline (owned by D10-s2)
+  repair-issues: done
+  stale-devices:
+    status: exempt
+    comment: device lifetime equals config-entry lifetime; 0 removal sites (carried unexamined; owned by D10-s2)
+
+  # Platinum (examined by D10-s3-twin)
+  async-dependency:
+    status: done
+    comment: >-
+      verified by platinum_async_dependency.py: manifest requirements numpy>=1.24.0
+      and scipy>=1.10.0 perform zero I/O (only scipy.optimize.linprog/minimize
+      imported; zero np.* I/O attrs), HTTP uses async aiohttp via HA dependency
+      http, zero blocking network imports, and zero blocking calls inside async def.
+  inject-websession:
+    status: done
+    comment: >-
+      verified by platinum_inject_websession.py: zero private ClientSession()
+      instantiations, zero session.close() or async with session blocks, zero
+      verify_ssl=False; all 3 HTTP sites (config_flow.validate_tibber_token,
+      open_meteo.OpenMeteoSolar.async_refresh, coordinator._fetch_tibber_prices ->
+      price_model.pull_prices) use HA's shared session from async_get_clientsession.
+  strict-typing:
+    status: todo
+    comment: >-
+      D10-s3-71 (low): manifest requirement scipy>=1.10.0 ships no py.typed
+      (scipy==1.18.1 has 0 py.typed files) and has no types-scipy package on PyPI,
+      so mypy --strict against the manifest runtime venv emits 2 [import-untyped]
+      errors (dhw_planner.py:30, optimizer.py:56). The integration itself ships
+      py.typed (qs_py_typed_files=1), clears typing_ruler.py with 0 errors using
+      dev-only scipy-stubs==1.18.1.1 (tests/requirements-typing.txt), has 0 inline
+      suppressions, 0 bare ConfigEntry annotations, 0 untyped entry params, and
+      0 untyped coordinators; threadpoolctl (D10-s3-01) is removed from manifest.json.
+      tests/doc_claims.py has no check for untyped_requirements=0. No HA release
+      newer than hacs.json floor 2025.6.0 is needed (upstream scipy packaging).

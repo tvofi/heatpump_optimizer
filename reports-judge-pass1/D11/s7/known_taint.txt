@@ -1,0 +1,7 @@
+ERR line 38048: NameError
+ERR line 38099: NameError
+ERR line 38101: NameError
+ERR line 44771: NameError
+ERR line 44819: NameError
+ERR line 49300: NameError
+FAIL every file nightly-ha's driver stages from outside the package is a path whose change runs nigh
