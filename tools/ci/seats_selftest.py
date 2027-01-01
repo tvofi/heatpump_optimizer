@@ -126,7 +126,7 @@ def seat_cases(m):
 
 
 def github(pr, pages, comments, fail=None):
-    """A fake ghapi.get over one pull request; `fail` maps a path's part to the exceptions or statuses it answers first."""
+    """A fake ghapi.get over one pull request; `fail` maps a path's part to the exceptions, statuses or documents it answers first."""
     fail = {k: list(v) for k, v in (fail or {}).items()}
 
     def get(path, params=None, headers=None):
@@ -135,7 +135,7 @@ def github(pr, pages, comments, fail=None):
                 x = answers.pop(0)
                 if isinstance(x, Exception):
                     raise x
-                return x, {}, {"message": "x"}
+                return (200, {}, x) if isinstance(x, (dict, list)) else (x, {}, {"message": "x"})
         if "/comments" in path:
             return 200, {}, comments
         if "/compare/" in path:
@@ -162,6 +162,7 @@ def dated(comments):
 def ask_cases(m):
     good = dated([say(9, seat(B))])
     down = [m.Unread("x")] * 2
+    garbled = ValueError("Expecting value: line 1 column 1")
     limited = m.ghapi.RateLimited("p", 0)
     two = [[row(co(1, A))], [row(co(2, B))]]
     joined = [[row(co(1, A)), row((h(2), who(""), GH, 2))]]
@@ -176,6 +177,11 @@ def ask_cases(m):
             ("the comments fail twice", opened, two[:1], good, {"comments": [404, 404]}, "unread"),
             ("the connection fails twice", opened, two[:1], good, {"pulls": [ConnectionError("x"), ConnectionError("x")]}, "unread"),
             ("a rate limit is not tried again", opened, two[:1], good, {"pulls": [limited]}, "unread"),
+            ("an answer that is no JSON is asked for again", opened, two[:1], good, {"pulls": [garbled]}, "pass"),
+            ("two answers that are no JSON", opened, two[:1], good, {"pulls": [garbled] * 2}, "unread"),
+            ("two answers without the field", opened, two[:1], good, {"pulls": [{}, {}]}, "unread"),
+            ("two lists for a record", opened, two[:1], good, {"pulls": [[], []]}, "unread"),
+            ("two comments that are no records", opened, two[:1], good, {"comments": [["x"], ["x"]]}, "unread"),
             ("a commit read fails twice", merged, two[:1], good, {"/commits/": down}, "unread")):
         get = github(pr, pages, comments, fail)
         yield f"ask, {label}", m.attempt(lambda: m.ask(7, get))[0], want  # noqa: B023
@@ -291,6 +297,7 @@ MUTANTS = [  # the rule, its text in seats.py (once), what stands there instead
     ("a short list is no answer", 'if len(rows) < doc["total_commits"]:', "if False:"),
     ("every page is read", "range(1, ghapi.MAX_PAGES + 1)", "range(1, 2)"),
     ("a failed read is tried again", "if last:", "if True:"),
+    ("a misshapen answer is a failed read", ", *MISSHAPEN) as e", ") as e"),
 ]
 
 
@@ -298,7 +305,7 @@ def caught(src, old, new, repo):
     """Whether a check turns wrong, or the program breaks, with the rule taken out."""
     try:
         return bool(wrong(mutant(src, old, new), repo)[1])
-    except (IndexError, KeyError, TypeError):
+    except (IndexError, KeyError, TypeError, ValueError):
         return True
 
 
@@ -354,6 +361,15 @@ def bare_names(files):
     return bad, [a[:2] for a in ALLOWED if a not in used]
 
 
+AGY = "env -u CLAUDE_CODE_SESSION_ID -u CLAUDE_CODE_REMOTE_SESSION_ID HPO_SEAT_ID=<id8> bash tools/audit/seat/hpo_exec.sh"
+AGY_TEXTS = ("tools/policy/platform_antigravity.md", "tools/audit/seat/agy_dispatch_brief.py")
+
+
+def other_wrapper(text):
+    """Whether a text for an Antigravity seat names a copy of hpo_exec.sh that gives no hash, or leaves another session's id in place."""
+    return AGY not in text or bool(re.search(r"PLUGIN_ROOT\}?/scripts/hpo_exec", text))
+
+
 def tools():
     """The tracked programs a seat or a workflow runs; this file holds the spellings themselves."""
     names = subprocess.run(["git", "-C", str(ROOT), "ls-files", "tools", ".claude/hooks", ".github"],
@@ -387,13 +403,17 @@ def command_cases(m):
             yield "`ask` reads with the token `gh` holds", list(asked), ["from-gh"] * 2
             del os.environ["GH_TOKEN"]
             asked.clear()
-            yield "`report` counts from the time given, with that token", (call("report", "--since", "2026-01-01"), list(asked)), \
-                ((0, []), [("2026-01-01", "from-gh")])
+            yield "`report` counts from the time given, with that token", (call("report", "--since", "2026-01-01T09:00Z"), list(asked)), \
+                ((0, []), [("2026-01-01T09:00:00+00:00", "from-gh")])
             os.environ["GH_TOKEN"] = "set"
             asked.clear()
             call("ask", "7")
             yield "a token that is set stays", list(asked), ["set"]
             yield "`report` without a time is a usage error", call("report")[0], 2
+            asked.clear()
+            yield "`report` takes a date for its midnight", (call("report", "--since", "2026-01-01")[0], asked[0][0]), (0, "2026-01-01T00:00:00")
+            for text in (h(1), "0b329d6c1f", "nonsense", "yesterday", ""):
+                yield f"`report --since {text}` is no time: a usage error, nothing read", (call("report", "--since", text)[0], len(asked)), (2, 1)
     finally:
         m.ask, m.report = was
         os.environ.pop("GH_TOKEN", None)
@@ -434,6 +454,12 @@ def grade(repo):
     found, unused = bare_names(tools())
     rows.append(("no tool gives a commit a seat's name without the hash", found, []))
     rows.append(("every allowed line is there", unused, []))
+    for path in AGY_TEXTS:
+        text = (ROOT / path).read_text()
+        rows.append((f"{path} names one wrapper, with no other session's id", other_wrapper(text), False))
+        for label, bad_text in (("the second copy named again", text + "`$HPO_PLUGIN_ROOT/scripts/hpo_exec.sh`"),
+                                ("the remote id left in place", text.replace(" -u CLAUDE_CODE_REMOTE_SESSION_ID", ""))):
+            rows.append((f"{path}: {label} is seen", other_wrapper(bad_text), True))
     rows += [*cli_cases(), *command_cases(live)]
     bad += [f"{label}: got {got!r}, want {want!r}" for label, got, want in rows if got != want]
     print(*(f"FAIL {b}" for b in bad), sep="\n", end="\n" if bad else "")

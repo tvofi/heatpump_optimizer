@@ -68,7 +68,7 @@ def build_subagent_brief(name: str, content: str, sha: str | None, prompt_md: st
         f"# Antigravity Seat Brief (ported from fires-pending `{name}`)",
         "",
         "## Execution Environment",
-        "- Wrap shell commands with `env -u CLAUDE_CODE_SESSION_ID HPO_SEAT_ID=<id8> bash tools/audit/seat/hpo_exec.sh '<cmd>'` "
+        "- Wrap shell commands with `env -u CLAUDE_CODE_SESSION_ID -u CLAUDE_CODE_REMOTE_SESSION_ID HPO_SEAT_ID=<id8> bash tools/audit/seat/hpo_exec.sh '<cmd>'` "
         "(sets seat Python 3.14, shims, `HPO_STATE_DIR`, `tvofi` noreply git identity with your session's hash, and bash). "
         "`<id8>` is the first 8 characters of your own conversation's id, the same in every call; never invent one: "
         "without an id leave `HPO_SEAT_ID=` out and say so in your result.",
@@ -162,7 +162,7 @@ def self_test() -> int:
             and not any(tok in brief for tok in bad_tok),
         )
         ck("the brief gives the seat's own id to the repository's hpo_exec.sh, and names no copy of it",
-           "env -u CLAUDE_CODE_SESSION_ID HPO_SEAT_ID=<id8> bash tools/audit/seat/hpo_exec.sh" in brief
+           "env -u CLAUDE_CODE_SESSION_ID -u CLAUDE_CODE_REMOTE_SESSION_ID HPO_SEAT_ID=<id8> bash tools/audit/seat/hpo_exec.sh" in brief
            and "HPO_PLUGIN_ROOT" not in brief)
         ck("missing commit returns None (null control)", read_prompt_md(repo, "0" * 40) is None)
         import contextlib

@@ -76,7 +76,7 @@ seat_name_lines() { # the git name with this session's hash, over whatever name 
   [ -d "${HPO_PREFIX:-/opt/hpo}/venv-ci" ] || [ "$(git config user.email)" = "$mail" ] || return 0
   base=${GIT_AUTHOR_NAME:-$(git config user.name)}; base=${base%% *}
   case $base in tvofi|hpo-fixer) ;; *) base=hpo-fixer ;; esac  # a runner's default name is no seat's
-  who=$(python3 -I tools/ci/seats.py name "$base" 2>/dev/null) || return 0
+  . tools/audit/seat/seat_name.sh && seat_name "$base" || return 0; who=$SEAT_WHO  # never long: the plain base after a few seconds
   printf 'export GIT_AUTHOR_NAME=%q GIT_COMMITTER_NAME=%q GIT_AUTHOR_EMAIL=%q GIT_COMMITTER_EMAIL=%q\n' "$who" "$who" "$mail" "$mail"
 }
 
@@ -142,7 +142,8 @@ report() {
   push_guard
   printf 'toolchain:      %s\n' "$(toolchain)"
   # Last, so it stands over the plain name the toolchain's lines set, and on every one of its answers.
-  [ -z "${CLAUDE_ENV_FILE:-}" ] || seat_name_lines >> "$CLAUDE_ENV_FILE" 2>/dev/null
+  # A name without a hash where one was due is said here, on stdout too: a session does not see a hook's stderr.
+  [ -z "${CLAUDE_ENV_FILE:-}" ] || { seat_name_lines 2>&1 >> "$CLAUDE_ENV_FILE"; } | tee /dev/stderr
 }
 
 role_pack() { # the `role pack:` line, printed only when HPO_SEAT_ROLE is set
@@ -215,7 +216,7 @@ if [ "${1:-}" = "--self-test" ]; then
   # wrote, or evaluates --env-lines. The name's line does not hang on the toolchain's answer.
   . tests/throwaway_git.sh; T=$(mktemp -d); throwaway_git_init "$T/c" -q
   mkdir -p "$T/c/tools/ci" "$T/c/tools/audit/seat" "$T/hpo/venv-ci/bin" "$T/hpo/venv-ha/bin"
-  cp tools/ci/seats.py tools/ci/ghapi.py "$T/c/tools/ci/"; cp tools/audit/seat/cloud-setup.sh "$T/c/tools/audit/seat/"
+  cp tools/ci/seats.py tools/ci/ghapi.py "$T/c/tools/ci/"; cp tools/audit/seat/cloud-setup.sh tools/audit/seat/seat_name.sh "$T/c/tools/audit/seat/"
   printf '#!/bin/sh\n' | tee "$T/hpo/venv-ci/bin/python3" > "$T/hpo/venv-ha/bin/python"; chmod +x "$T"/hpo/*/bin/*
   me=$(pwd)/$0; case $0 in /*) me=$0 ;; esac
   mail=70032254+tvofi@users.noreply.github.com; hash=$(python3 -I -c 'import hashlib; print(hashlib.sha256(b"0123").hexdigest()[:12])')
@@ -223,7 +224,7 @@ if [ "${1:-}" = "--self-test" ]; then
   name() { # <file|env-lines> [VAR=value]...: the four variables of a shell in that clone after the hook
     local how=$1; shift; : > "$T/env"
     env -i HOME="$T" PATH="$PY3:/usr/bin:/bin" HPO_PREFIX="$T/none" CLAUDE_PROJECT_DIR="$T/c" HPO_SELFTEST_NO_GUARD=1 GIT_CONFIG_NOSYSTEM=1 "$@" \
-      bash -c 'if [ "$1" = file ]; then CLAUDE_ENV_FILE=$3 bash "$2" >/dev/null 2>&1; . "$3"; else eval "$(bash "$2" --env-lines)"; fi
+      bash -c 'if [ "$1" = file ]; then CLAUDE_ENV_FILE=$3 bash "$2" > "$3.out" 2> "$3.err"; . "$3"; else eval "$(bash "$2" --env-lines 2> "$3.err")"; fi
         echo "${GIT_AUTHOR_NAME:-none} <${GIT_AUTHOR_EMAIL:-none}>|${GIT_COMMITTER_NAME:-none} <${GIT_COMMITTER_EMAIL:-none}>"' _ "$how" "$me" "$T/env" </dev/null 2>/dev/null
   }
   is() { ans "$1" "$2 <$mail>|$2 <$mail>" "$3"; }
@@ -238,6 +239,18 @@ if [ "${1:-}" = "--self-test" ]; then
   for base in tvofi hpo-fixer; do git -C "$T/c" config user.name $base
     is "$(name file $id)" "$base $hash" "a local seat configured as $base, whose toolchain reads n/a, keeps its base"; done
   is "$(name file A=1)" "hpo-fixer" "null control: without a session id the name has no hash"
+  ans "$(cat "$T/env.out" "$T/env.err" | grep -c '^seat name:')" 0 "... and nothing is said about it"
+  # No hash to give: the plain base, said where the session reads it (stdout) and on stderr, and never a long wait.
+  . tools/audit/seat/seat_name.sh
+  for how in absent fails slow "no id"; do
+    if [ "$how" = "no id" ]; then set -- HPO_SEAT_ID=fixer-1; else set -- $id "HPO_SEATS_PY=$(seat_name_fake "$how" "$T")"; fi
+    SECONDS=0; is "$(name file "$cloud" "$@")" "hpo-fixer" "no hash to give ($how): the hook writes the plain base"
+    if [ "$SECONDS" -lt 20 ] && [ "$(grep -c '^seat name: .* plain name hpo-fixer' "$T/env.out")" = 1 ] && [ "$(grep -c '^seat name: ' "$T/env.err")" = 1 ]; then
+      pass=$((pass+1)); printf '  ok   %s\n' "... and says so once on stdout and once on stderr, in seconds ($how)"
+    else fail=$((fail+1)); printf '  FAIL %s\n' "... and says so once on stdout and once on stderr, in seconds ($how, $SECONDS s)"; fi
+    is "$(name env-lines "$cloud" "$@")" "hpo-fixer" "... and so does --env-lines ($how)"
+    ans "$(grep -c '^seat name: ' "$T/env.err")" 1 "... with its line on stderr ($how)"
+  done
   rm -rf "$T"
   # AND THE LINE MUST CARRY THE DISTANCE, not a quantity that reads as healthy.
   # The precise defect #1148 records is that the hook printed `merge-base`, which

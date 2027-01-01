@@ -4,13 +4,14 @@
     seats.py me                     this seat's hash, for the verdict's `Seat:` line; an error without a session id
     seats.py name <base>            `<base> <hash>`, the git name of this seat; <base> alone without a session id
     seats.py ask <pr>...            one `SEATS <pr> <answer>: <why>` line per pull request
-    seats.py report --since <time>  every pull request merged to origin/main since then, and the totals
+    seats.py report --since <time>  (2027-01-31T09:00Z) every pull request merged to origin/main since then, and the totals
     seats.py --self-test
 
 The hash is the first 12 hex digits of sha256 over the session's id without `cse_` or `session_`:
 dispatch/q12-claim's claim.sh writes the same one. It hashes a random id and names no person.
 `.claude/hooks/session-start.sh` puts it behind the seat's git name, `hpo-fixer 0123456789ab`.
-The seat tools that commit under a fixed name ask `name` for it. The base name is never compared.
+The seat tools that commit under a fixed name, and the hook, ask `name` through tools/audit/seat/seat_name.sh, which
+gives the plain base when this program gives nothing. The base name is never compared.
 
 Answers, the first that fits:
     none      no merge verdict
@@ -29,6 +30,7 @@ It catches a mistake, not a seat that lies about its session.
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import http.client
 import os
@@ -79,6 +81,9 @@ class Verdict(NamedTuple):
 
 class Unread(Exception):
     """A read that failed: the answer is `unread`."""
+
+
+MISSHAPEN = (ValueError, LookupError, TypeError, AttributeError)  # what an answer that is no JSON, or has another shape, raises
 
 
 def session_hash(env) -> str:
@@ -199,7 +204,7 @@ def attempt(read) -> "tuple[str, str]":
             return read()
         except ghapi.RateLimited as e:
             return "unread", str(e)
-        except (Unread, ghapi.ApiError, http.client.HTTPException, OSError) as e:
+        except (Unread, ghapi.ApiError, http.client.HTTPException, OSError, *MISSHAPEN) as e:
             if last:
                 return "unread", f"{type(e).__name__}: {e}"
     raise AssertionError("unreachable")
@@ -245,6 +250,14 @@ def report(since: str, repo: Path = ROOT, get=ghapi.get) -> "dict[str, int]":
     return totals
 
 
+def moment(text: str) -> str:
+    """A date or a time as git reads it unmistaken: `git log --since` takes a commit, or any word, for some time of its own."""
+    try:
+        return datetime.datetime.fromisoformat(text).isoformat()
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text!r} is no time; give one as 2027-01-31T09:00Z") from None
+
+
 def gh_token() -> None:
     """ghapi reads the token from the environment; on a seat's machine `gh` holds it."""
     if not (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")):
@@ -261,7 +274,7 @@ def main(argv: "list[str]") -> int:
     sub.add_parser("me")
     sub.add_parser("name").add_argument("base")
     sub.add_parser("ask").add_argument("pr", type=int, nargs="+")
-    sub.add_parser("report").add_argument("--since", required=True)
+    sub.add_parser("report").add_argument("--since", type=moment, required=True)
     a = ap.parse_args(argv)
     if a.self_test:
         import seats_selftest
