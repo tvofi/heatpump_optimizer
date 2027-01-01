@@ -92,7 +92,6 @@ from .const import (
     CONF_HEAT_PUMP_MODE_ENTITY,
     CONF_HEAT_PUMP_ONLINE_ENTITY,
     MODE_LAST_GOOD_MAX_AGE_MINUTES,
-    finite_float,
 )
 from .entry_config import EntryConfig
 from .learning_freeze import REASON_COOLING, REASON_DEFROSTING, REASON_EXTERNAL_HEAT, Stood
@@ -669,8 +668,8 @@ def standing(key: str, entity: str, state: Any) -> str | None:
         valid = pump_mode.validator_for(state)
         cools = valid(raw) and pump_mode.capability(raw, strict=valid is not pump_mode.is_known).cooling
         return FREEZE_COOLING if cools else None
-    if key == CONF_EXTERNAL_HEAT_ENTITY:  # a number is a flue probe's, the detector's own reading
-        return REASON_EXTERNAL_HEAT if finite_float(raw) is None and parse_bool(raw) else None
+    if key == CONF_EXTERNAL_HEAT_ENTITY and not is_flag_domain(entity):
+        return None  # a flue probe or a stove's own words: the detector's reading
     flag = _flag_of(entity, state)
     if key == CONF_HEAT_PUMP_ONLINE_ENTITY:
         return FREEZE_OFFLINE if flag is False else None
@@ -680,8 +679,9 @@ def standing(key: str, entity: str, state: Any) -> str | None:
 _STANDING_FLAGS = {
     CONF_HEAT_PUMP_DEFROST_ENTITY: REASON_DEFROSTING,
     CONF_HEAT_PUMP_FAULT_ENTITY: FREEZE_FAULT,
+    CONF_EXTERNAL_HEAT_ENTITY: REASON_EXTERNAL_HEAT,
 }
-_PLANT_SLOTS = (CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_ONLINE_ENTITY, CONF_EXTERNAL_HEAT_ENTITY, *_STANDING_FLAGS)
+_PLANT_SLOTS = (CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_ONLINE_ENTITY, *_STANDING_FLAGS)
 _PLANT_UNSUBS: WeakKeyDictionary[Any, Any] = WeakKeyDictionary()
 
 

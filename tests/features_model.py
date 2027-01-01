@@ -17156,7 +17156,8 @@ def _le_heard(entity, old, new, **cfg):
 _le_events = {(entity, old, new): _le_heard(entity, old, new) for entity, old, new in (
     ("binary_sensor.d", "on", "off"), ("binary_sensor.o", "off", "on"), ("binary_sensor.o", "on", "off"), ("sensor.f", "12", "0"), ("select.m", "Cool", "Heat"),
     ("input_boolean.s", "on", "off"), ("binary_sensor.o", "unavailable", "on"), ("binary_sensor.o", None, "on"), ("select.m", "Heat", "unavailable"),
-    ("input_boolean.s", "85.0", "20.0"), ("sensor.f", "0", "0"))}
+    ("sensor.f", "0", "0"))}
+_le_events["sensor.flue", "85.0", "20.0"] = _le_heard("sensor.flue", "85.0", "20.0", **{_la_c.CONF_EXTERNAL_HEAT_ENTITY: "sensor.flue"})
 _LE_HEARD = {("binary_sensor.d", "on", "off"): (["defrosting"], (None, "defrosting")), ("binary_sensor.o", "off", "on"): (["pump_offline"], ("pump_offline",) * 2),
              ("binary_sensor.o", "on", "off"): (["pump_offline"], ("pump_offline",) * 2), ("sensor.f", "12", "0"): (["pump_fault"], ("pump_fault",) * 2),
              ("select.m", "Cool", "Heat"): (["pump_cooling"], ("pump_cooling",) * 2), ("input_boolean.s", "on", "off"): (["external_heat_source"], ("external_heat_source",) * 2)}
