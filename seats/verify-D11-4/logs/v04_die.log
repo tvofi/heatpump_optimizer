@@ -1,0 +1,12 @@
+SURVIVES never-executed rc 0->0 29s tools/audit/seat/body_patch.sh:163:71 if [ "${1:-}" = "--repo" ]; then repo=${2:-}; shift 2 2>/dev/null || die "--repo needs a value"; fi
+SURVIVES executed rc 0->0 30s tools/audit/seat/body_patch.sh:188:7 || die "pull request #$pr could not be read (gh exited $?); NOTHING was minted or written"
+SURVIVES never-executed rc 0->0 107s tools/audit/worktree_gc.sh:701:13 cd "$TOP" || die "cannot cd to $TOP"
+SURVIVES never-executed rc 0->0 91s tools/pr/app_approve.sh:791:60 PRIV=$(mktemp -d "${TMPDIR:-/tmp}/app_approve.XXXXXX") || die "could not create a private directory"
+SURVIVES executed rc 0->0 95s tools/audit/worktree_gc.sh:693:18 [ -n "$REPO" ] || die "usage: worktree_gc.sh [--dry-run] [--strict] [--keep-dir <evidence-destination, NOT a p
+SURVIVES never-executed rc 0->0 89s tools/audit/worktree_gc.sh:700:52 TOP=$(git rev-parse --show-toplevel 2>/dev/null) || die "this directory is no git checkout, so there is no wor
+RESULT sampled=6 count
+RESULT survive=6 count
+RESULT never_executed=4 count
+RESULT load1=18.57
+RESULT thread_factor=1.0
+RESULT swapins=0

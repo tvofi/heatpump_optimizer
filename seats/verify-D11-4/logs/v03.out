@@ -1,0 +1,14 @@
+<unknown>:1028: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+silent blind 41 with grep 0 timeouts []
+RESULT blind_silent=41 count of 146
+<unknown>:1028: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+zero blind 41 with grep 0 timeouts []
+RESULT blind_zero=41 count of 146
+<unknown>:1028: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+check-wiring: unedited rc 0 edited rc 0 selftest_wiring: 185 self-testing, 185 wired, 0 unwired
+selftest_wiring: 6 control(s) that need a run line, 0 without one
+selftest_wiring: 0 index gap(s)
+
+RESULT load1=1.32
+RESULT thread_factor=1.0
+RESULT swapins=0

@@ -1,0 +1,12 @@
+unedited | self-test rc 0 | ADMITTED: mandate 6000000001 (scope all, from 2026-12-01T00:00:00Z until 2099-01-01T00:00:00Z) / REFUSED: policy paths changed (CLAUDE.md): mandate 6000000001 expired at 2026-12-02T00:00:00Z, before the merge at 2027-01-01T12:57:15Z / REFUSED: policy paths changed (CLAUDE.md): the policy read failed ('comment'); an unread mandate grants nothing
+line 3698 emptied | self-test rc 0 | ADMITTED: mandate 6000000001 (scope all, from 2026-12-01T00:00:00Z until 2099-01-01T00:00:00Z) / REFUSED: policy paths changed (CLAUDE.md): mandate 6000000001 expired at 2026-12-02T00:00:00Z, before the merge at 2027-01-01T12:57:15Z / REFUSED: policy paths changed (CLAUDE.md): the policy read failed ('comment'); an unread mandate grants nothing
+line 3702 emptied | self-test rc 1 | ADMITTED: mandate 6000000001 (scope all, from 2026-12-01T00:00:00Z until 2099-01-01T00:00:00Z) / REFUSED: policy paths changed (CLAUDE.md): mandate 6000000001 expired at 2026-12-02T00:00:00Z, before the merge at 2027-01-01T12:57:15Z / REFUSED: policy paths changed (CLAUDE.md): the policy read failed ('comment'); an unread mandate grants nothing
+line 3708 emptied | self-test rc 1 | ADMITTED: mandate 6000000001 (scope all, from 2026-12-01T00:00:00Z until 2099-01-01T00:00:00Z) / REFUSED: policy paths changed (CLAUDE.md): mandate 6000000001 expired at 2026-12-02T00:00:00Z, before the merge at 2027-01-01T13:00:20Z / REFUSED: policy paths changed (CLAUDE.md): the policy read failed ('comment'); an unread mandate grants nothing
+line 3713 emptied | self-test rc 0 | ADMITTED: mandate 6000000001 (scope all, from 2026-12-01T00:00:00Z until 2099-01-01T00:00:00Z) / ADMITTED: None / REFUSED: policy paths changed (CLAUDE.md): the policy read failed ('comment'); an unread mandate grants nothing
+line 3718 emptied | self-test rc 0 | ADMITTED: mandate 6000000001 (scope all, from 2026-12-01T00:00:00Z until 2099-01-01T00:00:00Z) / REFUSED: policy paths changed (CLAUDE.md): mandate 6000000001 expired at 2026-12-02T00:00:00Z, before the merge at 2027-01-01T13:00:22Z / ADMITTED: None
+RESULT refusals=5 count
+RESULT unpinned=3 count
+RESULT admits_emptied=2 count
+RESULT load1=14.99
+RESULT thread_factor=1.0
+RESULT swapins=0

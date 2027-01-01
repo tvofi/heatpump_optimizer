@@ -1,0 +1,40 @@
+tools/audit/seat/proof_watch.py:299:12 raise Watcher._allowlist | raise Abort(f"could not read the verdict allowlist off {self.approve_script}")
+tools/audit/seat/ref_privacy.py:2008:16 return main | return 2
+tools/audit/seat/handoff_push.sh:130:132 exit run | R=tvofi/heatpump_optimizer; M=$(cd "$(git -C "$(dirname -- "$0")" rev-parse --path-format=absolute --git-common-dir)/.." && pwd) || exit 1
+tools/audit/seat/owed_unactioned.py:88:8 raise utc | raise ValueError(f"{s}: no zone")
+tools/audit/seat/carry_fold.py:101:8 return main | return 3
+tools/audit/seat/outside_intake.py:150:8 raise discussions | raise Unreadable(f"gh api repos/{repo} rc={rc}")
+tools/audit/seat/handoff_push.sh:144:68 exit  | git fetch -q origin "handoff/$TOPIC" || { echo "no handoff/$TOPIC"; exit 1; }
+tools/audit/seat/body_patch.sh:188:7 die patch_body | || die "pull request #$pr could not be read (gh exited $?); NOTHING was minted or written"
+tools/audit/carry_audit.py:799:8 raise gh_json | raise SystemExit(f"carry_audit: REFUSED gh api {path}: {(r.stderr or r.stdout).strip()[:200]}")
+tools/policy/fragments_sync.mjs:224:2 exit  | process.exit(1)
+tools/audit/seat/merge_pr.sh:626:62 exit  | gh pr review $PR --approve --body-file $D/approve-$PR.md || exit 1
+tools/audit/seat/ref_privacy.py:895:8 raise added_names | raise RuntimeError(f"git diff --diff-filter=A {base[:12]} {ref} exited {got.returncode}")
+tests/closure.py:2269:8 return merge | return 1
+tools/audit/worktree_gc.sh:701:13 die  | cd "$TOP" || die "cannot cd to $TOP"
+tools/audit/seat/body_patch.sh:163:71 die patch_body | if [ "${1:-}" = "--repo" ]; then repo=${2:-}; shift 2 2>/dev/null || die "--repo needs a value"; fi
+tools/pr/push.sh:168:19 return head_section_names | [ -n "$pfx" ] || return 1
+tests/ci_ratchet.py:1738:12 return main | return 1
+tools/audit/seat/r10_roster_ops_mutants.py:437:8 return main | return 2
+tools/audit/merge_throughput.py:1074:12 raise _bus_verdicts | raise OSError(f"cannot list {pattern}: "
+tools/audit/seat/proof_watch.py:448:12 return main | return 2
+tools/ci/prelude.py:461:8 raise defer_to | raise ghapi.ApiError(f"runs at {ctx['head'][:12]}", st, "")
+tools/audit/worktree_gc.sh:919:26 return remove_worktree | KEPT_N=$((KEPT_N+1)); return 1
+tools/audit/seat/body_push.sh:272:17 exit keep_refused | } > "$kf" || exit 1
+tools/audit/seat/proof_watch.py:240:12 raise Watcher.check_runs | raise Abort(f"could not read the check-runs at {self.sha[:12]}: {raw.strip()[-200:]}")
+tools/audit/seat/selftest_absorb.py:299:12 raise beat | raise Unreadable(f"origin/main rc={rc}: {last(err)}")
+tools/audit/seat/plan_audit.py:123:8 raise run_end_to_end | raise SystemExit(f"score.py --diff refused (rc={out.returncode}): {out.stderr.strip()[-400:]}")
+tools/plan/size_durations.py:484:8 raise pctl | raise ValueError("percentile of no samples")
+tools/pr/app_approve.sh:277:7 return driver_wrote | *) return 1 ;;
+tools/pr/app_approve.sh:791:60 die approve | PRIV=$(mktemp -d "${TMPDIR:-/tmp}/app_approve.XXXXXX") || die "could not create a private directory"
+tools/audit/worktree_gc.sh:693:18 die  | [ -n "$REPO" ] || die "usage: worktree_gc.sh [--dry-run] [--strict] [--keep-dir <evidence-destination, NOT a protect list>] <owner/repo>"
+tools/audit/seat/session_yield.py:442:12 raise validate_cloud_yield | raise Refusal(f"cloud yield.json invalid load entry {r!r}")
+tools/audit/worktree_gc.sh:700:52 die  | TOP=$(git rev-parse --show-toplevel 2>/dev/null) || die "this directory is no git checkout, so there is no worktree list to read"
+tools/audit/seat/review_carry.py:348:4 return run | return 0 if verdict == CARRY else 1
+tools/audit/seat/batch_build.py:322:20 record member_closing_issues | owed.add(int(n))
+tools/audit/seat/seat_venv.sh:60:2 return reader | return 1
+tools/pr/gh_comment.py:280:8 die readback | die(f"comment {cid} returned no body field; read-back could not be performed")
+tools/audit/seat/proof_watch.py:465:8 return main | return 1
+tools/ci/ghapi.py:190:4 raise paginate | raise ApiError(path, 200, f"more than {MAX_PAGES} pages")
+tools/pr/app_approve.sh:497:116 return carry | echo "the branch's own commits ${own% } follow a reviewed head that does not merge automatically onto $mh"; return 1 ;;
+tools/pr/push.sh:229:23 return write_head | mv "$tmp" "$body" || return 3

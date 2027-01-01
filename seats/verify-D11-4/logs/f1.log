@@ -1,0 +1,26 @@
+live rosters: ['dev/programme/rosters/wave-r10-groups.json', 'dev/programme/rosters/wave-r11-groups.json', 'dev/programme/rosters/wave-r12-groups.json', 'dev/programme/rosters/wave-r13-groups.json', 'dev/programme/rosters/wave-r9-groups.json'] groups 1180
+wave files the job reports on: ['.claude/workflows/wave-3l-groups.json', 'tools/policy/fixtures/wave-1b-931dffe.json']
+named run over the live rosters, clean tree: ['TOTAL: 26 error(s) across 5 file(s)']
+["  ERROR   [R10-RELAY-NOBODY-STALL] path:line: cloud_relay.sh:765: 'noreturn_arm' not found near tools/audit/seat/cloud_relay.sh:765; found at 17 places instead (lines 1026, 1253, 1443, 1445, 1450, ...), so the pin is ambiguous", "  ERROR   [R10-RELAY-NOBODY-STALL] path:line: tools/audit/seat/ledger.py:609: 'no body ref' not found near tools/audit/seat/ledger.py:609; found at 3 places instead (lines 650, 1237, 1631), so the pin is ambiguous", "  ERROR   [R10-RELAY-NOBODY-STALL] path:line: cloud_relay.sh:808: 'carry_fold_arm' not found near tools/audit/seat/cloud_relay.sh:808; found at 40 places instead (lines 989, 1023, 1134, 1252, 1450, ...), so the pin is ambiguous", '  ERROR   [R10-PREPR-DARWIN-SELFTEST-LANE] path: BODY.md: not in the tree, and not present at its cited tag ref(s) [2e17928032, cce3f946f5e8b48497e2f89486bbf4798a44c6e2]', '  ERROR   [R11-OUTSIDE-HONEST-STARTS-RUNS-P2] path: verdict.md: not in the tree, and not present at its cited tag ref(s) [38c254f3fb, a63a2ca6cd, 6e5cc74429, 22e68b73, 13ade0bbbd]', '  ERROR   [R11-PRE-FINDER-CONTRACT] path: tools/audit/convergence.py: not in the tree, and not present at its cited tag ref(s) [7891b714f8, 530cda6a24, e23124ff6e]']
+RESULT live_rosters=5 count
+RESULT linted=0 count
+RESULT clean_default_rc=0 count
+RESULT planted_default_rc=0 count
+RESULT planted_named_rc=1 count
+planted error printed by default / by name: False True
+RESULT load1=12.04
+RESULT thread_factor=1.0
+RESULT swapins=0
+live rosters: ['dev/programme/rosters/wave-r10-groups.json', 'dev/programme/rosters/wave-r11-groups.json', 'dev/programme/rosters/wave-r12-groups.json', 'dev/programme/rosters/wave-r13-groups.json', 'dev/programme/rosters/wave-r9-groups.json'] groups 1180
+wave files the job reports on: ['.claude/workflows/wave-3l-groups.json', 'dev/programme/rosters/wave-r10-groups.json', 'dev/programme/rosters/wave-r11-groups.json', 'dev/programme/rosters/wave-r12-groups.json', 'dev/programme/rosters/wave-r13-groups.json', 'dev/programme/rosters/wave-r9-groups.json', 'tools/policy/fixtures/wave-1b-931dffe.json']
+named run over the live rosters, clean tree: ['TOTAL: 26 error(s) across 5 file(s)']
+["  ERROR   [R10-RELAY-NOBODY-STALL] path:line: cloud_relay.sh:765: 'noreturn_arm' not found near tools/audit/seat/cloud_relay.sh:765; found at 17 places instead (lines 1026, 1253, 1443, 1445, 1450, ...), so the pin is ambiguous", "  ERROR   [R10-RELAY-NOBODY-STALL] path:line: tools/audit/seat/ledger.py:609: 'no body ref' not found near tools/audit/seat/ledger.py:609; found at 3 places instead (lines 650, 1237, 1631), so the pin is ambiguous", "  ERROR   [R10-RELAY-NOBODY-STALL] path:line: cloud_relay.sh:808: 'carry_fold_arm' not found near tools/audit/seat/cloud_relay.sh:808; found at 40 places instead (lines 989, 1023, 1134, 1252, 1450, ...), so the pin is ambiguous", '  ERROR   [R10-PREPR-DARWIN-SELFTEST-LANE] path: BODY.md: not in the tree, and not present at its cited tag ref(s) [2e17928032, cce3f946f5e8b48497e2f89486bbf4798a44c6e2]', '  ERROR   [R11-OUTSIDE-HONEST-STARTS-RUNS-P2] path: verdict.md: not in the tree, and not present at its cited tag ref(s) [38c254f3fb, a63a2ca6cd, 6e5cc74429, 22e68b73, 13ade0bbbd]', '  ERROR   [R11-PRE-FINDER-CONTRACT] path: tools/audit/convergence.py: not in the tree, and not present at its cited tag ref(s) [7891b714f8, 530cda6a24, e23124ff6e]']
+RESULT live_rosters=5 count
+RESULT linted=5 count
+RESULT clean_default_rc=1 count
+RESULT planted_default_rc=1 count
+RESULT planted_named_rc=1 count
+planted error printed by default / by name: True True
+RESULT load1=8.75
+RESULT thread_factor=1.0
+RESULT swapins=0

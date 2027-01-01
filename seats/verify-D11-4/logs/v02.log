@@ -1,0 +1,11 @@
+self-test rc 0 lines hit 29
+refusal line 3698 NEVER EXECUTED raise Stop("policy", head_pol + ": the reviews could not be read: " + why.strip()[-160:])
+refusal line 3702 executed raise Stop("policy", head_pol + ": " + (self._policy_move(h, pol, reviews) or why))
+refusal line 3708 executed raise Stop("policy", head_pol + ": the owner's approval at this head cites no mandate "
+refusal line 3713 NEVER EXECUTED raise Stop("policy", head_pol + ": " + "; ".join(why for _, why in states))
+refusal line 3718 NEVER EXECUTED raise Stop("policy", head_pol + f": the policy read failed "
+RESULT refusals=5 count
+RESULT never_executed=3 count
+RESULT load1=12.95
+RESULT thread_factor=1.0
+RESULT swapins=0

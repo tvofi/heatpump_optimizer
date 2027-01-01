@@ -1,0 +1,13 @@
+changed 
+rc 1 fails 37 time from which the release is old enough for the unattended merge
+  ok   ha_typing_bump generated PR body passes policy_lint.mjs --pr-body (and head/red mutants fail)
+
+2 of 3527 ENTITY CHECKS FAILED
+ is integration does not read (legacy_probe_entity)
+reading the recorder: SQLite database /tmp/tmpqq5s19h_/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp2ta8lbnw/home-assistant_v2.db
+Accuracy store: ignoring non-list 'samples' field (str); the other learned fields are unaffected
+
+RESULT load1=3.00
+RESULT thread_factor=1.0
+RESULT swapins=0

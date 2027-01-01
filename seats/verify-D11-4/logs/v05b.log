@@ -1,0 +1,13 @@
+ci-prelude base rc 0 emptied rc 0 
+dev-controls base rc 0 emptied rc 0 
+selftest-absorb base rc 0 emptied rc 0 
+selftest-scope base rc 0 emptied rc 0 
+selftest-scope-mutants base rc 0 emptied rc 0 
+merge-train base rc 0 emptied rc 0 
+harness_headers base rc 0 emptied rc 0 
+policy_lint base rc 0 emptied rc 0 
+check-wave-script base rc 0 emptied rc 0 
+RESULT other_readers_that_notice=0 of 9
+RESULT load1=7.08
+RESULT thread_factor=1.0
+RESULT swapins=0

@@ -1,0 +1,21 @@
+changed  .github/workflows/dependabot-automerge.yml | 38 +------------
+ .github/workflows/dependency-graph.yml     | 13 +----
+ .github/workflows/governance.yml           | 90 ++----------------------------
+ .github/workflows/ha-typing-bump.yml       | 11 +---
+ .github/workflows/hassfest.yml             | 22 +-------
+ .github/workflows/kernel-points.yml        | 21 +------
+ .github/workflows/nightly.yml              | 42 +-------------
+ 7 files changed, 17 insertions(+), 220 deletions(-)
+
+rc 1 fails 37 time from which the release is old enough for the unattended merge
+  ok   ha_typing_bump generated PR body passes policy_lint.mjs --pr-body (and head/red mutants fail)
+
+2 of 3527 ENTITY CHECKS FAILED
+ is integration does not read (legacy_probe_entity)
+reading the recorder: SQLite database /tmp/tmp7fh2fhgd/home-assistant_v2.db
+reading the recorder: SQLite database /tmp/tmp1zkhxhyy/home-assistant_v2.db
+Accuracy store: ignoring non-list 'samples' field (str); the other learned fields are unaffected
+
+RESULT load1=2.58
+RESULT thread_factor=1.0
+RESULT swapins=0

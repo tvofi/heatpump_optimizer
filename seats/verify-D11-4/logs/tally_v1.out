@@ -1,0 +1,47 @@
+BLIND lane-skip-decision tests/lane_skip.py
+BLIND policy-lint-mutants tools/policy/policy_lint_mutants.mjs
+BLIND probe-bridge tools/audit/seat/probe_bridge.py
+BLIND fragment-check tools/policy/fragments_sync.mjs
+BLIND plan-public tools/audit/seat/plan_public.py
+BLIND outside-intake tools/audit/seat/outside_intake.py
+BLIND scorecard tools/audit/seat/scorecard.py
+BLIND bottleneck-alert tools/audit/seat/bottleneck_check.py
+BLIND toolchain tools/audit/seat/toolchain.py
+BLIND replay_draws tools/audit/seat/replay_draws.py
+BLIND round-metrics tools/audit/seat/round_metrics.py
+BLIND plant-recall tools/audit/seat/plant_recall.py
+BLIND finder-overlap tools/audit/seat/finder_overlap.py
+BLIND owner-only-launcher tools/audit/seat/owner_only.py
+BLIND corpus-mirror tools/audit/seat/corpus_mirror.py
+BLIND owner-only-channel dev/audit/harnesses/owner_only_channel.py
+BLIND leak-detectors tools/audit/leak_detectors.py
+BLIND loop-ledger tools/audit/seat/loop_ledger.py
+BLIND field-coverage tools/policy/field_coverage.mjs
+BLIND day-chart tools/site/day_chart.mjs
+BLIND comment-poster tools/pr/gh_comment.py
+BLIND push-script-decisions tools/pr/push.sh
+BLIND record-predicate-sweep tools/policy/record-predicate/sweep.mjs
+BLIND app-push tools/pr/app_push.sh
+BLIND app-approval tools/pr/app_approve.sh
+BLIND merge-main-bot tools/pr/merge_main_bot.py
+BLIND dependabot-merge-decision tools/pr/dependabot_merge.py
+BLIND dependency-graph-census tools/pr/depgraph.py
+BLIND app-verdict-poster tools/pr/app_comment.sh
+BLIND verdict-bus tools/audit/seat/bus.sh
+BLIND temp-or-machine-path tools/audit/seat/tmp_paths.py
+BLIND bare-array-expansion tools/audit/seat/bare_array.py tools/audit/seat/shell_hazard.py
+BLIND push-names-the-host tools/audit/seat/content_guard.py tools/audit/seat/origin_scan.py tools/audit/seat/ref_privacy.py
+BLIND self-tests-outside-seat tools/audit/archscore/gate.py tools/audit/check_scopes.py tools/audit/enumerate.py tools/audit/merge_throughput.py tools/audit/product_reads.py tools/audit/text_ledger.py tools/audit/worktree_gc.sh tools/coverage/partition.py tools/merge/ledger_merge.py tools/plan/group_costs.py tools/plan/replan.py tools/plan/size_durations.py tools/policy/agreement_py.py tools/policy/agy_hook_bridge.py tools/policy/policy_lint.mjs tools/policy/record-predicate/row_files_replay.py tools/policy/role_pack.py tools/policy/rules_sync.mjs tools/pr/approve_held_runs.sh tools/pr/gate_priority.py tools/pr/head_note.py tools/pr/prepr_receipt.py tools/release/stamp.py
+BLIND regret-oracle tools/audit/regret_oracle.py
+BLIND throwaway-git-helper tests/throwaway_git.py
+BLIND train-launcher tools/audit/seat/train.sh
+BLIND figure-check tools/policy/figure_lint.mjs
+BLIND pin-rule dev/audit/rounds/round6/D11/fix/codeowners_gap.py
+BLIND figure-census tools/policy/figure_census.mjs
+BLIND prepr tools/pr/prepr.sh
+RESULT steps=146 count
+RESULT blind=41 count
+RESULT blind_with_grep=0 count
+RESULT load1=4.43
+RESULT thread_factor=1.0
+RESULT swapins=0

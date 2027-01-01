@@ -1,0 +1,9 @@
+skip tick rc 0 []
+base tick rc 0 []
+sample tick rc 0 []
+skip case_select rc 0 []
+base case_select rc 0 []
+sample case_select rc 0 []
+RESULT load1=2.75
+RESULT thread_factor=1.0
+RESULT swapins=0

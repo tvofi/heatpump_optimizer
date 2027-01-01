@@ -1,0 +1,64 @@
+SURVIVES never-executed rc 0->0 1s tools/audit/seat/proof_watch.py:299:12 raise Abort(f"could not read the verdict allowlist off {self.approve_script}")
+SURVIVES never-executed rc 0->0 0s tools/audit/seat/owed_unactioned.py:88:8 raise ValueError(f"{s}: no zone")
+SURVIVES never-executed rc 0->0 0s tools/audit/seat/carry_fold.py:101:8 return 3
+SURVIVES never-executed rc 0->0 4s tools/audit/seat/handoff_push.sh:130:132 R=tvofi/heatpump_optimizer; M=$(cd "$(git -C "$(dirname -- "$0")" rev-parse --path-format=absolute --git-commo
+SURVIVES never-executed rc 0->0 4s tools/audit/seat/handoff_push.sh:144:68 git fetch -q origin "handoff/$TOPIC" || { echo "no handoff/$TOPIC"; exit 1; }
+NOTICED  never-executed rc 0->2 0s tools/audit/seat/body_patch.sh:188:7 || die "pull request #$pr could not be read (gh exited $?); NOTHING was minted or written"
+SURVIVES never-executed rc 0->0 1s tools/audit/carry_audit.py:799:8 raise SystemExit(f"carry_audit: REFUSED gh api {path}: {(r.stderr or r.stdout).strip()[:200]}")
+SURVIVES never-executed rc 0->0 2s tools/policy/fragments_sync.mjs:224:2 process.exit(1)
+SURVIVES never-executed rc 0->0 16s tools/audit/seat/outside_intake.py:150:8 raise Unreadable(f"gh api repos/{repo} rc={rc}")
+SURVIVES never-executed rc 0->0 24s tools/audit/seat/ref_privacy.py:2008:16 return 2
+SURVIVES never-executed rc 0->0 7s tests/closure.py:2269:8 return 1
+SURVIVES never-executed rc 0->0 31s tools/audit/seat/ref_privacy.py:895:8 raise RuntimeError(f"git diff --diff-filter=A {base[:12]} {ref} exited {got.returncode}")
+NOTICED  never-executed rc 0->2 0s tools/audit/seat/body_patch.sh:163:71 if [ "${1:-}" = "--repo" ]; then repo=${2:-}; shift 2 2>/dev/null || die "--repo needs a value"; fi
+SURVIVES never-executed rc 0->0 6s tools/pr/push.sh:168:19 [ -n "$pfx" ] || return 1
+SURVIVES never-executed rc 0->0 1s tests/ci_ratchet.py:1738:12 return 1
+SURVIVES never-executed rc 0->0 38s tools/audit/seat/merge_pr.sh:626:62 gh pr review $PR --approve --body-file $D/approve-$PR.md || exit 1
+SURVIVES never-executed rc 0->0 15s tools/audit/seat/r10_roster_ops_mutants.py:437:8 return 2
+SURVIVES never-executed rc 0->0 1s tools/audit/seat/proof_watch.py:448:12 return 2
+SURVIVES never-executed rc 0->0 4s tools/audit/merge_throughput.py:1074:12 raise OSError(f"cannot list {pattern}: "
+SURVIVES never-executed rc 0->0 2s tools/ci/prelude.py:461:8 raise ghapi.ApiError(f"runs at {ctx['head'][:12]}", st, "")
+NOTICED  never-executed rc 0->1 9s tools/audit/worktree_gc.sh:701:13 cd "$TOP" || die "cannot cd to $TOP"
+SURVIVES never-executed rc 0->0 1s tools/audit/seat/proof_watch.py:240:12 raise Abort(f"could not read the check-runs at {self.sha[:12]}: {raw.strip()[-200:]}")
+SURVIVES never-executed rc 0->0 3s tools/audit/seat/selftest_absorb.py:299:12 raise Unreadable(f"origin/main rc={rc}: {last(err)}")
+SURVIVES never-executed rc 0->0 1s tools/audit/seat/plan_audit.py:123:8 raise SystemExit(f"score.py --diff refused (rc={out.returncode}): {out.stderr.strip()[-400:]}")
+SURVIVES never-executed rc 0->0 1s tools/plan/size_durations.py:484:8 raise ValueError("percentile of no samples")
+SURVIVES never-executed rc 0->0 47s tools/audit/seat/body_push.sh:272:17 } > "$kf" || exit 1
+NOTICED  never-executed rc 0->2 0s tools/pr/app_approve.sh:791:60 PRIV=$(mktemp -d "${TMPDIR:-/tmp}/app_approve.XXXXXX") || die "could not create a private directory"
+NOTICED  never-executed rc 0->1 5s tools/audit/worktree_gc.sh:693:18 [ -n "$REPO" ] || die "usage: worktree_gc.sh [--dry-run] [--strict] [--keep-dir <evidence-destination, NOT a p
+SURVIVES executed rc 0->0 105s tools/audit/worktree_gc.sh:919:26 KEPT_N=$((KEPT_N+1)); return 1
+SURVIVES never-executed rc 0->0 14s tools/audit/seat/session_yield.py:442:12 raise Refusal(f"cloud yield.json invalid load entry {r!r}")
+NOTICED  never-executed rc 0->1 4s tools/audit/worktree_gc.sh:700:52 TOP=$(git rev-parse --show-toplevel 2>/dev/null) || die "this directory is no git checkout, so there is no wor
+SURVIVES never-executed rc 0->0 10s tools/audit/seat/review_carry.py:348:4 return 0 if verdict == CARRY else 1
+SURVIVES never-executed rc 0->0 1s tools/audit/seat/seat_venv.sh:60:2 return 1
+SURVIVES executed rc 0->0 0s tools/pr/gh_comment.py:280:8 die(f"comment {cid} returned no body field; read-back could not be performed")
+SURVIVES never-executed rc 0->0 1s tools/audit/seat/proof_watch.py:465:8 return 1
+SURVIVES never-executed rc 0->0 0s tools/ci/ghapi.py:190:4 raise ApiError(path, 200, f"more than {MAX_PAGES} pages")
+SURVIVES never-executed rc 0->0 66s tools/pr/app_approve.sh:277:7 *) return 1 ;;
+SURVIVES never-executed rc 0->0 3s tools/pr/push.sh:229:23 mv "$tmp" "$body" || return 3
+SURVIVES never-executed rc 0->0 20s tools/audit/seat/batch_build.py:322:20 owed.add(int(n))
+SURVIVES never-executed rc 0->0 48s tools/pr/app_approve.sh:497:116 echo "the branch's own commits ${own% } follow a reviewed head that does not merge automatically onto $mh"; re
+RESULT sampled=40 count
+RESULT survive=34 count
+RESULT never_executed=38 count
+RESULT load1=8.18
+RESULT thread_factor=1.0
+RESULT swapins=0
+NOTICED  executed rc 0->1 1s tools/ci/gate.py:263:12 bad.append(f"{unit}: no run at this head judged base {judge_base!r}")
+NOTICED  executed rc 0->1 1s tools/ci/codescan_wait.py:95:12 raise Fail(f"no run at this head owns a finished codeql unit for base {base!r} after {WAIT_MAX_S} s")
+NOTICED  executed rc 0->1 1s tools/audit/seat/ci_probe.py:316:12 raise Refuse(f"'{v}' is not a number")
+NOTICED  executed rc 0->1 15s tools/pr/outside.py:126:8 raise Refuse(f"git {args[0]} exited {rc}: {err.strip()[:160]}")
+NOTICED  executed rc 0->1 6s tools/release/stamp.py:3394:8 raise Refuse(4, f"RELEASE_NOTES.md must open with a non-empty '## v{nxt}' section")
+NOTICED  executed rc 0->1 48s tools/pr/app_comment.sh:85:7 || die "head moved: the merge verdict names $3, the live head of #$2 is $head, and it does not carry: ${why#CA
+NOTICED  executed rc 0->1 2s tools/audit/seat/tmp_paths.py:456:4 return 1 if bad or stale else 0
+NOTICED  executed rc 0->1 1s tools/audit/seat/ci_priority.py:67:12 raise SettingError(f"{k}: a map is refused")
+NOTICED  executed rc 0->1 6s tools/audit/seat/toolchain.py:276:8 return 2
+NOTICED  executed rc 0->1 64s tools/audit/seat/cloud_dispatch.py:1199:8 raise
+SURVIVES never-executed rc 0->0 2s tools/audit/seat/agy_compact_done.sh:172:0 sys.exit(1 if dead else 0)
+NOTICED  executed rc 0->1 44s tools/audit/seat/batch_build.py:981:12 return 1
+RESULT sampled=12 count
+RESULT survive=1 count
+RESULT never_executed=1 count
+RESULT load1=27.32
+RESULT thread_factor=1.0
+RESULT swapins=0

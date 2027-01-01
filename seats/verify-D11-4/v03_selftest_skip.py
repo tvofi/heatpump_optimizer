@@ -1,6 +1,7 @@
 """v03_selftest_skip.py (D11-s3-03). METRIC: gated self-test steps that exit 0 when every program they start keeps its whole production
 behaviour and only its self-test entry (argv holding self-test/selftest, or a *_mutants/sweep/selftest file) returns at once, silently.
 RUN: $HOME/venv-ci/bin/python3 v03_selftest_skip.py CLONES_DIR (w1..wN). Second arm `zero`: the entry prints "0 checks, 0 failed".
+EXPECTED 41 printed (40 on a slow box): owner-only-channel has no self-test argument, runs in full and is not blind; 40 are.
 NULL: the same steps whose text holds a grep. Also: selftest_wiring.py --check on a tree with all blind programs so edited."""
 import json, queue, threading
 from common import *

@@ -1,0 +1,65 @@
+<unknown>:1028: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+changed e.py                  | 2 ++
+ tools/audit/seat/proof_watch.py                   | 8 ++++----
+ tools/audit/seat/r10_roster_ops_mutants.py        | 2 +-
+ tools/audit/seat/ref_privacy.py                   | 6 ++++--
+ tools/audit/seat/replay_draws.py                  | 2 ++
+ tools/audit/seat/review_carry.py                  | 2 +-
+ tools/audit/seat/round_metrics.py                 | 2 ++
+ tools/audit/seat/scorecard.py                     | 2 ++
+ tools/audit/seat/seat_venv.sh                     | 2 +-
+ tools/audit/seat/selftest_absorb.py               | 2 +-
+ tools/audit/seat/session_yield.py                 | 2 +-
+ tools/audit/seat/shell_hazard.py                  | 2 ++
+ tools/audit/seat/tmp_paths.py                     | 2 ++
+ tools/audit/seat/toolchain.py                     | 2 ++
+ tools/audit/seat/train.sh                         | 1 +
+ tools/audit/text_ledger.py                        | 2 ++
+ tools/audit/worktree_gc.sh                        | 9 +++++----
+ tools/ci/ghapi.py                                 | 2 +-
+ tools/ci/prelude.py                               | 2 +-
+ tools/coverage/partition.py                       | 2 ++
+ tools/merge/ledger_merge.py                       | 2 ++
+ tools/plan/group_costs.py                         | 2 ++
+ tools/plan/replan.py                              | 2 ++
+ tools/plan/size_durations.py                      | 4 +++-
+ tools/policy/agreement_py.py                      | 2 ++
+ tools/policy/agy_hook_bridge.py                   | 2 ++
+ tools/policy/field_coverage.mjs                   | 1 +
+ tools/policy/figure_census.mjs                    | 1 +
+ tools/policy/figure_lint.mjs                      | 1 +
+ tools/policy/fragments_sync.mjs                   | 3 ++-
+ tools/policy/policy_lint.mjs                      | 1 +
+ tools/policy/policy_lint_mutants.mjs              | 1 +
+ tools/policy/record-predicate/row_files_replay.py | 2 ++
+ tools/policy/record-predicate/sweep.mjs           | 1 +
+ tools/policy/role_pack.py                         | 2 ++
+ tools/policy/rules_sync.mjs                       | 1 +
+ tools/pr/app_approve.sh                           | 7 ++++---
+ tools/pr/app_comment.sh                           | 1 +
+ tools/pr/app_push.sh                              | 1 +
+ tools/pr/approve_held_runs.sh                     | 1 +
+ tools/pr/dependabot_merge.py                      | 2 ++
+ tools/pr/depgraph.py                              | 2 ++
+ tools/pr/gate_priority.py                         | 2 ++
+ tools/pr/gh_comment.py                            | 4 +++-
+ tools/pr/head_note.py                             | 2 ++
+ tools/pr/merge_main_bot.py                        | 2 ++
+ tools/pr/prepr.sh                                 | 1 +
+ tools/pr/prepr_receipt.py                         | 2 ++
+ tools/pr/push.sh                                  | 5 +++--
+ tools/release/stamp.py                            | 2 ++
+ tools/site/day_chart.mjs                          | 1 +
+ 84 files changed, 152 insertions(+), 41 deletions(-)
+
+rc 1 fails 40 uard-ambiguous
+
+-- R11-OUTSIDE-SOLAR-FORECAST-SENSOR: registry, age limits and D12 population
+  ok   pv_forecast_entities is registered in const, age maps, _FLOW_OPTIONAL_ENTITY_KEYS and FACTORY_KEPT
+ lledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/root/venv-ci/bin/python3', '/home/runner/work/heatpump_optimizer/heatpump_optimizer/tools/audit/enumerate.py', 'd12-cells']' returned non-zero exit status 1.
+
+RESULT load1=3.18
+RESULT thread_factor=1.0
+RESULT swapins=0

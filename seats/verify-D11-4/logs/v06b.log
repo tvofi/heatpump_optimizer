@@ -1,0 +1,65 @@
+Note: switching to '9b111749abb52c7e075c7b6c1f5afe1ebb2d0894'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+## timeout: lane exit 1; INCONCLUSIVE False; planted sites named 0
+TABLE REFUSED -- 3 unpinned site(s) against 0 at the ratchet base 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, 3 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base origin/main` records every one a driver kills.
+    custom_components/heatpump_optimizer/thermal_model.py:3695 CMP_BOUND: if a > b + 3.0:
+    custom_components/heatpump_optimizer/thermal_model.py:3695 GUARD_OFF: if a > b + 3.0:
+    custom_components/heatpump_optimizer/thermal_model.py:3697 RETURN_DEL: return b - 1.0
+
+## failing: lane exit 1; INCONCLUSIVE False; planted sites named 0
+TABLE REFUSED -- 3 unpinned site(s) against 0 at the ratchet base 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, 3 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base origin/main` records every one a driver kills.
+    custom_components/heatpump_optimizer/thermal_model.py:3695 CMP_BOUND: if a > b + 3.0:
+    custom_components/heatpump_optimizer/thermal_model.py:3695 GUARD_OFF: if a > b + 3.0:
+    custom_components/heatpump_optimizer/thermal_model.py:3697 RETURN_DEL: return b - 1.0
+
+## green: lane exit 1; INCONCLUSIVE False; planted sites named 0
+TABLE REFUSED -- 3 unpinned site(s) against 0 at the ratchet base 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894, 3 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base origin/main` records every one a driver kills.
+    custom_components/heatpump_optimizer/thermal_model.py:3695 CMP_BOUND: if a > b + 3.0:
+    custom_components/heatpump_optimizer/thermal_model.py:3695 GUARD_OFF: if a > b + 3.0:
+    custom_components/heatpump_optimizer/thermal_model.py:3697 RETURN_DEL: return b - 1.0
+
+## timeout-pinned: lane exit 0; INCONCLUSIVE True; planted sites named 0
+ift.py: the lane's own bound was exceeded, which is NOT `fast`'s red restated -- `fast` bounds a script by its serial cost, this lane by 3x a solo recording the 3-worker pool exceeds. No mutant's verdict means anything, but a green suite is not what went red here.
+      tests/env_drift.py: pool cost reached the 5s bound (3 x the committed solo recording 1.2s = 4.17x the recording, committed rc 0); the recording is STALE, not the suite -- the same head commits rc:0 for it, so `fast` ran it green while this lane's bound for the pool cost did not. Remedy: re-record with `tests/derive_closures.sh --single tests/env_drift.py`, or let the next CI recording adopt the pool cost (seed_pool_seconds).
+
+## failing-pinned: lane exit 0; INCONCLUSIVE True; planted sites named 0
+it is red
+  tests/typing_ruler.py: baseline and null control deferred until a mutant run of it is red
+  tests/validate.py: baseline and null control deferred until a mutant run of it is red
+  tests/wood_advisor.py: baseline and null control deferred until a mutant run of it is red
+  baseline tests/env_drift.py: rc=1 failed=1 5s
+
+MUTATION TABLE INCONCLUSIVE
+  - the baseline is already red in tests/env_drift.py, so no mutant's verdict means anything. Fix the suite first. A script the scoped gate also selected carries this red on `fast`; one it scoped out does not, and is covered by the forced `full` run on `main` rather than by any check on this pull request.
+      tests/env_drift.py: a check
+
+## green-pinned: lane exit 1; INCONCLUSIVE True; planted sites named 0
+utant survived every shared driver, so its baseline was never checked here; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:3695 GUARD_OFF -- not started: it would have overrun --budget-minutes
+  NOT RUN custom_components/heatpump_optimizer/thermal_model.py:3695 CMP_BOUND -- not started: it would have overrun --budget-minutes
+  TAIL CUT custom_components/heatpump_optimizer/thermal_model.py:3697 RETURN_DEL -- it survived every shared driver; its EXCLUSIVE tail would have overrun --budget-minutes
+
+MUTATION TABLE REFUSED -- nothing was measured: 0 mutant(s) timed out, 2 not started, 1 cut after every shared driver
+
+mutation-pins if: !cancelled() && github.event_name == 'pull_request' && needs.mutation.result == 'failure' && github.event.pull_request.head.repo.full_name == github.repository
+RESULT green_exit_unpinned_sites_added=0 of 2
+RESULT green_exit_once_pinned=2 of 2
+RESULT null_surviving_exit=1
+RESULT load1=9.10
+RESULT thread_factor=1.0
+RESULT swapins=0

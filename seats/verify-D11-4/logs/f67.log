@@ -1,0 +1,38 @@
+failing-check: scope changed -> exit 0; says INCONCLUSIVE: True; timed_out read: False
+timeout, recorded green: scope changed -> exit 0; says INCONCLUSIVE: True; timed_out read: True
+timeout, no recording: scope changed -> exit 0; says INCONCLUSIVE: True; timed_out read: True
+both: scope changed -> exit 0; says INCONCLUSIVE: True; timed_out read: True
+null control, green baseline -> None
+RESULT green_without_evaluation=4 count
+RESULT shapes=4 count
+RESULT load1=1.92
+RESULT thread_factor=1.0
+RESULT swapins=0
+failing-check: scope full -> exit 1; says INCONCLUSIVE: True; timed_out read: False
+timeout, recorded green: scope full -> exit 1; says INCONCLUSIVE: True; timed_out read: True
+timeout, no recording: scope full -> exit 1; says INCONCLUSIVE: True; timed_out read: True
+both: scope full -> exit 1; says INCONCLUSIVE: True; timed_out read: True
+null control, green baseline -> None
+RESULT green_without_evaluation=0 count
+RESULT shapes=4 count
+RESULT load1=1.92
+RESULT thread_factor=1.0
+RESULT swapins=0
+sizes: median 226.5 max (7195, '3e0d92eee2d3e2d8665155770758ea32dad70f1a')
+RESULT production_merges=100 count
+RESULT over_400=42 count
+RESULT load1=8.73
+RESULT thread_factor=1.0
+RESULT swapins=0
+sizes: median 227 max (7195, '3e0d92eee2d3e2d8665155770758ea32dad70f1a')
+RESULT production_merges=101 count
+RESULT over_400=43 count
+RESULT load1=14.97
+RESULT thread_factor=1.0
+RESULT swapins=0
+sizes: median 226.5 max (7195, '3e0d92eee2d3e2d8665155770758ea32dad70f1a')
+RESULT production_merges=100 count
+RESULT over_1000000=0 count
+RESULT load1=15.79
+RESULT thread_factor=1.0
+RESULT swapins=0
