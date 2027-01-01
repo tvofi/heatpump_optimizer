@@ -1,0 +1,68 @@
+  value idle freq=('20.0',) writes=[]
+  value idle circ=('on', 'on')
+  value idle future-stamp pump=('Heating + DHW', '30.0', '25.0', 'off') fresh=('Heating + DHW', '30.0', '25.0', 'off')
+  value min-cold-tank freq=('24.0',) writes=[24.0]
+  value min-cold-tank circ=('on', 'on')
+  value min-cold-tank future-stamp pump=('Heating', '50.0', '35.0', 'on') fresh=('Heating', '50.0', '35.0', 'on')
+  value partial freq=('50.0',) writes=[50.0]
+  value partial circ=('on', 'on')
+  value partial future-stamp pump=('Heating', '50.0', '35.0', 'on') fresh=('Heating', '50.0', '35.0', 'on')
+  value full freq=('80.0',) writes=[80.0]
+  value full circ=('on', 'on')
+  value full future-stamp pump=('Heating', '50.0', '35.0', 'on') fresh=('Heating', '50.0', '35.0', 'on')
+  value dhw-only freq=('40.0',) writes=[40.0]
+  value dhw-only circ=('on', 'on')
+  value dhw-only future-stamp pump=('DHW (Hot Water)', '50.0', '35.0', 'on') fresh=('DHW (Hot Water)', '50.0', '35.0', 'on')
+  value both freq=('90.0',) writes=[90.0]
+  value both circ=('on', 'on')
+  value both future-stamp pump=('DHW (Hot Water)', '50.0', '35.0', 'on') fresh=('DHW (Hot Water)', '50.0', '35.0', 'on')
+  value boost-partial freq=('50.0',) writes=[50.0]
+  value boost-partial circ=('on', 'on')
+  value boost-partial future-stamp pump=('Heating', '50.0', '35.0', 'on') fresh=('Heating', '50.0', '35.0', 'on')
+  value disinfection freq=('50.0',) writes=[50.0]
+  value credit: target=60.0 first credited reading=59.0
+  value disinfection circ=('on', 'on')
+  value disinfection future-stamp pump=('DHW (Hot Water)', '50.0', '35.0', 'on') fresh=('DHW (Hot Water)', '50.0', '35.0', 'on')
+  value baseline future-stamp pump=('Heating + DHW', '50.0', '35.0', 'on') fresh=('Heating + DHW', '50.0', '35.0', 'on')
+  value restart freq=('50.0',) writes=[50.0]
+  value restart circ=('on', 'on')
+  value restart future-stamp pump=('Heating', '50.0', '35.0', 'on') fresh=('Heating', '50.0', '35.0', 'on')
+  value upgrade freq=('50.0',) writes=[50.0]
+  value upgrade circ=('on', 'on')
+  value upgrade future-stamp pump=('Heat + DHW', '30.0', '45.0', 'on') fresh=('Heat + DHW', '30.0', '45.0', 'on')
+  value unavailable freq=('50.0',) writes=[50.0]
+  value unavailable circ=('on', 'on')
+  value unavailable future-stamp pump=('Heating', '50.0', '45.0', 'on') fresh=('Heating', '50.0', '45.0', 'on')
+  value observe freq=('50.0',) writes=[50.0]
+  value observe circ=('on', 'on')
+  value observe future-stamp pump=('Heating + DHW', '50.0', '35.0', 'on') fresh=('Heating + DHW', '50.0', '35.0', 'on')
+  value off freq=('50.0',) writes=[50.0]
+  value off circ=('on', 'on')
+  value off future-stamp pump=('Heating + DHW', '50.0', '35.0', 'on') fresh=('Heating + DHW', '50.0', '35.0', 'on')
+NO-WRITE-OWED 1 hold custom_components/heatpump_optimizer/coordinator.py:5235 HeatPumpOptimizerCoordinator._command_valve_target ['baseline']
+NO-WRITE-OWED 1 hold custom_components/heatpump_optimizer/coordinator.py:5247 HeatPumpOptimizerCoordinator._command_valve_target ['baseline']
+NO-WRITE-OWED 2 hold custom_components/heatpump_optimizer/coordinator.py:7760 HeatPumpOptimizerCoordinator._command_frequency ['baseline', 'idle']
+NO-WRITE-OWED 2 hold custom_components/heatpump_optimizer/coordinator.py:7762 HeatPumpOptimizerCoordinator._command_frequency ['baseline', 'idle']
+NO-WRITE-OWED 1 hold custom_components/heatpump_optimizer/heat_curve.py:451 write_displace ['baseline']
+NO-WRITE-OWED 1 hold custom_components/heatpump_optimizer/heat_curve.py:453 write_displace ['baseline']
+NO-WRITE-OWED 1 hold custom_components/heatpump_optimizer/heat_curve.py:454 write_displace ['baseline']
+NO-WRITE-OWED 1 hold custom_components/heatpump_optimizer/heat_curve.py:461 write_displace ['baseline']
+NO-WRITE-OWED 1 hold custom_components/heatpump_optimizer/heat_curve.py:469 write_displace ['baseline']
+NO-WRITE-OWED 1 hold custom_components/heatpump_optimizer/heat_curve.py:496 _send ['baseline']
+NO-WRITE-OWED 1 hold custom_components/heatpump_optimizer/heat_curve.py:498 _send ['baseline']
+NO-WRITE-OWED 1 hold custom_components/heatpump_optimizer/heat_curve.py:603 write_persistent ['baseline']
+NO-WRITE-OWED 1 hold custom_components/heatpump_optimizer/heat_curve.py:630 write_persistent ['baseline']
+NO-WRITE-OWED 1 hold custom_components/heatpump_optimizer/heat_curve.py:646 _write_persistent_target ['baseline']
+NO-WRITE-OWED 1 hold custom_components/heatpump_optimizer/heat_curve.py:653 _write_persistent_target ['baseline']
+NO-WRITE-OWED 1 hold custom_components/heatpump_optimizer/off_restore.py:516 _captured ['baseline']
+NO-WRITE-OWED 3 hold custom_components/heatpump_optimizer/pump_arbiter.py:1501 _write ['observe', 'off', 'upgrade']
+NO-WRITE-OWED 1 hold custom_components/heatpump_optimizer/pump_arbiter.py:1913 switch_supply ['baseline']
+NO-WRITE-OWED 1 hold custom_components/heatpump_optimizer/pump_arbiter.py:1917 switch_supply ['baseline']
+NO-WRITE-OWED 2 write custom_components/heatpump_optimizer/coordinator.py:7755 HeatPumpOptimizerCoordinator._command_frequency domain=number ['baseline', 'idle']
+NO-WRITE-OWED 1 write custom_components/heatpump_optimizer/pump_arbiter.py:1899 _send_supply domain=? ['baseline']
+RESULT cells=1022 count
+RESULT cells_hit=996 count
+RESULT cells_no_write_owed=26 count
+RESULT cells_unreached=0 count
+RESULT checks_failed=0 of 2310
+RESULT wall=4 s (provisional)
