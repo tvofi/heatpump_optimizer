@@ -5909,9 +5909,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._manual_override = override
 
     async def _async_save_manual_plan(self) -> None:
-        override = self._manual_override
         await save_held(self._manual_plan_store, "manual plan", lambda: self._manual_plan_store.async_save(
-            {} if override is None else override.to_dict()))
+            lambda: {} if self._manual_override is None else self._manual_override.to_dict()))
 
     def _horizon_step_starts(self, solve_now: datetime, n_steps: int) -> list[datetime]:
         """The instant each solved step begins, matching the optimizer's own."""
@@ -6787,7 +6786,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._snapshot_ring = SnapshotRing.from_dict(stored)
 
     async def _async_save_snapshots(self) -> None:
-        await save_held(self._snapshot_store, "learner snapshots", lambda: self._snapshot_store.async_save(self._snapshot_ring.as_dict()))
+        await save_held(self._snapshot_store, "learner snapshots", lambda: self._snapshot_store.async_save(lambda: self._snapshot_ring.as_dict()))
 
     def _baseline_house_load(self, n_steps: int) -> np.ndarray:
         """Whole-house load excluding the heat pump, per step, in kW."""

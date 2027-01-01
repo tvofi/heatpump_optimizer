@@ -785,8 +785,13 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
 
 
 async def persist(coord: _BoostCoord) -> None:
+    await session_restored(coord)  # its read starts late in the restore
+    await _write(coord)
+
+
+async def _write(coord: _BoostCoord) -> None:
     await save_held(
-        coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
+        coord, "boost state", lambda: _store(coord).async_save(lambda: _store_payload(held_for(coord))),
     )
 
 
@@ -821,7 +826,7 @@ async def restore(coord: Any) -> None:
     if held.held_to_length:
         # A stored end lies past the window it was pressed for: a later boot
         # would open that window afresh from the same stamp (#4481).
-        await persist(coord)
+        await _write(coord)  # inside the restore: persist would wait for it
 
 
 def _restore_block(held: BoostState, channel: str, end: datetime, record: Mapping[str, Any], now: datetime) -> None:
@@ -945,6 +950,7 @@ async def persist_room_source(coord: Any, config: Mapping[str, Any], *, throttle
     """Persist room-source stored state hourly during cycles or at unload."""
     if not room_source.configured(config):
         return
+    await session_restored(coord)
     now = dt_util.now()
     if throttle and (prev := _ROOM_SAVED_AT.get(coord)) is not None:
         if utc_elapsed_seconds(now, prev) < 3600.0:
