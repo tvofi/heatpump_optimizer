@@ -36,7 +36,7 @@ Seat D5-s7, 2 findings: 1 verify, 1 weaken, 0 refute, 0 unresolved.
   - L17478 'cop_scale 0.6 sits +0.091 K above the floor': sample_numbers.py coil measures +0.4645 K; false
   - L77864 '4.081 with no valve': sample_margin.py measures 38.172 on the present code; unsupported
 
-How the 60 were checked: helper seats collected code quotations for each row; I read every sampled comment, and the context of each row they could not settle, and executed the numbers of L12011 (31.2 C: the free draw ends between 31.2 and 31.4 C, holds), L17478 and L77864. Statements about history, owner figures and device models in the samples cannot be measured from the tree; they were not counted as misses, so the rates are lower bounds.
+How the 60 were checked: helper seats collected code quotations for each row; I read the text of all 30 sampled comments (M4) and the context of 9 of them, and the text and context of the 11 sampled labels (M3) the helpers left open; the other rows rest on the code the helpers quoted. I executed the numbers of L12011 (31.2 C: the free draw ends between 31.2 and 31.4 C, holds), L17478 and L77864. Statements about history, owner figures and device models in the samples cannot be measured from the tree; they were not counted as misses, so the rates are lower bounds.
 
 ## Leads (no new finding)
 
@@ -47,7 +47,7 @@ How the 60 were checked: helper seats collected code quotations for each row; I 
 ## Limits
 
 - The export holds AppleDouble `._*.py` files that stop tests/features.py at line 12360; sample_numbers.py coil and sample_margin.py ran in a scratch copy without them. The measured tree was not changed.
-- A full run of tests/features.py in that copy was started and stopped unfinished once its one purpose, the L77864 number, had been measured directly. Its 4 failing checks up to there are listed below and not diagnosed.
+- A full run of tests/features.py in that copy was started and stopped unfinished once its one purpose, the L77864 number, had been measured directly. Its 4 failing checks up to there are listed below and not diagnosed. The same four fail in the measured tree (run on 2027-01-01), so the scratch copy is not their cause.
   - FAIL sustained evidence does move it
   - FAIL the learned derate lowers the COP the optimizer uses
   - FAIL the ambient humidity selects the bucket that was learned  [3.062 vs 3.062]
