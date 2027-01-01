@@ -3,3 +3,4 @@
 1798804858 HB alive
 1798804858 HB load 0.45; shards ended rc=0 lines=91 last=SHARD 7 done rc=0; shards2 ended rc=0 lines=91 last=SHARD 7 done rc=0; shards6 ended rc=0 lines=6 last=| D6-s11-04 | nb_contradicted |  | 26 | by-hand | to_zero | 0 | moved | False | ; shards9 ended rc=0 lines=39 last=SHARD 3 done rc=0
 1798805130 DONE returned
+1798805144 DONE finished
