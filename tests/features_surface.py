@@ -14652,6 +14652,13 @@ R.check("#5066: a guard exactly at the margined floor leaves the margin named, a
         and _fr_cf.raised_by(np.zeros(2), np.ones(2), np.ones(2), None, np.array([0.5, 0.25])).tolist() == ["forecast_margin", "room_lift"],
         f"{_fr_held}")
 
+# The lift's share of the floor is what the floor would lose without it: whole, cut by a guard standing between, or none
+# under the ceiling.
+_fr_share = _fr_cf.solve_floor(np.full(3, 19.5), np.array([23.0, 23.0, 20.2]), np.full(3, 0.9), np.full(3, 0.4), np.array([-np.inf, 20.2, -np.inf]), 3)
+R.check("#5066: the room lift's share is the floor less the one without it, and none without a lift",
+        np.allclose(_fr_share[0], [20.4, 20.4, 19.7]) and np.allclose(_fr_share[1].room_lifts, [0.5, 0.2, 0.0])
+        and _fr_cf.solve_floor(np.full(1, 19.5), np.full(1, 23.0), np.full(1, 0.4), None, None, 1)[1].room_lifts is None, str(_fr_share))
+
 # The account on hand-made plans: the setting is published to a tenth, a tank's floor is nobody's raise, and the one group
 # of a house with one is stacked too, with or without a lift.
 _fr_one = _fr_cf.FloorRaise(np.full(2, 19.46), np.array(["mold_guard"] * 2), np.array([0.1, 0.2]))
