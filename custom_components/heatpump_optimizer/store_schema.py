@@ -306,6 +306,8 @@ _LEARNER_SENSORS = tuple(SENSOR_LEARNERS)
 #: The id of a sensor evidence was fitted on, "" where unset; null is an unreadable one, which voids nothing.
 _SENSOR_ID = Domain("text", null=True)
 
+_EMITTER_TOTAL = Domain("real", 0.0, whole=_EMITTERS)
+_PAIR_COUNT = Domain("int", 0, whole=_PAIR)
 DOMAINS: dict[str, dict[str, Domain | str]] = {
     "thermal_learning": {
         "buffer_cooling_rate": Domain("real", _POS, whole=_RATIO), "buffer_tank_volume_anchor": Domain("real", 0.0, whole=_RATIO, unread="re-derived from buffer_tank_volume on save; load resets cooling rate on size edit"),
@@ -401,9 +403,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "emitter_output/seed_position": _POSITION,
         "emitter_output/precision/#/#": Domain("real", whole=_EMITTERS),
         "emitter_output/rhs/#": Domain("real", whole=_EMITTERS),
-        "emitter_output/excess_sum": Domain("real", 0.0, whole=_EMITTERS),
-        "emitter_output/excess_weight": Domain("real", 0.0, whole=_EMITTERS),
-        "emitter_output/excess_max": Domain("real", 0.0, whole=_EMITTERS),
+        "emitter_output/excess_sum": _EMITTER_TOTAL,
+        "emitter_output/excess_weight": _EMITTER_TOTAL,
+        "emitter_output/excess_max": _EMITTER_TOTAL,
         **{f"emitter_output/{k}": Domain("choice", choices=(True, False), whole=_EMITTERS, unread="written True on save; _load_learner drops unconfirmed unmetered records" if k == "pump_off_confirmed" else "")
            for k in ("states_disagree", "seeded_from_evidence", "pump_off_confirmed")},
         "emitter_output/on_residuals/#": Domain("real", whole=_EMITTERS),
@@ -419,8 +421,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "price_model": {
         "model/shapes/#/#": Domain("real", 1 / _SHAPE, _SHAPE, whole=_ROW),
         "model/quarter_factors/#/#": Domain("real", 1 / _QUARTER, _QUARTER, whole=_ROW),
-        "model/days/#": Domain("int", 0, whole=_PAIR),
-        "model/quarter_days/#": Domain("int", 0, whole=_PAIR),
+        "model/days/#": _PAIR_COUNT,
+        "model/quarter_days/#": _PAIR_COUNT,
         "model/residual_var/#/#": Domain("real", 0.0, RESIDUAL_VAR_MAX, whole=_PAIR),
         # Sets of day keys: PriceShapeLearner.restore drops an unreadable day alone.
         **{f"{k}/#": _DAY._replace(order_free="_newest_days reads the days as a set, ranked by date")
