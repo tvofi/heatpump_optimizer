@@ -42,3 +42,4 @@
 1798834456 CKPT controls pass (230+162 plans); verdict rule measured; arms within reach running snapshot 0be5fd3deb2d
 1798834474 HB waits for done-run1
 1798834672 HB waits for done-find
+1798834842 HB waits for done-find2
