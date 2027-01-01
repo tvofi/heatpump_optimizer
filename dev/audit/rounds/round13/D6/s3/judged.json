@@ -15,14 +15,6 @@
 "physics.py",
 "mean |room - 21 C| over 10 cells by weight 5/10/20: [0.581, 0.437, 0.362]  [limits: at winter prices the room still swings about 2 K in a day at weight 20]"
 ],
-"1642": [
-"unverifiable",
-"\"insight feature\" names no set in the code, so the count cannot be taken"
-],
-"4164": [
-"unverifiable",
-"the only model map in the tree is the cloud dispatcher's (opus -> pro); local subagent routing is not in the tree"
-],
 "4148": [
 "unverifiable",
 "names files of the state directory on the orchestrator host; searched the tree: not there"
@@ -269,31 +261,7 @@
 "unverifiable",
 "searched twice: sources found give seasonal 2.3 to 3.5, no typical data-sheet COP range"
 ],
-"548": [
-"unverifiable",
-"searched: published tables give 0.25 to 0.49 for low-e triple glazing, which speaks against 0.6; \"modern\" is undefined, and unit 3819 of this file says 0.3"
-],
-"1326": [
-"unverifiable",
-"the direction holds (physics.py: floor 24.8, 20.2, 16.6 C for fRsi 0.65, 0.75, 0.85); searched: no Boverket page found that states 0.75"
-],
-"1853": [
-"unverifiable",
-"searched: no grid company with a 15-minute window found; the SvK review keeps hourly values"
-],
-"2292": [
-"unverifiable",
-"searched twice: no share of three-phase houses found"
-],
 "2150": [
-"unverifiable",
-"searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read"
-],
-"1211": [
-"unverifiable",
-"searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read"
-],
-"1690": [
 "unverifiable",
 "searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read"
 ],
@@ -308,22 +276,6 @@
 "848": [
 "unverifiable",
 "searched: nothing found on the GCHV register map; its package is on GitHub, which this dimension may not read"
-],
-"4131": [
-"unverifiable",
-"antigravity.google does not resolve from this box (network policy); searched: no page on hooks, schedule or subagent tools found"
-],
-"4160": [
-"unverifiable",
-"antigravity.google does not resolve from this box (network policy); searched: no page on hooks, schedule or subagent tools found"
-],
-"4161": [
-"unverifiable",
-"antigravity.google does not resolve from this box (network policy); searched: no page on hooks, schedule or subagent tools found"
-],
-"4162": [
-"unverifiable",
-"antigravity.google does not resolve from this box (network policy); searched: no page on hooks, schedule or subagent tools found"
 ],
 "4133": [
 "unverifiable",
@@ -381,15 +333,7 @@
 "web search 2027-01-01: docs.python.org asyncio-threading",
 "CPU-bound work in threads of one CPython process is limited by the global interpreter lock"
 ],
-"436": [
-"unverifiable",
-"an opinion or a superlative; no measurement defines it"
-],
 "1894": [
-"unverifiable",
-"an opinion or a superlative; no measurement defines it"
-],
-"2381": [
 "unverifiable",
 "an opinion or a superlative; no measurement defines it"
 ],
@@ -401,92 +345,188 @@
 "unverifiable",
 "a pointer to local guidance, not a rule in the tree"
 ],
-"634": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
-"671": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
-"674": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
-"675": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
-"1967": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
-"2143": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
 "3093": [
 "unverifiable",
 "how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
-"3174": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
-"3359": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
-"3509": [
-"unverifiable",
-"how a third-party device, integration or connection behaves; no device on this box and no source found that states it"
-],
-"1502": [
-"unverifiable",
-"the meaning of a probe the user places; nothing in the tree can observe the placement"
-],
-"3497": [
-"unverifiable",
-"the meaning of a probe the user places; nothing in the tree can observe the placement"
-],
-"3525": [
-"unverifiable",
-"the meaning of a probe the user places; nothing in the tree can observe the placement"
-],
-"1463": [
-"unverifiable",
-"searched: makers' pages give whole-store sizes (100 to 600 L), none the inner tank's range"
-],
-"1698": [
-"unverifiable",
-"the sentence itself calls it a forum estimate; no source is named"
-],
-"1819": [
-"unverifiable",
-"textbook heat transfer; the model has no heat exchanger to drive"
-],
-"1968": [
-"unverifiable",
-"an effect on learners over weeks; the limit is switched off in inputs.py:1282, the damage was not reproduced on this box"
-],
-"2387": [
-"unverifiable",
-"how people use a house; no data in the tree"
-],
-"2785": [
-"unverifiable",
-"the krona part agrees with SWEDEN_CATALOG (0.07 and 0.23 per kWh); no forint or yen tariff is in the tree or was looked up"
 ],
 "3265": [
 "unverifiable",
 "the krona part agrees with SWEDEN_CATALOG (0.07 and 0.23 per kWh); no forint or yen tariff is in the tree or was looked up"
 ],
+"436": [
+"true",
+"",
+"more_claims.py night; web search 2027-01-01",
+"19 C at night instead of 21 C saves 0 to 12.4 % of a day's cost in ten cells, none dearer; Cleveland Clinic 60-67 F, Psychology Today 15-19 C  [limits: nothing saved while the pump runs at full power all day; sleepers over 65 do better at 20-25 C]"
+],
+"548": [
+"true",
+"",
+"web search 2027-01-01",
+"g 0.6 (low-iron unit, markstephensarchitects.com), 0.635 and 0.64 (greenbuildingadvisor.com), 0.47 to 0.55 (wiki.cesba.eu)  [limits: the upper end; selective coatings give 0.25 to 0.37]"
+],
+"1463": [
+"true",
+"",
+"web search 2027-01-01",
+"makers' inner or separate hot-water volumes: OEG 154 L, Panasonic 185 and 230 L, Stiebel Eltron up to 180 L, Kermi 231 L"
+],
+"1502": [
+"true",
+"",
+"read custom_components/heatpump_optimizer/external_heat.py:484",
+"f = (T_outlet - T_hp) / (T_wood - T_hp): the code takes the reading as the mix of the two waters"
+],
+"1642": [
+"true",
+"",
+"more_claims.py insight",
+"const.py's T6 block is the insight set; of its switches only the autotune changes the planned start cost (0.0 to 0.5)  [limits: the page does not say which settings are insight features]"
+],
+"1698": [
+"true",
+"",
+"more_claims.py dwell",
+"the program's radiator response is 0.3 h, so 60 minutes is 3.3 of them  [limits: its floor response is 4 h, so 2 to 3 h is under one of a floor's]"
+],
+"1819": [
+"true",
+"",
+"more_claims.py exchanger",
+"steady slab-to-room difference grows 3.61, 7.22, 7.55 K at 1, 2, 3 kW"
+],
+"1853": [
+"true",
+"",
+"web search 2027-01-01",
+"the Flemish capacity tariff bills the highest quarter-hour of each month (stad.gent, VRT, Legrand)"
+],
+"1967": [
+"true",
+"",
+"more_claims.py dead_battery",
+"a reading 30 days old is taken as 21.0 with the limit off, refused as stale with it on"
+],
+"1968": [
+"true",
+"",
+"more_claims.py flatline",
+"indoor sensor dead after day 3: learned loss scale 1.064 to 1.346 in a day against 1.068 healthy, 1.089 with the limit on; the same value after a restart"
+],
+"2292": [
+"true",
+"",
+"web search 2027-01-01",
+"KTH thesis diva2:1716096: three-phase is \"a de facto standard in Sweden\", single-phase \"uncommon\"  [limits: no count of houses found]"
+],
+"2381": [
+"true",
+"",
+"web search 2027-01-01",
+"EN 14511 ratings are test-stand figures; docs.openenergymonitor.org: 5.2 kW delivered over defrosts against 6.6 kW on the sheet"
+],
+"2387": [
+"true",
+"",
+"web search 2027-01-01",
+"UK DEEP occupant report: hourly metabolic, lighting and appliance gain profiles by household; the configured gain is one constant"
+],
+"2785": [
+"true",
+"",
+"web search 2027-01-01",
+"krona 0.07 and 0.23 (SWEDEN_CATALOG); forint 27.1 (Emasz A1, 2027)  [limits: euro 0.092 (BDEW 2026 mean) is one tenth, yen 9.65 (TEPCO low-voltage mean) is ten, not tens]"
+],
 "3109": [
+"true",
+"",
+"more_claims.py cpu",
+"reference solve 28 ms alone, 99 ms beside twelve busy processes (provisional)  [limits: the memory card was not measured]"
+],
+"3497": [
+"true",
+"",
+"read custom_components/heatpump_optimizer/slab_seed.py:35",
+"SLAB_SEED_MAX_ABOVE_ROOM_K 12.0: the notice is raised only above it, warmer than any floor loop's own return"
+],
+"3525": [
+"true",
+"",
+"more_claims.py loop_warm",
+"slab the plan starts from with the loop reading 27 C: 27.1 C, with water 5 K warmer: 30.6 C"
+],
+"4160": [
+"true",
+"",
+"web search 2027-01-01",
+"discuss.ai.google.dev 208051 reports as a fault that a finished background run_command \"misses completion wakeup\"  [limits: agy_wake.sh's lines not seen in the product]"
+],
+"4161": [
+"true",
+"",
+"web search 2027-01-01",
+"antigravity.google/docs/commands/schedule: CronExpression takes a five-field cron expression  [limits: guard.sh is not in the tree]"
+],
+"4162": [
+"true",
+"",
+"web search 2027-01-01",
+"antigravity.google docs list define_subagent, invoke_subagent and send_message"
+],
+"1211": [
 "unverifiable",
-"a property of the user's own computer"
+"the 0.5 K hysteresis holds (alpha innotec manual: 0.5 to 6.0 K); the 600 s drop was found only on GitHub, which this dimension may not read"
 ],
 "3187": [
 "unverifiable",
-"needs a combi store at its limit over a cold spell to change into mild weather; the harness builders hold one fixed climate per run"
+"driven (combi_grid.py): the plan brings the water to 60 C in 24 of 24 installs at -22 C, cooling the rooms instead; whether a real store falls short needs a plant, and this box has none"
+],
+"1326": [
+"unverifiable",
+"the direction holds (physics.py); searched three times, boverket.se included: no Swedish text states 0.75 (UK guidance does), and boverket.se cannot be opened from this box"
+],
+"675": [
+"true",
+"",
+"web search 2027-01-01",
+"home-assistant.io, bluetti_modbus: \"If the device does not answer a poll, its entities become unavailable\"; intesis_modbus the same  [limits: holds for integrations that poll the device themselves]"
+],
+"3509": [
+"true",
+"",
+"web search 2027-01-01",
+"Midea M thermal t_DHWHP_MAX; Mitsubishi manual: a maximum hot-water time of 30 to 120 minutes"
+],
+"634": [
+"unverifiable",
+"searched again 2027-01-01: no published error of a local sensor against a forecast for the current hour; no weather record on this box to measure it"
+],
+"671": [
+"unverifiable",
+"searched again 2027-01-01: defrosts last about 5 to 15 minutes by contractors' pages; no source gives how often pumps are polled"
+],
+"674": [
+"unverifiable",
+"searched again 2027-01-01: the behaviour is described only on GitHub, which this dimension may not read; no such pump on this box"
+],
+"1690": [
+"unverifiable",
+"searched again 2027-01-01: the 5 K correction stands in the maker's manual; no source gives the SG-Ready boost of 1 to 2 steps"
+],
+"2143": [
+"unverifiable",
+"searched again 2027-01-01: no source ties the changeover to hot water to a protection trip; no pump on this box"
+],
+"3174": [
+"unverifiable",
+"searched again 2027-01-01: makers place the program among the hot-water settings; none states that it depends on the operating mode"
+],
+"3359": [
+"unverifiable",
+"searched again 2027-01-01: no maker's text on the mode after a power cut; no pump on this box"
+],
+"4131": [
+"unverifiable",
+"searched again 2027-01-01: the product's pages in the search results state neither the shell nor a missing CLAUDE_ENV_FILE; the pages cannot be opened from this box"
 ]
 }

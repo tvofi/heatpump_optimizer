@@ -2,7 +2,7 @@
  "dimension": "D6",
  "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
  "report_path": "dev/audit/rounds/round13/D6/s3/REPORT.md",
- "exposure": "Read: the known-open list in the seat brief. Public web pages were searched for market and vendor claims; two search results listed GitHub pages, none was opened there except a documentation file of the P1P2MQTT project fetched from raw.githubusercontent.com, which holds no record of this repository. The docs/ tree, this repository on GitHub and earlier reports were not read.",
+ "exposure": "Read: the known-open list in the seat brief. Public web pages were searched for market and vendor claims; two search results listed GitHub pages, none was opened there except a documentation file of the P1P2MQTT project fetched from raw.githubusercontent.com, which holds no record of this repository. The docs/ tree, this repository on GitHub and earlier reports were not read. Part 2: web searches only; the pages themselves could not be opened from this box. One search result quoted pull requests of this repository on GitHub (the Luxtronik search); none was opened and no row rests on them.",
  "coverage": [
   {
    "step": "D6.M1",
@@ -840,79 +840,45 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "LEDGER.tsv: 4177 rows, 2653 claims and 1524 no-claim rows (labels, questions, instructions, files with no text). Redispatched items not in this seat's 39 files, and the general \"unfinished\" notes, which mix files of several seats, are not_reached; their en.json and module parts are in the ledger."
+   "evidence": "LEDGER.tsv: 4177 rows, 2651 claims and 1526 no-claim rows (labels, questions, instructions, files with no text). Redispatched items not in this seat's 39 files, and the general \"unfinished\" notes, which mix files of several seats, are not_reached; their en.json and module parts are in the ledger."
   },
   {
    "step": "D6.M2",
    "enumerator": "python3 tools/audit/text_ledger.py units --dim D6 --seat D6-s3 --repo $REPO --ref 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
    "universe": 4177,
-   "examined": 4091,
+   "examined": 4130,
    "not_reached": [
-    "custom_components/heatpump_optimizer/translations/en.json#9c8a2f5e42 -- obstacle: an opinion or a superlative; no measurement defines it",
-    "custom_components/heatpump_optimizer/translations/en.json#4c36a1a2eb -- obstacle: searched twice: sources found give seasonal 2.3 to 3.5, no typical data-sheet COP range",
-    "custom_components/heatpump_optimizer/translations/en.json#5dd36cf9d3 -- obstacle: a judgement of fit (\"typical house\"): the tree holds the default values but no house to compare them with",
-    "custom_components/heatpump_optimizer/translations/en.json#4c36a1a2eb.1 -- obstacle: searched twice: sources found give seasonal 2.3 to 3.5, no typical data-sheet COP range",
-    "custom_components/heatpump_optimizer/translations/en.json#36f31092e8 -- obstacle: an opinion or a superlative; no measurement defines it",
-    "custom_components/heatpump_optimizer/translations/en.json#0e3ee0868e -- obstacle: searched: published tables give 0.25 to 0.49 for low-e triple glazing, which speaks against 0.6; \"modern\" is undefined, and unit 3819 of this file says 0.3",
     "custom_components/heatpump_optimizer/translations/en.json#0e48a8bfde -- obstacle: a pointer to local guidance, not a rule in the tree",
-    "custom_components/heatpump_optimizer/translations/en.json#ff9192028f -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
-    "custom_components/heatpump_optimizer/translations/en.json#e4307f3436 -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
-    "custom_components/heatpump_optimizer/translations/en.json#bec1e06873 -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
-    "custom_components/heatpump_optimizer/translations/en.json#705d073eea -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
-    "custom_components/heatpump_optimizer/translations/en.json#ff9192028f.1 -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
-    "custom_components/heatpump_optimizer/translations/en.json#e4307f3436.1 -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
-    "custom_components/heatpump_optimizer/translations/en.json#bec1e06873.1 -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
-    "custom_components/heatpump_optimizer/translations/en.json#705d073eea.1 -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
+    "custom_components/heatpump_optimizer/translations/en.json#ff9192028f -- obstacle: searched again 2027-01-01: no published error of a local sensor against a forecast for the current hour; no weather record on this box to measure it",
+    "custom_components/heatpump_optimizer/translations/en.json#e4307f3436 -- obstacle: searched again 2027-01-01: defrosts last about 5 to 15 minutes by contractors' pages; no source gives how often pumps are polled",
+    "custom_components/heatpump_optimizer/translations/en.json#bec1e06873 -- obstacle: searched again 2027-01-01: the behaviour is described only on GitHub, which this dimension may not read; no such pump on this box",
+    "custom_components/heatpump_optimizer/translations/en.json#ff9192028f.1 -- obstacle: searched again 2027-01-01: no published error of a local sensor against a forecast for the current hour; no weather record on this box to measure it",
+    "custom_components/heatpump_optimizer/translations/en.json#e4307f3436.1 -- obstacle: searched again 2027-01-01: defrosts last about 5 to 15 minutes by contractors' pages; no source gives how often pumps are polled",
+    "custom_components/heatpump_optimizer/translations/en.json#bec1e06873.1 -- obstacle: searched again 2027-01-01: the behaviour is described only on GitHub, which this dimension may not read; no such pump on this box",
     "custom_components/heatpump_optimizer/translations/en.json#2deca6724c -- obstacle: searched: nothing found on the GCHV register map; its package is on GitHub, which this dimension may not read",
     "custom_components/heatpump_optimizer/translations/en.json#f163589128 -- obstacle: searched: nothing found on the GCHV register map; its package is on GitHub, which this dimension may not read",
-    "custom_components/heatpump_optimizer/translations/en.json#ff9192028f.2 -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
+    "custom_components/heatpump_optimizer/translations/en.json#ff9192028f.2 -- obstacle: searched again 2027-01-01: no published error of a local sensor against a forecast for the current hour; no weather record on this box to measure it",
     "custom_components/heatpump_optimizer/translations/en.json#95370c5fa4 -- obstacle: searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read",
-    "custom_components/heatpump_optimizer/translations/en.json#75576a060c -- obstacle: searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read",
-    "custom_components/heatpump_optimizer/translations/en.json#9c8a2f5e42.1 -- obstacle: an opinion or a superlative; no measurement defines it",
-    "custom_components/heatpump_optimizer/translations/en.json#945a604978 -- obstacle: the direction holds (physics.py: floor 24.8, 20.2, 16.6 C for fRsi 0.65, 0.75, 0.85); searched: no Boverket page found that states 0.75",
+    "custom_components/heatpump_optimizer/translations/en.json#75576a060c -- obstacle: the 0.5 K hysteresis holds (alpha innotec manual: 0.5 to 6.0 K); the 600 s drop was found only on GitHub, which this dimension may not read",
+    "custom_components/heatpump_optimizer/translations/en.json#945a604978 -- obstacle: the direction holds (physics.py); searched three times, boverket.se included: no Swedish text states 0.75 (UK guidance does), and boverket.se cannot be opened from this box",
     "custom_components/heatpump_optimizer/translations/en.json#0e48a8bfde.1 -- obstacle: a pointer to local guidance, not a rule in the tree",
-    "custom_components/heatpump_optimizer/translations/en.json#ee97120add -- obstacle: searched: makers' pages give whole-store sizes (100 to 600 L), none the inner tank's range",
-    "custom_components/heatpump_optimizer/translations/en.json#dbbb7057b5 -- obstacle: the meaning of a probe the user places; nothing in the tree can observe the placement",
-    "custom_components/heatpump_optimizer/translations/en.json#36f31092e8.1 -- obstacle: an opinion or a superlative; no measurement defines it",
-    "custom_components/heatpump_optimizer/translations/en.json#a027172130 -- obstacle: \"insight feature\" names no set in the code, so the count cannot be taken",
-    "custom_components/heatpump_optimizer/translations/en.json#e4065bf364 -- obstacle: searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read",
-    "custom_components/heatpump_optimizer/translations/en.json#e4065bf364.1 -- obstacle: searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read",
-    "custom_components/heatpump_optimizer/translations/en.json#81f7108bc8 -- obstacle: the sentence itself calls it a forum estimate; no source is named",
-    "custom_components/heatpump_optimizer/translations/en.json#0e3ee0868e.1 -- obstacle: searched: published tables give 0.25 to 0.49 for low-e triple glazing, which speaks against 0.6; \"modern\" is undefined, and unit 3819 of this file says 0.3",
-    "custom_components/heatpump_optimizer/translations/en.json#4c36a1a2eb.2 -- obstacle: searched twice: sources found give seasonal 2.3 to 3.5, no typical data-sheet COP range",
-    "custom_components/heatpump_optimizer/translations/en.json#56db7421b8 -- obstacle: textbook heat transfer; the model has no heat exchanger to drive",
-    "custom_components/heatpump_optimizer/translations/en.json#5c4fea7997 -- obstacle: searched: no grid company with a 15-minute window found; the SvK review keeps hourly values",
+    "custom_components/heatpump_optimizer/translations/en.json#e4065bf364 -- obstacle: searched again 2027-01-01: the 5 K correction stands in the maker's manual; no source gives the SG-Ready boost of 1 to 2 steps",
+    "custom_components/heatpump_optimizer/translations/en.json#e4065bf364.1 -- obstacle: searched again 2027-01-01: the 5 K correction stands in the maker's manual; no source gives the SG-Ready boost of 1 to 2 steps",
     "custom_components/heatpump_optimizer/translations/en.json#50c7af2051 -- obstacle: an opinion or a superlative; no measurement defines it",
-    "custom_components/heatpump_optimizer/translations/en.json#192d9ba49f -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
-    "custom_components/heatpump_optimizer/translations/en.json#eb7f926dda -- obstacle: an effect on learners over weeks; the limit is switched off in inputs.py:1282, the damage was not reproduced on this box",
-    "custom_components/heatpump_optimizer/translations/en.json#f1281b2c6e -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
+    "custom_components/heatpump_optimizer/translations/en.json#f1281b2c6e -- obstacle: searched again 2027-01-01: no source ties the changeover to hot water to a protection trip; no pump on this box",
     "custom_components/heatpump_optimizer/translations/en.json#bd7b5cdf41 -- obstacle: searched twice: the register map and limits are in the ha-luxtronik-shi repository on GitHub, which this dimension may not read",
-    "custom_components/heatpump_optimizer/translations/en.json#e4307f3436.2 -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
-    "custom_components/heatpump_optimizer/translations/en.json#bec1e06873.2 -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
-    "custom_components/heatpump_optimizer/translations/en.json#705d073eea.2 -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
-    "custom_components/heatpump_optimizer/translations/en.json#e147d3bcc2 -- obstacle: searched twice: no share of three-phase houses found",
-    "custom_components/heatpump_optimizer/translations/en.json#eeeafb58d9 -- obstacle: an opinion or a superlative; no measurement defines it",
-    "custom_components/heatpump_optimizer/translations/en.json#06ff52357a -- obstacle: how people use a house; no data in the tree",
+    "custom_components/heatpump_optimizer/translations/en.json#e4307f3436.2 -- obstacle: searched again 2027-01-01: defrosts last about 5 to 15 minutes by contractors' pages; no source gives how often pumps are polled",
+    "custom_components/heatpump_optimizer/translations/en.json#bec1e06873.2 -- obstacle: searched again 2027-01-01: the behaviour is described only on GitHub, which this dimension may not read; no such pump on this box",
     "custom_components/heatpump_optimizer/translations/en.json#2deca6724c.1 -- obstacle: searched: nothing found on the GCHV register map; its package is on GitHub, which this dimension may not read",
     "custom_components/heatpump_optimizer/translations/en.json#f163589128.1 -- obstacle: searched: nothing found on the GCHV register map; its package is on GitHub, which this dimension may not read",
-    "custom_components/heatpump_optimizer/translations/en.json#36f31092e8.2 -- obstacle: an opinion or a superlative; no measurement defines it",
-    "custom_components/heatpump_optimizer/translations/en.json#a027172130.1 -- obstacle: \"insight feature\" names no set in the code, so the count cannot be taken",
-    "custom_components/heatpump_optimizer/translations/en.json#0e3ee0868e.2 -- obstacle: searched: published tables give 0.25 to 0.49 for low-e triple glazing, which speaks against 0.6; \"modern\" is undefined, and unit 3819 of this file says 0.3",
-    "custom_components/heatpump_optimizer/translations/en.json#eeeafb58d9.1 -- obstacle: an opinion or a superlative; no measurement defines it",
-    "custom_components/heatpump_optimizer/translations/en.json#06ff52357a.1 -- obstacle: how people use a house; no data in the tree",
-    "custom_components/heatpump_optimizer/translations/en.json#17786a6008 -- obstacle: the krona part agrees with SWEDEN_CATALOG (0.07 and 0.23 per kWh); no forint or yen tariff is in the tree or was looked up",
     "custom_components/heatpump_optimizer/translations/en.json#becd34d60f -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
-    "custom_components/heatpump_optimizer/translations/en.json#42f30213c0 -- obstacle: a property of the user's own computer",
-    "custom_components/heatpump_optimizer/translations/en.json#b147736704 -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
-    "custom_components/heatpump_optimizer/translations/en.json#4e76be7856 -- obstacle: needs a combi store at its limit over a cold spell to change into mild weather; the harness builders hold one fixed climate per run",
-    "custom_components/heatpump_optimizer/translations/en.json#4e76be7856.1 -- obstacle: needs a combi store at its limit over a cold spell to change into mild weather; the harness builders hold one fixed climate per run",
+    "custom_components/heatpump_optimizer/translations/en.json#b147736704 -- obstacle: searched again 2027-01-01: makers place the program among the hot-water settings; none states that it depends on the operating mode",
+    "custom_components/heatpump_optimizer/translations/en.json#4e76be7856 -- obstacle: driven (combi_grid.py): the plan brings the water to 60 C in 24 of 24 installs at -22 C, cooling the rooms instead; whether a real store falls short needs a plant, and this box has none",
+    "custom_components/heatpump_optimizer/translations/en.json#4e76be7856.1 -- obstacle: driven (combi_grid.py): the plan brings the water to 60 C in 24 of 24 installs at -22 C, cooling the rooms instead; whether a real store falls short needs a plant, and this box has none",
     "custom_components/heatpump_optimizer/translations/en.json#5a94902229 -- obstacle: the krona part agrees with SWEDEN_CATALOG (0.07 and 0.23 per kWh); no forint or yen tariff is in the tree or was looked up",
-    "custom_components/heatpump_optimizer/translations/en.json#b66cba45f2 -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
-    "custom_components/heatpump_optimizer/translations/en.json#b66cba45f2.1 -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
-    "custom_components/heatpump_optimizer/translations/en.json#94b80bd635 -- obstacle: the meaning of a probe the user places; nothing in the tree can observe the placement",
-    "custom_components/heatpump_optimizer/translations/en.json#16a134abe2 -- obstacle: how a third-party device, integration or connection behaves; no device on this box and no source found that states it",
-    "custom_components/heatpump_optimizer/translations/en.json#a1accaf937 -- obstacle: the meaning of a probe the user places; nothing in the tree can observe the placement",
-    "tools/policy/platform_antigravity.md#987bfe9b3f -- obstacle: antigravity.google does not resolve from this box (network policy); searched: no page on hooks, schedule or subagent tools found",
+    "custom_components/heatpump_optimizer/translations/en.json#b66cba45f2 -- obstacle: searched again 2027-01-01: no maker's text on the mode after a power cut; no pump on this box",
+    "custom_components/heatpump_optimizer/translations/en.json#b66cba45f2.1 -- obstacle: searched again 2027-01-01: no maker's text on the mode after a power cut; no pump on this box",
+    "tools/policy/platform_antigravity.md#987bfe9b3f -- obstacle: searched again 2027-01-01: the product's pages in the search results state neither the shell nor a missing CLAUDE_ENV_FILE; the pages cannot be opened from this box",
     "tools/policy/platform_antigravity.md#2dd44df055 -- obstacle: names $HPO_PLUGIN_ROOT and a Python version the script does not set; the plugin install is not in the tree",
     "tools/policy/platform_antigravity.md#72f9efb15b -- obstacle: names files of the state directory on the orchestrator host; searched the tree: not there",
     "tools/policy/platform_antigravity.md#ca4bafbcf2 -- obstacle: the plugin's hooks.json is not in the tree; no file in tools/ names hpo-main-checkout-guard.sh",
@@ -924,11 +890,6 @@
     "tools/policy/platform_antigravity.md#7c4cb6acaa -- obstacle: the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there",
     "tools/policy/platform_antigravity.md#81ff9e39ae -- obstacle: the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there",
     "tools/policy/platform_antigravity.md#1a897e83cf -- obstacle: the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there",
-    "tools/policy/platform_antigravity.md#854a45fcb5 -- obstacle: antigravity.google does not resolve from this box (network policy); searched: no page on hooks, schedule or subagent tools found",
-    "tools/policy/platform_antigravity.md#6af4c06d51 -- obstacle: antigravity.google does not resolve from this box (network policy); searched: no page on hooks, schedule or subagent tools found",
-    "tools/policy/platform_antigravity.md#e57dfac61d -- obstacle: antigravity.google does not resolve from this box (network policy); searched: no page on hooks, schedule or subagent tools found",
-    "tools/policy/platform_antigravity.md#b62a3f0723 -- obstacle: the only model map in the tree is the cloud dispatcher's (opus -> pro); local subagent routing is not in the tree",
-    "tools/policy/platform_antigravity.md#1cd2f3b63f -- obstacle: no code caps concurrent local subagents at 5",
     "tools/policy/platform_antigravity.md#5e7116f457 -- obstacle: the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there",
     "tools/policy/platform_antigravity.md#c8f1808e99 -- obstacle: the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there",
     "tools/policy/platform_antigravity.md#2ffb890ed1 -- obstacle: the script is in tools/audit/seat with the flags named, but the path given is {plugin_root}/scripts and nothing in the tree installs there",
@@ -3749,7 +3710,7 @@
      "state": "not_reached"
     }
    ],
-   "evidence": "ui_claims.py (32 false sentences, 43 rows), physics.py (model and solver), capability_grid.py (432 installs), build_ledger.py (deciding line re-read for every other claim). Met in these cells: known open D6-s6-05 and D6-s6-11 (narrative.py). not_reached is the 86 claim rows still undecided, the obstacle in LEDGER.tsv."
+   "evidence": "ui_claims.py (32 false sentences, 43 rows), physics.py (model and solver), capability_grid.py (432 installs), build_ledger.py (deciding line re-read for every other claim). Met in these cells: known open D6-s6-05 and D6-s6-11 (narrative.py). not_reached is the 47 claim rows still undecided, the obstacle in LEDGER.tsv. Part 2 took up the 86 rows part 1 left: more_claims.py (4 false sentences, 8 rows), combi_grid.py and web searches decided 37, two are instructions and now no-claim rows."
   },
   {
    "step": "D6.M3",
@@ -3769,11 +3730,11 @@
  "unfinished": [
   {
    "step": "D6.M2",
-   "what": "86 claim rows stay undecided: behaviour of third-party devices, opinions, sensor placement, sources on GitHub (barred to this dimension) or antigravity.google (does not resolve here), and the orchestrator host's state directory and plugin install. LEDGER.tsv names the obstacle for each."
+   "what": "47 claim rows stay undecided: behaviour of third-party devices, opinions, sensor placement, sources on GitHub (barred to this dimension) or antigravity.google (cannot be opened here), and the orchestrator host's state directory and plugin install. LEDGER.tsv names the obstacle for each."
   },
   {
    "step": "D6.M2",
-   "what": "Of the 2524 true rows most rest on the deciding line of code, located by read-only helper agents and read by the seat beside the sentence; they were not each driven. Where a sentence leaves out a condition but states nothing false, the row says so under [limits: ...]."
+   "what": "Of the 2553 true rows most rest on the deciding line of code, located by read-only helper agents and read by the seat beside the sentence; they were not each driven. Where a sentence leaves out a condition but states nothing false, the row says so under [limits: ...]."
   },
   {
    "step": "D6.M2",
@@ -3968,6 +3929,49 @@
    ],
    "stop_rule_class": "hygiene",
    "class_guess": "I5"
+  },
+  {
+   "id": "D6-s3-05",
+   "scope": "D6-s3",
+   "step": "D6.M2",
+   "title": "en.json: four pieces of settings advice disagree with the program or with the makers' sheets",
+   "severity": "low",
+   "claim": "Four distinct sentences of en.json (8 ledger rows with repeats) give advice that the model contradicts: the defaults suit a well-insulated house, an air-to-water COP of 3 to 4 is typical, 0.3 is typical for triple glazing, and comfort weight is the most effective setting.",
+   "mechanism": "Advice written beside a field and never compared with the building table, the COP reference point, the other text for the same parameter, or a sweep of the settings. The COP and glazing sentences also rest on figures quoted in web search results. Resembles D6-s3-01, which holds sentences about what the code does.",
+   "evidence": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/more_claims.py",
+    "harness_path": "dev/audit/rounds/round13/D6/s3/more_claims.py",
+    "value": 4,
+    "unit": "sentences",
+    "baseline_sha": "9b111749abb52c7e075c7b6c1f5afe1ebb2d0894",
+    "machine": "cloud box B3, 4 cores, Linux",
+    "cpu_or_wall": "count",
+    "contention_note": "count, contention-immune",
+    "tolerance": "exact",
+    "load1": 2.24,
+    "thread_factor": 1.27
+   },
+   "instrumented_symbol": "custom_components.heatpump_optimizer.presets:derive (and the symbol named on each FALSE line)",
+   "perturbation": {
+    "change": "In memory (--perturb): the default heat loss becomes the building table's figure for a house built after 2005, and the COP reference point moves to -7 C",
+    "expected_direction": "down",
+    "observed_value": 2
+   },
+   "metric_definition": "distinct sentences of en.json whose advice differs from what the named production symbol delivers, for COP together with nine makers' A7/W35 figures",
+   "phenomenon_property": "A user-visible or reader-facing sentence states a fact that the code deciding it does not deliver",
+   "seam_rule": "grep -P '\\tfalse\\t' dev/audit/rounds/round13/D6/s3/LEDGER.tsv | grep 'more_claims.py'",
+   "reproduction_steps": [
+    "\"Default values work for a typical well-insulated Scandinavian house with slab floor heatin\" -- [presets:derive] default 0.150 kW/K on the default 140 m2; the building table gives {'pre_1960': 0.217, '1960_1980': 0.161, '1980_2005': 0.112, 'post_2005': 0.077, 'low_energy': 0.049}; leakier than ['1980_2005', 'post_2005']",
+    "\"Check the data sheet; 3 to 4 is typical for air-to-water, 4 to 5 for ground source.\" -- [thermal_model:ThermalModel._cop_law] the setting is the COP at 7 C air / 35 C water (model returns it there: True); 9 of 9 makers' A7/W35 figures lie outside 3 to 4: 4.48 to 5.72",
+    "\"Typical values: 0.3 (triple low-e) to 0.8 (single clear).\" -- [thermal_model:ThermalModel.compute_solar_gain] the settings page calls 0.6 typical of the same glazing; gain at 500 W/m2 2.10 kW against 1.05 kW",
+    "\"The counterweight to the setting above, and the most effective knob you have.\" -- [optimizer:HeatPumpOptimizer.optimize] swept over its offered range, this setting moves the day's cost most in 1 of 10 price and weather cells and the mean room most in 0; median spread (cost, K): {'comfort_weight': (9.4, 1.13), 'price_weight': (14.2, 1.26), 'comfort_temp_day+night': (6.0, 1.58)}"
+   ],
+   "proposed_fix_scope": "Lower the default heat loss or describe the house it fits; say that the COP field means air at 7 C and water at 35 C and give the range for it; give one glazing range in both texts; drop \"the most effective knob you have\". Same in strings.json and the translations.",
+   "files": [
+    "custom_components/heatpump_optimizer/translations/en.json"
+   ],
+   "stop_rule_class": "hygiene",
+   "class_guess": "I5"
   }
  ],
  "non_findings": [
@@ -3982,9 +3986,9 @@
    "value": "0 violations each; the seventh is the heat_meter_sees_dhw sentence of D6-s3-01"
   },
   {
-   "claim": "2524 claim rows agree with their deciding line, experiment or source",
-   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/build_ledger.py dev/audit/rounds/round13/D6/s3/ui_claims.log",
-   "value": "rows_true=2524 anchor_missing=0; control with the quotes shuffled among rows (--control): 2344 missing"
+   "claim": "2553 claim rows agree with their deciding line, experiment or source",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/build_ledger.py dev/audit/rounds/round13/D6/s3/ui_claims.log dev/audit/rounds/round13/D6/s3/more_claims.log",
+   "value": "rows_true=2553 anchor_missing=0; control with the quotes shuffled among rows (--control): 2344 missing"
   },
   {
    "claim": "Disproved lead: the learned internal-gains ceiling exceeds 3 times the configured value below 0.05 kW",
@@ -4010,6 +4014,26 @@
    "claim": "known open D6-s6-11 still reproduces",
    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/known_open.py",
    "value": "1"
+  },
+  {
+   "claim": "With the staleness limit off a dead indoor sensor corrupts the learned heat loss, and a restart keeps it, as en.json says",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/more_claims.py flatline",
+   "value": "scale 1.064 to 1.346 in one day, healthy 1.068, limit on 1.089; equal after a restart"
+  },
+  {
+   "claim": "A lower night temperature saves money, as en.json says",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/more_claims.py night",
+   "value": "0.0 to 12.4 % over ten price and weather cells; 0.0 in the three where the pump runs at full power"
+  },
+  {
+   "claim": "Six more sentences hold when driven or timed (stale reading, exchanger, response time, insight switch, loop seed, busy computer)",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/more_claims.py dead_battery exchanger dwell insight loop_warm cpu",
+   "value": "6 of 6 hold; the busy-computer wall is provisional"
+  },
+  {
+   "claim": "Not reproduced, not disproved: hard cold keeps a combi store's due cycle from completing",
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s3/combi_grid.py",
+   "value": "0 of 24 installs in the plan; the harness has no real plant behind the plan, so the two rows stay undecided"
   }
  ],
  "harnesses": [
@@ -4017,7 +4041,9 @@
   "dev/audit/rounds/round13/D6/s3/physics.py",
   "dev/audit/rounds/round13/D6/s3/capability_grid.py",
   "dev/audit/rounds/round13/D6/s3/build_ledger.py",
-  "dev/audit/rounds/round13/D6/s3/known_open.py"
+  "dev/audit/rounds/round13/D6/s3/known_open.py",
+  "dev/audit/rounds/round13/D6/s3/more_claims.py",
+  "dev/audit/rounds/round13/D6/s3/combi_grid.py"
  ],
  "leads": [
   {
@@ -4025,6 +4051,12 @@
    "file": "custom_components/heatpump_optimizer/strings.json",
    "symbol": "the sentences of D6-s3-01",
    "what": "strings.json carries every en.json sentence of D6-s3-01 verbatim"
+  },
+  {
+   "owner_seat": "D6-s2",
+   "file": "custom_components/heatpump_optimizer/strings.json",
+   "symbol": "the sentences of D6-s3-05",
+   "what": "strings.json is the source text of the four en.json sentences of D6-s3-05"
   }
  ]
 }
