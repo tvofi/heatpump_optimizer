@@ -657,10 +657,9 @@ class ThermalLearning:
         )
         sample = emitter_learning.build_cycle_sample(params, state, cfg, reader, meter, watch=watch, separable=zone_learning.separable_zones(self, params), flags=flags)
         closed = self.emitter_learner.observe(params, sample)
-        if self.emitter_learner.count > 0 or any(self.emitter_learner.zone_counts) or self.emitter_learner.seeded_from_evidence:
-            strengths = self.emitter_learner.strengths(params)
-            if strengths != params.emitter_output or params.emitter_evidence != 0.0:
-                self._ports.publish(emitter_output=strengths, emitter_evidence=0.0)
+        strengths, evidence = self.emitter_learner.in_use(params)
+        if strengths and (strengths, evidence) != (params.emitter_output, params.emitter_evidence):
+            self._ports.publish(emitter_output=strengths, emitter_evidence=evidence)
         if closed:
             await self.async_save()
 
@@ -800,10 +799,8 @@ class ThermalLearning:
             self.flow_bias = FlowCurveBias.from_dict(raw_flow)
         params = self._ports.params()
         self.emitter_learner.load(stored.get("emitter_output"), params, stored.get("emitter_evidence"), metered=(install := probe_install(self._ports.config())).measured_power or install.measured_heat)
-        if self.emitter_learner.count > 0 or any(self.emitter_learner.zone_counts) or self.emitter_learner.seeded_from_evidence:
-            self._ports.publish(emitter_output=self.emitter_learner.strengths(params), emitter_evidence=0.0)
-        else:
-            self._ports.publish(emitter_output=())
+        strengths, evidence = self.emitter_learner.in_use(params)
+        self._ports.publish(emitter_output=strengths, emitter_evidence=evidence)
 
     @_refuses_non_finite
     def _apply_cop_scale(self, scale: float) -> None:
@@ -1592,7 +1589,7 @@ class ThermalLearning:
         """Hold ``split`` and publish its ratio; a non-finite one leaves the split as it was."""
         if math.isfinite(split.ratio):
             self.splits[zone_id] = split._replace(ratio=zone_learning.clipped(split.ratio))
-            self._ports.publish(**zone_learning.published(self._ports.params(), self.splits))
+            self._ports.publish(**zone_learning.in_use(self._ports.params(), self.splits))
 
     def _reanchor(self, stored: Mapping[str, Any]) -> bool:
         """Re-express the learned scale and ratios against the UA now configured, by ``zone_learning.reanchored``'s law.
