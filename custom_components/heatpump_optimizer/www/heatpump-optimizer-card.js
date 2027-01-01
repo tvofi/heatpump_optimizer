@@ -6801,7 +6801,7 @@ const CHAR_WIDTH_EM = 0.55;
 // Label intervals that divide 24, so labels fall on the same clock times every
 // day instead of drifting across midnight.
 const TIME_LABEL_STEPS = [1, 2, 3, 4, 6, 8, 12, 24];
-// Both grids, over `--secondary-text-color`. Composites to 1.47:1 on HA's
+// Both grids, in `--hpo-ink-2`. Composites to 1.47:1 on HA's
 // light card and 1.70:1 on its dark one -- above the plot frame's own
 // 1.315:1, so the grid is resolvable, and far below WCAG 1.4.11's 3:1, which
 // a gridline deliberately does not get: the values are carried by the axis
@@ -12916,9 +12916,8 @@ function renderChart(frame, opts) {
   // would have traded a light-theme failure for a dark-theme one. No fixed
   // colour can clear 4.5:1 against both #ffffff and #1c1c1c -- the two
   // constraints have no overlap -- so the label needs a theme token rather
-  // than a constant (it reads `--hpo-ink`, and `--primary-text-color` is Home Assistant's
-  // guarantees reads on the card in every theme (16.10:1 light, 13.03:1
-  // dark). The dash is what keeps it reading as chrome rather than data,
+  // than a constant: the line and its label read `--hpo-ink`, from the switch that
+  // picks the panel under them (16.10:1 light, 13.03:1 dark). The dash is what keeps it reading as chrome rather than data,
   // and neutral also stops it colliding with the blue `space_slots` series.
   // D4-s1-05 / P9-rca3: these top-strip annotations (the "now" label, the
   // measured-now reading, and the estimated-prices label below) used to
@@ -12982,7 +12981,7 @@ function renderChart(frame, opts) {
         )}" height="${p.bottom - p.top}" fill="var(--hpo-ink-2, #727272)" fill-opacity="0.16"/>`
     );
     // Where the published prices stop. This is the part a reader has to be
-    // able to SEE -- full-strength `--secondary-text-color` is 4.81:1 light
+    // able to SEE -- full-strength `--hpo-ink-2` is 4.81:1 light
     // and 6.13:1 dark -- so it, not the wash, is the graphical object that
     // answers 1.4.11. Solid, because the "now" marker three lines above is
     // the chart's other full-height vertical and is dashed; two dashed
@@ -13001,11 +13000,8 @@ function renderChart(frame, opts) {
     // row (P9-rca3): the claim that it "lives at a different x .. whenever
     // both happen to be visible together" was false -- the RCA grid found
     // it sharing ink with the "now" label at a second x, both anchored to
-    // the same row. `--secondary-text-color`'s literal FALLBACK (#888) also
-    // measures 3.54:1 (#888 on white), under the 4.5:1 this text needs; the "now"
-    // label's own token, `--primary-text-color`, is what HA guarantees reads
-    // on the card in every theme (16.10:1 light, 13.03:1 dark -- see the
-    // "now" marker's own note above), so this label uses it too.
+    // the same row. In `--hpo-ink`, like the "now" label: 16.10:1 on the
+    // light panel, 13.03:1 on the dark one.
     parts.push(
       `<text class="estimated-label" x="${ex + 4}" y="${top + labelRow * 2}" font-size="${font}" fill="var(--hpo-ink, #212121)">${esc(
           L("plan.estimated_prices")
@@ -17209,9 +17205,9 @@ class ManualPlan {
  * contrast from whatever happened to be behind it -- 1.01:1 where the wood
  * lane's own brown ran under the word "Wood", against AA's 4.5:1. No text
  * colour fixes that: the backdrop has to change. The plate is a rounded
- * rect of the card's own background, so the pixels under the glyphs are the
- * ones `--secondary-text-color` was measured against (4.8:1 on HA's light
- * card, 6.1:1 on its dark one), and it is `pointer-events="none"` so the
+ * rect of the plot's own ground, so the pixels under the glyphs are the
+ * ones `--hpo-ink-2` was measured against (4.8:1 on the light ground,
+ * 6.1:1 on the dark one), and it is `pointer-events="none"` so the
  * label's strip stays a drag surface. Width is the card's own per-em
  * estimate with margin, because the label is laid out before any glyph
  * exists to measure; height is the full ascent-plus-descent of the font
