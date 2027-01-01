@@ -1,7 +1,7 @@
 {
   "id": "r13-find-D0-s3-neon-resume",
   "state": "failed",
-  "worker": "cloud-5",
-  "updated_at": "2027-01-01T01:53:34Z",
-  "note": "fa48a4c15f9c3b6322b42b48cbd665a682aabe73 blocked: pinned head is the prior orphan report commit (no repo source or policy corpus); needs a full baseline SHA and cell list. Nothing pushed."
+  "worker": "cloud-6",
+  "updated_at": "2027-01-01T01:54:05Z",
+  "note": "fa48a4c15f9c3b6322b42b48cbd665a682aabe73 - nothing pushed: C14-C18 are not enumerable cells (text labels only); remaining work is long-run grids (M8 2361 cells, polish-none re-runs, M6 rolling MPC); needs re-dispatch as long-run seat or close as carried forward"
 }
