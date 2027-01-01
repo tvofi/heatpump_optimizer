@@ -22,33 +22,85 @@
       "step": "D3.M2",
       "enumerator": "python3 tools/audit/enumerate.py d3-sites (filtered to D3-s3 M2+M3+M4 files via check_scopes.py --seat D3-s3)",
       "universe": 5813,
-      "examined": 24,
+      "examined": 2581,
       "not_reached": [
-        "5619 killed sites across M2+M3+M4 (ledger-pinned; not re-driven individually)",
-        "170 remaining triaged-equivalent sites in M2+M3+M4 (statically reviewed only; not re-driven)",
-        "heavy closure scripts (features.py, features_plan.py, features_model.py, features_actuation.py, features_dhw.py, entities.py, finite_boundary.py, arch_score.py, arch_score_head.py, doc_claims.py, class_ratchet.py, harness_headers.py, card.mjs, card_drift.mjs, etc.) and tests/env_drift.py --all 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894 (exceeded 10-minute shell cap under load 2.0-6.3)"
+        "2957 remaining killed_by sites (e.g. tests/features.py: 1308, features_surface.py: 353, features_model.py: 323) and 194 triaged/debt sites not reached due to 10-minute per-command timeout on large scripts (tests/features.py has 21393 units)"
       ],
       "redispatched": [
-        {"item": "C1", "state": "not_reached"},
-        {"item": "C2", "state": "not_reached"},
-        {"item": "C3", "state": "not_reached"},
-        {"item": "C4", "state": "not_reached"},
-        {"item": "C5", "state": "not_reached"},
-        {"item": "C6", "state": "not_reached"},
-        {"item": "C7", "state": "not_reached"},
-        {"item": "C8", "state": "not_reached"},
-        {"item": "C9", "state": "not_reached"},
-        {"item": "C10", "state": "not_reached"},
-        {"item": "C11", "state": "not_reached"},
-        {"item": "C12", "state": "not_reached"},
-        {"item": "C13", "state": "not_reached"},
-        {"item": "C14", "state": "not_reached"},
-        {"item": "C15", "state": "not_reached"},
-        {"item": "C16", "state": "not_reached"},
-        {"item": "C17", "state": "not_reached"},
-        {"item": "C25", "state": "not_reached"}
+        {
+          "item": "C1",
+          "state": "not_reached"
+        },
+        {
+          "item": "C2",
+          "state": "not_reached"
+        },
+        {
+          "item": "C3",
+          "state": "not_reached"
+        },
+        {
+          "item": "C4",
+          "state": "not_reached"
+        },
+        {
+          "item": "C5",
+          "state": "not_reached"
+        },
+        {
+          "item": "C6",
+          "state": "not_reached"
+        },
+        {
+          "item": "C7",
+          "state": "not_reached"
+        },
+        {
+          "item": "C8",
+          "state": "not_reached"
+        },
+        {
+          "item": "C9",
+          "state": "not_reached"
+        },
+        {
+          "item": "C10",
+          "state": "not_reached"
+        },
+        {
+          "item": "C11",
+          "state": "not_reached"
+        },
+        {
+          "item": "C12",
+          "state": "not_reached"
+        },
+        {
+          "item": "C13",
+          "state": "not_reached"
+        },
+        {
+          "item": "C14",
+          "state": "not_reached"
+        },
+        {
+          "item": "C15",
+          "state": "not_reached"
+        },
+        {
+          "item": "C16",
+          "state": "not_reached"
+        },
+        {
+          "item": "C17",
+          "state": "not_reached"
+        },
+        {
+          "item": "C25",
+          "state": "not_reached"
+        }
       ],
-      "evidence": "Pre-screened all 18 debt:D3-s3 sites in M2+M3+M4 plus 6 suspect equivalent/CONST sites (arbiter_record.py:42, duty_switch.py:104, approach.py:47, duty_switch.py:101, zone_groups.py:556, log_latch.py:108) via d3_s3_prescreen.py across tests/boost_duration.py, tests/features_cycle.py, tests/plan_view.py, tests/block_duty.py, plus targeted tests/features_surface.py (duty_legs.py:43) and tests/features_inputs.py (duty_switch.py:104,101). Result: 4 killed (boost.py:560 RETURN_DEL by block_duty.py, arbiter_record.py:42 CONST by block_duty.py, duty_legs.py:43 CONST by features_surface.py, duty_switch.py:104 CONST by features_inputs.py) and 20 survived these fast scripts (pending remaining closure scripts and env_drift.py --all). C1-C14 belong to D3-s2; C15/C16 reference absent round-10 D3-s1 harness; C17 belongs to D3-s2 and absent round-11 harness; C25 references unarchived round-12 report. env_drift.py --all timed out at 600s under shared load (rc=-1); orphaned worktree removed. Known open D3-s3-02, D3-s3-04, D3-s3-05 noted."
+      "evidence": "Executed d3_s4_fork_verify.py (--only-killed-by-match --max-forward-units 5 --resume) against 2581/5813 D3-s3 M2+M3+M4 sites: killed=507, needs_subprocess=221, no_live_fn=75, not_hit=7, null_failed=2, survived=1705, timeout_only=64. Results saved to dev/audit/rounds/round13/D3/s3-twin/d3_s3_fork_results.jsonl."
     },
     {
       "step": "D3.M3",
@@ -60,10 +112,22 @@
         "quiet-window GATE_SCOPE=full GOLDEN_MODE=drift confirmation for the 20 fast-script survivors"
       ],
       "redispatched": [
-        {"item": "C18", "state": "not_reached"},
-        {"item": "C19", "state": "not_reached"},
-        {"item": "C20", "state": "not_reached"},
-        {"item": "C26", "state": "not_reached"}
+        {
+          "item": "C18",
+          "state": "not_reached"
+        },
+        {
+          "item": "C19",
+          "state": "not_reached"
+        },
+        {
+          "item": "C20",
+          "state": "not_reached"
+        },
+        {
+          "item": "C26",
+          "state": "not_reached"
+        }
       ],
       "evidence": "Classified the 24 pre-screened candidates in REPORT.md with mutant patch, closure size, scripts run, kill line or fast-script survival. Top surviving candidates for quiet-window full-gate confirmation: dhw_schedule.py:668 CMP_BOUND (infinite bisection loop on > to >=), boost.py:560 CMP_BOUND, boost.py:590 CMP_BOUND, approach.py:207 CLAMP_DROP, draw_range.py:622 CLAMP_DROP, draw_range.py:870 BOOLOP (plus thermal_learning.py:1111 CMP_BOUND/GUARD_OFF). C18-C20 and C26 remain not_reached (quiet-window gate, absent round-10/12 reports, D3-s2 files in C20)."
     },
@@ -76,7 +140,10 @@
         "5789 remaining M2+M3+M4 sites not pre-screened"
       ],
       "redispatched": [
-        {"item": "C27", "state": "not_reached"}
+        {
+          "item": "C27",
+          "state": "not_reached"
+        }
       ],
       "evidence": "Answered file, single production line, operator, and expected-killing check for all 24 pre-screened sites in REPORT.md (4 confirmed killed with exact failing check lines; 20 fast-script survivors with the exact target check each requires). C27 not_reached: round 12 first-cut report not in stripped baseline export."
     },
@@ -93,10 +160,22 @@
         "26 of 45 closure scripts not timed un-traced (shared-box load1 2.0-6.3 and 10-minute shell cap)"
       ],
       "redispatched": [
-        {"item": "C21", "state": "not_reached"},
-        {"item": "C22", "state": "not_reached"},
-        {"item": "C23", "state": "not_reached"},
-        {"item": "C28", "state": "not_reached"}
+        {
+          "item": "C21",
+          "state": "not_reached"
+        },
+        {
+          "item": "C22",
+          "state": "not_reached"
+        },
+        {
+          "item": "C23",
+          "state": "not_reached"
+        },
+        {
+          "item": "C28",
+          "state": "not_reached"
+        }
       ],
       "evidence": "Executed d3_s3_m1_m5_audit.py and d3_s3_m5_closures.py (both rc=0). Analyzed ledger-recorded first killers across all 8440 killed sites in M1+M5, all 45 closures.json entries (18113.5 s total recorded under strace), all 46 closures_recorded/tests/*.json entries (2 with rc=1: harness_headers.py 399.2 s, stress.py 2826.0 s; 1 intentional DRIVEN_BY_OTHERS recording: dst_checks.py 62.0 s), M2+M3+M4 module fan-out (72/85 trigger >=34/45 scripts, min=18, max=41), static assertions-per-solve across tests/*.py, and measured un-traced wall times (provisional: true) for 19 scripts (16 completed in task-155, 3 in task-180 with features_dhw.py timing out at 240 s). C21 (stress.py), C22/C23 (full kill-overlap matrix), and C28 (round-12 report) remain not_reached."
     }
@@ -406,5 +485,19 @@
       "symbol": "MonthlyLedger.add",
       "what": "Known open D3-s3-03 references ledger.py, which now sits in D3-s2 cells at baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894; not measured here."
     }
-  ]
+  ],
+  "fork_verify_summary": {
+    "examined": 2581,
+    "universe": 5813,
+    "status_counts": {
+      "killed": 507,
+      "not_hit": 7,
+      "survived": 1705,
+      "no_live_fn": 75,
+      "timeout_only": 64,
+      "needs_subprocess": 221,
+      "null_failed": 2
+    },
+    "results_file": "dev/audit/rounds/round13/D3/s3-twin/d3_s3_fork_results.jsonl"
+  }
 }
