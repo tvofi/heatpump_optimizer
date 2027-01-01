@@ -2454,7 +2454,7 @@ def _ledger_kept() -> None:
         hass = FakeHass({})
         coord = Coord(hass, FakeEntry(data={**_LC_DATA, "pump_duty_mode": duty}))
         added = []
-        _asyncio.run(_dl_sensor.async_setup_entry(hass, SimpleNamespace(runtime_data=coord, entry_id="dl"), added.extend))
+        _asyncio.run(_dl_sensor.async_setup_entry(hass, SimpleNamespace(runtime_data=coord, entry_id="dl", pref_disable_new_entities=False), added.extend))
         return coord, [e for e in added if isinstance(e, _dl_sensor.DutyStepSensor)]
 
 

@@ -15920,13 +15920,14 @@ _sg_later = {**_sg_probes, "mixing_valve_mode": "manual", "floor_return_temp_ent
              "ecl110_command_topic": "curve/set", "dhw_tank_volume": 200.0, "dhw_temp_entity": "sensor.tank"}
 
 
-def _sg_registry_after(config):
+def _sg_registry_after(config, keep_new_off=False):
     """(unique-id key -> disabled_by) after a set-up over a registry a first set-up without inputs left."""
     first = _sg_coord(dict(_sg_probes))
     first.data = first._build_data_dict()
     rows = {e._attr_unique_id.removeprefix(first.entry.entry_id + "_"): (i, e.entity_registry_enabled_default)
             for i, e in _sg_entities(first).items()}
     coord = _sg_coord(config)
+    coord.entry.pref_disable_new_entities = keep_new_off
     coord.data = coord._build_data_dict()
     registry = _sg_er.async_get(coord.hass)
     for key, (entity_id, on) in rows.items():
@@ -15952,6 +15953,10 @@ R.check(
     and all(_sg_after[k] == "integration" for k in ("upper_floor_temp", "measured_power", "pv_surplus", "lower_floor_temp"))
     and _sg_before["valve_target_recommendation"] == "integration",
     f"{ {k: v for k, v in _sg_after.items() if v} }",
+)
+R.check(
+    "#5128 null: where the person keeps newly added entities off for the entry, an opened gate turns nothing on",
+    _sg_registry_after(_sg_later, keep_new_off=True) == _sg_before,
 )
 
 # -- a plan that is too old states nothing ------------------------------------

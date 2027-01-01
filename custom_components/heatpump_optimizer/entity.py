@@ -666,12 +666,16 @@ def enable_opened(hass: HomeAssistant, entities: Iterable[HeatPumpOptimizerEntit
 
     Home Assistant reads the registry default once, at first registration, so an
     entity whose input came later in Options stayed off. Only an entry this
-    integration disabled is enabled, never one the user did. Called before the
-    platform adds its entities, so they are added in the same set-up.
+    integration disabled is enabled, never one the user did, and none while the
+    user keeps newly added entities off for the entry: Home Assistant writes the
+    same ``integration`` on those. Called before the platform adds its entities,
+    so they are added in the same set-up.
     """
     registry = er.async_get(hass)
     for entity in entities:
-        if not (any(gate.configured for gate in entity._gates) and entity.entity_registry_enabled_default):
+        if entity._entry.pref_disable_new_entities or not (
+            any(gate.configured for gate in entity._gates) and entity.entity_registry_enabled_default
+        ):
             continue
         entity_id = registry.async_get_entity_id(entity._platform_domain, DOMAIN, entity._attr_unique_id or "")
         entry = registry.entities.get(entity_id) if entity_id else None
