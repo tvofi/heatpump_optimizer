@@ -1,0 +1,73 @@
+{
+ "unit": "rerun-D6-5",
+ "rows": [
+  {
+   "id": "D6-s11-01",
+   "reproduced": "yes",
+   "expected": "2",
+   "got": "2",
+   "tolerance": "0",
+   "perturbation": "moved",
+   "perturbed": "0",
+   "null": "not stated",
+   "null_value": "the finding states no null control",
+   "leave_one_out": "1 with one of the two wood probes dropped (each counts 1)",
+   "load1": "0.24072265625",
+   "thread_factor": "0.978",
+   "how": "batch",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py ; perturbation: PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py --perturb",
+   "note": "batch marked by-hand (harness header states no EXPECTED RESULT line); got compared by hand to evidence.value at tolerance 0. The tree is not a git worktree, so the batch flags it tree unchecked."
+  },
+  {
+   "id": "D6-s11-02",
+   "reproduced": "yes",
+   "expected": "1",
+   "got": "1",
+   "tolerance": "0",
+   "perturbation": "moved",
+   "perturbed": "0",
+   "null": "not stated",
+   "null_value": "the finding states no null control",
+   "leave_one_out": "0 with its one probe dropped",
+   "load1": "0.40966796875",
+   "thread_factor": "0.982",
+   "how": "batch",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py ; perturbation: PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py --perturb",
+   "note": "batch marked by-hand (harness header states no EXPECTED RESULT line); got compared by hand to evidence.value at tolerance 0. The tree is not a git worktree, so the batch flags it tree unchecked."
+  },
+  {
+   "id": "D6-s11-03",
+   "reproduced": "yes",
+   "expected": "1",
+   "got": "1",
+   "tolerance": "0",
+   "perturbation": "moved",
+   "perturbed": "0",
+   "null": "not stated",
+   "null_value": "the finding states no null control",
+   "leave_one_out": "0 with its one probe dropped",
+   "load1": "0.5009765625",
+   "thread_factor": "0.981",
+   "how": "batch",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py ; perturbation: PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py --perturb",
+   "note": "batch marked by-hand (harness header states no EXPECTED RESULT line); got compared by hand to evidence.value at tolerance 0. The tree is not a git worktree, so the batch flags it tree unchecked."
+  },
+  {
+   "id": "D6-s11-04",
+   "reproduced": "yes",
+   "expected": "26",
+   "got": "26",
+   "tolerance": "0",
+   "perturbation": "moved",
+   "perturbed": "0",
+   "null": "not stated",
+   "null_value": "the finding states no null control",
+   "leave_one_out": "24 with nb.combi_hot_water_probe_credits_fire (2 statements, a largest probe) dropped",
+   "load1": "0.68603515625",
+   "thread_factor": "0.981",
+   "how": "batch",
+   "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py ; perturbation: PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D6/s11/probes.py --perturb",
+   "note": "batch marked by-hand (harness header states no EXPECTED RESULT line); got compared by hand to evidence.value at tolerance 0. The tree is not a git worktree, so the batch flags it tree unchecked."
+  }
+ ]
+}

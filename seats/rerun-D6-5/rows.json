@@ -1,0 +1,122 @@
+[
+ {
+  "id": "D6-s11-01",
+  "harness": "dev/audit/rounds/round13/D6/s11/probes.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "wood_contradicted",
+  "expected": null,
+  "got": "2",
+  "rc": 0,
+  "seconds": 9.2,
+  "reproduced": "by-hand",
+  "other": {
+   "nb_contradicted": "26",
+   "store_contradicted": "1",
+   "solve_contradicted": "1",
+   "sensor_contradicted": "1",
+   "known_contradicted": "1",
+   "check_contradicted": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.24072265625",
+  "thread_factor": "0.978",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D6-s11-02",
+  "harness": "dev/audit/rounds/round13/D6/s11/probes.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "sensor_contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 9.7,
+  "reproduced": "by-hand",
+  "other": {
+   "nb_contradicted": "26",
+   "store_contradicted": "1",
+   "solve_contradicted": "1",
+   "wood_contradicted": "2",
+   "known_contradicted": "1",
+   "check_contradicted": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.40966796875",
+  "thread_factor": "0.982",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D6-s11-03",
+  "harness": "dev/audit/rounds/round13/D6/s11/probes.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "store_contradicted",
+  "expected": null,
+  "got": "1",
+  "rc": 0,
+  "seconds": 9.5,
+  "reproduced": "by-hand",
+  "other": {
+   "nb_contradicted": "26",
+   "solve_contradicted": "1",
+   "sensor_contradicted": "1",
+   "wood_contradicted": "2",
+   "known_contradicted": "1",
+   "check_contradicted": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.5009765625",
+  "thread_factor": "0.981",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ },
+ {
+  "id": "D6-s11-04",
+  "harness": "dev/audit/rounds/round13/D6/s11/probes.py",
+  "flags": [
+   "tree unchecked"
+  ],
+  "metric": "nb_contradicted",
+  "expected": null,
+  "got": "26",
+  "rc": 0,
+  "seconds": 9.5,
+  "reproduced": "by-hand",
+  "other": {
+   "store_contradicted": "1",
+   "solve_contradicted": "1",
+   "sensor_contradicted": "1",
+   "wood_contradicted": "2",
+   "known_contradicted": "1",
+   "check_contradicted": "0",
+   "swapins": "0"
+  },
+  "held": null,
+  "load1": "0.68603515625",
+  "thread_factor": "0.981",
+  "direction": "to_zero",
+  "perturbed": "0",
+  "perturbation": "moved",
+  "void": false,
+  "null_value": "by-hand"
+ }
+]
