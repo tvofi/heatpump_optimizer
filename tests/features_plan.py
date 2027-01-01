@@ -13452,17 +13452,35 @@ R.check("heat left in an upper slab beside a lower one lowers the objective; wit
         and all(_sr_slab["radiator", low][0] == _sr_slab["radiator", low][1] for low in ("radiator", "floor")), repr(_sr_slab))
 
 
-# #5259: peaks billed by day, one day above three of a tie. The k-th and the day after it tie, not the highest. Null: the days apart.
-def _sr_slope(days, k):
+# #5259: peaks billed on several days, one day above three of a tie. A descent has a slope at the tie, whatever stands above it; plans are
+# ranked by the bill itself. Null: one peak, and days the horizon has no more of than the bill counts, keep the pair they had.
+def _sr_slope(days, k, hinge=_bt_tar.DESCENT_HINGE_KW):
     bill = _bt_tar.PeakBilling(threshold_kw=2.0, price_per_kw=20.0, window_minutes=60, dt_hours=1.0, peaks_averaged=k, window_days=np.arange(len(days)))
-    lower = np.array(days) - 1e-4 * (np.arange(len(days)) == 0)
-    cost = _bt_tar.peak_cost_batch(np.stack([days, lower]), np.zeros(len(days)), bill)
-    return float(cost[0] - cost[1]) / 1e-4
+    plans = np.stack([days, np.array(days) - 1e-4 * (np.arange(len(days)) == 0)])
+    cost = _bt_tar.peak_cost_batch(plans, np.zeros(len(days)), bill, hinge)
+    return float(cost[0] - cost[1]) / 1e-4, [float(_bt_tar.peak_cost(plan, np.zeros(len(days)), bill)) for plan in plans] == cost.tolist()
 
 
-_sr_slopes = [_sr_slope([7.0, 7.0, 7.0, 7.0, 12.0], 3), _sr_slope([7.0] * 5, 3), _sr_slope([7.0, 9.0, 10.0, 11.0, 12.0], 3), _sr_slope([7.0, 7.0, 12.0], 1)]
-R.check("a day tied with the last one billed has a slope whatever stands above the tie; a day no tie holds has none (#5259)",
-        _sr_slopes[0] > 5.0 and _sr_slopes[1] > 5.0 and _sr_slopes[2] == _sr_slopes[3] == 0.0, repr(_sr_slopes))
+_sr_tied = ([7.0, 7.0, 7.0, 7.0, 12.0], [7.0] * 5, [7.0, 9.0, 10.0, 11.0, 12.0])
+R.check("a day tied with the last one billed has a slope on a descent whatever stands above the tie, and plans are ranked by the bill itself (#5259)",
+        _sr_slope(_sr_tied[0], 3)[0] > 5.0 and _sr_slope(_sr_tied[1], 3)[0] > 5.0
+        and all(_sr_slope(days, 3, None)[1] for days in _sr_tied), repr([(_sr_slope(d, 3), _sr_slope(d, 3, None)) for d in _sr_tied]))
+
+
+def _sr_pair_moves(**bill):
+    opt = _DspOpt(_DspTM(_DspTP()), _DspCfg(**{"peak_price_per_kw": 60.0, "peak_count": 3, "peak_distinct_days": False, "horizon_hours": 24, **bill}))
+    return _dsp_om._descent_pair(opt, sum, max) != (sum, max)
+
+
+_sr_pairs = [_sr_pair_moves(), _sr_pair_moves(peak_distinct_days=True, peak_count=2, horizon_hours=48), _sr_pair_moves(peak_count=1),
+             _sr_pair_moves(peak_distinct_days=True), _sr_pair_moves(peak_price_per_kw=0.0)]
+R.check("only where the bill averages fewer peaks than the horizon offers does a solve without a start price leave the objective to descend (#5259)",
+        _sr_pairs == [True, True, False, False, False], repr(_sr_pairs))
+_sr_ends_of = lambda count, dhw: _dsp_om._commit_runs(
+    _DspOpt(_DspTM(_DspTP()), _DspCfg(peak_price_per_kw=60.0, peak_count=count, peak_distinct_days=False)), None,
+    (None, None, lambda rows, *plan: np.sum(rows, axis=1) + len(plan), None), [np.array([[3.0, 3.0], [1.0, 2.0]]), np.zeros(2)], dhw, 1)[0].tolist()
+R.check("of a multi-start's ends the plan the true objective scores lowest is committed, beside hot water and without (#5259)",
+        [_sr_ends_of(3, dhw) for dhw in (None, np.zeros(2))] == [[1.0, 2.0]] * 2, repr(_sr_ends_of(3, None)))
 
 # #5119: the end the settlement is handed is the published walk's own, on both paths, with a learned approach and without.
 _sr_ends = {name: [abs(getattr(s.got["_settle_horizon"][0][5], field) - getattr(s.result, track)[-1]) for field, track in (

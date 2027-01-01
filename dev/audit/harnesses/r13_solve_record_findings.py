@@ -117,12 +117,14 @@ def end_diff(om, tm, runs):
     return diff(runs.Approach(np.full(8, 3.0), np.zeros(0), 0.0, 0.25)), diff(None)
 
 
-def fd_down(tariff):
-    """Five days of one hourly window, excesses 5, 5, 5, 5, 10 over 2 kW, three peaks billed at 20 a kW; then five of 5."""
+def fd_down(om, tariff):
+    """Five days of one hourly window, excesses 5, 5, 5, 5, 10 over 2 kW, three peaks billed at 20 a kW; then five of 5.
+    Read in the form a solve without a start price descends on: the scored one, where the tree has no other for it."""
+    hinge = tariff.DESCENT_HINGE_KW if hasattr(om, "_peaks_can_tie") else None
     def charge(first, top):
         bill = tariff.PeakBilling(threshold_kw=2.0, price_per_kw=20.0, window_minutes=60, dt_hours=1.0, peaks_averaged=3,
                                   distinct_days=True, window_days=np.arange(5))
-        return float(tariff.peak_cost_batch(np.array([[first, 7.0, 7.0, 7.0, top]]), np.zeros(5), bill)[0])
+        return float(tariff.peak_cost_batch(np.array([[first, 7.0, 7.0, 7.0, top]]), np.zeros(5), bill, hinge)[0])
     eps = 1e-4
     return tuple((charge(7.0, top) - charge(7.0 - eps, top)) / eps for top in (12.0, 7.0))
 
@@ -159,7 +161,7 @@ def main():
     print(f"RESULT escaped={out} (control, a sound objective ends '{sound}')")
     (slab, saving), (plain, plain_saving) = end_diff(om, tm, runs)
     print(f"RESULT end_slab_diff_k={slab:.6f} saving {saving:.4f} (control, no learned approach: {plain:.6f} saving {plain_saving:.4f})")
-    down, tied = fd_down(tariff)
+    down, tied = fd_down(om, tariff)
     print(f"RESULT fd_down={down:.6f} (control, five equal peaks: {tied:.6f})")
     gaps = upper_slab_gap(om, tm)
     print(f"RESULT upper_slab_gap={max(gaps.values())} {gaps}")

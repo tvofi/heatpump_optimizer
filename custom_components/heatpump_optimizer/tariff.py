@@ -1005,22 +1005,23 @@ def _peak_excess(
 
 
 def _plateau_aware_topk_sum_batch(x: np.ndarray, k: int) -> np.ndarray:
-    """Each row's top-k sum: exact outside ``_PEAK_TIE_BAND``, smooth inside half of it, C^1 blended between (#4659).
+    """Each row's top-k sum. One peak: exact outside ``_PEAK_TIE_BAND``, smooth inside half of it, C^1 blended between (#4659).
 
-    The solver's rule (#232): a hard top-k has no finite-difference gradient
-    at a bound-pinned plateau -- the probe points downward and the top-k just
-    swaps in another tied window -- so once the (k+1)-th window approaches the
-    k-th, the one it would take the place of, within ``_PEAK_TIE_BAND`` the
-    smooth sum is blended in continuously. A single higher window above the
-    tie does not hide it (#5259).
+    The solver's rule (#232): a hard maximum has no finite-difference gradient
+    at a bound-pinned plateau -- the probe points downward and the maximum just
+    swaps in another tied window -- so once the second window approaches the
+    first within ``_PEAK_TIE_BAND`` the smooth sum is blended in continuously.
+    Several peaks are exact: plans are ranked by this, and a tie at the k-th
+    would read under its bill. A descent on them takes
+    :func:`_descent_topk_sum_batch`, which has a slope at every tie (#5259).
     ``k`` is already clamped to ``1..m``. Rows with NaN keep the exact sum (NaN).
     """
     s = np.sort(x, axis=1)
     exact = s[:, -1] if k == 1 else row_sums(s[:, -k:])
-    if x.shape[1] <= k:
+    if k != 1 or x.shape[1] <= k:
         return exact
     out = exact.copy()
-    weight = _tie_blend(s[:, -k] - s[:, -k - 1])
+    weight = _tie_blend(s[:, -1] - s[:, -2])
     need = np.flatnonzero(weight)
     if need.size:
         w = weight[need]
@@ -1199,8 +1200,8 @@ def peak_cost_batch(
     """The solver's capacity term, one entry per row of a [B, n] batch of plans: exact off plateaus, smooth on them.
 
     Same arithmetic as ``peak_cost`` (whose docstring carries the bill
-    algebra) wherever no window beyond the ``k`` highest ties with the k-th.
-    Where one does this takes the smooth top-k
+    algebra) wherever no window ties with the highest, and wherever several
+    peaks are billed. Where one is, of a day or of the horizon, a tie takes the smooth
     sum, because a gradient-based solver is otherwise blind on exactly that
     plateau (#232): the tied windows sit at the clip ceiling, so the
     finite-difference probe at each pinned step points DOWNWARD, a hard

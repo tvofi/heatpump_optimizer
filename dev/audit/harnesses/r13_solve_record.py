@@ -8,12 +8,13 @@ source, each combi store. 30-minute steps over ``--hours``; the golden scenarios
 ``solve_time_ms`` and ``_dhw_requirement``, which one tree keeps on the optimizer.
 
 ``outlets``, run only where ``--only`` names it, is a sample of houses under a low supply ceiling, for a change that sends a descent to
-another of several minima: read its mean by kind, not one house.
+another of several minima: read its mean by kind, not one house. ``peaks``, likewise, houses billed on the mean of several hours whatever
+their day. ``score`` is a plan's objective with the exact bill in place of the surrogate, one yardstick for both trees.
 
 RESULT moved_<set>: plans with any published field that differs between the trees, and which fields; apart, those whose own counters alone differ.
-RESULT score_by_kind: the objective of each kind of ``outlets`` house, after less before.
+RESULT score_by_kind: ``score`` of each kind of ``outlets`` and ``peaks`` house, after less before.
 RESULT colder / tank_colder: the most K h any house spends further under its floor after than before.
-RESULT cost_up: the most any plan's predicted cost rises, money; RESULT score_up: its objective.
+RESULT cost_up: the most any plan's predicted cost rises, money; RESULT score_up: its ``score``.
 RESULT cpu_ratio: process time of all solves, after over before, lowest of ``--repeats``; and per case the worst one.
 
 Command:
@@ -106,6 +107,29 @@ def outlets(steps):
                 "two_zone_mode": "on" if zones else "off", "heat_pump_max_outlet_temp": outlet}, money, {"day": day, "shift": shift})
 
 
+def peaks(steps):
+    """Houses billed on the mean of their highest hours whatever the day: one and two zones, hot water, k, a start price or none, a flat
+    load beside the pump or an evening one."""
+    for zones, dhw, count, start, load, day in itertools.product((False, True), (False, True), (2, 3), (0.0, 0.5), ("flat", "evening"), ("winter_cold", "shoulder")):
+        yield (f"{2 if zones else 1} zone {'dhw' if dhw else 'no dhw'}, {'start price' if start else 'no start price'}/+k={count}, {load}, {day}",
+               {"two_zone": zones, "dhw": dhw, "buffer_tank_volume": 0.0, "mixing_valve_mode": "none", "dhw_enabled": dhw, "two_zone_mode": "on" if zones else "off"},
+               {"cycling_cost": start, "peak_price_per_kw": 60.0, "peak_threshold_kw": 2.0, "peak_count": count, "peak_distinct_days": False},
+               {"day": day, "load": load})
+
+
+def exact_score(opt, result, n):
+    """The objective of a published plan with the billed peak charge in place of the surrogate a solve reads it by."""
+    import numpy as np
+    from heatpump_optimizer import tariff
+    if not opt.config.peak_price_per_kw > 0:
+        return float(result.objective_value)
+    drawn = np.asarray(result.power_schedule, dtype=float) + (np.asarray(result.dhw_power_schedule, dtype=float) if result.dhw_power_schedule else 0.0)
+    if drawn.size != n:
+        return float(result.objective_value)
+    beside, bill = opt.config.baseline_load_array(n), opt._peak_billing(n, opt.config.dt_hours, result.timestamps[0] if result.timestamps else None)
+    return float(result.objective_value) - float(tariff.peak_cost_batch(drawn[None], beside, bill)[0]) + float(tariff.peak_cost(drawn, beside, bill))
+
+
 def plain(value):
     """``value`` as JSON keeps it, floats to the last bit."""
     import numpy as np
@@ -135,7 +159,7 @@ def record(opt, result, spent):
     under = max(float(np.sum(np.maximum(0.0, opt.config.min_temp - np.asarray(air, dtype=float)[1:])) * dt) for air in airs)
     tank = result.dhw_temp_trajectory
     cold = float(np.sum(np.maximum(0.0, opt.model.params.dhw_min_temp - np.asarray(tank, dtype=float)[1:])) * dt) if tank else 0.0
-    return {"fields": fields_, "cpu": spent, "under": under, "cold": cold}
+    return {"fields": fields_, "cpu": spent, "under": under, "cold": cold, "score": exact_score(opt, result, opt.config.n_steps)}
 
 
 def solve(steps, options, config, given):
@@ -162,6 +186,9 @@ def solve(steps, options, config, given):
         horizon_hours=steps / 2, time_step_minutes=30, target_temp=21.0, min_temp=19.0, max_temp=23.0, **config))
     out, wind, rain, sun = (np.asarray(series)[half][:steps] for series in weather(given.pop("day", "winter_cold"), start))
     approach, wood, shift = given.pop("approach", False), given.pop("wood", False), given.pop("shift", 0)
+    load = given.pop("load", None)
+    if load:
+        opt.config.baseline_load_kw = np.where(np.arange(steps) // 2 % 24 == 18, 4.0, 0.4) if load == "evening" else np.full(steps, 0.5)
     for name in ("space_pins", "dhw_pins"):
         if name in given:
             given[name] = np.array([np.nan if v is None else v for v in given[name]], dtype=float)
@@ -208,6 +235,7 @@ def listed(only, steps):
     import golden
     return [*(("golden", name, None) for name in golden.SCENARIOS if only in f"golden {name}"),
             *(("houses", name, rest) for name, *rest in cases(steps) if only in f"houses {name}"),
+            *(("peaks", name, rest) for name, *rest in peaks(steps) if only and only in f"peaks {name}"),
             *(("outlets", name, rest) for name, *rest in outlets(steps) if only and only in f"outlets {name}")]
 
 
@@ -270,7 +298,7 @@ def main():
     before, after = sides["before"], sides["after"]
     if not after:
         raise SystemExit(f"no case is named by --only {args.only!r}")
-    for kind in ("golden", "houses", "outlets"):
+    for kind in ("golden", "houses", "outlets", "peaks"):
         names = [n for n in after if n.startswith(kind + "|")]
         moved = {n: [f for f in {**before[n]["fields"], **after[n]["fields"]}
                      if not same(before[n]["fields"].get(f), after[n]["fields"].get(f))] for n in names}
@@ -286,9 +314,10 @@ def main():
               f"{sum('raised' in before[n]['fields'] for n in names)} before")
 
     groups: dict[str, list[float]] = {}
-    for n in (n for n in after if n.startswith("outlets|")):
-        groups.setdefault(n.split("/+")[0], []).append(after[n]["fields"]["objective_value"] - before[n]["fields"]["objective_value"])
-    for name, by in {**groups, **({"outlets|all": [d for ds in groups.values() for d in ds]} if groups else {})}.items():
+    for n in (n for n in after if n.startswith(("outlets|", "peaks|"))):
+        for kind in (n.split("/+")[0], f"{n.split('|')[0]}|all"):
+            groups.setdefault(kind, []).append(after[n]["score"] - before[n]["score"])
+    for name, by in groups.items():
         print(f"RESULT score_by_kind {name}: mean {sum(by) / len(by):+.4f}, {min(by):+.4f} to {max(by):+.4f}, "
               f"worse {sum(d > 1e-3 for d in by)} better {sum(d < -1e-3 for d in by)} of {len(by)}")
 
@@ -297,7 +326,7 @@ def main():
     print(f"RESULT colder={max(after[n]['under'] - before[n]['under'] for n in after):.4f}")
     print(f"RESULT tank_colder={max(after[n]['cold'] - before[n]['cold'] for n in after):.4f}")
     print(f"RESULT cost_up={rise('predicted_cost'):.4f}")
-    print(f"RESULT score_up={rise('objective_value'):.4f}")
+    print(f"RESULT score_up={max(after[n]['score'] - before[n]['score'] for n in after):.4f}")
     low = {side: {n: min(run[n] for run in runs_) for n in after} for side, runs_ in cpu.items()}
     ratio = sorted((low["after"][n] / max(low["before"][n], 1e-3), n) for n in after)
     print(f"RESULT cpu_ratio={sum(low['after'].values()) / max(sum(low['before'].values()), 1e-9):.3f} "

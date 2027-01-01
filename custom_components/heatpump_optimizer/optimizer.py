@@ -237,6 +237,13 @@ def _first_solve_branches(opt: HeatPumpOptimizer, space_pins: Any, dhw_pins: Any
             and dhw_pins is None and not repairs_caps)
 
 
+def _peaks_can_tie(opt: HeatPumpOptimizer) -> bool:
+    """Whether the bill averages fewer peaks than the horizon offers it, windows or days: their ranking is then exact, and flat
+    along a tie, so a descent takes the relaxed pair's smooth one (#5259)."""
+    cfg = opt.config
+    return cfg.peak_price_per_kw > 0 and cfg.peak_count > 1 and (not cfg.peak_distinct_days or cfg.horizon_hours / 24.0 + 1.0 > cfg.peak_count)
+
+
 def _descent_pair(
     opt: HeatPumpOptimizer, objective: Callable[..., float], objective_batch: Callable[..., np.ndarray],
     descent: str = _RELAXED,
@@ -249,9 +256,9 @@ def _descent_pair(
     its end, and a descent priced with it stays where its start lay
     (measured by Bankaifan, pull request 3529). The duty-switch operand
     stays: every summand of it is a level or the smaller of two, never a
-    product. Unengaged, the pair handed in.
+    product. Unengaged, the pair handed in, unless peaks can tie.
     """
-    if not _engaged(opt):
+    if not (_engaged(opt) or _peaks_can_tie(opt)):
         return objective, objective_batch
     return partial(objective, descent=descent), partial(objective_batch, descent=descent)
 
@@ -271,12 +278,12 @@ def _descend(
 
 
 def _committed_ends(opt: HeatPumpOptimizer, res: Any) -> np.ndarray:
-    """What the candidate stage commits of a multi-start: its winner, or every end where a start costs.
+    """What the candidate stage commits of a multi-start: its winner, or every end where a start costs or peaks can tie.
 
     The ends are a row each, best first. The descents ran without the start cost, which is worth
     more than they differ by, so their order, down to the CPU's rounding, is not the plans' order.
     """
-    return np.asarray(res.ends if opt.config.start_price > 0 else res.x, dtype=float)
+    return np.asarray(res.ends if opt.config.start_price > 0 or _peaks_can_tie(opt) else res.x, dtype=float)
 
 
 def _relaxed_plans(
@@ -767,7 +774,7 @@ def _commit_runs(
     """A solve's relaxed plans as runs the pump can run, and the scope the
     plan that ships was scored in (Bankaifan, pull request 3529).
 
-    Identity on the first relaxed plan unengaged; an engaged solve always
+    The first relaxed plan unengaged, of several ends the one the true objective scores lowest; an engaged solve always
     prices a start (:attr:`OptimizationConfig.start_price`). Each relaxed plan is committed
     on its own (:func:`_best_runs`) and the lowest score ships: a committed
     plan never scores above the first plan's projection, one more relaxed
@@ -775,7 +782,9 @@ def _commit_runs(
     that projection.
     """
     if not _engaged(opt):
-        return relaxed[0], scope
+        ends = np.atleast_2d(relaxed[0])
+        lowest = 0 if len(ends) == 1 else int(np.argmin(scope[2](ends, *(() if dhw is None else (dhw,)))))
+        return ends[lowest], scope
     _, hi, _, cycled = _stage_box(opt, scope[0], dhw)
     first = _projection(opt, np.atleast_2d(relaxed[0])[0], dhw, hi, cycled)
     try:
@@ -794,7 +803,7 @@ def _served_space(
         if _engaged(opt):
             solved = _resolved_runs(opt, dhw, maxiter, [(served, (bounds, *scope[1:]))])
             return served if solved is None else solved[1]
-        run = _lbfgsb_run(scope[1], scope[2], served, bounds, (dhw,), maxiter, dict[bytes, Any]())
+        run = _lbfgsb_run(*_descent_pair(opt, *scope[1:3]), served, bounds, (dhw,), maxiter, dict[bytes, Any]())
         return np.asarray(run.x, dtype=float)
     space, bounds = duty_legs.serve_solved(space, scope[0], dhw, _duty_floor(opt), _leg_rule(opt), around)
     return space, (bounds, *scope[1:])
