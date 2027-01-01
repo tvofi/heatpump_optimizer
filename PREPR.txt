@@ -1,0 +1,36 @@
+prepr.sh rc=0 at d8512edaa3f76a0deb2d0f4517448ffc1d2e64c0 (PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1: code steps and closures skipped)
+
+  ok       body path              not directly in a shared root
+  ok       merge-base             [0s] 9fdad610b6dde673db474719a0c1ba8b0383131c
+  ok       code steps             scoped default (PREPR_SKIP_CODE=1): no heavy slot, and the steps keyed to the code alone are dropped (set PREPR_FULL='<reason>' for a full run)
+  ok       transport              [0s] no commit since the merge base writes under tools/audit/handoff/ handoff/
+  ok       temp paths             [2s] tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 9fdad610b6dd
+  ok       ref privacy            [4s] ref_privacy --check at HEAD: 38 file(s) with a push site, 14 guarded, 239 line(s) added since 9fdad610b6dd judged, 0 refused
+  ok       shell hazard           [0s] no shell hazard on an added tools/**/*.sh line, no host hazard on any
+  ok       inline walks           [9s] every inlined repo_root walk matches the canonical helper
+  ok       check scopes           [16s] D5/D6 ledger seat(s) within max_units (D5:s2=4224, D5:s3=4372, D5:s7=4455, D5:s8=4200, D6:s10=4218, D6:s11=4182, D6:s2=4333, D6:s3=4178, D6:s5=4224, D6:s6=4461, D6:s8=4478, D6:s9=4194)
+  ok       lang subsets           no added literal names a strict subset of shipped languages
+  ok       no version edit        [0s] 
+  ok       claim files            [0s] byte-identical to origin/main
+  ok       claims hygiene         [0s] claims hygiene: 9fdad610b6dde673db474719a0c1ba8b0383131c ok
+  ok       merged structure       [58s] STRUCTURE RATCHET PASSED (tests/structure.py at 4000b6f72ad6, HEAD merged with origin/main)
+  ok       ci predict             [111s] CI PREDICT: no closures, fast, governance or instrument red predicted against 1af297f6c854 (a data-file read is not seen) (at 4000b6f72ad6, HEAD merged with origin/main)
+  ok       layout guard           [2s] layout: GUARD: 0 refusal(s) against 9fdad610b6dd
+  ok       preflight              [1s] 
+  ok       pr-body                [0s] PR-BODY: 0 error(s) in <home>/out/BODY.md -- no budget leaf raised over 9fdad610b6...d8512edaa3
+  ok       figures                [0s] FIGURES: 7 resolved, 0 not verified, 0 refused
+  ok       figure blocks          [0s] figure_block verify: 0 stored block marker(s) refused
+  ok       carry                  [1s] CARRY-AUDIT: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s), at origin/handoff/audit-r13-roster fc73ca466f
+PRE-PR: d8512edaa3f76a0deb2d0f4517448ffc1d2e64c0 000000000000000000 rc=0 elapsed=210s; 
+
+lines that are not ok:
+  skip     code-keyed steps       PREPR_SKIP_CODE: heavy slot, gate mode, policy_lint, mutants, rules_sync, fragments, hooks, codeowners_gap, machinery ratchet, brief_lint, field coverage, agreement lane, register check
+  skip     code-keyed steps       PREPR_SKIP_CODE: pinned graders, self-test, wave-script
+  skip     closures               PREPR_SKIP_CLOSURES is set -- closures-autofix is the only check left
+  skip     code-keyed steps       PREPR_SKIP_CODE: diff mutants, no-copies
+  skip     code-keyed steps       PREPR_SKIP_CODE: throwaway git, claims register
+  skip     unpinned sites         the diff adds no unpinned mutation site
+  skip     push order             no origin/handoff-wip/r13-four-small-faults-pins yet; the push creates it, so pass <home>/out/BODY.md to --body-file after it
+  skip     ancestry reds          no origin/handoff-wip/r13-four-small-faults-pins on the remote, fetched now; the push creates it, so no commit of this branch has check runs to read
+  skip     receipt                PREPR_SKIP_CODE set, so no full run and none written
+  skip     receipt ref            PREPR_SKIP_CODE set, so the code lane did not run and none written
