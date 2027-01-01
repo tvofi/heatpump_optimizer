@@ -720,9 +720,8 @@ class HeatEnergyMeter:
         return stepped if stepped is not None and _hours(at, stepped) <= self._longest_h else None
 
     def _prune_dwell(self, at: datetime, closed_from: datetime | None) -> None:
-        """Forget the duty no reader can ask for any more: what ended before this cycle's interval, before the open
-        span (``closed_from``: the one closed this cycle, which ``settle`` reads after this) and before the heat
-        counter's last step, whose next one may hold heat from there on."""
+        """Forget the duty no reader can ask for any more: before this cycle, the open span (``closed_from``: the one
+        closed this cycle, which ``settle`` reads after this) and :meth:`_late_from`."""
         keep = self.cycle[0]
         for asked in (self.heat.start_at if closed_from is None else closed_from, self._late_from(at)):
             if asked is not None and (keep is None or _after(keep, asked)):
