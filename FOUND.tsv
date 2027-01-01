@@ -1,4 +1,4 @@
 sent_utc	head	finding	kind	settled_by	how_checked
 21:39Z	8aa2b2d199	F1 a rollback to a snapshot of before the update overwrites a weight typed on the new scale	blocking	d6a6c90442	harness/roll.py and life.py row 1: the entry keeps 0.5 after the rollback
 21:39Z	8aa2b2d199	F2 a krona home keeps the mark for good: restated and saved again every cycle; a later typed weight is overwritten when the currency changes	note	d6a6c90442	harness/life.py row 2: one publish in 3 cycles; the fixer's own row for a weight typed since read
-22:41Z	28f623414d	F3 how-it-works.md says the same plan in any currency; the solver tolerance gives another one at about the same objective	note	open	harness/cap15.py, harness/twozone.py
+22:41Z	28f623414d	F3 how-it-works.md says the same plan in any currency; the solver tolerance gives another one at about the same objective	note	5c0be48e77	read at that head: both sentences say about the same; harness/cap15.py, harness/twozone.py
