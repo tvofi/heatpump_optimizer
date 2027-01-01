@@ -23249,8 +23249,9 @@ _rs_moved = sorted(
     if _rs_payload_after.get(k) != _rs_payload_before.get(k)
 )
 R.check(
-    "#1936: and moves nothing else the thermal store carries",
-    _rs_moved == ["house_heat_loss_scale", "updated_at"],
+    "#1936: and moves nothing else the thermal store carries; its count is then one, not none",
+    _rs_moved == ["house_heat_loss_samples", "house_heat_loss_scale", "updated_at"]
+    and _rs_payload_after["house_heat_loss_samples"] == 1,
     f"moved {_rs_moved}",
 )
 _rs_after_adv = _rs_advice(_rs_c)
