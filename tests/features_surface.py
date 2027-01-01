@@ -16159,4 +16159,20 @@ R.check("the options menu's help page shows the whole page as text",
         _hp_shown.get("step_id") == "help_page" and _hp_shown["description_placeholders"]["page"].count("**") == 2 * len(_HP_ROWIDS),
         f"{_hp_shown}"[:300])
 
+
+from heatpump_optimizer import services as _ar_services  # noqa: E402
+
+
+def _ar_taken(data: dict) -> bool:
+    try:
+        return _ar_services.SERVICE_SCHEMA_CLEAR_MANUAL_PLAN(data) == data
+    except Exception:  # noqa: BLE001 - voluptuous refuses with its own type
+        return False
+
+
+R.check(
+    "clear_manual_plan takes an entry id or nothing, and refuses a field it does not have",
+    _ar_taken({}) and _ar_taken({"entry_id": "e"}) and not _ar_taken({"dhw_slots": []}),
+)
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
