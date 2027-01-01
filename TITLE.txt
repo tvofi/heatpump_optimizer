@@ -1,0 +1,1 @@
+ci: each commit names the session that wrote it, and seats.py compares it with the reviewer's
