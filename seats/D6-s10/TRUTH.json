@@ -1,0 +1,18 @@
+{
+ "O/thermal_model/dd/compressor_modulation": "Automatic plans on/off for a power switch with no frequency entity whether or not a set-point is mapped (InstallCapability.can_duty_cycle), and for an entry still carrying clamp_planned_levels=True",
+ "O/building/§/room_source/dd/room_source_a_rated_kw": "the forecast cap is max(current release, rated), so the rated output never bounds a stored source's peak",
+ "issues/dhw_disinfection_write_failed/D": "a refused switch-on is tried twice per cycle (ON_ATTEMPTS_PER_BOOST), then not again until the next cycle",
+ "entity/sensor/hybrid_source/state_attributes/freeze_reason/state/refused_unmodelled": "a refused layout shows this reason also while the availability reading is stale or manual control is on",
+ "architecture.md:10": "setpoint_check imports issues, which imports homeassistant",
+ "architecture.md:394": "setpoint_check loads homeassistant on import through issues",
+ "architecture.md:397": "setpoint_check does not import without homeassistant",
+ "architecture.md:22": "Tibber is asked for quarter-hour prices first",
+ "architecture.md:89": "Tibber and Open-Meteo are called by direct HTTP",
+ "architecture.md:100": "coordinator.py and config_flow.py open client sessions for Tibber too",
+ "architecture.md:101": "coordinator.py deletes the solve_worker_fallback issue itself",
+ "architecture.md:109": "snapshots.py imports no store; the coordinator owns its store",
+ "architecture.md:277": "a supply ON and the hot-water circulation command are still written during a hold",
+ "architecture.md:495": "the switch row omits HybridSourceSwitch and HybridManualSwitch, and the check passes",
+ "architecture.md:517": "with a COP sensor the state is the sensor's before measured heat is asked",
+ "architecture.md:521": "the zone-group editor builds its own form too"
+}

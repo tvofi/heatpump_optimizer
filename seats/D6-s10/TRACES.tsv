@@ -1,0 +1,1538 @@
+C/user/D	external	Experimental hobby software, provided as is, no warranty	-	-
+C/user/D	unsure	Next page asks Tibber token or price sensor; optional sensors after (flow order not checked)	-	-
+C/user/dd/name	noclaim	Entry title; HA appends _2 to second entry IDs (HA behaviour)	-	-
+C/user/dd/price_source	noclaim	Tibber token / price sensor wording	-	-
+C/user/dd/weather_entity	unsure	Forecast required for 24 h planning (not checked)	-	-
+C/user/dd/scenario_savings_enabled	noclaim	Optional scenario comparison	-	-
+C/price_tibber/D	noclaim	Prices read from Tibber via API token	-	-
+C/price_tibber/dd/tibber_token	unsure	Falls back to hourly prices if quarter-hourly unavailable; quarter query at price_model.py:710, fallback not located	-	-
+C/price_tibber/dd/price_entity	unsure	Stored but unused while prices from Tibber; clearing removes it (not checked)	-	-
+C/price_sensor/D	noclaim	Prices read from HA price sensor	-	-
+C/price_sensor/dd/price_entity	holds	Typical attributes raw_today and raw_tomorrow	custom_components/heatpump_optimizer/price_model.py:937	for key in ("raw_today", "raw_tomorrow", "today", "tomorrow")
+C/price_sensor/dd/tibber_token	unsure	Stored but unused while prices from sensor; clearing removes it (not checked)	-	-
+C/scenario_savings/D	noclaim	Optional counterfactual comparison, currency placeholder	-	-
+C/scenario_savings/dd/scenario_savings_enabled	noclaim	Compare realized savings vs counterfactual	-	-
+C/scenario_savings/dd/scenario_source	noclaim	Built-in template or external integration choice	-	-
+C/scenario_savings/dd/scenario_template	unsure	How built-in template forms counterfactual price (not checked)	-	-
+C/scenario_savings/dd/scenario_flat_price	unsure	Flat price used when Flat price selected (not checked)	-	-
+C/scenario_savings/dd/scenario_scale	unsure	Multiplier on spot price when Scaled spot selected (not checked)	-	-
+C/scenario_savings/dd/scenario_offset	unsure	Fixed adder after scaling (not checked)	-	-
+C/scenario_savings/dd/scenario_entity	noclaim	Hourly/quarter-hourly price sensor for template/external	-	-
+C/scenario_savings/dd/scenario_currency_factor	holds	Currency factor default 1.0 when currencies match	custom_components/heatpump_optimizer/const.py:592	DEFAULT_SCENARIO_CURRENCY_FACTOR: Final = 1.0
+C/temperature/D	noclaim	Comfort vs minimum gap enables savings (advice)	-	-
+C/temperature/data/night_min_offset	noclaim	Label only	-	-
+C/temperature/dd/target_temperature	noclaim	Reference temperature; must sit between min and max	-	-
+C/temperature/dd/min_temperature	holds	Night limit default 0.5 K below min, unless changed	custom_components/heatpump_optimizer/const.py:1494	DEFAULT_NIGHT_MIN_OFFSET: Final = 0.5  # K
+C/temperature/dd/min_temperature	holds	Economy mode lowers minimum by further 1.5 K	custom_components/heatpump_optimizer/const.py:1855	ECONOMY_MIN_TEMP_WIDENING: Final = 1.5  # K
+C/temperature/dd/min_temperature	holds	Open window lowers by 1 K when Ease heating on	custom_components/heatpump_optimizer/const.py:1469	OPEN_WINDOW_RELAX_C: Final = 1.0 (gate DEFAULT_OPEN_WINDOW_RELAX_ENABLED False const.py:1244)
+C/temperature/dd/min_temperature	holds	Never below 15 C in Economy	custom_components/heatpump_optimizer/const.py:1858	ECONOMY_ABSOLUTE_FLOOR: Final = 15.0  # °C
+C/temperature/dd/min_temperature	unsure	Strongly priced bound not hard constraint (solver penalty not checked)	-	-
+C/temperature/dd/min_temperature	external	Breach costs prices a couple of orders of magnitude above real ones	-	-
+C/temperature/dd/night_min_offset	unsure	0 keeps minimum at night too (not checked)	-	-
+C/temperature/dd/max_temperature	unsure	Soft upper limit, never a target (not checked)	-	-
+C/temperature/dd/comfort_temp_night	unsure	Night comfort; plan may coast down in final evening hours (not checked)	-	-
+C/temperature/dd/day_start_hour	unsure	Hour daytime temperature takes over (not checked)	-	-
+C/temperature/dd/day_end_hour	unsure	Hour night temperature takes over (not checked)	-	-
+C/building/D	noclaim	Thermal model advice	-	-
+C/building_describe/D	noclaim	Questionnaire advice; answers set starting values	-	-
+C/building_describe/dd/building_structure	noclaim	Heavy materials store heat (physics advice)	-	-
+C/building_describe/dd/building_era	noclaim	Construction era proxy advice	-	-
+C/building_describe/dd/building_foundation	external	Crawl space adds loss; heated basement adds loss area and mass	-	-
+C/building_describe/dd/heated_area_m2	noclaim	Heated area scales everything	-	-
+C/building_describe/dd/upper_floor_emitter	unsure	Used only for two-zone house (not checked)	-	-
+C/building_describe/dd/lower_floor_emitter	noclaim	Heated slab advice	-	-
+C/building_extras/D	noclaim	Nameplate numbers	-	-
+C/building_extras/dd/heat_pump_cop_nominal	external	Typical COP 3-4 air-to-water, 4-5 ground; datasheet	-	-
+C/building_extras/dd/heat_pump_max_power	unsure	Caps cheap electricity stored per hour (not checked)	-	-
+C/building_extras/dd/heat_pump_min_power	noclaim	Lowest power without cycling	-	-
+C/thermal/D	unsure	Defaults suit well-insulated house with slab (not checked)	-	-
+C/thermal/data/slab_heat_transfer	noclaim	Label	-	-
+C/thermal/data/price_weight	noclaim	Label	-	-
+C/thermal/dd/house_thermal_mass	external	Per-m2 storage values 0.02 timber, 0.05 stone (not checked)	-	-
+C/thermal/dd/house_heat_loss_coefficient	external	Example: 0.25 kW/C x 20 K = 5 kW (arithmetic)	-	-
+C/thermal/dd/slab_thermal_mass	unsure	Example values 0.2 radiator vs 10 slab for 100 m2 (default 5.0 const.py:1510 not stated; not checked)	-	-
+C/thermal/dd/slab_heat_transfer	unsure	Radiator ~0.2 vs floor ~1 for 100 m2 (example; not checked)	-	-
+C/thermal/dd/optimization_interval	noclaim	Recalc cadence trade-off	-	-
+C/thermal/dd/price_weight	unsure	Higher = works harder for cheap hours (direction not checked)	-	-
+C/thermal/dd/comfort_weight	holds	Comfort weight max 20	custom_components/heatpump_optimizer/config_flow.py:1864	_number(0.1, 20, 0.1)
+C/thermal/dd/buffer_tank_volume	holds	Throttling valve plus tank of at least 100 L needed to plan as store	custom_components/heatpump_optimizer/const.py:1544	BUFFER_STORE_MIN_VOLUME: Final = 100.0  # liters
+C/zones/D	noclaim	Optional two-zone and solar parameters	-	-
+C/zones/data/solar_heat_gain_coefficient	noclaim	Label	-	-
+C/zones/data/two_zone	noclaim	Label	-	-
+C/zones/dd/upper_floor_thermal_mass	noclaim	Two-zone only description	-	-
+C/zones/dd/lower_floor_thermal_mass	noclaim	Two-zone only description	-	-
+C/zones/dd/upper_floor_heat_loss	noclaim	Two-zone only description	-	-
+C/zones/dd/lower_floor_heat_loss	noclaim	Two-zone only description	-	-
+C/zones/dd/inter_zone_heat_transfer	noclaim	Semantic description	-	-
+C/zones/dd/radiator_power_fraction	holds	Default 40 percent to radiators	custom_components/heatpump_optimizer/const.py:1530	DEFAULT_RADIATOR_POWER_FRACTION: Final = 0.4
+C/zones/dd/upper_floor_area_ratio	noclaim	Proportion semantics	-	-
+C/zones/dd/window_area	noclaim	Glazing area for free solar	-	-
+C/zones/dd/solar_orientation_factor	noclaim	Advice: 1.0 for south-facing	-	-
+C/zones/dd/solar_heat_gain_coefficient	noclaim	Advice: 0.6 typical triple glazing	-	-
+C/zones/dd/two_zone	unsure	Off: one zone whatever zone fields say (not checked)	-	-
+C/dhw/D	unsure	Hot water periods: tank aims ready then, may cool outside (not checked)	-	-
+C/dhw/data/dhw_schedule_enabled	noclaim	Label	-	-
+C/dhw/dd/dhw_schedule_enabled	unsure	Off: tank kept hot around the clock, costs more (not checked)	-	-
+C/dhw/dd/dhw_windows	holds	Minimum hot water window 15 min; shorter rejected	custom_components/heatpump_optimizer/dhw_schedule.py:692	MIN_WINDOW_MINUTES = 15
+C/dhw/dd/dhw_windows	unsure	Day selector syntax and default all-day application (not checked)	-	-
+C/dhw/dd/dhw_min_temperature	external	About 45 C enough for a shower (advice)	-	-
+C/dhw/dd/dhw_idle_min_temperature	holds	Idle minimum default about room temperature (20 C)	custom_components/heatpump_optimizer/const.py:1767	DEFAULT_DHW_IDLE_MIN_TEMP: Final = 20.0  # °C
+C/dhw/dd/dhw_setpoint	unsure	Upper charge limit, not target; legionella may exceed (not checked)	-	-
+C/dhw/dd/dhw_tank_volume	noclaim	Litres; larger stores more	-	-
+C/dhw/dd/dhw_daily_consumption	noclaim	Usage estimate	-	-
+C/dhw/dd/dhw_cooling_rate	holds	Cooling rate reference: 45 C tank in 20 C room	custom_components/heatpump_optimizer/const.py:1571-1572	DHW_COOLING_REFERENCE_TANK_TEMP: 45.0; DHW_COOLING_REFERENCE_AMBIENT_TEMP: 20.0
+C/dhw/dd/dhw_cooling_rate	unsure	Changing value restarts learning (not checked)	-	-
+C/dhw/dd/dhw_legionella_enabled	noclaim	Follows local guidance	-	-
+C/dhw/dd/dhw_legionella_temperature	noclaim	Value from local guidance	-	-
+C/dhw/dd/dhw_legionella_interval_days	unsure	Disinfection placed in cheapest hour before deadline (not checked)	-	-
+C/dhw/dd/dhw_enabled	noclaim	Enable hot water planning	-	-
+C/weather_sensitivity/D	noclaim	Wind and rain effect description	-	-
+C/weather_sensitivity/dd/wind_sensitivity_factor	noclaim	Advice	-	-
+C/weather_sensitivity/dd/rain_heat_loss_multiplier	unsure	1.0 means rain has no effect (not checked)	-	-
+C/reauth_confirm/D	noclaim	Tibber refused token	-	-
+C/user_sensors/D	noclaim	All sensors optional	-	-
+C/user_sensors/data/floor_return_temp_entity	noclaim	Label	-	-
+C/user_sensors/dd/indoor_temp_entity	noclaim	Optional description	-	-
+C/user_sensors/dd/outdoor_temp_entity	external	Local thermometer more accurate than forecast (advice)	-	-
+C/user_sensors/dd/heat_pump_switch_entity	unsure	Switch turned back on at HA stop or unload (not checked)	-	-
+C/user_sensors/dd/solar_radiation_entity	unsure	Current W/m2 used for state and learning; expected sun from source setting (not checked)	-	-
+C/user_sensors/dd/solar_forecast_source	external	Weather entity often publishes no irradiance; Open-Meteo free, no account	-	-
+C/user_sensors/dd/solar_location	unsure	Defaults to HA home location; only used with Open-Meteo (not checked)	-	-
+C/user_sensors/dd/floor_return_temp_entity	holds	Floor-loop return reading more than 12 K above room refused	custom_components/heatpump_optimizer/slab_seed.py:35	SLAB_SEED_MAX_ABOVE_ROOM_K: Final = 12.0; above_room: return_c - room_c > limit_k
+C/user_sensors/dd/floor_return_temp_entity	unsure	Repair notice on refusal and no limit for radiator loops (setup_check.py:274 uses limit; notice not traced)	-	-
+C/user_sensors/dd/lower_floor_temp_entity	noclaim	Two-zone lower thermometer description	-	-
+C/user_sensors/dd/dhw_temp_entity	unsure	Lets manual boost reset legionella timer (not checked)	-	-
+C/user_sensors/dd/buffer_tank_temp_entity	unsure	Learns buffer loss; wood fire credit needs probes (not checked)	-	-
+C/user_sensors/dd/heat_pump_mode_entity	unsure	Mode selector blocks heat/DHW when in cooling or DHW-only (not checked)	-	-
+C/user_sensors/dd/heat_pump_defrost_entity	external	Pump polled every few minutes; short defrosts missed	-	-
+C/user_sensors/dd/heat_pump_online_entity	external	Cloud integration may republish last readings; LAN sensors go unavailable	-	-
+C/user_sensors/dd/heat_pump_fault_entity	holds	Fault hold 10 min; default on	custom_components/heatpump_optimizer/fault_hold.py:49	FAULT_HOLD_AFTER = timedelta(minutes=10); const.py:1177 DEFAULT_FAULT_HOLD: Final = True
+C/user_sensors/dd/heat_pump_fault_entity	unsure	Without fault text entity, start/end kept for diagnostics; learning paused (not checked)	-	-
+C/finish_setup/D	noclaim	Entry created only at flow end	-	-
+C/finish_setup/menu_options/assistant_setup_ai_task	noclaim	Menu label	-	-
+C/quick_setup/D	noclaim	Quick setup description	-	-
+C/quick_setup/dd/two_zone	unsure	On for two floors, off for one (not checked)	-	-
+C/quick_setup/dd/buffer_tank	holds	Quick setup stores 500 L store-sized volume; default 35 L	custom_components/heatpump_optimizer/quick_setup.py:95	QUICK_SETUP_BUFFER_VOLUME: Final = 500.0; const.py:1532 DEFAULT_BUFFER_TANK_VOLUME: Final = 35.0
+C/quick_setup/dd/buffer_tank	unsure	Planned as store only with throttling valve (not checked)	-	-
+C/quick_setup/dd/dhw_tank	noclaim	Leave on if pump makes hot water	-	-
+C/quick_setup/dd/wood_furnace	unsure	Holds DHW charging while fire detected; no throttling valve needed (not checked)	-	-
+C/quick_setup/dd/wood_tank_top_entity	holds	Two-probe mean counted only above buffer +2 C; top alone taken 5 C lower	custom_components/heatpump_optimizer/external_heat.py:100,114	return top - 5.0; return mean - (hp_tank + WOOD_TANK_MIN_MARGIN); const.py:397 WOOD_TANK_MIN_MARGIN: Final = 2.0
+C/quick_setup/dd/wood_tank_bottom_entity	holds	Bottom probe alone gives no estimate	custom_components/heatpump_optimizer/external_heat.py:96-100	wood_mean_temperature: if top is None: return None
+C/quick_setup/dd/wood_buffer_tank	unsure	Two-tank model gating conditions (not checked)	-	-
+C/setup_overview/title	noclaim	Title	-	-
+C/setup_overview/D	noclaim	Empty slot shown as empty	-	-
+C/device_prefill/D	noclaim	Device prefill description	-	-
+C/device_prefill/dd/prefill_device	noclaim	Prefill wording	-	-
+C/device_prefill/data/compressor_freq_sensor	noclaim	Label	-	-
+C/device_prefill/dd/dhw_setpoint	noclaim	Name-matched suggestion wording	-	-
+C/device_prefill/dd/dhw_min_temperature	noclaim	Name-matched suggestion wording	-	-
+C/device_prefill/dd/dhw_legionella_temperature	noclaim	Name-matched suggestion wording	-	-
+C/device_prefill/dd/heat_pump_max_power	unsure	Read as kW of heat divided by nominal COP (not checked)	-	-
+C/device_prefill/dd/compressor_freq_sensor	noclaim	Suggestion only when empty	-	-
+C/device_prefill/dd/outdoor_temp_entity	noclaim	Suggestion only when empty	-	-
+C/device_prefill/dd/dhw_temp_entity	noclaim	Suggestion only when empty	-	-
+C/device_prefill/dd/heat_pump_supply_temp_entity	noclaim	Suggestion only when empty	-	-
+C/device_prefill/dd/heat_pump_return_temp_entity	noclaim	Suggestion only when empty	-	-
+C/device_prefill/dd/heat_pump_capacity_limited_entity	noclaim	Switch not sensor; wording	-	-
+C/device_prefill/dd/heat_pump_fault_entity	unsure	GCHV non-blocking warnings read as fault (not checked)	-	-
+C/device_prefill/dd/heat_pump_fault_text_entities	noclaim	Description wording	-	-
+C/assistant_setup/D	unsure	Comfort and hot-water temps never proposed (not checked)	-	-
+C/assistant_setup/dd/assistant_answer	holds	Assistant reply at most 12 items	custom_components/heatpump_optimizer/assistant.py:525	if len(items) > _MAX_SUGGESTIONS: (_MAX_SUGGESTIONS = 12, assistant.py:46)
+C/assistant_setup_ai_task/D	unsure	Comfort and hot-water temps never proposed (not checked)	-	-
+C/assistant_setup_ai_task/dd/assistant_notes	noclaim	Not stored	-	-
+C/assistant_setup_ai_task/dd/ai_task_entity	noclaim	Data-sharing wording	-	-
+C/zone_groups/D	unsure	Zones replace one/two-zone choice while saved (not checked)	-	-
+C/zone_groups/dd/room_temperature_entities	noclaim	Label	-	-
+C/zone_groups/dd/zone_pick	noclaim	Nothing saved until save	-	-
+C/zone_group/D	noclaim	Estimates fine for proportions	-	-
+C/zone_group/dd/zone_rooms	unsure	Thermometer in one zone only (not checked)	-	-
+C/zone_group/dd/zone_emitter	noclaim	Advice	-	-
+C/zone_group/dd/zone_loss_factor	noclaim	Advice: 1 normal, 1.5 corner	-	-
+C/zone_group/dd/zone_day_c	unsure	Empty follows house; required for zone with no emitter (not checked)	-	-
+C/zone_group/dd/zone_night_c	unsure	Empty keeps day target around clock (not checked)	-	-
+C/zone_group/dd/zone_area_m2	noclaim	Proportions only	-	-
+config/error/invalid_tibber_token	noclaim	Error text	-	-
+config/error/tibber_token_required	unsure	Token required when Tibber source (not checked)	-	-
+config/error/price_entity_required	unsure	Sensor required for entity source (not checked)	-	-
+config/error/price_entity_empty	noclaim	Error text	-	-
+config/error/price_entity_no_series	noclaim	Error text	-	-
+config/error/cannot_connect	noclaim	Error text	-	-
+config/error/invalid_dhw_windows	unsure	Time-list parse rule (not checked)	-	-
+config/error/dhw_window_too_short	holds	DHW window shorter than 15 min rejected; plan in 15 min steps	custom_components/heatpump_optimizer/dhw_schedule.py:722	if any(window_minutes(w) < MIN_WINDOW_MINUTES for w in windows):
+config/error/silent_mode_window_too_short	unsure	Silent window shorter than step rejected (not checked)	-	-
+config/error/silent_mode_fraction_uncapped	unsure	Kept fraction must be below 1.0 (not checked); default 1.0 caps nothing const.py:617	-	-
+config/error/silent_mode_under_floor	unsure	Ceiling under min power on on/off compressor (not checked)	-	-
+config/error/dhw_min_too_close	holds	DHW minimum must be at least 5 C below setpoint	custom_components/heatpump_optimizer/comfort_band.py:146	return minimum, setpoint, setpoint - DHW_MIN_TEMP_SETPOINT_MARGIN; const.py:1563 = 5.0
+config/error/min_above_target	unsure	Minimum above target rejected (not checked)	-	-
+config/error/max_below_target	unsure	Maximum below target rejected (not checked)	-	-
+config/error/night_below_limit	unsure	Night temp below allowed night fall rejected (not checked)	-	-
+config/error/day_window_empty	unsure	Day period empty rejected (not checked)	-	-
+config/error/comfort_outside_band	unsure	Day inside band, night not above it (not checked)	-	-
+config/error/min_power_above_max	unsure	Min power above max rejected (not checked)	-	-
+config/error/stored_value_out_of_range	unsure	Range widened for save (not checked)	-	-
+config/error/flow_target_needs_two_zone	unsure	Flow target needs two-zone model (not checked)	-	-
+config/error/prefill_device_unreadable	noclaim	Error text	-	-
+config/error/heat_curve_entity_in_use	unsure	Entity already used by optimizer rejected (not checked)	-	-
+config/error/scenario_entity_required	unsure	Scenario entity required for entity/external (not checked)	-	-
+config/error/scenario_entity_not_price	noclaim	Error text	-	-
+config/error/scenario_currency_mismatch	unsure	Factor must differ from 1.0 when currencies differ (not checked)	-	-
+config/error/assistant_bad_format	noclaim	Error text	-	-
+config/error/assistant_too_many	holds	Reply above 12 items rejected	custom_components/heatpump_optimizer/assistant.py:525	if len(items) > _MAX_SUGGESTIONS:
+config/error/assistant_ai_task_unavailable	noclaim	Error text	-	-
+config/error/assistant_ai_task_failed	holds	AI Task no answer within 60 s fails	custom_components/heatpump_optimizer/assistant_flow.py:53	AI_TASK_TIMEOUT_SECONDS: Final = 60
+config/error/zone_room_taken	noclaim	Error text	-	-
+config/error/zone_target_needed	unsure	Zone without emitter needs day target (not checked)	-	-
+config/error/zone_night_needs_day	unsure	Night target needs day target (not checked)	-	-
+config/error/zone_no_emitter	unsure	At least one zone needs emitter (not checked)	-	-
+config/error/zone_groups_refused	noclaim	Error text	-	-
+config/error/assistant_all_refused	noclaim	Error text	-	-
+config/error/zone_night_above_day	unsure	Night target not above day target (not checked)	-	-
+config/error/too_many_rooms	holds	At most 32 room thermometers	custom_components/heatpump_optimizer/rooms.py:41	ROOMS_MAX = 32; zone_flow.py:260 if len(chosen) > rooms.ROOMS_MAX
+config/abort/reauth_successful	noclaim	Abort text	-	-
+config/abort/reconfigure_successful	noclaim	Abort text	-	-
+exceptions/config_entry_not_found/message	noclaim	Message text	-	-
+exceptions/config_entry_not_loaded/message	noclaim	Message text	-	-
+exceptions/no_loaded_config_entry/message	noclaim	Message text	-	-
+exceptions/set_thermal_params_no_hot_water/message	unsure	Rejects tank params without hot water (not checked)	-	-
+exceptions/set_thermal_params_dhw_min_no_deadband/message	holds	DHW minimum at most setpoint minus 5 C	custom_components/heatpump_optimizer/services.py:877	ceiling = float(setpoint) - DHW_MIN_TEMP_SETPOINT_MARGIN
+exceptions/set_thermal_params_house_field_two_zone/message	unsure	One-zone field rejected in two-zone (not checked)	-	-
+exceptions/set_thermal_params_zone_field_one_zone/message	unsure	Two-zone field rejected in one-zone (not checked)	-	-
+exceptions/assign_entity_duplicate/message	unsure	Duplicate heat-pump entry refused (not checked)	-	-
+exceptions/assign_entity_wrong_domain/message	noclaim	Message text	-	-
+exceptions/assign_entity_shared/message	unsure	Entity already assigned refused (not checked)	-	-
+exceptions/apply_topology_exchanger_tank/message	unsure	Exchanger only for separate DHW tank (not checked)	-	-
+exceptions/apply_topology_plumbing_layout/message	noclaim	Message text	-	-
+exceptions/apply_topology_unsupported/message	noclaim	Message text	-	-
+exceptions/windows_invalid_time/message	unsure	Time token must be HH:MM (not checked)	-	-
+exceptions/windows_invalid_minute/message	unsure	Minutes 60 or more invalid (not checked)	-	-
+exceptions/windows_invalid_hour/message	unsure	Hour later than 24:00 invalid (not checked)	-	-
+exceptions/windows_selector_without_range/message	unsure	Day selector needs range (not checked)	-	-
+exceptions/windows_invalid_range/message	unsure	Range must be HH:MM-HH:MM (not checked)	-	-
+exceptions/windows_empty_range/message	unsure	Equal start and end invalid (not checked)	-	-
+exceptions/comfort_band_min_above_target/message	unsure	Contradiction message (not checked)	-	-
+exceptions/comfort_band_max_below_target/message	unsure	Contradiction message (not checked)	-	-
+exceptions/comfort_band_night_above_day/message	unsure	Contradiction message (not checked)	-	-
+exceptions/comfort_band_night_below_limit/message	unsure	Contradiction message (not checked)	-	-
+exceptions/comfort_band_day_window_empty/message	unsure	Contradiction message (not checked)	-	-
+exceptions/comfort_band_day_outside_band/message	unsure	Contradiction message (not checked)	-	-
+exceptions/comfort_band_night_outside_band/message	unsure	Contradiction message (not checked)	-	-
+exceptions/manual_plan_invalid_expires_at/message	noclaim	Message text	-	-
+exceptions/manual_plan_no_hot_water/message	unsure	No tank refused (not checked)	-	-
+exceptions/away_invalid_return_time/message	noclaim	Message text	-	-
+exceptions/boost_invalid_duration/message	holds	Boost lasts 15 min to 8 h	custom_components/heatpump_optimizer/boost.py:62-63	BOOST_MIN = timedelta(minutes=15); BOOST_MAX = timedelta(hours=BOOST_MAX_HOURS)
+exceptions/boost_all_needs_block/message	unsure	Channel all needs block true (not checked)	-	-
+exceptions/block_length_needs_all/message	unsure	Channel alone is two-hour block (not checked)	-	-
+exceptions/boost_no_hot_water/message	noclaim	Message text	-	-
+exceptions/manual_plan_slots_not_a_list/message	noclaim	Message text	-	-
+exceptions/manual_plan_invalid_slot/message	noclaim	Message text	-	-
+exceptions/manual_plan_invalid_datetime/message	noclaim	Message text	-	-
+exceptions/manual_plan_end_not_after_start/message	noclaim	Message text	-	-
+exceptions/manual_plan_slots_overlap/message	noclaim	Message text	-	-
+exceptions/manual_plan_expiry_not_future/message	noclaim	Message text	-	-
+exceptions/manual_plan_slot_beyond_window/message	holds	Manual-plan window 20 hours from now	custom_components/heatpump_optimizer/const.py:1836	MANUAL_PLAN_WINDOW_HOURS: Final = 20
+exceptions/run_optimization_no_prices/message	holds	Fewer than four price steps stops optimization	custom_components/heatpump_optimizer/coordinator.py:1259	return int(np.sum(self.price_known)) >= 4
+exceptions/factory_reset_not_applied/message	unsure	Factory reset not applied when unload refused or store unreadable (not checked)	-	-
+exceptions/run_optimization_solve_failed/message	noclaim	Message text	-	-
+exceptions/run_optimization_sign_in_refused/message	unsure	Tibber refused token; reauthenticate	coordinator.py:8195	key built by f-string prefix "run_optimization_"; raise site unread
+exceptions/run_optimization_refresh_failed/message	unsure	optimization did not run; error in log	coordinator.py:8189	key dynamic; raise site unread
+exceptions/simulate_plan_no_plan/message	unsure	no plan yet so what-if cannot run	services.py:1471	translation_key="diagnose_interval_failed" seen; simulate raise site not read
+exceptions/simulate_plan_no_prices/message	unsure	fewer than four price steps refuse what-if	unread	no decisive code found (grep "four|< *4" non-matching)
+exceptions/simulate_plan_invalid_wood_slots/message	holds	wood slots need start, later end, litres amount	wood_fuel.py:416	def _wood_slots_error(slots, stamps) -> str|None
+exceptions/simulate_plan_wood_fuel_not_ready/message	holds	wood efficiency must be 10 to 95 percent	wood_fuel.py:194	not 10.0 <= eff <= 95.0
+exceptions/diagnose_interval_failed/message	noclaim	no checkable fact	none	none
+exceptions/system_identification_disabled/message	holds	option label "Salli kertaluonteinen mittauskoe" matches fi.json	const.py:711	DEFAULT_SYSID_ENABLED: Final = False
+exceptions/system_identification_not_armed_running/message	unsure	not armed when experiment armed or running	sysid.py:1391	refusal keys map to system_identification_not_armed_<key>; cause enum unread
+exceptions/system_identification_not_armed_sweep_no_flow/message	unsure	no metered flow set-point to sweep	sysid.py:1391	cause enum unread
+exceptions/system_identification_not_armed_sweep_narrow/message	unsure	power band too narrow to sweep	sysid.py:1391	cause enum unread
+exceptions/system_identification_not_armed_slab_unconfigured/message	unsure	slab constants unset blocks two-state fit seed	sysid.py:1391	cause enum unread
+exceptions/system_identification_not_armed_cannot_arm/message	unsure	experiment cannot be armed now	sysid.py:1391	cause enum unread
+exceptions/system_identification_not_armed_converged_no_flow/message	unsure	house converged and no flow set-point to probe ceiling	sysid.py:1391	cause enum unread
+exceptions/system_identification_not_armed_fit_recent_no_flow/message	unsure	fit ran recently; waits minimum days	sysid.py:498	min_days_between_runs: float = 30.0 (minimum wait value not verified as the sheet's fit_min_days)
+exceptions/system_identification_not_armed_converged_probe_recent/message	unsure	ceiling probe ran recently; waits minimum	sysid.py:107	PROBE_MIN_CYCLES = 2 (probe wait not verified)
+exceptions/system_identification_not_armed_fit_recent_probe_recent/message	unsure	both fit and probe recent; both waits	sysid.py:498	min_days_between_runs: float = 30.0 (probe wait unread)
+exceptions/simulate_plan_failed/message	noclaim	no checkable fact	none	none
+exceptions/restore_learned_snapshot_no_snapshot/message	unsure	snapshot needs healthy inputs and in-band accuracy	unread	no decisive code found
+exceptions/restore_learned_snapshot_undo_refused/message	unsure	HA refused unload; settings and learned state unchanged	coordinator.py:1169	translation_key="restore_learned_snapshot_undo_refused" (body unread)
+exceptions/restore_learned_snapshot_no_refit/message	holds	refit needs three settled days of evidence	accuracy.py:692	REFIT_SETTLED_DAYS = 3.0
+exceptions/restore_learned_snapshot_no_refit/message	unsure	refit needs an active drift alarm	unread	drift-alarm gate not located
+exceptions/process_worker_timeout/message	unsure	worker silent {minutes} min; restarted; last plan kept	coordinator.py:1645	log_held(...,"keeping the last plan, a fresh worker starts next cycle"); minutes source unread; DEADLINE_S=1800 at work.py:50
+exceptions/process_worker_killed/message	holds	OS stopped worker, restarts next cycle; last plan kept	coordinator.py:1645	killed=isinstance(err, worker_pipe.ProcessWorkerKilled); log "fresh worker starts next cycle"
+exceptions/process_worker_unusable/message	holds	worker failed {cycles} consecutive cycles; last plan kept	coordinator.py:1661	"The optimization worker failed for {n} consecutive cycles; "
+exceptions/update_failed/message	holds	error updating data with technical detail	coordinator.py:8189	_raise_update_failed("update_failed", f"Error updating data; technical detail: {err}", ...)
+exceptions/tibber_auth_failed/message	unsure	Tibber refused token (HTTP status); reauth	coordinator.py:8195	_raise_auth_failed("tibber_auth_failed", failure, ...); status source unread
+exceptions/tibber_fetch_failed/message	holds	prices not fetched; technical detail	coordinator.py:8196	_raise_update_failed(f"tibber_fetch_failed{failure.price_suffix}", failure, None, ...)
+exceptions/tibber_fetch_failed_no_token/message	unsure	no Tibber token configured	unread	suffix mapping not read
+exceptions/tibber_fetch_failed_http_status/message	unsure	HTTP status answer	unread	suffix mapping not read
+exceptions/tibber_fetch_failed_no_prices/message	unsure	Tibber returned no usable prices	unread	suffix mapping not read
+exceptions/tibber_fetch_failed_no_homes/message	unsure	account has no home	unread	suffix mapping not read
+exceptions/tibber_fetch_failed_network/message	unsure	Tibber not reachable over network	unread	suffix mapping not read
+exceptions/tibber_fetch_failed_entity_empty/message	unsure	price entity empty	unread	suffix mapping not read
+exceptions/tibber_fetch_failed_entity_no_series/message	unsure	price entity publishes no today/tomorrow series	unread	suffix mapping not read
+exceptions/debug_collect_inactive/message	holds	no debug collection running for entry	debugger.py:1125	translation_key="debug_collect_inactive"
+exceptions/quiet_windows_overlap_hot_water/message	unsure	off window overlaps hot-water window on day	services.py:522	translation_key=f"quiet_windows_overlap_{overlap.kind}"; kind values unread
+exceptions/quiet_windows_overlap_silent/message	unsure	off window overlaps silent window on day	services.py:522	translation_key=f"quiet_windows_overlap_{overlap.kind}"; kind values unread
+exceptions/assistant_entry_id_required/message	unsure	several entries loaded; entry_id needed	services.py:1493	translation_key="assistant_entry_id_required" (condition unread)
+exceptions/assistant_brief_failed/message	noclaim	no checkable fact	services.py:1511	translation_key="assistant_brief_failed"
+exceptions/assistant_bad_format/message	unsure	reply not readable as hpo-suggest/1 JSON	assistant_flow.py:42	"unknown-format": "assistant_bad_format" (format name unverified)
+exceptions/assistant_one_source/message	unsure	fill either reply field or AI Task entity, not both	assistant_flow.py:101	return answer, entity, "assistant_one_source" (condition unread)
+O/init/D	noclaim	no checkable fact	none	none
+O/menu_overview_setup/D	noclaim	menu wording only	none	none
+O/menu_comfort_hot_water/D	noclaim	menu wording only	none	none
+O/menu_hot_water_hardware/D	noclaim	menu wording only	none	none
+O/menu_savings_energy/D	noclaim	menu wording only	none	none
+O/menu_grid/D	noclaim	menu wording only; grid guards named	none	none
+O/menu_heating_building/D	noclaim	menu wording only	none	none
+O/menu_thermal_model/D	noclaim	menu wording only	none	none
+O/menu_sensors/D	noclaim	menu wording only	none	none
+O/menu_learning_system/D	noclaim	menu wording only	none	none
+O/find_setting/D	noclaim	UI wording only	none	none
+O/find_setting/dd/setting	noclaim	UI wording only	none	none
+O/all_settings/D	noclaim	UI wording only; nothing saved	none	none
+O/entities/D	unsure	only weather forecast and electricity price source are required	none	not verified against required-field schema
+O/entities/dd/after_save	noclaim	UI wording only	none	none
+O/entities/§/credentials/dd/price_entity	external	raw_today and raw_tomorrow are typical attributes	none	product fact, no code decides
+O/entities/§/credentials/dd/price_surcharge	holds	surcharge added after VAT	scenario_savings.py:514	p_h = raw_p * currency_factor * float(ctx.vat) + float(ctx.surcharge)
+O/entities/§/credentials/dd/price_vat	holds	price = value x VAT + surcharge; VAT default 1.0 leaves values	const.py:42	DEFAULT_PRICE_VAT: Final = 1.0
+O/entities/§/indoor/data/space_setpoint_entity	noclaim	label only	none	none
+O/entities/§/indoor/data/space_setpoint_power_feedback	noclaim	label only	none	none
+O/entities/§/indoor/data/space_setpoint_low_limit_entity	noclaim	label only	none	none
+O/entities/§/indoor/data/space_setpoint_high_limit_entity	noclaim	label only	none	none
+O/entities/§/indoor/data/space_setpoint_high_limit_c	noclaim	label only	none	none
+O/entities/§/indoor/dd/space_setpoint_entity	unsure	optimizer writes setpoint each plan step under Control; turning off writes back prior value	none	deciding code not located in this pass
+O/entities/§/indoor/dd/space_setpoint_unit	holds	default unit is indoor	const.py:907	DEFAULT_SPACE_SETPOINT_UNIT: Final = "indoor"
+O/entities/§/indoor/dd/space_setpoint_unit	unsure	unit is declaration, never inferred from entity; Control writes plan room or water temp	none	inference absence not verified
+O/entities/§/indoor/dd/flow_min_lift_k	holds	default lift 5 K	const.py:934	DEFAULT_FLOW_MIN_LIFT_K: Final = 5.0
+O/entities/§/indoor/dd/flow_min_lift_k	unsure	lowest-power water set-point = inlet plus lift; return entity uses first three sources only	none	not verified
+O/entities/§/indoor/dd/flow_heat_c	holds	default flow target 55 C	const.py:919	DEFAULT_FLOW_HEAT_C: Final = 55.0
+O/entities/§/indoor/dd/flow_heat_c	holds	max written flow set-point 70 C cap	const.py:924	FLOW_HEAT_C_MAX: Final = 70.0
+O/entities/§/indoor/dd/flow_heat_c	holds	flow target below 30 C not offered	const.py:927	FLOW_LIMIT_C_MIN: Final = 30.0
+O/entities/§/indoor/dd/flow_heat_c	holds	off gate 25 C for flow target	pump_arbiter.py:249	FLOW_GATE_C = 25.0
+O/entities/§/indoor/dd/flow_heat_c	unsure	off gate 20 C for return target	unread	no return gate constant located
+O/entities/§/indoor/dd/flow_heat_c	unsure	space boost writes entity own max up to 70 C	dhw_planner.py:607	boost_top = min(70.0, rating_max_temp) is DHW, not space boost
+O/entities/§/indoor/dd/frost_hold	holds	frost hold on by default	const.py:940	DEFAULT_FROST_HOLD: Final = True
+O/entities/§/indoor/dd/frost_hold	unsure	idle step below threshold keeps switch on; on again if reads off; off again at 1 K above	frost_hold.py:106	if out is None or out < cfg.frost_hold_below_c; clear at + CLEAR_K (1.0, frost_hold.py:55)
+O/entities/§/indoor/dd/frost_hold_below_c	holds	default threshold +2 C	const.py:942	DEFAULT_FROST_HOLD_BELOW_C: Final = 2.0
+O/entities/§/indoor/dd/space_setpoint_power_feedback	holds	on by default	const.py:947	DEFAULT_SPACE_SETPOINT_POWER_FEEDBACK: Final = True
+O/entities/§/indoor/dd/space_setpoint_power_feedback	holds	feedback offset within plus or minus 1.5 K	pump_arbiter.py:305	FEEDBACK_OFFSET_K = 1.5
+O/entities/§/indoor/dd/space_setpoint_power_feedback	holds	1 K per kW under planned draw	pump_arbiter.py:291	FEEDBACK_K_PER_KW = 1.0
+O/entities/§/indoor/dd/space_setpoint_power_feedback	holds	bounded 0.3 K below temperature	pump_arbiter.py:303	FEEDBACK_DOWN_K = 0.3
+O/entities/§/indoor/dd/space_setpoint_power_feedback	unsure	10 % above min power floor; 5 min start lift; 10 min polling; 600 s controller drop	unread	not located in this pass
+O/entities/§/indoor/dd/space_setpoint_low_limit_entity	unsure	also used by Frost hold to raise held set-point to floor	unread	not verified
+O/entities/§/indoor/dd/space_setpoint_high_limit_entity	unsure	lower of entity-max and typed max applies	unread	not verified
+O/entities/§/indoor/dd/space_setpoint_high_limit_c	unsure	lower of typed max and sensor max applies; empty uses entity own max	unread	not verified
+O/entities/§/frost/data/frost_hold	noclaim	label only	none	none
+O/comfort/§/schedule/dd/comfort_temp_night	noclaim	advice only	none	none
+O/comfort/§/weekend/dd/comfort_temp_day_weekend	unsure	defaults to weekday daytime value	unread	not verified
+O/comfort/§/weekend/dd/comfort_temp_night_weekend	unsure	defaults to weekday night value	unread	not verified
+O/comfort/§/weekend/dd/day_end_hour_weekend	unsure	evening hour weekend night starts	unread	not verified
+O/comfort/§/weekend/dd/day_start_hour_weekend	unsure	morning hour weekend day starts	unread	not verified
+O/comfort/§/holiday/dd/holiday_comfort_temp_day	unsure	away setback wins if away active	unread	precedence not verified
+O/comfort/§/holiday/dd/holiday_day_end_hour	unsure	evening hour holiday night starts	unread	not verified
+O/comfort/§/holiday/dd/holiday_day_start_hour	unsure	morning hour holiday day starts	unread	not verified
+O/comfort/§/mold/data/mold_guard_enabled	noclaim	label only	none	none
+O/comfort/§/mold/dd/indoor_humidity_entity	unsure	no humidity sensor means mold guard stays off	coordinator.py:6473	def _indoor_humidity_value(self) -> float | None (off-path unread)
+O/comfort/§/mold/dd/mold_guard_enabled	holds	mold guard off by default	const.py:1363	DEFAULT_MOLD_GUARD_ENABLED: Final = False
+O/comfort/§/mold/dd/mold_guard_enabled	holds	mold surface humidity limit 80 percent	const.py:1370	MOLD_SURFACE_RH_LIMIT: Final = 0.8
+O/comfort/§/mold/dd/mold_guard_enabled	unsure	never heats past comfort target	unread	not verified
+O/comfort/§/mold/dd/mold_floor_breach_margin	unsure	binary sensor fires when room falls below margin below floor	unread	default 0.5 at const.py:1375 not matched to sheet text
+O/comfort/§/mold/dd/thermal_bridge_frsi	holds	default fRsi 0.75	const.py:1368	DEFAULT_THERMAL_BRIDGE_FRSI: Final = 0.75
+O/hot_water/D	noclaim	advice; combi note placeholder	none	none
+O/hot_water/§/schedule/dd/dhw_windows	unsure	no selector means times every day; empty means learned from use	unread	dhw schedule parser not located
+O/hot_water/§/schedule/dd/holiday_dhw_windows	unsure	holiday windows used on holiday-calendar days; empty keeps ordinary	unread	not verified
+O/hot_water/§/schedule/dd/dhw_windows_by_day	unsure	weekday field overrides holiday and ordinary; holiday over ordinary	unread	precedence not verified
+O/hot_water/§/by_day/dd/dhw_windows_mon	unsure	empty inherits holiday windows on holiday days else ordinary	unread	not verified
+O/hot_water/§/by_day/dd/dhw_windows_tue	unsure	empty inherits holiday windows on holiday days else ordinary	unread	not verified
+O/hot_water/§/by_day/dd/dhw_windows_wed	unsure	empty inherits holiday windows on holiday days else ordinary	unread	not verified
+O/hot_water/§/by_day/dd/dhw_windows_thu	unsure	empty inherits holiday windows on holiday days else ordinary	unread	not verified
+O/hot_water/§/by_day/dd/dhw_windows_fri	unsure	empty inherits holiday windows on holiday days else ordinary	unread	not verified
+O/hot_water/§/by_day/dd/dhw_windows_sat	unsure	empty inherits holiday windows on holiday days else ordinary	unread	not verified
+O/hot_water/§/by_day/dd/dhw_windows_sun	unsure	empty inherits holiday windows on holiday days else ordinary	unread	not verified
+O/hot_water/§/temperatures/data/dhw_setpoint_entity	noclaim	label only	none	none
+O/hot_water/§/temperatures/dd/dhw_setpoint_entity	unsure	repair card offers raise when pump set-point is below disinfection or DHW minimum	unread	repair-card code not located
+O/building/D	unsure	valve-target-only-two-zone: flow-temperature write to valve entity needs two-zone model	unread	const or error key flow_target_needs_two_zone exists in fi.json only
+O/building/§/valve/data/flow_curve_cop_enabled	noclaim	label only	none	none
+O/building/§/valve/data/valve_outlet_temp_entity	noclaim	label only	none	none
+O/building/§/valve/dd/flow_curve_cop_enabled	holds	default off	const.py:1013	DEFAULT_FLOW_CURVE_COP_ENABLED: Final = False
+O/building/§/valve/dd/flow_curve_cop_enabled	unsure	learned offset caps at 15 K below curve and 75 C supply; not with mixing valve	unread	not verified
+O/building/§/valve/dd/mixing_valve_mode	holds	mode options none, manual, smart_read, smart_write labelled as sheet	translations/fi.json:/selector/mixing_valve_mode	labels match options
+O/building/§/valve/dd/mixing_valve_target	holds	default target 0 (use comfort band top)	const.py:1018	DEFAULT_MIXING_VALVE_TARGET: Final = 0.0
+O/building/§/valve/dd/mixing_valve_target	unsure	0 uses top of comfort band; recommended	unread	not verified
+O/building/§/valve/dd/mixing_valve_target_entity	unsure	entity read instead of fixed value	unread	not verified
+O/building/§/valve/dd/mixing_valve_write_entity	unsure	writes target after each plan cycle, only on change	unread	not verified
+O/building/§/valve/dd/mixing_valve_write_target_kind	unsure	default indoor; flow derived from same curve	const.py:907	DEFAULT_SPACE_SETPOINT_UNIT is a different key; valve default unread
+O/building/§/valve/dd/valve_outlet_temp_entity	unsure	with tank sensor and heat power shows heat taken; two-floor answers	unread	not verified
+O/building/§/buffer/dd/buffer_max_temperature	holds	default max 70 C	const.py:1015	DEFAULT_BUFFER_MAX_TEMP: Final = 70.0
+O/building/§/buffer/dd/buffer_max_temperature	unsure	never charged above this, however cheap	unread	not verified
+O/building/§/buffer/dd/buffer_tank_volume	holds	100 L store minimum	const.py:1544	BUFFER_STORE_MIN_VOLUME: Final = 100.0
+O/building/§/buffer/dd/buffer_tank_volume	unsure	planned as store only with throttling valve and >=100 L	battery.py:335	comment only; gate code unread
+O/building/§/plant_room/data/buffer_room_temp_entity	noclaim	label only	none	none
+O/building/§/plant_room/dd/tank_room_temperature	holds	default 20 C room temp for storage tanks	const.py:1574	DEFAULT_TANK_ROOM_TEMP = DHW_COOLING_REFERENCE_AMBIENT_TEMP (20 C, const.py:1572)
+O/building/§/plant_room/dd/buffer_room_temp_entity	unsure	live sensor replaces room temp for buffer and combi buffer only; stale falls back	const.py:1069	CONF_BUFFER_ROOM_TEMP_ENTITY comment only; gating unread
+O/building/§/combi/data/combi_store	noclaim	label only	none	none
+O/building/§/combi/dd/dhw_combi_tank_type	holds	selecting type fills the two numbers via presets	const.py:1139	DEFAULT_DHW_COMBI_TANK_TYPE: Final = "internal_coil"; presets const.py:1133-1137
+O/building/§/combi/dd/combi_dhw_effectiveness	holds	internal coil effectiveness 0.85	const.py:1134	"internal_coil": CombiTankPreset(0.85, 30.0)
+O/building/§/combi/dd/combi_dhw_effectiveness	holds	tank-in-tank effectiveness 0.95	const.py:1135	"tank_in_tank": CombiTankPreset(0.95, 150.0)
+O/building/§/combi/dd/combi_dhw_effectiveness	holds	fresh-water station effectiveness 0.75	const.py:1136	"external_station": CombiTankPreset(0.75, 0.0)
+O/building/§/combi/dd/combi_dhw_effectiveness	holds	effectiveness range lower bound 0.1	const.py:1098	COMBI_DHW_EFFECTIVENESS_FLOOR: Final = 0.1
+O/building/§/combi/dd/combi_dhw_effectiveness	external	measurement procedure and station flow table advice	none	procedure, no code decides
+O/building/§/combi/dd/combi_potable_volume_l	holds	fresh-water station stores 0 L	const.py:1136	"external_station": CombiTankPreset(0.75, 0.0)
+O/building/§/combi/dd/dhw_combi_legionella_force	holds	legionella cycle off by default at 3 L or less	const.py:1116	DEFAULT_DHW_COMBI_LEGIONELLA_FORCE: Final = False
+O/building/§/combi/dd/dhw_combi_legionella_force	holds	threshold 3 L potable volume	const.py:1146	COMBI_LEGIONELLA_POTABLE_LIMIT_L: Final = 3.0
+O/building/§/combi/dd/combi_store	unsure	combi needs throttling valve, >=100 L, hot water on, no wood coil	unread	gates not located
+O/building/§/wood/data/wood_lighting_lead_minutes	noclaim	label only	none	none
+O/building/§/wood/dd/dhw_wood_coil_enabled	unsure	cold inlet through wood coil; only when wood tank modelled as own store	unread	not verified
+O/building/§/wood/dd/external_heat_decay_minutes	unsure	detected external heat kept after evidence fades; default 90 min	const.py:359	DEFAULT_EXTERNAL_HEAT_DECAY_MINUTES: Final = 90.0
+O/building/§/wood/dd/external_heat_detection_enabled	holds	external heat detection off by default	const.py:357	DEFAULT_EXTERNAL_HEAT_ENABLED: Final = False
+O/building/§/wood/dd/external_heat_detection_enabled	unsure	detects warming with heat pump off or faster than heat pump; holds planned electric hot water	unread	not verified
+O/building/§/wood/dd/external_heat_entity	unsure	flue probe trusted for an hour after last report	external_heat.py:57	EXTERNAL_HEAT_FLUE_ON_C = 30.0 (threshold only); one-hour staleness not located
+O/building/§/wood/dd/external_heat_min_rise	noclaim	advice on raising threshold	const.py:358	DEFAULT_EXTERNAL_HEAT_MIN_RISE: Final = 1.5 (no sheet default)
+O/building/§/wood/dd/valve_outlet_temp_entity	unsure	blended flow lets plan see share covered; no buffer sensor means no fire credit	unread	not verified
+O/building/§/wood/dd/wood_furnace_efficiency	holds	efficiency is percent; valid 10 to 95	wood_fuel.py:194	not 10.0 <= eff <= 95.0
+O/building/§/wood/dd/wood_lighting_lead_minutes	unsure	light furnace this long before the wood-beats-pump window	const.py:385	DEFAULT_WOOD_LIGHTING_LEAD_MINUTES: Final = 60.0; sensor wiring unread
+O/building/§/wood/dd/wood_furnace_enabled	unsure	off hides probes and price; 500 L volume alone does not enable	const.py:373	DEFAULT_WOOD_TANK_VOLUME: Final = 500.0; enable gating unread
+O/building/§/wood/dd/wood_packing	holds	packed is default	const.py:380	DEFAULT_WOOD_PACKING: Final = "packed"
+O/building/§/wood/dd/wood_packing	holds	loose billed at 0.60 of packed	wood_fuel.py:34	"birch": {"packed": 1900.0, "loose": 1140.0} (ratio 0.60; pine 1500/900, mixed 1700/1020)
+O/building/§/wood/dd/wood_price_sek_m3	unsure	empty keeps cheaper-than-pump sensor unavailable; no silent default	wood_fuel.py:137	assert cfg.wood_price_sek_m3 is not None; unavailable path unread
+O/building/§/wood/dd/wood_tank_volume	noclaim	definition only	none	none
+O/building/§/hybrid/data/hybrid_source_enabled	noclaim	label only	none	none
+O/building/§/hybrid/data/hybrid_source_design_spread	noclaim	label only	none	none
+O/building/§/hybrid/dd/hybrid_source_enabled	unsure	source in series after buffer; bought only if cheaper; needs throttling valve, one tank, no wood	unread	not verified
+O/building/§/hybrid/dd/hybrid_source_cost	unsure	fuel price per delivered kWh used when no fresh cost entity	unread	not verified
+O/building/§/hybrid/dd/hybrid_source_cost_entity	unsure	fresh cost entity overrides number	unread	not verified
+O/building/§/hybrid/dd/hybrid_source_availability_entity	unsure	not set means always available; unavailable or unknown means not available	unread	not verified
+O/building/§/hybrid/dd/hybrid_source_capacity_kw	unsure	0 means source covers any demand	unread	not verified
+O/building/§/hybrid/dd/hybrid_source_hold_temp	unsure	0 means source only tops flow to heating curve	unread	not verified
+O/building/§/hybrid/dd/hybrid_source_design_spread	holds	design spread default 5 K	const.py:2009	DEFAULT_HYBRID_SOURCE_DESIGN_SPREAD_K: Final = 5.0
+O/building/§/hybrid/dd/hybrid_source_design_spread	external	10 K for radiators advice	none	advice, no code decides
+O/building/§/hybrid/dd/hybrid_source_owns_dhw	unsure	source heats DHW while available, not heat pump	unread	not verified
+O/building/§/circulation/data/space_circulation_pump_entity	noclaim	label only	none	none
+O/building/§/circulation/dd/space_circulation_pump_entity	unsure	paused in idle slots; behind 100 L buffer with mixing valve also paused when rooms warm	circulation.py:188	on, reason = False, "the rooms are warm; the heat stays in the tank"; gate conditions unread
+O/building/§/circulation/dd/space_circulation_pump_entity	unsure	always runs when freezing or room near floor; zone groups pause idle only	unread	not verified
+O/building/§/circulation/dd/upper_fan_entity	unsure	no entity or unreadable means fans taken as running	emitters.py:224	def lists_upper_fan(config) -> bool; default-running path unread
+O/building/§/room_source/data/room_source_a_surface_entity	noclaim	label only	none	none
+O/building/§/room_source/data/room_source_a_flag_entity	noclaim	label only	none	none
+O/building/§/room_source/data/room_source_b_surface_entity	noclaim	label only	none	none
+O/building/§/room_source/data/room_source_b_flag_entity	noclaim	label only	none	none
+O/building/§/room_source/dd/room_source_a_kind	unsure	kind needs at least one sensor or switch	unread	not verified
+O/building/§/room_source/dd/room_source_a_zone	noclaim	definition only	none	none
+O/building/§/room_source/dd/room_source_a_surface_entity	noclaim	definition only	none	none
+O/building/§/room_source/dd/room_source_a_power_entity	noclaim	definition only	none	none
+O/building/§/room_source/dd/room_source_a_flag_entity	noclaim	definition only	none	none
+O/building/§/room_source/dd/room_source_a_surface_coeff	unsure	coeff pre-filled from kind	unread	not verified
+O/building/§/room_source/dd/room_source_a_firing_kwh	unsure	pre-filled from kind	unread	not verified
+O/building/§/room_source/dd/room_source_a_burn_hours	unsure	pre-filled from kind	unread	not verified
+O/building/§/room_source/dd/room_source_a_decay_hours	unsure	pre-filled from kind	unread	not verified
+O/building/§/room_source/dd/room_source_a_factor	unsure	factor 1.0 electric, about 3.0 air-to-air	unread	not verified
+O/building/§/room_source/dd/room_source_a_rated_kw	unsure	rated kW used when only flag configured	unread	not verified
+O/building/§/room_source/dd/room_source_b_kind	noclaim	definition only	none	none
+O/building/§/room_source/dd/room_source_b_zone	noclaim	definition only	none	none
+O/building/§/room_source/dd/room_source_b_surface_coeff	noclaim	definition only	none	none
+O/building/§/room_source/dd/room_source_b_firing_kwh	noclaim	definition only	none	none
+O/tuning/D	noclaim	trade-off advice	none	none
+O/tuning/§/wear/data/wear_autotune_enabled	noclaim	label only	none	none
+O/tuning/§/wear/dd/compressor_cycling_cost	unsure	default 0; Compressor Starts sensor disabled until enabled	unread	default not located; sensor default not verified
+O/tuning/§/wear/dd/compressor_rated_starts	noclaim	definition only	none	none
+O/tuning/§/wear/dd/compressor_replacement_cost	holds	default replacement cost 0 (pure observation)	const.py:1382	DEFAULT_COMPRESSOR_REPLACEMENT_COST: Final = 0.0
+O/tuning/§/wear/dd/wear_autotune_enabled	holds	wear autotune off by default	const.py:1389	DEFAULT_WEAR_AUTOTUNE_ENABLED: Final = False
+O/tuning/§/wear/dd/wear_autotune_enabled	unsure	wear price per start becomes floor under cycling cost; only insight changing plans	unread	not verified
+O/tuning/§/risk/data/price_tiles_enabled	noclaim	label only	none	none
+O/tuning/§/risk/dd/confidence_margins_enabled	holds	confidence margins off by default	const.py:1358	DEFAULT_CONFIDENCE_MARGINS_ENABLED: Final = False
+O/tuning/§/risk/dd/confidence_margins_enabled	holds	comfort floor margin capped at 0.8 C	const.py:1360	CONFIDENCE_MARGIN_CAP_C: Final = 0.8
+O/tuning/§/risk/dd/confidence_margins_enabled	unsure	margin shrinks to nothing as accuracy improves	unread	not verified
+O/tuning/§/risk/dd/price_risk_lambda	holds	default lambda 0 trusts guesses at face value	const.py:563	DEFAULT_PRICE_RISK_LAMBDA: Final = 0.0
+O/tuning/§/risk/dd/price_risk_lambda	unsure	premium proportional to past price-guess error	unread	not verified
+O/tuning/§/risk/dd/price_tiles_enabled	holds	price tiles off by default	const.py:1394	DEFAULT_PRICE_TILES_ENABLED: Final = False
+O/tuning/§/risk/dd/price_tiles_enabled	unsure	one what-if tile per solve; up to three for power-cap; 30-day average	unread	not verified
+O/heat_curve/D	holds	three control paths: MQTT topics, number entity, stored-curve kind	const.py:787	CONF_ECL110_DISPLACE_SET_TOPIC; const.py:795 CONF_HEAT_CURVE_DISPLACE_ENTITY; const.py:796 CONF_HEAT_CURVE_TARGET_KIND
+O/heat_curve/data/heat_curve_persistent_writes_per_day	noclaim	label only	none	none
+O/heat_curve/data/heat_curve_persistent_min_dwell_minutes	noclaim	label only	none	none
+O/heat_curve/dd/ecl110_displace_set_topic	unsure	nothing published while this and legacy command topic are empty	unread	not verified
+O/heat_curve/dd/ecl110_command_topic	noclaim	legacy JSON description	const.py:786	CONF_ECL110_COMMAND_TOPIC legacy
+O/heat_curve/dd/ecl110_state_topic	noclaim	definition only	none	none
+O/heat_curve/dd/ecl110_mqtt_retain	unsure	retained offset keeps last value on broker	unread	default const.py:1793 DEFAULT_ECL110_RETAIN: Final = False; retain path unread
+O/heat_curve/dd/ecl110_displace_min	noclaim	definition only; default -20 not stated in sheet	const.py:1794	DEFAULT_ECL110_DISPLACE_MIN: Final = -20.0
+O/heat_curve/dd/ecl110_displace_max	noclaim	definition only; default +20 not stated in sheet	const.py:1795	DEFAULT_ECL110_DISPLACE_MAX: Final = 20.0
+O/heat_curve/dd/ecl110_pid_time_constant_hours	noclaim	definition only; default 1.5 h not in sheet	const.py:1796	DEFAULT_ECL110_PID_TIME_CONSTANT: Final = 1.5
+O/heat_curve/dd/heat_curve_displace_entity	unsure	offset kind writes 0 when optimizer off or unloaded	unread	not verified
+O/heat_curve/dd/heat_curve_displace_entity	unsure	persistent kind writes back prior value on off or unload	unread	not verified
+O/heat_curve/dd/heat_curve_target_kind	holds	default target kind is offset	const.py:1797	DEFAULT_HEAT_CURVE_TARGET_KIND: Final = HEAT_CURVE_KIND_OFFSET
+O/heat_curve/dd/heat_curve_target_kind	unsure	offset is 0-neutral and not stored; persistent writes limited per day	unread	not verified
+O/grid_fees/dd/dso_product	unsure	not code-checked (budget)	none	none
+O/grid_fees/dd/grid_fee_mode	holds	default none; option labels Ei mitään / Aikaperusteiset säännöt / Reaaliaikainen anturi	const.py:534 ; translations/fi.json:2515-2517	DEFAULT_GRID_FEE_MODE: Final = "none"
+O/grid_fees/dd/grid_fee_mode	external	price sensor includes fee only if user added it; product fact	none	none
+O/grid_fees/dd/grid_fee_fixed	unsure	fixed fee read from config; mode gating (ignored on none) not traced	grid_fee.py:327 ; entry_config.py:371	fixed = EntryConfig.from_mapping(config).grid_fee_fixed
+O/grid_fees/dd/grid_fee_rules	holds	comma read as decimal separator, rule not split	grid_fee.py:224	rate_token.strip().replace(",", ".")
+O/grid_fees/dd/grid_fee_rules	holds	negative rate refused with grid_fee_rules_negative	grid_fee.py:294-295	if any(rule.rate < 0.0 for rule in rules): return ERROR_NEGATIVE
+O/grid_fees/dd/grid_fee_rules	holds	rate above fee bound refused; bound 10 in SEK units	grid_fee.py:79 ; grid_fee.py:296-297	IMPLAUSIBLE_FEE_SEK_PER_KWH = 10.0 ; if any(rule.rate > fee_bound(currency) for rule in rules): return ERROR_IMPLAUSIBLE
+O/grid_fees/dd/grid_fee_entity	unsure	not code-checked (budget)	none	none
+O/grid_fees/dd/contract_fixed_price	unsure	not code-checked (budget)	none	none
+O/learning_features/D	unsure	not code-checked (budget)	none	none
+O/learning_features/§/weather/data/snow_roof_factor_enabled	unsure	not code-checked (budget)	none	none
+O/learning_features/§/weather/dd/open_window_relax_enabled	holds	default off	const.py:1244	DEFAULT_OPEN_WINDOW_RELAX_ENABLED: Final = False
+O/learning_features/§/weather/dd/open_window_relax_enabled	holds	floor lowered by 1 K while vent detector tripped and option on	coordinator.py:4038 ; const.py:1469	(relax, OPEN_WINDOW_RELAX_C) ; OPEN_WINDOW_RELAX_C: Final = 1.0
+O/learning_features/§/weather/dd/open_window_relax_enabled	holds	lowered floor never below 15 C unless already lower	zone_solver.py:108	return min(floor, max(ECONOMY_ABSOLUTE_FLOOR, floor - sum(widen_by)))  (ECONOMY_ABSOLUTE_FLOOR = 15.0 const.py:1858)
+O/learning_features/§/weather/dd/outage_recovery_enabled	holds	default off	const.py:642	DEFAULT_OUTAGE_RECOVERY_ENABLED: Final = False
+O/learning_features/§/weather/dd/outage_recovery_enabled	holds	recovery window 2 h	const.py:651	OUTAGE_RECOVERY_HOURS: Final = 2.0
+O/learning_features/§/weather/dd/outage_recovery_enabled	holds	DHW queue delay 45 min	const.py:653	OUTAGE_DHW_DELAY_MINUTES: Final = 45.0
+O/learning_features/§/weather/dd/outage_recovery_enabled	holds	outage gap 90 min	const.py:649	OUTAGE_GAP_MINUTES: Final = 90.0
+O/learning_features/§/weather/dd/precip_type_enabled	holds	default off	const.py:1281	DEFAULT_PRECIP_TYPE_ENABLED: Final = False
+O/learning_features/§/weather/dd/snow_roof_factor_enabled	holds	default off	const.py:1285	DEFAULT_SNOW_ROOF_FACTOR_ENABLED: Final = False
+O/learning_features/§/weather/dd/snow_roof_factor_enabled	holds	modelled solar halved (damping 0.5)	coordinator.py:4988 ; const.py:1292	solar_list = [s * SNOW_ROOF_DAMPING for s in solar_list] ; SNOW_ROOF_DAMPING: Final = 0.5
+O/learning_features/§/weather/dd/snow_roof_factor_enabled	holds	holding period 2 days	const.py:1293	SNOW_ROOF_DAYS: Final = 2.0
+O/learning_features/§/model/data/capacity_curve_enabled	holds	default off	const.py:1302	DEFAULT_CAPACITY_CURVE_ENABLED: Final = False
+O/learning_features/§/model/data/solar_aperture_learning_enabled	unsure	not code-checked (budget)	none	none
+O/learning_features/§/model/dd/capacity_curve_enabled	holds	at least 60 % of nameplate always available (constant; use site not traced)	const.py:1308	CAPACITY_FLOOR_FRACTION: Final = 0.6
+O/learning_features/§/model/dd/curve_learning_enabled	contradicts	text: creeps at most 0.6 C per week; code caps downward movement at 0.5 per week	curve_learning.py:46 ; curve_learning.py:157	MAX_DOWN_PER_WEEK = 0.5 ; max_now = MAX_DOWN_PER_WEEK * days / 7.0
+O/learning_features/§/model/dd/internal_gains_learning_enabled	holds	upper bound 3 times configured value	const.py:1340 ; fabric_learning.py:277	INTERNAL_GAINS_MAX_FACTOR: Final = 3.0 ; return INTERNAL_GAINS_MAX_FACTOR * max(float(params.internal_gains), 0.05)
+O/learning_features/§/model/dd/internal_gains_learning_enabled	unsure	lower bound 0 and no pull back not traced	fabric_learning.py:277	(lower clamp not in expression)
+O/learning_features/§/model/dd/solar_aperture_learning_enabled	holds	scale clipped to 0.3-2.0	thermal_learning.py:170 ; const.py:1315-1316	np.clip(learner.solar_aperture["scale"], SOLAR_APERTURE_MIN, SOLAR_APERTURE_MAX) ; SOLAR_APERTURE_MIN: Final = 0.3 ; SOLAR_APERTURE_MAX: Final = 2.0
+O/learning_features/§/plant/dd/immersion_feedback_enabled	holds	default off	const.py:1247	DEFAULT_IMMERSION_FEEDBACK_ENABLED: Final = False
+O/learning_features/§/plant/dd/immersion_feedback_enabled	unsure	repeated immersion raises DHW margin; use site not traced	const.py:1472	IMMERSION_FACTOR: Final = 1.15
+O/thermal_model_zones/D	unsure	not code-checked (budget)	none	none
+O/thermal_model_zones/§/mode/dd/two_zone_mode	holds	default auto	const.py:864	DEFAULT_TWO_ZONE_MODE: Final = TWO_ZONE_MODE_AUTO
+O/thermal_model_zones/§/mode/dd/two_zone_mode	unsure	auto turns on once any zone value saved, never off; not traced	none	none
+O/thermal_model_zones/§/zones/dd/lower_floor_heat_loss	unsure	change re-anchors learned loss and ratio; not traced	none	none
+O/thermal_model_zones/§/zones/dd/upper_floor_heat_loss	unsure	not code-checked (budget)	none	none
+O/thermal_model_zones/§/split/dd/solar_orientation_factor	unsure	not code-checked (budget)	none	none
+O/modbus_prefill/D	unsure	not code-checked (budget)	none	none
+O/modbus_prefill/dd/prefill_device	unsure	not code-checked (budget)	none	none
+O/modbus_prefill/dd/modbus_prefill_prefix	unsure	not code-checked (budget)	none	none
+O/modbus_prefill/dd/dhw_setpoint	unsure	not code-checked (budget)	none	none
+O/modbus_prefill/dd/dhw_min_temperature	unsure	not code-checked (budget)	none	none
+O/modbus_prefill/dd/dhw_windows	holds	register word = hour*256 + minute, decoded as HH:MM	modbus_prefill.py:199-203	divmod(raw, 256)
+O/modbus_prefill/dd/dhw_legionella_temperature	unsure	not code-checked (budget)	none	none
+O/modbus_prefill/dd/dhw_legionella_interval_days	holds	7 divided by days set, rounded down	modbus_prefill.py:218-220	return float(7 // days) if days else None
+O/modbus_prefill/dd/silent_mode_windows	holds	same hour*256+minute decode for night mode windows	modbus_prefill.py:199-203	divmod(raw, 256)
+O/modbus_prefill/dd/heat_pump_max_power	unsure	register 0x kW capacity divided by nominal COP; register map not traced	none	none
+O/modbus_prefill/dd/space_setpoint_unit	unsure	not code-checked (budget)	none	none
+O/modbus_prefill/dd/mixing_valve_write_target_kind	unsure	not code-checked (budget)	none	none
+O/modbus_prefill/dd/outdoor_temp_entity	unsure	not code-checked (budget)	none	none
+O/modbus_prefill/dd/dhw_temp_entity	unsure	not code-checked (budget)	none	none
+O/modbus_prefill/dd/heat_pump_supply_temp_entity	unsure	not code-checked (budget)	none	none
+O/modbus_prefill/dd/heat_pump_return_temp_entity	unsure	not code-checked (budget)	none	none
+O/modbus_prefill/dd/compressor_freq_sensor	unsure	not code-checked (budget)	none	none
+O/modbus_prefill/dd/heat_pump_capacity_limited_entity	unsure	not code-checked (budget)	none	none
+O/modbus_prefill/dd/prefill_offer	unsure	default off and stored; not traced	none	none
+O/factory_reset/D	unsure	not code-checked (budget)	none	none
+O/factory_reset/dd/confirm	unsure	not code-checked (budget)	none	none
+O/assistant/D	unsure	not code-checked (budget)	none	none
+O/assistant/dd/assistant_answer	unsure	not code-checked (budget)	none	none
+O/assistant/dd/ai_task_entity	unsure	not code-checked (budget)	none	none
+O/assistant/dd/zone_groups	unsure	not code-checked (budget)	none	none
+O/setup_check/D	unsure	not code-checked (budget)	none	none
+O/setup_check_apply/dd/confirm	unsure	not code-checked (budget)	none	none
+O/setup_check_apply/D	unsure	not code-checked (budget)	none	none
+options/error/dhw_windows_overlap_off	unsure	not code-checked (budget)	none	none
+options/error/freq_control_needs_number	unsure	not code-checked (budget)	none	none
+options/error/freq_control_needs_modulating	unsure	not code-checked (budget)	none	none
+options/error/freq_min_not_below_max	holds	min must be below max (strict range check)	config_flow.py:944	_freq_range_errors = partial(comfort_band.range_errors, ..., code="freq_min_not_below_max", strict=True)
+options/error/flow_meter_needs_probes	unsure	not code-checked (budget)	none	none
+options/error/cop_entity_needs_power	unsure	not code-checked (budget)	none	none
+options/error/house_flow_meter_needs_probes	unsure	not code-checked (budget)	none	none
+options/error/house_flow_meter_direct_slab	unsure	not code-checked (budget)	none	none
+options/error/disinfection_control_needs_entity	unsure	not code-checked (budget)	none	none
+options/error/invalid_grid_fee_rules	holds	unparseable rules return invalid error	grid_fee.py:292-293	except GridFeeError: return ERROR_INVALID
+options/error/cop_map_invalid	unsure	not code-checked (budget)	none	none
+options/error/cop_map_ragged	unsure	not code-checked (budget)	none	none
+options/error/cop_map_points	holds	2 to 16 points per axis	cop_law.py:35-36 ; cop_law.py:154	MAP_POINTS_MIN = 2 ; MAP_POINTS_MAX = 16 ; if not all(MAP_POINTS_MIN <= len(axis) <= MAP_POINTS_MAX ...)
+options/error/cop_map_points	holds	2 to 16 points per axis (same rule)	cop_law.py:35-36	MAP_POINTS_MAX = 16
+options/error/cop_map_axis_order	unsure	not code-checked (budget)	none	none
+options/error/cop_map_outdoor_range	holds	outdoor -40 to 40 C	cop_law.py:37	MAP_OUTDOOR_RANGE_C = (-40.0, 40.0)
+options/error/cop_map_supply_range	holds	supply 20 to 80 C	cop_law.py:38	MAP_SUPPLY_RANGE_C = (20.0, 80.0)
+options/error/cop_map_cop_range	holds	COP 1.0 to 10.0	cop_law.py:39	MAP_COP_RANGE = (1.0, 10.0)
+options/error/cop_map_above_carnot	unsure	Carnot refusal exists; condition not traced	cop_law.py:166	return ERROR_ABOVE_CARNOT
+options/error/grid_fee_rules_negative	holds	negative rate is refused	grid_fee.py:294-295	if any(rule.rate < 0.0 for rule in rules): return ERROR_NEGATIVE
+options/error/grid_fee_rules_implausible	holds	rate above 10 units per kWh refused	grid_fee.py:79 ; grid_fee.py:296-297	IMPLAUSIBLE_FEE_SEK_PER_KWH = 10.0 ; if any(rule.rate > fee_bound(currency) ...): return ERROR_IMPLAUSIBLE
+options/error/invalid_peak_months	unsure	not code-checked (budget)	none	none
+options/error/invalid_peak_hours	unsure	not code-checked (budget)	none	none
+options/error/partload_derate_above_limit	unsure	limit band/(band+max power) stated in docstring; partload_derate_limit body not read	thermal_model.py:2298-2305 ; config_flow.py:953-957	if derate >= limit: return {CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: "partload_derate_above_limit"}
+options/error/flow_curve_needs_direct_plant	unsure	not code-checked (budget)	none	none
+options/error/prefill_nothing_suggested	unsure	not code-checked (budget)	none	none
+options/error/dhw_windows_day_selector	unsure	not code-checked (budget)	none	none
+options/error/combi_needs_store	unsure	100 L minimum store volume constant; throttle and wood-coil rules not traced	const.py:1544 ; quick_setup.py:91	BUFFER_STORE_MIN_VOLUME: 100 L (comment-cited constant)
+options/error/heat_curve_not_offset	unsure	not code-checked (budget)	none	none
+options/error/heat_curve_unreadable	unsure	not code-checked (budget)	none	none
+options/error/heat_curve_out_of_range	unsure	not code-checked (budget)	none	none
+options/error/too_many_fault_text_entities	holds	max 4 fault text entities	const.py:158	FAULT_TEXT_ENTITIES_MAX: Final = 4
+options/error/hybrid_needs_valve	unsure	not code-checked (budget)	none	none
+options/error/hybrid_direct_slab	unsure	not code-checked (budget)	none	none
+options/error/hybrid_two_tank	unsure	not code-checked (budget)	none	none
+options/error/hybrid_slab_shunt	unsure	not code-checked (budget)	none	none
+options/error/hybrid_with_wood	unsure	not code-checked (budget)	none	none
+options/error/room_source_needs_input	unsure	not code-checked (budget)	none	none
+options/error/room_source_entity_shared	unsure	not code-checked (budget)	none	none
+options/error/no_setting_found	unsure	not code-checked (budget)	none	none
+options/error/too_many_pv_forecast_entities	holds	max 8 PV forecast sensors	pv_forecast.py:35	MAX_PV_FORECAST_ENTITIES = 8
+options/error/pv_forecast_unreadable	unsure	not code-checked (budget)	none	none
+options/error/pv_forecast_no_unit	unsure	not code-checked (budget)	none	none
+options/error/assistant_brief_failed	unsure	not code-checked (budget)	none	none
+options/error/assistant_no_source	unsure	not code-checked (budget)	none	none
+options/error/emitter_kinds_against_answer	unsure	not code-checked (budget)	none	none
+options/error/emitter_size_without_kind	unsure	not code-checked (budget)	none	none
+options/error/combi_store_max_below_dhw	unsure	not code-checked (budget)	none	none
+options/abort/already_configured	unsure	not code-checked (budget)	none	none
+options/abort/factory_reset_done	unsure	not code-checked (budget)	none	none
+options/abort/factory_reset_not_loaded	unsure	not code-checked (budget)	none	none
+options/abort/factory_reset_not_applied	unsure	not code-checked (budget)	none	none
+selector/building_structure/options/timber_crawlspace	noclaim	label or prose only	none	none
+selector/two_zone_mode/options/auto	noclaim	label or prose only	none	none
+selector/room_source_kind/options/masonry	noclaim	label or prose only	none	none
+selector/dhw_combi_tank_type/options/internal_coil	noclaim	label or prose only	none	none
+selector/heat_curve_target_kind/options/persistent	noclaim	label or prose only	none	none
+selector/setup_check_note/options/cop_unmeasured	noclaim	label or prose only	none	none
+selector/setup_check_note/options/preset_disarm_note	noclaim	label or prose only	none	none
+selector/setup_check_note/options/scale_at_limit	noclaim	label or prose only	none	none
+selector/setup_check_note/options/still_learning	noclaim	label or prose only	none	none
+selector/setup_check_note/options/transient_ceiling_cap	noclaim	label or prose only	none	none
+selector/setup_check_reason/options/ask_heater	noclaim	label or prose only	none	none
+selector/setup_check_reason/options/blended_water	noclaim	label or prose only	none	none
+selector/setup_check_reason/options/duty_not_known	noclaim	label or prose only	none	none
+selector/setup_check_reason/options/heat_loss_typed	noclaim	label or prose only	none	none
+selector/setup_check_reason/options/mains_water	noclaim	label or prose only	none	none
+selector/setup_check_reason/options/may_be_one_water	noclaim	label or prose only	none	none
+selector/setup_check_reason/options/near_the_end	noclaim	label or prose only	none	none
+selector/setup_check_reason/options/plant_room_air	noclaim	label or prose only	none	none
+selector/setup_check_reason/options/too_few_hours_since_change	noclaim	label or prose only	none	none
+selector/setup_check_reason/options/too_few_runs	noclaim	label or prose only	none	none
+selector/setup_check_reason/options/two_circuits	noclaim	label or prose only	none	none
+selector/setup_check_reason/options/unblended_tank_water	noclaim	label or prose only	none	none
+selector/combi_store/options/separate	noclaim	label or prose only	none	none
+selector/combi_store/options/layered	noclaim	label or prose only	none	none
+selector/combi_store/options/tank_in_tank	noclaim	label or prose only	none	none
+issues/price_feed_stale/D	unsure	not code-checked (budget)	none	none
+issues/price_feed_stale_no_token/D	unsure	not code-checked (budget)	none	none
+issues/price_feed_stale_http_status/D	unsure	not code-checked (budget)	none	none
+issues/price_feed_stale_no_prices/D	unsure	not code-checked (budget)	none	none
+issues/price_feed_stale_no_homes/D	unsure	not code-checked (budget)	none	none
+issues/price_feed_stale_network/D	unsure	not code-checked (budget)	none	none
+issues/price_feed_stale_entity_empty/D	unsure	not code-checked (budget)	none	none
+issues/price_feed_stale_entity_no_series/D	unsure	not code-checked (budget)	none	none
+issues/cop_degradation/D	unsure	not code-checked (budget)	none	none
+issues/cop_degradation_no_cost/D	unsure	not code-checked (budget)	none	none
+issues/accuracy_drift/D	holds	refit offered after 3 settled days	accuracy.py:692	REFIT_SETTLED_DAYS = 3.0
+issues/accuracy_drift/D	unsure	refit uncertainty stated as about plus or minus 7-10 %; code has single band 10 %	accuracy.py:698	REFIT_BAND_PERCENT = 10
+issues/accuracy_drift_rolled_back/D	unsure	same refit band claim 7-10 %; code 10	accuracy.py:698	REFIT_BAND_PERCENT = 10
+issues/freq_watchdog/D	holds	falls back to observe after repeated divergence (3 ticks)	freq_control.py:67 ; freq_control.py:426	FREQ_WATCHDOG_TICKS = 3 ; if self.strikes >= FREQ_WATCHDOG_TICKS
+issues/no_plan_after_start/title	unsure	not code-checked (budget)	none	none
+issues/no_plan_after_start/D	unsure	not code-checked (budget)	none	none
+issues/solve_failures/title	unsure	not code-checked (budget)	none	none
+issues/solve_failures/D	holds	notice raised after 3 consecutive solve failures	coordinator.py:691 ; coordinator.py:549	SOLVE_FAILURE_ISSUE_COUNT = 3 ; if coord._pipeline.hub.fail() == SOLVE_FAILURE_ISSUE_COUNT
+issues/solve_shortened/title	unsure	not code-checked (budget)	none	none
+issues/solve_shortened/D	holds	48 shortened plans triggers notice	issues.py:217 ; issues.py:223	SHORTENED_NOTICE_AFTER = 48 ; if in_a_row == SHORTENED_NOTICE_AFTER
+issues/solve_shortened/D	unsure	30 minute full-solve limit not traced	none	none
+issues/solve_worker_fallback/title	unsure	not code-checked (budget)	none	none
+issues/solve_worker_fallback/D	unsure	not code-checked (budget)	none	none
+issues/floor_return_silent/title	unsure	not code-checked (budget)	none	none
+issues/floor_return_silent/D	holds	silence threshold 60 minutes	notifier.py:212	FLOOR_RETURN_SILENT_MINUTES = 60.0
+issues/pump_mode_unreadable_cool/title	unsure	not code-checked (budget)	none	none
+issues/pump_mode_unreadable_cool/D	unsure	not code-checked (budget)	none	none
+issues/pump_mode_unreadable_heat/D	unsure	not code-checked (budget)	none	none
+issues/pump_mode_unreadable_dhw/D	unsure	not code-checked (budget)	none	none
+issues/pump_mode_unreadable_cooldhw/D	unsure	not code-checked (budget)	none	none
+issues/pump_mode_unreadable_heatdhw/D	unsure	not code-checked (budget)	none	none
+issues/pump_mode_unreadable_unknown/D	unsure	not code-checked (budget)	none	none
+issues/dhw_disinfection_switch_lost/title	unsure	not code-checked (budget)	none	none
+issues/dhw_disinfection_switch_lost/D	holds	switch unreadable 30 minutes triggers notice	const.py:1203	DHW_DISINFECTION_LOST_MINUTES: Final = 30.0
+issues/dhw_disinfection_write_failed/D	unsure	not code-checked (budget)	none	none
+issues/dhw_disinfection_reverted/D	unsure	not code-checked (budget)	none	none
+issues/dhw_legionella_mode_blocked/title	unsure	not code-checked (budget)	none	none
+issues/dhw_legionella_mode_blocked/D	unsure	not code-checked (budget)	none	none
+issues/dhw_legionella_overdue/title	unsure	not code-checked (budget)	none	none
+issues/dhw_legionella_overdue/D	unsure	not code-checked (budget)	none	none
+O/grid_fees/dd/dso_product	holds	product writes rules, peak fields, RULES mode, peak on; unknown product writes nothing	grid_fee.py:538-557; config_flow.py:2085-2089
+O/grid_fees/dd/grid_fee_fixed	holds	fixed read only when mode!=none; added every hour in rules/entity mode	grid_fee.py:313-330; grid_fee.py:_rules_fee
+O/grid_fees/dd/grid_fee_entity	holds	entity value added to every planned hour	grid_fee.py:current_fee (fixed+value)
+O/grid_fees/dd/contract_fixed_price	holds	comparison cost only when price>0; 0 omits column	coordinator.py:7355-7359; sensor.py:2869
+O/learning_features/D	noclaim	descriptive	none
+O/learning_features/§/weather/data/snow_roof_factor_enabled	holds	off=inert; on=snow accumulator damps solar	coordinator.py:5015-5018
+O/learning_features/§/model/data/solar_aperture_learning_enabled	holds	off returns before learning aperture	thermal_learning.py:1284-1285
+O/learning_features/§/model/dd/internal_gains_learning_enabled	holds	gate on flag; profile clipped to [0, 3x configured], no pull to constant	thermal_learning.py:1340; fabric_learning.py:274-277,309-312
+O/learning_features/§/plant/dd/immersion_feedback_enabled	holds	>=3 immersion events in 14 days adds 2.0 DHW margin; immersion cost booked as own ledger line	coordinator.py:6520-6533; pump_signals.py:278; payload.py:170
+O/thermal_model_zones/D	noclaim	descriptive	none
+O/thermal_model_zones/§/mode/dd/two_zone_mode	holds	auto = presence of any zone key; presence never turns off	entry_config.py:732-751
+O/thermal_model_zones/§/zones/dd/lower_floor_heat_loss	holds	change re-anchors scale/ratios; no evidence = configured value	zone_groups.py:559-600; thermal_learning.py:108-112
+O/thermal_model_zones/§/zones/dd/upper_floor_heat_loss	holds	same re-anchor rule	zone_groups.py:559-600; thermal_learning.py:108-112
+O/thermal_model_zones/§/split/dd/solar_orientation_factor	holds	range 0-1; orientation in aperture product, change re-seeds solar learner	config_flow.py:1861; thermal_learning.py:96
+O/modbus_prefill/D	holds	reads only configured package/device; no house reading	modbus_prefill.py:80-125
+O/modbus_prefill/dd/prefill_device	holds	suggestions from tables or name match; no unit read	device_prefill.py:16-30
+O/modbus_prefill/dd/modbus_prefill_prefix	holds	prefix saved only when snapshot found	config_flow.py:3966-3980
+O/modbus_prefill/dd/dhw_setpoint	holds	reg 404 (0194H) x0.1	modbus_prefill.py:80-81; modbus_prefill.py:218
+O/modbus_prefill/dd/dhw_min_temperature	holds	reg 406 (0196H) x0.1	modbus_prefill.py:_hot_water
+O/modbus_prefill/dd/dhw_legionella_temperature	holds	reg 405 (0195H) x0.1	modbus_prefill.py:_hot_water
+O/modbus_prefill/dd/heat_pump_max_power	holds	unit capacity / nominal COP, 1 dp	modbus_prefill.py:_plant (capacity/cop)
+O/modbus_prefill/dd/space_setpoint_unit	holds	reg 4109 (100DH) == 0 suggests flow	modbus_prefill.py:_WATER_TEMPERATURE_CONTROL; _plant
+O/modbus_prefill/dd/mixing_valve_write_target_kind	holds	suggested only if water control and two_zone_enabled	modbus_prefill.py:_plant
+O/modbus_prefill/dd/outdoor_temp_entity	holds	named entity suggested only while slot empty	modbus_prefill.py:infer
+O/modbus_prefill/dd/dhw_temp_entity	holds	named entity suggested only while slot empty	modbus_prefill.py:infer
+O/modbus_prefill/dd/heat_pump_supply_temp_entity	holds	T1 leaving-water sensor, empty-slot rule	modbus_prefill.py:_NAMED
+O/modbus_prefill/dd/heat_pump_return_temp_entity	holds	Tw-in entering-water sensor, empty-slot rule	modbus_prefill.py:_NAMED
+O/modbus_prefill/dd/compressor_freq_sensor	holds	actual compressor frequency sensor	modbus_prefill.py:_NAMED
+O/modbus_prefill/dd/heat_pump_capacity_limited_entity	holds	night-mode frequency reduction binary sensor	modbus_prefill.py:_NAMED
+O/modbus_prefill/dd/prefill_offer	holds	default False; stored; gates wizard offer	const.py:639-640; config_flow.py:2891
+O/factory_reset/D	holds	ledger not voided; entity assignments kept	coordinator.py:1071-1084; entry_config.py:613-620
+O/factory_reset/dd/confirm	holds	unticked submit returns to menu, no reset	config_flow.py:3628-3630
+O/assistant/D	noclaim	placeholder only	none
+O/assistant/dd/assistant_answer	holds	hpo-suggest/1; at most 12 items	assistant.py:44-46; assistant.py:525
+O/assistant/dd/ai_task_entity	holds	sends prompt via ai_task generate_data; one source only	assistant_flow.py:49-50; assistant_flow.py:92-104
+O/assistant/dd/zone_groups	holds	approval box applies whole zone list; unticked keeps zones	assistant_flow.py:397-400
+O/setup_check/D	holds	10-day history span	setup_history.py:33
+O/setup_check_apply/dd/confirm	holds	unticked submit shows menu, nothing saved	setup_page.py:211-212
+O/setup_check_apply/D	noclaim	placeholder only	none
+options/error/dhw_windows_overlap_off	holds	hot-water window overlapping quiet off window refused	config_flow.py:2455-2461
+options/error/freq_control_needs_number	holds	control mode needs compressor frequency entity	freq_control.py:100-112
+options/error/freq_control_needs_modulating	holds	control refused when compressor declared on/off	freq_control.py:74-82,114
+options/error/flow_meter_needs_probes	holds	flow sensor needs supply and return probes	flow_meter.py:82-91
+options/error/cop_entity_needs_power	holds	COP sensor needs power or heat meter	flow_meter.py:94-106
+options/error/house_flow_meter_needs_probes	holds	house flow sensor needs both house probes	flow_meter.py:240-248
+options/error/house_flow_meter_direct_slab	holds	refused when zone bypasses valve	flow_meter.py:250
+options/error/disinfection_control_needs_entity	holds	control mode needs switch entity	config_flow.py:3726-3733
+options/error/cop_map_invalid	holds	unreadable numbers refused	cop_law.py:96-107
+options/error/cop_map_ragged	holds	row needs supply plus one COP per outdoor temp	cop_law.py:125
+options/error/cop_map_axis_order	holds	axes must strictly increase	cop_law.py:155-157
+options/error/cop_map_above_carnot	holds	COP above Carnot refused	cop_law.py:166-167
+options/error/invalid_peak_months	holds	month spec validator	config_flow.py:3830-3831
+options/error/invalid_peak_hours	holds	hour spec validator	config_flow.py:3832-3833
+options/error/partload_derate_above_limit	drift	text "at most 0.44" and "at most 0.16"; code bound band/(band+max)=0.444 and 0.1667 (rounding, text stricter)	thermal_model.py:2298-2313; const.py:1515-1516; config_flow.py:953-956
+options/error/flow_curve_needs_direct_plant	holds	flow-curve lift refused behind throttling valve	config_flow.py:3758-3761
+options/error/prefill_nothing_suggested	holds	refused when snapshot has nothing suggested	config_flow.py:3969-3976
+options/error/dhw_windows_day_selector	holds	day-named window refused	dhw_schedule.py:732,748
+options/error/combi_needs_store	holds	100 L min, throttling valve, hot water on, no wood coil	comfort_band.py:176; thermal_model.py:318-330; const.py:1544
+options/error/heat_curve_not_offset	holds	offset entity range excluding 0 refused	config_flow.py:2407-2408
+options/error/heat_curve_unreadable	holds	persistent target with no reading refused	config_flow.py:2401-2403
+options/error/heat_curve_out_of_range	holds	reading outside own range refused	config_flow.py:2404-2405
+options/error/hybrid_needs_valve	holds	no-valve layout refused	hybrid_source.py:53,190
+options/error/hybrid_direct_slab	holds	direct-slab layout refused	hybrid_source.py:54
+options/error/hybrid_two_tank	holds	two-tank layout refused	hybrid_source.py:55
+options/error/hybrid_slab_shunt	holds	slab-shunt layout refused	hybrid_source.py:56
+options/error/hybrid_with_wood	holds	second source plus wood furnace refused	hybrid_source.py:58,190
+options/error/room_source_needs_input	holds	room source needs probe or flag	room_source.py:336
+options/error/room_source_entity_shared	holds	entity reused across slots refused	room_source.py:345
+options/error/no_setting_found	holds	no match sets base error	settings_index.py:55,366
+options/error/pv_forecast_unreadable	holds	no forecast/detailedForecast/detailedHourly/watts series	pv_forecast.py:281-285; replay_doc.py:97-101
+options/error/pv_forecast_no_unit	holds	unit must be W/kW/MW/mW (power) or Wh/kWh/MWh (period)	pv_forecast.py:54-57; const.py:220-225,270-274
+options/error/assistant_brief_failed	holds	brief failure names stored setting in refused_fields	assistant_flow.py:553-559; assistant_flow.py:229-233
+options/error/assistant_no_source	holds	neither reply nor entity refused	assistant_flow.py:100-103
+options/error/emitter_kinds_against_answer	holds	floor kind listed xor floor answer refused	emitters.py:215-216
+options/error/emitter_size_without_kind	holds	size without kind refused	emitters.py:212
+options/error/combi_store_max_below_dhw	holds	store need above buffer max refused	comfort_band.py:178-181
+options/abort/already_configured	holds	same price source held by other entry aborts	config_flow.py:550-554
+options/abort/factory_reset_done	holds	applied → done abort	config_flow.py:3635-3636
+options/abort/factory_reset_not_loaded	holds	no runtime_data → not loaded abort	config_flow.py:3631-3632
+options/abort/factory_reset_not_applied	holds	unload refused or store unread → not applied	config_flow.py:3635-3636; coordinator.py:1114-1115,1130
+issues/solve_worker_fallback/title	holds	title matches fi; raised on worker fallback	coordinator.py:1602-1610
+issues/solve_worker_fallback/D	holds	cause placeholder; cleared when separate process solves	coordinator.py:1587-1623
+issues/solve_shortened/title	holds	raised after 48 shortened plans	issues.py:217-226; coordinator.py:4153
+issues/solve_shortened/D	holds	full-solve deadline 1800 s; 48-plan notice	work.py:50; issues.py:217-226
+issues/solve_failures/title	holds	raised at third consecutive failure; cleared on success	coordinator.py:549-562; coordinator.py:4154
+issues/pump_mode_unreadable_cool/title	holds	title matches fi; per-mode key	coordinator.py:3782-3799
+issues/pump_mode_unreadable_cool/D	holds	expiry after 180 min (3 h); last mode label	const.py:1957; coordinator.py:3776-3799
+issues/pump_mode_unreadable_heat/D	holds	same expiry; Heating label	const.py:1957; coordinator.py:3776-3799
+issues/pump_mode_unreadable_dhw/D	holds	same expiry; Hot water only label	const.py:1957; coordinator.py:3776-3799
+issues/pump_mode_unreadable_cooldhw/D	holds	same expiry; Cooling and hot water label	const.py:1957; coordinator.py:3776-3799
+issues/pump_mode_unreadable_heatdhw/D	holds	same expiry; Heating and hot water label	const.py:1957; coordinator.py:3776-3799
+issues/pump_mode_unreadable_unknown/D	holds	same expiry; Unknown label	const.py:1957; coordinator.py:3776-3799
+issues/price_feed_stale/D	holds	planning continues only while last prices cover now; recovery clears	coordinator.py:4484-4520; issues.py:170-190
+issues/price_feed_stale_no_token/D	holds	no token raises NO_TOKEN class	price_model.py:1055
+issues/price_feed_stale_http_status/D	holds	HTTP status class, status placeholder	price_model.py:1065,1081; price_model.py:763-772
+issues/price_feed_stale_no_prices/D	holds	no usable rows raises NO_PRICES	price_model.py:885
+issues/price_feed_stale_no_homes/D	holds	no home raises NO_HOMES	price_model.py:859
+issues/price_feed_stale_network/D	holds	network fault raises NETWORK class	price_model.py:777
+issues/price_feed_stale_entity_empty/D	holds	empty price entity raises ENTITY_EMPTY	price_model.py:990,996,1046
+issues/price_feed_stale_entity_no_series/D	holds	no today/tomorrow series raises ENTITY_NO_SERIES	price_model.py:970,976
+issues/cop_degradation/D	holds	shortfall % and monthly cost when coverage exists; cleared on release	coordinator.py:6575-6600; coordinator.py:2696
+issues/cop_degradation_no_cost/D	holds	no cost when coverage factor None	coordinator.py:6580-6594
+issues/accuracy_drift/D	drift	text "about +/-7-10 %"; code publishes single band_percent 10	accuracy.py:698; accuracy.py:823
+issues/accuracy_drift_rolled_back/D	drift	text "+/-7-10 %"; code publishes single band_percent 10 with rollback	accuracy.py:698,823; coordinator.py:6748-6760
+issues/no_plan_after_start/title	holds	title matches fi; minutes placeholder	issues.py:145
+issues/no_plan_after_start/D	holds	raised in auto/economy with no plan; cleared on first publish; "own heating curve" claim not traced	issues.py:131-146
+issues/floor_return_silent/title	holds	raised after 60 min silence	notifier.py:208-258
+issues/dhw_disinfection_switch_lost/title	holds	persistent repair for lost switch	legionella.py:635-660
+issues/dhw_disinfection_write_failed/D	holds	raised on failed write, cleared on landed write; per-update retry cadence not traced	disinfection.py:301-316; legionella_notices.py:216-235
+issues/dhw_disinfection_reverted/D	holds	ON_ATTEMPTS_PER_BOOST=2; unhonoured raises notice	disinfection.py:86-92,211-213; legionella_notices.py:200-212
+issues/dhw_legionella_mode_blocked/title	holds	raised when mode makes no hot water	legionella.py:940-956
+issues/dhw_legionella_mode_blocked/D	holds	overdue_days from due; no planning in that mode	legionella.py:940-956
+issues/dhw_legionella_overdue/title	holds	days placeholder; cleared on confirmed cycle	legionella.py:877-896
+issues/dhw_legionella_overdue/D	holds	retry 24 h, or whole interval when tank stalled	legionella.py:64,826-847
+path	verdict	fact	file:line	code
+issues/dhw_legionella_overdue_never/D	unsure	no cycle planned until off windows shortened; interval and count not code-checked	-	-
+issues/dhw_legionella_unreachable/D	holds	retry about a day when attempt not stalled and tank probe set	custom_components/heatpump_optimizer/legionella.py:846-847	soon = self._has_probe() and not self.attempt_stalled; return min(interval_h, DHW_LEGIONELLA_RETRY_HOURS) if soon else interval_h
+issues/dhw_legionella_unreachable/D	holds	retry interval constant is 24 h	custom_components/heatpump_optimizer/legionella.py:64	DHW_LEGIONELLA_RETRY_HOURS = 24.0
+issues/dhw_legionella_unreachable_stopped/D	holds	stopped cause sets stalled, so retry waits a whole interval	custom_components/heatpump_optimizer/running_cycle.py:211	return made._replace(notice=cause, stalled=cause == "stopped", ...)
+issues/dhw_legionella_unreachable_stopped/D	holds	notice hours shows elapsed cycle time for stopped cause	custom_components/heatpump_optimizer/legionella_notices.py:~170-172	hours = round(utc_elapsed_seconds(dt_util.now(), started) / 3600.0, 1) if cause == "stopped"
+issues/dhw_legionella_unreachable_moved/D	unsure	no-change-needed and retry claims not code-checked	-	-
+issues/dhw_legionella_unreachable_bound/D	holds	bound notice hours default is DHW_LEGIONELLA_BOOST_MAX_HOURS 12 h; non-stalled so retry about a day	custom_components/heatpump_optimizer/legionella_notices.py:~163; const.py:1217	hours = DHW_LEGIONELLA_BOOST_MAX_HOURS  # = 12.0
+issues/dhw_legionella_unreachable_programme_off/D	unsure	pump programme switch reverts; no-reopen and retry-day not code-checked	-	-
+issues/dhw_legionella_unreachable_max_outlet/D	holds	limit-capped cycle sets stalled, so next try waits a whole interval	custom_components/heatpump_optimizer/running_cycle.py:207	return made._replace(notice=limit_notice, stalled=True, ...)  # setting heat_pump_max_outlet_temp
+issues/dhw_legionella_unreachable_store_max/D	holds	store-max capped cycle sets stalled, whole interval; setting buffer_max_temperature	custom_components/heatpump_optimizer/running_cycle.py:207	limit_notice store_max -> buffer_max_temperature; stalled=True
+issues/dhw_legionella_off_step/D	holds	no tank probe means whole interval retry; probe means about a day	custom_components/heatpump_optimizer/legionella.py:846-847	soon = self._has_probe() and not self.attempt_stalled
+issues/dhw_legionella_off_step/D	unsure	step rounding and written value (never above chosen) not code-checked	-	-
+issues/dhw_legionella_unverified/D	holds	no tank sensor yields unverified cycle, cycle dropped from hold	custom_components/heatpump_optimizer/running_cycle.py:183	return Verdict(stamp=True, set_peak=True, drop_hold=True, notice="unverified", ...)
+issues/dhw_legionella_unverified/D	unsure	countdown reset as if run; not traced	-	-
+issues/dhw_legionella_above_setpoint/D	holds	notice active only when legionella temp above setpoint and not stock pair	custom_components/heatpump_optimizer/legionella_notices.py:~124-131	active = bool(params.dhw_enabled and params.legionella_cycle_active) and legionella > setpoint and not stock
+issues/dhw_legionella_above_setpoint/D	unsure	charge-limit behaviour outside cycle not code-checked	-	-
+issues/price_currency_mismatch/D	unsure	currency mismatch notice and field labels not code-checked	-	-
+issues/price_unit_unrecognised/D	unsure	unit read rule and uncorrected use of published number not code-checked	-	-
+issues/grid_fee_magnitude/D	unsure	title says 100x; code bound is 10 units/kWh scaled by currency, no 100x test	grid_fee.py:79; grid_fee.py:82-87	IMPLAUSIBLE_FEE_SEK_PER_KWH = 10.0; fee_bound = IMPLAUSIBLE * money_scale(currency)
+issues/grid_fee_sign/D	holds	negative rate rejected as sign slip by config validator	custom_components/heatpump_optimizer/grid_fee.py:295	if any(rule.rate < 0.0 for rule in rules): return ERROR_NEGATIVE
+issues/lower_floor_modelled/D	external	return water 3-9 K above room; physics claim	-	-
+issues/lower_floor_modelled/D	unsure	modelled trace and sensor-closes-loop behaviour not code-checked	-	-
+issues/valve_target_above_comfort/D	unsure	target read as indoor temperature, not water temp; not code-checked	-	-
+issues/comfort_band_contradiction/D	external	version 5.1.7 slider history; product history not decided by code	-	-
+issues/comfort_band_contradiction_min_above_target/D	unsure	contradiction bounds priced not enforced; not code-checked	-	-
+issues/comfort_band_contradiction_max_below_target/D	unsure	contradiction bounds priced not enforced; not code-checked	-	-
+issues/comfort_band_contradiction_night_above_day/D	unsure	night-above-day check not code-checked	-	-
+issues/comfort_band_contradiction_night_below_limit/D	unsure	night below house limit check not code-checked	-	-
+issues/comfort_band_contradiction_day_window_empty/D	unsure	empty day window check not code-checked	-	-
+issues/comfort_band_contradiction_day_outside_band/D	unsure	day outside band check not code-checked	-	-
+issues/comfort_band_contradiction_night_outside_band/D	unsure	night outside band check not code-checked	-	-
+issues/dhw_setpoint_below_disinfection/fix_flow/step/confirm/D	unsure	writes target to entity within its maximum; not code-checked	-	-
+issues/dhw_setpoint_maximum_too_low/D	unsure	optimizer never writes above entity maximum; not code-checked	-	-
+issues/space_setpoint_unreadable/D	unsure	space set-point never recommended; not code-checked	-	-
+issues/pump_fault_hold/D	unsure	pump mode/set-points frozen while fault; not code-checked	-	-
+issues/pump_mode_cooling_cool/D	unsure	cooling mode: optimizer neither switches nor writes; not code-checked	-	-
+issues/pump_mode_cooling_cooldhw/D	unsure	cooling-and-hot-water mode: optimizer neither switches nor writes; not code-checked	-	-
+issues/pump_mode_cooling_kept_cool/D	unsure	mode rewritten each planning cycle or every 5 min; RETRY_MINUTES seen but not traced	pump_arbiter.py:271	RETRY_MINUTES = 5.0
+issues/pump_mode_cooling_kept_cooldhw/D	unsure	same as kept_cool; not traced	pump_arbiter.py:271	RETRY_MINUTES = 5.0
+issues/pump_write_ignored/D	drift	sheet: resend every 5 min while active; code: immediate rewrite after grace, 5-min retry only when rewrite did not hold	custom_components/heatpump_optimizer/pump_arbiter.py:71-76; pump_arbiter.py:1458	_not_held: held.retry[slot] = utc_shift(now, timedelta(minutes=RETRY_MINUTES))  # ECHO_GRACE_S=20 ; 'written again at once'
+issues/store_version/D	unsure	store version read/migration behaviour not code-checked	-	-
+issues/store_version_newer/D	unsure	newer-store read refusal not code-checked	-	-
+issues/quiet_silent_not_enforced/D	unsure	silent-row enforcement and capacity slot not code-checked	-	-
+issues/dhw_minimum_above_start/D	holds	start threshold = target minus hysteresis (dhw_start_below_c)	custom_components/heatpump_optimizer/thermal_model.py:1933-1938	dhw_start_below_c(target_c, start_hysteresis_k): below target less hysteresis; None if no target
+issues/dhw_minimum_above_start/D	holds	notice raised when floor above start and DHW enabled	custom_components/heatpump_optimizer/setpoint_check.py:137	bool(params.dhw_enabled) and start is not None and floor > start
+issues/plan_below_comfort_floor/D	holds	floor_breach_causes attribute exists on plan	custom_components/heatpump_optimizer/plan_breach.py	floor_breach_causes
+issues/plan_below_comfort_floor_idle_fuse/D	unsure	fuse-guard cause text not code-checked	-	-
+issues/plan_below_comfort_floor_idle_silent_mode/D	unsure	silent-mode cause text not code-checked	-	-
+issues/plan_below_comfort_floor_idle_capacity/D	unsure	measured capacity cause text not code-checked	-	-
+issues/plan_below_comfort_floor_quiet_off/D	unsure	off-window cause text not code-checked	-	-
+issues/plan_below_comfort_floor_pump_mode/D	unsure	pump-mode cause text not code-checked	-	-
+issues/plan_below_hot_water_floor/D	holds	floor_breach_causes attribute exists on plan	custom_components/heatpump_optimizer/plan_breach.py	floor_breach_causes
+issues/plan_below_hot_water_floor_idle_fuse/D	unsure	not code-checked	-	-
+issues/plan_below_hot_water_floor_idle_silent_mode/D	unsure	not code-checked	-	-
+issues/plan_below_hot_water_floor_idle_capacity/D	unsure	not code-checked	-	-
+issues/plan_below_hot_water_floor_quiet_off/D	unsure	not code-checked	-	-
+issues/plan_below_hot_water_floor_pump_mode/D	unsure	not code-checked	-	-
+issues/scenario_external_offer/fix_flow/step/confirm/D	unsure	scenario offer flow not code-checked	-	-
+issues/setup_check_building/D	unsure	setup-check building finding not code-checked	-	-
+issues/setup_check_hot_water_answer/D	unsure	setup-check hot-water finding not code-checked	-	-
+issues/setup_check_loop_level/D	unsure	setup-check loop-level finding not code-checked	-	-
+issues/setup_check_order/D	unsure	setup-check order finding not code-checked	-	-
+issues/setup_check_outlet_limit/D	unsure	setup-check outlet finding not code-checked	-	-
+issues/setup_check_power/D	unsure	setup-check power finding not code-checked	-	-
+issues/setup_check_same_sensor/D	unsure	setup-check same-sensor finding not code-checked	-	-
+issues/setup_check_same_water/D	unsure	setup-check same-water finding not code-checked	-	-
+issues/setup_check_tank_level/D	unsure	setup-check tank finding not code-checked	-	-
+issues/emitter_kind_unknown/D	unsure	unknown emitter treated as radiators; not code-checked	-	-
+issues/combi_store_layered/fix_flow/step/confirm/D	unsure	combi layering default not code-checked	-	-
+entity/sensor/dhw_heating_cost/name	noclaim	entity name only	-	-
+entity/sensor/plan_dhw_heating/name	noclaim	entity name only	-	-
+entity/sensor/plan_narrative/state/dhw_preheat	unsure	narrative state text not code-checked	-	-
+entity/sensor/plan_narrative/state/dhw_window	unsure	narrative state text not code-checked	-	-
+entity/sensor/plan_narrative/state/room_floor	unsure	narrative state text not code-checked	-	-
+entity/sensor/plan_narrative/state/later_floor	unsure	narrative state text not code-checked	-	-
+entity/sensor/learning_model_status/state_attributes/pump_max_power_reason/state/plan_writes_power	unsure	reason state text not code-checked	-	-
+entity/sensor/learning_model_status/state_attributes/pump_max_power_reason/state/awaiting_probe	unsure	reason state text not code-checked	-	-
+entity/sensor/learning_model_status/state_attributes/pump_max_power_reason/state/lapsed	unsure	reason state text not code-checked	-	-
+entity/sensor/learning_model_status/state_attributes/pump_max_power_reason/state/contradicted	unsure	reason state text not code-checked	-	-
+entity/sensor/learning_model_status/state_attributes/pump_max_power_reason/state/not_below_configured	unsure	reason state text not code-checked	-	-
+entity/sensor/learning_model_status/state_attributes/pump_max_power_reason/state/measured_below_configured	unsure	reason state text not code-checked	-	-
+entity/sensor/learning_model_status/state_attributes/pump_min_power_reason/state/awaiting	unsure	reason state text not code-checked	-	-
+entity/sensor/learning_model_status/state_attributes/pump_min_power_reason/state/unexceeded	unsure	reason state text not code-checked	-	-
+entity/sensor/learning_model_status/state_attributes/pump_min_power_reason/state/cycled	unsure	reason state text not code-checked	-	-
+entity/sensor/learning_model_status/state_attributes/pump_min_power_reason/state/measured	unsure	reason state text not code-checked	-	-
+entity/sensor/hybrid_source/state_attributes/refusal/state/hybrid_direct_slab	unsure	refusal text not code-checked	-	-
+entity/sensor/hybrid_source/state_attributes/refusal/state/hybrid_two_tank	unsure	refusal text not code-checked	-	-
+entity/sensor/hybrid_source/state_attributes/freeze_reason/name	noclaim	label only	-	-
+entity/sensor/hybrid_source/state_attributes/freeze_reason/state/delivering	unsure	freeze reason text not code-checked	-	-
+entity/sensor/hybrid_source/state_attributes/freeze_reason/state/manual	unsure	freeze reason text not code-checked	-	-
+entity/sensor/hybrid_source/state_attributes/freeze_reason/state/stale	unsure	freeze reason text not code-checked	-	-
+entity/sensor/hybrid_source/state_attributes/freeze_reason/state/unreplayed	unsure	freeze reason text not code-checked	-	-
+entity/sensor/hybrid_source/state_attributes/freeze_reason/state/refused_unmodelled	unsure	freeze reason text not code-checked	-	-
+services/run_optimization/D	unsure	fails when fewer than four price steps; not code-checked	-	-
+services/set_away/D	unsure	away override fields behaviour not code-checked	-	-
+services/set_away/active/D	noclaim	field description	-	-
+services/set_away/return_time/D	unsure	stored-without-enable behaviour not code-checked	-	-
+services/set_boost/D	holds	default boost 2 h when no duration; max 8 h from start	custom_components/heatpump_optimizer/boost.py:60; const.py:1223	BOOST_HOURS = 2 ; BOOST_MAX_HOURS: Final = 8.0
+services/set_boost/channel/D	unsure	channel semantics not code-checked	-	-
+services/set_boost/entry_id/D	noclaim	field description	-	-
+services/set_boost/active/D	noclaim	field description	-	-
+services/set_boost/duration/D	holds	duration bounds 15 to 480 minutes	custom_components/heatpump_optimizer/boost.py:62; boost.py:1026	BOOST_MIN = timedelta(minutes=15); return not BOOST_MIN <= length <= BOOST_MAX
+services/set_boost/block/D	holds	single-channel block is 2 h	custom_components/heatpump_optimizer/boost.py:66	BLOCK_HOURS = 2
+services/set_boost/extend/D	unsure	extension semantics not code-checked	-	-
+services/set_mode/mode/D	holds	economy: up to 1.5 K below comfort floor, never below 15 C	custom_components/heatpump_optimizer/const.py:1855,1858	ECONOMY_MIN_TEMP_WIDENING: Final = 1.5 ; ECONOMY_ABSOLUTE_FLOOR: Final = 15.0
+services/set_thermal_parameters/D	noclaim	service description	-	-
+services/set_thermal_parameters/house_thermal_mass/D	unsure	0.02 kWh/C per m2 timber preset: presets.py shows fast 0.020 key, per-m2 scaling not traced	custom_components/heatpump_optimizer/presets.py:74	STRUCTURE_TIMBER_CRAWLSPACE: {"fast": 0.020, "slow": 0.010}
+services/set_thermal_parameters/house_heat_loss_coefficient/D	unsure	two-zone refusal not code-checked	-	-
+services/set_thermal_parameters/slab_thermal_mass/D	unsure	not code-checked	-	-
+services/set_thermal_parameters/slab_heat_transfer/D	unsure	radiator one-fifth-of-slab preset not traced	-	-
+services/set_thermal_parameters/heat_pump_cop_nominal/D	noclaim	parameter meaning only	-	-
+services/set_thermal_parameters/upper_floor_thermal_mass/D	noclaim	parameter meaning only	-	-
+services/set_thermal_parameters/lower_floor_thermal_mass/D	noclaim	parameter meaning only	-	-
+services/set_thermal_parameters/inter_zone_heat_transfer/D	noclaim	parameter meaning only	-	-
+services/set_thermal_parameters/radiator_power_fraction/D	noclaim	parameter meaning only	-	-
+services/set_thermal_parameters/window_area/D	noclaim	parameter meaning only	-	-
+services/set_thermal_parameters/solar_heat_gain_coefficient/D	noclaim	range example only	-	-
+services/set_thermal_parameters/dhw_min_temperature/D	unsure	enforced in windows; not code-checked	-	-
+services/set_thermal_parameters/dhw_daily_consumption/D	noclaim	parameter meaning only	-	-
+services/set_thermal_parameters/dhw_cooling_rate/D	unsure	default 45 C tank / 20 C ambient basis not code-checked	-	-
+services/set_thermal_parameters/buffer_cooling_rate/D	unsure	25 C above ambient basis not code-checked	-	-
+services/set_thermal_parameters/dhw_schedule_enabled/D	unsure	schedule-off means round-the-clock not code-checked	-	-
+services/set_thermal_parameters/dhw_windows/D	unsure	empty means learned profile; unparseable rejected; not code-checked	-	-
+services/set_thermal_parameters/dhw_idle_min_temperature/D	noclaim	parameter meaning only	-	-
+services/set_thermal_parameters/dhw_legionella_enabled/D	noclaim	parameter meaning only	-	-
+services/set_thermal_parameters/dhw_legionella_temperature/D	holds	legionella temp range 55 to 70 C in config validator	custom_components/heatpump_optimizer/config_flow.py:1774	_number(55, 70, 1, '°C', slider=True)
+services/set_thermal_parameters/dhw_legionella_temperature/D	unsure	70 C hard cap on every hot-water cycle not traced	-	-
+services/set_thermal_parameters/dhw_legionella_interval_days/D	noclaim	parameter meaning only	-	-
+services/set_thermal_parameters/wind_sensitivity_factor/D	unsure	sheet example 0.15 equals superseded default; current DEFAULT_WIND_SENSITIVITY is 0.03	custom_components/heatpump_optimizer/const.py:1786; const.py:1781	DEFAULT_WIND_SENSITIVITY: Final = 0.03  # 3% ... ; comment: previous default of 0.15 claimed +150%
+services/set_thermal_parameters/rain_heat_loss_multiplier/D	holds	rain default 1.15; full multiplier at 2 mm/h, none at 0.1 mm/h	custom_components/heatpump_optimizer/thermal_model.py:3033-3035; const.py:1787	if precipitation > 0.1: rain_intensity = min(precipitation / 2.0, 1.0)
+services/set_thermal_parameters/ecl110_pid_time_constant_hours/D	unsure	not code-checked	-	-
+services/set_thermal_parameters/ecl110_displace_min/D	noclaim	parameter meaning only	-	-
+services/set_thermal_parameters/ecl110_displace_max/D	noclaim	parameter meaning only	-	-
+services/set_thermal_parameters/quiet_silent_windows/D	unsure	silent cap and repair-notice behaviour not code-checked	-	-
+services/set_thermal_parameters/quiet_off_windows/D	unsure	off-window overlap rule not code-checked	-	-
+services/set_thermal_parameters/silent_mode_power_fraction/D	holds	silent fraction range 0.6 to 1.0, default 1.0	custom_components/heatpump_optimizer/config_flow.py:1921; const.py:1308; const.py:617	_number(CAPACITY_FLOOR_FRACTION, 1.0, 0.05); CAPACITY_FLOOR_FRACTION: Final = 0.6; DEFAULT_SILENT_MODE_FRACTION: Final = 1.0
+services/simulate_plan/D	unsure	rate limit and error on non-runnable what-if not code-checked; SIMULATE_MIN_INTERVAL_SECONDS=3.0 exists	custom_components/heatpump_optimizer/const.py:783	SIMULATE_MIN_INTERVAL_SECONDS: Final = 3.0
+services/simulate_plan/min_temp/D	unsure	parameter meaning; not code-checked	-	-
+services/simulate_plan/max_temp/D	unsure	parameter meaning; not code-checked	-	-
+services/simulate_plan/comfort_weight/D	unsure	parameter meaning; not code-checked	-	-
+services/simulate_plan/comfort_temp_day/D	unsure	parameter meaning; not code-checked	-	-
+services/simulate_plan/comfort_temp_night/D	unsure	parameter meaning; not code-checked	-	-
+services/simulate_plan/dhw_min_temperature/D	unsure	parameter meaning; not code-checked	-	-
+services/simulate_plan/day_start_hour/D	unsure	parameter meaning; not code-checked	-	-
+services/simulate_plan/dhw_windows/D	unsure	parameter meaning; not code-checked	-	-
+services/simulate_plan/wood_slots/D	unsure	parameter meaning; not code-checked	-	-
+services/simulate_plan/wood_type/D	unsure	parameter meaning; not code-checked	-	-
+services/simulate_plan/wood_packing/D	unsure	parameter meaning; not code-checked	-	-
+services/simulate_plan/wood_price_sek_m3/D	unsure	parameter meaning; not code-checked	-	-
+services/simulate_plan/silent_mode_power_fraction/D	unsure	same silent fraction rule as set_thermal; not re-traced	-	-
+services/assign_entity/D	unsure	assign writes same config; reload; admin-only not code-checked	-	-
+services/assign_entity/key/D	noclaim	field description	-	-
+services/assign_entity/entity_id/D	noclaim	field description	-	-
+services/assign_entity/manual_setpoint/D	unsure	0 = top of comfort band not code-checked	-	-
+services/apply_topology/D	unsure	layout acceptance rules not code-checked	-	-
+services/apply_topology/layout/D	unsure	not code-checked	-	-
+services/apply_topology/positions/D	unsure	not code-checked	-	-
+services/apply_topology/dhw/D	unsure	not code-checked	-	-
+services/apply_topology/wood/D	unsure	not code-checked	-	-
+services/apply_topology/tank_coupling/D	unsure	not code-checked	-	-
+services/apply_topology/pump_inlet/D	unsure	not code-checked	-	-
+services/apply_topology/dhw_exchanger/D	unsure	not code-checked	-	-
+services/apply_schedule/D	unsure	schedule save and reload not code-checked	-	-
+services/apply_schedule/dhw_windows/D	unsure	empty removes windows not code-checked	-	-
+services/apply_schedule/dhw_min_temperature/D	unsure	min must stay below setpoint; not code-checked	-	-
+services/apply_schedule/entry_id/D	noclaim	field description	-	-
+services/apply_schedule/silent_mode_power_fraction/D	unsure	not code-checked	-	-
+services/apply_schedule/dhw_setpoint/D	noclaim	field description	-	-
+services/apply_schedule/target_temperature/D	noclaim	field description	-	-
+services/apply_manual_plan/D	holds	manual plan window is 20 hours	custom_components/heatpump_optimizer/const.py:1836	MANUAL_PLAN_WINDOW_HOURS: Final = 20
+services/apply_manual_plan/D	unsure	safety release rules for pinned-off slots not code-checked	-	-
+services/apply_manual_plan/space_slots/D	unsure	empty list forces off not code-checked	-	-
+services/apply_manual_plan/dhw_slots/D	unsure	empty list forces off not code-checked	-	-
+services/apply_manual_plan/expires_at/D	holds	expiry default 20 h; later time shortened to 20 h	custom_components/heatpump_optimizer/const.py:1836	MANUAL_PLAN_WINDOW_HOURS: Final = 20
+services/apply_manual_plan/entry_id/D	noclaim	field description	-	-
+services/clear_manual_plan/D	noclaim	service description	-	-
+services/clear_manual_plan/entry_id/D	noclaim	field description	-	-
+services/restore_learned_snapshot/D	unsure	snapshot restore and undo rules not code-checked	-	-
+services/restore_learned_snapshot/entry_id/D	noclaim	field description	-	-
+services/restore_learned_snapshot/source/D	noclaim	field description	-	-
+services/reset_heat_loss_learners/D	unsure	resets scale and ratio to 1.0 not code-checked	-	-
+services/reset_heat_loss_learners/entry_id/D	noclaim	field description	-	-
+services/reset_heat_loss_learners/learners/D	noclaim	field description	-	-
+services/diagnose_interval/D	unsure	diagnose output not code-checked	-	-
+services/diagnose_interval/entry_id/D	noclaim	field description	-	-
+services/debug_collect/D	unsure	not code-checked	-	-
+services/debug_collect/entry_id/D	noclaim	field description	-	-
+services/factory_reset/D	unsure	kept-items list and snapshot-before-reset not code-checked	-	-
+services/export_tuning_brief/D	unsure	non-mutating export not code-checked	-	-
+services/export_tuning_brief/entry_id/D	noclaim	field description	-	-
+services/suggest_settings/D	unsure	stage hold five minutes not code-checked	-	-
+services/suggest_settings/entry_id/D	noclaim	field description	-	-
+services/suggest_settings/answer/D	noclaim	field description	-	-
+services/suggest_settings/ai_task_entity/D	external	AI Task provider retention; external	-	-
+services/suggest_settings/stage/D	unsure	five-minute hold not code-checked	-	-
+__init__.py:186	holds	newer entry version refused; logged error, returns False	__init__.py:183	if entry.version > CONFIG_ENTRY_VERSION: ... return False
+__init__.py:206	holds	wrong-typed stored options: numeric text to number, None dropped, else default	entry_config.py:544	repairs=parse(value,default) if mistyped; None dropped in repaired()
+__init__.py:252	holds	retired entities removed from registry with info log	__init__.py:250	if (domain,unique_id) in retired: async_remove
+__init__.py:406	holds	identical options save skips reload	__init__.py:404	if coordinator.effective_config == new_config: return
+accuracy.py:1398	holds	COP sample skipped at debug when ratio gates refuse	accuracy.py:1395	refusal=self._judge_ratio(...); if refusal is not None: _LOGGER.debug(...)
+accuracy.py:500	holds	non-list samples ignored; other learned fields still loaded	accuracy.py:495	elif raw_samples is not None: _LOGGER.warning(...); lead_sigma read after
+assistant.py:779	holds	tuning brief over 8192 B raises	assistant.py:778	if len(encoded) > _MAX_BRIEF_BYTES: raise ValueError(...)
+assistant.py:794	holds	setup/tuning brief over 8 kB cap raises	assistant.py:793	if len(brief_json.encode()) > _MAX_BRIEF_BYTES: raise
+assistant.py:804	holds	prompt plus brief over 12 kB cap raises	assistant.py:803	if len(prompt.encode()) > _MAX_PROMPT_BRIEF_BYTES: raise; _MAX_PROMPT_BRIEF_BYTES=12288
+assistant.py:873	holds	setup brief over 8 kB cap raises	assistant.py:872	if len(encoded) > _MAX_BRIEF_BYTES: raise
+boost.py:82	holds	legionella release reason when cycle due inside horizon and not refused	boost.py:1141	if not cycle_refused and _due_inside_horizon(coord): return RELEASE_LEGIONELLA
+boost.py:83	holds	disinfection release reason while disinfecting	boost.py:1139	if snap.disinfecting: return RELEASE_DISINFECTION
+boost.py:84	holds	tank-minimum release inside demand window	boost.py:1151	temp<=store_temp_for_tap(floor)+k and _window_open(): return RELEASE_TANK
+boost.py:85	holds	room at safety floor release	boost.py:1162	room<=ECONOMY_ABSOLUTE_FLOOR+SPACE_PUMP_FLOOR_MARGIN_C+room_k: return RELEASE_ROOM
+boost.py:86	holds	cold-outside plan-below release	boost.py:1164	if _cold_lease(...): return RELEASE_COLD
+boost.py:87	holds	sysid experiment release	boost.py:1191	if action.get('mode')=='system_identification': return RELEASE_SYSID
+boost.py:88	holds	stale plan release	boost.py:1193	if snap.plan_stale: return RELEASE_STALE
+button.py:149	holds	arming refused as disabled: message raised	button.py:147	if refused == sysid.ARM_REFUSED_DISABLED: raise ServiceValidationError
+button.py:156	holds	arming refused for other reason: not-armed error	button.py:154	if refused is not None: raise ServiceValidationError(...)
+button.py:254	holds	interval diagnosis failure on ProcessWorkerUnavailable raises HomeAssistantError	button.py:253	except ProcessWorkerUnavailable: raise HomeAssistantError(...) from err
+button.py:107	holds	dashboard optimization press logged at info	button.py:107	_LOGGER.info("Optimization run requested from the dashboard")
+circulation.py:188	holds	space pump held off when rooms warm and tank holds heat	circulation.py:186	held.alone = on and held.tank.holds; if held.alone: on, reason = False, 'the rooms are warm...'
+circulation.py:237	holds	stop command reason 'Home Assistant is stopping'	circulation.py:237	await command(..., SPACE, True, "Home Assistant is stopping", ...)
+comfort_band.py:243	holds	night comfort above day comfort flagged	comfort_band.py:238	if night > day: found.append(night_above_day)
+comfort_band.py:255	holds	start>=end leaves no daytime period flagged	comfort_band.py:250	if start >= end: found.append(day_window_empty)
+comfort_band.py:277	holds	daytime outside band flagged (only fires if night_limit set for low side)	comfort_band.py:272	if (night_limit is not None and day < minimum) or day > maximum: found.append(comfort_outside_band)
+comfort_band.py:288	holds	night below night limit flagged	comfort_band.py:283	if night_limit is not None and night < night_limit <= MAX: found.append(night_below_limit)
+comfort_band.py:298	holds	night above maximum flagged (only the high side fires here)	comfort_band.py:293	elif night > maximum: found.append(comfort_outside_band)
+comfort_band.py:341	holds	minimum above target flagged	comfort_band.py:336	if minimum > target: found.append(min_above_target)
+comfort_band.py:351	holds	maximum below target flagged	comfort_band.py:346	if target > maximum: found.append(max_below_target)
+comfort_band.py:152	holds	combi store held at most by buffer max or pump max outlet; tap figure via store	thermal_model.py:954	min(want, buffer_max_temp, pump_max_outlet_c) if one_store
+comfort_band.py:153	holds	Swedish variant of the same combi-store note	comfort_band.py:152	same expression as :152 (translation; logic shared)
+comfort_band.py:154	holds	Norwegian variant of combi-store note	comfort_band.py:152	same expression as :152
+comfort_band.py:155	holds	Danish variant of combi-store note	comfort_band.py:152	same expression as :152
+comfort_band.py:156	holds	German variant of combi-store note	comfort_band.py:152	same expression as :152
+comfort_band.py:157	holds	Finnish variant of combi-store note	comfort_band.py:152	same expression as :152
+config_flow.py:2063	holds	warns when enabled and anti-legionella temp exceeds setpoint, every interval days	config_flow.py:1045	if legionella <= setpoint: return None
+config_flow.py:447	holds	Tibber token check non-200 logged at debug, returns cannot_connect	config_flow.py:447	_LOGGER.debug("Tibber token check answered HTTP %s", resp.status)
+config_flow.py:451	holds	Tibber token check exception logged by type name only	config_flow.py:451	_LOGGER.debug("...failed: %s", type(err).__name__)
+config_flow.py:764	holds	broken field default logged at debug, not prefilled	config_flow.py:763	except Exception: _LOGGER.debug(..., exc_info=True)
+config_flow.py:2537	holds	uncomputable computed default kept	config_flow.py:2537	except Exception: _LOGGER.debug("Computed default ... value kept"); continue
+coordinator.py:1652	holds	worker timeout raises update-failed: last plan stays	coordinator.py:1651	_raise_update_failed(process_worker_timeout, f"{err}; the last plan stays in effect")
+coordinator.py:1661	holds	worker fallback cap exceeded for N cycles then update failed	coordinator.py:1659	n=gate.worker_fallbacks+1; if n > WORKER_FALLBACK_CAP: _raise_update_failed(...); cap=3 at coordinator.py:698
+coordinator.py:1649	holds	timeout logged; keeping last plan; fresh worker next cycle	coordinator.py:1648	log_held(...); ProcessWorkerTimeout path raises update-failed (worker respawn per _ensure_worker, not verified)
+coordinator.py:1506	holds	ECL/solve timeout: skipped this cycle logged, error re-raised	coordinator.py:1506	log_held(hass, key, True, "%s; %s skipped this cycle", err, name); raise
+coordinator.py:1511	holds	unavailable worker: debug log, solve on executor	coordinator.py:1511	_LOGGER.debug("Process worker unusable (%s); using the executor"); return executor job
+coordinator.py:1592	external	says solve holds the GIL and the plan is correct; no code decides GIL or correctness	coordinator.py:1591	_LOGGER.warning("Process-solve worker unusable ...; solving in this process instead...")
+coordinator.py:1378	holds	lock held at stop: skip handle swap (debug)	coordinator.py:1378	if not _PROCESS_LOCK.acquire(timeout=...): _LOGGER.debug(...); return
+coordinator.py:1167	holds	factory reset undo refused: settings and learned state unchanged	coordinator.py:1110	if not unload(): return False (before any document or settings write)
+coordinator.py:1149	holds	reset applied, undo exists (undo path at coordinator.py:1154)	coordinator.py:1154	async def _async_undo_factory_reset(coord, snap)
+coordinator.py:2687	holds	frequency control latched off after watchdog; re-arm by leaving and re-entering control mode	coordinator.py:7670	if (mode != FREQ_MODE_CONTROL or no entity) and self._freq_fallback: self._freq_fallback=False
+coordinator.py:3786	holds	mode entity unreadable >180 min: mode stops acting, plan assumes full capability	pump_signals.py:570	last_good_age_minutes <= MODE_LAST_GOOD_MAX_AGE_MINUTES (=180.0, const.py:1957)
+coordinator.py:4542	external	Repairs reauth offer is Home Assistant behaviour; code only calls async_start_reauth	coordinator.py:4540	entry.async_start_reauth(self.hass)
+coordinator.py:4695	holds	Open-Meteo solar with no coordinate: log, no irradiance; home location is fallback	coordinator.py:4693	location=self._solar_location(); if location is None: self._open_meteo=None
+coordinator.py:4744	holds	no price data: optimization skipped (returns None)	coordinator.py:4743	if log_held(..., not self._prices, ...): return None
+coordinator.py:4760	holds	no published prices cover horizon: skip	coordinator.py:4759	if log_held(..., not known, ...): return None
+coordinator.py:4802	holds	no weather forecast: current conditions used, zero wind/rain, flat outdoor	coordinator.py:4801	if log_held(..., not self._weather_forecast, ...): solar=[current]+[0.0]*; outdoor=[current]*n; wind/rain=[0.0]*n
+coordinator.py:5237	holds	flow write target needs two-zone; held skip	coordinator.py:5235	if log_held(..., mixing_valve.flow_needs_two_zone(kind, params.several_zones), ...): return False
+coordinator.py:6386	holds	reading an outage: 2.0 h staggered recovery, DHW queued 45 min	const.py:651	OUTAGE_RECOVERY_HOURS=2.0; const.py:653 OUTAGE_DHW_DELAY_MINUTES=45.0
+coordinator.py:6584	holds	COP drift shortfall vs baseline, monthly cost estimate	coordinator.py:6580	shortfall=max(0,(baseline-current)/baseline); cost_month=booked_kwh*factor*mean_price*shortfall
+coordinator.py:1053	external	estimator band +/-7-10% is a stated accuracy figure; no code decides it	coordinator.py:1054	literal string only: "(estimator band about +/-7-10%%)"
+coordinator.py:1044	unsure	refit needs active drift alarm and REFIT_SETTLED_DAYS; scale None path seen, drift-alarm clause in model_restart_advice not traced	coordinator.py:1041	refit=model_restart_advice(coord)['refit']; scale=refit['scale'] if refit else None; if scale is None: warning
+coordinator.py:6297	holds	capacity tariff with no peak reference: limit 0.0 kW	coordinator.py:6296	limit = 0.0; limit_source = 'capacity tariff with no peak reference yet'
+coordinator.py:6309	holds	heat pump meter only: baseline load invisible	coordinator.py:6307	elif self._measured_power is not None: source='heat pump meter only (baseline load invisible)'
+coordinator.py:6314	holds	planned power used when no meter	coordinator.py:6310	else: house_now = action power + dhw_power
+coordinator.py:6772	unsure	no qualifying snapshot; gating (healthy, in-band, pre-alarm) per best_restore docstring, body not traced	snapshots.py:184	best_restore(): docstring lists health/in-band/alarm gates; undo_target at snapshots.py:242
+coordinator.py:7598	holds	no settled interval: info logged, diagnosis report None	coordinator.py:7596	if report is None: _LOGGER.info("No settled interval to diagnose yet...")
+coordinator.py:7713	holds	freq control stood down; logs reported vs commanded Hz and strike count	coordinator.py:7707	self._freq_fallback=True; _LOGGER.warning(stood down ... %d ticks, strikes)
+coordinator.py:527	holds	first occurrence of a fenced cause warns; repeats log at DEBUG	coordinator.py:522	if (message,cause) not in _FENCED_CAUSES: warning(... first occurrence ...) else: debug
+coordinator.py:6739	holds	bias out of band for BIAS_TRIP_DAYS: rolled back to best_restore snapshot	coordinator.py:6733	snap=self._snapshot_ring.best_restore(); apply learners; warning(...)
+coordinator.py:3651	holds	external heat probe silent past limit: warned once, ignored until it reports	coordinator.py:3648	if not warned: warned=True; _LOGGER.warning(External heat override ... ignoring it)
+coordinator.py:4340	holds	wood probe missing: warning, single-tank fallback	coordinator.py:4338	if wood_mean is None and had: _LOGGER.warning(...); state.wood_tank_temperature = wood_mean (None)
+coordinator.py:6429	holds	immersion detected logged at info	coordinator.py:6428	_LOGGER.info("Immersion element detected ...")
+coordinator.py:6439	holds	immersion released after two clear cycles under nameplate	coordinator.py:6437	if self._immersion_active and self._immersion_clear_count >= 2: ...released
+coordinator.py:7559	holds	diagnosis inputs failure: debug, returns None	coordinator.py:7559	except Exception: _LOGGER.debug("Diagnosis inputs not captured"); return None
+coordinator.py:7565	holds	diagnosis wind failure recorded as 0	coordinator.py:7566	except Exception: ...; planned_wind = 0.0
+coordinator.py:3266	holds	ECL110 MQTT subscription failure logged at debug	coordinator.py:3266	except Exception as err: _LOGGER.debug("ECL110 MQTT state subscription not available: %s", err)
+coordinator.py:3276	holds	malformed ECL110 payload logged at debug and dropped	coordinator.py:3277	except (...): _LOGGER.debug("Ignoring malformed..."); return
+coordinator.py:5278	holds	plan stale after failed solves: stop actuating, pump curve holds comfort (debug)	coordinator.py:5274	if stale: _LOGGER.debug(Plan is ...); return
+coordinator.py:4603	holds	weather fetch ok: N entries logged at debug	coordinator.py:4602	_LOGGER.debug("Fetched %d weather forecast entries...", len(forecast_data))
+coordinator.py:4912	holds	Open-Meteo covered N of M steps; rest use weather-entity value	coordinator.py:4907	missing+=1; value = solar[i] if i < len(solar) else 0.0
+coordinator.py:4148	holds	pump mode blocks channel: info logs planning without that channel	coordinator.py:4146	if limits.space_blocked or limits.dhw_blocked: _LOGGER.info(...)
+coordinator.py:587	drift	says smart_write can command number, input_number and climate; code also allows water_heater	inputs.py:505	SETPOINT_SERVICES={climate,number,input_number,water_heater}
+coordinator.py:649	holds	empty forecast detected	coordinator.py:648	if not rows: return 'Empty forecast returned for ...'
+coordinator.py:651	holds	forecast ends before now	coordinator.py:650	if covering_forecast_row(rows, now) is None: return 'Forecast ... ends before now'
+coordinator.py:430	holds	non-finite telemetry value raises	coordinator.py:429	if not all(v is None or math.isfinite(v)): raise ValueError(f'non-finite value in {parsed!r}')
+coordinator.py:5230	holds	smart_write without valve entity: debug, no write	coordinator.py:5231	_LOGGER.debug(...); return False
+coordinator.py:1458	holds	job cancelled after reply: worker killed, connection-abort raised	coordinator.py:1457	if killed: raise ConnectionAbortedError("job cancelled; its worker was killed")
+coordinator.py:1444	holds	job cancelled before reaching worker	coordinator.py:1443	if cancelled is not None and cancelled.is_set(): raise ProcessWorkerUnavailable(...)
+coordinator.py:1441	holds	worker pipes missing raises unavailable	coordinator.py:1440	if stdin is None or stdout is None: raise ProcessWorkerUnavailable("process worker pipes missing")
+coordinator.py:2137	holds	unknown unit logged at debug, metric default 1.0 used	coordinator.py:2137	if unit: _LOGGER.debug(...); return 1.0
+cop_law.py:307	holds	COP law changed: learned COP scale restarts	cop_law.py:305	if not law_moved(stored, cop_map): return key; else info log and return None
+curve_learning.py:142	holds	comfort miss with bias applied resets bias to 0	curve_learning.py:147	if self.bias >= BIAS_MAX: return; ... self.bias = 0.0
+curve_learning.py:166	holds	bias stepped: info log with new bias	curve_learning.py:166	_LOGGER.info("Curve bias stepped to %.2f K", self.bias)
+dhw_learning.py:409	holds	learned hot-water record dropped when tank sensor changed, warning	dhw_learning.py:407	other = sensor_changed(stored.get('tank_entity'), tank_entity); if other: _LOGGER.warning(...)
+defrost.py:432	holds	defrost derate switches to measured duty after counted samples; info log	defrost.py:431	_LOGGER.info("Defrost derate ... takes over from the inferred estimate...")
+defrost.py:557	holds	pre-v5.3.0 store upgraded: factors re-clamped to at most 1.0	defrost.py:576	instance.factors[t][h] = min(DERATE_MAX, max(DERATE_MIN, f)); DERATE_MAX=1.0 (const.py:747)
+defrost.py:580	holds	unreadable/out-of-range buckets reset, others kept (warning)	defrost.py:578	if reset: _LOGGER.warning(...)
+debugger.py:432	holds	store keeps newest 192 samples	accuracy.py:453	recent = list(self.samples)[-192:]
+debugger.py:679	holds	inline cap exceeded at every window tried (replay stage dropped)	debugger.py:726	stages.append(_placed({**base,'replay':None}, None, _OVER_CAP, ...)) after window attempts
+debugger.py:709	holds	payload snapshots reduced to first and newest	debugger.py:708	variants.append(({**bundle,'payload_snapshots':[snaps[0],snaps[-1]]}, [...]))
+debugger.py:711	holds	replay window cut noted	debugger.py:711	[f"replay: window cut to {_ran(doc)}"] if index else []
+debugger.py:735	holds	trace blocks dropped oldest-first, labelled	debugger.py:735	f"trace: the oldest {gone} of {len(days)} blocks"
+debugger.py:739	holds	all trace blocks dropped before issued_forecasts rows	debugger.py:739	f"trace: the oldest {len(days)} of {len(days)} blocks"
+debugger.py:746	holds	issued_forecasts rows dropped oldest-first	debugger.py:746	f"{SECTION_KEY}: the oldest {gone} of {len(rows)} rows"
+dhw_planner.py:1397	holds	DHW LP raised: greedy planner used	dhw_planner.py:1398	except Exception as err: _LOGGER.debug(...); return best
+dhw_planner.py:1402	holds	DHW LP not solved: greedy planner (debug)	dhw_planner.py:1401	if not result.success: _LOGGER.debug("DHW cost LP did not solve (%s); using greedy planner", result.message)
+dhw_schedule.py:262	holds	day selector without time range refused	dhw_schedule.py:257	if pending_selector: raise DHWWindowError("Day selector ... has no time window")
+dhw_schedule.py:819	holds	invalid per-day window: warning, that day uses default schedule	dhw_schedule.py:825	except DHWWindowError: _LOGGER.warning(...); days.append(None)
+diagnosis.py:155	holds	interval diagnosis exception: debug, returns None	diagnosis.py:155	except Exception as err: _LOGGER.debug("Interval diagnosis failed: %s", err); return None
+disinfection.py:246	holds	switch unreadable for lost-minutes: warning; optimizer can no longer turn it off	disinfection.py:243	owned removed; lost.append(owned); warning(... DHW_DISINFECTION_LOST_MINUTES)
+disinfection.py:170	holds	disinfection switch not turned on while mode makes no hot water (warning once)	disinfection.py:166	if dhw_blocked: if not logged: warning(...); return False
+disinfection.py:310	holds	switch did not read back wanted state after service: failure latched	disinfection.py:305	if self._flag_now(entity_id) is not want: self.failed=True; log_held(...)
+disinfection.py:341	external	device-reverts-switch cause 'only accepts in hot-water mode' is a product fact; code only observes the reversal	disinfection.py:336	if memo is True and entity_id in owned and observed is False: warning(...); memo=None
+drift.py:301	holds	drift stat over threshold: tripped, logged	drift.py:297	if not tripped and stat >= threshold: tripped=True; note(...)
+drift.py:307	holds	drift decayed to release level: released	drift.py:305	if tripped and stat <= release_at (threshold/4 default): tripped=False
+drift.py:386	holds	no residuals for max_gap_hours: released as stale	drift.py:380	if elapsed < max_gap_hours*3600: return False; tripped=False; stat=0
+comfort_learning.py:214	holds	learned comfort weight adjusted; logs weight, configured and override count	comfort_learning.py:213	_LOGGER.info("Adjusted learned comfort weight...", learned_weight, configured_weight, overrides)
+coordinator.py:4345	holds	two-tank model active: info with wood tank temp	coordinator.py:4343	elif wood_mean is not None and not had: _LOGGER.info("Two-tank model active...")
+assistant.py:238	holds	suggest-marked row with _ByHass widget: assertion fails	assistant.py:237	assert row.widget is not by_hass_type and not isinstance(...), 'Marked row ... cannot use _ByHass widget'
+assistant.py:241	holds	suggest-marked row with computed default: assertion fails	assistant.py:240	assert not isinstance(row.default, computed_type), '... cannot use _Computed default'
+assistant.py:244	holds	suggest-marked row with non-suggestible widget: assertion fails	assistant.py:243	assert _widget_spec(row.widget) is not None, '... has non-suggestible widget'
+assistant.py:247	holds	marked key on more than one page: assertion	assistant.py:247	seen_pages check builds 'appears on multiple pages' message
+assistant.py:252	holds	two-zone marked row without zone gate: assertion	assistant.py:252	assert has_gate, 'Two-zone marked row ... lacks zone gate'
+assistant.py:415	holds	non-number value refused wrong-type	assistant.py:414	if typed_number(val) is None: return False, 'wrong-type', 'expected number for ...'
+assistant.py:418	holds	non-finite number refused out-of-range	assistant.py:417	if fval is None: return False, 'out-of-range', 'non-finite number for ...'
+assistant.py:420	holds	value below minimum refused	assistant.py:419	if item.minimum is not None and fval < item.minimum: return False, 'out-of-range', ...below min
+assistant.py:422	holds	value above maximum refused	assistant.py:421	if item.maximum is not None and fval > item.maximum: return False, 'out-of-range', ...above max
+assistant.py:424	holds	value off the setting step refused	assistant.py:423	if item.step is not None and not _is_on_step_grid(...): return False, 'off-step-grid', ...off step
+assistant.py:430	holds	non-boolean refused wrong-type	assistant.py:431	if not isinstance(val, bool): return False, 'wrong-type', 'expected boolean for ...'
+assistant.py:436	holds	non-string select refused wrong-type	assistant.py:437	if not isinstance(val, str): return False, 'wrong-type', 'expected option string for ...'
+assistant.py:438	holds	option not in allowed list refused	assistant.py:439	if val not in item.options: return False, 'invalid-option', '... not in allowed options'
+assistant.py:477	holds	item changing plant shape refused alone	assistant.py:476	if shape({**stored, key: value}) != baseline: refused 'changes plant shape'
+assistant.py:487	holds	jointly changing plant shape refused	assistant.py:483	if shape(joint) != baseline: ... refuse surviving items (jointly changes plant shape)
+assistant.py:552	holds	duplicate key in answer refused	assistant.py:551	if key in seen_keys: return RefusedSuggestion(key,..., 'duplicate key in answer')
+assistant.py:555	holds	unknown key refused	assistant.py:554	if key not in catalog.all_option_keys: ... 'unknown setting key'
+assistant.py:557	holds	non-suggestible key refused	assistant.py:556	if key not in catalog.marked_keys: ... 'setting is not suggestible'
+assistant.py:560	holds	key absent from this installation refused	assistant.py:559	if item is None: ... 'setting inactive here'
+coordinator.py:3844	holds	shutdown mid-cycle: debug log, no actuation	coordinator.py:3844	if self._entry_released: _LOGGER.debug(...); return self._build_data_dict()
+coordinator.py:3946	holds	pre-reload handover republished, real solve follows (debug)	coordinator.py:3944	if handover is not None and published_under(...): _LOGGER.debug(...); return _republish_handover_ages
+coordinator.py:3954	holds	first refresh completed without solve, debug log	coordinator.py:3953	await self._async_read_inputs(); _LOGGER.debug(...) ; no solve call in this branch
+coordinator.py:4489	holds	price feed covers no step at now: fetch marked failed	coordinator.py:4488	elif not covers_now(payload, now, as_local): self._tibber_fetch_failed(PriceFailure(...))
+coordinator.py:4492	holds	prices fetched: debug count of entries	coordinator.py:4492	_LOGGER.debug("Fetched %d price entries", len(payload))
+coordinator.py:4609	holds	no weather forecast data: fetch failure latched	coordinator.py:4609	self._weather_fetch_failed(f"No forecast data returned for {weather_entity}")
+coordinator.py:586	holds	setpoint write exception: returns could-not-be-commanded reason	coordinator.py:586	except Exception as err: return f"could not be commanded: {err}"
+coordinator.py:760	holds	heartbeat timestamp ahead of clock reported	coordinator.py:759	if ahead or gap_minutes < 0.0: return "A heartbeat ahead of the clock"
+coordinator.py:763	holds	update gap beyond limit reported in minutes	coordinator.py:763	return f"Update gap of {gap_minutes:.0f} minutes" when gap_minutes > limit_min
+coordinator.py:1434	holds	job that cannot pickle becomes unavailable	coordinator.py:1434	raise ProcessWorkerUnavailable(f"job cannot be pickled: {err}") from err
+coordinator.py:6424	holds	measured power over nameplate noted as immersion running	coordinator.py:6424	f"measured {measured:.1f} kW over {params.max_electrical_power:.1f} kW nameplate; immersion element running"
+diagnosis.py:95	holds	baseline simulation failure: debug, returns None	diagnosis.py:95	except Exception: _LOGGER.debug("Diagnosis baseline not simulated"); return None
+disinfection.py:303	holds	disinfection service call failure logged	disinfection.py:303	log_held(self, key, True, "Could not %s the disinfection switch %s: %s", ...)
+disinfection.py:317	holds	disinfection switch turned on/off by service: info log	disinfection.py:317	_LOGGER.info("Disinfection switch %s → %s", entity_id, service)
+coordinator.py:1150	holds	reset not applied (warning) when unload refused	coordinator.py:1110	_async_rewrite_entry: if not unload(): return False
+__init__.py:196	noclaim	label, log prefix or message with no checkable fact	none	none
+__init__.py:314	noclaim	label, log prefix or message with no checkable fact	none	none
+arbiter_record.py:283	noclaim	label, log prefix or message with no checkable fact	none	none
+arbiter_record.py:300	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant.py:345	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant.py:504	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant.py:617	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant.py:621	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant.py:625	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant.py:627	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant.py:662	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant.py:727	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant.py:738	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant.py:743	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant.py:796	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant.py:813	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant.py:815	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant.py:879	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant.py:883	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant.py:885	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant_flow.py:356	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant_flow.py:365	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant_flow.py:54	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant_flow.py:558	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant_flow.py:574	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant_flow.py:603	noclaim	label, log prefix or message with no checkable fact	none	none
+assistant_flow.py:607	noclaim	label, log prefix or message with no checkable fact	none	none
+away.py:557	noclaim	label, log prefix or message with no checkable fact	none	none
+away.py:572	noclaim	label, log prefix or message with no checkable fact	none	none
+boost.py:789	noclaim	label, log prefix or message with no checkable fact	none	none
+boost.py:794	noclaim	label, log prefix or message with no checkable fact	none	none
+boost.py:870	noclaim	label, log prefix or message with no checkable fact	none	none
+boost.py:893	noclaim	label, log prefix or message with no checkable fact	none	none
+boost.py:920	noclaim	label, log prefix or message with no checkable fact	none	none
+button.py:251	noclaim	label, log prefix or message with no checkable fact	none	none
+circulation.py:121	noclaim	label, log prefix or message with no checkable fact	none	none
+climate.py:259	noclaim	label, log prefix or message with no checkable fact	none	none
+climate.py:283	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1496	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1499	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1500	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1501	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1502	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1503	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1504	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1507	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1508	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1509	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1510	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1511	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1512	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1513	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1514	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1515	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1516	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1517	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1518	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1519	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1520	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1521	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1522	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1523	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1524	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1525	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1526	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1527	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1528	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1529	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1530	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1531	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1532	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1533	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1534	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1535	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1536	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1537	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:1540	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:3044	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:3046	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:3158	noclaim	label, log prefix or message with no checkable fact	none	none
+config_flow.py:3159	noclaim	label, log prefix or message with no checkable fact	none	none
+const.py:1871	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:1279	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:1474	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:1572	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:1877	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:1878	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:1971	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:2269	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:2625	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:2998	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:3264	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:3292	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:3713	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:3850	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:3854	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:3856	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:3859	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:3862	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:3868	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:3884	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:3886	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:4147	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:4164	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:4165	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:4167	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:4180	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:4210	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:4497	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:4500	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:4570	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:4587	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:4613	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:4629	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:4632	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:4641	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:4679	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5208	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5210	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5211	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5212	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5213	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5247	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5249	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5268	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5270	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:548	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5726	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5736	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5794	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5830	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5833	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5871	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5900	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5911	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:5921	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:6108	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:6145	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:6286	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:6306	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:6780	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:6789	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:6798	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:7089	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:7622	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:7760	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:7764	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:7835	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:7942	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:7950	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:8076	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:8188	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:8189	noclaim	label, log prefix or message with no checkable fact	none	none
+coordinator.py:825	noclaim	label, log prefix or message with no checkable fact	none	none
+debugger.py:1048	noclaim	label, log prefix or message with no checkable fact	none	none
+debugger.py:1123	noclaim	label, log prefix or message with no checkable fact	none	none
+debugger.py:118	unsure	note says column absent on flow set-point install without Control arbitration; deciding code not traced	none	none
+debugger.py:392	noclaim	label, log prefix or message with no checkable fact	none	none
+debugger.py:685	noclaim	label, log prefix or message with no checkable fact	none	none
+debugger.py:802	noclaim	label, log prefix or message with no checkable fact	none	none
+debugger.py:890	noclaim	label, log prefix or message with no checkable fact	none	none
+dhw_learning.py:284	noclaim	label, log prefix or message with no checkable fact	none	none
+dhw_learning.py:287	noclaim	label, log prefix or message with no checkable fact	none	none
+dhw_learning.py:393	noclaim	label, log prefix or message with no checkable fact	none	none
+dhw_learning.py:520	noclaim	label, log prefix or message with no checkable fact	none	none
+dhw_learning.py:529	noclaim	label, log prefix or message with no checkable fact	none	none
+dhw_learning.py:620	noclaim	label, log prefix or message with no checkable fact	none	none
+dhw_learning.py:624	noclaim	label, log prefix or message with no checkable fact	none	none
+dhw_learning.py:631	noclaim	label, log prefix or message with no checkable fact	none	none
+dhw_learning.py:837	noclaim	label, log prefix or message with no checkable fact	none	none
+dhw_schedule.py:178	noclaim	label, log prefix or message with no checkable fact	none	none
+dhw_schedule.py:184	noclaim	label, log prefix or message with no checkable fact	none	none
+dhw_schedule.py:190	noclaim	label, log prefix or message with no checkable fact	none	none
+dhw_schedule.py:309	noclaim	label, log prefix or message with no checkable fact	none	none
+dhw_schedule.py:322	noclaim	label, log prefix or message with no checkable fact	none	none
+diagnosis.py:117	noclaim	label, log prefix or message with no checkable fact	none	none
+diagnostics.py:378	noclaim	label, log prefix or message with no checkable fact	none	none
+diagnostics.py:409	noclaim	label, log prefix or message with no checkable fact	none	none
+duty_ledger.py:68	noclaim	label, log prefix or message with no checkable fact	none	none
+duty_switch.py:655	noclaim	label, log prefix or message with no checkable fact	none	none
+duty_switch.py:661	noclaim	label, log prefix or message with no checkable fact	none	none
+architecture.md:9-12	holds	51 of 160 package modules import homeassistant at module level, under half	custom_components/heatpump_optimizer/*.py:col-0 from/import homeassistant	grep -lE '^(from|import) homeassistant' -> 51 files
+architecture.md:391-395	holds	HA-importing module set in doc equals the code set, 51 names	custom_components/heatpump_optimizer/*.py:col-0 from/import homeassistant	doc set == grep set (comm: no diff)
+architecture.md:393-395	holds	currency names HomeAssistant type for type checking only	currency.py:22	    from homeassistant.core import HomeAssistant (indented, type-only block)
+architecture.md:394-395	holds	inputs falls back to standard-library UTC now when no clock given	inputs.py:1195	return datetime.now(UTC)
+architecture.md:33	holds	84 entities: 62 sensors, 6 binary sensors, 7 buttons, 7 switches, 1 climate, 1 datetime (unconditional)	sensor.py:205-287; binary_sensor.py:58; button.py:73; switch.py:60-67; climate.py:90; datetime.py:23	sensor 68 call sites minus 6 conditional = 62; switch 9 minus 2 conditional = 7
+architecture.md:353-355	drift	switch row names 7 switches; switch.py also constructs HybridSourceSwitch and HybridManualSwitch, unnamed	switch.py:60-67	*((HybridSourceSwitch(...), HybridManualSwitch(...)) if hybrid_source.configured(...) else ())
+architecture.md:33	unsure	sensor conditional set (3 room, upper slab, duty step, hybrid) not stated; census says 62	sensor.py:266-287	if len(slabs(...)) > 1: entities.append(UpperSlabTempSensor(...))
+architecture.md:116	unsure	__init__.py row claims it holds the 18 services; registrations are in services.py	__init__.py:270,374; services.py:1602-1720	await _async_register_services(hass)
+architecture.md:124	holds	config_flow has 31 option pages in a three-level menu	config_flow.py:1495 _MENU_NODES	40 nodes: 31 _P pages, 9 _M menus
+architecture.md:358	holds	services.py registers 18 services; services.yaml has 18 definitions	services.py:1602-1735; services.yaml	18 hass.services / async_register_admin_service calls; 18 top-level keys
+architecture.md:469-472	unsure	8 admin write actions plus 2 read-only AI actions registered admin-only; whether all 8 change config or state is judgement	services.py:1602-1606,1726-1732	docstring 'Ten actions are registered through async_register_admin_service'
+architecture.md:469-476	holds	floor 2025.6.0 in hacs.json and README badge/requirement line	hacs.json:3; README.md:8,183	"homeassistant": "2025.6.0"; Home Assistant 2025.6.0 or newer
+architecture.md:478-479	holds	Python 3.13 minimum declared in README	README.md:9,313	Python: 3.13+ badge; Home Assistant 2025.6.0 and Python 3.13 are the minimum
+architecture.md:463-464,476-477	external	HA upstream requires-python values (2025.2.0, 2025.6.0 >=3.13.2)	none (upstream HA metadata)	not decided by repository code
+architecture.md:479-481	unsure	tests/entities.py pins README line, badge and hacs.json floor; pin code not read	tests/entities.py:1443-1452 (comment only)	comment names hacs.json key, no floor assertion read
+architecture.md:405-406	holds	coordinator fetches Tibber prices and weather forecast each interval	coordinator.py:3918	recovered = await self._fetch_tibber_prices()
+architecture.md:406-407	holds	Open-Meteo irradiance refreshed when selected	coordinator.py:4705-4710	await self._open_meteo.async_refresh(dt_util.utcnow())
+architecture.md:407-408	unsure	coordinator folds newly complete price day into learned price shape; no fold call found	coordinator.py:3426,5534,6610 (only summary/expected_daily_min/as_dict)	grep 'price_model\.\w+\(' returned no fold/observe call
+architecture.md:408-409	holds	coordinator applies first step to heat pump after solve	coordinator.py:3891,3915-3920	extras = await self._actuate_plan()
+architecture.md:409-411	holds	coordinator pairs prior prediction with realised outcome for learners	coordinator.py:3880-3886 (_record_accuracy)	await _best_effort_cycle_step(self._record_accuracy, ...)
+architecture.md:405-411	holds	update order: read inputs, solve (when solving mode), actuate, then learning pairing	coordinator.py:3826-3870	await self._async_read_inputs(); await self.async_run_optimization(); await self._actuate_plan()
+architecture.md:411-413	unsure	payload composed from views thermal, dhw, learning, measurement, grid, ECL110, external heat, health; not verified	coordinator.py:5644 _build_data_dict	def _build_data_dict(self) -> Payload:
+architecture.md:421-423	holds	DhwPlanner in dhw_planner.py built once per solve inside optimize	optimizer.py:4367,4427; dhw_planner.py:308	planner = DhwPlanner(
+architecture.md:422-423	holds	hot-water planner uses a linear program	dhw_planner.py:30,1393	result = linprog(
+architecture.md:423-424	holds	space heating by multi-start L-BFGS-B	optimizer.py:268,1282; fd_gradient.py:34	res = _multi_start_minimize(...); res = minimize(*args, **kwargs)
+architecture.md:424-426	holds	one co-optimization pass re-plans hot water against solved space profile	optimizer.py:4040-4049; 1818	def _co_optimize-style re-plan docstring; planner re-plan at co-optimize
+architecture.md:426-427	unsure	comfort bounds are soft penalties not constraints; only docstring found, no penalty code read	optimizer.py:34-35 (docstring)	Comfort bounds are soft penalties, not constraints
+architecture.md:449-452	unsure	both optimizer paths share one set of cost terms; not verified in code	optimizer.py (no decider read)	n/a
+architecture.md:512	holds	_publish_params is the one thermal-parameter writer; replace() re-runs divisor floor in __post_init__	coordinator.py:1975-1987; thermal_model.py:263	params = replace(coord._thermal_params, **fields)
+architecture.md:512	holds	coordinator context is a frozen dataclass replaced whole	coordinator.py:1799-1800	@dataclass(frozen=True) class CoordinatorContext
+architecture.md:514	holds	normalize_power_kw refuses unknown unit, returns None	inputs.py:383-398	factor = POWER_UNIT_TO_KW.get(str(unit).strip()); if factor is None: return None
+architecture.md:514	unsure	state_power_kw refuses non-finite reading before and after conversion; body not fully read	inputs.py:448-461	def state_power_kw(...) -> float | None
+architecture.md:514	holds	finite_float gives finite float or default	const.py:1636	def finite_float(value: Any, default: float | None = None) -> float | None:
+architecture.md:514	holds	quiet_windows.wall_clock folds end of day to 00:00	quiet_windows.py:339	minutes = int(round(hour * 60.0)) % (24 * 60)
+architecture.md:514	holds	dhw_schedule.format_clock keeps 24:00	dhw_schedule.py:518-527	if total_minutes != 24 * 60: total_minutes %= 24 * 60
+architecture.md:518	unsure	compose_scores gives no-evidence no grade, never zero; body not read (docstring only)	coordinator.py:2433-2444	each None carries one code in reasons; a grade carries none
+architecture.md:518	unsure	house_loss_converged read by envelope grade and learning view; defined in fabric_learning, consumers not read	fabric_learning.py:137-144	return house_loss_confidence(samples) >= _HOUSE_LOSS_CONVERGED_CONFIDENCE
+architecture.md:517	drift	COP state order omits the sensor branch; code returns sensor states before the measured-heat check	accuracy.py:911-926	if sensor: return COP_SENSOR_ESTIMATE if estimated else COP_SENSOR; if not measured_heat: return COP_NOT_MEASURABLE
+architecture.md:520	unsure	withZoneGroups joins setup layout to rows by id; exists in card, body not read	www/heatpump-optimizer-card.js:6231	function withZoneGroups(topo, rows) {
+architecture.md:229,246	drift	module map lists zone_learning.py twice (161 rows for 160 files)	custom_components/heatpump_optimizer/zone_learning.py	rows at architecture.md:229 and :246 both name zone_learning.py
+architecture.md:168	drift	room_record saved every 6 h; code saves every 12 closed rows, 6 h only at 30-min interval	room_record.py:35-37	SAVE_EVERY_ROWS = 12
+architecture.md:276	holds	fault_hold latches fault alarm after 10 minutes	fault_hold.py:49	FAULT_HOLD_AFTER = timedelta(minutes=10)
+architecture.md:256	holds	slab_keep saved hourly and at unload	slab_keep.py:31,77	SAVE_EVERY_H = 1.0
+architecture.md:235	unsure	snapshots weekly ring of 8; docstring only, constant not read	snapshots.py:11 (docstring)	* **A ring of weekly snapshots (8).**
+architecture.md:359	unsure	debugger collects a week; docstring says stops after seven days; stop code not read	debugger.py:12 (docstring)	The collection stops itself after seven days
+architecture.md:177	unsure	store.py refuses non-finite numeric leaves at load; docstring only, loader not read	store.py:1-15 (docstring)	loads refuse non-finite numeric leaves
+architecture.md:99-101	unsure	away.py reads the holiday calendar; code docstring says calendar entry	away.py:13-15 (docstring)	Away state can come from ... a calendar entry
+architecture.md:101-102	holds	services.py refuses to assign a stateless entity	services.py:977	if hass.states.get(raw) is None:
+architecture.md:392-394	holds	accuracy and defrost import homeassistant.util dt at module level	accuracy.py:34; defrost.py:71	from homeassistant.util import dt as dt_util
+architecture.md:108-110	holds	learners importing HomeAssistant at module level are accuracy, defrost, dhw_learning, thermal_learning	accuracy.py:34; defrost.py:71; dhw_learning, thermal_learning (col-0 HA import)	grep set of learners with HA import = these four
+architecture.md:97-98	holds	HeatPumpOptimizerCoordinator is the coordinator class	coordinator.py:2701	class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+architecture.md:95-96	holds	InputReader and QuarantiningStore class names exist	inputs.py:1170; store.py:321	class InputReader; class QuarantiningStore(Store[_StorePayload])
+architecture.md:62	holds	services apply_manual_plan, simulate_plan, assign_entity exist	services.py registrations	SERVICE_APPLY_MANUAL_PLAN, SERVICE_SIMULATE_PLAN, SERVICE_ASSIGN_ENTITY
+architecture.md:5-7	holds	docs/CONTRIBUTING.md link target exists (relative link from docs/)	docs/CONTRIBUTING.md	file present
+architecture.md:112-385	noclaim	module map: only rows listed above were checked; remaining descriptions not verified one by one	n/a	n/a
+architecture.md:478-479	unsure	tests/entities.py, tests/doc_claims.py and tests/README.md claims (counts, wiring) not run	tests/entities.py; tests/doc_claims.py	not executed
+O/heat_curve/dd/heat_curve_offset_band_k	holds	offset written bounded to +-band K either way	heat_curve.py:404	max(-band_k, min(band_k, displace_k)) * per_k
+O/heat_curve/dd/heat_curve_offset_band_k	holds	default offset band 3.0 K, range 0.5-5.0	const.py:1803	DEFAULT_HEAT_CURVE_OFFSET_BAND_K: Final = 3.0
+O/heat_curve/dd/heat_curve_offset_band_k	external	3 K is an estimate between SG-Ready step and Luxtronik +-5 K; no code decides	-	-
+O/heat_curve/dd/heat_curve_persistent_band_k	holds	persistent setting moved at most band K from baseline	heat_curve.py:554	delta = max(-band_k, min(band_k, displace_k)) * per_k
+O/heat_curve/dd/heat_curve_persistent_band_k	holds	default persistent band 3.0 K	const.py:1814	DEFAULT_HEAT_CURVE_PERSISTENT_BAND_K: Final = 3.0
+O/heat_curve/dd/heat_curve_persistent_band_k	external	3 K estimate from SG-Ready and Luxtronik figures; no code decides	-	-
+O/heat_curve/dd/heat_curve_persistent_writes_per_day	holds	default budget 12 writes per local day	const.py:1816	DEFAULT_HEAT_CURVE_PERSISTENT_WRITES_PER_DAY: Final = 12
+O/heat_curve/dd/heat_curve_persistent_writes_per_day	holds	one write kept back: refused when writes_today+2 > budget	heat_curve.py:660	if writes_today(state, now) + 2 > budget:
+O/heat_curve/dd/heat_curve_persistent_writes_per_day	holds	budget 0 or 1 makes every write refused	heat_curve.py:660	writes_today+2 > 1 always true for budget<=1
+O/heat_curve/dd/heat_curve_persistent_writes_per_day	external	Daikin 7000/yr manufacturer quota and the 19-write threshold; no code decides	-	-
+O/heat_curve/dd/heat_curve_persistent_min_dwell_minutes	holds	default minimum dwell 60 minutes	const.py:1818	DEFAULT_HEAT_CURVE_PERSISTENT_MIN_DWELL_MINUTES: Final = 60
+O/heat_curve/dd/heat_curve_persistent_min_dwell_minutes	holds	next write waits at least dwell minutes after last write	heat_curve.py:648	if _age_s(state, now) < 60.0 * float(config.heat_curve_persistent_min_dwell_minutes):
+O/heat_curve/dd/heat_curve_persistent_min_dwell_minutes	external	60 min is about three radiator response times; 2-3 h for floor; forum estimate	-	-
+O/building_preset/D	noclaim	description only; labels and guidance text	-	-
+O/building_preset/§/emitters/data/upper_radiators_size	unsure	F label vs fi.json not grepped; field is rated output 75/65/20	-	-
+O/building_preset/§/emitters/data/upper_fan_convectors_size	unsure	F label vs fi.json not grepped	-	-
+O/building_preset/§/emitters/data/lower_radiators_size	unsure	F label vs fi.json not grepped	-	-
+O/building_preset/§/emitters/data/lower_fan_convectors_size	unsure	F label vs fi.json not grepped	-	-
+O/building_preset/§/emitters/dd/upper_emitter_kinds	unsure	none picked falls back to floor answer; split by size or equally: not traced	-	-
+O/building_preset/§/emitters/dd/upper_radiators_size	unsure	empty means worked out from heat loss: not traced	-	-
+O/building_preset/§/emitters/dd/upper_floor_size	unsure	empty means worked out from heat loss: not traced	-	-
+O/building_preset/§/emitters/dd/upper_fan_convectors_size	unsure	stopped fan read as running unless entity picked: not traced	-	-
+O/building_preset/§/emitters/dd/lower_emitter_kinds	unsure	single-zone house uses lower floor fields: not traced	-	-
+O/building_preset/§/derivation/dd/building_preset_enabled	unsure	on overwrites thermal mass, heat loss, emitter values each save: not traced	-	-
+O/building_preset/§/climate/dd/solar_heat_gain_coefficient	unsure	changing SHGC restarts learned solar factor: not traced; 0.6 typical is external	-	-
+O/building_preset/§/climate/dd/window_area	unsure	changing window area restarts learned solar factor: not traced	-	-
+O/thermal_model/D	unsure	blank number keeps value and is never saved: not traced	-	-
+O/thermal_model/dd/house_thermal_mass	external	0.02/0.05 kWh/C per m2 guidance; physics guidance, no code decides	-	-
+O/thermal_model/dd/house_thermal_mass	unsure	default 10.0 kWh/C in const; sheet states no default, re-anchor claims not traced	const.py:1508	DEFAULT_HOUSE_THERMAL_MASS: Final = 10.0
+O/thermal_model/dd/house_heat_loss_coefficient	unsure	changing re-anchors learned heat-loss factor by evidence: not traced	-	-
+O/thermal_model/dd/heat_pump_cop_nominal	unsure	changing restarts learned COP factor; 3-4 and 4-5 typical is external: not traced	-	-
+O/thermal_model/dd/heat_pump_max_outlet_temp	unsure	charge slows near max outlet and stops there: not traced	running_cycle.py:160	heat_pump_max_outlet_temp when set
+O/thermal_model/dd/compressor_modulation	unsure	Automatic rule (power switch plus setpoint, no frequency = on/off): AUTO branch not found by grep	const.py:975	DEFAULT_COMPRESSOR_MODULATION = COMPRESSOR_MODULATION_AUTO
+O/thermal_model/dd/heat_pump_cop_partload_derate	holds	factor 1 at min power, linear to 1-derate at max power; derate 0 leaves power out	thermal_model.py:2332	def partload_factor(params, electrical_power) -> COP multiplier
+O/thermal_model/dd/heat_pump_cop_partload_derate	holds	default derate 0.0	const.py:1519	DEFAULT_HEAT_PUMP_COP_PARTLOAD_DERATE: Final = 0.0
+O/thermal_model/dd/heat_pump_cop_partload_derate	external	typical 0.05-0.15 for air-water; band/(band+max) inequality is physics; no code decides	-	-
+O/thermal_model/dd/heat_pump_cop_map	unsure	map line format, emptying removes map, map change resets learned correction: not traced	cop_law.py:240	def law_anchor(cop_map) -> fingerprint only
+O/thermal_model/dd/heat_pump_cop_map_includes_defrost	unsure	defrost loss not applied on top when on: not traced	-	-
+O/thermal_model/dd/cop_learning_enabled	holds	default on for COP learning	const.py:1452	DEFAULT_COP_LEARNING_ENABLED: Final = True
+O/grid/D	external	Swedish capacity-charge practice; no code decides	-	-
+O/grid/data/peak_tariff_offpeak_factor	noclaim	label only	-	-
+O/grid/dd/peak_tariff_enabled	holds	default peak tariff disabled	const.py:516	DEFAULT_PEAK_TARIFF_ENABLED: Final = False
+O/grid/dd/peak_tariff_enabled	external	flattening peaks worth money is advice; no code decides	-	-
+O/grid/dd/peak_tariff_price_per_kw	noclaim	sheet states no default; invoice advice	const.py:519	DEFAULT_PEAK_TARIFF_PRICE: Final = 45.0
+O/grid/dd/peak_tariff_peaks_averaged	holds	default 3 peaks averaged	const.py:520	DEFAULT_PEAK_TARIFF_COUNT: Final = 3
+O/grid/dd/peak_tariff_peaks_averaged	external	most Swedish tariffs average three highest hours; tariff fact	-	-
+O/grid/dd/peak_tariff_window_minutes	holds	default window 60 minutes	const.py:521	DEFAULT_PEAK_TARIFF_WINDOW: Final = 60  # minutes
+O/grid/dd/peak_tariff_window_minutes	external	15-minute metering in newer tariffs; tariff fact	-	-
+O/grid/dd/peak_tariff_months	holds	empty month mask means every month bills	tariff.py:123	"no mask": empty month set, empty hour windows ... reproduce the flat model
+O/grid/dd/peak_tariff_hours	holds	empty hour windows means every hour counts in full	tariff.py:123	"no mask": empty month set, empty hour windows
+O/grid/dd/peak_tariff_hours	holds	off-peak hours count at off-peak factor	tariff.py:184	return float(min(1.0, max(0.0, self.offpeak_factor)))
+O/grid/dd/peak_tariff_weekdays_only	holds	weekends count off-peak when weekdays-only on	tariff.py:177	if self.weekdays_only and when.weekday() >= 5:
+O/grid/dd/peak_tariff_weekdays_only	holds	default weekdays_only False	const.py:551	DEFAULT_PEAK_TARIFF_WEEKDAYS_ONLY: Final = False
+O/grid/dd/peak_tariff_offpeak_factor	holds	default off-peak factor 1.0	const.py:553	DEFAULT_PEAK_TARIFF_OFFPEAK_FACTOR: Final = 1.0
+O/grid/dd/peak_tariff_offpeak_factor	holds	factor clamped to 0..1; 0 makes off-peak hours free	tariff.py:184	return float(min(1.0, max(0.0, self.offpeak_factor)))
+O/grid/dd/peak_tariff_distinct_days	holds	default distinct days True	const.py:558	DEFAULT_PEAK_TARIFF_DISTINCT_DAYS: Final = True
+O/grid/dd/peak_tariff_distinct_days	holds	under distinct_days the k-th highest day counts, not k-th hour	tariff.py:362	if tariff.distinct_days:
+O/solar_pv/D	external	solar export versus self-use advice; no code decides	-	-
+O/solar_pv/data/pv_forecast_entities	noclaim	label only	-	-
+O/solar_pv/dd/pv_system_efficiency	holds	default system efficiency 0.80	const.py:695	DEFAULT_PV_EFFICIENCY: Final = 0.80
+O/solar_pv/dd/pv_export_price	unsure	export price use in surplus costing: not traced	const.py:696	DEFAULT_PV_EXPORT_PRICE: Final = 0.0
+O/solar_pv/dd/pv_export_price_entity	unsure	entity follows spot price: not traced	-	-
+O/solar_pv/dd/pv_enabled	unsure	surplus use lets plan run on own surplus: not traced; default False	const.py:693	DEFAULT_PV_ENABLED: Final = False
+O/solar_pv/dd/pv_peak_kw	unsure	scales production forecast: not traced	const.py:694	DEFAULT_PV_PEAK_KW: Final = 0.0
+O/solar_pv/dd/pv_production_entity	unsure	live sensor replaces current step capped at installed peak: not traced	const.py:1904	INPUT_MAX_AGE_MINUTES[CONF_PV_PRODUCTION_ENTITY] = 30.0
+O/solar_pv/dd/pv_forecast_entities	holds	max 8 forecast sensors	pv_forecast.py:35	MAX_PV_FORECAST_ENTITIES = 8
+O/solar_pv/dd/pv_forecast_entities	holds	stale forecast limit 1440 min	const.py:1905	INPUT_MAX_AGE_MINUTES[CONF_PV_FORECAST_ENTITIES] = 1440.0
+O/solar_pv/dd/pv_forecast_entities	holds	15-minute plan steps	plan_step.py:28	PLAN_STEP_MINUTES: Final = 15
+O/solar_pv/dd/pv_forecast_entities	unsure	covered steps replace irradiance model without efficiency/snow: not traced	-	-
+O/away/D	external	a week away saving claim; no code decides	-	-
+O/away/dd/away_presence_entity	unsure	plan-page toggle wins until off; not traced	-	-
+O/away/dd/holiday_calendar_entity	unsure	holiday replaces weekday/weekend pair: only comment seen at away.py:337	away.py:337	#: ... The weekend and holiday pairs replace
+O/away/dd/away_dhw_min_temperature	unsure	legionella cycle still runs on usual interval: not traced; default 20.0	const.py:707	DEFAULT_AWAY_DHW_MIN_TEMP: Final = 20.0
+O/away/dd/away_temperature	noclaim	sheet states no number	const.py:706	DEFAULT_AWAY_TEMPERATURE: Final = 16.0
+O/quick_setup/D	unsure	no write when unchanged; re-derive on change: not traced	-	-
+O/learning/D	holds	watchdog and price prior on by default; rest off	const.py:311	DEFAULT_STALENESS_ENABLED: Final = True
+O/learning/dd/staleness_watchdog_enabled	holds	default on	const.py:311	DEFAULT_STALENESS_ENABLED: Final = True
+O/learning/dd/staleness_watchdog_enabled	unsure	old value treated as missing, learning pauses: not traced	-	-
+O/learning/dd/staleness_max_age_scale	noclaim	advice only; range 0.5-10	const.py:316	STALENESS_SCALE_MIN: Final = 0.5
+O/learning/dd/comfort_learning_enabled	holds	default off	const.py:715	DEFAULT_COMFORT_LEARNING_ENABLED: Final = False
+O/learning/dd/comfort_learning_enabled	unsure	reset button for learned comfort value: not traced	-	-
+O/learning/dd/system_identification_enabled	unsure	default-off claim: no DEFAULT_ found by grep; experiments need button press: not traced	sysid.py:104	PROBE_DAYS_UNLEARNED = 7.0
+O/learning/dd/price_prior_enabled	holds	default on	const.py:506	DEFAULT_PRICE_PRIOR_ENABLED: Final = True
+O/learning/dd/price_prior_enabled	external	tomorrow prices arrive around 13:00; publication fact, comment only	price_model.py:3	Nord Pool and Tibber publish tomorrow's prices around 13:00 local time
+O/learning/dd/debug_collect_enabled	holds	default off	const.py:719	DEFAULT_DEBUG_COLLECT: Final = False
+O/learning/dd/debug_collect_enabled	holds	collect span 7 days	debugger.py:88	COLLECT_SPAN = timedelta(days=7)
+O/learning/dd/debug_collect_enabled	holds	minute trace once a minute	debugger.py:108	TRACE_EVERY = timedelta(minutes=1)
+O/learning/dd/debug_collect_enabled	holds	self-tests budget 15 min	debugger.py:93	SELF_TEST_BUDGET = timedelta(minutes=15)
+O/entities_metering/D	noclaim	label only	-	-
+O/entities_metering/§/meters/data/heat_pump_heat_energy_entity	noclaim	label only	-	-
+O/entities_metering/§/meters/data/heat_pump_thermal_power_source	noclaim	label only	-	-
+O/entities_metering/§/meters/data/heat_meter_sees_dhw	noclaim	label only	-	-
+O/entities_metering/§/meters/dd/heat_pump_energy_entity	unsure	energy meter divides delivered heat by kWh per span: not traced	-	-
+O/entities_metering/§/meters/dd/heat_pump_heat_energy_entity	unsure	heat energy meter used instead of thermal power and flow; hot-water split by mode entity: not traced	-	-
+O/entities_metering/§/meters/dd/heat_pump_power_entity	unsure	power meter makes efficiency measurable: not traced	-	-
+O/entities_metering/§/meters/dd/heat_pump_thermal_power_entity	unsure	used instead of water flow sensor when set: not traced	-	-
+O/entities_metering/§/meters/dd/heat_pump_power_source	holds	entity id containing estimat is read as estimate	const.py:1439	ESTIMATE_ID_MARK: Final = "estimat"
+O/entities_metering/§/meters/dd/heat_pump_thermal_power_source	holds	entity id containing estimat is read as estimate	const.py:1439	ESTIMATE_ID_MARK: Final = "estimat"
+O/entities_metering/§/meters/dd/heat_meter_sees_dhw	unsure	off means hot-water runs record no measured COP: not traced	-	-
+O/entities_metering/§/meters/dd/heat_pump_cop_entity	holds	COP readings outside 0.5-10 ignored	flow_meter.py:51	COP_READING_RANGE = (0.5, 10.0)
+O/entities_metering/§/meters/dd/heat_pump_cop_entity	unsure	needs power meter or heat energy meter: not traced	-	-
+O/entities_metering/§/meters/dd/heat_pump_cop_source	holds	estimat entity id read as estimate	const.py:1439	ESTIMATE_ID_MARK: Final = "estimat"
+O/entities_metering/§/meters/dd/heat_pump_cop_sees_dhw	unsure	unset follows heat reading DHW setting: not traced	-	-
+O/entities_metering/§/meters/dd/house_power_entity	noclaim	tariff billed on whole house: fact is external	-	-
+O/entities_metering/§/compressor/dd/compressor_freq_entity	unsure	kW/Hz map and observe-only until control: not traced	-	-
+O/entities_metering/§/compressor/dd/compressor_freq_sensor	unsure	setpoint echo caution; sensor-only observation: not traced	-	-
+O/entities_metering/§/compressor/dd/freq_control_mode	holds	control writes at most one per 300 s	freq_control.py:69	FREQ_WRITE_MIN_INTERVAL_S = 300.0
+O/entities_metering/§/compressor/dd/freq_control_mode	holds	reverts to observe after 3 diverging ticks, divergence 5 Hz	freq_control.py:422	if abs(float(reported) - self.commanded) <= FREQ_DIVERGENCE_HZ:
+O/entities_metering/§/compressor/dd/freq_control_mode	unsure	writes via number.set_value clamped to entity range: not traced	-	-
+O/entities_metering/§/compressor/dd/compressor_freq_min_hz	unsure	range used when sensor only; default 20.0 Hz exists: range-source rule not traced	const.py:1465	DEFAULT_COMPRESSOR_FREQ_MIN_HZ: Final = 20.0
+O/entities_metering/§/compressor/dd/compressor_freq_max_hz	unsure	number entity own maximum always wins over this: not traced	-	-
+O/entities_metering/§/flow/data/house_flow_meter_entity	noclaim	label only	-	-
+O/entities_metering/§/flow/data/house_supply_temp_entity	noclaim	label only	-	-
+O/entities_metering/§/flow/data/house_return_temp_entity	noclaim	label only	-	-
+O/entities_metering/§/flow/dd/flow_meter_entity	unsure	flow sensor outranked by heat energy or thermal power meter; not traced	-	-
+O/entities_metering/§/flow/dd/house_flow_meter_entity	unsure	needs both house temperature sensors: not traced	-	-
+O/entities_metering/§/flow/dd/house_supply_temp_entity	unsure	kept only when house flow sensor set: not traced	-	-
+O/entities_metering/§/flow/dd/house_return_temp_entity	unsure	kept only when house flow sensor set: not traced	-	-
+O/rooms/D	unsure	publishes average and spread; room max 32: count holds, spread not traced	rooms.py:41	ROOMS_MAX = 32
+O/rooms/data/room_lift_enabled	noclaim	label only	-	-
+O/rooms/dd/room_temperature_entities	holds	up to 32 room entities	rooms.py:41	ROOMS_MAX = 32
+O/rooms/dd/room_temperature_entities	holds	too many entities refused at submit	config_flow.py:2674	too_many = len(submit.get(CONF_ROOM_TEMPERATURE_ENTITIES) or ()) > rooms.ROOMS_MAX
+O/rooms/dd/room_temperature_entities	unsure	unavailable or stale rooms left out of average, never input problem: not traced	-	-
+O/rooms/dd/room_lift_enabled	holds	default off	const.py:67	DEFAULT_ROOM_LIFT_ENABLED: Final = False
+O/rooms/dd/room_lift_enabled	holds	lift capped at 1.0 C	rooms.py:212	ROOM_LIFT_CAP_C = 1.0
+O/rooms/dd/room_lift_enabled	holds	lift rises gradually at 0.25 C per hour	rooms.py:217	ROOM_LIFT_RAMP_C_PER_H = 0.25
+O/rooms/dd/room_lift_enabled	holds	lift never exceeds room target below comfort top	rooms.py:111	return max((min(r.target_c, top_c) for r in readings
+O/rooms/dd/room_lift_enabled	unsure	yields to economy, open window, away, holiday, manual slot, two-zone: not traced	-	-
+O/entities_pump/data/mode_leg_heat_min_minutes	noclaim	label only	-	-
+O/entities_pump/data/space_hysteresis_entity	noclaim	label only	-	-
+O/entities_pump/data/dhw_hysteresis_entity	noclaim	label only	-	-
+O/entities_pump/dd/no_cooling_circuit	unsure	writes Heating at most every 5 min when cooling mode read: 5 min retry is RETRY_MINUTES for other writes; not traced	pump_arbiter.py:271	RETRY_MINUTES = 5.0
+O/entities_pump/dd/pump_duty_mode	holds	pump lease 90 min for hot-water-only stretch	pump_arbiter.py:244	LEASE_MINUTES = 90.0
+O/entities_pump/dd/pump_duty_mode	holds	cold lease 30 min when outdoor below -10 C	pump_arbiter.py:245	COLD_LEASE_MINUTES = 30.0  (used when outdoor < COLD_RAIL_C=-10.0)
+O/entities_pump/dd/pump_duty_mode	holds	flow set-point 55 C on heating steps	pump_arbiter.py:257	FLOW_HEAT_C = 55.0
+O/entities_pump/dd/pump_duty_mode	holds	flow hold fallback 35 C	pump_arbiter.py:259	FLOW_HOLD_C = 35.0
+O/entities_pump/dd/pump_duty_mode	holds	return target 5 K below supply	pump_arbiter.py:268	RETURN_SUPPLY_OFFSET_K = 5.0
+O/entities_pump/dd/pump_duty_mode	holds	hot-water gate 30 C on transport with no heating-only mode	pump_arbiter.py:251	DHW_GATE_C = 30.0
+O/entities_pump/dd/pump_duty_mode	holds	ignored write resent after 5 min	pump_arbiter.py:271	RETRY_MINUTES = 5.0
+O/entities_pump/dd/pump_duty_mode	unsure	25 C flow gate on non-heating steps (code says floor of gate when no minimum): not equal to sheet wording	pump_arbiter.py:249	FLOW_GATE_C = 25.0
+O/entities_pump/dd/pump_duty_mode	unsure	20 C return set-point on non-heating steps; 20 C not found in pump_arbiter constants	pump_arbiter.py:249	FLOW_GATE_C = 25.0
+O/entities_pump/dd/pump_duty_mode	unsure	Observe keeps 24-hour ledger of duty asked vs done: not traced	duty_ledger.py:39	-
+O/entities_pump/dd/pump_duty_mode	unsure	switch on/off still follows plan; shortest-leg merging rules: not traced	duty_legs.py:36	SPLIT_MIN_MINUTES = 5.0
+O/entities_pump/dd/mode_leg_heat_min_minutes	unsure	heating leg minimum between DHW legs; default 10 min; 0 disables: not traced	const.py:1187	DEFAULT_MODE_LEG_MIN_MINUTES: Final = 10.0
+O/entities_pump/dd/mode_leg_dhw_min_minutes	unsure	DHW run minimum; 0 disables: not traced	const.py:1186	CONF_MODE_LEG_DHW_MIN_MINUTES: Final = "mode_leg_dhw_min_minutes"
+O/entities_pump/dd/space_hysteresis_entity	unsure	0-20 K range clamp and lift rule: 0-20 not found by grep	-	-
+O/entities_pump/dd/dhw_hysteresis_entity	unsure	0-20 K range clamp and start rule: not traced	-	-
+O/entities_pump/dd/heat_pump_fault_entity	unsure	optimizer pauses learning while fault on: not traced	-	-
+O/entities_pump/dd/heat_pump_fault_text_entities	holds	max 4 fault text entities	const.py:158	FAULT_TEXT_ENTITIES_MAX: Final = 4
+O/entities_pump/dd/heat_pump_fault_text_entities	holds	fault history keeps last 200 faults	fault_log.py:49	EPISODES_MAX = 200
+O/entities_pump/dd/fault_hold	holds	default on	const.py:1177	DEFAULT_FAULT_HOLD: Final = True
+O/entities_pump/dd/fault_hold	holds	hold after fault on for 10 minutes	fault_hold.py:49	FAULT_HOLD_AFTER = timedelta(minutes=10)
+O/entities_pump/dd/heat_pump_backup_heater_entity	unsure	meter not read as efficiency while backup heater on: not traced	-	-
+O/entities_pump/dd/heat_pump_duty_entity	unsure	hot-water charge kept for shortest leg when Control: not traced	-	-
+O/entities_pump/dd/heat_pump_dhw_booster_entity	unsure	rescue recording and earlier tank heating: not traced	-	-
+O/entities_pump/dd/heat_pump_capacity_limited_entity	unsure	learning paused on night mode intervals: not traced	-	-
+O/entities_pump/dd/heat_pump_supply_temp_entity	unsure	changes plans only when price-lift setting on: not traced	-	-
+O/entities_pump/dd/heat_pump_return_temp_entity	noclaim	advice only	-	-
+O/entities_pump/dd/heater_on_power_meter	noclaim	advice only	-	-
+O/hot_water_tank/D	noclaim	description only	-	-
+O/hot_water_tank/§/tank/dd/dhw_tank_volume	noclaim	advice and restart rule; restart not traced	-	-
+O/hot_water_tank/§/tank/dd/shower_flow_lpm	noclaim	default 8.0 L/min exists; sheet states no default	const.py:1149	DEFAULT_SHOWER_FLOW_LPM: Final = 8.0
+O/hot_water_tank/§/inlet/dd/dhw_inlet_entity	unsure	live reading used over model: not traced	const.py:1067	CONF_DHW_INLET_ENTITY: Final = "dhw_inlet_entity"  # live sensor wins over model
+O/hot_water_tank/§/inlet/dd/dhw_inlet_seasonal_amplitude	holds	default 0 = treated as constant	const.py:1066	DEFAULT_DHW_INLET_SEASONAL_AMPLITUDE: Final = 0.0
+O/hot_water_tank/§/inlet/dd/dhw_inlet_temp	holds	Swedish default 10 C	const.py:1063	DEFAULT_DHW_INLET_TEMP: Final = 10.0
+O/hot_water_tank/§/recovery/dd/greywater_recovery_effectiveness	holds	default 0 means none installed	const.py:1072	DEFAULT_GREYWATER_RECOVERY: Final = 0.0
+O/hot_water_tank/§/disinfection/data/dhw_elastic_legionella_enabled	noclaim	label only	-	-
+O/hot_water_tank/§/disinfection/data/dhw_free_disinfection_enabled	noclaim	label only	-	-
+O/hot_water_tank/§/disinfection/dd/dhw_disinfection_mode	holds	default observe	const.py:1164	DEFAULT_DHW_DISINFECTION_MODE: Final = "observe"
+O/hot_water_tank/§/disinfection/dd/dhw_disinfection_mode	unsure	control turns off only a switch it turned on: disinfection.py:359 records turned_on_by_optimizer	disinfection.py:359	"turned_on_by_optimizer": target in self.owned,
+O/hot_water_tank/§/disinfection/dd/dhw_disinfection_switch_entity	unsure	switch turned on at cycle start and off at end in control: not traced	disinfection.py:359	"turned_on_by_optimizer": target in self.owned,
+O/hot_water_tank/§/disinfection/dd/dhw_elastic_legionella_enabled	holds	default off	const.py:1081	DEFAULT_DHW_ELASTIC_LEGIONELLA_ENABLED: Final = False
+O/hot_water_tank/§/disinfection/dd/dhw_elastic_legionella_enabled	holds	default re-run interval 5 days; 14-5 gives up to 9 days early	const.py:1083	DEFAULT_DHW_LEGIONELLA_MIN_INTERVAL_DAYS: Final = 5.0
+O/hot_water_tank/§/disinfection/dd/dhw_elastic_legionella_enabled	unsure	deadline always honoured: not traced	-	-
+O/hot_water_tank/§/disinfection/dd/dhw_free_disinfection_enabled	holds	default off: counts at once	const.py:1078	DEFAULT_DHW_FREE_DISINFECTION_ENABLED: Final = False
+O/hot_water_tank/§/disinfection/dd/dhw_free_disinfection_enabled	holds	on: tank must hold temperature 20 minutes before counting	legionella.py:484	if self.hold_last is None or self.hold_minutes < DHW_LEGIONELLA_HOLD_MINUTES:
+O/hot_water_tank/§/disinfection/dd/dhw_legionella_min_interval_days	holds	default 5 days	const.py:1083	DEFAULT_DHW_LEGIONELLA_MIN_INTERVAL_DAYS: Final = 5.0
+O/hot_water_tank/§/disinfection/dd/dhw_legionella_min_interval_days	unsure	never delays a cycle due at regular interval; no effect when option off: not traced	-	-
+O/hot_water_tank/§/heavy_days/data/dhw_quantile_targets_enabled	noclaim	label only	-	-
+O/hot_water_tank/§/heavy_days/dd/dhw_quantile_targets_enabled	unsure	needs tank sensor, time frames, two weeks evidence: not traced	-	-
+O/hot_water_pumps/data/vvc_pump_entity	noclaim	label only	-	-
+O/hot_water_pumps/dd/vvc_pump_entity	unsure	VVC runs only in DHW time frames plus lead; left on when DHW off: not traced	circulation.py:54	_ENTITY_OF = {SPACE: ..., DHW: lambda c: c.vvc_pump_entity}
+O/hot_water_pumps/dd/vvc_lead_minutes	noclaim	default 20 min exists; sheet states no default	const.py:1153	DEFAULT_VVC_LEAD_MINUTES: Final = 20
+O/grid_connection/D	noclaim	description only	-	-
+O/grid_connection/dd/main_fuse_amperes	holds	default 0 = unconfigured	const.py:601	DEFAULT_MAIN_FUSE_A: Final = 0
+O/grid_connection/dd/main_fuse_amperes	unsure	0 keeps fuse advisor and guard dormant: not traced (no fuse_advisor 0 branch found)	fuse_advisor.py:19	EVERY = timedelta(days=7)
+O/grid_connection/dd/main_fuse_phases	external	nearly every Swedish house is 3-phase; product fact	const.py:603	DEFAULT_MAIN_FUSE_PHASES: Final = 3
+O/grid_connection/dd/fuse_guard_enabled	holds	default off	const.py:605	DEFAULT_FUSE_GUARD_ENABLED: Final = False
+O/grid_connection/dd/fuse_guard_enabled	unsure	cap on planned power; alarm on comfort floor: not traced	-	-
+O/grid_connection/dd/peak_guard_enabled	holds	default off	const.py:607	DEFAULT_PEAK_GUARD_ENABLED: Final = False
+O/grid_connection/dd/peak_guard_enabled	unsure	needs power meter; offered only with a holdable output; cold tank wins: not traced	-	-
+O/grid_connection/dd/peak_guard_margin_kw	noclaim	default 0.5 kW exists; sheet states no default	const.py:609	DEFAULT_PEAK_GUARD_MARGIN_KW: Final = 0.5
+O/grid_connection/dd/silent_mode_windows	unsure	without schedule plan counts full power in those hours: not traced	-	-
+O/grid_connection/dd/silent_mode_power_fraction	holds	default 1.0	const.py:617	DEFAULT_SILENT_MODE_FRACTION: Final = 1.0
+O/grid_connection/dd/silent_mode_power_fraction	unsure	1.0 caps nothing; slider floor equals measured capacity limit: not traced	-	-
+O/grid_fees/D	noclaim	description only	-	-
+O/grid_fees/data/dso_product	noclaim	label only	-	-

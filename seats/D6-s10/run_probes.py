@@ -2,8 +2,9 @@
 """Run every D6-s10 claim probe; one TSV row per stated fact.
 
 Metric: count of stated facts production contradicts. Run from the repository root:
-  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/run_probes.py [probes/<name>.py ...] [--tsv OUT]
-Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894.
+  PYTHONPATH=tests/hastub python3 dev/audit/rounds/round13/D6/s10/run_probes.py [probes/<name>.py ...] [--tsv OUT] [--perturb NAME]
+Perturbations: switch_alone_modulates (probes/b3.py 2 -> 1), cop_sensor_needs_heat (probes/b6.py 18 -> 17). Expected exact.
+Machine: linux x86_64 cloud container; counts only, no timing. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894.
 """
 import importlib.util, os, sys, time
 from pathlib import Path
@@ -12,8 +13,24 @@ sys.path.insert(0, str(HERE))
 import probelib
 
 
+def perturb(name):
+    """One in-memory production change that makes a contradicted sentence true: the count must fall."""
+    if name == "switch_alone_modulates":   # fi.json compressor_modulation: on/off only with a set-point mapped too
+        from custom_components.heatpump_optimizer import thermal_model as m
+        was = m.InstallCapability.can_duty_cycle
+        m.InstallCapability.can_duty_cycle = lambda s: was(s) or (not s.on_off and "setpoint" not in s.writes)
+    elif name == "cop_sensor_needs_heat":  # architecture.md:517: no measured heat reads "not measurable", sensor or not
+        from custom_components.heatpump_optimizer import accuracy as m
+        was_cop = m.cop_observability
+        m.cop_observability = lambda *, measured_heat, **k: was_cop(measured_heat=measured_heat, **{**k, "sensor": k.get("sensor", False) and measured_heat})
+    else:
+        raise SystemExit(f"unknown perturbation {name}")
+
+
 def main():
     a = sys.argv[1:]; out = None
+    if "--perturb" in a:
+        i = a.index("--perturb"); perturb(a[i + 1]); del a[i:i + 2]
     if "--tsv" in a:
         i = a.index("--tsv"); out = a[i + 1]; del a[i:i + 2]
     files = [Path(x) for x in a] or sorted((HERE / "probes").glob("*.py"))

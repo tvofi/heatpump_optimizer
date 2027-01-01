@@ -8,7 +8,7 @@ import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_v, "1")
 import sys
-for _p in ("tests/hastub", "tests", "."):
+for _p in ("tests/hastub", "tools/audit", "tests", "."):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 CHECKS = []
