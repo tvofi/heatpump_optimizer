@@ -378,7 +378,7 @@
           "upper_floor_emitter": "Radiators respond in minutes, floor heating in hours. Only used for a two-zone house, where it sets the upper floor's heat store and how its heat is delivered. A single-zone house is modelled from the lower floor heating answer alone.",
           "lower_floor_emitter": "A heated slab is a large store that gets actively charged, so it makes pre-heating both more valuable and more necessary.",
           "combi_store": "For one tank that serves both heating and hot water. Is the water at the top clearly warmer than at the bottom, usually by more than 10 degrees? Yes: hot water is planned on top and heating water below. No clear difference: a hot water charge also warms the lower part. Tank in tank: a smaller hot-water tank inside the larger one. Two separate tanks: this is no combi store. A combi store needs a throttling mixing valve, at least 100 L in its two parts together, hot water turned on and no wood coil heating the hot water.",
-          "mixing_valve_mode": "\"Set by hand\" is a valve you configure yourself; tell the integration below what you set it to. \"Read from a sensor\" means the integration can see the target but not change it. \"Commanded by the optimizer\" writes the recommended target to the valve's own controller through the control entity below."
+          "mixing_valve_mode": "A valve between the tank and the heating. Choose \"Set by hand\" for any valve here. One the optimizer reads or commands is chosen later, on the page Heating system and heat storage, where its entity is named."
         }
       },
       "setup_overview": {

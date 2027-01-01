@@ -15818,7 +15818,7 @@ import json as _st_json  # noqa: E402
 
 from heatpump_optimizer import comfort_learning as _st_learn, quick_setup as _st_qs  # noqa: E402
 from heatpump_optimizer import slab_seed as _st_slab, store_schema as _st_schema  # noqa: E402
-from heatpump_optimizer import issues as _st_issues, settings_index as _st_index  # noqa: E402
+from heatpump_optimizer import grid_fee as _st_gf, issues as _st_issues, settings_index as _st_index  # noqa: E402
 from homeassistant.helpers import issue_registry as _st_registry  # noqa: E402
 from heatpump_optimizer import setting_ranges as _st_rng, setting_rules as _st_rules  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig as _StEntry  # noqa: E402
@@ -15993,6 +15993,17 @@ R.check("the wizard proposes the model's own figure for a measured setting, and 
         and _st_rng.setup_default("price_vat") == 1.0 and _st_rng.setup_default("wood_price_sek_m3") is None, str(len(_st_models)))
 R.check("a multiplier of exactly the lowest is taken, stored or typed",
         not _st_rules.standing({**_ST_BASE, "price_source": "entity", "price_vat": _st_rules.PRICE_VAT_LOWEST})["price_vat_is_a_rate"], "")
+_st_rows_sold = {name: {**_st_gf.apply_catalog(name)} for name in _st_gf.SWEDEN_CATALOG}
+R.check("no tariff the integration itself writes is refused, whole or switched on again; the same hours with one left outside are",
+        not [name for name, row in _st_rows_sold.items() if _st_rules.refusals(row, _ST_BASE)
+             or _st_rules.refusals({"peak_tariff_enabled": True}, {**_ST_BASE, **row, "peak_tariff_enabled": False})]
+        and [bool(_st_rules.refusals({"peak_tariff_enabled": True}, {**_ST_BASE, "peak_tariff_hours": hours, "peak_tariff_offpeak_factor": 1.0}))
+             for hours in ("00:00-24:00", "00:00-12:00, 12:00-24:00", "00:00-23:00", "")] == [False, False, True, False], str(sorted(_st_rows_sold)))
+_st_valves = {held: [list(field.config["options"]) for key, field in _ze_cf._combi_fields({"combi_store": "layered", **held_as}).items()
+                     if str(key) == "mixing_valve_mode"]
+              for held, held_as in (("none", {}), ("smart_write", {"mixing_valve_mode": "smart_write"}))}
+R.check("Quick setup offers the valve answers it can finish, and the one already stored",
+        _st_valves == {"none": [["none", "manual"]], "smart_write": [["none", "manual", "smart_write"]]}, str(_st_valves))
 R.check("only a switch answered off leaves its settings unread, never the switch itself",
         [_st_rules.unread(key, conf) for key, conf in (
             ("dhw_windows", {"dhw_enabled": False}), ("dhw_enabled", {"dhw_enabled": False}), ("dhw_windows", {}),

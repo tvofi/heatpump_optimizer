@@ -378,7 +378,7 @@
           "upper_floor_emitter": "Radiatorer reagerer på minutter, gulvvarme på timer. Bruges kun til et hus med to zoner, hvor det fastsætter øverste etages varmelager og hvordan dens varme afgives. Et hus med én zone modelleres alene ud fra svaret om opvarmning på nederste etage.",
           "lower_floor_emitter": "En opvarmet gulvplade er et stort lager, der aktivt bliver ladet op, så den gør forvarmning både mere værdifuld og mere nødvendig.",
           "combi_store": "Til én tank, der forsyner både varme og varmt vand. Er vandet i toppen tydeligt varmere end i bunden, normalt mere end 10 grader? Ja: varmt vand planlægges øverst og varmevand nederst. Ingen tydelig forskel: en opladning af varmt vand varmer også den nederste del. Tank-i-tank: en mindre varmtvandstank inde i den større. To separate tanke: det er ikke en kombitank. En kombitank kræver en drosslende blandeventil, mindst 100 L i dens to dele tilsammen, varmt vand slået til og ingen brændespiral, der opvarmer det varme vand.",
-          "mixing_valve_mode": "\"Indstilles manuelt\" er en ventil, du selv konfigurerer; fortæl integrationen nedenfor, hvad du har sat den til. \"Læses fra en sensor\" betyder, at integrationen kan se målet, men ikke ændre det. \"Styres af optimeringen\" skriver det anbefalede mål til ventilens egen styring gennem styringsentiteten nedenfor."
+          "mixing_valve_mode": "En ventil mellem tanken og varmen. Vælg \"Indstilles manuelt\" for alle ventiler her. En ventil, som optimeringen læser eller styrer, vælges senere på siden Varmesystem og varmelager, hvor dens enhed angives."
         }
       },
       "setup_overview": {

@@ -10,7 +10,8 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Any, Final, NamedTuple
 
-from . import const as c, freq_control, grid_fee
+from . import const as c, freq_control, grid_fee, tariff
+from .dhw_schedule import hour_in_windows
 from .entry_config import EntryConfig
 from .setting_ranges import OPTION_ROWS, STORED, absent_value
 from .slab_seed import tank_read_as_loop
@@ -31,8 +32,9 @@ class Rule(NamedTuple):
 
 
 def _off_peak_unused(config: EntryConfig) -> bool:
-    """Peak hours or free weekends that cut nothing: the hours outside them count in full."""
-    limited = bool(config.get(c.CONF_PEAK_TARIFF_HOURS)) or config.peak_tariff_weekdays_only
+    """Peak hours or free weekends that cut nothing: the hours outside them count in full. Hours around the clock leave none outside."""
+    peak = list(tariff.peak_tariff_hours(config.peak_tariff_hours))
+    limited = config.peak_tariff_weekdays_only or bool(peak) and not all(hour_in_windows(minute / 60, peak) for minute in range(24 * 60))
     return config.peak_tariff_enabled and limited and config.peak_tariff_offpeak_factor >= 1.0
 
 

@@ -378,7 +378,7 @@
           "upper_floor_emitter": "Patterit reagoivat minuuteissa, lattialämmitys tunneissa. Käytetään vain kaksivyöhykkeisessä talossa, jossa se määrittää yläkerran lämpövaraston ja sen, miten lämpö luovutetaan. Yksivyöhykkeinen talo mallinnetaan pelkästään alakerran lämmönluovutusta koskevan vastauksen perusteella.",
           "lower_floor_emitter": "Lämmitetty laatta on suuri varasto, jota ladataan aktiivisesti, joten se tekee esilämmityksestä sekä arvokkaampaa että tarpeellisempaa.",
           "combi_store": "Yhdelle varaajalle, joka palvelee sekä lämmitystä että lämmintä vettä. Onko vesi yläosassa selvästi lämpimämpää kuin alaosassa, yleensä yli 10 astetta? Kyllä: lämmin vesi suunnitellaan ylös ja lämmitysvesi alas. Ei selvää eroa: lämpimän veden lataus lämmittää myös alaosaa. Säiliö säiliössä: pienempi käyttövesisäiliö suuremman sisällä. Kaksi erillistä varaajaa: tämä ei ole yhdistelmävaraaja. Yhdistelmävaraaja vaatii kuristavan sekoitusventtiilin, vähintään 100 l sen kahdessa osassa yhteensä, lämpimän veden käyttöön eikä puukierukkaa lämmittämässä lämmintä vettä.",
-          "mixing_valve_mode": "\"Asetetaan käsin\" on venttiili, jonka määrität itse; kerro integraatiolle alla, mihin sen asetit. \"Luetaan anturilta\" tarkoittaa, että integraatio näkee tavoitteen mutta ei voi muuttaa sitä. \"Optimoijan ohjaama\" kirjoittaa suositellun tavoitteen venttiilin omaan ohjaimeen alla olevan ohjausentiteetin kautta."
+          "mixing_valve_mode": "Venttiili säiliön ja lämmityksen välissä. Valitse tässä mille tahansa venttiilille \"Asetetaan käsin\". Venttiili, jota optimoija lukee tai ohjaa, valitaan myöhemmin sivulla Lämmitysjärjestelmä ja lämmönvarastointi, jossa sen entiteetti nimetään."
         }
       },
       "setup_overview": {

@@ -378,7 +378,7 @@
           "upper_floor_emitter": "Radiatorer reagerer på minutter, gulvvarme på timer. Brukes bare for et hus med to soner, der det bestemmer varmelageret i øvre etasje og hvordan varmen avgis. Et hus med én sone modelleres ut fra svaret om oppvarming i nedre etasje alene.",
           "lower_floor_emitter": "En oppvarmet plate er et stort lager som lades aktivt, så den gjør forvarming både mer verdifull og mer nødvendig.",
           "combi_store": "For én tank som forsyner både oppvarming og varmtvann. Er vannet øverst tydelig varmere enn nederst, vanligvis mer enn 10 grader? Ja: varmtvann planlegges øverst og varmevann nederst. Ingen tydelig forskjell: en varmtvannslading varmer også den nedre delen. Tank-i-tank: en mindre varmtvannstank inni den større. To separate tanker: dette er ingen kombitank. En kombitank trenger en strupende shuntventil, minst 100 L i de to delene til sammen, varmtvann slått på og ingen vedspiral som varmer varmtvannet.",
-          "mixing_valve_mode": "\"Satt for hånd\" er en ventil du konfigurerer selv; si fra til integrasjonen nedenfor hva du satte den til. \"Lest fra en sensor\" betyr at integrasjonen kan se målet, men ikke endre det. \"Styrt av optimalisereren\" skriver det anbefalte målet til ventilens egen regulator via styringsentiteten nedenfor."
+          "mixing_valve_mode": "En ventil mellom tanken og varmen. Velg \"Satt for hånd\" for alle ventiler her. En ventil som optimalisereren leser eller styrer, velges senere på siden Varmesystem og varmelager, der enheten angis."
         }
       },
       "setup_overview": {

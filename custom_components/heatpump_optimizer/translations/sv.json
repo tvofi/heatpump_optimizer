@@ -378,7 +378,7 @@
           "upper_floor_emitter": "Radiatorer svarar på minuter, golvvärme på timmar. Används bara för ett tvåzonshus, där den avgör övre våningens värmelager och hur dess värme levereras. Ett enzonshus modelleras enbart utifrån svaret för nedre våningens uppvärmning.",
           "lower_floor_emitter": "En värmd platta är ett stort lager som laddas aktivt, vilket gör förvärmning både mer värdefull och mer nödvändig.",
           "combi_store": "För en tank som försörjer både värme och varmvatten. Är vattnet högst upp tydligt varmare än i botten, vanligen mer än 10 grader? Ja: varmvatten planeras överst och värmevatten under. Ingen tydlig skillnad: en varmvattenladdning värmer även den nedre delen. Tank-i-tank: en mindre varmvattentank inuti den större. Två separata tankar: det är ingen kombitank. En kombitank kräver en strypande shuntventil, minst 100 L i sina två delar tillsammans, varmvatten påslaget och ingen vedslinga som värmer varmvattnet.",
-          "mixing_valve_mode": "\"Ställs in för hand\" är en ventil du själv ställer in; ange nedan vad du ställde den på. \"Läs från givare\" innebär att integrationen kan se börvärdet men inte ändra det. \"Styrs av optimeraren\" skriver det rekommenderade börvärdet till ventilens egen styrning via styrenheten nedan."
+          "mixing_valve_mode": "En ventil mellan tanken och värmen. Välj \"Ställs in för hand\" för alla ventiler här. En ventil som optimeraren läser eller styr väljs senare, på sidan Värmesystem och värmelagring, där dess enhet anges."
         }
       },
       "setup_overview": {

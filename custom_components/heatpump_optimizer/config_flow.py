@@ -853,7 +853,10 @@ def _combi_fields(current: Mapping[str, Any]) -> dict[Any, Any]:
     answer = current.get(CONF_COMBI_STORE, COMBI_STORE_SEPARATE)
     fields = {vol.Optional(CONF_COMBI_STORE, default=answer): _prefill_row(CONF_COMBI_STORE).widget}
     if answer in COMBI_STORE_MODES:
-        fields[_suggested_optional(dict(current), CONF_MIXING_VALVE_MODE, mixing_valve.MODE_NONE)] = _prefill_row(CONF_MIXING_VALVE_MODE).widget
+        # A valve read or commanded needs its entity, which this page does not ask for: offered only where it is stored.
+        held = current.get(CONF_MIXING_VALVE_MODE)
+        offered = [mode for mode in mixing_valve.SELECTABLE_MODES if mode in (mixing_valve.MODE_NONE, mixing_valve.MODE_MANUAL, held)]
+        fields[_suggested_optional(dict(current), CONF_MIXING_VALVE_MODE, mixing_valve.MODE_NONE)] = _select(offered, "mixing_valve_mode")
     return fields
 
 
