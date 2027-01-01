@@ -16,8 +16,12 @@
   the push has ended, a SIGKILLed run's too, aborting first a merge the run
   left stopped on a conflict. Only the lock exits 75; a step
   that does is reported as a stop and exits 1. `pr_bounded` runs a self-test
-  (its own, `update_pr.sh`'s, `cloud_relay.sh`'s) as a session of its own under
-  `PR_SELFTEST_SECONDS` (default 1200), and ends that whole session on exit,
+  (its own, `update_pr.sh`'s, `cloud_relay.sh`'s, `train.sh`'s and others) as a session of its own under
+  `PR_SELFTEST_SECONDS` (default 1200; non-numeric, non-finite or non-positive values refuse rc 2 without running),
+  and ends that whole session by pid (no `os.killpg`; `wait_no_reap` holds the
+  leader unreaped until the session sweep finishes, so no recycled pid/sid is
+  signalled; `ps -axo pid=,pgid=,stat=` fallback when `/proc` and `pgrep -s` are
+  unavailable on macOS; exec failure exits 127 with `BOUND: exec`) on exit,
   at the bound (exit 124, a `BOUND:` line) or once its supervisor is gone;
   `pr_own_group` starts a command as a process group's leader. When: never by hand; `--self-test` drives both scripts end to end
   in a scratch repository, offline, each refusal arm beside a mutant that

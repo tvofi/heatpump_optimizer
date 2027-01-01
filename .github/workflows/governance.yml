@@ -1529,6 +1529,8 @@ jobs:
           set -o pipefail
           python3 -I tools/audit/seat/hooks_setup.py --self-test | tee "$RUNNER_TEMP/hooks-setup-self-test.txt"
           grep -Eq '^hooks_setup self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/hooks-setup-self-test.txt"
+          python3 -I tools/audit/seat/hooks/liveness.py --self-test | tee "$RUNNER_TEMP/liveness-self-test.txt"
+          grep -Eq '^liveness self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/liveness-self-test.txt"
 
       - name: Show the offline spy refusing its own fixtures
         id: offline-spy

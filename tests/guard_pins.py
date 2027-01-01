@@ -37,6 +37,7 @@ from heatpump_optimizer.dhw_learning import DhwProfileLearner
 from heatpump_optimizer.optimizer import _Horizon
 from heatpump_optimizer.thermal_model import ThermalState
 from heatpump_optimizer.disinfection import DisinfectionSwitch
+from heatpump_optimizer.heat_energy import Attribution
 from heatpump_optimizer.legionella import LegionellaGuard
 from heatpump_optimizer.dhw_planner import DhwPlanner
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
@@ -9492,6 +9493,8 @@ def main() -> int:
         R.check(name, ok)
     for name, ok in _r12_brc_engine_fix_pins().items():
         R.check(name, ok)
+    for name, ok in _r13_floor_raise_pins().items():
+        R.check(f"R13-HOTFIX-LIVE-1 {name}", ok)
     for name, ok in _r12_p3_survivor_pins().items():
         R.check(f"R12-P3 {name}", ok)
     for name, ok in _r12_batch_e_kill36_pins().items():
@@ -10161,7 +10164,7 @@ def _r12_4952_small_a_pins() -> dict[str, bool]:
         ),
         flow_bias=SimpleNamespace(heat_output_kw=None, last_supply_c=35.0,
                                   fold_charge=lambda *a, **k: None, fold_coupling=lambda *a, **k: None),
-        _meter=SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0)),
+        _meter=SimpleNamespace(attribution=lambda _s: Attribution(1.0, 0.0, False)),
         _store_admitted=lambda *a, **k: False,
         space_evidence=lambda *a, **k: None,
     )
@@ -10776,13 +10779,13 @@ def _r12_batch_e_el_core_pins() -> dict[str, bool]:
     _, ref_00 = el._cycle_stop_and_refused(p_2z, True, SimpleNamespace(space=0.0, dhw=0.0), False, False, False)
     _, ref_sp_dhw = el._cycle_stop_and_refused(p_2z, True, SimpleNamespace(space=0.1, dhw=0.1), False, False, False)
     _, ref_combi_dhw = el._cycle_stop_and_refused(replace(p_2z, one_store=True), True, SimpleNamespace(space=0.0, dhw=0.1), False, False, False)
-    # build_cycle_sample: space<=0<dhw zeroes heat_kw; space>0 keeps it; wood surplus boundary; reading_valid AND
-    s_zero = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_ok, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=0.0, dhw=1.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
-    s_keep = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_ok, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=0.1, dhw=1.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
-    s_notank = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_none, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=1.0, dhw=0.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+    # build_cycle_sample: hot water seen alone zeroes heat_kw; a mixed split cannot be told; wood surplus boundary; reading_valid AND
+    s_zero = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_ok, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=Attribution(0.0, 1.0, True)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+    s_keep = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_ok, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=Attribution(0.1, 1.0, False)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+    s_notank = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_none, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=Attribution(1.0, 0.0, False)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
     r_wood = _mk_reader({CONF_BUFFER_TANK_TEMP_ENTITY: 40.0, CONF_VALVE_OUTLET_TEMP_ENTITY: 35.0, CONF_INDOOR_TEMP_ENTITY: 21.0,
                          CONF_WOOD_TANK_TOP_ENTITY: 40.0, CONF_WOOD_TANK_BOTTOM_ENTITY: 40.0})
-    s_wood0 = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_wood, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=1.0, dhw=0.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+    s_wood0 = el.build_cycle_sample(p_2z, st_nz, EntryConfig.from_mapping({}), r_wood, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=Attribution(1.0, 0.0, False)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
 
     # _fade, _sync_specs, _open_parts, _carry_slabs, _step_units, _void_learner
     lr = el.EmitterLearner()
@@ -10844,7 +10847,7 @@ def _r12_batch_e_el_core_pins() -> dict[str, bool]:
             and out_fb.ok_value == 35.0 and has_fb and not has_no
             and len(rv_nz[0]) == 2 and rv_2z[0] == (21.0, 19.0)
             and not ref_00 and ref_sp_dhw and ref_combi_dhw
-            and s_zero.pump_heat_kw == 0.0 and s_keep.pump_heat_kw == 5.0
+            and s_zero.pump_heat_kw == 0.0 and s_keep.pump_heat_kw is None
             and not s_notank.reading_valid and not s_wood0.unmetered_heat
         ),
         "el core: _fade, _sync_specs, _open_parts, _carry_slabs, _step_units, _void_learner": (
@@ -11134,6 +11137,7 @@ def _r12_batch_e_el_windows_pins() -> dict[str, bool]:
     # _record_state_residual boundaries
     lr_r = el.EmitterLearner()
     lr_r.ensure_specs(p_2z)
+    lr_r.scales = np.ones(len(lr_r.scales))
     lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=1.0), 0.0)
     lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=1.0, off_seen=False), 4.0)  # exact 0.25*drawn -> skipped
     lr_r._record_state_residual(el._StoreWindow(0.0, 40.0, np.array([1.0, 1.0]), on_kwh=2e-6, off_seen=True), 4.0)  # >1e-6 -> skipped
@@ -11286,11 +11290,15 @@ def _r12_batch_e_el_io_diag_pins() -> dict[str, bool]:
     lr_cl.load(raw_neg, p_2z)
     lr_oob = el.EmitterLearner()
     lr_oob.load({**raw_neg, "prior_scales": [-1.0, 99.0]}, p_2z)
+    lr_sd = el.EmitterLearner()
+    lr_sd.load({**raw_neg, "seeded_from_evidence": True, "seed_position": 0.5}, p_2z)
+    starts_2z = [s.start for s in el.zone_specs(p_2z)]
     clamped_ok = (
         lr_cl.count == 0 and lr_cl.zone_counts == [0, 0]
         and lr_cl.excess_sum == 0.0 and lr_cl.excess_weight == 0.0 and lr_cl.excess_max == 0.0
-        and float(lr_cl._prior_scales[0]) == el.SCALE_MIN and float(lr_cl._prior_scales[1]) == el.SCALE_MAX
-        and float(lr_oob._prior_scales[0]) == 1.0 and float(lr_oob._prior_scales[1]) == 1.0
+        and np.allclose(lr_cl._prior_scales, starts_2z)
+        and np.allclose(lr_oob._prior_scales, starts_2z)
+        and list(lr_sd._prior_scales) == [el.SCALE_MIN, el.SCALE_MAX] and lr_sd.seed_position == 0.5
     )
 
     # covariance singular fallback & rel_uncertainties clamps
@@ -11672,7 +11680,7 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
         CONF_BUFFER_TANK_TEMP_ENTITY: 40.0, CONF_HOUSE_SUPPLY_TEMP_ENTITY: 35.0,
         CONF_INDOOR_TEMP_ENTITY: 21.0, CONF_WOOD_TANK_TOP_ENTITY: 40.0, CONF_WOOD_TANK_BOTTOM_ENTITY: 40.0,
     })
-    s_00 = el.build_cycle_sample(p_2z, st_2t, EntryConfig.from_mapping({}), rd_w0, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=SimpleNamespace(space=0.0, dhw=0.0)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
+    s_00 = el.build_cycle_sample(p_2z, st_2t, EntryConfig.from_mapping({}), rd_w0, el.CycleMeter(hour=1.0, heat_kw=5.0, has_meter=True, pump_on=True, served=Attribution(0.0, 0.0, False)), watch=None, separable=(True, True), flags=el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
 
     lr_f = el.EmitterLearner()
     lr_f.ensure_specs(p_2z)
@@ -11684,6 +11692,7 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
 
     lr_cs = el.EmitterLearner()
     lr_cs.ensure_specs(p_2z)
+    lr_cs.scales = np.ones(2)
     s_nan = el.make_sample(p_2z, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(20.0, 20.0), outdoor_c=25.0,
                            pump_heat_kw=2.0, pump_on=True, has_heat_meter=True, has_outlet=True)
     lr_cs._slabs_c["lower"] = 21.5
@@ -11808,6 +11817,7 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
     lr_oa.scales = np.array([1.0])
     oa_empty = lr_oa.output_at(45.0, 21.0)
     lr_oa.ensure_specs(p_rad0)
+    lr_oa.scales = np.ones(1)
     with mock.patch.object(el, "_zone_unit_draw", return_value=(1e-9, 0.0, 0.0, 0.0)):
         oa_1e9 = lr_oa.output_at(45.0, 21.0)
     lr_oa.excess_weight = 0.0
@@ -11838,7 +11848,7 @@ def _r12_batch_e_tighten_d_pins() -> dict[str, bool]:
         "el core: L318/357/370/372/391/405/457/458/459": (
             nv_short_t[0] == (20.5, None) and nv_short_r[0] == (20.5, None)
             and not r_c00 and not r_01 and not r_10
-            and s_00.pump_heat_kw == 5.0 and not s_00.refused
+            and s_00.pump_heat_kw is None and not s_00.refused
             and lr_sy._prior_scales[0] == el.SCALE_MAX and lr_sy._prior_scales[1] == el.SCALE_MIN
             and math.isfinite(n_cs0[1]) and abs(n_cs_tot[1] - exp_q0) < 1e-9 and abs(n_cs_warm[1] - exp_q0) < 1e-9
         ),
@@ -12612,7 +12622,7 @@ def _r12_batch_e_v5_b_pins() -> dict[str, bool]:
     rd_wood_off = _Rd(vals={_c.CONF_BUFFER_TANK_TEMP_ENTITY: 35.0, _c.CONF_WOOD_TANK_TOP_ENTITY: 30.0, _c.CONF_WOOD_TANK_BOTTOM_ENTITY: 28.0})
     st_el = ThermalState(room_temperature=20.0, outdoor_temperature=0.0, buffer_tank_temperature=35.0)
     cfg_el = _ec.EntryConfig.from_mapping({})
-    srv0 = SimpleNamespace(space=1.0, dhw=0.0)
+    srv0 = Attribution(1.0, 0.0, False)
     s_won = _el.build_cycle_sample(p_el, st_el, cfg_el, rd_wood_on, _el.CycleMeter(hour=1.0, heat_kw=2.0, has_meter=True, pump_on=True, served=srv0), watch=None, separable=(True,), flags=_el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
     s_woff = _el.build_cycle_sample(p_el, st_el, cfg_el, rd_wood_off, _el.CycleMeter(hour=1.0, heat_kw=2.0, has_meter=True, pump_on=True, served=srv0), watch=None, separable=(True,), flags=_el.CycleFlags(immersion=False, defrost=False, room_frozen=False))
     checks["emitter_learning.build_cycle_sample wood_surplus_k threshold"] = (
@@ -13524,6 +13534,7 @@ def _r12_4952_zone_solver_pins() -> dict[str, bool]:
     """Pin zone_solver.py bands, away/mold, tables, demand, shortfall, held_zones, binding views."""
     from dataclasses import dataclass
     from heatpump_optimizer import zone_solver as zs
+    from heatpump_optimizer.comfort_floor import FloorRaise
     from heatpump_optimizer.thermal_model import ThermalState
     from heatpump_optimizer.zone_groups import ZoneGroupSpec
 
@@ -13575,12 +13586,14 @@ def _r12_4952_zone_solver_pins() -> dict[str, bool]:
         temp_max_bounds: np.ndarray
         comfort_targets: np.ndarray
         comfort_band: np.ndarray
-        room_lifts: np.ndarray | None
+        floor_raise: FloorRaise | None
         away_floor_drops: np.ndarray | None
 
     bv = zs.binding_view(
         _HView(np.full((2, 2), 19.0), np.full((2, 2), 23.0), np.array([[21.0, 21.0], [20.0, 20.0]]),
-               np.full((2, 2), 2.0), np.array([[0.1, 0.2], [0.3, 0.4]]), None),
+               np.full((2, 2), 2.0), FloorRaise(
+                   np.array([[20.5, 20.5], [19.5, 19.5]]), np.array([["none", "mold_guard"], ["room_lift", "none"]]),
+                   np.array([[0.1, 0.2], [0.3, 0.4]])), None),
         np.array([[21.0, 21.0, 18.0], [20.0, 18.0, 21.0]]),
     )
     return {
@@ -13622,7 +13635,8 @@ def _r12_4952_zone_solver_pins() -> dict[str, bool]:
             and zs.held_zones(m_1z, st_nz, (0.0, 0.0, 0.0, 0.0), 21.0).room_temperature == 21.0
             and zs.steady_loss_kw(p_nz, (21.0, 20.0), 0.0) > 0.0 and zs.steady_loss_kw(p_1z, 21.0, 0.0) > 0.0
             and abs(zs.ua_mean(p_nz, (21.0, 20.0)) - 20.6) < 1e-9 and zs.ua_mean(p_1z, 21.0) == 21.0
-            and np.allclose(br_t, [20.0, 18.0, 18.0]) and np.allclose(bv.room_lifts, [0.3, 0.2])
+            and np.allclose(br_t, [20.0, 18.0, 18.0]) and np.allclose(bv.floor_raise.room_lifts, [0.3, 0.2])
+            and bv.floor_raise.configured.tolist() == [19.5, 20.5] and bv.floor_raise.raised_by.tolist() == ["room_lift", "mold_guard"]
         ),
     }
 
@@ -18063,7 +18077,7 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
     _v_met = _lr_met.diagnostics_view(_p_mig)
     migrate_ok = (
         _lr_src.as_dict().get("pump_off_confirmed") is True
-        and _lr_unm.count == 0 and abs(float(_lr_unm.scales[0]) - 1.0) < 1e-6
+        and _lr_unm.count == 0 and abs(float(_lr_unm.scales[0]) - el.zone_specs(_p_mig)[0].start) < 1e-6
         and _lr_met.count == 12 and abs(float(_lr_met.scales[0]) - 0.1) < 1e-3
         and _lr_mrk.count == 12 and abs(float(_lr_mrk.scales[0]) - 0.1) < 1e-3
         and _lr_badm.count == 0
@@ -18571,7 +18585,8 @@ def _r12_safety_s0_pins() -> dict[str, bool]:
 
 
 def _r12_late4997_buffer_pins() -> dict[str, bool]:
-    """Kill mutation sites in buffer_tank_volume anchor reset (_buffer_load_key, _sync_learned_settings)."""
+    """Kill mutation sites in buffer_tank_volume anchor reset (_buffer_load_key, _sync_learned_settings), and #5070: a rate
+    with no samples behind it gives way. An owner-set rate is the one the entry's options hold, as the service writes it."""
     from dataclasses import replace
     from harness import FakeEntry, FakeHass
     from heatpump_optimizer import thermal_learning as tl
@@ -18611,9 +18626,9 @@ def _r12_late4997_buffer_pins() -> dict[str, bool]:
         c._learned.store = store
         return c
 
-    # Case 1: First start with no stored anchor key (owner-set rate 0.9, 0 samples) keeps 0.9 and records anchor.
+    # Case 1: First start with no stored anchor key (owner-set rate 0.9 in the options, 0 samples) keeps 0.9 and records anchor.
     st_first = _MemStore({"buffer_cooling_rate": 0.9, "buffer_cooling_samples": 0})
-    c_first = _mk_buf(500.0, st_first)
+    c_first = _mk_buf(500.0, st_first, 0.9)
     asyncio.run(c_first._learned.async_load())
     case1_first_ok = (
         abs(c_first._learned.buffer_cooling_rate - 0.9) < 1e-9
@@ -18622,7 +18637,7 @@ def _r12_late4997_buffer_pins() -> dict[str, bool]:
     )
 
     # Case 2: Restart of unchanged house from persisted store keeps owner-set 0.9.
-    c_restart = _mk_buf(500.0, st_first)
+    c_restart = _mk_buf(500.0, st_first, 0.9)
     asyncio.run(c_restart._learned.async_load())
     case2_restart_ok = (
         abs(c_restart._learned.buffer_cooling_rate - 0.9) < 1e-9
@@ -18636,7 +18651,7 @@ def _r12_late4997_buffer_pins() -> dict[str, bool]:
         "house_heat_loss_scale": 1.0,
         "house_heat_loss_samples": 0,
     })
-    c_v1135 = _mk_buf(500.0, st_v1135)
+    c_v1135 = _mk_buf(500.0, st_v1135, 0.9)
     asyncio.run(c_v1135._learned.async_load())
     case3_upgrade_ok = (
         abs(c_v1135._learned.buffer_cooling_rate - 0.9) < 1e-9
@@ -18660,7 +18675,83 @@ def _r12_late4997_buffer_pins() -> dict[str, bool]:
     sync_moved = tl._sync_learned_settings(c500._learned, p100)
     sync_ok = sync_same is False and sync_moved is True and c500._learned.buffer_cooling_samples == 0
 
+    # The edit (100 L before, 500 L live) restarts from the live tank's own default, not the learned rate the live parameters still carry.
+    sync_prior_ok = abs(c500._learned.buffer_cooling_rate - default_buffer_cooling_rate(500.0)) < 1e-9
+
+    # #5070, through async_load, over the houses a buffer sits in: what no sample moved ends at the tank's default, what one did stays.
+    from heatpump_optimizer.const import COMBI_STORE_UNASKED, buffer_cooling_rate_bounds
+
+    tank = 750.0
+    high, prior = buffer_cooling_rate_bounds(tank)[1], default_buffer_cooling_rate(tank)
+    anchor = {tl.BUFFER_VOLUME_ANCHOR_KEY: tank}
+
+    def _load(house, doc):
+        store = _MemStore(doc)
+        c = Coord(FakeHass(), FakeEntry(data=house, entry_id="gp_5070"))
+        c._learned.store = store
+        asyncio.run(c._learned.async_load())
+        return c, store
+
+    houses = {
+        "no valve": {}, "throttling valve": {"mixing_valve_mode": "manual"}, "two stores": {"wood_tank_volume": 500.0},
+        "combi": {"combi_store": COMBI_STORE_UNASKED, "combi_potable_volume_l": 30.0},
+    }
+    unlearned_ok = learned_ok = True
+    for extra in houses.values():
+        house = {"buffer_tank_volume": tank, **extra}
+        for doc in ({"buffer_cooling_rate": 6.0}, {"buffer_cooling_rate": high, **anchor}):
+            c, store = _load(house, {**doc, "buffer_cooling_samples": 0})
+            again, _ = _load(house, store.data)
+            unlearned_ok = unlearned_ok and all(
+                abs(x._learned.buffer_cooling_rate - prior) < 1e-9 and x._ctx._thermal_params.buffer_cooling_rate == x._learned.buffer_cooling_rate
+                for x in (c, again))
+        for samples in (1, 10, 400):
+            for rate in (0.2, high):
+                for doc in ({}, anchor):
+                    c, _ = _load(house, {"buffer_cooling_rate": rate, "buffer_cooling_samples": samples, **doc})
+                    learned_ok = learned_ok and (
+                        abs(c._learned.buffer_cooling_rate - rate) < 1e-9 and c._learned.buffer_cooling_samples == samples)
+    # No release wrote a rate without its count, so a count that is not there is no proof that nothing was learned.
+    uncounted_ok = abs(_load({"buffer_tank_volume": tank}, {"buffer_cooling_rate": 0.2})[0]._learned.buffer_cooling_rate - 0.2) < 1e-9
+    # A house without a buffer has no standing loss to plan for, whatever its store says.
+    no_tank_ok = all(
+        _load({"buffer_tank_volume": 0.0}, doc)[0]._ctx._thermal_params.buffer_tank_heat_loss_coefficient == 0.0
+        for doc in ({}, {"buffer_cooling_rate": 6.0, "buffer_cooling_samples": 0}))
+    # A snapshot from before anything was learned, over a live learned rate: the prior, not the live rate.
+    c_back, _ = _load({"buffer_tank_volume": tank}, {"buffer_cooling_rate": 0.9, "buffer_cooling_samples": 40, **anchor})
+    c_back._learned.restore({"buffer_cooling_rate": high, "buffer_cooling_samples": 0, **anchor})
+    restore_ok = abs(c_back._learned.buffer_cooling_rate - prior) < 1e-9 and c_back._learned.buffer_cooling_samples == 0
+    # The COP scale and the aperture follow the same rule beside their anchors.
+    kin = {"cop_scale": 1.3, tl.COP_NOMINAL_ANCHOR_KEY: tl._cop_nominal_anchor(p500),
+           tl.SOLAR_APERTURE_ANCHOR_KEY: tl._solar_aperture_product(p500)}
+    kin_house = {"buffer_tank_volume": tank, "power_entity": "sensor.power"}
+
+    def _kin(n):
+        got = _load(kin_house, {**kin, "cop_samples": n, "solar_aperture": {"n": float(n), "scale": 0.6}})[0]._learned
+        return round(got.cop_scale, 9), round(got.solar_aperture["scale"], 9)
+
+    kin_ok = _kin(0) == (1.0, 1.0) and _kin(1) == (1.3, 0.6)
+    # A store that holds every anchor owes no write at a start, learned or not.
+    _, full = _load(kin_house, {})
+    writes = []
+    for samples in (0, 5):
+        st_full = _MemStore({**full.data, "buffer_cooling_samples": samples, "cop_samples": samples})
+        seen = st_full.data
+        c_full = Coord(FakeHass(), FakeEntry(data=kin_house, entry_id="gp_5070"))
+        c_full._learned.store = st_full
+        asyncio.run(c_full._learned.async_load())
+        writes.append(st_full.data is not seen)
+    quiet_ok = writes == [False, False]
+
     return {
+        "#5070 a buffer rate with no samples gives way to the tank's default, with and without the anchor": unlearned_ok,
+        "#5070 a learned buffer rate survives the load, with and without the anchor": learned_ok,
+        "#5070 a buffer rate stored without a count is kept": uncounted_ok,
+        "#5070 a house without a buffer has no standing loss": no_tank_ok,
+        "#5070 restoring an unlearned snapshot gives the tank's default, not the live learned rate": restore_ok,
+        "#5070 an unlearned COP scale and aperture give way beside their anchors, learned ones stay": kin_ok,
+        "#5070 a store with every anchor is not written at a start": quiet_ok,
+        "#5070 a volume edit restarts from the new tank's default, not the learned rate": sync_prior_ok,
         "r12-late4997 _buffer_load_key resets on volume edit and keeps on unchanged": kept_ok and moved_ok,
         "r12-late4997 _buffer_load_key case 1 first start without anchor keeps owner-set rate": case1_first_ok,
         "r12-late4997 _buffer_load_key case 2 restart unchanged house keeps owner-set rate": case2_restart_ok,
@@ -18839,6 +18930,7 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
     el_853 = tot_853 > 0.0 and sd_853 == 0.0
     lr_854 = el.EmitterLearner()
     lr_854._sync_specs(el.zone_specs(p_rad))
+    lr_854.scales = np.ones(1)
     lr_854.A = np.array([[4.0]])
     lr_854.excess_weight = 0.0
     lr_854.excess_sum = 0.0
@@ -18949,12 +19041,12 @@ def _r12_batch_e_kill36_pins() -> dict[str, bool]:
         tlo.store = SimpleNamespace(async_wait_for_read=_noop_wait)
         tlo._ports = ports
         tlo._pump_running = None
-        tlo._meter = SimpleNamespace(attribution=lambda _s: SimpleNamespace(space=1.0, dhw=0.0))
+        tlo._meter = SimpleNamespace(attribution=lambda _s: Attribution(1.0, 0.0, False))
         tlo.flow_bias = SimpleNamespace(heat_output_kw=None)
         tlo.space_evidence = lambda *_a, **_kw: None
         tlo.emitter_learner = SimpleNamespace(
             observe=lambda _p, s: (seen_samples.append(s), False)[1],
-            count=0, zone_counts=[0], seeded_from_evidence=False,
+            in_use=lambda _p: ((), 0.0),
         )
         rdr = SimpleNamespace(read=lambda _k: SimpleNamespace(ok=False, ok_value=None, value=None, problem="not_configured"), read_bool=lambda _k: SimpleNamespace(ok=False, flag=None, problem="not_configured"))
         asyncio.run(tlo._async_learn_emitters(rdr, None))
@@ -19064,9 +19156,9 @@ def _r12_batch_e_v13_pins() -> dict[str, bool]:
     )
 
     p1 = ThermalParameters()
-    checks["v13 el _parse_matrices L563 enforces both SCALE_MIN and SCALE_MAX"] = (
-        _raises_val(lambda: el._parse_matrices({"precision": [[1.0]], "rhs": [1.0], "prior_scales": [el.SCALE_MIN - 0.05]}, 1))
-        and _raises_val(lambda: el._parse_matrices({"precision": [[1.0]], "rhs": [1.0], "prior_scales": [el.SCALE_MAX + 0.5]}, 1))
+    checks["v13 el _parse_matrices L563 enforces both START_MIN and START_MAX"] = (
+        _raises_val(lambda: el._parse_matrices({"precision": [[1.0]], "rhs": [1.0], "prior_scales": [el.START_MIN / 2]}, 1))
+        and _raises_val(lambda: el._parse_matrices({"precision": [[1.0]], "rhs": [1.0], "prior_scales": [el.START_MAX * 2]}, 1))
     )
 
     def _base_raw(**over):
@@ -19672,6 +19764,21 @@ def _r12_p3_survivor_pins() -> dict[str, bool]:
         (0.15, 5.0), (1.0, 20.0), throt, (21.0, 22.0, 0.25), 8, 2.0,
     )
 
+    # 7. #3800: FakeServices.async_call skips unavailable entities as HA entity_service_call does
+    h_p11 = FakeHass({
+        "switch.down": FakeState("unavailable"),
+        "switch.up": FakeState("off"),
+    })
+    seen_p11 = []
+
+    async def _p11_handler(call):
+        seen_p11.append(call.data.get("entity_id"))
+
+    h_p11.services.async_register("switch", "turn_on", _p11_handler)
+    asyncio.run(h_p11.services.async_call("switch", "turn_on", {"entity_id": "switch.down"}))
+    asyncio.run(h_p11.services.async_call("switch", "turn_on", {"entity_id": ["switch.down", "switch.up"]}))
+    asyncio.run(h_p11.services.async_call("switch", "turn_on", {"entity_id": "switch.up"}))
+
     return {
         "dhw_planner _repair_dhw_floor refuses headroom exactly at 1e-6 (ac2aab74)": got_ac2[0] == 0.0,
         "fabric_learning fold_joint clips UA scale at HOUSE_HEAT_LOSS_SCALE_MAX (45ad55d7)": (
@@ -19686,6 +19793,54 @@ def _r12_p3_survivor_pins() -> dict[str, bool]:
         "sysid _slab_drift_bias_halfwidth returns 0 on non-finite base cost3 (de90014a GUARD_OFF)": inf_hw == 0.0,
         "sysid _declared_night_halfwidth clamps negative warm-night hold to 0 on throttling house (1152705b)": (
             abs(warm_hw - 0.59749775) < 0.005),
+        "FakeServices.async_call skips unavailable entity targets (#3800)": (
+            seen_p11 == [["switch.up"], "switch.up"]
+            and len(h_p11.services.calls) == 2
+            and len(h_p11.services.skipped_calls) == 1),
+    }
+
+
+def _r13_floor_raise_pins() -> dict[str, bool]:
+    """#5066: the record of what raised the comfort floor, on hand-made arrays; the solves are in features_plan.py."""
+    from datetime import datetime, timezone
+
+    from heatpump_optimizer import comfort_floor as cf, slot_drivers as sd
+
+    low, margin = np.full(4, 19.5), np.array([0.4, 0.0, 2.0, 0.4])
+    held, comfort, mold = cf.raised_floor(low, np.array([23.0, 23.0, 20.5, 19.8]), margin, np.array([19.9, 19.6]), 4)
+    by = cf.raised_by(low, held, comfort, mold, margin).tolist()
+    tied = cf.raised_by(np.zeros(2), np.ones(2), np.ones(2), None, np.array([0.5, 0.25])).tolist()
+    share_floor, share = cf.solve_floor(
+        np.full(3, 19.5), np.array([23.0, 23.0, 20.2]), np.full(3, 0.9), np.full(3, 0.4), np.array([-np.inf, 20.2, -np.inf]), 3)
+    unlifted = cf.solve_floor(np.full(1, 19.5), np.full(1, 23.0), np.full(1, 0.4), None, None, 1)[1]
+    one = cf.FloorRaise(np.full(2, 19.46), np.array(["mold_guard"] * 2), np.array([0.1, 0.2]))
+
+    def plan(room_c: float) -> sd.PlanScore:
+        return sd.PlanScore(1.0, {}, {z: (np.full(2, room_c), np.full(2, 21.0)) for z in ("house", "hot_water")})
+
+    now = [datetime(2026, 1, 15, 14, tzinfo=timezone.utc)] * 2
+    house, tank = (sd._missed_floor(z, plan(22.0), plan(20.0), now, 0.25, one) for z in ("house", "hot_water"))
+    # The step the sentence names is the one whose setting and source are read: here the second of two that differ.
+    late = cf.FloorRaise(np.array([18.0, 19.5]), np.array(["none", "mold_guard"]), None)
+    missed = plan(20.0)._replace(held={"house": (np.array([21.0, 20.0]), np.full(2, 21.0))})
+    second = sd._missed_floor("house", plan(22.0), missed, now, 0.25, late)
+    stacked, bare = (cf.stacked_raises([r]) for r in (one, one._replace(room_lifts=None)))
+    return {
+        "comfort_floor.raised_by: a guard at the margined floor leaves the margin named, a guard over it is named, a clipped "
+        "raise keeps its source, a floor under the setting is raised by nothing": (
+            by == ["forecast_margin", "mold_guard", "forecast_margin", "none"]),
+        "comfort_floor.raised_by: an equal margin and lift name the margin, a larger lift the lift": tied == ["forecast_margin", "room_lift"],
+        "comfort_floor.solve_floor: the lift's share is the floor less the one without it, None without a lift": (
+            np.allclose(share_floor, [20.4, 20.4, 19.7]) and share.room_lifts is not None
+            and np.allclose(share.room_lifts, [0.5, 0.2, 0.0]) and unlifted.room_lifts is None),
+        "slot_drivers._missed_floor: a room's setting to a tenth and its source, hot water neither": (
+            (house["limit_c"], house["configured_c"], house["raised_by"]) == (21.0, 19.5, "mold_guard")
+            and "raised_by" not in tank and "configured_c" not in tank),
+        "slot_drivers._missed_floor: the setting and the source are those of the step it names": (
+            (second["configured_c"], second["raised_by"]) == (19.5, "mold_guard")),
+        "comfort_floor.stacked_raises: a single group is one row, with or without a lift": (
+            stacked.at(0, 1) == (19.46, "mold_guard") and stacked.room_lifts is not None
+            and stacked.room_lifts.tolist() == [[0.1, 0.2]] and bare.room_lifts is None),
     }
 
 

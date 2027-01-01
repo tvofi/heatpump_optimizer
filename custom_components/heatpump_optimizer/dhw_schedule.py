@@ -347,6 +347,7 @@ def parse_weekly_windows(
         return None
 
     weekly: list[list[Window]] | None = None
+    every_day: list[Window] = []
     for chunk in _segments(raw):
         chunk = chunk.replace("\u2013", "-").replace("\u2014", "-")
         days = list(range(7))
@@ -364,15 +365,14 @@ def parse_weekly_windows(
                 weekly = [[] for _ in range(7)]
             for d in days:
                 weekly[d].extend(wins)
-        elif weekly is not None:
-            # A dayless segment in a weekly spec applies to every day:
-            # "weekdays 06-07, 17-22" gives weekdays both, all days the
-            # second -- the same reading the flat grammar gives.
-            for day in weekly:
-                day.extend(wins)
+        else:
+            every_day.extend(wins)
     if weekly is None:
         return None
-    return [_normalize(day) for day in weekly]
+    # A dayless segment applies to every day, wherever it stands in the spec:
+    # "weekdays 06-07, 17-22" gives weekdays both, all days the second -- the
+    # same reading the flat grammar gives.
+    return [_normalize(day + every_day) for day in weekly]
 
 
 def format_weekly_windows(weekly: list[list[Window]]) -> str:

@@ -4,6 +4,7 @@
     python3 tools/audit/seat/postmerge.py [--repo O/R] [--queue-state Q] [--dry-run] [--retry] <PR>
     python3 tools/audit/seat/postmerge.py --defer [--repo O/R] [--queue-state Q] <PR>
     python3 tools/audit/seat/postmerge.py drain [--queue-state Q]
+    python3 tools/audit/seat/postmerge.py close-group [--repo O/R] [--dry-run] <GROUP>...
     python3 tools/audit/seat/postmerge.py --self-test [--no-mutants]
 
 Both merge paths call it once the merge is confirmed: `merge_pr.sh` runs it
@@ -323,6 +324,50 @@ def batch_issues_owed(pr: int, repo: str, body: str, roster: "dict | None",
     if not owed:
         out(f"batch-issues ok: {len(declared)} constituent issue(s) closed")
     return owed
+
+
+def close_group(gids: "list[str]", repo: str, roster: "dict | None", run=rb.sh,
+                out=print, dry: bool = False, why=None) -> int:
+    """Close the issues of each group that READS done (`roster_lib.done_why`,
+    asked here whatever the roster's round or stage word says). An issue a group
+    that does not read done also lists stays open. 0 when nothing was held or
+    failed."""
+    groups = roster_lib.groups_of(roster or {"groups": []})
+    why = why or (lambda g: roster_lib.done_why(g, str(ROOT), groups=groups))
+    listed = lambda g: {int(n) for n in (g.get("fixes") or g.get("issues") or [])
+                        if not isinstance(n, bool) and str(n).isdigit()}
+    rc = 0
+    for gid in gids:
+        g = groups.get(gid)
+        stage = ((g or {}).get("resume") or {}).get("stage")
+        held = ("no such group" if g is None else why(g)
+                or (None if stage in roster_lib.DONE_STAGES else f"stage is {stage}"))
+        if held:
+            out(f"close-group HELD {gid}: {held}")
+            rc = 1
+            continue
+        for num in sorted(listed(g)):
+            other = sorted(n for n, o in groups.items() if n != gid and num in listed(o)
+                           and roster_lib.is_open(o))
+            if other:
+                out(f"close-group kept #{num} open: {', '.join(other)} lists it and is open")
+                continue
+            code, o = run(["gh", "issue", "view", str(num), "--repo", repo, "--json", "state"])
+            try:
+                state = json.loads(o)["state"].upper() if code == 0 else ""
+            except (ValueError, KeyError, TypeError, AttributeError):
+                state = ""
+            if not state:
+                out(f"close-group OWED #{num} ({gid}): unreadable state")
+                rc = 1
+            elif state != "CLOSED" and dry:
+                out(f"close-group would close #{num} ({gid})")
+            elif state != "CLOSED":
+                code, o = run(["gh", "issue", "close", str(num), "--repo", repo, "--reason", "completed"])
+                out(f"close-group closed #{num} ({gid})" if code == 0
+                    else f"close-group OWED #{num} ({gid}): {o.strip()[-160:]}")
+                rc = rc or int(code != 0)
+    return rc
 
 
 def postmerge(pr: int, repo: str, state_dir: Path, dry: bool, retry: bool = False,
@@ -651,6 +696,13 @@ def main(argv=None) -> int:
         signal.signal(signal.SIGTERM, lambda *_: stop.__setitem__(0, True))
         print(f"drain {utc()} pid={os.getpid()} Q={q}", flush=True)
         return drain(q, out=lambda ln: print(ln, flush=True), stop=stop)
+    if argv[:1] == ["close-group"]:
+        cp = argparse.ArgumentParser(prog="postmerge.py close-group")
+        cp.add_argument("group", nargs="+")
+        cp.add_argument("--repo", default=rb.DEFAULT_REPO)
+        cp.add_argument("--dry-run", action="store_true")
+        c = cp.parse_args(argv[1:])
+        return close_group(c.group, c.repo, rb.load_roster(), dry=c.dry_run)
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("pr", nargs="?", type=int)
     ap.add_argument("--repo", default=rb.DEFAULT_REPO)
@@ -742,6 +794,34 @@ MUTANTS = {
                              "        pass  # mut:batch-issues-call",
                              "batch-issues OWED: unclosed constituent issue marks OWED and exits 1"),
 }
+
+
+def _close_group_self_test(check) -> None:
+    def g(name, stage, fixes):
+        return {"group": name, "fixes": fixes, "resume": {"stage": stage}}
+
+    ros = {"groups": [g("R13-A", "done", [1, 2]), g("R13-B", "in-progress", [2]),
+                      g("R13-C", "done", [3]), g("R13-D", "carries-open", [4])]}
+
+    def go(gids, dry=False, states=None):
+        log, lines = [], []
+
+        def run(argv):
+            log.append(argv)
+            return (0, json.dumps({"state": (states or {}).get(argv[3], "OPEN")})) if argv[2] == "view" else (0, "")
+
+        rc = close_group(gids, "o/r", ros, run, lines.append, dry,
+                         lambda grp: "no carry names a commit" if grp["group"] == "R13-C" else None)
+        return rc, lines, [a[3] for a in log if a[2] == "close"]
+
+    rc, lines, closed = go(["R13-A"])
+    check("close-group closes a done group's issues, keeping one an open group lists",
+          rc == 0 and closed == ["1"], (rc, lines))
+    rc, lines, closed = go(["R13-C", "R13-D", "R13-X"])
+    check("close-group holds a group not proven done, one not at done, and an unknown one",
+          rc == 1 and closed == [] and len(lines) == 3, lines)
+    check("close-group --dry-run and an already closed issue close nothing",
+          go(["R13-A"], dry=True)[2] == [] and go(["R13-A"], states={"1": "CLOSED"})[2] == [])
 
 
 def self_test(mutants: bool = True) -> int:
@@ -996,6 +1076,7 @@ def self_test(mutants: bool = True) -> int:
     _drain_self_test(check, fake, full)
     _nonreq_self_test(check, go, full)
     _batch_issues_self_test(check, go, full)
+    _close_group_self_test(check)
     if mutants:
         src = Path(__file__).read_text()
         code_part, sep, table = src.partition("\n#: (site, replacement")  # sites are counted in the code, not this table

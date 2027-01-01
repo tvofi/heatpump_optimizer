@@ -16,6 +16,7 @@ from typing import Any, NamedTuple
 from . import const as c
 from .comfort_learning import COMFORT_WEIGHT_MAX, COMFORT_WEIGHT_MIN
 from .curve_learning import BIAS_MAX, BIAS_MIN
+from .emitter_learning import SCALE_MAX, SCALE_MIN, START_MAX, START_MIN
 from .draw_range import ASK_FOLLOWS, ASK_IGNORED, ASK_PENDING, MAP_COLUMNS, RUNNING_FLOOR_KW
 from .price_tiles import TILE_NAMES
 from .const import (
@@ -280,7 +281,10 @@ _BUCKET = "a bucket's value and its sample count are one entry: an unreadable ha
 _UNMEASURED = "an earlier release's COP watch, no sample of it measured: the loader reads only the _measured keys"
 _READING = "the measurement is one reading: an unreadable time, COP or tank temperature drops it whole"
 _FLOW_STATE = "the bias and its sample count are one estimator state: an unreadable half restarts the learner"
+_RATIO = "a learned ratio and its sample count are one record: a ratio refused or superseded at the load takes its count along"
 _EMITTERS = "the emitters' evidence is one set of scores between two end points: an unreadable part drops it whole"
+#: How far the emitters stand between the nameplate and the first value: the earlier evidence's, and the learner's seed.
+_POSITION = Domain("real", 0.0, 1.0, whole=_EMITTERS)
 _CHARGE_SAMPLE = Domain("real", 0.0, FLOW_SUPPLY_MAX_C,
                         whole="a charging offset's window is one median: an unreadable sample empties it to the prior")
 #: ``debugger._repair`` keeps a stored cycle row whole or drops it: one bad
@@ -304,7 +308,7 @@ _SENSOR_ID = Domain("text", null=True)
 
 DOMAINS: dict[str, dict[str, Domain | str]] = {
     "thermal_learning": {
-        "buffer_cooling_rate": Domain("real", _POS), "buffer_tank_volume_anchor": Domain("real", 0.0, unread="re-derived from buffer_tank_volume on save; load resets cooling rate on size edit"),
+        "buffer_cooling_rate": Domain("real", _POS, whole=_RATIO), "buffer_tank_volume_anchor": Domain("real", 0.0, whole=_RATIO, unread="re-derived from buffer_tank_volume on save; load resets cooling rate on size edit"),
         "house_heat_loss_anchor": Domain("real", _POS, unread=(
             "re-derived from the configured loss on save; the load reads it to re-anchor the scale")),
         "house_heat_loss_scale": Domain("real", c.HOUSE_HEAT_LOSS_SCALE_MIN, c.HOUSE_HEAT_LOSS_SCALE_MAX),
@@ -328,8 +332,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "zone_loss_entities/*": Domain("text", null=True, unread=(
             "re-derived from the group's configured sensor on save; the load reads it to void "
             "a ratio whose sensor changed")),
-        c.CONF_COP_SCALE: Domain("real", c.COP_SCALE_MIN, c.COP_SCALE_MAX),
-        "cop_nominal_anchor": Domain("real", _POS, unread=(
+        c.CONF_COP_SCALE: Domain("real", c.COP_SCALE_MIN, c.COP_SCALE_MAX, whole=_RATIO),
+        "cop_nominal_anchor": Domain("real", _POS, whole=_RATIO, unread=(
             "compared with the nominal COP in force, never installed (ThermalLearning._load_scalars)")),
         **{f"{k}_samples": _COUNT for k in ("buffer_cooling", "house_heat_loss", "lower_floor_loss", "cop")},
         # MeasuredCop.from_dict: the learner refuses a COP at or under 0.1 before rounding.
@@ -363,7 +367,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "solar_aperture/n": _Z, "solar_aperture/mx": _Z, "solar_aperture/my": _R,
         "solar_aperture/cov": _R, "solar_aperture/var": _Z,
         "solar_aperture/scale": Domain("real", c.SOLAR_APERTURE_MIN, c.SOLAR_APERTURE_MAX),
-        "solar_aperture_anchor": _Z._replace(unread=(
+        "solar_aperture_anchor": _Z._replace(whole=_RATIO, unread=(
             "compared with the configured solar aperture product, never installed (ThermalLearning._load_folds)")),
         "internal_gains_profile": _ABSENT, "internal_gains_profile/#": Domain(
             "real", 0.0, whole="an unreadable hour drops the learned profile whole to the fallback"),
@@ -385,14 +389,16 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "flow_bias/coupling": _ABSENT, "flow_bias/coupling/#": Domain(
             "real", 0.0, 1.0, whole="the coupling share's window is one median: an unreadable sample empties it to the prior"),
         # The emitters' evidence (EmitterEvidence.load): read whole or not at all.
-        "emitter_evidence/position": Domain("real", 0.0, 1.0, whole=_EMITTERS),
+        "emitter_evidence/position": _POSITION,
         "emitter_evidence/windows": _COUNT._replace(whole=_EMITTERS),
         "emitter_evidence/scores/#": Domain("real", hi=0.0, whole=_EMITTERS),
         "emitter_evidence/ends/#": Domain("real", 0.0, whole=_EMITTERS, unread=(
             "re-derived from the configured end points; the load reads it to restart evidence scored between others")),
         # Per-zone emitter learner (EmitterLearner.load): additive payload.
         "emitter_output/count": _COUNT._replace(whole=_EMITTERS),
-        "emitter_output/prior_scales/#": Domain("real", 0.1, 5.0, whole=_EMITTERS),
+        "emitter_output/prior_scales/#": Domain("real", START_MIN, START_MAX, whole=_EMITTERS, unread=(
+            "the start is derived from the configured nameplate; the load reads the stored one to part the samples from it, and keeps a seed's")),
+        "emitter_output/seed_position": _POSITION,
         "emitter_output/precision/#/#": Domain("real", whole=_EMITTERS),
         "emitter_output/rhs/#": Domain("real", whole=_EMITTERS),
         "emitter_output/excess_sum": Domain("real", 0.0, whole=_EMITTERS),
@@ -403,7 +409,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "emitter_output/on_residuals/#": Domain("real", whole=_EMITTERS),
         "emitter_output/off_residuals/#": Domain("real", whole=_EMITTERS),
         "emitter_output/zones/~": _TEXT._replace(whole=_EMITTERS),
-        "emitter_output/zones/*/value": Domain("real", 0.1, 5.0, unread="derived on save; _load_learner reconstructs scales from precision and rhs"),
+        "emitter_output/zones/*/value": Domain("real", SCALE_MIN * START_MIN, SCALE_MAX * START_MAX, unread="derived on save; _load_learner reconstructs scales from precision and rhs"),
         "emitter_output/zones/*/first_value": Domain("real", 0.0, unread="derived on save from zone specs"),
         "emitter_output/zones/*/count": _COUNT._replace(whole=_EMITTERS),
         "emitter_output/zones/*/excess_max": Domain("real", 0.0, unread="derived on save from learner excess_max"),

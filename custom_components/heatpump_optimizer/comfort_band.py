@@ -316,7 +316,7 @@ _SCHEDULE_PAIRS = (
 
 
 def violations(
-    candidate: dict[str, Any], current: dict[str, Any]
+    candidate: Mapping[str, Any], current: Mapping[str, Any]
 ) -> list[BandViolation]:
     """Every comfort-band contradiction the stored result would carry."""
     found: list[BandViolation] = []

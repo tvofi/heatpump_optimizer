@@ -20,7 +20,8 @@ repairing.** Each job pushes on `changed` alone and prints its status to the
 job summary (#523). `closures-autofix` goes red on `skip-failed-recording`,
 `skip-merge-failed`, `skip-still-fails`, `skip-unchanged`,
 `skip-classifier-disagrees` and `skip-manual-repair-owed` — a repair was owed
-and did not happen. **A red autofix job means no bot commit comes**; the
+and did not happen. A failed
+`closures-shard` job reddens it too: re-run that shard. **A red autofix job means no bot commit comes**; the
 `--single` prohibition above lapses. Read the summary
 line, re-derive the script it names and commit `tests/closures.json`; Python
 lanes record through `sys.addaudithook`, so Darwin is sound for them — except

@@ -268,7 +268,7 @@ from .price_model import (
 from . import sysid
 from .sysid import HousePlant, SysIdConfig, SystemIdentification, adoption_decision, step_detached
 from .plan_slots import paid_prices, solar_share
-from .plan_step import OUTDOOR_ANCHOR_TAU_HOURS, PLAN_STEP_MINUTES, covering_index, hold_current_hour, plan_step_start
+from .plan_step import OUTDOOR_ANCHOR_TAU_HOURS, PLAN_STEP_MINUTES, covering_index, hold_current_hour, plan_step_start, read_instants
 from .tariff import CapacityTariff, PeakTracker, peak_tariff_hours, peak_tariff_months
 from .grid_fee import (
     MODE_ENTITY,
@@ -2308,11 +2308,11 @@ def _liquid_fraction(
     snow_water = np.asarray(snow_array, dtype=float) / SNOW_CM_PER_MM_WATER
     precip = np.asarray(precip_array, dtype=float)
     with np.errstate(divide="ignore", invalid="ignore"):
-        return np.where(
+        return np.asarray(np.where(
             precip > 1e-9,
             np.clip((precip - snow_water) / precip, 0.0, 1.0),
             1.0,
-        )
+        ))
 
 def _effective_house_heat_loss(
     params: ThermalParameters, scale: float
@@ -3311,15 +3311,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return EntryConfig.from_mapping({**self.entry.data, **self.entry.options}).target_temperature
 
     async def async_set_target_temperature(self, temperature: float, *, override: bool = False) -> None:
-        """Check the target against the comfort band, then persist it in the entry options.
-        The band runs first (v5.1.7): its bounds are priced, not fenced, so a
-        target outside it would plan in permanent violation. The options write
-        reloads the entry, and the reload saves no learner, so a thermostat
-        ``override`` is recorded once the band accepts it and saved before that
-        write (#4457); in memory alone it was gone with this coordinator.
+        """Check the target is finite and in the comfort band, then persist it in the entry options.
+        The band's bounds are priced, not fenced (v5.1.7): outside it the plan is in
+        permanent violation. The options write reloads the entry, saving no learner, so
+        an accepted thermostat ``override`` is saved first (#4457).
         """
-        ctx = getattr(self, "_ctx", self)
-        found = comfort_band.violations({CONF_TARGET_TEMP: float(temperature)}, ctx._config)
+        if finite_float(temperature) is None:  # "nan" passes HA's min/max test
+            raise ServiceValidationError("The target temperature is not a finite number",
+                                         translation_domain=DOMAIN, translation_key="target_temperature_not_finite")
+        found = comfort_band.violations({CONF_TARGET_TEMP: float(temperature)}, _ctx_of(self)._config)
         if found:
             raise ServiceValidationError(
                 comfort_band.describe(found), translation_domain=DOMAIN,
@@ -4814,6 +4814,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # guessing from the magnitude misreads a moderate 20 km/h breeze as
         # a 20 m/s storm and doubles the predicted heat loss.
         step_starts = utc_step_starts(midnight, n_steps, FORECAST_STEP, step_offset)
+        ended = covering_forecast_row(self._weather_forecast, next(iter(step_starts), midnight)) is None
 
         parsed: list[
             tuple[datetime | None, tuple[float, float, float, float, float]]
@@ -4850,10 +4851,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         rows: list[tuple[float, float, float, float, float]] = []
         if timed:
             starts = [ts for ts, _ in timed]
-            for step_start in step_starts:
+            for step_start in read_instants(starts, step_starts, ended):
                 # Each entry holds until the next one begins; before the first
                 # entry the first is the best information there is, and past
-                # the last the caller pads flat anyway.
+                # the last the last holds (`read_instants` says when not).
                 idx = max(0, bisect_right(starts, step_start) - 1)
                 rows.append(timed[idx][1])
         else:
@@ -4861,20 +4862,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # entries starting now.
             for _, row in parsed:
                 rows.extend((row,) * 4)
-        outdoor: list[float] = []
-        wind: list[float] = []
-        precipitation: list[float] = []
-        solar: list[float] = []
-        humidity: list[float] = []
-        for temp, gust, rain, irradiance, rh in rows:
-            outdoor.append(temp)
-            wind.append(gust)
-            precipitation.append(rain)
-            solar.append(irradiance)
-            humidity.append(rh)
+        outdoor, wind, precipitation, solar, humidity = np.reshape(rows, (-1, 5)).T.tolist()
 
         health = getattr(self, "_input_health", None)
-        outdoor = hold_current_hour(outdoor, step_starts, health.live(CONF_OUTDOOR_TEMP_ENTITY) if health else None, decay_hours=OUTDOOR_ANCHOR_TAU_HOURS)
+        # An ended forecast says nothing of today's level for the thermometer to fade into (#4742).
+        outdoor = hold_current_hour(outdoor, step_starts, health.live(CONF_OUTDOOR_TEMP_ENTITY) if health else None, decay_hours=math.inf if ended else OUTDOOR_ANCHOR_TAU_HOURS)
         return outdoor, wind, precipitation, solar, humidity
 
     def _apply_open_meteo(
@@ -6904,7 +6896,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         # The await lets async_set_away write the live state; never revert its write.
         if self._away_state is written:
-            self._away_state = replace(resolved, migrated_helpers=written.migrated_helpers)
+            self._away_state = away_mode.with_tank_recovery(replace(resolved, migrated_helpers=written.migrated_helpers), self._thermal_model, ctx._current_state, written)
 
     def _adopt_away_override(self, payload: dict[str, Any]) -> away_mode.AwayState:
         """Publish a restored override onto the live away state, whole."""

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_skip_unmetered_store GUARD_OFF ef473bcb",
-  "killed_by": "tests/guard_pins.py",
-  "old": "    if s.has_heat_meter or (not s.pump_on and s.pump_heat_kw is not None):",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
-}

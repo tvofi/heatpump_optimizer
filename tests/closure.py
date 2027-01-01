@@ -1040,6 +1040,30 @@ INERT_EXCEPT = (
     "tools/policy/figure_lint.mjs",
     "tools/audit/seat/record_row.py",
     "tools/audit/seat/roster_lib.py",
+    # R13-DERIVED-DONE: roster_lib.py's self-test, which tests/entities.py runs,
+    # drives every reader of a roster through its own entry
+    # (roster_lib_readers.py), so entities.py reads each of them and the roster
+    # its live arm opens. Same route as roster_lib.py above.
+    "dev/programme/rosters/wave-r13-groups.json",
+    "tools/audit/seat/roster_lib_readers.py",
+    "tools/audit/seat/beat_jobs_selftest.py",
+    "tools/audit/seat/bottleneck_check.py",
+    "tools/audit/seat/closeout.py",
+    "tools/audit/seat/loop_ledger.py",
+    "tools/audit/seat/prune_refs.py",
+    "tools/audit/seat/review_strength.py",
+    "tools/audit/seat/round_metrics.py",
+    "tools/audit/seat/round_metrics_selftest.py",
+    "tools/audit/seat/scorecard.py",
+    "tools/audit/seat/scorecard_selftest.py",
+    "tools/audit/seat/selftest_wiring.py",
+    "tools/audit/seat/sweep_gantt.py",
+    "tools/audit/seat/token_ledger.py",
+    "tools/audit/seat/toolchain.py",
+    "tools/audit/seat/toolchain_selftest.py",
+    "tools/audit/seat/verdict_audit.py",
+    "tools/plan/group_costs.py",
+    "tools/pr/prepr_receipt.py",
     # R10-FLY-GH-READ-RETRY: record_row.py imports gh_read.py, the read rule
     # its `_api` reads under, and runs its self_test(), so entities.py's load
     # of the generator reads it the same way -- the ref_privacy.py route below.
@@ -5460,6 +5484,8 @@ def _selftest_shard_join(pin) -> None:
     tree = "a" * 40
     plan = shard_plan(roster, recorded_table(), 2)
 
+    after: dict[str, bytes] = {}
+
     def drive(plant=None, **kw) -> tuple[int, str, list[str]]:
         with tempfile.TemporaryDirectory() as tds:
             td = Path(tds)
@@ -5480,6 +5506,8 @@ def _selftest_shard_join(pin) -> None:
                 rc = shard_join(kw.pop("roster", roster), tree, td / "in", td / "out",
                                 kw.pop("of", 2), **kw)
             left = sorted(p.name for p in (td / "out").glob("*")) if (td / "out").is_dir() else []
+            after.clear()
+            after.update({n: (td / "out" / n).read_bytes() for n in left})
             return rc, out.getvalue() + err.getvalue(), left
 
     def receipt(d: Path, edit) -> None:
@@ -5552,6 +5580,11 @@ def _selftest_shard_join(pin) -> None:
         rc, log, left = drive(**kw)
         pin(f"the join refuses {what}", rc == 1 and want in log and not left,
             f"rc={rc} left={left} {log}")
+    rc, log, left = drive(lambda a, b: ((a.parents[1] / "out").mkdir(),
+                                        (a.parents[1] / "out" / first).write_text("old\n")))
+    pin("the join refuses an output folder that already holds a recording",
+        rc == 1 and "already holds recordings" in log and after == {first: b"old\n"},
+        f"rc={rc} left={left} {log}")
 
 
 def _selftest_shard_runner(pin) -> None:

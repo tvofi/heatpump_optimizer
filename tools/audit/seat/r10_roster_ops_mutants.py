@@ -177,7 +177,7 @@ PLANTS = {
            "    if True:  # S6\n        return None\n"),
     "S7": ("        op_append_group(roster, value, rel, sizes, reason)\n",
            "        op_append_group(roster, value, reason=reason)  # S7\n"),
-    "K1": ('    if roster_lib.carry_mark(g["carry"][i]):\n', "    if False:  # K1\n"),
+    "K1": ('    if old and (old[0] != kind or', "    if False and (old[0] != kind or"),
     "K2": ("    if kind not in roster_lib.CARRY_MARKS:\n", "    if False:  # K2\n"),
     "K3": ('    if kind == "implemented" and not SHA_RE.match(arg):\n',
            "    if False:  # K3\n"),
