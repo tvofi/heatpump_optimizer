@@ -91,3 +91,4 @@
 1798846379 HB waits for done-pin
 1798846615 CKPT review F2, F3 repaired at 1db4ccab4619; gate running snapshot f5a6693cb8b5
 1798846619 INBOX acked through 3
+1798846623 HB waits for done-gate
