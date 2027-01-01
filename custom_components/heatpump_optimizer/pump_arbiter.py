@@ -894,7 +894,7 @@ def _on_step(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, now: date
     out, rec.low = _bounded(inp, "space_setpoint", rec.w_c, lo=rec.w_c, hi=hi), False
     if out is None or rec.loop_c is None or now - rec.start < FEEDBACK_START_RUN:
         return out
-    step, age = cast(SetpointGrid, _grid(inp, "space_setpoint")).step, state_age(inp.hass.states.get(str(inp.config.get(CONF_POWER_ENTITY))), now)
+    step, age = cast(SetpointGrid, _grid(inp, "space_setpoint")).step, state_age(inp.hass.states.get(str(EntryConfig.from_mapping(inp.config).heat_pump_power_entity)), now)
     gap = held.coarse_gap_k(finite_float(getattr(inp.state, "space_start_hysteresis_k", None)), step, now) if step > FEEDBACK_DOWN_K and abs(age or _TICK) <= 2 * _TICK else 0.0
     least = _feedback_bounds(rec, inp, -math.inf)[0]
     return rec.placed(out, cast(float, _bounded(inp, "space_setpoint", least, lo=least, hi=hi)), level, gap, short_kw, now) if gap else out
