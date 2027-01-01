@@ -1936,19 +1936,18 @@ def _mts_pin_bisection_reads():
     under, over = probed[:2] - [[0.0], [1.0]], probed[:2] + [[0.0], [1.0]]
     for name, x, k in (("probed", probed, 1), ("alone", alone, 2), ("odd", odd, 1), ("all", probed[:, :2], 2),
                        ("under", under, 1), ("over", over, 1)):
-        rows, single = [], []
+        rows = []
         with mock.patch.object(tariff_mod, "_logistic_weights", lambda v, *a: rows.append(np.shape(v)) or weights(v, *a)):
             got = tariff_mod._smooth_topk_sum_batch(x, k, tau)
-        with mock.patch.object(tariff_mod, "_logistic_weights", lambda v, *a: single.append(1) or weights(v, *a)):
-            want = np.array([one_row(tariff_mod._smooth_topk_sum_batch)(row, k, tau) for row in x])
+        want = np.array([one_row(tariff_mod._smooth_topk_sum_batch)(row, k, tau) for row in x])
         if got.tobytes() != want.tobytes():
             return False
-        read[name] = (len(rows), len(single) / len(x), max(shape[0] for shape in rows))
+        read[name] = (len(rows), max(shape[0] for shape in rows))
     # Equal at the clip and between: the formula, on an input left as it was.
     v = np.array([-9.0, 0.3, 0.0, 9.0])
     same = weights(v, 0.1, 0.1).tobytes() == (1.0 / (1.0 + np.exp(-np.clip((v - 0.1) / 0.1, -60.0, 60.0)))).tobytes()
-    return (same and v.tolist() == [-9.0, 0.3, 0.0, 9.0] and read["probed"][2] == 13
-            and read["probed"][0] < 0.7 * read["probed"][1] and read["all"][0] <= read["all"][1] + 1)
+    return (same and v.tolist() == [-9.0, 0.3, 0.0, 9.0] and read["probed"][1] == 13
+            and read["probed"][0] <= 14 and read["all"][0] <= 3)  # a bisection without the bracket reads over 20
 
 
 def _mts_pin_smooth_topk_dedup():
@@ -7842,7 +7841,7 @@ def _mpo_space_result(room_after, power=None):
     n = len(room_after) if power is None else len(power)
     return SimpleNamespace(
         power_schedule=[0.0] * n, sensor_trajectory=lambda _two: [21.0, *room_after],
-        dhw_power_schedule=[], dhw_temp_trajectory=[])
+        dhw_power_schedule=[], dhw_temp_trajectory=[], _dhw_requirement=None)
 
 
 def _mpo_release(room_after, pins, *, floors=None, power=None, room=None):
@@ -8257,8 +8256,8 @@ def _mpo_9384ba6e():
 def _mpo_17730fd3():
     """_safety_release_steps: a hot-water requirement shorter than the schedule is read on the overlap (17730fd3)."""
     res = SimpleNamespace(power_schedule=[], sensor_trajectory=lambda _two: [21.0],
-                          dhw_power_schedule=[0.0] * 3, dhw_temp_trajectory=[55.0, 40.0, 40.0, 40.0])
-    out = _svb_opt(dhw_req=[50.0, 50.0])._safety_release_steps(
+                          dhw_power_schedule=[0.0] * 3, dhw_temp_trajectory=[55.0, 40.0, 40.0, 40.0], _dhw_requirement=np.array([50.0, 50.0]))
+    out = _svb_opt()._safety_release_steps(
         res, np.full(3, 20.0), None, np.array([0.0, 0.0, 0.0]))
     return out == ([], [0, 1])
 
