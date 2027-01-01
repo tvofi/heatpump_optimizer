@@ -1,1 +1,4 @@
 1798804588 INIT r13-rerun-D6-5
+1798804604 HB alive
+1798804604 HB alive
+1798804604 HB load 0.17; shards ended rc=0 lines=91 last=SHARD 7 done rc=0; shards2 ended rc=0 lines=91 last=SHARD 7 done rc=0; shards9 ended rc=0 lines=39 last=SHARD 3 done rc=0
