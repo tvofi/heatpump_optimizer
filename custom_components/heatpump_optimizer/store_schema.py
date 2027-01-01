@@ -664,6 +664,15 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"house/{f}": Domain("text", whole="a bad cell nulls the house columns")
            for f in ("outdoor", "return", "power", "space")},
     },
+    # day_record.py: the newest quarter's number, the reason codes, a comma-joined column per field.
+    "day_record": {
+        # Not an ``epoch_s``: bounding it would move every row; ``Ring.end_at`` drops rows ahead of the clock.
+        "last": Domain("int", 0, whole="without its newest quarter no row has a time"),
+        "codes/#": Domain("text", whole="a code is its place in the list, so a bad one empties the ring"),
+        **{f"columns/{name}": _TEXT for name in (
+            "on", "space", "dhw", "cost", "price", "metered", "room", "lower", "outdoor", "tank", "buffer",
+            "mode", "why_space", "why_dhw")},
+    },
     # fault_log.py: closed rows [start_s, end_s, code, late], the open row
     # [start_s, code] and the per-code tally [count, total_s, last_end_s].
     "fault_log": {
