@@ -17607,10 +17607,19 @@ _le_rest_kwh = {(rest, every): (round(_le_rested(rest, 5.0, every), 3), round(_l
 R.check("a counter that stands still because the pump rests reports nothing late: the charge after a rest gives the house none of its heat; null control, no rest",
         all(abs(charged - without) < 0.01 and charged > 8.0 for charged, without in _le_rest_kwh.values()), f"{_le_rest_kwh}")
 
-_LE_SPACE = (_la_lf.Sample.SPACE_HEAT, _la_lf.Sample.PUMP_READING, _la_lf.Sample.EXPERIMENT, _la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.STORE, _la_lf.Sample.DELIVERED_RATIO)
+_le_gap = _le_meter((13,), 30, until=180, counter=lambda t: 100.0 + 2.0 * (t // 90))[1]
+_le_gap_null = _le_meter((), 30, until=180, counter=lambda t: 100.0 + 2.0 * (t // 90))[1]
+R.check("a counter as late as the longest sample still taints its span; null control, no charge in the gap", (_le_gap[:1], _le_gap_null[:1]) == ([None], [2.0]), f"{_le_gap} {_le_gap_null}")
+_le_long = _le_meter(range(13, 2900, 60), 30, until=2880)[0]
+R.check("the duty's history stays as short as what its readers ask for", len(_le_long.dwell.segments) <= 12, f"{len(_le_long.dwell.segments)}")
+
+_LE_SPACE = (_la_lf.Sample.SPACE_HEAT, _la_lf.Sample.PUMP_READING, _la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.STORE, _la_lf.Sample.DELIVERED_RATIO)
 _le_kinds = lambda facts, evidence=_la_lf.NO_EVIDENCE: {k for k in _la_lf.Sample if _la_lf.reason(facts, (), k, evidence) is not None}  # noqa: E731
-R.check("an interval nobody saw teaches no learner of space heat; null control, one the plan alone describes teaches them all",
-        _le_kinds(_la_lf.Facts(), _la_lf.Evidence(duty_missed=True)) == set(_LE_SPACE) and _le_kinds(_la_lf.Facts()) == set())
+R.check("an interval nobody saw teaches no learner of space heat and ends no experiment, which a charge nobody asked for does; null control, one the plan alone describes teaches them all",
+        _le_kinds(_la_lf.Facts(), _la_lf.Evidence(duty_missed=True)) == set(_LE_SPACE) and _le_kinds(_la_lf.Facts()) == set()
+        and _le_kinds(_la_lf.Facts(), _la_lf.Evidence(unplanned_charge=True)) == {*_LE_SPACE, _la_lf.Sample.EXPERIMENT})
+R.check("a COP sample on metered heat holds what a defrost cost, one on the draw alone reads the pump at the instant",
+        [_la_lf.cop_sample(metered) for metered in (True, False)] == [_la_lf.Sample.METERED_SPACE_HEAT, _la_lf.Sample.PUMP_READING])
 _LE_INSTANT = {_la_lf.Sample.STORE, _la_lf.Sample.PUMP_READING, _la_lf.Sample.CEILING, _la_lf.Sample.COMFORT}
 R.check("a defrost that stands refuses what reads the pump at the instant, metered heat with it; one just ended refuses the water, the draw and the "
         "room, and leaves metered heat, which holds what it cost, and an experiment, which would never end in frost",
@@ -17757,7 +17766,7 @@ def _le_cycles(key, entity, stands, clear, drawn="3.0"):
 
 _le_cyc = {name: _le_cycles(*case) for name, case in {
     "offline": (_la_c.CONF_HEAT_PUMP_ONLINE_ENTITY, "binary_sensor.o", "off", "on"), "defrost": (_la_c.CONF_HEAT_PUMP_DEFROST_ENTITY, "binary_sensor.d", "on", "off"),
-    "nothing": (_la_c.CONF_HEAT_PUMP_ONLINE_ENTITY, "binary_sensor.o", "on", "on"), "at rest": (_la_c.CONF_HEAT_PUMP_ONLINE_ENTITY, "binary_sensor.o", "on", "on", "0.2"),
+    "nothing": (_la_c.CONF_HEAT_PUMP_ONLINE_ENTITY, "binary_sensor.o", "on", "on"), "at rest": (_la_c.CONF_HEAT_PUMP_ONLINE_ENTITY, "binary_sensor.o", "on", "on", str(_la_cm.draw_range.RUNNING_FLOOR_KW)),
     "no reading": (_la_c.CONF_HEAT_PUMP_ONLINE_ENTITY, "binary_sensor.o", "on", "on", "unavailable")}.items()}
 R.check("a state the cycle's own read found standing refuses the sample opened there, without an event; the meter is told whether the pump drew more than its standby; "
         "null control, a clean cycle refuses neither",
@@ -17788,10 +17797,10 @@ def _le_rests(drawn, asked=0.0, idle=0.3):
     return c._interval_space_power()
 
 
-_le_rest = [_le_rests(*case) for case in ((0.3,), (0.37,), (0.38,), (0.3, 2.0), (0.3, 0.0, None), (1.5, 0.0, 1.5), (0.1,), (2.0, 2.0))]
+_le_rest = [_le_rests(*case) for case in ((0.3,), (0.375,), (0.38,), (1.0, 0.0, 0.8), (0.3, 2.0), (0.3, 0.0, None), (1.5, 0.0, 1.5), (0.1,), (2.0, 2.0))]
 R.check("an idle interval at the pump's own learned resting draw heats nothing and teaches the house learner; null controls: a draw above it, a plan that asked, no resting "
         "draw learned, a pump that runs by itself, and what was taken before",
-        _le_rest == [0.0, 0.0, None, None, None, None, 0.1, 2.0], f"{_le_rest}")
+        _le_rest == [0.0, 0.0, None, None, None, None, None, 0.1, 2.0], f"{_le_rest}")
 
 
 def _le_watch(event, stands):
@@ -17917,12 +17926,26 @@ _le_hand = _la_coord(entry_id="le_hand")
 learners_of(_le_hand).adopt_house(1.4, 0.01)
 _le_weightless = _la_coord(entry_id="le_hand0")
 learners_of(_le_weightless).adopt_house(1.4, 0.0)
+
+
+def _le_refits(samples):
+    """The count behind a house loss the drift advisor's refit replaced on request, ``samples`` before."""
+    c = _la_coord(entry_id="le_refit")
+    c.async_request_refresh = _la_mock.AsyncMock()
+    learners_of(c).house_heat_loss_samples = samples
+    with _la_mock.patch.object(_la_cm, "model_restart_advice", lambda _c: {"refit": {"scale": 1.2}}):
+        _la_aio.run(_la_cm.async_adopt_heat_loss_refit(c))
+    return round(learners_of(c).house_heat_loss_scale, 4), learners_of(c).house_heat_loss_samples
+
+
+_le_refit = [_le_refits(n) for n in (0, 60)]
+R.check("a refit the household accepted is counted once where nothing was, and keeps the count it finds", _le_refit == [(1.2, 1), (1.2, 60)], f"{_le_refit}")
 R.check("a house loss an experiment settled is counted, or the next start would drop it; one of no weight is not",
         (learners_of(_le_hand).house_heat_loss_samples, learners_of(_le_weightless).house_heat_loss_samples) == (1, 0))
 
 # The bounded step.
 _le_trust = [round(_la_fab.loss_trust(n, h), 9) for n, h in ((0, 0.5), (113, 0.5), (114, 0.5), (114, 1.5), (400, 0.25), (400, 6.0))]
-R.check("D7-s2-02: a settled loss may be pulled a fifth an hour, a young one by half whatever the sample spans", _le_trust == [0.5, 0.5, 0.1, 0.3, 0.05, 0.5], f"{_le_trust}")
+R.check("D7-s2-02: a settled loss may be pulled a fifth an hour, a young one by half whatever the sample spans", _le_trust == [0.5, 0.5, 0.1, 0.3, 0.05, 0.5] and round(_la_fab.loss_trust(50, 0.5, _la_fab.house_loss_confidence(50)), 9) == 0.1, f"{_le_trust}")
 
 
 def _le_draught(samples):
@@ -17970,9 +17993,9 @@ def _le_humid(*rows):
     return got
 
 
-_le_hum = [_le_humid(*rows) for rows in (((80, 90),), ((80, 91),), ((80, -90),), ((80, -91),), ((70, None),), ((70, None), (80, 60)), ((70, None), (80, 200)), ())]
+_le_hum = [_le_humid(*rows) for rows in (((80, 90),), ((80, 91),), ((80, -90),), ((80, -91),), ((70, None),), ((70, None), (80, 60)), ((70, None), (80, 200)), (), ((0, 0),), ((100, 0),), ((101, 0),))]
 R.check("the humidity is read off a forecast row at most an hour and a half away, either side; a forecast without times reads its first row",
-        _le_hum == [80.0, None, 80.0, None, 70.0, 80.0, None, None], f"{_le_hum}")
+        _le_hum == [80.0, None, 80.0, None, 70.0, 80.0, None, None, 0.0, 100.0, None], f"{_le_hum}")
 _le_freq = {"compressor_freq_entity": "number.hz", "freq_control_mode": "control"}
 _le_writes = [sorted(_la_tm.probe_install({**_le_freq, **more}).writes) for more in ({}, {"compressor_modulation": "on_off"}, {"compressor_modulation": "modulating"})]
 R.check("D12-s3-71: an on/off compressor's frequency is not written, and the install says so; a modulating or undeclared one's is", _le_writes == [["frequency"], [], ["frequency"]], f"{_le_writes}")

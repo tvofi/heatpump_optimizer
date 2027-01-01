@@ -714,14 +714,17 @@ class HeatEnergyMeter:
             self._saw_at = None
         self._prune_dwell(at, start_at)
 
+    def _late_from(self, at: datetime) -> datetime | None:
+        """The heat counter's last step where its next one may still hold heat made from there on (#5132), or ``None``."""
+        stepped = self.heat.stepped_at
+        return stepped if stepped is not None and _hours(at, stepped) <= self._longest_h else None
+
     def _prune_dwell(self, at: datetime, closed_from: datetime | None) -> None:
         """Forget the duty no reader can ask for any more: what ended before this cycle's interval, before the open
         span (``closed_from``: the one closed this cycle, which ``settle`` reads after this) and before the heat
         counter's last step, whose next one may hold heat from there on."""
         keep = self.cycle[0]
-        stepped = self.heat.stepped_at
-        late = stepped if stepped is not None and _hours(at, stepped) <= self._longest_h else None
-        for asked in (self.heat.start_at if closed_from is None else closed_from, late):
+        for asked in (self.heat.start_at if closed_from is None else closed_from, self._late_from(at)):
             if asked is not None and (keep is None or _after(keep, asked)):
                 keep = asked
         if keep is not None:
@@ -756,11 +759,9 @@ class HeatEnergyMeter:
         if heat_kwh is None or last is None or last_at is None or not open_span:
             return
         if heat_kwh > last:
-            # A counter that reports late shows in one step the heat made since its last one (#5132). The share below
-            # keeps to this read's own window: a counter stands still over a pump at rest too, which made no heat to split.
-            since = self.heat.stepped_at
-            late = since is not None and _hours(at, since) <= self._longest_h
-            self._unseen |= self.dwell.unseen_within(since if late and since is not None else last_at, at)
+            # A counter that reports late shows in one step the heat made since its last one. The share below keeps to
+            # this read's own window: a counter stands still over a pump at rest too, which made no heat to split.
+            self._unseen |= self.dwell.unseen_within(self._late_from(at) or last_at, at)
         shares = self.dwell.shares(last_at, at)  # observed over a window of positive length
         if shares is None:
             self._dhw_kwh = None

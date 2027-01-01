@@ -88,6 +88,8 @@ class Sample(enum.Enum):
 _UNMETERED_SPACE = frozenset({Sample.SPACE_HEAT, Sample.PUMP_READING, Sample.EXPERIMENT})
 #: Kinds a room source falsifies: every one the room's own air decides.
 _ROOM_KINDS = frozenset({Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT}) | _UNMETERED_SPACE
+#: Kinds that take the interval's heat for the house's: a tank charge nobody asked for falsifies them, as does a gap.
+_SPACE_KINDS = frozenset({Sample.SPACE_HEAT, Sample.PUMP_READING, Sample.METERED_SPACE_HEAT, Sample.STORE, Sample.DELIVERED_RATIO})
 #: Kinds the open-window detector refuses: every one with room air in it.
 _ROOM_AIR_KINDS = _ROOM_KINDS | {Sample.CEILING}
 #: Kinds that read the pump's water or the room at one instant: a defrost spoils them until the water has recovered.
@@ -184,8 +186,9 @@ _ADDITIVE: tuple[tuple[str, frozenset[Sample], Callable[[Facts, Evidence], bool]
     (REASON_ROOM_SOURCE, _ROOM_KINDS,
      lambda f, e: f.room_source_releasing and e.room_heat == ROOM_HEAT_UNSEEN),
     # The delivered ratio reads the whole meter against a space ask: a tank charge is no derate (#3760).
-    *((why, _UNMETERED_SPACE | {Sample.METERED_SPACE_HEAT, Sample.STORE, Sample.DELIVERED_RATIO}, stands) for why, stands in (
-        (REASON_UNPLANNED_CHARGE, lambda f, e: e.unplanned_charge), (REASON_DUTY_MISSED, lambda f, e: e.duty_missed))),
+    (REASON_UNPLANNED_CHARGE, _SPACE_KINDS | {Sample.EXPERIMENT}, lambda f, e: e.unplanned_charge),
+    # An excursion that is over ends no experiment, which runs for hours; each of its ticks is one sample of many.
+    (REASON_DUTY_MISSED, _SPACE_KINDS, lambda f, e: e.duty_missed),
     (REASON_AT_RUNNING_FLOOR, frozenset({Sample.CEILING}), lambda f, e: e.at_running_floor),
     (REASON_CHARGE_OPEN, frozenset({Sample.TANK_DRAW}), lambda f, e: e.charge_open),
     (REASON_ASK_IGNORED, frozenset({Sample.DELIVERED_RATIO}), lambda f, e: e.ask_ignored),
