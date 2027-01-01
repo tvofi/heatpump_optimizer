@@ -1,0 +1,12 @@
+HOUSE AT 15, FLOOR 20: cold 2 h, Home Assistant down 2.5 h, then 48 h more
+  first cycle before "started"                       in Repairs True, events ['house_cold', 'price_feed_stale'], on the phone []
+  null: first cycle after "started"                  in Repairs True, events ['house_cold', 'price_feed_stale'], on the phone [['house_cold'], ['price_feed_stale']]
+  first cycle before, telling waits for "started"    in Repairs True, events ['house_cold', 'price_feed_stale'], on the phone [['house_cold'], ['price_feed_stale']]
+ALARM STANDS AND WAS TOLD; restart, the sensor silent for so many hours, then it reads 15 again
+  silent    0 h: told before 1, in Repairs while silent False, after True, told in all 1
+  silent    1 h: told before 1, in Repairs while silent False, after True, told in all 1
+  silent  2.5 h: told before 1, in Repairs while silent False, after True, told in all 1
+  silent  3.5 h: told before 1, in Repairs while silent False, after True, told in all 2
+  silent   12 h: told before 1, in Repairs while silent False, after True, told in all 2
+ALARM STANDS AND WAS TOLD; no restart, silent 12 h, reads 15 again
+  in Repairs while silent True told in all 1
