@@ -71641,8 +71641,6 @@ _P3_ALLOWED = {
     # (file, function, callee, first argument): why the current humidity
     ("dhw_learning.py", "setpoint_sweep", "marginal_cop", "outdoor"):
         "ranks setpoints at the current outdoor temperature",
-    ("coordinator.py", "_max_pump_rise", "compute_cop",
-     "ctx._current_state.outdoor_temperature"): "the pump's rise right now",
     ("flow_meter.py", "space_reference_cop", "compute_cop", "outdoor_c"):
         "the reference the just-measured interval is judged against",
     ("flow_meter.py", "space_reference_cop", "compute_cop_dhw", "outdoor_c"):
@@ -79005,6 +79003,7 @@ def _df_coord3(warm):
     coord = _cf_coord(p_min=3.0)
     if warm:
         coord._accuracy.draw = _df_led(0.6)
+        learners_of(coord).measured_cop.probe.response = _df_acc.ASK_FOLLOWS
     coord._current_action = {"power": 2.0, "dhw_power": 0.0}
     coord._measured_power = 2.0
     coord._current_state.outdoor_temperature = 8.0
@@ -79145,8 +79144,14 @@ R.check(
 # MeasuredCop.judge_ratio holds a departure only while the evidence is
 # pending. 5.0 kW asked: 6.0 drawn is a 20 % departure, 5.5 is inside the
 # 15 % tolerance; both clear 14 kW's nameplate third (4.2 kW).
-def _df_judge(window, drawn=6.0, ewma=1.2, asked=5.0):
-    cop = _cf_MC()
+def _df_heat_led(cop):
+    """``cop`` once its probe has read that the draw follows the heat ask."""
+    cop.probe.response = _df_acc.ASK_FOLLOWS
+    return cop
+
+
+def _df_judge(window, drawn=6.0, ewma=1.2, asked=5.0, led=_df_heat_led):
+    cop = led(_cf_MC())
     return cop.judge_ratio(ewma, _cf_row(asked, drawn), _cf_both, window), len(cop.held)
 
 
@@ -79160,10 +79165,10 @@ R.check(
     _df_judge(_df_pend1) == (_cf_NOEV, 1)
     and _df_judge(_cf_window(_cf_lit48)) == (None, 0)
     and _df_judge(_cf_window([(a, 2.2) for a, _ in _cf_lit48])) == ("draw_off_ask", 0)
-    and _df_judge(None) == (None, 0) and _df_judge(_cf_window([(2.0, 2.6)] * 48)) == (_cf_NOEV, 1)
+    and _df_judge(None) == (None, 0) and _df_judge(_cf_window([(2.0, 2.6)] * 48), led=lambda cop: cop) == (_cf_NOEV, 1)
     and _df_judge(None, drawn=4.0, ewma=0.8) == (_cf_NOEV, 0),
     f"{_df_judge(_df_pend1)} / {_df_judge(_cf_window(_cf_lit48))} / {_df_judge(None)} / "
-    f"{_df_judge(_cf_window([(2.0, 2.6)] * 48))} / "
+    f"{_df_judge(_cf_window([(2.0, 2.6)] * 48), led=lambda cop: cop)} / "
     f"{_df_judge(None, drawn=4.0, ewma=0.8)}",
 )
 # Evidence that the draw follows the ask folds a departure on any nameplate:
@@ -79176,7 +79181,7 @@ def _df_small(window):
     coord._current_action = {"power": 2.0, "dhw_power": 0.0}
     coord._measured_power = 2.6
     coord._current_state.outdoor_temperature = 8.0
-    learners_of(coord).measured_cop.ratio_ewma = 1.3  # a persistent ratio, past the tracking gate
+    _df_heat_led(learners_of(coord).measured_cop).ratio_ewma = 1.3  # a persistent ratio, past the tracking gate
     learners_of(coord)._learn_cop(window)
     return learners_of(coord).cop_samples, _cf_last(coord, "refusal")
 
@@ -79194,9 +79199,9 @@ R.check(
     f"{_df_small(_cf_window(_cf_lit48))} / {_df_small(None)}",
 )
 R.check(
-    "an interval inside the ask tolerance, or one the tracking gate refuses, "
-    "is never held",
-    _df_judge(_df_pend1, drawn=5.5) == (None, 0) and _df_judge(_df_pend1, ewma=0.5) == (_cf_TRACK, 0),
+    "an interval inside the ask tolerance waits for the evidence too; one the "
+    "tracking gate refuses is never held",
+    _df_judge(_df_pend1, drawn=5.5) == (_cf_NOEV, 1) and _df_judge(_df_pend1, ewma=0.5) == (_cf_TRACK, 0),
     f"{_df_judge(_df_pend1, drawn=5.5)} / {_df_judge(_df_pend1, ewma=0.5)}",
 )
 R.check(
@@ -79225,6 +79230,8 @@ def _df_held(*pairs_at):
 
 def _df_release(window, now, *pairs_at):
     cop = _df_held(*pairs_at)
+    if _cf_drm.follows_ask(window):
+        _df_heat_led(cop)
     out = cop.release(window, _cf_both, now)
     return [(r.asked_kw, r.drawn_kw) for r in out], len(cop.held)
 
@@ -79323,6 +79330,8 @@ R.check(
 # read against the live scale it would say 0.576 and pull the scale down, and
 # read against 1.0 it would say 0.8 and push it up.
 def _df_cycle(coord, asked, drawn, window):
+    if _cf_drm.follows_ask(window):
+        _df_heat_led(learners_of(coord).measured_cop)
     coord._current_action = {"power": asked, "dhw_power": 0.0}
     coord._measured_power = drawn
     coord._current_state.outdoor_temperature = 8.0
@@ -79358,6 +79367,8 @@ R.check(
 # refused curve is the one difference a reference can make to a replay.)
 def _df_split_cycle(coord, space_kw, dhw_kw, drawn, window):
     coord._pump_signals = dataclasses.replace(coord._pump_signals, mode_observed=True)
+    if _cf_drm.follows_ask(window):
+        _df_heat_led(learners_of(coord).measured_cop)
     coord._current_action = {"power": space_kw, "dhw_power": dhw_kw}
     coord._measured_power = drawn
     coord._current_state.outdoor_temperature = 8.0
@@ -79536,7 +79547,7 @@ R.check(
 def _df_saves(before, held):
     coord = _cf_coord()
     learners_of(coord).cop_samples = before
-    learners_of(coord).measured_cop.held.extend(_cf_row(2.0, 2.0) for _ in range(held))
+    _df_heat_led(learners_of(coord).measured_cop).held.extend(_cf_row(2.0, 2.0) for _ in range(held))
     coord._accuracy.draw = _cf_window(_cf_lit48)
     coord._current_action = {"power": 0.3, "dhw_power": 0.0}  # the interval itself is under the floor
     coord._measured_power = 0.3
@@ -79725,10 +79736,12 @@ _ss_states = {
 }
 _ss_k = {k: _ss_twin(w, _ss_rows) for k, w in _ss_states.items()}
 R.check(
-    "(k) under pending, follows and ignored evidence the probe admits nothing "
-    "and every judgement and release matches the measured-heat twin's",
+    "(k) under pending and ignored evidence the probe admits nothing; under "
+    "ignored every judgement and release matches the measured-heat twin's, and "
+    "under follows only the install with no measured heat is probed",
     [_cf_drm.ask_evidence(w) for w in _ss_states.values()] == ["pending", "follows", "does_not_follow"]
-    and all(a == b and a[1:] == (0, None, "pending") for a, b in _ss_k.values()),
+    and _ss_k["ignored"][0] == _ss_k["ignored"][1] and _ss_k["follows"][0][1:] == (4, 1.0, "pending")
+    and all(r[1:] == (0, None, "pending") for r in (*_ss_k["pending"], *_ss_k["ignored"], _ss_k["follows"][1])),
     f"{_ss_k}",
 )
 # (l) No window, or measured heat, keeps base's rule and probes nothing,
@@ -79795,13 +79808,13 @@ R.check(
 _ss_follows = _cf_MC.from_dict(learners_of(_ss_led).measured_cop.as_dict())
 _ss_feed(_ss_p, _ss_flat(200, 2.2, seed=8))
 _ss_p_kept = _ss_end(_ss_p)
-# A reset (the window's evidence governing again) on a cycle whose restore is
+# A reset (a window that fills anew) on a cycle whose restore is
 # due still restores (verdict item 8d483cf3): the reset clears the verdict, not the debt.
 _ss_r = _ss_feed(_ss_coord(), _ss_flat(672, 2.2), until=_df_acc.ASK_IGNORED)
-_ss_step(_ss_r, 0.3, 0.3, window=_cf_window(_cf_lit48))
+_ss_step(_ss_r, 0.3, 0.3, window=_cf_drm.DrawRange())
 R.check(
     "(p) the verdict holds over 200 more flat cycles; a heat-led follows "
-    "reloads as follows with no restore; a reset by a window with evidence "
+    "reloads as follows with no restore; a reset by a window that fills anew "
     "clears the verdict and the probe, and a restore already due is still paid",
     _ss_p_kept == (1.0, _df_acc.ASK_IGNORED, "draw_off_ask")
     and (_ss_follows.scale_response, _ss_follows.probe.restore_due) == (_df_acc.ASK_FOLLOWS, False)
@@ -79844,7 +79857,7 @@ for _ss_s_round in range(2):
         _ss_s_rec.judge_ratio(1.0, _cf_row(1.5, 1.5, scale=0.5), _cf_both, _ss_s_unob)
         _ss_s_owed = _ss_s_rec.owed_scale(lambda: 0.9, _df_hour)
         _ss_s_seen.append((_ss_s_rec.probe.dither.rows, _ss_s_rec.probe.base, None if _ss_s_owed is None else round(_ss_s_owed, 4)))
-    _ss_s_rec.release(_cf_window(_cf_lit48), _cf_both, _df_hour)  # a reset
+    _ss_s_rec.release(_cf_drm.DrawRange(), _cf_both, _df_hour)  # a reset
 R.check(
     "(s) a probe whose first row is read at the clamp owes the configured "
     "scale (0.9) and takes it as its base, once: the next row is read and the "
@@ -80858,23 +80871,21 @@ R.check(
     and _ss_seen(_ss_frz) == (1.0, 0, "pending", 1.0, _cf_NOEV),
     f"level {_ss_frz_level}; frozen {_ss_frz_during}; after {_ss_seen(_ss_frz)}",
 )
-# A reset mid-probe: the window's evidence governs again (asks that span).
-# The scale returns to the base in that same cycle, and that cycle's interval,
-# read under the dither level, is held; the next cycle folds the hold (the 70
-# before, and that one, each against the scale it was read under) and its own.
+# Asks that come to span mid-probe leave it running: a draw that follows the
+# electrical ask says nothing of the heat ask. A window that fills anew resets
+# it: the scale is back at the base in that same cycle, whose interval is held.
 _ss_rst = _ss_mid()
 _ss_rst_level = round(learners_of(_ss_rst).cop_scale, 4)
 _ss_step(_ss_rst, 1.5, 1.5 * learners_of(_ss_rst).cop_scale / 0.8, window=_cf_window(_cf_lit48))
-_ss_rst_cycle = _ss_seen(_ss_rst)
-_ss_step(_ss_rst, 1.5, 1.5 * learners_of(_ss_rst).cop_scale / 0.8, window=_cf_window(_cf_lit48))
+_ss_rst_span = _ss_seen(_ss_rst)
+_ss_step(_ss_rst, 1.5, 1.5 * learners_of(_ss_rst).cop_scale / 0.8, window=_cf_drm.DrawRange())
 R.check(
-    "a reset mid-probe returns the scale to the base in the same cycle and "
-    "folds nothing in it; the next cycle folds the 71 held and its own, from "
-    "1.0 to within 0.03 of 0.8",
-    _ss_rst_level in (0.9325, 1.0724) and _ss_rst_cycle == (1.0, 0, "pending", None, _cf_NOEV)
-    and len(learners_of(_ss_rst).measured_cop.held) == 0
-    and learners_of(_ss_rst).cop_samples == 72 and abs(learners_of(_ss_rst).cop_scale - 0.8) < 0.03 and learners_of(_ss_rst).measured_cop.refusal is None,
-    f"level {_ss_rst_level}; reset cycle {_ss_rst_cycle}; next {_ss_seen(_ss_rst)}",
+    "mid-probe, a window whose asks come to span keeps the probe, its base and "
+    "its dither; a reset returns the scale to the base in the same cycle and "
+    "folds nothing, the 72 held kept for the evidence",
+    _ss_rst_level in (0.9325, 1.0724) and _ss_rst_span[0] in (0.9325, 1.0724) and _ss_rst_span[1:] == (0, "pending", 1.0, _cf_NOEV)
+    and _ss_seen(_ss_rst) == (1.0, 0, "pending", None, _cf_NOEV) and len(learners_of(_ss_rst).measured_cop.held) == 72,
+    f"level {_ss_rst_level}; spanning {_ss_rst_span}; reset {_ss_seen(_ss_rst)}, {len(learners_of(_ss_rst).measured_cop.held)} held",
 )
 # At a clamp: a configured scale of 0.5 is probed between 0.5 and 0.575 and
 # never under it; a heat-led pump of true 0.6 there still reaches 0.6.
@@ -81102,7 +81113,7 @@ from heatpump_optimizer import accuracy as _cg_acc  # noqa: E402
 def _cg_fold_near_ask(window_pairs, n=12):
     coord = _cf_coord()
     coord._accuracy.draw = _cf_window(window_pairs)
-    learners_of(coord).measured_cop.ratio_ewma = 1.0
+    _df_heat_led(learners_of(coord).measured_cop).ratio_ewma = 1.0
     for _ in range(n):
         coord._current_action = {"power": 2.1, "dhw_power": 0.0}
         coord._measured_power = 2.2  # 4.8 % over the ask: inside the tolerance

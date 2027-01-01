@@ -7796,7 +7796,7 @@ R.check(
 
 _s7_p = _hm_tm.ThermalParameters(min_electrical_power=1.0, max_electrical_power=4.0, cop_partload_derate=0.2)
 _s7_m = _hm_tm.ThermalModel(_s7_p)
-_s7_fk = _NS_P6(_thermal_model=_s7_m, _thermal_params=_s7_p, _current_state=_hm_tm.ThermalState(room_temperature=21.0, outdoor_temperature=-10.0))
+_s7_fk = _NS_P6(_external_heat=_NS_P6(rise_start_c=lambda _tank, now_c: now_c), _thermal_model=_s7_m, _thermal_params=_s7_p, _current_state=_hm_tm.ThermalState(room_temperature=21.0, outdoor_temperature=-10.0))
 _s7_rise = _pl_coord.HeatPumpOptimizerCoordinator._max_pump_rise(_s7_fk, "buffer")
 _s7_cop = max(_s7_m.compute_cop(-10.0), 1.0)
 _s7_rise_want = float(_hm_tm.delivered_heat_kw(_s7_p, _s7_cop, 4.0)) / _s7_p.buffer_tank_thermal_mass

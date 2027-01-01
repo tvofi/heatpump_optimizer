@@ -3614,7 +3614,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if capacity <= 1e-6:
             return None
         water = self._external_heat.rise_start_c(tank, state.dhw_temperature if dhw else state.buffer_tank_temperature)
-        cop = self._thermal_model.marginal_cop(state.outdoor_temperature, tank, water)
+        cop = self._thermal_model.marginal_cop(state.outdoor_temperature, tank, water, params.ambient_humidity)
         return float(delivered_heat_kw(params, cop, params.max_electrical_power)) / capacity
 
     def _external_heat_override(self, reader: InputReader) -> bool | None:

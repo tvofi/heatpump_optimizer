@@ -1068,7 +1068,7 @@ class ScaleDither:
         coin, second = self.ahead[1:]
         return self.levels(base)[(coin > 0) != second]
 
-    def take(self, row: CopInterval, draw_follows_ask: bool) -> None:
+    def take(self, row: CopInterval, draw_follows_ask: bool = False) -> None:
         """Take the row of the interval :meth:`step` set up a cycle ago.
 
         Only a row read under the slot the pair still needs counts towards
