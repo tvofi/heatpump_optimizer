@@ -91,3 +91,4 @@
 1798813051 HB load 0.12; s6 ended rc=0 lines=8 last=| D11-s6-06 | vacuous |  | 1 | by-hand | to_zero | 0 | moved | False | by-hand |; s7a ended rc=0 lines=6 last=| D11-s7-05 | unnoticed |  | 20 | by-hand | to_zero |  | by-hand |  | by-hand | 
 1798813052 CKPT 9 rows measured or partly; s7-03 rerun and s7-02 left snapshot 8cceee1eb30f
 1798813059 HB waits for done-never
+1798813119 HB alive
