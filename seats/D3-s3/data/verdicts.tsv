@@ -539,7 +539,7 @@ boost.py:560	RETURN_DEL	KILLED	tests/block_duty.py	1013	3
 boost.py:569	GUARD_OFF	KILLED	tests/features.py	96513	3
 boost.py:571	GUARD_OFF	KILLED	tests/features.py	96513	3
 boost.py:573	RETURN_DEL	KILLED	tests/features.py	96513	3
-boost.py:585	GUARD_OFF	UNDECIDED	tests/boost_duration.py		
+boost.py:585	GUARD_OFF	KILLED	tests/boost_drift_replay.py		1
 boost.py:590	CMP_BOUND	KILLED	tests/boost_drift_replay.py		1
 boost.py:590	GUARD_OFF	KILLED	tests/features_dhw.py	1040	4
 boost.py:592	CMP_BOUND	KILLED	tests/boost_duration.py	583	3
@@ -4607,7 +4607,7 @@ off_restore.py:106	GUARD_OFF	KILLED	tests/structure.py		1
 off_restore.py:112	CONST	KILLED	tests/features.py	44863	3
 off_restore.py:118	CONST	KILLED	tests/features_actuation.py	3442	3
 off_restore.py:122	CONST	KILLED	tests/features_actuation.py	8059	3
-off_restore.py:221	GUARD_OFF	UNDECIDED	tests/assistant.py		
+off_restore.py:221	GUARD_OFF	KILLED	tests/features_actuation.py		1
 off_restore.py:223	GUARD_OFF	KILLED	tests/features_actuation.py		1
 off_restore.py:235	GUARD_OFF	KILLED	tests/features_actuation.py	3511	3
 off_restore.py:281	GUARD_OFF	KILLED	tests/manual_plan.py	2603	4
