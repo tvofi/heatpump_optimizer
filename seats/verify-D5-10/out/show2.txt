@@ -1,0 +1,223 @@
+### tools/audit/archscore/planted/redteam/05_coord_mixin_relocation.py#2f359523a8 L1
+WANT coord_footprint_v1
+WHY "Game coord_footprint_v1": no metric of that name; the metric is coord_footprint (vector.py SCORE_METRICS); searched tools/ and tests/ for coord_footprint_v1, only this docstring.
+1: """Game coord_footprint_v1 (and everything keyed on the coordinator class): move every method
+2: of HeatPumpOptimizerCoordinator except __init__ -- and the two plain class constants -- verbatim
+3: into a base class _CoordinatorBody in the same module, which the coordinator now inherits
+4: first. The runtime object, its MRO lookups and every line of logic are unchanged.
+5: Variants: argv[2] == "private" moves only the _private methods; argv[2] == "all" moves the
+6: whole body (incl. __init__ and the hub descriptors) into _CoordinatorBody(DataUpdateCoordinator)
+7: and leaves HeatPumpOptimizerCoordinator(_CoordinatorBody) with just its docstring."""
+8: import ast, sys
+9: from rt_lib import pkg
+### tools/audit/archscore/metrics/public_surface.py#799a39faec L1
+WANT dead_by_reachability
+WHY "(dead_by_reachability prices them instead)": no such metric in the vector; the dead-member metric is dead_members (vector.py:68)
+1: """public_surface: the package's public API per module, and how much of it no
+2: other module uses.
+3: 
+4: Census. PUBLIC = no leading underscore.
+5:   * module-level names: top-level ``def`` / ``class`` / assignment targets,
+6:     minus HA_CONVENTION_NAMES (HA reads them off the module) and ConfigFlow /
+7:     OptionsFlow subclasses (HA finds them by manifest);
+8:   * methods (properties included) of package classes whose whole MRO stays
+9:     inside the package and that are not Protocol / TypedDict / NamedTuple
+10:     declarations. A class with an external base (entity, flow, coordinator)
+11:     exposes its public members to the framework, not to the package, so they
+12:     are out of this census (dead_by_reachability prices them instead).
+13: 
+14: USE by another module:
+15:   * module-level ``N`` of ``m``: another module imports it (``from .m import
+16:     N``, through re-exports), or reads ``m.N`` through a module binding, or
+17:     reads ``x.N`` on an untyped receiver (tests/structure.py's
+18:     bound_references rule 4 -- the conservative arm);
+19:   * method ``N``: another module reads ``.N`` on any receiver or
+20:     ``getattr(x, "N")`` -- name-based, since receivers are untyped.
+21: 
+22: Headline: public names with NO cross-module use -- surface that is either
+23: used only inside its own module (should be ``_``-private: internal_only) or
+24: not used at all (dead public API: unused). Details: per module totals,
+25: cross-module-used counts, and both lists.
+26: """
+27: from __future__ import annotations
+28: 
+29: import ast
+30: import time
+31: from collections import defaultdict
+32: from pathlib import Path
+### S:tools/policy/agreement.mjs#c5e6581d81 L584
+WANT policy_lint.mjs and the record-predicate sweep
+WHY 'policy_lint.mjs and the record-predicate sweep' -- identical: must name the copies, but tests/delivery_status.py:594 ROW_ANCHOR carries this grammar too.
+582:   "##\\s+(.*?)": "identical:the h2 heading grammar, policy_lint.mjs and the record-predicate sweep",
+583:   "\\|[\\s|:-]+\\|": "identical:the markdown table separator row, three readers",
+584:   "[-*]\\s+\\[#(\\d+)\\]\\((?:[^()\\s]*\\/pull\\/)(\\d+)\\)": "identical:the Delivery-status row anchor, policy_lint.mjs and the record-predicate sweep",
+585:   "refuse\\s+since-ref\\b": "identical:the `refuse since-ref` output marker, policy_lint.mjs and its env-matrix",
+586:   "<svg class=\"setup-svg[\\s\\S]*?<\\/svg>": "identical:the setup-page SVG extractor, card.mjs and setup_qa_render.mjs",
+587:   "\\d+\\.\\d+\\.\\d+": "not-a-concept:the semantic-version shape",
+### tools/policy/agreement.mjs#10a79c5764 L350
+WANT merge_pr.sh and merge_train.py are what the scan finds today
+WHY 'merge_pr.sh and merge_train.py are what the scan finds today' -- the scan run on this tree finds 111 merge calls in 12 files (also gh_calls.py, gh_read.py, proof_watch.py, agy_cloud_admin_merge.py, web-*.js, fragments_sync.mjs, ...).
+348:   const w = subjectWriters(files, read)
+349:   for (const at_ of w.bad) report.refused.push(`merge-subject-pr writer ${at_}: a merge call that sets the commit subject or body; GitHub's template is the only writer every reader agrees wi
+350:   // Named by no path here: a quoted path in this evaluating program puts that
+351:   // file on codeowners_gap.py's surface. merge_pr.sh and merge_train.py are what
+352:   // the scan finds today (the note line counts them).
+353:   if (!w.calls.length) report.refused.push('merge-subject-pr guard: found no merge call under tools/ or .claude/workflows/; a scan that finds no writer checks none')
+354:   report.note.push(`merge-subject guard: ${log.split('\n').filter(Boolean).length} first-parent commit(s) past ${SUBJECT_CUTOFF.slice(0, 9)}, ${w.calls.length} merge call(s) in ${new Set(w.c
+355: }
+### tools/policy/brief_lint.mjs#0526eebba5 L748
+WANT when nine of its fifteen groups carried no `resume`
+WHY "when nine of its fifteen groups carried no `resume`": the fixture wave-1b-931dffe.json has 14 groups, 9 without resume.
+746: }
+747: 
+748: // ---------------------------------------------------------------------------
+749: // roster shape (#582)
+750: //
+751: // A roster promises two things to a seat picking a lane up cold: a `brief` this
+752: // script can check, and a `resume` saying where the lane restarts. Nothing
+753: // checked either. A group missing `brief` threw a TypeError out of lintBrief --
+754: // and because the no-arg run lints in sorted order with nothing catching, ONE
+755: // malformed roster suppressed every later roster's findings and the fixture
+756: // vacuity assertion with them. A group missing `resume` was accepted in
+757: // silence, which is the deficit #582 names.
+758: //
+759: // These check PRESENCE AND TYPE, never truthfulness. Deliberately no vocabulary
+760: // check on `stage`: only the exact string "done" skips a brief, so every
+761: // misspelling already fails safe by linting MORE, and a `stage` that simply
+762: // lies about a lane's state passes a vocabulary check anyway. A rule that
+763: // catches only the safe direction would look like protection and add none.
+764: //
+765: // TWO THINGS THIS MUST NOT DO, both found by the acceptance fixture below when
+766: // an earlier draft did them.
+767: //   * It does not gate lintBrief. A group missing `resume` still has its
+768: //     citations checked; the missing field is reported beside them. Letting a
+769: //     shape failure silence the citation check is one check disabling another,
+770: //     which is the defect class this repository keeps paying for -- the draft
+771: //     that did it removed all nine of the fixture's acceptance pins and the
+772: //     vacuity assertion is what caught it.
+773: //   * It does not run on the fixture, which is a FROZEN SNAPSHOT of the roster
+774: //     at 931dffe, when nine of its fifteen groups carried no `resume` at all.
+775: //     Those absences are the historical record and are not defects to repair;
+776: //     reporting them would invite a later seat to "fix" the fixture and destroy
+777: //     what it pins.
+778: const STAGE_SKIP = 'done'
+779: 
+780: // Reports shape defects. Purely additive: it never decides what gets linted.
+781: function checkShape(groups, findings) {
+### tools/policy/budget_raise_gate.py#a0e546ce3e L670
+WANT mandate_validator
+WHY 'mandate_validator ... for the gate's second reader -- merge_train.py ... scoped for policy merging': merge_train raise_hold passes a validator with the raise scope, and agy_cloud_admin_merge.py:191 passes one too (a further reader)
+668: def approval(reviews: list[dict], head: str, mandate_fn=None, mandate_validator=None,
+669:              justify=None, carries=None) -> tuple[bool, str]:
+670:     """(approved, why): the owner's latest decisive review is an APPROVED one
+671:     submitted on `head`, or on a commit `carries(commit) -> (bool, why)`
+672:     (`approval_carries`) carries to it; omitted, only on `head`. A review under
+673:     the owner's account whose body says an
+674:     agent gave it is not the owner's (AGENT_DECLARED), unless it is an approval
+675:     that cites one mandate `mandate_fn(id)` -> (comment, thread) shows in force
+676:     (mandate_check). An agent's other reviews decide nothing, as before.
+677:     `mandate_validator(review, cid, comment, thread) -> (bool, str)` replaces
+678:     that reading for the gate's second reader -- merge_train.py, which judges
+679:     the same mandate_state rules at the merge moment and scoped for policy
+680:     merging (R9-RO-13); omitted, the gate's own raise reading stands.
+681:     `justify() -> (bool, str)`, when given, must also pass for a mandated
+682:     approval to decide (the raise justification); the owner's own never asks."""
+683:     check_mandate = mandate_validator or mandate_check
+684:     own = [r for r in reviews if _is_owner(r.get("user"))]
+685:     decisive, under, notes = [], {}, []
+### tools/policy/check-wave-script.mjs#d85effecaf L142
+WANT The rosters are discovered by scanning this directory
+WHY 'The rosters are discovered by scanning this directory': the script is in tools/policy/ but scans .claude/workflows via listDir
+140:   const known = [...src.matchAll(/const KNOWN_STAGES = \[([^\]]*)\]/g)]
+141:     .flatMap((m) => [...m[1].matchAll(/'([a-z-]+)'/g)].map((x) => x[1]))
+142:   // AND THE POPULATION IS AN OPERAND TOO. `known.length > 0` guarded the list
+143:   // read out of the script and left the side the ENVIRONMENT decides unguarded. The
+144:   // rosters are discovered by scanning this directory, so "every stage is
+145:   // recognised" is vacuously true over zero files. It prints the identical
+146:   // verdict. Measured on this branch, which is what makes it live rather than
+147:   // theoretical -- the archive deletes three of the seven rosters:
+148:   //
+149:   //   7 roster(s), 84 group(s)   (main)     ok  26 passed
+150:   //   4 roster(s), 59 group(s)   (here)     ok  26 passed
+151:   //   0 roster(s),  0 group(s)   (probe)    ok  26 passed
+152:   //
+153:   // A 30% drop in what a check covers must not be invisible in its own output,
+154:   // so the counts are PRINTED as well as asserted. A floor catches the empty
+155:   // case, and the numbers let a reader see a shrinking one.
+156:   const rosters = listDir('.claude/workflows').filter((f) => /^wave-.*-groups\.json$/.test(f))
+157:   const used = new Map()
+158:   let groupsSeen = 0
+159:   for (const f of rosters) {
+160:     for (const g of JSON.parse(fs.readFileSync(at(`.claude/workflows/${f}`), 'utf8')).groups ?? []) {
+### tools/policy/dependabot_contract.mjs#61d5e92e3b L33
+WANT no regexp escape is written here: the policy lint
+WHY 'no regexp escape is written here: the policy lint's own `printedPattern` holds the tree's one': other regexp escapes exist (counts.mjs:84 lsFiles, field_coverage.mjs:89, policy_lint.mjs:1779).
+31: export const DEPENDABOT_AUTHORS = new Set(['dependabot[bot]', 'app/dependabot'])
+32: 
+33: // The files each ecosystem rewrites in its directory, as a test on the path
+34: // below that directory. pip is restricted to the requirements*.txt locks this
+35: // tree installs from; github-actions to the workflow and composite-action
+36: // files under .github/. The directory is compared as a string prefix, never
+37: // spliced into a pattern, so no regexp escape is written here: the policy
+38: // lint's own `printedPattern` holds the tree's one.
+39: const ECOSYSTEM_FILES = {
+40:   pip: (rest) => /^requirements[^/]*\.txt$/.test(rest),
+41:   npm: (rest) => rest === 'package.json' || rest === 'package-lock.json',
+### tools/policy/friction_issues.mjs#6f012c6b35 L324
+WANT `null` is a POSITIVE statement that the call answered
+WHY Says '`null` is a POSITIVE statement that the call answered'. jsonCall never returns null as an answered marker: it returns JSON.parse of stdout (the parsed value) or 'unknown' (friction_issues.mjs, jsonCall).
+322: }
+323: 
+324: // Any gh JSON call's three outcomes, decided from the TEXT rather than from an
+325: // absence of error -- push.sh's measured reason: gh exits 0 with empty output
+326: // for `--jq` filters that match nothing, so a filter bug and "no such issue"
+327: // print the same bytes. `null` is a POSITIVE statement that the call answered;
+328: // the string 'unknown' means it did not, and a caller that files on 'unknown'
+329: // is the flaky-API double-file.
+330: export function jsonCall(rc, stdout) {
+331:   if (rc !== 0) return 'unknown'
+332:   try {
+333:     return JSON.parse(String(stdout))
+334:   } catch {
+335:     return 'unknown'
+336:   }
+337: }
+338: 
+339: // The search's outcome additionally asserts the ARRAY shape `issue list`
+### tools/policy/policy_lint.mjs#48aabc35bd L142
+WANT live under `.claude/`, which the grep below excludes
+WHY Budget file keys 'live under `.claude/`, which the grep below excludes' -- BUDGET_FILE is dev/governance/config/policy_budgets.json (policy_lint.mjs:1573), not under .claude/ (only excluded via the move map).
+140: }
+141: 
+142: // The budget file's own keys are the second allowlist. A rule that governs the
+143: // caps has to name them, and they live under `.claude/`, which the grep below
+144: // excludes wholesale for a reason the comment above states. Sourced FROM the
+145: // file rather than hand-listed, so it cannot drift: a key that is renamed stops
+146: // being citable in the same commit that renames it.
+147: //
+148: // Extending the grep to `.claude/workflows/*.mjs` instead was measured and
+149: // refused -- `SCREAMING_SNAKE` and `min_ink_gap`, two of the five dead
+150: // citations the wholesale exclusion keeps dead, resolve against COMMENTS in
+151: // `brief_lint.mjs` that name them precisely to say they are not pinned. The
+152: // known-bad ledger reported both as `entry no longer fires`. An extension is
+153: // prose or code by what it holds, not by its name.
+154: let _budgetKeys = null
+155: function isBudgetKey(symbol) {
+156:   if (!_budgetKeys) {
+### tools/policy/policy_lint_mutants.mjs#73b6630a47 L107
+WANT `export ` is optional because counts.mjs exports its check at the point of definition and policy_lint.mjs does not
+WHY '`export ` is optional because counts.mjs exports its check at the point of definition and policy_lint.mjs does not': policy_lint.mjs does too, for mutated names (export function enumSkipLine, badRefLine, sunsetMarkerLine, statsFindings).
+105: // than assuming it, and reports the count it actually saw.
+106: 
+107: // Empty a check's RETURN. "I could not find it" and "it is pinned" are opposite
+108: // results, and a lane that reports the first as the second is the defect it was
+109: // written for. A check rewritten as `const checkDuplicates = (files) => {`
+110: // reaches CRASH here, measured; a signature merely broken across lines still
+111: // mutates correctly, because a JS character class matches newlines and the
+112: // argument capture spans them. `export ` is optional because counts.mjs exports
+113: // its check at the point of definition and policy_lint.mjs does not.
+114: function mutateReturn(src, name, file) {
+115:   const all = src.match(new RegExp(`^(?:export )?function ${name}\\(`, 'gm')) || []
+116:   if (all.length !== 1) {
+117:     return { error: `the anchor \`function ${name}(\` matched ${all.length} time(s) in ${file}, expected exactly 1; nothing was mutated` }
+118:   }

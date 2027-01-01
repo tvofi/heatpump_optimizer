@@ -1,0 +1,12 @@
+RESULT seam_claims_before=116 after_planted_false_unit=116 units
+dead check tests/features_model.py 7632
+RESULT dead_checks_all_tests=1 checks
+RESULT files_with_merge_call=17 files ['web-fix-wave.js', 'web-stamp.js', 'web-triage.js', 'agy_cloud_admin_merge.py', 'cloud_relay.sh', 'gh_calls.py', 'gh_read.py', 'head_ready.py', 'loop_ledger.py', 'merge_pr.sh', 'merge_train.py', 'proof_watch.py', 'review_strength.py', 'selftest_absorb.py']
+I1 {'id': 'I1', 'kind': 'instrument', 'mechanism': 'A mutation kill miscounted, or a guard whose deletion leaves the gate green', 'rounds': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 'instances': ['R1 D10-04', 'R1 D10-11', 'R1 D3-02', 'R1 
+I2 {'id': 'I2', 'kind': 'instrument', 'mechanism': 'A measured closure or scope diverges from the real dependency graph', 'rounds': [2, 4, 5, 8, 9, 11], 'instances': ['R2 D3-09', 'R4 D3-INST', 'R5 D3-01', 'R5 D3-02', 'R5 D3-08@eaa2a0
+I3 {'id': 'I3', 'kind': 'instrument', 'mechanism': 'A required governance/CI check is skipped, runs a stale ref, or has a bypassable boundary', 'rounds': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 'instances': ['R1 D10-09', 'R2 D10-03', 'R
+I4 {'id': 'I4', 'kind': 'instrument', 'mechanism': 'Two independent parsers or definitions of one concept disagree', 'rounds': [2, 4, 5, 6, 7, 8, 9, 10, 11], 'instances': ['R2 D4-11', 'R4 D11-06', 'R5 D13-01', 'R5 D13-01@eaa2a06', 'R
+I5 {'id': 'I5', 'kind': 'instrument', 'mechanism': 'Docs, comments or a compliance checklist drift stale against the code', 'rounds': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 'instances': ['R1 D10-05', 'R1 D10-13', 'R1 D5-01', 'R1 D5-02'
+N-dead-input {'id': 'N-dead-input', 'kind': 'production', 'mechanism': 'A configured input or option is accepted, stored and shown, but no consumer reads it into the plan, so changing it changes nothing', 'rounds': [11], 'instances': ['R11 D17
+N-comment-style {'id': 'N-comment-style', 'kind': 'instrument', 'mechanism': 'Comment or doc sentences exceed the D5 readability criterion (C5, over 40 words), so a reader must parse run-ons to reach the fact', 'rounds': [11], 'instances': ['R11 
+N-duplicated-rule {'id': 'N-duplicated-rule', 'kind': 'production', 'mechanism': 'One rule is written as several agreeing copies where a single-owner prototype is admissible, so a later fix to one copy silently forks the rule', 'rounds': [11], 'ins

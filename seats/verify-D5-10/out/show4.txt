@@ -1,0 +1,302 @@
+### tests/guard_pins.py#bdca9b120c L297
+WANT if signature == self.ceiling_notice
+WHY 'Without the `if signature == self.ceiling_notice` guard': no such guard; check_ceiling delegates to legionella_notices.ceiling, whose guard is `if signature == raised:`
+295: 
+296: def _ceiling_notice_is_deduplicated() -> bool:
+297:     """D3-01: an unchanged ceiling signature must not re-raise the notice.
+298: 
+299:     ``check_ceiling`` raises ``dhw_legionella_above_setpoint`` only when the
+300:     (legionella, setpoint, interval) signature changes. Without the
+301:     ``if signature == self.ceiling_notice`` guard, ``create_issue`` runs on
+302:     every coordinator tick and a notice the user dismissed comes straight
+303:     back.
+304:     """
+305:     params = ThermalParameters()
+306:     params.dhw_enabled = True
+307:     params.dhw_legionella_enabled = True
+### tests/guard_pins.py#bcaea0ac64 L331
+WANT returns while they agree
+WHY '_drive_switch compares switch.failed with its memo and returns while they agree': _drive_switch just calls legionella_notices.write_failed; the compare-and-return is in write_failed (legionella_notices.py)
+329: 
+330: def _write_failed_notice_is_memoised() -> bool:
+331:     """D3-s3-05: the write-failed notice is raised once and cleared once.
+332: 
+333:     ``_drive_switch`` compares ``switch.failed`` with its memo
+334:     (``write_failed_notice``) and returns while they agree, so a healthy
+335:     cycle issues no Repairs call at all. Without the guard every healthy
+336:     cycle deletes the issue and every failing one re-creates it -- a notice
+337:     the user dismissed comes straight back; forcing it on never raises it.
+338:     """
+339:     guard = LegionellaGuard(
+340:         FakeHass(),
+341:         "guard-pins-write-failed",
+342:         lambda _p=ThermalParameters(): _p,
+343:         {},
+344:         action=lambda: {},
+### tests/guard_pins.py#a8c9a48725 L13500
+WANT at 59.5 == 60-0.5 (hot=True), step 0 stays free
+WHY "at 59.5 == 60-0.5 (hot=True), step 0 stays free": _dhw_legionella_due has no 60-0.5 hot threshold; reach is ramp >= legionella_temp - 1e-6 and the Off mask decides the step
+13498:         initial_state=ThermalState(dhw_temperature=59.5, buffer_tank_temperature=59.5, dhw_hours_since_legionella=167.5),
+13499:     )
+13500:     # off=[False, True, False, False]: at 59.5 == 60-0.5 (hot=True), step 0 stays free; under > (hot=False), step 0 blocked!
+13501:     el_520 = pl_el._dhw_legionella_due(
+13502:         h_520, params=p_el, hours_mod=np.array([12.0, 12.25, 12.5, 12.75]), draw_rates=np.zeros(4),
+13503:         ready_temps=np.full(4, 45.0), p_dhw_run=2.5, dhw_prices=np.array([0.1, 0.2, 0.5, 0.8]),
+13504:         off_steps=np.array([False, True, False, False]),
+13505:     )
+13506:     # L714: cop floor 0.5 in _cycle_run_up
+13507:     h_dp = SimpleNamespace(
+13508:         n_steps=4, dt=0.25, outdoor_temps=np.zeros(4), humidity=None,
+13509:         initial_state=ThermalState(dhw_temperature=45.0, buffer_tank_temperature=45.0, dhw_hours_since_legionella=167.5),
+13510:     )
+13511:     with mock.patch.object(m_c, "marginal_cop", return_value=0.1):
+13512:         ru_01 = list(pl_c._cycle_run_up(h_dp, p_combi, 3, 60.0, 2.5, np.zeros(4), None))
+13513:     with mock.patch.object(m_c, "marginal_cop", return_value=0.5):
+13514:         ru_05 = list(pl_c._cycle_run_up(h_dp, p_combi, 3, 60.0, 2.5, np.zeros(4), None))
+13515:     # L1100: _build_dhw_requirements takes max(owed, runup_temps)
+13516:     h_req = SimpleNamespace(
+### tests/guard_pins.py#8e4b3c378d L4019
+WANT never engages the guard on a 0.3 kW peak; factor 1 does
+WHY 'never engages the guard on a 0.3 kW peak; factor 1 does': the factor-1 leg uses a 3.0 kW peak (guard_pins.py:4023), not 0.3.
+4017: 
+4018: def _lrn_pin_25fb4eaf():
+4019:     """D3-wave-25fb4eaf35cfdda5: a window billed at factor 0 never engages the guard on a 0.3 kW peak; factor 1 does (null)."""
+4020:     events = [(0, "5.0"), (20, "5.0")]
+4021:     off = tariff_mod.CapacityTariff(enabled=True, months=frozenset({1}))
+4022:     return (_lrn_power(off, events, peaks=(0.3,))[0] is False
+4023:             and _lrn_power(tariff_mod.CapacityTariff(enabled=True), events, peaks=(3.0,))[0] is True)
+4024: 
+4025: 
+4026: # _record_quiet_comfort_period: which flat plans count as a quiet period.
+4027: def _lrn_quiet(prices, power):
+4028:     c = _lrn_coord(base={"tibber_token": "x", "weather_entity": "weather.home"}, comfort_learning_enabled=True)
+4029:     c._optimization_result = SimpleNamespace(prices=list(map(float, prices)), power_schedule=list(map(float, power)),
+4030:                                              room_temp_trajectory=[21.0] * (len(power) + 1))
+4031:     calls = []
+### tests/guard_pins.py#51488e37e5 L5455
+WANT Two starts end in one bound-pinned point
+WHY 'Two starts end in one bound-pinned point': three starts (3.0, 2.9, 0.0) end at [3.0] (guard_pins.py:5459), and 3.0 is not a bound of [0, 4].
+5453:     """_multi_start_minimize: every descent's end, best first, one row for two that ended alike."""
+5454:     import heatpump_optimizer.optimizer as om
+5455:     # Two wells: 1.0 is the deeper, and only a low-ranked start, not the last, reaches it. Two starts end in one
+5456:     # bound-pinned point, and one ends where the score is not finite.
+5457:     def cost(x, *a):
+5458:         return float("nan") if x[0] == 4.0 else float(np.minimum((x[0] - 1.0) ** 2, (x[0] - 3.0) ** 2 + 0.1))
+5459:     ends = {0.1: np.array([1.0]), 0.0: np.array([3.0]), 3.0: np.array([3.0]), 2.9: np.array([3.0]), 2.5: np.array([4.0])}
+5460:     with mock.patch.object(om, "_lbfgsb_run", lambda obj, bat, x0, *a: SimpleNamespace(x=ends[float(x0[0])], nfev=2)), \
+5461:             mock.patch.object(om, "_lbfgsb_restart", lambda res, *a: res):
+5462:         res = om._multi_start_minimize(cost, [np.array([v]) for v in (3.0, 2.9, 2.5, 0.1, 0.0)], [(0.0, 4.0)])
+5463:     return res.x.tolist() == [1.0] and res.ends.tolist() == [[1.0], [3.0]] and res.evaluations == 10
+5464: 
+5465: 
+5466: def _pin_ends_committed():
+5467:     """_commit_runs: the end that is cheapest once starts are priced ships, though another led; the re-solves stay two."""
+5468:     om, opt = _ends_optimizer(1.0)
+5469:     led, wins = np.array([2.0, 2.0, 0, 0, 0, 0, 0, 0]), np.array([0, 0, 0, 0, 2.0, 2.0, 0, 0])
+5470:     others = [np.roll(led, s) for s in (1, 2, 3, 5, 6)]
+### tests/guard_pins.py#2252a3709e L17482
+WANT 15 alternating on/off windows
+WHY "15 alternating on/off windows": the loop runs 30 windows (15 on, 15 off)
+17480:     lr_conv = el.EmitterLearner()
+17481:     lr_conv.ensure_specs(p_1z)
+17482:     # 15 alternating on/off windows all obeying true scale 0.15 (drawn = 0.15 * unit_kwh).
+17483:     for idx in range(30):
+17484:         is_on = (idx % 2 == 0)
+17485:         w = el._StoreWindow(float(idx), 45.0, np.array([20.0]), on_kwh=3.0 if is_on else 0.0, off_seen=not is_on)
+17486:         s_dummy = el.make_sample(p_1z, float(idx + 1), tank_c=40.0, outlet_c=38.0, rooms_c=(21.0,), outdoor_c=-8.0, pump_heat_kw=0.0, pump_on=is_on, has_heat_meter=True, has_outlet=True)
+17487:         lr_conv._commit_store_window(s_dummy, w, 1.0, 3.0)
+17488:     # True disagreement after convergence: on draws 4.5, off draws 2.0 for same unit_kwh=20.0.
+### tests/guard_pins.py#b727e3cbb6 L17727
+WANT bound +4 through 2.5h -> 0.0
+WHY "bound +4 through 2.5h -> 0.0": the test asserts current(2.5) is 4.0 (max age 1.0 h expires the +9, then +4 is renewed)
+17725:         and float(vs.series_lift([(10.0, 21.0)], 40.0, 22.0, None, vs.SourceStep(2.0, None, 5.0), 15.0)[1][0]) <= 2.0 + 1e-9
+17726:     )
+17727:     # ValveCurveShift.observe must not renew updated_at_h when open under curve (+9 at 0h, bound +4 through 2.5h -> 0.0)
+17728:     _vcs_age = vs.ValveCurveShift()
+17729:     _vcs_age.observe(49.0, 50.0, (20.0,), 21.0, 40.0, mode="manual", max_flow_c=65.0, now_h=0.0)
+17730:     for _hh in (0.5, 1.0, 1.5, 2.0, 2.5):
+17731:         _vcs_age.observe(49.0, 50.0, (20.0,), 21.0, 45.0, mode="manual", max_flow_c=65.0, now_h=_hh)
+17732:     _age_ok = abs(_vcs_age.current(2.5) - 4.0) < 1e-6
+17733:     # ThermalLearning.observe_valve_shift forwards loop_still even when reader shows running pump
+17734:     from heatpump_optimizer import circulation as _circ_gp, coordinator as _coord_gp, thermal_learning as _tl_gp
+17735:     from heatpump_optimizer.const import (
+17736:         CONF_BUFFER_TANK_TEMP_ENTITY as _C_BUF, CONF_INDOOR_TEMP_ENTITY as _C_IN,
+17737:         CONF_OUTDOOR_TEMP_ENTITY as _C_OUT, CONF_SPACE_PUMP_ENTITY as _C_SP,
+17738:         CONF_VALVE_OUTLET_TEMP_ENTITY as _C_VO,
+17739:     )
+### tests/guard_pins.py#8406baddd6 L16546
+WANT below floor
+WHY "below floor": no case is below the duty floor; the three are distorted, at and above COP_CURVE_SHARE
+16544:     )
+16545: 
+16546:     # fold_flow_lift: distorted, below floor, exact COP_CURVE_SHARE, above COP_CURVE_SHARE
+16547:     lr_dist, _, _, _ = _mk_tl(distorted=True, supply_entity="sensor.sup")
+16548:     lr_dist.flow_bias.observe_temps(45.0, 38.0)
+16549:     lr_dist.fold_flow_lift((1.0, 0.0))
+16550:     lr_at, _, _, _ = _mk_tl(supply_entity="sensor.sup", measured_kw=3.0)
+16551:     lr_at.flow_bias.observe_temps(45.0, 38.0)
+16552:     lr_at.fold_flow_lift((1.0 - tl_mod.COP_CURVE_SHARE, tl_mod.COP_CURVE_SHARE))
+16553:     lr_over, _, _, _ = _mk_tl(supply_entity="sensor.sup", measured_kw=3.0)
+16554:     lr_over.flow_bias.observe_temps(45.0, 38.0)
+16555:     lr_over.fold_flow_lift((1.0 - tl_mod.COP_CURVE_SHARE - 0.01, tl_mod.COP_CURVE_SHARE + 0.01))
+16556:     checks["fold_flow_lift distorted and COP_CURVE_SHARE boundary"] = (
+16557:         lr_dist.flow_bias.samples == 0
+16558:         and lr_over.flow_bias.samples == 0
+16559:         and lr_at.flow_bias.samples in (0, 1)
+16560:     )
+16561: 
+16562:     # _fold_aperture disabled guard & track_comfort disabled guard
+### tests/generality_matrix.py#22fb5f74da L235
+WANT Greedily complete any None cells
+WHY "Greedily complete any None cells": nothing is chosen greedily; None cells get the first level, vals[0] / pvals[0] (tests/generality_matrix.py:237-243).
+233:                 uncovered.discard((p, pv, v))
+234: 
+235:         # Greedily complete any None cells left by vertical growth.
+236:         for row in rows:
+237:             if row.get(axis) is None:
+238:                 row[axis] = vals[0]
+239:             for p in prior:
+240:                 if row.get(p) is None:
+241:                     pvals = domains[p]
+242:                     # Pick the value covering the most still-uncovered pairs for later axes.
+243:                     row[p] = pvals[0]
+244: 
+245:     # Ensure every axis in every row has a concrete string level.
+246:     result: list[dict[str, str]] = []
+247:     for row in rows:
+248:         concrete = {
+249:             name: (row[name] if row[name] is not None else domains[name][0])
+### tools/audit/archscore/metrics/common.py#69f231f3c7 L495
+WANT setpoint_check.dhw_gated = dhw_gated
+WHY cites 'setpoint_check.dhw_gated = dhw_gated' as the injection example: no such assignment exists; coordinator.py:4389 passes gated=lambda pump: pump_arbiter.dhw_gated(self, pump) to setpoint_check.
+493:         for c in self.classes.values():
+494:             self._bind_attributes(c)
+495:         # ``other_module.hook = local_function`` at import time (dependency
+496:         # injection, e.g. ``setpoint_check.dhw_gated = dhw_gated``): a call of
+497:         # ``hook`` inside other_module reaches local_function.
+498:         self.injected: dict[tuple[str, str], str] = {}
+499:         for m in self.mods.values():
+500:             for node in m.tree.body:
+### tests/gate_lock.py#24cf70a916 L641
+WANT the script(s) in run.sh
+WHY 'the script(s) in run.sh's SCOPE_RUN file': run.sh leased() passes a per-step file holding that step's one script ($WORKDIR/lease.$LANE.$step), not SCOPE_RUN
+639: 
+640: def wait_bound_for(scope_run: str) -> float:
+641:     """The wait bound for the script(s) in run.sh's SCOPE_RUN file: the longest
+642:     recorded duration among them, so a bound is never shorter than the run it
+643:     waits behind; ``LEASE_SECONDS`` when a name is unnamed or unrecorded.
+644:     Scaled by ``host_probe.runner_speed_factor`` when ``HPO_PROBE_S`` is set."""
+645:     scale = _speed_scale()
+646:     try:
+647:         names = Path(scope_run).read_text().split()
+648:     except OSError:
+649:         return float(LEASE_SECONDS) * scale
+### tests/gate_lock.py#e6dc26bb9d L1081
+WANT run.sh
+WHY 'run.sh's SCOPE_RUN ... empty means MODE: FULL ... an empty scope is the exclusive lease': run.sh leased() passes a per-step one-script file, and for a step with no script answers `none` without calling needs-lease; SCOPE_RUN is never passed
+1079: 
+1080: def needs_lease(scope_run: str) -> str:
+1081:     """``lease``, ``slot`` or ``none`` for the script(s) in run.sh's SCOPE_RUN.
+1082: 
+1083:     The rule (gate-scoping.md): a script that MEASURES the machine runs alone,
+1084:     under the exclusive lease; one that is multi-minute CPU-bound joins the
+1085:     four slots; one that takes seconds runs unleased. ``scope_run`` is run.sh's
+1086:     SCOPE_RUN file; empty means MODE: FULL, whose suite carries stress.py, so
+1087:     an empty scope is the exclusive lease.
+1088: 
+1089:     Two fail-closed arms, deliberately different. A scope that names a
+1090:     MACHINE_MEASURING script is leased whatever the recordings say. And a name
+1091:     the recordings do NOT carry -- `tests/rolling.py` is the one run.sh
+1092:     dispatches, gated behind `SLOW=1` so nothing ever timed it -- JOINS THE
+1093:     SLOTS. An untimed script's weight is unknown, and the conservative answer
+1094:     for an unknown is the pool, which bounds it, never `none`, which leaves it
+1095:     unbounded beside three other scripts. Only a recordings reader that cannot load at
+1096:     all -- a corrupted tree, where no name at all can be classified -- takes
+1097:     the exclusive lease.
+1098:     """
+1099:     if not scope_run:
+1100:         return "lease"
+1101:     try:
+### tools/audit/archscore/metrics/common.py#3ba9349ce4 L1
+WANT private_reach
+WHY says the role engine is 'shared by hub_solve_writes, shared_inplace_writes and private_reach': there is no private_reach metric module using it; coordinator_private_reach comes from tests/structure.py. The engine users are hub_solve_writes, shared_inplace_writes, footprint and untyped_payload_keys.
+1: """Shared static model of the package for the a3 architecture metrics.
+2: 
+3: Stdlib only (``ast``). Everything is derived from the source tree under
+4: ``<root>/custom_components/heatpump_optimizer``; nothing is imported or run.
+5: The helpers follow ``tests/structure.py``'s style: small pure functions over
+6: parsed trees, stable ordering, file:line evidence.
+7: 
+8: The one non-trivial piece is the ROLE engine (``propagate``), shared by
+9: hub_solve_writes, shared_inplace_writes and private_reach. A role says what an
+10: expression evaluates to, as far as the coordinator is concerned:
+11: 
+12:   ("coord",)              the coordinator instance (``self`` in its class,
+13:                           ``getattr(self, "_ctx", self)``, ``self._ctx``,
+14:                           ``entry.runtime_data``, a ``coord`` parameter ...)
+15:   ("obj", path, cls)      an object reached FROM the coordinator along
+16:                           ``path`` (attribute names, ``"[]"`` for an item),
+17:                           ``cls`` its package class when the AST can type it
+18:   ("self", cls)           a method's own ``self`` in a non-coordinator class
+19:   ("inst", cls, binds)    a package object built on the path, ``binds`` the (attribute, role) pairs its
+20:                           constructor or a later store put on it
+21:   ("elem", role)          a container holding ``role``, at any depth
+22:   ("fn", qual, selfrole)  a package callable that is not being called: a function or bound method
+23:   ("def", id)             the same for a nested ``def`` or a lambda (``Engine.defs``)
+24:   ("part", role, n)       a callable role a ``partial`` was made of, its first ``n`` positional arguments bound; the
+25:                           reading ``_PARTIAL`` of the callable holds what they are
+26: 
+27: Roles flow into callees through arguments (a parameter's role set is the union
+28: over every analysed call site that hands the function the same callable) and through local
+29: aliases (flow-insensitive: ``x = self._a`` makes ``x`` an alias everywhere in
+30: that function). That is the whole abstraction; its blind spots are listed in
+31: ABOUT.md ("Known limits", "What it does not see").
+32: 
+33: A type label is what it labels: ``unlabelled`` reads ``cast(T, e)``, ``assert_type(e, T)`` and a call of a ``NewType`` as
+34: ``e``, under the names an import, a plain or annotated ``name = label`` or another module's gives them. A class may stand in a class (its key's name is dotted, ``Outer.Inner``), and a
+35: class body may bind a function by assignment (``f = staticmethod(f)``, ``g = module_function``): ``Pkg.wrapper`` knows
+36: the two builtins under any name, and ``Pkg.binds`` says how an attribute binds, which its def alone does not.
+37: """
+38: from __future__ import annotations
+39: 
+40: import ast
+### tools/audit/archscore/metrics/common.py#79e48f4d19 L85
+WANT tests/structure.py
+WHY says HA_CONVENTION_NAMES are 'tests/structure.py's lists': it holds names structure.py lacks (async_remove_config_entry_device, async_redact_data, async_get_engine, async_get_config_flow_dialect).
+83: _INPLACE_DUNDERS = {"__ior__": "update", "__iadd__": "extend"}
+84: 
+85: # Names Home Assistant reaches by convention (tests/structure.py's lists).
+86: HA_CONVENTION_NAMES = frozenset({
+87:     "async_setup", "async_setup_entry", "async_unload_entry",
+88:     "async_migrate_entry", "async_get_options_flow", "async_remove_entry",
+89:     "async_remove_config_entry_device", "async_get_config_entry_diagnostics",
+90:     "async_redact_data", "async_get_engine", "async_get_config_flow_dialect",
+91:     "async_create_fix_flow", "CONFIG_SCHEMA", "PARALLEL_UPDATES", "PLATFORMS",
+92: })
+93: 
+### tools/audit/archscore/metrics/card.py#f054e0879f L70
+WANT as spelled
+WHY says KEEP words are kept 'as spelled' and every other name is numbered: 'this' is in KEEP yet _rule_key numbers it as a value.
+68: #: live-state guard ``v0 === "unavailable" || v0 === "unknown"`` carries 7, the smallest of ARCH2-s5's rules.
+69: RULE_TOKENS = 7
+70: #: Globals and keywords a rule's run keeps as spelled (every other name not after ``.`` is numbered).
+71: KEEP = frozenset("typeof instanceof in void new delete null undefined true false this super NaN Infinity "
+72:                  "Number Math Array Object String Boolean Date JSON isFinite isNaN parseFloat parseInt".split())
+73: #: Tokens that end a rule's run at its own depth (a block's braces and its own brackets end it too).
+74: _RULE_CUT = frozenset(";  , ? : = => += -= *= /= %= **= <<= >>= >>>= &= |= ^= &&= ||= ??= return throw case "
+75:                       "default if else for while do switch try catch finally const let var yield await".split())
+76: #: Counter C22: a function's own names are numbered and its no-op statements dropped, so renaming its names or
+77: #: interleaving ``void 1;`` hides no copy. ``vector.py`` switches it off.
+78: OWN_NAMES = True
+### tests/generality_matrix.py#5fbd8c94ab L242
+WANT Pick the value covering the most still-uncovered pairs for later axes
+WHY "Pick the value covering the most still-uncovered pairs for later axes": the code takes pvals[0] with no coverage count (tests/generality_matrix.py:243).
+240:                 if row.get(p) is None:
+241:                     pvals = domains[p]
+242:                     # Pick the value covering the most still-uncovered pairs for later axes.
+243:                     row[p] = pvals[0]
+244: 
+245:     # Ensure every axis in every row has a concrete string level.
+246:     result: list[dict[str, str]] = []
+247:     for row in rows:
+248:         concrete = {

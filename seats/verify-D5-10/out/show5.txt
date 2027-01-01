@@ -1,0 +1,317 @@
+### m3-5 tools/policy/policy_lint.mjs#8cb531b22d L6289
+TEXT \nFIXTURE VACUOUS: namedDocsBudgetSource's production default is not undefined, so the wired check reads a budget nobody recorded.
+6281:   // whole corpus makes none.
+6282:   pins += 2
+6283:   const driveND = (budget) => {
+6284:     const prev = namedDocsBudgetSource
+6285:     namedDocsBudgetSource = () => budget
+6286:     try { return namedDocsOverTree() } finally { namedDocsBudgetSource = prev }
+6287:   }
+6288:   if (namedDocsBudgetSource() !== undefined) {
+6289:     console.log(`\nFIXTURE VACUOUS: namedDocsBudgetSource's production default is not undefined, so the wired check reads a budget nobody recorded.`)
+6290:     return 1
+6291:   }
+6292:   const ndBare = driveND({ files: {} })
+6293:   if (!ndBare.length) {
+6294:     console.log(`\nFIXTURE VACUOUS: checkNamedDocs reported nothing against an empty budget, where every document the corpus names is uncapped by definition. Prose moved into a named-but-uncapped file leaves the corpus and buys headroom in every cap at once.`)
+6295:     return 1
+### m3-6 tools/policy/policy_lint.mjs#eb79daeadc L8556
+TEXT HOOKS: ${rel} wires no hooks at all. A settings file with an empty \`hooks\` key reads exactly like one that works.
+8550:         const tail = out.trim().split('\n').pop()
+8551:         rows.push({ event, script, verdict: code === 0 ? 'ok' : 'SELF-TEST FAILED', why: tail })
+8552:       }
+8553:     }
+8554:   }
+8555:   if (!rows.length) {
+8556:     console.log(`HOOKS: ${rel} wires no hooks at all. A settings file with an empty \`hooks\` key reads exactly like one that works.`)
+8557:     return 1
+8558:   }
+8559:   // Each hook stands in for a rule whose cheaper detector this corpus otherwise
+8560:   // pays CI or a release stamp for; losing one silently is losing that rule.
+8561:   const REQUIRED = [
+8562:     ['SessionStart', '.claude/hooks/session-start.sh'],
+8563:     ['PreToolUse', '.claude/hooks/pre-edit.sh'],
+8564:     ['PreToolUse', '.claude/hooks/pre-bash.sh'],
+8565:     ['Stop', '.claude/hooks/stop-selfcheck.sh'],
+8566:   ]
+### m3-8 tools/policy/friction_issues.mjs#7ac8d53d1b L307
+TEXT this if the underlying friction is dealt with; leave it open if it is not.
+305:     `the threshold in one window is not a fixed problem -- the window moves every`,
+306:     `Monday, and the friction may simply be older than it. Close`,
+307:     `this if the underlying friction is dealt with; leave it open if it is not.`,
+308:     ``,
+309:     `One comment per issue per window: the next beat over this same window finds`,
+310:     `this marker and writes nothing.`,
+### m3-16 tests/features_model.py#4aea2cd8bc L6080
+TEXT coupling flux: phi of the pump's flow across the outlet's lead, capped at the tanks' equilibrium; none against a hotter wood tank or with no pump heat (cooling, off)
+6058:         topology_layout_override="two_tank_4way", wood_tank_volume=500.0,
+6059:         tank_coupling="joined" if coupled else None, pump_inlet="joining_pipe", **over)
+6060:     m = _hm_tm.ThermalModel(p)
+6061:     s = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+6062:                             buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=30.0)
+6063:     o = m.simulate_step(s, 2.0, 0.0, dt_hours=dt, measured_heat_kw=6.0)
+6064:     c_buf, c_w = _tc_vs.buffer_capacity(p), p.wood_tank_thermal_mass
+6065:     d_e = c_buf * (o.buffer_tank_temperature - 45.0) + c_w * (o.wood_tank_temperature - 30.0)
+6066:     loss = (p.buffer_tank_heat_loss_coefficient * (45.0 - p.buffer_room_temp)
+6067:             + p.wood_tank_heat_loss_coefficient * (30.0 - p.tank_room_temp)) * dt
+6068:     return o, d_e - (6.0 * dt - m._step_emitter_kwh - loss)
+6069: 
+6070: 
+6071: _tc_sep, _tc_sep_res = _tc_step(False)
+6072: _tc_join, _tc_join_res = _tc_step(True)
+6073: R.check("(a) joined, pump on, no fire: the wood tank warms where separate tanks let it only cool",
+6074:         _tc_join.wood_tank_temperature > 30.0 > _tc_sep.wood_tank_temperature
+6075:         and _tc_join.buffer_tank_temperature < _tc_sep.buffer_tank_temperature,
+6076:         f"wood {_tc_sep.wood_tank_temperature:.4f} -> {_tc_join.wood_tank_temperature:.4f}")
+6077: R.check("(a) joined: stored energy changes by pump heat minus delivery minus losses, to 1e-6",
+6078:         abs(_tc_join_res) < 1e-6 and abs(_tc_sep_res) < 1e-6, f"{_tc_join_res!r} {_tc_sep_res!r}")
+6079: _tc_q = _tc_vs.coupling_flux_kw(6.0, 45.0, 30.0, 0.0, 0.5, (0.2, 0.6), 0.25)
+6080: R.check("coupling flux: phi of the pump's flow across the outlet's lead, capped at the tanks' equilibrium; "
+6081:         "none against a hotter wood tank or with no pump heat (cooling, off)",
+6082:         _tc_q == min(0.5 * 6.0 / _tc_vs.COUPLING_SPREAD_PRIOR_K * 15.0, 0.2 * 0.6 / 0.8 * 15.0 / 0.25)
+6083:         and _tc_vs.coupling_flux_kw(6.0, 45.0, 30.0, 0.0, 1.0, (0.2, 0.6), 1.0) == 0.2 * 0.6 / 0.8 * 15.0
+### m3-21 tests/features_model.py#c006d6ef6d L7692
+TEXT part-load derate floors delivered COP at 1.0, derates two-leg steps at space+dhw, and bounds carnot_cop
+7678: _pf_p0 = replace(_pf_p, cop_partload_derate=0.0)
+7679: _pf_m = _hm_tm.ThermalModel(_pf_p)
+7680: _pf_dhw = _hm_tm.dhw_charge_kw(_pf_m, 65.0, 5.0, -25.0)
+7681: _pf_comb_res = _NS_P6(space_cop=[3.0], dhw_cop=[2.0], power_schedule=[1.4], dhw_power_schedule=[3.0])
+7682: _pf_sp_cops = _hpr.space_heat_cops(_pf_comb_res, _pf_p, _hm_tm.partload_factor)
+7683: _pf_dw_cops = _hpr.dhw_heat_cops(_pf_comb_res, _pf_p, _hm_tm.partload_factor)
+7684: _pf_want_f = _hm_tm.partload_factor(_pf_p, 4.4)
+7685: _pf_st0 = _hm_tm.ThermalState(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=0.0, dhw_temperature=45.0)
+7686: _pf_w1 = _hm_tm.WeatherSeries(outdoor_temps=np.array([0.0]))
+7687: _pf_both = _pf_m.simulate_trajectory_with_dhw(_pf_st0, np.array([1.4]), np.array([3.0]), _pf_w1, dt_hours=0.25, dhw_draw_rates=np.array([0.0]))
+7688: _pf_dhw_want = _pf_m.simulate_dhw_step(45.0, _hm_tm.dhw_charge_kw(_pf_m, 45.0, 3.0, 0.0, level_kw=4.4), 0.0, 0.25, 0.0)
+7689: _pf_dhw_solo = _pf_m.simulate_dhw_step(45.0, _hm_tm.dhw_charge_kw(_pf_m, 45.0, 3.0, 0.0), 0.0, 0.25, 0.0)
+7690: _pf_carnot_eq = _pl_cop.carnot_cop(30.0, 30.0)
+7691: R.check(
+7692:     "part-load derate floors delivered COP at 1.0, derates two-leg steps at space+dhw, and bounds carnot_cop",
+7693:     _hm_tm.delivered_heat_kw(_pf_p, 1.05, 5.0) == 5.0
+7694:     and _hm_tm.delivered_heat_kw(_pf_p0, 1.05, 5.0) == 1.05 * 5.0
+7695:     and _pl_cop.derated_cop(0.5, 0.8) == 0.4
+### m3-23 tests/features_model.py#0ff5c7471d L11547
+TEXT ... the first interval, one after a gap and one at the same instant lend no earlier dT and are not folded; one 2.1 h after a two-hour sample is, one 2.7 h after it is not
+11521: _sf_slow = _sf_daily(120.0)
+11522: _sf_edge_m = _sf_fl.JointGainsMoments()
+11523: _sf_edge_m.hours[3] = (191.0, 0.0, 0.0, 0.0, 191.0 * 9.0, 191.0 * -2.25)
+11524: _sf_short_fit = _sf_edge_m.solve()
+11525: _sf_edge_m.hours[3] = (192.0, 0.0, 0.0, 0.0, 192.0 * 9.0, 192.0 * -2.25)
+11526: _sf_edge_v = _sf_fl.JointGainsMoments()
+11527: _sf_edge_v.hours[3] = (192.0, 0.0, 0.0, 0.0, 192.0 * 2.0, 192.0 * -0.5)
+11528: _sf_at_gate = _sf_edge_v.solve()
+11529: _sf_edge_v.hours[3][4] = 192.0 * 1.99
+11530: R.check("... 191 samples are too few and 192 are enough, 1.99 K^2 within the hours too little and 2.0 enough", _sf_short_fit is None
+11531:         and _sf_at_gate is not None and _sf_edge_v.solve() is None and _sf_edge_m.solve() is not None and abs(_sf_edge_m.solve()[0] - 0.25) < 1e-12)
+11532: _sf_one = _sf_fl.JointGainsMoments()
+11533: _sf_one.hours[3] = (300.0, 6000.0, 6000.0, 300.0 * -4.8, 300.0 * 409.0, 300.0 * -98.25)
+11534: _sf_one.hours[4] = (0.6, 12.0, 12.0, 0.6 * -4.2, 0.6 * 400.0, 0.6 * -84.0)
+11535: _sf_one.last = (_SF_T0 + _la_td(hours=2.5), 20.0)
+11536: _sf_one_p = _la_tm.ThermalParameters(two_zone_enabled=False)
+11537: _sf_one_got = _sf_fl.fold_joint_heat_loss_and_gains(_sf_one, 1.0, [0.5] * 24, _sf_one_p, _SF_T0 + _la_td(hours=3), 0.0, 20.0, 0.5)
+11538: R.check("... an hour seen less than once counts by its own gain, one never seen moves with the level: 0.2 kW in the many and more in the "
+11539:         "one lowers the many and the unseen, and lifts the one over them", _sf_one_got[1][3] < 0.5 and _sf_one_got[1][9] < 0.5
+11540:         and _sf_one_got[1][4] > _sf_one_got[1][9] + 1e-6, f"{_sf_one_got[1][3:5]} {_sf_one_got[1][9]}")
+11541: R.check("... a dT that moves only with the hour of day is no evidence, so the per-hour fold stays in charge; null control, a five-day "
+11542:         "swing of the same size is, and gives 0.25 kW/K", _sf_daily(24.0) is None and _sf_slow is not None and abs(_sf_slow[0] - 0.25) < 1e-9)
+11543: _sf_m = _sf_fl.JointGainsMoments()
+11544: _sf_seen = []
+11545: for _sf_at, _sf_dt in ((0.0, 0.5), (0.5, 0.5), (4.5, 0.5), (4.5, 0.5), (6.6, 2.0), (9.3, 2.0)):
+11546:     _sf_seen.append(_sf_m.add(int(_sf_at), _SF_T0 + _la_td(hours=_sf_at), 20.0, 0.0, _sf_dt))
+11547: R.check("... the first interval, one after a gap and one at the same instant lend no earlier dT and are not folded; one 2.1 h after a "
+11548:         "two-hour sample is, one 2.7 h after it is not", _sf_seen == [False, True, False, False, True, False] and _sf_m.hours[:, 0].sum() < 2.0, f"{_sf_seen}")
+11549: _sf_over = _sf_fl.JointGainsMoments()
+11550: _sf_over.hours[3], _sf_over.last = (300.0, 6000.0, 6000.0, 300.0 * -5.4, 300.0 * 409.0, 300.0 * -110.25), (_SF_T0 + _la_td(hours=2.5), 20.0)
+11551: _sf_over_got = _sf_fl.fold_joint_heat_loss_and_gains(_sf_over, 1.0, [0.1] * 12 + [0.0] * 12, _sf_one_p, _SF_T0 + _la_td(hours=3), 0.0, 20.0, 0.5)[1]
+### m3-24 .claude/workflows/audit-find.js#2ff7c0eb92 L607
+TEXT continue branch ${branch} from origin (this is a relaunch: the object below holds every entry that branch has; delete no file of it, and where a file you copy differs from the one there, keep the old one beside it as <name>.earlier)
+604: const collect = (b, ids, held = Object.fromEntries(ids.filter((id) => reports[id]).map((id) => [id, reports[id]])), all = ids) => {
+605:   const branch = `handoff/audit-r${round}-find-${b}`
+606:   return agent(
+607:     `You are the collector of box ${b}, audit round ${round}. In ${repo}, ${left ? `continue branch ${branch} from origin (this is a relaunch: the object below holds every entry that branch has; delete no file of it, and where a file you copy differs from the one there, keep the old one beside it as <name>.earlier)` : `create br
+608:     { label: `collect-${b}`, schema: { type: 'object', required: ['branch', 'commit'], properties: { branch: { type: 'string' }, commit: { type: 'string' } } } },
+609:   )
+610: }
+### m3-26 tests/features_model.py#2bb24d0e2a L2303
+TEXT the battery view's buffer, hot-water and wood tanks each lose to the room the model gives that tank
+2293: # the model gives it, never to a fixed 20 °C. The buffer (a combi store is the
+2294: # buffer) reads ``buffer_room_temp``. The separate hot-water tank reads its
+2295: # store's room, and the wood tank ``tank_room_temp``.
+2296: _tr_bv = {r: _tr_battery(r) for r in (None, 20.0, 8.0, _TR_PROBE20, _TR_PROBE8, ("probe", -10.0))}
+2297: _tr_bv_room = {k: {"buffer_tank": p.buffer_room_temp, "dhw_tank": p.dhw_store.ambient_c,
+2298:                    "wood_tank": p.tank_room_temp} for k, (_l, _t, p) in _tr_bv.items()}
+2299: _tr_bv_want = {k: {"buffer_tank": p.buffer_tank_heat_loss_coefficient * (50.0 - _tr_bv_room[k]["buffer_tank"]),
+2300:                    "dhw_tank": p.dhw_store.ua_kw_per_c * (55.0 - _tr_bv_room[k]["dhw_tank"]),
+2301:                    "wood_tank": p.wood_tank_heat_loss_coefficient * (70.0 - _tr_bv_room[k]["wood_tank"])}
+2302:                for k, (_l, _t, p) in _tr_bv.items()}
+2303: R.check("the battery view's buffer, hot-water and wood tanks each lose to the room the model gives that tank",
+2304:         all(_tr_bv[k][0] == _tr_bv_want[k] for k in _tr_bv)
+2305:         and [_tr_bv_room[k]["buffer_tank"] for k in (8.0, _TR_PROBE8, ("probe", -10.0))] == [8.0, 8.0, -10.0]
+2306:         and [_tr_bv_room[_TR_PROBE8][t] for t in ("dhw_tank", "wood_tank")] == [20.0, 20.0],
+### m3-30 .claude/workflows/audit-find.js#6857f4ce20 L466
+TEXT Every item not examined, by the enumerator's own name for it, or by the enumerator's groups (a file, a class, a grid plane) where the items outnumber the cap; empty exactly when examined equals universe
+464: // FINDING-SCHEMA:BEGIN -- generated by tools/audit/fold_ledger.py sync
+465: const CLASS_GUESS = /^((I1|I2|I3|I4|I5|N-approval-rebuy|N-body-lint-bounce|N-comment-style|N-confounded-learner|N-copy-style|N-dead-input|N-dispatch-overreach|N-dropped-refresh|N-duplicated-rule|N-entity-metadata|N-entry-data-placement|N-event-misattribution|N-finally-return|N-future-clamp|N-future-instant|N-gate-yield|N-host-pl
+466: const FINDING_REPORT = {"title": "Audit finder report", "type": "object", "required": ["dimension", "baseline_sha", "coverage", "unfinished", "findings", "non_findings", "harnesses", "leads"], "properties": {"dimension": {"type": "string", "pattern": "^D(1[0-7]|[0-9]|X0)$"}, "baseline_sha": {"type": "string", "minLength": 7}, "e
+467: // FINDING-SCHEMA:END
+468: // The driver's own addition: where the seat wrote its REPORT.md.
+469: const reportSchema = { ...FINDING_REPORT, required: [...FINDING_REPORT.required, 'report_path'], properties: { ...FINDING_REPORT.properties, report_path: { type: 'string' } } }
+### m4-3 tools/policy/check-wave-script.mjs#086fd3f79f L671
+TEXT // ...and the other direction for the classes the wave routes to the root-cause
+// seat. A hand-run review reads fix-review.md, not the wave's prompt, so a
+// class the prompt teaches and the contract does not is one only the wave's
+// reviewers can return (#2275 split root-cause-unanswered in the prompt alone).
+669:   t('the briefs teach at least one block class word (floor, not a count)', taughtWords.length > 0, `found ${taughtWords.length}`)
+670:   for (const [f, w] of taughtWords) t(`${f} teaches block class "${w}", and VERDICT_CLASSES carries it`, classes.includes(w), `routed to \`other\`; taught: ${classes.join(', ')}`)
+671:   // ...and the other direction for the classes the wave routes to the root-cause
+672:   // seat. A hand-run review reads fix-review.md, not the wave's prompt, so a
+673:   // class the prompt teaches and the contract does not is one only the wave's
+674:   // reviewers can return (#2275 split root-cause-unanswered in the prompt alone).
+675:   const rc = src.match(/const ROOT_CAUSE_CLASSES = \[([^\]]*)\]/)
+676:   const rootCause = [...(rc?.[1] ?? '').matchAll(/'([a-z-]+)'/g)].map((m) => m[1])
+677:   t('ROOT_CAUSE_CLASSES is read from the wave script (floor, not a count)', rootCause.length > 0, 'no ROOT_CAUSE_CLASSES list found')
+678:   const contractTeaches = (text) => new Set([...text.matchAll(/`(?:blocked <sha> )?([a-z][a-z0-9-]*)(?::[^`]*)?`/g)].map((m) => m[1]))
+679:   const contract = briefs.find(([f]) => f === 'fix-review.md')?.[1] ?? ''
+680:   for (const w of rootCause) t(`fix-review.md teaches "${w}", a class the wave routes to the root-cause seat`, contractTeaches(contract).has(w), 'taught by the wave prompt only')
+681:   t('...and a contract without the detectable example is refused (negative control)',
+682:     !contractTeaches(contract.replace(/`blocked <sha> root-cause-detectable:[^`]*`/g, '')).has('root-cause-detectable'), 'the predicate cannot fail')
+683:   // A TAUGHT WORD MUST NOT BE TAUGHT AS ANOTHER WORD'S REASON (R10-RCA-HARNESS-
+684:   // FRICTION). #1414 added `class-open` to VERDICT_CLASSES and, in the same
+### m4-7 tests/gate_lock.py#4c8703449f L1702
+TEXT The priority channel's cases, against module ``g`` -- this one, or
+    origin/main's copy loaded beside it, where the ordering arms fail because
+    the base lease ignores both the environment and a ticket's priority, and
+    the concurrency control holds either way.
+
+    Every arm states the property rather than an instance. The ordering arms
+    set ``HPO_GATE_PRIORITY`` in the process while a waiter ENTERS ``take``
+    (its priority is read once, at entry), and read the order the waiters were
+    released in. The aging arm drives ``_queue(now=...)`` with a stated clock,
+    so no arm sleeps a window. The concurrency arm counts holders inside the
+    pool, so two grants in one poll show up as a count, not an argument.
+1700: 
+1701: def _priority_cases(g) -> list[tuple[str, bool, str]]:
+1702:     """The priority channel's cases, against module ``g`` -- this one, or
+1703:     origin/main's copy loaded beside it, where the ordering arms fail because
+1704:     the base lease ignores both the environment and a ticket's priority, and
+1705:     the concurrency control holds either way.
+1706: 
+1707:     Every arm states the property rather than an instance. The ordering arms
+1708:     set ``HPO_GATE_PRIORITY`` in the process while a waiter ENTERS ``take``
+1709:     (its priority is read once, at entry), and read the order the waiters were
+1710:     released in. The aging arm drives ``_queue(now=...)`` with a stated clock,
+1711:     so no arm sleeps a window. The concurrency arm counts holders inside the
+1712:     pool, so two grants in one poll show up as a count, not an argument.
+1713:     """
+1714:     import tempfile
+1715:     import threading
+1716: 
+1717:     env_name = "HPO_GATE_PRIORITY"
+1718:     poll = g.WAIT_POLL_SECS
+1719: 
+1720:     class _Env:
+1721:         def __init__(self, value: str | None):
+1722:             self.value = value
+1723: 
+1724:         def __enter__(self):
+### m4-9 tests/golden.py#2735860027 L602
+TEXT # The DHW refill coil (v3.15.1): hot water joins the two-tank plumbing,
+# so refill water is preheated by the wood side and the electric DHW
+# demand falls exactly by what the coil pulls from that tank.
+599:             "wood_tank_temperature": 55.0,
+600:         },
+601:     ),
+602:     # The DHW refill coil (v3.15.1): hot water joins the two-tank plumbing,
+603:     # so refill water is preheated by the wood side and the electric DHW
+604:     # demand falls exactly by what the coil pulls from that tank.
+605:     "wood_coil": dict(
+606:         two_zone=True,
+607:         config_overrides={
+608:             "mixing_valve_mode": "manual",
+609:             "buffer_tank_volume": 750.0,
+610:             "buffer_max_temperature": 70.0,
+611:             "wood_tank_top_entity": "sensor.wood_top",
+612:             "wood_tank_volume": 500.0,
+613:             "dhw_wood_coil_enabled": True,
+614:         },
+615:         state_overrides={
+616:             "buffer_tank_temperature": 32.0,
+617:             "wood_tank_temperature": 55.0,
+618:         },
+### m4-11 tests/features_model.py#8aebf14788 L11127
+TEXT # The level's one figure.
+11125:         and _zk_zl.house_slab_c(_zk_params, _zk_carried) is None, f"{_zk_carried} {_zk_dropped}")
+11126: 
+11127: # The level's one figure.
+11128: _zk_uneven = _tr_tm.ThermalParameters(
+11129:     heat_loss_coefficient=0.2, zone_groups=_zk_groups(2, thermal_mass_kwh_per_k=[6.0, 2.0], ua_share=[1.0, 3.0]), zone_loss_ratios=(1.0, 1.2))
+11130: _zk_means = [_zk_fl.learned_zone_temperature(_zk_open, _zk_uneven, *ask[0], **ask[1]) for ask in (((), {}), ((), {"by_loss": True}), (((False, True),), {}))]
+11131: _zk_none = _zk_fl.learned_zone_temperature(_zk_open, _zk_uneven, (False, False))
+11132: R.check("the house's temperature is its groups' by mass for a residual and by loss for what drives it, over those that read; "
+11133:         "its loss and mass are every group's, the learned ratios included",
+### m4-21 tests/generality_matrix.py#14c1085677 L533
+TEXT #: The plants whose hot water comes from the store the heating draws on: every layout of theirs, a circuit piped straight to the store
+#: among them. Beside the covering array, whose rows hold few of them and none by name.
+530:     return ok, "" if ok else f"reference_cost={res.baseline_cost:.4f} for power worth {due:.4f}"
+531: 
+532: 
+533: #: The plants whose hot water comes from the store the heating draws on: every layout of theirs, a circuit piped straight to the store
+534: #: among them. Beside the covering array, whose rows hold few of them and none by name.
+535: COMBI_PLANTS: dict[str, dict[str, Any]] = {
+536:     "one zone": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_SINGLE_TANK_VALVE, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_OFF},
+537:     "two zones": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_SINGLE_TANK_VALVE, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON},
+538:     "two tanks": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_TWO_TANK_4WAY, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON,
+539:                   const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.matrix_wood_tank_top"},
+540:     "a slab piped to the store": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON},
+541:     "one zone, a tank kept under 52 C": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_SINGLE_TANK_VALVE, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_OFF, const.CONF_BUFFER_MAX_TEMP: 52.0},
+542:     "two zones, a pump of 50 C at most": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_SINGLE_TANK_VALVE, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON,
+543:                                           const.CONF_HEAT_PUMP_MAX_OUTLET_TEMP: 50.0},
+544:     "a slab piped to a tank kept under 52 C": {const.CONF_TOPOLOGY_LAYOUT: const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, const.CONF_TWO_ZONE_MODE: const.TWO_ZONE_MODE_ON,
+### m4-28 tools/policy/check-wave-script.mjs#65750be3b6 L637
+TEXT // DERIVE the regex from web-fix-wave.js's own source rather than rebuilding a
+// second copy by hand. A hand-rebuilt copy is exactly the shape #592 and the
+// root-cause catalogue both name: a check that supplies the value it is
+// meant to be verifying. Concretely, this file used to hardcode `(\S+)` for
+// the SHA capture groups here while production tightened to `[0-9a-f]{40}`
+// -- the two silently diverged, and the 'deadbeef' null control below stayed
+// green throughout, proving nothing about VERDICT_RE. `run()` above already
+// executes the wave script's body via `new Function`, so the literal is
+// extracted from `src` (the same string that already feeds VERDICT_CLASSES)
+// and evaluated with those classes, instead of retyped.
+634:   const cls = [...src.matchAll(/const VERDICT_CLASSES = \[([^\]]*)\]/g)]
+635:   t('VERDICT_CLASSES is defined exactly once in the wave script', cls.length === 1, `found ${cls.length}`)
+636:   const classes = [...(cls[0]?.[1] ?? '').matchAll(/'([a-z-]+)'/g)].map((m) => m[1])
+637:   // DERIVE the regex from web-fix-wave.js's own source rather than rebuilding a
+638:   // second copy by hand. A hand-rebuilt copy is exactly the shape #592 and the
+639:   // root-cause catalogue both name: a check that supplies the value it is
+640:   // meant to be verifying. Concretely, this file used to hardcode `(\S+)` for
+641:   // the SHA capture groups here while production tightened to `[0-9a-f]{40}`
+642:   // -- the two silently diverged, and the 'deadbeef' null control below stayed
+643:   // green throughout, proving nothing about VERDICT_RE. `run()` above already
+644:   // executes the wave script's body via `new Function`, so the literal is
+645:   // extracted from `src` (the same string that already feeds VERDICT_CLASSES)
+646:   // and evaluated with those classes, instead of retyped.
+647:   const reLiteral = src.match(/const VERDICT_RE = new RegExp\(\n([\s\S]*?)\n\)/)
+648:   t('VERDICT_RE\'s literal is extracted from the wave script\'s own source', !!reLiteral, 'could not locate the VERDICT_RE definition')
+649:   const re = new Function('VERDICT_CLASSES', `return new RegExp(${reLiteral[1]})`)(classes)
+650:   const briefs = briefListing().map(([f, p]) => [f, fs.readFileSync(p, 'utf8')])
+651:   t('the briefs directory is readable and non-empty', briefs.length > 0, `found ${briefs.length}`)
+652:   // A brief is hard-wrapped, so an example can span a newline; `VERDICT_RE`'s `.+`
+653:   // cannot. Extract across the wrap and collapse the whitespace, or a correct
+654:   // example fails for the width of its column -- a check refusing the thing it
+655:   // exists to accept, which is worse than one that misses.
+656:   const examples = briefs.flatMap(([f, text]) => [...text.matchAll(/`((?:blocked|merge) [^`]+)`/g)].map((m) => [f, m[1].replace(/\s+/g, ' ').trim()]))
+657:   t('the briefs carry at least three verdict examples (floor, not a count)', examples.length >= 3, `found ${examples.length}`)
+658:   // The briefs write `<sha>` as a human placeholder -- a reviewer substitutes
+659:   // the real head SHA, never types the literal angle brackets. The grammar
+660:   // check is about the CLASS and shape a brief spells out, not about `<sha>`
+661:   // being 40 hex itself, so a stand-in SHA is substituted before parsing.
+662:   const SHA_STAND_IN = 'a'.repeat(40)
+663:   for (const [f, ex] of examples) t(`${f} example parses: ${ex.slice(0, 60)}`, re.test('Fix review: ' + ex.replace(/<sha>/g, SHA_STAND_IN)), 'rejected by VERDICT_RE')
+664:   // A class word a brief TEACHES must be one the wave routes as itself. VERDICT_RE
+665:   // accepts any class word (#1239), so "parses" above passes an untaught word that
+666:   // parseVerdict then routes to `other` -- `metric-gamed` (fix-review.md step 14)
+667:   // was written into the contract before this list carried it.
+668:   const taughtWords = examples.map(([f, ex]) => [f, ex.match(/^blocked <sha> ([a-z][a-z0-9-]*):/)?.[1]]).filter(([, w]) => w)
+669:   t('the briefs teach at least one block class word (floor, not a count)', taughtWords.length > 0, `found ${taughtWords.length}`)
+670:   for (const [f, w] of taughtWords) t(`${f} teaches block class "${w}", and VERDICT_CLASSES carries it`, classes.includes(w), `routed to \`other\`; taught: ${classes.join(', ')}`)

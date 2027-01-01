@@ -1,0 +1,9 @@
+default rc=0
+RESULT default_mentions_planted=0 lines
+named rc=1
+RESULT named_mentions_planted=1 lines
+
+== dev/programme/rosters/wave-r99-groups.json ==
+  ERROR   [(file)] shape: could not be read as JSON: Unexpected token 'h', ..."oups": [ this is not"... is not valid JSON
+  -- 1 error(s), 0 warning(s)
+

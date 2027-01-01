@@ -1,0 +1,22 @@
+gp-gbase: ALL 1198 GUARD PIN CHECKS PASSED EXIT 0 after 86 s load 8.71 
+fm2-base: ALL 1199 FEATURE CHECKS (MODEL SEAM) PASSED EXIT 0 after 459 s load 4.38 
+base-features_plan: ALL 690 FEATURE CHECKS (PLAN SEAM) PASSED EXIT 0 after 1036 s load 0.89 
+m01-guard_pins: 4 of 1198 GUARD PIN CHECKS FAILED EXIT 1 after 52 s load 5.24 
+gp-ga: 2 of 1198 GUARD PIN CHECKS FAILED EXIT 1 after 86 s load 8.71 
+gp-gc: ALL 1198 GUARD PIN CHECKS PASSED EXIT 0 after 86 s load 8.86 
+gp-gb: ALL 1198 GUARD PIN CHECKS PASSED EXIT 0 after 85 s load 8.86 
+fm-gb: ALL 1199 FEATURE CHECKS (MODEL SEAM) PASSED EXIT 0 after 420 s load 3.33 
+gb-opt: ALL 116 OPTIMALITY CHECKS PASSED EXIT 0 after 177 s load 4.07 
+gb-features_dhw: ALL 217 FEATURE CHECKS (DHW SEAM) PASSED EXIT 0 after 117 s load 4.34 
+gb-features: ALL 6435 FEATURE CHECKS PASSED EXIT 0 after 1233 s load 1.79 
+gb-drift: NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes EXIT 0 
+gb-features_plan: 1 of 690 FEATURE CHECKS (PLAN SEAM) FAILED EXIT 1 after 1024 s load 1.84 
+gb-features_plan2: 1 of 690 FEATURE CHECKS (PLAN SEAM) FAILED EXIT 1 after 1029 s load 1.02 
+gm130-plan: ALL 690 FEATURE CHECKS (PLAN SEAM) PASSED EXIT 0 after 1027 s load 2.28 
+gm105-gp: ALL 1198 GUARD PIN CHECKS PASSED EXIT 0 after 36 s load 3.23 
+gm105-fm: ALL 1199 FEATURE CHECKS (MODEL SEAM) PASSED EXIT 0 after 387 s load 2.82 
+gm105-opt: ALL 116 OPTIMALITY CHECKS PASSED EXIT 0 after 155 s load 3.71 
+gm105-dhw: ALL 217 FEATURE CHECKS (DHW SEAM) PASSED EXIT 0 after 100 s load 1.93 
+gm105-features: ALL 6435 FEATURE CHECKS PASSED EXIT 0 after 1200 s load 0.87 
+gm105-drift: NO STALE FIXTURE: 57 committed fixture(s) still match what this tree computes EXIT 0 
+gm105-plan: ALL 690 FEATURE CHECKS (PLAN SEAM) PASSED EXIT 0 after 1026 s load 2.28 

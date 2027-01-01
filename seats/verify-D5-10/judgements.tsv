@@ -1,0 +1,9 @@
+# units of D5-s10-06..51 the verifier does NOT hold contradicted; every other counted unit stands. Format: uid suffix <TAB> why (own reading of the code)
+bdca9b120c	the guard it describes exists: legionella_notices.ceiling returns on `signature == raised`, called with self.ceiling_notice; only the spelling moved, the sentence's fact is true
+2252a3709e	30 windows, 15 on and 15 off, alternating: "15 alternating on/off windows" reads true as 15 pairs
+22fb5f74da	"Greedily complete any None cells": the loop fills each None cell with the first level, a greedy fill; the false sentence is its neighbour 5fbd8c94ab, counted
+a75153cac3	"printed by both --record and --stats": both do print it; two further printers make it incomplete, not false
+a0e546ce3e	mandate_validator does replace the reading for merge_train.py, the named second reader; a later third caller contradicts no word of it
+c5e6581d81	the entry names the holders of this exact pattern string; delivery_status.py's ROW_ANCHOR is a different string (anchored)
+6f012c6b35	jsonCall returns the parsed value, and JSON null parses to null while every non-answer is 'unknown': the sentence is true
+2f359523a8	coord_footprint_v1 is a resolvable name: dev/programme/rosters/wave-r9-groups.json holds it (the metric's first version, 2512); C2 asks only that git grep finds it

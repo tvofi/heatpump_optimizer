@@ -12,7 +12,7 @@ def text(u,dims):
 for m,dims in(("m3",("D6","D5")),("m4",("D5","D6"))):
     rows=[l.rstrip("\n").split("\t") for l in open(f"dev/audit/rounds/round13/D5/s10/ledger_{m}.tsv")][1:]
     t=[r for r in rows if r[5]=="true"]; s=random.Random(13).sample(t,30)
-    with open(V+f"packets/sample_{m}.md","w") as f:
+    with open(V+f"../../work/scratch/packets/sample_{m}.md","w") as f:
         for i,r in enumerate(s,1):
             d,x=text(r[0],dims); f.write(f"## {m}-{i} {r[0]}\nline {r[1]} ({x[2]}, {d})\nTEXT:\n{x[3][:2500]}\n\n")
-    print(m,len(rows),"true",len(t),"sampled",len(s),os.path.getsize(V+f"packets/sample_{m}.md"))
+    print(m,len(rows),"true",len(t),"sampled",len(s),os.path.getsize(V+f"../../work/scratch/packets/sample_{m}.md"))

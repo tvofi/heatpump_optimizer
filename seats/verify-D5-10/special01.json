@@ -1,0 +1,13 @@
+{
+ "vote": "weaken",
+ "severity": "low",
+ "value": 1,
+ "metric_definition": "R.check calls of tests/features_model.py whose text the compiler drops from the bytecode because they follow an unconditional return",
+ "method": "v01_bytecode.py compiles the script and looks for each check's text in the constants; run_fm.sh and v01_drift.sh run the scripts on single-line production mutants in clean clones, beside an unmutated clone",
+ "attacks": "The count holds: 1 of 973 checks is dropped, and moving the two lines of _ct_uncertified above the loop gives 0. Is anything lost? Mutants of the certificate `sure`: valve_store.py:243 x3 fails 4 guard pins and zone_physics.py:292 (_unvalved_flows) x3 fails 2, so both are covered elsewhere. zone_physics.py:862 x3 fails neither the revived check nor the guard pins. zone_physics.py:447 (_direct_span) x3 is caught by features_plan.py (1 of 690, twice with the same figures, the unmutated clone passes 690), though by a check on solver starts and not on the ceiling. THE GAP: custom_components/heatpump_optimizer/zone_physics.py:447, `limits.sure *` -> `limits.sure * 1.05 *`: the revived check fails in 4 of 6 cases, while guard_pins (1198), features_model (1199), features_plan (690), features_dhw (217), features (6435), optimality (116) and env_drift --all (57 scenarios) all pass; x1.3 fails the revived check alike and passes features_plan, the only other script it was run on. The other scripts of tests/run.sh were not run on a mutant. What the house does wrong today: nothing, the revived check passes 6 of 6. What could slip in is a modest error in when the supply-ceiling law is skipped on an unvalved house; a threefold one is refused already. That is low, not medium. Related: D5-s10-08 counts units db7202f3c7 and 57425c819a over the same dead block.",
+ "reproduced": "dead_checks 1, after the repair 0, revived_runs 6, revived_failures 0; load1 1.76, thread_factor 1.038 (counts)",
+ "independent_value": "1 of 973 checks dropped, 0 after the move; 1 production mutant (zone_physics.py:447, factor 1.05) that of the scripts run only the dead check sees",
+ "reachable": "the dead check is developer tooling; the line it guards (the supply ceiling of an unvalved plant in the trajectory walk) is production code outside the test stub",
+ "class": "I1",
+ "seam_rule_enumerates": "partly: dead() reads features_model.py only. My walk over every tests/*.py finds no second dead check, so nothing was missed"
+}

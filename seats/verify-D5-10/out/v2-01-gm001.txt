@@ -1,0 +1,17 @@
+RESULT dead_checks=1 calls
+  at lines [7632]
+RESULT dead_checks_after_dedent=0 calls
+Heat-curve entity number.w3_offset write failed: the entity stopped reading before the call
+Heat-curve entity number.w3_offset write failed: device timeout
+Heat-curve entity number.w3_stored write failed: device timeout
+   ok   the ceiling law is skipped only where it refuses nothing, scalar and batch to the bit (two_zone=False, rad=0.5, hot=True) 
+   ok   the ceiling law is skipped only where it refuses nothing, scalar and batch to the bit (two_zone=True, rad=0.0, hot=True) 
+   ok   the ceiling law is skipped only where it refuses nothing, scalar and batch to the bit (two_zone=True, rad=0.3, hot=True) 
+   ok   the ceiling law is skipped only where it refuses nothing, scalar and batch to the bit (two_zone=True, rad=1.0, hot=True) 
+   ok   the ceiling law is skipped only where it refuses nothing, scalar and batch to the bit (two_zone=False, rad=0.5, hot=False) 
+   ok   the ceiling law is skipped only where it refuses nothing, scalar and batch to the bit (two_zone=True, rad=0.3, hot=False) 
+RESULT revived_runs=6 checks
+RESULT revived_failures=0 checks
+RESULT thread_factor=1.036
+RESULT load1=0.80
+RESULT swapins=0
