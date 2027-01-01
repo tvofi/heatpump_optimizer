@@ -22,3 +22,4 @@
 1798830531 HB waits for done-suites3
 1798830767 HB waits for done-suites3
 1798830800 HB alive
+1798830895 CKPT pushed handoff-wip; tests red on base, green on fix; gate next snapshot 1270f72b5c62
