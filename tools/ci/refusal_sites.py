@@ -278,15 +278,9 @@ def touched(root: Path, base: str) -> dict[str, set[int]] | None:
     diff = git(root, "diff", "-U0", "--no-ext-diff", "--no-color", "-M", mb.stdout.strip(), "--", "tools") if mb.returncode == 0 else mb
     if diff.returncode:
         return None
-    out: dict[str, set[int]] = {}
-    path = ""
-    for line in diff.stdout.splitlines():
-        if line.startswith("+++ "):
-            path = line[6:] if line.startswith("+++ b/") else ""
-        m = re.match(r"@@ -\S+ \+(\d+)(?:,(\d+))? @@", line)
-        if m and path:
-            out.setdefault(path, set()).update(range(int(m[1]), int(m[1]) + int(m[2] or 1)))
-    return out
+    sys.path.insert(0, str(HERE.parent / "audit/seat"))
+    from shell_hazard import added_lines
+    return added_lines(diff.stdout)
 
 
 def check(root: Path, base: str, budget_s: float, jobs: int, clone: Callable[[Path, Path], object]) -> int:
