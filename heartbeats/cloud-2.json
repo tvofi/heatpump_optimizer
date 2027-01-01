@@ -1,15 +1,14 @@
 {
   "worker": "cloud-2",
-  "updated_at": "2027-01-01T03:38:01Z",
+  "updated_at": "2027-01-01T03:38:19Z",
   "state": "working",
   "max_slots": 3,
-  "free_slots": 0,
+  "free_slots": 1,
   "active_jobs": [
     "r13-find-D3-s1-neon-opus",
-    "r13-find-D14-s2-neon-resume3",
     "r13-find-D3-s1-neon-resume3"
   ],
-  "load_avg": 8.93,
-  "mem_free_mb": 12509,
-  "note": "claimed D14-s2 resume3 (running); D3-s1 resume3 queued behind D3-s1-opus on same return ref"
+  "load_avg": 8.72,
+  "mem_free_mb": 12757,
+  "note": "D3-s1 resume3 claimed, queued behind D3-s1-opus (same return ref); D14-s2 resume3 taken by cloud-1"
 }
