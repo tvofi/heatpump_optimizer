@@ -10,3 +10,10 @@
 [149/960] grid flat/winter_cold/single-zone/dhw/manual-valve-buffer/48h gap=0.0501 (0.03%) best=polish_bb_1.25x t=119.1924s
 [150/960] grid flat/winter_cold/single-zone/dhw/manual-valve-buffer/6h gap=0.0070 (0.01%) best=polish_all_off t=8.1905s
 [152/960] grid flat/winter_cold/single-zone/dhw/valve-storage/48h gap=0.0501 (0.03%) best=polish_bb_1.25x t=121.8916s
+[155/960] grid flat/winter_cold/single-zone/dhw/wood/48h gap=0.0501 (0.03%) best=polish_bb_1.25x t=132.7183s
+[158/960] grid flat/winter_cold/single-zone/no-dhw/flow-setpoint-behind-valve/48h gap=0.0655 (0.04%) best=polish_bb_1.25x t=128.4996s
+[161/960] grid flat/winter_cold/single-zone/no-dhw/manual-valve-buffer/48h gap=0.0655 (0.04%) best=polish_bb_1.25x t=139.6484s
+[164/960] grid flat/winter_cold/single-zone/no-dhw/valve-storage/48h gap=0.0655 (0.04%) best=polish_bb_1.25x t=128.3571s
+[167/960] grid flat/winter_cold/single-zone/no-dhw/wood/48h gap=0.0655 (0.04%) best=polish_bb_1.25x t=138.5299s
+/home/antigravity/.local/state/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/mp-rvl24nko', '/mp-_d1ptr23', '/mp-qr12oi4c', '/mp-lfuggdqo', '/mp-scmqfdn6'}
+  warnings.warn(
