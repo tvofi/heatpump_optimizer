@@ -16,7 +16,7 @@ Carry: #5066
 5. Reviewer's mutants: 36, each run without reused bytecode; 35 killed, F1 survives. They include all 18 sites the mutation table lists, and wrong values (setting off by 0.3, limit printed as the setting, wrong source, first zone for any zone, either solve path without the record). Each new check fails for at least two of them, except the one on the lift's share and the one on `stacked_raises`, seen failing for one each.
    `mutation_table.py --scope changed --max 0`: refused at b524c0a3 (18 unpinned, as the brief expects), passes at 788116a2. `structure.py` passes at both. No golden or claim file is touched; `card_drift.mjs` is green. VERSION, manifest version and release notes are untouched.
    Run on their own at b524c0a3, green: guard_pins, features_plan (692 checks), features_surface (1474), card.
-   Scoped gate: still running when this was published; 12 scripts green so far, none red. It is completed in a later commit of this ref.
+   Scoped gate: `GATE_SCOPE=auto` at b524c0a3, mode SCOPED: 42 scripts green, 1 red. The red is `tests/typing_ruler.py`: 29 errors in config_flow, services, assistant_flow and repairs, none of them in this diff. The merge base gives the same 29 in the same box, so the change adds none; whether CI shows them was not checked.
 6. merge-tree: clean with main (6a1af216), buffer-rate 9ab07730, emitter-jump c858fbcd and setpoint-climb 81a00e33. Conflict with late-quarter 20957512, in `tests/features_plan.py` only: both append a section at the end. Merge late-quarter first, since this branch needs a commit anyway, and keep both sections.
 7. `BODY.md` names 788116a2, closes with `Closes #5066`, and holds only the figures of the issue. The body lint was not run here, and the red history was not read.
 
