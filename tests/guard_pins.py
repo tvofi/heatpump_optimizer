@@ -2570,7 +2570,7 @@ def _crp_fuse(answer, prior=None, echo=True, amps=25):
         hass=FakeHass({}), _config=cfg, effective_config=cfg, _ledger_store=None,
         _fuse=co.FuseWatch(dict(prior or {})),
         _pump_signals=SimpleNamespace(space_blocked=False, dhw_blocked=False, mode=None),
-        _baseline_house_load=lambda n: np.full(n, 0.5), async_simulate=simulate)
+        _baseline_house_load=lambda n: np.full(n, 0.5), _simulate_against=simulate)
     me._fuse_kw = lambda: cls._fuse_kw(me)
 
     async def nothing_stored(_store):

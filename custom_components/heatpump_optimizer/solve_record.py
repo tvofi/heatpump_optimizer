@@ -8,18 +8,20 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from . import draw_range, duty_switch, quiet_windows, rooms
+from . import draw_range, quiet_windows, rooms
 from .const import MOLD_SURFACE_RH_LIMIT
 from .entry_config import EntryConfig
 from .inputs import StateLookupHass, entry_reader
-from .optimizer import OptimizationConfig, SolveInputs, SolveLimits
 from .payload import REASON_IDLE_FUSE
 from .tariff import CapacityTariff
-from .thermal_model import ThermalParameters, ThermalState, levels_clamped, mold_safe_room_floor, probe_install
+from .thermal_model import ThermalParameters, levels_clamped, mold_safe_room_floor, probe_install
+
+if TYPE_CHECKING:
+    from .optimizer import OptimizationConfig, SolveInputs
 
 
 @dataclass(frozen=True)
@@ -27,7 +29,7 @@ class SolveReadings:
     """What bounds a solve, read once on the loop, before any ask is applied to it.
 
     The live solve and every what-if build their limits and their free heat
-    from one of these (:func:`inputs_for`), so a reading that bounds the plan
+    from one of these (:func:`limits_for`), so a reading that bounds the plan
     bounds the ask it is differenced against. A background ask takes the
     readings of the record it follows; the card's are read when it asks.
     """
@@ -159,8 +161,8 @@ def mold_floors_for(outdoor: np.ndarray, rh: float | None, room: float | None, f
 def limits_for(
     r: SolveReadings, config: OptimizationConfig, params: ThermalParameters, start: datetime, n_steps: int,
     overrides: Mapping[str, Any],
-) -> SolveLimits:
-    """The limits of one solve, the live plan's with no ``overrides`` and a what-if's with its own.
+) -> dict[str, Any]:
+    """One solve's limits as the fields of its ``SolveLimits``, the live plan's with no ``overrides`` and a what-if's with its own.
 
     An ask tightens or moves a limit that ``r`` already holds and never drops
     one, so an ask that changes nothing is bounded as the plan is.
@@ -175,7 +177,7 @@ def limits_for(
         optimizer_active=r.optimizer_active, cap_reasons=reasons,
         reader=entry_reader(StateLookupHass(r.quiet_states.get), EntryConfig.from_mapping(r.config_raw), now=lambda: r.taken_at),
     )
-    return SolveLimits(
+    return dict(
         space_pins=r.space_pins, dhw_pins=r.dhw_pins,
         power_caps_extra=quiet.caps, power_caps_reasons=quiet.cap_reasons,
         # T5 (#16 #54): the comfort floor's gated adjustments; None is byte-inert.
@@ -185,22 +187,4 @@ def limits_for(
         space_blocked=r.space_blocked, dhw_blocked=r.dhw_blocked,
         off_steps=quiet.off_steps, quiet_actions=quiet.actions,
         away_floor_drop_c=r.away_floor_drop_c,
-    )
-
-
-def inputs_for(
-    r: SolveReadings, horizon: Any, config: OptimizationConfig, params: ThermalParameters, state: ThermalState,
-    start: datetime, overrides: Mapping[str, Any], wood_kw: Any = None, held_start: bool = False,
-) -> SolveInputs:
-    """One solve's inputs from its readings; ``wood_kw`` is the firewood an ask burns on top of the heat already forecast."""
-    free = r.external_heat_kw
-    if wood_kw is not None:
-        free = np.asarray(wood_kw, dtype=float) + (0.0 if free is None else free)
-    return SolveInputs(
-        **duty_switch.solved_fields(r, state),
-        start_time=start,
-        held_start=held_start,
-        approach=draw_range.solve_approach(r.draw, params, start.timestamp()),
-        forecast=horizon.series(free, r.fuel_sek_per_kwh, r.source, r.room_heat_kw),
-        limits=limits_for(r, config, params, start, len(horizon.prices), overrides),
     )

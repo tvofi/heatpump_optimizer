@@ -19990,7 +19990,7 @@ def _advisor_coord(payload_extra=None, **cfg):
             **(payload_extra or {}),
         }
 
-    c.async_simulate = _fake_simulate
+    c._simulate_against = _fake_simulate
     return c
 
 _adv_calls.clear()
@@ -23720,7 +23720,7 @@ R.check(
 )
 R.check(
     "the envelope composes through caps_extra, never a second channel",
-    all(s in inspect.getsource(_Coord._solve_record) for s in ("quiet_windows.tighten_caps(", "self._capacity_caps(", "REASON_IDLE_CAPACITY", "quiet_windows.compose_with_silent(", "power_caps_extra=quiet.caps", "power_caps_reasons=quiet.cap_reasons"))
+    all(s in inspect.getsource(inspect.getmodule(_Coord)._solve_readings) + inspect.getsource(inspect.getmodule(_Coord).solve_record.limits_for) for s in ("quiet_windows.tighten_caps(", "coord._capacity_caps(", "REASON_IDLE_CAPACITY", "quiet_windows.compose_with_silent(", "power_caps_extra=quiet.caps", "power_caps_reasons=quiet.cap_reasons"))
     and "np.minimum(caps, other)" in inspect.getsource(__import__("heatpump_optimizer.quiet_windows", fromlist=["tighten_caps"]).tighten_caps),
 )
 
@@ -26745,7 +26745,7 @@ async def _fake_sim(overrides, limited=True, base=None, steady=False):
     }
 
 
-_ctile.async_simulate = _fake_sim
+_ctile._simulate_against = _fake_sim
 _next_main_solve(_ctile)
 _asyncio.run(_ctile._maybe_refresh_price_tile(_solve_record_now(_ctile)))
 R.check(
@@ -26753,7 +26753,7 @@ R.check(
     not price_tiles.book(_ctile),
 )
 _ctile2 = _t2_coord(price_tiles_enabled=True)
-_ctile2.async_simulate = _fake_sim
+_ctile2._simulate_against = _fake_sim
 _next_main_solve(_ctile2)
 _asyncio.run(_ctile2._maybe_refresh_price_tile(_solve_record_now(_ctile2)))
 R.check(
@@ -26777,7 +26777,7 @@ async def _fake_sim_route(overrides, limited=True, base=None, steady=False):
     return {"rate_limited": False}
 
 
-_ctile2.async_simulate = _fake_sim_route
+_ctile2._simulate_against = _fake_sim_route
 _next_main_solve(_ctile2)
 _asyncio.run(_ctile2._maybe_refresh_price_tile(_solve_record_now(_ctile2)))
 R.check(
@@ -26976,7 +26976,7 @@ async def _fake_sim_poison(overrides, limited=True, _c=_ctile3, base=None, stead
     }
 
 
-_ctile3.async_simulate = _fake_sim_poison
+_ctile3._simulate_against = _fake_sim_poison
 _next_main_solve(_ctile3)
 _asyncio.run(_ctile3._maybe_refresh_price_tile(_solve_record_now(_ctile3)))
 R.check(
@@ -27008,7 +27008,7 @@ async def _fake_sim_err(overrides, limited=True, base=None, steady=False):
     return {"error": "boom", "rate_limited": False}
 
 
-_ctile4.async_simulate = _fake_sim_err
+_ctile4._simulate_against = _fake_sim_err
 _next_main_solve(_ctile4)
 _asyncio.run(_ctile4._maybe_refresh_price_tile(_solve_record_now(_ctile4)))
 R.check(
@@ -32812,19 +32812,19 @@ async def _st_failures():
         out["fuse_failed"] = dict(coord._fuse_advisor)
     # And healthy: the fuse advisor's money is the answer's steady key.
     answers = []
-    real = coord.async_simulate
+    real = coord._simulate_against
 
     async def _spy(overrides, **kwargs):
         answers.append((kwargs, await real(overrides, **kwargs)))
         return answers[-1][1]
 
-    coord.async_simulate = _spy
+    coord._simulate_against = _spy
     try:
         coord._fuse_advisor_due = _st_dt.now() - timedelta(days=1)
         _next_main_solve(coord)
         await coord._maybe_run_fuse_advisor(record)
     finally:
-        del coord.async_simulate
+        del coord._simulate_against
     out["fuse_ok"] = (dict(coord._fuse_advisor), answers)
     return out
 
@@ -32860,7 +32860,7 @@ R.check(
     "the fuse advisor asks for the steady figure on the background path and "
     "publishes it as its money",
     len(_st_fuse_answers) == 1
-    and _st_fuse_answers[0][0].get("steady") is True and _st_fuse_answers[0][0].get("limited") is False
+    and _st_fuse_answers[0][0].get("steady") is True
     and isinstance(_st_fuse_answers[0][1].get(_ST_KEY), float)
     and _st_fuse.get("cost_delta_sek_month") == _st_fuse_answers[0][1][_ST_KEY],
     repr((_st_fuse, [(k, a.get(_ST_KEY), a.get("monthly_settled_cost_delta")) for k, a in _st_fuse_answers])),
@@ -32908,6 +32908,7 @@ async def _st_tiles():
         for label, age in (("same_instant", timedelta(0)), ("inside", clock - timedelta(seconds=1)),
                            ("at", clock)):
             _st_dt.freeze(start + age)
+            record = _solve_record_now(coord)
             before, stamp = seams.counts(), price_tiles.book(coord)["power_cap_75"]["computed_at"]
             for _ in names:
                 _next_main_solve(coord)
@@ -33217,7 +33218,7 @@ R.check(
 async def _st_user_band():
     """The floor an empty user what-if solves under in economy, at home and in the plan's own record."""
     floors, real = [], _st_cmod.whatif.scratch_copies
-    with mock.patch.object(_st_cmod.whatif, "scratch_copies", lambda *a: (got := real(*a), floors.append(got[0].min_temp))[0]):
+    with _r9f13_mock.patch.object(_st_cmod.whatif, "scratch_copies", lambda *a: (got := real(*a), floors.append(got[0].min_temp))[0]):
         for mode in (_st_cmod.MODE_ECONOMY, None):
             coord = await _st_coord()
             coord._mode = mode or coord._mode
@@ -40888,8 +40889,8 @@ async def _pt_degree_at_seam(room):
     out = {}
     for name, overrides in price_tiles.specs(record.config, record.params.max_electrical_power):
         # As the tile rotation asks: the steady figure for the cap alone.
-        answer = await coord.async_simulate(
-            dict(overrides), limited=False, base=record, steady="power_cap_kw" in overrides)
+        answer = await coord._simulate_against(
+            dict(overrides), base=record, steady="power_cap_kw" in overrides)
         out[name] = (price_tiles.monthly_figure(overrides, answer), answer.get("monthly_cost_delta"))
     return out
 
@@ -46424,14 +46425,14 @@ from heatpump_optimizer.diagnosis import diagnose_record as _g3_diagnose
 from heatpump_optimizer.optimizer import optimize_in_process as _g3_opt_job
 
 _g3_run = inspect.getsource(Coord._pipeline.func)
-_g3_sim = inspect.getsource(Coord.async_simulate) + inspect.getsource(Coord._whatif_solve)
+_g3_sim = inspect.getsource(Coord._price_ask) + inspect.getsource(Coord._whatif_solve)
 _g3_diag = inspect.getsource(Coord.async_diagnose_interval)
 R.check(
     "async_run_optimization submits a picklable job, not a lambda",
     "_await_optimize(self.hass, optimizer, inputs)" in _g3_run,
 )
 R.check(
-    "async_simulate submits a picklable job, not a lambda",
+    "a what-if submits a picklable job, not a lambda",
     "_await_optimize" in _g3_sim
     and not any(isinstance(p, _r9f41_ast.Lambda) for c in _r9f41_ast.walk(_r9f41_ast.parse("if 1:\n" + _g3_sim)) if isinstance(c, _r9f41_ast.Call) and _r9f41_ast.unparse(c.func).startswith("_await_") for a in c.args for p in _r9f41_ast.walk(a)),
 )
@@ -55026,7 +55027,7 @@ def _t3_tile(answer, **config):
             raise answer
         return answer
 
-    c.async_simulate = simulate
+    c._simulate_against = simulate
     return _t3_drive(c, "_maybe_refresh_price_tile", _solve_record_now(c))
 
 
@@ -86857,7 +86858,7 @@ async def _ls_tile_cancel():
             raise _ls_aio.CancelledError
         return {"monthly_held_cost_delta": -1.0, "min_room_temperature": 20.0}
 
-    coord.async_simulate = _sim
+    coord._simulate_against = _sim
     try:
         _next_main_solve(coord)
         await coord._maybe_refresh_price_tile(record)
@@ -99684,7 +99685,7 @@ import inspect as _hsr_inspect  # noqa: E402
 R.check(
     "the what-if solve takes the reading and the charge flag the live plan was "
     "solved with, not fresh ones: the two start counts the card compares share r[-1]",
-    "**duty_switch.solved_fields(r, state)" in _hsr_inspect.getsource(_hsr_inspect.getmodule(Coord).solve_record.inputs_for) and "duty_switch.record_for(coord)" in _hsr_inspect.getsource(_hsr_inspect.getmodule(Coord)._solve_readings)
+    "**duty_switch.solved_fields(r, state)" in _hsr_inspect.getsource(_hsr_inspect.getmodule(Coord)._solve_inputs) and "duty_switch.record_for(coord)" in _hsr_inspect.getsource(_hsr_inspect.getmodule(Coord)._solve_readings)
     and "**duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, "
     "pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled))"
     in _hsr_inspect.getsource(Coord._solve_record),

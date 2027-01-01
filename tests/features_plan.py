@@ -9910,7 +9910,7 @@ async def _osb_jobs(extra, state, asks, based=(False, True)):
         record = coord._solve_record(_r12sc_cm.plan_step_start(_OSB_T0), coord._forecast_arrays(_OSB_T0))
         for base in based:
             for ask in asks(record):
-                await coord.async_simulate(ask, limited=False, base=record if base else None)
+                await (coord._simulate_against(ask, base=record) if base else coord.async_simulate(ask, limited=False))
     return coord, record, jobs
 
 
@@ -10241,7 +10241,7 @@ class _MtOwner:
     def __init__(self, asked):
         self._ctx, self.asked = _MtNs(_config=_MtNs(price_tiles_enabled=True)), asked
 
-    async def async_simulate(self, overrides, *, limited, base, steady):
+    async def _simulate_against(self, overrides, *, base, steady):
         self.asked.append((overrides, base))
         return {}
 
@@ -12992,7 +12992,7 @@ try:
         await _sm_plan(_sm_fast)
         record = _sm_fast.gate.extras[1][0].args[0]
         _name, _caps = _sm_tiles.specs(record.config, record.params.max_electrical_power)[2]
-        _sm_whole.update(await _sm_fast.co.async_simulate(dict(_caps), limited=False, base=record, steady=True))
+        _sm_whole.update(await _sm_fast.co._simulate_against(dict(_caps), base=record, steady=True))
 
     _asyncio.run(_sm_ask_whole())
 
@@ -13133,8 +13133,8 @@ try:
         """Four intervals of one house with a 25 A main fuse, and the caps its advisor asked for."""
         house, asked = _SmHouse(name, 540.0, 660.0, {"main_fuse_amperes": 25, **extra}), []
         load = float(house.co._baseline_house_load(1)[0])
-        ask = house.co.async_simulate
-        house.co.async_simulate = lambda overrides, **how: (asked.append(dict(overrides)), ask(overrides, **how))[1]
+        ask = house.co._simulate_against
+        house.co._simulate_against = lambda overrides, **how: (asked.append(dict(overrides)), ask(overrides, **how))[1]
         with mock.patch.object(_sm_whatif, "can_bind", _sm_whatif.can_bind if rule else lambda o, _top: dict(o)):
             ran = house.run(4)
         cap = house.co.effective_config.fuse_kw_at(20) - load
@@ -13232,7 +13232,7 @@ async def _ur_ask(name, extra, rule=True, *, amps=25, away=False, mode=None, top
     cap = co.effective_config.fuse_kw_at({25: 20, 20: 16}[amps]) - float(co._baseline_house_load(1)[0])
     if top is not None:
         record.params.max_electrical_power = top(cap)
-    real = co.async_simulate
+    real = co._simulate_against
 
     async def ask(overrides, **how):
         asked.append(dict(overrides))
@@ -13248,7 +13248,7 @@ async def _ur_ask(name, extra, rule=True, *, amps=25, away=False, mode=None, top
             return _sm_solve(*args)
         return fn(*args)
 
-    co.async_simulate = ask
+    co._simulate_against = ask
     off = contextlib.nullcontext() if rule else mock.patch.object(_sm_whatif, "can_bind", lambda o, _top: dict(o))
     with off, mock.patch.object(_np_cm, "_await_optimize", solve), mock.patch.object(_np_cm, "_await_off_loop", off_loop), \
             mock.patch.object(_np_cm, "_publish_uncycled", mock.AsyncMock()):
@@ -13396,7 +13396,7 @@ async def _sm_failing(advice, start, age, answer, days=5):
         asked.append(_sa_dt.now())
         return {**answer, **({} if "error" in answer else {"overrides": overrides})}
 
-    co.async_simulate = ask
+    co._simulate_against = ask
     for k in range(days * 96):
         _sa_dt.freeze(start + timedelta(minutes=15 * k))
         async with _np_gate.what_if_time(gate, 15.0):

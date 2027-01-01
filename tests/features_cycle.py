@@ -1488,7 +1488,7 @@ def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admi
         loads.append(1)
         return None if stored is None else (dict(stored[0]), _R9F13_NOW + timedelta(days=7 - stored[1]))
 
-    c.async_simulate = simulate
+    c._simulate_against = simulate
     if verdict is not None:
         c._fuse_advisor, c._fuse_advisor_due = dict(verdict), _R9F13_NOW + timedelta(days=7 - age)
     if blocked:
@@ -1723,7 +1723,7 @@ R.check(
     "the pipeline and the record name the solver's types for the type checker only: a run-time import would load the solver",
     _sp_reached == {"solve_pipeline": {"issued_forecasts", "solve_gate", "solve_lead", "payload", "plan_step"},
                     "solve_lead": {"dhw_charges", "plan_step", "thermal_model"},
-                    "solve_record": {"draw_range", "entry_config", "tariff", "thermal_model"}}
+                    "solve_record": {"const", "draw_range", "entry_config", "inputs", "payload", "quiet_windows", "rooms", "tariff", "thermal_model"}}
     and _sp_run_time_imports("if False:\n    from .optimizer import X\n") == {"optimizer"},
     repr(_sp_reached),
 )
