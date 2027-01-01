@@ -4048,7 +4048,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         hybrid_source.observe(self, reading=reading)
         readings = _solve_readings(self, horizon, params, pins, source, config.target_temp)
         return solve_record.SolveRecord(
-            config, params, solve_record.inputs_for(readings, horizon, config, params, state, solve_now, {}), band, readings, horizon)
+            config, params, _solve_inputs(readings, horizon, config, params, state, solve_now, {}), band, readings, horizon)
 
     def _forecast_meta(self) -> tuple[float | None, bool, str] | None:
         return None if issued_forecasts.listener_for(self) is None else (self.weather_stale_hours(), not bool(self._weather_forecast), PRICE_SOURCE_ENTITY if entity_priced(getattr(self, "_ctx", self)._config) else PRICE_SOURCE_TIBBER)
@@ -7990,18 +7990,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # solve's anchor and its arrays must not straddle a quarter
             # boundary, or its predicted_cost stops being comparable to the
             # plan it is differenced against below.
-            horizon = self._forecast_arrays(now) if base is None else base.horizon
+            horizon = part.pin("horizon", lambda: self._forecast_arrays(now) if base is None else base.horizon)
             if not horizon.has_min_prices():
                 return {"error": "no_prices", "rate_limited": False}
 
-            # One set of readings for slot stamps, live inputs, and the shadow solve (#463, #4479):
-            # a background ask's are its record's own.
             if base is None:
                 config, params, state = self._solve_hubs(len(horizon.prices))
-                solve_at, snap = plan_step_start(now), _capture_whatif(self, horizon, params)
+                solve_at = plan_step_start(now)
             else:
                 config, params, state = base.config, base.params, base.inputs.state
-                solve_at, snap = base.inputs.start_time, base.readings
+                solve_at = base.inputs.start_time
+            # One set of readings for slot stamps, live inputs, and the shadow solve (#463, #4479):
+            # a background ask's are its record's own.
+            snap = part.pin("snapshot", lambda: _capture_whatif(self, horizon, params) if base is None else base.readings)
 
             def _scratch(asked: Mapping[str, Any], held_start: bool = False) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
                 return self._whatif_solve(asked, config, params, state, horizon, solve_at, held_start, snap)
@@ -8073,8 +8074,24 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         wood_err, wood_kw, wood_sek = simulate_wood_slots(dict(overrides), snap.config_raw, len(horizon.prices), snap.dt_hours, solve_at)
         if wood_err:
             raise whatif.Refused(wood_err)
-        return HeatPumpOptimizer(ThermalModel(scratch_params), scratch_config), solve_record.inputs_for(
+        return HeatPumpOptimizer(ThermalModel(scratch_params), scratch_config), _solve_inputs(
             snap, horizon, scratch_config, scratch_params, state, solve_at, overrides, wood_kw, held_start), wood_sek
+
+
+def _solve_inputs(
+    r: solve_record.SolveReadings, horizon: Any, config: OptimizationConfig, params: ThermalParameters, state: ThermalState,
+    start: datetime, overrides: Mapping[str, Any], wood_kw: Any = None, held_start: bool = False,
+) -> SolveInputs:
+    """One solve's inputs from its readings; ``wood_kw`` is the firewood an ask burns on top of the heat already forecast."""
+    free = r.external_heat_kw
+    if wood_kw is not None:
+        free = np.asarray(wood_kw, dtype=float) + (0.0 if free is None else free)
+    return SolveInputs(
+        **duty_switch.solved_fields(r, state), start_time=start, held_start=held_start,
+        approach=draw_range.solve_approach(r.draw, params, start.timestamp()),
+        forecast=horizon.series(free, r.fuel_sek_per_kwh, r.source, r.room_heat_kw),
+        limits=SolveLimits(**solve_record.limits_for(r, config, params, start, len(horizon.prices), overrides)),
+    )
 
 
 def _solve_readings(
@@ -8082,33 +8099,38 @@ def _solve_readings(
     pins: tuple[np.ndarray | None, np.ndarray | None], source: dict[str, Any] | None, moved_from_c: float,
 ) -> solve_record.SolveReadings:
     """The one reading of everything that bounds a solve, for the live plan and the card's what-if alike."""
-    ctx, rec, signals, n = _ctx_of(coord), duty_switch.record_for(coord), coord._pump_signals, len(horizon.prices)
-    cfg, dt_hours, raw = ctx._config, ctx._opt_config.dt_hours, dict(ctx._config)
+    ctx = _ctx_of(coord)
+    cfg, raw, opt_config = ctx._config, dict(ctx._config), ctx._opt_config
+    rec = duty_switch.record_for(coord)
+    signals = coord._pump_signals
+    n = len(horizon.prices)
     caps, cap_reasons = quiet_windows.tighten_caps(  # the fuse guard (#3), then the learned capacity (#17)
         solve_record.fuse_caps(cfg, coord._baseline_house_load(n)), None,
         coord._capacity_caps(
             horizon.outdoor_temps, horizon.humidity, ThermalModel(params),
-            params.min_electrical_power if ctx._opt_config.clamp_planned_levels else None),
+            params.min_electrical_power if opt_config.clamp_planned_levels else None),
         REASON_IDLE_CAPACITY)
     return solve_record.SolveReadings(
-        config_raw=raw, dt_hours=dt_hours, horizon_hours=ctx._opt_config.horizon_hours,
+        config_raw=raw, dt_hours=opt_config.dt_hours, horizon_hours=opt_config.horizon_hours,
         optimizer_active=coord._mode != MODE_OFF, quiet_states=quiet_windows.state_snapshot(raw, ctx.hass.states.get),
         space_pins=pins[0], dhw_pins=pins[1], caps=caps, cap_reasons=cap_reasons,
         external_heat_kw=coord._external_heat_forecast(n),
-        room_heat_kw=room_source.forecast(room_source.states_for(coord), cfg, params, n, dt_hours, cooling=bool(signals.mode.cooling)),
+        room_heat_kw=room_source.forecast(room_source.states_for(coord), cfg, params, n, opt_config.dt_hours, cooling=bool(signals.mode.cooling)),
         fuel_sek_per_kwh={WOOD_SOURCE: wood_fuel_sek_per_kwh(cfg)}, source=source,
         solved_charge=rec.solved_charge, solved_running=rec.solved_running,
         draw=copy.deepcopy(coord._accuracy.draw), lift=rooms.lift_of(coord), margins=coord._confidence_margins(n),
         mold_floors=coord._mold_floor_series(horizon.outdoor_temps, np.inf),
         space_blocked=signals.space_blocked, dhw_blocked=signals.dhw_blocked,
-        away_floor_drop_c=away_mode.floor_drop_c(ctx._opt_config, coord._away_state),
+        away_floor_drop_c=away_mode.floor_drop_c(opt_config, coord._away_state),
         configured_c=cfg.target_temperature, moved_from_c=moved_from_c, taken_at=dt_util.utcnow(),
     )
 
 
 def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, params: ThermalParameters) -> solve_record.SolveReadings:
     """The card's readings, at the instant it asks; nothing is written, an expired manual plan included."""
-    ctx, n, at, override = _ctx_of(coord), len(horizon.prices), plan_step_start(dt_util.now()), coord._manual_override
+    ctx = _ctx_of(coord)
+    override = coord._manual_override
+    n, at = len(horizon.prices), plan_step_start(dt_util.now())
     source = hybrid_source.forecast(
         ctx._config, hybrid_source.flags_of(coord), _live_reader(coord), n, cooling=bool(coord._pump_signals.mode.cooling))[0]
     pins = (None, None) if override is None or override.is_expired(at) else coord._manual_pins(at, n)
