@@ -51,7 +51,7 @@ import logging
 import math
 from collections import deque
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
@@ -101,6 +101,8 @@ class HeatCurveState(Standing):
     #: Set when either kind's due write did not go out: the restore's arm refused it, the entity
     #: is away or stopped reading, or the call raised. :func:`publish` clears it.
     send_failed: bool = False
+    #: The last displace is still to be sent: the next tick's (:func:`owed_after`).
+    owed: bool = False
     #: When the modelled lag was last advanced (:func:`lag_hours`).
     lag_at: datetime | None = None
 
@@ -285,6 +287,14 @@ async def publish_ecl110_topics(
     return sent
 
 
+async def owed_after(entry: HeatPumpOptimizerConfigEntry, publishing: Awaitable[Any]) -> bool:
+    """Await ``publishing``, which may or may not reach :func:`publish`; whether its displace is still to be sent."""
+    held = state_for(entry)
+    held.owed = False
+    await publishing
+    return held.owed
+
+
 async def publish(
     hass: Any,
     entry: HeatPumpOptimizerConfigEntry,
@@ -309,6 +319,16 @@ async def publish(
     sends it again. Where the topics took theirs and only the entity did not,
     ``HELD``: a retry each minute would publish to the topics each minute.
     """
+    sent = await _fan_out(hass, entry, config, displace_int, legacy_payload, mode_off, released, still)
+    state_for(entry).owed = sent is Sent.OWED
+    return sent
+
+
+async def _fan_out(
+    hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, displace_int: int, legacy_payload: Ecl110Payload,
+    mode_off: bool, released: bool, still: Callable[[], bool],
+) -> Sent:
+    """:func:`publish`, its answer not yet recorded."""
     if not commanded(config) or (
         mode_off and not config.ecl110_displace_set_topic and not config.ecl110_command_topic
     ):
@@ -329,14 +349,23 @@ async def publish(
             legacy_payload,
             still,
         )
-    if config.heat_curve_displace_entity and not mode_off:
-        persistent = config.heat_curve_target_kind == HEAT_CURVE_KIND_PERSISTENT
-        await (write_persistent if persistent else write_displace)(hass, entry, config, displace_int, still)
-        held = state_for(entry)
-        failed, held.send_failed = held.send_failed, False
-        if failed:
-            return Sent.HELD if topics and landed else Sent.OWED
-    return Sent.LANDED if landed else Sent.OWED
+    failed = not mode_off and await _entity_failed(hass, entry, config, displace_int, still)
+    if failed and topics and landed:
+        return Sent.HELD
+    return Sent.LANDED if landed and not failed else Sent.OWED
+
+
+async def _entity_failed(
+    hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, displace_int: int, still: Callable[[], bool],
+) -> bool:
+    """The entity arm of its kind; whether a due write did not go out. Without an entity, False."""
+    if not config.heat_curve_displace_entity:
+        return False
+    persistent = config.heat_curve_target_kind == HEAT_CURVE_KIND_PERSISTENT
+    await (write_persistent if persistent else write_displace)(hass, entry, config, displace_int, still)
+    held = state_for(entry)
+    failed, held.send_failed = held.send_failed, False
+    return failed
 
 
 def range_excludes_zero(reading: NumberReading) -> bool:

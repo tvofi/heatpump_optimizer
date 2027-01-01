@@ -983,15 +983,15 @@ def _loop_due(held: ArbiterState, rec: FeedbackRun, out: float | None, base: flo
     rec.due, rec.base_c = None if out is None or (recorded is not None and recorded[0] == out) else out, base
 
 
-def _loop_landed(held: ArbiterState, rec: FeedbackRun, value: float) -> None:
-    """The loop target ``value`` landed: remember it and what it replaces.
+def _note_sent(held: ArbiterState, rec: FeedbackRun, out: float, base: float | None) -> None:
+    """The loop target ``out`` landed: remember it and what it replaces.
 
     That is the run's ``prev_c``, the bracket :func:`_cut_of` reads, and, until a restore ends it, ``held.dropped``:
     the arbiter's last write, which :func:`_arm_space` reads after the run ended.
     """
     if (recorded := held.written.get("space_setpoint")) is not None:
         rec.prev_c = held.dropped["space_setpoint"] = recorded[0]
-    rec.sent_c, rec.due = value if value != rec.base_c else None, None
+    rec.sent_c, rec.due = out if out != base else None, None
 
 
 def _cut_of(rec: FeedbackRun | None, value: Any, observed: Any) -> bool:
@@ -1461,6 +1461,36 @@ def _not_held(entry: HeatPumpOptimizerConfigEntry, inp: ArbiterInputs, held: Arb
     )
 
 
+def _due(held: ArbiterState, slot: str, recorded: tuple[Any, datetime] | None, value: Any) -> bool:
+    """Whether ``value`` is another than the slot's record, or the loop's move however small."""
+    return not recorded or _differs(slot, recorded[0], value) or _loop_wants(held, slot, value)
+
+
+def _loop_wants(held: ArbiterState, slot: str, value: Any) -> bool:
+    """Whether ``value`` is the feedback loop's target of this pass, due whatever the tolerance (:func:`_loop_due`)."""
+    return slot == "space_setpoint" and held.feedback is not None and held.feedback.due == value
+
+
+def _loop_landed(held: ArbiterState, slot: str, value: Any) -> None:
+    """Before ``value``'s record replaces the last one: the loop's own, where it asked for it."""
+    if held.feedback is not None and _loop_wants(held, slot, value):
+        _note_sent(held, held.feedback, value, held.feedback.base_c)
+
+
+async def _send_slot(hass: Any, entry: HeatPumpOptimizerConfigEntry, slot: str, entity: str, state: Any, value: Any) -> bool:
+    """The slot's one service call; True once it landed. A failure is logged once and retried on the next tick."""
+    service = _service(slot, state, value)
+    try:
+        if not await (write_setpoint_c(hass, entity, value) if service is None else write_door.call(
+                hass, entity.split(".", 1)[0], service[0], {"entity_id": entity, **service[1]})):
+            raise RuntimeError("it is away, or takes no value on its step in its range")
+    except Exception as err:  # noqa: BLE001 - retried on the next tick
+        log_held(entry, f"arbiter_write:{slot}", True, "Pump duty: writing %s to %s failed: %s", value, entity, err)
+        return False
+    log_held(entry, f"arbiter_write:{slot}", False)
+    return True
+
+
 async def _write(
     coord: Any, inp: ArbiterInputs, slot: str, value: Any, now: datetime, command: PumpCommand | None = None,
     *, release: bool = False, reason: str = "step",
@@ -1472,26 +1502,16 @@ async def _write(
     # A night register's value on its entity's step: the record is the value sent (#3783).
     value = whole(on_entity_grid(inp.hass, entity, value)) if entity and value is not None and slot in _NIGHT_KEYS else value
     recorded = held.written.get(slot)
-    loop = held.feedback.due if slot == "space_setpoint" and held.feedback is not None else None
-    if value is None or entity is None or (recorded and not _differs(slot, recorded[0], value) and loop != value):
+    if value is None or entity is None or not _due(held, slot, recorded, value):
         return True
     if not delivers_to(state):
         return not release  # a step skips an unavailable entity; a release still owes it (D16-k3-2)
-    key = f"arbiter_write:{slot}"
     async with off_restore.writing(inp.hass, coord.entry, CONSUMER if slot == "space_setpoint" else ROW):  # one unit
         if await _held_back(inp, coord.entry, held, slot, entity, now, release):
             return slot not in held.retry
-        service = _service(slot, state, value)
-        try:
-            if not await (write_setpoint_c(coord.hass, entity, value) if service is None else write_door.call(
-                    inp.hass, entity.split(".", 1)[0], service[0], {"entity_id": entity, **service[1]})):
-                raise RuntimeError("it is away, or takes no value on its step in its range")
-        except Exception as err:  # noqa: BLE001 - retried on the next tick
-            log_held(coord.entry, key, True, "Pump duty: writing %s to %s failed: %s", value, entity, err)
+        if not await _send_slot(inp.hass, coord.entry, slot, entity, state, value):
             return False
-        log_held(coord.entry, key, False)
-        if loop == value and held.feedback is not None:
-            _loop_landed(held, held.feedback, value)
+        _loop_landed(held, slot, value)
         held.written[slot] = (value, now)
     _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command,
                   "release" if release else reason)
@@ -1913,15 +1933,17 @@ async def switch_supply(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: 
         return Sent.OWED
 
 
-async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> Sent:
+async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> None:
     """The cycle's and the step tick's switch write: the step's mode first.
 
     A switch-on (``on`` with the switch reading off) writes the mode the
     step owes ahead of it (:func:`_lead_mode`); every other write is
-    :func:`switch_supply` alone, as before.
+    :func:`switch_supply` alone, as before. One that did not arrive is the
+    step tick's to send again (``ArbiterState.supply_owed``, D16-s2-02).
     """
     await _lead_mode(coord, on)
-    return await switch_supply(coord.hass, coord.entry, coord.arbiter_inputs().config, entity_id, on, reason)
+    sent = await switch_supply(coord.hass, coord.entry, coord.arbiter_inputs().config, entity_id, on, reason)
+    state_for(coord).supply_owed = sent is Sent.OWED
 
 
 def cooling_mode(inp: ArbiterInputs, signals: Any = None) -> Any:
@@ -2016,7 +2038,7 @@ class SupplyWiring:
 
     inputs: Callable[[], ArbiterInputs]
     boosts: Any
-    write: Callable[[bool], Awaitable[Any]]
+    write: Callable[[bool], Awaitable[None]]
     #: The entry's :meth:`~.entry_tasks.EntryTasks.run`, which an unload awaits.
     run: Callable[[Any], Awaitable[None]]
     #: Cut the action again for the step covering now, its boost overlay
@@ -2027,15 +2049,14 @@ class SupplyWiring:
     tail: Callable[..., Awaitable[bool]] | None = None
 
 
-def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetime | None = None, sent: Any = None) -> None:
+def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetime | None = None) -> None:
     """Record the cycle's supply command for the step it was read in (``now``), so a switch slow past a
     boundary leaves the new step to the tick; arm the tick once, on every install: its step half needs no switch.
-    ``sent`` is the write's own answer: an owed one is the tick's to send (D16-s2-02).
 
     ``wiring.write`` is the coordinator's gated switch write, the cycle's
     own, so the tick passes the same cut-off hold and blocked-mode skip.
     """
-    held.supply, held.supply_owed = (plan_step_start(now or dt_util.now()), on), sent is Sent.OWED
+    held.supply = (plan_step_start(now or dt_util.now()), on)
     if held.supply_unsub is not None:
         return
     inp, held.wiring = wiring.inputs(), wiring
@@ -2082,8 +2103,8 @@ async def _supply_half(held: ArbiterState, wiring: SupplyWiring, step: datetime,
         return
     last, held.supply = held.supply[1], (step, on)
     if on != last or retry:
-        held.supply_owed = True  # until the write answers
-        held.supply_owed = await wiring.write(on) is Sent.OWED
+        held.supply_owed = False  # unless this write says so again (:func:`write_supply`)
+        await wiring.write(on)
 
 
 async def _step_writes(held: ArbiterState, wiring: SupplyWiring, now: datetime, **tail: Any) -> bool:
@@ -2323,7 +2344,7 @@ def _space_restored(entry: HeatPumpOptimizerConfigEntry, _entity_id: str, _value
     if held is not None:
         for record in (held.written, held.misses, held.retry, held.dropped):
             record.pop("space_setpoint", None)
-        held.feedback = None  # its prev_c is that record too (_loop_landed)
+        held.feedback = None  # its prev_c is that record too (_note_sent)
 
 
 off_restore.register_consumer(SUPPLY, _supply_restorer, stale=True, stop=True)

@@ -288,7 +288,7 @@ class ArbiterState:
 
     def own_space_write(self) -> Any:
         """The arbiter's own last space write, or ``None``: its record, else the one a loop move replaced
-        (``pump_arbiter._loop_landed``), which ``dropped`` keeps across the run's end and an Off (:meth:`forget`)."""
+        (``pump_arbiter._note_sent``), which ``dropped`` keeps across the run's end and an Off (:meth:`forget`)."""
         record = self.written.get("space_setpoint")
         return record[0] if record is not None else self.dropped.get("space_setpoint")
 

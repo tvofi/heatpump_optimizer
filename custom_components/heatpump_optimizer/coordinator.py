@@ -170,7 +170,6 @@ from .inputs import (
     InputReading,
     InputReturnWatch,
     StateLookupHass,
-    read_setpoint,
     entry_reader,
     normalize_price_per_kwh,
     on_entity_grid,
@@ -179,12 +178,10 @@ from .inputs import (
     read_rooms,
     read_start_hysteresis,
     reading_price,
-    setpoint_grid,
     stale_summary,
     state_unit,
     step_bounds,
     temperature_c,
-    write_setpoint_c,
     record_secondary,
 )
 from .external_heat import (
@@ -5137,8 +5134,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         reason: str = "optimizer",
         boundary: bool = False,
         still: Callable[[], bool] = lambda: True,
-    ) -> bool:
-        """Publish ECL110 displace command via direct `/set` topic and optional legacy JSON topic; at a step ``boundary`` only a change. True while owed."""
+    ) -> None:
+        """Publish ECL110 displace command via direct `/set` topic and optional legacy JSON topic; at a step ``boundary`` only a change."""
         # #2 (gated): the standing learned curve bias joins after every
         # guard has had its say and before the configured displace clamp —
         # exactly where a user correcting an over-hot installer curve by
@@ -5147,28 +5144,27 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             displace_value = displace_value + self._learned.curve_learner.bias
         displace_int = round(float(np.clip(displace_value, self._ecl110_displace_min, self._ecl110_displace_max)))
         if boundary and heat_curve.already_sent(self._ecl110_last_payload, self._ecl110_current_displace, displace_int, heat_pump_on):
-            return False
+            return
 
         legacy_payload = heat_curve.ecl110_legacy_payload(
             reason, heat_pump_on, displace_int, self._current_action
         )
 
         self._ecl110_last_payload = {}  # one held back or failed, or sent in part, leaves no displace known in force: owed
-        if sent := await heat_curve.publish(
+        if await heat_curve.publish(
             self.hass, self.entry, getattr(self, "_ctx", self)._config, displace_int, legacy_payload,
             mode_off=self._mode == MODE_OFF, released=self._entry_released, still=still,
         ):
             self._ecl110_last_payload = legacy_payload
             self._ecl110_current_displace = float(displace_int)
-        return sent is Sent.OWED
 
-    async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False, still: Callable[[], bool] = lambda: True) -> bool:
+    async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False, still: Callable[[], bool] = lambda: True) -> None:
         """Publish the current action's MQTT command: the cycle's supply, the displace less
-        the peak guard's nudge while it suppresses; at a step ``boundary`` only a change. True while owed."""
+        the peak guard's nudge while it suppresses; at a step ``boundary`` only a change."""
         if not (action := self._current_action) or self._mode == MODE_OFF or _space_let_go(self):
-            return False
+            return
         nudge = PEAK_GUARD_DISPLACE_NUDGE_C if self._peak_guard.suppressing else 0.0
-        return await self.async_publish_ecl110_command(displace_value=float(action.get("displace_value", 0.0)) - nudge,
+        await self.async_publish_ecl110_command(displace_value=float(action.get("displace_value", 0.0)) - nudge,
                                                 heat_pump_on=self._cycle_on(), reason=reason, boundary=boundary, still=still)
 
     def _cycle_on(self) -> bool:
@@ -5185,8 +5181,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Step-derived writers (best-effort); True if a write is still owed (#4409)."""
         return await pump_arbiter.run_writers(pump_arbiter.state_for(self), self.arbiter_inputs, [
             lambda: _best_effort_cycle_step(self._legionella.follower.async_follow, "Disinfection follower skipped: %s"),
-            lambda: _best_effort_cycle_step(functools.partial(
-                self.async_publish_current_action, reason, boundary=boundary, still=self._in_step), "ECL110 publish skipped: %s"),
+            lambda: heat_curve.owed_after(self.entry, _best_effort_cycle_step(functools.partial(
+                self.async_publish_current_action, reason, boundary=boundary, still=self._in_step), "ECL110 publish skipped: %s")),
             lambda: _best_effort_cycle_step(self._command_frequency, "Frequency command skipped: %s"),
             lambda: _best_effort_cycle_step(self._command_valve_target, "Valve command skipped: %s"),
             lambda: _best_effort_cycle_step(self._async_drive_pumps, "Pump scheduling skipped: %s")])
@@ -5253,21 +5249,20 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return
 
         asked, on = dt_util.now(), self._cycle_on()
-        sent = await self._write_supply(on)
+        await self._write_supply(on)
         # Between cycles the step tick re-derives each step's writes (#2492, D16-s2-01).
         pump_arbiter.note_supply(pump_arbiter.state_for(self), pump_arbiter.SupplyWiring(
             self.arbiter_inputs, boost.held_for(self), self._write_supply, self.tasks.run,
-            self._cut_action, functools.partial(self._async_step_tail, True)), on, asked, sent)
+            self._cut_action, functools.partial(self._async_step_tail, True)), on, asked)
 
-    async def _write_supply(self, on: bool) -> Sent:
+    async def _write_supply(self, on: bool) -> None:
         """The cycle's and the step tick's one supply gate: cooling return, cut-off, mode, block, minimums, frost hold, fault hold."""
         held = pump_arbiter.state_for(self)
         value, reason = await supply_hold.gated(on, self.entry, held, self.arbiter_inputs, boost.held_for(self), self._pump_signals, functools.partial(
             early_cutoff.allow_on, early_cutoff.state_for(self)), functools.partial(frost_hold.gate, held, self.arbiter_inputs), functools.partial(supply_hold.block_link, self, self.arbiter_inputs(), self._pump_signals))
         switch_entity = getattr(self, "_ctx", self)._config.heat_pump_switch_entity
         if switch_entity and value is not None:
-            return await pump_arbiter.write_supply(self, switch_entity, value, reason)
-        return Sent.HELD
+            await pump_arbiter.write_supply(self, switch_entity, value, reason)
     # ------------------------------------------------------------------
     # Published state
     # ------------------------------------------------------------------

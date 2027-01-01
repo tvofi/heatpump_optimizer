@@ -90,7 +90,7 @@ from .log_latch import log_held
 from .payload import InputProblem
 from .rooms import RoomReading, usable_c
 from .write_door import call
-from .write_record import Sent, delivers_to as delivers_to
+from .write_record import Sent, delivers_to
 from .zone_groups import ZoneGroupSpec
 
 _LOGGER = logging.getLogger(__name__)
@@ -877,8 +877,10 @@ async def write_setpoint(hass: Any, entity_id: str, value: float) -> Sent:
     service = SETPOINT_SERVICES.get(domain)
     if service is None:
         return Sent.HELD
+    if not delivers_to(state := hass.states.get(entity_id)):
+        return Sent.OWED  # away, it states no step or range to judge the value by
     sent = on_entity_grid(hass, entity_id, value)
-    low, _high = _own_range(entity_id, hass.states.get(entity_id))
+    low, _high = _own_range(entity_id, state)
     if low is not None and sent < low:
         return Sent.HELD
     return await call(hass, domain, service[0], {"entity_id": entity_id, service[1]: whole(sent)})
