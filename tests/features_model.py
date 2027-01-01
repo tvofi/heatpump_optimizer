@@ -10384,7 +10384,8 @@ _LA_ON = {"curve_learning_enabled": True, "ecl110_displace_set_topic": "ecl/set"
 def _la_teach(c):
     learners_of(c)._apply_house_scale(1.3), learners_of(c)._apply_cop_scale(1.2), learners_of(c)._apply_buffer_rate(learners_of(c).buffer_cooling_rate * 1.5)
     learners_of(c).house_heat_loss_samples = learners_of(c).cop_samples = learners_of(c).buffer_cooling_samples = 60
-    learners_of(c).solar_aperture["scale"], learners_of(c).curve_learner.bias = 1.4, -1.0
+    learners_of(c).solar_aperture.update(n=60.0, scale=1.4)  # the fold counts before it moves the scale (#5070)
+    learners_of(c).curve_learner.bias = -1.0
     learners_of(c).internal_gains_profile, learners_of(c).capacity_envelope = [0.4] * 24, {1: [6.0, 40], 2: [5.0, 0]}
     learners_of(c).cop_baseline[(2, False)] = [3.0, 30]
     learners_of(c).flow_bias.bias_k, learners_of(c).flow_bias.samples = 4.0, 60
