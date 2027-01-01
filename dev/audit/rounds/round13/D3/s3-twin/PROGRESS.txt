@@ -1,4 +1,4 @@
-ts=2027-01-01T02:29:00Z load1=6.19 current=fork:features.py
-killed_unique=3901/5813 survived_any_unique=6
-top_scripts={'tests/guard_pins.py': 829, 'tests/features.py': 455, 'tests/config_flow_steps.py': 330, 'tests/features_surface.py': 316, 'tests/features_model.py': 255, 'tests/debug_collect.py': 236, 'tests/assistant.py': 229, 'tests/features_inputs.py': 225, 'tests/features_dhw.py': 181, 'tests/features_actuation.py': 173, 'tests/features_plan.py': 154, 'tests/block_duty.py': 121}
+ts=2027-01-01T02:38:01Z load1=4.37 current=fork:features.py
+killed_unique=4035/5813 survived_any_unique=6
+top_scripts={'tests/guard_pins.py': 829, 'tests/features.py': 589, 'tests/config_flow_steps.py': 330, 'tests/features_surface.py': 316, 'tests/features_model.py': 255, 'tests/debug_collect.py': 236, 'tests/assistant.py': 229, 'tests/features_inputs.py': 225, 'tests/features_dhw.py': 181, 'tests/features_actuation.py': 173, 'tests/features_plan.py': 154, 'tests/block_duty.py': 121}
 stages_done=0 last=[]
