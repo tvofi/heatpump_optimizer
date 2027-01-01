@@ -1066,7 +1066,7 @@ class DhwPlanner:
             min_run_power=min_run_power,
             max_lead_steps=max_lead_steps,
             beside_kw=self._beside_kw,
-            top_kw=solve_lead.hot_water_top(held_kw, n_steps),
+            top_kw=solve_lead.hot_water_top(held_kw, n_steps, p_dhw_run),
         )
         kept = ctx.off_or_held(forced_off)
 

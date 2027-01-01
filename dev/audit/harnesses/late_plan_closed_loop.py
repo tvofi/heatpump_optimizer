@@ -10,7 +10,7 @@ ended, as Home Assistant schedules it.
 
 Each row is one solve time and one phase (minutes past the quarter of the cycle that
 first sees the cold tank): the tank an hour into the window and at its end, °C, the
-minutes of the window it spent under ``WARM_C``, then over the evening the kWh of hot
+minutes of the window it spent under ``WARM_C``, and the degree minutes it was short, then over the evening the kWh of hot
 water and of heating a plan booked in steps that were over when it landed and that the
 plan before it did not run, and how often hot water started in the window.
 ``--fuse-a`` caps the pump under the main fuse. Null control: ``--solve 0.3`` loses nothing and reads the same at the base.
@@ -160,7 +160,8 @@ def row(times: list[float], phase: float, warm_cycles: int = 2, fail_every: int 
     window = [(m, t) for m, t in house.track if 0.0 <= m <= 240.0]
     hour = min(window, key=lambda point: abs(point[0] - 60.0))[1]
     under = sum(b[0] - a[0] for a, b in zip(window, window[1:]) if b[1] < WARM_C)
-    return (f"{'/'.join(f'{t:g}' for t in times):>9} | {phase:5g} | {hour:10.1f} | {window[-1][1]:10.1f} | {under:13.0f} | "
+    short = sum((b[0] - a[0]) * max(WARM_C - b[1], 0.0) for a, b in zip(window, window[1:]))
+    return (f"{'/'.join(f'{t:g}' for t in times):>9} | {phase:5g} | {hour:10.1f} | {window[-1][1]:10.1f} | {under:13.0f} | {short:12.1f} | "
             f"{house.lost[1]:18.2f} | {house.lost[0]:16.2f} | {len(house.plans):6d} | {house.starts}")
 
 
@@ -175,7 +176,7 @@ def main() -> int:
     ask.add_argument("--wait", type=float, default=INTERVAL_MIN, help="minutes from a landing to the next cycle; 7 with --solve 8 asks at every quarter's start")
     ask.add_argument("--jobs", type=int, default=4)
     args = ask.parse_args()
-    print("solve min | phase | tank 18:00 | tank 21:00 | min under 45 | hot water lost kWh | heating lost kWh | cycles | hot water starts")
+    print("solve min | phase | tank 18:00 | tank 21:00 | min under 45 | K min short | hot water lost kWh | heating lost kWh | cycles | hot water starts")
     cases = [(times, phase) for times in ([args.solve] if args.mixed else [[t] for t in args.solve]) for phase in args.phase]
     options = {"fuse_guard_enabled": True, "main_fuse_amperes": args.fuse_a, "main_fuse_phases": 1} if args.fuse_a else {}
     with ProcessPoolExecutor(args.jobs) as pool:

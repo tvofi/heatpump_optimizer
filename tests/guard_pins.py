@@ -8993,18 +8993,18 @@ def _solve_lead_pins() -> dict[str, bool]:
     pins["a solve expects the middle one of the last three, and nothing under a minute"] = (
         guesses == [0.0, 0.0, 60.0, 0.0, 0.0, 800.0, 90.0, 80.0, 900.0])
 
-    rows = [solve_lead.steps_over(five + timedelta(minutes=at), lead * 60.0) for at, lead in (
-        (0, 0), (14, 0), (14, 1 / 60), (0, 7.5), (0, 7.6), (10, 8), (0, 22.5), (0, 22.6), (14.9, 30), (47, 4))]
-    pins["a step with less than half of it left when the plan lands is over for it"] = rows == [0, 0, 1, 0, 1, 1, 1, 2, 3, 0]
+    rows = [np.round(solve_lead.steps_over(five + timedelta(minutes=at), lead * 60.0), 6).tolist() for at, lead in (
+        (0, 0), (14, 0), (0, 6), (9, 6), (12, 6), (0, 15), (0, 33), (47, 4))]
+    pins["each step counts for the share of it that is over when the plan lands"] = rows == [[], [], [0.4], [1.0], [1.0, 0.2], [1.0], [1.0, 1.0, 0.2], [0.4]]
     autumn = datetime(2026, 10, 25, 2, 50, tzinfo=ZoneInfo("Europe/Berlin"))
-    pins["the count is of elapsed time, the autumn hour's second pass included"] = [solve_lead.steps_over(autumn.replace(fold=fold), 600.0) for fold in (0, 1)] == [1, 1]
+    pins["the count is of elapsed time, the autumn hour's second pass included"] = [np.round(solve_lead.steps_over(autumn.replace(fold=fold), 600.0), 6).tolist() for fold in (0, 1)] == [[1.0]] * 2
 
     plan = SimpleNamespace(timestamps=[five + timedelta(minutes=15 * k) for k in range(3)],
                            power_schedule=[1.0, 2.0, 3.0], dhw_power_schedule=[4.0, 0.6, 0.0], duty_floor_kw=None)
 
     def held(plan, steps, start=0, **forced):
-        kept = solve_lead.held_kw(SimpleNamespace(**{"space_pins": None, "dhw_pins": None, **forced}), plan, five + timedelta(minutes=start), steps)
-        return None if kept is None else kept.tolist()
+        kept = solve_lead.held_kw(SimpleNamespace(**{"space_pins": None, "dhw_pins": None, **forced}), plan, five + timedelta(minutes=start), np.ones(steps))
+        return None if kept is None else kept[:2].tolist() if kept[2].all() else "the shares are lost"
 
     inf, nan = float("inf"), float("nan")
     cases = [
@@ -9022,7 +9022,7 @@ def _solve_lead_pins() -> dict[str, bool]:
     ]
     pins["each leg is held to what the plan in force runs"] = all(got == want for _case, got, want in cases)
 
-    kw = np.array([[1.0, inf], [0.0, 0.11]])
+    kw, part = np.array([[1.0, inf], [0.0, 0.11], [1.0, 1.0]]), np.array([[1.0, 2.0], [0.0, 0.0], [1.0, 0.25]])
 
     def bounds(kept, caps=None, off=None, n=3):
         """The ceiling on heating and the hot-water mask under ``kept``, at 5 kW."""
@@ -9034,16 +9034,39 @@ def _solve_lead_pins() -> dict[str, bool]:
         bounds(None, caps, off) == (caps.tolist(), off) and bounds(None) == (None, None)
         and bounds(kw) == ([1.0, 5.0, 5.0], [True, False, False])
         and bounds(kw, caps, off) == ([1.0, 0.0, 2.0], [True, False, True])
-        and bounds(kw, n=1) == ([1.0], [True]))
+        and bounds(kw, n=1) == ([1.0], [True])
+        and bounds(part) == ([1.0, 4.25, 5.0], [True, False, False]))
 
     top = solve_lead.hot_water_top
-    pins["hot water may be planned at what runs in a held step, and at any level after"] = (
-        top(None, 3) is None and top(kw, 3).tolist() == [0.0, 0.11, inf] and top(kw, 1).tolist() == [0.0])
+    pins["hot water may be planned at what runs in a held step, at a charge's own level in the share left, and at any level after"] = (
+        top(None, 3, 4.0) is None and top(kw, 3, 4.0).tolist() == [0.0, 0.11, inf] and top(kw, 1, 4.0).tolist() == [0.0]
+        and top(part, 3, 4.0).tolist() == [0.0, 3.0, inf])
+
+    @dataclasses.dataclass
+    class Plan:
+        power_schedule: list
+        dhw_power_schedule: list
+
+    def lands(space, dhw, kept, caps=None):
+        """The two legs, kW, of a plan that lands under ``kept``, on a 5 kW pump; None where it is the plan itself."""
+        asked = Plan(space, dhw)
+        got = solve_lead.landed(asked, SimpleNamespace(held_kw=kept, power_caps_extra=caps),
+                                SimpleNamespace(model=SimpleNamespace(params=SimpleNamespace(max_electrical_power=5.0))))
+        return None if got is asked else [np.round(got.power_schedule, 6).tolist(), np.round(got.dhw_power_schedule, 6).tolist()]
+
+    half = np.array([[1.0, 2.0], [0.0, 0.0], [1.0, 0.5]])
+    pins["the step a plan lands in gets the level for what is left of it, hot water first, under the step's ceiling and never below zero"] = (
+        lands([1.0, 2.0], [0.0, 1.0], None) is None and lands([1.0, 2.0], [0.0, 1.0], kw) is None and lands([1.0], [0.0], half) is None
+        and lands([1.0, 1.5, 3.0], [0.0, 1.5, 4.0], half) == [[1.0, 1.0, 3.0], [0.0, 3.0, 4.0]]
+        and lands([1.0, 3.0], [0.0, 2.0], half) == [[1.0, 1.0], [0.0, 4.0]]
+        and lands([1.0, 0.5], [0.0, 2.0], half, np.array([5.0, 2.1])) == [[1.0, 0.0], [0.0, 2.1]]
+        and lands([1.0, 3.0], [], half) == [[1.0, 4.0], []]
+        and lands([1.0, 3.0], [0.0, 1.0], np.array([[1.0, inf], [0.0, 0.0], [1.0, 0.5]])) == [[1.0, 3.0], [0.0, 2.0]])
 
     record = SolveRecord(None, None, SolveInputs(state=None, forecast=None, limits=SolveLimits(dhw_blocked=True)), None)
     slow = solve_lead.held_record(record, plan, five, 480.0).inputs.limits
     pins["a record is held for a slow solve, its other limits kept, and is itself for a quick one"] = (
-        solve_lead.held_record(record, plan, five, 0.0) is record and slow.dhw_blocked and slow.held_kw.tolist() == [[1.0], [4.0]])
+        solve_lead.held_record(record, plan, five, 0.0) is record and slow.dhw_blocked and np.round(slow.held_kw, 6).tolist() == [[1.0], [4.0], [0.533333]])
     return pins
 
 
@@ -13416,7 +13439,7 @@ def _r12_4952_zone_solver_pins() -> dict[str, bool]:
     m_nz, m_1z = ThermalModel(p_nz), ThermalModel(p_1z)
     br_t, _ = zs.binding_room(np.array([[21.0, 21.0, 18.0], [20.0, 18.0, 21.0]]), np.array([[19.0, 19.0], [19.0, 19.0]]))
 
-    @dataclass
+    @dataclasses.dataclass
     class _HView:
         temp_min_bounds: np.ndarray
         temp_max_bounds: np.ndarray

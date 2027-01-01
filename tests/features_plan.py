@@ -13678,11 +13678,17 @@ def _ll_kept(more):
 
 _ll_small = {name: _ll_kept(more) for name, more in _LL_SMALL_CHARGES}
 R.check("a charge a fuse makes small is still a charge: the next slow plan keeps the quarter it runs in",
-        all(0.1 < was < 2.5 and 0.1 < now <= was + 1e-6 and steps == 1 for was, now, steps in _ll_small.values()), f"{_ll_small}")
+        all(0.1 < was < 2.5 and 0.1 < now <= was + 1e-6 and steps == 2 for was, now, steps in _ll_small.values()), f"{_ll_small}")
+
+
+_ll_c, _ll_was, _ll_part, _ = _ll_evening(480.0, 480.0, asked=0.0, **_LL_FUSE)
+R.check("a plan that lands in the quarter it starts in charges at once, at the charge's own level and not at the quarter's mean",
+        abs(_ll_part.dhw_power_schedule[0] - 2.1) < 0.02 and _ll_part.power_schedule[0] + _ll_part.dhw_power_schedule[0] <= 2.1 + 1e-6,
+        f"{_ll_part.dhw_power_schedule[:4]} {_ll_part.power_schedule[:4]}")
 
 
 def _ll_first_charge(*args, **more):
-    """Minutes past 17:00 of the new plan's first real charge, and how many quarters the solve was held in."""
+    """Minutes past 17:00 of the new plan's first real charge, and how many quarters are over, or partly over, for the solve."""
     _c, _was, plan, limits = _ll_evening(*args, **more)
     first = next(start for start, kw in zip(plan.timestamps, plan.dhw_power_schedule) if kw >= 2.0)
     return (first - _LL_FIVE).total_seconds() / 60.0, 0 if limits.held_kw is None else limits.held_kw.shape[1]
@@ -13692,9 +13698,9 @@ def _ll_first_charge(*args, **more):
 for _ll_name, _ll_times, _ll_want in (
     ("none timed yet: as before, this one plan may book the quarter it loses", (480.0,), (0.0, 0)),
     ("too short: the same, and the next guess is this solve's own time", (480.0, 20.0), (0.0, 0)),
-    ("too long: the charge waits for the next quarter, no further", (20.0, 480.0), (15.0, 1)),
-    ("longer than a quarter: every quarter that is over is held", (1260.0, 1260.0), (30.0, 2)),
-    ("a solve before it that failed at once does not shorten the guess", (480.0, 480.0, 480.0, None), (15.0, 1)),
+    ("too long: the charge waits for the quarter the guess ends in, no further", (20.0, 480.0), (15.0, 2)),
+    ("longer than a quarter: every quarter that is over is held", (1260.0, 1260.0), (30.0, 3)),
+    ("a solve before it that failed at once does not shorten the guess", (480.0, 480.0, 480.0, None), (15.0, 2)),
 ):
     _ll_got = _ll_first_charge(*_ll_times)
     R.check(f"the guess at the solve's time, {_ll_name}", _ll_got == _ll_want, f"{_ll_got}, want {_ll_want}")
