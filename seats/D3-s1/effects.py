@@ -93,3 +93,28 @@ import homeassistant  # noqa: E402,F401
 from heatpump_optimizer import coordinator as _C  # noqa: E402,F401  (loaded before the arms fork)
 measure("refused_token_starts_sign_in", "coordinator.py", "if auth:  # D10-s1-03: Home Assistant stops retrying and asks for a token", "if False:", reauth)
 measure("plan_steps_short_weather", "optimizer.py", "n_steps = min(len(prices), len(outdoor_temps), self.config.n_steps)", "n_steps = (len(prices))", horizon)
+
+
+def causes():
+    """A 0.6 kW supply cap on a -15 C day breaches the comfort floor. Delivered: the published
+    predictive_info keys that name the room breach's cause."""
+    from datetime import datetime
+    o = O.HeatPumpOptimizer(T.ThermalModel(T.ThermalParameters()), O.OptimizationConfig())
+    st = T.ThermalState(room_temperature=21.0, slab_temperature=24.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0, dhw_temperature=48.0)
+    n = o.config.n_steps; z = np.zeros(n)
+    r = o.optimize(inputs=O.SolveInputs(state=st, start_time=datetime(2026, 1, 15),
+        forecast=O.ForecastSeries(prices=np.linspace(0.5, 1.5, n), outdoor_temps=z - 15.0, wind_speeds=z, precipitation=z, solar_radiation=z),
+        limits=O.SolveLimits(power_caps_extra=np.full(n, 0.6))))
+    return {k: (v if isinstance(v, (int, float, str)) else str(v)[:80]) for k, v in r.predictive_info.items() if "breach" in k}
+
+
+measure("breach_causes_published", "optimizer.py", "return gaps", "pass", causes)
+
+
+def prices():
+    """A row whose total is NaN. Delivered: rows left for the plan."""
+    from heatpump_optimizer import price_model as M
+    return len(M.apply_price_adjustments([{"total": float("nan"), "startsAt": "a"}, {"total": 1.0, "startsAt": "b"}], 1.0, 0.0))
+
+
+measure("price_rows_kept_nan", "price_model.py", "if not np.isfinite(total):", "if False:", prices)
