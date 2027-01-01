@@ -60558,8 +60558,7 @@ try:
     _g8_leg.ir.async_delete_issue = _g8_leg_reg.async_delete_issue
     _g8_leg.ir.async_create_issue = _g8_leg_reg.async_create_issue
     _g8_leg_clears = [
-        _t6_call(_g8_g_full.clear_unreachable_issue),
-        _t6_call(_g8_g_full.clear_unverified_issue),
+        _t6_call(_g8_g_full.clear_attempt_notices),
     ]
     _g8_g_ceiling = _g8_guard(dhw_legionella_enabled=True)
     _g8_g_ceiling.ceiling_notice = (60.0, 55.0, 7.0)

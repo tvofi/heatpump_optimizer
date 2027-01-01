@@ -278,8 +278,7 @@ async def _close_disabled(guard: LegionellaGuard) -> None:
 
     What it said of a cycle goes with it: no later cycle will clear it (D10-s2-02).
     """
-    guard.clear_unreachable_issue()
-    guard.clear_unverified_issue()
+    guard.clear_attempt_notices()
     had_shown = guard.cycle is not None and guard.cycle.shown
     guard.cycle = None
     if not await guard._drive_switch(False) and had_shown:
@@ -501,8 +500,7 @@ class LegionellaGuard:
         # "cannot reach temperature" notice down with it.
         self.attempt = None
         self.attempt_peak = None
-        self.clear_unreachable_issue()
-        self.clear_unverified_issue()
+        self.clear_attempt_notices()
         self.check_overdue()
         _LOGGER.info("DHW anti-legionella cycle observed at %.1f°C, timer reset", dhw_temp)
         await self.async_save()
@@ -803,13 +801,10 @@ class LegionellaGuard:
             peak, target, cause, self.disinfect.entity_id, started,
             max_outlet_c=outlet_c, store_max_c=store_c)
 
-    def clear_unreachable_issue(self) -> None:
-        """Take the notice down once a cycle actually reaches temperature."""
-        clear_issue(self.hass, "dhw_legionella_unreachable", self.entry_id)
-
-    def clear_unverified_issue(self) -> None:
-        """Take it down once a cycle is actually observed at temperature."""
-        clear_issue(self.hass, "dhw_legionella_unverified", self.entry_id)
+    def clear_attempt_notices(self) -> None:
+        """Take down what a cycle that fell short said: one is observed at temperature, or none runs any more."""
+        for issue_id in ("dhw_legionella_unreachable", "dhw_legionella_unverified"):
+            clear_issue(self.hass, issue_id, self.entry_id)
 
     def hours_since(self) -> float | None:
         """The countdown's age in hours, which the planner places the cycle by.
