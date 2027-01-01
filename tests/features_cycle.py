@@ -1718,10 +1718,11 @@ def _sp_run_time_imports(source):
             for m in ([n.module] if n.module else [a.name for a in n.names])}
 
 
-_sp_reached = {f: _sp_run_time_imports((_sp_pkg / f"{f}.py").read_text()) for f in ("solve_pipeline", "solve_record")}
+_sp_reached = {f: _sp_run_time_imports((_sp_pkg / f"{f}.py").read_text()) for f in ("solve_pipeline", "solve_record", "solve_lead")}
 R.check(
     "the pipeline and the record name the solver's types for the type checker only: a run-time import would load the solver",
-    _sp_reached == {"solve_pipeline": {"issued_forecasts", "solve_gate", "payload", "plan_step"},
+    _sp_reached == {"solve_pipeline": {"issued_forecasts", "solve_gate", "solve_lead", "payload", "plan_step"},
+                    "solve_lead": {"dhw_charges", "plan_step"},
                     "solve_record": {"draw_range", "entry_config", "tariff", "thermal_model"}}
     and _sp_run_time_imports("if False:\n    from .optimizer import X\n") == {"optimizer"},
     repr(_sp_reached),
@@ -2154,5 +2155,156 @@ def _ek_cycle(state):
 _ek_got = {state: _ek_cycle(state) for state in ("off", "on", "unavailable", None)}
 R.check("a fan that reads off stands in the live model and voids the evidence, while the plan takes it as running; on, unread or without an entity it runs",
         _ek_got == {"off": (("upper",), (), [True]), **{state: ((), (), [False]) for state in ("on", "unavailable", None)}}, f"{_ek_got}")
+
+R.section("#5065: nothing is booked in a step that is over when the plan lands")
+
+from zoneinfo import ZoneInfo as _LlZone  # noqa: E402
+
+from heatpump_optimizer import solve_gate as _ll_gate, solve_lead as _ll  # noqa: E402
+
+_LL_FIVE = _R9F13_NOW.replace(hour=17)
+
+
+def _ll_evening(solve_s, *before, asked=10.0, **more):
+    """A tank read at 46 °C in its 17:00 window, asked for at ``asked`` minutes past by a solve of ``solve_s``, after
+    solves of ``before`` seconds (None: one that failed at once) with the tank warm: ``(the coordinator, the plan in force
+    until then, the new one, the limits it was solved under)``."""
+    _fh_dt.freeze(_LL_FIVE)
+    hass, _entry, c = _r9f13_make(f"ll_{solve_s}_{before}_{asked}", {
+        "dhw_enabled": True, "dhw_tank_volume": 150, "dhw_temp_entity": "sensor.dhw", "dhw_schedule_enabled": True,
+        "dhw_windows": "17:00-21:00", "dhw_legionella_enabled": False, **more})
+    seen = []
+
+    async def cycle(at_min, seconds, tank):
+        at = [at_min * 60.0]
+
+        async def solve(hass, optimizer, inputs):
+            seen.append(inputs.limits)
+            result = None if seconds is None else await _r9f13_inline(hass, optimizer, inputs)
+            at[0] += seconds or 0.1
+            _fh_dt.freeze(_LL_FIVE + timedelta(seconds=at[0]))
+            if result is None:
+                raise RuntimeError("no plan")
+            return result
+
+        _fh_dt.freeze(_LL_FIVE + timedelta(seconds=at[0]))
+        for name, value in (("sensor.dhw", tank), ("sensor.indoor", 21.0)):
+            hass.states.set(name, _FF_State(str(value), unit="°C"))
+        await c._update_current_state()
+        with _sp_mock.patch.object(_fh_coordinator, "_await_optimize", solve), \
+                _sp_mock.patch.object(_ll_gate, "time", SimpleNamespace(monotonic=lambda: at[0])):
+            await c.async_run_optimization()
+
+    async def evening():
+        for k, seconds in enumerate(before):
+            await cycle(asked - 25.0 * (len(before) - k), seconds, 55.0)
+        was = c._optimization_result
+        await cycle(asked, solve_s, 46.0)
+        return c, was, c._optimization_result, seen[-1]
+
+    try:
+        return _asyncio.run(evening())
+    finally:
+        _fh_dt.freeze(None)
+
+
+def _ll_duty(plan, landed_min):
+    """The hot-water duty the pump gets in the quarter the plan lands in and the next: kW each."""
+    step = int(landed_min // 15)
+    return [round(float(kw), 1) for start, kw in zip(plan.timestamps, plan.dhw_power_schedule)
+            if (start - _LL_FIVE).total_seconds() / 900.0 in (step, step + 1)]
+
+
+_ll_c, _ll_was, _ll_slow, _ll_slow_limits = _ll_evening(480.0, 480.0)
+R.check("a solve of 8 minutes across a quarter's end: the cold tank is charged in the quarter the plan lands in or the next",
+        max(_ll_duty(_ll_slow, 18.0)) >= 2.0, f"{_ll_duty(_ll_slow, 18.0)} {[round(float(x), 1) for x in _ll_slow.dhw_power_schedule[:5]]}")
+_ll_ran = _ll_was.power_schedule[_ll_was.timestamps.index(_ll_slow.timestamps[0])]
+R.check("the quarter that is over carries no charge, and no more heating than the plan then in force ran there",
+        _ll_slow.dhw_power_schedule[0] < 0.1 and _ll_slow.power_schedule[0] <= _ll_ran + 1e-6,
+        f"{_ll_slow.dhw_power_schedule[0]} {_ll_slow.power_schedule[0]} {_ll_ran}")
+_ll_fast = _ll_evening(20.0, 20.0)
+R.check("null control: a solve of 20 seconds is held in no quarter and charges the tank at once, across a quarter's end too",
+        _ll_fast[3].held_kw is None and _ll_duty(_ll_fast[2], 10.0)[0] >= 2.0 and _ll_evening(20.0, 20.0, asked=14.8)[3].held_kw is None,
+        f"{_ll_fast[3].held_kw} {_ll_duty(_ll_fast[2], 10.0)}")
+R.check("the tank a plan starts from is the one measured, whatever the plan before it booked",
+        abs(_ll_slow.dhw_temp_trajectory[0] - 46.0) < 1e-9 and abs(_ll_fast[2].dhw_temp_trajectory[0] - 46.0) < 1e-9)
+
+
+def _ll_first_charge(*args, **more):
+    """Minutes past 17:00 of the new plan's first real charge, and how many quarters the solve was held in."""
+    _c, _was, plan, limits = _ll_evening(*args, **more)
+    first = next(start for start, kw in zip(plan.timestamps, plan.dhw_power_schedule) if kw >= 2.0)
+    return (first - _LL_FIVE).total_seconds() / 60.0, 0 if limits.held_kw is None else limits.held_kw.shape[1]
+
+
+# (case, (this solve, the ones before, seconds), (first charge, minutes past 17:00, quarters held)); asked for at 17:10.
+for _ll_name, _ll_times, _ll_want in (
+    ("none timed yet: as before, this one plan may book the quarter it loses", (480.0,), (0.0, 0)),
+    ("too short: the same, and the next guess is this solve's own time", (480.0, 20.0), (0.0, 0)),
+    ("too long: the charge waits for the next quarter, no further", (20.0, 480.0), (15.0, 1)),
+    ("longer than a quarter: every quarter that is over is held", (1260.0, 1260.0), (30.0, 2)),
+    ("a solve before it that failed at once does not shorten the guess", (480.0, 480.0, None), (15.0, 1)),
+):
+    _ll_got = _ll_first_charge(*_ll_times)
+    R.check(f"the guess at the solve's time, {_ll_name}", _ll_got == _ll_want, f"{_ll_got}, want {_ll_want}")
+
+
+def _ll_expected(*seconds):
+    """What a solve expects of itself after solves of ``seconds``."""
+    gate = _ll_gate.SolveGate()
+    for took in seconds:
+        with _sp_mock.patch.object(_ll_gate, "time", SimpleNamespace(monotonic=lambda: took)):
+            _ll_gate.end_solve(gate, "auto")
+    return _ll_gate.expected_s(gate)
+
+
+_ll_guesses = [_ll_expected(*row) for row in ((), (59.9,), (60.0,), (900.0, 5.0, 5.0), (900.0, 5.0, 5.0, 5.0), (70.0, 300.0, 90.0))]
+R.check("a solve expects the longest of the last three, and nothing under a minute", _ll_guesses == [0.0, 0.0, 60.0, 900.0, 0.0, 300.0], f"{_ll_guesses}")
+
+_ll_rows = [(at, lead, _ll.steps_over(_LL_FIVE + timedelta(minutes=at), lead * 60.0)) for at, lead in (
+    (0, 0), (14, 0), (0, 7.5), (0, 7.6), (10, 8), (0, 22.5), (0, 22.6), (14.9, 30), (47, 4))]
+R.check("a step with less than half of it left when the plan lands is over for it", [n for *_, n in _ll_rows] == [0, 0, 0, 1, 1, 1, 2, 3, 0], f"{_ll_rows}")
+_ll_fold = datetime(2026, 10, 25, 2, 50, tzinfo=_LlZone("Europe/Berlin"))
+R.check("the count is of elapsed time, the autumn hour's second pass included",
+        [_ll.steps_over(_ll_fold.replace(fold=fold), 600.0) for fold in (0, 1)] == [1, 1])
+
+_ll_plan = SimpleNamespace(timestamps=[_LL_FIVE + timedelta(minutes=15 * k) for k in range(3)],
+                           power_schedule=[1.0, 2.0, 3.0], dhw_power_schedule=[4.0, 0.6, 0.0])
+
+
+def _ll_held(plan, steps, start=0, **pins):
+    held = _ll.held_kw(SimpleNamespace(**{"space_pins": None, "dhw_pins": None, **pins}), plan, _LL_FIVE + timedelta(minutes=start), steps)
+    return None if held is None else held.tolist()
+
+
+_ll_inf, _ll_nan = float("inf"), float("nan")
+_ll_cases = [
+    ("no step held", _ll_held(_ll_plan, 0), None),
+    ("what the plan in force runs, by the clock", _ll_held(_ll_plan, 2, start=15), [[2.0, 3.0], [0.6, 0.0]]),
+    ("past its end, nothing", _ll_held(_ll_plan, 2, start=30), [[3.0, 0.0], [0.0, 0.0]]),
+    ("no plan in force, nothing", _ll_held(None, 1), [[0.0], [0.0]]),
+    ("a plan without hot water", _ll_held(SimpleNamespace(**{**vars(_ll_plan), "dhw_power_schedule": None}), 1), [[1.0], [0.0]]),
+    ("a step the user forces on stays open, one forced off or left alone does not",
+     _ll_held(_ll_plan, 2, space_pins=[1.0], dhw_pins=[0.0, 1.0, 1.0]), [[_ll_inf, 2.0], [4.0, _ll_inf]]),
+    ("a free pin", _ll_held(_ll_plan, 1, space_pins=[_ll_nan], dhw_pins=[_ll_nan]), [[1.0], [4.0]]),
+]
+R.check("each leg is held to what the plan in force runs", all(got == want for _n, got, want in _ll_cases),
+        f"{[row for row in _ll_cases if row[1] != row[2]]}")
+
+_ll_kw = np.array([[1.0, _ll_inf], [2.4, 2.5]])
+
+
+def _ll_bounds(held, caps=None, off=None, n=3):
+    """The ceiling on heating and the hot-water mask under ``held``, at 5 kW."""
+    top, mask = _ll.space_caps(caps, held, n, 5.0), _ll.hot_water_off(off, held, n, 5.0)
+    return None if top is None else top.tolist(), None if mask is None else list(mask)
+
+
+_ll_caps, _ll_off = np.array([3.0, 0.0, 2.0]), [False, False, True]
+R.check("the ceiling and the mask: as given with none held, lowered only in the held steps, a horizon shorter than them kept",
+        _ll_bounds(None, _ll_caps, _ll_off) == (_ll_caps.tolist(), _ll_off) and _ll_bounds(None) == (None, None)
+        and _ll_bounds(_ll_kw) == ([1.0, 5.0, 5.0], [True, False, False])
+        and _ll_bounds(_ll_kw, _ll_caps, _ll_off) == ([1.0, 0.0, 2.0], [True, False, True])
+        and _ll_bounds(_ll_kw, n=1) == ([1.0], [True]), f"{_ll_bounds(_ll_kw)} {_ll_bounds(_ll_kw, _ll_caps, _ll_off)} {_ll_bounds(_ll_kw, n=1)}")
 
 sys.exit(R.close("FEATURE CHECKS (CYCLE SEAM)"))

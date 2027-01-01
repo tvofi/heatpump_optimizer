@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from . import issued_forecasts, solve_gate
+from . import issued_forecasts, solve_gate, solve_lead
 from .payload import CurrentAction
 from .plan_step import plan_step_start
 
@@ -162,7 +162,9 @@ class SolvePipeline:
             horizon.solar_radiation))
         await self.effects.prepare()  # away resolves before the record reads it
         pinned = self.reads.pinned()  # #1754: the override the pins come from, by identity
-        record = self.reads.build_record(solve_now, horizon)
+        # #5065: nothing is booked in a step that is over when this plan lands, but what runs there already.
+        record = solve_lead.held_record(self.reads.build_record(solve_now, horizon), self.hub.result, now,
+                                        solve_gate.expected_s(self.reads.gate()))
         self.effects.planning(record.inputs.limits)
         optimizer = self._optimizer(record)
         result = await self.effects.run_solver(optimizer, record.inputs)
