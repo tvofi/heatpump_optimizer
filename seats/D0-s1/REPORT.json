@@ -111,7 +111,7 @@
    "stop_rule_class": "bug",
    "class_guess": "new",
    "title": "Space multi-start misses the best basin on some storage and two-zone cells; no single start closes them",
-   "claim": "Nine extra starts at `_multi_start_minimize` give a lower production score by more than 0.1 in 17 of 800 24 h cells (largest 0.83, 0.5 % of its score) and 39 of 800 48 h cells (largest 2.11 of 8.16).",
+   "claim": "Nine extra starts at `_multi_start_minimize` give a lower production score by more than 0.1 in 17 of 800 24 h cells (largest 0.83, 0.5 % of its score) and 39 of 800 48 h cells (largest 2.11 of 8.16). Re-planned every 30 min, the two largest 48 h gaps realise under 0.01 SEK/day, so this is plan quality, not shown to be money.",
    "mechanism": "The descent is multi-modal in total energy. Which start closes the gap differs by cell (raw_seed/): 0.1x, 0.6x or 1.5x price-ranked, a level plan, or steps under a price quantile; so this is a coverage gap, not one missing seed. The shipped horizon default is 24 h (OptimizationConfig.horizon_hours); the 48 h figures are grid cells, not the default product.",
    "evidence": {
     "command": "PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/race.py --out $(mktemp -d) --cells winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h,flat/winter_cold/two-zone/dhw/valve-storage/24h",

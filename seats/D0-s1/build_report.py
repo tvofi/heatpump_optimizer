@@ -77,7 +77,7 @@ findings = [dict(
 ), dict(
     id="D0-s1-02", scope="D0-s1", step="D0.M2", severity="low", stop_rule_class="bug", class_guess="new",
     title="Space multi-start misses the best basin on some storage and two-zone cells; no single start closes them",
-    claim=f"Nine extra starts at `_multi_start_minimize` give a lower production score by more than 0.1 in {over(s24, .1)} of {len(s24)} 24 h cells (largest {max(v24):.2f}, 0.5 % of its score) and {over(s48, .1)} of {len(s48)} 48 h cells (largest {max(s48.values()):.2f} of 8.16).",
+    claim=f"Nine extra starts at `_multi_start_minimize` give a lower production score by more than 0.1 in {over(s24, .1)} of {len(s24)} 24 h cells (largest {max(v24):.2f}, 0.5 % of its score) and {over(s48, .1)} of {len(s48)} 48 h cells (largest {max(s48.values()):.2f} of 8.16). Re-planned every 30 min, the two largest 48 h gaps realise under 0.01 SEK/day, so this is plan quality, not shown to be money.",
     mechanism="The descent is multi-modal in total energy. Which start closes the gap differs by cell (raw_seed/): 0.1x, 0.6x or 1.5x price-ranked, a level plan, or steps under a price quantile; so this is a coverage gap, not one missing seed. The shipped horizon default is 24 h (OptimizationConfig.horizon_hours); the 48 h figures are grid cells, not the default product.",
     evidence=ev(RUN + f"race.py --out $(mktemp -d) --cells {E2},{flat(E2)}", "race.py", 0.8296, "production ranking score", 6.21),
     instrumented_symbol="custom_components/heatpump_optimizer/optimizer.py:_multi_start_minimize",
@@ -125,7 +125,7 @@ md.append(f"#### Realised money for D0-s1-01 (`dhw_loop.py`, re-planned every 30
 md.append(f"#### Avoidable hot-water shortfall (`dhw_dp.py --close-shortfall`, raw_strict/)\n\n{short} cells ship a tank under its requirement, by at most {max(r['gaps'] for r in dp.values()):.2f} K summed over the plan, typically just under the 55 C ready target. "
           f"With the full requirement as the floor the DP meets it in {len(met)} of {len(strict)} cells. It shares the mechanism: on winter_extreme/summer_cool/single-zone/dhw/plain/48h the shortfall is 0.40 K at a 1 kW pump minimum and 0 at 0.17 kW. "
           "The amount is small for comfort; production prices it in the thousands.\n")
-md.append("#### Realised money for D0-s1-02 (`space_loop.py`, 48 h cells)\n\n" + (space or "Not finished; the finding rests on plan scores only.") + "\n")
+md.append("#### Realised money for D0-s1-02 (`space_loop.py`, 48 h cells)\n\n" + space + ".\n\nRe-planning masks the gap on the storage cells followed. The winter 24 h hot-water cells, where the evidence cell lies, were not followed in closed loop. A sixth loop (summer_negative/summer_cool/two-zone/no-dhw/manual-valve-buffer/48h) was cut by the background time limit and is not reported.\n")
 md.append("## Non-findings\n")
 md += [f"- {a}: {c}. `{b}`" for a, b, c in nf]
 md.append("\n## Coverage\n")

@@ -23,7 +23,7 @@ The shipped hot-water schedule costs more than another schedule on the same tank
 
 ### D0-s1-02 (low): Space multi-start misses the best basin on some storage and two-zone cells; no single start closes them
 
-Nine extra starts at `_multi_start_minimize` give a lower production score by more than 0.1 in 17 of 800 24 h cells (largest 0.83, 0.5 % of its score) and 39 of 800 48 h cells (largest 2.11 of 8.16).
+Nine extra starts at `_multi_start_minimize` give a lower production score by more than 0.1 in 17 of 800 24 h cells (largest 0.83, 0.5 % of its score) and 39 of 800 48 h cells (largest 2.11 of 8.16). Re-planned every 30 min, the two largest 48 h gaps realise under 0.01 SEK/day, so this is plan quality, not shown to be money.
 
 - Mechanism: The descent is multi-modal in total energy. Which start closes the gap differs by cell (raw_seed/): 0.1x, 0.6x or 1.5x price-ranked, a level plan, or steps under a price quantile; so this is a coverage gap, not one missing seed. The shipped horizon default is 24 h (OptimizationConfig.horizon_hours); the 48 h figures are grid cells, not the default product.
 - Evidence: `PYTHONPATH=tests/hastub $HOME/venv-ci/bin/python3 dev/audit/rounds/round13/D0/s1/race.py --out $(mktemp -d) --cells winter_narrow/winter_cold/two-zone/dhw/valve-storage/24h,flat/winter_cold/two-zone/dhw/valve-storage/24h` gives 0.8296 production ranking score
@@ -42,7 +42,9 @@ The hot-water bill falls in all 16 days at a 1 kW pump minimum (0.00 to 0.60 SEK
 
 #### Realised money for D0-s1-02 (`space_loop.py`, 48 h cells)
 
-flat/summer_cool/two-zone/no-dhw/valve-storage/48h: +0.026 SEK/day; summer_negative/summer_cool/two-zone/no-dhw/valve-storage/24h: -0.000 SEK/day
+flat/summer_cool/two-zone/no-dhw/valve-storage/48h: +0.026 SEK/day; summer_negative/summer_cool/single-zone/no-dhw/valve-storage/48h: +0.000 SEK/day; summer_negative/summer_cool/two-zone/no-dhw/valve-storage/24h: -0.000 SEK/day; summer_negative/summer_cool/two-zone/no-dhw/valve-storage/48h: +0.003 SEK/day; summer_negative/summer_cool/two-zone/no-dhw/wood/48h: +0.007 SEK/day.
+
+Re-planning masks the gap on the storage cells followed. The winter 24 h hot-water cells, where the evidence cell lies, were not followed in closed loop. A sixth loop (summer_negative/summer_cool/two-zone/no-dhw/manual-valve-buffer/48h) was cut by the background time limit and is not reported.
 
 ## Non-findings
 
