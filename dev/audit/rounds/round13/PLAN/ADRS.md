@@ -4,7 +4,7 @@ Each record: context, decision, alternatives, consequences, scenarios served (VI
 
 ## ADR-R13-001: one write door, one hold ledger
 
-**Context.** Commands leave through a dozen hand-written service calls. Five of them record the value before the call succeeds, some send off the entity's step, and nine verified bugs leave a device on the optimizer's last value after an exit. Five tables register what must be given back.
+**Context.** Commands leave through a dozen hand-written service calls. Five of them record the value before the call succeeds, some send off the entity's step, and nine verified bugs leave a device on the optimizer's last value after an exit. Eight tables in `off_restore.py` register what must be given back, and two more sit beside them.
 **Decision.** A single `send` rounds to the entity's grid inside its band, asks whether the command can arrive, calls, and records only then. It answers landed, held or owed. A lost command is sent again within a bound per entity and day, and a person is told when the bound is spent. Every hold is one ledger entry (entity, value before, value written); one table says which exit (off, unload, stale plan, stop, removal, failed restore) gives which hold back. A tree check refuses a service call outside the door.
 **Alternatives.** Repairing the 29 sites one by one: the next new write opens the class again. Home Assistant scenes as the ledger: they do not survive a restart. One fixed grace for all devices: a heat curve behind a slow cloud and a local relay differ by minutes.
 **Consequences.** One store migration. Pause waits for the ledger, because Off must give everything back first. Grace stays per device. A missing reading never triggers a second send. The heat curve keeps its daily budget in front of the door. R13-SAFE-STOP adds the case where nothing of ours runs any more: an off order that expires by itself, in houses with a timed switch; the others are told they are not covered. Both hotfixes in flight edit the same file, so the door starts after them.
@@ -55,7 +55,7 @@ Each record: context, decision, alternatives, consequences, scenarios served (VI
 **Context.** A two-zone house with a small tank behind a valve takes 197 s on a Pi 4 at the baseline. The room law, the what-if page and the new objective all add solves. Two limits are in force: 60 s on a Pi 4 and an older 30 s on the test box.
 **Decision.** One limit: 60 s on a Pi 4, the box figure derived from it. The valved walk becomes one array operation. A solve after a changed limit starts from the plan in hand. One quick solve (today's plan, one start) serves the what-if page, the wish's answer and the room ceilings. Time is judged per kind of house, not over the sweep.
 **Alternatives.** A coarser step for the slow kind: it moves that house's plan. Fewer starts for all: it costs money in the houses that are fast already.
-**Consequences.** Re-measure first: two merged changes made a step cheaper after the baseline. If one kind stays above the limit, the objective's second descent is dropped for that kind and the page says `rough`. Aim beside the limit: a what-if answer under 10 s on a Pi 4 in every kind of house, 9 s for the quick solve, paid for here, and 1 s for everything around it, paid for by the page. It is measured per kind and reported; it does not stop a merge.
+**Consequences.** Re-measure first: two merged changes made a step cheaper after the baseline. If one kind stays above the limit, the objective's second descent is dropped for that kind and the page says `rough`. Aim beside the limit: a what-if answer under 10 s on a Pi 4 in every kind of house, 9 s for the quick solve, paid for here, and 1 s for everything around it, paid for by the page. One row per kind of house checks it: a kind under 9 s stays there, a kind above it is listed with its figure, which may only fall. Two groups carry this: R13-SEAM-SPEED the walk, R13-QUICK-SOLVE the solves on top, after the solve record, because both rewrite the same descents.
 **Serves** S1, S11, S12.
 
 ## ADR-R13-008: the plan's word is not a measurement
@@ -86,6 +86,7 @@ Each record: context, decision, alternatives, consequences, scenarios served (VI
 
 **Context.** Notices are raised in checks and cleared elsewhere or never. Entities decide their availability in five mixins. The saving is one figure nobody can take apart.
 **Decision.** Checks return findings; one place raises them, keeps them over a reload, and clears each at the first settled cycle that does not raise it again. One table gives event or notice, urgency, group, text and button, and the phone messages read it. One line says how the house is, written in one place and printed by the card; a stale input gives `cannot see`, never `well`. An entity's gate is one declaration. The saving is shown in parts that sum to today's total to the cent. A bounded record of two weeks feeds the look-back page.
+The messages' choices in the form are rows of the settings table, so they come after it as R13-MESSAGE-FORM.
 **Alternatives.** Keeping the repair of D6-s6-03 as it is: its test stays and must hold, but its mechanism writes from a check. A score as the front figure: it moves to the health page.
 **Consequences.** New entities appear after the update, and plan sensors are unavailable in Off. Users of the old blueprints could get double messages; the note comes first.
 **Serves** S5, S9, S14, S15.
@@ -140,7 +141,7 @@ Each record: context, decision, alternatives, consequences, scenarios served (VI
 
 ## ADR-R13-018: text follows behaviour, verification last
 
-**Context.** 577 of 955 findings are sentences. Correcting them before the code moves means correcting them twice. The objective puts groups that remove verified bugs (rank 1) before those that do not (rank 2).
+**Context.** 576 of 953 findings are sentences. Correcting them before the code moves means correcting them twice. The objective puts groups that remove verified bugs (rank 1) before those that do not (rank 2).
 **Decision.** Each product group corrects the sentences it makes false. The rest waits for the last product group, except the text of tools and of the development record, which no product group touches. One last check of every surface follows, by parallel readers. A rank-2 group stands before a rank-1 group only where the later one needs its result; every such pair is listed in PLAN.json (`objective.edges`) under this record.
 **Alternatives.** Six verification groups: one is enough when it reads in parallel. Text first: refused, by the owner's rule of 23 December.
 **Consequences.** The last four steps (text, verification, close-out, release) are serial and take about four days of the schedule.

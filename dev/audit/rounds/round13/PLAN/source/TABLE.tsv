@@ -77,7 +77,6 @@ D17-s3-05	medium	bug	N-swallowed-failure	5225
 D17-s3-07	medium	bug	N-dead-input	5168
 D2-s1-71	medium	bug	N-wrong-law	5254
 D2-s1-72	medium	bug	P2	5115
-D2-s2-01	medium	bug	N-wrong-law	5255
 D2-s2-74	medium	bug	N-wrong-law	5256
 D2-s2-75	medium	bug	N-wrong-law	5257
 D2-s3-01	medium	bug	N-missing-unit-scale	5184
@@ -98,7 +97,6 @@ D5-s1-05	medium	bug	I5	5646
 D5-s1-06	medium	bug	I5	5647
 D5-s10-03	medium	bug	I3	5509
 D5-s2-02	medium	hygiene	I5	5659
-D5-s3-01	medium	bug	I5	5526
 D5-s4-01	medium	bug	N-vocabulary-drift	5761
 D6-s2-04	medium	bug	I5	5673
 D7-s2-02	medium	bug	N-confounded-learner	5373

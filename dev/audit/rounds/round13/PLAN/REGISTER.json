@@ -2754,7 +2754,7 @@
 },
 {
 "id": "D5-s3-01",
-"verdict": "verified",
+"verdict": "refuted",
 "severity": "medium",
 "stop_rule_class": "bug",
 "class": "I5"
@@ -5316,7 +5316,7 @@
 },
 {
 "id": "D7-s3-06",
-"verdict": "merged",
+"verdict": "refuted",
 "severity": "medium",
 "stop_rule_class": "bug",
 "class": "N-wrong-law"
@@ -6247,7 +6247,7 @@
 },
 {
 "id": "D2-s2-01",
-"verdict": "verified",
+"verdict": "refuted",
 "severity": "medium",
 "stop_rule_class": "bug",
 "class": "N-wrong-law"

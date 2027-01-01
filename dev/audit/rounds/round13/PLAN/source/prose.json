@@ -483,7 +483,7 @@
    "check": "tokens per merged group after the first ten merges, against the assumption in PLAN.md section 6"
   },
   {
-   "risk": "R13-SEAM-SPEED does not bring the small tank behind a valve under 60 s on a Pi 4. The room law, the what-if page and the objective all stand on it.",
+   "risk": "R13-SEAM-SPEED does not bring the small tank behind a valve under 60 s on a Pi 4. The quick solve and the objective stand on it, and on the quick solve the room law, the thermostat and the what-if page.",
    "check": "stress rows per kind of house at the group's first head; if over, the objective's second descent is dropped for that kind"
   },
   {
@@ -556,7 +556,8 @@
     "R13-SAFE-STOP",
     "R13-CARD-HOUSE-ZONES",
     "R13-PAUSE",
-    "R13-WHAT-IF-PAGE"
+    "R13-WHAT-IF-PAGE",
+    "R13-MESSAGE-FORM"
    ]
   },
   {
@@ -640,33 +641,34 @@
   "start": "2027-01-03T06:00:00Z",
   "method": "closing_mc.py, 1200 seeded runs over the plan's own edges: 20 slots, three groups at once in coordinator.py, the weekly allowance priced at round 12's measured pace, design notes charged, 15 to 60 late groups, what an earlier release needs goes first",
   "allowance_no_limit": {
-   "p50": "2027-01-19",
-   "p80": "2027-01-21"
+   "p50": "2027-01-20",
+   "p80": "2027-01-22"
   },
   "allowance_half_again": {
    "p50": "2027-01-21",
    "p80": "2027-01-23"
   },
   "allowance_a_third_less": {
-   "p50": "2027-01-29",
-   "p80": "2027-02-03"
+   "p50": "2027-01-30",
+   "p80": "2027-02-04"
   },
   "two_at_once_in_coordinator": {
-   "p50": "2027-01-25",
+   "p50": "2027-01-26",
    "p80": "2027-01-29"
   },
   "late_groups_55_to_80": {
    "p50": "2027-01-25",
-   "p80": "2027-01-29"
+   "p80": "2027-01-28"
   },
-  "replan": "2027-01-20T10:22Z with two at once in coordinator.py, without an allowance limit and without late groups of its own",
+  "replan": "2027-01-20T11:31Z with two at once in coordinator.py, without an allowance limit and without late groups of its own",
   "cuts_p50": {
    "v12.1.0": "2027-01-10",
    "v12.2.0": "2027-01-15",
    "v12.3.0": "2027-01-17",
    "v13.0.0": "2027-01-24"
   },
-  "bare_valves": "about a day at even odds together with the slider's own group, against revision 2"
+  "bare_valves": "about a day at even odds together with the slider's own group, against revision 2",
+  "moves_it_most": "what one week's token allowance buys"
  },
  "wrong_way": [
   [

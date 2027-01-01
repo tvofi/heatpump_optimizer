@@ -37,7 +37,7 @@ mech, survey = collections.defaultdict(list), {}
 for s in ("plant", "solver", "actuation", "surface", "cycle", "governance"):
     for r in tsv(W / f"survey/{s}.tsv"):
         survey[r["id"]] = r
-        if r["verdict"] in ("keep", "merge"):
+        if r["verdict"] in ("keep", "merge") and r["id"] not in D.VOID:
             mech[r["mech"]].append(r["id"])
 used = collections.Counter()
 packs = {p.stem: [r["id"] for r in tsv(p)] for p in (W / "packs").glob("text-*.tsv")}
@@ -64,7 +64,7 @@ for g in groups:
         ids += [i for i in packs[p] if i not in explicit]
     if g.get("only"):
         ids = [i for i in ids if i in g["only"]] + [i for i in g["only"] if i not in ids]
-    g["findings"] = sorted({i for i in ids if i not in g.get("minus", [])})
+    g["findings"] = sorted({i for i in ids if i not in g.get("minus", [])} - D.VOID)
 left = [m for m in mech if not used[m]]
 if left:
     raise SystemExit(f"mechanisms in no group: {left}")
@@ -152,7 +152,8 @@ for g in groups:
                "live_carries": len(carry[g["group"]]), "architect_note": (g["note"] + " " + g.get("note2", "")).strip()})
     m = g.get("metrics", {})
     moves.append({"group": g["group"], "adr": g["adr"], "metrics": m, "dS": round(sum(m.values()), 4),
-                  **({"fitness": D.BASE + g["fitness"], "basis": "measured on a prototype" if g["group"] != "R13-ONE-FACT-ONE-OWNER" else "estimated from the clusters left"} if m else {})})
+                  **({"fitness": D.BASE + g["fitness"]} if g.get("fitness") else {}),
+                  **({"basis": "measured on a prototype" if g["group"] != "R13-ONE-FACT-ONE-OWNER" else "estimated from the clusters left, no prototype"} if m else {})})
     cls = sorted({table[i]["class"] for i in g["findings"] if i in bugs} & catalog)
     entry = {"removes": g["findings"], "classes": cls if g["seam"] != "text" else [], "cards": g.get("cards", [])}
     entry = {k: v for k, v in entry.items() if v}
@@ -206,7 +207,8 @@ for g in groups:
              size=g["size"], wave=g["wave"] + 1, issues=g["iss"], findings=g["findings"], after=g["after"], files=g["files"], seam=g["seam"],
              hot_files=[f for f in g["files"] if f.endswith(("coordinator.py", "optimizer.py", "config_flow.py", "heatpump-optimizer-card.js", "pump_arbiter.py", "strings.json", "tests/entities.py"))],
              classes=sorted({table[i]["class"] for i in g["findings"]}), adr=g["adr"], design=g["design"], carry=carry[g["group"]],
-             architect_note=(g["note"] + " " + g.get("note2", "")).strip(), brief=((L.get("brief") or g["note"]) + " " + g.get("note2", "")).strip())
+             architect_note=(g["note"] + " " + g.get("note2", "")).strip(), brief=((L.get("brief") or g["note"]) + " " + g.get("note2", "") + (" Checks of this group: " + "; ".join(D.BASE + g["fitness"]) + "." if g.get("fitness") else "")).strip(),
+             **({"fitness": D.BASE + g["fitness"]} if g.get("fitness") else {}))
     rows.append(e)
 draft = {"_comment": ["Round 13 draft roster of the P3 plan (plan/r13). Generated; the live roster is on handoff/audit-r13-roster and is the orchestrator's."],
          "session": "P3", "repo": "tvofi/heatpump_optimizer", "serial": False, "groups": rows}

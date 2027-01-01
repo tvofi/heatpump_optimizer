@@ -6,15 +6,15 @@ For a session that takes the plan over with nothing but this branch, `plan/r13`.
 
 - The planning workflow for round 13: `source/tool/` (audit-plan.js, its checker, its tests, and CHANGES.md with every change and why). `.claude/workflows/` is untouched; making it permanent is the group R13-AUDIT-PLAN-PERMANENT.
 - Survey: eleven read-only seats, answers in `source/survey/`. The `.tsv` files give each finding its verdict, root and mechanism; the `.md` files explain them. `components.md`: seams, wrong-way calls, facts with two owners. `features.md`: every feature, who it may harm, its control. `moves-*.md`: measured architecture moves, and those refused. `intake.tsv`: every open issue and carry.
-- Plan: 955 findings, 17 cards, 62 open groups, 64 owner items and 333 carries, each placed once, in 103 groups. Architecture, scenarios, 19 decisions, roster draft, projections, closing date, convergence proposal.
+- Plan: 953 findings, 17 cards, 62 open groups, 64 owner items and 333 carries, each placed once, in 105 groups. Architecture, scenarios, 19 decisions, roster draft, projections, closing date, convergence proposal.
 - Checks: `plan_check.py` PASS, `brief_lint.mjs` 0 errors, `objective-check` PASS.
 
 - Attack: four seats against revision 1, 44 points, each answered in ATTACK.md; their own texts are in `source/attack/`. Revision 2 carries the changes, as one block at the end of `source/groups.py`.
-- Revision 3: the owner's answers of 1 January (PLAN.md, section 9), the issue numbers of 954 findings, and R13-NZONE-BARE-VALVES, as the last block of `source/groups.py`.
+- Revision 3: the owner's answers of 1 January (PLAN.md, section 9), the issue numbers, R13-NZONE-BARE-VALVES, and the plan review's first round (REVIEW.md), as the last two blocks of `source/groups.py`.
 
 ## Next
 
-1. The independent plan review, which the orchestrating session starts; only `Plan review: approve` sends the plan to the owner.
+1. The second round of the plan review, on the difference from `b34cfb8d19a`; two rounds are the limit. Only `Plan review: approve` sends the plan to the owner.
 2. An update for the late lanes (D3, class sweep, severity rated again): list only what changes, and let `plan_check.py --previous <this PLAN.json> --late <ids>` prove that nothing else moved.
 
 ## How to change the plan

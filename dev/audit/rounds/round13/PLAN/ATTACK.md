@@ -22,7 +22,7 @@ Four seats tried to break the plan, each from one angle. Their own texts are in 
 
 | # | point | answer |
 |---|---|---|
-| 1 | D5-s3-01: the Finnish sentence is already right, and the repair would break it | run again first, then back to the judge. Checked by the architect at the baseline too |
+| 1 | D5-s3-01: the Finnish sentence is already right, and the repair would break it | run again first. Done by the plan reviewer: void at the baseline, like D2-s2-01 (REVIEW.md, R1) |
 | 2 | D17-s2-01 sits in a group that touches none of its files | moved to R13-EMITTER-KNOWN, files added |
 | 3 | D16-s2-72 needs two repairs and neither is named | both named in R13-SEAM-STEP-PASS |
 | 4 | D2-s1-71 changes behaviour inside a group proved by equality | a commit of its own, outside that proof |
@@ -63,7 +63,7 @@ Of the 15 merges, one was undone (point 7), and four now say that they close whe
 | 5 | The date model leaves out the cap on coordinator.py | added. *Other:* three at once, the owner's cap, with two shown beside it |
 | 6 | Design notes cost no allowance | charged at half a small group, since round 12's pace already holds its own notes. *Other:* not a whole one |
 | 7 | Late work is probably low, and one group holds 107 carries | 15 to 60 groups, round 10's inflow shown beside it. *Other:* the carries of the tests go to R13-CHECKS-SAY-RED, which leaves 65 |
-| 8 | Six edges missing behind the card helpers and the settings table | three added. *Other:* for the help page and the messages only the step that edits the form waits, and the entities group reads one value on the card and copies nothing |
+| 8 | Six edges missing behind the card helpers and the settings table | three added. *Other:* for the messages only the part that edits the form waits, the help page adds no setting and waits for nothing (corrected in REVIEW.md, R3), and the entities group reads one value on the card and copies nothing |
 | 9 | Honest counters are not first, and their repair edits the scorer | ADR-R13-014 corrected; a question to the owner. *Other:* predictions are read again in place of nine edges, which would cost 17 hours |
 | 10 | The solve record would build what the sensor ranking deletes | that part, and its +0.32, moved to R13-INPUT-RANKING |
 | 11 | v12.1 promises two things it does not wait for | both added to its needs |

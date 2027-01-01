@@ -424,3 +424,58 @@ swap("R13-SEVERITY-TEXT", "the owner approves the text.", "the definitions are a
 change("R13-MEASURES-HONEST", "Decided: the three counters may be corrected, and both ends are read again.")
 change("R13-FIX-TWO-FLOOR-VALVE", "Under way: ships in v12.0.1, before the plan.")
 BY["R13-MEASURES-HONEST"]["note"] = BY["R13-MEASURES-HONEST"]["note"].replace("the edit of archscore/counters.py needs the owner's word, the weights", "the weights")
+
+
+# ---- the plan review, first round (REVIEW.md gives each answer)
+# R2: the speed group becomes two
+BY["R13-SEAM-SPEED"]["note"] = ("The valved walk. First re-measure at main: pull requests 5045 and 5058 made a step cheaper after the baseline. Then the valved sub-step walk as one array operation. "
+    "One limit for a plan: 60 s on a Pi 4 (B1 of D9-criteria.md), the box figure derived from it; the older 30 s on the box goes. The two reflective writes the merged step-speed work added to zone_physics.py go here. "
+    "It also pays the larger part of the what-if page's aim: the house with two zones and a tank needs a walk about five times cheaper for a quick solve under 9 s on a Pi 4.")
+BY["R13-SEAM-SPEED"]["mech"] = ["valved-step-cost"]
+BY["R13-SEAM-SPEED"]["fitness"] = ["reflective_writes back to 13, its value at the baseline", "golden plans equal, or claimed with their direction"]
+G("R13-QUICK-SOLVE", 1, "M", "solver", "ADR-R13-007", "~/optimizer.py ~/work.py ~/solve_gate.py ~/whatif.py tests/stress.py",
+  "The solve from the plan in hand, and the quick solve. A solve after a changed bound descends from the plan that stands; one quick solve (from today's plan, one start) serves the what-if page, the wish's answer and the room ceilings. Background solves take their turn by what they cost. Aim: the quick solve under 9 s on a Pi 4 in every kind of house; estimated before this round's work 1 to 4 s without a buffer tank, 12 s with one zone and a tank, 40 s with two, 33 to 45 s with a wood tank. The check: one row per kind of house in the stress run. A kind that reads under 9 s may not rise above it; a kind above it stands in a list with its figure, which may only fall.",
+  mech=["resolve-from-incumbent", "background-by-cost"], after=["R13-SEAM-SPEED", "R13-SEAM-SOLVE-RECORD"], design="owed", kind="defect",
+  fitness=["quick solve per kind of house: under 9 s on a Pi 4 it stays there, above it the listed figure only falls"])
+BY["R13-QUICK-SOLVE"] = GROUPS[-1]
+for x in ("R13-THERMOSTAT", "R13-NZONE-ROOM-LAW", "R13-WHAT-IF-PAGE"):
+    change(x, drop=["R13-SEAM-SPEED"], after=["R13-QUICK-SOLVE"])
+change("R13-SEAM-OBJECTIVE", "It needs the cheaper walk of R13-SEAM-SPEED to pay for its second descent, not the quick solve; in optimizer.py it goes before R13-QUICK-SOLVE where both are ready.")
+change("R13-STEP-INPUT", "Waits for the walk only.")
+
+# R3: orders of the help page and the messages
+HELP = "The help page's row `hot_water` says that this version runs short more often in some houses and that a repair is planned. Once that is repaired the sentence goes: its part of the row, its line of the report and its text in six languages. "
+change("R13-HOT-WATER-STEP", HELP + "If R13-HELP-PAGE is on main, this group removes it; if not, the page ships without it.", files="~/help_checks.py ~/help_page.py ~/strings.json tests/help_checks.py")
+swap("R13-HELP-PAGE", "Its step that edits the form comes after R13-SETTINGS-TABLE; the others wait for nothing.",
+     "It waits for no settings table: the page is an entry in the options menu and adds no setting. If R13-HOT-WATER-STEP is on main first, the row `hot_water` ships without the sentence about running short.")
+swap("R13-MESSAGE-PATH", " Its form part comes after R13-SETTINGS-TABLE.", " The new choices in the form are R13-MESSAGE-FORM.")
+BY["R13-MESSAGE-PATH"]["files"] = [f for f in BY["R13-MESSAGE-PATH"]["files"] if not f.endswith("config_flow.py")]
+G("R13-MESSAGE-FORM", 2, "S", "setup", "ADR-R13-011", "~/config_flow.py ~/strings.json tests/golden/config_flow.json",
+  "The choices of the messages in the form: which urgency reaches the phone, and quiet hours that queue. Rows of the one settings table, never rows of their own. Until it lands the messages use the settings there are today.",
+  after=["R13-MESSAGE-PATH", "R13-SETTINGS-TABLE"], design="none", kind="feature", sev="low")
+BY["R13-MESSAGE-FORM"] = GROUPS[-1]
+
+# notes
+change("R13-SEAM-STEP-PASS", "It takes one thing from the write door, the answer that a command is still owed. With the hold ledger it shares only the file, so that is an order.", drop=["R13-SEAM-HOLD-LEDGER"], after=["R13-SEAM-WRITE-DOOR"])
+swap("R13-SEAM-HOLD-LEDGER", "Five registration tables, `night_before` and `_RELEASED_HOLDING` go.",
+     "The eight registration tables of off_restore.py go (consumers, writers, releases, stale, cooling, stop, before-stop, keeps), with `night_before` and `_RELEASED_HOLDING`.")
+change("R13-SEAM-WRITE-DOOR", "`inputs.write_setpoint` is half a door already: build on it.")
+BY["R12-TEXT-dev-docs"]["files"] = [f for f in BY["R12-TEXT-dev-docs"]["files"] if f not in ("SECURITY.md", "RELEASE_NOTES.md")]
+change("R13-TEXT-DOCS", "With RELEASE_NOTES.md and SECURITY.md, which users read.", files="RELEASE_NOTES.md SECURITY.md", ids=["D6-s1-03", "D6-gh-05"])
+change("R12-TEXT-comments-production", "In four parallel lanes by seam, as for the tools. D5-s3-34 (defrost.py) keeps five of its nine units: lines 100, 198, 263 and 503, and in line 306 only the clause on NaN. Lines 85, 161, 352 and 610 and the first clause of 306 are true at the baseline: leave them alone (issue 5776).")
+change("R13-CARD-HELPERS", "All four parts have a prototype in source/prototypes (buttons, gestures, lanerows, pD); +1.04 is the four together. The buttons change the blanks between attributes, which card_drift reports as 48 differences: claim them, and nothing else may differ.")
+BY["R13-CARD-HELPERS"]["fitness"] = ["card_drift: same markup from the same inputs, but for the claimed blanks between attributes", "no function leaves the census by losing its braces"]
+change("R13-SEAM-NOTICES", "The prototype shows the score, not the finished move: it still hands `hass` to every check, and block_duty fails 8 of 286. A check takes readings and settings only.")
+
+# R1: void at the baseline
+VOID = {"D2-s2-01", "D5-s3-01", "D7-s3-06"}
+RERUN = {}
+BY["R13-LEARNER-LAWS"]["note"] = BY["R13-LEARNER-LAWS"]["note"].split(" D2-s2-01 is re-run first")[0]
+
+# R4: every check reaches its seat
+TWO = "May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
+FIVE = ("zone_physics.py", "valve_store.py", "sysid.py", "optimizer.py", "thermal_model.py")
+for g in GROUPS:
+    if any(f.rsplit("/", 1)[-1] in FIVE for f in g["files"]):
+        g["fitness"] = list(g.get("fitness") or []) + ["duplication_copies and params_over_10 do not rise"]
+        g["note"] = (g["note"] + " " + TWO).strip()

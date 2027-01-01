@@ -364,7 +364,7 @@
    ],
    "after": [],
    "live_carries": 0,
-   "architect_note": "Two floors behind a mixing valve, one of them with two kinds of emitter: every solve crashes and the house gets no plan. `_settled_groups` sums its circuits by zone. Ships alone as a hotfix, with a solve test of that house. R13-SEAM-STEP-KERNEL then deletes the two sibling copies. Under way: ships in v12.0.1, before the plan."
+   "architect_note": "Two floors behind a mixing valve, one of them with two kinds of emitter: every solve crashes and the house gets no plan. `_settled_groups` sums its circuits by zone. Ships alone as a hotfix, with a solve test of that house. R13-SEAM-STEP-KERNEL then deletes the two sibling copies. Under way: ships in v12.0.1, before the plan. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
   },
   {
    "group": "R13-STRESS-GUARD",
@@ -710,7 +710,7 @@
    ],
    "after": [],
    "live_carries": 0,
-   "architect_note": "What the new card would otherwise copy again: one place for an icon button's name, the lane strip's position, the open edit of the layout editor, one remove handler, patch pD, one formatter for numbers, money and clock in the reader's own locale, and text with its ground colour from one switch. Numbers stand in the reader's own language (21,5), in place of the point house.md C6 chose: decided. Chart readings carry their own unit (#4753)."
+   "architect_note": "What the new card would otherwise copy again: one place for an icon button's name, the lane strip's position, the open edit of the layout editor, one remove handler, patch pD, one formatter for numbers, money and clock in the reader's own locale, and text with its ground colour from one switch. Numbers stand in the reader's own language (21,5), in place of the point house.md C6 chose: decided. Chart readings carry their own unit (#4753). All four parts have a prototype in source/prototypes (buttons, gestures, lanerows, pD); +1.04 is the four together. The buttons change the blanks between attributes, which card_drift reports as 48 differences: claim them, and nothing else may differ."
   },
   {
    "group": "R13-CARD-DRAWINGS",
@@ -860,7 +860,7 @@
    ],
    "after": [],
    "live_carries": 0,
-   "architect_note": "One step drive and one steady house. New helpers (unvalved drive, direct heat list, state after a step) replace the three spellings in the step functions; new ones for slabs in series, a slab at rest and a node's draw replace the loops in `sysid._held_groups` and `_nzone_top_equilibrium`. The dead limits computed on every valved step go. The direct circuits' limits take their certainty by circuit, which closes a gap the code records itself. Hot-file order: rebase on R13-FIX-TWO-FLOOR-VALVE. D2-s1-71 is a change of behaviour and a commit of its own, outside the equality proof: a capped source never gives less than no source."
+   "architect_note": "One step drive and one steady house. New helpers (unvalved drive, direct heat list, state after a step) replace the three spellings in the step functions; new ones for slabs in series, a slab at rest and a node's draw replace the loops in `sysid._held_groups` and `_nzone_top_equilibrium`. The dead limits computed on every valved step go. The direct circuits' limits take their certainty by circuit, which closes a gap the code records itself. Hot-file order: rebase on R13-FIX-TWO-FLOOR-VALVE. D2-s1-71 is a change of behaviour and a commit of its own, outside the equality proof: a capped source never gives less than no source. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
   },
   {
    "group": "R13-SEAM-SPEED",
@@ -871,20 +871,12 @@
    "design": "owed",
    "findings": [
     "D14-s3-06",
-    "D15-s3-77",
     "D9-s1-02",
-    "D9-s1-03",
-    "D9-s1-04",
-    "D9-s1-77",
     "D9-s3-04"
    ],
    "issues": [
     5432,
-    5433,
     5434,
-    5435,
-    5438,
-    5503,
     5508
    ],
    "absorbs": [
@@ -901,7 +893,7 @@
     "R13-STRESS-GUARD"
    ],
    "live_carries": 0,
-   "architect_note": "First re-measure at main: pull requests 5045 and 5058 made a step cheaper after the baseline. Then the valved sub-step walk as one array operation, a solve after a changed bound that descends from the plan in hand, and one quick solve (`from today's plan, one start`) that the what-if page, the wish's answer and the room ceilings all use. One limit: 60 s on a Pi 4 (B1 of D9-criteria.md), the box figure derived from it; the older 30 s on the box goes. Two pull requests: the valved walk first; the solve from the plan in hand and the quick solve after R13-SEAM-SOLVE-RECORD, which rewrites the same descents. The two reflective writes the merged step-speed work added to zone_physics.py go here. Aim: the quick solve under 9 s on a Pi 4 in every kind of house. This group pays for it. Estimated before its work: 1 to 4 s without a buffer tank, 12 s with one zone and a tank, 40 s with two, 33 to 45 s with a wood tank. So the two-zone tank house needs a walk about five times cheaper. An aim, not a gate: a kind that stays above it is named with its figure, and the page shows that it is calculating."
+   "architect_note": "The valved walk. First re-measure at main: pull requests 5045 and 5058 made a step cheaper after the baseline. Then the valved sub-step walk as one array operation. One limit for a plan: 60 s on a Pi 4 (B1 of D9-criteria.md), the box figure derived from it; the older 30 s on the box goes. The two reflective writes the merged step-speed work added to zone_physics.py go here. It also pays the larger part of the what-if page's aim: the house with two zones and a tank needs a walk about five times cheaper for a quick solve under 9 s on a Pi 4. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
   },
   {
    "group": "R13-SEAM-SOLVE-RECORD",
@@ -944,7 +936,7 @@
     "R13-STRESS-GUARD"
    ],
    "live_carries": 0,
-   "architect_note": "One objective row and one frozen solve record. The scalar objective becomes row 0 of the batch; plan, status, score, walk and end state come back together, so no stage saves and restores attributes. The rest of the removals P08 and P09 go in the same branch, because they delete lines every later solver change would edit."
+   "architect_note": "One objective row and one frozen solve record. The scalar objective becomes row 0 of the batch; plan, status, score, walk and end state come back together, so no stage saves and restores attributes. The rest of the removals P08 and P09 go in the same branch, because they delete lines every later solver change would edit. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
   },
   {
    "group": "R13-SEAM-PINS",
@@ -971,7 +963,7 @@
     "R13-SEAM-SOLVE-RECORD"
    ],
    "live_carries": 0,
-   "architect_note": "A pin answers for itself: is it on, is it off, and what to release for a given breach. A release frees the run-up a breach needs, latest steps first, not the whole block. Not the finder's rename of the private name, which the scorer's own list calls a game."
+   "architect_note": "A pin answers for itself: is it on, is it off, and what to release for a given breach. A release frees the run-up a breach needs, latest steps first, not the whole block. Not the finder's rename of the private name, which the scorer's own list calls a game. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
   },
   {
    "group": "R13-SEAM-OBJECTIVE",
@@ -1026,7 +1018,7 @@
     "R13-SEAM-SPEED"
    ],
    "live_carries": 19,
-   "architect_note": "Plans move here, once. One price for heat left in any store, one reference price per currency under the comfort terms, one descent stage for both solve paths, one reference house under the pump's own limit, and the two open issues on the day temperature and the end of the plan. The price level of the end credit failed two backtests before: it is a part of its own, tried last. Every house without SEK changes plan: release note. The choice among several starts, the hold schedule and the best runs (D0-s1-02, D0-s1-72, D0-s2-71, D0-s2-72) belong to the one descent stage and go here. The second continuation in optimizer.py is removed here and nowhere else."
+   "architect_note": "Plans move here, once. One price for heat left in any store, one reference price per currency under the comfort terms, one descent stage for both solve paths, one reference house under the pump's own limit, and the two open issues on the day temperature and the end of the plan. The price level of the end credit failed two backtests before: it is a part of its own, tried last. Every house without SEK changes plan: release note. The choice among several starts, the hold schedule and the best runs (D0-s1-02, D0-s1-72, D0-s2-71, D0-s2-72) belong to the one descent stage and go here. The second continuation in optimizer.py is removed here and nowhere else. It needs the cheaper walk of R13-SEAM-SPEED to pay for its second descent, not the quick solve; in optimizer.py it goes before R13-QUICK-SOLVE where both are ready. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
   },
   {
    "group": "R13-HOT-WATER-STEP",
@@ -1059,13 +1051,17 @@
     "custom_components/heatpump_optimizer/thermal_model.py",
     "custom_components/heatpump_optimizer/duty_ledger.py",
     "custom_components/heatpump_optimizer/heat_energy.py",
-    "custom_components/heatpump_optimizer/optimizer.py"
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/help_checks.py",
+    "custom_components/heatpump_optimizer/help_page.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "tests/help_checks.py"
    ],
    "after": [
     "R13-SEAM-SOLVE-RECORD"
    ],
    "live_carries": 26,
-   "architect_note": "One charge function (COP, outlet bound, share below), candidates by score, needless steps taken back, a verdict that waits until the heat can arrive. Layered stores: a need above the outlet limit, and the cold two-zone houses whose cause is not found yet; commit 49f6d69ba0's bound is taken only if that measurement asks for it. Control: 68 houses with a tank of their own at three price seeds, nobody misses more. The charge function also reaches the hot-water power in optimizer.py (D2-s1-72). Second control, since that function changes them: stores in layers, uniform, and tank in tank, with one and two zones, nobody misses more. Its stress rows must pass before the speed group too."
+   "architect_note": "One charge function (COP, outlet bound, share below), candidates by score, needless steps taken back, a verdict that waits until the heat can arrive. Layered stores: a need above the outlet limit, and the cold two-zone houses whose cause is not found yet; commit 49f6d69ba0's bound is taken only if that measurement asks for it. Control: 68 houses with a tank of their own at three price seeds, nobody misses more. The charge function also reaches the hot-water power in optimizer.py (D2-s1-72). Second control, since that function changes them: stores in layers, uniform, and tank in tank, with one and two zones, nobody misses more. Its stress rows must pass before the speed group too. The help page's row `hot_water` says that this version runs short more often in some houses and that a repair is planned. Once that is repaired the sentence goes: its part of the row, its line of the report and its text in six languages. If R13-HELP-PAGE is on main, this group removes it; if not, the page ships without it. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
   },
   {
    "group": "R13-HYBRID-SOURCE",
@@ -1098,7 +1094,7 @@
     "R13-SEAM-STEP-PASS"
    ],
    "live_carries": 0,
-   "architect_note": "One answer to `does the other source make the hot water now`, read by planner, arbiter and comparison; the wood advisor reads its probes itself. The season switch says the burner may fire, not that it does: the pump still holds the tank's minimum and hygiene whenever the measured tank falls below need, and without a tank sensor the option takes no duty from the pump. D8-s1-03 may ship first, alone."
+   "architect_note": "One answer to `does the other source make the hot water now`, read by planner, arbiter and comparison; the wood advisor reads its probes itself. The season switch says the burner may fire, not that it does: the pump still holds the tank's minimum and hygiene whenever the measured tank falls below need, and without a tank sensor the option takes no duty from the pump. D8-s1-03 may ship first, alone. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
   },
   {
    "group": "R13-SEAM-WRITE-DOOR",
@@ -1148,7 +1144,7 @@
     "R13-HOTFIX-LIVE-1"
    ],
    "live_carries": 0,
-   "architect_note": "One `send` puts a value on the entity's grid inside the band, asks whether it can arrive, calls, and only then records it; it answers landed, held or owed and sends again within a bound. Two pull requests: valve, frequency, circulation, heat curve and MQTT; then arbiter, power switch, modes and disinfection. Grace stays per device; no second send on a missing reading; the heat curve keeps its daily budget in front of the door. A tree check refuses a service call outside it. After both hotfixes on main."
+   "architect_note": "One `send` puts a value on the entity's grid inside the band, asks whether it can arrive, calls, and only then records it; it answers landed, held or owed and sends again within a bound. Two pull requests: valve, frequency, circulation, heat curve and MQTT; then arbiter, power switch, modes and disinfection. Grace stays per device; no second send on a missing reading; the heat curve keeps its daily budget in front of the door. A tree check refuses a service call outside it. After both hotfixes on main. `inputs.write_setpoint` is half a door already: build on it."
   },
   {
    "group": "R13-SEAM-HOLD-LEDGER",
@@ -1195,7 +1191,7 @@
     "R13-SEAM-WRITE-DOOR"
    ],
    "live_carries": 0,
-   "architect_note": "Every hold is one entry: entity, value before, value written. One table says which exit gives which back. Five registration tables, `night_before` and `_RELEASED_HOLDING` go. Needs a store migration; an entity deleted for good ends with a repair after a bounded time. The frequency watchdog rests under a fault hold (D16-s3-75, a fault of its own beside D16-s3-04)."
+   "architect_note": "Every hold is one entry: entity, value before, value written. One table says which exit gives which back. The eight registration tables of off_restore.py go (consumers, writers, releases, stale, cooling, stop, before-stop, keeps), with `night_before` and `_RELEASED_HOLDING`. Needs a store migration; an entity deleted for good ends with a repair after a bounded time. The frequency watchdog rests under a fault hold (D16-s3-75, a fault of its own beside D16-s3-04)."
   },
   {
    "group": "R13-SEAM-STEP-PASS",
@@ -1240,10 +1236,10 @@
     "custom_components/heatpump_optimizer/coordinator.py"
    ],
    "after": [
-    "R13-SEAM-HOLD-LEDGER"
+    "R13-SEAM-WRITE-DOOR"
    ],
    "live_carries": 10,
-   "architect_note": "One ticker in the cycle's own order, and one frozen record of what this house can do (hot water, a switch, its modes, a driven curve) that every row function reads. The started disinfection finishes (the owner's order of 25 December) inside the same pass. Learners share `_commanded_split`: a control of their own. Supply reads the effective plan, and a closed run clears its on flag too: one half alone still switches on wrongly (D16-s2-72)."
+   "architect_note": "One ticker in the cycle's own order, and one frozen record of what this house can do (hot water, a switch, its modes, a driven curve) that every row function reads. The started disinfection finishes (the owner's order of 25 December) inside the same pass. Learners share `_commanded_split`: a control of their own. Supply reads the effective plan, and a closed run clears its on flag too: one half alone still switches on wrongly (D16-s2-72). It takes one thing from the write door, the answer that a command is still owed. With the hold ledger it shares only the file, so that is an order."
   },
   {
    "group": "R13-SEAM-POWER-LOOP",
@@ -1360,8 +1356,8 @@
    ],
    "after": [
     "R13-HONEST-SAVING",
+    "R13-QUICK-SOLVE",
     "R13-SEAM-SOLVE-RECORD",
-    "R13-SEAM-SPEED",
     "R13-SOLVE-INPUTS",
     "R13-TIMED-WISH"
    ],
@@ -1421,7 +1417,7 @@
    ],
    "after": [],
    "live_carries": 0,
-   "architect_note": "An electrical ask that follows no longer stands in for a heat ask that follows; the efficiency is asked at the store the heat goes into, never from the outdoor temperature alone; a finite floor and a cap at Carnot. Measure the external-heat threshold on a real charge: it falls by a third at a hot tank."
+   "architect_note": "An electrical ask that follows no longer stands in for a heat ask that follows; the efficiency is asked at the store the heat goes into, never from the outdoor temperature alone; a finite floor and a cap at Carnot. Measure the external-heat threshold on a real charge: it falls by a third at a hot tank. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
   },
   {
    "group": "R13-SEAM-LEARN-EVIDENCE",
@@ -1484,7 +1480,6 @@
     "D14-s1-75",
     "D15-s2-04",
     "D15-s2-05",
-    "D2-s2-01",
     "D2-s2-77",
     "D2-s4-02",
     "D2-s4-04",
@@ -1500,7 +1495,6 @@
     5134,
     5135,
     5137,
-    5255,
     5399,
     5473,
     5474,
@@ -1521,7 +1515,7 @@
    ],
    "after": [],
    "live_carries": 0,
-   "architect_note": "The learners' arithmetic: one running threshold and one floor with its source, one standby decay, one release of a deferred draw, a seed on the first sample, a day counted once, drift judged on promises made hours ahead. D2-s2-01 is re-run first: the code at the baseline seems to compare all four corners already; if it does not reproduce it goes back to the judge."
+   "architect_note": "The learners' arithmetic: one running threshold and one floor with its source, one standby decay, one release of a deferred draw, a seed on the first sample, a day counted once, drift judged on promises made hours ahead."
   },
   {
    "group": "R13-EMITTER-KNOWN",
@@ -1550,7 +1544,7 @@
     "R13-HOTFIX-LIVE-1"
    ],
    "live_carries": 0,
-   "architect_note": "What counts as known. One rule: a value with no samples gives way (COP, solar, buffer, emitters, hot water). The first figure of every emitter kind comes from the house's own loss and design temperature, since the nameplate is 3 to 10 times what one night measured. A floor for the supply temperature that emitters can use. Plans move in every house with emitters: claim the direction. A return reading goes to the store of its own loop, or to none (D17-s2-01: today it warms the wrong floor's slab and the plan stops heating)."
+   "architect_note": "What counts as known. One rule: a value with no samples gives way (COP, solar, buffer, emitters, hot water). The first figure of every emitter kind comes from the house's own loss and design temperature, since the nameplate is 3 to 10 times what one night measured. A floor for the supply temperature that emitters can use. Plans move in every house with emitters: claim the direction. A return reading goes to the store of its own loop, or to none (D17-s2-01: today it warms the wrong floor's slab and the plan stops heating). May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
   },
   {
    "group": "R13-SENSOR-PLACEMENT",
@@ -1607,7 +1601,7 @@
     "R13-SEAM-STEP-KERNEL"
    ],
    "live_carries": 3,
-   "architect_note": "The fit only the test harness enters leaves production (about 400 lines), and the experiment carries wind and rain as the plan does. Each lost check is named: dead with its code, or moved to `identify_slab`. The size of the one-zone experiment is decided here."
+   "architect_note": "The fit only the test harness enters leaves production (about 400 lines), and the experiment carries wind and rain as the plan does. Each lost check is named: dead with its code, or moved to `identify_slab`. The size of the one-zone experiment is decided here. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
   },
   {
    "group": "R13-STEP-INPUT",
@@ -1636,7 +1630,7 @@
     "R13-SYSID-ONE-FIT"
    ],
    "live_carries": 0,
-   "architect_note": "The step takes the record it builds inside today and returns its side results as one, in place of `model._step_*` written by two modules and read by two others. The dead `house` parameter goes. About 250 test call sites move with it."
+   "architect_note": "The step takes the record it builds inside today and returns its side results as one, in place of `model._step_*` written by two modules and read by two others. The dead `house` parameter goes. About 250 test call sites move with it. Waits for the walk only. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
   },
   {
    "group": "R13-SEAM-READINGS",
@@ -2060,7 +2054,7 @@
    ],
    "after": [],
    "live_carries": 0,
-   "architect_note": "A notice is raised with its entry, kept over a reload, and cleared by the first settled cycle that does not raise it again. Checks return findings and never touch the registry. A feature switched off withdraws what it said. Reverses D6-s6-03's repair: its test stays and must hold. D12-s2-78 ships first, alone: a house without hot water is offered a wrong write to the tank."
+   "architect_note": "A notice is raised with its entry, kept over a reload, and cleared by the first settled cycle that does not raise it again. Checks return findings and never touch the registry. A feature switched off withdraws what it said. Reverses D6-s6-03's repair: its test stays and must hold. D12-s2-78 ships first, alone: a house without hot water is offered a wrong write to the tank. The prototype shows the score, not the finished move: it still hands `hass` to every check, and block_duty fails 8 of 286. A check takes readings and settings only."
   },
   {
    "group": "R13-MESSAGE-PATH",
@@ -2077,7 +2071,6 @@
     "custom_components/heatpump_optimizer/issues.py",
     "custom_components/heatpump_optimizer/plan_breach.py",
     "custom_components/heatpump_optimizer/cold_watch.py",
-    "custom_components/heatpump_optimizer/config_flow.py",
     "custom_components/heatpump_optimizer/strings.json",
     "blueprints/automation/notifications.yaml"
    ],
@@ -2085,7 +2078,7 @@
     "R13-SEAM-NOTICES"
    ],
    "live_carries": 0,
-   "architect_note": "One table: event or notice, urgency (act now, look, log), group, text, button. Phone messages, trouble first; the cold alarm; fewer notices. Quiet hours queue instead of drop. A healthy year replayed gives no cold alarm. Its form part comes after R13-SETTINGS-TABLE. No cold alarm from a predicted room: a house without a room sensor gets none and is told so."
+   "architect_note": "One table: event or notice, urgency (act now, look, log), group, text, button. Phone messages, trouble first; the cold alarm; fewer notices. Quiet hours queue instead of drop. A healthy year replayed gives no cold alarm. The new choices in the form are R13-MESSAGE-FORM. No cold alarm from a predicted room: a house without a room sensor gets none and is told so."
   },
   {
    "group": "R13-ALL-WELL",
@@ -2254,7 +2247,7 @@
     "R13-SETTINGS-TABLE"
    ],
    "live_carries": 0,
-   "architect_note": "One function gives every optional input with rank, gain, what is lost without it, and whether that is measured or estimated. First setup, last page, overview, card and entity read it; the three rankings and the typed `recommended` go. The order is measured over the setup matrix (cloud). Mandatory and optional are marked alike on every page. The gap terms the three rankings compute become one record here, not earlier."
+   "architect_note": "One function gives every optional input with rank, gain, what is lost without it, and whether that is measured or estimated. First setup, last page, overview, card and entity read it; the three rankings and the typed `recommended` go. The order is measured over the setup matrix (cloud). Mandatory and optional are marked alike on every page. The gap terms the three rankings compute become one record here, not earlier. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
   },
   {
    "group": "R13-FIRST-HOUR",
@@ -2304,7 +2297,7 @@
     "R13-ASSISTANT-REMOVAL"
    ],
    "live_carries": 0,
-   "architect_note": "The approved page without AI, 28 rows, in its own four steps. The AI box only if its test passes. Everyone in the home may read it; what it changes stays with administrators. Its step that edits the form comes after R13-SETTINGS-TABLE; the others wait for nothing."
+   "architect_note": "The approved page without AI, 28 rows, in its own four steps. The AI box only if its test passes. Everyone in the home may read it; what it changes stays with administrators. It waits for no settings table: the page is an entry in the options menu and adds no setting. If R13-HOT-WATER-STEP is on main first, the row `hot_water` ships without the sentence about running short."
   },
   {
    "group": "R13-CARD-HOUSE",
@@ -2408,7 +2401,7 @@
    ],
    "after": [
     "R13-CARD-HOUSE",
-    "R13-SEAM-SPEED",
+    "R13-QUICK-SOLVE",
     "R13-SOLVE-INPUTS"
    ],
    "live_carries": 0,
@@ -2486,7 +2479,7 @@
     "R13-SEAM-STEP-KERNEL"
    ],
    "live_carries": 25,
-   "architect_note": "What is left of one engine: lower-floor special cases, `SplitZone.air_c`, `house_slab_c`, a zone's own night limit, a loss set to 0 that keeps the measured one. P11's list is checked once and closed."
+   "architect_note": "What is left of one engine: lower-floor special cases, `SplitZone.air_c`, `house_slab_c`, a zone's own night limit, a loss set to 0 that keeps the measured one. P11's list is checked once and closed. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
   },
   {
    "group": "R13-NZONE-ROOM-LAW",
@@ -2509,7 +2502,7 @@
    "after": [
     "R13-EMITTER-KNOWN",
     "R13-ONE-ENGINE-END",
-    "R13-SEAM-SPEED"
+    "R13-QUICK-SOLVE"
    ],
    "live_carries": 0,
    "architect_note": "Part 1 of the approved design: thermostat law, circuit supply, ceilings per room, one judge. Shadow only, writes nothing. Its extra solves are the quick solve."
@@ -2621,7 +2614,7 @@
     "R13-SYSID-ONE-FIT"
    ],
    "live_carries": 0,
-   "architect_note": "The facts of the one-source study that have no comparing check, and the repeated rows that are one fact. Python owns; card, services and texts are compared by the test #5063 began. Nine solver defaults read const. D7-s3-01 is cured by #5063: its harness is run and it closes here. Predict from the counter after R13-MEASURES-HONEST."
+   "architect_note": "The facts of the one-source study that have no comparing check, and the repeated rows that are one fact. Python owns; card, services and texts are compared by the test #5063 began. Nine solver defaults read const. D7-s3-01 is cured by #5063: its harness is run and it closes here. Predict from the counter after R13-MEASURES-HONEST. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
   },
   {
    "group": "R13-HA-RULES",
@@ -2908,8 +2901,10 @@
     "D5-s2-65",
     "D5-s2-66",
     "D6-gh-01",
+    "D6-gh-05",
     "D6-s1-01",
     "D6-s1-02",
+    "D6-s1-03",
     "D6-s10-02",
     "D6-s10-06",
     "D6-s2-02",
@@ -2943,7 +2938,9 @@
    "files": [
     "README.md",
     "docs/",
-    "blueprints/"
+    "blueprints/",
+    "RELEASE_NOTES.md",
+    "SECURITY.md"
    ],
    "after": [
     "R12-LEDGERED-SURVIVORS",
@@ -2963,6 +2960,7 @@
     "R13-HYBRID-SOURCE",
     "R13-LEARNER-LAWS",
     "R13-LOOK-BACK",
+    "R13-MESSAGE-FORM",
     "R13-NUMBER-DOOR",
     "R13-NZONE-BARE-VALVES",
     "R13-NZONE-FORM",
@@ -2978,7 +2976,7 @@
     "R13-WHAT-IF-DAY-WARMTH"
    ],
    "live_carries": 16,
-   "architect_note": "README and docs: 40 judged sentences and the sentences lost in a merge (#4379). Each product group already corrects what it makes false (R13-DOCS-CHANGE-FIRST), so this is the rest."
+   "architect_note": "README and docs: 40 judged sentences and the sentences lost in a merge (#4379). Each product group already corrects what it makes false (R13-DOCS-CHANGE-FIRST), so this is the rest. With RELEASE_NOTES.md and SECURITY.md, which users read."
   },
   {
    "group": "R12-TEXT-product-strings",
@@ -3041,6 +3039,7 @@
     "R13-HYBRID-SOURCE",
     "R13-LEARNER-LAWS",
     "R13-LOOK-BACK",
+    "R13-MESSAGE-FORM",
     "R13-NUMBER-DOOR",
     "R13-NZONE-BARE-VALVES",
     "R13-NZONE-FORM",
@@ -3077,7 +3076,6 @@
     "D5-s1-28",
     "D5-s1-29",
     "D5-s1-53",
-    "D5-s3-01",
     "D5-s3-02",
     "D5-s3-03",
     "D5-s3-04",
@@ -3211,7 +3209,6 @@
     4389,
     4527,
     5511,
-    5526,
     5756,
     5776,
     5777,
@@ -3245,6 +3242,7 @@
     "R13-HYBRID-SOURCE",
     "R13-LEARNER-LAWS",
     "R13-LOOK-BACK",
+    "R13-MESSAGE-FORM",
     "R13-NUMBER-DOOR",
     "R13-NZONE-BARE-VALVES",
     "R13-NZONE-FORM",
@@ -3260,7 +3258,7 @@
     "R13-WHAT-IF-DAY-WARMTH"
    ],
    "live_carries": 9,
-   "architect_note": "Comments of the package and the card that contradict the code. First strike out what the refactorings deleted."
+   "architect_note": "Comments of the package and the card that contradict the code. First strike out what the refactorings deleted. In four parallel lanes by seam, as for the tools. D5-s3-34 (defrost.py) keeps five of its nine units: lines 100, 198, 263 and 503, and in line 306 only the clause on NaN. Lines 85, 161, 352 and 610 and the first clause of 306 are true at the baseline: leave them alone (issue 5776)."
   },
   {
    "group": "R12-TEXT-comments-tooling",
@@ -3590,8 +3588,6 @@
     "D5-s5-24",
     "D6-gh-03",
     "D6-gh-04",
-    "D6-gh-05",
-    "D6-s1-03",
     "D6-s1-04",
     "D6-s5-04",
     "D6-s5-08",
@@ -3644,9 +3640,7 @@
    "files": [
     "dev/",
     "CLAUDE.md",
-    "SECURITY.md",
-    "ROADMAP.md",
-    "RELEASE_NOTES.md"
+    "ROADMAP.md"
    ],
    "after": [],
    "live_carries": 3,
@@ -3779,6 +3773,7 @@
     "R13-HYBRID-SOURCE",
     "R13-LEARNER-LAWS",
     "R13-LOOK-BACK",
+    "R13-MESSAGE-FORM",
     "R13-NUMBER-DOOR",
     "R13-NZONE-BARE-VALVES",
     "R13-NZONE-FORM",
@@ -3901,6 +3896,62 @@
    ],
    "live_carries": 0,
    "architect_note": "The seventh slider, warmth by day, and its place in the three ready positions. It comes when the thermostat and the new objective have made it move the house. Shown first, in the study's six houses: one degree more leaves no house cooler, where four of six became slightly cooler before. If that does not hold, the slider stays away and the figures go to the owner."
+  },
+  {
+   "group": "R13-QUICK-SOLVE",
+   "wave": 1,
+   "size": "M",
+   "seam": "solver",
+   "adr": "ADR-R13-007",
+   "design": "owed",
+   "findings": [
+    "D15-s3-77",
+    "D9-s1-03",
+    "D9-s1-04",
+    "D9-s1-77"
+   ],
+   "issues": [
+    5433,
+    5435,
+    5438,
+    5503
+   ],
+   "absorbs": [],
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/work.py",
+    "custom_components/heatpump_optimizer/solve_gate.py",
+    "custom_components/heatpump_optimizer/whatif.py",
+    "tests/stress.py"
+   ],
+   "after": [
+    "R13-SEAM-SOLVE-RECORD",
+    "R13-SEAM-SPEED"
+   ],
+   "live_carries": 0,
+   "architect_note": "The solve from the plan in hand, and the quick solve. A solve after a changed bound descends from the plan that stands; one quick solve (from today's plan, one start) serves the what-if page, the wish's answer and the room ceilings. Background solves take their turn by what they cost. Aim: the quick solve under 9 s on a Pi 4 in every kind of house; estimated before this round's work 1 to 4 s without a buffer tank, 12 s with one zone and a tank, 40 s with two, 33 to 45 s with a wood tank. The check: one row per kind of house in the stress run. A kind that reads under 9 s may not rise above it; a kind above it stands in a list with its figure, which may only fall. May not raise `duplication_copies` or `params_over_10`, explained or not: one new copy costs 8.9 and alone loses the target."
+  },
+  {
+   "group": "R13-MESSAGE-FORM",
+   "wave": 2,
+   "size": "S",
+   "seam": "setup",
+   "adr": "ADR-R13-011",
+   "design": "none",
+   "findings": [],
+   "issues": [],
+   "absorbs": [],
+   "files": [
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "tests/golden/config_flow.json"
+   ],
+   "after": [
+    "R13-MESSAGE-PATH",
+    "R13-SETTINGS-TABLE"
+   ],
+   "live_carries": 0,
+   "architect_note": "The choices of the messages in the form: which urgency reaches the phone, and quiet hours that queue. Rows of the one settings table, never rows of their own. Until it lands the messages use the settings there are today."
   },
   {
    "group": "R13-HOTFIX-LIVE-1",
@@ -4388,6 +4439,7 @@
     "R13-HYBRID-SOURCE",
     "R13-LEARNER-LAWS",
     "R13-LOOK-BACK",
+    "R13-MESSAGE-FORM",
     "R13-NUMBER-DOOR",
     "R13-NZONE-BARE-VALVES",
     "R13-NZONE-FORM",
@@ -6815,9 +6867,9 @@
    "kind": "bug",
    "class": "N-solve-recompute",
    "issue": 5433,
-   "group": "R13-SEAM-SPEED",
+   "group": "R13-QUICK-SOLVE",
    "verdict": "keep",
-   "into": "R13-SEAM-SPEED",
+   "into": "R13-QUICK-SOLVE",
    "reason": "resolve-from-incumbent"
   },
   {
@@ -7527,18 +7579,6 @@
    "verdict": "keep",
    "into": "R13-SEAM-STEP-KERNEL",
    "reason": "coupling-text"
-  },
-  {
-   "id": "D2-s2-01",
-   "dimension": "D2",
-   "severity": "medium",
-   "kind": "bug",
-   "class": "N-wrong-law",
-   "issue": 5255,
-   "group": "R13-LEARNER-LAWS",
-   "verdict": "keep",
-   "into": "R13-LEARNER-LAWS",
-   "reason": "run again first: the code at the baseline seems to do what the finding asks for; back to the judge if it does not show"
   },
   {
    "id": "D2-s2-71",
@@ -10251,18 +10291,6 @@
    "verdict": "keep",
    "into": "R12-TEXT-dev-docs",
    "reason": "text of this surface"
-  },
-  {
-   "id": "D5-s3-01",
-   "dimension": "D5",
-   "severity": "medium",
-   "kind": "bug",
-   "class": "I5",
-   "issue": 5526,
-   "group": "R12-TEXT-comments-production",
-   "verdict": "keep",
-   "into": "R12-TEXT-comments-production",
-   "reason": "run again first: the Finnish sentence at the baseline has both figures in the right place; back to the judge if it does not show"
   },
   {
    "id": "D5-s3-02",
@@ -13547,9 +13575,9 @@
    "kind": "hygiene",
    "class": "I5",
    "issue": 5785,
-   "group": "R12-TEXT-dev-docs",
+   "group": "R13-TEXT-DOCS",
    "verdict": "keep",
-   "into": "R12-TEXT-dev-docs",
+   "into": "R13-TEXT-DOCS",
    "reason": "text of this surface"
   },
   {
@@ -13583,9 +13611,9 @@
    "kind": "hygiene",
    "class": "I5",
    "issue": 5785,
-   "group": "R12-TEXT-dev-docs",
+   "group": "R13-TEXT-DOCS",
    "verdict": "keep",
-   "into": "R12-TEXT-dev-docs",
+   "into": "R13-TEXT-DOCS",
    "reason": "text of this surface"
   },
   {
@@ -15791,9 +15819,9 @@
    "kind": "bug",
    "class": "N-solve-recompute",
    "issue": 5435,
-   "group": "R13-SEAM-SPEED",
+   "group": "R13-QUICK-SOLVE",
    "verdict": "keep",
-   "into": "R13-SEAM-SPEED",
+   "into": "R13-QUICK-SOLVE",
    "reason": "resolve-from-incumbent"
   },
   {
@@ -15803,9 +15831,9 @@
    "kind": "bug",
    "class": "N-unbudgeted-background",
    "issue": 5503,
-   "group": "R13-SEAM-SPEED",
+   "group": "R13-QUICK-SOLVE",
    "verdict": "keep",
-   "into": "R13-SEAM-SPEED",
+   "into": "R13-QUICK-SOLVE",
    "reason": "background-by-cost"
   },
   {
@@ -15839,9 +15867,9 @@
    "kind": "bug",
    "class": "N-solve-recompute",
    "issue": 5438,
-   "group": "R13-SEAM-SPEED",
+   "group": "R13-QUICK-SOLVE",
    "verdict": "keep",
-   "into": "R13-SEAM-SPEED",
+   "into": "R13-QUICK-SOLVE",
    "reason": "resolve-from-incumbent"
   },
   {
@@ -15982,7 +16010,15 @@
    "group": "R13-FIX-TWO-FLOOR-VALVE",
    "adr": "ADR-R13-006",
    "metrics": {},
-   "dS": 0
+   "dS": 0,
+   "fitness": [
+    "structure budgets",
+    "gate-only tripwires",
+    "behaviour inventory",
+    "mutation kill rate",
+    "change coupling",
+    "duplication_copies and params_over_10 do not rise"
+   ]
   },
   {
    "group": "R13-STRESS-GUARD",
@@ -16027,7 +16063,7 @@
     "behaviour inventory",
     "mutation kill rate",
     "change coupling",
-    "card_drift: same markup from the same inputs",
+    "card_drift: same markup from the same inputs, but for the claimed blanks between attributes",
     "no function leaves the census by losing its braces"
    ],
    "basis": "measured on a prototype"
@@ -16071,7 +16107,8 @@
     "change coupling",
     "held and top states equal to the last bit over the plant matrix",
     "step time not up (R13-STRESS-GUARD)",
-    "`k_slab / (ua + k_slab)` spelled only in valve_store"
+    "`k_slab / (ua + k_slab)` spelled only in valve_store",
+    "duplication_copies and params_over_10 do not rise"
    ],
    "basis": "measured on a prototype"
   },
@@ -16079,7 +16116,17 @@
    "group": "R13-SEAM-SPEED",
    "adr": "ADR-R13-007",
    "metrics": {},
-   "dS": 0
+   "dS": 0,
+   "fitness": [
+    "structure budgets",
+    "gate-only tripwires",
+    "behaviour inventory",
+    "mutation kill rate",
+    "change coupling",
+    "reflective_writes back to 13, its value at the baseline",
+    "golden plans equal, or claimed with their direction",
+    "duplication_copies and params_over_10 do not rise"
+   ]
   },
   {
    "group": "R13-SEAM-SOLVE-RECORD",
@@ -16095,7 +16142,8 @@
     "mutation kill rate",
     "change coupling",
     "no `**` of a mapping into a package function",
-    "every golden plan equal, or claimed with its direction"
+    "every golden plan equal, or claimed with its direction",
+    "duplication_copies and params_over_10 do not rise"
    ],
    "basis": "measured on a prototype"
   },
@@ -16112,7 +16160,8 @@
     "behaviour inventory",
     "mutation kill rate",
     "change coupling",
-    "no comparison of a pin with 0.5 outside manual_plan"
+    "no comparison of a pin with 0.5 outside manual_plan",
+    "duplication_copies and params_over_10 do not rise"
    ],
    "basis": "measured on a prototype"
   },
@@ -16120,19 +16169,43 @@
    "group": "R13-SEAM-OBJECTIVE",
    "adr": "ADR-R13-005",
    "metrics": {},
-   "dS": 0
+   "dS": 0,
+   "fitness": [
+    "structure budgets",
+    "gate-only tripwires",
+    "behaviour inventory",
+    "mutation kill rate",
+    "change coupling",
+    "duplication_copies and params_over_10 do not rise"
+   ]
   },
   {
    "group": "R13-HOT-WATER-STEP",
    "adr": "ADR-R13-005",
    "metrics": {},
-   "dS": 0
+   "dS": 0,
+   "fitness": [
+    "structure budgets",
+    "gate-only tripwires",
+    "behaviour inventory",
+    "mutation kill rate",
+    "change coupling",
+    "duplication_copies and params_over_10 do not rise"
+   ]
   },
   {
    "group": "R13-HYBRID-SOURCE",
    "adr": "ADR-R13-005",
    "metrics": {},
-   "dS": 0
+   "dS": 0,
+   "fitness": [
+    "structure budgets",
+    "gate-only tripwires",
+    "behaviour inventory",
+    "mutation kill rate",
+    "change coupling",
+    "duplication_copies and params_over_10 do not rise"
+   ]
   },
   {
    "group": "R13-SEAM-WRITE-DOOR",
@@ -16186,7 +16259,15 @@
    "group": "R13-COP-LEARNER",
    "adr": "ADR-R13-008",
    "metrics": {},
-   "dS": 0
+   "dS": 0,
+   "fitness": [
+    "structure budgets",
+    "gate-only tripwires",
+    "behaviour inventory",
+    "mutation kill rate",
+    "change coupling",
+    "duplication_copies and params_over_10 do not rise"
+   ]
   },
   {
    "group": "R13-SEAM-LEARN-EVIDENCE",
@@ -16204,7 +16285,15 @@
    "group": "R13-EMITTER-KNOWN",
    "adr": "ADR-R13-008",
    "metrics": {},
-   "dS": 0
+   "dS": 0,
+   "fitness": [
+    "structure budgets",
+    "gate-only tripwires",
+    "behaviour inventory",
+    "mutation kill rate",
+    "change coupling",
+    "duplication_copies and params_over_10 do not rise"
+   ]
   },
   {
    "group": "R13-SENSOR-PLACEMENT",
@@ -16226,7 +16315,8 @@
     "mutation kill rate",
     "change coupling",
     "no reader of `_slab_fit_used` or `.identify()` remains",
-    "every removed check is listed by name"
+    "every removed check is listed by name",
+    "duplication_copies and params_over_10 do not rise"
    ],
    "basis": "measured on a prototype"
   },
@@ -16245,7 +16335,8 @@
     "change coupling",
     "no parameter a function never reads",
     "no wrapper that keeps the old signature",
-    "step time not up"
+    "step time not up",
+    "duplication_copies and params_over_10 do not rise"
    ],
    "basis": "measured on a prototype"
   },
@@ -16388,7 +16479,8 @@
     "behaviour inventory",
     "mutation kill rate",
     "change coupling",
-    "the removed rankings are deleted, not wrapped"
+    "the removed rankings are deleted, not wrapped",
+    "duplication_copies and params_over_10 do not rise"
    ],
    "basis": "measured on a prototype"
   },
@@ -16444,7 +16536,15 @@
    "group": "R13-ONE-ENGINE-END",
    "adr": "ADR-R13-013",
    "metrics": {},
-   "dS": 0
+   "dS": 0,
+   "fitness": [
+    "structure budgets",
+    "gate-only tripwires",
+    "behaviour inventory",
+    "mutation kill rate",
+    "change coupling",
+    "duplication_copies and params_over_10 do not rise"
+   ]
   },
   {
    "group": "R13-NZONE-ROOM-LAW",
@@ -16484,9 +16584,10 @@
     "mutation kill rate",
     "change coupling",
     "a name is added only for one fact, never for equal values",
-    "the comparing test fails when either side moves"
+    "the comparing test fails when either side moves",
+    "duplication_copies and params_over_10 do not rise"
    ],
-   "basis": "estimated from the clusters left"
+   "basis": "estimated from the clusters left, no prototype"
   },
   {
    "group": "R13-HA-RULES",
@@ -16599,6 +16700,27 @@
   {
    "group": "R13-WHAT-IF-DAY-WARMTH",
    "adr": "ADR-R13-012",
+   "metrics": {},
+   "dS": 0
+  },
+  {
+   "group": "R13-QUICK-SOLVE",
+   "adr": "ADR-R13-007",
+   "metrics": {},
+   "dS": 0,
+   "fitness": [
+    "structure budgets",
+    "gate-only tripwires",
+    "behaviour inventory",
+    "mutation kill rate",
+    "change coupling",
+    "quick solve per kind of house: under 9 s on a Pi 4 it stays there, above it the listed figure only falls",
+    "duplication_copies and params_over_10 do not rise"
+   ]
+  },
+  {
+   "group": "R13-MESSAGE-FORM",
+   "adr": "ADR-R13-011",
    "metrics": {},
    "dS": 0
   },
@@ -17637,7 +17759,7 @@
    "check": "tokens per merged group after the first ten merges, against the assumption in PLAN.md section 6"
   },
   {
-   "risk": "R13-SEAM-SPEED does not bring the small tank behind a valve under 60 s on a Pi 4. The room law, the what-if page and the objective all stand on it.",
+   "risk": "R13-SEAM-SPEED does not bring the small tank behind a valve under 60 s on a Pi 4. The quick solve and the objective stand on it, and on the quick solve the room law, the thermostat and the what-if page.",
    "check": "stress rows per kind of house at the group's first head; if over, the objective's second descent is dropped for that kind"
   },
   {
@@ -17710,7 +17832,8 @@
     "R13-SAFE-STOP",
     "R13-CARD-HOUSE-ZONES",
     "R13-PAUSE",
-    "R13-WHAT-IF-PAGE"
+    "R13-WHAT-IF-PAGE",
+    "R13-MESSAGE-FORM"
    ]
   },
   {
@@ -17740,33 +17863,34 @@
   "start": "2027-01-03T06:00:00Z",
   "method": "closing_mc.py, 1200 seeded runs over the plan's own edges: 20 slots, three groups at once in coordinator.py, the weekly allowance priced at round 12's measured pace, design notes charged, 15 to 60 late groups, what an earlier release needs goes first",
   "allowance_no_limit": {
-   "p50": "2027-01-19",
-   "p80": "2027-01-21"
+   "p50": "2027-01-20",
+   "p80": "2027-01-22"
   },
   "allowance_half_again": {
    "p50": "2027-01-21",
    "p80": "2027-01-23"
   },
   "allowance_a_third_less": {
-   "p50": "2027-01-29",
-   "p80": "2027-02-03"
+   "p50": "2027-01-30",
+   "p80": "2027-02-04"
   },
   "two_at_once_in_coordinator": {
-   "p50": "2027-01-25",
+   "p50": "2027-01-26",
    "p80": "2027-01-29"
   },
   "late_groups_55_to_80": {
    "p50": "2027-01-25",
-   "p80": "2027-01-29"
+   "p80": "2027-01-28"
   },
-  "replan": "2027-01-20T10:22Z with two at once in coordinator.py, without an allowance limit and without late groups of its own",
+  "replan": "2027-01-20T11:31Z with two at once in coordinator.py, without an allowance limit and without late groups of its own",
   "cuts_p50": {
    "v12.1.0": "2027-01-10",
    "v12.2.0": "2027-01-15",
    "v12.3.0": "2027-01-17",
    "v13.0.0": "2027-01-24"
   },
-  "bare_valves": "about a day at even odds together with the slider's own group, against revision 2"
+  "bare_valves": "about a day at even odds together with the slider's own group, against revision 2",
+  "moves_it_most": "what one week's token allowance buys"
  },
  "holdouts": "dev/audit/rounds/round13/PLAN/holdouts/fork.json",
  "draft": "dev/audit/rounds/round13/PLAN/roster/wave-r13-groups.json",
@@ -17776,7 +17900,7 @@
   },
   "pin": {
    "roster_path": "dev/audit/rounds/round13/PLAN/roster/wave-r13-groups.json",
-   "roster_blob": "a76d049b2b1fb10b9b2053d254f393e9bdbabf3b",
+   "roster_blob": "2e26baea2606559a5e556bdf2567280a3f7f3d0c",
    "start": "2027-01-03T06:00:00Z",
    "durations_blob": "d6ece5958f6b8f3e720ae3cf6faba16574294176"
   },
@@ -18076,16 +18200,11 @@
     "rank": 1,
     "removes": [
      "D14-s3-06",
-     "D15-s3-77",
      "D9-s1-02",
-     "D9-s1-03",
-     "D9-s1-04",
-     "D9-s1-77",
      "D9-s3-04"
     ],
     "classes": [
-     "N-solve-recompute",
-     "N-unbudgeted-background"
+     "N-solve-recompute"
     ]
    },
    "R13-SEAM-SOLVE-RECORD": {
@@ -18314,7 +18433,6 @@
      "D14-s1-75",
      "D15-s2-04",
      "D15-s2-05",
-     "D2-s2-01",
      "D2-s2-77",
      "D2-s4-02",
      "D2-s4-04",
@@ -18326,7 +18444,6 @@
     "classes": [
      "N-confounded-learner",
      "N-period-rollover",
-     "N-wrong-law",
      "P10",
      "P2",
      "P5"
@@ -18811,8 +18928,10 @@
      "D5-s2-65",
      "D5-s2-66",
      "D6-gh-01",
+     "D6-gh-05",
      "D6-s1-01",
      "D6-s1-02",
+     "D6-s1-03",
      "D6-s10-02",
      "D6-s10-06",
      "D6-s2-02",
@@ -18864,7 +18983,6 @@
      "D5-s1-28",
      "D5-s1-29",
      "D5-s1-53",
-     "D5-s3-01",
      "D5-s3-02",
      "D5-s3-03",
      "D5-s3-04",
@@ -19274,8 +19392,6 @@
      "D5-s5-24",
      "D6-gh-03",
      "D6-gh-04",
-     "D6-gh-05",
-     "D6-s1-03",
      "D6-s1-04",
      "D6-s5-04",
      "D6-s5-08",
@@ -19404,6 +19520,23 @@
     "examined_by": "round 14's finders, whole dimension, at a baseline after this group's merge"
    },
    "R13-WHAT-IF-DAY-WARMTH": {
+    "rank": 2,
+    "examined_by": "round 14's finders, whole dimension, at a baseline after this group's merge"
+   },
+   "R13-QUICK-SOLVE": {
+    "rank": 1,
+    "removes": [
+     "D15-s3-77",
+     "D9-s1-03",
+     "D9-s1-04",
+     "D9-s1-77"
+    ],
+    "classes": [
+     "N-solve-recompute",
+     "N-unbudgeted-background"
+    ]
+   },
+   "R13-MESSAGE-FORM": {
     "rank": 2,
     "examined_by": "round 14's finders, whole dimension, at a baseline after this group's merge"
    },
@@ -19627,6 +19760,11 @@
    },
    {
     "from": "R12-TEXT-comments-production",
+    "to": "R13-MESSAGE-FORM",
+    "adr": "ADR-R13-018"
+   },
+   {
+    "from": "R12-TEXT-comments-production",
     "to": "R13-MESSAGE-PATH",
     "adr": "ADR-R13-018"
    },
@@ -19772,6 +19910,11 @@
    },
    {
     "from": "R12-TEXT-comments-tests",
+    "to": "R13-MESSAGE-FORM",
+    "adr": "ADR-R13-018"
+   },
+   {
+    "from": "R12-TEXT-comments-tests",
     "to": "R13-MESSAGE-PATH",
     "adr": "ADR-R13-018"
    },
@@ -19913,6 +20056,11 @@
    {
     "from": "R12-TEXT-product-strings",
     "to": "R13-LOOK-BACK",
+    "adr": "ADR-R13-018"
+   },
+   {
+    "from": "R12-TEXT-product-strings",
+    "to": "R13-MESSAGE-FORM",
     "adr": "ADR-R13-018"
    },
    {
@@ -20107,6 +20255,11 @@
    },
    {
     "from": "R13-CLOSEOUT-CLEANUP",
+    "to": "R13-MESSAGE-FORM",
+    "adr": "ADR-R13-018"
+   },
+   {
+    "from": "R13-CLOSEOUT-CLEANUP",
     "to": "R13-MESSAGE-PATH",
     "adr": "ADR-R13-018"
    },
@@ -20288,6 +20441,11 @@
    {
     "from": "R13-TEXT-DOCS",
     "to": "R13-LOOK-BACK",
+    "adr": "ADR-R13-018"
+   },
+   {
+    "from": "R13-TEXT-DOCS",
+    "to": "R13-MESSAGE-FORM",
     "adr": "ADR-R13-018"
    },
    {
