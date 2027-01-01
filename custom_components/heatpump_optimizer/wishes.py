@@ -71,14 +71,14 @@ class Wishes:
         return min(ends, key=lambda end: end.timestamp(), default=None)
 
 
-def timer(track: Callable[..., Callable[[], None]], due: Callable[[datetime], None]) -> Callable[[datetime | None], None]:
-    """``arm(end)``: one pending call of ``due`` at ``end``, in place of the last; ``None`` only drops it."""
+def timer(later: Callable[[float], Callable[[], None]]) -> Callable[[float | None], None]:
+    """``arm(seconds)``: one pending call ``later``, in place of the last; ``None`` only drops it."""
     pending: list[Callable[[], None]] = []
 
-    def arm(end: datetime | None) -> None:
+    def arm(after: float | None) -> None:
         while pending:
             pending.pop()()
-        if end is not None:
-            pending.append(track(due, end))
+        if after is not None:
+            pending.append(later(after))
 
     return arm

@@ -31,7 +31,7 @@ from .const import (
     ENTITY_FAMILY_OVERRIDES,
 )
 from . import heat_curve
-from .payload import REASON_BLOCK, Payload
+from .payload import REASON_BLOCK, REASON_PUMP_MODE, Payload
 from .thermal_model import channel_heating_steps
 
 if TYPE_CHECKING:  # coordinator imports this module
@@ -102,9 +102,9 @@ def _switched_on(action: Mapping[str, Any]) -> bool:
 
 
 def _under_block(action: Mapping[str, Any] | None) -> bool:
-    """Whether the block overlay holds a channel of this action at zero."""
+    """Whether a block, or the pump's own mode, holds a channel of this action at zero."""
     action = action or {}
-    return REASON_BLOCK in (action.get("space_reason"), action.get("dhw_reason"))
+    return not {REASON_BLOCK, REASON_PUMP_MODE}.isdisjoint((action.get("space_reason"), action.get("dhw_reason")))
 
 
 def action_mode(action: Mapping[str, Any] | None) -> Any:

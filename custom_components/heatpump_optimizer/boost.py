@@ -33,7 +33,8 @@ from weakref import WeakKeyDictionary
 
 from .store import QuarantiningStore, load_mapping, save_held
 from .store_schema import admitted
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
 from . import away as away_mode, solve_gate, work
@@ -740,8 +741,28 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
             no_duty=specs.no_duty,
         )
     coord.adopt_action(action)
+    _arm_end(coord, held.book.next_end(), now)
     if held.space_settle_until != tail:
         _schedule_persist(coord)
+
+
+_TIMERS: WeakKeyDictionary[Any, Callable[[float | None], None]] = WeakKeyDictionary()
+
+
+def _arm_end(coord: Any, end: datetime | None, now: datetime) -> None:
+    """The one timer, set again at each overlay: the next end is actuated as a press is, from the plan in hand."""
+    arm = _TIMERS.get(coord)
+    if arm is None:
+        if end is None or getattr(coord, "entry", None) is None or not hasattr(coord, "async_apply_held"):
+            return
+
+        @callback
+        def due(_now: datetime) -> None:
+            coord.tasks.spawn(coord.async_apply_held())
+
+        arm = _TIMERS[coord] = wishes.timer(lambda after: async_call_later(coord.hass, after, due))
+        coord.entry.async_on_unload(partial(arm, None))
+    arm(None if end is None else max(0.0, utc_elapsed_seconds(end, now)))
 
 
 def _store(coord: _BoostCoord) -> QuarantiningStore[dict[str, Any]]:
