@@ -1,0 +1,19 @@
+SHA 6ab45d7b0b94c46a9fe9a6bb1bf80823a1635030
+CMD local pure-Python targeted mutants (INPUTS order, GAINS order, zone_groups guard, modbus _in_role_unit, device_prefill.resolve, de.json check, stars)
+MUTANT swap_indoor_outdoor_in_INPUTS dynamic_check_passes= False pos= [233, 17, 324, 145, 426, 561]
+MUTANT swap_indoor_dhw_same_gain dynamic_check_passes= True first_two= ['dhw_temp_entity', 'indoor_temp_entity']
+MUTANT reverse_GAINS best_first_check_passes= False pos= [495, 572, 171, 273, 364, 21]
+CHECK zone_groups[0].sensor_entity baseline indoor_present= False
+MUTANT drop_zone_groups_indoor_guard indoor_present= True
+CHECK ROLE_FILTERS power_keys= ['unit_capacity'] temp_keys= ['outdoor_temp_entity', 'dhw_temp_entity', 'heat_pump_supply_temp_entity']
+CHECK modbus unit_capacity 14000W scale=1.0 -> 14.0
+CHECK modbus unit_capacity 14000W scale=0.1 -> 14000
+CHECK modbus outdoor_temp_entity 68F scale=1.0 -> 20.0
+CHECK modbus outdoor_temp_entity 293.15K scale=1.0 -> 20.0
+CHECK features_surface old_terms hits de user_sensors= False
+CHECK features_surface old_terms hits de options.entities_pump= False
+CHECK fixed regex empf[eo]hl hits de options.entities_pump= True 'Optional. Und bei einer cloudverbundenen Wärmepumpe dringend empfohlen. Ein, solange die W'
+CHECK baseline defaulted_required_rows= []
+CHECK baseline required_rows= []
+CHECK OPTION_ROWS empty optional count= 72
+RC 0
