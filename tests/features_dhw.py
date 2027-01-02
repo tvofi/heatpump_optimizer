@@ -3415,8 +3415,8 @@ _r12d_ref_p = ThermalParameters.from_config(_r12c_tm.store_as_two_tanks({
     "buffer_tank_volume": 500.0, "combi_potable_volume_l": 20.0,
     "zone_groups": [_r12d_grp("a", 0.5), _r12d_grp("b", 0.5)],
 }))
-# On the rating's emitters. Believed weak, the radiators ask for a hotter store, and the slab fed around the valve takes that water as it is: the
-# plan then holds the large rooms at 19.5 and lets the small one reach 25.7; the rating's plan on such a house leaves 18.1 and 24.4.
+# On the rating's emitters. Believed weak, the radiators ask for a hotter store, and the slab around the valve takes that water raw.
+# That plan holds the large rooms at 19.5 and lets the small one reach 25.7. The rating's plan on such a house leaves 18.1 and 24.4.
 _r12d_p.emitters_rated = _r12d_ref_p.emitters_rated = True
 _r12d_px = np.array([0.6 if h < 6 else 2.0 if h < 10 else 0.8 if h < 15 else 1.8 if h < 21 else 1.2 for h in np.arange(48) * 0.5])
 _r12d_st = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,

@@ -498,9 +498,9 @@ the plan measures the real strength within days and moves from this start toward
 it. Where the optimizer writes the valve's water temperature, it never asks for
 more than 45 °C with a floor loop behind the valve, or 55 °C without one.
 
-Earlier versions started at the heat pump's figure. Where that was too strong, the
-learned heat loss had grown to make up for it. After the update that learned value
-stays, and its count starts over, so the next dark hours can correct it quickly.
+A heat loss learned beside the heat pump's figure may have grown to make up for it.
+Such a value stays, and its count starts over once, so the next dark hours can
+correct it quickly.
 
 Until the emitters are measured, the heat-loss learning does not rely on either
 figure: with a sensor in the tank, what the tank loses tells it what the house got.
