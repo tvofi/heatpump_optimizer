@@ -1,2 +1,3 @@
 PROGRESS 2027-01-02T15:52:00Z g23 claimed base=04b1515cfc1898970e51d47c228030ee41f2e3e3 reading review and reproducing dead.py
 PROGRESS 2027-01-02T16:13:00Z g23 point1-fixed dead.py garage+6h(17.0) hall+5h(17.4) bed+12h(14.7) healthy=0 week_hol=0 week_floor=0; awaiting archscore then merging r13-write-door-joined
+PROGRESS 2027-01-02T16:21:40Z g23 merged=18734f93b0a86abf5fef40c9d62822098acad869 structure=0; doc_claims class_ratchet harness_headers features_surface running
