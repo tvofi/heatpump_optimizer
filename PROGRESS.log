@@ -113,3 +113,4 @@
 1798896157 INIT r13-quick-solve
 1798896174 HB alive
 1798896239 CKPT plants and null control started snapshot dee5d68e2262
+1798896244 HB waits for done-plants
