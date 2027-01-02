@@ -8190,7 +8190,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "frozen ea61fa1b8c0a; joined with main after v12.1.0, then the delta",
+    "next_step": "approved ea61fa1b8c0a; goes with the beta 2 batch",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-HELP-PAGE, R13-CARD-HOUSE, R13-SETUP-BOX-SPACE, R13-CARD-HELPERS, R13-CARD-DRAWINGS, R13-CALENDAR-AND-SMALL, R13-BLUEPRINTS, R13-SEAM-SOLVE-RECORD, R13-HYBRID-SOURCE): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10327,7 +10327,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "built at Antigravity 64be378105c6, two reds and cut runs; sent back, then the Opus review",
+    "next_step": "built 6ab45d7b0b94; reading at Antigravity, then batch",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-HELP-PAGE, R13-CARD-HOUSE, R13-PROCESS-VIEW-LOOSE-PIPE, R13-SETUP-BOX-SPACE, R13-NZONE-FULL-MODEL, R13-CARD-HELPERS, R13-CARD-DRAWINGS, R13-CALENDAR-AND-SMALL, R13-SEAM-STEP-KERNEL, R13-SEAM-SOLVE-RECORD, R13-HYBRID-SOURCE, R13-HONEST-SAVING, R13-THERMOSTAT, R13-COP-LEARNER, R13-FIX-LOOP-READING, R13-EMITTER-KNOWN, R13-MESSAGE-PATH, R13-STEP-INPUT, R13-SEAM-FEEDS, R13-SETTINGS-TABLE, R13-PRICE-SOURCES, R13-BACKUP-HEATER, R13-ALL-WELL, R13-SEAM-ENTITIES): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -11137,7 +11137,8 @@
     "Night findings of 2 January for this group (R13-NZONE-ACTUATION). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- The trial asks for these changes to the actuation design: use the write door's Standing with two rules in place of C5's and C6's own test of ours; one hold-ledger HOLDS row for the family room_thermostat/<group id>; send half degrees to a climate that states no step; in C9 wait 10 s and re-read each room before its call; say what happens when persons close more rooms than a lift makes good; end control only when none of ten days counts (needs a ruling); do not cut a wish from a room's own thermostat to the band. Source: probe/pre-t-poc-r13-room-control@5791c4f5d8b POC.md.",
     "From the review of the room law (same ref):\n## What R13-NZONE-ACTUATION has to clear\n- **Seven of ten, recommended:** keep it for the first write, unchanged. In ten mixed days 29 of 33 rows gain; 22 reach seven days, with the margin alone 25. So the stricter judge delays some homes and lets none in early. For staying use \"none of ten\", as the note says. Count a day only if a run finished on it and the emitter figure was already confirmed: a day judged on a guessed figure is no evidence. Show \"no run\" apart from \"no gain\".\n- `emitter_unread` cannot be met as written. In a house without a valve the emitter learner stops (`no_valve`), so nobody reads the figure; and one supply temperature gives the house's sum, not each room's. Sum right, one room at half: worst +17.4 of 299, 4 of 132 worse; at double +4.7. Decided by the lead: this group builds that reading, as its first step. It does not hold this fixer.\n- Clear the turning-weather loss before the first write, beside the wrong-model row. Seven of ten does not catch it: ceilings were taken on 4 of its 5 days.",
     "Owner, 2 January 2027, on the start of room control: \"Shadow days: agree, but the user should be able to override and turn it on anyway with a warning.\" Agreed is: seven of ten days, a day counted only if the gain is over 1 %, a run finished on it and the emitter figure was already confirmed; 'no run' shown apart from 'no gain'. To build: a choice to start room control before the seven days, with a warning that says what has not been shown yet (days counted, gain so far, emitter strength measured or not). The override does not lift the safety limits (lowest room temperature, flow, a wrong model), and the rule for staying on (none of ten) counts from the start as usual; switching it back is one step.",
-    "From the approved review of R13-NZONE-ROOM-LAW at 74b85c5292a3 (probe/pre-t-review-r13-nzone-room-law-2): (1) one rule for freshness before anything is written: today a room whose separate thermometer (sensor_entity) is dead still counts as ours while its plan starts from an estimate, and a thermostat that tells no temperature is out although that thermometer is fresh. (2) A run that another ask ends in every cycle still takes each turn and shows no reason (tile 0 of 48); two pumps with one worker could do it."
+    "From the approved review of R13-NZONE-ROOM-LAW at 74b85c5292a3 (probe/pre-t-review-r13-nzone-room-law-2): (1) one rule for freshness before anything is written: today a room whose separate thermometer (sensor_entity) is dead still counts as ours while its plan starts from an estimate, and a thermostat that tells no temperature is out although that thermometer is fresh. (2) A run that another ask ends in every cycle still takes each turn and shows no reason (tile 0 of 48); two pumps with one worker could do it.",
+    "From the review of R13-NZONE-BARE-VALVES at ab2f7f9fb7d0 (probe/pre-t-review-r13-nzone-bare-valves): (1) proof, yes and last order lost together at a restart leave a shut valve without an order: keep them in one store and open what is found shut. (2) A restart sets `last_changed` anew, so a frozen room sensor counts as news for two hours; read from the code, not run: show it, then cure it."
    ],
    "architect_note": "Parts 2a and 2b: measured water less the shift in one rule; writes to a room's thermostat through the door, holds in the ledger, a person's own change as a wish. Seven shadow days of ten before the first write in a house. A house whose pump follows a flow set point: the room shift and the power loop touch one figure, so the loop is settled first. Decided: a person's change holds to the room's next day or night boundary, two hours at least; seven of ten shadow days.",
    "brief": "Parts 2a and 2b: measured water less the shift in one rule; writes to a room's thermostat through the door, holds in the ledger, a person's own change as a wish. Seven shadow days of ten before the first write in a house. A house whose pump follows a flow set point: the room shift and the power loop touch one figure, so the loop is settled first. Decided: a person's change holds to the room's next day or night boundary, two hours at least; seven of ten shadow days.",
@@ -12027,7 +12028,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "build queued on ROOM-LAW b868bcf9760e with the limits ruled (row B, 7 days)",
+    "next_step": "three review points at Antigravity G49, then the delta review",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-docs, R13-SEAM-HOLD-LEDGER, R13-SAFE-STOP, R13-THERMOSTAT, R13-SEAM-READINGS, R13-HUB-SPLIT, R13-NZONE-PUBLISH, R13-PAUSE, R13-NZONE-ACTUATION, R13-NZONE-FORM): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
