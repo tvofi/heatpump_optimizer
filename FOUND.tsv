@@ -1,6 +1,6 @@
 sent	head	finding	class	settled at	checked by
-21:44Z	a212dc2a160	F1 receipt table: amounts cut at the edge of a phone (nowrap on every .num cell)	blocking		
+21:44Z	a212dc2a160	F1 receipt table: amounts cut at the edge of a phone (nowrap on every .num cell)	blocking	4fca91e5d50	receipt.mjs: 0 cells cut in 28 cases, 320-390 px
 21:44Z	a212dc2a160	F2 replay chart: hour labels overlap with a 12-hour clock on a phone	blocking	a059ac93070	receipt.mjs: gaps 15.7 px or more at 360-430, 6 languages
 21:49Z	a9324b1072e	F3 degree advice: its cost is a bare number beside a grouped one (forint)	note	a059ac93070	numbers.mjs advisor-huf: 3,325 beside 3,150
 21:49Z	a9324b1072e	F4 German gains line: '06:00 PM Uhr' with a 12-hour profile	note	a059ac93070	numbers.mjs gains-de-12: gegen 06:00 PM zusammen
-22:29Z	7b99f414ade	F1 again: receipt past the edge at 360 px: fi 7, nb 5, de 2 px (main clear)	blocking		
+22:29Z	7b99f414ade	F1 again: receipt past the edge at 360 px: fi 7, nb 5, de 2 px (main clear)	blocking	4fca91e5d50	receipt.mjs: 0 cells cut in 28 cases, 320-390 px
