@@ -218,7 +218,7 @@ from .log_latch import log_held
 from .payload import REASON_LEGIONELLA, CurrentAction
 from .runs import supply_settled, switch_age
 from .power_switch import SUPPLY as SUPPLY, switch_supply as switch_supply
-from .write_record import Sent, delivers_to
+from .write_record import delivers_to
 from .plan_step import PLAN_STEP_MINUTES, plan_step_index, plan_step_start, planned_value as _planned_room
 from .drift import utc_elapsed_seconds, utc_shift
 from .sysid import KIND_PROBE, KIND_SWEEP

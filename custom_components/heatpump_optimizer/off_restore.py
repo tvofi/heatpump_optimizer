@@ -716,6 +716,10 @@ def _owe(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, hol
     return held.armed.get(key) is not hold
 
 
+def _may_restore(held: _Held, reason: str, at_stop: bool) -> bool:
+    return not held.closing or reason in _CLOSING_REASONS or (at_stop and reason == TIMED)
+
+
 async def async_restore(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, reason: str, *, only: Container[str] | None = None,
     still: Callable[[], bool] = lambda: True, at_stop: bool = False,
@@ -728,7 +732,7 @@ async def async_restore(
     landed restore.
     """
     held = await _armed_record(hass, entry)
-    if held.closing and reason not in _CLOSING_REASONS and not (at_stop and reason == TIMED):
+    if not _may_restore(held, reason, at_stop):
         return 0  # the unload, stop or removal gives back what is held itself
     sent = 0
     for key, hold in list(held.left):
@@ -740,6 +744,16 @@ async def async_restore(
     held.restores += sent
     held.last_restore = reason if sent else held.last_restore
     return sent
+
+
+def _finish_restore(held: _Held, key: str, hold: Hold, reason: str, done: bool | None) -> None:
+    if done is False:
+        return
+    held.left = [row for row in held.left if row[1] is not hold]
+    if held.armed.get(key) is hold and reason not in LENT:  # the write's own echo may have ended the hold already
+        held.armed.pop(key)
+    elif done:  # the next write needs no new reading of the value before
+        hold.written = hold.before
 
 
 async def _restore_one(
@@ -765,12 +779,7 @@ async def _restore_one(
         else:
             async with writing(hass, entry, key):  # an unload waits for this restore too
                 done = await _give_back(hass, entry, config, key, hold, restorer, reason)
-        if done is not False:
-            held.left = [row for row in held.left if row[1] is not hold]
-            if held.armed.get(key) is hold and reason not in LENT:  # the write's own echo may have ended the hold already
-                held.armed.pop(key)
-            elif done:  # the next write needs no new reading of the value before
-                hold.written = hold.before
+        _finish_restore(held, key, hold, reason, done)
         if done is not False or hold.as_row() != was:
             await _save(held)
         return done is True
@@ -990,6 +999,11 @@ async def _run_before_stop(
                  _names(hooks))
 
 
+async def _lend_at_stop(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, held: _Held) -> None:
+    if any(r.lend_on_stop for r in _stop_switches(config).values()) and _holds(held.armed.keys() | held.writing.keys(), TIMED):
+        await async_restore(hass, entry, config, TIMED, at_stop=True)
+
+
 async def async_let_go(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, reason: str) -> None:
     """Give back what ``reason`` names, as Home Assistant stops or as the entry is removed; never raises.
 
@@ -1014,8 +1028,8 @@ async def async_let_go(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry,
             for _try in range(2):
                 if _holds(held.armed.keys() | held.writing.keys(), reason) or (held.left and reason == REMOVE):
                     await async_restore(hass, entry, config, reason)
-            if reason == STOP and any(r.lend_on_stop for r in _stop_switches(config).values()) and _holds(held.armed.keys() | held.writing.keys(), TIMED):
-                await async_restore(hass, entry, config, TIMED, at_stop=True)
+            if reason == STOP:
+                await _lend_at_stop(hass, entry, config, held)
     except TimeoutError:
         _LOGGER.warning("Gave up handing back %s after %g s; it may still be as the optimizer left it",
                         _names(k for k in held.armed if reason in _exits(k)), STOP_WAIT_S)

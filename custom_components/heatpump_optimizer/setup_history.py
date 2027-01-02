@@ -230,6 +230,23 @@ def _evidence(
     )
 
 
+def _stop_device(
+    entry: HeatPumpOptimizerConfigEntry, key: str, entity_id: str, *, minutes: float | None, status: Mapping[str, Any],
+    switch_off: bool, heats_rooms: bool,
+) -> StopDevice:
+    if key == power_switch.SUPPLY:
+        return StopDevice(
+            key, entity_id, "switch", minutes=minutes, came_min=status["came_min"], came_date=status["came_date"],
+            held_past=status["held_past"], not_back=status["not_back"], other_twice=status["other_twice"],
+            other_min=status["other_min"], repeat_failed=status["repeat_failed"])
+    if off_restore.TIMED in off_restore.HOLDS[key].exits:
+        hold = off_restore.held_for(entry, key)
+        plan_overwrote = switch_off and hold is not None and hold.written != hold.before
+        return StopDevice(key, entity_id, "lent", minutes=minutes,
+                          lend_ok=bool(status["lend"].get(key)) and not plan_overwrote, heats_rooms=heats_rooms)
+    return StopDevice(key, entity_id, "circulation" if key == "circulation_space" else "last")
+
+
 def _stop_devices(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig) -> tuple[StopDevice, ...]:
     """One :class:`StopDevice` per device this configuration commands by the ledger's own test, plus disinfection."""
     limit = power_switch.limit(config)
@@ -241,24 +258,8 @@ def _stop_devices(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, conf
         mode_hold = off_restore.held_for(entry, "pump_arbiter_mode")
         mode_key = mode_hold.before if mode_hold is not None else pump_mode.resolve(getattr(hass.states.get(config.heat_pump_mode_entity), "state", None))
         heats_rooms = mode_key in pump_mode.MODES and pump_mode.MODES[mode_key].space_heat
-    lend = status["lend"]
-    out: list[StopDevice] = []
-    for key, restorer in off_restore.commanded(config).items():
-        if key == power_switch.SUPPLY:
-            out.append(StopDevice(
-                key, restorer.entity_id, "switch", minutes=minutes, came_min=status["came_min"], came_date=status["came_date"],
-                held_past=status["held_past"], not_back=status["not_back"], other_twice=status["other_twice"],
-                other_min=status["other_min"], repeat_failed=status["repeat_failed"]))
-        elif off_restore.TIMED in off_restore.HOLDS[key].exits:
-            hold = off_restore.held_for(entry, key)
-            plan_overwrote = switch_off and hold is not None and hold.written != hold.before
-            out.append(StopDevice(
-                key, restorer.entity_id, "lent", minutes=minutes,
-                lend_ok=bool(lend.get(key)) and not plan_overwrote, heats_rooms=heats_rooms))
-        elif key == "circulation_space":
-            out.append(StopDevice(key, restorer.entity_id, "circulation"))
-        else:
-            out.append(StopDevice(key, restorer.entity_id, "last"))
+    out = [_stop_device(entry, key, r.entity_id, minutes=minutes, status=status, switch_off=switch_off, heats_rooms=heats_rooms)
+           for key, r in off_restore.commanded(config).items()]
     if config.dhw_disinfection_switch_entity and config.dhw_disinfection_mode == const.FREQ_MODE_CONTROL:
         out.append(StopDevice("disinfection", config.dhw_disinfection_switch_entity, "disinfection"))
     return tuple(out)
