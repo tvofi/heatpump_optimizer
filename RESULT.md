@@ -9,7 +9,7 @@ Design review: none yet, the note is not frozen. Leaning: revise, for 1 to 4. Ea
 ## Findings by weight (details in FOUND.md)
 
 1. **An on that is refused once is followed by an off (F7, second half).** Who: any house with the field whose relay misses one order at a start between two cycles. 45 of 60 min heated, 59 without the field. Should: no renewal while an order is owed. Run. Its first half, the late reading, is answered by S4.
-2. **An orderly stop leaves mode and set-point (F1).** Who: a house without a timed relay whose host stays down. The note: "An orderly stop switches the pump on". 0 of 660 paused minutes heat afterwards, 660 with the field; a stop in a hot-water run heats no room in either. Should: give both values back at a stop as before a timed off, or say why not. Run. An owner ruling of 2026-12-24 is named in the ledger's docstring; its text is not found.
+2. **An orderly stop leaves mode and set-point (F1).** Who: a house without a timed relay whose host stays down. The note: "An orderly stop switches the pump on". 0 of 660 paused minutes heat afterwards, 660 with the field; a stop in a hot-water run heats no room in either. Should: both values given back at a stop too. Run with a real stop; the change was tried and works, and `_row_waits` must let a stop pass where the switch's reading is late. `decision: owner`: the ledger's docstring gives the ruling of 2026-12-24 as the power switch only. Until then the note says what a stop leaves.
 3. **A relay that refuses the off (F2).** Who: any house with the field that steers a set-point. In 3 h 43 writes to the heating set-point and 41 to the tank's, against 1 and 0. Should: lend once until an off has landed. Run.
 4. **The two nights the clock changes (F3).** Who: any house with the field. Autumn, N 60: renewed after 75 real minutes, too late. Spring, N 30 and 60: a good relay is noted as "did not come back". Should: elapsed time in UTC. Run on the prototype's own function.
 5. **A mode or set-point call that does not return holds the off back (F4).** Without the field the off goes at its minute; with it none goes. Should: a time limit. Run.
@@ -30,4 +30,4 @@ Design review: none yet, the note is not frozen. Leaning: revise, for 1 to 4. Ea
 
 ## Left
 
-The ruling on a stop; what the lend does to the kept stop value of the power loop; the designs of R13-HYBRID-SOURCE, R13-NZONE-BARE-VALVES, R13-THERMOSTAT and R13-SETTINGS-TABLE beside this one; the verdict on the frozen head.
+What the lend does to the kept stop value of the power loop; the designs of R13-HYBRID-SOURCE, R13-NZONE-BARE-VALVES, R13-THERMOSTAT and R13-SETTINGS-TABLE beside this one; the verdict on the frozen head.
