@@ -32,7 +32,7 @@ gantt
     R13-GATE-one-door :r13GATEonedoor, 2026-01-05, 1d
     R13-GATE-test-box :r13GATEtestbox, 2026-01-05, 1d
     R13-GATE-writer-reviewer :r13GATEwriterreviewer, after r13GATEonedoor, 1d
-    R13-GATE-no-admin :r13GATEnoadmin, after r13GATEonedoor r13GATEtestbox r13GATEwriterreviewer, 1d
+    R13-GATE-no-admin :r13GATEnoadmin, after r13GATEonedoor r13GATEwriterreviewer, 1d
     R13-ROSTER-derived-done :r13ROSTERderiveddone, 2026-01-05, 1d
     R13-POLICY-standin :r13POLICYstandin, 2026-01-05, 1d
     R13-POLICY-full-universe :r13POLICYfulluniverse, 2026-01-05, 1d
@@ -196,7 +196,7 @@ gantt
 | R13-OWNER-CI-TIME | C | 1 | in-progress | #5480 | opus/opus | - | Owner group, never on hold: shorten the test time. |  |
 | R13-GATE-one-door | C | 1 | carries-open | - | opus/opus | - | F1 and F7: one way into main. |  |
 | R13-GATE-test-box | C | 1 | in-progress | - | opus/opus | - | F2 and the record format; merges just before one-door. |  |
-| R13-GATE-writer-reviewer | C | 2 | in-review | #5338 | opus/opus | - | F3: a reviewer is not a writer of the branch. |  |
+| R13-GATE-writer-reviewer | C | 2 | in-progress | #5338 | opus/opus | - | F3: a reviewer is not a writer of the branch. |  |
 | R13-GATE-no-admin | C | 3 | not-started | #5337, #5462 | opus/opus | - | F4 and F5; needs the owner's own steps. |  |
 | R13-ROSTER-derived-done | C | 1 | in-progress | #5378, #5439 | opus/opus | - | F6: done is read from main, never typed. |  |
 | R13-POLICY-standin | C | 1 | carries-open | #3656, #4625, #4735, #4978, #4979, #4980, #5385, #5390, #5392, #5393, #5417, #5461, #5494, #5495, #5496, #5796 | opus/opus | - | Policy texts of the gate groups; owner approves before merge. |  |
