@@ -59,3 +59,4 @@
 1798848515 HB alive
 1798848606 CKPT L6, L7 fixed; the scripts at risk run on the new tree snapshot 2b2c37e4a791
 1798848610 HB alive
+1798848881 CKPT L7 whole: rows checked against the folds' asks snapshot 92ae77ef88b8
