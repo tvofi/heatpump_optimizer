@@ -38,6 +38,7 @@ class _ShowFormParent(Protocol):
     ) -> ConfigFlowResult: ...
 
 from .const import (
+    CONF_POWER_ENTITY,
     finite_float, same_setting, typed_number, DEFAULT_DEVICE_NAME, FACTORY_RESET_SCOPES, DOMAIN,
     CONFIG_ENTRY_MINOR_VERSION, CONFIG_ENTRY_VERSION, CONF_TIBBER_TOKEN, CONF_PRICE_SOURCE, CONF_PRICE_ENTITY,
     DEFAULT_PRICE_SOURCE, PRICE_SOURCE_ENTITY, PRICE_SOURCES, CONF_WEATHER_ENTITY, CONF_INDOOR_TEMP_ENTITY,
@@ -983,6 +984,7 @@ _USER_SENSORS_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     (
         "plant",
         (
+            CONF_POWER_ENTITY,
             CONF_HEAT_PUMP_SWITCH_ENTITY,
             CONF_FLOOR_RETURN_TEMP_ENTITY,
             CONF_LOWER_FLOOR_TEMP_ENTITY,
@@ -2183,8 +2185,8 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
                 self._abort_if_unique_id_configured()
             if self._reconfigure_entry is not None:
                 return await self._async_save_reconfigure(self._data)
-            if _prefill_offer_stored(self.hass) and prefill_offer.offered(
-                _records_by_device(self.hass)
+            if _prefill_offer_stored(self.hass) and await self.hass.async_add_executor_job(
+                prefill_offer.offered, _records_by_device(self.hass)
             ):
                 # #1067 W1067-POST1: the device the user has just added is in
                 # the registry, and this is the moment the pre-fill is worth
@@ -2202,7 +2204,9 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
             schema = self.add_suggested_values_to_schema(vol.Schema(_user_sensors_fields(self.hass)), shown)
         else:
             schema = vol.Schema(_user_sensors_sections(self.hass))
-        return self.async_show_form(step_id="user_sensors", errors=errors, data_schema=schema)
+        best = topology.missing_inputs({}, self.hass.config.language, [key for _group, keys in _USER_SENSORS_GROUPS for key in keys])
+        return self.async_show_form(step_id="user_sensors", errors=errors, data_schema=schema,
+                                    description_placeholders={"best_first": topology.best_first(best)})
 
     def _device_prefill_form(
         self, schema: vol.Schema, notes: dict[str, str], errors: dict[str, str]

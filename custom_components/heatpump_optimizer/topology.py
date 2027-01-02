@@ -22,19 +22,17 @@ Kept free of Home Assistant imports so it can be unit-tested directly, like
 from __future__ import annotations
 
 from collections.abc import Collection, Iterable, Mapping, Sequence
-from dataclasses import dataclass, replace as dataclass_replace
+from dataclasses import dataclass
 from functools import partial
-from typing import Any, Final
+from typing import Any
 
 import numpy as np
 
-from . import hybrid_source, mixing_valve, room_source
+from . import input_rank, hybrid_source, mixing_valve, room_source
 from .entry_config import EntryConfig
 from .process_plant import describe_plant
 from .emitters import read_zone_emitters, zone_entries
 from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
-from .payload import SensorAdvisor, SensorAdvisorRow
-from .tariff import metering_windows
 from .wood_fuel import wood_furnace_on
 from .const import (
     CONF_TOPOLOGY_POSITIONS,
@@ -45,25 +43,15 @@ from .const import (
     TOPOLOGY_VALVE_UPPER_DIRECT_SLAB,
     topology_layout_valid,
     CONF_BUFFER_TANK_TEMP_ENTITY,
-    CONF_DHW_TEMP_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
-    CONF_HOUSE_POWER_ENTITY,
-    CONF_INDOOR_TEMP_ENTITY,
     CONF_LOWER_EMITTER,
-    CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_MIXING_VALVE_TARGET_ENTITY,
-    CONF_OUTDOOR_TEMP_ENTITY,
     CONF_UPPER_EMITTER,
     CONF_ZONE_EMITTERS,
     EMITTER_FAN_CONVECTORS,
-    HOUSE_HEAT_LOSS_SCALE_MAX,
-    HOUSE_HEAT_LOSS_SCALE_MIN,
-    LOWER_FLOOR_LOSS_RATIO_MAX,
-    LOWER_FLOOR_LOSS_RATIO_MIN,
-    buffer_cooling_rate_bounds,
 )
 from .setup_slots import SLOTS as _SLOTS, slot_driven
-from .thermal_model import ThermalModel, ThermalParameters, ThermalState, dhw_enabled_from_config
+from .thermal_model import ThermalParameters
 from .zone_groups import ZoneGroupSpec, zone_place
 
 
@@ -183,8 +171,6 @@ _SV: dict[str, str] = {
         "saknas för två tankar med direktmatad platta)",
     "not selectable: no model variant exists yet":
         "går inte att välja: ingen modellvariant finns ännu",
-    "Sensor-gap cost (empty slots, estimated extra / month)":
-        "Kostnad för sensorluckor (tomma platser, beräknad extrakostnad / månad)",
 }
 
 #: German, keyed and falling back the same way (R10-I18N-DE).
@@ -336,8 +322,6 @@ _DE: dict[str, str] = {
         "ein drosselndes Ventil, zwei Zonen und kein Holzspeicher-Fühler (es gibt kein Modell für zwei Speicher mit direkt versorgtem Estrich)",
     "not selectable: no model variant exists yet":
         "nicht wählbar: noch keine Modellvariante vorhanden",
-    "Sensor-gap cost (empty slots, estimated extra / month)":
-        "Kosten der Sensorlücken (leere Slots, geschätzte Mehrkosten / Monat)",
 }
 
 #: Finnish, keyed and falling back the same way (R11-OWNER-LANGUAGES).
@@ -433,8 +417,6 @@ _FI: dict[str, str] = {
     "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed slab)":
         "kuristava venttiili, kaksi vyöhykettä eikä puukattilan varaajan anturia (kahdelle varaajalle ja suoraan syötetylle laatalle ei ole mallia)",
     "not selectable: no model variant exists yet": "ei valittavissa: mallivarianttia ei ole vielä",
-    "Sensor-gap cost (empty slots, estimated extra / month)":
-        "Anturiaukkojen kustannus (tyhjät paikat, arvioitu lisäkustannus / kk)",
     "System water": "Järjestelmän vesi",
     "System water temperature": "Järjestelmän veden lämpötila",
 }
@@ -533,8 +515,6 @@ _NB: dict[str, str] = {
         "en strupende ventil, to soner og ingen vedkjeltankføler (det finnes ingen modell for to tanker med direktematet plate)",
     "not selectable: no model variant exists yet":
         "kan ikke velges: ingen modellvariant finnes ennå",
-    "Sensor-gap cost (empty slots, estimated extra / month)":
-        "Kostnad for sensorhull (tomme plasser, anslått ekstrakostnad / måned)",
     "System water": "Systemvann",
     "System water temperature": "Temperatur systemvann",
 }
@@ -633,8 +613,6 @@ _DA: dict[str, str] = {
         "en drosslende ventil, to zoner og ingen føler i brændekedeltanken (der findes ingen model for to tanke med direkte fodret plade)",
     "not selectable: no model variant exists yet":
         "kan ikke vælges: ingen modelvariant findes endnu",
-    "Sensor-gap cost (empty slots, estimated extra / month)":
-        "Omkostning ved sensorhuller (tomme pladser, anslået ekstraomkostning / måned)",
     "System water": "Systemvand",
     "System water temperature": "Systemvandets temperatur",
 }
@@ -1151,7 +1129,7 @@ def describe_setup(
             "volume_l": EntryConfig.from_mapping(config).wood_tank_volume,
         },
         "slots": slots,
-        "sensor_gaps": rank_sensor_gaps(config, language=language),
+        "sensor_gaps": missing_inputs(config, language),
         # Additive (R11-OWNER-SETUP-PROCESS-VIEW): the plant as parts, ports
         # and pipes, each pipe implementing one of ``edges``.
         "plant": describe_plant(config, p, active_edges, zone_emitters),
@@ -1178,21 +1156,6 @@ def _slot_lines(setup: dict[str, Any], place: str) -> list[str]:
         else:
             value = slot["entity"] or _tr("not configured", lang)
         lines.append(f"  {mark} {slot['label']}: {value}")
-    return lines
-
-
-def _sensor_gap_lines(setup: dict[str, Any]) -> list[str] | None:
-    gaps = setup.get("sensor_gaps") or []
-    ranked = [g for g in gaps if float(g.get("sek_per_month") or 0) > 0]
-    if not ranked:
-        return None
-    # Currency-neutral on purpose (round-5 D8-03, #1228): the figures below
-    # are priced in the instance's own currency (``coordinator.currency``,
-    # SEK where nothing is configured), so the panel names none of its own.
-    lines = [_tr("Sensor-gap cost (empty slots, estimated extra / month)",
-                 setup.get("language", "en"))]
-    for gap in ranked[:5]:
-        lines.append(f"  - {gap['label']}: {gap['sek_per_month']:.0f}")
     return lines
 
 
@@ -1311,132 +1274,25 @@ def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str 
 
     parts += _undrawn_section(undrawn, t)
 
-    gap_lines = _sensor_gap_lines(setup)
-    if gap_lines:
-        parts.append("\n".join(gap_lines))
+    if setup["sensor_gaps"]:
+        parts.append("\n".join([t("Would help most, first to last"), best_first(setup["sensor_gaps"])]))
 
     body = "\n\n".join(parts)
     return f"```\n{body}\n```"
 
 
-def _window_peak(
-    series: Sequence[float], window_minutes: int, dt_hours: float
-) -> float:
-    if not series:
-        return 0.0
-    windows = metering_windows(
-        np.asarray(list(series), dtype=float), int(window_minutes), float(dt_hours)
-    )
-    if windows.size == 0:
-        return 0.0
-    return float(windows.max())
+def missing_inputs(config: Mapping[str, Any], language: str, page: Collection[str] = ()) -> list[dict[str, str]]:
+    """The ranked inputs as every surface shows them, each by its slot's name: this home's, or a setup ``page``'s own."""
+    p = ThermalParameters.from_config(config)
+    drawn = _slot_labels(p, _zone_emitters(config, two_zone=p.two_zone_enabled, zone_groups=p.zone_groups))
+    labels = {slot[0]: slot[2] for slot in _SLOTS} if page else drawn
+    return [{"key": row.key, "label": _tr(labels[row.key], language), "loses": _tr(row.loses, language),
+             "gain": row.gain, "basis": row.basis} for row in (input_rank.offered(page) if page else input_rank.missing(config))]
 
 
-def peak_miss_sek(
-    house_kw: Sequence[float],
-    hp_kw: Sequence[float],
-    price_per_kw: float,
-    window_minutes: int,
-    dt_hours: float = 0.25,
-    count: int = 3,
-) -> float:
-    """Monthly cost the peak term misses when the house meter is absent."""
-    true_peak = _window_peak(house_kw, window_minutes, dt_hours)
-    blind_peak = _window_peak(hp_kw, window_minutes, dt_hours)
-    return max(0.0, (true_peak - blind_peak) * float(price_per_kw) / max(int(count), 1))
-
-
-def outdoor_cop_miss_sek(
-    load_kw: float,
-    hours: float,
-    price: float,
-    cop_true: float,
-    cop_guess: float,
-) -> float:
-    """Cost from a COP miss when the outdoor probe is absent."""
-    if cop_true <= 0.0 or cop_guess <= 0.0:
-        return 0.0
-    extra_kwh = float(load_kw) * float(hours) * (1.0 / cop_guess - 1.0 / cop_true)
-    return max(0.0, extra_kwh * float(price))
-
-
-def dhw_coast_miss_sek(extra_kwh: float, price: float) -> float:
-    """Cost from extra DHW reheat when the tank probe is absent."""
-    return max(0.0, float(extra_kwh) * float(price))
-
-
-def _combi_store_probed(config: Mapping[str, Any]) -> bool:
-    """A combi store's buffer probe alone already seeds the hot water (#3225),
-    so a DHW probe's miss prices nothing.
-    """
-    return bool(config.get(CONF_BUFFER_TANK_TEMP_ENTITY)) and ThermalParameters.from_config(config).one_store
-
-
-def rank_sensor_gaps(
-    config: Mapping[str, Any],
-    *,
-    house_kw: Sequence[float] = (),
-    hp_kw: Sequence[float] = (),
-    peak_price: float = 45.0,
-    peak_window: int = 60,
-    peak_count: int = 3,
-    outdoor_load_kw: float = 0.0,
-    outdoor_hours: float = 0.0,
-    outdoor_price: float = 0.0,
-    cop_true: float = 3.2,
-    cop_guess: float = 2.6,
-    dhw_extra_kwh: float = 0.0,
-    dhw_price: float = 0.0,
-    language: str = "en",
-) -> list[dict[str, Any]]:
-    """Rank empty topology slots by estimated extra cost per month (#699).
-
-    A configured slot ranks 0. Peak costs come from ``metering_windows``.
-    """
-    rows = (
-        (
-            CONF_HOUSE_POWER_ENTITY,
-            0.0
-            if config.get(CONF_HOUSE_POWER_ENTITY)
-            else peak_miss_sek(
-                house_kw, hp_kw, peak_price, peak_window, count=peak_count
-            ),
-        ),
-        (
-            CONF_OUTDOOR_TEMP_ENTITY,
-            0.0
-            if config.get(CONF_OUTDOOR_TEMP_ENTITY)
-            else outdoor_cop_miss_sek(
-                outdoor_load_kw,
-                outdoor_hours,
-                outdoor_price,
-                cop_true,
-                cop_guess,
-            ),
-        ),
-        (
-            CONF_DHW_TEMP_ENTITY,
-            0.0
-            if config.get(CONF_DHW_TEMP_ENTITY) or _combi_store_probed(config)
-            else dhw_coast_miss_sek(dhw_extra_kwh, dhw_price),
-        ),
-    )
-    asked = {key for key, _sek in rows}
-    labels = {
-        key: _tr(label, language)
-        for key, _place, label, _domains, _class in _SLOTS if key in asked
-    }
-    ranked: list[dict[str, Any]] = [
-        {
-            "key": key,
-            "label": labels.get(key, key),
-            "sek_per_month": round(float(sek), 2),
-            "empty": not bool(config.get(key)),
-        }
-        for key, sek in rows
-    ]
-    ranked.sort(key=lambda row: float(row["sek_per_month"]), reverse=True)
-    return ranked
+def best_first(rows: Iterable[Mapping[str, str]]) -> str:
+    """Ranked inputs as the setup pages print them, one a line."""
+    return "\n".join(f"- {row['label']}: {row['loses']}" for row in rows)
 
 
 def looks_like_pulse_power(
@@ -1491,235 +1347,3 @@ def suggest_house_power_entity(
 # The sensor advisor (#1269): the value of ADDING an unconfigured sensor
 # ---------------------------------------------------------------------------
 
-#: The optional temperature slots the setup wizard's optional page offers
-#: (`_user_sensors_fields`): the candidate set the issue defines, minus
-#: whatever the entry already configures.
-_ADVISOR_CANDIDATES: tuple[str, ...] = (
-    CONF_INDOOR_TEMP_ENTITY,
-    CONF_OUTDOOR_TEMP_ENTITY,
-    CONF_FLOOR_RETURN_TEMP_ENTITY,
-    CONF_LOWER_FLOOR_TEMP_ENTITY,
-    CONF_DHW_TEMP_ENTITY,
-    CONF_BUFFER_TANK_TEMP_ENTITY,
-)
-
-#: Why a candidate this proxy cannot price is still listed: the row the card
-#: renders is honest about the proxy's scope instead of silently omitting a
-#: sensor the user knows is real.
-_ADVISOR_UNPRICED: dict[str, str] = {
-    # The model still gets an outdoor temperature from the weather entity,
-    # and an unconfigured slot does not freeze learning (``_learning_frozen``
-    # ignores slots with no entity), so no clamped scalar is unreachable
-    # without it -- its value is weather-versus-probe accuracy, which this
-    # proxy has no structural measurement for.
-    CONF_OUTDOOR_TEMP_ENTITY: "weather_backed",
-    # Feeds ``update_slab_from_return_temp`` -- a state estimate, not a
-    # learned parameter with a clamp band.
-    CONF_FLOOR_RETURN_TEMP_ENTITY: "state_estimate",
-    # The DHW learners fit the draw profile, coast hours, and ``dhw_cooling_rate``
-    # (which has ``DHW_COOLING_RATE_MIN``/``MAX`` on ``ThermalParameters``).
-    CONF_DHW_TEMP_ENTITY: "no_clamped_parameter",
-}
-
-#: One replay's shape. 48 steps at the learner's own 0.25 h interval is a
-#: 12 h window -- eight times ``HOUSE_LOSS_MAX_SAMPLE_HOURS`` (1.5 h) and
-#: twice ``DHW_COOLING_MAX_SAMPLE_HOURS`` (6 h), long enough
-#: that every band below has visibly separated the trajectories. The power
-#: is the install's own measured mean where history exists, and half the
-#: configured maximum otherwise: the duty a plan actually holds over an
-#: evening, not the nameplate.
-_ADVISOR_REPLAY_STEPS: Final = 48
-_ADVISOR_DUTY_FRACTION: Final = 0.5
-
-#: The state variables the spread is measured over (excludes
-#: ``wood_tank_temperature``). The max over them is the candidate's
-#: weight -- "how far apart the model's own predictions sit across the band
-#: this sensor would pin down" -- one number in one unit, comparable across
-#: lanes because every lane's parameter multiplies one of these terms.
-_ADVISOR_SPREAD_FIELDS: tuple[str, ...] = (
-    "room_temperature",
-    "slab_temperature",
-    "upper_slab_temperature",
-    "upper_floor_temperature",
-    "lower_floor_temperature",
-    "buffer_tank_temperature",
-    "dhw_temperature",
-)
-
-
-def _advisor_replay(
-    params: ThermalParameters, electrical_power: float
-) -> ThermalState:
-    """One canonical cold-window replay through the production model.
-
-    Starts from ``ThermalState``'s own defaults -- the model's canonical
-    house, not a invented one -- and applies a constant power for
-    ``_ADVISOR_REPLAY_STEPS`` steps. Deterministic: the same config and the
-    same power produce the same end state bit for bit.
-    """
-    model = ThermalModel(params)
-    state = ThermalState()
-    for _ in range(_ADVISOR_REPLAY_STEPS):
-        state = model.simulate_step(
-            state, electrical_power, state.outdoor_temperature
-        )
-    return state
-
-
-def _advisor_edge_params(
-    params: ThermalParameters, field: str, value: float
-) -> ThermalParameters:
-    """One band edge as its own ``ThermalParameters`` instance.
-
-    Named per field rather than splatted from a dict: the lanes table names
-    exactly these three scalars, and an explicit keyword per field is what
-    keeps the pinned mypy census able to see the types at all. ``replace``
-    re-runs ``__post_init__``'s clamp, so a band edge a future field floor
-    disagrees with is corrected rather than smuggled past the boundary
-    every learner already goes through.
-    """
-    if field == "house_heat_loss_scale":
-        return dataclass_replace(params, house_heat_loss_scale=value)
-    if field == "lower_floor_loss_ratio":
-        return dataclass_replace(params, lower_floor_loss_ratio=value)
-    return dataclass_replace(params, buffer_cooling_rate=value)
-
-
-def _advisor_temps(state: ThermalState) -> dict[str, float | None]:
-    """The temperatures named in :data:`_ADVISOR_SPREAD_FIELDS`, read directly."""
-    return {"room_temperature": state.room_temperature, "slab_temperature": state.slab_temperature,
-            "upper_slab_temperature": state.upper_slab_temperature, "upper_floor_temperature": state.upper_floor_temperature,
-            "lower_floor_temperature": state.lower_floor_temperature, "buffer_tank_temperature": state.buffer_tank_temperature,
-            "dhw_temperature": state.dhw_temperature}
-
-
-def _advisor_spread_c(
-    params: ThermalParameters, field: str, low: float, high: float, power: float
-) -> float:
-    """The predicted-temperature spread between one band's two edges."""
-    ends = [
-        _advisor_temps(_advisor_replay(_advisor_edge_params(params, field, value), power))
-        for value in (low, high)
-    ]
-    return max(
-        abs(float(a) - float(b))
-        for name in _ADVISOR_SPREAD_FIELDS
-        if (a := ends[0][name]) is not None and (b := ends[1][name]) is not None
-    )
-
-
-def _advisor_candidates(config: Mapping[str, Any], params: ThermalParameters) -> list[str]:
-    """Unconfigured advisor slots admitted by the configured plant (#4585).
-
-    ``CONF_DHW_TEMP_ENTITY`` is excluded when asking DHW presence so an empty
-    string cannot self-enable it. ``buffer_tank_temp_entity`` stays admitted
-    because ``describe_setup`` models ``buffer_tank`` on every plant.
-    """
-    raw = [key for key in _ADVISOR_CANDIDATES if not config.get(key)]
-    without_dhw = {k: v for k, v in config.items() if k != CONF_DHW_TEMP_ENTITY}
-    admitted = {
-        CONF_LOWER_FLOOR_TEMP_ENTITY: params.two_zone_enabled,
-        CONF_DHW_TEMP_ENTITY: dhw_enabled_from_config(without_dhw),
-    }
-    return [key for key in raw if admitted.get(key, True)]
-
-
-def rank_sensor_advisor(
-    config: Mapping[str, Any],
-    hp_kw: Sequence[float] = (),
-    language: str = "en",
-) -> SensorAdvisor | None:
-    """Rank unconfigured optional temperature sensors by model spread (#1269).
-
-    The inverse of `rank_sensor_gaps`: that prices what the absence of an
-    UNCONFIGURED sensor costs per month; this says how much the thermal
-    model's own predictions would tighten if each UNCONFIGURED optional
-    temperature sensor were added. The proxy is structural, and honest
-    about being a prior rather than a measurement: for every candidate
-    whose learner cannot run without the sensor, the learned scalar's
-    clamp band is swept through ``ThermalModel.simulate_step`` and the
-    spread between the band's edges -- in the temperatures the model
-    predicts -- is the candidate's weight. An upper bound by construction:
-    the configured prior may already be right, which is why the card
-    labels every row an estimate.
-
-    Returns ``None`` when nothing can be ranked (every optional temperature
-    slot configured), so a fully wired install publishes no attribute at
-    all -- the #1260 absence pattern.
-    """
-    params = ThermalParameters.from_config(dict(config))
-    candidates = _advisor_candidates(config, params)
-    if not candidates:
-        return None
-    samples = [float(v) for v in hp_kw if isinstance(v, (int, float))]
-    power = (
-        sum(samples) / len(samples)
-        if samples
-        else params.max_electrical_power * _ADVISOR_DUTY_FRACTION
-    )
-    # Each priced lane names the clamped scalar its learner fits and the
-    # band it may move within; the gates are the learners' own preconditions
-    # in the coordinator, cited per row.
-    lanes: dict[str, tuple[str, float, float]] = {
-        # ``ThermalLearning._async_learn_house`` needs the OBSERVED indoor
-        # temperature; without the entity no independent measurement
-        # exists and the scale sits at its prior.
-        CONF_INDOOR_TEMP_ENTITY: (
-            "house_heat_loss_scale",
-            HOUSE_HEAT_LOSS_SCALE_MIN,
-            HOUSE_HEAT_LOSS_SCALE_MAX,
-        ),
-        # Hard gate: ``if not ctx._config.get(CONF_LOWER_FLOOR_TEMP_ENTITY):
-        # return`` -- the ratio only ever moves with a real sensor.
-        CONF_LOWER_FLOOR_TEMP_ENTITY: (
-            "lower_floor_loss_ratio",
-            LOWER_FLOOR_LOSS_RATIO_MIN,
-            LOWER_FLOOR_LOSS_RATIO_MAX,
-        ),
-        # ``ThermalLearning.async_learn_buffer`` runs only on a live buffer
-        # reading; the band is the tank's own insulation bounds.
-        CONF_BUFFER_TANK_TEMP_ENTITY: (
-            "buffer_cooling_rate",
-            *buffer_cooling_rate_bounds(params.buffer_tank_volume),
-        ),
-    }
-    titles = _slot_labels(params, _zone_emitters(config, two_zone=params.two_zone_enabled))
-    labels = {key: _tr(title, language) for key, title in titles.items()}
-    rows: list[SensorAdvisorRow] = []
-    for key in candidates:
-        lane = lanes.get(key)
-        if lane is None:
-            rows.append(
-                {
-                    "key": key,
-                    "label": labels.get(key, key),
-                    "priced": False,
-                    "reason": _ADVISOR_UNPRICED[key],
-                }
-            )
-            continue
-        field, low, high = lane
-        rows.append(
-            {
-                "key": key,
-                "label": labels.get(key, key),
-                "priced": True,
-                "parameters": [field],
-                "spread_c": round(
-                    _advisor_spread_c(params, field, low, high, power), 2
-                ),
-            }
-        )
-    rows.sort(
-        key=lambda row: (
-            not row["priced"],
-            -float(row.get("spread_c") or 0.0),
-            row["key"],
-        )
-    )
-    return {
-        # The history arm: the replay was driven by the install's own
-        # measured delivery, not by configured defaults.
-        "basis": "history" if samples else "config",
-        "candidates": rows,
-    }

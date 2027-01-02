@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import datetime
-from typing import TYPE_CHECKING, Any, Literal, Mapping, TypedDict
+from typing import TYPE_CHECKING, Any, Literal, Mapping
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -23,21 +23,18 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import duty_ledger, duty_switch, hybrid_source, narrative, plan_breach, pump_arbiter, room_history, room_record, solve_gate
-from . import topology
+from . import input_rank, topology
 from .accuracy import COP_ESTIMATED, COP_NOT_MEASURABLE, COP_REFUSED_LEARNING_OFF
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
-    DEFAULT_DHW_MIN_TEMP,
-    DEFAULT_DHW_SETPOINT,
     DHW_MIN_TEMP_SETPOINT_MARGIN,
     HEAT_PUMP_ACTION_STATES,
     MANUAL_PLAN_WINDOW_HOURS,
     OPERATION_MODES,
     SOLAR_APERTURE_MIN_SAMPLES,
-    WATER_SPECIFIC_HEAT,
 )
 from .coordinator import (
     HeatPumpOptimizerConfigEntry,
@@ -58,7 +55,7 @@ from .payload import Payload, PlanHorizon
 from .silent_mode import held_fraction
 from .ledger import savings_wait_reason
 from .mixing_valve import is_throttling
-from .thermal_model import ThermalParameters, dhw_enabled_from_config, feedback_gaps, probe_install
+from .thermal_model import ThermalParameters, probe_install
 from .wood_fuel import saving_includes_wood, saving_wood_cost
 
 if TYPE_CHECKING:
@@ -128,21 +125,6 @@ def _quiet_windows_attributes(coordinator: Any, data: Any) -> dict[str, Any]:
     if actions:
         out["quiet_actions"] = actions
     return out
-
-
-def _sensor_advisor_attribute(coordinator: Any) -> dict[str, Any]:
-    """The #1269 ranking attribute, published only when something ranks.
-
-    Computed from configuration plus the same live power series the #699
-    gap advisor reads, so it needs no solve of its own. The coordinator
-    ranks it once per cycle off the event loop (D9-s2-01: re-simulated here
-    at every state write, it was about a third of the loop's CPU) and this
-    reads the answer. Absent when every optional temperature sensor is
-    already configured: a fully wired install publishes exactly the
-    attributes it did before the feature.
-    """
-    ranking = (coordinator.data or {}).get("sensor_advisor")
-    return {"sensor_advisor": ranking} if ranking else {}
 
 
 def _reading_ok(coordinator: Any, key: str) -> bool:
@@ -1531,7 +1513,6 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             "dhw_windows_spec",
             # The #1269 ranking: read by the card from the live coordinator,
             # like the two above it, and worth no SD-card writes per update.
-            "sensor_advisor",
             # Lovelace reads plan-sensor attributes, not coordinator.data.
             "wood_fuel",
             # The space plan's current-step drivers (R10-WHY-NOW-WIDGET):
@@ -1595,7 +1576,6 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
                 # Likewise the #1269 ranking of unconfigured optional
                 # temperature sensors: config plus the live power series,
                 # never a solve. Absent when nothing can be ranked.
-                **_sensor_advisor_attribute(self.coordinator),
                 # Likewise the configured hot-water windows, in the spec
                 # grammar, so the schedule editor can be used before a solve
                 # -- once there is hot water to schedule (above).
@@ -1703,7 +1683,6 @@ class _PlanSensorBase(HeatPumpOptimizerSensorBase):
             "setup_topology": self.coordinator.describe_setup(),
             # The #1269 sensor ranking, on the populated path too: the same
             # config-derived payload as above, absent when nothing ranks.
-            **_sensor_advisor_attribute(self.coordinator),
             # The currency the plan's costs are in (see the no-plan branch).
             "currency": self.coordinator.currency,
             "wood_fuel": data.get("wood_fuel"),
@@ -2828,177 +2807,21 @@ class FrequencyAdvisorSensor(
         return self._evidence_attributes("freq_control")
 
 
-#: The price of a consumed kWh the Sensor-Gap Advisor assumes when the
-#: payload publishes none (a first cycle after a restart, or an install whose
-#: prices have not been read yet). A spot-only figure in the instance
-#: currency, so the advisor still ranks instead of dropping both probe rows
-#: to zero. Deliberately not the capacity tariff's per-kW price: a kWh priced
-#: with that is off by a whole month (#1226).
-FALLBACK_ENERGY_PRICE_PER_KWH = 1.0
-
-
-def _numeric_samples(series: Any) -> list[float]:
-    """The number-typed samples of a published power series, holes dropped.
-
-    A rolling window can carry a hole -- a ``None``, or a raw string that
-    never parsed -- and every reader of the series (the probe terms and the
-    house meter's window peak alike) must see numbers only: raw, the hole
-    raises out of ``extra_state_attributes``, or NaN-marks the window and
-    ranks its row a silent 0.00. Dropped, the series ranks as its clean
-    twin (#1226).
-    """
-    return [value for value in map(_as_float, series) if value is not None]
-
-
-def _gap_energy_rate(data: Mapping[str, Any], config: Mapping[str, Any]) -> float:
-    """The price of a consumed kWh, with the advisor's documented fallbacks.
-
-    The ledger's recent kWh price first: the row is a monthly figure, and the
-    price now moved it by the hour it was read, several-fold within one day
-    (#2257 item 6; ``dev/audit/harnesses/r10_advisor_residue.py inbox``).
-    A payload with neither it nor a published spot price -- a fresh install,
-    or one whose prices have not been read yet -- falls back to the
-    fixed contract price and then to a nominal spot figure, so the ranking
-    survives it. Never the capacity tariff's per-kW price: a kWh priced with
-    that is off by a whole month (D8-01, #1226).
-    """
-    rate = _as_float(data.get("recent_kwh_price"))
-    if rate is None or rate <= 0.0:
-        rate = _as_float(data.get("current_price"))
-    if rate is None or rate <= 0.0:
-        rate = EntryConfig.from_mapping(config).contract_fixed_price
-    if rate <= 0.0:
-        rate = FALLBACK_ENERGY_PRICE_PER_KWH
-    return float(rate)
-
-
-class _GapTerms(TypedDict):
-    """The keyword terms ``rank_sensor_gaps`` takes from the probe series.
-
-    A named shape, not ``dict[str, float]``: unpacked with ``**`` a plain
-    float dict could, to the type checker, also supply the ``language`` str.
-    """
-
-    outdoor_load_kw: float
-    outdoor_hours: float
-    outdoor_price: float
-    dhw_extra_kwh: float
-    dhw_price: float
-
-
-def _gap_probe_terms(
-    config: Mapping[str, Any],
-    hp_vals: list[float],
-    house_vals: list[float],
-    rate: float,
-) -> _GapTerms:
-    """The COP-miss and DHW-coast inputs, from the series the payload carries.
-
-    With no measured power series there is nothing to price, so every term
-    stays 0.0 rather than being invented from an imaginary duty cycle --
-    which is also why the advisor against a series-less payload ranks
-    nothing. That payload is the measured window `_build_data_dict`
-    publishes (#1460), so it is non-empty exactly when a power meter is
-    reading; an install with none ranks nothing, and its zero is the absent
-    window rather than a priced one. Once
-    a series is present the COP terms read the pump load and duty cycle the
-    window shows; on an install with hot water (``dhw_enabled_from_config``)
-    the DHW term is a month of the tank's usable band, one
-    reheat a day at the resolved rate, priced from the configured tank volume
-    (``CONF_DHW_TANK_VOLUME``, else the documented ``DEFAULT_DHW_TANK_VOLUME``)
-    over the documented ``DEFAULT_DHW_SETPOINT`` - ``DEFAULT_DHW_MIN_TEMP``
-    band. That kWh figure is the documented tank sizing, not reheat energy
-    observed in a series: the payload carries no DHW series to read one from.
-    """
-    terms: _GapTerms = {
-        "outdoor_load_kw": 0.0,
-        "outdoor_hours": 0.0,
-        "outdoor_price": 0.0,
-        "dhw_extra_kwh": 0.0,
-        "dhw_price": 0.0,
-    }
-    if not (hp_vals or house_vals):
-        return terms
-    # The COP miss: the pump's mean observed load, standing for a month of
-    # the duty cycle the window shows.
-    duty = (
-        sum(1 for value in hp_vals if value > 0.0) / len(hp_vals)
-        if hp_vals
-        else 0.0
-    )
-    # The DHW-coast miss: one reheat of the tank's usable band a day, over a
-    # month, at the same resolved rate.
-    volume = EntryConfig.from_mapping(config).dhw_tank_volume
-    band = float(DEFAULT_DHW_SETPOINT) - float(DEFAULT_DHW_MIN_TEMP)
-    terms["outdoor_load_kw"] = sum(hp_vals) / len(hp_vals) if hp_vals else 0.0
-    terms["outdoor_hours"] = 24.0 * 30.0 * duty
-    terms["outdoor_price"] = rate
-    # An install with no hot water has no tank to coast (D8-s1-01): the
-    # model's own answer, so the default volume is never priced for it.
-    if dhw_enabled_from_config(config):
-        terms["dhw_extra_kwh"] = volume * band * WATER_SPECIFIC_HEAT * 30.0
-    terms["dhw_price"] = rate
-    return terms
-
-
 class SensorGapAdvisorSensor(HeatPumpOptimizerSensorBase):
-    """Rank empty topology slots by estimated extra cost per month (#699)."""
+    """How many sensors that would help this home are not added, and which, the one that helps most first (#699)."""
 
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_state_class = SensorStateClass.MEASUREMENT
-    _attr_suggested_display_precision = 0
-    # The ranked slot list is series-shaped, read by the card from the live
-    # coordinator; the recorder gains nothing from writing it each cycle.
-    _unrecorded_attributes = frozenset({"gaps"})
-
-    def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
-        super().__init__(
-            coordinator, entry, "sensor_gap_advisor", "sensor_gap_advisor"
-        )
-        self._attr_native_unit_of_measurement = coordinator.currency
-
-    def _gaps(self) -> list[dict[str, Any]]:
-        config = self.coordinator.effective_config
-        data = self._data()
-        # Sanitise once, HERE, so every reader below sees numbers only --
-        # the house meter's peak term inside rank_sensor_gaps reads the
-        # series too, and a hole left raw there becomes a NaN window (a
-        # silently ranked-0.00 row) or raises in numpy (#1226).
-        house = _numeric_samples(data.get("house_power_series") or ())
-        hp = _numeric_samples(data.get("heat_pump_power_series") or ())
-        peak = data.get("peak_tariff") or {}
-        return topology.rank_sensor_gaps(
-            config,
-            house_kw=house,
-            hp_kw=hp,
-            peak_price=float(peak.get("price_per_kw") or 45.0),
-            peak_window=int(peak.get("window_minutes") or 60),
-            peak_count=int(peak.get("peaks_averaged") or 3),
-            language=self.coordinator.hass.config.language,
-            **_gap_probe_terms(
-                config,
-                hp,
-                house,
-                _gap_energy_rate(data, config),
-            ),
-        )
+    _key, _attr_translation_key = "sensor_gap_advisor", "sensor_gap_advisor"
 
     @property
-    def native_value(self) -> float | None:
-        gaps = [g for g in self._gaps() if g.get("empty") and g.get("sek_per_month")]
-        if not gaps:
-            return 0.0
-        return float(gaps[0]["sek_per_month"])
+    def native_value(self) -> int:
+        return len(input_rank.missing(self.coordinator.effective_config))
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        gaps = self._gaps()
-        top = next((g for g in gaps if g.get("empty") and g.get("sek_per_month")), None)
-        return {
-            "gaps": gaps,
-            "top_slot": None if top is None else top.get("key"),
-            "feedback_gaps": feedback_gaps(self.coordinator.effective_config),
-        }
+        rows = topology.missing_inputs(self.coordinator.effective_config, self.coordinator.hass.config.language)
+        return {"gaps": rows, "top_slot": rows[0]["key"] if rows else None}
 
 
 class WoodBurnAdvisorSensor(_WaitsForEvidenceMixin, HeatPumpOptimizerSensorBase):

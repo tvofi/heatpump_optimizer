@@ -236,8 +236,8 @@ def _matched_keys(
     return matched
 
 
-def resolve(records: Iterable[EntityRecord]) -> dict[str, ResolvedRole]:
-    """One device's records as ``modbus_prefill``'s resolver input.
+def resolve(records: Iterable[EntityRecord]) -> Resolution:
+    """One device's records as ``modbus_prefill``'s resolver input, each role under the platform that proved it.
 
     Empty when no registered source recognises the device, which the options
     flow reports rather than opening an empty pre-fill form. This is the
@@ -248,7 +248,7 @@ def resolve(records: Iterable[EntityRecord]) -> dict[str, ResolvedRole]:
     by_platform: dict[str, list[EntityRecord]] = {}
     for record in records:
         by_platform.setdefault(record.platform, []).append(record)
-    resolved: dict[str, ResolvedRole] = {}
+    resolved = Resolution({}, {})
     for platform, own in by_platform.items():
         source = _SOURCES.get(platform)
         if source is None:
@@ -265,28 +265,10 @@ def resolve(records: Iterable[EntityRecord]) -> dict[str, ResolvedRole]:
         if not all(group & matched.keys() for group in signature):
             continue
         for pair, (role, scale) in table.items():
-            if pair in matched and role not in resolved:
-                resolved[role] = ResolvedRole((matched[pair],), scale)
+            if pair in matched and role not in resolved.roles:
+                resolved.roles[role] = ResolvedRole((matched[pair],), scale)
+                resolved.source[role] = platform
     return resolved
-
-
-def _table_sources(
-    records: Iterable[EntityRecord], roles: Mapping[str, ResolvedRole]
-) -> dict[str, str]:
-    """``role -> platform`` from present tabled platforms naming that role.
-
-    Read off the registered tables rather than carried through ``resolve()``,
-    so that function's own answer stays exactly what it was. Platforms are
-    sorted for determinism across multiple tabled integrations, last winning;
-    this does not verify which platform's signature matched (#4381).
-    """
-    present = sorted({record.platform for record in records if record.platform in _SOURCES})
-    return {
-        role: platform
-        for platform in present
-        for _pair, (role, _scale) in _SOURCES[platform][0].items()
-        if role in roles
-    }
 
 
 def resolve_with_fallback(records: Iterable[EntityRecord]) -> Resolution:
@@ -299,8 +281,7 @@ def resolve_with_fallback(records: Iterable[EntityRecord]) -> Resolution:
     alone, which is what carries a locally-configured or unbranded pump.
     """
     pool = list(records)
-    roles = resolve(pool)
-    source = _table_sources(pool, roles)
+    roles, source = resolve(pool)
     for match in name_match.matches(pool, taken=roles):
         roles[match.role] = ResolvedRole((match.entity_id,))
         source[match.role] = name_match.SOURCE

@@ -64,6 +64,7 @@ from .const import (
     CONF_SILENT_MODE_WINDOWS,
     CONF_SPACE_SETPOINT_UNIT,
 )
+from . import inputs, name_match
 from .const import finite_float
 from .entry_config import EntryConfig
 from .mixing_valve import WRITE_TARGET_FLOW
@@ -161,6 +162,17 @@ def candidates(prefix: str) -> dict[str, ResolvedRole]:
     return found
 
 
+def _in_role_unit(label: str, state: Any, scale: float) -> str:
+    """The state, in kW or degC where its role reads one and it declares another unit of that kind (#5183)."""
+    role, raw = name_match.ROLE_FILTERS.get(label), str(state.state)
+    value = finite_float(raw)
+    if role is None or value is None or scale != 1.0:
+        return raw
+    unit = inputs.state_unit(state)
+    converted = inputs.state_power_kw(state) if role.unit_family in ("power",) else inputs.temperature_c(raw, unit)
+    return raw if converted in (None, value) else str(converted)
+
+
 def snapshot(
     get: Callable[[str], Any], resolved: Mapping[str, ResolvedRole]
 ) -> dict[str, tuple[str, str, float]]:
@@ -174,7 +186,7 @@ def snapshot(
         for entity_id in role.entity_ids:
             state = get(entity_id)
             if state is not None:
-                snap[label] = (entity_id, str(state.state), role.scale)
+                snap[label] = (entity_id, _in_role_unit(label, state, role.scale), role.scale)
                 break
     return snap
 

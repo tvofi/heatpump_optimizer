@@ -249,7 +249,7 @@
       },
       "user_sensors": {
         "title": "Optional sensors",
-        "description": "Every sensor here is optional. Skip any you do not have — the optimizer still works, just with less accuracy.",
+        "description": "Nothing on this page is required, and every sensor can be added later. Those that help most, first to last, and what is lost without each:\n\n{best_first}",
         "data": {
           "indoor_temp_entity": "Indoor temperature sensor",
           "outdoor_temp_entity": "Outdoor temperature sensor",
