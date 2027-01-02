@@ -159,6 +159,7 @@ from .const import (
     SCORE_FREE_SPAN_RESET,
     CONF_DHW_INLET_ENTITY,
     CONF_GRID_FEE_ENTITY,
+    CONF_PRICE_ENTITY,
     CONF_PV_EXPORT_PRICE_ENTITY,
     TEMPERATURE_UNIT_TO_C,
     OUTDOOR_AIR_RANGE_C, finite_float, LEAD_BUCKETS,
@@ -245,6 +246,7 @@ from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, p
 from . import issues, setpoint_check
 from . import quiet_windows
 from . import room_record, rooms, slab_keep, slab_seed, tank_memory
+from .slot_use import slot_in_use
 from .tank_memory import open_loop_plan_value as _open_loop_plan_value, tank_levels
 from . import price_tiles
 from . import solve_gate, whatif, work
@@ -2056,14 +2058,11 @@ def _audit_price_units(hass: HomeAssistant, config: Mapping[str, Any], entry_id:
     The reader keeps that entity's raw number, as every install did before
     the unit was read, so the plan is exactly as wrong as it always was --
     but no longer silently. The notice clears when the unit parses, or the
-    slot is emptied.
+    slot is emptied or nothing stands on it (``slot_in_use``).
     """
     cfg = EntryConfig.from_mapping(config)
-    for slot, entity_id in (
-        ("price", cfg.price_entity),
-        ("export", cfg.pv_export_price_entity),
-        ("grid_fee", cfg.grid_fee_entity),
-    ):
+    for slot, key in (("price", CONF_PRICE_ENTITY), ("export", CONF_PV_EXPORT_PRICE_ENTITY), ("grid_fee", CONF_GRID_FEE_ENTITY)):
+        entity_id = cfg.get(key) if slot_in_use(cfg, key) else None
         state = hass.states.get(entity_id) if entity_id else None
         unit = state_unit(state)
         if state is None or normalize_price_per_kwh(1.0, unit) is not None:
@@ -4257,7 +4256,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _ctx_of(self)._thermal_params.two_floors, dt_util.now(), state.room_temperature)
 
         self._learned.observe_groups(state, read_groups(
-            reader, ctx._thermal_params.zone_groups, indoor.value if indoor.ok else None), rooms.readings_of(self))
+            reader, ctx._thermal_params.zone_groups, indoor.ok_value, rooms.readings_of(self)), rooms.readings_of(self))
 
         outdoor = reader.read(CONF_OUTDOOR_TEMP_ENTITY)
         if outdoor.ok:
@@ -4273,7 +4272,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         floor_return = reader.read(CONF_FLOOR_RETURN_TEMP_ENTITY)
         loop = slab_seed.loop_of(reader, ctx._config, ctx._thermal_params)
         self._floor_return_temp = floor_return.ok_value  # a lost probe clears (D1-s2-04), and seeds nothing
-        slab_seed.seed(self._thermal_model, state, self._floor_return_temp, self._pump_signals, *loop)
 
         # The lower zone: only a thermometer carries information about it (the floor return is
         # WATER, 3-9 K above the air, and seeds the slab above). Without one the room temperature
@@ -4291,8 +4289,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # valve regulates to is what tells the model whether it is throttling
         # — and so whether surplus heat can reach the tank at all.
         valve_target = reader.read(CONF_MIXING_VALVE_TARGET_ENTITY)
-        if valve_target.ok and (valve_value := valve_target.value) is not None:
-            _publish_params(self, mixing_valve_target=float(valve_value))
+        if valve_target.problem != "not_configured":  # a lost entity hands back to the configured target (D1-s2-03)
+            _publish_params(self, mixing_valve_target=mixing_valve.target_c(self.hass, valve_target, ctx._config, ctx._thermal_params.mixing_valve_target, dt_util.utcnow()))
 
         # Measured electrical draw. Optional, and everything downstream has to
         # degrade cleanly without it, because most installs will not have one.
@@ -4319,8 +4317,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # DHW, 40 °C buffer) reached every solve otherwise (D12-s1-01).
         dhw = reader.read(CONF_DHW_TEMP_ENTITY)
         buffer_reading = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY)
-        if dhw.ok:
-            self._dhw_temperature = dhw.value
+        self._dhw_temperature = dhw.ok_value
         params = _ctx_of(self)._thermal_params
         kept = await _ctx_of(self).tanks.async_fallback(ctx._config, params, dhw, buffer_reading)
         _ctx_of(self).tanks.adopt(state, tank_levels(params.one_store, dhw, buffer_reading, self._optimization_result, dt_util.now(), kept, read_lower=params.combi_read_lower_probe))
@@ -4372,6 +4369,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             last_good_age_minutes=_last_good_age,
             previous=self._pump_signals,
         ))
+        # The slab, on this cycle's mode: a return probe reads tank water in a hot-water run.
+        state = replace(_ctx_of(self)._current_state)
+        slab_sensed = slab_seed.seed(self._thermal_model, state, self._floor_return_temp, self._pump_signals, *loop)
+        _ctx_of(self).publish(self, state)
         if self._pump_signals.mode_source == pump_signals.MODE_SOURCE_LIVE:
             self._pump_mode_last_good = self._pump_signals.mode
             self._pump_mode_last_good_at = _mode_now
@@ -4392,8 +4393,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Flag level once per cycle; the listener only sees transitions.
         self._defrost_window.observe(dt_util.now(), self._pump_signals.defrosting)
 
-        record_secondary(reader, ctx._config, hybrid=hybrid_source.configured(ctx._config),
-                         live_fee=GridFeeSchedule.from_config(ctx._config).mode == MODE_ENTITY)
+        record_secondary(reader, ctx._config)
 
         # The defrost derate's humidity bucket is resolved from this, so it has
         # to be current before anything calls compute_cop.
@@ -4422,8 +4422,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if buffer_reading.ok and (buffer_value := buffer_reading.value) is not None:
             await self._learned.async_learn_buffer(buffer_value)
 
-        slab_sensed = slab_seed.judge(floor_return, _ctx_of(self)._current_state.room_temperature,
-                                      self._pump_signals, *loop)
         # Seed Cycle 0 before ThermalLearning.async_learn snapshots its baseline (#4239, R11-D12-TWOZONE-LEARNER-P2).
         if self.slab_keep.noted is None:
             first_seed = await self.slab_keep.async_first_seed(
@@ -6811,7 +6809,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
     def _pv_export_price(self) -> float:
         """Export compensation, preferring a live entity over the static value."""
-        chosen = getattr(self, "_ctx", self)._config.pv_export_price_entity
+        config = getattr(self, "_ctx", self)._config
+        chosen = config.pv_export_price_entity and slot_in_use(config, CONF_PV_EXPORT_PRICE_ENTITY)
         live = reading_price(_live_reader(self).read(CONF_PV_EXPORT_PRICE_ENTITY)) if chosen else None
         return self.effective_config.pv_export_price if live is None else live
     def _pv_measured_production(self, config: pv_model.PVConfig) -> float | None:
@@ -6932,32 +6931,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     # Closed-loop accuracy and the defrost derate (items 11, 14)
     def _current_humidity(self) -> float | None:
-        """Outdoor relative humidity, from the forecast entry covering now.
+        """Outdoor relative humidity, from the forecast row covering now (:func:`covering_forecast_row`).
 
-        Entry 0 used to be read positionally — the last of the positional
-        reads the v3.8.0 audit aligned, deferred then because the defrost
-        bucket tolerates a stale-by-hours humidity. It reuses the same
-        timestamp comparison as the horizon alignment: the entry nearest the
-        current time wins, and a forecast with no timestamps at all falls
-        back to the old first-entry behaviour rather than reading nothing.
+        Of the rows that carry one. None past the last row's hour: a forecast
+        that ended says nothing of the air now.
         """
-        if not self._weather_forecast:
-            return None
-        now = dt_util.now()
-        best: tuple[float, Any] | None = None
-        for entry in self._weather_forecast:
-            raw = entry.get("humidity")
-            if raw is None:
-                continue
-            ts = _comparable_ts(entry.get("datetime"), now)
-            distance = (
-                abs(utc_elapsed_seconds(ts, now))
-                if ts is not None
-                else float("inf")
-            )
-            if best is None or distance < best[0]:
-                best = (distance, raw)
-        value = finite_float(best[1]) if best is not None else None
+        row = covering_forecast_row([row for row in self._weather_forecast if row.get("humidity") is not None], dt_util.now())
+        value = None if row is None else finite_float(row["humidity"])
         return value if value is not None and 0.0 <= value <= 100.0 else None
 
     def _settle_defrost(self, sample: AccuracySample, window: Any, unplanned: bool = False) -> None:
