@@ -246,12 +246,13 @@ from heatpump_optimizer import pv as pv_model
 #: budget table's DHW rows are scaled by each row's own factor in the same
 #: change, and its space rows, which the branch does not reach, stay put.
 #:
-#: RE-DERIVED for R13-SEAM-SPEED, whose starts descend in one batch. Three
-#: sweeps on one 4-core Linux box read the dearest scenario,
-#: shoulder/tariff+pv+cycle, at 104.9x / 99.0x / 110.25x, a mean of 104.72x.
-#: This file's rule gives 1.41421 x 104.72 = 148.10. The old 352.15 stood at
-#: 3.4x the dearest cost and could not see a doubling.
-SOLVE_BUDGET_RATIO = float(os.environ.get("STRESS_SOLVE_RATIO", "148.10"))
+#: RE-DERIVED for R13-SEAM-SPEED, whose starts descend in one batch. The
+#: dearest scenario is now winter/1z/space/valve-hybrid. 3 sweeps on one
+#: 16-core Linux box of the kind where the reference solve runs fastest read it
+#: at 165.4x / 140.9x / 145.3x, a mean of 150.53x; main reads 191x and
+#: 208x there, and another kind of processor reads 87x to 94x. This file's rule
+#: gives 1.41421 x 150.53 = 212.88, where 352.15 stood.
+SOLVE_BUDGET_RATIO = float(os.environ.get("STRESS_SOLVE_RATIO", "212.88"))
 
 #: The reference solve (96-element L-BFGS) does not scale with a real
 #: ``optimize()`` call. On CI ubuntu-latest that inflates the observed
@@ -4771,13 +4772,13 @@ if __name__ == "__main__":
     # SOLVE_BUDGET_RATIO). The transferable part of the measurement is the
     # expansion FACTOR -- 817.7/782.11 = 1.0455 of the dev-derived ceiling --
     # so the re-derived bound is this tree's ceiling times the same factor:
-    # 148.10 x 1.0455 = 154.8, which 162.9 (the live ceiling) covers. The
+    # 212.88 x 1.0455 = 222.6, which 234.2 (the live ceiling) covers. The
     # next CI observation of the dearest scenario re-measures this the way
     # 817.7 itself was measured.
     R.check(
         "the live ceiling covers the measured CI ruler-vs-real expansion",
-        live_solve_budget_ratio() >= 154.8,
-        f"{live_solve_budget_ratio():.2f}x vs measured 154.8x",
+        live_solve_budget_ratio() >= 222.6,
+        f"{live_solve_budget_ratio():.2f}x vs measured 222.6x",
     )
     _wobble_recorded = [
         float(entry["ratio"])

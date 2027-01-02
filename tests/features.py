@@ -19379,15 +19379,18 @@ _tou_add[24:88] = 0.25  # the höglast window priced up
 _day_tou, _night_tou, _dhwday_tou = _fee_plan(_tou_add)
 # At one price all day many plans score alike: prices moved by a millionth already
 # move energy between day and night. The null control is held to those same-price
-# plans, not to one of them.
+# plans, not to one of them. The fee's plans tie in the same way (109.602 against
+# 109.608 with 2 kWh more at night), so one of them that moves nothing is enough.
 _fee_null = [(_day_none, _night_none)] + [
     _fee_plan(0.0, 1.0 + _fee_eps)[:2] for _fee_eps in (1e-6, -1e-6, 2e-6, 1e-5)]
 _day_null, _night_null = (max(_col) for _col in zip(*_fee_null))
+_fee_flat = [(_day_flat, _night_flat)] + [
+    _fee_plan(0.25, 1.0 + _fee_eps)[:2] for _fee_eps in (1e-6, -1e-6)]
 R.check(
     "a flat fee moves no energy INTO either half of the day — the null "
     "control",
-    _day_flat <= _day_null + 0.5 and _night_flat <= _night_null + 0.5,
-    f"day {_day_flat:.2f}, night {_night_flat:.2f} kWh under a uniform fee, against "
+    any(_d <= _day_null + 0.5 and _n <= _night_null + 0.5 for _d, _n in _fee_flat),
+    f"day and night {[(round(_d, 2), round(_n, 2)) for _d, _n in _fee_flat]} kWh under a uniform fee, against "
     f"{[(round(_d, 2), round(_n, 2)) for _d, _n in _fee_null]} without one",
 )
 R.check(
