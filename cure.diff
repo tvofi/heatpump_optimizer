@@ -1,0 +1,55 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index e079394ef9..e4e56a7ae3 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -766,6 +766,7 @@ def _commit_runs(
+                    key=lambda c: c[0])[1:]
+     except Exception as err:  # noqa: BLE001 - the stage is optional: the projection ships
+         _LOGGER.debug("Committing runs failed, the projection ships: %s", err)
++        work.current().lost += 1
+         return first, scope
+ 
+ 
+@@ -1688,6 +1689,7 @@ def _multi_start_minimize(
+     finally:
+         if shared_memos is not None:
+             shared_memos[0].clear(); shared_memos[1].clear()
++    work.current().lost += len(outcomes) - len(ended)
+     if not ended:
+         raise last_error or ValueError("all starting points failed")
+     ended.sort(key=lambda end: end[0])
+@@ -4998,7 +5000,7 @@ class HeatPumpOptimizer:
+         params, heating = self.model.params, np.asarray(result.power_schedule)
+         short_k = float(np.max(_floor_gaps(result, params.two_zone_enabled, temp_min_bounds, len(heating))))
+         coldest = np.min(room_tracks(result, params), axis=0)[1:]
+-        return not (_failed(result.status) or meter.dropped) and (not asked or source is None and sure(in_hand, heating, coldest, short_k, meter.searches))
++        return not (_failed(result.status) or meter.dropped or meter.lost) and (not asked or source is None and sure(in_hand, heating, coldest, short_k, meter.searches))
+ 
+     def _tighten_buffer_caps(
+         self,
+diff --git a/custom_components/heatpump_optimizer/work.py b/custom_components/heatpump_optimizer/work.py
+index 94c54e2810..8df016429d 100644
+--- a/custom_components/heatpump_optimizer/work.py
++++ b/custom_components/heatpump_optimizer/work.py
+@@ -68,6 +68,8 @@ class Work:
+     def __init__(self, budget: float | None = None) -> None:
+         self.budget, self.spent = budget, 0.0
+         self.dropped: dict[str, int] = {}
++        #: Parts an error took: a descent, a commit of runs.
++        self.lost = 0
+         #: What one whole arm of this solve cost: the estimate for the next.
+         self.arm = 0.0
+         #: Each multi-start's ends: a descent's score and the sum of its plan.
+diff --git a/tests/guard_pins.py b/tests/guard_pins.py
+index 1af0ffade2..c6cb07a40c 100644
+--- a/tests/guard_pins.py
++++ b/tests/guard_pins.py
+@@ -20199,7 +20199,7 @@ def _r13_quick_solve_pins() -> dict:
+         return plan.objective_value, targets, list(calls)
+ 
+     def judged(status="optimal", dropped=(), moved=True, source=None, asked=True):
+-        meter = SimpleNamespace(dropped=dropped, searches=())
++        meter = SimpleNamespace(dropped=dropped, lost=0, searches=())
+         made = result(4, status=status, room_temp_trajectory=[21.0] * 5, power_schedule=[2.0 if moved else 1.0] * 4, sensor_trajectory=lambda _two: [21.0] * 5)
+         return opt._sure(in_hand([1.0] * 4, t0).at(t0, 4, 0.25), made, np.full(4, 19.0), meter, source, asked)
+ 
