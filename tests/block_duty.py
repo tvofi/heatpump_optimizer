@@ -55,6 +55,7 @@ class _Coord:
     def __init__(self, snap=None, data=None):
         self._snap = snap
         self.data = data if data is not None else {}
+        self.mode = MODE_AUTO
         self.hass = FakeHass()
         self._current_action = {}
         self.refreshed = 0
