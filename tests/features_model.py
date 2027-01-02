@@ -7796,7 +7796,7 @@ R.check(
 
 _s7_p = _hm_tm.ThermalParameters(min_electrical_power=1.0, max_electrical_power=4.0, cop_partload_derate=0.2)
 _s7_m = _hm_tm.ThermalModel(_s7_p)
-_s7_fk = _NS_P6(_measured_power=None, _external_heat=_NS_P6(rise_start_c=lambda _tank, now_c: now_c), _thermal_model=_s7_m, _thermal_params=_s7_p, _current_state=_hm_tm.ThermalState(room_temperature=21.0, outdoor_temperature=-10.0))
+_s7_fk = _NS_P6(_measured_power=None, _external_heat=_pl_coord.ExternalHeatDetector(), _thermal_model=_s7_m, _thermal_params=_s7_p, _current_state=_hm_tm.ThermalState(room_temperature=21.0, outdoor_temperature=-10.0))
 _s7_rise = _pl_coord.HeatPumpOptimizerCoordinator._max_pump_rise(_s7_fk, "buffer")
 _s7_cop = max(_s7_m.compute_cop(-10.0), 1.0)
 _s7_rise_want = float(_hm_tm.delivered_heat_kw(_s7_p, _s7_cop, 4.0)) / _s7_p.buffer_tank_thermal_mass
@@ -17012,7 +17012,7 @@ _cl_plain, _cl_writes = _cl_probe({}), _cl_probe({"compressor_freq_entity": "num
 def _cl_take(watch, read_scale, in_force, asked, drawn, top=6.0, install=_cl_plain):
     """One interval as a cycle hands it over, what was owed before it paid; whether nothing may fold after it."""
     watch.restore_due = False
-    watch.read(read_scale, in_force, asked, drawn, top, install)
+    watch.feed(read_scale, in_force, asked, drawn, top, install)
     return watch.holds(install)
 
 

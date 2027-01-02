@@ -341,7 +341,6 @@ from .thermal_model import (
     planned_draw_runs,
     flow_setpoint_driven,
     probe_install,
-    delivered_heat_kw,
     partload_factor,
     power_for_heat_kw,
     pump_heat_now_kw,
@@ -3603,19 +3602,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
 
     def _max_pump_rise(self, tank: str, metered: bool = True) -> float | None:
-        """Fastest the heat pump, and an element the meter reads over its maximum, could warm a tank, °C/h.
-        No pump outruns its own heat into a known volume, at the COP of the water the rise began from. Where no
-        meter would show an element (not ``metered``), at the outdoor temperature's, which leaves it room.
-        """
+        """Fastest the heat pump, and an element the meter reads over its maximum, could warm a tank, °C/h."""
         ctx = getattr(self, "_ctx", self)
-        params, state, dhw = ctx._thermal_params, ctx._current_state, tank == "dhw"
-        capacity = params.dhw_store.capacity_kwh_per_c if dhw else params.buffer_tank_thermal_mass
-        if capacity <= 1e-6:
-            return None
-        water = self._external_heat.rise_start_c(tank, state.dhw_temperature if dhw else state.buffer_tank_temperature)
-        cop = self._thermal_model.marginal_cop(state.outdoor_temperature, tank if metered else "room", water, params.ambient_humidity)
-        beside_kw = max(0.0, (self._measured_power or 0.0) - params.max_electrical_power)
-        return float((delivered_heat_kw(params, cop, params.max_electrical_power) + beside_kw) / capacity)
+        return extheat.max_pump_rise(self._external_heat, self._thermal_model, ctx._current_state, tank, self._measured_power, metered)
 
     def _external_heat_override(self, reader: InputReader) -> bool | None:
         """State of a user-provided stove/flue entity, if one is configured.

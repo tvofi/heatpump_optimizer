@@ -68,7 +68,7 @@ class PlanEcho:
     #: A walk too short at a clamp sent the scale back to the configured one.
     reseeded: bool = False
 
-    def read(self, read_scale: float, in_force: float, asked_kw: float, drawn_kw: float, max_kw: float,
+    def feed(self, read_scale: float, in_force: float, asked_kw: float, drawn_kw: float, max_kw: float,
              install: InstallCapability) -> None:
         """Take one measured interval, asked at ``read_scale``, whether it folds or not.
 
@@ -96,7 +96,7 @@ class PlanEcho:
 
     def holds(self, install: InstallCapability) -> bool:
         """Whether no interval may fold: the draw is the plan's echo, or the configured scale is owed."""
-        return not install.reads_cop and (self.echo is not None or self.restore_due)
+        return (self.echo is not None or self.restore_due) and not install.reads_cop
 
     def _judge(self) -> None:
         """Begin a walk, or judge the one under way."""
@@ -152,7 +152,7 @@ class PlanEcho:
     def as_dict(self) -> dict[str, Any]:
         """The watch under its key in the stored COP record, once it has read an interval."""
         kept = {k: round(v, 6) if isinstance(v, float) else v for k, v in vars(self).items()}
-        return {"echo": kept} if self != PlanEcho() else {}
+        return {"echo": kept} if self.rows or self.reseeded or self.restore_due else {}
 
     @classmethod
     def from_dict(cls, raw: Any) -> PlanEcho:

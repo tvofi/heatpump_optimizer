@@ -7297,9 +7297,9 @@ def _mpc_rise(cop, tank, capacity=0.5):
     params = SimpleNamespace(max_electrical_power=2.0, cop_partload_derate=0.0, buffer_tank_thermal_mass=capacity,
                              dhw_store=SimpleNamespace(capacity_kwh_per_c=capacity))
     params.ambient_humidity = None
-    host = SimpleNamespace(_thermal_params=params, _external_heat=SimpleNamespace(rise_start_c=lambda _tank, now_c: now_c),
+    host = SimpleNamespace(_measured_power=None, _external_heat=SimpleNamespace(rise_start_c=lambda _tank, now_c: now_c),
                            _current_state=SimpleNamespace(outdoor_temperature=0.0, dhw_temperature=50.0, buffer_tank_temperature=40.0),
-                           _thermal_model=SimpleNamespace(marginal_cop=lambda *_at: cop))
+                           _thermal_model=SimpleNamespace(params=params, marginal_cop=lambda *_at: cop))
     return _MPC._max_pump_rise(host, tank)
 
 

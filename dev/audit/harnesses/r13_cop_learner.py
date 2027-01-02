@@ -166,6 +166,8 @@ def _learned(config: dict, meter: str) -> dict:
         dt.now = real
     payload = learners.payload()
     payload.pop("updated_at", None)
+    if meter == "led":  # the watch reads this pump and finds nothing: its own record is new, nothing it guards may move
+        payload["measured_cop"].pop("echo", None)
     return {"payload": payload, "space": spaces, "samples": learners.cop_samples}
 
 

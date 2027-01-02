@@ -43,10 +43,11 @@ from .const import (
 from .inputs import normalize_power_kw
 from .payload import ExternalHeat, ExternalHeatView
 from .pump_signals import PumpSignals
+from .thermal_model import delivered_heat_kw
 from .valve_store import wood_coupled, wood_coupling_kw
 
 if TYPE_CHECKING:
-    from .thermal_model import ThermalParameters
+    from .thermal_model import ThermalModel, ThermalParameters, ThermalState
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -352,6 +353,26 @@ def element_metered(config: Mapping[str, Any], measured_kw: float | None) -> boo
     reads, and the household has said that the heater is on it. An empty answer
     is no answer: an element nobody mentioned would pass for outside heat."""
     return measured_kw is not None and config.get(CONF_HEATER_ON_POWER_METER) == HEATER_ON_METER_YES
+
+
+def max_pump_rise(
+    detector: ExternalHeatDetector, model: ThermalModel, state: ThermalState, tank: str, measured_kw: float | None, metered: bool
+) -> float | None:
+    """Fastest the heat pump, and an element the meter reads over its maximum, could warm a tank, °C/h.
+
+    No pump outruns its own heat into a known volume, at the COP of the water
+    the rise began from: an external source shows even while the compressor
+    runs. Where no meter would show an element (not ``metered``), at the
+    outdoor temperature's, which leaves it room.
+    """
+    params, dhw = model.params, tank == "dhw"
+    capacity = params.dhw_store.capacity_kwh_per_c if dhw else params.buffer_tank_thermal_mass
+    if capacity <= 1e-6:
+        return None
+    water = detector.rise_start_c(tank, state.dhw_temperature if dhw else state.buffer_tank_temperature)
+    cop = model.marginal_cop(state.outdoor_temperature, tank if metered else "room", water, params.ambient_humidity)
+    beside_kw = max(0.0, (measured_kw or 0.0) - params.max_electrical_power)
+    return float((delivered_heat_kw(params, cop, params.max_electrical_power) + beside_kw) / capacity)
 
 
 class ExternalHeatDetector:

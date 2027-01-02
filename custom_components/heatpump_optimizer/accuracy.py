@@ -1372,7 +1372,7 @@ class MeasuredCop:
     def take(self, row: CopInterval, in_force: float, max_kw: float, install: InstallCapability) -> float:
         """:meth:`walk_ratio`, and ``echo``'s reading (#5133): not of both duties at once, nor of ``probe``'s experiment."""
         if row.reference[0] is not None and self.probe.base is None:
-            self.echo.read(row.cop_scale, in_force, row.asked_kw, row.drawn_kw, max_kw, install)
+            self.echo.feed(row.cop_scale, in_force, row.asked_kw, row.drawn_kw, max_kw, install)
         return self.walk_ratio(row.ratio)
 
     @staticmethod
