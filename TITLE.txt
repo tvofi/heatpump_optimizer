@@ -1,0 +1,1 @@
+fix: a zone made on the zone pages is planned from its own room thermometers (#NNNN)
