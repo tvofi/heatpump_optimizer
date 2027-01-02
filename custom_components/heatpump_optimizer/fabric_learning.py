@@ -47,6 +47,7 @@ from .const import (
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
     HOUSE_LOSS_MAX_SAMPLE_HOURS,
+    HOUSE_LOSS_MIN_DELTA as HOUSE_LOSS_MIN_DELTA,
     INTERNAL_GAINS_ALPHA,
     INTERNAL_GAINS_MAX_FACTOR,
     INTERNAL_GAINS_MIN_UA_CONFIDENCE,
@@ -109,9 +110,6 @@ HOUSE_LOSS_MAX_STEP = 0.05
 LEARNER_TRUST_REGION = 0.5
 #: The same for a settled correction, per hour the sample spans.
 LOSS_TRUST_PER_H = 0.2
-# Below this indoor/outdoor difference the residual says almost nothing about
-# UA and dividing by it amplifies sensor noise without limit.
-HOUSE_LOSS_MIN_DELTA = 6.0
 # Residuals beyond this are a door left open, a wood stove, or a sensor glitch
 # rather than a heat loss error.
 HOUSE_LOSS_MAX_RESIDUAL = 1.0  # °C
@@ -595,14 +593,16 @@ class Learner(NamedTuple):
 #: The room promises, how far off they were, and the drift watch's days of them.
 ROOM_BAND_KEYS = ("accuracy/lead_sigma", "accuracy/lead_counts", "accuracy/lead_pending", "accuracy/drift_days")
 _HEAT_SENSORS = (CONF_POWER_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_FLOW_METER_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
-_COP_SENSORS = (*_HEAT_SENSORS, CONF_HEAT_ENERGY_ENTITY, CONF_ENERGY_ENTITY, CONF_COP_ENTITY)
+#: What the house's replay and the COP take their heat from: a sensor's error cancels between the two: both start again or neither.
+_REPLAY_SENSORS = (*_HEAT_SENSORS, CONF_HEAT_ENERGY_ENTITY, CONF_ENERGY_ENTITY, CONF_COP_ENTITY)
 LEARNERS: dict[str, Learner] = {
-    "house": Learner((HEAT_LOSS_LEARNERS[0], "vent_cusum", "internal_gains_profile"), (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY)),
-    "lower": Learner((HEAT_LOSS_LEARNERS[1],), (CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY)),
-    "solar": Learner(("solar_aperture",), (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_SOLAR_RADIATION_ENTITY)),
+    "house": Learner((HEAT_LOSS_LEARNERS[0], "vent_cusum", "internal_gains_profile"),
+                     (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, *_REPLAY_SENSORS)),
+    "lower": Learner((HEAT_LOSS_LEARNERS[1],), (CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, *_REPLAY_SENSORS)),
+    "solar": Learner(("solar_aperture",), (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_SOLAR_RADIATION_ENTITY, *_REPLAY_SENSORS)),
     "curve": Learner(("curve_learner",), (CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY)),
     "cop": Learner((CONF_COP_SCALE, "cop_baseline_measured", "cop_health_cusum_measured", "capacity_envelope"),
-                   (CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, *_COP_SENSORS)),
+                   (CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, *_REPLAY_SENSORS)),
     "flow": Learner(("flow_bias",), (CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)),
     "charge_space": Learner(("flow_bias/charge_space",), (CONF_BUFFER_TANK_TEMP_ENTITY,)),
     "coupling": Learner(("flow_bias/coupling",), (CONF_BUFFER_TANK_TEMP_ENTITY, CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, *_HEAT_SENSORS)),
@@ -631,9 +631,10 @@ def taught(count: Any) -> bool:
 
 
 def learner_entities(config: Any) -> dict[str, str]:
-    """The ``SENSOR_LEARNERS`` ids configured now, "" where unset."""
+    """The ``SENSOR_LEARNERS`` ids configured now, "" where unset. The pump's return is heat with a flow meter alone: without one it teaches nothing."""
     cfg = config or {}
-    return {key: cfg.get(key) or "" for key in SENSOR_LEARNERS}
+    unread = () if cfg.get(CONF_FLOW_METER_ENTITY) else (CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,)
+    return {key: "" if key in unread else cfg.get(key) or "" for key in SENSOR_LEARNERS}
 
 
 def sensor_changed(was: Any, now: str) -> bool:
@@ -646,11 +647,16 @@ def sensor_changed(was: Any, now: str) -> bool:
 
 
 def swapped_learners(was: Any, now: Mapping[str, Any]) -> tuple[str, ...]:
-    """The evidence whose sensor changed between the stored ids ``was`` and ``now`` (:func:`sensor_changed`)."""
+    """The evidence whose sensor changed between the stored ids ``was`` and ``now`` (:func:`sensor_changed`).
+
+    Beside a flow meter the supply is half of the measured heat, so it takes the meter's row with it.
+    """
     if not isinstance(was, Mapping):
         return ()
-    return tuple(dict.fromkeys(learner for key, learners in SENSOR_LEARNERS.items()
-                               if sensor_changed(was.get(key), now[key]) for learner in learners))
+    changed = [key for key in SENSOR_LEARNERS if sensor_changed(was.get(key), now[key])]
+    if CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY in changed and now[CONF_FLOW_METER_ENTITY]:
+        changed.append(CONF_FLOW_METER_ENTITY)
+    return tuple(dict.fromkeys(learner for key in changed for learner in SENSOR_LEARNERS[key]))
 
 
 def without_swapped(stored: Mapping[str, Any], was: Any, now: Mapping[str, Any]) -> dict[str, Any]:

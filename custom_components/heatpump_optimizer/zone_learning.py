@@ -28,7 +28,7 @@ from weakref import WeakKeyDictionary
 import numpy as np
 
 from .const import (
-    CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, DEFAULT_LOWER_FLOOR_LOSS_RATIO, HEAT_LOSS_LEARNERS, LOWER_FLOOR_LOSS_RATIO_MAX,
+    CONF_LOWER_FLOOR_TEMP_ENTITY, DEFAULT_LOWER_FLOOR_LOSS_RATIO, HEAT_LOSS_LEARNERS, LOWER_FLOOR_LOSS_RATIO_MAX,
     LOWER_FLOOR_LOSS_RATIO_MIN, finite_float,
 )
 from . import mixing_valve, room_history
@@ -386,16 +386,18 @@ def published(params: ThermalParameters, splits: Mapping[str, Split]) -> dict[st
 
 
 def swapped(stored: Mapping[str, Any], live: Mapping[str, Any]) -> tuple[list[str], list[str]]:
-    """The heat-loss learners, and the zone groups, fitted on another thermometer than the one in force.
+    """The heat-loss learners, and the zone groups, fitted on another sensor than the one in force.
 
-    ``stored`` is the thermal store, ``live`` the anchors of the configuration; the outdoor sensor is every group's too.
+    ``stored`` is the thermal store, ``live`` the anchors of the configuration; what the lower floor is fitted on beside its
+    own thermometer is every group's too.
     """
     now, house, was = live["heat_loss_zone_entities"], stored.get("heat_loss_zone_entities"), stored.get("zone_loss_entities")
-    outdoor = isinstance(house, Mapping) and sensor_changed(house.get(CONF_OUTDOOR_TEMP_ENTITY), now[CONF_OUTDOOR_TEMP_ENTITY])
+    shared = isinstance(house, Mapping) and HEAT_LOSS_LEARNERS[1] in swapped_learners(
+        {**house, CONF_LOWER_FLOOR_TEMP_ENTITY: now[CONF_LOWER_FLOOR_TEMP_ENTITY]}, now)
     fitted = swapped_learners(house, now)
     return [name for name in HEAT_LOSS_LEARNERS if name in fitted], [
         group for group, entity in live.get("zone_loss_entities", {}).items()
-        if outdoor or (isinstance(was, Mapping) and sensor_changed(was.get(group), entity or ""))]
+        if shared or (isinstance(was, Mapping) and sensor_changed(was.get(group), entity or ""))]
 
 
 def reanchored(

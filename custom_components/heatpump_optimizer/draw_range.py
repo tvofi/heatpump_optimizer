@@ -492,6 +492,11 @@ class DrawRange:
     )
     #: Overdraws of the learned top since the store's newest sample.
     overdraws: int = 0
+    #: Ordinary runs have shown the store's median to be the pump's top as well as its floor
+    #: (:func:`_bears_top`). Kept: a plan that books that top asks for no more, so the window
+    #: forgets what showed it. A record stored before this was kept has it set: the top it
+    #: booked stands until runs draw more.
+    top_borne: bool = False
     #: The learned floor, kW (``update_floor``), or ``None``: the configured
     #: minimum is the floor in force. Keyed to ``config``, as the samples are.
     floor_kw: float | None = None
@@ -564,7 +569,7 @@ class DrawRange:
             self.overdraws += 1
         if self.overdraws >= CEILING_OVERDRAWS:
             self.ceiling.clear()
-            self.overdraws = 0
+            self.overdraws, self.top_borne = 0, False
 
     def _evidence(self, start: int = 0) -> list[tuple[float, float, bool]]:
         """``(drawn, asked, full)`` per sample that is the compressor running.
@@ -672,6 +677,8 @@ class DrawRange:
         self.floor_since = min(self.floor_since + 1, WINDOW)
         update_floor(self)
         self._overdrawn(float(drawn_kw), command)
+        if len(self.ceiling) >= CEILING_MIN_SAMPLES and (borne := _bears_top(self, self._ceiling_median())) is not None:
+            self.top_borne = borne
         if self._disagrees(cfg_min):
             self.engaged = True
 
@@ -717,6 +724,7 @@ class DrawRange:
             "ceiling": [[round(d, 3), t] + ([] if source == SOURCE_PROBE else [source]) for d, t, source in self.ceiling],
             "overdraws": self.overdraws,
             "floor_since": self.floor_since,
+            **({"top_borne": self.top_borne} if len(self.ceiling) >= CEILING_MIN_SAMPLES else {}),
             **({} if self.floor_kw is None else {"floor_kw": self.floor_kw}),
             # Absent with no rows: a store that never kept one is unchanged.
             **({"map_rows": self.map.as_columns()} if self.map.rows else {}),
@@ -737,6 +745,7 @@ class DrawRange:
         out = cls()
         out.ceiling.extend(_stored_ceiling(data))
         out.overdraws = _stored_overdraws(data)
+        out.top_borne = len(out.ceiling) >= CEILING_MIN_SAMPLES and data.get("top_borne", True) is True
         out.map = _stored_map(data, now_min)
         out.approach = ApproachProfile.of_record(data)
         config = stored_config(data)
@@ -763,35 +772,41 @@ class DrawRange:
         return out
 
 
-def meter_on_kw(draw: DrawRange | None, params: Any) -> float:
-    """The MEASURED draw at or above which the compressor counts as running, kW.
-
-    ``thermal_model.on_threshold_kw``, raised to ``IDLE_MARGIN`` times the
-    learned idle draw (``DrawRange.idle_kw``) where the pump's own standby sits
-    above it -- a standby is not a start -- but never above a configured
-    minimum: a pump at its modulation floor is running. With no minimum (0) the
-    threshold starts at ``RUNNING_FLOOR_KW`` and the raise stops at
-    ``UNSET_MIN_IDLE_CAP_KW``. A pump that runs on its own while the gate is
-    held folds its draw in as idle (``is_idle_reading``), and still counts. With a set minimum and no
-    idle learned, or one under the threshold's margin, ``on_threshold_kw``
-    stands bit for bit. The one threshold the start counter's signal
-    (``running_signal.source``), the arbiter's ledger (``ran_kw``) and the
-    booked heat (:func:`running_kw`) read. The window's samples are not judged
-    by it: they are what can show the configured minimum wrong.
-    """
-    minimum = float(params.min_electrical_power)
-    unset = minimum <= 0.0
-    threshold = RUNNING_FLOOR_KW if unset else float(on_threshold_kw(params))
+def _idle_raise_kw(draw: DrawRange | None, params: Any) -> float:
+    """``IDLE_MARGIN`` times the learned idle draw (``DrawRange.idle_kw``), 0 while none is, but
+    never above a configured minimum: a pump at its modulation floor is running. With no
+    minimum (0) it stops at ``UNSET_MIN_IDLE_CAP_KW``: a pump that runs on its own while the
+    gate is held folds its draw in as idle (``is_idle_reading``)."""
     idle = None if draw is None else draw.idle_kw()
-    if idle is None:
-        return threshold
-    return max(threshold, min(IDLE_MARGIN * idle, UNSET_MIN_IDLE_CAP_KW if unset else minimum))
+    return 0.0 if idle is None else min(IDLE_MARGIN * idle, float(params.min_electrical_power) or UNSET_MIN_IDLE_CAP_KW)
+
+
+def above_standby_kw(draw: DrawRange | None, params: Any) -> float:
+    """The MEASURED draw from which the meter reads more than standby, circulation and the
+    controller, kW: ``RUNNING_FLOOR_KW`` or the learned idle's raise. The window's samples are
+    not judged by it: they are what can show the configured minimum wrong."""
+    return max(RUNNING_FLOOR_KW, _idle_raise_kw(draw, params))
+
+
+def meter_on_kw(draw: DrawRange | None, params: Any) -> float:
+    """The MEASURED draw at or above which the compressor counts as running, kW:
+    ``thermal_model.on_threshold_kw`` or the learned idle's raise, and with no minimum set
+    :func:`above_standby_kw`. The one threshold the start counter's signal
+    (``running_signal.source``) and the arbiter's ledger (``ran_kw``) read.
+    """
+    if not params.min_electrical_power:
+        return above_standby_kw(draw, params)
+    return max(float(on_threshold_kw(params)), _idle_raise_kw(draw, params))
 
 
 def running_kw(draw: DrawRange | None, drawn_kw: float, params: Any) -> float:
-    """``drawn_kw`` where it is the compressor running (:func:`meter_on_kw`),
-    else ``0.0``: standby, circulation and the controller heat nothing."""
-    return float(drawn_kw) if drawn_kw >= meter_on_kw(draw, params) else 0.0
+    """``drawn_kw`` where it is more than standby (:func:`above_standby_kw`), else ``0.0``.
+
+    Under :func:`meter_on_kw` the two readers part on purpose: the minimum may be entered too
+    high, or ``drawn_kw`` be the mean of a cycle the pump ran part of, so its heat is booked; or
+    a standby is not learned yet, so no start is counted. So they do under ``RUNNING_FLOOR_KW``
+    with a minimum below twice that, where a run is counted and no heat booked."""
+    return float(drawn_kw) if drawn_kw >= above_standby_kw(draw, params) else 0.0
 
 
 def at_rest(draw: DrawRange | None, drawn_kw: float, params: Any) -> bool:
@@ -1001,7 +1016,7 @@ def at_running_floor(draw: DrawRange, drawn_kw: float | None, cfg_min_kw: float)
 def ceiling_contradicted(draw: DrawRange, cfg_min_kw: float | None = None) -> bool:
     """Whether the ceiling store's median is the house's load, not the top: its own samples
     overdraw it (D2-k3-14), or it may be the running floor (:func:`_near_floor`) and no run has
-    shown it is the top as well (:func:`_tops_out`, D2-s4-04).
+    shown it is the top as well (``DrawRange.top_borne``, D2-s4-04).
 
     ``cfg_min_kw``: the configured minimum, else the window's own.
 
@@ -1018,7 +1033,7 @@ def ceiling_contradicted(draw: DrawRange, cfg_min_kw: float | None = None) -> bo
     it (``DrawRange._overdrawn``).
     """
     median = draw._ceiling_median()
-    if _near_floor(draw, median, cfg_min_kw) and not _tops_out(draw, median):
+    if _near_floor(draw, median, cfg_min_kw) and not draw.top_borne:
         return True
     bound = (1.0 + AGREE_TOLERANCE) * median
     return sum(1 for d, *_ in draw.ceiling if d > bound) >= CEILING_OVERDRAWS
@@ -1035,14 +1050,16 @@ def _near_floor(draw: DrawRange, kw: float, cfg_min_kw: float | None) -> bool:
     return kw <= UNTAUGHT_FLOOR_FACTOR * minimum
 
 
-def _tops_out(draw: DrawRange, kw: float) -> bool:
-    """Whether ordinary runs bear ``kw`` out as the pump's top: ``MIN_SAMPLES`` of them
-    were asked for it or more, and no ``CEILING_OVERDRAWS`` drew more. A fixed-speed
-    pump's floor is its top."""
+def _bears_top(draw: DrawRange, kw: float) -> bool | None:
+    """Whether ordinary runs show ``kw`` to be the pump's top: ``MIN_SAMPLES`` of them under a
+    command that could have drawn the maximum (``DrawRange._evidence``) were asked for clearly
+    more and drew no more. ``False`` once ``CEILING_OVERDRAWS`` drew more, ``None`` while
+    neither holds. An ask at the floor that draws the floor says nothing of the top."""
+    limit = (1.0 + AGREE_TOLERANCE) * kw
     runs = draw._evidence()
-    asked = sum(1 for _, a, _ in runs if a >= (1.0 - AGREE_TOLERANCE) * kw)
-    above = sum(1 for d, *_ in runs if d > (1.0 + AGREE_TOLERANCE) * kw)
-    return asked >= MIN_SAMPLES and above < CEILING_OVERDRAWS
+    if sum(1 for d, *_ in runs if d > limit) >= CEILING_OVERDRAWS:
+        return False
+    return True if sum(1 for _, a, full in runs if full and a > limit) >= MIN_SAMPLES else None
 
 
 def floor_evidence(draw: DrawRange) -> tuple[float | None, int]:

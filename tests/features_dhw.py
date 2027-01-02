@@ -948,9 +948,9 @@ def _k3_store(draws, t0_s=1.7e9):
 
 
 def _k3_borne(d, kw, low=1.5):
-    """``d`` after 48 ordinary runs asked for ``kw`` that drew it: a top near the running floor needs them (D2-s4-04)."""
+    """``d`` after 48 ordinary runs asked for 6 kW that drew ``kw``: a top near the running floor needs them (D2-s4-04)."""
     for _ in range(_k3_dr.MIN_SAMPLES):
-        d.observe(kw, kw, low, 6.0)
+        d.observe(kw, 6.0, low, 6.0)
     return d
 
 

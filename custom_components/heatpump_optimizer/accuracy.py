@@ -40,6 +40,7 @@ from .const import (
     HISTORY_LENGTH,
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
+    HOUSE_LOSS_MIN_DELTA,
     finite_float,
 )
 from .entry_config import EntryConfig
@@ -311,18 +312,22 @@ class AccuracyTracker:
         self.lead_pending = keep
 
     def settle_room(
-        self, now: datetime, room_c: float | None, window_hours: float, frozen: str | None, boosted: bool, config: Any, passed: bool = False,
+        self, now: datetime, room_c: float | None, window_hours: float, frozen: str | None, boosted: bool, config: Any, state: Any, passed: bool = False,
     ) -> None:
         """Close the interval ending at ``now``: what the drift watch must know of it
         (``DriftDays.follow``), then the room promises it matured.
 
         ``frozen``: why the room learners refuse it, or ``None``; such an interval, or one
-        without a room, scores nothing. ``passed``: ``frozen`` came and went between two reads
-        (``learning_freeze.Stood``), so the pump ran on the plan again at once and the promises made
-        before it still stand. The plan decides the pump's heat where it writes to
-        the pump and the draw has not shown that it ignores what is asked."""
+        without a room, scores nothing. The watch blames the learned loss, so it takes the house
+        learner's own gates: no sun, and a room ``HOUSE_LOSS_MIN_DELTA`` over outdoors
+        (``state``). The plan decides the pump's heat where it writes to the pump and the draw
+        has not shown that it ignores what is asked. ``passed``: ``frozen`` came and went between
+        two reads (``learning_freeze.Stood``), so the pump ran on the plan again at once and the
+        promises made before it still stand."""
         writes = bool(probe_install(config).writes) or EntryConfig.from_mapping(config).pump_duty_mode == "control"
-        self.drift.follow(now, boosted or off_plan(frozen) and not passed, writes and ask_evidence(self.draw) != ASK_IGNORED)
+        shows = not is_sunlit_interval(state.solar_radiation) and (
+            room_c is None or room_c - state.outdoor_temperature >= HOUSE_LOSS_MIN_DELTA)
+        self.drift.follow(now, shows and not boosted and (passed or not off_plan(frozen)), writes and ask_evidence(self.draw) != ASK_IGNORED)
         if room_c is not None and frozen is None:
             self.score_lead_predictions(now, float(room_c), window_hours=window_hours)
 
