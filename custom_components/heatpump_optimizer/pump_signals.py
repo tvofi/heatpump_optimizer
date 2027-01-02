@@ -74,6 +74,7 @@ additive there, not a second mechanism fighting the first.
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
@@ -363,6 +364,11 @@ class PumpSignals:
     def dhw_blocked(self) -> bool:
         """Whether the plan must not promise hot water."""
         return self.mode_observed and not self.mode_owned and not self.mode.dhw
+
+    def plan_split(self, action: Mapping[str, Any]) -> tuple[float, float]:
+        """``action``'s (space, hot water) kW, less a duty the mode blocks; a mode the optimizer wrote blocks none."""
+        return (0.0 if self.space_blocked else float(action.get("power", 0.0)),
+                0.0 if self.dhw_blocked else float(action.get("dhw_power", 0.0)))
 
     @property
     def makes_no_dhw(self) -> bool:

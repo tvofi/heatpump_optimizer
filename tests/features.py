@@ -64513,7 +64513,7 @@ def _p8s_watch(commanded_kw, reported_hz):
     )
     seen = []
     coord._freq_entity_reading = lambda: (reported_hz, 20.0, 120.0, _P8S_NUMBER)
-    coord._commanded_split = lambda: (commanded_kw, 0.0)
+    coord._current_action = {"power": commanded_kw}
     coord._freq_watchdog = _p8s_ns(
         note_report=lambda reported, active: seen.append(active) or False
     )
@@ -85569,7 +85569,7 @@ with_config(_fd_ov, {"comfort_learning_enabled": True})
 _fd_ov._prices = [{"total": 1.0, "starts_at": "2099-01-01T00:00:00+00:00"}]
 _fd_ov_seen = []
 _fd_ov._comfort_learner = _FdNS(record_override=_fd_ov_seen.append,
-                                configured_weight=1.0, effective_weight=1.0)
+                                weight_in_force=lambda _learning: 1.0)
 _fd_dt.freeze(_FD_T0)
 _fd_ov.record_setpoint_override(22.0)
 _fd_dt.freeze(None)

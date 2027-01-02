@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_duties BOOLOP 61772a9d",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    shown, serves = (key if key and key in single.values() else \"\" for key in (",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`shown, serves = (key if key or key in single.values() else \"\" for key in (`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

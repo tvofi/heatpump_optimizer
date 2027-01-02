@@ -312,6 +312,15 @@ def capability(raw: object, *, strict: bool = False) -> ModeCapability:
     return MODES[key]
 
 
+def shown(state: Any, signals: Any, *, strict: bool = False) -> ModeCapability:
+    """The mode the entity ``state`` shows, else that of ``signals``: the cycle's last good reading across a dropout.
+
+    ``strict`` takes an ambiguous word only from an entity that declares it (:func:`validator_for`).
+    """
+    live = capability(getattr(state, "state", None), strict=strict and not declares_current_option(state))
+    return live if live.known else getattr(signals, "mode", live)
+
+
 def is_known(raw: object, *, strict: bool = False) -> bool:
     """Whether this state names a mode the table recognises.
 

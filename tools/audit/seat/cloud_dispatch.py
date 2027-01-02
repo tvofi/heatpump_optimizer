@@ -713,7 +713,7 @@ def group_brief(group: dict, roster: dict | None = None, *, fixer: bool = False)
     return "\n\n".join(p for p in parts if p) + "\n"
 
 
-#: fixer.md's "at most five findings", applied to a group's pending carries (triage P551).
+#: At most five of a group's pending carries go to one seat (triage P551).
 PART_CARRIES = 5
 #: The remainder a split folds into its last part rather than dispatching alone (P551: "one or two").
 PART_FOLD = 2

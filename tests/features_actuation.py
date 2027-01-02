@@ -3174,6 +3174,7 @@ from harness import ha_setup_entry as _rb_setup, ha_stop as _rb_stop, ha_unload_
 from homeassistant.helpers import storage as _rb_storage  # noqa: E402
 from plants import (  # noqa: E402
     _R11AR_IDS, _R11AR_T0, _r11ar_config, _r11ar_coord, _r11ar_drive, _r11ar_hass, _r11ar_plan, _r11ar_settle,
+    _r11ar_try,
 )
 
 from heatpump_optimizer import off_restore as _rb_or  # noqa: E402
@@ -8764,27 +8765,27 @@ R.check("a pass with duty Off or Observe forgets a run latched under Control",
         _al_applied("off") == _al_applied("observe") == (None, None), f"{_al_applied('off')} {_al_applied('observe')}")
 
 
-def _al_freq(tank):
+def _al_freq(tank, signals=None, action=None, **plant):
     """The kW the frequency write, its published view and its watchdog read at a both step on a tank at ``tank``."""
-    coord, _rec = _al_dhw(tank=tank, compressor_freq_entity="number.al_hz")
+    coord, _rec = _al_dhw(tank=tank, compressor_freq_entity="number.al_hz", **plant)
     coord.hass.states.set("number.al_hz", FakeState("50", attributes={"min": 20, "max": 120}))
     asked, struck = [], []
-    coord._commanded_split = lambda: (1.5, 2.0)
-    coord._commanded_power = lambda: 3.5
+    coord._current_action = action or {"power": 1.5, "dhw_power": 2.0}
+    coord._commanded_split = lambda: Coord._commanded_split(coord)
     coord._freq_mode = lambda: "control"
     coord._plan_is_stale = lambda: False
     coord._freq_entity_reading = lambda: (20.0, 20.0, 120.0, None)
-    coord._freq_fallback, coord._measured_power, coord._pump_signals = False, None, SimpleNamespace(defrosting=None)
+    coord._freq_fallback, coord._measured_power, coord._pump_signals = False, None, _ca_pa.pump_signals.PumpSignals(**(signals or {}))
     learners_of(coord).freq_map = SimpleNamespace(recommend=lambda kw, lo, hi: asked.append(kw), summary=lambda lo, hi: {},
                                       evidence_exhausted=lambda kw, lo, hi: asked.append(kw))
-    coord._freq_watchdog = SimpleNamespace(commanded=50.0, strikes=0, note_report=lambda hz, active: struck.append(active))
+    coord._freq_watchdog = SimpleNamespace(commanded=50.0, strikes=0, note_report=lambda hz, active: struck.append(active), due=lambda shown, step, hz: hz)
     _ca_dt.freeze(_FB_T0 + timedelta(minutes=16))
     try:
         _asyncio.run(Coord._command_frequency(coord))
         Coord._freq_view(coord)
         Coord._observe_frequency(coord)
         if tank == 45.0:
-            coord._commanded_split = lambda: (0.0, 2.0)
+            coord._current_action = {"power": 0.0, "dhw_power": 2.0}
             Coord._observe_frequency(coord)
     finally:
         _ca_dt.freeze(None)
@@ -8797,6 +8798,351 @@ R.check(
     "nothing of the compressor and is no strike; null control: a served run counts whole",
     _al_freqs == {45.0: ([1.5, 1.5, 1.5], [True, False]), 40.0: ([3.5, 3.5, 3.5], [True])},
     f"{_al_freqs}",
+)
+
+
+def _al_turn(key, owned, space, dhw):
+    """The kW the frequency write, its view and its watchdog read, and the learners' split, where the mode read is ``key``, in a
+    plan step of those draws,
+    which the select shows by now. Under Control each of these modes is the optimizer's own, so one that is not is read on Observe."""
+    signals = {"mode": _ca_pa.pump_mode.MODES[key], "mode_observed": True, "mode_owned": owned}
+    action = {"power": space, "dhw_power": dhw}
+    asked, struck = _al_freq(40.0, signals, action, space=(0.0, space), dhw=(0.0, dhw), pump_duty_mode="control" if owned else "observe",
+                             mode="Heating" if space else _DHW_AL)
+    read = _ca_pa.pump_signals.PumpSignals(**signals)
+    return asked, struck, Coord._commanded_split(SimpleNamespace(_current_action=action, _pump_signals=read))
+
+
+_al_turns = {
+    "charge, still in the heating it wrote": _al_turn("heat", True, 0.0, 2.0),
+    "heat, still in the hot water it wrote": _al_turn("DHW", True, 1.5, 0.0),
+    "both, still in the heating it wrote": _al_turn("heat", True, 1.5, 2.0),
+    "charge, in a heating nobody here wrote": _al_turn("heat", False, 0.0, 2.0),
+    "heat, in a hot water nobody here wrote": _al_turn("DHW", False, 1.5, 0.0),
+    "both, in a heating nobody here wrote": _al_turn("heat", False, 1.5, 2.0),
+}
+R.check(
+    "#5209: a step that changes duty asks the compressor for the power the plan books, whatever mode of its own the optimizer "
+    "last read; a mode it did not write still asks for nothing it cannot serve, and the learners keep the mode read",
+    _al_turns == {
+        "charge, still in the heating it wrote": ([2.0] * 3, [True], (0.0, 0.0)),
+        "heat, still in the hot water it wrote": ([1.5] * 3, [True], (0.0, 0.0)),
+        "both, still in the heating it wrote": ([3.5] * 3, [True], (1.5, 0.0)),
+        "charge, in a heating nobody here wrote": ([0.0] * 3, [False], (0.0, 0.0)),
+        "heat, in a hot water nobody here wrote": ([0.0] * 3, [False], (0.0, 0.0)),
+        "both, in a heating nobody here wrote": ([1.5] * 3, [True], (1.5, 0.0)),
+    },
+    f"{_al_turns}",
+)
+
+
+def _fk_day(duties, new=None, *, at=8, minutes=31, every=30, cycle=(), boost=None, options=("Heating", _DHW_AL, _BOTH_AL),
+            deaf=(), fails=False, calls=None, turns=None, swept=(), stale=999, **cfg):
+    """The production coordinator minute by minute on ``duties`` at 20 Hz per kW, ``new`` the plan of a cycle at minute ``at``.
+
+    (minute, Hz, mode of the pump) of each frequency write, and (minute, Hz) of each change of the published one. The step tick
+    runs ahead of the arbiter's pass, a disinfection holds through the ``cycle`` minutes, and the clock moves at every reading.
+    The pump takes a mode as it is written; in the ``deaf`` minutes the call changes nothing, or ``fails``. ``calls``: their minutes.
+    ``turns``: the modes the pump goes over to by itself, by minute. "S" in ``duties`` heats with 3 kW,
+    as does the power sweep a cycle in the ``swept`` minutes starts. The plan is too old from the minute ``stale``."""
+    hass, data = _r11ar_hass(options=options), {**_r11ar_config(), "heat_pump_min_power": 1.0, "heat_pump_max_power": 4.0, **cfg}
+    entry = FakeEntry(data={k: v for k, v in data.items() if v is not None}, entry_id=f"fk_{next(_R11AR_IDS)}")
+    shows, take, asks = data.get("heat_pump_mode_entity") or "select.pump_mode", hass.services.async_call, [] if calls is None else calls
+    if hass.states.get(shows) is None:
+        hass.states.set(shows, FakeState("Heating", attributes={"options": list(options)}))
+    coord, tick, sent, shown = _r11ar_coord(hass, entry), _cs_itertools.count(), [], []
+    coord._mode, coord._optimization_result = _PA_AUTO, _r11ar_plan(duties.lower())
+    coord._optimization_result.power_schedule = [3.0 if c == "S" else kw for c, kw in zip(duties, coord._optimization_result.power_schedule)]
+    learners_of(coord).freq_map.recommend = lambda kw, lo, hi: min(max(20.0 * kw, lo), hi) if kw > 0.0 else None
+    held, inputs, real, clock = _ca_pa.state_for(coord), coord.arbiter_inputs, (_ca_dt.now, _ca_dt.utcnow), [0]
+    if cycle:
+        coord.arbiter_inputs = lambda: _ml_replace(inputs(), cycle_duty="dhw", disinfecting=True) if clock[0] in cycle else inputs()
+    if boost is not None:
+        _ca_boost.held_for(coord).until[boost] = _R11AR_T0 + timedelta(hours=2)
+
+    def overlaid(*a, real=coord._overlay_boost):
+        real(*a)
+        if clock[0] in swept:
+            coord._current_action = {**coord._current_action, "mode": "system_identification", "kind": "power_sweep", "power": 3.0, "dhw_power": 0.0}
+    coord._overlay_boost = overlaid
+
+    async def device(domain, service, call=None, **kw):
+        if service == "select_option":
+            asks.append(clock[0])
+            if clock[0] in deaf and fails:
+                raise RuntimeError("the pump's cloud does not answer")
+            if clock[0] in deaf:
+                return None
+            hass.states.get(call["entity_id"]).state = call["option"]
+        return await take(domain, service, call, **kw)
+    hass.services.async_call = device
+
+    async def day():
+        for clock[0] in range(minutes):
+            m = clock[0]
+            _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=m))
+            hass.states.get(shows).state = (turns or {}).get(m, hass.states.get(shows).state)
+            turned = new is not None and m == at
+            if turned:
+                coord._optimization_result = _r11ar_plan(new)
+            if turned or m % every == 0:
+                coord._last_optimization = _ca_dt.now()
+                coord._cut_action()
+                await coord._actuate_plan()
+            if m == stale:
+                coord._last_optimization = _R11AR_T0 - timedelta(days=1)
+            calls = _r11ar_settle(hass)
+            if held.wiring is not None:
+                await _ca_pa.supply_tick(held, held.wiring)
+            calls += _r11ar_settle(hass)
+            await _ca_pa.apply(coord)
+            calls += _r11ar_settle(hass)
+            sent.extend((m, float(d["value"]), hass.states.get(shows).state)
+                        for _dom, _svc, d in calls if (d or {}).get("entity_id") == "number.freq")
+            asked = coord._freq_view()["recommended_hz"]
+            if not shown or shown[-1][1] != asked:
+                shown.append((m, asked))
+    _ca_dt.now = lambda *a: real[0](*a) + timedelta(milliseconds=next(tick))
+    _ca_dt.utcnow = lambda: real[1]() + timedelta(milliseconds=next(tick))
+    try:
+        _asyncio.run(day())
+    finally:
+        _ca_dt.now, _ca_dt.utcnow = real
+        _ca_dt.freeze(None)
+    return sent, shown
+
+
+_fk_kept = {
+    "a charge kept over a heating step": _r11ar_try(_fk_day, "ssss", "dsss"),
+    "the same, kept to the step's last minute": _r11ar_try(lambda: _fk_day("ssss", "dsss", at=14, mode_leg_dhw_min_minutes=15)),
+    "heating kept over a hot-water step": _r11ar_try(lambda: _fk_day("dsss", "dddd", at=20)),
+    "a charge kept through what is left of a heating step": _r11ar_try(_fk_day, "dddd", "sddd"),
+    "a disinfection held over a heating step": _r11ar_try(lambda: _fk_day("dsss", cycle=range(30))),
+    "one that begins with a harder heating step": _r11ar_try(lambda: _fk_day("sSSS", cycle=range(15, 40))),
+}
+R.check(
+    "#5209: while the pump is kept in the other duty than the step's, by a minimum leg or a held disinfection, no frequency is sent or "
+    "shown for the step's own; it is sent in the minute the step's duty begins",
+    _fk_kept == {
+        "a charge kept over a heating step": (
+            [(0, 30.0, "Heating"), (8, 40.0, _DHW_AL), (18, 30.0, "Heating")], [(0, 30.0), (8, 40.0), (15, None), (18, 30.0)]),
+        "the same, kept to the step's last minute": (
+            [(0, 30.0, "Heating"), (14, 40.0, _DHW_AL), (29, 30.0, "Heating")], [(0, 30.0), (14, 40.0), (15, None), (29, 30.0)]),
+        "heating kept over a hot-water step": (
+            [(0, 40.0, _DHW_AL), (15, 30.0, "Heating"), (25, 40.0, _DHW_AL)],
+            [(0, 40.0), (15, 30.0), (20, None), (25, 40.0)]),
+        "a charge kept through what is left of a heating step": ([(0, 40.0, _DHW_AL)], [(0, 40.0), (8, None), (15, 40.0)]),
+        "a disinfection held over a heating step": (
+            [(0, 40.0, _DHW_AL), (30, 30.0, "Heating")], [(0, 40.0), (15, None), (30, 30.0)]),
+        "one that begins with a harder heating step": ([(0, 30.0, "Heating")], [(0, 30.0), (15, None)]),
+    },
+    f"{_fk_kept}",
+)
+
+_fk_calls = []
+_fk_shown = {
+    "the mode call changes nothing for five minutes": _r11ar_try(lambda: _fk_day("sd", deaf=range(15, 20))),
+    "the same from hot water": _r11ar_try(lambda: _fk_day("ds", deaf=range(15, 20))),
+    "the mode call fails for five minutes": _r11ar_try(lambda: _fk_day("sd", deaf=range(15, 20), fails=True, calls=_fk_calls, minutes=30)),
+    "the mode is never taken": _r11ar_try(lambda: _fk_day("sd", deaf=range(15, 31))),
+    "a read-only sensor shows heating throughout": _r11ar_try(lambda: _fk_day("sd", heat_pump_mode_entity="sensor.pump_mode")),
+}
+R.check(
+    "#5209: a pump that does not take its mode, or whose mode is a read-only sensor, is sent and shown no frequency of the duty it is not "
+    "in; it is sent once the pump shows the step's mode, and a mode call that fails is made no more often than each minute after the first",
+    _fk_shown == {
+        "the mode call changes nothing for five minutes": ([(0, 30.0, "Heating"), (22, 40.0, _DHW_AL)], [(0, 30.0), (15, None), (22, 40.0)]),
+        "the same from hot water": ([(0, 40.0, _DHW_AL), (22, 30.0, "Heating")], [(0, 40.0), (15, None), (22, 30.0)]),
+        "the mode call fails for five minutes": ([(0, 30.0, "Heating"), (21, 40.0, _DHW_AL)], [(0, 30.0), (15, None), (20, 40.0)]),
+        "the mode is never taken": ([(0, 30.0, "Heating")], [(0, 30.0), (15, None)]),
+        "a read-only sensor shows heating throughout": ([(0, 30.0, "Heating")], [(0, 30.0), (15, None)]),
+    } and _fk_calls == [0, 15, 15, 16, 17, 18, 19, 20],
+    f"{_fk_shown} {_fk_calls}",
+)
+
+_fk_sensor = {"heat_pump_mode_entity": "sensor.pump_mode"}
+_fk_turns = {
+    "over to hot water and back in a heating step": _r11ar_try(
+        lambda: _fk_day("sdss", minutes=46, turns={15: _DHW_AL, 30: "Heating", 36: _DHW_AL, 42: "Heating"}, **_fk_sensor)),
+    "the same, a hot-water step known but never served": _r11ar_try(lambda: _fk_day("sds", minutes=41, turns={36: _DHW_AL}, **_fk_sensor)),
+    "over to a duty no step has booked yet": _r11ar_try(lambda: _fk_day("ss", turns={8: _DHW_AL}, **_fk_sensor)),
+    "over within five minutes of a write": _r11ar_try(lambda: _fk_day("dss", turns={0: _DHW_AL, 15: "Heating", 17: _DHW_AL}, **_fk_sensor)),
+    "back the minute after the correction": _r11ar_try(
+        lambda: _fk_day("sd", turns={15: _DHW_AL, 17: "Heating", 21: _DHW_AL}, **_fk_sensor)),
+    "back two minutes after it": _r11ar_try(lambda: _fk_day("sd", turns={15: _DHW_AL, 17: "Heating", 22: _DHW_AL}, **_fk_sensor)),
+    "over and back in a power sweep": _r11ar_try(lambda: _fk_day(
+        "ddsd", every=20, minutes=38, swept=(20,), turns={0: _DHW_AL, 20: "Heating", 24: _DHW_AL, 33: "Heating"}, **_fk_sensor)),
+    "over once the plan is too old": _r11ar_try(lambda: _fk_day("sd", minutes=29, stale=16, turns={15: _DHW_AL, 22: "Heating"}, **_fk_sensor)),
+    "told hot water, still in the heating the step books": _r11ar_try(lambda: _fk_day("ssss", "dsss", deaf=range(8, 31))),
+}
+R.check(
+    "#5209: a pump that goes over to the other duty by itself is sent the frequency last due for that duty, in the same minute or five "
+    "minutes after the last write, none where none was due yet; one still in the step's duty keeps the step's",
+    _fk_turns == {
+        "over to hot water and back in a heating step": (
+            [(0, 30.0, "Heating"), (15, 40.0, _DHW_AL), (30, 30.0, "Heating"), (36, 40.0, _DHW_AL), (42, 30.0, "Heating")],
+            [(0, 30.0), (15, 40.0), (30, 30.0), (36, None), (42, 30.0)]),
+        "the same, a hot-water step known but never served": (
+            [(0, 30.0, "Heating"), (36, 40.0, _DHW_AL)], [(0, 30.0), (15, None), (30, 30.0), (36, None)]),
+        "over to a duty no step has booked yet": ([(0, 30.0, "Heating")], [(0, 30.0), (8, None)]),
+        "over within five minutes of a write": (
+            [(0, 40.0, _DHW_AL), (15, 30.0, "Heating"), (20, 40.0, _DHW_AL)], [(0, 40.0), (15, 30.0), (17, None)]),
+        "back the minute after the correction": (
+            [(0, 30.0, "Heating"), (15, 40.0, _DHW_AL), (20, 30.0, "Heating"), (25, 40.0, _DHW_AL)], [(0, 30.0), (15, 40.0), (17, None), (21, 40.0)]),
+        "back two minutes after it": (
+            [(0, 30.0, "Heating"), (15, 40.0, _DHW_AL), (20, 30.0, "Heating"), (25, 40.0, _DHW_AL)], [(0, 30.0), (15, 40.0), (17, None), (22, 40.0)]),
+        "over and back in a power sweep": (
+            [(0, 40.0, _DHW_AL), (20, 60.0, "Heating"), (25, 40.0, _DHW_AL), (33, 60.0, "Heating")],
+            [(0, 40.0), (20, 60.0), (24, None), (33, 60.0)]),
+        "over once the plan is too old": ([(0, 30.0, "Heating"), (15, 40.0, _DHW_AL)], [(0, 30.0), (15, 40.0), (22, None)]),
+        "told hot water, still in the heating the step books": ([(0, 30.0, "Heating")], [(0, 30.0), (8, None), (15, 30.0)]),
+    },
+    f"{_fk_turns}",
+)
+
+
+def _fk_quiet(duties, **kw):
+    """The arbiter's passes in a day of ``duties``, and whether each tail still owed a write."""
+    real, passes, owed = (_ca_pa.apply, _ca_pa.run_writers), [], []
+
+    async def counted(coord, *a):
+        passes.append(coord)
+        return await real[0](coord, *a)
+
+    async def told(*a):
+        owed.append(await real[1](*a))
+        return owed[-1]
+    _ca_pa.apply, _ca_pa.run_writers = counted, told
+    try:
+        _fk_day(duties, **kw)
+    finally:
+        _ca_pa.apply, _ca_pa.run_writers = real
+    return len(passes), owed
+
+
+_fk_passes = _r11ar_try(_fk_quiet, "s-")
+_fk_watched = [_r11ar_try(lambda: _fk_quiet("ss", turns={8: _DHW_AL}, freq_control_mode=mode, **_fk_sensor))[1] for mode in ("observe", "control")]
+_fk_watched.append(_r11ar_try(lambda: _fk_quiet("ss", swept=(0,)))[1])
+R.check("null control: a pump in the other duty has the step's writers run each minute under frequency control only, and a step that "
+        "begins in a power sweep starts none for a pump in its own duty",
+        _fk_watched == [[False] * 3, [False] + [True] * 23, [False] * 2], f"{_fk_watched}")
+R.check("null control: an idle step after heating starts no pass but the 31 minutes' and the two cycles', and owes no frequency",
+        _fk_passes == (33, [False] * 3), f"{_fk_passes}")
+
+_fk_turned = [(0, 30.0), (8, 40.0), (15, 30.0)]
+_fk_plain = {
+    "steps long enough for every leg": _r11ar_try(lambda: _fk_day("sdsd", minutes=46)),
+    "a shared step, in each of its legs": _r11ar_try(lambda: _fk_day("sbs", minutes=31)),
+    "a pump switched on for the other duty": _r11ar_try(lambda: _fk_day("s--d", minutes=47)),
+    "a heating boost over a hot-water step": _r11ar_try(lambda: _fk_day("sdd", boost=_ca_boost.CHANNEL_SPACE)),
+    "minimum legs of 0": _r11ar_try(lambda: _fk_day("ssss", "dsss", mode_leg_dhw_min_minutes=0, mode_leg_heat_min_minutes=0)),
+    "pump duty Observe": _r11ar_try(lambda: _fk_day("ssss", "dsss", pump_duty_mode="observe")),
+    "no mode entity": _r11ar_try(lambda: _fk_day("ssss", "dsss", heat_pump_mode_entity=None)),
+    "a select with the combined mode only": _r11ar_try(lambda: _fk_day("ssss", "dsss", options=("Off", _BOTH_AL))),
+    "no frequency entity": _r11ar_try(lambda: _fk_day("ssss", "dsss", compressor_freq_entity=None)),
+}
+R.check(
+    "null control: a step whose duty the pump serves, a shared step at its one level, a boost's own draw, and a pump whose mode no "
+    "minimum leg holds are sent the plan's frequency in the step's first minute, ahead of the arbiter's pass",
+    _fk_plain == {
+        "steps long enough for every leg": (
+            [(0, 30.0, "Heating"), (15, 40.0, _DHW_AL), (30, 30.0, "Heating"), (45, 40.0, _DHW_AL)], [(0, 30.0), (15, 40.0), (30, 30.0), (45, 40.0)]),
+        "a shared step, in each of its legs": ([(0, 30.0, "Heating"), (15, 70.0, _DHW_AL), (30, 30.0, "Heating")], [(0, 30.0), (15, 70.0), (30, 30.0)]),
+        "a pump switched on for the other duty": ([(0, 30.0, "Heating"), (45, 40.0, _DHW_AL)], [(0, 30.0), (15, None), (45, 40.0)]),
+        "a heating boost over a hot-water step": ([(0, 80.0, "Heating"), (15, 90.0, _BOTH_AL)], [(0, 80.0), (15, 90.0)]),
+        "minimum legs of 0": ([(0, 30.0, "Heating"), (8, 40.0, _DHW_AL), (15, 30.0, "Heating")], _fk_turned),
+        "pump duty Observe": ([(m, hz, _BOTH_AL) for m, hz in _fk_turned], _fk_turned),
+        "no mode entity": ([(m, hz, _BOTH_AL) for m, hz in _fk_turned], _fk_turned),
+        "a select with the combined mode only": ([(m, hz, _BOTH_AL) for m, hz in _fk_turned], _fk_turned),
+        "no frequency entity": ([], [(0, None)]),
+    },
+    f"{_fk_plain}",
+)
+
+
+def _fk_barred(split, leg=None, *, minute=16, tank=40.0, space=(0.0, 1.5), dhw=(2.0, 0.0), change=None, mode=_BOTH_AL, signals=None, **cfg):
+    """``barred`` of ``split`` on a pump that shows ``mode``, whose leg ``leg`` (mode, the mode before it) began at minute 8, and whether it left
+    the latches alone."""
+    coord, rec = _al_dhw(tank=tank, space=space, dhw=dhw, mode=mode, **cfg)
+    held, rec.loaded = _ca_pa.state_for(coord), True
+    rec.leg = None if leg is None else (leg[0], _FB_T0 + timedelta(minutes=8), leg[1])
+    if change is not None:
+        change(coord, held)
+
+    def latched():
+        return rec.order, rec.charge_kw, rec.kept_at, rec.observed_keep, held.dhw_since
+    before = latched()
+    _ca_dt.freeze(_FB_T0 + timedelta(minutes=minute))
+    try:
+        return _ca_pa.barred(coord, split, signals), latched() == before
+    finally:
+        _ca_dt.freeze(None)
+
+
+def _fk_sweep(coord, _held):
+    coord._current_action.update(mode="system_identification", kind="power_sweep", power=3.0, dhw_power=0.0)
+
+
+def _fk_cycle(lapsed):
+    def change(coord, held):
+        inputs = coord.arbiter_inputs
+        coord.arbiter_inputs = lambda: _ml_replace(inputs(), cycle_duty="dhw", disinfecting=True)
+        coord._current_state.room_temperature = 15.0
+        held.dhw_since = _FB_T0 - timedelta(hours=3) if lapsed else None
+    return change
+
+
+def _fk_last(key, state="unavailable"):
+    """``_fk_barred`` of a heating step where the mode entity lists no options and reads ``state``; the last cycle read the mode ``key``."""
+    return _fk_barred((1.5, 0.0), signals=_ca_pa.pump_signals.PumpSignals(mode=_ca_pa.pump_mode.MODES[key], mode_observed=True),
+                      change=lambda coord, _h: coord.hass.states.set(_AL_SEL, FakeState(state)))
+
+
+_fk_charge, _fk_heat = ("DHW", "heat"), ("heat", "DHW")
+_fk_step0, _fk_step1 = _FB_T0, _FB_T0 + timedelta(minutes=15)
+_fk_tank = {"space": (1.5, 0.0), "dhw": (0.0, 2.0)}
+_fk_edges = {
+    "heating, the charge 8 minutes old": _r11ar_try(_fk_barred, (1.5, 0.0), _fk_charge),
+    "heating, the charge 10 minutes old": _r11ar_try(lambda: _fk_barred((1.5, 0.0), _fk_charge, minute=18)),
+    "both booked, the charge kept": _r11ar_try(_fk_barred, (1.5, 2.0), _fk_charge),
+    "nothing booked, the charge kept": _r11ar_try(_fk_barred, (0.0, 0.0), _fk_charge),
+    "hot water, the heating kept": _r11ar_try(lambda: _fk_barred((0.0, 2.0), _fk_heat, **_fk_tank)),
+    "a run the pump cannot start, the heating kept": _r11ar_try(lambda: _fk_barred((0.0, 2.0), _fk_heat, tank=45.0, **_fk_tank)),
+    "both booked, a run the pump cannot start, the charge kept": _r11ar_try(
+        lambda: _fk_barred((1.5, 2.0), _fk_charge, tank=45.0, dhw=(0.0, 2.0))),
+    "hot water and heating under the plan's floor, the heating kept": _r11ar_try(
+        lambda: _fk_barred((0.3, 2.0), _fk_heat, space=(1.5, 0.3), dhw=(0.0, 2.0),
+                           change=lambda c, _h: setattr(c._optimization_result, "duty_floor_kw", 1.0))),
+    "a shared step in its hot water": _r11ar_try(lambda: _fk_barred((1.5, 2.0), space=(0.0, 1.5), dhw=(0.0, 2.0))),
+    "a sweep on a cold tank in a shared step": _r11ar_try(lambda: _fk_barred((3.0, 0.0), space=(0.0, 1.5), dhw=(0.0, 2.0), change=_fk_sweep)),
+    "the action of the step before": _r11ar_try(lambda: _fk_barred((1.5, 0.0), _fk_charge, change=lambda _c, h: setattr(h, "step_cut", _fk_step0))),
+    "the action of this step": _r11ar_try(lambda: _fk_barred((1.5, 0.0), _fk_charge, change=lambda _c, h: setattr(h, "step_cut", _fk_step1))),
+    "hot water as a frost hold ends": _r11ar_try(lambda: _fk_barred((0.0, 2.0), change=lambda _c, h: setattr(h, "frost_holding", True), **_fk_tank)),
+    "a sweep on a cold tank": _r11ar_try(lambda: _fk_barred((3.0, 0.0), change=_fk_sweep)),
+    "a sweep on a warm tank": _r11ar_try(lambda: _fk_barred((3.0, 0.0), tank=45.0, change=_fk_sweep)),
+    "a disinfection in its lease": _r11ar_try(lambda: _fk_barred((1.5, 0.0), change=_fk_cycle(False))),
+    "a disinfection past its lease": _r11ar_try(lambda: _fk_barred((1.5, 0.0), change=_fk_cycle(True))),
+    "duty Observe": _r11ar_try(lambda: _fk_barred((1.5, 0.0), _fk_charge, pump_duty_mode="observe", mode=_DHW_AL)),
+    "heating, the pump still in hot water": _r11ar_try(lambda: _fk_barred((1.5, 0.0), mode=_DHW_AL)),
+    "hot water, the pump still in heating": _r11ar_try(lambda: _fk_barred((0.0, 2.0), mode="Heating", **_fk_tank)),
+    "both booked, the pump in hot water": _r11ar_try(lambda: _fk_barred((1.5, 2.0), mode=_DHW_AL)),
+    "hot water as a frost hold ends, the pump still in heating": _r11ar_try(
+        lambda: _fk_barred((0.0, 2.0), mode="Heating", change=lambda _c, h: setattr(h, "frost_holding", True), **_fk_tank)),
+    "heating, no mode read, hot water the last": _r11ar_try(lambda: _fk_last("DHW")),
+    "heating, no mode read, heating the last": _r11ar_try(lambda: _fk_last("heat")),
+    "heating, a status sensor that says hot water": _r11ar_try(lambda: _fk_last("heat", "DHW")),
+}
+_fk_held = {
+    "heating, the pump still in hot water", "hot water, the pump still in heating", "hot water as a frost hold ends, the pump still in heating",
+    "heating, no mode read, hot water the last",
+    "heating, the charge 8 minutes old", "hot water, the heating kept", "both booked, a run the pump cannot start, the charge kept",
+    "hot water and heating under the plan's floor, the heating kept", "the action of this step", "a sweep on a cold tank",
+    "a sweep on a cold tank in a shared step", "a disinfection in its lease"}
+R.check(
+    "#5209: the step's draw is withheld only where the mode served or shown is the other duty's alone: not once the leg is old enough, in a shared or an "
+    "idle step, for a run dropped, for the step before, at a frost hold's end, or on the baseline; and reading it latches nothing",
+    _fk_edges == {k: (k in _fk_held, True) for k in _fk_edges},
+    f"{_fk_edges}",
 )
 
 
@@ -8823,13 +9169,13 @@ def _al_kw(tank=45.0, change=None):
     try:
         if change is not None:
             change(coord)
-        return _ca_pa.served_kw(coord, (1.5, 2.0))
+        return _ca_pa.served_kw(coord, (1.5, 2.0), None)
     finally:
         _ca_dt.freeze(None)
 
 
 def _al_duty_off(coord):
-    _ca_pa.served_kw(coord, (1.5, 2.0))  # a closed run latched under Control
+    _ca_pa.served_kw(coord, (1.5, 2.0), None)  # a closed run latched under Control
     _al_cfg(coord, pump_duty_mode="off")
 
 
@@ -10456,7 +10802,7 @@ def _af_chk_mut_killers():
     c_sk = _af_coord(water=35.0, space=[2.0, 0.0], dhw=[1.5, 0.0], floor_kw=1.0, p_max=6.0, heat_min=0.0, dhw_min=0.0, tank=38.0)
     _al_ds.record_for(c_sk).loaded = True
     _ca_dt.freeze(_AF_T0)
-    sk_val = _ca_pa.served_kw(c_sk, (2.0, 0.0))
+    sk_val = _ca_pa.served_kw(c_sk, (2.0, 1.2), None)  # the step's level, 3.5, and not the sum
     c_eq = _af_coord(water=35.0, space=[2.0, 0.0], dhw=[1.5, 0.0], floor_kw=1.0, p_max=6.0, heat_min=10.0, dhw_min=10.0, tank=38.0)
     r_eq = _al_ds.record_for(c_eq)
     r_eq.loaded = True
