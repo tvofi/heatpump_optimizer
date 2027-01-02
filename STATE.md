@@ -16,6 +16,7 @@ Base: `handoff-wip/r13-repairs-joined` c30f79a4c5, with `handoff-wip/r13-replay-
 - `features_actuation` and `features_surface` changed after that commit: see "Round" below.
 
 ## Next, in this order
+0. The two red classes at the end of this file.
 1. Read or repeat what "Round" names as unread (`tools/runall.sh <out> <jobs> <scripts>` runs on a snapshot; never edit a tree under test).
 2. `python3 tests/mutation_table.py --scope changed --pin-killed` (long, detached), then `--scope changed --max 0`. Before it: about 48 added sites unpinned; 33 stale pins already deleted.
 3. A real check for the late read of the settings in `_async_rewrite_entry`.
@@ -43,9 +44,14 @@ Two fixes of test code came out of the round on 13d027b189, both committed: `fea
 
 | script | commit | read |
 |---|---|---|
-| features_surface | fc872feaf2 | rc 0 |
-| features_actuation | fc872feaf2 | rc 0 |
-| entities | 13d027b189 | 3 of 3554 failed, all three the learner census, fixed after; the repeat was still running |
-| features | f8aa68b9a4 | running, no FAIL so far; the half after line 54927 has not been read at all since the savers changed |
-| features_plan | 13d027b189 | running, no FAIL so far |
-| finite_boundary, features_inputs, debug_collect, guard_pins, features_dhw, features_cycle, class_ratchet, boost_drift_replay, replay, block_duty | 13d027b189 | not finished |
+| features_surface, features_actuation | fc872feaf2 | rc 0 |
+| features_inputs, debug_collect, finite_boundary, guard_pins, features_cycle | 13d027b189 | rc 0 |
+| entities | 13d027b189 | 3 of 3554 failed, all three the learner census, fixed after; the repeat on 0213cd81b1 was still running |
+| features | f8aa68b9a4 | past the old stop at line 54927, no FAIL so far, not finished |
+| features_plan, features_dhw | 13d027b189 | no FAIL so far, not finished |
+| class_ratchet | 13d027b189 | rc 1, two classes, see below |
+| boost_drift_replay, replay, block_duty | 13d027b189 | not read to an end |
+
+### The two red classes: first thing to repair
+- P11, 73 flagged against 19 held (18 at the base): `python3 tools/audit/classes/p11_write_record.py`. Nearly all new lines are functions this branch does not touch (`assistant.py`, `config_flow.py`, `away.py`), so one new call makes the enumerator read many plain functions as writers. Unproven guess: the callable `EntryTasks.at_end` holds and `_last_save` awaits, by the rule "an awaited callable nothing names counts as a write". Renaming the nested `book` changed nothing. Of the new lines, `_book_open_interval`, `EntryTasks.at_end`, `EntryTasks.end` and `FuseWatch.review` are this branch's own.
+- N-staleness, 16 flagged against 14 held (14 at the base): `CONF_LOWER_FAN_ENTITY` and `CONF_UPPER_FAN_ENTITY`, limit inf, quiet unknown, from the fan flags' age carry (`PYTHONPATH=tests/hastub:custom_components python3 tools/audit/classes/n_staleness.py`). Either the flag gets a stated quiet rule the enumerator reads, or the carry is not built in this form.
