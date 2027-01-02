@@ -17,15 +17,17 @@ Head 08c11494b81cf482f8b8258b740f578d51ec0f3c, base 4989674191b5. F1 to F11 of t
    Who: a home that leaves its power meter out of the recorder, and each group of this round that takes the replay as its proof.
    Where: tests/replay.py booked_offenders. With no span to compare both sums are 0.0, so there is no offender; tools/replay/debug_replay.py prints booked=0 and passes it.
    Measured: fixture synthetic-dhw-only.json, 3 hours, 6 cycles, the 289 rows of the meter removed: exit 0, booked=0, smoke_verdict=pass, and no line names the meter. Null control with the rows whole: the same output, word for word.
-   By reading, the same silence after a reload or a restart (kept_apart gives an empty list) and for the cost of a home with solar (taken out of the comparison).
+   By reading, the same silence after a reload or a restart (kept_apart gives an empty list) and for the cost of a home with solar (taken out of the comparison). release_speed.judge has the same shape: two counts of work that are zero in every arm count as equal; there the counts are printed.
    Should: count the spans judged and print the count; print not judged and the reason when there is none; fail when the home maps a meter and no span was judged.
 3. Proven for the document, by search for the tools. An input without a recorded row is named nowhere.
    Who: a home that excludes a sensor from the recorder; by reasoning also one that keeps fewer days than the window of 7 days.
    What happens: the document holds the mapped power sensor with an empty list, withheld does not name it, and neither tools/replay nor tests/replay.py says so. The replay runs on without that input.
    Should: each mapped input without a row is named, in withheld or in the first lines of the replay.
-4. By reading, not probed, on origin/main too. Price rows that spell their time startsAt are lost. price_model.py:888 reads that spelling; replay_doc.py:93 SERIES_TIME_KEYS knows start, end and starts_at, so _series (593-608) drops each such row and unread names no shortened series. Such a home is replayed without its prices and nothing says so.
-   Should: the spelling joins SERIES_TIME_KEYS, and a series that lost rows is named.
-5. By reading, not probed. assumed_state is not on ATTRIBUTE_KEYS and is not named as left out. inputs.py:616 reads it to tell an entity that repeats what was sent from one that reports its device, so in a replay the first counts as the second. Its callers were not read.
+4. Proven for the function that cuts the series, on origin/main too. Price rows that spell their time startsAt are lost.
+   Probe: four rows with startsAt leave replay_doc._series (593-608) as an empty list; the same rows with starts_at or start leave it whole. The product reads the time of all three (price_model.py:888). By reading, unread names no shortened series, so the home is replayed without its prices and nothing says so.
+   Should: the spelling joins SERIES_TIME_KEYS (replay_doc.py:93), and a series that lost rows is named.
+5. Proven for the table, by reading for the rest. assumed_state is not on ATTRIBUTE_KEYS and is not named as left out.
+   Who: a home whose mode entity only repeats what was sent to it. At home it is no evidence that hot water ran (inputs.py:615, duty_ledger.py:72-87, asked at duty_switch.py:953 and pump_arbiter.py:1672); in the replay the mark is gone and the same entity is evidence. Should: the mark joins ATTRIBUTE_KEYS as a yes or no.
 
 ## Suspected, not settled
 
@@ -34,10 +36,10 @@ Head 08c11494b81cf482f8b8258b740f578d51ec0f3c, base 4989674191b5. F1 to F11 of t
 
 ## Findings and carries of the roster at this head
 
-What closes each, from the code read. Whether a test fails without the cure was looked at for #5415 only.
+What closes each, from the code read. Whether a test fails without the cure was looked at, by reading, for #5415 and #5341 only.
 - Collection: #5320 _owed and _due; #5266 _parsed; #5335 the try around the record; #5413 the cycle of each row; #5420 async_reported and the live states; #5421 with_options, for options only (finding 1); #5428 STRUCTURED and withheld; #5429 replay-present and stores-in-domain.
 - Replay: #5470 deliver and booked (finding 2); #5471 and #5472 Loop and spawned; #5345 the zone of the home in run_fixture; #5376 fetched_prices and issued_prices; #5382 id_map and seed_documents; #5344 _shift_times; #5411 frozen_offenders; #5414 reading_c; #5476 inv_unit with the currency.
-- Tools: #5415 regret_oracle.py uses the one reader, the meter in its own unit, no reading instead of zero; by reading, its arms for a meter in watts, a price that is not recorded and the wrapped download answer differently on the old code. #5381 r10_scores_envelope.py uses the same reader; tree_grade itself was not read. #5341 install_replay.py proves the entry as its migration left it, read as far as the start of replay_all.
+- Tools: #5415 regret_oracle.py uses the one reader, the meter in its own unit, no reading instead of zero; its arms for watts, for a price that is not recorded and for the wrapped download answer differently on the old code. #5341 install_replay.py proves the entry as its migration left it, names each row it did not run and then fails; its three new arms answer differently on the old code. #5430 release_speed.py counts the steps of the hot-water planner beside the evaluations. #5206 card_drift.mjs throws where a state lacks the part it is named for (the first half of the diff read). #5381 r10_scores_envelope.py uses the same reader; tree_grade itself was not read.
 - #3758: its three cases in the tools are closed in the code (an empty replay is refused, observe_bias is called, a replay without a cycle fails); its cases in the product stay open.
 - M9-3: open. regret_oracle.read_bundle still gives no real cost for an install whose energy store began before the window; the metered cost beside it is what was repaired.
 - E13-BUNDLE: open, it needs one local run on a real download.
@@ -45,12 +47,9 @@ What closes each, from the code read. Whether a test fails without the cure was 
 ## Followed and found right, by reading
 
 - Booked energy has no part that the meter does not show (coordinator._accumulate_energy, 7247-7308), so the new check does not fail a sound home through the heater or the energy counter.
-- _reported holds against the row the recorder stamps with the start of the window, and the live state is used for the newest row only. mapped_entities goes into nested zone lists.
+- _reported holds against the row the recorder stamps with the start of the window, and the live state is used for the newest row only. mapped_entities goes into nested zone lists. The entry is migrated before set-up, the replay runs in the time zone of the home, and ids are matched through the two configurations.
 - _due and _owed: a self-test cut off by a restart, a fixed mode, and a collection finished under v12.0.0 without self-tests. Rows of the older release each count as one cycle at all four counting places, and rows-match falls back to the cycles for an older bundle.
-- The entry is migrated before set-up, the replay runs in the time zone of the home, and ids are matched through the two configurations.
 
-## The eight homes
+The eight homes. With a probe: a half-degree set-point and hot water only (finding 1), a recorder without the meter (findings 2 and 3). By reading: a learned frequency number (finding 1). Begun, not finished: two zones in Fahrenheit, solar, a mode select with digits in its options, an update from v12.0.0 in the middle of a week.
 
-With a probe: a half-degree set-point and hot water only (finding 1), a recorder without the meter (findings 2 and 3). By reading: a learned frequency number (finding 1). Begun, not finished: two zones in Fahrenheit, solar, a mode select with digits in its options, an update from v12.0.0 in the middle of a week.
-
-Left: probe findings 4 and 5; read release_speed.py (#5430), card_drift.mjs (#5206) and the end of install_replay.py (#5341); see in tests/debug_collect.py which test fails without each cure; finish the last four homes; compare README.md, docs/configuration.md, docs/architecture.md and docs/dashboard-card.md, which the branch leaves unchanged, with the new download.
+Left: see in tests/debug_collect.py which test fails without each cure; finish the last four homes; the second half of card_drift.mjs (#5206) and tree_grade (#5381); compare README.md, docs/configuration.md, docs/architecture.md and docs/dashboard-card.md, which the branch leaves unchanged, with the new download.
