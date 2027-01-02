@@ -1523,7 +1523,6 @@ def _lit(inp: ArbiterInputs, *keys: str) -> bool:
 
 def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: datetime) -> duty_switch.SwitchContext:
     """This pass's readings that ``duty_switch`` judges a duty switch by."""
-    mode = held.written.get("mode")
     return duty_switch.SwitchContext(
         supply_on=not _pump_off(inp, held),
         plan_control=inp.mode in SOLVING_MODES and duty_mode(inp.config) == DUTY_CONTROL,
@@ -1532,8 +1531,9 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
         boost_held=any(boosts.active(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW)),
         electric_heat=_lit(inp, CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY),
         fault=_lit(inp, CONF_HEAT_PUMP_FAULT_ENTITY),
+        frost_held=held.frost_holding,
         loop_moved=held.feedback is not None and held.feedback.sent_c is not None,
-        mode_written_at=mode[1] if mode else None,
+        mode_written_at=held.written.get("mode", (None, None))[1],
         last_write_at=max((at for _value, at in held.written.values()), default=None),
         **duty_switch.approach_inputs(_reader(inp.hass, inp.config)),
     )
@@ -1717,6 +1717,7 @@ async def _arbitrate(coord: Any, held: ArbiterState, inp: ArbiterInputs, mode: s
     await duty_switch.note_pass(rec, now, _switch_context(boost.held_for(coord), held, inp, now))
     commands = mode == DUTY_CONTROL and not _pump_off(inp, held) and not _fault_stands(inp, held, faulted)
     served = _served(coord, inp, _step_duty(coord, inp, now), now) if commands else None
+    duty_switch.note_asked(rec, served, held.frost_holding)
     lapsed = commands and _leased(inp, held, served, now) != served
     # The ledger books a lapsed lease as the baseline it serves, but a dropped run (``_effective``) as planned: ``not-startable``.
     planned = None if lapsed and inp is booked else _step_duty(coord, booked, now)
@@ -1754,9 +1755,8 @@ def _step_duty(coord: Any, inp: ArbiterInputs, now: datetime) -> str | None:
 
 
 def _served(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime, rec: Any = None) -> str | None:
-    """The duty this pass serves, which its hot-water lease (:func:`_leased`) runs on: a both step's share, its
-    block dropped again; a frost hold is space past any block (it protects the unit); a sweep's hot-water
-    stand-down keeps ``duty`` (#3859)."""
+    """The duty this pass serves, which its hot-water lease (:func:`_leased`) runs on: a both step's share, its block dropped
+    again; a frost hold is space past any block (it protects the unit); a sweep's hot-water stand-down keeps ``duty`` (#3859)."""
     if state_for(coord).frost_holding:
         return "space"
     return boost.unblocked(boost.held_for(coord), duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now, rec), now)
@@ -1924,8 +1924,7 @@ async def switch_supply(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: 
 async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> None:
     """The cycle's and the step tick's switch write: the step's mode first.
 
-    A switch-on (``on`` with the switch reading off) writes the mode the
-    step owes ahead of it (:func:`_lead_mode`).
+    A switch-on (``on`` with the switch reading off) writes the mode the step owes ahead of it (:func:`_lead_mode`).
     """
     await _lead_mode(coord, on)
     await switch_supply(coord.hass, coord.entry, coord.arbiter_inputs().config, entity_id, on, reason)
@@ -2023,6 +2022,8 @@ class SupplyWiring:
     recut: Callable[[], None] = lambda: None
     #: The step-derived writers' one tail (:func:`run_writers`); returns whether a write is still owed.
     tail: Callable[..., Awaitable[bool]] | None = None
+    #: The cycle's hand-back, where a cycle is in flight (``coordinator._async_owed_back``).
+    owed_back: Callable[[], Awaitable[None]] | None = None
     #: Whether frequency control has a pump in the other duty than the step's (:func:`barred`), which the tail then corrects.
     kept: Callable[[], bool] = lambda: False
 
@@ -2042,12 +2043,14 @@ def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetim
 
 
 async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | None = None) -> None:
-    """The step half (:func:`_step_writes`: a new step, a write owed, a pump in the other duty), then the supply half.
+    """The hand-back owed while a cycle is in flight; the step half (:func:`_step_writes`: a new step, a write owed, a pump in
+    the other duty); then the supply half. A tick that finds a tail holding the lock returns, so ticks never queue.
 
     The cycle writes once per interval, so a step change would otherwise reach the pump up to one interval late (#2492).
-    The supply half writes only a change, a held write or one the cooling gate refused (``cooling_asked``): an early
-    cut-off holds until the next cycle.
+    The supply half writes a change, a held write or one the cooling gate refused (``cooling_asked``), no early cut-off.
     """
+    if wiring.owed_back is not None:  # ahead of the lock: a write that never returns holds it
+        await wiring.owed_back()
     now = now or dt_util.now()
     if held.tail_lock.locked():
         return  # the cycle's tail runs: the next minute decides again
@@ -2103,11 +2106,8 @@ async def step_transition(
 
 
 def _action_supply(inp: ArbiterInputs) -> bool | None:
-    """The action's supply where the cycle would write it in a plan mode, or ``None``.
-
-    The retry for a held write :func:`step_supply` gives no command for (an empty plan): a mode left, a stale plan or
-    no action drops it, as the cycle would write nothing.
-    """
+    """The action's supply where the cycle would write it in a plan mode, or ``None``: the retry for a held write
+    :func:`step_supply` gives no command for (an empty plan). A mode left, a stale plan or no action drops it."""
     if inp.mode not in SOLVING_MODES or inp.plan_stale or not inp.action:
         return None
     return bool(inp.action.get("heat_pump_on"))

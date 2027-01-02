@@ -375,7 +375,7 @@ class FrequencyWatchdog:
     def due(self, duty: str, step: str, hz: float | None) -> float | None:
         """The frequency for a pump in ``duty``: the ``hz`` of the step, whose duty is ``step``, or the
         last one due for ``duty`` while the two differ, so a pump that changed duty keeps none of the other's (#5209)."""
-        if step and hz is not None:
+        if hz is not None:
             self.last_due[step] = hz
         return hz if step == duty else self.last_due.get(duty)
 

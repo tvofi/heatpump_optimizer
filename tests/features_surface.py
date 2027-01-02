@@ -478,7 +478,7 @@ _br_table("a probe or a sweep is refused with a cycle too few of cheap night lef
 
 # The pump's legs.
 def _br_keep(current, wanted, minutes, previous=None):
-    rec = SimpleNamespace(observed_keep="untouched")
+    rec = SimpleNamespace(observed_keep="untouched", leg_frost=False)
     rule = SimpleNamespace(dhw_min=20.0, heat_min=10.0)
     real = _br_duty._current_leg
     _br_duty._current_leg = lambda *_args: (current, _br_min(-minutes), previous, False)
