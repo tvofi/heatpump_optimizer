@@ -762,7 +762,8 @@ jobs:
       github.event_name != 'push' && inputs.lanes != 'beat'
       && needs.nightly-gate.outputs.setup_outcomes == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # The longest single job is one day of a two-zone house behind a small tank.
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
