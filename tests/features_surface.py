@@ -16559,8 +16559,7 @@ async def _sl_hybrid(replay, beats):
                 raise _sl_pipe.ProcessWorkerUnavailable("stopping")
             return replay
 
-        with (_sl_mock.patch.object(_sl_co, "_await_off_loop", _replayed), _sl_mock.patch.object(_ss_tasks, "END_WAIT_S", 2.0),
-              _sl_mock.patch.object(_sl_co, "END_WAIT_S", 0.4, create=True)):
+        with (_sl_mock.patch.object(_sl_co, "_await_off_loop", _replayed), _sl_mock.patch.object(_ss_tasks, "END_WAIT_S", 1.0)):
             await _sl_stop(hass)
         beats.append(_ss_disk(coord.entry.entry_id, "energy").get("last_tick") == _ss_dt.now().isoformat())
         unpriced = sum(row.get("hybrid_unpriced_hours", 0.0) for row in _sl_find(coord._ledger.as_dict(), "hybrid_unpriced_hours"))

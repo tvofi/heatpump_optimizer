@@ -238,7 +238,7 @@ from .arbiter_record import LIVE_KEYS, live_state
 from .comfort_learning import ComfortLearner, OverrideEvent
 from .defrost import DefrostDerate, DefrostWindow, in_frost_band
 from . import worker_pipe
-from .entry_tasks import END_WAIT_S, EntryTasks
+from .entry_tasks import EntryTasks
 from .worker_pipe import ProcessWorkerTimeout, ProcessWorkerUnavailable as ProcessWorkerUnavailable
 from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, pump_signals, supply_hold
 from . import issues, setpoint_check
@@ -914,26 +914,18 @@ async def _book_open_interval(coord: Any) -> None:
 
     A refresh cancelled between its reads and its settlement has closed the meters' cycle: the time before
     those reads and the time after them are booked each on its own readings. A second source's share comes
-    from a replay, as in a cycle; with none in half the end's wait the time stays unbooked, for one unpriced hour
-    costs a month its saving, and a replay waited for to the end would cost the saves after it.
+    from a replay, as in a cycle; with none in time the time stays unbooked, for one unpriced hour costs a month its saving.
     """
     pending, coord._pending_prediction = coord._pending_prediction, None
     now, meter, longest_h = dt_util.now(), heat_energy.meter_of(coord), _longest_h(coord, PAIR_MAX_H)
     if pending is None or not 0.0 < _utc_age_seconds(now, pending["when"]) / 3600.0 <= longest_h:
         return
 
-    replay_until = asyncio.get_running_loop().time() + END_WAIT_S / 2.0
-
     async def book(since: datetime, until: datetime) -> None:
         source = hybrid_source.settlement_step(_ctx_of(coord)._config, pending)
         if source is not None and hybrid_source.observed(coord).settled is None:
             span = _settlement_span({**pending, "when": since}, _ctx_of(coord)._current_state, since, longest_h)
-            try:
-                async with asyncio.timeout_at(replay_until):
-                    settled = await _hybrid_replayed(coord, span, source, None)
-            except TimeoutError:
-                settled = None
-            if settled is None:
+            if (settled := await coord.tasks.in_time(_hybrid_replayed(coord, span, source, None))) is None:
                 return
             hybrid_source.observe(coord, settled=settled)
         coord._accumulate_energy(AccuracySample(when=until, actual_power_kw=cycle_draw.mean_kw(coord, coord._measured_power)),
@@ -945,9 +937,7 @@ async def _book_open_interval(coord: Any) -> None:
         opened = read_at
     reader = _live_reader(coord)
     coord._measured_power, coord._measured_energy = reader.read_power_kw(CONF_POWER_ENTITY).ok_value, reader.read(CONF_ENERGY_ENTITY).ok_value
-    draw = cycle_draw.draw_of(coord)
-    draw.note(now, coord._measured_power)  # its listener went at the release: what it heard last held until now
-    draw.close(now, coord._measured_power)
+    cycle_draw.draw_of(coord).cut(now, coord._measured_power)
     coord._pump_signals = pump_arbiter.own(coord, pump_signals.read(reader, last_good=coord._pump_mode_last_good, previous=coord._pump_signals))
     _observe_heat_energy(coord, reader, now)
     await book(opened, now)
@@ -1873,17 +1863,11 @@ class CoordinatorContext:
     _opt_config: OptimizationConfig
     tanks: tank_memory.TankMemory
 
-    def with_state(self, state: ThermalState | None = None, /, **fields: Any) -> "CoordinatorContext":
-        """The context that follows this one: ``state`` (else this one's) with ``fields``."""
-        return replace(self, _current_state=replace(self._current_state if state is None else state, **fields))
-
-    def with_config(self, **fields: Any) -> "CoordinatorContext":
-        """The context that follows this one: its optimization config with ``fields``."""
-        return replace(self, _opt_config=replace(self._opt_config, **fields))
-
     def publish(self, coord: Any, state: ThermalState | None = None, /, **fields: Any) -> None:
         """Publish ``state`` (else the live state) with ``fields`` on ``coord``'s context as it is now, not on a held ``self`` (D7-s2-77)."""
-        coord._ctx = _ctx_of(coord).with_state(state, **fields)
+        if (live := _ctx_of(coord)) is not self:
+            return live.publish(coord, state, **fields)
+        coord._ctx = replace(self, _current_state=replace(self._current_state if state is None else state, **fields))
 
     def publish_config(self, coord: Any, /, **fields: Any) -> None:
         """Publish ``fields`` on ``coord`` in a new optimization config, whole (ADR-003).
@@ -1891,7 +1875,9 @@ class CoordinatorContext:
         D7-s2-03: the target and comfort-weight writers edited the shared
         config in place, so every context published since setup saw the edit.
         """
-        coord._ctx = _ctx_of(coord).with_config(**fields)
+        if (live := _ctx_of(coord)) is not self:
+            return live.publish_config(coord, **fields)
+        coord._ctx = replace(self, _opt_config=replace(self._opt_config, **fields))
 
 
 @dataclass(frozen=True)

@@ -9,7 +9,7 @@ import asyncio
 import logging
 from collections.abc import Awaitable, Callable, Coroutine
 from functools import partial
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar
 from weakref import WeakKeyDictionary, WeakSet
 
 from homeassistant.core import HassJob
@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
+_T = TypeVar("_T")
 
 #: How long an unload waits for cancelled work, then for the last saves, and a setup for what outlived both.
 END_WAIT_S = 5.0
@@ -40,6 +41,8 @@ class EntryTasks:
         self._last: dict[str, Callable[[], Coroutine[Any, Any, None]]] = {}
         #: Takes :meth:`_at_stop` off Home Assistant's shutdown jobs.
         self._unhook: Callable[[], None] | None = None
+        #: When :meth:`in_time` gives up, on the loop's clock, once the last saves run.
+        self._due: float | None = None
         self.refused = False
         self._ended = False
 
@@ -98,8 +101,17 @@ class EntryTasks:
         if self._unhook is not None:
             self._unhook()
             self._unhook = None
+        self._due = asyncio.get_running_loop().time() + END_WAIT_S / 2.0
         for start in last.values():
             self.spawn(start())
+
+    async def in_time(self, step: Awaitable[_T]) -> _T | None:
+        """What a last save waits for, or None once half the end's wait is over: the rest is the save's own."""
+        try:
+            async with asyncio.timeout_at(self._due):
+                return await step
+        except TimeoutError:
+            return None
 
     async def _over(self, tasks: set[Any], passed: frozenset[Any] = frozenset()) -> set[Any]:
         """Wait, bounded, for ``tasks`` and all store work but ``passed``; what still runs then."""

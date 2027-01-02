@@ -70,6 +70,11 @@ class CycleDraw:
         self.closed = self._mean_kw if heard and self._metered_s > 0.0 else kw
         self._mean_kw = self._metered_s = 0.0
 
+    def cut(self, at: datetime, kw: float | None) -> None:
+        """:meth:`close` once :func:`detach` has run: a change since was not heard, and what was heard last held until ``at``."""
+        self.note(at, kw)
+        self.close(at, kw)
+
 
 _DRAWS: WeakKeyDictionary[Any, CycleDraw] = WeakKeyDictionary()
 
