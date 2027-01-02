@@ -314,8 +314,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "buffer_cooling_rate": Domain("real", _POS, whole=_RATIO), "buffer_tank_volume_anchor": Domain("real", 0.0, whole=_RATIO, unread="re-derived from buffer_tank_volume on save; load resets cooling rate on size edit"),
         "house_heat_loss_anchor": Domain("real", _POS, unread=(
             "re-derived from the configured loss on save; the load reads it to re-anchor the scale")),
-        "house_heat_loss_scale": Domain("real", c.HOUSE_HEAT_LOSS_SCALE_MIN, c.HOUSE_HEAT_LOSS_SCALE_MAX),
-        "lower_floor_loss_ratio": _LOSS_RATIO,
+        "house_heat_loss_scale": Domain("real", c.HOUSE_HEAT_LOSS_SCALE_MIN, c.HOUSE_HEAT_LOSS_SCALE_MAX, whole=_RATIO),
+        "lower_floor_loss_ratio": _LOSS_RATIO._replace(whole=_RATIO),
         "lower_floor_loss_anchor": Domain("real", _POS, null=True, unread=(
             "re-derived from the configured lower loss on save, null for one zone; "
             "the load reads it to re-anchor the ratio")),
@@ -538,10 +538,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "dhw_profile": {
         **{f"{k}/#": _DHW_INTENSITY for k in ("hourly_profile", "profile_weekday", "profile_weekend")},
         **{f"{k}_samples": _COUNT for k in ("profile_weekday", "profile_weekend", "cooling")},
-        "cooling_rate": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX),
-        "cooling_configured": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX,
+        "cooling_rate": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX, whole=_RATIO),
+        "cooling_configured": Domain("real", c.DHW_COOLING_RATE_MIN, c.DHW_COOLING_RATE_MAX, whole=_RATIO,
                                      unread="compared with the setting in force, never installed (StandbyCooling.superseded)"),
-        "cooling_tank_volume": Domain("real", _POS,
+        "cooling_tank_volume": Domain("real", _POS, whole=_RATIO,
                                       unread="compared with the tank volume in force, never installed (StandbyCooling.superseded)"),
         "tank_entity": _SENSOR_ID,
         "updated_at": _AT,

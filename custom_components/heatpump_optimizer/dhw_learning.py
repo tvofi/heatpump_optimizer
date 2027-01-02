@@ -41,7 +41,7 @@ from .const import (
     stored_count,
 )
 from .drift import opens_day, utc_elapsed_seconds
-from .fabric_learning import StandbyDecay, sensor_changed
+from .fabric_learning import StandbyDecay, sensor_changed, taught
 from .dhw_schedule import hour_in_windows, overlap_fraction, windows_in_force
 from .dhw_draws import DrawStats, labels_for, window_label as draw_window_label
 from .heat_energy import SPAN_CLOSE_ALLOWANCE_H, HeatStep
@@ -270,10 +270,15 @@ class StandbyCooling:
         self.decay = StandbyDecay(DHW_COOLING_MIN_SAMPLE_HOURS, DHW_COOLING_MIN_DELTA)
 
     def load(self, stored: dict[str, Any]) -> None:
-        """Restore the rate and its sample count from the profile store."""
+        """Restore the rate and its sample count from the profile store or a snapshot; one no sample taught
+        starts from the setting, whatever rate is in force."""
         if stored.get("cooling_rate") is None or self.superseded(stored):
             return
-        rate, samples = finite_float(stored["cooling_rate"]), stored_count(stored.get("cooling_samples", 0))
+        if not taught(stored.get("cooling_samples")):
+            self.apply(self.configured)
+            self.samples = 0
+            return
+        rate, samples = finite_float(stored["cooling_rate"]), stored_count(stored.get("cooling_samples", 1))
         if rate is None or samples is None:
             _LOGGER.debug("Could not load learned DHW cooling rate: %r is no rate with a count", stored["cooling_rate"])
             return
@@ -301,13 +306,8 @@ class StandbyCooling:
         was written (#4926). A record from before either anchor was stored says
         nothing of that: it gives way only when nothing had been learned."""
         began = stored.get("cooling_configured")
-        if began is None:
-            if stored.get("cooling_samples") == 0:
-                return True
-        else:
-            val = finite_float(began)
-            if val is not None and val != self.configured:
-                return True
+        if began is not None and (val := finite_float(began)) is not None and val != self.configured:
+            return True
         stored_vol = stored.get("cooling_tank_volume")
         if stored_vol is not None and self.tank_volume is not None:
             vol = finite_float(stored_vol)
@@ -536,9 +536,7 @@ class DhwProfileLearner:
         # rollback would blend a rolled-back pool with un-rolled-back
         # day shapes — half of one week, half of another.
         self._restore_daytypes(profile, reset_missing=False)
-        rate = finite_float(profile.get("cooling_rate"))
-        if rate is not None and not self.standby.superseded(profile):
-            self.standby.apply(rate)
+        self.standby.load(profile)
 
     def _restore_daytypes(self, source: dict[str, Any], *, reset_missing: bool) -> None:
         """Restore the #18 day-type profiles and their day counts.

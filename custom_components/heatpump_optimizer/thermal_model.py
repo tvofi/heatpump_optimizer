@@ -1508,7 +1508,7 @@ def probe_install(config: Any) -> InstallCapability:
         writes=frozenset(filter(None, (
             "switch" if cfg.get(const.CONF_HEAT_PUMP_SWITCH_ENTITY) else None,
             "setpoint" if cfg.get(const.CONF_SPACE_SETPOINT_ENTITY) else None,
-            "frequency" if freq_entity and cfg.get(const.CONF_FREQ_CONTROL_MODE, const.DEFAULT_FREQ_CONTROL_MODE) == "control" else None,
+            "frequency" if freq_entity and cfg.get(const.CONF_FREQ_CONTROL_MODE, const.DEFAULT_FREQ_CONTROL_MODE) == "control" and declared_modulation(cfg) is not False else None,
         ))),
         measured_power=bool(cfg.get(const.CONF_POWER_ENTITY)),
         frequency=bool(freq_entity or cfg.get(const.CONF_COMPRESSOR_FREQ_SENSOR)),

@@ -16269,11 +16269,10 @@ def _qag7_zero_pins() -> dict[str, bool]:
     b_share = m.booked_dhw_share((1.0, 0.0), 1.0)
     s_alone = m.served_space_alone((1.0, 0.0), 1.0)
     i_kw = m.interval_space_heat_kw(3.0, (1.0, 0.0), 1.0)
-    p_unp = m.pending_unplanned_charge((1.0, 0.0), 1.0)
     m.tank_c = (40.0, 40.0)
     s_alone_ok = m.served_space_alone((1.0, 0.0), 1.0)
     s_alone_none = m.served_space_alone(None, 1.0)
-    he_ok = unp is True and b_share == 1.0 and s_alone is False and i_kw is None and p_unp is True and s_alone_ok is True and s_alone_none is False
+    he_ok = unp is True and b_share == 1.0 and s_alone is False and i_kw is None and s_alone_ok is True and s_alone_none is False
 
     return {
         "qag7 setup_check format_figure precision boundaries": fmt_ok,

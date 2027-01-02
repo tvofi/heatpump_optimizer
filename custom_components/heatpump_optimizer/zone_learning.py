@@ -28,12 +28,12 @@ from weakref import WeakKeyDictionary
 import numpy as np
 
 from .const import (
-    CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, DEFAULT_LOWER_FLOOR_LOSS_RATIO, HEAT_LOSS_LEARNERS, LOWER_FLOOR_LOSS_RATIO_MAX,
+    CONF_LOWER_FLOOR_TEMP_ENTITY, DEFAULT_LOWER_FLOOR_LOSS_RATIO, HEAT_LOSS_LEARNERS, LOWER_FLOOR_LOSS_RATIO_MAX,
     LOWER_FLOOR_LOSS_RATIO_MIN, finite_float,
 )
 from . import mixing_valve, room_history
 from .fabric_learning import (
-    HOUSE_LOSS_ALPHA, HOUSE_LOSS_MIN_DELTA, LEARNER_TRUST_REGION, loss_residual_rejected, reanchor_zones, sensor_changed, swapped_learners,
+    HOUSE_LOSS_ALPHA, HOUSE_LOSS_MIN_DELTA, loss_residual_rejected, loss_trust, reanchor_zones, sensor_changed, swapped_learners, taught,
 )
 from .rooms import RoomReading
 from .thermal_model import (
@@ -44,6 +44,11 @@ from .zone_groups import ZoneGroupSpec, zone_temperatures
 
 #: The lower floor's key among the splits. No group id has a space, so no group can take it, as one could take ``lower``.
 LOWER = "lower floor"
+
+
+#: How much of its way a ratio has travelled when one sample's pull is bounded. Later than the house's level, beside
+#: which it learns from one zone's small share: bounded from 0.9 on, a group 40 % off was still 0.055 off after four days.
+RATIO_SETTLED_CONFIDENCE = 0.99
 
 
 class Split(NamedTuple):
@@ -109,7 +114,7 @@ def fold_splits(
         step = learner_newton_step(
             was.ratio, zone.base_u * scale, zone.capacity, residual,
             opened[zone.place] - opening.outdoor_temperature, dt_h,
-            trust_region=LEARNER_TRUST_REGION, alpha=HOUSE_LOSS_ALPHA)
+            trust_region=loss_trust(was.samples, dt_h, RATIO_SETTLED_CONFIDENCE), alpha=HOUSE_LOSS_ALPHA)
         if step is not None:
             yield zone.zone_id, Split(clipped(step[1]), was.samples + 1), residual, step[0]
 
@@ -352,8 +357,8 @@ def stored_splits(stored: Mapping[str, Any], groups: Sequence[ZoneGroupSpec]) ->
         return held if isinstance(held, Mapping) else {}
 
     def split(name: str) -> Split:
-        ratio, count = finite_float(ratios.get(name)), finite_float(samples.get(name, 0))
-        if ratio is None or count is None or not 0.0 <= count <= 2**31:
+        ratio, count = finite_float(ratios.get(name)), finite_float(samples.get(name, 1))
+        if ratio is None or count is None or not taught(count) or not 1.0 <= count <= 2**31:
             return Split()
         return Split(clipped(ratio), int(count))
 
@@ -381,16 +386,18 @@ def published(params: ThermalParameters, splits: Mapping[str, Split]) -> dict[st
 
 
 def swapped(stored: Mapping[str, Any], live: Mapping[str, Any]) -> tuple[list[str], list[str]]:
-    """The heat-loss learners, and the zone groups, fitted on another thermometer than the one in force.
+    """The heat-loss learners, and the zone groups, fitted on another sensor than the one in force.
 
-    ``stored`` is the thermal store, ``live`` the anchors of the configuration; the outdoor sensor is every group's too.
+    ``stored`` is the thermal store, ``live`` the anchors of the configuration; what the lower floor is fitted on beside its
+    own thermometer is every group's too.
     """
     now, house, was = live["heat_loss_zone_entities"], stored.get("heat_loss_zone_entities"), stored.get("zone_loss_entities")
-    outdoor = isinstance(house, Mapping) and sensor_changed(house.get(CONF_OUTDOOR_TEMP_ENTITY), now[CONF_OUTDOOR_TEMP_ENTITY])
+    shared = isinstance(house, Mapping) and HEAT_LOSS_LEARNERS[1] in swapped_learners(
+        {**house, CONF_LOWER_FLOOR_TEMP_ENTITY: now[CONF_LOWER_FLOOR_TEMP_ENTITY]}, now)
     fitted = swapped_learners(house, now)
     return [name for name in HEAT_LOSS_LEARNERS if name in fitted], [
         group for group, entity in live.get("zone_loss_entities", {}).items()
-        if outdoor or (isinstance(was, Mapping) and sensor_changed(was.get(group), entity or ""))]
+        if shared or (isinstance(was, Mapping) and sensor_changed(was.get(group), entity or ""))]
 
 
 def reanchored(

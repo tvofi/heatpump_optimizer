@@ -8749,6 +8749,7 @@
    "dev/audit/harnesses/r13_comfort_money.py",
    "dev/audit/harnesses/r13_cop_learner.py",
    "dev/audit/harnesses/r13_entity_gate.py",
+   "dev/audit/harnesses/r13_learn_evidence.py",
    "dev/audit/harnesses/r13_learner_laws.py",
    "dev/audit/harnesses/r13_learner_laws_null.py",
    "dev/audit/harnesses/r13_loop_reading_null.py",
