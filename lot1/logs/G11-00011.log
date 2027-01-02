@@ -1,0 +1,315 @@
+
+=== Initial config flow, walked end to end ===
+  ok   option_range reads the options table's own number selector for its key
+  ok   option_range refuses 'prefill_offer', which has no number field
+  ok   option_range refuses 'no_such_option_key', which has no number field
+  ok   the hot water page's text gets the shortest window from the function the page registers
+  ok   null control: a page registered without values opens, and its text gets none
+
+-- #590 NumberSelector / advanced convention
+  ok   walker refuses a NumberSelector built outside _number
+  ok   walker accepts _number and _widen_to_fit
+  ok   walker refuses _number that omits mode
+  ok   walker refuses description={advanced: True}
+  ok   production config_flow.py holds the #590 convention
+  ok   _number runtime passes min/max and explicit BOX mode with step "any" (#1679: a pinned increment left off-grid defaults unselectable)
+  ok   _number(slider=True) passes its increment as step and explicit SLIDER mode
+
+-- E1: setup, reauth and options share one token mask
+  ok   the two tibber_token surfaces agree on the same mask and options omits it
+  ok   that shared mask is the password TextSelector
+
+-- user: the same plant twice, a second pump once
+  ok   a valid first screen offers finish-setup-now
+  ok   and carries the plant identity as the flow's unique id
+  ok   the same answers a second time abort as already_configured
+  ok   a second heat pump on the same account proceeds (null control)
+  ok   a flat identity payload is invalid on the grouped setup schema, the nested one is valid
+  ok   a nested user_sensors submit still identifies the plant
+
+-- user: refused and unreachable tokens, required fields
+  ok   a 401 re-shows the Tibber page with invalid_tibber_token
+  ok   a refused token stores nothing
+  ok   after its price_tibber error the same flow finishes
+  ok   a connect failure shows cannot_connect, not invalid_tibber_token
+  ok   after its price_tibber error the same flow finishes
+  ok   an HTTP 500 is cannot_connect, not invalid_tibber_token
+  ok   a server fault stores nothing
+  ok   after its price_tibber error the same flow finishes
+  ok   an errors payload on HTTP 200 is an invalid token too
+  ok   after its price_tibber error the same flow finishes
+  ok   the first-screen schema requires the weather entity, not the token
+  ok   Tibber without a token is tibber_token_required
+  ok   after its price_tibber error the same flow finishes
+  ok   an entity source without a price sensor is price_entity_required
+  ok   after its price_sensor error the same flow finishes
+  ok   an entity price source proceeds without a Tibber token
+
+-- E2/E3: finish-setup-now shows the overview, then creates
+  ok   the second screen opens the finish-setup menu
+  ok   finish-setup-now shows the setup overview
+  ok   confirming the early overview creates the entry
+  ok   the early entry carries the first two screens and no later page
+
+-- walk 1 (questionnaire): user through create_entry
+  ok   the accepted first screen offers finish-setup-now
+  ok   continuing setup lands on temperature
+  ok   a valid comfort band opens the building menu
+  ok   the band answers are accumulated
+  ok   the questionnaire proceeds to the heat pump extras
+  ok   the answers are stored and the physics derived from them
+  ok   a fresh questionnaire derives a single-zone model (no zone keys)
+  ok   the nameplate numbers proceed to hot water
+  ok   an unparseable window spec is invalid_dhw_windows
+  ok   after its dhw error the same flow finishes
+  ok   a window shorter than one planning step is dhw_window_too_short
+  ok   after its dhw error the same flow finishes
+  ok   a minimum with no deadband below the setpoint is dhw_min_too_close
+  ok   after its dhw error the same flow finishes
+  ok   a valid hot-water page proceeds to weather sensitivity
+  ok   a legionella cycle above the charge limit proceeds with a warning
+  ok   the last questionnaire page shows the setup overview
+  ok   confirming the questionnaire overview creates the entry
+  ok   the entry carries one answer from every page it walked
+
+-- walk 2 (expert): thermal values and zones
+  ok   a modulation floor above the ceiling is min_power_above_max
+  ok   after its building_extras error the same flow finishes
+  ok   the thermal page refuses the same inverted power pair
+  ok   after its thermal error the same flow finishes
+  ok   hand-typed thermal values proceed to the optional zones page
+  ok   zone answers proceed to hot water
+  ok   and the zone keys are accumulated
+  ok   hot water without a legionella cycle proceeds too
+  ok   the expert path shows the setup overview
+  ok   confirming the expert overview creates the entry with the thermal values
+
+-- temperature: every comfort-band contradiction
+  ok   comfort band: min_above_target re-shows the page with exactly that error
+  ok   comfort band: min_above_target stores nothing
+  ok   after its temperature error the same flow finishes
+  ok   comfort band: max_below_target re-shows the page with exactly that error
+  ok   comfort band: max_below_target stores nothing
+  ok   after its temperature error the same flow finishes
+  ok   comfort band: night_above_day re-shows the page with exactly that error
+  ok   comfort band: night_above_day stores nothing
+  ok   after its temperature error the same flow finishes
+  ok   comfort band: day_window_empty re-shows the page with exactly that error
+  ok   comfort band: day_window_empty stores nothing
+  ok   after its temperature error the same flow finishes
+  ok   comfort band: comfort_outside_band (day) re-shows the page with exactly that error
+  ok   comfort band: comfort_outside_band (day) stores nothing
+  ok   after its temperature error the same flow finishes
+  ok   comfort band: night_below_limit re-shows the page with exactly that error
+  ok   comfort band: night_below_limit stores nothing
+  ok   after its temperature error the same flow finishes
+
+-- comfort band: every rule at its own edge
+  ok   comfort band edge: night above day refused
+  ok   comfort band edge: day and night on the minimum pass
+  ok   comfort band edge: night on the minimum passes
+  ok   comfort band edge: day on the maximum passes
+  ok   comfort band edge: night on the night limit under a minimum at the selector top passes
+  ok   comfort band edge: night on the limit passes, the minimum just past the selector top
+  ok   comfort band edge: night below a limit equal to the selector top refused
+  ok   comfort band edge: night below the night limit refused
+  ok   comfort band edge: night below a minimum above the selector top exempt
+  ok   comfort band edge: weekend night equal to weekend day passes
+  ok   comfort band edge: weekend day starting at its end refused
+  ok   comfort band edge: weekend day and night on the minimum pass
+  ok   comfort band edge: weekend night on the minimum passes
+  ok   comfort band edge: weekend day on the maximum passes
+  ok   comfort band edge: weekend day and night on the maximum pass
+  ok   comfort band edge: weekend night on the night limit passes under the minimum
+  ok   comfort band edge: weekend night under the night limit refused
+  ok   comfort band edge: weekend night on the night limit passes
+  ok   comfort band edge: weekend night below a limit equal to the selector top refused
+  ok   comfort band edge: weekend night below the night limit refused
+  ok   comfort band edge: weekend night below a minimum above the selector top exempt
+
+-- comfort: the night minimum offset field
+  ok   the setup temperature step offers night_min_offset as a number from 0 to 3 in 0.1 steps
+  ok   the options comfort page offers night_min_offset as a number from 0 to 3 in 0.1 steps
+
+-- reauth: refused, unreachable, then fixed
+  ok   the reauth flow opens on a one-field confirm form
+  ok   the refused old token is invalid_tibber_token, not a network error
+  ok   an unreachable Tibber is cannot_connect on the confirm form too
+  ok   a new token is written through, the entry reloads, reauth_successful
+  ok   the new token re-derives the entry's unique id (D10-s1-01)
+
+-- one place per key: reconfigure, setup, pre-fill and computed defaults agree (R11-SEAM-config)
+  ok   entry.data stores exactly the first-screen keys no options page edits
+  ok   reconfigure after options save: the page prefills the value in force, the save takes effect, data holds DATA_ONLY alone
+  ok   reconfigure with no options save: the page prefills the value in force, the save takes effect, data holds DATA_ONLY alone
+  ok   the created entry stores DATA_ONLY in data and every setting in options, the effective mapping unchanged
+  ok   a computed value kept while its source changes is stored; kept with its source unchanged it stays unstored
+  ok   a kept schedule at fraction 1.0 is refused on the fraction, which the page shows beside it, with every placeholder its strings read and the preview's notes
+  ok   a too-short window refusal on the setup pre-fill page renders its placeholders
+  ok   a listed field cleared on the setup pre-fill page re-renders empty, not with the stored value
+  ok   after its device_prefill error the same flow finishes
+  ok   the setup pre-fill page posts no after_save: its navigation is always finish_setup
+  ok   the schedule kept with a fraction below 1.0 is stored with it
+  ok   after its finish_now error the same flow finishes
+
+-- options: every page's save is one row of the save table
+  ok   the save table holds one row per registry page but the pre-fill page's own sequence
+  ok   the page hands its row the step, the flattened submit and the stored config
+  ok   an accepting row's output is what the page saves
+  ok   the page hands its row the step, the flattened submit and the stored config
+  ok   a refusing row writes nothing and re-renders its own second item with its errors
+  ok   the refused flow saves once its row accepts
+
+-- options: the menu tree
+  ok   the first menu offers exactly the init children, at most seven entries, in registry order
+  ok   the menu_overview_setup menu lists its children in order, then Back
+  ok   the menu_comfort_hot_water menu lists its children in order, then Back
+  ok   the menu_savings_energy menu lists its children in order, then Back
+  ok   the menu_heating_building menu lists its children in order, then Back
+  ok   the menu_sensors menu lists its children in order, then Back
+  ok   the menu_learning_system menu lists its children in order, then Back
+  ok   the menu_hot_water_hardware menu lists its children in order, then Back
+  ok   the menu_grid menu lists its children in order, then Back
+  ok   the menu_thermal_model menu lists its children in order, then Back
+  ok   every page is reachable from the first menu exactly once, within three levels
+  ok   null control: a page dropped from a menu would be caught as unreachable
+  ok   Back on menu_grid shows its parent menu menu_savings_energy
+  ok   Back on menu_sensors shows its parent menu init
+  ok   the pre-fill entry is labelled for any heat pump device, not only Modbus
+  ok   modbus_prefill is under menu_overview_setup
+
+-- options walk: six top pages, every save through async_update_entry
+  ok   the setup overview renders the configured system as text
+  ok   the setup overview is written in the install's language (Swedish hass)
+  ok   leaving the overview returns to the menu and saves nothing
+  ok   a valid comfort page saves and returns to its menu
+  ok   a valid hot-water page saves and warns about the legionella pair
+  ok   the DHW set-point entity round-trips on the hot_water page
+  ok   clearing the DHW set-point entity writes None
+  ok   cleared entity slots on split pages are written back as None
+  ok   the tuning page saves and returns to its menu
+  ok   the grid page saves, converting the window dropdown to minutes
+  ok   the away page no longer offers helper fields
+  ok   the away page saves temperatures and keeps an optional person
+  ok   five saved top pages accumulate on the entry, not replace each other
+  ok   'close' merges this page into every page saved before it
+
+-- options: the advanced pages
+  ok   an entities save does not probe Tibber and cleared slots stick as None
+  ok   an identity slot edited here re-derives the unique id (D10-s1-01)
+  ok   and so does the same edit saved with close (D10-s1-01)
+  ok   other pages' entities survive an entities-page save
+  ok   the space set-point entity and unit round-trip on the entities page
+  ok   clearing the space set-point entity writes None
+  ok   the building page saves to its menu, clearing its entity slots
+  ok   the 'indoor' write-target kind round-trips through the page (#398)
+  ok   'flow' without the two-zone model is refused, not saved (#398)
+  ok   after its building error the same flow finishes
+  ok   'flow' with the two-zone model configured saves cleanly (#398)
+  ok   'flow' with two_zone_mode=off is refused even with zone keys present (D12-01)
+  ok   after its building error the same flow finishes
+  ok   'flow' with two_zone_mode=on saves cleanly even without zone keys (D12-01)
+  ok   a two-zone entry is not offered the whole-house heat loss or mass; a single-zone one is (R10-TWO-ZONE-HHL, D17-s1-03)
+  ok   a two-zone thermal-page save keeps the hidden whole-house heat loss and mass (R10-TWO-ZONE-HHL, D17-s1-03)
+  ok   the flow-curve lift with a throttling valve is refused, not saved (#1067)
+  ok   after its building error the same flow finishes
+  ok   a combi store whose buffer max is below the hot-water set-point is refused
+  ok   after its building error the same flow finishes
+  ok   after its building error the same flow finishes
+  ok   a combi store that cannot work is refused, with the reason: no throttling valve
+  ok   after its building error the same flow finishes
+  ok   a combi store that cannot work is refused, with the reason: under 100 L in both parts
+  ok   after its building error the same flow finishes
+  ok   a combi store that cannot work is refused, with the reason: hot water off
+  ok   after its building error the same flow finishes
+  ok   a combi store that cannot work is refused, with the reason: the valve removed from a layered store
+  ok   after its building error the same flow finishes
+  ok   a combi store that cannot work is refused, with the reason: the valve removed from an unanswered store
+  ok   after its building error the same flow finishes
+  ok   a combi store that cannot work is refused, with the reason: another answer that cannot work either
+  ok   the valve can go when the store is made two separate tanks in the same save
+  ok   a store that already stands so does not lock the page
+  ok   an upgraded store too cool for the tap still saves the rest of the page
+  ok   raising its maximum part of the way is saved
+  ok   after its building error the same flow finishes
+  ok   a store maximum is refused and the needed temperature named: lowered under what the tap takes
+  ok   after its building error the same flow finishes
+  ok   a store maximum is refused and the needed temperature named: lowered further
+  ok   after its building error the same flow finishes
+  ok   a store maximum is refused and the needed temperature named: too low for the type chosen in this save
+  ok   after its building error the same flow finishes
+  ok   a store maximum is refused and the needed temperature named: too low when the store is chosen
+  ok   after its hot_water error the same flow finishes
+  ok   the combi store rule holds on this page too: the minimum raised
+  ok   and asks nothing of two separate tanks: the minimum raised
+  ok   nor of an upgraded house saving the page unchanged: the minimum raised
+  ok   after its hot_water error the same flow finishes
+  ok   the combi store rule holds on this page too: the limit raised
+  ok   and asks nothing of two separate tanks: the limit raised
+  ok   nor of an upgraded house saving the page unchanged: the limit raised
+  ok   after its hot_water_tank error the same flow finishes
+  ok   the combi store rule holds on this page too: colder inlet water
+  ok   and asks nothing of two separate tanks: colder inlet water
+  ok   nor of an upgraded house saving the page unchanged: colder inlet water
+  ok   after its hot_water_tank error the same flow finishes
+  ok   the combi store rule holds on this page too: both parts under 100 L
+  ok   and asks nothing of two separate tanks: both parts under 100 L
+  ok   nor of an upgraded house saving the page unchanged: both parts under 100 L
+  ok   after its modbus_prefill error the same flow finishes
+  ok   a pre-filled limit above the combi store's maximum is refused, and the needed temperature named
+  ok   a store the outlet limit holds too cool for the tap is noted, others are not
+  ok   a store the outlet limit holds too cool for the tap is noted, others are not
+  ok   a store the outlet limit holds too cool for the tap is noted, others are not
+  ok   a store the outlet limit holds too cool for the tap is noted, others are not
+  ok   a true outlet limit is saved
+  ok   the assistant's review carries the figures of a refusal it repeats
+  ok   strings.json: the reasons are there, name the needed temperature, and leak no share
+  ok   da.json: the reasons are there, name the needed temperature, and leak no share
+  ok   de.json: the reasons are there, name the needed temperature, and leak no share
+  ok   en.json: the reasons are there, name the needed temperature, and leak no share
+  ok   fi.json: the reasons are there, name the needed temperature, and leak no share
+  ok   nb.json: the reasons are there, name the needed temperature, and leak no share
+  ok   sv.json: the reasons are there, name the needed temperature, and leak no share
+  ok   a uniform combi store writes share 0.7 and changed type writes its preset
+  ok   switching combi_store back to layered or tank_in_tank writes share 0.0; separate clears both (F4b)
+  ok   a kept combi type keeps its edited numbers; a changed one writes its preset (#3225)
+  ok   the flow-curve lift with no valve saves cleanly (#1067)
+  ok   empty building schema is toggle-only for wood
+  ok   a stored top probe infers the wood block on
+  ok   500 L volume alone stays toggle-only
+  ok   submitting the toggle on persists it
+  ok   emptying the probe that rendered the wood block saves the block on as the explicit flag
+  ok   toggle on shows probes, detection, type, packing, price, efficiency
+  ok   hybrid source with wood furnace enabled is refused without saving
+  ok   after its building error the same flow finishes
+  ok   hybrid source with wood off and mixing valve saves
+  ok   hybrid source with inferred wood (stored top probe, toggle unset) is refused
+  ok   after its building error the same flow finishes
+  ok   hybrid source without mixing valve is refused as hybrid_needs_valve
+  ok   after its building error the same flow finishes
+  ok   learning schema has no external_heat detection keys
+  ok   re-submitting the derived values as they are keeps the preset armed
+  ok   editing a derived number disarms the questionnaire
+  ok   editing a derived zone value on the zones page disarms the questionnaire
+  ok   a part-load derate past its band's limit refuses the zones page's save
+  ok   after its thermal_model_zones error the same flow finishes
+  ok   a malformed performance map is refused on its field and not stored; the corrected one saves
+Traceback (most recent call last):
+  File "./tests/config_flow_steps.py", line 12897, in <module>
+    sys.exit(asyncio.run(main()))
+             ~~~~~~~~~~~^^^^^^^^
+  File "./.local/state/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "./.local/state/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "./.local/state/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "./tests/config_flow_steps.py", line 12662, in main
+    await options_advanced_pages()
+  File "./tests/config_flow_steps.py", line 3419, in options_advanced_pages
+    text_fields = {f.key: f.widget.config for f in config_flow._OPTION_FIELDS
+                          ^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'config'

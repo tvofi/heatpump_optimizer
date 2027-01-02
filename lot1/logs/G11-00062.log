@@ -1,0 +1,29 @@
+
+=== Guard pins (#805 non-coordinator) ===
+  ok   R12-CARRIES r12-carries optimizer _best_runs scores every end projection
+  ok   an idle interval teaches the tank cooling rate
+Traceback (most recent call last):
+  File "./tests/guard_pins.py", line 19276, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "./tests/guard_pins.py", line 8868, in main
+    _coil_caption_present(),
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "./tests/guard_pins.py", line 111, in _coil_caption_present
+    setup = topology.describe_setup(
+        {
+    ...<5 lines>...
+        }
+    )
+  File "./custom_components/heatpump_optimizer/topology.py", line 1036, in describe_setup
+    p = ThermalParameters.from_config(config)
+  File "./custom_components/heatpump_optimizer/thermal_model.py", line 1176, in from_config
+    values["dhw_windows"] = parse_windows(windows_spec)
+                            ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "./custom_components/heatpump_optimizer/dhw_schedule.py", line 204, in parse_windows
+    return _normalize(_raw_windows(spec))
+                      ~~~~~~~~~~~~^^^^^^
+  File "./custom_components/heatpump_optimizer/dhw_schedule.py", line 286, in _raw_windows
+    windows.extend(_parse_one_range(chunk))
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not iterable
