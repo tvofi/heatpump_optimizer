@@ -1,13 +1,13 @@
 # design/r13-one-record: one record for each job (R13-ONE-RECORD)
 
-Base: `main` at 33fe6194ce, `plan/r13` at c789cdac7b, ADR-R13-017. Owning seam: governance records, in one new module `jobs.py` in `tools/audit/seat/`, called by `bus.sh`, `cloud_dispatch.py`, `orchestrator_tick.py` and `roster_lib.py`. Prototype at 633491665801: `spike/jobs.py`, 283 lines, tried on a scratch origin (`spike/trials.txt`). Tools only: nothing under `custom_components/` changes.
+Base: `main` at 33fe6194ce, `plan/r13` at c789cdac7b, ADR-R13-017. Owning seam: governance records, in one new module `jobs.py` in `tools/audit/seat/`, called by `bus.sh`, `cloud_dispatch.py`, `orchestrator_tick.py` and `roster_lib.py`. Prototype at a9031503326c: `spike/jobs.py`, 283 lines, tried on a scratch origin (`spike/trials.txt`).
 
 ## In short
 
 - **A job is one entry in one queue, and one record.** The branch `jobs` is the queue; only the lead writes it. The branch `job/<id>` is the record; only the seat that holds the job writes it. Its first commit is the claim, each later one a sign of life, its `RESULT.md` the result or the verdict.
 - **One way out.** `jobs.py close` is one push that happens whole or not at all: the job leaves the queue, its record goes to the archive, a design review's verdict lands on `design-verdict/<group>`. It refuses a fix verdict that is not on `verdict/<pr>`. So no verdict is left behind unseen, as two approved designs were for three hours.
 - **What was asked moves to origin.** Today that is the file `dispatched` on one machine, and a reviewer on another machine is refused when it hands in its verdict (run on the base, `spike/trials.txt`). The relay, `review/<pr>` and `probe/rev-*` exist to carry it past that.
-- **About 1,950 lines of `main` go and about 720 come.** 453 more go in five files that live only on dispatch branches. Counted by line ranges; the cut itself is not made.
+- **About 1,950 lines of `main` go and about 720 come.** 453 more go in five files that live only on dispatch branches. Counted by line ranges, not yet cut.
 - **No database;** the count is below. **Three pull requests,** not one of size M.
 
 | measured on 1 and 2 January | |
@@ -19,7 +19,7 @@ Base: `main` at 33fe6194ce, `plan/r13` at c789cdac7b, ADR-R13-017. Owning seam: 
 | roster writes of a stage that only repeat a claim | 52 of 193 |
 | silence of a working seat | at most 10 min in 99.5 % of 11,545 gaps, over 30 min in 15 |
 
-**Tried on 250 real jobs of this round** (`spike/replay.py`): their 796 branches became 1 branch and 250 archived records. No commit was lost and no result changed. The close delivered 13 design verdicts, and refused 4 reviews whose first line no tool reads until the lead called them void. It took 0.9 s in the middle.
+**Tried on 250 real jobs of this round** (`spike/replay.py`): their 796 branches became 1 branch and 250 archived records. No commit was lost and no result changed. The close delivered 13 design verdicts, and refused 4 reviews whose first line no tool reads until the lead called them void. It took 0.9 s in the middle. Beside `main` a clone fetched 148 MB for those branches; for the queue with its whole log it fetches 0.8 MB.
 
 ## Shape
 
@@ -63,7 +63,7 @@ sequenceDiagram
 ## Refused
 
 - **One more relay arm, for design reviews:** the round's proposal. It adds a fifth copy, and what was asked stays on one machine.
-- **The archive inside the queue's history:** every clone would fetch it. The live ones weigh 151 MB.
+- **The archive inside the queue's history:** every clone would fetch those 148 MB again.
 - **One archive ref that merges all jobs:** tried first. It costs a merge at each close and gains nothing: listing all 30,195 refs takes as long as one (0.95 s).
 - **A tag per finished job:** there are 22,531 tags, and a clone brings them.
 - **A database.** 19 cases of this round with known texts, classed by me alone:

@@ -53,3 +53,6 @@ results a close refused, then called void: 4
 250 real jobs, 796 branches -> 1 branch and 250 archived records; their results: {'no result line': 222, 'Design review: revise': 8, 'Design review: approve': 5, 'Fix review: merge': 9, 'Fix review: blocked': 6}; design verdicts written by the close: 13
 commits lost 0, results that differ 0, a close takes 0.91 s in the middle, 1.56 s at most (add, record and close: 731 s)
 a new clone's default fetch of the branches, before: 800.6 MB in 289.6 s
+the same, after: 768.5 MB in 267.9 s | the archive, only when asked for: 800.2 MB in 351.5 s
+  (both clones bring the whole history of main along, through the design branches)
+what a clone that has main fetches for them (git rev-list --objects --disk-usage --not main): before 147650434 bytes, after 760351 bytes, the queue with its whole log

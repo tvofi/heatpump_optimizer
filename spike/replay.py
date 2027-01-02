@@ -81,14 +81,5 @@ print(f"{len(picked)} real jobs, {n_old} branches -> {len(left)} branch and {len
 print(f"commits lost {len(lost)}, results that differ {bad}, a close takes {took[len(took) // 2]:.2f} s in the middle, {took[-1]:.2f} s at most (add, record and close: {time.time() - t0:.0f} s)")
 
 
-def fresh(url, *spec):
-    w = tempfile.mkdtemp(dir=d)
-    trial.sh("git", "init", "-q", w); t = time.time()
-    trial.sh("git", "-C", w, "fetch", "-q", "file://" + url, *spec); t = time.time() - t
-    o = trial.sh("git", "-C", w, "count-objects", "-v")
-    kb = sum(int(x.split(": ")[1]) for x in o.splitlines() if x.split(": ")[0] in ("size", "size-pack"))
-    return f"{kb / 1024:.1f} MB in {t:.1f} s"
-
-
-print("a new clone's default fetch of the branches, before:", fresh(before, "+refs/heads/*:refs/remotes/origin/*"))
-print("the same, after:", fresh(d + "/origin.git", "+refs/heads/*:refs/remotes/origin/*"), "| the archive, only when asked for:", fresh(d + "/origin.git", "refs/jobs/done/*:refs/x/*"))
+weigh = lambda repo, *what: int(trial.sh("git", "-C", repo, "rev-list", "--objects", "--disk-usage", *what, "--not", src("rev-parse", "origin/main").strip()))
+print(f"what a clone that has main fetches for them: before {weigh(before, '--branches')} bytes, after {weigh(d + '/origin.git', jobs.Q)} bytes, the queue with its whole log")
