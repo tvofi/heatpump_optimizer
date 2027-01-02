@@ -1337,7 +1337,8 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
     with tempfile.TemporaryDirectory() as d:
         env = {k: v for k, v in os.environ.items() if k != "SELFTEST_TRACE"}
         rcs = []
-        for body in ("false\ntrue\n", "false | true\n", "true\ntrue\n"):
+        tally = "bash -c 'echo 1 checks'\n"
+        for body in (f"false\n{tally}", f"{tally}false | true\n", f"true\n{tally}"):
             script = Path(d, "s.sh")
             script.write_text(body)
             rcs.append(subprocess.run(["bash", str(wrapper), str(script)], env=env).returncode)
@@ -1742,7 +1743,7 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
            + "".join(f"          {x}\n" for x in lib.splitlines()) +
            "          ! sel slow || bg_run slow cat tools/x/slow.sh\n"
            "      - name: A\n        id: a\n        if: steps.scope.outputs.a == 'true'\n        run: |\n"
-           "          cat tools/x/a.py > /dev/null\n          test -f tools/x/maybe.json || true\n"
+           "          bash -c 'cat tools/x/a.py > /dev/null; echo 1 checks'\n          test -f tools/x/maybe.json || true\n"
            "          ls docs > /dev/null\n          git diff --quiet\n          : > ran-here.marker\n"
            "          git config --get merge.hpo.driver > /dev/null || cat tools/x/drv.py > /dev/null\n"
            "      - name: Slow\n        id: slow\n        if: steps.scope.outputs.slow == 'true'\n"
@@ -1751,7 +1752,7 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
     with tempfile.TemporaryDirectory() as td, throwaway_git_environ():
         root = Path(os.path.realpath(td))
         env = throwaway_git_init(root, "-q")
-        for rel, body in ((WORKFLOW, e2e), ("tools/x/a.py", "a\n"), ("tools/x/slow.sh", "s\n"),
+        for rel, body in ((WORKFLOW, e2e), ("tools/x/a.py", "a\n"), ("tools/x/slow.sh", "1 checks\n"),
                           ("tools/x/drv.py", "v\n"), ("docs/d.md", "d\n"), (WRAPPER, wrapper.read_text())):
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(body)
@@ -1777,7 +1778,7 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
             ck(f"record: a traced run of the job writes one entry per gated step (rc={rc})",
                rc == 0 and sorted(t["steps"]) == ["a", "slow"])
             ck("record: a step's open is a file, its failed test -f a probe, its ls a dir",
-               "tools/x/a.py" in a_e.get("files", ()) and "tools/x/maybe.json" in a_e.get("probes", ())
+               "tools/x/a.py" in a_e.get("files", ()) and covers(a_e.get("probes", ()), "tools/x/maybe.json")
                and "docs" in a_e.get("dirs", ()) and a_e.get("run_sha") == job_steps(e2e)[1].run_sha)
             ck("record: a detached self-test's reads are its waiter's",
                "tools/x/slow.sh" in slow_e.get("files", ()) and "tools/x/slow.sh" not in a_e.get("files", ()))
@@ -1806,7 +1807,7 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
                 os.environ["PATH"] = path
             with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(err):
                 rc_unk = main(["record", "--step", "nosuch"], root)
-                (root / WORKFLOW).write_text(e2e.replace("cat tools/x/a.py > /dev/null", "false"))
+                (root / WORKFLOW).write_text(e2e.replace("bash -c 'cat tools/x/a.py > /dev/null; echo 1 checks'", "false"))
                 rc_fail = main(["record", "--step", "a", "--out", str(root / "f.json")], root)
                 (root / WORKFLOW).write_text(e2e.replace("! sel slow || ", ""))
                 rc_gap = main(["record", "--out", str(root / "g.json")], root)
@@ -2116,12 +2117,12 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
         stub, bare = t / "stub", t / "bare"
         for d in (stub, bare):
             d.mkdir()
-            for tool in ("bash", "mkdir"):
+            for tool in ("bash", "cat", "grep", "mkdir", "mktemp", "rm", "tee"):
                 (d / tool).symlink_to(shutil.which(tool))
         (stub / "strace").write_text('#!/bin/bash\necho "$*" >> "$RUNNER_TEMP/strace-calls"\n'
                                      'while [ "$1" != -- ]; do shift; done; shift; exec "$@"\n')
         (stub / "strace").chmod(0o755)
-        (t / "s.sh").write_text('echo "ran $GITHUB_ACTION"\n')
+        (t / "s.sh").write_text('echo "ran $GITHUB_ACTION"\nbash -c "echo 1 checks"\n')
 
         def wrap(path_dir: Path, sid: str, *args: str) -> tuple[int, str, str, str]:
             calls = t / "strace-calls"
@@ -2132,10 +2133,10 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
             return r.returncode, r.stdout, r.stderr, calls.read_text() if calls.exists() else ""
         untraced = [wrap(stub, sid, str(t / "s.sh")) for sid in UNGATED]
         ck(f"wrapper: the ungated steps {list(UNGATED)} run untraced",
-           all(u[0] == 0 and u[1] == f"ran {sid}\n" and u[3] == "" for u, sid in zip(untraced, UNGATED)))
+           all(u[0] == 0 and u[1].startswith(f"ran {sid}\n") and u[3] == "" for u, sid in zip(untraced, UNGATED)))
         rc, so, _, calls = wrap(stub, "a", str(t / "s.sh"))
         ck("wrapper: a gated step runs under strace -q into step-ID.trace (null control)",
-           rc == 0 and so == "ran a\n" and f"-o {t}/selftest-trace/step-a.trace -- bash" in calls
+           rc == 0 and so.startswith("ran a\n") and f"-o {t}/selftest-trace/step-a.trace -- bash" in calls
            and " -q " in f" {calls} " and "-qq" not in calls)
         rc, so, _, calls = wrap(stub, "", "--as", "n", "bash", str(t / "s.sh"))
         ck("wrapper: --as NAME runs under strace -q into bg-NAME.trace",
@@ -2405,9 +2406,9 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
     # run's artifact turns it green, and a green run's artifact writes nothing.
     pwf = (f"jobs:\n  {JOB}:\n    steps:\n"
            "      - name: A\n        id: a\n        if: steps.scope.outputs.a == 'true'\n"
-           "        run: bash tools/x/run.sh\n"
+           "        run: bash tools/x/run.sh; bash -c 'echo 1 checks'\n"
            "      - name: B\n        id: b\n        if: steps.scope.outputs.b == 'true'\n"
-           "        run: cat tools/x/b.py > /dev/null\n")
+           "        run: cat tools/x/b.py > /dev/null; bash -c 'echo 1 checks'\n")
     with tempfile.TemporaryDirectory() as td, throwaway_git_environ():
         pr = Path(os.path.realpath(td)) / "repo"
         pr.mkdir()

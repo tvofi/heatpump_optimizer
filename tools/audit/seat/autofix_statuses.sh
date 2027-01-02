@@ -16,7 +16,48 @@
 # Paced for the shared API quota (owner, 2026-10-07): one call a second at
 # most, and each run's job list is fetched once and cached under jobs/.
 # Writes <out-dir>/runs.tsv, jobs.tsv, status.tsv, jobs/ and logs/. Needs `gh`.
+#   autofix_statuses.sh --self-test   offline, over a stub gh, job-log reader and sleep
 set -uo pipefail
+self_test() {
+  local w self out n=0 bad=0
+  self=$(cd "$(dirname "$0")" && pwd)/$(basename "$0"); w=$(mktemp -d); mkdir "$w/bin"
+  ck() { n=$((n + 1)); if [ "$2" = "$3" ]; then echo "  ok   $1"; else bad=$((bad + 1)); echo "  FAIL $1: $2, not $3"; fi; }
+  # two runs: 1 holds a changed mutation-autofix and a closures-autofix that skipped, 2 a job list that cannot be read
+  cat > "$w/bin/gh" <<'GH'
+#!/bin/bash
+case "$*" in
+  *ci.yml/runs*" page=1 "*) printf '1\tb1\taaaaaaaaaa\n2\tb2\tbbbbbbbbbb\n' ;;
+  *ci.yml/runs*) exit 1 ;;
+  *actions/runs/1/jobs*) cat "$FIX/jobs.json" ;;
+  *) exit 1 ;;
+esac
+GH
+  cat > "$w/bin/python3" <<'PY'
+#!/bin/bash
+[ "$2" = job-log ] && [ -f "$FIX/$3.log" ] && exec cat "$FIX/$3.log"
+exit 1
+PY
+  printf '#!/bin/bash\n' > "$w/bin/sleep"; chmod +x "$w"/bin/*
+  printf '{"jobs":[%s,%s,%s,%s]}\n' \
+    '{"id":11,"name":"tests / mutation-autofix","conclusion":"success"}' \
+    '{"id":12,"name":"tests / closures-autofix","conclusion":"success"}' \
+    '{"id":13,"name":"tests / closures","conclusion":"failure"}' \
+    '{"id":14,"name":"tests / typing","conclusion":"success"}' > "$w/jobs.json"
+  echo 'x AUTOFIX: changed' > "$w/11.log"; echo 'x AUTOFIX: skip-merge-failed' > "$w/12.log"; echo 'UNDER-SCOPED: a' > "$w/13.log"
+  run() { FIX=$w PATH="$w/bin:$PATH" bash "$self" "$w/$1" "${@:2}" 2>&1; }
+  out=$(run a 2)
+  ck "each job's answer is read, a closures skip with its heading" \
+    "$(cut -f5,7,8 "$w/a/status.tsv" | tr '\t\n' ' ;')" "tests / mutation-autofix changed -;tests / closures-autofix skip-merge-failed UNDER-SCOPED;"
+  ck "a page and a job list that cannot be read are counted beside the totals" \
+    "$(grep -oE '\((page|job-list|log) failures: [0-9]+\)' <<< "$out" | tr -dc '0-9\n' | paste -sd, -)" 1,1,0
+  rm "$w/11.log"; out=$(run b 1)
+  ck "a log that is gone is a failure, never a status" "$(wc -l < "$w/b/status.tsv" | tr -d ' ') $(grep -c 'log failures: 1)' <<< "$out")" "1 1"
+  run c two > /dev/null; ck "a page count that is no number is refused" $? 2
+  rm -rf "${w:?}"
+  echo "autofix_statuses self-test: $n checks, $bad failed"
+  [ "$bad" = 0 ]
+}
+if [ "${1:-}" = --self-test ]; then self_test; exit; fi
 OUT=${1:?usage: autofix_statuses.sh <out-dir> [pages]}
 PAGES=${2:-3}
 R=tvofi/heatpump_optimizer

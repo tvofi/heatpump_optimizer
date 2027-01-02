@@ -402,9 +402,10 @@ def scan_all() -> list[str]:
 
 
 def self_test() -> int:
-    fails = []
+    fails, seen = [], []
 
     def st(got, want, name):
+        seen.append(name)
         if got != want:
             fails.append(f"{name}: got {got!r}, want {want!r}")
 
@@ -666,7 +667,7 @@ def self_test() -> int:
            "no arm prints the usage, rc 2")
     for f in fails:
         print("FAIL", f)
-    print("shell_hazard self-test:", "FAILED" if fails else "ok")
+    print(f"shell_hazard self-test: {len(seen)} checks, {len(fails)} failed")
     return 1 if fails else 0
 
 

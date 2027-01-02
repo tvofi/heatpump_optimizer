@@ -40,6 +40,16 @@ directly or through a variable; its name in a list or in any other string is
 not. Blind spots: a dev/ path put together from parts, and a control whose
 name carries none of the marks.
 
+TWO MORE (#5336, #5441, #5442). (3) A program under tests/ that takes
+`--self-test` or `--self-check` must be started with that word, by a workflow
+run line, by tests/run.sh, or by the program STARTED_BY names, whose code must
+still hold the call named there: `UNWIRED tests/...`. (4) A program under
+tools/audit/seat/ with no self-test must be a control itself, be loaded by a
+tool that has one, or stand in DRIVEN_BY beside the tool whose self-test drives
+it: `UNCONTROLLED tools/...`. A tool nothing controls and nothing calls is
+deleted, not listed. Blind spot: a tool that loads the file and never drives it
+in its own self-test.
+
 THE INDEX RULE (R10-FLY-INSTRUMENTS-SPLIT). The instruments guide is an index,
 `tools/audit/seat/INSTRUMENTS.md`, whose lines `- [label](instruments/<f>.md) — `
 each link one entry file under `tools/audit/seat/instruments/`. `--check` also
@@ -76,6 +86,23 @@ INDEX_RE = re.compile(
     r"^- \[`(?P<name>[^`]+)`[^\]]*\]\((?P<target>instruments/[^)]+\.md)\) — ",
     re.M)
 ENTRY_RE = re.compile(r"^- `(?P<name>[^`]+)`", re.M)
+# A tests/ program whose control needs no run line of its own: who starts it, and the call that does.
+STARTED_BY = {
+    "tests/case_select.py": ("tests/entities.py", "case_select.py"),
+    "tests/comment_ratchet.py": ("tests/doc_claims.py", "comment_ratchet.gate("),
+    "tests/layout.py": ("tests/layout.py", "self_test(ROOT)"),
+    "tests/md_tables.mjs": ("tests/md_tables.mjs", "selfTestRc = selfTest()"),
+}
+# A control that is red today, and whose: printed at every run, started by the group that repairs it, then taken off here.
+OWED = {
+    "tests/cycle_lane.py": "its payload2x arm is not seen (D11-s1-01, R13-MEASURES-HONEST); about 16 min, so nightly",
+}
+# A seat tool with no self-test that another tool's self-test runs by path.
+DRIVEN_BY = {
+    f"{SEAT}/hooks/git_identity.py": f"{SEAT}/hooks_setup.py",
+    f"{SEAT}/hooks/seat_interpreter.py": f"{SEAT}/hooks_setup.py",
+    f"{SEAT}/wt_sync.sh": f"{SEAT}/ref_privacy.py",
+}
 INTERPRETER_RE = re.compile(r"\b(?:python3|bash|sh|node)\Z")
 
 
@@ -126,6 +153,8 @@ def holds(node: ast.AST, name: str, held: set[str]) -> bool:
 def loads(path: str, text: str, name: str) -> bool:
     """Whether the code <text> of <path> imports, runs or loads the file <name>."""
     stem = Path(name).stem
+    if stem not in text:  # an import, a run line and a load all spell it: most files end here, unparsed
+        return False
     if not path.endswith(".py"):
         return bool(re.search(rf"(?:\b(?:python3|bash|sh|node|source|import|from|spawn\w*|exec\w*)\b|(?:^|\s)\.\s)"
                               rf"[^\n;&|]*(?<![\w.-]){re.escape(name)}(?![\w.-])", text, re.M))
@@ -151,17 +180,18 @@ def loads(path: str, text: str, name: str) -> bool:
                and any(holds(x, name, held) for x in [*n.args, *(k.value for k in n.keywords)]) for n in nodes)
 
 
-def takes_self_test(p: Path) -> bool:
+def takes_self_test(p: Path, words: tuple[str, ...] = ("--self-test",)) -> bool:
     """Whether a script takes the mode, not only names it: Python compares the word or declares the option, shell
     tests for it or has its case arm. (A script that ignores the word runs nothing under it and exits 0.)"""
     text = code_text(p)
     if p.suffix != ".py":
-        return bool(re.search(r"(?:=|===)\s*['\"]?--self-test\b|--self-test['\"]?\)|includes\(['\"]--self-test", text))
+        word = f"(?:{'|'.join(map(re.escape, words))})"
+        return bool(re.search(rf"(?:=|===)\s*['\"]?{word}\b|{word}['\"]?\)|includes\(['\"]{word}", text))
     tree = parsed(text)
     if tree is None:
         return True
     return any((isinstance(n, ast.Compare) or isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "add_argument")
-               and any(isinstance(c, ast.Constant) and c.value == "--self-test" for c in ast.walk(n)) for n in ast.walk(tree))
+               and any(isinstance(c, ast.Constant) and c.value in words for c in ast.walk(n)) for n in ast.walk(tree))
 
 
 def controls(root: Path) -> tuple[list[str], list[str]]:
@@ -270,6 +300,40 @@ def check_controls(root: Path) -> tuple[int, list[str], list[str]]:
     return len(dev) + len(bare), [d for d in dev if d not in tested], [f for f in bare if f not in started]
 
 
+def test_controls(root: Path) -> tuple[int, list[str]]:
+    """(tests/ programs that take a self-test word, those nothing starts with it)."""
+    words = ("--self-test", "--self-check")
+    takes = [p.relative_to(root).as_posix() for p in sorted((root / "tests").glob("*"))
+             if p.suffix in CODE and p.name != "run.sh" and any(w in p.read_text(errors="replace") for w in words)
+             and takes_self_test(p, words)]
+    runner = root / "tests" / "run.sh"
+    lines = [x for wf in sorted((root / ".github" / "workflows").glob("*.yml")) for x in run_lines(wf.read_text())]
+    lines += [COMMENT_RE.sub("", x) for x in runner.read_text().splitlines()] if runner.is_file() else []
+    def started(f: str) -> bool:
+        if any(re.search(rf"(?<![\w./-]){re.escape(f)}(?![\w./-])[^;&|]*?--self-(?:test|check)\b", x) for x in lines):
+            return True
+        by, call = STARTED_BY.get(f, ("", ""))
+        return bool(by) and (root / by).is_file() and call in code_text(root / by)
+    return len(takes), [f for f in takes if not started(f)]
+
+
+def uncontrolled(root: Path) -> list[str]:
+    """Seat programs with no self-test that are no control, that no self-testing tool loads, and that DRIVEN_BY does not place."""
+    tested = {f"{TOOLS}/{t}" for t in self_testing(root)}
+    text = {f: (root / f).read_text(errors="replace") for f in sorted(tested) if Path(f).suffix in CODE}
+    out = []
+    for p in sorted((root / SEAT).rglob("*")):
+        f = p.relative_to(root).as_posix()
+        if p.suffix not in CODE or "__pycache__" in p.parts or f in tested or CONTROL_RE.search(p.name):
+            continue
+        by = DRIVEN_BY.get(f)
+        if by in tested and p.name in code_text(root / by):
+            continue
+        if not any(p.stem in t and loads(g, code_text(root / g), p.name) for g, t in text.items()):
+            out.append(f)
+    return out
+
+
 def report(root: Path) -> int:
     tests, unwired = check(root)
     for name in unwired:
@@ -282,11 +346,22 @@ def report(root: Path) -> int:
     for name in bare:
         print(f"  UNSTARTED {name}: a control that no workflow run line and no code starts")
     print(f"selftest_wiring: {read} control(s) that need a run line, {len(dev) + len(bare)} without one")
+    takes, hand = test_controls(root)
+    for name in [h for h in hand if h in OWED]:
+        print(f"  OWED {name}: {OWED[name]}")
+    hand = [h for h in hand if h not in OWED]
+    for name in hand:
+        print(f"  UNWIRED {name}: no workflow or tests/run.sh line, and no STARTED_BY program, starts its self-test")
+    print(f"selftest_wiring: {takes} tests/ program(s) with a control, {len(hand)} started by hand only")
+    free = uncontrolled(root)
+    for name in free:
+        print(f"  UNCONTROLLED {name}: no self-test, and no tool with one drives it; give it one or delete it")
+    print(f"selftest_wiring: {len(free)} seat program(s) with no control")
     gaps = index_gaps(root)
     for gap in gaps:
         print(f"  {gap}")
     print(f"selftest_wiring: {len(gaps)} index gap(s)")
-    return 1 if unwired or dev or bare or gaps else 0
+    return 1 if unwired or dev or bare or hand or free or gaps else 0
 
 
 def self_test() -> int:
@@ -404,6 +479,33 @@ def self_test() -> int:
          {ds: '[ "$1" = --self-test ] && exit 0\n', "tools/pr/u.py": f"P = '{ds}'\n"}),
         ("a named dev/ shell script that hands the word to another is no subject (null)", None, "",
          {ds: "python3 a.py --self-test\n", "tools/pr/u.py": f"P = '{ds}'\n"}),
+        ("a tests/ self-test on no run line is refused", "UNWIRED tests/g.py", "", {"tests/g.py": has}),
+        ("a tests/ --self-check on no run line is refused", "UNWIRED tests/g.py", "",
+         {"tests/g.py": "p.add_argument('--self-check')\n"}),
+        ("a tests/ program run without its word is refused", "UNWIRED tests/g.py", "python3 tests/g.py", {"tests/g.py": has}),
+        ("a longer path that ends in its name does not start it", "UNWIRED tests/g.py", "python3 x/tests/g.py --self-test", {"tests/g.py": has}),
+        ("a tests/ self-test on a run line is wired (null)", None, "python3 tests/g.py --self-test", {"tests/g.py": has}),
+        ("a tests/ self-test that tests/run.sh starts is wired (null)", None, "",
+         {"tests/g.py": has, "tests/run.sh": "run_always python3 tests/g.py --self-test\n"}),
+        ("a tests/run.sh comment does not start one", "UNWIRED tests/g.py", "",
+         {"tests/g.py": has, "tests/run.sh": "# python3 tests/g.py --self-test\n"}),
+        ("a tests/ program that only names the word is no subject (null)", None, "", {"tests/g.py": "print('--self-test')\n"}),
+        ("a STARTED_BY program whose starter lost the call is refused", "UNWIRED tests/layout.py", "", {"tests/layout.py": has}),
+        ("a STARTED_BY program whose starter holds the call is wired (null)", None, "",
+         {"tests/layout.py": has + "self_test(ROOT)\n"}),
+        ("an OWED control is printed and refuses nothing (null)", None, "", {"tests/cycle_lane.py": has}),
+        ("a seat program with no self-test is refused", f"UNCONTROLLED {seat}/n.sh", "", {f"{seat}/n.sh": "echo x\n"}),
+        ("one that another program without a self-test loads is refused", [f"UNCONTROLLED {seat}/m.py", f"UNCONTROLLED {seat}/n.py"], "",
+         {f"{seat}/n.py": "x = 1\n", f"{seat}/m.py": "import n\n"}),
+        ("one that a self-testing tool only names is refused", f"UNCONTROLLED {seat}/n.py",
+         f"python3 {seat}/m.py --self-test", {f"{seat}/n.py": "x = 1\n", f"{seat}/m.py": has + f"L = ['{seat}/n.py']\n"}),
+        ("one that a self-testing tool loads is controlled (null)", None, f"python3 {seat}/m.py --self-test",
+         {f"{seat}/n.py": "x = 1\n", f"{seat}/m.py": has + "import n\n"}),
+        ("one that DRIVEN_BY places is controlled while its driver names it (null)", None, f"python3 {seat}/ref_privacy.py --self-test",
+         {f"{seat}/wt_sync.sh": "echo x\n", f"{seat}/ref_privacy.py": has + "P = 'wt_sync.sh'\n"}),
+        ("one that DRIVEN_BY places is refused when its driver drops it", f"UNCONTROLLED {seat}/wt_sync.sh",
+         f"python3 {seat}/ref_privacy.py --self-test", {f"{seat}/wt_sync.sh": "echo x\n", f"{seat}/ref_privacy.py": has}),
+        ("a seat program outside code is no subject (null)", None, "", {f"{seat}/n.json": "{}\n"}),
         ("a control that nothing starts is refused", f"UNSTARTED {c}", "", ctl),
         ("a control named only in a list is refused", f"UNSTARTED {c}", "", {**ctl, "tools/pr/u.py": f"L = ['{c}']\nfor x in L: print(x)\n"}),
         ("a control whose list goes to a call is refused: the list is a register", f"UNSTARTED {c}", "",
@@ -423,8 +525,8 @@ def self_test() -> int:
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             rc = report(tree(head + f"      - run: {wf or 'true'}\n", {**files, **guide}))
-        said = [x.split(":")[0].strip() for x in out.getvalue().splitlines() if re.match(r"  UN(WIRED|STARTED) ", x)]
-        ck(f"{name} (rc={rc})", (rc, said) == ((1, [want]) if want else (0, [])))
+        said = [x.split(":")[0].strip() for x in out.getvalue().splitlines() if re.match(r"  UN(WIRED|STARTED|CONTROLLED) ", x)]
+        ck(f"{name} (rc={rc})", (rc, said) == ((1, [want] if isinstance(want, str) else want) if want else (0, [])))
     # The index rule: the consistent guide is clean (null control), and each
     # perturbation is named by its own gap -- deleting one index line is the
     # owner's mutant for this rule.

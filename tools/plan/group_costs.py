@@ -648,7 +648,7 @@ def self_test():
             raise AssertionError("a --roster fixture with no --round wrote to a guessed round")
         except SystemExit as exc:
             assert exc.code == 2, exc
-    print("group_costs self-test: ok (null control, zero-sample stability, spike isolation, clamp, min samples, roster resolution, state paths)")
+    print("group_costs self-test: 7 checks, 0 failed (each assertion ends the run: null control, zero-sample stability, spike isolation, clamp, min samples, roster resolution, state paths)")
 
 
 def main(argv=None):

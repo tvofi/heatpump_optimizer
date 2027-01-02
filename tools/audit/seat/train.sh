@@ -586,7 +586,7 @@ PYEOF
   rm -rf "$st"
   [ -z "$bad" ] || die "self-test: pr_bounded fail-closed check failed: $bad"
   echo "train.sh self-test: effective set of a bare launch: $want"
-  echo "train.sh self-test: ok (4 refusals shown, root and options reach the child, a bare launch runs the six-flag recommended set, --no-<flag> and the mandate file switch it, the child's exit is the train's, a stop reaps the tree, merge_train.py first, add takes no pidfile, a checkout behind the promoted toolchain/stable under the seat paths refuses, a refused lease starts nothing, a live train ends on its end time, on origin's moved head and on its lease file's new end time, a refused start leaves a live train its pidfile, self-test bound fails closed)"
+  echo "train.sh self-test: $(grep -c 'die "self-test:' "$0") checks, 0 failed (each ends the run: 4 refusals shown, root and options reach the child, a bare launch runs the six-flag recommended set, --no-<flag> and the mandate file switch it, the child's exit is the train's, a stop reaps the tree, merge_train.py first, add takes no pidfile, a checkout behind the promoted toolchain/stable under the seat paths refuses, a refused lease starts nothing, a live train ends on its end time, on origin's moved head and on its lease file's new end time, a refused start leaves a live train its pidfile, self-test bound fails closed)"
   exit 0
 fi
 
