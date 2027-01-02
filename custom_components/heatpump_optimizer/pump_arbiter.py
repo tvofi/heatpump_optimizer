@@ -2081,11 +2081,12 @@ async def _supply_half(held: ArbiterState, wiring: SupplyWiring, step: datetime,
 
 async def _step_writes(held: ArbiterState, wiring: SupplyWiring, now: datetime, **tail: Any) -> bool:
     """Under ``tail_lock``: where :func:`step_gate` holds, re-cut a new step's action and run the tail;
-    stamp the step either way. False where the gate (a mode, a stale plan, an experiment, a released
-    entry) refused: Off and a stale plan are the release's (D16-s2-01, D16-s2-02)."""
+    stamp the step either way. An experiment keeps its action, and has the tail run only for a write owed or a pump in the
+    other duty. False where nothing ran: Off and a stale plan are the release's (D16-s2-01, D16-s2-02)."""
     step, inp = plan_step_start(now), wiring.inputs()
-    run = wiring.tail if not inp.entry_released and step_gate(inp, now) else None
-    if run is not None and held.step_cut != step:
+    cuts, late = step_gate(inp, now), held.step_pending or wiring.kept()
+    run = wiring.tail if not inp.entry_released and (cuts or late and step_gate(replace(inp, action=None), now)) else None
+    if run is not None and cuts and held.step_cut != step:
         wiring.recut()
     held.step_cut = step
     await held.run_tail(run, **tail)
