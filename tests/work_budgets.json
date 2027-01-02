@@ -325,7 +325,7 @@
   "second source, 35 l": {
    "sub_steps": 864,
    "sub_step_rows": 46584,
-   "calls": 56697,
+   "calls": 58641,
    "pi4_s": 258,
    "gradients": 475,
    "us_per_sub_step": 1289,
@@ -335,7 +335,7 @@
   "second source, 60 l": {
    "sub_steps": 576,
    "sub_step_rows": 31056,
-   "calls": 38161,
+   "calls": 39466,
    "pi4_s": 120,
    "gradients": 392,
    "us_per_sub_step": 1109,
@@ -345,7 +345,7 @@
   "second source, 750 l": {
    "sub_steps": 96,
    "sub_step_rows": 5176,
-   "calls": 6405,
+   "calls": 6642,
    "pi4_s": 20,
    "gradients": 339,
    "us_per_sub_step": 1375
@@ -460,7 +460,9 @@
    "calls": 23219,
    "pi4_s": 111,
    "gradients": 952,
-   "us_per_sub_step": 204
+   "us_per_sub_step": 204,
+   "largest_part": "the sub-step's some 25 numpy calls on small arrays: the draw 39 %, the pump's heat 17 %, the nodes 15 %; and the emitters' bent output, a power in each circuit",
+   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round"
   },
   "bent emitters, 35 l": {
    "sub_steps": 384,
@@ -476,7 +478,9 @@
    "calls": 12057,
    "pi4_s": 77,
    "gradients": 1384,
-   "us_per_sub_step": 396
+   "us_per_sub_step": 396,
+   "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share; and the emitters' bent output, a power in each circuit",
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit"
   }
  }
 }
