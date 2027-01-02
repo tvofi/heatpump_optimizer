@@ -765,4 +765,5 @@ def _run_part3() -> None:
 
 _run_part1()
 _run_part2()
+_run_part3()
 sys.exit(R.close("R13-NZONE-ACTUATION CHECKS"))

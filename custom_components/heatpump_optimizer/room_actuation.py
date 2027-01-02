@@ -191,6 +191,8 @@ class ShadowLedger:
 
     def record_day(self, entry: ShadowDay, *, today: str | None = None) -> bool:
         """Record ``entry`` unless stamped ahead of ``today``; returns True when stored."""
+        if today is not None and entry.day > today:
+            return False
         self.days = [d for d in self.days if d.day != entry.day]
         self.days.append(entry)
         self.days.sort(key=lambda d: d.day)
@@ -516,8 +518,9 @@ class SensorFreshness:
             # Clock jumped backwards far past the recorded stamp: re-anchor to now safely.
             self.unchanged_since_ts = now_ts
         elif ha_last_changed_ts is not None and math.isfinite(ha_last_changed_ts):
-            # Part 3 hardens this against restart last_changed resets.
-            self.unchanged_since_ts = ha_last_changed_ts
+            # Never let a restart's reset last_changed move unchanged_since forward!
+            if ha_last_changed_ts < self.unchanged_since_ts:
+                self.unchanged_since_ts = ha_last_changed_ts
         age = max(0.0, now_ts - self.unchanged_since_ts)
         return age <= max_age_s
 
@@ -745,7 +748,11 @@ def _wish_active(wish: PersonWish | None, now: datetime) -> bool:
 
 
 def _clamp_wish_clock(wish: PersonWish, now: datetime) -> PersonWish:
-    """Placeholder hook; backward-clock re-anchor lands in Part 3."""
+    """Guard against clock jumping backward during a manual hold (never extend past original hold length)."""
+    elapsed = utc_elapsed_seconds(now, wish.set_at)
+    if elapsed < -_MAX_FUTURE_SKEW_S:
+        hold = timedelta(seconds=max(0.0, utc_elapsed_seconds(wish.until, wish.set_at)))
+        return PersonWish(value_c=wish.value_c, set_at=now, until=utc_shift(now, hold), raw=wish.raw)
     return wish
 
 
@@ -986,7 +993,7 @@ def decide(
             any_unreported_rise = True
         else:
             # C4: drops only once per 6 h block, and never on a shortened plan.
-            if st.last_drop_block == block:
+            if shortened_plan or st.last_drop_block == block:
                 continue
             drops.append(Command(gid, st.entity_id, target_dev, target_room, "drop", "plan_drop"))
 
