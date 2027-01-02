@@ -1,0 +1,1 @@
+fix: an entry's saves, loads and solves keep their order when Home Assistant reloads, stops or changes mode
