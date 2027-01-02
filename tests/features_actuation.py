@@ -13233,4 +13233,498 @@ R.check("the ledger's rules one at a time: what is held, what is sent back, what
         _hl_u == _HL_U, f"{ {k: (v, _HL_U.get(k)) for k, v in _hl_u.items() if v != _HL_U.get(k, ...)} }")
 
 
+# --- R13-SAFE-STOP (design/r13-safe-stop f3cdc32374f9, review-2 7b1db95113d1): S1-S9, orderly stop, DST, Hold.last_off.
+async def _ss_checks() -> dict[str, tuple[bool, str]]:
+    from zoneinfo import ZoneInfo
+    from homeassistant.core import Context
+    from heatpump_optimizer import power_switch as _ss_ps
+    from heatpump_optimizer.const import MODE_AUTO as _SS_AUTO, MODE_OFF as _SS_OFF
+
+    out: dict[str, tuple[bool, str]] = {}
+    need = ("limit", "off_again", "going_off", "came_on", "renew", "came_back")
+    missing = [name for name in need if not hasattr(_ss_ps, name)]
+    if missing:
+        for tag in ("S1_limit", "S2_quarter_and_lost", "S3_margin_late", "S4_own_off_and_gates",
+                    "S5_lend_timeout_bare_retry", "S6_echo", "S7_proof_and_owed", "S8_dst_utc",
+                    "S9_orderly_stop", "stop_drop_hang_late", "early_cutoff_past_n", "setup_warning_relay_on"):
+            out[tag] = (False, f"missing power_switch symbols: {missing}")
+        return out
+
+    opt = "heat_pump_switch_return_minutes"
+    sw = "switch.hp"
+    saved_clock = _ca_dt.now()
+    try:
+        # S1: only what is entered, 30..240, switch.* only
+        s1_vals = [
+            _ss_ps.limit({"heat_pump_switch_entity": sw}),
+            _ss_ps.limit({"heat_pump_switch_entity": sw, opt: 29}),
+            _ss_ps.limit({"heat_pump_switch_entity": sw, opt: 241}),
+            _ss_ps.limit({"heat_pump_switch_entity": "input_boolean.hp", opt: 120}),
+            _ss_ps.limit({"heat_pump_switch_entity": "climate.hp", opt: 120}),
+            _ss_ps.limit({"heat_pump_switch_entity": sw, opt: 30}),
+            _ss_ps.limit({"heat_pump_switch_entity": sw, opt: 120}),
+            _ss_ps.limit({"heat_pump_switch_entity": sw, opt: 240}),
+        ]
+        s1_ok = s1_vals == [None, None, None, None, None, timedelta(minutes=30), timedelta(minutes=120), timedelta(minutes=240)]
+        s1_ok = s1_ok and _ss_ps.off_again(FakeEntry(entry_id="ss_s1"), {"heat_pump_switch_entity": sw}, _R11AR_T0) is True
+        out["S1_limit"] = (s1_ok, str(s1_vals))
+
+        async def _ss_unit(cfg_extra=None, *, auto_flip=True, call_hook=None, start_mode=_SS_AUTO, mode_val="Heating + DHW", space_val="45"):
+            _ca_dt.freeze(_R11AR_T0)
+            hass = _r11ar_hass()
+            _rb_prices(hass)
+            hass.states.set("sensor.dhw", FakeState("50.0", unit="°C"))
+            hass.states.set(sw, FakeState("on", last_changed=_R11AR_T0 - timedelta(hours=1), last_updated=_R11AR_T0 - timedelta(hours=1)))
+            hass.states.set("select.pump_mode", FakeState(mode_val, attributes={"options": ["Heating", "Heating + DHW", "DHW", "Cooling"]}))
+            hass.states.set("number.water_set", FakeState(space_val, unit="°C", attributes={"min": 20, "max": 60, "step": 1}))
+            hass.states.set("number.dhw_set", FakeState("50", unit="°C", attributes={"min": 30, "max": 65, "step": 1}))
+            cfg = {**_rb_cfg(), "dhw_enabled": True, "dhw_temp_entity": "sensor.dhw",
+                   "heat_pump_switch_entity": sw, "dhw_setpoint_entity": "number.dhw_set", **(cfg_extra or {})}
+            entry = FakeEntry(data=cfg, entry_id=f"ss_{next(_R11AR_IDS)}")
+            orig_call = hass.services.async_call
+            calls = []
+
+            async def _hook(domain, service, data, **kw):
+                calls.append((_ca_dt.now(), domain, service, dict(data)))
+                if call_hook is not None:
+                    res = await call_hook(hass, domain, service, data)
+                    if res == "skip":
+                        return
+                await orig_call(domain, service, data, **kw)
+                if auto_flip and data.get("entity_id") == sw and service in ("turn_on", "turn_off"):
+                    hass.states.set(sw, FakeState("on" if service == "turn_on" else "off",
+                                                  last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+            hass.services.async_call = _hook
+            await _rb_setup(_rb_integ, hass, entry)
+            _r11ar_settle(hass)
+            coord = entry.runtime_data
+            if start_mode != _SS_AUTO:
+                await coord.async_set_mode(start_mode, refresh=False)
+            return hass, entry, coord, cfg, calls
+
+        # S2 + S3 + S7: unseen waits for N; return in window proves came and owes off; second pause repeats N/4; margin/late blocks
+        hass, entry, coord, cfg, calls = await _ss_unit({opt: 120})
+        held_or = await _hl_or._armed_record(hass, entry)
+        try:
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            calls.clear()
+            for mins in (30, 60, 90, 117, 118, 119, 120, 124, 125):
+                _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=mins))
+                await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            before_proof_calls = len(calls)
+            # Relay returns on its own at 120 min
+            _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=120))
+            hass.states.set(sw, FakeState("on", context=Context(user_id=None), last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+            _r11ar_settle(hass)
+            owed_after_return = _ca_pa.state_for(coord).supply_owed
+            st_after_return = _ss_ps.came_back(entry, cfg, _ca_dt.now())
+            # Restart persists proof; now second pause repeats at N/4 = 30 min, blocks [N-2, N+5]
+            t1 = _R11AR_T0 + timedelta(minutes=140)
+            _ca_dt.freeze(t1)
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            last_off_saved = held_or.armed.get(_ss_ps.SUPPLY).last_off if _ss_ps.SUPPLY in held_or.armed else None
+            # Check S2 exact interval + S3 exact boundaries
+            s2_at_29 = _ss_ps.off_again(entry, cfg, t1 + timedelta(minutes=29))
+            s2_at_30 = _ss_ps.off_again(entry, cfg, t1 + timedelta(minutes=30))
+            s3_at_117 = _ss_ps.off_again(entry, cfg, t1 + timedelta(minutes=117))
+            s3_at_118 = _ss_ps.off_again(entry, cfg, t1 + timedelta(minutes=118))
+            s3_at_120 = _ss_ps.off_again(entry, cfg, t1 + timedelta(minutes=120))
+            s3_at_125 = _ss_ps.off_again(entry, cfg, t1 + timedelta(minutes=125))
+            s3_at_126 = _ss_ps.off_again(entry, cfg, t1 + timedelta(minutes=126))
+            # Send repeat at 30, 60, 90, then verify held_past after 126 min
+            calls.clear()
+            for mins in (30, 60, 90):
+                _ca_dt.freeze(t1 + timedelta(minutes=mins))
+                await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            rep_calls = len(calls)
+            _ca_dt.freeze(t1 + timedelta(minutes=126))
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            proof = _hl_or.consumer_state(entry, _ss_ps.SUPPLY).get("timer", {})
+            # Crash/restart within 21/44/89 min (N=30,60,120): two lost orders borne (N/4 * 3 = 3N/4 < N-2)
+            lost_ok = all((n / 4) * 3 < n - 2 for n in (30, 60, 120))
+            out["S2_quarter_and_lost"] = (
+                before_proof_calls == 0 and s2_at_29 is False and s2_at_30 is True and rep_calls == 3
+                and last_off_saved is not None and lost_ok,
+                str((before_proof_calls, s2_at_29, s2_at_30, rep_calls, last_off_saved, lost_ok)),
+            )
+            out["S3_margin_late"] = (
+                s3_at_117 is True and s3_at_118 is False and s3_at_120 is False and s3_at_125 is False and s3_at_126 is True,
+                str((s3_at_117, s3_at_118, s3_at_120, s3_at_125, s3_at_126)),
+            )
+            # Also check S7: outside-window return does NOT owe off; not_back; other_twice; repeat_failed; 60d expiry; dropout
+            hass2, entry2, coord2, cfg2, _ = await _ss_unit({opt: 120})
+            try:
+                await _ss_ps.switch_supply(hass2, entry2, cfg2, sw, False, "plan")
+                _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=40))  # button push outside window
+                hass2.states.set(sw, FakeState("on", context=Context(user_id=None), last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+                _r11ar_settle(hass2)
+                btn_owed = _ca_pa.state_for(coord2).supply_owed
+                btn_came = _ss_ps.came_back(entry2, cfg2, _ca_dt.now())
+                # Second button push at 40 min -> other_twice
+                _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=60))
+                await _ss_ps.switch_supply(hass2, entry2, cfg2, sw, False, "plan")
+                _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=100))
+                hass2.states.set(sw, FakeState("on", context=Context(user_id=None), last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+                _r11ar_settle(hass2)
+                other_twice = bool(_hl_or.consumer_state(entry2, _ss_ps.SUPPLY).get("timer", {}).get("other_twice"))
+            finally:
+                await _rb_unload(_rb_integ, hass2, entry2)
+            # not_back
+            hass3, entry3, coord3, cfg3, _ = await _ss_unit({opt: 120})
+            try:
+                await _ss_ps.switch_supply(hass3, entry3, cfg3, sw, False, "plan")
+                _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=126))
+                await _ss_ps.switch_supply(hass3, entry3, cfg3, sw, False, "plan")
+                not_back = bool(_hl_or.consumer_state(entry3, _ss_ps.SUPPLY).get("timer", {}).get("not_back"))
+            finally:
+                await _rb_unload(_rb_integ, hass3, entry3)
+            # repeat_failed
+            hass4, entry4, coord4, cfg4, _ = await _ss_unit({opt: 120})
+            try:
+                await _ss_ps.switch_supply(hass4, entry4, cfg4, sw, False, "plan")
+                _hl_or.consumer_state(entry4, _ss_ps.SUPPLY)["timer"] = {
+                    "entity": sw, "minutes": 120, "at": _R11AR_T0.isoformat(), "came": True, "came_at": _R11AR_T0.isoformat(), "came_min": 120}
+                _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=30))
+                await _ss_ps.switch_supply(hass4, entry4, cfg4, sw, False, "plan")
+                _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=120))
+                hass4.states.set(sw, FakeState("on", context=Context(user_id=None), last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+                _r11ar_settle(hass4)
+                repeat_failed = bool(_hl_or.consumer_state(entry4, _ss_ps.SUPPLY).get("timer", {}).get("repeat_failed"))
+            finally:
+                await _rb_unload(_rb_integ, hass4, entry4)
+            # dropout ignored
+            hass5, entry5, coord5, cfg5, _ = await _ss_unit({opt: 120})
+            try:
+                await _ss_ps.switch_supply(hass5, entry5, cfg5, sw, False, "plan")
+                _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=40))
+                hass5.states.set(sw, FakeState("unavailable", last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+                _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=50))
+                hass5.states.set(sw, FakeState("on", context=Context(user_id=None), last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+                _r11ar_settle(hass5)
+                drop_timer = _hl_or.consumer_state(entry5, _ss_ps.SUPPLY).get("timer", {})
+            finally:
+                await _rb_unload(_rb_integ, hass5, entry5)
+            # 60-day expiry and entity/N change
+            exp_ok = (
+                st_after_return is True
+                and _ss_ps.came_back(entry, cfg, _R11AR_T0 + timedelta(minutes=120) + timedelta(days=61)) is None
+                and _ss_ps.came_back(entry, {**cfg, opt: 60}, _R11AR_T0 + timedelta(minutes=120)) is None
+                and _ss_ps.came_back(entry, {**cfg, "heat_pump_switch_entity": "switch.other"}, _R11AR_T0 + timedelta(minutes=120)) is None
+            )
+            out["S7_proof_and_owed"] = (
+                owed_after_return is True and bool(proof.get("held_past")) and not btn_owed and btn_came is None
+                and other_twice and not_back and repeat_failed and not drop_timer.get("other_min") and not drop_timer.get("came") and exp_ok,
+                str((owed_after_return, proof, btn_owed, btn_came, other_twice, not_back, repeat_failed, drop_timer, exp_ok)),
+            )
+        finally:
+            await _rb_unload(_rb_integ, hass, entry)
+
+        # S4 + S6: person's off, our on with late reading / raise, mode Off, supply_owed, going_off echo
+        lag = {"flip": True, "raise_on": False}
+        async def _s4_hook(_hass, domain, service, data):
+            if data.get("entity_id") == sw and service == "turn_on" and lag["raise_on"]:
+                raise RuntimeError("relay dropped on")
+            if not lag["flip"] and data.get("entity_id") == sw:
+                return "skip"
+            return None
+        hass, entry, coord, cfg, calls = await _ss_unit({opt: 120}, auto_flip=False, call_hook=_s4_hook)
+        try:
+            # Person's own off (not held by ledger) gets no repeat
+            hass.states.set(sw, FakeState("off", context=Context(user_id="person"), last_changed=_R11AR_T0, last_updated=_R11AR_T0))
+            person_off = _ss_ps.off_again(entry, cfg, _R11AR_T0 + timedelta(minutes=40))
+            # Our off (manually flip after so switch reads on -> S6 echo check!)
+            hass.states.set(sw, FakeState("on", last_changed=_R11AR_T0, last_updated=_R11AR_T0))
+            lag["flip"] = True
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            echo_59 = _ss_ps.going_off(entry, _R11AR_T0 + timedelta(seconds=59))
+            echo_60 = _ss_ps.going_off(entry, _R11AR_T0 + timedelta(seconds=60))
+            pump_off_echo = _ca_pa._pump_off(coord.arbiter_inputs(), _ca_pa.state_for(coord))
+            out["S6_echo"] = (echo_59 is True and echo_60 is False and pump_off_echo is True, str((echo_59, echo_60, pump_off_echo)))
+            # Flip switch to off; then send our ON with late reading (still reads off!)
+            hass.states.set(sw, FakeState("off", last_changed=_R11AR_T0, last_updated=_R11AR_T0))
+            lag["flip"] = False
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, True, "plan")
+            _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=40))
+            calls.clear()
+            w_calls = []
+            wiring = _ca_pa.SupplyWiring(coord.arbiter_inputs, _ca_boost.held_for(coord), lambda on: w_calls.append(on) or _asyncio.sleep(0), coord.tasks.run)
+            await _ss_ps.renew(_ca_pa.state_for(coord), wiring, _ca_dt.now())
+            late_on_blocked = (_ss_ps.off_again(entry, cfg, _ca_dt.now()) is False) and not w_calls
+            # Our ON that raises
+            hass.states.set(sw, FakeState("on", last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+            lag["flip"] = True
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            hass.states.set(sw, FakeState("off", last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+            lag["raise_on"] = True
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, True, "plan")
+            _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=80))
+            await _ss_ps.renew(_ca_pa.state_for(coord), wiring, _ca_dt.now())
+            raise_on_blocked = (_ss_ps.off_again(entry, cfg, _ca_dt.now()) is False) and not w_calls
+            # Optimizer Off with hold still standing (failed give-back)
+            lag["raise_on"] = False
+            hass.states.set(sw, FakeState("on", last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            hass.states.set(sw, FakeState("off", last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+            _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=120))
+            await _hl_or.landed(entry, _ss_ps.SUPPLY, 0.0)
+            _ca_pa.state_for(coord).supply_told.sending(1.0)
+            await _ss_ps.renew(_ca_pa.state_for(coord), wiring, _ca_dt.now())
+            owed_blocked = not w_calls
+            _ca_pa.state_for(coord).supply_told.asked = None
+            await coord.async_set_mode(_SS_OFF, refresh=False)
+            await _ss_ps.renew(_ca_pa.state_for(coord), wiring, _ca_dt.now())
+            off_mode_blocked = not w_calls
+            out["S4_own_off_and_gates"] = (
+                person_off is False and late_on_blocked and raise_on_blocked and owed_blocked and off_mode_blocked,
+                str((person_off, late_on_blocked, raise_on_blocked, owed_blocked, off_mode_blocked)),
+            )
+        finally:
+            await _rb_unload(_rb_integ, hass, entry)
+
+        # S5: lent not ended, 10 s timeout on hanging mode call, refused off lends once over 3 h and next renewal lends
+        s5_ctl = {"refuse_off": False, "hang_mode": False}
+        async def _s5_hook(_hass, domain, service, data):
+            if domain == "select" and service == "select_option" and s5_ctl["hang_mode"]:
+                await _asyncio.sleep(30.0)
+            if data.get("entity_id") == sw and service == "turn_off" and s5_ctl["refuse_off"]:
+                raise RuntimeError("relay busy")
+            return None
+        hass, entry, coord, cfg, calls = await _ss_unit({opt: 120}, call_hook=_s5_hook)
+        try:
+            # Arm and write plan values (mode=DHW, space=25, dhw=55)
+            await _hl_or.async_arm(hass, entry, cfg, "pump_arbiter_mode")
+            await _hl_or.landed(entry, "pump_arbiter_mode", "dhw")
+            hass.states.set("select.pump_mode", FakeState("DHW", attributes={"options": ["Heating", "Heating + DHW", "DHW", "Cooling"]}))
+            await _hl_or.async_arm(hass, entry, cfg, "pump_arbiter_space")
+            await _hl_or.landed(entry, "pump_arbiter_space", 25.0)
+            hass.states.set("number.water_set", FakeState("25", unit="°C", attributes={"min": 20, "max": 60, "step": 1}))
+            await _hl_or.async_arm(hass, entry, cfg, "pump_arbiter_dhw_setpoint")
+            await _hl_or.landed(entry, "pump_arbiter_dhw_setpoint", 55.0)
+            hass.states.set("number.dhw_set", FakeState("55", unit="°C", attributes={"min": 30, "max": 65, "step": 1}))
+            # Refuse off for 3 hours (12 tries): lend happens ONCE
+            calls.clear()
+            s5_ctl["refuse_off"] = True
+            for i in range(12):
+                _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=15 * i))
+                await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            space_writes_refused = sum(1 for c in calls if c[3].get("entity_id") == "number.water_set")
+            mode_writes_refused = sum(1 for c in calls if c[3].get("entity_id") == "select.pump_mode")
+            dhw_writes_refused = sum(1 for c in calls if c[3].get("entity_id") == "number.dhw_set")
+            held_or = await _hl_or._armed_record(hass, entry)
+            kept_after_lend = (
+                "pump_arbiter_space" in held_or.armed and held_or.armed["pump_arbiter_space"].before == 45.0
+                and "pump_arbiter_mode" in held_or.armed and held_or.armed["pump_arbiter_mode"].before == "heat_dhw"
+                and "pump_arbiter_dhw_setpoint" in held_or.armed and held_or.armed["pump_arbiter_dhw_setpoint"].before == 50.0
+            )
+            # Off finally lands bare; simulate plan having left mode=DHW, space=25; next renewal lends even while switch reads off!
+            s5_ctl["refuse_off"] = False
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            lend_after_bare = _hl_or.consumer_state(entry, _ss_ps.SUPPLY).get("lend", {})
+            hass.states.set("select.pump_mode", FakeState("DHW", attributes={"options": ["Heating", "Heating + DHW", "DHW", "Cooling"]}))
+            hass.states.set("number.water_set", FakeState("25", unit="°C", attributes={"min": 20, "max": 60, "step": 1}))
+            _hl_or.consumer_state(entry, _ss_ps.SUPPLY)["timer"] = {
+                "entity": sw, "minutes": 120, "at": _ca_dt.now().isoformat(), "came": True, "came_at": _ca_dt.now().isoformat(), "came_min": 120}
+            calls.clear()
+            _ca_dt.freeze(_ca_dt.now() + timedelta(minutes=30))
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            renewal_lent_mode = any(c[3].get("entity_id") == "select.pump_mode" and c[3].get("option") == "Heating + DHW" for c in calls)
+            renewal_lent_space = any(c[3].get("entity_id") == "number.water_set" and c[3].get("value") == 45.0 for c in calls)
+            # Hanging mode lend times out at 10 s and off STILL goes
+            hass.states.set(sw, FakeState("on", last_changed=_ca_dt.now(), last_updated=_ca_dt.now()))
+            hass.states.set("select.pump_mode", FakeState("DHW", attributes={"options": ["Heating", "Heating + DHW", "DHW", "Cooling"]}))
+            s5_ctl["hang_mode"] = True
+            calls.clear()
+            orig_timeout = _ss_ps.LEND_TIMEOUT_S
+            _ss_ps.LEND_TIMEOUT_S = 0.05
+            try:
+                await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            finally:
+                _ss_ps.LEND_TIMEOUT_S = orig_timeout
+            off_after_hang = any(c[3].get("entity_id") == sw and c[2] == "turn_off" for c in calls)
+            lend_after_hang = _hl_or.consumer_state(entry, _ss_ps.SUPPLY).get("lend", {})
+            out["S5_lend_timeout_bare_retry"] = (
+                space_writes_refused == 1 and mode_writes_refused == 1 and dhw_writes_refused == 1
+                and kept_after_lend and not lend_after_bare
+                and renewal_lent_mode and renewal_lent_space
+                and off_after_hang and lend_after_hang.get("pump_arbiter_mode") is False,
+                str((space_writes_refused, mode_writes_refused, dhw_writes_refused, kept_after_lend,
+                     lend_after_bare, renewal_lent_mode, renewal_lent_space, off_after_hang, lend_after_hang)),
+            )
+        finally:
+            await _rb_unload(_rb_integ, hass, entry)
+
+        # S8: DST fall-back and spring-forward nights use UTC elapsed seconds
+        sthlm = ZoneInfo("Europe/Stockholm")
+        autumn_off = datetime(2026, 10, 25, 1, 30, tzinfo=sthlm)  # 00:30Z -> 02:30+01 is 120 real min, 60 wall min
+        spring_off = datetime(2026, 3, 29, 1, 30, tzinfo=sthlm)   # 00:30Z -> 03:30+02 is 60 real min, 120 wall min
+        hass, entry, coord, cfg, _ = await _ss_unit({opt: 60})
+        try:
+            _hl_or.consumer_state(entry, _ss_ps.SUPPLY)["timer"] = {
+                "entity": sw, "minutes": 60, "at": autumn_off.isoformat(), "came": True, "came_at": autumn_off.isoformat(), "came_min": 60}
+            _ca_dt.freeze(autumn_off)
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            # 15 real min after 01:30+02 = 01:45+02; 75 real min = 01:45+01 (wall diff 15 min!)
+            aut_15 = _ss_ps.off_again(entry, cfg, datetime(2026, 10, 25, 1, 45, tzinfo=sthlm))
+            aut_75 = _ss_ps.off_again(entry, cfg, datetime(2026, 10, 25, 1, 45, tzinfo=sthlm, fold=1))
+            aut_14 = _ss_ps.off_again(entry, cfg, datetime(2026, 10, 25, 1, 44, tzinfo=sthlm))
+            # Spring: 01:30+01 = 00:30Z; 03:00+02 = 01:00Z = 30 real min (90 wall min!) -> must NOT say not_back
+            _ca_dt.freeze(spring_off)
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, True, "plan")
+            hass.states.set(sw, FakeState("on", last_changed=spring_off, last_updated=spring_off))
+            _hl_or.consumer_state(entry, _ss_ps.SUPPLY).pop("timer", None)
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            _ca_dt.freeze(datetime(2026, 3, 29, 3, 0, tzinfo=sthlm))  # 30 real min later (wall 90)
+            spr_30_again = _ss_ps.off_again(entry, cfg, _ca_dt.now())
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            spr_not_back = bool(_hl_or.consumer_state(entry, _ss_ps.SUPPLY).get("timer", {}).get("not_back"))
+            out["S8_dst_utc"] = (
+                aut_14 is False and aut_15 is True and aut_75 is True and spr_30_again is False and spr_not_back is False,
+                str((aut_14, aut_15, aut_75, spr_30_again, spr_not_back)),
+            )
+        finally:
+            await _rb_unload(_rb_integ, hass, entry)
+
+        # S9: orderly stop in a hot-water run (no switch held) AND with late switch reading; null control without field; reload blocked
+        s9_results = []
+        for with_field in (True, False):
+            hass, entry, coord, cfg, calls = await _ss_unit({opt: 120} if with_field else {})
+            try:
+                await _hl_or.async_arm(hass, entry, cfg, "pump_arbiter_mode")
+                await _hl_or.landed(entry, "pump_arbiter_mode", "dhw")
+                hass.states.set("select.pump_mode", FakeState("DHW", attributes={"options": ["Heating", "Heating + DHW", "DHW", "Cooling"]}))
+                await _hl_or.async_arm(hass, entry, cfg, "pump_arbiter_space")
+                await _hl_or.landed(entry, "pump_arbiter_space", 25.0)
+                hass.states.set("number.water_set", FakeState("25", unit="°C", attributes={"min": 20, "max": 60, "step": 1}))
+                calls.clear()
+                await _hl_or.async_let_go(hass, entry, cfg, _hl_or.STOP)
+                lent_mode = any(c[3].get("entity_id") == "select.pump_mode" and c[3].get("option") == "Heating + DHW" for c in calls)
+                lent_space = any(c[3].get("entity_id") == "number.water_set" and c[3].get("value") == 45.0 for c in calls)
+                held_or = await _hl_or._armed_record(hass, entry)
+                kept = "pump_arbiter_mode" in held_or.armed and "pump_arbiter_space" in held_or.armed
+                s9_results.append((with_field, lent_mode, lent_space, kept))
+            finally:
+                await _rb_unload(_rb_integ, hass, entry)
+        # Reload (unload while closing) must NOT let TIMED pass
+        hass, entry, coord, cfg, calls = await _ss_unit({opt: 120})
+        try:
+            await _hl_or.async_arm(hass, entry, cfg, "pump_arbiter_mode")
+            await _hl_or.landed(entry, "pump_arbiter_mode", "dhw")
+            held_or = await _hl_or._armed_record(hass, entry)
+            held_or.closing = True
+            calls.clear()
+            reload_sent = await _hl_or.async_restore(hass, entry, cfg, _hl_or.TIMED)
+            held_or.closing = False
+        finally:
+            await _rb_unload(_rb_integ, hass, entry)
+        out["S9_orderly_stop"] = (
+            s9_results == [(True, True, True, True), (False, False, False, True)] and reload_sent == 0,
+            str((s9_results, reload_sent)),
+        )
+
+        # Orderly stop with dropped, hanging (bounded by STOP_WAIT_S), and late switch reading
+        late_ctl = {"mode": "late"}
+        async def _stop_hook(_hass, domain, service, data):
+            if late_ctl["mode"] == "late" and data.get("entity_id") == sw:
+                return "skip"  # switch stays reading off!
+            if late_ctl["mode"] == "drop" and data.get("entity_id") == "number.water_set":
+                raise RuntimeError("dropped")
+            if late_ctl["mode"] == "hang" and data.get("entity_id") == sw:
+                await _asyncio.sleep(30.0)
+            return None
+        hass, entry, coord, cfg, calls = await _ss_unit({opt: 120}, auto_flip=False, call_hook=_stop_hook)
+        try:
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            hass.states.set(sw, FakeState("off", last_changed=_R11AR_T0, last_updated=_R11AR_T0))
+            await _hl_or.async_arm(hass, entry, cfg, "pump_arbiter_mode")
+            await _hl_or.landed(entry, "pump_arbiter_mode", "dhw")
+            hass.states.set("select.pump_mode", FakeState("DHW", attributes={"options": ["Heating", "Heating + DHW", "DHW", "Cooling"]}))
+            await _hl_or.async_arm(hass, entry, cfg, "pump_arbiter_space")
+            await _hl_or.landed(entry, "pump_arbiter_space", 25.0)
+            hass.states.set("number.water_set", FakeState("25", unit="°C", attributes={"min": 20, "max": 60, "step": 1}))
+            calls.clear()
+            await _hl_or.async_let_go(hass, entry, cfg, _hl_or.STOP)
+            late_ok = (
+                any(c[3].get("entity_id") == sw and c[2] == "turn_on" for c in calls)
+                and any(c[3].get("entity_id") == "select.pump_mode" and c[3].get("option") == "Heating + DHW" for c in calls)
+                and any(c[3].get("entity_id") == "number.water_set" and c[3].get("value") == 45.0 for c in calls)
+            )
+            # Dropped space call keeps hold; switch and mode still go
+            held_or = await _hl_or._armed_record(hass, entry)
+            held_or.closing, held_or.let_go_by = False, None
+            late_ctl["mode"] = "drop"
+            calls.clear()
+            await _hl_or.async_let_go(hass, entry, cfg, _hl_or.STOP)
+            drop_ok = "pump_arbiter_space" in held_or.armed and any(c[3].get("entity_id") == "select.pump_mode" for c in calls)
+            # Hanging switch is bounded by STOP_WAIT_S
+            held_or.closing, held_or.let_go_by = False, None
+            late_ctl["mode"] = "hang"
+            orig_wait = _hl_or.STOP_WAIT_S
+            _hl_or.STOP_WAIT_S = 0.05
+            try:
+                await _hl_or.async_let_go(hass, entry, cfg, _hl_or.STOP)
+            finally:
+                _hl_or.STOP_WAIT_S = orig_wait
+            hang_ok = _ss_ps.SUPPLY in held_or.armed
+            out["stop_drop_hang_late"] = (late_ok and drop_ok and hang_ok, str((late_ok, drop_ok, hang_ok)))
+        finally:
+            await _rb_unload(_rb_integ, hass, entry)
+
+        # Early cut-off longer than N: renews past N and stays off the whole 115 min
+        hass, entry, coord, cfg, calls = await _ss_unit({opt: 60})
+        try:
+            _hl_or.consumer_state(entry, _ss_ps.SUPPLY)["timer"] = {
+                "entity": sw, "minutes": 60, "at": _R11AR_T0.isoformat(), "came": True, "came_at": _R11AR_T0.isoformat(), "came_min": 60}
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "early_cutoff")
+            calls.clear()
+            w_calls = []
+            async def _w(on):
+                w_calls.append((_ca_dt.now(), on))
+                await _ss_ps.switch_supply(hass, entry, cfg, sw, on, "early_cutoff")
+            wiring = _ca_pa.SupplyWiring(coord.arbiter_inputs, _ca_boost.held_for(coord), _w, coord.tasks.run)
+            for m in range(1, 116):
+                _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=m))
+                await _ss_ps.renew(_ca_pa.state_for(coord), wiring, _ca_dt.now())
+            # With N=60, N/4=15: renews at 15, 30, 45, 75, 90, 105 (skips [58,65]); switch never flips on (0 starts, off all 115 min)
+            mins_sent = [int((t - _R11AR_T0).total_seconds() // 60) for t, _ in w_calls]
+            out["early_cutoff_past_n"] = (
+                bool(mins_sent) and all(not (58 <= m <= 65) for m in mins_sent) and max(mins_sent) >= 100
+                and hass.states.get(sw).state == "off",
+                str(mins_sent),
+            )
+        finally:
+            await _rb_unload(_rb_integ, hass, entry)
+
+        # Setup warning suppressed when relay already came back on
+        async with _HlUnit(state="on") as u:
+            with _BrSwap(_hl_or, HOLDS={"_hl_u": _hl_or._given_on("a unit", _hl_or.STOP)}):
+                await u.arm()
+                u.hass.states.set("number.u", FakeState("on"))
+                await _hl_or.async_setup(u.hass, u.entry, u.cfg)
+            # Use a switch entity where switch_reads returns True
+        hass, entry, coord, cfg, _ = await _ss_unit({opt: 120})
+        try:
+            await _ss_ps.switch_supply(hass, entry, cfg, sw, False, "plan")
+            msgs = []
+            h = logging.Handler()
+            h.emit = lambda r: msgs.append(r.getMessage())
+            _hl_or._LOGGER.addHandler(h)
+            try:
+                hass.states.set(sw, FakeState("on", context=Context(user_id=None)))
+                await _hl_or.async_setup(hass, entry, cfg)
+            finally:
+                _hl_or._LOGGER.removeHandler(h)
+            out["setup_warning_relay_on"] = (
+                not any("The last run ended without switching" in m for m in msgs), str(msgs),
+            )
+        finally:
+            await _rb_unload(_rb_integ, hass, entry)
+    finally:
+        _ca_dt.freeze(saved_clock)
+    return out
+
+
+for _ss_name, (_ss_ok, _ss_detail) in _hl_run(_ss_checks()).items():
+    R.check(f"R13-SAFE-STOP {_ss_name}", _ss_ok, _ss_detail)
+
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

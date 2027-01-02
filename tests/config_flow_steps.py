@@ -12922,4 +12922,19 @@ def _brc_cf_pins() -> None:
     assert C.CONF_BUFFER_MAX_TEMP not in errs_cf, str(errs_cf)
 
 _brc_cf_pins()
+
+
+def _ss_cf_pins() -> None:
+    """R13-SAFE-STOP: heat_pump_switch_return_minutes sits beside the switch, 30..240, empty = None."""
+    key = getattr(C, "CONF_HEAT_PUMP_SWITCH_RETURN_MINUTES", "heat_pump_switch_return_minutes")
+    rows = [r for r in cf_mod._OPTION_FIELDS if r.key == key]
+    assert len(rows) == 1, f"expected one {key} row in _OPTION_FIELDS, got {rows}"
+    row = rows[0]
+    assert row.step == "entities" and row.group == "plant", row
+    assert row.when({}) is False and row.when({C.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp"}) is True, row
+    assert cf_mod.option_range(key) == (30, 240), cf_mod.option_range(key)
+    assert row.default.fallback is None and row.default.emptied is None, row.default
+
+
+_ss_cf_pins()
 sys.exit(asyncio.run(main()))

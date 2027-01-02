@@ -1706,6 +1706,61 @@ def _qag7_last16_pins() -> None:
 
     # zone_groups:235 BOOLOP
     R.check("last16 zg._lost_keys handles non-mapping kept", zg._lost_keys({"a": {"x": 1}}, {"a": "str"}) == ["a"])
+    _ss_stop_rule_checks(R)
+
+
+def _ss_stop_rule_checks(R: Results) -> None:
+    """R13-SAFE-STOP: home_assistant_stops rule across all device kinds, repairs, and six languages."""
+    if not hasattr(sc, "home_assistant_stops"):
+        R.check("R13-SAFE-STOP home_assistant_stops rule exists", False, "missing setup_check.home_assistant_stops")
+        return
+    row_cls = getattr(sc, "StopDevice", None)
+    R.check("R13-SAFE-STOP StopDevice exists", row_cls is not None)
+    if row_cls is None:
+        return
+    def _ev(rows, ent=None):
+        return sc.Evidence(c={}, entity=ent or {r.key: r.entity_id for r in rows}, stop_devices=tuple(rows))
+    def _vs(rows):
+        return {v.roles[0]: v for v in sc.review(_ev(rows)) if v.rule == "home_assistant_stops"}
+    # Home that only shows a plan: zero verdicts
+    R.check("R13-SAFE-STOP no commanded devices gives no lines",
+            not any(v.rule == "home_assistant_stops" for v in sc.review(_ev(()))))
+    # Switch states: no timer, not seen yet, both seen (fits!), circulation blocks fits, 3 question states
+    r_none = row_cls("pump_arbiter_supply", "switch.hp", "switch")
+    R.check("R13-SAFE-STOP switch no timer is unchecked", _vs((r_none,))["pump_arbiter_supply"].state == sc.UNCHECKED
+            and _vs((r_none,))["pump_arbiter_supply"].why == "stop_no_timer")
+    r_unseen = row_cls("pump_arbiter_supply", "switch.hp", "switch", minutes=120)
+    R.check("R13-SAFE-STOP switch unseen is unchecked", _vs((r_unseen,))["pump_arbiter_supply"].why == "stop_not_seen_yet")
+    r_fits = row_cls("pump_arbiter_supply", "switch.hp", "switch", minutes=120, came_min=120, came_date="2 January", held_past=True)
+    vf = _vs((r_fits,))["pump_arbiter_supply"]
+    R.check("R13-SAFE-STOP switch both seen is fits with minutes", vf.state == sc.FITS and vf.value == 120.0 and vf.why == "stop_came_on", str(vf))
+    r_circ = row_cls("circulation_space", "switch.circ", "circulation")
+    vc = _vs((r_fits, r_circ))
+    R.check("R13-SAFE-STOP circulation pump blocks switch fits",
+            vc["pump_arbiter_supply"].state == sc.UNCHECKED and vc["circulation_space"].why == "stop_circulation_not_covered", str(vc))
+    for why, kw in (("stop_did_not_return", {"not_back": True}), ("stop_wrong_time", {"other_twice": True, "other_min": 60}),
+                    ("stop_came_despite_repeat", {"repeat_failed": True})):
+        vq = _vs((row_cls("pump_arbiter_supply", "switch.hp", "switch", minutes=120, **kw),))["pump_arbiter_supply"]
+        ask, _clr = sc.speak((), [vq])
+        R.check(f"R13-SAFE-STOP {why} is question and raises repair", vq.state == sc.QUESTION and vq.why == why and ask == (vq,), str(vq))
+    # Mode & set-points: no timer, lent ok + heats rooms, lent failed, mode dhw only
+    rm_no = row_cls("pump_arbiter_mode", "select.m", "lent")
+    R.check("R13-SAFE-STOP mode without timer says orderly leaves", _vs((rm_no,))["pump_arbiter_mode"].why == "stop_orderly_leaves")
+    rm_ok = row_cls("pump_arbiter_mode", "select.m", "lent", minutes=120, lend_ok=True, heats_rooms=True)
+    R.check("R13-SAFE-STOP mode lent and heats rooms says back before off", _vs((rm_ok,))["pump_arbiter_mode"].why == "stop_lent_before_off")
+    rm_bad = row_cls("pump_arbiter_mode", "select.m", "lent", minutes=120, lend_ok=False, heats_rooms=True)
+    R.check("R13-SAFE-STOP mode lend failed says not covered", _vs((rm_bad,))["pump_arbiter_mode"].why == "stop_not_covered_dhw")
+    rm_dhw = row_cls("pump_arbiter_space", "number.s", "lent", minutes=120, lend_ok=True, heats_rooms=False)
+    R.check("R13-SAFE-STOP setpoint with dhw-only mode says not covered", _vs((rm_dhw,))["pump_arbiter_space"].why == "stop_not_covered_dhw")
+    # Curve, valve, frequency, disinfection
+    rc = row_cls("heat_curve", "number.c", "last")
+    rd = row_cls("disinfection", "switch.d", "disinfection")
+    vx = _vs((rc, rd))
+    R.check("R13-SAFE-STOP curve keeps last and disinfection stays on",
+            vx["heat_curve"].why == "stop_keeps_last_value" and vx["disinfection"].why == "stop_disinfection_stays_on", str(vx))
+    # Only question raises a repair
+    ask_non_q, _ = sc.speak((), sc.review(_ev((r_none, rm_ok, rc, rd))))
+    R.check("R13-SAFE-STOP non-question lines raise no repair", ask_non_q == (), str(ask_non_q))
 
 
 if __name__ == "__main__":
