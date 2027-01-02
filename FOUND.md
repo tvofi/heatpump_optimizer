@@ -71,7 +71,7 @@ Settled by it: 19. Open as before: 1, 2, 3, 4 with 9, 5 with 13, 6 with 11, 8, 1
    | one, and the second only where the plan stood still | 2656 | 16 | 2.1 %, 0.12 K | 31 %, 1.5 K | 24 | 10 of 51 | 4459 |
    | two starts (the note) | 3047 | 15 | 1.9 %, 0.10 K | 31 %, 1.5 K | 43 | 4 of 32 | 6549 |
    So my "one start and the same rule give the same page" was wrong: with one start the rule lets 8 of 47 wrong answers through, with two 4 of 32. Two starts are wrong as often as one, but the second source misses by far less. What does not hold is two starts TOGETHER with holding back: no figure comes sooner than with whole solves alone, as today.
-   Put this table in the note and choose by it. Mine: the second start only where the plan stood still, and the figure shown at once as "first estimate" with the whole solve after it, as the page's design has it. Should the owner want figures held back, then with one start, not two.
+   Put this table in the note and choose by it. Mine: the second start only where the plan stood still, and the figure shown at once as "first estimate" with the whole solve after it, as the page's design has it. Should the owner want figures held back, try it with one start: in 18 of its 75 rows the ends of the descents were not recorded, so the second sign is counted as silent there and the rule may hold back more, and let through less, than this table shows.
 32. Measured, for point 5: highest room temperature 1 K down in "two zones, tank 200 l": whole +0.49 a day settled, quick **+2.63**, and the rule calls it sure.
 
 The smallest shape of the list above stands, with point 31's table behind its (b).
