@@ -18,3 +18,4 @@
 1798890602 INIT r12-owner-setup-tests
 1798890613 HB alive
 1798890616 HB waits for done-unshallow
+1798890808 CKPT bases merged, read; baseline of hand-made houses runs snapshot 88ed7c5c578b
