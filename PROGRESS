@@ -2,4 +2,4 @@ job: r13-job-g24 (R13-COP-LEARNER)
 base: e48c4505efe2e2c88e7d4ac713ec2c8d7e41aa00
 head: 8cae23e69ed5bcef1b57c4c7f9a9cd65bb0b02d8
 state: in_progress
-step: D6/D7/D8 section mutation proof done (green/noop RC=0 44/44; D6/D7/D8 RC=1 1/44 failed). Scoped gate running (shared VM load ~6.6 on 4 cores): closure_selftest, env_drift_claims, layout, structure passed RC=0; doc_claims running.
+step: D6/D7/D8 section mutation proof done (green/noop RC=0, D6/D7/D8 RC=1). Scoped gate running: closure_selftest, env_drift_claims, layout, structure, doc_claims (493), md_tables RC=0; card/card_drift need plan_view.py first (will rerun after plan_view); harness_headers running.
