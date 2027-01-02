@@ -116,7 +116,7 @@ def _unshared(
 
 def step(
     opt: HeatPumpOptimizer, gap: Gap, opening: ThermalState, closing: ThermalState, plan: Mapping[str, Any],
-    hours: float, target: Any, *, fire: bool, fuel_kw: float, source: SourceStep | None = None, pace: Pace | None = None,
+    hours: float, target: Any, *, fire: bool, pace: Pace | None = None,
 ) -> Step:
     """Both houses over one interval, under ``plan``'s weather: the real one as it was commanded, the other under
     its thermostat. While a fire heats the real house its surprise is the fire's, not both houses'."""
@@ -131,8 +131,8 @@ def step(
     for _ in range(n):
         foreseen = opt.model.simulate_step(
             foreseen, plan["electrical_power"], plan["outdoor_temp"], plan["wind_speed"], plan["precipitation"],
-            plan["solar_radiation"], dt, humidity=plan["humidity"], external_heat_kw=fuel_kw,
-            valve_target=plan.get("valve_target"), source=source)
+            plan["solar_radiation"], dt, humidity=plan["humidity"], external_heat_kw=plan["external_heat_kw"],
+            valve_target=plan.get("valve_target"), source=plan.get("source"))
     real = closing if fire else foreseen
     moved = {name: k for name in STORES if (k := _plus(vars(end)[name], vars(real)[name], -1.0)) is not None}
     if not fire:
@@ -157,8 +157,9 @@ def settled(house: dict[str, Any] | None, opt: HeatPumpOptimizer, pending: Mappi
     gap: Gap = house["gap"] if house and _fits(house, opening, when, longest_h) else {}
     fuel_kw = sum(float(kw) for kw, _cost in (pending.get("fuel") or {}).values() if kw is not None)
     source, known = ran
-    now = step(opt, gap, opening, closing, {**diag["planned"], "valve_target": pending.get("valve_target")}, hours, target,
-               fire=pending.get("wood_heated") is True or not known, fuel_kw=fuel_kw, source=source, pace=(house or {}).get("pace"))
+    ran_as = {**diag["planned"], "external_heat_kw": fuel_kw, "valve_target": pending.get("valve_target"), "source": source}
+    now = step(opt, gap, opening, closing, ran_as, hours, target,
+               fire=pending.get("wood_heated") is True or not known, pace=(house or {}).get("pace"))
     return {**pending, "reference_house": {"at": utc_shift(when, timedelta(hours=hours)).isoformat(), "gap": now.gap, "pace": now.pace},
             "baseline_kw": now.kw + float(pending.get("reference_dhw_kw") or 0.0), "stored_kw_th": now.stored_kwh / hours}
 
