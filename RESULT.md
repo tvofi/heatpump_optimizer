@@ -1,3 +1,16 @@
-INCOMPLETE
-
-Review of a8eb6e05bacb2da6925f3d3fe6d2c13d57388e21 is running.
+Fix review: request-changes a8eb6e05bacb2da6925f3d3fe6d2c13d57388e21
+Seat: 933da8bcfe65. Own diff read against the joined base (f7e3aeeec1 + 9e4fa3f13f). Plants and rows are mine, in `plants/`; the real solver and `power_loop.step` run on a pump of my own, with the pipeline's order rebuilt, not the whole coordinator.
+**BLOCKING, code: a plan on a level leaves the tank uncharged, and the second solve does not look.** `SolvePipeline._under_minimum` and `_warmer` read `room_gap_k` only. The level also binds hot water, so a small tank has no room for one step of it and the charge is dropped, though the plan itself stops that run.
+- Case w04: 120 l at 46 °C, 16:30, level 4.9. Own plan charges 2.09 kW now, priced tank breach 299; on the level no charge before 18:00, breach 57199. Tank at 17:00: 54.2 °C on base, 46.5 on the head.
+- Forked loops 0.25 to 1.5 h before a window, 120 l: 6 of 24 open it 6.1 to 8.8 K colder (levels 3.2 to 4.9). The 45 °C minimum holds to some hundredths, under it for up to 0.27 h (base up to 0.10). 20 forks with 120 to 300 l: at most 0.5 K colder. Single solves: 53 of 120 miss the house's own hot-water requirement by more, 9 by less.
+- How often: six unseeded days held five levels, none near a window, tanks equal. The design's "no tank colder by more than 0.6 K" does not hold for this house.
+- Way out, tried: the second solve also where `dhw_breach_cost` is over 0, the lower one ships: all six open at 54.0 to 54.6 °C, as base. Owed with it: a failing test, and the limit in the docs sentence on the minimum. Carry: R13-SEAM-POWER-LOOP
+**Level the pump does not hold:** none after a stop, start, defrost (flag or not), restart, missing reading or with fixed steps. Two cases, both the meter's:
+- Note: a meter that stops reporting while the pump stops keeps the level until the reader refuses its age. Carry: dismissed: bounded by the age limit, and the loop reads that pump as running on base too
+- Note: a whole-house reading makes the level pump plus house (2.38 for 1.46). Carry: dismissed: the docs say a meter that reads high raises the booked energy
+- Note: a plan at exactly the level lets a reading just under it round the set-point up. With a planner that never stops, a meter each 10 min climbs 1.6 to 6.0 kW (base stays at 1.6). With the real solver no loss: 27 forks, kWh over the plan lower in 22, equal in 3, higher in 2. Carry: dismissed: no loss with the real solver, the next solve stops the run
+**Rooms:** coldest room at most 0.15 K under base in 44 forks, never under the minimum by it. **Learners:** `fold` keeps 0 of 60 copied intervals, 60 of 60 own; the COP and defrost refusals were read, not run.
+**Rerun:** null control 57 fixtures byte-identical; landing (`rpl_lead.py`, floor, 10 cases) 0.0 kW, 1.733 without the rules; finder's harness 0.960 at both ends, perturbation 0.164, next level 0.960 to 0.120; features_plan 724, features_actuation 846, structure.py pass. Five mutants of mine, all killed. Claim files, VERSION and notes untouched; no budget raised.
+**Joined state with af587d87d7 (not joined):** conflicts in coordinator, solve_record, whatif, off_restore. Read again: `_solve_record` must pass the limits of `limits_for` to `at_run`, not `quiet.caps`; `WhatIfSnapshot` is replaced by `SolveReadings`, so `level_kw` needs a new home; the advisor's `on_level` beside `_simulate_against(lasting=True)`; the calls of `_optimizer_at`. Carry: R13-SEAM-POWER-LOOP
+Cause of #5064: the tool proposes none (no one pull request holds most of the lines); I confirm none. Not run: red history, two zones in a closed loop, a slow solve in my loops, the other suites.
+Docs: level, 15 minutes, second solve, starts | level, minimum, power feedback, hot water | none false; the tank is not named beside the minimum
