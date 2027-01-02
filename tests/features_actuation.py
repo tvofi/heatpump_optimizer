@@ -4716,7 +4716,7 @@ R.check(
 
 
 async def _lf_supply_seq():
-    hass = FakeHass({"switch.hp": FakeState("on")})
+    hass = FakeHass({"switch.hp": FakeState("off")})
     entry = FakeEntry(entry_id="lf_supply")
     real, state = hass.services.async_call, {"fail": True}
 
@@ -4730,7 +4730,7 @@ async def _lf_supply_seq():
         await _ca_pa.switch_supply(hass, entry, {}, "switch.hp", True, "step")
     state["fail"] = False
     await _ca_pa.switch_supply(hass, entry, {}, "switch.hp", True, "step")
-    state["fail"] = True
+    state["fail"] = hass.states.set("switch.hp", FakeState("off")) is None  # a switch that shows the command took it
     await _ca_pa.switch_supply(hass, entry, {}, "switch.hp", True, "step")
 
 
@@ -4914,8 +4914,8 @@ import logging as _r4409_log  # noqa: E402
 
 
 async def _r4409_freq():
-    c = _rb_coord({"number.freq": FakeState("45", attributes={"min": 20.0, "max": 120.0})},
-                  compressor_freq_entity="number.freq", freq_control_mode="control")
+    other = FakeState("60", attributes={"min": 20.0, "max": 120.0})  # never the command: one it shows has landed
+    c = _rb_coord({"number.freq": other}, compressor_freq_entity="number.freq", freq_control_mode="control")
     c._measured_power = 2.0
     c._current_action = {"power": 1.5, "dhw_power": 0.5}
     for _ in range(_r4409_samples + 1):
@@ -4948,6 +4948,7 @@ async def _r4409_freq():
         state["fail"] = True
         c._freq_last_write = None
         c._freq_watchdog.commanded = None
+        c.hass.states.set("number.freq", other)
         r_again = await c._command_frequency()
     finally:
         log.removeHandler(cap)
