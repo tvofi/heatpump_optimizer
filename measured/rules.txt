@@ -3,7 +3,15 @@ F1 21 for good at night: 23h (21.0, 20.5) | next 14h (21.0, 20.5)
 F9 down to 20.5 by day: 14h shown 20.5 (20.5, 18.0) | 03h shown 19.5 (19.5, 17.5) comfort mode 20.5
    then 20.5 dialled at 03h: [20.5] shown 20.5
 F10 tonight at 12:00 2026-01-14 22:00:00+00:00 | at 22:30 2026-01-15 07:00:00+00:00 | tomorrow at 22:30 2026-01-15 07:00:00+00:00 | at 02:00 2026-01-14 07:00:00+00:00
-F2 echo 20 at 19.5 True | 21.5 at 21 False | 20 at 21 False | late False
+turns: button 21.5 at 12:00, then 22 twenty seconds later [(21.5, 'kept', 21.5, 'Wed 22:00'), (22.0, 'kept', 22.0, 'Wed 22:00')]
+turns: 20, then 19, at night forty seconds after a start [(20.0, 'kept', 20.0, 'Thu 07:00'), (19.0, 'kept', 19.0, 'Thu 07:00')]
+turns: a mirror of whole degrees at 22:00 [(20.0, 'kept', 20.0, 'Thu 07:00')]
+end of a call that says always None
+end of a call that says None 2026-01-14 22:00:00+00:00
+end of a call that says tonight 2026-01-14 22:00:00+00:00
+until alone, always: None value 22.5
+until alone in a room that follows the house: refused room_temperature_of_house | the house still until None
+active: false in a room that follows the house: refused room_temperature_of_house | the house still until None
 F13 23 asked, hand valve at 21: 15h (21.0, 20.5) | 03h (21.0, 20.5)
    valve manual False 21.0 -> 21.0
    valve smart_read False 21.0 -> 21.0

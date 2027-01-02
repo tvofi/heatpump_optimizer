@@ -42,7 +42,7 @@ def room(r, hour):
 
 def line(r, what):
     e = r.ents["climate.climate"]
-    (getattr(e, "_note_move", None) or e._handle_coordinator_update)()
+    e._handle_coordinator_update()
     a = view_(r.c) if NEW else {}
     hm = lambda s: "-" if not s else datetime.fromisoformat(s).strftime("%a %H:%M")
     say = (f"{a['asked_temperature']:g} {a['asked_of']} until {hm(a['asked_until'])}"
@@ -78,18 +78,22 @@ async def turn(r, v, why="turned to"):
 async def until(r, v, hour, zone="house"):
     end = r.now.replace(hour=hour, minute=0)
     end += timedelta(days=1) if end <= r.now else timedelta()
-    await turn_(r.c, v, zone, until=end)
+    await turn_(r.c, v, zone, until=end.isoformat())
     line(r, f"card: {v} until {hour}:00, at once")
     await r.settle()
     line(r, "after the solve")
 
 
 async def app():
-    """A turn in the app: no end."""
+    """A turn in the app, which can name no end: the rest of the day, and the next night is the schedule's; then one kept by Always."""
     r = await start()
     await turn(r, 23.0)
     await r.cycle(60 * 11)
     line(r, "the same night")
+    await turn(r, 20.0, "that night")
+    await r.call("set_room_temperature", {"until": "always"})
+    await r.settle()
+    line(r, "Always, on the card")
     await turn(r, 19.5, "turned back to the schedule's own")
 
 
@@ -159,23 +163,53 @@ async def outside():
 
 
 async def mirror():
-    """A wall thermostat of whole degrees repeats each change it sees; the schedule goes to night at 22:00."""
-    for rule in (True, False):
-        if NEW:
-            thermostat.ECHO = timedelta(minutes=1) if rule else timedelta()
+    """A wall thermostat of whole degrees repeats each change it sees, over two nights; the plan's cost beside it without one."""
+    for there in (False, True):
         r = await start(T0.replace(hour=21, minute=52))
-        last = 21.0
-        for _ in range(4):
-            await r.cycle(5)
+        last, e, held, steps = 21.0, r.ents["climate.climate"], 0, 0
+        for _ in range(2 * 24 * 2):
+            await r.cycle(30)
             e = r.ents["climate.climate"]
-            (getattr(e, "_note_move", None) or e._handle_coordinator_update)()
             seen = e.native_target_temperature
-            r.now += timedelta(seconds=3); r.touch()
-            if seen != last:  # it answers a change, once, in its own whole degrees
+            if there and seen != last:  # it answers a change, once, in its own whole degrees
                 await e.async_set_temperature(temperature=float(int(seen + 0.5)))
                 last = e.native_target_temperature
-        await r.settle()
-        line(r, f"mirrored past 22:00, {'with' if rule else 'without'} the echo rule")
+            held += bool(cfg(r.c).asked); steps += 1
+            if r.now.hour in (22, 7) and r.now.minute < 30:
+                await r.settle()
+                line(r, f"{'mirrored' if there else 'no mirror'}, plan's cost {r.c._optimization_result.predicted_cost:.1f}")
+        print(f"    {'mirrored' if there else 'no mirror'}: a wish in force in {held} of {steps} half hours")
+
+
+async def turns():
+    """No turn is lost: 22 twenty seconds after 21.5 from the button and from the action; 20 and 19 forty seconds after a start at night."""
+    for how in ("button", "action"):
+        r = await start(T0.replace(hour=14), **({"comfort_temp_day": 20.5} if how == "button" else {}))
+        if how == "button":
+            r.vals["sensor.indoor"] = ("20.4", "°C"); r.touch()
+            await press_(r.c, True)
+        else:
+            await r.call("set_room_temperature", {"temperature": 21.5})
+        line(r, f"21.5 or so, by the {how}")
+        r.now += timedelta(seconds=20); r.touch()
+        await turn(r, 22.0, "twenty seconds later, dialled")
+    for v in (20.0, 19.0):
+        r = await start(T0.replace(hour=23))
+        r.now += timedelta(seconds=40); r.touch()
+        await turn(r, v, "forty seconds after the start, dialled")
+
+
+async def refused():
+    """A refused call leaves every wish as it was; an end for a room that only follows the house is refused in words."""
+    r = await start()
+    await r.call("set_room_temperature", {"temperature": 22.5, "until": "tonight"})
+    for service, data in (("apply_schedule", {"comfort_temp_day": 18.5}), ("set_room_temperature", {"until": "always"}), ("set_room_temperature", {"active": False}),
+                          ("set_room_temperature", {"until": "always"})):
+        try:
+            await r.call(service, data)
+            line(r, f"{service} {data}")
+        except Exception as err:  # noqa: BLE001
+            line(r, f"{service} {data}: {type(err).__name__} {getattr(err, 'translation_key', '')} {err}")
 
 
 async def update():
@@ -320,9 +354,9 @@ async def window():
 
 
 async def down():
-    """Half a degree down by day, for good; the night, another end for it then, a restart; and too warm just before the night."""
+    """Half a degree down by day; the night, another end for it then, a restart; and too warm just before the night."""
     r = await start()
-    r.now += timedelta(minutes=2); r.touch()  # a thermostat that came up a moment ago takes half a degree for an echo
+    r.now += timedelta(minutes=2); r.touch()
     await turn(r, 20.5)
     await r.cycle(60 * 11)
     line(r, "that night")
@@ -337,7 +371,7 @@ async def down():
     line(r, "too warm at 21:40, after the solve")
 
 
-ALL = [down, press, habit, window, action, rule, learners, app, tonight, two, away, boosted, outside, mirror, update, schedule, cut]
+ALL = [turns, refused, down, press, habit, window, action, rule, learners, app, tonight, two, away, boosted, outside, mirror, update, schedule, cut]
 if __name__ == "__main__":
     import logging
     logging.disable(logging.CRITICAL)

@@ -1,16 +1,28 @@
-# base
+== base 
   target 19.5 -> day room 20.82; target 22.5 -> 20.83
 RESULT f7_planned_day_room_shift=0.003 K
 RESULT f7_control_comfort_temp_day_shift=1.58 K
-# base--perturb
+RESULT thread_factor=1.001
+RESULT load1=1.09
+RESULT swapins=0
+== base --perturb
   target 19.5 -> day room 19.51; target 22.5 -> 21.09
 RESULT f7_planned_day_room_shift=1.58 K
 RESULT f7_control_comfort_temp_day_shift=1.58 K
-# pay
+RESULT thread_factor=1.001
+RESULT load1=1.07
+RESULT swapins=0
+== new 
   target 19.5 -> day room 20.82; target 22.5 -> 22.41
 RESULT f7_planned_day_room_shift=1.595 K
 RESULT f7_control_comfort_temp_day_shift=1.58 K
-# pay--perturb
+RESULT thread_factor=1.001
+RESULT load1=1.06
+RESULT swapins=0
+== new --perturb
   target 19.5 -> day room 19.51; target 19.5 -> 21.09
 RESULT f7_planned_day_room_shift=1.58 K
 RESULT f7_control_comfort_temp_day_shift=1.58 K
+RESULT thread_factor=1.001
+RESULT load1=1.05
+RESULT swapins=0

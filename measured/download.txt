@@ -1,0 +1,9 @@
+stored {'wishes': {'room': {'house': {'until': 1768434300.0, 'value': 22.0, 'turned': 1.0}}}, 'feel_days': {'house': {'days': 1, 'last': 739630}}}
+in the debug bundle {'debug': {'stores': {'x_boost': {'wishes': {'room': {'house': {'until': 1768434300.0, 'value': 22.0, 'turned': 1.0}}}, 'feel_days': '**REDACTED**'}}}}
+download holds feel_days : False
+download holds 21:33 : False
+download holds 19:33 : False
+download holds 23:33 : False
+download holds 739630 : False
+download holds 23:45 : True
+download holds "room" : False

@@ -1,0 +1,7 @@
+even heat to the end, taken: 60 houses, 0 errors, 12 past a warmest with nothing asked; a room further past its warmest with the wish by more than 0.05 K in 13, 0.3 K in 3, 1 K in 0; the most 0.56 K; longer by an hour or more in 7; the warmest-gaining room rises 3.65 K in the middle house, by under 0.3 K in 5
+    [(24, 0.56, 2.25), (1, 0.46, 1.25), (39, 0.35, 2.25)] []
+no bound: 60 houses, 0 errors, 12 past a warmest with nothing asked; a room further past its warmest with the wish by more than 0.05 K in 51, 0.3 K in 44, 1 K in 22; the most 2.42 K; longer by an hour or more in 50; the warmest-gaining room rises 5.02 K in the middle house, by under 0.3 K in 0
+    [(0, 2.42, 6.25), (24, 2.41, 5.25), (59, 2.16, 5.5), (45, 1.88, 5.5), (4, 1.76, 1.75), (41, 1.69, 5.75), (54, 1.66, 5.25), (22, 1.63, 6.0)] []
+0.5 K under steady: 60 houses, 0 errors, 12 past a warmest with nothing asked; a room further past its warmest with the wish by more than 0.05 K in 25, 0.3 K in 15, 1 K in 4; the most 1.20 K; longer by an hour or more in 17; the warmest-gaining room rises 3.26 K in the middle house, by under 0.3 K in 5
+    [(24, 1.2, 4.75), (1, 1.15, 3.75), (41, 1.08, 4.75), (38, 1.06, 2.5), (17, 0.97, 3.25), (57, 0.95, 2.5), (45, 0.85, 4.25), (0, 0.82, 4.75)] []
+steady temperatures, printed when it was tried (since replaced in the prototype): 60 houses; 0.05 K in 26, 0.3 K in 16, 1 K in 7; the most 1.17 K; longer by an hour or more in 19; the warmest-gaining room rises 3.65 K in the middle house

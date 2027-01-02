@@ -8,6 +8,7 @@ Nothing here merges. In a clean work tree: `bash spike/join.sh` makes the base a
 | the same with `ROOMS=hard` or `ROOMS=soft` | rooms with even and with uneven radiators; the refused shape without floors |
 | `BUDGET=4 ONLY=+source ...` | the houses with a second source, at the product's first budget |
 | `PYTHONPATH=tests/hastub python3 rules.py` | the rules on the objects alone: the tables of rooms, ends, echo, valve, presses |
+| `PYTHONPATH=tests/hastub python3 bound.py OUT i/n 60 [nobound]`, `bound_sum.py NAME=OUT,...` | 60 uneven houses drawn at random, with the bound and without |
 | `PYTHONPATH=tests:tests/hastub python3 events.py [name ...]` | a person's events on a whole entry |
 | `PYTHONPATH=tests:tests/hastub python3 inherit.py` | a pause and a hot-water wish as rows beside a room's |
 | `PYTHONPATH=tests:tests/hastub python3 download.py` | what the store and the diagnostics download hold of a press |
@@ -17,5 +18,6 @@ Nothing here merges. In a clean work tree: `bash spike/join.sh` makes the base a
 | `... h_findings.py F7 [--perturb]` of the finder | F7 |
 | `tests/structure.py`, `tools/audit/archscore/vector.py .`, `score.py --delta` | budgets, score |
 
-The 18 houses without a second source were run at the whole work (arms up, down, same, room) on the prototype before its last edit, which moved `turn`, `press` and `view` and changed no figure: the events print the same lines on both, and the null and the second source were run on the last form. Figures marked round 1 are of `46aa9b6b19bf`.
-The card: `pictures/` and `room_row.mjs` are round 1's, its hunk is in that commit's `prototype.patch`.
+Round 3, all on the last form of the prototype: the 36 houses in every arm, `bound.py`, `events.py`, `rules.py`, `inherit.py`, F7, budgets, score. Not run again since round 2 (`5c97037d8dc6`): `golden_same.py`, `cells.py`, `update.py`, `ROOMS=soft`, `BUDGET=4`. Figures marked round 1 are of `46aa9b6b19bf`.
+In `measured/matrix.txt` "over" counts each room's hours over its own warmest, and "stop" is the sentence of the answer. In `measured/bound.txt` "0.5 K under steady" and the steady line are the two refused forms, which the patch does not hold.
+The card: `python3 payload.py PLAN.json` (PYTHONPATH as for `events.py`), then `node room_row.mjs <the patched card.js> PLAN.json pictures en de`. The plan is a real solve of the rig; the answers in the twelve states are written by hand in the shape of `thermostat.view`.

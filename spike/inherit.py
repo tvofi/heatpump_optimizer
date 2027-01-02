@@ -13,7 +13,7 @@ def say(r,t):
     print(f"{r.now:%H:%M} {t:34s} in force {r.c.plan_mode:5s} chosen {r.c.mode:5s} room {a.get('asked_temperature')} waits {a.get('asked_waits_for')} reached {str(a.get('asked_reached_at'))[11:16]} | book {sorted(k for k,_ in b.held)} | next wake {(x:=b.next_wake(r.now)) and x.at.strftime('%H:%M')}")
 async def main():
     fresh(); r=Rig({"comfort_temp_day":21.,"comfort_temp_night":19.5,"min_temperature":18.,"max_temperature":25.}); await r.start()
-    await th.turn(r.c,22.5,until=r.now.replace(hour=22,minute=0)); await r.settle(); say(r,"22.5 until 22:00")
+    await th.turn(r.c,22.5,until="tonight"); await r.settle(); say(r,"22.5 until 22:00")
     b=w.book_of(r.c)
     b.put(w.Wish("pause","house",None,r.now+2*H)); b.put(w.Wish("hot_water_by","dhw",None,r.now.replace(hour=19,minute=0),48.)); await boost.persist(r.c); await r.cycle(1); say(r,"a pause of 2 h, hot water by 19:00")
     print("   stored",{k:v for k,v in r_store().items()})

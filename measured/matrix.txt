@@ -1,144 +1,171 @@
-== up, no second source
-one                          19-22h 19.73/19.73 -> 21.17/21.17 | cost +9.6 on 21 | saving 9 -> -2 | tank low +0.00 | valve None | asked 22.5 stop None there 22:30 late True
-one+tank                     19-22h 19.73/19.73 -> 21.05/21.05 | cost +9.2 on 24 | saving 11 -> 0 | tank low +0.00 | valve None | asked 22.5 stop None there 23:15 late True
-one+hand                     19-22h 19.73/19.73 -> 20.37/20.37 | cost +6.0 on 16 | saving 6 -> 3 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there 21:45 late False
-one+hand+tank                19-22h 19.73/19.73 -> 20.37/20.37 | cost +5.3 on 20 | saving 8 -> 4 | tank low -0.00 | valve None | asked 22.5 stop 21.0 there 21:45 late False
-one+written                  19-22h 19.73/19.73 -> 20.52/20.52 | cost +8.9 on 16 | saving 6 -> 2 | tank low +0.00 | valve 22.5 | asked 22.5 stop None there  late False
-one+written+tank             19-22h 19.73/19.73 -> 20.52/20.52 | cost +7.6 on 20 | saving 8 -> 3 | tank low -0.00 | valve 22.5 | asked 22.5 stop None there  late False
-two                          19-22h 18.92/20.13 -> 23.62/21.71 | cost +8.3 on 17 | saving 7 -> -0 | tank low +0.00 | valve None | asked 22.5 stop None there 21:00 late False
-two+tank                     19-22h 18.92/20.13 -> 23.45/21.60 | cost +8.1 on 21 | saving 8 -> 1 | tank low +0.00 | valve None | asked 22.5 stop None there 21:30 late False
-two+hand                     19-22h 18.99/20.13 -> 20.80/20.62 | cost +3.1 on 14 | saving 6 -> 4 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there 16:00 late False
-two+hand+tank                19-22h 18.99/20.13 -> 20.80/20.62 | cost +2.2 on 17 | saving 7 -> 5 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there 16:00 late False
-two+written                  19-22h 18.99/20.13 -> 21.57/20.82 | cost +7.2 on 14 | saving 6 -> 1 | tank low +0.00 | valve 22.5 | asked 22.5 stop None there  late False
-two+written+tank             19-22h 18.99/20.13 -> 21.57/20.82 | cost +5.0 on 17 | saving 7 -> 3 | tank low +0.00 | valve 22.5 | asked 22.5 stop None there  late False
-rooms                        19-22h 18.83/18.53/18.48 -> 26.32/23.03/21.47 | cost +4.0 on 23 | saving 16 -> 11 | tank low +0.00 | valve None | asked 22.5 stop None there  late False
-rooms+tank                   19-22h 19.12/18.71/18.59 -> 26.32/23.03/21.47 | cost +4.0 on 26 | saving 17 -> 13 | tank low +0.00 | valve None | asked 22.5 stop None there  late False
-rooms+hand                   19-22h 18.82/18.66/18.58 -> 22.12/21.03/20.33 | cost +2.3 on 18 | saving 5 -> 2 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there  late False
-rooms+hand+tank              19-22h 18.72/18.56/18.51 -> 22.10/21.00/20.30 | cost +2.0 on 21 | saving 6 -> 4 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there  late False
-rooms+written                19-22h 18.82/18.66/18.58 -> 24.05/22.44/21.37 | cost +3.6 on 18 | saving 5 -> 1 | tank low +0.00 | valve 23.5 | asked 22.5 stop None there  late False
-rooms+written+tank           19-22h 18.72/18.56/18.51 -> 24.02/22.39/21.33 | cost +3.6 on 21 | saving 6 -> 3 | tank low +0.00 | valve 23.5 | asked 22.5 stop None there  late False
-== same, no second source
-one                          19-22h 19.73/19.73 -> 20.55/20.55 | cost +0.6 on 21 | saving 9 -> 7 | tank low +0.00 | valve None | asked 21.0 stop None there 16:00 late False
-one+tank                     19-22h 19.73/19.73 -> 20.54/20.54 | cost +2.2 on 24 | saving 11 -> 9 | tank low +0.00 | valve None | asked 21.0 stop None there 16:00 late False
-one+hand                     19-22h 19.73/19.73 -> 20.37/20.37 | cost +6.0 on 16 | saving 6 -> 3 | tank low +0.00 | valve None | asked 21.0 stop None there 21:45 late False
-one+hand+tank                19-22h 19.73/19.73 -> 20.37/20.37 | cost +5.3 on 20 | saving 8 -> 4 | tank low -0.00 | valve None | asked 21.0 stop None there 21:45 late False
-one+written                  19-22h 19.73/19.73 -> 20.37/20.37 | cost +5.1 on 16 | saving 6 -> 3 | tank low +0.00 | valve 21.0 | asked 21.0 stop None there 21:45 late False
-one+written+tank             19-22h 19.73/19.73 -> 20.37/20.37 | cost +4.0 on 20 | saving 8 -> 4 | tank low -0.00 | valve 21.0 | asked 21.0 stop None there 21:45 late False
-two                          19-22h 18.92/20.13 -> 20.80/20.83 | cost +3.0 on 17 | saving 7 -> 4 | tank low +0.00 | valve None | asked 21.0 stop None there 16:00 late False
-two+tank                     19-22h 18.92/20.13 -> 20.70/20.82 | cost +2.6 on 21 | saving 8 -> 5 | tank low +0.00 | valve None | asked 21.0 stop None there 16:00 late False
-two+hand                     19-22h 18.99/20.13 -> 20.80/20.62 | cost +3.1 on 14 | saving 6 -> 4 | tank low +0.00 | valve None | asked 21.0 stop None there 16:00 late False
-two+hand+tank                19-22h 18.99/20.13 -> 20.80/20.62 | cost +2.2 on 17 | saving 7 -> 5 | tank low +0.00 | valve None | asked 21.0 stop None there 16:00 late False
-two+written                  19-22h 18.99/20.13 -> 20.80/20.62 | cost +2.8 on 14 | saving 6 -> 4 | tank low +0.00 | valve 21.0 | asked 21.0 stop None there 16:00 late False
-two+written+tank             19-22h 18.99/20.13 -> 20.79/20.62 | cost +1.6 on 17 | saving 7 -> 5 | tank low +0.00 | valve 21.0 | asked 21.0 stop None there 16:00 late False
-rooms                        19-22h 18.83/18.53/18.48 -> 25.49/22.53/21.14 | cost +3.8 on 23 | saving 16 -> 12 | tank low +0.00 | valve None | asked 21.0 stop None there  late False
-rooms+tank                   19-22h 19.12/18.71/18.59 -> 25.49/22.53/21.14 | cost +3.7 on 26 | saving 17 -> 13 | tank low +0.00 | valve None | asked 21.0 stop None there  late False
-rooms+hand                   19-22h 18.82/18.66/18.58 -> 22.12/21.03/20.33 | cost +2.3 on 18 | saving 5 -> 2 | tank low +0.00 | valve None | asked 21.0 stop None there  late False
-rooms+hand+tank              19-22h 18.72/18.56/18.51 -> 22.10/21.00/20.30 | cost +2.0 on 21 | saving 6 -> 4 | tank low +0.00 | valve None | asked 21.0 stop None there  late False
-rooms+written                19-22h 18.82/18.66/18.58 -> 22.90/21.60/20.75 | cost +2.5 on 18 | saving 5 -> 2 | tank low +0.00 | valve 22.0 | asked 21.0 stop None there  late False
-rooms+written+tank           19-22h 18.72/18.56/18.51 -> 22.88/21.57/20.72 | cost +3.2 on 21 | saving 6 -> 3 | tank low +0.00 | valve 22.0 | asked 21.0 stop None there  late False
-== down, no second source
-one                          19-22h 19.73/19.73 -> 19.73/19.73 | cost -0.1 on 21 | saving 9 -> 9 | tank low +0.00 | valve None | asked 19.5 stop None there 18:45 late False
-one+tank                     19-22h 19.73/19.73 -> 19.73/19.73 | cost -0.0 on 24 | saving 11 -> 10 | tank low +0.00 | valve None | asked 19.5 stop None there 18:45 late False
-one+hand                     19-22h 19.73/19.73 -> 19.73/19.73 | cost +0.3 on 16 | saving 6 -> 6 | tank low +0.00 | valve None | asked 19.5 stop None there 18:45 late False
-one+hand+tank                19-22h 19.73/19.73 -> 19.73/19.73 | cost +0.2 on 20 | saving 8 -> 7 | tank low +0.00 | valve None | asked 19.5 stop None there 18:45 late False
-one+written                  19-22h 19.73/19.73 -> 19.73/19.73 | cost +0.3 on 16 | saving 6 -> 6 | tank low +0.00 | valve None | asked 19.5 stop None there 18:45 late False
-one+written+tank             19-22h 19.73/19.73 -> 19.73/19.73 | cost +0.2 on 20 | saving 8 -> 7 | tank low +0.00 | valve None | asked 19.5 stop None there 18:45 late False
-two                          19-22h 18.92/20.13 -> 18.92/20.13 | cost +0.1 on 17 | saving 7 -> 9 | tank low +0.00 | valve None | asked 19.5 stop None there 21:00 late False
-two+tank                     19-22h 18.92/20.13 -> 18.92/20.13 | cost +0.0 on 21 | saving 8 -> 11 | tank low +0.00 | valve None | asked 19.5 stop None there 21:00 late False
-two+hand                     19-22h 18.99/20.13 -> 18.99/20.13 | cost -0.1 on 14 | saving 6 -> 5 | tank low +0.00 | valve None | asked 19.5 stop None there 21:15 late False
-two+hand+tank                19-22h 18.99/20.13 -> 18.99/20.13 | cost -0.1 on 17 | saving 7 -> 7 | tank low +0.00 | valve None | asked 19.5 stop None there 21:15 late False
-two+written                  19-22h 18.99/20.13 -> 18.99/20.13 | cost -0.1 on 14 | saving 6 -> 5 | tank low +0.00 | valve None | asked 19.5 stop None there 21:15 late False
-two+written+tank             19-22h 18.99/20.13 -> 18.99/20.13 | cost -0.1 on 17 | saving 7 -> 7 | tank low +0.00 | valve None | asked 19.5 stop None there 21:15 late False
-rooms                        19-22h 18.83/18.53/18.48 -> 18.78/18.50/18.45 | cost -0.0 on 23 | saving 16 -> 18 | tank low +0.00 | valve None | asked 19.5 stop None there 17:15 late False
-rooms+tank                   19-22h 19.12/18.71/18.59 -> 18.79/18.51/18.46 | cost -0.2 on 26 | saving 17 -> 19 | tank low +0.00 | valve None | asked 19.5 stop None there 17:30 late False
-rooms+hand                   19-22h 18.82/18.66/18.58 -> 18.82/18.66/18.58 | cost +0.1 on 18 | saving 5 -> 4 | tank low +0.00 | valve None | asked 19.5 stop None there 17:30 late False
-rooms+hand+tank              19-22h 18.72/18.56/18.51 -> 18.70/18.55/18.50 | cost -0.1 on 21 | saving 6 -> 6 | tank low +0.00 | valve None | asked 19.5 stop None there 17:15 late False
-rooms+written                19-22h 18.82/18.66/18.58 -> 18.82/18.66/18.58 | cost +0.1 on 18 | saving 5 -> 4 | tank low +0.00 | valve None | asked 19.5 stop None there 17:30 late False
-rooms+written+tank           19-22h 18.72/18.56/18.51 -> 18.70/18.55/18.50 | cost -0.1 on 21 | saving 6 -> 6 | tank low +0.00 | valve None | asked 19.5 stop None there 17:15 late False
-== room, no second source
-one                          19-22h 19.73/19.73 -> 21.17/21.17 | cost +9.6 on 21 | saving 9 -> -2 | tank low +0.00 | valve None | asked 22.5 stop None there 22:30 late True
-one+tank                     19-22h 19.73/19.73 -> 21.05/21.05 | cost +9.2 on 24 | saving 11 -> 0 | tank low +0.00 | valve None | asked 22.5 stop None there 23:15 late True
-one+hand                     19-22h 19.73/19.73 -> 20.37/20.37 | cost +6.0 on 16 | saving 6 -> 3 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there 21:45 late False
-one+hand+tank                19-22h 19.73/19.73 -> 20.37/20.37 | cost +5.3 on 20 | saving 8 -> 4 | tank low -0.00 | valve None | asked 22.5 stop 21.0 there 21:45 late False
-one+written                  19-22h 19.73/19.73 -> 20.52/20.52 | cost +8.9 on 16 | saving 6 -> 2 | tank low +0.00 | valve 22.5 | asked 22.5 stop None there  late False
-one+written+tank             19-22h 19.73/19.73 -> 20.52/20.52 | cost +7.6 on 20 | saving 8 -> 3 | tank low -0.00 | valve 22.5 | asked 22.5 stop None there  late False
-two                          19-22h 18.92/20.13 -> 23.62/21.71 | cost +8.3 on 17 | saving 7 -> -0 | tank low +0.00 | valve None | asked 22.5 stop None there 21:00 late False
-two+tank                     19-22h 18.92/20.13 -> 23.45/21.60 | cost +8.1 on 21 | saving 8 -> 1 | tank low +0.00 | valve None | asked 22.5 stop None there 21:30 late False
-two+hand                     19-22h 18.99/20.13 -> 20.80/20.62 | cost +3.1 on 14 | saving 6 -> 4 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there 16:00 late False
-two+hand+tank                19-22h 18.99/20.13 -> 20.80/20.62 | cost +2.2 on 17 | saving 7 -> 5 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there 16:00 late False
-two+written                  19-22h 18.99/20.13 -> 21.57/20.82 | cost +7.2 on 14 | saving 6 -> 1 | tank low +0.00 | valve 22.5 | asked 22.5 stop None there  late False
-two+written+tank             19-22h 18.99/20.13 -> 21.57/20.82 | cost +5.0 on 17 | saving 7 -> 3 | tank low +0.00 | valve 22.5 | asked 22.5 stop None there  late False
-rooms                        19-22h 18.83/18.53/18.48 -> 22.40/20.67/19.90 | cost +2.0 on 23 | saving 16 -> 14 | tank low +0.00 | valve None | asked None stop None there  late None
-rooms+tank                   19-22h 19.12/18.71/18.59 -> 22.36/20.65/19.89 | cost +1.9 on 26 | saving 17 -> 16 | tank low +0.00 | valve None | asked None stop None there  late None
-rooms+hand                   19-22h 18.82/18.66/18.58 -> 21.10/20.34/19.83 | cost +1.8 on 18 | saving 5 -> 3 | tank low +0.00 | valve None | asked None stop None there  late None
-rooms+hand+tank              19-22h 18.72/18.56/18.51 -> 21.07/20.30/19.81 | cost +1.8 on 21 | saving 6 -> 4 | tank low +0.00 | valve None | asked None stop None there  late None
-rooms+written                19-22h 18.82/18.66/18.58 -> 22.53/21.38/20.61 | cost +2.8 on 18 | saving 5 -> 3 | tank low +0.00 | valve 22.5 | asked None stop None there  late None
-rooms+written+tank           19-22h 18.72/18.56/18.51 -> 22.66/21.43/20.64 | cost +2.6 on 21 | saving 6 -> 4 | tank low +0.00 | valve 22.5 | asked None stop None there  late None
-== up, second source
-one+source                   19-22h 19.72/19.72 -> 21.15/21.15 | top 22.51/22.51 | cost +9.7 on 21 | saving 10 -> -2 | tank low +0.00 | valve None | asked 22.5 stop None there 22:30 late True
-one+hand+source              19-22h 20.51/20.51 -> 20.51/20.51 | top 21.23/21.23 | cost -0.0 on 31 | saving -2 -> -2 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there 19:30 late False
-one+written+source           19-22h 20.51/20.51 -> 20.71/20.71 | top 21.13/21.13 | cost +1.9 on 25 | saving 1 -> 1 | tank low +0.00 | valve 22.5 | asked 22.5 stop None there  late False
-two+source                   19-22h 18.90/20.12 -> 23.60/21.70 | top 24.22/22.36 | cost +8.2 on 18 | saving 7 -> -0 | tank low +0.00 | valve None | asked 22.5 stop None there 21:00 late False
-two+hand+source              19-22h 21.01/20.71 -> 21.01/20.71 | top 21.28/21.20 | cost +0.2 on 25 | saving -0 -> -0 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there 16:00 late False
-two+written+source           19-22h 21.01/20.71 -> 21.68/20.92 | top 21.91/21.26 | cost -1.8 on 24 | saving 1 -> 1 | tank low +0.00 | valve 22.5 | asked 22.5 stop None there  late False
-rooms+source                 19-22h 19.07/18.69/18.57 -> 26.32/23.04/21.47 | top 26.49/23.24/21.94 | cost +3.9 on 23 | saving 16 -> 11 | tank low +0.00 | valve None | asked 22.5 stop None there  late False
-rooms+hand+source            19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | top 22.67/21.55/20.52 | cost +0.1 on 23 | saving 1 -> 1 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there 21:30 late False
-rooms+written+source         19-22h 22.19/21.15/20.43 -> 24.19/22.63/21.52 | top 24.75/23.12/21.85 | cost -0.1 on 24 | saving 1 -> 1 | tank low +0.00 | valve 23.5 | asked 22.5 stop None there  late False
-one+tank+source              19-22h 19.72/19.72 -> 21.03/21.03 | top 22.23/22.23 | cost +9.4 on 24 | saving 11 -> 0 | tank low +0.00 | valve None | asked 22.5 stop None there 23:15 late True
-one+hand+tank+source         19-22h 20.51/20.51 -> 20.51/20.51 | top 21.23/21.23 | cost +0.0 on 34 | saving -0 -> -0 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there 19:30 late False
-one+written+tank+source      19-22h 20.51/20.51 -> 20.71/20.71 | top 21.11/21.11 | cost +1.7 on 28 | saving 2 -> 2 | tank low +0.00 | valve 22.5 | asked 22.5 stop None there  late False
-two+tank+source              19-22h 18.90/20.12 -> 23.45/21.59 | top 23.95/22.34 | cost +8.3 on 21 | saving 8 -> 1 | tank low +0.00 | valve None | asked 22.5 stop None there 21:30 late False
-two+hand+tank+source         19-22h 21.01/20.71 -> 21.01/20.71 | top 21.28/21.20 | cost +0.0 on 30 | saving 1 -> 1 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there 16:00 late False
-two+written+tank+source      19-22h 21.01/20.71 -> 21.68/20.92 | top 21.91/21.28 | cost +1.6 on 24 | saving 3 -> 2 | tank low +0.00 | valve 22.5 | asked 22.5 stop None there  late False
-rooms+tank+source            19-22h 18.78/18.53/18.46 -> 26.32/23.05/21.48 | top 26.47/23.25/21.91 | cost +4.2 on 26 | saving 17 -> 13 | tank low +0.00 | valve None | asked 22.5 stop None there  late False
-rooms+hand+tank+source       19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | top 22.67/21.55/20.52 | cost +0.2 on 27 | saving 2 -> 2 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there 21:30 late False
-rooms+written+tank+source    19-22h 22.19/21.13/20.40 -> 24.19/22.60/21.50 | top 24.75/23.10/21.83 | cost +1.3 on 26 | saving 3 -> 2 | tank low +0.00 | valve 23.5 | asked 22.5 stop None there  late False
-== same, second source
-one+source                   19-22h 19.72/19.72 -> 20.54/20.54 | top 20.74/20.74 | cost +1.7 on 21 | saving 10 -> 7 | tank low +0.00 | valve None | asked 21.0 stop None there 16:00 late False
-one+hand+source              19-22h 20.51/20.51 -> 20.51/20.51 | top 21.23/21.23 | cost -0.0 on 31 | saving -2 -> -2 | tank low +0.00 | valve None | asked 21.0 stop None there 19:30 late False
-one+written+source           19-22h 20.51/20.51 -> 20.51/20.51 | top 20.72/20.72 | cost -0.0 on 25 | saving 1 -> 1 | tank low +0.00 | valve 21.0 | asked 21.0 stop None there 19:30 late False
-two+source                   19-22h 18.90/20.12 -> 20.76/20.81 | top 21.33/20.99 | cost +3.0 on 18 | saving 7 -> 4 | tank low +0.00 | valve None | asked 21.0 stop None there 16:00 late False
-two+hand+source              19-22h 21.01/20.71 -> 21.01/20.71 | top 21.28/21.20 | cost +0.2 on 25 | saving -0 -> -0 | tank low +0.00 | valve None | asked 21.0 stop None there 16:00 late False
-two+written+source           19-22h 21.01/20.71 -> 21.01/20.71 | top 21.16/20.89 | cost -0.7 on 24 | saving 1 -> 1 | tank low +0.00 | valve 21.0 | asked 21.0 stop None there 16:00 late False
-rooms+source                 19-22h 19.07/18.69/18.57 -> 25.49/22.54/21.14 | top 25.90/22.66/21.54 | cost +3.6 on 23 | saving 16 -> 12 | tank low +0.00 | valve None | asked 21.0 stop None there  late False
-rooms+hand+source            19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | top 22.67/21.55/20.52 | cost +0.1 on 23 | saving 1 -> 1 | tank low +0.00 | valve None | asked 21.0 stop None there 21:30 late False
-rooms+written+source         19-22h 22.19/21.15/20.43 -> 22.99/21.74/20.87 | top 23.38/22.06/21.02 | cost -1.5 on 24 | saving 1 -> 2 | tank low +0.00 | valve 22.0 | asked 21.0 stop None there  late False
-one+tank+source              19-22h 19.72/19.72 -> 20.54/20.54 | top 20.60/20.60 | cost +1.0 on 24 | saving 11 -> 9 | tank low +0.00 | valve None | asked 21.0 stop None there 16:00 late False
-one+hand+tank+source         19-22h 20.51/20.51 -> 20.51/20.51 | top 21.23/21.23 | cost +0.0 on 34 | saving -0 -> -0 | tank low +0.00 | valve None | asked 21.0 stop None there 19:30 late False
-one+written+tank+source      19-22h 20.51/20.51 -> 20.51/20.51 | top 20.72/20.72 | cost +0.0 on 28 | saving 2 -> 2 | tank low +0.00 | valve 21.0 | asked 21.0 stop None there 19:30 late False
-two+tank+source              19-22h 18.90/20.12 -> 20.63/20.83 | top 21.55/21.05 | cost +2.9 on 21 | saving 8 -> 5 | tank low +0.00 | valve None | asked 21.0 stop None there 16:00 late False
-two+hand+tank+source         19-22h 21.01/20.71 -> 21.01/20.71 | top 21.28/21.20 | cost +0.0 on 30 | saving 1 -> 1 | tank low +0.00 | valve None | asked 21.0 stop None there 16:00 late False
-two+written+tank+source      19-22h 21.01/20.71 -> 21.01/20.71 | top 21.13/20.87 | cost +1.6 on 24 | saving 3 -> 3 | tank low +0.00 | valve 21.0 | asked 21.0 stop None there 16:00 late False
-rooms+tank+source            19-22h 18.78/18.53/18.46 -> 25.48/22.55/21.14 | top 25.90/22.68/21.54 | cost +3.9 on 26 | saving 17 -> 14 | tank low +0.00 | valve None | asked 21.0 stop None there  late False
-rooms+hand+tank+source       19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | top 22.67/21.55/20.52 | cost +0.2 on 27 | saving 2 -> 2 | tank low +0.00 | valve None | asked 21.0 stop None there 21:30 late False
-rooms+written+tank+source    19-22h 22.19/21.13/20.40 -> 22.99/21.72/20.84 | top 23.38/22.04/21.01 | cost +0.4 on 26 | saving 3 -> 3 | tank low +0.00 | valve 22.0 | asked 21.0 stop None there  late False
-== rooms, hard floors, up
-rooms                        19-22h 18.83/18.53/18.48 -> 26.32/23.03/21.47 | top 26.49/23.23/21.94 | cost +4.0 on 23 | saving 16 -> 11 | tank low +0.00 | valve None | asked 22.5 stop None there  late False
-rooms+hand+tank              19-22h 18.72/18.56/18.51 -> 22.10/21.00/20.30 | top 22.41/21.24/20.38 | cost +2.0 on 21 | saving 6 -> 4 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there  late False
-even                         19-22h 19.58/19.44/19.44 -> 23.18/23.04/23.04 | top 23.21/23.07/23.07 | cost +7.8 on 18 | saving 6 -> 1 | tank low +0.00 | valve None | asked 22.5 stop None there 19:15 late False
-even+hand+tank               19-22h 19.58/19.47/19.47 -> 20.79/20.69/20.69 | top 20.88/20.79/20.79 | cost +1.4 on 16 | saving 8 -> 6 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there 17:00 late False
-== rooms, hard floors, same
-rooms                        19-22h 18.83/18.53/18.48 -> 25.49/22.53/21.14 | top 25.88/22.65/21.50 | cost +3.8 on 23 | saving 16 -> 12 | tank low +0.00 | valve None | asked 21.0 stop None there  late False
-rooms+hand+tank              19-22h 18.72/18.56/18.51 -> 22.10/21.00/20.30 | top 22.41/21.24/20.38 | cost +2.0 on 21 | saving 6 -> 4 | tank low +0.00 | valve None | asked 21.0 stop None there  late False
-even                         19-22h 19.58/19.44/19.44 -> 21.69/21.55/21.55 | top 21.73/21.59/21.59 | cost +2.5 on 18 | saving 6 -> 4 | tank low +0.00 | valve None | asked 21.0 stop None there 17:15 late False
-even+hand+tank               19-22h 19.58/19.47/19.47 -> 20.79/20.69/20.69 | top 20.88/20.79/20.79 | cost +1.4 on 16 | saving 8 -> 6 | tank low +0.00 | valve None | asked 21.0 stop None there 17:00 late False
-== rooms, hard floors, room
-rooms                        19-22h 18.83/18.53/18.48 -> 22.40/20.67/19.90 | top 25.88/21.39/20.83 | cost +2.0 on 23 | saving 16 -> 14 | tank low +0.00 | valve None | asked None stop None there  late None
-rooms+hand+tank              19-22h 18.72/18.56/18.51 -> 21.07/20.30/19.81 | top 21.83/20.55/20.31 | cost +1.8 on 21 | saving 6 -> 4 | tank low +0.00 | valve None | asked None stop None there  late None
-even                         19-22h 19.58/19.44/19.44 -> 22.29/22.15/22.15 | top 22.51/22.36/22.36 | cost +4.8 on 18 | saving 6 -> 4 | tank low +0.00 | valve None | asked None stop None there  late None
-even+hand+tank               19-22h 19.58/19.47/19.47 -> 20.73/20.63/20.63 | top 20.85/20.75/20.75 | cost +1.0 on 16 | saving 8 -> 7 | tank low +0.00 | valve None | asked None stop None there  late None
-== rooms, soft floors, up
-rooms                        19-22h 18.83/18.53/18.48 -> 19.05/18.66/18.56 | top 25.89/20.36/20.34 | cost +0.2 on 23 | saving 16 -> 15 | tank low +0.00 | valve None | asked 22.5 stop None there  late False
-rooms+hand+tank              19-22h 18.72/18.56/18.51 -> 18.72/18.56/18.51 | top 21.89/20.37/20.31 | cost +0.0 on 21 | saving 6 -> 6 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there  late False
-even                         19-22h 19.58/19.44/19.44 -> 19.58/19.44/19.44 | top 20.90/20.79/20.79 | cost -0.5 on 18 | saving 6 -> 7 | tank low +0.00 | valve None | asked 22.5 stop None there  late False
-even+hand+tank               19-22h 19.58/19.47/19.47 -> 19.58/19.47/19.47 | top 20.60/20.45/20.45 | cost +0.0 on 16 | saving 8 -> 8 | tank low +0.00 | valve None | asked 22.5 stop 21.0 there  late False
-== rooms, soft floors, same
-rooms                        19-22h 18.83/18.53/18.48 -> 18.83/18.53/18.48 | top 25.87/20.36/20.34 | cost +0.0 on 23 | saving 16 -> 16 | tank low +0.00 | valve None | asked 21.0 stop None there  late False
-rooms+hand+tank              19-22h 18.72/18.56/18.51 -> 18.72/18.56/18.51 | top 21.89/20.37/20.31 | cost +0.0 on 21 | saving 6 -> 6 | tank low +0.00 | valve None | asked 21.0 stop None there  late False
-even                         19-22h 19.58/19.44/19.44 -> 19.58/19.44/19.44 | top 21.05/20.94/20.94 | cost +0.0 on 18 | saving 6 -> 6 | tank low +0.00 | valve None | asked 21.0 stop None there  late False
-even+hand+tank               19-22h 19.58/19.47/19.47 -> 19.58/19.47/19.47 | top 20.60/20.45/20.45 | cost +0.0 on 16 | saving 8 -> 8 | tank low +0.00 | valve None | asked 21.0 stop None there  late False
-== rooms, soft floors, room
-rooms                        19-22h 18.83/18.53/18.48 -> 22.40/20.67/19.90 | top 25.88/21.39/20.83 | cost +2.0 on 23 | saving 16 -> 14 | tank low +0.00 | valve None | asked None stop None there  late None
-rooms+hand+tank              19-22h 18.72/18.56/18.51 -> 21.07/20.30/19.81 | top 21.83/20.55/20.31 | cost +1.8 on 21 | saving 6 -> 4 | tank low +0.00 | valve None | asked None stop None there  late None
-even                         19-22h 19.58/19.44/19.44 -> 22.29/22.15/22.15 | top 22.51/22.36/22.36 | cost +4.8 on 18 | saving 6 -> 4 | tank low +0.00 | valve None | asked None stop None there  late None
-even+hand+tank               19-22h 19.58/19.47/19.47 -> 20.73/20.63/20.63 | top 20.85/20.75/20.75 | cost +1.0 on 16 | saving 8 -> 7 | tank low +0.00 | valve None | asked None stop None there  late None
+# null control: base against prototype
+36 houses, plan and action the same to the byte in 36
+   24  test_entry_too_cold: only in the second
+   12  test_entry_too_cold_zone_z0: only in the second
+   12  test_entry_too_cold_zone_z1: only in the second
+   12  test_entry_too_cold_zone_z2: only in the second
+   24  test_entry_too_warm: only in the second
+   12  test_entry_too_warm_zone_z0: only in the second
+   12  test_entry_too_warm_zone_z1: only in the second
+   12  test_entry_too_warm_zone_z2: only in the second
+== 22.5 asked
+one                          19-22h 19.73/19.73 -> 21.17/21.17 | peak 20.60/20.60 -> 21.71/21.71 | over 0.00/0.00 -> 0.00/0.00 | cost +9.7 on 21 | asked 22.5 stop None None by None None over None there 22:30 late True
+one+hand                     19-22h 19.73/19.73 -> 20.37/20.37 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +5.1 on 16 | asked 22.5 stop None 21.0 by valve None over None there 21:45 late False
+one+hand+source              19-22h 20.51/20.51 -> 20.51/20.51 | peak 20.62/20.62 -> 20.62/20.62 | over 0.00/0.00 -> 0.00/0.00 | cost +0.0 on 31 | asked 22.5 stop None 21.0 by valve None over None there 19:30 late False
+one+hand+tank                19-22h 19.73/19.73 -> 20.37/20.37 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +4.5 on 20 | asked 22.5 stop None 21.0 by valve None over None there 21:45 late False
+one+hand+tank+source         19-22h 20.51/20.51 -> 20.51/20.51 | peak 20.62/20.62 -> 20.62/20.62 | over 0.00/0.00 -> 0.00/0.00 | cost -0.0 on 34 | asked 22.5 stop None 21.0 by valve None over None there 19:30 late False
+one+source                   19-22h 19.72/19.72 -> 21.15/21.15 | peak 20.60/20.60 -> 21.69/21.69 | over 0.00/0.00 -> 0.00/0.00 | cost +9.7 on 22 | asked 22.5 stop None None by None None over None there 22:30 late True
+one+tank                     19-22h 19.73/19.73 -> 21.05/21.05 | peak 20.60/20.60 -> 21.53/21.53 | over 0.00/0.00 -> 0.00/0.00 | cost +9.7 on 24 | asked 22.5 stop None None by None None over None there 23:15 late True
+one+tank+source              19-22h 19.72/19.72 -> 21.03/21.03 | peak 20.60/20.60 -> 21.51/21.51 | over 0.00/0.00 -> 0.00/0.00 | cost +9.8 on 24 | asked 22.5 stop None None by None None over None there 23:15 late True
+one+written                  19-22h 19.73/19.73 -> 20.52/20.52 | peak 20.60/20.60 -> 20.70/20.70 | over 0.00/0.00 -> 0.00/0.00 | cost +8.3 on 16 | asked 22.5 stop None None by None None over None there  late False
+one+written+source           19-22h 20.51/20.51 -> 20.71/20.71 | peak 20.62/20.62 -> 20.90/20.90 | over 0.00/0.00 -> 0.00/0.00 | cost +0.8 on 26 | asked 22.5 stop None None by None None over None there  late False
+one+written+tank             19-22h 19.73/19.73 -> 20.52/20.52 | peak 20.60/20.60 -> 20.70/20.70 | over 0.00/0.00 -> 0.00/0.00 | cost +10.9 on 20 | asked 22.5 stop None None by None None over None there  late False
+one+written+tank+source      19-22h 20.50/20.50 -> 20.70/20.70 | peak 20.60/20.60 -> 20.89/20.89 | over 0.00/0.00 -> 0.00/0.00 | cost +2.1 on 29 | asked 22.5 stop None None by None None over None there  late False
+rooms                        19-22h 19.12/18.70/18.58 -> 23.61/21.39/20.38 | peak 20.60/20.35/20.33 -> 23.91/21.66/20.99 | over 6.25/0.00/0.00 -> 6.25/0.00/0.00 | cost +2.8 on 23 | asked 22.5 stop Bath 20.989910763554118 by Living 25.0 over None there 16:45 late False
+rooms+hand                   19-22h 18.91/18.71/18.62 -> 21.81/20.82/20.18 | peak 20.60/20.31/20.31 -> 22.04/20.96/20.31 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +2.2 on 18 | asked 22.5 stop None 21.0 by valve None over None there 17:30 late False
+rooms+hand+source            19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | peak 22.43/21.32/20.47 -> 22.43/21.32/20.47 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +0.0 on 24 | asked 22.5 stop None 21.0 by valve None over None there 16:00 late False
+rooms+hand+tank              19-22h 18.92/18.72/18.63 -> 21.80/20.82/20.17 | peak 20.60/20.31/20.31 -> 21.98/20.92/20.31 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +2.3 on 25 | asked 22.5 stop None 21.0 by valve None over None there 17:30 late False
+rooms+hand+tank+source       19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | peak 22.43/21.32/20.47 -> 22.43/21.32/20.47 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +0.0 on 27 | asked 22.5 stop None 21.0 by valve None over None there 16:00 late False
+rooms+source                 19-22h 19.16/18.71/18.58 -> 23.67/21.42/20.39 | peak 20.60/20.35/20.33 -> 23.88/21.61/20.97 | over 6.50/0.00/0.00 -> 6.50/0.00/0.00 | cost +2.8 on 23 | asked 22.5 stop Bath 20.972521417858733 by Living 25.0 over None there 16:45 late False
+rooms+tank                   19-22h 19.16/18.74/18.61 -> 23.67/21.45/20.42 | peak 20.60/20.37/20.35 -> 23.91/21.66/20.99 | over 6.25/0.00/0.00 -> 6.25/0.00/0.00 | cost +2.6 on 26 | asked 22.5 stop Bath 20.992637730772902 by Living 25.0 over None there 16:45 late False
+rooms+tank+source            19-22h 19.15/18.73/18.60 -> 23.61/21.40/20.38 | peak 20.60/20.37/20.35 -> 23.91/21.58/20.94 | over 6.50/0.00/0.00 -> 6.25/0.00/0.00 | cost +2.7 on 26 | asked 22.5 stop Bath 20.937635410099247 by Living 25.0 over None there 16:45 late False
+rooms+written                19-22h 18.91/18.71/18.62 -> 22.60/21.43/20.64 | peak 20.60/20.31/20.31 -> 22.78/21.50/20.73 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +2.8 on 18 | asked 22.5 stop Bath 20.734749207301526 by Living 25.0 over None there 18:30 late False
+rooms+written+source         19-22h 22.19/21.15/20.43 -> 23.39/22.04/21.08 | peak 22.43/21.32/20.47 -> 23.78/22.36/21.27 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost -0.4 on 24 | asked 22.5 stop Bath 21.266366479471188 by Living 25.0 over None there 18:15 late False
+rooms+written+tank           19-22h 18.92/18.72/18.63 -> 22.65/21.46/20.66 | peak 20.60/20.31/20.31 -> 22.86/21.57/20.74 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +0.4 on 25 | asked 22.5 stop Bath 20.743527681805396 by Living 25.0 over None there 18:30 late False
+rooms+written+tank+source    19-22h 22.19/21.14/20.41 -> 23.39/22.02/21.07 | peak 22.43/21.30/20.45 -> 23.78/22.35/21.25 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +1.0 on 27 | asked 22.5 stop Bath 21.254569620828086 by Living 25.0 over None there 18:15 late False
+two                          19-22h 18.92/20.13 -> 23.23/21.65 | peak 20.60/20.60 -> 23.90/22.02 | over 0.00/0.00 -> 0.00/0.00 | cost +7.5 on 17 | asked 22.5 stop None None by None None over None there 20:45 late False
+two+hand                     19-22h 18.99/20.13 -> 20.80/20.62 | peak 20.60/20.60 -> 20.94/20.67 | over 0.00/0.00 -> 0.00/0.00 | cost +2.5 on 13 | asked 22.5 stop None 21.0 by valve None over None there 16:00 late False
+two+hand+source              19-22h 21.01/20.71 -> 21.01/20.71 | peak 21.11/20.80 -> 21.11/20.80 | over 0.00/0.00 -> 0.00/0.00 | cost +0.0 on 26 | asked 22.5 stop None 21.0 by valve None over None there 16:00 late False
+two+hand+tank                19-22h 18.99/20.13 -> 20.78/20.61 | peak 20.60/20.60 -> 20.88/20.66 | over 0.00/0.00 -> 0.00/0.00 | cost +5.6 on 17 | asked 22.5 stop None 21.0 by valve None over None there 16:00 late False
+two+hand+tank+source         19-22h 21.01/20.71 -> 21.01/20.71 | peak 21.11/20.80 -> 21.11/20.80 | over 0.00/0.00 -> 0.00/0.00 | cost -0.0 on 30 | asked 22.5 stop None 21.0 by valve None over None there 16:00 late False
+two+source                   19-22h 18.90/20.12 -> 23.30/21.66 | peak 20.60/20.60 -> 23.91/22.04 | over 0.00/0.00 -> 0.00/0.00 | cost +7.5 on 18 | asked 22.5 stop None None by None None over None there 20:45 late False
+two+tank                     19-22h 18.92/20.13 -> 23.18/21.57 | peak 20.60/20.60 -> 23.76/21.97 | over 0.00/0.00 -> 0.00/0.00 | cost +7.8 on 21 | asked 22.5 stop lower 21.97114419128672 by upper 25.0 over None there 21:00 late False
+two+tank+source              19-22h 18.90/20.12 -> 23.19/21.56 | peak 20.60/20.60 -> 23.76/21.97 | over 0.00/0.00 -> 0.00/0.00 | cost +7.7 on 21 | asked 22.5 stop lower 21.969934219443275 by upper 25.0 over None there 21:00 late False
+two+written                  19-22h 18.99/20.13 -> 21.49/20.80 | peak 20.60/20.60 -> 21.70/20.97 | over 0.00/0.00 -> 0.00/0.00 | cost +6.4 on 13 | asked 22.5 stop None None by None None over None there  late False
+two+written+source           19-22h 21.01/20.71 -> 21.61/20.90 | peak 21.11/20.80 -> 21.80/21.08 | over 0.00/0.00 -> 0.00/0.00 | cost +5.0 on 23 | asked 22.5 stop None None by None None over None there  late False
+two+written+tank             19-22h 18.99/20.13 -> 21.49/20.80 | peak 20.60/20.60 -> 21.70/20.97 | over 0.00/0.00 -> 0.00/0.00 | cost +10.1 on 17 | asked 22.5 stop None None by None None over None there  late False
+two+written+tank+source      19-22h 21.01/20.71 -> 21.61/20.90 | peak 21.11/20.80 -> 21.80/21.08 | over 0.00/0.00 -> 0.00/0.00 | cost +0.8 on 25 | asked 22.5 stop None None by None None over None there  late False
+== 21 asked, shown at 21
+one                          19-22h 19.73/19.73 -> 20.54/20.54 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +1.6 on 21 | asked 21.0 stop None None by None None over None there 16:00 late False
+one+hand                     19-22h 19.73/19.73 -> 20.37/20.37 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +5.1 on 16 | asked 21.0 stop None None by None None over None there 21:45 late False
+one+hand+source              19-22h 20.51/20.51 -> 20.51/20.51 | peak 20.62/20.62 -> 20.62/20.62 | over 0.00/0.00 -> 0.00/0.00 | cost +0.0 on 31 | asked 21.0 stop None None by None None over None there 19:30 late False
+one+hand+tank                19-22h 19.73/19.73 -> 20.37/20.37 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +4.5 on 20 | asked 21.0 stop None None by None None over None there 21:45 late False
+one+hand+tank+source         19-22h 20.51/20.51 -> 20.51/20.51 | peak 20.62/20.62 -> 20.62/20.62 | over 0.00/0.00 -> 0.00/0.00 | cost -0.0 on 34 | asked 21.0 stop None None by None None over None there 19:30 late False
+one+source                   19-22h 19.72/19.72 -> 20.54/20.54 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +1.6 on 22 | asked 21.0 stop None None by None None over None there 16:00 late False
+one+tank                     19-22h 19.73/19.73 -> 20.54/20.54 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +2.5 on 24 | asked 21.0 stop None None by None None over None there 16:00 late False
+one+tank+source              19-22h 19.72/19.72 -> 20.54/20.54 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +3.0 on 24 | asked 21.0 stop None None by None None over None there 16:00 late False
+one+written                  19-22h 19.73/19.73 -> 20.37/20.37 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +5.1 on 16 | asked 21.0 stop None None by None None over None there 21:45 late False
+one+written+source           19-22h 20.51/20.51 -> 20.51/20.51 | peak 20.62/20.62 -> 20.62/20.62 | over 0.00/0.00 -> 0.00/0.00 | cost +0.0 on 26 | asked 21.0 stop None None by None None over None there 19:30 late False
+one+written+tank             19-22h 19.73/19.73 -> 20.37/20.37 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +4.5 on 20 | asked 21.0 stop None None by None None over None there 21:45 late False
+one+written+tank+source      19-22h 20.50/20.50 -> 20.50/20.50 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost -0.0 on 29 | asked 21.0 stop None None by None None over None there 19:45 late False
+rooms                        19-22h 19.12/18.70/18.58 -> 22.39/20.66/19.89 | peak 20.60/20.35/20.33 -> 23.19/20.98/20.63 | over 6.25/0.00/0.00 -> 6.25/0.00/0.00 | cost +2.5 on 23 | asked 21.0 stop Bath 20.626583567522484 by Living 25.0 over None there 16:15 late False
+rooms+hand                   19-22h 18.91/18.71/18.62 -> 21.81/20.82/20.18 | peak 20.60/20.31/20.31 -> 22.04/20.96/20.31 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +2.2 on 18 | asked 21.0 stop Bath 20.30546110275546 by Living 25.0 over None there 17:30 late False
+rooms+hand+source            19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | peak 22.43/21.32/20.47 -> 22.43/21.32/20.47 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +0.0 on 24 | asked 21.0 stop Bath 20.46617953614319 by Living 25.0 over None there 16:00 late False
+rooms+hand+tank              19-22h 18.92/18.72/18.63 -> 21.80/20.82/20.17 | peak 20.60/20.31/20.31 -> 21.98/20.92/20.31 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +2.3 on 25 | asked 21.0 stop Bath 20.30546110275546 by Living 25.0 over None there 17:30 late False
+rooms+hand+tank+source       19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | peak 22.43/21.32/20.47 -> 22.43/21.32/20.47 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +0.0 on 27 | asked 21.0 stop Bath 20.46617953614319 by Living 25.0 over None there 16:00 late False
+rooms+source                 19-22h 19.16/18.71/18.58 -> 22.37/20.63/19.87 | peak 20.60/20.35/20.33 -> 23.20/20.92/20.51 | over 6.50/0.00/0.00 -> 6.50/0.00/0.00 | cost +2.5 on 23 | asked 21.0 stop Bath 20.509393461134707 by Living 25.0 over None there 16:15 late False
+rooms+tank                   19-22h 19.16/18.74/18.61 -> 22.35/20.66/19.89 | peak 20.60/20.37/20.35 -> 23.17/20.94/20.48 | over 6.25/0.00/0.00 -> 6.25/0.00/0.00 | cost +2.4 on 26 | asked 21.0 stop Bath 20.481899891974475 by Living 25.0 over None there 16:15 late False
+rooms+tank+source            19-22h 19.15/18.73/18.60 -> 22.38/20.67/19.89 | peak 20.60/20.37/20.35 -> 23.16/20.92/20.48 | over 6.50/0.00/0.00 -> 6.25/0.00/0.00 | cost +2.4 on 26 | asked 21.0 stop Bath 20.482708085550314 by Living 25.0 over None there 16:15 late False
+rooms+written                19-22h 18.91/18.71/18.62 -> 21.81/20.82/20.18 | peak 20.60/20.31/20.31 -> 22.04/20.96/20.31 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +2.2 on 18 | asked 21.0 stop Bath 20.30546110275546 by Living 25.0 over None there 17:30 late False
+rooms+written+source         19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | peak 22.43/21.32/20.47 -> 22.43/21.32/20.47 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost -0.0 on 24 | asked 21.0 stop Bath 20.46617953614319 by Living 25.0 over None there 16:00 late False
+rooms+written+tank           19-22h 18.92/18.72/18.63 -> 21.80/20.82/20.17 | peak 20.60/20.31/20.31 -> 21.98/20.92/20.31 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +2.3 on 25 | asked 21.0 stop Bath 20.30546110275546 by Living 25.0 over None there 17:30 late False
+rooms+written+tank+source    19-22h 22.19/21.14/20.41 -> 22.19/21.14/20.41 | peak 22.43/21.30/20.45 -> 22.43/21.30/20.45 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost -0.0 on 27 | asked 21.0 stop Bath 20.454382677500107 by Living 25.0 over None there 16:15 late False
+two                          19-22h 18.92/20.13 -> 20.68/20.75 | peak 20.60/20.60 -> 20.97/20.82 | over 0.00/0.00 -> 0.00/0.00 | cost +1.5 on 17 | asked 21.0 stop None None by None None over None there 16:00 late False
+two+hand                     19-22h 18.99/20.13 -> 20.80/20.62 | peak 20.60/20.60 -> 20.94/20.67 | over 0.00/0.00 -> 0.00/0.00 | cost +2.5 on 13 | asked 21.0 stop None None by None None over None there 16:00 late False
+two+hand+source              19-22h 21.01/20.71 -> 21.01/20.71 | peak 21.11/20.80 -> 21.11/20.80 | over 0.00/0.00 -> 0.00/0.00 | cost +0.0 on 26 | asked 21.0 stop None None by None None over None there 16:00 late False
+two+hand+tank                19-22h 18.99/20.13 -> 20.78/20.61 | peak 20.60/20.60 -> 20.88/20.66 | over 0.00/0.00 -> 0.00/0.00 | cost +5.6 on 17 | asked 21.0 stop None None by None None over None there 16:00 late False
+two+hand+tank+source         19-22h 21.01/20.71 -> 21.01/20.71 | peak 21.11/20.80 -> 21.11/20.80 | over 0.00/0.00 -> 0.00/0.00 | cost -0.0 on 30 | asked 21.0 stop None None by None None over None there 16:00 late False
+two+source                   19-22h 18.90/20.12 -> 20.67/20.78 | peak 20.60/20.60 -> 21.11/20.84 | over 0.00/0.00 -> 0.00/0.00 | cost +3.0 on 18 | asked 21.0 stop None None by None None over None there 16:00 late False
+two+tank                     19-22h 18.92/20.13 -> 20.72/20.81 | peak 20.60/20.60 -> 21.17/20.87 | over 0.00/0.00 -> 0.00/0.00 | cost +3.8 on 21 | asked 21.0 stop None None by None None over None there 16:00 late False
+two+tank+source              19-22h 18.90/20.12 -> 20.75/20.79 | peak 20.60/20.60 -> 21.12/20.87 | over 0.00/0.00 -> 0.00/0.00 | cost +2.6 on 21 | asked 21.0 stop None None by None None over None there 16:00 late False
+two+written                  19-22h 18.99/20.13 -> 20.80/20.62 | peak 20.60/20.60 -> 20.94/20.67 | over 0.00/0.00 -> 0.00/0.00 | cost +2.5 on 13 | asked 21.0 stop None None by None None over None there 16:00 late False
+two+written+source           19-22h 21.01/20.71 -> 21.01/20.71 | peak 21.11/20.80 -> 21.11/20.80 | over 0.00/0.00 -> 0.00/0.00 | cost -0.0 on 23 | asked 21.0 stop None None by None None over None there 16:00 late False
+two+written+tank             19-22h 18.99/20.13 -> 20.79/20.62 | peak 20.60/20.60 -> 20.93/20.66 | over 0.00/0.00 -> 0.00/0.00 | cost +3.2 on 17 | asked 21.0 stop None None by None None over None there 16:00 late False
+two+written+tank+source      19-22h 21.01/20.71 -> 21.01/20.71 | peak 21.11/20.80 -> 21.11/20.80 | over 0.00/0.00 -> 0.00/0.00 | cost -0.2 on 25 | asked 21.0 stop None None by None None over None there 16:00 late False
+== 19.5 asked
+one                          19-22h 19.73/19.73 -> 19.73/19.73 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +0.2 on 21 | asked 19.5 stop None None by None None over None there 18:45 late False
+one+hand                     19-22h 19.73/19.73 -> 19.73/19.73 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +0.7 on 16 | asked 19.5 stop None None by None None over None there 18:45 late False
+one+hand+source              19-22h 20.51/20.51 -> 20.51/20.51 | peak 20.62/20.62 -> 20.62/20.62 | over 0.00/0.00 -> 0.00/0.00 | cost +0.0 on 31 | asked 19.5 stop None None by None None over None there  late False
+one+hand+tank                19-22h 19.73/19.73 -> 19.73/19.73 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +0.2 on 20 | asked 19.5 stop None None by None None over None there 18:45 late False
+one+hand+tank+source         19-22h 20.51/20.51 -> 20.51/20.51 | peak 20.62/20.62 -> 20.62/20.62 | over 0.00/0.00 -> 0.00/0.00 | cost -0.0 on 34 | asked 19.5 stop None None by None None over None there  late False
+one+source                   19-22h 19.72/19.72 -> 19.72/19.72 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +0.0 on 22 | asked 19.5 stop None None by None None over None there 18:45 late False
+one+tank                     19-22h 19.73/19.73 -> 19.73/19.73 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost -0.1 on 24 | asked 19.5 stop None None by None None over None there 18:45 late False
+one+tank+source              19-22h 19.72/19.72 -> 19.72/19.72 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost -0.1 on 24 | asked 19.5 stop None None by None None over None there 18:45 late False
+one+written                  19-22h 19.73/19.73 -> 19.73/19.73 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +0.7 on 16 | asked 19.5 stop None None by None None over None there 18:45 late False
+one+written+source           19-22h 20.51/20.51 -> 20.51/20.51 | peak 20.62/20.62 -> 20.62/20.62 | over 0.00/0.00 -> 0.00/0.00 | cost -0.5 on 26 | asked 19.5 stop None None by None None over None there 06:30 late True
+one+written+tank             19-22h 19.73/19.73 -> 19.73/19.73 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +0.2 on 20 | asked 19.5 stop None None by None None over None there 18:45 late False
+one+written+tank+source      19-22h 20.50/20.50 -> 20.50/20.50 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +0.2 on 29 | asked 19.5 stop None None by None None over None there 06:15 late True
+rooms                        19-22h 19.12/18.70/18.58 -> 19.10/18.68/18.57 | peak 20.60/20.35/20.33 -> 20.60/20.35/20.33 | over 6.25/0.00/0.00 -> 6.25/0.00/0.00 | cost -0.0 on 23 | asked 19.5 stop None None by None None over None there 18:00 late False
+rooms+hand                   19-22h 18.91/18.71/18.62 -> 18.81/18.64/18.57 | peak 20.60/20.31/20.31 -> 20.60/20.31/20.31 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +0.7 on 18 | asked 19.5 stop None None by None None over None there 17:15 late False
+rooms+hand+source            19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | peak 22.43/21.32/20.47 -> 22.43/21.32/20.47 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost -0.0 on 24 | asked 19.5 stop None None by None None over None there  late False
+rooms+hand+tank              19-22h 18.92/18.72/18.63 -> 18.79/18.62/18.55 | peak 20.60/20.31/20.31 -> 20.60/20.31/20.31 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost -3.2 on 25 | asked 19.5 stop None None by None None over None there 17:15 late False
+rooms+hand+tank+source       19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | peak 22.43/21.32/20.47 -> 22.43/21.32/20.47 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +0.1 on 27 | asked 19.5 stop None None by None None over None there  late False
+rooms+source                 19-22h 19.16/18.71/18.58 -> 19.14/18.70/18.58 | peak 20.60/20.35/20.33 -> 20.60/20.35/20.33 | over 6.50/0.00/0.00 -> 6.50/0.00/0.00 | cost -0.0 on 23 | asked 19.5 stop None None by None None over None there 18:00 late False
+rooms+tank                   19-22h 19.16/18.74/18.61 -> 19.08/18.69/18.58 | peak 20.60/20.37/20.35 -> 20.60/20.37/20.35 | over 6.25/0.00/0.00 -> 6.25/0.00/0.00 | cost -0.0 on 26 | asked 19.5 stop None None by None None over None there 18:00 late False
+rooms+tank+source            19-22h 19.15/18.73/18.60 -> 19.13/18.71/18.59 | peak 20.60/20.37/20.35 -> 20.60/20.37/20.35 | over 6.50/0.00/0.00 -> 6.50/0.00/0.00 | cost +0.0 on 26 | asked 19.5 stop None None by None None over None there 18:00 late False
+rooms+written                19-22h 18.91/18.71/18.62 -> 18.81/18.64/18.57 | peak 20.60/20.31/20.31 -> 20.60/20.31/20.31 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +0.7 on 18 | asked 19.5 stop None None by None None over None there 17:15 late False
+rooms+written+source         19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | peak 22.43/21.32/20.47 -> 22.43/21.32/20.47 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost -0.9 on 24 | asked 19.5 stop None None by None None over None there 03:45 late True
+rooms+written+tank           19-22h 18.92/18.72/18.63 -> 18.79/18.62/18.55 | peak 20.60/20.31/20.31 -> 20.60/20.31/20.31 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost -3.2 on 25 | asked 19.5 stop None None by None None over None there 17:15 late False
+rooms+written+tank+source    19-22h 22.19/21.14/20.41 -> 22.19/21.14/20.41 | peak 22.43/21.30/20.45 -> 22.43/21.30/20.45 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost -0.0 on 27 | asked 19.5 stop None None by None None over None there 03:30 late True
+two                          19-22h 18.92/20.13 -> 18.92/20.13 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +0.0 on 17 | asked 19.5 stop None None by None None over None there 21:00 late False
+two+hand                     19-22h 18.99/20.13 -> 18.99/20.13 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +0.5 on 13 | asked 19.5 stop None None by None None over None there 21:15 late False
+two+hand+source              19-22h 21.01/20.71 -> 21.01/20.71 | peak 21.11/20.80 -> 21.11/20.80 | over 0.00/0.00 -> 0.00/0.00 | cost +0.0 on 26 | asked 19.5 stop None None by None None over None there  late False
+two+hand+tank                19-22h 18.99/20.13 -> 18.99/20.13 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +0.2 on 17 | asked 19.5 stop None None by None None over None there 21:15 late False
+two+hand+tank+source         19-22h 21.01/20.71 -> 21.01/20.71 | peak 21.11/20.80 -> 21.11/20.80 | over 0.00/0.00 -> 0.00/0.00 | cost -0.0 on 30 | asked 19.5 stop None None by None None over None there  late False
+two+source                   19-22h 18.90/20.12 -> 18.90/20.12 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost -0.5 on 18 | asked 19.5 stop None None by None None over None there 21:00 late False
+two+tank                     19-22h 18.92/20.13 -> 18.92/20.13 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +0.0 on 21 | asked 19.5 stop None None by None None over None there 21:00 late False
+two+tank+source              19-22h 18.90/20.12 -> 18.90/20.12 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost -0.3 on 21 | asked 19.5 stop None None by None None over None there 21:00 late False
+two+written                  19-22h 18.99/20.13 -> 18.99/20.13 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +0.5 on 13 | asked 19.5 stop None None by None None over None there 21:15 late False
+two+written+source           19-22h 21.01/20.71 -> 21.01/20.71 | peak 21.11/20.80 -> 21.11/20.80 | over 0.00/0.00 -> 0.00/0.00 | cost +2.6 on 23 | asked 19.5 stop None None by None None over None there 07:00 late True
+two+written+tank             19-22h 18.99/20.13 -> 18.99/20.13 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +0.2 on 17 | asked 19.5 stop None None by None None over None there 21:15 late False
+two+written+tank+source      19-22h 21.01/20.71 -> 21.01/20.71 | peak 21.11/20.80 -> 21.11/20.80 | over 0.00/0.00 -> 0.00/0.00 | cost -0.0 on 25 | asked 19.5 stop None None by None None over None there 06:45 late True
+== 22.5 in the first room alone
+one                          19-22h 19.73/19.73 -> 21.17/21.17 | peak 20.60/20.60 -> 21.71/21.71 | over 0.00/0.00 -> 0.00/0.00 | cost +9.7 on 21 | asked 22.5 stop None None by None None over None there 22:30 late True
+one+hand                     19-22h 19.73/19.73 -> 20.37/20.37 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +5.1 on 16 | asked 22.5 stop None 21.0 by valve None over None there 21:45 late False
+one+hand+source              19-22h 20.51/20.51 -> 20.51/20.51 | peak 20.62/20.62 -> 20.62/20.62 | over 0.00/0.00 -> 0.00/0.00 | cost +0.0 on 31 | asked 22.5 stop None 21.0 by valve None over None there 19:30 late False
+one+hand+tank                19-22h 19.73/19.73 -> 20.37/20.37 | peak 20.60/20.60 -> 20.60/20.60 | over 0.00/0.00 -> 0.00/0.00 | cost +4.5 on 20 | asked 22.5 stop None 21.0 by valve None over None there 21:45 late False
+one+hand+tank+source         19-22h 20.51/20.51 -> 20.51/20.51 | peak 20.62/20.62 -> 20.62/20.62 | over 0.00/0.00 -> 0.00/0.00 | cost -0.0 on 34 | asked 22.5 stop None 21.0 by valve None over None there 19:30 late False
+one+source                   19-22h 19.72/19.72 -> 21.15/21.15 | peak 20.60/20.60 -> 21.69/21.69 | over 0.00/0.00 -> 0.00/0.00 | cost +9.7 on 22 | asked 22.5 stop None None by None None over None there 22:30 late True
+one+tank                     19-22h 19.73/19.73 -> 21.05/21.05 | peak 20.60/20.60 -> 21.53/21.53 | over 0.00/0.00 -> 0.00/0.00 | cost +9.7 on 24 | asked 22.5 stop None None by None None over None there 23:15 late True
+one+tank+source              19-22h 19.72/19.72 -> 21.03/21.03 | peak 20.60/20.60 -> 21.51/21.51 | over 0.00/0.00 -> 0.00/0.00 | cost +9.8 on 24 | asked 22.5 stop None None by None None over None there 23:15 late True
+one+written                  19-22h 19.73/19.73 -> 20.52/20.52 | peak 20.60/20.60 -> 20.70/20.70 | over 0.00/0.00 -> 0.00/0.00 | cost +8.3 on 16 | asked 22.5 stop None None by None None over None there  late False
+one+written+source           19-22h 20.51/20.51 -> 20.71/20.71 | peak 20.62/20.62 -> 20.90/20.90 | over 0.00/0.00 -> 0.00/0.00 | cost +0.8 on 26 | asked 22.5 stop None None by None None over None there  late False
+one+written+tank             19-22h 19.73/19.73 -> 20.52/20.52 | peak 20.60/20.60 -> 20.70/20.70 | over 0.00/0.00 -> 0.00/0.00 | cost +10.9 on 20 | asked 22.5 stop None None by None None over None there  late False
+one+written+tank+source      19-22h 20.50/20.50 -> 20.70/20.70 | peak 20.60/20.60 -> 20.89/20.89 | over 0.00/0.00 -> 0.00/0.00 | cost +2.1 on 29 | asked 22.5 stop None None by None None over None there  late False
+rooms                        19-22h 19.12/18.70/18.58 -> 22.41/20.67/19.90 | peak 20.60/20.35/20.33 -> 22.96/21.35/20.78 | over 6.25/0.00/0.00 -> 6.25/0.00/0.00 | cost +1.8 on 23 | asked None stop None None by None None over None there  late None
+rooms+hand                   19-22h 18.91/18.71/18.62 -> 20.74/20.04/19.61 | peak 20.60/20.31/20.31 -> 20.88/20.31/20.31 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +1.5 on 18 | asked None stop None None by None None over None there  late None
+rooms+hand+source            19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | peak 22.43/21.32/20.47 -> 22.43/21.32/20.47 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +0.0 on 24 | asked None stop None None by None None over None there  late None
+rooms+hand+tank              19-22h 18.92/18.72/18.63 -> 20.91/20.19/19.72 | peak 20.60/20.31/20.31 -> 21.15/20.42/20.31 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost -1.0 on 25 | asked None stop None None by None None over None there  late None
+rooms+hand+tank+source       19-22h 22.19/21.15/20.43 -> 22.19/21.15/20.43 | peak 22.43/21.32/20.47 -> 22.43/21.32/20.47 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +0.0 on 27 | asked None stop None None by None None over None there  late None
+rooms+source                 19-22h 19.16/18.71/18.58 -> 22.38/20.64/19.87 | peak 20.60/20.35/20.33 -> 22.82/21.28/20.77 | over 6.50/0.00/0.00 -> 6.50/0.00/0.00 | cost +1.9 on 23 | asked None stop None None by None None over None there  late None
+rooms+tank                   19-22h 19.16/18.74/18.61 -> 22.46/20.72/19.93 | peak 20.60/20.37/20.35 -> 22.97/21.44/20.83 | over 6.25/0.00/0.00 -> 6.50/0.00/0.00 | cost +1.9 on 26 | asked None stop None None by None None over None there  late None
+rooms+tank+source            19-22h 19.15/18.73/18.60 -> 22.44/20.70/19.91 | peak 20.60/20.37/20.35 -> 22.89/21.30/20.83 | over 6.50/0.00/0.00 -> 6.75/0.00/0.00 | cost +1.8 on 26 | asked None stop None None by None None over None there  late None
+rooms+written                19-22h 18.91/18.71/18.62 -> 22.23/21.17/20.45 | peak 20.60/20.31/20.31 -> 22.42/21.26/20.61 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +3.9 on 18 | asked None stop None None by None None over None there  late None
+rooms+written+source         19-22h 22.19/21.15/20.43 -> 23.39/22.04/21.08 | peak 22.43/21.32/20.47 -> 23.78/22.36/21.27 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost -0.4 on 24 | asked None stop None None by None None over None there  late None
+rooms+written+tank           19-22h 18.92/18.72/18.63 -> 22.32/21.23/20.50 | peak 20.60/20.31/20.31 -> 22.68/21.42/20.70 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost -0.9 on 25 | asked None stop None None by None None over None there  late None
+rooms+written+tank+source    19-22h 22.19/21.14/20.41 -> 23.39/22.02/21.07 | peak 22.43/21.30/20.45 -> 23.78/22.35/21.25 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +1.0 on 27 | asked None stop None None by None None over None there  late None
+two                          19-22h 18.92/20.13 -> 23.23/21.65 | peak 20.60/20.60 -> 23.90/22.02 | over 0.00/0.00 -> 0.00/0.00 | cost +7.5 on 17 | asked 22.5 stop None None by None None over None there 20:45 late False
+two+hand                     19-22h 18.99/20.13 -> 20.80/20.62 | peak 20.60/20.60 -> 20.94/20.67 | over 0.00/0.00 -> 0.00/0.00 | cost +2.5 on 13 | asked 22.5 stop None 21.0 by valve None over None there 16:00 late False
+two+hand+source              19-22h 21.01/20.71 -> 21.01/20.71 | peak 21.11/20.80 -> 21.11/20.80 | over 0.00/0.00 -> 0.00/0.00 | cost +0.0 on 26 | asked 22.5 stop None 21.0 by valve None over None there 16:00 late False
+two+hand+tank                19-22h 18.99/20.13 -> 20.78/20.61 | peak 20.60/20.60 -> 20.88/20.66 | over 0.00/0.00 -> 0.00/0.00 | cost +5.6 on 17 | asked 22.5 stop None 21.0 by valve None over None there 16:00 late False
+two+hand+tank+source         19-22h 21.01/20.71 -> 21.01/20.71 | peak 21.11/20.80 -> 21.11/20.80 | over 0.00/0.00 -> 0.00/0.00 | cost -0.0 on 30 | asked 22.5 stop None 21.0 by valve None over None there 16:00 late False
+two+source                   19-22h 18.90/20.12 -> 23.30/21.66 | peak 20.60/20.60 -> 23.91/22.04 | over 0.00/0.00 -> 0.00/0.00 | cost +7.5 on 18 | asked 22.5 stop None None by None None over None there 20:45 late False
+two+tank                     19-22h 18.92/20.13 -> 23.18/21.57 | peak 20.60/20.60 -> 23.76/21.97 | over 0.00/0.00 -> 0.00/0.00 | cost +7.8 on 21 | asked 22.5 stop lower 21.97114419128672 by upper 25.0 over None there 21:00 late False
+two+tank+source              19-22h 18.90/20.12 -> 23.19/21.56 | peak 20.60/20.60 -> 23.76/21.97 | over 0.00/0.00 -> 0.00/0.00 | cost +7.7 on 21 | asked 22.5 stop lower 21.969934219443275 by upper 25.0 over None there 21:00 late False
+two+written                  19-22h 18.99/20.13 -> 21.49/20.80 | peak 20.60/20.60 -> 21.70/20.97 | over 0.00/0.00 -> 0.00/0.00 | cost +6.4 on 13 | asked 22.5 stop None None by None None over None there  late False
+two+written+source           19-22h 21.01/20.71 -> 21.61/20.90 | peak 21.11/20.80 -> 21.80/21.08 | over 0.00/0.00 -> 0.00/0.00 | cost +5.0 on 23 | asked 22.5 stop None None by None None over None there  late False
+two+written+tank             19-22h 18.99/20.13 -> 21.49/20.80 | peak 20.60/20.60 -> 21.70/20.97 | over 0.00/0.00 -> 0.00/0.00 | cost +10.1 on 17 | asked 22.5 stop None None by None None over None there  late False
+two+written+tank+source      19-22h 21.01/20.71 -> 21.61/20.90 | peak 21.11/20.80 -> 21.80/21.08 | over 0.00/0.00 -> 0.00/0.00 | cost +0.8 on 25 | asked 22.5 stop None None by None None over None there  late False
+== even radiators, 22.5 asked
+even                         19-22h 19.58/19.44/19.44 -> 23.23/23.09/23.09 | peak 20.60/20.45/20.45 -> 23.31/23.17/23.17 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +9.8 on 16 | asked 22.5 stop None None by None None over None there 19:15 late False
+even+hand                    19-22h 19.58/19.47/19.47 -> 20.80/20.70/20.70 | peak 20.60/20.45/20.45 -> 20.89/20.79/20.79 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +2.5 on 12 | asked 22.5 stop None 21.0 by valve None over None there 17:00 late False
+even+hand+source             19-22h 20.95/20.92/20.92 -> 20.95/20.92/20.92 | peak 21.06/21.03/21.03 -> 21.06/21.03/21.03 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost -0.3 on 24 | asked 22.5 stop None 21.0 by valve None over None there 16:00 late False
+even+hand+tank               19-22h 19.58/19.47/19.47 -> 20.78/20.69/20.69 | peak 20.60/20.45/20.45 -> 20.86/20.77/20.77 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +1.4 on 16 | asked 22.5 stop None 21.0 by valve None over None there 17:00 late False
+even+hand+tank+source        19-22h 20.95/20.92/20.92 -> 20.95/20.92/20.92 | peak 21.06/21.03/21.03 -> 21.06/21.03/21.03 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +0.0 on 28 | asked 22.5 stop None 21.0 by valve None over None there 16:00 late False
+even+source                  19-22h 19.57/19.43/19.43 -> 23.28/23.14/23.14 | peak 20.60/20.45/20.45 -> 23.48/23.33/23.33 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +9.9 on 16 | asked 22.5 stop None None by None None over None there 19:15 late False
+even+tank                    19-22h 19.58/19.44/19.44 -> 23.11/22.97/22.97 | peak 20.60/20.45/20.45 -> 23.20/23.06/23.06 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +7.7 on 21 | asked 22.5 stop None None by None None over None there 19:45 late False
+even+tank+source             19-22h 19.57/19.43/19.43 -> 23.13/22.99/22.99 | peak 20.60/20.45/20.45 -> 23.20/23.07/23.07 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +6.6 on 21 | asked 22.5 stop None None by None None over None there 19:45 late False
+even+written                 19-22h 19.58/19.47/19.47 -> 21.80/21.71/21.71 | peak 20.60/20.45/20.45 -> 22.15/22.07/22.07 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +6.4 on 13 | asked 22.5 stop None None by None None over None there  late False
+even+written+source          19-22h 20.95/20.92/20.92 -> 21.92/21.88/21.88 | peak 21.06/21.03/21.03 -> 22.25/22.21/22.21 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +0.7 on 23 | asked 22.5 stop None None by None None over None there  late False
+even+written+tank            19-22h 19.58/19.47/19.47 -> 21.80/21.71/21.71 | peak 20.60/20.45/20.45 -> 22.15/22.07/22.07 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +13.1 on 17 | asked 22.5 stop None None by None None over None there  late False
+even+written+tank+source     19-22h 20.95/20.92/20.92 -> 21.92/21.88/21.88 | peak 21.06/21.03/21.03 -> 22.25/22.21/22.21 | over 0.00/0.00/0.00 -> 0.00/0.00/0.00 | cost +3.1 on 25 | asked 22.5 stop None None by None None over None there  late False
