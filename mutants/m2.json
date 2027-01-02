@@ -1,0 +1,3 @@
+[["store.py","        if asyncio.current_task() not in self._reads.tasks:\n            await self.async_wait_for_read()\n        data = data()","        data = data()"],
+["coordinator.py","    pending, coord._pending_prediction = coord._pending_prediction, None\n    now, meter","    pending = coord._pending_prediction\n    now, meter"],
+["coordinator.py","    if (rewritten := settings()) is not None:","    if (rewritten := (settings_early if settings_early is not None else settings())) is not None:"]]
