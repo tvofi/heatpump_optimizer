@@ -1,3 +1,4 @@
 1798887739 INIT r13-honest-saving
 1798887757 CKPT brief read, checkouts made snapshot aa4aeee1efd9
 1798887805 HB whole scripts run; harnesses being written
+1798887961 CKPT clock and day harnesses done; join conflicts being read; whole scripts run snapshot 133870730bce
