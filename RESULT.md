@@ -23,4 +23,4 @@ R13-PAUSE, design review while it is made. Read at `169c0d1ff6` (design/r13-paus
 ## Not seen
 The design's own open rows: seven houses by five modes, null control, architecture score, unmodified tests. R13-CARD-HOUSE and R13-FAMILY-VIEW.
 
-Left: the same points at the frozen head, then the verdict line.
+Left: points 1 to 9 against the frozen note and head, the open rows of the design itself (seven houses by five modes, null control, architecture score, unmodified tests), then the verdict line.
