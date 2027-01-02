@@ -15,7 +15,7 @@ Why they differ: the former 1 / 4 / 11 % is one room; his 14.1 % is half the roo
 | **7 days ahead** | shut 0 / 2.1; 25 % 0 / 4.5 | 2.8; 0.2 | 0.4 / 6.8; 0.8 / 11.2 | 3.4 / 42.7 / 19.0 |
 | 40 % flow always, open-or-shut unused | 0 / 0 | 9.0 | no forecast used | 0 / 33 to 38 / 33 to 38 if the curve is known, else 13 |
 
-My advice: 7 days ahead. It costs position valves 2.5 to 6 points and ends the first week's cold rooms. Design line 153 refuses it because it "took the whole gain": not true at these limits. It needs a forecast that long: the code asks for hourly rows only, and a shorter one counts as cold.
+My advice: 7 days ahead. It costs position valves 2.5 to 6 points and ends the first week's cold rooms. design.md:147 refuses it because it "took the whole gain": not true at these limits. It needs a forecast that long: the code asks for hourly rows only, and a shorter one counts as cold. Carry: R13-NZONE-BARE-VALVES (item rbv-ahead)
 3. **Mild to cold on his plant** (`change.out`; four houses, a made fall of 14 K and a real Stockholm week): while we run, no room gets over 0.2 K colder than with today's code, forecast right or 3 K too warm, and the rule still beats today in all 24 cases. After a crash, coldest in 7 days: shut 2.5 C, equal percentage 5.2, linear 10.8. Not run: B3's limit for each step of the plan.
 4. One rule for all houses: yes. The two limits stand in `LOWER_FROM_C` only. Without bare valves: 28 houses and 4000 random calls of `openings`, rerun here, the same to the last bit. Texts: one sentence is untrue, first note.
 
