@@ -1,0 +1,5 @@
+SHA=12f88e80f0c62cc500dd3ad05c951a327ed5a567
+BASE=463533c559bff0b71d7bbfaf04ce4f56f1624565
+CMD=node tools/policy/fragments_sync.mjs --check
+FRAGMENTS ok: 13 canonical fragment(s) [GH_READ, GH_WRITE, GH_MERGE, GATE, DOC, WT, WT_REVIEW, RANK, tierOk, MERGE, mergePrompt, waitMainPrompt, stampPrompt] match every copy across 3 script(s)
+EXIT=0

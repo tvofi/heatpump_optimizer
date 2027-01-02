@@ -1,0 +1,44 @@
+SHA=12f88e80f0c62cc500dd3ad05c951a327ed5a567
+BASE=463533c559bff0b71d7bbfaf04ce4f56f1624565
+CMD=bash .claude/hooks/pre-edit.sh --self-test
+  ok   VERSION on a branch is refused
+  ok   VERSION on main is allowed (the stamp runs there)
+  ok   the manifest on a branch is refused
+  ok   a generated Cursor rule is refused
+  ok   and on main too -- generation is not branch-dependent
+  ok   a generated Antigravity skill is refused
+  ok   and generated Antigravity skills on main too
+  ok   generated Antigravity hooks.json is refused
+  ok   a non-generated path under .agents/ is allowed (null control)
+  ok   a new RELEASE_NOTES heading on a branch is refused
+  ok   a body line under an existing heading is allowed
+  ok   a Write that carries a new heading is refused
+  ok   a NotebookEdit that carries a new heading is refused
+  ok   an indented heading is refused
+  ok   a new heading on main is allowed (null control)
+  ok   a MultiEdit that writes a new RELEASE_NOTES heading is refused
+  ok   a heading in a LATER edit is refused (one value per line, not one joined line)
+  ok   a MultiEdit body line is allowed (null control)
+  ok   a malformed edits value fails OPEN
+  ok   a non-object entry does not hide a heading beside it
+  ok   non-object edits entries fail OPEN
+  ok   a generated Claude rule is refused
+  ok   and generated Claude rules on main too
+  ok   the SOURCE rule under dev/governance/rules/ is allowed (null control)
+  ok   ordinary production code is allowed (null control)
+  ok   a path outside the repository is not ours to judge
+  ok   an unparseable payload fails OPEN
+  ok   a payload with no path fails OPEN
+  ok   a payload whose tool_input is not an object fails OPEN
+  ok   END TO END: a generated Claude rule exits 2
+  ok   END TO END: a generated Cursor rule exits 2
+  ok   END TO END: a generated Antigravity skill exits 2
+  ok   END TO END: generated Antigravity hooks.json exits 2
+  ok   END TO END: production code exits 0 (null control)
+  ok   END TO END: a git that cannot answer fails OPEN, not as not-main
+  ok   END TO END: VERSION on a detached HEAD exits 2
+  ok   END TO END: VERSION through a symlink exits 2
+  ok   END TO END: a project dir that does not exist fails OPEN
+
+38 passed, 0 failed
+EXIT=0

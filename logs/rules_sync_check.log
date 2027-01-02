@@ -1,0 +1,6 @@
+SHA=12f88e80f0c62cc500dd3ad05c951a327ed5a567
+BASE=463533c559bff0b71d7bbfaf04ce4f56f1624565
+CMD=node tools/policy/rules_sync.mjs --check
+
+RULES-SYNC ok: every generated rule is the generated form of its source
+EXIT=0

@@ -1,0 +1,13 @@
+SHA=12f88e80f0c62cc500dd3ad05c951a327ed5a567
+BASE=463533c559bff0b71d7bbfaf04ce4f56f1624565
+CMD=node tools/policy/policy_lint.mjs --self-test
+To get started with GitHub CLI, please run:  gh auth login
+Alternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.
+  skip     required-contexts     the GitHub API is unreachable (the fixture or the API failed: 4); the live required-context set is UNCHECKED this run, not confirmed
+
+KNOWN-BAD: 5 of 5 recorded defect(s) still present, in 6 recorded occurrence(s)
+
+TOTAL: 0 error(s) across 58 policy file(s)
+
+FIXTURE ok: 98 error(s) hold 340 pins across 12 check classes on fixtures/policy-rot/ and fixtures/policy-loop/
+EXIT=0

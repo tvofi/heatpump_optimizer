@@ -1,0 +1,182 @@
+SHA=12f88e80f0c62cc500dd3ad05c951a327ed5a567
+BASE=463533c559bff0b71d7bbfaf04ce4f56f1624565
+CMD=bash .claude/hooks/pre-bash.sh --self-test
+  ok   pkill with an empty pattern is refused
+  ok   pkill -f on a script path is refused
+  ok   pkill by name is refused
+  ok   killall is refused
+  ok   kill fed by pgrep in a substitution is refused
+  ok   pgrep piped to xargs kill is refused
+  ok   pkill after && is refused
+  ok   pkill behind sudo is refused
+  ok   pkill on a later line is refused
+  ok   pkill inside bash -c is refused
+  ok   kill fed by pgrep in backticks is refused
+  ok   kill by literal PID is allowed (null control)
+  ok   kill of the last background PID is allowed (null control)
+  ok   kill from a pidfile is allowed (null control)
+  ok   pgrep in another statement than kill is allowed (null control)
+  ok   pkill as an argument of grep is allowed (null control)
+  ok   killall inside an option is allowed (null control)
+  ok   pkill inside quoted echo text is allowed (null control)
+  ok   killall inside single quotes is allowed (null control)
+  ok   a heredoc body holding pkill is allowed (null control)
+  ok   pkill in a comment is allowed (null control)
+  ok   pkill after a then is refused
+  ok   then as an echo argument is allowed (null control)
+  ok   a command without the substring kill takes the prefilter path
+  ok   guard: git pull in the orchestrator checkout is refused
+  ok   guard: git -C into the checkout is refused
+  ok   guard: cd then reset is refused
+  ok   guard: git -c before the subcommand is read past
+  ok   guard: a bash -c body is read
+  ok   guard: an eval body is read
+  ok   guard: a subshell's cd is followed
+  ok   guard: a $( ) substitution is read
+  ok   guard: a cd inside sh -c is followed
+  ok   guard: a then body is read
+  ok   guard: pushd is followed like cd
+  ok   guard: then as an echo argument is allowed (null control)
+  ok   guard: git pull as quoted echo text is allowed (null control)
+  ok   guard: a read-only git command is allowed (null control)
+  ok   guard: show of main is allowed (null control)
+  ok   guard: pull in another repository is allowed (null control)
+  ok   guard: inert without HPO_STATE_DIR (null control)
+  ok   the MOVERS list is the one driven here
+  ok   member: MOVERS checkout
+  ok   member: MOVERS switch
+  ok   member: MOVERS reset
+  ok   member: MOVERS pull
+  ok   member: MOVERS merge
+  ok   member: MOVERS rebase
+  ok   member: MOVERS stash
+  ok   member: MOVERS clean
+  ok   member: MOVERS restore
+  ok   the WRAP list is the one driven here
+  ok   member: WRAP sudo
+  ok   member: WRAP doas
+  ok   member: WRAP xargs
+  ok   member: WRAP env
+  ok   member: WRAP nohup
+  ok   member: WRAP exec
+  ok   member: WRAP time
+  ok   member: WRAP command
+  ok   member: WRAP nice
+  ok   member: WRAP stdbuf
+  ok   member: WRAP setsid
+  ok   member: WRAP timeout
+  ok   member: WRAP builtin
+  ok   member: WRAP !
+  ok   the RESERVED list is the one driven here
+  ok   member: RESERVED if
+  ok   member: RESERVED then
+  ok   member: RESERVED else
+  ok   member: RESERVED elif
+  ok   member: RESERVED do
+  ok   member: RESERVED while
+  ok   member: RESERVED until
+  ok   member: RESERVED {
+  ok   the SHELLS list is the one driven here
+  ok   member: SHELLS bash
+  ok   member: SHELLS sh
+  ok   member: SHELLS zsh
+  ok   member: SHELLS dash
+  ok   member: SHELLS ksh
+  ok   the git value options list is the one driven here
+  ok   member: git value option -c
+  ok   member: git value option --git-dir
+  ok   member: git value option --work-tree
+  ok   member: git value option --namespace
+  ok   the SEP list is the one driven here
+  ok   member: SEP \  ends a word
+  ok   member: SEP $'\t' ends a word
+  ok   member: SEP $'\n' ends a word
+  ok   member: SEP \; ends a word
+  ok   member: SEP \& ends a word
+  ok   member: SEP \| ends a word
+  ok   member: SEP \( ends a word
+  ok   member: SEP \) ends a word
+  ok   the redirects list is the one driven here
+  ok   member: < before & does not end the statement
+  ok   member: > before & does not end the statement
+  ok   run: $'\tpkill x'
+  ok   run: true\;\ pkill\ x
+  ok   run: $'true\npkill x'
+  ok   run: true\ \&\ pkill\ x
+  ok   run: true\ \|\ pkill\ x
+  ok   run: true\ \|\|\ pkill\ x
+  ok   run: \(pkill\ x\)
+  ok   run: case\ a\ in\ a\)\ pkill\ x\ \;\;\ esac
+  ok   run: /usr/bin/pkill\ x
+  ok   run: A=1\ pkill\ x
+  ok   run: /usr/bin/sudo\ -E\ pkill\ x
+  ok   run: \\pkill\ x
+  ok   run: \'pkill\'\ x
+  ok   run: \"pkill\"\ x
+  ok   run: $'# c\npkill x'
+  ok   run: echo\ \"a\"\;\ pkill\ x
+  ok   run: echo\ \$\(pkill\ x\)
+  ok   run: echo\ \"\$\(pkill\ x\)\"
+  ok   run: echo\ \`pkill\ x\`
+  ok   run: echo\ \"\`pkill\ x\`\"
+  ok   run: eval\ pkill\ x
+  ok   run: bash\ \"\$\(true\)\"\ -c\ \"pkill\ x\"
+  ok   run: $'cat <<EOF\nx\nEOF\npkill x'
+  ok   run: $'cat <<<word\npkill x'
+  ok   run: $'cat <<-EOF\n\tx\n\tEOF\npkill x'
+  ok   run: $'echo $((1<<2))\npkill x'
+  ok   eval body is read: eval pkill x; eval true
+  ok   eval body is read: eval pkill x& eval true
+  ok   eval body is read: eval pkill x| eval true
+  ok   eval body is read: eval pkill x <(eval true)
+  ok   eval body is read: diff <(eval pkill x) eval
+  ok   eval body is read: echo $(eval pkill x)
+  ok   eval body is read: echo `eval pkill x`
+  ok   a pipeline is one statement
+  ok   not run: pgrep\ x\;\ kill\ 1 (null control)
+  ok   not run: pgrep\ x\ \&\&\ kill\ 1 (null control)
+  ok   not run: pgrep\ x\ \&\ kill\ 1 (null control)
+  ok   not run: pgrep\ x\ \|\|\ kill\ 1 (null control)
+  ok   not run: $'pgrep x\nkill 1' (null control)
+  ok   not run: true\ #\ x\;\ pkill\ y (null control)
+  ok   not run: echo\ \"x\;\ pkill\ y\" (null control)
+  ok   not run: echo\ \'x\;\ pkill\ y\' (null control)
+  ok   not run: echo\ \"\\\"\;\ pkill\ y\" (null control)
+  ok   not run: echo\ \\\;\ pkill\ y (null control)
+  ok   not run: grep\ -c\ pkill\ f (null control)
+  ok   not run: grep\ -c\ \'pkill\ x\'\ f (null control)
+  ok   not run: bash\ -c\ true\ pkill (null control)
+  ok   not run: --foo\ pkill\ x (null control)
+  ok   not run: eval\ \'true\;\'\;\ echo\ pkill\ x (null control)
+  ok   not run: $'cat <<-EOF\npkill x\n\tEOF' (null control)
+  ok   not run: $'cat << "EOF"\npkill x\nEOF' (null control)
+  ok   not run: $'cat <<\'EOF\'\npkill x\nEOF' (null control)
+  ok   not run: $'cat <<A <<B\nx\nA\npkill y\nB' (null control)
+  ok   not run: $'cat <<EOF\nEOF x\npkill y\nEOF' (null control)
+  ok   not run: echo\ \`echo\ a\`\ pkill\ x (null control)
+  ok   not run: echo\ \$\(true\)\ pkill\ x (null control)
+  ok   not run: echo\ \'kill (null control)
+  ok   not run: bash\ f.sh\ \'pkill\ x\' (null control)
+  ok   guard: an empty substitution is not the subcommand
+  ok   guard: only git's words are read as git's (null control)
+  ok   guard: an unset HPO_STATE_DIR says nothing
+  ok   guard: a relative -C is resolved against cwd
+  ok   guard: an option without a value is read past
+  ok   guard: a symlink into the checkout is followed
+  ok   guard: a subdirectory is the checkout
+  ok   guard: ~ is expanded
+  ok   guard: a variable in cd is expanded
+  ok   guard: a cd option is not the directory
+  ok   guard: a bare cd keeps the directory
+  ok   guard: without a cwd the process directory stands
+  ok   guard: cd out of the checkout is followed (null control)
+  ok   guard: pull in a second repository is allowed (null control)
+  ok   guard: a marker that is a symlink names the checkout
+  ok   guard: inert without the marker file (null control)
+  ok   END TO END: pkill exits 2
+  ok   END TO END: kill by PID exits 0 (null control)
+  ok   END TO END: an unparseable payload fails OPEN
+  ok   END TO END: a tool_input that is not an object fails OPEN
+
+176 passed, 0 failed
+EXIT=0
