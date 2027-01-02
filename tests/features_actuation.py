@@ -11331,4 +11331,12 @@ _cr_count = _af_try(lambda: _lc_run(_cr_begun()))
 R.check("the minutes since the start run on over a setup tried again, and begin again after an unload",
         _cr_count == [50.0, 10.0], f"{_cr_count!r}")
 
+_cr_bound = []
+with _lc_mock.patch.object(_rb_or, "time", SimpleNamespace(monotonic=lambda: 90 * 60.0)):
+    for _cr_from in (1.0, 0.0, -1.0):
+        with _lc_mock.patch.object(_rb_or, "_RECORDS", {"entry": SimpleNamespace(begun=_cr_from)}):
+            _cr_bound.append(_rb_or.plan_overdue("entry", 90))
+R.check("a plan is overdue once more than its limit has passed: not a second before 90 minutes nor at them, and a second later it is",
+        _cr_bound == [False, False, True], f"{_cr_bound!r}")
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
