@@ -1288,8 +1288,8 @@ and learning starts again from there. Another sensor in a slot resets every
 learner fitted on the old one, because evidence fitted against one sensor says
 nothing about another:
 
-* a temperature sensor, also when it is added or removed (indoor, lower floor, outdoor, supply, return, buffer,
-  hot water, wood tank, house loop, or the air around the buffer);
+* a temperature sensor or the house circuit flow sensor, also when it is added or removed (indoor, lower floor,
+  outdoor, supply, return, buffer, hot water, wood tank, house loop, or the air around the buffer);
 * the meter the heat is read from, which the house's heat loss, the radiator strength
   and the pump's efficiency rest on together: a heat energy, thermal power or flow
   meter, and without one the power meter and the COP sensor; beside a heat energy

@@ -2192,8 +2192,10 @@ comfort weight and the hot-water, COP and defrost learners are left alone. The
 **Learning Reset Heat Loss** button resets both. Replacing, adding or removing a
 temperature sensor a learner is fitted on, or replacing a meter it is fitted on,
 resets that learner, because evidence fitted against one sensor says nothing
-about another. Adding or removing a meter resets nothing by itself. A sensor
-that is moved or recalibrated keeps its name and cannot be noticed: use this service, or the
+about another. Adding or removing a power, heat or electricity meter or a COP
+sensor resets nothing by itself; the house circuit flow sensor counts as a
+temperature sensor does. A sensor that is moved or recalibrated keeps its name
+and cannot be noticed: use this service, or the
 button, after moving the indoor or lower floor sensor. One exception: a room heat source keeps its learned
 surface coefficient and decay time when the indoor sensor changes.
 **`factory_reset`** returns one entry's `scope` — `settings`, `learners` or
