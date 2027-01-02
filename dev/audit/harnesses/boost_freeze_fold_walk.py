@@ -3,7 +3,7 @@
 R11-SEAM-learners-freeze-walk's explanation of the freeze walk that
 ``dev/audit/harnesses/boost_press_tail_walk.py`` measures. On
 ``tests/boost_drift_replay.py``'s replay it logs every fold of
-``fabric_learning.fold_house_heat_loss`` (patched on the coordinator module,
+``fabric_learning.fold_house_heat_loss`` (patched on ``fabric_learning``,
 wrapping the production function, never replacing it) for ``null_no_boost``
 and the freeze arms named on argv, and prints:
 
@@ -36,10 +36,10 @@ import sys
 import boost_drift_replay as bdr
 import homeassistant.util.dt as dt_mod
 
-import heatpump_optimizer.coordinator as coord_mod
+import heatpump_optimizer.fabric_learning as fabric_mod
 
 LOG: list[tuple] = []
-_fold = coord_mod.fold_house_heat_loss
+_fold = fabric_mod.fold_house_heat_loss
 
 
 def _logged(scale, params, residual, delta_t, dt_h):
@@ -79,7 +79,7 @@ def main() -> int:
         argv.remove("--flat")
         _flat_prices()
         print("PRICES: flat")
-    coord_mod.fold_house_heat_loss = _logged
+    fabric_mod.fold_house_heat_loss = _logged
     arms = dict(a.split("=", 1) for a in (argv or ["f120=freeze:120:1", "f10=freeze:10:1"]))
     runs = {"null": replay("null", "none")}
     runs.update({n: replay(n, s) for n, s in arms.items()})

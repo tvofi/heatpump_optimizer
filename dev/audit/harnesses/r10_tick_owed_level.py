@@ -11,7 +11,7 @@ It drives a TREE's own writer and reader end to end, offline. It builds a throwa
 origin holding --refs handoff refs with no open pull request and one non-rev
 probe ref. Script `cloud_relay.sh pass` runs --passes times (an empty PR lister stub).
 Unless --no-dispose, `cloud_relay.sh dispose` runs on one ref at its sha with
-one more pass. That is followed by four event lines in the log's documented
+one more pass. That is followed by five event lines in the log's documented
 grammar (an OWED healed by a later POSTED, an unposted OWED, an unposted
 `handoff-update`, an unposted `reviewer-fire`). The tree's `Tick.relay_owed` reads the result.
 

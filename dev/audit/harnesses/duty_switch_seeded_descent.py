@@ -4,8 +4,8 @@ two points, the relaxed plan and the guess, instead of the full start set.
 Metric, one line: per day, the shipped objective, the priced hot-water
 shortfall beside it, the multi-start entries and their starts, both ways.
 
-The memo (``optimizer._descend``) removes only a repeated descent, so it ships
-the same plan. Fewer starts for the unpriced descent also cost less, but they
+A record of an earlier tree: ``optimizer._descend`` has changed its signature
+since, and no seeded descent runs on this one. Fewer starts for the unpriced descent also cost less, but they
 ship other plans: a start set of two loses basins the full one reaches. The
 harness patches ``_relaxed_plans`` in memory and never writes the tree.
 
@@ -51,7 +51,7 @@ DAYS = [(two, prices, weather)
 
 
 def seeded(opt, rescope, scope, headroom, starts, dhw_plan, arm=om._BOTH, memo=None, quieten=False):
-    """``_relaxed_plans`` with the unpriced descent of a cold solve started from two points."""
+    """An earlier ``_relaxed_plans``, the unpriced descent of a cold solve started from two points."""
     def descend(at, begin, descent):
         if not quieten:
             return om._descend(opt, at, begin, dhw_plan, descent, memo)

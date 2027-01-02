@@ -17,7 +17,7 @@ field prints ``hysteresis=unsupported`` and plans as it always did.
 sets the set-point entity step. The written target rounds down onto it
 (limit stays set-point), and counts check written target less K using
 ``ThermalState.dhw_setpoint_grid``. Without that field it prints
-``step=<S> unsupported`` and judges raw set-point (the stepped gap: 58 on a
+``step=<S> unsupported`` and judges the written target (the stepped gap: 58 on a
 5 degC step, written 55, judged against 58).
 
 RESULT lines, each a sum over the 18 solves:

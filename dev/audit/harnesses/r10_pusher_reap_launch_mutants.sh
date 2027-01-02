@@ -52,7 +52,7 @@ row AP-MINTTRAP AP tools/pr/app_push.sh 'MINT_TRAP=caller  # the EXIT trap' '# M
 # the tool's stop in Train._run (16-space indent: the self-test driver's own terminate() has 12)
 row MT-KILL MT tools/audit/seat/merge_train.py '                p.terminate()' '                p.kill()'
 
-mutate() { # <file> <anchor> <replacement> [...]: exact-once, or exit 3
+mutate() { # <file> <anchor> <replacement> [...]: exact-once, or exit 1
   python3 -I - "$@" <<'PY'
 import sys
 p, pairs = sys.argv[1], sys.argv[2:]

@@ -8,7 +8,7 @@ METRIC. Per row, that number for each arm; a row is worse when it rises by more 
 PERTURBATION. `--refusal off` plays the refused houses too: the row "two tank + tanks 3000/3000/1500 L, pins" must then come out worse.
 
 The plant is class Plant of proto/loop.py, the rows are d12_no_worse/{rows,extra}.json and proto/crossed.json, and all are read
-from the commits below with `git show` (fetch them by SHA first), so none is copied here. Not one line of ThermalModel is in the plant.
+from the commits below with `git show` (fetch them by SHA first), so none is copied here. Only the draw hours are ThermalModel's.
 
     python3 dev/audit/harnesses/r12_slow_device_cycles.py play SET OUT K/N ARMS [--hours 0.5] [--only NAME|NAME] [--refusal off] [--every N]
     python3 dev/audit/harnesses/r12_slow_device_cycles.py tally ARM FILE...

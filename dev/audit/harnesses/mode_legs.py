@@ -12,8 +12,7 @@ A plan of 15-minute steps is drawn from the seed: heating on most steps, hot
 water in blocks, and both steps whose hot-water share is a whole number of
 minutes. A pass each minute therefore meets every planned leg end exactly.
 Every 30 minutes a re-solve, at a second offset the seed draws (never on a
-step boundary), redraws the hot water of the step being served and the next
-one. Its pass runs at that second, the cycle's, and ``duty_switch.planner_fields``
+step boundary), redraws the step being served and the next one. Its pass runs at that second, the cycle's, and ``duty_switch.planner_fields``
 reads the leg the pump is in, as a solve does. Function ``pump_arbiter.apply``
 runs at every minute and every re-solve second, and the pump echoes each mode
 write.
@@ -39,6 +38,8 @@ they are the null's reference. Null control: ``--heat 0 --dhw 0`` turns
 both checks off, so its counts must equal the merge base's. Its
 ``legs_under_10_resolve`` must be above 0 (the generator reaches the case) and
 both kWh figures must read 0.
+
+Frozen evidence: production now reads a field this stub lacks (dhw_tank_setpoint), so it raises.
 """
 from __future__ import annotations
 

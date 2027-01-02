@@ -81,7 +81,7 @@ CHARGE_ENDS = range(3, 8)
 
 
 def trace(shape, learner, t0, temp0):
-    """m5_tankfall's rows ``(time, reading, heating, true_offset_k)``; standby from the learner's model.
+    """m5_tankfall's rows ``(time, reading, heating)``; standby from the learner's model.
 
     ``true_offset_k`` is how far the probe reads below the tank's true temperature: the
     dip's, on a charge that drew nothing, until the climb mixes it out.

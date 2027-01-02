@@ -13,8 +13,8 @@ the null control exactly as the nightly does, and hands the pool to the
 replacement, which writes one row per mutant and stops before any mutant
 runs:
 
-* need      -- what admission charges the mutant: its shared drivers at the
-  schedule's own `cost`;
+* need      -- its shared drivers at the schedule's own `cost`, pairs `reach_skip`
+  frees included (admission no longer charges those);
 * need_free -- the share of it on pairs `reach_skip` frees, which no run ever
   spends.
 
