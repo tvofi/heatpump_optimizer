@@ -30,7 +30,7 @@ Extra a month without the sensor, SEK, lowest and highest over the runs (`worth.
 | floor return | 5 | -83 to 2,331 | up to 0.2 K |
 | power meter, a pump that learns anyway | 2 | 336 to 524 | nothing |
 
-**How firm the order is.** Indoor is first in every run but one: where a tighter house and a less efficient pump cancel out, hot water is. Power meter and hot water tank are equal on average (8,600 and 8,200 over the seven runs with both; the meter ahead in five). The four from buffer to floor return are close and change places between homes. So the sentences, not the places, carry the difference within a group: *most* is the first three, *some* the next four. The size is mostly the steep price on a room under its floor; it ranks, it is not a bill.
+**How firm the order is.** Indoor is first in every run but one: where a tighter house and a less efficient pump cancel out, hot water is. Power meter and hot water tank are equal on average (8,600 and 8,200 over the seven runs with both; the meter ahead in five). The four from buffer to floor return are close and change places between homes. With half the error (two zones and a buffer store run again) the groups hold and the sums fall three to ten times: indoor 20,145, tank 4,934, meter 1,375, buffer 603, lower floor 279 to 439, outdoor 158 to 490, floor return -28 to -23. So the sentences, not the places, carry the difference within a group: *most* is the first three, *some* the next four. The size is mostly the steep price on a room under its floor; it ranks, it is not a bill.
 
 ## Shape
 
@@ -72,7 +72,7 @@ Extra a month without the sensor, SEK, lowest and highest over the runs (`worth.
 ## Open
 
 - **Not run:** the card; `tests/entities.py` and `features_surface.py` on the prototype (they stop at the first deleted name); `worth.py` for zone groups, wood, solar, a fan convector floor, price areas, a slow machine, and the radiator, mild and one-zone store homes with the opposite error. House meter with a peak tariff is placed by reasoning and says `estimated`.
-- The errors we gave the plan (20 %, 10 %, 30 %, 2 K) are assumed. Halving them changes the sums, and may change the places inside *some*.
+- The errors we gave the plan (20 %, 10 %, 30 %, 2 K) are assumed. Half the error was run for two of the five kinds of house; floor return is then worth nothing, and stands last of *some* for that reason.
 - Wood tank probes, zone groups' own sensors, online, fault and defrost signals are not ranked: nothing measured says where they belong. They keep their own texts.
 
 ## For the owner, each with my recommendation
