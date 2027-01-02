@@ -20198,16 +20198,19 @@ def _r13_quick_solve_pins() -> dict:
             plan, targets = opt._with_hold_schedule(now, None, None, lambda valve_targets: calls.append(valve_targets) or SimpleNamespace(objective_value=other))
         return plan.objective_value, targets, list(calls)
 
-    def judged(status="optimal", dropped=(), moved=True, source=None, asked=True):
-        meter = SimpleNamespace(dropped=dropped, searches=())
-        made = result(4, status=status, room_temp_trajectory=[21.0] * 5, power_schedule=[2.0 if moved else 1.0] * 4, sensor_trajectory=lambda _two: [21.0] * 5)
-        return opt._sure(in_hand([1.0] * 4, t0).at(t0, 4, 0.25), made, np.full(4, 19.0), meter, source, asked)
+    def judged(moved=True, source=None):
+        made = result(4, room_temp_trajectory=[21.0] * 5, power_schedule=[2.0 if moved else 1.0] * 4, sensor_trajectory=lambda _two: [21.0] * 5)
+        return opt._sure(in_hand([1.0] * 4, t0).at(t0, 4, 0.25), made, np.full(4, 19.0), source, ())
 
     def said(**how):
         """What a solve of one hour from a plan in hand says of its answer."""
         return opt.optimize(inputs=om.SolveInputs(
             state=om.ThermalState(room_temperature=20.0, slab_temperature=22.0), start_time=t0, plan=in_hand([1.0] * 4, t0, room=20.0),
             forecast=om.ForecastSeries(prices=np.array([1.0, 2.0, 1.5, 0.8]), outdoor_temps=np.zeros(4)), **how)).sure
+
+    def failed(**how):
+        with mock.patch.object(om, "_multi_start_minimize", side_effect=RuntimeError("no search")):
+            return said(quick=True, **how)
 
     booked, gate = [], solve_gate.SolveGate()
     for sure_of in (True, None):
@@ -20289,9 +20292,10 @@ def _r13_quick_solve_pins() -> dict:
         "a held schedule is solved and ships only where it ranks lower; none is tried without one, without a store or after a broken solve": (
             held(5.0, 4.0) == (4.0, "held", ["held"]) and held(5.0, 6.0) == (5.0, None, ["held"]) and held(5.0, 4.0, None) == (5.0, None, [])
             and held(5.0, 4.0, can=False) == (5.0, None, []) and held(np.inf, 4.0) == (np.inf, None, [])),
-        "a quick answer is sure only where its solve ended well, dropped nothing and had no second source to choose": (
-            [judged(), judged("failed (x)"), judged(dropped={"starts": 1}), judged(moved=False), judged(source="gas")] == [True, False, False, False, False]
-            and [judged("failed (x)", asked=False), judged(dropped={"starts": 1}, asked=False), judged(moved=False, asked=False)] == [False, False, True]),
+        "a quick answer to something asked is sure only where it moved and had no second source to choose": (
+            [judged(), judged(moved=False), judged(source="gas")] == [True, False, False]),
+        "a quick solve that failed, or whose budget dropped a part, is not sure, nothing asked or not": [
+            failed(), failed(asked=False), said(quick=True, asked=False, limits=om.SolveLimits(work_budget=1.0))] == [False, False, False],
         "a degree tile asks for the thermostat's cost alone; a card's ask and a steady one solve, from the plan in force (#5503)": (
             [priced(True, False), priced(False, False), priced(True, True)]
             == [["reference_cost"], ["whole from [1.0, 1.0, 1.0, 1.0]"], ["whole from [1.0, 1.0, 1.0, 1.0]", "reference_days"]]),
