@@ -469,7 +469,7 @@ async def submit_user(flow, creds, step="user"):
 async def submit_first_screen(flow, creds, sensors=None):
     """Credentials screens, then optional sensors (#198)."""
     result = await submit_user(flow, creds)
-    if shows(result, "user_sensors"):
+    if step_shown(result, "user_sensors"):
         result = await submit(flow, "user_sensors", sensors if sensors is not None else USER_SENSORS)
     return result
 
@@ -479,7 +479,7 @@ async def submit_reconfigure(flow, answers):
     creds = {k: answers[k] for k in answers if k in FIRST_SCREEN}
     sensors = {k: v for k, v in answers.items() if k not in FIRST_SCREEN}
     result = await submit_user(flow, creds, "reconfigure")
-    if shows(result, "user_sensors"):
+    if step_shown(result, "user_sensors"):
         result = await submit(flow, "user_sensors", sensors)
     return result
 
@@ -692,7 +692,7 @@ def check(step, kind, name, condition, detail=""):
     return R.check(name, condition, detail)
 
 
-def shows(result, step_id):
+def step_shown(result, step_id):
     """The result is a form for this step (or a menu, for menu steps)."""
     if result.get("type") == "menu":
         return result.get("step_id") == step_id
@@ -718,7 +718,7 @@ def overview_summary(flow):
 def shows_config_overview(result, flow):
     """The result is the config-flow setup overview of this flow's data."""
     return (
-        shows(result, "setup_overview")
+        step_shown(result, "setup_overview")
         and result.get("description_placeholders", {}).get("setup_summary")
         == overview_summary(flow)
     )
@@ -747,7 +747,7 @@ async def user_error_branches():
         "user",
         "error",
         "a 401 re-shows the Tibber page with invalid_tibber_token",
-        shows(result, "price_tibber")
+        step_shown(result, "price_tibber")
         and result.get("errors", {}).get(const.CONF_TIBBER_TOKEN)
         == "invalid_tibber_token",
         str(result.get("errors")),
@@ -774,7 +774,7 @@ async def user_error_branches():
         "user",
         "error",
         "a connect failure shows cannot_connect, not invalid_tibber_token",
-        shows(result, "price_tibber")
+        step_shown(result, "price_tibber")
         and result.get("errors", {}).get(const.CONF_TIBBER_TOKEN)
         == "cannot_connect",
         str(result.get("errors")),
@@ -795,7 +795,7 @@ async def user_error_branches():
         "user",
         "error",
         "an HTTP 500 is cannot_connect, not invalid_tibber_token",
-        shows(result, "price_tibber")
+        step_shown(result, "price_tibber")
         and result.get("errors", {}).get(const.CONF_TIBBER_TOKEN) == "cannot_connect",
         str(result.get("errors")),
     )
@@ -819,7 +819,7 @@ async def user_error_branches():
         "user",
         "error",
         "an errors payload on HTTP 200 is an invalid token too",
-        shows(result, "price_tibber")
+        step_shown(result, "price_tibber")
         and result.get("errors", {}).get(const.CONF_TIBBER_TOKEN)
         == "invalid_tibber_token",
         str(result.get("errors")),
@@ -857,7 +857,7 @@ async def user_error_branches():
         "user",
         "error",
         "Tibber without a token is tibber_token_required",
-        shows(missing_token, "price_tibber")
+        step_shown(missing_token, "price_tibber")
         and missing_token.get("errors", {}).get(const.CONF_TIBBER_TOKEN)
         == "tibber_token_required",
         str(missing_token.get("errors")),
@@ -877,7 +877,7 @@ async def user_error_branches():
         "user",
         "error",
         "an entity source without a price sensor is price_entity_required",
-        shows(missing_entity, "price_sensor")
+        step_shown(missing_entity, "price_sensor")
         and missing_entity.get("errors", {}).get(const.CONF_PRICE_ENTITY)
         == "price_entity_required",
         str(missing_entity.get("errors")),
@@ -1050,7 +1050,7 @@ async def walk_questionnaire():
         "temperature",
         "happy",
         "continuing setup lands on temperature",
-        shows(result, "temperature"),
+        step_shown(result, "temperature"),
         str(result.get("step_id")),
     )
 
@@ -1078,7 +1078,7 @@ async def walk_questionnaire():
         "building_describe",
         "happy",
         "the questionnaire proceeds to the heat pump extras",
-        shows(result, "building_extras"),
+        step_shown(result, "building_extras"),
         str(result.get("step_id")),
     )
     derived_present = [
@@ -1119,7 +1119,7 @@ async def walk_questionnaire():
         "building_extras",
         "happy",
         "the nameplate numbers proceed to hot water",
-        shows(result, "dhw"),
+        step_shown(result, "dhw"),
         str(result.get("step_id")),
     )
 
@@ -1133,7 +1133,7 @@ async def walk_questionnaire():
         "dhw",
         "error",
         "an unparseable window spec is invalid_dhw_windows",
-        shows(bad_spec, "dhw")
+        step_shown(bad_spec, "dhw")
         and bad_spec.get("errors", {}).get(const.CONF_DHW_WINDOWS)
         == "invalid_dhw_windows",
         str(bad_spec.get("errors")),
@@ -1147,7 +1147,7 @@ async def walk_questionnaire():
         "dhw",
         "error",
         "a window shorter than one planning step is dhw_window_too_short",
-        shows(too_short, "dhw")
+        step_shown(too_short, "dhw")
         and too_short.get("errors", {}).get(const.CONF_DHW_WINDOWS)
         == "dhw_window_too_short",
         str(too_short.get("errors")),
@@ -1163,7 +1163,7 @@ async def walk_questionnaire():
         "dhw",
         "error",
         "a minimum with no deadband below the setpoint is dhw_min_too_close",
-        shows(too_close, "dhw")
+        step_shown(too_close, "dhw")
         and too_close.get("errors", {}).get(const.CONF_DHW_MIN_TEMP)
         == "dhw_min_too_close",
         str(too_close.get("errors")),
@@ -1187,7 +1187,7 @@ async def walk_questionnaire():
         "dhw",
         "happy",
         "a valid hot-water page proceeds to weather sensitivity",
-        shows(result, "weather_sensitivity"),
+        step_shown(result, "weather_sensitivity"),
         str(result.get("step_id")),
     )
     check(
@@ -1378,7 +1378,7 @@ async def walk_expert():
         "building_extras",
         "error",
         "a modulation floor above the ceiling is min_power_above_max",
-        shows(inverted, "building_extras")
+        step_shown(inverted, "building_extras")
         and inverted.get("errors", {}).get(const.CONF_HEAT_PUMP_MIN_POWER)
         == "min_power_above_max",
         str(inverted.get("errors")),
@@ -1393,7 +1393,7 @@ async def walk_expert():
         "thermal",
         "error",
         "the thermal page refuses the same inverted power pair",
-        shows(inverted, "thermal")
+        step_shown(inverted, "thermal")
         and inverted.get("errors", {}).get(const.CONF_HEAT_PUMP_MIN_POWER)
         == "min_power_above_max",
         str(inverted.get("errors")),
@@ -1406,7 +1406,7 @@ async def walk_expert():
         "thermal",
         "happy",
         "hand-typed thermal values proceed to the optional zones page",
-        shows(result, "zones"),
+        step_shown(result, "zones"),
         str(result.get("step_id")),
     )
 
@@ -1415,7 +1415,7 @@ async def walk_expert():
         "zones",
         "happy",
         "zone answers proceed to hot water",
-        shows(result, "dhw"),
+        step_shown(result, "dhw"),
         str(result.get("step_id")),
     )
     check(
@@ -1431,7 +1431,7 @@ async def walk_expert():
         "dhw",
         "happy",
         "hot water without a legionella cycle proceeds too",
-        shows(result, "weather_sensitivity"),
+        step_shown(result, "weather_sensitivity"),
         str(result.get("step_id")),
     )
     result = await submit(flow, "weather_sensitivity", WEATHER_ANSWERS)
@@ -1516,7 +1516,7 @@ async def temperature_error_branches():
             "temperature",
             "error",
             f"comfort band: {name} re-shows the page with exactly that error",
-            shows(result, "temperature") and result.get("errors") == expected,
+            step_shown(result, "temperature") and result.get("errors") == expected,
             f"got {result.get('errors')}, want {expected}",
         )
         check(
@@ -1667,7 +1667,7 @@ async def reauth_round_trip():
         "reauth_confirm",
         "error",
         "the refused old token is invalid_tibber_token, not a network error",
-        shows(refused, "reauth_confirm")
+        step_shown(refused, "reauth_confirm")
         and refused.get("errors", {}).get(const.CONF_TIBBER_TOKEN)
         == "invalid_tibber_token",
         str(refused.get("errors")),
@@ -1679,7 +1679,7 @@ async def reauth_round_trip():
         "reauth_confirm",
         "error",
         "an unreachable Tibber is cannot_connect on the confirm form too",
-        shows(unreachable, "reauth_confirm")
+        step_shown(unreachable, "reauth_confirm")
         and unreachable.get("errors", {}).get(const.CONF_TIBBER_TOKEN)
         == "cannot_connect",
         str(unreachable.get("errors")),
@@ -1824,7 +1824,7 @@ async def price_entity_is_read_before_it_is_saved():
             "price_sensor",
             "error",
             f"an unreadable price entity ({entity_id}) is {key}",
-            shows(result, "price_sensor")
+            step_shown(result, "price_sensor")
             and result.get("errors", {}).get(const.CONF_PRICE_ENTITY) == key,
             f"type={result.get('type')} step={result.get('step_id')} errors={result.get('errors')}",
         )
@@ -1835,7 +1835,7 @@ async def price_entity_is_read_before_it_is_saved():
         "price_sensor",
         "happy",
         "a readable price entity moves on to user_sensors",
-        shows(result, "user_sensors") and not result.get("errors"),
+        step_shown(result, "user_sensors") and not result.get("errors"),
         f"type={result.get('type')} step={result.get('step_id')} errors={result.get('errors')}",
     )
 
@@ -1852,7 +1852,7 @@ async def price_entity_is_read_before_it_is_saved():
             "opt_entities",
             "error",
             f"switching to an unreadable price entity ({entity_id}) is {key} and saves nothing",
-            shows(result, "entities")
+            step_shown(result, "entities")
             and (result.get("errors") or {}).get(const.CONF_PRICE_ENTITY) == key
             and entry.options == tibber,
             f"type={result.get('type')} errors={result.get('errors')} stored={entry.options}",
@@ -1887,7 +1887,7 @@ async def price_entity_is_read_before_it_is_saved():
         "opt_entities",
         "error",
         "switching the source to a price entity stored under Tibber reads it",
-        shows(result, "entities")
+        step_shown(result, "entities")
         and (result.get("errors") or {}).get(const.CONF_PRICE_ENTITY) == "price_entity_empty"
         and entry.options == leftover,
         f"type={result.get('type')} errors={result.get('errors')} stored={entry.options}",
@@ -1944,7 +1944,7 @@ async def options_room_list():
         "opt_rooms",
         "happy",
         "the room page renders its one list field, a selector taking several entities",
-        shows(shown, "rooms") and key in {str(k) for k in shown["data_schema"].schema}
+        step_shown(shown, "rooms") and key in {str(k) for k in shown["data_schema"].schema}
         and next(v for k, v in shown["data_schema"].schema.items() if str(k) == key).config.get("multiple") is True,
         f"{shown.get('step_id')!r}",
     )
@@ -1985,7 +1985,7 @@ async def options_room_list():
         "opt_rooms",
         "error",
         "a list longer than 32 rooms is refused; null control, 32 saves",
-        shows(refused, "rooms") and refused.get("errors", {}).get(key) == "too_many_rooms"
+        step_shown(refused, "rooms") and refused.get("errors", {}).get(key) == "too_many_rooms"
         and key not in entry4.options
         and shows_menu(await submit(flow4, "rooms", {key: too_many[:32]}), "menu_comfort_hot_water")
         and entry4.options.get(key) == too_many[:32],
@@ -2021,7 +2021,7 @@ async def options_fault_text_list():
         "happy",
         "the telemetry page renders the fault-text field, a selector taking several sensor, text or "
         "input_text entities, beside the fault alarm",
-        shows(shown, "entities_pump") and widget is not None and widget.config.get("multiple") is True
+        step_shown(shown, "entities_pump") and widget is not None and widget.config.get("multiple") is True
         and widget.config["filter"][0]["domain"] == ["sensor", "text", "input_text"]
         and [str(k) for k in shown["data_schema"].schema].index(key)
         == [str(k) for k in shown["data_schema"].schema].index(const.CONF_HEAT_PUMP_FAULT_ENTITY) + 1,
@@ -2033,7 +2033,7 @@ async def options_fault_text_list():
         "opt_fault_text",
         "error",
         "five fault-text entities are refused with their own error; null control, four save",
-        shows(refused, "entities_pump")
+        step_shown(refused, "entities_pump")
         and refused.get("errors", {}).get(key) == "too_many_fault_text_entities"
         and key not in entry.options
         and shows_menu(await submit(flow, "entities_pump", {key: members[:4]}), "menu_sensors")
@@ -2064,7 +2064,7 @@ async def options_pv_forecast_list():
         "opt_pv_forecast",
         "happy",
         "the solar_pv page renders the pv_forecast_entities multi-sensor selector",
-        shows(shown, "solar_pv") and widget is not None and widget.config.get("multiple") is True,
+        step_shown(shown, "solar_pv") and widget is not None and widget.config.get("multiple") is True,
         f"step={shown.get('step_id')!r} widget={widget!r}",
     )
     nine = [f"sensor.pv_day_{i}" for i in range(9)]
@@ -2073,7 +2073,7 @@ async def options_pv_forecast_list():
         "opt_pv_forecast",
         "error",
         "more than 8 forecast entities are refused with too_many_pv_forecast_entities",
-        shows(refused_many, "solar_pv")
+        step_shown(refused_many, "solar_pv")
         and refused_many.get("errors", {}).get(key) == "too_many_pv_forecast_entities",
         f"errors={refused_many.get('errors')!r}",
     )
@@ -2083,7 +2083,7 @@ async def options_pv_forecast_list():
         "opt_pv_forecast",
         "error",
         "a live state-only entity with no accepted forecast attribute is refused with pv_forecast_unreadable",
-        shows(refused_state, "solar_pv")
+        step_shown(refused_state, "solar_pv")
         and refused_state.get("errors", {}).get(key) == "pv_forecast_unreadable",
         f"errors={refused_state.get('errors')!r}",
     )
@@ -2096,7 +2096,7 @@ async def options_pv_forecast_list():
         "opt_pv_forecast",
         "error",
         "a canonical forecast entity with no unit is refused with pv_forecast_no_unit",
-        shows(refused_unit, "solar_pv")
+        step_shown(refused_unit, "solar_pv")
         and refused_unit.get("errors", {}).get(key) == "pv_forecast_no_unit",
         f"errors={refused_unit.get('errors')!r}",
     )
@@ -2140,7 +2140,7 @@ async def options_pv_forecast_list():
         "opt_pv_forecast",
         "error",
         "a forecast entity with an unknown unit is refused with pv_forecast_no_unit, 8 valid/missing entities return {}, and save_errors without hass returns {}",
-        shows(refused_degc, "solar_pv")
+        step_shown(refused_degc, "solar_pv")
         and refused_degc.get("errors", {}).get(key) == "pv_forecast_no_unit"
         and no_hass_errs == {}
         and valid_errs == {},
@@ -2289,7 +2289,7 @@ async def options_walk():
         "opt_setup_overview",
         "happy",
         "the setup overview renders the configured system as text",
-        shows(form, "setup_overview")
+        step_shown(form, "setup_overview")
         and bool(form.get("description_placeholders", {}).get("setup_summary")),
         str(form.get("description_placeholders", {}))[:120],
     )
@@ -2822,7 +2822,7 @@ async def options_advanced_pages():
         "opt_building",
         "error",
         "'flow' without the two-zone model is refused, not saved (#398)",
-        shows(result, "building")
+        step_shown(result, "building")
         and result.get("errors", {}).get(
             const.CONF_MIXING_VALVE_WRITE_TARGET_KIND
         )
@@ -2884,7 +2884,7 @@ async def options_advanced_pages():
         "opt_building",
         "error",
         "'flow' with two_zone_mode=off is refused even with zone keys present (D12-01)",
-        shows(result, "building")
+        step_shown(result, "building")
         and result.get("errors", {}).get(
             const.CONF_MIXING_VALVE_WRITE_TARGET_KIND
         )
@@ -2984,7 +2984,7 @@ async def options_advanced_pages():
         "opt_building",
         "error",
         "the flow-curve lift with a throttling valve is refused, not saved (#1067)",
-        shows(result, "building")
+        step_shown(result, "building")
         and result.get("errors", {}).get(const.CONF_FLOW_CURVE_COP_ENABLED)
         == "flow_curve_needs_direct_plant"
         and not entry.options,
@@ -3010,7 +3010,7 @@ async def options_advanced_pages():
         "opt_building",
         "error",
         "a combi store whose buffer max is below the hot-water set-point is refused",
-        shows(result, "building")
+        step_shown(result, "building")
         and result.get("errors", {}).get(const.CONF_BUFFER_MAX_TEMP) == "combi_store_max_below_dhw"
         and const.CONF_COMBI_STORE not in entry.options,
         f"errors={result.get('errors')} options={sorted(entry.options)}",
@@ -3229,7 +3229,7 @@ async def options_advanced_pages():
         "opt_building",
         "error",
         "hybrid source with wood furnace enabled is refused without saving",
-        shows(result, "building")
+        step_shown(result, "building")
         and (result.get("errors") or {}).get(const.CONF_HYBRID_SOURCE_ENABLED)
         == "hybrid_with_wood"
         and const.CONF_HYBRID_SOURCE_ENABLED not in entry.options,
@@ -3270,7 +3270,7 @@ async def options_advanced_pages():
         "opt_building",
         "error",
         "hybrid source with inferred wood (stored top probe, toggle unset) is refused",
-        shows(result, "building")
+        step_shown(result, "building")
         and (result.get("errors") or {}).get(const.CONF_HYBRID_SOURCE_ENABLED)
         == "hybrid_with_wood"
         and const.CONF_HYBRID_SOURCE_ENABLED not in entry.options,
@@ -3301,7 +3301,7 @@ async def options_advanced_pages():
         "opt_building",
         "error",
         "hybrid source without mixing valve is refused as hybrid_needs_valve",
-        shows(result, "building")
+        step_shown(result, "building")
         and (result.get("errors") or {}).get(const.CONF_HYBRID_SOURCE_ENABLED)
         == "hybrid_needs_valve"
         and const.CONF_HYBRID_SOURCE_ENABLED not in entry.options,
@@ -3384,7 +3384,7 @@ async def options_advanced_pages():
         "opt_thermal_model_zones",
         "error",
         "a part-load derate past its band's limit refuses the zones page's save",
-        shows(result, "thermal_model_zones")
+        step_shown(result, "thermal_model_zones")
         and result.get("errors") == {const.CONF_HEAT_PUMP_COP_PARTLOAD_DERATE: "partload_derate_above_limit"}
         and not entry.options,
         f"errors={result.get('errors')} options={dict(entry.options)}",
@@ -4165,7 +4165,7 @@ async def options_comfort_holiday_setback():
         "opt_comfort",
         "error",
         "a weekend night below the night limit is refused as such, on the weekend night",
-        shows(result, "comfort")
+        step_shown(result, "comfort")
         and (result.get("errors") or {}).get(const.CONF_COMFORT_TEMP_NIGHT_WEEKEND) == "night_below_limit",
         str(result.get("errors")),
     )
@@ -4205,7 +4205,7 @@ async def options_comfort_holiday_setback():
             "opt_comfort",
             "error",
             f"a holiday {label} is refused, and its section renders expanded with the code on it",
-            shows(result, "comfort") and errors.get(field) == code and errors.get("holiday") == code
+            step_shown(result, "comfort") and errors.get(field) == code and errors.get("holiday") == code
             and sections.get("holiday") is False
             and all(collapsed is True for name, collapsed in sections.items() if name not in {"holiday", "band"}),
             f"{errors} {sections}",
@@ -4246,7 +4246,7 @@ async def options_error_branches():
         "opt_comfort",
         "error",
         "an inverted comfort band re-shows the page with min_above_target",
-        shows(result, "comfort")
+        step_shown(result, "comfort")
         and result.get("errors") == {const.CONF_MIN_TEMP: "min_above_target", "band": "min_above_target"},
         str(result.get("errors")),
     )
@@ -4268,7 +4268,7 @@ async def options_error_branches():
         "opt_hot_water",
         "error",
         "an unparseable window spec is invalid_dhw_windows on this page too",
-        shows(result, "hot_water")
+        step_shown(result, "hot_water")
         and result.get("errors", {}).get(const.CONF_DHW_WINDOWS) == "invalid_dhw_windows",
         str(result.get("errors")),
     )
@@ -4283,7 +4283,7 @@ async def options_error_branches():
         "opt_hot_water",
         "error",
         "a minimum with no deadband below the setpoint is dhw_min_too_close here too",
-        shows(result, "hot_water")
+        step_shown(result, "hot_water")
         and result.get("errors", {}).get(const.CONF_DHW_MIN_TEMP) == "dhw_min_too_close"
         and not entry.options,
         str(result.get("errors")),
@@ -4301,7 +4301,7 @@ async def options_error_branches():
         "opt_thermal_model",
         "error",
         "an inverted power pair is min_power_above_max on the thermal page",
-        shows(result, "thermal_model")
+        step_shown(result, "thermal_model")
         and result.get("errors") == {const.CONF_HEAT_PUMP_MIN_POWER: "min_power_above_max"},
         str(result.get("errors")),
     )
@@ -4312,7 +4312,7 @@ async def options_error_branches():
         "opt_thermal_model",
         "error",
         "a submitted floor above the STORED ceiling is caught too",
-        shows(result, "thermal_model")
+        step_shown(result, "thermal_model")
         and result.get("errors") == {const.CONF_HEAT_PUMP_MIN_POWER: "min_power_above_max"}
         and not entry.options,
         str(result.get("errors")),
@@ -4353,7 +4353,7 @@ async def options_error_branches():
             "opt_grid",
             "error",
             name,
-            shows(result, "grid")
+            step_shown(result, "grid")
             and result.get("errors") == {field: expected}
             and not entry.options,
             f"got {result.get('errors')}, want {{{field!r}: {expected!r}}}",
@@ -4366,7 +4366,7 @@ async def options_error_branches():
             "opt_grid_fees",
             "error",
             name,
-            shows(result, "grid_fees")
+            step_shown(result, "grid_fees")
             and result.get("errors") == {field: expected}
             and not entry.options,
             f"got {result.get('errors')}, want {{{field!r}: {expected!r}}}",
@@ -4564,7 +4564,7 @@ async def residual_statement_branches():
         "opt_entities_metering",
         "happy",
         "a hass without a state machine renders the page and suggests nothing",
-        shows(form, "entities_metering")
+        step_shown(form, "entities_metering")
         and suggested_value(form, const.CONF_HOUSE_POWER_ENTITY) is None,
         f"{form.get('type')}/{form.get('step_id')} "
         f"suggested={suggested_value(form, const.CONF_HOUSE_POWER_ENTITY)!r}",
@@ -4577,7 +4577,7 @@ async def residual_statement_branches():
         "opt_entities_metering",
         "happy",
         "an entity id holding no state is skipped, suggesting nothing",
-        shows(form, "entities_metering")
+        step_shown(form, "entities_metering")
         and suggested_value(form, const.CONF_HOUSE_POWER_ENTITY) is None,
         f"suggested={suggested_value(form, const.CONF_HOUSE_POWER_ENTITY)!r}",
     )
@@ -4735,7 +4735,7 @@ async def residual_statement_branches():
         "opt_entities",
         "error",
         "an entity price source with no price sensor is price_entity_required",
-        shows(result, "entities")
+        step_shown(result, "entities")
         and result.get("errors", {}).get(const.CONF_PRICE_ENTITY)
         == "price_entity_required"
         and not entityless_entry.options,
@@ -4783,7 +4783,7 @@ async def residual_statement_branches():
         "opt_hot_water",
         "error",
         "an unparseable HOLIDAY window spec is invalid_dhw_windows on its own field",
-        shows(result, "hot_water")
+        step_shown(result, "hot_water")
         and result.get("errors", {}).get(const.CONF_HOLIDAY_DHW_WINDOWS)
         == "invalid_dhw_windows"
         and not entry.options,
@@ -4879,7 +4879,7 @@ async def residual_statement_branches():
             "opt_hot_water",
             "error",
             f"a day field refusing {spec!r} puts {want} on that field alone",
-            shows(result, "hot_water")
+            step_shown(result, "hot_water")
             and result.get("errors", {}).get(key) == want
             and not any(
                 k in entry.options for k in const.CONF_DHW_WINDOWS_DAY
@@ -4956,7 +4956,7 @@ async def residual_statement_branches():
             "opt_grid_connection",
             "error",
             f"a silent-mode window {spec!r} is {want} on its own field (#1067)",
-            shows(result, "grid_connection")
+            step_shown(result, "grid_connection")
             and result.get("errors", {}).get(const.CONF_SILENT_MODE_WINDOWS) == want
             and not entry.options,
             f"errors={result.get('errors')}",
@@ -5018,7 +5018,7 @@ async def residual_statement_branches():
             f"a silent schedule at fraction {fraction} over a 3.0 kW floor on a {modulation} compressor is "
             f"{'refused on the fraction' if refused else 'saved'} (R11-D12-clamped-floor)",
             (errors == {const.CONF_SILENT_MODE_FRACTION: "silent_mode_under_floor"}
-             and const.CONF_SILENT_MODE_FRACTION not in entry.options and shows(result, "grid_connection"))
+             and const.CONF_SILENT_MODE_FRACTION not in entry.options and step_shown(result, "grid_connection"))
             if refused else (not errors and entry.options.get(const.CONF_SILENT_MODE_FRACTION) == fraction),
             f"errors={errors} stored={entry.options.get(const.CONF_SILENT_MODE_FRACTION)!r}",
         )
@@ -5104,7 +5104,7 @@ async def residual_statement_branches():
         "opt_hot_water_tank",
         "error",
         "disinfection control with no switch is refused, not saved (#1067)",
-        shows(result, "hot_water_tank")
+        step_shown(result, "hot_water_tank")
         and result.get("errors", {}).get(const.CONF_DHW_DISINFECTION_MODE)
         == "disinfection_control_needs_entity"
         and not entry.options,
@@ -5149,7 +5149,7 @@ async def residual_statement_branches():
         "opt_hot_water_tank",
         "error",
         "clearing the switch under a stored control mode is refused (#1067)",
-        shows(result, "hot_water_tank")
+        step_shown(result, "hot_water_tank")
         and result.get("errors", {}).get(const.CONF_DHW_DISINFECTION_MODE)
         == "disinfection_control_needs_entity"
         and entry.options.get(const.CONF_DHW_DISINFECTION_SWITCH_ENTITY)
@@ -5197,7 +5197,7 @@ async def residual_statement_branches():
         "opt_entities_metering",
         "error",
         "control without a frequency number entity is refused on the mode field (#1067)",
-        shows(result, "entities_metering")
+        step_shown(result, "entities_metering")
         and result.get("errors", {}).get(const.CONF_FREQ_CONTROL_MODE)
         == "freq_control_needs_number"
         and not entry.options,
@@ -5224,7 +5224,7 @@ async def residual_statement_branches():
             "opt_entities_metering",
             "error",
             f"compressor Hz range {answers} over {stored} is refused on the min field (#4417)",
-            shows(result, "entities_metering")
+            step_shown(result, "entities_metering")
             and result.get("errors", {}).get(const.CONF_COMPRESSOR_FREQ_MIN_HZ)
             == "freq_min_not_below_max"
             and dict(entry.options) == stored,
@@ -5252,7 +5252,7 @@ async def residual_statement_branches():
         "error",
         "a flow sensor without both heat-pump water probes is refused and saves nothing; "
         "with both stored it saves (null control)",
-        shows(refused, "entities_metering")
+        step_shown(refused, "entities_metering")
         and (refused.get("errors") or {}).get("base") == "flow_meter_needs_probes"
         and const.CONF_FLOW_METER_ENTITY not in refused_options
         and saved.get("type") == "create_entry"
@@ -5276,7 +5276,7 @@ async def residual_statement_branches():
         "error",
         "a COP sensor without a power meter or a heat counter is refused and saves nothing; "
         "saved beside a power meter it saves (null control)",
-        shows(refused, "entities_metering")
+        step_shown(refused, "entities_metering")
         and (refused.get("errors") or {}).get("base") == "cop_entity_needs_power"
         and const.CONF_COP_ENTITY not in refused_options
         and saved.get("type") == "create_entry"
@@ -6465,7 +6465,7 @@ async def reconfigure_flow():
         "reconfigure",
         "happy",
         "reconfigure reopens the first screen, prefilled with this entry's answers",
-        shows(result, "user")
+        step_shown(result, "user")
         and suggested.get(config_flow.CONF_NAME) == "Annex pump"
         and rc_suggested(token_form) == {const.CONF_TIBBER_TOKEN: "stale-token"}
         and sensors_suggested.get(const.CONF_INDOOR_TEMP_ENTITY) == "sensor.annex_indoor",
@@ -6481,7 +6481,7 @@ async def reconfigure_flow():
         "reconfigure",
         "error",
         "a refused token mid-reconfigure shows invalid_tibber_token, changing nothing",
-        shows(result, "price_tibber")
+        step_shown(result, "price_tibber")
         and result.get("errors", {}).get(const.CONF_TIBBER_TOKEN) == "invalid_tibber_token"
         and entry.data == dict(RC_ENTRY_DATA)
         and not hass.config_entries.updated,
@@ -6498,7 +6498,7 @@ async def reconfigure_flow():
         "reconfigure",
         "error",
         "an unreachable Tibber is cannot_connect mid-reconfigure too",
-        shows(result, "price_tibber")
+        step_shown(result, "price_tibber")
         and result.get("errors", {}).get(const.CONF_TIBBER_TOKEN) == "cannot_connect"
         and not hass.config_entries.updated,
         str(result.get("errors")),
@@ -7550,7 +7550,7 @@ async def ordered_pairs_refuse_inversion():
                 posted = shown["data_schema"](_post_with(
                     shown["data_schema"], {"zone_label": "Zone", low: top, high: bottom}))
                 result = await getattr(flow, f"async_step_{step}")(posted)
-                if not (shows(result, step) and result.get("errors")):
+                if not (step_shown(result, step) and result.get("errors")):
                     accepted.append(f"{tag}/{step} {low}={top} {high}={bottom}")
                 elif (tag, step) == ("config", "zone_group"):
                     # The wizard goes on from the zone list to hot water and the end.
@@ -7992,7 +7992,7 @@ async def options_modbus_prefill():
     check(
         f"opt_{step}", "happy",
         "the first form asks for a device or a prefix, the prefix defaulted to hp",
-        shows(shown, step)
+        step_shown(shown, step)
         and rendered_keys(shown) == {
             config_flow._PREFILL_DEVICE, prefix_key, const.CONF_PREFILL_OFFER,
         }
@@ -8005,7 +8005,7 @@ async def options_modbus_prefill():
     check(
         f"opt_{step}", "error",
         "no Modbus entities, no suggestions: refused on the first form, nothing written (D4-s2-02)",
-        shows(preview, step) and rendered_keys(preview) == rendered_keys(shown)
+        step_shown(preview, step) and rendered_keys(preview) == rendered_keys(shown)
         and preview.get("errors") == {"base": "prefill_nothing_suggested"}
         and preview.get("description_placeholders", {}).get("found") == "0"
         and entry.options == {},
@@ -8076,7 +8076,7 @@ async def options_modbus_prefill():
     reopened = await flow.async_step_modbus_prefill(None)
     check(
         f"opt_{step}", "happy", "reopening the page starts again at the first form",
-        shows(reopened, step)
+        step_shown(reopened, step)
         and rendered_keys(reopened) == {
             config_flow._PREFILL_DEVICE, prefix_key, const.CONF_PREFILL_OFFER,
         },
@@ -8173,7 +8173,7 @@ async def options_modbus_prefill():
     check(
         f"opt_{step}", "error",
         "a minimum too close to the setpoint and a too-short window re-show the preview, unsaved",
-        shows(refused, step)
+        step_shown(refused, step)
         and refused.get("errors") == {
             "base": "dhw_min_too_close",
             const.CONF_SILENT_MODE_WINDOWS: "silent_mode_window_too_short",
@@ -8187,7 +8187,7 @@ async def options_modbus_prefill():
     unreadable = await submit(flow, step, {const.CONF_DHW_WINDOWS: "not a window"})
     check(
         f"opt_{step}", "error", "an unreadable hot water window is refused on its own field",
-        shows(unreadable, step)
+        step_shown(unreadable, step)
         and unreadable.get("errors") == {const.CONF_DHW_WINDOWS: "invalid_dhw_windows"}
         and entry.options == {},
         f"errors={unreadable.get('errors')}",
@@ -8198,7 +8198,7 @@ async def options_modbus_prefill():
     power = await submit(flow_low, step, {const.CONF_HEAT_PUMP_MAX_POWER: 1.0})
     check(
         f"opt_{step}", "error", "a maximum power below the stored minimum is refused",
-        shows(power, step) and power.get("errors") == {"base": "min_power_above_max"}
+        step_shown(power, step) and power.get("errors") == {"base": "min_power_above_max"}
         and entry_low.options == {const.CONF_HEAT_PUMP_MIN_POWER: 2.0},
         f"errors={power.get('errors')} options={entry_low.options}",
     )
@@ -8247,7 +8247,7 @@ async def options_modbus_prefill():
     check(
         f"opt_{step}", "error",
         "the pre-fill save refuses the flow target on a single-zone install (D12-01)",
-        shows(refused, step)
+        step_shown(refused, step)
         and refused.get("errors", {}).get(const.CONF_MIXING_VALVE_WRITE_TARGET_KIND)
         == "flow_target_needs_two_zone"
         and const.CONF_MIXING_VALVE_WRITE_TARGET_KIND not in entry.options,
@@ -8334,7 +8334,7 @@ async def options_device_prefill():
     shown = await flow.async_step_modbus_prefill(None)
     check(
         f"opt_{step}", "happy", "the first form offers a device pick beside the prefix row",
-        shows(shown, step)
+        step_shown(shown, step)
         and rendered_keys(shown) == {
             device_field, const.CONF_MODBUS_PREFILL_PREFIX, const.CONF_PREFILL_OFFER,
         },
@@ -8370,7 +8370,7 @@ async def options_device_prefill():
     check(
         f"opt_{step}", "happy",
         "a picked device offers its set-point in degrees and its four empty sensor slots",
-        shows(preview, step) and offered == {
+        step_shown(preview, step) and offered == {
             const.CONF_DHW_SETPOINT: 50.0,
             const.CONF_DHW_TEMP_ENTITY: f"sensor.{slug}_dhw_tank_temperature",
             const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: f"sensor.{slug}_outlet_water_temperature_t1",
@@ -8424,7 +8424,7 @@ async def options_device_prefill():
         f"opt_{step}", "happy",
         "a device from an integration with no table is read by name, and the page "
         "lists every role that came from a name and names no source",
-        shows(named, step)
+        step_shown(named, step)
         and notes.get("matched_sources") == "–"
         and notes.get("name_matched")
         == "; ".join((
@@ -8493,7 +8493,7 @@ async def options_device_prefill():
     nothing = await submit(flow, step, {device_field: "dev_plug"})
     check(
         f"opt_{step}", "error", "a device with no entity the table names is refused the same way",
-        shows(nothing, step)
+        step_shown(nothing, step)
         and nothing.get("errors") == {"base": "prefill_device_unreadable"}
         and (nothing.get("description_placeholders") or {}).get("name_matched") == "–"
         and entry.options == {},
@@ -8580,14 +8580,14 @@ async def config_flow_quick_setup():
     check(
         "quick_setup", "happy",
         "the quick path opens on the entity pre-fill, so a found sensor can answer",
-        shows(opened, "device_prefill"),
+        step_shown(opened, "device_prefill"),
         f"{opened.get('type')}/{opened.get('step_id')}",
     )
     form = await submit(flow, "device_prefill", {})
     check(
         "quick_setup", "happy",
         "the quick path asks the five house questions plus the building questionnaire",
-        shows(form, "quick_setup")
+        step_shown(form, "quick_setup")
         and rendered_keys(form)
         == {
             quick_setup.FIELD_TWO_ZONE,
@@ -8729,7 +8729,7 @@ async def options_quick_setup():
     check(
         "opt_quick_setup", "happy",
         "the page asks exactly the questions the initial flow's quick setup asks",
-        shows(form, "quick_setup")
+        step_shown(form, "quick_setup")
         and rendered_keys(form) == rendered_keys(initial_form)
         and after_save_offered,
         f"keys={sorted(rendered_keys(form))} after_save={after_save_offered}",
@@ -8872,7 +8872,7 @@ async def options_quick_setup():
         "(nightly-ha a5's untouched walk)",
         bare.get("type") == "create_entry"
         and plain_entry.options == {}
-        and shows(plain_form, "quick_setup"),
+        and step_shown(plain_form, "quick_setup"),
         f"{bare.get('type')} options={plain_entry.options}",
     )
 
@@ -8949,7 +8949,7 @@ async def options_quick_setup():
     check(
         "opt_quick_setup", "happy",
         "the Configure quick path ends at the menu, with no device pre-fill page",
-        not shows(saved, "device_prefill") and not shows(saved, "modbus_prefill"),
+        not step_shown(saved, "device_prefill") and not step_shown(saved, "modbus_prefill"),
         f"{saved.get('type')}/{saved.get('step_id')}",
     )
 
@@ -8980,7 +8980,7 @@ async def config_flow_device_prefill_offer():
     check(
         "device_prefill", "happy",
         "null control: with the switch off the device pre-fill is never offered",
-        offers_finish_setup(result) and not shows(result, "device_prefill"),
+        offers_finish_setup(result) and not step_shown(result, "device_prefill"),
         f"{result.get('type')}/{result.get('step_id')}",
     )
     # …and the switch's own default is what makes that the shipped behaviour.
@@ -8999,7 +8999,7 @@ async def config_flow_device_prefill_offer():
     check(
         "device_prefill", "happy",
         "with the switch on the wizard offers the pre-fill, asking which device to read",
-        shows(offered, "device_prefill")
+        step_shown(offered, "device_prefill")
         and rendered_keys(offered) == {config_flow._PREFILL_DEVICE}
         and (offered.get("description_placeholders") or {}).get("name_matched") == "–"
         and (offered.get("description_placeholders") or {}).get("matched_sources") == "–",
@@ -9029,7 +9029,7 @@ async def config_flow_device_prefill_offer():
     check(
         "device_prefill", "happy",
         "the offered device's entities are suggested, with the disclaimer naming the source",
-        shows(preview, "device_prefill")
+        step_shown(preview, "device_prefill")
         and shown == suggestions
         and notes.get("matched_sources") == "tuya_heat_pump"
         and notes.get("name_matched") == "–"
@@ -9122,7 +9122,7 @@ async def config_flow_device_prefill_offer():
         "device_prefill", "error",
         "a set-point too close to the minimum in force is refused, and nothing is written",
         suggested_value(tight, const.CONF_DHW_SETPOINT) == 46.0
-        and shows(refused_pair, "device_prefill")
+        and step_shown(refused_pair, "device_prefill")
         and refused_pair.get("errors") == {"base": "dhw_min_too_close"}
         and flow._data == {**FIRST_SCREEN, **USER_SENSORS},
         f"errors={refused_pair.get('errors')} data={sorted(flow._data)}",
@@ -9139,7 +9139,7 @@ async def config_flow_device_prefill_offer():
     check(
         "device_prefill", "error",
         "a device that fills too few roles is refused rather than opened empty",
-        shows(refused, "device_prefill")
+        step_shown(refused, "device_prefill")
         and refused.get("errors") == {"base": "prefill_device_unreadable"}
         and (refused.get("description_placeholders") or {}).get("name_matched") == "–"
         and flow._data == {**FIRST_SCREEN, **USER_SENSORS},
@@ -9156,7 +9156,7 @@ async def config_flow_device_prefill_offer():
     check(
         "device_prefill", "happy",
         "an install with no qualifying device is offered nothing, switch or no switch",
-        offers_finish_setup(silent) and not shows(silent, "device_prefill"),
+        offers_finish_setup(silent) and not step_shown(silent, "device_prefill"),
         f"{silent.get('type')}/{silent.get('step_id')}",
     )
 
@@ -9221,7 +9221,7 @@ async def prefill_source_without_a_suggestion():
         refused = await submit(flow, step, answers)
         check(
             f"opt_{step}", "error", f"{name}: refused on the first form, the switch kept as posted",
-            shows(refused, step) and refused.get("errors") == {"base": error}
+            step_shown(refused, step) and refused.get("errors") == {"base": error}
             and device in rendered_keys(refused)
             and schema_default(refused, _POST1_SWITCH) is answers.get(_POST1_SWITCH, False)
             and entry.options == options,
@@ -9621,7 +9621,7 @@ async def device_prefill_preview_texts():
         "device_prefill", "happy",
         "a name-matched role is named by its friendly name, the state's "
         "friendly_name winning over the registry's original name",
-        shows(preview, "device_prefill")
+        step_shown(preview, "device_prefill")
         and notes.get("matched_sources") == "–"
         and f"dhw_temp_entity -> Varmvatten lagret (sensor.{slug}_dhw_tank_temperature)"
         in (notes.get("name_matched") or ""),
@@ -9667,7 +9667,7 @@ async def device_prefill_preview_texts():
     check(
         "device_prefill", "happy",
         "null control: with no friendly names anywhere the page degrades to the bare entity id",
-        shows(preview, "device_prefill")
+        step_shown(preview, "device_prefill")
         and len(named_pairs) >= 2
         and all(" -> " in p and "(" not in p for p in named_pairs)
         and any(p.endswith("sensor.plain_outdoor_temperature") for p in named_pairs),
@@ -9906,7 +9906,7 @@ async def r9_f5_text_and_menu_findings():
     )
     form = await flow.async_step_quick_setup(None)
     result = await submit(flow, "quick_setup", _form_defaults(form))
-    if shows(result, "device_prefill"):
+    if step_shown(result, "device_prefill"):
         result = await submit(flow, "device_prefill", {config_flow._PREFILL_DEVICE: None})
     check(
         "finish_setup", "happy",
@@ -10167,7 +10167,7 @@ async def options_rejected_page_rerenders_the_clear():
             f"opt_{step}",
             "error",
             f"a rejected {step} submit re-renders each cleared stored entity empty",
-            shows(result, step) and bool(result.get("errors")) and not stale,
+            step_shown(result, step) and bool(result.get("errors")) and not stale,
             f"errors={result.get('errors')} rows={len(stored)} still_stored={stale}",
         )
         use_good_token()
@@ -10218,7 +10218,7 @@ async def options_rejected_page_rerenders_the_clear():
             f"opt_{step}",
             "error",
             f"a rejected {step} form keeps its description placeholders",
-            shows(result, step)
+            step_shown(result, step)
             and bool(result.get("errors"))
             and {k: v for k, v in (result.get("description_placeholders") or {}).items() if k not in combi} == dict(want),
             f"placeholders={result.get('description_placeholders')}",
@@ -10240,7 +10240,7 @@ async def options_rejected_page_rerenders_the_clear():
         "opt_building",
         "happy",
         "turning the wood block off keeps its hidden entities instead of nulling them",
-        shows(result, "building") is False
+        step_shown(result, "building") is False
         and result.get("type") == "menu"
         and entry.options.get(const.CONF_WOOD_FURNACE_ENABLED) is False
         and all({**entry.data, **entry.options}.get(key) == wood[key]
@@ -10290,7 +10290,7 @@ async def options_cleared_price_entity_is_refused():
         "opt_entities",
         "error",
         "clearing the stored price entity under an entity source is price_entity_required",
-        shows(result, "entities")
+        step_shown(result, "entities")
         and result.get("errors") == {const.CONF_PRICE_ENTITY: "price_entity_required", "credentials": "price_entity_required"}
         and entry.options == stored,
         f"type={result.get('type')} errors={result.get('errors')} "
@@ -10419,7 +10419,7 @@ async def seam_config_one_place():
     check("device_prefill", "error",
           "a kept schedule at fraction 1.0 is refused on the fraction, which the page "
           "shows beside it, with every placeholder its strings read and the preview's notes",
-          shows(refused, "device_prefill")
+          step_shown(refused, "device_prefill")
           and refused.get("errors") == {
               const.CONF_SILENT_MODE_FRACTION: "silent_mode_fraction_uncapped"}
           and const.CONF_SILENT_MODE_FRACTION in schema_keys(refused)
@@ -10437,7 +10437,7 @@ async def seam_config_one_place():
     }
     check("device_prefill", "error",
           "a too-short window refusal on the setup pre-fill page renders its placeholders",
-          shows(short, "device_prefill") and short_needed and short_needed <= short_ph.keys(),
+          step_shown(short, "device_prefill") and short_needed and short_needed <= short_ph.keys(),
           f"errors={short.get('errors')} needed={sorted(short_needed)} placeholders={sorted(short_ph)}")
     # A previewed field the user cleared stays cleared on the refused page's
     # re-render, though the stored configuration holds a value for it: the
@@ -10450,7 +10450,7 @@ async def seam_config_one_place():
     check("device_prefill", "error",
           "a listed field cleared on the setup pre-fill page re-renders empty, not "
           "with the stored value",
-          shows(cleared, "device_prefill") and cleared.get("errors")
+          step_shown(cleared, "device_prefill") and cleared.get("errors")
           and const.CONF_SILENT_MODE_FRACTION in schema_keys(cleared)
           and suggested_value(cleared, const.CONF_SILENT_MODE_FRACTION) is None
           and suggested_value(cleared, const.CONF_SILENT_MODE_WINDOWS) == "06:00-06:05",
@@ -11116,7 +11116,7 @@ async def _find_setting_walk():
     settings = index_of(flow)
     shown = await flow.async_step_find_setting(None)
     check("opt_find_setting", "happy", "the find page is a form whose one field is a select taking free text",
-          shows(shown, "find_setting")
+          step_shown(shown, "find_setting")
           and shown["data_schema"].schema[settings_index.FIND_FIELD].config.get("custom_value") is True)
     target = next(s for s in settings if s.step == "hot_water_tank")
     picked = await submit(flow, "find_setting", {settings_index.FIND_FIELD: f"{target.step}/{target.key}"})
@@ -11127,7 +11127,7 @@ async def _find_setting_walk():
           "a picked setting lists its one page, naming it, and that row opens the form its menu opens",
           shows_menu(picked, "find_setting") and list(picked["menu_options"]) == ["hot_water_tank"]
           and target.label in picked["menu_options"]["hot_water_tank"]
-          and shows(opened, "hot_water_tank") and rendered_keys(opened) == rendered_keys(direct),
+          and step_shown(opened, "hot_water_tank") and rendered_keys(opened) == rendered_keys(direct),
           str(picked.get("menu_options")))
     one = next(s for s in settings if len({t.step for t in settings_index.matches(settings, s.label)}) == 1)
     found = await submit(flow, "find_setting", {settings_index.FIND_FIELD: one.label.upper()})
@@ -11142,7 +11142,7 @@ async def _find_setting_walk():
           f"{list(several.get('menu_options', {}))} want {pages}")
     none = await submit(flow, "find_setting", {settings_index.FIND_FIELD: "qqzzxx"})
     check("opt_find_setting", "error", "text matching nothing re-shows the form with the no-match error",
-          shows(none, "find_setting") and none.get("errors") == {"base": "no_setting_found"})
+          step_shown(none, "find_setting") and none.get("errors") == {"base": "no_setting_found"})
     back = await submit(flow, "find_setting", {settings_index.FIND_FIELD: "  "})
     check("opt_find_setting", "happy", "an empty submit returns to the first menu", shows_menu(back, "init"))
     check("opt_find_setting", "happy", "finding, opening and leaving writes nothing to the entry",
@@ -11164,7 +11164,7 @@ async def options_all_settings():
     page = await flow.async_step_all_settings(None)
     text, lines = text_lines(page)
     check("opt_all_settings", "happy", "the text page is a form with no field, its text in a fenced block",
-          shows(page, "all_settings") and not page["data_schema"].schema and text.startswith("```text\n")
+          step_shown(page, "all_settings") and not page["data_schema"].schema and text.startswith("```text\n")
           and text.endswith("\n```"))
     check("opt_all_settings", "happy", "an unmapped optional slot reads empty, not dropped",
           lines.get(const.CONF_INDOOR_TEMP_ENTITY, "").endswith(f"[{const.CONF_INDOOR_TEMP_ENTITY}]: "),
@@ -11239,7 +11239,7 @@ async def options_settings_index_languages():
           fallen.label == first.key and first.label != first.key)
     failing = await with_catalogue(RuntimeError("no catalogue"), lambda: flow.async_step_all_settings(None))
     check("opt_all_settings", "error", "a failed translation load still renders the text, in the registry's own labels",
-          shows(failing, "all_settings"), str(failing.get("type")))
+          step_shown(failing, "all_settings"), str(failing.get("type")))
 
 
 async def options_settings_index_private():
@@ -11467,7 +11467,7 @@ async def scenario_savings_flow_checks():
         "scenario_setup",
         "happy",
         "async_step_scenario_savings(None) renders on empty _data with enabled=False",
-        shows(r_direct, "scenario_savings")
+        step_shown(r_direct, "scenario_savings")
         and r_direct.get("description_placeholders", {}).get("currency") == "SEK",
         repr(r_direct.get("description_placeholders")),
     )
@@ -11501,7 +11501,7 @@ async def scenario_savings_flow_checks():
         r_c = await submit(flow_c, "scenario_savings", {
             const.CONF_SCENARIO_SAVINGS_ENABLED: True, const.CONF_SCENARIO_SOURCE: const.SCENARIO_SOURCE_EXTERNAL,
             const.CONF_SCENARIO_ENTITY: "sensor.scen", const.CONF_SCENARIO_CURRENCY_FACTOR: factor})
-        judged[feed, declared, factor] = (shown, shows(r_c, "user_sensors"), (r_c.get("errors") or {}).get(
+        judged[feed, declared, factor] = (shown, step_shown(r_c, "user_sensors"), (r_c.get("errors") or {}).get(
             const.CONF_SCENARIO_CURRENCY_FACTOR))
         if r_c.get("errors"):  # the entity stands once its factor is given
             r_c = await recover(flow_c, "scenario_savings", {
@@ -11522,7 +11522,7 @@ async def scenario_savings_flow_checks():
     hass2 = FakeHass()
     flow2 = fresh_flow(hass2)
     r2_u = await submit_user(flow2, {**FIRST_SCREEN, const.CONF_SCENARIO_SAVINGS_ENABLED: True})
-    check("scenario_setup", "happy", "ticked user step opens scenario_savings", shows(r2_u, "scenario_savings"), str(r2_u.get("step_id")))
+    check("scenario_setup", "happy", "ticked user step opens scenario_savings", step_shown(r2_u, "scenario_savings"), str(r2_u.get("step_id")))
     r2_s = await submit(
         flow2,
         "scenario_savings",
@@ -11538,7 +11538,7 @@ async def scenario_savings_flow_checks():
         "scenario_setup",
         "happy",
         "declining in setup skips scenario validation, strips keys, writes install+connect declined",
-        shows(r2_s, "user_sensors")
+        step_shown(r2_s, "user_sensors")
         and const.CONF_SCENARIO_SAVINGS_ENABLED not in flow2._data
         and offer2_data.get("install_declined") is True
         and offer2_data.get("connect_declined") is True,
@@ -11604,7 +11604,7 @@ async def scenario_savings_flow_checks():
         "opt_scenario_savings",
         "error",
         "submitting non-hypothetical actual sensor fails with scenario_entity_not_price",
-        shows(r_bad_ent, "scenario_savings")
+        step_shown(r_bad_ent, "scenario_savings")
         and r_bad_ent.get("errors", {}).get(const.CONF_SCENARIO_ENTITY) == "scenario_entity_not_price",
         repr(r_bad_ent.get("errors")),
     )
@@ -11619,7 +11619,7 @@ async def scenario_savings_flow_checks():
         "opt_scenario_savings",
         "error",
         "submitting EUR sensor on SEK feed with factor 1.0 fails with scenario_currency_mismatch",
-        shows(r_bad_cur, "scenario_savings")
+        step_shown(r_bad_cur, "scenario_savings")
         and r_bad_cur.get("errors", {}).get(const.CONF_SCENARIO_CURRENCY_FACTOR) == "scenario_currency_mismatch",
         repr(r_bad_cur.get("errors")),
     )
@@ -11667,7 +11667,7 @@ async def scenario_savings_flow_checks():
     rc_flow.hass = FakeHass()
     rc_flow._reconfigure_entry = entry_rc
     rc_u = await submit_user(rc_flow, {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_TIBBER, const.CONF_TIBBER_TOKEN: "tok", const.CONF_WEATHER_ENTITY: "weather.home"})
-    check("scenario_setup", "happy", "reconfigure skips user scenario checkbox cleanly", shows(rc_u, "user_sensors"), repr(rc_u))
+    check("scenario_setup", "happy", "reconfigure skips user scenario checkbox cleanly", step_shown(rc_u, "user_sensors"), repr(rc_u))
 
     # EntryConfig N13 & N17
     ec = entry_config.EntryConfig.from_mapping({
@@ -12217,7 +12217,7 @@ async def price_pages_ask_their_own_field():
             page = await submit(fresh_flow(price_hass()), "user", {**first, source: chosen})
             markers = {str(getattr(m, "schema", m)): type(m) for m in page["data_schema"].schema}
             check(step, "happy", f"a fresh {chosen} setup asks {own} alone, marked required",
-                  shows(page, step) and markers == {own: vol.Required} and not page.get("errors"), f"{markers}")
+                  step_shown(page, step) and markers == {own: vol.Required} and not page.get("errors"), f"{markers}")
         arms = [(old, new) for old in pages for new in pages if (old, new) != (const.PRICE_SOURCE_TIBBER,) * 2]
         for old, new in arms:
             step, own = pages[new]
@@ -12234,7 +12234,7 @@ async def price_pages_ask_their_own_field():
                 shown = rc_suggested(page)
                 kept = {own: held[own], **({} if clear else {other: held[other]})}
                 done = await submit(flow, step, kept)
-                if shows(done, "user_sensors"):
+                if step_shown(done, "user_sensors"):
                     done = await submit(flow, "user_sensors", {})
                 now = {**entry.data, **entry.options}
                 fresh = config_flow.entry_identity({**first, source: new, own: held[own]})
@@ -12783,7 +12783,7 @@ async def options_room_source_steps():
     flow, entry, _ = fresh_options()
     res = await submit(flow, "building", {const.CONF_ROOM_SOURCE_A_KIND: "masonry"})
     check("opt_building", "error", "active room source with neither probe nor flag returns room_source_needs_input",
-          shows(res, "building") and res.get("errors") == {const.CONF_ROOM_SOURCE_A_KIND: "room_source_needs_input",
+          step_shown(res, "building") and res.get("errors") == {const.CONF_ROOM_SOURCE_A_KIND: "room_source_needs_input",
                                                            "room_source": "room_source_needs_input"}
           and res["data_schema"].schema[next(k for k in res["data_schema"].schema if str(k) == "room_source")]
           .options.get("collapsed") is False,
@@ -12817,7 +12817,7 @@ async def options_room_source_steps():
         const.CONF_ROOM_SOURCE_B_FLAG_ENTITY: "binary_sensor.boiler_avail",
     })
     check("opt_building", "error", "sharing entity with furnace or hybrid refuses room_source_entity_shared",
-          shows(res2, "building")
+          step_shown(res2, "building")
           and res2.get("errors", {}).get(const.CONF_ROOM_SOURCE_A_FLAG_ENTITY) == "room_source_entity_shared"
           and res2.get("errors", {}).get(const.CONF_ROOM_SOURCE_B_FLAG_ENTITY) == "room_source_entity_shared",
           str(res2.get("errors")))
