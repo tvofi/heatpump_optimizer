@@ -1,6 +1,6 @@
 # State, R13-CHECKS-SAY-RED
 
-Code: refs/heads/handoff-wip/r13-checks-say-red (seven commits, head bcce22a770ae, tree equal to the `-wip` twin). BODY.md and TITLE.txt beside this file are ready; prepr over them is rc 0 at that head.
+Code: refs/heads/handoff-wip/r13-checks-say-red (seven commits, head 387f073caf9c, tree equal to the `-wip` twin). BODY.md and TITLE.txt beside this file are ready; prepr over them is rc 0 at that head.
 
 Done: every finding but #5497 and the two roll-ups; the finders' harnesses at both ends (table in BODY.md); the full gate rc 0; archscore dS +0.0000 NULL; the second reader's two points (a lost verdict is red; the seven self-test steps outside the instrument job run in the wrapper).
 

@@ -7,7 +7,7 @@ A check that did nothing, or lost its verdict, is not green. Seven commits, in t
 | 3 | `tools/ci/selftest_step.sh` refuses a self-test that exits 0 without a count of checks, or with a last line that counts a failure; the self-test steps of every other workflow run in it too (`arch-score.yml` alone does not: it starts the base commit's copy); `selftest_wiring.py` reads `tests/` and refuses a seat tool with no control | #4623 #5336 #5481 #5793 |
 | 4 | a refusal's test asks for the refusal's words | #5361 #5362 #5386 #5424 #5795 |
 | 5 | `tools/ci/entry_exits.py`: one table drives each policy and plan refusal through the program's own command line | #5359 #5360 |
-| 6 | `tools/ci/refusal_sites.py`: a refusal the diff wrote is emptied and the tool's self-test must miss it; the older untested ones are a list that may only fall | #5353 #5354 #5355 #5356 #5363 |
+| 6 | `tools/ci/refusal_sites.py`: a refusal the diff wrote is emptied and the tool's self-test must miss it; the older untested ones, and the 53 tools that hold refusals with no self-test a workflow starts, are a list that may only fall | #5353 #5354 #5355 #5356 #5363 |
 | 7 | checks that read what they claim to read, and the group's carries on test instruments | #4560 #4633 #4639 #5085 #5216 #5419 #5509 |
 
 Closes #5085, closes #5216, closes #5336, closes #5339, closes #5340, closes #5352, closes #5353, closes #5354, closes #5355, closes #5356, closes #5357, closes #5359, closes #5360, closes #5361, closes #5362, closes #5363, closes #5386, closes #5394, closes #5419, closes #5423, closes #5424, closes #5441, closes #5442, closes #5463, closes #5464, closes #5481, closes #5482, closes #5509, closes #5793, closes #5794, closes #5795
@@ -26,7 +26,7 @@ No product file changes.
 
 ## Head
 
-`bcce22a770aede846b6ecd0b40a13fe93f393e6e`, over main 33fe6194ce6a. The checks of the whole were run at the same tree less the last merge of main, which moved `tools/ci/selftest_closures.json` alone.
+`387f073caf9c9e6bc56fbd9117f550cf445e0aee`, over main 33fe6194ce6a. The checks of the whole were run at the same tree less the last merge of main, which moved `tools/ci/selftest_closures.json` alone.
 
 ## Mutation proof
 
@@ -84,6 +84,7 @@ none
 ## Forward-carry
 
 - The refusals no self-test misses are `tools/ci/untested_refusals.json`, by file and function. 125 of them lie in tools whose self-test takes minutes and were never driven: they stand on the list as untested, not as proven so. `refusal_sites.py measure <path>` drives one tool and drops what it holds. Carry: dismissed: the list is the record, and it may only fall
+- The 53 tools on the list's `no_control` hold 233 refusals. Some are driven from `tests/`; the list does not say which. Carry: dismissed: the list is the record, and it may only fall
 - `tests/cycle_lane.py --self-check` is red on main in its `payload2x` arm (D11-s1-01), so no step starts it; `selftest_wiring.py` names it as owed. Carry: R13-MEASURES-HONEST
 - One function from settings to a solve's inputs, used by the coordinator and by the test houses: a change of product code in the solve record, outside a group on checks. Carry: R13-SEAM-SOLVE-RECORD
 - No test lives a plan on a day colder than forecast: it needs a plan that reserves for it, which main does not have. Carry: R13-SEAM-OBJECTIVE
