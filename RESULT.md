@@ -1,4 +1,4 @@
-INCOMPLETE: the design is not frozen. Read whole at `27e9a17063cd0b589af861e0c6ce280f1bd89a87` of `design/r13-all-well-wip`; as it stands there the answer would be `revise`, class `product-tradeoff-regression`.
+INCOMPLETE: the design was not frozen at 01:46Z. Read whole at `27e9a17063cd0b589af861e0c6ce280f1bd89a87` of `design/r13-all-well-wip`; as it stands there the answer would be `revise`, class `product-tradeoff-regression` (13, 2, 1, 8, 9, 6).
 
 ## Findings, heaviest first (numbers as in FOUND.md, which has every change and test)
 
@@ -26,4 +26,4 @@ INCOMPLETE: the design is not frozen. Read whole at `27e9a17063cd0b589af861e0c6c
 - Run again by me at this head: `test_line.py` (41 rules, 44 mutants, none alive) and `kinds.py` (0 of 120, 0 of 5,184), as the note says. Not run: `replay.py`, `sooner.py`, `preview.mjs`; the year table and the picture measures are taken as written.
 - Not tried: a real Home Assistant, a phone, a real voice assistant.
 
-Left: read what the designer changes after 27e9a17063cd, check the points above against it, and give the verdict once the design is frozen.
+Left: once the design is frozen, read what changed after 27e9a17063cd against 13, 2, 1, 8, 9 and 6 first, then the rest, and give the verdict.
