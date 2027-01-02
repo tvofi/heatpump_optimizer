@@ -1,4 +1,4 @@
-Design done: 24c18eb1230040fb2eb8ee78b2547f48344b1612
+Design done: 5c97037d8dc695ea6ff88e72253416a14d84b5b4
 
 Group R13-THERMOSTAT, job design-r13-thermostat-2. Decision asked: yes, it can be built on the timed wish, so R13-NZONE-ACTUATION can start on it. Note: `design.md` on refs/heads/design/r13-thermostat; prototype, scripts and base: `spike/`; outputs: `measured/`.
 Base: the built timed wish b4f0b04e7c44 (its own result is still INCOMPLETE) joined with R13-SOLVE-INPUTS d5d752131fcc, R13-SEAM-SOLVE-RECORD 393ba9020ca8 and R13-HONEST-SAVING 8a39e42e0e38. All seven rules round 1 had only on paper are now in the prototype.
@@ -19,5 +19,5 @@ Notes
 - The roster's file list for the group lacks 16 files, named in the note. Carry: R13-THERMOSTAT
 - Night carries F1 to F14: F1 to F4, F6, F8 to F13 in the prototype or the note, F5 a named exception, F7 gone with the one record, F14 with the card's pull request. Carry: R13-THERMOSTAT
 - The answer no longer goes to the quick solve. Carry: dismissed: it comes with the whole solve
-- Not run: a real Home Assistant, mypy, the card on the new attributes, `tests/entities.py`; `features_plan.py` not to its end; second source with a turn down or one room's wish not read or cut short. Carry: R13-THERMOSTAT
+- Not run: a real Home Assistant, mypy, the card on the new attributes, `tests/entities.py`; `features_plan.py` not to its end; second source with one room alone asked was cut short. Carry: R13-THERMOSTAT
 - The note is about four pages, over the contract's two. Carry: dismissed: matrix, carries and inheritance were asked for
