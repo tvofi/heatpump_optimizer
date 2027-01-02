@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_plan_let_go RETURN_DEL 0d9ea395",
-  "killed_by": "tests/features_cycle.py",
-  "old": "    return bool(coord._plan_is_stale()) and ((mode := coord.plan_mode) in SOLVING_MODES or (mode != MODE_OFF and boost.held_for(coord).owes_plan))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
-}

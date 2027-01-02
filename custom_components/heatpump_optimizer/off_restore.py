@@ -273,8 +273,8 @@ class _Held:
     let_go_by: float | None = None
     #: When a plan was first asked for, monotonic: the first setup since an unload, tried or done, or a plan mode entered.
     begun: float | None = None
-    #: Ends the minute tick that waits to try a refused setup again (:func:`async_refused`).
-    again: Callable[[], None] | None = None
+    #: What ends the minute tick that waits to try a refused setup again (:func:`async_refused`).
+    again: list[Callable[[], None]] = field(default_factory=list)
     #: Consumer keys allowed one stop-time write while their ``before_stop`` hook runs.
     stopping: set[str] = field(default_factory=set)
 
@@ -801,9 +801,8 @@ async def async_begin(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
 
 
 def _end_again(held: _Held) -> None:
-    again, held.again = held.again, None
-    if again is not None:
-        again()
+    while held.again:
+        held.again.pop()()
 
 
 async def async_refused(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, limit: float | None) -> None:
@@ -815,13 +814,14 @@ async def async_refused(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry
         return
 
     async def _tick(_now: Any = None) -> None:
-        if entry.state is ConfigEntryState.SETUP_ERROR and held.armed and not plan_overdue(entry, limit):
+        stands = entry.state is ConfigEntryState.SETUP_ERROR  # not disabled, removed or set up since
+        if stands and not plan_overdue(entry, limit):
             return
         _end_again(held)
-        if entry.state is ConfigEntryState.SETUP_ERROR and held.armed:  # not disabled, removed or set up since
+        if stands:
             await hass.config_entries.async_reload(entry.entry_id)
 
-    held.again = async_track_time_interval(hass, _tick, _START_TICK, cancel_on_shutdown=True)
+    held.again.append(async_track_time_interval(hass, _tick, _START_TICK, cancel_on_shutdown=True))
 
 
 def plan_overdue(entry: HeatPumpOptimizerConfigEntry, limit: float | None) -> bool:
