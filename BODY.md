@@ -46,7 +46,7 @@ At 320 px the editor shows the first column whole and part of the second. The th
 
 ## Head
 
-c62ee09f560de9b8730be93338996a56d6ad3866
+13d8ce678a0c473cda6634f1eb724df168099d14
 
 ## Mutation proof
 
@@ -99,7 +99,7 @@ The finders' harnesses, before this step against this branch:
 | properties in which the away field differs from the time field, light and dark | 3 and 4 | 0 and 0 |
 | properties in which the scenario notice differs from the wood notice | 4 | 0 |
 
-- Drawn states that move: `node tests/card_drift.mjs 8cc5845e0bf`
+- Drawn states that move: `node tests/card_drift.mjs origin/main`: 50 states move and are claimed, the schema of the editor does not
 
 ## Architecture score
 
@@ -107,7 +107,11 @@ Architecture score: dS +0.0000 NULL
 
 ## Red checks
 
-none
+At this head none of the card's own. Seen on the way:
+
+- The merge driver refused tests/golden/card_claimed_drift.txt when the day record, the write door and the hold list were joined: both sides had rewritten the three advisor states. Each of the three now keeps both reasons, and the count was measured again on the joined tree. The driver's refusal is the cheap detector; there is no cheaper one.
+- `tests/closure.py no-copies` is red on the joined tree and on the hold list's own tree without this branch: tests/config_flow_steps.py and write_door.py both have a function named `shows`. This branch touches neither file.
+- `layoutArrange` has a limit of 2 seconds and was red once on a server under load; it is green on the joined tree.
 
 ## Forward-carry
 

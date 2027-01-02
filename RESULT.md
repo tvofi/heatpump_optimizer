@@ -1,6 +1,6 @@
-Fix done: step 1 c62ee09f560de9b8730be93338996a56d6ad3866
+Fix done: step 1 13d8ce678a0c473cda6634f1eb724df168099d14
 
-R13-CARD-HOUSE, steps 2 (one grid, approved at 3db7703bb9) and 1 (colours), on refs/heads/handoff-wip/r13-card-house. BODY.md and TITLE.txt are for both as one pull request; BODY-step2.md and TITLE-step2.txt are for step 2 alone at 3db7703bb9. merge-tree with main at 307d9a2dff is clean.
+R13-CARD-HOUSE, steps 2 (one grid, approved at 3db7703bb9) and 1 (colours), on refs/heads/handoff-wip/r13-card-house. BODY.md and TITLE.txt are for both as one pull request; BODY-step2.md and TITLE-step2.txt are for step 2 alone at 3db7703bb9. The day record, the write door and the hold list (2f84075bd9) are merged in.
 
 ## What is new since 3db7703bb9
 
@@ -8,6 +8,9 @@ R13-CARD-HOUSE, steps 2 (one grid, approved at 3db7703bb9) and 1 (colours), on r
 - 1cc8529dce, the note on the calendar icon: the field's ground and text now come from the same switch as its colour scheme. The check measures text and icon on the ground the field really has. It was red in the two pairings where theme and dark mode differ, and is green in all four.
 
 - c62ee09f56, the review's points: the guide says "outdoors a blue of its own"; the README's first picture is drawn again and the front page gives its new height; the comment on the front page's drawing is right; the comment beside the contrast check says 4.41:1. Text and one picture only.
+
+- 9f7acaa252, the delta review's point: the text of the README's and the front page's first picture no longer names a heat price.
+- 13d8ce678a, the merge of 2f84075bd9. One conflict, in tests/golden/card_claimed_drift.txt: advisor_page, advisor_empty and advisor_feedback were rewritten on both sides. Each keeps both reasons, and the headings of both sides stay. The 51 names were the same on both sides.
 
 ## The colours against the approved design
 
@@ -21,6 +24,10 @@ Differ: outdoors keeps today's #3b7dd8 and #4b95e8, as the design's text asks; i
 - Two golden hashes of the process view in tests/card.mjs are recorded again, the dark theme only: the pipes' warm end is the dark card's own orange.
 
 ## What ran
+
+At the joined head 13d8ce678a, with the plan data made from that tree: tests/card.mjs; tests/card_browser.mjs with the pictures drawn again, none differs from the committed one; card_drift against 2f84075bd9 and against origin/main (50 moved and claimed, 1 identical, both times); structure; doc_claims (493); features_surface (1463): all pass.
+- tests/entities.py: 3526 of 3529. The three that fail name the server, not the tree: the release ZIP check needs a zip program, and the two on the window reader (#1471) need a clone whose remote is GitHub ("no github remote on origin"). They run again with that remote set.
+- tests/closure.py no-copies: red, and red on 2f84075bd9 alone: tests/config_flow_steps.py and write_door.py both define `shows`. Not this branch's files; for the write door's group.
 
 At c62ee09f56: tests/card.mjs, card_drift against 8cc5845e0b (50 moved and claimed, 1 identical), structure, doc_claims: all pass. tests/card_browser.mjs ran whole while the picture was drawn and passes.
 
