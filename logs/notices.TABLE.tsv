@@ -9,3 +9,37 @@ tests/debug_collect.py	0	ALL 238 DEBUG COLLECT CHECKS PASSED	14	hpo-burst
 tests/deployment_shape.py	0	ALL DEPLOYMENT SHAPE CHECKS PASSED	20	hpo-burst
 tests/class_ratchet.py	0	RESULT classes=27 controls_run=25 void=1 failed=0	659	hpo-burst
 tests/backtest.py	0	ALL 25 BACKTEST CHECKS PASSED	727	hpo-burst
+tests/edge.py	0	ALL EDGE CASES PASS	257	hpo-burst
+tests/cycle_lane.py	0	ALL 30 checks PASSED	863	hpo-burst
+tests/guard_pins.py	0	ALL 1248 GUARD PIN CHECKS PASSED	114	hpo-burst
+tests/ha_contract.py	0	ALL 4 convention checks PASSED	1	hpo-burst
+tests/manual_plan.py	0	ALL 187 manual plan checks PASSED	58	hpo-burst
+tests/md_tables.mjs	0	RESULT doc_misrendered_lines=0 count	1	hpo-burst
+tests/open_meteo.py	0	ALL OPEN-METEO CHECKS PASSED	1	hpo-burst
+tests/finite_boundary.py	0	ALL 167 FINITE BOUNDARY CHECKS PASSED	631	hpo-burst
+tests/solar_alignment.py	0	ALL SOLAR ALIGNMENT CHECKS PASSED	3	hpo-burst
+tests/setup_check.py	0	ALL 396 SETUP CHECK CHECKS PASSED	129	hpo-burst
+tests/typing_ruler.py	0	ALL 14 typing-ruler source checks PASSED	1	hpo-burst
+tests/validate.py	0	NO ISSUES	98	hpo-burst
+tests/wood_advisor.py	0	ALL 38 wood-advisor checks PASSED	3	hpo-burst
+tests/plan_view.py	0	plan reason codes, price provenance and slot energy OK	11	hpo-burst
+tests/structure.py	1	--record refuses any row that moves the wrong way unless you pass	137	hpo-burst
+tests/card.mjs	1	Error: Command failed: python3 -c import json,sys;sys.path[:0]=['tests/hastub','custom_components'];from heatpump_optimizer import services as s	10	hpo-burst
+tests/card_drift.mjs	0	card_drift: identical in all 50 states	16	hpo-burst
+tests/doc_claims.py	0	ALL 493 checks PASSED	1604	hpo-burst
+tests/golden.py	0	ok    winter_single_no_dhw is byte-identical to 4a56951fdb79024aee6ab0f2222a0be2eccc716f here	1340	hpo-burst
+tests/features_model.py	0	ALL 1228 FEATURE CHECKS (MODEL SEAM) PASSED	3032	hpo-burst
+tests/features_surface.py	0	ALL 1525 FEATURE CHECKS (surface) PASSED	685	hpo-burst
+tests/entities.py	1	4 of 3535 ENTITY CHECKS FAILED	4097	hpo-burst
+tests/features_actuation.py	0	ALL 767 FEATURE CHECKS (ACTUATION SEAM) PASSED	1513	hpo-burst
+tests/arch_score.py	0	ALL 660 ARCHITECTURE SCORE CHECKS PASSED	6017	hpo-burst
+tests/features_dhw.py	0	ALL 228 FEATURE CHECKS (DHW SEAM) PASSED	454	hpo-burst
+tests/features_cycle.py	0	ALL 105 FEATURE CHECKS (CYCLE SEAM) PASSED	21	hpo-burst
+tests/features_inputs.py	0	ALL 414 FEATURE CHECKS (inputs) PASSED	134	hpo-burst
+tests/arch_score_head.py	0	ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED	575	hpo-burst
+tests/env_drift.py	0	ok    winter_single_no_dhw is byte-identical to 4a56951fdb79024aee6ab0f2222a0be2eccc716f here	895	hpo-burst
+tests/features.py	1	1 of 6456 FEATURE CHECKS FAILED	7617	hpo-burst
+tests/boost_drift_replay.py	0	ALL 46 BOOST DRIFT CHECKS PASSED	1032	hpo-burst
+tests/optimality.py	0	ALL 116 OPTIMALITY CHECKS PASSED	1056	hpo-burst
+tests/features_plan.py	0	ALL 709 FEATURE CHECKS (PLAN SEAM) PASSED	5932	hpo-burst
+tests/stress.py	0	ALL 139 STRESS CHECKS PASSED	1853	hpo-burst

@@ -5,3 +5,31 @@ tests/assistant.py	0	ALL 217 assistant checks PASSED	171	hpo-burst
 tests/block_duty.py	0	ALL 286 BLOCK DUTY CHECKS PASSED	163	hpo-burst
 tests/boost_duration.py	0	ALL 75 BOOST DURATION CHECKS PASSED	6	hpo-burst
 tests/backtest.py	0	ALL 25 BACKTEST CHECKS PASSED	658	hpo-burst
+tests/class_ratchet.py	0	RESULT classes=27 controls_run=25 void=1 failed=0	515	hpo-burst
+tests/config_flow_steps.py	0	ALL 1451 checks PASSED	263	hpo-burst
+tests/debug_collect.py	0	ALL 238 DEBUG COLLECT CHECKS PASSED	8	hpo-burst
+tests/deployment_shape.py	0	ALL DEPLOYMENT SHAPE CHECKS PASSED	14	hpo-burst
+tests/cycle_lane.py	0	ALL 30 checks PASSED	492	hpo-burst
+tests/edge.py	0	ALL EDGE CASES PASS	163	hpo-burst
+tests/finite_boundary.py	0	ALL 167 FINITE BOUNDARY CHECKS PASSED	742	hpo-burst
+tests/frontend.py	0	ALL FRONTEND CHECKS PASSED	0	hpo-burst
+tests/doc_claims.py	0	ALL 493 checks PASSED	1737	hpo-burst
+tests/guard_pins.py	0	ALL 1248 GUARD PIN CHECKS PASSED	109	hpo-burst
+tests/ha_contract.py	0	ALL 4 convention checks PASSED	2	hpo-burst
+tests/manual_plan.py	0	ALL 187 manual plan checks PASSED	75	hpo-burst
+tests/md_tables.mjs	0	RESULT doc_misrendered_lines=0 count	1	hpo-burst
+tests/open_meteo.py	0	ALL OPEN-METEO CHECKS PASSED	1	hpo-burst
+tests/golden.py	0	ok    winter_single_no_dhw is byte-identical to 4a56951fdb79024aee6ab0f2222a0be2eccc716f here	778	hpo-burst
+tests/solar_alignment.py	0	ALL SOLAR ALIGNMENT CHECKS PASSED	2	hpo-burst
+tests/setup_check.py	0	ALL 396 SETUP CHECK CHECKS PASSED	136	hpo-burst
+tests/typing_ruler.py	0	ALL 14 typing-ruler source checks PASSED	0	hpo-burst
+tests/validate.py	0	NO ISSUES	134	hpo-burst
+tests/wood_advisor.py	0	ALL 38 wood-advisor checks PASSED	4	hpo-burst
+tests/plan_view.py	0	plan reason codes, price provenance and slot energy OK	25	hpo-burst
+tests/card.mjs	1	Error: Command failed: python3 -c import json,sys;sys.path[:0]=['tests/hastub','custom_components'];from heatpump_optimizer import services as s	37	hpo-burst
+tests/card_drift.mjs	0	card_drift: identical in all 50 states	55	hpo-burst
+tests/structure.py	0	STRUCTURE RATCHET PASSED	269	hpo-burst
+tests/entities.py	1	4 of 3535 ENTITY CHECKS FAILED	4457	hpo-burst
+tests/arch_score.py	0	ALL 660 ARCHITECTURE SCORE CHECKS PASSED	6391	hpo-burst
+tests/features_model.py	0	ALL 1228 FEATURE CHECKS (MODEL SEAM) PASSED	1957	hpo-burst
+tests/features_surface.py	0	ALL 1646 FEATURE CHECKS (surface) PASSED	505	hpo-burst

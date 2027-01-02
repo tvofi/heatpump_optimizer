@@ -1,1 +1,1 @@
-G19 test bench checkpoint (INCOMPLETE)
+G19 test bench status (INCOMPLETE: message-path tail and hot-water remain)
