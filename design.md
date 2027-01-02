@@ -60,7 +60,7 @@ No stored data, option or text changes: after an update from v12.0.0 or a restar
 
 ## The end of the plan (#4658)
 
-Tried once: the house's own heat under its floor plus 1 K bought back at the day's median price. `tests/backtest.py` passes 25 of 25 before and fails 1 of 25 with it: storage no longer pays more on a day of wide prices (+0.72) than on a flat one (+1.18). By the ruling of 30 December it ships without, and the issue stays open. The set alone is being read, so this is the credit and the set together.
+Tried once: the house's own heat under its floor plus 1 K bought back at the day's median price. `tests/backtest.py` passes 25 of 25 before, 25 of 25 with the set, and fails 1 of 25 with the credit on top: storage no longer pays more on a day of wide prices (+0.72) than on a flat one (+1.18). By the ruling of 30 December it ships without, and the issue stays open.
 
 ## The live review's objections, answered
 
@@ -87,7 +87,6 @@ Hot files: `optimizer.py` after COMFORT-MONEY, ONE-ENGINE-END, SOLVE-RECORD, SPE
 |---|---|
 | the rest of the replanned houses (wood tank, gas, set valve, small pump, combi, direct slab, groups) | `kinds.py --mode loop --days tariff,cold --list ...`, then `lshow.py` *(running)* |
 | small tank, solar panels, pinned hours, euro prices | `kinds2.py --more --days cold,tariff` *(running)* |
-| the backtest of the set without the credit | `tests/backtest.py` with `DOB=clip,refill,cont,hinge,keep0,runs=4` *(running)* |
 | #5253 and #5089 at both ends | `finding_neg_refill_price.py`, `finding_deferred_survival.py` *(queued)* |
 | four refined, replanned with a priced start | `kinds.py --mode loop --days starts` |
 | 15-minute steps; `peak_today` in the loop; three groups with one stage | not written: `kinds.py` needs the three switches |
