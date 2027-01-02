@@ -231,8 +231,8 @@ the rule again.
   routing event.
 - **Merges land as merge commits** (0010); the merge body defaults to the pull
   request's title, so a closing keyword in a title reaches `main`. A closing
-  keyword in a branch's commit message links an issue just as a pull-request
-  body does (#503 acquired a false link to #457 that way).
+  keyword in a branch's commit message closes the issue when it reaches `main`,
+  though the pull request lists no link.
 - **Never re-gate an unchanged head.** A terminal CI result at that head is the
   gate evidence. Local runs exist for what CI cannot produce: the mutation
   proof, the failing test at the merge base, the finder's harness at both ends.
@@ -397,8 +397,6 @@ request.
   saturation (`dev/audit/rca/install-ratelimit.md`), the fix is a **recarry**, a
   new merge commit at the live head that re-fires the events with the verdict
   carried (`--approval-carry`), not a rerun of the failed lane.
-- **`merge_pr.sh` stops on `UNSTABLE` when only an optional context is red**
-  (#2465); read the required set from the ruleset and merge at the exact head.
 - **"The pull request is open" is not a handoff.** The freeze starts at
   handoff and only the orchestrator moves the head; a head moved under a live
   review costs it (`orchestrator.md` section 7). One record per merge, and live
@@ -408,9 +406,6 @@ request.
   twice and one `pr-contract` run necessarily fails on the commit being
   replaced (#1116, #1121). Answer the superseded head in the body; at a third
   instance `defect-root-cause.md`'s recurrence trigger fires.
-- **`body_push.sh`'s predictor does not run the layout guard.** Before
-  `body_push.sh`, run `python3 -I tests/layout.py --guard --base $(git
-  merge-base origin/main HEAD)`; rc=0 and `0 refusal(s)` is the pass.
 - **`policy_lint.mjs --budgets` exits 0 whatever it prints**; the bare
   `node tools/policy/policy_lint.mjs` refuses. A mutation proof driven against
   `--budgets` proves nothing (#1123).
