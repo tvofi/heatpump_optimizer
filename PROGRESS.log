@@ -2,3 +2,4 @@
 1798876214 HB alive
 1798876231 HB waits for done-fetch
 1798876455 CKPT diff read; consumers listed snapshot a248b3018b7b
+1798876557 CKPT round 12 backtest and own-pace defect measured snapshot 1b1dbb7c26d5
