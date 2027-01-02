@@ -19,15 +19,16 @@ self-test: Python's `raise X`, `sys.exit(<not 0>)`, `return <1..>` and
 through: the raise becomes `pass`, the status becomes 0. Its key is its function
 and its line's text, so a moved line keeps its entry.
 
-`check` refuses three things. (1) A site on a line the diff wrote whose
+`check` refuses four things. (1) A site on a line the diff wrote whose
 neutering leaves the tool's self-test green: each is driven, old or new, because
 the line is in the author's hands now. (2) An entry the base's list does not
 have: the list may only fall. (3) A touched site it did not drive, because the
 tool's self-test is red unedited, hangs, or the budget ran out: unmeasured is
-not passed. Untouched old sites are not driven: that is `measure`, by hand.
+not passed. (4) A tool with refusals and no control that the base does not list: a
+new one, or one whose self-test lost its workflow line. Untouched old sites are not driven: that is `measure`, by hand.
 
 WHAT IT DOES NOT SEE. A tool no workflow line starts with a self-test word: it
-has no control to ask, so its touched sites are printed `no control`, counted,
+has no control to ask, so the touched sites of a listed one are printed `no control`, counted,
 and not refused (a test under tests/ may hold them). A self-test a diff weakens while the refusal's
 line stays. The `if __name__` block, which carries the self-test's own status: a
 self-test that printed FAIL and exited 0 is the tally's matter
@@ -61,7 +62,8 @@ LIST = "tools/ci/untested_refusals.json"
 COMMENT = ("Refusals of tools/ whose neutering leaves the tool's own self-test green, or was never driven, by file, each as its function "
            "and a digest of its line (`refusal_sites.py list` prints the lines). "
            "tools/ci/refusal_sites.py check refuses an entry the base does not have; an entry whose line is gone counts for "
-           "nothing and `measure` drops it.")
+           "nothing and `measure` drops it. `no_control` names the tools that hold refusals and have no self-test a workflow starts; it may "
+           "only fall too.")
 TEST_NAME = re.compile(r"self_?test|_test$|^test_|^_?assert|_control$|_fixture|_mutant", re.I)
 # The tools whose control is another file, or the plain run.
 CONTROLS = {"tools/policy/policy_lint.mjs": ["node", "tools/policy/policy_lint_mutants.mjs"],
@@ -264,6 +266,16 @@ def drive(root: Path, work: list[tuple[str, str, Site]], ctl: dict[str, list[str
     return out
 
 
+def unheld(root: Path) -> list[str]:
+    """The tools that hold a refusal and have no control to ask."""
+    ctl = controls(root)
+    return [p for p in tools(root) if p not in ctl and sites(p, (root / p).read_text())]
+
+
+def read_bare(text: str | None) -> set[str]:
+    return set((json.loads(text) if text else {}).get("no_control", []))
+
+
 def read_list(text: str | None) -> dict[str, list[str]]:
     return json.loads(text)["untested"] if text else {}
 
@@ -288,14 +300,18 @@ def check(root: Path, base: str, budget_s: float, jobs: int, clone: Callable[[Pa
     if lines is None:
         print(f"refusal_sites: REFUSED: git cannot diff against {base}; nothing was judged", file=sys.stderr)
         return 1
-    own = read_list((root / LIST).read_text() if (root / LIST).is_file() else None)
+    text = (root / LIST).read_text() if (root / LIST).is_file() else None
+    own, bare = read_list(text), read_bare(text)
     mb = git(root, "merge-base", base, "HEAD").stdout.strip()
     was = git(root, "show", f"{mb}:{LIST}")
-    old = read_list(was.stdout) if was.returncode == 0 else own    # the pull request that adopts the list
+    old, old_bare = (read_list(was.stdout), read_bare(was.stdout)) if was.returncode == 0 else (own, bare)    # the adopting pull request
     names = {n: o for st, o, n in (x.split("\t") for x in git(root, "diff", "--name-status", "-M", mb, "--", "tools").stdout.splitlines() if x.startswith("R"))}
     rise = [(p, k) for p, ks in own.items() for k in ks if k not in old.get(names.get(p, p), ())]
     for p, k in rise:
         print(f"  RISE       {p} {k}: the list may only fall; give this refusal a self-test arm")
+    loose = sorted({p for p in bare if names.get(p, p) not in old_bare} | set(unheld(root)) - bare)
+    for p in loose:
+        print(f"  NO CONTROL {p}: it holds refusals, no workflow line starts its self-test, and the base does not list it")
     subjects = set(tools(root))
     work = [(p, k, s) for p in sorted(set(lines) & subjects) for k, s in sites(p, (root / p).read_text()).items() if s.line in lines[p]]
     got = drive(root, work, controls(root), jobs, budget_s, clone) if work else {}
@@ -305,8 +321,8 @@ def check(root: Path, base: str, budget_s: float, jobs: int, clone: Callable[[Pa
     bad = [v for v in got.values() if v not in ("killed", NO_CONTROL)]
     print(f"refusal_sites: {len(work)} touched refusal(s), {len(work) - len(bad) - free} held by the tool's self-test, {len(bad)} not, "
           f"{free} in a tool with no control; "
-          f"{left} old untested, {len(rise)} added to the list")
-    return 1 if bad or rise else 0
+          f"{left} old untested, {len(rise)} added to the list; {len(bare)} tools with no control, {len(loose)} new")
+    return 1 if bad or rise or loose else 0
 
 
 def measure(root: Path, only: list[str], jobs: int, clone: Callable[[Path, Path], object]) -> int:
@@ -324,7 +340,8 @@ def measure(root: Path, only: list[str], jobs: int, clone: Callable[[Path, Path]
 
 
 def write_list(root: Path, own: dict[str, list[str]]) -> None:
-    (root / LIST).write_text(json.dumps({"_comment": COMMENT, "untested": {p: sorted(ks) for p, ks in sorted(own.items()) if ks}},
+    (root / LIST).write_text(json.dumps({"_comment": COMMENT, "untested": {p: sorted(ks) for p, ks in sorted(own.items()) if ks},
+                                         "no_control": unheld(root)},
                                         indent=1, ensure_ascii=False) + "\n")
 
 
@@ -375,6 +392,10 @@ def self_test() -> int:
     two = entry("main: return 2")
     wf = "jobs:\n  j:\n    steps:\n      - run: python3 -I tools/t.py --self-test\n"
     wiring = (ROOT / "tools/audit/seat/selftest_wiring.py").read_text()
+    bare = "def f(x):\n    if x:\n        raise ValueError(x)\n"
+
+    def kept(held: list[str], *more: str) -> str:
+        return json.dumps({"untested": {"tools/t.py": held}, "no_control": ["tools/audit/seat/selftest_wiring.py", "tools/u.py", *more]})
     with tempfile.TemporaryDirectory() as d:
         root = Path(d) / "r"
         root.mkdir()
@@ -382,7 +403,7 @@ def self_test() -> int:
 
         def put(**files: str) -> None:
             for rel, body in {"tools/t.py": tool, ".github/workflows/w.yml": wf, "tools/audit/seat/selftest_wiring.py": wiring,
-                              LIST: json.dumps({"untested": {"tools/t.py": [two]}}), **files}.items():
+                              "tools/u.py": bare, LIST: kept([two]), **files}.items():
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(body)
 
@@ -390,7 +411,7 @@ def self_test() -> int:
             put(**files)
             def clone(src: Path, dst: Path) -> None:
                 throwaway_git_clone(src, dst, "-q", cwd=src)
-                for rel in ("tools/t.py", ".github/workflows/w.yml"):
+                for rel in ("tools/t.py", "tools/u.py", ".github/workflows/w.yml"):
                     (dst / rel).write_text((src / rel).read_text())
             with contextlib.redirect_stdout(io.StringIO()) as buf, contextlib.redirect_stderr(buf):
                 rc = check(root, "main", budget, 2, clone)
@@ -408,13 +429,16 @@ def self_test() -> int:
              0, "1 touched refusal(s), 1 held"),
             ("a new refusal no arm holds is refused", {"tools/t.py": tool.replace("    return 0\nif __name__", new)}, 60, 1, "SURVIVED"),
             ("an old untested refusal is refused once its line is edited", {"tools/t.py": tool.replace("return 2\n", "return 2  # x\n")}, 60, 1, "SURVIVED"),
-            ("a new entry on the list is refused", {LIST: json.dumps({"untested": {"tools/t.py": [entry("main: return 1"), two]}})}, 60, 1, "RISE"),
-            ("an entry taken off the list passes (null control)", {LIST: json.dumps({"untested": {}})}, 60, 0, "0 old untested, 0 added"),
+            ("a new entry on the list is refused", {LIST: kept([entry("main: return 1"), two])}, 60, 1, "RISE"),
+            ("an entry taken off the list passes (null control)", {LIST: kept([])}, 60, 0, "0 old untested, 0 added"),
             ("a self-test that is red unedited leaves the site not driven, and refused",
              {"tools/t.py": tool.replace("return 1\n", "return 3\n")}, 60, 1, "NOT DRIVEN"),
             ("a site past the budget is not driven, and refused", {"tools/t.py": tool.replace("return 1\n", "return 1  # x\n")}, 0, 1, "NOT DRIVEN"),
-            ("a touched site of a tool with no control is counted, not refused",
-             {"tools/t.py": tool.replace("return 2\n", "return 2  # x\n"), ".github/workflows/w.yml": "jobs: {}\n"}, 60, 0, "1 in a tool with no control"),
+            ("a touched site of a listed tool with no control is counted, not refused (null control)",
+             {"tools/u.py": bare.replace("(x)\n", "(x)  # x\n")}, 60, 0, "1 in a tool with no control"),
+            ("a tool whose self-test lost its workflow line is refused", {".github/workflows/w.yml": "jobs: {}\n"}, 60, 1, "NO CONTROL tools/t.py"),
+            ("and putting it on the list does not help", {".github/workflows/w.yml": "jobs: {}\n", LIST: kept([two], "tools/t.py")}, 60, 1, "NO CONTROL tools/t.py"),
+            ("a new tool with a refusal and no self-test is refused", {"tools/v.py": bare}, 60, 1, "NO CONTROL tools/v.py"),
         )
         for name, files, budget, rc, say in cases:
             got = lane(budget, **files)

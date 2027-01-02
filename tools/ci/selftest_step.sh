@@ -56,7 +56,7 @@ traced() { # <trace file> <command...>: run the command under strace into the fi
   shift
   exec strace -f -q -y --seccomp-bpf -e trace="$SYSCALLS" -o "$out" -- "$@"
 }
-COUNTED='(^|[^0-9.])[1-9][0-9]*(/[0-9]+)? (checks?|pins|passed|arms|check\(s\)|assertion\(s\)|probe\(s\)|gated step\(s\))([^a-z]|$)|(^| )passed=[1-9]'
+COUNTED='(^|[^0-9./])[1-9][0-9]*(/[0-9]+)? (checks?|pins|passed|arms|check\(s\)|assertion\(s\)|probe\(s\)|gated step\(s\))([^a-z]|$)|(^| )passed=[1-9]'
 LOST='(^|[^0-9.=])[1-9][0-9]* (failed|FAILED)([^a-zA-Z]|$)|(^| )failed=[1-9]'
 CHECK_LINE='^[[:space:]]*(ok|PASS|killed)([[:space:]]|$)'
 TALLIES=          # a file, a line per program that showed one: a step pipes its programs into tee
@@ -128,6 +128,7 @@ if [ "${1:-}" = --self-test ]; then
   ck "a program that prints its checks one by one passes (null control)" 0 'python3 lines.py --self-test'
   ck "an emptied program is refused" 'named no check it ran' 'python3 silent.py --self-test'
   ck "zero checks are no tally" 'named no check it ran' 'python3 none.py --self-test'
+  say nought '"0/12 passed"'; ck "nor are 0 of 12" 'named no check it ran' 'python3 nought.py --self-test'
   ck "the word ok alone is no tally" 'named no check it ran' 'python3 word.py --self-test'
   ck "an emptied program is refused behind a pipe" 'named no check it ran' 'python3 silent.py --self-test | tee log'
   ck "one emptied program beside a good one is refused" "silent.py --self-test' exited 0" $'python3 good.py --self-test\npython3 silent.py --self-test'

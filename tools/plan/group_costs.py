@@ -529,6 +529,13 @@ def build(args, ledger_lines, roster, tokens, cap, prev, now):
 
 # ---------------------------------------------------------------- self-test
 def self_test():
+    n = 0
+
+    def held(ok, what=""):
+        nonlocal n
+        n += 1
+        assert ok, what
+
     now = iso("2026-12-07T00:00:00Z")
     roster = {"groups": [
         {"group": "G-ALPHA-WORK", "size": "M", "model": {"fixer": "opus"}, "resume": {"stage": "done"}},
@@ -564,28 +571,28 @@ def self_test():
         tokens = [("2026-12-06T12:00:00Z", "orchestrator", 77.0)]
         r1 = build(a, ledger(), roster, tokens, cap, None, now)
         # null control: the calibration reproduces the measured change
-        assert abs(r1["calibration"]["reproduced_pct"] - 50) < 1e-6, r1["calibration"]
+        held(abs(r1["calibration"]["reproduced_pct"] - 50) < 1e-6, r1["calibration"])
         # owner act costs nothing; an open PR costs less than a fresh group of a larger size would
-        assert r1["groups"]["G-OWN"]["p50"] == 0.0
-        assert r1["groups"]["G-OPEN"]["p50"] > 0 and r1["groups"]["G-NEW"]["p50"] > 0
-        assert "G-ALPHA-WORK" not in r1["groups"]
+        held(r1["groups"]["G-OWN"]["p50"] == 0.0)
+        held(r1["groups"]["G-OPEN"]["p50"] > 0 and r1["groups"]["G-NEW"]["p50"] > 0)
+        held("G-ALPHA-WORK" not in r1["groups"])
         # zero new samples: a refit with the previous output changes nothing
         r2 = build(a, ledger(), roster, tokens, cap, r1, now)
         for k in r1["classes"]:
-            assert r1["classes"][k]["blended"] == r2["classes"][k]["blended"], k
-        assert r1["scale"] == r2["scale"]
+            held(r1["classes"][k]["blended"] == r2["classes"][k]["blended"], k)
+        held(r1["scale"] == r2["scale"])
         # a spike in one class moves only that class, and by at most CLAMP
         r3 = build(a, ledger(extra_fix_h=15, n_recent=6), roster, tokens, cap, r1, now)
         k = "fixer/opus/M"
-        assert r3["classes"][k]["blended_hours"] > r1["classes"][k]["blended_hours"]
-        assert abs(r3["classes"][k]["blended_hours"] - round(r1["classes"][k]["blended_hours"] * 1.30, 4)) < 1e-3  # the spike hits the +30 % clamp exactly
+        held(r3["classes"][k]["blended_hours"] > r1["classes"][k]["blended_hours"])
+        held(abs(r3["classes"][k]["blended_hours"] - round(r1["classes"][k]["blended_hours"] * 1.30, 4)) < 1e-3)  # the spike hits the +30 % clamp exactly
         for kk in r1["classes"]:
             if kk != k:
-                assert r3["classes"][kk]["blended_hours"] == r1["classes"][kk]["blended_hours"], kk
-        assert abs(r3["scale"] / r1["scale"] - 1) <= 0.30 + 1e-9
+                held(r3["classes"][kk]["blended_hours"] == r1["classes"][kk]["blended_hours"], kk)
+        held(abs(r3["scale"] / r1["scale"] - 1) <= 0.30 + 1e-9)
         # under MIN_SAMPLES the class does not move: three recent samples stay under the floor of four
         r4 = build(a, ledger(extra_fix_h=15, n_recent=3), roster, tokens, cap, r1, now)
-        assert r4["classes"][k]["blended_hours"] == r1["classes"][k]["blended_hours"]
+        held(r4["classes"][k]["blended_hours"] == r1["classes"][k]["blended_hours"])
     finally:
         KNOWN_WASTE = saved
     # which roster, and so which round's state paths, is roster_lib's answer, never a literal:
@@ -611,21 +618,21 @@ def self_test():
         commit("wave-r7-groups.json", roster)
         subprocess.run(["git", "-C", repo, "checkout", "-q", "main"], check=True)
         ns = argparse.Namespace(roster=None, repo=repo, roster_ref="side", roster_path=None, round=None)
-        assert load_roster(ns) == (roster, 7), "the newest roster at --roster-ref, and its round"
-        assert load_roster(argparse.Namespace(**{**vars(ns), "roster_path": f"{rl.ROSTERS_DIR}/wave-r6-groups.json"})) == (r6, 6)
-        assert load_roster(argparse.Namespace(**{**vars(ns), "roster_ref": "main"})) == (r6, 6), "null control: main's roster"
-        assert load_roster(argparse.Namespace(**{**vars(ns), "round": 9})) == (roster, 9), "--round overrides"
+        held(load_roster(ns) == (roster, 7), "the newest roster at --roster-ref, and its round")
+        held(load_roster(argparse.Namespace(**{**vars(ns), "roster_path": f"{rl.ROSTERS_DIR}/wave-r6-groups.json"})) == (r6, 6))
+        held(load_roster(argparse.Namespace(**{**vars(ns), "roster_ref": "main"})) == (r6, 6), "null control: main's roster")
+        held(load_roster(argparse.Namespace(**{**vars(ns), "round": 9})) == (roster, 9), "--round overrides")
         try:
             load_roster(argparse.Namespace(**{**vars(ns), "roster_path": f"{rl.ROSTERS_DIR}/wave-r0-absent.json"}))
             raise AssertionError("a roster path the ref does not carry was read")
         except SystemExit as exc:
-            assert "REFUSED" in str(exc), exc
+            held("REFUSED" in str(exc), exc)
     # a group with open carries and no closed group of size S or its own size draws the one-seat
     # default pool, as every other stage does, never an empty one
     cls = {"fixer/opus/M": {"obs": [2.0], "blended_hours": 2.0},
            "reviewer/opus/-": {"obs": [1.0], "blended_hours": 1.0}}
     got = simulate({"size": "M"}, "carries-open", collections.Counter(), {}, 1.0, cls, 1.0, random.Random(1), 5)
-    assert got == (3.0, 3.0, {"fixer": 1.0, "reviewer": 1.0}, "S"), got
+    held(got == (3.0, 3.0, {"fixer": 1.0, "reviewer": 1.0}, "S"), got)
     # main's default state paths take the round from the roster, or --round with a --roster fixture
     with tempfile.TemporaryDirectory() as td:
         def state(n):
@@ -641,14 +648,14 @@ def self_test():
             json.dump(roster, fh)
         common = ["--now", "2026-12-07T00:00:00Z", "--sims", "50"]
         d = state(7)
-        assert main(["--state", d, "--roster", rf, "--round", "7", *common]) is None
-        assert sorted(json.load(open(os.path.join(d, "r7", "capacity", "group-costs.json")))["groups"]) == ["G-NEW", "G-OPEN", "G-OWN"]
+        held(main(["--state", d, "--roster", rf, "--round", "7", *common]) is None)
+        held(sorted(json.load(open(os.path.join(d, "r7", "capacity", "group-costs.json")))["groups"]) == ["G-NEW", "G-OPEN", "G-OWN"])
         try:  # a fixture roster names no round: refused, never a guessed one
             main(["--state", state(8), "--roster", rf, *common])
             raise AssertionError("a --roster fixture with no --round wrote to a guessed round")
         except SystemExit as exc:
-            assert exc.code == 2, exc
-    print("group_costs self-test: 7 checks, 0 failed (each assertion ends the run: null control, zero-sample stability, spike isolation, clamp, min samples, roster resolution, state paths)")
+            held(exc.code == 2, exc)
+    print(f"group_costs self-test: {n} checks, 0 failed (the first that fails ends the run)")
 
 
 def main(argv=None):
