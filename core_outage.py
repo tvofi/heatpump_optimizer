@@ -33,7 +33,7 @@ async def main():
     _nightly, seeded = base.seed()
     eid, phone = seeded["entry_id"], []
     ROOT.mkdir(parents=True, exist_ok=True)
-    base.prepare(ROOT, PORT, seeded, "normal")
+    base.prepare(ROOT, PORT, seeded, "normal", *([""] if "phone" in base.prepare.__code__.co_varnames[:5] else []))
     store(eid)
     sys.path.insert(0, str(ROOT))
     from homeassistant import bootstrap, const, runner

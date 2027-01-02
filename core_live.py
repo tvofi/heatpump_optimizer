@@ -34,7 +34,7 @@ async def main():
     eid, phone = seeded["entry_id"], []
     if CASE != "night2":
         ROOT.mkdir(parents=True, exist_ok=True)
-        base.prepare(ROOT, PORT, seeded, "normal")
+        base.prepare(ROOT, PORT, seeded, "normal", *([""] if "phone" in base.prepare.__code__.co_varnames[:5] else []))
     if CASE in ("night1", "night2"):
         now = dt.datetime.now(ZoneInfo("Europe/Stockholm"))
         auto = json.loads((ROOT / "automations.yaml").read_text())
