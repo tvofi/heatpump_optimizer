@@ -73,6 +73,7 @@ def choose(s, last, o):
             a, sl = endgap(s.h, r, first); short = (first[8][0][0] < s.h["want"] - .05).any()
             if short and max(a.max(), sl.max()) > .02: continue
         if o.get("guard") == "short" and (first[8][0][0] < s.h["want"] - .05).any(): continue
+        if not (r[0][0] < best[0][0][0] - mar and r[0][0] < J0 - mar): continue
         if o.get("worth"):
             if "lam" not in s.__dict__: s.lam = (worth1 if o['worth'] == 1.5 else worth)(s)
             lam, pick, _ = s.lam; cop, s.cop = s.cop, 1e12
