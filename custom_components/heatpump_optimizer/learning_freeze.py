@@ -19,16 +19,23 @@ the freeze notes) and are kept verbatim.
 from __future__ import annotations
 
 import enum
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 from typing import Any
+from weakref import WeakKeyDictionary
+
+from .drift import departed, not_ahead, utc_elapsed_seconds, utc_instant, utc_shift
 
 REASON_EXTERNAL_HEAT = "external_heat_source"
 REASON_DEFROSTING = "defrosting"
+#: The one of ``Facts.signals`` that says nothing against the sensors.
+REASON_COOLING = "pump_cooling"
 REASON_VENTILATION = "ventilation"
 REASON_AWAY = "away"
 REASON_AWAY_RECOVERY = "away_recovery"
 REASON_UNPLANNED_CHARGE = "unplanned_charge"
+REASON_DUTY_MISSED = "duty_missed"
 REASON_AT_RUNNING_FLOOR = "at_running_floor"
 REASON_CHARGE_OPEN = "charge_open"
 REASON_ASK_IGNORED = "ask_ignored"
@@ -62,7 +69,12 @@ class Sample(enum.Enum):
     COMFORT = "comfort"
     #: heat the plan put into space heating, attributed by its split
     SPACE_HEAT = "space_heat"
-    #: the same, on metered heat: no room air in the sample (R10-COP-GATE item E)
+    #: the pump's own supply water or draw at this read, against what the space plan asked of it (the heat curve's
+    #: offset, a COP with no metered heat)
+    PUMP_READING = "pump_reading"
+    #: a tick of the system-identification experiment, whose fit reads the room against the heat it asked for
+    EXPERIMENT = "experiment"
+    #: the plan's space heat on metered heat: no room air in the sample (R10-COP-GATE item E)
     METERED_SPACE_HEAT = "metered_space_heat"
     #: a running-draw ceiling sample of a draw-range experiment
     CEILING = "ceiling"
@@ -72,18 +84,28 @@ class Sample(enum.Enum):
     DELIVERED_RATIO = "delivered_ratio"
 
 
+#: The plan's space heat with no meter on it: replayed over the interval, read at its end, or asked by an experiment.
+_UNMETERED_SPACE = frozenset({Sample.SPACE_HEAT, Sample.PUMP_READING, Sample.EXPERIMENT})
+#: Kinds a room source falsifies: every one the room's own air decides.
+_ROOM_KINDS = frozenset({Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT}) | _UNMETERED_SPACE
+#: Kinds that take the interval's heat for the house's: a tank charge nobody asked for falsifies them, as does a gap.
+_SPACE_KINDS = frozenset({Sample.SPACE_HEAT, Sample.PUMP_READING, Sample.METERED_SPACE_HEAT, Sample.STORE, Sample.DELIVERED_RATIO})
 #: Kinds the open-window detector refuses: every one with room air in it.
-_ROOM_AIR_KINDS = frozenset(
-    {Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT, Sample.SPACE_HEAT, Sample.CEILING}
-)
+_ROOM_AIR_KINDS = _ROOM_KINDS | {Sample.CEILING}
+#: Kinds that read the pump's water or the room at one instant: a defrost spoils them until the water has recovered.
+#: Every kind but these and the metered heat replays the interval, whose derate carries the defrost's loss, or reads
+#: a room or an idle tank.
+_INSTANT_KINDS = frozenset({Sample.STORE, Sample.PUMP_READING, Sample.CEILING, Sample.COMFORT})
+#: Kinds a defrost refuses only while it stands. What an ended one cost is in the metered heat, and below 0 degC
+#: nothing else brings it into the COP; an experiment runs for hours, and would never end in frost.
+_STANDING_KINDS = _INSTANT_KINDS | {Sample.METERED_SPACE_HEAT, Sample.EXPERIMENT}
 #: Kinds an away period falsifies: the occupancy-borne ones.
 _AWAY_KINDS = frozenset({Sample.OCCUPANCY, Sample.COMFORT, Sample.TANK_DRAW})
 #: Kinds a standing space pump falsifies: each replays or scores heat the plan
 #: believes reached a room. The comfort and the occupancy kind go with them: a
 #: room warm with no water moving says nothing of the curve, nor that the
 #: resident is content with what the plan did (R12-OWNER-CIRCULATION-PLANNING).
-_PUMPED_KINDS = frozenset({Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT, Sample.SPACE_HEAT,
-                           Sample.METERED_SPACE_HEAT})
+_PUMPED_KINDS = _ROOM_KINDS | {Sample.METERED_SPACE_HEAT}
 
 
 @dataclass(frozen=True)
@@ -93,7 +115,9 @@ class Facts:
     external_heat: bool = False
     #: ``PumpSignals.freeze_reason``: online, fault, cooling mode
     signals: str | None = None
+    #: a defrost stands now, or stood since the sample opened and too recently (:data:`DEFROST_RECOVERY`)
     defrosting: bool = False
+    defrosted: bool = False
     #: configured readings that are unusable: key -> problem
     unusable: Mapping[str, str] = field(default_factory=dict)
     ventilation: bool = False
@@ -123,6 +147,8 @@ class Evidence:
 
     #: ``heat_energy``: an unobserved interval the plan put no hot water in, over which the tank rose
     unplanned_charge: bool = False
+    #: ``heat_energy``: the duty reading of this house missed the interval, so nobody knows what it served
+    duty_missed: bool = False
     #: ``draw_range``: the experiment's draw sat at the running floor in force
     at_running_floor: bool = False
     #: ``dhw_learning``: the interval starts or ends on a heated sample of an open charge
@@ -133,22 +159,14 @@ class Evidence:
     room_heat: str = ROOM_HEAT_UNSEEN
 
 
-def space_evidence(
-    meter: Any, split: tuple[float, float], *, room_heat: str = ROOM_HEAT_UNSEEN,
-) -> Evidence:
-    """A space-heat ask's evidence for the interval ``split`` planned (#3760, D12-s3-03)."""
-    return Evidence(unplanned_charge=meter.unplanned_charge(split), room_heat=room_heat)
-
-
 NO_EVIDENCE = Evidence()
 ACCOUNTED_ROOM_EVIDENCE = Evidence(room_heat=ROOM_HEAT_ACCOUNTED)
 EXCLUDED_ROOM_EVIDENCE = Evidence(room_heat=ROOM_HEAT_EXCLUDED)
-_ROOM_SOURCE_KINDS = frozenset({Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT, Sample.SPACE_HEAT})
 
 
-def space_heat(metered: bool) -> Sample:
-    """The space-heat kind of a sample whose heat is ``metered``, or inferred from the room."""
-    return Sample.METERED_SPACE_HEAT if metered else Sample.SPACE_HEAT
+def cop_sample(metered: bool) -> Sample:
+    """The kind of a COP sample: its heat ``metered``, or the draw alone read against the ask."""
+    return Sample.METERED_SPACE_HEAT if metered else Sample.PUMP_READING
 
 
 #: The additive reasons, after the shared ones and in this order: each with
@@ -160,18 +178,17 @@ _ADDITIVE: tuple[tuple[str, frozenset[Sample], Callable[[Facts, Evidence], bool]
     (REASON_AWAY_RECOVERY, frozenset({Sample.COMFORT}), lambda f, e: f.away_recovery),
     # A second heat source (#4001): heat the pump did not supply, so every
     # kind with the house's response in it idles (design 558aa60aa6 4a, D8).
-    (REASON_HYBRID_SOURCE, frozenset({Sample.ROOM_AIR, Sample.OCCUPANCY, Sample.COMFORT, Sample.SPACE_HEAT,
-                                      Sample.METERED_SPACE_HEAT, Sample.STORE}), lambda f, e: f.hybrid_source),
+    (REASON_HYBRID_SOURCE, _PUMPED_KINDS | {Sample.STORE}, lambda f, e: f.hybrid_source),
     (REASON_HYBRID_STORE_CHARGE, frozenset({Sample.PLANT, Sample.STORE}), lambda f, e: f.hybrid_store_charge),
     (REASON_HYBRID_OWNS_DHW, frozenset({Sample.TANK_DRAW, Sample.PLANT}), lambda f, e: f.hybrid_owns_dhw),
-    (REASON_ROOM_SOURCE_UNMODELLED, _ROOM_SOURCE_KINDS,
+    (REASON_ROOM_SOURCE_UNMODELLED, _ROOM_KINDS,
      lambda f, e: f.room_source_unknown and e.room_heat != ROOM_HEAT_EXCLUDED),
-    (REASON_ROOM_SOURCE, _ROOM_SOURCE_KINDS,
+    (REASON_ROOM_SOURCE, _ROOM_KINDS,
      lambda f, e: f.room_source_releasing and e.room_heat == ROOM_HEAT_UNSEEN),
     # The delivered ratio reads the whole meter against a space ask: a tank charge is no derate (#3760).
-    (REASON_UNPLANNED_CHARGE, frozenset({Sample.SPACE_HEAT, Sample.METERED_SPACE_HEAT, Sample.STORE,
-                                         Sample.DELIVERED_RATIO}),
-     lambda f, e: e.unplanned_charge),
+    (REASON_UNPLANNED_CHARGE, _SPACE_KINDS | {Sample.EXPERIMENT}, lambda f, e: e.unplanned_charge),
+    # An excursion that is over ends no experiment, which runs for hours; each of its ticks is one sample of many.
+    (REASON_DUTY_MISSED, _SPACE_KINDS, lambda f, e: e.duty_missed),
     (REASON_AT_RUNNING_FLOOR, frozenset({Sample.CEILING}), lambda f, e: e.at_running_floor),
     (REASON_CHARGE_OPEN, frozenset({Sample.TANK_DRAW}), lambda f, e: e.charge_open),
     (REASON_ASK_IGNORED, frozenset({Sample.DELIVERED_RATIO}), lambda f, e: e.ask_ignored),
@@ -210,6 +227,83 @@ def off_plan(why: str | None) -> bool:
         REASON_DEFROSTING, REASON_SPACE_PUMP_STILL, REASON_SPACE_PUMP_MIXED)
 
 
+def sensors_unsound(facts: Facts, keys: tuple[str, ...]) -> str | None:
+    """Why the readings themselves cannot be trusted, or ``None``: a fault, an offline pump, an unusable reading.
+
+    What the plant did (a defrost, a boost, cooling) is no fault of a sensor (#5412)."""
+    if facts.signals is not None and facts.signals != REASON_COOLING:
+        return facts.signals
+    return next((f"{facts.unusable[k]}:{k}" for k in keys if k in facts.unusable), None)
+
+
+#: How long after a defrost the pump's water is still not its steady running's.
+DEFROST_RECOVERY = timedelta(minutes=30)
+#: A state seen only between reads, in every interval for this long, is a signal that flaps.
+FLAP_BLIND_H = 3.0
+
+
+class Stood:
+    """When each plant state that refuses a sample last stood: a sample asks with its own opening (:meth:`since`).
+
+    Told by the cycle's own read (:meth:`observe`) and by the state changes
+    between two reads (:meth:`saw`), the only sight of a state that came and
+    went there (#5347). A signal that flaps through every interval for
+    ``FLAP_BLIND_H``, and no read finds standing, says nothing of the pump:
+    until one does it counts for nothing, or a house with a poor connection
+    would never learn. A defrost is no such signal: frost weather does bring
+    one to every interval.
+    """
+
+    def __init__(self) -> None:
+        self._seen: dict[str, datetime] = {}
+        #: Per state, the first of the unbroken run of intervals it was seen inside, never at a read.
+        self._flaps: dict[str, datetime] = {}
+        self._at: datetime | None = None
+
+    def saw(self, why: str, at: datetime) -> None:
+        """``why`` stood at ``at``, between two reads."""
+        self._seen[why] = at
+
+    def observe(self, now: datetime, standing: Iterable[str]) -> None:
+        """Close the interval ending at this cycle's read, ``standing`` being what it found.
+
+        A mark ahead of ``now`` (the clock was set back) is taken as now, and ages from here."""
+        opened, self._at = self._at, now
+        stands = dict.fromkeys(standing, now)
+        self._seen = {why: not_ahead(at, now) or now for why, at in self._seen.items()} | stands
+        self._flaps = {why: self._flaps.get(why, now) for why, at in self._seen.items()
+                       if why not in stands and why != REASON_DEFROSTING and opened is not None and departed(((why, at),), opened)}
+
+    def since(self, opened: datetime, now: datetime) -> frozenset[str]:
+        """The states that stood at ``opened`` or after it; a defrost, within ``DEFROST_RECOVERY`` of ``now`` too.
+
+        So a long interval looks no further back for one than a short interval does."""
+        recovering = utc_shift(now, -DEFROST_RECOVERY)
+        recent = max(opened, recovering, key=utc_instant)
+        return frozenset(why for why, at in self._seen.items() if not self._blind(why)
+                         and departed(((why, at),), recent if why == REASON_DEFROSTING else opened))
+
+    def passed(self, why: str | None) -> bool:
+        """Whether ``why`` is such a state and this cycle's read did not find it: it came and went."""
+        return why is not None and why in self._seen and self._seen[why] != self._at
+
+    def still(self, why: str | None) -> str | None:
+        """``why``, unless it is a state that has passed."""
+        return None if self.passed(why) else why
+
+    def _blind(self, why: str) -> bool:
+        began = self._flaps.get(why)
+        return began is not None and self._at is not None and utc_elapsed_seconds(self._at, began) > FLAP_BLIND_H * 3600.0
+
+
+_STOOD: WeakKeyDictionary[Any, Stood] = WeakKeyDictionary()
+
+
+def stood_of(coord: Any) -> Stood:
+    """The marks of ``coord``'s pump, made on first use."""
+    return _STOOD.get(coord) or _STOOD.setdefault(coord, Stood())
+
+
 def _unpumped(facts: Facts, sample: Sample) -> str | None:
     """Why the space pump refuses ``sample``. A store reads its own water, so it is refused only
     over a change: a stand is as good a window for it as a run."""
@@ -242,7 +336,7 @@ def _shared(facts: Facts, keys: tuple[str, ...], sample: Sample) -> str | None:
     # the cycle -- the interval's heat is negative while the learners
     # replay the commanded power as if it had flowed -- and happens
     # below the frost band too, where the COP learner's guard ends.
-    if facts.defrosting:
+    if facts.defrosting and sample in _STANDING_KINDS or facts.defrosted and sample in _INSTANT_KINDS:
         return REASON_DEFROSTING
     # An unusable input outranks ventilation deliberately: the heat-loss
     # learner treats "ventilation" as a pass-through to keep feeding
