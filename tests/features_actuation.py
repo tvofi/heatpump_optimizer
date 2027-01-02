@@ -12472,6 +12472,15 @@ async def _hl_closing():
         u.held.left.append(("_hl_u", hold))
         await _hl_or.async_let_go(u.hass, u.entry, u.cfg, "stop")
         _hl_u["a stop leaves an entity its slot left to the next start"], _HL_U["a stop leaves an entity its slot left to the next start"] = u.sent, []
+    for name, kind in (("a start after a stop that did not land says so", "stop"), ("no other hold is named so", "mode_off")):
+        async with _HlUnit() as u:
+            with _BrSwap(_hl_or, HOLDS={"_hl_u": _hl_or._given_on("a unit", kind)}):
+                await u.arm()
+                await _hl_or.async_setup(u.hass, u.entry, u.cfg)
+            _hl_u[name], _HL_U[name] = [m.split(";")[0] for m in u.said], (
+                ["The last run ended without switching a unit back on"] if kind == "stop" else [])
+    _hl_u["names"] = _hl_or._names(["x", "heat_curve", "disinfection"])
+    _HL_U["names"] = "the disinfection switch and the heat-curve entity and x"
     async with _HlUnit() as u:
         await u.arm()
         with _BrSwap(_hl_or.fault_hold, held=lambda _entry: True):
