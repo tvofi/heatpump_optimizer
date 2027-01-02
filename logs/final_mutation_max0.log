@@ -1,0 +1,87 @@
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:515 GUARD_OFF: if heater_ran:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:516 GUARD_OFF: if wood_configured:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:518 CLAMP_DROP: return (heater_free, "heater_free") if heater_free is not None else (min
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:518 RETURN_DEL: return (heater_free, "heater_free") if heater_free is not None else (min
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:680 BOOLOP: if heater is not None and dt > 0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:680 CMP_BOUND: if heater is not None and dt > 0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:680 GUARD_OFF: if heater is not None and dt > 0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:685 BOOLOP: terms = SettleTerms(over, pending.get("pv_export_price"), pending.get("w
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:967 RETURN_DEL: return finite_float(entry.get("sum"), 0.0) if isinstance(entry, dict) el
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:976 GUARD_OFF: if terms.heater_active:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:979 GUARD_OFF: elif terms.wood_free:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:988 GUARD_OFF: if heater.observed:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:990 BOOLOP: if heater.active and heater.source:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:990 GUARD_OFF: if heater.active and heater.source:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:992 GUARD_OFF: if heater.unmetered:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:994 GUARD_OFF: if heater.mild_weather:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1003 CMP_BOUND*2: has_line = any(ledger.line(month, name)["kwh"] > 0.0 or ledger.line(mont
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1005 GUARD_OFF: if not (has_meta or has_line or has_sav):
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1007 BOOLOP: if not has_sav and has_line:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1007 GUARD_OFF: if not has_sav and has_line:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1010 CMP_BOUND: if plan_kwh < MIN_CALIBRATION_KWH:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1010 GUARD_OFF: if plan_kwh < MIN_CALIBRATION_KWH:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1013 CLAMP_DROP: return max(0.0, actual_kwh) / plan_kwh, True
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1013 RETURN_DEL: return max(0.0, actual_kwh) / plan_kwh, True
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1017 GUARD_OFF: if status == "no_reading":
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1019 GUARD_OFF: if HEATER_SOURCE_BOTH in sources:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1021 CMP_BOUND: if mild_h > 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1021 GUARD_OFF: if mild_h > 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1023 BOOLOP: if sources.get(LINE_DHW_BOOSTER, 0.0) > 0.0 and sources.get(LINE_BACKUP_
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1023 CMP_BOUND*2: if sources.get(LINE_DHW_BOOSTER, 0.0) > 0.0 and sources.get(LINE_BACKUP_
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1023 GUARD_OFF: if sources.get(LINE_DHW_BOOSTER, 0.0) > 0.0 and sources.get(LINE_BACKUP_
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1025 GUARD_OFF: if status == "not_measured":
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1027 CMP_BOUND: return "cold_snap" if active_h > 0.0 else "none"
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1027 RETURN_DEL: return "cold_snap" if active_h > 0.0 else "none"
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1031 BOOLOP: return round(sek * (1.0 - 1.0 / cop), 2) if cop is not None and cop > 1.
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1031 CMP_BOUND: return round(sek * (1.0 - 1.0 / cop), 2) if cop is not None and cop > 1.
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1038 CMP_BOUND*2: has_billed = kwh > 0.0 or sek > 0.0
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1039 BOOLOP: if raw_active <= 0.0 and not has_billed:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1039 CMP_BOUND: if raw_active <= 0.0 and not has_billed:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1039 GUARD_OFF: if raw_active <= 0.0 and not has_billed:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1040 CMP_BOUND: return ("no_reading", None, None, None, None) if observed_h <= 0.0 else 
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1041 CMP_BOUND: if raw_active <= 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1041 GUARD_OFF: if raw_active <= 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1043 BOOLOP: if unmetered_h > 0.0 and not has_billed:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1043 CMP_BOUND: if unmetered_h > 0.0 and not has_billed:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1043 GUARD_OFF: if unmetered_h > 0.0 and not has_billed:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1045 CMP_BOUND: status = "partial" if unmetered_h > 0.0 else "measured"
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1046 RETURN_DEL: return status, round(raw_active, 2), round(kwh, 3), round(sek, 2), _heat
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1057 BOOLOP: if k.startswith(HEATER_HOURS_PREFIX) and (val := _meta_sum(meta, k)) > 0
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1057 CMP_BOUND: if k.startswith(HEATER_HOURS_PREFIX) and (val := _meta_sum(meta, k)) > 0
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1062 CMP_BOUND*3: if not configured and raw_active <= 0.0 and kwh <= 0.0 and sek <= 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1062 GUARD_OFF: if not configured and raw_active <= 0.0 and kwh <= 0.0 and sek <= 0.0:
+    ADDED UNPINNED custom_components/heatpump_optimizer/ledger.py:1080 CMP_BOUND: "notice_key": HEATER_MILD_NOTICE_KEY if mild_h > 0.0 else None,
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:290 CONST: HEATER_MILD_OUTDOOR_C = 5.0
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:327 BOOLOP: if heat.backup_heater is True and heat.dhw_booster is True:
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:327 GUARD_OFF: if heat.backup_heater is True and heat.dhw_booster is True:
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:329 GUARD_OFF: if carve_out is not None:
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:331 GUARD_OFF: if heat.backup_heater is True:
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:333 GUARD_OFF: if heat.dhw_booster is True:
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:335 RETURN_DEL: return LINE_IMMERSION
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:348 BOOLOP: (backup_cfg and heat.backup_heater is not None)
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:349 BOOLOP: or (booster_cfg and heat.dhw_booster is not None)
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:351 BOOLOP: or (latched and meter_ok)
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:360 CMP_BOUND: and outdoor_c >= HEATER_MILD_OUTDOOR_C
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:388 BOOLOP: active = heat.resistive_heat or (bool(latched) and meter_ok)
+    ADDED UNPINNED custom_components/heatpump_optimizer/pump_signals.py:396 BOOLOP: unmetered=active and carve_out is None,
+MUTATION TABLE REFUSED -- 73 unpinned site(s) against 2 at the ratchet base 27852e18712c4f2e0e40818a3e94bd0d82678026, 71 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base 27852e18712c4f2e0e40818a3e94bd0d82678026` records every one a driver kills.
+    custom_components/heatpump_optimizer/ledger.py:515 GUARD_OFF: if heater_ran:
+    custom_components/heatpump_optimizer/ledger.py:516 GUARD_OFF: if wood_configured:
+    custom_components/heatpump_optimizer/ledger.py:518 CLAMP_DROP: return (heater_free, "heater_free") if heater_free is not None else (min
+    custom_components/heatpump_optimizer/ledger.py:518 RETURN_DEL: return (heater_free, "heater_free") if heater_free is not None else (min
+    custom_components/heatpump_optimizer/ledger.py:680 BOOLOP: if heater is not None and dt > 0:
+    custom_components/heatpump_optimizer/ledger.py:680 CMP_BOUND: if heater is not None and dt > 0:
+    custom_components/heatpump_optimizer/ledger.py:680 GUARD_OFF: if heater is not None and dt > 0:
+    custom_components/heatpump_optimizer/ledger.py:685 BOOLOP: terms = SettleTerms(over, pending.get("pv_export_price"), pending.get("w
+    custom_components/heatpump_optimizer/ledger.py:967 RETURN_DEL: return finite_float(entry.get("sum"), 0.0) if isinstance(entry, dict) el
+    custom_components/heatpump_optimizer/ledger.py:976 GUARD_OFF: if terms.heater_active:
+    custom_components/heatpump_optimizer/ledger.py:979 GUARD_OFF: elif terms.wood_free:
+    custom_components/heatpump_optimizer/ledger.py:988 GUARD_OFF: if heater.observed:
+    custom_components/heatpump_optimizer/ledger.py:990 BOOLOP: if heater.active and heater.source:
+    custom_components/heatpump_optimizer/ledger.py:990 GUARD_OFF: if heater.active and heater.source:
+    custom_components/heatpump_optimizer/ledger.py:992 GUARD_OFF: if heater.unmetered:
+    custom_components/heatpump_optimizer/ledger.py:994 GUARD_OFF: if heater.mild_weather:
+    custom_components/heatpump_optimizer/ledger.py:1003 CMP_BOUND: has_line = any(ledger.line(month, name)["kwh"] > 0.0 or ledger.line(mont
+    custom_components/heatpump_optimizer/ledger.py:1003 CMP_BOUND: has_line = any(ledger.line(month, name)["kwh"] > 0.0 or ledger.line(mont
+    custom_components/heatpump_optimizer/ledger.py:1005 GUARD_OFF: if not (has_meta or has_line or has_sav):
+    custom_components/heatpump_optimizer/ledger.py:1007 BOOLOP: if not has_sav and has_line:

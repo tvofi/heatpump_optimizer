@@ -1,0 +1,19 @@
+
+=== R13-BACKUP-HEATER after (features.py @ 357502ec2b) ===
+
+-- electric backup heater accounting and calibration (R13-BACKUP-HEATER)
+  ok   R13-BACKUP-HEATER: backup heater running does not raise published saving through meter calibration
+  ok   R13-BACKUP-HEATER: all-heater month caps calibration at min(1.0, measured) (heater_cap)
+  ok   R13-BACKUP-HEATER: pre-upgrade month with resistive line caps calibration and never shows 0 hours
+  ok   R13-BACKUP-HEATER: wood + heater calibrates from clean intervals, else 1.0 (wood_heater_unclear)
+  ok   R13-BACKUP-HEATER: one owner matches RESISTIVE_LINES and computes extra_sek only when steady_cop > 1
+  ok   R13-BACKUP-HEATER: open month keeps actual heater hours/cost un-prorated, and COP <= 1 leaves extra_sek None
+  ok   R13-BACKUP-HEATER: booster, both-unsplit, unmetered, heater_on_power_meter=no, partial, and immersion without/with meter
+  ok   R13-BACKUP-HEATER: configured home with no readable signal reports no_reading (None, never 0); readable False reports 0
+  ok   R13-BACKUP-HEATER: mild weather (>= HEATER_MILD_OUTDOOR_C) sets notice_key hook; cold or missing outdoor leaves it None
+  ok   R13-BACKUP-HEATER: interval crossing month end splits heater hours and mild hours cleanly
+  ok   R13-BACKUP-HEATER null control: unconfigured home writes no heater meta, no heater line, and no electric_heater key
+  ok   R13-BACKUP-HEATER: notifier.py gains no electric heater event (waits for R13-MESSAGE-PATH)
+  ok   R13-BACKUP-HEATER boundaries: dt=0, active=False with source, zero meta, exact 1 kWh calibration, null basis, booster no_reading/no_meter, immersion sources, heater_on_meter_flag
+
+ALL 13 R13-BACKUP-HEATER AFTER (features.py) PASSED

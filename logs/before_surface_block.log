@@ -1,0 +1,9 @@
+
+=== R13-BACKUP-HEATER before (features_surface.py) ===
+
+-- electric backup heater surface and null control (R13-BACKUP-HEATER)
+  ok   R13-BACKUP-HEATER surface null control: unconfigured home publishes no electric_heater key and no heater meta/receipt lines
+  FAIL R13-BACKUP-HEATER surface: coordinator -> grid_view_bundle -> receipt keeps one cost owner and mild-weather hook  [(None, {'savings_baseline': {'kwh': 2.0, 'sek': 2.0}, 'savings_actual': {'kwh': 4.3, 'sek': 4.3}, 'savings_plan': {'kwh': 1.5, 'sek': 1.5}, 'dhw': {'kwh': 0.0, 'sek': 0.0}, 'space': {'kwh': 4.3, 'sek': 4.3}, 'spot': {'kwh': 2.3, 'sek': 2.3}, 'backup_heater': {'kwh': 2.0, 'sek': 2.0}})]
+  FAIL R13-BACKUP-HEATER surface: unavailable flag gives no_reading, idle readable False gives 0, heater_on_power_meter=no skips carve-out  [(None, None, None, {'savings_baseline': {'kwh': 2.0, 'sek': 2.0}, 'savings_actual': {'kwh': 4.3, 'sek': 4.3}, 'savings_plan': {'kwh': 1.5, 'sek': 1.5}, 'dhw': {'kwh': 0.0, 'sek': 0.0}, 'space': {'kwh': 4.3, 'sek': 4.3}, 'spot': {'kwh': 2.3, 'sek': 2.3}, 'backup_heater': {'kwh': 2.0, 'sek': 2.0}})]
+
+2 of 3 R13-BACKUP-HEATER BEFORE (features_surface.py) FAILED

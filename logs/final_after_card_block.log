@@ -1,0 +1,15 @@
+ heatpump-optimizer-card  v12.0.0 
+defined elements: heatpump-optimizer-card, heatpump-optimizer-process-card, heatpump-optimizer-card-editor, heatpump-optimizer-process-card-editor
+customCards: [{"type":"heatpump-optimizer-card","name":"Heat Pump Optimizer Card","description":"Plots heat-pump price, power and temperature plans on one shared time axis with per-series toggles.","preview":true},{"type":"heatpump-optimizer-process-card","name":"Heat Pump Optimizer Process Card","description":"Draws your heating system as a live process view (BETA): tanks, valves, pumps, flows and temperatures. It only reads.","preview":true}]
+  ok    the card carries a dictionary for every language the integration ships, and no other
+  ok    every card language is key-for-key with en and keeps en's placeholders
+  ok    and a planted missing key, dropped or unlisted extra placeholder, or extra key in any language fails it (null controls)
+  ok    a region-tagged hass.language reaches every card dictionary, de-DE included, and an unknown one falls back to en
+  ok    no navigation token in the card's code outside navigateTo
+  ok   R13-BACKUP-HEATER: measured heater row renders hours, cost, extra cost, mild weather and advice
+  ok   R13-BACKUP-HEATER: no_reading tells the home so and never shows 0
+  ok   R13-BACKUP-HEATER: not_measured shows hours and not measured, never 0.00 SEK
+  ok   R13-BACKUP-HEATER: partial shows cost and unmetered hours
+  ok   R13-BACKUP-HEATER: all six languages render with no bare savings.heater_ keys
+  ok   R13-BACKUP-HEATER null control: rows without electric_heater draw no heater block
+ALL 6 R13-BACKUP-HEATER CARD CHECKS PASSED
