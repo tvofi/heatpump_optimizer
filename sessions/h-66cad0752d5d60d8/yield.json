@@ -1,0 +1,44 @@
+{
+  "loads": {
+    ".claude/rules/brief-citations.md": 0,
+    ".claude/rules/ci-autofix.md": 0,
+    ".claude/rules/claim-files.md": 0,
+    ".claude/rules/comment-readback.md": 0,
+    ".claude/rules/defect-root-cause.md": 0,
+    ".claude/rules/delivery-status-tracking.md": 0,
+    ".claude/rules/finding-propagation.md": 0,
+    ".claude/rules/gate-scoping.md": 0,
+    ".claude/rules/ratchet-budgets.md": 0,
+    ".claude/rules/writing-for-agents.md": 0
+  },
+  "refusal_instruments": {
+    ".claude/hooks/pre-bash.sh": {
+      "hook": {
+        "nothing": 1
+      }
+    }
+  },
+  "refusals": {
+    "fix": 0,
+    "nothing": 1,
+    "override": 0,
+    "total": 1
+  },
+  "schema": 1,
+  "scope": {
+    "crash": 0,
+    "deferred": 0,
+    "killed": 0,
+    "marked at exit 0": 0,
+    "masked": 1,
+    "not-run": 0,
+    "unread": 0,
+    "usage": 0
+  },
+  "seat_class": "cloud",
+  "session_key": "h-66cad0752d5d60d8",
+  "sessions": 1,
+  "subagents": 0,
+  "t": "2027-01-02T05:03:02.607Z",
+  "workflows": 0
+}
