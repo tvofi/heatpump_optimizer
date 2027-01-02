@@ -8196,6 +8196,9 @@ const RUNNING_KW = 0.1;
 /** Above this draw, kW, a circuit carries part of a running step: the program's CHANNEL_ACTIVE_KW (compared likewise). */
 const CHANNEL_ACTIVE_KW = 0.05;
 
+/** The mean of the numbers in `list`, which is not empty. */
+const meanOf = (list) => list.reduce((a, b) => a + b, 0) / list.length;
+
 /** Whether plan step `row`, both circuits' draws on it, heats the circuit of `field`. */
 const channelHeats = (row, field) => Number(row[field]) > CHANNEL_ACTIVE_KW
   && (Number(row.space_power) || 0) + (Number(row.dhw_power) || 0) > RUNNING_KW;
@@ -8340,8 +8343,7 @@ const SlotModel = {
       .filter((p) => channelHeats(p, field))
       .map((p) => Number(p[field]))
       .filter(finiteNum);
-    if (!on.length) return 0;
-    return on.reduce((a, b) => a + b, 0) / on.length;
+    return on.length ? meanOf(on) : 0;
   },
 
   /** A channel as `price` takes it: `powerKw` while a run covers the step. */
@@ -19072,7 +19074,7 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
       if (!own) return { x: NaN, low: false };
       if (own.port) return { ...spot(own.port), low: own.lane === PROCESS_LANE.south };
       const at = portEnds(touching(ref)).map((r) => spot(r).x);
-      return { x: at.reduce((a, b) => a + b, 0) / at.length, low: false };
+      return { x: meanOf(at), low: false };
     }
     const [id, port] = ref.split(".");
     const row = processPlace(parts.get(id), plant);
