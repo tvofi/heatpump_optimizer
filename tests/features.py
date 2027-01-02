@@ -93956,9 +93956,7 @@ _cpd_ahead = _cpd_band([3.0] * 12, now_s=_CP_NOW - 3600.0)
 _cpd_agree = _cpd_band([4.5] * 12)
 _cpd_above = _cpd_band([6.0] * 12)
 _cpd_echo = _cpd_band([3.0] * 12, cap=_CPD_ECHO)
-_cpd_low = _cp_store([3.0] * 12, _CP_NOW)
-_cpd_low.top_borne = True  # runs asked for more have shown it (D2-s4-04)
-_cpd_lowmin = _cp_dr.solve_band(_cpd_low, _cp_params(3.5, 5.0), _CPD_CAP, _CP_NOW)
+_cpd_lowmin = _cp_dr.solve_band(replace(_cp_store([3.0] * 12), top_borne=True), _cp_params(3.5, 5.0), _CPD_CAP, _CP_NOW)
 _cpd_edge = _cpd_band([4.25] * 12)
 _cpd_rows = lambda b: (b.source, b.reason, b.max_kw, b.min_kw)  # noqa: E731
 R.check(
@@ -100997,10 +100995,9 @@ R.check(
 
 # Application: only under the predicate, min(F, top), plan_writes_power.
 _mf_set = _mf_dr.DrawRange(floor_kw=1.1, config=(0.53, 5.0))
-_mf_low_top = _mf_dr.DrawRange(floor_kw=1.1, config=(0.53, 5.0))
+_mf_low_top = _mf_dr.DrawRange(floor_kw=1.1, config=(0.53, 5.0), top_borne=True)  # shown by runs (D2-s4-04)
 for _k in range(12):
     _mf_low_top.observe_ceiling(1.0, -_k * 1800.0)
-_mf_low_top.top_borne = True  # runs asked for more have shown it (D2-s4-04)
 _mf_row = lambda b: (b.min_source, b.min_reason, b.min_kw, b.learned_min_kw)  # noqa: E731
 R.check(
     "metered floor, application: a learned 1.1 under clamped levels books 1.1 (metered, "
