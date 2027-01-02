@@ -127,9 +127,7 @@ def wood_advisor_waiting_for(fuel: Mapping[str, Any]) -> str | None:
     """Missing precondition for the wood-burn advisor, or ``None`` when ready and read."""
     if not fuel.get("ready"):
         return "wood_furnace"
-    if fuel.get("wood_tank_temperature") is None:
-        return "wood_tank"
-    return None
+    return "wood_tank" if fuel.get("wood_tank_temperature") is None else None
 
 
 def wood_fuel_sek_per_kwh(config: Mapping[str, Any]) -> float | None:
