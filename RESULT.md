@@ -3,7 +3,7 @@ INCOMPLETE
 # A cycle that never ends leaves the pump as it was last told
 
 Tree: c30f79a4c502 (release tree of v12.0.1). The same four faults give the same result at the tag v12.0.0.
-Repair: `handoff-wip/r13-hung-cycle`, two commits on c30f79a4c502.
+Repair: `handoff-wip/r13-hung-cycle`, four commits on 4c865d50d183, which adds only closure recordings to c30f79a4c502.
 
 ## Answer
 
@@ -11,13 +11,13 @@ Repair: `handoff-wip/r13-hung-cycle`, two commits on c30f79a4c502.
 - It is wider than claimed: a house under duty Control does the same. Its minute pass serves mode and set-points; the
   power switch is handed back by the cycle alone.
 - A small repair closes every measured path but two: the power switch's own call that never returns, and a full block
-  in a fixed mode (Comfort). Product code: 11 lines added in two files, paid for by 14 removed; no setting, no raise.
+  in a fixed mode (Comfort). Product code: 24 lines added and 26 removed in three files; no setting, no raise.
 - It matters to a house with a power switch configured where some call in the cycle can hang. No report of it was
   found among issue titles; how often a call hangs in real houses is not measured.
 
 ## Why
 
-- Home Assistant (read in its source at 2026.12.0) puts no time limit on a blocking service call, holds one lock per
+- Home Assistant (read in its source at 2025.6.0, the oldest supported, and 2026.12.0) puts no time limit on a blocking service call, holds one lock per
   coordinator refresh, and schedules the next refresh only when the last one ended. "Optimize now" waits on that lock.
 - The plan goes stale on time (`_plan_is_stale`, 90 minutes here). `_async_hand_back`, which returns the pump, runs
   from `_apply_action` and from the cycle's `finally`; neither is reached.
@@ -70,17 +70,54 @@ A restart: the stop hands the pump back in every case but the switch's own call.
 | price, weather, solve | 08:02, the first minute after the plan is stale |
 | store saves | 08:32 or 08:33 (one more solve had landed) |
 | MQTT displace | 08:33; the first minute's tick waits on the hung topic, the next passes it |
-| mode or set-point call | 10:32 (the cycle hung later, at 09:31; plan stale at 10:31) |
+| mode or set-point call | 10:32 (a minute pass hung first; the cycle of 09:01 then waited on its lock after one more solve) |
 | worker with its limit | 08:02 instead of 08:31 |
 | power switch's own call | never; unchanged |
 
 Every null arm is equal to the unrepaired tree's, switch by switch.
 
 What it does: the step tick first runs the cycle's own hand-back, only while a cycle is in flight. With no cycle in
-flight nothing changes.
+flight nothing changes. The probe's "valve" fault was never hit in these houses, so a hung valve call is not measured here.
 
-Checks: three new ones in `tests/features_cycle.py` (stale plan, its null control, Off). Two fail without the repair.
-GATE
+## What the hand-back asks, and how fresh the answer is
+
+Found by the independent review: the fault latch was asked as the last cycle left it. With pump duty off nothing else
+moves it, so a hung cycle left it wrong in both directions. The hand-back now reads the alarm.
+
+| asked before the pump is started | answer |
+|---|---|
+| the mode is a plan mode, or Off | read then |
+| the plan's age and its limit | the last solve's stamp against the clock, read then |
+| the fault alarm holds | was the last cycle's; now read then |
+| a restore is owed, none is in flight, the entry is not closing | read then |
+| the switch is available | read then |
+
+The same latch was asked by the second write in the hand-back, the frequency owed on a compressor declared on/off. That
+one is not limited to a stale plan: with a fresh plan it wrote into a pump whose alarm had come on. Both now use the one
+read. The hand-back does not ask the cooling reading, a block, the peak guard or a disinfection, in the tick or in the
+cycle, so nothing of theirs can be old.
+
+The tick's frequency command and the disinfection follower ask the latch as last moved. Neither starts the pump. Since
+the hand-back runs ahead of them in the tick and reads on every run, the latch they ask is a minute old at most.
+
+The reviewer's harness, at 4c865d50d183 and at 0729969f69a3, duty off, with a switch alone and with every output:
+
+| house | before | with the repair |
+|---|---|---|
+| alarm on from 07:20, weather hangs from 07:01 | off | off |
+| alarm 06:32 to 08:50, weather hangs from 07:31 | off | on at 08:50 |
+| the same alarm, every solve failing from 07:31, no hang | off | on at 09:01 |
+| alarm 06:32 to 07:40, weather hangs from 07:31 | off | on at 08:32 |
+| alarm from 06:32, never cleared, weather hangs from 07:31 | off | off |
+| alarm on from 07:20, every solve failing, no hang | on at 08:01, into the alarm | off |
+
+Its null arms are the same at both ends, command by command: no fault, and ten calls failing at once, duty off and
+Control, 22 arms.
+
+Checks: seven new ones in `tests/features_cycle.py`. Six fail without their part of the repair, each tried; the
+seventh is a null control and fails when the in-flight test is removed. The released-entry test in the tick is taken out:
+an unload clears the refresh handle before anything else, and a restore writes nothing once the entry closes.
+Scoped gate at 0729969f69a3: running.
 
 ## Left open
 
@@ -90,7 +127,10 @@ GATE
    Measured: off to 8 hours with the weather request hung; Off returns the pump.
 3. Nothing tells the user that a cycle hangs: the published `plan_stale` stays false.
 4. Under Control a hung mode call leaves one waiting pass per minute (363 after 6 hours).
-5. After a crash with the pump off, a first cycle that hangs arms no tick. By reading, not measured.
+5. After a crash with the pump off, a first cycle that hangs, or solves that all fail: off for the 8 hours the review measured.
+6. A pause before a hand-back can be 2 minutes where the supply gate keeps 10.
+
+All but the fourth are written out in `carries.md`.
 
 ## Decided in the owner's place
 
