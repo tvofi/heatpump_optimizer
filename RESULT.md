@@ -2,9 +2,11 @@ INCOMPLETE
 R13-SEAM-SOLVE-RECORD, second reader, from the side of the home. Read and run at ba4e525720. The newest head 7638c5c400 changes one production line since, in tariff.peak_cost, with the same answer. Main is the merge base 4989674191b5. Each part says whether it was read or run. No blocking fault is proven.
 
 FINDINGS, BY WEIGHT
-not read (FileNotFoundError)
+A. A first plan that is worse by its own score than the one main makes from the same facts. Run. Who: home 6, a learned approach, three billed hours whatever
+   their day, no start price: the kind F3 was cured for. Scored by this head: its own plan 73.72, the plan of main 70.08. Scored by main: its own plan 70.08, the plan of this head 73.72.
+   Over the day as lived this head is cheaper and warmer all the same (see home 6). One home; the mean over many is for the first reviewer.
 B. A plan can rest on a hair above what counts as running. Run, on both trees, so not new here. Who: a home with a learned approach and no start price (home 6).
-   One half hour of its first plan is set not read (FileNotFoundError) above MIN_RUNNING_DRAW_KW (not read (FileNotFoundError) kW). runs.received counts it as the start of a run and books the
+   One half hour of its first plan is set 8.2e-08 kW above MIN_RUNNING_DRAW_KW (0.1 kW). runs.received counts it as the start of a run and books the
    learned entry draw for it. Rounded to a watt the same plan scores 94.34, not 73.72 (main 78.83, not 70.08). The score should not hang on a level no pump
    can follow. Not settled: whether anything between the plan and the pump rounds it.
 C. #5222 is closed inside _solve_space only. Run. An objective that always raises leaves optimize() as an exception, with and without hot water: the failed record
