@@ -1,0 +1,1 @@
+fix(frequency): the compressor frequency follows the duty the pump is in (#5209)
