@@ -1,2 +1,3 @@
 1798900272 INIT r13-pause
 1798900283 HB alive
+1798900412 CKPT predecessors read; building the pause as rows on the joined heads snapshot aaed7e607d8e
