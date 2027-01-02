@@ -675,8 +675,10 @@ class MonthlyLedger:
         row is set against carries the fee line (#2255 item 5). An
         interval whose fee cannot be read is not settled (``snapshot_price``).
         """
-        if dt > 0: self.observe_meta_mean(when, SETTLED_HOURS_META, dt)
-        if heater is not None and dt > 0: record_heater_interval(self, when, heater, dt)
+        if dt > 0:
+            self.observe_meta_mean(when, SETTLED_HOURS_META, dt)
+        if heater is not None and dt > 0:
+            record_heater_interval(self, when, heater, dt)
         self.observe_meta_mean(when, SPOT_PRICE_META, spot)
         price, over = snapshot_price(pending, spot, "paid_pieces")
         first = "savings_baseline" not in self.months.get(month_key(when), {}).get("lines", {})
