@@ -32,3 +32,5 @@
 1798877092 HB waits for done-green
 1798877326 CKPT fix pushed; join running snapshot e5f97579657f
 1798877367 HB waits for done-join
+1798877640 HB alive
+1798877641 HB waits for done-join
