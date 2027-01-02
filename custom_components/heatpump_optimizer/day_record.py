@@ -361,6 +361,6 @@ async def async_forget(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry)
     try:
         if (coord := getattr(entry, "runtime_data", None)) is not None:
             record_of(coord).removed = True
-        await _new_record(hass, entry.entry_id).store.async_remove()
+        await _new_record(hass, entry.entry_id).store.async_erase()
     except Exception as err:  # noqa: BLE001 - a removal goes through whatever the disk does
         _LOGGER.warning("Could not delete the day record of a removed entry: %s", err)

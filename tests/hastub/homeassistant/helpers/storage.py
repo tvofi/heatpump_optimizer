@@ -72,8 +72,14 @@ SAVE_COUNTS: dict[str, int] = {}
 
 class Store(Generic[_T]):
     def __init__(self, hass: Any = None, version: int = 1, key: str = "", **kwargs: Any) -> None:
+        self.hass = hass
         self._key = key
         self._version = version
+
+    @property
+    def path(self) -> str:
+        """Where upstream keeps the document; nothing here is written there."""
+        return self.hass.config.path(".storage", self._key)
 
     async def async_load(self) -> _T | None:
         if self._key not in _DISK:

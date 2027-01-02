@@ -794,8 +794,8 @@ INVENTORY: dict[str, Entry] = {
         "newer than the code's raises UnsupportedStorageVersionError before any "
         "migration, and one older raises NotImplementedError unless the Store "
         "defines _async_migrate_func, whose result is saved back. "
-        "Upstream's delayed write, minor versions and atomic replace are not "
-        "modelled",
+        "Upstream's delayed write, minor versions, atomic replace and the copy "
+        "a refused document is kept in are not modelled",
         absent=("async_delay_save", "_async_migrate_func"),
     ),
     # -- helpers.translation ------------------------------------------------
@@ -931,7 +931,7 @@ DROPPED: dict[str, tuple] = {
     "homeassistant.helpers.config_validation.config_entry_only_config_schema": ("domain",),
     "homeassistant.helpers.entity_registry.async_entries_for_device": ("include_disabled_entities",),
     "homeassistant.helpers.event.async_track_time_interval": ("a", "k"),
-    "homeassistant.helpers.storage.Store": ("hass", "kwargs"),
+    "homeassistant.helpers.storage.Store": ("kwargs",),
     "homeassistant.helpers.translation.async_get_translations": (
         "hass", "language", "category", "integrations",
     ),
@@ -2840,6 +2840,43 @@ def _store_decode():
     assert not wrong, wrong
     # Moved aside: a refused document is gone from the store, a kept one stays.
     assert got_gone == [w is None for w in want]
+
+
+@contract(
+    "homeassistant.helpers.storage.Store",
+    "a file the decoder refuses is renamed `<path>.corrupt.<time>` beside it, and async_remove leaves that copy",
+    cite="helpers/storage.py -- _async_load_data: `corrupt_path = f\"{self.path}.corrupt.{isotime}\"`, renamed in the "
+    "executor; async_remove unlinks self.path alone (read in 2025.6.0 and 2026.12.4)",
+    expect="real",
+)
+def _store_set_aside():
+    # QuarantiningStore.async_erase finds the copies by this name.
+    import asyncio
+    import os
+    import tempfile
+
+    from homeassistant.core import HomeAssistant
+    from homeassistant.helpers import issue_registry
+    from homeassistant.helpers.storage import Store
+
+    async def main():
+        config = tempfile.mkdtemp()
+        hass = HomeAssistant(config)
+        try:
+            await issue_registry.async_load(hass)
+            store = Store(hass, 1, "contract_aside")
+            assert store.path == os.path.join(config, ".storage", "contract_aside")
+            os.makedirs(os.path.dirname(store.path), exist_ok=True)
+            with open(store.path, "w") as handle:
+                handle.write('{"version": 1, "data": {"a": ')
+            assert await store.async_load() is None
+            await store.async_remove()
+            left = [n for n in os.listdir(os.path.dirname(store.path)) if n.startswith("contract_aside")]
+        finally:
+            await hass.async_stop(force=True)
+        assert len(left) == 1 and left[0].startswith("contract_aside.corrupt."), left
+
+    asyncio.run(main())
 
 
 @contract(

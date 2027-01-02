@@ -477,6 +477,10 @@ class FakeConfig:
         # it so the domain is set up once, before its first entry.
         self.components: set[str] = set()
 
+    def path(self, *parts: str) -> str:
+        """A path in a configuration directory that does not exist; a test that needs files sets its own."""
+        return "/".join(("", "no_such_config", *parts))
+
 
 def with_config(holder: Any, changes: dict[str, Any]) -> None:
     """Lay ``changes`` over ``holder._config`` and parse the result.

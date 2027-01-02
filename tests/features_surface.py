@@ -16780,6 +16780,105 @@ R.check("nothing writes the record again after its removal, though the unload wa
         _dyr_again == [False, False], f"(written again: with a record, without one yet) {_dyr_again}")
 
 
+async def _dyr_kept_right():
+    """Tries on a full disk, then the saves once it has room; reads of the file; rows kept after a clock set back and a
+    restart; the reasons of a document whose one code has no text, with the energy beside them."""
+    c = _dyr_meter_house()
+    await _dyr_filled(c, 1)
+    rec, plain, tries, reads = _dyr.record_of(c), _ss_store.QuarantiningStore.async_save, [0], [0]
+    read = rec.store.async_load
+
+    async def full(self, data):
+        tries[0] += self is rec.store
+        if tries[0] <= 3:
+            raise OSError("no space left")
+        await plain(self, data)
+
+    async def counted():
+        reads[0] += 1
+        return await read()
+
+    rec.store.async_load = counted
+    rec.saved_at = rec.ring.last - _dyr.SAVE_EVERY
+    with _dyr_mock.patch.object(_ss_store.QuarantiningStore, "async_save", full):
+        await _dyr_filled(c, 3, _DYR_T0 + timedelta(hours=1))
+    await _dyr_filled(c, 20, _DYR_T0 + timedelta(hours=4))
+    await _dyr_filled(c, 1, _DYR_T0 - timedelta(days=20))
+    await _dyr.async_flush(c)
+    doc = _ss_json.loads(_ss_storage._DISK["heatpump_optimizer_dyr_day_record"])
+    back = _DyrNs(ring=_dyr.loaded(doc))
+    rows = [count - _dyr_cells(back, "space", at, count).count(None) for at, count in ((_DYR_T0, 96), (_DYR_T0 - timedelta(days=20), 4))]
+    codes, beyond = len(doc["codes"]), []
+    for code in (codes - 1, codes):
+        cells = _dyr.unpack(doc["columns"]["why_space"], (0, codes), _dyr.QUARTERS)
+        cells[next(k for k, v in enumerate(cells) if v is not None)] = code
+        ring = _dyr.loaded({**doc, "columns": {**doc["columns"], "why_space": _dyr.pack(cells)}})
+        beyond.append([any(v != _dyr.NONE for v in ring.cells[name]) for name in ("why_space", "space")])
+    return tries[0], reads[0], rows, beyond
+
+
+with _DYR_READS:
+    _dyr_kept = _asyncio.run(_dyr_kept_right())
+R.check("a save that failed is tried again at the next cycle, not six hours on, and one that landed is not repeated",
+        _dyr_kept[0] == 4, f"(three fail, the fourth lands) {_dyr_kept[0]} tries")
+R.check("the file is read once, not in each cycle", _dyr_kept[1] == 0, f"{_dyr_kept[1]} reads after the first cycle")
+R.check("a clock set back twenty days, then a restart, costs none of the rows written before it",
+        _dyr_kept[2] == [96, 4], f"(rows of the day before, rows after the clock moved) {_dyr_kept[2]}")
+R.check("a stored reason whose code has no text empties its column alone; the last code that has one is kept",
+        _dyr_kept[3] == [[True, True], [False, True]], f"(reasons, energy; at the last code, one past it) {_dyr_kept[3]}")
+
+import os as _dyr_os  # noqa: E402
+import tempfile as _dyr_tempfile  # noqa: E402
+import threading as _dyr_threading  # noqa: E402
+
+
+def _dyr_erased(*, refused=False, live_refused=False, folder=True):
+    """An entry removed beside set-aside files: (left of its two erased stores', left of the files to stay, whether any
+    delete ran on the event loop, deletes tried, warnings, removal went through)."""
+    aside = ".corrupt.2026-12-01T00:00:00.000000+00:00"
+    own = {f"heatpump_optimizer_dyr_{name}" for name in (
+        f"day_record{aside}", f"day_record{aside[:-6]}", f"off_restore{aside}")}
+    stay = {f"heatpump_optimizer_{name}" for name in (
+        f"dyr2_day_record{aside}", f"dyr2_off_restore{aside}", f"dyr_thermal_learning{aside}", f"dyr_room_history{aside}",
+        f"dyr_day_record_old{aside}", "dyr_day_record.corrupted", f"dyr{aside}")}
+
+    async def body(config):
+        store = _dyr_os.path.join(config, ".storage")
+        if folder:
+            _dyr_os.mkdir(store)
+            for name in own | stay:
+                open(_dyr_os.path.join(store, name), "w").close()
+        hass, entry, plain, tried = FakeHass(), FakeEntry(data=_FL_LC_DATA, entry_id="dyr"), _dyr_os.remove, []
+        hass.config.path = lambda *parts: _dyr_os.path.join(config, *parts)
+        hass.async_add_executor_job = lambda func, *args: _asyncio.get_running_loop().run_in_executor(None, func, *args)
+
+        def remove(path):
+            tried.append(_dyr_threading.current_thread() is _dyr_threading.main_thread())
+            if refused:
+                raise PermissionError(path)
+            plain(path)
+
+        failing = _dyr_mock.AsyncMock(side_effect=OSError("disk")) if live_refused else _ss_store.QuarantiningStore.async_remove
+        with (_dyr_mock.patch("os.remove", remove), _dyr_mock.patch.object(_dyr._LOGGER, "warning") as warned,
+              _dyr_mock.patch.object(_ss_store.QuarantiningStore, "async_remove", failing),
+              _dyr_mock.patch.object(_dyr_setup_history, "forget") as last_step):
+            await _fl_integ.async_remove_entry(hass, entry)
+        left = set(_dyr_os.listdir(store)) if folder else set()
+        return len(left & own), left - own == (stay if folder else set()), any(tried), len(tried), warned.call_count, last_step.called
+
+    with _dyr_tempfile.TemporaryDirectory(prefix="c[d]*") as config:
+        return _asyncio.run(body(config))
+
+
+from heatpump_optimizer import setup_history as _dyr_setup_history  # noqa: E402
+_dyr_wiped = [_dyr_erased(), _dyr_erased(refused=True), _dyr_erased(live_refused=True), _dyr_erased(folder=False)]
+R.check("removal also deletes set-aside copies of a damaged file, of the two stores it deletes and of no other store or entry",
+        _dyr_wiped[0] == (0, True, False, 3, 0, True), f"(own left, others whole, on the loop, tried, warnings, went through) {_dyr_wiped[0]}")
+R.check("a copy that cannot be deleted stops neither the others nor the removal and is said once; a live file that cannot "
+        "keeps no copy; no folder, nothing to delete",
+        _dyr_wiped[1:] == [(3, True, False, 3, 1, True), (0, True, False, 3, 1, True), (0, True, False, 0, 0, True)], f"{_dyr_wiped[1:]}")
+
+
 def _dyr_gap_days(days):
     """After a full day, ``days`` off and six hours on: rows on disk older than two weeks and rows within them, the same as a
     restart reads back, and rows an older file still holds past them."""

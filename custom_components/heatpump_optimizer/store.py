@@ -26,6 +26,7 @@ import hashlib
 import json
 import logging
 import math
+import os
 from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone, tzinfo
@@ -318,6 +319,20 @@ class _Reads:
 _READS: dict[str, _Reads] = {}
 
 
+def _delete_set_aside(path: str) -> None:
+    """Delete ``path``'s ``.corrupt.<time>`` copies. One that will not go stops no other, and is raised after them."""
+    folder, name = os.path.split(path)
+    failed: OSError | None = None
+    for beside in os.listdir(folder) if os.path.isdir(folder) else ():
+        if beside.startswith(f"{name}.corrupt."):
+            try:
+                os.remove(os.path.join(folder, beside))
+            except OSError as err:
+                failed = err
+    if failed is not None:
+        raise failed
+
+
 class QuarantiningStore(Store[_StorePayload]):
     """A ``Store`` whose ``async_load`` scrubs poisoned numeric leaves.
 
@@ -528,6 +543,16 @@ class QuarantiningStore(Store[_StorePayload]):
         """Save ``data`` over a document no read landed on: a user's undo, whole and deliberate."""
         _UNREAD.pop(self._store_key, None)
         await self.async_save(data)
+
+    async def async_erase(self) -> None:
+        """For good, as the entry is removed: the file, and every copy Home Assistant set aside because it could not read it.
+
+        ``async_remove`` leaves those copies, which a store that only starts over keeps for a repair by hand.
+        """
+        try:
+            await self.async_remove()
+        finally:
+            await self._issue_hass.async_add_executor_job(_delete_set_aside, self.path)
 
     async def async_save_if_changed(self, data: Any) -> None:
         """``async_save``, unless this store last accepted exactly ``data``.
