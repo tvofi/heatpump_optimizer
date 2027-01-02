@@ -2,3 +2,4 @@
 1798873587 INIT r13-quick-solve
 1798873783 CKPT harnesses written, rolling run started snapshot d5c23d94c056
 1798874130 CKPT mutants run, edge of sure found snapshot 13c160e62506
+1798874163 HB waits for done-roll
