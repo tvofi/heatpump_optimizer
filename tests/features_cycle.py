@@ -816,11 +816,13 @@ R.check(
 
 # Home Assistant sets no limit on a service call and starts no cycle before the last one ended, so behind a hung cycle
 # the minute tick hands back.
-async def _fh_hung_scn(hung="reads", *, stale=True, in_flight=True, off=False, ticks=1):
-    """(the four entities after, writes to them) of ``ticks`` minute ticks behind a cycle whose call never returns."""
+async def _fh_hung_scn(hung="reads", *, stale=True, in_flight=True, off=False, ticks=1, cfg=None, before=None,
+                       duties="dd" + "-" * 30):
+    """(the four entities after, writes to them) of ``ticks`` minute ticks behind a cycle whose call never returns;
+    ``before(coordinator, now)`` is awaited between the last good cycle and the hung one."""
     hass = _r11ar_hass()
-    c = _r11ar_coord(hass, FakeEntry(data=_r11ar_config(), entry_id=f"fhhung_{next(_R11AR_IDS)}"))
-    await _r11ar_drive(c, duties="dd" + "-" * 30)
+    c = _r11ar_coord(hass, FakeEntry(data={**_r11ar_config(), **(cfg or {})}, entry_id=f"fhhung_{next(_R11AR_IDS)}"))
+    await _r11ar_drive(c, duties=duties)
     now, never, real, tasks = _R11AR_T0 + timedelta(minutes=61), _asyncio.Event(), hass.services.async_call, []
     _fh_dt.freeze(now)
 
@@ -844,6 +846,8 @@ async def _fh_hung_scn(hung="reads", *, stale=True, in_flight=True, off=False, t
     c._async_read_inputs, c.async_run_optimization, hass.services.async_call = _reads, _solved, _call
     try:
         c._last_optimization = now - (timedelta(hours=10) if stale else timedelta(minutes=5))
+        if before is not None:
+            await before(c, now)
         if in_flight:
             await _start(c._async_update_data())
         if off:
@@ -879,6 +883,65 @@ R.check(
     "... an Off waiting behind a displace command that never returns leaves the supply off; the minute tick passes the "
     "waiting key and returns the supply to on",
     _fh_hung_off == ["off", "on"], f"{_fh_hung_off!r}",
+)
+
+
+# With pump duty off only the cycle read the fault alarm, and a hung one reads nothing: the hand-back reads it itself.
+_FH_ALARM = {"pump_duty_mode": "off", "heat_pump_fault_entity": "binary_sensor.fault"}
+
+
+def _fh_alarm(minutes, cleared=False, arm=False):
+    """``before``: the alarm on since ``minutes`` ago; ``cleared``: the last good cycle held for it, and it is off now;
+    ``arm``: a frequency an earlier release wrote is still owed."""
+    async def before(c, now):
+        c.hass.states.set("binary_sensor.fault", FakeState("on", last_updated=now - timedelta(minutes=minutes)))
+        if cleared:
+            assert _fh_coordinator.fault_hold.consult(c.entry, c.arbiter_inputs(), now - timedelta(minutes=30))
+            c.hass.states.set("binary_sensor.fault", FakeState("off", last_updated=now))
+        if arm:
+            assert await _fh_restore.async_arm(c.hass, c.entry, c._config, "compressor_frequency")
+            c.hass.states.get("number.freq").state = "45"
+    return before
+
+
+_fh_faults = [_asyncio.run(_fh_hung_scn(cfg=_FH_ALARM, before=_fh_alarm(*a))) for a in ((42,), (5,), (90, True))]
+R.check(
+    "... duty off, a fault alarm that came on behind the hung cycle and has been on for 42 minutes: the tick starts no "
+    "pump and writes neither number; null control: on for 5 minutes, under the hold's 10, it hands all three back",
+    _fh_faults[0][0]["switch.hp"] == "off" and _fh_faults[0][1][:3] == [0, 0, 0]
+    and _fh_faults[1][0]["switch.hp"] == "on" and _fh_faults[1][1][:3] == [1, 1, 1], f"{_fh_faults!r}",
+)
+R.check(
+    "... duty off, an alarm the last good cycle held for, cleared behind the hung one: the tick hands all three back",
+    _fh_faults[2][0]["switch.hp"] == "on" and _fh_faults[2][1][:3] == [1, 1, 1], f"{_fh_faults[2]!r}",
+)
+_fh_onoff = [_asyncio.run(_fh_hung_scn(stale=False, cfg={**_FH_ALARM, "compressor_modulation": "on_off"},
+                                       before=_fh_alarm(m, arm=True)))[0]["number.freq"] for m in (42, 5)]
+R.check(
+    "... and on a fresh plan the frequency owed on an on/off compressor waits for the same alarm; null control: on for 5 "
+    "minutes, it goes back to 70",
+    _fh_onoff == ["45", "70"], f"{_fh_onoff!r}",
+)
+
+
+async def _fh_raise(*_a, **_k):
+    raise RuntimeError("injected hand-back failure")
+
+
+async def _fh_break(*_a):
+    _fh_restore.async_cycle = _fh_raise
+
+
+_fh_whole, _fh_hung_raises = _fh_restore.async_cycle, []
+for _fh_n in (0, 1):
+    try:
+        _fh_hung_raises.append(_asyncio.run(
+            _fh_hung_scn(stale=False, duties="dd--" + "s" * 28, before=_fh_break, ticks=_fh_n))[0]["switch.hp"])
+    finally:
+        _fh_restore.async_cycle = _fh_whole
+R.check(
+    "... a hand-back that raises costs the tick nothing else: the fresh plan's step, which heats, still starts the pump",
+    _fh_hung_raises == ["off", "on"], f"{_fh_hung_raises!r}",
 )
 
 
