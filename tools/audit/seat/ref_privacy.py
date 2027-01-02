@@ -705,8 +705,6 @@ PUSHERS = {
                                             "bare repository; the tool itself only fetches"),
     "tools/audit/seat/pr_args.sh": ("fixture", "its self-test's stub app_push.sh pushes the branch it is given "
                                     "into a scratch origin repository; the file pushes nothing else"),
-    "tools/audit/seat/r9_rc_bus_fetchhead.sh": ("fixture", "a regression harness: every push goes to a "
-                                                "temp bare repository"),
     "tools/pr/prepr.sh": ("fixture", "its pushes are the --self-test's handoff/zz-lint probe heads, into "
                           "the temp bare repository its origin is pointed at; prepr itself only reads"),
     ".github/workflows/release.yml": ("shape-checked", "`gh release create` makes the tag on origin, and the "
