@@ -216,6 +216,7 @@
   "coordinator._advance_interval": "core",
   "coordinator._async_hand_back": "core",
   "coordinator._async_restate_comfort": "learning",
+  "coordinator._async_owed_back": "core",
   "coordinator._async_rewrite_entry": "learning",
   "coordinator._async_save_restored": "learning",
   "coordinator._async_store_documents": "learning",

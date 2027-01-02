@@ -11099,4 +11099,58 @@ _sp_out = _af_try(_sp_outage)
 R.check("#5064: an unavailable set-point entity teaches the offset nothing (was -1.0 K in 20 minutes), and the first write after it moves as any other",
         abs(_sp_out[0]) < 0.05 and abs(_sp_out[1]) < 0.5, f"{_sp_out!r}")
 
+R.section("Heating the frost hold began is no leg of the plan (#5079)")
+
+
+def _fl_modes(phases):
+    """Every mode written, as (minute, mode): hot water runs from minute 0, then ``phases``, each from its minute on a
+    plan's duties, one per quarter, ``"frost"`` (an idle plan under the frost hold) or ``"boost"`` (the same under a person's heating)."""
+    coord = _PaCoord(_PA_TUYA, duties="dddd")
+    _fl_config(coord, {"mode_leg_heat_min_minutes": 10, "mode_leg_dhw_min_minutes": 10})
+    out = []
+    for m in range(45):
+        if m in phases:
+            what, at = phases[m], _PA_T0 + timedelta(minutes=m)
+            coord._optimization_result = _pa_result("----" if what in ("frost", "boost") else what)
+            _pa.state_for(coord).frost_holding = what == "frost"
+            _fl_boost.held_for(coord).set("space", what == "boost", at)
+        _pa_run(coord, m)
+        for _d, _sv, data in coord.hass.services.calls:
+            coord.device(data["entity_id"], str(data.get("option", data.get("value"))))
+            if "option" in data:
+                out.append((m, {"Heating": "heat", "DHW (Hot Water)": "dhw"}.get(data["option"], data["option"])))
+        coord.hass.services.calls.clear()
+    return out
+
+
+from harness import with_config as _fl_config  # noqa: E402
+from heatpump_optimizer import boost as _fl_boost  # noqa: E402
+from plants import _pa_result  # noqa: E402
+
+_fl_frost = {
+    "hot water planned in the hold's fifth minute": _fl_modes({10: "frost", 15: "dddd"}),
+    "and again in the next": _fl_modes({10: "frost", 15: "dddd", 26: "frost", 31: "dddd"}),
+    "after an idle step the hold has left": _fl_modes({10: "frost", 13: "----", 15: "dddd"}),
+}
+R.check(
+    "#5079: hot water planned over heating the frost hold began is written at once, each time, and after the hold ends; the hold itself "
+    "writes Heating at its first pass, as before",
+    _fl_frost == {
+        "hot water planned in the hold's fifth minute": [(0, "dhw"), (10, "heat"), (15, "dhw")],
+        "and again in the next": [(0, "dhw"), (10, "heat"), (15, "dhw"), (26, "heat"), (31, "dhw")],
+        "after an idle step the hold has left": [(0, "dhw"), (10, "heat"), (15, "dhw")]},
+    f"{_fl_frost}",
+)
+_fl_kept = {
+    "no frost": _fl_modes({10: "ssss", 15: "dddd"}),
+    "no frost, hot water a minute later": _fl_modes({10: "ssss", 11: "dddd"}),
+    "the plan heats after the hold": _fl_modes({10: "frost", 13: "ssss", 15: "dddd"}),
+    "a person heats after the hold": _fl_modes({10: "frost", 13: "boost", 15: "dddd"}),
+    "the hold over the plan's heating": _fl_modes({10: "ssss", 12: "frost", 15: "dddd"}),
+}
+R.check(
+    "#5079 null: a heating leg the plan or a person asked for keeps its ten minutes, in frost and without",
+    set(map(tuple, _fl_kept.values())) == {((0, "dhw"), (10, "heat"), (20, "dhw"))}, f"{_fl_kept}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

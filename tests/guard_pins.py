@@ -9098,9 +9098,9 @@ def _late_run_pins() -> dict[str, bool]:
     def planned(minute, duty):
         return duty_switch._planned_minutes(legs, five, five + timedelta(minutes=minute), duty)
 
-    pins["a planned run is read whole from its first minute to its last, idle time with it"] = (
+    pins["a planned hot-water run is read whole from its first minute to its last, heating by what is left, idle time with both"] = (
         [planned(m, "dhw") for m in (-1, 0, 9.9, 10, 44.9, 45, 48.9)] == [0.0, 0.0, 0.0, 35.0, 35.0, 0.0, 0.0]
-        and [planned(m, "space") for m in (-1, 0, 9.9, 10, 30, 48.9, 49)] == [10.0, 10.0, 10.0, 0.0, 19.0, 19.0, 0.0]
+        and [round(planned(m, "space"), 6) for m in (-1, 0, 1, 9.9, 10, 30, 31, 48.9, 49)] == [10.0, 10.0, 10.0, 1.1, 0.0, 19.0, 19.0, 1.1, 0.0]
         and planned(49, "dhw") == float("inf"))
 
     rule = duty_switch.duty_legs.LegRule("dhw", None, 10.0, 10.0)
