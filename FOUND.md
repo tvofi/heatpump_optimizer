@@ -13,10 +13,10 @@ Who meets it: a home with a measurement armed or running when its automation set
 Should: one exit beside `quiet_reason`: an experiment stands down while an outside limit stands, and none starts under one. Test: a started probe, limit set to 0, the next cycle stands it down.
 For the note too: does a person's boost (`boost.overlay`, the pump's maximum) pass the limit? Today it passes the fuse guard's ceiling. One line, either way.
 
-## 3. The tank's floor gets a second owner, and the limit gives way for water nobody is promised. Blocking. Run; narrowed.
+## 3. The tank's floor gets a second owner, and the limit gives way for water nobody is promised. Must be settled, with 8. Run; narrowed.
 `dhw_planner.py:850` is the floor the solver plans the tank by: the tap minimum inside the hot-water windows, `dhw_idle_min_temp` (20 °C as shipped) outside them. `ceilings.relieved` (prototype) tests the tap minimum at every step.
 Run, one plan, on/off pump of 3.5 kW, default windows, 23:00, rooms 21.0 (floor 19), limit 0 kW: tank 50: ceilings 0, 0. Tank 41 or 38: ceilings 3.5, 3.5 and 3.5 kW planned in each of the first four steps, the plan of a house with no limit, while the solver's own tank floor is 20 °C until the morning window.
-Narrowed: in closed loop over that night it does not show. The tank left the evening window at 45 °C or more and the limit held until 04:00, two hours before the morning window, as designed. It needs a tank that is let down outside its windows: after the morning's showers, one window a day. A day in closed loop is being run.
+Narrowed: in closed loop it does not show, neither over that night nor under 0 kW from 10 to 16: the tank stays over 50 °C by day and leaves the evening window at 45 °C or more, and the design's rule and the solver's own floor give the same runs. It needs a tank under the tap minimum outside its windows: a small tank, a large draw, one window a day. See 8: the same line, for a home that has it all the time.
 Should: the floor the solver itself holds the tank to, step by step (windows, away minimum), read from its one owner.
 
 ## 4. A dead thermometer beside the humidity sensor brings the wrong pair back. Blocking. Run.
@@ -26,6 +26,7 @@ Should: set and not live, nothing is taken in and the mean stands, as for a dead
 
 ## 5. Question 2 does not carry its figure. For the owner. From the design's own rows.tsv.
 "The limit is passed for some hours." In the two winter days a standing limit of 0.5 kW on the on/off pump is passed for 21.5 of 48 hours (75.2 kWh at 3.5 kW), with two floors for 35.5. With no limit the first house runs 24.5 hours. Its bill goes from 83 to 112 SEK and its coldest room from 20.1 to 18.7 °C; ignoring the limit costs 84 SEK.
+My own run, a day so cold that the pump without a limit never stops, 0 kW from 10 to 16: 3.5 kW in 6 of the 12 half-hours, coldest room 19.25 °C (floor 19). The room never came nearer than 0.25 K, and the limit was passed for half its time.
 Should: cost and hours over the limit as columns of Table 1, the figure in question 2, and a row for two floors with no limit. (The harness pump is 3.5 kW, the text says 3.)
 
 ## 6. One failed solve, or a slow one at an interval of 15 minutes, lets the pump start under the limit. Must be settled. Run.
@@ -37,9 +38,10 @@ Should: count from the asking, `ceil((taken_at - start + 2 * interval) / step)`;
 `inputs.normalize_power_kw` answers None without a unit, and a number helper has none unless its owner types one. Run: a helper at "2" reads None. The same silence holds when the limit has ended by age: the reading goes through a reader whose health nobody reads.
 Should: the options page refuses an entity whose unit is not a power's, and the plan sensor says which limit it holds now, or why none (no unit, too old, unavailable).
 
-## 8. A blocked duty lifts the ceiling for the other one. Must be settled. Code, being run.
-`relieved` asks rooms and tank whatever the pump may do; `dhw_blocked` and `space_blocked` are not read. A pump in a heating-only mode, whose tank is cold for that reason, is short at every step: the limit gives way for ever, and the rooms are heated through it.
-Should: ask only for what the pump may serve in this plan.
+## 8. A blocked hot water lifts the ceiling for the rooms. Blocking, with 3. Run.
+`relieved` asks the tank whatever the pump may do; `dhw_blocked` is not read. Who meets it: a pump whose mode does not make hot water, and whose tank is cold for that reason.
+Run, one plan, 23:00, rooms 21.0 (floor 19), limit 0 kW, hot water blocked, tank 30 °C: ceilings 3.5, 3.5; heating 3.5 kW in each of the first four steps, hot water 0. The same with the tank at 50 °C: 0, 0. So the limit is no limit, for water this pump will not make, for as long as the mode stands.
+Should: one question to the tank, the solver's own (`_dhw_requirement`: windows, away, blocked), for 3 and 8 alike.
 
 ## 9. Who is told, and how often. Must be settled. Code.
 "One repair notice while it is set" (`power_limit_gives_way_at`) is a fact of one plan: it comes when the house nears its floor and goes when the pump has run. In the standing-limit arm the pump starts 14 times in two days. Should: the notice follows "a limit under the lowest level stands". The note names neither R13-SEAM-NOTICES (raised with its entry, kept over a reload) nor R13-MESSAGE-PATH (one table of messages).
