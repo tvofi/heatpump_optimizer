@@ -1,2 +1,3 @@
 n	found (UTC)	head	weight	finding	settled at	how checked
-1	01:25	d7448ece2b	blocking	day_record.py note_settled: with a configured indoor sensor that is unavailable or stale, room holds the plan own trajectory or the model default (21.0), not an empty cell (c1_room.py)	open
+1	01:25	d7448ece2b	blocking	day_record.py:185 with coordinator.py:7041 and 1762: with a configured indoor sensor that is unavailable, room holds the model default (21.0) or the plan own curve, not an empty cell	open	c1_room.py
+2	01:29	d7448ece2b	not blocking here, on main too	coordinator.py:907-940: the diagnosis of the last interval stores the same value as the actual room temperature	open	c2_diag.py

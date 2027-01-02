@@ -1,0 +1,3 @@
+live (null control): diagnosis record 'actual' 18.4; _reading_ok(indoor) True
+unavailable since the start: diagnosis record 'actual' 21.0; _reading_ok(indoor) False
+unavailable, a plan in force: diagnosis record 'actual' 24.4; _reading_ok(indoor) False
