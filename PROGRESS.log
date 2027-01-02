@@ -107,3 +107,4 @@
 1798899775 CKPT two suspects measured further: climb on a slow meter, tank under its minimum on a level snapshot ac51ad848def
 1798899809 HB waits for done-s3
 1798900108 HB waits for done-s4
+1798900405 CKPT tank: real tank holds in 19 forked loops; climb with the real solver next; features_plan 724 and features_actuation 846 pass snapshot 5c4745f3e322
