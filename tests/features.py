@@ -57442,7 +57442,8 @@ import pickle as _t6_pickle  # noqa: E402
 from heatpump_optimizer import coordinator as _t6_coord_module  # noqa: E402
 from heatpump_optimizer.accuracy import AccuracySample as _AccuracySample  # noqa: E402
 from heatpump_optimizer.const import finite_float as _t6_as_float  # noqa: E402
-from heatpump_optimizer.coordinator import _comparable_ts as _t6_comparable_ts  # noqa: E402
+from heatpump_optimizer.weather_feed import _row_start as _t6_row_start  # noqa: E402
+_t6_comparable_ts = lambda raw, reference: _t6_row_start({"datetime": raw}, reference)  # noqa: E731
 from heatpump_optimizer.coordinator import _diagnose_payload as _t6_diagnose_payload  # noqa: E402
 from heatpump_optimizer.published_plan import plain_types as _t6_plain_types  # noqa: E402
 from heatpump_optimizer.coordinator import _store_diagnosis as _t6_store_diagnosis  # noqa: E402
