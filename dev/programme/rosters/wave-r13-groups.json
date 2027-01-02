@@ -1584,7 +1584,7 @@
     "branch": "handoff-wip/r12-fix-r12-text-comments-tooling-tests-comms",
     "commit": null,
     "last_step": null,
-    "next_step": "Round 13, first in its fix phase (tvofi, 2026-12-30: \"Move all of it\"; \"I still want round 13 to start as early as feasible, defferals allowed\"). Plan v50. Before the move: re-verify each issue at the R12 baseline (REVERIFY.tsv), then fixer after the plan review and the owner's approval",
+    "next_step": "running at Antigravity as a trial on handoff-wip/r12-text-comments-tooling-agy",
     "note": "pre-finder draft (plan/r12); not on dev/programme/rosters/ until the round-11 stamp (decision 0016) | set-files files ['tools/audit/seat/cloud-setup.sh', 'tools/audit/seat/merge_train.py', 'tools/audit/seat/r10_deeplink_mutants.py', 'tools/audit/seat/plan_audit.py', 'tools/audit/seat/pr_args.sh', 'tools/audit/seat/proof_watch.py', 'tools/audit/seat/review_packet.py', 'tools/audit/seat/review_strength.py', 'tools/audit/seat/roster_edit.py', 'tools/audit/prepare_baseline.sh', 'tools/ci/prelude.py', 'tools/ci/sweep.py', 'tools/ci/alert_list.py', 'tools/policy/agreement.mjs', 'tools/policy/policy_lint.mjs', 'tools/policy/fragments_sync.mjs', 'tools/pr/prepr.sh', 'tools/release/stamp.py', 'tools/pr/ci_predict.py', 'tools/plan/size_durations.py', 'tools/plan/replan.py', 'tools/coverage/coverage_tree.sh', 'tests/ci_ratchet.py', 'tests/closure.py', 'tools/audit/carry_audit.py', 'tests/hastub/homeassistant/helpers/update_coordinator.py', 'tests/hastub/homeassistant/exceptions.py', 'tests/hastub/homeassistant/config_entries.py', 'tests/config_flow_steps.py', 'tests/finite_boundary.py', 'tests/entities.py', 'tests/lane_skip.py', 'tests/harness_headers.py', 'tests/layout.py', 'tests/rolling.py', 'tests/solar_alignment.py'] -> ['tools/audit/seat/cloud-setup.sh', 'tools/audit/seat/merge_train.py', 'tools/audit/seat/r10_deeplink_mutants.py', 'tools/audit/seat/plan_audit.py', 'tools/audit/seat/pr_args.sh', 'tools/audit/seat/proof_watch.py', 'tools/audit/seat/review_packet.py', 'tools/audit/seat/review_strength.py', 'tools/audit/seat/roster_edit.py', 'tools/audit/prepare_baseline.sh', 'tools/ci/prelude.py', 'tools/ci/sweep.py', 'tools/ci/alert_list.py', 'tools/policy/agreement.mjs', 'tools/policy/policy_lint.mjs', 'tools/policy/fragments_sync.mjs', 'tools/pr/prepr.sh', 'tools/release/stamp.py', 'tools/plan/size_durations.py', 'tools/coverage/coverage_tree.sh', 'tools/audit/carry_audit.py', 'tools/audit/seat/bus.sh', 'tools/audit/seat/roster_lib.py', 'tools/audit/check_scopes.py', 'tools/ci/shards.py', 'tools/audit/classes/n_uncleared_issue.py', 'tools/audit/classes/n_finally_return.py', 'tools/audit/classes/p1_nonfinite_input.py'] | set-bugs 1 row(s) | set-files files ['tools/audit/seat/cloud-setup.sh', 'tools/audit/seat/merge_train.py', 'tools/audit/seat/r10_deeplink_mutants.py', 'tools/audit/seat/plan_audit.py', 'tools/audit/seat/pr_args.sh', 'tools/audit/seat/proof_watch.py', 'tools/audit/seat/review_packet.py', 'tools/audit/seat/review_strength.py', 'tools/audit/seat/roster_edit.py', 'tools/audit/prepare_baseline.sh', 'tools/ci/prelude.py', 'tools/ci/sweep.py', 'tools/ci/alert_list.py', 'tools/policy/agreement.mjs', 'tools/policy/policy_lint.mjs', 'tools/policy/fragments_sync.mjs', 'tools/pr/prepr.sh', 'tools/release/stamp.py', 'tools/plan/size_durations.py', 'tools/coverage/coverage_tree.sh', 'tools/audit/carry_audit.py', 'tools/audit/seat/bus.sh', 'tools/audit/seat/roster_lib.py', 'tools/audit/check_scopes.py', 'tools/ci/shards.py', 'tools/audit/classes/n_uncleared_issue.py', 'tools/audit/classes/n_finally_return.py', 'tools/audit/classes/p1_nonfinite_input.py'] -> ['tools/', '.claude/workflows/', '.github/']; hot_files ['tools/audit/seat/merge_train.py', 'tools/audit/seat/r10_deeplink_mutants.py', 'tools/audit/seat/plan_audit.py', 'tools/audit/seat/pr_args.sh', 'tools/audit/seat/proof_watch.py', 'tools/policy/agreement.mjs', 'tools/policy/policy_lint.mjs', 'tools/pr/prepr.sh', 'tools/release/stamp.py', 'tools/plan/replan.py', 'tests/closure.py', 'tests/config_flow_steps.py', 'tests/finite_boundary.py', 'tests/entities.py', 'tests/harness_headers.py'] -> [] | set-field class text -> instrument"
    },
    "gates_finders": false,
@@ -5080,7 +5080,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "review: request-changes 8d7ef269265e, four points; repair running as fix-r13-plan-one-date-d",
+    "next_step": "repaired 74f122bce75c; delta review running",
     "note": "seeded at the round 13 switch; prepared at design/r13-one-date-v3",
     "pr": null
    }
@@ -5282,7 +5282,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "step 1 built fc2b9c5826e3; final review review-r13-help-page-final; steps 2 to 4 on branches -2, -3, -4",
+    "next_step": "step 1 review asked for four changes; repair running as fix-r13-help-page-e, then a delta review",
     "note": "seeded at the round 13 switch; prepared at design/r13-help-page-v2 | set-files files ['custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js'] -> ['custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/solve_pipeline.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/services.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js']; hot_files [] -> ['config_flow.py', 'strings.json', 'coordinator.py', 'heatpump-optimizer-card.js'] | set-size M -> L | set-field class ui -> production",
     "pr": null
    }
@@ -6454,7 +6454,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "repaired 632f6d509741; delta review running",
     "note": "P3 draft, plan/r13",
     "pr": null
    },
@@ -7202,7 +7202,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "built a792550547a6 on the old solve record; joins it at the repaired head, then its final review (judgement for the reviewer: single-zone houses 0.04 to 0.13 K colder under a 20 h off order)",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-HOT-WATER-STEP, R13-BLUEPRINTS, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7345,7 +7345,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "design done at 6f20c0ac05e1; design review running",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-NZONE-FULL-MODEL, R13-HOT-WATER-STEP, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD, R13-SEAM-PINS, R13-COMFORT-MONEY): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7814,7 +7814,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "design review running at 31558c940bf2",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-PROCESS-VIEW-LOOSE-PIPE, R13-HOT-WATER-STEP, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD, R13-SEAM-PINS, R13-COMFORT-MONEY, R13-SEAM-OBJECTIVE, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7896,7 +7896,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design approved f118441ebad4; builder when its predecessors are merged",
+    "next_step": "building as fix-r13-power-loop on the write door repair",
     "note": "P3 draft, plan/r13; overlap admitted (R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8300,7 +8300,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "design round 2 running: rows of the timed wish (design-r13-thermostat-2)",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R13-NZONE-FULL-MODEL, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-SEAM-OBJECTIVE, R13-SOLVE-INPUTS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -9582,7 +9582,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "built 8864de170fb6; final review starting; one budget row (const_modules_over_50 4 to 5) needs the approval with it",
+    "next_step": "final review asked for two changes; repair running as fix-r13-settings-table-d on 8864de170fb6, then a fresh delta review",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-COMBI-QUICK-SETUP, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-SAFE-STOP, R13-TIMED-WISH, R13-THERMOSTAT, R13-FIX-LOOP-READING, R13-MESSAGE-PATH, R13-SEAM-FEEDS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10024,7 +10024,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "building as fix-r13-caps-and-floors on the release bundle",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-SOLVE-INPUTS, R13-THERMOSTAT, R13-COP-LEARNER, R13-SEAM-LEARN-EVIDENCE, R13-STEP-INPUT, R13-SEAM-READINGS, R13-NUMBER-DOOR, R13-SEAM-FEEDS, R13-PRICE-SOURCES, R13-FIX-STORE-SAVE, R13-SEAM-LIFECYCLE, R13-HUB-SPLIT): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10284,7 +10284,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "build running at Antigravity as a trial on handoff-wip/r13-input-ranking-agy; Opus final review here",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-HELP-PAGE, R13-CARD-HOUSE, R13-PROCESS-VIEW-LOOSE-PIPE, R13-SETUP-BOX-SPACE, R13-NZONE-FULL-MODEL, R13-CARD-HELPERS, R13-CARD-DRAWINGS, R13-CALENDAR-AND-SMALL, R13-SEAM-STEP-KERNEL, R13-SEAM-SOLVE-RECORD, R13-HYBRID-SOURCE, R13-HONEST-SAVING, R13-THERMOSTAT, R13-COP-LEARNER, R13-FIX-LOOP-READING, R13-EMITTER-KNOWN, R13-MESSAGE-PATH, R13-STEP-INPUT, R13-SEAM-FEEDS, R13-SETTINGS-TABLE, R13-PRICE-SOURCES, R13-BACKUP-HEATER, R13-ALL-WELL, R13-SEAM-ENTITIES): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10443,7 +10443,7 @@
     "branch": "handoff-wip/r13-nzone-publish",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "code final 71d1e76df450, gate passed; 17 pins and a join with main are left; waits for a release step of the lead",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-PROCESS-VIEW-LOOSE-PIPE, R13-BLUEPRINTS, R13-SEAM-SOLVE-RECORD, R13-HYBRID-SOURCE, R13-HONEST-SAVING, R13-THERMOSTAT, R13-SEAM-READINGS, R13-HUB-SPLIT, R13-INPUT-RANKING): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10680,7 +10680,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "final review: request-changes c01280a39675, two small points; repair running as fix-r13-quick-solve-d",
+    "next_step": "repaired 122b46b23370; delta review running, then joins the chain",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-STRESS-GUARD, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD, R13-SEAM-PINS, R13-COMFORT-MONEY, R13-SEAM-OBJECTIVE, R13-HYBRID-SOURCE, R13-SOLVE-INPUTS, R13-SEAM-LIFECYCLE, R13-CAPS-AND-FLOORS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10978,7 +10978,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design approved 357080e8c33c; builder when engine, speed and quick solve are in",
+    "next_step": "design approved; prework running as fix-r13-nzone-room-law on the joined chain",
     "note": "P3 draft, plan/r13; overlap admitted (R13-NZONE-FULL-MODEL, R13-FIX-TWO-FLOOR-VALVE, R13-SEAM-OBJECTIVE, R13-SOLVE-INPUTS, R13-THERMOSTAT, R13-FIX-LOOP-READING, R13-EMITTER-KNOWN, R13-HUB-SPLIT, R13-CAPS-AND-FLOORS, R13-ONE-ENGINE-END): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -11943,7 +11943,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design being revised to the owner ruling of 2 January (job design-r13-nzone-bare-valves-3), then its review",
+    "next_step": "design round 3 at 0a9239dd91cd; design review running; the owner asked on the outdoor limit",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R12-TEXT-verify-docs, R13-SEAM-HOLD-LEDGER, R13-SAFE-STOP, R13-THERMOSTAT, R13-SEAM-READINGS, R13-HUB-SPLIT, R13-NZONE-PUBLISH, R13-PAUSE, R13-NZONE-ACTUATION, R13-NZONE-FORM): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -12532,7 +12532,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "the design, then its review",
+    "next_step": "design review running at c2e1d280a7da",
     "note": "prepared from the night findings of 2 January; overlap admitted (R13-DAY-RECORD, R13-SEAM-PINS, R13-SEAM-OBJECTIVE, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-STEP-INPUT, R13-SEAM-FEEDS, R13-SEAM-LIFECYCLE, R13-HUB-SPLIT, R13-CAPS-AND-FLOORS, R13-BACKUP-HEATER, R13-QUICK-SOLVE, R13-NZONE-ACTUATION, R13-ONE-FACT-ONE-OWNER): a released fault with its own design; no open group may take it without widening its box",
     "pr": null
    },
@@ -12780,7 +12780,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "the builder finishes, then its review; planned for v12.0.1",
+    "next_step": "built 86c74f6cb844 (#5804); final review running",
     "note": "prepared from the night findings of 2 January; overlap admitted (R13-PRICE-SOURCES, R13-CAPS-AND-FLOORS): a small released fault for v12.0.1, built before the not-started groups that share the file",
     "pr": null
    }
