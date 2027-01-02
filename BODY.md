@@ -1,0 +1,70 @@
+The hot-water plan bought steps it did not need, and the objective read a charge the tank never gets. This change gives the charge one owner, lets a last pass settle the finished plan, and lets the ledger name a pump only on evidence.
+
+- **One charge (#5115).** `thermal_model.dhw_charge_kw` applies the COP, the taper, the share left below and the outlet limit. Every tank walk and the objective read it. `dhw_charges_kw` walks the plan's own tank once per space schedule, as arrays, so a schedule scores the same alone and beside others. The fixed mid temperature in `_with_dhw_power` is gone.
+- **A last pass (#5327, #5330, #5333).** `dhw_charges.settle` drops whole steps, moves one of the four dearest to a cheaper hour, or adds heat ahead of a miss. It keeps a change only where the plan gets cheaper by the commit's own cost, starts included, the tap misses no more, no ceiling breaks, and the pump still starts every charge it started before.
+- **Less work (#5437).** The least-run stage walks its reference only as far as its checks read.
+- **`no-rise` waits.** A hot-water step on a flat tank is named only where the plan's own tank was to rise by 0.5 °C and the real one is still flat one step later. A step the plan keeps flat closes on what the pump did.
+- **The set-point of a combi store** whose tap needs more than the user's limit is rounded up onto the entity's step (roster carry 21). The user's own limit is still rounded down.
+- `hold_steps` and its flag, which no store sets, are deleted (carries 3 and 23).
+
+Closes #5115
+Closes #5327
+Closes #5330
+Closes #5333
+Closes #5437
+
+**What a home sees.** One new plan after the update. Single charges at the dearest hour go, and hot water in the use hours stays as warm. Mixed combi tanks with a low outlet limit run cheaper and their rooms are cooler on the coldest days: at a limit of 45 °C the old objective counted about none of the heat its charges leave below (0.00 of 16.13 kWh a day), because its fixed tank stood above the limit, so it bought room heat twice. "Hot water without a tank rise" shows far less often, and 15 minutes after the other verdicts. Nothing is to be set.
+
+## Head
+
+@HEAD@, on the solve record's branch at @SOLVE@ and main at @MAIN@. R13-SEAM-SOLVE-RECORD merges first.
+
+## Mutation proof
+
+@PROOF@
+
+## Null control
+
+- 12 houses without hot water, base against head: the same bits in 12 of 12 (set `dry`).
+- 192 random single-tank walks over offset, outlet limit, derate, share below and flow law: bit-equal to the base in 192 of 192.
+- Least-run stage: 120 random days decide as a replay of the whole day does, to the last bit.
+- A store with no share below: the objective's buffer already equalled the published one, and still does.
+- One price for all hours: the last pass moves nothing.
+
+## Figures
+
+The finders' harnesses, main 4989674191b5 then head. At the head they run through an adapter that hands them the plan in their old form, because the solve record changed `_played_plan`.
+
+| finding | main | head |
+|---|---|---|
+| #5115 largest buffer gap, K | 2.7951 | 0.0000 |
+| #5327 dearer than the best plan, SEK a day | 1.2489 | 0.1082 |
+| #5330 dearer than after moves, SEK a day | 1.0200 | 0.0000 |
+| #5333 surplus over 29 cells, SEK a day; redundant steps | 5.0823; 91 | 1.6609; 0 |
+| #5437 tank steps of the stage, 24 h and 48 h | 9784; 30444 | 5880; 17556 |
+
+`dev/audit/harnesses/r13_hot_water_step.py`, the solve record's branch against the head. "Misses more" is over 0.02 K h of hot water under what the plan owes.
+
+| set | plans | miss more | miss less | SEK a day |
+|---|---|---|---|---|
+| own tank, 68 houses, three price seeds | 204 | 0 | 0 | -0.07 |
+| layered, tank in tank, uniform; one and two zones; limit none, 45, 55 °C; three seeds | 162 | 0 | 28 | -0.15 |
+| coil in the wood tank, three seeds | 36 | 0 | 0 | -0.11 |
+| a start costs 1 | 48 | 0 | 0 | +0.15 |
+| a disinfection cycle due, all four stores | 32 | 0 | 0 | +0.04 |
+| start hysteresis 2, 4, 8 K, two seeds | 192 | 1 | 0 | -0.02 |
+| part-load derate 0.3 | 24 | 1 | 2 | +0.29 |
+
+- Hysteresis: one mixed-tank house misses 0.036 K h more, 0.145 K in one step. The last pass leaves that plan alone; the corrected heat below moved the solve.
+- Derate: one two-zone mixed-tank house misses 0.57 K h more and pays 8.40 SEK more, with warmer rooms. The solve's own objective puts its new plan far below the old one. The design review names this house and asks that it be judged by the objective.
+- Rooms in the 162 store plans: 0.49 K h a day more under 20.5 °C on average, all of it in mixed tanks.
+- The sets own, stores and the first runs of coil, starts, due and derate were taken before the start-condition repair and the early stop. 26 houses over five sets plan the same bits before and after both, and none of those four sets gives a start hysteresis.
+- CPU: own tank 2.72 s a solve, +0.13 s; stores 3.0 s, +0.16 s; a mixed tank on a derated pump 8.1 to 12.9 s in the worst of two houses, because each schedule now has a tank of its own.
+- 602 random houses with a start hysteresis: no charge loses its start to the last pass (the live review's `settle_start.py`; 11 of 335 before the repair).
+- Goldens: 17 fixtures move and are claimed, hot water cheaper in each; 13 more lie on the may-drift list.
+
+## Architecture score
+
+@ARCH@
+
+@TAIL@
