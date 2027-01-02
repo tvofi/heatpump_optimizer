@@ -837,6 +837,33 @@ function checkShape(groups, findings) {
 }
 
 
+// A group's `files` and `hot_files` are what keeps two groups that edit one
+// file apart, so a name nothing in the tree answers to orders nothing (#5378).
+// A file still to be written is listed in a group's `new_files`. A group whose
+// work has landed or will not be done is not read: its list is history.
+function checkFiles(groups, findings) {
+  const live = groups.filter((g) => g && typeof g === 'object')
+  for (const g of live) {
+    if (g.new_files !== undefined && !Array.isArray(g.new_files)) {
+      findings.push({ group: g.group, severity: 'error', kind: 'shape', message: '`new_files` is present but is not an array' })
+    }
+  }
+  const planned = live.flatMap((g) => (Array.isArray(g.new_files) ? g.new_files : []))
+  const { set, list } = rawTree() // a roster names a file where it is now
+  // A `files` entry is a path or a directory; a `hot_files` one may be its tail.
+  const held = (p, tail) => set.has(p) || planned.includes(p)
+    || list.some((f) => f.startsWith(p.replace(/\/?$/, '/')) || (tail && f.endsWith(`/${p}`)))
+    || (tail && planned.some((f) => f.endsWith(`/${p}`)))
+  const dead = live.flatMap((g) => ['files', 'hot_files'].flatMap((key) =>
+    (Array.isArray(g[key]) ? g[key] : []).filter((p) => !held(String(p), key === 'hot_files')).map((p) => ({ g, key, p }))))
+  if (!dead.length) return
+  const landed = new Set(JSON.parse(execFileSync('python3', [ROSTER_LIB, 'landed-stages'], { encoding: 'utf8' })))
+  for (const { g, key, p } of dead) {
+    if (landed.has(g.resume?.stage)) continue
+    findings.push({ group: g.group, severity: 'error', kind: 'files', message: `\`${key}\` names '${p}', which is no file in the tree; correct it, or list a file still to be written in \`new_files\`` })
+  }
+}
+
 // ---------------------------------------------------------------------------
 // carry files (dev/programme/carries/carry-<N>.json)
 //
@@ -1293,6 +1320,7 @@ function lintFile(file, { shape = true, moved = null } = {}) {
     return findings
   }
   if (shape) checkShape(data.groups, findings)
+  if (shape) checkFiles(data.groups, findings)
   lintAfterEdges(data.groups, findings)
   for (const g of data.groups) {
     if (!g || typeof g !== 'object') continue
@@ -1802,6 +1830,45 @@ function assertTreeRev() {
   return 0
 }
 
+// #5378: a `files` or `hot_files` entry nothing in the tree answers to is an
+// error, unless a `new_files` list says it is still to be written. Driven
+// through lintFile over a scratch roster, both ways.
+function assertRosterFiles() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'brief-files-'))
+  const g = (group, stage, extra) => ({ group, brief: 'probe', resume: { stage }, ...extra })
+  const mjs = 'tools/policy/brief_lint.mjs'
+  const groups = [
+    g('DEAD', 'not-started', { files: ['tools/policy/no_such_probe.mjs'], hot_files: ['no_such_hot.mjs'] }),
+    g('HELD', 'not-started', { files: [mjs, 'tools/policy/', 'tools/policy/fixtures'], hot_files: ['brief_lint.mjs', 'policy/brief_lint.mjs'] }),
+    g('NEW', 'queued', { files: ['tools/policy/planned_probe.mjs'], new_files: ['tools/policy/planned_probe.mjs'] }),
+    g('LATER', 'queued', { files: ['tools/policy/planned_probe.mjs'], hot_files: ['planned_probe.mjs'] }),
+    g('BARE', 'queued', { files: ['brief_lint.mjs'] }),
+    g('BAD-NEW', 'queued', { new_files: 'tools/policy/other_probe.mjs' }),
+    ...['done', 'absorbed', 'deferred', 'carries-open'].map((stage) => g(`PAST-${stage}`, stage, { files: ['tools/policy/gone_probe.mjs'] })),
+  ]
+  let got
+  try {
+    const f = path.join(dir, 'wave-files-groups.json')
+    fs.writeFileSync(f, JSON.stringify({ groups }))
+    got = lintFile(f).filter((x) => x.kind === 'files' || x.message.includes('new_files'))
+      .map((x) => `${x.severity} ${x.group} ${x.message.split("'")[1] ?? 'new_files'}`).sort()
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+  const want = [
+    'error BAD-NEW new_files',
+    'error BARE brief_lint.mjs',
+    'error DEAD no_such_hot.mjs',
+    'error DEAD tools/policy/no_such_probe.mjs',
+  ]
+  if (JSON.stringify(got) !== JSON.stringify(want)) {
+    console.log(`\nFILES VACUOUS: roster file entries gave ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`)
+    return 1
+  }
+  console.log('\nFILES ok: an entry that names no file is an error; a held path, a directory, a hot basename, a file marked new and a landed group are not')
+  return 0
+}
+
 const GUARD_PROBE = 'driver-guard acceptance probe'
 
 // Roster-reader acceptance: fixtures/roster-probe/wave-probe-groups.json.
@@ -2038,6 +2105,7 @@ function main() {
     acceptanceRc += assertTreeRev()
     acceptanceRc += assertPlaybookFixtures()
     acceptanceRc += assertRepin()
+    acceptanceRc += assertRosterFiles()
   }
   process.exit(totalErrors > 0 || acceptanceRc ? 1 : 0)
 }

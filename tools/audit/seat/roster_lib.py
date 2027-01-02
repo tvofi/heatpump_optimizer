@@ -2402,6 +2402,9 @@ def _self_test() -> int:
 if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
         sys.exit(_self_test())
+    if sys.argv[1:] == ["landed-stages"]:  # brief_lint.mjs: whose files are history
+        print(json.dumps(CLOSED_STAGES + ("carries-open",)))
+        sys.exit(0)
     if sys.argv[1:2] == ["read"] and len(sys.argv) == 3:  # brief_lint.mjs's reader
         print(json.dumps(load_roster_file(sys.argv[2])))
         sys.exit(0)
