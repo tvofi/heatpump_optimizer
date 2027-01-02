@@ -43,6 +43,8 @@ EVALUATIONS_PER_START = 40
 TANK_STEP_UNITS = 0.25
 #: One step of the priced hot-water charge program (``dhw_charges._StoreProgram``), by its time beside a unit's: 465 to 623 µs, 36 to 41 µs.
 PROGRAM_STEP_UNITS = 14.0
+#: What a quick solve gets of a whole one's budget: it does less per second, as fewer starts share a batch, and runs about half the descents.
+QUICK_SHARE = 0.4
 #: The evaluations a run may take however little is left.
 _LEAST_EVALUATIONS = 2
 
@@ -68,6 +70,8 @@ class Work:
         self.dropped: dict[str, int] = {}
         #: What one whole arm of this solve cost: the estimate for the next.
         self.arm = 0.0
+        #: Each multi-start's ends: a descent's score and the sum of its plan.
+        self.searches: list[list[tuple[float, float]]] = []
 
     def charge(self, units: float) -> None:
         """Count ``units`` spent."""
@@ -146,9 +150,9 @@ def current() -> Work:
     return _CURRENT.get()
 
 
-def begin(budget: float | None) -> Work:
-    """Open a solve's meter."""
-    meter = Work(budget)
+def begin(budget: float | None, quick: bool = False) -> Work:
+    """Open a solve's meter; a ``quick`` one gets its share of ``budget``."""
+    meter = Work(budget if budget is None or not quick else budget * QUICK_SHARE)
     _CURRENT.set(meter)
     return meter
 

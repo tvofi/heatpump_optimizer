@@ -129,7 +129,7 @@ def replay_install(name="install-away.json", **over):
     return {**entry["data"], **entry["options"], **over}
 
 
-def in_hand(power, start, dt_hours=0.25, **more):
+def in_hand(power, start, dt_hours=0.25, room=21.0, **more):
     """The plan that runs ``power`` kW of heating per step from ``start``, as ``SolveInputs.plan`` takes it."""
     from types import SimpleNamespace
 
@@ -138,9 +138,9 @@ def in_hand(power, start, dt_hours=0.25, **more):
 
     power = [float(kw) for kw in power]
     made = {"dhw_power_schedule": [], "valve_target_schedule": [], "zone_temps": {}, "upper_temp_trajectory": [],
-            "lower_temp_trajectory": [], "room_temp_trajectory": [], **more}
+            "lower_temp_trajectory": [], "room_temp_trajectory": [room] * (len(power) + 1), **more}
     return PlanInHand.of(SimpleNamespace(
-        timestamps=utc_step_starts(start, len(power), timedelta(hours=dt_hours)), power_schedule=power, **made))
+        timestamps=utc_step_starts(start, len(power), timedelta(hours=dt_hours)), power_schedule=power, **made), SimpleNamespace(zone_groups=()))
 
 
 def solve_inputs(
