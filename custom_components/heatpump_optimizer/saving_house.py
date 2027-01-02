@@ -1,9 +1,9 @@
 """The thermostat's house the month's saving is measured against, carried from cycle to cycle.
 
-Kept as its gap to the real house, K per store: what the model did not foresee (a window,
-guests, a loss it has wrong) then happens to both, and a house run as the thermostat would
+Kept as its gap to the real house, K per store. What the model did not foresee (a window,
+guests, a loss it has wrong) then happens to both. A house run as the thermostat would
 run it has no gap and states no saving. Two parts of it follow from how warm the house was run and are
-not shared: the loss of a window that is opened for warmth, and the part of a room's move
+not shared. They are the loss of a window that is opened for warmth, and the part of a room's move
 that follows from its answering quicker than the model says. One settled interval moves it one step; the ledger
 stores it (``MonthlyLedger.house``) beside the lines it books.
 """

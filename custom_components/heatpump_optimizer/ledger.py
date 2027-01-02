@@ -515,6 +515,12 @@ def below_meter_floor(booked_kwh: float, metered_kwh: float) -> bool:
     return metered_kwh >= MIN_CALIBRATION_KWH and booked_kwh < METER_FLOOR * metered_kwh
 
 
+def much_unseen(ledger: MonthlyLedger, key: str) -> bool:
+    """Whether a month's house lost more than ``MOST_UNSEEN`` of its heat in ways the model does not know."""
+    lost, given = (ledger.meta_mean(key, name) or 0.0 for name in (HEAT_UNSEEN_META, HEAT_GIVEN_META))
+    return lost > MOST_UNSEEN * given
+
+
 def migrate_ledger_v1(stored: dict[str, Any]) -> dict[str, Any]:
     """A v1 ledger document at v2: every month it booked savings in is on the old basis.
 
@@ -999,8 +1005,7 @@ def build_savings_row(
     old_basis = ledger.meta_mean(key, REFERENCE_BASIS_META) != REFERENCE_BASIS
     below_floor = not old_basis and below_meter_floor(
         ledger.line(key, baseline_name)["kwh"], actual["kwh"])
-    unseen = (ledger.meta_mean(key, HEAT_UNSEEN_META) or 0.0) > MOST_UNSEEN * (ledger.meta_mean(key, HEAT_GIVEN_META) or 0.0)
-    heat_unseen = unseen and not old_basis
+    heat_unseen = not old_basis and much_unseen(ledger, key)
     stated = None if old_basis or below_floor or unpriced or heat_unseen else saved
     return {
         "month": key,
