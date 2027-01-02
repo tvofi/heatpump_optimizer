@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/const.py:typed_number GUARD_OFF 752bf860",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if type(value) is float or type(value) is int:  # most values, in one comparison: NaN, an infinity and an int past a double fail it",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # most values, in one comparison: NaN, an infinity and an int past a double fail it`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
