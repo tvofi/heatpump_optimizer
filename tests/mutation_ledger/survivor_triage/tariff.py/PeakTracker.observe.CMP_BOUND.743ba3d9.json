@@ -1,0 +1,6 @@
+{
+ "anchor": "custom_components/heatpump_optimizer/tariff.py:PeakTracker.observe CMP_BOUND 743ba3d9",
+ "old": "            held = ([], []) if month != self.closed_month else (self.closed_peaks, self.closed_days) if month < self.month else _dated_by(self.closed_peaks, self.closed_days, when)",
+ "reason": "Equivalent (CMP_BOUND). The line is reached only inside `if month != self.month:`, so month equals self.month at no input and month < self.month and month <= self.month are identical.",
+ "verdict": "equivalent"
+}
