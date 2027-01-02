@@ -7169,6 +7169,13 @@ def r12_counter_self_check() -> tuple[tuple[str, bool], ...]:
 
     run_ok("D7-k1-12: a nested def is live through a nested class, any branch's def, or a registering decorator",
            check_nested_live_uses)
+
+    def check_local_module_in_closure() -> bool:
+        body = "def async_setup_entry():\n    from . import {m}\n    def inner(): return law.fold()\n    return inner()\n"
+        return [census(law="def fold(): return 1\n", other="X = 1\n", sensor=body.format(m=m))[0]
+                for m in ("law", "other")] == [{"X"}, {"fold", "X"}]
+
+    run_ok("D7-k1-12: a module a function imports is read by the defs nested in it", check_local_module_in_closure)
     run_ok("D7-k3-4: a class body's own loads keep its constants and members live", check_class_body_loads)
     run_ok("D7-k3-4: a class body's annotations, decorators and defaults read its constants", check_class_body_shapes)
 
