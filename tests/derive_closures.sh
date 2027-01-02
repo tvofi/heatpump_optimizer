@@ -3,7 +3,7 @@
 # Re-record every test script's dependency closure and rewrite
 # tests/closures.json.
 #
-#     ./tests/derive_closures.sh                 # everything, lane-planned
+#     ./tests/derive_closures.sh                 # everything, across lanes
 #     ./tests/derive_closures.sh --out-dir D     # keep the raw records in D
 #     ./tests/derive_closures.sh --record-only   # record, do not rewrite the file
 #     ./tests/derive_closures.sh --single S      # record just S, merge it in
@@ -27,9 +27,10 @@
 # --scripts-from exists because the scoped arm used to loop --single over
 # the list one script at a time. It paid the SUM of selected recordings
 # (51m18s over 24 scripts on #2071) while the full arm pays a lane MAX
-# (27m57s the same day) for more work. `closure.py lane-plan` shards the list
-# and keeps ordering constraints (plan_view.py before card scripts; child with
-# driver) in one lane. The recordings match the serial loop: which lane records
+# (27m57s the same day) for more work. `closure.py lane-plan` queues the list,
+# longest recorded first, and keeps ordering constraints (plan_view.py before
+# card scripts; child with driver) in one unit; each lane takes the first unit
+# left. The recordings match the serial loop: which lane records
 # a script changes WHEN it runs, never WHAT it opens (R9-F10.15). The lane
 # count is bounded by the owner's standing rule, three on CI and four on a
 # seat box, overridable downward with $DERIVE_LANES.
@@ -40,7 +41,7 @@
 #
 # The full arm plans through the same lane planner (round-9 C1). With no
 # --single and no --scripts-from it derives its recording set from the tree
-# (`lane-plan --all-scripts`: runnable scripts less SLOW_GATED) and shards it
+# (`lane-plan --all-scripts`: runnable scripts less SLOW_GATED) and queues it
 # like the scoped list. Before C1 the layout was hard-coded (`stress` alone,
 # `features+entities`, then serial in one 2,706 s lane), and every new
 # script needed a lane edit or main went red. Derived, the recording set
@@ -112,7 +113,7 @@ if [ -n "$SHARD" ] && compgen -G "$OUTDIR/*.json" > /dev/null; then
 fi
 # The FULL arm: no --single, no --scripts-from. `--all-scripts` derives the
 # recording set from the tree (every runnable test script but SLOW_GATED), and
-# `lane-plan` shards it like the scoped list. The roster comes back in the
+# `lane-plan` queues it like the scoped list. The roster comes back in the
 # plan dir's scripts.txt and feeds the same loud missing-recording check. So a
 # planner or lane that drops a script still fails the derive; the final merge
 # stays FULL because this roster covers every script it checks.
@@ -243,11 +244,13 @@ if [ -n "$SINGLE" ]; then
 fi
 
 if [ -n "$SCRIPTS_FROM" ]; then
-  # The lane runner, both arms. `lane-plan` shards the list (balancing recorded
-  # seconds from tests/closures_recorded/ while keeping ordering constraints in
-  # one lane) and writes one lane.<n> file per lane. Each lane below is one
-  # background shell recording its scripts in order into OUTDIR. A lane that
-  # dies without recording everything it was handed is LOUD below. The serial
+  # The lane runner, both arms. `lane-plan` writes the queue: one unit.<nnnn>
+  # file per script, or per group an ordering constraint ties, longest first by
+  # tests/closures_recorded/, and the lane count in `lanes`. Each lane below is
+  # one background shell that claims a unit by renaming it out of the queue --
+  # rename is atomic, so a unit has one owner -- and records its scripts in order
+  # into OUTDIR. A lane that dies leaves its unit's scripts unrecorded, which is
+  # LOUD below; the other lanes still record the rest. The serial
   # loop's one-derive-per-script process failed via -e, whereas a dropped
   # recording exiting quietly would leave the check comparing nothing.
   LANES_DIR=$(mktemp -d "${TMPDIR:-/tmp}/hpo-lanes-XXXXXX")
@@ -255,13 +258,17 @@ if [ -n "$SCRIPTS_FROM" ]; then
     --scripts-from "$SCRIPTS_FROM" --out-dir "$LANES_DIR" || {
       rm -rf "$LANES_DIR"; [ -z "$FULL_DIR" ] || rm -rf "$FULL_DIR"; exit 2; }
   pids=""
-  for lane in "$LANES_DIR"/lane.*; do
-    [ -f "$lane" ] || continue
+  mkdir "$LANES_DIR/taken"
+  for lane in $(seq 1 "$(cat "$LANES_DIR/lanes")"); do
     (
-      while IFS= read -r s; do
-        [ -n "$s" ] || continue
-        rec_special "$s"
-      done < "$lane"
+      for unit in "$LANES_DIR"/unit.*; do
+        mine="$LANES_DIR/taken/${unit##*/}.$lane"
+        mv "$unit" "$mine" 2> /dev/null || continue
+        while IFS= read -r s; do
+          [ -n "$s" ] || continue
+          rec_special "$s"
+        done < "$mine"
+      done
     ) &
     pids="$pids $!"
   done

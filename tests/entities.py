@@ -26485,7 +26485,7 @@ R.check(
                 ["tests/card.mjs", "tests/deployment_shape.py", "tests/harness.py",
                  "tests/hastub/homeassistant/core.py"],
                 "audithook+sys.modules+strace", False)
-    and '"strace", "-f"' in _RS_SRC and '"-y"' in _RS_SRC
+    and '"strace", "-f", "--seccomp-bpf"' in _RS_SRC and '"-y"' in _RS_SRC
     and "_union_strace(out, trace)" in _RS_SRC,
     f"(seen, unioned files, how, trace left behind) -> {_RS_GOT}; record() "
     f"must trace with -f -y and union the log",
@@ -27398,7 +27398,7 @@ R.check(
 # dispatch arm's SCOPED case is derived by `closure-scope` above and consumed
 # by the closures-shard jobs' shared "Re-record the closures" step, which R1
 # (#2131) drives through ONE `--scripts-from` lane run (`closure.py
-# lane-plan` shards it, bounded to three lanes on a CI runner) instead of a
+# lane-plan` queues it, for at most three lanes on a CI runner) instead of a
 # serial `--single` loop. The step carries no event gate of its own, so a
 # scoped dispatch and a scoped pull request take the same lane runner --
 # "couple (a1) to that runner or scoped proofs pay serial sums". A step that
@@ -28328,8 +28328,8 @@ R.check(
 )
 # ... and it pulls the producer in AHEAD of the consumer. `affected.scripts`
 # is the order the CI "Re-record the closures" step's lane runner keeps
-# inside a lane (`--scripts-from`; `closure.py lane-plan` shards the list but
-# holds each producer/consumer pair in one lane, in this order), so a
+# inside a unit (`--scripts-from`; `closure.py lane-plan` queues the list but
+# holds each producer/consumer pair in one unit, in this order), so a
 # producer listed after its consumer is recorded too late: the card's
 # recording finds no plan payload, fails, and `closures-autofix` then
 # answers `skip-failed-recording` for the WHOLE batch -- blocking a repair of

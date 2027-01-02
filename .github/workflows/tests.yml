@@ -2450,10 +2450,11 @@ jobs:
             # One --scripts-from lane run, not a --single per script: a
             # serial loop pays the SUM of the selected recordings (51m18s
             # over 24 scripts on #2071's job) where a lane-balanced run pays
-            # the MAX of its lanes. The runner lanes the shard itself
-            # (closure.py lane-plan: the producer/consumer and driver/child
-            # orderings kept inside one lane) and bounds itself to three
-            # lanes on this runner, so nothing is passed in here. The
+            # the MAX of its lanes. The runner queues the shard's scripts
+            # itself (closure.py lane-plan: longest first, the producer/consumer
+            # and driver/child orderings kept inside one unit) for the three
+            # lanes it bounds itself to on this runner, so nothing is passed in
+            # here. The
             # recordings are the same recordings the loop took (R9-F10.15).
             GOLDEN_REF="$REF" ./tests/derive_closures.sh \
               --scripts-from "$RUNNER_TEMP/rederive.txt" --shard "$SHARD" \

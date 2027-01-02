@@ -1590,8 +1590,8 @@ def _record_node_strace(script: str, out_path: str, env: dict) -> int:
     _require_strace()
     trace = Path(out_path).with_suffix(".strace")
     started = time.time()
-    cmd = ["strace", "-f", "-qq", "-e", "trace=openat", "-o", str(trace),
-           "node", script]
+    cmd = ["strace", "-f", "--seccomp-bpf", "-qq", "-e", "trace=openat",
+           "-o", str(trace), "node", script]
     proc = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True)
     files = set()
     for line in trace.read_text(errors="replace").splitlines():
@@ -1722,8 +1722,10 @@ def record(script: str, out_dir: Path, args: list[str] | None = None) -> int:
     # those files (R9 D14-s5-01: 22 hastub modules under deployment_shape.py).
     # Where strace exists, such as CI's Linux recorder, the run traces every
     # child and unions both observations.
+    # `--seccomp-bpf` stops a traced process at the named calls only, not at
+    # every system call it makes; the log is the same.
     trace = out.with_suffix(".strace")
-    proc = subprocess.run(["strace", "-f", "-qq", "-y", "-e",
+    proc = subprocess.run(["strace", "-f", "--seccomp-bpf", "-qq", "-y", "-e",
                            "trace=openat,execve,clone,clone3,fork,vfork",
                            "-o", str(trace), *cmd], cwd=ROOT, env=env)
     _union_strace(out, trace)
@@ -4025,7 +4027,9 @@ def setup_outcomes_decision(files: list[str]) -> tuple[bool, str]:
 # WHICH lane records a script changes WHEN it is recorded and never WHAT it
 # opens (R9-F10.15, the full arm's own result). Each run writes one recording
 # file per script per out-dir, and the ordering constraints below are the
-# documented ones the serial loop's order already carried.
+# documented ones the serial loop's order already carried. So the lanes of one
+# run take their scripts from one queue (`_lane_plan_cmd`), while the scripts of
+# a CI job are `shard_plan`'s, drawn from the tree before any job starts.
 
 # The owner's standing bound on concurrent heavy scripts: at most three
 # recordings at once on a CI runner, four on a seat box (the gate lease's
@@ -4077,16 +4081,17 @@ def _lane_ordered(members: list[str], edges: list[tuple[str, str]]) -> list[str]
     return out
 
 
-def lane_plan(scripts: list[str], recorded: dict, lanes: int) -> list[list[str]]:
-    """Shard ``scripts`` (affected.scripts order) across ``lanes`` lanes.
+def _secs(scripts: list[str], recorded: dict) -> float:
+    """The recorded seconds of ``scripts``; an unrecorded one counts 0."""
+    entries = (recorded.get(s) for s in scripts)
+    return sum(float((r.get("seconds", 0.0) if isinstance(r, dict) else r) or 0.0) for r in entries)
 
-    Greedy longest-processing-time over the ``recorded`` seconds table, where
-    each constraint group of `lane_edges` moves as one unit so its order
-    survives the shard. No lane is left out of the answer, so the union of the
-    lanes is exactly the input.
-    """
-    if lanes < 1:
-        raise ValueError("lanes must be >= 1")
+
+def lane_units(scripts: list[str], recorded: dict) -> list[list[str]]:
+    """``scripts`` (affected.scripts order) as the units one lane must run whole,
+    longest first by the ``recorded`` seconds: each constraint group of
+    `lane_edges` in its order, every other script alone. Every script is in
+    exactly one unit."""
     order = {s: i for i, s in enumerate(scripts)}
     if len(order) != len(scripts):
         raise ValueError("duplicate script in the lane plan input: "
@@ -4107,23 +4112,23 @@ def lane_plan(scripts: list[str], recorded: dict, lanes: int) -> list[list[str]]
     for s in scripts:
         groups.setdefault(find(s), []).append(s)
 
-    def secs(s: str) -> float:
-        r = recorded.get(s)
-        if isinstance(r, dict):
-            return float(r.get("seconds", 0.0))
-        return float(r or 0.0)
+    return sorted(([_lane_ordered(m, edges) for m in groups.values()]),
+                  key=lambda g: (-_secs(g, recorded), order[g[0]]))
 
-    ranked = sorted(([_lane_ordered(m, edges) for m in groups.values()]),
-                    key=lambda g: (-sum(secs(s) for s in g), order[g[0]]))
+
+def lane_plan(scripts: list[str], recorded: dict, lanes: int) -> list[list[str]]:
+    """Pack the `lane_units` of ``scripts`` into at most ``lanes`` lists, each
+    unit into the one with the fewest recorded seconds so far (greedy longest
+    processing time). The union of the lists is exactly the input."""
+    if lanes < 1:
+        raise ValueError("lanes must be >= 1")
     loads = [0.0] * lanes
     out: list[list[str]] = [[] for _ in range(lanes)]
-    for group in ranked:
+    for unit in lane_units(scripts, recorded):
         i = min(range(lanes), key=lambda k: (loads[k], k))
-        # The whole lane is re-ordered edge-stably at the end, so appending a
-        # group mid-lane cannot leave a consumer ahead of its producer.
-        out[i].extend(group)
-        loads[i] += sum(secs(s) for s in group)
-    return [_lane_ordered(ln, edges) for ln in out if ln]
+        out[i].extend(unit)
+        loads[i] += _secs(unit, recorded)
+    return [ln for ln in out if ln]
 
 
 def lane_request(requested: int | None = None) -> int:
@@ -4144,42 +4149,39 @@ def lane_request(requested: int | None = None) -> int:
 
 def _lane_plan_cmd(scripts: list[str], out_dir: Path,
                    lanes: int | None) -> int:
-    """Write one ``lane.<n>`` file per lane -- and ``scripts.txt``, the
-    input roster -- and print the plan.
+    """Write the lanes' queue -- one ``unit.<nnnn>`` file per `lane_units` unit,
+    longest first, the lane count in ``lanes`` and the input roster in
+    ``scripts.txt`` -- and print it.
 
-    ``tests/derive_closures.sh`` runs the planner, then one background shell
-    per lane file, and holds the recordings against ``scripts.txt`` -- so a
-    lane that dropped a script is loud, on the scoped arm exactly as on the
-    full one. The input is what ``affected`` selected, in its order (the
-    scoped arm), or the derived full recording set (``--all-scripts``); the
-    planner may reorder within a lane only as far as the constraint edges
-    demand.
+    ``tests/derive_closures.sh`` starts that many background shells; each takes
+    the first unit left, so a script that outgrew its recorded seconds delays
+    no unit another lane could run. It holds the recordings against
+    ``scripts.txt``, so a dropped script is loud, on the scoped arm exactly as
+    on the full one. The input is what ``affected`` selected, in its order (the
+    scoped arm), or the derived full recording set (``--all-scripts``). A script
+    with no recording is priced by `shard_prices`, so it does not start last.
     """
     if not scripts:
         print("lane-plan: no scripts", file=sys.stderr)
         return 2
-    recorded = recorded_table()
+    prices = shard_prices(scripts, recorded_table())
     try:
-        lanes_out = lane_plan(scripts, recorded, lane_request(lanes))
+        units = lane_units(scripts, prices)
     except ValueError as exc:
         print(f"lane-plan: {exc}", file=sys.stderr)
         return 2
+    n = min(lane_request(lanes), len(units))
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "scripts.txt").write_text("".join(f"{s}\n" for s in scripts))
-    for i, ln in enumerate(lanes_out, 1):
-        (out_dir / f"lane.{i}").write_text("".join(f"{s}\n" for s in ln))
-
-    def secs(s: str) -> float:
-        r = recorded.get(s)
-        return float(r.get("seconds", 0.0)) if isinstance(r, dict) else 0.0
-
+    (out_dir / "lanes").write_text(f"{n}\n")
+    for i, unit in enumerate(units, 1):
+        (out_dir / f"unit.{i:04d}").write_text("".join(f"{s}\n" for s in unit))
     cap = LANE_CAP_CI if os.environ.get("CI") == "true" else LANE_CAP_LOCAL
-    print(f"lane plan: {len(lanes_out)} lane(s) for {len(scripts)} script(s), "
-          f"bound {cap}"
-          + (f", requested {lanes}" if lanes is not None else ""))
-    for i, ln in enumerate(lanes_out, 1):
-        print(f"  lane {i} ({sum(secs(s) for s in ln):.1f}s recorded): "
-              + ", ".join(ln))
+    print(f"lane plan: {n} lane(s) for {len(scripts)} script(s), bound {cap}"
+          + (f", requested {lanes}" if lanes is not None else "")
+          + "; each takes the first unit left of this queue")
+    for i, unit in enumerate(units, 1):
+        print(f"  unit {i} (~{_secs(unit, prices):.1f}s): " + ", ".join(unit))
     return 0
 
 
@@ -5154,10 +5156,10 @@ def _selftest_lane_plan(pin) -> None:
     the owner's lane bound), while the subprocess pins drive the real
     ``derive_closures.sh --scripts-from`` under a stub interpreter that
     stands in for ``closure.py`` at the runner's own interface. The stub
-    implements ``lane-plan`` by splitting the input into ``$DERIVE_LANES``
-    lane files and ``record`` by touching one ``.json`` per script. That
-    exercises the runner's contract -- plan, spawn one shell per lane file,
-    record every line -- without running a real recording.
+    implements ``lane-plan`` by queueing each input line as one unit for
+    ``$DERIVE_LANES`` lanes and ``record`` by touching one ``.json`` per
+    script. That exercises the runner's contract -- plan, spawn the lanes,
+    claim and record every unit once -- without running a real recording.
     """
     four = ["tests/a.py", "tests/b.py", "tests/c.py", "tests/d.py"]
     rec = {"tests/a.py": {"seconds": 100.0}, "tests/b.py": {"seconds": 90.0},
@@ -5237,7 +5239,7 @@ def _selftest_lane_plan(pin) -> None:
              "--scripts-from", str(td_path / "in.txt"),
              "--out-dir", str(td_path / "lanes")],
             cwd=ROOT, capture_output=True, text=True)
-        lane_files = sorted((td_path / "lanes").glob("lane.*"))
+        lane_files = sorted((td_path / "lanes").glob("unit.*"))
         got = [l.strip() for f in lane_files for l in f.read_text().splitlines()
                if l.strip()]
         pin("the CLI plans every input script over the live table",
@@ -5245,16 +5247,18 @@ def _selftest_lane_plan(pin) -> None:
             res.stdout + res.stderr)
         card_file = next(f for f in lane_files if "card.mjs" in f.read_text())
         lines = [l.strip() for l in card_file.read_text().splitlines() if l.strip()]
-        pin("the live-table plan keeps plan_view.py ahead of the card in its lane",
+        pin("the live-table plan keeps plan_view.py ahead of the card in its unit",
             "tests/plan_view.py" in lines
             and lines.index("tests/plan_view.py") < lines.index("tests/card.mjs"),
             repr(lines))
         pin("and never exceeds the owner's lane bound",
-            len(lane_files) <= lane_request(), f"{len(lane_files)} lane file(s)")
+            (td_path / "lanes" / "lanes").read_text() == f"{min(lane_request(), len(lane_files))}\n",
+            (td_path / "lanes" / "lanes").read_text())
 
-    # The bash runner, under the stub described above: four one-second
-    # recordings across two lanes must overlap in time and produce exactly
-    # the input's recording set.
+    # The bash runner, under the stub described above. Two lanes must record
+    # exactly the input's set, overlapping in time. A slow first script must
+    # hold up none of the other three: a plan fixed beforehand from recorded
+    # seconds leaves one of them waiting behind it.
     with tempfile.TemporaryDirectory() as td:
         td_path = Path(td)
         stub = td_path / "lanestub"
@@ -5262,15 +5266,15 @@ def _selftest_lane_plan(pin) -> None:
             "#!/bin/sh\n"
             "case \"$2\" in\n"
             "  lane-plan)\n"
-            "    n=${DERIVE_LANES:-2}; i=0\n"
+            "    i=0; echo \"${DERIVE_LANES:-2}\" > \"$6/lanes\"\n"
             "    while read -r s; do\n"
             "      [ -n \"$s\" ] || continue\n"
-            "      i=$((i + 1)); echo \"$s\" >> \"$6/lane.$(( (i - 1) % n + 1 ))\"\n"
+            "      i=$((i + 1)); echo \"$s\" > \"$6/unit.000$i\"\n"
             "    done < \"$4\"\n"
             "    exit 0 ;;\n"
             "  record)\n"
             "    printf 'S %s %s\\n' \"$3\" \"$(date +%s)\" >> \"$LANELOG\"\n"
-            "    sleep 1\n"
+            "    case \"$3\" in */p1.py) sleep 6 ;; *) sleep 1 ;; esac\n"
             "    printf 'E %s %s\\n' \"$3\" \"$(date +%s)\" >> \"$LANELOG\"\n"
             "    touch \"$5/$(basename \"$3\").json\" ;;\n"
             "esac\n"
@@ -5303,6 +5307,14 @@ def _selftest_lane_plan(pin) -> None:
         pin("two recordings ran at the same time (a lane MAX, not a serial SUM)",
             len(spans) == len(want) and overlap,
             f"spans={spans!r}")
+        pin("a script slower than its recorded seconds holds up no other script",
+            len(spans) == len(want)
+            and max(spans[s][1] for s in want[1:]) < spans[want[0]][1],
+            f"spans={spans!r}")
+        starts = collections.Counter(ln.split()[1] for ln in log.read_text().splitlines()
+                                     if ln.startswith("S "))
+        pin("and no script is recorded twice, whichever lane is free",
+            starts == dict.fromkeys(want, 1), repr(starts))
         # A script the runner cannot record at all -- the stub refuses one
         # by name -- must take the derive with it: a lane that silently
         # drops a script would leave the scoped check comparing nothing.
@@ -5310,7 +5322,7 @@ def _selftest_lane_plan(pin) -> None:
             "#!/bin/sh\n"
             "case \"$2\" in\n"
             "  lane-plan)\n"
-            "    cp \"$4\" \"$6/lane.1\"\n"
+            "    cp \"$4\" \"$6/unit.0001\"; echo 1 > \"$6/lanes\"\n"
             "    exit 0 ;;\n"
             "  record)\n"
             "    [ \"$3\" = \"tests/p2.py\" ] && exit 9\n"
@@ -5338,12 +5350,13 @@ def _selftest_lane_plan(pin) -> None:
     full_scripts = [s for s in test_scripts() if Path(s).name not in SLOW_GATED]
     table = recorded_table()
 
-    def _rec_secs(s: str) -> float:
-        r = table.get(s)
-        return float(r.get("seconds", 0.0)) if isinstance(r, dict) else 0.0
-
     fplan = lane_plan(full_scripts, table, LANE_CAP_CI)
+    funits = lane_units(full_scripts, table)
     flat = [s for ln in fplan for s in ln]
+    pin("every script is in exactly one unit, and the units come longest first",
+        sorted(s for u in funits for s in u) == sorted(full_scripts)
+        and [_secs(u, table) for u in funits] == sorted((_secs(u, table) for u in funits), reverse=True),
+        repr(funits))
     pin("the full arm's plan covers every recorded script exactly once",
         sorted(flat) == sorted(full_scripts) and len(flat) == len(full_scripts),
         f"{len(flat)} planned of {len(full_scripts)}")
@@ -5352,7 +5365,7 @@ def _selftest_lane_plan(pin) -> None:
         all(any(a in ln and b in ln and ln.index(a) < ln.index(b)
                 for ln in fplan) for a, b in fedges),
         repr(fedges))
-    loads = [sum(_rec_secs(s) for s in ln) for ln in fplan]
+    loads = [_secs(ln, table) for ln in fplan]
     print(f"  ..   full-arm lane walls (recorded s): "
           + ", ".join(f"lane {i + 1} {v:.1f}" for i, v in enumerate(loads)))
     # The balance claim that the hard-coded layout fails: its lane 3 was
@@ -5364,7 +5377,7 @@ def _selftest_lane_plan(pin) -> None:
     # instead. No partition's max lane can drop below the heaviest single
     # script, so a plan whose wall equals it has nothing left to prove. A
     # degenerate plan (everything in one lane) still fails both arms.
-    pole = max(_rec_secs(s) for s in full_scripts)
+    pole = max(_secs([s], table) for s in full_scripts)
     pin("the planned max lane is under half the table's recorded seconds,"
         " or equals the heaviest indivisible script no plan can beat",
         2 * max(loads) < sum(loads) or max(loads) == pole,
@@ -5377,13 +5390,16 @@ def _selftest_lane_plan(pin) -> None:
              "--all-scripts", "--out-dir", str(td_path / "lanes")],
             cwd=ROOT, capture_output=True, text=True)
         roster = (td_path / "lanes" / "scripts.txt")
-        got = ([l.strip() for f in (td_path / "lanes").glob("lane.*")
+        got = ([l.strip() for f in (td_path / "lanes").glob("unit.*")
                 for l in f.read_text().splitlines() if l.strip()]
                if roster.exists() else [])
         pin("the CLI derives the full arm's recording set from the tree",
             res.returncode == 0 and roster.exists()
             and sorted(got) == sorted(full_scripts),
             res.stdout + res.stderr)
+        lanes = (td_path / "lanes" / "lanes").read_text()
+        pin("and queues it for the lane bound, however many units wait",
+            lanes == f"{lane_request()}\n" and len(got) > lane_request(), lanes)
         res = subprocess.run(
             [sys.executable, str(ROOT / "tests" / "closure.py"), "lane-plan",
              "--all-scripts", "--scripts-from", str(td_path / "in.txt"),
@@ -5401,8 +5417,9 @@ def _selftest_lane_plan(pin) -> None:
             "  lane-plan)\n"
             "    printf 'tests/q1.py\\ntests/q2.py\\ntests/q3.py\\n' \\\n"
             "      > \"$6/scripts.txt\"\n"
-            "    printf 'tests/q1.py\\n' > \"$6/lane.1\"\n"
-            "    printf 'tests/q2.py\\ntests/q3.py\\n' > \"$6/lane.2\"\n"
+            "    printf 'tests/q1.py\\n' > \"$6/unit.0001\"\n"
+            "    printf 'tests/q2.py\\ntests/q3.py\\n' > \"$6/unit.0002\"\n"
+            "    echo 2 > \"$6/lanes\"\n"
             "    exit 0 ;;\n"
             "  record)\n"
             "    touch \"$5/$(basename \"$3\").json\" ;;\n"
@@ -5748,15 +5765,15 @@ def _selftest_recorded_readers(pin) -> None:
         try:
             write_recorded(CLOSURES, {s: {"seconds": v, "rc": 0} for s, v in secs.items()})
             with contextlib.redirect_stdout(io.StringIO()) as buf:
-                rc = _lane_plan_cmd(four, td / "lanes", 2)
-            totals = sorted(sum(secs[s] for s in p.read_text().split())
-                            for p in (td / "lanes").glob("lane.*"))
-            pin("lane-plan balances the recordings beside CLOSURES, and prints their seconds",
-                rc == 0 and totals == [110.0, 110.0] and "(110.0s recorded)" in buf.getvalue(),
-                f"rc={rc} {totals} {buf.getvalue()!r}")
-            pin("an empty table plans those four unbalanced (null control)",
-                sorted(sum(secs[s] for s in ln) for ln in lane_plan(four, {}, 2))
-                != [110.0, 110.0])
+                rc = _lane_plan_cmd([*reversed(four), "tests/new.py"], td / "lanes", 2)
+            queue = [p.read_text().strip() for p in sorted((td / "lanes").glob("unit.*"))]
+            pin("lane-plan queues by the recordings beside CLOSURES, prints their seconds, "
+                "and prices a script with none at the 75th percentile, not last",
+                rc == 0 and queue == ["tests/a.py", "tests/b.py", "tests/new.py", "tests/c.py", "tests/d.py"]
+                and "(~100.0s): tests/a.py" in buf.getvalue(),
+                f"rc={rc} {queue} {buf.getvalue()!r}")
+            pin("an empty table leaves the input's order (null control)",
+                lane_units([*reversed(four)], {}) == [[s] for s in reversed(four)])
             write_closures(CLOSURES, {"closures": {"tests/features.py": ["tests/features.py"]}})
             write_recorded(CLOSURES, {"tests/features.py": {"seconds": 50.0, "rc": 0}}, retire=True)
             real_check = globals()["check"]
