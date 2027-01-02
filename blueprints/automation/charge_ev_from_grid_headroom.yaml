@@ -13,7 +13,8 @@ blueprint:
     tariff, it reports in the months the tariff bills). Import this again if
     you already use it, and set the charger's power: until you do it counts
     as 11 kW, so a smaller charger on a small fuse waits for more room than
-    it needs, or never starts.
+    it needs, or never starts. The charger is started as the room opens: if
+    it is already open when the automation is saved, switch it on once.
   domain: automation
   author: tvofi
   source_url: https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml

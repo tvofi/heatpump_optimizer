@@ -86,28 +86,27 @@ equal prices counting half), which needs no threshold in your currency:
 automation:
   - alias: Economy mode through the evening price peak
     trigger:
-      - platform: template
-        id: price_high
-        value_template: >-
-          {{ (state_attr('sensor.heat_pump_optimizer_cost_current_electricity_price',
-          'day_rank') or 0) >= 0.75 }}
-      - platform: template
-        id: price_back_down
-        value_template: >-
-          {% set rank = state_attr('sensor.heat_pump_optimizer_cost_current_electricity_price', 'day_rank') %}
-          {{ rank is not none and rank <= 0.4 }}
+      - platform: state
+        entity_id: sensor.heat_pump_optimizer_cost_current_electricity_price
     action:
+      - variables:
+          now_rank: "{{ trigger.to_state.attributes.get('day_rank') }}"
+          was_rank: >-
+            {{ trigger.from_state.attributes.get('day_rank') if trigger.from_state
+            else none }}
       - choose:
           - conditions:
-              - condition: trigger
-                id: price_high
+              - >-
+                {{ now_rank is not none and now_rank >= 0.75
+                and (was_rank is none or was_rank < 0.75) }}
             sequence:
               - service: heatpump_optimizer.set_mode
                 data:
                   mode: economy
           - conditions:
-              - condition: trigger
-                id: price_back_down
+              - >-
+                {{ now_rank is not none and now_rank <= 0.65
+                and (was_rank is none or was_rank > 0.65) }}
             sequence:
               - service: heatpump_optimizer.set_mode
                 data:

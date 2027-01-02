@@ -4,7 +4,8 @@ blueprint:
     Raise a notification when an apply_manual_plan override takes effect,
     once per override: a replacing override notifies again, even with the
     same end time; a solve that changes the released slots does not, and
-    neither does a reload or a restart. Import this again if you already use
+    neither does a reload or a restart. Switching the optimizer off and back on
+    announces the override again. Import this again if you already use
     it.
     The optimizer's plan sensors carry a manual_override attribute with
     the expiry time while the override is in force; the attribute is

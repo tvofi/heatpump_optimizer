@@ -16013,27 +16013,42 @@ R.check(
 )
 
 
-def _r13b_side(which, price, rank, **given):
-    _, auto = _r13b_load("economy_mode_on_price_peak", **given)
-    variables = {**auto.get("trigger_variables", {}), "price_sensor": "p"}
-    template = next(t for t in auto["trigger"] if t["id"] == which).get("value_template", "")
-    return str(_r13b_render(template, _states={"p": (str(price), {"day_rank": rank})}, **variables)) == "True"
+def _r13b_side(which, price, rank, before=None, **given):
+    """Whether the price blueprint acts on ``which`` side for one reading."""
+    _, auto = _r13b_load("economy_mode_on_price_peak", price_sensor="p", **given)
+    new = _r13b_State(str(price), {"day_rank": rank}, _r13b_now)
+    trigger = type("T", (), {"from_state": before, "to_state": new})()
+    text = auto["action"][0]["variables"][which]
+    return str(_r13b_render(text, trigger=trigger, **auto["variables"])) == "True"
 
 
 if _r13b_Env is not None:
     _r13b_sides = tuple(
-        (_r13b_side("price_high", p, r, **g), _r13b_side("price_back_down", p, r, **g))
+        (_r13b_side("dear", p, r, **g), _r13b_side("cheap", p, r, **g))
         for p, r, g in (
-            (2.0, 0.75, {}), (1.0, 0.25, {}), (1.0, 0.5, {}), (1.0, None, {}),
+            (2.0, 0.75, {}), (1.0, 0.25, {}), (1.0, 0.7, {}), (1.0, None, {}),
             (900.0, 0.1, {"price_high": 500, "price_back_down": 100}),
             (90.0, 0.9, {"price_high": 500, "price_back_down": 100}),
         )
     )
     R.check(
-        "economy follows the day's level, a fixed price overrides it, and a flat or unknown day does neither",
+        "economy follows the day's level, a fixed price overrides it, and a level in between does neither",
         _r13b_sides == (
             (True, False), (False, True), (False, False), (False, False), (True, False), (False, True),
         ), repr(_r13b_sides),
+    )
+    _r13b_dear = _r13b_State("2.0", {"day_rank": 0.9}, _r13b_now)
+    _r13b_cheap = _r13b_State("1.0", {"day_rank": 0.0}, _r13b_now)
+    _r13b_gone2 = _r13b_State("unavailable", {}, _r13b_now)
+    _r13b_edges = (
+        _r13b_side("dear", 2.0, 0.9, before=_r13b_dear),
+        _r13b_side("dear", 2.0, 0.9, before=_r13b_cheap),
+        _r13b_side("cheap", 1.0, 0.0, before=_r13b_cheap),
+        _r13b_side("cheap", 1.0, 0.0, before=_r13b_gone2),
+    )
+    R.check(
+        "the price blueprint sets a mode once as the price enters a side, and at the first reading after a start",
+        _r13b_edges == (False, True, False, True), repr(_r13b_edges),
     )
 
 
@@ -16093,13 +16108,49 @@ if _r13b_Env is not None:
             (["off"], False), (["off"], False), (["off"], False), ([], False), (["on"], True), (["on"], True),
         ), repr(_r13b_stops),
     )
-    _r13b_inputs_ev, _ = _r13b_load("charge_ev_from_grid_headroom")
-    R.check(
-        "the EV blueprint's new input has a default, so an automation made from the old file still loads",
-        all("default" in v for k, v in _r13b_inputs_ev.items() if k != "charger_switch"),
-        repr(sorted(_r13b_inputs_ev)),
-    )
 
+_r13b_inputs_ev, _r13b_ev_auto = _r13b_load("charge_ev_from_grid_headroom")
+R.check(
+    "the EV blueprint's new input has a default, so an automation made from the old file still loads",
+    all("default" in v for k, v in _r13b_inputs_ev.items() if k != "charger_switch"),
+    repr(sorted(_r13b_inputs_ev)),
+)
+
+
+def _r13b_source(text):
+    return " ".join(str(text).split())
+
+
+# The same rules read off the source, for a lane without jinja2.
+if _r13b_Env is None:
+    print("  NOT RENDERED the blueprints' templates (jinja2 absent); their source is pinned below")
+_r13b_ev_text = [_r13b_source(b["conditions"][0]) for b in _r13b_ev_auto["action"][1]["choose"]]
+R.check(
+    "source: the EV stop acts on a low reading or no house meter, and a start needs the meter and the charger's room",
+    "trigger.to_state.state | float < stop_below_kw or trigger.to_state.attributes.get('baseline_source') != 'house meter'"
+    in _r13b_ev_text[0]
+    and "new.attributes.get('baseline_source') == 'house meter'" in _r13b_ev_text[1]
+    and "new.state | float > start_at" in _r13b_ev_text[1]
+    and _r13b_source(_r13b_ev_auto["action"][0]["variables"]["start_at"])
+    == "{{ [start_above_kw, charger_power_kw + stop_below_kw] | max }}",
+    repr(_r13b_ev_text),
+)
+_r13b_price_text = {k: _r13b_source(v) for k, v in _r13b_peak["action"][0]["variables"].items()}
+R.check(
+    "source: economy enters at or above the day's high share and returns at or below the low share",
+    "rank * 100 >= day_high_share" in _r13b_price_text["dear"]
+    and "rank * 100 <= day_low_share" in _r13b_price_text["cheap"]
+    and all("{{ out[1] and not out[0] }}" in v for v in _r13b_price_text.values())
+    and _r13b_inputs["day_low_share"]["default"] < _r13b_inputs["day_high_share"]["default"],
+    repr(_r13b_price_text),
+)
+_r13b_manual_text = " ".join(_r13b_source(c) for c in _r13b_load("notify_on_manual_plan")[1]["condition"])
+R.check(
+    "source: the manual-plan blueprint compares when the override was applied",
+    "as_timestamp(new.get('created_at'), 0) > as_timestamp(old.last_changed)" in _r13b_manual_text
+    and "[was.get('created_at'), was.get('expires_at')]" in _r13b_manual_text,
+    _r13b_manual_text,
+)
 
 # -- the receipt held, and the entity ids said truly ------------------------
 _, _r13b_note = _r13b_load("notifications")

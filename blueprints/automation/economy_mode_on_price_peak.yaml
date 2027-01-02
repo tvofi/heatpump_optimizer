@@ -71,12 +71,13 @@ blueprint:
       name: Cheap again up to this share of the day
       description: >-
         Used while the fixed cheap price is 0. The normal mode returns once
-        the price is no higher than this share of today's prices.
-      default: 40
+        the price is no higher than this share of today's prices. Keep it
+        below the share above.
+      default: 65
       selector:
         number:
           min: 0
-          max: 49
+          max: 99
           step: 1
           unit_of_measurement: "%"
     expensive_mode:
@@ -106,40 +107,47 @@ blueprint:
             - economy
             - boost
             - "off"
-trigger_variables:
-  price_sensor: !input price_sensor
+trigger:
+  # Every reading, and every change of the price's place in the day.
+  - platform: state
+    entity_id: !input price_sensor
+mode: queued
+max_exceeded: silent
+variables:
   price_high: !input price_high
   price_back_down: !input price_back_down
   day_high_share: !input day_high_share
   day_low_share: !input day_low_share
-trigger:
-  - platform: template
-    id: price_high
-    value_template: >-
-      {% set rank = state_attr(price_sensor, 'day_rank') %}
-      {{ is_number(states(price_sensor))
-      and (states(price_sensor) | float > price_high if price_high > 0
-      else rank is not none and rank * 100 >= day_high_share) }}
-  - platform: template
-    id: price_back_down
-    value_template: >-
-      {% set rank = state_attr(price_sensor, 'day_rank') %}
-      {{ is_number(states(price_sensor))
-      and (states(price_sensor) | float < price_back_down if price_back_down > 0
-      else rank is not none and rank * 100 <= day_low_share) }}
+  expensive_mode: !input expensive_mode
+  normal_mode: !input normal_mode
 action:
+  # A side is acted on as the price enters it, and at the first reading after
+  # a start, so a restart while the price falls still returns to normal.
+  - variables:
+      dear: >-
+        {% set out = [] %}{% for s in [trigger.from_state, trigger.to_state] %}
+        {% set rank = s.attributes.get('day_rank') if s is not none else none %}
+        {% set ok = s is not none and is_number(s.state) %}
+        {% set _ = out.append(ok and (s.state | float > price_high if price_high > 0
+        else rank is not none and rank * 100 >= day_high_share)) %}{% endfor %}
+        {{ out[1] and not out[0] }}
+      cheap: >-
+        {% set out = [] %}{% for s in [trigger.from_state, trigger.to_state] %}
+        {% set rank = s.attributes.get('day_rank') if s is not none else none %}
+        {% set ok = s is not none and is_number(s.state) %}
+        {% set _ = out.append(ok and (s.state | float < price_back_down if price_back_down > 0
+        else rank is not none and rank * 100 <= day_low_share)) %}{% endfor %}
+        {{ out[1] and not out[0] }}
   - choose:
       - conditions:
-          - condition: trigger
-            id: price_high
+          - "{{ dear }}"
         sequence:
           - service: heatpump_optimizer.set_mode
             data:
-              mode: !input expensive_mode
+              mode: "{{ expensive_mode }}"
       - conditions:
-          - condition: trigger
-            id: price_back_down
+          - "{{ cheap }}"
         sequence:
           - service: heatpump_optimizer.set_mode
             data:
-              mode: !input normal_mode
+              mode: "{{ normal_mode }}"
