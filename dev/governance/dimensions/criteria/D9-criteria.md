@@ -1,7 +1,6 @@
 # D9 acceptance criteria: the Pi-class budget per cost centre
 
-The owner's brief is quoted in `D9.md`. Each cost centre is a metric `D9.md`
-defines, measured by its harness there.
+The owner's brief is quoted in `D9.md`, which defines how a cost is measured.
 
 Drafted by a fixer seat under mandate 6893738184 (scope all);
 binding as the owner's words until the owner rewrites them.
@@ -14,7 +13,7 @@ row and inside every budget here is a regression, not a D9 finding.
 ## The Pi extrapolation
 
 CPU is measured on the seat's host, pinned to one core with BLAS threads at
-one (`D9.md`, Traps), and multiplied by **F**, the time of
+one, and multiplied by **F**, the time of
 `tests/stress.py`'s `reference_solve` on one Raspberry Pi 4 core over its
 time on the host. Until a seat measures F on Pi-class hardware, F = 5,
 an assumption (Cortex-A72 at 1.5 GHz against a current desktop core) the
