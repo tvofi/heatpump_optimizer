@@ -12189,8 +12189,8 @@ R.section("Heating the frost hold began is no leg of the plan (#5079)")
 
 
 def _fl_modes(phases):
-    """Every mode written, as (minute, mode): hot water runs from minute 0, then ``phases``, each from its minute on a
-    plan's duties, one per quarter, ``"frost"`` (an idle plan under the frost hold) or ``"boost"`` (the same under a person's heating)."""
+    """Every mode written, as (minute, mode). Hot water runs from minute 0; each of ``phases`` starts at its minute.
+    A phase is a plan's duties, one per quarter, or ``"frost"`` (an idle plan, frost hold) or ``"boost"`` (idle, a person's heating)."""
     coord = _PaCoord(_PA_TUYA, duties="dddd")
     _fl_config(coord, {"mode_leg_heat_min_minutes": 10, "mode_leg_dhw_min_minutes": 10})
     out = []
