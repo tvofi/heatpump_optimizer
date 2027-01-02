@@ -72,10 +72,10 @@ Driven tank (`spike/handback.py`), 48 h, figures per day. Thermostat 50 to 60 C,
 | source | pump kWh: today, design | K h under 45 C in the use windows: today, design | the same with: no memory; finish the charge; any rise |
 |---|---|---|---|
 | ok | 0.64, 0 | 0, 0 | 0; 0; 0 |
-| weak | 2.42, 0.30 | 0.60, 0.13 | 0.13; 0.13; 0.13 |
-| out | 4.50, 4.39 | 3.86, 4.27 | 6.90; 4.78; 4.27 |
-| back | 2.86, 2.60 | 0.41, 0.82 | 2.71; 1.24; 0.82 |
-| low | 3.15, 3.00 | 0.78, 1.18 | 1.00; 1.36; 2.11 |
+| weak | 2.42, 0 | 0.60, 0.13 | 0.13; 0.13; 0.13 |
+| out | 4.50, 4.49 | 3.86, 2.71 | 6.90; 4.78; 4.27 |
+| back | 2.86, 2.50 | 0.41, 1.48 | 2.71; 1.24; 0.82 |
+| low | 3.15, 2.19 | 0.78, 1.04 | 1.00; 1.36; 2.11 |
 
 Burner with minutes to start: share of time trusted, pump kWh a day, K h a day under the minimum in the windows, when the tank is handed back on
 
@@ -87,13 +87,13 @@ Burner with minutes to start: share of time trusted, pump kWh a day, K h a day u
 | 45 to 50 C, 12 kW, 5 min | 0.01, 6.61, 0.06 | 0.18, 5.48, 0.23 | 0.12, 5.90, 0.16 |
 | dead from day 2, K h over the 30 days | 8.7 | 13.8 | 9.9 |
 
-- Three figures were taken with the rule before the live review, which handed back on the first short reading: the design column of the driven tank, the coordinator's track below, and the kind of house with its tank at 44 C (now the source's for one reading more).
-- What is left over today is one fall to the minimum, 0.8 to 0.9 K h once: over four days low is 0.72 against 0.50 a day, back 0.41 against 0.21. Readings half an hour apart give the same shortfall.
+- The design column is the rule of section 2. The last column, the ablations of section 2, the coordinator's track below and the kind of house with its tank at 44 C (now the source's for one reading more) were measured with the rule before the live review, which handed back on the first short reading; its column read weak 0.30, 0.13; out 4.39, 4.27; back 2.60, 0.82; low 3.00, 1.18. One draw of use: what out and back lose moves with the hour of the hand-back.
+- What is left over today is one fall below the minimum, once: back 2.1 K h, low 0.5, out none (before the review 0.8 each).
 - **The real coordinator** (`spike/track.py`), half-hour cycles, tank 52, 47, 44 C: 0, 0, 5.59 kWh planned (today 4.35, 5.22, 5.59), then today's plan and comparison to the digit until the tank, cooled to 50, reads 54 with no charge: 0 again.
 - **A due cycle and a pinned hour** (`spike/due.py`), tank 50 C: held, the plan is the cycle alone, 1.14 kWh in the first two steps, tank 60 C; an hour pinned on by hand, 0.36 kWh in that hour; neither, 0 kWh.
 - **Idle step** (`spike/idle.py`), tank 52 C held, three modes with and without a supply switch: today the full 55 C in four of six, all three without the switch; now the 30 C gate in six. Option off or source unavailable: same rows.
 - **24 kinds of house** (`spike/kinds.py`, digest of the whole payload). 11 that answer No are the same at both ends: option off, no second source, season switch off or unavailable, no tank sensor, tank at 44 C, both combi layouts, no valve, two tanks, no hot water. 10 that answer Yes plan 0 kWh: one and two zones, no season switch, no cost, no room sensor, a mode select, tank at 45.5 C, Comfort, Economy, Off (there only the published plan moves, not what the pump is written). The comparison is then that of the same house without hot water, 24.93 against 29.54 SEK.
-- **Score** dS 0.0000, no row rises; every row of `tests/structure.py` is within its budget. The first shape was not: three functions handed the coordinator raised `coord_footprint` from 2076 to 2099, and a forecast that took the reading instead of the record put the class two lines over.
+- **Score** dS 0.0000, no row rises; every row of `tests/structure.py` is within its budget; both are of the shape before the live review. After it one function crossed the two complexity rows and is split in four (`cycle_fields` 9); score and whole table were not run again. The first shape was not: three functions handed the coordinator raised `coord_footprint` from 2076 to 2099, and a forecast that took the reading instead of the record put the class two lines over.
 
 ## 5. Refused
 
@@ -117,6 +117,7 @@ Burner with minutes to start: share of time trusted, pump kWh a day, K h a day u
 | one or two zones, own tank, tank read, source available, with or without a room sensor | the source's while the tank is at its minimum |
 | no tank sensor, or a stale one; season switch off, unavailable, unknown | the pump's, same bits |
 | no season switch mapped | always available; the tank decides |
+| fuse advisor on a held tank | skipped, as for a mode that makes no hot water: a horizon without it says nothing about a smaller main fuse |
 | combi tank | the option takes no duty: one store holds room heat and hot water |
 | no cost given | no space heat is planned from the source; the hot water answer holds |
 | no supply switch | the gate of shape 4 |
@@ -132,16 +133,16 @@ Burner with minutes to start: share of time trusted, pump kWh a day, K h a day u
 
 **#5164**, every commit green alone, every new test red on the base:
 1. `tests/features_model.py`: a cooling rate of exactly 0 loses nothing (today clipped to 0.05); null: 0.05 and above, same bits; form, service, learner and store all hold 0.05 to 3. Then the constant shared with `away.py`.
-2. `tests/features_model.py`: the answer's table, one row a code; the hand-back as the tracks of readings in `spike/answers.py`. Pure, no solve. With it the copy and the extra readings of section 3 go.
-3. `tests/features_dhw.py`: a solve with the tank at 50 C has no hot water and a comparison without any; at 44 C today's plan; a due cycle is planned in both. Then the two lines in `_solve_record` and `_solve_hubs`.
+2. `tests/features_model.py`: the answer's table, one row a code; the hand-back as the tracks of readings in `spike/answers.py`. Pure, no solve. `duty_switch.note_charge`, which runs on every pass, raises a flag on its record, with whether the published step asked for the charge (none published yet: nothing is unasked); the solve clears it when it has read it; test: a charge that starts and ends between two readings. With it the copy and the extra readings of section 3 go.
+3. `tests/features_dhw.py`: a solve with the tank at 50 C has no hot water and a comparison without any; at 44 C today's plan; a due cycle is planned in both. Then the two lines in `_solve_record` and `_solve_hubs`, and the clause that skips the fuse advisor on a held tank, with its test.
 4. `tests/features_actuation.py`: the idle row without a supply switch, and the sweep. Then the two readers.
-5. The payload keys, the codes as translated states (`state_attributes` in `strings.json` and six languages), README's table of these entities, `docs/configuration.md`, `tests/golden/config_flow.json` and the option's text with its six translations: "On when the source, not the heat pump, keeps the hot-water tank warm. The pump then heats the tank only while its sensor reads below the hot-water minimum, and for the disinfection cycle. It needs that sensor. Let the source start at least 3 K above that minimum, and the pump's own thermostat below the source."
+5. The payload keys, the codes as translated states (`state_attributes` in `strings.json` and six languages), README's table of these entities, `docs/configuration.md`, `tests/golden/config_flow.json` and the option's text with its six translations: "On when the source, not the heat pump, keeps the hot-water tank warm. The plan then has the pump heat the tank only while its sensor reads below the hot-water minimum, and for the disinfection cycle. It needs that sensor. Let the source start at least 3 K above that minimum. A pump this integration does not steer heats by its own thermostat: set that below the source's."
 
 No plan golden moves, none has the option on, so both claim files stay as they are. Mutation targets: each clause of the answer, the two clauses of the hand-back, both arbiter reads.
 
 Order: after R13-HOT-WATER-STEP and R13-SEAM-STEP-PASS, last in `sensor.py`, before R13-NZONE-ACTUATION in `coordinator.py` and `pump_arbiter.py`. `dhw_planner.py`, `optimizer.py` and `topology.py` stay untouched.
 Needed from the groups beside it:
-- R13-SEAM-STEP-PASS: the answer is a live reading, so it stays on the pass's inputs, not in the record of what the house can do. Its pass keeps the time a charge was last seen: the prototype asks only whether one runs now (`charging` in `spike/prototype.patch`), and a charge shorter than a cycle would pass for the source. It also keeps whether the published step asked for the charge (none published yet: nothing is unasked); read every minute, a dip lasts a quarter of an hour.
+- R13-SEAM-STEP-PASS: the answer is a live reading, so it stays on the pass's inputs, not in the record of what the house can do. Read every minute, a dip lasts a quarter of an hour. A charge between two readings is this group's own fact (commit 2); the prototype asks only whether one runs now.
 - R13-SEAM-READINGS and R13-STEP-INPUT: `cycle_fields` takes the cycle's own tank and season-switch readings, after the pump's signals are read and before the solve, also in a cycle that does not solve; the prototype calls it at the head of `_solve_record`.
 - R13-SOLVE-INPUTS: `SolveReadings.source_reading` is then `Observed.reading`. R13-HONEST-SAVING: its home without the optimizer takes the solve's parameters, so the held tank reaches it.
 - R13-INPUT-RANKING: with the option on the tank sensor ranks with the sensors a feature cannot work without.
@@ -150,12 +151,15 @@ Needed from the groups beside it:
 
 Updating changes nothing with the option off. With it on and a tank sensor that reads, the pump stops heating a tank the source already holds from the first cycle on, and the reported saving loses the part that was this hot water; without a tank sensor the pump keeps its duty and the source's sensor says that it waits for one.
 Open: a source that holds the tank within 3 K (district heat) stays handed back after one failure until the season switch or a restart; the source's fuel for hot water is booked nowhere, before and after; free solar power does not go into a tank the source holds. A source that starts at the minimum itself (45 to 50 C) is handed back within days and stays so, as the pump then starts first: today's plan and cost, with the reason shown. A pump whose charge no entity shows still passes for the source.
-Not measured: the repository's suites on the prototype; #5170's harness beyond one plant (8 of its 48 cells); a charge shorter than a cycle. Designed but not prototyped: who asked for a charge (the pure rule is, its reading in the coordinator is not), the advisor's wait without a reading, the log line, the silent set-point advice.
+Not measured: the repository's suites on the prototype; #5170's harness beyond one plant (8 of its 48 cells); a charge shorter than a cycle. Designed but not prototyped: the charge flag on the duty record, the fuse advisor's skip, who asked for a charge (the pure rule is, its reading in the coordinator is not), the advisor's wait without a reading, the log line, the silent set-point advice.
 
-## 9. Live review, five objections
+## 9. Live review, eight objections
 
 1. One short reading hands a healthy boiler's tank back: **taken**, with one limit. The second reading in a row counts; a first one more than 3 K under the minimum still counts at once, because waiting there costs a dead boiler's home 5 K h once instead of 1. The lag is measured in section 4.
 2. A season switch that drops out forgets the failure: **taken**. Only `off` and the option's own `disabled` forget; a row for each code.
 3. "The source" while the pump itself charges: **taken**, code `pump_heats`, handed back until the source is seen at work; the row in section 6 covers the house without a hot-water set-point.
 4. A charge while the sensor is unread passes for the source: **taken**, a new charge and a new turn are asked for.
 5. The reason is a raw word: **taken**, translated states and README's table in commit 5.
+6. The option's text is untrue of a pump that is not steered: **taken**, the text in commit 5 says both.
+7. The fuse advisor reads a held tank as a house without hot water: **taken**, it is skipped; row in section 6, test in commit 3.
+8. The driven tank remembers every charge, the prototype only one that runs now: **taken**, the flag is this group's, in commit 2; nothing is asked of the step pass for it.

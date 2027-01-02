@@ -1,0 +1,5 @@
+set  ok    dip     kwh=0.00 sek=0.00 starts=0.00 short=0.00 low=50.01 fuel=12.51 held=1.00 solves=96.00 cpu=6.19
+set  weak  dip     kwh=0.00 sek=0.00 starts=0.00 short=0.13 low=43.94 fuel=12.89 held=1.00 solves=96.00 cpu=6.19
+set  out   dip     kwh=4.49 sek=4.38 starts=8.00 short=2.71 low=37.49 fuel=0.00 held=0.14 solves=97.00 cpu=7.83
+set  back  dip     kwh=2.50 sek=2.19 starts=5.00 short=1.48 low=37.49 fuel=5.70 held=0.48 solves=97.00 cpu=7.37
+set  low   dip     kwh=2.19 sek=2.20 starts=6.00 short=1.04 low=42.07 fuel=6.06 held=0.33 solves=96.00 cpu=7.39
