@@ -8174,6 +8174,7 @@ def _plan_covering_now(outdoor, stale=False):
     now = dt_util.utcnow()
     return {
         "plan_stale": stale,
+        "optimization_status": "optimal",
         "horizon": horizon(
             space=[
                 {"t": (now - timedelta(minutes=5)).isoformat(), "outdoor": outdoor},
