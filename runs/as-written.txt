@@ -1,0 +1,43 @@
+first setup, nothing                             cop_measured False unmetered None 
+      most indoor_temp_entity | The plan cannot see whether the house is warm or cold.
+      some outdoor_temp_entity | The plan uses the forecast, which can be degrees off at your house.
+      some floor_return_temp_entity | The heat held in the floor is guessed.
+      little heat_pump_power_entity | The pump's efficiency is not learned, and no saving can be measured.
+switch+setpoint                                  cop_measured False unmetered unmetered_power 
+      most heat_pump_power_entity | How fast the house loses heat is not learned.
+      most compressor_freq_sensor | heat loss not learned (either one is enough)
+      some floor_return_temp_entity | The heat held in the floor is guessed.
+switch+setpoint, freq sensor                     cop_measured False unmetered None 
+      some floor_return_temp_entity | The heat held in the floor is guessed.
+      little heat_pump_power_entity | The pump's efficiency is not learned, and no saving can be measured.
+switch+setpoint, meter                           cop_measured False unmetered None 
+      some floor_return_temp_entity | The heat held in the floor is guessed.
+declared on/off                                  cop_measured False unmetered unmetered_power 
+      most heat_pump_power_entity | How fast the house loses heat is not learned.
+      most compressor_freq_sensor | heat loss not learned (either one is enough)
+      some floor_return_temp_entity | The heat held in the floor is guessed.
+declared on/off, freq sensor                     cop_measured False unmetered unmetered_power 
+      most heat_pump_power_entity | How fast the house loses heat is not learned.
+      some floor_return_temp_entity | The heat held in the floor is guessed.
+switch, COP sensor                               cop_measured True  unmetered None 
+      some floor_return_temp_entity | The heat held in the floor is guessed.
+      little heat_pump_power_entity | The pump's efficiency is not learned, and no saving can be measured.
+switch, heat+electric counters                   cop_measured True  unmetered None 
+      some floor_return_temp_entity | The heat held in the floor is guessed.
+      little heat_pump_power_entity | The pump's efficiency is not learned, and no saving can be measured.
+switch, COP sensor that is the maker's estimate  cop_measured False unmetered None 
+      some floor_return_temp_entity | The heat held in the floor is guessed.
+      little heat_pump_power_entity | The pump's efficiency is not learned, and no saving can be measured.
+wood, no store                                   cop_measured False unmetered None 
+      needed buffer_tank_temp_entity | a fire earns no credit
+      some floor_return_temp_entity | The heat held in the floor is guessed.
+      little heat_pump_power_entity | The pump's efficiency is not learned, and no saving can be measured.
+wood + buffer as a store                         cop_measured False unmetered None TWICE {'buffer_tank_temp_entity'}
+      needed buffer_tank_temp_entity | a fire earns no credit
+      some buffer_tank_temp_entity | The heat held in the buffer tank is guessed.
+      some floor_return_temp_entity | The heat held in the floor is guessed.
+      little heat_pump_power_entity | The pump's efficiency is not learned, and no saving can be measured.
+fuse guard                                       cop_measured False unmetered None 
+      needed house_power_entity | what the rest of the house draws
+      some floor_return_temp_entity | The heat held in the floor is guessed.
+      little heat_pump_power_entity | The pump's efficiency is not learned, and no saving can be measured.
