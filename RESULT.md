@@ -1,48 +1,47 @@
-INCOMPLETE (the reading is done; runs of the update with stored data are still waiting for a free server)
 # Deep reading of v12.0.1 over v12.0.0, by release path
 
-State read: main 33fe6194ce with tibber-home 156367a436, store-save f18e685fe3, loop-reading c626824436, block-floor c4e55564b1 and freq-split ba491cec00 merged.
-The join now on handoff-wip/r13-repairs-joined (c30f79a4c5) is, in the product, the same state without freq-split: all below but F1 holds for it too.
+State read: handoff-wip/r13-repairs-joined c30f79a4c5 (main 33fe6194ce with tibber-home 156367a436, store-save f18e685fe3, loop-reading c626824436, block-floor c4e55564b1), and freq-split ba491cec00 with its repairs cfa21d5cc9 and a205e0a20c joined to it. The two merge without a conflict in product and documents; tests/closures.json and tests/structure_budgets.json conflict.
 
-No blocking finding.
+No blocking finding. Nothing I saw speaks against v12.0.1, with one condition: freq-split goes in with its repairs (head a205e0a20c), not at ba491cec00.
 
 ## Findings
 
-**F1, low to medium. It comes with freq-split (#5209) where that meets the minimum legs (#5079); v12.0.0 and main do not have it.**
-While the pump is kept in a duty other than the plan's step, the compressor frequency is written for the duty the plan asks for, not for the one that runs.
-Needs pump control, a mode entity the optimizer writes, and frequency control. Proven by a probe on the joined state, a and b; c by reading.
-- a. Plan: heating. Minute 8: a new plan charges the tank, 2.0 kW, mode to hot water, 50 Hz. Minute 15: the plan's next step is heating, the charge is kept to minute 18 by its minimum leg, and 45 Hz is written for the heating's 1.5 kW while the mode still reads hot water.
-- b. Plan: hot water. Minute 8: a new plan heats, mode to heating at minute 10. Minute 15: the plan's next step is hot water, heating is kept to minute 20 with the water set-point at its lowest level (38 to 35 degC), and 50 Hz is written for the hot water's 2.0 kW. docs/configuration.md says of this heating that it "is asked for at its lowest level". The set-point is, the frequency is not, so the pump may reach its set-point and stop inside the leg.
-- c. The same under a disinfection cycle held on over a heating step, until the next solve, and where a power sweep stands down for a cold tank.
-In v12.0.0 the split is (0, 0) in these minutes, nothing is written, and the leg keeps the frequency it has. It lasts at most ten minutes by default, longer where the minimum legs are set longer.
-Lines: coordinator.py 7722 (the write), 7682 (the watchdog) and 7762 (the card) read `PumpSignals.plan_split` through pump_arbiter.py 1841-1851 `_served_split_kw`, which knows a refused run and a shared step, but not a leg `duty_switch._kept_leg` keeps, `cycle_duty` or `_experiment_duty`.
-Should be: no write while the duty served is not the plan's, as in v12.0.0, or the level of the leg that runs (kept heating: `flow_anchor.asked_kw`; a kept charge: `rec.charge_kw`). The repair's own test pins both values only without a kept leg.
+**F1, low to medium, found here and repaired in cfa21d5cc9 and a205e0a20c.** It came with freq-split (#5209) where that meets the minimum legs (#5079); v12.0.0 and main do not have it. While the pump is kept in another duty than the plan's step, the compressor frequency was written for the duty the plan asks for. Needs pump control, a mode entity the optimizer writes, and frequency control. Proven by a probe:
+- Plan: heating. Minute 8: a new plan charges the tank, 50 Hz. Minute 15: the next step is heating, the charge is kept to minute 18, and 45 Hz was written for the heating while the mode read hot water.
+- Plan: hot water. Minute 10: a new plan heats. Minute 15: the next step is hot water, the heating is kept to minute 20 at its lowest set-point, and 50 Hz was written for the hot water.
+- By reading, the same under a disinfection cycle held on over a heating step, and where a power sweep stands down for a cold tank.
+The repair, read once and probed in the joined state at both heads: nothing is written at minute 15, and the step's own frequency goes out with the change of mode, at minute 18 and 20. The duty served is compared with the split of the action, decided by the rule for now on copies of the latches, and the write stays owed. So the step tail runs every minute while the leg is kept; its writers bear that (displace only on a change, valve and pumps against their last command, the disinfection follower's stall rule by minutes and not by calls). Off, Observe, no mode entity, a boost, a shared step, a lapsed lease and a frost hold are as before. a205e0a20c only drops an exception for a shared step, so a sweep that stands down for a cold tank writes no frequency there either (by reading); a shared step's own action books both duties and is written as before.
 
-**N1, minor, heals itself; by reading. The first hours after the update, loop-reading (#5176).**
-A house with a slab only upstairs, radiators downstairs and a floor-return sensor starts from the slab temperature v12.0.0 took from the radiators' return, up to about 13 K over the room (slab_seed.py `recorded`, `kept`). The plan counts on that heat upstairs until the slab's own time constant has taken it away, some 6 to 12 hours. v12.0.0 does so all the time.
-The house loss v12.0.0 learned against that slab comes along, and is then too high: heat that was never there had to be lost. It moves 2 % of the way per dark interval (fabric_learning.py 77), two an hour at the default cycle, so the error about halves each winter night. Until then the plan books more heat than the house needs; each new plan starts from the room as measured, so the room itself stays near its floor.
+**N1, minor. The first hours after the update, loop-reading (#5176).**
+A house with a slab only upstairs, radiators downstairs and a floor-return sensor starts from the slab temperature v12.0.0 took from the radiators' return (slab_seed.py `recorded`, `kept`). In a simulated house of that kind v12.0.0 held the slab at 22.5 to 28.0 degC over a day in which it was at 22.5 to 23.2. For the first six hours the new release then plans 20.9 kWh from a stored 23.7, 16.5 from a stored 28.0 and 21.6 with no record; v12.0.0 plans 16.2. The worst start is thus where v12.0.0 always stands, and it goes with the slab's own time constant, six hours there. Over the next eight hours the new release stayed within 1.3 K of the true slab; v12.0.0 was up to 5.7 K over it within the first.
+By reading only: the house loss v12.0.0 learned against such a slab comes along and is then too high, so the plan books more heat than needed until the learner has taken it back. It moves 2 % of the way per interval it accepts (fabric_learning.py 77), in the simulated house one in 32 hours. The room itself is measured at every plan and stays in its band.
 
 **N2, low; proven by a probe with 75 stored records each way. Only v12.0.1 -> v12.0.0 -> v12.0.1.**
-v12.0.0 refuses an emitter record whose start lies outside 0.1 to 5.0 and learns that house afresh, without an error; what v12.0.1 had learned of the emitters is then gone (every house tried but the leaky one). Where the record survives, the second update reads it within 11 % at one sample and 5 % from three.
+v12.0.0 refuses an emitter record whose start lies outside 0.1 to 5.0 and learns that house afresh, without an error; what v12.0.1 had learned of the emitters is then gone. Where the record survives, the second update reads it within 11 % at one sample and 5 % from three.
 
 **Smaller still, by reading; none needs a change now.**
 - Only where a solve takes a minute or more: one that lands early can end a charge the minimum leg carries through an idle step, as `solve_lead.held_kw` does not see that charge; and in the autumn night's first 02:45 quarter it reads the next held step one hour off (wall-clock addition).
-- The duty step sensor can file a step as `dhw-instead` though the optimizer itself kept the charge: duty_ledger.py `observe` takes a new plan object for a new plan, `duty_switch.carried` makes one on every pass, and once the leg is over the plan in hand says idle again. No notice reads it.
 - A mode chosen while a slow Off restore still runs wins, but the older restore can write a baseline value once over it; the next tick puts it right.
-- A heating block in force at the update is judged at once by the new, higher floor (#5108's purpose), so it can end at that moment.
+- A heating block in force at the update is judged at once by the new, higher floor (#5108's purpose), so it can end at that moment. In the houses below it did not.
+
+## Run: the coordinator on v12.0.0's stored data
+
+v12.0.0 first ran each simulated house for 8 or 24 hours from nothing. Then both releases made their first plan from the same stores, about 700 numbers each of plan, state, parameters and published data.
+- Without v12.0.0's emitter record, which #5067 drops or reads anew, they are equal but for the solve time and the new fields. Houses: pump control with one zone and with two, zone groups, a slab downstairs with a heat meter, a mixed tank, a wood stove, radiators, one floor, one without hot water, a plain one. Orders in force at the update: heating blocked, hot water blocked, both blocked, either boosted, away by day and over night, Off, a manual plan.
+- With the record the plan shrinks as #5067 means it, and a person will see that: for the coming day 39.9 to 27.5 kWh (slab and heat meter), 34.2 to 23.4 (pump control), 76.0 to 10.5 (zone groups, on a tank v12.0.0 had driven to 69 degC). Over the next four hours with pump control v12.0.0 took 12.4 kWh and drove the upper floor from 20.8 to 22.3 degC at a target of 21; the new release took 6.2 kWh and held it at 20.4 to 20.9.
+- Hours on the new release, one back on v12.0.0, one on the new release again: pump control (4, 1, 1), zone groups (1, 1, 1), slab downstairs (1, 1, 1), slab upstairs (2, 1, 1; and 8 in a row). Every store was read each time; no warning, no failed task, no repair notice.
+- Pump control with an order of a person given under v12.0.0 (heating boosted, heating blocked, both blocked, away, a manual plan, Off), carried into the new release, back and forward again over 3.5 hours: each order stood in every release, and the boost ended at its own minute. Over 2.5 of these hours v12.0.0 was run from the same stores beside the new release: the same 41 writes to the pump, in the same minutes and with the same values, and the same plans.
+These runs were made on c30f79a4c5; the frequency repair was checked by the probe and by reading only.
 
 ## Followed to the end and found right
 
-- The five merges: every line of each repair is in the joined state; 71 merges on main since the tag, none differs from the automatic merge in product or documents; 2382 translation keys in each of six languages with the same placeholders.
+- The five merges, every line of each repair; 71 merges on main since the tag, none differs from the automatic merge in product or documents; 2382 translation keys in each of six languages with the same placeholders.
 - All 220 changed functions, each with its callers and readers, to the pump, the store or the page.
-- #5792 with #5079: the coarse set-point step, the last planned value and kept heating; a stop on a kept value, stored and read back; a controller's cut; a restart.
-- #5079, #5065: a charge carried through an idle step, seen alike by mode, set-points, supply and ledger; limits, pins, blocks, boosts; the step a slow solve lands in.
-- #5068 tank recovery on return; #5071/#4742 ended forecast, also on days of 23 and 25 hours; #5057/#4751 mode choice against Off; #5072; #5045 and #5138 the prepared plant and the steady house by circuits, one and two floors, zone groups.
-- #5066 the floor's reason from the solve to the card; #5108 both callers of the block's floor with away, holiday, mold guard, economy, no outdoor reading, an unheated first group.
-- #5143: every saver, every loader, the startup gate; no wait on itself, none left hanging by an unload. #5188: every reader of the Tibber answer; no address in any text.
-- #5067, #5070 with v12.0.0's stored data: emitters, buffer, COP and solar ratios, a seeded record, zone groups, a heat-metered house. Back to v12.0.0: unknown keys are ignored, no error.
+- #5792 with #5079: the coarse set-point step, the last planned value, kept heating; a stop on a kept value, stored and read back; a controller's cut; a restart. #5079 and #5065: a charge carried through an idle step, seen alike by mode, set-points, supply and ledger; limits, pins, blocks, boosts; the step a slow solve lands in.
+- #5068 tank recovery on return; #5071 and #4742 ended forecast, also on days of 23 and 25 hours; #5057 and #4751 mode choice against Off; #5072; #5045 and #5138 the prepared plant and the steady house by circuits. #5066 the floor's reason from the solve to the card; #5108 both callers of the block's floor with away, holiday, mold guard, economy, no outdoor reading, an unheated first group.
+- #5143: every saver, every loader, the startup gate; no wait on itself, none left hanging by an unload. #5188: every reader of the Tibber answer; no address in any text. #5067 and #5070 with v12.0.0's stored data, and back: unknown keys are ignored.
 - The changed Home Assistant imports against its releases 2025.6 to 2026.12.
 
 ## Not read, not run
 
-Tests beyond what the probes use, tools and development files, the wording of the five translations. Not run: the whole coordinator over hours with v12.0.0's data, forward and back; only its v12.0.0 part ran (two houses, 24 hours, no warning).
+Tests beyond what the probes use, tools and development files, the wording of the five translations. Not run: more than eight hours in a row after the update, and a real Home Assistant; the harness is the tests' own, with its tasks and timers made to run.
