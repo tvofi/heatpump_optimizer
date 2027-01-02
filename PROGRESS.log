@@ -17,3 +17,4 @@
 1798890158 DONE finished
 1798890602 INIT r12-owner-setup-tests
 1798890613 HB alive
+1798890616 HB waits for done-unshallow
