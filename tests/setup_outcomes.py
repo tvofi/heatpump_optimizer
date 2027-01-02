@@ -26,13 +26,19 @@ The setup tests of ``R12-OWNER-SETUP-TESTS`` (design ``40810414``):
   5-minute budget, treating module-level constant edits and non-Python data
   files as reaching all houses.
 
+- What a house is held to is read off its stored settings here, never through
+  the product's readers: each plain setting in the solve, the comfort band and
+  the hot-water hours of each step, its price and fee, and the lowest each room
+  may be in the plan and on the lived day. Hours are the house's own: some stand
+  in zones with an offset, two over a clock change.
 - Every entity the optimizer commands is a device that follows, and is held
   against the published plan each minute and against the state it was found in
   after Off and after an unload (``tests/house_devices.py``).
 - One seventh of the hand-made houses lives a whole day each night on what its
-  devices ask of the pump (``house_plant.FollowedDay``): as set up and with one
-  feature off, each again with every price a millionth higher. A feature is a
-  fault where both days with it cost more than both without.
+  devices ask of the pump (``house_plant.FollowedDay``): with one feature on and
+  with it off, each again with every price a millionth higher. A feature is a
+  fault where both days with it cost more than both without. The feature is the
+  next of all the integration has; a switch the house has off is lent to it.
 - The night runs in shards; each row is written as its house finishes, and
   ``--merge`` judges them together and names what did not run.
 
@@ -1029,10 +1035,10 @@ def _run_coordinator_cycles(
     integration's own ticks run every minute between the cycles, and each minute is judged against the plan.
     ``do_letgo``: switched Off, then unloaded; ``"unload"``: unloaded while it runs. ``follow``: the house that lives with
     what the devices ask, and whose sensors the next cycle reads. ``zone`` and ``start``: where the house stands and its own
-    clock at the first cycle, else ``NOW`` in UTC.
+    clock at the first cycle, else UTC and the hour of ``NOW``.
     """
     home = ZoneInfo(zone) if zone else ZONE
-    began = datetime.fromisoformat(start).replace(tzinfo=home).astimezone(timezone.utc) if start else NOW
+    began = (datetime.fromisoformat(start) if start else NOW).replace(tzinfo=home).astimezone(timezone.utc)
     unknown = sorted(set(cfg) - KNOWN)
     seen: list[tuple[str, float, Any, Any]] = []
     read_keys: set[str] = set()
@@ -2257,7 +2263,7 @@ def feature_tonight(cfg: Mapping[str, Any], house: int, night: int) -> str | Non
     turn = night // DAY_EVERY
     own, lent = features_of(cfg)
     names = (own if turn % 2 == 0 else lent) or own or lent
-    return names[(turn // 2 + house) % len(names)] if names else None
+    return names[(turn // 2 + 5 * house) % len(names)] if names else None
 
 
 def day_arms(feature: str | None) -> tuple[str, ...]:
@@ -3857,9 +3863,10 @@ def run_self_test() -> int:
     )
 
     followed = [(k, h["config"]) for k, h in enumerate(h for h in cur_houses if followable(h["config"]) is None)]
-    turned = {feature_tonight(cfg, k, night) for night in range(56) for k, cfg in followed if (k + night) % DAY_EVERY == 0}
-    never = sorted({*switch_names(), *(f"day:{day}" for day in DAY_MARKS)} - turned)
-    arm("every feature switch and special day has its turn within eight weeks", not never, f"never: {never}")
+    never = {begin: {*switch_names(), *(f"day:{day}" for day in DAY_MARKS)} - {
+        feature_tonight(cfg, k, night) for night in range(begin, begin + 84) for k, cfg in followed if (k + night) % DAY_EVERY == 0}
+        for begin in (0, 300, 739983)}
+    arm("every feature switch and special day has its turn within twelve weeks, whenever they begin", not any(never.values()), f"never: {never}")
 
     real_mk = make_hass_and_coord
     try:
