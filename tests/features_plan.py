@@ -14007,13 +14007,13 @@ import logging as _cs_logging  # noqa: E402
 from heatpump_optimizer import coordinator as _mus_cm  # noqa: E402
 from heatpump_optimizer import const as _cs_const  # noqa: E402
 from heatpump_optimizer import quiet_windows as _qw_mod  # noqa: E402
-from heatpump_optimizer.inputs import InputReader as _InReader  # noqa: E402
 
 _CS_NOW = datetime(2027, 1, 2, 12, 0, tzinfo=UTC)
-_CS_SILENT = {_cs_const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.silent", _cs_const.CONF_POWER_ENTITY: "sensor.kw",
-              _cs_const.CONF_SILENT_MODE_FRACTION: 0.9}
+_CS_FLAG = "binary_sensor.hp_night_mode_frequency_reduction_active"
+_CS_SILENT = {_cs_const.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: _CS_FLAG}
 
 from heatpump_optimizer import fuse_advisor as _cs_fuse  # noqa: E402
+from heatpump_optimizer.modbus_prefill import night_mode_write_ids as _cs_night_ids  # noqa: E402
 from heatpump_optimizer.solve_gate import Turn as _CsTurn  # noqa: E402
 
 
@@ -14024,7 +14024,7 @@ class _CsFragment:
         raise TypeError("cannot pickle 'orjson.Fragment' object")
 
 
-_cs_live = {"switch.silent": FakeState("on"), "sensor.kw": FakeState("2.6", unit="kW", last_reported=_CS_NOW)}
+_cs_live = {eid: FakeState(str(hour)) for hour, eid in enumerate(_cs_night_ids("hp").values())}
 for _cs_state in _cs_live.values():
     _cs_state._cache = {"json_fragment": _CsFragment()}
 
@@ -14039,11 +14039,9 @@ def _cs_pinned():
 
 _cs_held = _cs_pinned()
 R.check("a paced turn can keep the what-if's snapshot of states Home Assistant has serialised", isinstance(_cs_held, dict), repr(_cs_held))
-_cs_caps = [
-    _qw_mod.silent_cap_kw(_CS_SILENT, get, 4.0, reader=_InReader(FakeHass(_cs_live), _CS_SILENT, now=lambda: _CS_NOW))
-    for get in (_cs_live.get, (_cs_held if isinstance(_cs_held, dict) else {}).get)
-]
-R.check("and the copy reads the same silent cap as the live states", _cs_caps == [2.6, 2.6], repr(_cs_caps))
+_cs_read = {eid: held.state for eid, held in _cs_held.items()} if isinstance(_cs_held, dict) else {}
+R.check("and the copy holds the four night-mode numbers as the live states read them",
+        _cs_read == {eid: live.state for eid, live in _cs_live.items()} and len(_cs_read) == 4, repr(_cs_read))
 
 try:
     _cs_rows = _mus_cm._forecast_in_model_units(
@@ -14089,6 +14087,61 @@ R.check("null: one that answers logs nothing above debug", _cs_review({}) == [],
 
 _cs_stopped = _cs_review({"error": "the worker was reaped"}, stopping=lambda: True)
 R.check("and one cut short by Home Assistant's stop logs nothing above debug", _cs_stopped == [], repr(_cs_stopped))
+
+
+def _cs_warnings(ask):
+    """The records above debug the fuse advisor's latch logs while ``ask`` runs."""
+    seen, log = _CsSeen(), _cs_logging.getLogger(_cs_fuse.__package__ + ".log_latch")
+    log.addHandler(seen)
+    try:
+        ask()
+    finally:
+        log.removeHandler(seen)
+    return [m for lvl, m in seen.seen if lvl >= _cs_logging.WARNING]
+
+
+def _cs_own_ask(stopping):
+    """The coordinator's own question, its what-if failing, with and without the worker reap's stop mark."""
+    coord = Coord(FakeHass(), _rs_Entry(data={_cs_const.CONF_MAIN_FUSE_A: 20, _cs_const.CONF_MAIN_FUSE_PHASES: 3}))
+    coord.hass.data[_rs_sg.WORKER_STOPPING] = stopping
+    asked = []
+
+    async def _sim(overrides, **_kw):
+        asked.append(overrides)
+        return {"error": "the worker was reaped", "overrides": overrides}
+
+    coord._simulate_against = _sim
+    gate = _rs_sg.gate_for(coord)
+    _rs_sg.begin_solve(gate)
+    _rs_sg.end_solve(gate, "")
+    warned = _cs_warnings(lambda: _asyncio.run(coord._maybe_run_fuse_advisor(None)))
+    return len(asked), len(warned)
+
+
+_cs_own = (_cs_own_ask(True), _cs_own_ask(False))
+R.check("the coordinator's own ask hands the fuse advisor Home Assistant's stop; null: running, the same failure warns",
+        _cs_own == ((1, 0), (1, 1)), repr(_cs_own))
+
+
+def _cs_thrice():
+    """One watch asked a month apart: its what-if fails, answers, and fails the same way again."""
+    watch, answers = _cs_fuse.FuseWatch(), iter(({"error": "boom"}, {}, {"error": "boom"}))
+
+    async def _none():
+        return None
+
+    async def _sim(cap, turn):
+        return dict(next(answers), overrides={"power_cap_kw": cap})
+
+    for month in range(3):
+        _asyncio.run(watch.review(_cs_fuse.FuseQuestion(
+            now=_CS_NOW + timedelta(days=31 * month), amps=25.0, smaller=20.0, candidate_kw=13.8, stored=_none,
+            take_turn=lambda: _CsTurn("fuse"), baseline_kw=lambda: 1.0, simulate=_sim,
+            steady_key="monthly_steady_cost_delta"), blocked=None))
+
+
+_cs_again = _cs_warnings(_cs_thrice)
+R.check("a fuse advisor what-if that fails again after one that answered warns again", len(_cs_again) == 2, repr(_cs_again))
 
 R.section("#5184: what a krona is worth in each currency, and the what-if on the plan's own level")
 from heatpump_optimizer import currency as _cl_cur, whatif as _cl_whatif  # noqa: E402
