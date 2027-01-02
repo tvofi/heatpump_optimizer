@@ -5359,11 +5359,11 @@ _p3c_hz = _hy_cm.ForecastArrays(np.ones(8), _p3c_z, _p3c_z, _p3c_z, _p3c_z, np.o
 _p3c_live_fc = _p3c_c_on._solve_record(_p3c_now, _p3c_hz).inputs.forecast
 _p3c_ctx_on = _p3c_ctx(_p3c_c_on)
 _p3c_wi_fc = _p3c_c_on._whatif_solve(
-    {}, _p3c_ctx_on._opt_config, _p3c_ctx_on._thermal_params, _p3c_ctx_on._current_state, _p3c_hz, _p3c_now, False, _hy_cm._capture_whatif(_p3c_c_on, _p3c_hz),
+    {}, _p3c_ctx_on._opt_config, _p3c_ctx_on._thermal_params, _p3c_ctx_on._current_state, _p3c_hz, _p3c_now, False, _hy_cm._capture_whatif(_p3c_c_on, _p3c_hz, _p3c_ctx_on._thermal_params, _p3c_now),
 )[1].forecast
 _p3c_ctx_off = _p3c_ctx(_p3c_c_off)
 _p3c_wi_null = _p3c_c_off._whatif_solve(
-    {}, _p3c_ctx_off._opt_config, _p3c_ctx_off._thermal_params, _p3c_ctx_off._current_state, _p3c_hz, _p3c_now, False, _hy_cm._capture_whatif(_p3c_c_off, _p3c_hz),
+    {}, _p3c_ctx_off._opt_config, _p3c_ctx_off._thermal_params, _p3c_ctx_off._current_state, _p3c_hz, _p3c_now, False, _hy_cm._capture_whatif(_p3c_c_off, _p3c_hz, _p3c_ctx_off._thermal_params, _p3c_now),
 )[1].forecast
 R.check(
     "528634e4: _whatif_solve forwards hybrid second_source and source_cost matching _solve_record; "
@@ -14184,6 +14184,29 @@ R.check("a listed floor is drawn as its kind, or as several, and its loop's retu
             ({"upper_zone": _KL_FAN, "lower_zone": "radiators"}, "Radiator loop return"), ({"upper_zone": "radiators", "lower_zone": "several"}, "Floor loop return")]
         and _ze_topo.describe_setup({"two_zone_mode": "off", "zone_emitters": {"house": [{"kind": _KL_FAN}]}})["zone_emitters"] == {"upper_zone": _KL_FAN, "lower_zone": None}
         and len({_kl_described(lang, lower=[_KL_FAN])[1] for lang in ("en", "sv", "de", "fi", "nb", "da")}) == 6)
+
+# One key read alone is the key the whole parse gives.
+_pk_raw = [{}, *({"target_temperature": v} for v in (19, 21.5, "20.5", "warm", None, float("nan"), True))]
+R.check("parsed_key gives a key as the whole configuration's parse does, absent, text and unreadable values included",
+        [repr(_tr_ec.parsed_key(m, "target_temperature")) for m in _pk_raw]
+        == [repr(_tr_ec.EntryConfig.from_mapping(m).target_temperature) for m in _pk_raw])
+_st_p = _tr_tm.ThermalParameters()
+_st_p.__dict__["_stamp"] = _st_was = object()
+_st_p._lc_note = 1
+_st_kept = _st_p.__dict__["_stamp"] is _st_was
+_st_p.room_thermal_mass = _st_p.room_thermal_mass
+R.check("a cache written on the parameters keeps their stamp, and an assigned field renews it",
+        _st_kept and _st_p.__dict__["_stamp"] is not _st_was)
+
+# The description the card's sensor reads every cycle.
+_hs_cfg, _hs_new = (_tr_ec.EntryConfig.from_mapping({**_KL_TWO, **more}) for more in ({}, {"indoor_temp_entity": "sensor.i"}))
+_hs_own, _hs_plain = type("Owner", (), {})(), _ze_topo.describe_setup(dict(_hs_cfg), "sv")
+_hs_got = [_ze_topo.held_setup(_hs_own, *a) for a in (
+    (_hs_cfg, "sv"), (_hs_cfg, "sv"), (_hs_cfg, "en"), (_hs_new, "en"), (_hs_cfg, "sv"), *[(dict(_hs_cfg), "sv")] * 2)]
+R.check("held_setup is describe_setup, built once per configuration and language; a plain dict is described anew",
+        _hs_got[0] is _hs_got[1] and _hs_got[5] is not _hs_got[6]
+        and all(_hs_got[i] == _hs_plain for i in (0, 4, 5, 6)) and _hs_plain != _hs_got[2] != _hs_got[3]
+        and _hs_got[2] == _ze_topo.describe_setup(dict(_hs_cfg), "en") and _hs_got[3] == _ze_topo.describe_setup(dict(_hs_new), "en"))
 
 # The evidence.
 R.check("a zone of several kinds stays at the nameplate figure, by name; one of fan convectors does not, and a listed floor needs no answer",
