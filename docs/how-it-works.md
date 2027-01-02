@@ -1261,9 +1261,9 @@ a full room of people) bias the estimate down while an open window or a draughty
 day biases it up, so a lower envelope would be systematically wrong. It uses a
 slow symmetric average instead, with a per-interval rate limit and a residual
 cutoff so a single anomaly cannot move the model far. Once about 110 intervals
-have taught it, one interval may pull the estimate by at most a fifth of its
-value per hour: an evening with a window ajar then moves it about 3 %. A real
-change of 30 % in the house's heat loss takes three to five days to follow.
+have taught it, one interval may pull the estimate by at most three
+tenths of its value per hour: an evening with a window ajar then moves it about
+5 %. A real change of 30 % in the house's heat loss takes up to five days to follow.
 
 **What it replays.** The heat an interval put into the house comes from the
 best evidence the install has. With a heat meter — a heat energy meter or a

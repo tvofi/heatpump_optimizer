@@ -17690,12 +17690,13 @@ R.check("the supply read during a defrost or just after one is no figure of the 
         "does not; null control, a clean half hour gives one", _le_sup == [1, 0, 0, 0, 1], f"{_le_sup}")
 
 
-def _le_stood(why, cycles, opened, saw=(), stands=(), every=30):
-    """The states ``Stood`` gives a sample opened at ``opened``, asked at the last of ``cycles`` reads ``every`` minutes apart."""
+def _le_stood(why, cycles, opened, saw=(), stands=(), every=30, lasts=5.0):
+    """Whether ``Stood`` gives ``why`` to a sample opened at ``opened``, asked at the last of ``cycles`` reads ``every`` minutes apart: ``why``
+    stood for ``lasts`` minutes before each minute of ``saw``, and at the reads in ``stands``."""
     marks = _la_lf.Stood()
     for i in range(cycles):
         for at in (m for m in saw if (i - 1) * every < m <= i * every):
-            marks.saw(why, _le_at(at))
+            marks.saw(why, None if lasts is None else _le_at(at - lasts), _le_at(at))
         marks.observe(_le_at(i * every), (why,) if i * every in stands else ())
     return why in marks.since(_le_at(opened), _le_at((cycles - 1) * every))
 
@@ -17705,21 +17706,26 @@ _le_marks = {name: _le_stood(*case) for name, case in {
     "stood at the read before": ("pump_fault", 3, 30, (), (0,)), "stands now": ("pump_fault", 3, 30, (), (60,)),
     "flaps three hours": ("pump_offline", 8, 180, range(25, 400, 30)), "flaps for longer": ("pump_offline", 9, 210, range(25, 400, 30)),
     "flaps, and stood at the opening read": ("pump_offline", 10, 240, range(25, 400, 30), (240,)),
-    "a pause in the flapping": ("pump_offline", 9, 210, (25, 55, 85, 145, 175, 205, 235)),
+    "flaps every second hour": ("pump_offline", 9, 210, (25, 145, 235)), "flapping that began over three hours after the last": ("pump_offline", 17, 450, (25, 206, 475)),
+    "90 s of a half hour": ("pump_offline", 2, 0, (20,), (), 30, 1.5), "100 s of a half hour": ("pump_offline", 2, 0, (20,), (), 30, 1.7),
+    "100 s of four hours": ("pump_offline", 9, 0, (20,), (), 30, 1.7), "five times 3 min of four hours": ("pump_offline", 9, 0, (20, 25, 30, 35, 40), (), 30, 3),
+    "a minute of it in the sample": ("pump_offline", 3, 30, (31,)), "a defrost of 20 s": ("defrosting", 2, 0, (20,), (), 30, 0.3), "no known beginning": ("pump_offline", 2, 0, (20,), (), 30, None),
     "a defrost in every interval": ("defrosting", 12, 300, range(25, 400, 30)),
     "a defrost 29 minutes ago": ("defrosting", 2, 0, (91,), (), 120), "a defrost 30 minutes ago": ("defrosting", 2, 0, (90,), (), 120),
-    "a defrost 31 minutes ago": ("defrosting", 2, 0, (89,), (), 120), "a fault 31 minutes ago": ("pump_fault", 2, 0, (89,), (), 120)}.items()}
-R.check("D7-s2-03: a state that stood since the sample opened refuses it, however it was seen; one before it does not; a signal that flaps through every "
-        "interval for three hours counts by its reads alone, a defrost does not flap, and is looked for 30 minutes back",
+    "a defrost 31 minutes ago": ("defrosting", 2, 0, (89,), (), 120), "a fault 31 minutes ago": ("pump_fault", 2, 0, (89,), (), 120, 7)}.items()}
+R.check("D7-s2-03: a state a read found since the sample opened refuses it, and one that came and went for over a twentieth of it; one before it does not; a signal that keeps "
+        "flapping for three hours counts by its reads alone, a defrost counts however short, does not flap, and is looked for 30 minutes back",
         _le_marks == {"ended inside": True, "ended before it opened": False, "stood at its opening": True, "stood at the read before": False, "stands now": True,
-                      "flaps three hours": True, "flaps for longer": False, "flaps, and stood at the opening read": True, "a pause in the flapping": True,
+                      "flaps three hours": True, "flaps for longer": False, "flaps, and stood at the opening read": True, "flaps every second hour": False, "flapping that began over three hours after the last": True,
+                      "90 s of a half hour": False, "100 s of a half hour": True, "100 s of four hours": False, "five times 3 min of four hours": True,
+                      "a minute of it in the sample": False, "a defrost of 20 s": True, "no known beginning": True,
                       "a defrost in every interval": True, "a defrost 29 minutes ago": True, "a defrost 30 minutes ago": True, "a defrost 31 minutes ago": False, "a fault 31 minutes ago": True}, f"{_le_marks}")
 
 
 def _le_set_back(why):
     """Reads at which ``why`` refuses a half-hour sample, over six hours after the clock fell back a year from its one appearance."""
     marks, year = _la_lf.Stood(), 525600
-    marks.observe(_le_at(year), ()), marks.saw(why, _le_at(year + 5)), marks.observe(_le_at(year + 30), ())
+    marks.observe(_le_at(year), ()), marks.saw(why, _le_at(year), _le_at(year + 5)), marks.observe(_le_at(year + 30), ())
     held = []
     for t in range(0, 361, 30):
         marks.observe(_le_at(t), ())
@@ -17727,8 +17733,8 @@ def _le_set_back(why):
     return held
 
 
-R.check("a mark the clock was set back from ages from the first read after: two reads refuse, not a year of them",
-        {why: _le_set_back(why) for why in ("defrosting", "pump_fault")} == {"defrosting": [0, 30], "pump_fault": [0, 30]}, f"{_le_set_back('defrosting')}")
+R.check("a defrost the clock was set back from ages from the first read after: two reads refuse, not a year of them; what came and went before it is in no sample after",
+        {why: _le_set_back(why) for why in ("defrosting", "pump_fault")} == {"defrosting": [0, 30], "pump_fault": []}, f"{_le_set_back('defrosting')}")
 
 
 def _le_flapped_back():
@@ -17739,11 +17745,11 @@ def _le_flapped_back():
             at = start + 30 * i
             marks.observe(_le_at(at), ())
             held += [i] if start == 0 and "pump_offline" in marks.since(_le_at(at - 30), _le_at(at)) else []
-            marks.saw("pump_offline", _le_at(at + 10))
+            marks.saw("pump_offline", _le_at(at + 5), _le_at(at + 10))
     return held
 
 
-R.check("... and a run of flapping the clock was set back from counts its three hours from there", _le_flapped_back() == list(range(8)), f"{_le_flapped_back()}")
+R.check("... and a run of flapping the clock was set back from counts its three hours from there", _le_flapped_back() == list(range(1, 7)), f"{_le_flapped_back()}")
 
 
 _LE_SLOTS = {_la_c.CONF_HEAT_PUMP_DEFROST_ENTITY: "binary_sensor.d", _la_c.CONF_HEAT_PUMP_ONLINE_ENTITY: "binary_sensor.o", _la_c.CONF_HEAT_PUMP_FAULT_ENTITY: "sensor.f",
@@ -17754,7 +17760,12 @@ def _le_heard(entity, old, new, **cfg):
     """(the states a change of ``entity`` leaves marked, why a room and a store sample over it are refused, listeners left after a release)."""
     c = _la_coord(entry_id="le", **{**_LE_SLOTS, **cfg})
     c._external_heat.config = c._external_heat_config()
-    at, state = _le_at(20), lambda raw: None if raw is None else FakeState(raw, attributes={"options": ["Heat", "Cool"]})
+    at = _le_at(20)
+    def state(raw):  # noqa: E306
+        if raw is not None:
+            raw = FakeState(raw, attributes={"options": ["Heat", "Cool"]})
+            raw.last_changed = _le_at(15)
+        return raw
     _la_dt.freeze(at)
     for entities, action in list(c.hass.state_listeners):
         if entity in entities:
@@ -17769,12 +17780,12 @@ def _le_heard(entity, old, new, **cfg):
 
 
 _le_events = {(entity, old, new): _le_heard(entity, old, new) for entity, old, new in (
-    ("binary_sensor.d", "on", "off"), ("binary_sensor.o", "off", "on"), ("binary_sensor.o", "on", "off"), ("sensor.f", "12", "0"), ("select.m", "Cool", "Heat"),
+    ("binary_sensor.d", "on", "off"), ("binary_sensor.o", "off", "on"), ("binary_sensor.o", "on", "off"), ("binary_sensor.o", "off", "unavailable"), ("sensor.f", "12", "0"), ("select.m", "Cool", "Heat"),
     ("input_boolean.s", "on", "off"), ("binary_sensor.o", "unavailable", "on"), ("binary_sensor.o", None, "on"), ("select.m", "Heat", "unavailable"),
     ("sensor.f", "0", "0"))}
 _le_events["sensor.flue", "85.0", "20.0"] = _le_heard("sensor.flue", "85.0", "20.0", **{_la_c.CONF_EXTERNAL_HEAT_ENTITY: "sensor.flue"})
 _LE_HEARD = {("binary_sensor.d", "on", "off"): (["defrosting"], (None, "defrosting")), ("binary_sensor.o", "off", "on"): (["pump_offline"], ("pump_offline",) * 2),
-             ("binary_sensor.o", "on", "off"): (["pump_offline"], ("pump_offline",) * 2), ("sensor.f", "12", "0"): (["pump_fault"], ("pump_fault",) * 2),
+             ("binary_sensor.o", "off", "unavailable"): (["pump_offline"], ("pump_offline",) * 2), ("sensor.f", "12", "0"): (["pump_fault"], ("pump_fault",) * 2),
              ("select.m", "Cool", "Heat"): (["pump_cooling"], ("pump_cooling",) * 2), ("input_boolean.s", "on", "off"): (["external_heat_source"], ("external_heat_source",) * 2)}
 R.check("a defrost, an offline pump, a fault, cooling or a stove that came and went between two reads refuses the sample around it and none opened after it; "
         "null control, an unavailable reading, a flue probe's number and a flag that never stood mark nothing",
@@ -17899,7 +17910,7 @@ def _le_watch(event, stands):
             _la_dt.freeze(_le_at(30 * i))
             c._pump_signals = _la_ps.PumpSignals(freeze_reason=event if stands and i == 5 else None)
             if i == 5 and not stands and event:
-                _la_lf.stood_of(c).saw(event, _le_at(30 * i - 10))
+                _la_lf.stood_of(c).saw(event, _le_at(30 * i - 15), _le_at(30 * i - 10))
             _la_lf.stood_of(c).observe(_le_at(30 * i), _la_ps.standing_now(c._pump_signals, False))
             c._record_accuracy()
         return (_le_at(240) - c._accuracy.drift.clean_since).total_seconds() / 3600.0
@@ -17920,7 +17931,7 @@ def _le_experiment(event, stands):
     marks = _la_lf.stood_of(c)
     marks.observe(_le_at(0), ())
     if event and not stands:
-        marks.saw(event, _le_at(20))
+        marks.saw(event, _le_at(15), _le_at(20))
     marks.observe(_le_at(30), _la_ps.standing_now(c._pump_signals, False))
     c._sysid = _la_ns(active=True, samples=[_la_ns(when=_le_at(0))], stand_down=lambda why: None)
     _la_dt.freeze(_le_at(30))
@@ -18085,7 +18096,7 @@ R.check("a house loss an experiment settled is counted, or the next start would 
 
 # The bounded step.
 _le_trust = [round(_la_fab.loss_trust(n, h), 9) for n, h in ((0, 0.5), (113, 0.5), (114, 0.5), (114, 1.5), (400, 0.25), (400, 6.0))]
-R.check("D7-s2-02: a settled loss may be pulled a fifth an hour, a young one by half whatever the sample spans", _le_trust == [0.5, 0.5, 0.1, 0.3, 0.05, 0.5] and round(_la_fab.loss_trust(50, 0.5, _la_fab.house_loss_confidence(50)), 9) == 0.1, f"{_le_trust}")
+R.check("D7-s2-02: a settled loss may be pulled by three tenths an hour, a young one by half whatever the sample spans", _le_trust == [0.5, 0.5, 0.15, 0.45, 0.075, 0.5] and round(_la_fab.loss_trust(50, 0.5, _la_fab.house_loss_confidence(50)), 9) == 0.15, f"{_le_trust}")
 
 
 def _le_draught(samples):
@@ -18107,7 +18118,7 @@ def _le_draught(samples):
 
 
 _le_moves = [_le_draught(n) for n in (0, 113, 114)]
-R.check("... and the house learner's own fold obeys it", _le_moves == [(0.01, 1), (0.01, 1), (0.002, 1)], f"{_le_moves}")
+R.check("... and the house learner's own fold obeys it", _le_moves == [(0.01, 1), (0.01, 1), (0.003, 1)], f"{_le_moves}")
 
 
 def _le_zone(samples):
@@ -18118,7 +18129,7 @@ def _le_zone(samples):
 
 
 _le_zones = [_le_zone(n) for n in (0, 227, 228)]
-R.check("... and a group's ratio with it, settled later", _le_zones == [[0.01], [0.01], [0.002]], f"{_le_zones}")
+R.check("... and a group's ratio with it, settled later", _le_zones == [[0.01], [0.01], [0.003]], f"{_le_zones}")
 
 
 # The small ones.

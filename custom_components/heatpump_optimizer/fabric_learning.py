@@ -108,8 +108,8 @@ HOUSE_LOSS_MAX_STEP = 0.05
 # in UA is the same whether the learned value sits in the settings or in
 # the multiplier.
 LEARNER_TRUST_REGION = 0.5
-#: The same for a settled correction, per hour the sample spans.
-LOSS_TRUST_PER_H = 0.2
+#: The same for a settled correction, per hour the sample spans. Under 0.3 it cuts an ordinary house's widest samples and moves the level it settles at.
+LOSS_TRUST_PER_H = 0.3
 # Residuals beyond this are a door left open, a wood stove, or a sensor glitch
 # rather than a heat loss error.
 HOUSE_LOSS_MAX_RESIDUAL = 1.0  # °C
