@@ -380,6 +380,21 @@ class SavingsMonth(TypedDict, total=False):
     scenario_other_basis: NotRequired[bool]
     # On a hybrid month, "not_counted" where any hybrid heat/price was unpriced.
     saving_hybrid_cost: NotRequired[str]
+    # Electric backup/booster/immersion summary (R13-BACKUP-HEATER); omitted without signal or event.
+    electric_heater: NotRequired[ElectricHeaterMonth]
+
+
+class ElectricHeaterMonth(TypedDict):
+    status: str  # "no_reading" | "measured" | "not_measured" | "partial"
+    hours: float | None
+    kwh: float | None
+    sek: float | None
+    extra_sek: float | None
+    unmetered_hours: float
+    mild_weather_hours: float
+    sources: dict[str, float]
+    advice: str
+    notice_key: str | None  # hook for R13-MESSAGE-PATH; no event is fired here
 
 
 class NarrativeItem(TypedDict):

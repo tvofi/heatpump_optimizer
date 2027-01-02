@@ -74,6 +74,8 @@ additive there, not a second mechanism fighting the first.
 from __future__ import annotations
 
 import logging
+import math
+from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
@@ -90,6 +92,9 @@ from .const import (
     CONF_HEAT_PUMP_FAULT_ENTITY,
     CONF_HEAT_PUMP_MODE_ENTITY,
     CONF_HEAT_PUMP_ONLINE_ENTITY,
+    CONF_HEATER_ON_POWER_METER,
+    HEATER_ON_METER_NO,
+    HEATER_ON_METER_YES,
     MODE_LAST_GOOD_MAX_AGE_MINUTES,
 )
 from .entry_config import EntryConfig
@@ -279,6 +284,121 @@ def resistive_carve_out(
     else:
         return None
     return line, (actual_kw - threshold_kw) * hours
+
+
+#: Outdoor temperature at or above which an electric heater run counts as mild weather.
+HEATER_MILD_OUTDOOR_C = 5.0
+#: Hook for R13-MESSAGE-PATH: no event is fired in this module.
+HEATER_MILD_NOTICE_KEY = "electric_heater_mild_weather"
+#: Recorded when space backup heater and DHW booster run at the same time (cannot split kW).
+HEATER_SOURCE_BOTH = "both"
+
+
+@dataclass(frozen=True)
+class ElectricHeaterInterval:
+    """One settled interval's electric-heater reading, carve-out, and mild-weather flag."""
+
+    configured: bool
+    observed: bool
+    active: bool
+    source: str | None
+    carve_out: tuple[str, float] | None
+    unmetered: bool
+    mild_weather: bool
+
+
+def heater_configured(config: Mapping[str, Any], immersion_element: bool) -> bool:
+    """Whether the entry configures any electric-heater signal or immersion element."""
+    return bool(
+        config.get(CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY)
+        or config.get(CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY)
+        or immersion_element
+    )
+
+
+def heater_on_meter_flag(config: Mapping[str, Any]) -> bool | None:
+    """Whether the user declared the electric heater on the pump power meter."""
+    raw = str(config.get(CONF_HEATER_ON_POWER_METER))
+    if raw == HEATER_ON_METER_YES:
+        return True
+    if raw == HEATER_ON_METER_NO:
+        return False
+    return None
+
+
+def _heater_source(heat: PumpElectricHeat, carve_out: tuple[str, float] | None) -> str:
+    if heat.backup_heater is True and heat.dhw_booster is True:
+        return HEATER_SOURCE_BOTH
+    if carve_out is not None:
+        return carve_out[0]
+    if heat.backup_heater is True:
+        return LINE_BACKUP_HEATER
+    if heat.dhw_booster is True:
+        return LINE_DHW_BOOSTER
+    return LINE_IMMERSION
+
+
+def _heater_observed(
+    heat: PumpElectricHeat,
+    backup_cfg: bool,
+    booster_cfg: bool,
+    immersion_element: bool,
+    meter_ok: bool,
+    actual_kw: float | None,
+    latched: bool,
+) -> bool:
+    return (
+        (backup_cfg and heat.backup_heater is not None)
+        or (booster_cfg and heat.dhw_booster is not None)
+        or (immersion_element and meter_ok and actual_kw is not None)
+        or (latched and meter_ok)
+    )
+
+
+def _is_mild_weather(active: bool, outdoor_c: float | None) -> bool:
+    return (
+        active
+        and outdoor_c is not None
+        and math.isfinite(outdoor_c)
+        and outdoor_c >= HEATER_MILD_OUTDOOR_C
+    )
+
+
+def electric_heat_interval(
+    heat: PumpElectricHeat,
+    *,
+    latched: bool,
+    immersion_element: bool,
+    config: Mapping[str, Any],
+    actual_kw: float | None,
+    threshold_kw: float,
+    hours: float,
+    outdoor_c: float | None = None,
+) -> ElectricHeaterInterval:
+    """Resolve one settled interval's electric-heater state without guessing missing values."""
+    backup_cfg = bool(config.get(CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY))
+    booster_cfg = bool(config.get(CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY))
+    imm_cfg = bool(immersion_element)
+    meter_ok = heater_on_meter_flag(config) is not False
+    carve_out = (
+        resistive_carve_out(
+            heat, latched=latched, immersion_element=imm_cfg,
+            actual_kw=actual_kw, threshold_kw=threshold_kw, hours=hours,
+        )
+        if meter_ok
+        else None
+    )
+    active = heat.resistive_heat or (bool(latched) and meter_ok)
+    observed = _heater_observed(heat, backup_cfg, booster_cfg, imm_cfg, meter_ok, actual_kw, bool(latched))
+    return ElectricHeaterInterval(
+        configured=backup_cfg or booster_cfg or imm_cfg,
+        observed=observed,
+        active=active,
+        source=_heater_source(heat, carve_out) if active else None,
+        carve_out=carve_out,
+        unmetered=active and carve_out is None,
+        mild_weather=_is_mild_weather(active, outdoor_c),
+    )
 
 
 @dataclass(frozen=True)

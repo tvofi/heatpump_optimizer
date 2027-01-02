@@ -249,7 +249,7 @@ from .tank_memory import open_loop_plan_value as _open_loop_plan_value, tank_lev
 from . import price_tiles
 from . import solve_gate, whatif, work
 from .pump_mode import FULL_CAPABILITY, ModeCapability
-from .pump_signals import PumpSignals, resistive_carve_out
+from .pump_signals import PumpSignals, electric_heat_interval
 from .manual_plan import (
     CHANNEL_DHW, CHANNEL_SPACE, ManualOverride, ManualPlanError,
     apply_fixed_pin,
@@ -7269,21 +7269,21 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         snapshot = {**pending, "when": when, **hybrid_source.settled_snapshot(_ctx_of(self)._config, pending, hybrid_source.take_settled(self), elapsed_hours)}
         parts = interval_parts(snapshot, elapsed_hours, _price_reads(self))
 
+        heater = electric_heat_interval(
+            self._pump_signals.electric_heat, latched=self._immersion_active,
+            immersion_element=ctx._config.immersion_feedback_enabled, config=ctx._config.raw,
+            actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(ctx._thermal_params),
+            hours=elapsed_hours, outdoor_c=pending.get("outdoor"),
+        )
         metered = None
         if energy > 0:
-            # The interval ``pending`` governed, read at this cycle's close: an
-            # unplanned charge books as hot water (the whole-unit rule).
+            # Unplanned charge books as hot water (the whole-unit rule).
             dhw_share = heat_energy.meter_of(self).booked_dhw_share((planned_space, planned_dhw), _ctx_of(self)._thermal_params.dhw_store.capacity_kwh_per_c)
             dhw_energy = energy * dhw_share
             self._energy_totals["space_energy_kwh"] += energy - dhw_energy
             self._energy_totals["dhw_energy_kwh"] += dhw_energy
             self._energy_totals["total_energy_kwh"] += energy
-            # T4a #11: resistive kWh are CARVED OUT of the spot line, not
-            # booked on top of it: the lines must sum to the metered energy.
-            metered = Metered(energy, dhw_energy, dhw_share, resistive_carve_out(
-                self._pump_signals.electric_heat, latched=self._immersion_active, immersion_element=ctx._config.immersion_feedback_enabled,
-                actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(ctx._thermal_params), hours=elapsed_hours,
-            ) or ("", 0.0), actual)
+            metered = Metered(energy, dhw_energy, dhw_share, heater.carve_out or ("", 0.0), actual)
 
         for part in parts:
             fraction = part.hours / elapsed_hours
@@ -7296,7 +7296,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                       "paid_pieces": part.priced(), "scenario_pieces": part.priced(scenario=True)}
             # The månadsspot shadow column (#23) settles on the month's
             # average spot, so idle intervals sample it too.
-            settled = self._ledger.observe_spot_and_settle_savings(part.when, spot, priced, part_kwh, part.hours)
+            settled = self._ledger.observe_spot_and_settle_savings(part.when, spot, priced, part_kwh, part.hours, heater=heater)
             scenario_savings.maybe_book_interval(self._ledger, part.when, ctx._config, priced, part_kwh, part.hours, settled, clock=dt_util.utcnow)
             # T6 #65: the day book samples idle hours too, where the price was known. It grades
             # timing at the spot price: solar cover would flatter it against the flat buyer.

@@ -29,13 +29,21 @@ import numpy as np
 from .const import HYBRID_SOURCE, finite_float
 from .drift import utc_elapsed_seconds, utc_shift
 from .payload import (
+    LINE_BACKUP_HEATER,
+    LINE_DHW_BOOSTER,
     RESISTIVE_LINES,
     ContractComparison,
+    ElectricHeaterMonth,
     IDLE_REASONS,
     REASON_SCHEDULED,
     REASON_SOLAR_SURPLUS,
     REASON_UNTAGGED,
     SavingsMonth,
+)
+from .pump_signals import (
+    HEATER_MILD_NOTICE_KEY,
+    HEATER_SOURCE_BOTH,
+    ElectricHeaterInterval,
 )
 from .plan_step import plan_step_start
 from .pv import QuotedRow, covered_share, paid_price
@@ -124,6 +132,16 @@ MIN_CALIBRATION_KWH = 1.0
 #: pending snapshot's ``wood_heated`` False), booked on a wood house only: its
 #: month calibrates from this pair, which no fire moves (R10-SAV-METER-FLOOR).
 SAVINGS_WOOD_FREE_LINES = ("savings_plan_wood_free", "savings_actual_wood_free")
+
+#: The plan's and the meter's kWh on intervals where an electric heater ran:
+#: written only on heater-active intervals so non-heater months stay byte-identical.
+SAVINGS_HEATER_LINES = ("savings_plan_heater", "savings_actual_heater")
+
+#: Month meta keys for electric-heater running time (R13-BACKUP-HEATER).
+HEATER_OBSERVED_HOURS_META = "heater_observed_hours"
+HEATER_HOURS_PREFIX = "heater_hours:"
+HEATER_UNMETERED_HOURS_META = "heater_unmetered_hours"
+HEATER_MILD_HOURS_META = "heater_mild_hours"
 
 #: A heat source's fuel against the saving (owner ruling, 2026-12-02): one
 #: line per source, ``FUEL_LINE_PREFIX`` plus its name, its modelled heat kWh
@@ -246,6 +264,8 @@ class SettleTerms(NamedTuple):
     export_price: float | None = None
     #: Wood did not heat it: the ``SAVINGS_WOOD_FREE_LINES`` pair books too.
     wood_free: bool = False
+    #: An electric heater ran during the interval: books ``SAVINGS_HEATER_LINES`` and skips wood-free.
+    heater_active: bool = False
 
 
 class Metered(NamedTuple):
@@ -465,7 +485,12 @@ def savings_pct(baseline_sek: float, savings_sek: float | None) -> float | None:
 
 
 def applied_calibration(
-    measured: float | None, wood_free: float | None, wood_configured: bool
+    measured: float | None,
+    wood_free: float | None,
+    wood_configured: bool,
+    *,
+    heater_free: float | None = None,
+    heater_ran: bool = False,
 ) -> tuple[float | None, str | None]:
     """A row's applied calibration and its basis, from ``meter_calibration``'s two reads.
 
@@ -479,9 +504,18 @@ def applied_calibration(
     floor is never further from the error than the uncalibrated 1.0. Scaling
     down by it would charge that wood twice: as a lower reference, and again
     as the fuel line (``FUEL_LINE_PREFIX``).
+
+    When an electric heater ran in the month, the meter reads the pump plus
+    resistive heat: calibrate from heater-free intervals (``"heater_free"``),
+    else cap at ``min(1.0, measured)`` (``"heater_cap"``). With wood too and
+    no clean sample, leave the thermostat unscaled (``"wood_heater_unclear"``).
     """
     if measured is None:
         return None, None
+    if heater_ran:
+        if wood_configured:
+            return (wood_free, "wood_free") if wood_free is not None else (1.0, "wood_heater_unclear")
+        return (heater_free, "heater_free") if heater_free is not None else (min(1.0, measured), "heater_cap")
     if not wood_configured:
         return measured, "meter"
     if wood_free is not None:
@@ -627,7 +661,7 @@ class MonthlyLedger:
         spot: float,
         pending: Mapping[str, Any],
         actual_kwh: float,
-        dt: float,
+        dt: float, *, heater: ElectricHeaterInterval | None = None,
     ) -> bool:
         """Sample spot for the month mean, then book savings from a settled
         interval's pending snapshot if it carries a baseline.
@@ -641,12 +675,12 @@ class MonthlyLedger:
         row is set against carries the fee line (#2255 item 5). An
         interval whose fee cannot be read is not settled (``snapshot_price``).
         """
-        if dt > 0:
-            self.observe_meta_mean(when, SETTLED_HOURS_META, dt)
+        if dt > 0: self.observe_meta_mean(when, SETTLED_HOURS_META, dt)
+        if heater is not None and dt > 0: record_heater_interval(self, when, heater, dt)
         self.observe_meta_mean(when, SPOT_PRICE_META, spot)
         price, over = snapshot_price(pending, spot, "paid_pieces")
         first = "savings_baseline" not in self.months.get(month_key(when), {}).get("lines", {})
-        terms = SettleTerms(over, pending.get("pv_export_price"), pending.get("wood_heated") is False)
+        terms = SettleTerms(over, pending.get("pv_export_price"), pending.get("wood_heated") is False, bool(heater and heater.active))
         settled = self.add_savings_settlement(
             when, actual_kwh=actual_kwh, spot=price, dt=dt,
             planned_kw=pending.get("power"), terms=terms,
@@ -706,11 +740,7 @@ class MonthlyLedger:
         book_priced(self, when, "savings_actual", float(actual_kwh), actual, export_price)
         if calibrated and planned_kw is not None and np.isfinite(planned_kw):
             plan = drawn(over, export_price, float(planned_kw))[0]
-            plan_kwh = float(planned_kw) * float(dt)
-            self.add(when, SAVINGS_PLAN_LINE, kwh=plan_kwh, sek=plan_kwh * plan)
-            if terms.wood_free:
-                self.add(when, SAVINGS_WOOD_FREE_LINES[0], kwh=plan_kwh, sek=plan_kwh * plan)
-                self.add(when, SAVINGS_WOOD_FREE_LINES[1], kwh=float(actual_kwh), sek=float(actual_kwh) * actual[0])
+            _book_calibration_lines(self, when, terms, float(planned_kw) * float(dt), plan, float(actual_kwh), actual[0])
         if stored_kw_th is not None and steady_cop is not None and np.isfinite(steady_cop):
             self.add(when, SAVINGS_STORED_LINE, kwh=float(stored_kw_th) * float(dt), sek=0.0)
             self.observe_meta_mean(when, STEADY_COP_META, max(float(steady_cop), 1e-3))
@@ -812,7 +842,7 @@ class MonthlyLedger:
         return self.line(month, actual_line)["kwh"] / plan_kwh
 
     def savings_months(
-        self, now: datetime, *, wood_configured: bool = False, hybrid_configured: bool = False,
+        self, now: datetime, *, wood_configured: bool = False, hybrid_configured: bool = False, heater_configured: bool = False,
     ) -> list[SavingsMonth]:
         """Published rows: months that booked savings_baseline, oldest first."""
         rows: list[SavingsMonth] = []
@@ -821,7 +851,7 @@ class MonthlyLedger:
             lines = month.get("lines") or {}
             if "savings_baseline" not in lines:
                 continue
-            row = build_savings_row(self, key, now, wood_configured=wood_configured, hybrid_configured=hybrid_configured)
+            row = build_savings_row(self, key, now, wood_configured=wood_configured, hybrid_configured=hybrid_configured, heater_configured=heater_configured)
             if row is not None:
                 rows.append(row)
         return rows
@@ -929,6 +959,126 @@ def book_metered(
             "total_cost": (space_kwh + dhw_kwh) * price}
 
 
+def _meta_sum(meta: Mapping[str, Any], name: str) -> float:
+    """Running sum stored in a ledger meta mean dict, 0.0 when absent or unreadable."""
+    entry = meta.get(name)
+    return finite_float(entry.get("sum"), 0.0) if isinstance(entry, dict) else 0.0
+
+
+def _book_calibration_lines(
+    ledger: MonthlyLedger, when: datetime, terms: SettleTerms,
+    plan_kwh: float, plan_price: float, actual_kwh: float, actual_price: float,
+) -> None:
+    """Book ``SAVINGS_PLAN_LINE`` plus heater-active or clean wood-free pairs."""
+    ledger.add(when, SAVINGS_PLAN_LINE, kwh=plan_kwh, sek=plan_kwh * plan_price)
+    if terms.heater_active:
+        ledger.add(when, SAVINGS_HEATER_LINES[0], kwh=plan_kwh, sek=plan_kwh * plan_price)
+        ledger.add(when, SAVINGS_HEATER_LINES[1], kwh=actual_kwh, sek=actual_kwh * actual_price)
+    elif terms.wood_free:
+        ledger.add(when, SAVINGS_WOOD_FREE_LINES[0], kwh=plan_kwh, sek=plan_kwh * plan_price)
+        ledger.add(when, SAVINGS_WOOD_FREE_LINES[1], kwh=actual_kwh, sek=actual_kwh * actual_price)
+
+
+def record_heater_interval(
+    ledger: MonthlyLedger, when: datetime, heater: ElectricHeaterInterval, dt: float,
+) -> None:
+    """Fold one settled interval's heater visibility and running hours into month meta."""
+    if heater.observed:
+        ledger.observe_meta_mean(when, HEATER_OBSERVED_HOURS_META, dt)
+    if heater.active and heater.source:
+        ledger.observe_meta_mean(when, HEATER_HOURS_PREFIX + heater.source, dt)
+        if heater.unmetered:
+            ledger.observe_meta_mean(when, HEATER_UNMETERED_HOURS_META, dt)
+        if heater.mild_weather:
+            ledger.observe_meta_mean(when, HEATER_MILD_HOURS_META, dt)
+
+
+def heater_free_calibration(ledger: MonthlyLedger, month: str) -> tuple[float | None, bool]:
+    """``(ratio, heater_ran)`` excluding heater-active intervals from calibration."""
+    data = ledger.months.get(month) or {}
+    meta, lines = data.get("meta") or {}, data.get("lines") or {}
+    has_meta = any(k.startswith(HEATER_HOURS_PREFIX) for k in meta)
+    has_line = any(ledger.line(month, name)["kwh"] > 0.0 or ledger.line(month, name)["sek"] > 0.0 for name in RESISTIVE_LINES)
+    has_sav = SAVINGS_HEATER_LINES[0] in lines
+    if not (has_meta or has_line or has_sav):
+        return None, False
+    if not has_sav and has_line:
+        return None, True
+    plan_kwh = ledger.line(month, SAVINGS_PLAN_LINE)["kwh"] - ledger.line(month, SAVINGS_HEATER_LINES[0])["kwh"]
+    if plan_kwh < MIN_CALIBRATION_KWH:
+        return None, True
+    actual_kwh = ledger.line(month, "savings_actual")["kwh"] - ledger.line(month, SAVINGS_HEATER_LINES[1])["kwh"]
+    return max(0.0, actual_kwh) / plan_kwh, True
+
+
+def _heater_advice(status: str, sources: Mapping[str, float], mild_h: float, active_h: float) -> str:
+    if status == "no_reading":
+        return "no_reading"
+    if HEATER_SOURCE_BOTH in sources:
+        return "both_unsplit"
+    if mild_h > 0.0:
+        return "mild_weather"
+    if sources.get(LINE_DHW_BOOSTER, 0.0) > 0.0 and sources.get(LINE_BACKUP_HEATER, 0.0) <= 0.0:
+        return "dhw_booster"
+    if status == "not_measured":
+        return "no_meter"
+    return "cold_snap" if active_h > 0.0 else "none"
+
+
+def _heater_extra_sek(sek: float, cop: float | None) -> float | None:
+    return round(sek * (1.0 - 1.0 / cop), 2) if cop is not None and cop > 1.0 else None
+
+
+def _heater_status_values(
+    raw_active: float, observed_h: float, unmetered_h: float,
+    kwh: float, sek: float, cop: float | None,
+) -> tuple[str, float | None, float | None, float | None, float | None]:
+    has_billed = kwh > 0.0 or sek > 0.0
+    if raw_active <= 0.0 and not has_billed:
+        return ("no_reading", None, None, None, None) if observed_h <= 0.0 else ("measured", 0.0, 0.0, 0.0, 0.0)
+    if raw_active <= 0.0:
+        return "partial", None, round(kwh, 3), round(sek, 2), _heater_extra_sek(sek, cop)
+    if unmetered_h > 0.0 and not has_billed:
+        return "not_measured", round(raw_active, 2), None, None, None
+    status = "partial" if unmetered_h > 0.0 else "measured"
+    return status, round(raw_active, 2), round(kwh, 3), round(sek, 2), _heater_extra_sek(sek, cop)
+
+
+def electric_heater_summary(
+    ledger: MonthlyLedger, month: str, *, configured: bool = False,
+) -> ElectricHeaterMonth | None:
+    """One owner for a month's electric-heater hours, RESISTIVE_LINES cost, and notice hook."""
+    meta = (ledger.months.get(month) or {}).get("meta") or {}
+    sources = {
+        k.removeprefix(HEATER_HOURS_PREFIX): round(val, 2)
+        for k in sorted(meta)
+        if k.startswith(HEATER_HOURS_PREFIX) and (val := _meta_sum(meta, k)) > 0.0
+    }
+    raw_active = sum(_meta_sum(meta, k) for k in meta if k.startswith(HEATER_HOURS_PREFIX))
+    kwh = sum(ledger.line(month, name)["kwh"] for name in RESISTIVE_LINES)
+    sek = sum(ledger.line(month, name)["sek"] for name in RESISTIVE_LINES)
+    if not configured and raw_active <= 0.0 and kwh <= 0.0 and sek <= 0.0:
+        return None
+    unmetered_h = _meta_sum(meta, HEATER_UNMETERED_HOURS_META)
+    mild_h = _meta_sum(meta, HEATER_MILD_HOURS_META)
+    status, hours_out, kwh_out, sek_out, extra_out = _heater_status_values(
+        raw_active, _meta_sum(meta, HEATER_OBSERVED_HOURS_META), unmetered_h,
+        kwh, sek, ledger.meta_mean(month, STEADY_COP_META),
+    )
+    return {
+        "status": status,
+        "hours": hours_out,
+        "kwh": kwh_out,
+        "sek": sek_out,
+        "extra_sek": extra_out,
+        "unmetered_hours": round(unmetered_h, 2),
+        "mild_weather_hours": round(mild_h, 2),
+        "sources": sources,
+        "advice": _heater_advice(status, sources, mild_h, raw_active),
+        "notice_key": HEATER_MILD_NOTICE_KEY if mild_h > 0.0 else None,
+    }
+
+
 def _saving_parts(saved: float, hours_sek: float, stored_sek: float, comfort_sek: float) -> SavingsMonth:
     """A stated saving, before its fuel, as cheaper hours, cooler rooms and the rest; ``stored_sek`` is the fourth part."""
     fewer_kwh = saved - stored_sek - hours_sek
@@ -946,6 +1096,7 @@ def build_savings_row(
     *,
     wood_configured: bool = False,
     hybrid_configured: bool = False,
+    heater_configured: bool = False,
     baseline_name: str = "savings_baseline",
     actual_name: str = "savings_actual",
     comfort_name: str = SAVINGS_COMFORT_LINE,
@@ -959,8 +1110,10 @@ def build_savings_row(
     month = ledger.months[key]
     wood = wood_month(month, wood_configured)
     hybrid = hybrid_month(month, hybrid_configured)
+    heater_free, heater_ran = heater_free_calibration(ledger, key)
     calibration, calibration_basis = applied_calibration(
-        ledger.meter_calibration(key), ledger.meter_calibration(key, wood_free=True), wood)
+        ledger.meter_calibration(key), ledger.meter_calibration(key, wood_free=True), wood,
+        heater_free=heater_free, heater_ran=heater_ran)
     scale = 1.0 if calibration is None else calibration
     actual = ledger.line(key, actual_name)
     cop = ledger.meta_mean(key, STEADY_COP_META)
@@ -987,6 +1140,8 @@ def build_savings_row(
         hours = actual["kwh"] * baseline["sek"] / baseline["kwh"] - actual["sek"] if baseline["kwh"] > 0 else 0.0
         fuel_off = stated + sum(extra.get("fuel_sek", {}).values())
         extra |= _saving_parts(fuel_off, round(hours * line_factor, 2), stored_sek, comfort_sek)
+    heater = electric_heater_summary(ledger, key, configured=heater_configured)
+    extra |= {"electric_heater": heater} if heater is not None else {}
     return {
         "month": key,
         "baseline_sek": baseline_sek,

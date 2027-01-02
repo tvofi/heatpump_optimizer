@@ -474,6 +474,21 @@ const STRINGS = {
     "savings.part_taken": "Heat taken from the house",
     "savings.part_wood": "Wood",
     "savings.part_hybrid": "Second heat source",
+    "savings.heater_title": "Electric heater ({month})",
+    "savings.heater_no_reading": "No heater reading this month.",
+    "savings.heater_hours": "Running time",
+    "savings.heater_hours_unknown": "not recorded",
+    "savings.heater_cost": "Spot cost",
+    "savings.heater_not_measured": "not measured",
+    "savings.heater_extra": "Est. extra over heat pump",
+    "savings.heater_unmetered": "Unmetered time",
+    "savings.heater_mild": "In mild weather",
+    "savings.heater_advice_none": "No backup heater run recorded.",
+    "savings.heater_advice_mild_weather": "Ran in mild weather: check heating curve, flow or hot-water schedule.",
+    "savings.heater_advice_dhw_booster": "Hot-water booster ran: earlier tank heating or higher readiness margin can avoid it.",
+    "savings.heater_advice_both_unsplit": "Both heaters ran together, so the meter cannot split their cost.",
+    "savings.heater_advice_no_meter": "No pump power meter reading above the heater threshold; cost is not measured.",
+    "savings.heater_advice_cold_snap": "Ran in cold weather when the heat pump may need backup heat.",
     "savings.col_month": "Month",
     "savings.col_baseline": "Baseline",
     "savings.col_actual": "Actual",
@@ -1664,6 +1679,21 @@ const STRINGS = {
     "savings.part_taken": "Värme tagen ur huset",
     "savings.part_wood": "Ved",
     "savings.part_hybrid": "Extra värmekälla",
+    "savings.heater_title": "Elpatron ({month})",
+    "savings.heater_no_reading": "Ingen avläsning för elpatronen denna månad.",
+    "savings.heater_hours": "Drifttid",
+    "savings.heater_hours_unknown": "ej registrerad",
+    "savings.heater_cost": "Spotkostnad",
+    "savings.heater_not_measured": "ej mätt",
+    "savings.heater_extra": "Uppskattad merkostnad mot värmepump",
+    "savings.heater_unmetered": "Omätt tid",
+    "savings.heater_mild": "I milt väder",
+    "savings.heater_advice_none": "Ingen körning av elpatronen registrerad.",
+    "savings.heater_advice_mild_weather": "Körde i milt väder: kontrollera värmekurva, flöde eller varmvattenschema.",
+    "savings.heater_advice_dhw_booster": "Varmvattnets elpatron körde: tidigare laddning eller högre marginal kan undvika det.",
+    "savings.heater_advice_both_unsplit": "Båda elpatronerna körde samtidigt, så mätaren kan inte dela kostnaden.",
+    "savings.heater_advice_no_meter": "Ingen effektmätning över elpatronens gräns; kostnaden är inte mätt.",
+    "savings.heater_advice_cold_snap": "Körde i kallt väder när värmepumpen kan behöva tillskottsvärme.",
     "savings.col_month": "Månad",
     "savings.col_baseline": "Referens",
     "savings.col_actual": "Faktisk",
@@ -2793,6 +2823,21 @@ const STRINGS = {
     "savings.part_taken": "Wärme dem Haus entnommen",
     "savings.part_wood": "Brennholz",
     "savings.part_hybrid": "Zweiter Wärmeerzeuger",
+    "savings.heater_title": "Zuheizer ({month})",
+    "savings.heater_no_reading": "Kein Messwert für den Zuheizer in diesem Monat.",
+    "savings.heater_hours": "Laufzeit",
+    "savings.heater_hours_unknown": "nicht erfasst",
+    "savings.heater_cost": "Spotkosten",
+    "savings.heater_not_measured": "nicht gemessen",
+    "savings.heater_extra": "Gesch. Mehrkosten gegenüber Wärmepumpe",
+    "savings.heater_unmetered": "Nicht gemessene Zeit",
+    "savings.heater_mild": "Bei mildem Wetter",
+    "savings.heater_advice_none": "Kein Lauf des Zuheizers erfasst.",
+    "savings.heater_advice_mild_weather": "Lief bei mildem Wetter: Heizkurve, Durchfluss oder Warmwasserzeitplan prüfen.",
+    "savings.heater_advice_dhw_booster": "Speicher-Heizstab lief: früheres Laden oder mehr Reserve kann dies vermeiden.",
+    "savings.heater_advice_both_unsplit": "Beide Heizer liefen gleichzeitig, der Zähler kann die Kosten nicht aufteilen.",
+    "savings.heater_advice_no_meter": "Keine Leistungsmessung über der Heizstab-Schwelle; Kosten nicht gemessen.",
+    "savings.heater_advice_cold_snap": "Lief bei Kälte, wenn die Wärmepumpe Zusatzwärme benötigen kann.",
     "savings.col_month": "Monat",
     "savings.col_baseline": "Referenz",
     "savings.col_actual": "Tatsächlich",
@@ -3757,6 +3802,21 @@ const STRINGS = {
     "savings.part_taken": "Talosta otettu lämpö",
     "savings.part_wood": "Polttopuu",
     "savings.part_hybrid": "Toinen lämmönlähde",
+    "savings.heater_title": "Sähkövastus ({month})",
+    "savings.heater_no_reading": "Ei sähkövastuksen lukemaa tässä kuussa.",
+    "savings.heater_hours": "Käyntiaika",
+    "savings.heater_hours_unknown": "ei kirjattu",
+    "savings.heater_cost": "Pörssikustannus",
+    "savings.heater_not_measured": "ei mitattu",
+    "savings.heater_extra": "Arvioitu lisäkustannus lämpöpumppuun nähden",
+    "savings.heater_unmetered": "Mittaamaton aika",
+    "savings.heater_mild": "Leudossa säässä",
+    "savings.heater_advice_none": "Sähkövastuksen käyttöä ei ole kirjattu.",
+    "savings.heater_advice_mild_weather": "Kävi leudossa säässä: tarkista lämmityskäyrä, virtaus tai käyttöveden aikataulu.",
+    "savings.heater_advice_dhw_booster": "Varaajan lisävastus kävi: aikaisempi lataus tai suurempi marginaali voi välttää sen.",
+    "savings.heater_advice_both_unsplit": "Molemmat vastukset kävivät samaan aikaan, joten mittari ei voi jakaa kustannusta.",
+    "savings.heater_advice_no_meter": "Ei tehomittausta vastuksen rajan yli; kustannusta ei mitattu.",
+    "savings.heater_advice_cold_snap": "Kävi kylmällä säällä, jolloin lämpöpumppu voi tarvita lisälämpöä.",
     "savings.col_month": "Kuukausi",
     "savings.col_baseline": "Vertailukohta",
     "savings.col_actual": "Toteutunut",
@@ -4719,6 +4779,21 @@ const STRINGS = {
     "savings.part_taken": "Varme tatt fra huset",
     "savings.part_wood": "Ved",
     "savings.part_hybrid": "Ekstra varmekilde",
+    "savings.heater_title": "Elkolbe ({month})",
+    "savings.heater_no_reading": "Ingen avlesning for elkolben denne måneden.",
+    "savings.heater_hours": "Driftstid",
+    "savings.heater_hours_unknown": "ikke registrert",
+    "savings.heater_cost": "Spotkostnad",
+    "savings.heater_not_measured": "ikke målt",
+    "savings.heater_extra": "Anslått merkostnad mot varmepumpe",
+    "savings.heater_unmetered": "Umålt tid",
+    "savings.heater_mild": "I mildt vær",
+    "savings.heater_advice_none": "Ingen bruk av elkolbe registrert.",
+    "savings.heater_advice_mild_weather": "Gikk i mildt vær: sjekk varmekurve, gjennomstrømning eller varmtvannsplan.",
+    "savings.heater_advice_dhw_booster": "Varmtvannskolben gikk: tidligere lading eller høyere margin kan unngå det.",
+    "savings.heater_advice_both_unsplit": "Begge kolbene gikk samtidig, så måleren kan ikke dele kostnaden.",
+    "savings.heater_advice_no_meter": "Ingen effektmåling over kolbegrensen; kostnaden er ikke målt.",
+    "savings.heater_advice_cold_snap": "Gikk i kaldt vær når varmepumpen kan trenge tilleggsvarme.",
     "savings.col_month": "Måned",
     "savings.col_baseline": "Referanse",
     "savings.col_actual": "Faktisk",
@@ -5681,6 +5756,21 @@ const STRINGS = {
     "savings.part_taken": "Varme taget fra huset",
     "savings.part_wood": "Brænde",
     "savings.part_hybrid": "Ekstra varmekilde",
+    "savings.heater_title": "Elpatron ({month})",
+    "savings.heater_no_reading": "Ingen aflæsning for elpatronen denne måned.",
+    "savings.heater_hours": "Driftstid",
+    "savings.heater_hours_unknown": "ikke registreret",
+    "savings.heater_cost": "Spotomkostning",
+    "savings.heater_not_measured": "ikke målt",
+    "savings.heater_extra": "Anslået meromkostning mod varmepumpe",
+    "savings.heater_unmetered": "Umålt tid",
+    "savings.heater_mild": "I mildt vejr",
+    "savings.heater_advice_none": "Ingen brug af elpatron registreret.",
+    "savings.heater_advice_mild_weather": "Kørte i mildt vejr: tjek varmekurve, flow eller varmtvandsplan.",
+    "savings.heater_advice_dhw_booster": "Elpatronen i beholderen kørte: tidligere opladning eller større margin kan undgå det.",
+    "savings.heater_advice_both_unsplit": "Begge elpatroner kørte samtidig, så måleren kan ikke dele omkostningen.",
+    "savings.heater_advice_no_meter": "Ingen effektmåling over elpatronens grænse; omkostningen er ikke målt.",
+    "savings.heater_advice_cold_snap": "Kørte i koldt vejr, hvor varmepumpen kan have brug for tilskudsvarme.",
     "savings.col_month": "Måned",
     "savings.col_baseline": "Baseline",
     "savings.col_actual": "Faktisk",
@@ -16165,6 +16255,27 @@ function savingsPartsHtml(rows, cur) {
   </table>`;
 }
 
+/** The newest month carrying an electric-heater summary; empty when no row has one. */
+function heaterHtml(rows, cur) {
+  const row = rows.filter((r) => r && isObject(r.electric_heater)).pop();
+  if (!row) return "";
+  const h = row.electric_heater;
+  const title = esc(L("savings.heater_title", { month: row.month }));
+  if (h.status === "no_reading") {
+    return `<section class="savings-heater" style="margin-top: var(--hpo-space-3, 12px)"><div class="receipt-sub"><strong>${title}</strong> ${esc(L("savings.heater_no_reading"))}</div></section>`;
+  }
+  const line = (label, value) => `<tr><td>${esc(label)}</td><td class="num">${esc(value)}</td></tr>`;
+  const body = [];
+  body.push(line(L("savings.heater_hours"), finiteNum(h.hours) ? fmtUnit(h.hours, 1, "h") : L("savings.heater_hours_unknown")));
+  body.push(line(L("savings.heater_cost"), finiteNum(h.sek) ? fmtMoney(h.sek, cur) : L("savings.heater_not_measured")));
+  if (finiteNum(h.extra_sek)) body.push(line(L("savings.heater_extra"), fmtMoney(h.extra_sek, cur)));
+  if (finiteAbove(h.unmetered_hours, 0)) body.push(line(L("savings.heater_unmetered"), fmtUnit(h.unmetered_hours, 1, "h")));
+  if (finiteAbove(h.mild_weather_hours, 0)) body.push(line(L("savings.heater_mild"), fmtUnit(h.mild_weather_hours, 1, "h")));
+  const adviceKey = h.advice && h.advice !== "no_reading" ? `savings.heater_advice_${h.advice}` : "";
+  const note = adviceKey ? `<div class="receipt-sub">${esc(L(adviceKey))}</div>` : "";
+  return `<section class="savings-heater" style="margin-top: var(--hpo-space-3, 12px)"><table class="savings-table"><thead><tr><th>${title}</th><th class="num"></th></tr></thead><tbody>${body.join("")}</tbody></table>${note}</section>`;
+}
+
 /** The latest receipt's lines, its total and where its spot money went. */
 function receiptHtml(st, rows, cur) {
   const list = Array.isArray(st.attributes.receipts) ? st.attributes.receipts : [];
@@ -23625,7 +23736,7 @@ class HeatpumpOptimizerCard extends PlanCard {
         <th class="num">${esc(L("savings.col_pct"))}</th>${scenTh}
       </tr></thead>
       <tbody>${rows.map(tr).join("")}</tbody>
-    </table>${fuelNotes}${floorNote}${scenNote}${savingsPartsHtml(rows, cur)}`;
+    </table>${fuelNotes}${floorNote}${scenNote}${savingsPartsHtml(rows, cur)}${heaterHtml(rows, cur)}`;
   }
 
   // The sensor advisor page's renderer and wiring live at module level

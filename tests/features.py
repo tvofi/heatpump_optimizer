@@ -105348,4 +105348,338 @@ R.check(
     str([_s2_counts(v) for v in (0, 2**31, -1, 2**31 + 1)]),
 )
 
+# --- R13-BACKUP-HEATER: one owner for electric heater running time, cost, calibration and message hook ---
+R.section("electric backup heater accounting and calibration (R13-BACKUP-HEATER)")
+from heatpump_optimizer import const as _bh_const  # noqa: E402
+from heatpump_optimizer import ledger as _bh_ledger  # noqa: E402
+from heatpump_optimizer import payload as _bh_payload  # noqa: E402
+from heatpump_optimizer import pump_signals as _bh_ps  # noqa: E402
+
+_bh_dt = lambda y, m, d, h=0, mn=0: datetime(y, m, d, h, mn, tzinfo=timezone.utc)
+_bh_interval_fn = getattr(_bh_ps, "electric_heat_interval", None)
+_bh_cfg_fn = getattr(_bh_ps, "heater_configured", None)
+_bh_summary_fn = getattr(_bh_ledger, "electric_heater_summary", None)
+_bh_free_fn = getattr(_bh_ledger, "heater_free_calibration", None)
+_bh_mild_c = getattr(_bh_ps, "HEATER_MILD_OUTDOOR_C", None)
+_bh_notice_key = getattr(_bh_ps, "HEATER_MILD_NOTICE_KEY", None)
+
+# Promise 1 (carry 1): backup heater running must NOT raise the published saving through meter calibration.
+def _bh_run_month(
+    *,
+    hours=24,
+    heater_hours=(),
+    backup_cfg=True,
+    booster_cfg=False,
+    immersion_cfg=False,
+    on_meter=None,
+    backup_val=False,
+    booster_val=False,
+    actual_kw=1.5,
+    heater_kw=4.3,
+    threshold_kw=2.3,
+    baseline_kw=2.0,
+    planned_kw=1.5,
+    outdoor_c=-5.0,
+    heater_outdoor_c=-5.0,
+    steady_cop=3.0,
+    wood_cfg=False,
+    wood_hours=(),
+    month=2,
+    year=2026,
+    now=None,
+):
+    cfg = {}
+    if backup_cfg:
+        cfg[_bh_const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY] = "binary_sensor.backup"
+    if booster_cfg:
+        cfg[_bh_const.CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY] = "binary_sensor.booster"
+    if on_meter is not None:
+        cfg[_bh_const.CONF_HEATER_ON_POWER_METER] = on_meter
+    led = _bh_ledger.MonthlyLedger()
+    for hh in range(hours):
+        at = _bh_dt(year, month, 9, hh) if hh < 24 else _bh_dt(year, month, 10, hh - 24)
+        is_heater = hh in heater_hours
+        kw = heater_kw if is_heater else actual_kw
+        b_flag = (is_heater if backup_val is True else backup_val) if backup_cfg else None
+        d_flag = (is_heater if booster_val is True else booster_val) if booster_cfg else None
+        heat = _bh_ps.PumpElectricHeat(backup_heater=b_flag, dhw_booster=d_flag)
+        latched = bool(is_heater and (kw is not None and threshold_kw > 0 and kw > threshold_kw))
+        hiv = None
+        if _bh_interval_fn is not None:
+            hiv = _bh_interval_fn(
+                heat,
+                latched=latched,
+                immersion_element=immersion_cfg,
+                config=cfg,
+                actual_kw=kw,
+                threshold_kw=threshold_kw,
+                hours=1.0,
+                outdoor_c=heater_outdoor_c if is_heater else outdoor_c,
+            )
+            carve = hiv.carve_out
+        else:
+            carve = _bh_ps.resistive_carve_out(
+                heat, latched=latched, immersion_element=immersion_cfg,
+                actual_kw=kw, threshold_kw=threshold_kw, hours=1.0,
+            )
+        pending = {
+            "when": at,
+            "baseline_kw": baseline_kw,
+            "power": planned_kw,
+            "spot_price": 1.0,
+            "grid_fee": 0.0,
+            "stored_kw_th": 0.0 if steady_cop is not None else None,
+            "steady_cop": steady_cop,
+            **({"wood_heated": hh in wood_hours} if wood_cfg else {}),
+        }
+        kwargs = {"heater": hiv} if hiv is not None else {}
+        led.observe_spot_and_settle_savings(at, 1.0, pending, 0.0 if kw is None else kw, 1.0, **kwargs)
+        if kw is not None and kw > 0:
+            part = _bh_ledger.interval_parts(pending, 1.0)[0]
+            _bh_ledger.book_metered(
+                led, part, _bh_ledger.Metered(kw, 0.0, 0.0, carve or ("", 0.0), kw), 1.0, pending
+            )
+    rows = led.savings_months(
+        now or _bh_dt(year, month + 1, 2),
+        wood_configured=wood_cfg,
+        **({"heater_configured": _bh_cfg_fn(cfg, immersion_cfg)} if _bh_cfg_fn is not None else {}),
+    )
+    return led, rows[0] if rows else None
+
+_bh_clean_led, _bh_clean_row = _bh_run_month(heater_hours=(), backup_val=False)
+_bh_cal_led, _bh_cal_row = _bh_run_month(heater_hours=(20, 21, 22, 23), backup_val=True)
+R.check(
+    "R13-BACKUP-HEATER: backup heater running does not raise published saving through meter calibration",
+    _bh_cal_row is not None
+    and _bh_cal_row["meter_calibration"] == 1.0
+    and _bh_cal_row["calibration_basis"] == "heater_free"
+    and _bh_cal_row["baseline_sek"] == 48.0
+    and _bh_cal_row["actual_sek"] == 47.2
+    and _bh_cal_row["savings_sek"] == 0.8
+    and _bh_cal_row["savings_sek"] < _bh_clean_row["savings_sek"],
+    f"clean={_bh_clean_row} heater={_bh_cal_row}",
+)
+
+# Fallback when heater ran all month (no heater-free kWh): caps at min(1.0, measured), never > 1.0.
+_, _bh_all_high = _bh_run_month(hours=4, heater_hours=(0, 1, 2, 3), backup_val=True, heater_kw=4.3)
+_, _bh_all_low = _bh_run_month(hours=4, heater_hours=(0, 1, 2, 3), backup_val=True, heater_kw=1.2, planned_kw=1.5, threshold_kw=2.3)
+R.check(
+    "R13-BACKUP-HEATER: all-heater month caps calibration at min(1.0, measured) (heater_cap)",
+    _bh_all_high is not None and _bh_all_high["meter_calibration"] == 1.0
+    and _bh_all_high["calibration_basis"] == "heater_cap"
+    and _bh_all_low is not None and _bh_all_low["meter_calibration"] == 0.8
+    and _bh_all_low["calibration_basis"] == "heater_cap",
+    f"high={_bh_all_high} low={_bh_all_low}",
+)
+
+# Old month with resistive line only (no savings_plan_heater line) also caps at min(1.0, measured).
+_bh_old_led = _bh_ledger.MonthlyLedger()
+for _hh in range(4):
+    _bh_old_led.observe_spot_and_settle_savings(
+        _bh_dt(2026, 1, 5, _hh), 1.0, {"baseline_kw": 2.0, "power": 1.5}, 3.0, 1.0
+    )
+_bh_old_led.add(_bh_dt(2026, 1, 5, 0), _bh_payload.LINE_BACKUP_HEATER, kwh=2.0, sek=2.0)
+_bh_old_row = _bh_old_led.savings_months(_bh_dt(2026, 2, 5))[0]
+_bh_old_eh = _bh_old_row.get("electric_heater")
+R.check(
+    "R13-BACKUP-HEATER: pre-upgrade month with resistive line caps calibration and never shows 0 hours",
+    _bh_old_row["meter_calibration"] == 1.0
+    and _bh_old_row["calibration_basis"] == "heater_cap"
+    and isinstance(_bh_old_eh, dict)
+    and _bh_old_eh.get("status") == "partial"
+    and _bh_old_eh.get("hours") is None
+    and _bh_old_eh.get("kwh") == 2.0
+    and _bh_old_eh.get("sek") == 2.0,
+    repr(_bh_old_row),
+)
+
+# Wood + heater combination matrix.
+_, _bh_wh_clean = _bh_run_month(
+    hours=24, heater_hours=(20, 21), backup_val=True, wood_cfg=True, wood_hours=(10, 11, 12, 13),
+)
+_, _bh_wh_none = _bh_run_month(
+    hours=4, heater_hours=(0, 1), backup_val=True, wood_cfg=True, wood_hours=(2, 3),
+)
+R.check(
+    "R13-BACKUP-HEATER: wood + heater calibrates from clean intervals, else 1.0 (wood_heater_unclear)",
+    _bh_wh_clean is not None and _bh_wh_clean["meter_calibration"] == 1.0
+    and _bh_wh_clean["calibration_basis"] == "wood_free"
+    and _bh_wh_none is not None and _bh_wh_none["meter_calibration"] == 1.0
+    and _bh_wh_none["calibration_basis"] == "wood_heater_unclear",
+    f"clean={_bh_wh_clean} none={_bh_wh_none}",
+)
+
+# Promise 2: one owner for running time, cost (matching RESISTIVE_LINES), and extra_sek (when COP > 1).
+_bh_eh = (_bh_cal_row or {}).get("electric_heater")
+_bh_line = _bh_cal_led.line("2026-02", _bh_payload.LINE_BACKUP_HEATER)
+R.check(
+    "R13-BACKUP-HEATER: one owner matches RESISTIVE_LINES and computes extra_sek only when steady_cop > 1",
+    isinstance(_bh_eh, dict)
+    and _bh_eh.get("status") == "measured"
+    and _bh_eh.get("hours") == 4.0
+    and _bh_eh.get("kwh") == round(_bh_line["kwh"], 3) == 8.0
+    and _bh_eh.get("sek") == round(_bh_line["sek"], 2) == 8.0
+    and _bh_eh.get("extra_sek") == round(8.0 * (1.0 - 1.0 / 3.0), 2)
+    and _bh_eh.get("unmetered_hours") == 0.0
+    and _bh_eh.get("sources") == {"backup_heater": 4.0}
+    and _bh_eh.get("advice") == "cold_snap"
+    and _bh_eh.get("notice_key") is None,
+    repr(_bh_eh),
+)
+
+# Open month is NOT pro-rated for heater hours or cost; steady_cop <= 1 gives extra_sek None.
+_, _bh_open_row = _bh_run_month(
+    hours=24, heater_hours=(0, 1), backup_val=True, steady_cop=1.0,
+    month=2, year=2026, now=_bh_dt(2026, 2, 10),
+)
+_bh_open_eh = (_bh_open_row or {}).get("electric_heater")
+R.check(
+    "R13-BACKUP-HEATER: open month keeps actual heater hours/cost un-prorated, and COP <= 1 leaves extra_sek None",
+    _bh_open_row is not None and _bh_open_row.get("estimated") is True
+    and isinstance(_bh_open_eh, dict)
+    and _bh_open_eh.get("hours") == 2.0
+    and _bh_open_eh.get("kwh") == 4.0
+    and _bh_open_eh.get("sek") == 4.0
+    and _bh_open_eh.get("extra_sek") is None,
+    repr(_bh_open_eh),
+)
+
+# Booster alone, both flags at once, heater_on_power_meter='no', immersion without power meter.
+_, _bh_boost_row = _bh_run_month(hours=4, heater_hours=(1,), backup_cfg=False, booster_cfg=True, booster_val=True)
+_, _bh_both_row = _bh_run_month(hours=4, heater_hours=(1,), backup_cfg=True, booster_cfg=True, backup_val=True, booster_val=True)
+_, _bh_nometer_flag = _bh_run_month(hours=4, heater_hours=(1,), backup_val=True, actual_kw=None, heater_kw=None)
+_, _bh_off_meter = _bh_run_month(hours=4, heater_hours=(1,), backup_val=True, on_meter=_bh_const.HEATER_ON_METER_NO, heater_kw=4.3)
+# Hour 1 is metered (2 kWh), hour 2 is below threshold (unmetered) -> partial.
+_bh_mix_led = _bh_ledger.MonthlyLedger()
+for _hh in range(4):
+    _at = _bh_dt(2026, 2, 9, _hh)
+    _kw = 4.3 if _hh == 1 else (1.8 if _hh == 2 else 1.5)
+    _act = _hh in (1, 2)
+    _heat = _bh_ps.PumpElectricHeat(backup_heater=_act)
+    _hiv = _bh_interval_fn(
+        _heat, latched=(_hh == 1), immersion_element=False,
+        config={_bh_const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: "binary_sensor.backup"},
+        actual_kw=_kw, threshold_kw=2.3, hours=1.0, outdoor_c=-5.0,
+    ) if _bh_interval_fn is not None else None
+    _p = {"when": _at, "baseline_kw": 2.0, "power": 1.5, "spot_price": 1.0, "grid_fee": 0.0, "steady_cop": 2.0}
+    _bh_mix_led.observe_spot_and_settle_savings(_at, 1.0, _p, _kw, 1.0, **({"heater": _hiv} if _hiv is not None else {}))
+    if _hiv is not None and _hiv.carve_out is not None:
+        _bh_ledger.book_metered(_bh_mix_led, _bh_ledger.interval_parts(_p, 1.0)[0],
+                                _bh_ledger.Metered(_kw, 0.0, 0.0, _hiv.carve_out, _kw), 1.0, _p)
+_bh_mix_eh = _bh_mix_led.savings_months(_bh_dt(2026, 3, 2), **({"heater_configured": True} if _bh_cfg_fn else {}))[0].get("electric_heater")
+_, _bh_imm_nometer = _bh_run_month(hours=4, heater_hours=(), backup_cfg=False, immersion_cfg=True, actual_kw=None)
+_, _bh_imm_ok = _bh_run_month(hours=4, heater_hours=(), backup_cfg=False, immersion_cfg=True, actual_kw=1.5)
+R.check(
+    "R13-BACKUP-HEATER: booster, both-unsplit, unmetered, heater_on_power_meter=no, partial, and immersion without/with meter",
+    isinstance((_bh_boost_row or {}).get("electric_heater"), dict)
+    and _bh_boost_row["electric_heater"]["advice"] == "dhw_booster"
+    and _bh_boost_row["electric_heater"]["sources"] == {"dhw_booster": 1.0}
+    and _bh_both_row["electric_heater"]["status"] == "not_measured"
+    and _bh_both_row["electric_heater"]["advice"] == "both_unsplit"
+    and _bh_both_row["electric_heater"]["sek"] is None
+    and _bh_nometer_flag["electric_heater"]["status"] == "not_measured"
+    and _bh_nometer_flag["electric_heater"]["advice"] == "no_meter"
+    and _bh_nometer_flag["electric_heater"]["sek"] is None
+    and _bh_off_meter["electric_heater"]["status"] == "not_measured"
+    and _bh_off_meter["electric_heater"]["sek"] is None
+    and _bh_off_meter["electric_heater"]["kwh"] is None
+    and isinstance(_bh_mix_eh, dict)
+    and _bh_mix_eh["status"] == "partial"
+    and _bh_mix_eh["hours"] == 2.0
+    and _bh_mix_eh["unmetered_hours"] == 1.0
+    and _bh_mix_eh["kwh"] == 2.0
+    and _bh_mix_eh["sek"] == 2.0
+    and _bh_imm_nometer["electric_heater"]["status"] == "no_reading"
+    and _bh_imm_nometer["electric_heater"]["hours"] is None
+    and _bh_imm_ok["electric_heater"]["status"] == "measured"
+    and _bh_imm_ok["electric_heater"]["hours"] == 0.0
+    and _bh_imm_ok["electric_heater"]["sek"] == 0.0,
+    repr((_bh_boost_row, _bh_both_row, _bh_nometer_flag, _bh_off_meter, _bh_mix_eh, _bh_imm_nometer, _bh_imm_ok)),
+)
+
+# Promise 3: configured home with unavailable/unreadable signal is told no_reading, never zero; readable False is 0.
+_, _bh_noread = _bh_run_month(hours=4, heater_hours=(), backup_val=None)
+_bh_nr_eh = (_bh_noread or {}).get("electric_heater")
+_bh_ok_eh = (_bh_clean_row or {}).get("electric_heater")
+R.check(
+    "R13-BACKUP-HEATER: configured home with no readable signal reports no_reading (None, never 0); readable False reports 0",
+    isinstance(_bh_nr_eh, dict)
+    and _bh_nr_eh.get("status") == "no_reading"
+    and _bh_nr_eh.get("hours") is None
+    and _bh_nr_eh.get("kwh") is None
+    and _bh_nr_eh.get("sek") is None
+    and _bh_nr_eh.get("extra_sek") is None
+    and _bh_nr_eh.get("advice") == "no_reading"
+    and isinstance(_bh_ok_eh, dict)
+    and _bh_ok_eh.get("status") == "measured"
+    and _bh_ok_eh.get("hours") == 0.0
+    and _bh_ok_eh.get("sek") == 0.0
+    and _bh_ok_eh.get("advice") == "none",
+    f"noread={_bh_nr_eh} ok={_bh_ok_eh}",
+)
+
+# Promise 4: mild weather sets notice_key hook (no event built here); cold/None leaves notice_key None.
+_, _bh_mild = _bh_run_month(hours=4, heater_hours=(1,), backup_val=True, heater_outdoor_c=5.0)
+_, _bh_cold = _bh_run_month(hours=4, heater_hours=(1,), backup_val=True, heater_outdoor_c=4.9)
+_, _bh_noout = _bh_run_month(hours=4, heater_hours=(1,), backup_val=True, heater_outdoor_c=None)
+R.check(
+    "R13-BACKUP-HEATER: mild weather (>= HEATER_MILD_OUTDOOR_C) sets notice_key hook; cold or missing outdoor leaves it None",
+    _bh_mild_c == 5.0
+    and _bh_notice_key == "electric_heater_mild_weather"
+    and isinstance((_bh_mild or {}).get("electric_heater"), dict)
+    and _bh_mild["electric_heater"]["mild_weather_hours"] == 1.0
+    and _bh_mild["electric_heater"]["advice"] == "mild_weather"
+    and _bh_mild["electric_heater"]["notice_key"] == _bh_notice_key
+    and _bh_cold["electric_heater"]["mild_weather_hours"] == 0.0
+    and _bh_cold["electric_heater"]["notice_key"] is None
+    and _bh_noout["electric_heater"]["mild_weather_hours"] == 0.0
+    and _bh_noout["electric_heater"]["notice_key"] is None,
+    repr((_bh_mild, _bh_cold, _bh_noout)),
+)
+
+# Month boundary crossing splits heater hours across both months cleanly.
+_bh_cross_led = _bh_ledger.MonthlyLedger()
+_bh_cross_p = {"when": _bh_dt(2026, 1, 31, 23, 30), "baseline_kw": 2.0, "power": 1.5, "spot_price": 1.0, "grid_fee": 0.0, "steady_cop": 2.0}
+_bh_cross_hiv = _bh_interval_fn(
+    _bh_ps.PumpElectricHeat(backup_heater=True), latched=True, immersion_element=False,
+    config={_bh_const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY: "binary_sensor.backup"},
+    actual_kw=4.3, threshold_kw=2.3, hours=1.0, outdoor_c=6.0,
+) if _bh_interval_fn is not None else None
+for _part in _bh_ledger.interval_parts(_bh_cross_p, 1.0):
+    _bh_cross_led.observe_spot_and_settle_savings(_part.when, 1.0, _bh_cross_p, 4.3 * _part.hours, _part.hours,
+                                                  **({"heater": _bh_cross_hiv} if _bh_cross_hiv is not None else {}))
+    if _bh_cross_hiv is not None and _bh_cross_hiv.carve_out is not None:
+        _bh_ledger.book_metered(_bh_cross_led, _part, _bh_ledger.Metered(4.3, 0.0, 0.0, _bh_cross_hiv.carve_out, 4.3), _part.hours, _bh_cross_p)
+_bh_cross_rows = _bh_cross_led.savings_months(_bh_dt(2026, 3, 2), **({"heater_configured": True} if _bh_cfg_fn else {}))
+R.check(
+    "R13-BACKUP-HEATER: interval crossing month end splits heater hours and mild hours cleanly",
+    len(_bh_cross_rows) == 2
+    and _bh_cross_rows[0].get("electric_heater", {}).get("hours") == 0.5
+    and _bh_cross_rows[1].get("electric_heater", {}).get("hours") == 0.5
+    and _bh_cross_rows[0].get("electric_heater", {}).get("mild_weather_hours") == 0.5
+    and _bh_cross_rows[1].get("electric_heater", {}).get("mild_weather_hours") == 0.5,
+    repr(_bh_cross_rows),
+)
+
+# Null control: unconfigured home with no resistive activity publishes exact base ledger & row (no electric_heater key, no heater meta/lines).
+_bh_null_led, _bh_null_row = _bh_run_month(hours=4, heater_hours=(), backup_cfg=False, booster_cfg=False, immersion_cfg=False, backup_val=None, booster_val=None)
+_bh_null_month = _bh_null_led.months["2026-02"]
+R.check(
+    "R13-BACKUP-HEATER null control: unconfigured home writes no heater meta, no heater line, and no electric_heater key",
+    _bh_null_row is not None
+    and "electric_heater" not in _bh_null_row
+    and not any(k.startswith("heater_") for k in _bh_null_month["meta"])
+    and not any(k.endswith("_heater") for k in _bh_null_month["lines"]),
+    repr((_bh_null_row, _bh_null_month)),
+)
+
+# Promise 4b: no message/event added to notifier.py.
+from heatpump_optimizer import notifier as _bh_not  # noqa: E402
+R.check(
+    "R13-BACKUP-HEATER: notifier.py gains no electric heater event (waits for R13-MESSAGE-PATH)",
+    not any("heater" in ev for ev in _bh_not.EVENT_DATA),
+    repr(list(_bh_not.EVENT_DATA)),
+)
+
 sys.exit(R.close("FEATURE CHECKS"))
+

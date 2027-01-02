@@ -12249,6 +12249,54 @@ const STOCK_THEMES = {
   const cents = told.slice(2).filter((_, i) => i % 2).map((t) => Math.round(Number(t.replace(/,/g, "")) * 100));
   check("the parts of a month settled by the production path add up to its saving, to the cent, as the card prints them",
     cents.length >= 5 && cents.slice(0, -1).reduce((a, b) => a + b, 0) === cents.at(-1), told.join(" | "));
+
+  // R13-BACKUP-HEATER: electric heater summary under the Savings parts table, six languages, never 0 without a reading.
+  const heaterOf = (rows, language = "en") => {
+    const c = build({ ...savStates, "sensor.heat_pump_optimizer_monthly_savings": { state: "1",
+      attributes: { unit_of_measurement: "SEK", savings_months: rows } } }, { title: "c3-savings-heater" });
+    c.hass = { ...c._hass, language };
+    const html = c._savingsPageHtml();
+    const at = html.indexOf("savings-heater");
+    return at < 0 ? null : html.slice(at, html.indexOf("</section>", at) + 10).replace(/\u00a0/g, " ");
+  };
+  const hMeasured = { ...plain, month: "2026-01", electric_heater: {
+    status: "measured", hours: 4, kwh: 8, sek: 8, extra_sek: 5.33,
+    unmetered_hours: 0, mild_weather_hours: 1, sources: { backup_heater: 4 },
+    advice: "mild_weather", notice_key: "electric_heater_mild_weather",
+  } };
+  const hNoRead = { ...plain, month: "2026-01", electric_heater: {
+    status: "no_reading", hours: null, kwh: null, sek: null, extra_sek: null,
+    unmetered_hours: 0, mild_weather_hours: 0, sources: {}, advice: "no_reading", notice_key: null,
+  } };
+  const hNotMeas = { ...plain, month: "2026-01", electric_heater: {
+    status: "not_measured", hours: 2, kwh: null, sek: null, extra_sek: null,
+    unmetered_hours: 2, mild_weather_hours: 0, sources: { backup_heater: 2 }, advice: "no_meter", notice_key: null,
+  } };
+  const hPartial = { ...plain, month: "2026-01", electric_heater: {
+    status: "partial", hours: 2, kwh: 2, sek: 2, extra_sek: 1,
+    unmetered_hours: 1, mild_weather_hours: 0, sources: { backup_heater: 2 }, advice: "cold_snap", notice_key: null,
+  } };
+  const mHtml = heaterOf([hMeasured]) || "";
+  const nrHtml = heaterOf([hNoRead]) || "";
+  const nmHtml = heaterOf([hNotMeas]) || "";
+  const pHtml = heaterOf([hPartial]) || "";
+  check("R13-BACKUP-HEATER: measured heater row renders hours, cost, extra cost, mild weather and advice",
+    mHtml.includes("4.0 h") && mHtml.includes("8.00 SEK") && mHtml.includes("5.33 SEK") && mHtml.includes("1.0 h") && mHtml.includes("mild"),
+    mHtml);
+  check("R13-BACKUP-HEATER: no_reading tells the home so and never shows 0",
+    nrHtml.length > 0 && /no reading/i.test(nrHtml) && !/\b0(?:\.0+)?\s*(?:h|SEK)\b/.test(nrHtml), nrHtml);
+  check("R13-BACKUP-HEATER: not_measured shows hours and not measured, never 0.00 SEK",
+    nmHtml.includes("2.0 h") && /not measured/i.test(nmHtml) && !/0\.00\s*SEK/.test(nmHtml), nmHtml);
+  check("R13-BACKUP-HEATER: partial shows cost and unmetered hours",
+    pHtml.includes("2.00 SEK") && pHtml.includes("1.0 h"), pHtml);
+  const hLangs = ["en", "sv", "de", "fi", "nb", "da"].map((lang) => [
+    heaterOf([hMeasured], lang) || "", heaterOf([hNoRead], lang) || "",
+    heaterOf([hNotMeas], lang) || "", heaterOf([hPartial], lang) || "",
+  ].join("|"));
+  check("R13-BACKUP-HEATER: all six languages render with no bare savings.heater_ keys",
+    hLangs.every((t) => t.length > 100 && !t.includes("savings.heater_")), JSON.stringify(hLangs));
+  check("R13-BACKUP-HEATER null control: rows without electric_heater draw no heater block",
+    heaterOf([split, plain]) === null, String(heaterOf([split, plain])));
 }
 
 // --- D4-03 (#1456): one screen, one quantity, one currency -----------------

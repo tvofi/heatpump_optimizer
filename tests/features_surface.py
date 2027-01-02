@@ -16186,5 +16186,110 @@ R.check(
 )
 
 
+# --- R13-BACKUP-HEATER: coordinator _accumulate_energy -> grid_view_bundle -> MonthlySavingsSensor + null control ---
+R.section("electric backup heater surface and null control (R13-BACKUP-HEATER)")
+from heatpump_optimizer import const as _bhs_const  # noqa: E402
+from heatpump_optimizer import ledger as _bhs_ledger  # noqa: E402
+from heatpump_optimizer import pump_signals as _bhs_ps  # noqa: E402
+from heatpump_optimizer import scenario_offer as _bhs_so  # noqa: E402
+from heatpump_optimizer import sensor as _bhs_sensor  # noqa: E402
+
+
+def _bhs_coord(*, backup_entity=None, on_meter=None, actual_kw=1.5, backup_flag=None, latched=False,
+               outdoor_c=6.0, energy_zero=False):
+    cfg = {
+        "tibber_token": "x", "weather_entity": "weather.home",
+        "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+        "heat_pump_power_entity": "sensor.power", "heat_pump_max_power": 2.0,
+    }
+    if backup_entity:
+        cfg[_bhs_const.CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY] = backup_entity
+    if on_meter is not None:
+        cfg[_bhs_const.CONF_HEATER_ON_POWER_METER] = on_meter
+    hass = FakeHass({
+        "sensor.indoor": FakeState("21.0", attributes={"unit_of_measurement": "\u00b0C"}),
+        "sensor.outdoor": FakeState(str(outdoor_c), attributes={"unit_of_measurement": "\u00b0C"}),
+    })
+    c = _hs_cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
+    c._pump_signals = _bhs_ps.PumpSignals(electric_heat=_bhs_ps.PumpElectricHeat(backup_heater=backup_flag))
+    c._immersion_active = latched
+    t0 = datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc)
+    pending = {
+        "when": t0,
+        "space_power": 0.0 if energy_zero else 1.5,
+        "dhw_power": 0.0,
+        "power": 0.0 if energy_zero else 1.5,
+        "baseline_kw": 2.0,
+        "steady_cop": 3.0,
+        "spot_price": 1.0,
+        "grid_fee": 0.0,
+        "outdoor": outdoor_c,
+    }
+    sample = _hs_cm.AccuracySample(
+        when=t0 + timedelta(hours=1),
+        predicted_power_kw=pending["power"],
+        actual_power_kw=0.0 if energy_zero else actual_kw,
+        predicted_temp=21.0,
+        actual_temp=21.0,
+        outdoor_temp=outdoor_c,
+        interval_h=1.0,
+    )
+    c._accumulate_energy(sample, 1.0, pending)
+    bundle = _bhs_so.grid_view_bundle(
+        hass, _hs_cm._ctx_of(c)._config, c._ledger, 1.0, datetime(2026, 2, 2, tzinfo=timezone.utc), owner=c.entry
+    )
+    receipt = _bhs_ledger.freeze_month_report(
+        c._ledger, "2026-01", compressor_starts=0, contract_comparison=c._contract_comparison("2026-01")
+    )
+    s = _bhs_sensor.MonthlySavingsSensor(_ss_fake_coord({**bundle, "receipts": [receipt]}), c.entry) if "_ss_fake_coord" in globals() else None
+    return c, bundle, receipt, s
+
+
+_bhs_null_c, _bhs_null_b, _bhs_null_r, _ = _bhs_coord()
+_bhs_run_c, _bhs_run_b, _bhs_run_r, _ = _bhs_coord(
+    backup_entity="binary_sensor.backup", actual_kw=4.3, backup_flag=True, latched=True, outdoor_c=6.0
+)
+_bhs_nr_c, _bhs_nr_b, _, _ = _bhs_coord(backup_entity="binary_sensor.backup", backup_flag=None)
+_bhs_idle_c, _bhs_idle_b, _, _ = _bhs_coord(
+    backup_entity="binary_sensor.backup", backup_flag=False, energy_zero=True
+)
+_bhs_nom_c, _bhs_nom_b, _bhs_nom_r, _ = _bhs_coord(
+    backup_entity="binary_sensor.backup", on_meter=_bhs_const.HEATER_ON_METER_NO,
+    actual_kw=4.3, backup_flag=True, latched=True,
+)
+_bhs_run_eh = _bhs_run_b["savings_months"][0].get("electric_heater")
+_bhs_nr_eh = _bhs_nr_b["savings_months"][0].get("electric_heater")
+_bhs_idle_eh = _bhs_idle_b["savings_months"][0].get("electric_heater")
+_bhs_nom_eh = _bhs_nom_b["savings_months"][0].get("electric_heater")
+
+R.check(
+    "R13-BACKUP-HEATER surface null control: unconfigured home publishes no electric_heater key and no heater meta/receipt lines",
+    "electric_heater" not in _bhs_null_b["savings_months"][0]
+    and not any(k.startswith("heater_") for k in _bhs_null_c._ledger.months["2026-01"]["meta"])
+    and not any(k.endswith("_heater") for k in _bhs_null_r["lines"]),
+    repr((_bhs_null_b["savings_months"][0], _bhs_null_r["lines"])),
+)
+R.check(
+    "R13-BACKUP-HEATER surface: coordinator -> grid_view_bundle -> receipt keeps one cost owner and mild-weather hook",
+    isinstance(_bhs_run_eh, dict)
+    and _bhs_run_eh.get("status") == "measured"
+    and _bhs_run_eh.get("hours") == 1.0
+    and _bhs_run_eh.get("kwh") == _bhs_run_r["lines"]["backup_heater"]["kwh"] == 2.0
+    and _bhs_run_eh.get("sek") == _bhs_run_r["lines"]["backup_heater"]["sek"] == 2.0
+    and _bhs_run_eh.get("mild_weather_hours") == 1.0
+    and _bhs_run_eh.get("notice_key") == "electric_heater_mild_weather",
+    repr((_bhs_run_eh, _bhs_run_r["lines"])),
+)
+R.check(
+    "R13-BACKUP-HEATER surface: unavailable flag gives no_reading, idle readable False gives 0, heater_on_power_meter=no skips carve-out",
+    isinstance(_bhs_nr_eh, dict) and _bhs_nr_eh.get("status") == "no_reading" and _bhs_nr_eh.get("hours") is None
+    and isinstance(_bhs_idle_eh, dict) and _bhs_idle_eh.get("status") == "measured" and _bhs_idle_eh.get("hours") == 0.0
+    and isinstance(_bhs_nom_eh, dict) and _bhs_nom_eh.get("status") == "not_measured"
+    and _bhs_nom_eh.get("sek") is None and "backup_heater" not in _bhs_nom_r["lines"],
+    repr((_bhs_nr_eh, _bhs_idle_eh, _bhs_nom_eh, _bhs_nom_r["lines"])),
+)
+
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
+
 
