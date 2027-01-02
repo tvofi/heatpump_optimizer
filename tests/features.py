@@ -5124,6 +5124,9 @@ class _BlockFloorCoord:
     def arbiter_inputs(self):
         return self._snap
 
+    def comfort_floors_c(self, now):
+        return (15.0,)  # the room rail holds the 15 degC guard
+
     def adopt_action(self, action):
         self._current_action = action
 
@@ -5327,6 +5330,7 @@ class _BlockMemStore:
         pass
 
     async def async_save(self, data):
+        data = data() if callable(data) else data
         _BlockMemStore.saved.append(data)
 
     async def async_load(self):
@@ -16265,6 +16269,7 @@ _dhw_store_save = _dhw_store.async_save
 
 
 async def _dhw_capture_save(data, _save=_dhw_store_save):
+    data = data() if callable(data) else data
     _dhw_saved.append(dict(data))
     return await _save(data)
 
@@ -42495,7 +42500,7 @@ _ET_KEYS = {
     # The worker read deadline (a silent worker is reaped, not waited on).
     "process_worker_timeout": {"minutes"}, "process_worker_killed": set(),
     "update_failed": {"error"},
-    "tibber_fetch_failed": {"error"}, "tibber_fetch_failed_http_status": {"status"}, **{f"tibber_fetch_failed_{k}": set() for k in ("no_token", "no_prices", "no_homes", "network", "entity_empty", "entity_no_series")},  # #3798
+    "tibber_fetch_failed": {"error"}, "tibber_fetch_failed_http_status": {"status"}, **{f"tibber_fetch_failed_{k}": set() for k in ("no_token", "no_prices", "no_homes", "network", "entity_empty", "entity_no_series")}, "tibber_fetch_failed_several_homes": {"homes"},  # #3798, #5188
     # D10-s1-03: the refused token, through _raise_auth_failed.
     "tibber_auth_failed": {"status"},
     "debug_collect_inactive": {"entry_id"},
@@ -42937,7 +42942,7 @@ _ET_NOT_DRIVEN_HERE = set((
     "assistant_entry_id_required assistant_brief_failed assistant_bad_format assistant_too_many assistant_one_source "
     "assistant_ai_task_unavailable assistant_ai_task_failed block_length_needs_all boost_all_needs_block "
     "boost_invalid_duration boost_no_hot_water debug_collect_inactive process_worker_timeout process_worker_killed "
-    "tibber_fetch_failed_network tibber_fetch_failed_no_homes "
+    "tibber_fetch_failed_network tibber_fetch_failed_no_homes tibber_fetch_failed_several_homes "
     # features_surface.py, config_flow_steps.py
     "apply_topology_exchanger_tank apply_topology_plumbing_layout quiet_windows_overlap_silent "
     "manual_plan_expiry_not_future manual_plan_invalid_datetime manual_plan_invalid_slot manual_plan_slots_overlap "
@@ -57675,6 +57680,7 @@ class _T6RaisingStore:
         raise RuntimeError("store unreadable")
 
     async def async_save(self, data):
+        data = data() if callable(data) else data
         raise RuntimeError("no space left on device")
 
 
@@ -59566,6 +59572,7 @@ class _G8BoostStore:
         pass
 
     async def async_save(self, data):
+        data = data() if callable(data) else data
         _G8BoostStore.saved.append(data)
         if _G8BoostStore.raise_save:
             raise RuntimeError("read-only")
@@ -60052,6 +60059,43 @@ R.check(
     "revoked token diagnosable",
 )
 
+# #5188: no subscription on the first home: plan on the only one that has; never guess among several.
+def _g8_homes(*totals):
+    """A Tibber answer with one home per total; None is a home with no subscription, "x" a null home."""
+    return _g8_pm.prices_from_tibber_payload({"data": {"viewer": {"homes": [
+        None if t == "x" else {"currentSubscription": None if t is None else {"priceInfo": {
+            "today": [{"total": t, "startsAt": "2026-01-15T18:00:00+00:00"}]}},
+            "appNickname": "Nickname", "address": {"address1": "Street 1"}}
+        for t in totals]}}})
+
+
+def _g8_totals(parsed):
+    return parsed if isinstance(parsed, str) else [r["total"] for r in parsed]
+
+
+_g8_picked = [_g8_totals(_g8_homes(*h)) for h in (
+    (1.0, 2.0), (None, 2.0), (None, None, 3.0), ("x", 2.0), (1.0, None), (None, None))]
+_g8_several = _g8_homes(None, 2.0, 3.0)
+R.check(
+    "the first home with a subscription prices the plan as before, else the only home that has one (#5188)",
+    _g8_picked == [[1.0], [2.0], [3.0], [2.0], [1.0], []],
+    f"{_g8_picked}",
+)
+R.check(
+    "several other homes with a subscription: none is chosen, and the failure names their positions, "
+    "no name or address (#5188)",
+    isinstance(_g8_several, str) and _g8_several.kind == "several_homes"
+    and _g8_several.price_placeholders() == {"homes": "2, 3"}
+    and "Nickname" not in _g8_several and "Street" not in _g8_several,
+    f"{_g8_several!r}",
+)
+_g8_null = [_g8_pm.prices_from_tibber_payload(p) for p in ({"data": None}, {"data": {"viewer": None}}, {"data": {"viewer": {"homes": None}}})]
+R.check(
+    "a null container in the Tibber answer names no home instead of raising (#5188)",
+    [getattr(p, "kind", p) for p in _g8_null] == ["no_homes"] * 3,
+    f"{_g8_null}",
+)
+
 # R5-D1-06 (#1297): the Tibber path copied `total` raw where the entity
 # path's `_raw_value` refuses non-finite and non-float values, so a hostile
 # or broken GraphQL answer landed "0.55"/None/dict/NaN totals in `_prices`,
@@ -60293,6 +60337,7 @@ class _G8TwoStore:
         return _G8TwoStore.payloads.get(self.key)
 
     async def async_save(self, data):
+        data = data() if callable(data) else data
         _G8TwoStore.saves.append((self.key, data))
         if ("save", self.key) in _G8TwoStore.raise_on:
             raise RuntimeError(f"{self.key} store read-only")
@@ -68731,6 +68776,7 @@ R.check(
 
 class _PaBadStore:
     async def async_save(self, payload):
+        payload = payload() if callable(payload) else payload
         raise RuntimeError("disk full")
 
     async def async_load(self):
@@ -77298,6 +77344,7 @@ class _X62Store:
         return self.raw
 
     async def async_save(self, data):
+        data = data() if callable(data) else data
         self.saved.append(data)
 
 
@@ -86779,6 +86826,7 @@ class _LsPlanStore:
             await _ls_aio.shield(self.reading)
 
     async def async_save(self, data):
+        data = data() if callable(data) else data
         return None
 
 
@@ -89033,6 +89081,7 @@ class _BtSaveStore:
         self.real = real
 
     async def async_save(self, data):
+        data = data() if callable(data) else data
         _bt_saves.append((self.real._key, self.real._version, data))
 
 

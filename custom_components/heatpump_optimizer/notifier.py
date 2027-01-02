@@ -230,7 +230,7 @@ class Notifier:
 
     async def _async_save(self) -> None:
         await save_held(
-            self._store, "notifier state", lambda: self._store.async_save({"sent": dict(self._sent)}),
+            self._store, "notifier state", lambda: self._store.async_save(lambda: {"sent": dict(self._sent)}),
         )
 
     def handle(self, data: Payload) -> None:

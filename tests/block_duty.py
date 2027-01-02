@@ -67,6 +67,9 @@ class _Coord:
     def arbiter_inputs(self):
         return self._snap
 
+    def comfort_floors_c(self, now):
+        return (ECONOMY_ABSOLUTE_FLOOR,)  # the room rail holds the 15 degC guard
+
     def adopt_action(self, action):
         self._current_action = action
 
@@ -432,9 +435,9 @@ def _survivor_kills() -> None:
     near = _snap(state=SimpleNamespace(room_temperature=None, outdoor_temperature=rail + 0.5, dhw_temperature=50.0))
     clear = _snap(state=SimpleNamespace(room_temperature=None, outdoor_temperature=rail + 1.5, dhw_temperature=50.0))
     check("the outdoor resume margin: 0.5 K above the rail still holds off, 1.5 K resumes; null: no margin, none",
-          lambda: boost_mod.block_release_reason(None, "space", NOW, near, resume=True) == boost_mod.RELEASE_COLD
-          and boost_mod.block_release_reason(None, "space", NOW, clear, resume=True) is None
-          and boost_mod.block_release_reason(None, "space", NOW, near) is None)
+          lambda: boost_mod.block_release_reason(_Coord(), "space", NOW, near, resume=True) == boost_mod.RELEASE_COLD
+          and boost_mod.block_release_reason(_Coord(), "space", NOW, clear, resume=True) is None
+          and boost_mod.block_release_reason(_Coord(), "space", NOW, near) is None)
     real_window = boost_mod._window_open
     boost_mod._window_open = lambda _s, _n: True
     try:
@@ -453,8 +456,8 @@ def _survivor_kills() -> None:
     at_floor = ECONOMY_ABSOLUTE_FLOOR + SPACE_PUMP_FLOOR_MARGIN_C
     room_snap = _snap(state=SimpleNamespace(room_temperature=at_floor + 0.3, outdoor_temperature=5.0, dhw_temperature=50.0))
     check("the room resume margin: 0.3 K above the floor still holds off; null: no margin, none",
-          lambda: boost_mod.block_release_reason(None, "space", NOW, room_snap, resume=True) == boost_mod.RELEASE_ROOM
-          and boost_mod.block_release_reason(None, "space", NOW, room_snap) is None)
+          lambda: boost_mod.block_release_reason(_Coord(), "space", NOW, room_snap, resume=True) == boost_mod.RELEASE_ROOM
+          and boost_mod.block_release_reason(_Coord(), "space", NOW, room_snap) is None)
     dc = _panel_coord()
     _press_all(dc)
     boost_mod.held_for(dc).held_off["dhw"] = (boost_mod.RELEASE_LEGIONELLA, NOW)
@@ -561,8 +564,8 @@ def _d12_matrix() -> None:
     no_room = SimpleNamespace(room_temperature=None, outdoor_temperature=-15.0, dhw_temperature=50.0)
     no_out = SimpleNamespace(room_temperature=None, outdoor_temperature=None, dhw_temperature=50.0)
     check("D12 room sensor absent: cold lease holds the block off; outdoor absent too: nothing does",
-          lambda: boost_mod.block_release_reason(None, "space", NOW, _snap(state=no_room)) == boost_mod.RELEASE_COLD
-          and boost_mod.block_release_reason(None, "space", NOW, _snap(state=no_out)) is None)
+          lambda: boost_mod.block_release_reason(_Coord(), "space", NOW, _snap(state=no_room)) == boost_mod.RELEASE_COLD
+          and boost_mod.block_release_reason(_Coord(), "space", NOW, _snap(state=no_out)) is None)
     # D12 E9: cooling x tankless, the row the extend filter protects: with the
     # space block freed, an extension starts no full block, so the link writes
     # no OFF over cooling. Null control: the same extension over a live block keeps it OFF.

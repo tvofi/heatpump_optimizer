@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_model.py:_tibber_subscription BOOLOP b8ff379c",
+  "killed_by": "tests/features.py",
+  "old": "        if isinstance(home, dict) and (s := home.get(\"currentSubscription\"))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if isinstance(home, dict) or (s := home.get(\"currentSubscription\"))`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
+}
