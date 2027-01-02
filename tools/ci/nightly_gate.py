@@ -12,14 +12,13 @@ and the Home Assistant release the `nightly-ha (stable)` arm's image resolves
 to (`.github/actions/nightly-ha`, the one resolver). `decide` reads the last
 green night's record and answers, per lane, run or skip:
 
-* no record, an unreadable one, or `--forced` (a hand dispatch, or the gate
-  switched off): every lane runs;
-* the main sha AND the HA version both equal the record's: every lane skips
-  (`NIGHTLY UNCHANGED`);
-* otherwise a lane runs when `git diff --name-only <its last sha>..<sha>`
-  meets its inputs (`all_paths`: the measured closures `lane_paths` reads,
-  plus what the lane's own jobs read, derived by `job_reads`), or its last sha
-  is unreadable or not an ancestor of this one. `nightly-ha (stable)` also runs when the HA
+* No record, an unreadable one, or `--forced` (hand dispatch or gate off):
+  every lane runs.
+* Main sha AND HA version match the record: every lane skips
+  (`NIGHTLY UNCHANGED`).
+* Otherwise a lane runs if `git diff --name-only <its last sha>..<sha>` meets
+  its inputs (`all_paths`: `lane_paths` closures plus `job_reads`), or its last
+  sha is unreadable or not an ancestor. `nightly-ha (stable)` also runs when the HA
   version moved or could not be resolved. A path outside every closure runs
   no lane.
 

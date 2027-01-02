@@ -213,7 +213,7 @@ BRIEF_CAP = 5
 SELFTEST_JOB = "instrument-self-tests"
 SELFTEST_DRIFT = "Refuse a self-test read set the committed table misses"
 SELFTEST_ABSORB_REF = "handoff/selftest-absorb"
-#: The watcher heartbeat the tick assumes; a train beat older than 2x this
+#: The watcher heartbeat threshold assumed here (480 s; merge_train.py beats every 240 s); a train beat older than 2x this
 #: while the python is alive is the wedged-or-dead suspicion (a beat-age
 #: check flags at minute 16 what a 4h wedge sat inside a 5-min poll loop).
 HEARTBEAT_SECONDS = 480

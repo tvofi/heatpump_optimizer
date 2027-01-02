@@ -246,11 +246,12 @@ def _norm_track(raw) -> str | None:
 def group_track(entry: dict, pg: dict | None = None) -> str:
     """Route a group under the Three-Route Hybrid Policy (R12-OWNER-MERGE-METHODS).
 
-    Reads `tools/ci/prelude.py` predicates as the single source of truth:
-    Track S (mandatory serial exception) for budget raises, code-owned policy
-    paths, `.github/`, golden claim files, or owner-gated work; Track B
-    (bounded joined batch) for production files or `tests/`/`tools/coverage/`
-    that trigger `coverage`; Track A (fast-path `LIGHT`) otherwise.
+    Reads `tools/ci/prelude.py` predicates as the single source of truth.
+    - Track S (serial exception): budget raises, code-owned policy paths,
+      `.github/`, golden claim files, or owner-gated work.
+    - Track B (joined batch): production files or `tests/`/`tools/coverage/`
+      triggering `coverage`.
+    - Track A (fast-path `LIGHT`): otherwise.
     """
     explicit = _norm_track((pg or {}).get("track")) or _norm_track(entry.get("track"))
     if explicit:
