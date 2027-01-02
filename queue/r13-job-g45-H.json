@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g45-H",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "rev-H-r13-honest-saving",
+  "pr": null,
+  "head": "ea61fa1b8c0ad220834ce4a046da6c0e8d30302f",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g45-H.md",
+  "return_refs": [
+    "refs/heads/probe/agy-review-H-r13-honest-saving"
+  ],
+  "created_at": "2027-01-02T15:43:54Z"
+}
