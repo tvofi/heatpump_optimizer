@@ -1,10 +1,16 @@
-INCOMPLETE
-Job design-r13-seam-objective, base 7d8f81fc2e (handoff-wip/r13-comfort-money-wip).
+INCOMPLETE: the note is pushed, not ready for a fixer. Design note: 1dcb915d2c29e9c04d4f53d7ffec8c8c3c382034 on design/r13-seam-objective
 
-Done: read the brief, the group, the ten findings, the nineteen carries, the predecessors' notes, and the descent,
-settlement, hold and reference code. A flag-gated prototype of the optimizer's arms and a harness over 33 kinds of house and
-six days are on the work server; the base readings are running.
+Measured on 7d8f81fc2e against the prototype in the same branch.
+- Peak smoothing (#5088) is refused: score -105 over 32 houses, but 11.0 dearer in money over seven replanned tariff days (4.5 with stored heat settled; 1 zone without a tank +8.59 of 99.1).
+- The end-of-plan credit (#4658) is refused: tests/backtest.py 25 of 25 before, 24 of 25 with it.
+- Second descent: cold day 2 of 4 houses better, none worse; tariff day 1 of 5 worse by 0.34 settled. Blocker: with hot water pinned off the plan is dearer, 112.82 to 115.54.
+- Reference house (#5234): equal energy saves 0.00 %, was -27.91 %; over the pump 0.00 kWh, was 7.41.
+- Four refined (#5329): the finder's gap 0, was 0.52 mean; 14 of 32 better, none worse. Not read in a replanned day with a priced start.
+- Starts inside the pins (#5087): moves no plan alone.
+- Cold and missed hot water: 0 before and after in every replanned row.
 
-Next: one reading per arm (the second descent on hot-water days, the peak hinge, resolved candidates, the floor-zeroed plan,
-the price-only hold, level and tenth starts, one stored-heat price, the walked reference), then the chosen set in a replanned
-loop, the finders' harnesses, the regret grid, the backtest and one attempt at the end credit's price (#4658).
+Owed, with commands: the last table of design.md. Next step: the pinned day, then the shape on R13-SEAM-SOLVE-RECORD's head (live review F1, F4), one list of stores (F6).
+
+Still running on the servers, nobody needs to start them:
+- second server, folder dob in shared memory (lost at a reboot): loop_base.json, loop_set.json, loop_nohinge.json, bt_set2.txt; read with lshow.py
+- first server, this job's -x folder: fh-set/, fh-base/ (#5253, #5089), out/more_base.json, out/more_set.json; read with show.py
