@@ -31035,9 +31035,9 @@ _tib._tibber_outage_cycles = 0
 _tib._prices = _pf_rows((-1, 0, 1, 2))
 _pf_raised = _pf_fetch("reauth", _pf_mod.PriceFailure("token refused", "auth", 401))
 R.check(
-    "null control: a refused token fails the update although prices still cover now, and raises no price_feed_stale repair",
-    type(_pf_raised).__name__ == "ConfigEntryAuthFailed" and "price_feed_stale" not in _pf_issue_ids(),
-    f"raised {_pf_raised!r}, issues {_pf_issue_ids()}",
+    "null control: a refused token fails the update although prices still cover now, and its repair does not say that planning goes on",
+    type(_pf_raised).__name__ == "ConfigEntryAuthFailed" and [i[2]["translation_key"] for i in _tib.hass.issues] == ["price_token_refused"],
+    f"raised {_pf_raised!r}, issues {_tib.hass.issues}",
 )
 _logging_pf.getLogger("heatpump_optimizer").removeHandler(_pf_handler)
 _tib.hass.issues = []

@@ -5316,7 +5316,7 @@ R.check(
                           "Tibber API errors: x", []),
         "raw covered": (None, None, {}, None, [("price_feed_stale", {"error": "Tibber API errors: x"})]),
         "auth": ("ConfigEntryAuthFailed", "tibber_auth_failed", {"status": "401"},
-                 "Tibber refused the token (HTTP 401); reauthentication started", []),
+                 "Tibber refused the token (HTTP 401); reauthentication started", [("price_token_refused", {})]),
     },
     f"{_cl_latched}",
 )

@@ -13282,7 +13282,7 @@ _SF_LIVES = {
         "combi_store_layered", "dhw_legionella_above_setpoint", "dhw_legionella_mode_blocked",
         "dhw_legionella_off_step", "dhw_minimum_above_start", "dhw_setpoint_below_disinfection", "dhw_setpoint_maximum_too_low",
         "emitter_kind_unknown", "plan_below_comfort_floor", "plan_below_hot_water_floor", "price_currency_mismatch",
-        "price_feed_stale", "price_unit_unrecognised", "pump_fault_hold", "quiet_silent_not_enforced", "space_setpoint_unreadable"), "cycle"),
+        "price_feed_stale", "price_token_refused", "price_unit_unrecognised", "pump_fault_hold", "quiet_silent_not_enforced", "space_setpoint_unreadable"), "cycle"),
     **dict.fromkeys((
         "accuracy_drift", "comfort_band_contradiction", "cop_degradation", "dhw_disinfection_switch_lost", "dhw_legionella_overdue",
         "dhw_legionella_unreachable", "dhw_legionella_unverified", "freq_watchdog", "grid_fee_magnitude", "grid_fee_sign",
