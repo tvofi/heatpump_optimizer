@@ -10536,7 +10536,7 @@ def _af_chk_mut_killers():
     # out is None (unavailable entity) with wanted > 0 -> sent=0.0, rec.ask_k=0.0 (kills 0.0->1.0 and >0 -> >=0)
     c_unav = _af_coord(water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[3.0, 3.0], power_kw=2.0)
     c_unav.hass.states._states.pop(_AF_SET, None)
-    h_unav = _ca_pa.ArbiterState()
+    h_unav = _ca_pa.ArbiterState(loop=_ca_pa.power_loop.LoopState(_ca_pa.power_loop.FeedbackRun(_AF_T0, 35.0, _AF_T0, ask_k=1.0)))
     o_unav = _ca_pa._feedback(h_unav, c_unav.arbiter_inputs(2.0), _AF_T0, 40.0, True)
     # Missing low in solve_band -> 0.0 (not 1.0); missing step_kw -> 0.0 (not 1.0)
     c_nl = _af_coord(water=35.0, flow_heat_c=45.0, high_limit_c=45.0, step=0.1, space=[0.5, 0.5], floor_kw=0.5, p_max=6.0, power_kw=0.5)
@@ -10569,8 +10569,8 @@ def _af_chk_mut_killers():
 
 _af_mk = _af_try(_af_chk_mut_killers)
 R.check(
-    "boundary killers: FeedbackRun.draw_kw=0.0, OOB index, out=None ask_k=0.0, missing band/step, low limit, served_kw, and kw>s",
-    _af_mk == (0.0, None, 2.0, None, 0.0, 35.0, 35.1, (36.0, 44.0), 3.5, 1.5, True),
+    "boundary killers: FeedbackRun.draw_kw=0.0, OOB index, a run that waits for an entity that is gone, missing band/step, low limit, served_kw, and kw>s",
+    _af_mk == (0.0, None, 2.0, None, None, 35.0, 35.1, (36.0, 44.0), 3.5, 1.5, True),
     f"{_af_mk!r}",
 )
 

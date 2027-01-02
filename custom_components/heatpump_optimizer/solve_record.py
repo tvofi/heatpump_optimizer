@@ -85,7 +85,10 @@ def run_level(held_kw: float | None, config: Any, params: ThermalParameters, cap
 
     The solver has one lowest level for its whole horizon and switches off every step whose ceiling is under it, for heating
     and hot water. The level is this run's alone, so the limit wins: one such step under ``caps`` and the solve is the
-    house's own. ``None`` too where the plan writes the power: that draw is the plan's own echo.
+    house's own. There the part of a step that is over counts at what the plan asked, so a slow solve may still ask for more
+    where it lands (``solve_lead.landed``). ``None`` too where the plan writes the power: that draw is the plan's own echo.
+
+    ``params`` and ``caps`` are the house's own: limits first, then this, then :func:`on_level`.
     """
     if held_kw is None or held_kw <= params.min_electrical_power or probe_install(config).plan_writes_power():
         return None
