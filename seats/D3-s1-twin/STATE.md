@@ -3,14 +3,46 @@
 Seat: second finder of D3, parts s1-twin, s2-twin, s3-twin, s4-twin. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894.
 Independent: never read the other finder's refs or folders (no -twin), nothing about planted faults, no issues.
 
-## RUNNING since Sat 2027-01-02 on a third machine (12 cores, until Sat 17:35 UTC)
-- bin2/run.sh starts super.py, which keeps the workers of pass2.py alive by itself, gives a dead worker's sites back, and
-  writes work/cpu.jsonl (CPU seconds and rows every 5 minutes). No new site after 17:00, all stopped 17:35 UTC.
-- collect.sh (owner-side folder) is one round of collecting and pushing; every two hours, the last one at 17:45 UTC.
-- Order now: reorder.py sorts the one random order into tiers (see its docstring): files that command the pump, a valve
-  or the hot water first, and among them those the round's groups change; text last. Within a tier it stays random, so a
-  rate may be quoted per tier, never over all sites done. order.orig.json is the order as drawn.
-- Rows of this machine carry "machine": "third".
+## RUNNING on four machines since Sat 2027-01-02 02:30 UTC
+- first = hpo-burst3 (12 cores), burst2 = hpo-burst2 (16), both until 17:35 UTC (no new site after 17:00); burst = hpo-burst (16),
+  until Mon 09:14 (none after 08:39); second = CT121. Search folder  on the three, nice 19; other seats run suites
+  under  there, which go first. Each has its own list: hpo-burst3 skips work/others.json, the others run
+  work/only.json (bin2/slice3.py cut hpo-burst3's 5,510 left into 1,379 / 1,723 / 2,408; CT121 keeps its 887).
+- machine.env beside bin2 names a machine and its times. bin2/run.sh N starts super.py; `echo N > work/workers` resizes.
+- collect.sh is one round for all four; after 17:36 UTC it hands hpo-burst3's and hpo-burst2's rest to hpo-burst.
+- hpo-burst's folder from before is kept as work.first and bin.first.
+- Order: reorder.py's tiers (files that command the pump, a valve or the hot water first; text last). A rate may be quoted per
+  tier, never over all sites done.
+- Rows carry "machine": "third" (hpo-burst3), "burst2", "burst", "second".
+
+### Server priority and limits (coordinator, 2027-01-02 02:50 UTC)
+- Seats' own jobs first, suites second, this search in what is left: every process of it runs in the idle class
+  (`chrt -i 0 nice -n 19`; bin2/idle.py PATTERN sets running ones). On hpo-burst2 no new worker or proof job below 6 GB
+  available (D3_MIN_MB in machine.env).
+- No limit counts wall time: a limit fires on the process tree's own CPU seconds (d3_runner.CpuLimit); one guard, a tree with
+  nothing runnable and no CPU gained for an hour, ends as `timeout`/`late`, never a kill. A kill ending in a time limit of the
+  script or product (TIMED), or printing the 12 s check (NOISY), is `noisy`: no verdict.
+- Rows written from 02:42 UTC to the change were checked: none timed out, none names a time limit; nothing voided.
+- A `noisy`, `late` or `timeout` row stays owed; its claim is held while its worker lives.
+
+### Inodes on /tmp (2027-01-02, raised to 4 million at 03:35Z)
+- hpo-burst's /tmp ran nearly out of inodes. The search's runs use  /tmp/d3 was the first run's unused folder, moved
+  to  No log or row of the three servers holds ENOSPC.
+- The 20 kills written on hpo-burst from row 5007 (02:42Z) on were voided and run again (bin2/rerun.py, work/rerun.jsonl).
+  Two rows of a first rerun started under the system python (no numpy) are voided too.
+- A worker now empties its temp folder after each site or chunk (pass2.tidy), a proof job after it ends.
+
+### The proof of the forked runner, and two faults found 2027-01-02 02:20 UTC
+- The proof in use is bin2/proof.sh (writes work/logs/b3auto.out, removes work/unproven when all 15 sites agree and every
+  forked null run survived; jobs of the failed one are in work/proof1). The failed one ran the OLD runner in bin/ (limit 3x+900
+  instead of 8x+1800: two `late` rows, one of them a null run).
+- Its other difference: features_plan's plain run "killed" a mutant whose line no trace shows it executing, by the check
+  "a computer that never finishes a full solve gets a plan ..." (a 12 s reply limit in worker_deadlines.py). A run printing it
+  now gives no verdict (`noisy`, d3_runner.NOISY), in both lanes. No counted row had it.
+- hpo-burst3 had no venv-typing: typing_ruler "killed" by FileNotFoundError and its null run was red. 11 typing_ruler rows
+  voided (bin2/void3.py), the null row moved to work/null.void.jsonl, venv-typing installed on hpo-burst3 and hpo-burst2 with the
+  same packages as hpo-burst's.
+- No forked row had counted on hpo-burst3 (work/unproven kept them off).
 
 ### A fault of the old plain runner, repaired (found 2027-01-01 23:31 UTC)
 features.py had no clean row; its base came from a traced run with one failure, so a mutant that CRASHED the script (one
@@ -91,25 +123,25 @@ Triage survivors (equivalent vs gap vs wrong ledger script), D3.M1/M3/M4/M5, ans
 REPORT.json (dev/audit/config/finding.schema.json), ids D3-sN-71.., check_report.mjs clean, no machine paths,
 under seats/D3-sN-twin/. Known open, do not re-report: D3-s1-01, D3-s3-02..05.
 
-## Numbers at Sat 02:29 UTC
+## Numbers at Sat 03:30 UTC
 ```
 --- first machine
 tier 0 {'sites': 481, 'done': 160, 'let live': 2, 'left': 321}
 tier 1 {'sites': 534, 'done': 253, 'let live': 9, 'left': 281}
 tier 2 {'sites': 734, 'left': 298, 'let live': 24, 'done': 436}
-tier 3 {'sites': 507, 'done': 267, 'let live': 2, 'left': 240}
-tier 4 {'sites': 221, 'done': 21, 'let live': 0, 'left': 200}
+tier 3 {'sites': 507, 'done': 319, 'let live': 2, 'left': 188}
+tier 4 {'sites': 221, 'done': 156, 'let live': 1, 'left': 65}
 tier 5 {'sites': 34, 'done': 3, 'let live': 0, 'left': 31}
-this machine's part: 1140 of 2511 done | let live 37 | killed by another script 6 | candidates 0
-night run: sites 967 CPU s 24917 per site 26 | cores in use, last 2 h: 3.9 | sites an hour at that: 550
-night rows {'survived': 238, 'killed': 938, 'error': 1, 'timeout': 1}
-workers 7 tracebacks 0 rows 5026 nulls 84 red 0
- 02:29:05 up  3:16,  3 users,  load average: 25.41, 25.06, 26.53
-Mem:           23464       12729         490          54       11000       10735
-02 02:24:40 worker 9 is one too many: stopped
-02 02:24:43 worker 10 is one too many: stopped
-02 02:24:43 worker 11 is one too many: stopped
-{"t": 1798856703, "cpu": 24917, "rows": 4986, "load": 24.732421875, "workers": 7}
+this machine's part: 1327 of 2511 done | let live 38 | killed by another script 10 | candidates 0
+night run: sites 1155 CPU s 44452 per site 38 | cores in use, last 2 h: 5.4 | sites an hour at that: 501
+night rows {'survived': 503, 'killed': 1129, 'error': 1, 'timeout': 1}
+workers 7 tracebacks 0 rows 5483 nulls 87 red 0
+ 03:30:14 up  4:17,  2 users,  load average: 30.26, 28.56, 26.69
+Mem:           23464        8178        7429          21        8606       15285
+02 03:23:04 worker 5 started 1837182
+02 03:23:04 worker 6 ended rc -15
+02 03:23:04 worker 6 started 1837207
+{"t": 1798860525, "cpu": 44452, "rows": 5483, "load": 28.34423828125, "workers": 7}
 --- second machine
 tier 0 {'sites': 196, 'left': 195, 'let live': 0, 'owed plain': 1}
 tier 1 {'sites': 187, 'left': 187, 'let live': 0}
@@ -119,31 +151,41 @@ tier 4 {'sites': 111, 'left': 111, 'let live': 0}
 this machine's part: 0 of 887 done | let live 0 | killed by another script 0 | candidates 0
 night rows {}
 workers 0 tracebacks 0 rows 3826 nulls 49 red 0
- 02:29:06 up 3 days, 23:34,  7 users,  load average: 13.13, 15.57, 18.03
-Mem:           36864        9247       27033        5791        6375       27616
+ 03:30:15 up 4 days, 35 min,  8 users,  load average: 13.83, 13.88, 15.98
+Mem:           36864        8811       27177        5876        6752       28052
 tmpfs            32G  3.7G   28G  12%shm
 --- burst2 machine
 tier 0 {'sites': 399, 'left': 398, 'let live': 0, 'owed plain': 1}
 tier 1 {'sites': 350, 'left': 350, 'let live': 0}
 tier 2 {'sites': 367, 'left': 366, 'let live': 0, 'owed plain': 1}
-tier 3 {'sites': 319, 'left': 319, 'let live': 0}
-tier 4 {'sites': 250, 'left': 250, 'let live': 0}
+tier 3 {'sites': 319, 'left': 233, 'let live': 0, 'done': 86}
+tier 4 {'sites': 250, 'done': 81, 'let live': 1, 'left': 169}
 tier 5 {'sites': 38, 'left': 38, 'let live': 0}
-this machine's part: 0 of 1723 done | let live 0 | killed by another script 0 | candidates 0
-night rows {'survived': 229, 'killed': 919, 'error': 1, 'timeout': 1}
-workers 0 tracebacks 0 rows 4998 nulls 0 red 0
- 02:29:07 up  3:18,  2 users,  load average: 22.69, 22.79, 21.52
-Mem:           31339       14653         689          37       16486       16685
+this machine's part: 167 of 1723 done | let live 1 | killed by another script 0 | candidates 0
+night run: sites 167 CPU s 85291 per site 511 | cores in use, last 2 h: 15.9 | sites an hour at that: 112
+night rows {'survived': 237, 'killed': 1085, 'error': 1, 'timeout': 1}
+workers 6 tracebacks 0 rows 5173 nulls 20 red 0
+ 03:30:16 up  4:19,  2 users,  load average: 43.05, 37.88, 38.92
+Mem:           31339       23033         461        2667       11327        8306
+02 03:22:58 worker 4 started 1427463
+02 03:22:58 worker 5 ended rc -15
+02 03:23:00 worker 5 started 1427512
+{"t": 1798860601, "cpu": 85291, "rows": 5173, "load": 42.037109375, "workers": 6}
 --- burst machine
 tier 0 {'sites': 558, 'left': 558, 'let live': 0}
 tier 1 {'sites': 490, 'left': 489, 'let live': 0, 'owed plain': 1}
 tier 2 {'sites': 513, 'left': 512, 'let live': 0, 'owed plain': 1}
-tier 3 {'sites': 445, 'left': 445, 'let live': 0}
+tier 3 {'sites': 445, 'left': 436, 'let live': 0, 'done': 9}
 tier 4 {'sites': 349, 'left': 348, 'let live': 0, 'owed plain': 1}
 tier 5 {'sites': 53, 'left': 53, 'let live': 0}
-this machine's part: 0 of 2408 done | let live 0 | killed by another script 0 | candidates 0
-night rows {'survived': 229, 'killed': 919, 'error': 1, 'timeout': 1}
-workers 0 tracebacks 0 rows 4998 nulls 0 red 0
- 02:29:09 up 14:14,  2 users,  load average: 29.71, 25.19, 23.03
-Mem:           62792       25130        3299       11943       47007       37661
+this machine's part: 9 of 2408 done | let live 0 | killed by another script 0 | candidates 0
+night run: sites 9 CPU s 64588 per site 7176 | cores in use, last 2 h: 13.5 | sites an hour at that: 7
+night rows {'survived': 229, 'killed': 928, 'void': 18, 'error': 1, 'timeout': 1}
+workers 8 tracebacks 0 rows 5051 nulls 4 red 0
+ 03:30:17 up 15:15,  2 users,  load average: 89.41, 83.72, 74.53
+Mem:           62792       32764        1706        2216       31795       30027
+02 03:23:49 worker 6 started 1607648
+02 03:23:49 worker 7 ended rc -15
+02 03:23:51 worker 7 started 1608198
+{"t": 1798860392, "cpu": 64588, "rows": 5051, "load": 78.4013671875, "workers": 8}
 ```
