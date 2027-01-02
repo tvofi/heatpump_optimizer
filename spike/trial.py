@@ -130,6 +130,32 @@ def t_closerace():
     print(f"close against say: {n} jobs, words written {sum(v + 1 for v in seat.values())}, lost {lost}, closes refused and read again {sum(v[1] for v in lead.values())}, left in the queue {len(jobs.files(jobs.refs(jobs.Q)[jobs.Q]))}, job branches left {len(jobs.refs('refs/heads/job/*'))}")
 
 
+def t_holder():
+    d = world(); me = lambda s: os.environ.update(CLAUDE_CODE_REMOTE_SESSION_ID=s)
+    ok = dict(Kind="fix", Subject="r13-x", Model="opus")
+    me("one"); jobs.add("x", brief(d, "x", **ok)); jobs.take("opus"); jobs.tell("x", "STOP"); me("two")
+    res = folder(d, "x", RESULT="Done: " + "a" * 40 + "\n")
+    print("another seat's done:", refused(jobs.say, "x", "done", res, True), end=" | "); me("one")
+    print("the holder's done with a message unread:", refused(jobs.say, "x", "done", res, True))
+
+    def cut(m):
+        raise KeyboardInterrupt
+    try:
+        jobs.say("x", "a sign of life", out=cut)
+    except KeyboardInterrupt:
+        pass
+    print("a say cut off after its push; the next two show:", jobs.say("x", "again"), jobs.say("x", "again"), end=" | ")
+    print("done then:", refused(jobs.say, "x", "done", res, True))
+    bad = ({"Rank": "CP"}, {"Silent": "1h"}, {"Kind": "fixx"}, {"Model": "opsu"}, {"Kind": "fix-review", "Head": "abc"}, {"Kind": "design-review", "Head": "a" * 40})
+    print("a wrong header refused at add:", sum(refused(jobs.add, "bad", brief(d, "bad", **{**ok, **h})) is not None for h in bad), "of 6", end=" | ")
+    q = jobs.refs(jobs.Q)[jobs.Q]; names = jobs.files(q)
+    for n, r in (("bad", "CP"), ("good", "60")):
+        names[n + ".md"] = jobs.blob(f"Kind: fix\nModel: opus\nRank: {r}\nSilent: {r}\n\nx\n")
+    jobs.push((jobs.Q, q, jobs.commit(jobs.tree(names), "by hand", q)))
+    print("one broken brief in the queue:", jobs.board(), "take gives", jobs.take("opus")[0])
+    print("the record holds its brief:", "BRIEF.md" in jobs.files(jobs.refs(jobs.JOB + "x")[jobs.JOB + "x"]))
+
+
 def t_design():
     d = world(3)
     main = jobs.commit(jobs.tree({"x": jobs.blob("x")}), "main")
@@ -158,7 +184,7 @@ def t_design():
     print("the same id again:", refused(jobs.add, "review-r13-a", d + "/r13-a.brief"))
     print("a closed seat speaks:", refused(jobs.say, "review-r13-a", "hello"))
     # a verdict on another head than asked
-    jobs.add("review-7", brief(d, "seven", Kind="review", Subject="7", Head=main, Model="opus"))
+    jobs.add("review-7", brief(d, "seven", Kind="fix-review", Subject="7", Head=main, Model="opus"))
     jid, _ = jobs.take("opus")
     print("a verdict on another head:", refused(jobs.say, jid, "done", folder(d, "r7", RESULT=f"Fix review: merge {moved}\n"), True))
     # silent, then a message and its read
@@ -177,7 +203,7 @@ def t_deliver():
     d = world(1); main = jobs.commit(jobs.tree({}), "base")
     tip = lambda j: jobs.refs(jobs.JOB + j)[jobs.JOB + j]
     jobs.add("a-later", brief(d, "a", Kind="fix", Model="opus"))
-    jobs.add("b-first", brief(d, "b", Kind="review", Subject="7", Head=main, Model="opus", Rank="1"))
+    jobs.add("b-first", brief(d, "b", Kind="fix-review", Subject="7", Head=main, Model="opus", Rank="1"))
     jid, _ = jobs.take("opus"); print("taken first:", jid)
     jobs.say(jid, "done", folder(d, "v", RESULT=f"Fix review: blocked {main} test-gap: none\n"), True)
     print("close before confirm:", refused(jobs.close, jid, tip(jid), "x"), "| still owed:", any(jid in x for x in jobs.board()))
@@ -204,7 +230,7 @@ def t_deliver():
     assert jobs.push(("refs/heads/design/r13-z", g, jobs.commit(jobs.tree({"design.md": jobs.blob("two")}), "d2", g)))
     print("close on a moved design:", refused(jobs.close, jid, tip(jid), "x"))
     print("the same, called void:", refused(jobs.close, jid, tip(jid), "void: the design moved") or "closed", "| verdict branches:", list(jobs.refs("refs/heads/design-verdict/*")), "| board:", jobs.board())
-    jobs.add("review-topic", brief(d, "t", Kind="review", Subject="some-topic", Head=main, Model="opus"))
+    jobs.add("review-topic", brief(d, "t", Kind="fix-review", Subject="some-topic", Head=main, Model="opus"))
     jid, _ = jobs.take("opus"); work = jobs.commit(jobs.tree({"half.py": jobs.blob("half done")}), "unfinished work")
     jobs.say(jid, "half way", None, False, work); jobs.say(jid, "done", folder(d, "t", RESULT=f"Fix review: merge {main}\n"), True)
     print("asked before its pull request:", refused(jobs.close, jid, tip(jid), "posted: 4712", "8"), end=" | ")
@@ -228,7 +254,7 @@ def t_deliver():
     except jobs.Unread as e:
         print("an origin that takes no push:", e)
     jobs.git = real
-    os.environ["CLAUDE_CODE_SESSION_ID"] = "writer"; jobs.add("own", brief(d, "n", Kind="review", Subject="9", Head=main, Model="opus", Not=jobs.seat()))
+    os.environ["CLAUDE_CODE_SESSION_ID"] = "writer"; jobs.add("own", brief(d, "n", Kind="fix-review", Subject="9", Head=main, Model="opus", Not=jobs.seat()))
     first = jobs.take("opus")[1]; os.environ["CLAUDE_CODE_SESSION_ID"] = "another"
     print("the seat that wrote the head asks for work:", first, "| another seat:", jobs.take("opus")[0])
     print("the log:", jobs.git("log", "-1", "--grep=void", "--format=%s", jobs.refs(jobs.Q)[jobs.Q]))

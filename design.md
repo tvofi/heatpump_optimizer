@@ -1,13 +1,13 @@
 # design/r13-one-record: one record for each job (R13-ONE-RECORD)
 
-Base: `main` at 33fe6194ce, `plan/r13` at c789cdac7b, ADR-R13-017. Owning seam: governance records, in one new module `jobs.py` in `tools/audit/seat/`, called by `bus.sh`, `cloud_dispatch.py`, `orchestrator_tick.py` and `roster_lib.py`. Prototype at 7cbe400ef85e: `spike/jobs.py`, 297 lines, tried on a scratch origin (`spike/trials.txt`).
+Base: `main` at 33fe6194ce, `plan/r13` at c789cdac7b, ADR-R13-017. Owning seam: governance records, in one new module `jobs.py` in `tools/audit/seat/`, called by `bus.sh`, `cloud_dispatch.py`, `orchestrator_tick.py` and `roster_lib.py`. Prototype at 3f4262b2cf21: `spike/jobs.py`, 330 lines, tried on a scratch origin (`spike/trials.txt`).
 
 ## In short
 
 - **A job is one entry in one queue, and one record.** The branch `jobs` is the queue; only the lead writes it. The branch `job/<id>` is the record; only the seat that holds the job writes it. Its first commit is the claim, each later one a sign of life, its `RESULT.md` the result or the verdict.
 - **One way out.** `jobs.py close` is one push that happens whole or not at all: the job leaves the queue, its record goes to the archive, a design review's verdict lands on `design-verdict/<group>`. It refuses a fix verdict that is not signed and posted. So no verdict is left behind unseen, as two approved designs were for three hours.
 - **What was asked moves to origin.** Today that is the file `dispatched` on one machine, and a reviewer on another machine is refused when it hands in its verdict (run on the base, `spike/trials.txt`). The relay, `review/<pr>` and `probe/rev-*` exist to carry it past that.
-- **About 1,950 lines of `main` go and about 720 come.** 453 more go in five files that live only on dispatch branches. Counted by line ranges, not yet cut.
+- **About 1,950 lines of `main` go and about 770 come.** 453 more go in five files that live only on dispatch branches. Counted by line ranges, not yet cut.
 - **No database, though the count is just over the limit** (21 %, under Refused): this shape refuses the same cases without one. **Three pull requests,** not one of size M.
 
 | measured on 1 and 2 January | |
@@ -34,14 +34,14 @@ sequenceDiagram
   Lead->>Queue: close, one push for queue, archive and design verdict
 ```
 
-1. **The queue.** `<id>.md` holds a header (Kind, Model, Subject, Head, Rank, Silent), a blank line and the brief; `<id>.say` the lead's numbered messages. A lead write that meets another is made again on the new tip: two at once kept 60 of 60 messages, in order.
-2. **The claim.** `take <model>` creates `job/<id>` for the open job with the lowest Rank, so the critical path goes first. Origin refuses a branch that exists: one seat wins. A push whose answer is lost is read back, so a seat does not lose a job it holds. The commit carries `Seat:` as R13-GATE-writer-reviewer's `seat_name.sh` (4a46bc9b7c29) gives it. Claim and id take the place of the nonce, which stands in a public prompt today. `take` passes over a job whose `Not:` names this seat; for a review `add` puts there who wrote the commits under review, as `seats.py` of that group finds them.
-3. **Sign of life and messages are one call.** `say` pushes the result files and prints what this seat has not read. A commit of unfinished work can hang on it, as now. `wait <file>` does the same every few minutes until the file is there.
+1. **The queue.** `<id>.md` holds a header (Kind, Model, Subject, Head, Rank, Silent), a blank line and the brief; `<id>.say` the lead's numbered messages. A lead write that meets another is made again on the new tip: two at once kept 60 of 60 messages, in order. `add` refuses a wrong header; a broken brief is a line on the board, and the others still go out.
+2. **The claim.** `take <model>` creates `job/<id>` for the open job with the lowest Rank, so the critical path goes first. Origin refuses a branch that exists: one seat wins. A push whose answer is lost is read back, so a seat does not lose a job it holds. The commit carries `Seat:` as R13-GATE-writer-reviewer's `seat_name.sh` (4a46bc9b7c29) gives it. Claim and id take the place of the nonce, which stands in a public prompt today. `take` passes over a job whose `Not:` names this seat; for a review `add` puts there who wrote the commits under review, as `seats.py` of that group finds them. The claim's commit holds the brief, so the archive keeps the question with the answer. `say` and `done` refuse a seat that the claim does not name.
+3. **Sign of life and messages are one call.** `say` pushes the result files and prints what this seat has not read. A commit of unfinished work can hang on it, as now. `wait <file>` does it once within 270 s and answers WAITING, so it means a living seat. A message counts as read by the call after the one that printed it, and `done` is refused while one is unread.
 4. **The result.** Only `done` marks its commit as a result, and `board` and `close` count no other: a half-written verdict saved by `say` is still the seat's. `done` checks the first line while the seat is there to mend it: the patterns of `bus.sh`, letter for letter, and the head that was asked. They stand once, in `jobs.py`; `ledger.py`, `cloud_dispatch.py` and `beat_jobs.py` read design verdicts by them. For a fix review `done` also runs the other checks of `push_verdict`, such as carries and survivors. A job that cannot be done ends with `Stopped: <why>`.
 5. **A fix verdict.** `bus.sh confirm <id>` reads the record, runs the same checks again, signs onto `verdict/<pr>`, posts and closes. Whether it is posted is read from the pull request, by the comment's `bus: verdict/<pr> at <commit>` line, and `close` asks for that comment's id. So `confirm` may be cut off anywhere and run again, also with an empty state folder, and posts once. A review asked at the handoff has the topic as Subject: `confirm` finds the open pull request of `fix/<topic>` or `fix/<topic>-pr` and asks `review_carry.py`, as the relay does; until there is one the board says so, and `rekey` goes. The comment keeps its first line, its `Seat:` and its `bus:` line, and gains `Asked: <utc>` from the queue, so `stale_merge` in `merge_train.py` compares two comments. Only a verdict that says `pending-ci:` waits for green, as now; its six red hours count from the red check's own end, so nobody has to remember them.
 6. **The board** is worked out from origin at each read: OPEN, RETURNED, SILENT (30 min) and STRAY, a claim that crossed a close: that seat's next sign of life tells it to stop. A line's key is the job and its commit. An origin that does not answer is exit 2, never an empty board. It replaces the script outside the tree that gave every line without a number the same key. The pass that calls the relay today then calls `confirm` for each returned fix review and `close` for each returned design review, so no verdict waits for somebody to notice it. With 100 live jobs the board took 4.1 and 4.6 s.
-7. **The archive** is `refs/jobs/done/<id>`: the same commits under a name no clone fetches unasked. The queue's log is its index. `close <id> <tip> "void: <why>"` is for a verdict that must not count, such as one on a design that has moved. A second try after a silent seat is a new job whose brief names the old record.
-8. **A group's `in-progress`** is worked out when the roster is read, beside `derive_done` in `roster_lib.py`. It runs from the claim of its fix job until `derive_done` says done: the job is live, or lies in the archive with `Done:`. A job that ended `Stopped:` or silent gives the group back.
+7. **The archive** is `refs/jobs/done/<id>`: the same commits under a name no clone fetches unasked. The queue's log is its index. `close <id> <tip> "void: <why>"` is for a verdict that must not count, such as one on a design that has moved. A second try after a silent seat is a new job with `After: <id>`, so its seat is given the old tip.
+8. **A group's stage** is worked out when the roster is read, beside `derive_done` in `roster_lib.py`, from the Kind of its newest job, live or archived: `design`, `design-review`, `in-progress`, and `handoff` once a fix is closed with `Done:`. A job that ended `Stopped:` or silent gives the group back. A clone without the jobs keeps the word in the file and says so; a failed read is never `not-started`.
 
 | fact | written in, today | owner then |
 |---|---|---|
@@ -51,6 +51,7 @@ sequenceDiagram
 | sign of life | `handoff-wip/*-comms` | commits of `job/<id>` |
 | result | `probe/pre-t-*`, `probe/rev-*`, `probe/revt-*`, `review/<pr>` | `RESULT.md` in `job/<id>` |
 | a verdict that counts | `verdict/<pr>` and the comment; `design-verdict/<group>` | the same; only `confirm` and `close` write them |
+| a stop | `BLOCKED.md` on `handoff-wip/*` | `Stopped:` in `RESULT.md` |
 | what is owed | the ledger, and four lists of lines dealt with | `board`, stored nowhere |
 | finished work | nowhere | `refs/jobs/done/<id>` |
 
@@ -92,6 +93,9 @@ sequenceDiagram
 | `done` is refused for another head than asked, for `approve <sha> with notes` and for `revise <sha>` without a class | the Head comparison; the patterns |
 | a verdict in `RESULT.md` saved by `say` leaves the job held | the mark of `done` |
 | the seat that wrote the head gets `NO-JOB`, another seat gets the review | `Not:` |
+| a seat the claim does not name is refused, and the message is still unread for the holder | the `Seat:` comparison |
+| `say` cut off after its push: the next one shows the message again; `done` is refused while one is unread | the order of print and mark |
+| `add` refuses each wrong header; a broken brief put in by hand stops neither `take` nor `board` | each check |
 | origin gone, or taking no push: exit 2; a push whose answer is lost counts as made | 2 to 0; the read-back in `push` |
 | null control: closing a job that is no review moves no verdict branch | the test for `Design review:` |
 | `bus.sh --self-test`: `confirm <id>` cut off between signing and posting, or after the post, its state folder emptied, run again: one comment, then closed | the read of the comment |
@@ -100,19 +104,23 @@ sequenceDiagram
 | `merge_train.py --self-test`: a later block at the same head stands, by `Asked:` alone | the comparison of the times |
 | `ledger.py --self-test`: a design whose review stands in the queue is not called owed | the lookup |
 | `prune_refs.py --self-test`: `jobs` and every `job/*` in it are kept; today both are tagged and deleted once 6 h old | the guard |
-| `roster_lib.py --self-test`: a live fix job and an archived `Done:` read `in-progress`, an archived `Stopped:` reads `not-started` | the lookup |
+| `roster_lib.py --self-test`: a fix closed with `Done:` and its pull request open reads `handoff`, `Stopped:` reads `not-started`, no jobs in the clone keeps the word in the file | the lookup |
 
 ## Order
 
-1. **The record, and design reviews through it.** (a) `jobs.py`, self-test, page, its `INERT` line in `tests/closure.py`, its step in `governance.yml`, the guard in `prune_refs.py`; (b) design reviews by `add` and `close`, `push_design_verdict` goes, and `design_reviews_owed` in `ledger.py` asks the queue (Kind, Subject, Head) where it asks `dispatch/design-reviewer-*` now. Waits for nobody. Three neighbours edit `closure.py` and `governance.yml` too: one line each, a merge and not an edge. Its line in `orchestrator.md` follows R13-POLICY-standin.
+1. **The record, and design reviews through it.** (a) `jobs.py`, self-test, page, its `INERT` line in `tests/closure.py`, its step in `governance.yml`, the guard in `prune_refs.py`; (b) design reviews by `add` and `close`, `push_design_verdict` goes, and `design_reviews_owed` in `ledger.py` asks the queue (Kind, Subject, Head) where it asks `dispatch/design-reviewer-*` now. 1a waits for nobody; the line in `tick_loop.sh`, the pass, follows R13-LOOPS-end. Three neighbours edit `closure.py` and `governance.yml` too: one line each, a merge and not an edge. Its line in `orchestrator.md` follows R13-POLICY-standin.
 2. **Fix verdicts.** (a) `confirm <id>` and `Asked:`; (b) the relay's verdict path, `review/<pr>` and the registry go with their readers. After R13-GATE-writer-reviewer, R13-DOCS-CHANGE-FIRST, R13-CHECKS-SAY-RED and the trial baseline, which edit the same files, and after R13-RECORDS-ONE-READER.
-3. **Prompts, claims, roster.** (a) `publish_seat` in `cloud_dispatch.py` adds to the queue, and every seat starts with the same short text, `take <model>`; `designer-owed` in `beat_jobs.py` asks the queue; (b) `in-progress` is derived; (c) the no-return arm and the five files go; (d) Antigravity's queue joins. After R13-POLICY-standin and R12-OWNER-BUG-CAUSE.
+3. **Prompts, claims, roster.** (a) `publish_seat` in `cloud_dispatch.py` adds to the queue, and every seat starts with the same short text, `take <model>`; `designer-owed` in `beat_jobs.py` asks the queue; (b) `in-progress` is derived; (c) the no-return arm and the five files go; (d) Antigravity's queue joins. After R13-POLICY-standin, R12-OWNER-BUG-CAUSE and R13-ROSTER-derived-done.
 
 No code for the change-over: jobs already asked finish with the tools at the commit before, in a checkout the lead keeps until they are in. An old and a new verdict at one head read "undecidable", as a missing time does today, and one new review settles it.
 
-## The live reviewer's objections (read at 633491665801)
+## The live reviewer's 23 objections (its file at a6f938d3c344)
 
-1. `say` could pass for `done`: taken, shape 4, tried. 2. Signed is not posted: taken, shape 5; the refusal in `close` is tried, `confirm` is not built. 3. A seat could review its own fix: taken, shape 2, tried. "One seat, one job" is refused: starts are scarce, and a seat with a short job takes the next. 4. The grammar was wider than its readers: taken, shape 4, tried. 5. The readers of `dispatch/*`: taken, parts 1b and 3a. 6. The number of the pull request: taken, shape 5. Of the points still being checked: a group between its fix and its merge, and a second try, shape 8 and 7; the red hours and the hold on CI, shape 5; a question to the lead, below.
+All are taken, 7 with one part refused. 1 to 8 and 18 block a part.
+
+- **Tried in the prototype:** 1, a draft is no result. 2, no close before the post. 3, only the seat in the claim writes. 4, a message cut off is shown again. 5, the grammar of `bus.sh`. 9, no review of one's own fix. 13, the brief lies in the record. 18, a wrong header stops nobody.
+- **In the shape above, not built:** 2, `confirm`. 7, the group's stage; refused is that only a group no job ever named reads `not-started`, since a stopped build is owed again. 8, only `pending-ci:` waits. 11, the number. 19, the end of `wait`.
+- **For the builder, not built.** 6: 1b also changes the design reviewer's prompt in `cloud_dispatch.py`, and 3a moves `replan.py` too. 10: `review_freeze` in `cloud_relay.sh` reads the queue, in 2b. 12: `bus.sh dispatch` and the handoff keep today's refusals and end in `add`; by hand `add` refuses a fix review. 14: the verdict carries `job: <id>` in the nonce's place, for `proof_watch.py`, `review_strength.py` and `agy_cloud_dispatch.py`. 15: the two readers of a stop move in part 3. 16: a closed or merged pull request closes its review as `void: <state>`. 17: an OPEN line says model and age. 20: a job for a seat that pushes through the courier is in a pool of its own, and its start text names the id, so nobody races it. 21: under Order. 22: two days after part 1 the time from return to close is read for every design review since; over 30 min means the pass does not run. 23: the rules in the claim page of the dispatch branches move to the page of `jobs.py`, `add` refuses a brief without `Decision:`, `take` prints the comms of that moment, and `Model` is called `Pool`.
 
 ## Needs
 
@@ -124,7 +132,7 @@ No code for the change-over: jobs already asked finish with the tools at the com
 
 ## Open
 
-- `confirm <id>`, the lookup of the pull request and the derived `in-progress` are designed, not built or measured. The 250 jobs ran on the prototype of 769347bf799c, before the objections. On the final one 60 real jobs ran, none of them a review: again no commit lost and no result changed.
+- `confirm <id>`, the lookup of the pull request the derived stage and the builder's list above are designed, not built or measured. The 250 jobs ran on the prototype of 769347bf799c, before the objections. On a later one 60 real jobs ran, none of them a review: again no commit lost and no result changed. The changes for 3, 4, 13 and 18 came after both and after the race, and are tried on the scratch origin alone.
 - A seat's question to the lead has no line on the board yet. Part 1 adds `ASKED`, for a sign of life that starts with `ASK`, until the lead's next message.
 - Pushing `job/*` and `refs/jobs/*` to the real origin is not tried. Origin takes the parts today: create-only claims, 1,709 refs under `refs/prepr-receipts/`, atomic pushes by `prune_refs.py`. No workflow runs on a push to such a name.
 - A record written without a pause is hard to close: 25 such jobs took 11 more tries in one run and 113 in another. Real seats write every 166 s in the middle.

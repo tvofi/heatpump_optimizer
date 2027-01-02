@@ -27,6 +27,9 @@ ID = re.compile(r"[a-z0-9][a-z0-9.-]*")
 RESULT = re.compile(r"(Fix review: merge|Design review: approve|Done:) ([0-9a-f]{40})|(Fix review: blocked) ([0-9a-f]{40}) [a-z-]+: .+|"
                     r"(Design review: revise) ([0-9a-f]{40}) [a-z-]+|Stopped: .+")       # the reviews letter for letter as bus.sh has them
 
+KINDS = "fix tool design finder triage fix-review design-review".split()
+MODELS = "opus fable sonnet haiku agy".split()
+
 
 class Unread(Exception):
     """Origin did not answer: the answer is unknown."""
@@ -115,16 +118,28 @@ def header(text, key, default=""):
     return m[1].strip() if m else default
 
 
+def flaws(text):
+    """The header lines of a brief that are wrong: one of them must not stop everybody who reads the queue."""
+    review = header(text, "Kind").endswith("review")
+    return " ".join([k for k in ("Rank", "Silent") if not re.fullmatch(r"\d*", header(text, k))] + ["Kind"] * (header(text, "Kind") not in KINDS)
+                    + ["Model"] * (header(text, "Model") not in MODELS) + ["Head"] * (review and not re.fullmatch("[0-9a-f]{40}", header(text, "Head"))))
+
+
 def add(jid, path):
     brief = open(path, encoding="utf-8").read()
+    if flaws(brief):
+        raise Refused(f"{jid}: wrong in its header: {flaws(brief)}")
     if not ID.fullmatch(jid):
         raise Refused(f"{jid}: small letters, digits, . and -")
 
     def edit(names, at):
         if jid + ".md" in names or JOB + jid in at or DONE + jid in at:
             raise Refused(f"{jid} has been used: one job, one record")
+        if header(brief, "Kind")=="design-review" and at.get(design)!=header(brief, "Head"):
+            raise Refused(f"{design} is not at the Head of {jid}")
         return {**names, jid + ".md": blob(brief)}, f"add {jid}", []
-    lead(edit, JOB + jid, DONE + jid)
+    design = "refs/heads/design/" + header(brief, "Subject")
+    lead(edit, JOB + jid, DONE + jid, design)
 
 
 def tell(jid, text):
@@ -208,6 +223,8 @@ def board(now=None):
             continue
         jid = n[:-3]
         tip = recs.pop(jid, None)
+        if flaws(read(names[n])):
+            out.append(f"BROKEN {jid} - its header: {flaws(read(names[n]))}")
         if not tip:
             out.append(f"OPEN {jid} -")
             continue
@@ -215,7 +232,7 @@ def board(now=None):
         age = int(now - int(git("log", "-1", "--format=%ct", tip))) // 60
         if first:
             out.append(f"RETURNED {jid} {tip[:12]} {first}")
-        elif age > int(header(read(names[n]), "Silent", "30")):
+        elif age > int(re.sub(r"\D.*", "", header(read(names[n]), "Silent")) or 30):
             out.append(f"SILENT {jid} {tip[:12]} {age} min")
     return out + [f"STRAY {j} {s[:12]} its job is closed" for j, s in sorted(recs.items())]
 
@@ -237,34 +254,50 @@ def take(model):
     """The first open job of this model that nobody holds, by its rank: creating its branch is the claim."""
     at = refs(Q, JOB + "*")
     briefs = {n[:-3]: read(b) for n, b in files(at.get(Q)).items() if n.endswith(".md") and JOB + n[:-3] not in at}
-    for jid in sorted((j for j, b in briefs.items() if header(b, "Model")==model and seat() not in header(b, "Not").split()), key=lambda j: (int(header(briefs[j], "Rank", "50")), j)):
-        c = commit(tree({}), f"take {jid}\n\nSeat: {seat()}\nFrom: {at[Q]} {os.getpid()} {time.time_ns()}")
+    for jid in sorted((j for j, b in briefs.items() if not flaws(b) and header(b, "Model")==model and seat() not in header(b, "Not").split()), key=lambda j: (int(header(briefs[j], "Rank", "50")), j)):
+        c = commit(tree({"BRIEF.md": blob(briefs[jid])}), f"take {jid}\n\nSeat: {seat()}\nFrom: {at[Q]} {os.getpid()} {time.time_ns()}")
         if push((JOB + jid, None, c)):
             return jid, briefs[jid]
     return None, "NO-JOB"
 
 
-def say(jid, text, folder=None, result=False, work=None):
+def holder(tip):
+    """The seat named in the claim, the record's first commit."""
+    return (re.findall(r"^Seat: (\S+)$", git("log", "--first-parent", "--format=%B", tip), re.M) or ["unknown"])[-1]
+
+
+def say(jid, text, folder=None, result=False, work=None, out=lambda m: None):
     """One sign of life: writes what the folder holds, and gives back the messages this seat has not read. `work` is a commit of the
-    seat's unfinished work: as a second parent it lives as long as the record does."""
+    seat's unfinished work: as a second parent it lives as long as the record does. A message counts as read by the call after the one that
+    handed it to `out`: a call cut off shows it twice, never not at all."""
     ref = JOB + jid
     at = refs(Q, ref, "refs/heads/design/*")
     names = files(at.get(Q))
     if ref not in at or jid + ".md" not in names:
         raise Refused(f"{jid} is closed: stop")
+    if "unknown" not in (holder(at[ref]), seat()) and holder(at[ref])!=seat():
+        raise Refused(f"{jid} is held by another seat")
     old = files(at[ref])
     new = {}
     for root, _, fs in os.walk(folder or ""):
         for f in fs:
             p = os.path.join(root, f)
             new[os.path.relpath(p, folder)] = blob(open(p, encoding="utf-8").read())
-    if result:
-        verdict(first_line(new), read(names[jid + ".md"]), at)
     read_to = int((re.findall(r"^Read: (\d+)$", git("log", "-1", "--first-parent", "--format=%B", at[ref]), re.M) or ["0"])[0])
     said = read(names[jid + ".say"]).splitlines() if jid + ".say" in names else []
-    c = commit(tree({**old, **new}), f"{text}\n\nRead: {len(said)}" + "\nResult: done" * result, at[ref], work)
+    seen = os.path.join(git("rev-parse", "--absolute-git-dir"), f"jobs-seen-{jid}")
+    read_to = max(read_to, int(open(seen).read())) if os.path.exists(seen) else read_to
+    if result:
+        if said[read_to:]:
+            raise Refused("a message is unread: say first, then done")
+        verdict(first_line(new), read(names[jid + ".md"]), at)
+    c = commit(tree({**old, **new, **{n: b for n, b in old.items() if n=="BRIEF.md"}}), f"{text}\n\nRead: {read_to}" + "\nResult: done" * result, at[ref], work)
     if not push((ref, at[ref], c)):
         raise Refused(f"{jid}'s record moved under this seat: another writer, or it was closed")
+    for m in said[read_to:]:
+        out(m)
+    with open(seen, "w") as f:
+        f.write(str(len(said)))
     return said[read_to:]
 
 
@@ -274,22 +307,22 @@ def main(a):
             jid, brief = take(a[1])
             print(f"CLAIMED {jid}\n\n{brief}" if jid else brief)
         elif a[0] in ("say", "done"):
-            for m in say(a[1], a[2] if a[0]=="say" else "done", a[3] if a[0]=="say" and len(a) > 3 else a[2] if a[0]=="done" else None, a[0]=="done", a[4] if a[0]=="say" and len(a) > 4 else None):
-                print("MESSAGE", m)
+            say(a[1], a[2] if a[0]=="say" else "done", a[3] if a[0]=="say" and len(a) > 3 else a[2] if a[0]=="done" else None, a[0]=="done", a[4] if a[0]=="say" and len(a) > 4 else None, lambda m: print("MESSAGE", m, flush=True))
         elif a[0]=="board":
             lines = board()
             print("\n".join(lines) or "nothing owed")
             return 1 if lines else 0
         elif a[0]=="show":
-            print(read(files(show(a[1]))["RESULT.md"]))
+            rec = files(show(a[1]))
+            print("\n".join(read(rec[n]) for n in ("BRIEF.md", "RESULT.md") if n in rec))
         else:
             {"add": add, "tell": tell, "close": close}[a[0]](*a[1:])
         return 0
     except Refused as e:
         print(f"REFUSED {e}")
         return 1
-    except Unread as e:
-        print(f"UNREAD {e}")
+    except Exception as e:      # whatever it is, it is not "nothing owed"
+        print(f"UNREAD {type(e).__name__}: {e}")
         return 2
 
 
