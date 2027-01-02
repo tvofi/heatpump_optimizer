@@ -1,5 +1,5 @@
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index f38cb89bda..8d9337b7fb 100644
+index f38cb89bda..c66dccda82 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
 @@ -23,6 +23,7 @@ import pickle
@@ -74,10 +74,23 @@ index f38cb89bda..8d9337b7fb 100644
          if _ctx_of(self)._config.wear_autotune_enabled:
              cost = max(cost, self._wear_price())
          return cost
-@@ -7982,6 +7986,47 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7977,11 +7981,57 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+                 raise whatif.Refused("no_prices")
+             config, params, state = self._solve_hubs(len(horizon.prices))
+             # One set of readings for slot stamps, live inputs, and the shadow solve (#463, #4479).
++            snap = _capture_whatif(self, horizon, params)
+             return whatif.Ask(
+-                config, params, state, horizon, plan_step_start(now), _capture_whatif(self, horizon, params), result, solve_gate.Turn(), result)
++                config, params, state, horizon, plan_step_start(now), snap, result, solve_gate.Turn(), result, functools.partial(self._as_saved, snap, len(horizon.prices)))
  
          return await self._price_ask(overrides, _as_it_stands, limited, steady)
  
++    def _as_saved(self, snap: solve_record.SolveReadings, n_steps: int, tried: Mapping[str, Any]) -> tuple[OptimizationConfig, ThermalParameters, solve_record.SolveReadings]:
++        """The hubs and readings a solve has with ``tried`` saved."""
++        config, params, _ = self._solve_hubs(n_steps, tried=tried)
++        own = whatif.scratch_copies(_ctx_of(self)._opt_config, _ctx_of(self)._thermal_params, tried)[0]
++        return config, params, replace(snap, away_floor_drop_c=away_mode.floor_drop_c(own, self._away_state))
++
 +    async def async_try(self, tried: Mapping[str, Any], *, whole: bool = False) -> dict[str, Any]:
 +        """Today's plan as it would be with ``tried`` saved, beside the present settings solved the same way at the same moment."""
 +        held, gate = whatif.state_for(self), solve_gate.gate_for(self)
@@ -89,9 +102,7 @@ index f38cb89bda..8d9337b7fb 100644
 +                return {"error": "no_plan"}
 +
 +            def job(at: whatif.Moment, asked: Mapping[str, Any], seed: Any) -> tuple[HeatPumpOptimizer, SolveInputs]:
-+                config, params, _ = self._solve_hubs(len(at.horizon.prices), tried=asked)
-+                own = whatif.scratch_copies(_ctx_of(self)._opt_config, _ctx_of(self)._thermal_params, asked)[0]
-+                snap = replace(at.readings, away_floor_drop_c=away_mode.floor_drop_c(own, self._away_state))
++                config, params, snap = self._as_saved(at.readings, len(at.horizon.prices), asked)
 +                inputs = _solve_inputs(snap, at.horizon, config, params, at.state, at.start, {})
 +                return HeatPumpOptimizer(ThermalModel(params), config), replace(inputs, from_plan=seed)
 +
@@ -122,6 +133,40 @@ index f38cb89bda..8d9337b7fb 100644
      async def _simulate_against(
          self, overrides: dict[str, Any], *, base: solve_record.SolveRecord, steady: bool = False,
      ) -> dict[str, Any]:
+@@ -8017,7 +8067,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+                 return {**held.answer, "rate_limited": True}
+ 
+             def _scratch(asked: Mapping[str, Any], held_start: bool = False) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
+-                return self._whatif_solve(asked, ask.config, ask.params, ask.state, ask.horizon, ask.start, held_start, ask.readings)
++                config, params, snap = ask.saved(asked) if ask.saved else (ask.config, ask.params, ask.readings)
++                return self._whatif_solve(asked, config, params, ask.state, ask.horizon, ask.start, held_start, snap, saved=ask.saved is not None)
+ 
+             try:
+                 ask = await take()
+@@ -8076,12 +8127,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+     def _whatif_solve(
+         self, overrides: Mapping[str, Any], config: OptimizationConfig, params: ThermalParameters,
+         state: ThermalState, horizon: Any, solve_at: datetime, held_start: bool,
+-        snap: solve_record.SolveReadings,
++        snap: solve_record.SolveReadings, saved: bool = False,
+     ) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
+         """One what-if solve of ``overrides``, unsolved: scratch copies, inputs, and wood spend."""
+         if held_start:  # the steady pair, whose difference is a month's figure
+             snap = snap.lasting()
+-        scratch_config, scratch_params = whatif.scratch_copies(config, params, overrides, snap.widen_by)
++        scratch_config, scratch_params = (config, params) if saved else whatif.scratch_copies(config, params, overrides)
+         wood_err, wood_kw, wood_sek = simulate_wood_slots(dict(overrides), snap.config_raw, len(horizon.prices), snap.dt_hours, solve_at)
+         if wood_err:
+             raise whatif.Refused(wood_err)
+@@ -8133,7 +8184,7 @@ def _solve_readings(
+         draw=copy.deepcopy(coord._accuracy.draw), lift=rooms.lift_of(coord), margins=coord._confidence_margins(n),
+         mold_floors=coord._mold_floor_series(horizon.outdoor_temps, np.inf),
+         space_blocked=signals.space_blocked, dhw_blocked=signals.dhw_blocked,
+-        away_floor_drop_c=away_mode.floor_drop_c(opt_config, coord._away_state), widen_by=coord._floor_widening(),
++        away_floor_drop_c=away_mode.floor_drop_c(opt_config, coord._away_state),
+         configured_c=cfg.target_temperature, moved_from_c=moved_from_c, taken_at=dt_util.utcnow(),
+     )
+ 
 diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
 index 3ae6c86527..254df4422c 100644
 --- a/custom_components/heatpump_optimizer/optimizer.py
@@ -149,7 +194,7 @@ index 3ae6c86527..254df4422c 100644
          self,
          baseline_end: ThermalState,
 diff --git a/custom_components/heatpump_optimizer/solve_gate.py b/custom_components/heatpump_optimizer/solve_gate.py
-index b1beac2bf1..1154ea095c 100644
+index b1beac2bf1..edc2661b33 100644
 --- a/custom_components/heatpump_optimizer/solve_gate.py
 +++ b/custom_components/heatpump_optimizer/solve_gate.py
 @@ -192,6 +192,8 @@ class SolveGate:
@@ -161,7 +206,16 @@ index b1beac2bf1..1154ea095c 100644
      #: A user what-if is solving.
      user_running: bool = False
      #: The newest waiting user ask's ticket; a waiter holding an older one is superseded.
-@@ -415,7 +417,7 @@ async def what_if_time(gate: SolveGate, interval_min: float) -> AsyncIterator[Ca
+@@ -288,6 +290,8 @@ def begin_solve(gate: SolveGate, mode: str = "") -> bool:
+     """
+     if absorb_request(gate, False):
+         return False
++    if gate.trial is not None and not gate.trial.expired():
++        gate.trial.reschedule(0.0)  # its moment ends with the plan in hand
+     gate.solving = True
+     gate.solve_began = time.monotonic()
+     gate.entry_mode = mode
+@@ -415,7 +419,7 @@ async def what_if_time(gate: SolveGate, interval_min: float) -> AsyncIterator[Ca
              yield lambda: time.monotonic() - began if gate.background_taken else 0.0
          _note_ran(gate)
      except TimeoutError:
@@ -170,7 +224,7 @@ index b1beac2bf1..1154ea095c 100644
              _note_cut(gate)
          _LOGGER.debug("The background what-if gave way to the next cycle")
      finally:
-@@ -492,6 +494,23 @@ def admit_background(gate: SolveGate, name: str) -> Turn | None:
+@@ -492,6 +496,23 @@ def admit_background(gate: SolveGate, name: str) -> Turn | None:
      return turn
  
  
@@ -194,7 +248,7 @@ index b1beac2bf1..1154ea095c 100644
  @asynccontextmanager
  async def user_slot(gate: SolveGate, user: bool = True) -> AsyncIterator[bool]:
      """Wait for the user what-if in flight; yield whether this ask may solve.
-@@ -505,6 +524,7 @@ async def user_slot(gate: SolveGate, user: bool = True) -> AsyncIterator[bool]:
+@@ -505,6 +526,7 @@ async def user_slot(gate: SolveGate, user: bool = True) -> AsyncIterator[bool]:
          yield True
          return
      freed = gate.user_freed
@@ -202,8 +256,21 @@ index b1beac2bf1..1154ea095c 100644
      gate.user_waiting += 1
      ticket = gate.user_waiting
      while gate.user_running:
+diff --git a/custom_components/heatpump_optimizer/solve_record.py b/custom_components/heatpump_optimizer/solve_record.py
+index 6f1be9643f..5ae543c569 100644
+--- a/custom_components/heatpump_optimizer/solve_record.py
++++ b/custom_components/heatpump_optimizer/solve_record.py
+@@ -61,8 +61,6 @@ class SolveReadings:
+     space_blocked: bool
+     dhw_blocked: bool
+     away_floor_drop_c: float | None
+-    #: What economy and an open window each lower the comfort floor by, °C.
+-    widen_by: tuple[float, ...]
+     #: The configured comfort target, which no away setback lowers, °C.
+     configured_c: float
+     #: The target an ask moves from, °C: its solve's for a background ask, the configured one for the card.
 diff --git a/custom_components/heatpump_optimizer/whatif.py b/custom_components/heatpump_optimizer/whatif.py
-index c6ac3f6f88..c4eea0ffff 100644
+index c6ac3f6f88..2f6d37eddf 100644
 --- a/custom_components/heatpump_optimizer/whatif.py
 +++ b/custom_components/heatpump_optimizer/whatif.py
 @@ -89,6 +89,7 @@ OVERRIDE_CONFIG_CASTS: tuple[tuple[str, Any], ...] = (
@@ -214,7 +281,31 @@ index c6ac3f6f88..c4eea0ffff 100644
      ("zone_shift_c", float),  # a degree tile only: moves the targets a zone group stores
  )
  OVERRIDE_PARAM_FIELDS: tuple[tuple[str, str], ...] = (
-@@ -170,6 +171,37 @@ def scratch_copies(
+@@ -126,10 +127,12 @@ class Ask:
+     part: Any
+     #: Keys the kept live half of the steady pair: the plan for the card, the record it follows for a background ask.
+     anchor: Any
++    #: The hubs and readings with an ask saved; a background ask has its record's own and none of these.
++    saved: Any = None
+ 
+ 
+ def scratch_copies(
+-    config: Any, params: Any, overrides: Mapping[str, Any], widen_by: tuple[float, ...] = (),
++    config: Any, params: Any, overrides: Mapping[str, Any],
+ ) -> tuple[Any, Any]:
+     """Private copies of ``config`` and ``params`` with ``overrides`` applied.
+ 
+@@ -141,9 +144,6 @@ def scratch_copies(
+     for key, cast in OVERRIDE_CONFIG_CASTS:
+         if key in overrides:
+             setattr(scratch_config, key, cast(overrides[key]))
+-    if "min_temp" in overrides and widen_by:  # economy or an open window lowers an asked floor as it lowers the plan's
+-        scratch_config.unwidened_min_temp = scratch_config.min_temp
+-        scratch_config.min_temp = widened_floor(scratch_config.min_temp, widen_by)
+     scratch_params = copy.deepcopy(params)
+     # max_temp reaches the model's comfort ceiling: the valve's default
+     # target follows it, so a simulated ceiling change moves both.
+@@ -170,6 +170,37 @@ def scratch_copies(
      return scratch_config, scratch_params
  
  
@@ -252,7 +343,7 @@ index c6ac3f6f88..c4eea0ffff 100644
  @dataclass
  class WhatIfState:
      """One coordinator's what-if state: the user's slot and the kept live side."""
-@@ -180,6 +212,8 @@ class WhatIfState:
+@@ -180,6 +211,8 @@ class WhatIfState:
      answer: dict[str, Any] = field(default_factory=dict)
      #: The kept live steady solve: what it was solved against, and its result.
      live_steady: tuple[Any, bytes, Any] | None = None
@@ -261,7 +352,7 @@ index c6ac3f6f88..c4eea0ffff 100644
  
  
  _STATES: WeakKeyDictionary[Any, WhatIfState] = WeakKeyDictionary()
-@@ -327,3 +361,14 @@ async def steady_pair(
+@@ -327,3 +360,14 @@ async def steady_pair(
          return None
      held.live_steady = None if key is None else (anchor, key, live)
      return live, sim
@@ -276,3 +367,16 @@ index c6ac3f6f88..c4eea0ffff 100644
 +    return {"cost": round(plan.predicted_cost, 2), "settled": round(plan.predicted_cost + plan.deferred_energy_cost, 2),
 +            "coldest": coldest, "hot_water_low": dhw_low, "pump_hours": round(sum(p > 0.05 for p in power) * step_h, 2),
 +            "power_kw": [round(p, 2) for p in power], "coldest_room": [round(min(xs), 2) for xs in zip(*rooms)]}
+diff --git a/tests/seam_map.json b/tests/seam_map.json
+index a439ef4230..a8f5a727fe 100644
+--- a/tests/seam_map.json
++++ b/tests/seam_map.json
+@@ -212,6 +212,8 @@
+   "async_set_target_temperature": "core",
+   "async_shutdown": "core",
+   "async_simulate": "core",
++  "_as_saved": "core",
++  "async_try": "core",
+   "async_update_thermal_params": "core",
+   "configured_dhw_windows": "dhw",
+   "configured_quiet_windows": "dhw",

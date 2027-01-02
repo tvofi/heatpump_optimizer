@@ -14,3 +14,6 @@
 {"part": "saved", "house": "D 2z+water, cold", "state": "away", "ask": "lowest +1", "now": 50.706248529669395, "card": {"cost": 124.54, "delta": 73.84, "low": 19.5, "error": null}, "page": [50.71, 15.5], "saved": [50.71, 15.5]}
 {"part": "saved", "house": "D 2z+water, cold", "state": "away", "ask": "lowest -1", "now": 50.706248529669395, "card": {"cost": 84.89, "delta": 34.18, "low": 17.5, "error": null}, "page": [50.71, 15.5], "saved": [50.71, 15.5]}
 {"part": "saved", "house": "D 2z+water, cold", "state": "away", "ask": "night +1", "now": 50.706248529669395, "card": {"cost": 50.08, "delta": -0.63, "low": 15.51, "error": null}, "page": [50.71, 15.5], "saved": [50.71, 15.5]}
+{"part": "saved", "house": "D 2z+water, cold", "state": "away", "ask": "strict x3", "now": 50.706248529669395, "card": {"cost": 55.15, "delta": 4.44, "low": 15.5, "error": null}, "page": [55.15, 15.5], "saved": [55.15, 15.5]}
+{"part": "saved", "house": "D 2z+water, cold", "state": "away", "ask": "start cost 1", "now": 50.706248529669395, "card": null, "page": [51.54, 15.5], "saved": [51.54, 15.5]}
+{"part": "saved", "house": "D 2z+water, cold", "state": "away", "ask": "water need +5", "now": 50.706248529669395, "card": {"cost": 53.49, "delta": 2.79, "low": 15.5, "error": null}, "page": [50.71, 15.5], "saved": [50.71, 15.5]}

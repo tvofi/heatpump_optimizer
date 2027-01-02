@@ -21,3 +21,119 @@
 {"house": "G 2z heat only, spring", "age": 0, "ask": "night -1", "day": 3.394, "truth": 1.454, "from_now": 1.458, "from_plan": 1.458, "low": [-0.191, -0.161, -0.161], "pi": [0.33, 0.33]}
 {"house": "G 2z heat only, spring", "age": 0, "ask": "strict x3", "day": 3.394, "truth": 1.245, "from_now": 1.243, "from_plan": 1.244, "low": [0.164, 0.164, 0.164], "pi": [0.44, 0.48]}
 {"house": "G 2z heat only, spring", "age": 0, "ask": "strict /3", "day": 3.394, "truth": -0.246, "from_now": -0.226, "from_plan": -0.226, "low": [0.0, 0.0, 0.0], "pi": [0.57, 0.5]}
+{"house": "G 2z heat only, spring", "age": 0, "ask": "start cost 1", "day": 3.394, "truth": 0.012, "from_now": 0.012, "from_plan": 0.012, "low": [-0.104, -0.104, -0.104], "pi": [0.68, 0.67]}
+{"house": "G 2z heat only, spring", "age": 2, "ask": "restated", "day": 3.394, "truth": 0.0, "from_now": 0.0, "from_plan": 0.0, "low": [0.0, 0.0, 0.0]}
+{"house": "G 2z heat only, spring", "age": 2, "ask": "lowest +1", "day": 3.394, "truth": 1.503, "from_now": 1.512, "from_plan": 1.491, "low": [0.488, 0.488, 0.488], "pi": [2.09, 1.24]}
+{"house": "G 2z heat only, spring", "age": 2, "ask": "lowest -1", "day": 3.394, "truth": -0.602, "from_now": -0.615, "from_plan": -0.602, "low": [0.0, 0.0, 0.0], "pi": [0.5, 0.68]}
+{"house": "G 2z heat only, spring", "age": 2, "ask": "night +1", "day": 3.394, "truth": 0.816, "from_now": 0.814, "from_plan": 0.812, "low": [0.223, 0.223, 0.222], "pi": [0.76, 0.51]}
+{"house": "G 2z heat only, spring", "age": 2, "ask": "night -1", "day": 3.394, "truth": 1.314, "from_now": 1.313, "from_plan": 1.315, "low": [-0.154, -0.152, -0.153], "pi": [0.38, 0.42]}
+{"house": "G 2z heat only, spring", "age": 2, "ask": "strict x3", "day": 3.394, "truth": 1.191, "from_now": 1.193, "from_plan": 1.194, "low": [0.197, 0.197, 0.197], "pi": [0.53, 0.64]}
+{"house": "G 2z heat only, spring", "age": 2, "ask": "strict /3", "day": 3.394, "truth": -0.593, "from_now": -0.615, "from_plan": -0.602, "low": [0.0, 0.0, 0.0], "pi": [0.54, 0.53]}
+{"house": "G 2z heat only, spring", "age": 2, "ask": "start cost 1", "day": 3.394, "truth": 0.008, "from_now": 0.008, "from_plan": 0.008, "low": [-0.052, -0.052, -0.052], "pi": [0.62, 0.76]}
+{"house": "B 1z+water slab, cold", "age": 0, "ask": "restated", "day": 84.64, "truth": 0.0, "from_now": 0.009, "from_plan": 0.0, "low": [0.0, 0.0, 0.0]}
+{"house": "B 1z+water slab, cold", "age": 0, "ask": "lowest +1", "day": 84.64, "truth": 16.96, "from_now": 16.902, "from_plan": 16.987, "low": [0.428, 0.428, 0.428], "pi": [1.01, 0.81]}
+{"house": "B 1z+water slab, cold", "age": 0, "ask": "lowest -1", "day": 84.64, "truth": -20.526, "from_now": -20.067, "from_plan": -20.057, "low": [-1.004, -1.111, -1.111], "pi": [0.87, 0.73]}
+{"house": "B 1z+water slab, cold", "age": 0, "ask": "night +1", "day": 84.64, "truth": 2.903, "from_now": 3.558, "from_plan": 3.558, "low": [-0.116, -0.001, 0.0], "pi": [0.52, 0.35]}
+{"house": "B 1z+water slab, cold", "age": 0, "ask": "night -1", "day": 84.64, "truth": -2.325, "from_now": -2.533, "from_plan": -2.556, "low": [-0.124, -0.118, -0.118], "pi": [0.61, 0.6]}
+{"house": "B 1z+water slab, cold", "age": 0, "ask": "strict x3", "day": 84.64, "truth": 1.844, "from_now": 1.971, "from_plan": 1.844, "low": [0.151, 0.151, 0.151], "pi": [0.93, 0.89]}
+{"house": "B 1z+water slab, cold", "age": 0, "ask": "strict /3", "day": 84.64, "truth": -1.611, "from_now": -1.927, "from_plan": -1.608, "low": [-0.115, -0.108, -0.115], "pi": [0.74, 0.61]}
+{"house": "B 1z+water slab, cold", "age": 0, "ask": "start cost 1", "day": 84.64, "truth": 0.772, "from_now": 0.823, "from_plan": 1.093, "low": [0.023, 0.003, 0.079], "pi": [1.91, 2.13]}
+{"house": "B 1z+water slab, cold", "age": 0, "ask": "water need +5", "day": 84.64, "truth": 5.309, "from_now": 5.791, "from_plan": 5.533, "low": [0.012, 0.05, 0.042], "pi": [0.47, 0.58]}
+{"house": "B 1z+water slab, cold", "age": 0, "ask": "water top +5", "day": 84.64, "truth": 3.452, "from_now": 3.301, "from_plan": 3.369, "low": [0.028, 0.026, 0.011], "pi": [0.75, 0.75]}
+{"house": "B 1z+water slab, cold", "age": 2, "ask": "restated", "day": 84.64, "truth": 0.0, "from_now": 0.0, "from_plan": 0.0, "low": [0.0, 0.0, 0.0]}
+{"house": "B 1z+water slab, cold", "age": 2, "ask": "lowest +1", "day": 84.64, "truth": 11.996, "from_now": 11.824, "from_plan": 12.258, "low": [0.041, 0.044, 0.044], "pi": [1.14, 0.97]}
+{"house": "B 1z+water slab, cold", "age": 2, "ask": "lowest -1", "day": 84.64, "truth": -31.733, "from_now": -31.791, "from_plan": -31.585, "low": [-1.14, -1.139, -1.153], "pi": [1.14, 1.07]}
+{"house": "B 1z+water slab, cold", "age": 2, "ask": "night +1", "day": 84.64, "truth": 1.792, "from_now": 1.772, "from_plan": 1.895, "low": [-0.195, -0.195, -0.193], "pi": [1.28, 0.76]}
+{"house": "B 1z+water slab, cold", "age": 2, "ask": "night -1", "day": 84.64, "truth": -2.789, "from_now": -2.785, "from_plan": -2.675, "low": [-0.196, -0.169, -0.206], "pi": [0.9, 1.2]}
+{"house": "B 1z+water slab, cold", "age": 2, "ask": "strict x3", "day": 84.64, "truth": 2.276, "from_now": 2.294, "from_plan": 2.294, "low": [0.041, 0.044, 0.044], "pi": [0.48, 0.53]}
+{"house": "B 1z+water slab, cold", "age": 2, "ask": "strict /3", "day": 84.64, "truth": -2.898, "from_now": -2.843, "from_plan": -2.859, "low": [-0.17, -0.169, -0.161], "pi": [1.1, 1.11]}
+{"house": "B 1z+water slab, cold", "age": 2, "ask": "start cost 1", "day": 84.64, "truth": 0.477, "from_now": 0.48, "from_plan": 0.598, "low": [-0.017, -0.016, 0.002], "pi": [1.15, 1.28]}
+{"house": "B 1z+water slab, cold", "age": 2, "ask": "water need +5", "day": 84.64, "truth": 3.791, "from_now": 3.798, "from_plan": 3.81, "low": [-0.04, -0.037, -0.037], "pi": [0.54, 0.58]}
+{"house": "B 1z+water slab, cold", "age": 2, "ask": "water top +5", "day": 84.64, "truth": 1.073, "from_now": 1.097, "from_plan": 1.029, "low": [-0.004, -0.003, -0.005], "pi": [0.55, 0.61]}
+{"house": "D 2z+water, cold", "age": 0, "ask": "restated", "day": 110.106, "truth": 0.0, "from_now": -0.351, "from_plan": 0.0, "low": [0.0, 0.0, 0.0]}
+{"house": "D 2z+water, cold", "age": 0, "ask": "lowest +1", "day": 110.106, "truth": 19.746, "from_now": 18.826, "from_plan": 19.154, "low": [1.0, 1.0, 1.0], "pi": [1.39, 1.99]}
+{"house": "D 2z+water, cold", "age": 0, "ask": "lowest -1", "day": 110.106, "truth": -18.041, "from_now": -17.496, "from_plan": -17.722, "low": [-1.0, -1.0, -1.0], "pi": [2.35, 1.29]}
+{"house": "D 2z+water, cold", "age": 0, "ask": "night +1", "day": 110.106, "truth": -0.404, "from_now": -0.269, "from_plan": 0.184, "low": [0.0, 0.021, 0.0], "pi": [1.37, 1.13]}
+{"house": "D 2z+water, cold", "age": 0, "ask": "night -1", "day": 110.106, "truth": 0.632, "from_now": -0.187, "from_plan": 0.284, "low": [0.009, 0.0, 0.0], "pi": [0.95, 0.71]}
+{"house": "D 2z+water, cold", "age": 0, "ask": "strict x3", "day": 110.106, "truth": 3.107, "from_now": 0.026, "from_plan": 0.181, "low": [0.054, 0.0, 0.0], "pi": [1.32, 1.08]}
+{"house": "D 2z+water, cold", "age": 0, "ask": "strict /3", "day": 110.106, "truth": -2.187, "from_now": -1.894, "from_plan": -1.475, "low": [-0.002, 0.0, 0.0], "pi": [2.3, 1.78]}
+{"house": "D 2z+water, cold", "age": 0, "ask": "start cost 1", "day": 110.106, "truth": 0.233, "from_now": 1.021, "from_plan": 0.682, "low": [0.095, 0.114, 0.116], "pi": [5.14, 4.95]}
+{"house": "D 2z+water, cold", "age": 0, "ask": "water need +5", "day": 110.106, "truth": 3.976, "from_now": 4.067, "from_plan": 4.572, "low": [0.0, 0.002, 0.0], "pi": [2.02, 2.15]}
+{"house": "D 2z+water, cold", "age": 0, "ask": "water top +5", "day": 110.106, "truth": 3.282, "from_now": 1.782, "from_plan": 3.374, "low": [0.0, 0.0, 0.0], "pi": [1.58, 3.16]}
+{"house": "D 2z+water, cold", "age": 2, "ask": "restated", "day": 110.106, "truth": 0.0, "from_now": 0.006, "from_plan": 0.0, "low": [0.0, 0.0, 0.0]}
+{"house": "D 2z+water, cold", "age": 2, "ask": "lowest +1", "day": 110.106, "truth": 21.032, "from_now": 20.274, "from_plan": 20.337, "low": [1.0, 1.0, 1.0], "pi": [1.75, 1.85]}
+{"house": "D 2z+water, cold", "age": 2, "ask": "lowest -1", "day": 110.106, "truth": -18.411, "from_now": -18.072, "from_plan": -18.206, "low": [-0.988, -0.99, -0.972], "pi": [2.96, 2.49]}
+{"house": "D 2z+water, cold", "age": 2, "ask": "night +1", "day": 110.106, "truth": -0.823, "from_now": 0.041, "from_plan": -0.136, "low": [0.006, 0.0, 0.0], "pi": [1.44, 1.66]}
+{"house": "D 2z+water, cold", "age": 2, "ask": "night -1", "day": 110.106, "truth": 0.527, "from_now": 0.159, "from_plan": 0.362, "low": [0.0, 0.0, 0.0], "pi": [1.13, 1.34]}
+{"house": "D 2z+water, cold", "age": 2, "ask": "strict x3", "day": 110.106, "truth": 3.454, "from_now": 0.013, "from_plan": 0.324, "low": [0.261, 0.001, 0.013], "pi": [1.37, 1.44]}
+{"house": "D 2z+water, cold", "age": 2, "ask": "strict /3", "day": 110.106, "truth": -2.394, "from_now": -2.648, "from_plan": -2.792, "low": [0.0, 0.0, 0.0], "pi": [1.82, 1.42]}
+{"house": "D 2z+water, cold", "age": 2, "ask": "start cost 1", "day": 110.106, "truth": 0.828, "from_now": 0.238, "from_plan": 0.597, "low": [0.155, 0.08, 0.155], "pi": [6.43, 4.91]}
+{"house": "D 2z+water, cold", "age": 2, "ask": "water need +5", "day": 110.106, "truth": 3.551, "from_now": 3.593, "from_plan": 4.6, "low": [0.0, -0.001, 0.0], "pi": [2.55, 1.82]}
+{"house": "D 2z+water, cold", "age": 2, "ask": "water top +5", "day": 110.106, "truth": 2.823, "from_now": 1.639, "from_plan": 3.565, "low": [0.0, 0.0, 0.0], "pi": [1.82, 1.48]}
+{"house": "H 1z+water, flat price", "age": 0, "ask": "restated", "day": 78.338, "truth": 0.0, "from_now": 0.0, "from_plan": 0.0, "low": [0.0, 0.0, 0.0]}
+{"house": "H 1z+water, flat price", "age": 0, "ask": "lowest +1", "day": 78.338, "truth": 8.134, "from_now": 7.028, "from_plan": 7.028, "low": [0.592, 0.5, 0.5], "pi": [0.76, 0.86]}
+{"house": "H 1z+water, flat price", "age": 0, "ask": "lowest -1", "day": 78.338, "truth": -6.269, "from_now": -6.037, "from_plan": -6.037, "low": [-1.0, -1.0, -1.0], "pi": [0.8, 1.01]}
+{"house": "H 1z+water, flat price", "age": 0, "ask": "night +1", "day": 78.338, "truth": -0.384, "from_now": 0.128, "from_plan": 0.128, "low": [0.001, 0.106, 0.106], "pi": [0.61, 0.58]}
+{"house": "H 1z+water, flat price", "age": 0, "ask": "night -1", "day": 78.338, "truth": 0.8, "from_now": 0.283, "from_plan": 0.283, "low": [-0.12, -0.054, -0.054], "pi": [0.64, 0.73]}
+{"house": "H 1z+water, flat price", "age": 0, "ask": "strict x3", "day": 78.338, "truth": 6.483, "from_now": 6.443, "from_plan": 6.443, "low": [0.316, 0.319, 0.319], "pi": [0.66, 0.6]}
+{"house": "H 1z+water, flat price", "age": 0, "ask": "strict /3", "day": 78.338, "truth": -0.998, "from_now": -0.87, "from_plan": -0.87, "low": [0.0, 0.0, 0.0], "pi": [0.71, 0.64]}
+{"house": "H 1z+water, flat price", "age": 0, "ask": "start cost 1", "day": 78.338, "truth": 0.227, "from_now": 0.211, "from_plan": 0.211, "low": [0.0, 0.0, 0.0], "pi": [2.18, 2.34]}
+{"house": "H 1z+water, flat price", "age": 0, "ask": "water need +5", "day": 78.338, "truth": 2.297, "from_now": 2.228, "from_plan": 2.228, "low": [0.0, 0.0, 0.0], "pi": [0.87, 0.83]}
+{"house": "H 1z+water, flat price", "age": 0, "ask": "water top +5", "day": 78.338, "truth": 1.976, "from_now": 1.236, "from_plan": 1.236, "low": [0.0, 0.0, 0.0], "pi": [0.86, 0.59]}
+{"house": "H 1z+water, flat price", "age": 2, "ask": "restated", "day": 78.338, "truth": 0.0, "from_now": 0.0, "from_plan": 0.0, "low": [0.0, 0.0, 0.0]}
+{"house": "H 1z+water, flat price", "age": 2, "ask": "lowest +1", "day": 78.338, "truth": 7.93, "from_now": 6.983, "from_plan": 7.013, "low": [0.5, 0.5, 0.5], "pi": [0.61, 0.56]}
+{"house": "H 1z+water, flat price", "age": 2, "ask": "lowest -1", "day": 78.338, "truth": -6.393, "from_now": -6.357, "from_plan": -6.122, "low": [-1.0, -1.0, -1.0], "pi": [0.75, 0.64]}
+{"house": "H 1z+water, flat price", "age": 2, "ask": "night +1", "day": 78.338, "truth": -1.316, "from_now": -0.978, "from_plan": -1.13, "low": [0.002, 0.008, 0.026], "pi": [0.97, 0.89]}
+{"house": "H 1z+water, flat price", "age": 2, "ask": "night -1", "day": 78.338, "truth": 0.398, "from_now": 0.144, "from_plan": 0.309, "low": [-0.161, -0.244, -0.14], "pi": [0.46, 0.68]}
+{"house": "H 1z+water, flat price", "age": 2, "ask": "strict x3", "day": 78.338, "truth": 6.101, "from_now": 6.028, "from_plan": 5.972, "low": [0.251, 0.256, 0.25], "pi": [0.68, 0.66]}
+{"house": "H 1z+water, flat price", "age": 2, "ask": "strict /3", "day": 78.338, "truth": -1.129, "from_now": -0.978, "from_plan": -0.976, "low": [0.0, 0.0, -0.001], "pi": [0.59, 0.99]}
+{"house": "H 1z+water, flat price", "age": 2, "ask": "start cost 1", "day": 78.338, "truth": 0.154, "from_now": -0.32, "from_plan": -0.403, "low": [0.0, 0.0, 0.0], "pi": [2.64, 3.22]}
+{"house": "H 1z+water, flat price", "age": 2, "ask": "water need +5", "day": 78.338, "truth": 2.644, "from_now": 2.44, "from_plan": 2.537, "low": [0.0, 0.0, 0.0], "pi": [0.58, 0.69]}
+{"house": "H 1z+water, flat price", "age": 2, "ask": "water top +5", "day": 78.338, "truth": 1.294, "from_now": 1.335, "from_plan": 1.566, "low": [0.0, 0.0, 0.0], "pi": [0.54, 0.66]}
+{"house": "C 1z+water light, cold dear", "age": 0, "ask": "restated", "day": 54.563, "truth": 0.0, "from_now": 0.0, "from_plan": 0.0, "low": [0.0, 0.0, 0.0]}
+{"house": "C 1z+water light, cold dear", "age": 0, "ask": "lowest +1", "day": 54.563, "truth": 3.373, "from_now": 2.808, "from_plan": 2.352, "low": [0.508, 0.503, 0.507], "pi": [0.88, 1.29]}
+{"house": "C 1z+water light, cold dear", "age": 0, "ask": "lowest -1", "day": 54.563, "truth": -3.709, "from_now": -3.351, "from_plan": -4.064, "low": [-1.028, -0.997, -1.0], "pi": [0.78, 0.91]}
+{"house": "C 1z+water light, cold dear", "age": 0, "ask": "night +1", "day": 54.563, "truth": -0.416, "from_now": -0.921, "from_plan": -1.236, "low": [0.007, -0.01, -0.014], "pi": [0.78, 0.78]}
+{"house": "C 1z+water light, cold dear", "age": 0, "ask": "night -1", "day": 54.563, "truth": 0.74, "from_now": 0.212, "from_plan": 0.126, "low": [-0.354, 0.0, -0.167], "pi": [0.39, 0.59]}
+{"house": "C 1z+water light, cold dear", "age": 0, "ask": "strict x3", "day": 54.563, "truth": 2.176, "from_now": 1.829, "from_plan": 1.825, "low": [0.269, 0.248, 0.263], "pi": [0.69, 1.1]}
+{"house": "C 1z+water light, cold dear", "age": 0, "ask": "strict /3", "day": 54.563, "truth": -1.569, "from_now": 0.0, "from_plan": -0.408, "low": [-0.492, 0.0, -0.025], "pi": [0.37, 0.3]}
+{"house": "C 1z+water light, cold dear", "age": 0, "ask": "start cost 1", "day": 54.563, "truth": 2.486, "from_now": 1.447, "from_plan": 1.844, "low": [-0.094, -0.071, -0.074], "pi": [2.27, 3.34]}
+{"house": "C 1z+water light, cold dear", "age": 0, "ask": "water need +5", "day": 54.563, "truth": 10.924, "from_now": 10.471, "from_plan": 10.299, "low": [-0.033, 0.003, -0.022], "pi": [0.93, 0.6]}
+{"house": "C 1z+water light, cold dear", "age": 0, "ask": "water top +5", "day": 54.563, "truth": -1.893, "from_now": -2.209, "from_plan": -2.572, "low": [-0.014, -0.001, -0.024], "pi": [0.6, 0.51]}
+{"house": "C 1z+water light, cold dear", "age": 2, "ask": "restated", "day": 54.563, "truth": 0.0, "from_now": 0.0, "from_plan": 0.0, "low": [0.0, 0.0, 0.0]}
+{"house": "C 1z+water light, cold dear", "age": 2, "ask": "lowest +1", "day": 54.563, "truth": 6.929, "from_now": 7.437, "from_plan": 7.104, "low": [0.507, 0.509, 0.509], "pi": [0.82, 1.17]}
+{"house": "C 1z+water light, cold dear", "age": 2, "ask": "lowest -1", "day": 54.563, "truth": -4.448, "from_now": -3.9, "from_plan": -4.188, "low": [-1.034, -0.991, -0.991], "pi": [1.19, 0.98]}
+{"house": "C 1z+water light, cold dear", "age": 2, "ask": "night +1", "day": 54.563, "truth": -0.53, "from_now": -0.835, "from_plan": -1.146, "low": [-0.024, 0.07, 0.013], "pi": [0.55, 1.12]}
+{"house": "C 1z+water light, cold dear", "age": 2, "ask": "night -1", "day": 54.563, "truth": 0.361, "from_now": 0.189, "from_plan": 0.13, "low": [-0.447, 0.0, -0.376], "pi": [0.42, 1.02]}
+{"house": "C 1z+water light, cold dear", "age": 2, "ask": "strict x3", "day": 54.563, "truth": 2.013, "from_now": 1.999, "from_plan": 2.019, "low": [0.277, 0.278, 0.267], "pi": [0.85, 0.94]}
+{"house": "C 1z+water light, cold dear", "age": 2, "ask": "strict /3", "day": 54.563, "truth": -1.683, "from_now": 0.0, "from_plan": -1.796, "low": [-0.277, 0.0, -0.186], "pi": [0.53, 0.86]}
+{"house": "C 1z+water light, cold dear", "age": 2, "ask": "start cost 1", "day": 54.563, "truth": 2.928, "from_now": 2.687, "from_plan": 2.442, "low": [-0.044, -0.019, -0.011], "pi": [1.93, 3.33]}
+{"house": "C 1z+water light, cold dear", "age": 2, "ask": "water need +5", "day": 54.563, "truth": 11.409, "from_now": 11.122, "from_plan": 11.285, "low": [-0.028, 0.0, -0.01], "pi": [0.82, 0.67]}
+{"house": "C 1z+water light, cold dear", "age": 2, "ask": "water top +5", "day": 54.563, "truth": -2.324, "from_now": -2.4, "from_plan": -2.345, "low": [-0.024, 0.0, -0.01], "pi": [0.48, 0.9]}
+{"house": "E 2z+water+buffer, cold dear", "age": 2, "ask": "restated", "day": 129.873, "truth": 0.0, "from_now": 0.0, "from_plan": 0.0, "low": [0.0, 0.0, 0.0]}
+{"house": "E 2z+water+buffer, cold dear", "age": 2, "ask": "lowest +1", "day": 129.873, "truth": 32.484, "from_now": 32.422, "from_plan": 33.35, "low": [0.674, 0.688, 0.688], "pi": [7.28, 4.31]}
+{"house": "E 2z+water+buffer, cold dear", "age": 2, "ask": "lowest -1", "day": 129.873, "truth": -11.149, "from_now": -9.029, "from_plan": -11.14, "low": [-0.887, -0.877, -0.892], "pi": [2.81, 5.13]}
+{"house": "E 2z+water+buffer, cold dear", "age": 2, "ask": "night +1", "day": 129.873, "truth": 0.275, "from_now": 0.708, "from_plan": 0.23, "low": [0.086, 0.0, 0.088], "pi": [1.22, 4.98]}
+{"house": "E 2z+water+buffer, cold dear", "age": 2, "ask": "night -1", "day": 129.873, "truth": 0.457, "from_now": 0.138, "from_plan": 1.372, "low": [-0.326, -0.25, -0.274], "pi": [1.75, 2.89]}
+{"house": "E 2z+water+buffer, cold dear", "age": 2, "ask": "strict x3", "day": 129.873, "truth": 1.575, "from_now": 0.0, "from_plan": 1.264, "low": [0.108, 0.0, 0.11], "pi": [1.69, 3.52]}
+{"house": "E 2z+water+buffer, cold dear", "age": 2, "ask": "strict /3", "day": 129.873, "truth": -0.813, "from_now": -1.248, "from_plan": -1.2, "low": [-0.005, 0.091, -0.027], "pi": [4.05, 4.06]}
+{"house": "E 2z+water+buffer, cold dear", "age": 2, "ask": "start cost 1", "day": 129.873, "truth": 2.55, "from_now": 2.377, "from_plan": 2.07, "low": [-0.099, 0.069, -0.097], "pi": [11.91, 7.33]}
+{"house": "E 2z+water+buffer, cold dear", "age": 2, "ask": "water need +5", "day": 129.873, "truth": 11.205, "from_now": 10.735, "from_plan": 10.594, "low": [0.01, 0.029, 0.104], "pi": [6.91, 6.38]}
+{"house": "E 2z+water+buffer, cold dear", "age": 2, "ask": "water top +5", "day": 129.873, "truth": -0.017, "from_now": 0.002, "from_plan": 1.46, "low": [0.097, -0.034, 0.025], "pi": [4.11, 2.96]}
+{"house": "F 1z+water+buffer+wood, cold", "age": 2, "ask": "restated", "day": 61.957, "truth": 0.0, "from_now": 0.028, "from_plan": 0.0, "low": [0.0, 0.005, 0.0]}
+{"house": "F 1z+water+buffer+wood, cold", "age": 2, "ask": "lowest +1", "day": 61.957, "truth": 21.211, "from_now": 21.328, "from_plan": 21.222, "low": [0.604, 0.634, 0.64], "pi": [3.15, 4.02]}
+{"house": "F 1z+water+buffer+wood, cold", "age": 2, "ask": "lowest -1", "day": 61.957, "truth": -5.735, "from_now": -5.745, "from_plan": -5.745, "low": [-1.084, -1.079, -1.079], "pi": [1.4, 1.48]}
+{"house": "F 1z+water+buffer+wood, cold", "age": 2, "ask": "night +1", "day": 61.957, "truth": -0.969, "from_now": -1.039, "from_plan": -0.956, "low": [-0.17, -0.174, -0.161], "pi": [1.35, 1.68]}
+{"house": "F 1z+water+buffer+wood, cold", "age": 2, "ask": "night -1", "day": 61.957, "truth": -1.321, "from_now": -1.434, "from_plan": -1.572, "low": [-0.292, -0.287, -0.281], "pi": [3.87, 4.21]}
+{"house": "F 1z+water+buffer+wood, cold", "age": 2, "ask": "strict x3", "day": 61.957, "truth": 2.914, "from_now": 2.699, "from_plan": 2.809, "low": [0.335, 0.304, 0.325], "pi": [2.08, 1.43]}
+{"house": "F 1z+water+buffer+wood, cold", "age": 2, "ask": "strict /3", "day": 61.957, "truth": -1.638, "from_now": -1.657, "from_plan": -1.647, "low": [-0.279, -0.295, -0.276], "pi": [5.34, 3.36]}
+{"house": "F 1z+water+buffer+wood, cold", "age": 2, "ask": "start cost 1", "day": 61.957, "truth": 0.374, "from_now": 0.307, "from_plan": 0.217, "low": [-0.149, -0.116, -0.148], "pi": [5.46, 7.31]}
+{"house": "F 1z+water+buffer+wood, cold", "age": 2, "ask": "water need +5", "day": 61.957, "truth": 4.608, "from_now": 4.829, "from_plan": 4.857, "low": [-0.026, 0.013, 0.016], "pi": [3.46, 1.95]}
+{"house": "F 1z+water+buffer+wood, cold", "age": 2, "ask": "water top +5", "day": 61.957, "truth": 1.117, "from_now": 0.979, "from_plan": 1.028, "low": [-0.003, -0.014, -0.012], "pi": [4.43, 4.73]}
+{"house": "I 2z+water+buffer+wood, cold", "age": 2, "ask": "restated", "day": 71.106, "truth": 0.0, "from_now": -0.052, "from_plan": 0.0, "low": [0.0, 0.0, 0.0]}
+{"house": "I 2z+water+buffer+wood, cold", "age": 2, "ask": "lowest +1", "day": 71.106, "truth": 8.356, "from_now": 6.875, "from_plan": 7.403, "low": [0.995, 1.02, 1.008], "pi": [8.06, 7.44]}
+{"house": "I 2z+water+buffer+wood, cold", "age": 2, "ask": "lowest -1", "day": 71.106, "truth": -5.54, "from_now": -4.967, "from_plan": -5.83, "low": [-0.988, -0.961, -0.952], "pi": [4.54, 6.69]}
+{"house": "I 2z+water+buffer+wood, cold", "age": 2, "ask": "night +1", "day": 71.106, "truth": 0.673, "from_now": -0.521, "from_plan": -0.636, "low": [0.308, 0.07, 0.065], "pi": [4.62, 7.98]}
+{"house": "I 2z+water+buffer+wood, cold", "age": 2, "ask": "strict x3", "day": 71.106, "truth": 3.229, "from_now": 1.735, "from_plan": 1.944, "low": [0.192, 0.218, 0.255], "pi": [3.23, 3.78]}
+{"house": "I 2z+water+buffer+wood, cold", "age": 2, "ask": "start cost 1", "day": 71.106, "truth": 1.321, "from_now": 1.762, "from_plan": 1.758, "low": [0.026, 0.373, 0.087], "pi": [18.92, 9.42]}
+{"house": "I 2z+water+buffer+wood, cold", "age": 2, "ask": "water need +5", "day": 71.106, "truth": 5.224, "from_now": 5.022, "from_plan": 5.443, "low": [0.027, 0.003, 0.01], "pi": [5.47, 3.31]}
