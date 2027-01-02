@@ -33,7 +33,7 @@ class SolveReadings:
     readings of the record it follows; the card's are read when it asks.
     """
 
-    config_raw: dict[str, Any]
+    config_raw: Mapping[str, Any]
     dt_hours: float
     horizon_hours: float
     optimizer_active: bool
