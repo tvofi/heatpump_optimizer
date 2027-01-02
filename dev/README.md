@@ -125,6 +125,8 @@ train → merge → record → stamp. The order is the orchestrator's contract,
 7. **Stamp.** `tools/release/stamp.py` assigns the version after the merge. A
    branch never touches `VERSION`, the manifest version, or the
    `RELEASE_NOTES.md` heading.
+   `--trial` cuts a trial version `vX.Y.Z-beta.N` from a green `main`, at most ten
+   in a round; `main` does not move.
 
 ## Requirements before you push
 

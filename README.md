@@ -341,6 +341,22 @@ Before 2026.11 the same four steps run in HACS:
 4. Go to **Settings → Devices & services → Add integration → Heat Pump Cost
    Optimizer**.
 
+### Trial versions
+
+Now and then a new version can be tried before it is released to everyone. Its
+number ends in `-beta.` and a figure. You are offered one only if you ask for it:
+
+1. Make a backup.
+2. Open **Settings → Devices & services → Marketplace** (HACS before 2026.11),
+   then the device **Heat Pump Cost Optimizer**.
+3. Enable its **Pre-release** entity, which is disabled at first, and turn the
+   switch on. The trial version is then offered like any other update.
+
+To go back, restore the backup from step 1. Turning the switch off installs
+nothing by itself, and the Marketplace documentation says to go back by
+restoring a backup, not by installing another version. Restoring also undoes
+every other change made in Home Assistant since the backup.
+
 ### Manual
 
 1. Copy `custom_components/heatpump_optimizer` into your Home Assistant

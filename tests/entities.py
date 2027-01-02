@@ -26402,17 +26402,17 @@ def _pages_tag_run(text: str) -> "tuple[int, str]":
     if not line:
         return -1, "no tag= line"
     script = ("set -euo pipefail\n"
-              "git() { for ((i = 20000; i > 0; i--)); do printf '%040d\\trefs/tags/v%d.0.0\\n' 0 \"$i\"; done; }\n"
+              "git() { printf '%040d\\trefs/tags/v20000.0.0-beta.1\\n' 0; for ((i = 20000; i > 0; i--)); do printf '%040d\\trefs/tags/v%d.0.0\\n' 0 \"$i\"; done; }\n"
               f"{line}\nprintf '%s' \"$tag\"\n")
     r = _subprocess.run([*_GHA_RUN, script], capture_output=True, text=True, timeout=60)
     return r.returncode, r.stdout
 
 
-_PAGES_TAG_PLANT = _PAGES_TEXT.replace("| awk 'NR == 1 { sub(/.*refs\\/tags\\//, \"\"); print }')",
+_PAGES_TAG_PLANT = _PAGES_TEXT.replace("| awk '/\\/v[0-9]+\\.[0-9]+\\.[0-9]+$/ && !seen++ { sub(/.*refs\\/tags\\//, \"\"); print }')",
                                        "| head -n 1 | sed 's#.*refs/tags/##')", 1)
 _PAGES_TAG_GOT, _PAGES_TAG_PLANT_GOT = _pages_tag_run(_PAGES_TEXT), _pages_tag_run(_PAGES_TAG_PLANT)
 R.check(
-    "pages.yml: the release step's tag pipeline reads its listing to the end under pipefail (run 45663211757)",
+    "pages.yml: the release step's tag pipeline skips a trial version and reads its listing to the end under pipefail (run 45663211757)",
     _PAGES_TAG_GOT == (0, "v20000.0.0") and _PAGES_TAG_PLANT != _PAGES_TEXT and _PAGES_TAG_PLANT_GOT[0] != 0,
     f"got={_PAGES_TAG_GOT} plant={_PAGES_TAG_PLANT_GOT}",
 )
@@ -50380,7 +50380,8 @@ R.check(
 # its site folder, the documentation sub-pages tools/site/build_docs.mjs
 # renders, and the images under docs/ -- and never a markdown file, so the
 # development record is not served as web pages. What is pinned, and why:
-#   * the trigger is release.yml's own tag trigger plus a dispatch, so the
+#   * the trigger is release.yml's own tag trigger less the trial versions, plus
+#     a dispatch, so the
 #     served page is the release HACS installs (DESIGN-SITE S6), and nothing a
 #     pull request does runs it;
 #   * top-level permissions is empty ({}) and the three permissions a Pages
@@ -50508,6 +50509,7 @@ def _pg_probe_defects(script: str) -> "list[str]":
     return out
 
 
+_PG_NO_TRIAL = "!v*-beta.*"  # a trial version's tag (stamp.py --trial) deploys no docs
 _PG_STATUS_FN = re.compile(r"\b(?:success|failure|always|cancelled)\s*\(", re.I)
 
 
@@ -50519,9 +50521,9 @@ def _pg_defects(text: str) -> "list[str]":
     rel = _yaml.safe_load(Path(_REL_WF).read_text()) or {}
     rel_tags = ((rel.get(True, rel.get("on")) or {}).get("push") or {}).get("tags")
     if not isinstance(on, dict) or sorted(on) != ["push", "workflow_dispatch"] \
-            or on.get("push") != {"tags": rel_tags} or not rel_tags:
+            or not rel_tags or on.get("push") != {"tags": [*rel_tags, _PG_NO_TRIAL]}:
         out.append(f"triggers {on!r} are not release.yml's push tags "
-                   f"{rel_tags!r} plus workflow_dispatch")
+                   f"{rel_tags!r} less the trial versions plus workflow_dispatch")
     if doc.get("permissions") != {}:
         out.append(f"workflow permissions {doc.get('permissions')!r}, not {{}}")
     if not (doc.get("concurrency") or {}).get("group"):

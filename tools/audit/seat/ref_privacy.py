@@ -708,7 +708,7 @@ PUSHERS = {
     "tools/pr/prepr.sh": ("fixture", "its pushes are the --self-test's handoff/zz-lint probe heads, into "
                           "the temp bare repository its origin is pointed at; prepr itself only reads"),
     ".github/workflows/release.yml": ("shape-checked", "`gh release create` makes the tag on origin, and the "
-                                      "step before refuses any TAG not matching ^v[0-9]+\\.[0-9]+\\.[0-9]+$, "
+                                      "step before refuses any TAG not matching ^v[0-9]+\\.[0-9]+\\.[0-9]+(-beta\\.[1-9][0-9]*)?$, "
                                       "so no host text reaches the name (round 3)"),
     "tools/policy/fragments_sync.mjs": ("fixture", "a `git push` string fed to its own lint as a fixture"),
     "tools/audit/seat/session_yield.py": ("fixture", "reads a transcript's `git push` commands as text to "
