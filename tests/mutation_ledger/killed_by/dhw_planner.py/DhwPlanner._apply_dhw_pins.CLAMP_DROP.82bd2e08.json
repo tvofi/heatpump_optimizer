@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_pins CLAMP_DROP 82bd2e08",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        forced = np.where(pinned_on(pins), np.maximum(plan, min_run_power), plan)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`forced = np.where(pinned_on(pins), (plan), plan)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_pins RETURN_DEL 1f2e8bd2",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "        return np.where(pinned_off(pins), 0.0, forced)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

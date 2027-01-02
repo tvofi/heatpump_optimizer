@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_apply_pins_to_bounds CLAMP_DROP c70789d0",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        (0.0, 0.0) if pinned_off(pin) else (min(min_on_power, high), high) if pinned_on(pin) else (low, high)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`(0.0, 0.0) if pinned_off(pin) else ((min_on_power), high) if pinned_on(pin) else (low, high)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

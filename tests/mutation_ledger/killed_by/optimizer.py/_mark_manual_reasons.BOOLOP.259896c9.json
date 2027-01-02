@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_mark_manual_reasons BOOLOP 259896c9",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return [REASON_MANUAL if on and reason not in _MANUAL_KEEP_REASONS else reason",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return [REASON_MANUAL if on or reason not in _MANUAL_KEEP_REASONS else reason`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+}

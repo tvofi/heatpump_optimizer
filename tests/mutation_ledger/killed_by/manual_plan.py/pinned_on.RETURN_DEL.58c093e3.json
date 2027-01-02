@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/manual_plan.py:pinned_on RETURN_DEL 58c093e3",
+  "killed_by": "tests/manual_plan.py",
+  "old": "    return pins >= 0.5",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1309,6 +1309,7 @@ def test_release_rule(R: Results) -> None:
         ("a slow floor needs a longer one", freed(allday, cold, 3), [1, 2, 3, 4, 5, 6, 7, 8, 9]),
         ("where no run-up keeps the line, every step before it goes", freed(allday, cold, 1, gain=0.5), list(range(10))),
         ("a breach after the off steps frees the last of them", freed([off] * 4 + [free] * 6, [6], 0, start=5.5), [3]),
+        ("a run-up that just reaches the line is long enough", freed([off] * 4 + [free] * 6, [6], 0, start=4.0), [3]),
         ("as many as it takes", freed([off] * 4 + [free] * 6, [6, 7, 8], 0, start=5.5), [2, 3]),
         ("a step forced on is never freed, and the run-up goes on before it",
          freed([off, off, off, on, free, free], [5], 1, start=0.5), [1, 2]),
@@ -1370,6 +1371,35 @@ def test_release_leaves_room_for_a_faster_house(R: Results) -> None:
         first = [opt.optimize(inputs=replace(given, compressor_running=runs)).manual_released_space[0] for runs in (True, False)]
     R.check("a pump that runs now runs on into a run-up within reach, one that stands does not start for it",
             first[0] == 0 and first[1] >= 8, str(first))
+
+
+def test_release_is_asked_with_its_margins(R: Results) -> None:
+    R.section("What a run-up is judged by: weather 15 % harder, an hour a running pump bridges")
+    from dataclasses import replace
+
+    opt, state, prices_, outdoor, wind, rain, solar = _build_optimizer("winter_typical", "winter_cold", dhw=False)
+    given = solve_inputs(
+        initial_state=state, prices=prices_, outdoor_temps=outdoor, wind_speeds=wind, precipitation=rain,
+        solar_radiation=solar, start_time=START, space_pins=np.zeros(N))
+    bridged, weathers, walks = [], [], opt._solve_objectives
+
+    def asked(pins, _short, over, run_on):
+        """Frees nothing, and has the run-up walked once."""
+        bridged.append(run_on)
+        with mock.patch.object(opt, "_solve_objectives", lambda h: weathers.append(h) or walks(h)):
+            over(pins == 0.0)
+        return np.zeros(0, dtype=int)
+
+    with mock.patch.object(optimizer, "release_for", asked):
+        for runs in (True, False):
+            opt.optimize(inputs=replace(given, compressor_running=runs))
+        floor = opt.config.min_temp
+        mixed = np.where(np.arange(N) < N // 2, floor - 20.0, floor + 10.0)
+        opt.optimize(inputs=replace(given, forecast=replace(given.forecast, outdoor_temps=mixed)))
+    R.check("an hour of quarters for a pump that runs, none for one that stands", bridged[:2] == [4, 0], str(bridged))
+    harder, line = weathers[-1].outdoor_temps, weathers[-1].temp_min_bounds
+    R.check("the house loses 15 % more where it loses heat, and no less where it gains",
+            np.allclose(harder, np.where(mixed < floor, mixed - 0.15 * (line - mixed), mixed)), str(harder))
 
 
 def test_only_the_pin_module_reads_a_pin(R: Results) -> None:
@@ -2686,6 +2716,7 @@ def _run() -> int:
     test_release_rule(R)
     test_release_is_the_run_up(R)
     test_release_leaves_room_for_a_faster_house(R)
+    test_release_is_asked_with_its_margins(R)
     test_only_the_pin_module_reads_a_pin(R)
     test_give_up_is_per_channel(R)
     test_release_always_resolves(R)

@@ -93,7 +93,7 @@ def release_for(pins: np.ndarray, short: np.ndarray, over: Callable[[np.ndarray]
             freed |= run_up(bisect_left(
                 range(before.size), True, lo=least, key=lambda count: bool(np.all(over(run_up(count))[first:end] >= 0.0))))
     if freed.any() and (begin := int(np.argmax(freed))) <= run_on:
-        freed |= off & (steps < begin)
+        freed[:begin] = off[:begin]
     return np.flatnonzero(freed)
 
 
