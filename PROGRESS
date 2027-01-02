@@ -1,0 +1,4 @@
+job: r13-job-g24 (R13-COP-LEARNER)
+base: e48c4505efe2e2c88e7d4ac713ec2c8d7e41aa00
+state: in_progress
+step: read CLAUDE.md, fixer.md, review RESULT.md, probes/mut2.py, probes/resolve.py; editing tests/features_model.py for D6, D7, D8 checks
