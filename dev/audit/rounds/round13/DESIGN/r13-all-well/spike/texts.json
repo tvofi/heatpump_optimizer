@@ -28,7 +28,7 @@
       "too_cold": "Huset är för kallt. Kontrollera värmepumpen.",
       "act_now": "Något behöver åtgärdas nu.",
       "off": "Optimeraren är av. Värmepumpen styr sig själv.",
-      "starting": "Gör planen. Så länge styr värmepumpen sig själv.",
+      "starting": "Planen görs. Så länge styr värmepumpen sig själv.",
       "no_plan": "Ingen plan gäller. Värmepumpen styr sig själv.",
       "cannot_see": "Kan inte se allt: något saknas eller är för gammalt.",
       "look": "Något behöver ses över.",
