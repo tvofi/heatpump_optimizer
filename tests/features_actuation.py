@@ -11583,7 +11583,7 @@ from heatpump_optimizer import boost as _rb_boost  # noqa: E402
 
 # A crash runs no unload and no stop job: the store still names the switch the last run put off, and the next run gives it
 # back only if something runs before a plan does. ``_cr_scn`` is two runs over one store and one set of states.
-async def _cr_scn(meets, at=(89, 91), *, cut=True, off=True, unload=False, ahead=0, unavailable=False, boosted=False, mode=None, disabled=False):
+async def _cr_scn(meets, at=(89, 91), *, cut=True, off=True, unload=False, ahead=0, unavailable=False, boosted=False, mode=None, disabled=False, by_hand=None):
     """A run that starts after a crash and ``meets`` a fault: "solve fails", "solve hangs", "read hangs", "read fails", "refused" or "plan".
     Returns the switch at each minute of ``at``, its writes, the arbiter's passes, the ticks armed by the setup and left, and the setups."""
     _ca_dt.freeze(_R11AR_T0)
@@ -11667,7 +11667,7 @@ async def _cr_scn(meets, at=(89, 91), *, cut=True, off=True, unload=False, ahead
             _rb_prices(hass)
             if unavailable:
                 hass.states.set("switch.hp", FakeState("off"))
-            if meets == "read fails":
+            if meets == "read fails" or clock["m"] == by_hand:
                 await _go(_start())  # Home Assistant tries the setup again
             elif meets not in ("read hangs", "refused") and runs[-1].done():
                 await _go(entry.runtime_data.async_refresh())
@@ -11723,10 +11723,10 @@ R.check("... an overdue plan lets go in a plan mode and in Comfort or Boost no c
 _cr_left = [_cr(m, (89,)) for m in _CR_FAULTS]
 R.check("... and a try that failed leaves no tick behind: one stands where the setup goes on, none where Home Assistant tries it again, one where it will not",
         [g[4] for g in _cr_left] == [1, 1, 1, 0, 1], f"{_cr_left!r}")
-_cr_refused = _cr("refused", (30, 91, 92, 120)), _cr("refused", (91, 120), disabled=True)
-R.check("... a setup whose sign-in was refused is tried once more when the plan is overdue and not again once the switch is back, and never for an entry disabled since",
-        (_cr_refused[0][5], _cr_refused[0][4]) == ([0.0, 91], 0) and (_cr_refused[1][0], _cr_refused[1][5], _cr_refused[1][4]) == (["off", "off"], [0.0], 0),
-        f"{_cr_refused!r}")
+_cr_refused = _cr("refused", (30, 91, 92, 120)), _cr("refused", (91, 120), disabled=True), _cr("refused", (40, 91, 92), by_hand=40)
+R.check("... a setup whose sign-in was refused is tried once more when the plan is overdue and not again once the switch is back, once too where a person tried it before, and never for an entry disabled since",
+        (_cr_refused[0][5], _cr_refused[0][4]) == ([0.0, 91], 0) and (_cr_refused[1][0], _cr_refused[1][5], _cr_refused[1][4]) == (["off", "off"], [0.0], 0)
+        and (_cr_refused[2][5], _cr_refused[2][4]) == ([0.0, 40, 91], 0), f"{_cr_refused!r}")
 _cr_kept = {(m, n): _cr(m, (89, 91, 300), **kw) for m in _CR_FAULTS for n, kw in {
     "a person's off before the crash": dict(cut=False), "a person's off after an unload": dict(unload=True)}.items()}
 R.check("... null control: a switch the last run did not put off stays off for five hours without a plan, and the start arms no tick",
