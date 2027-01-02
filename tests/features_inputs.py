@@ -7348,4 +7348,16 @@ R.check(
      _pw_read(_in_const.CONF_POWER_ENTITY, "60", "kW")[:2]] == [(100.0, None), (60.0, None)],
 )
 
+from heatpump_optimizer import inputs as _st_inputs
+
+
+def _st_none():
+    try:
+        return _st_inputs.state_stamp(None)
+    except AttributeError as err:
+        return err
+
+
+R.check("no state has no stamp: the entity has never been heard from", _st_none() is None, repr(_st_none()))
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
