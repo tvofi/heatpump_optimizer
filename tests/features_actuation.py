@@ -11520,7 +11520,8 @@ async def _wd_supply_tick(answers):
 
     async def write(on):
         wrote.append(minute)
-        held.supply_owed = left.pop(0) == "owed"
+        if left.pop(0) == "owed":
+            held.supply_told.ask(1.0)
     wiring = _ca_pa.SupplyWiring(lambda: SimpleNamespace(entry_released=False), None, write, None)
     step = _WD_T0
     held.supply = (step - timedelta(minutes=15), False)
@@ -11846,7 +11847,8 @@ def _wd_half_gone():
     out = []
     for action in (True, None):
         held, wrote = _ca_pa.ArbiterState(), []
-        held.supply, held.supply_owed = (_WD_T0, True), True
+        held.supply = (_WD_T0, True)
+        held.supply_told.ask(1.0)
 
         async def write(on, wrote=wrote):
             wrote.append(on)
@@ -12123,7 +12125,7 @@ async def _wd_cut(fail, spent=0, late=False, on_for=120):
 _wd_cu = [_wd_run(_wd_cut(*case)) for case in ((False,), (True,), (True, 0, True), (True, 15), (True, 0, False, 14), (True, 0, False, 15))]
 R.check("an early cut-off the switch did not hear is sent again at each warm reading and counted once; null: one that arrived, its call raised or not, "
         "one past the day's retries and one switched on again since stay one call; every one stays booked for the learners",
-        _wd_cu == [(1, 1, True, "already_cut"), (3, 1, True, None)] + [(1, 1, True, "already_cut")] * 3 + [(2, 1, True, "already_cut")], f"{_wd_cu!r}")
+        _wd_cu == [(1, 1, True, "already_cut"), (3, 1, True, None)] + [(1, 1, True, "already_cut")] * 3 + [(3, 1, True, None)], f"{_wd_cu!r}")
 
 
 R.section("Heating the frost hold began is no leg of the plan (#5079)")

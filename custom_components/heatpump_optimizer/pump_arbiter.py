@@ -214,7 +214,7 @@ from .pump_slots import (
 )
 from .inputs import (
     InputReader, SetpointGrid, on_entity_grid, read_dhw_running, read_setpoint, reads_back, setpoint_grid, switch_reads,
-    plain_number, setpoint_range_c, write_setpoint_c,
+    plain_number, reads_on, setpoint_range_c, write_setpoint_c,
 )
 from .log_latch import log_held
 from .payload import REASON_LEGIONELLA, CurrentAction
@@ -1895,7 +1895,8 @@ def on_off_service(entity_id: str, on: bool) -> tuple[str, str]:
 
 
 async def _send_supply(hass: Any, entity_id: str, on: float) -> Sent:
-    return await write_door.call(hass, *on_off_service(entity_id, bool(on)), {"entity_id": entity_id})
+    return await write_door.call(hass, *on_off_service(entity_id, bool(on)), {"entity_id": entity_id},
+                                 lambda: switch_reads(hass, entity_id) is bool(on))
 
 
 async def switch_supply(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, entity_id: str, on: bool, reason: str) -> Sent:
@@ -1928,11 +1929,21 @@ async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> Non
     A switch-on (``on`` with the switch reading off) writes the mode the
     step owes ahead of it (:func:`_lead_mode`); every other write is
     :func:`switch_supply` alone, as before. One that did not arrive is the
-    step tick's to send again (``ArbiterState.supply_owed``, D16-s2-02).
+    step tick's to send again (``ArbiterState.supply_told``, D16-s2-02), unless
+    the switch shows it since or a person set it, which the watch tells.
     """
     await _lead_mode(coord, on)
-    sent = await switch_supply(coord.hass, coord.entry, coord.arbiter_inputs().config, entity_id, on, reason)
-    state_for(coord).supply_owed = sent is Sent.OWED
+    told = state_for(coord).supply_told
+    told.ask(float(on))
+    off_restore.watch_change(coord.hass, coord.entry, entity_id, lambda: told, lambda state: _shown_on(state, entity_id), lambda: 0.0)
+    if await switch_supply(coord.hass, coord.entry, coord.arbiter_inputs().config, entity_id, on, reason) is not Sent.OWED:
+        told.asked = None
+
+
+def _shown_on(state: Any, entity_id: str) -> float | None:
+    """What a power switch's ``state`` shows: 1.0 on, 0.0 off, None for neither."""
+    on = reads_on(getattr(state, "state", None), entity_id)
+    return None if on is None else float(on)
 
 
 def cooling_mode(inp: ArbiterInputs, signals: Any = None) -> Any:
@@ -2092,11 +2103,11 @@ async def _supply_half(held: ArbiterState, wiring: SupplyWiring, step: datetime,
         on = _action_supply(inp)  # a held write the plan does not speak for
     if on is None:
         held.end_hold(now)  # a held write dies with its command, an owed one too
-        held.supply_owed = False
+        held.supply_told.asked = None
         return
     last, held.supply = held.supply[1], (step, on)
     if on != last or retry:
-        held.supply_owed = False  # unless this write says so again (:func:`write_supply`)
+        held.supply_told.asked = None  # unless this write asks again (:func:`write_supply`)
         await wiring.write(on)
 
 

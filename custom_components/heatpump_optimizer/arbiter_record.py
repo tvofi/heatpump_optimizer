@@ -31,6 +31,7 @@ from .inputs import state_age
 from .plan_step import PLAN_STEP_MINUTES
 from .store import QuarantiningStore, load_mapping, save_held
 from .tank_memory import probe_readings
+from .write_record import Standing
 
 if TYPE_CHECKING:
     from .inputs import InputReader
@@ -206,8 +207,8 @@ class ArbiterState:
     low_stop: datetime | None = None
     #: A supply write ``supply_hold`` held back; the step tick retries it.
     supply_held: bool = False
-    #: The last supply write did not arrive; the step tick sends it again (D16-s2-02).
-    supply_owed: bool = False
+    #: The last supply write, asked for until it arrived; the step tick sends it again (D16-s2-02).
+    supply_told: Standing = field(default_factory=Standing)
     held_at: datetime | None = None  # the last instant (UTC) a write was held (:meth:`end_hold`); never persisted
     #: Where the interval the fabric learners last closed opened (``coordinator._learning_frozen``); never persisted.
     interval_from: datetime | None = None
@@ -252,6 +253,11 @@ class ArbiterState:
         if hyst_k is None or self.low_stop is not None and timedelta(0) <= now - self.low_stop < LOW_STOP_FOR:
             return 0.0
         return hyst_k - SENSOR_STEP_K / 2 if hyst_k > max(step_k, SENSOR_STEP_K) else 0.0
+
+    @property
+    def supply_owed(self) -> bool:
+        """Whether the last supply write is still to arrive."""
+        return self.supply_told.asked is not None
 
     def end_hold(self, now: datetime | None = None) -> None:
         """No supply write is held any more, landed or dead: one that was, was held until ``now``."""

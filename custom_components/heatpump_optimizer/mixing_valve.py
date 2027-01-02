@@ -252,16 +252,18 @@ class ValveTarget:
         half_step_k = self.half_step_k(grid)
         if (standing_c := self.commanded_c) is not None and abs(target_c - standing_c) < self.epsilon_k:
             if not self.standing.resend(state, reading_c, half_step_k, now):
+                self.standing.asked = None
                 return Sent.HELD
             target_c = standing_c  # that value again, so its bound counts it whatever the plan moved meanwhile
         if not await arm():
             self.standing.unsent()
             return Sent.HELD
+        self.standing.ask(target_c, reading_c, by_hand=by_hand)
         self.problem = await send(target_c)
         if self.problem is not None:
             self.standing.unsent(now)
             return Sent.OWED
-        self.standing.note(target_c, now, reading_c, by_hand=by_hand)
+        self.standing.landed(now)
         return Sent.LANDED
 
     def half_step_k(self, grid: SetpointGrid | None) -> float:

@@ -108,6 +108,9 @@ async def command_valve(
     entity_id = str(config.mixing_valve_write_entity)
     if not delivers_to(state := hass.states.get(entity_id)):
         return Sent.OWED
+    off_restore.watch_change(
+        hass, entry, entity_id, lambda: valve.standing, lambda shown: (setpoint_shown(hass, entity_id, shown) or (None,))[0],
+        lambda: valve.half_step_k(setpoint_grid(hass, entity_id)))
     sent = await off_restore.in_flight(hass, entry, VALVE_RESTORE, valve.command(
         target_c, lambda: arm_step(off_restore.async_arm(hass, entry, config, VALVE_RESTORE)),
         lambda value_c: _valve_write_problem(hass, entity_id, value_c), setpoint_grid(hass, entity_id),
@@ -117,9 +120,6 @@ async def command_valve(
     if sent is not Sent.HELD:
         log_held(entry, "valve_write", not sent, "Valve write entity %s %s", entity_id, valve.problem)
     if sent:
-        off_restore.watch_change(
-            hass, entry, entity_id, lambda: valve.standing, lambda shown: (setpoint_shown(hass, entity_id, shown) or (None,))[0],
-            lambda: valve.half_step_k(setpoint_grid(hass, entity_id)))
         _LOGGER.info("Commanded mixing valve target %.1f °C via %s", valve.commanded_c, entity_id)
     return write_door.owed(hass, entity_id) if sent is Sent.OWED else sent
 

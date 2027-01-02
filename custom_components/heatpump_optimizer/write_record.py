@@ -82,8 +82,20 @@ class Standing:
     kept: bool = False
     #: Somebody set the value the entity shows instead: theirs until the next new value.
     theirs: bool = False
+    #: A command under way or owed: its value, what the entity read ahead of it, and ``by_hand``.
+    asked: tuple[float, float | None, bool] | None = None
     #: The stamps of the writes of a standing value again in the last 24 h.
     resent: deque[float] = field(default_factory=deque)
+
+    def ask(self, value: float, before: float | None = None, *, by_hand: bool = False) -> None:
+        """``value`` is about to be sent to an entity that reads ``before``: owed until it landed, :meth:`saw` it or it is dropped."""
+        self.asked = value, before, by_hand
+
+    def landed(self, now: float) -> None:
+        """The call returned. What the entity has shown since stands where it told first (:meth:`saw`)."""
+        if self.asked is not None:
+            value, before, by_hand = self.asked
+            self.note(value, now, before, by_hand=by_hand)
 
     def note(self, value: float, now: float, before: float | None = None, *, by_hand: bool = False) -> None:
         """``value`` landed on an entity that read ``before``."""
@@ -92,7 +104,7 @@ class Standing:
         else:
             self.resent.append(now)
         self.written, self.written_at, self.by_hand = value, now, by_hand
-        self.theirs, self.gone, self.kept, self.raised_at = False, False, False, None
+        self.theirs, self.gone, self.kept, self.raised_at, self.asked = False, False, False, None, None
 
     def unsent(self, raised_at: float | None = None) -> None:
         """A write did not land, so the entity did not miss it: still due. One that raised may have arrived."""
@@ -120,8 +132,13 @@ class Standing:
         """The entity went from showing ``before`` to ``after``, None for no value, by a signed-in ``person`` or not, or ``away``.
 
         Judged here, not at the next step, which reads only the last of several changes: a value
-        somebody set ahead of an outage stays theirs, and one set after it is no loss.
+        somebody set ahead of an outage stays theirs, and one set after it is no loss. A command still :attr:`asked`
+        for arrived once the entity shows it, and is over where a ``person`` sets another value: neither is sent again.
         """
+        if self.asked is not None and after is not None and after != before and ((ours := _near(after, tolerance, self.asked[0])) or person):
+            self.landed(now)
+            self.theirs = not ours
+            return
         if after != before and _near(before, tolerance, self.written):
             self.kept = self.kept or now - self.written_at >= HELD_GRACE_S
         if away:
