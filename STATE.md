@@ -11,3 +11,7 @@ Passed on the tree before F1: features_plan 720, features_surface 1479, entities
 Next: full scripts on the final tree; houses on the final tree and CPU; structure record; pins; golden claim; body; clean commits; prepr scoped; handoff.
 Ruled out: the second continuation (`_with_group_continuation`): R13-SEAM-OBJECTIVE alone. params_over_10 rest (3) is R13-STEP-INPUT's.
 Edits coordinator.py: none.
+Merge facts for the branches beside this one (from the second reader, checked by reading):
+- R13-STEP-KERNEL 696222f63b: valve_store.py direct_limits: the kernel's lines without `held` and without `ceiling = ceiling if held else np.inf`; tests/closures.json: both harness lines; tests/structure_budgets.json: record again. This branch's bit-equal claims were measured without the kernel.
+- R13-ONE-ENGINE-END 1bd25d5d7f: emitter_learning.py: neither make_sample nor _exchange_matrix survives; build_cycle_sample passes exchange_kw_per_k=tuple(map(tuple, zone_arrays(params.zones).conductance.tolist())); their check goes through build_cycle_sample (tests/profiles.py has a make_sample for tests).
+- The speed branch 10b2321257 owns how starts run: its lockstep.side_by_side takes the place of this branch's inline `shared_memo is None`, which only carries the base's rule (a wide solve in turn on one memo). `_Descents`, `free_batch` and the second memo stay removed.
