@@ -1,0 +1,28 @@
+shut, half the rooms, 24 h ahead, forecast +0 K
+  October to April   lowered allowed  12 %; under 5 C in 3 / 7 / 14 days 2 / 19 / 45; under 0 C 0 / 2 / 7 %
+  November to March  lowered allowed   5 %; under 5 C in 3 / 7 / 14 days 7 / 43 / 83; under 0 C 0 / 6 / 23 %
+  May to September   lowered allowed  83 %; under 5 C in 3 / 7 / 14 days 0 / 0 / 1; under 0 C 0 / 0 / 0 %
+  frost outdoors within 7 days (7 %): under 5 C within those 7 days 70 %
+shut, half the rooms, 24 h ahead, forecast +3 K
+  October to April   lowered allowed  23 %; under 5 C in 3 / 7 / 14 days 5 / 32 / 56; under 0 C 0 / 3 / 12 %
+  November to March  lowered allowed  13 %; under 5 C in 3 / 7 / 14 days 12 / 60 / 90; under 0 C 0 / 8 / 29 %
+  May to September   lowered allowed  91 %; under 5 C in 3 / 7 / 14 days 0 / 0 / 1; under 0 C 0 / 0 / 0 %
+  frost outdoors within 7 days (16 %): under 5 C within those 7 days 75 %
+shut, half the rooms, 168 h ahead, forecast +0 K
+  October to April   lowered allowed   2 %; under 5 C in 3 / 7 / 14 days 0 / 0 / 31; under 0 C 0 / 0 / 0 %
+  November to March  lowered allowed   0 %; under 5 C in 3 / 7 / 14 days 0 / 0 / 43; under 0 C 0 / 0 / 0 %
+  May to September   lowered allowed  66 %; under 5 C in 3 / 7 / 14 days 0 / 0 / 0; under 0 C 0 / 0 / 0 %
+equal percentage 25 %, all rooms, 24 h ahead, forecast +0 K
+  October to April   lowered allowed  31 %; under 5 C in 3 / 7 / 14 days 2 / 25 / 45; under 0 C 0 / 1 / 4 %
+  November to March  lowered allowed  20 %; under 5 C in 3 / 7 / 14 days 5 / 49 / 78; under 0 C 0 / 3 / 10 %
+  May to September   lowered allowed  94 %; under 5 C in 3 / 7 / 14 days 0 / 0 / 0; under 0 C 0 / 0 / 0 %
+  frost outdoors within 7 days (22 %): under 5 C within those 7 days 56 %
+equal percentage 25 %, all rooms, 24 h ahead, forecast +3 K
+  October to April   lowered allowed  48 %; under 5 C in 3 / 7 / 14 days 6 / 35 / 52; under 0 C 0 / 2 / 6 %
+  November to March  lowered allowed  36 %; under 5 C in 3 / 7 / 14 days 11 / 59 / 82; under 0 C 0 / 4 / 12 %
+  May to September   lowered allowed  97 %; under 5 C in 3 / 7 / 14 days 0 / 0 / 0; under 0 C 0 / 0 / 0 %
+  frost outdoors within 7 days (36 %): under 5 C within those 7 days 58 %
+equal percentage 25 %, all rooms, 168 h ahead, forecast +0 K
+  October to April   lowered allowed  11 %; under 5 C in 3 / 7 / 14 days 0 / 0 / 17; under 0 C 0 / 0 / 0 %
+  November to March  lowered allowed   3 %; under 5 C in 3 / 7 / 14 days 0 / 0 / 45; under 0 C 0 / 0 / 0 %
+  May to September   lowered allowed  88 %; under 5 C in 3 / 7 / 14 days 0 / 0 / 0; under 0 C 0 / 0 / 0 %
