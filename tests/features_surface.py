@@ -16367,6 +16367,71 @@ _hpr_zc = _hp_page.gather(_hpr_zsrc).tree["C"]
 R.check("a real house with two groups: each group's own lowest in force reaches the page, and its thermometer is read",
         (_hpr_zc["house_group_floor"], _hpr_zc["room_floors"], _hpr_zc["groups"]) == (12.0 - _hpr_zd, {"sensor.bath": 22.0 - _hpr_zd}, [{"n": 2, "sensor": "sensor.attic", "c": None, "lo": 22.0 - _hpr_zd}])
         and _hp_page.gather(_hp_page.source_of(_hpr_z)).tree["C"]["groups"] == [], f"{_hpr_zc['house_group_floor']} {_hpr_zc['room_floors']} {_hpr_zc['groups']}")
+_hpr_edge = lambda row, code, symptom="A", **tree: _hpr_codes(row, symptom, **tree)[0] == code
+_hpr_up = lambda c, **more: {"upper_floor_temperature": c, "reading_ok": {"upper_floor_temperature": True}, **more}
+_hpr_tk = lambda c, minutes=9.0: {"dhw_enabled": True, "mode": "auto", "dhw_temperature": c, "predictive_info": {"dhw_required_temperature_now": 45.0}, "dhw_mixed": {"shower_minutes": minutes}}
+R.check("a value exactly at its limit is not under it: a room, the rooms' average, a grouped room, the tank, the shower's 40 C, the notice's gap",
+        _hpr_edge("rooms", "now", D=_hpr_up(19.0), C={"room_floor": 19.0}) and _hpr_edge("rooms", "average_only", D={"rooms": {"average": 19.0}}, C={"room_floor": 19.0})
+        and _hpr_codes("rooms", D={"rooms": {"per_room": {"a": {"temperature": 19.0, "target": None}}}}, C={"zone_groups": True, "room_floors": {"a": 19.0}}) == ["no_sensor", "room_bare"]
+        and _hpr_codes("hot_water", "D", D={**_hpr_tk(45.0), "two_zone_enabled": True}, C={"tank_read": True, "one_store": True}) == ["now"]
+        and _hpr_edge("hot_water", "now", D={**_hpr_tk(40.0), "mode": "off"}, C={"tank_read": True}) and _hpr_edge("hot_water", "now_plain", D={**_hpr_tk(39.9), "mode": "off"}, C={"tank_read": True})
+        and _hpr(("plan_cold",), D={"mode": "auto", "predictive_info": {"power_cap_breach_c": 0.5}}, C={"plan_start": {"house": True}, "notice_above_k": 0.5})["plan_cold"][0][0] == "shown", "")
+_hpr_under = lambda low: _hpr_codes("plan_cold", D={"mode": "auto", "predictive_info": {}}, C={"plan_start": {"house": True}, "low_room": low, "low_room_floor": 0.0})[0]
+R.check("a plan is under its lowest from more than 0.05 K, on the lower floor too",
+        (_hpr_under(-0.05), _hpr_under(-0.06)) == ("no_limit", "under")
+        and [_hpr_codes("plan_cold", D={"mode": "auto", "two_zone_enabled": True, "predictive_info": {"power_cap_breach_c": 0.0}}, C={"plan_start": {"house": True, "lower_floor": True}, "low_lower": low, "low_lower_floor": 0.0})
+             for low in (-0.05, -0.06)] == [["kept"], ["lower_under"]], f"{_hpr_under(-0.05)} {_hpr_under(-0.06)}")
+R.check("a billed peak is shown only under a peak tariff, and a lower floor only in a house of two",
+        _hpr_codes("holds", D={"billed_peak_kw": 4.0}) == ["none_set"] and _hpr_codes("holds", D={"peak_tariff_enabled": True}) == ["none_set"]
+        and _hpr_codes("rooms", D={**_hpr_up(20.0), "reading_ok": {"upper_floor_temperature": True, "lower_floor_temperature": True}, "lower_floor_temperature": 20.0}) == ["now"]
+        and _hpr_codes("rooms", D=_hpr_up(20.0, two_zone_enabled=True)) == ["now"], "")
+_hpr_t0 = _hp_dt.utcnow()
+_hpr_own = SimpleNamespace(get_temp_bounds=lambda hour, when: (15.0, 25.0), get_comfort_temp=lambda hour, when: 21.0)
+_hpr_band = SimpleNamespace(in_force_at=lambda when: _hpr_own)
+_hpr_steps = ((_hpr_t0, 18.0, 20.0), (_hpr_t0 + timedelta(minutes=15), 19.0, 22.0))
+_hpr_low = lambda at, steps=_hpr_steps, **data: (lambda r: (r["room_floor"], r["room_wanted"]))(_hp_page._lowest_point(_hpr_band, data, None, steps, at))
+R.check("the lowest and wanted temperature are the covering step's, from its first instant up to the next one's; with none, the settings', or what the payload says is in force",
+        [_hpr_low(_hpr_t0), _hpr_low(_hpr_t0 + timedelta(minutes=15)), _hpr_low(_hpr_t0 - timedelta(minutes=1)), _hpr_low(_hpr_t0 + timedelta(hours=2), configured_min_temperature=17.0, min_temperature=16.0)]
+        == [(18.0, 20.0), (19.0, 22.0), (15.0, 21.0), (16.0, 21.0)] and _hpr_low(_hpr_t0, _hpr_steps[:1]) == (18.0, 20.0) and _hpr_low(_hpr_t0 + timedelta(minutes=15), _hpr_steps[:1]) == (15.0, 21.0), "")
+_hpr_fh = FakeHass({"sensor.a": FakeState("E7"), "sensor.b": FakeState("unknown"), "sensor.c": FakeState(""), "select.m": FakeState("heat"), "number.s": FakeState("unavailable")})
+R.check("the pump's fault text is what its sensors say, and nothing where none does",
+        _hp_page._fault_text(_hpr_fh, ("sensor.a", "sensor.b", "sensor.c", "sensor.none")) == "E7" and _hp_page._fault_text(_hpr_fh, ("sensor.b",)) is None, "")
+_hpr_ans = _hp_page._answers(_hpr_fh, {"heat_pump_mode_entity": "select.m", "space_setpoint_entity": "number.s", "pump_duty_mode": "control"}, {"pump_control": "select.m", "power_switch": "sensor.a"})
+R.check("pump control answers only when every setting of it does, and names the one that does not",
+        _hpr_ans == ({"pump_control": False, "power_switch": True}, ["number.s"]), f"{_hpr_ans}")
+_hpr_age = lambda ago, limit: (lambda d: (round(d["plan_age_minutes"]), d.get("plan_stale")))(_hp_page.gather(_hp_page.source_of(_hp_live)._replace(
+    data={**_hp_live.data, "plan_stale": None, "plan_age_minutes": 0.0, "last_optimization": _hp_dt.now() - timedelta(minutes=ago)}, stale_limit_min=limit)).tree["D"])
+R.check("the plan's age and staleness are measured when asked: stale past the limit and not at it, without a limit not judged, and a time ahead has no age",
+        [_hpr_age(45, 60.0), _hpr_age(61, 60.0), _hpr_age(-10, 60.0), _hpr_age(45, None)] == [(45, False), (61, True), (0, None), (45, None)], f"{_hpr_age(45, 60.0)} {_hpr_age(61, 60.0)}")
+_hpr_src = _hp_page.source_of(_hp_live)
+_hpr_wd = lambda data: _hp_page.gather(_hpr_src._replace(data=data)).tree["D"].get("comfort_temp_day", "absent")
+R.check("the wanted temperature is the one in force, where the payload has one at all",
+        _hpr_wd({**_hp_live.data, "comfort_temp_day": 99.0}) == _hp_page.gather(_hpr_src).tree["C"]["room_wanted"] and _hpr_wd({k: v for k, v in _hp_live.data.items() if k != "comfort_temp_day"}) == "absent", "")
+R.check("a plan of one point has no lowest tank temperature", _hp_page.gather(_hpr_src._replace(result=SimpleNamespace(dhw_temp_trajectory=[50.0], sensor_trajectory=lambda two: [20.0], zone_trajectories=lambda two: None))).tree["C"]["low_tank"] is None, "")
+_hpr_w = _hp_page._Words({"word_lower": "the lower floor"}, {}, {})
+R.check("a program code is said in words, and a time in the home's own clock",
+        _hpr_w.word("zone", "lower") == "the lower floor" and _hpr_w.word("zone", "lowers") == "lowers"
+        and _hpr_w.word("until", "2026-01-15T10:00:00+00:00") == _hp_dt.as_local(_hp_dt.parse_datetime("2026-01-15T10:00:00+00:00")).strftime("%Y-%m-%d %H:%M") and _hpr_w.word("until", "soon") == "soon", "")
+
+
+async def _hpr_back(step):
+    return f"menu of {step}"
+
+
+_hp_options._parent_menu = _hpr_back
+R.check("submitting the page goes back to its menu", _hp_asyncio.run(_hp_options.async_step_help_page({})) == "menu of help_page", "")
+_hpr_lim = lambda mould: SimpleNamespace(config=SimpleNamespace(dt_hours=0.25, in_force_at=lambda when: _hpr_own),
+                                         inputs=SimpleNamespace(start_time=_hpr_t0, limits=SimpleNamespace(min_temp_floors=mould)))
+R.check("a plan's steps carry the mould guard's floor where it is the higher, for as many steps as it has",
+        [[s[1] for s in _hp_start.steps_of(_hpr_lim(m), 3)] for m in (None, [16.0, 14.0])] == [[15.0] * 3, [16.0, 15.0, 15.0]], "")
+
+
+async def _hpr_user(user_id):
+    return {"boss": SimpleNamespace(is_admin=True), "kid": SimpleNamespace(is_admin=False)}.get(user_id)
+
+
+_hpr_asked = [_hp_asyncio.run(_hp_viewer.asked_by_admin(SimpleNamespace(auth=SimpleNamespace(async_get_user=_hpr_user)), SimpleNamespace(context=SimpleNamespace(user_id=u)))) for u in ("boss", "kid", "gone", None)]
+R.check("an action answers as to an administrator only where one called it", _hpr_asked == [True, False, False, False], f"{_hpr_asked}")
 
 from heatpump_optimizer import services as _ar_services  # noqa: E402
 
