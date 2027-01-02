@@ -2,15 +2,17 @@ INCOMPLETE
 
 # Trial for R13-STEP-INPUT: the step takes one record and returns what it booked
 
-Everything here holds for one head, the speed branch at 10b2321257fb (2027-01-02, step kernel included); nothing was run on another.
+Everything here holds for one head, the speed branch at 10b2321257fb (2027-01-02, step kernel included); the script alone was also run on two later branches (answer 7).
 "Booked figures" are the side results a step leaves on the model today (`model._step_*`). "The walk" is `simulate_trajectory_with_dhw`.
 
 ## The script
 `python3 step_input_move.py <clean tree>`, with `definitions.py` beside it, moves the tree in place in 27 s (25 s of processor time).
 At this head it moved 219 calls of the step, 47 of the walk and 72 reads of a booked figure, and found every definition it replaces.
-It changes 44 files changed, 565 insertions(+), 717 deletions(-).
+The new tree differs in 44 files, 565 lines in and 717 out.
 It prints two kinds of line for a person. `ANCHOR` names a function somebody else has changed since; its new text is then written by hand.
 `HAND` names a call no rule can move, with file, line and reason. There are 65: 30 x the step named, not called, 10 x booked figure read where the step is not called, 8 x star in the step's arguments, 6 x star in the walk's arguments, 5 x booked figure read after other code held the model, 4 x a stand-in for the step, 2 x the step and its figures in one expression.
+`--compare <old tree> <new tree>` checks that every argument stands in the field it had: 278 calls are the same. One differs on purpose: the
+coupled walk's own call now passes the pump meter's default, `None`, by position.
 
 New shape: `simulate_step(state, StepInput(power, outdoor, ...), dt, house_heat_kw=, limits=)` returns `StepResult(state, booked)`. `booked`
 carries the two tanks' refused heat, the second source's heat, the emitters' heat, the wood tank's draw and loss, and the house meter's
@@ -43,6 +45,13 @@ correction. The walk takes `DhwWalk(step_hours, dt_hours, draw_rates, valve_targ
 5. **Who else is changing these lines?** (read) one-engine-end 3e0d30ef3016 (4 package lines, 7 new test calls) and sysid-one-fit 91cbcb5a3d30
    (4 and 9; it keeps the argument `house`, which the step never reads). hot-water-step f7668c0a8009 and solve-record 7e852f6f08f0 only indent
    the walk's call. seam-pins de8c44b61eaf changes 3 lines, owner-setup-tests ec6ef7b42103 2. Run the script after the first two have landed.
+6. **Does a step get slower?** (run) No. Bytecode instructions per step, a count that load does not touch: 2,030 before and 2,050 after with one
+   floor and no valve, 4,375 and 4,395 with two floors and no valve, 7,243 and 7,203 with a valve, 7,485 and 7,444 with a wood tank. Best
+   processor times, old and new in turn: 21.5 and 21.9, 40.4 and 41.8, 96.9 and 95.9, 113.2 and 110.8 microseconds.
+7. **Does the script work on a later head?** (run) Nearly. On sysid-one-fit 91cbcb5a3d30 and on one-engine-end 3e0d30ef3016, each alone, it moves
+   220 and 221 calls of the step, 47 of the walk and 72 reads, with 65 by hand. On both it misses one definition: the line in
+   `step_implicit_nzone` that sets the tank's temperature. Neither merges into the speed head without conflicts: sysid-one-fit in
+   tests/features_model.py, one-engine-end in thermal_model.py and zone_physics.py, both in tests/structure_budgets.json.
 
 ## First failing tests to write
 - A step leaves `vars(model)` as it was, except for the prepared-plant cache.
@@ -60,4 +69,4 @@ correction. The walk takes `DhwWalk(step_hours, dt_hours, draw_rates, valve_targ
 6. features.py 24333 reads the source text of `replay_step`; tools/audit/archscore/planted/perturb/G2_dedupe.py (13, 39, 63) quotes the old
    parameters; the mutation ledger's rows for the changed functions have to be retired or pinned again.
 
-Left, in this order: `step_input_move.py --compare <old tree> <new tree>` (every argument in the field it had) and the structure score of the moved tree, both started but cut off before their results were read; the time of a step, never measured; the places to be moved by hand; the test suite on the moved tree, never run; the script on a later head, first with one-engine-end and sysid-one-fit in it.
+Left, in this order: the structure score of the moved tree, not read yet; the 65 places to be moved by hand; the test suite on the moved tree, never run; the script on the head where speed, one-engine-end and sysid-one-fit stand together.
