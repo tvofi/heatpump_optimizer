@@ -959,7 +959,7 @@ function checkNamedDocs(budget) {
 
 // ---------------------------------------------------------------------------
 // citation-presence. THE OTHER DIRECTION OF A CITATION, and until this check it
-// was a measured clean zero. `checkCitations` above asks whether a citation
+// was a measured clean zero. `checkCitations` below asks whether a citation
 // RESOLVES; `checkNamedDocs` asks whether a cited document is CLASSIFIED. Both
 // read the citation that is in front of them, so both are silent about a
 // citation that is no longer there. #1058 drove all four arms and published the
@@ -1132,7 +1132,7 @@ function checkOrphanCaps(budget) {
   if (!b) return []
   // Against the TREE's policy files, never against a caller's list: the
   // acceptance drives `checkBudgets` with the rot fixtures, and comparing the
-  // recorded caps against that list would report all 33 real files as orphans.
+  // recorded caps against that list would report every real capped file as an orphan.
   const measured = new Set(policyFiles())
   // Both per-file tables: a deletion that drops a file's line cap and keeps
   // its token cap leaves the second measuring nothing just the same.
@@ -1297,7 +1297,7 @@ function checkRuleBinding(model = null) {
   return findings
 }
 
-// The report half. The checks above refuse three shapes; this prints the whole
+// The report half. The checks above refuse four shapes (no paths, dead glob, unbound carry destination, unbound policy file); this prints the whole
 // matrix, which is the thing #1062 asked for and which no failure can be
 // written for: "which paths load rule X" has an answer on a healthy tree too.
 function cmdRuleBinding() {
@@ -1375,8 +1375,8 @@ function checkNoGh(rel, text) {
 }
 
 // ---------------------------------------------------------------------------
-// citations. Paths, path:line and named symbols, resolved with brief_lint's
-// own resolvers so there is one implementation of "does this resolve".
+// citations. Paths, path:line and named symbols (named symbols resolved via
+// symbolElsewhere/symbolAtRef here; brief_lint's symbolInTree is unused).
 
 const CODEFENCE = /^\s*(?:```|~~~)/
 // A markdown indented code block. Every fenced-or-indented block in this corpus
@@ -1427,7 +1427,7 @@ function checkCitations(rel, text) {
         })
         continue
       }
-      // A bare basename can name several files (`README.md` names four here),
+      // A bare basename can name several files (`README.md` appears in multiple dirs),
       // and resolvePathToken hands back whichever the listing yielded. Measuring
       // the line number against that one is arbitrary: it invents a failure when
       // the cited file is the longer sibling. So the citation is out of range
@@ -1453,7 +1453,7 @@ function checkCitations(rel, text) {
     const inPathLine = (idx) => pathLineSpans.some(([a, b]) => idx >= a && idx < b)
 
     // Plain path tokens, plus `.mdc` -- brief_lint's extension list has no
-    // `mdc` because a wave roster never cites one, and half of THIS corpus's
+    // `mdc` because a wave roster never cites one, and some of THIS corpus's
     // citations are `.cursor/rules/*.mdc`.
     for (const re of [PATH_TOKEN_RE, MDC_PATH_RE]) {
       re.lastIndex = 0
@@ -1516,8 +1516,7 @@ function checkCitations(rel, text) {
     seen.add(inner)
     // symbolInTree greps the whole tracked tree, and the file being linted IS
     // tracked. So a symbol invented in a policy file resolved against its own
-    // citation. brief_lint is immune only because rosters live under the
-    // `.claude/` prefix its exclude list already carries.
+    // citation. brief_lint excludes `.claude/` (and live rosters now live under `dev/programme/rosters/`).
     if (symbolElsewhere(inner, rel)) continue
     if (atSomeRef((r) => symbolAtRef(r, inner))) continue
     out.push({
@@ -1625,7 +1624,7 @@ function sizes(files) {
 //
 // The per-file caps deliberately get NO band. They are a per-document ratchet a
 // seat pays one document at a time, the payment is small and local, and a band
-// there would buy silent growth in every one of 39 files at once.
+// there would buy silent growth in every capped policy file at once.
 //
 // Absent or malformed, the band is 0 and every comparison is what it was. Not
 // `Number(_band)`: that coerced "1e12", " 1e12", [1e12] and "0x1000000" into a
@@ -1954,7 +1953,7 @@ function checkDuplicates(files) {
 // <branch>`, per dev/governance/decisions/0010-merge-commits-on-main.md. So
 // `resolvePrFromCommit` tries this pattern second, after the one below.
 // tools/release/stamp.py has a PR_RE for
-// the same job -- `\(#(\d+)\)`, unanchored -- and it is deliberately NOT reused
+// the same job -- `\(#(\d+)\)\s*$`, anchored at end -- and it is deliberately NOT reused
 // here. Measured over v6.3.18..origin/main, it collects two numbers from two of
 // the fifteen subjects, e.g.
 //
@@ -2008,7 +2007,7 @@ function resolvePrFromCommit(subject, rows) {
 // from a checkout.
 const DISPOSITION_FILES = ['dev/programme/plan-2026-09-open-issues.md', 'dev/programme/HANDOVER.md']
 
-// AND ONE FILE PER PULL REQUEST, `docs/delivery/<N>.md` -- the owner's choice on
+// AND ONE FILE PER PULL REQUEST, `dev/programme/delivery/<N>.md` (ROW_DIR) -- the owner's choice on
 // #201 (comment 5704121269) of the countermeasure costed in 5704098870. Every
 // branch appended its row at the same seam of one table, so each merge left
 // every open branch DIRTY: 31 row-only conflicts over 40 merges. A file per
@@ -2442,7 +2441,7 @@ function rowAnchor(line) {
 // no anchor at all. The rule below reads the row's PULL-REQUEST LINKS instead,
 // all of them, and a row that links none speaks for nobody. So both of those
 // shapes are untouched. They are the two null controls in `assertAcceptance`
-// directly beneath the arm that fires.
+// above the table-row arm that fires.
 //
 // A ROW MAY SPEAK FOR SEVERAL, which is the difference from the list form and is
 // deliberate. A status cell naming two pull requests is one row dispositioning
@@ -2805,7 +2804,7 @@ const FRICTION_UNLABELLED = '(unlabelled friction bullet)'
 //      `root-cause`, which is a different policy file; the two stay two keys.
 //
 // An id claimed by more than one policy file resolves to NONE of them. `README`
-// is claimed by three, and merging three documents under one key is exactly the
+// is claimed by multiple files, and merging them under one key is exactly the
 // silent merge this rule exists to refuse, so ambiguity is left unresolved and
 // the id stays verbatim.
 const BRIEF_FILE = /^dev\/governance\/(?:roles|dimensions)\//
@@ -2949,10 +2948,10 @@ const FRICTION_THRESHOLD = 3
 // family (#2410). No family may contain the passing verdict, or the family arm
 // opens rework as friction. A family must be measured in a real window
 // before it is declared -- the declaration is a claim about where the friction
-// actually split. The mutation family's last four words are #2561 section 5's
+// actually split. The mutation family includes #2561 section 5's
 // measured synonyms of the mutation obligation (v7.0.0..df6ca4bc: test-vacuous
-// on 2 pull requests, the other three on 1 each). The
-// last three mutation members are v7.0.4..7e8939d38's spellings of the same
+// on 2 pull requests, the other three on 1 each), followed by
+// v7.0.4..7e8939d38's spellings of the same
 // obligation: mutation-unpinned 2 pull requests, unpinned-site 2, mutation-survivors
 // 1, five that no other member holds (R10-RCA-MUTATION-VACUOUS.md, #2942).
 const FRICTION_FAMILIES = [
@@ -3028,8 +3027,8 @@ const bump = (hist, key, pr) => {
 // THE SAME KEYING, ONE GRAMMAR (#1240, D13-03; #1304; #1472, D13-02). The
 // blocked arm used to key every blocked verdict on the word `blocked` -- one
 // constant key, because the grammar read was only the two verdict words. It keys
-// the CLASS WORD the wave's own parser captures now: a taught word as itself and an
-// untaught word as its own row, never folded into `other`. The reason is that a class the
+// the CLASS WORD the wave's own parser captures now: taught words as themselves, aliases
+// mapped through VERDICT_ALIASES, and other unknown words as their own row. The reason is that a class the
 // grammar does not have is the drift signal, not noise. A bare
 // `blocked <sha>` routes to `other`, where web-fix-wave.js routes it (#1239). The
 // continuation after the head was this file's own reconstruction of the
@@ -3318,8 +3317,8 @@ export function statsFindings({ prs, fetched, fetchError, classes, blocks = bloc
   // prompt teaches are two (`merge`, `merge` withheld as passing), but the
   // blocked arm keys on the BLOCK CLASSES the wave script teaches, so the arm
   // informs whenever those classes read. The exclusion survives for the one
-  // degraded case that recreates the old shape: VERDICT_CLASSES unreadable,
-  // every blocked verdict falling back to `other`, one key, a constant over
+  // degraded case that recreates the old shape: VERDICT_CLASSES unreadable
+  // (statsHistogram still keys on the captured class word). The histogram still PRINTS the class and its count
   // any active window. The histogram still PRINTS the class and its count
   // either way; only the issue proposal is withheld.
   const nonPassing = [...new Set([
@@ -3427,8 +3426,8 @@ export function sunsetMarkerLine(rows) {
   const counts = SUNSET_MARKERS.map(([name, re]) => {
     let n = 0
     for (const { text } of rows) {
-      // matchAll clones the regex WITH its lastIndex, so it must be reset here:
-      // these three are shared with `checkSunset` and are left mid-walk there.
+      // matchAll clones the regex WITH its lastIndex, so it must be reset here
+      // defensively before matching (checkSunset drains them to null).
       re.lastIndex = 0
       n += [...String(text ?? '').matchAll(re)].length
     }
@@ -3441,7 +3440,7 @@ export function sunsetMarkerLine(rows) {
   return `SUNSET MARKERS: ${rows.length} policy file(s) scanned; ${counts.join(', ')} -- ${reading}`
 }
 
-// `frictionIds` null means the friction data could not be fetched. Every class
+// `friction` null means the friction data could not be fetched. Every class
 // that argues FROM ABSENCE is then withheld -- "no friction recorded" and "no
 // friction measurable" are the same opposite-claims pair --record guards
 // against, and proposing a sunset on the second would retire a live rule.
@@ -4189,7 +4188,7 @@ function assertAcceptance(derived) {
   // fixtures/policy-rot/budgets.md at 1 line (over cap). Meanwhile the other
   // fixtures have no cap at all (unclassified), and index.md names a file
   // that does not exist while omitting its neighbours.
-  // pr-body: six rotten bodies under prepr/, and one healthy one that must stay
+  // pr-body: rotten and healthy bodies under prepr/ (loop reads all of them).
   // silent. Without the healthy fixture a check that refused EVERYTHING would
   // pin just as well as one that refuses the right things, which is the shape
   // this whole acceptance exists to rule out.
@@ -4644,7 +4643,7 @@ function assertAcceptance(derived) {
   // IT IS STILL NOT SOUND, and saying so is the point. No ratio is stated here
   // and that is deliberate: the set of carriers is open, every review round has
   // added one, and a fraction over a set anyone can extend is not a coverage
-  // figure. What it refuses, stated as shapes: either flag deleted, or left
+  // figure. What it refuses, stated as shapes: any of the three flags (--paths-file, --base, --no-renames) deleted, or left
   // behind in a trailing comment, or left in the step's `name:`.
   //
   // What defeats it is one class -- a command that MENTIONS the flag without
@@ -5550,7 +5549,7 @@ function assertAcceptance(derived) {
 
   // D13-s1-01. A merge commit whose `/commits/<sha>/pulls` answer is `[]` must
   // recover its number from the merge commit's own subject, not drop silently. A
-  // commit that is neither an API hit nor that exact GitHub shape must still
+  // commit that is neither an API hit nor an accepted merge/squash shape must still
   // drop, so the fix does not turn into a second unanchored subject scan.
   pins += 5
   const gapFail = []
@@ -5714,7 +5713,7 @@ function assertAcceptance(derived) {
   }
 
   // RULE BINDING, driven on the same terms and for the same reason. Each of its
-  // three refusals is FALSE on a healthy tree, so none has a natural witness --
+  // four refusals is FALSE on a healthy tree, so none has a natural witness --
   // exactly the shape that shipped three checks measuring nothing, named in
   // policy_lint_mutants.mjs. The production default is pinned BEFORE the swap:
   // `() => []` there would make `checkRuleBinding` destructure an array, read
@@ -7261,8 +7260,7 @@ function cmdRecord(findings, { measuredRecord = false } = {}) {
 // ---------------------------------------------------------------------------
 // pr-body. The evidence sections a pull request owes were honour-system, and on
 // one day seven policy and gate pull requests merged with no independent verdict
-// at their final head. Nothing at the merge boundary noticed, because the
-// repository has no required check and no code-owner rule. This is the half of
+// at their final head. This is the half of
 // that gap a file in the repository can close: the body must SAY the things, in
 // a shape a script reads, and CI re-executes the parts that are re-executable.
 //
@@ -7446,8 +7444,7 @@ function pathsFromFile(pathsFile) {
 // 35220336323 at b1afbcf). A chain of such commits directly on top of a commit
 // the section names is accepted when EVERY commit in it has:
 //   - author and committer both the bot identity the jobs configure;
-//   - a whole message that is exactly one of the three autofix messages;
-//   - exactly one parent;
+//   - a whole message matching AUTOFIX_BOT_COMMITS (three single-parent fixes, plus two-parent `ci: merge main`);
 //   - a diff against that parent that only MODIFIES the files that message's
 //     job stages -- and, for the claims job, which only empties lists, adds no
 //     line. The
@@ -7609,7 +7606,7 @@ function carriedHead(head, names, root = ROOT) {
 // are NOT in it: merging moves the merge base to `main`'s tip. The list comes
 // from the clone (`rev-list`), not from the API, which is what keeps it cheap
 // and what keeps a red that `main` itself carried out of this pull request's
-// obligation -- the `nightly-status` precedent in `fix-review.md` step 11.
+// obligation.
 //
 // It needs the API -- a check run is not in the git clone -- and therefore a
 // credential. Where the history cannot be read the check says which heads went
@@ -7817,7 +7814,7 @@ function ghGetList(pathname, pick = (d) => (Array.isArray(d) ? d : []), token) {
 const RED_HISTORY_PICK_RUNS = (d) =>
   Array.isArray(d?.check_runs) ? d.check_runs : Array.isArray(d) ? d : []
 
-// `{ok: true, data}` with the reds, or `{ok: true, none: <why>}` when there is
+// `{ok: true, reds, commits, byCommit}`, or `{ok: true, none: <why>}` when there is
 // no history to read (not a failure; a first push has no earlier head). Or it returns
 // `{ok: false, why}` when the read failed and the run must be refused.
 function redHistoryForHead(head, slug) {
@@ -8321,7 +8318,7 @@ function cmdPrBody(args) {
   }
   const bodyPath = val('--pr-body')
   // The pull request must be authored by the hpo-author App (decision 0011);
-  // a PR authored as tvofi or any other identity is refused, fail-closed,
+  // a PR authored outside hpo-author, dependabot[bot] (dependency bump), or admitted outside authors is refused, fail-closed,
   // because an author cannot approve their own code-owned PR.
   const author = val('--author')
   const admission = outsideAdmission({ author, pullFile: val('--outside-pull'), ref: val('--outside-ref'), repo: process.env.GITHUB_REPOSITORY ?? '' })
@@ -8766,7 +8763,7 @@ function requireSince(since, mode) {
 //   child's env, so the matrix stays drivable by a seat with no token -- which
 //   it had stopped being, and which is how the false enumeration was found.
 //
-// Neither is a cron. A future caller that cannot hold a token belongs in that
+// Note: governance.yml's `record` job also runs `--record` on schedule; acceptance invokes it too. A future caller that cannot hold a token belongs in that
 // list with its arm, not in a widened guard.
 function requireToken(mode) {
   if (process.env.GITHUB_TOKEN) return
