@@ -1,0 +1,2 @@
+n	sent (UTC)	head	weight	finding	settled at	how checked
+1	00:38	3ee691acdd	blocking	day_record.py:211 and 324: a start or stop still under its 30 s debounce when the cycle's step runs leaves the whole interval's run time out of the record (p1_pending.py)	open
