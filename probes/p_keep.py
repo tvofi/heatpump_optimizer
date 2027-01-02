@@ -48,12 +48,16 @@ async def case(label, key, cfg, before, dead, raise_at, change, after_states=Non
         issues.set_issue(hass, key, True, entry_id="01HOUSE")
     up = rows(key)
     dt_util.freeze(T0 + timedelta(minutes=raise_at[-1] + 1))
+    change = dict(change)
+    wanted = change.pop("mode", None)
+    if wanted is not None:  # the mode is a choice the integration stores itself, not an option
+        await coord.async_set_mode(wanted, refresh=False)
     entry.data = {k: v for k, v in entry.data.items() if k not in drop}
     entry.options = {**{k: v for k, v in entry.options.items() if k not in drop}, **change}
     put(hass, after_states or {})
     if by_hand != "failed, no reload":
         coord = await reload(hass, entry)
-    later = []
+    later = [] if wanted is None else [f"(mode after the reload: {coord._mode})"]
     for m in AFTER:
         await at(coord, raise_at[-1] + m)
         later.append(f"+{m} {'up' if rows(key) else '-'}")
@@ -74,6 +78,13 @@ async def main():
         "ignored-cleared": ("the pump ignores a write; the person clears the set-point slot", "pump_write_ignored", duty, *takes_none, {}, None, (c.CONF_SPACE_SETPOINT_ENTITY,)),
         "ignored-observe": ("the pump ignores a write; the person sets duty to observe", "pump_write_ignored", duty, *takes_none, {c.CONF_PUMP_DUTY_MODE: "observe"}),
         "ignored-off": ("the pump ignores a write; the person sets duty off", "pump_write_ignored", duty, *takes_none, {c.CONF_PUMP_DUTY_MODE: "off"}),
+        "ignored-off-mode": ("the pump ignores a write; the person turns the optimizer off", "pump_write_ignored", duty, *takes_none, {"mode": "off"}),
+        "refused-off-mode": ("the pump refuses the disinfection switch; the person turns the optimizer off", "dhw_disinfection_reverted", tank, *wet,
+                             {"mode": "off"}, None, (), True),
+        "refused-swapped": ("the pump refuses the disinfection switch; the person picks another switch", "dhw_disinfection_reverted", tank, *wet,
+                            {c.CONF_DHW_DISINFECTION_SWITCH_ENTITY: "switch.other"}, {"switch.other": "off"}, (), True),
+        "failed-swapped": ("a boost's write raised; the person picks the switch's new name", "dhw_disinfection_write_failed", tank, *wet,
+                           {c.CONF_DHW_DISINFECTION_SWITCH_ENTITY: "switch.other"}, {"switch.other": "off"}, (), "failed"),
         "silent-null": ("the pump ignores its silent switch, nothing changed (null: must stay)", "pump_write_ignored",
                         {c.CONF_PUMP_DUTY_MODE: "control", c.CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY: "switch.silent", c.CONF_QUIET_SILENT_WINDOWS: "00:00-23:59"},
                         {"switch.silent": "off"}, {}, (30, 60, 90, 120), {}),
