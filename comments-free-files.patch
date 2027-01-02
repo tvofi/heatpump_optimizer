@@ -1,0 +1,53 @@
+diff --git a/tests/edge.py b/tests/edge.py
+index 539cf10481..a7956f9cc1 100644
+--- a/tests/edge.py
++++ b/tests/edge.py
+@@ -217,9 +217,10 @@ except Exception as e:
+     print(f"  FAIL room lift {type(e).__name__}: {e}")
+ 
+ # -- #3616 R11-OUTSIDE-ROOMS-3B: the room lift named on the production solve ----
+-# The note's cold day (winter_cold from 00:00): rooms.floor_limits' two halves
+-# into SolveLimits. The plan is the margins' alone (invariant iii), and the
+-# floor steps only the lift holds are labelled room_floor.
++# One cold day (winter_cold from 00:00): rooms.floor_limits' two halves into
++# SolveLimits. The margins alone shape the plan: naming the lift leaves the
++# power schedule equal. The floor steps only the lift holds are labelled
++# room_floor.
+ _R3_START = datetime(2026, 1, 15, 0, 0, tzinfo=UTC)
+ 
+ 
+diff --git a/tests/hastub/homeassistant/components/sensor.py b/tests/hastub/homeassistant/components/sensor.py
+index 0358c998ca..57863e34a0 100644
+--- a/tests/hastub/homeassistant/components/sensor.py
++++ b/tests/hastub/homeassistant/components/sensor.py
+@@ -102,8 +102,8 @@ class SensorEntity(Entity):
+     def state(self):
+         """The ENUM half of ``sensor/__init__.py`` SensorEntity.state.
+ 
+-        Transcribed from Home Assistant 2025.2.0 -- the floor `hacs.json`
+-        declares -- rather than reasoned out here, because a stub that is
++        Transcribed from Home Assistant 2025.2.0, older than the `hacs.json`
++        floor, rather than reasoned out here, because a stub that is
+         merely plausible is how #536 and #543 shipped. A test pins the stub
+         and the production path is never exercised as an installation runs
+         it. Only the enum and unit branches are mirrored; the numeric
+diff --git a/tests/hastub/homeassistant/data_entry_flow.py b/tests/hastub/homeassistant/data_entry_flow.py
+index e94d68d664..f721a18db8 100644
+--- a/tests/hastub/homeassistant/data_entry_flow.py
++++ b/tests/hastub/homeassistant/data_entry_flow.py
+@@ -13,11 +13,10 @@ class SectionConfig(dict):
+ class section:
+     """Groups fields into a collapsible block (#516).
+ 
+-    Mirrors ``homeassistant/data_entry_flow.py`` at the declared 2025.2.0
+-    floor (``class section`` at line 886; introduced in 2024.7.0 and absent
+-    at the 2024.6.0 floor this integration used to declare, which is why
+-    grouping was originally parked). Three behaviours are copied because
+-    tests depend on them, not for completeness:
++    Mirrors ``class section`` in ``homeassistant/data_entry_flow.py`` as of
++    Home Assistant 2025.2.0, which is older than the ``hacs.json`` floor.
++    Three behaviours are copied because tests depend on them, not for
++    completeness:
+ 
+     * ``schema`` is the ``vol.Schema`` it was handed, kept as an attribute
+       rather than merged into the parent. That attribute IS the nesting, and
