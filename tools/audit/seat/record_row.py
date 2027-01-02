@@ -632,8 +632,9 @@ def coord_comment(pr_number: int, rows: list[dict]) -> str:
 RECORD_AUTHOR = "hpo-author[bot]"
 RECORD_AUTHOR_ID = 331381602
 RECORD_BRANCH = "record/autofix"
-#: The roster suffix `row_line` appends; everything before it is re-derived.
-GROUP_TAIL = re.compile(r" \([A-Z][A-Z0-9.-]*\)\.")
+#: The roster suffix `row_line` appends, from `roster_lib.GROUP_NAME`;
+#: everything before it is re-derived.
+GROUP_TAIL = re.compile(rf" \({roster_lib.GROUP_NAME}\)\.")
 
 
 def added_lines(patch: str) -> list[str] | None:
@@ -1487,10 +1488,14 @@ def self_test() -> int:
              _file(2002, open_row_line(2002, OPEN_ROW_TITLE))]
     _grouped = [_file(1995, row_line(1995, _facts[1995]["title"], _sha,
                                      "R9-RO-4"))]
+    _grouped_lower = [_file(1995, row_line(1995, _facts[1995]["title"], _sha,
+                                           "R13-LOOPS-end"))]
     ok("automerge: valid row-only PR passes",
        automerge_refusals(_pr(), _good, _facts) == [])
     ok("automerge: a roster-suffixed row passes",
        automerge_refusals(_pr(), _grouped, _facts) == [])
+    ok("automerge: a roster-suffixed row with lower-case letters passes",
+       automerge_refusals(_pr(), _grouped_lower, _facts) == [])
     # R9-ROW-STALE, the guard half: the beat PLANS a status rewrite of an
     # existing row file, so the guard must pass the generated shape (the
     # deleted line the generator's own open row, the added line the API's
@@ -1595,6 +1600,12 @@ def self_test() -> int:
         "a row for a pull request merged into another branch": (
             _pr(), _good[:1], {1995: dict(_facts[1995],
                                           base={"ref": "side"})}),
+        "a tail that is not a group name": (
+            _pr(), [_file(1995, row_line(1995, _facts[1995]["title"], _sha,
+                                         "see notes"))], _facts),
+        "an edited title": (
+            _pr(), [_file(1995, row_line(1995, _facts[1995]["title"] + " extra",
+                                         _sha, "R13-LOOPS-end"))], _facts),
     }
     # The #2029 round-1 reviewer's path_attack cases: the exact generated
     # row at a name the generator never writes. Each must refuse alone.
