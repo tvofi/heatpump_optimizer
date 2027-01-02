@@ -33,7 +33,7 @@
 // simple-command segment inside an open pull request's `## Figures` section,
 // extracted by this file's own `figuresSection`, `candidates` and `segments`,
 // whose first word after `VAR=` assignments and shell keywords is one of
-// PROGRAMS or a literal script path -- the checker's own recogniser, not a
+// PROGRAMS or a literal script path -- reusing the extractor helpers (figure_census.mjs redefines PROGRAMS/SCRIPTISH/stripAssignments), not a
 // second one written for the count. TEMPLATED means the segment carries a
 // `<placeholder>` or a `$NAME` the body binds elsewhere. The enumerator is
 // `tools/policy/figure_census.mjs`, which imports that recogniser from
@@ -74,7 +74,7 @@
 // checked for being WELL-FORMED AND RESOLVABLE, never for being right. That is
 // what the #715 defect needed -- `gh api` has no `--arg` -- and nothing more.
 //
-// THE ONLY BODY-DERIVED DATA THAT REACHES A CHILD PROCESS is a subcommand word
+// BODY-DERIVED DATA REACHING A CHILD PROCESS is a subcommand word (or a path passed to `git cat-file` under `--at`)
 // matching /^[a-z][a-z0-9-]*$/, passed as argv to `gh <word...> --help`, with
 // no shell. `gh --help` reads no network and needs no authentication. The word
 // is argv, but the word also SELECTS WHICH PROGRAM `gh` RUNS, which is a weaker
@@ -84,7 +84,7 @@
 //
 // PER-LINE, NOT PER-BODY. A command this cannot analyse is reported
 // `unverified` with the reason, and is not an error: a seat can see which of
-// its figures were examined and which were only stated. The three refusals are
+// its figures were examined and which were only stated. Refusals include unknown git subcommands, unreachable inventories, and:
 //   - a `gh` long flag the installed `gh` does not accept for that subcommand;
 //   - a `gh` subcommand that does not exist;
 //   - a script path named as the argument of node/python3/bash that is not in

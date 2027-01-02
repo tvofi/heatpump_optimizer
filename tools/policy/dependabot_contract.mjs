@@ -34,8 +34,7 @@ export const DEPENDABOT_AUTHORS = new Set(['dependabot[bot]', 'app/dependabot'])
 // below that directory. pip is restricted to the requirements*.txt locks this
 // tree installs from; github-actions to the workflow and composite-action
 // files under .github/. The directory is compared as a string prefix, never
-// spliced into a pattern, so no regexp escape is written here: the policy
-// lint's own `printedPattern` holds the tree's one.
+// spliced into a pattern, so no regexp escape is written here.
 const ECOSYSTEM_FILES = {
   pip: (rest) => /^requirements[^/]*\.txt$/.test(rest),
   npm: (rest) => rest === 'package.json' || rest === 'package-lock.json',

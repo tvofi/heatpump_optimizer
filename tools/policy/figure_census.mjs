@@ -14,8 +14,8 @@
 // is one simple-command segment inside an open pull request's `## Figures`
 // section, extracted by `figure_lint.mjs`'s own `figuresSection`, `candidates`
 // and `segments`, whose first word after `VAR=` assignments and shell keywords
-// names a program that checker knows or is a literal script path. The recogniser
-// is imported rather than reimplemented: a census counted by a second reader of
+// names a program that checker knows or is a literal script path. The extractor
+// helpers are imported (PROGRAMS/SCRIPTISH/stripAssignments are redefined locally): a census counted by a second reader of
 // the same text measures the difference between the two readers as well as the
 // corpus, and #373 is where three agents counting "the same" census got 59, 50
 // and 124/147/50.

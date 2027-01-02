@@ -31,7 +31,7 @@
 //
 // THE CHECK SET IS DERIVED, NOT REGISTERED (tvofi's card C10). The set is
 // policy_lint.mjs's CHECKS table, the programs codeowners_gap.py reports
-// PINNED, and stamp.py's rule 4. Each entry of it is in DECLARED, naming the arm
+// PINNED, carry_audit's owed-carry, and stamp.py's rule 4. Each entry of it is in DECLARED, naming the arm
 // that covers its input or saying why it has none; an entry DECLARED lacks is
 // REFUSED as unregistered, and a DECLARED key the set no longer yields is DEAD.
 // So a new check is refused until someone says what it reads.
@@ -125,7 +125,7 @@ const HOOKS = {
   },
 }
 
-// The tree's only reader of the live ruleset is `counts.mjs:liveRequiredContexts`
+// `counts.mjs:liveRequiredContexts` reads the live ruleset here
 // and the only comparison is `requiredContextsDrift`, run here unmodified in a
 // fresh process (the reader memoizes) with `gh` answered from the object under
 // test. The branch view is derived from that object, as GitHub derives it.
@@ -257,7 +257,7 @@ const BUDGETS = {
   name: 'budgets',
   check: 'policy_lint.mjs checkBudgets, per-file arm',
   artifact: 'the sizes() row of every capped policy file',
-  // Row keys and how the file is edited so that ONLY that key's value moves.
+  // Row keys and how the file is edited so that key's value moves (addLine also moves bytes).
   edits: { lines: addLine, bytes: widen },
   ignore: {
     file: 'the row key itself, not a measurement',

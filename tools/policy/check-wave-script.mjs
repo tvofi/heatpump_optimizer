@@ -6,7 +6,7 @@
 // the RESUME is merely remembered. The reason: tests/closure.py lists `.claude/` as
 // INERT and closure.py's merge check actively FAILS if an INERT file appears in
 // a recorded closure. The gate contains a check that keeps this directory
-// unchecked. So this runs by hand, and by hand is better than not at all:
+// unchecked. It runs in governance.yml's wave-script job:
 //
 //     node tools/policy/check-wave-script.mjs
 //
@@ -17,7 +17,7 @@
 //
 // It is now wired into CI, as the `wave-script` job in .github/workflows/
 // governance.yml, on the tests/card_browser.mjs precedent. A never-scoped job
-// drives it. It was the last file in that position running by hand only.
+// drives it.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -141,7 +141,7 @@ await block('group 5', async () => {
     .flatMap((m) => [...m[1].matchAll(/'([a-z-]+)'/g)].map((x) => x[1]))
   // AND THE POPULATION IS AN OPERAND TOO. `known.length > 0` guarded the list
   // read out of the script and left the side the ENVIRONMENT decides unguarded. The
-  // rosters are discovered by scanning this directory, so "every stage is
+  // rosters are discovered by scanning `.claude/workflows`, so "every stage is
   // recognised" is vacuously true over zero files. It prints the identical
   // verdict. Measured on this branch, which is what makes it live rather than
   // theoretical -- the archive deletes three of the seven rosters:
@@ -618,7 +618,7 @@ await block('verdict disagrees with itself', async () => {
     out.results[0].merged === false, J(out.results[0]))
 })
 // THE CONTRACT'S OWN EXAMPLES MUST PARSE UNDER THE SCRIPT'S OWN GRAMMAR.
-// fix-review.md tells a reviewer what to write; VERDICT_RE above decides what
+// fix-review.md tells a reviewer what to write; web-fix-wave.js's VERDICT_RE decides what
 // the wave script will act on. For a whole session the contract said
 // `blocked: finding not carried to <stage>` -- no SHA, no class -- which the
 // regex rejects. So every reviewer following it to the letter wrote a verdict
@@ -734,10 +734,8 @@ await block('group 14 -- the two readers of a blocked verdict deliver one class'
   const badAliasKeys = Object.keys(aliases ?? {}).filter((k) => words.includes(k))
   t('VERDICT_ALIASES keys are disjoint from VERDICT_CLASSES',
     aliases != null && badAliasKeys.length === 0, J(badAliasKeys))
-  // The round-7 window's `blocked` first lines, verbatim (yield_rounds.py prints
-  // them from /issues/<n>/comments over the round's window; the audit's own
-  // harness drives both readers over them at tools/audit/round7/D13/
-  // class_vocabulary.mjs). #1418 is the taught control; alias rows pin folding
+  // The round-7 window's `blocked` first lines, verbatim. #1418 is the taught
+  // control; alias rows pin folding
   // parity and raw-spelling preservation in `why` (P838).
   const WINDOW = [
     ['1418', 'root-cause-unanswered', 'root-cause-unanswered'],
@@ -986,7 +984,7 @@ await block('the scopes', async () => {
 })
 
 console.log('-- The round driver: seats from the scopes, boxes, and the Prepare refusal')
-// The round-9 driver (readiness PR R1). `audit-find.js` dispatches one finder per
+// The round-9 driver (readiness PR R1). `audit-find.js` dispatches finders per
 // seat of dev/audit/config/scopes.json (not planSeats' rotation over the ledger)
 // on the box (cloud container) the DISPATCH block assigns it. It refuses the
 // round in Prepare unless tools/audit/check_scopes.py exits 0 at the baseline.
@@ -1035,7 +1033,7 @@ await block('the scoped round driver', async () => {
 
   // Two more readers of one thing each: the round directory both drivers write
   // and fold_ledger.py reads, and the list Prepare copies over the baseline,
-  // which prepare_baseline.sh copies too. Every driver declares both now, so an
+  // which prepare_baseline.sh copies too. audit-find.js declares both and audit-verify.js declares ROUND_DIR, so an
   // undeclared constant is a gap, never a pass (#2268: a pin armed on the
   // declaration it grades passes the driver that drops it).
   const vsrcRD = fs.readFileSync(path.join(STAY, 'audit-verify.js'), 'utf8')
@@ -1206,8 +1204,8 @@ await block('the scoped round driver', async () => {
     bxIso.length > 0 && b8prep.includes(bxIso.join(', ')) && !!outsider && !b8prep.split(/[^A-Za-z0-9-]/).includes(outsider), b8prep.slice(0, 300))
   const gi = await drive({ ...base, from: 'intake' })
   t('from "intake" runs no finder, gathers every box, then intake', gi.labels.filter(isFinder).length === 0 && gi.labels.includes('gather') && gi.labels.at(-1) === 'intake', J(gi.labels))
-  // R10-TICK (e, h): one gatherer per box, each reply read for its own box's
-  // seats only, and a reply that is JSON text parsed rather than trusted or
+  // R10-TICK (e, h): one gatherer per box (preferring a box's own seats, and
+  // falling back when another box reports an unreported seat), and JSON text parsed rather than trusted or
   // dropped. Round 10's one gatherer returned 45 reports in one reply, cut off.
   const gathers = gi.calls.filter((c) => c.label === 'gather')
   const seatBoxes = Object.keys(D.BOXES).filter((b) => D.BOXES[b].heavy.length + D.BOXES[b].light.length)
@@ -1484,7 +1482,7 @@ await block('the scoped round driver', async () => {
       /no seat of box B14/.test((await drive({ ...b11, box: 'B14', left: { 'D1-s1': ['x'] } })).error) && /takes args\.box/.test((await drive({ ...b11, left: give })).error) && /takes args\.box/.test((await drive({ ...b11, box: 'B14', left: { 'D3-s1': [] } })).error), 'not refused')
 
     // No report that came in is lost, whatever it lacks and whenever it came (the
-    // third review's blockers 1 and 2). `script` gives a seat one reply per
+    // third review's blockers 1 and 2). `scripted` gives a seat one reply per
     // dispatch, null for none; the box branch is what the collector was handed.
     const D3F = (n, title) => ({ id: `D3-s1-${n}`, scope: 'D3-s1', class_guess: 'new', step: 'D3.M1', severity: 'low', title })
     const cov = (o) => closed('D3-s1', b11).map((r, i) => (i ? r : { ...r, universe: 2, examined: 2, ...o }))
@@ -1891,8 +1889,8 @@ if (!PANEL_DRIVER) {
 console.log('-- The verification pass: one verifier per dimension, every finding to the judge')
 // Round 8, the owner's panel shape. `audit-verify.js` dispatched three verifiers
 // per panel of at most eight findings and dropped a majority-refuted finding
-// from the judge's survivors. It now dispatches ONE verifier per dimension,
-// however many findings that dimension has, plus one judge whose prompt names
+// from the judge's survivors. It now dispatches sharded verifiers per dimension
+// (SHARD_SIZE findings each via shardsFor), plus one judge whose prompt names
 // every finding. A refute is a vote the judge re-measures, never a kill.
 // Driven, not grepped: the script body runs against stubbed agent()/pipeline().
 await block('the verification pass', async () => {

@@ -258,7 +258,7 @@ export const HISTORY_LINE = /^\s*(?:>|\|?\s*BORN:|EXAMPLE|#{1,6}\s|.*\b(?:once|u
 // The ruleset OBJECT is the authoritative definition. The two are required to
 // AGREE on the context list; a disagreement is a topology this instrument
 // refuses to interpret, and it skips (loudly) rather than guessing which view
-// is the truth. Two `gh api` calls, memoized per process: about a second. What
+// is the truth. `gh api` calls (branch view, ruleset list, and each ruleset id), memoized per process. What
 // it RETURNS carries the ruleset's shape beside the contexts -- each rule's
 // type, each bypass actor's mode -- because a rule or a bypass entry that
 // changes without moving a context is still a change to what the merge boundary
@@ -383,11 +383,6 @@ export function checkRequiredContexts(rel, text, live) {
   return out
 }
 
-// Every field of a ruleset object is compared with its recorded copy, except
-// these, which GitHub rewrites with no change to the boundary (class I3, round
-// 9: D11-s1-01's `dismiss_stale_reviews_on_push` moved with this check green,
-// because it compared context names and ids and nothing else). ONE definition:
-// field_coverage.mjs imports it as the ruleset arm's IGNORE list.
 // The fields GitHub omits from a ruleset read by a token without admin, which
 // is every Actions GITHUB_TOKEN. Only these may be absent and skipped; any
 // other recorded field missing from the live read is a removal and fires.

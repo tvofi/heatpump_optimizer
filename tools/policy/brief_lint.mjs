@@ -8,7 +8,7 @@
 // `briefs`, shaped like `browser`'s), the same precedent as
 // check-wave-script.mjs and tests/card_browser.mjs.
 //
-// Four citation classes, each cheap and offline (git objects already on
+// Citation classes (classes 1-4 plus VERSION literals and derived counts), each cheap and offline (git objects already on
 // disk; no network):
 //   1. file paths        -- exist in the tree, or are cited with a tag ref
 //                            that actually carries them (`git cat-file -e
@@ -42,7 +42,7 @@
 // A named file is linted as a carry when its basename matches CARRY_FILE_RE
 // and as a roster otherwise, so re-running one file reproduces CI's verdict.
 //
-// The same four classes lint a CARRY file, `dev/programme/carries/carry-<N>.json`
+// The same classes lint a CARRY file, `dev/programme/carries/carry-<N>.json`
 // -- the brief of a stage that has no roster group. See the block above
 // `checkCarryShape` for why that shape exists and what each field pays for.
 //
@@ -92,7 +92,7 @@ function basenameMap(files) {
 }
 
 const FIXTURES = at(path.posix.join(path.relative(ROOT, HERE), 'fixtures'))
-// Rosters stay under `.claude/workflows/` until they are archived. Live carries
+// Live rosters live under `dev/programme/rosters/` (ROSTERS_DIR; only wave-3l remains under `.claude/workflows/`). Live carries
 // moved to dev/programme/carries/ (R9-RO-5); a carry still at the old path is
 // one this pull request did not move. Both directories are read, and `at`
 // follows a carry the move map relocated.
@@ -196,7 +196,7 @@ function symbolInRefTree(ref, symbol) {
   return !!(out && out.trim())
 }
 
-// One directory is excluded from "does this symbol exist anywhere":
+// Directories excluded from "does this symbol exist anywhere" (also moved targets via excludeMoved):
 //   .claude/            -- every wave-*-groups.json brief IS the text this
 //                          script is scanning, so a symbol it names would
 //                          otherwise "exist" by matching its own citation.
@@ -364,7 +364,7 @@ export const PATHLINE_RE = new RegExp(
 // module.symbol mentioned nearby in the same brief.
 const BARE_LINE_RE = /(?<!\w)(?<!\.\w{1,4}):(?<start>\d+)(?:[-\u2013](?<end>\d+))?(?!\d)/g
 
-// A brief that says "do not go looking for X" or "X does not exist" is
+// A brief that says "do not go looking for X" or "does not exist X" (preceding the token) is
 // documenting an ABSENCE on purpose (a fixer trap), not citing something it
 // expects to resolve. Skip those rather than reporting the rot the brief
 // already named.
@@ -439,7 +439,7 @@ export function checkPathLine(relPath, start, end, context, excludeStems, exact)
   const lineCount = lines.length - (lines[lines.length - 1] === '' ? 1 : 0)
   if (start > lineCount) return { ok: false, reason: `line ${start} is past end of file (${lineCount} lines)` }
   const isJs = /\.(mjs|js)$/.test(relPath)
-  const pad = exact ? 0 : 1 // an explicit range is checked as given; a single line gets +-1 for off-by-one
+  const pad = exact ? 0 : 1 // exact=true checks range as given (class 2b passes exact=false, padding by 1)
   const win = windowText(lines, start, end ?? start, pad)
   const candidates = anchorCandidatesFor(context, excludeStems)
   if (candidates.length === 0) {
@@ -572,13 +572,13 @@ function versionLiteralsIn(text) {
 // ("38 of 48 modules have errors").
 //
 // WHAT THIS REPORTS ON THE LIVE ROSTERS TODAY: nothing, and that is measured
-// rather than assumed. The seven rules match zero times across the 29 linted
+// rather than assumed. The eight brief rules (COUNT_RULES minus modules) match zero times across the linted
 // briefs; adding a 25th key to tests/structure_budgets.json -- literally "the
 // day a budget is added" -- leaves this file at TOTAL 0 over all four rosters.
 // The one brief that states the ratchet's metric count is W5-G5, whose stage is
 // "done", so STAGE_SKIP passes over it, which is right: a merged brief will not
 // be read again and a stale count in it misleads nobody. So the class is held
-// ENTIRELY by its two fixtures until a live brief states one of the seven, and
+// ENTIRELY by its two fixtures until a live brief states one of the rules, and
 // a reader who takes the live silence for coverage has it backwards. An earlier
 // draft of this comment claimed that live figure and shipped the claim; the
 // review drove the budget-file mutation above and refuted it.
@@ -771,7 +771,7 @@ function lintAfterEdges(groups, findings) {
 //     that did it removed all nine of the fixture's acceptance pins and the
 //     vacuity assertion is what caught it.
 //   * It does not run on the fixture, which is a FROZEN SNAPSHOT of the roster
-//     at 931dffe, when nine of its fifteen groups carried no `resume` at all.
+//     at 931dffe, when nine of its fourteen groups carried no `resume` at all.
 //     Those absences are the historical record and are not defects to repair;
 //     reporting them would invite a later seat to "fix" the fixture and destroy
 //     what it pins.
@@ -913,8 +913,8 @@ export const ROSTERS_DIR = path.join(ROOT, 'dev', 'programme', 'rosters')
 const CARRY_EFFECTS = new Set(['narrows', 'invalidates', 'removes'])
 const CARRY_FIELDS = ['from', 'effect', 'control', 'remeasure', 'brief']
 
-// Every issue number a LIVE roster group claims. Read from the same files the
-// no-arg run lints, so a group added tomorrow closes its own destination.
+// Every issue number a LIVE roster group claims (reads dev/programme/rosters plus workflowFiles;
+// the no-arg run lints workflowFiles only).
 //
 // A group at STAGE_SKIP is not indexed, by the same constant that skips its
 // brief. Before 2026-09-17 this indexed it anyway, so for an issue only done
@@ -942,7 +942,7 @@ export function rosterIssues(dir) {
     try {
       data = readRoster(f)
     } catch {
-      continue // that roster's own parse error is reported by lintFile
+      continue // skipped here (default run lintFiles workflowFiles only)
     }
     for (const g of data?.groups ?? []) {
       if (g?.resume?.stage === STAGE_SKIP) continue
@@ -1016,7 +1016,7 @@ export function checkCarryShape(file, data, findings, roster) {
 // Repairing them would rewrite other groups' controls, so the control lint leaves out these files and
 // only them (both its citation check and its no-path rule): the set is closed -- a new carry file is
 // never added here -- and shrinks as a carry is re-measured or consumed.
-// LEGACY_CONTROL_CAP pins that: the set may only shrink (assertLegacyControl), and a member whose
+// LEGACY_CONTROL_CAP bounds the size (<= 14; assertLegacyControl checks size <= cap), and a member whose
 // controls now lint clean must leave it.
 const LEGACY_CONTROL_CAP = 14
 // The members are data, not source: tools/policy/legacy_control_files.json, which no check pins, so a
@@ -1053,7 +1053,7 @@ export function lintCarryFile(file, { roster, legacy = LEGACY_CONTROL_FILES, mov
     if (typeof c.control === 'string' && c.control.trim() && !legacy.has(label)) {
       lintBrief(`${label} carry ${i} control`, c.control, findings, pins(c.control))
       // A control no seat can re-run is a figure, not a control (writing-for-agents.md: no enumerator,
-      // no figure). The requirement binds every carry file but the LEGACY_CONTROL_FILES recorded below.
+      // no figure). The requirement binds every carry file but the LEGACY_CONTROL_FILES recorded above.
       const names = [...c.control.matchAll(PATH_TOKEN_RE)].length + [...c.control.matchAll(PATHLINE_RE)].length
       if (!names) {
         findings.push({ group: `${label} carry ${i} control`, severity: 'error', kind: 'carry', message: 'names no path to the harness or command that re-establishes it; a bare figure or section name is not an enumerator' })
@@ -1372,7 +1372,7 @@ function printReport(file, findings) {
 // rules report and a deleted rule reports nothing.
 
 // #411 acceptance at 931dffe: the four half-II groups named in the issue.
-// min_ink_gap is not pinned: a later doc (#417 `.cursor/rules`) names it,
+// min_ink_gap is not pinned (only excluded linters and the fixture name it).
 // so the symbol check goes quiet on a merge even though lintBrief is live.
 // The nine below still go missing if lintBrief is deleted.
 const REQUIRED_931DFFE = [
@@ -1507,8 +1507,8 @@ function assertGrepExcludeBounded() {
 // negative in the same fixture. A count check is not in danger of failing to
 // shout -- the 931dffe pin above covers that -- it is in danger of shouting in
 // a genre where the same words mean something else, and only a fixture that
-// requires SILENCE from three briefs can hold that. So this asserts the exact
-// set: one error, from one group, and nothing else of any kind, which also
+// requires SILENCE from three briefs can hold that. So this checks errors only
+// (one expected error from stale-count; warnings pass).
 // keeps the three control briefs from quietly citing something.
 const COUNT_DRIFT_EXPECTED = new Map([['stale-count', 'states 999 for metrics in tests/structure_budgets.json']])
 
@@ -1546,7 +1546,7 @@ function assertCountDrift() {
 // `carry-990002.json` is malformed in one way per rule, `carry-990003.json`
 // carries nothing at all, and `carry-990004.json` is filed at an issue a
 // roster group already covers. The roster is injected so the last of those
-// pins the rule rather than the current contents of wave-5-groups.json.
+// pins the rule rather than live roster contents.
 const CARRY_FIXTURE_ROSTER = new Map([[990004, 'wave-probe-groups.json PROBE-G1']])
 const REQUIRED_CARRY = [
   { file: 'carry-990002.json', kind: 'carry', needle: '`issue` is 990009 but the filename says 990002' },
