@@ -16432,6 +16432,12 @@ async def _hpr_user(user_id):
 
 _hpr_asked = [_hp_asyncio.run(_hp_viewer.asked_by_admin(SimpleNamespace(auth=SimpleNamespace(async_get_user=_hpr_user)), SimpleNamespace(context=SimpleNamespace(user_id=u)))) for u in ("boss", "kid", "gone", None)]
 R.check("an action answers as to an administrator only where one called it", _hpr_asked == [True, False, False, False], f"{_hpr_asked}")
+R.check("step 2 edges: no planned starts before a plan or without a count; what was Fine on old readings is not known now, a proof the page keeps itself still stands; a yes or no is no figure",
+        _hpr_codes("starts", D={"insight": {"compressor_starts": {"month": 1}}, "optimization_status": "not_run", "compressor_starts": 2}) == ["month"]
+        and _hpr_codes("starts", D={"insight": {"compressor_starts": {"month": 1}}, "optimization_status": "optimal"}) == ["month"]
+        and _hpr_codes("obeyed", V={"pump_duty": {"duty_mode": "control", "retrying": [], "ledger": {"steps": [{"verdict": "delivered"}]}}}, C={"paths": {"pump_control": "commanded"}, "update_failed": True}) == ["old"]
+        and _hpr_codes("setup", R={"setup_check": _HP_CHECK}, C={"update_failed": True}) == ["no_finding"]
+        and [_hp_report._shown("number", v, ()) for v in (True, None, 2, 2.50, "x")] == [None, None, "2", "2.5", None] and _hp_report._shown("code", True, {"True"}) is None, "")
 
 from heatpump_optimizer import services as _ar_services  # noqa: E402
 
