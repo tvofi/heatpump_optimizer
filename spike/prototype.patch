@@ -50,10 +50,10 @@ index 2ee7b0082b..d09dbdfb06 100644
          self.settled.append((sample.actual_power_kw is not None, parts, metered, export_price, temps))
 diff --git a/custom_components/heatpump_optimizer/look_back.py b/custom_components/heatpump_optimizer/look_back.py
 new file mode 100644
-index 0000000000..4d32604f89
+index 0000000000..a4c054b765
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/look_back.py
-@@ -0,0 +1,151 @@
+@@ -0,0 +1,177 @@
 +"""One local day of the day record, as the card's chart draws it.
 +
 +A past day is a horizon whose values are known: the ring's cells fill the same
@@ -63,7 +63,7 @@ index 0000000000..4d32604f89
 +"""
 +from __future__ import annotations
 +
-+from collections.abc import Iterable, Sequence
++from collections.abc import Iterable, Mapping, Sequence
 +from datetime import date, datetime, time, timedelta, timezone
 +from statistics import fmean
 +from typing import Any
@@ -82,6 +82,9 @@ index 0000000000..4d32604f89
 +NO_READING = object()
 +#: The record's columns that are read once an interval.
 +READ_ONCE = ("room", "lower", "outdoor", "tank", "buffer", "sun")
++#: The record's columns that hold a figure, and the row fields that show one read once an interval.
++VALUES = tuple(name for name in COLUMNS if not name.startswith(("lap", "mode", "why")))
++TAKEN = {"room": "room", "upper": "room", "lower": "lower", "outdoor": "outdoor", "dhw_temp": "tank"}
 +#: The builders without their one-slot memo, which is the plan's.
 +_space_rows, _dhw_rows = space_forecast.__wrapped__, dhw_forecast.__wrapped__
 +
@@ -158,17 +161,54 @@ index 0000000000..4d32604f89
 +    return out
 +
 +
-+def _spoken(rows: Sequence[Any], **more: Sequence[Any]) -> list[dict[str, Any]]:
++def _spoken(rows: Sequence[Any], read: Mapping[str, Sequence[Any]], **more: Sequence[Any]) -> list[dict[str, Any]]:
 +    """The rows with the record's own columns ``more`` where the house has them, without the fields no reading was taken
 +    for, and said to be partial, as the card's series builder knows it."""
-+    known = {k: column for k, column in more.items() if any(v is not None and v is not NO_READING for v in column)}
-+    return [{"partial": True, **{k: v for k, v in {**row, **{k: c[i] for k, c in known.items()}}.items() if v is not NO_READING}}
-+            for i, row in enumerate(rows)]
++    known = {k: column for k, column in more.items() if any(_taken(v) is not None for v in column)}
++    out = []
++    for i, row in enumerate(rows):
++        row = {"partial": True, **row, **{k: column[i] for k, column in known.items()}}
++        out.append({k: v for k, v in row.items() if v is not NO_READING and not (k in TAKEN and read[TAKEN[k]][i] is NO_READING)})
++    return out
++
++
++def _taken(value: Any) -> Any:
++    return None if value is NO_READING else value
++
++
++def _horizon(ring: Ring, span: Sequence[int], read: Mapping[str, Sequence[Any]], two_zone: bool) -> Any:
++    """The columns a plan's rows are made of (``payload.PlanHorizon``), from the record's; what only a plan has is empty."""
++    none = [None] * len(span)
++    at = {field: [_taken(v) for v in read[column]] for field, column in TAKEN.items()}
++    power = {name: [None if v is None else v * PER_HOUR for v in read[name]] for name in ("space", "dhw")}
++    return {
++        "t": [_iso(q) for q in span], "price": read["price"], "price_known": [True] * len(span), **at,
++        "upper": at["upper"] if two_zone else none, "lower": at["lower"] if two_zone else none,
++        "space_power": power["space"], "dhw_power": power["dhw"], "dhw_temp_lo": none, "dhw_temp_hi": none,
++        "space_reason": _codes(ring, "why_space", span), "dhw_reason": _codes(ring, "why_dhw", span),
++        "pv_surplus": none, "space_heat_price": none, "dhw_heat_price": none,
++    }
 +
 +
 +def _sum(values: Iterable[float | None]) -> float | None:
 +    known = [v for v in values if v is not None]
 +    return round(sum(known), 4) if known else None
++
++
++def _totals(read: Mapping[str, Sequence[Any]], hot_water: bool, quarters: int) -> dict[str, float | None]:
++    """The day's sums over the cells drawn, and how many of its hours each rests on."""
++    booked = [(cost, metered) for kwh, cost, metered in zip(read["space"], read["cost"], read["metered"]) if kwh is not None]
++    return {
++        "space": _sum(read["space"]), "dhw": _sum(read["dhw"]) if hot_water else None, "cost": _sum(read["cost"]),
++        "ran_s": _sum(read["on"]), "of_h": quarters / PER_HOUR, "known_h": len(booked) / PER_HOUR,
++        "metered_h": sum(metered == 1 for _, metered in booked) / PER_HOUR,
++        "priced_h": sum(cost is not None for cost, _ in booked) / PER_HOUR,
++    }
++
++
++def _first(ring: Ring) -> str | None:
++    """The oldest quarter the ring holds."""
++    return next((_iso(q) for q in range(max(ring.last - QUARTERS + 1, 0), ring.last) if ring.has(q)), None)
 +
 +
 +def day_of(ring: Ring, day: date, *, two_zone: bool, hot_water: bool, sun: bool = True, every: int = 1,
@@ -178,46 +218,19 @@ index 0000000000..4d32604f89
 +    # The newest settled quarter is still open: the next settlement adds to it, and the plan's own step covers it.
 +    held = [q for q in range(start, min(end, ring.last)) if ring.has(q)]
 +    span = range(held[0], held[-1] + 1) if held else range(0)
-+    read = {name: readings(ring, name, span, every) if name in READ_ONCE else cells(ring, name, span)
-+            for name in COLUMNS if not name.startswith(("mode", "why", "lap"))}
-+    none = [None] * len(span)
-+    power = {name: [None if v is None else v * PER_HOUR for v in read[name]] for name in ("space", "dhw")}
++    read = {name: readings(ring, name, span, every) if name in READ_ONCE else cells(ring, name, span) for name in VALUES}
 +    hot_water = hot_water or any(read["dhw"])
-+    h: Any = {
-+        "t": [_iso(q) for q in span], "price": read["price"], "price_known": [True] * len(span), "outdoor": read["outdoor"],
-+        "space_power": power["space"], "dhw_power": power["dhw"], "room": read["room"],
-+        "upper": read["room"] if two_zone else none, "lower": read["lower"] if two_zone else none,
-+        "dhw_temp": read["tank"], "dhw_temp_lo": none, "dhw_temp_hi": none,
-+        "space_reason": _codes(ring, "why_space", span), "dhw_reason": _codes(ring, "why_dhw", span),
-+        "pv_surplus": none, "space_heat_price": none, "dhw_heat_price": none,
-+    }
++    h = _horizon(ring, span, read, two_zone)
 +    did = [_ran(*q) for q in zip(read["on"], _codes(ring, "mode", span), read["space"], read["dhw"])]
-+    booked = [q for q in zip(read["space"], read["dhw"], read["cost"], read["metered"]) if q[0] is not None]
 +    return {
-+        "day": day.isoformat(), "start": _iso(start), "end": _iso(end),
-+        "first": next((_iso(q) for q in range(max(ring.last - QUARTERS + 1, 0), ring.last) if ring.has(q)), None), "through": _iso(ring.last) if ring.last else None,
-+        "space": _spoken(_space_rows(h), buffer=read["buffer"], ran_s=read["on"]), "dhw": _spoken(_dhw_rows(h)) if hot_water else [],
++        "day": day.isoformat(), "start": _iso(start), "end": _iso(end), "first": _first(ring),
++        "through": _iso(ring.last) if ring.last else None,
++        "space": _spoken(_space_rows(h), read, buffer=read["buffer"], ran_s=read["on"]),
++        "dhw": _spoken(_dhw_rows(h), read) if hot_water else [],
 +        "sun": [{"t": t, "ghi": v} for t, v in zip(h["t"], read["sun"]) if v is not NO_READING] if sun else [],
 +        "zones": zone_rows(history, groups, span), "runs": _runs(span, did),
-+        "totals": {
-+            "space": _sum(read["space"]), "dhw": _sum(read["dhw"]) if hot_water else None, "cost": _sum(read["cost"]),
-+            "ran_s": _sum(read["on"]), "of_h": (end - start) / PER_HOUR, "known_h": len(booked) / PER_HOUR,
-+            "metered_h": sum(q[3] == 1 for q in booked) / PER_HOUR, "priced_h": sum(q[2] is not None for q in booked) / PER_HOUR,
-+        },
++        "totals": _totals(read, hot_water, end - start),
 +    }
-diff --git a/custom_components/heatpump_optimizer/plan_rows.py b/custom_components/heatpump_optimizer/plan_rows.py
-index bdbb443ef6..6b9a60c449 100644
---- a/custom_components/heatpump_optimizer/plan_rows.py
-+++ b/custom_components/heatpump_optimizer/plan_rows.py
-@@ -23,7 +23,7 @@ def horizon_of(data: Mapping[str, Any] | None) -> PlanHorizon:
- 
- 
- def _two_decimals(values: list[float | None]) -> list[float | None]:
--    return [None if v is None else round(float(v), 2) for v in values]
-+    return [v if not isinstance(v, (int, float)) else round(float(v), 2) for v in values]
- 
- 
- def _memo_rows(fn: Any) -> Any:
 diff --git a/custom_components/heatpump_optimizer/services.py b/custom_components/heatpump_optimizer/services.py
 index be0cc6dc5d..4d8fd3726b 100644
 --- a/custom_components/heatpump_optimizer/services.py
@@ -293,7 +306,7 @@ index 7446ce0577..25359d0d40 100644
      },
      # fault_log.py: closed rows [start_s, end_s, code, late], the open row
 diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-index 62ee82afa5..ba60979dfa 100644
+index 62ee82afa5..98f3c58af7 100644
 --- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
 +++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
 @@ -624,6 +624,23 @@ const STRINGS = {
@@ -320,23 +333,43 @@ index 62ee82afa5..ba60979dfa 100644
      "plan.history_unavailable":
        "No recorded history for these sensors — the recorder may be off, " +
        "or the past was never recorded.",
-@@ -6262,6 +6279,15 @@ function clockFormat(narrow) {
+@@ -6226,13 +6243,17 @@ function fmtNum(v, digits) {
+   return written(v, digits, digits);
+ }
+ 
++/** The reader's format `key`, built by `make` when it is first asked for. */
++function formatOf(key, make) {
++  const { formats } = READER;
++  if (!formats.has(key)) formats.set(key, make());
++  return formats.get(key);
++}
++
+ /** A percentage, 19 for 19 %, with the blank before the sign that the language of the words around it writes. */
+ function fmtPct(v) {
+-  const { formats } = READER;
+-  if (!formats.has("%")) {
+-    formats.set("%", new Intl.NumberFormat(ACTIVE_LANG, { style: "unit", unit: "percent", maximumFractionDigits: 0 }));
+-  }
+-  return formats.get("%").format(v + 0);
++  return formatOf("%", () => new Intl.NumberFormat(ACTIVE_LANG, { style: "unit", unit: "percent", maximumFractionDigits: 0 }))
++    .format(v + 0);
+ }
+ 
+ const PRICE_FINE_BELOW = 0.2;
+@@ -6262,6 +6283,12 @@ function clockFormat(narrow) {
    return formats.get(key);
  }
  
-+/** A date with its weekday, in the reader's language. */
++/** A date with its weekday, in the language of the words around it. */
 +function fmtDay(day) {
-+  const { own, formats } = READER;
-+  if (!formats.has("day")) {
-+    formats.set("day", new Intl.DateTimeFormat(own, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }));
-+  }
-+  return formats.get("day").format(Date.parse(`${day}T12:00Z`));
++  return formatOf("day", () => new Intl.DateTimeFormat(ACTIVE_LANG, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }))
++    .format(Date.parse(`${day}T12:00Z`));
 +}
 +
  /** A time of day as hours and minutes. */
  function fmtClock(ms) {
    return clockFormat(false).format(new Date(ms));
-@@ -6363,7 +6389,7 @@ function zoneTraces(plan, rows) {
+@@ -6363,7 +6390,7 @@ function zoneTraces(plan, rows) {
    const series = plan.attrRaw("zone_forecast", null) || {};
    const traces = ((setupTopology(plan) || {}).groups || [])
      .filter((g) => Array.isArray(series[g.id]) && series[g.id].length === rows.length)
@@ -345,7 +378,7 @@ index 62ee82afa5..ba60979dfa 100644
        name: g.row.measured === false ? L("series.zone_modelled", { name: g.label }) : g.label }));
    return traces.length ? { traces, rows: rows.map((row, i) => ({ ...row,
      ...Object.fromEntries(traces.map((t) => [t.field, t.values[i]])) })) } : null;
-@@ -7127,7 +7153,6 @@ const VIEW_ZOOM_STEP = 1.4;
+@@ -7127,7 +7154,6 @@ const VIEW_ZOOM_STEP = 1.4;
  // asking the recorder for a month. The chunk is the lazy unit -- a quick
  // peek back costs one 12 h window, never the whole span.
  const HISTORY_SPAN_MS = 48 * 3600 * 1000;
@@ -353,7 +386,7 @@ index 62ee82afa5..ba60979dfa 100644
  // How long a refused history fetch waits before anything is asked again.
  const HISTORY_RETRY_MS = 60000;
  
-@@ -11745,536 +11770,259 @@ class PlanSource {
+@@ -11745,536 +11771,271 @@ class PlanSource {
  }
  
  // ---- HistorySource ----------------------------------------------------------
@@ -444,9 +477,10 @@ index 62ee82afa5..ba60979dfa 100644
 -  /** No past to offer now: an empty recorder, or a refused fetch's wait. */
 -  paused() {
 -    return this.unavailable || Date.now() < this.retryAt;
-+  /** Whether `d` can be used as it is: its day is settled to the end, or it is newer than a plan step. */
-+  fresh(d) {
-+    return !!d && (Date.parse(d.through) >= Date.parse(d.end) || Date.now() - d.at < PLAN_STEP_MS);
++  /** When the published plan starts, null without one. Each plan follows a settlement, so a new one means new rows. */
++  planStart() {
++    const [first] = this.host.plan.forecastOf("space") || [];
++    return first ? parseStamp(first) : null;
    }
  
 -  /** The leftmost instant the view may be panned to, or null to keep the
@@ -597,6 +631,13 @@ index 62ee82afa5..ba60979dfa 100644
 -      // the render signature does not know about.
 -      this.host.renderForced();
 -    };
++  /** Whether `d` can be used as it is: its day is settled to the end, or no plan has come since and it is newer
++   * than a plan step. */
++  fresh(d) {
++    return !!d && (Date.parse(d.through) >= Date.parse(d.end) ||
++      (d.plan === this.planStart() && Date.now() - d.at < PLAN_STEP_MS));
++  }
++
 +  /** What the record says of `day` ("" is today), or null when the question was refused. */
 +  ask(day) {
 +    const held = this.days.get(day);
@@ -606,6 +647,7 @@ index 62ee82afa5..ba60979dfa 100644
 +  }
 +
 +  async fetch(day, gen) {
++    const plan = this.planStart();
 +    let got = null;
      try {
 -      const ids = this.entityIds();
@@ -660,7 +702,7 @@ index 62ee82afa5..ba60979dfa 100644
 +        { ...(entry && { entry_id: entry }), ...(day && { day }) }, true);
 +      const all = Object.values(res.response.days);
 +      // Two houses and no entry to tell them apart: no day rather than the other house's.
-+      if (all.length === 1) got = { ...all[0], at: Date.now() };
++      if (all.length === 1) got = { ...all[0], at: Date.now(), plan };
 +    } catch (_err) { /* said by `noteHtml` */ }
 +    this.asking.delete(day);
 +    if (gen !== this.generation) return null;
@@ -920,6 +962,38 @@ index 62ee82afa5..ba60979dfa 100644
 +    this.asking.clear();
 +  }
 +}
++
++/** The date `n` days from `day`: dates, not instants, so no clock change moves them. */
++const shiftDay = (day, n) =>
++  new Date(Date.parse(`${day}T12:00Z`) + n * 86400000).toISOString().slice(0, 10);
++
++/** Whether the clock is inside the day `d`. */
++const holdsNow = (d) => !!d && Date.parse(d.start) <= Date.now() && Date.now() < Date.parse(d.end);
++
++/** The day bar's rules, emitted with the bar alone, as the boost row's are: a card that never opens the large plan
++ * carries the stylesheet it carried before. */
++const DAY_STYLE = `<style>
++      .daybar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hpo-space-2, 8px); margin: 0 0 var(--hpo-space-2, 8px); }
++      .day-act { min-width: 44px; min-height: 44px; font: inherit; cursor: pointer; color: inherit; background: none;
++        border: 1px solid currentColor; border-radius: 6px; }
++      .day-act:focus-visible { outline: 2px solid var(--hpo-primary, #03a9f4); }
++      .day-act:disabled { opacity: 0.4; cursor: default; }
++      .day-name { min-width: 11em; text-align: center; }
++      .day-sum { flex: 1 1 16em; }
++      .day-text { display: block; width: 100%; height: 6em; box-sizing: border-box; font-family: monospace; }
++</style>`;
++
++// ---- DayBar -----------------------------------------------------------------
++// One local day of the past on the Plan page: back from the plan to today and on
++// to the first recorded day, its totals, and its text to save. The day is a
++// window of the same chart (`window()`), so zoom, pan and hover are the chart's.
++class DayBar {
++  constructor(host) {
++    this.host = host;
++    // The day shown, null for the plan.
++    this.day = null;
++    this.saving = false;
++  }
  
 -/** The recorded past a plan's series may carry: each overlay point cut to
 - * the HISTORY_FIELDS the install's own published plan carries a value for.
@@ -935,27 +1009,11 @@ index 62ee82afa5..ba60979dfa 100644
 -    for (const field of fields) if (field in p) q[field] = p[field];
 -    return q;
 -  });
-+/** The date `n` days from `day`: dates, not instants, so no clock change moves them. */
-+const shiftDay = (day, n) =>
-+  new Date(Date.parse(`${day}T12:00Z`) + n * 86400000).toISOString().slice(0, 10);
-+
-+/** Whether the clock is inside the day `d`. */
-+const holdsNow = (d) => !!d && Date.parse(d.start) <= Date.now() && Date.now() < Date.parse(d.end);
-+
-+/** The day bar's rules, emitted with the bar alone, as the boost row's are: a card that never opens the large
-+ * plan carries the stylesheet it carried before. */
-+function dayStyleBlock(darkMode) {
-+  const floor = _coarsePointer() ? TARGET_MIN_PX_COARSE : TARGET_MIN_PX;
-+  return `<style>${themeFallbacks(`
-+      .daybar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hpo-space-2, 8px); margin: 0 0 var(--hpo-space-2, 8px); }
-+      .day-back, .day-fwd { min-width: ${floor}px; min-height: ${floor}px; font: inherit; cursor: pointer; border: 1px solid var(--hpo-divider, #e0e0e0);
-+        border-radius: 0.35em; background: var(--hpo-surface, #ffffff); color: var(--hpo-text, #212121); }
-+      .day-back:disabled, .day-fwd:disabled { opacity: 0.4; cursor: default; }
-+      .day-name { min-width: 11em; text-align: center; }
-+      .day-sum { flex: 1 1 16em; font-size: var(--hpo-text-sm, 13px); color: var(--hpo-text-2, #727272); }
-+      .day-text { display: block; width: 100%; height: 6em; box-sizing: border-box; font-family: monospace; }
-+`, darkMode)}</style>`;
- }
+-}
++  /** What the record says of the day shown, or null for the plan. */
++  shown() {
++    return (this.day !== null && this.host.histSource.days.get(this.day)) || null;
++  }
  
 -/** One plan step [t, end) of a time-sorted {t, v} log. `undefined` when no
 - * sample speaks for the step (before the sensor's first row); null -- a
@@ -1016,23 +1074,6 @@ index 62ee82afa5..ba60979dfa 100644
 -  if (lean) q.push("minimal_response", "no_attributes");
 -  else q.push("significant_changes_only=0");
 -  return `history/period/${encodeURIComponent(isoOf(startMs))}?${q.join("&")}`;
-+// ---- DayBar -----------------------------------------------------------------
-+// One local day of the past on the Plan page: back from the plan to today and on
-+// to the first recorded day, its totals, and its text to save. The day is a
-+// window of the same chart (`window()`), so zoom, pan and hover are the chart's.
-+class DayBar {
-+  constructor(host) {
-+    this.host = host;
-+    // The day shown, null for the plan.
-+    this.day = null;
-+    this.saving = false;
-+  }
-+
-+  /** What the record says of the day shown, or null for the plan. */
-+  shown() {
-+    return (this.day !== null && this.host.histSource.days.get(this.day)) || null;
-+  }
-+
 +  /** The chart's window for the day shown, as `defaultWindow` gives the plan's. */
 +  window() {
 +    const d = this.shown();
@@ -1071,33 +1112,38 @@ index 62ee82afa5..ba60979dfa 100644
 +    const oldest = d && !(Date.parse(d.first) < Date.parse(d.start));
 +    const some = d && d.space.length;
 +    const name = !d ? L("day.plan") : holdsNow(d) ? `${L("day.today")}, ${fmtDay(d.day)}` : fmtDay(d.day);
-+    return `${dayStyleBlock(isDarkMode(this.host.hass))}<div class="daybar">
-+      <button type="button" class="day-back"${nameAttrs("day.back")}${oldest ? " disabled" : ""}>&#9664;</button>
++    return `${DAY_STYLE}<div class="daybar">
++      <button type="button" class="day-act day-back"${nameAttrs("day.back")}${oldest ? " disabled" : ""}>&#9664;</button>
 +      <span class="day-name" role="status">${esc(name)}</span>
-+      <button type="button" class="day-fwd"${nameAttrs("day.forward")}${d ? "" : " disabled"}>&#9654;</button>
-+      ${some ? `<span class="day-sum">${esc(this.sums(d.totals))}</span>
-+      <button type="button" class="fact-act day-save" aria-expanded="${this.saving}">${esc(L("day.save"))}</button>` : ""}</div>${
++      <button type="button" class="day-act day-fwd"${nameAttrs("day.forward")}${d ? "" : " disabled"}>&#9654;</button>
++      ${some ? `<span class="day-sum hist-note">${esc(this.sums(d.totals))}</span>
++      <button type="button" class="day-act day-save" aria-expanded="${this.saving}">${esc(L("day.save"))}</button>` : ""}</div>${
 +      d && !some ? `<div class="hist-note" role="status">${esc(L("day.empty"))}</div>` : ""}${
 +      some && this.saving ? `<div class="hist-note">${esc(L("day.save_note"))}
 +      <textarea class="day-text" readonly aria-label="${esc(L("day.save"))}">${esc(this.text())}</textarea>
-+      <button type="button" class="fact-act day-file">${esc(L("day.download"))}</button></div>` : ""}`;
++      <button type="button" class="day-act day-file">${esc(L("day.download"))}</button></div>` : ""}`;
 +  }
 +
 +  /** The day as it is saved: what the service answered, and nothing the card worked out. */
 +  text() {
-+    const { at, ...d } = this.shown();
++    const { at, plan, ...d } = this.shown();
 +    return JSON.stringify(d);
 +  }
 +
 +  attach(root) {
-+    onButton(root, ".day-back", () => this.go(-1));
-+    onButton(root, ".day-fwd", () => this.go(1));
-+    onButton(root, ".day-save", () => { this.saving = !this.saving; this.host.renderForced(); });
-+    onButton(root, ".day-file", () => {
-+      const url = URL.createObjectURL(new Blob([this.text()], { type: "application/json" }));
-+      navigateTo(url, `heatpump_optimizer-${this.day}.json`);
-+      setTimeout(() => URL.revokeObjectURL(url), 60000);
-+    });
++    const press = {
++      ".day-back": () => this.go(-1),
++      ".day-fwd": () => this.go(1),
++      ".day-save": () => { this.saving = !this.saving; this.host.renderForced(); },
++      ".day-file": () => this.download(),
++    };
++    for (const [selector, run] of Object.entries(press)) onButton(root, selector, run);
++  }
++
++  download() {
++    const url = URL.createObjectURL(new Blob([this.text()], { type: "application/json" }));
++    navigateTo(url, `heatpump_optimizer-${this.day}.json`);
++    setTimeout(() => URL.revokeObjectURL(url), 60000);
 +  }
 +
 +  onDialogClosed() {
@@ -1108,7 +1154,7 @@ index 62ee82afa5..ba60979dfa 100644
  }
  
  // ---- Chart geometry: screen <-> chart ---------------------------------------
-@@ -13891,6 +13639,8 @@ function idleWhyHtml(rows, ctx) {
+@@ -13891,6 +13652,8 @@ function idleWhyHtml(rows, ctx) {
    if (exact.length) {
      return whyBlock("why.because", exact.map((r) => L(IDLE_SUB_LINE[r])));
    }
@@ -1117,7 +1163,7 @@ index 62ee82afa5..ba60979dfa 100644
    const unit = ctx.priceUnit || "";
    const lines = [];
  
-@@ -14193,8 +13943,12 @@ function headlineSignature(plan, cfg, indoor, now) {
+@@ -14193,8 +13956,12 @@ function headlineSignature(plan, cfg, indoor, now) {
   * The sensor the chart's corner "now" reading already resolves: the upper
   * floor in two-zone mode and the room otherwise, both written from one read. */
  function indoorState(host) {
@@ -1132,7 +1178,7 @@ index 62ee82afa5..ba60979dfa 100644
  }
  
  /** The unit a temperature reading states for itself: a °F household's is served in °F. */
-@@ -16805,6 +16559,7 @@ class ExpandedDialog {
+@@ -16805,6 +16572,7 @@ class ExpandedDialog {
      // The pan/zoom view dies with the session it belonged to (see
      // ViewWindow.onDialogClosed for why).
      this.host.view.onDialogClosed();
@@ -1140,7 +1186,7 @@ index 62ee82afa5..ba60979dfa 100644
    }
  
    open() {
-@@ -17415,8 +17170,7 @@ class LaneEditor {
+@@ -17415,8 +17183,7 @@ class LaneEditor {
        // hot_water in the hot water lane, every other heating mode in the
        // heating lane. Locked-looking, and never a target: the past is not
        // editable.
@@ -1150,7 +1196,7 @@ index 62ee82afa5..ba60979dfa 100644
          if (!ACTION_HEATING_MODES.has(run.mode)) continue;
          if ((run.mode === "hot_water") !== (spec.channel === "dhw")) continue;
          const stop = Math.min(run.end, lo);
-@@ -22810,6 +22564,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+@@ -22810,6 +22577,7 @@ class HeatpumpOptimizerCard extends PlanCard {
      // hass/renderForced, and the host mediates between it and the view: no
      // arrow between it and view, so the graph stays a chain.
      this.histSource = new HistorySource(this);
@@ -1158,7 +1204,7 @@ index 62ee82afa5..ba60979dfa 100644
      // The boost row (R11-OWNER-BOOST-DURATION): reads the plan source only.
      this.boostStrip = new BoostStrip(this);
      // Whether the score breakdown panel is open (#2). Instance state, not
-@@ -23232,9 +22987,10 @@ class HeatpumpOptimizerCard extends PlanCard {
+@@ -23232,9 +23000,10 @@ class HeatpumpOptimizerCard extends PlanCard {
                ? advisorPageHtml(this)
                : page === "health"
                ? healthPageHtml(this)
@@ -1170,7 +1216,7 @@ index 62ee82afa5..ba60979dfa 100644
        dialog = this.dialog.html({
          title: this._title(),
          pill: healthPillHtml(this.plan),
-@@ -23318,6 +23074,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+@@ -23318,6 +23087,7 @@ class HeatpumpOptimizerCard extends PlanCard {
        attachBody: (dlg) => {
          this.plan.bindAwayStrip(dlg);
          this.boostStrip.bind(dlg);
@@ -1178,7 +1224,7 @@ index 62ee82afa5..ba60979dfa 100644
          this.layoutEditor.attach(dlg);
          this.setup.attach(dlg, { layoutEditing: () => this.layoutEditor.editing() });
          this.setup.applyNote(dlg);
-@@ -23348,13 +23105,14 @@ class HeatpumpOptimizerCard extends PlanCard {
+@@ -23348,13 +23118,14 @@ class HeatpumpOptimizerCard extends PlanCard {
    _chartBlock(built, expanded) {
      // #1495: read once and passed in, so both the dimmed traces and the label
      // agree on the same value rather than each re-reading the plan sensor.
@@ -1195,7 +1241,7 @@ index 62ee82afa5..ba60979dfa 100644
        : { value: stateNumber(indoor), unit: readingUnit(indoor) };
      const { svg, plot, geom, viewH, top } = renderChart(built, {
        expanded,
-@@ -23718,8 +23476,9 @@ class HeatpumpOptimizerCard extends PlanCard {
+@@ -23718,8 +23489,9 @@ class HeatpumpOptimizerCard extends PlanCard {
      if (tt) {
        const plan = this.plan;
        tt.innerHTML = tooltipHtml(rows, idleWhyHtml(rows, {
@@ -1207,7 +1253,7 @@ index 62ee82afa5..ba60979dfa 100644
          dhwMin: plan.attr("dhw_min_temperature", null),
          priceUnit: plan.priceUnit(),
        }));
-@@ -23770,7 +23529,8 @@ class HeatpumpOptimizerCard extends PlanCard {
+@@ -23770,7 +23542,8 @@ class HeatpumpOptimizerCard extends PlanCard {
      const solarFc = plan.forecast(plan.resolveEntity("solar")) || [];
      // Window from the published series, then overlay. Prepending at wall-clock
      // now before this would drop a historical fixture out of [now, now+hours].
@@ -1217,7 +1263,7 @@ index 62ee82afa5..ba60979dfa 100644
      const dhwSt = planState(plan, "dhw");
      const dhwAttrs = attrsOf(dhwSt);
      // Display order (#1260): the resolved per-day schedule the plan was
-@@ -23801,33 +23561,16 @@ class HeatpumpOptimizerCard extends PlanCard {
+@@ -23801,33 +23574,16 @@ class HeatpumpOptimizerCard extends PlanCard {
      // call `_buildSeries()` for exactly this side effect.
      //
      // The history bound rides along: the recorded past extends the floor
@@ -1260,7 +1306,7 @@ index 62ee82afa5..ba60979dfa 100644
        windowStart: view.start,
        windowEnd: view.end,
        hidden: this.legend.hidden,
-@@ -23837,9 +23580,8 @@ class HeatpumpOptimizerCard extends PlanCard {
+@@ -23837,9 +23593,8 @@ class HeatpumpOptimizerCard extends PlanCard {
      // Panned into the recorded past, the axes also span the live window's
      // plan (renderChart): one scale across the pan, so the past reads on
      // the scales the plan beside it uses (tvofi, 2026-09-26).
@@ -1272,7 +1318,7 @@ index 62ee82afa5..ba60979dfa 100644
          windowStart: dw.start, windowEnd: dw.end,
          hidden: this.legend.hidden, zoomed: this.view.zoomed, zones,
        }).series;
-@@ -23851,7 +23593,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+@@ -23851,7 +23606,7 @@ class HeatpumpOptimizerCard extends PlanCard {
      // The actioned chip must not read "no data" while the mode band draws
      // under it: on an install without the power attribute the band IS the
      // series, so it is the band that decides the chip.
@@ -1281,3 +1327,20 @@ index 62ee82afa5..ba60979dfa 100644
        const s = built.series.find((x) => x.key === "actioned");
        if (s) s.hasData = true;
      }
+diff --git a/tests/hastub/homeassistant/helpers/config_validation.py b/tests/hastub/homeassistant/helpers/config_validation.py
+index 282c63f08f..dc5bd67a22 100644
+--- a/tests/hastub/homeassistant/helpers/config_validation.py
++++ b/tests/hastub/homeassistant/helpers/config_validation.py
+@@ -4,6 +4,12 @@ def positive_int(v): return int(v)
+ def positive_float(v): return float(v)
+ 
+ 
++def date(value):
++    """A date, or its text, as Home Assistant's own takes it."""
++    from datetime import date as day
++    return value if type(value) is day else day.fromisoformat(value)
++
++
+ def entity_id(value):
+     """Upstream ``cv.entity_id``: lower-cased ``domain.object_id`` or Invalid."""
+     import re

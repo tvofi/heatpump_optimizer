@@ -77,7 +77,7 @@ const plain = (h) => h.replace(/<\/(div|li|span)>/g, " / ").replace(/<[^>]+>/g, 
   const names = [];
   for (; steps < 30; steps++) {
     const back = c.shadowRoot.querySelector(".day-back");
-    if (/<button[^>]*class="day-back"[^>]* disabled/.test(dialogHtml(c))) break;
+    if (/<button[^>]*class="day-act day-back"[^>]* disabled/.test(dialogHtml(c))) break;
     await c.dayBar.go(-1);
     names.push(c.dayBar.day);
     const d = fortnight[c.dayBar.day];
