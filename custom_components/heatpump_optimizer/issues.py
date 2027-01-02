@@ -116,6 +116,21 @@ def clear_issue(hass: Any, issue_id: str, entry_id: str | None = None) -> bool:
     return True
 
 
+def up_now(hass: Any, entry_id: str) -> dict[str, tuple[str, dict[str, str]]]:
+    """``entry_id``'s notices that are up and not ignored: issue id -> its text's key and placeholders.
+
+    Those of no entry too. One that only other entries hold, or whose id names another entry, is theirs.
+    """
+    others = [e.entry_id for e in hass.config_entries.async_entries(DOMAIN) if e.entry_id != entry_id]
+    held = _HOLDERS.get(hass, {})
+    return {
+        issue_id: (found.translation_key or issue_id, found.translation_placeholders or {})
+        for (domain, issue_id), found in ir.async_get(hass).issues.items()
+        if domain == DOMAIN and found.active and found.dismissed_version is None
+        and entry_id in (held.get(issue_id) or {entry_id: None}) and not any(other in issue_id for other in others)
+    }
+
+
 def note_plan_breaches(hass: Any, entry: HeatPumpOptimizerConfigEntry, data: Any) -> None:
     """Raise or clear this entry's notices that its plan goes under a floor (D6-s6-01).
 

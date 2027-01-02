@@ -2835,7 +2835,25 @@
         "efficiency_unmeasured": "Inte uppmätt: mätarna gav inget att bedöma det på.",
         "efficiency_last": "{cop}, uppmätt {at}. För lite hittills att jämföra med.",
         "efficiency_as_before": "{cop}, som förut i samma väder.",
-        "copy_report": "Kopiera detta om du vill be om hjälp. Det nämner ingen givare, inget rum och ingen person:"
+        "copy_report": "Kopiera detta om du vill be om hjälp. Det nämner ingen givare, inget rum och ingen person:",
+        "name_prices": "Elpriser",
+        "name_forecast": "Väder- och solprognos",
+        "name_notices": "Övriga öppna meddelanden",
+        "prices_no_record": "Inte tillfrågad än sedan start.",
+        "forecast_no_record": "Inte tillfrågad än sedan start.",
+        "prices_price_failed": "{n} försök har misslyckats sedan {at}, och inget har lyckats sedan start.",
+        "prices_price_failing": "{n} försök har misslyckats sedan {at}. Planen använder de senast kända priserna så länge de räcker.",
+        "prices_none": "Inget pris är känt för de kommande timmarna.",
+        "prices_known": "Kända för de närmaste {hours} h. Senaste svar {at}.",
+        "forecast_weather_failed": "Väder: {n} försök har misslyckats sedan {at}. Planen antar att vädret nu håller i sig.",
+        "forecast_weather_failing": "Väder: {n} försök har misslyckats sedan {at}. Planen använder den senaste prognosen.",
+        "forecast_reaches": "Väder: räcker {hours} h framåt. Senaste svar {at}.",
+        "forecast_sun_failed": "Sol: {n} försök har misslyckats sedan {at}, och inget har lyckats sedan start.",
+        "forecast_sun_failing": "Sol: {n} försök har misslyckats sedan {at}. Planen använder den senaste prognosen.",
+        "forecast_sun": "Sol: senaste svar {at}.",
+        "notices_no_record": "Inte känt förrän givarna har lästs en gång.",
+        "notices_open": "{notice}. Det står under Reparationer i Home Assistant.",
+        "notices_none": "Inga."
       }
     },
     "help_symptom": {

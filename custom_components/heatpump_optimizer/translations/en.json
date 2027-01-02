@@ -2835,7 +2835,25 @@
         "efficiency_unmeasured": "Not measured: the meters gave nothing to judge it by.",
         "efficiency_last": "{cop}, measured {at}. Too little so far to compare.",
         "efficiency_as_before": "{cop}, as before in the same weather.",
-        "copy_report": "To ask for help, copy this. It names no sensor, room or person:"
+        "copy_report": "To ask for help, copy this. It names no sensor, room or person:",
+        "name_prices": "Electricity prices",
+        "name_forecast": "Weather and sun forecast",
+        "name_notices": "Other open notices",
+        "prices_no_record": "Not asked yet since the start.",
+        "forecast_no_record": "Not asked yet since the start.",
+        "prices_price_failed": "{n} attempts have failed since {at}, and none has worked since the start.",
+        "prices_price_failing": "{n} attempts have failed since {at}. The plan uses the last known prices while they last.",
+        "prices_none": "No price is known for the hours ahead.",
+        "prices_known": "Known for the next {hours} h. Last answer {at}.",
+        "forecast_weather_failed": "Weather: {n} attempts have failed since {at}. The plan assumes the weather now goes on.",
+        "forecast_weather_failing": "Weather: {n} attempts have failed since {at}. The plan uses the last forecast.",
+        "forecast_reaches": "Weather: reaches {hours} h ahead. Last answer {at}.",
+        "forecast_sun_failed": "Sun: {n} attempts have failed since {at}, and none has worked since the start.",
+        "forecast_sun_failing": "Sun: {n} attempts have failed since {at}. The plan uses the last forecast.",
+        "forecast_sun": "Sun: last answer {at}.",
+        "notices_no_record": "Not known until the sensors have been read once.",
+        "notices_open": "{notice}. It stands under Repairs in Home Assistant.",
+        "notices_none": "None."
       }
     },
     "help_symptom": {

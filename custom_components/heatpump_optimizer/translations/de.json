@@ -2835,7 +2835,25 @@
         "efficiency_unmeasured": "Nicht gemessen: Die Zähler gaben nichts her, woran man es beurteilen könnte.",
         "efficiency_last": "{cop}, gemessen am {at}. Bisher zu wenig zum Vergleichen.",
         "efficiency_as_before": "{cop}, wie früher bei gleichem Wetter.",
-        "copy_report": "Kopieren Sie dies, wenn Sie um Hilfe bitten. Es nennt keinen Sensor, keinen Raum und keine Person:"
+        "copy_report": "Kopieren Sie dies, wenn Sie um Hilfe bitten. Es nennt keinen Sensor, keinen Raum und keine Person:",
+        "name_prices": "Strompreise",
+        "name_forecast": "Wetter- und Sonnenprognose",
+        "name_notices": "Weitere offene Hinweise",
+        "prices_no_record": "Seit dem Start noch nicht abgefragt.",
+        "forecast_no_record": "Seit dem Start noch nicht abgefragt.",
+        "prices_price_failed": "{n} Versuche sind seit {at} fehlgeschlagen, seit dem Start war keiner erfolgreich.",
+        "prices_price_failing": "{n} Versuche sind seit {at} fehlgeschlagen. Der Plan nutzt die zuletzt bekannten Preise, solange sie reichen.",
+        "prices_none": "Für die kommenden Stunden ist kein Preis bekannt.",
+        "prices_known": "Bekannt für die nächsten {hours} h. Letzte Antwort {at}.",
+        "forecast_weather_failed": "Wetter: {n} Versuche sind seit {at} fehlgeschlagen. Der Plan nimmt an, dass das jetzige Wetter anhält.",
+        "forecast_weather_failing": "Wetter: {n} Versuche sind seit {at} fehlgeschlagen. Der Plan nutzt die letzte Prognose.",
+        "forecast_reaches": "Wetter: reicht {hours} h voraus. Letzte Antwort {at}.",
+        "forecast_sun_failed": "Sonne: {n} Versuche sind seit {at} fehlgeschlagen, seit dem Start war keiner erfolgreich.",
+        "forecast_sun_failing": "Sonne: {n} Versuche sind seit {at} fehlgeschlagen. Der Plan nutzt die letzte Prognose.",
+        "forecast_sun": "Sonne: letzte Antwort {at}.",
+        "notices_no_record": "Nicht bekannt, bis die Sensoren einmal gelesen wurden.",
+        "notices_open": "{notice}. Es steht unter Reparaturen in Home Assistant.",
+        "notices_none": "Keine."
       }
     },
     "help_symptom": {

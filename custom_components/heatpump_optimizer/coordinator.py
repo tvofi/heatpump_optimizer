@@ -193,7 +193,7 @@ from .external_heat import (
     ExternalHeatObservation,
     wood_mean_temperature,
 )
-from . import plan_start
+from . import link_log, plan_start
 from . import away as away_mode
 from . import external_heat as extheat
 from . import boost
@@ -4508,6 +4508,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _tibber_fetch_failed(self, reason: PriceFailure, *, exc_info: bool = False, auth: bool = False) -> None:
         """Record a failed price fetch: ``issues.note_price_outage`` logs and bridges it, else its error is raised."""
         self._tibber_outage_cycles += 1
+        link_log.failed(self.entry, "price", reason.kind)
         if not issues.note_price_outage(self.hass, reason, self._tibber_outage_cycles, exc_info,
                                         not auth and self._known_prices_for([plan_step_start(dt_util.now())]),
                                         (f"price_feed_stale{reason.price_suffix}", reason.price_placeholders()),
@@ -4523,6 +4524,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if cycles:
             issues.clear_issue(self.hass, "price_feed_stale", self.entry.entry_id)
         self._tibber_outage_cycles = 0
+        link_log.answered(self.entry, "price")
         self._tibber_reauth_started = False
         return cycles
 
@@ -4635,6 +4637,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         else:
             _LOGGER.debug("Weather forecast still failing (%s)", reason)
         self._weather_outage_cycles += 1
+        link_log.failed(self.entry, "weather", "network")
         if self._weather_stale_since is None:
             self._weather_stale_since = dt_util.now()
 
@@ -4646,6 +4649,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 self._weather_outage_cycles,
             )
         self._weather_outage_cycles = 0
+        link_log.answered(self.entry, "weather")
         self._weather_stale_since = None
 
     def weather_stale_hours(self) -> float | None:
@@ -4712,6 +4716,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._open_meteo = OpenMeteoSolar(self.hass, latitude, longitude)
 
         await self._open_meteo.async_refresh(dt_util.utcnow())
+        link_log.adopt(self.entry, "sun", *self._open_meteo.standing)
 
     def _solar_forecast_view(self, hours: int = 48) -> list[SolarForecastStep]:
         """Upcoming irradiance as timestamped points, for sensor attributes."""

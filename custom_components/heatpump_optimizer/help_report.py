@@ -33,6 +33,14 @@ REPORT: dict[str, dict[str, dict[str, str]]] = {
         "update_failed": {}, "mode": {"mode": CODE}, "failed": {"n": NUM}, "none": {}, "stale": {"age": NUM},
         "short": {}, "made": {"age": NUM}, "rough": {"age": NUM},
     },
+    "prices": {
+        "no_record": {}, "price_failed": {"n": NUM, "error": CODE}, "price_failing": {"n": NUM, "error": CODE}, "none": {},
+        "known": {"hours": NUM},
+    },
+    "forecast": {
+        "no_record": {}, "weather_failed": {"n": NUM}, "weather_failing": {"n": NUM}, "reaches": {"hours": NUM},
+        "sun_failed": {"n": NUM}, "sun_failing": {"n": NUM}, "sun": {},
+    },
     "sensors": {
         "unread": {}, "none": {}, "problem": {"role": CODE, "problem": CODE, "age": NUM},
         "problem_now": {"role": CODE, "problem": CODE}, "room_dead": {"n": NUM, "problem": CODE},
@@ -85,6 +93,7 @@ REPORT: dict[str, dict[str, dict[str, str]]] = {
     "bacteria": {"no_tank": {}, "off": {}, "switch": {}, "overdue": {"hours": NUM}, "unseen": {}, "done": {"hours": NUM}},
     "saving": {"none": {}, "not_comparable": {}, "month": {"money": NUM, "pct": NUM}},
     "efficiency": {"no_meter": {}, "unmeasured": {"refusal": CODE}, "lower": {}, "last": {"cop": NUM}, "as_before": {"cop": NUM}},
+    "notices": {"no_record": {}, "open": {"notice": CODE}, "none": {}},
 }
 _FOOT = (
     "Always left out: sensor and room names, the pump's own fault text, the hours of its windows and of hot water, "

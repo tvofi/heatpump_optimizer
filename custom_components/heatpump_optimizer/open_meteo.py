@@ -326,6 +326,11 @@ class OpenMeteoSolar:
         # A negative age is a clock set back: refresh rather than wait for it.
         return not timedelta(0) <= age < timedelta(minutes=OPEN_METEO_MIN_REFRESH_MINUTES)
 
+    @property
+    def standing(self) -> tuple[str | None, int]:
+        """When it last answered, and its failures in a row since."""
+        return None if self._last_success is None else self._last_success.isoformat(), self._failures
+
     async def async_refresh(self, now: datetime, force: bool = False) -> bool:
         """Refresh both series. Returns True when usable data is held.
 

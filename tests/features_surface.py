@@ -15928,6 +15928,24 @@ _HP_STEP2 = [
     ("efficiency", "E", {**_HP_COP, "D__cop_health__watched_buckets": 0}, [("shown", "last")]),
     ("efficiency", "E", {**_HP_COP, "D__cop_health__watched_buckets": 2}, [("fine", "as_before")]),
 ]
+_hp_link = lambda last, fails=0: {"last": last, "fails": fails, "since": "2026-01-15T10:00:00+00:00" if fails else None, "error": "network" if fails else None}
+_HP_STEP3 = [
+    ("prices", "E", {}, [("cannot_tell", "no_record")]),
+    ("prices", "E", {"R__links__price": _hp_link(None)}, [("cannot_tell", "no_record")]),
+    ("prices", "E", {"R__links__price": _hp_link(None, 2)}, [("look_here", "price_failed")]),
+    ("prices", "E", {"R__links__price": _hp_link("x", 1), "D__price_known_steps": 40, "C__update_failed": True}, [("look_here", "price_failing")]),
+    ("prices", "E", {"R__links__price": _hp_link("x"), "D__price_known_steps": 0}, [("look_here", "none")]),
+    ("prices", "E", {"R__links__price": _hp_link("x"), "D__price_known_steps": 40}, [("fine", "known")]),
+    ("forecast", "A", {"R__links__weather": _hp_link("x"), "D__weather_forecast_available": 48}, [("fine", "reaches")]),
+    ("forecast", "A", {"R__links__weather": _hp_link("x"), "D__weather_forecast_available": 0}, [("cannot_tell", "unproved")]),
+    ("forecast", "A", {"R__links__weather": _hp_link("x", 3), "D__solar_source": "open_meteo"}, [("look_here", "weather_failing"), ("cannot_tell", "no_record")]),
+    ("forecast", "A", {"R__links": {"weather": _hp_link(None, 3), "sun": _hp_link("x")}, "D__solar_source": "open_meteo"}, [("look_here", "weather_failed"), ("fine", "sun")]),
+    ("forecast", "A", {"R__links__sun": _hp_link("x", 3), "D__solar_source": "open_meteo"}, [("cannot_tell", "no_record"), ("look_here", "sun_failing")]),
+    ("forecast", "A", {"R__links__sun": _hp_link(None, 3), "D__solar_source": "open_meteo"}, [("cannot_tell", "no_record"), ("look_here", "sun_failed")]),
+    ("notices", "K", {}, [("cannot_tell", "no_record")]),
+    ("notices", "K", {"R__notices": {"at": "x", "open": {}}}, [("fine", "none")]),
+    ("notices", "K", {"R__notices": {"at": "x", "open": {"solve_failures": ("solve_failures", {}), "grid_fee_sign": ("grid_fee_sign", {})}}}, [("look_here", "open")]),
+]
 _HP_ROOM = {"limit_source": "x", "baseline_source": "measured", "limit_kw": 11.0, "headroom_kw": 3.0, "available": True}
 _HP_ACT = {"D__current_action": {"space_reason": "x"}, "D__plan_age_minutes": 5.0}
 _HP_PROBLEM = {"entity_id": "sensor.in", "input": "indoor_temp_entity", "problem": "stale", "age_minutes": 90}
@@ -16069,6 +16087,7 @@ _HP_CASES = [
     ("plan_dhw", "D", _HP_KEEPS, [("shown", "no_limit")]),
     ("plan_dhw", "D", {**_HP_KEEPS, "D__predictive_info__dhw_floor_breach_c": 2.0, "D__predictive_info__dhw_floor_breach_causes": ["fuse"]}, [("look_here", "breach")]),
     *_HP_STEP2,
+    *_HP_STEP3,
     ("plan_dhw", "D", {**_HP_KEEPS, "C__plan_start__tank": False, "D__predictive_info__dhw_floor_breach_c": 2.0, "D__predictive_info__dhw_floor_breach_causes": ["fuse"]}, [("cannot_tell", "breach_calculated")]),
     ("plan_dhw", "D", {**_HP_KEEPS, "D__predictive_info__dhw_floor_breach_c": 0.0}, [("fine", "kept")]),
     ("plan_dhw", "D", {**_HP_KEEPS, "C__plan_start__tank": False, "D__predictive_info__dhw_floor_breach_c": 0.0}, [("cannot_tell", "calculated")]),
@@ -16122,8 +16141,9 @@ _HP_ROWIDS = [r for r, _s, _j in _hp_checks.PAGE_ROWS]
 _HP_CODES = {(row, code) for row, _sym, _edits, want in _HP_CASES for _res, code in want}
 _HP_TEXTS = {lang: _fl_json.loads((_HP_PKG / name).read_text(encoding="utf-8"))["selector"]["help_check"]["options"]
              for lang, name in [("source", "strings.json")] + [(n, f"translations/{n}.json") for n in ("en", "sv", "da", "nb", "de", "fi")]}
-_HP_WANTED = ({f"{r}_{c}" for r, c in _HP_CODES} | {f"name_{r}" for r in _HP_ROWIDS} | {f"result_{r}" for r in _hp_checks.ORDER}
-              | {f"symptom_{s.lower()}" for s in _hp_checks.SYMPTOMS} | {"unproved", "check_failed", "old", "not_loaded", "copy_report", "run_pump_commands"}
+_HP_ANY = {"unproved", "check_failed", "old"}  # these say the same whatever the row
+_HP_WANTED = ({f"{r}_{c}" for r, c in _HP_CODES if c not in _HP_ANY} | {f"name_{r}" for r in _HP_ROWIDS} | {f"result_{r}" for r in _hp_checks.ORDER}
+              | {f"symptom_{s.lower()}" for s in _hp_checks.SYMPTOMS} | _HP_ANY | {"not_loaded", "copy_report", "run_pump_commands"}
               | {f"word_{w}" for w in _hp_page.WORDS})
 _HP_GAPS = {lang: sorted(_HP_WANTED - set(t)) for lang, t in _HP_TEXTS.items() if _HP_WANTED - set(t)}
 _HP_EXTRA = sorted(set(_HP_TEXTS["source"]) - _HP_WANTED)
@@ -16321,7 +16341,7 @@ R.check("while updates fail no row shows an old value: one sentence says so once
 _HP_UNSAID = {("your_choice", "away"), ("your_choice", "no_away"), ("holds", "quiet"), ("holds", "quiet_not_now")}  # they say when the home is quiet or empty
 _HP_LISTED = {(row, code) for row, codes in _hp_report.REPORT.items() for code in codes}
 R.check("the report's list and the rows name the same parts: each is printed by name or left out by name, and none of the two lists is longer",
-        _HP_LISTED | _HP_UNSAID == _HP_CODES - {(row, code) for row, code in _HP_CODES if code in ("unproved", "check_failed", "old")} | {("run_pump", "commands")}
+        _HP_LISTED | _HP_UNSAID == _HP_CODES - {(row, code) for row, code in _HP_CODES if code in _HP_ANY} | {("run_pump", "commands")}
         and not _HP_LISTED & _HP_UNSAID, f"{sorted((_HP_LISTED | _HP_UNSAID) ^ _HP_CODES)}")
 _hpr_planted = _hp_run(_hp_E({"D": {"mode": "auto", "input_health": "ok", "current_action": {"space_reason": "away", "dhw_reason": "my secret"}, "dhw_enabled": True, "away_active": True,
                                    "dhw_next_window_in_hours": 7.25, "manual_plan": {"expires_at": "2026-01-16T07:00"}, "plan_age_minutes": 5.0, "optimization_status": "optimal",
@@ -16346,6 +16366,58 @@ _hpr_srcs = _hp_page.source_of(_hp_live)._replace(entry=_hpr_owner)
 R.check("a set-up check is kept with what it asked once per rule; a rule that reads entries alone is no comparison, and the page reads the record",
         _hpr_before is None and (_hpr_rec.findings, _hpr_rec.judged, _hpr_rec.unjudged) == (("power",), 3, 1)
         and _hp_page.gather(_hpr_srcs).tree["R"]["setup_check"]["findings"] == ("power",) and _hp_page.gather(_hp_page.source_of(_hp_live)).tree["R"]["setup_check"] is None, f"{_hpr_rec}")
+from heatpump_optimizer import issues as _hp_issues, link_log as _hp_link_log, open_meteo as _hp_meteo, price_model as _hp_price
+_hpr_lo = FakeEntry(data={})
+_hpr_l0 = _hp_link_log.links(_hpr_lo)
+_hp_link_log.failed(_hpr_lo, "price", "no_token")
+_hpr_l1 = _hp_link_log.links(_hpr_lo)["price"]
+_hp_link_log.failed(_hpr_lo, "price", "network")
+_hpr_l2 = _hp_link_log.links(_hpr_lo)["price"]
+_hp_link_log.answered(_hpr_lo, "price")
+_hpr_l3 = _hp_link_log.links(_hpr_lo)["price"]
+_hp_link_log.failed(_hpr_lo, "price", "network")
+_hpr_l4 = _hp_link_log.links(_hpr_lo)["price"]
+_hp_link_log.adopt(_hpr_lo, "sun", "t", 0)
+_hpr_l5 = _hp_link_log.links(_hpr_lo)["sun"]
+_hp_link_log.adopt(_hpr_lo, "sun", "t", 2)
+_hpr_l6 = _hp_link_log.links(_hpr_lo)["sun"]
+R.check("a source's record keeps its last answer, counts failures in a row from the first one, and an answer clears them",
+        _hpr_l0 == {} and (_hpr_l1.last, _hpr_l1.fails, _hpr_l1.error) == (None, 1, "no_token") and (_hpr_l2.fails, _hpr_l2.since, _hpr_l2.error) == (2, _hpr_l1.since, "network")
+        and _hpr_l3.last and _hpr_l3[1:] == (0, None, None) and (_hpr_l4.last, _hpr_l4.fails) == (_hpr_l3.last, 1)
+        and _hpr_l5 == ("t", 0, None, None) and (_hpr_l6.last, _hpr_l6.fails, _hpr_l6.error) == ("t", 2, "network") and _hpr_l6.since, f"{_hpr_l2} {_hpr_l3} {_hpr_l6}")
+_hpr_h3 = _hp_house()
+_hpr_h3._prices = [{"total": 1.0, "starts_at": (_hp_dt.now() + timedelta(hours=h - 1)).isoformat(), "level": "NORMAL"} for h in range(30)]
+_hpr_h3._tibber_fetch_recovered()
+_hpr_h3._weather_fetch_recovered()
+_hpr_ok3 = {k: (v.last is not None, v.fails) for k, v in _hp_link_log.links(_hpr_h3.entry).items()}
+_hpr_h3._tibber_fetch_failed(_hp_price.PriceFailure("secret url", _hp_price.NETWORK))
+_hpr_h3._weather_fetch_failed("secret entity")
+_hpr_3 = _hp_asyncio.run(_hp_page.troubleshoot(_hp_page.source_of(_hpr_h3), "e", "en", True))
+R.check("a real house's price and weather fetches keep that record, and no error text reaches the page or the report",
+        _hpr_ok3 == {"price": (True, 0), "weather": (True, 0)} and "prices.price_failing n=1 error=network" in _hpr_3["report"] and "forecast.weather_failing n=1" in _hpr_3["report"]
+        and "secret" not in _fl_json.dumps(_hpr_3), f"{_hpr_ok3} {_hpr_3['report']}"[:900])
+_hpr_sun = _hp_meteo.OpenMeteoSolar(_hpr_h3.hass, 60.0, 18.0)
+_hpr_sun0 = _hpr_sun.standing
+_hpr_sun._last_success, _hpr_sun._failures = _hp_dt.utcnow(), 3
+R.check("the solar source says when it last answered and how often it failed since", _hpr_sun0 == (None, 0) and _hpr_sun.standing == (_hpr_sun._last_success.isoformat(), 3), "")
+_hpr_nh = _hpr_h3.hass
+_hpr_nid, _hpr_ne = _hpr_h3.entry.entry_id, FakeEntry(data={})
+_hpr_ne.entry_id = "other-entry"
+_hpr_nh.config_entries.async_entries = lambda domain=None: [_hpr_h3.entry, _hpr_ne]
+_hpr_nh.issues = []
+_hp_issues.create_issue(_hpr_nh, "heatpump_optimizer", "grid_fee_sign", _hpr_nid, translation_key="grid_fee_sign")
+_hp_issues.create_issue(_hpr_nh, "heatpump_optimizer", "grid_fee_magnitude", "other-entry", translation_key="grid_fee_magnitude")
+_hp_issues.create_issue(_hpr_nh, "heatpump_optimizer", "setup_check_x_other-entry", translation_key="x")
+_hp_issues.create_issue(_hpr_nh, "heatpump_optimizer", "no_key")
+_hp_issues.create_issue(_hpr_nh, "another_domain", "theirs", translation_key="y")
+_hp_issues.create_issue(_hpr_nh, "heatpump_optimizer", "ignored", translation_key="z")
+_hpr_nh.issues_ignored = {("heatpump_optimizer", "ignored")}
+R.check("the open notices are this house's: not another entry's, another integration's or one the user ignored",
+        _hp_issues.up_now(_hpr_nh, _hpr_nid) == {"grid_fee_sign": ("grid_fee_sign", {}), "no_key": ("no_key", {})}
+        and [p.values["notice"] for p in _hp_run(_hp_page.gather(_hp_page.source_of(_hpr_h3)))["notices"][1]] == ["grid_fee_sign", "no_key"], f"{_hp_issues.up_now(_hpr_nh, _hpr_nid)}")
+R.check("a notice is named by its own title with its values, and one without a title by its key",
+        [_hp_page._Words({"notices_open": "{notice}!"}, {}, {}, {}, {"late": "{minutes} min late"}).say("notices", _hp_checks.part("look_here", "open", notice=k, given={"minutes": "9"}), False) for k in ("late", "odd")]
+        == ["9 min late!", "odd!"], "")
 R.check("the answer's language is one of the six shipped, else the home's own, and nothing else is ever loaded",
         [_hp_page.language_of(asked, "sv") for asked in ("de", None, "", "xx", "../en", "DE", 5)] == ["de", "sv", "sv", "sv", "sv", "sv", "sv"]
         and sorted(_hp_page.LANGUAGES) == sorted(p.stem for p in (_HP_PKG / "translations").glob("*.json")), "")

@@ -129,6 +129,38 @@ def plan(ev: Evidence) -> list[Part]:
     return one(SHOWN, "rough", age=age)
 
 
+def _linked(ev: Evidence, name: str) -> list[Part] | None:
+    """A source asked over the network that did not answer last time, or has not been asked; None where it answered.
+
+    The record of its last answer is the proof, never the values it left behind.
+    """
+    link = ev(f"R.links.{name}")
+    if not link:
+        return one(CANNOT, "no_record")
+    if link["fails"]:
+        code = f"{name}_failed" if link["last"] is None else f"{name}_failing"
+        return one(LOOK, code, n=link["fails"], at=link["since"], error=link["error"])
+    return None if link["last"] else one(CANNOT, "no_record")
+
+
+def prices(ev: Evidence) -> list[Part]:
+    if silent := _linked(ev, "price"):
+        return silent
+    if not ev("D.price_known_steps"):
+        return one(LOOK, "none")
+    return one(FINE, "known", ("R.links.price.last", "D.price_known_steps"),
+               hours=ev("D.price_known_steps") / 4, at=ev("R.links.price.last"))
+
+
+def forecast(ev: Evidence) -> list[Part]:
+    out = _linked(ev, "weather") or one(
+        FINE, "reaches", ("R.links.weather.last", "+D.weather_forecast_available"),
+        hours=ev("D.weather_forecast_available"), at=ev("R.links.weather.last"))
+    if ev("D.solar_source") != "open_meteo":
+        return out
+    return out + (_linked(ev, "sun") or one(FINE, "sun", ("R.links.sun.last",), at=ev("R.links.sun.last")))
+
+
 def _problems(ev: Evidence) -> list[Part]:
     return [
         part(LOOK, "problem" if p["age_minutes"] is not None else "problem_now",
@@ -610,10 +642,28 @@ def efficiency(ev: Evidence) -> list[Part]:
     return one(FINE, "as_before", ("D.measured_cop", "D.measured_cop_at", "+D.cop_health.watched_buckets"), cop=cop)
 
 
+#: Notices a row of this page already says, by the start of their id.
+_SAID_BY_A_ROW = (
+    "solve_failures", "solve_shortened", "no_plan_after_start", "price_feed_stale", "plan_below_comfort_floor",
+    "plan_below_hot_water_floor", "pump_write_ignored", "cop_degradation", "accuracy_drift", "dhw_legionella_overdue",
+    "pump_fault_hold", "setup_check_",
+)
+
+
+def notices(ev: Evidence) -> list[Part]:
+    """An empty list is what a start has before any check ran: the first finished reading proves it."""
+    if ev("R.notices.at") is None:
+        return one(CANNOT, "no_record")
+    rest = [n for issue_id, n in ev("R.notices.open").items() if not issue_id.startswith(_SAID_BY_A_ROW)]
+    return [part(LOOK, "open", notice=key, given=given) for key, given in rest] or one(FINE, "none", ("R.notices.at",))
+
+
 #: (row id, the symptoms it belongs to, the row), in the order the page lists them.
 PAGE_ROWS: tuple[tuple[str, str, Row], ...] = (
     ("run_pump", "ABDEFGJK", run_pump),
     ("plan", "ABDFIK", plan),
+    ("prices", "EFGIK", prices),
+    ("forecast", "ABEIK", forecast),
     ("sensors", "ABCDEFIK", sensor_row),
     ("why_heat", "ABEFGK", why_heat),
     ("why_water", "DEFGK", why_water),
@@ -634,11 +684,12 @@ PAGE_ROWS: tuple[tuple[str, str, Row], ...] = (
     ("bacteria", "DEG", bacteria),
     ("saving", "E", saving),
     ("efficiency", "E", efficiency),
+    ("notices", "ABCDEFGHIJK", notices),
 )
 
 
 #: Rows that read what is known now, or say themselves that the update failed.
-_KNOWN_NOW = ("run_pump", "plan", "obeyed", "holds", "setup")
+_KNOWN_NOW = ("run_pump", "plan", "obeyed", "holds", "setup", "prices", "forecast", "notices")
 
 
 def _after_failure(row_id: str, parts: list[Part]) -> list[Part]:

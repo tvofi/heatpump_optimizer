@@ -2835,7 +2835,25 @@
         "efficiency_unmeasured": "Ei mitattu: mittarit eivät antaneet mitään, mistä sen voisi arvioida.",
         "efficiency_last": "{cop}, mitattu {at}. Vertailtavaa on toistaiseksi liian vähän.",
         "efficiency_as_before": "{cop}, kuten ennen samassa säässä.",
-        "copy_report": "Kopioi tämä, jos haluat pyytää apua. Siinä ei mainita anturia, huonetta eikä henkilöä:"
+        "copy_report": "Kopioi tämä, jos haluat pyytää apua. Siinä ei mainita anturia, huonetta eikä henkilöä:",
+        "name_prices": "Sähkön hinnat",
+        "name_forecast": "Sää- ja aurinkoennuste",
+        "name_notices": "Muut avoimet ilmoitukset",
+        "prices_no_record": "Ei vielä kysytty käynnistyksen jälkeen.",
+        "forecast_no_record": "Ei vielä kysytty käynnistyksen jälkeen.",
+        "prices_price_failed": "{n} yritystä on epäonnistunut {at} alkaen, eikä yksikään ole onnistunut käynnistyksen jälkeen.",
+        "prices_price_failing": "{n} yritystä on epäonnistunut {at} alkaen. Suunnitelma käyttää viimeksi tunnettuja hintoja niin kauan kuin ne riittävät.",
+        "prices_none": "Tuleville tunneille ei tunneta hintaa.",
+        "prices_known": "Tiedossa seuraaviksi {hours} h:ksi. Viimeisin vastaus {at}.",
+        "forecast_weather_failed": "Sää: {n} yritystä on epäonnistunut {at} alkaen. Suunnitelma olettaa nykyisen sään jatkuvan.",
+        "forecast_weather_failing": "Sää: {n} yritystä on epäonnistunut {at} alkaen. Suunnitelma käyttää viimeisintä ennustetta.",
+        "forecast_reaches": "Sää: ulottuu {hours} h eteenpäin. Viimeisin vastaus {at}.",
+        "forecast_sun_failed": "Aurinko: {n} yritystä on epäonnistunut {at} alkaen, eikä yksikään ole onnistunut käynnistyksen jälkeen.",
+        "forecast_sun_failing": "Aurinko: {n} yritystä on epäonnistunut {at} alkaen. Suunnitelma käyttää viimeisintä ennustetta.",
+        "forecast_sun": "Aurinko: viimeisin vastaus {at}.",
+        "notices_no_record": "Ei tiedossa ennen kuin anturit on luettu kerran.",
+        "notices_open": "{notice}. Se on Home Assistantin Korjaukset-kohdassa.",
+        "notices_none": "Ei mitään."
       }
     },
     "help_symptom": {

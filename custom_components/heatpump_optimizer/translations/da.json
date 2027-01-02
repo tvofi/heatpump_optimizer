@@ -2835,7 +2835,25 @@
         "efficiency_unmeasured": "Ikke målt: målerne gav intet at bedømme det på.",
         "efficiency_last": "{cop}, målt {at}. For lidt indtil nu at sammenligne med.",
         "efficiency_as_before": "{cop}, som før i samme vejr.",
-        "copy_report": "Kopiér dette, hvis du vil bede om hjælp. Det nævner ingen sensor, intet rum og ingen person:"
+        "copy_report": "Kopiér dette, hvis du vil bede om hjælp. Det nævner ingen sensor, intet rum og ingen person:",
+        "name_prices": "Elpriser",
+        "name_forecast": "Vejr- og solprognose",
+        "name_notices": "Andre åbne meddelelser",
+        "prices_no_record": "Ikke spurgt endnu siden start.",
+        "forecast_no_record": "Ikke spurgt endnu siden start.",
+        "prices_price_failed": "{n} forsøg er mislykkedes siden {at}, og intet er lykkedes siden start.",
+        "prices_price_failing": "{n} forsøg er mislykkedes siden {at}. Planen bruger de sidst kendte priser, så længe de rækker.",
+        "prices_none": "Ingen pris er kendt for de kommende timer.",
+        "prices_known": "Kendt for de næste {hours} t. Seneste svar {at}.",
+        "forecast_weather_failed": "Vejr: {n} forsøg er mislykkedes siden {at}. Planen antager, at vejret nu fortsætter.",
+        "forecast_weather_failing": "Vejr: {n} forsøg er mislykkedes siden {at}. Planen bruger den seneste prognose.",
+        "forecast_reaches": "Vejr: rækker {hours} t frem. Seneste svar {at}.",
+        "forecast_sun_failed": "Sol: {n} forsøg er mislykkedes siden {at}, og intet er lykkedes siden start.",
+        "forecast_sun_failing": "Sol: {n} forsøg er mislykkedes siden {at}. Planen bruger den seneste prognose.",
+        "forecast_sun": "Sol: seneste svar {at}.",
+        "notices_no_record": "Ikke kendt, før sensorerne er læst én gang.",
+        "notices_open": "{notice}. Det står under Reparationer i Home Assistant.",
+        "notices_none": "Ingen."
       }
     },
     "help_symptom": {

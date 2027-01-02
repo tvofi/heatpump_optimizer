@@ -23,6 +23,8 @@ from . import (
     early_cutoff,
     fault_hold,
     frost_hold,
+    issues,
+    link_log,
     plan_breach,
     plan_start,
     pump_arbiter,
@@ -73,6 +75,9 @@ _HOW = {"control": "commanded", "smart_write": "commanded", "observe": "watched"
 #: Why learning pauses and why an interval teaches no efficiency: codes for the report alone, no sentence holds one.
 _REFUSALS = frozenset(v for k, v in vars(accuracy).items() if k.startswith("COP_REFUSED_"))
 _PAUSES = frozenset((early_cutoff.FREEZE_CUT, frost_hold.FREEZE_FROST, boost.FREEZE_REASON))
+#: The classes a failed fetch has (``price_model.PriceFailure.kind``).
+_LINK_ERRORS = frozenset((
+    "no_token", "http_status", "no_prices", "no_homes", "network", "entity_empty", "entity_no_series", "raw"))
 _UNREAD = ("unavailable", "unknown")
 
 
@@ -299,6 +304,18 @@ def _facts(src: PageSource) -> dict[str, Any]:
     }
 
 
+def _kept(src: PageSource) -> dict[str, Any]:
+    """The ``R`` tree: what the program keeps for this page since the start."""
+    check = setup_check.checked(src.entry)
+    # before the first finished reading no check has run, so an empty list says nothing
+    read = src.health.read_at if src.health and src.health.readings else None
+    return {
+        "setup_check": asdict(check) if check else None,
+        "links": {name: link._asdict() for name, link in link_log.links(src.entry).items()},
+        "notices": {"at": read, "open": issues.up_now(src.hass, src.entry.entry_id)},
+    }
+
+
 def gather(src: PageSource, symptom: str = "A") -> Evidence:
     """One house as the evidence tree of :mod:`help_checks`. Reads, and writes nothing."""
     readings = {
@@ -319,10 +336,18 @@ def gather(src: PageSource, symptom: str = "A") -> Evidence:
         data["plan_age_minutes"] = max(0.0, age / 60.0)
         if src.stale_limit_min is not None:
             data["plan_stale"] = data["plan_age_minutes"] > src.stale_limit_min
-    facts, check = _facts(src), setup_check.checked(src.entry)
+    facts = _facts(src)
     if data.get("comfort_temp_day") is not None:
         data["comfort_temp_day"] = facts["room_wanted"]
-    return Evidence({"D": data, "H": readings, "V": views, "C": facts, "R": {"setup_check": asdict(check) if check else None}}, symptom)
+    return Evidence({"D": data, "H": readings, "V": views, "C": facts, "R": _kept(src)}, symptom)
+
+
+def _filled(text: str, values: Mapping[str, Any]) -> str:
+    """``text`` with its values; one that names a value missing here still shows its words."""
+    try:
+        return text.format_map(values)
+    except (KeyError, ValueError, IndexError):
+        return text
 
 
 class _Words:
@@ -330,13 +355,13 @@ class _Words:
 
     def __init__(
         self, words: Mapping[str, str], labels: Mapping[str, str], reasons: Mapping[str, str],
-        rules: Mapping[str, str] = MappingProxyType({}),
+        rules: Mapping[str, str] = MappingProxyType({}), notices: Mapping[str, str] = MappingProxyType({}),
     ) -> None:
-        self._words, self._labels, self._own = words, labels, {"reason": reasons, "rule": rules}
+        self._words, self._labels, self._own = words, labels, {"reason": reasons, "rule": rules, "notice": notices}
 
     def codes(self) -> frozenset[str]:
         """The program's own words: the only ones a report prints."""
-        return frozenset((*WORDS, *_REFUSALS, *_PAUSES, *self._labels, *self._own["reason"], *self._own["rule"]))
+        return frozenset((*WORDS, *_REFUSALS, *_PAUSES, *self._labels, *self._own["reason"], *self._own["rule"], *self._own["notice"], *_LINK_ERRORS))
 
     def __call__(self, key: str) -> str:
         return self._words.get(key, key)
@@ -361,11 +386,10 @@ class _Words:
         values = {name: "-" if v is None else self.word(name, v) for name, v in part.values.items()}
         if "role" in values:
             values["role"] = self.label(str(values["role"]))
+        if "given" in values:  # a notice's title takes its own values
+            values["notice"] = _filled(str(values["notice"]), values.pop("given"))
         text = self(part.code if part.code in _ANY_ROW else f"{row_id}_{part.code}")
-        try:
-            text = text.format_map(values)
-        except (KeyError, ValueError, IndexError):
-            pass  # a translation that names a value this part lacks still shows its words
+        text = _filled(text, values)
         return f"{text} ({part.where})" if admin and part.where else text
 
 
@@ -379,6 +403,7 @@ async def _words(hass: Any, language: str) -> _Words:
     options = await async_get_translations(hass, language, "options", {const.DOMAIN})
     rules = f"component.{const.DOMAIN}.selector.setup_check_rule.options."
     entity = await async_get_translations(hass, language, "entity", {const.DOMAIN})
+    notices = await async_get_translations(hass, language, "issues", {const.DOMAIN})
     prefix = f"component.{const.DOMAIN}.selector.{_WORDS}.options."
     narrative = f"component.{const.DOMAIN}.entity.sensor.plan_narrative.state."
     labels = {
@@ -391,6 +416,7 @@ async def _words(hass: Any, language: str) -> _Words:
         labels,
         {k[len(narrative):]: v for k, v in entity.items() if k.startswith(narrative)},
         {k[len(rules):]: v for k, v in mine.items() if k.startswith(rules)},
+        {k.split(".")[-2]: v for k, v in notices.items() if k.endswith(".title")},
     )
 
 
