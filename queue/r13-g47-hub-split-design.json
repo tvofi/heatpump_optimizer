@@ -1,0 +1,14 @@
+{
+  "id": "r13-g47-hub-split-design",
+  "role": "designer",
+  "model": "pro",
+  "topic": "R13-HUB-SPLIT-design",
+  "pr": null,
+  "head": "2f84075bd919e20df1bef111db879414b2e34b6d",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-g47-hub-split-design.md",
+  "return_refs": [
+    "refs/heads/design/r13-hub-split"
+  ],
+  "created_at": "2027-01-02T15:47:08Z"
+}
