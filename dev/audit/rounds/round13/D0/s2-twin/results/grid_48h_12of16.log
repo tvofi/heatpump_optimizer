@@ -1,0 +1,16 @@
+[25/25] max_gap_obj=0.2595 (0.13%) at winter_extreme/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/48h errors=0
+RESULT mode=grid count
+RESULT shard=12/16 count
+RESULT out_path=results/grid_48h_12of16.jsonl path
+RESULT cells_done=25 count
+RESULT cells_errors=0 count
+RESULT gaps_gt_0_05_obj=1 count
+RESULT gaps_gt_1pct=0 count
+RESULT max_gap_obj=0.259481 sek_eq
+RESULT max_gap_pct=0.1287 pct
+RESULT max_gap_cell=winter_extreme/winter_cold/single-zone/dhw/flow-setpoint-behind-valve/48h cell
+RESULT wall_s=2382.490 s
+RESULT cpu_s=937.133 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=11.26 load
+RESULT swapins=0 count

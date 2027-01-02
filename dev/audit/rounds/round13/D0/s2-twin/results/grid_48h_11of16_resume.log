@@ -1,0 +1,16 @@
+[1/1] max_gap_obj=0.0000 (0.00%) at none errors=0
+RESULT mode=grid count
+RESULT shard=11/16 count
+RESULT out_path=results/grid_48h_11of16_resume.jsonl path
+RESULT cells_done=1 count
+RESULT cells_errors=0 count
+RESULT gaps_gt_0_05_obj=0 count
+RESULT gaps_gt_1pct=0 count
+RESULT max_gap_obj=0.000000 sek_eq
+RESULT max_gap_pct=0.0000 pct
+RESULT max_gap_cell=none cell
+RESULT wall_s=251.719 s
+RESULT cpu_s=100.538 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=9.91 load
+RESULT swapins=0 count

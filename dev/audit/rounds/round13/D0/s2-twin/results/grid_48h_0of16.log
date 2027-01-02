@@ -1,0 +1,16 @@
+[25/25] max_gap_obj=0.5259 (0.22%) at winter_narrow/winter_cold/two-zone/dhw/plain/48h errors=0
+RESULT mode=grid count
+RESULT shard=0/16 count
+RESULT out_path=results/grid_48h_0of16.jsonl path
+RESULT cells_done=25 count
+RESULT cells_errors=0 count
+RESULT gaps_gt_0_05_obj=3 count
+RESULT gaps_gt_1pct=0 count
+RESULT max_gap_obj=0.525884 sek_eq
+RESULT max_gap_pct=0.2153 pct
+RESULT max_gap_cell=winter_narrow/winter_cold/two-zone/dhw/plain/48h cell
+RESULT wall_s=3417.673 s
+RESULT cpu_s=1018.933 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=18.69 load
+RESULT swapins=0 count

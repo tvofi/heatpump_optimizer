@@ -1,0 +1,16 @@
+[25/25] max_gap_obj=0.0992 (0.34%) at flat/shoulder/two-zone/dhw/wood/24h errors=0
+RESULT mode=flat count
+RESULT shard=0/4 count
+RESULT out_path=results/flat_24h_0of4.jsonl path
+RESULT cells_done=25 count
+RESULT cells_errors=0 count
+RESULT gaps_gt_0_05_obj=4 count
+RESULT gaps_gt_1pct=0 count
+RESULT max_gap_obj=0.099213 sek_eq
+RESULT max_gap_pct=0.3409 pct
+RESULT max_gap_cell=flat/shoulder/two-zone/dhw/wood/24h cell
+RESULT wall_s=799.632 s
+RESULT cpu_s=390.871 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=8.15 load
+RESULT swapins=0 count

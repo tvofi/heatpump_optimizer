@@ -1,0 +1,16 @@
+[25/25] max_gap_obj=0.1850 (0.15%) at winter_extreme/winter_mild/two-zone/dhw/valve-storage/48h errors=0
+RESULT mode=grid count
+RESULT shard=13/16 count
+RESULT out_path=results/grid_48h_13of16.jsonl path
+RESULT cells_done=25 count
+RESULT cells_errors=0 count
+RESULT gaps_gt_0_05_obj=3 count
+RESULT gaps_gt_1pct=0 count
+RESULT max_gap_obj=0.184968 sek_eq
+RESULT max_gap_pct=0.1549 pct
+RESULT max_gap_cell=winter_extreme/winter_mild/two-zone/dhw/valve-storage/48h cell
+RESULT wall_s=2571.326 s
+RESULT cpu_s=998.504 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=11.83 load
+RESULT swapins=0 count

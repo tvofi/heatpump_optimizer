@@ -1,0 +1,23 @@
+23:40:22
+done shards: 0/24 cells: 2
+23:54:47 shards 0/24 cells 30
+00:04:16 shards 0/24 cells 50
+00:13:44 shards 0/24 cells 64
+02:00:31 shards 8/24 cells 246
+02:09:59 shards 10/24 cells 264
+02:19:26 shards 10/24 cells 289
+02:28:54 shards 10/24 cells 311
+02:38:22 shards 10/24 cells 329
+02:47:50 shards 11/24 cells 344
+02:57:18 shards 16/24 cells 394
+03:06:46 shards 18/24 cells 439
+03:16:14 shards 18/24 cells 481
+03:25:41 shards 19/24 cells 513
+03:35:09 shards 23/24 cells 541
+03:49:12 cells 553 resume-done 1
+03:49:36 cells 554 resume-done 1
+03:58:40 cells 564 resume-done 2
+03:59:04 cells 564 resume-done 2
+04:08:09 cells 576 resume-done 2
+04:08:33 cells 576 resume-done 2
+04:18:02 cells 586 resume-done 2

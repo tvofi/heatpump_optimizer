@@ -1,0 +1,16 @@
+[25/25] max_gap_obj=0.0686 (0.06%) at flat/winter_cold/single-zone/dhw/manual-valve-buffer/24h errors=0
+RESULT mode=flat count
+RESULT shard=3/4 count
+RESULT out_path=results/flat_24h_3of4.jsonl path
+RESULT cells_done=25 count
+RESULT cells_errors=0 count
+RESULT gaps_gt_0_05_obj=1 count
+RESULT gaps_gt_1pct=0 count
+RESULT max_gap_obj=0.068642 sek_eq
+RESULT max_gap_pct=0.0649 pct
+RESULT max_gap_cell=flat/winter_cold/single-zone/dhw/manual-valve-buffer/24h cell
+RESULT wall_s=764.948 s
+RESULT cpu_s=375.994 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=7.89 load
+RESULT swapins=0 count

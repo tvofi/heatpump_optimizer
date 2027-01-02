@@ -1,0 +1,16 @@
+[25/25] max_gap_obj=0.0858 (0.03%) at winter_extreme/winter_cold/two-zone/dhw/manual-valve-buffer/48h errors=0
+RESULT mode=grid count
+RESULT shard=7/16 count
+RESULT out_path=results/grid_48h_7of16.jsonl path
+RESULT cells_done=25 count
+RESULT cells_errors=0 count
+RESULT gaps_gt_0_05_obj=1 count
+RESULT gaps_gt_1pct=0 count
+RESULT max_gap_obj=0.085841 sek_eq
+RESULT max_gap_pct=0.0325 pct
+RESULT max_gap_cell=winter_extreme/winter_cold/two-zone/dhw/manual-valve-buffer/48h cell
+RESULT wall_s=3913.808 s
+RESULT cpu_s=1368.022 s
+RESULT thread_factor=1.0000 ratio
+RESULT load1=14.27 load
+RESULT swapins=0 count
