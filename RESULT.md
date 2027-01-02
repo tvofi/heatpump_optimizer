@@ -1,25 +1,27 @@
-INCOMPLETE: second reader of R13-MESSAGE-PATH, from the home's side; stopped by a restart at 01:30Z
-Read and run at 0a45ec7175de of handoff-wip/r13-message-path-wip. Probes beside this file: h.py, p1.py (they need reg.py of probe/pre-t-review-r13-message-path); from the root of a checkout, PYTHONPATH=tests:tests/hastub python3 p1.py.
+INCOMPLETE: second reader of R13-MESSAGE-PATH, from the home's side
+Read whole at dbbcc4af959c, then every change of the production code to 71509efd5d1a of handoff-wip/r13-message-path-wip; the probe gives the same at 0a45ec7175 and at 71509efd5d.
+Probes beside this file: h.py, p1.py (they need reg.py of probe/pre-t-review-r13-message-path); from the root of a checkout, with the packages of the test suite: PYTHONPATH=tests:tests/hastub python3 p1.py.
 In the probes the notifier, issues, messages, cold_watch and rooms are the branch's own; the coordinator, the repairs registry, the clock and the timers are stand-ins.
 
-## Findings
+## Findings (all five lie in the builder's inbox since 01:43Z)
 B1, blocking: a thermometer that reads `unavailable`, or whose entity is gone, is never told, and the cold alarm is blind without a word.
 - Who meets it: a home with one indoor thermometer whose battery dies or whose radio link drops.
-- Line: notifier._inputs keeps the problem "stale" only; inputs.py:1292 gives "unavailable" or "missing_entity"; measured_beside_floor then answers None; cold_gap reads the configuration, not the readings.
+- Line: notifier.py:203 keeps the problem "stale" only; inputs.py:1292 gives "unavailable" or "missing_entity"; measured_beside_floor then answers None; cold_gap reads the configuration, not the readings.
 - Run: the only thermometer unavailable for 5 days: no message, nothing in Repairs; the same with a missing entity. Null, the same with "stale": told after an hour. The run hands the notifier the problem and the missing reading; that the input reader gives both is read, not run.
 - Should: where cold_gap is None and no reading has come for cold_watch.SILENT, tell it; the sentence message_input_silent exists. Not for every input: a solar inverter is unavailable each night.
-- origin/main tells of stale inputs only, too; the cold alarm is new here.
+- main tells of stale inputs only, too (notifier.py:162 there); the cold alarm is new in this group (no cold_watch.py on main).
 B2, blocking, what f11caab3fb leaves open: a refused Tibber token ends the cold alarm, and no message says so. By reading only, not run.
 - Who meets it: a home with Tibber prices whose token is withdrawn or runs out, until somebody signs in again.
-- Line: Home Assistant schedules no refresh after ConfigEntryAuthFailed (helpers/update_coordinator.py: 2026.12.0 lines 606 and 652, 2025.6 lines 431 and 468); coordinator.py:4448 and 4473 to 4475 raise it; rooms.was_read is called from a cycle only; issues.note_price_outage raises its repair only where known prices bridge the gap, never for a refused token.
+- Line: Home Assistant schedules no refresh after ConfigEntryAuthFailed (helpers/update_coordinator.py: 2026.12.0 lines 606 and 652, 2025.6 lines 431 and 468); _tibber_fetch_failed raises it; rooms.was_read is called from a cycle only (coordinator.py:3852); issues.note_price_outage raises its repair only where known prices bridge the gap, never for a refused token.
+- Every other caller of a refresh was read for this: without a person only a change of the presence entity or the holiday calendar, an input that comes back, or the end of a disinfection run asks for one, and each gives one cycle, which is refused again. The cold watch needs two readings an hour apart.
 - Home Assistant's own request to sign in is not of this domain, and the message event reads this domain only.
 - Should: raise price_feed_stale for a refused token too, its text saying that no plan is made and the cold is not watched; _tibber_fetch_recovered clears it, and the hour's wait has a clock of its own.
-N1, note: store_version_* notices never reach the phone. Their id ends in the store's name (store.py:480), and issues.up_now takes ids that end in the entry's id. Run: two of them up for 24 h, nothing sent; null, price_feed_stale beside them is sent. scenario_external_offer belongs to no entry and is missed the same way. docs/automations.md:148 says every notice in Repairs.
+N1, note: store_version_* notices never reach the phone. Their id ends in the store's name (store.py:480), and issues.up_now takes ids that end in the entry's id (issues.py:313). Run: two of them up for 24 h, nothing sent; null, price_feed_stale beside them is sent. scenario_external_offer belongs to no entry and is missed the same way. docs/automations.md:148 says every notice in Repairs.
 N2, note: the 12 h repeat of house_cold falls between 22 and 07 in 18 of 24 homes, one home for each hour the cold begins, on 4 or 5 nights of 5. The first two messages are left out of that count. Ignoring the notice in Repairs ends it, as the docs say. Possible: the event carries Told.times, and the blueprint lets act_now through quiet hours for the first two; the next repeat comes 12 h later, by day.
 N3, note: docs/configuration.md:106 still says of a lower floor without a sensor that "a repair notice says so"; lower_floor_modelled is a log line now.
 
 ## Suspicions, not settled
-- After a refused token the pump may stay as last written: the hand-back of a stale plan runs in a cycle only (coordinator.py:2502, 3849, 5202), and the plan is not stale yet in the cycle that fails. Outside this group; read only, main not read, other callers of a refresh not all read.
+- After a refused token the power switch may stay as last written: off_restore.async_cycle and number_restore run in a cycle only (_async_hand_back), and the plan is not stale yet in the cycle that fails. The arbiter's own timer goes on without a cycle; what it does once the plan has run out was not read. Outside this group; main not read.
 - Steps released from a manual plan at night are given in the morning although the plan has ended: the payload drops its key, so Notifier._seen keeps the last answer. Read only.
 
 ## Carries of the three design reviews: where the code meets each, by reading
@@ -31,5 +33,4 @@ NOT checked for any of them: whether a test fails without it. The roster gives t
 - setup_check_* ids end in the entry's id and are told.
 - The cold alarm in cycles that fail for want of prices: right since f11caab3fb; before it no listener was called.
 
-The note with B1, B2 and N1 to N3 is NOT in the builder's inbox: it has to be sent again. Newest head when this was written: 71509efd5d1a; read up to 0a45ec7175.
-Left: the mutants that show whether each carry has a test; the walks through a restart, the first day after the update from v12.0.0, two zones, zone groups, a room list, Off windows and a return from away (only homes with one zone and one thermometer were run); the blueprint run as such; B2 in a run; the other blueprints, the five translations, and the merged repairs in this diff.
+Left: the mutants that show whether each carry has a test; the walks through a restart, the first day after the update from v12.0.0, two zones, zone groups, a room list, Off windows and a return from away (only homes with one zone and one thermometer were run); the blueprint run as such; B2 in a run; the other blueprints, the five translations, the merged repairs in this diff, and its changes to tests and harnesses.
