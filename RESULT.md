@@ -1,9 +1,9 @@
-Design done: 145b8381b58768e201271032be136190009c581c
-Group R13-SENSOR-PLACEMENT, job design-r13-sensor-placement, ref design/r13-sensor-placement.
-Measured on d850748c0667 (learn-evidence, unmerged); plan c789cdac7bd; main 33fe6194ce6a.
-One pure judgement, room_trust.py: the reading's jump per W/m2 at a heat step that held, two in three of rises and falls over 0.14 (fans 0.21).
-True houses warned: 0 of 1440, at two intervals. Sensor +0.15 K per W/m2: 40 of 40 (12 min), 32 of 40 (24 min); +0.1: 38 and 38; behind a tank about half.
-Learner: loss scale 1.785 on the base, 1.0 from day 3 on the prototype; a true room the same folds.
-Worst weak point: no verdict without heat steps (modulating pump, short cycles) and under +0.14 in a slow room, where it still teaches up to 54 % too much loss.
-Not run: full suites, structure.py, stress, slow machine, zone groups, thermostat valves, hot-water days, cooling, flat prices.
-Three owner questions in the note, each with a recommendation.
+Design done: fd5a83aced3cffbe77e175d223c19ea4b425254c
+Group R13-SENSOR-PLACEMENT, job design-r13-sensor-placement, second round after the review 3bb280295936. Ref design/r13-sensor-placement.
+4: the teaching is set aside at the first verdict, never overwritten; Ignore puts it back and holds until the sensor is replaced.
+1: through the product's path for a replaced sensor, plus the five rows that path leaves (spike/aside.py).
+2: a floor's heat from heat_shares: bad upper sensor of 10 and 15 K, verdict day 3; good one none.
+3: judged up to 31-minute intervals, silent above (run at 60).
+5, 6, 7: a stored 140 is not entered; 0.21 unless the kind is known; setup matrix in the note.
+Not proven: emitter rows, lead_pending, drift_days, the weekly copies, 60 days between verdict and Ignore, curve correction with a commanded supply, and the matrix rows marked not run.
+Cost: with the emitter kind not entered (0.21) 22 of 40 bad sensors are found instead of 32, and mild ones hardly at all.

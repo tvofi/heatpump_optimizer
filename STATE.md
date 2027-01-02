@@ -1,1 +1,1 @@
-R13-SENSOR-PLACEMENT (design-r13-sensor-placement): handed in at 145b8381b58768e201271032be136190009c581c. Next: design review. Nothing running.
+R13-SENSOR-PLACEMENT (design-r13-sensor-placement): second round handed in at fd5a83aced3cffbe77e175d223c19ea4b425254c. Next: design review. Nothing running.
