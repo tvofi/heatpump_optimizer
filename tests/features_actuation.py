@@ -8145,8 +8145,8 @@ async def _ps_reload():
     return first[0], unloaded, gone, hooks() == first
 
 
-_ps_check("a reload turns it on once at the unload and does not stack stop hooks",
-          _ps_reload(), (1, ["turn_on"], (0, 0), True))
+_ps_check("a reload turns it on once at the unload and does not stack its stop job or the last saves'",
+          _ps_reload(), (2, ["turn_on"], (0, 0), True))
 
 
 async def _ps_removed(failed):
