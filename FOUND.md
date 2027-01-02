@@ -7,7 +7,7 @@ Question 1: 6 hours for a helper, 30 minutes for a polled sensor, and "one meant
 Run with the note's two ages: written once 360 min; the same value written again 30 min; a later new value that is never repeated, still 30 min. Renewed every hour, the limit holds half of each hour.
 Should: one age for this key in both tables. The prototype has 360 in both, so no arm can show this; note, question and prototype must say the same. Test: renew an unchanged limit, read it 5 hours later.
 
-## 2. A measuring experiment runs straight through the limit. Blocking. Code.
+## 2. A measuring experiment runs straight through the limit. Blocking. Run on `hold_reason`, the rest code.
 `sysid.hold_reason` (sysid.py:1823) stands an experiment down inside a silent or Off window, because its action replaces the plan's and "would not honour" it (its own text). The fit, the ceiling probe and the power sweep command their level through `pump_arbiter._experiment_kw` before the plan is read; the probe's is the configured maximum. The outside limit is in no such exit, and `sysid.py` is neither in the prototype nor among the note's sites.
 Who meets it: a home with a measurement armed or running when its automation sets 0 kW for the car. The plan says "stopped by the limit", the pump runs at the experiment's level; a sweep runs for hours.
 Should: one exit beside `quiet_reason`: an experiment stands down while an outside limit stands, and none starts under one. Test: a started probe, limit set to 0, the next cycle stands it down.
