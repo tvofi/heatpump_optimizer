@@ -1062,8 +1062,9 @@ def plant(root):
       "ROWS = (\n    _F('s', CONF_A_ENTITY, '', _entity_of('sensor')),\n    _F('s', CONF_F_SENSOR, '', widget=_entity_of('sensor')),\n"
       "    *(_F('s', key, '', _entity_of('number')) for key in (CONF_H1, CONF_H2)),\n    _F('s', CONF_NAME, '', _text()),\n)\n")
     w(f"{PKG}/entry_config.py", "_WIRING: dict = {const.CONF_W_SENSOR: 'an entity assignment', const.CONF_NAME: 'the name'}\n"
-      "FACTORY_KEPT = MappingProxyType({**{key: 'an entity assignment' for name, key in vars(const).items()\n"
-      "    if name.startswith('CONF_') and isinstance(key, str) and key.endswith('_entity')}, **_WIRING})\n")
+      "ENTRY_KEYS = replay_doc.conf_keys(vars(const))\n"
+      "FACTORY_KEPT = MappingProxyType({**{key: 'an entity assignment' for key in sorted(ENTRY_KEYS)\n"
+      "    if key.endswith('_entity')}, **_WIRING})\n")
     w(f"{PKG}/store.py", "LEDGER_STORE_VERSION = 2\nMAP_STORE_VERSION: Final = 1\n")
     w(f"{PKG}/store_schema.py", "K = 'b'\nDOMAINS = {'a': {}, K: {}}\n")
     w(f"{PKG}/__init__.py", "".join(f"async def {f}(h, e):\n    pass\n" for f in ENTRY) + "def helper():\n    pass\n")
@@ -1461,7 +1462,7 @@ def self_test(production=False):
                             ("an entity selector row whose key is no name", cut(CF, "_F('s', CONF_A_ENTITY,", "_F('s', 'a_entity',")),
                             ("a wiring rule holding a test the census cannot read", cut(f"{PKG}/entry_config.py", "key.endswith('_entity')", "key[-7:] == '_entity'")),
                             ("a FACTORY_KEPT holding a second comprehension", cut(f"{PKG}/entry_config.py", "**_WIRING})", "**_WIRING, **{k: 'other' for k in ()}})")),
-                            ("an isinstance test on the loop's name, not its value", cut(f"{PKG}/entry_config.py", "isinstance(key, str)", "isinstance(name, str)"))):
+                            ("an ENTRY_KEYS built by another rule", cut(f"{PKG}/entry_config.py", "conf_keys(vars(const))", "conf_keys(vars(other))"))):
             g = Path(tempfile.mkdtemp())
             try:
                 plant(g)
