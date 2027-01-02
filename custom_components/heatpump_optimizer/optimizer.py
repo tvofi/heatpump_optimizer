@@ -777,9 +777,9 @@ def _within_starts(
     args, hot = (() if dhw is None else (dhw,)), (0.0 if dhw is None else dhw)
     plans = runs.starting_no_more(ends, hot, running)
     lo, hi = (np.array(b, dtype=float) for b in zip(*scope[0]))
-    smooth = [partial(price, descent=_RELAXED) for price in scope[1:3]]
+    one, rows = partial(scope[1], descent=_RELAXED), partial(scope[2], descent=_RELAXED)
     for i in np.argsort(scope[2](np.array(plans), *args), kind="stable")[:work.current().descents(_RESOLVED_CANDIDATES, lo.size)[0]]:
-        run = _lbfgsb_run(*smooth, plans[i], runs.held_runs(plans[i], hot, lo, hi), args, maxiter, dict[bytes, Any]())
+        run = _lbfgsb_run(one, rows, plans[i], runs.held_runs(plans[i], hot, lo, hi), args, maxiter, dict[bytes, Any]())
         plans.append(np.asarray(run.x, dtype=float))
     return plans[int(np.argmin(scope[2](np.array(plans), *args)))]
 
