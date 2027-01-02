@@ -2531,7 +2531,7 @@ def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
         holidays=away_mode.holiday_dates(coord.hass, ctx._config.holiday_calendar_entity, now),
         forecast_c=forecast_outdoor_now(coord._weather_forecast, now), external_heat=freezes.external_heat,
         overridden=coord._mode not in SOLVING_MODES or boost.space_boost_active(coord, now) or fault_hold.held(coord.entry)
-        or freezes.hybrid_source)
+        or freezes.hybrid_source, served=pump_arbiter.heats_house(pump_arbiter.state_for(coord), coord.arbiter_inputs()))
 
 
 def _plan_let_go(coord: Any) -> bool:
@@ -2966,7 +2966,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             ctx._config,
             action=lambda: {} if self._mode == MODE_OFF else {**planned(), **planned_cycle(self._optimization_result, _ctx_of(self)._thermal_params)},  # off writes nothing
             disinfect=_disinfection_switch(hass, entry, ctx._config),
-            dhw_blocked=lambda: self._pump_signals.makes_no_dhw, publish=functools.partial(_publish_params, self),
+            dhw_blocked=lambda: pump_arbiter.makes_no_dhw(self.arbiter_inputs(), self._pump_signals), publish=functools.partial(_publish_params, self),
             interrupted=lambda since: cycle_interrupt(since, self._mode, entry, boost.held_for(self), self._current_action, self._pump_signals, self.effective_config.quiet_off_windows), read_tank=lambda: entry_reader(hass, _ctx_of(self)._config, now=dt_util.utcnow).read(CONF_DHW_TEMP_ENTITY).ok_value,
         )
 
@@ -3236,7 +3236,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             tp, seen = ctx._thermal_params, [self.hass.states.get(eid) if isinstance(eid := ctx._config.get(key), str) else None for key in LIVE_KEYS]
             st = pump_arbiter.state_for(self).live.at((dt_util.utcnow().replace(second=0, microsecond=0), dict(vars(st)), tp.one_store, tp.combi_read_lower_probe, seen), lambda: live_state(st, _live_reader(self), tp.one_store, tp.combi_read_lower_probe))
         return pump_arbiter.ArbiterInputs(
-            hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode, plan=duty_switch.carried(duty_switch.record_for(self), self._optimization_result, dt_util.now(), ctx._config, boost.held_for(self).block_in_force(boost.CHANNEL_DHW, dt_util.now())), plan_stale=self._plan_is_stale(),
+            hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode, **duty_switch.plans(duty_switch.record_for(self), self._optimization_result, dt_util.now(), ctx._config, boost.held_for(self).block_in_force(boost.CHANNEL_DHW, dt_util.now())), plan_stale=self._plan_is_stale(),
             entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
             measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
             draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
@@ -5238,13 +5238,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         limit = plan_stale_limit_minutes(self.effective_config)
         return age is not None and limit is not None and age > limit
 
+    async def _async_row(self) -> None:
+        """The arbiter's row, the cycle's and the minute pass's."""
+        await _best_effort_cycle_step(lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s")
+
     async def _apply_action(self) -> None:
         """Apply current action as (heat_pump_on, displace_value)."""
         # #1644 (D1-s2-51): best-effort like the steps beside it -- an
         # arbiter raise used to fail the whole cycle and skip everything.
-        await _best_effort_cycle_step(
-            lambda: pump_arbiter.apply(self), "Pump arbiter apply skipped: %s"
-        )
+        await self._async_row()
         await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, interval_min=_interval_in_force(self), entry=self.entry, spawn=self.tasks.spawn, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
         stale = await _async_hand_back(self)
         if not self._current_action or self._mode == MODE_OFF:
@@ -5264,7 +5266,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Between cycles the step tick re-derives each step's writes (#2492, D16-s2-01).
         pump_arbiter.note_supply(pump_arbiter.state_for(self), pump_arbiter.SupplyWiring(
             self.arbiter_inputs, boost.held_for(self), self._write_supply, self.tasks.run,
-            self._cut_action, functools.partial(self._async_step_tail, True), functools.partial(_async_owed_back, self),
+            self._cut_action, functools.partial(self._async_step_tail, True), self._async_row, functools.partial(_async_owed_back, self),
             lambda: self._freq_mode() == FREQ_MODE_CONTROL
             and pump_arbiter.barred(self, self._pump_signals.plan_split(self._current_action), self._pump_signals)), on, asked)
 
