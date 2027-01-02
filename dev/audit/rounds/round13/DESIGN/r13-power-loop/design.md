@@ -132,7 +132,7 @@ Mutation targets: what sets and ends `held_kw`, `HELD_AFTER` and its clock; each
 
 For the fixer: 15 minutes is a chosen figure; count a late meter from its reports, as `FeedbackRun.heard` does; a level is the lowest of a hot-water charge too. #5064 closes with: the plan follows a run that stands at one draw, the pump does not come down, and a draw that climbs stays as it is.
 
-## Answers to the live review (`FOUND.md` of 01:35Z, A to J)
+## Answers to the live review (its page of 01:35Z, A to J)
 
 - **A, rows that never held a level: taken.** Solves on a level: second heat source 0 of 48, wood stove 1 of 48, one tank for both 0 of 36, floor at 2.5 kW and two zones at 4.0 kW 0 of 48, radiators at 4.0 kW 7 of 48; round 1's rows kept no count. The first three gain nothing: 10.6, 5.8 and 7.8 kWh over the plan stay. With the second heat source the draw climbs in each run and starts the 15 minutes again; with one tank 7.0 of the 7.8 kWh fall where the plan books nothing. Starting again only at a fall is open: the rows would have to be run again.
 - **B, a configured minimum that is right: not taken.** There the pump does what the plan's lowest level says; what is left is that the plan books part of a step. By the review's run a pump at its minimum of 2.5 kW draws 4.9 kWh more than the 10.7 booked (radiators), 1.4 more than 20.1 (floor). Whole runs stop that, and today only a pump planned as on/off gets them. Giving them to every house changes plans where no level was held and is not measured: open, for R13-CAPS-AND-FLOORS.
