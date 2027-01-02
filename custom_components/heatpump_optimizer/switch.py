@@ -110,7 +110,7 @@ class OptimizerEnableSwitch(HeatPumpOptimizerEntity, SwitchEntity):
         if self.is_on:
             self.async_write_ha_state()
             return
-        await pause.async_turn_on(self.coordinator)
+        await self.coordinator.async_set_mode(pause.turned_on(self.coordinator), refresh=False)
         publish_then_refresh(self)
 
     async def async_turn_off(self, **kwargs: Any) -> None:

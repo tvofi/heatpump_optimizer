@@ -1,7 +1,7 @@
 """The pause on the real entry: what is given back, when it ends, what ends it, and what a stop of Home Assistant leaves.
 
 command: PYTHONPATH=tests/hastub python3 spike/pause_runs.py <section> ...   (needs the finder's D17/s3/rig.py)
-sections: press away others window gap inflight crash restart cold line prices; each prints its own table.
+sections: press away others window gap inflight turnon crash restart cold line prices; each prints its own table.
 """
 import os, sys  # noqa: E401
 sys.path.insert(0, "dev/audit/rounds/round13/D17/s3")
@@ -314,6 +314,29 @@ async def _inflight(mode):
             DUE.remove(row)
             row[1](r.now)
     return f"mode inside it after the end {seen}, when it is over {at_once}, written by it {during}; with the clock standing still: mode {r.c.mode}, shown {r.c.data['mode']}, {r.errors[:1]}"
+
+
+async def _turnon(mode, which):
+    """Turned on from the switch or the thermostat, in a pause and in Off."""
+    r = await booted(mode)
+    ent = next(e for e in r.ents.values() if type(e).__name__ == which)
+    await r.ents["switch.pause"].async_turn_on()
+    await r.drain(); await r.settle()
+    paused = r.c.mode
+    await ent.async_turn_on()
+    await r.drain(); await r.settle()
+    after = r.c.mode
+    await ent.async_turn_off()
+    await r.drain(); await r.settle()
+    await ent.async_turn_on()
+    await r.drain(); await r.settle()
+    return f"paused {paused}, turned on {after}, turned off and on without a pause {r.c.mode} {r.errors[:1]}"
+
+
+def turnon():
+    for mode in ("economy", "auto"):
+        for which in ("OptimizerEnableSwitch", "HeatPumpOptimizerClimate"):
+            print(f"{mode:8s}{which:28s}: {asyncio.run(_turnon(mode, which))}")
 
 
 def inflight():

@@ -259,7 +259,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
         except Exception as err:
             _LOGGER.warning("Failed to publish ECL110 displace command: %s", err)
 
-    async def _async_set_mode(self, mode: str, reason: str) -> None:
+    async def _async_set_mode(self, mode: str | None, reason: str) -> None:
         """Set the mode, show it at once, then refresh and publish displace.
 
         The displace publish stays after the refresh, where it was: it sends
@@ -298,8 +298,7 @@ class HeatPumpOptimizerClimate(PayloadFlagMixin, HeatPumpOptimizerEntity, Climat
         await self._async_set_mode(mode, "manual_preset")
 
     async def async_turn_on(self) -> None:
-        await pause.async_turn_on(self.coordinator)
-        publish_then_refresh(self, partial(self._async_publish_displace_from_current_action, "manual_turn_on"))
+        await self._async_set_mode(pause.turned_on(self.coordinator), "manual_turn_on")
 
     async def async_turn_off(self) -> None:
         await self._async_set_mode(MODE_OFF, "manual_turn_off")

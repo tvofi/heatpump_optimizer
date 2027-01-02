@@ -94,6 +94,6 @@ async def async_settle(coord: Any) -> None:
     issues.set_issue(coord.hass, ISSUE_COLD, cut is not None, placeholders={"until": end}, entry_id=coord.entry.entry_id)
 
 
-async def async_turn_on(coord: Any) -> None:
-    """The optimizer turned on, from the switch or the thermostat: back from a pause in the mode chosen, else Auto."""
-    await coord.async_set_mode(MODE_AUTO if wish_of(coord) is None else None, refresh=False)
+def turned_on(coord: Any) -> str | None:
+    """What the switch or the thermostat turning the optimizer on chooses: after a pause the mode chosen before it (None), else Auto."""
+    return MODE_AUTO if wish_of(coord) is None else None
