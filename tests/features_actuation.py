@@ -791,8 +791,9 @@ R.check(
 # Assistant's stop and an unload, and one added without is refused here. In cooling the space circuit's are given back
 # and a power switch the plan had off; the hot-water loop and the frequency serve hot water there too.
 _CW_EXITS = {
-    _ca_pa.SUPPLY: "plan_stale cooling stop unload", _ca_pa.CONSUMER: "unload",
-    **{key: "grace unload" for slot, key in _ca_pa.HOLD_KEYS.items() if slot != "space_setpoint"},
+    _ca_pa.SUPPLY: "plan_stale cooling stop unload", _ca_pa.CONSUMER: "unload timed_off",
+    **{key: "grace unload timed_off" if slot in ("mode", "dhw_setpoint") else "grace unload"
+       for slot, key in _ca_pa.HOLD_KEYS.items() if slot != "space_setpoint"},
     _cw_hc.CONSUMER: "plan_stale cooling unload", _cw_hc.MQTT_CONSUMER: "plan_stale cooling unload",
     _cw_nr.FREQUENCY_RESTORE: "plan_stale unload", _cw_nr.VALVE_RESTORE: "plan_stale cooling unload",
     _cw_circ.SPACE: "plan_stale cooling unload", _cw_circ.DHW: "unload",

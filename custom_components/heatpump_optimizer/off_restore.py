@@ -47,15 +47,18 @@ restore of that key first waits for every write in flight on it to land, so
 the restore's write comes after the optimizer's and leaves the baseline. A
 write whose arm the restore refused (its key in flight) simply ends.
 
-**Home Assistant's stop** (owner ruling, tvofi, 2026-12-24) runs no unload. The
-holds whose exits name :data:`STOP` -- the heat pump's power switch -- are given
-back by :func:`async_let_go`: in a shutdown job, which Home Assistant awaits
-before the stop event on which MQTT, ZHA and Z-Wave JS disconnect. A failed try
-is made once more, both inside one :data:`STOP_WAIT_S`. From the first on
-nothing arms, so no write follows. Every other hold stays on disk: the next
-start finds it, and says that the switch was left off where it was. A
-restorer's ``before_stop`` (``circulation.SPACE``) runs first, inside half of
-:data:`STOP_WAIT_S` and with one stop-time write exemption, so a heating
+**Home Assistant's stop** (owner ruling, tvofi, 2026-12-24; narrowed for houses
+with ``heat_pump_switch_return_minutes`` set) runs no unload. The holds whose
+exits name :data:`STOP` -- the heat pump's power switch -- are given back by
+:func:`async_let_go`: in a shutdown job, which Home Assistant awaits before the
+stop event on which MQTT, ZHA and Z-Wave JS disconnect. A failed try is made
+once more, both inside one :data:`STOP_WAIT_S`. From the first on nothing arms,
+so no write follows. Where the power switch has its own return time entered
+(``Restorer.lend_on_stop``), the :data:`TIMED` holds are also lent back after
+the switch, keeping their holds on disk; every other hold stays on disk: the
+next start finds it, and says that the switch was left off where it still reads
+so. A restorer's ``before_stop`` (``circulation.SPACE``) runs first, inside half
+of :data:`STOP_WAIT_S` and with one stop-time write exemption, so a heating
 circulation pump that only the tank stop holds is told to run and stays held.
 """
 from __future__ import annotations
@@ -118,6 +121,10 @@ OFF, UNLOAD, GRACE, REMOVE, STALE, COOLING, STOP = (
     "mode_off", "unload", "grace", "remove", "plan_stale", "cooling", "stop")
 #: Every cycle's reason for a hold its config does not command any more.
 NOT_OURS = "not_ours"
+#: The power switch is about to be turned off for a time of its own (:mod:`power_switch`).
+TIMED = "timed_off"
+#: The exits that lend a value back: the hold stays, and with it the value before.
+LENT = frozenset((TIMED,))
 #: The exits that run once the entry's writers are closed.
 _CLOSING_REASONS = (UNLOAD, STOP, REMOVE)
 
@@ -144,14 +151,14 @@ def _given_on(name: str, *also: str, unit: str = "") -> Kind:
 #: it is, the house would have no heat.
 HOLDS: dict[str, Kind] = {
     "pump_arbiter_supply": _given_on("the heat pump's power switch", STALE, COOLING, STOP),
-    "pump_arbiter_mode": _given_on("the heat pump's mode", GRACE),
-    "pump_arbiter_dhw_setpoint": _given_on("the heat pump's hot-water set-point", GRACE, unit=_CELSIUS),
+    "pump_arbiter_mode": _given_on("the heat pump's mode", GRACE, TIMED),
+    "pump_arbiter_dhw_setpoint": _given_on("the heat pump's hot-water set-point", GRACE, TIMED, unit=_CELSIUS),
     "pump_arbiter_silent": _given_on("the heat pump's silent switch", GRACE),
     "pump_arbiter_night_start_hour": _given_on("the heat pump's night mode", GRACE),
     "pump_arbiter_night_start_minute": _given_on("the heat pump's night mode", GRACE),
     "pump_arbiter_night_end_hour": _given_on("the heat pump's night mode", GRACE),
     "pump_arbiter_night_end_minute": _given_on("the heat pump's night mode", GRACE),
-    "pump_arbiter_space": _given_on("the heating set-point", unit=_CELSIUS),
+    "pump_arbiter_space": _given_on("the heating set-point", TIMED, unit=_CELSIUS),
     "heat_curve": _given_on("the heat-curve entity", STALE, COOLING),
     "heat_curve_mqtt": _given_on("the heat curve's MQTT topic", STALE, COOLING),
     "compressor_frequency": _given_on("the compressor frequency", STALE),  # the compressor serves hot water in cooling too
@@ -190,12 +197,14 @@ class Hold:
     written: Any = None
     owed_since: datetime | None = None
     registry_id: str | None = None
+    last_off: datetime | None = None
 
     def as_row(self) -> dict[str, Any]:
         """The hold as the record keeps it; what is unset is left out."""
         return {"entity_id": self.entity_id, "value": self.before, **{k: v for k, v in (
             ("fixed", self.fixed or None), ("written", self.written),
-            ("owed_since", self.owed_since and self.owed_since.isoformat()), ("registry_id", self.registry_id)) if v is not None}}
+            ("owed_since", self.owed_since and self.owed_since.isoformat()), ("registry_id", self.registry_id),
+            ("last_off", self.last_off and self.last_off.isoformat())) if v is not None}}
 
 
 @dataclass(frozen=True)
@@ -233,6 +242,8 @@ class Restorer:
     same_stands: bool = False
     back_to: Callable[[Any], Any] | None = None
     before_stop: BeforeStop | None = None
+    came_on: Callable[[Any, bool], None] | None = None
+    lend_on_stop: bool = False
 
     def would_arm(self, hold: Hold) -> bool:
         """Whether ``hold`` is the one this config's writer would arm: its entity, and its kind of value."""
@@ -322,10 +333,15 @@ async def _armed_record(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry
     return held
 
 
+def held_for(entry: HeatPumpOptimizerConfigEntry, key: str) -> Hold | None:
+    """``key``'s hold, or None; for a caller whose record is loaded."""
+    held = _RECORDS.get(entry)
+    return None if held is None else held.armed.get(key)
+
+
 def armed(entry: HeatPumpOptimizerConfigEntry, key: str) -> bool:
     """Whether ``key`` owes a restore; for a caller inside :func:`writing`, whose record is loaded."""
-    held = _RECORDS.get(entry)
-    return held is not None and key in held.armed
+    return held_for(entry, key) is not None
 
 
 async def async_disarm(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str) -> None:
@@ -345,7 +361,7 @@ def _hold_of(stored: Mapping[str, Any]) -> Hold | None:
     if value is None and stored["value"] is not None:
         return None
     return Hold(stored["entity_id"], value, stored.get("fixed") is True, written,
-                stored_instant(stored.get("owed_since")), stored.get("registry_id"))
+                stored_instant(stored.get("owed_since")), stored.get("registry_id"), stored_instant(stored.get("last_off")))
 
 
 def _holds_of(owner: Any, raw: Mapping[str, Any]) -> tuple[dict[str, Hold], list[tuple[str, Hold]]]:
@@ -581,10 +597,17 @@ async def _in_doubt(held: _Held, hold: Hold) -> None:
         await _save(held)
 
 
-async def landed(entry: HeatPumpOptimizerConfigEntry, key: str, value: Any) -> None:
+_KEEP: Any = object()
+
+
+async def landed(
+    entry: HeatPumpOptimizerConfigEntry, key: str, value: Any, *, last_off: Any = _KEEP,
+) -> None:
     """``value`` arrived at ``key``'s entity: what its hold last wrote, saved so that a restart knows it too."""
     if (held := _RECORDS.get(entry)) is not None and (hold := held.armed.get(key)) is not None:
         hold.written = value
+        if last_off is not _KEEP:
+            hold.last_off = last_off
         await _save(held)
 
 
@@ -686,7 +709,7 @@ def _owe(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, hol
 
 async def async_restore(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, reason: str, *, only: Container[str] | None = None,
-    still: Callable[[], bool] = lambda: True,
+    still: Callable[[], bool] = lambda: True, at_stop: bool = False,
 ) -> int:
     """Give back the holds whose exits name ``reason``, or those of ``only``, and every one in ``left``; how many landed.
 
@@ -696,7 +719,7 @@ async def async_restore(
     landed restore.
     """
     held = await _armed_record(hass, entry)
-    if held.closing and reason not in _CLOSING_REASONS:
+    if held.closing and reason not in _CLOSING_REASONS and not (at_stop and reason == TIMED):
         return 0  # the unload, stop or removal gives back what is held itself
     sent = 0
     for key, hold in list(held.left):
@@ -735,8 +758,10 @@ async def _restore_one(
                 done = await _give_back(hass, entry, config, key, hold, restorer, reason)
         if done is not False:
             held.left = [row for row in held.left if row[1] is not hold]
-            if held.armed.get(key) is hold:  # the write's own echo may have ended the hold already
+            if held.armed.get(key) is hold and reason not in LENT:  # the write's own echo may have ended the hold already
                 held.armed.pop(key)
+            elif done:  # the next write needs no new reading of the value before
+                hold.written = hold.before
         if done is not False or hold.as_row() != was:
             await _save(held)
         return done is True
@@ -751,6 +776,7 @@ def _reads_off(hass: HomeAssistant, restorer: Restorer) -> bool:
 
 def _watch_hold(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, entity_id: str,
+    came_on: Callable[[Any, bool], None] | None = None,
 ) -> Callable[[], None]:
     """End ``key``'s hold when its switch comes on, whoever turned it on, or is turned off by a person.
 
@@ -766,14 +792,17 @@ def _watch_hold(
     def _changed(event: Any) -> None:
         nonlocal was
         old, new = event.data.get("old_state"), event.data.get("new_state")
-        before, now = reads_on(getattr(old, "state", None), entity_id), reads_on(getattr(new, "state", None), entity_id)
+        raw_before = reads_on(getattr(old, "state", None), entity_id)
+        now = reads_on(getattr(new, "state", None), entity_id)
         if now is None:
             return
-        before, was = was if before is None else before, now
+        before, was = was if raw_before is None else raw_before, now
         if now:  # from off only: just after the off write a slow device still reads on
             over = before is False
         else:  # a call the switch had already answered while on is not the one that turned it off
             over = before is True and by_person(new) and new.context != getattr(old, "context", None)
+        if over and now and came_on is not None and not by_person(new) and key not in _RECORDS[entry].busy:
+            came_on(entry, raw_before is None)
         if over:
             entry.async_create_task(hass, async_disarm(hass, entry, key))  # not the run's tasks: they end at its unload
 
@@ -893,11 +922,11 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
     _end_grace(held)
     held.closing = False
     await _disarm_unwatched(hass, entry, config)
-    if stood := [key for key in held.armed if STOP in _exits(key)]:
+    if stood := [key for key in held.armed if STOP in _exits(key) and switch_reads(hass, held.armed[key].entity_id) is not True]:
         _LOGGER.warning("The last run ended without switching %s back on; the first plan decides on it now", _names(stood))
 
     _unwatch(held)  # what the last run left listening
-    held.watches = [_watch_hold(hass, entry, key, r.entity_id) for key, r in _stop_switches(config).items()]
+    held.watches = [_watch_hold(hass, entry, key, r.entity_id, r.came_on) for key, r in _stop_switches(config).items()]
     entry.async_on_unload(lambda: _unwatch(held, owed=True))
 
     async def _stop() -> None:
@@ -976,6 +1005,8 @@ async def async_let_go(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry,
             for _try in range(2):
                 if _holds(held.armed.keys() | held.writing.keys(), reason) or (held.left and reason == REMOVE):
                     await async_restore(hass, entry, config, reason)
+            if reason == STOP and any(r.lend_on_stop for r in _stop_switches(config).values()) and _holds(held.armed.keys() | held.writing.keys(), TIMED):
+                await async_restore(hass, entry, config, TIMED, at_stop=True)
     except TimeoutError:
         _LOGGER.warning("Gave up handing back %s after %g s; it may still be as the optimizer left it",
                         _names(k for k in held.armed if reason in _exits(k)), STOP_WAIT_S)

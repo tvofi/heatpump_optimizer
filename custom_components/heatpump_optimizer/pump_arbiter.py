@@ -2026,6 +2026,7 @@ async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | 
             await _step_writes(held, wiring, now)
     if EntryConfig.from_mapping(wiring.inputs().config).heat_pump_switch_entity:
         await _supply_half(held, wiring, step, now)
+        await power_switch.renew(held, wiring, now)
 
 
 async def _supply_half(held: ArbiterState, wiring: SupplyWiring, step: datetime, now: datetime) -> None:
@@ -2123,7 +2124,7 @@ def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
     never adopted as a person's edit: the space reading before the next
     write is forgotten here (:func:`_edited`), and the hot-water lease with it.
     """
-    off = supply_on(inp) is False
+    off = supply_on(inp) is False or power_switch.going_off(inp.entry, dt_util.now())
     if off:
         held.space_before = held.dhw_since = None
         held.space_off = _observed(inp, "space_setpoint")
@@ -2202,7 +2203,8 @@ CONSUMER = "pump_arbiter_space"
 def _supply_restorer(config: EntryConfig) -> off_restore.Restorer:
     """The power switch's restore: on, the pump's own thermostats in charge."""
     return off_restore.Restorer(
-        config.heat_pump_switch_entity or "", power_switch.send, neutral=1.0, restored=_supply_restored, switch=True, waits=_blocked)
+        config.heat_pump_switch_entity or "", power_switch.send, neutral=1.0, restored=_supply_restored, switch=True, waits=_blocked,
+        came_on=functools.partial(power_switch.came_on, config), lend_on_stop=power_switch.limit(config) is not None)
 
 
 def _blocked(_hass: Any, entry: HeatPumpOptimizerConfigEntry, _config: Any, reason: str) -> bool:
@@ -2253,7 +2255,7 @@ def _row_waits(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, reas
     switch reading off (:func:`_pump_off`). With the entry unloaded or removed there may be no next try, so only the fault counts."""
     if reason != off_restore.OFF and fault_hold.stands(entry, hass, config):
         return True
-    return reason not in (off_restore.UNLOAD, off_restore.REMOVE) and _supply_reads(hass, config) is False
+    return reason not in (off_restore.UNLOAD, off_restore.REMOVE, off_restore.TIMED) and _supply_reads(hass, config) is False
 
 
 def _slot_restored(slot: str, entry: HeatPumpOptimizerConfigEntry, entity: str, value: Any) -> None:

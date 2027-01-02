@@ -46,6 +46,10 @@ CONF_WEATHER_ENTITY: Final = "weather_entity"
 CONF_INDOOR_TEMP_ENTITY: Final = "indoor_temp_entity"
 CONF_OUTDOOR_TEMP_ENTITY: Final = "outdoor_temp_entity"
 CONF_HEAT_PUMP_SWITCH_ENTITY: Final = "heat_pump_switch_entity"
+CONF_HEAT_PUMP_SWITCH_RETURN_MINUTES: Final = "heat_pump_switch_return_minutes"
+HEAT_PUMP_SWITCH_RETURN_MIN_MINUTES: Final = 30
+HEAT_PUMP_SWITCH_RETURN_MAX_MINUTES: Final = 240
+HEAT_PUMP_SWITCH_RETURN_SUGGESTED_MINUTES: Final = 120
 
 # Two-zone sensor configuration
 CONF_SOLAR_RADIATION_ENTITY: Final = "solar_radiation_entity"

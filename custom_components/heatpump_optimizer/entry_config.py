@@ -373,6 +373,7 @@ class EntryConfig(Mapping[str, Any]):
     heat_pump_cop_partload_derate: float = _key(const.DEFAULT_HEAT_PUMP_COP_PARTLOAD_DERATE, finite_float)
     heat_pump_max_power: float = _key(const.DEFAULT_HEAT_PUMP_MAX_POWER, finite_float)
     heat_pump_max_outlet_temp: float | None = _key(None, finite_float)
+    heat_pump_switch_return_minutes: float | None = _key(None, finite_float)
     heat_pump_min_power: float = _key(const.DEFAULT_HEAT_PUMP_MIN_POWER, finite_float)
     heated_area_m2: float = _key(const.DEFAULT_HEATED_AREA, finite_float)
     house_heat_loss_coefficient: float = _key(const.DEFAULT_HOUSE_HEAT_LOSS_COEFFICIENT, finite_float)
@@ -446,8 +447,7 @@ class EntryConfig(Mapping[str, Any]):
     dhw_disinfection_mode: str = _key(
         const.DEFAULT_DHW_DISINFECTION_MODE, _OneOf(frozenset((FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL))))
     freq_control_mode: str = _key(const.DEFAULT_FREQ_CONTROL_MODE, _text)
-    mixing_valve_write_target_kind: str = _key(
-        const.DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _OneOf(mixing_valve.WRITE_TARGET_KINDS))
+    mixing_valve_write_target_kind: str = _key(const.DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND, _OneOf(mixing_valve.WRITE_TARGET_KINDS))
     # A kind this version does not know falls back to offset.
     heat_curve_target_kind: str = _key(
         const.DEFAULT_HEAT_CURVE_TARGET_KIND, _OneOf(frozenset(const.HEAT_CURVE_TARGET_KINDS)))
