@@ -1,27 +1,22 @@
-Fix done: 9bcb92555c79da45c4dc2bd1aafa8123d3fd63ca
+Fix done: 7b30ad8f5a424a5f3e728c1adf6ca093542adf14
 
-Code on `handoff-wip/r13-seam-speed`, on the predecessor's 4f22da566f. `BODY.md` and `TITLE.txt` are ready; the body check passes.
+The repair after the final review (request-changes at 9bcb92555c). No production line changed: `tests/features_surface.py`, `tests/work_budgets.json` and two docstrings in `dev/audit/harnesses/r13_slow_houses.py`.
 
-**Result:** plans of houses behind a mixing valve come 1.8 to 4.2 times sooner and stay the same to the bit. 35 of the 56 kinds listed still take over 60 s on a Pi 4, each with what takes the time and what is next (`tests/work_budgets.json`).
+## The check
+- `sub_steps` and `sub_step_rows` stay exact. `calls` is read to within 16, one rule for every row.
+- Measured over 51 starts a last bit apart, tank and wood tank: sub-steps and rows never move, `calls` moves in the houses with two tanks, at most 7 from the record. One call more in each run of steps adds 24 to 192 in a kind; one in each sub-step 192 or more. A walk that asks in each sub-step differs by 43 or more.
+- AMD Milan without AVX-512 and AMD Genoa: the section is red at head 9bcb92555c on Milan at all of k = -3..3 and on Genoa at all but k = 0; with the change green at all seven on both; red at k = -3, 0, 3 with either added call.
+- The whole of `features_surface.py`: 1495 of 1495 on Milan and on Genoa at 7b30ad8f5a.
+- The budget gate: 16 of the reviewer's 18 plants refused or passed as named; the other two are the ones free by design (`us_per_sub_step`, the seconds of a new kind). The other 11 budget files are judged as before (1399 moves).
 
-## The two notes of the design's review
-1. **One BLAS thread over the continuation: built.** The pin sets no thread variable and goes red without it.
-2. **A speed for shortened solves of its own: built**, with the 900 s case as its test. An older store counts as one kill at most.
+## The replayed day
+At 9bcb92555c it read 4,379,683 against the limit 4,370,420, so `tests/replay.py` was red: merging #5254 made the one-zone step without a valve call `_held_list` (9,263 calls, no other function moved). Not rounding: the same count on both processors, and at seven starts a last bit apart (k = 0..3 on one, 0..-3 on the other). The limit is now 4,379,683 and stays exact, as the orchestrator ruled: the file is new in this branch.
 
-## Needs the owner's approving review
-- **Raises, allowed on 2 January under mandate 8291310856:** 36 rows of `traced_peak_mb` (51 before a payment) and `summer/1z/space/valve` from 1.54 to 4.05. Reasons are in the commit messages and the body.
-- **`tools/policy/budget_raise_gate.py`** learns the fields of the new `tests/work_budgets.json`. The gate of the base does not know them and will count every figure in it as a raise.
-- The body's last architecture line, dS +17.8556, holds the predecessor's gain. This branch alone reads 0. Write it anew once the predecessor has merged.
+## Also run at 7b30ad8f5a, Genoa
+entities 3536/3536, structure, no-copies, doc_claims 493/493, guard_pins 1281/1281, `mutation_table.py --scope changed --max 0` (no production line changed here), and prepr with `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1`: rc 0, against main 054dccdb97.
 
-The four points of the group's new carry are answered in the body, under "The group's carries".
+## For the orchestrator
+**The head does not merge with main 4a56951fdb (#5800):** a conflict in `tests/features_surface.py`, there at 9bcb92555c too. prepr against today's main stops on it, so it was run against 054dccdb97. No merge was made here.
 
-## Checks
-- Green at this head: stress (140 checks). Green one or two commits earlier, with only `tests/stress.py` changed since: features, features_plan, features_model, features_surface, guard_pins, entities, doc_claims, golden, env_drift (no drift), finite_boundary, harness_headers, class_ratchet, debug_collect, cycle_lane.
-- Mutation table: nothing unpinned. Typing, structure, no-copies, closures and prepr (scoped): passed.
-- `coordinator.py` is not touched. Not finished: `tests/arch_score.py` ran past 50 minutes here and is left to CI. A real Pi 4 and a real quick solve were not measured.
-
-## Not met
-- #5432: fewer calls than at the audit's baseline (4,366,394 against 4,428,304), not back to December's.
-- The one limit of 60 s is held by exact counts of a gradient, not by seconds: another kind of processor ends on up to 29 % more gradients.
-
-Full-day rows for R13-STRESS-GUARD are named in STATE.md. This session ran one Opus helper, while the rule was lifted, as an attack on the diff; three of its four findings are repaired, the fourth is in the body.
+## Not run
+`tests/stress.py`, `env_drift`, `tests/replay.py` as a whole (its counted arm was run alone), the architecture score. The `cycle_calls.py` row of the body is from before #5254's join, and says so.
