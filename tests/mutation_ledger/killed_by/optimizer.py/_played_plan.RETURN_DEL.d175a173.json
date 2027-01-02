@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_played_plan RETURN_DEL d175a173",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return score.with_hot_water(breach, tank, plan.requirement), breach, walk, trail",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=9."
+}

@@ -42,7 +42,7 @@ if __name__ == "__main__":
             sys.path.insert(0, _p)
 
 from harness import Results  # noqa: E402
-from profiles import house, solve_inputs, weather  # noqa: E402
+from profiles import end_cost, house, solve_inputs, weather  # noqa: E402
 
 from heatpump_optimizer import const  # noqa: E402
 from heatpump_optimizer import drift  # noqa: E402
@@ -483,7 +483,7 @@ def _fixed_charge(outdoor_c: float, steps: int) -> tuple[dict[str, float], dict[
     ]
     paid = price * float(np.sum(charge - hold)) * dt
     caps = opt._settlement_caps(outdoor)
-    terminal, _ = opt._terminal_cost(prices, outdoor)
+    terminal = end_cost(opt, prices, outdoor)
     left = [terminal(r[0], r[1], r[2], r[3], r[4]) for r in runs]
     booked = {
         "settlement": -paid - opt._deferred_energy_cost(ends[0], ends[1], prices, outdoor, caps=caps),

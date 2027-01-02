@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._solve_space GUARD_OFF f704e41d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if arm == _OFF or (getattr(h, \"space_blocked\", False) and h.space_pins is None):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

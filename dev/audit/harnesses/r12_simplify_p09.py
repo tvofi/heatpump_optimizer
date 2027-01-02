@@ -245,7 +245,7 @@ def followed(name: str, seed: int, loss: float, every: int, learn: int) -> dict[
         if hot:
             tank.extend([] if tank else [start.dhw_temperature])
             tank.extend(s.dhw_temperature for s in states[2::3])
-            required = opt._dhw_requirement
+            required = plan._dhw_requirement if hasattr(plan, "_dhw_requirement") else opt._dhw_requirement
             need.extend(np.asarray(getattr(required, "owed", required), dtype=float)[:k])
     tracks = np.array(air).T
     target, low, high = (np.broadcast_to(np.concatenate(comfort[j::3], axis=1), tracks.shape) for j in range(3))
