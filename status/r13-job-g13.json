@@ -1,7 +1,10 @@
 {
   "job_id": "r13-job-g13",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2027-01-02T12:19:37Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r13-records-one-reader-agy"
+  ],
+  "updated_at": "2027-01-02T13:47:12Z",
+  "note": "commit 8f3e2766fc2307bee9cf8b0bd7a1b2dcde7e3348 atop 1893be665c (9 files, +583/-63); proof_watch rc=0 'proof_watch self-test: 62 checks, 0 failed'; review_strength rc=0 'review_strength self-test: 152 checks, 0 failed'; d11lib rc=0 'd11lib self-test: 16 checks, 0 failed'; governance_cost rc=0 'governance_cost self-test: 22 checks, 0 failed'; dora_keys rc=0 'dora_keys self-test: 25 checks, 0 failed'; ci_pause rc=0 'ci_pause self-test: 32 checks, 0 failed'; livehead_cancels rc=0 'RESULT self_test planted=1 null=0'; liveness rc=0 'liveness self-test: 50 checks, 0 failed'; policy_lint --self-test rc=0 'FIXTURE ok: 98 error(s) hold 329 pins across 12 check classes'; batch_build rc=0 'batch_build self-test: 158 checks, 0 failed'; structure.py rc=0 'STRUCTURE RATCHET PASSED'; selftest_wiring rc=0 'selftest_wiring: 0 index gap(s)'; tmp_paths rc=0 'tmp_paths: 0 refused, 0 stale allow entries at HEAD'; selftest_scope static rc=0 'selftest_scope static: 146 gated step(s), 0 problem(s)'; 9/9 TDD red rc=1; 15/15 mutation proofs rc=1; git push rc=0 '8f3e2766 -> handoff-wip/r13-records-one-reader-agy'; NOT RUN: app_comment.sh (#5477), #5379 GOV ruling, #5485 ci.yml, probe/agy-g13 push, entities.py/doc_claims.py/archscore (10m timeout), mutant_run.py, ref_privacy.py, agreement.mjs, brief_lint.mjs, prepr.sh, run.sh/replay.py/stress.py"
 }
