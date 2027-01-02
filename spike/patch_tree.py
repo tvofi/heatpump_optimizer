@@ -34,7 +34,7 @@ edit("thermal_learning.py", [
         seen = {}
         if cfg.indoor_temp_entity:
             area = params.heated_area_m2 * (params.upper_floor_area_ratio if params.two_floors else 1.0)
-            share = split[0] / total if params.two_floors else 1.0
+            share = (split[0] / total) * heat_shares(params)[0]
             look = None if heat is None or hours is None else room_trust.Look(
                 hours, state.room_temperature, 1000.0 * heat * share / area, not is_sunlit_interval(state.solar_radiation))
             seen[cfg.indoor_temp_entity] = look, room_trust.CEILING
@@ -55,6 +55,6 @@ s = (P / "thermal_learning.py").read_text()
 mark = "self.vent_cusum ="
 i = s.index(mark); line = s.rfind("\n", 0, i) + 1; pad = s[line:i]
 s = s[:line] + pad + "self.room_trust = room_trust.RoomTrust()\n" + s[line:]
-s = s.replace("from . import ", "from . import room_trust\nfrom . import ", 1)
+s = s.replace("from . import ", "from . import room_trust\nfrom .emitters import heat_shares\nfrom . import ", 1)
 (P / "thermal_learning.py").write_text(s)
 print("patched", P)

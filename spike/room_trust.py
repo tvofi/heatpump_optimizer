@@ -61,7 +61,7 @@ class Reading:
         self.mean += (look.heat - self.mean) * look.hours / self.hours
         n = max(1, round(1.0 / look.hours))
         self.looks = [*self.looks, look][-(2 * n + 1):]
-        if len(self.looks) <= 2 * n or self.hours < FIRST_H:
+        if n < 2 or len(self.looks) <= 2 * n or self.hours < FIRST_H:   # one interval an hour cannot show that the heat stood still
             return
         first, before, after = self.looks[0], self.looks[1:n + 1], self.looks[n + 1:]
         spans = [sum(x.hours for x in side) for side in (before, after)]

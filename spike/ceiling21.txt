@@ -1,0 +1,21 @@
+cycle 24 min, 12 min off the clock the heat steps at; every kind held to 0.21 (fan coils 0.21)
+kind of house (40 each)     warned | highest jump p10 p50 max | days to the first verdict p50 p90 | warned if the floor area is entered 15 %, 30 % too small | no evidence
+bad .15 0.5 K sensor          18 | 0.172 0.201 0.526 | 10.3 12.5 |   | 0
+bad .15 1 K sensor            20 | 0.178 0.209 0.441 | 11.7 13.2 |   | 0
+bad .15 blocks tank           10 | 0.123 0.164 0.345 | 2.5 4.3 |   | 0
+bad .15 cold                  23 | 0.176 0.247 0.501 | 6.4 11.0 |   | 1
+bad .15 cycle                  0 | - - - | - - |   | 40
+bad .15 mild                  27 | 0.179 0.248 0.463 | 4.2 7.3 |   | 0
+bad .15 modulate               0 | - - - | - - |   | 40
+bad .15 modulate tank          0 | - - - | - - |   | 40
+bad .15 onoff                 20 | 0.136 0.221 0.428 | 7.2 10.4 |   | 0
+bad .15 onoff tank            12 | 0.126 0.158 0.387 | 4.0 12.7 |   | 0
+bad .25 cycle                  0 | - - - | - - |   | 40
+bad 0.05                       1 | 0.125 0.14 0.238 | 5.6 5.6 |   | 3
+bad 0.1                        7 | 0.145 0.166 0.347 | 5.8 6.9 |   | 0
+bad 0.15                      22 | 0.174 0.227 0.458 | 6.6 8.7 |   | 8
+bad 0.2                       34 | 0.21 0.326 0.695 | 4.7 15.8 |   | 2
+bad 0.3                       40 | 0.261 0.336 0.8 | 11.7 14.2 |   | 0
+fan                            0 | 0.138 0.147 0.16 | - - | 0 0 | 0
+fan light                      0 | 0.153 0.158 0.162 | - - | 0 2 | 0
+true blocks                    0 | 0.089 0.102 0.116 | - - | 0 0 | 0

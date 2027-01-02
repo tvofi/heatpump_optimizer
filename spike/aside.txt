@@ -1,0 +1,5 @@
+rows of indoor_temp_entity ['house_heat_loss_scale', 'vent_cusum', 'internal_gains_profile', 'solar_aperture', 'curve_learner', 'emitter_output', 'emitter_evidence', 'accuracy/lead_sigma', 'accuracy/lead_counts', 'accuracy/lead_pending', 'accuracy/drift_days'] | band now: {'lead_sigma': "{'6.0': 0.4}", 'lead_counts': "{'6.0': 30}", 'lead_pending': '[]', 'drift_days': 'None'}
+after the verdict, rows that did not move: ['emitter_output', 'emitter_evidence', 'lead_pending', 'drift_days']
+other keys moved: []
+a second beginning changes what was kept: False
+after Ignore, rows not as before: [('curve_learner', "{'bias': -0.6, 'comfortable_days': 0, 'resets': 0, 'last_day", "{'bias': 0.0, 'comfortable_days': 0, 'resets': 0, 'last_day'")] | learned meanwhile, kept: cop_samples 99

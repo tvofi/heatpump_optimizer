@@ -1,0 +1,3 @@
+two zones, near 10.0: upper verdict day 3, jump 0.1424; house scale 1.000, folds 0; indoor asks: swings_with_heating:indoor_temp_entity; lower alone asks: None
+two zones, near 15.0: upper verdict day 3, jump 0.2014; house scale 1.000, folds 0; indoor asks: swings_with_heating:indoor_temp_entity; lower alone asks: None
+two zones, near 0.0: upper verdict day None, jump 0.0218; house scale 1.003, folds 671; indoor asks: None; lower alone asks: None

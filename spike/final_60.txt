@@ -1,0 +1,21 @@
+cycle 60 min, 24 min off the clock the heat steps at; ceiling 0.14 (fan coils 0.21)
+kind of house (40 each)     warned | highest jump p10 p50 max | days to the first verdict p50 p90 | warned if the floor area is entered 15 %, 30 % too small | no evidence
+bad .15 0.5 K sensor           0 | - - - | - - |   | 40
+bad .15 1 K sensor             0 | - - - | - - |   | 40
+bad .15 blocks tank            0 | - - - | - - |   | 40
+bad .15 cold                   0 | - - - | - - |   | 40
+bad .15 cycle                  0 | - - - | - - |   | 40
+bad .15 mild                   0 | - - - | - - |   | 40
+bad .15 modulate               0 | - - - | - - |   | 40
+bad .15 modulate tank          0 | - - - | - - |   | 40
+bad .15 onoff                  0 | - - - | - - |   | 40
+bad .15 onoff tank             0 | - - - | - - |   | 40
+bad .25 cycle                  0 | - - - | - - |   | 40
+bad 0.05                       0 | - - - | - - |   | 40
+bad 0.1                        0 | - - - | - - |   | 40
+bad 0.15                       0 | - - - | - - |   | 40
+bad 0.2                        0 | - - - | - - |   | 40
+bad 0.3                        0 | - - - | - - |   | 40
+fan                            0 | - - - | - - | 0 0 | 40
+fan light                      0 | - - - | - - | 0 0 | 40
+true blocks                    0 | - - - | - - | 0 0 | 40

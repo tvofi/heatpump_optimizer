@@ -34,7 +34,7 @@ index 007b0534ae..aafd2ed1e1 100644
      # reached the room would eat hours in which nothing was observed.
 diff --git a/custom_components/heatpump_optimizer/room_trust.py b/custom_components/heatpump_optimizer/room_trust.py
 new file mode 100644
-index 0000000000..cd6cbe4cbd
+index 0000000000..7a39d6d7b1
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/room_trust.py
 @@ -0,0 +1,115 @@
@@ -101,7 +101,7 @@ index 0000000000..cd6cbe4cbd
 +        self.mean += (look.heat - self.mean) * look.hours / self.hours
 +        n = max(1, round(1.0 / look.hours))
 +        self.looks = [*self.looks, look][-(2 * n + 1):]
-+        if len(self.looks) <= 2 * n or self.hours < FIRST_H:
++        if n < 2 or len(self.looks) <= 2 * n or self.hours < FIRST_H:   # one interval an hour cannot show that the heat stood still
 +            return
 +        first, before, after = self.looks[0], self.looks[1:n + 1], self.looks[n + 1:]
 +        spans = [sum(x.hours for x in side) for side in (before, after)]
@@ -154,18 +154,19 @@ index 0000000000..cd6cbe4cbd
 +        except (AttributeError, KeyError, TypeError, ValueError):
 +            self.readings = {}
 diff --git a/custom_components/heatpump_optimizer/thermal_learning.py b/custom_components/heatpump_optimizer/thermal_learning.py
-index a1777c4648..142727d317 100644
+index a1777c4648..2563174c7a 100644
 --- a/custom_components/heatpump_optimizer/thermal_learning.py
 +++ b/custom_components/heatpump_optimizer/thermal_learning.py
-@@ -19,6 +19,7 @@ import numpy as np
+@@ -19,6 +19,8 @@ import numpy as np
  from homeassistant.core import HomeAssistant
  from homeassistant.util import dt as dt_util
  
 +from . import room_trust
++from .emitters import heat_shares
  from . import (
      cop_law, draw_range, emitter_learning, flow_meter, heat_curve, heat_energy, learning_freeze, mixing_valve, room_source,
      valve_store, zone_learning,
-@@ -425,6 +426,7 @@ class ThermalLearning:
+@@ -425,6 +427,7 @@ class ThermalLearning:
          self.splits: dict[str, zone_learning.Split] = {
              LOWER: zone_learning.Split(), **zone_learning.stored_splits({}, params.zone_groups)}
          # #26: an open window shows as a sustained cold CHANGE in the replay residual (#2241).
@@ -173,7 +174,7 @@ index a1777c4648..142727d317 100644
          self.vent_cusum = Cusum(threshold=VENT_CUSUM_THRESHOLD_C, drift=VENT_CUSUM_DRIFT_C, side=-1,
                                  clip=VENT_CUSUM_CLIP_C, reference_hours=VENT_CUSUM_REFERENCE_HOURS)
          self.cop_health_cusum = Cusum(threshold=COP_HEALTH_THRESHOLD, drift=COP_HEALTH_DRIFT, side=1)
-@@ -449,13 +451,17 @@ class ThermalLearning:
+@@ -449,13 +452,17 @@ class ThermalLearning:
      def restore(self, stored: Mapping[str, Any]) -> None:
          """A snapshot's document over the live one: cleared first, so a restore is no merge; the caller saves."""
          self._load_scalars(stored)
@@ -192,7 +193,7 @@ index a1777c4648..142727d317 100644
  
      def sync_settings(self, prior: ThermalParameters) -> bool: return _sync_learned_settings(self, prior)
      async def async_wait_for_keys(self, keys: Collection[str]) -> None:
-@@ -609,6 +615,7 @@ class ThermalLearning:
+@@ -609,6 +616,7 @@ class ThermalLearning:
              # #1067: additive, so no store version bump; absent, it stays inert.
              "flow_bias": self.flow_bias.as_dict(),
              "emitter_output": self.emitter_learner.as_dict(),
@@ -200,7 +201,7 @@ index a1777c4648..142727d317 100644
              "updated_at": dt_util.now().isoformat(),
          }
  
-@@ -799,6 +806,7 @@ class ThermalLearning:
+@@ -799,6 +807,7 @@ class ThermalLearning:
          One parser for the store loader and the snapshot restore, so the
          two cannot drift apart.
          """
@@ -208,7 +209,7 @@ index a1777c4648..142727d317 100644
          self.cop_baseline.update(_learned_pairs(stored.get(COP_BASELINE_KEY), cop_law.baseline_bucket))
          self.capacity_envelope.update(_learned_pairs(stored.get("capacity_envelope"), int, least=0))
          _restore_solar_aperture(self, stored)
-@@ -869,6 +877,23 @@ class ThermalLearning:
+@@ -869,6 +878,23 @@ class ThermalLearning:
              self._ports.params().buffer_tank_volume
          )
  
@@ -222,7 +223,7 @@ index a1777c4648..142727d317 100644
 +        seen = {}
 +        if cfg.indoor_temp_entity:
 +            area = params.heated_area_m2 * (params.upper_floor_area_ratio if params.two_floors else 1.0)
-+            share = split[0] / total if params.two_floors else 1.0
++            share = (split[0] / total) * heat_shares(params)[0]
 +            look = None if heat is None or hours is None else room_trust.Look(
 +                hours, state.room_temperature, 1000.0 * heat * share / area, not is_sunlit_interval(state.solar_radiation))
 +            seen[cfg.indoor_temp_entity] = look, room_trust.CEILING
@@ -232,7 +233,7 @@ index a1777c4648..142727d317 100644
      def _close_interval(self) -> FabricInterval | None:
          """Close the elapsed interval for both fabric learners; advance the baseline.
  
-@@ -894,9 +919,10 @@ class ThermalLearning:
+@@ -894,9 +920,10 @@ class ThermalLearning:
          self._last_house_sample_time = now
          self._ports.advance_rooms(self._ports.params().two_floors, previous_time)  # with the baseline, F1
          zone_learning.watch_of(self, self._ports.params()).close(now)
