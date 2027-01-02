@@ -2616,7 +2616,7 @@ R.check(
     "the platform adds the sweep button beside the system-identification one, under "
     "its own key and translation key",
     [type(b).__name__ for b in _sw_built].count("PowerResponseSweepButton") == 1
-    and len(_sw_built) == 7
+    and len(_sw_built) == 9
     and [(b._key, b._attr_translation_key) for b in _sw_built if type(b) is _sw_button.PowerResponseSweepButton]
     == [("power_response_sweep", "learning_measure_power_response")],
     f"{[type(b).__name__ for b in _sw_built]}",
@@ -3939,18 +3939,16 @@ R.check(
     not _cs_set_bad, f"{len(_cs_set_bad)} of 16: {_cs_set_bad[:3]}")
 
 
-R.section("#4457: a thermostat override reaches the comfort learner's store before the reload")
+R.section("#4457, #5168: a turn of the thermostat writes no option, and what it says of the plan is on disk at once")
 
-# D17-k3-7: the thermostat's target write updates the entry options, and Home
-# Assistant's update listener answers that with a reload that tears this
-# coordinator down without saving its learners. An override recorded after
-# the write, or recorded but left in memory, is gone with it, so the opt-in
-# learner never counted one. The property: by the time the options write
-# fires, the override is on disk. The store below keeps what was saved; the
-# entry write reads it at the moment it happens. Null control: with comfort
-# learning off no override is saved at that moment.
+# A turn used to write the entry options, whose reload tore the coordinator down with what its comfort learner had just
+# heard. It writes none now; the save stays, as the next restart reads it. What it says of the plan is how far the room
+# stood under what was shown: null controls, a room that stood there, and learning off.
+import homeassistant.util.dt as _ov_dt  # noqa: E402
 from heatpump_optimizer import climate as _ov_climate  # noqa: E402
 from plants import _t2_coord as _ov_coord  # noqa: E402
+
+_OV_NOON = datetime(2026, 1, 14, 12, 0, tzinfo=timezone.utc)
 
 
 class _OvSavingStore:
@@ -3964,51 +3962,37 @@ class _OvSavingStore:
         self.saved = payload
 
 
-def _ov_saved_at_write(learning, temperature=23.0):
-    c = _ov_coord(comfort_learning_enabled=learning)
-    c._current_action = {"setpoint": 21.0}
+def _ov_turned(learning, room, temperature=23.0):
+    """The overrides saved and live, and the option writes, after one turn at noon with the schedule at 21."""
+    c = _ov_coord(comfort_learning_enabled=learning, comfort_temp_day=21.0)
+    c._ctx._current_state.room_temperature = room
     c._prices = [{"total": 0.0}, {"total": 0.0}]
     c._accuracy_store = _OvSavingStore()
-    at_write = []
-    _orig_update = c.hass.config_entries.async_update_entry
-
-    def _update(entry, options=None, **kwargs):
-        saved = c._accuracy_store.saved
-        at_write.append(None if saved is None else saved["comfort"]["overrides"])
-        return _orig_update(entry, options=options, **kwargs)
-
-    c.hass.config_entries.async_update_entry = _update
-    ent = _ov_climate.HeatPumpOptimizerClimate(c, c.entry)
-    _asyncio.run(ent.async_set_temperature(temperature=temperature))
-    return at_write, c._comfort_learner.overrides
+    writes = []
+    c.hass.config_entries.async_update_entry = lambda entry, **kwargs: writes.append(kwargs)
+    _ov_dt.freeze(_OV_NOON)
+    try:
+        _asyncio.run(_ov_climate.HeatPumpOptimizerClimate(c, c.entry).async_set_temperature(temperature=temperature))
+    finally:
+        _ov_dt.freeze(None)
+    saved = c._accuracy_store.saved
+    return None if saved is None else saved["comfort"]["overrides"], c._comfort_learner.overrides, writes
 
 
-_ov_on = _ov_saved_at_write(True)
-_ov_off = _ov_saved_at_write(False)
-# A target written by anything but the thermostat is no user override.
-_ov_plain = _ov_coord(comfort_learning_enabled=True)
-_ov_plain._current_action = {"setpoint": 21.0}
-_ov_plain._prices = [{"total": 0.0}, {"total": 0.0}]
-_ov_plain._accuracy_store = _OvSavingStore()
-_asyncio.run(_ov_plain.async_set_target_temperature(23.0))
+_ov_got = {name: _ov_turned(*how) for name, how in
+           {"cold room": (True, 19.0), "room as shown": (True, 21.0), "learning off": (False, 19.0)}.items()}
 R.check(
-    "a target set without override=True records no override and saves nothing (#4457)",
-    _ov_plain._comfort_learner.overrides == 0 and _ov_plain._accuracy_store.saved is None,
-    f"overrides={_ov_plain._comfort_learner.overrides!r} saved={_ov_plain._accuracy_store.saved!r}",
-)
-R.check(
-    "a thermostat override is on disk before the options write that reloads the entry (#4457)",
-    _ov_on == ([1], 1) and _ov_off[0] in ([None], [0]) and _ov_off[1] == 0,
-    f"learning on: saved overrides at the write / live = {_ov_on!r}; "
-    f"learning off (null): {_ov_off!r} -- the reload the write fires "
-    "discards an override that only reached memory",
+    "a turn in a room 2 K under what was shown is on disk as one override; in a room as shown, or with learning off, as "
+    "none; and no turn writes an option (#4457, #5168)",
+    _ov_got == {"cold room": (1, 1, []), "room as shown": (0, 0, []), "learning off": (None, 0, [])},
+    f"(saved, live, option writes) = {_ov_got!r}",
 )
 
 
 # A target that is not a finite number ("nan" from a template passes Home
 # Assistant's own min/max comparison) is refused before the live config, the
 # comfort learner, its store or the entry options take it. The null control is
-# the 23.0 write above, which reaches all four.
+# the 23.0 turn above.
 def _ov_nonfinite(value):
     c = _ov_coord(comfort_learning_enabled=True)
     c._current_action = {"setpoint": 21.0}
@@ -4017,7 +4001,7 @@ def _ov_nonfinite(value):
 
     def _held():
         L = c._comfort_learner
-        return (c._ctx._opt_config.target_temp, L.learned_weight, L.evidence, L.overrides,
+        return (c._ctx._opt_config.target_temp, dict(c._ctx._opt_config.asked), L.learned_weight, L.evidence, L.overrides,
                 c._accuracy_store.saved, dict(c.entry.options))
 
     before = _held()
@@ -4061,7 +4045,6 @@ def _ov_freeze_arm(arm):
     })
     c = _frz_cm.HeatPumpOptimizerCoordinator(hass, entry)
     _asyncio.run(c._update_current_state())
-    c._current_action["setpoint"] = 19.0
     if arm == "ventilation":
         learners_of(c).vent_cusum.tripped = True
     elif arm == "external_heat":
@@ -4071,7 +4054,7 @@ def _ov_freeze_arm(arm):
     elif arm == "away":
         c._away_state = _frz_away.AwayState(active=True, source="test")
     before, w0 = c._comfort_learner.overrides, c._comfort_learner.learned_weight
-    c.record_setpoint_override(21.0)
+    _asyncio.run(c.record_setpoint_override(24.0, 23.0))
     return c._comfort_learner.overrides - before, round(c._comfort_learner.learned_weight - w0, 6)
 
 

@@ -2980,26 +2980,29 @@ R.check(
 )
 
 # -- D7-s2-03 / ADR-003: a change publishes a new context; the held cutoff reads it --
+from heatpump_optimizer import thermostat as _cr_thermostat  # noqa: E402
+
 _cr_ctx = _cr_coord()
 _cr_old = _cr_ctx._ctx
 _cr_old_cfg = (_cr_old._opt_config.target_temp, _cr_old._opt_config.comfort_weight)
-_cr_aio.run(_cr_ctx.async_set_target_temperature(_cr_old_cfg[0] + 1.0))
+_cr_aio.run(_cr_thermostat.turn(_cr_ctx, _cr_old_cfg[0] + 1.0))
 _cr_mid = _cr_ctx._ctx
 _cr_ctx._comfort_learner.configured_weight = _cr_old_cfg[1] + 2.0
 _cr_ctx._apply_comfort_weight()
 R.check(
-    "D7-s2-03: a target change and a comfort-weight change each publish a new context; a holder of "
+    "D7-s2-03: a turn of the thermostat and a comfort-weight change each publish a new context; a holder of "
     "the old context keeps the values it was handed (it saw both edits through the shared config)",
-    (_cr_old._opt_config.target_temp, _cr_old._opt_config.comfort_weight) == _cr_old_cfg
-    and _cr_mid is not _cr_old and _cr_mid._opt_config.target_temp == _cr_old_cfg[0] + 1.0
+    (_cr_old._opt_config.target_temp, _cr_old._opt_config.comfort_weight) == _cr_old_cfg and not _cr_old._opt_config.asked
+    and _cr_mid is not _cr_old and _cr_mid._opt_config.asked["house"].value == _cr_old_cfg[0] + 1.0
     and _cr_mid._opt_config.comfort_weight == _cr_old_cfg[1]
     and _cr_ctx._ctx is not _cr_mid and _cr_ctx._ctx._opt_config.comfort_weight == _cr_old_cfg[1] + 2.0
-    and _cr_ctx._ctx._opt_config.target_temp == _cr_old_cfg[0] + 1.0,
-    f"old={_cr_old._opt_config.target_temp, _cr_old._opt_config.comfort_weight} "
-    f"mid={_cr_mid._opt_config.target_temp, _cr_mid._opt_config.comfort_weight} "
-    f"live={_cr_ctx._ctx._opt_config.target_temp, _cr_ctx._ctx._opt_config.comfort_weight}",
+    and _cr_ctx._ctx._opt_config.asked == _cr_mid._opt_config.asked,
+    f"old={_cr_old._opt_config.asked, _cr_old._opt_config.comfort_weight} "
+    f"mid={_cr_mid._opt_config.asked, _cr_mid._opt_config.comfort_weight} "
+    f"live={_cr_ctx._ctx._opt_config.asked, _cr_ctx._ctx._opt_config.comfort_weight}",
 )
 
+_cr_aio.run(_cr_thermostat.turn(_cr_ctx, None, back=True))  # the schedule alone sets the threshold below
 # ADR-003's stale-holder acceptance: the cutoff armed with the coordinator's own inputs,
 # then a published change, judges the next reading on the replaced configuration.
 _cr_held_ec = _cr_ec.CutoffState()
@@ -4072,8 +4075,8 @@ def _ad_registry_census() -> None:
         f"gated {sorted(gated)}",
     )
     R.check(
-        "every other registered action is plain (registered: sixteen)",
-        set(registered) - gated == set(registered) - set(_ad_admin) and len(registered) == 16,
+        "every other registered action is plain (registered: seventeen)",
+        set(registered) - gated == set(registered) - set(_ad_admin) and len(registered) == 17,
         f"plain {sorted(set(registered) - gated)}",
     )
     responses = {
@@ -5114,6 +5117,8 @@ from homeassistant.config_entries import ConfigEntryState as _AsState  # noqa: E
 
 from heatpump_optimizer import services as _as_services  # noqa: E402
 
+from harness import FakeCoordinator  # noqa: E402
+
 _AS_BASE = {"tibber_token": "x", "weather_entity": "weather.home", "target_temperature": 21.0,
             "min_temperature": 19.0, "max_temperature": 23.0}
 #: The card's save payload (WhatIfPanel.onSaveSchedule), windows at their default.
@@ -5134,7 +5139,7 @@ def _as_apply(entries, payload):
     made = []
     for i, data in enumerate(entries):
         entry = FakeEntry(data={**_AS_BASE, **data}, entry_id=f"e{i}")
-        entry.state = _AsState.LOADED
+        entry.state, entry.runtime_data = _AsState.LOADED, FakeCoordinator()
         hass.config_entries.entries.append(entry)
         made.append(entry)
     resp = _as_asyncio.run(_as_services.handle_apply_schedule(
@@ -6769,7 +6774,7 @@ R.check(
 def _ca_attributes(data):
     """The climate entity's attributes over one published payload."""
     entity = object.__new__(_hf_climate.HeatPumpOptimizerClimate)
-    entity.coordinator = _HfNs(data=data, effective_config=_HfConfig.from_mapping({}), thermal_params=None)
+    entity.coordinator = FakeCoordinator(data, _thermal_params=None)
     return entity.extra_state_attributes
 
 
@@ -16123,5 +16128,363 @@ R.check(
     "clear_manual_plan takes an entry id or nothing, and refuses a field it does not have",
     _ar_taken({}) and _ar_taken({"entry_id": "e"}) and not _ar_taken({"dhw_slots": []}),
 )
+
+R.section("R13-THERMOSTAT: a turn of the thermostat on a whole entry (#5168)")
+
+import asyncio as _thm_aio  # noqa: E402
+import json as _thm_json  # noqa: E402
+from datetime import date as _thm_date  # noqa: E402
+
+from harness import ha_setup_entry as _thm_setup  # noqa: E402
+import heatpump_optimizer as _thm_integ  # noqa: E402
+from heatpump_optimizer import button as _thm_button, climate as _thm_climate, const as _thm_const  # noqa: E402
+from heatpump_optimizer import coordinator as _thm_cm, diagnostics as _thm_diag, thermostat as _thm, wishes as _thm_wishes  # noqa: E402
+from heatpump_optimizer.zone_groups import ZoneGroupSpec as _ThmGroup, serialize_zone_groups as _thm_stored  # noqa: E402
+from homeassistant.helpers import storage as _thm_storage  # noqa: E402
+from homeassistant.util import dt as _thm_dt  # noqa: E402
+
+_THM_DAY = datetime(2026, 1, 14, tzinfo=timezone.utc)  # a Wednesday
+_THM_DATA = {
+    "name": "Home", _thm_const.CONF_PRICE_SOURCE: _thm_const.PRICE_SOURCE_ENTITY, _thm_const.CONF_PRICE_ENTITY: "sensor.prices",
+    _thm_const.CONF_WEATHER_ENTITY: "weather.home", _thm_const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+    _thm_const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor", "dhw_enabled": False, "comfort_temp_day": 21.0, "comfort_temp_night": 19.5,
+    "target_temperature": 21.0, "min_temperature": 18.0, "max_temperature": 25.0, "day_start_hour": 7, "day_end_hour": 22}
+_THM_ROOMS = {"zone_groups": _thm_stored([_ThmGroup("living", "Living", emitter_share=0.6), _ThmGroup("bath-2", "Bath", emitter_share=0.4)])}
+
+
+class _ThmHome:
+    """One entry set up as Home Assistant does, at a frozen hour of ``_THM_DAY``, with its thermostat and its buttons."""
+
+    def __init__(self, hours=12.0, **data):
+        _thm_storage._reset_store_disk()
+        self.entry = FakeEntry(data={**_THM_DATA, **data}, entry_id="e1")
+        self.at(hours)
+        self.boot()
+
+    def at(self, hours):
+        self.now = _THM_DAY + timedelta(hours=hours)
+        _thm_dt.freeze(self.now)
+
+    def boot(self):
+        """A start of Home Assistant on the disk as it is."""
+        from homeassistant.config_entries import ConfigEntryState
+        self.hass, self.entry.state = FakeHass(), ConfigEntryState.NOT_LOADED
+        self.hass.bus.async_fire = lambda *_a, **_k: None
+        hour = self.now.replace(minute=0, second=0, microsecond=0)
+        self.hass.states.set("sensor.prices", FakeState("0.5", attributes={"raw_today": [
+            {"start": (hour + timedelta(hours=h)).isoformat(), "value": 0.5 + 0.1 * (h % 4)} for h in range(-2, 48)]}))
+        for entity, state in {"sensor.indoor": "21.0", "sensor.outdoor": "0.0", "weather.home": "cloudy"}.items():
+            self.hass.states.set(entity, FakeState(state, last_updated=self.now))
+        assert _thm_aio.run(_thm_setup(_thm_integ, self.hass, self.entry))
+        _thm_aio.run(_thm.boost.restore(self.coord))  # the harness's hass runs no background task, the restore among them
+        made = []
+        for platform in (_thm_climate, _thm_button):
+            _thm_aio.run(platform.async_setup_entry(self.hass, self.entry, lambda entities, *_a, **_k: made.extend(entities)))
+        self.thermostat, self.buttons = made[0], {b._key: b for b in made[1:]}
+        # As Home Assistant: an entity hears each publication of the coordinator it stands on.
+        self.coord.async_add_listener(lambda: getattr(self.thermostat, "_handle_coordinator_update", self.thermostat.async_write_ha_state)())
+
+    coord = property(lambda self: self.entry.runtime_data)
+    shown = property(lambda self: self.thermostat.native_target_temperature)
+
+    def turn(self, value):
+        _thm_aio.run(self.thermostat.async_set_temperature(temperature=value))
+        self.coord.async_update_listeners()
+
+    def press(self, key):
+        _thm_aio.run(self.buttons[key].async_press())
+
+    def call(self, service="set_room_temperature", **data):
+        """The answer for the entry, or the refusal's key."""
+        try:
+            got = _thm_aio.run(self.hass.services.async_call(_thm_const.DOMAIN, service, data, blocking=True, return_response=True))
+        except Exception as err:  # noqa: BLE001 -- the refusal is what is checked
+            return getattr(err, "translation_key", None) or repr(err)
+        return got["entries"]["e1"] if got and "entries" in got else got
+
+    def cycle(self):
+        _thm_aio.run(self.coord.async_refresh())
+
+    def asked(self, zone="house"):
+        """The book's wish: (figure, hours after midnight of its end, None for none); None: nothing is asked."""
+        wish = _thm_wishes.book_of(self.coord).get(_thm_wishes.ROOM, zone)
+        return wish and (wish.value, wish.until and (wish.until - _THM_DAY).total_seconds() / 3600.0)
+
+    def disk(self):
+        doc = next(d for key, d in _thm_storage._DISK.items() if key.endswith("boost"))
+        return _thm_json.loads(doc) if isinstance(doc, str) else doc
+
+
+_thm_bad = []
+_thm_worker, _thm_cm._run_in_process = _thm_cm._run_in_process, lambda fn, args, _cancelled=None: fn(*args)
+
+
+def _thm_scene(name, got, want):
+    if got != want:
+        _thm_bad.append(f"{name}: got {got!r} want {want!r}")
+
+
+def _thm_close(name):
+    R.check(name, not _thm_bad, "; ".join(_thm_bad)[:900])
+    _thm_bad.clear()
+
+
+try:
+    _thm_h = _ThmHome()
+    _thm_options = dict(_thm_h.entry.options)
+    _thm_scene("nothing asked", (_thm_h.shown, _thm_h.asked(), _thm.asked_view(_thm_h.coord)), (21.0, None, {}))
+    _thm_h.turn(23.0)
+    _thm_scene("turned at noon", (_thm_h.shown, _thm_h.asked(), _thm_h.entry.options), (23.0, (23.0, 22.0), _thm_options))
+    _thm_scene("calculating at once", _thm.asked_view(_thm_h.coord)["asked_calculating"], True)
+    _thm_h.cycle()
+    _thm_view = _thm.asked_view(_thm_h.coord)
+    _thm_scene("answered by the next plan", (_thm_view["asked_calculating"], _thm_view["asked_reached_at"] is not None, _thm_view["asked_late"]), (False, True, False))
+    _thm_h.at(14)
+    _thm_h.turn(23.2)
+    _thm_scene("the same again keeps the end", _thm_h.asked(), (23.0, 22.0))
+    _thm_h.turn(21.0)
+    _thm_scene("the schedule's own figure is the way back", (_thm_h.shown, _thm_h.asked()), (21.0, None))
+    _thm_h.at(23)
+    _thm_scene("at night", _thm_h.shown, 19.5)
+    _thm_h.turn(20.0)
+    _thm_scene("turned at night", _thm_h.asked(), (20.0, 31.0))
+    _thm_h.at(31)
+    _thm_h.cycle()
+    _thm_scene("the morning", (_thm_h.shown, _thm_h.asked()), (21.0, None))
+    _thm_h.at(47)
+    _thm_scene("the next night is the schedule's", _thm_h.shown, 19.5)
+    _thm_close("a turn is shown at once, lasts the rest of the day or the night, writes no option; a repeat keeps it, the schedule's own figure ends it")
+
+    _thm_h = _ThmHome()
+    _thm_h.press("too_cold")
+    _thm_h.at(12 + 20 / 3600)
+    _thm_h.turn(22.5)
+    _thm_scene("22.5 twenty seconds after the button's 22", (_thm_h.shown, _thm_h.asked()), (22.5, (22.5, 22.0)))
+    for _thm_value in (20.0, 19.0):
+        _thm_h.turn(_thm_value)
+        _thm_scene(f"then {_thm_value}", (_thm_h.shown, _thm_h.asked()), (_thm_value, (_thm_value, 22.0)))
+    _thm_h.at(23 + 1 / 60)
+    _thm_h.boot()
+    for _thm_value in (20.0, 19.0):
+        _thm_h.turn(_thm_value)
+        _thm_scene(f"{_thm_value} after a start at night", (_thm_h.shown, _thm_h.asked()), (_thm_value, (_thm_value, 31.0)))
+    _thm_close("no turn is lost: not twenty seconds after a button or another turn, nor right after a start, each followed by the coordinator's own publication")
+
+    _thm_h = _ThmHome()
+    _thm_h.turn(23.0)
+    for _thm_hour, _thm_want in ((13, (23.0, (23.0, 22.0))), (23, (19.5, None))):
+        _thm_h.at(_thm_hour)
+        _thm_h.boot()
+        _thm_h.cycle()
+        _thm_scene(f"started again at {_thm_hour}:00", (_thm_h.shown, _thm_h.asked()), _thm_want)
+    _thm_scene("and its record is gone", _thm_wishes.ROOM in (_thm_aio.run(_thm.boost.persist(_thm_h.coord)) and _thm_h.disk().get("wishes") or {}), False)
+    _thm_close("a wish comes back after a restart with its figure and its end; one that ended meanwhile does not")
+
+    _thm_h = _ThmHome(21.5)
+    _thm_h.turn(22.0)
+    _thm_scene("at 21:30", _thm_h.asked(), (22.0, 23.5))
+    _thm_h.at(21 + 31 / 60)
+    _thm_h.press("too_warm")
+    _thm_scene("pressed at 21:31", _thm_h.asked(), (20.0, 23.75))
+    _thm_close("just before a switch a turn lasts two hours, and its end, on a quarter of an hour, does not tell its minute")
+
+    _thm_h = _ThmHome()
+    _thm_scene("no end to move", _thm_h.call(until="always"), "room_temperature_no_wish")
+    _thm_scene("nothing named", _thm_h.call(), "room_temperature_empty")
+    _thm_got = _thm_h.call(temperature=23.0, until="tonight")
+    _thm_scene("tonight", (_thm_h.asked(), _thm_got["asked_temperature"], _thm_got["replaced"]), ((23.0, 22.0), 23.0, []))
+    _thm_scene("the end alone", (_thm_h.call(until="tomorrow_morning")["asked_temperature"], _thm_h.asked()), (23.0, (23.0, 31.0)))
+    _thm_scene("always", (_thm_h.call(until="always")["asked_until"], _thm_h.asked()), (None, (23.0, None)))
+    _thm_scene("a time", (_thm_h.call(temperature=22.0, until="2026-01-14T18:30:00+00:00")["replaced"], _thm_h.asked()),
+              ([{"of": "house", "temperature": 23.0}], (22.0, 18.5)))
+    for _thm_data, _thm_key in (({"temperature": 22.0, "until": "2026-01-14 08:00"}, "room_temperature_invalid_until"), ({"temperature": 22.0, "until": "2026-01-14T12:00:00+00:00"}, "room_temperature_invalid_until"), ({"temperature": 22.0, "until": "soon"}, "room_temperature_invalid_until"),
+                              ({"temperature": 22.0, "zone": "attic"}, "room_temperature_unknown_zone"), ({"temperature": 12.0}, "comfort_band_min_above_target"),
+                              ({"temperature": 35.0}, "comfort_band_max_below_target"), ({"temperature": float("nan")}, "target_temperature_not_finite")):
+        _thm_scene(f"refused {_thm_data}", (_thm_h.call(**_thm_data), _thm_h.asked()), (_thm_key, (22.0, 18.5)))
+    _thm_scene("back", (_thm_h.call(active=False), _thm_h.asked(), _thm_h.shown), ({"replaced": [{"of": "house", "temperature": 22.0}]}, None, 21.0))
+    _thm_close("the action: each end by name or time, an end alone, the way back, what it replaced; a refused call leaves the wish as it was")
+
+    _thm_h = _ThmHome()
+    _thm_h.turn(22.5)
+    _thm_scene("a refused schedule", (_thm_h.call("apply_schedule", comfort_temp_day=18.5), _thm_h.asked()), ("comfort_band_night_above_day", (22.5, 22.0)))
+    _thm_scene("the figure shown, stated as a schedule, stays", (_thm_h.call("apply_schedule", target_temperature=22.5), _thm_h.asked()), ({"updated": {"e1": {"target_temperature": 22.5}}}, (22.5, None)))
+    _thm_scene("a repeat changes nothing", (_thm_h.call("apply_schedule", target_temperature=22.5), _thm_h.asked()), ({"updated": {"e1": {"target_temperature": 22.5}}}, (22.5, None)))
+    _thm_h.turn(23.5)
+    _thm_scene("a later turn takes it for good", _thm_h.asked(), (23.5, 22.0))
+    _thm_scene("the schedule's own figure", (_thm_h.call("apply_schedule", target_temperature=21.0), _thm_h.asked()), ({"updated": {"e1": {"target_temperature": 21.0}}}, None))
+    _thm_scene("no option of it", _thm_h.entry.options.get("target_temperature"), None)
+    _thm_h.turn(22.5)
+    _thm_scene("a target no band holds", (_thm_h.call("apply_schedule", target_temperature=27.0), _thm_h.asked()), ("comfort_band_max_below_target", (22.5, 22.0)))
+    _thm_h.call("apply_schedule", comfort_temp_day=21.5)
+    _thm_scene("a day's comfort ends what was asked", (_thm_h.asked(), _thm_h.entry.options.get("comfort_temp_day")), (None, 21.5))
+    _thm_close("apply_schedule states a schedule: a lone target stays until the next turn, also where it is the figure shown; a day's comfort ends the wish; a refused call touches none")
+
+    _thm_h = _ThmHome(**_THM_ROOMS)
+    _thm_scene("a pair a room", sorted(k for k in _thm_h.buttons if k.startswith("too_")), ["too_cold_zone_bath-2", "too_cold_zone_living", "too_warm_zone_bath-2", "too_warm_zone_living"])
+    _thm_bath = _thm_h.buttons["too_cold_zone_bath-2"]
+    _thm_scene("its name and id", (_thm_bath._attr_translation_placeholders, _thm_bath.entity_id, _thm_bath.extra_state_attributes),
+              ({"zone": "Bath"}, "button.heat_pump_optimizer_too_cold_zone_bath_2", {"zone": "bath-2", "zone_name": "Bath"}))
+    _thm_scene("an id of its own each", len({b.entity_id for b in _thm_h.buttons.values()}), len(_thm_h.buttons))
+    _thm_h.press("too_cold_zone_bath-2")
+    _thm_scene("the bath alone", (_thm_h.asked("zone_bath-2"), _thm_h.asked()), ((22.0, 22.0), None))
+    _thm_h.turn(23.0)
+    _thm_scene("the house takes it", (_thm_h.asked("zone_bath-2"), _thm_h.asked()), (None, (23.0, 22.0)))
+    _thm_scene("a room that follows", (_thm_h.call(zone="living", until="always"), _thm_h.call(zone="living", active=False), _thm_h.asked()),
+              ("room_temperature_of_house", "room_temperature_of_house", (23.0, 22.0)))
+    _thm_got = _thm_h.call(zone="living", temperature=20.0, until="tonight")
+    _thm_scene("its own beside it", (_thm_h.asked("zone_living"), _thm_h.asked(), _thm_got["asked_of"]), ((20.0, 22.0), (23.0, 22.0), "zone_living"))
+    _thm_close("rooms: a pair of buttons each under its own name and id; a wish for the house takes a room's, a room's stands beside it, and a room that only follows is refused an end")
+
+    _thm_h = _ThmHome(mixing_valve_mode="manual", buffer_tank_volume=500.0, mixing_valve_target=22.0)
+    _thm_h.turn(23.0)
+    _thm_view = _thm.asked_view(_thm_h.coord)
+    _thm_scene("a valve set by hand is named at once", (_thm_view["asked_stopped_by"], _thm_view["asked_stopped_at"], _thm_view["scheduled_temperature"]), ("valve", 22.0, 21.0))
+    _thm_h.turn(21.5)
+    _thm_scene("one that lets the wish through is not", "asked_stopped_by" in _thm.asked_view(_thm_h.coord), False)
+    _thm_close("a mixing valve set by hand under what was asked is named in the answer")
+
+    _thm_h = _ThmHome()
+    _thm_h.turn(23.0)
+    _thm_aio.run(_thm_h.coord.async_set_mode("comfort", refresh=False))
+    _thm_scene("Comfort shows the same ask", (_thm_h.shown, _thm_h.coord.plan_mode), (23.0, "comfort"))
+    _thm_h.turn(21.0)
+    _thm_h.at(23)
+    _thm_scene("Comfort at night, nothing asked", _thm_h.shown, 21.0)
+    _thm_aio.run(_thm_h.coord.async_set_mode("auto", refresh=False))
+    _thm_h.at(12)
+    _thm_h.turn(23.0)
+    _thm_aio.run(_thm_h.coord.async_set_away(active=True, refresh=False))
+    _thm_h.cycle()
+    _thm_scene("away", (_thm_h.shown, _thm.asked_view(_thm_h.coord)["asked_waits_for"]), (23.0, "away"))
+    _thm_aio.run(_thm_h.coord.async_set_away(active=False, refresh=False))
+    _thm_h.cycle()
+    _thm_scene("home", _thm.asked_view(_thm_h.coord)["asked_waits_for"], None)
+    _thm_aio.run(_thm_h.coord.async_set_mode("off", refresh=False))
+    _thm_h.cycle()
+    _thm_scene("off", _thm.asked_view(_thm_h.coord)["asked_waits_for"], "off")
+    _thm_close("Comfort holds its own target or what was asked; away and off hold a wish back, say so, and let it act again")
+
+    _thm_h, _thm_offers = _ThmHome(), []
+    for _thm_day, _thm_key in ((0, "too_cold"), (1, "too_cold"), (1, "too_cold"), (2, "too_cold")):
+        _thm_h.at(24 * _thm_day + 12.2)
+        _thm_h.cycle()
+        _thm_h.press(_thm_key)
+        _thm_offers.append(_thm.asked_view(_thm_h.coord)["asked_again"])
+    _thm_scene("the third day offers", (_thm_offers, "feel_days" in _thm_h.disk()), ([False, False, False, True], False))
+    _thm_h.press("too_warm")
+    _thm_scene("the other way starts anew, and is kept as a day", (_thm.asked_view(_thm_h.coord)["asked_again"], _thm_h.disk()["feel_days"]["house"]["days"]), (False, -1))
+    _thm_scene("read back after a start", (_thm_h.boot(), _thm.boost.held_for(_thm_h.coord).feel_days["house"][0])[1], -1)
+    _thm_file = _thm_json.dumps(_thm_aio.run(_thm_diag.async_get_config_entry_diagnostics(_thm_h.hass, _thm_h.entry)), default=str)
+    _thm_scene("the download", ("feel_days" not in _thm_file or '"feel_days": "**REDACTED**"' in _thm_file, str(_thm_h.disk()["feel_days"]["house"]["last"]) in _thm_file), (True, False))
+    _thm_close("pressed on three days, twice on one, the card may offer Always; the other way starts anew; no day of a press is in the download")
+finally:
+    _thm_cm._run_in_process = _thm_worker
+    _thm_dt.freeze(None)
+    _thm_storage._reset_store_disk()
+
+# The answer, from a plan written by hand: 21 K asked for at noon until 18:00, in steps of an hour.
+from types import SimpleNamespace as _ThmNs  # noqa: E402
+
+from heatpump_optimizer.comfort_floor import Asked as _ThmAsked, LoopTops as _ThmTops  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationConfig as _ThmConfig  # noqa: E402
+from heatpump_optimizer.zone_solver import ZoneComfort as _ThmComfort  # noqa: E402
+
+_THM_UNTIL = _THM_DAY + timedelta(hours=18)
+
+
+def _thm_answer(tracks, *, value=23.0, turned=2.0, until=_THM_UNTIL, zones=False, loop=(), house=None):
+    """What ``note_plan`` keeps for the house, of ``tracks`` by hour from noon: one room, two floors, or the groups of ``zones``."""
+    names = ("living", "bath")[:len(tracks)]
+    config = _ThmConfig(comfort_temp_day=21.0, comfort_temp_night=19.5, target_temp=21.0, min_temp=18.0, max_temp=25.0, day_start_hour=7, day_end_hour=22,
+                       asked={"house": _ThmAsked(value, until, turned)}, asked_loop=loop, zones=tuple(_ThmComfort(n) for n in names) if zones else ())
+    result = _ThmNs(timestamps=[_THM_DAY + timedelta(hours=12 + h) for h in range(len(tracks[0]))], room_temp_trajectory=tracks[0],
+                   zone_temps=dict(zip(names, tracks)) if zones else {},
+                   zone_trajectories=lambda two: tuple(tracks) if two and len(tracks) == 2 else None)
+    record = _ThmNs(config=config, params=_ThmNs(two_zone_enabled=len(tracks) == 2 and not zones, zone_groups=[_ThmNs(label=n.title(), group_id=n) for n in names]))
+    coord = _ThmOwner()
+    _thm.note_plan(coord, record, result)
+    held, at = _thm.answer_of(coord), _thm.answer_of(coord).reached["house"]
+    return at and at.hour, held.stops["house"]
+
+
+class _ThmOwner:
+    """What the answers are kept by."""
+
+
+_thm_rise = [20.0, 21.0, 22.0, 22.5, 23.0, 23.0, 23.0, 22.0]
+_thm_scene("there from the hour it stays there", _thm_answer([_thm_rise]), (15, {}))
+_thm_scene("the last dip counts", _thm_answer([[22.6, 23.0, 21.9, 23.0, 23.0, 23.0, 23.0, 22.0]]), (15, {}))
+_thm_scene("a dip after the end does not", _thm_answer([[23.0] * 6 + [20.0, 20.0]]), (12, {}))
+_thm_scene("only after the end", _thm_answer([[20.0] * 6 + [21.0, 22.6]]), (19, {}))
+_thm_scene("not at all", _thm_answer([[20.0] * 8]), (None, {}))
+_thm_scene("turned down", _thm_answer([[22.0, 21.0, 20.4, 20.0, 20.0, 20.0, 20.0, 21.0]], value=20.0, turned=-1.0), (14, {}))
+_thm_scene("the later of two floors", _thm_answer([_thm_rise, [20.0] * 4 + [23.0] * 4]), (16, {}))
+_thm_scene("one room over its warmest is called the house", _thm_answer([[25.3] * 8]), (12, {"asked_over": "house", "asked_over_at": 25.3}))
+_thm_scene("a hundredth over is not said", _thm_answer([[25.04] * 8]), (12, {}))
+_thm_tops = (_ThmTops((25.0, 21.5), 0, _THM_UNTIL), _ThmTops((25.0, 24.0), 0, None))
+# "There" is as near as the loop lets a room come; the sentence beside it says which room stays short.
+_thm_scene("the bath is stopped by the living room", _thm_answer([[24.9] * 8, [21.4] * 8], zones=True, loop=_thm_tops),
+          (12, {"asked_stopped_room": "Bath", "asked_stopped_at": 21.4, "asked_stopped_by": "Living", "asked_stopped_max": 25.0}))
+_thm_scene("the first hour counts, one after the end does not", _thm_answer([[25.4] + [23.0] * 5 + [26.0, 26.0]]), (12, {"asked_over": "house", "asked_over_at": 25.4}))
+_thm_scene("a room far under what the loop allows is short for another reason", _thm_answer([[24.9] * 8, [20.0] * 8], zones=True, loop=_thm_tops), (None, {}))
+_thm_scene("a loop that would allow the wish stops none", _thm_answer([[24.9] * 8, [22.4] * 8], zones=True, loop=(_ThmTops((25.0, 23.0), 0, _THM_UNTIL),)), (None, {}))
+_thm_scene("a turn down is stopped by nobody", _thm_answer([[20.0] * 8, [20.0] * 8], value=20.0, turned=-1.0, zones=True, loop=(_ThmTops((25.0, 19.0), 0, _THM_UNTIL),)), (12, {}))
+_thm_scene("as far as the loop lets it is not stopped where that is enough", _thm_answer([[24.9] * 8, [22.6] * 8], zones=True, loop=(_ThmTops((25.0, 23.0), 0, _THM_UNTIL),)), (12, {}))
+_thm_close("the answer: from when every room is and stays within half a degree until the end, later where it is later; which room stops which, and which passes its warmest")
+
+_thm_owner, _thm_wish = _ThmOwner(), {"house": _ThmAsked(23.0, None, 2.0)}
+_thm_days, _thm_owes = [_thm_date(2026, 1, 14), _thm_date(2026, 1, 15)], []
+_thm_owes.append(_thm.owes_price(_thm_owner, _thm_days[0]))
+_thm.answer_of(_thm_owner).asked = _thm_wish
+_thm_owes.append(_thm.owes_price(_thm_owner, _thm_days[0]))
+_thm.note_price(_thm_owner, _thm_wish, _thm_days[0], -4.0)
+_thm_owes += [_thm.owes_price(_thm_owner, day) for day in _thm_days]
+_thm_cost = _thm.answer_of(_thm_owner).cost
+_thm.answer_of(_thm_owner).asked = {"house": _ThmAsked(23.0, _THM_UNTIL, 2.0)}
+_thm_owes.append(_thm.owes_price(_thm_owner, _thm_days[0]))
+_thm.note_price(_thm_owner, _thm.answer_of(_thm_owner).asked, _thm_days[0], None)
+_thm_owes.append(_thm.owes_price(_thm_owner, _thm_days[1]))
+R.check("a wish is priced once, one without an end once a day, and another wish anew; the plan without it 4 cheaper is a cost of 4, and an unpriced one is none",
+        _thm_owes == [False, True, False, True, True, False] and (_thm_cost, _thm.answer_of(_thm_owner).cost) == (4.0, None), repr((_thm_owes, _thm_cost)))
+
+_thm_told = []
+
+
+async def _thm_simulate(overrides, base):
+    _thm_told.append((overrides, base.config.asked))
+    return {"cost_delta": -7.0}
+
+
+_thm_aio.run(_thm.price_asked(_thm_owner, _thm_simulate, _ThmNs(config=_ThmNs(asked=_thm_wish))))
+_thm_kept = _thm.answer_of(_thm_owner).cost
+_thm.note_plan(_thm_owner, _ThmNs(config=_ThmNs(asked={})), None)
+R.check("the price is that of a plan which asks for nothing, and a plan for another wish drops it",
+        _thm_told == [({"asked": {}}, _thm_wish)] and (_thm_kept, _thm.answer_of(_thm_owner).cost, _thm.answer_of(_thm_owner).priced) == (7.0, None, None), repr(_thm_told))
+
+_thm_plain = _ThmConfig(comfort_temp_day=21.0, comfort_temp_night=19.5, target_temp=21.0, min_temp=18.0, max_temp=25.0, day_start_hour=7, day_end_hour=22)
+_thm_ends = [(_thm.next_end(_thm_plain, _THM_DAY + timedelta(hours=hour), name) - _THM_DAY).total_seconds() / 3600.0
+             for hour in (12, 22, 23, 2, 7) for name in ("tonight", "tomorrow_morning")]
+R.check("tonight is when the night begins, or its end where it runs; tomorrow morning is the next day's start, and a switch at this very moment is over",
+        _thm_ends == [22.0, 31.0, 31.0, 31.0, 31.0, 31.0, 7.0, 7.0, 22.0, 31.0], repr(_thm_ends))
+
+# The nights the clock changes: one tick counts twice in October and one is left out in March.
+from zoneinfo import ZoneInfo as _ThmZone  # noqa: E402
+
+_thm_home = _ThmZone("Europe/Stockholm")
+_thm_early = _ThmConfig(comfort_temp_day=21.0, comfort_temp_night=19.5, target_temp=21.0, day_start_hour=3, day_end_hour=22)
+_thm_nights = {(day, fold): round((_thm.rest_of(_thm_early, _thm_at) - _thm_at.astimezone(timezone.utc)).total_seconds() / 3600.0, 2)
+               for day, fold, _thm_at in ((day, fold, datetime(2026, *day, 2 if day[0] == 10 else 1, 30, fold=fold, tzinfo=_thm_home)) for day in ((10, 25), (3, 29)) for fold in (0, 1))}
+R.check("a turn in the night the clock changes lasts its two real hours, in the first and in the second 02:30 alike",
+        _thm_nights == {((10, 25), 0): 2.0, ((10, 25), 1): 2.0, ((3, 29), 0): 2.0, ((3, 29), 1): 2.0}, repr(_thm_nights))
+_thm_second = _thm.next_switch(_thm_early, datetime(2026, 10, 25, 2, 30, fold=1, tzinfo=_thm_home), to_day=True)
+R.check("and the day that starts at 03:00 is half an hour after the second 02:30", _thm_second.astimezone(timezone.utc) == datetime(2026, 10, 25, 2, 0, tzinfo=timezone.utc), repr(_thm_second))
+
+_thm_runs = {}
+for _thm_name, _thm_days_pressed in {"three days": "+1 +2 +3", "a week apart": "+1 +8 +15", "over a week": "+1 +9 +10", "one day": "+1 +1 +1 +2", "the other way": "+1 +2 -3 +4 +5 +6"}.items():
+    _thm_pairs = {}
+    _thm_runs[_thm_name] = [_thm.note_press(_thm_pairs, "house", p[0] == "+", _THM_DAY + timedelta(days=int(p[1:]), hours=12)) for p in _thm_days_pressed.split()], _thm_pairs != {}
+R.check("a habit is the third day pressed the same way, each within a week of the one before; its pair is gone with the offer",
+        _thm_runs == {"three days": ([False, False, True], False), "a week apart": ([False, False, True], False), "over a week": ([False] * 3, True),
+                     "one day": ([False] * 4, True), "the other way": ([False] * 5 + [True], False)}, repr(_thm_runs))
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

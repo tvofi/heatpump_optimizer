@@ -1158,10 +1158,40 @@ def _wish_edges() -> None:
                         "off": ("off", ["solve", "refresh", ("promises", none), ("next", none)])}, f"{by_mode}")
 
 
+def _room_wish() -> None:
+    """R13-THERMOSTAT: the room's row, and the days of presses, through the store's schema and back."""
+    def back(until, **figures):
+        """What a start reads of a room's wish stored with ``until`` and ``figures``, and of one pair of presses."""
+        doc = {"wishes": {"room": {"zone_a": {"until": until, **figures}}}, "feel_days": {"house": {"days": -2, "last": 739630}, "zone_a": {"days": 7, "last": 739630}}}
+        held = boost_mod.BoostState()
+        boost_mod._adopt_stored(held, json.loads(json.dumps(doc)), NOW)
+        wish = held.book.get(wishes_mod.ROOM, "zone_a")
+        return wish and (wish.value, wish.turned, wish.until and (wish.until - NOW) / H), held.feel_days
+
+    held = boost_mod.BoostState()
+    held.book.put(wishes_mod.Wish(wishes_mod.ROOM, "zone_a", None, NOW + 9 * H, 22.5, 1.5))
+    held.feel_days["house"] = (2, 739630)
+    doc = boost_mod._store_payload(held)
+    at = (NOW + 9 * H).timestamp()
+    check("a room's wish is stored with its figure, how far it was turned and its end; the presses as one pair of numbers, and none as nothing",
+          lambda: doc["wishes"]["room"] == {"zone_a": {"until": at, "value": 22.5, "turned": 1.5}}
+          and doc["feel_days"] == {"house": {"days": 2, "last": 739630}} and "feel_days" not in boost_mod._store_payload(boost_mod.BoostState()))
+    got = [back(at, value=22.5, turned=1.5)[0], back(None, value=22.5, turned=1.5)[0], back("nan", value=22.5, turned=1.5)[0], back(at, value=22.5)[0], back(at, turned=1.5)[0]]
+    R.check("it comes back with its end or with none; one whose end or a figure is lost does not",
+            got == [(22.5, 1.5, 9.0), (22.5, 1.5, None), None, None, None], f"{got}")
+    R.check("a pair of presses comes back; one that no press can write does not", back(at)[1] == {"house": (-2, 739630)}, f"{back(at)[1]}")
+    row = wishes_mod.KINDS[wishes_mod.ROOM]
+    book, wish = wishes_mod.Wishes(), wishes_mod.Wish(wishes_mod.ROOM, "house", None, NOW + H, 22.5, 1.5)
+    waits = [book.waits_for(wish, NOW, {word: ("space",)}) for word in ("off", "pause", "away", "pump_mode")]
+    book.put(wishes_mod.Wish("block", "dhw", NOW, NOW + H))
+    R.check("it waits for off, a pause and away, not for the pump's own mode nor for a hot-water block; its end asks for a cycle and owes no plan of its own",
+            waits == ["off", "pause", "away", None] and book.waits_for(wish, NOW, {}) is None and row.lies_on == wishes_mod.ON_PLAN and row.mode is None, f"{waits}")
+
+
 def main() -> int:
     for section in (_length_and_extension, _clock_step, _interval_boosted, _persistence,
                     _attributes, _set_boost_service, _one_helper, _tail,
-                    _block_panel_service, _block_persistence, _disinfection_store_max, _wish_record):
+                    _block_panel_service, _block_persistence, _disinfection_store_max, _wish_record, _room_wish):
         try:
             section()
         except Exception as exc:  # noqa: BLE001 - a section that raises is red, the rest still run
