@@ -1797,6 +1797,8 @@ class SystemIdentification:
         self.result: SysIdResult = SysIdResult()
         self._baseline_temp: float | None = None
         self._step_power: float = 0.0
+        #: The sized step's heat and the outdoor reading it was priced at.
+        self._told_step: tuple[float, float] = (0.0, 0.0)
         #: The armed kind; its step length (a probe's is searched); the probe
         #: step's last start; whether the last probe missed the top (a fit's
         #: arm clears it); the last arm press; a freeze's hold (#2808).
@@ -2054,17 +2056,36 @@ class SystemIdentification:
                 return
             self._step_power = sized
             step_heat = house.delivered_heat(max(cop, 0.1), sized)
+            self._told_step = (step_heat, outdoor_temp)
             unadoptable = self._unadoptable(step_heat, outdoor_temp)
             if unadoptable:
-                if house.weather != (0.0, 0.0) and not self._unadoptable(step_heat, outdoor_temp, (0.0, 0.0)):
-                    self.phase, self.samples = PHASE_ARMED, []
-                    self.result = SysIdResult(completed=False, reason=f"waiting for calmer weather: {unadoptable}")
-                else:
+                if not self._waits_for_calm(unadoptable):
                     self.abort(unadoptable)
                 return
         else:
             self._step_power = max_power_kw * 0.3
         _LOGGER.debug("System identification step: injecting %.2f kW", self._step_power)
+
+    def _waits_for_calm(self, why: str) -> bool:
+        """Back to waiting, if the sized step in a calm sky could be adopted: only the weather keeps tonight out (#5475)."""
+        if self._unadoptable(*self._told_step, (0.0, 0.0)):
+            return False
+        self.phase, self.samples = PHASE_ARMED, []
+        self.result = SysIdResult(completed=False, reason=f"waiting for calmer weather: {why}")
+        return True
+
+    def _spoiled_by_weather(self) -> bool:
+        """Whether wind or rain that rose during the run keeps its fit out, and the night therefore waits (#5475).
+
+        A fit within the adoption bar is kept; a wider one waits when the worst weather read would keep even a noise-free night out."""
+        r = self.result
+        hw = slab_ua_adoption_halfwidth(r.ua_profile_halfwidth, r.ua_prior_halfwidth,
+                                        r.ua_told_halfwidth, r.ua_noise_halfwidth)
+        if hw is None or hw <= UA_ADOPTION_HALFWIDTH_BAR:
+            return False
+        winds, rains = zip(*(s.weather for s in self.samples))
+        why = self._unadoptable(*self._told_step, (max(winds), max(rains)))
+        return why is not None and self._waits_for_calm(why)
 
     def _unadoptable(self, step_kw: float, outdoor: float, weather: tuple[float, float] | None = None) -> str | None:
         """Why tonight's own noise-free fit could not be adopted in ``weather`` (``None``: the last sample's), or ``None``.
@@ -2202,7 +2223,6 @@ class SystemIdentification:
             # Nothing is fitted: the meter's draws went to the draw store.
             self.result = SysIdResult(completed=False, reason=_run_reason(self, now))
             return
-        self.last_run = now
         try:
             self.result = self.identify_slab()
         except Exception as err:  # noqa: BLE001 - the fit must fail alone
@@ -2214,6 +2234,9 @@ class SystemIdentification:
             # whatever shape the divergence takes next.
             _LOGGER.exception("System identification fit raised: %s", err)
             self.result = SysIdResult(completed=False, reason="fit raised")
+        if self._spoiled_by_weather():
+            return
+        self.last_run = now
         if self.result.completed:
             _LOGGER.info(
                 "System identification complete: tau=%.2f h, UA=%.4f kW/°C, "
