@@ -6,7 +6,8 @@ Four days of half-hour cycles through the production learners (``_record_accurac
 ``track_comfort``) in 64 houses: one or two zones x no tank, a buffer, two joined tanks
 or two separate ones x the four valve modes x hot water on or off. Every sensor moves each
 interval, so no rule the group changed has anything to say: the two trees' files
-differ in no key but ``updated_at``. ``drift_days``, the drift watch's new record, is left out.
+differ in no key but ``updated_at``. Left out: ``drift_days``, the drift watch's new record,
+and the sun's moments, which are kept in other units; its scale is compared apart.
 
 Run in each tree, then compare:
 
@@ -42,9 +43,12 @@ def compare(base_path: str, head_path: str) -> None:
 
     with open(base_path, encoding="utf-8") as one, open(head_path, encoding="utf-8") as two:
         base, head = (dict(leaves(json.load(f))) for f in (one, two))
-    moved = sorted(k for k in set(base) | set(head) if base.get(k) != head.get(k) and not k.endswith("/updated_at"))
-    print(f"leaves={len(base)} {moved[:10]}")
+    sun = {k for k in set(base) | set(head) if "/solar_aperture/" in k}
+    moved = sorted(k for k in (set(base) | set(head)) - sun if base.get(k) != head.get(k) and not k.endswith("/updated_at"))
+    scales = [abs(base[k] - head[k]) for k in sun if k.endswith("/scale")]
+    print(f"leaves={len(set(base) - sun)} {moved[:10]}")
     print(f"RESULT leaves_differing={len(moved)}")
+    print(f"RESULT sun_scale_moved_max={max(scales):.3f}")
 
 
 async def _quiet(*_args, **_kwargs):

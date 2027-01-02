@@ -16944,6 +16944,7 @@ R.check("an outlet-capped store does not spin the greedy planner on a physically
 
 R.section("R13-LEARNER-LAWS: one running threshold, one floor, one standby decay, a day counted once, drift by lead")
 import asyncio as _ll_aio  # noqa: E402
+from unittest import mock as _ll_mock  # noqa: E402
 from dataclasses import replace as _ll_replace  # noqa: E402
 from copy import copy as _ll_copy  # noqa: E402
 from datetime import datetime as _ll_dt, timedelta as _ll_td, timezone as _ll_tz  # noqa: E402
@@ -17156,17 +17157,67 @@ R.check("D2-s4-02: three falls after the first make one observation, over their 
         [[i for i, _ in s] for s in _ll_seen] == [[7], [], [0, 1], [8], []]
         and abs(_ll_seen[0][0][1] + _ll_np.log(28.0 / 29.5) / 3.0 * 25.0) < 1e-3, f"{_ll_seen}")
 
-# D2-s4-73: a constant surplus has no slope.
-_ll_ap = _ll_t2(solar_aperture_learning_enabled=True)
-_ll_apl, _ll_aps = _ll_learners(_ll_ap), _ll_copy(_ll_ap._current_state)
-_ll_rng = _ll_np.random.default_rng(5)
-_ll_scales = []
-for _ in range(40):
-    _ll_aps.solar_radiation = float(_ll_rng.uniform(200.0, 800.0))
-    _ll_apl._fold_aperture(_ll_aps, -1.0 * 0.5 / _ll_ap._thermal_params.room_thermal_mass, 0.5)
-    _ll_scales.append(_ll_apl.solar_aperture["scale"])
-R.check("D2-s4-73: a constant -1 kW surplus leaves the sun's scale at 1", max(abs(s - 1.0) for s in _ll_scales) < 1e-9,
-        f"{_ll_scales[-1]}")
+# D2-s4-73: a constant surplus has no slope, and a step of the scale teaches none.
+
+
+def _ll_aperture(true, surplus_kw=0.0, step_c=0.0, samples=200, seed=5):
+    """The scale after each sunny half hour in a house whose sun is ``true`` times the entered one, the learned scale published as
+    the coordinator does, its room read in steps of ``step_c``."""
+    c = _ll_t2(solar_aperture_learning_enabled=True)
+    learner, state, rng, out = _ll_learners(c), _ll_copy(c._current_state), _ll_np.random.default_rng(seed), []
+    capacity = c._thermal_params.room_thermal_mass
+    for _ in range(samples):
+        c._thermal_params.solar_aperture_scale = scale = learner.solar_aperture["scale"]
+        state.solar_radiation = float(rng.uniform(150.0, 800.0))
+        gain = c._thermal_model.compute_solar_gain(state.solar_radiation) / scale
+        rise, start = ((true - scale) * gain + surplus_kw) * 0.5 / capacity, rng.uniform(20.0, 22.0)
+        if step_c:
+            rise = step_c * (round((start + rise) / step_c) - round(start / step_c))
+        learner._fold_aperture(state, rise, 0.5)
+        out.append(learner.solar_aperture["scale"])
+    return _ll_np.array(out)
+
+
+_ll_suns = {(true, kw): float(_ll_np.max(_ll_np.abs(_ll_aperture(true, kw)[29:] - true))) for true in (0.6, 0.8, 1.0, 1.4) for kw in (-1.0, 0.0, 1.0)}
+R.check("D2-s4-73: from the 30th sample to the 200th the sun's scale is the true one, with 1 kW of constant surplus either way or none",
+        max(_ll_suns.values()) < 1e-6 and _ll_aperture(0.6)[28] == 1.0, f"{_ll_suns}")
+_ll_noisy = {(true, kw): [round(float(_ll_np.sqrt(_ll_np.mean((_ll_np.array([_ll_aperture(true, kw, 0.1, 100, seed)[[29, 99]] for seed in range(12)]) - true)[:, k] ** 2))), 2)
+             for k in (0, 1)] for true, kw in ((1.0, 0.0), (0.6, 0.0), (1.0, -1.0))}
+R.check("D2-s4-73: with a room read in 0.1 C steps a right model keeps its scale, and the error of 12 houses falls with the samples: "
+        "under 0.3 at the 30th and 0.2 at the 100th, a house losing 1 kW more included",
+        _ll_noisy[(1.0, 0.0)] == [0.0, 0.0] and all(a < 0.3 and b < 0.2 for a, b in _ll_noisy.values()), f"{_ll_noisy}")
+_ll_line = {"n": 30.0, "k": 30.0, "mx": 2.0, "my": 1.0, "cov": 0.1, "var": 0.5, "vy": 0.3, "scale": 1.0}
+# By hand: fit 0.2, level 0.6; noise (0.3 - 0.2 * 0.1) / (held - 2), held 30, and 1 / (1 / 99 + (0.02 - 1 / 99) * 0.98 ** 300) = 98.77 of 200.
+_ll_slopes = []
+for _ll_k, _ll_hold in ((30.0, 30.0), (200.0, 1.0 / (1.0 / 99.0 + (0.02 - 1.0 / 99.0) * 0.98 ** 300))):
+    _ll_noise = 0.28 / (_ll_hold - 2.0)
+    _ll_origin = _ll_noise / (0.36 - _ll_noise * 9.0 + _ll_noise)
+    _ll_slopes.append(abs(_ll_fab._aperture_slope({**_ll_line, "k": _ll_k})
+                          - (0.1 + _ll_origin * 2.0) / (0.5 + _ll_origin * 4.0 + _ll_noise / 0.09)))
+_ll_slopes += [_ll_fab._aperture_slope({**_ll_line, "vy": 0.0}) - 0.2, _ll_fab._aperture_slope({**_ll_line, "my": 0.4, "vy": 0.1 * (0.1 / 0.5)}) - 0.2]
+R.check("D2-s4-73: the level counts by how far it stands out of its noise, over 30 samples and 200; without noise the plain fit stands",
+        max(map(abs, _ll_slopes)) < 1e-9, f"{_ll_slopes}")
+_ll_wild = [dict(_ll_line, k=29.0, my=my, cov=cov, vy=vy) for my, cov, vy in ((6.0, 2.0, 8.0), (-6.0, -2.0, 8.0))]
+_ll_seed_var = 1e-6 * 30.0 / 29.0
+while (_ll_left := _ll_seed_var + (1.0 / 30.0) * (0.0 - _ll_seed_var)) != 1e-6:
+    _ll_seed_var = float(_ll_np.nextafter(_ll_seed_var, 1.0 if _ll_left < 1e-6 else 0.0))
+_ll_wild += [dict(_ll_line, k=29.0, var=v, scale=0.9) for v in (_ll_seed_var, 2e-6)]
+for _ll_m in _ll_wild:
+    _ll_fab.fold_aperture(_ll_m, 2.0, _ll_m["my"])
+R.check("D2-s4-73: a wild slope stops at the scale's bounds, and a sun that did not vary teaches none",
+        [m["scale"] for m in _ll_wild[:3]] == [2.0, 0.3, 0.9] and _ll_wild[3]["scale"] != 0.9, f"{[m['scale'] for m in _ll_wild]}")
+_ll_apl = _ll_learners(_ll_t2(solar_aperture_learning_enabled=True))
+_ll_code = __import__("heatpump_optimizer.thermal_learning", fromlist=["x"])
+_ll_old_sun = {"n": 80.0, "mx": 1.1, "my": -0.4, "cov": 0.2, "var": 0.3, "scale": 0.7}
+_ll_read = []
+for _ll_record in (_ll_old_sun, {**_ll_old_sun, "k": 60.0, "vy": 0.5}):
+    _ll_apl.solar_aperture = _ll_fab.fresh_solar_aperture()
+    with _ll_mock.patch.object(_ll_code, "_gives_way", lambda *_a: False):
+        _ll_code._restore_solar_aperture(_ll_apl, {"solar_aperture": _ll_record})
+    _ll_read.append(dict(_ll_apl.solar_aperture))
+R.check("D2-s4-73: a record of the released version keeps its scale and count, and its moments start again; a new one reads back whole",
+        _ll_read[0] == {**_ll_fab.fresh_solar_aperture(), "n": 80.0, "scale": 0.7} and _ll_read[1] == {**_ll_old_sun, "k": 60.0, "vy": 0.5},
+        f"{_ll_read}")
 
 # D2-s4-75: a released draw is taught whoever is home when it is released.
 
