@@ -1,4 +1,4 @@
-INCOMPLETE
+Fix review: request-changes 8f403f067946546f05120d521fa65a422a21c96e
 R13-SEAM-WRITE-DOOR, final review, round 1 of the frozen head. Base 4989674191b5. Instruments in `harness/` are the reviewer's own; `rig.py` extends the hung-cycle reviewer's rig.
 
 ## Blocking
@@ -12,8 +12,8 @@ R13-SEAM-WRITE-DOOR, final review, round 1 of the frozen head. Base 4989674191b5
    Repair tried: `state_for(coord).supply_owed = sent is Sent.OWED and switch_reads(coord.hass, entity_id) is not on`. `features_actuation.py` passes whole with it. Owed with it: a check for the first row.
    Carry: R13-SEAM-WRITE-DOOR
 2. **No check holds the power switch's retry or the hot-water pump's** (mutation-vacuous: supply-not-owed, pump-owed-lost).
-   - `pump_arbiter.py:1935` set to `False`: @SUP@. The houses fall back to the base: OFF refused 30-34 lands at 61 for 35, ON refused 180-184 at 211 for 185. That is the larger part of D16-s2-02 (240 and 224 of its 548 minutes). `_wd_supply_tick` (`features_actuation.py:11429`) sets `supply_owed` itself, so it never reads the line.
-   - `coordinator.py:3470` without `or owed`: @PMP@. With both pumps, a hot-water pump that refuses 105-107 comes on at 120 for 108 (`harness/b4.py`).
+   - `pump_arbiter.py:1935` set to `False`: all four test scripts the change touches pass (`features_actuation`, `features`, `features_model`, `entities`). The houses fall back to the base: OFF refused 30-34 lands at 61 for 35, ON refused 180-184 at 211 for 185. That is the larger part of D16-s2-02 (240 and 224 of its 548 minutes). `_wd_supply_tick` (`features_actuation.py:11429`) sets `supply_owed` itself, so it never reads the line.
+   - `coordinator.py:3470` without `or owed`: the same four pass. With both pumps, a hot-water pump that refuses 105-107 comes on at 120 for 108 (`harness/b4.py`).
    Owed: one check through `write_supply`, one with both pumps. The 157 pins do not cover either.
    Carry: R13-SEAM-WRITE-DOOR
 
@@ -25,7 +25,7 @@ R13-SEAM-WRITE-DOOR, final review, round 1 of the frozen head. Base 4989674191b5
 - v12.0.1 (pull request 5800 and r13-hung-cycle at 0729969f69) joined: merges clean, all its writes go through the door, the tree check passes, and the switch's history equals v12.0.1's or the head's own gain. To do after the join: `structure.py --record` (three rows better).
 - The four carried cases, on base, head and joined tree: the door closes none. Pause of 2 minutes: open, comes with v12.0.1. Switch call that never returns: open, and an Off after it leaves the pump off. Comfort with both blocked: open. Crash with the pump off: off for 8 hours. The body names none of them.
 - Finders' harnesses at both ends: every figure of the body's table holds. Budgets fall by code that moved; version files, claims and goldens untouched.
-- Own mutants: 16, 12 killed by `features_actuation.py`. Beside finding 2: loop-not-booked @LOOP@; freq-booked-unsent changes no command, its two ways in return earlier.
+- Own mutants: 16, 12 killed by `features_actuation.py`. Beside finding 2: loop-not-booked is killed by `features.py`; freq-booked-unsent changes no command, its two ways in return earlier.
 
 ## Notes
 - Note: body: the four carried cases and their answer are missing from the known limits. Carry: R13-HUNG-CYCLE

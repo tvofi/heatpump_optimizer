@@ -14,3 +14,11 @@ pump-owed-lost SURVIVED 326 s
 curve-resend-miss KILLED 337 s FAIL an offset the entity lost is sent once more and then left for six hours; a resend that raised or was not armed is no miss and is sent again next 
 under-minimum KILLED 318 s FAIL a range that holds no multiple of the entity's step is not written, where the value under its minimum was (D16-s1-75); null: one that holds a ste
 freq-booked-unsent SURVIVED 276 s 
+clean features_model rc 0 408 s 
+clean features rc 0 1265 s 
+loop-not-booked features_model rc 0 414 s 
+loop-not-booked features KILLED 990 s FAIL R10-WATER-SETPOINT-FEEDBACK repeat, return limit 27.6 degC under a loop write: no miss and no repair, the cut is the run's upper bound and the target stays a
+pump-owed-lost features_model rc 0 405 s 
+pump-owed-lost features rc 0 1248 s 
+supply-not-owed features_model rc 0 413 s 
+supply-not-owed features rc 0 1256 s 
