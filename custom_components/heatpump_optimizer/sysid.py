@@ -194,10 +194,9 @@ def _sizing_model(
     the defaults (5.0, 0.8), which breached ``max_excursion_c`` on the
     light end (#943). The identified UA remains a room-only lumped figure;
     the sizer does not pretend otherwise. A pair of 0 is a house without a
-    slab (:func:`declared_slab`): its heat goes into the room's air.
-    ``like`` is the house whose wind and rain sensitivity the plant takes.
+    slab (:func:`declared_slab`): its heat goes into the room's air. ``like``'s wind and rain sensitivity is taken.
     """
-    sensitivity = like or ThermalParameters()
+    like = like or ThermalParameters()
     if slab_thermal_mass is None:
         slab_thermal_mass = DEFAULT_SLAB_THERMAL_MASS
     if slab_heat_transfer is None:
@@ -212,8 +211,7 @@ def _sizing_model(
             slab_heat_transfer=slab_heat_transfer,
             two_zone_enabled=False,
             lower_floor_emitter=None if slab_thermal_mass else EMITTER_RADIATORS,
-            wind_sensitivity=sensitivity.wind_sensitivity,
-            rain_heat_loss_multiplier=sensitivity.rain_heat_loss_multiplier,
+            wind_sensitivity=like.wind_sensitivity, rain_heat_loss_multiplier=like.rain_heat_loss_multiplier,
         )
     )
 
@@ -768,8 +766,7 @@ def _candidate_model(
             slab_heat_transfer=slab_transfer,
             two_zone_enabled=False,
             lower_floor_emitter=None if slab_mass else EMITTER_RADIATORS,
-            wind_sensitivity=sensitivity.wind_sensitivity,
-            rain_heat_loss_multiplier=sensitivity.rain_heat_loss_multiplier,
+            wind_sensitivity=sensitivity.wind_sensitivity, rain_heat_loss_multiplier=sensitivity.rain_heat_loss_multiplier,
         )
     else:
         zones = declared.upper_floor_thermal_mass + declared.lower_floor_thermal_mass
@@ -1040,13 +1037,15 @@ def _told_path_error(
     rooms, outdoors, powers, dts, measured = series
 
     def told(m: float = 1.0, t: float = 1.0, outdoor_offset: float = 0.0, sky: float = 1.0) -> _PathError:
+        plant = two_zone if sky == 1.0 else two_zone or ThermalParameters()
+        if plant is not None:  # ``sky`` moves the weather's effect: the reading's levels off from 2 mm/h
+            rain = plant.rain_heat_loss_multiplier
+            plant = replace(plant, slab_thermal_mass=plant.slab_thermal_mass * m, upper_slab_fit=(m, t),
+                            slab_heat_transfer=plant.slab_heat_transfer * t, wind_sensitivity=plant.wind_sensitivity * sky,
+                            rain_heat_loss_multiplier=rain if sky == 1.0 else 1.0 + (rain - 1.0) * sky)
         return _path_error(
-            rooms, outdoors * np.array([1.0, sky, sky])[: None if outdoors.ndim == 2 else 1]
-            + np.array([outdoor_offset, 0.0, 0.0])[: None if outdoors.ndim == 2 else 1], powers, dts, measured, (slab_pair[0] * m, slab_pair[1] * t),
-            None if two_zone is None else replace(
-                two_zone, slab_thermal_mass=two_zone.slab_thermal_mass * m,
-                slab_heat_transfer=two_zone.slab_heat_transfer * t, upper_slab_fit=(m, t),
-            ),
+            rooms, outdoors + np.array([outdoor_offset, 0.0, 0.0])[: None if outdoors.ndim == 2 else 1], powers, dts,
+            measured, (slab_pair[0] * m, slab_pair[1] * t), plant,
         )
 
     return told
@@ -2074,25 +2073,24 @@ class SystemIdentification:
                 )
                 return
             self._step_power = sized
-            unadoptable = self._unadoptable(house.delivered_heat(max(cop, 0.1), sized), outdoor_temp)
+            step_heat = house.delivered_heat(max(cop, 0.1), sized)
+            unadoptable = self._unadoptable(step_heat, outdoor_temp)
             if unadoptable:
-                self.abort(unadoptable)
+                if house.weather != (0.0, 0.0) and not self._unadoptable(step_heat, outdoor_temp, (0.0, 0.0)):
+                    self.phase, self.samples = PHASE_ARMED, []
+                    self.result = SysIdResult(completed=False, reason=f"waiting for calmer weather: {unadoptable}")
+                else:
+                    self.abort(unadoptable)
                 return
         else:
             self._step_power = max_power_kw * 0.3
         _LOGGER.debug("System identification step: injecting %.2f kW", self._step_power)
 
-    def _unadoptable(self, step_kw: float, outdoor: float) -> str | None:
-        """Why tonight's own noise-free fit could not be adopted, or ``None``.
+    def _unadoptable(self, step_kw: float, outdoor: float, weather: tuple[float, float] | None = None) -> str | None:
+        """Why tonight's own noise-free fit could not be adopted in ``weather`` (``None``: the last sample's), or ``None``.
 
-        R9 D2-s4-81: on a plant exactly equal to the declaration the fit is
-        exact and its profile term vanishes, but the told quantities' terms
-        (the intercept prior, the slab pair) do not, and on many derived
-        presets they alone put the interval past the bar -- nights the gate
-        was always going to refuse, armed and stepped anyway. So before the
-        step is injected, :func:`_declared_night_halfwidth` reads the gate's
-        interval on the declared plant's own noise-free night. ``None`` where
-        no declared plant seeds the fit.
+        R9 D2-s4-81: the told terms alone can put the declared plant's noise-free night
+        (:func:`_declared_night_halfwidth`) past the bar. ``None`` without a declared plant.
         """
         rows = [s for s in self.samples if s.phase == PHASE_SETTLING]
         dt = utc_elapsed_seconds(rows[-1].when, rows[-2].when) / 3600.0 if len(rows) > 1 else 0.25
@@ -2103,7 +2101,8 @@ class SystemIdentification:
             return None
         hw = _declared_night_halfwidth(
             self.config, self._slab_prior, self._slab_pair, self._plant,
-            (self._baseline_temp, outdoor, dt), len(rows), step_kw, rows[-1].weather if rows else (0.0, 0.0),
+            (self._baseline_temp, outdoor, dt), len(rows), step_kw,
+            weather if weather is not None else rows[-1].weather if rows else (0.0, 0.0),
         )
         if hw <= UA_ADOPTION_HALFWIDTH_BAR:
             return None

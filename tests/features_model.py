@@ -17007,6 +17007,31 @@ R.check("a light wind told rightly still adopts, at the house's own loss",
         (lambda d: d.admit and abs(d.scale - 1.0) < 0.02)(_oe_sys.adoption_decision(_wx_night(_wx_slab, (2.0, 0.0)), _wx_slab)))
 
 
+for _wx_mm in (4.0, 6.0):
+    _wx_r = _wx_night(_wx_slab, (0.0, 0.0), told=(0.0, _wx_mm))
+    _wx_d = _oe_sys.adoption_decision(_wx_r, _wx_slab)
+    R.check(f"heavy rain told on a dry night is priced past where its effect levels off ({_wx_mm} mm/h)",
+            not _wx_d.admit or abs(_wx_d.scale - 1.0) <= 0.1, f"{_wx_d.reason!r} scale {_wx_d.scale}")
+
+
+def _wx_waits(plant, sky):
+    """An armed experiment through one night in ``sky``: its phase and reason once the step would have begun."""
+    run, at = _oe_sys.SystemIdentification(_oe_sys.SysIdConfig()), datetime(2026, 2, 1, tzinfo=UTC)
+    assert run.arm(at, plant=plant)
+    house = _oe_sys.HousePlant.of_params(plant, sky)
+    for i in range(7):
+        run.step(now=at + timedelta(minutes=10 * i), room_temp=21.0, outdoor_temp=0.0, price=0.5,
+                 price_horizon=np.linspace(0.5, 2.0, 96), learner_samples=0, max_power_kw=plant.max_electrical_power,
+                 cop=3.0, plan_power_kw=1.0, house=house)
+    return run.phase, run.result.reason
+
+
+_wx_windy = _wx_waits(_wx_slab, (6.0, 0.0))
+R.check("a night the weather alone keeps from adoption waits for a calmer one, the press unspent",
+        _wx_windy[0] == _oe_sys.PHASE_ARMED and "calmer" in _wx_windy[1], str(_wx_windy))
+R.check("... and a calm night of the same house begins its step", _wx_waits(_wx_slab, (0.0, 0.0))[0] == _oe_sys.PHASE_STEP)
+
+
 def _wx_coordinator_house():
     """The plant the coordinator hands the experiment's step."""
     seen = {}
