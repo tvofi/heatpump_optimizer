@@ -1,4 +1,4 @@
-Design done: 6986a4d65189e919c9fb835d03df3165fc4c95a2
+Design done: 46aa9b6b19bfc11d0d1198c466a4456f0fe19cdf
 
 Group R13-THERMOSTAT, job design-r13-thermostat. Note: `design.md` on refs/heads/design/r13-thermostat; prototype: `prototype.patch` beside it; figures: `measured/`, `plans-last.tsv`, `plans-ends.tsv`; the card's row: `pictures/`.
 
