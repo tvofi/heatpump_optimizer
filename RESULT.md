@@ -2,6 +2,7 @@ INCOMPLETE: the design is not frozen. Read whole at `27e9a17063cd0b589af861e0c6c
 
 ## Findings, heaviest first (numbers as in FOUND.md, which has every change and test)
 
+- **13. A healthy house without a tank thermometer reads "Something needs a look." for good.** Who: hot water, disinfection on (the default), no tank sensor: by a comment in the code most installs. `dhw_legionella_unverified` stands from the first cycle on and only a tank sensor ends it; the table does not name it, so it reads `look`. The 120 healthy cases are given no notice and cannot show it. Should: no word, as for `cold_unwatched`. Run on production `running_cycle.judge` and the designed `line`.
 - **2. A dead pump and 12 C read "All is well."** Who: a house whose Off windows leave the cold watch no open stretch (2 h in 6, 1 h in 4). The alarm stood 0 of 672 half hours in 14 days. `cold_gap` answers `cold_unwatched_windows`; the sketch asks only for `cold_unwatched`. Should: the calm row whenever `cold_gap` is not None. Run on production `cold_watch.step`, `off_now`, `cold_gap` and the designed `line`.
 - **1. Ignore cannot end a red line.** Who: a reversible pump with a supply switch that cools on purpose (90 of 90 summer days end with the notice up); a replaced disinfection switch, for good. Ignored, the line still says "Something needs you now.". Should: Ignore silences every notice, only `too_cold` stays over it. Run on production `note_cooling` and the designed `facts` and `line`.
 - **8. Combi tank: "Hot water ready: now" at 40.6 C in the tap**, 3 h early. The figure compares the store with the degrees at the tap. Should: ask `store_temp_for_tap`. Run on production `ThermalParameters`.
@@ -9,7 +10,7 @@ INCOMPLETE: the design is not frozen. Read whole at `27e9a17063cd0b589af861e0c6c
 - **6. Commit 3 is a new alarm, not the line.** No finding names it, it reverses the approved message path ("a room closed by choice is no fault"), it reaches the phone, and it breaks the null control of the note ("the sensor only reads"). Should: its own proposal; the three unseen faults stay under Limits. By reading.
 - **3. "The room temperature is not measured" to an owner who listed room sensors** on two floors. Should: one sentence true of every cause, e.g. "No fault seen. A cold house would not be noticed.", with `cold_gap` as the one owner. Run on production `cold_gap`.
 - **4. Raw words `update` and `room` on the card**, in all six languages; after a failed update no reading is missing. By reading the card at `4fca91e5d5`.
-- **10. The payment is code R13-INPUT-RANKING deletes**, and the plan gives the two no order. By reading both notes and the sketch.
+- **10. The payment moves code that R13-INPUT-RANKING deletes later**, under another name and place than its note knows. Should: an item to that group, or a payment that stays. By reading both notes, the sketch and the order in `HOT-FILES.md`.
 - **5. "A voice assistant says the same words" is not so**: the intent answers with the raw state, "too_cold". By reading the sources of Home Assistant 2026.12 and its intents (en, sv, de).
 - **Small: 7** (`stat_kind` breaks a pinned family of four; `because` must carry the key of the text), **11** (nobody owes the rows of a pause and a safe stop), **12** (two sentences of the note; `issues.described` is in no commit).
 
@@ -22,7 +23,7 @@ INCOMPLETE: the design is not frozen. Read whole at `27e9a17063cd0b589af861e0c6c
 
 ## Not read, not run
 
-- Not run by me: `replay.py`, `sooner.py`, `test_line.py`, `kinds.py`, `preview.mjs` of the design; its year table and its picture measures are taken as written.
+- Run again by me at this head: `test_line.py` (41 rules, 44 mutants, none alive) and `kinds.py` (0 of 120, 0 of 5,184), as the note says. Not run: `replay.py`, `sooner.py`, `preview.mjs`; the year table and the picture measures are taken as written.
 - Not tried: a real Home Assistant, a phone, a real voice assistant.
 
 Left: read what the designer changes after 27e9a17063cd, check the points above against it, and give the verdict once the design is frozen.
