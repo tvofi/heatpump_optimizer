@@ -1388,8 +1388,8 @@ DEFAULT_COMPRESSOR_RATED_STARTS: Final = 100000
 CONF_WEAR_AUTOTUNE_ENABLED: Final = "wear_autotune_enabled"
 DEFAULT_WEAR_AUTOTUNE_ENABLED: Final = False
 #: #39 — refresh one what-if price tile after each scheduled solve.
-#: Off by default: a rotation of the tile set is up to five extra solves of
-#: real CPU, one for each degree tile and up to three for the power-cap tile.
+#: Off by default: the power-cap tile costs up to three extra solves of real CPU.
+#: A degree tile costs none.
 CONF_PRICE_TILES_ENABLED: Final = "price_tiles_enabled"
 DEFAULT_PRICE_TILES_ENABLED: Final = False
 #: #65 — smoothing for the daily operation-score samples (~3 weeks).
