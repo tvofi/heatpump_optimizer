@@ -209,11 +209,10 @@ class AccuracyTracker:
 
     def last_outdoor(self, now: datetime, max_age: timedelta) -> float | None:
         """The outdoor temperature of the newest interval that has one, or ``None`` where that is older than ``max_age``."""
-        for sample in reversed(self.samples):
-            if sample.outdoor_temp is not None:
-                recent = 0.0 <= utc_elapsed_seconds(now, sample.when) <= max_age.total_seconds()
-                return sample.outdoor_temp if recent else None
-        return None
+        newest = next((s for s in reversed(self.samples) if s.outdoor_temp is not None), None)
+        if newest is None or not 0.0 <= utc_elapsed_seconds(now, newest.when) <= max_age.total_seconds():
+            return None
+        return newest.outdoor_temp
 
     def restart_evidence(self, now: datetime) -> None:
         self.evidence_since = now

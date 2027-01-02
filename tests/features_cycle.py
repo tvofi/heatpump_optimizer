@@ -2318,6 +2318,97 @@ try:
 finally:
     _fh_dt.freeze(None)
 
+# The detectors on their own: each answers from what it is told, and keeps what a restart needs.
+_sf_heavy, _sf_days = _ff_const.SNOW_HEAVY_CM, _ff_const.SNOW_ROOF_DAYS
+
+
+def _sf_snowed(*reads, roof=None):
+    """(damped, centimetres) after each (hours since _SF_T0, cm/h) read."""
+    roof = roof or _sf_ew.RoofSnow()
+    return [(roof.observe(_SF_T0 + timedelta(hours=h), rate), round(roof.accum_cm, 6)) for h, rate in reads]
+
+
+_sf_decay = _br_np.exp(-1 / 24.0)
+_sf_full = _sf_ew.RoofSnow(accum_cm=_sf_heavy, heavy_at=None)
+R.check("roof snow: the first read books nothing, an hour books its fall, a day decays it by 1/e, and a gap books six hours at most, none back in time",
+        [cm for _, cm in _sf_snowed((0, 1.0), (1, 1.0), (25, 0.0))] == [0.0, 1.0, round(float(_br_np.exp(-1)), 6)]
+        and _sf_snowed((0, 1.0), (48, 1.0))[1][1] == 6.0 and _sf_snowed((5, 1.0), (4, 1.0), roof=_sf_ew.RoofSnow(accum_cm=2.0))[1][1] == 2.0)
+R.check("roof snow: the roof is taken as covered from exactly the heavy depth on, until exactly the holding time has passed",
+        _sf_full.observe(_SF_T0, 0.0) is True and _sf_ew.RoofSnow(accum_cm=_sf_heavy - 0.01).observe(_SF_T0, 0.0) is False
+        and [_sf_ew.RoofSnow(heavy_at=_SF_T0).observe(_SF_T0 + timedelta(days=_sf_days, seconds=s), 0.0) for s in (-1, 0)] == [True, False])
+_sf_stored = _sf_ew.RoofSnow(1.23456, _SF_T0, _SF_T0 - timedelta(hours=3)).stored()
+_sf_again = _sf_ew.RoofSnow()
+_sf_again.restore(_sf_stored)
+_sf_bad_snow = _sf_ew.RoofSnow(5.0, _SF_T0, _SF_T0)
+_sf_bad_snow.restore({"snow_accum_cm": -3.0, "snow_accum_last": "never", "last_heavy_snow": None})
+R.check("roof snow survives a restart; a negative depth is none, an unreadable clock is none, and one never stored keeps what there is",
+        (_sf_again.accum_cm, _sf_again.read_at, _sf_again.heavy_at) == (1.235, _SF_T0, _SF_T0 - timedelta(hours=3))
+        and (_sf_bad_snow.accum_cm, _sf_bad_snow.read_at, _sf_bad_snow.heavy_at) == (0.0, None, _SF_T0)
+        and _sf_ew.RoofSnow().stored() == {"snow_accum_cm": 0.0, "snow_accum_last": None, "last_heavy_snow": None}, f"{_sf_stored}")
+
+
+def _sf_heater(overs):
+    watch = _sf_ew.ImmersionWatch()
+    return [(watch.observe(_SF_T0 + timedelta(minutes=i), over, 9.0, 3.0), watch.active) for i, over in enumerate(overs)], watch
+
+
+_sf_latch, _sf_watch = _sf_heater([1, 0, 1, 1, 1, 0, 1, 0, 0, 0])
+R.check("the heater is latched by two samples over in a row and released by two under, each spoken of once",
+        _sf_latch == [(False, False)] * 3 + [(True, True)] + [(False, True)] * 4 + [(False, False)] * 2
+        and _sf_watch.events == [(_SF_T0 + timedelta(minutes=3)).isoformat()] and len(_sf_watch.log.evidence) == 2, f"{_sf_latch}")
+for _sf_i in range(25):
+    _sf_watch.record(_SF_T0 + timedelta(hours=_sf_i))
+_sf_events = list(_sf_watch.events)
+_sf_watch.restore([_SF_T0.isoformat(), "junk", (_SF_T0 - timedelta(seconds=1)).isoformat()])
+R.check("the last 20 rescues are kept, and counted from a given instant on, unreadable ones left out",
+        len(_sf_events) == 20 and _sf_events[-1] == (_SF_T0 + timedelta(hours=24)).isoformat() and _sf_watch.since(_SF_T0) == 1)
+_sf_cut = _sf_ew.PowerCut()
+_sf_cut_before = (_sf_cut.recovering(_SF_T0), _sf_cut.queues_dhw(_SF_T0))
+_sf_cut.begin(_SF_T0)
+_sf_ends = [[ask(_SF_T0 + span + timedelta(seconds=s)) for s in (-1, 0)] for ask, span in (
+    (_sf_cut.recovering, timedelta(hours=_ff_const.OUTAGE_RECOVERY_HOURS)), (_sf_cut.queues_dhw, timedelta(minutes=_ff_const.OUTAGE_DHW_DELAY_MINUTES)))]
+R.check("a power cut opens its two windows, each to its own end", _sf_cut_before == (False, False) and _sf_ends == [[True, False]] * 2, f"{_sf_ends}")
+_sf_gap_min = _ff_const.OUTAGE_GAP_MINUTES
+_sf_gaps = [_sf_ew.outage_reading(None if m is None else (_SF_T0 - timedelta(minutes=m)).isoformat(), _SF_T0, ahead)
+            for m, ahead in ((_sf_gap_min, False), (_sf_gap_min + 1, False), (1, True), (-1, False), (None, True), (0, False))]
+R.check("what reads as a power cut: a gap past the limit, or a heartbeat ahead of the clock; no heartbeat does not",
+        _sf_gaps == [None, f"Update gap of {_sf_gap_min + 1:.0f} minutes", "A heartbeat ahead of the clock", "A heartbeat ahead of the clock", None, None], f"{_sf_gaps}")
+_sf_out = _sf_ew.FeedOutage()
+_sf_ran = [_sf_out.stale_hours(_SF_T0), _sf_out.failed(_SF_T0), _sf_out.failed(_SF_T0 + timedelta(hours=1)), _sf_out.stale_hours(_SF_T0 + timedelta(hours=1)),
+           _sf_out.stale_hours(_SF_T0 - timedelta(hours=1)), _sf_out.failed(_SF_T0 - timedelta(hours=1)), _sf_out.stale_hours(_SF_T0), _sf_out.ask_reauth(),
+           _sf_out.ask_reauth(), _sf_out.recovered(), _sf_out.recovered(), _sf_out.stale_hours(_SF_T0), _sf_out.ask_reauth()]
+R.check("a feed's outage counts its failures from the first, is dated anew where the clock was set back, and asks for a token once",
+        _sf_ran == [None, 1, 2, 1.0, None, 3, 1.0, True, False, 3, 0, None, True], f"{_sf_ran}")
+
+# The coordinator hands its cycle to them.
+_sf_hub = _FF_Coord(FakeHass(), FakeEntry(data={"outage_recovery_enabled": True, "immersion_feedback_enabled": True, "snow_roof_factor_enabled": True,
+                                                "dhw_enabled": True}))
+_sf_plain = _FF_Coord(FakeHass(), FakeEntry(data={"outage_recovery_enabled": False, "immersion_feedback_enabled": False, "snow_roof_factor_enabled": False}))
+_fh_dt.freeze(_SF_T0)
+try:
+    _sf_tick = (_SF_T0 - timedelta(days=1)).isoformat()
+    for _sf_c in (_sf_hub, _sf_plain):
+        _sf_c._ctx._current_state.dhw_temperature = 58.0
+        _sf_c._detect_outage(_sf_tick)
+        for _sf_back_h in (1, 2, 3):
+            _sf_c._immersion.record(_SF_T0 - timedelta(hours=_sf_back_h))
+    _sf_told = [(c._power_cut.recovering(_SF_T0), c._outage_dhw_hold(_SF_T0), c._immersion_dhw_margin(_SF_T0),
+                 c._update_snow_memory(_SF_T0, _br_np.array([0.0])), c._roof_snow.read_at) for c in (_sf_hub, _sf_plain)]
+    _sf_hub._detect_outage(_SF_T0.isoformat())
+    _sf_hub._immersion.restore(_sf_hub._immersion.events[:2])
+    _sf_two = _sf_hub._immersion_dhw_margin(_SF_T0)
+    _sf_hub._roof_snow.accum_cm = 99.0
+    _sf_white = _sf_hub._update_snow_memory(_SF_T0, _br_np.array([]))
+    _sf_hub._weather.rows, _sf_hub._price_feed.rows = _sf_rows([1.0]), [{"total": 0.7, "starts_at": _SF_T0.isoformat()}]
+    _sf_views = (_sf_hub._current_weather(), _sf_hub._current_spot_price(), _sf_hub.weather_stale_hours(), _sf_plain._current_spot_price())
+    _sf_hub._weather._failed("down", None)
+    _sf_views += (_sf_hub.weather_stale_hours(),)
+finally:
+    _fh_dt.freeze(None)
+R.check("the recovery, the rescues and the roof act only behind their options, and the cycle's views read the feeds",
+        _sf_told == [(True, True, 2.0, False, _SF_T0), (False, False, 0.0, False, None)] and _sf_two == 0.0 and _sf_white is True
+        and _sf_views == ((3.0, 0.0), 0.7, None, None, 0.0), f"{_sf_told} {_sf_two} {_sf_white} {_sf_views}")
+
 # D1-s3-02: a fault that holds is said once.
 _sf_entry = FakeEntry(data={"vvc_pump_entity": "switch.vvc"})
 
