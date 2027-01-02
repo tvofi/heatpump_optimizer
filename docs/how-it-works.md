@@ -1376,7 +1376,8 @@ walk it and unlock folding within a handful of intervals.
 A draw that follows the plan's electrical figure proves nothing about efficiency
 either. A pump run at a set frequency or power draws what it is asked at any
 COP, and if the meter reads 2 % off, each correction asks for the next one, up to
-the limit. So the walk itself is watched (`plan_echo.py`). Once the COP scale has
+the limit. So the walk itself is watched (`plan_echo.py`), heating and hot water apart by
+the plan's split, since a pump may deliver one and not the other. Once the COP scale has
 moved by about 35 %, the metered share of the ask must have moved at least half as
 far. If it has not, the meter only repeats the plan: the scale returns to the configured
 one, and these intervals teach nothing until that share changes. Where the plan
