@@ -1,0 +1,130 @@
+From 53c546f136aa0c97fa2bf69b6db4cde781446ca0 Mon Sep 17 00:00:00 2001
+From: proto <proto@localhost>
+Date: Fri, 1 Jan 2027 15:00:58 +0000
+Subject: [PATCH] prototype: daytable
+
+---
+ .../heatpump_optimizer/config_flow.py         | 52 ++++++++++++-------
+ 1 file changed, 32 insertions(+), 20 deletions(-)
+
+diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
+index 95e030cea8..412fe62adb 100644
+--- a/custom_components/heatpump_optimizer/config_flow.py
++++ b/custom_components/heatpump_optimizer/config_flow.py
+@@ -4,7 +4,7 @@ from __future__ import annotations
+ import hashlib
+ import logging
+ import math
+-from collections.abc import Awaitable, Callable, Iterable, Mapping
++from collections.abc import Awaitable, Callable, Iterable, Iterator, Mapping
+ from functools import partial
+ from typing import TYPE_CHECKING, Any, Final, NamedTuple, Protocol, TypedDict, cast
+ 
+@@ -1094,6 +1094,11 @@ def _multiline_text() -> selector.TextSelector:
+     return selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT, multiline=True))
+ 
+ 
++def _text() -> selector.TextSelector:
++    """A one-line text field."""
++    return selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))
++
++
+ def _select(options: list[str], translation_key: str) -> selector.SelectSelector:
+     """A dropdown of fixed options with a translation key for its labels."""
+     return selector.SelectSelector(
+@@ -1637,6 +1642,22 @@ _SETUP_FIELDS: Final[tuple[_F, ...]] = (
+ )
+ 
+ 
++#: The questions of one day's comfort: the base day's option, its default and its field.
++_DAY: Final = (
++    (CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY, _number(COMFORT_TEMP_DAY_SELECTOR_MIN, COMFORT_TEMP_DAY_SELECTOR_MAX, 0.5, '°C', slider=True)),
++    (CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT, _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, '°C', slider=True)),
++    (CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR, _number(0, 23, 1, slider=True)),
++    (CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR, _number(1, 24, 1, slider=True)),
++)
++
++
++def _day_override(group: str, *keys: str) -> Iterator[_F]:
++    """The same questions for another kind of day, ``keys`` in ``_DAY``'s order: unanswered, the base day's answer stands."""
++    for key, (base, default, widget) in zip(keys, _DAY, strict=True):
++        yield _F("comfort", key, _Computed(lambda cur, hass, key=key, base=base, default=default: cur.get(key, cur.get(base, default))),
++                 widget, group=group)
++
++
+ #: Every field the options flow presents, in the order each page renders them.
+ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     # -- entities
+@@ -1736,26 +1757,17 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("comfort", CONF_MIN_TEMP, DEFAULT_MIN_TEMP, _number(14, 25, 0.5, '°C', slider=True), required=True, group="band"),
+     _F("comfort", CONF_NIGHT_MIN_OFFSET, DEFAULT_NIGHT_MIN_OFFSET, _number(0, 3, 0.1, 'K', slider=True), required=True, group="band"),
+     _F("comfort", CONF_MAX_TEMP, DEFAULT_MAX_TEMP, _number(18, 28, 0.5, '°C', slider=True), required=True, group="band"),
+-    _F("comfort", CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY, _number(COMFORT_TEMP_DAY_SELECTOR_MIN, COMFORT_TEMP_DAY_SELECTOR_MAX, 0.5, '°C', slider=True), required=True, group="schedule"),
+-    _F("comfort", CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT, _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, '°C', slider=True), required=True, group="schedule"),
+-    _F("comfort", CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR, _number(0, 23, 1, slider=True), required=True, group="schedule"),
+-    _F("comfort", CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR, _number(1, 24, 1, slider=True), required=True, group="schedule"),
+-    _F("comfort", CONF_COMFORT_TEMP_DAY_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_DAY_WEEKEND, cur.get(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY))), _number(COMFORT_TEMP_DAY_SELECTOR_MIN, COMFORT_TEMP_DAY_SELECTOR_MAX, 0.5, '°C', slider=True), group="weekend"),
+-    _F("comfort", CONF_COMFORT_TEMP_NIGHT_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_COMFORT_TEMP_NIGHT_WEEKEND, cur.get(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT))), _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, '°C', slider=True), group="weekend"),
+-    _F("comfort", CONF_DAY_START_HOUR_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_DAY_START_HOUR_WEEKEND, cur.get(CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR))), _number(0, 23, 1, slider=True), group="weekend"),
+-    _F("comfort", CONF_DAY_END_HOUR_WEEKEND, _Computed(lambda cur, hass: cur.get(CONF_DAY_END_HOUR_WEEKEND, cur.get(CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR))), _number(1, 24, 1, slider=True), group="weekend"),
+-    _F("comfort", CONF_HOLIDAY_COMFORT_DAY, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_COMFORT_DAY, cur.get(CONF_COMFORT_TEMP_DAY, DEFAULT_COMFORT_TEMP_DAY))), _number(COMFORT_TEMP_DAY_SELECTOR_MIN, COMFORT_TEMP_DAY_SELECTOR_MAX, 0.5, '°C', slider=True), group="holiday"),
+-    _F("comfort", CONF_HOLIDAY_COMFORT_NIGHT, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_COMFORT_NIGHT, cur.get(CONF_COMFORT_TEMP_NIGHT, DEFAULT_COMFORT_TEMP_NIGHT))), _number(COMFORT_TEMP_NIGHT_SELECTOR_MIN, COMFORT_TEMP_NIGHT_SELECTOR_MAX, 0.5, '°C', slider=True), group="holiday"),
+-    _F("comfort", CONF_HOLIDAY_DAY_START_HOUR, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_DAY_START_HOUR, cur.get(CONF_DAY_START_HOUR, DEFAULT_DAY_START_HOUR))), _number(0, 23, 1, slider=True), group="holiday"),
+-    _F("comfort", CONF_HOLIDAY_DAY_END_HOUR, _Computed(lambda cur, hass: cur.get(CONF_HOLIDAY_DAY_END_HOUR, cur.get(CONF_DAY_END_HOUR, DEFAULT_DAY_END_HOUR))), _number(1, 24, 1, slider=True), group="holiday"),
++    *(_F("comfort", key, default, widget, required=True, group="schedule") for key, default, widget in _DAY),
++    *_day_override("weekend", CONF_COMFORT_TEMP_DAY_WEEKEND, CONF_COMFORT_TEMP_NIGHT_WEEKEND, CONF_DAY_START_HOUR_WEEKEND, CONF_DAY_END_HOUR_WEEKEND),
++    *_day_override("holiday", CONF_HOLIDAY_COMFORT_DAY, CONF_HOLIDAY_COMFORT_NIGHT, CONF_HOLIDAY_DAY_START_HOUR, CONF_HOLIDAY_DAY_END_HOUR),
+     _F("comfort", CONF_MOLD_GUARD_ENABLED, DEFAULT_MOLD_GUARD_ENABLED, bool, group="mold"),
+     _F("comfort", CONF_INDOOR_HUMIDITY_ENTITY, _STORED, _entity_of('sensor', 'humidity'), group="mold"),
+     _F("comfort", CONF_THERMAL_BRIDGE_FRSI, DEFAULT_THERMAL_BRIDGE_FRSI, _number(0.3, 0.98, 0.01), group="mold"),
+     _F("comfort", CONF_MOLD_FLOOR_BREACH_MARGIN, DEFAULT_MOLD_FLOOR_BREACH_MARGIN, _number(0.0, 5.0, 0.1, '°C'), group="mold"),
+     # -- hot_water
+     _F("hot_water", CONF_DHW_SCHEDULE_ENABLED, DEFAULT_DHW_SCHEDULE_ENABLED, selector.BooleanSelector(), group="schedule"),
+-    _F("hot_water", CONF_DHW_WINDOWS, _Suggested(DEFAULT_DHW_WINDOWS, ""), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), group="schedule"),
+-    _F("hot_water", CONF_HOLIDAY_DHW_WINDOWS, _Suggested('', ""), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), group="schedule"),
++    _F("hot_water", CONF_DHW_WINDOWS, _Suggested(DEFAULT_DHW_WINDOWS, ""), _text(), group="schedule"),
++    _F("hot_water", CONF_HOLIDAY_DHW_WINDOWS, _Suggested('', ""), _text(), group="schedule"),
+     # #1260: the toggle reveals the seven per-day rows below (the wood
+     # block's ``when`` mechanism), and its default is computed from those
+     # rows -- on iff any holds a spec -- which is the same rule
+@@ -1763,7 +1775,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     # and the optimizer cannot disagree about what "on" is.
+     _F("hot_water", CONF_DHW_WINDOWS_BY_DAY, _Computed(lambda cur, _hass: day_overrides_enabled(cur)), selector.BooleanSelector(), group="schedule"),
+     *(
+-        _F("hot_water", key, _Suggested('', ''), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT)), when=day_overrides_enabled, group="by_day")
++        _F("hot_water", key, _Suggested('', ''), _text(), when=day_overrides_enabled, group="by_day")
+         for key in CONF_DHW_WINDOWS_DAY
+     ),
+     _F("hot_water", CONF_DHW_MIN_TEMP, DEFAULT_DHW_MIN_TEMP, _number(35, 55, 1, '°C', slider=True), group="temperatures"),
+@@ -1906,8 +1918,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("grid", CONF_PEAK_TARIFF_PRICE, DEFAULT_PEAK_TARIFF_PRICE, _money(500, 1, "/kW")),
+     _F("grid", CONF_PEAK_TARIFF_COUNT, DEFAULT_PEAK_TARIFF_COUNT, _number(1, 10, 1, slider=True)),
+     _F("grid", CONF_PEAK_TARIFF_WINDOW, _Computed(lambda cur, hass: grid_fee.peak_window_shown(cur)), _select(list(grid_fee.PEAK_WINDOW_OPTIONS), 'peak_window')),
+-    _F("grid", CONF_PEAK_TARIFF_MONTHS, _Suggested(DEFAULT_PEAK_TARIFF_MONTHS, ""), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
+-    _F("grid", CONF_PEAK_TARIFF_HOURS, _Suggested(DEFAULT_PEAK_TARIFF_HOURS, ""), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
++    _F("grid", CONF_PEAK_TARIFF_MONTHS, _Suggested(DEFAULT_PEAK_TARIFF_MONTHS, ""), _text()),
++    _F("grid", CONF_PEAK_TARIFF_HOURS, _Suggested(DEFAULT_PEAK_TARIFF_HOURS, ""), _text()),
+     _F("grid", CONF_PEAK_TARIFF_WEEKDAYS_ONLY, DEFAULT_PEAK_TARIFF_WEEKDAYS_ONLY, bool),
+     _F("grid", CONF_PEAK_TARIFF_OFFPEAK_FACTOR, DEFAULT_PEAK_TARIFF_OFFPEAK_FACTOR, _number(0.0, 1.0, 0.05, slider=True)),
+     _F("grid", CONF_PEAK_TARIFF_DISTINCT_DAYS, DEFAULT_PEAK_TARIFF_DISTINCT_DAYS, bool),
+@@ -1917,7 +1929,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("grid_connection", CONF_FUSE_GUARD_ENABLED, DEFAULT_FUSE_GUARD_ENABLED, bool),
+     _F("grid_connection", CONF_PEAK_GUARD_ENABLED, DEFAULT_PEAK_GUARD_ENABLED, bool, when=power_guard.has_lever),
+     _F("grid_connection", CONF_PEAK_GUARD_MARGIN_KW, DEFAULT_PEAK_GUARD_MARGIN_KW, _number(0.0, 3.0, 0.1, 'kW', slider=True), when=power_guard.has_lever),
+-    _F("grid_connection", CONF_SILENT_MODE_WINDOWS, _Suggested(DEFAULT_SILENT_MODE_WINDOWS, ""), selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
++    _F("grid_connection", CONF_SILENT_MODE_WINDOWS, _Suggested(DEFAULT_SILENT_MODE_WINDOWS, ""), _text()),
+     _F("grid_connection", CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION, _number(CAPACITY_FLOOR_FRACTION, 1.0, 0.05, slider=True)),
+     # -- grid_fees
+     _F("grid_fees", CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT, _select(grid_fee.catalog_choices(), 'dso_product')),
+@@ -1967,7 +1979,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("learning_features", CONF_CURVE_LEARNING_ENABLED, DEFAULT_CURVE_LEARNING_ENABLED, bool, when=heat_curve.commanded, group="model", suggest=True),
+     # -- modbus_prefill: only the prefix is a row; the preview it opens is
+     # built from the rows of the keys it suggests (``_prefill_schema``).
+-    _F("modbus_prefill", CONF_MODBUS_PREFILL_PREFIX, DEFAULT_MODBUS_PREFILL_PREFIX, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
++    _F("modbus_prefill", CONF_MODBUS_PREFILL_PREFIX, DEFAULT_MODBUS_PREFILL_PREFIX, _text()),
+     # #1067 W1067-POST1: the offer switch, on the pre-fill's own page because
+     # that is where the pre-fill is met -- "offer this at setup" belongs beside
+     # the page it offers. Off by default, and stored rather than transient:
+-- 
+2.47.3
+

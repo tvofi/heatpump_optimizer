@@ -1,0 +1,149 @@
+From 8e1a50dde2031886846deb148567ff878b8f2b4f Mon Sep 17 00:00:00 2001
+From: proto <proto@localhost>
+Date: Fri, 1 Jan 2027 15:06:52 +0000
+Subject: [PATCH] proto: pin-rule
+
+---
+ .../heatpump_optimizer/dhw_planner.py         |  8 ++----
+ .../heatpump_optimizer/manual_plan.py         | 11 ++++++--
+ .../heatpump_optimizer/optimizer.py           | 28 +++++++------------
+ 3 files changed, 21 insertions(+), 26 deletions(-)
+
+diff --git a/custom_components/heatpump_optimizer/dhw_planner.py b/custom_components/heatpump_optimizer/dhw_planner.py
+index 0affbb63a3..c0377f0df1 100644
+--- a/custom_components/heatpump_optimizer/dhw_planner.py
++++ b/custom_components/heatpump_optimizer/dhw_planner.py
+@@ -49,7 +49,7 @@ from .dhw_schedule import (
+     windows_for_day,
+ )
+ from .dhw_start import dhw_start_temps, place_startable, startable_steps
+-from .manual_plan import _pin_is_free
++from .manual_plan import pinned_off, pinned_on
+ from .thermal_model import (
+     DhwStore,
+     ThermalModel,
+@@ -1436,11 +1436,9 @@ class DhwPlanner:
+         out = np.array(plan, dtype=float)
+         for i in range(min(len(out), len(dhw_pins))):
+             pin = float(dhw_pins[i])
+-            if _pin_is_free(pin):
+-                continue
+-            if pin >= 0.5:
++            if pinned_on(pin):
+                 out[i] = max(out[i], min_run_power)
+-            else:
++            elif pinned_off(pin):
+                 out[i] = 0.0
+         return out
+ 
+diff --git a/custom_components/heatpump_optimizer/manual_plan.py b/custom_components/heatpump_optimizer/manual_plan.py
+index 32f37372ec..2a04e28640 100644
+--- a/custom_components/heatpump_optimizer/manual_plan.py
++++ b/custom_components/heatpump_optimizer/manual_plan.py
+@@ -53,9 +53,14 @@ CHANNEL_DHW = "dhw"
+ Slot = tuple[datetime, datetime]
+ 
+ 
+-def _pin_is_free(pin: float) -> bool:
+-    """True when a pin leaves the step to the optimizer (NaN)."""
+-    return pin != pin
++def pinned_on(pin: float) -> bool:
++    """Whether a pin forces its step on. A free pin (NaN) compares false, here and in :func:`pinned_off`."""
++    return pin >= 0.5
++
++
++def pinned_off(pin: float) -> bool:
++    """Whether a pin forces its step off."""
++    return pin < 0.5
+ 
+ 
+ class ManualPlanError(ValueError):
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 3eef2ac728..b0b154108e 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -76,7 +76,7 @@ from .fd_gradient import (
+     batch_fd_gradient as _batch_fd_gradient,
+     run_once as _run_once,
+ )
+-from .manual_plan import _pin_is_free
++from .manual_plan import pinned_off, pinned_on
+ from .comfort_floor import FloorRaise, mark_room_floor, solve_floor, stacked_raises
+ from .payload import (
+     CurrentAction,
+@@ -2364,12 +2364,10 @@ def _apply_pins_to_bounds(
+     out = list(bounds)
+     for i in range(min(len(out), len(pins))):
+         pin = float(pins[i])
+-        if _pin_is_free(pin):
+-            continue
+-        _low, high = out[i]
+-        if pin >= 0.5:
++        high = out[i][1]
++        if pinned_on(pin):
+             out[i] = (min(min_on_power, high), high)
+-        else:
++        elif pinned_off(pin):
+             out[i] = (0.0, 0.0)
+     return out
+ 
+@@ -2439,10 +2437,7 @@ def _mark_manual_reasons(
+         return reasons
+     out = list(reasons)
+     for i in range(min(len(out), len(pins))):
+-        pin = float(pins[i])
+-        if _pin_is_free(pin) or pin < 0.5:
+-            continue
+-        if out[i] not in _MANUAL_KEEP_REASONS:
++        if pinned_on(float(pins[i])) and out[i] not in _MANUAL_KEEP_REASONS:
+             out[i] = REASON_MANUAL
+     return out
+ 
+@@ -4597,8 +4592,7 @@ class HeatPumpOptimizer:
+                         if pins is None or not breaching:
+                             continue
+                         for i in range(len(pins)):
+-                            value = float(pins[i])
+-                            if not _pin_is_free(value) and value < 0.5:
++                            if pinned_off(float(pins[i])):
+                                 pins[i] = float("nan")
+                                 released.add(i)
+                         # Debug: the ``manual_plan_released`` notification tells the user, once (#2337).
+@@ -5093,8 +5087,7 @@ class HeatPumpOptimizer:
+         def _preceding_off(pins: np.ndarray, i: int) -> int | None:
+             j = i
+             while j >= 0:
+-                pin = float(pins[j]) if j < len(pins) else float("nan")
+-                if not _pin_is_free(pin) and pin < 0.5:
++                if j < len(pins) and pinned_off(float(pins[j])):
+                     return j
+                 j -= 1
+             return None
+@@ -5109,13 +5102,12 @@ class HeatPumpOptimizer:
+                     if i < len(floors)
+                     else floors[-1]
+                 )
+-                pin = float(space_pins[i]) if i < len(space_pins) else float("nan")
+-                pinned_off = not _pin_is_free(pin) and pin < 0.5
++                held_off = i < len(space_pins) and pinned_off(float(space_pins[i]))
+                 # At a forced-off step, sitting *at* the floor already means
+                 # the pin is what is holding the house there. At a free step
+                 # the solver legitimately rides the floor, so only a clear
+                 # violation beyond its tolerance counts.
+-                if pinned_off:
++                if held_off:
+                     breach = temp <= floor + 0.15
+                 else:
+                     breach = temp < floor - 0.25
+@@ -5152,7 +5144,7 @@ class HeatPumpOptimizer:
+         out: set[int] = set()
+         for i in breaches:
+             j = i
+-            while j >= 0 and not _pin_is_free(float(pins[j])) and float(pins[j]) < 0.5:
++            while j >= 0 and pinned_off(float(pins[j])):
+                 out.add(j)
+                 j -= 1
+         return sorted(out)
+-- 
+2.47.3
+

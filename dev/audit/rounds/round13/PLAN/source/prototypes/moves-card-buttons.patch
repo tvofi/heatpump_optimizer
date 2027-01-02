@@ -1,0 +1,120 @@
+From 06186ddd554fd533f1d1f049275bce2c843c0694 Mon Sep 17 00:00:00 2001
+From: proto <proto@localhost>
+Date: Fri, 1 Jan 2027 15:00:31 +0000
+Subject: [PATCH] prototype: buttons
+
+---
+ .../www/heatpump-optimizer-card.js            | 42 ++++++++++---------
+ 1 file changed, 22 insertions(+), 20 deletions(-)
+
+diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+index 0c1ba2a4aa..8cdea1c7a6 100644
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -7539,6 +7539,17 @@ function consume(ev) {
+ /** The keys that press a button: Enter and Space. */
+ const isPressKey = (ev) => ev.key === "Enter" || ev.key === " ";
+ 
++/** A control's tooltip and the name a screen reader says, one text for both, as attributes. */
++function nameAttrs(key) {
++  const name = esc(L(key));
++  return ` title="${name}" aria-label="${name}"`;
++}
++
++/** The button of an advice or health row: `act` is what `runFactAct` is asked for, `key` its words. */
++function actButton(act, key) {
++  return `<button type="button" class="fact-act" data-act="${act}">${esc(L(key))}</button>`;
++}
++
+ /** Every element `sel` finds under `root` answers `type` with `handler`. */
+ function listen(root, sel, type, handler) {
+   root.querySelectorAll(sel).forEach((el) => el.addEventListener(type, handler));
+@@ -12541,14 +12552,9 @@ class ViewWindow {
+     const zoomed = this.range !== null;
+     return `
+       <div class="viewctl${ownRow ? " row" : ""}">
+-        <button type="button" class="vc-out" title="${esc(L("plan.zoom_out"))}"
+-          aria-label="${esc(L("plan.zoom_out"))}">&minus;</button>
+-        <button type="button" class="vc-in" title="${esc(L("plan.zoom_in"))}"
+-          aria-label="${esc(L("plan.zoom_in"))}">+</button>
+-        <button type="button" class="vc-reset" title="${esc(
+-          L("plan.show_whole_plan")
+-        )}"
+-          aria-label="${esc(L("plan.show_whole_plan"))}"${zoomed ? "" : " disabled"}>&#8634;</button>
++        <button type="button" class="vc-out"${nameAttrs("plan.zoom_out")}>&minus;</button>
++        <button type="button" class="vc-in"${nameAttrs("plan.zoom_in")}>+</button>
++        <button type="button" class="vc-reset"${nameAttrs("plan.show_whole_plan")}${zoomed ? "" : " disabled"}>&#8634;</button>
+       </div>`;
+   }
+ 
+@@ -15236,8 +15242,8 @@ function feedbackRowHtml(gaps) {
+   const list = gaps.map((g) => `${L(`advisor.feedback_${g.class}`)} (${g.key})`).join(", ");
+   return `<div class="fact-inbox-row" data-advice="feedback">
+       <span class="fact-text">${esc(L("advisor.feedback_title"))}<span class="fact-sub">${esc(L("advisor.feedback_detail", { list }))}</span><span class="fact-sub">${esc(L("advisor.step_metering"))}</span></span>
+-      <button type="button" class="fact-act" data-act="open_options">${esc(L("advisor.act_settings"))}</button>
+-      <button type="button" class="fact-act" data-act="dismiss_feedback">${esc(L("advisor.act_dismiss"))}</button>
++      ${actButton("open_options", "advisor.act_settings")}
++      ${actButton("dismiss_feedback", "advisor.act_dismiss")}
+     </div>`;
+ }
+ 
+@@ -15255,7 +15261,7 @@ function advisorInboxHtml(host) {
+     ].filter(Boolean).join("; ");
+     return `<div class="fact-inbox-row">
+       <span class="fact-text">${esc(L(`advisor.optin_${id}`))}<span class="fact-sub">${esc(steps)}</span></span>
+-      <button type="button" class="fact-act" data-act="open_options">${esc(L("advisor.act_settings"))}</button>
++      ${actButton("open_options", "advisor.act_settings")}
+     </div>`;
+   }).join("");
+   return `<div class="fact-head"><span class="fact-title">${esc(L("advisor.inbox_heading"))}</span></div>
+@@ -15856,7 +15862,7 @@ function healthDebugHtml(host) {
+       : state === "final" ? L("health.debug_final", { rows }) : L("health.debug_off");
+   return `<div class="health-row health-debug" data-debug="${state}"><span class="fact-text">${esc(L("health.debug_title"))}` +
+     `<span class="fact-sub">${esc(text)}</span></span>` +
+-    (state === "active" ? "" : `<button type="button" class="fact-act" data-act="debug_start">${esc(L("health.act_debug_start"))}</button>`) +
++    (state === "active" ? "" : actButton("debug_start", "health.act_debug_start")) +
+     `</div>`;
+ }
+ 
+@@ -15878,7 +15884,7 @@ function healthPageHtml(host) {
+     ${healthModelHtml(plan)}
+     <div class="health-row health-support"><span class="fact-text">${esc(L("health.support_title"))}
+       <span class="fact-sub">${esc(L("health.support_detail"))}</span></span>
+-      <button type="button" class="fact-act" data-act="diagnostics">${esc(L("health.act_diagnostics"))}</button></div>
++      ${actButton("diagnostics", "health.act_diagnostics")}</div>
+     ${healthDebugHtml(host)}
+     ${healthChecklistHtml(plan, isAdmin(host.hass))}
+     <div class="setup-result" role="status"></div></div>`;
+@@ -16565,8 +16571,7 @@ class ExpandedDialog {
+             ${tab("advisor", esc(L("header.tab_advisor")))}
+             ${tab("health", esc(L("header.tab_health")))}
+           </div>
+-          <button type="button" class="close" title="${esc(L("header.close"))}"
+-            aria-label="${esc(L("header.close"))}">${CLOSE_ICON}</button>
++          <button type="button" class="close"${nameAttrs("header.close")}>${CLOSE_ICON}</button>
+         </div>
+         ${legend}
+         <div class="dlg-body">
+@@ -21928,17 +21933,14 @@ class LayoutEditor {
+           active
+             ? `<button type="button" class="layout-undo"${
+                 this.undoable() ? "" : ` disabled="disabled"`
+-              } title="${esc(L("setup.undo_layout_aria"))}"
+-              aria-label="${esc(L("setup.undo_layout_aria"))}">${
++              }${nameAttrs("setup.undo_layout_aria")}>${
+                 esc(L("setup.undo_layout"))
+               }</button>`
+             : ""
+         }
+         ${
+           active
+-            ? `<button type="button" class="layout-tidy"
+-              title="${esc(L("setup.tidy_layout_aria"))}"
+-              aria-label="${esc(L("setup.tidy_layout_aria"))}">${
++            ? `<button type="button" class="layout-tidy"${nameAttrs("setup.tidy_layout_aria")}>${
+                 esc(L("setup.tidy_layout"))
+               }</button>`
+             : ""
+-- 
+2.47.3
+

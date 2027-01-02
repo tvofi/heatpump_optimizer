@@ -1,0 +1,41 @@
+id	verdict	mech	into	reason
+D16-s3-74	merge	hold-ledger	D16-s3-01	The silent-switch slot of s3-01: night_before keeps {slot: value} with no entity (ArbiterState.keep_own) and _return_own resolves the slot from the new config. It adds a write to the wrong entity, so its harness must be a second arm of s3-01.
+D10-s3-01	keep	typed-entry		Any on away.py:148, boost.py:161, early_cutoff.py:142, pump_arbiter.py:370. Extend untyped_entry_params to class fields. Rides with any group in these files.
+D7-s3-79	keep	one-clamp		No shared clamp exists: room_source._clamp:548 and thermal_model._clamp_effectiveness:2184 are private ones. Real only where a NaN can arrive; take the three named sites, not all 75.
+D12-s3-74	keep	timed-wish		BoostState.set tests active() and overwrites space_since without expire(now); _set_blocked ends an expired block at now, not at its own end. One record that settles what has ended before any press removes both.
+D17-s3-71	keep	measured-floors		boost._dhw_floor:1143 reads state.dhw_temperature with no measured gate. ArbiterInputs.room_c() has one for the room, nothing has one for the tank; supply_hold.tank_reason has the same gap.
+D17-s3-02	keep	measured-floors		boost._space_floor:1160 uses ECONOMY_ABSOLUTE_FLOOR plus a margin, the plan uses zone_solver.widened_floor:105. It also reads one room only, never the second zone.
+D12-s3-02	keep	boost-one-truth		boost.overlay:639 puts 0.8 x max hot water on top of the plan's or the boost's space power with no shared ceiling; _accumulate_energy books the sum where no meter exists.
+D17-s3-03	keep	boost-one-truth		boost.apply lays the overlay in every mode, _apply_action returns in Off (coordinator.py:5264), the booking reads the overlaid action.
+D16-s1-06	keep	write-door		ValveTarget.command and circulation.command:110 dedupe against their own record only. Resend, not adopt: the recorded rule is that the optimizer is the one writer while it is on (pump_arbiter docstring, 2026-09-25).
+D10-s1-01	keep	write-door		circulation.command, pump_arbiter._not_held and supply_hold.return_heating warn per try; the siblings use log_held. One door latches for all.
+D8-s1-02	keep	boost-one-truth		_fixed_mode_action and boost.overlay never read signals.space_blocked; the solve does. An owned mode blocks nothing and stays exempt.
+D1-s2-74	keep	age-not-ahead		legionella.hours_since:834, weather_stale_hours and _plan_age_minutes clamp at 0. Do not return None as proposed: due_in_hours None reads as no cycle required. Bring the stamp to now with drift.not_ahead:114, as legionella.async_observe does.
+D16-s2-04	keep	one-step-pass		turn_on is refused on _pump_signals.makes_no_dhw (coordinator.py:2963), the mode of the last cycle, and the refusal is not owed to the tick.
+D15-s3-05	merge	one-step-pass	D16-s2-01	Same lines: coordinator._commanded_split:3498 zeroes on mode.space_heat and mode.dhw instead of space_blocked and dhw_blocked. This one is the forecast reader, s2-01 the frequency reader.
+D16-s2-01	keep	one-step-pass		_commanded_split reads signals.mode raw and ignores mode_owned. The learner readers (_interval_space_power, the pending split) share it and need their own null control.
+D2-s2-01	refuse	none		The code contradicts the mechanism: defrost.py:351 reads `if f00 == f10 == f01 == f11` at the baseline 9b111749abb, at HEAD and on origin/main, so f11 is compared. The judge's 10.487 cannot come from that line as read: one re-run of h2_defrost_corner.py at the baseline must settle it before issue 5255 is closed.
+D16-s1-76	keep	write-door		persistent_target floors toward the baseline, then write_setpoint rounds to nearest (inputs.on_entity_grid:737); the record keeps the value before rounding. The door puts the value on the grid inside the caller's band and records what was sent.
+D16-s1-77	keep	write-door		heat_curve._write_persistent_target saves ahead, then _send finds the entity gone and keeps the record and the day's count. Only the gap during that save is left: an entity gone before it is already handled.
+D16-s3-78	keep	write-door		heat_curve.publish drops async_arm's answer. Take care: False also means no topic configured, where the entity arm must still run.
+D16-s1-75	keep	write-door		on_entity_grid lets the maximum win when the ends cross (its docstring says so); _write:1482 wraps the night registers in int(). Only coordinator._command_frequency refuses crossed bounds.
+D10-s2-71	keep	notice-per-entry		issues._HOLDERS keeps holders in memory while the registry id is shared; repairs.py clears with no entry. Two heat pumps only.
+D1-s1-78	keep	tick-in-entry-tasks		legionella.watch_tank:90 is the bare interval callback; the arbiter's and the supply's ticks run in EntryTasks.run.
+D12-s1-01	keep	house-reach		desired() writes the hot-water row without asking params.dhw_enabled; only _row_mode's idle case asks. The hand-back when the option is switched off needs hold-ledger.
+D16-s1-01	keep	house-reach		_idle_row:1149 uses supply_on(inp) as a truth value, so None (no switch) reads as not running. The documented idle row changes with it.
+D16-s1-02	keep	house-reach		_mode_for(None) has no answer where the select offers no combined mode, so the last single duty stands; _disinfecting turns a held cycle's step into the same dead end.
+D16-s1-03	keep	boost-one-truth		Behaviour is written down as intended (_boost_ceiling_c docstring), so it is a design change, not a slip: above 70 C use the heating ceiling instead of None, so the boost that is shown is also written.
+D16-s2-71	keep	pump-down-to-plan		The set-point-climb hotfix (622f26324e, FeedbackRun.placed) stops the climb only; a pump over its plan still runs over it on a 0.5 or 1 K entity. This finding is the designed half.
+D16-s2-74	keep	one-step-pass		apply's tick (_listen) and supply_tick are two one-minute timers with no order; the re-cut action reaches the arbiter a minute later.
+D16-s2-75	keep	write-door		The climb hotfix clears ask_k while the entity is away, which stops the offset drift. Left: _note_sent drops the record and sets sent_c before _write has delivered.
+D16-s3-02	keep	hold-ledger		_release_row returns before _return_own on any owed slot, and _return_own returns at its first owed slot.
+D16-s3-03	keep	hold-ledger		_held_back tests the step's retry timer before it looks at `release`, so an unload inside five minutes sends nothing.
+D16-s3-76	keep	hold-ledger		_write answers True for value None before it asks delivers_to, so a value it cannot name now reads as restored and the key disarms.
+D16-s2-02	keep	write-door		_supply_half records held.supply before wiring.write, and switch_supply returns nothing; valve and frequency answer False (not owed) for an entity that is away; async_publish_current_action returns None.
+D16-s3-71	keep	hold-ledger		ROW is registered stale=False, cooling=False, and async_cycle has no rule for an armed key its owner no longer drives; _RELEASED_HOLDING is cleared only by a later consult.
+D16-s3-01	keep	hold-ledger		Neutral and release keys are armed as None (off_restore.async_arm), so rule R cannot protect them. Baseline keys already carry entity_id.
+D16-s2-76	keep	write-door		switch_supply and pump_mode.write_mode never ask delivers_to; circulation, valve, frequency, arbiter slots and the restore do.
+D17-s1-02	keep	house-reach		pump_schedule.space_pump_follows reads displace_value as curve driven although heat_curve.commanded:134 owns that fact.
+D17-s1-04	keep	event-saved		pump_signals.record_immersion:653 appends to memory; three callers, none saves. Save where the event is recorded.
+D16-s3-06	keep	hold-ledger		SUPPLY is registered stale and stop but not cooling (pump_arbiter.py:2326). Flipping the flag alone would fight boost.supply_link's OFF under a full block; the exit table must name that hold.
+D14-s3-02	keep	one-reader		pump_arbiter._reader:617 is a copy of inputs.entry_reader:1174 without the clock; fault_hold.py:91 builds a third. Use entry_reader with Home Assistant's clock and delete both.

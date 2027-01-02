@@ -1,0 +1,733 @@
+{
+ "revision": 3,
+ "base": "080843615d90567e9709fc13e88368f4169f3285",
+ "short_of_target": "The sum (+26.2, before features) is over the floor of +22.2, but two rules are open. Spread: duplication_copies gives 17.86 of it, 68 % against 40 %; beside a fall from 3 to 0 the other metrics would have to give 26.8, beside 3 to 1 they would have to give 13.4, and 8.3 is planned. Admissible: reflective_writes stands at 15 on main against 13 at the baseline since the merged step-speed work; R13-SEAM-SPEED takes it back to 13. Options for the owner are in PLAN.md, section 3.",
+ "spread_note": "duplication_copies 3 to 0 is two real moves in R13-SEAM-STEP-KERNEL (one step drive, one steady house), both measured on prototypes. Holding one copy back to stay under 40 % would keep a duplicated physics rule to satisfy a counter, which the plan refuses. Finding D7-s4-76 says the same of the target. The owner decides how the rule reads for this round.",
+ "components": [
+  {
+   "name": "settings",
+   "owns": "the words, units, time and parsed settings all others share",
+   "modules": "const payload entry_config drift plan_step currency batchmath schema_lib"
+  },
+  {
+   "name": "physics",
+   "owns": "how house, stores and pump move one step",
+   "modules": "thermal_model zone_physics zone_groups valve_store mixing_valve emitters presets cop_law flow_lift"
+  },
+  {
+   "name": "money",
+   "owns": "what a kWh costs and what was saved",
+   "modules": "price_model grid_fee tariff ledger heat_price wood_fuel pv pv_forecast scenario_savings scenario_offer"
+  },
+  {
+   "name": "readings",
+   "owns": "what a sensor says now, its age and its trust",
+   "modules": "inputs pump_signals pump_mode running_signal cycle_draw heat_energy flow_meter rooms room_source open_meteo external_heat"
+  },
+  {
+   "name": "hot water",
+   "owns": "when the tank is charged, for use and for hygiene",
+   "modules": "dhw_planner dhw_charges dhw_start dhw_schedule dhw_draws dhw_learning legionella legionella_notices running_cycle disinfection setpoint_check"
+  },
+  {
+   "name": "solver",
+   "owns": "the cheapest plan inside given limits",
+   "modules": "optimizer zone_solver comfort_floor duty_legs runs lockstep fd_gradient"
+  },
+  {
+   "name": "solve run",
+   "owns": "when a solve runs, on which inputs, within which budget",
+   "modules": "solve_pipeline solve_record solve_gate work worker_pipe process_worker whatif price_tiles fuse_advisor tank_memory"
+  },
+  {
+   "name": "plan form",
+   "owns": "what one finished plan says to a person",
+   "modules": "published_plan plan_slots plan_rows plan_breach slot_drivers narrative diagnosis driving_grade battery"
+  },
+  {
+   "name": "house learning",
+   "owns": "house figures from measured intervals, and when not to learn",
+   "modules": "thermal_learning fabric_learning emitter_learning zone_learning curve_learning comfort_learning learning_freeze learner_progress slab_seed slab_keep sysid room_history room_record snapshots"
+  },
+  {
+   "name": "pump behaviour",
+   "owns": "how this pump really draws, starts, switches and defrosts",
+   "modules": "draw_range approach accuracy duty_switch dhw_approach defrost wear"
+  },
+  {
+   "name": "pump duty",
+   "owns": "which duty the pump serves now, and every write to the pump",
+   "modules": "pump_arbiter arbiter_record pump_slots duty_ledger flow_anchor flow_limit supply_hold early_cutoff frost_hold fault_hold power_guard freq_control"
+  },
+  {
+   "name": "other writes",
+   "owns": "everything written that is not the pump's duty, and its return",
+   "modules": "off_restore number_restore heat_curve circulation pump_schedule hybrid_source"
+  },
+  {
+   "name": "overrides",
+   "owns": "what the user asks for a limited time",
+   "modules": "boost away manual_plan quiet_windows silent_mode"
+  },
+  {
+   "name": "install services",
+   "owns": "keep, notify, log and end work for one entry",
+   "modules": "store store_schema issues log_latch entry_tasks"
+  },
+  {
+   "name": "evidence",
+   "owns": "what the install can show about its past",
+   "modules": "debugger replay_doc issued_forecasts fault_log diagnostics"
+  },
+  {
+   "name": "setup",
+   "owns": "getting the settings right, and the picture of the plant",
+   "modules": "config_flow zone_flow zone_answers quick_setup assistant assistant_flow settings_index setup_page setup_slots setup_check setup_history topology process_plant device_prefill modbus_prefill name_match prefill_offer comfort_band"
+  },
+  {
+   "name": "surface",
+   "owns": "the forms Home Assistant shows and calls, and the card",
+   "modules": "entity sensor binary_sensor switch button climate datetime services frontend notifier repairs www/heatpump-optimizer-card.js"
+  },
+  {
+   "name": "hub",
+   "owns": "one cycle's order: read, learn, solve, act, publish",
+   "modules": "coordinator __init__"
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "S1",
+   "quality": "price optimality",
+   "scenario": "A day of 96 quarters with three cheap valleys, in a house with a layered store: no candidate the solver never offered costs over 1 % more.",
+   "sensitivity": "start lists, continuation width",
+   "tradeoff": "CPU on a Pi 4"
+  },
+  {
+   "id": "S2",
+   "quality": "price optimality",
+   "scenario": "The same house and day priced in EUR and in SEK gives the same plan.",
+   "sensitivity": "comfort weights in money",
+   "tradeoff": "every house without SEK changes plan once"
+  },
+  {
+   "id": "S3",
+   "quality": "robustness",
+   "scenario": "Home Assistant stops in the middle of a block, in a house whose pump hangs on a timed switch: within the order's expiry the pump heats again without a person. Houses without such a switch are told that they are not covered.",
+   "sensitivity": "relay timers, hold ledger",
+   "tradeoff": "short-cycle limits"
+  },
+  {
+   "id": "S4",
+   "quality": "robustness",
+   "scenario": "A command is lost: the entity reads the wanted value within the device's own grace, or a person is told; nothing writes more often than its daily budget.",
+   "sensitivity": "grace per device",
+   "tradeoff": "EEPROM wear, relays switched by hand"
+  },
+  {
+   "id": "S5",
+   "quality": "robustness",
+   "scenario": "The weather feed dies for two days: no invented temperature enters a plan, and a notice names the stand-in.",
+   "sensitivity": "order of stand-ins",
+   "tradeoff": "held forecast against a live reading"
+  },
+  {
+   "id": "S6",
+   "quality": "mathematical sanity",
+   "scenario": "Any house of the setup matrix, at rest, gives the same steady state from the plan, the valve solver and the experiment, to the last bit.",
+   "sensitivity": "order of addition",
+   "tradeoff": "golden fixtures"
+  },
+  {
+   "id": "S7",
+   "quality": "mathematical sanity",
+   "scenario": "A sensor could have seen the interval and did not: no learner moves, whatever the plan said. Where no such sensor exists, the plan's word counts as the weakest evidence.",
+   "sensitivity": "attribution of one meter to two duties",
+   "tradeoff": "slower learning with slow counters"
+  },
+  {
+   "id": "S8",
+   "quality": "generality",
+   "scenario": "Two floors behind a valve with two kinds of emitter, no switch, hot water off: the house gets a plan and only writes it can carry.",
+   "sensitivity": "facts derived from entities in several places",
+   "tradeoff": "one more record to keep true"
+  },
+  {
+   "id": "S9",
+   "quality": "generality",
+   "scenario": "A house that uses none of the new features gives a byte-identical plan, payload, store and list of service calls.",
+   "sensitivity": "every feature group",
+   "tradeoff": "none"
+  },
+  {
+   "id": "S10",
+   "quality": "operation",
+   "scenario": "At every write site and plan state the value written is the value the plan computed for that quarter, and each refusal has a release that needs no person.",
+   "sensitivity": "one pass, one door",
+   "tradeoff": "one larger module"
+  },
+  {
+   "id": "S11",
+   "quality": "efficiency",
+   "scenario": "A two-zone house with a small tank behind a valve solves within 60 s on a Pi 4 (197 s today).",
+   "sensitivity": "sub-steps of the valved walk, number of descents",
+   "tradeoff": "a coarser step moves the plan of exactly that house"
+  },
+  {
+   "id": "S12",
+   "quality": "user experience",
+   "scenario": "Someone turns the thermostat on the card from 21 to 23 until tonight: the room moves towards it, the answer says when and what it costs, and it ends by itself after a restart too. A call from an automation that gives no end stays in force, as today.",
+   "sensitivity": "floor against weight",
+   "tradeoff": "cost; slow slabs"
+  },
+  {
+   "id": "S13",
+   "quality": "user experience",
+   "scenario": "Every surface names the same next sensor for the same house.",
+   "sensitivity": "four rankings today",
+   "tradeoff": "money and comfort in one order"
+  },
+  {
+   "id": "S14",
+   "quality": "user experience",
+   "scenario": "A stale input never reads `all is well`, and a healthy year gives no cold alarm.",
+   "sensitivity": "urgency table",
+   "tradeoff": "missed against false alarms"
+  },
+  {
+   "id": "S15",
+   "quality": "maintainability",
+   "scenario": "A new number, write, notice or learner is added: a check refuses it if it goes past its owner.",
+   "sensitivity": "one door per kind",
+   "tradeoff": "gate seconds"
+  },
+  {
+   "id": "S16",
+   "quality": "process",
+   "scenario": "A check is emptied, or its process killed: the pull request goes red.",
+   "sensitivity": "exit status, tally line",
+   "tradeoff": "a tally in every self-test"
+  },
+  {
+   "id": "S17",
+   "quality": "robustness",
+   "scenario": "A room's valve has no thermostat and does not open by itself. Home Assistant is stopped or restarted on purpose, or the integration is removed: the valve is opened first. After a crash, a dead battery or a dead link it stays where it was, and the person accepted that in plain words beforehand.",
+   "sensitivity": "how long a valve may stay shut",
+   "tradeoff": "battery and comfort against the room that goes cold"
+  },
+  {
+   "id": "S18",
+   "quality": "efficiency",
+   "scenario": "Someone lets go of a slider on the what-if page: new figures within 10 s on a Pi 4 in every kind of house as the aim, and a clear `calculating` for as long as it takes.",
+   "sensitivity": "the valved walk, background solves",
+   "tradeoff": "a quick plan misses the full one by 2.8 % or less in nine cases of ten"
+  }
+ ],
+ "seam_search": [
+  {
+   "seam": "settings",
+   "best_move": "entry_config answers yes/no questions about the installation; one table of settings as data",
+   "made_in": "R13-HUB-SPLIT, R13-SETTINGS-TABLE",
+   "left": "none: const is large because it is the one owner"
+  },
+  {
+   "seam": "physics",
+   "best_move": "one step drive, one steady house, one input record and one result record of a step",
+   "made_in": "R13-SEAM-STEP-KERNEL, R13-STEP-INPUT",
+   "left": "none: the steady house's own slab line stays, folding it changes the last bit"
+  },
+  {
+   "seam": "money",
+   "best_move": "one Tibber client, one month length, one price for stored heat",
+   "made_in": "R13-SEAM-FEEDS, R13-HONEST-SAVING, R13-SEAM-OBJECTIVE",
+   "left": "none found"
+  },
+  {
+   "seam": "readings",
+   "best_move": "one slot table and one number door; RoomReading below the solver",
+   "made_in": "R13-SEAM-READINGS, R13-NUMBER-DOOR, R13-HUB-SPLIT",
+   "left": "none found"
+  },
+  {
+   "seam": "hot water",
+   "best_move": "the planner's four walk helpers become a public walk object (19 private reaches)",
+   "made_in": "R13-HOT-WATER-STEP, where the files are open",
+   "left": "none: made here if the golden plans stay equal, dropped otherwise"
+  },
+  {
+   "seam": "solver",
+   "best_move": "one objective row, one solve record, smoothing as a record",
+   "made_in": "R13-SEAM-SOLVE-RECORD, R13-SEAM-OBJECTIVE",
+   "left": "optimize returning the raw result: the worker would ship more; not before it is measured. Round 14"
+  },
+  {
+   "seam": "solve run",
+   "best_move": "one builder of limits for plan and what-if",
+   "made_in": "R13-SOLVE-INPUTS",
+   "left": "none found"
+  },
+  {
+   "seam": "plan form",
+   "best_move": "none of its own: small and pure",
+   "made_in": "",
+   "left": "none of its own: it gains from the solver's move, if that is made"
+  },
+  {
+   "seam": "house learning",
+   "best_move": "one declaration per learner, one judge of a room reading, one fit",
+   "made_in": "R13-SEAM-LEARN-EVIDENCE, R13-SENSOR-PLACEMENT, R13-SYSID-ONE-FIT",
+   "left": "none found"
+  },
+  {
+   "seam": "pump behaviour",
+   "best_move": "one running threshold; time taken from drift, not through accuracy",
+   "made_in": "R13-LEARNER-LAWS",
+   "left": "none found"
+  },
+  {
+   "seam": "pump duty",
+   "best_move": "one door, one pass, the power loop in its own module",
+   "made_in": "R13-SEAM-WRITE-DOOR, R13-SEAM-STEP-PASS, R13-SEAM-POWER-LOOP",
+   "left": "none: splitting pump_arbiter further deletes nothing, refused"
+  },
+  {
+   "seam": "other writes",
+   "best_move": "one hold ledger in place of eight tables",
+   "made_in": "R13-SEAM-HOLD-LEDGER, read by room control and R13-NZONE-BARE-VALVES",
+   "left": "none found"
+  },
+  {
+   "seam": "overrides",
+   "best_move": "one timed wish; a pin that answers for itself",
+   "made_in": "R13-TIMED-WISH, R13-SEAM-PINS, R13-PAUSE",
+   "left": "the manual plan's own expiry moves to the wish in round 14: it survives a restart today"
+  },
+  {
+   "seam": "install services",
+   "best_move": "a store that asks for its document; notices that end",
+   "made_in": "R13-SEAM-LIFECYCLE, R13-SEAM-NOTICES",
+   "left": "none: learners registering their own store domain would lose the safety check the closed list is, refused"
+  },
+  {
+   "seam": "evidence",
+   "best_move": "one loader of a home's download",
+   "made_in": "R13-REPLAY-HOME",
+   "left": "none found"
+  },
+  {
+   "seam": "setup",
+   "best_move": "one answer to the next sensor; the old assistant deleted",
+   "made_in": "R13-INPUT-RANKING, R13-ASSISTANT-REMOVAL",
+   "left": "none found"
+  },
+  {
+   "seam": "surface",
+   "best_move": "one gate per entity; card helpers before the card",
+   "made_in": "R13-SEAM-ENTITIES, R13-CARD-HELPERS",
+   "left": "the card's source in parts, texts first (38 % of its bytes): moves every line under fifteen open groups. First move of round 14"
+  },
+  {
+   "seam": "hub",
+   "best_move": "feeds, process worker and last saves leave the coordinator",
+   "made_in": "R13-SEAM-FEEDS, R13-SEAM-LIFECYCLE, R13-HUB-SPLIT",
+   "left": "one writer for the context, and one registry for 43 per-install dictionaries: round 14, when a missed clear is measured"
+  }
+ ],
+ "facts": {
+  "next-sensor": {
+   "owner": "input_rank.py (new), one function",
+   "disagrees_today": "yes: three rankings and a typed word",
+   "how": "first setup, last page, overview, card and entity read it; test over the setup matrix"
+  },
+  "day-comfort-max": {
+   "owner": "const.py through the settings table",
+   "disagrees_today": "no longer: 26 everywhere since #5063",
+   "check": "tests/features_surface.py, the card comparison"
+  },
+  "wood-price-min": {
+   "owner": "wood_fuel: a price must be above 0",
+   "disagrees_today": "yes, 1 against 0, and the upper end by currency",
+   "how": "the form's bounds are tested against the service schema"
+  },
+  "quiet-step": {
+   "owner": "const.py through the settings table",
+   "disagrees_today": "on purpose: the card shows a stored 0.62",
+   "check": "tests/features_surface.py, its declared finer steps"
+  },
+  "zone-names-and-traces": {
+   "owner": "published_plan, from topology's groups",
+   "disagrees_today": "a reader without a writer",
+   "how": "R13-NZONE-PUBLISH writes them; the exemption in the card comparison then fails and goes"
+  },
+  "nine-solver-defaults": {
+   "owner": "const.py",
+   "disagrees_today": "no",
+   "how": "OptimizationConfig's defaults import them"
+  },
+  "card-fallback-hours-and-comfort": {
+   "owner": "const.py",
+   "disagrees_today": "no",
+   "check": "tests/features_surface.py, the card comparison"
+  },
+  "hot-water-min-35": {
+   "owner": "the settings table",
+   "disagrees_today": "no",
+   "check": "tests/features_surface.py, the card comparison"
+  },
+  "step-counts-as-running": {
+   "owner": "const.py (0.05 kW), read by thermal_model, accuracy and freq_control",
+   "disagrees_today": "no",
+   "how": "the card reads the published heat_pump_on instead of a level of its own"
+  },
+  "boost-hours": {
+   "owner": "wishes.py with const.py's 8 h",
+   "disagrees_today": "no",
+   "how": "the card reads the published limit; the service form is compared by test"
+  },
+  "manual-plan-window": {
+   "owner": "const.py, published as manual_plan_window_hours",
+   "disagrees_today": "no",
+   "check": "tests/features_surface.py and tests/entities.py"
+  },
+  "modes-and-channels": {
+   "owner": "const.py for modes, manual_plan.py for channels",
+   "disagrees_today": "no",
+   "check": "new rows in tests/features_surface.py against services.yaml"
+  },
+  "room-limit-32": {
+   "owner": "rooms.py",
+   "disagrees_today": "no",
+   "how": "a placeholder in the three texts"
+  },
+  "solar-gain-range": {
+   "owner": "const.py",
+   "disagrees_today": "no",
+   "how": "a placeholder in the two texts"
+  },
+  "open-window-relief": {
+   "owner": "const.py",
+   "disagrees_today": "no",
+   "check": "tests/doc_claims.py, with the two missing strings added"
+  },
+  "retry-five-minutes": {
+   "owner": "pump_arbiter.py",
+   "disagrees_today": "no",
+   "check": "tests/doc_claims.py and tests/entities.py"
+  },
+  "whatif-limits-vs-solve-record": {
+   "owner": "solve_record.py, one builder",
+   "disagrees_today": "yes: pins, fuse, capacity, free heat and room sources are missing in the what-if",
+   "how": "both call it; an ask that changes nothing answers 0"
+  },
+  "raised-floor-reason": {
+   "owner": "comfort_floor.raised_by",
+   "disagrees_today": "no longer since #5077; the cap rule still stands twice",
+   "how": "R13-CAPS-AND-FLOORS deletes the second cap rule"
+  }
+ },
+ "late_lanes": [
+  {
+   "lane": "D3",
+   "what": "test-suite gaps, four scopes",
+   "files": [
+    "tests/",
+    "tests/harness.py",
+    "tests/mutation_survivors.json",
+    "tools/ci/"
+   ],
+   "may_start": "every product group, and R13-CHECKS-SAY-RED, R13-STRESS-GUARD, R13-REPLAY-HOME: a missing test adds a test to them, it does not reshape them",
+   "waits": [
+    "R12-LEDGERED-SURVIVORS",
+    "R12-TEXT-comments-tests"
+   ],
+   "why": "both work through the same list of unproven tests that D3 reads"
+  },
+  {
+   "lane": "class-sweep",
+   "what": "further places of each judged class",
+   "files": [
+    "custom_components/heatpump_optimizer/",
+    "tests/class_ratchet.json"
+   ],
+   "may_start": "every group: each closes its class by its mechanism and a check, so a further place is a line in its list",
+   "waits": [
+    "R12-CLASS-CLOSE-PRODUCT",
+    "R12-CLASS-CLOSE-GOV"
+   ],
+   "why": "they count what is left of a class"
+  },
+  {
+   "lane": "severity-definition",
+   "what": "rounds 11 to 13 rated again, blind: in, as update 1",
+   "files": [
+    "dev/governance/roles/COMMON.md"
+   ],
+   "may_start": "every group",
+   "waits": [],
+   "why": "done on 1 January; what is high comes first (UPDATE-1.md)"
+  },
+  {
+   "lane": "issue-numbers",
+   "what": "the numbers are in: wording findings carry their checklist's",
+   "files": [
+    "dev/audit/rounds/round13/PLAN/"
+   ],
+   "may_start": "every group",
+   "waits": [],
+   "why": "done on 1 January; numbers join by finding id"
+  }
+ ],
+ "risks": [
+  {
+   "risk": "The token allowance, not the edges, sets the pace: little before 6 January, and a fixer with its reviews costs several times a survey seat.",
+   "check": "tokens per merged group after the first ten merges, against the assumption in PLAN.md section 6"
+  },
+  {
+   "risk": "R13-SEAM-SPEED does not bring the small tank behind a valve under 60 s on a Pi 4. The quick solve and the objective stand on it, and on the quick solve the room law, the thermostat and the what-if page.",
+   "check": "stress rows per kind of house at the group's first head; if over, the objective's second descent is dropped for that kind"
+  },
+  {
+   "risk": "R13-SEAM-OBJECTIVE moves every plan: a true gain in one kind of house is a loss in another.",
+   "check": "backtest and the regret grid per kind, before and after; the end credit's price level is the last commit and can be left out"
+  },
+  {
+   "risk": "The write door sends again where a person or another automation switched on purpose.",
+   "check": "resends per day per entity in a replay of each bundle; bound and message"
+  },
+  {
+   "risk": "Store migrations in three groups (hold ledger, wishes, learners) meet in one release.",
+   "check": "an upgrade test from v12.0.1's stores to each cut, run at every cut"
+  },
+  {
+   "risk": "The card file is edited by 15 groups.",
+   "check": "HOT-FILES.md; a card group open longer than two days without a merge gives the file up"
+  },
+  {
+   "risk": "The power loop's fifth design fails as four did.",
+   "check": "two reviews at most, then the default without a write"
+  },
+  {
+   "risk": "The score reads better than the code: 68 % of the gain is three copies, and params_over_10 can be lowered by a bag of parameters.",
+   "check": "the fitness functions per move; bit-equal plant matrix; no record with a field of any type"
+  },
+  {
+   "risk": "R13-MEASURES-HONEST raises rows of the structure budget.",
+   "check": "first values are no raise; an existing row that rises goes to the owner before the push"
+  },
+  {
+   "risk": "Features make the scored counters worse while they land: entity rows, options and card functions are what literal_clone_copies and card_clone_copies count.",
+   "check": "duplication_copies and params_over_10 may not rise in any pull request once their move has landed, explained or not; score.py --diff from the baseline at every release cut; the settings table and the card helpers land before the features that would copy"
+  },
+  {
+   "risk": "About 60 product faults of medium or above are estimated unseen.",
+   "check": "this plan prefers mechanisms that close a class: 12 of 58 classes lose their last way in (PLAN.md, section 7)"
+  },
+  {
+   "risk": "A valve that does not open by itself is shut when Home Assistant crashes: the room goes cold, or the pump's flow falls too low. The owner has accepted it with a warning.",
+   "check": "the measured share of valves found shut by a crash at any hour, in the design note; the warning accepted for each valve; v12.3 does not wait for the group, v13.0 does"
+  },
+  {
+   "risk": "A house that pays in euro and has turned its comfort weight down against today's scale gets colder rooms after R13-COMFORT-MONEY",
+   "check": "the design note's rule for a stored weight; breach of the comfort floor per currency, before and after"
+  }
+ ],
+ "release_cuts": [
+  {
+   "version": "v12.1.0",
+   "carries": "house card for one zone and two floors, timed wishes with one end, phone messages, help page without the old assistant, saving in parts, calendar, blueprints",
+   "needs": [
+    "R13-CARD-HOUSE",
+    "R13-TIMED-WISH",
+    "R13-MESSAGE-PATH",
+    "R13-HELP-PAGE",
+    "R13-HONEST-SAVING",
+    "R13-SEAM-WRITE-DOOR",
+    "R13-SEAM-NOTICES",
+    "R13-CALENDAR-AND-SMALL",
+    "R13-BLUEPRINTS",
+    "R13-COMFORT-MONEY"
+   ]
+  },
+  {
+   "version": "v12.2.0",
+   "carries": "the new planning order, hot water, thermostat, pause, sensor ranking and placement, power limit, mold guard, safe stop, zones on the card, what-if page with six sliders",
+   "needs": [
+    "R13-SEAM-OBJECTIVE",
+    "R13-HOT-WATER-STEP",
+    "R13-THERMOSTAT",
+    "R13-INPUT-RANKING",
+    "R13-SENSOR-PLACEMENT",
+    "R13-CAPS-AND-FLOORS",
+    "R13-SAFE-STOP",
+    "R13-CARD-HOUSE-ZONES",
+    "R13-PAUSE",
+    "R13-WHAT-IF-PAGE",
+    "R13-MESSAGE-FORM"
+   ]
+  },
+  {
+   "version": "v12.3.0",
+   "carries": "one zone per room, the what-if page's slider for warmth by day, hot water by a time, look back, family view, first hour",
+   "needs": [
+    "R13-NZONE-FORM",
+    "R13-NZONE-VALVE-HOUSES",
+    "R13-WHAT-IF-DAY-WARMTH",
+    "R13-HOT-WATER-WISH",
+    "R13-LOOK-BACK",
+    "R13-FAMILY-VIEW",
+    "R13-FIRST-HOUR"
+   ]
+  },
+  {
+   "version": "v13.0.0",
+   "carries": "the closed round: texts, classes, records",
+   "needs": [
+    "R13-CLOSEOUT-CLEANUP"
+   ]
+  }
+ ],
+ "terms": {
+  "regret": {
+   "direction": "hold",
+   "basis": "0.0201 with 2se 0.0226 over 40 cells: inside its own noise, so the solver groups cannot move it readably on this grid"
+  },
+  "operation": {
+   "direction": "up",
+   "basis": "4 of 1022 cells today; R13-AUDIT-UNIVERSE merges round 13's D16 ledgers (322 rows, quality not read) and takes unreachable cells out of the universe"
+  },
+  "generality": {
+   "direction": "up",
+   "basis": "3 of 28671 cells today; the same group merges the D12 ledgers (549 rows, quality not read)"
+  },
+  "unowned": {
+   "direction": "undecided",
+   "builder": "card:E13-ESCAPE-FIELDS (R12-OWNER-BUG-CAUSE)"
+  },
+  "escapes": {
+   "direction": "undecided",
+   "builder": "card:E13-ESCAPE-FIELDS (R12-OWNER-BUG-CAUSE)"
+  },
+  "injected": {
+   "direction": "undecided",
+   "builder": "card:E13-CAUSE-PER-BUG (R12-OWNER-BUG-CAUSE)"
+  },
+  "product_green": {
+   "direction": "up",
+   "basis": "0.62 in round 12; one way into main (#5040 and the gate groups) and checks that go red when they did nothing"
+  },
+  "coverage": {
+   "direction": "undecided",
+   "builder": "card:E13-FINDER-RECORDS (R13-FINDER-RECORDS)"
+  },
+  "unexamined": {
+   "direction": "undecided",
+   "builder": "card:E13-FINDER-RECORDS (R13-FINDER-RECORDS)"
+  },
+  "first_pass": {
+   "direction": "hold",
+   "basis": "0.878 and 0.8705, read by a tool R13-RECORDS-ONE-READER corrects to 0.698; the plan predicts no change beyond the reading"
+  },
+  "lead_time": {
+   "direction": "hold",
+   "basis": "57.5 h median: fewer but larger groups, with designs already approved for eight of them"
+  },
+  "closure_slip": {
+   "direction": "undecided",
+   "builder": "card:E13-FINDER-RECORDS (R13-FINDER-RECORDS)"
+  },
+  "tokens_per_change": {
+   "direction": "undecided",
+   "builder": "card:E13-TOKEN-LEDGER (R13-CLOSEOUT-CLEANUP)"
+  }
+ },
+ "closing": {
+  "p50": "2027-01-25",
+  "p80": "2027-01-28",
+  "start": "2027-01-03T06:00:00Z",
+  "method": "closing_mc.py, 1200 seeded runs over the plan's own edges: 20 slots, three groups at once in coordinator.py, the weekly allowance priced at round 12's measured pace, design notes charged, 15 to 60 late groups, what an earlier release needs goes first",
+  "allowance_no_limit": {
+   "p50": "2027-01-20",
+   "p80": "2027-01-22"
+  },
+  "allowance_half_again": {
+   "p50": "2027-01-22",
+   "p80": "2027-01-25"
+  },
+  "allowance_a_third_less": {
+   "p50": "2027-01-31",
+   "p80": "2027-02-05"
+  },
+  "two_at_once_in_coordinator": {
+   "p50": "2027-01-27",
+   "p80": "2027-01-31"
+  },
+  "late_groups_55_to_80": {
+   "p50": "2027-01-26",
+   "p80": "2027-01-29"
+  },
+  "replan": "2027-01-23T09:40Z with two at once in coordinator.py, without an allowance limit and without late groups of its own",
+  "cuts_p50": {
+   "v12.1.0": "2027-01-10",
+   "v12.2.0": "2027-01-15",
+   "v12.3.0": "2027-01-18",
+   "v13.0.0": "2027-01-24"
+  },
+  "bare_valves": "about a day at even odds together with the slider's own group, against revision 2",
+  "moves_it_most": "what one week's token allowance buys",
+  "early_repairs_before_the_plan": "the two dates assume the five repairs of v12.0.2 are made before the plan starts; inside the plan: 2027-01-25T20Z and 2027-01-29T04Z"
+ },
+ "wrong_way": [
+  [
+   "settings ask physics for parsing (entry_config reads mixing_valve, zone_groups)",
+   "R13-HUB-SPLIT"
+  ],
+  [
+   "physics asks readings, money and hot water (thermal_model reads room_source, wood_fuel, dhw_schedule); two of three are yes/no questions to settings",
+   "R13-HUB-SPLIT, R13-STEP-INPUT"
+  ],
+  [
+   "readings load solver arithmetic (inputs reads rooms, rooms reads zone_solver)",
+   "R13-HUB-SPLIT"
+  ],
+  [
+   "step results left on the model object (`model._step_*`), written by two modules, read by two",
+   "R13-STEP-INPUT"
+  ],
+  [
+   "the live rule for the mold floor kept in the what-if module",
+   "R13-SOLVE-INPUTS, R13-CAPS-AND-FLOORS"
+  ],
+  [
+   "a check writes to the notice registry (setpoint_check)",
+   "R13-SEAM-NOTICES"
+  ],
+  [
+   "solver compares a private pin of the manual plan",
+   "R13-SEAM-PINS"
+  ],
+  [
+   "detector fields written by the coordinator from several places",
+   "R13-SEAM-FEEDS"
+  ],
+  [
+   "diagnostics reads a private learner",
+   "R13-SEAM-LEARN-EVIDENCE"
+  ],
+  [
+   "overrides read a fact about the installation from the entity base (boost reads has_hot_water)",
+   "R13-SEAM-STEP-PASS"
+  ],
+  [
+   "pump duty asks setup for a name prefix (modbus_prefill)",
+   "left: low value, taken when the file is open"
+  ],
+  [
+   "solver builds the published form of the plan",
+   "left for round 14: the worker would ship more, measure first"
+  ],
+  [
+   "43 per-install dictionaries beside the hub, in 33 modules",
+   "left for round 14: one registry, when a missed clear is measured"
+  ]
+ ]
+}

@@ -1,0 +1,329 @@
+{
+ "late_lanes": [
+  "D3",
+  "class-sweep",
+  "severity-definition",
+  "issue-numbers"
+ ],
+ "items": [
+  {
+   "id": "idea:thermostat",
+   "what": "Turning the thermostat changes the plan for a chosen time; the wish ends by itself and its end survives a restart"
+  },
+  {
+   "id": "idea:safe-if-stopped",
+   "what": "Heat returns if Home Assistant stops: warning and recipes first, then the timer (both steps)"
+  },
+  {
+   "id": "idea:honest-saving",
+   "what": "Show where the saving comes from, in parts"
+  },
+  {
+   "id": "idea:phone-messages",
+   "what": "Messages to the phone, trouble only first"
+  },
+  {
+   "id": "idea:cold-alarm",
+   "what": "Warn when the house really gets cold; after phone-messages"
+  },
+  {
+   "id": "idea:all-well",
+   "what": "One line: is all well; the score moves to the health page"
+  },
+  {
+   "id": "idea:pause",
+   "what": "Pause until a chosen time, with the house sheet"
+  },
+  {
+   "id": "idea:still-learning",
+   "what": "Say when figures are still guesses"
+  },
+  {
+   "id": "idea:price-sources",
+   "what": "Home Assistant's own Nord Pool integration as a price source"
+  },
+  {
+   "id": "idea:clear-first-setup",
+   "what": "First setup says what is mandatory and which additional input helps most, from one ranking function"
+  },
+  {
+   "id": "idea:first-hour",
+   "what": "A first page when setup ends; after the new card"
+  },
+  {
+   "id": "idea:hot-water-by",
+   "what": "Hot water ready by a chosen time; after the hot water planner's rebuild"
+  },
+  {
+   "id": "idea:feel-buttons",
+   "what": "Buttons too cold and too warm; after thermostat"
+  },
+  {
+   "id": "idea:comfort-choice",
+   "what": "Choose comfort by its result; after thermostat and honest-saving"
+  },
+  {
+   "id": "idea:backup-heater",
+   "what": "Show what the electric heater costs; after phone-messages"
+  },
+  {
+   "id": "idea:look-back",
+   "what": "Look back at any day; after the recording"
+  },
+  {
+   "id": "idea:fewer-notices",
+   "what": "Fewer notices, by urgency; with all-well"
+  },
+  {
+   "id": "idea:family-view",
+   "what": "A simple view for the family; after the new card"
+  },
+  {
+   "id": "idea:power-limit",
+   "what": "A power limit other automations can set"
+  },
+  {
+   "id": "idea:plan-calendar",
+   "what": "The plan as a calendar"
+  },
+  {
+   "id": "idea:pump-recipes",
+   "what": "Recipes per make of pump: a form and the example of issue 4243"
+  },
+  {
+   "id": "idea:hot-water-device",
+   "what": "Hot water as an ordinary device (water_heater entity)"
+  },
+  {
+   "id": "owner:card-house",
+   "what": "The card, version A of the house, as approved on 31 December"
+  },
+  {
+   "id": "owner:loose-pipe",
+   "what": "The process view's pipe that leads nowhere"
+  },
+  {
+   "id": "owner:setup-box-space",
+   "what": "Empty space below the setup boxes on a phone"
+  },
+  {
+   "id": "owner:time-inputs-aligned",
+   "what": "The time input fields of the card are not aligned"
+  },
+  {
+   "id": "owner:nzone-full",
+   "what": "The full n-zone model: one zone per room, learner per zone, any emitter kind per zone"
+  },
+  {
+   "id": "owner:help-page",
+   "what": "Help page without AI; the AI only if its test passes"
+  },
+  {
+   "id": "owner:assistant-removal",
+   "what": "The old setup assistant goes as designed"
+  },
+  {
+   "id": "owner:what-if-page",
+   "what": "The Try settings page, seven sliders, quick solve; after the card and the thermostat"
+  },
+  {
+   "id": "owner:sensor-placement",
+   "what": "Placement warning at unnatural swings; the same judgement decides what the learners leave out"
+  },
+  {
+   "id": "owner:ci-time",
+   "what": "Median CI time down 30 to 50 %, safely"
+  },
+  {
+   "id": "owner:docs-change-first",
+   "what": "The reviewer lists what a change alters for a reader and corrects the sentences it makes false"
+  },
+  {
+   "id": "owner:severity-definition",
+   "what": "The approved severity text in one place before round 14's finders"
+  },
+  {
+   "id": "owner:audit-plan-permanent",
+   "what": "audit-plan.js's updated copy lands, audit-verify.js's roster path with it"
+  },
+  {
+   "id": "owner:release-pace",
+   "what": "Three minor releases in the round, hotfixes at once, a beta channel with up to 10 releases weighed"
+  },
+  {
+   "id": "owner:one-record",
+   "what": "Stale state: one record and one writer for claims, messages, results and verdicts; one queue"
+  },
+  {
+   "id": "owner:convergence",
+   "what": "The definition of converged with a number and its command on each point"
+  },
+  {
+   "id": "plan:pump-down-to-plan",
+   "what": "A pump drawing more than its plan is brought down to it (the designed half of issue 5064)"
+  },
+  {
+   "id": "plan:mold-guard",
+   "what": "Mold guard: humidity paired with its own sensor's temperature, a slow mean, the setting explained"
+  },
+  {
+   "id": "plan:no-samples-gives-way",
+   "what": "One owner for: a learned value with no samples gives way (COP, solar, buffer, emitters)"
+  },
+  {
+   "id": "plan:emitter-first-figure",
+   "what": "The emitter's first figure from the house's own loss and design temperature, every emitter kind"
+  },
+  {
+   "id": "plan:supply-floor",
+   "what": "A floor for the supply temperature that emitters can use (stores at 21 to 29 C heat no room)"
+  },
+  {
+   "id": "plan:plan-word-as-measurement",
+   "what": "Class: the plan's word taken as a measurement; one owner, heat_energy"
+  },
+  {
+   "id": "plan:valve-sure-by-circuit",
+   "what": "valve_store.direct_limits takes `sure` by circuit"
+  },
+  {
+   "id": "plan:combi-need-above-outlet",
+   "what": "A hot water need above the pump's outlet limit in layered stores"
+  },
+  {
+   "id": "plan:combi-two-zones-cold",
+   "what": "Two zones on cold days, layered and tank in tank: more shortfall, cause not found"
+  },
+  {
+   "id": "plan:store-over-need",
+   "what": "The combi bound on the power-feedback loop, commit 49f6d69ba0 (not in the tree)"
+  },
+  {
+   "id": "plan:forecast-row-guard",
+   "what": "One-line guard for a forecast row that is no mapping"
+  },
+  {
+   "id": "plan:fuse-advisor-pickle",
+   "what": "Fuse advisor skipped: a JSON fragment cannot be pickled; likely never runs there"
+  },
+  {
+   "id": "plan:dhw-no-rise-too-early",
+   "what": "A charge two minutes old judged `no-rise`; the judgement comes before the heat can arrive"
+  },
+  {
+   "id": "plan:plan-sensor-size",
+   "what": "sensor.*_space_heating_plan: slow state update, size of its attributes"
+  },
+  {
+   "id": "prework:learner-rows",
+   "what": "prework-learner-and-scope.md rows 2, 3, 4 and the low rows 5 to 9"
+  },
+  {
+   "id": "prework:stale-rows",
+   "what": "prework-stale-and-restore.md rows 3, 4, 5 and the low rows 6 to 11"
+  },
+  {
+   "id": "prework:two-rules",
+   "what": "two-rules-and-bad-input P1 to P7 and L1 to L7"
+  },
+  {
+   "id": "intake:kept-issues",
+   "what": "41 kept class and product issues (issues-kept.md)"
+  },
+  {
+   "id": "intake:text-issues",
+   "what": "31 text issues (issues-text.md)"
+  },
+  {
+   "id": "intake:carries-r10-r11",
+   "what": "29 left-over carries of rounds 10 and 11"
+  },
+  {
+   "id": "intake:late-review-carries",
+   "what": "late-review-carries.md"
+  },
+  {
+   "id": "intake:tests-readme-branch",
+   "what": "77 unlanded lines on handoff/r12-text-tests-readme"
+  },
+  {
+   "id": "intake:mac-selftests",
+   "what": "Mac self-tests (tooling, proposal at round end)"
+  },
+  {
+   "id": "intake:script-trial",
+   "what": "The fixed-script trial: its reviewer blocks on a missing tree test before the script is used"
+  },
+  {
+   "id": "owner:bare-valves",
+   "what": "Room control for valves without a thermostat, also those that do not open by themselves, with a clear warning the person accepts (ruled 1 January)"
+  },
+  {
+   "id": "owner:day-warmth-slider",
+   "what": "The warmth-by-day slider, added to the what-if page after the new objective (ruled 1 January)"
+  }
+ ],
+ "one_source": [
+  {
+   "id": "next-sensor",
+   "disagrees": true
+  },
+  {
+   "id": "day-comfort-max",
+   "disagrees": true
+  },
+  {
+   "id": "wood-price-min",
+   "disagrees": true
+  },
+  {
+   "id": "quiet-step",
+   "disagrees": true
+  },
+  {
+   "id": "zone-names-and-traces",
+   "disagrees": true
+  },
+  {
+   "id": "nine-solver-defaults"
+  },
+  {
+   "id": "card-fallback-hours-and-comfort"
+  },
+  {
+   "id": "hot-water-min-35"
+  },
+  {
+   "id": "step-counts-as-running"
+  },
+  {
+   "id": "boost-hours"
+  },
+  {
+   "id": "manual-plan-window"
+  },
+  {
+   "id": "modes-and-channels"
+  },
+  {
+   "id": "room-limit-32"
+  },
+  {
+   "id": "solar-gain-range"
+  },
+  {
+   "id": "open-window-relief"
+  },
+  {
+   "id": "retry-five-minutes"
+  },
+  {
+   "id": "whatif-limits-vs-solve-record",
+   "disagrees": true
+  },
+  {
+   "id": "raised-floor-reason",
+   "disagrees": true
+  }
+ ]
+}

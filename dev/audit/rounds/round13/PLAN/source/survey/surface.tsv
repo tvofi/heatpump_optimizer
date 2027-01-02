@@ -1,0 +1,72 @@
+id	verdict	mech	into	reason
+D10-s2-72	keep	issue-lifecycle		coordinator.py 2831-2832 and __init__.py 450 delete notices at every unload, so each options save clears them
+D10-s2-01	keep	issue-lifecycle		issues.release drops the holder of a persistent notice and async_remove_entry clears only the set-up check's repairs
+D1-s3-73	keep	assistant-removal		assistant.py 513 lets 1e999 through; the file goes with the old assistant
+D4-s2-07	keep	assistant-removal		English literals at assistant_flow.py 356, 358, 367, 574; the page goes with the old assistant
+D4-s2-73	keep	assistant-removal		brief_failure, assistant_flow.py 229-233, answers '-'; the step goes with the old assistant
+D10-s2-73	keep	refusal-by-key		the English sentence stands at the raise site and in strings.json exceptions: one constructor by key
+D10-s1-77	keep	ha-rule-record		a rename needs a registry migration for no gain to a user; quality_scale.yaml line 80 says plain done: record the deviation
+D7-s3-02	keep	setting-row-owner		comfort_learning.py 44-45 writes 1.0 and 40.0 beside the options row's 0.1 and 20 (config_flow.py 1864)
+D1-s3-72	keep	tibber-account		config_flow.py 443-444 tests a key in any decoded JSON; one reader of Tibber's answer cures it
+D17-s2-73	keep	settings-save-judge		async_step_dhw judges the windows and the minimum before it asks whether hot water is on
+D4-s2-02	keep	settings-save-judge		the silent pair is judged on the pre-fill page only (_silent_schedule_errors, config_flow.py 2435), the other five pairs nowhere
+D10-s1-71	keep	ha-rule-record		the interval is the plan's own cadence, a wanted setting; quality_scale.yaml line 40 says plain done: record the deviation
+D9-s1-01	keep	prefill-one-resolver		prefill_offer.offered resolves every device in full on the event loop; the wizard asks only whether one qualifies
+D10-s1-72	keep	ha-rule-record		the name is the entry title where there are several heat pumps; quality_scale.yaml line 45 says plain done: record it
+D10-s1-74	keep	tibber-account		the same query throws the account away, and _entry_from_context falls back to entries[0]
+D7-s4-02	keep	setting-row-owner		patch pB gives 26 repeated specs one owner; take the settings rows in this change, the rest may ride
+D4-s2-05	keep	settings-save-judge		row at config_flow.py 1644 offers 0.0 to 2.0 and nothing judges the value
+D4-s2-76	keep	names-from-keys		the section keys credentials and indoor carry old names over price and set-point fields
+D17-s3-04	keep	away-in-fixed-modes		_resolve_away runs only as the prepare step of a solve, coordinator.py 4119; _fixed_mode_action, 3184, never asks it
+D12-s3-75	keep	prefill-one-resolver		_table_sources, device_prefill.py 273, guesses the platform again after resolve() knew it
+D7-s3-80	keep	finite-leaf		store._poisoned, line 117, does not unwrap numpy; entity._finite_foreign does; the other four differences are intended
+D12-s2-02	keep	settings-save-judge		live_price_errors, inputs.py 991, returns no error when the slot is empty
+D17-s2-71	keep	prefill-one-resolver		name_match._FAMILIES, line 127, groups W with kW and K with degC, and the scale is fixed at 1.0
+D17-s3-74	keep	absent-signal		notifier._manual, line 181, answers {} for an absent key where the contract says None
+D12-s3-73	keep	quick-setup-off-answer		derive, quick_setup.py 340-341, writes both probes whatever the wood tank answer was
+D14-s3-75	keep	gap-window-terms		duty is multiplied in twice, sensor.py 2933-2934 with topology.outdoor_cop_miss_sek
+D8-s1-04	keep	entity-fact-reader		sensor.py 1785 reads outdoor_temperature itself beside entity.effective_outdoor
+D8-s1-73	keep	gap-window-terms		sensor.py 2974 reads an entered 0.0 as unset and types 45.0 again
+D8-s1-74	keep	plan-in-force		sensor.py 1319 counts an empty slot list as '0 heating periods' where its siblings say there is no plan
+D9-s2-71	keep	series-not-recorded		savings_months is left out of the frozenset at sensor.py 522
+D8-s3-76	keep	entity-gate		four entities are unavailable with no waiting_for; availability, default and reason are declared apart
+D8-s3-72	keep	entity-fact-reader		the sensor reads ecl110_effective_displace raw and the climate entity through entity.published_displace
+D8-s1-01	keep	plan-in-force		plan_stale is published and no class in sensor.py reads it
+D8-s3-01	keep	entity-gate		the registry default is read once at registration; nothing enables the entry when the input comes; the card's ADVISOR_OPT_IN, 14996, lacks the valve. Independent of the card rebuild
+D14-s3-72	keep	gap-window-terms		the same function takes one sample for a month
+D17-s3-72	keep	services-judge-first		services.py 792 judges the config before the call, 764 the config after it
+D17-s3-76	keep	services-judge-first		handle_simulate_plan judges and acts in one loop
+D10-s1-75	keep	ha-rule-record		services.py 1594 is renamed and marked @callback; real code, two callers and two tests
+D17-s3-07	keep	target-means-one-thing		the field says the plan holds it; the options text of the same setting says it does not. Settled by idea:thermostat, text first
+D17-s3-73	keep	services-form-from-schema		services.yaml 227-235 and 435-441 type ranges the schemas own
+D4-s2-75	keep	services-form-from-schema		one of nine select fields names a translation key (services.yaml 625)
+D15-s2-80	keep	settings-save-judge		setup_check.same_sensor, line 127, has no pair buffer and loop_return, and no save refuses it
+D4-s2-08	keep	names-from-keys		the error text types a page name that no longer exists, in six files
+D14-s1-71	keep	catalogue-lint		typography of the catalogues, no rule compares one text with its siblings
+D4-s2-09	keep	catalogue-lint		du and Sie in de.json; the rule belongs to the same lint
+D14-s1-01	keep	catalogue-lint		same place as D14-s1-71 for the degree sign, otherwise other texts
+D8-s2-01	keep	catalogue-lint		a word list per language (limit, never floor or roof of a building) in the same lint
+D4-s1-01	keep	card-setup-rows		carried by the rebuild: Setup markup is unchanged there. Goes with R13-SETUP-BOX-SPACE
+D4-s1-02	keep	card-locale		carried, and made worse if nothing is done: house.md C6 keeps the decimal point and leaves the clock; the house writes toFixed of its own
+D4-s1-04	keep	card-locale		carried: Savings markup is unchanged. Card 15972 lowercases translated words
+D4-s1-71	keep	card-shared-blocks		carried: the approved style sets columns from 700 px for the priced rows only. Card 10479 uses + for every following row
+D4-s1-72	keep	card-control-rule		carried as far as read: the approved style lines up the wood fields and gives them no height, the chip is untouched. Card 9325 is a typed list
+D4-s1-73	keep	card-shared-blocks		carried: the tables keep their markup; no frame that scrolls by itself
+D4-s1-74	keep	card-shared-blocks		cured by the rebuild: label above slider on a phone (house.md Fields, page/card.css line 119); ships alone as its step 2
+D4-s1-75	keep	card-colour-pairs		carried: the tank's two bound lines stay. Card 13367
+D4-s3-01	keep	card-locale		carried: the tooltip is kept. Card 13589 prints money with the axis formatter
+D4-s3-03	keep	card-svg-frame		cured by the rebuild: page/card.css line 52 fixes the swatch; ships alone
+D4-s3-04	keep	card-shared-blocks		cured by the rebuild: page/card.css line 132, one grid for all bars; ships alone; only where subgrid exists
+D4-s3-06	keep	card-locale		carried: nothing in the approved style holds amount and unit together. Card 15943 joins them with a plain space
+D4-s3-07	merge	card-svg-frame	D4-s3-73	same drawing, same fixed viewBox, the wide end of the same scale
+D4-s3-08	keep	card-control-rule		cured by the rebuild: page/card.css line 122 styles the field; ships alone; owner:time-inputs-aligned is the same surface
+D4-s3-09	keep	card-locale		carried: three spellings at card 15967, 23307 and headline.savings_pct
+D4-s3-71	keep	card-colour-pairs		carried: house.md says the theme that hides its darkness stays as it is
+D4-s3-72	keep	card-colour-pairs		carried and repeated: the mock-up's own chart code writes var(--secondary-text-color,#888) again (page/card.js 9, page/parts.js 38)
+D4-s3-73	keep	card-svg-frame		partly cured: the replay on a phone gets larger text (page/card.css line 138); 601 to 768 px, the wide end and the setup drawing are carried
+D4-s3-75	keep	card-shared-blocks		carried: Savings markup is unchanged. Card 16365 beside the shared rule at 10634
+D7-s4-05	keep	card-helpers		independent of the rebuild; do it before the rebuild writes more copies
+D7-s3-01	done			pull request 5063 (b5e500ff45a): card lines 16439 and 18163 now read 16 to 26; tests/features_surface.py compares the card's typed limits with Python's. The numbers are still typed, but guarded
+D7-s3-05	keep	plan-in-force		planAge, card 14150-14162, infers the interval the program knows
+D17-s1-05	keep	assistant-removal		the zone part of the assistant's answer takes day_c and night_c; only assistant.py feeds replies to it, so it goes with the page; the zone pages keep zone_answers
+D12-s1-73	keep	objective-axes		not this seam's product: an instrument's pattern in dev/audit/config/objective.json 218 and product_reads.py; needs the owner's gate

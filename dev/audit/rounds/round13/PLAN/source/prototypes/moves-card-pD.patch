@@ -1,0 +1,238 @@
+diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+index fa3f58ae..f0a5ed1f 100644
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -6195,6 +6195,15 @@ function L(key, vars) {
+ /** A value nobody published: null or undefined. */
+ const isUnset = (v) => v === null || v === undefined;
+ 
++/** A value whose members can be read: an object or an array, never null. */
++const isObject = (v) => !!v && typeof v === "object";
++
++/** A finite number above `floor`. */
++const finiteAbove = (n, floor) => Number.isFinite(n) && n > floor;
++
++/** Two finite instants in order: a span with a length. */
++const isForwardSpan = (start, end) => Number.isFinite(start) && finiteAbove(end, start);
++
+ /** A published value as a finite number, or null. `Number(null)` and
+  * `Number("")` are 0, and 0 is finite -- without the first test a value the
+  * backend published as None would read as a measured zero. */
+@@ -7927,7 +7936,7 @@ function forecastStepMs(fc) {
+   if (fc && fc.length >= 2) {
+     const a = Date.parse(fc[0].t);
+     const b = Date.parse(fc[1].t);
+-    if (Number.isFinite(a) && Number.isFinite(b) && b > a) return b - a;
++    if (isForwardSpan(a, b)) return b - a;
+   }
+   return PLAN_STEP_MS;
+ }
+@@ -8320,7 +8329,7 @@ const SlotModel = {
+   typicalPower(forecast, field, threshold = RUNNING_KW) {
+     const on = (forecast || [])
+       .map((p) => Number(p[field]))
+-      .filter((v) => Number.isFinite(v) && v > threshold);
++      .filter((v) => finiteAbove(v, threshold));
+     if (!on.length) return 0;
+     return on.reduce((a, b) => a + b, 0) / on.length;
+   },
+@@ -11339,7 +11348,7 @@ class PlanSource {
+ 
+   woodFuel() {
+     const raw = this.attrRaw("wood_fuel", null);
+-    return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : null;
++    return isObject(raw) && !Array.isArray(raw) ? raw : null;
+   }
+ 
+   showWoodLane() {
+@@ -13438,7 +13447,7 @@ function sharedSpanBands(
+   for (let i = 1; i < dhwPts.length; i++) {
+     step = Math.min(step, dhwPts[i].t - dhwPts[i - 1].t);
+   }
+-  if (!Number.isFinite(step) || step <= 0) return "";
++  if (!finiteAbove(step, 0)) return "";
+   const spans = [];
+   for (const p of dhwPts) {
+     const sv = spaceAt.get(p.t);
+@@ -13887,7 +13896,7 @@ class Legend {
+     const raw = storedText(this.storageKey(cfg)) || storedText(this.storageKeyLegacy(cfg));
+     try {
+       const saved = JSON.parse(raw);
+-      if (saved && typeof saved === "object") {
++      if (isObject(saved)) {
+         for (const s of SERIES_DEFS) {
+           if (typeof saved[s.key] === "boolean") hidden[s.key] = saved[s.key];
+         }
+@@ -14036,6 +14045,10 @@ function indoorState(host) {
+   return host.plan.stateOf(id) || null;
+ }
+ 
++/** What the tile row reads off the card: the render signature and the drawing
++ * take the same inputs, so a change the row shows always redraws it. */
++const headlineInputs = (host) => [host.plan, host._config, indoorState(host), Date.now()];
++
+ /** The plan's price for the step covering `now`, or null.
+  *
+  * The space plan's forecast first and the hot-water plan's after it, the
+@@ -14135,7 +14148,7 @@ function planAge(plan, now) {
+   if (!Number.isFinite(at)) return null;
+   const next = plan.statEntity("_next_optimization");
+   const est = next ? (Date.parse(next.state) - Date.parse(next.last_changed)) / 60000 : NaN;
+-  const interval = Number.isFinite(est) && est > 0 && est <= 24 * 60
++  const interval = finiteAbove(est, 0) && est <= 24 * 60
+     ? est : DEFAULT_SOLVE_INTERVAL_MIN;
+   return {
+     minutes: Math.max(0, (now - at) / 60000),
+@@ -14225,7 +14238,7 @@ function boostWindow(st) {
+   const a = attrsOf(st);
+   const start = Date.parse(a.started_at);
+   const end = Date.parse(a.finishes_at);
+-  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return null;
++  if (!isForwardSpan(start, end)) return null;
+   return { start, end };
+ }
+ 
+@@ -15593,7 +15606,7 @@ const sentences = (parts) => parts.filter(Boolean).join(" ");
+  * has passed its count and has none to give. `undefined` when the backend
+  * published no phase, so the row keeps its sample count. */
+ function learnerPhase(p) {
+-  if (!p || typeof p !== "object") return undefined;
++  if (!isObject(p)) return undefined;
+   const pct = readNumber(p.progress) === null ? null : Math.round(readNumber(p.progress) * 100);
+   if (p.phase === "off") return null;
+   if (p.phase === "frozen") {
+@@ -15778,7 +15791,7 @@ const DEBUG_DAYS = 7; // debugger.py's collection window
+  * a status at any other level, or keyed by another entry, is not ours. */
+ function debugStatusOf(res, entryId) {
+   const s = res && res.response && res.response.debug && res.response.debug[entryId];
+-  return s && typeof s === "object" ? s : null;
++  return isObject(s) ? s : null;
+ }
+ 
+ /** Whether the logged-in user may call the integration's admin actions
+@@ -15913,7 +15926,7 @@ function sourceNoteKey(row, source) {
+ function receiptHtml(st, rows, cur) {
+   const list = Array.isArray(st.attributes.receipts) ? st.attributes.receipts : [];
+   const r = list.length ? list[list.length - 1] : null;
+-  if (!r || !r.lines || typeof r.lines !== "object") return "";
++  if (!r || !isObject(r.lines)) return "";
+   const basis = Array.isArray(r.basis) ? r.basis.filter((n) => r.lines[n]) : [];
+   const money = (n) => (finiteNum(n) ? `${n.toFixed(2)} ${cur}` : "—");
+   const kwh = (e) => (finiteNum(e.kwh) ? `${e.kwh.toFixed(0)} kWh` : "");
+@@ -15928,7 +15941,7 @@ function receiptHtml(st, rows, cur) {
+     tr(L(`receipt.line_${n}`), (what[n] || (() => kwh(r.lines[n])))(), money(r.lines[n].sek)));
+   // Wear is booked only once the user prices a start; until then the
+   // receipt says so rather than showing a zero it never measured.
+-  if (!basis.includes("wear") && finiteNum(r.compressor_starts) && r.compressor_starts > 0) {
++  if (!basis.includes("wear") && finiteAbove(r.compressor_starts, 0)) {
+     lines.push(tr(L("receipt.line_wear"), starts, L("receipt.not_priced")));
+   }
+   const row = rows.find((x) => x && x.month === r.month);
+@@ -15946,7 +15959,7 @@ function receiptHtml(st, rows, cur) {
+       : fuelNotes;
+   const covers = basis.map((n) => L(`receipt.line_${n}`).toLowerCase()).join(", ");
+   const reasons = Object.entries(r.reasons || {})
+-    .filter(([, e]) => e && finiteNum(e.sek) && e.sek > 0)
++    .filter(([, e]) => e && finiteAbove(e.sek, 0))
+     .sort((a, b) => b[1].sek - a[1].sek);
+   const top = reasons.length ? reasons[0][1].sek : 0;
+   const bars = reasons.map(([code, e]) => {
+@@ -16662,7 +16675,7 @@ class ExpandedDialog {
+     if (!dlg || typeof dlg.getBoundingClientRect !== "function") return;
+     const rect = dlg.getBoundingClientRect();
+     const width = (rect && Number(rect.width)) || 0;
+-    if (!Number.isFinite(width) || width <= 0) return;
++    if (!finiteAbove(width, 0)) return;
+ 
+     // Clamped at both ends: a phone-width dialog has to stay legible, and a
+     // very wide monitor must not turn the legend into a headline.
+@@ -16770,10 +16783,16 @@ class ManualPlan {
+    * start of the horizon.
+    */
+   editFloor() {
+-    const start = this.host.geomAt() ? this.host.geomAt().windowStart : Date.now();
++    const start = this.windowEdge("windowStart", Date.now());
+     return Math.max(start, SlotModel.snap(Date.now(), PLAN_STEP_MS));
+   }
+ 
++  /** One edge of the drawn chart window, or `fallback` while no lanes are drawn. */
++  windowEdge(edge, fallback) {
++    const geom = this.host.geomAt();
++    return geom ? geom[edge] : fallback;
++  }
++
+   /** The last instant a hand-arranged slot can reach.
+    *
+    * Three separate limits, and the smallest wins:
+@@ -16804,7 +16823,7 @@ class ManualPlan {
+    * the card says so — a real user diagnosed it as "slots end at midnight".
+    */
+   ceilingParts() {
+-    const visibleEnd = this.host.geomAt() ? this.host.geomAt().windowEnd : Infinity;
++    const visibleEnd = this.windowEdge("windowEnd", Infinity);
+     const windowHours = this.host.plan.attr(
+       "manual_plan_window_hours",
+       MANUAL_PLAN_WINDOW_FALLBACK_H
+@@ -17412,7 +17431,7 @@ class LaneEditor {
+       for (const s of slots || []) {
+         const start = Date.parse(s.start);
+         const end = Date.parse(s.end);
+-        if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
++        if (isForwardSpan(start, end)) {
+           out.push({ start, end, source });
+         }
+       }
+@@ -20199,7 +20218,7 @@ function processMaxTemp(topo) {
+   const temps = [];
+   for (const key of ["buffer", "wood_tank", "dhw"]) {
+     const v = topo && topo[key] && Number(topo[key].max_temp);
+-    if (Number.isFinite(v) && v > 10) temps.push(v);
++    if (finiteAbove(v, 10)) temps.push(v);
+   }
+   return temps.length ? Math.max(...temps) : 60;
+ }
+@@ -22464,7 +22483,7 @@ const isEntityId = (v) => typeof v === "string" && v.includes(".");
+ // What `setConfig` accepts, validated the way Lovelace expects: a descriptive,
+ // localized error for anything malformed, and every default filled in.
+ function parseConfig(config) {
+-  if (config === null || typeof config !== "object") {
++  if (!isObject(config)) {
+     throw new Error(L("errors.cfg_not_object"));
+   }
+   const cfg = { ...DEFAULTS, ...config };
+@@ -22504,7 +22523,7 @@ function parseConfig(config) {
+     cfg.currency = cfg.currency.trim().toUpperCase();
+   }
+   if (cfg.series !== undefined) {
+-    if (typeof cfg.series !== "object" || cfg.series === null) {
++    if (!isObject(cfg.series)) {
+       throw new Error(L("errors.cfg_series"));
+     }
+     for (const k of Object.keys(cfg.series)) {
+@@ -22883,7 +22902,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+       // The headline reads its own sensors; leaving them out would freeze
+       // the row at whatever the first render saw. The tile row reads the
+       // indoor sensor and the clock, and the pill the clock (R9-UI-3).
+-      headlineSignature(this.plan, this._config, indoorState(this), Date.now()),
++      headlineSignature(...headlineInputs(this)),
+       statusSignature(this.plan, Date.now()),
+       // The advisor inbox reads its own sensors (R9-UX-2).
+       advisorSignature(this.plan),
+@@ -23020,7 +23039,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+     // The tile and headline rows: on the card, and again on top of the
+     // dialog's plan page, which otherwise showed the chart without them.
+     const stats =
+-      tilesHtml(this.plan, this._config, indoorState(this), Date.now()) +
++      tilesHtml(...headlineInputs(this)) +
+       headlineHtml(this.plan, this._config, { score: this._scoreOpen, ...this._folds });
+     // The boost row sits between the tiles and the chart, and on the dialog's
+     // plan page after the away strip; "" with no boost switch.
+@@ -23718,7 +23737,7 @@ class HeatpumpOptimizerProcessCard extends PlanCard {
+   }
+ 
+   setConfig(config) {
+-    this._config = parseConfig(config && typeof config === "object"
++    this._config = parseConfig(isObject(config)
+       ? Object.fromEntries(PROCESS_CARD_OPTIONS.filter((k) => k in config).map((k) => [k, config[k]])) : config);
+     this._maybeRender(true);
+   }

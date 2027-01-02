@@ -1,0 +1,18 @@
+--- custom_components/heatpump_optimizer/coordinator.py
++++ custom_components/heatpump_optimizer/coordinator.py
+@@ -3511,11 +3511,10 @@
+         space = float(action.get("power", 0.0))
+         dhw = float(action.get("dhw_power", 0.0))
+         signals = self._pump_signals
+-        if signals.mode_observed:
+-            if not signals.mode.space_heat:
+-                space = 0.0
+-            if not signals.mode.dhw:
+-                dhw = 0.0
++        if signals.space_blocked:
++            space = 0.0
++        if signals.dhw_blocked:
++            dhw = 0.0
+         return space, dhw
+ 
+     def _commanded_power(self) -> float:

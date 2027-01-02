@@ -1,0 +1,115 @@
+From ac7410174f9d041f24960822503ee397335d6411 Mon Sep 17 00:00:00 2001
+From: proto <proto@localhost>
+Date: Fri, 1 Jan 2027 15:00:30 +0000
+Subject: [PATCH] prototype: lanerows
+
+---
+ .../www/heatpump-optimizer-card.js            | 59 +++++--------------
+ 1 file changed, 14 insertions(+), 45 deletions(-)
+
+diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+index 0c1ba2a4aa..68a992c269 100644
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -17135,17 +17135,15 @@ function laneLabelMarkup(label, laneX, y, laneH, font) {
+   );
+ }
+ 
+-/** The strip's top edge: `renderChart` decides where the strip sits -- inside
++/** The strip's rows, their height and `yOf(row)`: `renderChart` decides where the strip sits -- inside
+  * the plot, or in its own band below the axis when the pixel floor needs more
+  * room than the plot can spare -- and a redraw must land in the same place,
+  * so both the lanes and their labels read it off the recorded geometry. */
+-function laneStripTop(geom, lanes) {
+-  const { plotB, laneH = LANE_H, laneGap = LANE_GAP, laneInset = LANE_BOTTOM_INSET } =
+-    geom || {};
+-  if (!geom) return 0;
+-  return geom.laneTop === undefined
+-    ? plotB - laneInset - lanes * (laneH + laneGap)
+-    : geom.laneTop;
++function laneRows(geom, lanes) {
++  const { plotB, laneH = LANE_H, laneGap = LANE_GAP, laneInset = LANE_BOTTOM_INSET } = geom;
++  const pitch = laneH + laneGap;
++  const { laneTop = plotB - laneInset - lanes * pitch } = geom;
++  return { laneH, yOf: (row) => laneTop + row * pitch };
+ }
+ 
+ class LaneEditor {
+@@ -17204,7 +17202,6 @@ class LaneEditor {
+     if (!geom) return "";
+     const {
+       windowStart, windowEnd, plotL, plotW, plotR, plotB, font,
+-      laneH = LANE_H, laneGap = LANE_GAP, laneInset = LANE_BOTTOM_INSET,
+       // D4-02 (#257): the compact tile draws the schedule but does not offer
+       // to edit it -- a tap there opens the dialog, and a 2.7 px slot
+       // carrying a tabindex was an operable control nobody could operate.
+@@ -17219,14 +17216,10 @@ class LaneEditor {
+     const specs = this.host.manual.laneSpecs();
+     const out = [];
+     const clampX = (t) => clampNum(scaleX(t), plotL, plotR);
+-    // Where the strip sits. `renderChart` decides -- inside the plot, or in
+-    // its own band below the axis when the pixel floor needs more room than
+-    // the plot can spare -- and a redraw during a drag must land in the same
+-    // place, so it comes off the recorded geometry.
+-    const laneTop = laneStripTop(geom, specs.length);
++    const { laneH, yOf } = laneRows(geom, specs.length);
+ 
+     specs.forEach((spec, row) => {
+-      const y = laneTop + row * (laneH + laneGap);
++      const y = yOf(row);
+       // The track, so an empty lane is still an obvious drop target. Also a
+       // tab stop: Enter on it opens the same add-slot menu a right-click
+       // does, which is the whole editor without a pointer.
+@@ -17362,7 +17355,7 @@ class LaneEditor {
+       });
+     });
+     if (this.host.plan.showWoodLane()) {
+-      const y = laneTop + specs.length * (laneH + laneGap);
++      const y = yOf(specs.length);
+       const label = L("slots.lane_wood");
+       out.push(
+         `<rect class="lane" data-channel="wood" pointer-events="none" x="${plotL}" y="${y}" width="${
+@@ -17400,35 +17393,11 @@ class LaneEditor {
+    */
+   laneLabelGroupInner(geom) {
+     if (!geom) return "";
+-    const { plotL, font, laneH = LANE_H, laneGap = LANE_GAP, laneLabelFont = font * 0.8 } =
+-      geom;
+-    const specs = this.host.manual.laneSpecs();
+-    const out = [];
+-    const laneTop = laneStripTop(geom, specs.length);
+-    specs.forEach((spec, row) => {
+-      out.push(
+-        laneLabelMarkup(
+-          spec.label,
+-          plotL,
+-          laneTop + row * (laneH + laneGap),
+-          laneH,
+-          laneLabelFont
+-        )
+-      );
+-    });
+-    if (this.host.plan.showWoodLane()) {
+-      const label = L("slots.lane_wood");
+-      out.push(
+-        laneLabelMarkup(
+-          label,
+-          plotL,
+-          laneTop + specs.length * (laneH + laneGap),
+-          laneH,
+-          laneLabelFont
+-        )
+-      );
+-    }
+-    return out.join("");
++    const { plotL, font, laneLabelFont = font * 0.8 } = geom;
++    const labels = this.host.manual.laneSpecs().map((spec) => spec.label);
++    const { laneH, yOf } = laneRows(geom, labels.length);
++    if (this.host.plan.showWoodLane()) labels.push(L("slots.lane_wood"));
++    return labels.map((label, row) => laneLabelMarkup(label, plotL, yOf(row), laneH, laneLabelFont)).join("");
+   }
+ 
+   woodRuns() {
+-- 
+2.47.3
+
