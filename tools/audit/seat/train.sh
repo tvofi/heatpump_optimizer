@@ -187,19 +187,19 @@ if [ "$selftest" = 1 ]; then
   st_end=$((st_now + 3600))
   st_past=$((st_now - 60))
   st_lease=(--owner-session st-owner --end-time "$st_end" --sign-of-effect merge-completed)
-  ran=0  # the arms that came to their end
+  arms_ended=0  # the arms that came to their end
   # 1. missing required arguments refuse. (2, the live pidfile, is in 15: it needs a train that runs.)
   for miss in "--repo x" "--state-dir x"; do
     if "$0" --queue /dev/null $miss >/dev/null 2>&1; then
       die "self-test: '$miss' alone did not refuse"
     fi
   done
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 3. an unknown argument refuses.
   if "$0" --frobnicate >/dev/null 2>&1; then
     die "self-test: an unknown argument did not refuse"
   fi
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 4. --ignore-red must reach the child with no stray empty element (a
   #    bash-3.2 `${arr[@]:-}` guard put one there; argparse then refused the
   #    stray positional before the flags were ever read). A stub venv-ci
@@ -236,7 +236,7 @@ if [ "$selftest" = 1 ]; then
     die "self-test: an empty element reached the child argv"
   fi
   rm -rf "$st"
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 5. an absent seat venv refuses with the build instruction -- the tool
   #    exists to stop an ambient-python3 train, so the fallback is a defect.
   st=$(mktemp -d)
@@ -250,7 +250,7 @@ if [ "$selftest" = 1 ]; then
     *seat_venv.sh*) : ;;
     *) die "self-test: an absent venv refused without naming seat_venv.sh: $out" ;;
   esac
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 6. the child python runs unbuffered (-u): a detached caller's log shows a
   #    SKIP report or an OVERLAP recarry in real time, not after a buffer
   #    fills. The old --<flag> spellings are no-ops: an explicit launch of
@@ -278,7 +278,7 @@ if [ "$selftest" = 1 ]; then
     *) rm -rf "$st"; die "self-test: an explicit --skip-bad/--overlap launch is not the recommended set: $flags" ;;
   esac
   rm -rf "$st"
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 7. launched WITHOUT --checkout, the child runs from the REPOSITORY ROOT,
   #    where tools/audit/seat/merge_train.py is (R10-TICK-TRAIN). The default
   #    resolved to tools/, and every launch without --checkout died with
@@ -304,7 +304,7 @@ if [ "$selftest" = 1 ]; then
     *) rm -rf "$st"; die "self-test: the train options did not reach the child argv: $flags" ;;
   esac
   rm -rf "$st"
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 8. a bare launch runs the recommended set, every flag RECOMMENDED names and
   #    no other: its argv ends at the six, in RECOMMENDED's order, with no
   #    --mandate (no mandate file). The stub's python3 records the argv; the
@@ -327,7 +327,7 @@ if [ "$selftest" = 1 ]; then
     *"set: $(echo "$want" | tr '|' ' ')"*"mandate: none (owner reviews only)"*) : ;;
     *) rm -rf "$st"; die "self-test: the bare launch line does not print the effective set and the mandate: $bare" ;;
   esac
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 8a. --no-skip-bad removes exactly that one; the old spelling beside it is a no-op.
   : > "$st/argv"
   HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" ${st_lease[@]+"${st_lease[@]}"} \
@@ -337,7 +337,7 @@ if [ "$selftest" = 1 ]; then
     *"|--min-runs|1|--overlap|--approval-carry|--free-holders|--bot-prs|--pre-flight|") : ;;
     *) rm -rf "$st"; die "self-test: --no-skip-bad did not remove exactly --skip-bad: $flags" ;;
   esac
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 8c. the mandate: a state dir's one-line file passes --mandate <id> and prints its source;
   #     --no-mandate turns it off; an explicit --mandate beats the file; a bad file refuses.
   echo 4242 > "$st/state/mandate"
@@ -368,7 +368,7 @@ if [ "$selftest" = 1 ]; then
     rm -rf "$st"; die "self-test: a malformed mandate file did not refuse"
   fi
   rm -rf "$st"
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 8b. the child's exit status is the train's: it reaches TRAIN_RC, $state/rc and
   #     train.sh's own exit through the asynchronous launch's `wait` (a `|| :`
   #     there passed every other arm, #2524's round-4 review).
@@ -382,7 +382,7 @@ if [ "$selftest" = 1 ]; then
   rm -rf "$st"
   [ "$rc $src $lrc" = "3 3 TRAIN_RC=3" ] \
     || die "self-test: a child exiting 3 left train.sh rc $rc, state/rc '$src', log '$lrc'"
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 9. a stopped train ends its whole tree (R10-PUSHER-REAP): TERM or HUP to the pid
   #    in train.pid reaches the merge_train.py child, the tree under it is reaped,
   #    and the pidfile goes only once that tree is gone. A pidfile removed while
@@ -420,7 +420,7 @@ if [ "$selftest" = 1 ]; then
     [ "$tn $held $live $pf $early" = "5 $lp 0 removed none" ] \
       || die "self-test: $sig to the train (pid $held, launcher $lp) left $live of $tn pids of its tree alive (pidfile $pf, $early)"
   done
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 10. merge_train.py stops first, as the reap's lead: its own stop TERMs the tool it
   #     runs and releases the train's hold, which a TERM to the whole tree at once
   #     would cut short. The stub's child G marks a TERM it gets; the stub, TERMed,
@@ -442,7 +442,7 @@ if [ "$selftest" = 1 ]; then
   rm -rf "$st"
   [ "$live $marks$pf" = "0 G removed" ] \
     || die "self-test: a TERMed train did not stop merge_train.py first (alive $live, marks '$marks', pidfile $pf)"
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 11. `add` hands merge_train.py's `add` the pull request, the verdict and its
   #     comment. It also hands it the train.sh flags a started train gets after `--` (the comment
   #     not among them, --front and --only before `--`). It takes no pidfile: it is no train.
@@ -464,7 +464,7 @@ if [ "$selftest" = 1 ]; then
     "-u|tools/audit/seat/merge_train.py|add|7|$sha|--repo|x/r|--state-dir|"*"|--verdict-comment|42|--front|--only|--|--repo|x/r|--state-dir|"*"|--overlap|") : ;;
     *) die "self-test: add's argv shape wrong: $flags" ;;
   esac
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 12. the checkout's tools against the promoted toolchain/stable (checkout_fresh). A commit lands on
   #     the fixture origin's main after the checkout was cut. Under docs/, promoted, the launch runs
   #     (null control). Under tools/pr unpromoted it runs too (null control: main moving stales no
@@ -495,7 +495,7 @@ if [ "$selftest" = 1 ]; then
   case "$rc $ran $out" in "0 ran "*"train.sh: NOTICE: STALE CHECKOUT"*) : ;; *) bad="$bad|allow: $rc $ran $out" ;; esac
   rm -rf "$st"
   [ -z "$bad" ] || die "self-test: the checkout's freshness misjudged: $bad"
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 13. a refused lease starts nothing: rc 2 with its reason, no child, no train.pid, no registration left.
   st=$(mktemp -d)
   throwaway_git_init "$st/o" -q -b main && mkdir -p "$st/o/tools/audit/seat/hooks" "$st/venv-ci/bin" "$st/bin"
@@ -539,7 +539,7 @@ PYEOF
   rmdir "$st/leases"; : > "$st/leases"; no unregistered "could not register" --lease "$st/own.json"; rm -f "$st/leases"
   mv "$st/c/tools/audit/seat/hooks/liveness.py" "$st/lv"; no noguard "hooks/liveness.py" ${st_lease[@]+"${st_lease[@]}"}; mv "$st/lv" "$st/c/tools/audit/seat/hooks/liveness.py"
   [ -z "$bad" ] || { rm -rf "$st"; die "self-test: a refused lease: $bad"; }
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 14. a running train is registered; its end time, origin's moved head (nothing fetched) and its lease
   #     file's new end time each end its whole tree, and its pidfile and registration go with it.
   up() { kill -0 "$1" 2>/dev/null && [ "$(ps -o stat= -p "$1" 2>/dev/null | cut -c1)" != Z ]; }
@@ -561,7 +561,7 @@ PYEOF
   own "$in60" ",\"name\":\"quiet\",\"last_write_at\":1,\"repo\":null,\"pinned_head\":\"$cur_h\",\"head_ref\":\"origin/main\""
   start --lease "$st/own.json"; grep -qF "LEASE OK quiet" "$st/a.out" || bad="$bad|valid: $(cat "$st/a.out")"
   git -C "$st/o" commit -q --allow-empty -m moved; ends moved-head "head moved"
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 15. one train per state dir. Two starts wait on origin while a third takes the pidfile: the one whose pin
   #     has moved and the one whose lease holds are both refused, and the running train keeps its pidfile.
   cur_h=$(git -C "$st/o" rev-parse HEAD); : > "$st/tpids"
@@ -580,7 +580,7 @@ PYEOF
   for p in $(cat "$st/tpids"); do ! up "$p" || kill -KILL "$p"; done
   rm -rf "$st"
   [ -z "$bad" ] || die "self-test: a leased train: $bad"
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   # 16. self-test bound fails closed: missing pr_args.sh or invalid PR_SELFTEST_SECONDS (0, abc)
   #     refuses rc 2 and never runs the self-test body unbounded.
   st=$(mktemp -d)
@@ -603,9 +603,9 @@ PYEOF
   done
   rm -rf "$st"
   [ -z "$bad" ] || die "self-test: pr_bounded fail-closed check failed: $bad"
-  ran=$((ran + 1))
+  arms_ended=$((arms_ended + 1))
   echo "train.sh self-test: effective set of a bare launch: $want"
-  echo "train.sh self-test: $ran checks, 0 failed (each ends the run: 4 refusals shown, root and options reach the child, a bare launch runs the six-flag recommended set, --no-<flag> and the mandate file switch it, the child's exit is the train's, a stop reaps the tree, merge_train.py first, add takes no pidfile, a checkout behind the promoted toolchain/stable under the seat paths refuses, a refused lease starts nothing, a live train ends on its end time, on origin's moved head and on its lease file's new end time, a refused start leaves a live train its pidfile, self-test bound fails closed)"
+  echo "train.sh self-test: $arms_ended checks, 0 failed (each ends the run: 4 refusals shown, root and options reach the child, a bare launch runs the six-flag recommended set, --no-<flag> and the mandate file switch it, the child's exit is the train's, a stop reaps the tree, merge_train.py first, add takes no pidfile, a checkout behind the promoted toolchain/stable under the seat paths refuses, a refused lease starts nothing, a live train ends on its end time, on origin's moved head and on its lease file's new end time, a refused start leaves a live train its pidfile, self-test bound fails closed)"
   exit 0
 fi
 
