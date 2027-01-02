@@ -4057,9 +4057,11 @@ R.check(
 )
 R.check(
     "every setting written in a grammar is one of the integration's, and the building's "
-    "ages are the product's own",
+    "ages and the grid companies' products are the product's own",
     set(replay_doc.STRUCTURED) <= CONF
     and [replay_doc.structured("building_era", era) for era in presets.ERAS] == list(presets.ERAS)
+    and [replay_doc.structured("dso_product", one) for one in grid_fee.catalog_choices()] == grid_fee.catalog_choices()
+    and [replay_doc.structured("dso_product", one) for one in ("storgatan_2026", "anna_effekt_12")] == [None, None]
     and replay_doc.structured("building_era", "Storgatan_12") is None
     and replay_doc.structured("building_era", "pre_1234") is None,
     str(set(replay_doc.STRUCTURED) - CONF),
@@ -4119,6 +4121,10 @@ R.check(
 )
 
 
+#: A horizon the issued-forecast row refuses: the solve it stands for was made all the same.
+_UNREADABLE = types.SimpleNamespace(prices=[])
+
+
 async def _reloaded_at_the_end():
     """A collection finalized just before the unload, then the setup after it."""
     storage._DISK.clear()
@@ -4132,16 +4138,18 @@ async def _reloaded_at_the_end():
     begun = []
     entry.async_create_background_task = lambda _hass, coro, name: begun.append(asyncio.ensure_future(coro))
     await debugger.async_setup_debugger(hass, entry, coord)
-    # Setup publishes before its first solve, when the solver's test would find no plan.
+    # Setup publishes before its first solve, a reload the last solve's payload whole; the
+    # solver's test would find no plan until this coordinator's own solve has ended.
     early = []
-    for unsolved in (None, {"solve_time_ms": 0}):
-        coord.data = unsolved
+    for payload, running in ((None, False), ({"solve_time_ms": 900.0}, False), ({"solve_time_ms": 900.0}, True)):
+        coord.data, coord.optimization_running = payload, running
         heard[-1]()
         early.append(len(begun))
-    coord.data = {"solve_time_ms": 900.0}
-    heard[-1]()
-    heard[-1]()
-    early.append(len(begun))
+    debugger.issued_forecasts.listener_for(coord)(T0, _UNREADABLE, price_source="entity", step_minutes=15)
+    for running in (True, False, False):
+        coord.optimization_running = running
+        heard[-1]()
+        early.append(len(begun))
     await asyncio.gather(*begun)
     finished = debugger.collector_for(coord)
     tested, begun[:] = finished.self_tests, []
@@ -4155,8 +4163,21 @@ _tested, _again, _still_final, _early = asyncio.run(_reloaded_at_the_end())
 R.check(
     "a collection whose self-tests an unload cut off runs them after the next setup, once, "
     "and not before a solve has given the coordinator a plan",
-    bool(_tested) and "feeds" in _tested and _again == 0 and _still_final and _early == [0, 0, 1],
+    bool(_tested) and "feeds" in _tested and _again == 0 and _still_final
+    and _early == [0, 0, 0, 0, 1, 1],
     f"{_tested} {_again} {_early}",
+)
+_ran: list = []
+_fixed = debugger.DebugCollector(FakeHass(), "fixed", lambda coro: (coro.close(), _ran.append("tests")))
+_fixed.final = _fixed._owed = True
+_still = types.SimpleNamespace(data={"input_ages_at": T0}, optimization_running=False)
+for _again in (0, 30, 60):  # minutes: the payload of its setup once more, then two cycles
+    _still.data = {"input_ages_at": T0 + timedelta(minutes=_again)}
+    _fixed.observe(_still)
+    _ran.append(_again)
+R.check(
+    "in a mode that never solves the cut-off self-tests run after the second cycle heard of, once",
+    _ran == [0, "tests", 30, 60], str(_ran),
 )
 _diagnosed = {"state": None, "planned": {}, "dt_hours": 0.5, "realised": None, "actual": 20.0}
 _attribute = diagnosis.attribute

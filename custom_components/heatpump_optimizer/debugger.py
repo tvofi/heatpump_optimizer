@@ -169,6 +169,11 @@ def _dumps(value: Any) -> str:
     return json.dumps(_finite(value), default=_wire, allow_nan=False)
 
 
+def _cycle(data: Any) -> Any:
+    """The planning cycle a payload belongs to: when its inputs were read."""
+    return _aware(data.get("input_ages_at")) if isinstance(data, dict) else None
+
+
 def cycle_row(
     coordinator: Any, data: Any, now: datetime, solve_wall_ms: float | None
 ) -> dict[str, Any]:
@@ -179,7 +184,7 @@ def cycle_row(
     row = {
         "t": now.isoformat(),
         # When this cycle read its inputs: it publishes again for each pump pass (D15-s3-08).
-        "cycle": _aware(data.get("input_ages_at")),
+        "cycle": _cycle(data),
         "mode": data.get("mode"),
         "action_mode": action.get("mode"),
         "action_kw": action.get("power"),
@@ -860,8 +865,10 @@ class DebugCollector:
         self._closed = False
         self.self_tests: dict[str, Any] | None = None
         self.self_tests_at: datetime | None = None
-        #: The unload cut its self-tests off: they are owed once a solve has published (D1-s1-03).
-        self._owed = False
+        #: The unload cut its self-tests off (D1-s1-03); they run on what this coordinator has
+        #: done itself: a solve, or a planning cycle after the first one heard of.
+        self._owed = self._solved = False
+        self._heard: Any = None
         #: The trace's closed blocks as stored, the open one, and what it reads.
         self.trace: list[dict[str, Any]] = []
         self._block: dict[str, Any] | None = None
@@ -916,6 +923,7 @@ class DebugCollector:
         weather_stale_h: float | None = None, weather_fabricated: bool = False,
     ) -> None:
         """Record the horizon one committed solve was made from."""
+        self._solved = True
         try:
             row = issued_forecasts.encode_horizon(
                 solve_now, horizon, price_source=price_source, step_minutes=step_minutes,
@@ -963,20 +971,28 @@ class DebugCollector:
             self._store, "the debug collection", lambda: self._store.async_save(self.as_dict),
         )  # a lost save costs at most an hour of rows
 
+    def _due(self, data: Any, running: bool) -> bool:
+        """Whether the self-tests an unload cut off can run now: this coordinator's first solve
+        has ended, or in a mode that never solves its second cycle has."""
+        if not self._owed or running:
+            return False
+        heard, self._heard = self._heard, _cycle(data)
+        self._owed = not (self._solved or heard not in (None, self._heard))
+        return not self._owed
+
     def observe(self, coordinator: Any) -> None:
         """One listener call: time a solve's edges, record a newly published payload. A finished
-        collection records nothing; the self-tests it still owes need a plan, so a solve's publish."""
+        collection records nothing, and runs the self-tests it still owes when they are due."""
+        data, running = coordinator.data, coordinator.optimization_running
         if not self._recording:
-            if self._owed and coordinator.data and coordinator.data.get("solve_time_ms"):
+            if self._due(data, running):
                 self.finalize(coordinator)
             return
-        running = coordinator.optimization_running
         if running and self._solve_started is None:
             self._solve_started = time.monotonic()
         elif not running and self._solve_started is not None:
             self._solve_wall_ms = round((time.monotonic() - self._solve_started) * 1000.0, 1)
             self._solve_started = None
-        data = coordinator.data
         if data is None or data is self._seen:
             return
         self._seen = data
@@ -1005,7 +1021,7 @@ class DebugCollector:
 
     def finalize(self, coordinator: Any) -> None:
         """Stop collecting now; the self-tests then run in the background and save."""
-        self.final, self._owed = True, False
+        self.final = True
         self._spawn(self._async_finish(coordinator, self.started_at))
 
     async def _async_finish(self, coordinator: Any, started_at: datetime | None) -> None:
@@ -1045,6 +1061,7 @@ class DebugCollector:
 
     def restart(self) -> None:
         self.started_at, self.final, self.rows, self.snapshots = None, False, [], []
+        self._owed = False
         self._saved_at, self.self_tests, self.self_tests_at = None, None, None
         self.trace, self._block, self.lifecycle, self.issued_forecasts = [], None, [], []
         self._spawn(self.async_save())
