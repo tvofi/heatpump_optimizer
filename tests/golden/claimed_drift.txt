@@ -952,4 +952,3 @@ valve_upper_direct_slab      # the same, baseline 127.8 to 172.5
 wood_coil                    # the same, baseline 143.6 to 163.7
 wood_two_tank                # the same, baseline 128.7 to 148.9
 wood_two_tank_smart_write    # the same, baseline 128.7 to 148.9
-config_flow                  # one optional field, floor_return_loop, on the sensors page of a two-zone house with a return sensor
