@@ -1,6 +1,6 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2027-01-02T15:32:52Z",
+  "updated_at": "2027-01-02T15:41:20Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r13-job-g39",
     "r13-job-g42"
   ],
-  "load_avg": "9.69,9.55,9.38",
-  "mem_free_mb": 9835,
+  "load_avg": "7.26,8.68,9.25",
+  "mem_free_mb": 11829,
   "note": "running r13-find-D3-s2-neon-full2, r13-job-g39, r13-job-g42 (33 jobs done)"
 }
