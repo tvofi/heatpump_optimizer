@@ -1,0 +1,14 @@
+== home
+  FAIL away, with a return in the plan, after it or none known, the lowest ceiling is the one at home: for rooms on the house's figures and on their own  [{True: [[21.5, 21.5], [16.5, 16.5], [21.5, 21.5], [16.5
+  FAIL so are the weekend's wish, and the floor of the house that an economy or an open window lowers  [[[16.5, 16.5], [21.5, 16.5], [21.5, 16.5]]]
+CHECKS 56 FAILED 2
+== fresh
+  FAIL a thermostat whose room temperature is missing, a fault code or too old does not answer, by the rule of every room thermometer; what it is set to is kept  [[Thermostat(setpoint_c=21.5, answers=True, off=
+CHECKS 56 FAILED 1
+== pause
+  FAIL a run that fails every time is tried again after a pause that doubles up to a day, and leaves the other cycles' turns to the price tile  [([0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0
+  FAIL one that finished ends the row: the next to fail is tried again after the first pause  [([0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5, 10.0, 10.5, 11.0, 11.5, 12.0, 12.5, 13
+  FAIL a clock set back does not lengthen the pause, which begins with the failed run's own step  [([5.0, 5.0, 2.0, 2.5, 3.0], 0, ('ProcessWorkerUnavailable: planted', False, False))]
+CHECKS 56 FAILED 3
+== null
+CHECKS 56 FAILED 0

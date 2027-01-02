@@ -1,0 +1,6 @@
+(self, state, *, last_updated: 'datetime | None' = None, last_reported: 'datetime | None' = None, unit: 'str | None' = None, attributes: 'dict | None' = None) -> 'None'
+fresh                    Thermostat(setpoint_c=21.0, answers=True, off=False) | room reading: 20.0
+last report 3 days ago   Thermostat(setpoint_c=21.0, answers=True, off=False) | room reading: 24.0
+no temperature           Thermostat(setpoint_c=21.0, answers=True, off=False) | room reading: None
+sensor fault 85          Thermostat(setpoint_c=21.0, answers=True, off=False) | room reading: None
+unavailable              Thermostat(setpoint_c=None, answers=False, off=False) | room reading: None

@@ -1,0 +1,14 @@
+1. 4000 random houses, away/return/recovery/economy/window/holiday mixed: bounds differ from home's in 736, by at most 11.79 K
+2. all fresh                                            (21.0, True, False) ours True least-flow share 1.00
+2. one of two 3 days old                                (19.0, True, False) ours True least-flow share 1.00
+2. one off and without a temperature, one fresh         (21.0, True, False) ours True least-flow share 1.00
+2. no temperature, a fresh thermometer in the same room (21.0, True, False) ours True least-flow share 1.00
+2. text for a temperature                               (21.0, True, False) ours True least-flow share 1.00
+2. separate thermometer dead (85), thermostat fresh     (21.0, True, False) ours True least-flow share 1.00
+2. nan                                                  (21.0, True, False) ours True least-flow share 1.00
+3. worker does not reply                    tile in 0 of 48, reason None
+3. job cancelled by the worker's own end    tile in 0 of 48, reason None
+3. another ask ends every run               tile in 0 of 48, reason None
+3. the thermostats' reading raises          tile in 0 of 48, reason None
+3. finishes                                 tile in 44 of 48, reason no_gain
+3. 400 days of failures: runs tried 19200

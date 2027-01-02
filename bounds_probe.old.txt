@@ -1,0 +1,12 @@
+the room's own 21/20   home                     lowest ceiling  21.5 highest  23.0 floor of the solve, most 19.00
+the room's own 21/20   away, no return known    lowest ceiling  21.5 highest  23.0 floor of the solve, most 16.00
+the room's own 21/20   away, back in 12 h       lowest ceiling  21.5 highest  23.0 floor of the solve, most 19.00
+the room's own 21/20   away, back in 3 days     lowest ceiling  21.5 highest  23.0 floor of the solve, most 16.00
+the house's 21/20      home                     lowest ceiling  21.5 highest  23.0 floor of the solve, most 19.00
+the house's 21/20      away, no return known    lowest ceiling  16.5 highest  23.0 floor of the solve, most 16.00
+the house's 21/20      away, back in 12 h       lowest ceiling  21.5 highest  23.0 floor of the solve, most 19.00
+the house's 21/20      away, back in 3 days     lowest ceiling  16.5 highest  23.0 floor of the solve, most 16.00
+confidence margin 0.8: lowest ceiling [21.5 21.5] floor 19.8
+the same, minimum 21 = target: lowest ceiling [21.5 21.5] floor 21.8
+dial turned to 25: ours [ True  True] ceiling between [21.5 21.5] [23. 23.]
+(self, hass: 'Any', config: 'Mapping[str, Any]', *, enabled: 'bool' = True, scale: 'float' = 1.0, now: 'Any' = None) -> 'None'

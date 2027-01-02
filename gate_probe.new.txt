@@ -1,0 +1,5 @@
+run always fails : tile admitted in 43 of 48 half-hour cycles; reason RuntimeError: worker cannot start diag {'reason': 'RuntimeError: worker cannot start', 'room_ceilings': None, 'room_gain': None, 'command_shift': None, 'planned_at': None}
+run finishes : tile admitted in 44 of 48 half-hour cycles; reason no_gain diag {'reason': 'no_gain', 'room_ceilings': None, 'room_gain': 0.0, 'command_shift': None, 'planned_at': '2026-01-13T00:00:00+00:00'}
+taken False False
+2 kept, 3 now IndexError index 2 is out of bounds for axis 1 with size 2
+3 kept, 2 now ok None
