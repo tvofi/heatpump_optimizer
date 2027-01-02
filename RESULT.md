@@ -1,4 +1,4 @@
-Design done: 2e4e61ce9a031c7480a7d12a48b8ef9de7d68548
+Design done: 145b8381b58768e201271032be136190009c581c
 Group R13-SENSOR-PLACEMENT, job design-r13-sensor-placement, ref design/r13-sensor-placement.
 Measured on d850748c0667 (learn-evidence, unmerged); plan c789cdac7bd; main 33fe6194ce6a.
 One pure judgement, room_trust.py: the reading's jump per W/m2 at a heat step that held, two in three of rises and falls over 0.14 (fans 0.21).
