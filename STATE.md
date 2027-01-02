@@ -1,16 +1,17 @@
 # R13-SEAM-READINGS, state
 
-Code: refs/heads/handoff-wip/r13-seam-readings-wip. Base: r13-replay-home-wip 397aae14c6e3 and main 33fe6194ce6a, both merged.
+Code: refs/heads/handoff-wip/r13-seam-readings (two commits on the merge of the base and main, coordinator.py last); working twin refs/heads/handoff-wip/r13-seam-readings-wip. Base: r13-replay-home-wip 08c11494b81c (rewritten since 397aae14c6e3) and main 33fe6194ce6a.
+Measured again after that move: the null control over 73 houses, the D1-s2 energy harness, the scoped scripts, pins, closures, archscore. The other finders' harnesses ran at the same product code but cycle_draw.py, on the old base.
 
 Done
 - All 14 findings in code with a check each (tests/features_inputs.py, last sections); finders' harnesses at both ends.
 - slot_use.py: one table of when anything stands on a slot. inputs.py: one reader with the caller's clock; a house meter that never repeats is held to its own record.
 - Null control: dev/audit/harnesses/r13_seam_readings.py houses, 73 installs, 0 plan inputs moved.
 - prework rows 3 (house meter), 8 and 9.
-- Live review at 6ba094f60c8e, findings 1 and 2: confirmed by their probes, settled at b9530fe095 (only the house meter is judged; a stand at rest is no silence).
+- Live review, notes 1 to 12: all settled, each with a check in the tree.
 
 Next
-- the rest of the scoped gate, mutation pins, closures, structure re-record (three rows down), body, the squash with coordinator.py last, handoff.
+- nothing of this group; the base branch has to merge first.
 
 Ruled out
 - an age limit for what one machine shows (pump, flow, COP, frequency): a live one that runs steadily looks the same as a dead one.
