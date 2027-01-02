@@ -15598,7 +15598,7 @@ _oc_ws_ok = (_oc_ws_ok and np.array_equal(_oc_h_got[0], _oc_h_ref_air)
 R.check("_weighted_sum_last and house_temperatures match sum_groups across 1D/2D/3D shapes including last zone",
         _oc_ws_ok)
 
-_oc_p_v = _NzP(zone_groups=_ox_four, mixing_valve_mode="smart_write", buffer_tank_volume=300.0, max_electrical_power=4.0)
+_oc_p_v = _NzP(emitters_rated=True, zone_groups=_ox_four, mixing_valve_mode="smart_write", buffer_tank_volume=300.0, max_electrical_power=4.0)
 _oc_p_v2 = _nz_replace(_oc_p_v, max_electrical_power=8.0)
 _oc_m_v = _NzM(_oc_p_v)
 _oc_loss_a = np.full((8, 4), 0.05)
