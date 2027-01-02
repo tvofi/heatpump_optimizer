@@ -219,7 +219,7 @@ def _sizing_model(
 
 
 def declared_slab(p: ThermalParameters) -> tuple[float, float]:
-    """The zones' slabs as one: their mass, kWh/K, and what they pass on, kW/K; 0 and 0 without one."""
+    """The zones' slabs as one: mass, kWh/K, and transfer, kW/K; 0 and 0 without one."""
     return (float(sum(zone.slab_mass_kwh_per_k for zone in p.zones)),
             float(sum(zone.slab_transfer_kw_per_k for zone in p.zones)))
 
@@ -446,8 +446,7 @@ class HousePlant:
         On two zones the house is the zones (R10-TWO-ZONE-HHL): ``ua`` is
         their loss as the dynamics use it (``house_heat_loss_base``) and
         ``capacity`` their mass, as :meth:`SystemIdentification.arm` seeds the
-        fit; one zone group is the house the dynamics run, so its mass is the
-        capacity too -- the whole-house figures are a single-zone model's, which a
+        fit; one zone group's mass is the capacity too -- the whole-house figures are a single-zone model's, which a
         two-zone install neither runs nor is offered."""
         mass = sum(zone.thermal_mass_kwh_per_k for zone in p.zones)
         slab_mass, slab_transfer = declared_slab(p)
@@ -643,8 +642,7 @@ READING_NOISE_WEIGHT = 1.0
 SLAB_PAIR_PRIOR_LOG_SD = 0.1
 #: One-sigma offset (K) on the told outdoor reading (#4564); 0.15 K (~0.3 K at 95 %) widens on mild nights.
 OUTDOOR_BIAS_PRIOR_SD_K = 0.15
-#: One-sigma relative error on what the told wind and rain add to the loss (#5475): the house's own
-#: sensitivity and the reading are both unmeasured, so a windy night is priced by how much it matters.
+#: One-sigma relative error of what told wind and rain add to the loss: sensitivity and reading are unmeasured (#5475).
 WEATHER_PRIOR_REL_SD = 0.5
 
 #: The 95 % critical value for a one-degree-of-freedom profile-likelihood
@@ -1038,9 +1036,7 @@ def _told_path_error(
     slab_pair: tuple[float, float],
     two_zone: ThermalParameters | None,
 ) -> Callable[..., _PathError]:
-    """:func:`_path_error` with the told slab pair scaled by ``(m, t)``, the outdoor reading offset (R9-P5, #4564)
-    and the told wind and rain scaled by ``sky`` (#5475)."""
-
+    """:func:`_path_error` with the told slab ``(m, t)``, outdoor offset and weather ``sky`` moved (R9-P5, #5475)."""
     rooms, outdoors, powers, dts, measured = series
 
     def told(m: float = 1.0, t: float = 1.0, outdoor_offset: float = 0.0, sky: float = 1.0) -> _PathError:
@@ -1849,8 +1845,7 @@ class SystemIdentification:
         #: The declared plant when it is two-zone (#1524): the sizer and the
         #: slab fit then model the upper zone the sensor reads, lower hidden.
         self._two_zone_plant: ThermalParameters | None = None
-        #: What the fit takes from the declared plant: its zones where there are
-        #: two, and on one zone its wind and rain sensitivity alone.
+        #: The fit's declared plant: both zones, or on one zone its wind and rain sensitivity alone.
         self._plant: ThermalParameters | None = None
 
     # -- control ------------------------------------------------------------
@@ -1903,7 +1898,6 @@ class SystemIdentification:
         """Seed an experiment of ``kind`` from ``plant``, or answer why its fit cannot run on it."""
         self._slab_pair = self._slab_prior = None
         self._two_zone_plant = replace(plant) if plant is not None and (plant.two_zone_enabled or plant.several_zones) else None
-        # One zone is fitted on the slab pair alone; only the house's wind and rain sensitivity joins it.
         self._plant = self._two_zone_plant or (None if plant is None else ThermalParameters(
             wind_sensitivity=plant.wind_sensitivity, rain_heat_loss_multiplier=plant.rain_heat_loss_multiplier))
         if plant is None or kind != KIND_FIT:
