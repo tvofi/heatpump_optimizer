@@ -7337,6 +7337,7 @@
    "tests/plant_cells.py",
    "tests/plants.py",
    "tests/profiles.py",
+   "tests/replay.py",
    "tests/solve_state.py",
    "tests/work_budgets.json",
    "tests/zone_rows.py",
