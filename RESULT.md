@@ -5,13 +5,13 @@ By weight (who meets it; what happens; what should; how proven):
 1. F6 Homes with room groups. One degree up at night takes a room set back to 17 to 20.5 with a floor of 20.0; one down takes a bathroom without set-back 2.5 K down. Should: the distance of the two schedules in that step. Run on `zone_configs`.
 2. F1 Anyone who asks for the figure shown, with an end. Kept, answered "there, costs 0", and the plan falls to 20.1. Should: the floor follows asked-and-not-down. Run: 4 houses, and the events rig.
 3. F2 Automations at the schedule's switch, and anyone in the first minute after a start. The call is dropped without a word. Should: only a whole degree beside a shown half. Run on the climate entity, both orders.
-4. F12 A wish without an end: the first day's cost stays on the card. Read, and seen on the rig an hour on.
+4. F12 A wish without an end: the card keeps the first day's cost for good. Three days run in two heavy houses: +94, +21, +12 and +96, +27, +20. Should: say "the first day", price again each morning. One question for the owner.
 5. F9 The thermostat shows 20.5 where the plan aims at 21.0 by day or 19.5 at night. Run on the configuration.
 6. F4 A heavy house: met seven hours after the end, the answer does not say so. The note's table and the code.
 7. F3 The day of a turn up reads as a loss of 1 to 19. Run, with the other reference beside it.
 8. F10 `tonight` said at 22:30 is tomorrow 22:00. Run.
 9. F11 Seven structure rows over the budget without a payment named. From the designer's own run, base against prototype.
-10. F13, F7, F5, F8: two rows of "Houses" against their table; three shapes of `wishes.py`; the learner; the release note's first line.
+10. F13, F14, F7, F5, F8: a valve set by hand (every notch past it costs 3 and gives nothing); the card shows a second heat pump's rooms; three shapes of `wishes.py`; the learner; the release note's first line.
 
 Followed and found right:
 - Ends are times of the schedule, kept over a restart; ended while down is dropped; none stays none; an unreadable one is dropped, not endless.
@@ -21,4 +21,4 @@ Followed and found right:
 - The coldest tank water does not move; compressor starts do not rise (27, 28, 30, 19 against 30 over seven houses).
 - Moving the floor by the turned degrees is rightly refused: it moves nothing.
 
-Left: what later days of a wish for good cost; a valve set by hand asked for more than it gives; golden and the 56 houses again after the last edits; the card with two heat pumps; the verdict, once the note is frozen.
+Left: golden and the 56 houses again after the last edits; the card's pictures and words in other languages; the tests being written now; the verdict, once the note is frozen.

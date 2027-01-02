@@ -1,6 +1,6 @@
 # Live design review of R13-THERMOSTAT, at 831e49ed933b (whole note of 00:56Z) and its prototype with the 01:19Z commit
 
-Numbers stay. By weight: F6, F1, F2, F12, F9, F4, F3, F10, F11, F13, F7, F5, F8. "Fix" is what the note or the prototype should say. Houses are those of the note's own sweep.
+Numbers stay. By weight: F6, F1, F2, F12, F9, F4, F3, F10, F11, F13, F14, F7, F5, F8. "Fix" is what the note or the prototype should say. Houses are those of the note's own sweep.
 
 ## F1. A wish for the schedule's own figure is kept, answered with "there", and not acted on (the finding's own class, N-dead-input)
 Section 1: "Up: a step's target is the warmer of wish and schedule, its floor 0.5 K under that." The prototype raises the floor only in steps where the wish is *warmer* than the schedule (`comfort_floor.asked_floor`, `target > scheduled`). Two people meet it:
@@ -52,7 +52,7 @@ The note names `value` as shared. Two more: R13-PAUSE's draft has `lapse(now, ki
 One thing missing: what the person must *do*. First line of the release note: look through the automations that set this thermostat, before updating. An earlier version of this point said "+64 every day": wrong, that is the first day, asked at 16:00 until 22:00; asked for good at 22:30 the first day costs +42 on 32. See F12.
 
 ## F9. The thermostat shows one figure, the plan aims at another (title and section 5)
-Asked for good at night, 20.5: at 14:00 it shows 20.5, the plan aims at 21.0. Asked for good by day, 20.5: at 03:00 it shows 20.5, the plan aims at 19.5 (row 3 of "A person's view", "the night as before", does not say that the night *shows* 20.5). `shown_c` gives the wish, `get_comfort_temp` the wish and the schedule: two owners of "what is aimed at now". Fix: show `asked.over(schedule now)`, the row keeps "20.5 asked". Or say in section 5 that it shows the wish also where the schedule wins.
+Asked for good at night, 20.5: at 14:00 it shows 20.5, the plan aims at 21.0. Asked for good by day, 20.5: at 03:00 it shows 20.5, the plan aims at 19.5 (row 3 of "A person's view", "the night as before", does not say that the night *shows* 20.5; your last events run has it, 23:09). `shown_c` gives the wish, `get_comfort_temp` the wish and the schedule: two owners of "what is aimed at now". Fix: show `asked.over(schedule now)`, the row keeps "20.5 asked". Or say in section 5 that it shows the wish also where the schedule wins.
 
 ## F10. `tonight`, asked after the night has begun, is tomorrow evening
 `end_of(..., "tonight")` at 22:30 or 23:59 gives tomorrow 22:00: a night and a day of warmth for somebody who said "tonight". The buttons do it right (07:00). Fix: once the night runs, `tonight` ends with it, as `rest_of` does, or the action refuses and names both clock times.
@@ -61,10 +61,22 @@ Asked for good at night, 20.5: at 14:00 it shows 20.5, the plan aims at 21.0. As
 Structure after the 01:19Z commit, rows over the budget that the base does not have: class_excess_loc +39, max_class_loc +22, inherited_excess_loc +16, module_excess_loc +85 of its own, functions_cc_over_15 +1, functions_cc_over_25 +1, unloaded_package_imports 0 to 2. (seam_cut_total +3 is the base's.) The first architecture run was inadmissible on four rows. Seven rows at once is more than a fixer pays by the way: the note must say for each what pays it (the removed `async_set_target_temperature` does not), or that it asks for a raise.
 
 ## F12. The cost of a wish without an end is its first day's, and it stays on the card
-`owes_price` prices a wish once, when it changes; on the rig the same 4.87 stands an hour on, and it will after a week. The first day buys the climb (+93 on 31 in the heavy house), later days only the holding, so the card tells somebody who keeps the warmth a figure several times too high, for good. What later days cost is in no table; I am running it.
-Fix: for a wish without an end say "the first day", and price it again each morning, or give the holding cost.
-decision: owner, not among your three questions: a notch up in an app, where no end can be given, buys 1.3 to 2.5 K and keeps it. Recommended: yes, with the cost of the first day and of a later day in the question.
+`owes_price` prices a wish once, when it changes (the rig: 4.87, an hour on still 4.87), and the row reads "22.5 until you change it. About 94 more than without it." Three days in a row, each starting where the day before ended, same weather and prices, beside the same days without the wish:
+
+| house, asked for good | day 1 | day 2 | day 3 |
+|---|---|---|---|
+| heavy with tank, +0.5 | +76 on 31 | +25 on 68 | +9 on 83 |
+| heavy with tank, +1.5 | +94 | +21 | +12 |
+| heavy without, +0.5 | +73 on 23 | +30 on 47 | +17 on 55 |
+| heavy without, +1.5 | +96 | +27 | +20 |
+
+(Each day is planned by itself and coasts at its end, so read the direction, not the last krona.) The climb is paid once; what stays is a quarter to an eighth of the figure the card keeps showing, and people take back a wish that costs them little.
+Fix: for a wish without an end the row says "the first day", and it is priced again each morning. Weak point 1 needs the later days beside the first.
+decision: owner, not among your three questions: a notch up in an app, where no end can be given, buys 1.3 to 2.5 K and keeps it: +73 to +76 on the first winter day, +9 to +17 on the third. Recommended: yes.
 
 ## F13. Two rows of "Houses" say something their own table does not
-- Valve set by hand: "the room stops half a degree over that figure (21.5 for 21)". Your valve run: 20.75 in the evening, 21.23 at most, for +35 until tonight and +75 for good on 38.6. The answer says "not quite there" and does not name the valve, so the person turns further. Fix: the true figure, and the valve's setting as the reason in the row.
+- Valve set by hand: "the room stops half a degree over that figure (21.5 for 21)". Run with the valve at 21, until 22:00: asked 21.5, 22 and 22.5 the evening is 20.75 each time, 21.04 at most, for +29, +32 and +35 on 39. Every notch past the valve costs and gives nothing, and the answer, "not quite there", does not name the valve, so the person turns further. Fix: the true figure, and the valve's setting as the reason in the row.
 - Slow machine: no figure. In your own sweep half a degree down takes 18.5 s of solving against 12.2 over seven houses, 16.7 times in the worst one, and the price solve comes on top.
+
+## F14. The card's rooms are not this heat pump's rooms (read)
+`RoomStrip.rows()` takes every `button.*_too_cold_zone_*` there is. With two heat pumps the card of one shows, and presses, the other's rooms. The house's own pair, one line above, goes through `planTwin` and is right. Fix: the same for zones; a card test with two entries.
