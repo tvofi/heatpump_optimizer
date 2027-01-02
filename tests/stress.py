@@ -5887,6 +5887,20 @@ if __name__ == "__main__":
         and _slow_ones([], lambda reading: 1 / 0) == [],
         "the second look decides only what it measured",
     )
+    # The sweep takes minutes to show that a verdict lost its result; the source
+    # shows it here, as it does for the coverage floors above.
+    _source = ast.parse(open(__file__, encoding="utf-8").read())
+    _set = {ast.unparse(n.targets[0]): ast.unparse(n.value) for n in ast.walk(_source) if isinstance(n, ast.Assign)}
+    _graded = {ast.unparse(n.args[1]) for n in ast.walk(_source)
+               if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "timing_check" and len(n.args) > 1}
+    R.check(
+        "the sweep fails on what judge_solve_cpu and judge_kind_time return, over the factor",
+        {"not _slow_solves", "not _slow_kinds"} <= _graded
+        and _set.get("(_slow_solves, _cpu_note)", "").startswith("judge_solve_cpu(")
+        and _set.get("(_kind_times, _unread_kinds, _kind_note)", "").startswith("judge_kind_time(")
+        and _set.get("_slow_kinds", "").endswith("in _kind_times.items() if solve_cpu_over_verdict(ratio)]"),
+        f"graded {sorted(_graded)}; _slow_kinds = {_set.get('_slow_kinds')}",
+    )
     *_again_rows, _again_note = second_look(repository_root(), WORK_DRIFT_REF, [_probe_label], rounds=1)
     _again_ratios = second_ratios(*_again_rows)
     R.check(
