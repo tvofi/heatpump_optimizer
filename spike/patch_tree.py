@@ -43,6 +43,13 @@ edit("thermal_learning.py", [
 
     def _close_interval(self) -> FabricInterval | None:
 '''),
+    ('            "emitter_output": self.emitter_learner.as_dict(),\n',
+     '            "emitter_output": self.emitter_learner.as_dict(),\n            "room_trust": self.room_trust.as_dict(),\n'),
+    ('        today = self.curve_learner\n        self._inert_folds()\n',
+     '        today, rooms = self.curve_learner, self.room_trust.readings\n        self._inert_folds()\n'),
+    ('today.open_day, today.open_worst\n        self._reanchor(stored)\n',
+     'today.open_day, today.open_worst\n        self._reanchor(stored)\n        # Where a sensor hangs is today\'s fact; what it taught is void in any week\'s copy.\n        self.room_trust.readings = rooms\n        if any(r.misplaced for r in rooms.values()):\n            self._void((HEAT_LOSS_LEARNERS[0],), (), "its room sensor swings with the heating")\n'),
+    ('        two cannot drift apart.\n        """\n', '        two cannot drift apart.\n        """\n        self.room_trust.load(stored.get("room_trust"))\n'),
 ])
 s = (P / "thermal_learning.py").read_text()
 mark = "self.vent_cusum ="

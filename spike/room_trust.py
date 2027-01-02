@@ -105,3 +105,11 @@ class RoomTrust:
 
     def as_dict(self) -> dict[str, Any]:
         return {e: {"rises": r.rises, "falls": r.falls, "mean": r.mean, "hours": r.hours, "misplaced": r.misplaced} for e, r in self.readings.items()}
+
+    def load(self, stored: Any) -> None:
+        """The stored form; absent (a home from v12.0.0) or damaged is no evidence yet."""
+        try:
+            self.readings = {str(e): Reading([float(x) for x in v["rises"]][-KEPT:], [float(x) for x in v["falls"]][-KEPT:], float(v["mean"]), float(v["hours"]), v["misplaced"] is True)
+                             for e, v in (stored or {}).items()}
+        except (AttributeError, KeyError, TypeError, ValueError):
+            self.readings = {}

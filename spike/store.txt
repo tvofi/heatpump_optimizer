@@ -1,0 +1,6 @@
+read back equal: True
+v12.0.0, no key: {}
+damaged row: {}
+damaged record: {}
+snapshot restored, verdict stands: scale 1.0 folds 0 misplaced True
+snapshot restored, no verdict: scale 1.6 folds 500
