@@ -5773,9 +5773,8 @@ if __name__ == "__main__":
         and [f.split()[0] for f in _over_drift.cost_over] == [_probe_label],
         f"{_over_note}; per-call-cost fired {_over_drift.cost_over}",
     )
-    # ...and the hot-water kernel, whose 2x the sum of both kernels swallows
-    # (D9-s3-74): the same arm on a house with hot water, judged by the same rule
-    # with the hot-water seconds handed in, and without them.
+    # ...and the hot-water kernel (D9-s3-74): the same arm on a house with hot
+    # water, judged by the same rule with the hot-water seconds handed in.
     _by_label = {c["label"]: {k: v for k, v in c.items() if k != "label"} for c in sweep_combinations()}
     _wet_label = "summer/1z/dhw"
     _wbase_ms, _wslow_ms, _wnull_ms, _wslow, _wnull = per_call_cost_rounds(
@@ -5790,16 +5789,14 @@ if __name__ == "__main__":
         # The space kernel held at the baseline's, so that only the hot-water part moves.
         return work_drift_compare(
             {_wet_label: int(run["solver_evals"])}, {_wet_label: int(run["solver_simulate_steps"])},
-            {_wet_label: float(run["result"].objective_value)},
-            {_wet_label: _wrow["kernel_ms"] - _wbase_ms + (_wslow_ms if dhw_ms is None else dhw_ms)},
-            {_wet_label: _wrow}, observed_dhw=None if dhw_ms is None else {_wet_label: (run["solver_dhw"][0], dhw_ms)},
+            {_wet_label: float(run["result"].objective_value)}, {_wet_label: _wrow["kernel_ms"] - _wbase_ms + dhw_ms},
+            {_wet_label: _wrow}, observed_dhw={_wet_label: (run["solver_dhw"][0], dhw_ms)},
         ).cost_over
 
     R.check(
-        "a hot-water kernel twice as dear per call fires, the unchanged one does "
-        "not, and the sum of both kernels does not see it (D9-s3-74)",
-        len(_wet_rule(_wslow, _wslow_ms)) == 1 and not _wet_rule(_wnull, _wnull_ms)
-        and not _wet_rule(_wslow, None),
+        "a hot-water kernel twice as dear per call fires, and the unchanged one does "
+        "not (D9-s3-74)",
+        len(_wet_rule(_wslow, _wslow_ms)) == 1 and not _wet_rule(_wnull, _wnull_ms),
         f"{_wet_label}: {_wbase_ms:.1f} ms of hot-water kernel plain, {_wnull_ms:.1f} ms plain again, "
         f"{_wslow_ms:.1f} ms doubled, of {_wrow['kernel_ms']:.1f} ms in both kernels",
     )
@@ -5811,10 +5808,19 @@ if __name__ == "__main__":
     _less = {"evals": 10, "simulate": 1000, "objective": 1.0, "kernel_ms": 30.0, "dhw_steps": 300, "dhw_kernel_ms": 20.0}
     _more = {**_less, "evals": 100, "simulate": 10000, "kernel_ms": 60.0}
 
-    def _fired(here, base):
+    def _fired(here, base, apart=True):
         columns = [{"x": here[key]} for key in ("evals", "simulate", "objective", "kernel_ms")]
-        judged = work_drift_compare(*columns, {"x": base}, observed_dhw={"x": (here["dhw_steps"], here["dhw_kernel_ms"])})
+        judged = work_drift_compare(
+            *columns, {"x": base}, observed_dhw={"x": (here["dhw_steps"], here["dhw_kernel_ms"])} if apart else None)
         return len(judged.sim_over), len(judged.cost_over)
+
+    _wet_2x = {**_more, "kernel_ms": 80.0, "dhw_kernel_ms": 40.0}
+    R.check(
+        "...a third of the kernel time made twice as dear fires apart, and the sum of "
+        "both kernels does not see it (D9-s3-74)",
+        _fired(_wet_2x, _more) == (0, 1) and _fired(_wet_2x, _more, apart=False) == (0, 0),
+        f"apart {_fired(_wet_2x, _more)}, in the sum {_fired(_wet_2x, _more, apart=False)}",
+    )
 
     R.check(
         "a solver that drops evaluations and gets cheaper fires no cost verdict, and "
