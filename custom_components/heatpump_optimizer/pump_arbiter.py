@@ -442,8 +442,7 @@ def step_duty(result: Any, now: datetime) -> str | None:
 def own(coord: Any, signals: Any) -> Any:
     """``signals`` with a heating mode marked as the arbiter's, not a block ("not evidence" in the module text).
 
-    Any other mode is rewritten within a tick. With the optimizer off the reading blocks again, since the pump is the
-    person's then. A capacity-limited reading that holding the silent switch caused is left on ``signals``.
+    With the optimizer off the reading blocks again. A capacity-limited reading that holding the silent switch caused is left on ``signals``.
     """
     if not _controls(coord.arbiter_inputs()) or signals.mode.key not in _OWN_MODES:
         return signals
@@ -1255,10 +1254,8 @@ def _disinfecting(inp: ArbiterInputs, duty: str | None) -> str | None:
 def _mode_for(inp: ArbiterInputs, duty: str | None) -> str | None:
     """The mode row of the module table for ``duty``, as the pass's select offers it.
 
-    Idle writes no mode. The mode last written served the duty that just
-    finished, whose thermostat the plan has just satisfied, so it is the one
-    least likely to start anything; Heating + DHW would arm both thermostats
-    the plan kept off, and the other single duty arms the one it did not just satisfy.
+    Idle writes no mode: the one last written served the duty the plan has just satisfied, so it is the least
+    likely to start anything.
     """
     mode_state, duty = _slot_state(inp, "mode"), _disinfecting(inp, duty)
     if duty == "idle" or cooling_mode(inp):
@@ -1820,33 +1817,46 @@ def served_kw(coord: Any, split: tuple[float, float], signals: Any) -> float:
         duty_switch.record_for(coord), boost.held_for(coord), coord.arbiter_inputs(), split, dt_util.now())
 
 
-def barred(coord: Any, split: tuple[float, float], signals: Any) -> bool:
-    """Whether the pump's mode serves, or shows, one duty now and ``split`` books only the other, whose draw is then no command (#5209).
+def _duties(coord: Any, split: tuple[float, float], signals: Any) -> tuple[str, str, str]:
+    """The modes of the one duty ``split`` books, the one the pump is in and the one a pass at this instant serves; "" for both
+    or none. The pump is in the duty it shows, else in the one served.
 
-    A minimum leg, a held disinfection and a sweep's stand-down for a cold tank serve another duty than the step's. The
-    duty is the one a pass at this instant serves, read on copies of what it latches. A shared step's action books both
-    (one level, #4654), a frost hold ends with the supply, an action cut for another step has no duty to compare with.
+    A minimum leg, a held disinfection and a sweep's stand-down for a cold tank serve another duty than the step's,
+    read on copies of what the pass latches. A shared step's action books both (one level, #4654), a frost hold ends
+    with the supply, an action cut for another step has no duty to compare with.
     """
     held, rec, booked, now = state_for(coord), duty_switch.record_for(coord), coord.arbiter_inputs(), dt_util.now()
     if not _controls(booked) or held.step_cut not in (None, plan_step_start(now)):
-        return False
+        return "", "", ""
     inp = _effective(rec, boost.held_for(coord), booked, now)
     served = None if held.frost_holding else _leased(
         inp, copy.copy(held), _served(coord, inp, _step_duty(coord, inp, now), now, copy.copy(rec)), now)
-    other = {pump_mode.MODE_DHW: (True, False), pump_mode.MODE_HEAT: (False, True)}
-    shown = pump_mode.shown(_slot_state(inp, "mode"), signals, strict=True)
     floor, dhw = getattr(inp.plan, "duty_floor_kw", None), split[1] if inp is booked else 0.0
     books = planned_draw_runs(split[0], modulation_floor=floor), planned_draw_runs(dhw, modulation_floor=floor)
-    return books in (other.get(_mode_for(inp, served) or ""), other.get(shown.key or ""))
+    single = {(True, False): pump_mode.MODE_HEAT, (False, True): pump_mode.MODE_DHW}
+    shown, serves = (key if key in single.values() else "" for key in (
+        pump_mode.shown(_slot_state(inp, "mode"), signals, strict=True).key, _mode_for(inp, served)))
+    return single.get(books, ""), shown or serves, serves
 
 
-async def lead_kw(coord: Any, split: tuple[float, float], signals: Any) -> float:
-    """:func:`served_kw` for the frequency write. A pump that shows the other duty gets this minute's pass first
-    (off, the lead of its switch-on), so the frequency follows a mode taken at once in the same minute; a failing call is not repeated."""
-    if barred(coord, split, signals) and not holds(coord.entry, "arbiter_write:mode"):
+def barred(coord: Any, split: tuple[float, float], signals: Any) -> bool:
+    """Whether the pump is in one duty and ``split`` books only the other, whose draw is then no command (#5209)."""
+    step, pump, _serves = _duties(coord, split, signals)
+    return (step or pump) != (pump or step)
+
+
+async def lead_kw(coord: Any, split: tuple[float, float], signals: Any) -> tuple[float, str, str]:
+    """For the frequency write, ``split``'s draw, the pump's duty and the draw's own, which differ while :func:`barred`.
+
+    A pump that is in, or is to serve, the other duty gets this minute's pass first (off, the lead of its switch-on), so
+    the frequency follows a mode taken at once in the same minute; a failing call is not repeated."""
+    step, pump, serves = _duties(coord, split, signals)
+    if step and {pump, serves} - {"", step} and not holds(coord.entry, "arbiter_write:mode"):
         await _lead_mode(coord, True)
         await apply(coord)
-    return served_kw(coord, split, signals)
+    step, pump, _serves = _duties(coord, split, signals)
+    kw = _served_split_kw(duty_switch.record_for(coord), boost.held_for(coord), coord.arbiter_inputs(), split, dt_util.now())
+    return kw, pump or step, step or pump
 
 
 def _served_split_kw(rec: Any, held: Any, inp: ArbiterInputs, split: tuple[float, float], now: datetime) -> float:
@@ -2009,21 +2019,18 @@ class SupplyWiring:
     write: Callable[[bool], Awaitable[None]]
     #: The entry's :meth:`~.entry_tasks.EntryTasks.run`, which an unload awaits.
     run: Callable[[Any], Awaitable[None]]
-    #: Cut the action again for the step covering now, its boost overlay
-    #: re-applied; called only where :func:`step_gate` holds.
+    #: Cut the action again for the step covering now; called only where :func:`step_gate` holds.
     recut: Callable[[], None] = lambda: None
     #: The step-derived writers' one tail (:func:`run_writers`); returns
     #: whether a write is still owed.
     tail: Callable[..., Awaitable[bool]] | None = None
+    #: Whether the pump is in the other duty than the step's, whose frequency the tail then corrects.
+    kept: Callable[[], bool] = lambda: False
 
 
 def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetime | None = None) -> None:
     """Record the cycle's supply command for the step it was read in (``now``), so a switch slow past a
-    boundary leaves the new step to the tick; arm the tick once, on every install: its step half needs no switch.
-
-    ``wiring.write`` is the coordinator's gated switch write, the cycle's
-    own, so the tick passes the same cut-off hold and blocked-mode skip.
-    """
+    boundary leaves the new step to the tick; arm the tick once, on every install: its step half needs no switch."""
     held.supply = (plan_step_start(now or dt_util.now()), on)
     if held.supply_unsub is not None:
         return
@@ -2037,7 +2044,7 @@ def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetim
 
 async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | None = None) -> None:
     """At a step boundary, the step half (:func:`_step_writes`, every install, a
-    new step or a pending target), then the supply half (a switch configured).
+    new step, a pending target or a pump in the other duty), then the supply half (a switch configured).
 
     The cycle writes once per interval, so a step change would otherwise
     reach the pump up to one interval late (#2492). Only a change, a held write
@@ -2048,7 +2055,7 @@ async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | 
     if held.tail_lock.locked():
         return  # the cycle's tail runs: the next minute decides again
     step = plan_step_start(now)
-    if held.step_cut != step or held.step_pending:
+    if held.step_cut != step or held.step_pending or wiring.kept():
         async with held.tail_lock:
             await _step_writes(held, wiring, now)
     if EntryConfig.from_mapping(wiring.inputs().config).heat_pump_switch_entity:

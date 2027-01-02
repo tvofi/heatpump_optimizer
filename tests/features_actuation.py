@@ -8875,7 +8875,7 @@ def _al_freq(tank, signals=None, action=None, **plant):
     coord._freq_fallback, coord._measured_power, coord._pump_signals = False, None, _ca_pa.pump_signals.PumpSignals(**(signals or {}))
     learners_of(coord).freq_map = SimpleNamespace(recommend=lambda kw, lo, hi: asked.append(kw), summary=lambda lo, hi: {},
                                       evidence_exhausted=lambda kw, lo, hi: asked.append(kw))
-    coord._freq_watchdog = SimpleNamespace(commanded=50.0, strikes=0, note_report=lambda hz, active: struck.append(active))
+    coord._freq_watchdog = SimpleNamespace(commanded=50.0, strikes=0, note_report=lambda hz, active: struck.append(active), due=lambda shown, step, hz: hz)
     _ca_dt.freeze(_FB_T0 + timedelta(minutes=16))
     try:
         _asyncio.run(Coord._command_frequency(coord))
@@ -8934,19 +8934,21 @@ R.check(
 
 
 def _fk_day(duties, new=None, *, at=8, minutes=31, every=30, cycle=(), boost=None, options=("Heating", _DHW_AL, _BOTH_AL),
-            deaf=(), fails=False, calls=None, **cfg):
+            deaf=(), fails=False, calls=None, turns=None, **cfg):
     """The production coordinator minute by minute on ``duties`` at 20 Hz per kW, ``new`` the plan of a cycle at minute ``at``.
 
     (minute, Hz, mode of the pump) of each frequency write, and (minute, Hz) of each change of the published one. The step tick
     runs ahead of the arbiter's pass, a disinfection holds through the ``cycle`` minutes, and the clock moves at every reading.
-    The pump takes a mode as it is written; in the ``deaf`` minutes the call changes nothing, or ``fails``. ``calls``: their minutes."""
+    The pump takes a mode as it is written; in the ``deaf`` minutes the call changes nothing, or ``fails``. ``calls``: their minutes.
+    ``turns``: the modes the pump goes over to by itself, by minute. "S" in ``duties`` heats with 3 kW."""
     hass, data = _r11ar_hass(options=options), {**_r11ar_config(), "heat_pump_min_power": 1.0, "heat_pump_max_power": 4.0, **cfg}
     entry = FakeEntry(data={k: v for k, v in data.items() if v is not None}, entry_id=f"fk_{next(_R11AR_IDS)}")
-    shows, take, turns = data.get("heat_pump_mode_entity") or "select.pump_mode", hass.services.async_call, [] if calls is None else calls
+    shows, take, asks = data.get("heat_pump_mode_entity") or "select.pump_mode", hass.services.async_call, [] if calls is None else calls
     if hass.states.get(shows) is None:
         hass.states.set(shows, FakeState("Heating", attributes={"options": list(options)}))
     coord, tick, sent, shown = _r11ar_coord(hass, entry), _cs_itertools.count(), [], []
-    coord._mode, coord._optimization_result = _PA_AUTO, _r11ar_plan(duties)
+    coord._mode, coord._optimization_result = _PA_AUTO, _r11ar_plan(duties.lower())
+    coord._optimization_result.power_schedule = [3.0 if c == "S" else kw for c, kw in zip(duties, coord._optimization_result.power_schedule)]
     learners_of(coord).freq_map.recommend = lambda kw, lo, hi: min(max(20.0 * kw, lo), hi) if kw > 0.0 else None
     held, inputs, real, clock = _ca_pa.state_for(coord), coord.arbiter_inputs, (_ca_dt.now, _ca_dt.utcnow), [0]
     if cycle:
@@ -8956,7 +8958,7 @@ def _fk_day(duties, new=None, *, at=8, minutes=31, every=30, cycle=(), boost=Non
 
     async def device(domain, service, call=None, **kw):
         if service == "select_option":
-            turns.append(clock[0])
+            asks.append(clock[0])
             if clock[0] in deaf and fails:
                 raise RuntimeError("the pump's cloud does not answer")
             if clock[0] in deaf:
@@ -8969,6 +8971,7 @@ def _fk_day(duties, new=None, *, at=8, minutes=31, every=30, cycle=(), boost=Non
         for clock[0] in range(minutes):
             m = clock[0]
             _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=m))
+            hass.states.get(shows).state = (turns or {}).get(m, hass.states.get(shows).state)
             turned = new is not None and m == at
             if turned:
                 coord._optimization_result = _r11ar_plan(new)
@@ -9002,6 +9005,7 @@ _fk_kept = {
     "the same, kept to the step's last minute": _r11ar_try(lambda: _fk_day("ssss", "dsss", at=14, mode_leg_dhw_min_minutes=15)),
     "heating kept over a hot-water step": _r11ar_try(_fk_day, "dddd", "sddd"),
     "a disinfection held over a heating step": _r11ar_try(lambda: _fk_day("dsss", cycle=range(30))),
+    "one that begins with a harder heating step": _r11ar_try(lambda: _fk_day("sSSS", cycle=range(15, 40))),
 }
 R.check(
     "#5209: while the pump is kept in the other duty than the step's, by a minimum leg or a held disinfection, no frequency is sent or "
@@ -9016,6 +9020,7 @@ R.check(
             [(0, 40.0), (8, None), (10, 30.0), (15, None), (20, 40.0)]),
         "a disinfection held over a heating step": (
             [(0, 40.0, _DHW_AL), (30, 30.0, "Heating")], [(0, 40.0), (15, None), (30, 30.0)]),
+        "one that begins with a harder heating step": ([(0, 30.0, "Heating")], [(0, 30.0), (15, None)]),
     },
     f"{_fk_kept}",
 )
@@ -9041,7 +9046,41 @@ R.check(
     f"{_fk_shown} {_fk_calls}",
 )
 
-def _fk_quiet(duties):
+_fk_sensor = {"heat_pump_mode_entity": "sensor.pump_mode"}
+_fk_turns = {
+    "over to hot water and back in a heating step": _r11ar_try(
+        lambda: _fk_day("sdss", minutes=46, turns={15: _DHW_AL, 30: "Heating", 36: _DHW_AL, 42: "Heating"}, **_fk_sensor)),
+    "the same, a hot-water step known but never served": _r11ar_try(lambda: _fk_day("sds", minutes=41, turns={36: _DHW_AL}, **_fk_sensor)),
+    "over to a duty no step has booked yet": _r11ar_try(lambda: _fk_day("ss", turns={8: _DHW_AL}, **_fk_sensor)),
+    "over within five minutes of a write": _r11ar_try(lambda: _fk_day("dss", turns={0: _DHW_AL, 15: "Heating", 17: _DHW_AL}, **_fk_sensor)),
+    "back the minute after the correction": _r11ar_try(
+        lambda: _fk_day("sd", turns={15: _DHW_AL, 17: "Heating", 21: _DHW_AL}, **_fk_sensor)),
+    "back two minutes after it": _r11ar_try(lambda: _fk_day("sd", turns={15: _DHW_AL, 17: "Heating", 22: _DHW_AL}, **_fk_sensor)),
+    "told hot water, still in the heating the step books": _r11ar_try(lambda: _fk_day("ssss", "dsss", deaf=range(8, 31))),
+}
+R.check(
+    "#5209: a pump that goes over to the other duty by itself is sent the frequency last due for that duty, in the same minute or five "
+    "minutes after the last write, none where none was due yet; one still in the step's duty keeps the step's",
+    _fk_turns == {
+        "over to hot water and back in a heating step": (
+            [(0, 30.0, "Heating"), (15, 40.0, _DHW_AL), (30, 30.0, "Heating"), (36, 40.0, _DHW_AL), (42, 30.0, "Heating")],
+            [(0, 30.0), (15, 40.0), (30, 30.0), (36, None), (42, 30.0)]),
+        "the same, a hot-water step known but never served": (
+            [(0, 30.0, "Heating"), (36, 40.0, _DHW_AL)], [(0, 30.0), (15, None), (30, 30.0), (36, None)]),
+        "over to a duty no step has booked yet": ([(0, 30.0, "Heating")], [(0, 30.0), (8, None)]),
+        "over within five minutes of a write": (
+            [(0, 40.0, _DHW_AL), (15, 30.0, "Heating"), (20, 40.0, _DHW_AL)], [(0, 40.0), (15, 30.0), (17, None)]),
+        "back the minute after the correction": (
+            [(0, 30.0, "Heating"), (15, 40.0, _DHW_AL), (20, 30.0, "Heating"), (25, 40.0, _DHW_AL)], [(0, 30.0), (15, 40.0), (17, None), (21, 40.0)]),
+        "back two minutes after it": (
+            [(0, 30.0, "Heating"), (15, 40.0, _DHW_AL), (20, 30.0, "Heating"), (25, 40.0, _DHW_AL)], [(0, 30.0), (15, 40.0), (17, None), (22, 40.0)]),
+        "told hot water, still in the heating the step books": ([(0, 30.0, "Heating")], [(0, 30.0), (8, None), (15, 30.0)]),
+    },
+    f"{_fk_turns}",
+)
+
+
+def _fk_quiet(duties, **kw):
     """The arbiter's passes in a day of ``duties``, and whether each tail still owed a write."""
     real, passes, owed = (_ca_pa.apply, _ca_pa.run_writers), [], []
 
@@ -9054,13 +9093,16 @@ def _fk_quiet(duties):
         return owed[-1]
     _ca_pa.apply, _ca_pa.run_writers = counted, told
     try:
-        _fk_day(duties)
+        _fk_day(duties, **kw)
     finally:
         _ca_pa.apply, _ca_pa.run_writers = real
     return len(passes), owed
 
 
 _fk_passes = _r11ar_try(_fk_quiet, "s-")
+_fk_watched = [_r11ar_try(lambda: _fk_quiet("ss", turns={8: _DHW_AL}, freq_control_mode=mode, **_fk_sensor))[1] for mode in ("observe", "control")]
+R.check("null control: a pump in the other duty has the step's writers run each minute under frequency control only",
+        _fk_watched == [[False] * 3, [False] + [True] * 23], f"{_fk_watched}")
 R.check("null control: an idle step after heating starts no pass but the 31 minutes' and the two cycles', and owes no frequency",
         _fk_passes == (33, [False] * 3), f"{_fk_passes}")
 
