@@ -10,9 +10,9 @@ document and the obligation each carries; the named file is the policy, not
 this summary. Where this README and a policy file disagree, the policy file
 wins.
 
-**It describes `main`.** Everything it names is written from the tree, and
-`tests/doc_claims.py` resolves each path, script argument, workflow job,
-ledger kind and diagram node it names. A page that describes a shape still to
+**It describes `main`.** Everything it names is written from the tree;
+`tests/doc_claims.py` resolves the paths, script arguments, workflow jobs,
+ledger kinds and diagram nodes in its prose and mermaid figures. A page that describes a shape still to
 land marks each such element with a Wave 10 roster group (`wave-r10-groups.json`,
 `R10-*` only): `[target: <group>]` for an element that exists once the group merges,
 `[retired-by: <group>]` for one the group removes, and `; owner step` where
@@ -74,7 +74,7 @@ round adds its own directory rather than rewriting an earlier one.
 | `tools/audit/seat/INSTRUMENTS.md` | `tools/audit/seat/` | the operator's guide to the seat instruments: what each does and which refusal saves you (usage, not policy) |
 | role contracts | `dev/governance/roles/` | 18 contracts: `COMMON.md` (the finder's contract), `fixer.md`, `fix-review.md`, `designer.md`, `design-review.md`, `verifier.md`, `judge.md`, `root-cause.md`, `orchestrator.md`, `architect-planner.md`, `evaluator.md`, `plan-review.md`, `proposal-triage.md`, `standing.md`, `standing-dispatch.md`, `standing-merge.md`, `standing-roster.md`, `standing-tick.md` |
 | rules | `dev/governance/rules/` | the canonical rule files; `.claude/rules/` is generated from them by `node tools/policy/rules_sync.mjs`, never edited by hand |
-| dimension briefs | `dev/governance/dimensions/` | each in the owner's words: what the dimension measures and how |
+| dimension briefs | `dev/governance/dimensions/` | what each dimension measures and how |
 | decisions | `dev/governance/decisions/` | the ADRs: the identity split, the merge boundary, verdict authorship, the design seats |
 | audit contract | `dev/audit/README.md` | the harness contract, the evidence layout, and the instruments a judge still re-runs |
 | suite manual | `tests/README.md` | what each gate script pins, how the scoped gate selects, and why a test that re-implements a production formula pins nothing |
@@ -93,10 +93,12 @@ train → merge → record → stamp. The order is the orchestrator's contract,
 `dev/governance/roles/orchestrator.md`, with the design step from
 `dev/governance/roles/designer.md` and `dev/governance/roles/design-review.md`.
 
-1. **Audit: find, verify, judge.** One finder per scope of
-   `dev/audit/config/scopes.json`, against a pinned baseline, under
+1. **Audit: find, verify, judge.** Finders per scope of
+   `dev/audit/config/scopes.json` (a product dimension's with an independent
+   twin), against a pinned baseline, under
    `dev/governance/roles/COMMON.md`: a finding carries a claim, evidence, a
-   harness, a metric, a perturbation and a null control.
+   harness, a metric and a perturbation, and a cost, gain or time claim a null
+   control.
    `dev/governance/roles/verifier.md` carries three lenses over every finding,
    and a refute sends it to the judge as disputed; `dev/governance/roles/judge.md`
    decides, and a finding whose harness does not move under its own
@@ -111,9 +113,10 @@ train → merge → record → stamp. The order is the orchestrator's contract,
    control for every quantified claim. The handoff freezes the branch.
 4. **Fix review.** `dev/governance/roles/fix-review.md`: a fresh context in a
    detached worktree at the head SHA, using the finder's harness, never the
-   fixer's. A head that moved under the review is a blocked verdict.
+   fixer's. A head whose own diff moved under the review is a blocked
+   verdict.
 5. **Train and merge.** `tools/audit/seat/merge_train.py` lands verdicted pull
-   requests in order at a pitch, and stops at the first refusal.
+   requests in order, and stops at the first refusal.
 6. **Record.** The record is the pull-request list and #3394:
    `tools/audit/seat/postmerge.py` posts one #3394 line per merge. No seat
    writes a per-PR row; `tools/audit/seat/record_row.py` drives the
@@ -133,8 +136,8 @@ train → merge → record → stamp. The order is the orchestrator's contract,
 - **Seat interpreter.** `tools/audit/seat/seat_venv.sh` builds the seat
   interpreter from the CI pins; `--check` reports what it holds. Do not run the
   gate on a system Python.
-- **Gate lease.** `python3 tests/gate_lock.py needs-lease <script>` says which
-  lease a script takes; hold one by hand only through `tests/gate_lock.py`,
+- **Gate lease.** `python3 tests/gate_lock.py needs-lease <file>`, the file
+  listing script names, says which lease they take; hold one by hand only through `tests/gate_lock.py`,
   never with `mkdir`.
 - **Scoped gate.** On a branch, run only what the diff can reach, against the
   merge base:
@@ -293,8 +296,8 @@ flowchart TB
         hold[("relay hold list")]
         ledger[("obligations ledger")]
         board[("board file")]
-        roster[("roster branch<br/>handoff/audit-r11-roster")]
-        sdoc[("state documents and plan page<br/>handoff/audit-r11-plan")]
+        roster[("roster branch<br/>handoff/audit-rN-roster")]
+        sdoc[("state documents and plan page<br/>handoff/audit-rN-plan")]
         pr[("pull request")]
         thold[("train-hold ref")]
         hbref[("heartbeat ref")]
@@ -403,8 +406,8 @@ cites any file but that script.
 
 How to read a row:
 
-- A person's row cites the contract or instrument guide that says the person
-  does it; the one-script rule binds script actors only.
+- A person's row cites the contract, instrument guide or script that says the
+  person does it; the one-script rule binds script actors only.
 - A script that writes through a helper it runs is drawn as the writer, and
   the helper is not a node: `tools/audit/seat/open_pr.sh` runs
   `tools/pr/app_push.sh` and `tools/audit/seat/ledger.py`, the relay runs its pull-request updater, and
@@ -460,11 +463,12 @@ The parts, one by one:
   pass, the tick, the train's sweep when started with `--sweep`, and the
   heartbeat, in that order. `tools/audit/seat/beatd.py` runs the job table
   `tools/audit/seat/beatd.jobs.json`, where an unreadable table refuses to
-  start. The figure draws three of its jobs, each of which writes a store
-  drawn here: `roster-drain`, `plan-beat` and `opener`. No beat job runs the
-  relay, the tick, the train or the heartbeat.
+  start. The figure draws four of its jobs, each of which writes a store
+  drawn here: `roster-drain`, `plan-beat`, `opener` and `postmerge-drain`. No
+  beat job runs the relay, the tick or the heartbeat; the `churn` job's guard
+  can add to the train.
 - **A seat is started by the orchestrator.** `tools/audit/seat/cloud_dispatch.py`
-  publishes the dispatch ref, records the dispatch through
+  publishes the dispatch ref, records a reviewer's dispatch through
   `tools/audit/seat/bus.sh` and prints the payload; it fires no seat.
 - **The bus refs** are the seats' only channel to the orchestrator: a fixer
   pushes `handoff/<topic>` and `handoff-body/<topic>`, a cloud reviewer
@@ -494,7 +498,7 @@ The parts, one by one:
 - **The relay's hold list** is a file under the state directory, one pull
   request number per line. No script writes it; the relay's header says
   only the orchestrator does.
-- **The roster branch**, `handoff/audit-r10-roster`, is written through
+- **The roster branch**, `handoff/audit-r<N>-roster` of the newest round, is written through
   `tools/audit/seat/roster_edit.py`, which the queue, the stage sync and
   the relay's carry fold each call. `tools/audit/seat/roster_queue.py`,
   the `roster-drain` job, drains queued edits into it, and
@@ -535,9 +539,9 @@ sequenceDiagram
     F->>B: push handoff/topic and handoff-body/topic
     Note over B,RL: handoff-no-pr opens
     OP->>M: open the pull request at the head SHA
-    Note over RL,M: handoff-no-pr closes, reviewer-fire opens
+    Note over RL,M: handoff-no-pr closes
     O->>RV: dispatch at the reviewable head SHA
-    Note over O,RV: reviewer-fire closes
+    
     RV->>B: push the verdict to a probe ref
     Note over B,RL: probe-ref opens
     RL->>M: post the verdict, then confirm
@@ -552,9 +556,9 @@ sequenceDiagram
 - The ledger kinds the notes name are keys of `KINDS` in
   `tools/audit/seat/ledger.py`. A derived kind "opens" when a pass first
   computes it and "closes" when a pass no longer does.
-- **The reviewable head is a SHA.** A head that moved under a review is a
-  blocked verdict, never a re-read: "moved" means the head SHA, not the body
-  bytes. `dev/governance/roles/fix-review.md` is the rule.
+- **The reviewable head is a SHA.** A head whose own diff moved under a review
+  is a blocked verdict; a verdict carries to a later head whose own diff is
+  unchanged. `dev/governance/roles/fix-review.md` is the rule.
 - **The end state** of the programme is no open pull request and no owed
   handoff: every obligation the ledger names is closed.
 
@@ -562,7 +566,7 @@ sequenceDiagram
 
 | step | decided by | carried out by |
 |---|---|---|
-| which group a seat works, and when | the orchestrator | `tools/audit/seat/cloud_dispatch.py` writes the dispatch record |
+| which group a seat works, and when | the orchestrator | `tools/audit/seat/cloud_dispatch.py` publishes the dispatch ref |
 | whether a design is sound | the design reviewer | the orchestrator reads the verdict back before dispatching the fixer |
 | what a fix is and what it proves | the fixer | `tools/pr/prepr.sh` and the scoped gate refuse what is missing |
 | whether a fix merges | the fix reviewer, at one head SHA | `tools/audit/seat/bus.sh` posts it; the relay grades a cloud verdict |
@@ -582,5 +586,5 @@ git ls-files 'dev/audit/harnesses/*' | while read -r f; do
 done
 ```
 
-Each harness states in its own header what it measures and how it is run;
-`dev/audit/README.md` is the contract a harness keeps.
+`dev/audit/README.md` is the contract a harness keeps: a header saying what
+it measures and how it is run.

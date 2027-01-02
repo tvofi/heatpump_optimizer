@@ -13,7 +13,7 @@ which seat; this file does not repeat that list. The rest of the layout:
 ```
 dev/audit/config/             finding.schema.json (a finding without evidence cannot be returned), scopes, ledgers
 dev/audit/rounds/round<N>/    a round's reports, harnesses and verdicts
-tools/audit/seat/             the stateless seat instruments; each carries --self-test
+tools/audit/seat/             the stateless seat instruments
 ```
 
 ## Running a round: the playbook
@@ -78,8 +78,8 @@ copied here):
 - **Instrument freeze and production share**: `orchestrator.md` section 5,
   `proposal-triage.md` and `dev/governance/rules/ratchet-budgets.md` govern the
   freeze, the over-20% improvement exemption and machinery vs production slots
-  (`DEFAULT_CAPS` and `PRODUCTION_SLOTS` in `tools/plan/replan.py`, checked by
-  `tools/audit/seat/pr_cap.py dispatch-gate --machinery`).
+  (`DEFAULT_CAPS` in `tools/plan/replan.py`, `PRODUCTION_SLOTS` in
+  `tools/audit/seat/pr_cap.py`, checked by `pr_cap.py dispatch-gate --machinery`).
 - **Architecture score and non-regression baseline**: the round target in
   `architect-planner.md` is a floor, not a cap; a seat aims at sounder code and
   is never credited for dS alone (`tools/audit/archscore/score.py`, `fixer.md`
@@ -88,7 +88,7 @@ copied here):
 - **Pointers only** (read the home directly):
   - generality matrix and no-worse rule: `dev/governance/dimensions/D12.md`,
     `fixer.md` step 17, `dev/programme/RULINGS.md`
-  - no deferral between rounds: `dev/programme/RULINGS.md`, decision 0016
+  - no deferral between rounds: `dev/programme/RULINGS.md`
   - cloud tests as stand-in: `dev/programme/RULINGS.md`
   - model routing: `dev/programme/RULINGS.md`, `orchestrator.md` section 5
   - checks before a batch head is named: `tools/audit/seat/batch_build.py`
@@ -138,8 +138,7 @@ without reading the finding, so it has to carry everything:
   line), the exact command to run it, the expected value ± tolerance, the
   baseline SHA it was measured against, and the machine.
 - It runs from the repository root with `PYTHONPATH=tests/hastub` and never
-  `cd`s elsewhere: `tests/harness.py` inserts relative paths, `tests/golden.py`
-  opens `tests/golden/` relatively.
+  `cd`s elsewhere: `tests/golden.py` opens `tests/golden/` relatively.
 - Its first lines, before any numpy import, copy `tests/stress.py`'s thread
   pin — `os.environ.setdefault` for `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`,
   `MKL_NUM_THREADS`, `NUMEXPR_NUM_THREADS`, `VECLIB_MAXIMUM_THREADS`, all `"1"`.
@@ -166,7 +165,7 @@ without reading the finding, so it has to carry everything:
   production edit under which the number must change in a stated direction.
   Perturb in memory (`mock.patch.object`, an attribute swap); an on-disk edit
   goes in a worktree of its own, never a tree another run imports from — the
-  gate lease serialises `stress.py` alone, not an import (round 8 judge note 3).
+  gate lease serialises gate runs, not an import (round 8 judge note 3).
   A RESULT computed from constants — `2·n+1` from the bounds shape,
   without hooking `simulate_step` — is voided by the judge.
 
@@ -179,12 +178,12 @@ moves.
 
 | Need | Reuse | Note |
 |---|---|---|
-| A realistic coordinator payload | `tests/golden.py:_capture_coordinator(config)` and `coordinator_scenarios()` | 5 topologies (`coord_minimal`, `coord_dhw`, `coord_two_zone`, `coord_grid_fee`, `coord_all_features`); freezes the clock at `START`; injects 48 h of prices and forecasts |
+| A realistic coordinator payload | `tests/golden.py:_capture_coordinator(config)` and `coordinator_scenarios()` | the topologies `coordinator_scenarios()` keys; freezes the clock at `START`; injects 48 h of prices and forecasts |
 | A plan scenario | `tests/golden.py:make(...)` and `SCENARIOS` | `capture(name, spec)` records everything; `assert_invariants` runs on record and check |
 | Every entity through the real setup | `tests/entities.py:collect(module, data, coordinator)` | drives `async_setup_entry`; `_honest_coordinator(extra_config, states, dhw)` builds a coordinator with one input cycle done |
 | A coordinator in feature tests | `tests/features.py:_t2_coord(states, **extra)`, `_zone_coord`, `_write_coord` | `features.py` cannot be imported — copy the two-liner `HeatPumpOptimizerCoordinator(FakeHass(states), FakeEntry(data=cfg))` |
 | The CPU-time ruler | `tests/stress.py:reference_solve()` and `Calibration` | fixed L-BFGS-B over a seeded vector; never "improve" it |
-| The 51-combination sweep (`sweep_combinations()`) | `tests/stress.py:build_case(...)`, `SEASONS`, `BUILDINGS` | thread pin (the `os.environ.setdefault` loop) must precede the `numpy` import |
+| The stress sweep (`sweep_combinations()`) | `tests/stress.py:build_case(...)`, `SEASONS`, `BUILDINGS` | thread pin (the `os.environ.setdefault` loop) must precede the `numpy` import |
 | Closed-loop days | `tests/rolling.py:run_rolling(...)` | `learn=True` drives the real coordinator's learner; `SLOW=1` only |
 | Challengers and null control | `tests/optimality.py` (`setup`, `evaluate`, `mock.patch.object`), `tests/backtest.py:score`, `tests/profiles.py` | price profiles `winter_typical`, `winter_extreme`, `summer_typical`, `summer_negative`, `shoulder`, `winter_narrow`, `winter_moderate`, `flat`; weather `winter_cold`, `winter_mild`, `summer_warm`, `summer_cool`, `shoulder` |
 | The card in Node | `tests/card_rig.mjs:buildCard`, `planStates`, `makeCardContext`, `qaTopologies` | the DOM stub returns a constant 900×400 rectangle: no geometry |
@@ -207,12 +206,12 @@ moves.
   invisible to both and to `no-copies`.
 - The assertion `tests/closure.py`'s `SLOW_GATED` comment places in
   `tests/entities.py` (each name `SLOW`-gated in `run.sh`) does not exist.
-- `HeatPumpOptimizerSensorBase.__init_subclass__` wraps every subclass's
+- `HeatPumpOptimizerEntity.__init_subclass__` wraps every subclass's
   `native_value` and `extra_state_attributes` in a non-finite scrub; deleting
   a per-sensor guard will not reproduce a non-finite publish.
-- `optimizer.py`'s GIL yields are its `sleep(0.002)` calls: between
-  L-BFGS-B starts (`_multi_start_minimize`), in `_lbfgsb_restart` and at the
-  DHW-to-space seam; grep, never count them.
+- `optimizer.py`'s GIL yields are `sleep(0.002)` in `_lbfgsb_restart` and at
+  the DHW-to-space seam, and `_gil_yield` (`sleep(0)`) in each objective
+  evaluation; grep, never count them.
 
 `check_scopes.py` refuses a round on `scopes.json`'s seats, tree coverage, an
 uncited harness and, by `--round`, a missing start evaluation.
@@ -241,5 +240,5 @@ evidence is archived, instruments are kept.
 |---|---|---|---|
 | `j5_gil.py` | starvation share = sum(heartbeat gaps > 5 ms) / solve wall, on a real asyncio loop with a 1 ms heartbeat and `HeatPumpOptimizer.optimize` submitted the way production submits it | `8542e51` (W3-G3, #290 #199) | the #290 judge built it |
 | `h8_single_scenario.py` | whether the stress gate detects a 2x regression confined to one scenario, and stays quiet on a multi-start basin flip (#346) | `291ae76` (#378) | anyone changing `tests/stress.py`'s per-scenario or solver-work rules |
-| `h9_basin_coverage.py` | how many of the 51 sweep scenarios the solver-work rule judges rather than exempts, against the tree's own floor (#387) | `32f309f` (#388) | the same |
+| `h9_basin_coverage.py` | how many of the sweep's scenarios the solver-work rule judges rather than exempts, against the tree's own floor (#387) | `32f309f` (#388) | the same |
 | `k1725_blas_kernel_gap.py` | the ftol check's arms and the R9-F2.1 P3 margins, per OpenBLAS kernel via `OPENBLAS_CORETYPE` | `613bff1b` (#1726, #1725) | anyone adding a knife-edge optimizer comparison (`tests/README.md`'s kernel rule) |
