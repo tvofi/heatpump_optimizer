@@ -105,3 +105,5 @@
 1798850032 INBOX acked through 6
 1798850053 CKPT final code pushed 696222f63b; body passes prepr; gate finishing snapshot 44dec67d7e59
 1798850057 HB waits for done-gate
+1798850058 HB waits for done-gate
+1798850059 HB waits for done-gate
