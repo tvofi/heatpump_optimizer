@@ -1,0 +1,9 @@
+CMD: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<repo>/tests:<repo>/tests/hastub:<repo>/custom_components python3 tests/mutation_table.py --scope changed --base 463533c559bff0b71d7bbfaf04ce4f56f1624565 --max 0
+START 2027-01-02T15:22:11Z head=46f9706a5ed536d6761973a1623bd210cacc412a
+  0 unpinned site(s) of 13361 candidate sites, 0 at the ratchet base 463533c559bff0b71d7bbfaf04ce4f56f1624565; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 4 production file(s) whose code this diff adds or modifies
+  SKIP tests/typing_ruler.py (HPO_TYPING_PYTHON is unset, so it checks no mutant)
+  no mutant is both generatable and drivable
+
+MUTATION TABLE PASSED (empty pool)
+END 2027-01-02T15:23:10Z rc=0
