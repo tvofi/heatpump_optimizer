@@ -83,9 +83,9 @@ def run_level(held_kw: float | None, config: Any, params: ThermalParameters, cap
     and hot water. The level is this run's alone, so the limit wins: one such step under ``caps`` and the solve is the
     house's own. ``None`` too where the plan writes the power: that draw is the plan's own echo.
     """
-    if held_kw is None or probe_install(config).plan_writes_power():
+    if held_kw is None or held_kw <= params.min_electrical_power or probe_install(config).plan_writes_power():
         return None
-    level = min(max(params.min_electrical_power, held_kw), params.max_electrical_power)
+    level = min(held_kw, params.max_electrical_power)
     return level if runs.off_under_floor(None, caps, level) is None else None
 
 
