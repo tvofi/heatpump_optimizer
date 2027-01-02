@@ -2189,10 +2189,11 @@ the settings as they stand, and the learners start collecting evidence again
 from there; the plan is recalculated straight away. `learners` names which:
 `house_heat_loss_scale`, `lower_floor_loss_ratio`, or both when left empty. The
 comfort weight and the hot-water, COP and defrost learners are left alone. The
-**Learning Reset Heat Loss** button resets both. Changing a
-temperature sensor (indoor, lower floor, outdoor, supply, buffer or hot water)
-resets every learner fitted on it, because evidence fitted against one sensor
-says nothing about another. One exception: a room heat source keeps its learned
+**Learning Reset Heat Loss** button resets both. Replacing or adding a sensor or
+meter a learner is fitted on resets that learner, because evidence fitted
+against one sensor says nothing about another. A sensor that is moved or
+recalibrated keeps its name and cannot be noticed: use this service, or the
+button, after moving the indoor or lower floor sensor. One exception: a room heat source keeps its learned
 surface coefficient and decay time when the indoor sensor changes.
 **`factory_reset`** returns one entry's `scope` — `settings`, `learners` or
 `both` — to its defaults, exactly as

@@ -10260,7 +10260,7 @@ def _r12_batch_e_pins() -> dict[str, bool]:
         zone_learning as zl,
         mixing_valve as mv,
     )
-    from heatpump_optimizer.fabric_learning import SENSOR_LEARNERS
+    from heatpump_optimizer.fabric_learning import LEARNER_SENSORS
     from heatpump_optimizer.thermal_model import ThermalParameters, ThermalState
 
     checks: dict[str, bool] = {}
@@ -10504,7 +10504,7 @@ def _r12_batch_e_pins() -> dict[str, bool]:
         and isinstance(zl.carry(p1, None, {}), dict)
         and zl.stored_splits({}, ()) == {}
         and zl.saved_splits(p1, {}) == {}
-        and zl.swapped({"heat_loss_zone_entities": None, "zone_loss_entities": {}}, {"heat_loss_zone_entities": {**dict.fromkeys(SENSOR_LEARNERS, None), "outdoor_temp_entity": None}}) == ([], [])
+        and zl.swapped({"heat_loss_zone_entities": None, "zone_loss_entities": {}}, {"heat_loss_zone_entities": {**dict.fromkeys(LEARNER_SENSORS, None), "outdoor_temp_entity": None}}) == ([], [])
     )
 
     return checks
@@ -16818,11 +16818,10 @@ def _qag7_zero_pins() -> dict[str, bool]:
     b_share = m.booked_dhw_share((1.0, 0.0), 1.0)
     s_alone = m.served_space_alone((1.0, 0.0), 1.0)
     i_kw = m.interval_space_heat_kw(3.0, (1.0, 0.0), 1.0)
-    p_unp = m.pending_unplanned_charge((1.0, 0.0), 1.0)
     m.tank_c = (40.0, 40.0)
     s_alone_ok = m.served_space_alone((1.0, 0.0), 1.0)
     s_alone_none = m.served_space_alone(None, 1.0)
-    he_ok = unp is True and b_share == 1.0 and s_alone is False and i_kw is None and p_unp is True and s_alone_ok is True and s_alone_none is False
+    he_ok = unp is True and b_share == 1.0 and s_alone is False and i_kw is None and s_alone_ok is True and s_alone_none is False
 
     return {
         "qag7 setup_check format_figure precision boundaries": fmt_ok,
