@@ -1422,11 +1422,6 @@ def _owner_pins() -> None:
         # A numpy integer is the int it holds; a numpy bool is still a bool.
         ("payload_number reads numpy.int64(7) as 7", payload_number(np.int64(7)), 7),
         ("payload_number refuses numpy.bool_(True)", payload_number(np.bool_(True)), None),
-        # A published zero price is not a price: the contract's is used.
-        ("_gap_energy_rate falls back to the contract price at a zero spot price",
-         sensor._gap_energy_rate({"current_price": 0.0}, {"contract_fixed_price": 0.8}), 0.8),
-        ("_gap_energy_rate keeps a positive spot price (control)",
-         sensor._gap_energy_rate({"current_price": 0.5}, {"contract_fixed_price": 0.8}), 0.5),
         ("zone_setpoint_attributes keeps upper and lower apart",
          zone_setpoint_attributes({"upper_setpoint": 21.0, "lower_setpoint": 19.0}),
          {"upper_floor_setpoint": 21.0, "lower_floor_setpoint": 19.0}),

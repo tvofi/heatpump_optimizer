@@ -988,10 +988,7 @@ def capture_coordinator(config: dict) -> dict:
 
 def _capture_coordinator(config: dict) -> dict:
     from harness import FakeEntry, FakeHass, FakeState
-    from heatpump_optimizer.coordinator import (
-        HeatPumpOptimizerCoordinator,
-        _with_sensor_advisor,
-    )
+    from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator
 
     hass = FakeHass()
     for eid in config.get("pv_forecast_entities") or ():
@@ -1044,10 +1041,8 @@ def _capture_coordinator(config: dict) -> dict:
     data = coord._build_data_dict()
     # Sensors read ``coordinator.data``. Leaving it unset is why a
     # ``native_value`` mutant executed no line while these fixtures built.
-    # They read what a cycle publishes: the built dict (``data`` below, as
-    # recorded) plus the sensor advisor's ranking, which the cycle adds off
-    # the loop (D9-s2-01) and the plan sensors publish.
-    coord.data = asyncio.run(_with_sensor_advisor(coord, dict(data)))
+    # They read what a cycle publishes: the built dict (``data`` below, as recorded).
+    coord.data = dict(data)
 
     # ``last_optimization``/``next_optimization`` are wall-clock and would make
     # every diff noise; the rest of the dictionary is a pure function of state.

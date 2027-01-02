@@ -12737,19 +12737,22 @@ R.check(
 )
 
 
-def _cb_dhw_gap(cfg):
-    rows = _cb_topo.rank_sensor_gaps(cfg, dhw_extra_kwh=10.0, dhw_price=2.0)
-    return next(r["sek_per_month"] for r in rows if r["key"] == _cb_const.CONF_DHW_TEMP_ENTITY)
+from heatpump_optimizer import input_rank as _cb_ir  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _cb_TP  # noqa: E402
+
+
+def _cb_dhw_missing(cfg):
+    return _cb_const.CONF_DHW_TEMP_ENTITY in [r.key for r in _cb_ir.missing(cfg, _cb_TP.from_config(dict(cfg)))]
 
 
 _cb_probed = {**_CB_CFG, _cb_const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer"}
 R.check(
-    "combi advisor: with a buffer probe the hot water probe's miss prices nothing; "
-    "null controls: without the buffer probe, and off combi with it, it prices the coast",
-    _cb_dhw_gap(_cb_probed) == 0.0
-    and _cb_dhw_gap(_CB_CFG) > 0.0
-    and _cb_dhw_gap({k: v for k, v in _cb_probed.items() if k != _cb_const.CONF_COMBI_STORE}) > 0.0,
-    f"{_cb_dhw_gap(_cb_probed)} {_cb_dhw_gap(_CB_CFG)}",
+    "combi advisor: with a buffer probe the hot water probe is omitted; "
+    "null controls: without the buffer probe, and off combi with it, it is ranked",
+    not _cb_dhw_missing(_cb_probed)
+    and _cb_dhw_missing(_CB_CFG)
+    and _cb_dhw_missing({k: v for k, v in _cb_probed.items() if k != _cb_const.CONF_COMBI_STORE}),
+    f"{_cb_dhw_missing(_cb_probed)} {_cb_dhw_missing(_CB_CFG)}",
 )
 
 # The pre-fill: the type is the flow's shortcut to two numbers.
@@ -20662,10 +20665,8 @@ R.check(
     f"{_r6_fresh} vs {_r6_base}",
 )
 R.check(
-    "#2257: the sensor-gap row prices at the recent kWh price, the price now only without one",
-    _r9p8_sensor._gap_energy_rate({"recent_kwh_price": 1.1, "current_price": 3.0}, {}) == 1.1
-    and _r9p8_sensor._gap_energy_rate({"recent_kwh_price": None, "current_price": 3.0}, {}) == 3.0
-    and _r9p8_sensor._gap_energy_rate({"recent_kwh_price": 0.0, "current_price": 3.0}, {}) == 3.0,
+    "#2257/#5207: sensor._gap_energy_rate is removed with the monetized sensor-gap ranking",
+    not hasattr(_r9p8_sensor, "_gap_energy_rate"),
 )
 # The level: the time-mean spot over this month and the one before, plus the
 # grid fee their kWh paid; a month older than that is not in it, and a ledger
@@ -61087,23 +61088,19 @@ R.check(
 
 
 # -- topology: two views the setup page renders ----------------------------
-_g8_gap_none = _g8_topo._sensor_gap_lines({})
-_g8_gap_zero = _g8_topo._sensor_gap_lines(
-    {"sensor_gaps": [{"label": "Flow temperature", "sek_per_month": 0}]})
-_g8_gap_some = _g8_topo._sensor_gap_lines({"sensor_gaps": [
-    {"label": f"Gap {i}", "sek_per_month": 10.0 * (8 - i)} for i in range(7)]})
+_g8_gap_empty = _g8_topo.best_first([], "en")
+_g8_gap_rows = _g8_topo.best_first([
+    {"key": "a", "label": "Meter", "loses": "No meter.", "gain": "needed", "basis": "estimated"},
+    {"key": "b", "label": "Indoor", "loses": "No indoor.", "gain": "most", "basis": "measured"},
+], "en")
 R.check(
-    "the sensor-gap panel appears only when a gap is worth money, and shows five",
-    _g8_gap_none is None
-    and _g8_gap_zero is None
-    and _g8_gap_some is not None
-    and len(_g8_gap_some) == 6
-    and "Gap 0" in _g8_gap_some[1],
-    f"no gaps -> {_g8_gap_none!r}; a zero-value gap -> {_g8_gap_zero!r}; seven "
-    f"priced gaps -> {len(_g8_gap_some)} lines. None and an empty list are "
-    "different renderings: None omits the whole panel, where an empty list "
-    "would print a heading over nothing and read as a gap the page could not "
-    "name",
+    "best_first groups rows by gain with headings and basis note, and words an empty list",
+    _g8_gap_empty == "Every helpful optional sensor is configured."
+    and "**Needed**" in _g8_gap_rows and "**Helps most**" in _g8_gap_rows
+    and _g8_gap_rows.index("Meter") < _g8_gap_rows.index("Indoor")
+    and "Measured on model homes" in _g8_gap_rows
+    and "Needed rows" in _g8_gap_rows,
+    f"empty={_g8_gap_empty!r}; rows={_g8_gap_rows!r}",
 )
 _g8_pulse = {
     "pulse by name": _g8_topo.looks_like_pulse_power(
@@ -83189,73 +83186,93 @@ R.check(
     f"{len(_nc_head)} cells, moved at {[i for i in _nc_moved if i not in _nc_unplanned][:8]}, of the exception {len(_nc_moved)}",
 )
 
-# --- #1956 the card recommends a feedback sensor on an unmetered install ---
-# The probe is #1955's own: power and frequency come from ``probe_install``;
-# the energy and flow entities are the classes the probe does not carry. The
-# flow class is guarded on its config key existing in ``const`` (#2016).
+# --- R13-INPUT-RANKING: prefill (#5101, #5183, #5506) and feedback_gaps removal ---
+import types as _r13_types  # noqa: E402
 from harness import FakeCoordinator as _fb_coord  # noqa: E402
 from harness import FakeEntry as _fb_entry  # noqa: E402
 from heatpump_optimizer import const as _fb_const  # noqa: E402
+from heatpump_optimizer import device_prefill as _r13_dp, input_rank as _r13_ir  # noqa: E402
+from heatpump_optimizer import modbus_prefill as _r13_mp, prefill_offer as _r13_po  # noqa: E402
+from heatpump_optimizer import thermal_model as _r13_tm  # noqa: E402
 from heatpump_optimizer.sensor import SensorGapAdvisorSensor as _FbGapSensor  # noqa: E402
-from heatpump_optimizer.thermal_model import feedback_gaps as _fb_gaps  # noqa: E402
 
-_FB_KEYS = {
-    _fb_const.CONF_POWER_ENTITY,
-    _fb_const.CONF_ENERGY_ENTITY,
-    _fb_const.CONF_COMPRESSOR_FREQ_SENSOR,
-    _fb_const.CONF_FLOW_METER_ENTITY,
+_r13_mixed = [
+    _r13_dp.EntityRecord(platform="tuya_heat_pump", unique_id="dev_T4", entity_id="sensor.hp_t4"),
+    _r13_dp.EntityRecord(platform="tuya_local", unique_id="dev-sensor_outdoor_temperature", entity_id="sensor.tl_out"),
+]
+_r13_res = _r13_dp.resolve_with_fallback(_r13_mixed)
+R.check(
+    "#5101: resolve_with_fallback credits the platform whose signature matched and removes _table_sources",
+    _r13_res.source.get(_fb_const.CONF_OUTDOOR_TEMP_ENTITY) == "tuya_heat_pump"
+    and not hasattr(_r13_dp, "_table_sources"),
+    repr(_r13_res.source),
+)
+
+_r13_states = {
+    "sensor.cap_w": _r13_types.SimpleNamespace(state="14000", attributes={"unit_of_measurement": "W"}),
+    "sensor.cap_mw": _r13_types.SimpleNamespace(state="0.014", attributes={"unit_of_measurement": "MW"}),
+    "sensor.out_f": _r13_types.SimpleNamespace(state="50", attributes={"unit_of_measurement": "°F"}),
+    "sensor.dhw_k": _r13_types.SimpleNamespace(state="323.15", attributes={"unit_of_measurement": "K"}),
+    "sensor.freq": _r13_types.SimpleNamespace(state="60", attributes={"unit_of_measurement": "Hz"}),
+    "sensor.scaled": _r13_types.SimpleNamespace(state="450", attributes={"unit_of_measurement": "°F"}),
 }
-_fb_bare = _fb_gaps({})
+_r13_snap = _r13_mp.snapshot(_r13_states.get, {
+    "unit_capacity": _r13_dp.ResolvedRole(("sensor.cap_w",), 1.0),
+    "r405": _r13_dp.ResolvedRole(("sensor.out_f",), 1.0),
+    _fb_const.CONF_DHW_TEMP_ENTITY: _r13_dp.ResolvedRole(("sensor.dhw_k",), 1.0),
+    _fb_const.CONF_COMPRESSOR_FREQ_SENSOR: _r13_dp.ResolvedRole(("sensor.freq",), 1.0),
+    "r404": _r13_dp.ResolvedRole(("sensor.scaled",), 0.1),
+})
+_r13_snap_mw = _r13_mp.snapshot(_r13_states.get, {"unit_capacity": _r13_dp.ResolvedRole(("sensor.cap_mw",), 1.0)})
 R.check(
-    "an install with no power, energy, frequency or flow signal is told which four classes to add",
-    {g["key"] for g in _fb_bare} == _FB_KEYS
-    and [g["class"] for g in _fb_bare] == ["power", "energy", "frequency", "flow"],
-    f"{_fb_bare}",
+    "#5183: modbus_prefill.snapshot converts W, MW, F and K and leaves Hz and scaled registers alone",
+    abs(float(_r13_snap["unit_capacity"][1]) - 14.0) < 1e-6
+    and abs(float(_r13_snap_mw["unit_capacity"][1]) - 14.0) < 1e-6
+    and abs(float(_r13_snap["r405"][1]) - 10.0) < 1e-6
+    and abs(float(_r13_snap[_fb_const.CONF_DHW_TEMP_ENTITY][1]) - 50.0) < 1e-6
+    and _r13_snap[_fb_const.CONF_COMPRESSOR_FREQ_SENSOR][1] == "60"
+    and _r13_snap["r404"][1] == "450",
+    repr((_r13_snap, _r13_snap_mw)),
 )
+
+_r13_seen = []
+
+
+def _r13_second():
+    _r13_seen.append(1)
+    yield _r13_dp.EntityRecord(platform="tuya_heat_pump", unique_id="b_T4", entity_id="sensor.b_t4")
+
+
 R.check(
-    "any one of the signals silences the recommendation (null control: each alone)",
-    all(
-        _fb_gaps({_fb_key: "sensor.x"}) == []
-        for _fb_key in (
-            _fb_const.CONF_POWER_ENTITY,
-            _fb_const.CONF_ENERGY_ENTITY,
-            _fb_const.CONF_COMPRESSOR_FREQ_ENTITY,
-            _fb_const.CONF_COMPRESSOR_FREQ_SENSOR,
-            _fb_const.CONF_FLOW_METER_ENTITY,
-        )
-    ),
-)
-R.check(
-    "an unrelated entity does not count as feedback",
-    len(_fb_gaps({_fb_const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp"})) == 4,
-)
-# The guard: a class whose config key const does not define is not offered.
-_fb_saved_flow_key = _fb_const.CONF_FLOW_METER_ENTITY
-del _fb_const.CONF_FLOW_METER_ENTITY
-try:
-    _fb_unkeyed = _fb_gaps({})
-finally:
-    _fb_const.CONF_FLOW_METER_ENTITY = _fb_saved_flow_key
-R.check(
-    "guard: with no flow key in const the table emits no flow row, and with it the row appears",
-    [g["class"] for g in _fb_unkeyed] == ["power", "energy", "frequency"]
-    and _fb_bare[-1] == {"class": "flow", "key": "flow_meter_entity"},
-    f"{_fb_unkeyed}",
+    "#5506: prefill_offer.offered returns bool and stops at the first qualifying device",
+    _r13_po.offered({
+        "a": [_r13_dp.EntityRecord(platform="tuya_heat_pump", unique_id="a_T4", entity_id="sensor.a_t4")],
+        "b": _r13_second(),
+    }) is True
+    and _r13_seen == []
+    and _r13_po.offered({"none": []}) is False,
+    repr(_r13_seen),
 )
 
 
 def _fb_attr(cfg):
     coord = _fb_coord({}, _config=dict(cfg))
+    _r13_ir.cache(coord, cfg, _r13_tm.ThermalParameters.from_config(dict(cfg)))
     gap = _FbGapSensor(coord, _fb_entry())
     gap.hass = FakeHass()
-    return gap.extra_state_attributes
+    return gap.native_value, gap.extra_state_attributes
 
 
+_fb_bare_n, _fb_bare_a = _fb_attr({})
+_fb_pwr_n, _fb_pwr_a = _fb_attr({_fb_const.CONF_POWER_ENTITY: "sensor.p"})
 R.check(
-    "the gap advisor publishes the probe's list for the card to read",
-    _fb_attr({}).get("feedback_gaps") == _fb_bare
-    and _fb_attr({_fb_const.CONF_POWER_ENTITY: "sensor.p"}).get("feedback_gaps") == [],
-    f"{_fb_attr({}).get('feedback_gaps')}",
+    "feedback_gaps is removed and SensorGapAdvisorSensor reports the cached count and ranked list",
+    not hasattr(_r13_tm, "feedback_gaps")
+    and "feedback_gaps" not in _fb_bare_a
+    and _fb_bare_n == len(_fb_bare_a["gaps"])
+    and _fb_pwr_n == len(_fb_pwr_a["gaps"]) == _fb_bare_n - 1
+    and _fb_bare_a["top_slot"] == _fb_bare_a["gaps"][0]["key"],
+    f"bare=({_fb_bare_n}, {_fb_bare_a.get('top_slot')}) pwr={_fb_pwr_n}",
 )
 
 # --- #2016 the flow meter: unit, conversion, and the thermal-output estimate --
@@ -85126,24 +85143,17 @@ R.check(
 )
 
 # D7-s3-04, water: the heat that warms a litre by one kelvin, read through each
-# path that uses it -- the tank model, the flow meter, the sensor-gap advisor.
-from heatpump_optimizer import sensor as _k11_sensor  # noqa: E402
+# path that uses it -- the tank model and the flow meter (gap advisor removed in R13-INPUT-RANKING).
 from heatpump_optimizer.thermal_model import ThermalParameters as _k11_TP  # noqa: E402
 
 _k11_tp = _k11_TP()
-_k11_terms = _k11_sensor._gap_probe_terms(
-    {_k11_const.CONF_DHW_ENABLED: True}, [1.0], [1.0], 1.0
-)
-_k11_band = float(_k11_const.DEFAULT_DHW_SETPOINT) - float(_k11_const.DEFAULT_DHW_MIN_TEMP)
-_k11_vol = EntryConfig.from_mapping({}).dhw_tank_volume
 _k11_water = {
     "const": _k11_const.WATER_SPECIFIC_HEAT,
     "tank model": _k11_tp.dhw_tank_thermal_mass / float(_k11_tp.dhw_tank_volume),
     "flow meter": _k11_fm.thermal_output_kw(_k11_const.WATER_KG_PER_L, 1.0, 0.0) / 3600.0,
-    "gap advisor": _k11_terms["dhw_extra_kwh"] / (_k11_vol * _k11_band * 30.0),
 }
 R.check(
-    "D7-s3-04 water: the tank model, the flow meter and the gap advisor read one "
+    "D7-s3-04 water: the tank model and the flow meter read one "
     "heat capacity, const.WATER_SPECIFIC_HEAT (kWh per litre per K)",
     max(_k11_water.values()) - min(_k11_water.values()) < 1e-12 * _k11_const.WATER_SPECIFIC_HEAT,
     f"{_k11_water}",
@@ -95104,22 +95114,19 @@ R.check(
     f"{_pm_era_loss}",
 )
 
-# D8-s1-01: the hot-water coast term prices a tank only on an install with
-# hot water, answered by thermal_model.dhw_enabled_from_config. Null
-# control: the same series with hot water switched on still prices it.
-from heatpump_optimizer import sensor as _pm_sensor  # noqa: E402
+# D8-s1-01: hot water is only suggested on an install with hot water, answered
+# by input_rank._dhw_helps via thermal_model.dhw_enabled_from_config.
+from heatpump_optimizer import input_rank as _pm_ir, thermal_model as _pm_tm  # noqa: E402
 
-_pm_gap_off = _pm_sensor._gap_probe_terms({}, [1.0, 0.0], [2.0, 2.0], 1.5)
-_pm_gap_on = _pm_sensor._gap_probe_terms(
-    {"dhw_enabled": True}, [1.0, 0.0], [2.0, 2.0], 1.5
+_pm_dhw_off = _pm_ir._dhw_helps(_pm_ir.House({}, _pm_tm.ThermalParameters.from_config({})))
+_pm_dhw_on = _pm_ir._dhw_helps(
+    _pm_ir.House({"dhw_enabled": True}, _pm_tm.ThermalParameters.from_config({"dhw_enabled": True}))
 )
 R.check(
-    "R11-SEAM-plant-model D8-s1-01: no hot water prices no DHW coast; "
+    "R11-SEAM-plant-model D8-s1-01: no hot water suggests no DHW probe; "
     "hot water (null control) still does",
-    _pm_gap_off["dhw_extra_kwh"] == 0.0
-    and _pm_gap_on["dhw_extra_kwh"] > 0.0
-    and _pm_gap_off["outdoor_load_kw"] == _pm_gap_on["outdoor_load_kw"] > 0.0,
-    f"off={_pm_gap_off} on={_pm_gap_on}",
+    _pm_dhw_off is False and _pm_dhw_on is True,
+    f"off={_pm_dhw_off} on={_pm_dhw_on}",
 )
 
 # D17-s3-02: on two zones the whole-house mass and loss are read by nothing,
@@ -102404,7 +102411,7 @@ R.check(
 async def _sg_diagnose():
     """A diagnose publishes the insight view and asks for no cycle."""
     _hass, _entry, coord = _r9f13_make("sg_diagnose")
-    coord.data = {"insight": "stale", "sensor_advisor": ["kept"]}
+    coord.data = {"insight": "stale", "other_key": ["kept"]}
     requests = []
 
     async def _req():
@@ -102420,12 +102427,12 @@ async def _sg_diagnose():
         await coord.async_diagnose_interval()
     finally:
         _sg_cm._await_process, _sg_cm._diagnose_payload = real_proc, real_payload
-    return len(requests), isinstance(coord.data["insight"], dict), coord.data["sensor_advisor"]
+    return len(requests), isinstance(coord.data["insight"], dict), coord.data["other_key"]
 
 
 _sg_diag = _sg_aio.run(_sg_diagnose())
 R.check(
-    "D9-s1-01: a diagnose press republishes the insight view with the advisor ranking kept, "
+    "D9-s1-01: a diagnose press republishes the insight view with sibling keys kept, "
     "and requests no refresh -- so no solve",
     _sg_diag == (0, True, ["kept"]),
     f"{_sg_diag}",

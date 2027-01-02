@@ -5357,13 +5357,10 @@ def check_docs_strings_residue() -> None:
     R.check("dashboard-card.md says both sides are priced at spot plus the per-kWh grid fee",
             "both priced at spot plus the per-kWh grid fee" in card)
 
-    # Carry 10: the replay's power is the measured mean, else a fraction of the maximum.
-    half = {0.5: "half"}.get(topology._ADVISOR_DUTY_FRACTION)
-    R.check("_ADVISOR_DUTY_FRACTION is a fraction the page can name", half is not None,
-            repr(topology._ADVISOR_DUTY_FRACTION))
-    R.check("dashboard-card.md names the measured mean power, else the configured maximum's fraction",
-            f"mean electrical power your heat pump has measured where there is history, {half} its configured maximum"
-            in card)
+    # Carry 10: the advisor page renders setup_topology.sensor_gaps grouped by gain with the model-homes note.
+    R.check("dashboard-card.md describes setup_topology.sensor_gaps grouped by gain",
+            "setup_topology.sensor_gaps" in card and "Measured on model homes" in card
+            and all(h in card for h in ("**Needed**", "**Helps most**", "**Helps**", "**Helps a little**")))
 
     # Carry 11: the Health picture's alt text names the booked-saving wait.
     R.check("dashboard-card.md's Health picture waits for the first month with a booked saving",

@@ -4951,35 +4951,153 @@ R.check(
 )
 
 
-# R11-MUTPIN-sensor: the Sensor-Gap Advisor's price resolution and probe duty,
-# called directly (tests/mutation_ledger/killed_by/sensor.py/). Each arm is the
-# input that separates one fallback step from the next.
-from heatpump_optimizer import sensor as _mp_sensor  # noqa: E402
+# R13-INPUT-RANKING: single ranked list of optional inputs, every gate both ways,
+# deduplication, zone_groups indoor guard, COP/on-off wording, translations, and Optional./Required. rules.
+import json as _ir_json  # noqa: E402
+from pathlib import Path as _ir_Path  # noqa: E402
+from heatpump_optimizer import const as _ir_c, input_rank as _ir, setup_slots as _ir_slots  # noqa: E402
+from heatpump_optimizer import setting_ranges as _ir_sr, topology as _ir_topo  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _ir_TP  # noqa: E402
 
-_mp_rate = _mp_sensor._gap_energy_rate
-_mp_rates = {
-    "nothing published, no contract": _mp_rate({}, {}),
-    "nothing published, contract 1.0": _mp_rate({}, {"contract_fixed_price": 1.0}),
-    "recent 0.0, current 5.0": _mp_rate({"recent_kwh_price": 0.0, "current_price": 5.0}, {}),
-    "recent None, current 0.0, contract 3.0": _mp_rate({"current_price": 0.0}, {"contract_fixed_price": 3.0}),
+
+def _ir_miss(cfg, page=(), all_absent=False):
+    return _ir.missing(cfg, _ir_TP.from_config(dict(cfg)), page, all_absent=all_absent)
+
+
+def _ir_keys(cfg, page=(), all_absent=False):
+    return [r.key for r in _ir_miss(cfg, page, all_absent)]
+
+
+# Every ranked key is a setup slot (no phantom keys)
+_ir_slot_keys = {row[0] for row in _ir_slots.SLOTS}
+R.check("input_rank: every ranked key is a setup slot",
+        {r.key for r in _ir.INPUTS} <= _ir_slot_keys,
+        str(sorted({r.key for r in _ir.INPUTS} - _ir_slot_keys)))
+
+# Needed gates: peak tariff, fuse guard (only with fuse > 0), wood furnace (not two-tank, not combi with dhw probe)
+_ir_peak = _ir_miss({_ir_c.CONF_PEAK_TARIFF_ENABLED: True})
+_ir_fuse = _ir_miss({_ir_c.CONF_FUSE_GUARD_ENABLED: True, _ir_c.CONF_MAIN_FUSE_A: 25})
+_ir_fuse_zero = _ir_miss({_ir_c.CONF_FUSE_GUARD_ENABLED: True, _ir_c.CONF_MAIN_FUSE_A: 0})
+_ir_wood_buf = _ir_miss({_ir_c.CONF_WOOD_FURNACE_ENABLED: True, _ir_c.CONF_MIXING_VALVE_MODE: "manual",
+                         _ir_c.CONF_BUFFER_TANK_VOLUME: 750})
+R.check("input_rank: needed house meter for peak tariff or fuse guard (>0 A only)",
+        _ir_peak[0].key == _ir_c.CONF_HOUSE_POWER_ENTITY and _ir_peak[0].gain == _ir.NEEDED
+        and _ir_fuse[0].key == _ir_c.CONF_HOUSE_POWER_ENTITY and _ir_fuse[0].gain == _ir.NEEDED
+        and _ir_c.CONF_HOUSE_POWER_ENTITY not in [r.key for r in _ir_fuse_zero],
+        f"peak={_ir_peak[:1]} fuse={_ir_fuse[:1]} zero={_ir_fuse_zero[:1]}")
+R.check("input_rank: wood furnace + buffer store deduplicates buffer probe under needed (review 2 note 3)",
+        [r.key for r in _ir_wood_buf].count(_ir_c.CONF_BUFFER_TANK_TEMP_ENTITY) == 1
+        and _ir_wood_buf[0].key == _ir_c.CONF_BUFFER_TANK_TEMP_ENTITY
+        and _ir_wood_buf[0].gain == _ir.NEEDED and _ir_wood_buf[0].basis == _ir.ESTIMATED,
+        str([(r.key, r.gain) for r in _ir_wood_buf]))
+_ir_wood_combi = _ir_miss({_ir_c.CONF_WOOD_FURNACE_ENABLED: True, _ir_c.CONF_COMBI_STORE: _ir_c.COMBI_STORE_LAYERED,
+                           _ir_c.CONF_MIXING_VALVE_MODE: "manual",
+                           _ir_c.CONF_BUFFER_TANK_VOLUME: 750, _ir_c.CONF_DHW_ENABLED: True,
+                           _ir_c.CONF_DHW_TEMP_ENTITY: "sensor.dhw"})
+R.check("input_rank: wood combi with DHW probe does not ask for buffer probe under needed",
+        not any(r.key == _ir_c.CONF_BUFFER_TANK_TEMP_ENTITY and r.gain == _ir.NEEDED for r in _ir_wood_combi),
+        str([(r.key, r.gain) for r in _ir_wood_combi]))
+
+# Frequency sensor alternative & on/off pump (review 2 note 2)
+_ir_sw_sp = {_ir_c.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp", _ir_c.CONF_SPACE_SETPOINT_ENTITY: "number.sp"}
+_ir_sw_onoff = {**_ir_sw_sp, _ir_c.CONF_COMPRESSOR_MODULATION: _ir_c.COMPRESSOR_MODULATION_ON_OFF}
+_ir_sw_rows = _ir_miss(_ir_sw_sp)
+_ir_oo_rows = _ir_miss(_ir_sw_onoff)
+_ir_sw_pwr = next(r for r in _ir_sw_rows if r.key == _ir_c.CONF_POWER_ENTITY)
+_ir_oo_pwr = next(r for r in _ir_oo_rows if r.key == _ir_c.CONF_POWER_ENTITY)
+R.check("input_rank: switch+setpoint offers frequency sensor beside meter; on/off does not (review 2 note 2)",
+        _ir_c.CONF_COMPRESSOR_FREQ_SENSOR in [r.key for r in _ir_sw_rows]
+        and "frequency" in _ir_sw_pwr.loses
+        and _ir_c.CONF_COMPRESSOR_FREQ_SENSOR not in [r.key for r in _ir_oo_rows]
+        and "frequency" not in _ir_oo_pwr.loses,
+        f"sw={_ir_sw_pwr.loses!r} oo={_ir_oo_pwr.loses!r}")
+# Adding freq sensor clears MOST meter and MOST freq, leaving LITTLE meter
+_ir_with_freq = _ir_miss({**_ir_sw_sp, _ir_c.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"})
+R.check("input_rank: adding frequency sensor drops freq and moves meter to little",
+        _ir_c.CONF_COMPRESSOR_FREQ_SENSOR not in [r.key for r in _ir_with_freq]
+        and next(r for r in _ir_with_freq if r.key == _ir_c.CONF_POWER_ENTITY).gain == _ir.LITTLE,
+        str([(r.key, r.gain) for r in _ir_with_freq]))
+
+# COP measured vs estimated wording (review 2 note 1)
+_ir_cop_meas = _ir_miss({_ir_c.CONF_COP_ENTITY: "sensor.cop"})
+_ir_cop_est = _ir_miss({_ir_c.CONF_COP_ENTITY: "sensor.cop", _ir_c.CONF_COP_SOURCE: _ir_c.METER_SOURCE_ESTIMATE})
+_ir_counters = _ir_miss({_ir_c.CONF_HEAT_ENERGY_ENTITY: "sensor.h", _ir_c.CONF_ENERGY_ENTITY: "sensor.e"})
+R.check("input_rank: measured COP and heat+elec counters drop efficiency-not-learned; estimated COP keeps it (review 2 note 1)",
+        next(r for r in _ir_cop_meas if r.key == _ir_c.CONF_POWER_ENTITY).loses == "No saving can be measured."
+        and next(r for r in _ir_counters if r.key == _ir_c.CONF_POWER_ENTITY).loses == "No saving can be measured."
+        and "efficiency" in next(r for r in _ir_cop_est if r.key == _ir_c.CONF_POWER_ENTITY).loses,
+        str([r.loses for r in (_ir_cop_meas + _ir_counters + _ir_cop_est) if r.key == _ir_c.CONF_POWER_ENTITY]))
+
+# Room list, zone_groups[0].sensor_entity, combi store, floor return placement (review 2 notes 4 & 7)
+_ir_rooms = _ir_miss({_ir_c.CONF_ROOM_TEMPERATURE_ENTITIES: ["sensor.r1"]})
+_ir_zg = _ir_miss({_ir_c.CONF_ZONE_GROUPS: [
+    {"group_id": "g1", "label": "Up", "sensor_entity": "sensor.up", "emitter_kind": "direct",
+     "thermal_mass_kwh_per_k": 4.0, "ua_share": 0.5, "emitter_share": 0.5, "area_share": 0.5, "solar_share": 0.5},
+    {"group_id": "g2", "label": "Down", "emitter_kind": "direct",
+     "thermal_mass_kwh_per_k": 4.0, "ua_share": 0.5, "emitter_share": 0.5, "area_share": 0.5, "solar_share": 0.5}]})
+_ir_combi = _ir_miss({_ir_c.CONF_COMBI_STORE: _ir_c.COMBI_STORE_LAYERED, _ir_c.CONF_MIXING_VALVE_MODE: "manual",
+                      _ir_c.CONF_DHW_ENABLED: True, _ir_c.CONF_BUFFER_TANK_VOLUME: 750,
+                      _ir_c.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buf"})
+_ir_floor = _ir_miss({_ir_c.CONF_UPPER_EMITTER: "floor"})
+_ir_floor_keys = [r.key for r in _ir_floor]
+R.check("input_rank: room list and zone_groups[0].sensor_entity silence indoor row; combi buffer probe silences DHW; floor return is little after meter",
+        _ir_c.CONF_INDOOR_TEMP_ENTITY not in [r.key for r in _ir_rooms]
+        and _ir_c.CONF_INDOOR_TEMP_ENTITY not in [r.key for r in _ir_zg]
+        and _ir_c.CONF_DHW_TEMP_ENTITY not in [r.key for r in _ir_combi]
+        and next(r for r in _ir_floor if r.key == _ir_c.CONF_FLOOR_RETURN_TEMP_ENTITY).gain == _ir.LITTLE
+        and _ir_floor_keys.index(_ir_c.CONF_FLOOR_RETURN_TEMP_ENTITY) > _ir_floor_keys.index(_ir_c.CONF_POWER_ENTITY),
+        f"floor={_ir_floor_keys}")
+
+# all_absent switch for R13-FIRST-HOUR
+_ir_all_set = {_ir_c.CONF_INDOOR_TEMP_ENTITY: "sensor.in", _ir_c.CONF_OUTDOOR_TEMP_ENTITY: "sensor.out",
+               _ir_c.CONF_POWER_ENTITY: "sensor.p", _ir_c.CONF_DHW_ENABLED: True, _ir_c.CONF_DHW_TEMP_ENTITY: "sensor.d"}
+R.check("input_rank: all_absent evaluates every ranked sensor as missing",
+        _ir_c.CONF_INDOOR_TEMP_ENTITY in _ir_keys(_ir_all_set, all_absent=True)
+        and _ir_c.CONF_DHW_TEMP_ENTITY in _ir_keys(_ir_all_set, all_absent=True)
+        and _ir_c.CONF_INDOOR_TEMP_ENTITY not in _ir_keys(_ir_all_set),
+        str(_ir_keys(_ir_all_set, all_absent=True)))
+
+# Every input_rank loses, heading, basis note, and empty note has translations in all 5 non-English dicts
+_ir_texts = {r.loses for r in _ir.INPUTS} | {
+    "Needed", "Helps most", "Helps", "Helps a little",
+    "Measured on model homes, not in this one.",
+    "Measured on model homes, not in this one. Needed rows are what that switch relies on.",
+    "Every helpful optional sensor is configured.",
 }
-R.check(
-    "mutpin: the gap advisor's kWh rate falls through a zero recent price to the current price, a zero "
-    "current price to the contract, and a zero contract to the nominal fallback, which prices a kWh as "
-    "a 1.0 contract does",
-    _mp_rates["nothing published, no contract"] == _mp_rates["nothing published, contract 1.0"] > 0.0
-    and _mp_rates["recent 0.0, current 5.0"] == 5.0
-    and _mp_rates["recent None, current 0.0, contract 3.0"] == 3.0,
-    repr(_mp_rates),
-)
-_mp_half = _mp_sensor._gap_probe_terms({}, [0.0, 2.0], [], 1.0)["outdoor_hours"]
-_mp_full = _mp_sensor._gap_probe_terms({}, [2.0, 2.0], [], 1.0)["outdoor_hours"]
-R.check(
-    "mutpin: a zero sample in the pump's power series is an idle hour of the probe's duty cycle, so "
-    "half-idle reads fewer outdoor hours than always-on",
-    0.0 < _mp_half < _mp_full,
-    f"{_mp_half} {_mp_full}",
-)
+_ir_untrans = {
+    lang: sorted(t for t in _ir_texts if t not in table)
+    for lang, table in (("sv", _ir_topo._SV), ("de", _ir_topo._DE), ("fi", _ir_topo._FI),
+                        ("nb", _ir_topo._NB), ("da", _ir_topo._DA))
+}
+R.check("input_rank: every loses sentence, heading and note is translated in all five languages",
+        all(not missing for missing in _ir_untrans.values()),
+        str(_ir_untrans))
+
+# Every STORED optional row in OPTION_ROWS starts with Optional. (localized), weather_entity starts Required.,
+# and the three typed "recommended" texts are gone in all six languages.
+_ir_pkg = _ir_Path(_ir_topo.__file__).parent
+_ir_opt = {"en": "Optional.", "sv": "Valfritt.", "de": "Optional.", "fi": "Valinnainen.", "nb": "Valgfritt.", "da": "Valgfrit."}
+_ir_req = {"en": "Required.", "sv": "Obligatoriskt.", "de": "Pflicht.", "fi": "Pakollinen.", "nb": "Obligatorisk.", "da": "Obligatorisk."}
+_ir_text_bad = []
+for _ir_lang, _ir_prefix in _ir_opt.items():
+    _ir_cat = _ir_json.loads((_ir_pkg / "translations" / f"{_ir_lang}.json").read_text(encoding="utf-8"))
+    for _ir_row in _ir_sr.OPTION_ROWS:
+        if _ir_row.default is _ir_sr.STORED and not _ir_row.required:
+            _ir_st = _ir_cat["options"]["step"][_ir_row.step]
+            _ir_dd = _ir_st["sections"][_ir_row.group]["data_description"] if _ir_row.group else _ir_st["data_description"]
+            if not _ir_dd[_ir_row.key].startswith(_ir_prefix):
+                _ir_text_bad.append((_ir_lang, _ir_row.key, _ir_dd[_ir_row.key][:25]))
+    if not _ir_cat["config"]["step"]["user"]["data_description"]["weather_entity"].startswith(_ir_req[_ir_lang]):
+        _ir_text_bad.append((_ir_lang, "weather_entity"))
+    _ir_us = _ir_cat["config"]["step"]["user_sensors"]["data_description"]
+    for _ir_k in ("dhw_temp_entity", "heat_pump_online_entity"):
+        if any(w in _ir_us[_ir_k].lower() for w in ("recommend", "rekommender", "empfehl", "suosit", "anbefal")):
+            _ir_text_bad.append((_ir_lang, f"recommended:{_ir_k}"))
+    _ir_fl = _ir_cat["options"]["step"]["entities_metering"]["sections"]["compressor"]["data"]["compressor_freq_sensor"]
+    if any(w in _ir_fl.lower() for w in ("recommend", "rekommender", "empfehl", "suosit", "anbefal")):
+        _ir_text_bad.append((_ir_lang, "recommended:compressor_freq_sensor"))
+R.check("forms: all 72 empty OPTION_ROWS start Optional., weather_entity starts Required., and typed recommended is gone in 6 languages",
+        not _ir_text_bad, str(_ir_text_bad[:6]))
 
 
 # ---------------------------------------------------------------------------
@@ -7095,7 +7213,7 @@ _pt_title_readers = sorted(
         and isinstance(_c.target, _pt_ast.Tuple) and not _c.target.elts[2].id.startswith("_")
         for _c in _pt_ast.walk(_f)))
 R.check("slot names: the functions reading a slot title from _SLOTS are the census's",
-        _pt_title_readers == ["_slot_labels", "describe_setup", "rank_sensor_gaps"],
+        _pt_title_readers == ["_slot_labels", "describe_setup", "word_missing"],
         str(_pt_title_readers))
 _pt_role_keys = (_pt_const.CONF_BUFFER_TANK_TEMP_ENTITY, _pt_const.CONF_FLOOR_RETURN_TEMP_ENTITY)
 _pt_loop_want = {
@@ -7118,9 +7236,7 @@ for _pt_vol in (20.0, 750.0):
                     _pt_radiator = _pt_two == "on" and _pt_lo == "radiators"
                     _pt_want = {k: _pt_topo._tr(lab, _pt_lang) for k, _p, lab, _dm, _c in _pt_topo._SLOTS}
                     _pt_want.update({s["key"]: s["label"] for s in _pt_d["slots"]})
-                    _pt_rows = [("advisor", r) for r in
-                                _pt_topo.rank_sensor_advisor(_pt_cfg, language=_pt_lang)["candidates"]]
-                    _pt_rows += [("gaps", r) for r in _pt_d["sensor_gaps"]]
+                    _pt_rows = [("gaps", r) for r in _pt_d["sensor_gaps"]]
                     _pt_pub_n += 1
                     for _pt_src, _pt_r in _pt_rows:
                         if _pt_r["label"] != _pt_want.get(_pt_r["key"], _pt_r["key"]):
@@ -7131,6 +7247,13 @@ for _pt_vol in (20.0, 750.0):
                                               == _pt_w[0 if not _pt_store else 1]))
                         if _pt_r["key"] == _pt_role_keys[1]:
                             _pt_pub_seen.add(("loop", _pt_radiator, _pt_r["label"]
+                                              == _pt_loop_want[_pt_lang][_pt_radiator]))
+                    for _pt_s in _pt_d["slots"]:
+                        if _pt_s["key"] == _pt_role_keys[0]:
+                            _pt_pub_seen.add(("buffer", _pt_store, _pt_s["label"]
+                                              == _pt_w[0 if not _pt_store else 1]))
+                        if _pt_s["key"] == _pt_role_keys[1]:
+                            _pt_pub_seen.add(("loop", _pt_radiator, _pt_s["label"]
                                               == _pt_loop_want[_pt_lang][_pt_radiator]))
 R.check(
     f"slot names: the advisor and gap rows name each slot as the diagram does ({_pt_pub_n} rows)",
@@ -15302,7 +15425,7 @@ def _w4931_walk(node, enclosing="<module>"):
 _w4931_walk(_w4931_tree)
 _w4931_audited = {
     "_await_off_loop", "_await_optimize", "_learning_ports", "_hybrid_replayed",
-    "_sysid_step_off_loop", "estimate", "_with_sensor_advisor",
+    "_sysid_step_off_loop", "estimate",
     "_async_update_data", "_pipeline", "async_diagnose_interval",
     "async_simulate", "_held_solve",
 }
@@ -15625,13 +15748,17 @@ _cls_active_cfg = {
     "dhw_min_temperature": 40.0,
     "buffer_max_temperature": 60.0,
 }
+from heatpump_optimizer import input_rank as _cls_ir  # noqa: E402
 _cls_mig = _cls_tm.store_as_two_tanks(_cls_active_cfg)
-_cls_desc = _cls_topo.describe_setup({**_cls_mig, "buffer_tank_temp_entity": "sensor.buf"}, "en")
+_cls_probed_cfg = {**_cls_mig, "buffer_tank_temp_entity": "sensor.buf"}
+_cls_desc = _cls_topo.describe_setup(_cls_probed_cfg, "en")
+_cls_probed_params = _cls_tm.ThermalParameters.from_config(_cls_probed_cfg)
 R.check(
-    "topology.describe_setup and _combi_store_probed read combi_store / one_store (F4e)",
+    "topology.describe_setup and input_rank._dhw_helps read combi_store / one_store (F4e)",
     _cls_desc["dhw_source"] == "combi"
-    and _cls_topo._combi_store_probed({**_cls_mig, "buffer_tank_temp_entity": "sensor.buf"}) is True,
-    f"src={_cls_desc['dhw_source']} probed={_cls_topo._combi_store_probed({**_cls_mig, 'buffer_tank_temp_entity': 'sensor.buf'})}",
+    and not hasattr(_cls_topo, "_combi_store_probed")
+    and _cls_ir._dhw_helps(_cls_ir.House(_cls_probed_cfg, _cls_probed_params)) is False,
+    f"src={_cls_desc['dhw_source']} one_store={_cls_probed_params.one_store}",
 )
 
 _cls_entries = {}
@@ -16161,9 +16288,9 @@ _ST_FIGURES = dict(item.split(":", 1) for item in """
 price_vat:0..2/0.01/- price_surcharge:0..2/0.01/money/kWh flow_min_lift_k:0.5..15/0.5/K flow_heat_c:30..70/0.5/°C
 frost_hold_below_c:-15..10/0.5/°C space_setpoint_high_limit_c:30..70/0.5/°C compressor_freq_min_hz:1..250/1/Hz
 compressor_freq_max_hz:1..250/1/Hz mode_leg_heat_min_minutes:0..15/1/min mode_leg_dhw_min_minutes:0..15/1/min
-target_temperature:15..28/0.5/°C! min_temperature:14..25/0.5/°C! night_min_offset:0..3/0.1/K!
-max_temperature:18..28/0.5/°C! comfort_temp_day:16..26/0.5/°C! comfort_temp_night:15..24/0.5/°C!
-day_start_hour:0..23/1/-! day_end_hour:1..24/1/-! comfort_temp_day_weekend:16..26/0.5/°C
+target_temperature:15..28/0.5/°C min_temperature:14..25/0.5/°C night_min_offset:0..3/0.1/K
+max_temperature:18..28/0.5/°C comfort_temp_day:16..26/0.5/°C comfort_temp_night:15..24/0.5/°C
+day_start_hour:0..23/1/- day_end_hour:1..24/1/- comfort_temp_day_weekend:16..26/0.5/°C
 comfort_temp_night_weekend:15..24/0.5/°C day_start_hour_weekend:0..23/1/- day_end_hour_weekend:1..24/1/-
 holiday_comfort_temp_day:16..26/0.5/°C holiday_comfort_temp_night:15..24/0.5/°C holiday_day_start_hour:0..23/1/-
 holiday_day_end_hour:1..24/1/- thermal_bridge_frsi:0.3..0.98/0.01/- mold_floor_breach_margin:0..5/0.1/°C
@@ -16189,8 +16316,8 @@ heat_pump_min_power:0..10/0.5/kW heat_pump_max_outlet_temp:40..85/1/°C heat_pum
 upper_floor_thermal_mass:0.25..60/0.5/kWh/°C lower_floor_thermal_mass:0.25..60/0.5/kWh/°C
 upper_floor_heat_loss:0.001..1/0.01/kW/°C lower_floor_heat_loss:0.001..1/0.01/kW/°C
 inter_zone_heat_transfer:0.01..3/0.1/kW/°C radiator_power_fraction:0..1/0.05/-
-upper_floor_area_ratio:0.1..0.9/0.05/- solar_orientation_factor:0..1/0.05/- price_weight:0.1..10/0.1/-!
-comfort_weight:0.1..20/0.1/-! optimization_interval:10..120/5/min! compressor_cycling_cost:0..10/0.05/money
+upper_floor_area_ratio:0.1..0.9/0.05/- solar_orientation_factor:0..1/0.05/- price_weight:0.1..10/0.1/-
+comfort_weight:0.1..20/0.1/- optimization_interval:10..120/5/min compressor_cycling_cost:0..10/0.05/money
 price_risk_lambda:0..2/0.05/- compressor_replacement_cost:0..100000/100/money
 compressor_rated_starts:1000..1e+06/1000/- ecl110_mqtt_qos:0..2/1/- ecl110_displace_min:-30..0/0.5/°C
 ecl110_displace_max:0..30/0.5/°C ecl110_pid_time_constant_hours:0.25..6/0.25/h heat_curve_offset_band_k:0.5..5/0.5/K

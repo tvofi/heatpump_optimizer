@@ -13327,11 +13327,10 @@ async def _sm_payloads(entry_id, extra):
         hass.states.set("sensor.outdoor", FakeState(str(-3.0 + 2 * k)))
         hass.states.set("sensor.dhw", FakeState(str(45.0 + 3 * k)))
         before = co.data
-        if k:  # what only the plan before may say, and the advisor's last ranking
-            co.data = {**before, "why_now": "stale", "manual_plan": "stale", "first_solve_pending_since": _NP_NOW,
-                       "sensor_advisor": {"ranked": k}}
+        if k:  # what only the plan before may say
+            co.data = {**before, "why_now": "stale", "manual_plan": "stale", "first_solve_pending_since": _NP_NOW}
         await co.async_refresh()
-        full = await _np_cm._with_sensor_advisor(co, co._build_data_dict())
+        full = _np_cm._noted(co)
         cycles.append((before, *seen[-1], co.data, full))
     return cycles[1:], len(seen)
 
@@ -13343,18 +13342,17 @@ for _sm_name, _sm_extra, _sm_moving in (
         _sm_cycles, _sm_writes = _asyncio.run(_sm_payloads(f"sm_payloads_{len(_sm_moving)}", _sm_extra))
     finally:
         _sa_dt.freeze(None)
-    _sm_off = [sorted({k for k in set(early) | set(ref) if k != "sensor_advisor" and (k not in early or k not in ref or early[k] != ref[k])})
+    _sm_off = [sorted({k for k in set(early) | set(ref) if k not in early or k not in ref or early[k] != ref[k]})
                for _before, early, ref, _end, _full in _sm_cycles]
     R.check(f"the publication ahead of the write equals a full build of that cycle, key by key ({_sm_name})",
             _sm_writes == 3 and _sm_off == [[], []] and all(len(ref) > 100 for _b, _e, ref, _d, _f in _sm_cycles), str(_sm_off))
     _sm_still = [[k for k in (*_sm_moving, "last_optimization") if early.get(k) is None or early.get(k) == before.get(k) or early.get(k) != end.get(k)]
                  for before, early, _ref, end, _full in _sm_cycles]
     R.check(f"it carries this cycle's readings and new plan, none of the cycle before's ({_sm_name})", _sm_still == [[], []], str(_sm_still))
-    _sm_old = [(early.get("why_now"), early.get("manual_plan"), early.get("first_solve_pending_since"), early.get("sensor_advisor"))
+    _sm_old = [(early.get("why_now"), early.get("manual_plan"), early.get("first_solve_pending_since"))
                for _before, early, _ref, _end, _full in _sm_cycles]
-    R.check(f"it says nothing of the plan before, and the advisor's ranking stands as last published ({_sm_name})",
-            all(why != "stale" and manual is None and since is None for why, manual, since, _adv in _sm_old)
-            and [adv for *_, adv in _sm_old] == [{"ranked": 1}, {"ranked": 2}], str(_sm_old))
+    R.check(f"it says nothing of the plan before ({_sm_name})",
+            all(why != "stale" and manual is None and since is None for why, manual, since in _sm_old), str(_sm_old))
     _sm_wrong = [sorted(k for k in set(end) | set(full) if k not in end or k not in full or end[k] != full[k]) for *_, end, full in _sm_cycles]
     R.check(f"the cycle's end publishes every key as a full build of that moment gives it ({_sm_name})",
             _sm_wrong == [[], []] and all(end.get(k) for *_, end, _full in _sm_cycles

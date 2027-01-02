@@ -12672,6 +12672,111 @@ async def moved_fields_render_under_their_own_heading():
           "frost" not in {str(m) for m in form["data_schema"].schema}, "")
 
 
+async def r13_input_ranking_checks():
+    """R13-INPUT-RANKING: order, stars (including zone editor), cross-page sentence parity, executor job."""
+    R.section("R13-INPUT-RANKING: user_sensors order, stars, cross-page sentences, executor job")
+    from heatpump_optimizer import input_rank, topology, zone_flow
+    from heatpump_optimizer.thermal_model import ThermalParameters
+    import voluptuous as vol
+
+    # 1. user_sensors best_first lists page rows in INPUTS order and mentions no-switch
+    flow = fresh_flow()
+    form = await flow.async_step_user_sensors(None)
+    bf = form["description_placeholders"]["best_first"]
+    page_rows = topology.missing_inputs({}, "en", config_flow._USER_SENSORS_KEYS)
+    want_order = [r["label"] for r in page_rows]
+    positions = [bf.find(label) for label in want_order]
+    check("user_sensors", "happy", "best_first lists user_sensors ranked rows in INPUTS order",
+          all(p >= 0 for p in positions) and positions == sorted(positions)
+          and [r["key"] for r in page_rows] == [
+              r.key for r in input_rank.missing({}, ThermalParameters.from_config({}), config_flow._USER_SENSORS_KEYS)
+          ],
+          repr((want_order, positions)))
+
+    # 2. Same sentence for every key appearing on both user_sensors and setup_overview across setup end states
+    us_by_key = {r["key"]: r["loses"] for r in page_rows}
+    mismatches = []
+    for cfg in (
+        {},
+        {const.CONF_DHW_ENABLED: True},
+        {const.CONF_DHW_ENABLED: False},
+        {const.CONF_TWO_ZONE_MODE: "on"},
+        {const.CONF_BUFFER_TANK_VOLUME: 750, const.CONF_MIXING_VALVE_MODE: "manual"},
+        {const.CONF_UPPER_EMITTER: "floor"},
+        {const.CONF_DHW_ENABLED: True, const.CONF_TWO_ZONE_MODE: "on", const.CONF_UPPER_EMITTER: "floor",
+         const.CONF_BUFFER_TANK_VOLUME: 750, const.CONF_MIXING_VALVE_MODE: "manual"},
+    ):
+        ov = topology.missing_inputs(cfg, "en")
+        for row in ov:
+            if row["key"] in us_by_key and us_by_key[row["key"]] != row["loses"]:
+                mismatches.append((cfg, row["key"], us_by_key[row["key"]], row["loses"]))
+    check("setup_overview", "happy", "keys on both user_sensors and setup_overview share the exact same sentence",
+          not mismatches, repr(mismatches[:3]))
+
+    # 3. Star rule: every vol.Required in config_flow and zone_flow forms has NO default value
+    def bad_stars(schema):
+        found = []
+        for marker, val in schema.schema.items():
+            if isinstance(marker, vol.Required) and marker.default is not vol.UNDEFINED:
+                found.append(str(marker.schema))
+            if hasattr(val, "schema") and hasattr(val.schema, "schema"):
+                found.extend(bad_stars(val.schema))
+        return found
+
+    starred = {}
+    cf = fresh_flow()
+    cf._data = {const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY, const.CONF_WEATHER_ENTITY: "weather.home"}
+    for name, step_fn in (
+        ("user", lambda: cf.async_step_user(None)),
+        ("user_sensors", lambda: cf.async_step_user_sensors(None)),
+        ("temperature", lambda: cf.async_step_temperature(None)),
+        ("building_extras", lambda: cf.async_step_building_extras(None)),
+        ("thermal", lambda: cf.async_step_thermal(None)),
+        ("zones", lambda: cf.async_step_zones(None)),
+        ("dhw", lambda: cf.async_step_dhw(None)),
+        ("weather_sensitivity", lambda: cf.async_step_weather_sensitivity(None)),
+    ):
+        res = await step_fn()
+        hits = bad_stars(res["data_schema"])
+        if hits:
+            starred[name] = hits
+    fr_hits = [k for k in bad_stars(config_flow._FACTORY_RESET_SCHEMA) if k != "confirm"]
+    if fr_hits:
+        starred["factory_reset"] = fr_hits
+    zf_flow, _e, _ = fresh_options()
+    zf_ov = await zf_flow.async_step_zone_groups(None)
+    if bad_stars(zf_ov["data_schema"]):
+        starred["zone_groups"] = bad_stars(zf_ov["data_schema"])
+    zf_ed = zone_flow._OptionsEditor(zf_flow)
+    zf_one = zf_ed.group(None)
+    if bad_stars(zf_one["data_schema"]):
+        starred["zone_group"] = bad_stars(zf_one["data_schema"])
+    zone_label_req = any(isinstance(k, vol.Required) and str(k.schema) == zone_flow.FIELD_LABEL
+                         for k in zf_one["data_schema"].schema)
+    check("setup_overview", "happy", "no defaulted field carries a required star across setup, factory reset, and zone editor",
+          not starred and zone_label_req, f"starred={starred} zone_label_req={zone_label_req}")
+
+    # 4. #5506: user_sensors invokes prefill_offer.offered via hass.async_add_executor_job
+    ef = fresh_flow()
+    eh = ef.hass
+    eh.config_entries.entries.append(
+        FakeEntry(data={}, options={const.CONF_PREFILL_OFFER: True}, entry_id="pf-on", unique_id="pf-on")
+    )
+    ef._data = {config_flow.CONF_NAME: "H", const.CONF_PRICE_SOURCE: const.PRICE_SOURCE_ENTITY,
+                const.CONF_PRICE_ENTITY: "sensor.p", const.CONF_WEATHER_ENTITY: "weather.home"}
+    exec_calls = []
+    real_exec = eh.async_add_executor_job
+
+    async def _rec_exec(fn, *args):
+        exec_calls.append(fn)
+        return await real_exec(fn, *args)
+
+    eh.async_add_executor_job = _rec_exec
+    await ef.async_step_user_sensors({})
+    check("user_sensors", "happy", "#5506: prefill_offer.offered runs via async_add_executor_job",
+          config_flow.prefill_offer.offered in exec_calls, repr(exec_calls))
+
+
 async def main() -> int:
     if "--self-check" in sys.argv:
         return await self_check()
@@ -12772,6 +12877,7 @@ async def main() -> int:
     await switched_slots_keep_what_the_form_did_not_show()
     options_rows_declare_unit_and_clearing()
     await moved_fields_render_under_their_own_heading()
+    await r13_input_ranking_checks()
 
     rendered, recovered = LEDGER.error_triples()
     residual = sorted(f"{k}/{s}/{c}" for k, s, c in rendered - recovered)

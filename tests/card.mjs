@@ -4818,27 +4818,19 @@ check("the hand-scheduled reason has a label",
         place: "outdoor", entity: null, domains: TEMP },
     ],
   };
-  // The backend's payload shape, as topology.rank_sensor_advisor publishes
-  // it: priced rows first (sorted by spread), unpriced rows after, each
-  // carrying its reason; the basis names what drove the replay.
-  const advisor = {
-    basis: "history",
-    candidates: [
-      { key: "buffer_tank_temp_entity", label: "Buffer tank temperature",
-        spread_c: 4.13, parameters: ["buffer_cooling_rate"], priced: true },
-      { key: "lower_floor_temp_entity", label: "Lower floor temperature",
-        spread_c: 2.87, parameters: ["lower_floor_loss_ratio"], priced: true },
-      { key: "dhw_temp_entity", label: "Hot water temperature",
-        priced: false, reason: "no_clamped_parameter" },
-      { key: "outdoor_temp_entity", label: "Outdoor temperature",
-        priced: false, reason: "weather_backed" },
-      { key: "floor_return_temp_entity", label: "Floor loop return",
-        priced: false, reason: "state_estimate" },
-    ],
-  };
+  // Single ranked list from setup_topology.sensor_gaps, grouped by gain with basis note underneath.
+  const advGaps = [
+    { key: "house_power_entity", label: "Whole-house power",
+      loses: "The plan does not see what the rest of the house draws.", gain: "needed", basis: "estimated" },
+    { key: "buffer_tank_temp_entity", label: "Buffer tank temperature",
+      loses: "If you have a buffer tank used as a store, the heat held in it is guessed.", gain: "some", basis: "measured" },
+    { key: "lower_floor_temp_entity", label: "Lower floor temperature",
+      loses: "If the house has two floors, the lower floor is planned at the main room's temperature.", gain: "some", basis: "measured" },
+    { key: "outdoor_temp_entity", label: "Outdoor temperature",
+      loses: "The plan uses the forecast, which can be degrees off at your house.", gain: "some", basis: "measured" },
+  ];
   const advStates = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
-  advStates[DEFAULT_SPACE].attributes.setup_topology = advTopo;
-  advStates[DEFAULT_SPACE].attributes.sensor_advisor = advisor;
+  advStates[DEFAULT_SPACE].attributes.setup_topology = { ...advTopo, sensor_gaps: advGaps };
   const adv = build(advStates);
   adv._onCardClick({});
   const advTabs = collect(adv.shadowRoot).join("\n");
@@ -4848,46 +4840,24 @@ check("the hand-scheduled reason has a label",
 
   adv.dialog.page = "advisor";
   adv._render();
-  // The whole shadow root: the rig's collect() reads the markup a render
-  // produced from the root's own innerHTML, and parsed children carry none.
   const advPage = collect(adv.shadowRoot).join("\n");
-  check("the advisor page ranks the priced rows with their spread",
-    /Buffer tank temperature/.test(advPage)
-    && /4\.13/.test(advPage)
-    && /2\.87/.test(advPage)
-    && advPage.indexOf("Buffer tank temperature") < advPage.indexOf("Lower floor temperature"),
-    "priced rows render in the backend's order, top first");
-  check("every quantified row carries the estimate label",
-    (advPage.match(/estimated/g) || []).length >= 2,
-    "a prior is a prior; the page must never read as a measurement");
-  check("the page names what drove the replay",
-    /measured power draw/.test(advPage),
-    "the basis line distinguishes the history arm from the config arm");
-  check("unpriced rows render after every priced one, with their reason",
-    (() => {
-      // Scoped to the advisor page's own markup, found by its class
-      // attribute: "Outdoor temperature" is also a legend series label,
-      // and ".advisor-page" also names a stylesheet rule, and both of
-      // those render before the dialog does.
-      const at = advPage.indexOf('setup-page advisor-page"');
-      const page = at >= 0 ? advPage.slice(at) : "";
-      return page.indexOf("Hot water temperature") > page.indexOf("Lower floor temperature")
-        && page.indexOf("Outdoor temperature") > page.indexOf("Lower floor temperature");
-    })(),
-    "a row the proxy cannot price must not pose as a ranked one");
-
-  // Acting on a suggestion: the row is a button that lands in the setup
-  // page's assign picker for that exact slot -- the one editing lane the
-  // card already owns. The rig's selector engine answers tag, class and
-  // [attr] forms, so the row is found by its data-key and checked to BE
-  // the button.
-  const row = adv.shadowRoot.querySelector(
-    '[data-key="buffer_tank_temp_entity"]');
-  check("each suggestion is its own 24px-floor button",
-    !!row && row.tagName === "BUTTON" && row.classList.contains("fact-row"),
-    "a ranked list whose rows cannot be acted on is a report, not advice");
-  if (row) await Promise.all(
-    (row._listeners.click || []).map((f) => f({ stopPropagation() {} })));
+  check("the advisor page renders setup_topology.sensor_gaps in payload order under gain headings",
+    /Needed/.test(advPage) && /Helps/.test(advPage)
+    && /Whole-house power/.test(advPage) && /Buffer tank temperature/.test(advPage)
+    && advPage.indexOf("Whole-house power") < advPage.indexOf("Buffer tank temperature")
+    && advPage.indexOf("Buffer tank temperature") < advPage.indexOf("Lower floor temperature")
+    && advPage.indexOf("Lower floor temperature") < advPage.indexOf("Outdoor temperature"),
+    "rows render in setup_topology.sensor_gaps order grouped by gain");
+  check("the page shows the model-homes basis note underneath",
+    /Measured on model homes, not in this one\./.test(advPage) && /Needed rows/.test(advPage),
+    "basis note explains the ranking was measured on model homes");
+  const assignBtns = [...adv.shadowRoot.querySelectorAll('.fact-act')].filter((el) => el.dataset.act === "assign");
+  const assignBtn = assignBtns.find((el) => el.dataset.key === "buffer_tank_temp_entity");
+  check("assign button is shown only where the key is a setup slot",
+    !!assignBtn && !assignBtns.some((el) => el.dataset.key === "house_power_entity"),
+    "non-slot keys render without an Assign button");
+  if (assignBtn) await Promise.all(
+    (assignBtn._listeners.click || []).map((f) => f({ stopPropagation() {}, detail: 1 })));
   check("acting on a suggestion opens the assign picker for that slot",
     adv.dialog.activePage() === "setup"
     && adv.setup.pickerKey === "buffer_tank_temp_entity",
@@ -4897,32 +4867,21 @@ check("the hand-scheduled reason has a label",
     /sp-filter|sp-select/.test(pickerOpen),
     "the advisor must reuse the one assign lane, not grow a second");
   {
-    // #4043 review: the ranking row is a third route into the picker, whose
-    // Save is `assign_entity`, an admin action. The gate is the picker's own
-    // opener, so no route -- this one, the inbox's or the Health
-    // checklist's -- opens it for a non-admin.
     const na = build(advStates);
     na._onCardClick({});
     na._hass = { ...na._hass, user: { is_admin: false } };
     na.dialog.page = "advisor";
     na._render();
-    const naRow = na.shadowRoot.querySelector('[data-key="buffer_tank_temp_entity"]');
-    if (naRow) await Promise.all((naRow._listeners.click || []).map((f) => f({ stopPropagation() {} })));
     const naHtml = collect(na.shadowRoot).join("\n");
-    check("admin gate: non-admin advisor ranking row opens no picker and stays on the page",
-      !na.setup.pickerKey && !na.shadowRoot.querySelector(".sp-save") && na.dialog.activePage() === "advisor",
-      `page=${na.dialog.activePage()} picker=${na.setup.pickerKey}`);
-    check("admin gate: non-admin advisor ranking keeps its rows but not as buttons",
-      !!naRow && naRow.tagName !== "BUTTON" && /Buffer tank temperature/.test(naHtml)
+    check("admin gate: non-admin advisor ranking keeps its rows without assign buttons",
+      /Buffer tank temperature/.test(naHtml)
+      && !na.shadowRoot.querySelector('button[data-act="assign"]')
       && !/Choose a sensor to assign it/.test(naHtml));
     na.setup.openPicker("buffer_tank_temp_entity", false);
     check("admin gate: SetupPage.openPicker itself refuses a non-admin",
       na.setup.pickerKey === null, String(na.setup.pickerKey));
   }
 
-  // Null control: a coordinator that publishes no advisor attribute (every
-  // optional temperature sensor configured) shows the page saying so, not
-  // an empty table or a missing tab.
   const doneStates = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
   doneStates[DEFAULT_SPACE].attributes.setup_topology = advTopo;
   const done = build(doneStates);
@@ -4930,23 +4889,18 @@ check("the hand-scheduled reason has a label",
   done.dialog.page = "advisor";
   done._render();
   const donePage = collect(done.shadowRoot).join("\n");
-  // Only one dialog exists at a time, and the done card never saw the
-  // advisor attribute, so the absence below is the page's own answer.
-  // The markup form is what counts: the stylesheet text names .fact-row
-  // in every render, rows or not.
   const emptyStates = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
-  emptyStates[DEFAULT_SPACE].attributes.sensor_advisor = { candidates: [] };
+  emptyStates[DEFAULT_SPACE].attributes.setup_topology = { ...advTopo, sensor_gaps: [] };
   const empty = build(emptyStates);
   empty._onCardClick({});
   empty.dialog.page = "advisor";
   empty._render();
-  const NO_RANKING = /No sensor ranking to show\. It is left out when every optional temperature sensor is configured\./;
-  check("with no candidates the advisor page says so in as many words",
+  const NO_RANKING = /Every helpful optional sensor is configured\./;
+  check("with no missing sensors the advisor page says so in as many words",
     NO_RANKING.test(donePage) && NO_RANKING.test(collect(empty.shadowRoot).join("\n"))
     && !/class="fact-row/.test(donePage),
-    "an absent attribute must read as 'nothing to suggest', not as silence");
+    "an empty sensor_gaps list must read as nothing to add");
 
-  // Swedish: the page is a first-class citizen of the card's i18n.
   const svCard = new Card();
   svCard.setConfig({ type: "custom:heatpump-optimizer-card" });
   svCard.hass = { states: advStates, language: "sv-SE" };
@@ -4955,7 +4909,7 @@ check("the hand-scheduled reason has a label",
   svCard._render();
   const svPage = collect(svCard.shadowRoot).join("\n");
   check("the advisor page speaks Swedish",
-    /uppskattat/.test(svPage) && /Rådgivare/.test(svPage),
+    /Behövs/.test(svPage) && /Hjälper/.test(svPage) && /Uppmätt på modellhus/.test(svPage) && /Rådgivare/.test(svPage),
     "sv strings must exist for every key the page renders");
 
   // WCAG 2.5.8: the rows are HTML targets, so they belong to the
@@ -4984,11 +4938,10 @@ const inboxStates = () => {
     wood: { present: false, volume_l: 500 }, edges: [],
     slots: [{ key: "lower_floor_temp_entity", label: "Lower floor temperature",
       place: "lower_zone", entity: null, domains: ["sensor"] }],
+    sensor_gaps: [{ key: "lower_floor_temp_entity", label: "Lower floor temperature",
+      loses: "If the house has two floors, the lower floor is planned at the main room's temperature.",
+      gain: "some", basis: "measured" }],
   };
-  s[`${ADVISOR_PFX}_sensor_gap_advisor`] = { state: "40", last_updated: "t1", attributes: {
-    top_slot: "lower_floor_temp_entity",
-    gaps: [{ key: "lower_floor_temp_entity", label: "Lower floor temperature",
-      empty: true, sek_per_month: 40 }] } };
   // The real sweep is 48..60 step 2 and the default setpoint, 55, is off it.
   s[`${ADVISOR_PFX}_dhw_setpoint_advisor`] = { state: "48", last_updated: "t1", attributes: {
     current_setpoint: 55, recommended_setpoint: 48, covers_heaviest_window: true,
@@ -5002,13 +4955,6 @@ const inboxStates = () => {
       power_cap_75: { overrides: { power_cap_kw: 3 }, monthly_cost_delta: 10, horizon_days: 30 } } } };
   s[`${ADVISOR_PFX}_valve_target_recommendation`] = { state: "21.5", last_updated: "t1", attributes: {
     reason: "cheap hours", configured_target: 21, mixing_valve_mode: "manual", price_ratio: 0.7 } };
-  return s;
-};
-// R9-UX-9 (#1956): the classes an install with no power, energy or frequency
-// signal could add, on the gap advisor it already publishes.
-const fbStates = (gaps) => {
-  const s = inboxStates();
-  s[`${ADVISOR_PFX}_sensor_gap_advisor`].attributes.feedback_gaps = gaps;
   return s;
 };
 // R9-DIAG-2S (#1936): the drift alarm's two restart points.
@@ -5053,13 +4999,11 @@ const restartStates = (patch = {}) => {
   check("the inbox has a Worth doing section",
     /Worth doing/.test(page));
   const at = (s) => page.indexOf(s);
-  // Build order is gap, hot water, valve, degree; the value order differs
-  // from it, so only a sort puts the rows here.
   const order = ['data-act="try_degree"', 'data-act="apply_dhw"',
-    'data-act="assign"', 'data-act="apply_valve"'].map(at);
-  check("rows rank by monthly value: degree 90 > hot water 55 > gap 40 > valve (no money)",
+    'data-act="apply_valve"'].map(at);
+  check("inbox rows rank by monthly value: degree 90 > hot water 55 > valve (no money)",
     order.every((i) => i > 0) && order.every((i, k) => k === 0 || order[k - 1] < i),
-    `positions ${order}; build order is gap, hot water, valve, degree`);
+    `positions ${order}`);
   check("the hot water at the off-grid default 55 is priced by interpolation",
     /≈ 55 SEK\/month/.test(page) && /Hot-water setpoint 55 → 48 °C/.test(page),
     "cost(55) = 10.85, cost(48) = 9.00, 1.85 * 30 = 55.5");
@@ -5077,7 +5021,7 @@ const restartStates = (patch = {}) => {
       return collect(c.shadowRoot).join("\n");
     };
     const adm = asUser({ is_admin: true }), non = asUser({ is_admin: false });
-    check("admin gate: admin inbox rows carry assign, apply_dhw and try_degree buttons",
+    check("admin gate: admin advisor rows carry assign, apply_dhw and try_degree buttons",
       ['assign', 'apply_dhw', 'try_degree'].every((a) => adm.includes(`data-act="${a}"`)));
     check("admin gate: non-admin inbox keeps its rows and try_degree but no admin action buttons",
       /class="fact-inbox-row/.test(non) && non.includes('data-act="try_degree"')
@@ -5126,8 +5070,8 @@ const restartStates = (patch = {}) => {
   const cooler = degreeOf(12, 30);
   check("a degree cooler that costs more is not shown as a saving",
     /Not shown yet/.test(cooler.row) && !/≈ 12/.test(cooler.row), cooler.row);
-  check("today's sensor ranking still follows on the page",
-    /Sensors that would tighten the model/.test(page) || /No sensor ranking to show/.test(page));
+  check("the single ranked sensor list still follows on the page",
+    /Sensors that would help/.test(page) || /Every helpful optional sensor is configured\./.test(page));
 
   const tr = mkInbox(inboxStates());
   tr.c.hass.states = inboxStates();
@@ -5163,8 +5107,8 @@ const restartStates = (patch = {}) => {
 
   // Survivors of round 1: the boundaries of each row.
   const gz = inboxStates();
-  gz[`${PFX}_sensor_gap_advisor`].state = "0";
-  check("a sensor gap worth nothing is no row",
+  gz[DEFAULT_SPACE].attributes.setup_topology.sensor_gaps = [];
+  check("an empty sensor_gaps list renders no assign button",
     !/data-act="assign"/.test(mkInbox(gz).html()));
   const dz = inboxStates();
   dz[`${PFX}_dhw_setpoint_advisor`].state = "55";
@@ -5210,7 +5154,7 @@ const restartStates = (patch = {}) => {
     /—/.test(nsRow) && !/0\.00/.test(nsRow), nsRow.slice(0, 300));
 
   await press(c, '[data-act="assign"]');
-  check("Assign sensor opens the setup picker for the gap's top slot",
+  check("Assign sensor opens the setup picker for the ranked slot",
     c.dialog.activePage() === "setup" && c.setup.pickerKey === "lower_floor_temp_entity",
     `page=${c.dialog.activePage()} picker=${c.setup.pickerKey}`);
 
@@ -5370,7 +5314,7 @@ const restartStates = (patch = {}) => {
   check("an unknown advisor with nothing to wait for reads as unavailable",
     /This advice is unavailable right now/.test(mkInbox(e2).html()));
   const z = inboxStates();
-  delete z[`${PFX}_sensor_gap_advisor`];
+  z[DEFAULT_SPACE].attributes.setup_topology.sensor_gaps = [];
   delete z[`${PFX}_dhw_setpoint_advisor`];
   delete z[`${PFX}_valve_target_recommendation`];
   delete z[`${PFX}_optimization_score`];
@@ -5379,11 +5323,9 @@ const restartStates = (patch = {}) => {
     /Nothing to do: the plan is already as cheap as your settings allow/.test(emptyHtml)
     && !/data-act="assign"|data-act="apply_valve"|data-act="apply_dhw"/.test(emptyHtml));
 
-  // The render signature follows the advisor sensors (their own list, not
-  // HEADLINE_SUFFIXES): a gap that changes value must redraw the page.
   const sig1 = c._signature();
   const st2 = inboxStates();
-  st2[`${PFX}_sensor_gap_advisor`] = { ...st2[`${PFX}_sensor_gap_advisor`], state: "90", last_updated: "t2" };
+  st2[`${PFX}_dhw_setpoint_advisor`] = { ...st2[`${PFX}_dhw_setpoint_advisor`], state: "50", last_updated: "t2" };
   c.hass = { states: st2, callService: async () => {} };
   check("the card's render signature includes the advisor sensors",
     c._signature() !== sig1 && /const ADVISOR_SUFFIXES/.test(cardSrc));
@@ -5391,47 +5333,6 @@ const restartStates = (patch = {}) => {
   const sv = mkInbox(inboxStates(), "sv-SE");
   check("the inbox speaks Swedish",
     /Värt att göra/.test(sv.html()));
-
-  // R9-UX-9 (#1956): on an install with no power, energy or frequency
-  // signal the backend lists the classes to add; the card names them and the
-  // config key each would use, and the row can be dismissed.
-  const fbGaps = [
-    { class: "power", key: "heat_pump_power_entity" },
-    { class: "energy", key: "heat_pump_energy_entity" },
-    { class: "frequency", key: "compressor_freq_sensor" },
-  ];
-  const clearDismissals = () => {
-    for (const k of Object.keys(store)) if (/dismiss/.test(k)) delete store[k];
-  };
-  clearDismissals();
-  const fb = mkInbox(fbStates(fbGaps));
-  const fbPage = fb.html().slice(fb.html().indexOf('advisor-page"'));
-  check("an unmetered install gets a recommendation row naming all three sensor classes",
-    /data-advice="feedback"/.test(fbPage)
-    && /power/i.test(fbPage.slice(fbPage.indexOf('data-advice="feedback"')))
-    && /energy/i.test(fbPage.slice(fbPage.indexOf('data-advice="feedback"')))
-    && /frequency/i.test(fbPage.slice(fbPage.indexOf('data-advice="feedback"'))));
-  const fbFlow = mkInbox(fbStates([...fbGaps, { class: "flow", key: "flow_meter_entity" }]));
-  check("a flow class the backend adds renders with its label and key",
-    /water mass flow \(flow_meter_entity\)/.test(fbFlow.html()));
-  clearDismissals();
-  check("the row cites the config key each class would use",
-    /heat_pump_power_entity/.test(fbPage) && /heat_pump_energy_entity/.test(fbPage)
-    && /compressor_freq_sensor/.test(fbPage));
-  check("a metered install (empty list) shows no recommendation",
-    !/data-advice="feedback"/.test(mkInbox(fbStates([])).html()));
-  check("an older backend without the attribute shows no recommendation",
-    !/data-advice="feedback"/.test(mkInbox(inboxStates()).html()));
-  await press(fb.c, '[data-act="dismiss_feedback"]');
-  check("dismissing removes the row and it stays gone on a fresh card",
-    !/data-advice="feedback"/.test(fb.html())
-    && !/data-advice="feedback"/.test(mkInbox(fbStates(fbGaps)).html()));
-  clearDismissals();
-  check("null control: with the dismissal cleared the row is back",
-    /data-advice="feedback"/.test(mkInbox(fbStates(fbGaps)).html()));
-  check("the recommendation speaks Swedish",
-    /Lägg till en givare för värmepumpens effekt/.test(mkInbox(fbStates(fbGaps), "sv-SE").html()));
-  clearDismissals();
 
   // R9-DIAG-2S (#1936): the drift alarm's two restart points, each advice
   // until its button is pressed.
@@ -5443,10 +5344,10 @@ const restartStates = (patch = {}) => {
     && /Nothing changes until you accept/.test(rsPage)
     && /Restore the model from 2026-03-01/.test(rsPage)
     && /data-act="adopt_refit"/.test(rsPage) && /data-act="restore_snapshot"/.test(rsPage));
-  check("the restart rows carry no money, so they follow every priced row",
-    ['data-act="try_degree"', 'data-act="apply_dhw"', 'data-act="assign"']
+  check("the restart rows carry no money, so they follow every priced inbox row",
+    ['data-act="try_degree"', 'data-act="apply_dhw"']
       .every((a) => rsPage.indexOf(a) > 0 && rsPage.indexOf(a) < rsPage.indexOf('data-act="adopt_refit"')),
-    ['try_degree', 'apply_dhw', 'assign', 'adopt_refit']
+    ['try_degree', 'apply_dhw', 'adopt_refit']
       .map((a) => `${a}@${rsPage.indexOf(`data-act="${a}"`)}`).join(" "));
   check("rendering the recommendation calls no service", rs.calls.length === 0);
   await press(rs.c, '[data-act="adopt_refit"]');
@@ -15079,7 +14980,7 @@ check("without an indoor reading the corner now label is absent",
   const BIN = "binary_sensor.heat_pump_optimizer_input_problem";
   // Every `act` branch the card's source can dispatch, by name.
   const ACTS = ["assign", "apply_dhw", "apply_valve", "try_degree", "adopt_refit",
-    "restore_snapshot", "show_entities", "open_options", "dismiss_feedback", "diagnostics", "debug_start",
+    "restore_snapshot", "show_entities", "open_options", "diagnostics", "debug_start",
     "add", "remove"];
   const srcActs = [...new Set([...cardSrc.matchAll(/\bact\s*===\s*"([a-z_]+)"/g)].map((m) => m[1])
     .concat([...cardSrc.matchAll(/data-act="([a-z_]+)"/g)].map((m) => m[1])))].sort();
@@ -15092,8 +14993,6 @@ check("without an indoor reading the corner now label is absent",
   // chart's own gesture opens it; that gesture is driven below.
   const states = () => {
     const s = restartStates();
-    s[`${ADVISOR_PFX}_sensor_gap_advisor`].attributes.feedback_gaps =
-      [{ class: "power", key: "heat_pump_power_entity" }];
     s[BIN] = { state: "off", last_updated: "t1", attributes: { problems: [], input_ages_minutes: {} } };
     // The Setup page renders its diagram, and with it the Configure controls
     // that leave the card (R10-UX-SETUP). Without a topology the page is its
@@ -15593,11 +15492,15 @@ check("without an indoor reading the corner now label is absent",
     }, prep: (c) => { c.setupView = "process"; c._render(); } },
     { name: "advisor+rows", page: "advisor",
       patch: (s) => {
-        s[DEFAULT_SPACE].attributes.sensor_advisor = { basis: "history", candidates: [
-          { key: "buffer_tank_temp_entity", label: "Buffer tank temperature",
-            spread_c: 4.13, parameters: ["buffer_cooling_rate"], priced: true },
-          { key: "outdoor_temp_entity", label: "Outdoor temperature",
-            priced: false, reason: "weather_backed" }] };
+        s[DEFAULT_SPACE].attributes.setup_topology = {
+          ...(s[DEFAULT_SPACE].attributes.setup_topology || { slots: [] }),
+          sensor_gaps: [
+            { key: "buffer_tank_temp_entity", label: "Buffer tank temperature",
+              loses: "If you have a buffer tank used as a store, the heat held in it is guessed.",
+              gain: "some", basis: "measured" },
+            { key: "outdoor_temp_entity", label: "Outdoor temperature",
+              loses: "The plan uses the forecast, which can be degrees off at your house.",
+              gain: "some", basis: "measured" }] };
       } },
     // R10-UX-HEALTH H: the debug collection row finished (its Start arms a
     // confirm) and off (its Start starts).
@@ -17122,7 +17025,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     noDhw.includes(`<div class="empty">${START.first_solve}<br>\n      ${DHW_MISSING}</div>`) && count(noDhw, START.first_solve) === 1);
 
   // Phase 3 dialog pages. Phase 1 never opens the dialog (it cannot be opened there).
-  const gapId = SP.replace("_plan_space_heating", "") + "_sensor_gap_advisor";
+  const gapId = SP.replace("_plan_space_heating", "") + "_dhw_setpoint_advisor";
   const pageStates = (extra, marker) => ({ ...(marker === false ? stOf(np("space", {}), np("dhw", {})) : phase3()), ...extra });
   const SAV = SP.replace("_plan_space_heating", "") + "_plan_monthly_savings";
   const pageProbe = (marker) => {
@@ -17140,7 +17043,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
     && !ph.row.includes("This advice is unavailable right now"));
   check("startup phase 3 dialog: advisor inbox-empty and the page's empty text read waiting",
     count(ph.inbox, `<div class="empty">${START.waiting}`) === 1 && count(ph.inbox, START.waiting) >= 2
-    && !ph.inbox.includes("No sensor ranking to show"), String(count(ph.inbox, START.waiting)));
+    && !ph.inbox.includes("Every helpful optional sensor is configured."), String(count(ph.inbox, START.waiting)));
   check("startup phase 3 dialog: Health Plan block and Still-learning rows read waiting",
     count(ph.health, START.waiting) >= 2 && ph.health.includes("Still learning") && ph.health.includes("Savings this month")
     && !ph.health.includes("Needs a few settled days"), String(count(ph.health, START.waiting)));
@@ -17153,7 +17056,7 @@ console.log("\n-- R11-OUTSIDE-HYBRID-SOURCE-P3C: card-equal and price-panel thir
   check("startup unconfigured null control: no marker, RUNNING renders today's body and pill",
     nmBody.includes(today(SPACE_NF, DHW_NF)) && noStartup(nmBody) && pillOf(nmBody).key === "fallback" && pillOf(nmBody).tone === "crit");
   check("startup unconfigured null control: every dialog page is today's",
-    nm.row.includes("This advice is unavailable right now") && nm.inbox.includes("No sensor ranking to show")
+    nm.row.includes("This advice is unavailable right now") && nm.inbox.includes("Every helpful optional sensor is configured.")
     && nm.savings.includes("No settled savings months yet.") && nm.health.includes("Still learning")
     && [nm.row, nm.inbox, nm.health, nm.savings].every(noStartup));
 

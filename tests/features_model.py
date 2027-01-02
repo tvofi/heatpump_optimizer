@@ -13931,9 +13931,6 @@ finally:
     _sh_dt.freeze(None)
 R.check("without a metered interval each slab is the plan's own prediction for it",
         _sh_planned == {"slab_temperature": 31.0, "upper_slab_temperature": 29.0}, f"{_sh_planned}")
-R.check("the sensor advisor compares the upper slab too, where there is one",
-        "upper_slab_temperature" in _sh_topo._ADVISOR_SPREAD_FIELDS
-        and all(_sh_topo._advisor_spread_c(_fl_house(*c), "house_heat_loss_scale", 0.9, 1.1, 1.0) > 0.0 for c in _FL_COMBOS))
 
 
 # One list of slabs, ``emitters.slabs``: outside the steps themselves and the state's own keeping, no function names a house's one slab.
@@ -13941,7 +13938,6 @@ _SH_NAMES_A_SLAB = {
     "coordinator.py": {"_slab_view"}, "emitters.py": {"circuit_nodes", "floor_slabs", "house_emitters", "slab_temp"}, "slab_seed.py": {"above_room_limit"}, "sysid.py": {"told"},
     "thermal_model.py": {"simulate_trajectory_with_dhw", "update_slab_from_return_temp"},
     "zone_groups.py": {"zone_temperatures", "with_zone_temperatures"},
-    "topology.py": {"_advisor_temps"},
     "zone_physics.py": {"house_tracks", "_state_tuples", "_step_unvalved_1z"},
     "zone_solver.py": {"zone_table"}}
 

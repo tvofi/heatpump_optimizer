@@ -4111,7 +4111,8 @@ def _p2_registry(sources):
                      "probe presence",
                  "thermal_learning.py::ThermalLearning.fold_flow_lift":
                      "probe presence, not the hot-water fact: the charging sample needs a tank reading",
-                 "topology.py::rank_sensor_gaps": "probe presence",
+                 "input_rank.py::_buffer_needed": "probe presence",
+                 "input_rank.py::_dhw_helps": "probe presence",
                  "services.py::handle_set_thermal_params": "service data write",
                  "services.py::handle_apply_topology": "service data write",
                  "services.py::handle_apply_schedule": "service data write",
@@ -5835,7 +5836,8 @@ _EC_RESIDUAL = {
                         "overridden_config folds the call's quiet keys into",
     "thermal_model.py": "ThermalParameters.from_config, the solver's own parsed object, "
                         "rebuilt only by set_thermal_params",
-    "topology.py": "describe_setup and rank_sensor_gaps also describe the setup flow's answers",
+    "topology.py": "describe_setup and missing_inputs also describe the setup flow's answers",
+    "input_rank.py": "missing also evaluates the setup flow's partial answers before EntryConfig exists",
     "process_plant.py": "describe_plant reads the same mapping describe_setup is handed",
     "zone_learning.py": "swapped compares the outdoor sensor the thermal store recorded with the "
                         "one in force, both as learner_entities keeps them, not the entry's mapping",
@@ -9927,725 +9929,76 @@ R.check(
 )
 
 # --- #699 sensor-gap euro advisor --------------------------------------------
-R.section("Sensor-gap euro advisor (#699)")
-_gap_house = [2.0, 2.0, 2.0, 10.0]
-_gap_hp = [2.0, 2.0, 2.0, 2.0]
-_gap_peak = topology.peak_miss_sek(
-    _gap_house, _gap_hp, price_per_kw=90.0, window_minutes=60, dt_hours=0.25, count=3
-)
-_gap_cop = topology.outdoor_cop_miss_sek(2.0, 120.0, 1.0, 3.2, 2.6)
-_gap_dhw = topology.dhw_coast_miss_sek(8.0, 1.5)
-_gap_ranked = topology.rank_sensor_gaps(
-    {},
-    house_kw=_gap_house,
-    hp_kw=_gap_hp,
-    peak_price=90.0,
-    peak_window=60,
-    peak_count=3,
-    outdoor_load_kw=2.0,
-    outdoor_hours=120.0,
-    outdoor_price=1.0,
-    cop_true=3.2,
-    cop_guess=2.6,
-    dhw_extra_kwh=8.0,
-    dhw_price=1.5,
-)
-_gap_by = {row["key"]: row["sek_per_month"] for row in _gap_ranked}
-R.check(
-    "an empty house meter ranks the peak-term miss from metering_windows",
-    abs(_gap_by[const.CONF_HOUSE_POWER_ENTITY] - _gap_peak) < 1e-9
-    and _gap_peak > 0,
-    f"peak={_gap_peak} ranked={_gap_by}",
-)
-
-# --- round-5 D3-09 (#1317): the peak miss's floor and its count guard --------
-# Both arms below were unpinned: the mutant that deleted max(0.0, ...) and
-# max(int(count), 1) from peak_miss_sek survived this script's whole closure
-# and the full gate. A blind peak ABOVE the true peak -- the hp-only series
-# the missing house meter is priced against can catch a spike the house
-# would not -- must price a miss of zero, never a negative rebate; and
-# count=0, an unset months-to-spread, must spread over one month rather
-# than raise.
-_gap_neg = topology.peak_miss_sek(
-    _gap_house, [5.0, 5.0, 5.0, 5.0], price_per_kw=90.0, window_minutes=60,
-    dt_hours=0.25, count=3,
-)
-R.check(
-    "a blind peak above the true peak prices zero, never a negative rebate",
-    _gap_neg == 0.0,
-    f"peak_miss_sek={_gap_neg!r}: (true - blind) is negative on these "
-    "inputs, and only the max(0.0, ...) floor keeps a miss a cost",
-)
-_gap_c0 = None
-_gap_c0_error = None
-try:
-    _gap_c0 = topology.peak_miss_sek(
-        _gap_house, _gap_hp, price_per_kw=90.0, window_minutes=60,
-        dt_hours=0.25, count=0,
-    )
-except ZeroDivisionError as _exc:
-    # Rebind: the ``as`` name is unbound when the except block ends, and the
-    # check below -- not a traceback -- is where the failure must be named.
-    _gap_c0_error = _exc
-R.check(
-    "count=0 spreads the miss over one month instead of dividing by zero",
-    _gap_c0_error is None and _gap_c0 == 3.0 * _gap_peak,
-    f"error={_gap_c0_error!r} value={_gap_c0!r}: the count=3 figure on the "
-    f"same inputs is {_gap_peak!r}, so the guard's one-month floor reads "
-    "exactly three times it",
-)
-R.check(
-    "an empty outdoor slot ranks the COP miss",
-    abs(_gap_by[const.CONF_OUTDOOR_TEMP_ENTITY] - round(_gap_cop, 2)) < 1e-9
-    and _gap_cop > 0,
-    f"cop={_gap_cop}",
-)
-R.check(
-    "an empty DHW probe ranks the coasting miss",
-    abs(_gap_by[const.CONF_DHW_TEMP_ENTITY] - _gap_dhw) < 1e-9
-    and _gap_dhw > 0,
-    f"dhw={_gap_dhw}",
-)
-_gap_filled = topology.rank_sensor_gaps(
-    {
-        const.CONF_HOUSE_POWER_ENTITY: "sensor.house",
-        const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.out",
-        const.CONF_DHW_TEMP_ENTITY: "sensor.dhw",
-    },
-    house_kw=_gap_house,
-    hp_kw=_gap_hp,
-    peak_price=90.0,
-    outdoor_load_kw=2.0,
-    outdoor_hours=120.0,
-    outdoor_price=1.0,
-    dhw_extra_kwh=8.0,
-    dhw_price=1.5,
-)
-R.check(
-    "a configured slot ranks 0 extra (null control)",
-    all(row["sek_per_month"] == 0.0 for row in _gap_filled)
-    and all(not row["empty"] for row in _gap_filled),
-    repr(_gap_filled),
-)
-_gap_sensor = next(s for s in sensors if s._key == "sensor_gap_advisor")
-R.check(
-    "the sensor-gap advisor is a diagnostic sensor",
-    _gap_sensor._key == "sensor_gap_advisor"
-    and _gap_sensor.native_value == 0.0,
-    f"value={_gap_sensor.native_value}",
-)
-
-# --- #1226 / round-5 D8-01: the advisor feeds the probes it prices ---------
-# The #699 block above hands every input to ``topology.rank_sensor_gaps``
-# itself, so it pins the arithmetic and nothing about the caller. The caller
-# whose answer a user ever sees is ``SensorGapAdvisorSensor._gaps``, and to
-# rank the outdoor and DHW rows above zero it must supply the five inputs its
-# own rank test does. When it did not, both rows kept their 0.0 defaults and
-# the enabled-by-default advisor could only ever rank the house meter.
-_gap_load_data = {
-    "house_power_series": [2.0, 2.0, 2.0, 10.0],
-    "heat_pump_power_series": [2.0, 2.0, 2.0, 2.0],
-    "peak_tariff": {
-        "price_per_kw": 90.0,
-        "window_minutes": 60,
-        "peaks_averaged": 3,
-    },
-    "current_price": 1.5,
-}
-# A user who has the house meter and a hot-water tank but neither probe: the
-# two probe rows are the whole ranking, and both must be priced. The tank is
-# declared: an install with no hot water prices no coast (D8-s1-01).
-_gap_probe_cfg = {
-    const.CONF_HOUSE_POWER_ENTITY: "sensor.house_power",
-    const.CONF_DHW_ENABLED: True,
-}
+R.section("Sensor-gap ranking advisor (R13-INPUT-RANKING)")
+from heatpump_optimizer import input_rank as _r13_ir  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _r13_TP  # noqa: E402
 
 
-def _gap_production_rows(data, config):
-    """The production advisor's own ``gaps`` for a payload and a config."""
-    coord = FakeCoordinator(dict(data), _config=dict(config))
-    gap_sensor = sensor.SensorGapAdvisorSensor(coord, ENTRY)
-    gap_sensor.hass = FakeHass()
-    gaps = gap_sensor.extra_state_attributes["gaps"]
-    return gap_sensor, {row["key"]: row for row in gaps}
+def _adv_cycle(data, config, language="en"):
+    c = FakeCoordinator(data, _config=config, language=language)
+    c._build_data_dict = lambda: dict(data)
+    return coordinator_module._noted(c)
 
 
-_gap_probe_sensor, _gap_probe = _gap_production_rows(_gap_load_data, _gap_probe_cfg)
-R.check(
-    "an empty outdoor slot ranks its COP miss on the production advisor (#1226)",
-    _gap_probe[const.CONF_OUTDOOR_TEMP_ENTITY]["empty"]
-    and _gap_probe[const.CONF_OUTDOOR_TEMP_ENTITY]["sek_per_month"] > 0.0,
-    repr(_gap_probe),
-)
-R.check(
-    "an empty DHW probe ranks its coasting miss on the production advisor (#1226)",
-    _gap_probe[const.CONF_DHW_TEMP_ENTITY]["empty"]
-    and _gap_probe[const.CONF_DHW_TEMP_ENTITY]["sek_per_month"] > 0.0,
-    repr(_gap_probe),
-)
-_gap_top = max(
-    (row for row in _gap_probe.values() if row["empty"]),
-    key=lambda row: row["sek_per_month"],
-)
-R.check(
-    "the advisor's state is the top empty slot's rank (#1226)",
-    _gap_probe_sensor.native_value > 0.0
-    and _gap_probe_sensor.native_value == _gap_top["sek_per_month"]
-    and _gap_probe_sensor.extra_state_attributes["top_slot"] == _gap_top["key"],
-    f"value={_gap_probe_sensor.native_value} top={_gap_top['key']}",
-)
-# Causal, not a restatement of the formula: a dearer kWh must raise both
-# rows, and a heavier observed load must raise the COP row, or the caller is
-# not reading them at all.
-_, _gap_dearer = _gap_production_rows(
-    dict(_gap_load_data, current_price=3.0), _gap_probe_cfg
-)
-_, _gap_heavier = _gap_production_rows(
-    dict(_gap_load_data, heat_pump_power_series=[4.0, 4.0, 4.0, 4.0]),
-    _gap_probe_cfg,
-)
-R.check(
-    "both probe rows read the resolved price, and the COP row the load (#1226)",
-    _gap_dearer[const.CONF_OUTDOOR_TEMP_ENTITY]["sek_per_month"]
-    > _gap_probe[const.CONF_OUTDOOR_TEMP_ENTITY]["sek_per_month"]
-    and _gap_dearer[const.CONF_DHW_TEMP_ENTITY]["sek_per_month"]
-    > _gap_probe[const.CONF_DHW_TEMP_ENTITY]["sek_per_month"]
-    and _gap_heavier[const.CONF_OUTDOOR_TEMP_ENTITY]["sek_per_month"]
-    > _gap_probe[const.CONF_OUTDOOR_TEMP_ENTITY]["sek_per_month"],
-    f"base={_gap_probe} dearer={_gap_dearer} heavier={_gap_heavier}",
-)
-# Null control: a fully wired install ranks nothing, however loud the load.
-_gap_all_cfg = {
-    const.CONF_HOUSE_POWER_ENTITY: "sensor.house_power",
-    const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
-    const.CONF_DHW_TEMP_ENTITY: "sensor.dhw",
-}
-_gap_null_sensor, _gap_null = _gap_production_rows(_gap_load_data, _gap_all_cfg)
-R.check(
-    "a fully wired install ranks every row 0, load and price included (#1226)",
-    _gap_null_sensor.native_value == 0.0
-    and _gap_null_sensor.extra_state_attributes["gaps"]
-    and all(row["sek_per_month"] == 0.0 for row in _gap_null.values()),
-    repr(_gap_null),
-)
-# A design choice, stated: the probes are priced from the load the pump was
-# SEEN to carry, so a payload with no power series ranks nothing -- which is
-# why the advisor against the tests' own DATA (no series) is still 0.0 above.
-_, _gap_unseen = _gap_production_rows({"current_price": 1.5}, _gap_probe_cfg)
-R.check(
-    "with no measured power series the advisor ranks no probe (#1226)",
-    all(row["sek_per_month"] == 0.0 for row in _gap_unseen.values()),
-    repr(_gap_unseen),
-)
-
-# --- #1226 round 2: a series with holes ranks as its clean twin ------------
-# The published power series is a rolling window of readings, and a reading
-# the cycle could not take leaves a hole in it: a None, or a raw string that
-# never parsed. ``_numeric_samples`` drops those samples before EVERY reader
-# -- the probe terms and the house meter's window peak alike -- because raw
-# they raise out of ``extra_state_attributes`` (or, for a None, NaN-mark the
-# window and rank its row a silent 0.00). Delete the ``isinstance`` filter
-# and every check below turns red; hand the series to ``rank_sensor_gaps``
-# unfiltered and the house checks do.
-
-
-def _gap_holed_rows(data, config):
-    """The advisor's rows, a series hole surfacing as a checked failure.
-
-    A hole must rank as its clean twin; with the sanitising gone the raw
-    sample raises (TypeError for a None, ValueError for the string), which
-    becomes a red CHECK here rather than a crashed script -- a named FAIL
-    line is what the mutation proof reads.
-    """
-    try:
-        return _gap_production_rows(data, config)[1]
-    except (TypeError, ValueError) as exc:
-        return f"{type(exc).__name__} out of extra_state_attributes: {exc}"
-
-
-# The heat-pump series' reader: the probe terms, under a config whose empty
-# rows are the two probes. Constant readings, so dropping a holed sample
-# cannot change the mean or the duty cycle -- the holed payload must rank
-# exactly what the clean four-reading window ranks: not 0.00, no exception.
-_gap_clean_hp = [2.0, 2.0, 2.0, 2.0]
-_gap_clean_twin = _gap_holed_rows(
-    dict(_gap_load_data, heat_pump_power_series=_gap_clean_hp), _gap_probe_cfg
-)
-for _gap_hole, _gap_holed_hp in (
-    ("a None", [2.0, 2.0, None, 2.0]),
-    ("an unparsed string", [2.0, 2.0, "x", 2.0]),
-):
-    _gap_holed = _gap_holed_rows(
-        dict(_gap_load_data, heat_pump_power_series=_gap_holed_hp), _gap_probe_cfg
-    )
-    R.check(
-        f"a heat-pump series carrying {_gap_hole} ranks as its clean twin (#1226)",
-        _gap_holed == _gap_clean_twin
-        and _gap_holed[const.CONF_OUTDOOR_TEMP_ENTITY]["sek_per_month"] > 0.0,
-        f"clean={_gap_clean_twin} holed={_gap_holed_hp} -> {_gap_holed}",
-    )
-# The house series' reader: with the meter slot EMPTY the house row ranks
-# FROM the series' window peak -- the purchase the meter exists for. The
-# heat pump's blind peak is pinned low so that row is a live figure, not a
-# 0-vs-0, and a holed house series must keep it.
-_gap_house_cfg = {}
-_gap_house_hp = [1.0, 1.0, 1.0, 1.0]
-for _gap_hole, _gap_holed_house in (
-    ("a None", [2.0, 2.0, None, 2.0]),
-    ("an unparsed string", [2.0, 2.0, "x", 2.0]),
-):
-    _gap_house_holed = _gap_holed_rows(
-        dict(
-            _gap_load_data,
-            heat_pump_power_series=_gap_house_hp,
-            house_power_series=_gap_holed_house,
-        ),
-        _gap_house_cfg,
-    )
-    _gap_house_clean = _gap_holed_rows(
-        dict(
-            _gap_load_data,
-            heat_pump_power_series=_gap_house_hp,
-            house_power_series=[2.0, 2.0, 2.0, 2.0],
-        ),
-        _gap_house_cfg,
-    )
-    R.check(
-        f"a house series carrying {_gap_hole} ranks as its clean twin (#1226)",
-        _gap_house_holed == _gap_house_clean
-        and _gap_house_holed[const.CONF_HOUSE_POWER_ENTITY]["sek_per_month"] > 0.0,
-        f"clean={_gap_house_clean} holed={_gap_holed_house} -> {_gap_house_holed}",
-    )
-# Dropped, not NaN-marked: a hole inserted into a series with a real peak
-# must rank as the same series with that slot simply absent -- the house
-# row keeps its whole spike, where a raw None NaNs the 60-minute window and
-# quietly prices the row 0.00.
-_gap_spike_holed = _gap_holed_rows(
-    dict(
-        _gap_load_data,
-        heat_pump_power_series=_gap_house_hp,
-        house_power_series=[2.0, 2.0, None, 2.0, 10.0],
-    ),
-    _gap_house_cfg,
-)
-_gap_spike_clean = _gap_holed_rows(
-    dict(
-        _gap_load_data,
-        heat_pump_power_series=_gap_house_hp,
-        house_power_series=[2.0, 2.0, 2.0, 10.0],
-    ),
-    _gap_house_cfg,
-)
-R.check(
-    "a hole in a spiked series is dropped, not priced as a 0.00 house row (#1226)",
-    _gap_spike_holed == _gap_spike_clean
-    and _gap_spike_holed[const.CONF_HOUSE_POWER_ENTITY]["sek_per_month"] > 0.0,
-    f"clean={_gap_spike_clean} holed={_gap_spike_holed}",
-)
-
-# --- R7 D8-01 (#1460): the series the advisors read are the payload's own ---
-# `SensorGapAdvisorSensor._gaps` reads `house_power_series` and
-# `heat_pump_power_series`, and `_build_data_dict` wrote neither -- the only
-# occurrences of those names in production were the two reads -- so every
-# install ranked the house-power row 0.00, and every check above stayed green
-# because it hands the advisor a payload it made up. These drive the
-# production seams that now publish them: one settled interval through
-# `_record_accuracy` (the pump's own measured draw) and one through
-# `_track_realised_peak` (the whole-house meter's reading).
-
-
-def _gap_series_payload(house_kw, *, peak_tariff: bool = True):
-    """A payload built from the panels a real cycle writes."""
-    coord = _NpCoord(
-        FakeHass(),
-        FakeEntry(
-            data={
-                "peak_tariff_enabled": peak_tariff,
-                "peak_tariff_price_per_kw": 90.0,
-            }
-        ),
-    )
-    coord._measured_power = 2.5
-    coord._measured_house_power = house_kw
-    coord._track_realised_peak()
-    coord._pending_prediction = {
-        "when": dt_util.now() - timedelta(minutes=30),
-        "power": 2.0,
-        "space_power": 2.0,
-        "dhw_power": 0.0,
-        "price": 1.0,
-        "spot_price": 1.0,
-        "predicted_temp": 21.0,
-    }
-    coord._record_accuracy()
-    payload = coord._build_data_dict()
-    # Sensors read `coordinator.data`, and an unset one would make every
-    # check below a check over an empty payload (`_capture_coordinator`'s
-    # own trap in tests/golden.py).
-    coord.data = payload
-    return coord, payload
-
-
-_series_coord, _series_data = _gap_series_payload(6.5)
-R.check(
-    "the payload publishes the pump's measured window (#1460)",
-    _series_data.get("heat_pump_power_series") == [2.5],
-    f"got {_series_data.get('heat_pump_power_series')!r}",
-)
-R.check(
-    "and the whole-house window, from the whole-house meter's own reading "
-    "(#1460)",
-    _series_data.get("house_power_series") == [6.5],
-    f"got {_series_data.get('house_power_series')!r}",
-)
-_series_bare, _series_bare_data = _gap_series_payload(None)
-R.check(
-    "with no whole-house meter the house window is empty rather than the "
-    "pump's own draw under the house's name (#1460)",
-    _series_bare_data.get("house_power_series") == []
-    and _series_bare_data.get("heat_pump_power_series") == [2.5],
-    f"house={_series_bare_data.get('house_power_series')!r} "
-    f"pump={_series_bare_data.get('heat_pump_power_series')!r}",
-)
-# #1499's class, "space power read as the whole machine": with no meter at
-# all the realised peak folds the plan's own draw, and a DHW-only step asks
-# the pump for its whole hot-water charge while the space allocation is 0.
-# The space-only step is the null arm: it folds 4.8 before and after.
-def _peak_fold(action):
-    coord = _NpCoord(
-        FakeHass(),
-        FakeEntry(data={"peak_tariff_enabled": True, "peak_tariff_price_per_kw": 90.0}),
-    )
-    coord._measured_power = None
-    coord._measured_house_power = None
-    coord._current_action = action
-    coord._track_realised_peak()
-    return coord._peak_tracker.window_snapshot(
-        dt_util.now(), coord._capacity_tariff()
-    )[1]
-
-
-_peak_folds = (
-    _peak_fold({"power": 0.0, "dhw_power": 4.8, "heat_pump_on": True}),
-    _peak_fold({"power": 4.8, "dhw_power": 0.0, "heat_pump_on": True}),
-)
-R.check(
-    "with no meter the realised peak folds the step's whole ask, DHW included (#1499)",
-    _peak_folds == (4.8, 4.8),
-    repr(_peak_folds),
-)
-_series_gap_sensor = sensor.SensorGapAdvisorSensor(_series_coord, ENTRY)
-_series_gap_sensor.hass = _series_coord.hass  # entities get theirs from HA
-_series_gaps = {
-    row["key"]: row
-    for row in _series_gap_sensor.extra_state_attributes["gaps"]
-}
-R.check(
-    "the advisor prices an empty outdoor slot from the payload's own window "
-    "(#1460)",
-    _series_gaps[const.CONF_OUTDOOR_TEMP_ENTITY]["sek_per_month"] > 0.0,
-    repr(_series_gaps),
-)
-
-# D4-s2-81: the coordinator and the sensor hand the install's language to the
-# topology; each wiring line is pinned by a Swedish hass (null control: English).
-_series_coord.hass.config.language = "sv"
-try:
-    _sv_setup = _series_coord.describe_setup()
-    _sv_gaps = _series_gap_sensor._gaps()
-finally:
-    del _series_coord.hass.config.language
-_en_setup = _series_coord.describe_setup()
-_sv_slot = {s["key"]: s["label"] for s in _sv_setup["slots"]}
-R.check(
-    "describe_setup on a Swedish hass labels the slots in Swedish (D4-s2-81)",
-    _sv_slot.get(const.CONF_OUTDOOR_TEMP_ENTITY) == "Utetemperatur"
-    and {s["key"]: s["label"] for s in _en_setup["slots"]}.get(
-        const.CONF_OUTDOOR_TEMP_ENTITY
-    ) != "Utetemperatur",
-    repr(_sv_slot.get(const.CONF_OUTDOOR_TEMP_ENTITY)),
-)
-_cat_pairs = list(zip(_en_setup["catalog"], _sv_setup["catalog"]))
-R.check(
-    "describe_setup's layout catalog label, description and requirement are "
-    "Swedish on a Swedish hass (D4-s2-81)",
-    bool(_cat_pairs)
-    and all(
-        e[k] != n[k] for e, n in _cat_pairs
-        for k in ("label", "description", "requirement")
-    ),
-    repr([(e["key"], [k for k in ("label", "description", "requirement")
-                      if e[k] == n[k]]) for e, n in _cat_pairs]),
-)
-R.check(
-    "describe_setup's sensor gap labels are Swedish on a Swedish hass "
-    "(D4-s2-81)",
-    bool(_sv_setup["sensor_gaps"])
-    and all(
-        e["label"] != n["label"]
-        for e, n in zip(_en_setup["sensor_gaps"], _sv_setup["sensor_gaps"])
-    ),
-)
-R.check(
-    "the gap advisor sensor ranks with Swedish labels on a Swedish hass "
-    "(D4-s2-81)",
-    bool(_sv_gaps)
-    and all(
-        g["label"] != e["label"]
-        for g, e in zip(_sv_gaps, _series_gap_sensor._gaps())
-    ),
-    repr([g["label"] for g in _sv_gaps]),
-)
-
-
-class _ReadRecordingData(dict):
-    """The payload, remembering which keys a reader asked it for."""
-
-    def __init__(self, payload):
-        super().__init__(payload)
-        self.asked = set()
-
-    def get(self, key, default=None):
-        self.asked.add(key)
-        return super().get(key, default)
-
-
-# The seam rule this finding states, as a rule rather than an instance: every
-# key the advisor reads must be a key the payload writes. It reads the
-# production sensor over the production payload, so a key that stops being
-# published fails here rather than silently ranking 0.00.
-_series_recorder = _ReadRecordingData(_series_data)
-_series_coord.data = _series_recorder
-_series_recorder_sensor = sensor.SensorGapAdvisorSensor(_series_coord, ENTRY)
-_series_recorder_sensor.hass = _series_coord.hass
-_series_recorder_sensor.extra_state_attributes
-_series_unwritten = sorted(_series_recorder.asked - set(_series_data))
-R.check(
-    "every payload key the gap advisor reads is one `_build_data_dict` "
-    "writes (#1460)",
-    _series_unwritten == [],
-    f"read but never written: {_series_unwritten}",
-)
-
-# --- #1269 sensor advisor: value of ADDING an unconfigured sensor -----------
-# The inverse of the #699 lane above: rank_sensor_gaps prices what
-# UNCONFIGURED optional sensors' absence costs (configured ones rank 0.0); rank_sensor_advisor prices how much the
-# thermal model's own predictions would tighten if each UNCONFIGURED optional
-# temperature sensor were added. The proxy is structural -- the clamp band
-# of each learned scalar whose learner cannot run without the sensor, swept
-# through the production ThermalModel's own simulate_step -- so every number
-# below is derived from config, and the checks pin the RULE (ordering,
-# null controls, basis) rather than any total.
-R.section("Sensor advisor: unconfigured sensors ranked by model spread (#1269)")
-
-# A two-zone house with a throttling valve and a buffer the model treats as
-# a store: every optional temperature slot empty except the indoor probe.
-# This is the shape the ranking is FOR -- the one configured sensor is the
-# residual lane the others' lanes sit beside.
-_adv_two_zone = {
-    const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+_r13_house_cfg = {
     const.CONF_TWO_ZONE_MODE: "on",
-    "lower_floor_heat_loss": 0.08,
-    "upper_floor_heat_loss": 0.12,
-    "mixing_valve_mode": "manual",
-    "buffer_tank_volume": 750,
-    "max_electrical_power": 6.0,
-    "buffer_tank_max_temp": 70,
     "dhw_enabled": True,
     "dhw_tank_volume": 200,
+    "mixing_valve_mode": "manual",
+    "buffer_tank_volume": 750,
 }
-_adv_ranked = topology.rank_sensor_advisor(_adv_two_zone)
-_adv_rows = _adv_ranked["candidates"] if _adv_ranked else []
-_adv_keys = [row["key"] for row in _adv_rows]
+_r13_coord = FakeCoordinator({}, _config=_r13_house_cfg, language="en")
+_r13_ir.cache(_r13_coord, _r13_house_cfg, _r13_TP.from_config(dict(_r13_house_cfg)))
+_r13_gap_sensor = sensor.SensorGapAdvisorSensor(_r13_coord, ENTRY)
+_r13_gap_sensor.hass = _r13_coord.hass
+_r13_topo = topology.describe_setup(_r13_house_cfg, "en", missing=_r13_ir.cached(_r13_coord)[0])
+_r13_attrs = _r13_gap_sensor.extra_state_attributes
 R.check(
-    "the advisor ranks the unconfigured optional temperature slots (#1269)",
-    _adv_ranked is not None
-    and set(_adv_keys) == {
-        const.CONF_OUTDOOR_TEMP_ENTITY,
-        const.CONF_FLOOR_RETURN_TEMP_ENTITY,
-        const.CONF_LOWER_FLOOR_TEMP_ENTITY,
-        const.CONF_DHW_TEMP_ENTITY,
-        const.CONF_BUFFER_TANK_TEMP_ENTITY,
-    },
-    f"keys={_adv_keys}",
+    "entity, overview and card payload agree on the ranked list and top sensor",
+    isinstance(_r13_gap_sensor.native_value, int)
+    and _r13_gap_sensor.native_value == len(_r13_attrs["gaps"]) == len(_r13_topo["sensor_gaps"])
+    and _r13_attrs["gaps"] == _r13_topo["sensor_gaps"]
+    and _r13_attrs["top_slot"] == _r13_topo["sensor_gaps"][0]["key"]
+    and "feedback_gaps" not in _r13_attrs,
+    repr((_r13_gap_sensor.native_value, _r13_attrs.get("top_slot"))),
 )
+_r13_coord_p0 = FakeCoordinator({"current_price": 0.0, "recent_kwh_price": 0.0, "heat_pump_power_series": [2.0]}, _config=_r13_house_cfg)
+_r13_ir.cache(_r13_coord_p0, _r13_house_cfg, _r13_TP.from_config(dict(_r13_house_cfg)))
+_r13_s0 = sensor.SensorGapAdvisorSensor(_r13_coord_p0, ENTRY)
+_r13_s0.hass = _r13_coord_p0.hass
 R.check(
-    "an already-configured sensor appears nowhere in the ranking (null control)",
-    const.CONF_INDOOR_TEMP_ENTITY not in _adv_keys,
-    f"keys={_adv_keys}",
+    "price 0, one sample or no series change neither state nor ranking (#5207, #5466, #5488)",
+    _r13_s0.native_value == _r13_gap_sensor.native_value
+    and _r13_s0.extra_state_attributes == _r13_attrs
+    and not hasattr(topology, "rank_sensor_gaps")
+    and not hasattr(topology, "rank_sensor_advisor")
+    and not hasattr(sensor, "_gap_probe_terms")
+    and not hasattr(sensor, "_gap_energy_rate"),
+    repr((_r13_s0.native_value, _r13_gap_sensor.native_value)),
 )
-_adv_priced = [row for row in _adv_rows if row.get("priced")]
-_adv_spreads = [float(row["spread_c"]) for row in _adv_priced]
+_r13_coord.hass.config.language = "sv"
+_r13_sv_attrs = _r13_gap_sensor.extra_state_attributes
 R.check(
-    "priced rows are sorted by spread, descending (#1269)",
-    _adv_spreads == sorted(_adv_spreads, reverse=True)
-    and len(_adv_priced) >= 2
-    and all(s > 0.0 for s in _adv_spreads),
-    f"spreads={_adv_spreads}",
+    "cached rows are worded in the active language without re-ranking",
+    _r13_sv_attrs["gaps"][0]["key"] == _r13_attrs["gaps"][0]["key"]
+    and _r13_sv_attrs["gaps"][0]["loses"] != _r13_attrs["gaps"][0]["loses"],
+    repr((_r13_sv_attrs["gaps"][0]["loses"], _r13_attrs["gaps"][0]["loses"])),
 )
+_r13_coord.hass.config.language = "en"
+_r13_noted = _adv_cycle({}, _r13_house_cfg)
 R.check(
-    "every unpriced row sits after every priced one (#1269)",
-    all(
-        (row.get("priced") is False) for row in _adv_rows[len(_adv_priced):]
-    )
-    and all(row.get("reason") for row in _adv_rows if not row.get("priced")),
-    f"rows={_adv_rows!r}",
+    "sensor_advisor is removed from _noted payloads and plan sensors",
+    "sensor_advisor" not in _r13_noted
+    and "sensor_advisor" not in sensor._PlanSensorBase._unrecorded_attributes,
+    repr(sorted(_r13_noted)),
 )
+_gap_sensor = next(s for s in sensors if s._key == "sensor_gap_advisor")
+_r13_ir.cache(_gap_sensor.coordinator, _gap_sensor.coordinator.effective_config, _r13_TP.from_config(dict(_gap_sensor.coordinator.effective_config)))
 R.check(
-    "the ranking is deterministic in the config (#1269)",
-    topology.rank_sensor_advisor(_adv_two_zone) == _adv_ranked,
-    "two calls over one config must agree exactly",
-)
-R.check(
-    "with a measured power series the replay is driven by history (#1269)",
-    topology.rank_sensor_advisor(
-        _adv_two_zone, hp_kw=[3.0, 3.0, 3.0, 3.0]
-    )["basis"]
-    == "history",
-    "basis must name the arm that drove the replay",
-)
-R.check(
-    "with no measured series the replay says so (config basis, #1269)",
-    _adv_ranked["basis"] == "config",
-    f"basis={_adv_ranked.get('basis')!r}",
-)
-# R12-SEAM-plant-shape (#4445, #4585): the advisor lists a feature's probe only
-# when the configured plant has that feature. Lower-floor and DHW probes are
-# omitted on one-zone and no-DHW installs (empty-string dhw_temp_entity does not
-# self-enable DHW); buffer_tank_temp_entity stays present because describe_setup
-# models buffer_tank on every plant (topology.py:1063, features_surface.py:4343).
-_adv_one_zone = {
-    const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
-    "max_electrical_power": 6.0,
-}
-_adv_one_keys = [r["key"] for r in (topology.rank_sensor_advisor(_adv_one_zone) or {}).get("candidates", [])]
-_adv_one_dhw_keys = [r["key"] for r in (topology.rank_sensor_advisor({**_adv_one_zone, "dhw_enabled": True, "dhw_tank_volume": 200}) or {}).get("candidates", [])]
-_adv_one_empty_dhw_keys = [r["key"] for r in (topology.rank_sensor_advisor({**_adv_one_zone, const.CONF_DHW_TEMP_ENTITY: ""}) or {}).get("candidates", [])]
-_adv_two_no_dhw_keys = [r["key"] for r in (topology.rank_sensor_advisor({**_adv_one_zone, const.CONF_TWO_ZONE_MODE: "on"}) or {}).get("candidates", [])]
-R.check(
-    "advisor lists lower-floor and DHW probes only when their plant feature is on (#4585)",
-    const.CONF_LOWER_FLOOR_TEMP_ENTITY not in _adv_one_keys
-    and const.CONF_DHW_TEMP_ENTITY not in _adv_one_keys
-    and const.CONF_BUFFER_TANK_TEMP_ENTITY in _adv_one_keys
-    and const.CONF_DHW_TEMP_ENTITY in _adv_one_dhw_keys
-    and const.CONF_LOWER_FLOOR_TEMP_ENTITY not in _adv_one_dhw_keys
-    and const.CONF_DHW_TEMP_ENTITY not in _adv_one_empty_dhw_keys
-    and const.CONF_LOWER_FLOOR_TEMP_ENTITY in _adv_two_no_dhw_keys
-    and const.CONF_DHW_TEMP_ENTITY not in _adv_two_no_dhw_keys,
-    f"one={_adv_one_keys} dhw={_adv_one_dhw_keys} empty_dhw={_adv_one_empty_dhw_keys} two_no_dhw={_adv_two_no_dhw_keys}",
-)
-R.check(
-    "a plant with every admitted optional slot configured publishes no advisor payload (#4585)",
-    topology.rank_sensor_advisor({
-        **_adv_one_zone,
-        const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
-        const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.return",
-        const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer",
-    }) is None,
-    "one-zone no-DHW plant should not require lower_floor or dhw slots to return None",
-)
-# Null control: nothing left to suggest -- the attribute is absent, not an
-# empty list, so a fully wired install publishes exactly what it did before
-# the feature (the #1260 absence pattern).
-_adv_full = dict(_adv_two_zone)
-_adv_full.update(
-    {
-        const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
-        const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.return",
-        const.CONF_LOWER_FLOOR_TEMP_ENTITY: "sensor.lower",
-        const.CONF_DHW_TEMP_ENTITY: "sensor.dhw",
-        const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer",
-    }
-)
-R.check(
-    "a fully wired install publishes no advisor payload at all (null control)",
-    topology.rank_sensor_advisor(_adv_full) is None,
-    "every optional temperature slot configured ranks nothing",
-)
-# The plan sensors publish it beside setup_topology, on both the empty-plan
-# path and the populated one, from the same live power series the #699
-# advisor reads -- the history arm of the replay. D9-s2-01: the coordinator
-# ranks it once per cycle (``_with_sensor_advisor``, off the loop) and the
-# sensors only read the cached answer, so the data here goes through that
-# helper first, its executor run inline.
-class _AdvHass(FakeHass):
-    async def async_add_executor_job(self, func, *args):
-        return func(*args)
-
-
-def _adv_cycle(data, config):
-    return asyncio.run(coordinator_module._with_sensor_advisor(
-        FakeCoordinator(data, _config=dict(config), hass=_AdvHass(), entry=ENTRY), dict(data)
-    ))
-
-
-def _adv_plan_attrs(data, config):
-    return sensor.SpaceHeatingPlanSensor(
-        FakeCoordinator(_adv_cycle(data, config), _config=dict(config)), ENTRY
-    ).extra_state_attributes
-
-_adv_attrs = _adv_plan_attrs({"heat_pump_power_series": [3.0, 3.0]}, _adv_two_zone)
-_adv_attr_rows = (_adv_attrs.get("sensor_advisor") or {}).get("candidates", [])
-R.check(
-    "the plan sensor publishes the ranking as an attribute (#1269)",
-    _adv_attrs.get("sensor_advisor", {}).get("basis") == "history"
-    and _adv_attr_rows
-    and _adv_attr_rows[0]["key"] in {
-        const.CONF_LOWER_FLOOR_TEMP_ENTITY,
-        const.CONF_BUFFER_TANK_TEMP_ENTITY,
-    },
-    f"advisor={_adv_attrs.get('sensor_advisor')!r}",
-)
-R.check(
-    "a fully wired install's plan sensor publishes no advisor key (#1269)",
-    "sensor_advisor" not in _adv_plan_attrs({}, _adv_full),
-    "the attribute must be absent, not empty, when nothing can be ranked",
-)
-_adv_cached = _adv_cycle({"heat_pump_power_series": [3.0, None, "x", 3.0]}, _adv_two_zone)
-_adv_real_rank, _adv_reads = topology.rank_sensor_advisor, []
-topology.rank_sensor_advisor = lambda *a, **k: _adv_reads.append(1)
-try:
-    _adv_read_attrs = [
-        cls(FakeCoordinator(_adv_cached, _config=dict(_adv_two_zone)), ENTRY)
-        .extra_state_attributes.get("sensor_advisor")
-        for cls in (sensor.SpaceHeatingPlanSensor, sensor.DHWHeatingPlanSensor)
-    ]
-finally:
-    topology.rank_sensor_advisor = _adv_real_rank
-R.check(
-    "D9-s2-01: both plan sensors publish the cycle's cached ranking without "
-    "re-ranking it, and the cycle drops the series' holes as the sensor did",
-    not _adv_reads
-    and _adv_read_attrs == [_adv_cached.get("sensor_advisor")] * 2
-    and _adv_cached.get("sensor_advisor")
-    == topology.rank_sensor_advisor(_adv_two_zone, hp_kw=[3.0, 3.0]),
-    f"re-ranked {len(_adv_reads)} time(s); published {_adv_read_attrs!r}",
-)
-_adv_sv_hass = _AdvHass()
-_adv_sv_hass.config.language = "sv"
-_adv_sv_rows = asyncio.run(coordinator_module._with_sensor_advisor(
-    FakeCoordinator({}, _config=dict(_adv_two_zone), hass=_adv_sv_hass, entry=ENTRY),
-    {"heat_pump_power_series": [3.0, 3.0]},
-))["sensor_advisor"]["candidates"]
-_adv_en_rows = _adv_attr_rows
-R.check(
-    "_with_sensor_advisor ranks with Swedish labels on a Swedish hass "
-    "(D4-s2-81)",
-    bool(_adv_sv_rows)
-    and len(_adv_sv_rows) == len(_adv_en_rows)
-    and all(
-        n["label"] != e["label"]
-        for n, e in zip(
-            sorted(_adv_sv_rows, key=lambda r: r["key"]),
-            sorted(_adv_en_rows, key=lambda r: r["key"]),
-        )
-    ),
-    repr([r["label"] for r in _adv_sv_rows]),
-)
-R.check(
-    "the advisor attribute is unrecorded like its siblings (#1269)",
-    "sensor_advisor" in sensor._PlanSensorBase._unrecorded_attributes,
-    "a ranking the card reads costs an SD card for nothing history can use",
+    "the sensor-gap advisor is a diagnostic sensor with integer count state",
+    _gap_sensor._key == "sensor_gap_advisor"
+    and isinstance(_gap_sensor.native_value, int),
+    f"value={_gap_sensor.native_value!r}",
 )
 
 # The building page owns the valve and wood entities (v4.0.0 merged the
@@ -16174,7 +15527,7 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
         "dhw_min_temperature_max", "dhw_setpoint", "dhw_windows",
         "dhw_windows_spec", "forecast", "horizon_hours", "manual_override",
         "manual_plan_window_hours", "next_slot_start", "plan_kind",
-        "projection", "sensor_advisor", "setup_topology", "slot_count", "slots",
+        "projection", "setup_topology", "slot_count", "slots",
         "space_blocked", "total_cost",
         "total_energy_kwh", "wood_fuel"
     }),
@@ -16309,7 +15662,7 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
         "stat_kind"
     }),
     "ScheduleSensor": frozenset({"schedule"}),
-    "SensorGapAdvisorSensor": frozenset({"feedback_gaps", "gaps", "top_slot"}),
+    "SensorGapAdvisorSensor": frozenset({"gaps", "top_slot"}),
     "SolarHeatGainSensor": frozenset({
         "orientation_factor", "shgc", "solar_radiation_wm2", "window_area_m2"
     }),
@@ -16328,7 +15681,7 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
         "dhw_min_temperature_max", "dhw_setpoint", "dhw_windows",
         "dhw_windows_spec", "forecast", "horizon_hours", "manual_override",
         "manual_plan_window_hours", "next_slot_start", "plan_kind",
-        "projection", "sensor_advisor", "setup_topology", "slot_count", "slots",
+        "projection", "setup_topology", "slot_count", "slots",
         "space_blocked", "total_cost",
         "total_energy_kwh", "wood_fuel"
     }),
@@ -16512,7 +15865,7 @@ R.check(
 _EMPTY_PLAN_ATTRS = frozenset({
     "currency", "dhw_windows_spec", "horizon_hours", "manual_override",
     "manual_plan_window_hours", "plan_kind", "projection",
-    "sensor_advisor", "setup_topology",
+    "setup_topology",
     "wood_fuel",
 })
 _EMPTY_PLAN_MARKER_ATTRS = _EMPTY_PLAN_ATTRS | {
@@ -16524,7 +15877,7 @@ _POPULATED_PLAN_ATTRS = frozenset({
     "dhw_min_temperature_max", "dhw_setpoint", "dhw_windows",
     "dhw_windows_spec", "forecast", "horizon_hours", "manual_override",
     "manual_plan_window_hours", "next_slot_start", "plan_kind", "projection",
-    "sensor_advisor", "setup_topology", "slot_count", "slots", "space_blocked",
+    "setup_topology", "slot_count", "slots", "space_blocked",
     "total_cost", "total_energy_kwh",
     "wood_fuel",
 })
@@ -17436,13 +16789,13 @@ R.check(
 # MEASUREMENT without a unit records that money unitless in the statistics
 # (#940), so it owes the same coordinator.currency line its siblings carry.
 R.check(
-    "the sensor-gap advisor publishes its money-per-month state in the currency (#940)",
+    "the sensor-gap advisor publishes a unitless count (not currency)",
     getattr(
         sensor.SensorGapAdvisorSensor(_eur, ENTRY),
         "_attr_native_unit_of_measurement",
         None,
     )
-    == "EUR",
+    is None,
     f"unit={getattr(sensor.SensorGapAdvisorSensor(_eur, ENTRY), '_attr_native_unit_of_measurement', None)!r}",
 )
 R.check(
@@ -50068,7 +49421,7 @@ def _egb3_enumerate(fn, unresolved):
 
 def _egb3_published():
     build = _egb3_fn("coordinator", "_build_data_dict")
-    roots = [build, _egb3_fn("coordinator", "_with_sensor_advisor")]
+    roots = [build, _egb3_fn("coordinator", "_noted")]
     for n in ast.walk(build):  # the views the assembler loops over
         if isinstance(n, ast.For) and isinstance(n.iter, ast.Tuple):
             roots += [_egb3_fn("coordinator", e.attr) for e in n.iter.elts]

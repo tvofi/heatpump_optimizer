@@ -7760,21 +7760,6 @@ def _topology_pins() -> dict[str, bool]:
 
     valve_row = next(s for s in full["slots"]
                      if s["key"] == "mixing_valve_target_entity")
-    # A house-meter gap priced by the production ranking, not a literal: the
-    # setup page's own describe_setup prices every gap at zero (no probe
-    # history), so the panel shows only for a setup carrying measured gaps.
-    # The hourly house peak is 4 kW against a 2 kW heat-pump-only peak:
-    # (4 - 2) kW x 90 per kW over 3 counted peaks prices 60 a month.
-    priced = dict(full, sensor_gaps=topology.rank_sensor_gaps(
-        full_cfg, house_kw=[2.0, 2.0, 2.0, 10.0], hp_kw=[2.0] * 4,
-        peak_price=90.0, peak_window=60, peak_count=3))
-    priced_text = topology.render_text_summary(priced)
-
-    def cop_miss(cop_true: float, cop_guess: float) -> float | str:
-        try:
-            return topology.outdoor_cop_miss_sek(2.0, 120.0, 1.0, cop_true, cop_guess)
-        except ZeroDivisionError as exc:
-            return repr(exc)
 
     pulse = {"name": "Tibber Pulse", "device_class": "power", "domain": "sensor"}
     return {
@@ -7803,16 +7788,10 @@ def _topology_pins() -> dict[str, bool]:
             and tank_rows(one_sec, "Buffer tank") is None
             and "Mixing valve" in (tank_rows(store_sec, "Buffer tank") or [])
             and tank_rows(store_sec, "System water") is None,
-        # render_text_summary: `if gap_lines`
-        "a priced sensor gap adds the gap panel; an unpriced one does not":
-            "Sensor-gap cost (empty slots, estimated extra / month)" in priced_text
-            and "  - Whole-house power: 60" in priced_text.split("\n")
-            and "Sensor-gap cost" not in full_text,
-        # outdoor_cop_miss_sek: `if cop_true <= 0.0 or cop_guess <= 0.0`
-        "a zero or negative COP prices no miss instead of dividing by it":
-            cop_miss(0.0, 2.6) == 0.0 and cop_miss(3.2, 0.0) == 0.0
-            and cop_miss(-1.0, 2.6) == 0.0 and cop_miss(3.2, -1.0) == 0.0
-            and cop_miss(3.2, 2.6) > 0.0,
+        # render_text_summary omits the old money gap panel; best_first renders the ranked list
+        "render_text_summary omits Sensor-gap cost and best_first renders the ranked list":
+            "Sensor-gap cost" not in full_text
+            and "Measured on model homes" in topology.best_first(one["sensor_gaps"], "en"),
         # suggest_house_power_entity: `if not entity_id`
         "a Pulse-shaped candidate with no entity id is skipped, not proposed":
             topology.suggest_house_power_entity(
@@ -12226,15 +12205,12 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
         },
         two_zone=True,
     )
-    p_adv = tm.ThermalParameters.from_config({"two_zone_mode": "off", "buffer_tank_volume": 0.0})
-    adv_sp = topo._advisor_spread_c(p_adv, "house_heat_loss_scale", 0.7, 1.3, 3.0)
-    out["topology slot_labels, zone_places, zone_emitters, advisor_spread"] = (
+    out["topology slot_labels, zone_places, zone_emitters"] = (
         lbl_rad[K.CONF_FLOOR_RETURN_TEMP_ENTITY] != lbl_fl[K.CONF_FLOOR_RETURN_TEMP_ENTITY]
         and around_mix == ["upper_zone", "lower_zone"]
         and valved_mix == ["lower_zone"]
         and ze_one["upper_zone"] == K.EMITTER_RADIATORS
         and ze_two["upper_zone"] == topo.SEVERAL_KINDS
-        and adv_sp > 0.0
     )
 
     # --- 5. coordinator.py:1199x2, 2759, 2788, 3479, 3525, 3528, 4191 ---
@@ -14861,7 +14837,7 @@ def _brc_pass2_pins() -> dict[str, bool]:
     from unittest import mock
     import numpy as np
     from harness import FakeHass
-    from heatpump_optimizer import battery as bat, const as C, duty_switch as ds, heat_price as hp, repairs as rep, thermal_model as tm, topology as topo, zone_groups as zg, zone_physics as zp
+    from heatpump_optimizer import battery as bat, const as C, duty_switch as ds, heat_price as hp, input_rank as ir, repairs as rep, thermal_model as tm, topology as topo, zone_groups as zg, zone_physics as zp
     out: dict[str, bool] = {}
     b0 = bat.build(tm.ThermalParameters(dhw_enabled=False), tm.ThermalState(), comfort_min=20.0, comfort_max=22.0, dhw_min=45.0, dhw_max=55.0, cop=3.0)
     b1 = bat.build(tm.ThermalParameters(dhw_enabled=True), tm.ThermalState(), comfort_min=20.0, comfort_max=22.0, dhw_min=45.0, dhw_max=55.0, cop=3.0)
@@ -14871,7 +14847,11 @@ def _brc_pass2_pins() -> dict[str, bool]:
         out["duty_switch.approach_void"] = (sw0.approach_void() is False) and (sw0.approach_void() is False) and (sw0.approach_void() is True)
     out["heat_price dhw_temps guard"] = hp.dhw_cops(None, [0.0, 0.0], None, None) == [] and hp.dhw_cops(None, [0.0, 0.0], [45.0], None) == []
     out["repairs.async_create_fix_flow combi_store"] = isinstance(asyncio.run(rep.async_create_fix_flow(FakeHass(), C.ISSUE_COMBI_STORE_LAYERED, None)), rep.CombiStoreRepairFlow)
-    out["topology._combi_store_probed"] = topo._combi_store_probed({C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buf"}) is False
+    out["input_rank._dhw_helps combi buffer probe"] = (
+        not hasattr(topo, "_combi_store_probed")
+        and ir._dhw_helps(ir.House({C.CONF_DHW_ENABLED: True, C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buf"}, tm.ThermalParameters(dhw_enabled=True, one_store=False))) is True
+        and ir._dhw_helps(ir.House({C.CONF_DHW_ENABLED: True, C.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buf"}, tm.ThermalParameters(dhw_enabled=True, one_store=True))) is False
+    )
     w2 = np.array([0.4, 0.6])
     out["zone_groups._weighted_sum_last 1d/2d"] = abs(float(zg._weighted_sum_last(np.array([10.0, 20.0]), w2)) - 16.0) < 1e-9 and bool(np.allclose(zg._weighted_sum_last(np.array([[10.0, 20.0], [0.0, 10.0]]), w2), [16.0, 6.0]))
     out["thermal_model.buffer_is_store exact min"] = tm.ThermalParameters(mixing_valve_mode="manual", one_store=True, buffer_tank_volume=tm.BUFFER_STORE_MIN_VOLUME - 50.0, dhw_tank_volume=50.0).buffer_is_store is True
