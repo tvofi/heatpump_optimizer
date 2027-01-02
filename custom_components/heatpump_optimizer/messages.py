@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Container, Mapping
 from datetime import timedelta
+from functools import lru_cache
 from typing import Final, Literal, NamedTuple
 
 Urgency = Literal["act_now", "look", "log"]
@@ -88,6 +89,7 @@ MESSAGES: Final[Mapping[str, Row]] = {
 UNLISTED: Final = _notice("look", "other")
 
 
+@lru_cache(maxsize=256)  # each check asks in each cycle
 def row_of(key: str) -> Row:
     """The row of a message's id, or of its text's key."""
     return MESSAGES.get(max((k for k in MESSAGES if key.startswith(k)), key=len, default=""), UNLISTED)
