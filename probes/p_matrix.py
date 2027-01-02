@@ -13,7 +13,9 @@ from heatpump_optimizer import slot_use  # noqa: E402
 
 o, c, t = p.o, p.c, p.t
 HOUSE = {
-    "zones": ({c.CONF_TWO_ZONE_MODE: "off"}, {c.CONF_TWO_ZONE_MODE: "on"}, {c.CONF_TWO_ZONE_MODE: "off", c.CONF_ZONE_GROUPS: o.ZONES}, {c.CONF_TWO_ZONE_MODE: "auto"}),
+    "zones": ({c.CONF_TWO_ZONE_MODE: "off"}, {c.CONF_TWO_ZONE_MODE: "on"}, {c.CONF_TWO_ZONE_MODE: "off", c.CONF_ZONE_GROUPS: o.ZONES}, {c.CONF_TWO_ZONE_MODE: "auto"},
+              {c.CONF_TWO_ZONE_MODE: "on", c.CONF_ZONE_GROUPS: o.ZONES[:1]}),
+    "mould guard": ({"mold_guard_enabled": True}, {"mold_guard_enabled": False}),
     "valve": tuple({c.CONF_MIXING_VALVE_MODE: m} for m in ("none", "manual", "smart_read", "smart_write")),
     "hot water": ({"dhw_enabled": True}, {"dhw_enabled": False}),
     "furnace": tuple({"wood_furnace_enabled": a, "external_heat_detection_enabled": b} for a in (True, False) for b in (True, False)),
@@ -26,7 +28,7 @@ HOUSE = {
 }
 OUT = {"no buffer probe": (c.CONF_BUFFER_TANK_TEMP_ENTITY,), "no wood probes": (c.CONF_WOOD_TANK_TOP_ENTITY, c.CONF_WOOD_TANK_BOTTOM_ENTITY),
        "no hot water probe": (c.CONF_DHW_TEMP_ENTITY,), "no speed sensor": (c.CONF_COMPRESSOR_FREQ_SENSOR,), "no speed number": (c.CONF_COMPRESSOR_FREQ_ENTITY,)}
-OTHER = {**o.OTHER, c.CONF_PRICE_ENTITY: "3.5"}
+OTHER = {**o.OTHER, c.CONF_PRICE_ENTITY: "3.5", c.CONF_INDOOR_HUMIDITY_ENTITY: "88"}
 
 
 def main():
