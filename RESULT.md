@@ -1,6 +1,6 @@
-Done - x1-wishes: five designs read whole at the heads below; moved after the last look at 01:40Z and not read again: hot-water-wish.
+Done - x1-wishes: five designs read whole at the heads below. Changed after the read and not read whole again: safe-stop (01:18Z, 18a44e0daa) and hot-water-wish (6183ae2ae6); the other three stood at 01:40Z.
 
-Heads: timed-wish 4cc3505325 (prototype bccde33e90), pause 169c0d1ff6 (prototype 60e249c98d), thermostat 831e49ed93, hot-water-wish f43e4d25e1, safe-stop 341fb9fb0a (since 01:18Z at 18a44e0daa, "the tank is lent too"; its note is the text read, the change is in its spike); hold ledger 52a3883b39 and write door e36625c888 for the names the five lean on; the plan's ADRS, GROUPS, HOT-FILES.
+Heads: timed-wish 4cc3505325 (prototype bccde33e90), pause 169c0d1ff6 (prototype 60e249c98d), thermostat 831e49ed93, hot-water-wish f43e4d25e1 (since at 6183ae2ae6, not read again), safe-stop 341fb9fb0a (since 01:18Z at 18a44e0daa: its note changed after the read, the tank's set-point is lent too and the heating circulation pump is named as not covered; not read whole again); hold ledger 52a3883b39 and write door e36625c888 for the names the five lean on; the plan's ADRS, GROUPS, HOT-FILES.
 Found by others and not repeated: timed-wish's review f66868d905 (points 1-6, 8), hot-water-wish's review f377a338ca (point 5), par-e-pause 1-3, par-e-thermostat 1-2. A line below that touches one says so.
 
 ## Contradictions, by weight: what happens, the smallest change, the design it belongs in
