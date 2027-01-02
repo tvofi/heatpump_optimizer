@@ -230,7 +230,7 @@ def _bound_epoch(value: Any, domain: Domain, bound: datetime) -> Any:
     """
     if not isinstance(value, (int, float)) or isinstance(value, bool):
         return value
-    limit = bound.timestamp() / domain.epoch_s
+    limit = (bound + timedelta(hours=domain.ahead_h)).timestamp() / domain.epoch_s
     if value <= limit:
         return value
     if domain.ahead_unset:

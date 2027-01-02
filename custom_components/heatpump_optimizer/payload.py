@@ -890,6 +890,7 @@ class PlanViews(TypedDict, total=False):
 
 class AssemblerSlice(TypedDict, total=False):
     mode: str
+    mode_in_force: str
     current_action: CurrentAction
     last_optimization: datetime | None
     next_optimization: datetime | None

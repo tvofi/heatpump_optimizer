@@ -290,7 +290,7 @@ def _plan_summary(
     """
     age = stored_age_seconds(data.get("last_optimization"), now)
     stale = (data.get("plan_stale") if stale_limit is None or age is None
-             else age / 60.0 > stale_limit)
+             else age / 60.0 > stale_limit or data.get("plan_stale") is True)  # one let go is stale at any age
 
     def channel(plan: Any) -> dict[str, Any]:
         plan = plan if isinstance(plan, Mapping) else {}
