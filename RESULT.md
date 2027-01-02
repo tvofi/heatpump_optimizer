@@ -15,7 +15,7 @@ No blocking finding is open. Three went early and are settled; of five notes thr
   - optimizer.py:5579-5580 `reference_day`, and whatif.py:211 `_price_reference`, without the hour: two of the three callers F1 was cured at; the third is pinned.
 
 ## Reported, no fault by the plan's own rule
-- The lifted supply ceiling is gone (P09). It alone moves 5 of 46 random houses, all with a low outlet, all worse in the objective: +0.32 of 51.16, +0.088 of 74.65, +2.72 of 437.54, +0.038 of 293.85, +0.087 of 83.51. Without the lift the base gives the head's plan. The fixer's 96 houses read mean -0.057.
+- The lifted supply ceiling is gone (P09). It alone moves 5 of 46 random houses, all with a low outlet, all worse in the objective: +0.32 of 51.16, +0.088 of 74.65, +2.72 of 437.54, +0.038 of 293.85, +0.087 of 83.51. For the last four the base without the lift gives the head's plan. The fixer's 96 houses read mean -0.057.
 
 ## The group's findings at both ends, by my own reader (probes/settled.py at 50cd7ce74c; probes/upper.py)
 - #5119: published and settled end 0.249 K (room) and 0.469 K (slab) apart, now 0; two zones 0. #5198: a repeated and a raising re-plan left 1 and 2 attributes changed, now none. #5486: 20 real re-plans given up, none leaves the requirement changed (base 3 of 12). #5222: an objective that raises ends as a failed plan with an infinite score (base: escapes, or scores 0.0). #5259: a descent has a slope at a tie under a higher peak, the ranking is exact. #5408: the second sample form is gone.
@@ -26,7 +26,7 @@ No blocking finding is open. Three went early and are settled; of five notes thr
 
 ## Paths followed to the end and found right
 - A failed solve's score to the published one; the switch pass, the self-priced descent and rounds, the published walk, `judge_runs`' replays, `_co_optimize`'s exits, the cap repair and the pins' release steps: each carries the availability and the requirement the base gave it. The multi-start's cap, polish and memo; `direct_limits` and its callers; the greedy planner's charges; `house_tracks`; `build_cycle_sample`; the worker's pickle; lockstep.py.
-- A bill by day whose count is under the days of the horizon is the only default-tariff case that changes; the default (three peaks, one or two days) keeps the base's rule to the bit. Nothing of the group is stored: a restart or an update from v12.0.0 meets no old data.
+- A bill by day changes only where it averages fewer peaks than the horizon touches days; the default (three peaks, a horizon to 48 h) keeps the base's rule to the bit. Nothing of the group is stored: a restart or an update from v12.0.0 meets no old data.
 - `tariff.peak_cost`'s shorter bound on k gives the same sum for every k. tests/structure.py passes at the head. 7638c5c400 differs from 71af840365 in the mutation ledger alone.
 
 ## Where this group and R13-SOLVE-INPUTS (d5b45ea6c6) meet: what the later one must change
