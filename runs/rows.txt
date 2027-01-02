@@ -1,0 +1,346 @@
+##### comfort
+== comfort, other loads 7.5 kW of 11.04, pump meter False
+   0 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   30 limit None ceiling None kW (0, 0) switch off ('idle_fuse', 'idle_fuse') 
+   60 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   90 limit None ceiling None kW (0, 0) switch off ('idle_fuse', 'idle_fuse') 
+   120 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   150 limit None ceiling None kW (0, 0) switch off ('idle_fuse', 'idle_fuse') 
+   180 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   210 limit None ceiling None kW (0, 0) switch off ('idle_fuse', 'idle_fuse') 
+   240 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   270 limit None ceiling None kW (0, 0) switch off ('idle_fuse', 'idle_fuse') 
+   300 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+== auto, other loads 7.5 kW of 11.04, pump meter False
+   0 limit None ceiling 3.539999999999999 kW (3.0, 0) switch off ('comfort_floor', None) 
+   30 limit None ceiling 3.539999999999999 kW (3.0, 0) switch on ('comfort_floor', None) 
+   60 limit None ceiling 0.5399999999999991 kW (0, 0) switch off ('idle_fuse', None) 
+   90 limit None ceiling 3.539999999999999 kW (3.0, 0) switch on ('comfort_floor', None) 
+   120 limit None ceiling 0.5399999999999991 kW (0, 0) switch off ('idle_fuse', None) 
+   150 limit None ceiling 3.539999999999999 kW (0, 0) switch off ('idle_dearer', None) 
+   180 limit None ceiling 3.539999999999999 kW (0, 0) switch off ('idle_dearer', None) 
+   210 limit None ceiling 3.539999999999999 kW (0, 0) switch off ('idle_dearer', None) 
+   240 limit None ceiling 3.539999999999999 kW (3.0, 0) switch on ('comfort_floor', None) 
+   270 limit None ceiling 0.5399999999999991 kW (0, 0) switch off ('idle_fuse', None) 
+   300 limit None ceiling 3.539999999999999 kW (3.0, 0) switch on ('comfort_floor', None) 
+== comfort, other loads 7.5 kW of 11.04, pump meter True
+   0 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   30 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   60 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   90 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   120 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   150 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   180 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   210 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   240 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   270 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   300 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+== auto, other loads 7.5 kW of 11.04, pump meter True
+   0 limit None ceiling 3.539999999999999 kW (3.0, 0) switch off ('comfort_floor', None) 
+   30 limit None ceiling 3.539999999999999 kW (3.0, 0) switch on ('comfort_floor', None) 
+   60 limit None ceiling 3.539999999999999 kW (3.0, 0) switch on ('comfort_floor', None) 
+   90 limit None ceiling 3.539999999999999 kW (3.0, 0) switch on ('comfort_floor', None) 
+   120 limit None ceiling 3.539999999999999 kW (0, 0) switch off ('idle_dearer', None) 
+   150 limit None ceiling 3.539999999999999 kW (0, 0) switch off ('idle_dearer', None) 
+   180 limit None ceiling 3.539999999999999 kW (0, 0) switch off ('idle_dearer', None) 
+   210 limit None ceiling 3.539999999999999 kW (0, 0) switch off ('idle_dearer', None) 
+   240 limit None ceiling 3.539999999999999 kW (3.0, 0) switch on ('comfort_floor', None) 
+   270 limit None ceiling 3.539999999999999 kW (3.0, 0) switch on ('comfort_floor', None) 
+   300 limit None ceiling 3.539999999999999 kW (3.0, 0) switch on ('comfort_floor', None) 
+##### comfort-base
+== comfort, other loads 7.5 kW of 11.04, pump meter False
+   0 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   30 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   60 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   90 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   120 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   150 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   180 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   210 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   240 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   270 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   300 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+== auto, other loads 7.5 kW of 11.04, pump meter False
+   0 limit None ceiling None kW (3.0, 0) switch off ('comfort_floor', None) 
+   30 limit None ceiling None kW (3.0, 0) switch on ('comfort_floor', None) 
+   60 limit None ceiling None kW (0, 0) switch off ('idle_fuse', None) 
+   90 limit None ceiling None kW (3.0, 0) switch on ('comfort_floor', None) 
+   120 limit None ceiling None kW (0, 0) switch off ('idle_fuse', None) 
+   150 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   180 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   210 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   240 limit None ceiling None kW (3.0, 0) switch on ('comfort_floor', None) 
+   270 limit None ceiling None kW (0, 0) switch off ('idle_fuse', None) 
+   300 limit None ceiling None kW (3.0, 0) switch on ('comfort_floor', None) 
+== comfort, other loads 7.5 kW of 11.04, pump meter True
+   0 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   30 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   60 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   90 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   120 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   150 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   180 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   210 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   240 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   270 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   300 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+== auto, other loads 7.5 kW of 11.04, pump meter True
+   0 limit None ceiling None kW (3.0, 0) switch off ('comfort_floor', None) 
+   30 limit None ceiling None kW (3.0, 0) switch on ('comfort_floor', None) 
+   60 limit None ceiling None kW (3.0, 0) switch on ('comfort_floor', None) 
+   90 limit None ceiling None kW (3.0, 0) switch on ('comfort_floor', None) 
+   120 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   150 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   180 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   210 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   240 limit None ceiling None kW (3.0, 0) switch on ('comfort_floor', None) 
+   270 limit None ceiling None kW (3.0, 0) switch on ('comfort_floor', None) 
+   300 limit None ceiling None kW (3.0, 0) switch on ('comfort_floor', None) 
+##### flap
+== boost, other loads 7.5 kW of 11.04, pump meter False
+   0 limit None ceiling 3.539999999999999 kW (0, 0) switch off ('idle_dearer', None) 
+   5 limit None ceiling 3.539999999999999 kW (3.0, 0) switch on ('boost', None) 
+   35 limit None ceiling 0.5399999999999991 kW (0, 0) switch off ('idle_fuse', None) 
+   65 limit None ceiling 3.539999999999999 kW (3.0, 0) switch on ('boost', None) 
+   95 limit None ceiling 0.5399999999999991 kW (0, 0) switch off ('idle_fuse', None) 
+   125 limit None ceiling 3.539999999999999 kW (0, 0) switch off ('idle_dearer', None) 
+   155 limit None ceiling 3.539999999999999 kW (0, 0) switch off ('idle_dearer', None) 
+   185 limit None ceiling 3.539999999999999 kW (0, 0) switch off ('idle_dearer', None) 
+== boost, other loads 7.5 kW of 11.04, pump meter True
+   0 limit None ceiling 3.539999999999999 kW (0, 0) switch off ('idle_dearer', None) 
+   5 limit None ceiling 3.539999999999999 kW (3.0, 0) switch on ('boost', None) 
+   35 limit None ceiling 3.539999999999999 kW (3.0, 0) switch on ('boost', None) 
+   65 limit None ceiling 3.539999999999999 kW (3.0, 0) switch on ('boost', None) 
+   95 limit None ceiling 3.539999999999999 kW (3.0, 0) switch on ('boost', None) 
+   125 limit None ceiling 3.539999999999999 kW (0, 0) switch off ('idle_dearer', None) 
+   155 limit None ceiling 3.539999999999999 kW (0, 0) switch off ('idle_dearer', None) 
+   185 limit None ceiling 3.539999999999999 kW (0, 0) switch off ('idle_dearer', None) 
+== boost, other loads 9.0 kW of 11.04, pump meter False
+   0 limit None ceiling 2.039999999999999 kW (0, 0) switch off ('idle_fuse', None) 
+   5 limit None ceiling 2.039999999999999 kW (0, 0) switch off ('idle_fuse', None) 
+   35 limit None ceiling 2.039999999999999 kW (0, 0) switch off ('idle_fuse', None) 
+   65 limit None ceiling 2.039999999999999 kW (0, 0) switch off ('idle_fuse', None) 
+   95 limit None ceiling 2.039999999999999 kW (0, 0) switch off ('idle_fuse', None) 
+   125 limit None ceiling 2.039999999999999 kW (0, 0) switch off ('idle_fuse', None) 
+   155 limit None ceiling 2.039999999999999 kW (0, 0) switch off ('idle_fuse', None) 
+   185 limit None ceiling 2.039999999999999 kW (0, 0) switch off ('idle_fuse', None) 
+== boost, other loads 9.0 kW of 11.04, pump meter True
+   0 limit None ceiling 2.039999999999999 kW (0, 0) switch off ('idle_fuse', None) 
+   5 limit None ceiling 2.039999999999999 kW (0, 0) switch off ('idle_fuse', None) 
+   35 limit None ceiling 2.039999999999999 kW (0, 0) switch off ('idle_fuse', None) 
+   65 limit None ceiling 2.039999999999999 kW (0, 0) switch off ('idle_fuse', None) 
+   95 limit None ceiling 2.039999999999999 kW (0, 0) switch off ('idle_fuse', None) 
+   125 limit None ceiling 2.039999999999999 kW (0, 0) switch off ('idle_fuse', None) 
+   155 limit None ceiling 2.039999999999999 kW (0, 0) switch off ('idle_fuse', None) 
+   185 limit None ceiling 2.039999999999999 kW (0, 0) switch off ('idle_fuse', None) 
+##### hygiene
+== disinfection under way, limit 0
+   0 limit None ceiling None kW (0, 0) switch off ('idle_dearer', 'idle_dearer') 
+   30 limit 0.0 ceiling 0.0 kW (0, 0) switch on ('idle_power_limit', 'idle_power_limit') 
+   60 limit 0.0 ceiling 0.0 kW (0, 0) switch on ('idle_power_limit', 'idle_power_limit') 
+   90 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', 'idle_power_limit') 
+   120 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', 'idle_power_limit') 
+   duty None params active True step_supply False ['turn_off', 'turn_on', 'turn_on', 'turn_off', 'turn_off']
+   told {'entity_id': 'input_number.limit', 'limit_kw': 0.0, 'problem': None, 'lowest_kw': 3.0, 'stops_pump': True, 'over_hours': 0, 'span_hours': 1.5, 'boost': None}
+== disinfection under way, limit None
+   0 limit None ceiling None kW (0, 0) switch off ('idle_dearer', 'idle_dearer') 
+   30 limit None ceiling None kW (0, 0) switch on ('idle_dearer', 'idle_dearer') 
+   60 limit None ceiling None kW (0, 0) switch on ('idle_dearer', 'idle_dearer') 
+   90 limit None ceiling None kW (0, 0) switch off ('idle_dearer', 'idle_dearer') 
+   120 limit None ceiling None kW (0, 0) switch off ('idle_dearer', 'idle_dearer') 
+   duty None params active True step_supply False ['turn_off', 'turn_on', 'turn_on', 'turn_off', 'turn_off']
+   told None
+##### ends
+== ends by 'unavailable' at 40
+   0 limit 9.0 ceiling 9.0 kW (0, 0) switch off ('idle_dearer', None) 
+   30 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   40 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   70 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+== ends by 'off' at 40
+   0 limit 9.0 ceiling 9.0 kW (0, 0) switch off ('idle_dearer', None) 
+   30 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   40 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   70 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+== ends by 'nan' at 40
+   0 limit 9.0 ceiling 9.0 kW (0, 0) switch off ('idle_dearer', None) 
+   30 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   40 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   70 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+== ends by '' at 40
+   0 limit 9.0 ceiling 9.0 kW (0, 0) switch off ('idle_dearer', None) 
+   30 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   40 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   70 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+== ends by 'inf' at 40
+   0 limit 9.0 ceiling 9.0 kW (0, 0) switch off ('idle_dearer', None) 
+   30 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   40 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   70 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+== ends by '-1' at 40
+   0 limit 9.0 ceiling 9.0 kW (0, 0) switch off ('idle_dearer', None) 
+   30 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   60 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+== ends by '99' at 40
+   0 limit 9.0 ceiling 9.0 kW (0, 0) switch off ('idle_dearer', None) 
+   30 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   40 limit 99.0 ceiling 99.0 kW (0, 0) switch off ('idle_dearer', None) 
+   70 limit 99.0 ceiling 99.0 kW (0, 0) switch off ('idle_dearer', None) 
+== ends by '4' at 40
+   0 limit 9.0 ceiling 9.0 kW (0, 0) switch off ('idle_dearer', None) 
+   30 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   60 limit 4.0 ceiling 4.0 kW (0, 0) switch off ('idle_dearer', None) 
+##### ends2
+== entity removed at 40
+   0 limit 9.0 ceiling 9.0 kW (0, 0) switch off ('idle_dearer', None) 
+   30 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   40 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   70 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+== lifted at 40 while every later solve fails
+   0 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   30 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   40 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   70 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   100 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   130 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) STALE
+   160 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) STALE
+   190 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) STALE
+== unit lost at 40
+   0 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   30 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   40 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   70 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+##### silent
+== silent after 5, interval 30
+   0 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   30 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   60 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   90 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   120 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   150 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   180 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   210 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   240 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   270 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   300 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   330 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   360 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   390 limit None ceiling None kW (2.9, 0) switch on ('cheap_price', None) 
+##### noprice
+    0 house W 10900 fuse room FuseRoom(left_kw=0.1399999999999988, lowest_kw=3.0) action 0.0 idle_fuse ['turn_off']
+   cycle raised UpdateFailed at 30
+    30 house W 1000 fuse room FuseRoom(left_kw=10.04, lowest_kw=3.0) action 2.0999999999999996 comfort_mode ['turn_off', 'turn_on']
+   cycle raised UpdateFailed at 60
+    60 house W 1000 fuse room FuseRoom(left_kw=10.04, lowest_kw=3.0) action 2.0999999999999996 comfort_mode ['turn_off', 'turn_on', 'turn_on']
+   cycle raised UpdateFailed at 90
+    90 house W 1000 fuse room FuseRoom(left_kw=10.04, lowest_kw=3.0) action 2.0999999999999996 comfort_mode ['turn_on', 'turn_on', 'turn_on']
+   cycle raised UpdateFailed at 120
+    120 house W 1000 fuse room FuseRoom(left_kw=10.04, lowest_kw=3.0) action 2.0999999999999996 comfort_mode ['turn_on', 'turn_on', 'turn_on']
+   cycle raised UpdateFailed at 150
+    150 house W 1000 fuse room FuseRoom(left_kw=10.04, lowest_kw=3.0) action 2.0999999999999996 comfort_mode ['turn_on', 'turn_on', 'turn_on']
+   cycle raised UpdateFailed at 180
+    180 house W 1000 fuse room FuseRoom(left_kw=10.04, lowest_kw=3.0) action 2.0999999999999996 comfort_mode ['turn_on', 'turn_on', 'turn_on']
+##### block
+== own block held off, limit 0: {'dhw': ('the tank is at its minimum inside a demand window', datetime.datetime(2026, 1, 15, 17, 0, tzinfo=datetime.timezone.utc))}
+   0 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', 'idle_power_limit') 
+   30 limit 0.0 ceiling 3.0 kW (0, 3.0) switch on ('idle_other_channel', 'dhw_window') 
+   60 limit 0.0 ceiling 3.0 kW (0, 3.0) switch on ('idle_other_channel', 'dhw_window') 
+   90 limit 0.0 ceiling 3.0 kW (0, 3.0) switch on ('idle_other_channel', 'dhw_window') 
+== own block held off, limit None: {'dhw': ('the tank is at its minimum inside a demand window', datetime.datetime(2026, 1, 15, 17, 0, tzinfo=datetime.timezone.utc))}
+   0 limit None ceiling None kW (0, 3.0) switch off ('idle_other_channel', 'dhw_ready') 
+   30 limit None ceiling None kW (0, 3.0) switch on ('idle_other_channel', 'dhw_window') 
+   60 limit None ceiling None kW (0, 3.0) switch on ('idle_other_channel', 'dhw_window') 
+   90 limit None ceiling None kW (0, 3.0) switch on ('idle_other_channel', 'dhw_window') 
+##### probe
+== experiment at 3 kW, limit 0.5 at minute 5
+   0 limit None ceiling None kW (3.0, 0) switch on ('system_identification', 'system_identification') 
+   30 limit 0.5 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   60 limit 0.5 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+another automation limits the heat pump's power [True, False, False]
+##### handback (head, then base)
+== idle plan, solves fail from 1, limit 0 lifted at 40
+   0 limit 0.0 ceiling 0.0 kW (0, 0) switch on ('idle_power_limit', None) 
+   30 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   40 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   70 limit 0.0 ceiling 0.0 kW (0, 0) switch off ('idle_power_limit', None) 
+   100 limit 0.0 ceiling 0.0 kW (0, 0) switch on ('idle_power_limit', None) STALE
+   130 limit 0.0 ceiling 0.0 kW (0, 0) switch on ('idle_power_limit', None) STALE
+   160 limit 0.0 ceiling 0.0 kW (0, 0) switch on ('idle_power_limit', None) STALE
+   190 limit 0.0 ceiling 0.0 kW (0, 0) switch on ('idle_power_limit', None) STALE
+   calls [('switch', 'turn_off'), ('switch', 'turn_off'), ('switch', 'turn_off'), ('switch', 'turn_on')]
+== idle plan, solves fail from 1, limit None lifted at 40
+   0 limit None ceiling None kW (0, 0) switch on ('idle_dearer', None) 
+   30 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   60 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   90 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   120 limit None ceiling None kW (0, 0) switch on ('idle_dearer', None) STALE
+   150 limit None ceiling None kW (0, 0) switch on ('idle_dearer', None) STALE
+   180 limit None ceiling None kW (0, 0) switch on ('idle_dearer', None) STALE
+   calls [('switch', 'turn_off'), ('switch', 'turn_off'), ('switch', 'turn_off'), ('switch', 'turn_on')]
+== idle plan, solves fail from 1, limit None lifted at 40
+   0 limit None ceiling None kW (0, 0) switch on ('idle_dearer', None) 
+   30 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   60 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   90 limit None ceiling None kW (0, 0) switch off ('idle_dearer', None) 
+   120 limit None ceiling None kW (0, 0) switch on ('idle_dearer', None) STALE
+   150 limit None ceiling None kW (0, 0) switch on ('idle_dearer', None) STALE
+   180 limit None ceiling None kW (0, 0) switch on ('idle_dearer', None) STALE
+   calls [('switch', 'turn_off'), ('switch', 'turn_off'), ('switch', 'turn_off'), ('switch', 'turn_on')]
+##### comfort with the own draw taken off
+== comfort, other loads 7.5 kW of 11.04, pump meter False
+   0 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   30 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   60 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   90 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   120 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   150 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   180 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   210 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   240 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   270 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   300 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+##### trial join: comfort, loop calls
+== comfort, other loads 7.5 kW of 11.04, pump meter False
+   0 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   30 limit None ceiling None kW (0, 0) switch off ('idle_fuse', 'idle_fuse') 
+   60 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   90 limit None ceiling None kW (0, 0) switch off ('idle_fuse', 'idle_fuse') 
+   120 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   150 limit None ceiling None kW (0, 0) switch off ('idle_fuse', 'idle_fuse') 
+   180 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   210 limit None ceiling None kW (0, 0) switch off ('idle_fuse', 'idle_fuse') 
+   240 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+   270 limit None ceiling None kW (0, 0) switch off ('idle_fuse', 'idle_fuse') 
+   300 limit None ceiling None kW (2.1, 0) switch on ('comfort_mode', 'comfort_mode') 
+RESULT winter/1z/space loop_calls=12943 record=8621 limit=12932 FAIL
+RESULT winter/1z/dhw loop_calls=13071 record=8716 limit=13074 ok
+RESULT winter/2z/dhw loop_calls=13592 record=9071 limit=13606 ok
+RESULT heavy_old/shoulder loop_calls=13059 record=8709 limit=13064 ok
+RESULT winter/cycle loop_calls=13592 record=9071 limit=13606 ok
+##### head: loop calls
+RESULT winter/1z/space loop_calls=12897 record=8621 limit=12932 ok
+RESULT winter/1z/dhw loop_calls=13025 record=8716 limit=13074 ok
+RESULT winter/2z/dhw loop_calls=13546 record=9071 limit=13606 ok
+RESULT heavy_old/shoulder loop_calls=13013 record=8709 limit=13064 ok
+RESULT winter/cycle loop_calls=13546 record=9071 limit=13606 ok
+##### fuse
+FUSE today                house 10.9 kW plan         : ceilings [0.14, 0.14, 0.14, 0.14]; action 0.0+0.0 kW, heat_pump_on False; switch calls ['turn_off']; cycle_on False
+FUSE today                house 10.9 kW boost rooms  : ceilings [0.14, 0.14, 0.14, 0.14]; action 0.0+0.0 kW, heat_pump_on False; switch calls ['turn_off']; cycle_on False
+FUSE today                house 10.9 kW boost tank   : ceilings [0.14, 0.14, 0.14, 0.14]; action 0.0+0.0 kW, heat_pump_on False; switch calls ['turn_off']; cycle_on False
+FUSE today                house 10.9 kW boost mode   : ceilings [0.14, 0.14, 0.14, 0.14]; action 0.0+0.0 kW, heat_pump_on False; switch calls ['turn_off']; cycle_on False
+FUSE today                house 10.9 kW comfort mode : ceilings [0.14, 0.14, 0.14, 0.14]; action 0.0+0.0 kW, heat_pump_on False; switch calls ['turn_off']; cycle_on False
+FUSE today                house 10.9 kW experiment   : ceilings [0.14, 0.14, 0.14, 0.14]; action 3.0+0.0 kW, heat_pump_on True; switch calls ['turn_on']; cycle_on True
+FUSE today                house  2.0 kW plan         : ceilings [9.04, 9.04, 9.04, 9.04]; action 0.0+3.0 kW, heat_pump_on True; switch calls ['turn_on']; cycle_on True
+FUSE today                house  2.0 kW boost rooms  : ceilings [9.04, 9.04, 9.04, 9.04]; action 3.0+3.0 kW, heat_pump_on True; switch calls ['turn_on']; cycle_on True
+##### unset null, base < head >
+14c14
+< CMDS boost mode, fuse: 5 calls 0 mqtt, commands e691d0d8d5db, plans and actions e8dca615a06e
+---
+> CMDS boost mode, fuse: 5 calls 0 mqtt, commands e691d0d8d5db, plans and actions 1242e1e1c696
+20c20
+< CMDS CONTROL guard, a shower: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions bc60acb57881
+---
+> CMDS CONTROL guard, a shower: 8 calls 0 mqtt, commands d8b570113e8e, plans and actions 1491a9bb78af
+##### mutants
+a 6 of 55 FEATURE CHECKS (PLAN SEAM) FAILED
+b TypeError: 'NoneType' object is not subscriptable
+c 2 of 55 FEATURE CHECKS (PLAN SEAM) FAILED

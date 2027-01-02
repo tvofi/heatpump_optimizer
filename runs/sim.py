@@ -145,3 +145,11 @@ elif ARM == "hygiene":  # a disinfection under way when a limit of 0 comes
         show(f"disinfection under way, limit {lim}", s); g = s.c._legionella
         print("   duty", g.cycle_duty, "params active", s.c._ctx._thermal_params.legionella_cycle_active, "step_supply", cm.pump_arbiter.step_supply(s.c.arbiter_inputs(), boost.held_for(s.c), dt_util.now()), [x[1] for x in s.hass.services.calls if x[0] == "switch"])
         d = s.c._build_data_dict().get("power_limit"); print("   told", d)
+elif ARM == "handback":  # a plan that stands idle, then every solve fails: is the switch given back once it is stale? with and without a limit
+    def bad(s): s.fail = True
+    for lim in ((0, None) if pl else (None,)):
+        s = Sim(f"hb {lim}", {**MOD, **(LIM if lim is not None else {})}, room=21.5)
+        s.put("switch.hp", "on")
+        if lim is not None: s.put("input_number.limit", lim, "kW")
+        asyncio.run(s.run(200, [(1, bad)] + ([(40, L("unavailable"))] if lim is not None else []))); show(f"idle plan, solves fail from 1, limit {lim} lifted at 40", s)
+        print("   calls", [x[:2] for x in s.hass.services.calls])
