@@ -1,0 +1,148 @@
+HEAD is now at 8962f6ca test(policy): grade both old and file-handoff audit-plan.js shapes (PR 1 of 2)
+=== CHECK 1: check-wave-script.mjs at Commit 1 (base audit-plan.js) ===
+  ok   and the publish schema requires objective_rc, so a publish that reports no check is refused
+  ok   and the moves schema requires the objective block, so a reply without one is refused
+  ok   the reviewer re-runs objective-check at the plan SHA
+  ok   the reviewer is pointed at the published plan ref and its SHA
+  ok   the verdict file carries the contract line with the SHA it answers for
+  ok   the verdict push is the constant plan/r11 ref and opens no pull request
+  ok   one revise round re-plans, re-publishes and approves, and the owner is not troubled
+  ok   two revise rounds at most, then the owner gets the open points (no third review)
+  ok   and the recorded verdict says the plan is not approved
+-- The stamp and triage scripts: what each guard keeps from running
+  ok   web-stamp.js: green
+  ok   web-stamp.js: main is red
+  ok   web-stamp.js: held records not landed
+  ok   web-triage.js: green
+  ok   web-stamp.js: no repo
+  ok   web-stamp.js: no title
+  ok   web-triage.js: no issues
+  ok   web-triage.js: no repo
+-- Every workflow script is driven
+  ok   every .claude/workflows script has a drive
+  ok   every DRIVEN entry has its script
+  FAIL (probe, expected) threw: deliberate
+  ok   a throwing block is reported as a failure rather than ending the run
+
+385 passed, 0 failed
+rc_c1_grader=0
+Previous HEAD position was 8962f6ca test(policy): grade both old and file-handoff audit-plan.js shapes (PR 1 of 2)
+HEAD is now at b5b0d553 feat(audit): land permanent P3 planning workflow, tools, and CI checks (PR 2 of 2)
+=== CHECK 2: check-wave-script.mjs at Commit 2 (new audit-plan.js + audit-verify.js) ===
+  ok   attack points unanswered -> unanswered
+  ok   plan_rc of 1 -> plan_rc is 1
+  ok   lint_rc of 1 -> lint_rc is 1
+  ok   objective_rc of 1 -> objective_rc is 1
+  ok   a short sha published -> not a 40-hex commit
+  ok   an origin that reads another commit -> origin reads
+  ok   a verdict on another tree -> answered for
+  ok   a silent reviewer -> an absent verdict approves nothing
+  ok   two revisions at most, then the owner
+  ok   the survey stage alone starts no architect
+  ok   a seat with no stated row count that answered fewer rows than it was asked -> s2 did not answer every row
+  ok   a first revise goes back to the session that is the architect, not to the owner
+  ok   after two revisions the owner decides, with the session as architect too
+  ok   no seat is told to run a program of the working folder: none is delivered there
+  ok   an update takes the plan before it from the published ref
+  ok   read step calls make_packs.py --register instead of TABLE.tsv
+  ok   plan_check.py receives --fork-json /w/fork.json
+  ok   architect prompt names audit-verify draft roster seed
+  ok   survey prompt uses make_packs.py find --register
+-- The stamp and triage scripts: what each guard keeps from running
+  ok   web-stamp.js: green
+  ok   web-stamp.js: main is red
+  ok   web-stamp.js: held records not landed
+  ok   web-triage.js: green
+  ok   web-stamp.js: no repo
+  ok   web-stamp.js: no title
+  ok   web-triage.js: no issues
+  ok   web-triage.js: no repo
+-- Every workflow script is driven
+  ok   every .claude/workflows script has a drive
+  ok   every DRIVEN entry has its script
+  FAIL (probe, expected) threw: deliberate
+  ok   a throwing block is reported as a failure rather than ending the run
+
+405 passed, 0 failed
+rc_c2_grader=0
+=== CHECK 3: plan_check.py --self-test ===
+  ok   the sound plan passes
+  ok   the contract's number: 22.7 for 12, 22.2 from 13, 22.2 for 14
+  ok   the contract's number: none before the first stated round
+  ok   real architect-planner.md gives 22.2 for round 13
+  ok   real architect-planner.md refuses round 14 without fork vector
+  ok   real architect-planner.md computes round 14 from fork vector without duplication_copies
+  ok   a dropped finding -> DROPPED finding A-2
+  ok   a doubled finding -> DOUBLED finding A-1
+  ok   a refuted finding placed -> UNKNOWN finding A-3
+  ok   a finding kept in no group -> HOMELESS finding A-1
+  ok   a merge into nothing -> MERGE A-2
+  ok   a merge with no reason -> REASON A-2
+  ok   a bug deferred with no card -> DEFERRED bug A-1
+  ok   a dropped card -> DROPPED card E-1
+  ok   a doubled card -> DOUBLED card E-1
+  ok   a dropped open group -> DROPPED open group OLD-1
+  ok   a doubled open group -> DOUBLED open group OLD-1
+  ok   an open group closed with no reason -> HOMELESS open group
+  ok   a dropped owner feature -> DROPPED owner item feature
+  ok   an owner feature deferred -> SMALLER SET feature
+  ok   a fact left with two owners -> TWO OWNERS fact
+  ok   a dropped two-owner fact -> DROPPED fact
+  ok   a group with no move -> NO move entry G2
+  ok   last round's target -> TARGET 22.7
+  ok   a projection its moves do not give -> PROJECTED
+  ok   a dS its metrics do not give -> MOVE G2
+  ok   a scored move with no fitness function -> FITNESS G1
+  ok   a scored move with no ADR -> ADR G1
+  ok   short of the target in silence -> SHORT
+  ok   one metric above 40% in silence -> SPREAD duplication_copies
+  ok   no search for what is left -> SEAM SEARCH
+  ok   an edge to no group -> EDGE G2 after G7
+  ok   a cycle -> CYCLE
+  ok   the live roster's path -> ROSTER 'dev/programme
+  ok   a draft roster without a group -> ROSTER lacks planned group G2
+  ok   a draft roster with other edges -> ROSTER G2
+  ok   a late lane unsaid -> LATE LANE D3
+  ok   no earlier plan, in silence -> PREVIOUS plan
+  ok   a delta that places its one late finding passes
+  ok   a late finding not placed -> DROPPED late finding A-7
+  ok   a silent move in the delta -> SILENT move A-1
+  ok   a started group reshaped in silence -> RESHAPED started group G1
+  ok   a private path is seen
+plan_check self-test: 43 checks, 0 failed
+rc_plan_check=0
+=== CHECK 4: make_packs.py --self-test ===
+  ok   rows_from_register keeps surviving findings and drops refuted
+  ok   write_packs routes solver, text-docs, and governance
+  ok   write_packs refuses a doubled finding id by name
+  ok   find_records returns known records and names unknown ids
+  ok   find CLI refuses unknown id by name
+make_packs self-test: 5 checks, 0 failed
+rc_make_packs=0
+=== CHECK 5: merged_bodies.py --self-test ===
+  ok   merged picks done and carries-open with PR/commit only
+  ok   write_bodies writes one file per merged group
+  ok   write_bodies refuses a roster with no merged group
+merged_bodies self-test: 3 checks, 0 failed
+rc_merged_bodies=0
+=== CHECK 6: selftest_wiring.py --check ===
+selftest_wiring: 189 self-testing, 189 wired, 0 unwired
+selftest_wiring: 6 control(s) that need a run line, 0 without one
+selftest_wiring: 0 index gap(s)
+rc_wiring=0
+=== CHECK 7: make_packs.py find smoke test (real round11 JUDGE.json + unknown id) ===
+[
+ {
+  "id": "D0-s2-01",
+  "verdict": "weakened",
+  "severity": "low",
+  "value": "worktree: race gap max 2.0292 (cells 2.0292/1.7251/1.6782/1.6310/1.4675); finder harness reproduces finder exactly; verifier V2 independent 0.73-1.77 and 0-zero-start gaps at 45 C",
+  "stop_rule_class": "bug",
+  "class": "P4",
+  "note": "reproduced at tf 1.000, load1 ~1. Votes: 1 weaken (low). Seed collapse sufficient not necessary (verifier 45 C arm), so mechanism is P4 not new. Null in header is 'same ...' prose: by-hand on verifier's flat null.",
+  "class_mechanism": "The optimizer seed set or stop tolerance does not bracket the optimum"
+ }
+]
+rc_find_ok=0
+unknown finding id(s): NO-SUCH-99
+rc_find_missing=1
