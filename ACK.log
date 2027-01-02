@@ -7,3 +7,4 @@ ack 6 1798849109 NOTE Live review, finding 6 at 0fe3a85b892b, BLOCKING: each tim
 ack 7 1798849109 NOTE Live review, finding 7 at 0fe3a85b892b, note (main does the same, but the new sentence at docs/how-it-works.md:1179-1180 says it does not happen): a sensor of a function that is switched off is still named.
 ack 8 1798849109 NOTE Live review, for the squash, no fault of the code: commit aca22b5c71 took 331 files of the finders' evidence into the branch (dev/audit/rounds/round13/D1, D2, D7, D12, D14 and D17, 82 000 lines). Show: git diff --stat e71e1225a4 aca22b5c71 -- dev/audit. They are not part of the change; the merge base has none of them.
 ack 9 1798849939 NOTE Live review, note 9 at 0dfe02bbf067 (not blocking). Findings 5, 6 and 7 are settled there by my own runs.
+ack 10 1798850430 NOTE Live review, note 10 at 742df3265f3a (not blocking). D1-s3-75, pv_forecast.py:85 and :153.
