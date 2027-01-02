@@ -6882,7 +6882,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             override_return_time=away_mode.parse_return_time(written.return_iso(wish)),
         )
         # The await lets async_set_away write the live state; never revert its write.
-        if self._away_state is written and away_mode.wish_of(self) == wish:
+        if self._away_state is written:
             self._away_state = away_mode.with_tank_recovery(replace(resolved, migrated_helpers=written.migrated_helpers, next_return_iso=written.next_return_iso), self._thermal_model, ctx._current_state, written)
         await self._mode_moved()
 
