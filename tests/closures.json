@@ -7147,6 +7147,7 @@
    "custom_components/heatpump_optimizer/curve_learning.py",
    "custom_components/heatpump_optimizer/cycle_draw.py",
    "custom_components/heatpump_optimizer/datetime.py",
+   "custom_components/heatpump_optimizer/day_record.py",
    "custom_components/heatpump_optimizer/debugger.py",
    "custom_components/heatpump_optimizer/defrost.py",
    "custom_components/heatpump_optimizer/device_prefill.py",
