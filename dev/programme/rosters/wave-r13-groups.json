@@ -4652,7 +4652,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "#5043, #5053, #5074 merged; blocks.py dropped, not ruled. Owed: design parts 1b and 1d, the held coverage split (review it), live timing of the merged parts, issue 5480; tell the owner the 30 per cent goal is not reached.",
+    "next_step": "design reaches -33 % with two small parts; being built",
     "note": "seeded at the round 13 switch; prepared at r13/tandem/spec13/ci-time.md",
     "pr": 5074
    }
@@ -6266,7 +6266,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "repaired 360bd5eedcef; delta review running",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-dev-docs): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -7020,7 +7020,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "request-changes at 9bcb92555c79: one test depends on the processor; repair running; merges with the step kernel and the engine",
+    "next_step": "frozen 7b30ad8f5a42 (tests only since the review); joins kernel and engine in handoff-wip/r13-batch-chain",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-SEAM-STEP-KERNEL): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8009,13 +8009,13 @@
    "reviewerModel": "opus",
    "gates_finders": false,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff-wip/r13-hotfix-block-floor",
     "commit": null,
     "last_step": "",
     "next_step": "after the owner approves the plan: the fixer",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-dev-docs, R12-TEXT-verify-docs, R13-FIX-FREQ-SPLIT): round 13 approved plan (plan/r13 e4dd4e526)",
-    "pr": null
+    "pr": 5800
    },
    "severity": "high",
    "size": "S",
@@ -8692,13 +8692,13 @@
    "reviewerModel": "opus",
    "gates_finders": false,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff-wip/r13-hotfix-loop-reading",
     "commit": null,
     "last_step": "",
     "next_step": "after the owner approves the plan: the fixer",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-tests, R13-FIX-TWO-FLOOR-VALVE, R13-CALENDAR-AND-SMALL, R13-THERMOSTAT): round 13 approved plan (plan/r13 e4dd4e526)",
-    "pr": null
+    "pr": 5800
    },
    "severity": "high",
    "size": "S",
@@ -8828,7 +8828,7 @@
     "branch": "handoff-wip/r13-notices",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "built e93b801c1f6c; final review running",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-CALENDAR-AND-SMALL, R13-SEAM-STEP-PASS, R13-HOT-WATER-WISH): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -8927,7 +8927,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "built 6b587fdfbd2d over notices; final review running; the re-cut of the D6 seats comes as a commit of its own",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R13-CALENDAR-AND-SMALL, R13-THERMOSTAT, R13-FIX-LOOP-READING, R13-SEAM-NOTICES): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -9319,7 +9319,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "final review: merge 9986782d2111; two test-gap notes being added; merges after learner-laws and learn-evidence",
+    "next_step": "reviewed: merge c9eac7676771; merges after learner-laws and learn-evidence",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-SEAM-WRITE-DOOR, R13-FIX-BLOCK-FLOOR, R13-TIMED-WISH, R13-COP-LEARNER, R13-LEARNER-LAWS, R13-SEAM-READINGS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -9399,13 +9399,13 @@
    "reviewerModel": "opus",
    "gates_finders": false,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff-wip/r13-hotfix-tibber-home",
     "commit": null,
     "last_step": "",
     "next_step": "after the owner approves the plan: the fixer",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings): round 13 approved plan (plan/r13 e4dd4e526)",
-    "pr": null
+    "pr": 5800
    },
    "severity": "high",
    "size": "S",
@@ -9573,7 +9573,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "built 8864de170fb6; final review starting; one budget row (const_modules_over_50 4 to 5) needs the approval with it",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-COMBI-QUICK-SETUP, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-SAFE-STOP, R13-TIMED-WISH, R13-THERMOSTAT, R13-FIX-LOOP-READING, R13-MESSAGE-PATH, R13-SEAM-FEEDS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -9759,13 +9759,13 @@
    "reviewerModel": "opus",
    "gates_finders": false,
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff-wip/r13-hotfix-store-save",
     "commit": null,
     "last_step": "",
     "next_step": "after the owner approves the plan: the fixer",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R12-TEXT-comments-tests, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-SEAM-POWER-LOOP, R13-FIX-BLOCK-FLOOR, R13-TIMED-WISH, R13-SOLVE-INPUTS, R13-COP-LEARNER, R13-SEAM-LEARN-EVIDENCE, R13-LEARNER-LAWS, R13-SEAM-NOTICES, R13-MESSAGE-PATH, R13-STEP-INPUT, R13-NUMBER-DOOR, R13-SEAM-FEEDS): round 13 approved plan (plan/r13 e4dd4e526)",
-    "pr": null
+    "pr": 5800
    },
    "severity": "high",
    "size": "S",
@@ -9829,7 +9829,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "built dd7d0225f383 over replay-home; final review running",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-DAY-RECORD, R13-CALENDAR-AND-SMALL, R13-SEAM-SPEED, R13-COMFORT-MONEY, R13-FIX-FREQ-SPLIT, R13-SEAM-WRITE-DOOR, R13-SEAM-HOLD-LEDGER, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-SOLVE-INPUTS, R13-HOT-WATER-WISH, R13-COP-LEARNER, R13-SEAM-LEARN-EVIDENCE, R13-SEAM-NOTICES, R13-STEP-INPUT, R13-NUMBER-DOOR, R13-SEAM-FEEDS, R13-FIX-STORE-SAVE): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10668,7 +10668,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "built c01280a39675; final review running",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-STRESS-GUARD, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD, R13-SEAM-PINS, R13-COMFORT-MONEY, R13-SEAM-OBJECTIVE, R13-HYBRID-SOURCE, R13-SOLVE-INPUTS, R13-SEAM-LIFECYCLE, R13-CAPS-AND-FLOORS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10872,7 +10872,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "approved 5a3ab747995a; merges with the step kernel and the speed group",
+    "next_step": "reviewed: merge 5a3ab747995a; in handoff-wip/r13-batch-chain",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-NZONE-FULL-MODEL, R13-SEAM-STEP-KERNEL, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD, R13-SEAM-PINS, R13-COMFORT-MONEY, R13-SEAM-OBJECTIVE, R13-HYBRID-SOURCE, R13-THERMOSTAT, R13-SENSOR-PLACEMENT, R13-STEP-INPUT, R13-QUICK-SOLVE): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -11292,7 +11292,7 @@
     "branch": "handoff-wip/r13-ha-rules",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "five findings of the live review being repaired by job fix-r13-ha-rules-c",
     "note": "P3 draft, plan/r13",
     "pr": null
    },
