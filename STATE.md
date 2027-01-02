@@ -1,3 +1,4 @@
-done: product code, blueprints, docs, README, tests; reviewer findings 1-13 addressed on handoff-wip/r13-blueprints (19f5c554da2ffbb2a1e6a01381a91c7ab7c05f2f)
-next: rerun entities/doc_claims/cycle_lane/env_drift, mutation pins (pin-killed then --max 0), closures, merge origin/main if conflicting, BODY/TITLE/RESULT
-ruled out: numeric_state and template triggers (edges lost at a start); list.append in templates (sandbox); cache on PriceShapeModel method (learner census); handing the coordinator to price code (archscore footprint)
+done: product code, blueprints, docs, README, tests; review findings 1-14 addressed; code at handoff-wip/r13-blueprints 056e06037120a80b9202ac392bfd884abb10b26b
+next: (1) finding 15: fee-by-hour and over-midnight rank checks, whole-expression source pins; (2) entities freeze: blueprint span home is features_actuation.py (python3 tests/entities.py); (3) mutation pins: python3 tests/mutation_table.py --scope changed --pin-killed --base <merge-base>, then --max 0, triage rows for price_model 222/223; (4) closures, origin/main merge if conflicting, BODY.md TITLE.txt RESULT.md (release line: set the charger power on re-import)
+open runs: tests/entities.py (log local)
+ruled out: numeric_state and template triggers; list.append in templates; cache on PriceShapeModel; handing the coordinator to price code
