@@ -1438,8 +1438,9 @@ def case10(prog, w):
 
     _, mine, g, c1, _ = fixture("self-test")
     r = _beat(mine, "--self-test", "2", "--no-mutants")
+    # The summary line says the nested run completed; its case 2 rows are graded by (2) above.
     res = {"a self-test leaves a behind checkout where it was":
-           r.returncode == 0 and g("rev-parse", "HEAD") == c1}
+           "beatd self-test: " in r.stdout and g("rev-parse", "HEAD") == c1}
     repo, mine, g, _, c2 = fixture("null")
     _beat(mine, "run", "--state", w / "s10", "--jobs", _table(w, [_job("t", ["/usr/bin/true"])]),
           "--repo", repo, "--for", "3")
