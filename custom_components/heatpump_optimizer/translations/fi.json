@@ -2825,7 +2825,7 @@
       "description": "Hintalähde ei toimittanut uusia hintoja: hintaentiteetti ei julkaise tämän päivän/huomisen sarjaa. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_token_refused": {
-      "title": "Tibber ei enää hyväksy tallennettua tunnusta",
+      "title": "Tibber ei hyväksy tallennettua tunnusta",
       "description": "Ennen kuin kirjaudut uudelleen, uutta suunnitelmaa ei tehdä etkä saa viestiä, jos talo kylmenee. Avaa asetuksista \"Laitteet ja palvelut\" ja noudata kirjautumispyyntöä. Ilmoitus poistuu heti, kun hinnat saadaan."
     },
     "cop_degradation": {

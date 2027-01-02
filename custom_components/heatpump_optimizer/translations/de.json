@@ -2825,7 +2825,7 @@
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Preis-Entität veröffentlicht keine Reihe für heute oder morgen. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_token_refused": {
-      "title": "Tibber nimmt das gespeicherte Token nicht mehr an",
+      "title": "Tibber nimmt das gespeicherte Token nicht an",
       "description": "Bis du dich neu anmeldest, wird kein neuer Plan erstellt, und du bekommst keine Nachricht, wenn das Haus kalt wird. Öffne „Geräte & Dienste“ in den Einstellungen und folge der Aufforderung zur Anmeldung. Der Hinweis verschwindet, sobald Preise kommen."
     },
     "cop_degradation": {

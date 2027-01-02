@@ -82,7 +82,7 @@ def step(was: Cold, now: datetime, room_c: float | None, floor_c: float | None, 
         return Cold(floors, readings, None, room_c < floor - CLEAR_K, gained)
     if room_c >= floor - BELOW_K or not heat_allowed:
         return Cold(floors, readings, gained=gained)
-    since = was.since if measured(was, now) and age_seconds(was.since, now) is not None else now
+    since = was.since if was.since is not None and measured(was, now) and age_seconds(was.since, now) is not None else now
     rising = room_c >= min(c for _, c in readings) + RISING_K
     return Cold(floors, readings, since, now - since > HOLD and not rising, gained)
 

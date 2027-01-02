@@ -2825,7 +2825,7 @@
       "description": "The price source did not deliver new prices: the price entity publishes no today/tomorrow series. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_token_refused": {
-      "title": "Tibber no longer accepts the saved token",
+      "title": "Tibber does not accept the saved token",
       "description": "Until you sign in again, no new plan is made, and you get no message if the house gets cold. Open \"Devices & services\" in the settings and follow the request to sign in. This notice clears as soon as prices arrive."
     },
     "cop_degradation": {

@@ -2825,7 +2825,7 @@
       "description": "Priskällan levererade inga nya priser: prisentiteten publicerar ingen serie för i dag eller i morgon. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_token_refused": {
-      "title": "Tibber godtar inte längre den sparade token",
+      "title": "Tibber godtar inte den sparade token",
       "description": "Tills du loggar in igen görs ingen ny plan, och du får inget meddelande om huset blir kallt. Öppna \"Enheter och tjänster\" i inställningarna och följ begäran om att logga in. Meddelandet försvinner så snart priser kommer."
     },
     "cop_degradation": {

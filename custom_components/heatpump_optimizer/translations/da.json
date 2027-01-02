@@ -2825,7 +2825,7 @@
       "description": "Priskilden leverede ikke nye priser: prisentiteten udgiver ingen serie for i dag/i morgen. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
     },
     "price_token_refused": {
-      "title": "Tibber accepterer ikke længere det gemte token",
+      "title": "Tibber accepterer ikke det gemte token",
       "description": "Indtil du logger ind igen, laves der ingen ny plan, og du får ingen besked, hvis huset bliver koldt. Åbn \"Enheder og tjenester\" i indstillingerne, og følg anmodningen om at logge ind. Meddelelsen forsvinder, så snart priserne kommer."
     },
     "cop_degradation": {
