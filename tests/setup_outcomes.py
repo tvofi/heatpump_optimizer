@@ -2602,50 +2602,6 @@ def load_reach_artifact(
     return data, None
 
 
-def select_pr_houses(
-    reach_map: Mapping[str, Any] | None,
-    *,
-    reaches_all: bool,
-    changed_funcs: set[str],
-    budget_s: float = PR_BUDGET_SECONDS,
-) -> tuple[list[int], int, int]:
-    """Select houses rarest-first, then cheapest-first, within ``budget_s``.
-
-    Returns ``(selected_indices, reached_count, total_count)``.
-    """
-    if not reach_map or not isinstance(reach_map.get("houses"), list):
-        return [], 0, 0
-    entries: list[dict[str, Any]] = reach_map["houses"]
-    total = len(entries)
-    if reaches_all:
-        candidates = list(entries)
-    elif changed_funcs:
-        candidates = [e for e in entries if set(e.get("funcs", ())) & changed_funcs]
-    else:
-        candidates = []
-
-    freq: Counter[str] = Counter()
-    for e in entries:
-        for fn in e.get("funcs", ()):
-            freq[fn] += 1
-
-    def _rarity_cost(e: dict[str, Any]) -> tuple[int, float, int]:
-        hits = set(e.get("funcs", ())) & changed_funcs
-        rarest = min((freq[fn] for fn in hits), default=total + 1)
-        return (rarest, float(e.get("cpu_s", 1.0)), int(e["i"]))
-
-    ordered = sorted(candidates, key=_rarity_cost)
-    chosen: list[int] = []
-    spent = 0.0
-    for e in ordered:
-        cost = float(e.get("cpu_s", 1.0))
-        if chosen and spent + cost > budget_s:
-            continue
-        chosen.append(int(e["i"]))
-        spent += cost
-    return chosen, len(candidates), total
-
-
 def select_pr_jobs(
     reach_map: Mapping[str, Any] | None,
     curated_houses: list[Mapping[str, Any]],
@@ -3000,22 +2956,6 @@ def run_pass0_probes() -> list[str]:
     return fails
 
 
-def select_fallback_axis_cover(rows: list[Mapping[str, str]], costs: list[float] | None = None) -> list[int]:
-    """Fallback helper: cheapest rows covering every plant axis level."""
-    plant_axes = ("layout", "mixing_valve_mode", "two_zone_mode", "hot_water", "buffer")
-    need = {(a, r[a]) for r in rows for a in plant_axes if a in r}
-    idx_order = sorted(range(len(rows)), key=lambda i: (costs[i] if costs else 0.0, i))
-    chosen: list[int] = []
-    for i in idx_order:
-        got = {(a, rows[i][a]) for a in plant_axes if a in rows[i]} & need
-        if got:
-            chosen.append(i)
-            need -= got
-        if not need:
-            break
-    return chosen
-
-
 def split_known(job_id: str, errs: list[str]) -> tuple[list[str], list[str]]:
     """``errs`` of one house or check as (what fails it, what is known): ``KNOWN_RED``, each row with its open issue."""
     rows = {start: issue for (house, start), issue in KNOWN_RED.items() if house == job_id}
@@ -3281,29 +3221,17 @@ def run_self_test() -> int:
     cool = check_cooling_all()
     arm("cooling 8/8 spellings hold+resume and return_heating", cool["ok"], json.dumps(cool))
 
-    fake_map = {
-        "houses": [
-            {"i": 0, "cpu_s": 5.0, "funcs": [f"{REPO_PREFIX}optimizer.py:HeatPumpOptimizer.optimize"]},
-            {"i": 1, "cpu_s": 2.0, "funcs": [f"{REPO_PREFIX}optimizer.py:HeatPumpOptimizer.optimize", f"{REPO_PREFIX}tariff.py:peak_cost"]},
-            {"i": 2, "cpu_s": 1.0, "funcs": [f"{REPO_PREFIX}valve_store.py:valve_ua"]},
-        ]
-    }
-    sel_fn, r_fn, t_fn = select_pr_houses(fake_map, reaches_all=False, changed_funcs={f"{REPO_PREFIX}tariff.py:peak_cost"}, budget_s=300)
-    sel_all, r_all, t_all = select_pr_houses(fake_map, reaches_all=True, changed_funcs=set(), budget_s=3.5)
     _, _, old_mod = _top_level_symbol_map("CONST = 1\ndef f():\n    return 1\n")
     _, _, new_mod = _top_level_symbol_map("CONST = 2\ndef f():\n    return 1\n")
     _, _, same_mod = _top_level_symbol_map("CONST = 1\ndef f():\n    return 2\n")
     cls_old_fn, _, cls_old_mod = _top_level_symbol_map("class Foo:\n    BAR = 1\n    def m(self):\n        return 1\n")
     cls_new_fn, _, cls_new_mod = _top_level_symbol_map("class Foo:\n    BAR = 2\n    def m(self):\n        return 1\n")
     cls_m_fn, _, cls_m_mod = _top_level_symbol_map("class Foo:\n    BAR = 1\n    def m(self):\n        return 2\n")
-    arm("reach selector picks exact matching house", sel_fn == [1] and r_fn == 1 and t_fn == 3)
     arm("module-constant edit triggers all-houses rule", old_mod != new_mod and old_mod == same_mod)
     arm(
         "class-constant edit triggers all-houses rule without affecting method-only diff",
         cls_old_mod != cls_new_mod and cls_old_fn == cls_new_fn and cls_old_mod == cls_m_mod and cls_old_fn != cls_m_fn,
     )
-    arm("reach selector respects budget cap", r_all == 3 and t_all == 3 and len(sel_all) == 2, f"sel_all={sel_all}")
-    arm("fallback axis cover works with missing artifact", len(select_fallback_axis_cover([{"layout": "a"}, {"layout": "b"}, {"layout": "a"}])) == 2)
     with tempfile.TemporaryDirectory() as td:
         td_p = Path(td)
         from throwaway_git import throwaway_git_init
@@ -3635,6 +3563,8 @@ def run_self_test() -> int:
         plan4["passes"]["pass1"] == 1 and plan4["passes"]["pass3"] == 1 and plan4["reached"] == 2,
         json.dumps(plan4["passes"]),
     )
+    few = [len(select_pr_jobs(art_v2, mini_cur, reaches_all=True, changed_funcs=set(), budget_s=b)["jobs"]) for b in (0.5, 1.5, 2.5)]
+    arm("the selector stays inside its seconds, also with its first house", few == [0, 1, 2], str(few))
     arm("missing reach artifact falls back directly to curated houses", len(plan_fb["jobs"]) == len(mini_cur) and all(j["kind"] == "curated" for j in plan_fb["jobs"]))
     art_gen = build_reach_artifact(
         [row0],
