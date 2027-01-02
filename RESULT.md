@@ -17,14 +17,17 @@ writes of the plan step's frequency while the pump is in the other duty, and the
 | c: a disinfection held over a heating step | 0, 0 | 1, 15 min, as long as the step lasts |
 | d: a sweep standing down for a cold tank | 1, 10 min | 2, 10 min |
 | a and b2 on a moving clock | 0, 0 | 1 each, 3 and 5 min |
-| null: legs 0 (a, b), long steps, shared steps | 0, 0 | 0, 0 |
+| o: a restart inside a charge the actual-duty sensor shows | 0, 0 | 1, 9 min |
+| null: legs 0 (a, b), long steps, shared steps, duty control off, no single duty offered | 0, 0 | 0, 0 |
 
-Three things for the repair and its check:
+Four things for the repair and its check:
 
 - The class is every pass whose served duty is not the step's, not the minimum leg alone: c and d go through `cycle_duty` and the
   sweep's stand-down and never meet `_kept_leg`.
 - `rec.kept_at == now` holds only inside one pass. The writers read the clock again, so a repair that compares it with their own
   `now` passes on a frozen clock and does nothing on a real one. The moving-clock cells show it.
+- In cell o no mode write lands, as the select already reads hot water, so the record's landed leg (`rec.leg`) is empty: the kept
+  duty comes from the sensor alone.
 - The null cells keep every write they have at 0d53f2b9b139, minute and value (`kept_at_0d53f2b9b139.txt`).
 
 ## Points 1 to 4, at 0d53f2b9b139

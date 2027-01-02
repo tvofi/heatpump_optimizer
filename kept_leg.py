@@ -22,13 +22,28 @@ def clock(moving):
     dt_util.utcnow = (lambda: REAL_UTC() + timedelta(milliseconds=next(n) % 20000)) if moving else REAL_UTC
 
 
-def cell(before, after, legs=None, at=8, minutes=45, every=60, cycle_duty=(), sweep=(), moving=False, name=""):
+def cell(before, after, legs=None, at=8, minutes=45, every=60, cycle_duty=(), sweep=(), moving=False, name="", seen=None, **rig):
     extra = {"compressor_freq_entity": FREQ, "freq_control_mode": "control"}
+    if seen is not None:
+        extra["heat_pump_duty_entity"] = "sensor.duty"
     if legs is not None:
         extra |= {"mode_leg_heat_min_minutes": legs, "mode_leg_dhw_min_minutes": legs}
     clock(moving)
-    r = Rig(before, unit="flow", tank=40, phase=at, cycle_every=every, extra=extra)
+    r = Rig(before, unit="flow", tank=40, phase=at, cycle_every=every, extra=extra, **rig)
     c = r.coord
+    duty_now = [None]
+
+    def see():  # the actual-duty role follows the mode select, the charge it opens with begun ``seen`` minutes before
+        word = {"DHW": "dhw", "Heating": "heating"}.get(r.hass.states.get(MODE).state, "idle")
+        first = duty_now[0] is None
+        old = r.hass.states.get("sensor.duty")
+        new = FakeState(word, last_reported=datetime.now(timezone.utc))  # its age is read on the real clock
+        new.last_changed = r.now - seen * MIN if first else r.now if word != duty_now[0] else old.last_changed
+        duty_now[0] = word
+        r.hass.states.set("sensor.duty", new)
+    if seen is not None:
+        r.put(MODE, "DHW")
+        see()
     for hz in range(20, 101, 2):
         for _ in range(40):
             c._learned.observe_frequency(float(hz), hz / 20.0, 20.0, 100.0)
@@ -50,6 +65,8 @@ def cell(before, after, legs=None, at=8, minutes=45, every=60, cycle_duty=(), sw
     def hook(rig, m, when):
         if when == "before" and m == at:
             rig.set_plan(plan(after, T0))
+        if when == "after" and seen is not None:
+            see()
         if when == "after":
             views[m] = c._freq_view()["recommended_hz"]
     try:
@@ -63,13 +80,13 @@ def cell(before, after, legs=None, at=8, minutes=45, every=60, cycle_duty=(), sw
             rows.append((m, float(v), log[m][MODE], booked(m)))
     single = ("Heating", "DHW")
     off = lambda m: DUTY[booked(m)] in single and log[m][MODE] in single and log[m][MODE] != DUTY[booked(m)]
-    wrong = [x for x in rows if x[0] >= 6 and off(x[0]) and abs(x[1] - hz_of[x[3]]) < 1.0]
+    wrong = [x for x in rows if x[0] >= 5 and off(x[0]) and abs(x[1] - hz_of[x[3]]) < 1.0]
     stand = 0
     for m, v, mode, step in wrong:
         k = m
         while k < minutes and log[k][MODE] == mode and abs(float(log[k][FREQ]) - v) < 1.0:
             stand, k = stand + 1, k + 1
-    shown = [m for m in views if m >= 6 and off(m) and views[m] and abs(views[m] - hz_of[booked(m)]) < 1.0]
+    shown = [m for m in views if m >= 5 and off(m) and views[m] and abs(views[m] - hz_of[booked(m)]) < 1.0]
     modes = [(m, s[MODE]) for m, s in r.log if m == 0 or log[m - 1][MODE] != s[MODE]]
     print(f"CELL {name}: mode {modes}; kept {sum(off(m) for m in log)} min\n     writes (minute, Hz, mode then, step then): {rows}")
     print(f"RESULT {name}: writes for a duty not served {len(wrong)}, minutes it stands {stand}, minutes the view shows it {len(shown)}")
@@ -87,10 +104,14 @@ def main():
     cell([P] * 4, [P] * 4, every=5, sweep=range(15, 40), name="d a sweep standing down for a cold tank")
     cell(*A, moving=True, name="a on a moving clock")
     cell(*B, moving=True, every=2, name="b2 on a moving clock")
+    cell([P] * 4, [P] * 4, legs=15, every=5, seen=1, name="o a restart inside a charge the actual-duty sensor shows")
     cell(*A, legs=0, name="null a: legs 0")
     cell(*B, legs=0, name="null b: legs 0")
     cell([P, D, P, D], [P, D, P, D], minutes=60, every=5, name="null e: steps long enough for every leg")
     cell([P, "both", P, "both"], [P, "both", P, "both"], minutes=60, every=5, name="null f: shared steps")
+    cell(*A, duty="off", name="null g: duty control off")
+    cell(*A, drop=("heat_pump_mode_entity",), name="null h: no mode select")
+    cell(*A, transport="gchv", name="null i: no single duty offered")
 
 
 if __name__ == "__main__":

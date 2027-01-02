@@ -25,6 +25,9 @@ RESULT a on a moving clock: writes for a duty not served 0, minutes it stands 0,
 CELL b2 on a moving clock: mode [(0, 'DHW'), (10, 'Heating'), (20, 'DHW')]; kept 7 min
      writes (minute, Hz, mode then, step then): [(5, 40.0, 'DHW', 'dhw-only'), (12, 50.0, 'Heating', 'partial'), (22, 40.0, 'DHW', 'dhw-only')]
 RESULT b2 on a moving clock: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 0
+CELL o a restart inside a charge the actual-duty sensor shows: mode [(0, 'DHW'), (14, 'Heating')]; kept 14 min
+     writes (minute, Hz, mode then, step then): [(18, 50.0, 'Heating', 'partial')]
+RESULT o a restart inside a charge the actual-duty sensor shows: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 0
 CELL null a: legs 0: mode [(0, 'Heating'), (8, 'DHW'), (15, 'Heating')]; kept 0 min
      writes (minute, Hz, mode then, step then): [(5, 50.0, 'Heating', 'partial')]
 RESULT null a: legs 0: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 0
@@ -37,4 +40,13 @@ RESULT null e: steps long enough for every leg: writes for a duty not served 0, 
 CELL null f: shared steps: mode [(0, 'Heating'), (15, 'DHW'), (25, 'Heating'), (45, 'DHW'), (56, 'Heating')]; kept 0 min
      writes (minute, Hz, mode then, step then): [(5, 50.0, 'Heating', 'partial'), (15, 90.0, 'DHW', 'both'), (30, 50.0, 'Heating', 'partial'), (45, 90.0, 'DHW', 'both')]
 RESULT null f: shared steps: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 0
+CELL null g: duty control off: mode [(0, 'Heating')]; kept 7 min
+     writes (minute, Hz, mode then, step then): [(5, 50.0, 'Heating', 'partial')]
+RESULT null g: duty control off: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 0
+CELL null h: no mode select: mode [(0, 'Heating')]; kept 7 min
+     writes (minute, Hz, mode then, step then): [(5, 50.0, 'Heating', 'partial'), (10, 40.0, 'Heating', 'dhw-only'), (15, 50.0, 'Heating', 'partial')]
+RESULT null h: no mode select: writes for a duty not served 1, minutes it stands 5, minutes the view shows it 7
+CELL null i: no single duty offered: mode [(0, 'Heat + DHW')]; kept 0 min
+     writes (minute, Hz, mode then, step then): [(5, 50.0, 'Heat + DHW', 'partial'), (10, 40.0, 'Heat + DHW', 'dhw-only'), (15, 50.0, 'Heat + DHW', 'partial')]
+RESULT null i: no single duty offered: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 0
 rc=0
