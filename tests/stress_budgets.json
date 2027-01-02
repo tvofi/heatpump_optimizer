@@ -84,7 +84,7 @@
     "traced_peak_mb": 4.38
   },
   "shoulder/pv+cycle": {
-    "ratio": 154.84,
+    "ratio": 66.37,
     "rss_attrib_mb": 7.3,
     "rss_peak_mb": 83.1,
     "traced_peak_mb": 4.43
@@ -96,19 +96,19 @@
     "traced_peak_mb": 4.36
   },
   "shoulder/tariff+cycle": {
-    "ratio": 254.29,
+    "ratio": 73.96,
     "rss_attrib_mb": 7.8,
     "rss_peak_mb": 83.6,
     "traced_peak_mb": 4.43
   },
   "shoulder/tariff+pv": {
-    "ratio": 200.68,
+    "ratio": 60.41,
     "rss_attrib_mb": 8.6,
     "rss_peak_mb": 84.4,
     "traced_peak_mb": 4.33
   },
   "shoulder/tariff+pv+cycle": {
-    "ratio": 242.87,
+    "ratio": 110.25,
     "rss_attrib_mb": 7.3,
     "rss_peak_mb": 83.1,
     "traced_peak_mb": 4.45
@@ -132,7 +132,7 @@
     "traced_peak_mb": 1.85
   },
   "summer/1z/space/valve": {
-    "ratio": 1.54,
+    "ratio": 4.05,
     "rss_attrib_mb": 1.0,
     "rss_peak_mb": 76.3,
     "traced_peak_mb": 2.72
