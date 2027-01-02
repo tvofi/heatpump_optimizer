@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:ValveCurveShift.observe CLAMP_DROP c53e23bb",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        self.least_gap_k = min(self.least_gap_k, max(0.0, tank - outlet))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.least_gap_k = (self.least_gap_k)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}
