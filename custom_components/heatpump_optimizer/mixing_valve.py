@@ -20,9 +20,12 @@ produced a plan byte-identical to one that could not store at all.
 """
 from __future__ import annotations
 
+import math
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
+
+import numpy as np
 
 if TYPE_CHECKING:
     from .inputs import SetpointGrid
@@ -253,6 +256,23 @@ class ValveTarget:
     def handed_back(self) -> None:
         """A restore wrote the entity's baseline: no target stands."""
         self.commanded_c = None
+
+
+def wish_top_c(params: Any) -> float:
+    """The room a valve nobody here writes stops at, °C: a warmer wish would be paid for and not met. inf: none does."""
+    held = params.mixing_valve_mode in (MODE_MANUAL, MODE_SMART_READ) or (
+        params.mixing_valve_mode == MODE_SMART_WRITE and not params.valve_write_configured)
+    return float(params.mixing_valve_target) if held and params.mixing_valve_target else math.inf
+
+
+def asked_targets(params: Any, targets: np.ndarray, raised: np.ndarray) -> np.ndarray | None:
+    """The room a valve this integration writes holds at each step: the one set, or a warmer target where a wish
+    ``raised`` the floor, which the set one would hold back; None where there is none."""
+    if params.mixing_valve_mode != MODE_SMART_WRITE or not params.valve_write_configured:
+        return None
+    fixed = float(params.mixing_valve_target or params.comfort_ceiling)
+    held: np.ndarray = np.atleast_2d(np.where(raised, np.maximum(targets, fixed), fixed)).max(axis=0)
+    return held if bool((held > fixed).any()) else None
 
 
 def can_schedule_store(params: Any) -> bool:

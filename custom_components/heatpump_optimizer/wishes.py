@@ -10,6 +10,7 @@ from weakref import WeakKeyDictionary
 from homeassistant.core import callback
 from homeassistant.helpers.event import async_call_later
 
+from .comfort_floor import HOUSE as HOUSE
 from .const import MODE_OFF
 from .drift import utc_elapsed_seconds, utc_shift
 
@@ -19,15 +20,14 @@ if TYPE_CHECKING:
 BOOST = "boost"
 BLOCK = "block"
 AWAY = "away"
-HOUSE = "house"
+ROOM = "room"
 SPACE = "space"
 DHW = "dhw"
 
 #: What a wish lies on, and so where it ends. On the running action: at its minute, whoever opens the book.
 #: On the plan, or on the state of the house a plan was made for: at the start of a cycle, which makes the next one.
 #: A plan made for another state of the house does not outlive it (``BoostState.void``); one made for a wish does.
-#: (The plan's word, "plan", comes with its first kind.)
-ON_ACTION, ON_HOUSE = "action", "house"
+ON_ACTION, ON_PLAN, ON_HOUSE = "action", "plan", "house"
 
 #: What a wish may wait for.
 OFF, PAUSE, PUMP_MODE = "off", "pause", "pump_mode"
@@ -54,6 +54,7 @@ KINDS: dict[str, Kind] = {
     BOOST: Kind(ON_ACTION, waits=(OFF, PAUSE, PUMP_MODE)),
     BLOCK: Kind(ON_ACTION),
     AWAY: Kind(ON_HOUSE, endless=True, waits=()),
+    ROOM: Kind(ON_PLAN, endless=True, waits=(OFF, PAUSE, AWAY, BLOCK, BOOST), figures=("value", "turned")),
 }
 
 
@@ -65,7 +66,9 @@ class Wish:
     target: str
     start: datetime | None
     until: datetime | None
+    #: What was asked for, where a kind has a figure: a room's °C, and how far that is from the schedule it was turned from.
     value: float | None = None
+    turned: float | None = None
 
     @property
     def row(self) -> Kind:

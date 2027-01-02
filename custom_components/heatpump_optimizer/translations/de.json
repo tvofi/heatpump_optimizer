@@ -79,7 +79,7 @@
           "day_end_hour": "Der Tag endet um"
         },
         "data_description": {
-          "target_temperature": "Die Referenztemperatur des Hauses: Die Thermostat-Entität (Climate) zeigt sie an und stellt sie ein. Der Plan selbst strebt die Komforttemperaturen für Tag und Nacht weiter unten an und weicht nur davon ab, um teure Stunden zu vermeiden. Sie muss zwischen der niedrigsten und der höchsten zulässigen Temperatur liegen.",
+          "target_temperature": "Was der Komfortmodus hält, und die Bezugstemperatur des Hauses für gespeicherte Wärme. In den Modi Automatisch und Sparbetrieb strebt der Plan die Komforttemperaturen für Tag und Nacht unten an und weicht nur davon ab, um teure Stunden zu vermeiden. Sie muss zwischen der kältesten und der wärmsten akzeptablen Temperatur liegen.",
           "min_temperature": "Die niedrigste Temperatur, auf die der Plan das Haus am Tag abkühlen lässt; nachts liegt die Grenze um die zulässige Nachtabsenkung tiefer (0,5 K, wenn nicht geändert). Der Optimierungsmodus Sparbetrieb senkt sie um weitere 1,5 K, ein erkanntes offenes Fenster um 1 K, wenn „Heizung bei offenem Fenster drosseln“ eingeschaltet ist, nie unter 15 °C. Eine stark bepreiste Grenze statt einer harten Bedingung – eine harte Bedingung würde bei einem kalten Morgen, den die Pumpe nicht durchheizen kann, gar keinen Plan übrig lassen –, doch eine Unterschreitung kostet weit mehr als der eingesparte Strom (bei Preisen, die um ein paar Größenordnungen über den realen liegen), sodass der Plan darüber bleibt. Ein größerer Abstand zu den Komforttemperaturen bedeutet mehr Sparpotenzial.",
           "night_min_offset": "Wie viel kälter als die niedrigste zulässige Temperatur das Haus nachts werden darf. Die Komforttemperatur der Nacht ist das Ziel des Plans; dies ist, wie weit er absinken darf. 0 hält das Minimum auch nachts.",
           "max_temperature": "Die höchste Temperatur, auf die der Plan das Haus in günstigen Stunden vorheizt. Weniger streng bepreist als das Minimum: Der Plan kann sie geringfügig überschreiten, wenn diese Wärme später mehr wert ist. Eine Grenze, nie ein Ziel: Der Plan strebt die Komforttemperaturen für Tag und Nacht an und nähert sich diesem Wert nur, wenn günstige Stunden das Speichern von Wärme lohnend machen. Wärme, die das Haus kostenlos erhält, kann er nicht zurückhalten, daher kann ein sonniger Raum im Sommer trotzdem darüber steigen.",
@@ -749,6 +749,21 @@
     },
     "quiet_windows_overlap_silent": {
       "message": "Überlappende Ruhezeiten: Die Auszeit {window} überlappt die Ruhezeit {other} am {day}"
+    },
+    "room_temperature_empty": {
+      "message": "Gib eine Temperatur, ein Ende oder active: false an."
+    },
+    "room_temperature_of_house": {
+      "message": "Dieser Raum folgt dem, was für das ganze Haus gewünscht ist. Wünsche eine eigene Temperatur für diesen Raum, oder ändere den Wunsch für das Haus."
+    },
+    "room_temperature_no_wish": {
+      "message": "Es ist keine Temperatur gewünscht, deren Ende sich ändern ließe."
+    },
+    "room_temperature_invalid_until": {
+      "message": "„{until}“ ist weder tonight, tomorrow_morning, always noch ein Datum mit Uhrzeit in der Zukunft."
+    },
+    "room_temperature_unknown_zone": {
+      "message": "Keine beheizte Zone „{zone}“. Beheizte Zonen: {zones}."
     }
   },
   "options": {
@@ -983,7 +998,7 @@
               "max_temperature": "Die höchste Temperatur, auf die der Plan das Haus in günstigen Stunden vorheizt. Weniger streng bepreist als das Minimum: Der Plan kann sie geringfügig überschreiten, wenn diese Wärme später mehr wert ist. Eine Grenze, nie ein Ziel: Der Plan strebt die Komforttemperaturen für Tag und Nacht an und nähert sich diesem Wert nur, wenn günstige Stunden das Speichern von Wärme lohnend machen. Kostenlose Wärmegewinne des Hauses kann er nicht zurückhalten, daher kann ein sonniger Sommerraum trotzdem darüber steigen.",
               "min_temperature": "Die niedrigste Temperatur, auf die der Plan das Haus am Tag abkühlen lässt; nachts liegt die Grenze um die zulässige Nachtabsenkung tiefer (0,5 K, wenn nicht geändert). Der Optimierungsmodus Sparbetrieb senkt sie um weitere 1,5 K, ein erkanntes offenes Fenster um 1 K, wenn „Heizung bei offenem Fenster drosseln“ eingeschaltet ist, nie unter 15 °C. Eine stark bepreiste Grenze statt einer harten Bedingung – eine harte würde bei einem kalten Morgen, den die Pumpe nicht durchheizen kann, gar keinen Plan übrig lassen –, aber ihre Unterschreitung kostet weit mehr als der gesparte Strom, bei Preisen, die um ein paar Größenordnungen über realen liegen, daher hält der Plan sie ein. Ein größerer Abstand zu den Komforttemperaturen bedeutet mehr Sparspielraum.",
               "night_min_offset": "Wie viel kälter als die niedrigste zulässige Temperatur das Haus nachts werden darf. Die Komforttemperatur der Nacht ist das Ziel des Plans; dies ist, wie weit er absinken darf. 0 hält das Minimum auch nachts.",
-              "target_temperature": "Die Referenztemperatur des Hauses: Die Thermostat-Entität (Climate) zeigt sie an und stellt sie ein. Der Plan selbst strebt die Komforttemperaturen für Tag und Nacht weiter unten an und weicht nur davon ab, um teure Stunden zu vermeiden. Sie muss zwischen der niedrigsten und der höchsten akzeptablen Temperatur liegen."
+              "target_temperature": "Was der Komfortmodus hält, und die Bezugstemperatur des Hauses für gespeicherte Wärme. In den Modi Automatisch und Sparbetrieb strebt der Plan die Komforttemperaturen für Tag und Nacht unten an und weicht nur davon ab, um teure Stunden zu vermeiden. Sie muss zwischen der kältesten und der wärmsten akzeptablen Temperatur liegen."
             }
           },
           "schedule": {
@@ -2566,6 +2581,13 @@
         "uniform": "Kein deutlicher Unterschied",
         "tank_in_tank": "Es ist ein Tank-in-Tank: ein kleinerer Warmwasserspeicher im größeren"
       }
+    },
+    "room_temperature_until": {
+      "options": {
+        "tonight": "Heute Nacht",
+        "tomorrow_morning": "Morgen früh",
+        "always": "Immer"
+      }
     }
   },
   "issues": {
@@ -3394,6 +3416,18 @@
       },
       "optimize_now": {
         "name": "Jetzt optimieren"
+      },
+      "too_cold": {
+        "name": "Zu kalt"
+      },
+      "too_warm": {
+        "name": "Zu warm"
+      },
+      "too_cold_zone": {
+        "name": "Zu kalt: {zone}"
+      },
+      "too_warm_zone": {
+        "name": "Zu warm: {zone}"
       }
     },
     "switch": {
@@ -3812,7 +3846,7 @@
         },
         "target_temperature": {
           "name": "Komfortziel",
-          "description": "Innentemperatur, die der Plan hält. In die Konfiguration geschrieben, bleibt also nach einem Neuladen erhalten."
+          "description": "Innentemperatur, die ab jetzt Tag und Nacht gehalten wird, statt der Komforttemperaturen für Tag und Nacht. Der eigene Wert des Zeitplans kehrt zum Zeitplan zurück. Jedes spätere Verstellen des Thermostats ersetzt sie endgültig: Endet es, gilt wieder der Zeitplan und nicht dieser Wert. Zusammen mit einer Komforttemperatur für den Tag wird sie stattdessen als eingestelltes Ziel gespeichert."
         }
       }
     },
@@ -3911,6 +3945,32 @@
         "scope": {
           "name": "Umfang",
           "description": "Einstellungen, gelernte Werte oder beides."
+        }
+      }
+    },
+    "set_room_temperature": {
+      "name": "Raumtemperatur setzen",
+      "description": "Eine Raumtemperatur bis zu einem Ende wünschen, für das ganze Haus oder eine beheizte Zone. Der Plan heizt dafür, danach gilt wieder der Zeitplan; keine Option wird geändert. Der letzte Wunsch gilt: Ein Verstellen des Thermostats, eine Taste oder diese Aktion ersetzt den vorigen endgültig, auch einen ohne Ende. Ist der Optimierer aus, oder während Abwesenheit, Boost oder Sperre, wartet der Wunsch. Die Antwort sagt, was gewünscht ist, bis wann, und was ersetzt wurde.",
+      "fields": {
+        "temperature": {
+          "name": "Temperatur",
+          "description": "Die gewünschte Temperatur in °C, zwischen der kältesten und der wärmsten akzeptablen Temperatur. Weglassen, um nur das Ende des geltenden Wunsches zu ändern."
+        },
+        "until": {
+          "name": "Bis",
+          "description": "tonight (wenn die Nacht beginnt, oder endet, falls sie schon läuft), tomorrow_morning (wenn der Tag beginnt), always, oder Datum und Uhrzeit. Weglassen für den Rest des Tages oder der Nacht, mindestens zwei Stunden."
+        },
+        "zone": {
+          "name": "Zonengruppe",
+          "description": "Die ID einer beheizten Zonengruppe. Weglassen für das ganze Haus, was auch Wünsche einzelner Zonen ersetzt."
+        },
+        "active": {
+          "name": "Aktiv",
+          "description": "Aus kehrt sofort zum Zeitplan zurück. Nicht zusammen mit einer Temperatur."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Den Wunsch auf eine Wärmepumpe beschränken. Weglassen, um ihn auf alle anzuwenden."
         }
       }
     }

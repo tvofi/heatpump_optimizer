@@ -199,6 +199,8 @@ class BoostState:
     mode_told: str = MODE_AUTO
     #: Whether the house was away when they were.
     away_told: bool = False
+    #: By room: on how many days in a row too cold (above zero) or too warm was pressed, and the last, a day's number (``thermostat.note_press``).
+    feel_days: dict[str, tuple[int, int]] = field(default_factory=dict)
     #: Something was taken out that the store still has.
     unsaved: bool = False
     #: The channels the entry has, set by ``apply``: a tankless entry has
@@ -796,6 +798,8 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
         payload[prefix + wish.target] = record
         if wish.length == _BOOST_WINDOW:  # the switch's two hours are not written
             record.pop("hours", None)
+    if held.feel_days:
+        payload["feel_days"] = {place: {"days": days, "last": last} for place, (days, last) in held.feel_days.items()}
     if held.cool_off:
         payload["block_cool_off"] = True
     # #1935: the settling tail, the boosted time it was priced on, and the
@@ -854,6 +858,9 @@ def _adopt_stored(held: BoostState, raw: Mapping[str, Any], now: datetime, newer
         wish = None if kind == newer else wishes.read_record(kind, target, record, _parse_until if kind in _FLAT else _parse_epoch)
         if wish is not None:
             held.book.put(replace(wish, start=None if length is None or wish.until is None else utc_shift(wish.until, -length)))
+    feel = raw.get("feel_days")
+    held.feel_days = {place: (int(row["days"]), row["last"]) for place, row in (feel if isinstance(feel, Mapping) else {}).items()
+                      if isinstance(row, Mapping) and {"days", "last"} <= set(row) and admitted("boost", {"feel_days": {place: row}})}
     held.ignore_extheat_block = raw.get("ignore_extheat_block") is True
     held.cool_off = raw.get("block_cool_off") is True
     _restore_settle(held, raw, now)
