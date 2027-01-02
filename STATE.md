@@ -1,14 +1,34 @@
 # State, R13-SEAM-LEARN-EVIDENCE
 
-Branch: handoff-wip/r13-learn-evidence-wip, on handoff-wip/r13-learner-laws-wip 44c950a210 (merged in, measurements run again on it). Design approved at 9cab63b45e; its review's three carries are built (look-back, curve supply, bound pinned at 29 and 31 minutes).
+Code: `handoff-wip/r13-learn-evidence` at c2a4a2d010 (two commits on `handoff-wip/r13-learner-laws-wip` 44c950a210, coordinator.py alone in the last); the same tree with its history on `handoff-wip/r13-learn-evidence-wip`. Edit on the wip twin, then rebuild the two commits from its tree: the first is the tree with the base's coordinator.py, the second the tree itself.
 
-Done: all production parts, 42 checks with nulls in tests/features_model.py, old checks adapted, harness dev/audit/harnesses/r13_learn_evidence.py, docs, structure re-recorded lower, count rule registered in tests/entities.py, stale pins dropped. Live review L1 to L10 fixed, each with a check that fails without it. Archscore dS +0.0558 IMPROVES before the live review's fixes.
+## Done
 
-Measured: finder's matrix, folds of a state that ended mid-interval: defrost 13 to 1 (the metered COP baseline, by name), offline and fault 6 to 0, cooling and stove 15 to 0. 15 kinds of house without an event: folds and scales equal to the base. No golden fixture drifts.
+- All production parts, docs, 43 checks at the end of tests/features_model.py, the harness dev/audit/harnesses/r13_learn_evidence.py, structure re-recorded lower. The design review's three carries are built.
+- Live review L1 to L11 answered, each with a check that fails without it. Run again on both trees with the reviewer's own probes: twowords, drops (every drop pattern equals the base), pairlost (1.000 after a replaced meter, 0.997 four days on). needless.py was not on the probe branch when looked for; the table `_LE_INSTALLS` holds its cases.
+- The predecessor's two later states (59395ad308, 44c950a210) are merged; where its new drift gates and `passed` meet, a passing state still leaves the promises standing.
 
-Choice: the house's level counts as settled at the gains gate (114 samples), as designed; a zone's ratio at 99 % of its way (228). With the house's gate a radiator group is 0.055 off after four days, over the suite's 0.05.
-Ruled out: one gate for both at 95 % (two stated floors 0.073 off after five days, over 0.06); twice or 2.5 times the rate for ratios; splitting a late counter's step over the time since its last one (a pump at rest looks the same, L1).
+## Choices to judge
 
-Next: the gate on the final tree, pins (mutation_table --pin-killed, then --max 0), figures again on the final tree, the coordinator's edits in one last commit, body.
+- A settled loss moves at most 0.3 of its value an hour, not the design's 0.2. At 0.2 the boost replay's settled level stood at 1.0615, over its bound of 1.048 +- 0.01; at 0.3 the replay passes. The finder's open window of x1.75 moves the loss by +0.049 (0.2: +0.032; base: +0.172; null +0.0003).
+- A state that came and went between two reads refuses a sample it stood in for over a twentieth. Offline flaps at gaps of up to three hours, other states at up to one; a flapping signal counts by its reads.
+- Meters void by replacement only, by what the install reads the heat and the COP from (`fabric_learning._meters_read`); temperature sensors by any change, as before.
+- The ratio of a zone settles at 99 % of its way (228 samples), the house at the gains gate (114).
 
-Since: a settled loss moves at most 0.3 of its value an hour, not the design's 0.2: at 0.2 the boost replay's settled level stood at 1.0615, at 0.3 at the base's 1.048. What came and went between two reads counts from a twentieth of the sample on. Offline flaps at gaps of up to three hours, other states at up to one. A sensor the replay takes its heat from voids the heat loss and the COP together.
+## Measured on 44c950a210, base and head (fc40b6c375, before the last three edits)
+
+- houses: folds equal in all 15 kinds; scales equal but for 0.3733 against 0.3735 in the two houses without a power meter, which are still moving.
+- h71 failing checks 9 and 0; h72 admitted 1 and 0; idle_charge misbooked 12.6 and 0 kWh in five days; twin7 6 to 0, 1 to 0, 3 to 0; snapshot days healthy in all arms.
+- marks at c2a4a2d010's rule: 60 to 40 folds for a fault, cooling and a stove, 57 for offline, 60 for a defrost; flaps 60 to 53.
+- Gate at fc40b6c375: env_drift, closure selftest, validate, edge, backtest, boost_drift_replay, optimality, plan_view, frontend, card.mjs, card_drift ok. features.py failed three checks (a removed or added power meter voided the loss); the cause is L11's and is repaired, the script must be seen green.
+
+## Left, in order
+
+1. tests/features.py, tests/features_model.py and tests/entities.py on the head (see "Open runs").
+2. The full scoped gate on the head: take the lease, `GATE_SCOPE=auto GOLDEN_MODE=drift ./tests/run.sh`, about 55 minutes.
+3. `python3 tests/mutation_table.py --scope changed --base origin/handoff-wip/r13-learner-laws-wip --pin-killed`; about 107 added sites. What is not driven is named under "Unpinned sites" in the body.
+4. Typing (`tests/typing_ruler.py --mypy`), archscore before and after, the finder's matrix, the head's figures on the final tree; then BODY.md's placeholders (@HEAD@, @PROOF@, @FIGURES@, @CARRY@) and RESULT.md.
+
+## Carries to name in the body
+
+R13-COP-LEARNER: one reading a cycle, the COP slope's default, unconfirmed self-modulating readings. R13-LEARNER-LAWS: unknown gains. R12-SIMPLIFY-P11: the removed code still on main. R13-EMITTER-KNOWN: the valve's false shift, the emitter record's count rule. Two live-bundle figures are unmeasured: their texts are not in the tree.
