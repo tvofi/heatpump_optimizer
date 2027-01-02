@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Any, Callable, NamedTuple
 
 import numpy as np
 
-from . import mixing_valve, slab_seed
+from . import mixing_valve
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_INDOOR_TEMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
@@ -33,7 +33,7 @@ from .const import (
 )
 from .emitters import (
     EMITTER_FLOOR, EMITTER_RADIATORS, LAWS, buffer_capacity,
-    emitter_ends, evidence_stay, floor_slabs, heat_shares, nzone_first_ua, nzone_start_uas, start_uas, steepening,
+    emitter_ends, evidence_stay, floor_slabs, heat_shares, loop_stopped, nzone_first_ua, nzone_start_uas, start_uas, steepening,
     zone_conductances, zone_entries, zone_ids,
 )
 from .external_heat import wood_surplus_k
@@ -415,7 +415,7 @@ def _read_zone_vectors(
     else:
         rooms = (state.room_temperature if reader.read(CONF_INDOOR_TEMP_ENTITY).ok else None,)
         calls, moves = (None,), ("house" not in params.still_fans,)
-    return rooms, calls, tuple(False for _ in moves) if slab_seed.loop_stopped(reader) else moves
+    return rooms, calls, tuple(False for _ in moves) if loop_stopped(reader) else moves
 
 
 def _read_outlet(reader: Any) -> tuple[Any, bool]:
@@ -979,10 +979,10 @@ class EmitterLearner:
         return True
 
     def in_use(self, p: ThermalParameters) -> tuple[tuple[str, float], ...]:
-        """The strengths the plan spends: none before the first sample or seed."""
+        """The strengths the plan spends: none before the first sample or seed, nor for a zone without a first figure to scale."""
         strengths = self.strengths(p)
         informed = self.count > 0 or any(self.zone_counts) or self.seeded_from_evidence
-        return strengths if informed else ()
+        return tuple(one for one, spec in zip(strengths, self._specs) if informed and spec.first_total > 0.0)
 
     def strengths(self, p: ThermalParameters) -> tuple[tuple[str, float], ...]:
         self.ensure_specs(p)

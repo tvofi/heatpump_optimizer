@@ -1231,7 +1231,7 @@ def _valve_batch_params_pins() -> dict[str, bool]:
 
     def valve(two, loss, dt, T_buf=25.0):
         import heatpump_optimizer.zone_groups as zgmod
-        p = ThermalParameters(wood_tank_configured=True, two_zone_enabled=True, mixing_valve_mode="manual")
+        p = ThermalParameters(wood_tank_configured=True, two_zone_enabled=True, mixing_valve_mode="manual", emitters_rated=True)
         s = ThermalState(upper_floor_temperature=18.0, slab_temperature=15.0,
                          buffer_tank_temperature=T_buf, wood_tank_temperature=30.0)
         zones = zgmod.zone_arrays(p.zones)
@@ -10875,6 +10875,7 @@ def _r12_batch_e_tighten_b_pins() -> dict[str, bool]:
     p1 = ThermalParameters()
     p2 = ThermalParameters(two_zone_enabled=True, upper_floor_area_ratio=0.4)
     p_rad = ThermalParameters(
+        emitters_rated=True,
         mixing_valve_mode=mv.MODE_MANUAL,
         buffer_tank_volume=250.0,
         mixing_valve_target=21.0,
@@ -10883,6 +10884,7 @@ def _r12_batch_e_tighten_b_pins() -> dict[str, bool]:
         upper_floor_area_ratio=0.4,
     )
     p_lin = ThermalParameters(
+        emitters_rated=True,
         mixing_valve_mode=mv.MODE_MANUAL,
         buffer_tank_volume=250.0,
         mixing_valve_target=21.0,
@@ -11412,6 +11414,7 @@ def _r12_batch_e_tighten_c_pins() -> dict[str, bool]:
         emitter_output=(("upper", 1.0), ("lower", 1.0)),
     )
     p_v2_dir = ThermalParameters(
+        emitters_rated=True,
         mixing_valve_mode=tc_mv.MODE_MANUAL,
         buffer_tank_volume=250.0,
         two_zone_enabled=True,
@@ -11470,6 +11473,7 @@ def _r12_batch_e_tighten_c_pins() -> dict[str, bool]:
         and tc_vs.VALVE_SHIFT_MAX_AGE_H == 1.0
     )
     p_rad2 = ThermalParameters(
+        emitters_rated=True,
         mixing_valve_mode=tc_mv.MODE_MANUAL,
         buffer_tank_volume=250.0,
         mixing_valve_target=21.0,
@@ -11934,7 +11938,7 @@ def _r12_batch_e_valve_pins() -> dict[str, bool]:
     out["the learned curve shift opens the valve in a cold room only, floor heating"] = (
         _tank_drop(floor, 19.0, 23.0, 2.0) > _tank_drop(floor, 19.0, 23.0, 0.0) + 0.1
         and _tank_drop(floor, 24.0, 23.0, 2.0) == _tank_drop(floor, 24.0, 23.0, 0.0))
-    p_mix = _kinds(p_bent_fl, rads + floor)
+    p_mix = _kinds(p_bent_fl, rads + floor, emitters_rated=True)
     c_src, g_src = _engine_delivery(p_bent_fl, (21.0,), 25.0, 35.0, 0.0, 0.0, source=src_step)
     c_mix, g_short = _engine_delivery(p_mix, (21.5, 20.0), 22.0, 45.0, 0.0, 1.0)
     asked = c_mix.ua[:, 0] * [0.5, 2.0]
@@ -17584,7 +17588,7 @@ def _r12_brc_engine_fix_pins() -> dict[str, bool]:
     import numpy as __f3_np
     from heatpump_optimizer import thermal_model as __f3_tm
     _f3_st = __f3_tm.ThermalState(room_temperature=19.0, slab_temperature=23.0, outdoor_temperature=0.0, buffer_tank_temperature=55.0)
-    _f3_p0 = _brc_replace(__f3_tm.ThermalParameters.from_config({"mixing_valve_mode": "manual", "buffer_tank_volume": 500.0, "heat_emitter_type": "underfloor", "target_temperature": 21.0}), valve_curve_shift_k=0.0)
+    _f3_p0 = _brc_replace(__f3_tm.ThermalParameters.from_config({"mixing_valve_mode": "manual", "buffer_tank_volume": 500.0, "heat_emitter_type": "underfloor", "target_temperature": 21.0}), valve_curve_shift_k=0.0, emitters_rated=True)
     _f3_p4 = _brc_replace(_f3_p0, valve_curve_shift_k=4.0)
     _f3_d0 = 55.0 - __f3_tm.ThermalModel(_f3_p0).simulate_step(_f3_st, 0.0, 0.0, dt_hours=0.25).buffer_tank_temperature
     _f3_d4 = 55.0 - __f3_tm.ThermalModel(_f3_p4).simulate_step(_f3_st, 0.0, 0.0, dt_hours=0.25).buffer_tank_temperature
@@ -17683,8 +17687,8 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
         and sh_flow0_rd == 0.0
         and sh_flow_edge_lo == 0.0
         and abs(sh_flow_edge_hi - sh_on) < 1e-9
-        and abs(sh_nobool - sh_on) < 1e-9
-        and ss.loop_stopped(r_only_bool) is False
+        and sh_nobool == 0.0  # cold water, and nothing shows that it moves
+        and em.loop_stopped(r_only_bool) is False and em.loop_running(r_only_bool) is None
     )
 
     # --- #5016 (1b): probe warming hold after loop restart ---
@@ -18161,9 +18165,10 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
             _C_IN: SimpleNamespace(ok=True, ok_value=19.0, problem=None),
         }.get(k, SimpleNamespace(ok=False, ok_value=None, problem="not_configured")),
     )
-    _tl_ls = object.__new__(_tl_gp.ThermalLearning); _tl_ls.valve_shift = vs.ValveCurveShift()
+    _quiet = SimpleNamespace(defrost_window=lambda: SimpleNamespace(peek=lambda _n: SimpleNamespace(any_defrost=False)), signals=lambda: SimpleNamespace(defrosting=False))
+    _tl_ls = object.__new__(_tl_gp.ThermalLearning); _tl_ls.valve_shift = vs.ValveCurveShift(); _tl_ls._ports = _quiet
     _sh_still = _tl_ls.observe_valve_shift(_rd_run, _m_ls, _st_ls, 1.0, loop_still=True)
-    _tl_ls2 = object.__new__(_tl_gp.ThermalLearning); _tl_ls2.valve_shift = vs.ValveCurveShift()
+    _tl_ls2 = object.__new__(_tl_gp.ThermalLearning); _tl_ls2.valve_shift = vs.ValveCurveShift(); _tl_ls2._ports = _quiet
     _sh_run = _tl_ls2.observe_valve_shift(_rd_run, _m_ls, _st_ls, 1.0, loop_still=False)
     # Coordinator cycle wiring: circulation.observe_flow sees a mid-cycle pump toggle (space_pump_mixed)
     # while the entity reads on -> loop_still=True suppresses valve_curve_shift_k.

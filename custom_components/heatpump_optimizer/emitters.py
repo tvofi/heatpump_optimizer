@@ -33,7 +33,8 @@ if TYPE_CHECKING:
     from .thermal_model import ThermalParameters, ThermalState
 
 #: The answers to whose loop the floor-return sensor sits in; without one it is the lower floor's.
-LOOPS = (LOOP_LOWER, LOOP_UPPER) = ("lower", "upper")
+LOOP_UPPER = "upper"
+LOOPS = ("lower", LOOP_UPPER)
 #: The design day the first value is sized on: 21 degC inside, -15 degC outside.
 DESIGN_LIFT_K = 36.0
 #: Flow over room on that day, K: radiators at a 55 degC flow, floors at 35 degC, fan convectors at 45 degC.
@@ -456,7 +457,7 @@ def nzone_first_ua(p: ThermalParameters, group: Any) -> float:
 
 def nzone_start_uas(p: ThermalParameters) -> list[float]:
     """Each zone group's kW/K before any sample: the weaker of its two figures, as :func:`start_uas`."""
-    return [min(nameplate, nzone_first_ua(p, group)) for nameplate, group in zip(nzone_nameplate_uas(p), p.zone_groups)]
+    return [min(nameplate, nzone_first_ua(p, group) or nameplate) for nameplate, group in zip(nzone_nameplate_uas(p), p.zone_groups)]
 
 
 def nzone_nameplate_uas(p: ThermalParameters) -> list[float]:
@@ -500,14 +501,15 @@ def start_uas(p: ThermalParameters) -> tuple[float, ...]:
     """Each circuit's kW/K before any sample: a zone's first figures, or its nameplate ones where those sum to less.
 
     Neither is measured, and a belief too strong leaves the rooms cold where one too weak costs money. A zone
-    whose every size is told keeps its first figure: that is a fact about the emitter, the nameplate one about the pump."""
+    whose every size is told keeps its first figure: that is a fact about the emitter, the nameplate one about the pump.
+    A zone that loses nothing has no first figure."""
     entries = _entry_circuits(p, floor_slabs(p))
     rated, firsts = (end[-len(entries):] for end in emitter_ends(p))
     out: list[float] = []
     for zone in range(len(heat_shares(p))):
         mine = [k for k, entry in enumerate(entries) if entry[0] == zone]
         told = all(entries[k][1].size is not None for k in mine)
-        weaker = firsts if told or sum(firsts[k] for k in mine) <= sum(rated[k] for k in mine) else rated
+        weaker = firsts if told or 0.0 < sum(firsts[k] for k in mine) <= sum(rated[k] for k in mine) else rated
         out.extend(weaker[k] for k in mine)
     return tuple(out)
 

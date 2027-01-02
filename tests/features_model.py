@@ -13644,8 +13644,8 @@ R.check("the sensor advisor compares the upper slab too, where there is one",
 
 # One list of slabs, ``emitters.slabs``: outside the steps themselves and the state's own keeping, no function names a house's one slab.
 _SH_NAMES_A_SLAB = {
-    "coordinator.py": {"_slab_view"}, "emitters.py": {"circuit_nodes", "floor_slabs", "house_emitters", "slab_temp"}, "sysid.py": {"told"},
-    "thermal_model.py": {"simulate_trajectory_with_dhw", "update_slab_from_return_temp"},
+    "coordinator.py": {"_slab_view"}, "emitters.py": {"circuit_nodes", "floor_slabs", "house_emitters", "slab_temp", "store_return"}, "sysid.py": {"told"},
+    "thermal_model.py": {"simulate_trajectory_with_dhw"},
     "zone_groups.py": {"zone_temperatures", "with_zone_temperatures"},
     "topology.py": {"_advisor_temps"},
     "zone_physics.py": {"house_tracks", "_state_tuples", "_step_unvalved_1z"},
@@ -14738,7 +14738,7 @@ def _fr_cycle(return_c, emitter, mode=None, derive=True):
     coord = Coord(hass, FakeEntry(data=data, entry_id=f"fr_{return_c}_{emitter}_{mode}_{derive}"))
     _fr_aio.run(coord._update_current_state())
     raised = any(i[1] == "floor_return_implausible" for i in getattr(hass, "issues", []))
-    return coord._current_state.slab_temperature, coord._current_state.floor_return_temperature, raised
+    return coord._current_state.slab_temperature, coord._floor_return_temp, raised
 
 
 # Post-#5016: 1-zone radiators record return without inventing a slab; 30 C floor seeds it; 38 C floor refuses.
@@ -14746,11 +14746,11 @@ _fr_runs = {key: _fr_cycle(*key) for key in (
     (38.0, "radiators"), (30.0, "floor"), (38.0, "floor"), (48.0, "floor", "DHW (Hot Water)"),
     (38.0, "radiators", None, False))}
 R.check("#4929, #4930 through the coordinator: no retired floor_return_implausible notice is raised, "
-        "30 C floor seeds the slab, 38 C floor and non-derived radiators refuse seeding",
+        "30 C floor seeds the slab, 38 C floor and every radiator loop seed none, and each reading is still shown",
         _fr_runs[(38.0, "radiators")][1] == 38.0
         and _fr_runs[(30.0, "floor")][0] > _fr_runs[(38.0, "floor")][0] + 5.0
         and all(_fr_runs[k][2] is False for k in _fr_runs)
-        and _fr_runs[(38.0, "radiators", None, False)][0] == _fr_runs[(38.0, "floor")][0], f"{_fr_runs}")
+        and _fr_runs[(38.0, "radiators")][0] == _fr_runs[(38.0, "radiators", None, False)][0] == _fr_runs[(38.0, "floor")][0], f"{_fr_runs}")
 
 # #4926: an edit of a setting a learner owns counts from the next start, and an
 # unchanged one keeps what was learned.
@@ -17859,6 +17859,27 @@ R.check("a house's first plan keeps its promised coldest room within 0.3 K which
         all(min(rooms) > promised - 0.3 for _, promised, rooms in _ek_plans.values()), f"{[(k, v[1:]) for k, v in _ek_plans.items()]}")
 R.check("null: a floor that fits its pump is planned as on the nameplate, to the bit; radiators are not",
         [np.array_equal(_ek_plans[name][0], _ek_solved(_oe_replace(p, emitters_rated=True), ())[0]) for name, p in _ek_plan_of.items()] == [False, True])
+
+
+# A plan's quarter of an hour must empty a small tank as half-minute steps do, whatever the emitters are believed to be.
+def _ek_step_error(p, wood=None):
+    """How far, K, the tanks of six hours in quarters stand from the same hours in half minutes."""
+    k, runs = len(p.zones), []
+    start = _oe_State(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0, slab_temperature=22.0, buffer_tank_temperature=45.0, wood_tank_temperature=wood)
+    start = _tr_zg.with_zone_temperatures(p, start, np.full(k, 20.0), np.full(k, 22.0)) if p.zone_groups else start
+    for parts in (4, 120):
+        n = 6 * parts
+        run = _oe_Model(p).simulate_trajectory_batch(start, np.zeros((1, n)), _fl_W(outdoor_temps=np.full(n, -5.0)), dt_hours=1.0 / parts)
+        runs.append({name: run[name][0, ::parts // 4] for name in ("buffer", "wood") if run.get(name) is not None})
+    return max(float(np.abs(runs[0][name] - runs[1][name]).max()) for name in runs[0])
+
+
+_ek_two_tanks = dict(buffer_tank_volume=300.0, wood_tank_volume=50.0, wood_tank_configured=True, topology_layout_override="two_tank_4way")
+_ek_steps = [_ek_step_error(_ek_house(*kinds, groups=groups, **tank), wood) for kinds, groups, tank, wood in (
+    (("radiators",), False, dict(buffer_tank_volume=35.0), None), (("radiators", "radiators"), True, dict(buffer_tank_volume=35.0), None),
+    (("radiators", "radiators"), False, _ek_two_tanks, 65.0), (("radiators", "radiators"), True, _ek_two_tanks, 65.0))]
+R.check("a small tank empties in the plan's quarters as in half minutes, within a kelvin: one zone, zone groups and a small wood tank",
+        max(_ek_steps) < 1.0, f"{_ek_steps}")
 
 
 # The count rule, over every learner that keeps a count.

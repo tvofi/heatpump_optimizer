@@ -4281,7 +4281,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             state.outdoor_temperature = forecast_outdoor
 
         floor_return = reader.read(CONF_FLOOR_RETURN_TEMP_ENTITY)
-        loop_stopped = slab_seed.loop_stopped(reader)
+        loop_stopped = emitters.loop_stopped(reader)
         self._floor_return_temp = floor_return.ok_value  # a lost probe clears (D1-s2-04), and seeds nothing
         slab_seed.seed(self._thermal_model, state, self._floor_return_temp, self._pump_signals, loop_stopped)
 

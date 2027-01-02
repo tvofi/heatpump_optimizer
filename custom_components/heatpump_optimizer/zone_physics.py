@@ -30,7 +30,7 @@ import numpy as np
 
 from . import mixing_valve
 from .const import WOOD_TANK_MAX_TEMP
-from .emitters import floor_slabs, buffer_capacity, house_emitters, valve_ua, zone_conductances
+from .emitters import floor_slabs, buffer_capacity, house_emitters, nameplate_ua, valve_ua, zone_conductances
 from .valve_store import (
     SourceStep, StepLimits, ZoneCircuits, buffer_charged, buffer_loss_kw, coupling_phi, coupling_spread_k,
     direct_excess_kw, direct_limits, nzone_flow_set, shifted_flow_set, nzone_valve_delivery, source_lifts,
@@ -144,8 +144,10 @@ def step_nodes(law: np.ndarray, driven: np.ndarray, rise: np.ndarray) -> np.ndar
 
 
 def _worst_substep_rate(p: ThermalParameters, zones: ZoneArrays, two_tank: bool) -> float:
-    """Maximum explicit-Euler decay rate across tanks and emitter circuits, 1/h."""
-    ua, c_buf = valve_ua(p), buffer_capacity(p)
+    """Maximum explicit-Euler decay rate across tanks and emitter circuits, 1/h.
+
+    The tanks' is never under the nameplate output's: weaker emitters drain a small tank in as few hours, for their water is hotter."""
+    ua, c_buf = max(valve_ua(p), nameplate_ua(p)), buffer_capacity(p)
     tanks = ua / c_buf
     if two_tank:
         c_w = p.wood_tank_thermal_mass

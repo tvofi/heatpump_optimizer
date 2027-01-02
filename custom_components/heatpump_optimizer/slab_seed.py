@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Any, Final
 
 from .const import finite_float
 from .drift import stored_instant, utc_elapsed_seconds
-from .emitters import Slab, loop_stopped as loop_stopped, slabs
+from .emitters import Slab, slabs
 from .freq_control import defrost_interval
 
 if TYPE_CHECKING:
@@ -76,7 +76,7 @@ def set_aside(signals: Any, stopped: bool = False) -> str | None:
 def refusal(return_c: float, room_c: float, signals: Any, stopped: bool = False) -> str | None:
     """Why ``return_c`` may not seed the slab now, or ``None`` when it may.
 
-    ``stopped`` is :func:`loop_stopped`'s answer for this cycle.
+    ``stopped`` is ``emitters.loop_stopped``'s answer for this cycle.
     """
     if above_room(return_c, room_c):
         return REFUSED_ABOVE_ROOM
