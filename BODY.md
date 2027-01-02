@@ -17,7 +17,7 @@ Closes #5437
 
 ## Head
 
-0d2d9151283b8cb703ff22278aed74b78746eae2, on the solve record's branch at 0ab745bec3 and main at 33fe6194ce. R13-SEAM-SOLVE-RECORD merges first. The figures below were taken on that branch at 7638c5c400; its later commits leave the plans of 26 houses over five sets the same to the last bit.
+e842e68bf0ff65e3717ebb3e36cc795c162499de, on the solve record's branch at 0ab745bec3 and main at 33fe6194ce. R13-SEAM-SOLVE-RECORD merges first. The figures below were taken on that branch at 7638c5c400; its later commits leave the plans of 26 houses over five sets the same to the last bit.
 
 ## Mutation proof
 
@@ -71,9 +71,9 @@ The finders' harnesses, main 4989674191b5 then head. At the head they run throug
 
 ## Stress rows
 
-`tests/stress.py` alone under the lease, baseline main 33fe6194ce, taken at 6afcc02ea5 (the head differs from it in the duty ledger, one sentence of the docs and tests): 135 of 139 pass, the cost and call checks among them. On the golden house `winter_single_dhw` a solve makes 156 390 production calls, 154 834 before.
+`tests/stress.py` alone under the lease, baseline main 33fe6194ce, taken at 05236650cd (the head differs from it in the duty ledger, one golden claim and this group's harness): 135 of 139 pass, the cost and call checks among them. On the golden house `winter_single_dhw` a solve makes 156 390 production calls, 154 834 before.
 
-The four that fail say how much of the sweep could be compared. 29 of 55 scenarios have a new plan, so 26 are judged against a floor of 40, and 11 of 21 families against a floor of 16. The plans moved on purpose: the dear single charges go. No floor is lowered.
+The four that fail say how much of the sweep could be compared. 28 of 55 scenarios have a new plan, so 27 are judged against a floor of 40, and 11 of 21 families against a floor of 16. The plans moved on purpose: the dear single charges go. No floor is lowered.
 
 ## Findings of 2 January
 
@@ -88,6 +88,7 @@ The four that fail say how much of the sweep could be compared. 29 of 55 scenari
 
 ## Red checks
 
+- `tests/features.py`, "R10-SOLVER D9-s1-01 (positive control)": fails alike on the solve record's head 0ab745bec3 without this change. It is that change's to repair.
 - `tests/replay.py`, `cycle_cost` in two cells: over the CPU budget on the box used. In the hot-water-only cell the predecessor is over it too: 3.30, this change 3.65, budget 2.71. The other cell was not run without this change. No budget is raised.
 
 ## Two room plans that got dearer

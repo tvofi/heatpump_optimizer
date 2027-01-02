@@ -33,8 +33,8 @@ Architecture score against the solve record: dS +0.0000 NULL. Against main `coor
 2. `tests/replay.py` is over its CPU budget in two cells on this box. In the hot-water-only cell the base is over it too: 3.30, mine 3.65, budget 2.71. The other cell (install-away) was not run on the base. I raised no budget.
 3. `tests/features_plan.py`: the bound of one work count went from 10 000 to 12 000 tank steps (11 058 now, 8 548 on the base; 2 500 of them are the last pass).
 4. `docs/img/model/make_model_figures.py` now allows the planner's own 0.05 °C under the minimum: the new plan reads 44.99 °C.
-
-5. `tests/stress.py`, alone under the lease: 135 of 139 pass. It had found a real fault at fc31a282fb: 6 to 8 % more calls on plans that did not change. Repaired; one golden solve makes 156 390 calls, was 220 828, 154 834 before this change. The four left are coverage floors: 29 of 55 scenarios have a new plan, so 26 can be compared against a floor of 40. The script asks that a branch says so in its body; it does.
-6. Base: the solve record at 0ab745bec3. Its head moved twice while this was finished; 26 of 26 houses plan the same bits across all three bases.
+5. `tests/stress.py`, alone under the lease: 135 of 139 pass. It had found a real fault at fc31a282fb: 6 to 8 % more calls on plans that did not change. Repaired; one golden solve makes 156 390 calls, was 220 828, 154 834 before this change. The four left are coverage floors: 28 of 55 scenarios have a new plan, so 27 can be compared against a floor of 40. The script asks that a branch says so in its body; it does.
+6. Base: the solve record at 0ab745bec3. Its head moved twice while this was finished; 26 of 26 houses plan the same bits across all three bases. Main moved to 4a56951fdb in the meantime: this branch merges with it without a conflict; the merged tree was not run.
 7. Eight roster carries (0, 2, 4, 11, 18, 19, 22, 24) have no group. Ten others are named in BODY.md for three groups whose rows do not hold them yet.
 8. The mixed tank on a derated pump costs more CPU: 8.1 to 12.9 s and 4.6 to 6.4 s in two houses. An exact tank for each schedule is the reason.
+9. At 0ab745bec3 itself, without this group, one check of `tests/features.py` fails: "R10-SOLVER D9-s1-01 (positive control)". It passed at 7638c5c400. For R13-SEAM-SOLVE-RECORD.
