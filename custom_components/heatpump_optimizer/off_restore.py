@@ -1128,7 +1128,7 @@ async def async_forget(hass: HomeAssistant, entry_id: str) -> None:
     for key in hold_migration.older(raw):
         _LOGGER.warning("Removed with %s still armed: what it wrote keeps the optimizer's value", key)
     try:
-        await store.async_remove()
+        await store.async_erase()
     except Exception as err:  # noqa: BLE001
         _LOGGER.debug("Could not remove the off-restore store: %s", err)
 

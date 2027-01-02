@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/day_record.py:_tally CMP_BOUND dbc75421",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if any(s is None or any(c is not None and c >= len(codes) for c in action) for *action, s in rows):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if any(s is None or any(c is not None and c > len(codes) for c in action) for *action, s in rows):`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}
