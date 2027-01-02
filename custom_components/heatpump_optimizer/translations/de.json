@@ -3214,6 +3214,18 @@
     "cold_unread": {
       "title": "Es wird keine Innentemperatur gelesen",
       "description": "Kein Innenthermometer von {name} hat in der letzten Stunde einen brauchbaren Wert geliefert. Bis eines es tut, bekommst du keine Nachricht, wenn das Haus kalt wird. Prüfe den Sensor: Batterie, Funkverbindung und ob es ihn noch gibt. Der Hinweis verschwindet, sobald ein Wert kommt."
+    },
+    "dhw_cold": {
+      "title": "Der Warmwasserspeicher ist zu kalt: {tank} °C",
+      "description": "Der Warmwasserspeicher in {name} liegt seit über 4 Stunden unter {limit} °C. Der letzte Messwert ist {tank} °C. Prüfe, ob die Wärmepumpe eingeschaltet ist und keine Störung zeigt, ob Warmwasser nicht ausgeschaltet ist und ob keine große Zapfung läuft. Dieser Hinweis verschwindet, wenn der Speicher {clear} °C erreicht."
+    },
+    "dhw_cold_unwatched": {
+      "title": "Du bekommst keine Meldung bei kaltem Speicher",
+      "description": "Der Kältealarm von {name} hat keinen Sensor für den Warmwasserspeicher, nach dem er sich richten kann. Kühlt der Speicher aus, weil die Wärmepumpe steht, bleibt das unbemerkt. Wähle unter „Sensoren und Entitäten“ einen „Temperatursensor Warmwasserspeicher“. Dieser Hinweis verschwindet, sobald es einen gibt; möchtest du keine solche Meldung, ignoriere ihn."
+    },
+    "dhw_cold_unread": {
+      "title": "Es wird keine Speichertemperatur gelesen",
+      "description": "Kein Temperatursensor für den Warmwasserspeicher von {name} hat in der letzten Stunde einen brauchbaren Wert geliefert. Bis einer es tut, bekommst du keine Nachricht, wenn der Speicher kalt wird. Prüfe den Sensor: Batterie, Funkverbindung und ob es ihn noch gibt. Der Hinweis verschwindet, sobald ein Wert kommt."
     }
   },
   "device": {

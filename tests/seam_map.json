@@ -100,6 +100,7 @@
   "_floor_rails": "core",
   "comfort_floors_c": "core",
   "measured_beside_floor": "core",
+  "measured_dhw_beside_floor": "core",
   "_horizon_step_starts": "core",
   "_immersion_dhw_margin": "dhw",
   "_in_step": "core",

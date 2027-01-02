@@ -51,6 +51,7 @@ MESSAGES: Final[Mapping[str, Row]] = {
     "pump_": _notice("look", "pump"),
     "freq_watchdog": _notice("look", "pump"),
     "cop_degradation": _notice("look", "pump"),
+    "dhw_cold": _notice("act_now", "hot_water"),
     "dhw_disinfection_switch_lost": _notice("act_now", "hot_water"),
     "dhw_": _notice("look", "hot_water"),
     "plan_below_hot_water_floor": _notice("look", "hot_water"),
@@ -71,6 +72,8 @@ MESSAGES: Final[Mapping[str, Row]] = {
     "input_stale": _event("sensors"),
     "cold_unwatched": _notice("look", "sensors"),
     "cold_unread": _notice("look", "sensors"),
+    "dhw_cold_unwatched": _notice("look", "sensors"),
+    "dhw_cold_unread": _notice("look", "sensors"),
     "space_setpoint_unreadable": _notice("look", "sensors"),
     "lower_floor_modelled": _log(
         "sensors", "The downstairs temperature is calculated, not measured: no lower floor temperature sensor is chosen "
@@ -100,6 +103,7 @@ def row_of(key: str) -> Row:
 #: is not sent while the one above stands. Nothing else silences a message.
 EXPLAINS: Final[Mapping[str, tuple[str, ...]]] = {
     "house_cold": ("plan_below_comfort_floor", "comfort"),
+    "dhw_cold": ("plan_below_hot_water_floor",),
     "plan_below_comfort_floor": ("comfort",),
 }
 
@@ -110,7 +114,8 @@ STEADY: Final = timedelta(hours=1)
 #: their own clock. What is no cause that lasts but one instant waits for nothing: a step safety released from a manual
 #: plan, which the plan's end would overtake, and a month that closed. A silent thermometer has had its hour.
 WAITS: Final[Mapping[str, timedelta]] = {
-    "pump_mode_cooling": timedelta(minutes=10), "manual_plan": timedelta(0), "receipt": timedelta(0), "cold_unread": timedelta(0)}
+    "pump_mode_cooling": timedelta(minutes=10), "manual_plan": timedelta(0), "receipt": timedelta(0),
+    "cold_unread": timedelta(0), "dhw_cold_unread": timedelta(0)}
 
 
 def stands_for(key: str) -> timedelta:
@@ -123,7 +128,8 @@ def stands_for(key: str) -> timedelta:
 #: that follow. The first message can be lost, to a network that starts after the same power cut or to an automation
 #: that loads late: an hour later most are back. Twice a day after that: three messages in a cold house's first day,
 #: two in each later one.
-AGAIN: Final[Mapping[str, tuple[timedelta, ...]]] = {"house_cold": (timedelta(hours=1), timedelta(hours=12))}
+_COLD_AGAIN: Final = (timedelta(hours=1), timedelta(hours=12))
+AGAIN: Final[Mapping[str, tuple[timedelta, ...]]] = {"house_cold": _COLD_AGAIN, "dhw_cold": _COLD_AGAIN}
 
 
 def again_after(key: str, times: int) -> timedelta | None:

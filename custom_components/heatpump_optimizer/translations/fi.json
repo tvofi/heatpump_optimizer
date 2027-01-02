@@ -3214,6 +3214,18 @@
     "cold_unread": {
       "title": "Sisälämpötilaa ei saada luettua",
       "description": "Yksikään kohteen {name} sisälämpömittari ei ole antanut käyttökelpoista lukemaa yli tuntiin. Siihen asti et saa viestiä, jos talo kylmenee. Tarkista anturi: paristo, radioyhteys ja että se on yhä olemassa. Ilmoitus poistuu, kun lukema saadaan."
+    },
+    "dhw_cold": {
+      "title": "Käyttövesivaraaja on liian kylmä: {tank} °C",
+      "description": "Kohteen {name} käyttövesivaraaja on ollut yli 4 tuntia alle {limit} °C. Viimeisin lukema on {tank} °C. Tarkista, että lämpöpumppu on päällä eikä näytä vikaa, ettei käyttövettä ole kytketty pois ja ettei suurta vedenottoa ole käynnissä. Tämä ilmoitus poistuu, kun varaaja saavuttaa {clear} °C."
+    },
+    "dhw_cold_unwatched": {
+      "title": "Et saa viestiä, jos varaaja kylmenee",
+      "description": "Kohteen {name} kylmyyshälytyksellä ei ole käyttövesivaraajan anturia, jota seurata, joten jää huomaamatta, jos varaaja jäähtyy lämpöpumpun pysähdyttyä. Valitse \"Käyttövesivaraajan lämpötila-anturi\" sivulla \"Anturit ja entiteetit\". Tämä ilmoitus poistuu, kun anturi on; jos et halua tällaista viestiä, ohita ilmoitus."
+    },
+    "dhw_cold_unread": {
+      "title": "Käyttövesivaraajan lämpötilaa ei saada luettua",
+      "description": "Yksikään kohteen {name} käyttövesivaraajan anturi ei ole antanut käyttökelpoista lukemaa yli tuntiin. Siihen asti et saa viestiä, jos varaaja kylmenee. Tarkista anturi: paristo, radioyhteys ja että se on yhä olemassa. Ilmoitus poistuu, kun lukema saadaan."
     }
   },
   "device": {

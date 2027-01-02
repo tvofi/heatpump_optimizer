@@ -16,8 +16,8 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from . import mixing_valve
-from .const import typed_number
+from . import mixing_valve, pump_schedule
+from .const import CONF_BUFFER_TANK_TEMP_ENTITY, CONF_DHW_TEMP_ENTITY, MODE_OFF, typed_number
 from .drift import stored_instant, utc_elapsed_seconds
 from .plan_step import PLAN_STEP_MINUTES, covering_index
 from .store import EntryRecord, QuarantiningStore, save_held
@@ -26,6 +26,7 @@ from .inputs import InputReading
 
 if TYPE_CHECKING:
     from .entry_config import EntryConfig
+    from .inputs import InputHealth
     from .optimizer import OptimizationResult
     from .thermal_model import ThermalParameters, ThermalState
 
@@ -135,6 +136,40 @@ def probe_readings(
     probes = store_probes(one_store, dhw.entity_id, buffer.entity_id, read_lower=read_lower)
     direct = buffer if probes.direct_dhw == "buffer" else dhw
     return direct, buffer if probes.read_lower else InputReading(buffer.key, None)
+
+
+def direct_dhw_reading(
+    params: ThermalParameters, config: EntryConfig, health: InputHealth | None,
+) -> tuple[str | None, float | None]:
+    """The configured direct hot-water probe's entity id and this cycle's usable reading, or ``None``."""
+    probes = store_probes(
+        params.one_store, config.dhw_temp_entity, config.buffer_tank_temp_entity,
+        read_lower=params.combi_read_lower_probe,
+    )
+    key, entity_id = (
+        (CONF_BUFFER_TANK_TEMP_ENTITY, config.buffer_tank_temp_entity)
+        if probes.direct_dhw == "buffer"
+        else (CONF_DHW_TEMP_ENTITY, config.dhw_temp_entity)
+    )
+    if not entity_id:
+        return None, None
+    reading = health.readings.get(key) if health is not None else None
+    return entity_id, reading.ok_value if reading is not None and reading.entity_id else None
+
+
+def dhw_beside_floor(
+    params: ThermalParameters,
+    config: EntryConfig,
+    health: InputHealth | None,
+    mode: str,
+    away_state: Any = None,
+    dhw_blocked: bool = False,
+) -> tuple[float | None, float, bool] | None:
+    """The direct hot-water tank reading beside its floor and heat flag; None when off or unwatched."""
+    entity_id, tank_c = direct_dhw_reading(params, config, health)
+    if mode == MODE_OFF or not entity_id:
+        return None
+    return pump_schedule.measured_dhw_beside_floor(params, tank_c, away_state, dhw_blocked=dhw_blocked)
 
 
 def tank_levels(

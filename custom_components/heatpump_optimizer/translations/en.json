@@ -3214,6 +3214,18 @@
     "cold_unread": {
       "title": "No indoor temperature is being read",
       "description": "No indoor thermometer of {name} has given a usable reading for over an hour. Until one does, you get no message if the house gets cold. Check the sensor: its battery, its radio link, and that it still exists. This notice clears when a reading comes."
+    },
+    "dhw_cold": {
+      "title": "The hot-water tank is too cold: {tank} °C",
+      "description": "The hot-water tank in {name} has been below {limit} °C for over 4 hours. The last reading is {tank} °C. Check that the heat pump is on and shows no fault, that hot water is not turned off, and that no large draw is running. This notice clears when the tank reaches {clear} °C."
+    },
+    "dhw_cold_unwatched": {
+      "title": "You get no message if the hot-water tank gets cold",
+      "description": "The cold alarm of {name} has no hot-water tank sensor to go by, so a tank that cools down because the heat pump has stopped goes unnoticed. Choose a \"Hot water tank temperature sensor\" under \"Sensors and entities\". This notice clears when there is one; if you want no such message, ignore it."
+    },
+    "dhw_cold_unread": {
+      "title": "No hot-water tank temperature is being read",
+      "description": "No hot-water tank sensor of {name} has given a usable reading for over an hour. Until one does, you get no message if the hot-water tank gets cold. Check the sensor: its battery, its radio link, and that it still exists. This notice clears when a reading comes."
     }
   },
   "device": {

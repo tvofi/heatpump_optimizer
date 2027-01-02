@@ -3214,6 +3214,18 @@
     "cold_unread": {
       "title": "Ingen indetemperatur kan læses",
       "description": "Intet indetermometer i {name} har givet en brugbar værdi i over en time. Indtil et gør det, får du ingen besked, hvis huset bliver koldt. Tjek sensoren: batteriet, radioforbindelsen, og at den stadig findes. Meddelelsen forsvinder, når en værdi kommer."
+    },
+    "dhw_cold": {
+      "title": "Varmtvandsbeholderen er for kold: {tank} °C",
+      "description": "Varmtvandsbeholderen i {name} har ligget under {limit} °C i over 4 timer. Den seneste måling er {tank} °C. Kontrollér, at varmepumpen er tændt og ikke viser en fejl, at varmt vand ikke er slået fra, og at der ikke foregår et stort forbrug. Denne meddelelse forsvinder, når beholderen når {clear} °C."
+    },
+    "dhw_cold_unwatched": {
+      "title": "Du får ingen besked, hvis beholderen bliver kold",
+      "description": "Kuldealarmen for {name} har ingen sensor for varmtvandsbeholderen at gå efter, så det opdages ikke, hvis beholderen køles ned, fordi varmepumpen er stoppet. Vælg en \"Sensor for temperatur i varmtvandsbeholderen\" under \"Sensorer og entiteter\". Denne meddelelse forsvinder, når der er en; ignorer den, hvis du ikke vil have sådan en besked."
+    },
+    "dhw_cold_unread": {
+      "title": "Ingen temperatur i beholderen kan læses",
+      "description": "Ingen temperatursensor for varmtvandsbeholderen i {name} har givet en brugbar værdi i over en time. Indtil en gør det, får du ingen besked, hvis beholderen bliver kold. Tjek sensoren: batteriet, radioforbindelsen, og at den stadig findes. Meddelelsen forsvinder, når en værdi kommer."
     }
   },
   "device": {

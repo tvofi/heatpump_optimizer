@@ -578,9 +578,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "told/*/times": Domain("int", 1, whole=_TOLD),
         "read/~": _TEXT, "read/*": _AT,
         # cold_watch.dump: the floors and readings by when they held, and the spell they make.
-        **{f"cold/{series}/#/0": _AT._replace(whole=_COLD) for series in ("floors", "readings", "gained")},
-        **{f"cold/{series}/#/1": _R._replace(whole=_COLD) for series in ("floors", "readings", "gained")},
-        "cold/since": _AT0._replace(whole=_COLD), "cold/standing": _FLAG,
+        **{f"{name}/{series}/#/0": _AT._replace(whole=_COLD) for name in ("cold", "cold_dhw") for series in ("floors", "readings", "gained")},
+        **{f"{name}/{series}/#/1": _R._replace(whole=_COLD) for name in ("cold", "cold_dhw") for series in ("floors", "readings", "gained")},
+        **{f"{name}/since": _AT0._replace(whole=_COLD) for name in ("cold", "cold_dhw")},
+        **{f"{name}/standing": _FLAG for name in ("cold", "cold_dhw")},
     },
     # off_restore.py: each armed consumer and the baseline its restore writes,
     # null for a consumer with a fixed neutral (the heat-curve offset: 0).

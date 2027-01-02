@@ -3214,6 +3214,18 @@
     "cold_unread": {
       "title": "Ingen innetemperatur kan leses",
       "description": "Ingen innetermometer i {name} har gitt en brukbar verdi på over en time. Til en gjør det, får du ingen melding hvis huset blir kaldt. Kontroller sensoren: batteriet, radioforbindelsen og at den fortsatt finnes. Varselet forsvinner når en verdi kommer."
+    },
+    "dhw_cold": {
+      "title": "Varmtvannsberederen er for kald: {tank} °C",
+      "description": "Varmtvannsberederen i {name} har ligget under {limit} °C i over 4 timer. Den siste avlesningen er {tank} °C. Sjekk at varmepumpen er på og ikke viser noen feil, at varmtvann ikke er slått av, og at det ikke pågår et stort uttak. Dette varselet fjernes når berederen når {clear} °C."
+    },
+    "dhw_cold_unwatched": {
+      "title": "Du får ingen melding hvis berederen blir kald",
+      "description": "Kuldealarmen for {name} har ingen sensor for varmtvannsberederen å gå etter, så det merkes ikke om berederen kjøles ned fordi varmepumpen har stoppet. Velg en \"Temperatursensor for varmtvannsberederen\" under \"Sensorer og entiteter\". Dette varselet fjernes når det finnes en; ignorer det hvis du ikke vil ha en slik melding."
+    },
+    "dhw_cold_unread": {
+      "title": "Ingen temperatur i berederen kan leses",
+      "description": "Ingen temperatursensor for varmtvannsberederen i {name} har gitt en brukbar verdi på over en time. Til en gjør det, får du ingen melding hvis berederen blir kald. Kontroller sensoren: batteriet, radioforbindelsen og at den fortsatt finnes. Varselet forsvinner når en verdi kommer."
     }
   },
   "device": {

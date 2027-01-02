@@ -3214,6 +3214,18 @@
     "cold_unread": {
       "title": "Ingen innetemperatur går att läsa",
       "description": "Ingen innetermometer i {name} har gett ett användbart värde på över en timme. Tills någon gör det får du inget meddelande om huset blir kallt. Kontrollera givaren: batteriet, radiolänken och att den finns kvar. Meddelandet försvinner när ett värde kommer."
+    },
+    "dhw_cold": {
+      "title": "Varmvattenberedaren är för kall: {tank} °C",
+      "description": "Varmvattenberedaren i {name} har legat under {limit} °C i över 4 timmar. Den senaste avläsningen är {tank} °C. Kontrollera att värmepumpen är på och inte visar något fel, att varmvatten inte är avstängt och att inget stort tapp pågår. Meddelandet försvinner när beredaren når {clear} °C."
+    },
+    "dhw_cold_unwatched": {
+      "title": "Du får inget meddelande om beredaren blir kall",
+      "description": "Köldlarmet för {name} har ingen givare för varmvattenberedaren att gå efter, så det märks inte om beredaren kyls ut för att värmepumpen har stannat. Välj en \"Givare för varmvattenberedarens temperatur\" under \"Givare och entiteter\". Meddelandet försvinner när det finns en; ignorera det om du inte vill ha något sådant meddelande."
+    },
+    "dhw_cold_unread": {
+      "title": "Ingen temperatur i beredaren går att läsa",
+      "description": "Ingen temperaturgivare för varmvattenberedaren i {name} har gett ett användbart värde på över en timme. Tills någon gör det får du inget meddelande om beredaren blir kall. Kontrollera givaren: batteriet, radiolänken och att den finns kvar. Meddelandet försvinner när ett värde kommer."
     }
   },
   "device": {

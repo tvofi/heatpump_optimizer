@@ -45,9 +45,10 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN, ECONOMY_MIN_TEMP_WIDENING, INPUT_MAX_AGE_MINUTES, MODE_ECONOMY, SOLVING_MODES
 from .drift import stored_instant, utc_elapsed_seconds
 from .entry_config import EntryConfig, two_zone_from_config
-from . import cold_watch, issues, messages, plan_breach, plan_rows, quiet_windows, rooms
+from . import cold_watch, issues, messages, plan_breach, plan_rows, quiet_windows, rooms, tank_memory
 from .payload import InputProblem, Payload
 from .issues import set_issue
+from .thermal_model import ThermalParameters, dhw_enabled_from_config
 from .wood_fuel import saving_includes_wood
 from .zone_groups import sensor_tells, unheated_rooms
 from .zone_solver import widened_floor
@@ -294,6 +295,9 @@ ISSUE_COLD_UNWATCHED = "cold_unwatched"
 #: The same notice's text where Off windows are the reason.
 ISSUE_COLD_UNWATCHED_WINDOWS = "cold_unwatched_windows"
 ISSUE_COLD_UNREAD = "cold_unread"
+ISSUE_DHW_COLD = "dhw_cold"
+ISSUE_DHW_COLD_UNWATCHED = "dhw_cold_unwatched"
+ISSUE_DHW_COLD_UNREAD = "dhw_cold_unread"
 
 
 def _two_floors(config: EntryConfig) -> bool:
@@ -311,6 +315,16 @@ def cold_gap(config: EntryConfig) -> str | None:
     return None if open_h >= needed_h(config) else ISSUE_COLD_UNWATCHED_WINDOWS
 
 
+def dhw_cold_gap(config: EntryConfig) -> str | None:
+    """Why the cold alarm can never find a cold hot-water tank here, as its notice's text key; None where it can."""
+    if not dhw_enabled_from_config(config):
+        return None
+    if tank_memory.direct_dhw_reading(ThermalParameters.from_config(config), config, None)[0] is None:
+        return ISSUE_DHW_COLD_UNWATCHED
+    open_h = quiet_windows.longest_open_h(config.quiet_off_windows)
+    return None if open_h >= needed_h(config) else ISSUE_COLD_UNWATCHED_WINDOWS
+
+
 def needed_h(config: EntryConfig) -> float:
     """``cold_watch.needed`` at ``config``'s cycle, hours."""
     return cold_watch.needed(timedelta(minutes=config.optimization_interval)) / timedelta(hours=1)
@@ -319,11 +333,20 @@ def needed_h(config: EntryConfig) -> float:
 def note_unmeasured(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig) -> None:
     """Say at the set-up what this configuration leaves unmeasured: a lower floor whose temperature the room sensor stands in
     for, and a house whose cold alarm cannot work."""
+    hours = f"{needed_h(config):.1f}".removesuffix(".0")
     set_issue(hass, "lower_floor_modelled", _two_floors(config) and not config.lower_floor_temp_entity, entry_id=entry.entry_id)
     gap = cold_gap(config)
     set_issue(hass, ISSUE_COLD_UNWATCHED, gap is not None, entry_id=entry.entry_id,
               translation_key=ISSUE_COLD_UNWATCHED_WINDOWS if gap == ISSUE_COLD_UNWATCHED_WINDOWS else ISSUE_COLD_UNWATCHED,
-              placeholders={"name": entry.title, "hours": f"{needed_h(config):.1f}".removesuffix(".0")})
+              placeholders={"name": entry.title, "hours": hours})
+    dhw_gap = dhw_cold_gap(config)
+    # Do not raise a second Off-windows notice when cold_unwatched already says so.
+    show_dhw_gap = dhw_gap == ISSUE_DHW_COLD_UNWATCHED or (
+        dhw_gap == ISSUE_COLD_UNWATCHED_WINDOWS and gap != ISSUE_COLD_UNWATCHED_WINDOWS
+    )
+    set_issue(hass, ISSUE_DHW_COLD_UNWATCHED, show_dhw_gap, entry_id=entry.entry_id,
+              translation_key=ISSUE_COLD_UNWATCHED_WINDOWS if dhw_gap == ISSUE_COLD_UNWATCHED_WINDOWS else ISSUE_DHW_COLD_UNWATCHED,
+              placeholders={"name": entry.title, "hours": hours})
 
 
 EVENT_MESSAGE = f"{DOMAIN}_message"
@@ -469,9 +492,10 @@ class Outbox:
 def told_before(sent: Mapping[str, str], known: Iterable[str]) -> dict[str, Told]:
     """What a home that updates counts as told: the events the old version fired, and the notices it had up when it stopped.
 
-    ``cold_unwatched`` with them: a new notice about a house that did not change.
+    ``cold_unwatched`` and ``dhw_cold_unwatched`` with them: new notices about a house that did not change.
     """
-    return {oid: Told(key) for oid, key in (dict.fromkeys((*known, ISSUE_COLD_UNWATCHED), "up") | dict(sent)).items()}
+    return {oid: Told(key) for oid, key in (
+        dict.fromkeys((*known, ISSUE_COLD_UNWATCHED, ISSUE_DHW_COLD_UNWATCHED), "up") | dict(sent)).items()}
 
 
 #: The running notifier of each entry, by its id until its unload, for the action that asks it (:func:`waiting`).
@@ -511,7 +535,9 @@ class Notifier:
         self._baseline = True
         self._outbox, self._born = Outbox(), time.monotonic()
         self._cold = cold_watch.Cold()
+        self._cold_dhw = cold_watch.Cold()
         self._read_s = self._born  #: when a room was last read, on the run's clock
+        self._read_dhw_s = self._born  #: when the tank was last read, on the run's clock
         #: up to when each reader of :meth:`messages_held` has been answered
         self._read: dict[str, datetime] = {}
         #: what each detector that has answered in this run sees now
@@ -533,9 +559,7 @@ class Notifier:
                 else told_before(sent if isinstance(sent, dict) else {}, issues.known_ids(self._hass, self._entry_id)))
             read = raw.get("read")
             self._read = {who: at for who, one in (read if isinstance(read, dict) else {}).items() if (at := stored_instant(one))}
-            self._cold = cold_watch.revive(raw.get("cold"), dt_util.utcnow())
-            if self._cold.standing:  # before a reading: a silent sensor does not end it
-                self._show_cold()
+            self._revive_cold(raw)
         if isinstance(sent, dict):
             self._sent = {
                 k: v for k, v in sent.items()
@@ -543,12 +567,25 @@ class Notifier:
             }
             self._baseline = False
 
+    def _revive_cold(self, raw: Mapping[str, Any]) -> None:
+        now = dt_util.utcnow()
+        self._cold = cold_watch.revive(raw.get("cold"), now)
+        self._cold_dhw = cold_watch.revive(raw.get("cold_dhw"), now)
+        for cold, field in ((self._cold, "room"), (self._cold_dhw, "tank")):
+            if cold.standing:  # before a reading: a silent sensor does not end it
+                self._show_cold(cold, field)
+
+    def _saved_document(self) -> dict[str, Any]:
+        doc: dict[str, Any] = {
+            "sent": dict(self._sent), "told": {oid: told.as_record() for oid, told in self._outbox.told.items()},
+            "read": {who: at.isoformat() for who, at in self._read.items()}, "cold": cold_watch.dump(self._cold),
+        }
+        if self._cold_dhw.floors or self._cold_dhw.readings or self._cold_dhw.standing:
+            doc["cold_dhw"] = cold_watch.dump(self._cold_dhw)
+        return doc
+
     async def _async_save(self) -> None:
-        await save_held(
-            self._store, "notifier state", lambda: self._store.async_save(lambda: {
-                "sent": dict(self._sent), "told": {oid: told.as_record() for oid, told in self._outbox.told.items()},
-                "read": {who: at.isoformat() for who, at in self._read.items()}, "cold": cold_watch.dump(self._cold)}),
-        )
+        await save_held(self._store, "notifier state", lambda: self._store.async_save(self._saved_document))
 
     def take_payload(self, data: Payload | None, floors_at: FloorsAt | None = None) -> None:
         """The coordinator tells its listeners: with a payload of its own after a cycle that succeeded, with the last one else."""
@@ -587,34 +624,64 @@ class Notifier:
         if changed:
             self._spawn(self._async_save())
 
-    def watch_cold(self, config: EntryConfig, beside: tuple[float | None, float] | None) -> None:
-        """One cycle of the cold alarm: a reading of this cycle ``beside`` the floor in force; None where no mode holds one."""
+    def watch_cold(
+        self,
+        config: EntryConfig,
+        beside: tuple[float | None, float] | None,
+        tank: tuple[float | None, float, bool] | None = None,
+    ) -> None:
+        """One cycle of the cold alarm for rooms and, where watched, the hot-water tank."""
+        now_utc, open_now = dt_util.utcnow(), not quiet_windows.off_now(config, dt_util.now())
         room_c, floor_c = beside or (None, None)
         self._watch_reading(config, beside is None or room_c is not None)
-        was, self._cold = self._cold, cold_watch.step(
-            self._cold, dt_util.utcnow(), room_c, floor_c,
-            not quiet_windows.off_now(config, dt_util.now()))
-        if cold_watch.worth_keeping(was, self._cold):
+        was, self._cold = self._cold, cold_watch.step(self._cold, now_utc, room_c, floor_c, open_now)
+        tank_c, tank_floor_c, tank_allowed = tank or (None, None, True)
+        self._watch_dhw_reading(config, tank is None or tank_c is not None)
+        was_dhw, self._cold_dhw = self._cold_dhw, cold_watch.step(
+            self._cold_dhw, now_utc, tank_c, tank_floor_c, open_now and tank_allowed)
+        if cold_watch.worth_keeping(was, self._cold) or cold_watch.worth_keeping(was_dhw, self._cold_dhw):
             self._spawn(self._async_save())
-        self._show_cold()
+        self._show_cold(self._cold, "room")
+        self._show_cold(self._cold_dhw, "tank")
         self.tell()
+
+    def _watch_sensor(self, read_s: float, read: bool) -> float | None:
+        now_s = time.monotonic()
+        if read:
+            return now_s
+        return read_s if now_s - read_s >= UNREAD_S else None
 
     def _watch_reading(self, config: EntryConfig, read: bool) -> None:
         """Say when a house whose thermometers can tell the cold has had none that ``read`` for ``UNREAD_S``."""
-        now_s = time.monotonic()
-        if read:
-            self._read_s = now_s
-        if read or now_s - self._read_s >= UNREAD_S:
-            issues.set_issue(self._hass, ISSUE_COLD_UNREAD, not read and cold_gap(config) is None, entry_id=self._entry_id,
-                             placeholders={"name": self._title})
-        else:
+        if (kept := self._watch_sensor(self._read_s, read)) is None:
             issues.keep(self._hass, ISSUE_COLD_UNREAD, self._entry_id)
+        else:
+            self._read_s = kept
+            issues.set_issue(self._hass, ISSUE_COLD_UNREAD, not read and cold_gap(config) is None,
+                             entry_id=self._entry_id, placeholders={"name": self._title})
 
-    def _show_cold(self) -> None:
-        """Raise or clear the alarm's notice, with the last reading."""
-        room = self._cold.readings[-1][1] if self._cold.readings else 0.0
-        issues.set_issue(self._hass, ISSUE_HOUSE_COLD, self._cold.standing and bool(self._cold.readings), entry_id=self._entry_id,
-                         placeholders={"name": self._title, "room": f"{room:.1f}"})
+    def _watch_dhw_reading(self, config: EntryConfig, read: bool) -> None:
+        """Say when a watched hot-water tank sensor has had no usable reading for ``UNREAD_S``."""
+        if (kept := self._watch_sensor(self._read_dhw_s, read)) is None:
+            issues.keep(self._hass, ISSUE_DHW_COLD_UNREAD, self._entry_id)
+        else:
+            self._read_dhw_s = kept
+            issues.set_issue(self._hass, ISSUE_DHW_COLD_UNREAD, not read and dhw_cold_gap(config) is None,
+                             entry_id=self._entry_id, placeholders={"name": self._title})
+
+    def _show_cold(self, cold: cold_watch.Cold, field: str) -> None:
+        """Raise or clear a cold alarm notice, with the last reading (and limit/clear for the tank)."""
+        temp = cold.readings[-1][1] if cold.readings else 0.0
+        show = cold.standing and bool(cold.readings)
+        placeholders = {"name": self._title, field: f"{temp:.1f}"}
+        if field == "room":
+            issues.set_issue(self._hass, ISSUE_HOUSE_COLD, show, entry_id=self._entry_id, placeholders=placeholders)
+        else:
+            if cold.floors:
+                floor = min(c for _, c in cold.floors)
+                placeholders["limit"] = f"{floor - cold_watch.BELOW_K:.1f}".removesuffix(".0")
+                placeholders["clear"] = f"{floor - cold_watch.CLEAR_K:.1f}".removesuffix(".0")
+            issues.set_issue(self._hass, ISSUE_DHW_COLD, show, entry_id=self._entry_id, placeholders=placeholders)
 
     def tell(self, measured: bool = False) -> None:
         """Fire what the table says is due now; until an automation can hear it, nothing is fired and nothing marked told.
@@ -624,7 +691,8 @@ class Notifier:
         if not self.heard:
             return
         now, age_s = dt_util.utcnow(), time.monotonic() - self._born
-        urging = (ISSUE_HOUSE_COLD,) if cold_watch.measured(self._cold, now) else ()
+        urging = tuple(iid for iid, cold in ((ISSUE_HOUSE_COLD, self._cold), (ISSUE_DHW_COLD, self._cold_dhw))
+                       if cold_watch.measured(cold, now))
         new, changed = self._outbox.sync(self._standing(), now, age_s, self._seen, urging, measured)
         for message in new:
             self._hass.bus.async_fire(EVENT_MESSAGE, dict(self._message(message)))
@@ -738,5 +806,6 @@ async def async_setup_notifier(
     entry.async_on_unload(coordinator.async_add_listener(lambda: notifier.take_payload(coordinator.data, coordinator.comfort_floors_c)))
     # Read before the prices, whose lack fails a cycle: the alarm matters most where no plan can be made.
     entry.async_on_unload(rooms.on_read(coordinator, lambda: notifier.watch_cold(
-        coordinator.effective_config, coordinator.measured_beside_floor(dt_util.now()))))
+        coordinator.effective_config, coordinator.measured_beside_floor(dt_util.now()),
+        coordinator.measured_dhw_beside_floor())))
     await notifier.async_begin(entry)

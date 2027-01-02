@@ -13337,13 +13337,14 @@ _SF_LIVES = {
     **dict.fromkeys((
         "accuracy_drift", "comfort_band_contradiction", "cop_degradation", "dhw_disinfection_switch_lost", "dhw_legionella_overdue",
         "dhw_legionella_unreachable", "dhw_legionella_unverified", "freq_watchdog", "grid_fee_magnitude", "grid_fee_sign",
-        "house_cold", "cold_unwatched", "setup_check", "solve_failures", "valve_target_above_comfort"), "stored"),
+        "house_cold", "cold_unwatched", "dhw_cold", "dhw_cold_unwatched", "setup_check", "solve_failures", "valve_target_above_comfort"), "stored"),
     "scenario_external_offer": "domain", "store_version": "domain",
     "dhw_disinfection_reverted": '"dhw_disinfection_reverted"', "dhw_disinfection_write_failed": '"dhw_disinfection_write_failed"',
     "floor_return_silent": "cycle",
     "no_plan_after_start": "ISSUE_UNPLANNED", "pump_mode_cooling": "ISSUE_COOLING", "pump_mode_cooling_kept": "ISSUE_RETURN",
     "pump_mode_unreadable": '"pump_mode_unreadable"', "pump_write_ignored": "ISSUE_IGNORED",
     "cold_unread": "ISSUE_COLD_UNREAD",
+    "dhw_cold_unread": "ISSUE_DHW_COLD_UNREAD",
 }
 _sf_pkg = "".join(f.read_text("utf-8") for f in _sf_Path(_sf_svc.__file__).parent.glob("*.py"))
 _sf_stem = {key: max((s for s in _SF_LIVES if key == s or key.startswith(f"{s}_")), key=len, default=None) for key in _SF_EN["issues"]}
@@ -13351,7 +13352,7 @@ _sf_keeps = {how for how in _SF_LIVES.values() if how not in ("cycle", "stored",
 R.check(
     "reload census: every notice says how it outlives a reload, none is listed in vain, and each whose evidence takes "
     "longer than a cycle has a writer that keeps it",
-    None not in _sf_stem.values() and set(_sf_stem.values()) == set(_SF_LIVES) and len(_sf_keeps) == 8
+    None not in _sf_stem.values() and set(_sf_stem.values()) == set(_SF_LIVES) and len(_sf_keeps) == 9
     and all(_sf_re.search(rf"\bkeep\([\w.]+, {how}, ", _sf_pkg) for how in _sf_keeps),
     f"{[k for k, v in _sf_stem.items() if v is None]} {set(_SF_LIVES) - set(_sf_stem.values())} "
     f"{[h for h in _sf_keeps if not _sf_re.search(rf'{chr(92)}bkeep{chr(92)}([{chr(92)}w.]+, {h}, ', _sf_pkg)]}",
@@ -13446,6 +13447,10 @@ def _sf_kept_by():
         watch = _sf_notifier.Notifier(hass, "k", lambda coro: coro.close())
         return lambda good: watch._watch_reading(None, bool(good))
 
+    def dhw_unread(hass):
+        watch = _sf_notifier.Notifier(hass, "k", lambda coro: coro.close())
+        return lambda good: watch._watch_dhw_reading(None, bool(good))
+
     def unplanned(hass):
         gate = _SfNS(entry_id="k", unplanned=None)
 
@@ -13497,6 +13502,7 @@ def _sf_kept_by():
 
     return {"dhw_disinfection_write_failed": failed, "dhw_disinfection_write_failed, the cycle off": lambda hass: failed(hass, False),
             "dhw_disinfection_reverted, the cycle off": lambda hass: refused(hass, False), "pump_mode_unreadable": mode, "cold_unread": unread,
+            "dhw_cold_unread": dhw_unread,
             "no_plan_after_start": unplanned, "dhw_disinfection_reverted": refused, "pump_mode_cooling": cooling,
             "pump_mode_cooling_kept": returned, "pump_write_ignored": ignored}
 
@@ -13519,7 +13525,7 @@ _sf_slows = {key: tuple(_sf_slow(key.split(",")[0], writer, up) for up in (True,
 R.check(
     "a notice whose evidence takes longer than a cycle stands over a reload until a reading says the cause is gone; "
     "null control: where none stood, none is raised",
-    len(_sf_slows) == 10 and set(_sf_slows.values()) == {((True, True, False), (False, False, False))}, f"{_sf_slows}",
+    len(_sf_slows) == 11 and set(_sf_slows.values()) == {((True, True, False), (False, False, False))}, f"{_sf_slows}",
 )
 R.check("and one no writer keeps goes with the first whole cycle",
         _sf_slow("price_feed_stale", lambda hass: lambda good: None, True) == (False, False, False))
@@ -16930,7 +16936,7 @@ R.check(
 R.check(
     "act now is heat or hot water failing now, and nothing else",
     sorted({k for k in _mp_ids if _mp_me.row_of(k).urgency == "act_now"}) == [
-        "dhw_disinfection_switch_lost", "house_cold", "pump_fault_hold", "pump_mode_cooling_cool", "pump_mode_cooling_cooldhw",
+        "dhw_cold", "dhw_disinfection_switch_lost", "house_cold", "pump_fault_hold", "pump_mode_cooling_cool", "pump_mode_cooling_cooldhw",
         "pump_mode_cooling_kept_cool", "pump_mode_cooling_kept_cooldhw"],
     f"{sorted({k for k in _mp_ids if _mp_me.row_of(k).urgency == 'act_now'})}",
 )
@@ -16941,7 +16947,10 @@ _mp_silenced = {(a, b) for a in _mp_bare for b in _mp_bare
                 if a != b and not any(b in message for message in _mp_me.due({a: "up", b: "up"}, {a: "up"}))}
 R.check(
     "over every ordered pair of ids, a standing notice silences another only where its words say the same",
-    _mp_silenced == {("house_cold", "plan_below_comfort_floor"), ("house_cold", "comfort"), ("plan_below_comfort_floor", "comfort")},
+    _mp_silenced == {
+        ("house_cold", "plan_below_comfort_floor"), ("house_cold", "comfort"),
+        ("plan_below_comfort_floor", "comfort"), ("dhw_cold", "plan_below_hot_water_floor"),
+    },
     f"{len(_mp_bare)} ids: {sorted(_mp_silenced)}",
 )
 _mp_four = {"input_stale:a": "stale", "price_x": "up", "house_cold": "up", "input_stale:b": "stale", "pump_fault_hold": "up"}
@@ -17120,6 +17129,7 @@ class _MpCoord:
         self.entry, self.off = entry, False
         self.effective_config, self.listeners, self.data = _MpConfig.from_mapping(config), [], {}
         self.room, self.floor = 21.0, 20.0
+        self.tank, self.tank_floor, self.tank_allowed = None, None, True
 
     def async_add_listener(self, cb, context=None):
         self.listeners.append(cb)
@@ -17127,6 +17137,9 @@ class _MpCoord:
 
     def measured_beside_floor(self, now):
         return None if self.off else (self.room, self.floor)
+
+    def measured_dhw_beside_floor(self):
+        return None if self.off or self.tank_floor is None else (self.tank, self.tank_floor, self.tank_allowed)
 
     def comfort_floors_c(self, when):
         return (self.data.get("min_temperature", self.floor),)
@@ -17162,10 +17175,11 @@ class _MpHome:
         self.ticks += hours * 3600.0
         _mp_clock.freeze(self.now)
 
-    async def cycle(self, hours=0.5, room="same", **data):
+    async def cycle(self, hours=0.5, room="same", tank="same", **data):
         """One coordinator update ``hours`` on."""
         self.pass_by(hours)
         self.coord.room = self.coord.room if room == "same" else room
+        self.coord.tank = self.coord.tank if tank == "same" else tank
         if data.get("mode") != "failed":  # the last payload stays
             self.coord.data = {"plan_stale": False, "input_problems": [], "mode": "auto", **data}
         self.coord.off, before = data.get("mode") == "off", len(self.hass.bus.fired)
@@ -17902,6 +17916,248 @@ _mp_future = _mp_cw.Cold(readings=((_MP_T0 + _MP_H, 14.0),), since=_MP_T0 - 5 * 
 R.check("a reading stamped ahead of the clock is no reading: it does not count as measured, nor as a lower one the room has risen from",
         not _mp_cw.measured(_mp_future, _MP_T0) and _mp_cw.step(_mp_future, _MP_T0, 15.0, 20.0).readings == ((_MP_T0, 15.0),),
         f"{_mp_cw.step(_mp_future, _MP_T0, 15.0, 20.0)}")
+
+
+# The hot-water tank under the same cold alarm (R13-TANK-COLD-ALARM).
+
+
+async def _mp_tank_real_houses():
+    """Seven kinds of house plus a combi store, driven through the real coordinator and notifier."""
+    degrees = {"unit_of_measurement": "\u00b0C"}
+    out = {}
+
+    def make(entry_id, tank_state="35.0", dhw_mode="auto", gone=None, **config):
+        hass, entry, coord = _mp_real(entry_id, mode=dhw_mode, gone=gone, **config)
+        if tank_state is not None:
+            hass.states.set("sensor.dhw", FakeState(tank_state, attributes=degrees))
+        if config.get("buffer_tank_temp_entity"):
+            hass.states.set(config["buffer_tank_temp_entity"], FakeState(tank_state or "35.0", attributes=degrees))
+        if gone is not None:
+            coord._away_state = gone
+        return hass, entry, coord
+
+    async def read_once(coord, entity="sensor.dhw", state="35.0"):
+        if state is not None:
+            coord.hass.states.set(entity, FakeState(state, attributes=degrees))
+        await coord._update_current_state()
+        return coord.measured_dhw_beside_floor()
+
+    # 1. House without a tank (no DHW configured): unchanged to the last bit.
+    hass, entry, coord = make("mpt_none")
+    await _mp_no.async_setup_notifier(hass, entry, coord)
+    n_none = _mp_no._NOTIFIERS[entry.entry_id]
+    n_none.watch_cold(coord.effective_config, (21.0, 19.0), coord.measured_dhw_beside_floor())
+    await n_none._async_save()
+    stored_none = _fl_json.loads(_mp_storage._DISK[f"heatpump_optimizer_{entry.entry_id}_notifier"])
+    out["no_tank"] = (
+        coord.measured_dhw_beside_floor(),
+        _mp_no.dhw_cold_gap(coord.effective_config),
+        sorted(_mp_is.up_now(hass, entry.entry_id)),
+        "cold_dhw" in stored_none,
+    )
+
+    # 2. Normal tank house (defaults: setpoint 55, min 45 -> floor 42 -> alarm < 40, clear >= 41.5).
+    hass, entry, coord = make("mpt_norm", dhw_temp_entity="sensor.dhw")
+    out["norm_40"] = await read_once(coord, state="40.0")
+    out["norm_35"] = await read_once(coord, state="35.0")
+
+    # 3. Hot water enabled, no tank sensor: dhw_cold_unwatched, no cold_dhw saved, no unread.
+    hass, entry, coord = make("mpt_nosens", tank_state=None, dhw_enabled=True, dhw_tank_volume=200.0)
+    await _mp_no.async_setup_notifier(hass, entry, coord)
+    n_nosens = _mp_no._NOTIFIERS[entry.entry_id]
+    n_nosens.watch_cold(coord.effective_config, (21.0, 19.0), coord.measured_dhw_beside_floor())
+    await n_nosens._async_save()
+    stored_nosens = _fl_json.loads(_mp_storage._DISK[f"heatpump_optimizer_{entry.entry_id}_notifier"])
+    out["no_sensor"] = (
+        coord.measured_dhw_beside_floor(),
+        _mp_no.dhw_cold_gap(coord.effective_config),
+        sorted(_mp_is.up_now(hass, entry.entry_id)),
+        "cold_dhw" in stored_nosens,
+    )
+
+    # 4. Tank set-point / minimum under 40 C.
+    _h, _e, coord_low = make("mpt_low", dhw_temp_entity="sensor.dhw", dhw_setpoint=38.0, dhw_min_temperature=33.0)
+    _h, _e, coord_low40 = make("mpt_low40", dhw_temp_entity="sensor.dhw", dhw_setpoint=40.0, dhw_min_temperature=35.0)
+    out["low_setpoint"] = (await read_once(coord_low, state="36.0"), await read_once(coord_low40, state="36.0"))
+
+    # 5. Away house (even in a cold 12 C basement: heat_allowed False, away floor remembered).
+    _h, _e, coord_away = make("mpt_away", dhw_temp_entity="sensor.dhw", gone=_mp_gone(30))
+    out["away"] = await read_once(coord_away, state="12.0")
+
+    # 6. Hot water switched off, mode off, and pump mode switched to space-only (dhw_blocked).
+    _h, _e, coord_dhwoff = make("mpt_dhwoff", dhw_temp_entity="sensor.dhw", dhw_enabled=False)
+    _h, _e, coord_off = make("mpt_off", dhw_temp_entity="sensor.dhw", dhw_mode="off")
+    hass_blk, _e, coord_blk = make("mpt_blk", dhw_temp_entity="sensor.dhw", heat_pump_mode_entity="select.mode")
+    hass_blk.states.set("select.mode", FakeState("Heating", attributes={"options": ["Heating", "DHW (Hot Water)", "HEATDHW"]}))
+    out["switched_off"] = (
+        await read_once(coord_dhwoff, state="15.0"),
+        await read_once(coord_off, state="15.0"),
+        await read_once(coord_blk, state="15.0"),
+    )
+
+    # 7. Dead / stale tank sensor after a cold reading: no held value leaks.
+    _h, _e, coord_dead = make("mpt_dead", dhw_temp_entity="sensor.dhw")
+    first_dead = await read_once(coord_dead, state="35.0")
+    after_dead = await read_once(coord_dead, state="unavailable")
+    out["dead_sensor"] = (first_dead, after_dead, coord_dead._dhw_temperature)
+
+    # 8. Combi store with only buffer_tank_temp_entity configured.
+    _h, _e, coord_combi = make(
+        "mpt_combi", tank_state="34.0", dhw_enabled=True, dhw_tank_volume=200.0,
+        buffer_tank_volume=300.0, mixing_valve_mode="manual", combi_store="layered",
+        buffer_tank_temp_entity="sensor.buf",
+    )
+    out["combi"] = (
+        _mp_no.dhw_cold_gap(coord_combi.effective_config),
+        await read_once(coord_combi, entity="sensor.buf", state="34.0"),
+    )
+    return out
+
+
+async def _mp_tank_lives():
+    """End-to-end tank cold alarm lifecycle through Notifier and the six shipped languages."""
+    out = {}
+    with _mp_world() as home:
+        h = await home("mpt_life", dhw_temp_entity="sensor.dhw").start()
+        h.coord.tank_floor = 42.0
+        out["cold"] = [await h.cycle(tank=35.0) for _ in range(12)]
+        ev = next(d for e, d in h.hass.bus.fired if e == _mp_no.EVENT_MESSAGE and d["id"] == "dhw_cold")
+        issue = next(k for _d, i, k in h.hass.issues if i == "dhw_cold_mpt_life")
+        out["event"], out["issue"] = ev, (issue["severity"], issue["translation_placeholders"])
+        out["day"] = sum([await h.cycle(tank=35.0) for _ in range(48 * 3)], [])
+        h.say("plan_below_hot_water_floor")
+        out["explained"] = await h.cycle(tank=35.0)
+        out["stay_41"] = await h.cycle(tank=41.0), h.up()
+        out["cleared"] = await h.cycle(tank=41.5), h.up()
+
+        # Sensor silent while standing, over restart, then reading returns.
+        h = await home("mpt_silent", dhw_temp_entity="sensor.dhw").start()
+        h.coord.tank_floor = 42.0
+        for _ in range(12):
+            await h.cycle(tank=35.0)
+        out["silent"] = sum([await h.cycle(tank=None) for _ in range(60)], []), h.up()
+        await h.start()
+        h.coord.tank_floor = 42.0
+        out["silent_restart"] = h.up(), sum([await h.cycle(tank=None) for _ in range(20)], []), h.up()
+        out["silent_back"] = await h.cycle(tank=35.0), await h.cycle(tank=35.0)
+        out["off"] = await h.cycle(tank=35.0, mode="off"), h.up()
+
+        # Dead from the start: never dhw_cold, only dhw_cold_unread after 1 h.
+        h = await home("mpt_unread", dhw_temp_entity="sensor.dhw").start()
+        h.coord.tank_floor = 42.0
+        out["unread"] = sum([await h.cycle(tank=None) for _ in range(30)], []), h.up()
+        out["unread_clear"] = await h.cycle(tank=45.0), h.up()
+
+        # Away at 12 C: never alarms; returning keeps 20 C floor in memory.
+        h = await home("mpt_away_life", dhw_temp_entity="sensor.dhw").start()
+        h.coord.tank_floor, h.coord.tank_allowed = 20.0, False
+        out["away_cold"] = sum([await h.cycle(tank=12.0) for _ in range(20)], [])
+        h.coord.tank_floor, h.coord.tank_allowed = 42.0, True
+        out["away_return"] = sum([await h.cycle(tank=35.0) for _ in range(12)], [])
+
+        # Rising tank does not alarm.
+        h = await home("mpt_rise", dhw_temp_entity="sensor.dhw").start()
+        h.coord.tank_floor = 42.0
+        out["rise"] = sum([await h.cycle(tank=35.0 + 0.05 * i) for i in range(14)], [])
+
+        # Off windows: 1 h delays; 2 h in 6 raises windows notice (no duplicate with room sensor).
+        h = await home("mpt_win", dhw_temp_entity="sensor.dhw", quiet_off_windows="13:00-14:00").start()
+        h.coord.tank_floor = 42.0
+        out["window"] = [await h.cycle(tank=35.0) for _ in range(14)]
+        out["gap_both"] = [
+            _mp_no.dhw_cold_gap(_MpConfig.from_mapping({"indoor_temp_entity": "sensor.i", "dhw_temp_entity": "sensor.dhw", "quiet_off_windows": _mp_off(6, 2)})),
+            _mp_no.cold_gap(_MpConfig.from_mapping({"indoor_temp_entity": "sensor.i", "dhw_temp_entity": "sensor.dhw", "quiet_off_windows": _mp_off(6, 2)})),
+        ]
+        h_dup = await home("mpt_win_dup", dhw_temp_entity="sensor.dhw", quiet_off_windows=_mp_off(6, 2)).start()
+        h_solo = await home("mpt_win_solo", indoor_temp_entity=None, dhw_temp_entity="sensor.dhw", quiet_off_windows=_mp_off(6, 2)).start()
+        out["win_notices"] = h_dup.up(), h_solo.up()
+
+        # Low setpoint notice carries actual limit and clear temperatures.
+        h = await home("mpt_low_life", dhw_temp_entity="sensor.dhw", dhw_setpoint=38.0, dhw_min_temperature=33.0).start()
+        h.coord.tank_floor = 33.0
+        out["low_ok"] = sum([await h.cycle(tank=31.0) for _ in range(12)], [])
+        out["low_alarm"] = sum([await h.cycle(tank=30.0) for _ in range(12)], [])
+        low_issue = next(k for _d, i, k in h.hass.issues if i == "dhw_cold_mpt_low_life")
+        out["low_holders"] = low_issue["translation_placeholders"]
+
+        # Upgrade from old store adopts dhw_cold_unwatched silently.
+        out["adopted"] = "dhw_cold_unwatched" in _mp_no.told_before({}, ())
+    return out
+
+
+_mp_clock.freeze(_MP_T0)
+_mp_tank_real = _mp_aio.run(_mp_tank_real_houses())
+_mp_clock.freeze(None)
+R.check("a house without a tank is unchanged to the last bit",
+        _mp_tank_real["no_tank"] == (None, None, [], False), f"{_mp_tank_real['no_tank']}")
+R.check("a normal tank watches below 40 C (floor 42 C) and ignores 40.0 C",
+        _mp_tank_real["norm_40"] == (40.0, 42.0, True) and _mp_tank_real["norm_35"] == (35.0, 42.0, True),
+        f"{_mp_tank_real['norm_40']} {_mp_tank_real['norm_35']}")
+R.check("a house with hot water and no tank sensor raises dhw_cold_unwatched and stores no cold_dhw",
+        _mp_tank_real["no_sensor"] == (None, "dhw_cold_unwatched", ["dhw_cold_unwatched"], False),
+        f"{_mp_tank_real['no_sensor']}")
+R.check("a house whose tank set-point or minimum is under 40 C uses its own floor",
+        _mp_tank_real["low_setpoint"] == ((36.0, 33.0, True), (36.0, 35.0, True)), f"{_mp_tank_real['low_setpoint']}")
+R.check("away lowers the tank floor and forbids the alarm even in a cold basement",
+        _mp_tank_real["away"] == (12.0, 20.0, False), f"{_mp_tank_real['away']}")
+R.check("hot water off, mode off, or pump mode blocking hot water hands the tank watch nothing",
+        _mp_tank_real["switched_off"] == (None, None, None), f"{_mp_tank_real['switched_off']}")
+R.check("a dead tank sensor gives no held value to the cold alarm",
+        _mp_tank_real["dead_sensor"] == ((35.0, 42.0, True), (None, 42.0, True), 35.0), f"{_mp_tank_real['dead_sensor']}")
+R.check("a combi store with only a buffer probe is watched through it",
+        _mp_tank_real["combi"] == (None, (34.0, 42.0, True)), f"{_mp_tank_real['combi']}")
+
+_mp_tank = _mp_aio.run(_mp_tank_lives())
+R.check(
+    "a cold tank is told once as act_now in hot_water after 4 h, repeats after 1 h then 12 h, explains plan_below_hot_water_floor, and clears at 41.5 C",
+    _mp_tank["cold"] == [[]] * 9 + [["dhw_cold"]] + [[], ["dhw_cold"]]
+    and _mp_tank["event"] == {
+        "entry_id": "mpt_life", "id": "dhw_cold", "urgency": "act_now", "group": "hot_water", "title": "Home",
+        "message": "The hot-water tank is too cold: 35.0 °C", "url": "/config/repairs", "button": "Open Repairs"}
+    and _mp_tank["issue"] == ("error", {"name": "Home", "tank": "35.0", "limit": "40", "clear": "41.5"})
+    and _mp_tank["day"] == ["dhw_cold"] * 6
+    and _mp_tank["explained"] == []
+    and _mp_tank["stay_41"] == ([], ["dhw_cold", "plan_below_hot_water_floor"])
+    and _mp_tank["cleared"] == (["plan_below_hot_water_floor"], ["plan_below_hot_water_floor"]),
+    f"{_mp_tank['cold']} {_mp_tank['event']} {_mp_tank['issue']} {_mp_tank['day']} {_mp_tank['stay_41']} {_mp_tank['cleared']}",
+)
+R.check(
+    "a silent tank sensor neither ends nor repeats dhw_cold over a restart; unread raises after 1 h and clears on reading; mode off ends dhw_cold",
+    sorted(_mp_tank["silent"][0]) in (["dhw_cold_unread"], ["dhw_cold", "dhw_cold_unread"])
+    and _mp_tank["silent"][1] == ["dhw_cold", "dhw_cold_unread"]
+    and _mp_tank["silent_restart"] == (["dhw_cold"], [], ["dhw_cold", "dhw_cold_unread"])
+    and _mp_tank["silent_back"] == (["dhw_cold"], [])
+    and _mp_tank["off"] == ([], [])
+    and _mp_tank["unread"] == (["dhw_cold_unread"], ["dhw_cold_unread"])
+    and _mp_tank["unread_clear"] == ([], []),
+    f"{_mp_tank['silent']} {_mp_tank['silent_restart']} {_mp_tank['silent_back']} {_mp_tank['off']} {_mp_tank['unread']}",
+)
+R.check(
+    "away, rising, Off windows, low set-point, and upgrade adoption behave as the room cold alarm",
+    _mp_tank["away_cold"] == [] and _mp_tank["away_return"] == [] and _mp_tank["rise"] == []
+    and _mp_tank["window"].index(["dhw_cold"]) == 12
+    and _mp_tank["gap_both"] == ["cold_unwatched_windows", "cold_unwatched_windows"]
+    and _mp_tank["win_notices"] == (["cold_unwatched"], ["cold_unwatched", "dhw_cold_unwatched"])
+    and _mp_tank["low_ok"] == [] and _mp_tank["low_alarm"] == ["dhw_cold", "dhw_cold"]
+    and _mp_tank["low_holders"] == {"name": "Home", "tank": "30.0", "limit": "31", "clear": "32.5"}
+    and _mp_tank["adopted"],
+    f"{_mp_tank['away_cold']} {_mp_tank['away_return']} {_mp_tank['rise']} {_mp_tank['win_notices']} {_mp_tank['low_holders']}",
+)
+_mp_tank_keys = ("dhw_cold", "dhw_cold_unwatched", "dhw_cold_unread")
+_mp_tank_ph = lambda s: set(_sf_re.findall(r"\{(\w+)\}", s))  # noqa: E731
+R.check(
+    "tank cold alarm texts exist in all six languages, match placeholders, differ across languages, and fit title length",
+    all(
+        k in doc["issues"] and doc["issues"][k]["title"].strip() and doc["issues"][k]["description"].strip()
+        and _mp_tank_ph(doc["issues"][k]["title"]) == _mp_tank_ph(_MP_DOCS["en"]["issues"][k]["title"])
+        and _mp_tank_ph(doc["issues"][k]["description"]) == _mp_tank_ph(_MP_DOCS["en"]["issues"][k]["description"])
+        and len(doc["issues"][k]["title"]) <= 110
+        for doc in _MP_DOCS.values() for k in _mp_tank_keys
+    )
+    and all(len({_MP_DOCS[lang]["issues"][k]["title"] for lang in _MP_DOCS}) == len(_MP_DOCS) for k in _mp_tank_keys)
+    and all(len({_MP_DOCS[lang]["issues"][k]["description"] for lang in _MP_DOCS}) == len(_MP_DOCS) for k in _mp_tank_keys),
+    f"{[lang for lang in _MP_DOCS if any(k not in _MP_DOCS[lang]['issues'] for k in _mp_tank_keys)]}",
+)
 
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))

@@ -28,9 +28,10 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime
 from typing import Any
 
+from .cold_watch import BELOW_K
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY, CONF_BUFFER_TANK_VOLUME, CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY,
-    CONF_WOOD_TANK_TOP_ENTITY, SPACE_PUMP_FLOOR_MARGIN_C, finite_float,
+    CONF_WOOD_TANK_TOP_ENTITY, DEFAULT_AWAY_DHW_MIN_TEMP, DHW_MIXED_USE_TEMP, SPACE_PUMP_FLOOR_MARGIN_C, finite_float,
 )
 from .dhw_schedule import Window, hour_in_windows, hours_until_next_window, windows_in_force
 from .drift import utc_elapsed_seconds
@@ -137,6 +138,22 @@ def measured_beside_floor(
         return None, first
     beside = [own.get(room.entity_id, first) for room in told if usable_c(room) is not None]
     return mean, sum(beside) / len(beside)
+
+
+def measured_dhw_beside_floor(
+    params: ThermalParameters,
+    tank_c: float | None,
+    away_state: Any = None,
+    *,
+    dhw_blocked: bool = False,
+) -> tuple[float | None, float, bool] | None:
+    """The hot-water tank reading beside its floor and whether heat is allowed; None when hot water is off or blocked."""
+    if not params.dhw_enabled or dhw_blocked:
+        return None
+    base = min(DHW_MIXED_USE_TEMP + BELOW_K, params.dhw_min_temp, params.dhw_tank_setpoint)
+    if away_state is not None and away_state.active and not (away_state.recovery_active or away_state.dhw_recovery_active):
+        return tank_c, min(base, away_state.dhw_min_temperature or DEFAULT_AWAY_DHW_MIN_TEMP), False
+    return tank_c, base, True
 
 
 def space_pump_should_run(

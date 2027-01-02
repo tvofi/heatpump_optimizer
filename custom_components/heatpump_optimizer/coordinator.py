@@ -5922,22 +5922,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     # ==================================================================
 
     def _capacity_tariff(self) -> CapacityTariff:
-        ctx = getattr(self, "_ctx", self)
+        ctx = _ctx_of(self)
         cfg = ctx._config
         return CapacityTariff(
             enabled=cfg.peak_tariff_enabled,
-            price_per_kw=ctx._config.peak_tariff_price_per_kw,
-            peaks_averaged=int(
-                ctx._config.peak_tariff_peaks_averaged
-            ),
-            window_minutes=int(
-                ctx._config.peak_tariff_window_minutes
-            ),
-            months=self._tariff_months(),
-            peak_hours=self._tariff_hours(),
-            weekdays_only=ctx._config.peak_tariff_weekdays_only,
-            distinct_days=cfg.peak_tariff_distinct_days,
-            offpeak_factor=ctx._config.peak_tariff_offpeak_factor,
+            price_per_kw=cfg.peak_tariff_price_per_kw,
+            peaks_averaged=int(cfg.peak_tariff_peaks_averaged),
+            window_minutes=int(cfg.peak_tariff_window_minutes),
+            months=self._tariff_months(), peak_hours=self._tariff_hours(),
+            weekdays_only=cfg.peak_tariff_weekdays_only,
+            distinct_days=cfg.peak_tariff_distinct_days, offpeak_factor=cfg.peak_tariff_offpeak_factor,
         )
     def _tariff_months(self) -> frozenset[int]:
         """The #13 month mask, empty (= every month) when unset or broken."""
@@ -6136,6 +6130,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return None if self._mode == MODE_OFF else pump_schedule.measured_beside_floor(
             ctx._thermal_params, ctx._current_state.room_temperature if self._reading_ok(CONF_INDOOR_TEMP_ENTITY) else None,
             self.comfort_floors_c(now), rooms.readings_of(self))
+    def measured_dhw_beside_floor(self) -> tuple[float | None, float, bool] | None:
+        """The hot-water tank beside its floor and whether heat is allowed; None when unwatched."""
+        ctx = _ctx_of(self)
+        return tank_memory.dhw_beside_floor(
+            ctx._thermal_params, ctx._config, self._input_health, self._mode, self._away_state,
+            self._pump_signals.dhw_blocked)
 
     async def _async_peak_guard_transition(self) -> None:
         """Actuate one suppression transition — and only transitions.
