@@ -297,13 +297,10 @@ def _held_refusal(params: Any, config: Any, minutes: float) -> str:
 
 def _day_refusal(params: Any, config: Any, inputs: Any) -> str:
     """The reasons read from how much heat the first day needs, at the house's own target."""
-    dt, two = config.dt_hours, params.two_zone_enabled
+    dt = config.dt_hours
     outdoor = np.asarray(inputs.forecast.outdoor_temps, dtype=float)[:round(24.0 / dt)]
     hours = outdoor.size * dt
-    loss, mass = (
-        (params.upper_floor_heat_loss + params.lower_floor_heat_loss,
-         params.upper_floor_thermal_mass + params.lower_floor_thermal_mass) if two
-        else (params.heat_loss_coefficient, params.room_thermal_mass))
+    loss, mass = emitters.configured_loss(params), sum(zone.thermal_mass_kwh_per_k for zone in params.zones)
     lost_kw = loss * (config.target_temp - outdoor) - _IDLE_GAIN_KW
     need = float(np.sum(np.maximum(lost_kw, 0.0))) * dt
     sun = inputs.forecast.solar_radiation

@@ -181,7 +181,7 @@ def _step_energy_residual(
             # Infer actual emitter delivery per circuit from tank draw (exact mean requires emitter heat)
             flow_set = valve_store.nzone_flow_set(p, u_eff[None], [outdoor_temp], None)[0]
             circ = valve_store.zone_circuits(p)
-            node = zones.node(*zg_mod.zone_temperatures(p, state))[:, None]
+            node = np.where(zones.is_slab, *zg_mod.zone_temperatures(p, state)[::-1])[:, None]
             tanks = (np.array([state.buffer_tank_temperature]),
                      np.array([state.wood_tank_temperature]) if two_tank and state.wood_tank_temperature is not None else None)
             charge = q_pump + (0.0 if two_tank else q_ext) + q_buf_exo

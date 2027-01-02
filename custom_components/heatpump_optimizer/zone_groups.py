@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Collection, Mapping, Sequence
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, fields, replace
 from functools import lru_cache, reduce
 from itertools import combinations
 from operator import add
@@ -22,8 +22,8 @@ from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
 
-from .const import TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, finite_float, topology_layout_valid
-from .emitters import Slab, floor_slabs, heat_shares
+from .const import NIGHT_MIN_OFFSET_MAX, TOPOLOGY_VALVE_UPPER_DIRECT_SLAB, finite_float, topology_layout_valid
+from .emitters import Floors, Slab, floor_slabs, heat_shares, with_upper_slab
 
 if TYPE_CHECKING:
     from .thermal_model import ThermalModel, ThermalParameters, ThermalState
@@ -109,6 +109,10 @@ class ZoneGroupSpec:
     adjacency: tuple[tuple[str, float], ...] = ()
     actuation_slot: ZoneActuationSlot | None = None
     from_house: bool = False
+
+
+#: Every key a stored group, and its actuation slot, may hold.
+_KEYS = frozenset(one.name for spec in (ZoneGroupSpec, ZoneActuationSlot) for one in fields(spec))
 
 
 def _number(item: Mapping[str, Any], key: str) -> float:
@@ -207,7 +211,9 @@ def _check_group(group: ZoneGroupSpec) -> None:
     ):
         if not group.from_house and (value > 0.0) is not slab:
             raise ValueError(f"{key} is above 0 for a slab emitter and 0 for a direct one")
-    band = [c for c in (group.comfort_min_c, group.comfort_night_c, group.comfort_max_c) if c is not None]
+    # The night may go as far under the minimum as the house's form lets it; the solve holds it to the allowance in force.
+    night_low = None if group.comfort_min_c is None else group.comfort_min_c - NIGHT_MIN_OFFSET_MAX
+    band = [c for c in (night_low, group.comfort_night_c, group.comfort_max_c) if c is not None]
     day = [c for c in (group.comfort_min_c, group.comfort_day_c, group.comfort_max_c) if c is not None]
     if band != sorted(band) or day != sorted(day):
         raise ValueError("the comfort temperatures are outside comfort_min_c to comfort_max_c")
@@ -236,7 +242,7 @@ def _lost_keys(stored: Mapping[str, Any], back: Mapping[str, Any]) -> list[str]:
         kept = back.get(key)
         if isinstance(value, Mapping) and isinstance(kept, Mapping):
             lost += [f"{key}.{inner}" for inner in _lost_keys(value, kept)]
-        elif _stored(value) != kept:
+        elif _stored(value) != kept or key not in _KEYS:
             lost.append(str(key))
     return lost
 
@@ -440,10 +446,6 @@ class ZoneArrays:
     c_node: np.ndarray
     heated: np.ndarray
 
-    def node(self, air: np.ndarray, slab: np.ndarray) -> np.ndarray:
-        """The temperature each group's emitter heats, of ``[..., K]`` air and slab."""
-        return np.where(self.is_slab, slab, air)
-
 
 @lru_cache(maxsize=8)
 def zone_arrays(groups: tuple[ZoneGroupSpec, ...]) -> ZoneArrays:
@@ -584,9 +586,12 @@ def reanchor_zone_losses(
     expressed against the new losses, so its evidence is void, it lands at 1,
     and the rest are solved again at its zero confidence. Keeping the others
     solved beside the inexpressible one kept that one's share.
+
+    A zone whose loss is now 0 can hold no loss of its own, so the others take
+    what it held and the house keeps its measured total.
     """
     (first_then, zones_then), (first_now, zones_now) = then, now
-    a, phi = confidence[0], list(confidence[1])
+    a, phi = confidence[0], [b * (loss > 0) for b, loss in zip(confidence[1], zones_now)]
     held = [scale * loss * r for loss, r in zip(zones_then, ratios)]
     total = scale * (first_then + sum(loss * r for loss, r in zip(zones_then, ratios)))
     scale_reset = False
@@ -599,33 +604,44 @@ def reanchor_zone_losses(
         new = tuple((1.0 - b) + b * kw / (loss * level) if loss > 0 else r
                     for b, kw, loss, r in zip(phi, held, zones_now, ratios))
         outside = {k for k, r in enumerate(new)
-                   if zones_now[k] > 0 and phi[k] and not ratio_bounds[0] <= r <= ratio_bounds[1]}
+                   if phi[k] and not ratio_bounds[0] <= r <= ratio_bounds[1]}
         if not outside:
             return level, new, scale_reset, frozenset(voided)
         voided |= outside
         phi = [0.0 if k in outside else b for k, b in enumerate(phi)]
 
 
-def zone_temperatures(p: ThermalParameters, state: ThermalState) -> tuple[np.ndarray, np.ndarray]:
-    """Each zone's air and slab temperature in ``state``, ``[K]`` each.
+def zone_readings(state: ThermalState, groups: int, floors: Floors) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    """Each zone's air and slab temperature in ``state``: of ``groups`` zone groups, or with none of the one zone or two ``floors``.
 
     One zone and two floors stand in the house's own fields. A state that holds
     no group's, or holds them for another number of groups, puts every group at
     the house's one room and one slab temperature.
     """
-    k = len(p.zones)
-    if not p.zone_groups:
-        if k <= 1:
-            return np.array((state.room_temperature,), dtype=np.float64), np.array((float(state.slab_temperature),), dtype=np.float64)
-        fl = floor_slabs(p)
-        s0 = float(state.slab_temperature if fl[0] is None else (state.room_temperature + 1.0 if state.upper_slab_temperature is None else state.upper_slab_temperature))
-        return np.array((state.upper_floor_temperature, state.lower_floor_temperature), dtype=np.float64), np.array((s0, float(state.slab_temperature)), dtype=np.float64)
+    room, slab = float(state.room_temperature), float(state.slab_temperature)
+    if groups:
+        air, slabs = state.zone_temperatures, state.zone_slab_temperatures
+        return (air if air is not None and len(air) == groups else (room,) * groups,
+                slabs if slabs is not None and len(slabs) == groups else (slab,) * groups)
+    if len(floors) < 2:
+        return (room,), (slab,)
+    above = with_upper_slab(floors, state).upper_slab_temperature if floors[0] is not None else None
+    return (float(state.upper_floor_temperature), float(state.lower_floor_temperature)), (slab if above is None else float(above), slab)
 
-    def read(values: tuple[float, ...] | None, house: float) -> np.ndarray:
-        return np.full(k, house) if values is None or len(values) != k else np.array(values, dtype=np.float64)
 
-    return read(state.zone_temperatures, state.room_temperature), read(
-        state.zone_slab_temperatures, state.slab_temperature)
+def zone_temperatures(p: ThermalParameters, state: ThermalState) -> tuple[np.ndarray, np.ndarray]:
+    """:func:`zone_readings` of ``p``'s zones, ``[K]`` each."""
+    air, slab = zone_readings(state, len(p.zone_groups), floor_slabs(p))
+    return np.array(air, dtype=np.float64), np.array(slab, dtype=np.float64)
+
+
+def house_slabs(p: ThermalParameters, slab: np.ndarray, by_mass: Any) -> tuple[Any, Any]:
+    """The upper slab and the house's own of ``[..., K]`` slabs, None where it has none. Two floors keep theirs apart,
+    and an only slab above is the house's too; any other house has ``by_mass``, the groups' mean."""
+    if not p.two_floors:
+        return None, by_mass
+    upper, lower = (None if one is None else slab[..., k] for k, one in enumerate(floor_slabs(p)))
+    return upper, upper if lower is None else lower
 
 
 def _weighted_sum_last(values: np.ndarray, weights: np.ndarray) -> Any:
@@ -664,17 +680,12 @@ def with_zone_temperatures(
 ) -> ThermalState:
     """``state`` with its groups at ``air`` and ``slab``, and the house's own temperatures to match."""
     room, upper, lower, house_slab = house_temperatures(zone_arrays(p.zones) if zones is None else zones, air, slab)
-    if p.two_floors:
-        fl = floor_slabs(p)
-        upper_slab_c = float(slab[0]) if fl[0] is not None else None
-        slab_c = float(slab[1]) if fl[1] is not None else (float(slab[0]) if fl[0] is not None else state.slab_temperature)
-    else:
-        upper_slab_c, slab_c = None, (state.slab_temperature if house_slab is None else float(house_slab))
+    upper_slab_c, slab_c = (None if one is None else float(one) for one in house_slabs(p, slab, house_slab))
     return replace(
         state,
         zone_temperatures=tuple(air.tolist()) if p.nzone_active else None,
         zone_slab_temperatures=tuple(slab.tolist()) if p.nzone_active else None,
         room_temperature=float(room), upper_floor_temperature=float(upper), lower_floor_temperature=float(lower),
-        slab_temperature=slab_c, upper_slab_temperature=upper_slab_c,
+        slab_temperature=state.slab_temperature if slab_c is None else slab_c, upper_slab_temperature=upper_slab_c,
         **changes,
     )
