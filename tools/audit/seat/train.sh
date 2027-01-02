@@ -192,11 +192,11 @@ if [ "$selftest" = 1 ]; then
   #    15: it needs a train that runs.) The queue file exists and the state dir holds no venv, so
   #    no later refusal answers for an argument check, and none of these can start a train.
   st=$(mktemp -d); : > "$st/q"
-  assert_refuses() { # <text of its own refusal> <args...>
-    local why=$1 out rc; shift
-    out=$(HPO_STATE_DIR="$st" "$0" "$@" 2>&1); rc=$?
-    case "$rc:$out" in 2:*"$why"*) : ;; *) rm -rf "$st"; die "self-test: '$*' did not refuse with '$why': rc=$rc $out" ;; esac
-  }
+assert_refuses() { # <text of its own refusal> <args...>
+  local why=$1 out rc; shift
+  out=$(HPO_STATE_DIR="$st" "$0" "$@" 2>&1); rc=$?
+  case "$rc:$out" in 2:*"$why"*) : ;; *) rm -rf "$st"; die "self-test: '$*' did not refuse with '$why': rc=$rc $out" ;; esac
+}
   assert_refuses "one invocation shape" --queue "$st/q" --repo x
   assert_refuses "one invocation shape" --queue "$st/q" --state-dir "$st/s"
   assert_refuses "one invocation shape" --repo x --state-dir "$st/s"
