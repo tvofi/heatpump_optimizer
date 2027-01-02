@@ -634,9 +634,7 @@ own advisor sensors, not from the card.*
 
 **Worth doing** reads the advisors that are on by default:
 
-- **A missing sensor.** Shows the costliest unconfigured slot and its monthly cost, priced at the mean kWh cost (spot plus grid fee) over this month and last. That way the hour you look does not move it. **Assign sensor** opens the Setup page's assign picker for that
-  exact slot.
-- **The hot-water setpoint.** Proposes the cheapest setpoint covering your heaviest draw (or the closest in range, noted in the row), priced against your current setpoint. It uses the same recent kWh price as the missing-sensor row, or the current price list on a fresh install. The advisor sweeps
+- **The hot-water setpoint.** Proposes the cheapest setpoint covering your heaviest draw (or the closest in range, noted in the row), priced against your current setpoint. It uses the recent kWh price (spot plus grid fee) over this month and last, or the current price list on a fresh install. The advisor sweeps
   setpoints two degrees apart, so a setpoint between two of them (the default
   55 °C) is priced by interpolating between its neighbours. **Apply** writes
   the recommended setpoint, not that interpolated price, through
@@ -652,11 +650,6 @@ own advisor sensors, not from the card.*
 - **The valve target.** The mixing valve's recommended target, which carries no
   money figure and so follows the priced rows. **Apply** appears only when the
   valve holds a manual setpoint, and calls `assign_entity` with it.
-- **A feedback sensor.** Shown only with no heat pump power (`heat_pump_power_entity`), energy (`heat_pump_energy_entity`), compressor frequency (`compressor_freq_entity`, `compressor_freq_sensor`), or water flow sensor (`flow_meter_entity`). Without one, the planner cannot see actual draw. The row names the four classes and the config key each
-  would use; any one is enough. The row names the options step that holds
-  them (Configure → Sensors & heat pump → Power and solar sensors); **Open
-  settings** opens this integration's entry, whose **Configure** starts that
-  flow, and **Dismiss** hides the row in this browser.
 
 A row reads its own state: an advisor still learning says what it is waiting
 for, and one that is unavailable says "This advice is unavailable right now".
@@ -677,23 +670,19 @@ once the monthly peak sensor publishes its advice), and a wood furnace or
 compressor frequency sensor that is already configured is asked only to turn
 the sensor on. Home Assistant cannot link straight to an options step, so each row names the step that enables it (for example Configure → Savings, grid & solar → Savings vs comfort for the price of a degree). **Open settings** opens this integration's entry, where **Configure** starts the flow.
 
-Below the inbox, the page still ranks the temperature sensors you have *not*
-configured, the way it did before:
+Below the inbox, the page lists the optional sensors this home could use and has
+not added, from `setup_topology.sensor_gaps`:
 
-- **Each ranked row carries its spread and an *estimated* badge.** The spread
-  is in degrees the model's predictions can move — one unit, comparable
-  between sensors. The line under the heading names what drove the replay:
-  the mean electrical power your heat pump has measured where there is
-  history, half its configured maximum otherwise.
-- **Unpriced sensors appear below the ranked rows with reasons.** They cover the outdoor probe (weather entity), floor-return probe (feeds a state estimate, not a learned parameter), and hot-water probe (no estimate band). Listed rather than hidden, so a sensor you know is real
-  cannot look forgotten.
-- **Clicking a row acts.** The row opens the Setup page's assign picker for
-  that exact slot, pre-opened — the one editing lane the card already owns.
-  Adding the sensor is still your choice; the picker can be closed empty.
+- **Grouped by gain.** Rows appear under **Needed**, **Helps most**, **Helps**,
+  or **Helps a little**, each stating what is lost without it.
+- **Measured on model homes.** One note underneath says the order was measured
+  on model homes, not in this one; **Needed** rows are what a switched-on
+  feature relies on.
+- **Assign sensor** opens the Setup page's assign picker for that slot, shown
+  only to admins and only where the key is a setup slot.
 
-With no ranking to show, that part of the page says so, and that the ranking is
-left out when every optional temperature sensor is configured; no empty table
-is drawn.
+With no missing sensors to show, that part of the page says every helpful
+optional sensor is configured; no empty table is drawn.
 
 ## The health page
 
