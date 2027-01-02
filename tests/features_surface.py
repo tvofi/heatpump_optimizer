@@ -13324,7 +13324,7 @@ def _sf_kept_by():
 
         def step(good):
             switch = _SfNS(controlling=True, unhonoured=False, memo=good if runs else None, entity_id="switch.d")
-            raised[0] = _sf_notices.reverted(hass, "k", switch, raised[0], runs or not good)
+            raised[0] = _sf_notices.reverted(hass, "k", switch, raised[0], lambda: runs or not good)
         return step
 
     def failed(hass, runs=True):
@@ -13332,7 +13332,7 @@ def _sf_kept_by():
 
         def step(good):
             switch = _SfNS(controlling=True, failed=False if good and runs else None, failed_entity=None)
-            raised[0] = _sf_notices.write_failed(hass, "k", switch, raised[0], runs or not good)
+            raised[0] = _sf_notices.write_failed(hass, "k", switch, raised[0], lambda: runs or not good)
         return step
 
     def cooling(hass):
@@ -13536,6 +13536,16 @@ def _sf_due_now():
 
 R.check("a cycle that completes now is 0 h old, not unknown; only a house with a tank probe is told a cycle is overdue",
         _sf_due_now() == [(0.0, True), (0.0, False)], f"{_sf_due_now()}")
+
+
+def _sf_ahead(mode, legionella):
+    coord = _sf_coord(dhw_enabled=True, dhw_tank_volume=200.0, dhw_legionella_enabled=legionella)
+    coord._mode = mode
+    return coord._legionella._cycle_ahead()
+
+
+_sf_aheads = [_sf_ahead(*case) for case in (("auto", True), ("off", True), ("auto", False))]
+R.check("a disinfection cycle is ahead where one runs and the optimizer is not Off", _sf_aheads == [True, False, False], f"{_sf_aheads}")
 
 
 def _sf_config_notice():

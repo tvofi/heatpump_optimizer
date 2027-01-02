@@ -2391,7 +2391,7 @@ def _r12_write_failed(failed, raised):
     """(state returned, notices created) for a switch whose write ``failed``."""
     hass = FakeHass()
     switch = SimpleNamespace(failed=failed, failed_entity=_DH_SWITCH)
-    said = _dh_leg_mod.legionella_notices.write_failed(hass, "r12_write", switch, raised, True)
+    said = _dh_leg_mod.legionella_notices.write_failed(hass, "r12_write", switch, raised, lambda: True)
     return said, len(getattr(hass, "issues", []))
 
 

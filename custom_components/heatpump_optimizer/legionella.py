@@ -618,6 +618,10 @@ class LegionellaGuard:
         elif verdict.notice and verdict.peak is not None:
             self.raise_unreachable_issue(float(verdict.peak), target, verdict.notice, started)
 
+    def _cycle_ahead(self) -> bool:
+        """Whether a cycle is still to come: disinfection runs, and the optimizer, whose action is empty at Off, plans."""
+        return self._params().legionella_cycle_active and bool(self._action())
+
     async def _drive_switch(self, on: bool) -> bool:
         """Put the pump's disinfection switch in the boost's state.
 
@@ -667,12 +671,11 @@ class LegionellaGuard:
         changed = (switch.dump(), self.switch_latched) != self._switch_saved
         if changed:
             await self.async_save()
-        runs = self._params().legionella_cycle_active
         if not ended:
             self.reverted_notice = legionella_notices.reverted(
-                self.hass, self.entry_id, switch, self.reverted_notice, runs)
+                self.hass, self.entry_id, switch, self.reverted_notice, self._cycle_ahead)
         self.write_failed_notice = legionella_notices.write_failed(
-            self.hass, self.entry_id, switch, self.write_failed_notice, runs)
+            self.hass, self.entry_id, switch, self.write_failed_notice, self._cycle_ahead)
         return changed
 
     async def async_release_switch(self) -> None:
