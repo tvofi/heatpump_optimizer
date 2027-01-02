@@ -2811,18 +2811,12 @@ class SensorGapAdvisorSensor(HeatPumpOptimizerSensorBase):
 
     @property
     def native_value(self) -> int:
-        return len(self.coordinator._missing_inputs)
+        return len(input_rank.cached(self.coordinator)[0])
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        ctx = getattr(self.coordinator, "_ctx", None)
-        params = ctx._thermal_params if ctx is not None else None
-        rows = topology.word_missing(
-            self.coordinator.effective_config,
-            self.coordinator._missing_inputs,
-            self.coordinator.hass.config.language,
-            params=params,
-        )
+        cached, params = input_rank.cached(self.coordinator)
+        rows = topology.word_missing(self.coordinator.effective_config, cached, self.coordinator.hass.config.language, params=params)
         return {"gaps": rows, "top_slot": rows[0]["key"] if rows else None}
 
 

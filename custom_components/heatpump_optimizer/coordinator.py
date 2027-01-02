@@ -2754,8 +2754,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._init_runtime_state(skip_first_solve, reload_handover)
         tanks = tank_memory.TankMemory(hass, entry.entry_id)
         self._ctx = CoordinatorContext(config, thermal_params, self.hass, current_state, opt_config, tanks)
-        # Worked out once per configuration; every reload builds a new coordinator.
-        self._missing_inputs: tuple[input_rank.Input, ...] = tuple(input_rank.missing(config, thermal_params))
+        input_rank.cache(self, config, thermal_params)
         self._init_dhw_learning(hass, entry)
         self._init_learned(hass, entry)
         self._init_measurements()
@@ -5577,12 +5576,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """The configured topology, for every picture of the system.
 
         Item 32/33's single source: the config-flow overview and the card's
-        setup page both consume this, so the two can never disagree about
-        what the system looks like. Pure over configuration — not part of
-        the data dict, because it only changes when the config does.
+        setup page consume this so they cannot disagree. Pure over config.
         """
-        ctx = _ctx_of(self)
-        return topology.describe_setup(ctx._config, self.hass.config.language, missing=self._missing_inputs)
+        return topology.describe_setup(_ctx_of(self)._config, self.hass.config.language, missing=input_rank.cached(self)[0])
 
     def _mixing_valve_view(self) -> MixingValveView:
         """The valve mode in force, and what a dumb valve should be set to.

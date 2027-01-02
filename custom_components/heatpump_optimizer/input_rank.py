@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Collection, Mapping
 from typing import Any, Final, NamedTuple
+from weakref import WeakKeyDictionary
 
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY,
@@ -29,6 +30,7 @@ from .const import (
     CONF_UPPER_EMITTER,
     CONF_ZONE_EMITTERS,
     EMITTER_FLOOR,
+    TWO_ZONE_MODE_AUTO,
 )
 from .emitters import zone_entries
 from .entry_config import EntryConfig
@@ -90,12 +92,14 @@ def _buffer_store_helps(house: House) -> bool:
     return house.params.buffer_is_store or (
         house.deferred
         and CONF_BUFFER_TANK_VOLUME not in house.config
-        and not house.config.get(CONF_BUILDING_PRESET_ENABLED)
+        and not house.config.get(CONF_BUILDING_PRESET_ENABLED, False)
     )
 
 
 def _lower_floor_helps(house: House) -> bool:
-    return house.params.two_zone_enabled or (house.deferred and CONF_TWO_ZONE_MODE not in house.config)
+    return house.params.two_zone_enabled or (
+        house.deferred and house.config.get(CONF_TWO_ZONE_MODE, TWO_ZONE_MODE_AUTO) == TWO_ZONE_MODE_AUTO
+    )
 
 
 def _floor_return_helps(house: House) -> bool:
@@ -104,10 +108,8 @@ def _floor_return_helps(house: House) -> bool:
     return (
         house.deferred
         and not house.params.zone_groups
-        and not any(
-            key in house.config
-            for key in (CONF_BUILDING_PRESET_ENABLED, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER, CONF_ZONE_EMITTERS)
-        )
+        and not house.config.get(CONF_BUILDING_PRESET_ENABLED, False)
+        and not any(key in house.config for key in (CONF_UPPER_EMITTER, CONF_LOWER_EMITTER, CONF_ZONE_EMITTERS))
     )
 
 
@@ -236,3 +238,18 @@ def missing(
             seen.add(row.key)
             out.append(row)
     return out
+
+
+_CACHE: WeakKeyDictionary[Any, tuple[tuple[Input, ...], ThermalParameters]] = WeakKeyDictionary()
+
+
+def cache(owner: Any, config: Mapping[str, Any], params: ThermalParameters) -> tuple[Input, ...]:
+    """Compute and store ``missing(config, params)`` once per coordinator load."""
+    rows = tuple(missing(config, params))
+    _CACHE[owner] = (rows, params)
+    return rows
+
+
+def cached(owner: Any) -> tuple[tuple[Input, ...], ThermalParameters]:
+    """Return the cached ``(rows, params)`` for ``owner``."""
+    return _CACHE[owner]

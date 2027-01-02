@@ -1004,6 +1004,9 @@ _USER_SENSORS_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 
 
+_USER_SENSORS_KEYS: Final = tuple(key for _group, keys in _USER_SENSORS_GROUPS for key in keys)
+
+
 def _user_sensors_sections(hass: HomeAssistant) -> dict[Any, Any]:
     """The setup page's fourteen pickers, grouped as the options flow groups them.
 
@@ -2183,7 +2186,7 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
         shown = {**self._reconfigured, **self._data}
         if user_input is not None:
             flat = _flatten_section_input(dict(user_input))
-            emptied = {key: None for _group, keys in _USER_SENSORS_GROUPS for key in keys}
+            emptied = {key: None for key in _USER_SENSORS_KEYS}
             errors = _rule_errors({**emptied, **flat}, {**_UNDRAWN, **shown} if self._reconfigure_entry is None else shown, flat)
             shown = {**shown, **emptied, **flat}
         if user_input is not None and not errors:
@@ -2215,8 +2218,7 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
             schema = self.add_suggested_values_to_schema(vol.Schema(_user_sensors_fields(self.hass)), shown)
         else:
             schema = vol.Schema(_user_sensors_sections(self.hass))
-        page = [key for _group, keys in _USER_SENSORS_GROUPS for key in keys]
-        best = topology.missing_inputs(shown, self.hass.config.language, page)
+        best = topology.missing_inputs(shown, self.hass.config.language, _USER_SENSORS_KEYS)
         return self.async_show_form(
             step_id="user_sensors",
             errors=errors,

@@ -867,7 +867,7 @@ def _tr(text: str, language: str) -> str:
     return _TRANSLATIONS.get(code, {}).get(text, text)
 
 
-def _slot_extras(key: str, config: dict[str, Any]) -> dict[str, Any]:
+def _slot_extras(key: str, config: Mapping[str, Any]) -> dict[str, Any]:
     """Fields the card needs on one slot that the table row does not carry.
 
     The indoor °C a dumb mixing valve holds lives on the config, not on an
@@ -1177,12 +1177,7 @@ def _zone_emitters(
     return {"upper_zone": answer("house", CONF_LOWER_EMITTER), "lower_zone": None}
 
 
-def describe_setup(
-    config: Mapping[str, Any],
-    language: str = "en",
-    *,
-    missing: Sequence[input_rank.Input] | None = None,
-) -> dict[str, Any]:
+def describe_setup(config: Mapping[str, Any], language: str = "en", *, missing: Sequence[input_rank.Input] | None = None) -> dict[str, Any]:
     """The configured system as one structured description.
 
     ``language`` is the install's (D4-s2-81): the slot labels take it.
@@ -1310,12 +1305,7 @@ def describe_setup(
             "volume_l": EntryConfig.from_mapping(config).wood_tank_volume,
         },
         "slots": slots,
-        "sensor_gaps": word_missing(
-            config,
-            input_rank.missing(config, p) if missing is None else missing,
-            language,
-            params=p,
-        ),
+        "sensor_gaps": word_missing(config, missing, language, params=p),
         # Additive (R11-OWNER-SETUP-PROCESS-VIEW): the plant as parts, ports
         # and pipes, each pipe implementing one of ``edges``.
         "plant": describe_plant(config, p, active_edges, zone_emitters),
@@ -1474,19 +1464,20 @@ _GAIN_HEADINGS: dict[str, str] = {
 
 def word_missing(
     config: Mapping[str, Any],
-    rows: Sequence[input_rank.Input],
+    rows: Sequence[input_rank.Input] | None,
     language: str,
     *,
     params: ThermalParameters | None = None,
     setup_labels: bool = False,
 ) -> list[dict[str, str]]:
     """Word ranked ``input_rank.Input`` rows in ``language`` using the card's slot names."""
-    if not rows:
+    p = ThermalParameters.from_config(dict(config)) if params is None and (rows is None or (rows and not setup_labels)) else params
+    items = input_rank.missing(config, p) if rows is None and p is not None else (rows or ())
+    if not items:
         return []
-    if setup_labels:
-        labels = {slot[0]: slot[2] for slot in _SLOTS}
+    if setup_labels or p is None:
+        labels = {key: label for key, _place, label, _domains, _class in _SLOTS}
     else:
-        p = ThermalParameters.from_config(dict(config)) if params is None else params
         labels = _slot_labels(p, _zone_emitters(config, two_zone=p.two_zone_enabled, zone_groups=p.zone_groups))
     return [
         {
@@ -1496,7 +1487,7 @@ def word_missing(
             "gain": row.gain,
             "basis": row.basis,
         }
-        for row in rows
+        for row in items
     ]
 
 
