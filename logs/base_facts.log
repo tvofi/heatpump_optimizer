@@ -1,0 +1,9 @@
+# command: PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round11/D6/s6/facts.py
+# ref: f67d358409ef
+RESULT config_steps=15
+RESULT option_pages=28
+RESULT selectors=30
+RESULT entity_keys=88
+RESULT services=16
+RESULT card_de_strings=916
+# rc: 0

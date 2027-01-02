@@ -1,0 +1,42 @@
+# command: PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round10/D10/s1/rules.py
+# ref: f67d358409ef
+RESULT entities_constructed=84 count
+RESULT entities_without_unique_id=0 count
+RESULT entities_duplicate_unique_id=0 count
+RESULT entities_without_has_entity_name=0 count
+RESULT actions_silent_without_entry=0 count
+RESULT available_after_failed_update=0 count
+ROW action-setup | bronze | done | AST: async_setup calls _async_register_services; async_register in async_setup_entry | in_setup_entry=0 services.py_registers=8
+ROW appropriate-polling | bronze | done | coordinator.update_interval of a default entry | 1800s
+ROW brands | bronze | done | PNG header of brand/icon.png | (256, 256)
+ROW common-modules | bronze | done | coordinator.py and entity.py exist | 2/2
+ROW config-flow | bronze | done | manifest config_flow + ConfigFlow.async_step_user | True
+ROW dependency-transparency | bronze | done | manifest requirements carry a version specifier | 2 reqs, unpinned=[]
+ROW docs-actions | bronze | done | every services.yaml action named in README | 16 actions, undocumented=[]
+ROW docs-triggers | bronze | done | vacuous: trigger modules | []
+ROW docs-conditions | bronze | done | vacuous: condition modules | []
+ROW docs-high-level-description | bronze | done | README heading 'What it does' | found
+ROW docs-installation-instructions | bronze | done | README heading | found
+ROW docs-removal-instructions | bronze | done | README heading | found
+ROW entity-event-setup | bronze | done | AST: subscriptions in entity __init__ | 0
+ROW entity-unique-id | bronze | done | constructed entities' unique_id | 84 entities, none=0, dup=0
+ROW has-entity-name | bronze | done | constructed entities' has_entity_name | without=0
+ROW runtime-data | bronze | done | grep hass.data[DOMAIN]; runtime_data assignment | hass.data[DOMAIN]=0
+ROW test-before-configure | bronze | todo | async_step_user returns a form with errors on a failed check | errors path present
+ROW test-before-setup | bronze | done | setup awaits async_config_entry_first_refresh (raises NotReady/AuthFailed) | present
+ROW unique-config-entry | bronze | done | grep set_unique_id + abort | 1/1
+ROW action-exceptions | silver | todo | each registered action called with no loaded entry raises HomeAssistantError | raised=14 silent=[] other=['factory_reset:KeyError', 'set_boost:KeyError']
+ROW config-entry-unloading | silver | done | async_unload_entry defined | present
+ROW docs-configuration-parameters | silver | done | options+config fields with data_description | 510/510
+ROW docs-installation-parameters | silver | done | same census, config steps included | 510/510
+ROW entity-unavailable | silver | done | entities still available with coordinator.last_update_success=False | 0 []
+ROW integration-owner | silver | done | manifest codeowners | ['@tvofi']
+ROW log-when-unavailable | silver | done | latched fail/recover pair present | present
+ROW parallel-updates | silver | done | PARALLEL_UPDATES per platform module | missing=[]
+ROW reauthentication-flow | silver | done | ConfigFlow.async_step_reauth | present
+RESULT rules_checked=28 count
+RESULT rules_todo=2 count
+RESULT thread_factor=1.000
+RESULT load1=7.47
+RESULT swapins=0
+# rc: 0

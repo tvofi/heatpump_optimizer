@@ -1,0 +1,11 @@
+# command: PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round11/D12/s3/surfaces.py --entry --cell switch:switch
+# ref: f67d358409ef
+CELL switch:switch	ok	sub_min=None	
+RESULT arm=generalization
+RESULT cells=1 count
+RESULT fail_count=0 count
+RESULT wall_s=25.7 s (provisional)
+RESULT thread_factor=1.000
+RESULT load1=7.55
+RESULT swapins=0
+# rc: 0

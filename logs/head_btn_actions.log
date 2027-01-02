@@ -1,0 +1,16 @@
+# command: PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round11/D10/s1/btn_actions.py
+# ref: 96d11111ba
+CASE sysid_disabled: raised=ServiceValidationError bg=None phase idle->idle available
+CASE diagnose_failed: raised=HomeAssistantError bg=None
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+CONTROL force_optimization no_prices: raised=HomeAssistantError
+CONTROL service diagnose_interval worker down: raised=HomeAssistantError
+CONTROL sysid_enabled: raised=None phase idle->armed
+RESULT sysid_enabled_armed=1 count
+RESULT cases=2 count
+RESULT silent_refusals=0 count
+RESULT controls_raised=2 count
+RESULT thread_factor=1.000
+RESULT load1=4.07
+RESULT swapins=0
+# rc: 0

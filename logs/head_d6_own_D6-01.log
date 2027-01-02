@@ -1,0 +1,26 @@
+# command: PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round4/D6/d6_own_D6-01.py
+# ref: 96d11111ba
+RESULT arch_ha_importers_static=50 modules
+RESULT arch_ha_importers_dynamic=51 modules
+RESULT arch_doc_claim=10 modules
+RESULT undocumented_ha_dependents=40 modules
+RESULT arch_modules_on_disk=159 modules
+RESULT arch_map_listed=159 modules
+RESULT arch_map_missing=0 modules
+RESULT option_pages=30 pages
+RESULT services_registered=16 services
+RESULT switch_entities=7 switches
+RESULT binary_sensor_entities=6 binary_sensors
+RESULT entity_platforms=6 platforms
+RESULT thread_factor=1.0
+RESULT load1=4.08
+RESULT swapins=0
+static HA importers: ['__init__', 'accuracy', 'arbiter_record', 'away', 'binary_sensor', 'boost', 'button', 'circulation', 'climate', 'config_flow', 'coordinator', 'cycle_draw', 'datetime', 'debugger', 'defrost', 'dhw_learning', 'diagnostics', 'duty_switch', 'early_cutoff', 'entity', 'fault_hold', 'fault_log', 'frontend', 'frost_hold', 'heat_curve', 'issues', 'legionella', 'legionella_notices', 'notifier', 'number_restore', 'off_restore', 'open_meteo', 'pump_arbiter', 'pump_slots', 'repairs', 'room_record', 'running_signal', 'scenario_offer', 'sensor', 'services', 'settings_index', 'setup_history', 'setup_page', 'slab_keep', 'store', 'supply_hold', 'switch', 'tank_memory', 'thermal_learning', 'zone_flow']
+dynamic HA failures: ['__init__', 'accuracy', 'arbiter_record', 'away', 'binary_sensor', 'boost', 'button', 'circulation', 'climate', 'config_flow', 'coordinator', 'cycle_draw', 'datetime', 'debugger', 'defrost', 'dhw_learning', 'diagnostics', 'duty_switch', 'early_cutoff', 'entity', 'fault_hold', 'fault_log', 'frontend', 'frost_hold', 'heat_curve', 'issues', 'legionella', 'legionella_notices', 'notifier', 'number_restore', 'off_restore', 'open_meteo', 'pump_arbiter', 'pump_slots', 'repairs', 'room_record', 'running_signal', 'scenario_offer', 'sensor', 'services', 'setpoint_check', 'settings_index', 'setup_history', 'setup_page', 'slab_keep', 'store', 'supply_hold', 'switch', 'tank_memory', 'thermal_learning', 'zone_flow']
+undocumented (static): ['accuracy', 'arbiter_record', 'away', 'boost', 'circulation', 'cycle_draw', 'datetime', 'debugger', 'defrost', 'dhw_learning', 'diagnostics', 'duty_switch', 'early_cutoff', 'entity', 'fault_hold', 'fault_log', 'frost_hold', 'heat_curve', 'issues', 'legionella', 'legionella_notices', 'notifier', 'number_restore', 'off_restore', 'pump_arbiter', 'pump_slots', 'repairs', 'room_record', 'running_signal', 'scenario_offer', 'services', 'settings_index', 'setup_history', 'setup_page', 'slab_keep', 'store', 'supply_hold', 'tank_memory', 'thermal_learning', 'zone_flow']
+undocumented (dynamic): ['accuracy', 'arbiter_record', 'away', 'boost', 'circulation', 'cycle_draw', 'datetime', 'debugger', 'defrost', 'dhw_learning', 'diagnostics', 'duty_switch', 'early_cutoff', 'entity', 'fault_hold', 'fault_log', 'frost_hold', 'heat_curve', 'issues', 'legionella', 'legionella_notices', 'notifier', 'number_restore', 'off_restore', 'pump_arbiter', 'pump_slots', 'repairs', 'room_record', 'running_signal', 'scenario_offer', 'services', 'setpoint_check', 'settings_index', 'setup_history', 'setup_page', 'slab_keep', 'store', 'supply_hold', 'tank_memory', 'thermal_learning', 'zone_flow']
+map missing: [] phantom: []
+switch names: ['Away', 'Block DHW', 'Block Space Heating', 'Boost Space Heating', 'DHW Boost', 'External Heat Block Override', 'Optimizer Active']
+bs names: ['Away Mode', 'External Heat Source', 'Input Problem', 'Mold Floor Breach', 'Open Window Detected', 'Wood Cheaper Than Heat Pump']
+platforms: ['binary_sensor', 'button', 'climate', 'datetime', 'sensor', 'switch']
+# rc: 0

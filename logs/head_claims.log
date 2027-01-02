@@ -1,0 +1,31 @@
+# command: PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round10/D6/s1/claims.py
+# ref: 96d11111ba
+CLAIM C01 | All 81 entities appear | stated=81 | delivered=84 | false
+CLAIM C02 | ### Sensors (62 total) | stated=62 | delivered=62 | true
+CLAIM C03 | ### Binary Sensors (6 total) | stated=6 | delivered=6 | true
+CLAIM C04 | ### Buttons (5 total) | stated=5 | delivered=7 | false
+CLAIM C05 | 13 services are registered | stated=13 | delivered=16 | false
+CLAIM C06 | all 31 fields of `set_thermal_parameters` | stated=31 | delivered=32 | false
+CLAIM C07 | interval 30 minutes by default | stated=30 | delivered=30 | true
+CLAIM C08 | target (21 °C) | stated=21.0 | delivered=21.0 | true
+CLAIM C09 | day (21 °C) | stated=21.0 | delivered=21.0 | true
+CLAIM C10 | night (19.5 °C) | stated=19.5 | delivered=19.5 | true
+CLAIM C11 | day runs 07:00 | stated=7 | delivered=7 | true
+CLAIM C12 | day runs -22:00 | stated=22 | delivered=22 | true
+CLAIM C13 | anti-legionella 60 °C | stated=60.0 | delivered=60.0 | true
+CLAIM C14 | every 7 days | stated=7.0 | delivered=7.0 | true
+CLAIM C15 | 3 % per m/s of wind | stated=0.03 | delivered=0.03 | true
+CLAIM C16 | 15 % while raining | stated=1.15 | delivered=1.15 | true
+CLAIM C17 | comfort_weight, default 5 | stated=5.0 | delivered=5.0 | true
+CLAIM C18 | mold margin default 0.5 °C | stated=0.5 | delivered=0.5 | true
+CLAIM C19 | Home Assistant 2025.2.0 or newer | stated=2025.2.0 | delivered=2025.6.0 | false
+CLAIM C20 | manifest version == VERSION | stated=12.0.0 | delivered=12.0.0 | true
+counts {'sensor': 62, 'binary_sensor': 6, 'button': 7, 'climate': 1, 'switch': 7, 'datetime': 1}
+RESULT claims_checked=20 count
+RESULT claims_false=5 count
+RESULT entities_total=84 count
+RESULT sensors_total=62 count
+RESULT thread_factor=1.000
+RESULT load1=4.07
+RESULT swapins=0
+# rc: 0
