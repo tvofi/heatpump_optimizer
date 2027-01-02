@@ -661,7 +661,9 @@ class _Yardstick:
             end = pos + _TRIED_AT_ONCE
             self.planner._dhw_extend_temps(
                 temps, pos, plan[:end], self.ctx.outdoor_temps, self.tank[1], self.ctx.dt, self.ctx.humidity)
-            if np.any(temps[pos + 1: end + 1] > top[pos:end]) or self._missed(temps[: end + 1]) > kept.missed + 1e-6:
+            if np.any(temps[pos + 1: end + 1] > top[pos:end]):
+                return None
+            if self._missed(temps[: end + 1]) > kept.missed + 1e-6:
                 return None
         return self._judged(plan, temps)
 

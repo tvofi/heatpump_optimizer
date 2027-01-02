@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:settle CMP_BOUND 7a357356",
+  "old": "            if trial is not None and trial.cost < under and rule.may_replace(trial, kept):",
+  "reason": "Equivalent (CMP_BOUND, `trial.cost < under` -> `<=`): at a tie with the best trial the two plans cost the same, and the sorted order has already left the loop where the price alone reaches `under`. So a tie needs two trials whose energy differs by exactly their priced shortfall. Either plan is then as good by the pass's own cost; the next round starts from the same cost.",
+  "verdict": "equivalent"
+}

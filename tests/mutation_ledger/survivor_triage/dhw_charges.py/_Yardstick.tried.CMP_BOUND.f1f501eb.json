@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:_Yardstick.tried CMP_BOUND f1f501eb",
+  "old": "            if self._missed(temps[: end + 1]) > kept.missed + 1e-6:",
+  "reason": "Equivalent (CMP_BOUND, `>` -> `>=`): the two differ only for a trial that misses exactly 1e-6 K more than the plan it would replace. The 1e-6 allows for rounding between two walks that agree; no need or draw is given to that figure, and a trial at the tie is no better or worse for the tap. tests/guard_pins.py holds both sides: a trial missing as much is walked on, one missing more is left after its first stretch.",
+  "verdict": "equivalent"
+}

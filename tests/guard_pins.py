@@ -9907,6 +9907,19 @@ def _hot_water_settle_pins() -> dict[str, bool]:
     moves = list(dc._changes(many, many.judge(np.r_[np.zeros(12), np.ones(8)]), np.ones(20, dtype=bool), np.ones(20, dtype=bool)))
     out["the work is bounded: sixteen steps ahead of a miss, and the four dearest charges each to the eight cheapest steps"] = (
         min(ahead) == 14 and max(ahead) == 30 and len(moves) == 8 + 4 * 8)
+    # The least-run stage, on the same tank.
+    def raised(plan, ceiling, least=1.0, highest=4.0, draws=None):
+        from heatpump_optimizer.dhw_planner import DhwPlanner
+        n, walked[:] = len(plan), []
+        me = SimpleNamespace(_dhw_extend_temps=extend, _dhw_plan_temps=lambda p, t0, _o, d, _dt, _h: whole(None, t0, d, p))
+        return DhwPlanner._apply_dhw_min_run(me, np.asarray(plan, dtype=float), 50.0, None, np.zeros(n) if draws is None else draws, 1.0,
+                                             highest, least, np.asarray(ceiling, dtype=float)).tolist()
+    out["a weak slot is raised to the least block, or to the run power where that is less, and up to its limit"] = (
+        raised([0.1], [50.0], least=0.6, highest=0.4) == [0.4] and raised([0.1], [50.0], least=0.6) == [0.0]
+        and raised([0.1], [50.0], least=0.5 + 1e-9) == [0.5 + 1e-9])
+    out["raised together where that fits; one by one the reference is walked only past what is known"] = (
+        raised([0.1, 0.0, 0.1], [90.0] * 3) == [1.0, 0.0, 1.0] and walked == [3, 3]
+        and raised([0.1] + [0.0] * 8 + [0.1], [51.0] * 10) == [1.0] + [0.0] * 9 and 0 not in walked)
     # The pass itself.
     out["a saving of a ten-thousandth is none, one of two is"] = (
         settled(rule([1.0 - 0.9e-4, 1.0], [0.0, 51.0]), [0.0, 1.0]) == [0.0, 1.0]
@@ -9969,7 +9982,8 @@ def _hot_water_step_pins() -> dict[str, bool]:
     from heatpump_optimizer import cop_law
     mapped = ThermalModel(replace(p, cop_map=cop_law.parse_map("-10 10\n35 3 4\n55 2 3")))
     out["a COP comes back by either law"] = (
-        ThermalModel(p).compute_cop(0.0) > 1.0 and type(mapped.compute_cop_dhw(0.0, 45.0)) is float and mapped.compute_cop_dhw(0.0, 45.0) > 1.0
+        ThermalModel(p).compute_cop(0.0) > 1.0 and type(mapped.compute_cop_dhw(0.0, 45.0)) is float and mapped.compute_cop_dhw(0.0, 45.0) != ThermalModel(p).compute_cop_dhw(0.0, 45.0)
+        and mapped.compute_cop(0.0) == mapped._cop_law(0.0, None, mapped.curve_flow_temp(0.0) if mapped.params.flow_curve_cop else None)
         and mapped.compute_cop_dhw(0.0, np.array([45.0, 50.0]))[0] == mapped.compute_cop_dhw(0.0, 45.0))
     row = np.array(temps)
     charge = tm.dhw_charge_kw(model, row, 2.0, -5.0, 80.0, 3.0)
