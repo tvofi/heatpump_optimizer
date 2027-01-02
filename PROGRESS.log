@@ -72,3 +72,4 @@
 1798852768 CKPT note 12 settled: a silent stretch is no longer metered, check added; pins, then squash and handoff snapshot 40060031aa9d
 1798853205 HB alive
 1798853812 HB alive
+1798853843 CKPT two final commits built on the moved base; last round and the stress closure running snapshot 7b5d03b3844a
