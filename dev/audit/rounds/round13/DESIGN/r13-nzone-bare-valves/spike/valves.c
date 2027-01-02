@@ -7,7 +7,7 @@
 #define KM 8
 #define NV 9
 static double clip(double x,double a,double b){return x<a?a:x>b?b:x;}
-typedef struct{double pmax,ct,tmax,wmax,ks,band,link,fire,cl,need,res,news,travel,tick,standing,head,reserve,every,pulse,least;}P;
+typedef struct{double pmax,ct,tmax,wmax,ks,band,link,fire,cl,need,res,news,travel,tick,standing,head,reserve,every,pulse,least,most,shift,order;}P;
 /* vs, per room: 0 told (1 open), 1 position, 2 last reading, 3 its age (min), and from which minute 4 the sensor is dead, 5 the valve is stuck, 6 the valve is silent; 7 minutes shut in a row; 8 minutes it still stays open for the flow */
 void sim(int K,int N,int n,int i0,int lay,int cmd,int alive,const P*c,const int*kind,
  const double*OUT,const double*PRICE,const double*SUN,const double*FIRE,const double*ua,const double*uap,const double*em,const double*emb,
@@ -34,9 +34,11 @@ void sim(int K,int N,int n,int i0,int lay,int cmd,int alive,const P*c,const int*
      if(kind[k]==0)x=share[k];else if(kind[k]==1)x=c->standing?0:share[k]*clip((z[k]-T[k])/c->band+0.5,0,1);
      else if(M<v[6])x=op_[k]?share[k]:0;
      st+=x;big=MX(big,x);}
-    while(st-(c->reserve?big:0)<c->need-1e-9){int b=-1;double bv=1e9;
-     for(int k=0;k<K;k++)if(kind[k]==2&&!op_[k]&&M<vs[k*NV+6]&&vs[k*NV+2]-z[k]<bv){bv=vs[k*NV+2]-z[k];b=k;}
-     if(b<0)break;op_[b]=1;vs[b*NV+8]=360-(w*30+m)%360;st+=share[b];big=MX(big,share[b]);}
+    /* `most`: no more rooms lowered at once than this (0: no limit); a silent valve that was told to lower counts. The same loop opens for it */
+    int down=0;for(int k=0;k<K;k++)if(kind[k]==2)down+=M<vs[k*NV+6]?!op_[k]:vs[k*NV]<0.5;
+    while(st-(c->reserve?big:0)<c->need-1e-9||(c->most>0&&down>(int)c->most)){int b=-1;double bv=1e9;
+     for(int k=0;k<K;k++)if(kind[k]==2&&!op_[k]&&M<vs[k*NV+6]&&(c->order<0?-1:1)*(vs[k*NV+2]-z[k])<bv){bv=(c->order<0?-1:1)*(vs[k*NV+2]-z[k]);b=k;}
+     if(b<0)break;op_[b]=1;down-=1;vs[b*NV+8]=360-(w*30+m)%360;st+=share[b];big=MX(big,share[b]);}
     for(int k=0;k<K;k++)if(kind[k]==2){double*v=vs+k*NV;if(op_[k]!=(int)v[0]){v[0]=op_[k];rm[k*4]+=1;changed=1;}}
    }
    for(int k=0;k<K;k++){double*v=vs+k*NV;
@@ -49,7 +51,7 @@ void sim(int K,int N,int n,int i0,int lay,int cmd,int alive,const P*c,const int*
     if(c->head>=0){double en=0;for(int k=0;k<K;k++)en+=emb[k]*node[k];wm=MN((ht+ext+en)/ebs+c->head*(1-ht/c->pmax),c->wmax);}
     double rw=ROOM(c->wmax),flr=MN(ext,rw);
     if(cmd==0)q=MN(ht+ext,MX(ROOM(wm),flr));
-    else{if(cmd==3){double a=0,b=0;for(int k=0;k<K;k++){a+=uap[k]*MX(want[k]-OUT[w],0);b+=emb[k]*want[k];}tcmd=MN((a+b)/ebs,c->wmax);}
+    else{if(cmd==3){double a=0,b=0;for(int k=0;k<K;k++){a+=uap[k]*MX(want[k]-OUT[w],0);b+=emb[k]*want[k];}tcmd=MN((a+b)/ebs+c->shift,c->wmax);}
      else if(changed){double t=0,x=0;for(int k=0;k<K;k++){double gb=emb[k]*(cmd==1?o[k]:1);t+=gb;x+=gb*node[k];}
       tcmd=MN(t>1e-6?(ht+ext+x)/MX(t,1e-6):wm,wm);if(ht<0.02)tcmd=0;}
      q=MX(MN(ROOM(tcmd),c->pmax+ext),flr);}

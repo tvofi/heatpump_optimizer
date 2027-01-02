@@ -1,0 +1,29 @@
+house                  weather     thermostats   no valves
+equal rooms            as spike           same        same
+equal rooms            cold               same        same
+equal rooms            spring             same        same
+equal rooms            flat price         same        same
+sun in one room        as spike           same        same
+sun in one room        cold               same        same
+sun in one room        spring             same        same
+sun in one room        flat price         same        same
+one room wanted at 17  as spike           same        same
+one room wanted at 17  cold               same        same
+one room wanted at 17  spring             same        same
+one room wanted at 17  flat price         same        same
+one small emitter      as spike           same        same
+one small emitter      cold               same        same
+one small emitter      spring             same        same
+one small emitter      flat price         same        same
+one leaky room         as spike           same        same
+one leaky room         cold               same        same
+one leaky room         spring             same        same
+one leaky room         flat price         same        same
+two slabs, sun         as spike           same        same
+two slabs, sun         cold               same        same
+two slabs, sun         spring             same        same
+two slabs, sun         flat price         same        same
+sun, evening fire      as spike           same        same
+sun, evening fire      cold               same        same
+sun, evening fire      spring             same        same
+sun, evening fire      flat price         same        same
