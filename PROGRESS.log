@@ -84,3 +84,4 @@
 1798897972 HB alive
 1798898578 HB alive
 1798898630 CKPT committed; null control 0/50 0/134; whole suites running snapshot c0dee7072b41
+1798898637 HB waits for done-rvm
