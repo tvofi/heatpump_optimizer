@@ -1,7 +1,7 @@
 """The pause on the real entry: what is given back, when it ends, what ends it, and what a stop of Home Assistant leaves.
 
 command: PYTHONPATH=tests/hastub python3 spike/pause_runs.py <section> ...   (needs the finder's D17/s3/rig.py)
-sections: press away window gap crash restart cold line prices; each prints its own table.
+sections: press away others window gap inflight crash restart cold line prices; each prints its own table.
 """
 import os, sys  # noqa: E401
 sys.path.insert(0, "dev/audit/rounds/round13/D17/s3")
@@ -320,43 +320,6 @@ def inflight():
     """The end falls inside a running cycle: is it lost until the next regular one?"""
     for mode in ("auto", "economy"):
         print(f"{mode:8}: {asyncio.run(_inflight(mode))}", flush=True)
-
-
-async def _early(waits):
-    """Home Assistant starts in a pause; a person chooses Comfort before the stored pause has been read."""
-    r = await booted("economy")
-    await r.ents["switch.pause"].async_turn_on(); await r.drain(); await r.settle()
-    real, gate, old = boost.restore, asyncio.Event(), r.c
-
-    async def late(coord):
-        await gate.wait()
-        await real(coord)
-    boost.restore = late
-    wait = boost.session_restored
-    try:
-        r.now += timedelta(minutes=5); r.touch()
-        task = asyncio.ensure_future(r.restart(minutes=5))
-        for _ in range(200):
-            await asyncio.sleep(0)
-            new = getattr(r.entry, "runtime_data", None)
-            if new is not None and new is not old and boost._RESTORES.get(new) is not None:
-                break
-        chosen = asyncio.ensure_future(r.c.async_set_mode("comfort", refresh=False))
-        for _ in range(200):
-            await asyncio.sleep(0)
-        early = chosen.done()
-        gate.set()
-        await chosen
-        await asyncio.wait_for(task, 60)
-        await r.cycle(30)
-        return f"the choice went ahead before the read: {early}; half an hour later mode {r.c.mode}, chosen {r.c._mode}"
-    finally:
-        boost.restore, boost.session_restored = real, wait
-
-
-def early():
-    """A mode chosen at the start, before the stored pause is in the book."""
-    print(asyncio.run(_early(True)), flush=True)
 
 
 async def _crash(shape, at):

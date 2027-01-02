@@ -265,6 +265,7 @@
   "diagnostics_state": "views",
   "effective_config": "core",
   "mode": "core",
+  "mode_moved": "core",
   "month_channel_totals": "core",
   "price_rows": "fetch",
   "record_setpoint_override": "core",

@@ -4170,7 +4170,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     async def async_set_mode(self, mode: str | None, *, refresh: bool = True, after: wishes.Wish | None = None) -> None:
         """Choose the operation mode (None: as chosen), once the startup loads have landed (R6); Off until a pause ``after`` which it runs ends."""
-        await boost.session_restored(self)
         await self._accuracy_store.async_wait_for_read()
         was, saved = self.mode, pause.put(self, after, dt_util.now())
         self._mode = mode or pause.comes_back(self._mode, after)  # before the await: a choice made while Off restores is the newer one (#4751)
