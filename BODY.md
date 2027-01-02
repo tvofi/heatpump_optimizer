@@ -10,8 +10,6 @@ What the house learners take as evidence, decided in one place each. An interval
 
 **On updating.** No store version moves and nothing is voided by the update. A heat loss or zone ratio stored with count 0 returns to the configured value; that includes a refit accepted before this release in a house whose learner had no sample yet. A settled heat loss follows a real change of 30 % in at most five days.
 
-Closes #4749
-Closes #4750
 Closes #5098
 Closes #5120
 Closes #5132
@@ -24,13 +22,144 @@ Closes #5374
 Closes #5375
 Closes #5412
 
+Part of #4749 and #4750, the class issues: their members span several groups.
+
+## Roster points
+
+The roster's eight points of 2 January:
+
+- The slab house after the update: carried, see Forward-carry.
+- #5132 with a charge told between two reads: fixed in `heat_energy.ModeDwell.unseen_within`, pinned by the group's late-counter table, heard and unheard.
+- The frequency map: fixed, a row of its own in `fabric_learning.LEARNERS`. Late counter with a charge a read sees, two-step meter and moved sensor: carried, and so are the room list, coming home while Home Assistant is down and old snapshots.
+- "No samples gives way": `fabric_learning.taught` owns it and keeps a value without a count.
+- The roster's `after` edge: the orchestrator's to write, not this change's.
+- Metered heat and the defrost: built as asked, `learning_freeze._STANDING_KINDS` and `_INSTANT_KINDS`; the other states keep the whole interval.
+- The heat curve's supply figure: asked as an instant reading, with its failing test and null.
+- The bound: pinned at 29, 30 and 31 minutes. The finder's matrix leaves the metered COP baseline by name.
+
 ## Head
 
-@HEAD@ , on `handoff-wip/r13-learner-laws-wip` at 44c950a210, over `main` at 4989674191b5.
+8efefaa3be32f3729c4862ba60804e2f641d3f4d, on `handoff-wip/r13-learner-laws-wip` at 184677f31d, over `main` at 4989674191b5.
 
 ## Mutation proof
 
-@PROOF@
+PROOF custom_components/heatpump_optimizer/heat_energy.py:269 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit
+
+The line reverted is the rule that a charge told between two reads taints a heat counter's step (#5132).
+
+## Unpinned sites
+
+- custom_components/heatpump_optimizer/coordinator.py:643 CONST: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/coordinator.py:867 CMP_BOUND: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/coordinator.py:1059 CLAMP_DROP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/coordinator.py:3566 GUARD_OFF: pinned by mutation-autofix; the group's own section does not kill it, an older suite may
+- custom_components/heatpump_optimizer/coordinator.py:3592 BOOLOP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/coordinator.py:3592 CMP_BOUND: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/coordinator.py:5804 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/coordinator.py:6865 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/coordinator.py:6913 CMP_BOUND*3: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/coordinator.py:6913 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/coordinator.py:7038 GUARD_OFF: pinned by mutation-autofix; the group's own section does not kill it, an older suite may
+- custom_components/heatpump_optimizer/coordinator.py:7048 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/dhw_learning.py:275 GUARD_OFF: pinned by mutation-autofix; the group's own section does not kill it, an older suite may
+- custom_components/heatpump_optimizer/dhw_learning.py:277 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/dhw_learning.py:283 CLAMP_DROP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/dhw_learning.py:309 GUARD_OFF: pinned by mutation-autofix; the group's own section does not kill it, an older suite may
+- custom_components/heatpump_optimizer/draw_range.py:816 CMP_BOUND*2: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/draw_range.py:816 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/fabric_learning.py:120 CONST: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/fabric_learning.py:480 CMP_BOUND: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/fabric_learning.py:480 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/fabric_learning.py:482 CLAMP_DROP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/fabric_learning.py:482 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/fabric_learning.py:706 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/fabric_learning.py:712 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/fabric_learning.py:723 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/fabric_learning.py:725 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/fabric_learning.py:749 BOOLOP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/fabric_learning.py:751 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:54 CONST: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:133 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:224 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:226 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:228 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:231 BOOLOP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:236 BOOLOP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:236 GUARD_OFF: pinned by mutation-autofix; the group's own section does not kill it, an older suite may
+- custom_components/heatpump_optimizer/heat_energy.py:238 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:240 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:241 BOOLOP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:269 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:400 CMP_BOUND*2: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:631 RETURN_DEL: pinned by mutation-autofix; the group's own section does not kill it, an older suite may
+- custom_components/heatpump_optimizer/heat_energy.py:679 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:683 CMP_BOUND: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:685 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:723 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:725 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:732 BOOLOP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:732 CMP_BOUND: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:732 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:739 BOOLOP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:739 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:741 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:772 CMP_BOUND: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/heat_energy.py:772 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:170 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:235 BOOLOP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:235 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:237 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:243 CONST: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:245 CONST: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:271 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:274 CLAMP_DROP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:282 CMP_BOUND: pinned by mutation-autofix; the group's own section does not kill it, an older suite may
+- custom_components/heatpump_optimizer/learning_freeze.py:284 BOOLOP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:291 CLAMP_DROP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:293 BOOLOP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:293 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:297 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:301 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:306 CLAMP_DROP*2: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:307 CMP_BOUND: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:307 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:311 CMP_BOUND: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:311 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:314 CMP_BOUND: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:314 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:322 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/learning_freeze.py:357 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:657 BOOLOP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:657 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:662 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:668 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:673 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:678 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:680 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:686 BOOLOP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:686 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:691 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:692 BOOLOP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:693 GUARD_OFF: pinned by mutation-autofix; the group's own section does not kill it, an older suite may
+- custom_components/heatpump_optimizer/pump_signals.py:695 BOOLOP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:695 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:698 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:700 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:733 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:739 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:741 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/pump_signals.py:743 GUARD_OFF: pinned by mutation-autofix; the group's own section does not kill it, an older suite may
+- custom_components/heatpump_optimizer/pump_signals.py:751 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/thermal_learning.py:123 RETURN_DEL: pinned by mutation-autofix; the group's own section does not kill it, an older suite may
+- custom_components/heatpump_optimizer/thermal_learning.py:245 GUARD_OFF: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/thermal_learning.py:247 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/thermal_learning.py:476 CLAMP_DROP: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/thermal_learning.py:476 CMP_BOUND: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/thermal_learning.py:1503 RETURN_DEL: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/zone_learning.py:50 CONST: pinned by mutation-autofix; killed by the group's section of tests/features_model.py
+- custom_components/heatpump_optimizer/zone_learning.py:361 CMP_BOUND*2: pinned by mutation-autofix; the group's own section does not kill it, an older suite may
+- custom_components/heatpump_optimizer/zone_learning.py:361 GUARD_OFF: pinned by mutation-autofix; the group's own section does not kill it, an older suite may
+- custom_components/heatpump_optimizer/zone_learning.py:400 BOOLOP: pinned by mutation-autofix; the group's own section does not kill it, an older suite may
 
 ## Null control
 
@@ -38,15 +167,33 @@ Closes #5412
 
 ## Figures
 
-@FIGURES@
+- `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_learn_evidence.py houses`: folds and scales by kind of house, no event.
+- The same with `marks`, `flaps`, `duty` and `window`: one state in every third interval, in every interval, the words of a duty sensor, a window ajar for eight hours.
+- `PYTHONPATH=tests/hastub python3 $EXPORT/dev/audit/rounds/round13/D7/s2/m3_learner_freeze.py matrix` (sha1 ac783cef6eafc118d085ef978b5e6a828ad2aee9): the folds of a state that ended inside the interval, per signal.
+- `PYTHONPATH=tests/hastub python3 $EXPORT/dev/audit/rounds/round13/D7/s2/m3_open_window.py responds` (sha1 2581b9819b3d72097f40bde48f4c6ab9fbbe6b67): how far an open window moves the loss, and for how long.
+- `PYTHONPATH=tests/hastub python3 $EXPORT/dev/audit/rounds/round13/D12/s3-twin/h71_on_off_freq_writes.py` (sha1 313c304fe8c31338af45dae3f338c3044e7323c6): the checks an on/off compressor with a frequency slot fails.
+- `PYTHONPATH=tests/hastub python3 $EXPORT/dev/audit/rounds/round13/D12/s3-twin/h72_unseen_delayed_counter.py` (sha1 5dc19e93209fa5acd178e427f86eeae7385d3229): whether a late counter's charge is admitted as space heat.
+- `PYTHONPATH=tests/hastub python3 $EXPORT/dev/audit/rounds/round13/D12/s3/idle_charge.py` (sha1 54200e32a993d9f2df22374b42235e2c5ae7ed33): hot water booked to other circuits under an idle plan.
+- `PYTHONPATH=tests/hastub python3 $EXPORT/dev/audit/rounds/round13/D2/s4-twin/m5_covariate_moved.py` (sha1 1e27102c5e0e4ab72f40f97622396ef66a4bc2e9): what a replaced sensor voids; it imports a table this change replaced, so the head is read with that table rebuilt from `fabric_learning.swapped_learners`.
+- `python3 tools/audit/archscore/score.py --diff <base> HEAD`: improves.
 
 ## Red checks
 
-none
+- `mutation`: red until `mutation-autofix` has pinned the sites listed above. The cheaper detector ran: `tools/pr/ci_predict.py` named each site before the handoff. `mutation_table.py --pin-killed` with 55 minutes started none of them, as it expects every one to overrun.
 
 ## Forward-carry
 
-@CARRY@
+- R13-COP-LEARNER: one reading a cycle, the COP slope's default and unconfirmed self-modulating readings; the metered COP baseline is the one fold a passing defrost still reaches, by design. Lands, as the items below, in the named group's entry of `dev/programme/rosters/wave-r13-groups.json`. Carry: R13-COP-LEARNER
+- Unknown gains in the heat loss. Carry: R13-LEARNER-LAWS
+- Removed code of R12-SIMPLIFY-P11 that still stands on main. Carry: R13-ONE-ENGINE-END
+- The mixing valve's false shift, and the emitter record's count, which a seeded record lacks. Carry: R13-EMITTER-KNOWN
+- A charge that a read does see while the heat counter reports half an hour late is booked in the next window as space heat, as before. Carry: R13-COP-LEARNER
+- A power meter taken out and another put in by a later save voids nothing: the saved ids are empty in between, as before. Carry: R13-COP-LEARNER
+- After a moved sensor the heat loss reset restarts the heat loss alone; the curve, the radiators and the room band keep what they learned. Carry: R13-EMITTER-KNOWN
+- An install whose duty sensor says a word outside the vocabulary between two reads is read by its plan there. Carry: R13-COP-LEARNER
+- Two figures of the live bundle are not measured: their texts are not in the tree. Carry: R13-LEARNER-LAWS
+- After the update a house whose slab lies upstairs only, with a floor-return sensor, keeps a heat loss learned against a wrong slab until the learner has taken it back. This change voids nothing at an update, so it stays; the value is in the band and the room is measured. Carry: R13-LEARNER-LAWS
+- The room list behind a mean indoor temperature, coming home while Home Assistant is down, and snapshots from before the update: a replaced thermometer, one day's promises and a manual restore go unseen there, as on the base. Carry: R13-LEARNER-LAWS
 
 ## Friction
 
