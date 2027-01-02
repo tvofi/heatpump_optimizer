@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:map_law CLAMP_DROP 1c4440f1",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    o = np.clip(outdoor_c, xo[0], xo[-1])",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`o = (outdoor_c)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

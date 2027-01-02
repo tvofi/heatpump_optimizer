@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_physics.py:_Reach.went_free CLAMP_DROP 5e6c63bc",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            self.asked, self.wait, self.free = self.wait, min(2 * self.wait, _LONGEST_WAIT), 2",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`self.asked, self.wait, self.free = self.wait, (2 * self.wait), 2`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

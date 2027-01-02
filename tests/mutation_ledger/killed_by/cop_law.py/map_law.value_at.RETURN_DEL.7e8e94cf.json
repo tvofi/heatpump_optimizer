@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:map_law.value_at RETURN_DEL 7e8e94cf",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return value[()]  # a 0-d input reads back as a numpy scalar, as the nameplate law's",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
