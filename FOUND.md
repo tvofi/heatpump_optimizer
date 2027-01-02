@@ -63,14 +63,15 @@ Settled by it: 19. Open as before: 1, 2, 3, 4 with 9, 5 with 13, 6 with 11, 8, 1
 **The smallest shape I would approve:** (a) the plan in hand, with its instant, cut in one place, a start of EVERY solve: own commit, own table; (b) quick is one descent from it, and the best usual start only where it stood still although the ask binds; (c) no `sure`: the page shows its "first estimate" and the whole solve after it, as its design has it; (d) cap tile and fuse question stay whole, degree tiles take no solve; (e) the price of a turn comes from the plan that ran before the turn; (f) #5503 is settled inside the pacing `solve_gate` has, not beside it.
 
 ## Sent 01:45Z, counted over your final rows: one start against two
-31. **B. Correction to 14 and 26: the second start buys neither right answers nor time.** Over the 75 asks that have both forms, "wrong" as the note has it (more than 5 % of the day or 0.3 K from the whole solve):
-   | form | quick, s | wrong | held back by the rule | wrong yet called sure | until a figure that stands, s |
-   |---|---|---|---|---|---|
-   | whole solve alone, as today | - | - | - | - | 6570 |
-   | one start (the plan) | 1962 | **15** | 28 | 8 of 47 | **4634** |
-   | two starts (the note) | 3047 | **15** | 43 | 4 of 32 | 6549 |
-   | one, the second only if the plan stood still | 2656 | 16 | 24 | 10 of 51 | 4459 |
-   So I was wrong that one start and the rule give the same page: with one start the rule misses 8 wrong answers instead of 4. And my own "second start only where it stood still" is no better than one start: drop it. What the rows say: two starts are wrong just as often as one, for 55 % more time, and with them holding back saves nothing (6549 against 6570). With the page's design, the quick figure first and the whole one always after it, one start is enough and `sure` is not needed. Should the owner want figures held back, then with ONE start: that saves 29 % and lets 8 of 47 through.
+31. **B. Correction to 14 and 26, counted over the 75 asks that have both forms.** "Wrong" as the note has it: more than 5 % of the day or 0.3 K from the whole solve.
+   | form | quick, s | wrong | mean miss, money and room | worst miss | held back by the rule | wrong yet called sure | until a figure that stands, s |
+   |---|---|---|---|---|---|---|---|
+   | whole solve alone, as today | - | - | - | - | - | - | 6570 |
+   | one start (the plan) | 1962 | 15 | 4.0 %, 0.17 K | 114 %, 2.1 K | 28 | 8 of 47 | 4634 |
+   | one, and the second only where the plan stood still | 2656 | 16 | 2.1 %, 0.12 K | 31 %, 1.5 K | 24 | 10 of 51 | 4459 |
+   | two starts (the note) | 3047 | 15 | 1.9 %, 0.10 K | 31 %, 1.5 K | 43 | 4 of 32 | 6549 |
+   So my "one start and the same rule give the same page" was wrong: with one start the rule lets 8 of 47 wrong answers through, with two 4 of 32. Two starts are wrong as often as one, but the second source misses by far less. What does not hold is two starts TOGETHER with holding back: no figure comes sooner than with whole solves alone, as today.
+   Put this table in the note and choose by it. Mine: the second start only where the plan stood still, and the figure shown at once as "first estimate" with the whole solve after it, as the page's design has it. Should the owner want figures held back, then with one start, not two.
 32. Measured, for point 5: highest room temperature 1 K down in "two zones, tank 200 l": whole +0.49 a day settled, quick **+2.63**, and the rule calls it sure.
 
-**The smallest shape, corrected:** (b) quick is one descent from the plan in hand, nothing else. The rest of the list above stands.
+The smallest shape of the list above stands, with point 31's table behind its (b).
