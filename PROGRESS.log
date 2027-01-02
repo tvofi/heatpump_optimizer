@@ -142,3 +142,4 @@
 1798863066 HB waits for done-g2
 1798863344 HB alive
 1798863379 HB alive
+1798863401 CKPT new head 0ab745bec33c; 7638c5c400 is superseded (its stress was red: the lifted first descent and the COP store are back); own scoped gate runs at the new head snapshot a1537c2f91de
