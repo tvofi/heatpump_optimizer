@@ -15764,7 +15764,8 @@ import importlib as _sg_importlib  # noqa: E402
 import golden as _sg_golden  # noqa: E402
 from homeassistant.helpers import entity_registry as _sg_er  # noqa: E402
 from homeassistant.util import dt as _sg_dt  # noqa: E402
-from heatpump_optimizer import entity as _sg_entity, sensor as _sg_sensor  # noqa: E402
+from heatpump_optimizer import (  # noqa: E402
+    coordinator as _sg_co, entity as _sg_entity, room_history as _sg_rooms, sensor as _sg_sensor)
 
 _sg_t0 = datetime(2026, 1, 15, 6, 0, tzinfo=timezone.utc)
 _sg_platforms = [str(p) for p in _fl_integ.PLATFORM_LIST]
@@ -16078,6 +16079,38 @@ R.check(
     and _sg_all["sensor.heat_pump_optimizer_last_optimization"].extra_state_attributes["plan_stale"] is False,
     f"{_sg_space.native_value!r}",
 )
+
+_sg_ho = _sg_coord(dict(_sg_probes))
+_sg_ho.data = type(_sg_solved.data)({**_sg_ho._build_data_dict(), "optimization_status": "optimal", "plan_stale": False,
+                                     "last_optimization": _sg_t0})
+_sg_ho_all = _sg_entities(_sg_ho)
+
+
+def _sg_waits():
+    """(how many entities wait for a new plan, how often the plan was judged to say so)."""
+    with _pv_mock.patch.object(_sg_entity, "in_force", wraps=_sg_entity.in_force) as judged:
+        return sum((e.extra_state_attributes or {}).get("waiting_for") == "new_plan" for e in _sg_ho_all.values()), judged.call_count
+
+
+_sg_dt.freeze(_sg_t0 + timedelta(minutes=5))
+try:
+    _sg_young = _sg_waits()
+    _sg_dt.freeze(_sg_t0 + timedelta(hours=4))
+    _sg_before = _sg_ho.data
+    _sg_ho.data = _sg_co._republish_handover_ages(_sg_ho, _sg_before)
+    _sg_aged = _sg_waits()
+finally:
+    _sg_dt.freeze(None)
+R.check(
+    "a payload's plan is judged once for all entities, and a plan that grew too old before a reload handed it over is "
+    "judged anew: the sensors wait for a new plan",
+    _sg_young == (0, 1) and _sg_aged[0] > 10 and _sg_aged[1] == 1 and _sg_before["plan_stale"] is False,
+    f"young={_sg_young} aged={_sg_aged} before={_sg_before['plan_stale']}",
+)
+_sg_cells = [None, 0, -5, 21504, True, 2.5]
+R.check("a packed column is its cells' own text, and nothing where none is known",
+        _sg_rooms.pack(_sg_cells) == ",".join("" if v is None else str(v) for v in _sg_cells) == ",0,-5,21504,True,2.5"
+        and _sg_rooms.pack([]) == "")
 
 # -- one fact, one reader ------------------------------------------------------
 _sg_cop = _sg_all["sensor.heat_pump_optimizer_learning_observed_cop"]

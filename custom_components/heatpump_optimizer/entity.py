@@ -505,7 +505,7 @@ class HeatPumpOptimizerEntity(CoordinatorEntity["HeatPumpOptimizerCoordinator"])
 
     def _data(self) -> Payload:
         """The published payload as ``in_force`` leaves it, empty before the first refresh."""
-        return in_force(self.coordinator.data or Payload())
+        return _judged[1] if _judged[0] is self.coordinator.data else _hold(self.coordinator.data or Payload())
 
 
 class KeyedHeatPumpOptimizerEntity(HeatPumpOptimizerEntity):
@@ -720,6 +720,17 @@ def in_force(data: Payload) -> Payload:
         source["status"] = "standby"
     step = {"current_action": None} if step_let_go(data) else {}
     return cast("Payload", {**data, **dict.fromkeys(_PLAN_KEYS), **kept, **step})
+
+
+#: The payload read last and what ``in_force`` leaves of it: every entity reads one payload, many times over.
+_judged: tuple[Payload, Payload] = (Payload(), Payload())
+
+
+def _hold(data: Payload) -> Payload:
+    """Judge ``data`` once for all its readers. A payload's verdict never changes: a later one comes with a new payload."""
+    global _judged
+    _judged = (data, in_force(data))
+    return _judged[1]
 
 
 def enable_opened(hass: HomeAssistant, entities: Iterable[HeatPumpOptimizerEntity]) -> None:

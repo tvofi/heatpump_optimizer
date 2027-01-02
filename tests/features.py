@@ -31439,6 +31439,7 @@ finally:
     for _ho_name, _ho_fn in _ho_saved.items():
         setattr(Coord, _ho_name, _ho_fn)
 _ho_new = _ho_entry.runtime_data
+_HO_AGES = {"plan_age_minutes", "plan_stale", "next_optimization"}  # judged anew at the handover
 R.check(
     "setup always pops the handover — it never outlives one reload",
     _ho_entry.entry_id not in _integ._plan_handovers(_ho_hass)
@@ -31447,8 +31448,9 @@ R.check(
 R.check(
     "the base-class first refresh publishes the handed-over plan itself, "
     "fetch-free (#924)",
-    _ho_new.data is _ho_payload,
-    f"published by identity: {_ho_new.data is _ho_payload}",
+    _ho_new.data.keys() == _ho_payload.keys() | _HO_AGES
+    and all(_ho_new.data[k] is v for k, v in _ho_payload.items() if k not in _HO_AGES),
+    f"not the value handed over: {[k for k, v in _ho_payload.items() if _ho_new.data.get(k) is not v]}",
 )
 R.check(
     "and the handover is single-use on the coordinator",

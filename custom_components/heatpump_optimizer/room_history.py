@@ -197,7 +197,7 @@ def note(history: History, period: Period | None, now_min: int,
 # --- the store: one comma-joined string per column (a JSON list is three times the size)
 
 def pack(column: Sequence[int | None]) -> str:
-    return ",".join("" if v is None else str(v) for v in column)
+    return ",".join(["" if v is None else f"{v}" for v in column])  # no call per cell: the day record has 21,504
 
 
 def unpack(text: Any, bounds: tuple[float, float], width: int) -> list[int | None] | None:

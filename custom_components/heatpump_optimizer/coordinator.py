@@ -710,15 +710,13 @@ async def _publish_uncycled(coord: Any, data: Payload | None = None) -> None:
 
 
 def _republish_handover_ages(coord: Any, handover: Payload) -> Payload:
-    """Overwrite frozen plan_age_minutes / plan_stale / next_optimization on a reload handover."""
+    """The reload handover as a new payload, its frozen ages judged anew: the entities hold what they read off the old one."""
     last = handover.get("last_optimization")
     if isinstance(last, datetime):
         coord._pipeline.hub.hand_over(last)
     age = coord._plan_age_minutes()
-    handover["plan_age_minutes"] = round(age, 1) if age is not None else None
-    handover["plan_stale"] = coord._plan_is_stale()
-    handover["next_optimization"] = dt_util.now()  # the background solve setup requested
-    return handover
+    return {**handover, "plan_age_minutes": round(age, 1) if age is not None else None, "plan_stale": coord._plan_is_stale(),
+            "next_optimization": dt_util.now()}  # the background solve setup requested
 
 
 def _utc_age_seconds(newer: datetime, older: datetime) -> float:
