@@ -1209,15 +1209,16 @@ def peak_cost_batch(
     every direction the solver can move — measured, enabling the tariff
     with the hard sum RAISED the peak it exists to lower.
 
-    The price of that gradient is a bounded under-charge on the plateau arm:
+    The price of that gradient is an under-charge on the smooth arm:
     the logistic weights still sum to ``k``, so weight landing on windows
     below the tie level bills there, and the value is below the exact
-    ``full_price/k × sum(top-k)`` by up to 3.45% of it on wide mixed
+    ``full_price/k × sum(top-k)``, by up to 3.45% of it on wide mixed
     plateaus (round 5, D2-01/#1210; pure plateaus, every window at the tie,
-    are exact). That is why this is the SOLVER's term only: the descent
-    signal is the product, the value is a bounded-surrogate means to it,
-    and every billed or published figure goes through ``peak_cost``, which
-    is exact everywhere.
+    are exact) and more where windows above the tie share its weight. That is
+    why this is the SOLVER's term only, and why several peaks are smooth on a
+    descent alone, whose ends the exact sum ranks (#5259): ranked by the
+    smooth one, plans came out dearer by the bill. Every billed or published
+    figure goes through ``peak_cost``, which is exact everywhere.
 
     ``hinge_kw`` softens the threshold hinge (``threshold_excess``) and takes
     the top-k smooth throughout (:func:`_descent_topk_sum_batch`); only a descent

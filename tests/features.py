@@ -81,6 +81,7 @@ from heatpump_optimizer.tariff import (
     CapacityTariff,
     PeakBilling,
     PeakTracker,
+    DESCENT_HINGE_KW,
     _smooth_topk_sum_batch,
     peak_cost,
     peak_cost_batch,
@@ -4476,13 +4477,13 @@ R.check(
 # A one-window +eps probe always moves a hard top-k (that window becomes
 # the unique largest, FD ≈ price_per_kw). Smooth top-k shares weight k/n
 # across the tie, so the same probe is ≈ price * k/n (here 20 * 3/24 ≈ 2.5).
-# These gradient pins read the SOLVER's term, peak_cost_smooth (#1210): the
+# These gradient pins read a DESCENT's term, peak_cost_smooth with its hinge (#1210, #5259): the
 # public peak_cost is the exact hard top-k everywhere, whose tied-window
 # FD is the hard unique top (~20 here) -- the shared-weight signal is the
 # surrogate's whole reason to exist (#232), so the pin reads the surface
 # that owes the property.
 _tied_base = peak_cost_smooth(
-    np.full(24, 7.0), np.zeros(24), PeakBilling(6.0, 20.0, 60, 1.0, 3, distinct_days=False)
+    np.full(24, 7.0), np.zeros(24), PeakBilling(6.0, 20.0, 60, 1.0, 3, distinct_days=False), DESCENT_HINGE_KW
 )
 _tied_fd = [
     (
@@ -4493,7 +4494,8 @@ _tied_fd = [
             20.0,
             60,
             1.0,
-            3, distinct_days=False)
+            3, distinct_days=False),
+            DESCENT_HINGE_KW,
         )
         - _tied_base
     )
@@ -4548,15 +4550,15 @@ R.check(
     peak_cost(_d201_spiky, np.zeros(96), PeakBilling(0.0, 20.0, 15, 0.25, 3, distinct_days=False)) == 720.0,
     "hard top-k path: 3 x 12 kW at 20/kW = 720 exactly",
 )
-# The solver's surrogate on the same mixed cell: still smooth (that is its
+# A descent's surrogate on the same mixed cell: still smooth (that is its
 # product, #232), and never above the exact charge -- the identity the
 # finding states (weights sum to k, so soft <= hard) -- with the deficit
 # bounded by the measured worst case (-3.45% on the round-5 grid).
 _smooth_mixed = peak_cost_smooth(
-    _d1201_mixed, np.zeros(96), PeakBilling(3.0, 20.0, 15, 0.25, 3, distinct_days=False)
+    _d1201_mixed, np.zeros(96), PeakBilling(3.0, 20.0, 15, 0.25, 3, distinct_days=False), DESCENT_HINGE_KW
 )
 R.check(
-    "the solver's surrogate stays on the smooth arm and under the exact "
+    "a descent's surrogate stays on the smooth arm and under the exact "
     "charge on the mixed plateau",
     _smooth_mixed < _d1201_exact
     and _smooth_mixed >= 0.95 * _d1201_exact,
@@ -33103,9 +33105,9 @@ def _st_reference(hours=24, dhw=False, start=_ST_STARTS[0], when=_ST_WED, max_kw
     handed = []
     real = solver._compute_baseline_power
 
-    def _spy(weather, initial_state, dt, comfort_targets=None, start=None):
+    def _spy(weather, initial_state, dt, comfort_targets=None, start=None, **hours):
         handed.append((weather, comfort_targets, start))
-        return real(weather, initial_state, dt, comfort_targets, start)
+        return real(weather, initial_state, dt, comfort_targets, start, **hours)
 
     solver._compute_baseline_power = _spy
     result = solver.optimize(inputs=inputs)
