@@ -49584,7 +49584,7 @@ for _out, _want_c in ((10.0, [0.05, -0.15, -0.55]), (20.2, [0.0, 0.0, -0.38])):
         f"{_got_c} want {_want_c}",
     )
 # Two floors are both judged, each at its own loss with half of the gains (0.25
-# kW): the upper at 0.2 K-to-kW ramping 20, 23, 32, 47 (midpoints 21.5, 27.5,
+# kW). The upper is at 0.2 K-to-kW ramping 20, 23, 32, 47 (midpoints 21.5, 27.5,
 # 39.5), the lower at 0.1 ramping 20, 24, 36, 56 (22, 30, 46). A floor read off
 # the other's track, or off the room's (carry 435eb685), reads otherwise.
 for _out, _want_c in ((10.0, [-0.1, -1.1, -3.1]), (20.2, [-0.005, -0.97, -2.97])):

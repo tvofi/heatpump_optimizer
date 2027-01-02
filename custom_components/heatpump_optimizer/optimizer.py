@@ -936,7 +936,7 @@ def _settlement_schedule(
 
     The comfort shortfall is the steady thermostat at the step's comfort
     target less at the room the plan delivered, at the step's midpoint
-    (``shortfall_kw``): what the plan saved by delivering less comfort than
+    (``shortfall_kw``). That is what the plan saved by giving less comfort than
     the schedule, published beside the saving and never netted out of it.
     Two floors or zone groups are summed, each at its own target;
     ``zone_walk`` is the groups' air and slab over the horizon, ``[K, n + 1]``.
