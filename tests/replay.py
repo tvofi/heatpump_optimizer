@@ -4339,7 +4339,7 @@ def kernel_verdicts(runs: dict[str, dict | None]) -> dict[str, tuple[str, bool, 
 LOOP_CALL_HOURS = 6.0
 #: Per Python version, since each counts its built-ins differently: the count
 #: recorded, and v12.0.0's. This lane runs 3.13, the fast lane 3.14.
-LOOP_CALLS = {"3.13": (66009.2, 68253.6), "3.14": (61302.5, 63571.6)}
+LOOP_CALLS = {"3.13": (66068.3, 68253.6), "3.14": (61029.4, 63571.6)}
 #: What a count may read over the recorded one, as a share of it.
 LOOP_CALLS_SLACK = 0.02
 

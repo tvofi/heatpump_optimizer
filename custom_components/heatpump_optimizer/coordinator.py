@@ -83,7 +83,7 @@ from .fuse_advisor import EVERY as FUSE_ASK_EVERY, FuseQuestion, FuseWatch
 from .solve_pipeline import SolveEffects, SolvePipeline, SolveReads
 from .store import LedgerStore, QuarantiningStore, load_mapping, save_held
 from .store_schema import admitted
-from .entry_config import EntryConfig, factory_settings, undo_point, undone_settings
+from .entry_config import EntryConfig, factory_settings, parsed_key, undo_point, undone_settings
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -3317,7 +3317,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     @property
     def target_temperature(self) -> float:
         """The user's configured target: never a solve's away setback (D1-s3-04)."""
-        return EntryConfig.from_mapping({**self.entry.data, **self.entry.options}).target_temperature
+        return float(parsed_key({**self.entry.data, **self.entry.options}, "target_temperature"))
 
     async def async_set_target_temperature(self, temperature: float, *, override: bool = False) -> None:
         """Check the target is finite and in the comfort band, then persist it in the entry options.
@@ -8113,7 +8113,7 @@ def _solve_readings(
     return solve_record.SolveReadings(
         config_raw=raw, dt_hours=opt_config.dt_hours, horizon_hours=opt_config.horizon_hours,
         optimizer_active=coord._mode != MODE_OFF, quiet_states=quiet_windows.state_snapshot(raw, ctx.hass.states.get),
-        silent_ceiling_kw=quiet_windows.measured_ceiling_kw(raw, ctx.hass.states.get, params.max_electrical_power, reader=reader),
+        silent_ceiling_kw=quiet_windows.measured_ceiling_kw(cfg, ctx.hass.states.get, params.max_electrical_power, reader=reader),
         space_pins=pins[0], dhw_pins=pins[1], caps=caps, cap_reasons=cap_reasons, lasting_caps=lasting_caps,
         external_heat_kw=coord._external_heat_forecast(n),
         room_heat_kw=room_source.forecast(room_source.states_for(coord), cfg, params, n, opt_config.dt_hours, cooling=cooling),

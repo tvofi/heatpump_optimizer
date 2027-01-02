@@ -14185,6 +14185,19 @@ R.check("a listed floor is drawn as its kind, or as several, and its loop's retu
         and _ze_topo.describe_setup({"two_zone_mode": "off", "zone_emitters": {"house": [{"kind": _KL_FAN}]}})["zone_emitters"] == {"upper_zone": _KL_FAN, "lower_zone": None}
         and len({_kl_described(lang, lower=[_KL_FAN])[1] for lang in ("en", "sv", "de", "fi", "nb", "da")}) == 6)
 
+# One key read alone is the key the whole parse gives.
+_pk_raw = [{}, *({"target_temperature": v} for v in (19, 21.5, "20.5", "warm", None, float("nan"), True))]
+R.check("parsed_key gives a key as the whole configuration's parse does, absent, text and unreadable values included",
+        [repr(_tr_ec.parsed_key(m, "target_temperature")) for m in _pk_raw]
+        == [repr(_tr_ec.EntryConfig.from_mapping(m).target_temperature) for m in _pk_raw])
+_st_p = _tr_tm.ThermalParameters()
+_st_p.__dict__["_stamp"] = _st_was = object()
+_st_p._lc_note = 1
+_st_kept = _st_p.__dict__["_stamp"] is _st_was
+_st_p.house_thermal_mass = _st_p.house_thermal_mass
+R.check("a cache written on the parameters keeps their stamp, and an assigned field renews it",
+        _st_kept and _st_p.__dict__["_stamp"] is not _st_was)
+
 # The description the card's sensor reads every cycle.
 _hs_cfg, _hs_new = (_tr_ec.EntryConfig.from_mapping({**_KL_TWO, **more}) for more in ({}, {"indoor_temp_entity": "sensor.i"}))
 _hs_own, _hs_plain = type("Owner", (), {})(), _ze_topo.describe_setup(dict(_hs_cfg), "sv")
