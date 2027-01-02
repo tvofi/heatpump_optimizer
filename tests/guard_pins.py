@@ -19950,9 +19950,9 @@ def _r13_number_places_pins() -> dict[str, bool]:
     def ratio_of(value):
         return accuracy.delivered_ratio(NS(predicted_power_kw=value, actual_power_kw=2.0))
 
-    def ready(value):
+    def ready(value, count=8):
         p = thermal_model.ThermalParameters.from_config({"dhw_enabled": True})
-        p.dhw_window_ready_energy = {"06:00-08:00": (value, 8)}
+        p.dhw_window_ready_energy = {"06:00-08:00": (value, count)}
         planner = dhw_planner.DhwPlanner(thermal_model.ThermalModel(p), NS(dt_hours=0.25))
         floors = [planner._dhw_window_floors(q, [(6.0, 8.0)], np.array([6.0, 6.25]), None, 0.25, 2, None)
                   for q in (p, dataclasses.replace(p, dhw_window_ready_energy=None))]
@@ -20000,9 +20000,9 @@ def _r13_number_places_pins() -> dict[str, bool]:
             lambda v: config_flow._peak_window_as_int({window: v}, {}, {})[window],
             [v for v in number_bad if v is not None], const.DEFAULT_PEAK_TARIFF_WINDOW, "15", 15),
         "grid page: a metering window shows the default": (
-            lambda v: grid_fee.peak_window_shown({window: v}), number_bad, str(const.DEFAULT_PEAK_TARIFF_WINDOW), 15.0, "15"),
+            lambda v: grid_fee.peak_window_shown({window: v}), (*number_bad, 15.5), str(const.DEFAULT_PEAK_TARIFF_WINDOW), 15.0, "15"),
         "solar location: the home's place stands in": (place, number_bad, (59.5, 17.5), "60", (60.0, 18.0)),
-        "trace cell: a gap": (lambda v: debugger.trace_cell("sensor.t", v), number_bad, debugger.TRACE_GAP, "1.5", "1.5"),
+        "trace cell: a gap": (lambda v: debugger.trace_cell("sensor.t", v), number_bad, debugger.TRACE_GAP, "0.0", "0"),
         "tank rate of a snapshot: the rate in force stays": (profile_rate, number_bad, False, 0.5, True),
         "tank rate, its count unreadable: neither is taken": (
             lambda v: cooling({"cooling_samples": v}), (10 ** 400, nan, "x", 10 ** 12, True, 2.5), (False, 0), 7, (True, 7)),
@@ -20043,11 +20043,17 @@ def _r13_number_places_pins() -> dict[str, bool]:
         "input age past its limit: no verdict": (
             lambda v: diagnostics._over_age({"problem": "p", "age_minutes": v, "max_age_minutes": 0}), typed_bad, False, 1, True),
         "cold notice, a room step: no warning": (cold, typed_bad, False, 17, True),
-        "night register: no reading": (night, number_bad, None, "7.0", 7),
+        "night register: no reading": (night, number_bad, None, "6.9", 7),
         "plant diagram position in a service call: refused": (
             lambda v: position(v), [v for v in number_bad if v is not None], None, "4", [4.0, 2.0]),
         "sensor advisor: a hole is dropped": (
-            lambda v: topology.rank_sensor_advisor({}, [v, 2.0]) == topology.rank_sensor_advisor({}, [2.0]), typed_bad, True, 9.0, False),
+            lambda v: topology.rank_sensor_advisor({}, [v, 2.0]) == topology.rank_sensor_advisor({}, [2.0]), typed_bad, True, 0.0, False),
+        "a heat curve's stored misses: a whole count or none": (
+            lambda v: consumer({"misses": v}), (2.5, -1), ["number.curve", 30, 29.5, 2, None], 1, ["number.curve", 30, 29.5, 2, 1]),
+        "hot-water window quantile: one sample counts": (lambda n: ready(9.0, n), (0,), False, 1, True),
+        "diagnosis: heat the plan did not name was planned as none": (
+            lambda v: "external_heat_kw" in diagnosis.attribute(model, state, {**hour_plan, "dt_hours": 4.0}, {"external_heat_kw": v}, 21.0)["contributions"],
+            (0.0,), False, 1.0, True),
         "store scrub: the leaf goes (D7-s3-80)": (
             _sanitize, (10 ** 400, nan, inf, "nan", np.float32(nan), np.float64(inf), np.int64(10 ** 16)), None, np.float32(2.5), np.float32(2.5)),
     }
@@ -20065,9 +20071,9 @@ def _r13_number_bounds_pins() -> dict[str, bool]:
     from plants import _t2_coord
     from heatpump_optimizer import (
         accuracy, arbiter_record, boost, comfort_learning, coordinator, cop_law, curve_learning, dhw_approach,
-        defrost, dhw_draws, dhw_learning, draw_range, drift, driving_grade, duty_legs, duty_switch, emitter_learning, entity,
+        defrost, dhw_draws, dhw_learning, diagnostics, draw_range, drift, driving_grade, duty_legs, duty_switch, emitter_learning, entity,
         fabric_learning, flow_lift, freq_control, grid_fee, heat_curve, issued_forecasts, learner_progress, ledger, open_meteo, plan_breach,
-        price_model, pump_arbiter, scenario_offer, store, store_schema, tariff, thermal_learning, thermal_model, wear, zone_learning,
+        notifier, price_model, pump_arbiter, scenario_offer, snapshots, store, store_schema, tariff, thermal_learning, thermal_model, wear, zone_learning,
     )
     from heatpump_optimizer import const, entry_config
     NS, nan, inf, huge, top = SimpleNamespace, float("nan"), float("inf"), 10 ** 400, sys.float_info.max
@@ -20177,6 +20183,29 @@ def _r13_number_bounds_pins() -> dict[str, bool]:
     def boosted(hours):
         return boost._restored_length("space", {"hours": hours})
 
+    def settled(hours):
+        held = boost.BoostState()
+        boost._restore_settle(held, {"space_settle": {"until": "2026-01-10T01:00:00+00:00", "boosted_h": hours}}, now)
+        return held.space_boosted
+
+    def dry_and_humid(humidity):
+        held = defrost.DefrostDerate()
+        held.observe(1.0, humidity, 0.7)
+        return [sum(row[i] for row in held.counts) for i in (0, 1)]
+
+    def released(step):
+        got = notifier._manual({"manual_plan": {"released_space": [{"step": step}]}})
+        return [found.data["steps"] for found in got.values()]
+
+    def restored_drivers(stored):
+        held: dict[str, float] = {}
+        driving_grade.restore(held, stored, lambda _d: True)
+        return driving_grade.as_stored(held, 50.0)
+
+    def aged(minutes):
+        data = {"input_ages_at": stamp, "input_ages_minutes": {"x": minutes}}
+        return diagnostics._inputs_at(data, now + timedelta(minutes=10))["input_ages_minutes"]["x"]
+
     def standby(**stored):
         held = dhw_learning.StandbyCooling(lambda: params, lambda **_k: None, lambda: None)
         held.load(stored)
@@ -20283,7 +20312,8 @@ def _r13_number_bounds_pins() -> dict[str, bool]:
         "night hour": (lambda v: arbiter_record.writable(night, v), [(0, True), (23, True), (24, False), (-1, False), (True, False), (7.0, False), (None, False)]),
         "set-point": (lambda v: arbiter_record.writable(setpoint, v), [(45.5, True), (45, True), (True, False), ("45", False), (nan, False)]),
         "no slot": (lambda v: arbiter_record.writable("nothing", v), [(45, False)]),
-        "boost length": (boosted, [(3, timedelta(hours=3)), (nan, boost._BOOST_WINDOW), (99, boost._BOOST_WINDOW), ("3", boost._BOOST_WINDOW), (None, boost._BOOST_WINDOW)]),
+        "boost length": (boosted, [(3, timedelta(hours=3)), (nan, boost._BOOST_WINDOW), (99, boost._BOOST_WINDOW), ("3", boost._BOOST_WINDOW), (None, boost._BOOST_WINDOW), (0.25, timedelta(minutes=15)), (2.5, timedelta(minutes=150))]),
+        "boosted time of a settling tail": (settled, [(1.5, timedelta(minutes=90)), (None, None)]),
         "disinfection due": (lambda v: boost._due_inside_horizon(NS(data={"dhw_legionella_due_in_hours": v, "horizon_hours": 24})), [(23.9, True), (24, False)]),
         "disinfection, no horizon": (lambda v: boost._due_inside_horizon(NS(data={"dhw_legionella_due_in_hours": 1, "horizon_hours": v})), [(nan, False), (2, True)]),
         "comfort record": (comfort, [
@@ -20295,7 +20325,7 @@ def _r13_number_bounds_pins() -> dict[str, bool]:
             ("2.5", (2.5, None)), ("true", (None, None)), ("null", (None, None)), ("[1]", (None, None)), ('"2"', (None, None)),
             ("NaN", "ValueError"), ('{"displace": 2, "effective_displace": "x"}', "ValueError"), ('{"displace": 1e999}', "ValueError"),
             (json.dumps({"displace": 2, "effective_displace": True}), (2.0, None)), ({"command": {"displace": "3"}}, (3.0, None))]),
-        "plan age limit": (lambda v: coordinator.plan_stale_limit_minutes(NS(optimization_interval=v)) is None, [(30, False), (True, True), (nan, True), (None, True)]),
+        "plan age limit": (lambda v: coordinator.plan_stale_limit_minutes(NS(optimization_interval=v)) is None, [(30, False), (True, True), (nan, True), (None, True), ("30", True)]),
         "forecast field": (forecast, [(lo_t, lo_t), (hi_t, hi_t), (lo_t - 0.1, None), (hi_t + 0.1, None), ("x", None), (True, None), (None, None), ("3.5", "3.5")]),
         "COP table line": (cop_rows, [("2,5; 3", [2.5, 3.0]), ("2 x", cop_law.ERROR_INVALID), ("2 nan", cop_law.ERROR_INVALID)]),
         "curve record": (lambda d: curve(**d), [
@@ -20324,6 +20354,7 @@ def _r13_number_bounds_pins() -> dict[str, bool]:
         "floor count": (lambda v: draw_range._stored_floor({"floor_kw": 2.0, "floor_since": v}, 1.0, 5), [(3, (2.0, 3)), (9, (2.0, 5)), (-1, (2.0, 0)), ("3", (2.0, 0))]),
         "defrost ratio": (folded, [(3.0, [1, 1.0]), (3.01, [0, 1.0]), (0.001, [1, round(1.0 - defrost.DERATE_ALPHA * (1.0 - const.DERATE_MIN), 9)]), (0, [0, 1.0])]),
         "defrost duty": (lambda v: folded(duty=v), [(0.0, [1, 0.0]), (1.0, [1, defrost.DUTY_ALPHA]), (1.01, [0, 0.0]), (-0.01, [0, 0.0])]),
+        "defrost, no humidity: the dry bucket": (dry_and_humid, [(None, [1, 0]), (85.0, [0, 1])]),
         "defrost time": (defrosted, [(90, 90.0)]),
         "fee rule": (fee, [("08:00-10:00 = 0,25", 0.25), ("08:00-10:00 = x", "Bad rate"), ("08:00-10:00 = nan", "Bad rate")]),
         "flow command": (flow_command, [(45, (45.0, 20.0)), ("45", None), (nan, None), (True, None)]),
@@ -20345,6 +20376,7 @@ def _r13_number_bounds_pins() -> dict[str, bool]:
         "emitter header": (raises(emitter_learning._parse_header), [
             ({"count": 3}, (3, False, False)), ({"count": 3.0}, wrong_log), ({"states_disagree": 1}, wrong_log), ({"seeded_from_evidence": 1}, wrong_log)]),
         "payload number": (entity.payload_number, [(np.int64(3), 3), (2.5, 2.5), (True, None), ("3", None), (nan, None)]),
+        "payload whole number": (lambda v: entity.payload_number(v, (int,)), [(3, 3), (2.5, None)]),
         "option whole number": (lambda v: entry_config._whole(v, 9), [("7", 7), ("7.5", 9), (7.5, 7), (nan, 9), ("x", 9), (True, 9), (None, 9)]),
         "gains profile": (lambda v: fabric_learning.restored_gains_profile(v, None), [([0.5] * 24, [0.5] * 24), ([-1] + [0.5] * 23, [0.0] + [0.5] * 23), ([nan] + [0.5] * 23, None)]),
         "charge window": (lambda v: flow_lift._stored_window(v, 5.0), [
@@ -20369,6 +20401,10 @@ def _r13_number_bounds_pins() -> dict[str, bool]:
         "plan breach": (breach, [(0.5, 0.5), (None, None), (nan, None), (True, None)]),
         "price profiles": (lambda v: price_model._stored_rows(v, 2, "x"), [([[1, 2], [3, 4]], [[1.0, 2.0], [3.0, 4.0]]), ([[1, 2], [3, "x"]], None), ([[1, 2], [3, nan]], None)]),
         "price day counts": (price_model._stored_counts, [([0, 4], [0, 4]), ([1, "x"], None), ([1, None], None), ([1, -1], [1, 0]), ([1], None), (None, None)]),
+        "released step": (released, [(0, [[0]]), (None, [])]),
+        "restored drivers": (restored_drivers, [({"cheap_hours": 0.0}, {"cheap_hours": 0.0})]),
+        "bias days": (lambda v: snapshots.SnapshotRing.from_dict({"bias_days": v}).as_dict()["bias_days"], [(3, 3), ("x", 0)]),
+        "input age at the export": (aged, [(5, 15.0), (None, None)]),
         "price rows": (prices, [(1e-10, (1, 1)), ("x", (0, 0)), (None, (0, 0)), (nan, (0, 0)), (1e305, (0, 1))]),
         "scenario field": (form, [(0, (0.0, [])), ("x", (None, ["x"])), (None, (None, ["x"]))]),
         "scenario field above zero": (lambda v: form(v, gt_zero=True), [(0.1, (0.1, [])), (0, (None, ["x"]))]),
