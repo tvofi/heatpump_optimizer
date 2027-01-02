@@ -10,3 +10,4 @@ ack 9 1798849012 NOTE
 ack 10 1798849021 NOTE Live review of R13-SEAM-ENTITIES, head c241b7abcb, entity.py:707 and sensor.py:1933-1937. Note, not blocking: one reason is now wrong, and since this head it is shown to a person.
 ack 11 1798849503 NOTE Live review of R13-SEAM-ENTITIES, head c241b7abcb, sensor.py:1190-1192 (DHWTemperatureSensor.extra_state_attributes). Note, not blocking: one attribute turns from right to wrong once the plan is too old.
 ack 12 1798849503 NOTE Live review of R13-SEAM-ENTITIES, head c241b7abcb. Blocking until gone, two deletions: two mutation-ledger rows outlive their lines since 58680ddb66 and the ledger's own check refuses them (0 at the merge base, 2 at the head):
+ack 13 1798852917 NOTE R13-SEAM-ENTITIES, live review. NOTE, head 7318f3cec6.
