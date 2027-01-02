@@ -32789,6 +32789,7 @@ _ACTION_SHAPED = {
 #: Matches the shape without producing an action.
 _ACTION_NOT_PRODUCERS = {
     ("debugger.py", "cycle_row"): "a recorder row copying the live action for the debug export",
+    ("help_page.py", "gather"): "the help page's copy of the payload, given the mode in force to read",
 }
 _action_named = {(_f, _n) for _f, _names in _ACTION_PRODUCERS.items() for _n in _names}
 R.check(
