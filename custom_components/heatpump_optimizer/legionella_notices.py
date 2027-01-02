@@ -205,7 +205,7 @@ def reverted(
     """
     refused = switch.controlling and switch.unhonoured
     if switch.controlling and not refused and switch.memo is not True and ahead():
-        return raised or keep(hass, "dhw_disinfection_reverted", entry_id)  # no ON has held or failed yet
+        return raised or keep(hass, "dhw_disinfection_reverted", entry_id, switch.entity_id)  # no ON has held or failed yet
     if refused == raised:
         return raised
     set_issue(
@@ -227,7 +227,7 @@ def write_failed(
     ``ahead`` under control: an ON is sent in a boost alone.
     """
     if switch.failed is None and switch.controlling and ahead():
-        return raised or keep(hass, "dhw_disinfection_write_failed", entry_id)
+        return raised or keep(hass, "dhw_disinfection_write_failed", entry_id, switch.entity_id)
     if bool(switch.failed) == raised:
         return raised
     # Not persistent: the write is retried every cycle, and the notice

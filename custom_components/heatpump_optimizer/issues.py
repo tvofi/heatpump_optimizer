@@ -46,6 +46,8 @@ ISSUE_UNPLANNED = "no_plan_after_start"
 #: Per Home Assistant, the notices a restart would drop, by entry and notice: whether this load of the entry
 #: raised it, or the load before left it up.
 _STANDING: WeakKeyDictionary[Any, dict[str | None, dict[str, bool]]] = WeakKeyDictionary()
+#: Per Home Assistant, the registry ids :func:`adopt` gave an entry without knowing it raised them.
+_HANDED: WeakKeyDictionary[Any, set[str]] = WeakKeyDictionary()
 
 
 def notice_id(issue_id: str, entry_id: str | None) -> str:
@@ -235,7 +237,8 @@ class FloorReturnWatch:
             problems, self._since, now or dt_util.utcnow()
         )
         if found is None and self._since is not None:
-            keep(self._hass, ISSUE_FLOOR_RETURN_SILENT, self._entry_id)  # silent, for how long this load cannot say
+            silent = next(p.get("entity_id") for p in problems if p.get("input") == CONF_FLOOR_RETURN_TEMP_ENTITY)
+            keep(self._hass, ISSUE_FLOOR_RETURN_SILENT, self._entry_id, silent)  # for how long, this load cannot say
             return
         set_issue(
             self._hass, ISSUE_FLOOR_RETURN_SILENT, found is not None,
@@ -275,23 +278,30 @@ def release(hass: Any, entry_id: str) -> None:
     standing.update(dict.fromkeys(standing, False))
 
 
-def keep(hass: Any, issue_id: str, entry_id: str | None) -> bool:
+def keep(hass: Any, issue_id: str, entry_id: str | None, entity_id: str | None = None) -> bool:
     """Answer for a notice the load before left up, where the evidence takes longer than a cycle: True where one was.
 
     Its caller then clears it, on a reading that says the cause is gone; until then it stands, and the user's
-    answer with it. :func:`clear_unraised` leaves it alone.
+    answer with it. :func:`clear_unraised` leaves it alone. One that names another entity than ``entity_id``,
+    the one now configured, is not kept.
     """
     standing = _STANDING.get(hass, {}).get(entry_id, {})
     if standing.get(issue_id) is not False:
+        return False
+    if entity_id is not None and placeholder(hass, issue_id, entry_id, "entity_id") not in (None, entity_id):
         return False
     standing[issue_id] = True
     return True
 
 
+def row(hass: Any, issue_id: str, entry_id: str | None) -> Any:
+    """The registry's entry of a standing notice, ``None`` where there is none."""
+    return ir.async_get(hass).issues.get((DOMAIN, notice_id(issue_id, entry_id)))
+
+
 def placeholder(hass: Any, issue_id: str, entry_id: str | None, name: str) -> str | None:
     """What a standing notice says for ``name`` in its text."""
-    row = ir.async_get(hass).issues.get((DOMAIN, notice_id(issue_id, entry_id)))
-    return (row.translation_placeholders or {}).get(name) if row is not None else None
+    return (getattr(row(hass, issue_id, entry_id), "translation_placeholders", None) or {}).get(name)
 
 
 def clear_unraised(hass: Any, entry_id: str) -> None:
@@ -349,16 +359,22 @@ def adopt(hass: Any) -> None:
                 translation_key=old.translation_key or issue_id, translation_placeholders=old.translation_placeholders)
             if old.dismissed_version is not None:
                 ir.async_ignore_issue(hass, DOMAIN, notice_id(issue_id, entry_id), True)
+            _HANDED.setdefault(hass, set()).add(notice_id(issue_id, entry_id))
             if not kept:
                 _STANDING[hass][entry_id][issue_id] = False  # no load has raised it yet
         clear_issue(hass, issue_id)
 
 
+def handed(hass: Any, issue_id: str, entry_id: str) -> bool:
+    """Whether the entry has the notice from :func:`adopt`, so its own stores must bear it out."""
+    return notice_id(issue_id, entry_id) in _HANDED.get(hass, ())
+
+
 def clear_found_switches(hass: Any, entry_id: str, lost: Iterable[str]) -> None:
-    """Take down the entry's lost-switch notices but those of ``lost``, its own record as it was read."""
+    """Take down the lost-switch notices the entry was handed but those of ``lost``, its own record as it was read."""
     suffix, standing = notice_id("", entry_id), {notice_id(LOST_SWITCH + switch, entry_id) for switch in lost}
-    for domain, issue_id in tuple(ir.async_get(hass).issues):
-        if domain == DOMAIN and issue_id.startswith(LOST_SWITCH) and issue_id.endswith(suffix) and issue_id not in standing:
+    for issue_id in _HANDED.get(hass, set()) - standing:
+        if issue_id.startswith(LOST_SWITCH) and issue_id.endswith(suffix):
             clear_issue(hass, issue_id)
 
 

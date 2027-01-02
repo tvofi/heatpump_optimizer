@@ -45,7 +45,7 @@ from .legionella_notices import CREDIT_INSTANT_MARGIN_K, OffStepNotice, credit_m
 from .payload import REASON_LEGIONELLA, REASON_MANUAL, CurrentAction, LegionellaView
 from .running_cycle import RunningCycle, SensorStep, Verdict, judge
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
-from .issues import LOST_SWITCH, clear_found_switches, clear_issue, create_issue, set_issue
+from .issues import LOST_SWITCH, clear_found_switches, clear_issue, create_issue, handed, row, set_issue
 from .thermal_model import ThermalParameters
 
 if TYPE_CHECKING:
@@ -414,13 +414,25 @@ class LegionellaGuard:
         try:
             self._adopt(read_record(await self.store.async_load() or {}))
             clear_found_switches(self.hass, self.entry_id, self.disinfect.lost)
-            if self.attempt is None:  # no cycle of this entry fell short: an adopted notice speaks of another's
-                self.clear_attempt_notices()
+            self._judge_handed()
         except Exception as err:
             _LOGGER.debug("Could not load DHW legionella timestamp: %s", err)
         if self.anchor is None:
             self.counted_from = dt_util.now()
             await self.async_save()
+
+    def _judge_handed(self) -> None:
+        """Take down what an update gave this entry of another's cycle (``issues.adopt``).
+
+        ``unverified`` is said only without a tank sensor and ``unreachable`` only with one, each of a booked
+        attempt, but for a cycle that was cut off (``_moved``): that one goes with this entry's next good cycle.
+        """
+        probe, said = self._has_probe(), row(self.hass, "dhw_legionella_unreachable", self.entry_id)
+        cut = said is not None and said.translation_key == "dhw_legionella_unreachable_moved"
+        for issue_id, mine in (("dhw_legionella_unverified", not probe and self.attempt is not None),
+                               ("dhw_legionella_unreachable", probe and (self.attempt is not None or cut))):
+            if not mine and handed(self.hass, issue_id, self.entry_id):
+                clear_issue(self.hass, issue_id, self.entry_id)
 
     def _adopt(self, record: CycleRecord) -> None:
         """Take a stored record as this guard's state."""

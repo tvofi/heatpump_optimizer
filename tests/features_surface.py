@@ -13192,16 +13192,18 @@ R.check("a reload that hands over a payload without a plan keeps the no-plan not
         "control: with a plan, neither", _sf_firsts == [(True, [3600.0]), (False, [])], f"{_sf_firsts}")
 
 
-_SF_LATCHED = ("accuracy_drift", "cop_degradation", "freq_watchdog", "dhw_disinfection_switch_lost_switch.x",
-               "dhw_legionella_unreachable", "dhw_legionella_unverified")
+_SF_LATCHED = ("accuracy_drift", "cop_degradation", "dhw_disinfection_switch_lost_switch.x", "freq_watchdog")
+_SF_SHORT = ("dhw_legionella_unreachable", "dhw_legionella_unverified")
 
 
-def _sf_borne_out(stands):
-    """The adopted notices left once an entry has read stores in which each latch stands, or none does."""
-    coord = _sf_coord(entry_id="l", dhw_enabled=True, dhw_tank_volume=200.0, dhw_legionella_enabled=True,
+def _sf_borne_out(stands, probe=None, handed=True, key=None):
+    """The notices left once an entry has read stores in which each latch stands, or none does: an update's, or its own."""
+    coord = _sf_coord(entry_id="l", dhw_enabled=True, dhw_tank_volume=200.0, dhw_legionella_enabled=True, dhw_temp_entity=probe,
                       heat_pump_power_entity="sensor.p", heat_pump_thermal_power_entity="sensor.q")
-    for issue_id in _SF_LATCHED:
-        _sf_issues.set_issue(coord.hass, issue_id, True, persistent=True, entry_id="l")
+    coord.hass.config_entries.entries[:] = [coord.entry]
+    for issue_id in (*_SF_LATCHED, *_SF_SHORT) if handed else _SF_SHORT:
+        _sf_issues.set_issue(coord.hass, issue_id, True, persistent=True, translation_key=key, entry_id=None if handed else "l")
+    _sf_issues.adopt(coord.hass)
     coord._learned.cop_health_cusum.tripped = coord._snapshot_ring.alarmed = coord._freq_fallback = stands
 
     async def learned():
@@ -13212,16 +13214,33 @@ def _sf_borne_out(stands):
     coord._learned.async_load, coord._legionella.store.async_load = learned, record
     for load in (_sf_coordinator._async_start_learned(coord), coord._async_load_snapshots(), coord._legionella.async_load()):
         _fl_aio.run(load)
-    return _sf_up(coord.hass)
+    return tuple(_sf_up(coord.hass))
 
 
-_sf_borne = {stands: _sf_borne_out(stands) for stands in (True, False)}
+_sf_borne = [_sf_borne_out(*case) for case in (
+    (True, "sensor.t"), (True, None), (False, "sensor.t"), (False, None),
+    (False, "sensor.t", True, "dhw_legionella_unreachable_moved"), (False, None, True, "dhw_legionella_unreachable_moved"),
+    (False, "sensor.t", False), (False, None, False))]
 R.check(
-    "a notice handed to an entry whose own stores do not bear it out goes when they are read; null control: one whose "
-    "latch stands stays",
-    _sf_borne == {True: sorted(_SF_LATCHED), False: []},
-    f"{_sf_borne}",
+    "a notice an update handed to an entry whose own stores do not bear it out goes when they are read, and a missed "
+    "disinfection is judged by the tank sensor too; null controls: one whose latch stands stays, one of a cycle cut off "
+    "stays with a sensor, and the entry's own stays",
+    _sf_borne == [(*_SF_LATCHED[:3], _SF_SHORT[0], _SF_LATCHED[3]), (*_SF_LATCHED[:3], _SF_SHORT[1], _SF_LATCHED[3]), (), (),
+                  (_SF_SHORT[0],), (), _SF_SHORT, _SF_SHORT], f"{_sf_borne}",
 )
+
+
+def _sf_swapped(named, configured):
+    """Whether a kept notice naming ``named`` outlives the save that configures ``configured``."""
+    hass = _SfHass({})
+    _sf_issues.set_issue(hass, "n", True, placeholders={"entity_id": named} if named else None, entry_id="k")
+    _sf_issues.release(hass, "k")
+    return _sf_issues.keep(hass, "n", "k", configured)
+
+
+_sf_swaps = [_sf_swapped(*case) for case in (("switch.a", "switch.a"), ("switch.a", "switch.b"), (None, "switch.b"), ("switch.a", None))]
+R.check("a notice is not kept for an entity the settings no longer name; null control: the same one, or a text that names none",
+        _sf_swaps == [True, False, True, True], f"{_sf_swaps}")
 
 #: How a notice outlives a reload, by its key or the longest stem of it: "cycle", each cycle has the evidence;
 #: "stored", the evidence or the notice itself is stored; "domain", no entry's; else the word that keeps it.
@@ -13331,7 +13350,7 @@ def _sf_kept_by():
         raised = [False]
 
         def step(good):
-            switch = _SfNS(controlling=True, failed=False if good and runs else None, failed_entity=None)
+            switch = _SfNS(controlling=True, failed=False if good and runs else None, failed_entity=None, entity_id="switch.d")
             raised[0] = _sf_notices.write_failed(hass, "k", switch, raised[0], lambda: runs or not good)
         return step
 
