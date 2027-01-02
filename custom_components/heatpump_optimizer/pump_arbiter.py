@@ -189,7 +189,7 @@ from .const import (
     MODE_OFF,
     PUMP_DUTY_MODES,
     SOLVING_MODES,
-    SPACE_SETPOINT_WATER_UNITS,
+    SPACE_SETPOINT_WATER_UNITS, finite_float,
 )
 from .arbiter_record import (
     NIGHT_KEYS as _NIGHT_KEYS,
@@ -206,7 +206,6 @@ from .entry_config import EntryConfig
 from .entry_tasks import EntryTasks
 from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
-from .const import finite_float
 from .tank_memory import store_probes
 from .pump_slots import (
     SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, differs as _differs, entities as _entities, observed,
@@ -1929,15 +1928,11 @@ async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> Non
     A switch-on (``on`` with the switch reading off) writes the mode the
     step owes ahead of it (:func:`_lead_mode`); every other write is
     :func:`switch_supply` alone, as before. One that did not arrive is the
-    step tick's to send again (``ArbiterState.supply_told``, D16-s2-02), unless
-    the switch shows it since or a person set it, which the watch tells.
+    step tick's to send again (``ArbiterState.supply_told``, D16-s2-02).
     """
     await _lead_mode(coord, on)
-    told = state_for(coord).supply_told
-    told.sending(float(on))
-    off_restore.watch_switch(coord.hass, coord.entry, entity_id, lambda: told)
-    if await switch_supply(coord.hass, coord.entry, coord.arbiter_inputs().config, entity_id, on, reason) is not Sent.OWED:
-        told.asked = None
+    await off_restore.tell_switch(coord.hass, coord.entry, entity_id, state_for(coord).supply_told, on, switch_supply(
+        coord.hass, coord.entry, coord.arbiter_inputs().config, entity_id, on, reason))
 
 
 def cooling_mode(inp: ArbiterInputs, signals: Any = None) -> Any:

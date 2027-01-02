@@ -103,7 +103,7 @@ from .const import DOMAIN, MODE_OFF, finite_float
 from .inputs import reads_on, switch_reads
 from .log_latch import log_held
 from .store import QuarantiningStore, load_mapping, save_held
-from .write_record import Standing, by_person, delivers_to
+from .write_record import Sent, Standing, by_person, delivers_to
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -686,6 +686,17 @@ def watch_switch(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, entit
         on = reads_on(getattr(state, "state", None), entity_id)
         return None if on is None else float(on)
     watch_change(hass, entry, entity_id, standing, shown, lambda: 0.0)
+
+
+async def tell_switch(
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, entity_id: str, told: Standing, on: bool, write: Awaitable[Sent],
+) -> None:
+    """Await ``write``, which switches the entity ``on`` or off; ``told`` asks for it until it has landed or is held, and
+    where it is owed until the switch shows it or a person sets another value (:meth:`.Standing.saw`)."""
+    told.sending(float(on))
+    watch_switch(hass, entry, entity_id, lambda: told)
+    if await write is not Sent.OWED:
+        told.asked = None
 
 
 def _stop_switches(config: Any) -> dict[str, Restorer]:
