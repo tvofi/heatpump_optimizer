@@ -16,7 +16,7 @@ time; tokens (model x effort x runs); API calls; standing CPU (Pi-class, CI
 runners); complexity (lines, new files, checks, hot files, review rounds);
 maintenance; induced work. A countermeasure takes `root-cause.md` section 5's
 rungs in order. Even or marginal: REJECT; unmeasured: DEFER, never ACCEPT.
-Blocking no production merge: LOG, bar the exemption in `dev/audit/README.md`.
+Blocking no production merge: LOG, bar the exemption in `ratchet-budgets.md`.
 An exemption ACCEPT (over 20% on a `ratchet-budgets.md` measure) says so; its
 PR records it.
 

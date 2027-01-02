@@ -8,8 +8,8 @@ section 11's conditions are checked before a line is sent.
 **Instruments:** `train.sh` on its recommended defaults (`RECOMMENDED`),
 detached under `daemonize.py`. A verdicted pull request joins the live train
 (`train.sh add`) as its next batch, never waiting; only a differing-flag waiver
-waits for its own train. Track S heads (budget-file, code-owned policy, or
-claim-file) take the serial route (`--pre-flight` parks for owner/mandate
+waits for its own train. Track S heads (a workflow, claim,
+grader or budget file, or a bot head) take the serial route (`--pre-flight` parks for owner/mandate
 review). Critical-path pull requests go first. All merges land through standard
 ruleset `23698884` (`train.sh` / `merge_pr.sh`). `postmerge.py` runs after each
 merge: report its `OWED` lines, redo nothing by hand.
@@ -20,7 +20,7 @@ Write it so no negated closing keyword can arise ("**leaves #N open**"), and
 never with a custom `--subject`: four readers parse it (#2423).
 
 **Run `tools/pr/preflight.sh <intended>...` on stdin before merge as a filter,
-not proof** (empty stdin exits 0 silently; held-open stdin blocks; checks are
+not proof** (on empty stdin it checks no keyword and exits 0; held-open stdin blocks; checks are
 per number, not occurrence; newline-split keywords are invisible to it).
 
 **The load-bearing check is after the merge**: read which issues the merge
