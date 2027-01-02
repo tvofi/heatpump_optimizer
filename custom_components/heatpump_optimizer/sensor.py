@@ -1948,7 +1948,7 @@ class PredictedIndoorTempSensor(HeatPumpOptimizerSensorBase):
     nothing acts on; ``waiting_for`` says which.
     """
 
-    _gates = (_evidence(_no_governing_plan),)
+    _gates = (_evidence(_no_governing_plan), PLAN_IN_FORCE)
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_device_class = SensorDeviceClass.TEMPERATURE

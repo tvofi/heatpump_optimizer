@@ -22993,7 +22993,11 @@ class HeatpumpOptimizerCard extends PlanCard {
     // depends on nothing that happened before it (#141).
     this._patternSeq = 0;
 
-    const anyData = this._series.some((s) => s.hasData);
+    // A thermometer's reading or the solar curve is no plan: where the plan was
+    // dropped for its age, they do not stand in for saying so.
+    const tooOld = planTooOldText(this.plan);
+    const planned = ["space", "dhw"].some((kind) => this.plan.forecastOf(kind).length);
+    const anyData = this._series.some((s) => s.hasData) && (planned || !tooOld);
 
     // D4-s1-01: HA's dark mode is `hass.themes.darkMode`, a profile setting
     // the user can flip independently of the OS's own light/dark preference
@@ -23007,7 +23011,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     // Which page an expanded dialog opens on. Decided here, where `anyData`
     // is known, and only while the dialog is actually open, so a tab the user
     // chose themselves is never overridden by a later refresh.
-    this.dialog.pickDefaultPage(anyData);
+    this.dialog.pickDefaultPage(anyData || tooOld);
     const savingsTile =
       this.dialog.expanded && this.dialog.activePage() === "savings";
     // The series chips and their dashed-line notes are the expanded view's
@@ -23025,7 +23029,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     // An install with genuinely nothing published stays as it was: no plan
     // and no topology is nothing to expand to, and the diagnostics below are
     // the whole answer.
-    const expandable = anyData || anySetup;
+    const expandable = anyData || anySetup || !!tooOld;
 
     // Each render re-records which width each copy was built for; a closed
     // dialog must not leave last time's number behind (D4-01). The setup
@@ -23079,7 +23083,7 @@ class HeatpumpOptimizerCard extends PlanCard {
               ? advisorPageHtml(this)
               : page === "health"
               ? healthPageHtml(this)
-              : anyData || planTooOldText(this.plan)
+              : anyData || tooOld
                 ? `${stats}${this.plan.awayStripHtml()}${this.boostStrip.html(Date.now(), "dlg-")}${anyData ? this._chartBlock(built, true) : this.plan.noPlanHtml()}${this.whatIf.html()}`
                 : this.plan.noPlanHtml();
       dialog = this.dialog.html({

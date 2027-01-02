@@ -13816,14 +13816,16 @@ check("without an indoor reading the corner now label is absent",
   const pDropped = pillOf(build(noPlans(staleStates)));
   check("#5141 pill: plans dropped for being too old read stale, not that none was made",
     !!pDropped && pDropped.key === "stale" && pDropped.tone === "warn", JSON.stringify(pDropped));
-  const emptyPlans = (states) => {
+  const emptyPlans = (states, others) => {
     const out = noPlans(states);
-    delete out[SOLAR_ID]; // its curve alone still draws a chart, under the same pill
+    // What else the chart can draw: the solar curve and the tank thermometer.
+    if (others) out["sensor.heat_pump_optimizer_dhw_temperature"] = { state: "51.0", attributes: {} };
+    else delete out[SOLAR_ID];
     for (const id of [DEFAULT_SPACE, DEFAULT_DHW]) out[id] = { ...out[id], attributes: { ...out[id].attributes, forecast: [], slots: [] } };
     return out;
   };
-  const said = [staleStates, idle()].map((states) => {
-    const card = build(emptyPlans(states));
+  const said = [[staleStates, true], [staleStates, false], [idle(), false]].map(([states, others]) => {
+    const card = build(emptyPlans({ ...states }, others));
     const face = card.shadowRoot.innerHTML;
     card._onCardClick({});
     card.dialog.page = "plan";
@@ -13831,8 +13833,8 @@ check("without an indoor reading the corner now label is absent",
     return [face, card.shadowRoot.innerHTML.slice(face.length / 2)].map((html) =>
       [html.includes(">No new plan for more than 90 min"), html.includes("No plan data available yet.")]);
   });
-  check("#5141: with the plan too old the card says so, on its face and on the plan page; null: a card waiting for its first plan does not",
-    JSON.stringify(said) === "[[[true,false],[true,false]],[[false,true],[false,true]]]", JSON.stringify(said));
+  check("#5141: with the plan too old the card says so, on its face and on the plan page, with a tank thermometer and a solar curve to draw as without; null: a card waiting for its first plan does not",
+    JSON.stringify(said) === "[[[true,false],[true,false]],[[true,false],[true,false]],[[false,true],[false,true]]]", JSON.stringify(said));
   const until = new Date(FROZEN + 2 * 3600e3);
   const manStates = withPlan(fbStates, "space",
     { attributes: { manual_override: { active: true, expires_at: until.toISOString() } } });
