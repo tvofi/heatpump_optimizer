@@ -1,0 +1,27 @@
+loop reversed | guard_pins.py rc=1 ok=1246 fail=2 35s
+      FAIL R12-BATCH-E-V6 thermal_model nameplate, dual-slab trajectories/batch/dhw, stiffness, update_slab
+      FAIL R12-BATCH-E-A emitters slabs, with_upper_slab, slab_estimates, circuit_nodes, read_fields, with_zone_temperatures, upper_heat_share
+      STDERR DHW anti-legionella boost has run for 12 h without completing; recording what it achieved
+store reversed | features_surface.py rc=1 ok=1480 fail=2 168s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('dhw_profile', 9, 0), ('dhw_draws', '06-09', ''), ('manual_plan', '2027-01-02T19:52:07.951065+00:00', None), ('snapshots', [{'taken_at': '2027-01-01T23:52:07.968414+00:00', 'healthy': True, 'unhealthy_input': None, 'alarmed_at_capture': False, 'accuracy': {'temperature_bias': 0.1}, 'l
+      FAIL a startup read that never ends still lets the unload end, and its store keeps the document (#5143)  [(waiting save ended, stored flag) = (True, None)]
+      STDERR heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+block reversed | block_duty.py rc=0 ok=286 fail=0 18s
+block reversed | features_actuation.py rc=1 ok=371 fail=4 104s
+      FAIL R11-D12-no-indoor-house: the cold rails read a stand-in house as unknown -- below -10 degC the lease hands space heat back, the space block releases cold and the hot-water lease ends; an indoor reading (either quorum) and a room quorum stay the room they measure  [{'indoor 22, quorum': (True, False, None, 'dhw'), 'indoor 22, no quorum': (True, False, None, 'dhw'), 'indoor 20, quorum': (True, True, 'the house is 
+      FAIL R11-D12-no-indoor-learners x resume margins: a held-off space block's resume test widens a measured room's floor and cold lease by their margins, never reads the stand-in as a room at the floor, and below the widened rail reads it as unknown (cold)  [{'floor, indoor 18.0': (None, None), 'floor, absent, no quorum': (None, None), 'cold, indoor 21.3': ('the house is below its plan while it is cold outside', None), 
+      FAIL D17-s3-02: the block is released within 0.3 K of the first zone's comfort floor in force less 1.5 K, never below 15 degC, and not above it, whichever way the zones were made  [{'floor 19': (None, None), 'floor 21': (None, None), 'floor 18': (None, None), 'two floors': (None, None), 'form, first 23/23': (None, None), 'form, first 20/18.5': (None, None), 'form, first 23/23, away to 18': (None, None), 'form, no tar
+      FAIL zones from the options form: the power guard, the space pump and a comfort pin hold each to the floor the plan gives it, not to the house's  [{"both over their own floors, the hall under the house's": (True, True, True), 'the hall at its own floor': (True, True, True), 'the hall under its own floor': (True, True, True), "the bath under its own floor, over the house's": (True, True, True), 'the bath 0.2 over it':
+      STDERR AttributeError: 'HeatPumpOptimizerCoordinator' object has no attribute 'comfort_floors_c'
+loop reversed | features_model.py rc=1 ok=1263 fail=3 503s
+      FAIL where only the upper floor has a slab, the floor return is not that slab's reading: state, record and view are as without the sensor  [[(33.9, 33.9), (37.47, 37.47), (38.541, 38.541)] [(22.0, 22.0), (22.295856150369765, 22.295856150369765), (22.561578413550418, 22.561578413550418)] {'slab_c': 38.541} {'slab_temperature': 38.541, 'upper_slab_temperature': 'absent'}]
+      FAIL a restart of such a house takes the kept slab back, with the sensor as without it  [[(33.9, 33.9)] [(24.202949611667233, 24.202949611667233)]]
+      FAIL a second slab is published beside the first, only where there are two; the battery says which one is read  [{'slab_temperature': 27.459999999999997, 'upper_slab_temperature': 25.731251777667264} {'upper_floor_temperature': True, 'lower_floor_temperature': True, 'floor_return_temperature': True, 'slab_temperature': True, 'buffer_tank_temperature': False, 'dhw_temperature': False, 'outdoor_temperature': True} {'up
+      STDERR Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+tibber reversed | features_plan.py rc=1 ok=263 fail=0 306s
+      STDERR AttributeError: 'list' object has no attribute 'price_suffix'
+tibber reversed | features.py rc=1 ok=4181 fail=2 742s
+      FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']
+      FAIL a worker that dies mid-reply is a transport fault, not a timeout  [raised ProcessWorkerUnavailable('process worker exited rc=0: pickle data was truncated') after 1.20 s]
+      STDERR AttributeError: 'NoneType' object has no attribute 'get'
+END

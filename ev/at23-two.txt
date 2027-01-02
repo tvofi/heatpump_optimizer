@@ -1,0 +1,12 @@
+two the join: 1256 values
+   sl   against the join: 0 values differ {} 
+   lb   against the join: 0 values differ {} 
+   l    against the join: 0 values differ {} 
+   sb   against the join: 66 values differ {'24 booted': 35, '25 +1 h': 25, '26 disk at t': 6} .payload.battery.hours_of_autonomy x2, .payload.predicted_savings x2, .payload.current_action.why_now.channels x2, .payload.savings_percentage x2, .payload.reading_ok.slab_temperature x2, .payload.battery.round_trip_efficiency_6h x2, .payload.battery.stored_energy_kwh x2
+   s    against the join: 66 values differ {'24 booted': 35, '25 +1 h': 25, '26 disk at t': 6} .payload.battery.hours_of_autonomy x2, .payload.predicted_savings x2, .payload.current_action.why_now.channels x2, .payload.savings_percentage x2, .payload.reading_ok.slab_temperature x2, .payload.battery.round_trip_efficiency_6h x2, .payload.battery.stored_energy_kwh x2
+   b    against the join: 66 values differ {'24 booted': 35, '25 +1 h': 25, '26 disk at t': 6} .payload.battery.hours_of_autonomy x2, .payload.predicted_savings x2, .payload.current_action.why_now.channels x2, .payload.savings_percentage x2, .payload.reading_ok.slab_temperature x2, .payload.battery.round_trip_efficiency_6h x2, .payload.battery.stored_energy_kwh x2
+   main against the join: 66 values differ {'24 booted': 35, '25 +1 h': 25, '26 disk at t': 6} .payload.battery.hours_of_autonomy x2, .payload.predicted_savings x2, .payload.current_action.why_now.channels x2, .payload.savings_percentage x2, .payload.reading_ok.slab_temperature x2, .payload.battery.round_trip_efficiency_6h x2, .payload.battery.stored_energy_kwh x2
+   plan kWh slb [10.62, 1.75] slab [20.12, 19.77] block ['the room is at the safety floor', True]
+   plan kWh sl [10.62, 1.75] slab [20.12, 19.77] block ['the room is at the safety floor', True]
+   plan kWh l [10.62, 1.75] slab [20.12, 19.77] block ['the room is at the safety floor', True]
+   plan kWh main [3.82, 1.75] slab [37.47, 38.86] block ['the room is at the safety floor', True]

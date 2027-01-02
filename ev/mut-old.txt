@@ -1,0 +1,44 @@
+none | features_cycle.py rc=0 ok=108 fail=0 10s
+pump_duty | features_cycle.py rc=1 ok=107 fail=1 12s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('pump_duty', {'silent': False}, {})]]
+      STDERR No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+boost persist | features_cycle.py rc=0 ok=108 fail=0 10s
+boost schedule | features_cycle.py rc=1 ok=106 fail=2 14s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('boost', True, None)]]
+      FAIL a startup read that never ends still lets the unload end, and its store keeps the document (#5143)  [(waiting save ended, stored flag) = (True, None)]
+      STDERR No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+boost both | features_cycle.py rc=1 ok=106 fail=2 12s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('boost', True, None)]]
+      FAIL a startup read that never ends still lets the unload end, and its store keeps the document (#5143)  [(waiting save ended, stored flag) = (True, None)]
+      STDERR No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+room_source | features_cycle.py rc=1 ok=107 fail=1 11s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('room_source', 5.0, 0.0)]]
+      STDERR No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+manual_plan | features_cycle.py rc=1 ok=107 fail=1 12s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('manual_plan', '2026-01-16T02:00:00+00:00', None)]]
+      STDERR No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+snapshots | features_cycle.py rc=1 ok=107 fail=1 11s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('snapshots', [{'taken_at': '2026-01-15T06:00:00+00:00', 'healthy': True, 'unhealthy_input': None, 'alarmed_at_capture': False, 'accuracy': {'temperature_bias': 0.1}, 'learners': {'thermal': {'scale': 1.0}}}], [])]]
+      STDERR No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+dhw_profile | features_cycle.py rc=1 ok=107 fail=1 9s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('dhw_profile', 9, 0)]]
+      STDERR No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+dhw_draws | features_cycle.py rc=1 ok=107 fail=1 9s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('dhw_draws', '06-09', '')]]
+      STDERR No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+legionella | features_cycle.py rc=1 ok=107 fail=1 11s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('legionella', '2026-01-12T06:00:00+00:00', None)]]
+      STDERR No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+notifier | features_cycle.py rc=1 ok=107 fail=1 11s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('notifier', {'k': 'v'}, {})]]
+      STDERR No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+room_record | features_cycle.py rc=1 ok=107 fail=1 11s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('room_record', '29474220', '')]]
+      STDERR No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+tank_memory | features_cycle.py rc=1 ok=107 fail=1 13s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('tank_memory', 51.0, None)]]
+      STDERR No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+store calls before the wait | features_cycle.py rc=1 ok=107 fail=1 11s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('dhw_profile', 9, 0), ('dhw_draws', '06-09', ''), ('manual_plan', '2026-01-16T02:00:00+00:00', None), ('snapshots', [{'taken_at': '2026-01-15T06:00:00+00:00', 'healthy': True, 'unhealthy_input': None, 'alarmed_at_capture': False, 'accuracy': {'temperature_bias': 0.1}, 'learners': {'th
+      STDERR No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+END

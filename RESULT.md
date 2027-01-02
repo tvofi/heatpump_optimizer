@@ -1,5 +1,43 @@
-INCOMPLETE
+Fix review: merge c30f79a4c5020cd7af2eb1f7c7b33f1435351133
 
-# Join review: v12.0.1, four repairs in one batch
+Under review: the join of #5188, #5143, #5108 and #5176 for v12.0.1, on main 33fe6194ce6a. The members keep their own verdicts; this one judges what joining them did.
+No finding on code, tests or harness. Notes 1 to 3 are sentences of BODY.md to repair before the pull request opens: note 1 turns one of its checks red.
 
-Joined head under review: `5a84ca0d97c8a9a8ca8dc6d6e253eee7f96f5965`, base `33fe6194ce6a07596ec3d4f69a6a3cf71daa6a65`.
+Names: t is tibber-home, s store-save, l loop-reading, b block-floor. "slb" is main plus the production changes of those three, "main" is main's production code, both with the joined head's tests. `ev/` holds the scripts and their outputs (JOIN_TREE is a checkout of the head, JOIN_OUT the output folder).
+
+## What ran
+
+1. History. `batch_build.py check` calls all five merges mechanical: each is byte for byte what the merge drivers write, so no conflict was resolved by hand. The three hand-made commits (e82e1c4075, f296f21b37, 5a84ca0d97) touch tests and ledger rows only. Read whole: no check's condition changes, and every structure budget that moves goes down. The check's one refusal is store-save, whose verdict reads request_changes; both repairs it asks for are in the join. The check does not find the members' refs by their names, so it got the verdict files by hand.
+2. Union. The members' production, docs and harness changes, applied to main in all 24 orders, give the joined files byte for byte: no line that is in no member, no member's line missing (`union.txt`). Code of two members meets in boost.py and coordinator.py (s, b), text in strings.json and its six languages (t, l).
+3. Final head: 5a84ca0d97c8 plus nine mutation-ledger files, nothing else. `mutation_table.py --scope changed --base 33fe6194ce6a --max 0` passes, 0 of 13607 sites unpinned. All nine rows driven again: the eight Tibber rows die in the #5188 checks (`rows.txt`), the tank row in the check of tests/features_dhw.py on how often the reading is saved.
+4. Houses. The whole entry on the test rig, 26 steps: blocked heating while the room falls to 15.2, a restart with every store read held back while eight savers and a cycle run, a fixed plan with away and a hot-water boost, a second such restart, a reload. The first two houses ran in all 16 subsets of the members, the others in main, each member, pairs and the join. Trees with t had an account whose first home has no subscription; main does not set up on it. A value is one field of the payload, the entities, the pump's writes or the stored documents at one step; the solve time and the peak threshold follow the machine's clock and are left out.
+
+   | house | values a run | the join differs from main | a member's own value | a pair's value | all three together | only in the join |
+   |---|---|---|---|---|---|---|
+   | radiators below, floor heating above, loop sensor at 38 C, floor 19 | 10863 | 1195 | 636 | 495 | 64 | 0 |
+   | zones of its own, the first at 17 | 10986 | 105 | 104 | 1 | 0 | 0 |
+   | all four situations in one house, first zone at 23 | 11028 | 908 | 858 | 50 | 0 | 0 |
+   | the same, first zone at 17 | 10986 | 143 | 143 | 0 | 0 | 0 |
+   | mirrored: floor heating below, a loop sensor | 10952 | 895 | 799 | 96 | 0 | 0 |
+
+   - The 64 stand in the last three steps and in the duty log. Given one and the same history, those steps of the join equal l alone in all 1256 values (`at23-two.txt`), so they come from different histories, not from code that meets.
+   - In the first house 80 values that one member moves stand at main's again in the join: 10 by landing order, 9 of the hot-water plan at one step, 61 from one pump write at 17.5 and the counts that follow from it. None is a state of the block or of the slab (`back-two.txt`).
+   - b does in the join what it does alone: the block lets go at the economy floor of the first zone, without b at 15.2. Where that floor lets it go at once, the pump gets the same writes as in a house nobody blocked (`press.txt`).
+   - With s no stored value is lost at the two restarts in any house; without s the pump duty is lost at the first, the fixed plan and the pump duty at the second, in every house. (The one notifier value the outputs list in every tree is an empty record that got its first entry.)
+   - With l the slab starts at 22.0 and the first plan holds 14.1 kWh of space heat, without l 37.5 and 0.0. In the houses with zones of their own and in the mirror l changes nothing, alone or joined.
+   - t changes nothing once an account prices the plan, except the order in which held-back reads land. Two runs of main differ by that order too.
+5. Setup refused, then tried again, 16 trees: with t the refusal names homes 2 and 3, without t it says that no price covers the step. Two retries, one with the reads held back, end alike in every tree, and the block and away survive (`notready.txt`).
+6. Update on the documents v12.0.0 wrote, block pressed before it, two houses (`update.txt`). With s nothing is lost; without s the pump duty is lost in 4 of 7 boots. With l the slab, stored as 38.5, stands at 30.9 after the first boot and comes down over hours, so the plan holds too little heat at first, as NOTES.md says; its "then too much" is the member's own measurement and was not repeated. 18 values change only in the join, all equal to the pair l+b: at 17.5 b lets the block go and l's plan asks for heat, so the pump heats the rooms there, which neither does alone. That is the outcome both repairs want. (The 11 accuracy values that leave in every tree, main included, are a draw record without samples.)
+7. The finders' harnesses, main to join: sources.py second home planned 0 to 1, every other row equal; h_m2_races.py 10 savers to 2, the two the member's verdict explains; h_findings.py F2 2.25 to -0.25 K; loop_return.py at 38 C 0.00 to 16.54 kWh, the figure of a house without that sensor, one-zone and mirrored houses equal at both ends (`finders.txt`).
+8. Moved checks. The block's 272 lines are the member's, with one import added. Each saver's old line put back alone is caught by the same named check in the old place and in the new one, with the same one survivor in both, which the member's verdict explains (`mut-old.txt`, `mut-savers.txt`). The old place had a frozen clock and the new one has the machine's: 144 frozen instants and 24 running ones give 0 failures, 48 without the repair (`clock-frozen.txt`). The new script's closure holds every file of the old one's.
+9. Four controls in the joined tree, one member's production code reversed at a time: store-save, tests/features_surface.py 2 fail; loop-reading, tests/features_model.py 3 of 1266 and tests/guard_pins.py 2; block-floor, tests/features_actuation.py 4, and with only the old constant put back 3, its own check among them; tibber-home, tests/features.py and tests/features_plan.py end red, and with only the old rule put back two of the three #5188 checks fail by name (`mut-whole.txt`, `mut-pure.txt`, `rows.txt`). Unchanged, each of these passes.
+10. Gate. This diff touches tests/closures.json, so its gate is the full one, 45 scripts. The recorded run at 5a84ca0d97c8 holds 20 of them, all passing, golden drift included. Of the others, 23 pass here on the final head (`unrun-scripts.txt`; card_drift.mjs once tests/plan_view.py had written its plan data), and tests/arch_score.py was still running when this was pushed. tests/stress.py is not run: the gate leaves it out when a diff does not touch it.
+11. BODY.md, NOTES.md and TITLE.txt at 62075d22f0d3, each claim, figure, closing line and carry against the tree. `policy_lint.mjs --pr-body` reports no error, the four issues are open and carry the titles the body gives, the line freeze holds. The release note's sentence on a zone's own target holds: first zone at 15, 17, 21 and 23 gives floors of 14.5, 16.5, 20.5 and 22.5, main 19.0 for all four (`floors.txt`). What is wrong is in notes 1 to 3.
+
+## Notes, none blocking
+
+1. BODY.md lines 82 and 86: `tools/audit/carry_audit.py check` refuses `Carry: #5144` (BAD-DEST, no owner), and pr-contract.yml runs it on every body. The issue's row stands on the roster branch, not in this tree, and the audit looks up an issue number in the tree only. `Carry: R13-SEAM-LIFECYCLE`, the group that holds #5144, passes. Line 82 also says that the row stands in the tree's roster file.
+2. BODY.md line 48: "the plan held no hot water at 38 degrees" should say no space heat. Hot water was 4.84 kWh with and without the repair.
+3. BODY.md line 42: three checks in tests/block_duty.py pass the stand-in coordinator, not two; the third is the room's resume margin. Line 50: 3 of 1266 on the joined head, not of 1228. Line 78: the recorded run is not the whole suite, see point 10.
+4. tests/block_duty.py stays green with #5108 put back, because its stand-in answers 15.0. tests/features_actuation.py is what holds that repair.
+5. tests/features.py and tests/features_plan.py end by an exception on the old Tibber parser, as the body says.

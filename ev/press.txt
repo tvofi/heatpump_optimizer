@@ -1,0 +1,9 @@
+Tree slb, all four situations in one house, first zone at 23: the block pressed against no block at all
++1 h                               compared ['writes']: different []
+room 18.5                          compared ['writes']: different []
+room 17.5                          compared ['writes']: different []
+room 16.0                          compared ['writes']: different []
+room 15.2                          compared ['writes']: different []
+room 18.7                          compared ['writes']: different []
+after the parked boot              compared ['writes']: different []
++10                                compared ['writes']: different []

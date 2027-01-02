@@ -1,0 +1,23 @@
+md_tables.mjs rc=0 2s ok=0 fail=0  :: RESULT doc_misrendered_lines=0 count
+layout.py rc=0 40s ok=55 fail=0  :: layout self-test: ok
+open_meteo.py rc=0 7s ok=92 fail=0  :: ALL OPEN-METEO CHECKS PASSED
+env_drift.py---claims-only rc=0 3s ok=0 fail=0  :: claims hygiene: 33fe6194ce6a07596ec3d4f69a6a3cf71daa6a65 ok
+frontend.py rc=0 1s ok=22 fail=0  :: ALL FRONTEND CHECKS PASSED
+ha_contract.py rc=0 3s ok=135 fail=0  :: ALL 4 convention checks PASSED
+wood_advisor.py rc=0 9s ok=38 fail=0  :: ALL 38 wood-advisor checks PASSED
+solar_alignment.py rc=0 2s ok=14 fail=0  :: ALL SOLAR ALIGNMENT CHECKS PASSED
+setup_check.py rc=0 51s ok=396 fail=0  :: ALL 396 SETUP CHECK CHECKS PASSED
+deployment_shape.py rc=0 37s ok=34 fail=0  :: ALL DEPLOYMENT SHAPE CHECKS PASSED
+boost_duration.py rc=0 4s ok=75 fail=0  :: ALL 75 BOOST DURATION CHECKS PASSED
+assistant.py rc=0 27s ok=217 fail=0  :: ALL 217 assistant checks PASSED
+manual_plan.py rc=0 25s ok=187 fail=0  :: ALL 187 manual plan checks PASSED
+card_drift.mjs rc=1 0s ok=0 fail=1 FAIL: plan payload /tmp/plandata-6ccc2f4ad5e2.json not found -- run tests/plan_view.py first :: FAIL: plan payload /tmp/plandata-6ccc2f4ad5e2.json not found -- run tests/plan_view.py first
+validate.py rc=0 38s ok=0 fail=0  :: NO ISSUES
+harness_headers.py rc=0 153s ok=123 fail=0  :: ALL 123 HARNESS HEADER CHECKS PASSED
+edge.py rc=0 48s ok=23 fail=0  :: ALL EDGE CASES PASS
+cycle_lane.py rc=0 160s ok=0 fail=0  :: ALL 30 checks PASSED
+backtest.py rc=0 64s ok=25 fail=0  :: ALL 25 BACKTEST CHECKS PASSED
+typing_ruler.py rc=0 0s ok=14 fail=0  :: ALL 14 typing-ruler source checks PASSED
+optimality.py rc=0 131s ok=116 fail=0  :: ALL 116 OPTIMALITY CHECKS PASSED
+boost_drift_replay.py rc=0 220s ok=46 fail=0  :: ALL 46 BOOST DRIFT CHECKS PASSED
+arch_score_head.py rc=0 108s ok=18 fail=0  :: ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED

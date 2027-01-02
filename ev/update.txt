@@ -1,0 +1,62 @@
+=== update:two: trees main s l b slb tslb; 5956 values a run
+  tslb against slb: 11 {'.payload.contract_comparison.monthly_avg_spot_sek': 1, '.payload.insight.compressor_starts.month': 1, '.payload.contract_comparison.hourly_spot_sek': 1, '.payload.snapshots.last_taken': 1, '.payload.dhw_advisor.candidates': 1, '.payload.insight.compressor_starts.lifetime': 1}
+  the join differs from main in 646 values; 348 are one member's own, 280 combine members, 18 change only in the join [('17 room 17.0', '.payload.dhw_cost'), ('17 room 17.0', '.payload.heat_pump_signals.space_heat_available'), ('17 room 17.0', '.payload.dhw_energy_kwh'), ('16 room 17.5', '.act.select.mode'), ('16 room 17.5', '.writes'), ('16 room 17.5', '.act.number.flow')]
+  changed alone: {'s': 11, 'l': 534, 'b': 336}
+    13 after the parked boot       block 1 1 1 1 1 1 | plan kWh 0.0 0.0 11.1 0.0 11.1 11.1 | slab 38.5 38.5 30.9 38.5 30.9 30.9 | errors []
+    14 room 19.0                   block 1 1 1 1 1 1 | plan kWh 4.5 4.5 12.2 4.5 12.2 12.2 | slab 37.9 37.9 30.4 37.9 30.4 30.4 | errors []
+    15 room 18.2                   block 1 1 1 1 1 1 | plan kWh 8.2 8.2 16.4 8.2 16.4 16.4 | slab 37.2 37.2 30.0 37.2 30.0 30.0 | errors []
+    16 room 17.5                   block 1 1 1 r r r | plan kWh 11.5 11.5 19.6 11.5 19.6 19.6 | slab 36.5 36.5 29.6 36.5 29.6 29.6 | errors []
+    17 room 17.0                   block 1 1 1 r r r | plan kWh 14.4 14.4 22.0 14.4 21.9 21.9 | slab 35.8 35.8 29.2 35.8 29.2 29.2 | errors []
+    18 room 18.0                   block 1 1 1 r r r | plan kWh 13.0 13.0 19.8 10.8 20.1 20.1 | slab 33.9 33.9 27.9 35.8 28.1 28.1 | errors []
+    19 room 18.9                   block . . . . . . | plan kWh 11.1 11.1 17.3 4.7 16.6 16.6 | slab 32.3 32.3 26.9 38.0 27.2 27.2 | errors []
+    20 room 19.5                   block . . . . . . | plan kWh 9.3 9.3 15.3 4.8 15.2 15.2 | slab 32.3 32.3 26.2 36.1 26.4 26.4 | errors []
+    21 room 20.0                   block . . . . . . | plan kWh 8.5 8.5 14.2 0.0 14.0 14.0 | slab 31.0 31.0 25.5 34.4 25.7 25.7 | errors []
+    22 room 20.0                   block . . . . . . | plan kWh 9.4 9.4 14.4 6.3 14.4 14.4 | slab 29.9 29.9 24.9 32.9 25.1 25.1 | errors []
+    23 room 20.0                   block . . . . . . | plan kWh 10.4 10.4 15.1 7.3 14.9 14.9 | slab 28.9 28.9 24.4 31.6 24.6 24.6 | errors []
+    parked boot, main: 236 stored values, lost {'accuracy': 11, 'pump_duty': 3} changed {'energy': 1, 'pump_duty': 1, 'room_source': 1, 'slab_state': 2, 'snapshots': 2, 'tank_memory': 1}
+    parked boot, s: 236 stored values, lost {'accuracy': 11} changed {'energy': 1, 'pump_duty': 3, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1}
+    parked boot, l: 236 stored values, lost {'accuracy': 11} changed {'energy': 1, 'pump_duty': 3, 'room_source': 1, 'slab_state': 2, 'snapshots': 2, 'tank_memory': 1}
+    parked boot, b: 236 stored values, lost {'accuracy': 11, 'pump_duty': 3} changed {'energy': 1, 'pump_duty': 1, 'room_source': 1, 'slab_state': 2, 'snapshots': 2, 'tank_memory': 1}
+    parked boot, slb: 236 stored values, lost {'accuracy': 11} changed {'energy': 1, 'pump_duty': 3, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1}
+    parked boot, tslb: 236 stored values, lost {'accuracy': 11} changed {'energy': 1, 'pump_duty': 3, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1}
+=== update:both17: trees main s l b slb tslb; 6001 values a run
+  tslb against slb: 11 {'.payload.contract_comparison.monthly_avg_spot_sek': 1, '.payload.insight.compressor_starts.month': 1, '.payload.contract_comparison.hourly_spot_sek': 1, '.payload.snapshots.last_taken': 1, '.payload.dhw_advisor.candidates': 1, '.payload.insight.compressor_starts.lifetime': 1}
+  the join differs from main in 6 values; 6 are one member's own, 0 combine members, 0 change only in the join []
+  changed alone: {'s': 6, 'l': 0, 'b': 5}
+    13 after the parked boot       block 1 1 1 1 1 1 | plan kWh 17.5 17.5 17.5 17.5 17.5 17.5 | slab 21.3 21.3 21.3 21.3 21.3 21.3 | errors []
+    14 room 19.0                   block 1 1 1 1 1 1 | plan kWh 18.9 18.9 18.9 18.9 18.9 18.9 | slab 21.0 21.0 21.0 21.0 21.0 21.0 | errors []
+    15 room 18.2                   block 1 1 1 1 1 1 | plan kWh 20.7 20.7 20.7 20.7 20.7 20.7 | slab 20.8 20.8 20.8 20.8 20.8 20.8 | errors []
+    16 room 17.5                   block 1 1 1 1 1 1 | plan kWh 22.5 22.5 22.5 22.5 22.5 22.5 | slab 20.6 20.6 20.6 20.6 20.6 20.6 | errors []
+    17 room 17.0                   block 1 1 1 1 1 1 | plan kWh 23.9 23.9 23.9 23.9 23.9 23.9 | slab 20.4 20.4 20.4 20.4 20.4 20.4 | errors []
+    18 room 18.0                   block 1 1 1 1 1 1 | plan kWh 21.7 21.7 21.7 21.7 21.7 21.7 | slab 20.0 20.0 20.0 20.0 20.0 20.0 | errors []
+    19 room 18.9                   block . . . . . . | plan kWh 19.6 19.6 19.6 19.6 19.6 19.6 | slab 19.8 19.8 19.8 19.8 19.8 19.8 | errors []
+    20 room 19.5                   block . . . . . . | plan kWh 18.4 18.4 18.4 18.4 18.4 18.4 | slab 21.6 21.6 21.6 21.6 21.6 21.6 | errors []
+    21 room 20.0                   block . . . . . . | plan kWh 16.9 16.9 16.9 16.9 16.9 16.9 | slab 25.1 25.1 25.1 25.1 25.1 25.1 | errors []
+    22 room 20.0                   block . . . . . . | plan kWh 16.3 16.3 16.3 16.3 16.3 16.3 | slab 27.3 27.3 27.3 27.3 27.3 27.3 | errors []
+    23 room 20.0                   block . . . . . . | plan kWh 16.2 16.2 16.2 16.2 16.2 16.2 | slab 28.6 28.6 28.6 28.6 28.6 28.6 | errors []
+    parked boot, main: 240 stored values, lost {'accuracy': 11} changed {'energy': 1, 'pump_duty': 3, 'room_source': 1, 'slab_state': 2, 'snapshots': 2, 'tank_memory': 1}
+    parked boot, s: 240 stored values, lost {'accuracy': 11} changed {'energy': 1, 'pump_duty': 3, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1}
+    parked boot, l: 240 stored values, lost {'accuracy': 11} changed {'energy': 1, 'pump_duty': 3, 'room_source': 1, 'slab_state': 2, 'snapshots': 2, 'tank_memory': 1}
+    parked boot, b: 240 stored values, lost {'accuracy': 11, 'pump_duty': 3} changed {'energy': 1, 'pump_duty': 1, 'room_source': 1, 'slab_state': 2, 'snapshots': 2, 'tank_memory': 1}
+    parked boot, slb: 240 stored values, lost {'accuracy': 11} changed {'energy': 1, 'pump_duty': 3, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1}
+    parked boot, tslb: 240 stored values, lost {'accuracy': 11} changed {'energy': 1, 'pump_duty': 3, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1}
+two 18 only in the join; 18 of them equal to the pair l+b
+   16 room 17.5 .act.number.flow {'main': '25', 'l': '25', 'b': '25', 'lb': '50', 'slb': '50'}
+   16 room 17.5 .act.select.mode {'main': 'DHW (Hot Water)', 'l': 'DHW (Hot Water)', 'b': 'DHW (Hot Water)', 'lb': 'Heating + DHW', 'slb': 'Heating + DHW'}
+   16 room 17.5 .payload.current_action.power {'main': '0.0', 'l': '0.0', 'b': '0.0', 'lb': '4.0', 'slb': '4.0'}
+   16 room 17.5 .payload.current_action.power_normalized {'main': '0.0', 'l': '0.0', 'b': '0.0', 'lb': '0.75', 'slb': '0.75'}
+   16 room 17.5 .payload.space_plan.active_now {'main': 'False', 'l': 'False', 'b': 'False', 'lb': 'True', 'slb': 'True'}
+   16 room 17.5 .writes {'main': '[["switch", "turn_on", {"entity_id": "switch', 'l': '[["switch", "turn_on", {"entity_id": "switch', 'b': '[["switch", "turn_on", {"entity_id": "switch', 'lb': '#27d07b393a n=3 [["select", "select_option",', 'slb': '#27d07b393a n=3 [["select", "select_option",'}
+   17 room 17.0 .payload.dhw_cost {'main': '2.5475', 'l': '2.5475', 'b': '2.5475', 'lb': '2.475', 'slb': '2.475'}
+   17 room 17.0 .payload.dhw_energy_kwh {'main': '3.8', 'l': '3.8', 'b': '3.8', 'lb': '3.7', 'slb': '3.7'}
+   17 room 17.0 .payload.heat_pump_signals.concurrent_duties {'main': 'False', 'l': 'False', 'b': 'False', 'lb': 'True', 'slb': 'True'}
+   17 room 17.0 .payload.heat_pump_signals.mode {'main': 'Hot water only', 'l': 'Hot water only', 'b': 'Hot water only', 'lb': 'Heating and hot water', 'slb': 'Heating and hot water'}
+   17 room 17.0 .payload.heat_pump_signals.mode_key {'main': 'DHW', 'l': 'DHW', 'b': 'DHW', 'lb': 'HEATDHW', 'slb': 'HEATDHW'}
+   17 room 17.0 .payload.heat_pump_signals.mode_state {'main': 'DHW (Hot Water)', 'l': 'DHW (Hot Water)', 'b': 'DHW (Hot Water)', 'lb': 'Heating + DHW', 'slb': 'Heating + DHW'}
+   17 room 17.0 .payload.heat_pump_signals.space_heat_available {'main': 'False', 'l': 'False', 'b': 'False', 'lb': 'True', 'slb': 'True'}
+   17 room 17.0 .payload.space_cost {'main': '0.36', 'l': '0.36', 'b': '0.36', 'lb': '0.4325', 'slb': '0.4325'}
+   17 room 17.0 .payload.space_energy_kwh {'main': '0.6', 'l': '0.6', 'b': '0.6', 'lb': '0.7', 'slb': '0.7'}
+   18 room 18.0 .payload.accuracy.cost_error_percent {'main': '82.2', 'l': '82.2', 'b': '82.2', 'lb': '138.41', 'slb': '138.41'}
+   18 room 18.0 .payload.accuracy.power_ratio {'main': '0.6', 'l': '0.6', 'b': '0.6', 'lb': '0.586', 'slb': '0.586'}
+   18 room 18.0 .payload.accuracy.predicted_cost {'main': '6.12', 'l': '6.12', 'b': '6.12', 'lb': '8.01', 'slb': '8.01'}
+the join against the pair l+b: 11 values ['.heatpump_optimizer_e1_dhw_profile.updated_at', '.heatpump_optimizer_e1_pump_duty.log', '.heatpump_optimizer_e1_pump_duty.written', '.heatpump_optimizer_e1_pump_duty.written.dhw_setpoint', '.heatpump_optimizer_e1_pump_duty.written.mode', '.heatpump_optimizer_e1_pump_duty.written.space_setpoint', '.heatpump_optimizer_e1_snapshots.last_day', '.heatpump_optimizer_e1_snapshots.snapshots']

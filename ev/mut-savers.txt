@@ -1,0 +1,44 @@
+boost persist | features_surface.py rc=0 ok=1482 fail=0 151s
+pump_duty | features_surface.py rc=1 ok=1481 fail=1 153s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('pump_duty', {'silent': False}, {})]]
+      STDERR heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+none | features_surface.py rc=0 ok=1482 fail=0 175s
+boost schedule | features_surface.py rc=1 ok=1480 fail=2 170s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('boost', True, None)]]
+      FAIL a startup read that never ends still lets the unload end, and its store keeps the document (#5143)  [(waiting save ended, stored flag) = (True, None)]
+      STDERR heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+boost both | features_surface.py rc=1 ok=1480 fail=2 167s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('boost', True, None)]]
+      FAIL a startup read that never ends still lets the unload end, and its store keeps the document (#5143)  [(waiting save ended, stored flag) = (True, None)]
+      STDERR heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+room_source | features_surface.py rc=1 ok=1481 fail=1 164s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('room_source', 5.0, 0.0)]]
+      STDERR heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+snapshots | features_surface.py rc=1 ok=1481 fail=1 144s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('snapshots', [{'taken_at': '2027-01-01T23:59:19.313023+00:00', 'healthy': True, 'unhealthy_input': None, 'alarmed_at_capture': False, 'accuracy': {'temperature_bias': 0.1}, 'learners': {'thermal': {'scale': 1.0}}}], [])]]
+      STDERR heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+manual_plan | features_surface.py rc=1 ok=1481 fail=1 151s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('manual_plan', '2027-01-02T19:59:23.162883+00:00', None)]]
+      STDERR heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+dhw_profile | features_surface.py rc=1 ok=1481 fail=1 134s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('dhw_profile', 9, 0)]]
+      STDERR heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+dhw_draws | features_surface.py rc=1 ok=1481 fail=1 136s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('dhw_draws', '06-09', '')]]
+      STDERR heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+legionella | features_surface.py rc=1 ok=1481 fail=1 141s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('legionella', '2026-12-30T00:01:45.629718+00:00', None)]]
+      STDERR heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+notifier | features_surface.py rc=1 ok=1481 fail=1 140s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('notifier', {'k': 'v'}, {})]]
+      STDERR heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+room_record | features_surface.py rc=1 ok=1481 fail=1 147s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('room_record', '29980740', '')]]
+      STDERR heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+store calls before the wait | features_surface.py rc=1 ok=1481 fail=1 146s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('dhw_profile', 9, 0), ('dhw_draws', '06-09', ''), ('manual_plan', '2027-01-02T20:04:20.964343+00:00', None), ('snapshots', [{'taken_at': '2027-01-02T00:04:20.971363+00:00', 'healthy': True, 'unhealthy_input': None, 'alarmed_at_capture': False, 'accuracy': {'temperature_bias': 0.1}, 'l
+      STDERR heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+tank_memory | features_surface.py rc=1 ok=1481 fail=1 155s
+      FAIL every store saver waits for the startup read before it builds its document (D1-s2-71, #5143)  [clobbered (name, seeded, after): [('tank_memory', 51.0, None)]]
+      STDERR heatpump_optimizer_test_entry_slab_state: stored instant 2026-01-01T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-01T00:00:00+00:00
+END

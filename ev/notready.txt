@@ -1,0 +1,192 @@
+## main ok
+    03 setup | ConfigEntryNotReady: Price feed covers no step at now | key None None | retry failed: False
+    13 setup | ConfigEntryNotReady: Price feed covers no step at now | key None None | retry failed: False
+    01 running ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 36.2, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    05 after the retry ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 35.8, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    06 +10 ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 35.1, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    15 after the retry ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 34.9, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    16 +10 ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 34.2, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    02 disk before -> 04 disk after the retry lost 11 {'accuracy': 11} changed 7 {'accuracy': 1, 'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    04 disk after th -> 07 disk +10 lost 0 {} changed 29 {'accuracy': 2, 'energy': 5, 'ledger': 21, 'pump_duty': 1} new 2 {'ledger': 2}
+    07 disk +10 -> 14 disk after the retry lost 0 {} changed 5 {'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    14 disk after th -> 17 disk +10 lost 0 {} changed 30 {'accuracy': 2, 'energy': 5, 'ledger': 22, 'pump_duty': 1} new 0 {}
+## s ok
+    03 setup | ConfigEntryNotReady: Price feed covers no step at now | key None None | retry failed: False
+    13 setup | ConfigEntryNotReady: Price feed covers no step at now | key None None | retry failed: False
+    01 running ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 36.2, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    05 after the retry ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 35.8, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    06 +10 ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 35.1, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    15 after the retry ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 34.9, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    16 +10 ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 34.2, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    02 disk before -> 04 disk after the retry lost 11 {'accuracy': 11} changed 7 {'accuracy': 1, 'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    04 disk after th -> 07 disk +10 lost 0 {} changed 29 {'accuracy': 2, 'energy': 5, 'ledger': 21, 'pump_duty': 1} new 2 {'ledger': 2}
+    07 disk +10 -> 14 disk after the retry lost 0 {} changed 5 {'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    14 disk after th -> 17 disk +10 lost 0 {} changed 30 {'accuracy': 2, 'energy': 5, 'ledger': 22, 'pump_duty': 1} new 0 {}
+## l ok
+    03 setup | ConfigEntryNotReady: Price feed covers no step at now | key None None | retry failed: False
+    13 setup | ConfigEntryNotReady: Price feed covers no step at now | key None None | retry failed: False
+    01 running ('optimal', 1.25, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 22.0, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    05 after the retry ('optimal', 1.25, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.8, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    06 +10 ('optimal', 1.5, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.6, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    15 after the retry ('optimal', 1.43, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.6, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    16 +10 ('optimal', 1.75, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.4, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    02 disk before -> 04 disk after the retry lost 11 {'accuracy': 11} changed 7 {'accuracy': 1, 'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    04 disk after th -> 07 disk +10 lost 0 {} changed 29 {'accuracy': 2, 'energy': 5, 'ledger': 21, 'pump_duty': 1} new 2 {'ledger': 2}
+    07 disk +10 -> 14 disk after the retry lost 0 {} changed 5 {'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    14 disk after th -> 17 disk +10 lost 0 {} changed 30 {'accuracy': 2, 'energy': 5, 'ledger': 22, 'pump_duty': 1} new 0 {}
+## b ok
+    03 setup | ConfigEntryNotReady: Price feed covers no step at now | key None None | retry failed: False
+    13 setup | ConfigEntryNotReady: Price feed covers no step at now | key None None | retry failed: False
+    01 running ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 36.2, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    05 after the retry ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 35.8, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    06 +10 ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 35.1, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    15 after the retry ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 34.9, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    16 +10 ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 34.2, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    02 disk before -> 04 disk after the retry lost 11 {'accuracy': 11} changed 7 {'accuracy': 1, 'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    04 disk after th -> 07 disk +10 lost 0 {} changed 29 {'accuracy': 2, 'energy': 5, 'ledger': 21, 'pump_duty': 1} new 2 {'ledger': 2}
+    07 disk +10 -> 14 disk after the retry lost 0 {} changed 5 {'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    14 disk after th -> 17 disk +10 lost 0 {} changed 30 {'accuracy': 2, 'energy': 5, 'ledger': 22, 'pump_duty': 1} new 0 {}
+## sl ok
+    03 setup | ConfigEntryNotReady: Price feed covers no step at now | key None None | retry failed: False
+    13 setup | ConfigEntryNotReady: Price feed covers no step at now | key None None | retry failed: False
+    01 running ('optimal', 1.25, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 22.0, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    05 after the retry ('optimal', 1.25, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.8, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    06 +10 ('optimal', 1.5, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.6, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    15 after the retry ('optimal', 1.43, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.6, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    16 +10 ('optimal', 1.75, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.4, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    02 disk before -> 04 disk after the retry lost 11 {'accuracy': 11} changed 7 {'accuracy': 1, 'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    04 disk after th -> 07 disk +10 lost 0 {} changed 29 {'accuracy': 2, 'energy': 5, 'ledger': 21, 'pump_duty': 1} new 2 {'ledger': 2}
+    07 disk +10 -> 14 disk after the retry lost 0 {} changed 5 {'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    14 disk after th -> 17 disk +10 lost 0 {} changed 30 {'accuracy': 2, 'energy': 5, 'ledger': 22, 'pump_duty': 1} new 0 {}
+## sb ok
+    03 setup | ConfigEntryNotReady: Price feed covers no step at now | key None None | retry failed: False
+    13 setup | ConfigEntryNotReady: Price feed covers no step at now | key None None | retry failed: False
+    01 running ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 36.2, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    05 after the retry ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 35.8, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    06 +10 ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 35.1, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    15 after the retry ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 34.9, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    16 +10 ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 34.2, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    02 disk before -> 04 disk after the retry lost 11 {'accuracy': 11} changed 7 {'accuracy': 1, 'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    04 disk after th -> 07 disk +10 lost 0 {} changed 29 {'accuracy': 2, 'energy': 5, 'ledger': 21, 'pump_duty': 1} new 2 {'ledger': 2}
+    07 disk +10 -> 14 disk after the retry lost 0 {} changed 5 {'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    14 disk after th -> 17 disk +10 lost 0 {} changed 30 {'accuracy': 2, 'energy': 5, 'ledger': 22, 'pump_duty': 1} new 0 {}
+## lb ok
+    03 setup | ConfigEntryNotReady: Price feed covers no step at now | key None None | retry failed: False
+    13 setup | ConfigEntryNotReady: Price feed covers no step at now | key None None | retry failed: False
+    01 running ('optimal', 1.25, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 22.0, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    05 after the retry ('optimal', 1.25, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.8, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    06 +10 ('optimal', 1.5, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.6, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    15 after the retry ('optimal', 1.43, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.6, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    16 +10 ('optimal', 1.75, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.4, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    02 disk before -> 04 disk after the retry lost 11 {'accuracy': 11} changed 7 {'accuracy': 1, 'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    04 disk after th -> 07 disk +10 lost 0 {} changed 29 {'accuracy': 2, 'energy': 5, 'ledger': 21, 'pump_duty': 1} new 2 {'ledger': 2}
+    07 disk +10 -> 14 disk after the retry lost 0 {} changed 5 {'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    14 disk after th -> 17 disk +10 lost 0 {} changed 30 {'accuracy': 2, 'energy': 5, 'ledger': 22, 'pump_duty': 1} new 0 {}
+## slb ok
+    03 setup | ConfigEntryNotReady: Price feed covers no step at now | key None None | retry failed: False
+    13 setup | ConfigEntryNotReady: Price feed covers no step at now | key None None | retry failed: False
+    01 running ('optimal', 1.25, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 22.0, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    05 after the retry ('optimal', 1.25, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.8, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    06 +10 ('optimal', 1.5, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.6, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    15 after the retry ('optimal', 1.43, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.6, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    16 +10 ('optimal', 1.75, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.4, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    02 disk before -> 04 disk after the retry lost 11 {'accuracy': 11} changed 7 {'accuracy': 1, 'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    04 disk after th -> 07 disk +10 lost 0 {} changed 29 {'accuracy': 2, 'energy': 5, 'ledger': 21, 'pump_duty': 1} new 2 {'ledger': 2}
+    07 disk +10 -> 14 disk after the retry lost 0 {} changed 5 {'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    14 disk after th -> 17 disk +10 lost 0 {} changed 30 {'accuracy': 2, 'energy': 5, 'ledger': 22, 'pump_duty': 1} new 0 {}
+## t ok
+    03 setup | ConfigEntryNotReady: Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen | key None None | retry failed: False
+    13 setup | ConfigEntryNotReady: Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen | key None None | retry failed: False
+    01 running ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 36.2, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    05 after the retry ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 35.8, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    06 +10 ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 35.1, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    15 after the retry ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 34.9, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    16 +10 ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 34.2, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    02 disk before -> 04 disk after the retry lost 11 {'accuracy': 11} changed 7 {'accuracy': 1, 'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    04 disk after th -> 07 disk +10 lost 0 {} changed 29 {'accuracy': 2, 'energy': 5, 'ledger': 21, 'pump_duty': 1} new 2 {'ledger': 2}
+    07 disk +10 -> 14 disk after the retry lost 0 {} changed 5 {'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    14 disk after th -> 17 disk +10 lost 0 {} changed 30 {'accuracy': 2, 'energy': 5, 'ledger': 22, 'pump_duty': 1} new 0 {}
+## ts ok
+    03 setup | ConfigEntryNotReady: Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen | key None None | retry failed: False
+    13 setup | ConfigEntryNotReady: Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen | key None None | retry failed: False
+    01 running ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 36.2, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    05 after the retry ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 35.8, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    06 +10 ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 35.1, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    15 after the retry ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 34.9, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    16 +10 ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 34.2, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    02 disk before -> 04 disk after the retry lost 11 {'accuracy': 11} changed 7 {'accuracy': 1, 'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    04 disk after th -> 07 disk +10 lost 0 {} changed 29 {'accuracy': 2, 'energy': 5, 'ledger': 21, 'pump_duty': 1} new 2 {'ledger': 2}
+    07 disk +10 -> 14 disk after the retry lost 0 {} changed 5 {'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    14 disk after th -> 17 disk +10 lost 0 {} changed 30 {'accuracy': 2, 'energy': 5, 'ledger': 22, 'pump_duty': 1} new 0 {}
+## tl ok
+    03 setup | ConfigEntryNotReady: Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen | key None None | retry failed: False
+    13 setup | ConfigEntryNotReady: Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen | key None None | retry failed: False
+    01 running ('optimal', 1.25, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 22.0, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    05 after the retry ('optimal', 1.25, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.8, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    06 +10 ('optimal', 1.5, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.6, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    15 after the retry ('optimal', 1.43, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.6, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    16 +10 ('optimal', 1.75, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.4, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    02 disk before -> 04 disk after the retry lost 11 {'accuracy': 11} changed 7 {'accuracy': 1, 'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    04 disk after th -> 07 disk +10 lost 0 {} changed 29 {'accuracy': 2, 'energy': 5, 'ledger': 21, 'pump_duty': 1} new 2 {'ledger': 2}
+    07 disk +10 -> 14 disk after the retry lost 0 {} changed 5 {'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    14 disk after th -> 17 disk +10 lost 0 {} changed 30 {'accuracy': 2, 'energy': 5, 'ledger': 22, 'pump_duty': 1} new 0 {}
+## tb ok
+    03 setup | ConfigEntryNotReady: Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen | key None None | retry failed: False
+    13 setup | ConfigEntryNotReady: Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen | key None None | retry failed: False
+    01 running ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 36.2, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    05 after the retry ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 35.8, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    06 +10 ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 35.1, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    15 after the retry ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 34.9, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    16 +10 ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 34.2, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    02 disk before -> 04 disk after the retry lost 11 {'accuracy': 11} changed 7 {'accuracy': 1, 'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    04 disk after th -> 07 disk +10 lost 0 {} changed 29 {'accuracy': 2, 'energy': 5, 'ledger': 21, 'pump_duty': 1} new 2 {'ledger': 2}
+    07 disk +10 -> 14 disk after the retry lost 0 {} changed 5 {'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    14 disk after th -> 17 disk +10 lost 0 {} changed 30 {'accuracy': 2, 'energy': 5, 'ledger': 22, 'pump_duty': 1} new 0 {}
+## tsl ok
+    03 setup | ConfigEntryNotReady: Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen | key None None | retry failed: False
+    13 setup | ConfigEntryNotReady: Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen | key None None | retry failed: False
+    01 running ('optimal', 1.25, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 22.0, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    05 after the retry ('optimal', 1.25, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.8, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    06 +10 ('optimal', 1.5, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.6, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    15 after the retry ('optimal', 1.43, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.6, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    16 +10 ('optimal', 1.75, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.4, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    02 disk before -> 04 disk after the retry lost 11 {'accuracy': 11} changed 7 {'accuracy': 1, 'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    04 disk after th -> 07 disk +10 lost 0 {} changed 29 {'accuracy': 2, 'energy': 5, 'ledger': 21, 'pump_duty': 1} new 2 {'ledger': 2}
+    07 disk +10 -> 14 disk after the retry lost 0 {} changed 5 {'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    14 disk after th -> 17 disk +10 lost 0 {} changed 30 {'accuracy': 2, 'energy': 5, 'ledger': 22, 'pump_duty': 1} new 0 {}
+## tsb ok
+    03 setup | ConfigEntryNotReady: Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen | key None None | retry failed: False
+    13 setup | ConfigEntryNotReady: Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen | key None None | retry failed: False
+    01 running ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 36.2, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    05 after the retry ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 35.8, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    06 +10 ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 35.1, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    15 after the retry ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 34.9, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    16 +10 ('optimal', 0.0, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 34.2, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    02 disk before -> 04 disk after the retry lost 11 {'accuracy': 11} changed 7 {'accuracy': 1, 'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    04 disk after th -> 07 disk +10 lost 0 {} changed 29 {'accuracy': 2, 'energy': 5, 'ledger': 21, 'pump_duty': 1} new 2 {'ledger': 2}
+    07 disk +10 -> 14 disk after the retry lost 0 {} changed 5 {'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    14 disk after th -> 17 disk +10 lost 0 {} changed 30 {'accuracy': 2, 'energy': 5, 'ledger': 22, 'pump_duty': 1} new 0 {}
+## tlb ok
+    03 setup | ConfigEntryNotReady: Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen | key None None | retry failed: False
+    13 setup | ConfigEntryNotReady: Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen | key None None | retry failed: False
+    01 running ('optimal', 1.25, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 22.0, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    05 after the retry ('optimal', 1.25, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.8, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    06 +10 ('optimal', 1.5, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.6, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    15 after the retry ('optimal', 1.43, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.6, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    16 +10 ('optimal', 1.75, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.4, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    02 disk before -> 04 disk after the retry lost 11 {'accuracy': 11} changed 7 {'accuracy': 1, 'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    04 disk after th -> 07 disk +10 lost 0 {} changed 29 {'accuracy': 2, 'energy': 5, 'ledger': 21, 'pump_duty': 1} new 2 {'ledger': 2}
+    07 disk +10 -> 14 disk after the retry lost 0 {} changed 5 {'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    14 disk after th -> 17 disk +10 lost 0 {} changed 30 {'accuracy': 2, 'energy': 5, 'ledger': 22, 'pump_duty': 1} new 0 {}
+## tslb ok
+    03 setup | ConfigEntryNotReady: Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen | key None None | retry failed: False
+    13 setup | ConfigEntryNotReady: Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen | key None None | retry failed: False
+    01 running ('optimal', 1.25, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 22.0, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    05 after the retry ('optimal', 1.25, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.8, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    06 +10 ('optimal', 1.5, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.6, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    15 after the retry ('optimal', 1.43, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.6, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'dhw_setpoint_below_disinfection\')", "(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    16 +10 ('optimal', 1.75, 'block', True, None, 'away', True, 'price', 0.6417, 'slab', 21.4, 'err', '[]', 'issues', '["(\'heatpump_optimizer\', \'lower_floor_modelled\')"]')
+    02 disk before -> 04 disk after the retry lost 11 {'accuracy': 11} changed 7 {'accuracy': 1, 'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    04 disk after th -> 07 disk +10 lost 0 {} changed 29 {'accuracy': 2, 'energy': 5, 'ledger': 21, 'pump_duty': 1} new 2 {'ledger': 2}
+    07 disk +10 -> 14 disk after the retry lost 0 {} changed 5 {'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1} new 0 {}
+    14 disk after th -> 17 disk +10 lost 0 {} changed 30 {'accuracy': 2, 'energy': 5, 'ledger': 22, 'pump_duty': 1} new 0 {}

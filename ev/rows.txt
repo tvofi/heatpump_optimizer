@@ -1,0 +1,10 @@
+nothing                                       3 checks, 0 FAIL []
+price_placeholders RETURN_DEL                 3 checks, 1 FAIL ['several other homes with a subscription: none is chosen, and the failu']
+_tibber_subscription BOOLOP choice            3 checks, 1 FAIL ['the first home with a subscription prices the plan as before, else the']
+_tibber_subscription CMP_BOUND                3 checks, 1 FAIL ['the first home with a subscription prices the plan as before, else the']
+_tibber_subscription GUARD_OFF several        3 checks, 1 FAIL ['several other homes with a subscription: none is chosen, and the failu']
+_tibber_subscription BOOLOP home              raises UnboundLocalError after 0 checks
+_tibber_subscription GUARD_OFF homes          raises TypeError after 2 checks
+_tibber_subscription RETURN_DEL               3 checks, 1 FAIL ['the first home with a subscription prices the plan as before, else the']
+the old rule: only the first home is read     3 checks, 2 FAIL ['the first home with a subscription prices the plan as before, else the', 'several other homes with a subscription: none is chosen, and the failu']
+prices_from_tibber_payload GUARD_OFF          raises AttributeError after 0 checks

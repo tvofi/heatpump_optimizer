@@ -1,0 +1,47 @@
+merge bases with main: {'tibber': 'f7caa76e9c7d', 'store': 'f7caa76e9c7d', 'loop': 'f7caa76e9c7d', 'block': '4989674191b5'}
+main moved under tibber since its base in custom_components/docs: nothing
+main moved under store since its base in custom_components/docs: nothing
+main moved under loop since its base in custom_components/docs: nothing
+main moved under block since its base in custom_components/docs: nothing
+files in the joined diff and in no member: ['tests/features_surface.py', 'tests/mutation_ledger/killed_by/price_model.py/PriceFailure.price_placeholders.RETURN_DEL.031b2f98.json', 'tests/mutation_ledger/killed_by/price_model.py/prices_from_tibber_payload.GUARD_OFF.4de95a4b.json', 'tests/mutation_ledger/killed_by/tank_memory.py/TankMemory.async_note.GUARD_OFF.81fa2203.json']
+files of a member not in the joined diff: [('store', 'tests/features_cycle.py')]
+files more than one member touches:
+   custom_components/heatpump_optimizer/boost.py ['store', 'block']
+   custom_components/heatpump_optimizer/coordinator.py ['store', 'block']
+   custom_components/heatpump_optimizer/strings.json ['tibber', 'loop']
+   custom_components/heatpump_optimizer/translations/da.json ['tibber', 'loop']
+   custom_components/heatpump_optimizer/translations/de.json ['tibber', 'loop']
+   custom_components/heatpump_optimizer/translations/en.json ['tibber', 'loop']
+   custom_components/heatpump_optimizer/translations/fi.json ['tibber', 'loop']
+   custom_components/heatpump_optimizer/translations/nb.json ['tibber', 'loop']
+   custom_components/heatpump_optimizer/translations/sv.json ['tibber', 'loop']
+   tests/features.py ['tibber', 'store', 'block']
+   tests/features_actuation.py ['store', 'block']
+   tests/structure_budgets.json ['store', 'loop', 'block']
+production: 24 orders -> {'equal to the joined head': 24}
+docs: 24 orders -> {'equal to the joined head': 24}
+harness: 24 orders -> {'equal to the joined head': 24}
+custom_components/heatpump_optimizer/arbiter_record.py: joined +1 -1; members {'store': (1, 1)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/away.py: joined +1 -2; members {'block': (1, 2)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/boost.py: joined +16 -5; members {'store': (8, 2), 'block': (8, 3)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/coordinator.py: joined +12 -13; members {'store': (2, 3), 'block': (10, 10)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/dhw_learning.py: joined +2 -2; members {'store': (2, 2)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/emitters.py: joined +4 -2; members {'loop': (4, 2)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/legionella.py: joined +1 -2; members {'store': (1, 2)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/notifier.py: joined +1 -1; members {'store': (1, 1)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/price_model.py: joined +30 -6; members {'tibber': (30, 6)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/room_record.py: joined +1 -1; members {'store': (1, 1)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/slab_keep.py: joined +4 -3; members {'loop': (4, 3)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/store.py: joined +5 -8; members {'store': (5, 8)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/strings.json: joined +10 -3; members {'tibber': (7, 0), 'loop': (3, 3)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/tank_memory.py: joined +6 -3; members {'store': (6, 3)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/thermal_model.py: joined +2 -6; members {'loop': (2, 6)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/translations/da.json: joined +10 -3; members {'tibber': (7, 0), 'loop': (3, 3)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/translations/de.json: joined +10 -3; members {'tibber': (7, 0), 'loop': (3, 3)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/translations/en.json: joined +10 -3; members {'tibber': (7, 0), 'loop': (3, 3)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/translations/fi.json: joined +10 -3; members {'tibber': (7, 0), 'loop': (3, 3)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/translations/nb.json: joined +10 -3; members {'tibber': (7, 0), 'loop': (3, 3)}; added in none []; removed in none []; lost [] []
+custom_components/heatpump_optimizer/translations/sv.json: joined +10 -3; members {'tibber': (7, 0), 'loop': (3, 3)}; added in none []; removed in none []; lost [] []
+dev/audit/harnesses/r13_loop_reading_null.py: joined +232 -0; members {'loop': (232, 0)}; added in none []; removed in none []; lost [] []
+docs/configuration.md: joined +1 -1; members {'loop': (1, 1)}; added in none []; removed in none []; lost [] []
+docs/how-it-works.md: joined +3 -2; members {'loop': (3, 2)}; added in none []; removed in none []; lost [] []

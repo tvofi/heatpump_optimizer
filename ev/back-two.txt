@@ -1,0 +1,43 @@
+leaves two runs of main differ in: 24 ['active', 'bias_days', 'candidates', 'cheapest', 'count', 'dhw_slots', 'drift_inputs_healthy', 'expires_at', 'hourly_spot_sek', 'kwh', 'last_day', 'last_taken', 'lifetime', 'load_profile_value_per_kwh', 'month', 'monthly_avg_spot_sek', 'not_run_dhw', 'not_run_space', 'recent_kwh_price', 'released_dhw', 'released_space', 'snapshots', 'space_slots', 'streak_started']
+80 values back at main's; of the landing leaves: 10
+per step and moving member: [(('19 disk after the ', 'b'), 15), (('18 disk before the', 'b'), 15), (('08 room 17.5', 'b'), 15), (('26 disk at the end', 'b'), 15), (('06 room 16.0', 'l'), 9), (('07 room 15.2', 'b'), 1)]
+   06 room 16.0 .payload.dhw_heating_cost {'main': '3.739928954791935', 's': '3.739928954791935', 'l': '3.8923608520507784', 'b': '3.739928954791935', 'sl': '3.8923608520507784', 'sb': '3.739928954791935', 'lb': '3.739928954791935', 'slb': '3.739928954791935'}
+   06 room 16.0 .payload.dhw_plan.total_cost {'main': '3.74', 's': '3.74', 'l': '3.89', 'b': '3.74', 'sl': '3.89', 'sb': '3.74', 'lb': '3.74', 'slb': '3.74'}
+   06 room 16.0 .payload.dhw_plan.total_energy_kwh {'main': '4.55', 's': '4.55', 'l': '4.78', 'b': '4.55', 'sl': '4.78', 'sb': '4.55', 'lb': '4.55', 'slb': '4.55'}
+   06 room 16.0 .payload.horizon.dhw_heat_price {'main': '#613db47bd7 n=96 [0.37', 's': '#613db47bd7 n=96 [0.37', 'l': '#6e8f2e995a n=96 [0.37', 'b': '#613db47bd7 n=96 [0.37', 'sl': '#6e8f2e995a n=96 [0.37', 'sb': '#613db47bd7 n=96 [0.37', 'lb': '#613db47bd7 n=96 [0.37', 'slb': '#613db47bd7 n=96 [0.37'}
+   06 room 16.0 .payload.horizon.dhw_power {'main': '#e675cbd8a1 n=96 [1.0,', 's': '#e675cbd8a1 n=96 [1.0,', 'l': '#0b5abd964e n=96 [1.0,', 'b': '#e675cbd8a1 n=96 [1.0,', 'sl': '#0b5abd964e n=96 [1.0,', 'sb': '#e675cbd8a1 n=96 [1.0,', 'lb': '#e675cbd8a1 n=96 [1.0,', 'slb': '#e675cbd8a1 n=96 [1.0,'}
+   06 room 16.0 .payload.horizon.dhw_temp {'main': '#f6ca0ee644 n=96 [51.7', 's': '#f6ca0ee644 n=96 [51.7', 'l': '#91b91de003 n=96 [51.7', 'b': '#f6ca0ee644 n=96 [51.7', 'sl': '#91b91de003 n=96 [51.7', 'sb': '#f6ca0ee644 n=96 [51.7', 'lb': '#f6ca0ee644 n=96 [51.7', 'slb': '#f6ca0ee644 n=96 [51.7'}
+   06 room 16.0 .payload.horizon.dhw_temp_hi {'main': '#df87f2100a n=96 [52.1', 's': '#df87f2100a n=96 [52.1', 'l': '#94f7a21621 n=96 [52.1', 'b': '#df87f2100a n=96 [52.1', 'sl': '#94f7a21621 n=96 [52.1', 'sb': '#df87f2100a n=96 [52.1', 'lb': '#df87f2100a n=96 [52.1', 'slb': '#df87f2100a n=96 [52.1'}
+   06 room 16.0 .payload.horizon.dhw_temp_lo {'main': '#bc5fc5f1eb n=96 [51.3', 's': '#bc5fc5f1eb n=96 [51.3', 'l': '#4b7c83ac9b n=96 [51.3', 'b': '#bc5fc5f1eb n=96 [51.3', 'sl': '#4b7c83ac9b n=96 [51.3', 'sb': '#bc5fc5f1eb n=96 [51.3', 'lb': '#bc5fc5f1eb n=96 [51.3', 'slb': '#bc5fc5f1eb n=96 [51.3'}
+   06 room 16.0 .payload.predictive_info.dhw_planned_heating_hours {'main': '[13.5, 13.75, 16.75, 1', 's': '[13.5, 13.75, 16.75, 1', 'l': '[13.5, 13.75, 16.75, 1', 'b': '[13.5, 13.75, 16.75, 1', 'sl': '[13.5, 13.75, 16.75, 1', 'sb': '[13.5, 13.75, 16.75, 1', 'lb': '[13.5, 13.75, 16.75, 1', 'slb': '[13.5, 13.75, 16.75, 1'}
+   07 room 15.2 .payload.compressor_starts {'main': '4', 's': '4', 'l': '4', 'b': '5', 'sl': '4', 'sb': '5', 'lb': '4', 'slb': '4'}
+   08 room 17.5 .act.number.flow {'main': '38', 's': '38', 'l': '38', 'b': '55', 'sl': '38', 'sb': '55', 'lb': '38', 'slb': '38'}
+   08 room 17.5 .payload.current_action.dhw_heating_active {'main': 'True', 's': 'True', 'l': 'True', 'b': 'False', 'sl': 'True', 'sb': 'False', 'lb': 'True', 'slb': 'True'}
+   08 room 17.5 .payload.current_action.dhw_power {'main': '1.0', 's': '1.0', 'l': '1.0', 'b': '0.0', 'sl': '1.0', 'sb': '0.0', 'lb': '1.0', 'slb': '1.0'}
+   08 room 17.5 .payload.current_action.dhw_reason {'main': 'dhw_preheat', 's': 'dhw_preheat', 'l': 'dhw_preheat', 'b': 'idle_other_channel', 'sl': 'dhw_preheat', 'sb': 'idle_other_channel', 'lb': 'dhw_preheat', 'slb': 'dhw_preheat'}
+   08 room 17.5 .payload.current_action.displace_value {'main': '1.7', 's': '1.7', 'l': '1.7', 'b': '3.3', 'sl': '1.7', 'sb': '3.3', 'lb': '1.7', 'slb': '1.7'}
+   08 room 17.5 .payload.current_action.lower_setpoint {'main': '22.0', 's': '22.0', 'l': '22.0', 'b': '23.0', 'sl': '22.0', 'sb': '23.0', 'lb': '22.0', 'slb': '22.0'}
+   08 room 17.5 .payload.current_action.mode {'main': 'pre_heat', 's': 'pre_heat', 'l': 'pre_heat', 'b': 'boost', 'sl': 'pre_heat', 'sb': 'boost', 'lb': 'pre_heat', 'slb': 'pre_heat'}
+   08 room 17.5 .payload.current_action.power {'main': '4.0', 's': '4.0', 'l': '4.0', 'b': '5.0', 'sl': '4.0', 'sb': '5.0', 'lb': '4.0', 'slb': '4.0'}
+   08 room 17.5 .payload.current_action.power_normalized {'main': '0.75', 's': '0.75', 'l': '0.75', 'b': '1.0', 'sl': '0.75', 'sb': '1.0', 'lb': '0.75', 'slb': '0.75'}
+   08 room 17.5 .payload.current_action.setpoint {'main': '22.0', 's': '22.0', 'l': '22.0', 'b': '23.0', 'sl': '22.0', 'sb': '23.0', 'lb': '22.0', 'slb': '22.0'}
+   08 room 17.5 .payload.current_action.upper_setpoint {'main': '22.0', 's': '22.0', 'l': '22.0', 'b': '23.0', 'sl': '22.0', 'sb': '23.0', 'lb': '22.0', 'slb': '22.0'}
+   08 room 17.5 .payload.dhw_heating_active {'main': 'True', 's': 'True', 'l': 'True', 'b': 'False', 'sl': 'True', 'sb': 'False', 'lb': 'True', 'slb': 'True'}
+   08 room 17.5 .payload.dhw_plan.active_now {'main': 'True', 's': 'True', 'l': 'True', 'b': 'False', 'sl': 'True', 'sb': 'False', 'lb': 'True', 'slb': 'True'}
+   08 room 17.5 .payload.ecl110_displace {'main': '1.7', 's': '1.7', 'l': '1.7', 'b': '3.3', 'sl': '1.7', 'sb': '3.3', 'lb': '1.7', 'slb': '1.7'}
+   08 room 17.5 .writes {'main': '[["switch", "turn_on",', 's': '[["switch", "turn_on",', 'l': '[["switch", "turn_on",', 'b': '[["number", "set_value', 'sl': '[["switch", "turn_on",', 'sb': '[["number", "set_value', 'lb': '[["switch", "turn_on",', 'slb': '[["switch", "turn_on",'}
+   18 disk before .heatpump_optimizer_e1_duty_switch.directions.dhw_space.ce {'main': '0', 's': '0', 'l': '0', 'b': '<absent>', 'sl': '0', 'sb': '<absent>', 'lb': '0', 'slb': '0'}
+   18 disk before .heatpump_optimizer_e1_duty_switch.directions.dhw_space.fi {'main': 'None', 's': 'None', 'l': 'None', 'b': '<absent>', 'sl': 'None', 'sb': '<absent>', 'lb': 'None', 'slb': 'None'}
+   18 disk before .heatpump_optimizer_e1_duty_switch.directions.dhw_space.k {'main': '0.0', 's': '0.0', 'l': '0.0', 'b': '<absent>', 'sl': '0.0', 'sb': '<absent>', 'lb': '0.0', 'slb': '0.0'}
+   18 disk before .heatpump_optimizer_e1_duty_switch.directions.dhw_space.ke {'main': '0', 's': '0', 'l': '0', 'b': '<absent>', 'sl': '0', 'sb': '<absent>', 'lb': '0', 'slb': '0'}
+   18 disk before .heatpump_optimizer_e1_duty_switch.directions.dhw_space.ke {'main': '0.0', 's': '0.0', 'l': '0.0', 'b': '<absent>', 'sl': '0.0', 'sb': '<absent>', 'lb': '0.0', 'slb': '0.0'}
+   18 disk before .heatpump_optimizer_e1_duty_switch.directions.dhw_space.la {'main': 'None', 's': 'None', 'l': 'None', 'b': '<absent>', 'sl': 'None', 'sb': '<absent>', 'lb': 'None', 'slb': 'None'}
+   18 disk before .heatpump_optimizer_e1_duty_switch.directions.dhw_space.of {'main': '[]', 's': '[]', 'l': '[]', 'b': '<absent>', 'sl': '[]', 'sb': '<absent>', 'lb': '[]', 'slb': '[]'}
+   18 disk before .heatpump_optimizer_e1_duty_switch.directions.dhw_space.st {'main': '0', 's': '0', 'l': '0', 'b': '<absent>', 'sl': '0', 'sb': '<absent>', 'lb': '0', 'slb': '0'}
+   18 disk before .heatpump_optimizer_e1_duty_switch.directions.dhw_space.us {'main': 'False', 's': 'False', 'l': 'False', 'b': '<absent>', 'sl': 'False', 'sb': '<absent>', 'lb': 'False', 'slb': 'False'}
+   18 disk before .heatpump_optimizer_e1_duty_switch.directions.dhw_space.vo {'main': '0', 's': '0', 'l': '0', 'b': '<absent>', 'sl': '0', 'sb': '<absent>', 'lb': '0', 'slb': '0'}
+   18 disk before .heatpump_optimizer_e1_duty_switch.directions.space_dhw.ce {'main': '0', 's': '0', 'l': '0', 'b': '<absent>', 'sl': '0', 'sb': '<absent>', 'lb': '0', 'slb': '0'}
+   18 disk before .heatpump_optimizer_e1_duty_switch.directions.space_dhw.k {'main': '0.0', 's': '0.0', 'l': '0.0', 'b': '<absent>', 'sl': '0.0', 'sb': '<absent>', 'lb': '0.0', 'slb': '0.0'}
+   18 disk before .heatpump_optimizer_e1_duty_switch.directions.space_dhw.of {'main': '[]', 's': '[]', 'l': '[]', 'b': '<absent>', 'sl': '[]', 'sb': '<absent>', 'lb': '[]', 'slb': '[]'}
+   18 disk before .heatpump_optimizer_e1_duty_switch.directions.space_dhw.st {'main': '0', 's': '0', 'l': '0', 'b': '<absent>', 'sl': '0', 'sb': '<absent>', 'lb': '0', 'slb': '0'}
+   18 disk before .heatpump_optimizer_e1_duty_switch.directions.space_dhw.us {'main': 'False', 's': 'False', 'l': 'False', 'b': '<absent>', 'sl': 'False', 'sb': '<absent>', 'lb': 'False', 'slb': 'False'}

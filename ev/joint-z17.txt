@@ -1,0 +1,43 @@
+=== z17: 8 of 8 without t, 8 of 8 with t; 10986 values a run
+  noise (main twice): 12 .payload.contract_comparison.cheapest, .payload.contract_comparison.hourly_spot_sek, .payload.contract_comparison.kwh, .payload.contract_comparison.load_profile_value_per_kwh, .payload.contract_comparison.monthly_avg_spot_sek, .payload.dhw_advisor.candidates, .payload.insight.compressor_starts.lifetime, .payload.insight.compressor_starts.month, .payload.peak_threshold_kw, .payload.recent_kwh_price, .payload.solve_time_ms, let_land_first
+  t on [none, live] against main on [live]: 0 of 10986 values differ 
+  ts on [none, live] against s on [live]: 2 of 11004 values differ .payload.snapshots.last_taken x1, .payload.snapshots.count x1
+  tl on [none, live] against l on [live]: 0 of 10986 values differ 
+  tb on [none, live] against b on [live]: 0 of 10983 values differ 
+  tsl on [none, live] against sl on [live]: 10 of 11012 values differ .payload.manual_plan.dhw_slots x1, .payload.manual_plan.not_run_dhw x1, .payload.snapshots.last_taken x1, .payload.manual_plan.space_slots x1, .payload.manual_plan.released_dhw x1, .payload.manual_plan.expires_at x1, .payload.snapshots.count x1, .payload.manual_plan.active x1, .payload.manual_plan.not_run_space x1, .payload.manual_plan.released_space x1
+  tsb on [none, live] against sb on [live]: 8 of 11004 values differ .payload.manual_plan.dhw_slots x1, .payload.manual_plan.not_run_dhw x1, .payload.manual_plan.space_slots x1, .payload.manual_plan.released_dhw x1, .payload.manual_plan.expires_at x1, .payload.manual_plan.active x1, .payload.manual_plan.not_run_space x1, .payload.manual_plan.released_space x1
+  tlb on [none, live] against lb on [live]: 2 of 10983 values differ .payload.snapshots.last_taken x1, .payload.snapshots.count x1
+  tslb on [none, live] against slb on [live]: 8 of 11004 values differ .payload.manual_plan.dhw_slots x1, .payload.manual_plan.not_run_dhw x1, .payload.manual_plan.space_slots x1, .payload.manual_plan.released_dhw x1, .payload.manual_plan.expires_at x1, .payload.manual_plan.active x1, .payload.manual_plan.not_run_space x1, .payload.manual_plan.released_space x1
+  tslb on [live] against slb on [live]: 10 differ .payload.manual_plan.dhw_slots x1, .payload.manual_plan.not_run_dhw x1, .payload.manual_plan.space_slots x1, .payload.manual_plan.released_dhw x1, .payload.manual_plan.expires_at x1, .payload.snapshots.last_taken x1, .payload.snapshots.count x1, .payload.manual_plan.active x1, .payload.manual_plan.not_run_space x1, .payload.manual_plan.released_space x1
+  s alone changes 106 values of main: .payload.snapshots.last_taken x6, .heatpump_optimizer_e1_dhw_profile.updated_at x4, .heatpump_optimizer_e1_snapshots.snapshots x4, .payload.manual_plan.dhw_slots x3, .payload.manual_plan.not_run_dhw x3, .payload.manual_plan.space_slots x3, .payload.manual_plan.released_dhw x3, .payload.manual_plan.expires_at x3, .payload.manual_plan.not_run_space x3, .payload.manual_plan.active x3, .payload.manual_plan.released_space x3, .payload.space_plan.slots x2, .payload.compressor_starts x2, .heatpump_optimizer_e1_pump_duty.written.mode x2 ... 50 leaves
+  l alone changes 0 values of main: 
+  b alone changes 0 values of main: 
+  joint slb: 105 values differ from main; 104 are exactly one member's own; 0 change only in the joint, 1 have a value no member gives alone, 1 are back at main's
+    only in the joint: equal to the pair {}: 
+    value of no member alone: equal to the pair {'=sb': 1}: .payload.snapshots.last_taken x1
+    back at main's: equal to the pair {'=sb,lb': 1}: .payload.snapshots.count x1
+  the block (1 held, r let go, . not pressed), per step: tree by tree main s l b sl sb lb slb
+    01 boot                            ........ | t ........ | plan kWh 23.7 23.7 23.7 23.7 23.7 23.7 23.7 23.7 | slab 22.0 22.0 22.0 22.0 22.0 22.0 22.0 22.0 | errors [],[]
+    02 +1 h                            ........ | t ........ | plan kWh 26.4 26.4 26.4 26.4 26.4 26.4 26.4 26.4 | slab 22.0 22.0 22.0 22.0 22.0 22.0 22.0 22.0 | errors [],[]
+    03 space block pressed             11111111 | t 11111111 | plan kWh 26.4 26.4 26.4 26.4 26.4 26.4 26.4 26.4 | slab 22.0 22.0 22.0 22.0 22.0 22.0 22.0 22.0 | errors [],[]
+    04 room 18.5                       11111111 | t 11111111 | plan kWh 26.3 26.3 26.3 26.3 26.3 26.3 26.3 26.3 | slab 22.0 22.0 22.0 22.0 22.0 22.0 22.0 22.0 | errors [],[]
+    05 room 17.5                       11111111 | t 11111111 | plan kWh 26.2 26.2 26.2 26.2 26.2 26.2 26.2 26.2 | slab 22.0 22.0 22.0 22.0 22.0 22.0 22.0 22.0 | errors [],[]
+    06 room 16.0                       11111111 | t 11111111 | plan kWh 28.8 28.8 28.8 28.8 28.8 28.8 28.8 28.8 | slab 22.0 22.0 22.0 22.0 22.0 22.0 22.0 22.0 | errors [],[]
+    07 room 15.2                       rrrrrrrr | t rrrrrrrr | plan kWh 27.8 27.8 27.8 27.8 27.8 27.8 27.8 27.8 | slab 22.0 22.0 22.0 22.0 22.0 22.0 22.0 22.0 | errors [],[]
+    08 room 17.5                       rrrrrrrr | t rrrrrrrr | plan kWh 26.2 26.2 26.2 26.2 26.2 26.2 26.2 26.2 | slab 22.0 22.0 22.0 22.0 22.0 22.0 22.0 22.0 | errors [],[]
+    09 room 18.7                       rrrrrrrr | t rrrrrrrr | plan kWh 26.4 26.4 26.4 26.4 26.4 26.4 26.4 26.4 | slab 22.0 22.0 22.0 22.0 22.0 22.0 22.0 22.0 | errors [],[]
+    13 after the parked boot           11111111 | t 11111111 | plan kWh 31.5 31.5 31.5 31.5 31.5 31.5 31.5 31.5 | slab 21.8 21.8 21.8 21.8 21.8 21.8 21.8 21.8 | errors [],[]
+    14 +10                             11111111 | t 11111111 | plan kWh 31.4 31.4 31.4 31.4 31.4 31.4 31.4 31.4 | slab 21.8 21.8 21.8 21.8 21.8 21.8 21.8 21.8 | errors [],[]
+    15 block over                      ........ | t ........ | plan kWh 30.1 30.1 30.1 30.1 30.1 30.1 30.1 30.1 | slab 21.8 21.8 21.8 21.8 21.8 21.8 21.8 21.8 | errors [],[]
+    16 fixed plan, away, hot-water boo ........ | t ........ | plan kWh 8.9 8.9 8.9 8.9 8.9 8.9 8.9 8.9 | slab 21.8 21.8 21.8 21.8 21.8 21.8 21.8 21.8 | errors [],[]
+    17 and the space block             11111111 | t 11111111 | plan kWh 8.9 8.9 8.9 8.9 8.9 8.9 8.9 8.9 | slab 21.8 21.8 21.8 21.8 21.8 21.8 21.8 21.8 | errors [],[]
+    20 after it                        11111111 | t 11111111 | plan kWh 5.0 5.0 5.0 5.0 5.0 5.0 5.0 5.0 | slab 21.8 21.8 21.8 21.8 21.8 21.8 21.8 21.8 | errors [],[]
+    21 away, room 18.0                 11111111 | t 11111111 | plan kWh 6.8 6.8 6.8 6.8 6.8 6.8 6.8 6.8 | slab 21.8 21.8 21.8 21.8 21.8 21.8 21.8 21.8 | errors [],[]
+    22 away, room 16.4                 11111111 | t 11111111 | plan kWh 7.7 7.7 7.7 7.7 7.7 7.7 7.7 7.7 | slab 21.8 21.8 21.8 21.8 21.8 21.8 21.8 21.8 | errors [],[]
+    23 away, room 15.2                 rrrrrrrr | t rrrrrrrr | plan kWh 8.6 8.6 8.6 8.6 8.6 8.6 8.6 8.6 | slab 21.8 21.8 21.8 21.8 21.8 21.8 21.8 21.8 | errors [],[]
+    24 reloaded                        rrrrrrrr | t rrrrrrrr | plan kWh 20.8 20.9 20.8 20.8 20.9 20.9 20.8 20.9 | slab 21.8 21.8 21.8 21.8 21.8 21.8 21.8 21.8 | errors [],[]
+    25 +1 h                            11111111 | t 11111111 | plan kWh 17.4 17.4 17.4 17.4 17.4 17.4 17.4 17.4 | slab 21.8 21.8 21.8 21.8 21.8 21.8 21.8 21.8 | errors [],[]
+    10->12 main l b lb t tl tb tlb: lost {'notifier': 1, 'pump_duty': 3} changed {'energy': 1, 'pump_duty': 1, 'room_source': 2, 'slab_state': 2, 'snapshots': 2, 'tank_memory': 1}
+    10->12 s sl sb slb ts tsl tsb tslb: lost {'notifier': 1} changed {'energy': 1, 'room_source': 2, 'slab_state': 2, 'tank_memory': 1}
+    18->19 main l b lb t tl tb tlb: lost {'manual_plan': 4, 'notifier': 1, 'pump_duty': 4} changed {'dhw_profile': 1, 'energy': 1, 'pump_duty': 1, 'room_source': 1, 'slab_state': 2, 'snapshots': 2, 'tank_memory': 1}
+    18->19 s sl sb slb ts tsl tsb tslb: lost {'notifier': 1} changed {'dhw_profile': 1, 'energy': 1, 'room_source': 1, 'slab_state': 2, 'tank_memory': 1}
