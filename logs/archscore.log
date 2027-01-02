@@ -1,0 +1,5 @@
+HEAD: 461d13af4a4a9a7a21047dd5ac9bde7f8b4f586f
+CMD: python3 tools/audit/archscore/score.py --diff origin/handoff-wip/r13-write-door-joined
+Architecture score: dS +0.0014 IMPROVES
+  coord_footprint 2102 -> 2100  +0.0014
+RC: 0

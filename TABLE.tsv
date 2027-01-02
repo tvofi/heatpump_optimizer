@@ -1,0 +1,133 @@
+direction	kind	file	symbol	base_sig	new_sig	other_file	other_line_or_note
+ours->theirs	deleted	custom_components/heatpump_optimizer/coordinator.py	HeatPumpOptimizerCoordinator._floor_widening	def(self;kw=;)	MISSING	custom_components/heatpump_optimizer/coordinator.py	self._floor_widening(),
+ours->theirs	deleted	custom_components/heatpump_optimizer/coordinator.py	HeatPumpOptimizerCoordinator._floor_widening	def(self;kw=;)	MISSING	custom_components/heatpump_optimizer/coordinator.py	away_floor_drop_c=away_mode.floor_drop_c(opt_config, coord._away_state), widen_by=coord._floor_widening(),
+ours->theirs	deleted	custom_components/heatpump_optimizer/coordinator.py	HeatPumpOptimizerCoordinator._floor_widening	def(self;kw=;)	MISSING	tests/features.py	and 0 < _hubs_src.find("away_mode.solve_bands(") < _hubs_src.find("self._floor_widening()"),
+ours->theirs	sig_changed	custom_components/heatpump_optimizer/inputs.py	read_groups	def(reader,groups,indoor_c;kw=;)	NEW=def(reader,groups,indoor;kw=;) removed_params=['indoor_c']	-	no hit in other side added lines
+ours->theirs	sig_changed	custom_components/heatpump_optimizer/thermal_learning.py	ThermalLearning.observe_groups	def(self,state,temps,readings;kw=;)	NEW=def(self,state,seen,readings;kw=;) removed_params=['temps']	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/binary_sensor.py	WoodCheaperBinarySensor._available_flag	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/button.py	DebugFinalizeButton.available	def(self;kw=;)	MISSING	docs/dashboard-card.md	| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the spac
+theirs->ours	deleted	custom_components/heatpump_optimizer/button.py	DebugFinalizeButton.extra_state_attributes	def(self;kw=;)	MISSING	tests/features_surface.py	return coord, plan, plan.extra_state_attributes
+theirs->ours	deleted	custom_components/heatpump_optimizer/button.py	DebugFinalizeButton.extra_state_attributes	def(self;kw=;)	MISSING	tests/features_surface.py	_zp_dhw = _zp_sensor.DHWHeatingPlanSensor(_zp_coord, FakeEntry(data={})).extra_state_attributes
+theirs->ours	deleted	custom_components/heatpump_optimizer/button.py	ForceOptimizationButton.available	def(self;kw=;)	MISSING	docs/dashboard-card.md	| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the spac
+theirs->ours	deleted	custom_components/heatpump_optimizer/button.py	SystemIdentificationButton.available	def(self;kw=;)	MISSING	docs/dashboard-card.md	| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the spac
+theirs->ours	deleted	custom_components/heatpump_optimizer/climate.py	HeatPumpOptimizerClimate._available_flag	attr	MISSING	-	no hit in other side added lines
+theirs->ours	sig_changed	custom_components/heatpump_optimizer/coordinator.py	HeatPumpOptimizerCoordinator._solve_hubs	def(self,n_steps;kw=banded,band;)	NEW=def(self,n_steps;kw=band;) removed_params=['banded']	tests/features_surface.py	held = _zp_solver.zone_configs(coord._solve_hubs(96, banded=True)[0].in_force_at(now))
+theirs->ours	sig_changed	custom_components/heatpump_optimizer/coordinator.py	HeatPumpOptimizerCoordinator.async_simulate	def(self,overrides;kw=limited,base,steady;)	NEW=def(self,overrides;kw=limited,steady;) removed_params=['base']	-	no hit in other side added lines
+theirs->ours	sig_changed	custom_components/heatpump_optimizer/coordinator.py	_capture_whatif	def(coord,horizon,base;kw=;)	NEW=def(coord,horizon,params,at;kw=;) removed_params=['base']	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/coordinator.py	_valve_write_problem	def(hass,entity_id,target;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/coordinator.py	_whatif_banded	def(state;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/entity.py	ConfiguredInputMixin	class	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/entity.py	ConfiguredInputMixin._input_slots	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/entity.py	ConfiguredInputMixin.available	def(self;kw=;)	MISSING	docs/dashboard-card.md	| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the spac
+theirs->ours	deleted	custom_components/heatpump_optimizer/entity.py	ConfiguredInputMixin.entity_registry_enabled_default	def(self;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/entity.py	DHWEntityMixin	class	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/entity.py	DHWEntityMixin._dhw_probe_slot	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/entity.py	DHWEntityMixin.available	def(self;kw=;)	MISSING	docs/dashboard-card.md	| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the spac
+theirs->ours	deleted	custom_components/heatpump_optimizer/entity.py	DHWEntityMixin.entity_registry_enabled_default	def(self;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/entity.py	HeatPumpOptimizerEntity._PRE_NATIVE	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/entity.py	HeatPumpOptimizerEntity._PUBLISHED	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/entity.py	PayloadFlagMixin	class	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/entity.py	PayloadFlagMixin._available_flag	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/entity.py	PayloadFlagMixin.available	def(self;kw=;)	MISSING	docs/dashboard-card.md	| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the spac
+theirs->ours	deleted	custom_components/heatpump_optimizer/entity.py	input_configured	def(coordinator,slot;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	sig_changed	custom_components/heatpump_optimizer/entity.py	published_displace	def(data,config,key;kw=;)	NEW=def(data,config;kw=;) removed_params=['key']	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/heat_curve.py	HELD_GRACE_S	var	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/heat_curve.py	HeatCurveState.misses	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/heat_curve.py	HeatCurveState.written	attr	MISSING	tests/features_surface.py	# -- R13-NZONE-PUBLISH: the zone rows and series, written by the integration itself
+theirs->ours	deleted	custom_components/heatpump_optimizer/heat_curve.py	HeatCurveState.written_at	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/heat_curve.py	NOT_HELD_RETRY_S	var	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/inputs.py	delivers_to	def(state;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	sig_changed	custom_components/heatpump_optimizer/mixing_valve.py	recommend_target	def(;kw=comfort_min,comfort_max,price_ratio;)	NEW=def(comfort_max;kw=;) removed_params=['comfort_min', 'price_ratio']	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/off_restore.py	_named	def(state;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	sig_changed	custom_components/heatpump_optimizer/quiet_windows.py	compose	def(caps_extra,config,get_state,start_time,n_steps,dt_hours,p_max;kw=optimizer_active,reader,cap_reasons;)	NEW=def(caps_extra,config,get_state,start_time,n_steps,dt_hours,p_max;kw=optimizer_active,measure,cap_reasons;) removed_params=['reader']	-	no hit in other side added lines
+theirs->ours	sig_changed	custom_components/heatpump_optimizer/quiet_windows.py	compose_with_silent	def(caps_extra,config,get_state,start_time,n_steps,dt_hours,p_max;kw=optimizer_active,reader,cap_reasons;)	NEW=def(caps_extra,config,get_state,start_time,n_steps,dt_hours,p_max;kw=optimizer_active,measure,cap_reasons;) removed_params=['reader']	-	no hit in other side added lines
+theirs->ours	sig_changed	custom_components/heatpump_optimizer/quiet_windows.py	silent_cap_kw	def(config,get_state,p_max;kw=reader;)	NEW=def(config,get_state,p_max;kw=measure;) removed_params=['reader']	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/room_history.py	_pack	def(column;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/room_history.py	_unpack	def(text,name,width;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	BufferTankTempSensor._input_slots	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	BufferTankTempSensor._reading_key	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	CompressorStartsSensor._available_flag	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	ContractComparisonSensor._waiting_for	def(self;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	DHWHeavyDaySensor.available	def(self;kw=;)	MISSING	docs/dashboard-card.md	| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the spac
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	DHWSetpointAdvisorSensor.available	def(self;kw=;)	MISSING	docs/dashboard-card.md	| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the spac
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	DHWTemperatureSensor._dhw_probe_slot	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	DHWTemperatureSensor._reading_key	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	DutyStepSensor.available	def(self;kw=;)	MISSING	docs/dashboard-card.md	| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the spac
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	ECL110DisplaceSensor._input_slots	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	ECL110EffectiveDisplaceSensor._input_slots	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	ECL110EffectiveDisplaceSensor._payload_digits	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	ECL110EffectiveDisplaceSensor._payload_path	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	FloorReturnTempSensor._input_slots	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	FloorReturnTempSensor._reading_key	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	FrequencyAdvisorSensor._waiting_for	def(self;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	HybridSourceSensor.available	def(self;kw=;)	MISSING	docs/dashboard-card.md	| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the spac
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	IndoorTempSensor._reading_key	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	LowerFloorTempSensor._input_slots	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	LowerFloorTempSensor._reading_key	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	MeasuredPowerSensor._available_flag	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	MixedHotWaterSensor._available_flag	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	MixedHotWaterSensor._dhw_probe_slot	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	MixedHotWaterSensor._reading_key	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	MonthlyPeakSensor._available_flag	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	MonthlySavingsSensor.available	def(self;kw=;)	MISSING	docs/dashboard-card.md	| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the spac
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	ObservedCOPSensor._waiting_for	def(self;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	PVSurplusSensor._available_flag	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	PowerHeadroomSensor._available_flag	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	PredictedIndoorTempSensor._waiting_for	def(self;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	PredictionAccuracySensor._waiting_for	def(self;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	SlabTempSensor._input_slots	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	SlabTempSensor._reading_key	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	UpperFloorTempSensor._reading_key	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	WoodBurnAdvisorSensor._waiting_for	def(self;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	_MeasuredStoreMixin	class	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	_MeasuredStoreMixin.available	def(self;kw=;)	MISSING	docs/dashboard-card.md	| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the spac
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	_MeasuredTemperatureMixin	class	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	_MeasuredTemperatureMixin._reading_key	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	_MeasuredTemperatureMixin.available	def(self;kw=;)	MISSING	docs/dashboard-card.md	| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the spac
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	_MixingValveGate	class	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	_MixingValveGate.available	def(self;kw=;)	MISSING	docs/dashboard-card.md	| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the spac
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	_MixingValveGate.entity_registry_enabled_default	def(self;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	_WaitsForEvidenceMixin	class	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	_WaitsForEvidenceMixin._evidence_attributes	def(self,block,report_key;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	_WaitsForEvidenceMixin._waiting_for	def(self;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	_WaitsForEvidenceMixin.available	def(self;kw=;)	MISSING	docs/dashboard-card.md	| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the spac
+theirs->ours	deleted	custom_components/heatpump_optimizer/sensor.py	_reading_ok	def(coordinator,key;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot	class	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.config_raw	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.configured_c	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.dhw_blocked	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.draw	attr	MISSING	custom_components/heatpump_optimizer/sensor.py	# Configuration-derived, so the page needs no solve to draw.
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.dt_hours	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.horizon_hours	attr	MISSING	custom_components/heatpump_optimizer/sensor.py	"horizon_hours": float(data.get("horizon_hours", 24.0)),
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.lift	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.margins	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.mold_cap_c	def(self,overrides;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.mold_floors	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.moved_from_c	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.optimizer_active	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.quiet_states	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.solved_charge	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.solved_running	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.source	attr	MISSING	tests/features_surface.py	coord._away_state = _zp_away.AwayState(active=True, source="switch", setback_temperature=16.0, target_temperature=16.0)
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.space_blocked	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	WhatIfSnapshot.taken_at	attr	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	build_snapshot	def(config,opt_config,outdoor,get_state,source,draw,lift,margins,mold,flags;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	capped_floors	def(floors,cap_c;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	custom_components/heatpump_optimizer/whatif.py	mold_floors_for	def(outdoor,rh,room,frsi;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	tests/entities.py	_MpNoWaitingFor	class	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	tests/entities.py	_mp_wfe_inherit	var	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	tests/features.py	_g8_valve_flat	var	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	tests/features.py	_g8_valve_narrow	var	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	tests/features.py	_g8_valve_wide	var	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	tests/features_actuation.py	_sa2_advice	def(top,ratio;kw=;)	MISSING	-	no hit in other side added lines
+theirs->ours	deleted	tests/features_plan.py	_MtOwner.async_simulate	def(self,overrides;kw=limited,base,steady;)	MISSING	-	no hit in other side added lines
+theirs->ours	sig_changed	tests/features_plan.py	_nz_hubs	def(stored,banded;kw=;)	NEW=def(stored;kw=;) removed_params=['banded']	-	no hit in other side added lines
+ours->theirs	removed_import	custom_components/heatpump_optimizer/coordinator.py	ECONOMY_MIN_TEMP_WIDENING	imported	REMOVED	-	no hit in same file
+ours->theirs	removed_import	custom_components/heatpump_optimizer/coordinator.py	OPEN_WINDOW_RELAX_C	imported	REMOVED	-	no hit in same file
+theirs->ours	removed_import	custom_components/heatpump_optimizer/coordinator.py	REASON_IDLE_CAPACITY	imported	REMOVED	-	no hit in same file
+theirs->ours	removed_import	custom_components/heatpump_optimizer/coordinator.py	delivers_to	imported	REMOVED	-	no hit in same file
+theirs->ours	removed_import	custom_components/heatpump_optimizer/coordinator.py	setpoint_grid	imported	REMOVED	-	no hit in same file
+theirs->ours	removed_import	custom_components/heatpump_optimizer/coordinator.py	write_setpoint_c	imported	REMOVED	-	no hit in same file
+theirs->ours	removed_import	custom_components/heatpump_optimizer/sensor.py	PayloadFlagMixin	imported	REMOVED	-	no hit in same file
+theirs->ours	removed_import	custom_components/heatpump_optimizer/sensor.py	_ConfiguredInputMixin	imported	REMOVED	-	no hit in same file
+theirs->ours	removed_import	custom_components/heatpump_optimizer/sensor.py	_DHWEntityMixin	imported	REMOVED	-	no hit in same file

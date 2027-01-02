@@ -1,0 +1,8 @@
+HEAD: 461d13af4a4a9a7a21047dd5ac9bde7f8b4f586f
+CMD: env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=tests/hastub python3 -u tests/mutation_table.py --scope changed --base origin/main --max 0 --jobs 1
+  0 unpinned site(s) of 13559 candidate sites, 0 at the ratchet base 8e8e37da242ca624f510ee9381482187c02f72ae; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 49 production file(s) whose code this diff adds or modifies
+  no mutant is both generatable and drivable
+
+MUTATION TABLE PASSED (empty pool)
+RC: 0
