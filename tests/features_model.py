@@ -16996,7 +16996,7 @@ def _cl_from(scale, cycles=300, heat_led=False, gain=0.95):
 R.check("a scale an earlier release walked to a clamp, or near one, comes back to the configured one; a true scale at the clamp is found again",
         [_cl_from(s, 400) for s in (1.6, 1.55, 1.5, 1.4, 1.3)] + [_cl_from(s, 400, gain=1.05) for s in (0.5, 0.55, 0.6)] == [1.0] * 8 and _cl_from(1.6, 400, True, 0.55) == 1.6,
         f"{[_cl_from(s, 400) for s in (1.6, 1.55, 1.5, 1.4, 1.3)]} {[_cl_from(s, 400, gain=1.05) for s in (0.5, 0.55, 0.6)]} {_cl_from(1.6, 400, True, 0.55)}")
-_cl_swap = {name: _cl_end(_cl_run(b, g, 400, _cl_run(not b, was, 400)[0])[0])[0] for name, b, was, g in (
+_cl_swap = {name: _cl_end(_cl_run(b, g, 800, _cl_run(not b, was, 400)[0])[0])[0] for name, b, was, g in (
     ("to heat", True, 0.95, 1.25), ("to heat, far off", True, 0.95, 1.25 ** 2), ("to power", False, 1.25, 0.95))}
 R.check("a pump or a control replaced is found out both ways: one that delivers the heat learns its true scale, one that echoes brings the configured one back",
         _cl_swap == {"to heat": 0.8, "to heat, far off": 0.64, "to power": 1.0}, f"{_cl_swap}")
@@ -17016,29 +17016,38 @@ def _cl_walk(ratio, steps=200, begin=1.0, reach=1.5, answer=0.0):
 
 
 _cl_shares = {a: any(_cl_fed(_cl_pe.PlanEcho(), _cl_walk(0.95, answer=a))) for a in (0.0, 0.2, 0.3, 1.0)}
-R.check("the draw answered where its ratio moved by more than a quarter of the walk; a ratio within 1 % of the ask walks nowhere and is no echo",
-        _cl_shares == {0.0: True, 0.2: True, 0.3: False, 1.0: False}
-        and not any(_cl_fed(_cl_pe.PlanEcho(), _cl_walk(0.995))) and any(_cl_fed(_cl_pe.PlanEcho(), _cl_walk(0.985))), f"{_cl_shares}")
+R.check("the draw answered where its share of the ask moved by more than a quarter of the walk, in all of it, however near the ask it is",
+        _cl_shares == {0.0: True, 0.2: True, 0.3: False, 1.0: False} and any(_cl_fed(_cl_pe.PlanEcho(), _cl_walk(0.999))), f"{_cl_shares}")
+_cl_step = [(0.74 * math.exp(0.4 * i / 200), 0.74 / 1.15 * math.exp(0.4 * i / 200)) for i in range(201)]
+R.check("a pump whose true efficiency steps, and whose walk then brings the share back to where it was, is no echo",
+        not any(_cl_fed(_cl_pe.PlanEcho(), [(0.74, 1.0)] * 48 + _cl_step)) and not any(_cl_fed(_cl_pe.PlanEcho(), [(1.35, 1.0)] * 48 + [(s, 1.0) for s in (1.0,) * 200])))
 _cl_first = _cl_pe.PlanEcho()
 _cl_still = _cl_fed(_cl_first, [(1.0, 0.95)] * 24)
 _cl_short = [any(_cl_fed(_cl_pe.PlanEcho(), _cl_walk(0.95, 200, 1.0, r) + [(r, 0.95)] * 200)) for r in (1.33, 1.43)]
-_cl_top = [any(_cl_fed(_cl_pe.PlanEcho(reseeded=True), [(s, 0.95)] * 24 + [(1.6, 0.95)] * 200)) for s in (1.3, 1.5, 1.55)]
-R.check("the walk begins once 24 intervals stand for it and is judged at 35 %, or at a clamp, begun again once, at 5 %",
-        (_cl_still, _cl_first.began_scale, _cl_short, _cl_top) == ([False] * 24, 0.0, [False, True], [True, True, False])
-        and _cl_fed(_cl_pe.PlanEcho(), [(1.0, 0.95)] * 23) == [False] * 23, f"{_cl_first} {_cl_short} {_cl_top}")
+R.check("the walk begins once 24 intervals stand for it and is judged at 35 %",
+        (_cl_still, _cl_first.began, _cl_short) == ([False] * 24, 0.0, [False, True])
+        and _cl_fed(_cl_pe.PlanEcho(), [(1.0, 0.95)] * 23) == [False] * 23, f"{_cl_first} {_cl_short}")
 _cl_found = _cl_pe.PlanEcho()
 _cl_fed(_cl_found, _cl_walk(0.95))
 _cl_found_at, _cl_found.restore_due = _cl_found.echo, False
 _cl_stays = _cl_fed(_cl_found, [(1.0, 0.95)] * 50), _cl_found.restore_due
+_cl_again = _cl_fed(_cl_found, [(1.4, 0.95)]), _cl_found.restore_due
+_cl_found.restore_due = False
 _cl_leaves = _cl_fed(_cl_found, [(1.0, 0.8)] * 24)
-R.check("the finding stands while the ratio does, owes the configured scale once, and is void once the ratio has left it by 7 %",
-        _cl_stays == ([True] * 50, False) and _cl_leaves[0] and not _cl_leaves[-1] and _cl_found.echo is None, f"{_cl_found_at} {_cl_leaves}")
-_cl_bound = [_cl_pe.PlanEcho(scale=s, ratio=r, rows=24, began_scale=0.0, began_ratio=0.0)._judge(False)
-             for s, r in ((0.3, -0.02), (0.299, -0.02), (0.5, 0.125), (0.5, 0.126), (0.5, 0.01), (0.5, 0.0099))]
+R.check("the finding stands while the ratio does, owes the configured scale again where another is put back, and is void once the ratio has left it by 7 %",
+        _cl_stays[0] == [True] * 50 and _cl_again == ([True], True) and _cl_leaves[0] and not _cl_leaves[-1] and _cl_found.echo is None, f"{_cl_found_at} {_cl_leaves}")
+_cl_bound = [_cl_pe.PlanEcho(scale=s, ratio=r, rows=24, began=0.0)._judge(clamped)
+             for s, r, clamped in ((0.3, -0.02, False), (0.299, -0.02, False), (0.5, 0.125, False), (0.5, 0.126, False), (0.5, -0.126, False))]
+_cl_met = [_cl_pe.PlanEcho(scale=s, rows=24, began=0.0, reseeded=again) for s, again in ((0.15, False), (0.149, False), (0.05, True), (0.049, True))]
+_cl_met = [(w._judge(True), w.echo is not None) for w in _cl_met]
 _cl_drew = next(d for d in (1.0 + k / 64 for k in range(1, 64)) if math.log(d) - (math.log(d) - 0.07) == 0.07)
-R.check("the bounds are inclusive: a walk of 0.3, an answer of a quarter, a ratio 0.01 off and one that left the finding by 0.07",
-        _cl_bound == [True, False, True, False, True, False]
-        and _cl_pe.PlanEcho(ratio=math.log(_cl_drew), rows=24, echo=math.log(_cl_drew) - 0.07).echoes(1.0, 1.0, _cl_drew, _cl_plain), f"{_cl_bound}")
+R.check("the bounds are inclusive: a walk of 0.3, a share that moved by a quarter of it either way, one that left the finding by 0.07; "
+        "at a clamp a walk of 0.15 is judged, a shorter one begins again, and one of 0.05 is judged after that",
+        _cl_bound == [True, False, True, False, False] and _cl_met == [(True, True), (True, False), (True, True), (False, False)]
+        and _cl_pe.PlanEcho(ratio=math.log(_cl_drew), rows=24, echo=math.log(_cl_drew) - 0.07).echoes(1.0, 1.0, _cl_drew, _cl_plain), f"{_cl_bound} {_cl_met}")
+_cl_hand = [_cl_pe.PlanEcho() for _ in range(3)]
+_cl_set = [_cl_fed(w, [(1.0, 0.95)] * 30 + [(s, 0.95)]) and w.rows for w, s in zip(_cl_hand, (math.exp(0.061), math.exp(0.059), math.exp(-0.061)))]
+R.check("a scale another hand set starts the watch over; no fold moves it that far", _cl_set == [1, 31, 1], f"{_cl_set}")
 _cl_clamped = _cl_pe.PlanEcho()
 _cl_reseed = _cl_fed(_cl_clamped, [(1.6, 0.95)] * 48)
 R.check("a scale first read at a clamp owes the configured one, once", (_cl_reseed, _cl_clamped.reseeded) == ([False] * 23 + [True] + [False] * 24, True))
@@ -17049,10 +17058,10 @@ R.check("where the plan writes the power each interval is an echo and the config
 _cl_declared.restore_due = False
 _cl_kept = [_cl_pe.PlanEcho.from_dict(json.loads(json.dumps(w.as_dict()))) for w in (_cl_found, _cl_clamped, _cl_declared, _cl_first)]
 R.check("... once; and the watch is stored whole, nothing before its first interval, and starts over where a mean does not read",
-        _cl_fed(_cl_declared, [(1.0, 0.95)], _cl_writes) == [True] and not _cl_declared.restore_due
+        _cl_fed(_cl_declared, [(1.2, 0.95)], _cl_writes) == [True] and not _cl_declared.restore_due
         and [w.as_dict() for w in _cl_kept] == [w.as_dict() for w in (_cl_found, _cl_clamped, _cl_pe.PlanEcho(**{**vars(_cl_kept[2])}), _cl_first)]
         and _cl_kept[2].echo is not None and _cl_pe.PlanEcho().as_dict() == {}
-        and [_cl_pe.PlanEcho.from_dict(raw) for raw in (None, {"echo": 3}, {"echo": {"scale": 0.1, "ratio": "x", "rows": 5}})] == [_cl_pe.PlanEcho()] * 3)
+        and [_cl_pe.PlanEcho.from_dict(raw) for raw in (None, {"echo": 3}, {"echo": {"scale": 0.1, "ratio": "x", "rows": 5, "last": 0.0, "low": 0.0, "high": 0.0}})] == [_cl_pe.PlanEcho()] * 3)
 _cl_record = _cl_acc.MeasuredCop(echo=_cl_first)
 R.check("the record keeps the watch, and has no word of it before there is one",
         _cl_acc.MeasuredCop.from_dict(_cl_record.as_dict()).echo.as_dict() == _cl_first.as_dict() != {} and "echo" not in _cl_acc.MeasuredCop().as_dict())
@@ -17113,6 +17122,9 @@ R.check("... the water the rise began from: the last reading taken, each tank it
         and (_cl_valve._max_pump_rise("buffer"), _cl_valve._max_pump_rise("dhw")) == (_cl_rise(_cl_valve, "buffer", 55.0), _cl_rise(_cl_valve, "dhw", 65.0)))
 
 
+_cl_reader = SimpleNamespace(
+    read=lambda key: SimpleNamespace(ok_value=47.5 if key == _tr_const.CONF_BUFFER_TANK_TEMP_ENTITY else None, ok=False, value=None, stale=False, problem="not_configured", entity_id=None, age_minutes=None),
+    read_bool=lambda *_a, **_k: SimpleNamespace(flag=None), read_state=lambda *_a, **_k: SimpleNamespace(ok=False, text=None))
 _cl_pump_alone = _cl_direct._max_pump_rise("dhw")
 _cl_beside = []
 for _cl_kw in (None, 5.0, 6.0, 9.0):
@@ -17120,6 +17132,19 @@ for _cl_kw in (None, 5.0, 6.0, 9.0):
     _cl_beside.append((_cl_direct._max_pump_rise("dhw") - _cl_pump_alone) * _cl_direct._thermal_params.dhw_store.capacity_kwh_per_c)
 R.check("... and with it what the meter reads over the pump's maximum: an element beside the pump is the house's own heat",
         [round(v, 9) for v in _cl_beside] == [0.0, 0.0, 0.0, 3.0], f"{_cl_beside}")
+
+
+R.check("... where a meter would show it; without one, or with the heater said to be off it, the limit is the outdoor temperature's as it was",
+        _cl_direct._max_pump_rise("dhw", False) * _cl_direct._thermal_params.dhw_store.capacity_kwh_per_c == _cl_plain + 3.0
+        and [_cl_eh.element_metered(c, kw) for c, kw in (({}, 1.0), ({"heater_on_power_meter": "yes"}, 1.0), ({}, None), ({"heater_on_power_meter": "no"}, 1.0))]
+        == [True, True, False, False])
+_cl_asked = []
+for _cl_kw in (2.0, None):
+    _cl_told2 = _cl_house(mixing_valve_mode="smart_read")
+    _cl_told2._measured_power = _cl_kw
+    with mock.patch.object(_cl_told2, "_max_pump_rise", lambda *at: _cl_asked.append(at)), mock.patch.object(_cl_told2, "_external_heat_override", lambda _reader: None):
+        _cl_told2._update_external_heat_detection(_cl_reader)
+R.check("... and the detector asks for it so", _cl_asked == [("dhw", True), ("buffer", True), ("dhw", False), ("buffer", False)], f"{_cl_asked}")
 
 
 def _cl_element(element_kw, ask=3.0, **config):
@@ -17150,9 +17175,7 @@ R.check("a tank's rise is read over a sample gap from the shortest to the longes
 _cl_heats, _cl_told = [], _cl_house(mixing_valve_mode="smart_read")
 with mock.patch.object(_pl_coord, "pump_heat_now_kw", lambda *at: _cl_heats.append(at[4:])), mock.patch.object(
         _cl_told, "_external_heat_override", lambda _reader: None):
-    _cl_told._update_external_heat_detection(SimpleNamespace(
-        read=lambda key: SimpleNamespace(ok_value=47.5 if key == _tr_const.CONF_BUFFER_TANK_TEMP_ENTITY else None, ok=False, value=None, stale=False, problem="not_configured", entity_id=None, age_minutes=None),
-        read_bool=lambda *_a, **_k: SimpleNamespace(flag=None), read_state=lambda *_a, **_k: SimpleNamespace(ok=False, text=None)))
+    _cl_told._update_external_heat_detection(_cl_reader)
 with mock.patch.object(LEARNERS_CODE, "pump_heat_now_kw", lambda *at: _cl_heats.append(at[4:])):
     learners_of(_cl_told).flow_bias.last_supply_c = 38.0
     learners_of(_cl_told).fold_flow_lift((3.0, 0.0))

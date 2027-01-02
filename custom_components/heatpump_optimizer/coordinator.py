@@ -3602,11 +3602,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             wood_tank_volume_l=ctx._config.wood_tank_volume,
         )
 
-    def _max_pump_rise(self, tank: str) -> float | None:
+    def _max_pump_rise(self, tank: str, metered: bool = True) -> float | None:
         """Fastest the heat pump, and an element the meter reads over its maximum, could warm a tank, °C/h.
-        Used to recognise an external source even while the compressor runs:
-        no heat pump can outrun its own thermal output into a known volume,
-        at the COP of the water the rise began from.
+        No pump outruns its own heat into a known volume, at the COP of the water the rise began from: an
+        external source shows even while the compressor runs. Where no meter would show an element (not
+        ``metered``), at the outdoor temperature's, which leaves it room.
         """
         ctx = getattr(self, "_ctx", self)
         params, state, dhw = ctx._thermal_params, ctx._current_state, tank == "dhw"
@@ -3614,7 +3614,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if capacity <= 1e-6:
             return None
         water = self._external_heat.rise_start_c(tank, state.dhw_temperature if dhw else state.buffer_tank_temperature)
-        cop = self._thermal_model.marginal_cop(state.outdoor_temperature, tank, water, params.ambient_humidity)
+        cop = self._thermal_model.marginal_cop(state.outdoor_temperature, tank if metered else "room", water, params.ambient_humidity)
         beside_kw = max(0.0, (self._measured_power or 0.0) - params.max_electrical_power)
         return float((delivered_heat_kw(params, cop, params.max_electrical_power) + beside_kw) / capacity)
 
@@ -3686,11 +3686,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         buffer = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY)
         now = dt_util.now()
         room_source.observe_cycle(room_source.states_for(self), reader, now, ctx._current_state.room_temperature, ctx._config)
+        metered = extheat.element_metered(ctx._config, self._measured_power)
         observation = ExternalHeatObservation(
             now=now, dhw_temp=dhw.ok_value, buffer_temp=buffer.ok_value,
             commanded_power_kw=self._commanded_power(), measured_power_kw=self._measured_power,
             compressor_on=running_signal.compressor_on(ctx._config.compressor_freq_sensor, self.hass.states.get, reader),
-            dhw_max_rise_c_per_h=self._max_pump_rise("dhw"), buffer_max_rise_c_per_h=self._max_pump_rise("buffer"),
+            dhw_max_rise_c_per_h=self._max_pump_rise("dhw", metered), buffer_max_rise_c_per_h=self._max_pump_rise("buffer", metered),
             override=self._external_heat_override(reader),
             outlet_temp=reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY).ok_value,
             wood_top=reader.read(CONF_WOOD_TANK_TOP_ENTITY).ok_value,
@@ -7948,9 +7949,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Publish the thermal stores as a battery."""
         ctx = _ctx_of(self)
         params = ctx._thermal_params
-        cop = self._thermal_model.compute_cop(
-            ctx._current_state.outdoor_temperature
-        )
+        cop = self._thermal_model.compute_cop(ctx._current_state.outdoor_temperature)
         view = battery_view.build(
             params,
             ctx._current_state,
