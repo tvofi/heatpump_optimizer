@@ -50,7 +50,7 @@ from plants import (  # the shared fixture plants, not local copies
     _r9f13_make,
 )
 
-from heatpump_optimizer.const import DOMAIN as _DOMAIN
+from heatpump_optimizer.const import DOMAIN as _DOMAIN, MODE_OFF as _MODE_OFF
 
 R = Results("Feature modules: the cycle seam")
 
@@ -811,6 +811,74 @@ R.check(
     "#4398: the hand-back answers True on a stale plan, which is what stops _apply_action writing it; null "
     "control: False on a fresh one",
     _fh_answers == [True, False], f"{_fh_answers!r}",
+)
+
+
+# Home Assistant sets no limit on a service call and starts no cycle before the last one ended, so behind a hung cycle
+# the minute tick hands back.
+async def _fh_hung_scn(hung="reads", *, stale=True, in_flight=True, off=False, ticks=1):
+    """(the four entities after, writes to them) of ``ticks`` minute ticks behind a cycle whose call never returns."""
+    hass = _r11ar_hass()
+    c = _r11ar_coord(hass, FakeEntry(data=_r11ar_config(), entry_id=f"fhhung_{next(_R11AR_IDS)}"))
+    await _r11ar_drive(c, duties="dd" + "-" * 30)
+    now, never, real, tasks = _R11AR_T0 + timedelta(minutes=61), _asyncio.Event(), hass.services.async_call, []
+    _fh_dt.freeze(now)
+
+    async def _reads():
+        if hung == "reads":
+            await never.wait()
+
+    async def _call(domain, service, data=None, **kw):
+        if hung == "displace" and "topic" in (data or {}):
+            await never.wait()
+        return await real(domain, service, data, **kw)
+
+    async def _start(coro):
+        tasks.append(_asyncio.ensure_future(coro))
+        for _ in range(50):
+            await _asyncio.sleep(0)
+
+    async def _solved():
+        c._cut_action()
+
+    c._async_read_inputs, c.async_run_optimization, hass.services.async_call = _reads, _solved, _call
+    try:
+        c._last_optimization = now - (timedelta(hours=10) if stale else timedelta(minutes=5))
+        if in_flight:
+            await _start(c._async_update_data())
+        if off:
+            await _start(c.async_set_mode(_MODE_OFF))
+        held = _fh_coordinator.pump_arbiter.state_for(c)
+        for _ in range(ticks):
+            if held.supply_unsub is not None:  # the tick stands until the supply is handed back
+                await _start(_fh_coordinator.pump_arbiter.supply_tick(held, held.wiring))
+        calls = _r11ar_settle(hass)
+        return {e: hass.states.get(e).state for e in _R11AR_FOUR}, [_r11ar_n(calls, e) for e in _R11AR_FOUR]
+    finally:
+        for task in tasks:
+            task.cancel()
+        await _asyncio.gather(*tasks, return_exceptions=True)
+        _fh_dt.freeze(None)
+
+
+_fh_hung = _asyncio.run(_fh_hung_scn())
+R.check(
+    "a cycle whose reads never return, the plan stale: the next minute's tick returns the supply switch to on and the "
+    "frequency and valve to their pre-write readings 70 and 22, one write each",
+    (_fh_hung[0]["switch.hp"], _fh_hung[0]["number.freq"], _fh_hung[0]["number.valve"]) == ("on", "70", "22")
+    and _fh_hung[1][:3] == [1, 1, 1], f"{_fh_hung!r}",
+)
+_fh_hung_null = (_asyncio.run(_fh_hung_scn(stale=False)), _asyncio.run(_fh_hung_scn(in_flight=False)))
+R.check(
+    "... null control: with the plan five minutes old, or with no cycle in flight (the next cycle hands back itself), "
+    "the same tick writes neither the supply nor the frequency, and the supply stays off",
+    all(r[0]["switch.hp"] == "off" and r[1][:2] == [0, 0] for r in _fh_hung_null), f"{_fh_hung_null!r}",
+)
+_fh_hung_off = [_asyncio.run(_fh_hung_scn("displace", stale=False, off=True, ticks=n))[0]["switch.hp"] for n in (0, 2)]
+R.check(
+    "... an Off waiting behind a displace command that never returns leaves the supply off; the minute tick passes the "
+    "waiting key and returns the supply to on",
+    _fh_hung_off == ["off", "on"], f"{_fh_hung_off!r}",
 )
 
 
