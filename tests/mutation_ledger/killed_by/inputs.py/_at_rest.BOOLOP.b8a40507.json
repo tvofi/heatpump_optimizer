@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/inputs.py:_at_rest BOOLOP b8a40507",
-  "killed_by": "tests/features_inputs.py",
-  "old": "    return finite_float(state.state) == 0.0 or (kw is not None and abs(kw) <= MIN_RUNNING_DRAW_KW)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return finite_float(state.state) == 0.0 or (kw is not None or abs(kw) <= MIN_RUNNING_DRAW_KW)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
-}
