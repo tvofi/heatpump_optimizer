@@ -4339,6 +4339,7 @@ def _mf_state(hours, **over):
 def _mf_plan(house, bands):
     """The house's parameters and its day's plan: 0 °C out, the first 2 h priced 10x."""
     params = ThermalParameters.from_config({"heat_pump_max_power": 5.0, **house})
+    params.emitters_rated = True  # the store's emitters as strong as its pump: on weaker ones six hours reach 18.9 on either plan
     price = np.ones(96)
     price[:8] = 10.0
     start = ThermalState(room_temperature=18.6, slab_temperature=19.6, outdoor_temperature=0.0,
