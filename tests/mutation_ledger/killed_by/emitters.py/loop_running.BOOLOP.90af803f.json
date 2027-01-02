@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitters.py:loop_running BOOLOP 90af803f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return val >= LOOP_MIN_FLOW_KG_S if flow.ok and val is not None else seen",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return val >= LOOP_MIN_FLOW_KG_S if flow.ok or val is not None else seen`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

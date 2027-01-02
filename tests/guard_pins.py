@@ -9378,6 +9378,17 @@ def _emitter_known_pins() -> dict[str, bool]:
     tiny = replace(rads, buffer_tank_volume=20.0)
     rate = zp._worst_substep_rate(tiny, zp.zone_arrays(tiny.zones), False)
 
+    def samples_kept(stored: dict[str, Any], valve: str = "manual") -> tuple[int, int, float]:
+        """A settled loss and split after a store without, or with, the mark of the emitters they were learned on."""
+        coord = coordinator_mod.HeatPumpOptimizerCoordinator(FakeHass({}), FakeEntry(data={
+            "mixing_valve_mode": valve, "lower_floor_emitter": "radiators", "heat_pump_max_power": 5.0}, entry_id="ek-loss"))
+        learned = learners_of(coord)
+        learned.house_heat_loss_scale, learned.house_heat_loss_samples = 2.5, 400
+        learned.splits[zl.LOWER] = learned.splits[zl.LOWER]._replace(samples=300)
+        learned._load_folds(stored)
+        return learned.house_heat_loss_samples, learned.splits[zl.LOWER].samples, learned.house_heat_loss_scale
+
+    marked = {"house_heat_loss_emitters": "weaker"}
     loop_field = next(f for f in cf._OPTION_FIELDS if f.key == "floor_return_loop")
     asked = [bool(loop_field.when({"two_zone_mode": mode, **sensor})) for mode in ("on", "off") for sensor in (
         {"floor_return_temp_entity": "sensor.r"}, {})]
@@ -9449,6 +9460,11 @@ def _emitter_known_pins() -> dict[str, bool]:
         "thermal_model.flow_target_for_indoor: the nameplate's curve only when asked": (
             model.flow_target_for_indoor(21.0, -5.0) > model.flow_target_for_indoor(21.0, -5.0, nameplate=True) + 5.0
             and model.flow_target_for_indoor(21.0, -5.0, nameplate=True) == tm.ThermalModel(replace(model.params, emitters_rated=True)).flow_target_for_indoor(21.0, -5.0)),
+        "emitters.starts_apart: a valve, no learned strength, and a figure that is not the pump's": (
+            [em.starts_apart(p) for p in (rads, groups, replace(rads, emitter_output=(("house", 1.0),)), rated, replace(rads, mixing_valve_mode="none"),
+                                          house("floor", max_electrical_power=0.5))] == [True, True, False, False, False, False]),
+        "thermal_learning._load_folds: a loss learned on the pump's emitter figure moves freely again from where it stands, once": (
+            [samples_kept(*a) for a in (({},), (marked,), ({}, "none"))] == [(1, 1, 2.5), (400, 300, 2.5), (400, 300, 2.5)]),
         "topology: the return probe is drawn at the floor whose loop it sits in": (
             [topo._place_home(p, two_tank=True, return_zone="upper_zone") for p in ("floor_loop", "upper_zone", "pump")] == ["upper_zone", "upper_zone", "pump"]
             and [topo._return_zone(p) for p in (pair, upper_loop, groups_up)] == [{}, {"return_zone": "upper_zone"}, {}]),

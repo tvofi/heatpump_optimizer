@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/emitter_learning.py:_load_learner GUARD_OFF 698f2e92",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if not (seed_flag or taught(cnt) or any(map(taught, z_counts))):  # a seed carries the earlier store's own evidence, uncounted",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # a seed carries the earlier store's own evidence, uncounted`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
