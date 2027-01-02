@@ -12187,8 +12187,9 @@ R.check("an entity put back in its slot before it answered is held again with th
 
 
 # A device that never answers again.
-async def _hl_deleted(days, configured):
-    """(repairs up, holds left) ``days`` after a valve was deleted, taken out of its slot or not; then back where it is still configured."""
+async def _hl_deleted(days, configured, again=False):
+    """(repairs up, holds left) ``days`` after a valve was deleted, taken out of its slot or not; then back where it is still configured,
+    in Off or ``again`` commanded by the plan."""
     hass, entry = _hl_plant()
     await _hl_start(hass, entry)
     valve = hass.states._states.pop("number.valve")
@@ -12207,11 +12208,15 @@ async def _hl_deleted(days, configured):
         held = _hl_or._RECORDS[entry]
         kept = [*held.armed, *(key for key, _hold in held.left)]
         hass.states._states["number.valve"] = valve
-        await _hl_or.async_cycle(hass, entry, entry.runtime_data._config, True, False)
-        return said, kept, [k for k in up if k.startswith(_hl_or.ISSUE_OWED)], float(hass.services.calls[-1][2].get("value", 0)) if hass.services.calls else None
+        if again:
+            await _hl_pass(entry.runtime_data, "ssssssss", 20)
+        else:
+            await _hl_or.async_cycle(hass, entry, entry.runtime_data._config, True, False)
+        return said, kept, [k for k in up if k.startswith(_hl_or.ISSUE_OWED)], float(valve.state)
 
 
 _hl_dl = {(d, c): _hl_run(_hl_deleted(d, c)) for d in (6, 8) for c in (True, False)}
+_hl_dl_again = _hl_run(_hl_deleted(8, True, again=True))
 _HL_SAID = [{"entity": "number.valve", "value": "22.0"}]
 R.check("an entity deleted for good ends with a repair naming it and its value after seven days, and is owed no more where its slot is empty; one still "
         "configured stays owed, and is given back and the repair cleared when it answers; null: at six days there is no repair and both are owed",
@@ -12219,6 +12224,43 @@ R.check("an entity deleted for good ends with a repair naming it and its value a
                                                   (8, True): (_HL_SAID, ["mixing_valve_target"], []),
                                                   (8, False): (_HL_SAID, [], [k for k in (_hl_dl[(8, False)][2] or [None])])}
         and len(_hl_dl[(8, False)][2]) == 1, f"{_hl_dl}")
+R.check("the repair clears as soon as the plan commands the entity again, whose value it must not ask a person to set",
+        isinstance(_hl_dl_again, tuple) and (_hl_dl_again[0], _hl_dl_again[2], _hl_dl_again[3]) == (_HL_SAID, [], 20.0), f"{_hl_dl_again}")
+
+
+# A device that answers slowly when the timer an unload left gives back what it holds, and a setup meanwhile.
+async def _hl_slow(again):
+    """(devices the timer moved after the setup's first pass, its timers left); null: no setup, and it gives all of it back."""
+    hass, entry = _hl_plant()
+    base = _hl_read(hass)
+    await _hl_start(hass, entry)
+    await _hl_gone(hass, entry, False)
+    real, answered, asked = hass.services.async_call, _asyncio.Event(), _asyncio.Event()
+
+    async def call(domain, service, data=None, **kw):
+        if service == "select_option" and not asked.is_set():
+            asked.set()
+            await answered.wait()
+        return await real(domain, service, data, **kw)
+    hass.services.async_call = call
+    due = next(action for delay, action in hass.timers if delay == _hl_or.UNLOAD_GRACE_S)
+    running = _asyncio.ensure_future(due(None))
+    await asked.wait()
+    if again:
+        await _hl_start(hass, entry, minute=20)
+    held = _hl_read(hass)
+    answered.set()
+    await running
+    _r11ar_settle(hass)
+    now = _hl_read(hass)
+    moved = sorted(e for e in held if e != "select.pump_mode" and now[e] != held[e])
+    return moved, [d for d, _a in hass.timers if d == _hl_or.UNLOAD_GRACE_S], sorted(e for e in base if now[e] != base[e])
+
+
+_hl_sl = {again: _hl_run(_hl_slow(again)) for again in (True, False)}
+R.check("a setup ends the timer an unload left, also while that waits for a slow device: what the plan holds stays and no timer runs on",
+        _hl_sl[True][:2] == ([], []), f"{_hl_sl}")
+R.check("null: with no setup the same timer gives everything back and runs no more", _hl_sl[False][1:] == ([], []), f"{_hl_sl}")
 
 
 async def _hl_renamed(gone):

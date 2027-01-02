@@ -321,7 +321,7 @@ async def async_disarm(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry,
     """The entity is back at its value by another write than a restore's: nothing is owed any more."""
     if armed(entry, key):
         held = await _armed_record(hass, entry)
-        held.armed.pop(key)
+        _not_owed(hass, entry, held.armed.pop(key))
         await _save(held)
 
 
@@ -492,7 +492,8 @@ async def async_arm(
             return False
         held.armed[key] = hold = Hold(restorer.entity_id, baseline, restorer.neutral is not None)
         await _save(held)
-    hold.owed_since = hold.written = None  # a command that raises may have arrived: until one lands, nobody knows
+    _not_owed(hass, entry, hold)
+    hold.written = None  # a command that raises may have arrived: until one lands, nobody knows
     return True
 
 
@@ -546,13 +547,13 @@ async def _give_back(
     if restorer.waits is not None and restorer.waits(hass, entry, config, reason):
         return False
     if value is None or (restorer.theirs is not None and restorer.theirs(hass, entity_id)):
+        _not_owed(hass, entry, hold)
         return None
     err = await _refusal(hass, hold, restorer)
     if log_held(entry, f"off_restore_{key}", err is not None,
                 "Restore of %s to %s on %s failed: %s", entity_id, value, reason, err):
         return None if _owe(hass, entry, key, hold) else False
-    if hold.owed_since is not None:
-        issues.clear_issue(hass, _owed_issue(entry, hold.entity_id))
+    _not_owed(hass, entry, hold)
     if restorer.restored is not None:
         restorer.restored(entry, entity_id, value)
     _LOGGER.info("Restored %s to %s (%s)", entity_id, value, reason)
@@ -576,6 +577,13 @@ def _owed_issue(entry: HeatPumpOptimizerConfigEntry, entity_id: str) -> str:
     return f"{ISSUE_OWED}_{entry.entry_id}_{entity_id}"
 
 
+def _not_owed(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, hold: Hold) -> None:
+    """``hold`` was given back, or its entity is commanded again: nothing is asked of a person."""
+    if hold.owed_since is not None:
+        issues.clear_issue(hass, _owed_issue(entry, hold.entity_id))
+        hold.owed_since = None
+
+
 def _owe(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, hold: Hold) -> bool:
     """A try failed: past :data:`OWED_FOR` the repair asks a person to set the value, and a hold
     whose slot has left its entity ends there: True, and nothing is written over what the person sets. Any other is kept,
@@ -596,6 +604,7 @@ def _owe(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, hol
 
 async def async_restore(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, reason: str, *, only: Container[str] | None = None,
+    still: Callable[[], bool] = lambda: True,
 ) -> int:
     """Give back the holds whose exits name ``reason``, or those of ``only``, and every one in ``left``; how many landed.
 
@@ -608,10 +617,10 @@ async def async_restore(
         return 0  # the unload, stop or removal gives back what is held itself
     sent = 0
     for key, hold in list(held.left):
-        sent += await _restore_one(hass, entry, config, held, key, hold, reason)
+        sent += still() and await _restore_one(hass, entry, config, held, key, hold, reason)
     keys = held.armed.keys() | held.writing.keys()  # a write in flight may not have armed yet
     for key in [k for k in HOLDS if k in keys] + [k for k in keys if k not in HOLDS]:
-        if reason in _exits(key) if only is None else key in only:
+        if still() and (reason in _exits(key) if only is None else key in only):
             sent += await _restore_one(hass, entry, config, held, key, None, reason)
     held.restores += sent
     held.last_restore = reason if sent else held.last_restore
@@ -758,9 +767,11 @@ async def async_unload(
     await async_restore(hass, entry, config, UNLOAD, only=None if final else {k for k in held.armed if GRACE not in _exits(k)})
 
     async def _due(_now: Any) -> None:
-        _end_grace(held)
-        await async_restore(hass, entry, config, UNLOAD)
-        _later()
+        mine = held.later  # None or another once a setup or a removal decides, also while a device is slow to answer
+        await async_restore(hass, entry, config, UNLOAD, still=lambda: held.later is mine)
+        if held.later is mine:
+            _end_grace(held)
+            _later()
 
     def _later() -> None:
         held.later = async_call_later(hass, UNLOAD_GRACE_S, _due) if held.armed or held.left else None
@@ -802,7 +813,7 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
             held.armed[key] = hold
     back = _not_ours(held, config)
     for key in held.armed.keys() - back:
-        held.armed[key].owed_since = None  # commanded again
+        _not_owed(hass, entry, held.armed[key])  # commanded again
     await async_restore(hass, entry, config, UNLOAD, only=back)
 
 
