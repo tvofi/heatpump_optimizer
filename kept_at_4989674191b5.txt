@@ -1,0 +1,40 @@
+CELL a charge kept over a heating step: mode [(0, 'Heating'), (8, 'DHW'), (18, 'Heating')]; kept 3 min
+     writes (minute, Hz, mode then, step then): [(5, 50.0, 'Heating', 'partial')]
+RESULT a charge kept over a heating step: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 3
+CELL a5 the same, a cycle every 5 min, the new plan at minute 3: mode [(0, 'Heating'), (3, 'DHW'), (15, 'Heating')]; kept 0 min
+     writes (minute, Hz, mode then, step then): [(8, 40.0, 'DHW', 'dhw-only'), (18, 50.0, 'Heating', 'partial')]
+RESULT a5 the same, a cycle every 5 min, the new plan at minute 3: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 0
+CELL a15 the same, legs of 15 min: mode [(0, 'Heating'), (8, 'DHW'), (23, 'Heating')]; kept 8 min
+     writes (minute, Hz, mode then, step then): [(5, 50.0, 'Heating', 'partial')]
+RESULT a15 the same, legs of 15 min: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 8
+CELL b heating kept over a hot-water step: mode [(0, 'DHW'), (10, 'Heating'), (20, 'DHW')]; kept 7 min
+     writes (minute, Hz, mode then, step then): [(15, 40.0, 'Heating', 'dhw-only')]
+RESULT b heating kept over a hot-water step: writes for a duty not served 1, minutes it stands 5, minutes the view shows it 5
+CELL b2 the same, a cycle every 2 min: mode [(0, 'DHW'), (10, 'Heating'), (20, 'DHW')]; kept 7 min
+     writes (minute, Hz, mode then, step then): [(5, 40.0, 'DHW', 'dhw-only'), (12, 50.0, 'Heating', 'partial'), (22, 40.0, 'DHW', 'dhw-only')]
+RESULT b2 the same, a cycle every 2 min: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 0
+CELL c a disinfection held over a heating step: mode [(0, 'DHW'), (30, 'Heating')]; kept 15 min
+     writes (minute, Hz, mode then, step then): [(5, 40.0, 'DHW', 'dhw-only'), (33, 50.0, 'Heating', 'partial')]
+RESULT c a disinfection held over a heating step: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 0
+CELL d a sweep standing down for a cold tank: mode [(0, 'Heating'), (15, 'DHW'), (25, 'Heating'), (31, 'DHW'), (41, 'Heating')]; kept 20 min
+     writes (minute, Hz, mode then, step then): [(5, 50.0, 'Heating', 'partial'), (15, 60.0, 'DHW', 'sweep'), (28, 50.0, 'Heating', 'sweep')]
+RESULT d a sweep standing down for a cold tank: writes for a duty not served 1, minutes it stands 10, minutes the view shows it 5
+CELL a on a moving clock: mode [(0, 'Heating'), (8, 'DHW'), (18, 'Heating')]; kept 3 min
+     writes (minute, Hz, mode then, step then): [(5, 50.0, 'Heating', 'partial')]
+RESULT a on a moving clock: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 3
+CELL b2 on a moving clock: mode [(0, 'DHW'), (10, 'Heating'), (20, 'DHW')]; kept 7 min
+     writes (minute, Hz, mode then, step then): [(5, 40.0, 'DHW', 'dhw-only'), (12, 50.0, 'Heating', 'partial'), (22, 40.0, 'DHW', 'dhw-only')]
+RESULT b2 on a moving clock: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 0
+CELL null a: legs 0: mode [(0, 'Heating'), (8, 'DHW'), (15, 'Heating')]; kept 0 min
+     writes (minute, Hz, mode then, step then): [(5, 50.0, 'Heating', 'partial')]
+RESULT null a: legs 0: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 0
+CELL null b: legs 0: mode [(0, 'DHW'), (8, 'Heating'), (15, 'DHW')]; kept 0 min
+     writes (minute, Hz, mode then, step then): [(15, 40.0, 'DHW', 'dhw-only')]
+RESULT null b: legs 0: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 0
+CELL null e: steps long enough for every leg: mode [(0, 'Heating'), (15, 'DHW'), (30, 'Heating'), (45, 'DHW')]; kept 0 min
+     writes (minute, Hz, mode then, step then): [(5, 50.0, 'Heating', 'partial'), (18, 40.0, 'DHW', 'dhw-only'), (33, 50.0, 'Heating', 'partial'), (48, 40.0, 'DHW', 'dhw-only')]
+RESULT null e: steps long enough for every leg: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 0
+CELL null f: shared steps: mode [(0, 'Heating'), (15, 'DHW'), (25, 'Heating'), (45, 'DHW'), (56, 'Heating')]; kept 0 min
+     writes (minute, Hz, mode then, step then): [(5, 50.0, 'Heating', 'partial'), (15, 90.0, 'DHW', 'both'), (30, 50.0, 'Heating', 'partial'), (45, 90.0, 'DHW', 'both')]
+RESULT null f: shared steps: writes for a duty not served 0, minutes it stands 0, minutes the view shows it 0
+rc=0
