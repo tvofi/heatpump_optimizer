@@ -763,6 +763,597 @@
       }
     },
     {
+      "id": "two_floors_no_tank",
+      "tier": "realistic:common",
+      "description": "Two floors straight on the pump: a slab below, radiators above, and a hot-water tank",
+      "climate": "winter_cold",
+      "price_shape": "winter_typical",
+      "day": "ordinary",
+      "house_size": "default",
+      "stress_axes": [],
+      "config": {
+        "name": "Curated Two Floors Direct",
+        "price_source": "tibber",
+        "tibber_token": "tok-curated",
+        "weather_entity": "weather.curated_home",
+        "solar_forecast_source": "open_meteo",
+        "indoor_temp_entity": "sensor.curated_indoor_temp",
+        "lower_floor_temp_entity": "sensor.curated_lower_floor_temp",
+        "outdoor_temp_entity": "sensor.curated_outdoor_temp",
+        "topology_layout": "no_valve",
+        "mixing_valve_mode": "none",
+        "buffer_tank_volume": 35.0,
+        "two_zone_mode": "on",
+        "upper_floor_thermal_mass": 3.0,
+        "lower_floor_thermal_mass": 4.5,
+        "upper_floor_heat_loss": 0.12,
+        "lower_floor_heat_loss": 0.12,
+        "inter_zone_heat_transfer": 0.6,
+        "radiator_power_fraction": 0.4,
+        "dhw_enabled": true,
+        "dhw_tank_volume": 200.0,
+        "dhw_temp_entity": "sensor.curated_dhw_temp",
+        "compressor_modulation": "on_off",
+        "pump_duty_mode": "off",
+        "heat_pump_max_power": 8.0,
+        "heat_pump_min_power": 1.0,
+        "house_heat_loss_coefficient": 0.24
+      }
+    },
+    {
+      "id": "two_floors_small_tank",
+      "tier": "realistic:common",
+      "description": "Two floors behind a valve with a 60 L buffer, and a hot-water tank",
+      "climate": "winter_cold",
+      "price_shape": "winter_typical",
+      "day": "ordinary",
+      "house_size": "default",
+      "stress_axes": [],
+      "config": {
+        "name": "Curated Two Floors Small Buffer",
+        "price_source": "tibber",
+        "tibber_token": "tok-curated",
+        "weather_entity": "weather.curated_home",
+        "solar_forecast_source": "open_meteo",
+        "indoor_temp_entity": "sensor.curated_indoor_temp",
+        "lower_floor_temp_entity": "sensor.curated_lower_floor_temp",
+        "outdoor_temp_entity": "sensor.curated_outdoor_temp",
+        "topology_layout": "single_tank_valve",
+        "mixing_valve_mode": "manual",
+        "buffer_tank_volume": 60.0,
+        "buffer_tank_temp_entity": "sensor.curated_buffer_temp",
+        "two_zone_mode": "on",
+        "upper_floor_thermal_mass": 3.0,
+        "lower_floor_thermal_mass": 4.5,
+        "upper_floor_heat_loss": 0.12,
+        "lower_floor_heat_loss": 0.12,
+        "inter_zone_heat_transfer": 0.6,
+        "radiator_power_fraction": 0.4,
+        "dhw_enabled": true,
+        "dhw_tank_volume": 200.0,
+        "dhw_temp_entity": "sensor.curated_dhw_temp",
+        "compressor_modulation": "inverter",
+        "pump_duty_mode": "off",
+        "heat_pump_max_power": 8.0,
+        "heat_pump_min_power": 1.0,
+        "house_heat_loss_coefficient": 0.24
+      }
+    },
+    {
+      "id": "two_floors_tank_for_both",
+      "tier": "realistic:common",
+      "description": "Two floors on one 750 L layered store that also heats the tap water",
+      "climate": "winter_cold",
+      "price_shape": "winter_typical",
+      "day": "ordinary",
+      "house_size": "default",
+      "stress_axes": [],
+      "config": {
+        "name": "Curated Two Floors One Store",
+        "price_source": "tibber",
+        "tibber_token": "tok-curated",
+        "weather_entity": "weather.curated_home",
+        "solar_forecast_source": "open_meteo",
+        "indoor_temp_entity": "sensor.curated_indoor_temp",
+        "lower_floor_temp_entity": "sensor.curated_lower_floor_temp",
+        "outdoor_temp_entity": "sensor.curated_outdoor_temp",
+        "topology_layout": "single_tank_valve",
+        "mixing_valve_mode": "manual",
+        "buffer_tank_volume": 750.0,
+        "buffer_tank_temp_entity": "sensor.curated_buffer_temp",
+        "two_zone_mode": "on",
+        "upper_floor_thermal_mass": 3.0,
+        "lower_floor_thermal_mass": 4.5,
+        "upper_floor_heat_loss": 0.12,
+        "lower_floor_heat_loss": 0.12,
+        "inter_zone_heat_transfer": 0.6,
+        "radiator_power_fraction": 0.4,
+        "dhw_enabled": true,
+        "combi_store": "layered",
+        "combi_dhw_effectiveness": 0.85,
+        "combi_potable_volume_l": 30.0,
+        "compressor_modulation": "inverter",
+        "pump_duty_mode": "off",
+        "heat_pump_max_power": 8.0,
+        "heat_pump_min_power": 1.0,
+        "house_heat_loss_coefficient": 0.24
+      }
+    },
+    {
+      "id": "groups_no_tank",
+      "tier": "realistic:common",
+      "description": "Three zone groups straight on the pump: a slab, bedrooms and an annex kept cooler, and a hot-water tank",
+      "climate": "winter_cold",
+      "price_shape": "winter_typical",
+      "day": "ordinary",
+      "house_size": "default",
+      "stress_axes": [],
+      "config": {
+        "name": "Curated Groups Direct",
+        "price_source": "tibber",
+        "tibber_token": "tok-curated",
+        "weather_entity": "weather.curated_home",
+        "solar_forecast_source": "open_meteo",
+        "indoor_temp_entity": "sensor.curated_indoor_temp",
+        "outdoor_temp_entity": "sensor.curated_outdoor_temp",
+        "topology_layout": "no_valve",
+        "mixing_valve_mode": "none",
+        "buffer_tank_volume": 35.0,
+        "two_zone_mode": "off",
+        "zone_groups": [
+          {
+            "group_id": "ground",
+            "label": "Ground floor",
+            "sensor_entity": "sensor.curated_ground_temp",
+            "emitter_kind": "slab",
+            "slab_mass_kwh_per_k": 6.0,
+            "slab_transfer_kw_per_k": 1.0,
+            "thermal_mass_kwh_per_k": 4.0,
+            "ua_share": 0.55,
+            "emitter_share": 0.6,
+            "solar_share": 0.6,
+            "area_share": 0.55,
+            "adjacency": [
+              [
+                "bedrooms",
+                0.2
+              ]
+            ]
+          },
+          {
+            "group_id": "bedrooms",
+            "label": "Bedrooms",
+            "sensor_entity": "sensor.curated_bedrooms_temp",
+            "emitter_kind": "direct",
+            "thermal_mass_kwh_per_k": 2.5,
+            "ua_share": 0.45,
+            "emitter_share": 0.4,
+            "solar_share": 0.4,
+            "area_share": 0.45,
+            "comfort_day_c": 19.0,
+            "comfort_night_c": 18.0,
+            "comfort_min_c": 17.0,
+            "adjacency": [
+              [
+                "ground",
+                0.2
+              ]
+            ]
+          },
+          {
+            "group_id": "annex",
+            "label": "Annex",
+            "sensor_entity": "sensor.curated_annex_temp",
+            "emitter_kind": "direct",
+            "thermal_mass_kwh_per_k": 1.5,
+            "ua_share": 0.2,
+            "emitter_share": 0.2,
+            "solar_share": 0.2,
+            "area_share": 0.2,
+            "comfort_day_c": 17.0,
+            "comfort_night_c": 16.0,
+            "comfort_min_c": 15.0
+          }
+        ],
+        "dhw_enabled": true,
+        "dhw_tank_volume": 200.0,
+        "dhw_temp_entity": "sensor.curated_dhw_temp",
+        "compressor_modulation": "inverter",
+        "pump_duty_mode": "off",
+        "heat_pump_max_power": 8.0,
+        "heat_pump_min_power": 1.0,
+        "house_heat_loss_coefficient": 0.24
+      }
+    },
+    {
+      "id": "groups_store",
+      "tier": "realistic:common",
+      "description": "Two zone groups behind a valve on a 500 L store, and a hot-water tank",
+      "climate": "winter_cold",
+      "price_shape": "winter_typical",
+      "day": "ordinary",
+      "house_size": "default",
+      "stress_axes": [],
+      "config": {
+        "name": "Curated Groups Store",
+        "price_source": "tibber",
+        "tibber_token": "tok-curated",
+        "weather_entity": "weather.curated_home",
+        "solar_forecast_source": "open_meteo",
+        "indoor_temp_entity": "sensor.curated_indoor_temp",
+        "outdoor_temp_entity": "sensor.curated_outdoor_temp",
+        "topology_layout": "single_tank_valve",
+        "mixing_valve_mode": "manual",
+        "buffer_tank_volume": 500.0,
+        "buffer_tank_temp_entity": "sensor.curated_buffer_temp",
+        "two_zone_mode": "off",
+        "zone_groups": [
+          {
+            "group_id": "ground",
+            "label": "Ground floor",
+            "sensor_entity": "sensor.curated_ground_temp",
+            "emitter_kind": "slab",
+            "slab_mass_kwh_per_k": 6.0,
+            "slab_transfer_kw_per_k": 1.0,
+            "thermal_mass_kwh_per_k": 4.0,
+            "ua_share": 0.55,
+            "emitter_share": 0.6,
+            "solar_share": 0.6,
+            "area_share": 0.55,
+            "adjacency": [
+              [
+                "bedrooms",
+                0.2
+              ]
+            ]
+          },
+          {
+            "group_id": "bedrooms",
+            "label": "Bedrooms",
+            "sensor_entity": "sensor.curated_bedrooms_temp",
+            "emitter_kind": "direct",
+            "thermal_mass_kwh_per_k": 2.5,
+            "ua_share": 0.45,
+            "emitter_share": 0.4,
+            "solar_share": 0.4,
+            "area_share": 0.45,
+            "comfort_day_c": 19.0,
+            "comfort_night_c": 18.0,
+            "comfort_min_c": 17.0,
+            "adjacency": [
+              [
+                "ground",
+                0.2
+              ]
+            ]
+          }
+        ],
+        "dhw_enabled": true,
+        "dhw_tank_volume": 200.0,
+        "dhw_temp_entity": "sensor.curated_dhw_temp",
+        "compressor_modulation": "inverter",
+        "pump_duty_mode": "off",
+        "heat_pump_max_power": 8.0,
+        "heat_pump_min_power": 1.0,
+        "house_heat_loss_coefficient": 0.24
+      }
+    },
+    {
+      "id": "groups_small_tank",
+      "tier": "realistic:common",
+      "description": "Two zone groups behind a valve with a 60 L buffer and no hot water",
+      "climate": "winter_mild",
+      "price_shape": "winter_typical",
+      "day": "ordinary",
+      "house_size": "default",
+      "stress_axes": [],
+      "config": {
+        "name": "Curated Groups Small Buffer",
+        "price_source": "tibber",
+        "tibber_token": "tok-curated",
+        "weather_entity": "weather.curated_home",
+        "solar_forecast_source": "open_meteo",
+        "indoor_temp_entity": "sensor.curated_indoor_temp",
+        "outdoor_temp_entity": "sensor.curated_outdoor_temp",
+        "topology_layout": "single_tank_valve",
+        "mixing_valve_mode": "manual",
+        "buffer_tank_volume": 60.0,
+        "buffer_tank_temp_entity": "sensor.curated_buffer_temp",
+        "two_zone_mode": "off",
+        "zone_groups": [
+          {
+            "group_id": "ground",
+            "label": "Ground floor",
+            "sensor_entity": "sensor.curated_ground_temp",
+            "emitter_kind": "slab",
+            "slab_mass_kwh_per_k": 6.0,
+            "slab_transfer_kw_per_k": 1.0,
+            "thermal_mass_kwh_per_k": 4.0,
+            "ua_share": 0.55,
+            "emitter_share": 0.6,
+            "solar_share": 0.6,
+            "area_share": 0.55,
+            "adjacency": [
+              [
+                "bedrooms",
+                0.2
+              ]
+            ]
+          },
+          {
+            "group_id": "bedrooms",
+            "label": "Bedrooms",
+            "sensor_entity": "sensor.curated_bedrooms_temp",
+            "emitter_kind": "direct",
+            "thermal_mass_kwh_per_k": 2.5,
+            "ua_share": 0.45,
+            "emitter_share": 0.4,
+            "solar_share": 0.4,
+            "area_share": 0.45,
+            "comfort_day_c": 19.0,
+            "comfort_night_c": 18.0,
+            "comfort_min_c": 17.0,
+            "adjacency": [
+              [
+                "ground",
+                0.2
+              ]
+            ]
+          }
+        ],
+        "dhw_enabled": false,
+        "compressor_modulation": "inverter",
+        "pump_duty_mode": "off",
+        "heat_pump_max_power": 7.0,
+        "heat_pump_min_power": 1.0,
+        "house_heat_loss_coefficient": 0.22
+      }
+    },
+    {
+      "id": "groups_wood_tank",
+      "tier": "realistic:common",
+      "description": "Two zone groups on a four-way valve between a pump store and a wood tank, and a hot-water tank",
+      "climate": "winter_cold",
+      "price_shape": "winter_typical",
+      "day": "ordinary",
+      "house_size": "default",
+      "stress_axes": [],
+      "config": {
+        "name": "Curated Groups Wood",
+        "price_source": "tibber",
+        "tibber_token": "tok-curated",
+        "weather_entity": "weather.curated_home",
+        "solar_forecast_source": "open_meteo",
+        "indoor_temp_entity": "sensor.curated_indoor_temp",
+        "outdoor_temp_entity": "sensor.curated_outdoor_temp",
+        "topology_layout": "two_tank_4way",
+        "mixing_valve_mode": "manual",
+        "buffer_tank_volume": 500.0,
+        "buffer_tank_temp_entity": "sensor.curated_buffer_temp",
+        "two_zone_mode": "off",
+        "zone_groups": [
+          {
+            "group_id": "ground",
+            "label": "Ground floor",
+            "sensor_entity": "sensor.curated_ground_temp",
+            "emitter_kind": "slab",
+            "slab_mass_kwh_per_k": 6.0,
+            "slab_transfer_kw_per_k": 1.0,
+            "thermal_mass_kwh_per_k": 4.0,
+            "ua_share": 0.55,
+            "emitter_share": 0.6,
+            "solar_share": 0.6,
+            "area_share": 0.55,
+            "adjacency": [
+              [
+                "bedrooms",
+                0.2
+              ]
+            ]
+          },
+          {
+            "group_id": "bedrooms",
+            "label": "Bedrooms",
+            "sensor_entity": "sensor.curated_bedrooms_temp",
+            "emitter_kind": "direct",
+            "thermal_mass_kwh_per_k": 2.5,
+            "ua_share": 0.45,
+            "emitter_share": 0.4,
+            "solar_share": 0.4,
+            "area_share": 0.45,
+            "comfort_day_c": 19.0,
+            "comfort_night_c": 18.0,
+            "comfort_min_c": 17.0,
+            "adjacency": [
+              [
+                "ground",
+                0.2
+              ]
+            ]
+          }
+        ],
+        "dhw_enabled": true,
+        "dhw_tank_volume": 200.0,
+        "dhw_temp_entity": "sensor.curated_dhw_temp",
+        "wood_tank_top_entity": "sensor.curated_wood_top",
+        "wood_tank_bottom_entity": "sensor.curated_wood_bottom",
+        "wood_tank_volume": 750.0,
+        "wood_furnace_enabled": true,
+        "dhw_wood_coil_enabled": false,
+        "compressor_modulation": "inverter",
+        "pump_duty_mode": "off",
+        "heat_pump_max_power": 8.0,
+        "heat_pump_min_power": 1.0,
+        "house_heat_loss_coefficient": 0.24
+      }
+    },
+    {
+      "id": "groups_wood_coil",
+      "tier": "realistic:common",
+      "description": "Two zone groups, a wood tank and its coil ahead of the hot-water tank",
+      "climate": "winter_cold",
+      "price_shape": "winter_typical",
+      "day": "ordinary",
+      "house_size": "default",
+      "stress_axes": [],
+      "config": {
+        "name": "Curated Groups Wood Coil",
+        "price_source": "tibber",
+        "tibber_token": "tok-curated",
+        "weather_entity": "weather.curated_home",
+        "solar_forecast_source": "open_meteo",
+        "indoor_temp_entity": "sensor.curated_indoor_temp",
+        "outdoor_temp_entity": "sensor.curated_outdoor_temp",
+        "topology_layout": "two_tank_4way",
+        "mixing_valve_mode": "manual",
+        "buffer_tank_volume": 500.0,
+        "buffer_tank_temp_entity": "sensor.curated_buffer_temp",
+        "two_zone_mode": "off",
+        "zone_groups": [
+          {
+            "group_id": "ground",
+            "label": "Ground floor",
+            "sensor_entity": "sensor.curated_ground_temp",
+            "emitter_kind": "slab",
+            "slab_mass_kwh_per_k": 6.0,
+            "slab_transfer_kw_per_k": 1.0,
+            "thermal_mass_kwh_per_k": 4.0,
+            "ua_share": 0.55,
+            "emitter_share": 0.6,
+            "solar_share": 0.6,
+            "area_share": 0.55,
+            "adjacency": [
+              [
+                "bedrooms",
+                0.2
+              ]
+            ]
+          },
+          {
+            "group_id": "bedrooms",
+            "label": "Bedrooms",
+            "sensor_entity": "sensor.curated_bedrooms_temp",
+            "emitter_kind": "direct",
+            "thermal_mass_kwh_per_k": 2.5,
+            "ua_share": 0.45,
+            "emitter_share": 0.4,
+            "solar_share": 0.4,
+            "area_share": 0.45,
+            "comfort_day_c": 19.0,
+            "comfort_night_c": 18.0,
+            "comfort_min_c": 17.0,
+            "adjacency": [
+              [
+                "ground",
+                0.2
+              ]
+            ]
+          }
+        ],
+        "dhw_enabled": true,
+        "dhw_tank_volume": 200.0,
+        "dhw_temp_entity": "sensor.curated_dhw_temp",
+        "wood_tank_top_entity": "sensor.curated_wood_top",
+        "wood_tank_bottom_entity": "sensor.curated_wood_bottom",
+        "wood_tank_volume": 750.0,
+        "wood_furnace_enabled": true,
+        "dhw_wood_coil_enabled": true,
+        "compressor_modulation": "inverter",
+        "pump_duty_mode": "off",
+        "heat_pump_max_power": 8.0,
+        "heat_pump_min_power": 1.0,
+        "house_heat_loss_coefficient": 0.24
+      }
+    },
+    {
+      "id": "groups_tank_for_both",
+      "tier": "realistic:common",
+      "description": "Three zone groups on one 500 L tank-in-tank store",
+      "climate": "winter_cold",
+      "price_shape": "winter_typical",
+      "day": "ordinary",
+      "house_size": "default",
+      "stress_axes": [],
+      "config": {
+        "name": "Curated Groups One Store",
+        "price_source": "tibber",
+        "tibber_token": "tok-curated",
+        "weather_entity": "weather.curated_home",
+        "solar_forecast_source": "open_meteo",
+        "indoor_temp_entity": "sensor.curated_indoor_temp",
+        "outdoor_temp_entity": "sensor.curated_outdoor_temp",
+        "topology_layout": "single_tank_valve",
+        "mixing_valve_mode": "manual",
+        "buffer_tank_volume": 500.0,
+        "buffer_tank_temp_entity": "sensor.curated_buffer_temp",
+        "two_zone_mode": "off",
+        "zone_groups": [
+          {
+            "group_id": "ground",
+            "label": "Ground floor",
+            "sensor_entity": "sensor.curated_ground_temp",
+            "emitter_kind": "slab",
+            "slab_mass_kwh_per_k": 6.0,
+            "slab_transfer_kw_per_k": 1.0,
+            "thermal_mass_kwh_per_k": 4.0,
+            "ua_share": 0.55,
+            "emitter_share": 0.6,
+            "solar_share": 0.6,
+            "area_share": 0.55,
+            "adjacency": [
+              [
+                "bedrooms",
+                0.2
+              ]
+            ]
+          },
+          {
+            "group_id": "bedrooms",
+            "label": "Bedrooms",
+            "sensor_entity": "sensor.curated_bedrooms_temp",
+            "emitter_kind": "direct",
+            "thermal_mass_kwh_per_k": 2.5,
+            "ua_share": 0.45,
+            "emitter_share": 0.4,
+            "solar_share": 0.4,
+            "area_share": 0.45,
+            "comfort_day_c": 19.0,
+            "comfort_night_c": 18.0,
+            "comfort_min_c": 17.0,
+            "adjacency": [
+              [
+                "ground",
+                0.2
+              ]
+            ]
+          },
+          {
+            "group_id": "annex",
+            "label": "Annex",
+            "sensor_entity": "sensor.curated_annex_temp",
+            "emitter_kind": "direct",
+            "thermal_mass_kwh_per_k": 1.5,
+            "ua_share": 0.2,
+            "emitter_share": 0.2,
+            "solar_share": 0.2,
+            "area_share": 0.2,
+            "comfort_day_c": 17.0,
+            "comfort_night_c": 16.0,
+            "comfort_min_c": 15.0
+          }
+        ],
+        "dhw_enabled": true,
+        "combi_store": "tank_in_tank",
+        "combi_dhw_effectiveness": 0.95,
+        "combi_potable_volume_l": 150.0,
+        "compressor_modulation": "inverter",
+        "pump_duty_mode": "off",
+        "heat_pump_max_power": 8.0,
+        "heat_pump_min_power": 1.0,
+        "house_heat_loss_coefficient": 0.24
+      }
+    },
+    {
       "id": "edge_stv_combi_external_station",
       "tier": "realistic:edge-case",
       "description": "Single-tank valve combi external plate exchanger with 0 L potable volume",

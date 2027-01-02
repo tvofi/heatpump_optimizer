@@ -255,6 +255,38 @@ def make_sample(
     )
 
 
+#: What house_kind may name: each of these zones with each of these stores. The one list of kinds of house: the speed sweep
+#: (``stress.py``) solves each of them, and the setup tests (``setup_outcomes.py``) run a whole house of each.
+HOUSE_ZONES = ("one zone", "two zones", "zone groups")
+HOUSE_STORES = ("no tank", "a tank", "a small tank behind a valve", "a wood tank", "a coil in the wood tank", "a tank for both")
+#: Kinds nobody can set up, with the reason.
+UNBUILT_KINDS = dict.fromkeys(
+    ("one zone, a wood tank", "one zone, a coil in the wood tank"),
+    "the model plans a wood tank only beside two heating circuits: in one zone the same house is 'one zone, a tank'",
+)
+
+
+def house_kind(params) -> str:
+    """The kind of house a plant is, by what its heat passes: its zones and its stores."""
+    from heatpump_optimizer import mixing_valve
+
+    zones = HOUSE_ZONES[2 if params.nzone_active else 1 if params.two_zone_enabled else 0]
+    store = HOUSE_STORES[
+        5 if params.one_store
+        else 4 if params.dhw_coil_active
+        else 3 if params.two_tank_modelled
+        else 1 if params.buffer_is_store
+        else 2 if mixing_valve.is_throttling(params.mixing_valve_mode)
+        else 0]
+    return f"{zones}, {store}"
+
+
+def unswept_kinds(swept) -> list[str]:
+    """The kinds of house that neither stand in ``swept`` nor in ``UNBUILT_KINDS``."""
+    every = {f"{zones}, {store}" for zones in HOUSE_ZONES for store in HOUSE_STORES}
+    return sorted(every - set(swept) - set(UNBUILT_KINDS))
+
+
 _STORE = {"buffer_tank_volume": 750.0, "buffer_max_temperature": 70.0, "topology_layout": "single_tank_valve"}
 
 #: One house per shape of solve that no plain house reaches: what it adds to ``house()``, and how it starts. The setup matrix

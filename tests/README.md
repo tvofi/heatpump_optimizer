@@ -414,9 +414,10 @@ about itself.
   `card.mjs`, and is skipped alongside them when `node` is absent.
 
 - **house_plant.py**, **generality_matrix.py**, **setup_outcomes.py** form the
-  whole-house suite (`NOT_A_TEST` in `closure.py`): shared plant, 163-row
-  breadth catalog/validators, two-axis taxonomy (5 plant cells; DHW/wood/
-  hybrid/room/tariff/pump tags), `refused`/`realistic`
+  whole-house suite (`NOT_A_TEST` in `closure.py`): shared plant, generated
+  breadth catalog/validators, every kind of house `profiles.house_kind` names
+  (the list `stress.py` sweeps) with layout/DHW/wood/hybrid/room/tariff/pump
+  tags beside it, `refused`/`realistic`
   (`dev/audit/config/setup_curated.json`)/`synthetic_breadth` tiers,
   `SUSPECT_IDENTICAL`, and Pass 0 + 4-pass PR selector (nightly reach-map
   artifact).

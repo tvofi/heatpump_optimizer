@@ -87,7 +87,7 @@ for _threads in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
 import numpy as np
 from scipy.optimize import minimize
 
-from profiles import DT, SOLVE_SHAPES, house, prices, weather
+from profiles import DT, HOUSE_ZONES, SOLVE_SHAPES, UNBUILT_KINDS, house, house_kind, prices, unswept_kinds, weather
 from heatpump_optimizer import mixing_valve, zone_groups, zone_physics
 from heatpump_optimizer import work as solve_work
 from heatpump_optimizer import optimizer as optimizer_module
@@ -4256,35 +4256,6 @@ def plant_axes(combos: list[dict]) -> dict[str, tuple[str, str]]:
         label: (opt.model.params.mixing_valve_mode, opt.model.params.topology_layout)
         for label, (opt, _) in built_plants(combos).items()
     }
-
-
-#: What house_kind may name: each of these zones with each of these stores.
-HOUSE_ZONES = ("one zone", "two zones", "zone groups")
-HOUSE_STORES = ("no tank", "a tank", "a small tank behind a valve", "a wood tank", "a coil in the wood tank", "a tank for both")
-#: Kinds no scenario is, with the reason.
-UNBUILT_KINDS = dict.fromkeys(
-    ("one zone, a wood tank", "one zone, a coil in the wood tank"),
-    "the model plans a wood tank only beside two heating circuits: in one zone the same house is 'one zone, a tank'",
-)
-
-
-def house_kind(params) -> str:
-    """The kind of house a plant is, by what its heat passes: its zones and its stores."""
-    zones = HOUSE_ZONES[2 if params.nzone_active else 1 if params.two_zone_enabled else 0]
-    store = HOUSE_STORES[
-        5 if params.one_store
-        else 4 if params.dhw_coil_active
-        else 3 if params.two_tank_modelled
-        else 1 if params.buffer_is_store
-        else 2 if mixing_valve.is_throttling(params.mixing_valve_mode)
-        else 0]
-    return f"{zones}, {store}"
-
-
-def unswept_kinds(swept) -> list[str]:
-    """The kinds of house that neither stand in ``swept`` nor in ``UNBUILT_KINDS``."""
-    every = {f"{zones}, {store}" for zones, store in itertools.product(HOUSE_ZONES, HOUSE_STORES)}
-    return sorted(every - set(swept) - set(UNBUILT_KINDS))
 
 
 def solve_kinds(opt, inputs) -> tuple[str, ...]:

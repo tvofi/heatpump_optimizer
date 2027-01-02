@@ -100,6 +100,7 @@ from heatpump_optimizer import (  # noqa: E402
     room_source,
     solve_record,
     thermal_model as TM,
+    topology,
 )
 from heatpump_optimizer.duty_switch import DutySwitchLearner  # noqa: E402
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig  # noqa: E402
@@ -111,7 +112,7 @@ from heatpump_optimizer.tariff import (  # noqa: E402
     peak_tariff_months,
     plan_window_days,
 )
-from profiles import comfort_rows, prices, solve_inputs, weather  # noqa: E402
+from profiles import comfort_rows, house_kind, prices, solve_inputs, unswept_kinds, weather  # noqa: E402
 
 NOW = datetime(2026, 1, 15, 6, 0, tzinfo=timezone.utc)
 PR_BUDGET_SECONDS = 300
@@ -121,13 +122,6 @@ CURATED_REL = "dev/audit/config/setup_curated.json"
 BUNDLES_REL = "dev/audit/config/bundles.json"
 REACH_SCHEMA_VERSION = 2
 MAX_PR_WORKERS = 4
-AXIS_A_CELLS: tuple[str, ...] = (
-    "no_valve",
-    "single_tank_valve_small_buffer",
-    "single_tank_valve_store",
-    "two_tank_4way",
-    "valve_upper_direct_slab",
-)
 REALISTIC_COMMON = "realistic:common"
 REALISTIC_EDGE = "realistic:edge-case"
 REALISTIC_TIERS: tuple[str, ...] = (REALISTIC_COMMON, REALISTIC_EDGE)
@@ -158,6 +152,8 @@ ENTITY_KEYS = {
     v for k, v in vars(C).items()
     if k.startswith("CONF_") and isinstance(v, str) and v.endswith(("_entity", "_entities", "_sensor"))
 }
+#: The room sensors inside ``zone_groups``, as ``_extract_entities`` lists them beside the entity settings.
+GROUP_SENSORS = f"{C.CONF_ZONE_GROUPS}: {C.CONF_INDOOR_TEMP_ENTITY}"
 RUNTIME_TP = {
     "dhw_inlet_current",
     "defrost_derate",
@@ -512,6 +508,8 @@ def _extract_entities(cfg: Mapping[str, Any]) -> dict[str, list[str]]:
             ids = [str(e) for e in val if isinstance(e, str) and e]
             if ids:
                 out[key] = ids
+    if rooms := [str(group["sensor_entity"]) for group in cfg.get(C.CONF_ZONE_GROUPS) or () if group.get("sensor_entity")]:
+        out[GROUP_SENSORS] = rooms
     return out
 
 
@@ -1259,20 +1257,6 @@ def proof(
 # Two-axis mechanical taxonomy (R12-OWNER-SETUP-TESTS Part 2)
 # ---------------------------------------------------------------------------
 
-def classify_axis_a(p: TM.ThermalParameters) -> str:
-    """Strict partition of ``(topology_layout, buffer_is_store)`` into 5 cells."""
-    layout = p.topology_layout
-    if layout == C.TOPOLOGY_NO_VALVE:
-        return "no_valve"
-    if layout == C.TOPOLOGY_SINGLE_TANK_VALVE:
-        return "single_tank_valve_store" if p.buffer_is_store else "single_tank_valve_small_buffer"
-    if layout == C.TOPOLOGY_TWO_TANK_4WAY:
-        return "two_tank_4way"
-    if layout == C.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB:
-        return "valve_upper_direct_slab"
-    raise ValueError(f"unexpected topology_layout={layout!r}")
-
-
 def classify_axis_b(
     cfg: Mapping[str, Any],
     p: TM.ThermalParameters,
@@ -1281,8 +1265,8 @@ def classify_axis_b(
     climate: str | None = None,
     day: str | None = None,
 ) -> tuple[str, ...]:
-    """Orthogonal multi-label taxonomy tags derived from resolved model/config."""
-    tags: set[str] = set()
+    """What a house has beside its kind (``profiles.house_kind``, axis A), as tags derived from resolved model/config."""
+    tags: set[str] = {f"layout:{p.topology_layout}"}
     if not p.dhw_enabled:
         tags.add("dhw_none")
     elif p.one_store:
@@ -1336,7 +1320,7 @@ def classify_house(
     ec = ec_mod.EntryConfig.from_mapping(cfg)
     p = TM.ThermalParameters.from_config(cfg)
     return {
-        "axis_a": classify_axis_a(p),
+        "axis_a": house_kind(p),
         "axis_b": list(classify_axis_b(cfg, p, ec, climate=climate, day=day)),
     }
 
@@ -1954,7 +1938,7 @@ def run_house(
         "house_size": row["house_size"],
         "orig_climate": clim,
         "climate": clim,
-        "axis_a": classify_axis_a(p),
+        "axis_a": house_kind(p),
         "axis_b": list(classify_axis_b(cfg, p, ec_b, climate=clim, day=day)),
         "config_hash": config_fingerprint(cfg),
         "p_max": cfg[C.CONF_HEAT_PUMP_MAX_POWER],
@@ -3103,7 +3087,7 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
         "tier": REALISTIC_COMMON,
         "day": "ordinary",
         "stress_axes": [],
-        "axis_a": "no_valve",
+        "axis_a": "one zone, no tank",
         "axis_b": ["dhw_none"],
         "config_exercised_only": [],
         "refused": False, "finite": True, "over_max": 0.0, "over_cap": -0.5,
@@ -3247,7 +3231,10 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     curated_data = load_curated_fixtures(ROOT)
     cur_houses = curated_data["houses"]
     cur_refused = curated_data["refused"]
-    arm("setup_curated.json carries 24-36 realistic houses", 24 <= len(cur_houses) <= 36, f"n={len(cur_houses)}")
+    cur_kinds = {house_kind(TM.ThermalParameters.from_config(h["config"])) for h in cur_houses}
+    arm("a hand-made house of every kind there is, and a kind that lost its last house is named",
+        not unswept_kinds(cur_kinds) and unswept_kinds(cur_kinds - {"zone groups, a tank"}) == ["zone groups, a tank"],
+        f"no house of: {unswept_kinds(cur_kinds)}")
     cur_ids = [h["id"] for h in cur_houses]
     cur_unknown = sorted({k for h in cur_houses for k in h["config"]} - KNOWN)
     cur_form_errs = {h["id"]: asyncio.run(M.run_config_validators(dict(h["config"]))) for h in cur_houses}
@@ -3265,13 +3252,12 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     arm("realistic:common has all 25 learner/trigger switches OFF", common_ok)
     arm("realistic:edge-case declares 1-2 stress_axes", edge_ok)
 
-    axis_a_seen = set()
     axis_b_seen = set()
     for h in cur_houses:
         tx = classify_house(h["config"], climate=h["climate"], day=h["day"])
-        axis_a_seen.add(tx["axis_a"])
         axis_b_seen.update(tx["axis_b"])
-    arm("taxonomy Axis A covers all 5 strict partition cells", axis_a_seen == set(AXIS_A_CELLS), f"seen={sorted(axis_a_seen)}")
+    layouts = {f"layout:{key}" for key, layout in topology.LAYOUTS.items() if layout.selectable}
+    arm("every layout the forms offer stands in a hand-made house", layouts <= axis_b_seen, f"missing={sorted(layouts - axis_b_seen)}")
     arm(
         "taxonomy Axis B covers core hardware tags",
         {"dhw_none", "dhw_tank", "dhw_combi", "dhw_exchanger", "wood_tank", "wood_coil", "hybrid", "combi_hybrid", "room_source_a", "room_source_b"} <= axis_b_seen,
@@ -3353,11 +3339,11 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     mini_cur = cur_houses[:2]
     art_v2 = build_reach_artifact(
         [row0],
-        [{"i": 0, "cpu_s": 1.0, "axis_a": "no_valve", "axis_b": ["dhw_none"], "funcs": [f"{REPO_PREFIX}tariff.py:peak_cost"]}],
+        [{"i": 0, "cpu_s": 1.0, "axis_a": "one zone, no tank", "axis_b": ["dhw_none"], "funcs": [f"{REPO_PREFIX}tariff.py:peak_cost"]}],
         mini_cur,
         [
-            {"id": mini_cur[0]["id"], "tier": mini_cur[0]["tier"], "axis_a": "no_valve", "axis_b": ["dhw_none"], "cpu_s": 1.0, "funcs": [f"{REPO_PREFIX}tariff.py:peak_cost"]},
-            {"id": mini_cur[1]["id"], "tier": mini_cur[1]["tier"], "axis_a": "single_tank_valve_store", "axis_b": ["dhw_tank"], "cpu_s": 1.0, "funcs": [f"{REPO_PREFIX}other.py:fn"]},
+            {"id": mini_cur[0]["id"], "tier": mini_cur[0]["tier"], "axis_a": "one zone, no tank", "axis_b": ["dhw_none"], "cpu_s": 1.0, "funcs": [f"{REPO_PREFIX}tariff.py:peak_cost"]},
+            {"id": mini_cur[1]["id"], "tier": mini_cur[1]["tier"], "axis_a": "one zone, a tank", "axis_b": ["dhw_tank"], "cpu_s": 1.0, "funcs": [f"{REPO_PREFIX}other.py:fn"]},
         ],
     )
     plan4 = select_pr_jobs(art_v2, mini_cur, reaches_all=False, changed_funcs={f"{REPO_PREFIX}tariff.py:peak_cost"}, budget_s=300.0)
@@ -3370,11 +3356,11 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     arm("missing reach artifact falls back directly to curated houses", len(plan_fb["jobs"]) == len(mini_cur) and all(j["kind"] == "curated" for j in plan_fb["jobs"]))
     art_gen = build_reach_artifact(
         [row0],
-        [{"i": 0, "cpu_s": 1.0, "axis_a": "no_valve", "axis_b": sorted(GENERIC_AXIS_B_TAGS), "funcs": [f"{REPO_PREFIX}tariff.py:peak_cost"]}],
+        [{"i": 0, "cpu_s": 1.0, "axis_a": "one zone, no tank", "axis_b": sorted(GENERIC_AXIS_B_TAGS), "funcs": [f"{REPO_PREFIX}tariff.py:peak_cost"]}],
         mini_cur,
         [
-            {"id": mini_cur[0]["id"], "tier": mini_cur[0]["tier"], "axis_a": "no_valve", "axis_b": sorted(GENERIC_AXIS_B_TAGS), "cpu_s": 1.0, "funcs": [f"{REPO_PREFIX}other.py:fn"]},
-            {"id": mini_cur[1]["id"], "tier": mini_cur[1]["tier"], "axis_a": "single_tank_valve_store", "axis_b": sorted(GENERIC_AXIS_B_TAGS | {"dhw_tank"}), "cpu_s": 1.0, "funcs": [f"{REPO_PREFIX}other.py:fn"]},
+            {"id": mini_cur[0]["id"], "tier": mini_cur[0]["tier"], "axis_a": "one zone, no tank", "axis_b": sorted(GENERIC_AXIS_B_TAGS), "cpu_s": 1.0, "funcs": [f"{REPO_PREFIX}other.py:fn"]},
+            {"id": mini_cur[1]["id"], "tier": mini_cur[1]["tier"], "axis_a": "one zone, a tank", "axis_b": sorted(GENERIC_AXIS_B_TAGS | {"dhw_tank"}), "cpu_s": 1.0, "funcs": [f"{REPO_PREFIX}other.py:fn"]},
         ],
     )
     plan_gen = select_pr_jobs(art_gen, mini_cur, reaches_all=False, changed_funcs={f"{REPO_PREFIX}tariff.py:peak_cost"}, budget_s=300.0)
@@ -3497,7 +3483,7 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
         globals()["check_combi_step_size_4939_4941"] = real_c39
         globals()["check_cooling_all"] = real_cool
 
-    # 18. Smoke-check bounded ProcessPoolExecutor across all 5 Axis A cells + hybrid + combi + away.
+    # 18. Smoke-check bounded ProcessPoolExecutor across every layout + hybrid + combi + away.
     cur_by_id = {h["id"]: h for h in cur_houses}
     smoke_ids = (
         "nv_direct_nordic_winter",
@@ -3509,13 +3495,13 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
         "vuds_two_zone_dhw_tank",
     )
     smoke_jobs = [{"kind": "curated", "id": sid, "entry": cur_by_id[sid]} for sid in smoke_ids]
-    smoke_axis_a = {classify_house(j["entry"]["config"])["axis_a"] for j in smoke_jobs}
+    smoke_layouts = {tag for j in smoke_jobs for tag in classify_house(j["entry"]["config"])["axis_b"]} & layouts
     arm("_is_known_d2_combi_only allows only pre-D2 combi errors on combi houses",
         _is_known_d2_combi_only(cur_by_id["stv_store_combi_hybrid"], ["over_max=1.2", "dhw_floor_violation=33.0<45.0"])
         and not _is_known_d2_combi_only(cur_by_id["stv_store_combi_hybrid"], ["over_max=1.2", "missed_hot_water=0.5"])
         and not _is_known_d2_combi_only(cur_by_id["stv_store_combi_hybrid"], ["owner_bill_unreconciled=1.0 vs 2.0"])
         and not _is_known_d2_combi_only(cur_by_id["stv_store_hybrid_dhw_tank"], ["over_max=1.2"]))
-    arm("section 18 curated smoke covers all 5 Axis A cells", smoke_axis_a == set(AXIS_A_CELLS), f"seen={sorted(smoke_axis_a)}")
+    arm("section 18 curated smoke covers every layout", smoke_layouts == layouts, f"missing={sorted(layouts - smoke_layouts)}")
     par_res = execute_jobs_parallel(smoke_jobs, spec_p, max_workers=MAX_PR_WORKERS)
     par_bad: list[dict[str, Any]] = []
     for r in par_res:
@@ -3530,7 +3516,7 @@ def run_self_test(*, allow_known_d2_red: bool = False) -> int:
     cmbh_out = par_by_id["stv_store_combi_hybrid"]
     away_out = par_by_id["nv_dhw_away_mild"]
     arm(
-        "ProcessPoolExecutor curated smoke passes across all 5 Axis A cells",
+        "ProcessPoolExecutor curated smoke passes across every layout",
         len(par_res) == len(smoke_ids) and not par_bad,
         json.dumps(par_bad),
     )
