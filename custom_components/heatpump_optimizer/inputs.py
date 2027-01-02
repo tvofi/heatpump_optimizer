@@ -88,9 +88,9 @@ from .drift import utc_instant
 from .entry_config import EntryConfig
 from .log_latch import log_held
 from .payload import InputProblem
-from .room_law import Thermostat
+from .room_law import BareReading, Thermostat, ValveReading
 from .rooms import RoomReading, usable_c
-from .zone_groups import ZoneGroupSpec
+from .zone_groups import ZoneGroupSpec, bare_valved
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1555,16 +1555,50 @@ def read_groups(reader: InputReader, groups: Sequence[ZoneGroupSpec], indoor_c: 
 
 def read_setpoints(reader: InputReader, groups: Sequence[ZoneGroupSpec]) -> list[Thermostat]:
     """What each zone group's thermostats are set to: those of its slot and among its rooms, the lowest setpoint for
-    several. A group without one is open. One that does not read, or states no setpoint while it runs, does not answer."""
-    out = []
-    for group in groups:
-        slot = () if group.actuation_slot is None else group.actuation_slot.climate_entities
-        named = dict.fromkeys([*slot, *(room for room in group.rooms if room.startswith("climate."))])
-        reads = [read_room(reader, entity) for entity in named]
-        on = [r for r in reads if r.hvac_mode != "off"]
-        said = [r.target_c for r in on if r.target_c is not None]
-        out.append(Thermostat(min(said, default=None), len(said) == len(on) and all(r.hvac_mode is not None for r in reads), bool(reads) and not on))
-    return out
+    several. A group without one is open. One that does not read, or states no setpoint while it runs, does not answer.
+    A room steered by valves of its own (``bare_valved``) is open, with those valves in ``bare``, and answers while each of them does."""
+    return [_read_bare(reader, group) if bare_valved(group) else _read_thermostats(reader, group) for group in groups]
+
+
+def _read_thermostats(reader: InputReader, group: ZoneGroupSpec) -> Thermostat:
+    slot = () if group.actuation_slot is None else group.actuation_slot.climate_entities
+    named = dict.fromkeys([*slot, *(room for room in group.rooms if room.startswith("climate."))])
+    reads = [read_room(reader, entity) for entity in named]
+    on = [r for r in reads if r.hvac_mode != "off"]
+    said = [r.target_c for r in on if r.target_c is not None]
+    return Thermostat(min(said, default=None), len(said) == len(on) and all(r.hvac_mode is not None for r in reads), bool(reads) and not on)
+
+
+#: ``ValveEntityFeature.SET_POSITION``.
+_VALVE_SETS_POSITION = 4
+
+
+def _read_valve(reader: InputReader, entity_id: str) -> ValveReading:
+    """One valve: a ``valve`` that takes and reports a position, a ``number`` in percent, or a ``valve`` or ``switch`` that is open or shut.
+
+    Silent where it does not read, or tells no position. A helper's number is no valve: Home Assistant would have to run to move it."""
+    state = reader.hass.states.get(entity_id)
+    told, attrs = getattr(state, "state", None), getattr(state, "attributes", None) or {}
+    domain, silent = entity_id.partition(".")[0], told in (None, "unavailable", "unknown")
+    position: Any = None
+    if domain == "number" and (silent or attrs.get("unit_of_measurement") == "%"):
+        kind, position = "position", told
+    elif domain == "valve" and (int(finite_float(attrs.get("supported_features"), 0.0)) & _VALVE_SETS_POSITION):
+        kind, position = "position", attrs.get("current_position")
+    elif domain in ("valve", "switch"):
+        kind, position = "switch", {"on": 100.0, "open": 100.0, "off": 0.0, "closed": 0.0}.get(str(told))
+    else:
+        return ValveReading(None, None)
+    return ValveReading(kind, None if silent else finite_float(position))
+
+
+def _read_bare(reader: InputReader, group: ZoneGroupSpec) -> Thermostat:
+    """A room's valves, its own sensor, and how long that sensor's value has stood: ``last_changed``, for a frozen one still reports."""
+    slot, [room] = group.actuation_slot, group.rooms
+    age = age_of(SimpleNamespace(last_updated=getattr(reader.hass.states.get(room), "last_changed", None)), reader._utcnow())
+    valves = tuple(_read_valve(reader, entity) for entity in (() if slot is None else slot.valve_entities))
+    bare = BareReading(valves, usable_c(read_room(reader, room)), None if age is None else age.total_seconds() / 3600.0)
+    return Thermostat(None, all(v.kind is not None and v.opening_pct is not None for v in valves), bare=bare)
 
 
 def read_entity_state(reader: InputReader, key: str, entity_id: str) -> tuple[Any, str | None]:

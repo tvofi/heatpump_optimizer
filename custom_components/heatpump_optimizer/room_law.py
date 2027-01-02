@@ -11,6 +11,9 @@ the water is than what it heats, so the pump's heat splits by water, not by
 share. When a circuit closes, the others need hotter water for the same heat.
 That costs the pump efficiency, and heat past the hottest flow is refused.
 
+A VALVE WITHOUT A THERMOSTAT stays where it was told to stand. ``lowered`` says which of them may be turned
+down at once, for the plan and for the house alike (``bare_valves.judge``).
+
 It applies to a walk that carries a :class:`RoomLaw` (``WeatherSeries.rooms``), and
 only ``room_alloc`` makes one. Without one no line here runs.
 
@@ -43,12 +46,68 @@ MOST_LIFT_K = 12.0
 _SHUT = 1e-9
 
 
+class ValveReading(NamedTuple):
+    """One valve without a thermostat, as it reads now."""
+
+    kind: str | None  #: ``position``, ``switch`` (only open or shut), or None for an entity that is neither
+    opening_pct: float | None  #: percent open; None while it does not answer
+
+
+class BareReading(NamedTuple):
+    """A room whose valves have no thermostat: what steers them is ours (``bare_valves``)."""
+
+    valves: tuple[ValveReading, ...]
+    air_c: float | None = None  #: the room's own sensor
+    still_hours: float | None = None  #: since that sensor's value last changed; None unknown
+
+
 class Thermostat(NamedTuple):
     """What a zone group's thermostats said when they were read (``inputs.read_setpoints``)."""
 
     setpoint_c: float | None  #: the lowest setpoint among them; None where there is none or none has ever said
     answers: bool = True  #: False counts nothing towards the pump's least flow
     off: bool = False  #: closed, whatever its setpoint
+    bare: BareReading | None = None  #: in place of a thermostat, the valves that have none
+
+
+class BareValves(NamedTuple):
+    """The valves without a thermostat of one walk, by zone group; a ceiling lowers them instead of a setpoint.
+
+    ``least`` is the share of its heat a lowered valve leaves at each step, ``[n, K]``, 1 where it may not be lowered (``rooms.may``);
+    ``most`` the rooms that may be lowered at once at each step, ``[n]``. The rest is :func:`lowered`'s, ``[K]``.
+    """
+
+    bare: np.ndarray
+    least: np.ndarray
+    most: np.ndarray
+    radiators: np.ndarray
+    unproven: np.ndarray
+    answers: np.ndarray
+
+
+def lowered(
+    want: np.ndarray, over_k: np.ndarray, flow: np.ndarray, radiators: np.ndarray, unproven: np.ndarray, answers: np.ndarray, most: np.ndarray,
+) -> np.ndarray:
+    """Which of the rooms that ``want`` it stay lowered, ``[K, b]``: a schedule of the plan or the house itself a column.
+
+    Three limits hold at once. Of all ``radiators``, ``[K]``, at most half are shut by valves only open or shut and ``unproven``.
+    At most ``most`` rooms, ``[b]``, are lowered. And what stands open carries the pump's least flow, ``flow`` being each room's part, 0 for a thermostat,
+    which may close by itself. Until they do, the room coolest against its ceiling (``over_k``) opens, of those that help.
+    One that does not ``answer`` cannot open, and counts as it stands.
+    """
+    down, every = want.copy(), radiators.sum()
+    down[unproven & answers & (2 * radiators > every)] = False
+    parts, shut = (flow * answers)[:, None], (radiators * unproven)[:, None]
+    for _ in range(len(down)):
+        half = 2 * sum_circuits(shut * down) > every
+        beyond = half | (down.sum(axis=0) > most) | (sum_circuits(parts * ~down) < 1.0 - 1e-9)
+        can = down & answers[:, None] & (unproven[:, None] | ~half)
+        opens = beyond & can.any(axis=0)
+        if not opens.any():
+            break
+        coolest = np.where(can, over_k, np.inf).argmin(axis=0)
+        down[coolest[opens], np.flatnonzero(opens)] = False
+    return down
 
 
 class RoomLaw(NamedTuple):
@@ -64,6 +123,22 @@ class RoomLaw(NamedTuple):
     uas: np.ndarray
     flow: np.ndarray
     ours: np.ndarray
+    valves: BareValves | None = None  #: None in a house where every valve has its thermostat
+
+    def passes(self, steps: int | slice, setpoints: np.ndarray, air: np.ndarray) -> np.ndarray:
+        """How open each circuit is at ``steps``, ``[K, b]``: :func:`openings`, which a valve without a thermostat meets as a room that is open or off.
+
+        Such a valve goes between open and lowered around its ceiling, so over a while it passes what the band says and never under its
+        ``least``. One that a limit keeps open is open."""
+        if self.valves is None:
+            return openings(setpoints, air, self.flow, self.ours)
+        bare, valves = self.valves.bare, self.valves
+        own, least = bare[:, None], valves.least[steps].T.reshape(len(bare), -1)
+        want = own & (air > setpoints) & (least < 1.0)
+        down = lowered(want, air - setpoints, np.where(bare, self.flow, 0.0), valves.radiators, valves.unproven, valves.answers, np.atleast_1d(valves.most[steps]))
+        told = np.where(own, np.where(down, -np.inf, np.inf), setpoints)
+        passing = np.where(want & ~down, 1.0, np.maximum(_opened(setpoints, air), least))
+        return np.where(own, passing, openings(told, air, self.flow, self.ours & ~bare))
 
     def at(self, step: int, rows: np.ndarray) -> np.ndarray:
         """The setpoints at ``step`` for the schedules ``rows``, ``[K, b]``."""
@@ -125,7 +200,7 @@ def open_span(span: _Span, now: np.ndarray, buffer: np.ndarray, plan: _SpanPlan,
         for _ in range(plan.n_sub):
             driven[:plan.n_nodes] = now
             node = driven[plan.places]
-            passing = uas * openings(setpoints, now[:plan.n_air], law.flow, law.ours)
+            passing = uas * law.passes(i, setpoints, now[:plan.n_air])
             total, held = sum_circuits(passing), sum_circuits(passing * node)
             open_ua, runs = np.maximum(total, _SHUT), total > _SHUT
             heat = planned
@@ -153,7 +228,7 @@ def command_shift(model: ThermalModel, law: RoomLaw, heat_kw: np.ndarray, air: n
     """
     uas, hottest = law.uas[:, None], model.params.flow_heat_c
     air, node = (track[:, :len(heat_kw)] for track in (air, node))
-    passing = uas * openings(law.ceilings.T, air, law.flow, law.ours)
+    passing = uas * law.passes(slice(None), law.ceilings.T, air)
     every, total = circuit_supply(heat_kw, sum_circuits(uas), sum_circuits(uas * node)), sum_circuits(passing)
     shift = np.where(total > _SHUT, circuit_supply(heat_kw, np.maximum(total, _SHUT), sum_circuits(passing * node)), hottest) - every
     return np.asarray(np.where((heat_kw > 0.0) & ~(passing == uas).all(axis=0), np.clip(shift, 0.0, np.maximum(hottest - every, 0.0)), 0.0))

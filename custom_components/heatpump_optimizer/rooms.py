@@ -10,6 +10,9 @@ Phase 2 adds the floor lift: a room short of its own target raises the
 solve's comfort floor, through the margin array the solver already takes, by
 no more than the house's own band (:func:`resolve`, :func:`floor_limits`).
 
+It also holds how far a room's valve without a thermostat may close in which
+weather (:func:`may`, :func:`coldest_ahead`); ``room_law.lowered`` says how many at once.
+
 Module state: three per-coordinator side tables, the last cycle's readings,
 whether the list was whole at the fabric baseline, and the lift the last solve was given, ``boost.py``'s ``WeakKeyDictionary``
 pattern, so the coordinator gains no attribute. A room reading never enters ``InputHealth``: one dead thermostat
@@ -21,15 +24,16 @@ Free of Home Assistant imports: the coordinator passes the readings in.
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Any, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Any, NamedTuple, NotRequired, TypedDict
 from weakref import WeakKeyDictionary
 
 import numpy as np
 
-from .drift import utc_step_starts
+from .const import finite_float
+from .drift import comparable_ts, utc_elapsed_seconds, utc_step_starts
 from .payload import Room, RoomLift, Rooms, RoomsView
 from .zone_solver import zone_configs
 
@@ -421,3 +425,84 @@ def _lift_series(
         + ROOM_LIFT_RAMP_C_PER_H * config.dt_hours * np.arange(len(steps))
     lift: np.ndarray = np.clip(np.minimum(np.minimum(band, ramp), held.lift_c), 0.0, None)
     return lift
+
+
+# -- How far a valve without a thermostat may close -----------------------------
+
+#: Outdoors, degC: a valve not proven to open by itself is lowered fully only from here on. The owner's two numbers; every
+#: word, form and figure about them reads them here.
+LOWER_FROM_C = {"switch": 5.0, "position": 2.0}
+#: Hours ahead the weather has to stay so warm. A shorter forecast counts as cold.
+AHEAD_HOURS = 168
+#: Outdoors, degC: below it at most half of the rooms are lowered at once, proven valves too.
+VERY_COLD_C = -5.0
+#: The longest a forecast row stands for the hours after it: a hole beyond it is no forecast.
+_ROW_HOURS = 6.0
+
+
+class Lowest(NamedTuple):
+    """How far a valve is lowered: percent open, and the share of its heat the plan reckons with there. 100 and 1.0: never lowered."""
+
+    opening_pct: float
+    share: float
+
+
+OPEN = Lowest(100.0, 1.0)
+#: By kind of valve: in mild weather or once proven, and in the cold.
+_LOWEST = {"switch": (Lowest(0.0, 0.0), OPEN), "position": (Lowest(25.0, 0.7), Lowest(75.0, 0.9))}
+
+
+def may(kind: str, proven: bool, coldest_c: float | None) -> Lowest:
+    """How far a valve of ``kind`` may be lowered now. ``coldest_c`` is :func:`coldest_ahead`'s, None as cold.
+
+    Nobody opens a lowered valve once Home Assistant has stopped, and what its room then falls to follows the outdoor temperature."""
+    mild, cold = _LOWEST[kind]
+    return mild if proven or (coldest_c is not None and coldest_c >= LOWER_FROM_C[kind]) else cold
+
+
+def very_cold(coldest_c: float | None) -> bool:
+    """Whether only half of the rooms may be lowered at once; nothing known counts as it."""
+    return coldest_c is None or coldest_c < VERY_COLD_C
+
+
+class Outlook(NamedTuple):
+    """The weather the limits are judged by: the outdoor reading now, and the forecast's rows as Home Assistant gives them, in degC."""
+
+    reading_c: float | None
+    rows: Sequence[Mapping[str, Any]]
+    stale: bool  #: the last fetch failed; what is left may be made up from one reading
+
+
+def _covers(rows: Sequence[tuple[float, float]]) -> bool:
+    """Whether the forecast ``rows``, ``(hours from now, degC)``, hold for now and for :data:`AHEAD_HOURS` from the first, without a hole."""
+    if len(rows) < 2 or any(math.isnan(value) for _, value in rows):
+        return False
+    steps = [after[0] - before[0] for before, after in zip(rows, rows[1:])]
+    begun = -steps[0] <= rows[0][0] <= 1.0
+    return begun and max(steps) <= _ROW_HOURS and rows[-1][0] + steps[-1] - rows[0][0] >= AHEAD_HOURS - 1e-6
+
+
+def _rows_ahead(outlook: Outlook, now: datetime) -> list[tuple[float, float]]:
+    """The forecast from the row that stands for ``now``, ``(hours from now, degC)``; empty unless it ``_covers`` the time ahead."""
+    stamped = [(comparable_ts(row.get("datetime"), now), finite_float(row.get("temperature"), math.nan)) for row in outlook.rows]
+    rows = sorted((utc_elapsed_seconds(at, now) / 3600.0, value) for at, value in stamped if at is not None)
+    first = max((i for i, (at, _) in enumerate(rows) if at <= 0.0), default=0)
+    rows = [row for row in rows[first:] if row[0] < rows[first][0] + AHEAD_HOURS]
+    return rows if _covers(rows) and not outlook.stale else []
+
+
+def coldest_by_step(outlook: Outlook, starts: Sequence[datetime]) -> list[float | None]:
+    """The coldest it will be outdoors over the :data:`AHEAD_HOURS` after each of ``starts``, degC, the later ones as far as the forecast reaches.
+
+    The first is now: the lower of the reading and the forecast. None, for every step, where either is missing, stale or short: as if cold."""
+    ahead = _rows_ahead(outlook, starts[0])
+    if not ahead or outlook.reading_c is None or not math.isfinite(outlook.reading_c):
+        return [None] * len(starts)
+    offsets = [utc_elapsed_seconds(at, starts[0]) / 3600.0 for at in starts]
+    left = [[value for (_, value), until in zip(ahead, [at for at, _ in ahead[1:]] + [math.inf]) if until > offset] for offset in offsets]
+    return [min(outlook.reading_c, *left[0]), *(min(values) for values in left[1:])]
+
+
+def coldest_ahead(outlook: Outlook, now: datetime) -> float | None:
+    """:func:`coldest_by_step` for now alone."""
+    return coldest_by_step(outlook, [now])[0]

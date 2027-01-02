@@ -17,7 +17,10 @@ at what it is worth to the day after (:func:`worth`): far more, in a house short
 WHEN. After the live plan is published, once a block of the day, in the worker
 process (:func:`review`). Another solve's or a person's ask ends the run, and it is tried again next cycle.
 
-A house without a room chosen for control (:func:`controlled`) is never read. :func:`refusal` names the others that stay out.
+A house without a room chosen for control (:func:`steered`) is never read. :func:`refusal` names the others that stay out.
+
+A ROOM WHOSE VALVE HAS NO THERMOSTAT gets its ceiling like any other; the plan lowers that valve only as far, and as many of them at once, as the limits
+allow (``RoomLaw.valves``). After each run ``bare_valves.judge`` is asked what such valves would be told. Nothing writes to them.
 
 Pure but for :func:`review`, whose reads and effects are handed in: no Home Assistant import.
 """
@@ -27,6 +30,7 @@ import asyncio
 import math
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from datetime import date, timedelta
 from functools import partial
 from typing import TYPE_CHECKING, Any, NamedTuple, NoReturn
 from weakref import WeakKeyDictionary
@@ -34,13 +38,14 @@ from weakref import WeakKeyDictionary
 import numpy as np
 from scipy.optimize import minimize
 
-from . import mixing_valve, slot_drivers, solve_gate
-from .drift import utc_elapsed_seconds
+from . import bare_valves, mixing_valve, slot_drivers, solve_gate
+from .drift import utc_elapsed_seconds, utc_step_starts
 from .emitters import nzone_start_uas
 from .optimizer import HeatPumpOptimizer, SolveInputs
-from .room_law import BAND_K, RoomLaw, Thermostat, command_shift
+from .room_law import BAND_K, BareReading, BareValves, RoomLaw, Thermostat, command_shift
+from .rooms import Outlook, coldest_ahead, coldest_by_step, may, very_cold
 from .thermal_model import ThermalModel, WeatherSeries, nzone_pump_heat
-from .zone_groups import with_zone_temperatures, zone_arrays, zone_temperatures
+from .zone_groups import bare_valved, with_zone_temperatures, zone_arrays, zone_temperatures
 from .zone_solver import schedule_targets, zone_configs
 
 if TYPE_CHECKING:
@@ -66,6 +71,11 @@ def controlled(group: ZoneGroupSpec) -> bool:
     return slot is not None and slot.control_mode == "climate" and len(group.rooms) == 1 == len(slot.climate_entities)
 
 
+def steered(group: ZoneGroupSpec) -> bool:
+    """Whether the plan gives this room a ceiling: by its thermostat, or by the valves it has without one."""
+    return controlled(group) or bare_valved(group)
+
+
 def refusal(p: ThermalParameters, config: EntryConfig, *, cooling: bool) -> str | None:
     """Why this house plans no ceilings, or None: its plumbing, or a pump that would not follow the plan."""
     shares = [0.0 if g.actuation_slot is None else g.actuation_slot.min_flow_share for g in p.zone_groups]
@@ -75,6 +85,17 @@ def refusal(p: ThermalParameters, config: EntryConfig, *, cooling: bool) -> str 
         ("pump_not_driven", cooling or config.pump_duty_mode != "control"
          or (bool(config.space_setpoint_entity) and config.space_setpoint_unit == "indoor")),
     ) if holds), None)
+
+
+def _room_count(groups: Sequence[ZoneGroupSpec]) -> int:
+    return sum(max(1, len(g.rooms)) for g in groups)
+
+
+def _radiators(group: ZoneGroupSpec) -> int:
+    """The radiators and floor loops known in a group: its valves and its thermostats."""
+    slot = group.actuation_slot
+    named = () if slot is None else (*slot.climate_entities, *slot.valve_entities)
+    return len(dict.fromkeys([*named, *(room for room in group.rooms if room.startswith("climate."))]))
 
 
 class Ceilings(NamedTuple):
@@ -177,6 +198,10 @@ class RoomPlan:
         return self.heat[at], None if self.ceilings is None else self.ceilings[at]
 
 
+#: Nothing known of the weather: as if cold.
+NO_OUTLOOK = Outlook(None, (), True)
+
+
 class Ask(NamedTuple):
     """What a run is given besides the live solve's own optimizer and inputs: today's plan, kW, the thermostats, the last run."""
 
@@ -184,6 +209,7 @@ class Ask(NamedTuple):
     hot_water: np.ndarray | None
     thermostats: tuple[Thermostat, ...]
     last: RoomPlan | None
+    outlook: Outlook = NO_OUTLOOK
 
 
 class Day:
@@ -197,12 +223,25 @@ class Day:
         blocks = np.asarray(h.step_hours) // BLOCK_HOURS
         self.block = np.cumsum(np.diff(blocks, prepend=blocks[0]) != 0)
         said = [(-math.inf if t.off else math.inf if t.setpoint_c is None else t.setpoint_c) for t in ask.thermostats]
-        ours = np.array([controlled(g) and t.answers and not t.off for g, t in zip(p.zone_groups, ask.thermostats)])
+        ours = np.array([steered(g) and t.answers and not t.off for g, t in zip(p.zone_groups, ask.thermostats)])
         slots = [(g.actuation_slot, t) for g, t in zip(p.zone_groups, ask.thermostats)]
         flow = np.array([slot.min_flow_share if slot is not None and t.answers else 0.0 for slot, t in slots])
-        self.law = RoomLaw(np.empty(0), np.array(nzone_start_uas(p)), flow, ours)
+        self.law = RoomLaw(np.empty(0), np.array(nzone_start_uas(p)), flow, ours, self._valves(ask, ours))
         self.slabs = np.flatnonzero(zone_arrays(p.zones).is_slab)
         self.ceilings = self._bounds(said, ours)
+
+    def _valves(self, ask: Ask, ours: np.ndarray) -> BareValves | None:
+        """The valves without a thermostat, none of them proven yet, under the limits at each step; None in a house that has none to lower."""
+        bare = np.array([t.bare is not None for t in ask.thermostats]) & ours
+        if not bare.any():
+            return None
+        groups = self.opt.model.params.zone_groups
+        coldest = coldest_by_step(ask.outlook, utc_step_starts(self.h.start_time, self.h.n_steps, timedelta(hours=self.h.dt)))
+        kinds = [() if t.bare is None or not own else tuple(v.kind for v in t.bare.valves) for t, own in zip(ask.thermostats, bare)]
+        least = np.array([[max((may(kind, False, c).share for kind in room if kind is not None), default=1.0) for room in kinds] for c in coldest])
+        count = _room_count(groups)
+        return BareValves(bare, least, most=np.array([count // 2 if very_cold(c) else count for c in coldest]), radiators=np.array([_radiators(g) for g in groups]),
+                          unproven=np.array(["switch" in room for room in kinds]), answers=bare)
 
     def _bounds(self, said: list[float], ours: np.ndarray) -> Ceilings:
         """A ceiling takes surplus and never heat a room still asks for. So it is at least the warmest a person wants there on any day,
@@ -309,6 +348,10 @@ class RoomShadow:
     block: Any = None
     #: The last setpoint each group reported, for a thermostat that falls silent.
     setpoints: dict[str, float] = field(default_factory=dict)
+    #: By day, whether a plan had ceilings on it: a good day for ``bare_valves``, which wants most of the last ones good before anything is steered.
+    days: dict[date, bool] = field(default_factory=dict)
+    #: What the valves without a thermostat would be told, by group; empty without one.
+    valves: dict[str, Any] = field(default_factory=dict)
 
 
 _SHADOWS: WeakKeyDictionary[Any, RoomShadow] = WeakKeyDictionary()
@@ -320,16 +363,50 @@ def _remembered(shadow: RoomShadow, groups: Sequence[ZoneGroupSpec], read: Seque
     return tuple(t if t.answers else t._replace(setpoint_c=shadow.setpoints.get(g.group_id, t.setpoint_c)) for g, t in zip(groups, read))
 
 
+def _as_used(group: ZoneGroupSpec, bare: BareReading, ceiling_c: float | None, least_c: float) -> bare_valves.BareRoom:
+    """The room as if a person had accepted each of its valves: what the limits say is worth showing before anyone has."""
+    slot = group.actuation_slot
+    assert slot is not None  # ``bare_valved``
+    valves = [bare_valves.Valve(entity, "", valve.kind or "", valve.opening_pct) for entity, valve in zip(slot.valve_entities, bare.valves)]
+    return bare_valves.BareRoom(tuple(v._replace(accepted=bare_valves.acceptance(v)) for v in valves), slot.min_flow_share, bare.air_c, bare.still_hours, ceiling_c, least_c)
+
+
+def _judged(shadow: RoomShadow, record: SolveRecord, ask: Ask, plan: RoomPlan) -> dict[str, Any]:
+    """What each valve without a thermostat would be told now, had a person accepted it and begun early; and what that person reads first."""
+    now, rooms, others, own = plan.start, {}, [], zone_configs(record.config)
+    for k, (group, found) in enumerate(zip(record.params.zone_groups, ask.thermostats)):
+        if found.bare is None or any(v.kind is None for v in found.bare.valves):
+            others.append(group)
+            continue
+        ceiling = None if plan.ceilings is None else float(plan.ceilings[0, k])
+        rooms[group.group_id] = group.label, _as_used(group, found.bare, ceiling, own[k].get_temp_bounds(now.hour + now.minute / 60.0, when=now)[0])
+    coldest = coldest_ahead(ask.outlook, now)
+    house = bare_valves.House(now, coldest, _room_count(others), sum(map(_radiators, others)), shadow.days, bare_valves.EARLY_START)
+    orders = bare_valves.judge(house, [room for _, room in rooms.values()])
+    return {group_id: {"order": order.opening_pct, "reason": order.reason, "coldest_ahead": coldest, "lowest_opening": [may(v.kind, False, coldest).opening_pct for v in room.valves],
+                       "warning": [bare_valves.warning(v, v.entity_id, label, now) for v in room.valves]}
+            for (group_id, (label, room)), order in zip(rooms.items(), orders)}
+
+
+def _keep(shadow: RoomShadow, record: SolveRecord, ask: Ask, plan: RoomPlan) -> None:
+    """Remember a finished run: its plan, whether its day was good, and what the valves without a thermostat would be told."""
+    gained, today = plan.ceilings is not None, plan.start.date()
+    shadow.plan, shadow.reason = plan, None if gained else "no_gain"
+    shadow.days = {day: good for day, good in shadow.days.items() if (today - day).days < bare_valves.OF_DAYS} | {today: gained or shadow.days.get(today, False)}
+    shadow.valves = _judged(shadow, record, ask, plan)
+
+
 async def review(
     owner: Any, gate: solve_gate.SolveGate, record: SolveRecord, live: Any, config: EntryConfig, cooling: bool,
     read: Callable[[], Sequence[Thermostat]], tell: Callable[[], Awaitable[Any]], run: Callable[..., Awaitable[RoomPlan]],
+    outlook: Callable[[], Outlook] = lambda: NO_OUTLOOK,
 ) -> None:
     """Plan the rooms once in this block of the day, behind the published ``live`` plan that ``record`` made.
 
     The block is spent by a run that finished, or that took the whole interval. One that another ask ended, or that
     failed, is tried again next cycle. ``run`` carries :func:`plan_rooms` to the worker.
     """
-    if not any(map(controlled, record.params.zone_groups)):
+    if not any(map(steered, record.params.zone_groups)):
         return
     shadow = _SHADOWS.setdefault(owner, RoomShadow())
     shortened = record.inputs.limits.work_budget is not None
@@ -343,7 +420,7 @@ async def review(
         return
     await solve_gate.Turn().announce(tell)
     ask = Ask(np.asarray(live.power_schedule, dtype=float), None if live.dhw_power_schedule is None else np.asarray(live.dhw_power_schedule, dtype=float),
-              _remembered(shadow, record.params.zone_groups, read()), shadow.plan)
+              _remembered(shadow, record.params.zone_groups, read()), shadow.plan, outlook() if any(map(bare_valved, record.params.zone_groups)) else NO_OUTLOOK)
     try:
         plan = await solve_gate.until_asked(gate, run(plan_rooms, HeatPumpOptimizer(ThermalModel(record.params), record.config), record.inputs, ask))
     except asyncio.CancelledError:
@@ -351,7 +428,8 @@ async def review(
             shadow.block, shadow.reason = block, "too_slow"
         raise
     if plan is not None:
-        shadow.plan, shadow.block, shadow.reason = plan, block, "no_gain" if plan.ceilings is None else None
+        shadow.block = block
+        _keep(shadow, record, ask, plan)
 
 
 def _series(values: np.ndarray) -> list[float]:
@@ -360,10 +438,13 @@ def _series(values: np.ndarray) -> list[float]:
 
 def diagnostics_view(owner: Any, groups: Sequence[ZoneGroupSpec]) -> Mapping[str, Any] | None:
     """The last run as diagnostics show it; None for a house without a room chosen for control, or before its first look."""
-    if (shadow := _SHADOWS.get(owner)) is None or not any(map(controlled, groups)):
+    if (shadow := _SHADOWS.get(owner)) is None or not any(map(steered, groups)):
         return None
     plan = shadow.plan
-    shown = {"reason": shadow.reason, "room_ceilings": None, "room_gain": None, "command_shift": None, "planned_at": None}
+    shown: dict[str, Any] = {"reason": shadow.reason, "room_ceilings": None, "room_gain": None, "command_shift": None, "planned_at": None}
+    if shadow.valves and plan is not None:
+        shown |= {"valves_without_thermostat": shadow.valves, "early_start_warning": bare_valves.EARLY_WARNING,
+                  "good_days": bare_valves.good_days(shadow.days, plan.start.date())}
     if plan is None:
         return shown
     ceilings = None if plan.ceilings is None else {
