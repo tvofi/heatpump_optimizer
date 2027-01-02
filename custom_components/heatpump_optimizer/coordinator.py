@@ -23,7 +23,6 @@ import pickle
 import subprocess
 import sys
 import threading
-from bisect import bisect_right
 from dataclasses import dataclass, field, replace
 from operator import attrgetter
 from datetime import datetime, timedelta
@@ -36,7 +35,7 @@ import numpy as np
 
 from homeassistant.components import mqtt
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EVENT_HOMEASSISTANT_STOP, UnitOfSpeed
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -122,6 +121,7 @@ from .const import (
     MODE_BOOST,
     PRICE_SOURCE_ENTITY,
     PRICE_SOURCE_TIBBER,
+    CONF_TIBBER_ACCOUNT,
     SOLAR_SOURCE_OPEN_METEO,
     SOLVING_MODES,
     CONF_POWER_ENTITY,
@@ -149,9 +149,7 @@ from .const import (
     COP_BASELINE_MIN_SAMPLES,
     COP_HEALTH_THRESHOLD,
     SNOW_CM_PER_MM_WATER,
-    SNOW_HEAVY_CM,
     SNOW_ROOF_DAMPING,
-    SNOW_ROOF_DAYS,
     CAPACITY_MIN_SAMPLES,
     CAPACITY_FLOOR_FRACTION,
     SOLAR_APERTURE_MIN_SAMPLES,
@@ -160,8 +158,7 @@ from .const import (
     CONF_DHW_INLET_ENTITY,
     CONF_GRID_FEE_ENTITY,
     CONF_PV_EXPORT_PRICE_ENTITY,
-    TEMPERATURE_UNIT_TO_C,
-    OUTDOOR_AIR_RANGE_C, finite_float, LEAD_BUCKETS,
+    finite_float, LEAD_BUCKETS,
 )
 from .inputs import (
     UNBOUNDED,
@@ -183,7 +180,6 @@ from .inputs import (
     stale_summary,
     state_unit,
     step_bounds,
-    temperature_c,
     write_setpoint_c,
     record_secondary,
 )
@@ -254,21 +250,22 @@ from .manual_plan import (
     CHANNEL_DHW, CHANNEL_SPACE, ManualOverride, ManualPlanError,
     apply_fixed_pin,
 )
+from .event_watch import ImmersionWatch, PowerCut, RoofSnow, outage_reading
+from .price_feed import PriceFeed, pull_prices
+from .weather_feed import WeatherFeed
 from .price_model import (
     PriceShapeLearner,
     PriceShapeModel,
     entity_priced,
     extend_price_series,
-    covers_now, known_prices_for,
     price_feed,
     PriceFailure,
     fetch_error,
-    pull_prices,
 )
 from . import sysid
 from .sysid import HousePlant, SysIdConfig, SystemIdentification, adoption_decision, step_detached
 from .plan_slots import paid_prices, solar_share
-from .plan_step import OUTDOOR_ANCHOR_TAU_HOURS, PLAN_STEP_MINUTES, covering_index, hold_current_hour, plan_step_start, read_instants
+from .plan_step import PLAN_STEP_MINUTES, plan_step_start
 from .tariff import CapacityTariff, PeakTracker, peak_tariff_hours, peak_tariff_months
 from .grid_fee import (
     MODE_ENTITY,
@@ -284,7 +281,7 @@ from .disinfection import DisinfectionSwitch
 from .currency import adopted_currency, feed_currency, figure_currency, resolve_currency
 from .emitters import slab_reading_flags, slabs
 from .drift import not_ahead, utc_shift
-from .drift import EvidenceLog, comparable_ts, departed, stored_instant, utc_step_starts
+from .drift import departed, stored_instant, utc_step_starts
 from .ledger import (
     SETTLEMENT_KEYS,
     Metered,
@@ -376,28 +373,6 @@ if TYPE_CHECKING:  # annotations only; tests/hastub carries neither name
 _LOGGER = logging.getLogger(__name__)
 _create_issue = issues.create_issue
 
-# Forecast wind speed arrives in whatever unit the user's Home Assistant is
-# configured for, so it has to be converted explicitly rather than guessed.
-# Forecast precipitation likewise, per hour into the mm the model reads:
-# an inch entity's 0.1 in/h is 2.54 mm/h, not 0.1 (#1513 follow-up).
-_PRECIPITATION_UNIT_TO_MM: dict[Any, float] = {"mm": 1.0, "cm": 10.0, "in": 25.4}
-
-_WIND_UNIT_TO_MS = {
-    UnitOfSpeed.METERS_PER_SECOND: 1.0,
-    UnitOfSpeed.KILOMETERS_PER_HOUR: 1.0 / 3.6,
-    UnitOfSpeed.MILES_PER_HOUR: 1.0 / 2.236936,
-    UnitOfSpeed.FEET_PER_SECOND: 0.3048,
-    UnitOfSpeed.KNOTS: 1.0 / 1.943844,
-}
-
-
-def _stored_isoformat(raw: Any, kept: datetime | None) -> datetime | None:
-    """A stored ISO instant: ``kept`` where none is stored, None where it does not parse."""
-    if not isinstance(raw, str):
-        return kept
-    return stored_instant(raw, naive_zone=None)
-
-
 def _parse_ecl110_state(
     payload: Any, displace_window: tuple[float, float] | None = None
 ) -> tuple[float | None, float | None]:
@@ -448,20 +423,6 @@ def _humidity_with_data(series: np.ndarray) -> np.ndarray | None:
     """#21: a solve's humidity series only when it carries data, which keeps
     the solve's inner loop free of dead lookups."""
     return series if series.size and bool(np.any(np.isfinite(series))) else None
-
-
-def _comparable_ts(raw: Any, reference: datetime) -> datetime | None:
-    """Parse an entry timestamp so it can be ordered against the step grid.
-
-    A naive timestamp against an aware grid is taken as UTC, matching
-    ``_get_current_price``; an aware one against a naive grid is read as the
-    configured zone's wall clock (UTC unless the zone is set).
-
-    Module level, not a coordinator method: it reads nothing off ``self``
-    and never did, and the class it sat in is the one the decomposition
-    programme is trying to empty.
-    """
-    return comparable_ts(raw, reference, local_fn=dt_util.as_local)
 
 
 #: R10 N-log-flood (#2226): the transition latch lives in ``log_latch.py``, a
@@ -588,81 +549,6 @@ async def _valve_write_problem(hass: Any, entity_id: str, target: float) -> str 
             "number, input_number and climate entities")
 
 
-def covering_forecast_row(
-    forecast: list[dict[str, Any]], now: datetime
-) -> dict[str, Any] | None:
-    """The forecast row covering ``now``, or ``None`` past the last row's hour.
-
-    Matched by the rows' own timestamps: row 0 is the current hour only while
-    the forecast is fresh, and a held one reads hours out of phase (#2229,
-    D14-s2-02). Before the first row, the first is the best information.
-    """
-    if not forecast:
-        return None
-    timed = sorted(
-        (
-            (ts, entry)
-            for entry in forecast
-            if (ts := _comparable_ts(entry.get("datetime"), now)) is not None
-        ),
-        key=lambda item: item[0],
-    )
-    if not timed:
-        # No timestamps anywhere: the same positional assumption
-        # `_weather_series` falls back to, which starts the series at now.
-        return forecast[0]
-    starts = [ts for ts, _ in timed]
-    index = 0 if now < starts[0] else covering_index(starts, now, timedelta(hours=1))
-    return None if index is None else timed[index][1]
-
-
-def forecast_outdoor_now(forecast: list[dict[str, Any]], now: datetime) -> float | None:
-    """The outdoor temperature the solve horizon starts on, °C.
-
-    The plan is solved on the forecast, not on the outdoor thermometer, and
-    without a thermometer `ThermalState.outdoor_temperature` is never
-    overwritten at all -- `_update_current_state` writes it only under
-    ``if outdoor.ok``. So the published "outdoor" 5.0 °C was a dataclass
-    default standing beside a plan made at −5 °C, and the modelled COP that
-    reads it followed (#282). This is the number the plan is actually
-    acting on. The row is :func:`covering_forecast_row`'s; ``None`` where it
-    has none -- with no forecast the constructor default really is what the
-    horizon gets, and `_weather_series` falls back to the same state.
-    """
-    entry = covering_forecast_row(forecast, now)
-    if entry is None:
-        return None
-    temperature = entry.get("temperature")
-    return None if temperature is None else finite_float(temperature, 5.0)
-
-
-def forecast_reply_problem(
-    rows: list[dict[str, Any]], now: datetime, entity_id: str
-) -> str | None:
-    """Why a fetched forecast may not replace the held one, or ``None`` when it may.
-
-    The held forecast stays the best data either way, but stale from here on:
-    an empty reply used to keep it forever with no signal (D8-02), and a reply
-    whose rows have all ended is a provider's last answer, not a recovery (D1-s2-03).
-    """
-    if not rows:
-        return f"Empty forecast returned for {entity_id}"
-    if covering_forecast_row(rows, now) is None:
-        return f"Forecast for {entity_id} ends before now"
-    return None
-
-
-def current_weather(forecast: list[dict[str, Any]], now: datetime) -> tuple[float, float]:
-    """Wind (m/s) and precipitation (mm/h) of the row covering ``now``; calm and dry past the last row."""
-    row = covering_forecast_row(forecast, now)
-    if row is None:
-        return 0.0, 0.0
-    return (
-        max(0.0, finite_float(row.get("wind_speed"), 0.0)),
-        max(0.0, finite_float(row.get("precipitation"), 0.0)),
-    )
-
-
 # A failed solve keeps the last good plan published — deliberately, a solver
 # hiccup must not blank the entities — but a plan that keeps failing to
 # refresh eventually describes yesterday's prices and weather, not today's.
@@ -741,28 +627,6 @@ def _utc_age_seconds(newer: datetime, older: datetime) -> float:
     return (dt_util.as_utc(newer) - dt_util.as_utc(older)).total_seconds()
 
 
-def _outage_reading(
-    last_tick_iso: str | None, now: datetime, ahead: bool, limit_min: float = OUTAGE_GAP_MINUTES
-) -> str | None:
-    """What reads as an outage at this restart, or None (#22).
-
-    A gap past ``limit_min`` does. So does a heartbeat ahead of the
-    clock (one that ran ahead, or was set back): its gap is unknowable, and
-    the store has bounded it to ``now``, so ``ahead`` carries what the bound
-    hid, while a raw stamp ahead of ``now`` reads the same way (tvofi, card
-    C13: #775's rule).
-    """
-    last = stored_instant(last_tick_iso, now.tzinfo)
-    if last is None:
-        return None
-    gap_minutes = _utc_age_seconds(now, last) / 60.0
-    if ahead or gap_minutes < 0.0:
-        return "A heartbeat ahead of the clock"
-    if gap_minutes <= limit_min:
-        return None
-    return f"Update gap of {gap_minutes:.0f} minutes"
-
-
 def _dhw_current_hour() -> float:
     """The local hour now, fractional, as the hot-water windows read it."""
     now = dt_util.now()
@@ -792,9 +656,34 @@ def _cop_fold_blocked(coord: Any) -> bool:
     # ``Any`` returned from a ``-> bool`` function -- which is what the typing
     # ruler reports as ``no-any-return``, at a recorded error count of zero.
     return bool(
-        coord._immersion_active
+        coord._immersion.active
         or coord._pump_signals.electric_heat.compressor_draw_distorted
     )
+
+
+#: How old the last settled interval may be for its outdoor temperature to stand in after a restart.
+_STORED_LEVEL_MAX_AGE = timedelta(days=7)
+
+
+async def _outdoor_level(coord: HeatPumpOptimizerCoordinator, thermometer: InputReading, held: float) -> float:
+    """The outdoor temperature this cycle stands on, degC, which every reader of the state takes (D2-s1-51, #282).
+
+    The thermometer's; else what the weather feed knows, before its first
+    fetch what the weather entity itself shows; else the last one the house
+    had: ``held`` from an earlier cycle, or after a restart the newest settled
+    interval's. Only an install that never knew one is left on ``held``, the
+    model's default.
+    """
+    feed, now = coord._weather, dt_util.now()
+    entity_id = _ctx_of(coord)._config.weather_entity
+    feed.look(coord.hass.states.get(entity_id) if entity_id else None)
+    level = thermometer.value if thermometer.ok else feed.outdoor_now(now)
+    known = level is not None
+    if level is None and feed.level_c is None:
+        await coord._accuracy_store.async_wait_for_read()
+        level = coord._accuracy.last_outdoor(now, _STORED_LEVEL_MAX_AGE)
+    feed.note_level(level, known)
+    return held if level is None else level
 
 
 async def _observe_hybrid_interval(coord: Any, interval: thermal_learning.FabricInterval | None, opening: Any = None,
@@ -856,7 +745,7 @@ def _observe_heat_energy(coord: Any, reader: Any, at: datetime) -> None:
     heat_energy.meter_of(coord).observe_cycle(
         at, coord._pump_signals, heat, coord._measured_energy, ctx._config.optimization_interval,
         (thermal_learning.HOUSE_LOSS_MIN_SAMPLE_HOURS, _longest_h(coord)), ctx._thermal_params, tank.value if tank.ok else None,
-        probe_install(ctx._config).heat_sees_dhw and not (coord._immersion_active or coord._pump_signals.electric_heat.resistive_heat),
+        probe_install(ctx._config).heat_sees_dhw and not (coord._immersion.active or coord._pump_signals.electric_heat.resistive_heat),
     )
 
 
@@ -1192,9 +1081,9 @@ READING_SOURCES: dict[str, str] = {
     # Published by `_dhw_view`; the freshness of every temperature this
     # integration publishes belongs in one map.
     "dhw_temperature": CONF_DHW_TEMP_ENTITY,
-    # The one this map was missing. Without an outdoor thermometer the 5.0
-    # default is what the Outdoor sensor, the climate attribute and the
-    # modelled COP all read, every cycle, forever -- and nothing said so.
+    # The one this map was missing. Without an outdoor thermometer the Outdoor
+    # sensor, the climate attribute and the modelled COP read what the weather
+    # says (``_outdoor_level``), or the model's default, and nothing said so.
     "outdoor_temperature": CONF_OUTDOOR_TEMP_ENTITY,
 }
 
@@ -1877,8 +1766,8 @@ class CoordinatorDiagnostics:
                 _LOGGER.debug("%s summary unavailable", name, exc_info=True)
                 summaries[name] = "summary unavailable"
         return cls(
-            tibber_outage_cycles=getattr(coord, "_tibber_outage_cycles", None),
-            tibber_reauth_started=getattr(coord, "_tibber_reauth_started", None),
+            tibber_outage_cycles=cls._read(coord, "_price_feed.outage.cycles"),
+            tibber_reauth_started=cls._read(coord, "_price_feed.outage.reauth_asked"),
             solve_failures=getattr(coord, "_solve_failures", None),
             mode=mode,
             cop_scale=cls._read(coord, "_learned.cop_scale"),
@@ -2046,7 +1935,7 @@ def _grid_fee_entity_value(hass: HomeAssistant, config: Mapping[str, Any]) -> fl
 
 def _price_reads(coord: Any) -> PriceReads:
     """The price reads ``ledger`` settles on: spots, fee over a span, scenario price."""
-    return PriceReads(coord._known_prices_for, coord._current_grid_fee, lambda spot, at: scenario_offer.pending_scenario_field(
+    return PriceReads(coord._price_feed.known_for, coord._current_grid_fee, lambda spot, at: scenario_offer.pending_scenario_field(
         coord.hass, _ctx_of(coord)._config, spot, at, owner=coord.entry).get("scenario_price"))
 
 
@@ -2122,112 +2011,6 @@ def _live_sensor_fields(hass: HomeAssistant, config: EntryConfig, params: Therma
             "buffer_room_current": room.value if room.ok else None}
 
 
-def _unit_scale_of(state: Any, attribute: str, table: dict[Any, float]) -> float:
-    """Factor converting a weather entity's ``attribute`` unit to the model's.
-
-    Home Assistant converts a weather entity's forecast into whichever units
-    the user has configured and reports each on the entity (``wind_speed_unit``,
-    ``precipitation_unit``). An unrecognised or absent unit falls back to 1.0,
-    the Home Assistant metric default.
-    """
-    unit: Any = (getattr(state, "attributes", None) or {}).get(attribute)
-    scale = table.get(unit)
-    if scale is None:
-        if unit:
-            _LOGGER.debug("Unknown %s %r; assuming the metric default", attribute, unit)
-        return 1.0
-    return scale
-
-
-def _wind_speed_scale_of(state: Any) -> float:
-    """Factor converting a weather entity's wind unit into m/s."""
-    return _unit_scale_of(state, "wind_speed_unit", _WIND_UNIT_TO_MS)
-
-
-def _forecast_in_model_units(state: Any, forecast: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Forecast rows in degC, m/s and mm, by the weather entity's own units (#1513).
-
-    Home Assistant hands a weather entity's forecast over in the entity's
-    display units -- degF, mph and inches on a US-customary instance. Converting
-    once, where the rows are stored, gives every reader the model's units:
-    the horizon arrays, ``forecast_outdoor_now`` and ``_current_weather``,
-    whose wind the learners read and which used to see the display unit. A
-    degC, m/s and mm entity returns the rows untouched, and a temperature
-    that will not parse is kept, so the consumers' own fallbacks still apply.
-    Humidity (%) and irradiance (W/m2) carry no unit attribute to honour, and
-    pressure, visibility and the other forecast fields are read by nothing.
-    """
-    unit = (getattr(state, "attributes", None) or {}).get("temperature_unit")
-    to_c = TEMPERATURE_UNIT_TO_C.get(str(unit).strip(), (0.0, 1.0)) != (0.0, 1.0)
-    wind = _wind_speed_scale_of(state)
-    rain = _unit_scale_of(state, "precipitation_unit", _PRECIPITATION_UNIT_TO_MM)
-    if not to_c and wind == 1.0 and rain == 1.0:
-        return forecast
-    rows: list[dict[str, Any]] = []
-    for entry in forecast:
-        row = dict(entry)
-        value = temperature_c(entry.get("temperature"), unit) if to_c else None
-        if value is not None:
-            row["temperature"] = value
-        if wind != 1.0:  # every reader takes a missing wind as 0.0 anyway
-            row["wind_speed"] = finite_float(entry.get("wind_speed"), 0.0) * wind
-        if rain != 1.0:  # and a missing precipitation as 0.0
-            row["precipitation"] = finite_float(entry.get("precipitation"), 0.0) * rain
-        rows.append(row)
-    return rows
-
-
-#: The physical window of each numeric forecast field, in the model units
-#: ``_forecast_in_model_units`` leaves them in. The weather feed is live
-#: external input (round-9 class N-plausibility, D1-s2-02): a finite but
-#: absurd row -- ``1e308`` degrees, a negative wind -- reached the solve
-#: unbounded and failed plans. The temperature window is the same one the
-#: inputs module holds the outdoor *entity* to, so the boundary a forecast
-#: row crosses is the boundary a current-conditions reading crosses; a value
-#: outside its window is dropped to ``None`` and the consumer's own fallback
-#: applies, exactly as for a value that will not parse.
-_FORECAST_FIELD_RANGE: Final[dict[str, tuple[float, float]]] = {
-    "temperature": OUTDOOR_AIR_RANGE_C,
-    "wind_speed": (0.0, 100.0),
-    "precipitation": (0.0, 1000.0),
-    "humidity": (0.0, 100.0),
-    "solar_irradiance": (0.0, 2000.0),
-    "native_solar_irradiance": (0.0, 2000.0),
-}
-
-
-def _plausible_forecast_rows(forecast: Any) -> list[dict[str, Any]]:
-    """The forecast's dict rows with every out-of-window field value dropped.
-
-    A row that is not a dict -- the string, number, list or ``None`` a broken
-    integration or a hostile feed puts among the rows -- is dropped whole:
-    every reader of a stored row calls ``.get`` on it, so one such row raised
-    on this cycle and, read as entry 0 by the humidity reader on the next,
-    wedged every later cycle too. A numeric field outside its window in
-    :data:`_FORECAST_FIELD_RANGE` becomes ``None``: the parse consumers'
-    fallbacks (a missing temperature is 5.0 C, wind and rain 0.0) already
-    exist and stay the reader's own.
-    """
-    if not isinstance(forecast, list):
-        return []
-    rows: list[dict[str, Any]] = []
-    for entry in forecast:
-        if not isinstance(entry, dict):
-            continue  # raised on this cycle and wedged the next (D1-s2-02)
-        for key, (lo, hi) in _FORECAST_FIELD_RANGE.items():
-            raw = entry.get(key)
-            if raw is None or isinstance(raw, bool):
-                continue
-            try:
-                value = float(raw)
-            except (TypeError, ValueError, OverflowError):
-                continue  # a non-numeric field is the parse consumer's problem
-            if not math.isfinite(value) or not lo <= value <= hi:
-                entry[key] = None
-        rows.append(entry)
-    return rows
-
-
 def _aware_instant_iso(values: list[Any]) -> list[str]:
     """The stored-instant rule over a list of leaves: aware ISO strings.
 
@@ -2268,30 +2051,6 @@ async def _stored_fuse_advisor(
     except Exception:  # noqa: BLE001
         _LOGGER.debug("Stored fuse advice unreadable; not restored", exc_info=True)
         return None
-
-
-def _fabricated_forecast(state: Any) -> list[dict[str, Any]]:
-    """48 constant hourly rows from a weather entity's current attributes.
-
-    What a failed first fetch plans on, converted like a fetched forecast
-    (#1513): the temperature in degC, the wind in m/s, scaled here only.
-    Windowed like one too (D1-s2-02): an absurd wind drops to ``None``, the
-    consumers' 0.0. A temperature missing (an unavailable entity), unparseable
-    or absurd leaves nothing to fabricate from: no rows, so ``_weather_series``
-    plans on the measured outdoor temperature, not an invented 5.0 C (#4492).
-    """
-    attrs = getattr(state, "attributes", None) or {}
-    start = dt_util.now()
-    rows = _plausible_forecast_rows(_forecast_in_model_units(state, [
-        {
-            "datetime": utc_shift(start, timedelta(hours=i)).isoformat(),
-            "temperature": temperature_c(attrs.get("temperature"), None),
-            "wind_speed": attrs.get("wind_speed"),
-            "precipitation": 0.0,
-        }
-        for i in range(48)
-    ]))
-    return [r for r in rows if r["temperature"] is not None]
 
 
 def _liquid_fraction(
@@ -2532,7 +2291,7 @@ def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
         opt_config=ctx._opt_config, state=ctx._current_state, health=coord._input_health, listed=listed,
         rails=coord._floor_rails(now, listed), away_state=coord._away_state,
         holidays=away_mode.holiday_dates(coord.hass, ctx._config.holiday_calendar_entity, now),
-        forecast_c=forecast_outdoor_now(coord._weather_forecast, now), external_heat=freezes.external_heat,
+        forecast_c=coord._weather.outdoor_now(now), external_heat=freezes.external_heat,
         overridden=coord._mode not in SOLVING_MODES or boost.space_boost_active(coord, now) or fault_hold.held(coord.entry)
         or freezes.hybrid_source)
 
@@ -2611,7 +2370,7 @@ def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
         frozen=lambda *keys, **asked: coord._learning_frozen(*keys, **asked), freezes=lambda: coord._learner_freezes,
         signals=lambda: coord._pump_signals, measured_power=lambda: coord._measured_power,
         mean_power=lambda: cycle_draw.mean_kw(coord, coord._measured_power),
-        immersion_active=lambda: coord._immersion_active, draw_distorted=lambda: _cop_fold_blocked(coord),
+        immersion_active=lambda: coord._immersion.active, draw_distorted=lambda: _cop_fold_blocked(coord),
         commanded_split=lambda: coord._commanded_split(), commanded_power=lambda: coord._commanded_power(),
         space_power=lambda: coord._interval_space_power(), action=lambda: coord._current_action,
         draw=lambda: coord._accuracy.draw, defrost_window=lambda: coord._defrost_window,
@@ -2638,39 +2397,23 @@ def _advance_interval(coord: Any, two_zone: bool, previous_time: datetime | None
     rooms.advance(coord, two_zone)
 
 
-def _event_memory(coord: Any) -> dict[str, Any]:
+def _event_memory(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
     """What the learners' document also carries for the coordinator's detectors."""
     return {
-        "immersion_events": list(coord._immersion_events),
-        # T4b #30: roof-snow memory, so a restart mid-snow does not
-        # brighten the roof. Weather memory riding the nearest store.
-        "snow_accum_cm": round(coord._snow_accum_cm, 3),
-        "snow_accum_last": (
-            coord._snow_accum_last.isoformat()
-            if coord._snow_accum_last is not None
-            else None
-        ),
-        "last_heavy_snow": (
-            coord._last_heavy_snow.isoformat()
-            if coord._last_heavy_snow is not None
-            else None
-        ),
+        "immersion_events": list(coord._immersion.events),
+        # T4b #30: weather memory, riding the nearest store.
+        **coord._roof_snow.stored(),
         # T7 #61: the watchdog's stand-down latch, a safety fact no rollback touches.
         "freq_fallback": bool(coord._freq_fallback),
     }
 
 
-def _load_event_memory(coord: Any, stored: Mapping[str, Any]) -> None:
+def _load_event_memory(coord: HeatPumpOptimizerCoordinator, stored: Mapping[str, Any]) -> None:
     """The detectors' part of the document, read at the store's load alone, never at a rollback."""
     raw_events = stored.get("immersion_events")
     if isinstance(raw_events, list):
-        coord._immersion_events = _aware_instant_iso(raw_events)
-    coord._snow_accum_cm = max(0.0, finite_float(stored.get("snow_accum_cm"), 0.0))
-    coord._last_heavy_snow = _stored_isoformat(stored.get("last_heavy_snow"), coord._last_heavy_snow)
-    # The accumulator's clock persists too: without it a restart after
-    # a multi-day outage skipped the decay and stale accumulation
-    # could re-trip the roof-snow damping.
-    coord._snow_accum_last = _stored_isoformat(stored.get("snow_accum_last"), coord._snow_accum_last)
+        coord._immersion.restore(_aware_instant_iso(raw_events))
+    coord._roof_snow.restore(stored)
     # T7 #61: the watchdog's stand-down latch, parsed HERE and not in
     # the shared learner parser on purpose — a learner rollback must
     # not re-arm a controller that stood down over a hardware fault;
@@ -2774,7 +2517,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # every duty mode, by the start counter ``_init_grid`` subscribed.
         cycle_draw.attach(self, hass, config)
         running_signal.attach(running_signal.signal_for(self), *running_signal.source(hass, config, lambda: draw_range.meter_on_kw(self._accuracy.draw, self._ctx._thermal_params), lambda kw: (
-            self._immersion_active or immersion_over(kw, self._ctx._thermal_params, self._commanded_power()))))
+            self._immersion.active or immersion_over(kw, self._ctx._thermal_params, self._commanded_power()))))
         # Deferred: MQTT may not be up yet, and the stores are on disk.
         # Tracked (D1-02): an untracked task still runs against whatever
         # hass becomes after unload; tracking costs one set entry.
@@ -2802,7 +2545,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self, self._spawn, self._adopt_away_override, config, self._entity_state
         )
         away_mode.watch_away_inputs(hass, entry, config, self.async_request_refresh)
-        pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, lambda at: pump_signals.record_immersion(self._immersion_events, at))
+        pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, self._immersion.record)
         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
             entry.async_create_background_task(hass, self.async_request_refresh(), name=f"{DOMAIN}_refresh"), 60.0 * config.optimization_interval)
         watch_tank(hass, entry, self._legionella, lambda: pump_arbiter.state_for(self).tail_lock, self.async_request_refresh)
@@ -2848,14 +2591,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         it never moves a plan. Everything that could move one (the comfort
         relaxation, the DHW margin nudge) is gated behind its own flag.
         """
-        # #11: the immersion element announces itself as measured power
-        # beyond what the compressor can draw. 2/2 hysteresis, like every
-        # event detector in this integration.
-        self._immersion_active: bool = False
-        self._immersion_over_count: int = 0
-        self._immersion_clear_count: int = 0
-        self._immersion_log = EvidenceLog()
-        self._immersion_events: list[str] = []
+        # The event detectors, each the owner of its own memory (``event_watch``).
+        self._immersion = ImmersionWatch()
+        self._roof_snow = RoofSnow()
+        self._power_cut = PowerCut()
         # #42: the weekly ring of learner snapshots.
         self._snapshot_ring = SnapshotRing()
         self._snapshot_store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
@@ -2866,13 +2605,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # the first cycle snapshots half-loaded learners into an empty
         # ring and saves that over eight weeks of insurance.
         self._snapshots_loaded: bool = False
-        # T4b #30: the roof-snow memory — a decaying accumulator of
-        # snowfall and the instant it last crossed "heavy". Weather
-        # memory, not learning; persisted so a restart mid-snow does not
-        # brighten the roof.
-        self._snow_accum_cm: float = 0.0
-        self._snow_accum_last: datetime | None = None
-        self._last_heavy_snow: datetime | None = None
 
     def _init_model(self, config: EntryConfig) -> tuple[ThermalParameters, OptimizationConfig]:
         """The live thermal model and the configuration; each solve builds its own optimizer."""
@@ -2893,25 +2625,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Populated during setup from the manifest so the device registry
         # reports the real integration version.
         self.integration_version: str | None = None
-        self._prices: list[dict[str, Any]] = []
-        self._weather_forecast: list[dict[str, Any]] = []
-        # Weather staleness (M2): a failed or empty fetch marks the forecast
-        # stale from that moment; the payload publishes the age so a plan
-        # built on stale weather can say so. None means fresh.
-        self._weather_stale_since: datetime | None = None
-        self._weather_outage_cycles: int = 0
+        # Each feed holds its rows and since when it has failed.
+        self._price_feed = PriceFeed()
+        self._weather = WeatherFeed()
         # The lifecycle seam (#236, #237): one latch for "this entry is gone",
         # and the refresh handle shutdown cancels -- HA cancels an entry's
         # BACKGROUND tasks, and the scheduled refresh may not be one.
         self._entry_released = False
         self._refresh_task: Any = None
-        self._tibber_outage_cycles: int = 0
-        # One reauth flow per auth outage (D10-08): re-armed on recovery.
-        self._tibber_reauth_started: bool = False
         # Solar irradiance and the floor return temperature sensor.
         self._solar_radiation: float | None = 0.0
         self._floor_return_temp: float | None = None
-        self._solar_radiation_forecast: list[float] = []
         self._open_meteo: OpenMeteoSolar | None = None
         # Set by ``async_setup_entry`` -- and by nothing else -- just before the
         # first refresh: that refresh runs inside setup, where a full cold
@@ -3039,8 +2763,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._peak_guard = GuardState(lever=has_lever(self._ctx._config))
         self._unsub_peak_guard: Callable[[], None] | None = None
         self._guard_last_fold: datetime | None = None
-        self._outage_recovery_until: datetime | None = None
-        self._outage_dhw_until: datetime | None = None
 
         # --- PV self-consumption (item 9) ----------------------------------
         self._pv_surplus: tuple[datetime | None, np.ndarray] | None = None
@@ -3236,7 +2958,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode, plan=duty_switch.carried(duty_switch.record_for(self), self._optimization_result, dt_util.now(), ctx._config, boost.held_for(self).block_in_force(boost.CHANNEL_DHW, dt_util.now())), plan_stale=self._plan_is_stale(),
             entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
             measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
-            draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
+            draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: self._weather.outdoor_now(dt_util.now()), ctx._config),
             house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None)
 
     def diagnostics_state(self) -> CoordinatorDiagnostics:
@@ -3244,8 +2966,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return CoordinatorDiagnostics.of(self, self.mode)
 
     async def _async_setup_ecl110_state_subscription(self) -> None:
-        """Subscribe to ECL110 MQTT state updates if MQTT integration is available."""
-        if not self._ecl110_state_topic:
+        """Subscribe to the ECL110's MQTT state, asked again every cycle until the broker takes it (D1-s3-78)."""
+        if not self._ecl110_state_topic or self._unsub_ecl110_state is not None:
             return
         try:
             unsub = await mqtt.async_subscribe(
@@ -3256,14 +2978,18 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
             # #236: the entry can go away across the await, and the state
             # topic defaults on -- the leak neither guard being on can avoid.
-            if self._entry_released:
+            # A cycle and the setup task can also ask at once: the first stands.
+            if self._entry_released or self._unsub_ecl110_state is not None:
                 if unsub is not None:
                     unsub()
                 return
             self._unsub_ecl110_state = unsub
+            log_held(self, "ecl110_state_subscription", False)
             _LOGGER.debug("Subscribed to ECL110 state topic: %s", self._ecl110_state_topic)
         except Exception as err:
-            _LOGGER.debug("ECL110 MQTT state subscription not available: %s", err)
+            log_held(self, "ecl110_state_subscription", True,
+                     "Could not subscribe to the ECL110 state topic %s, so what the controller reports is not read; "
+                     "trying again every cycle: %s", self._ecl110_state_topic, err)
 
     @callback
     def _async_handle_ecl110_state_message(self, msg: Any) -> None:
@@ -3336,7 +3062,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
     @property
     def price_rows(self) -> int:
-        return len(self._prices or ())
+        return len(self._price_feed.rows or ())
 
     def _model_corrections(self, now: datetime) -> dict[str, Any]:
         """The learned and measured corrections the model carries (#1736).
@@ -3404,7 +3130,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             params.dhw_elastic_legionella_enabled
             and params.legionella_cycle_active
             and (deadline := self._legionella.deadline()) is not None
-            and self._prices
+            and self._price_feed.rows
         ):
             day_types: list[int] = []
             day = (now + timedelta(days=1)).date()
@@ -3412,7 +3138,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 day_types.append(1 if day.weekday() >= 5 else 0)
                 day = day + timedelta(days=1)
             level = float(
-                np.mean([p.get("total", 0.0) for p in self._prices])
+                np.mean([p.get("total", 0.0) for p in self._price_feed.rows])
             )
             # A near-zero or negative mean (negative spot spells are real
             # in a Nordic spring) makes the scaled ceiling ~0 or negative,
@@ -3454,10 +3180,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         params = ctx._thermal_params
-        if not params.dhw_enabled or params.one_store or not self._prices:
+        if not params.dhw_enabled or params.one_store or not self._price_feed.rows:
             return {}
         return setpoint_sweep(self._thermal_model, params, float(ctx._current_state.outdoor_temperature),
-                              _sweep_price(kwh_price, self._prices), self._dhw_learner.draw_stats.quantile)
+                              _sweep_price(kwh_price, self._price_feed.rows), self._dhw_learner.draw_stats.quantile)
 
     async def _async_drive_pumps(self) -> None:
         """#6: follow the plan with the circulation pumps, transitions only.
@@ -3564,7 +3290,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # compressor draws exactly what the meter says, and skipping it would
         # starve the heat-loss learner of every night for nothing (#1067).
         element = self._pump_signals.electric_heat
-        if self._measured_power is None or (self._immersion_active and not element.resistive_heat):
+        if self._measured_power is None or (self._immersion.active and not element.resistive_heat):
             return None
         if self._pump_signals.mode_observed and not self._pump_signals.space_heat:
             # v5.3.0: a mode heating no rooms sent the reading elsewhere; a
@@ -3761,7 +3487,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _current_weather(self) -> tuple[float, float]:
         """Current wind speed (m/s) and precipitation (mm/h) for simulation."""
         now = dt_util.utcnow()
-        return current_weather(self._weather_forecast, now)
+        return self._weather.wind_and_rain(now)
 
     def _check_pump_mode_expired(self) -> None:
         """Say so when the mode entity has gone quiet long enough to stop acting.
@@ -3924,6 +3650,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Fold any newly complete price day into the learned diurnal shape,
         # which is what fills the horizon past the published data.
         await self._async_learn_price_shape()
+        await self._async_setup_ecl110_state_subscription()
 
     async def _async_first_refresh_light(self) -> Payload:
         """The setup-time refresh: publish something valid without solving.
@@ -3986,7 +3713,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # the fresh-month "no reference yet" free pass is exactly wrong now.
         # Force the peak term active by pricing from zero when the threshold
         # would otherwise be infinite.
-        if self._outage_recovery_active(now) and not np.isfinite(threshold):
+        if self._power_cut.recovering(now) and not np.isfinite(threshold):
             threshold = 0.0
         config_bands: dict[str, float] = {}
         dhw_bands: dict[str, float | None] = {}
@@ -4093,7 +3820,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ), band)
 
     def _forecast_meta(self) -> tuple[float | None, bool, str] | None:
-        return None if issued_forecasts.listener_for(self) is None else (self.weather_stale_hours(), not bool(self._weather_forecast), PRICE_SOURCE_ENTITY if entity_priced(getattr(self, "_ctx", self)._config) else PRICE_SOURCE_TIBBER)
+        return None if issued_forecasts.listener_for(self) is None else (self.weather_stale_hours(), self._weather.fabricated or not self._weather.rows, PRICE_SOURCE_ENTITY if entity_priced(getattr(self, "_ctx", self)._config) else PRICE_SOURCE_TIBBER)
 
     def _record_issued_forecast(self, solve_now: datetime, horizon: ForecastArrays, meta: tuple[float | None, bool, str] | None) -> None:
         if meta is not None and (listener := issued_forecasts.listener_for(self)) is not None:
@@ -4160,7 +3887,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         _schedule_next_cycle(self)
         self._adopt_system_identification()
         # Run once the plan is out: the weekly fuse advisor (#3), else one price tile (T6 #39).
-        solve_gate.gate_for(self).asked = price_tiles.asked_under(self._mode, self._prices, record.config)
+        solve_gate.gate_for(self).asked = price_tiles.asked_under(self._mode, self._price_feed.rows, record.config)
         solve_gate.gate_for(self).extras = ((functools.partial(self._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s"),
                                             (functools.partial(self._maybe_refresh_price_tile, record), "Price tile skipped: %s"))
         await _best_effort_cycle_step(
@@ -4259,16 +3986,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._learned.observe_groups(state, read_groups(
             reader, ctx._thermal_params.zone_groups, indoor.value if indoor.ok else None), rooms.readings_of(self))
 
-        outdoor = reader.read(CONF_OUTDOOR_TEMP_ENTITY)
-        if outdoor.ok:
-            state.outdoor_temperature = outdoor.value
-        elif (forecast_outdoor := forecast_outdoor_now(
-                self._weather_forecast, dt_util.now())) is not None:
-            # D2-s1-51: this write feeds every reader of the outdoor
-            # state; firing only under ``if outdoor.ok`` left them all on
-            # the 5.0 default beside a plan solved on the forecast (#282).
-            # None (no forecast) keeps the default: the honest horizon.
-            state.outdoor_temperature = forecast_outdoor
+        state.outdoor_temperature = await _outdoor_level(self, reader.read(CONF_OUTDOOR_TEMP_ENTITY), state.outdoor_temperature)
 
         floor_return = reader.read(CONF_FLOOR_RETURN_TEMP_ENTITY)
         loop = slab_seed.loop_of(reader, ctx._config, ctx._thermal_params)
@@ -4393,12 +4111,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._defrost_window.observe(dt_util.now(), self._pump_signals.defrosting)
 
         record_secondary(reader, ctx._config, hybrid=hybrid_source.configured(ctx._config),
-                         live_fee=GridFeeSchedule.from_config(ctx._config).mode == MODE_ENTITY)
+                         live_fee=self._grid_fee_schedule().mode == MODE_ENTITY)
 
         # The defrost derate's humidity bucket is resolved from this, so it has
         # to be current before anything calls compute_cop.
         circulation.observe_flow(self, self.hass, ctx._config, _ctx_of(self)._thermal_params)
-        _publish_params(self, ambient_humidity=self._current_humidity(), still_fans=emitters.still_fans(reader, _ctx_of(self)._thermal_params),
+        _publish_params(self, ambient_humidity=self._weather.humidity(dt_util.now()), still_fans=emitters.still_fans(reader, _ctx_of(self)._thermal_params),
                         valve_curve_shift_k=self._learned.observe_valve_shift(reader, self._thermal_model, _ctx_of(self)._current_state, dt_util.now().timestamp() / 3600.0, loop_still=circulation.flow_of(self) is not None))
 
         # External heat runs before health/arm so its slots join both (#4494).
@@ -4481,14 +4199,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 else async_get_clientsession(hass)
             )
             verdict, payload = await pull_prices(
-                session, cfg, _price_entity_state(hass, cfg), figure_currency(hass, price_feed(cfg), adopted_currency(self.entry)), owner=self.entry
+                session, cfg, _price_entity_state(hass, cfg), figure_currency(hass, price_feed(cfg), adopted_currency(self.entry)), owner=self.entry,
+                note_account=self._price_feed.note_account,
             )
             if verdict != "ok":
                 self._tibber_fetch_failed(payload, auth=verdict == "reauth")
-            elif not covers_now(payload, dt_util.now(), dt_util.as_local):
+            elif not self._price_feed.take(payload, dt_util.now()):
                 self._tibber_fetch_failed(PriceFailure("Price feed covers no step at now"))
             else:
-                self._prices = payload
+                _note_tibber_account(self)
                 _LOGGER.debug("Fetched %d price entries", len(payload))
                 return self._tibber_fetch_recovered()
         except (UpdateFailed, ConfigEntryAuthFailed):
@@ -4503,9 +4222,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     def _tibber_fetch_failed(self, reason: PriceFailure, *, exc_info: bool = False, auth: bool = False) -> None:
         """Record a failed price fetch: ``issues.note_price_outage`` logs and bridges it, else its error is raised."""
-        self._tibber_outage_cycles += 1
-        if not issues.note_price_outage(self.hass, reason, self._tibber_outage_cycles, exc_info,
-                                        not auth and self._known_prices_for([plan_step_start(dt_util.now())]),
+        if not issues.note_price_outage(self.hass, reason, self._price_feed.outage.failed(dt_util.now()), exc_info,
+                                        not auth and self._price_feed.known_for([plan_step_start(dt_util.now())]),
                                         (f"price_feed_stale{reason.price_suffix}", reason.price_placeholders()),
                                         self.entry.entry_id):
             if auth:  # D10-s1-03: Home Assistant stops retrying and asks for a token
@@ -4515,11 +4233,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     def _tibber_fetch_recovered(self) -> int:
         """Clear the outage latch after a successful fetch; return the failed cycle count."""
-        cycles = self._tibber_outage_cycles
+        cycles = self._price_feed.outage.recovered()
         if cycles:
             issues.clear_issue(self.hass, "price_feed_stale", self.entry.entry_id)
-        self._tibber_outage_cycles = 0
-        self._tibber_reauth_started = False
         return cycles
 
     def _tibber_start_reauth(self) -> None:
@@ -4531,12 +4247,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         because a refused token fails every cycle until fixed: the flow
         is only started once per auth outage.
         """
-        if self._tibber_reauth_started:
-            return
         entry = getattr(self, "config_entry", None)
-        if entry is None or not hasattr(entry, "async_start_reauth"):
+        if entry is None or not hasattr(entry, "async_start_reauth") or not self._price_feed.outage.ask_reauth():
             return
-        self._tibber_reauth_started = True
         entry.async_start_reauth(self.hass)
         _LOGGER.debug(
             "Tibber refused the configured token; reauthentication is "
@@ -4544,117 +4257,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
 
     async def _fetch_weather_forecast(self) -> None:
-        """Fetch full 24-hour weather forecast from Home Assistant weather entity.
-
-        Extracts per-hour forecasts for:
-        - Temperature (°C)
-        - Wind speed (m/s)
-        - Precipitation (mm/h)
-        - Solar radiation / irradiance (W/m²)
-
-        These FORECAST values (not current conditions) are what enable
-        true predictive/anticipative control in the MPC optimizer.
-
-        A failed or empty fetch is never silently papered over (M2): a
-        48 h flat forecast fabricated from the current temperature read
-        as real data and cost +41.9 % realized on the verification
-        panel's cold-front scenario, and an empty result used to keep a
-        stale forecast forever with no signal at all. Failures now mark
-        the forecast stale (``_weather_stale_since``, published as
-        ``weather_forecast_stale_hours``) and the outage logs once, not
-        per cycle. The fabricated constant trajectory, stale from birth, is
-        built only from an entity temperature on a first failure (#4492).
-        """
-        weather_entity = getattr(self, "_ctx", self)._config.weather_entity
-        if not weather_entity:
-            self._weather_fetch_failed("No weather entity configured")
-            return
-
-        try:
-            result = await self.hass.services.async_call(
-                "weather",
-                "get_forecasts",
-                {"entity_id": weather_entity, "type": "hourly"},
-                blocking=True,
-                return_response=True,
-            )
-
-            if result and weather_entity in result:
-                # #2233: rows that all fail plausibility are an empty result,
-                # never a successful fetch replacing the held forecast.
-                forecast_data = _plausible_forecast_rows(_forecast_in_model_units(  # HA: {entity_id: {"forecast": [row]}}
-                    self.hass.states.get(weather_entity),
-                    cast("Mapping[str, list[dict[str, Any]]]", result[weather_entity]).get("forecast", [])))
-                now = dt_util.utcnow()
-                problem = forecast_reply_problem(forecast_data, now, weather_entity)
-                if problem:
-                    self._weather_fetch_failed(problem)
-                else:
-                    self._weather_forecast = forecast_data
-
-                    # The solar forecast, if present; a non-numeric irradiance is
-                    # refused by finite_float, not thrown (R5-D1-07).
-                    self._solar_radiation_forecast = [finite_float(
-                        fc.get("solar_irradiance") or fc.get("native_solar_irradiance", 0.0), 0.0
-                    ) for fc in self._weather_forecast]
-
-                    self._weather_fetch_recovered()
-                    _LOGGER.debug(
-                        "Fetched %d weather forecast entries (full 24h+ "
-                        "trajectory: temp, wind, rain, solar)",
-                        len(forecast_data),
-                    )
-            else:
-                self._weather_fetch_failed(
-                    f"No forecast data returned for {weather_entity}"
-                )
-
-        except Exception as err:
-            self._weather_fetch_failed(f"Error fetching weather forecast: {err}")
-            state = self.hass.states.get(weather_entity)
-            if state and not self._weather_forecast:
-                # Nothing better exists: fabricate the constant trajectory,
-                # already marked stale by the failure above -- a plan built
-                # on it discloses what it is standing on.
-                try:
-                    self._weather_forecast = _fabricated_forecast(state)
-                    self._solar_radiation_forecast = [0.0] * len(self._weather_forecast)
-                except (ValueError, TypeError):
-                    pass
-
-    def _weather_fetch_failed(self, reason: str) -> None:
-        """Latch one failed weather fetch: log once, mark the data stale."""
-        if not self._weather_outage_cycles:
-            _LOGGER.warning(
-                "%s. Plans continue on the last forecast, marked stale.", reason
-            )
-        else:
-            _LOGGER.debug("Weather forecast still failing (%s)", reason)
-        self._weather_outage_cycles += 1
-        if self._weather_stale_since is None:
-            self._weather_stale_since = dt_util.now()
-
-    def _weather_fetch_recovered(self) -> None:
-        """Clear the outage and the staleness after a successful fetch."""
-        if self._weather_outage_cycles:
-            _LOGGER.info(
-                "Weather forecast recovered after %d failed cycle(s)",
-                self._weather_outage_cycles,
-            )
-        self._weather_outage_cycles = 0
-        self._weather_stale_since = None
+        """Ask the weather entity for the trajectories the plan looks ahead on (``weather_feed.WeatherFeed``)."""
+        await self._weather.async_refresh(self.hass, getattr(self, "_ctx", self)._config.weather_entity, self.entry.entry_id)
 
     def weather_stale_hours(self) -> float | None:
-        """How long the forecast has been stale, in hours; None when fresh.
-
-        Published in the data dict so the card, sensors and diagnostics
-        can disclose it -- the whole point of M2 is that a plan built on
-        stale weather must be able to say so.
-        """
-        if self._weather_stale_since is None:
-            return None
-        stale_s = _utc_age_seconds(dt_util.now(), self._weather_stale_since)
-        return max(0.0, round(stale_s / 3600.0, 1))
+        """How long the forecast has been stale, in hours; None while it is fresh (``WeatherFeed.stale_hours``)."""
+        return self._weather.stale_hours()
 
     def _solar_forecast_source(self) -> str:
         """Configured irradiance source."""
@@ -4740,7 +4348,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         curve there used to let the optimizer run and report a savings figure
         that no price data supported, so the caller skips the run instead.
         """
-        if log_held(self, "no_prices", not self._prices,
+        if log_held(self, "no_prices", not self._price_feed.rows,
                      "No electricity price data available; skipping optimization "
                      "until prices can be fetched"):
             return None
@@ -4755,7 +4363,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # start to the next entry's start; the last covers its predecessor's
         # span. The known series stops at the first step no entry covers, and
         # the learned prior fills the rest below.
-        known = self._known_prices_for(step_starts)
+        known = self._price_feed.known_for(step_starts)
         if log_held(self, "prices_uncovered", not known,  # #239
                      "No published prices cover the planning horizon; skipping"):
             return None
@@ -4779,95 +4387,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         grid_fee = self._fee_series(step_starts)  # empty with no active layer
         return (prices + grid_fee if grid_fee.size else prices), price_known, price_sigma, grid_fee
 
-    def _known_prices_for(self, step_starts: list[datetime]) -> list[float]:
-        """Published prices covering a leading run of ``step_starts`` (``price_model.known_prices_for``)."""
-        return known_prices_for(self._prices, step_starts, dt_util.as_local)
-
     def _weather_series(
         self, n_steps: int, midnight: datetime, step_offset: int
-    ) -> tuple[
-        list[float], list[float], list[float], list[float], list[float]
-    ]:
-        """Per-step outdoor temperature, wind, precipitation, irradiance
-        and relative humidity (NaN where the entry offers none, #21).
-
-        These are *forecast trajectories*, not current conditions: using the
-        whole horizon is what makes the control anticipatory rather than
-        reactive. Entries are matched to steps by their own timestamps where
-        they carry one — assuming the first entry is the current hour breaks
-        as soon as the forecast is stale or starts at the *next* hour, and
-        the whole horizon then reads a few hours out of phase.
-        """
-        if log_held(self, "no_weather_forecast", not self._weather_forecast,
-                     "No weather forecast available — using current conditions. "
-                     "Predictive optimization will be limited."):
-            solar_steps = ([getattr(self, "_ctx", self)._current_state.solar_radiation] + [0.0] * (n_steps - 1))[:n_steps]
-            return (
-                [getattr(self, "_ctx", self)._current_state.outdoor_temperature] * n_steps,
-                [0.0] * n_steps,
-                [0.0] * n_steps,
-                solar_steps,
-                [float("nan")] * n_steps,
-            )
-
-        # The rows are already in m/s (`_forecast_in_model_units`, #1513):
-        # guessing from the magnitude misreads a moderate 20 km/h breeze as
-        # a 20 m/s storm and doubles the predicted heat loss.
-        step_starts = utc_step_starts(midnight, n_steps, FORECAST_STEP, step_offset)
-        ended = covering_forecast_row(self._weather_forecast, next(iter(step_starts), midnight)) is None
-
-        parsed: list[
-            tuple[datetime | None, tuple[float, float, float, float, float]]
-        ] = []
-        for idx, entry in enumerate(self._weather_forecast):
-            temp = finite_float(entry.get("temperature"), 5.0)
-            gust = max(0.0, finite_float(entry.get("wind_speed"), 0.0))
-            rain = max(0.0, finite_float(entry.get("precipitation"), 0.0))
-            # NaN, not a guess: the model reads NaN as "use the ambient
-            # value", while any invented number would select a real
-            # defrost bucket (#21).
-            rh = finite_float(entry.get("humidity"), float("nan"))
-
-            irradiance = 0.0
-            if idx < len(self._solar_radiation_forecast):
-                irradiance = finite_float(self._solar_radiation_forecast[idx], 0.0)
-            if irradiance == 0.0:
-                irradiance = finite_float(
-                    entry.get("solar_irradiance")
-                    or entry.get("native_solar_irradiance"),
-                    0.0,
-                )
-            irradiance = max(0.0, irradiance)
-
-            ts = (
-                _comparable_ts(entry.get("datetime"), step_starts[0])
-                if step_starts
-                else None
-            )
-            parsed.append((ts, (temp, gust, rain, irradiance, rh)))
-
-        datable = [(ts, values) for ts, values in parsed if ts is not None]
-        timed = sorted(datable, key=lambda item: item[0])
-        rows: list[tuple[float, float, float, float, float]] = []
-        if timed:
-            starts = [ts for ts, _ in timed]
-            for step_start in read_instants(starts, step_starts, ended):
-                # Each entry holds until the next one begins; before the first
-                # entry the first is the best information there is, and past
-                # the last the last holds (`read_instants` says when not).
-                idx = max(0, bisect_right(starts, step_start) - 1)
-                rows.append(timed[idx][1])
-        else:
-            # No timestamps at all: the old positional assumption, hourly
-            # entries starting now.
-            for _, row in parsed:
-                rows.extend((row,) * 4)
-        outdoor, wind, precipitation, solar, humidity = np.reshape(rows, (-1, 5)).T.tolist()
-
+    ) -> tuple[list[float], list[float], list[float], list[float], list[float]]:
+        """Per-step outdoor temperature, wind, rain, sun and humidity (``WeatherFeed.trajectories``)."""
         health = getattr(self, "_input_health", None)
-        # An ended forecast says nothing of today's level for the thermometer to fade into (#4742).
-        outdoor = hold_current_hour(outdoor, step_starts, health.live(CONF_OUTDOOR_TEMP_ENTITY) if health else None, decay_hours=math.inf if ended else OUTDOOR_ANCHOR_TAU_HOURS)
-        return outdoor, wind, precipitation, solar, humidity
+        return self._weather.trajectories(
+            utc_step_starts(midnight, n_steps, FORECAST_STEP, step_offset), midnight, n_steps,
+            getattr(self, "_ctx", self)._current_state, health.live(CONF_OUTDOOR_TEMP_ENTITY) if health else None)
 
     def _apply_open_meteo(
         self,
@@ -4997,33 +4524,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
 
     def _update_snow_memory(self, now: datetime, snow_array: np.ndarray) -> bool:
-        """#30's roof-snow bookkeeping; True while solar should be damped.
-
-        A 24-hour decaying accumulator of the current snowfall rate trips
-        the "roof snowed over" assumption at SNOW_HEAVY_CM, which then
-        holds for SNOW_ROOF_DAYS. Entirely inert — no state is touched —
-        while the flag is off.
-        """
+        """#30's roof-snow bookkeeping; True while solar should be damped. No state is touched while the flag is off."""
         if not getattr(self, "_ctx", self)._config.snow_roof_factor_enabled:
             return False
-        rate_now = float(snow_array[0]) if snow_array.size else 0.0
-        last = self._snow_accum_last
-        if last is not None:
-            dt_true = max(0.0, utc_elapsed_seconds(now, last) / 3600.0)
-            # Decay over the FULL gap — clamping it would keep two-day-old
-            # snow "fresh" forever — but credit new fall only for a bounded
-            # window, so a long outage cannot book a blizzard from one rate
-            # sample.
-            self._snow_accum_cm *= math.exp(-dt_true / 24.0)
-            self._snow_accum_cm += rate_now * min(dt_true, 6.0)
-        self._snow_accum_last = now
-        if self._snow_accum_cm >= SNOW_HEAVY_CM:
-            self._last_heavy_snow = now
-        if self._last_heavy_snow is None:
-            return False
-        return utc_elapsed_seconds(now, self._last_heavy_snow) < (
-            SNOW_ROOF_DAYS * 86400.0
-        )
+        return self._roof_snow.observe(now, float(snow_array[0]) if snow_array.size else 0.0)
 
     def _get_current_price(self) -> float | None:
         """The current price of a consumed kWh: spot plus the DSO fee.
@@ -5039,12 +4543,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _current_spot_price(self) -> float | None:
         """The current spot price alone, or None when no entry covers now.
 
-        The coverage ``_known_prices_for`` reads (#1644, D2-s3-01): a list
-        that stopped updating is not a price two days on (#2229), and no
-        list is no price, never 0.0 -- the cheapest price there is.
+        A list that stopped updating is not a price two days on (``PriceFeed.spot_at``).
         """
-        known = self._known_prices_for([dt_util.now()])
-        return known[0] if known else None
+        return self._price_feed.spot_at(dt_util.now())
 
     # ------------------------------------------------------------------
     # The grid-fee layer (v4.0.0 T1, #1)
@@ -5442,7 +4943,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 electric=install.cop_electric(), measured_heat=install.measured_heat,
                 estimated=install.cop_estimated, sensor=install.cop_sensor,
             ),
-            "defrost_derate": self._defrost.factor(ctx._current_state.outdoor_temperature, self._current_humidity()),
+            "defrost_derate": self._defrost.factor(ctx._current_state.outdoor_temperature, self._weather.humidity(dt_util.now())),
             "defrost_samples": self._defrost.total_samples,
             # v5.3.0: how much of the derate rests on counted defrost time
             # rather than on the power-ratio inference, and — because a duty
@@ -5465,8 +4966,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # T4a: the detectors and the insurance, all additive.
             "ventilation_active": self._learned.vent_cusum.tripped,
             "ventilation_evidence": list(self._learned.vent_cusum.evidence),
-            "immersion_active": self._immersion_active,
-            "immersion_evidence": list(self._immersion_log.evidence),
+            "immersion_active": self._immersion.active,
+            "immersion_evidence": list(self._immersion.log.evidence),
             "cop_health": {
                 "watched_buckets": _watched_cop_buckets(self._learned.cop_baseline),
                 "alarm": self._learned.cop_health_cusum.tripped,
@@ -5510,18 +5011,18 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _grid_view(self) -> GridView:
         """Prices, the capacity tariff and PV, i.e. what a kWh actually costs."""
         tariff = self._capacity_tariff()
-        forecast, spot = self._weather_forecast, self._current_spot_price()
+        spot = self._current_spot_price()
         return {
             "current_price": _with_current_fee(self, spot),
             # The level the advisors' monthly figures are priced at (#2257).
             "recent_kwh_price": self._ledger.recent_kwh_price(dt_util.now()),
-            "prices_available": len(self._prices),
-            "weather_forecast_available": len(forecast),
+            "prices_available": len(self._price_feed.rows),
+            "weather_forecast_available": len(self._weather.rows),
             # The outdoor temperature the horizon starts on, beside the
             # count of the forecast it comes from: what the plan is priced
             # against, where `outdoor_temperature` without a thermometer is
             # the constructor default (#282).
-            "outdoor_forecast_temperature": forecast_outdoor_now(forecast, dt_util.now()),
+            "outdoor_forecast_temperature": self._weather.outdoor_now(dt_util.now()),
             "price_known_steps": self._price_known_steps,
             "price_prior": self._price_model.summary(),
             # T1: what the same metered month would have cost under each
@@ -5535,7 +5036,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "fuse_advisor": self._fuse_advisor.copy(),
             "peak_guard_suppressing": self._peak_guard.suppressing,
             "peak_guard_evidence": list(self._peak_guard.evidence),
-            "outage_recovery_active": self._outage_recovery_active(dt_util.now()),
+            "outage_recovery_active": self._power_cut.recovering(dt_util.now()),
             "peak_tariff_enabled": tariff.enabled,
             "peak_tariff": tariff.billing_summary() if tariff.enabled else {},
             "billed_peak_kw": round(self._peak_tracker.billed_peak_kw(tariff), 2),
@@ -5613,7 +5114,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # coordinator's data stays byte-for-byte identical.
             return {}
         totals = [
-            finite_float(entry.get("total"), 0.0) for entry in self._prices
+            finite_float(entry.get("total"), 0.0) for entry in self._price_feed.rows
         ]
         positives = [t for t in totals if t > 0.0]
         ratio = (
@@ -5973,7 +5474,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._manual_override = override
         await self._async_save_manual_plan()
         await self.async_request_refresh()
-        # The solver's own horizon length. `len(self._prices)` counts *hourly*
+        # The solver's own horizon length. `len(self._price_feed.rows)` counts *hourly*
         # price entries, so using it would measure a 15-minute-step horizon in
         # hours and under-report the pins -- reporting zero for an evening plan
         # that had in fact applied perfectly well. Counted on the snapped
@@ -6011,7 +5512,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # #2674: the setup refresh folds before the startup read may have
         # landed, and the read would replace the folded day.
         await self._price_model_store.async_wait_for_read()
-        if self._price_learner.fold(self._prices):
+        if self._price_learner.fold(self._price_feed.rows):
             await self._async_save_price_model()
 
     @property
@@ -6340,12 +5841,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 {"power_cap_kw": cap}, limited=False, base=turn.pin("base", lambda: record), steady=True),
             steady_key=whatif.STEADY_KEY,
         ), blocked=signals.mode.label if signals.space_blocked or signals.dhw_blocked else None)
-    def _outage_recovery_active(self, now: datetime) -> bool:
-        return (
-            self._outage_recovery_until is not None
-            and utc_elapsed_seconds(self._outage_recovery_until, now) > 0
-        )
-
     def _outage_dhw_hold(self, now: datetime, floor: float | None = None) -> bool:
         """Whether recovery is still queueing hot water behind space (#22).
 
@@ -6356,7 +5851,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         when omitted.
         """
         ctx = getattr(self, "_ctx", self)
-        if self._outage_dhw_until is None or utc_elapsed_seconds(self._outage_dhw_until, now) <= 0:
+        if not self._power_cut.queues_dhw(now):
             return False
         return not store_short_of_tap(ctx._thermal_params, ctx._current_state.dhw_temperature, floor)
 
@@ -6365,14 +5860,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if not getattr(self, "_ctx", self)._config.outage_recovery_enabled:
             return
         now = dt_util.now()
-        if (reading := _outage_reading(last_tick_iso, now, ahead, 60.0 * _longest_h(self, OUTAGE_GAP_MINUTES / 60.0))) is None:
+        if (reading := outage_reading(last_tick_iso, now, ahead, 60.0 * _longest_h(self, OUTAGE_GAP_MINUTES / 60.0))) is None:
             return
-        self._outage_recovery_until = utc_shift(now, timedelta(
-            hours=OUTAGE_RECOVERY_HOURS
-        ))
-        self._outage_dhw_until = utc_shift(now, timedelta(
-            minutes=OUTAGE_DHW_DELAY_MINUTES
-        ))
+        self._power_cut.begin(now)
         _LOGGER.warning(
             "%s reads as an outage; staggered recovery active for %.1f h "
             "(hot water queued %.0f min behind space heating)",
@@ -6396,40 +5886,18 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         excess as its own ledger line.
 
         #1067: a configured DHW booster books an event too, on its RISING
-        EDGE only — one per run, matching what the latch above books per
-        latch, so ``_immersion_dhw_margin`` can add the two. It never
-        touches ``_immersion_active``: that latch is the meter's, and a flag
-        cannot release it. Events are read only behind
+        EDGE only -- one per run, matching what the latch books per latch, so
+        ``_immersion_dhw_margin`` can add the two. Events are read only behind
         ``CONF_IMMERSION_FEEDBACK_ENABLED``, off by default.
         """
         measured = self._measured_power
         params = getattr(self, "_ctx", self)._thermal_params
         now = dt_util.now()
-        if immersion_over(measured, params, self._commanded_power()):
-            self._immersion_over_count += 1
-            self._immersion_clear_count = 0
-            if not self._immersion_active and self._immersion_over_count >= 2:
-                self._immersion_active = True
-                self._immersion_log.note(
-                    now,
-                    f"measured {measured:.1f} kW over {params.max_electrical_power:.1f} kW "
-                    "nameplate; immersion element running",
-                )
-                pump_signals.record_immersion(self._immersion_events, now)
-                _LOGGER.info(
-                    "Immersion element detected (%.1f kW measured, %.1f kW "
-                    "nameplate)",
-                    measured,
-                    params.max_electrical_power,
-                )
-        else:
-            self._immersion_clear_count += 1
-            self._immersion_over_count = 0
-            if self._immersion_active and self._immersion_clear_count >= 2:
-                self._immersion_active = False
-                self._immersion_log.note(now, "draw back under nameplate; released")
+        if self._immersion.observe(now, immersion_over(measured, params, self._commanded_power()), measured, params.max_electrical_power):
+            _LOGGER.info(
+                "Immersion element detected (%.1f kW measured, %.1f kW nameplate)", measured, params.max_electrical_power)
         if pump_signals.claim_cycle_booster_edge(self.entry, self._pump_signals.electric_heat.dhw_booster, self._pump_signals.electric_heat.dhw_booster_started):
-            pump_signals.record_immersion(self._immersion_events, now)
+            self._immersion.record(now)
 
     # -- T5 comfort floors (#16 #54), both gated ---------------------------
 
@@ -6510,15 +5978,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         if not getattr(self, "_ctx", self)._config.immersion_feedback_enabled:
             return 0.0
-        cutoff = utc_shift(now, -timedelta(days=14))
-        recent = 0
-        for raw in self._immersion_events:
-            when = stored_instant(raw, now.tzinfo)
-            if when is None:
-                continue
-            if utc_elapsed_seconds(when, cutoff) >= 0.0:
-                recent += 1
-        return 2.0 if recent >= 3 else 0.0
+        return 2.0 if self._immersion.since(utc_shift(now, -timedelta(days=14))) >= 3 else 0.0
 
     # -- T4b learners (#17 #36 #53), each fully behind its flag ------------
 
@@ -6563,8 +6023,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         booked_kwh = self._ledger.line(month_key(now), "spot")["kwh"]
         factor = coverage_factor(month.get("meta") or {}, now) if booked_kwh > 0.0 else None
         mean_price = (
-            float(np.mean([p.get("total", 0.0) for p in self._prices]))
-            if self._prices
+            float(np.mean([p.get("total", 0.0) for p in self._price_feed.rows]))
+            if self._price_feed.rows
             else 1.0
         )
         current = self._learned.measured_cop.cop or baseline
@@ -6930,35 +6390,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                       refresh=self.async_request_refresh if refresh else None)
 
     # Closed-loop accuracy and the defrost derate (items 11, 14)
-    def _current_humidity(self) -> float | None:
-        """Outdoor relative humidity, from the forecast entry covering now.
-
-        Entry 0 used to be read positionally — the last of the positional
-        reads the v3.8.0 audit aligned, deferred then because the defrost
-        bucket tolerates a stale-by-hours humidity. It reuses the same
-        timestamp comparison as the horizon alignment: the entry nearest the
-        current time wins, and a forecast with no timestamps at all falls
-        back to the old first-entry behaviour rather than reading nothing.
-        """
-        if not self._weather_forecast:
-            return None
-        now = dt_util.now()
-        best: tuple[float, Any] | None = None
-        for entry in self._weather_forecast:
-            raw = entry.get("humidity")
-            if raw is None:
-                continue
-            ts = _comparable_ts(entry.get("datetime"), now)
-            distance = (
-                abs(utc_elapsed_seconds(ts, now))
-                if ts is not None
-                else float("inf")
-            )
-            if best is None or distance < best[0]:
-                best = (distance, raw)
-        value = finite_float(best[1]) if best is not None else None
-        return value if value is not None and 0.0 <= value <= 100.0 else None
-
     def _settle_defrost(self, sample: AccuracySample, window: Any, unplanned: bool = False) -> None:
         """Teach the derate from the interval that has just been settled.
 
@@ -7121,8 +6552,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # #1935: the interval this prediction governs runs under a boost
             # overlay — either surface — so the sample it becomes is tagged.
             "boost_space": boost.space_boost_active(self),
-            "outdoor": ctx._current_state.outdoor_temperature,
-            "humidity": self._current_humidity(),
+            "outdoor": self._weather.if_known(ctx._current_state.outdoor_temperature),
+            "humidity": self._weather.humidity(dt_util.now()),
             "solar": ctx._current_state.solar_radiation,  # #2223, the sample's
             # T6 #52: the assumptions this interval starts under, for the
             # diagnosis re-run when it settles.
@@ -7281,7 +6712,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # T4a #11: resistive kWh are CARVED OUT of the spot line, not
             # booked on top of it: the lines must sum to the metered energy.
             metered = Metered(energy, dhw_energy, dhw_share, resistive_carve_out(
-                self._pump_signals.electric_heat, latched=self._immersion_active, immersion_element=ctx._config.immersion_feedback_enabled,
+                self._pump_signals.electric_heat, latched=self._immersion.active, immersion_element=ctx._config.immersion_feedback_enabled,
                 actual_kw=sample.actual_power_kw, threshold_kw=immersion_level_kw(ctx._thermal_params), hours=elapsed_hours,
             ) or ("", 0.0), actual)
 
@@ -7568,7 +6999,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "wind_speed": planned_wind,
                 "solar_radiation": ctx._current_state.solar_radiation,
                 "external_heat_kw": 0.0,
-                "humidity": self._current_humidity(),
+                "humidity": self._weather.humidity(dt_util.now()),
                 "hour_of_day": now.hour + now.minute / 60.0,
             },
         }
@@ -7827,7 +7258,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return
         self._comfort_learner.record_override(OverrideEvent.from_setpoint(
             requested, planned_setpoint=float(self._current_action.get("setpoint", requested)),
-            prices=self._prices, spot=self._current_spot_price(),
+            prices=self._price_feed.rows, spot=self._current_spot_price(),
             indoor_temp=ctx._current_state.room_temperature, when=dt_util.now()))
         self._apply_comfort_weight()
     def _record_quiet_comfort_period(self) -> None:
@@ -8178,6 +7609,13 @@ def _fail_update_held(err: Exception) -> NoReturn:
     """
     _LOGGER.debug("Error updating Heat Pump Optimizer: %s", err, exc_info=err)
     _raise_update_failed("update_failed", f"Error updating data; technical detail: {err}", err, error=str(err))
+
+
+def _note_tibber_account(coord: Any) -> None:
+    """Keep beside the token whose prices it reads, once known: reauthentication holds a new token to it (D10-s1-74)."""
+    account = coord._price_feed.account
+    if account is not None and coord.entry.data.get(CONF_TIBBER_ACCOUNT) != account:
+        coord.hass.config_entries.async_update_entry(coord.entry, data={**coord.entry.data, CONF_TIBBER_ACCOUNT: account})
 
 
 def _raise_price_failed(failure: PriceFailure, auth: bool) -> NoReturn:
