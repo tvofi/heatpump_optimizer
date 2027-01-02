@@ -8,7 +8,7 @@ async def run(unread):
     storage._reset_store_disk(); REG.issues.clear(); dt_util.freeze(T0); hass=new_hass(); hass.bus.async_fire=lambda *a,**k: None
     hass.states.set("number.hz",FakeState("40",attributes={"unit_of_measurement":"Hz","min":20,"max":90,"step":1}))
     e=FakeEntry(data=house(compressor_freq_entity="number.hz",freq_control_mode="control"),entry_id="01H"); hass.config_entries.entries+=[e]
-    nid="freq_watchdog_01H" if HEAD and hasattr(issues,"adopt") else "freq_watchdog"
+    nid="freq_watchdog_01H" if hasattr(issues,"adopt") else "freq_watchdog"
     c=await setup(hass,e); await whole_cycle(c); c._freq_fallback=True; await c._learned.async_save()
     issues.set_issue(hass,"freq_watchdog",True,persistent=True,placeholders={"entity":"number.hz"},entry_id="01H")
     REG.restart(); log=[("trip",c._freq_fallback,nid in REG.shown())]

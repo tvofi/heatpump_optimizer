@@ -16,8 +16,8 @@ async def run(back, ignored):
     for m in range(30,330,30):
         dt_util.freeze(T0+timedelta(minutes=m)-timedelta(hours=back if m>=90 else 0)); calls.clear()
         await whole_cycle(c); await hass.settle()
-        if ignored and m==30: REG.ignore(DOMAIN,"pump_fault_hold_01H")
-        rows.append((m,len(calls),any("fault_hold" in i for i in REG.issues),any("fault_hold" in i for i in REG.shown())))
+        if ignored and m==30: REG.ignore(DOMAIN,next(i for _d,i in REG.issues if "fault_hold" in i))
+        rows.append((m,len(calls),any("fault_hold" in i for _d,i in REG.issues),any("fault_hold" in i for i in REG.shown())))
     print(f"set back {back} h, ignored {ignored}: (minute, writes to the pump, notice there, notice shown)",rows)
 async def main():
     for b,i in ((0,False),(3,False),(0,True),(3,True)): await run(b,i)
