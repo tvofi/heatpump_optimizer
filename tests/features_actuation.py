@@ -12513,4 +12513,180 @@ R.check("the ledger's rules one at a time: what is held, what is sent back, what
         _hl_u == _HL_U, f"{ {k: (v, _HL_U.get(k)) for k, v in _hl_u.items() if v != _HL_U.get(k, ...)} }")
 
 
+# R13-SEAM-STEP-PASS (ADR-R13-002). One pass in the cycle's own order, on one record of what the house can do. The plant is
+# the round-11 arbiter's on the real coordinator; the device takes what it is sent, and every answer is read from it.
+R.section("R13-SEAM-STEP-PASS: the rows on what the house can do")
+_SP_SINGLE = ["Heating", "DHW (Hot Water)"]
+_SP_TANK, _SP_MODE, _SP_ROOM = "number.dhw_set", "select.pump_mode", "number.water_set"
+_SP_BOTH = {"tuya": "Heating + DHW", "modbus": "Heat + DHW"}
+_SP_SELECTS = {"tuya": _R11AR_TUYA, "modbus": _AS_MODBUS, "single": _SP_SINGLE}
+
+
+class _Sp:
+    """One house: the select reads ``select``, the plan is ``duties`` for two hours, the switch has been on three minutes."""
+
+    def __init__(self, select="Heating", options=_R11AR_TUYA, duties="s" * 8, tank=47.0, hysteresis=5.0, room="21", out="-5", dis="off",
+                 entry_id=None, hass=None, **config):
+        self.hass = _r11ar_hass() if hass is None else hass
+        for ent, st in ({} if hass is not None else {
+                _SP_MODE: FakeState(select, attributes={"options": list(options)}),
+                _SP_TANK: FakeState("47", attributes={"min": 10, "max": 63, "step": 1}),
+                _SP_ROOM: FakeState("20", attributes={"min": 5, "max": 63, "step": 1}),
+                "switch.hp": FakeState("on", last_updated=_R11AR_T0 - timedelta(minutes=3)),
+                "sensor.indoor": FakeState(room, unit="°C"), "sensor.outdoor": FakeState(out, unit="°C"),
+                "switch.dis": FakeState(dis)}).items():
+            self.hass.states.set(ent, st)
+        self.entry = FakeEntry(data={**_r11ar_config(), **config}, entry_id=entry_id or f"sp_{next(_R11AR_IDS)}")
+        self.c, self.sent = _r11ar_coord(self.hass, self.entry), []
+        self.c._mode, self.c._optimization_result = _PA_AUTO, _r11ar_plan(duties)
+        self.c._legionella.disinfect.memo = dis == "on"
+        now = self.c._current_state
+        now.dhw_temperature, now.dhw_start_hysteresis_k, now.outdoor_temperature = tank, hysteresis, float(out)
+
+    async def run(self, *minutes):
+        for m in minutes:
+            await _r11ar_cycle(self.c, m)
+            self.sent += [(m, _r11ar_key(d), d.get("option", d.get("value"))) for _do, _s, d in _r11ar_settle(self.hass)]
+        return self
+
+    def to(self, entity):
+        return [v for _m, e, v in self.sent if e == entity]
+
+    def read(self, entity):
+        return self.hass.states.get(entity).state
+
+
+def _sp(fn, *args, **kw):
+    """The run's answer, or its exception by name."""
+    return _as(fn, *args, **kw)
+
+
+async def _sp_cells(hot_water, duties=("s", "-", "b"), minutes=(1, 16), **config):
+    """What one house after another sends its tank set-point and its select, per select, duty and unit."""
+    out = {}
+    for name, options in _SP_SELECTS.items():
+        for duty in duties:
+            for unit in ("flow", "indoor"):
+                h = await _Sp(_SP_BOTH.get(name, "Heating"), options, duty * 8, dhw_enabled=hot_water, space_setpoint_unit=unit, **config).run(*minutes)
+                out[name, duty, unit] = (h.to(_SP_TANK), h.to(_SP_MODE))
+    return out
+
+
+_sp_off, _sp_on = _sp(_sp_cells, False), _sp(_sp_cells, True)
+R.check(
+    "#5092: with hot water off no row sends the tank's set-point or moves a select that heats, over three selects, "
+    "three duties and both units; null control: with hot water on every cell is sent a set-point",
+    isinstance(_sp_off, dict) and len(_sp_off) == 18 and not any(t or m for t, m in _sp_off.values())
+    and isinstance(_sp_on, dict) and all(t for t, _m in _sp_on.values()),
+    f"off {_sp_off!r} on {_sp_on!r}",
+)
+
+
+async def _sp_left(options, hot_water=False):
+    """A pump somebody left in hot water only, a heating step planned: what the select is sent."""
+    return (await _Sp("DHW (Hot Water)", options, dhw_enabled=hot_water).run(1, 2, 16)).to(_SP_MODE)
+
+
+_sp_dhw_only = {k: _sp(_sp_left, v) for k, v in _SP_SELECTS.items() if k != "modbus"}
+R.check(
+    "#5092: with hot water off a heating step moves the pump only out of a mode that does not heat, once, to the "
+    "mode with hot water in it where the select has one; null control: with hot water on, to Heating alone",
+    _sp_dhw_only == {"tuya": ["Heating + DHW"], "single": ["Heating"]} and _sp(_sp_left, _R11AR_TUYA, True) == ["Heating"],
+    f"{_sp_dhw_only!r} on {_sp(_sp_left, _R11AR_TUYA, True)!r}",
+)
+
+
+async def _sp_switched_off(select, options):
+    """Hot water on for a heating step, then the option off and a restart: what the house reads, and what a person sets then."""
+    a = await _Sp(select, options, space_setpoint_unit="flow").run(1, 2)
+    held = a.read(_SP_MODE), float(a.read(_SP_TANK))
+    b = await _Sp(hass=a.hass, entry_id=a.entry.entry_id, dhw_enabled=False).run(16, 17)
+    back, sent = (b.read(_SP_MODE), float(b.read(_SP_TANK))), (b.to(_SP_MODE), b.to(_SP_TANK))
+    b.hass.states.get(_SP_TANK).state, b.sent = "44", []
+    await b.run(18, 31, 46)
+    return held, back, sent, float(b.read(_SP_TANK)), b.to(_SP_TANK) + b.to(_SP_MODE)
+
+
+_sp_opt = {"tuya": _sp(_sp_switched_off, "Heating + DHW", _R11AR_TUYA), "modbus": _sp(_sp_switched_off, "Heat + DHW", _AS_MODBUS),
+           "single": _sp(_sp_switched_off, "Heating", _SP_SINGLE)}
+R.check(
+    "#5092: hot water switched off in the options gives the tank its everyday set-point and the pump its own thermostats "
+    "back, once each, and a person's set-point then stands",
+    all(isinstance(v, tuple) for v in _sp_opt.values())
+    and {k: v[1] for k, v in _sp_opt.items()} == {"tuya": ("Heating + DHW", 50.0), "modbus": ("Heat + DHW", 50.0), "single": ("Heating", 50.0)}
+    and all(v[3:] == (44.0, []) and max(map(len, v[2])) <= 1 for v in _sp_opt.values())
+    and _sp_opt["modbus"][0][1] == 30.0,
+    f"{_sp_opt!r}",
+)
+
+
+async def _sp_idle(select, options, tank=47.0, switch="switch.hp", minutes=(1, 2)):
+    return float((await _Sp(select, options, "-" * 8, tank=tank, heat_pump_switch_entity=switch).run(*minutes)).read(_SP_TANK))
+
+
+_sp_through = {name: _sp(_sp_idle, *args, switch="") for name, args in {
+    "modbus": ("Heat + DHW", _AS_MODBUS), "tuya both": ("Heating + DHW", _R11AR_TUYA), "tuya hot water": ("DHW (Hot Water)", _R11AR_TUYA),
+    "single": ("DHW (Hot Water)", _SP_SINGLE), "unrecognised": ("Mystery", ["Mystery"])}.items()}
+R.check(
+    "#5186: with no power switch the pump runs through an idle step, so the tank is asked for no charge (30, under tank 47 "
+    "and hysteresis 5) in every mode that makes hot water or is unknown",
+    set(_sp_through.values()) == {30.0}, f"{_sp_through!r}",
+)
+_sp_idle_null = {
+    "heating only": _sp(_sp_idle, "Heating", _R11AR_TUYA, switch=""), "short of the tap": _sp(_sp_idle, "Heat + DHW", _AS_MODBUS, 36.0, ""),
+    "a switch, heating": _sp(_sp_idle, "Heating", _R11AR_TUYA), "a switch, unrecognised": _sp(_sp_idle, "Mystery", ["Mystery"])}
+R.check(
+    "#5186 null control: a select in Heating, a tank short of the tap and a house with a power switch keep the configured 50",
+    set(_sp_idle_null.values()) == {50.0}, f"{_sp_idle_null!r}",
+)
+
+
+async def _sp_let_go(options, case, tank=46.0):
+    """Minutes the select bars the house from heating after the arbiter let go of an all hot-water plan, and its tank likewise.
+    No indoor reading is fresh, which the lease counts as a house under its plan."""
+    h = _Sp("Heating", options, "d" * 8, tank=tank, hysteresis=None, out="-15" if case == "lease" else "2")
+    lo, hi = {"lease": (35, 120), "stale": (20, 200), "ended": (125, 300)}[case]
+    barred = [0, 0]
+    for m in range(0, hi, 5):
+        if case == "stale" and m == lo:
+            h.c._plan_is_stale = lambda *_a, **_k: True
+        await h.run(m)
+        can = _ca_pm.capability(h.read(_SP_MODE))
+        if m >= lo:
+            barred[0] += 5 * (not can.space_heat)
+            barred[1] += 5 * (not can.dhw)
+    return barred[0], barred[1], hi - lo
+
+
+_sp_free = {case: _sp(_sp_let_go, _SP_SINGLE, case) for case in ("ended", "stale", "lease")}
+_sp_free_null = {case: _sp(_sp_let_go, _R11AR_TUYA, case) for case in ("ended", "stale", "lease")}
+R.check(
+    "#5236: a select with single duties only goes to Heating when the plan ends, goes stale or the lease lapses on a cold "
+    "house; null control: with Heating + DHW offered neither the house nor the tank is barred",
+    all(isinstance(v, tuple) and v[0] == 0 for v in _sp_free.values())
+    and all(isinstance(v, tuple) and v[:2] == (0, 0) for v in _sp_free_null.values()),
+    f"{_sp_free!r} null {_sp_free_null!r}",
+)
+_sp_turns = {case: _sp(_sp_let_go, _SP_SINGLE, case, 30.0) for case in ("ended", "stale")}
+R.check(
+    "#5236: left to itself with the tank short of the tap, such a pump gives hot water and the house turns of one lease "
+    "each, neither longer than the other by more than a lease",
+    all(isinstance(v, tuple) and min(v[:2]) > 0 and abs(v[0] - v[1]) <= _ca_pa.LEASE_MINUTES and v[0] + v[1] == v[2] for v in _sp_turns.values()),
+    f"{_sp_turns!r}",
+)
+
+
+async def _sp_cycle_held(options, out="2", minutes=(2,)):
+    return (await _Sp("Heating", options, dis="on", out=out, tank=52.0).run(*minutes)).read(_SP_MODE)
+
+
+_sp_dis = {"single": _sp(_sp_cycle_held, _SP_SINGLE), "tuya": _sp(_sp_cycle_held, _R11AR_TUYA),
+           "cold house": _sp(_sp_cycle_held, _SP_SINGLE, "-15", (1, 20, 32, 40))}
+R.check(
+    "#5236: a disinfection held over a heating step runs in hot water on a select with single duties only, and a house "
+    "under its plan gets Heating back after the lease; null control: Heating + DHW where it is offered",
+    _sp_dis == {"single": "DHW (Hot Water)", "tuya": "Heating + DHW", "cold house": "Heating"}, f"{_sp_dis!r}",
+)
+
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
