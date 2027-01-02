@@ -16,16 +16,16 @@ Stood on main 33fe6194ce6a, plan/r13 c789cdac7bd3, roster 9a6fa3a5d829, design/r
 |---|---|
 | lists by merged_at: size_durations.fetch_rest, d11lib.merged_prs (by reading) | 214 |
 | stamp.parse_window, delivery_status.collect, fold_ledger.merged_prs, loop_ledger._pr_of, and the rule of enumerateMerges on the recorded answers | 197, no carried one |
-| flow_metrics.merges, round_metrics.merge_rows, the patterns of review_strength and machinery_ratchet, record_row.attribute_merge on two-parent commits | 187, also without the 10 squash merges |
+| flow_metrics.merges, round_metrics.merge_rows, the patterns of review_strength and machinery_ratchet, record_row (enumerate_merges keeps only two-parent commits and so takes a squash merge for a direct push) | 187, also without the 10 squash merges |
 - Owner: the merged_at list says whether, ancestry says where. My one-pass version of the walk in loop_ledger._history finds the landing commit of 17 of 17 carried ones. No reader names one too many.
 - Without the API: pull request heads from one git ls-remote joined by ancestry, plus the squash subjects, name all 214 and two too many (#5029 and #5042, whose heads lie inside #5030 and #5048).
 - Can go: stamp.pr_from_subject or delivery_status.subject_number (alike on all 3649 first-parent subjects of main); the number patterns of topic_grammar and review_strength (they miss 640), machinery_ratchet (636), fold_ledger and loop_ledger (4).
-- In the records: carried #4896 is in no release note; carried #4909, #4910, #4912 and #4914 have no delivery row.
+- In the records: carried #4896 is in no release note; carried #4909, #4910, #4912, #4914 and squashed #4798, #4800, #4803, #4813 have no delivery row (#4800 and #4813 only bring records).
 ## 4. Verdicts
-- Ten texts to 17 readers gave 9 different sets of answers. All agree only on a clean "Fix review: merge SHA".
-- "Fix review: blocked SHA" without a class is a block to 11 of them and nothing to proof_watch.parse_verdict, the natural owner. #4962 had two such in the window.
+- Ten texts to 18 readers gave 9 different sets of answers. All agree only on a clean "Fix review: merge SHA".
+- "Fix review: blocked SHA" without a class is a block to 12 of them and nothing to proof_watch.parse_verdict, the natural owner. #4962 had two such in the window.
 - "request_changes" is a block to none. RESULT.md on the probe/pre-t refs held 96 fix reviews at 01:26Z on 2 January: 58 merge, 13 blocked, 25 in words parse_verdict does not take (19 request_changes, 4 changes needed, 2 blocked without a class). No script under tools names RESULT.md.
-- Owner: parse_verdict for the line, batch_build.VERDICT_REF for the places. Widen parse_verdict first: it is stricter than those 11, so moving them to it as it stands hides blocks. app_comment.sh takes the same three texts and can stay strict.
+- Owner: parse_verdict for the line, batch_build.VERDICT_REF for the places. Widen parse_verdict first: it is stricter than those 12, so moving them to it as it stands hides blocks. app_comment.sh takes the same three texts and can stay strict.
 ## 5. Posted once
 - Cause, by reading: bus.sh remembers its posts in a file on one machine, and app_comment.sh, the only poster in the tree, never reads the thread. Trial on a throwaway copy with stubs, posts sent per rule for "already there":
 | texts handed over | main | any earlier same text | newest has the same text | same first line |
@@ -35,8 +35,9 @@ Stood on main 33fe6194ce6a, plan/r13 c789cdac7bd3, roster 9a6fa3a5d829, design/r
 | merge, blocked, first merge again | 3 | 2 | 3 | 2 |
 - Only "the newest verdict comment has the same whole text" is right in all three. The first-line rule of the finder harness loses a carried verdict; the "any" rule leaves the block as the newest word.
 - In the window 16 pairs share their whole text, 7 to 135 seconds apart with no verdict between, so one read before the post should stop all 16. Two posters at the same moment would still both post. Not found: what posted the second time.
+- Self-test of app_comment.sh, ok and failed: main 92 and 0; with the newest rule 68 and 24, because its gh stub does not answer the read of the thread; with a stub that answers an empty thread 88 and 4.
 ## 6. Runs
-- Ten outcomes to 19 readers gave 13 different sets of answers. A cancelled run is red to 8, unmeasured to 4, absent to 6, and has its own word in 1.
+- Ten outcomes to 19 readers gave 13 different sets of answers. A cancelled run is red to 8, unmeasured to 4, absent to 6, and has its own word in 1. By reading, gate.py calls it unread, prelude.py walks past it on main, and sweep.py lists it among the clean ones.
 - Owner: merge_train.run_state with latest_runs, given a fourth word, cancelled. A merge decision takes it as not green; a rate leaves it out and prints how many. postmerge.py:254 and merge_train.py:3195 already write that word by hand. latest_by_name in dora_keys.py needs a time bound (issue 5498).
 - Cause of a cancel, by reading: the annotation of the run names a timeout, a concurrency cancel or an account, so ci_pause and a person on the same account look alike. paused.json cannot be the source: resume_all removes the record and only a log line is left. The cause has to be written at the cancel, off the host of the train.
 - Can go: review_packet.RED, the GREEN sets of ci_rerun.py and ruleset_cutover.py, and the same three words in record_row.not_green.
@@ -53,4 +54,4 @@ Stood on main 33fe6194ce6a, plan/r13 c789cdac7bd3, roster 9a6fa3a5d829, design/r
 - The review_strength self-test pins its class list to a study record; the taught class code-defect is missing (issue 5465).
 - Settle with the one-record design who keeps the list of places a verdict lies in, RESULT.md included, and whether reviewers are taught "blocked" or the reader takes "request_changes".
 - Issue 5483 is in the roster entry, not in the plan list, and I found no text for it: open and unbuilt.
-Left: the size_durations row of section 4; whether record_row.enumerate_merges keeps only two-parent commits, as my harness assumed; the run readers not asked (gate.py, sweep.py, prelude.py, toolchain.main_runs, run_twins); what posted twice; a trial of the three owners in place. The scripts are in the job folder, not on this ref.
+Left: what posted twice; where ci_pause writes the cause; a trial of the three owners in place (parse_verdict widened before its 12 looser readers move, one row per landed pull request in enumerateMerges and record_row, the fourth word in run_state). The scripts are in the job folder, not on this ref.
