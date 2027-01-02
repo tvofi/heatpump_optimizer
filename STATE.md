@@ -13,6 +13,7 @@ Branch: `handoff-wip/r13-cop-learner-wip` 12d788ac02de9a8ad5fbc83c53c1b62444087b
 - random_homes.py 0 160: mean error main / now: power-led without hot water 0.291 / 0.044, hot water at its own power 0.330 / 0.035, both power-led 0.384 / 0.098. All heat-led and cycling kinds as main or better, no home worse than main by more than 0.02.
 - learner_loop.py step 0.74:1.15, 0.7:1.1, 1.35:0.75: 1.150, 1.100, 0.750. learner_loop.py maximum 0.7 0.8 60 2: as main (last run one cut earlier).
 - p24_summer_after_a_winter.py own 0.6 0.9 0.02 4: the summer stands at 1.00 about half the time, main stays at 1.60; the winter after it is at 0.90 in all four.
+- random_homes.py 160 480, 320 other homes: mean error main / now: power-led 0.371 / 0.060, with own-power hot water 0.352 / 0.080, both power-led 0.384 / 0.040; heat-led kinds lower or equal. Worse than main by more than 0.02 in 4 homes, all cycling pumps: 284 (+0.169), 357 (+0.064), 208 (+0.043), 427 (+0.021). This is OPEN: no kind of house may be worse off.
 
 ## Not run at this head
 
@@ -20,7 +21,7 @@ The scoped gate, mutants, pins, null control, the 33 scenarios, p20 to p23, cop_
 
 ## Next, in order
 
-1. Homes 160 to 480 on both trees: `PYTHONPATH=custom_components:tests:tests/hastub python3 probes/random_homes.py 160 480 <out> real`, then `cmp_random_homes.py`. Case 284 (cycling, true 1.3, scatter 30 %, flat asks) is the one to look at: an echo is found at row 225 at a scale of 1.38, the configured scale comes back, and the ask window then admits no further row, so it stays near 1.0. A wrong finding has to be taken back there, or not be made.
+1. Mend the 4 cycling homes. What was read there: in 284, 357 and 208 the share stands near 0 from the first row of the watch, where a true scale of 1.3, 0.8 or 0.7 should put it 0.22 to 0.36 away. Likely cause, not yet tried: `MeasuredCop._judge_ratio` lets through only intervals within `COP_ASK_TOLERANCE` (15 %) of the ask, or near the walking ratio, until the ask evidence says `follows`; the watch is fed after that gate (`_fold_cop_evidence`), so it averages a selected share that stands near the ask whatever the scale. Candidate: feed the watch every measured interval before the ratio gates, folded or not. Asking for a walk longer than three standard errors of the share was tried: it leaves 284, 357 and 208 as they are. Then repeat homes 0 to 480 on both trees: `PYTHONPATH=custom_components:tests:tests/hastub python3 probes/random_homes.py <from> <to> <out> real`, and `cmp_random_homes.py`.
 2. Reviewer's other probes, then `tests/structure.py`, typing ruler, `tests/doc_claims.py`, `tests/closure.py no-copies`, and the scoped gate on a frozen tree.
 3. Mutants, then pins: `tests/mutation_table.py --scope changed --pin-killed --scripts tests/features_model.py`, triage equivalents, `--max 0`.
 4. Null control on both trees: `dev/audit/harnesses/r13_cop_learner.py --null OUT`, then `--compare`. Archscore before and after.
