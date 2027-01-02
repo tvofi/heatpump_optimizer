@@ -7545,6 +7545,11 @@ _sr_unseen = (_sr_src.first, _sr_src.last, _sr_src.standing)
 _sr_src.see(_FR_NOW, 0.0, 2.0)
 R.check("a state with no stamp, no age or a stamp ahead of the clock teaches nothing of its source; one read as it reports does",
         _sr_unseen == (None, None, 0.0) and (_sr_src.first, _sr_src.last) == (_FR_NOW, _FR_NOW), str(_sr_unseen))
+_sr_stands = []
+for _sr_kw_at in (0.1, 0.101, -0.1, -0.101):
+    _sr_src.see(_FR_NOW, 9.0, _sr_kw_at)
+    _sr_stands.append(_sr_src.standing)
+R.check("a stand counts only over the standby threshold, drawn or fed in", _sr_stands == [0.0, 9.0, 0.0, 9.0], str(_sr_stands))
 
 R.section("one reader, one clock")
 R.check("the entity reader has no clock of its own: a caller that hands none is refused (D14-s3-02)",
