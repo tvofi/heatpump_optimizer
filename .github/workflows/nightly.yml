@@ -750,6 +750,7 @@ jobs:
         if: success() || failure()
         env:
           PYTHONPATH: tests/hastub
+        shell: bash --noprofile --norc tools/ci/selftest_step.sh {0}
         run: python3 tests/class_ratchet.py --self-test
 
       # The controls of the test programs, which no pull request starts: too
@@ -759,6 +760,7 @@ jobs:
         if: success() || failure()
         env:
           PYTHONPATH: tests/hastub
+        shell: bash --noprofile --norc tools/ci/selftest_step.sh {0}
         run: |
           rc=0
           python3 tests/house_plant.py --self-test || rc=1

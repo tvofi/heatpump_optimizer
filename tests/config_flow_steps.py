@@ -6799,7 +6799,7 @@ async def self_check():
     if not ok:
         print("\na mutation survived: a check that cannot fail pins nothing")
         return 1
-    print("\nall six mutations caught by their named checks")
+    print(f"\nconfig_flow_steps self-check: {len(outcomes)} checks, 0 failed: every mutation is caught by its named check")
     return 0
 
 

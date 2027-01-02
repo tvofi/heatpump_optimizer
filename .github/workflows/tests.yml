@@ -1617,6 +1617,7 @@ jobs:
       - name: Refuse the install replay's planted faults
         env:
           PYTHONPATH: tests/hastub
+        shell: bash --noprofile --norc tools/ci/selftest_step.sh {0}
         run: python3 tools/replay/install_replay.py --self-test
 
   # Whole-house setup outcomes PR selector (R12-OWNER-SETUP-TESTS, p2): reads
@@ -2744,6 +2745,7 @@ jobs:
       # next step died on `json.load` of a 0-byte file with a traceback that
       # named nothing (CI job 118878630676).
       - name: Self-test the window fetch and parse
+        shell: bash --noprofile --norc tools/ci/selftest_step.sh {0}
         run: python3 -I tests/ci_ratchet.py --self-test
 
       # The window's two fetches -- the metrics artifacts and the push runs'

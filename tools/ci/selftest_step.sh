@@ -57,6 +57,7 @@ traced() { # <trace file> <command...>: run the command under strace into the fi
   exec strace -f -q -y --seccomp-bpf -e trace="$SYSCALLS" -o "$out" -- "$@"
 }
 COUNTED='(^|[^0-9.])[1-9][0-9]*(/[0-9]+)? (checks?|pins|passed|arms|check\(s\)|assertion\(s\)|probe\(s\)|gated step\(s\))([^a-z]|$)|(^| )passed=[1-9]'
+LOST='(^|[^0-9.])[1-9][0-9]* (failed|FAILED)([^a-zA-Z]|$)|(^| )failed=[1-9]'
 CHECK_LINE='^[[:space:]]*(ok|PASS|killed)([[:space:]]|$)'
 TALLIES=          # a file, a line per program that showed one: a step pipes its programs into tee
 RUN=()            # what starts the program: nothing, or the tracer
@@ -65,12 +66,16 @@ tallied() { # <command...>: run it and read its stdout's tally
   log=$(mktemp)
   # never-empty: the branch that expands RUN has counted it
   if [ "${#RUN[@]}" = 0 ]; then command "$@"; else "${RUN[@]}" "$@"; fi | tee "$log" || rc=$?
-  if grep -Eq "$COUNTED" "$log" || grep -Eq "$CHECK_LINE" "$log"; then
+  if grep -Eq -e "$COUNTED" -e "$CHECK_LINE" "$log"; then
     echo "$*" >> "$TALLIES"
   elif [ "$rc" = 0 ]; then
-    case " $* " in *" --self-test "* | *" self-test "* | *" selftest "*)
+    case " $* " in *" --self-test "* | *" --self-check "* | *" self-test "* | *" selftest "*)
       echo "selftest_step: NO TALLY: '$*' exited 0 and named no check it ran" >&2; rc=1 ;;
     esac
+  fi
+  # a summary that counts a failure and an exit of 0: the verdict was lost between the two
+  if [ "$rc" = 0 ] && { grep -v '^[[:space:]]*$' "$log" || :; } | tail -n 1 | grep -E "$LOST" > /dev/null; then
+    echo "selftest_step: LOST VERDICT: '$*' exited 0 and its last line counts a failure" >&2; rc=1
   fi
   rm -f "$log" || :
   return "$rc"
@@ -129,12 +134,17 @@ if [ "${1:-}" = --self-test ]; then
   ck "a step that runs nothing is refused" 'no program of this step' true
   ck "a step that leaves early with 0 is refused" 'no program of this step' $'exit 0\npython3 good.py --self-test'
   ck "a red self-test stays red" red 'python3 red.py --self-test'
+  echo 'print("  FAIL b\nx self-test: 3 checks, 1 failed")' > lost.py; echo 'print("x self-test: 3 checks, 1 failed\nevery mutant refused: 1 checks")' > nested.py
+  ck "a program that counts a failure and exits 0 is refused" 'LOST VERDICT' 'python3 lost.py --self-test'
+  ck "and behind a pipe" 'LOST VERDICT' 'python3 lost.py --self-test | tee log'
+  ck "a mutant run that prints a child's failures above its own summary passes (null control)" 0 'python3 nested.py --self-test'
+  ck "an emptied --self-check is refused" 'named no check it ran' $'python3 good.py --self-test\npython3 silent.py --self-check'
   ck "a red self-test is red behind a pipe: pipefail holds" red 'python3 red.py --self-test | tee log'
   ck "a step stops at its first failed command: -e holds" red $'false\npython3 good.py --self-test'
   ck "a step that waits for a detached self-test takes its status (null control)" 0 $'bg_wait() { return 0; }\nbg_wait x'
   ck "a step that waits for a red one is red" red $'bg_wait() { return 1; }\nbg_wait x'
   ck "what a self-test starts sees no wrapper" 0 $'python3 good.py --self-test\nbash -c "type python3; echo 1 checks" self-test > log\n! grep -q function log'
-  for f in good silent; do
+  for f in good silent lost; do
     rc=0; env -u SELFTEST_TRACE RUNNER_TEMP="$w" bash "$self" --as bg python3 $f.py --self-test > /dev/null 2>&1 || rc=$?
     n=$((n + 1)); want=$([ $f = good ] && echo 0 || echo 1)
     if [ "$rc" = "$want" ]; then echo "  ok   a detached $f self-test exits $want"; else bad=$((bad + 1)); echo "  FAIL a detached $f self-test exits $rc"; fi
@@ -146,6 +156,6 @@ fi
 case "$UNTRACED" in *" ${GITHUB_ACTION:-} "*) untraced=1 ;; *) untraced= ;; esac
 if [ -n "$untraced" ]; then exec bash --noprofile --norc -eo pipefail "$1"; fi
 # The functions go over as text: a traced step then reads no file of its wrapper's.
-step=(bash --noprofile --norc -eo pipefail -c "$(declare -p COUNTED CHECK_LINE); RUN=(); $(declare -f tallied judged tallied_step); tallied_step \"\$1\"" "$1" "$1")
+step=(bash --noprofile --norc -eo pipefail -c "$(declare -p COUNTED LOST CHECK_LINE); RUN=(); $(declare -f tallied judged tallied_step); tallied_step \"\$1\"" "$1" "$1")
 if [ -z "${SELFTEST_TRACE:-}" ]; then exec "${step[@]}"; fi  # never-empty: set above
 traced "$RUNNER_TEMP/selftest-trace/step-${GITHUB_ACTION:-unnamed}.trace" "${step[@]}"  # never-empty: set above

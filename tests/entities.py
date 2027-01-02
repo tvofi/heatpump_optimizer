@@ -25669,9 +25669,9 @@ def _lost_status(docs: "dict[str, dict]") -> "list[str]":
     """Steps that pipe a program into another without pipefail: GitHub's default shell is `bash -e` alone (#5339)."""
     return [f"{f} {jid}: {st.get('name') or st.get('id')}"
             for f, doc in docs.items() for jid, job in ((doc or {}).get("jobs") or {}).items()
-            if "selftest_step.sh" not in str(job.get("defaults"))
             for st, lines in zip(job.get("steps") or [], _job_lines(job))
-            if "pipefail" not in str(st.get("run")) and st.get("shell") != "bash" and any(_PIPED.search(ln) for ln in lines)]
+            if "selftest_step.sh" not in f"{job.get('defaults')} {st.get('shell')}"
+            and "pipefail" not in str(st.get("run")) and st.get("shell") != "bash" and any(_PIPED.search(ln) for ln in lines)]
 
 
 _REQ_DOCS = {p.name: _yaml.safe_load(p.read_text()) for p in sorted(Path(".github/workflows").glob("*.yml"))}
@@ -25702,6 +25702,27 @@ R.check(
     "no workflow step pipes a program's status away: each such step sets pipefail (#5339)",
     not _LOST and _LOST_NULL == [True] * 3 + [False] * 4,
     f"lost={_LOST}; plants (three lose it, four do not)={_LOST_NULL}",
+)
+
+
+def _untallied(docs: "dict[str, dict]") -> "list[str]":
+    """Steps that start a program's self-test outside the wrapper that refuses one without a tally (#5793)."""
+    return [f"{f} {jid}: {st.get('name')}"
+            for f, doc in docs.items() for jid, job in ((doc or {}).get("jobs") or {}).items()
+            for st, lines in zip(job.get("steps") or [], _job_lines(job))
+            if "selftest_step.sh" not in f"{job.get('defaults')} {st.get('shell')}"
+            and any(re.search(r"\b(?:python3|node|bash|sh) [^|;&]*--self-(?:test|check)\b", ln) for ln in lines)]
+
+
+# arch-score's step starts the base commit's copy of its gate, which a wrapper rule of this tree cannot bind.
+_UNT = [s for s in _untallied(_REQ_DOCS) if not s.startswith("arch-score.yml ")]
+_UNT_NULL = [bool(_untallied({"x.yml": {"jobs": {"j": {"steps": [st]}}}})) for st in (
+    {"run": "python3 -I a.py --self-test"}, {"run": "if test -f b; then node b --self-test; fi"}, {"run": "python3 a.py --self-check || rc=1"},
+    {"run": "python3 a.py --self-test", "shell": "bash tools/ci/selftest_step.sh {0}"}, {"run": "python3 a.py check"}, {"run": "# python3 a.py --self-test"})]
+R.check(
+    "every workflow step that starts a self-test runs in the wrapper that wants its tally (#5793)",
+    not _UNT and _UNT_NULL == [True] * 3 + [False] * 3,
+    f"outside it={_UNT}; plants (three refused, three not)={_UNT_NULL}",
 )
 
 # Forgery (DESIGN-P2 2.1, rev1 item 12(b)): exactly one job in ci.yml, and

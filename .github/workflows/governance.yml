@@ -2260,6 +2260,7 @@ jobs:
           fi
 
       - name: Show the agreement lane refusing each shape it exists to refuse
+        shell: bash --noprofile --norc tools/ci/selftest_step.sh {0}
         run: if test -f .claude/workflows/agreement.mjs; then node .claude/workflows/agreement.mjs --self-test; else node tools/policy/agreement.mjs --self-test; fi
 
       # Class R-register (round 9, #1759): every in-tree judge survivor sits in
@@ -2271,6 +2272,7 @@ jobs:
       # request that adds one cannot pass (#1847). Its protection is ownership
       # instead, as merge_fastpath.py's is: CODEOWNERS names it.
       - name: Check the bug-class register against the rounds in the tree
+        shell: bash --noprofile --norc tools/ci/selftest_step.sh {0}
         run: |
           set -euo pipefail
           python3 -I tools/audit/fold_ledger.py --self-test
@@ -2497,6 +2499,7 @@ jobs:
       - name: Show the friction filer refusing its own fixtures
         id: filer_selftest
         if: always()
+        shell: bash --noprofile --norc tools/ci/selftest_step.sh {0}
         run: if test -f .claude/workflows/friction_issues.mjs; then node .claude/workflows/friction_issues.mjs --self-test; else node tools/policy/friction_issues.mjs --self-test; fi
 
       # The trigger text is the histogram's own line: this step parses the
