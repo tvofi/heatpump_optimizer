@@ -1,7 +1,7 @@
-status: claimed
+status: in-progress
 job: r13-job-g13-add2
 group: R13-RECORDS-ONE-READER
 base: 8f3e2766fc2307bee9cf8b0bd7a1b2dcde7e3348
-started_utc: 2027-01-02T14:09:31Z
-stage: reading contracts, cards, and target files
-order: E13-ROLE-CLAUSES, E13-MERGE-GROUP-LINK, E13-ROUND-METRICS-CLOSED, E13-GATE-RED-CAUSE
+updated_utc: 2027-01-02T14:28:58Z
+done: E13-ROLE-CLAUSES, E13-MERGE-GROUP-LINK, E13-ROUND-METRICS-CLOSED
+stage: implementing E13-GATE-RED-CAUSE
