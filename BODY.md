@@ -3,7 +3,7 @@ The hot-water plan bought steps it did not need, and the objective read a charge
 - **One charge (#5115).** `thermal_model.dhw_charge_kw` applies the COP, the taper, the share left below and the outlet limit. Every tank walk and the objective read it. `dhw_charges.dhw_charges_kw` walks the plan's own tank once per space schedule, as arrays, so a schedule scores the same alone and beside others. The fixed mid temperature in `_with_dhw_power` is gone.
 - **A last pass (#5327, #5330, #5333).** `dhw_charges.settle` drops whole steps, moves one of the four dearest to a cheaper hour, or adds heat ahead of a miss. It keeps a change only where the plan gets cheaper by the commit's own cost, starts included, the tap misses no more, no ceiling breaks, and the pump still starts every charge it started before.
 - **Less work (#5437).** The least-run stage walks its reference only as far as its checks read.
-- **`no-rise` waits.** A hot-water step on a flat tank is named only where the plan's own tank was to rise by 0.5 °C and the real one is still flat one step later. A step the plan keeps flat closes on what the pump did.
+- **`no-rise` waits.** A hot-water step on a flat tank is named only where the plan's own tank was to rise by 0.5 °C and the real one is still flat one step later. A step in which the plan's own charge keeps the tank flat closes on what the pump did. Hot water asked beside the plan, by a boost or a charge carried on, keeps main's rule: a flat tank is named at once.
 - **The set-point of a combi store** whose tap needs more than the user's limit is rounded up onto the entity's step (roster carry 21). The user's own limit is still rounded down.
 - `hold_steps` and its flag, which no store sets, are deleted (carries 3 and 23).
 
@@ -17,7 +17,7 @@ Closes #5437
 
 ## Head
 
-aa53bd83c6013f8fe40f752fccb9e93f595ea25e, on the solve record's branch at 7638c5c400 and main at 33fe6194ce. R13-SEAM-SOLVE-RECORD merges first.
+05236650cdd0d994b7ed4e6e83285a60cdb5f547, on the solve record's branch at 0ab745bec3 and main at 33fe6194ce. R13-SEAM-SOLVE-RECORD merges first. The figures below were taken on that branch at 7638c5c400; its later commits leave the plans of 26 houses over five sets the same to the last bit.
 
 ## Mutation proof
 
@@ -69,13 +69,25 @@ The finders' harnesses, main 4989674191b5 then head. At the head they run throug
 - 602 random houses with a start hysteresis: no charge loses its start to the last pass (the live review's `settle_start.py`; 11 of 335 before the repair).
 - Goldens: 17 fixtures move and are claimed, hot water cheaper in each; 13 more lie on the may-drift list.
 
+## Stress rows
+
+`tests/stress.py` alone under the lease, baseline main 33fe6194ce, taken at 6afcc02ea5 (the head differs from it in the duty ledger, one sentence of the docs and tests): 135 of 139 pass, the cost and call checks among them. On the golden house `winter_single_dhw` a solve makes 156 390 production calls, 154 834 before.
+
+The four that fail say how much of the sweep could be compared. 29 of 55 scenarios have a new plan, so 26 are judged against a floor of 40, and 11 of 21 families against a floor of 16. The plans moved on purpose: the dear single charges go. No floor is lowered.
+
+## Findings of 2 January
+
+- A boost that heats nothing read *delivered*: fixed, with a failing test first and null controls in `tests/block_duty.py`.
+- `tariff_plus_two_zone` gets dearer: the cause is in "Two room plans that got dearer" below, carried.
+- Long charges are split at a start price of zero: dismissed. Summer with hot water only goes from 7 to 9 starts and saves 0.24 SEK. The price of a start is the user's setting for this, and the golden house that sets one does not move.
+- Own tank, set-point 55 °C, outlet limit 48 °C: reproduced over 48 hours. Hot water costs 67.70 SEK before this change and 47.17 with it, with the same 14.69 K h under 42 °C. With the set-point held to the outlet limit it costs 23.32 and misses 28.08 K h. Eight milder single plans cost the same with and without that limit, 124.8 and 124.3 SEK, and miss more with it, 5.1 and 3.3 K h. So the limit alone is no repair; carried.
+
 ## Architecture score
 
 `python3 tools/audit/archscore/score.py --diff`: dS +0.0000 NULL against the solve record's branch, read before the final clean-up. Against main `coord_footprint` rises 2070 to 2076, all of it from the predecessor; `duplication_copies` stays 0 and `params_over_10` does not rise.
 
 ## Red checks
 
-- `tests/features_surface.py`, "an engaged solve plans the served heating as runs": fails alike on the solve record's branch at 7638c5c400 without this change. It is that change's to repair.
 - `tests/replay.py`, `cycle_cost` in two cells: over the CPU budget on the box used. In the hot-water-only cell the predecessor is over it too: 3.30, this change 3.65, budget 2.71. The other cell was not run without this change. No budget is raised.
 
 ## Two room plans that got dearer
@@ -93,7 +105,14 @@ The start set is R13-SEAM-OBJECTIVE's.
 
 ## Forward-carry
 
+Each lands in `dev/programme/rosters/wave-r13-groups.json`, in the row of the group named.
+
 - The room solve's start set misses better plans beside a changed hot-water plan (the section above). Carry: R13-SEAM-OBJECTIVE
+- The ceiling of a tank of its own behind a low outlet limit (the figures above). Carry: R13-HOT-WATER-WISH
+- Roster carries 5, 6, 9, 13, 14 and 17 of this group, counted from 0. Carry: R13-SEAM-OBJECTIVE
+- Roster carries 15 and 16. Carry: R13-SEAM-SOLVE-RECORD
+- Roster carries 10 and 25. Carry: R13-SEAM-READINGS
+- Roster carries 0, 2, 4, 11, 18, 19, 22 and 24 are not built here, as the design says, and no group holds them: they need a row of their own.
 - The help page's sentence on hot water goes when both changes are on main. Carry: R13-HELP-PAGE
 
 ## Friction
