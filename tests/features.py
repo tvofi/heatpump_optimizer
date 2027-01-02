@@ -104545,7 +104545,7 @@ def _uc_sid_run(rise):
     seen, downs = [], []
     host = _lf_NS(active=True, stand_down=downs.append, samples=[])
     c._sysid = host
-    with _uc_mock.patch.object(_uc_sysid, "hold_reason", lambda s, frozen, cfg, now: seen.append(frozen) or frozen or "held"):
+    with _uc_mock.patch.object(_uc_sysid, "hold_reason", lambda s, frozen, cfg, now, _limit: seen.append(frozen) or frozen or "held"):
         _lf_aio.run(c._run_system_identification(np.array([1.0])))
     return seen, downs
 
