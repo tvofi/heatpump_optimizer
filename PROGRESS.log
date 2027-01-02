@@ -98,3 +98,4 @@
 1798847936 INBOX acked through 20
 1798848061 INBOX acked through 21
 1798848359 CKPT W9 built to the coordinator's ruling (rule C for thermostat and pumps, D for the valve); hand.py equals your C and D rows; owed checks in the suite; candidate head ef20ecc172. Note A (disinfection claim) is named in BODY.md and carried to the hold ledger; note B is settled by the rule (one write) snapshot 19c52752f5ce
+1798848547 HB alive
