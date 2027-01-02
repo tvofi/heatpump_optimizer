@@ -123,6 +123,7 @@ On updating there is nothing to set, nothing stored and no new text. The plan sh
    - `run_level`: none with one step limited to 3.1, a night window of 2.5, a level no higher than the band's low end, or a plan that writes the frequency; 3.2 with every limit at or over it;
    - a house with hot water at 3.0 kW all day has today's plan, step for step (round 1: 0.0 kWh, tank down to 23.3 °C);
    - `on_level` without a level returns the same objects; with one it moves neither `partload_factor` nor `_power_fraction`;
+   - a plan on 3.2 that lands with 0.4 of the step gone asks 3.2 for the rest (by the review's run 4.93); the closed loop makes both calls of `solve_lead`, at solve minute 5;
    - a plan on a level at 16.84 where the house's own stays at 17.0: the house's own;
    - while the loop holds 3.2, the solves of the advisor, the 75 % tile, a held start and a what-if limited to 2.5 stay at the configured minimum, and the advisor keeps its date.
 3. **The learners' control.** A window of a pump that ignores its ask reads `does_not_follow` with every pair copied; the COP scale does not move.
@@ -132,8 +133,9 @@ Mutation targets: what sets and ends `held_kw`, `HELD_AFTER` and its clock; each
 
 For the fixer: 15 minutes is a chosen figure; count a late meter from its reports, as `FeedbackRun.heard` does; a level is the lowest of a hot-water charge too. #5064 closes with: the plan follows a run that stands at one draw, the pump does not come down, and a draw that climbs stays as it is.
 
-## Answers to the live review (its page of 01:35Z, A to J)
+## Answers to the live review (its page of 01:47Z, 0 and A to J)
 
+- **0, a slow machine: taken; not in the spike, not measured here.** Where a solve takes 60 seconds or more, `solve_lead.held_record` and `solve_lead.landed` fit the plan into the step that runs, and count its gone part at what the old plan asked, not at what the pump drew. By the review's run the first plan on a level of 3.2 kW then asks 3.49 to 5.80 for the rest of the step, and the level is lost. So the gone part of a running leg counts at the level the solve was given; the fix is not complete without it.
 - **A, rows that never held a level: taken.** Solves on a level: second heat source 0 of 48, wood stove 1 of 48, one tank for both 0 of 36, floor at 2.5 kW and two zones at 4.0 kW 0 of 48, radiators at 4.0 kW 7 of 48; round 1's rows kept no count. The first three gain nothing: 10.6, 5.8 and 7.8 kWh over the plan stay. With the second heat source the draw climbs in each run and starts the 15 minutes again; with one tank 7.0 of the 7.8 kWh fall where the plan books nothing. Starting again only at a fall is open: the rows would have to be run again.
 - **B, a configured minimum that is right: not taken.** There the pump does what the plan's lowest level says; what is left is that the plan books part of a step. By the review's run a pump at its minimum of 2.5 kW draws 4.9 kWh more than the 10.7 booked (radiators), 1.4 more than 20.1 (floor). Whole runs stop that, and today only a pump planned as on/off gets them. Giving them to every house changes plans where no level was held and is not measured: open, for R13-CAPS-AND-FLOORS.
 - **C, plans under the minimum: taken**, in *The limit wins*.
