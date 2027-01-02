@@ -595,14 +595,16 @@ class Learner(NamedTuple):
 #: The room promises, how far off they were, and the drift watch's days of them.
 ROOM_BAND_KEYS = ("accuracy/lead_sigma", "accuracy/lead_counts", "accuracy/lead_pending", "accuracy/drift_days")
 _HEAT_SENSORS = (CONF_POWER_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_FLOW_METER_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
-_COP_SENSORS = (*_HEAT_SENSORS, CONF_HEAT_ENERGY_ENTITY, CONF_ENERGY_ENTITY, CONF_COP_ENTITY)
+#: What the house's replay and the COP take their heat from. A meter's error cancels between the two: both start again or neither.
+_REPLAY_SENSORS = (*_HEAT_SENSORS, CONF_HEAT_ENERGY_ENTITY, CONF_ENERGY_ENTITY)
 LEARNERS: dict[str, Learner] = {
-    "house": Learner((HEAT_LOSS_LEARNERS[0], "vent_cusum", "internal_gains_profile"), (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY)),
-    "lower": Learner((HEAT_LOSS_LEARNERS[1],), (CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY)),
-    "solar": Learner(("solar_aperture",), (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_SOLAR_RADIATION_ENTITY)),
+    "house": Learner((HEAT_LOSS_LEARNERS[0], "vent_cusum", "internal_gains_profile"),
+                     (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, *_REPLAY_SENSORS)),
+    "lower": Learner((HEAT_LOSS_LEARNERS[1],), (CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, *_REPLAY_SENSORS)),
+    "solar": Learner(("solar_aperture",), (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_SOLAR_RADIATION_ENTITY, *_REPLAY_SENSORS)),
     "curve": Learner(("curve_learner",), (CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY)),
     "cop": Learner((CONF_COP_SCALE, "cop_baseline_measured", "cop_health_cusum_measured", "capacity_envelope"),
-                   (CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, *_COP_SENSORS)),
+                   (CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, *_REPLAY_SENSORS, CONF_COP_ENTITY)),
     "flow": Learner(("flow_bias",), (CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)),
     "charge_space": Learner(("flow_bias/charge_space",), (CONF_BUFFER_TANK_TEMP_ENTITY,)),
     "coupling": Learner(("flow_bias/coupling",), (CONF_BUFFER_TANK_TEMP_ENTITY, CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY, *_HEAT_SENSORS)),
@@ -631,9 +633,10 @@ def taught(count: Any) -> bool:
 
 
 def learner_entities(config: Any) -> dict[str, str]:
-    """The ``SENSOR_LEARNERS`` ids configured now, "" where unset."""
+    """The ``SENSOR_LEARNERS`` ids configured now, "" where unset. The pump's return is heat with a flow meter alone: without one it teaches nothing."""
     cfg = config or {}
-    return {key: cfg.get(key) or "" for key in SENSOR_LEARNERS}
+    unread = () if cfg.get(CONF_FLOW_METER_ENTITY) else (CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,)
+    return {key: "" if key in unread else cfg.get(key) or "" for key in SENSOR_LEARNERS}
 
 
 def sensor_changed(was: Any, now: str) -> bool:

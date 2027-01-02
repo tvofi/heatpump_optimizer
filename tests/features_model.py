@@ -17886,7 +17886,10 @@ def _le_experiment(event, stands):
 _le_exp = {(event, stands): _le_experiment(event, stands) for event, stands in ((None, False), ("pump_offline", False), ("pump_offline", True))}
 R.check("... nor does it end a running experiment, which one that a read finds does", _le_exp == {(None, False): [None], ("pump_offline", False): [None], ("pump_offline", True): ["pump_offline"]}, f"{_le_exp}")
 
+from heatpump_optimizer import zone_learning as _la_zl  # noqa: E402
+
 # One row per learner: every sensor a value was fitted on voids it, and only it.
+_LE_REPLAY = {"house_heat_loss_scale", "lower_floor_loss_ratio", "vent_cusum", "internal_gains_profile", "solar_aperture"}
 _LE_COP = {"cop_scale", "cop_baseline_measured", "cop_health_cusum_measured", "capacity_envelope"}
 _LE_EMITTER = {"emitter_output", "emitter_evidence"}
 _LE_BAND = {"accuracy/lead_sigma", "accuracy/lead_counts", "accuracy/lead_pending", "accuracy/drift_days"}
@@ -17894,9 +17897,9 @@ _LE_ROWS = {
     _la_c.CONF_INDOOR_TEMP_ENTITY: {"house_heat_loss_scale", "vent_cusum", "internal_gains_profile", "solar_aperture", "curve_learner", *_LE_EMITTER, *_LE_BAND},
     _la_c.CONF_OUTDOOR_TEMP_ENTITY: {"house_heat_loss_scale", "lower_floor_loss_ratio", "vent_cusum", "internal_gains_profile", "solar_aperture", "flow_bias", "defrost", *_LE_COP, *_LE_EMITTER},
     _la_c.CONF_LOWER_FLOOR_TEMP_ENTITY: {"lower_floor_loss_ratio", "curve_learner", *_LE_EMITTER}, _la_c.CONF_SOLAR_RADIATION_ENTITY: {"solar_aperture"},
-    _la_c.CONF_POWER_ENTITY: {"accuracy/draw", "defrost", "flow_bias/coupling", *_LE_COP, *_LE_EMITTER},
-    **{k: _LE_COP for k in (_la_c.CONF_HEAT_ENERGY_ENTITY, _la_c.CONF_ENERGY_ENTITY, _la_c.CONF_COP_ENTITY)}, _la_c.CONF_BUFFER_ROOM_TEMP_ENTITY: {"buffer_cooling_rate"},
-    **{k: _LE_COP | _LE_EMITTER | {"flow_bias/coupling"} for k in (_la_c.CONF_THERMAL_POWER_ENTITY, _la_c.CONF_FLOW_METER_ENTITY, _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)},
+    _la_c.CONF_POWER_ENTITY: {"accuracy/draw", "defrost", "flow_bias/coupling", *_LE_COP, *_LE_EMITTER, *_LE_REPLAY},
+    **{k: _LE_COP | _LE_REPLAY for k in (_la_c.CONF_HEAT_ENERGY_ENTITY, _la_c.CONF_ENERGY_ENTITY)}, _la_c.CONF_COP_ENTITY: _LE_COP, _la_c.CONF_BUFFER_ROOM_TEMP_ENTITY: {"buffer_cooling_rate"},
+    **{k: _LE_COP | _LE_EMITTER | _LE_REPLAY | {"flow_bias/coupling"} for k in (_la_c.CONF_THERMAL_POWER_ENTITY, _la_c.CONF_FLOW_METER_ENTITY, _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)},
     _la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: {"flow_bias", *_LE_COP, *_LE_EMITTER},
     _la_c.CONF_BUFFER_TANK_TEMP_ENTITY: {"buffer_cooling_rate", "flow_bias/charge_space", "flow_bias/coupling", *_LE_EMITTER},
     **{k: _LE_EMITTER for k in (_la_c.CONF_HOUSE_FLOW_METER_ENTITY, _la_c.CONF_HOUSE_SUPPLY_TEMP_ENTITY, _la_c.CONF_HOUSE_RETURN_TEMP_ENTITY, _la_c.CONF_FLOOR_RETURN_TEMP_ENTITY, _la_c.CONF_VALVE_OUTLET_TEMP_ENTITY)},
@@ -17913,8 +17916,8 @@ def _le_asks():
     import inspect
     folds = {"house": ("_replay_gate", "_async_learn_house"), "solar": ("_fold_aperture",), "curve": ("track_comfort",), "cop": ("_fold_cop",), "buffer": ("async_learn_buffer",),
              "emitter": ("_async_learn_emitters",), "flow": ("fold_flow_lift",), "defrost": ("_record_accuracy",)}
-    shared = {_la_c.CONF_BUFFER_TANK_TEMP_ENTITY: {"flow"}, _la_c.CONF_DHW_TEMP_ENTITY: {"flow"}, _la_c.CONF_POWER_ENTITY: {"flow"}, _la_c.CONF_INDOOR_TEMP_ENTITY: {"defrost"}, _la_c.CONF_THERMAL_POWER_ENTITY: {"house"}}
-    # the tank's leaves have rows of their own; the room is the accuracy record's; a first heat meter starts the house loss again by its basis
+    shared = {_la_c.CONF_BUFFER_TANK_TEMP_ENTITY: {"flow"}, _la_c.CONF_DHW_TEMP_ENTITY: {"flow"}, _la_c.CONF_POWER_ENTITY: {"flow"}, _la_c.CONF_INDOOR_TEMP_ENTITY: {"defrost"}}
+    # the tank's leaves have rows of their own; the room is the accuracy record's
     found, missing = 0, {}
     defs = {n.name: n for mod in (_la_tl, _la_cm) for n in ast.walk(ast.parse(inspect.getsource(mod))) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
     for row, names in folds.items():
@@ -17929,6 +17932,28 @@ def _le_asks():
 
 _le_asked = _le_asks()
 R.check("... and a learner's row names every sensor its own folds ask about", _le_asked[0] >= 15 and _le_asked[1] == {}, f"{_le_asked}")
+
+
+def _le_meter_swap(slot, **cfg):
+    """(house loss, COP scale, lower ratio) after a start with another sensor in ``slot``, all learned at 0.8 on the old one."""
+    old = _la_coord(entry_id="le_swap", **cfg)
+    L = learners_of(old)
+    L._apply_house_scale(0.8), L._apply_cop_scale(0.8), L._apply_split("lower floor", _la_zl.Split(0.8, 60))
+    L.house_heat_loss_samples = L.cop_samples = 60
+    _la_aio.run(L.async_save())
+    new = _la_coord(entry_id="le_swap", **{**cfg, **({slot: "sensor.other"} if slot else {})})
+    _la_aio.run(learners_of(new).async_load())
+    N = learners_of(new)
+    return round(N.house_heat_loss_scale, 3), round(N.cop_scale, 3), round(N.splits["lower floor"].ratio, 3)
+
+
+_LE_METERS = {_la_c.CONF_POWER_ENTITY: "sensor.kw", _la_c.CONF_THERMAL_POWER_ENTITY: "sensor.q", _la_c.CONF_HEAT_ENERGY_ENTITY: "sensor.kwh", _la_c.CONF_ENERGY_ENTITY: "sensor.e"}
+_le_meters = {slot: _le_meter_swap(slot, **_LE_METERS) for slot in (*_LE_METERS, None, _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)}
+_le_flow = {_la_c.CONF_FLOW_METER_ENTITY: "sensor.l", _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.r"}
+_le_meters["with a flow meter"] = _le_meter_swap(_la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY, **_le_flow)
+R.check("a replaced power, heat or energy meter starts the house loss, the lower floor and the COP again together, whose errors on it cancel; null controls, nothing replaced, and "
+        "a return sensor without the flow meter that makes it heat",
+        _le_meters == {**dict.fromkeys((*_LE_METERS, "with a flow meter"), (1.0, 1.0, 1.0)), None: (0.8,) * 3, _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: (0.8,) * 3}, f"{_le_meters}")
 
 
 def _le_history(**new):
@@ -18042,8 +18067,6 @@ def _le_zone(samples):
     cold, modelled, seen = (_la_tm.ThermalState(room_temperature=21.0, outdoor_temperature=0.0, lower_floor_temperature=t) for t in (21.0, 21.0, 20.6))
     return [round(split.ratio - 1.0, 6) for _, split, _, _ in _la_zl.fold_splits([zone], {"g": _la_zl.Split(1.0, samples)}, 1.0, cold, seen, modelled, 0.5)]
 
-
-from heatpump_optimizer import zone_learning as _la_zl  # noqa: E402
 
 _le_zones = [_le_zone(n) for n in (0, 227, 228)]
 R.check("... and a group's ratio with it, settled later", _le_zones == [[0.01], [0.01], [0.002]], f"{_le_zones}")
