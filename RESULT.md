@@ -2,18 +2,18 @@ INCOMPLETE
 
 # Live design review of R13-SAFE-STOP
 
-Read: the note and prototype of 01:17Z, not frozen. Run: the prototype of 00:55Z on the same base `01e5fb170141`, with the real cycle, minute tick, arbiter pass and ledger and a simulated relay. "Read" marks a point without a run. The rerun on the newer prototype was cut off and gave no result.
+Read: the note and prototype of 01:17Z, not frozen. Run: the prototype of 00:55Z on the same base `01e5fb170141`, with the real cycle, minute tick, arbiter pass and ledger and a simulated relay. "Read" marks a point without a run. Points 1, 3, 5 and 6 are run again on the newer one and still there.
 
 Design review: none yet, the note is not frozen. Leaning: revise, for 1 to 4. Each has a small change; none needs another shape.
 
 ## Findings by weight (details in FOUND.md)
 
-1. **An on that is refused once is followed by an off (F7, second half).** Who: any house with the field whose relay misses one order at a start between two cycles. 45 of 60 min heated, 59 without the field. Should: no renewal while an order is owed. Run; still there in the newer prototype by reading. Its first half, the late reading, is answered by S4.
+1. **An on that is refused once is followed by an off (F7, second half).** Who: any house with the field whose relay misses one order at a start between two cycles. 45 of 60 min heated, 59 without the field. Should: no renewal while an order is owed. Run. Its first half, the late reading, is answered by S4.
 2. **An orderly stop leaves mode and set-point (F1).** Who: a house without a timed relay whose host stays down. The note: "An orderly stop switches the pump on". 0 of 660 paused minutes heat afterwards, 660 with the field; a stop in a hot-water run heats no room in either. Should: give both values back at a stop as before a timed off, or say why not. Run. An owner ruling of 2026-12-24 is named in the ledger's docstring; its text is not found.
-3. **A relay that refuses the off (F2).** Who: any house with the field that steers a set-point. 43 set-point writes in 3 h against 1. Should: lend once until an off has landed. Run.
+3. **A relay that refuses the off (F2).** Who: any house with the field that steers a set-point. In 3 h 43 writes to the heating set-point and 41 to the tank's, against 1 and 0. Should: lend once until an off has landed. Run.
 4. **The two nights the clock changes (F3).** Who: any house with the field. Autumn, N 60: renewed after 75 real minutes, too late. Spring, N 30 and 60: a good relay is noted as "did not come back". Should: elapsed time in UTC. Run on the prototype's own function.
 5. **A mode or set-point call that does not return holds the off back (F4).** Without the field the off goes at its minute; with it none goes. Should: a time limit. Run.
-6. **After a self-made start the pump stays on until the next cycle (F9).** N 30, cycle 120 min, first day: 128 min on in pauses, 7 starts for 3 planned; N 120: 10 min, 4 starts. Run; the cause of the extra starts is not traced.
+6. **After a self-made start the pump stays on until the next cycle (F9).** First day: N 30 with a cycle of 120 min, 90 min on in the pause; N 100 with 30 min, 20. The note says "at least 10 min". Should: the tick asks for the off again after the minimum run. Run.
 7. **The renewal runs on after Off is chosen (F8),** where the relay was away at the press: four offs before the on, none without the field; the on comes at the same minute. Should: ask the mode too. Run.
 8. **The place** names neither R13-PAUSE before it in `off_restore.py`, nor R13-SEAM-STEP-PASS and R13-HYBRID-SOURCE after it in `pump_arbiter.py`. Read.
 9. **"Covered" must look at the value that is lent (F5):** a mode before that does not heat rooms, or a hold with no value before, brings no heat. Read.
@@ -30,4 +30,4 @@ Design review: none yet, the note is not frozen. Leaning: revise, for 1 to 4. Ea
 
 ## Left
 
-The rerun on the newest prototype; the ruling on a stop; what the lend does to the kept stop value of the power loop; the designs of R13-HYBRID-SOURCE, R13-NZONE-BARE-VALVES, R13-THERMOSTAT and R13-SETTINGS-TABLE beside this one; the verdict on the frozen head.
+The ruling on a stop; what the lend does to the kept stop value of the power loop; the designs of R13-HYBRID-SOURCE, R13-NZONE-BARE-VALVES, R13-THERMOSTAT and R13-SETTINGS-TABLE beside this one; the verdict on the frozen head.
