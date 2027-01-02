@@ -1,6 +1,6 @@
 # design/r13-one-record: one record for each job (R13-ONE-RECORD)
 
-Base: `main` at 33fe6194ce, `plan/r13` at c789cdac7b, ADR-R13-017. Owning seam: governance records, in one new module `jobs.py` in `tools/audit/seat/`, called by `bus.sh`, `cloud_dispatch.py`, `orchestrator_tick.py` and `roster_lib.py`. Prototype at 0d634ab37208: `spike/jobs.py`, 297 lines, tried on a scratch origin (`spike/trials.txt`).
+Base: `main` at 33fe6194ce, `plan/r13` at c789cdac7b, ADR-R13-017. Owning seam: governance records, in one new module `jobs.py` in `tools/audit/seat/`, called by `bus.sh`, `cloud_dispatch.py`, `orchestrator_tick.py` and `roster_lib.py`. Prototype at 7cbe400ef85e: `spike/jobs.py`, 297 lines, tried on a scratch origin (`spike/trials.txt`).
 
 ## In short
 
@@ -8,7 +8,7 @@ Base: `main` at 33fe6194ce, `plan/r13` at c789cdac7b, ADR-R13-017. Owning seam: 
 - **One way out.** `jobs.py close` is one push that happens whole or not at all: the job leaves the queue, its record goes to the archive, a design review's verdict lands on `design-verdict/<group>`. It refuses a fix verdict that is not signed and posted. So no verdict is left behind unseen, as two approved designs were for three hours.
 - **What was asked moves to origin.** Today that is the file `dispatched` on one machine, and a reviewer on another machine is refused when it hands in its verdict (run on the base, `spike/trials.txt`). The relay, `review/<pr>` and `probe/rev-*` exist to carry it past that.
 - **About 1,950 lines of `main` go and about 720 come.** 453 more go in five files that live only on dispatch branches. Counted by line ranges, not yet cut.
-- **No database;** the count is below. **Three pull requests,** not one of size M.
+- **No database, though the count is just over the limit** (21 %, under Refused): this shape refuses the same cases without one. **Three pull requests,** not one of size M.
 
 | measured on 1 and 2 January | |
 |---|---|
@@ -19,7 +19,7 @@ Base: `main` at 33fe6194ce, `plan/r13` at c789cdac7b, ADR-R13-017. Owning seam: 
 | roster writes of a stage that only repeat a claim | 52 of 193 |
 | silence of a working seat | at most 10 min in 99.5 % of 11,545 gaps, over 30 min in 15 |
 
-**Tried on 250 real jobs of this round** (`spike/replay.py`): their 796 branches became 1 branch and 250 archived records. No commit was lost and no result changed. The close delivered 13 design verdicts, and refused 4 reviews whose first line no tool reads until the lead called them void. It took 0.9 s in the middle. Beside `main` a clone fetched 148 MB for those branches; for the queue with its whole log it fetches 0.8 MB.
+**Tried on 250 real jobs of this round** (`spike/replay.py`): their 796 branches became 1 branch and 250 archived records. No commit was lost and no result changed. The close delivered 13 design verdicts, and refused 4 reviews whose first line no tool reads until the lead called them void. It took 0.9 s in the middle. The objects of those branches that `main` lacks take 148 MB on disk, those of the queue with its whole log 0.8 MB. A whole new clone gains less: 769 MB after 801.
 
 ## Shape
 
@@ -39,7 +39,7 @@ sequenceDiagram
 3. **Sign of life and messages are one call.** `say` pushes the result files and prints what this seat has not read. A commit of unfinished work can hang on it, as now. `wait <file>` does the same every few minutes until the file is there.
 4. **The result.** Only `done` marks its commit as a result, and `board` and `close` count no other: a half-written verdict saved by `say` is still the seat's. `done` checks the first line while the seat is there to mend it: the patterns of `bus.sh`, letter for letter, and the head that was asked. They stand once, in `jobs.py`; `ledger.py`, `cloud_dispatch.py` and `beat_jobs.py` read design verdicts by them. For a fix review `done` also runs the other checks of `push_verdict`, such as carries and survivors. A job that cannot be done ends with `Stopped: <why>`.
 5. **A fix verdict.** `bus.sh confirm <id>` reads the record, runs the same checks again, signs onto `verdict/<pr>`, posts and closes. Whether it is posted is read from the pull request, by the comment's `bus: verdict/<pr> at <commit>` line, and `close` asks for that comment's id. So `confirm` may be cut off anywhere and run again, also with an empty state folder, and posts once. A review asked at the handoff has the topic as Subject: `confirm` finds the open pull request of `fix/<topic>` or `fix/<topic>-pr` and asks `review_carry.py`, as the relay does; until there is one the board says so, and `rekey` goes. The comment keeps its first line, its `Seat:` and its `bus:` line, and gains `Asked: <utc>` from the queue, so `stale_merge` in `merge_train.py` compares two comments. Only a verdict that says `pending-ci:` waits for green, as now; its six red hours count from the red check's own end, so nobody has to remember them.
-6. **The board** is worked out from origin at each read: OPEN, RETURNED, SILENT (30 min) and STRAY, a claim that crossed a close: that seat's next sign of life tells it to stop. A line's key is the job and its commit. An origin that does not answer is exit 2, never an empty board. It replaces the script outside the tree that gave every line without a number the same key. The pass that calls the relay today then calls `confirm` for each returned fix review and `close` for each returned design review, so no verdict waits for somebody to notice it. With 100 live jobs the board takes 4 s.
+6. **The board** is worked out from origin at each read: OPEN, RETURNED, SILENT (30 min) and STRAY, a claim that crossed a close: that seat's next sign of life tells it to stop. A line's key is the job and its commit. An origin that does not answer is exit 2, never an empty board. It replaces the script outside the tree that gave every line without a number the same key. The pass that calls the relay today then calls `confirm` for each returned fix review and `close` for each returned design review, so no verdict waits for somebody to notice it. With 100 live jobs the board took 4.1 and 4.6 s.
 7. **The archive** is `refs/jobs/done/<id>`: the same commits under a name no clone fetches unasked. The queue's log is its index. `close <id> <tip> "void: <why>"` is for a verdict that must not count, such as one on a design that has moved. A second try after a silent seat is a new job whose brief names the old record.
 8. **A group's `in-progress`** is worked out when the roster is read, beside `derive_done` in `roster_lib.py`. It runs from the claim of its fix job until `derive_done` says done: the job is live, or lies in the archive with `Done:`. A job that ended `Stopped:` or silent gives the group back.
 
@@ -63,7 +63,7 @@ sequenceDiagram
 ## Refused
 
 - **One more relay arm, for design reviews:** the round's proposal. It adds a fifth copy, and what was asked stays on one machine.
-- **The archive inside the queue's history:** every clone would fetch those 148 MB again.
+- **The archive inside the queue's history:** every clone would fetch all of it again.
 - **One archive ref that merges all jobs:** tried first; a merge at each close, and nothing gained: listing all 30,195 refs takes as long as one (0.95 s).
 - **A tag per finished job:** there are 22,531 tags, and a clone brings them.
 - **A database.** 19 cases of this round with known texts, classed by me alone: 3 needed one place for the record, 4 one writer or a key that cannot repeat, 6 one reader or a source that tells its age, 6 a check or the gate. A database refuses the 4, which is 21 % and just over the limit of 20 %. The names that can be created only once refuse the same 4, so beside this shape it adds none. The ruling counts new cases: count again after part 3, from the next findings of D11 and D13.
@@ -124,8 +124,8 @@ No code for the change-over: jobs already asked finish with the tools at the com
 
 ## Open
 
-- `confirm <id>`, the lookup of the pull request and the derived `in-progress` are designed, not built or measured. The 250 jobs ran on the prototype of 769347bf799c, before the objections; 60 of them ran again on the final one, again with no commit lost and no result changed.
+- `confirm <id>`, the lookup of the pull request and the derived `in-progress` are designed, not built or measured. The 250 jobs ran on the prototype of 769347bf799c, before the objections. On the final one 60 real jobs ran, none of them a review: again no commit lost and no result changed.
 - A seat's question to the lead has no line on the board yet. Part 1 adds `ASKED`, for a sign of life that starts with `ASK`, until the lead's next message.
 - Pushing `job/*` and `refs/jobs/*` to the real origin is not tried. Origin takes the parts today: create-only claims, 1,709 refs under `refs/prepr-receipts/`, atomic pushes by `prune_refs.py`. No workflow runs on a push to such a name.
-- A record written without a pause is hard to close: 25 such jobs took 11 more tries, and 113 on a loaded machine. Real seats write every 166 s in the middle.
+- A record written without a pause is hard to close: 25 such jobs took 11 more tries in one run and 113 in another. Real seats write every 166 s in the middle.
 - D14-s1-74, D14-s2-71 and D14-s2-73 are not in the count: their texts were not found.
