@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g15",
+  "role": "fixer",
+  "model": "flash",
+  "topic": "R13-HA-RULES",
+  "pr": null,
+  "head": "8ef45c567198e4c7623eeb3fdc1b214b400bd2f7",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g15.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-ha-rules-e"
+  ],
+  "created_at": "2027-01-02T12:33:33Z"
+}
