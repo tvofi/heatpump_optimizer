@@ -1,7 +1,7 @@
 {
   "id": "r13-job-g8",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2027-01-02T11:52:51Z",
-  "note": "dispatched on cloud-6"
+  "updated_at": "2027-01-02T14:32:08Z",
+  "note": "1fdd7cf40fcd2c33dc327f713441eddccde91fc1 - INCOMPLETE: R13-SAFE-STOP (14 commits, power_switch.py S1-S9, setup_check/config_flow_steps/features_cycle/features_surface/typing_ruler/rig null/16-of-16 mutants PASS); full-suite scripts hit 600s cap, closures.json awaits CI derivation, 18 stale mutation pins"
 }
