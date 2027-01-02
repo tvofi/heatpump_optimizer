@@ -1,6 +1,6 @@
 # State of fix-r13-notices
 
-Code: handoff-wip/r13-notices-wip at e9c0e5c6346cb3d4358beae98c8be1cd7a7ecb53 (main 33fe6194ce merged). It is 8199faf10d, the squashed group, plus "wip" commits for the live review.
+Code: handoff-wip/r13-notices-wip at 52fecf952d5eac519203c5d36d3b29b139545a61 (main 33fe6194ce merged). It is 8199faf10d, the squashed group, plus "wip" commits for the live review.
 handoff-wip/r13-notices still points at 8199faf10d, which the live review answered with N1 to N12: do not hand that one in.
 The first commit of the group, 4feb0aa9b3, holds D12-s2-78 alone and must stay its own commit.
 
@@ -16,7 +16,7 @@ Done
 
 Open runs, ended with this session, no result
 - pins: 49 unpinned sites, no stale one.
-- tests/features.py on this code: no red line in the part that had run.
+- tests/features.py: the run one commit earlier had two red lines when it was ended (the switch with no state, the learner-feeder census), both expectations of the tests. Both are corrected at this head; the census passes when its block is run alone. The rest of the script has not been read to its end on this code.
 
 Next
 1. cd to a worktree of the branch: PYTHONPATH=tests/hastub python3 tests/mutation_table.py --scope changed --base origin/main --pin-killed --jobs 3 --scripts tests/block_duty.py,tests/guard_pins.py,tests/features_surface.py,tests/features_dhw.py (about an hour; then the same with --max 0 and no --scripts). A survivor needs a check.
