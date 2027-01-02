@@ -1,0 +1,96 @@
+duty      boost  cycle 0 tank 52.0        answer=None         plan= 0.00 kWh set-point=30
+duty      boost  cycle 1 tank 51.0        answer=None         plan= 0.00 kWh set-point=30
+duty      boost  cycle 2 tank 51.0 charge answer=pump_heats   plan= 4.83 kWh set-point=55
+duty      boost  cycle 3 tank 54.0 charge answer=handed_back  plan= 4.51 kWh set-point=30
+duty      boost  cycle 4 tank 53.0        answer=pump_heats   plan= 4.77 kWh set-point=30
+duty      boost  cycle 5 tank 52.0        answer=handed_back  plan= 4.85 kWh set-point=30
+duty      change cycle 0 tank 48.0 charge answer=None         plan= 0.00 kWh set-point=30
+duty      change cycle 1 tank 54.0 charge answer=pump_heats   plan= 4.37 kWh set-point=30
+duty      change cycle 2 tank 51.0        answer=pump_heats   plan= 4.83 kWh set-point=55
+duty      change cycle 3 tank 50.0        answer=handed_back  plan= 4.93 kWh set-point=55
+duty      change cycle 4 tank 54.0        answer=None         plan= 0.00 kWh set-point=30
+duty      disinf cycle 0 tank 52.0        answer=None         plan= 0.00 kWh set-point=30
+duty      disinf cycle 1 tank 51.0        answer=None         plan= 0.00 kWh set-point=30
+duty      disinf cycle 2 tank 57.0 charge answer=None         plan= 0.00 kWh set-point=60
+duty      disinf cycle 3 tank 60.0 charge answer=pump_heats   plan= 3.88 kWh set-point=30
+duty      disinf cycle 4 tank 58.0        answer=pump_heats   plan= 4.18 kWh set-point=30
+duty      own    cycle 0 tank 52.0        answer=None         plan= 0.00 kWh set-point=30
+duty      own    cycle 1 tank 51.0        answer=None         plan= 0.00 kWh set-point=30
+duty      own    cycle 2 tank 51.0 charge answer=pump_heats   plan= 4.83 kWh set-point=55
+duty      own    cycle 3 tank 54.0 charge answer=handed_back  plan= 4.51 kWh set-point=30
+duty      own    cycle 4 tank 53.0        answer=pump_heats   plan= 4.77 kWh set-point=30
+duty      own    cycle 5 tank 50.0        answer=handed_back  plan= 5.07 kWh set-point=30
+duty      own    cycle 6 tank 54.0        answer=None         plan= 0.00 kWh set-point=30
+duty      own    cycle 7 tank 52.0        answer=None         plan= 0.00 kWh set-point=30
+hyst      boost  cycle 0 tank 52.0        answer=None         plan= 0.00 kWh set-point=30
+hyst      boost  cycle 1 tank 51.0        answer=None         plan= 0.00 kWh set-point=30
+hyst      boost  cycle 2 tank 51.0 charge answer=pump_heats   plan= 4.74 kWh set-point=55
+hyst      boost  cycle 3 tank 54.0 charge answer=handed_back  plan= 4.51 kWh set-point=30
+hyst      boost  cycle 4 tank 53.0        answer=pump_heats   plan= 4.75 kWh set-point=30
+hyst      boost  cycle 5 tank 52.0        answer=pump_heats   plan= 4.86 kWh set-point=30
+hyst      change cycle 0 tank 48.0 charge answer=None         plan= 0.00 kWh set-point=30
+hyst      change cycle 1 tank 54.0 charge answer=None         plan= 0.00 kWh set-point=30
+hyst      change cycle 2 tank 51.0        answer=None         plan= 0.00 kWh set-point=30
+hyst      change cycle 3 tank 50.0        answer=None         plan= 0.00 kWh set-point=30
+hyst      change cycle 4 tank 54.0        answer=None         plan= 0.00 kWh set-point=30
+hyst      disinf cycle 0 tank 52.0        answer=None         plan= 0.00 kWh set-point=30
+hyst      disinf cycle 1 tank 51.0        answer=None         plan= 0.00 kWh set-point=30
+hyst      disinf cycle 2 tank 57.0 charge answer=None         plan= 0.00 kWh set-point=60
+hyst      disinf cycle 3 tank 60.0 charge answer=None         plan= 0.00 kWh set-point=30
+hyst      disinf cycle 4 tank 58.0        answer=None         plan= 0.00 kWh set-point=30
+hyst      own    cycle 0 tank 52.0        answer=None         plan= 0.00 kWh set-point=30
+hyst      own    cycle 1 tank 51.0        answer=None         plan= 0.00 kWh set-point=30
+hyst      own    cycle 2 tank 51.0 charge answer=None         plan= 0.00 kWh set-point=30
+hyst      own    cycle 3 tank 54.0 charge answer=None         plan= 0.00 kWh set-point=30
+hyst      own    cycle 4 tank 53.0        answer=None         plan= 0.00 kWh set-point=30
+hyst      own    cycle 5 tank 50.0        answer=None         plan= 0.00 kWh set-point=30
+hyst      own    cycle 6 tank 54.0        answer=None         plan= 0.00 kWh set-point=30
+hyst      own    cycle 7 tank 52.0        answer=None         plan= 0.00 kWh set-point=30
+no switch boost  cycle 0 tank 52.0        answer=None         plan= 0.00 kWh set-point=30
+no switch boost  cycle 1 tank 51.0        answer=None         plan= 0.00 kWh set-point=30
+no switch boost  cycle 2 tank 51.0 charge answer=pump_heats   plan= 4.90 kWh set-point=55
+no switch boost  cycle 3 tank 54.0 charge answer=pump_heats   plan= 4.62 kWh set-point=55
+no switch boost  cycle 4 tank 53.0        answer=pump_heats   plan= 4.71 kWh set-point=55
+no switch boost  cycle 5 tank 52.0        answer=handed_back  plan= 4.87 kWh set-point=30
+no switch change cycle 0 tank 48.0 charge answer=None         plan= 0.00 kWh set-point=30
+no switch change cycle 1 tank 54.0 charge answer=pump_heats   plan= 4.56 kWh set-point=55
+no switch change cycle 2 tank 51.0        answer=pump_heats   plan= 4.90 kWh set-point=55
+no switch change cycle 3 tank 50.0        answer=handed_back  plan= 4.99 kWh set-point=30
+no switch change cycle 4 tank 54.0        answer=None         plan= 0.00 kWh set-point=30
+no switch disinf cycle 0 tank 52.0        answer=None         plan= 0.00 kWh set-point=30
+no switch disinf cycle 1 tank 51.0        answer=None         plan= 0.00 kWh set-point=30
+no switch disinf cycle 2 tank 57.0 charge answer=None         plan= 0.00 kWh set-point=60
+no switch disinf cycle 3 tank 60.0 charge answer=pump_heats   plan= 4.00 kWh set-point=55
+no switch disinf cycle 4 tank 58.0        answer=pump_heats   plan= 4.18 kWh set-point=55
+no switch own    cycle 0 tank 52.0        answer=None         plan= 0.00 kWh set-point=30
+no switch own    cycle 1 tank 51.0        answer=None         plan= 0.00 kWh set-point=30
+no switch own    cycle 2 tank 51.0 charge answer=pump_heats   plan= 4.90 kWh set-point=55
+no switch own    cycle 3 tank 54.0 charge answer=pump_heats   plan= 4.62 kWh set-point=55
+no switch own    cycle 4 tank 53.0        answer=pump_heats   plan= 4.71 kWh set-point=55
+no switch own    cycle 5 tank 50.0        answer=handed_back  plan= 5.13 kWh set-point=30
+no switch own    cycle 6 tank 54.0        answer=None         plan= 0.00 kWh set-point=30
+no switch own    cycle 7 tank 52.0        answer=None         plan= 0.00 kWh set-point=30
+none      boost  cycle 0 tank 52.0        answer=None         plan= 0.00 kWh set-point=30
+none      boost  cycle 1 tank 51.0        answer=None         plan= 0.00 kWh set-point=30
+none      boost  cycle 2 tank 51.0 charge answer=pump_heats   plan= 4.83 kWh set-point=55
+none      boost  cycle 3 tank 54.0 charge answer=handed_back  plan= 4.51 kWh set-point=30
+none      boost  cycle 4 tank 53.0        answer=pump_heats   plan= 4.77 kWh set-point=30
+none      boost  cycle 5 tank 52.0        answer=pump_heats   plan= 4.85 kWh set-point=30
+none      change cycle 0 tank 48.0 charge answer=None         plan= 0.00 kWh set-point=30
+none      change cycle 1 tank 54.0 charge answer=None         plan= 0.00 kWh set-point=30
+none      change cycle 2 tank 51.0        answer=None         plan= 0.00 kWh set-point=30
+none      change cycle 3 tank 50.0        answer=None         plan= 0.00 kWh set-point=30
+none      change cycle 4 tank 54.0        answer=None         plan= 0.00 kWh set-point=30
+none      disinf cycle 0 tank 52.0        answer=None         plan= 0.00 kWh set-point=30
+none      disinf cycle 1 tank 51.0        answer=None         plan= 0.00 kWh set-point=30
+none      disinf cycle 2 tank 57.0 charge answer=None         plan= 0.00 kWh set-point=60
+none      disinf cycle 3 tank 60.0 charge answer=None         plan= 0.00 kWh set-point=30
+none      disinf cycle 4 tank 58.0        answer=None         plan= 0.00 kWh set-point=30
+none      own    cycle 0 tank 52.0        answer=None         plan= 0.00 kWh set-point=30
+none      own    cycle 1 tank 51.0        answer=None         plan= 0.00 kWh set-point=30
+none      own    cycle 2 tank 51.0 charge answer=None         plan= 0.00 kWh set-point=30
+none      own    cycle 3 tank 54.0 charge answer=None         plan= 0.00 kWh set-point=30
+none      own    cycle 4 tank 53.0        answer=None         plan= 0.00 kWh set-point=30
+none      own    cycle 5 tank 50.0        answer=None         plan= 0.00 kWh set-point=30
+none      own    cycle 6 tank 54.0        answer=None         plan= 0.00 kWh set-point=30
+none      own    cycle 7 tank 52.0        answer=None         plan= 0.00 kWh set-point=30

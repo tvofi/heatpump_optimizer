@@ -1,0 +1,45 @@
+# no lag column: made before --lag existed (0 min). 'new' in rows that never hand back is the design; the rows of day and dead are in tank30-try.txt
+s48   start=quiet  supply=no  today     trusted=  0.0 % pump= 4.00 kWh/d short= 0.00 K h/d lowest=50.0 hand-backs=0 last trusted day=-1.0
+s48   start=quiet  supply=no  reviewed  trusted=100.0 % pump= 0.00 kWh/d short= 0.00 K h/d lowest=48.0 hand-backs=0 last trusted day=30.0
+s48   start=quiet  supply=no  flag      trusted=100.0 % pump= 0.00 kWh/d short= 0.00 K h/d lowest=48.0 hand-backs=0 last trusted day=30.0
+s48   start=quiet  supply=no  new       trusted=100.0 % pump= 0.00 kWh/d short= 0.00 K h/d lowest=48.0 hand-backs=0 last trusted day=30.0
+s48   start=charge supply=no  today     trusted=  0.0 % pump= 4.00 kWh/d short= 0.00 K h/d lowest=50.0 hand-backs=0 last trusted day=-1.0
+s48   start=charge supply=no  reviewed  trusted=  0.1 % pump= 4.00 kWh/d short= 0.00 K h/d lowest=50.0 hand-backs=1 last trusted day=0.0
+s48   start=charge supply=no  flag      trusted=100.0 % pump= 0.02 kWh/d short= 0.00 K h/d lowest=48.0 hand-backs=0 last trusted day=30.0
+s48   start=charge supply=no  new       trusted=100.0 % pump= 0.02 kWh/d short= 0.00 K h/d lowest=48.0 hand-backs=0 last trusted day=30.0
+s48   start=boost  supply=no  today     trusted=  0.0 % pump= 4.00 kWh/d short= 0.00 K h/d lowest=50.0 hand-backs=0 last trusted day=-1.0
+s48   start=boost  supply=no  reviewed  trusted=100.0 % pump= 0.01 kWh/d short= 0.00 K h/d lowest=48.0 hand-backs=0 last trusted day=30.0
+s48   start=boost  supply=no  flag      trusted=100.0 % pump= 0.01 kWh/d short= 0.00 K h/d lowest=48.0 hand-backs=0 last trusted day=30.0
+s48   start=boost  supply=no  new       trusted=100.0 % pump= 0.01 kWh/d short= 0.00 K h/d lowest=48.0 hand-backs=0 last trusted day=30.0
+s46   start=quiet  supply=no  today     trusted=  0.0 % pump= 4.27 kWh/d short= 0.00 K h/d lowest=50.0 hand-backs=0 last trusted day=-1.0
+s46   start=quiet  supply=no  reviewed  trusted=100.0 % pump= 0.00 kWh/d short= 0.00 K h/d lowest=46.0 hand-backs=0 last trusted day=30.0
+s46   start=quiet  supply=no  new       trusted=100.0 % pump= 0.00 kWh/d short= 0.00 K h/d lowest=46.0 hand-backs=0 last trusted day=30.0
+s46   start=charge supply=no  today     trusted=  0.0 % pump= 4.28 kWh/d short= 0.00 K h/d lowest=50.0 hand-backs=0 last trusted day=-1.0
+s46   start=charge supply=no  reviewed  trusted=  0.1 % pump= 4.28 kWh/d short= 0.00 K h/d lowest=50.0 hand-backs=1 last trusted day=0.0
+s46   start=charge supply=no  new       trusted=100.0 % pump= 0.02 kWh/d short= 0.00 K h/d lowest=46.0 hand-backs=0 last trusted day=30.0
+s51   start=quiet  supply=no  today     trusted=  0.0 % pump= 3.33 kWh/d short= 0.00 K h/d lowest=51.0 hand-backs=0 last trusted day=-1.0
+s51   start=quiet  supply=no  reviewed  trusted=100.0 % pump= 0.00 kWh/d short= 0.00 K h/d lowest=50.8 hand-backs=0 last trusted day=30.0
+s51   start=quiet  supply=no  new       trusted=100.0 % pump= 0.00 kWh/d short= 0.00 K h/d lowest=50.8 hand-backs=0 last trusted day=30.0
+s51   start=charge supply=no  today     trusted=  0.0 % pump= 3.35 kWh/d short= 0.00 K h/d lowest=51.0 hand-backs=0 last trusted day=-1.0
+s51   start=charge supply=no  reviewed  trusted= 98.2 % pump= 0.06 kWh/d short= 0.00 K h/d lowest=50.8 hand-backs=1 last trusted day=30.0
+s51   start=charge supply=no  new       trusted=100.0 % pump= 0.02 kWh/d short= 0.00 K h/d lowest=50.8 hand-backs=0 last trusted day=30.0
+near  start=quiet  supply=no  today     trusted=  0.0 % pump= 4.79 kWh/d short= 0.00 K h/d lowest=50.0 hand-backs=0 last trusted day=-1.0
+near  start=quiet  supply=no  reviewed  trusted=100.0 % pump= 0.00 kWh/d short= 0.00 K h/d lowest=45.0 hand-backs=0 last trusted day=30.0
+near  start=quiet  supply=no  new       trusted=100.0 % pump= 0.00 kWh/d short= 0.00 K h/d lowest=45.0 hand-backs=0 last trusted day=30.0
+near  start=charge supply=no  today     trusted=  0.0 % pump= 4.80 kWh/d short= 0.00 K h/d lowest=50.0 hand-backs=0 last trusted day=-1.0
+near  start=charge supply=no  reviewed  trusted=  0.1 % pump= 4.80 kWh/d short= 0.00 K h/d lowest=50.0 hand-backs=1 last trusted day=0.0
+near  start=charge supply=no  new       trusted=100.0 % pump= 0.02 kWh/d short= 0.00 K h/d lowest=45.0 hand-backs=0 last trusted day=30.0
+s48   start=charge supply=yes today     trusted=  0.0 % pump= 2.64 kWh/d short= 0.00 K h/d lowest=48.0 hand-backs=0 last trusted day=-1.0
+s48   start=charge supply=yes new       trusted=100.0 % pump= 0.00 kWh/d short= 0.00 K h/d lowest=48.0 hand-backs=0 last trusted day=30.0
+day   start=charge supply=yes today     trusted=  0.0 % pump= 2.73 kWh/d short= 0.09 K h/d lowest=39.9 hand-backs=0 last trusted day=-1.0
+day   start=charge supply=yes new       trusted= 91.5 % pump= 0.30 kWh/d short= 0.17 K h/d lowest=39.8 hand-backs=1 last trusted day=30.0
+dead  start=charge supply=yes today     trusted=  0.0 % pump= 4.98 kWh/d short= 1.31 K h/d lowest=38.8 hand-backs=0 last trusted day=-1.0
+dead  start=charge supply=yes new       trusted=  7.6 % pump= 4.84 kWh/d short= 1.34 K h/d lowest=38.8 hand-backs=1 last trusted day=2.3
+day   start=quiet  supply=no  today     trusted=  0.0 % pump= 4.03 kWh/d short= 0.00 K h/d lowest=46.5 hand-backs=0 last trusted day=-1.0
+day   start=quiet  supply=no  reviewed  trusted= 34.3 % pump= 2.70 kWh/d short= 0.09 K h/d lowest=39.8 hand-backs=1 last trusted day=10.3
+day   start=quiet  supply=no  flag      trusted= 34.3 % pump= 2.70 kWh/d short= 0.09 K h/d lowest=39.8 hand-backs=1 last trusted day=10.3
+day   start=quiet  supply=no  newfree*     trusted= 91.5 % pump= 0.30 kWh/d short= 0.17 K h/d lowest=39.8 hand-backs=1 last trusted day=30.0
+dead  start=quiet  supply=no  today     trusted=  0.0 % pump= 4.84 kWh/d short= 0.00 K h/d lowest=45.4 hand-backs=0 last trusted day=-1.0
+dead  start=quiet  supply=no  reviewed  trusted=  7.6 % pump= 4.58 kWh/d short= 0.03 K h/d lowest=41.7 hand-backs=1 last trusted day=2.3
+dead  start=quiet  supply=no  flag      trusted=  7.6 % pump= 4.58 kWh/d short= 0.03 K h/d lowest=41.7 hand-backs=1 last trusted day=2.3
+dead  start=quiet  supply=no  newfree*     trusted=  7.6 % pump= 4.80 kWh/d short= 1.36 K h/d lowest=38.8 hand-backs=1 last trusted day=2.3

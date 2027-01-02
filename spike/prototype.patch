@@ -21,7 +21,7 @@ index 06a95de742..f8f65922cd 100644
          config["zones"] = zones  # their bands at home, which the set-back figures no longer give (``zone_away_drops``)
      return config, dhw
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index 12cc9493fa..a0bf8ce0e8 100644
+index 12cc9493fa..156a61ae99 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
 @@ -3249,7 +3249,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
@@ -29,7 +29,7 @@ index 12cc9493fa..a0bf8ce0e8 100644
              entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
              measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
 -            draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
-+            draw=self._accuracy.draw, **self._legionella.arbiter_view(), source_heats_tank=hybrid_source.observed(self).makes_hot_water, outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
++            draw=self._accuracy.draw, **self._legionella.arbiter_view(), source_first=hybrid_source.observed(self).source_first, outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
              house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None)
  
      def diagnostics_state(self) -> CoordinatorDiagnostics:
@@ -47,7 +47,7 @@ index 12cc9493fa..a0bf8ce0e8 100644
          n = len(horizon.prices)
          band = solve_record.solve_band(self._accuracy.draw, ctx._thermal_params, ctx._config, dt_util.now().timestamp())
 +        hybrid_source.observe(self, **hybrid_source.cycle_fields(hybrid_source.observed(self), ctx._config, hybrid_source.flags_of(self), ctx._thermal_params,
-+                              _live_reader(self), cooling=bool(self._pump_signals.mode.cooling), pump_heats=duty_switch.record_for(self).charging))
++                              _live_reader(self), now=solve_now, cooling=bool(self._pump_signals.mode.cooling), take_charges=duty_switch.record_for(self).take_charges))
          config, params, state = self._solve_hubs(n, banded=True, band=band)
          space_pins, dhw_pins = self._manual_pins(solve_now, n)
          # The opt-in fuse guard (#3): a hard per-step ceiling on heat pump
@@ -72,10 +72,10 @@ index 12cc9493fa..a0bf8ce0e8 100644
          (coord._indoor_humidity_value(), ctx._current_state.room_temperature, (ctx._config.target_temperature if base is None else base.config.target_temp)),
          (coord._mode != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
 diff --git a/custom_components/heatpump_optimizer/duty_switch.py b/custom_components/heatpump_optimizer/duty_switch.py
-index 3b1ec5f313..eb77290896 100644
+index 3b1ec5f313..5483a07923 100644
 --- a/custom_components/heatpump_optimizer/duty_switch.py
 +++ b/custom_components/heatpump_optimizer/duty_switch.py
-@@ -534,6 +534,11 @@ class _Record:
+@@ -534,6 +534,31 @@ class _Record:
      charge: bool | None = None
      charge_peak_c: float | None = None
  
@@ -84,14 +84,59 @@ index 3b1ec5f313..eb77290896 100644
 +        """Whether a hot-water charge runs: the control pass's word, else the last solve's."""
 +        return self.solved_charge if self.charge is None else self.charge
 +
++    #: No hot water was asked for and no charge ran as the last pass ended, its gate written, with the tank left to the
++    #: other source: a charge that begins now is the pump's own doing. A charge under way belongs to the order before.
++    gate_stood: bool = False
++    #: Since the last solve read them: a charge ran; one began under a gate that stood.
++    charged: bool = False
++    unasked: bool = False
++
++    def end_pass(self, gated: bool) -> None:
++        """A Control pass wrote its row; ``gated``: the gate, nothing asking for hot water, the tank the other source's."""
++        self.gate_stood = gated and not self.charge
++
++    def take_charges(self, left: bool) -> tuple[bool, bool]:
++        """Whether a charge ran and whether one was unasked, read and cleared by the solve. With no Control pass its own last reading is the pass (``left``: the tank was the source's)."""
++        charged, unasked = self.charged or self.charging, self.unasked
++        if self.charge is None:
++            unasked = self.solved_charge and self.gate_stood
++            self.gate_stood = left and not self.solved_charge
++        self.charged = self.unasked = False
++        return charged, unasked
++
      def drop_episodes(self) -> None:
          """Drop the open switch and approach episodes uncounted."""
          self.learner.episode = self.approach_ep = None
+@@ -592,6 +617,7 @@ def note_mode_write(rec: _Record, when: datetime, old: Any, new: Any, ctx: Switc
+ 
+ async def note_pass(rec: _Record, when: datetime, ctx: SwitchContext) -> None:
+     """Each arbiter pass: load once, confirm a pending edge, judge the episode, save a change."""
++    rec.gate_stood = rec.gate_stood and rec.charge is None  # a Control pass writes its row anew (``end_pass``), or none
+     await _load(rec)
+     running_signal.confirm(rec.signal, when)
+     rec.dirty = rec.learner.note_pass(when, ctx, rec.signal.tracker.pending is not None) or rec.dirty
+@@ -929,6 +955,8 @@ def note_charge(rec: _Record, reader: Any, entities: Any, combi: bool, off: bool
+     if read is None:
+         read = _fallback_charge(rec, tank, below_c, top_c, step)
+     rec.charge = read
++    rec.charged |= read
++    rec.unasked |= read and rec.gate_stood and step is None and hold_at is None
+     rec.charge_peak_c = max(tank, rec.charge_peak_c or tank) if read and tank is not None else None
+     _update_run_open(rec, tank, below_c, read, step, hold_at)
+ 
 diff --git a/custom_components/heatpump_optimizer/hybrid_source.py b/custom_components/heatpump_optimizer/hybrid_source.py
-index aac1acb17c..0795527acd 100644
+index aac1acb17c..f694955b31 100644
 --- a/custom_components/heatpump_optimizer/hybrid_source.py
 +++ b/custom_components/heatpump_optimizer/hybrid_source.py
-@@ -27,6 +27,7 @@ import numpy as np
+@@ -20,6 +20,7 @@ from __future__ import annotations
+ import math
+ from collections.abc import Callable, Mapping
+ from dataclasses import dataclass, replace
++from datetime import datetime, timedelta
+ from typing import Any, TypeGuard
+ from weakref import WeakKeyDictionary
+ 
+@@ -27,6 +28,7 @@ import numpy as np
  
  from . import heat_price
  from .const import (
@@ -99,7 +144,7 @@ index aac1acb17c..0795527acd 100644
      CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
      CONF_HYBRID_SOURCE_COST_ENTITY,
      CONF_HYBRID_SOURCE_ENABLED,
-@@ -42,7 +43,7 @@ from .const import (
+@@ -42,7 +44,7 @@ from .const import (
  from .entry_config import EntryConfig
  from .inputs import UNBOUNDED
  from .payload import HybridSource, HybridSourceView, SpaceForecastStep
@@ -108,7 +153,7 @@ index aac1acb17c..0795527acd 100644
  from .valve_store import SecondSource, SourceStep
  from .wood_fuel import cheaper_steps, wood_furnace_on
  
-@@ -124,6 +125,27 @@ class Observed:
+@@ -124,6 +126,35 @@ class Observed:
      reading: Any = None
      interval: tuple[float, float] | None = None
      settled: tuple[float, float] | None = None
@@ -121,11 +166,19 @@ index aac1acb17c..0795527acd 100644
 +    fall: tuple[float, float] | None = None
 +    #: a first short reading, C: an ordinary dip until the next reading says otherwise
 +    dip: float | None = None
++    #: handed back, the source let the tank come near its minimum: no try of it until then
++    rest_until: datetime | None = None
 +
 +    @property
 +    def makes_hot_water(self) -> bool:
 +        """The one answer: the source makes the hot water now."""
 +        return self.hot_water is None
++
++    @property
++    def source_first(self) -> bool:
++        """The pump's own thermostat stays at its gate between planned charges: the source makes the hot water, or,
++        handed back, has its one try a day to start before the pump and show that it heats."""
++        return self.hot_water is None or (self.hot_water == "handed_back" and self.rest_until is None)
 +
 +    @property
 +    def tank_fields(self) -> dict[str, Any]:
@@ -136,12 +189,14 @@ index aac1acb17c..0795527acd 100644
  
  
  _DEFAULT_OBSERVED = Observed()
-@@ -177,6 +199,75 @@ def take_settled(coord: Any) -> tuple[float, float] | None:
+@@ -177,6 +208,88 @@ def take_settled(coord: Any) -> tuple[float, float] | None:
      return settled
  
  
 +#: A rise this far with no hot water from the pump is the source at work, K: over a probe's settling after a draw, under a source's band.
 +SEEN_RISE_K = 3.0
++#: A source that is out costs a house whose pump keeps the tank by its own thermostat one cooler tank a try: a day's use.
++TRY_EVERY = timedelta(hours=24)
 +#: What a solve plans with while the source holds the tank: no use, no target for it, no loss.
 +HELD_TANK: dict[str, Any] = {**NO_HOT_WATER_USE, "dhw_cooling_rate": 0.0}
 +
@@ -177,6 +232,15 @@ index aac1acb17c..0795527acd 100644
 +    return fall_after(seen.fall, tank, short, pump_heats)
 +
 +
++def _rest(seen: Observed, params: Any, tank: float | None, fall: Any, now: datetime) -> datetime | None:
++    """Until when a handed-back source gets no try: a day from the reading within ``SEEN_RISE_K`` of the minimum."""
++    if fall is None:
++        return None
++    if tank is not None and store_short_of_tap(params, tank - SEEN_RISE_K):
++        return now + TRY_EVERY
++    return seen.rest_until if seen.rest_until is not None and now < seen.rest_until else None
++
++
 +def _tank_reason(params: Any, tank: float | None, short: bool, unasked: bool, fall: Any) -> str | None:
 +    """Why an available source does not make the hot water now; ``None`` where it does."""
 +    if not params.dhw_enabled:
@@ -191,9 +255,10 @@ index aac1acb17c..0795527acd 100644
 +
 +
 +def cycle_fields(seen: Observed, config: Mapping[str, Any] | None, flags: HybridFlags, params: Any, reader: Any, *,
-+                 cooling: bool, pump_heats: bool, unasked: bool = False) -> dict[str, Any]:
++                 now: datetime, cooling: bool, take_charges: Callable[[bool], tuple[bool, bool]]) -> dict[str, Any]:
 +    """What a cycle writes into :class:`Observed` before its solve: the season switch's reading, and on it whether
-+    the source makes the hot water now. ``pump_heats``: the pump made hot water since the reading before."""
++    the source makes the hot water now. ``take_charges`` (``duty_switch``): whether the
++    pump made hot water since the reading before, and whether unasked."""
 +    if not configured(config):
 +        return {"reading": None}
 +    reading, cost = _read_inputs(config, reader)
@@ -202,17 +267,18 @@ index aac1acb17c..0795527acd 100644
 +    if not (offered(config) and config.get(CONF_HYBRID_SOURCE_OWNS_DHW)):
 +        return source
 +    tank = reader.read(CONF_DHW_TEMP_ENTITY).ok_value
++    pump_heats, unasked = take_charges(seen.makes_hot_water)
 +    dip = None if unasked else _dip(seen, params, tank)
 +    short = dip is None and tank is not None and store_short_of_tap(params, tank)
 +    fall = _fall(seen, tank, short, why, pump_heats, unasked)
 +    why = why or _tank_reason(params, tank, short, unasked, fall)
-+    return {**source, "hot_water": why, "fall": fall, "dip": dip if why is None else None}
++    return {**source, "hot_water": why, "fall": fall, "dip": dip if why is None else None, "rest_until": _rest(seen, params, tank, fall, now)}
 +
 +
  def refusal(config: Mapping[str, Any] | None) -> str | None:
      """D7: why a configured mode cannot run on this plant, as an error key; ``None`` where it can.
  
-@@ -253,28 +344,15 @@ def _read_inputs(config: Mapping[str, Any], reader: Any) -> tuple[Any, float | N
+@@ -253,28 +366,15 @@ def _read_inputs(config: Mapping[str, Any], reader: Any) -> tuple[Any, float | N
      return reading, cost
  
  
@@ -248,7 +314,7 @@ index aac1acb17c..0795527acd 100644
  
  
  def pending_settlement(
-@@ -286,7 +364,7 @@ def pending_settlement(
+@@ -286,7 +386,7 @@ def pending_settlement(
      reading, cost = _read_inputs(config, reader)
      return {
          "hybrid_basis": True,
@@ -257,7 +323,7 @@ index aac1acb17c..0795527acd 100644
          "hybrid_cost": cost,
      }
  
-@@ -503,6 +581,9 @@ def view_from_parts(
+@@ -503,6 +603,9 @@ def view_from_parts(
          "cost_per_kwh": cost,
      }
      out.update(metrics)
@@ -281,14 +347,14 @@ index 82efad3e7a..12cacd86f6 100644
  
  class HybridSourceView(TypedDict, total=False):
 diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
-index 358546a7ea..e83f3369e8 100644
+index 358546a7ea..e4f25dd467 100644
 --- a/custom_components/heatpump_optimizer/pump_arbiter.py
 +++ b/custom_components/heatpump_optimizer/pump_arbiter.py
 @@ -366,6 +366,7 @@ class ArbiterInputs:
      house_measured: bool = True
      cycle_duty: str | None = None  # ``LegionellaGuard.cycle_duty``
      cycle_refused: bool = False  # a person ended the cycle and that interrupt stands
-+    source_heats_tank: bool = False  # the other heat source makes the hot water now (``hybrid_source.makes_hot_water``)
++    source_first: bool = False  # the tank is the other source's to start on (``hybrid_source.Observed.source_first``)
  
      @property
      def entry_id(self) -> str | None:
@@ -297,16 +363,25 @@ index 358546a7ea..e83f3369e8 100644
      reading = pump_mode.capability(getattr(_slot_state(inp, "mode"), "state", None))
      space_off, dhw_off = boost.blocks(boost.held_for(coord), now)
 -    charges = row.mode is not None or dhw_off or bool (supply_on(inp) and reading.known and reading.dhw)
-+    charges = row.mode is not None or dhw_off or inp.source_heats_tank or bool (supply_on(inp) and reading.known and reading.dhw)
++    charges = row.mode is not None or dhw_off or inp.source_first or bool (supply_on(inp) and reading.known and reading.dhw)
      if charges and _disinfecting(inp, "space") == "space":
          row = replace(row, dhw_setpoint=_bounded(inp, "dhw_setpoint", _dhw_gate_c(inp), rounding="down"))
      if space_off and row.space_setpoint is not None and not _flow_unit(inp.config):
-@@ -1340,7 +1341,7 @@ def _sweep_tank_cold(inp: ArbiterInputs) -> bool:
+@@ -1235,6 +1236,8 @@ def _settle(held: ArbiterState | None, inp: ArbiterInputs) -> flow_anchor.Served
+ 
+ def _note_pass(held: ArbiterState, inp: ArbiterInputs, duty: str | None, boosted: bool, now: datetime, rec: Any = None) -> None:
+     """Record this Control pass on ``held`` (a frost hold's as ``idle``) and its swap log; hand it to ``inp.draw``."""
++    if rec is not None:
++        rec.end_pass(inp.source_first and duty in ("idle", "space") and not inp.disinfecting)
+     held.last_pass = _pass_record(held, inp, "idle" if held.frost_holding else duty, boosted, now, rec)
+     draw_range.note_pass(inp.draw, held.last_pass)
+     held.swaps.take(_settle(held, inp), held.last_pass, FEEDBACK_START_HOLD)
+@@ -1340,7 +1343,7 @@ def _sweep_tank_cold(inp: ArbiterInputs) -> bool:
      """A sweep's pass with the tank below the pump's hot-water start
      temperature (:func:`_dhw_start_below_c`; never with none read)."""
      tank, below = finite_float(getattr(inp.state, "dhw_temperature", None)), _dhw_start_below_c(inp)
 -    return _experiment_kind(inp) == KIND_SWEEP and tank is not None and below is not None and tank < below
-+    return _experiment_kind(inp) == KIND_SWEEP and not inp.source_heats_tank and tank is not None and below is not None and tank < below
++    return _experiment_kind(inp) == KIND_SWEEP and not inp.source_first and tank is not None and below is not None and tank < below
  
  
  def block_cold_lease(inp: ArbiterInputs, now: datetime, room_k: float = 0.0, outdoor_k: float = 0.0) -> bool:

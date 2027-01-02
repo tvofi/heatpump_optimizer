@@ -6,6 +6,7 @@ Null control: the first row, a tank the source holds, never leaves the source.
 import sys
 sys.path[:0] = ["custom_components", "tests", "tests/hastub"]
 from dataclasses import replace
+from datetime import datetime, timezone
 from types import SimpleNamespace as NS
 from heatpump_optimizer import hybrid_source as hs
 from heatpump_optimizer.thermal_model import ThermalParameters
@@ -13,6 +14,7 @@ CFG = {"hybrid_source_enabled": True, "hybrid_source_cost": 0.9, "hybrid_source_
 hs.offered = lambda config: True
 P = ThermalParameters()
 P.dhw_enabled = True
+NOW = datetime(2026, 1, 15, tzinfo=timezone.utc)
 
 
 def run(name, track):
@@ -22,7 +24,7 @@ def run(name, track):
         sw = {"on": NS(ok=True, flag=True, stale=False, value=1), "off": NS(ok=True, flag=False, stale=False, value=0), "unknown": NS(ok=False, flag=None, stale=False, value=None),
               "stale": NS(ok=False, flag=None, stale=True, value=None)}[avail]
         reader = NS(read_bool=lambda *a, **k: sw, read=lambda key: NS(ok=tank is not None, ok_value=tank, value=tank))
-        seen = replace(seen, **hs.cycle_fields(seen, CFG, hs.HybridFlags(enabled=avail != "disabled"), P, reader, cooling=False, pump_heats="pump" in flags or "unasked" in flags, unasked="unasked" in flags))
+        seen = replace(seen, **hs.cycle_fields(seen, CFG, hs.HybridFlags(enabled=avail != "disabled"), P, reader, now=NOW, cooling=False, take_charges=lambda left: ("pump" in flags or "unasked" in flags, "unasked" in flags)))
         out.append(f"{tank}{''.join(' ' + f for f in flags)}: {seen.hot_water or 'SOURCE'}{'' if seen.dip is None else ' (dip)'}")
     print(f"{name}\n    " + " | ".join(out))
 
