@@ -1488,7 +1488,7 @@ def _fa_house(name, answer, verdict=None, age=0, *, amps=22, blocked=False, admi
     if verdict is not None:
         c._fuse_advisor, c._fuse_advisor_due = dict(verdict), _R9F13_NOW + timedelta(days=7 - age)
     if stored is not None:
-        c._fuse.restore({"fuse_advisor": stored[0], "fuse_advisor_due": (_R9F13_NOW + timedelta(days=7 - stored[1])).isoformat()}, _fh_dt.DEFAULT_TIME_ZONE)
+        c._fuse.restore({"fuse_advisor": stored[0], "fuse_advisor_due": (_R9F13_NOW + timedelta(days=7 - stored[1])).isoformat()}, _fh_dt.DEFAULT_TIME_ZONE, c._ctx._config.main_fuse_amperes)
     if blocked:
         c._pump_signals = SimpleNamespace(space_blocked=True, dhw_blocked=False, mode=c._pump_signals.mode)
     try:
