@@ -63,7 +63,7 @@ def reading_ok(health: InputHealth | None, key: str | None) -> bool:
     model's constructor default or its last seed, never a measurement. The
     entities gate on this so a default cannot be read as a reading.
     """
-    reading = None if health is None else health.readings.get(key)
+    reading = None if health is None or key is None else health.readings.get(key)
     return bool(reading is not None and reading.entity_id and reading.ok)
 
 

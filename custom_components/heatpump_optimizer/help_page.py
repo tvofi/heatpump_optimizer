@@ -206,8 +206,6 @@ def _group_facts(src: PageSource, cfg: EntryConfig, now: datetime) -> dict[str, 
     """
     out: dict[str, Any] = {"house_group_floor": None, "room_floors": {}, "groups": []}
     groups, config, hour = src.inputs.params.zone_groups, src.inputs.opt_config, now.hour + now.minute / 60
-    if not groups:
-        return out
     floors = {
         zone.group_id: round(float(own.in_force_at(now).get_temp_bounds(hour, now)[0]), 2)
         for zone, own in zip(config.zones, zone_configs(config))
@@ -267,17 +265,17 @@ def _set_up(src: PageSource, stored: EntryConfig, now: datetime) -> dict[str, An
 def _facts(src: PageSource) -> dict[str, Any]:
     """The ``C`` tree: what the payload does not carry."""
     inputs, cfg, result, health, start = src.inputs, src.settings, src.result, src.health, src.start
-    params, config, now = inputs.params, inputs.config, dt_util.now()
+    params, now = inputs.params, dt_util.now()
     stored = EntryConfig.from_mapping(cfg)
     ways, targets = paths(stored, params.mixing_valve_mode)
-    reads = plan_start.of(health, config, params, src.readings)
+    reads = plan_start.of(health, stored, params, src.readings)
     trajectory = getattr(result, "dhw_temp_trajectory", None)
     signals = src.data.get("heat_pump_signals") or {}
     answers, dead = _answers(src.hass, cfg, targets)
     return {
         "plan_start": start._asdict() if start else None,
         "tank_read": reads.tank,
-        "tank_set": plan_start.tank_key(config, params) is not None,
+        "tank_set": plan_start.tank_key(stored, params) is not None,
         "paths": ways,
         "answers": answers,
         "dead": {"pump_control": ", ".join(dead)},
@@ -333,7 +331,7 @@ def gather(src: PageSource, symptom: str = "A") -> Evidence:
     # the payload's age is the age at its cycle: measure it when asked
     age = stored_age_seconds(data.get("last_optimization"), dt_util.now())
     if age is not None:
-        data["plan_age_minutes"] = max(0.0, age / 60.0)
+        data["plan_age_minutes"] = age / 60.0
         if src.stale_limit_min is not None:
             data["plan_stale"] = data["plan_age_minutes"] > src.stale_limit_min
     facts = _facts(src)
