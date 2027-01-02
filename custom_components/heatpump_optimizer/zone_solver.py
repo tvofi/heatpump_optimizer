@@ -524,17 +524,15 @@ def shortfall_kw(
     """The heat a plan left out by standing under ``target`` this step, kW.
 
     ``air`` is the zones' temperatures at the step's two ends, and a zone's
-    share is its steady need at its target less that at their midpoint. The
-    groups are all judged; a house without groups by its slab-fed zone alone,
-    as its published history has been.
+    share is its steady need at its target less that at their midpoint. Every
+    zone is judged: each floor of two, each zone group.
     """
     zones = zone_table(model.params)
     out, *sky = weather
     room = (0.0,) * len(zones) if room_kw is None else zone_room_heat(zones, room_kw)
-    judged = range(len(zones)) if model.params.nzone_active else range(len(zones) - 1, len(zones))
     terms, targets = demand_terms(model, zones, *sky), per_zone(target, zones)
     short = 0.0
-    for k, before, after in zip(judged, *air):
+    for k, (before, after) in enumerate(zip(*air)):
         u, a, b = terms[k]
         asked = u * (targets[k] - out) - a - b - room[k]
         given = u * (0.5 * (before + after) - out) - a - b - room[k]

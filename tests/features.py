@@ -49502,7 +49502,7 @@ from heatpump_optimizer.thermal_model import ThermalParameters as _SwParams, The
 def _sw_run(two_zone, buf, base, cop=2.0, n=3, outdoor=0.0):
     params = _SwParams(
         two_zone_enabled=two_zone, heat_loss_coefficient=0.2, internal_gains=0.5,
-        lower_floor_heat_loss=0.1, upper_floor_area_ratio=0.5,
+        lower_floor_heat_loss=0.1, upper_floor_heat_loss=0.2, upper_floor_area_ratio=0.5,
     )
     model = _sw_types.SimpleNamespace(
         params=params, compute_cop=lambda out, humidity=None: cop,
@@ -49578,14 +49578,14 @@ for _out, _want_c in ((10.0, [0.05, -0.15, -0.55]), (20.2, [0.0, 0.0, -0.38])):
         len(_got_c) == 3 and all(abs(g - w) < 1e-9 for g, w in zip(_got_c, _want_c)),
         f"{_got_c} want {_want_c}",
     )
-# Two-zone the slab-fed zone is the lower floor: 0.1 K-to-kW and a quarter of
-# the gains (0.25 kW), its temperature ramping 20, 24, 36, 56 (midpoints 22,
-# 30, 46) while the room ramps as above. Read off the room instead (carry
-# 435eb685's surviving mutant), the delivered comfort is the room's.
-for _out, _want_c in ((10.0, [-0.05, -0.45, -1.25]), (20.2, [0.0, -0.365, -1.165])):
+# Two floors are both judged, each at its own loss with half of the gains (0.25
+# kW): the upper at 0.2 K-to-kW ramping 20, 23, 32, 47 (midpoints 21.5, 27.5,
+# 39.5), the lower at 0.1 ramping 20, 24, 36, 56 (22, 30, 46). A floor read off
+# the other's track, or off the room's (carry 435eb685), reads otherwise.
+for _out, _want_c in ((10.0, [-0.1, -1.1, -3.1]), (20.2, [-0.005, -0.97, -2.97])):
     _got_c = [x["comfort_kw"] for x in _sw_run(True, None, None, outdoor=_out)]
     R.check(
-        f"R10-SAV-COMFORT: two-zone, the comfort shortfall is the lower floor's (outdoor {_out})",
+        f"R10-SAV-COMFORT: two floors, the comfort shortfall counts both (outdoor {_out})",
         len(_got_c) == 3 and all(abs(g - w) < 1e-9 for g, w in zip(_got_c, _want_c)),
         f"{_got_c} want {_want_c}",
     )
