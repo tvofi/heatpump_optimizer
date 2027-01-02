@@ -15429,7 +15429,7 @@ R.check("two-zone simulate_trajectory_batch matches scalar on space_flow=0, Seco
 
 # ValveCurveShift.observe clamps shift_k to [VALVE_SHIFT_MIN_K, VALVE_SHIFT_MAX_K] even when curve > max_flow_c.
 _r3_vcs = _p4_vs.ValveCurveShift()
-_r3_vcs.observe(outlet=75.0, tank=80.0, rooms=(19.0,), target=21.0, curve=80.0, mode="manual", max_flow_c=60.0, now_h=10.0)
+_r3_vcs.observe(outlet=75.0, tank=90.0, rooms=(19.0,), target=21.0, curve=80.0, mode="manual", max_flow_c=60.0, now_h=10.0)
 R.check("ValveCurveShift.observe keeps shift_k within [VALVE_SHIFT_MIN_K, VALVE_SHIFT_MAX_K] when curve exceeds max_flow_c",
         _p4_vs.VALVE_SHIFT_MIN_K <= _r3_vcs.shift_k <= _p4_vs.VALVE_SHIFT_MAX_K and _r3_vcs.shift_k == _p4_vs.VALVE_SHIFT_MIN_K,
         f"shift_k={_r3_vcs.shift_k}")

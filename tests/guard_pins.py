@@ -10926,7 +10926,7 @@ def _r12_batch_e_tighten_b_pins() -> dict[str, bool]:
     sh_hi = vs.ValveCurveShift()
     sh_hi.observe(70.0, 80.0, [19.0], 21.0, 30.0, mode=mv.MODE_MANUAL, max_flow_c=90.0, now_h=1.0)
     sh_lo = vs.ValveCurveShift()
-    sh_lo.observe(20.0, 50.0, [19.0], 21.0, 60.0, mode=mv.MODE_MANUAL, max_flow_c=90.0, now_h=1.0)
+    sh_lo.observe(20.0, 50.0, [19.0], 21.0, 45.0, mode=mv.MODE_MANUAL, max_flow_c=90.0, now_h=1.0)
     checks["valve_store ValveCurveShift mode, margin, clamps, freshness, expiry"] = (
         off_res is None
         and drop_res != "shift"
