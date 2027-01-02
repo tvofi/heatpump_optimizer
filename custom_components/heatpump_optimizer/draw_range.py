@@ -1362,6 +1362,8 @@ class SolveBand:
     #: The learned approach's entry energy above the floor this solve booked
     #: per run out of a pause, kWh (``solve_approach``), or ``None``.
     approach_kwh: float | None = None
+    #: The level the running pump holds (``power_loop``), kW: the solve's lowest, never the arbiter's band.
+    held_kw: float | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -1379,7 +1381,14 @@ class SolveBand:
             "learned_min_kw": None if self.learned_min_kw is None else round(self.learned_min_kw, 3),
             "min_samples": self.min_samples,
             "approach_kwh": None if self.approach_kwh is None else round(self.approach_kwh, 3),
+            "held_kw": None if self.held_kw is None else round(self.held_kw, 3),
         }
+
+
+def level_of(plan: Any) -> float | None:
+    """The level ``plan`` was solved on, kW (``solve_record.run_level``), off the band stamped on it; ``None``: the house's own solve."""
+    level: float | None = (getattr(plan, "solve_band", None) or {}).get("held_kw")
+    return level
 
 
 def solve_band(

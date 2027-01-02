@@ -2105,7 +2105,7 @@ def _power_fraction(power: float, params: ThermalParameters) -> float:
     did not clip (R9 D12-s2-03). With no band to grade, a step is graded
     against the pump's one running power instead.
     """
-    p_min = params.min_electrical_power
+    p_min = params.min_electrical_power if params.band_low_kw is None else params.band_low_kw
     p_max = params.max_electrical_power
     if p_max - p_min >= _MIN_MODULATION_BAND_KW:
         low, band = p_min, p_max - p_min

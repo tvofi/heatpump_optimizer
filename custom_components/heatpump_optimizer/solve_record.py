@@ -5,12 +5,12 @@ Pure over its arguments: the coordinator reads the hub and the clock and hands t
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from . import draw_range
+from . import draw_range, runs
 from .entry_config import EntryConfig
 from .tariff import CapacityTariff
 from .thermal_model import ThermalParameters, levels_clamped, probe_install
@@ -74,6 +74,29 @@ def band_fields(band: draw_range.SolveBand) -> dict[str, float]:
     if band.source == "configured" and band.min_source == "configured":
         return {}
     return {"max_electrical_power": band.max_kw, "min_electrical_power": band.min_kw}
+
+
+def run_level(held_kw: float | None, config: Any, params: ThermalParameters, caps: np.ndarray | None) -> float | None:
+    """The level a solve of the run in hand books or stops at, kW: what the pump holds (``power_loop``), or ``None``, the house's own solve.
+
+    The solver has one lowest level for its whole horizon and switches off every step whose ceiling is under it, for heating
+    and hot water. The level is this run's alone, so the limit wins: one such step under ``caps`` and the solve is the
+    house's own. ``None`` too where the plan writes the power: that draw is the plan's own echo.
+    """
+    if held_kw is None or held_kw <= params.min_electrical_power or probe_install(config).plan_writes_power():
+        return None
+    level = min(held_kw, params.max_electrical_power)
+    return level if runs.off_under_floor(None, caps, level) is None else None
+
+
+def on_level(config: OptimizationConfig, params: ThermalParameters, level_kw: float | None) -> tuple[OptimizationConfig, ThermalParameters]:
+    """The configuration and parameters of a solve that books ``level_kw`` or more, or a stop; the same objects without one.
+
+    The pump's own band stays beside it (``band_low_kw``): its efficiency and the curve displacement are read off that."""
+    if level_kw is None:
+        return config, params
+    return replace(config, clamp_planned_levels=True), replace(
+        params, min_electrical_power=level_kw, band_low_kw=params.min_electrical_power)
 
 
 def fuse_caps(config: EntryConfig, house_kw: np.ndarray) -> np.ndarray | None:

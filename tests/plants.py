@@ -674,7 +674,7 @@ def _sc_loop(*, step=1.0, sensor=1.0, plan=0.5, low=0.53, top=4.0, pmin=None, st
     c._thermal_params.max_electrical_power = top
     st, held = c.hass.states.get(_FB_SET), _fb_pa.state_for(c)
     st.attributes.update(min=20, max=60)
-    held.loaded, held.low_stop = True, _FB_T0 if stopped else None
+    held.loaded, held.loop.low_stop = True, _FB_T0 if stopped else None
     water, sup, reg, on, off_min, prog = supply - k * kw, supply, supply, True, 9.0, 0.0
     load, starts, sent, seen, rows = 4.0 * max(plan, pmin) * 0.9 if load is None else load, 0, [], 0, []
     duty, serve = _fb_pa._step_duty, lambda *a: "space" if not plan and a[2] >= _FB_T0 + timedelta(minutes=hot) else duty(*a)
@@ -685,7 +685,7 @@ def _sc_loop(*, step=1.0, sensor=1.0, plan=0.5, low=0.53, top=4.0, pmin=None, st
             __import__("sys").modules[type(held).__module__].STATES.pop(c, None)
             old, held = held, _fb_pa.state_for(c)
             held.written, held.dropped, held.loaded = dict(old.written), dict(old.dropped), True
-            held.low_stop = getattr(old, "low_stop", None)
+            held.loop.low_stop = old.loop.low_stop
         passes, used = [0] + ([rng.randint(5, 55)] if rng.random() < 0.34 else []), 0.0
         for s in range(0, 60, 10):
             for at in (p for p in passes if s <= p < s + 10):
@@ -716,7 +716,7 @@ def _sc_loop(*, step=1.0, sensor=1.0, plan=0.5, low=0.53, top=4.0, pmin=None, st
             used += kw * dt
             water += (4.0 * kw - load) * dt / 60 / cap
             sup += (water + k * kw - sup) * min(1.0, dt / 2)
-        rows.append((m, used, sup, reg, getattr(held, "offset_k", 0.0)))
+        rows.append((m, used, sup, reg, held.loop.offset_k))
     return {"rows": rows, "sent": sent, "starts": starts / hours, "kw": sum(r[1] for r in rows) / len(rows),
             "first": sum(r[1] for r in rows[:60]) / 60, "top": max(r[1] for r in rows), "writes": len(sent) / hours}
 

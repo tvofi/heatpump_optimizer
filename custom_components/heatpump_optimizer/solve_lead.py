@@ -38,12 +38,13 @@ def steps_over(now: datetime, lead_s: float) -> np.ndarray:
     return over
 
 
-def held_kw(limits: Any, in_force: Any, start: datetime, over: np.ndarray) -> np.ndarray | None:
+def held_kw(limits: Any, in_force: Any, start: datetime, over: np.ndarray, level_kw: float | None = None) -> np.ndarray | None:
     """What ``in_force`` runs in the steps from ``start`` that are ``over``, kW: a row of heating, one of hot water, and ``over``.
 
     Whether a leg runs is the plan's own decision, read by the rule the pump control serves it by
     (``planned_draw_runs`` with the plan's floor): a fuse or a power limit makes a running leg small, not idle.
-    Zero where it does not run. A step the user forces a leg on in is not held: the pin runs it. ``None`` with no step held.
+    Heating that runs counts at ``level_kw`` at least, the draw the pump holds whatever it is asked (``power_loop``): what the
+    plan asks is not what runs then. Zero where a leg does not run. A step the user forces a leg on in is not held: the pin runs it. ``None`` with no step held.
     """
     if not over.size:
         return None
@@ -52,7 +53,8 @@ def held_kw(limits: Any, in_force: Any, start: datetime, over: np.ndarray) -> np
         if (i := plan_step_index(in_force, start + k * PLAN_STEP)) is not None:
             for leg, series in enumerate((in_force.power_schedule, in_force.dhw_power_schedule)):
                 kw = series[i] if i < len(series or ()) else 0.0
-                held[leg, k] = kw if planned_draw_runs(kw, modulation_floor=in_force.duty_floor_kw) else 0.0
+                least = (level_kw or 0.0) if leg == _SPACE else 0.0
+                held[leg, k] = max(kw, least) if planned_draw_runs(kw, modulation_floor=in_force.duty_floor_kw) else 0.0
     for leg, pins in enumerate((limits.space_pins, limits.dhw_pins)):
         if pins is not None:
             on = np.asarray(pins, dtype=float)[:over.size] >= 0.5
@@ -61,10 +63,17 @@ def held_kw(limits: Any, in_force: Any, start: datetime, over: np.ndarray) -> np
 
 
 def held_record(record: Any, in_force: Any, now: datetime, lead_s: float) -> Any:
-    """``record`` held to the plan ``in_force`` in the steps that are over when it lands; itself where none is."""
-    inputs = record.inputs
-    held = held_kw(inputs.limits, in_force, plan_step_start(now), steps_over(now, lead_s))
-    return record if held is None else replace(record, inputs=replace(inputs, limits=replace(inputs.limits, held_kw=held)))
+    """``record`` held to the plan ``in_force`` in the steps that are over when it lands; itself where none is.
+
+    The level of ``record.band`` is the run's in hand, so it stands only where that run reaches the landing. Where the plan
+    in force stops heating or charges hot water before, the solve is the house's own."""
+    inputs, over = record.inputs, steps_over(now, lead_s)
+    held = held_kw(inputs.limits, in_force, plan_step_start(now), over, record.band.held_kw)
+    if held is None:
+        return record
+    if record.band.held_kw is not None and not np.all((held[_SPACE] > 0.0) & (held[_DHW] <= 0.0)):
+        return held_record(replace(record, band=replace(record.band, held_kw=None)), in_force, now, lead_s)
+    return replace(record, inputs=replace(inputs, limits=replace(inputs.limits, held_kw=held)))
 
 
 def _top(held: np.ndarray, leg: int, n_steps: int, full_kw: float, least_kw: float | np.ndarray, after: float) -> np.ndarray:
@@ -110,7 +119,8 @@ def landed(result: Any, limits: Any, optimizer: Any) -> Any:
     The solve booked the step's mean: what ran in the part that is over, and this level in the rest. A leg is never
     lowered under the mean it was booked at, which would stop a pump that runs. It stays at that mean where the rest
     cannot carry it at the leg's own run level: the step was opened to the lowest level. Only heating gives way, to
-    hot water under the step's ceiling, and is off where the room left is under the plan's floor. ``result`` itself
+    hot water under the step's ceiling, and is off where the room left is under the plan's floor. On a level heating keeps
+    the mean: a pump asked for more to make up a part of a step stays there for the rest of its run. ``result`` itself
     where no step is partly over.
     """
     held = limits.held_kw
@@ -124,7 +134,8 @@ def landed(result: Any, limits: Any, optimizer: Any) -> Any:
     legs = {_DHW: list(result.dhw_power_schedule), _SPACE: list(result.power_schedule)}
     for leg, series in legs.items():
         if series and planned_draw_runs(series[k]) and np.isfinite(held[leg, k]):
-            level = (series[k] - held[leg, k] * over) / (1.0 - over)
+            stays = leg == _SPACE and params.band_low_kw is not None
+            level = series[k] if stays else (series[k] - held[leg, k] * over) / (1.0 - over)
             series[k] = max(series[k], min(level, room)) if round(level - full[leg], 6) <= 0.0 else series[k]
             if leg == _SPACE:
                 beside = float(min(series[k], room))
