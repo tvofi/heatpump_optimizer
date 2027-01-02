@@ -9895,7 +9895,8 @@
    "tests/profiles.py",
    "tests/stress.py",
    "tests/stress_budgets.json",
-   "tests/structure.py"
+   "tests/structure.py",
+   "tools/audit/enumerate.py"
   ],
   "tests/structure.py": [
    "custom_components/heatpump_optimizer/__init__.py",
