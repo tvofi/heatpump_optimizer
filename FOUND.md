@@ -1,7 +1,7 @@
-# Findings on design/r13-one-record, read at a9031503326c
+# Findings on design/r13-one-record, read at 24ca12648e6e
 
 Each: who meets it, what happens, the smallest change, the test. "Run" means on the note's own spike/jobs.py or on the base's own code.
-B = blocks the part named. New since the first six: 3, 4, 7, 8, 10, 12 to 17. Changed: 9 (the gate only counts), 11 (how often).
+B = blocks the part named: 1 to 8 and 18. Numbers of the first version: 1 and 2 stay, 3 is now 9 (the gate only counts), 4 is 5, 5 is 6, 6 is 11. All others are new.
 
 ## Blocks
 
@@ -45,10 +45,21 @@ B = blocks the part named. New since the first six: 3, 4, 7, 8, 10, 12 to 17. Ch
 
 13. **The archive holds the answer without the question.** `take` writes an empty tree and `close` keeps only the record; the brief stays in the history of `jobs`. So `show`, a successor and step 8 cannot know what was asked, of whom, for which group. Simpler: `take` puts the brief into its first commit as BRIEF.md. Test: `show` of a closed job prints both.
 
-14. **The nonce does more than bind a reviewer.** It keeps two rounds' signed trees apart (bus.sh:656-660: each tree posts once), and proof_watch.py:143, review_strength.py:135, agy_cloud_dispatch.py:300 and `stale_merge` read its line. None is listed. Change: VERDICT.md carries `job: <id>` in that place and these four read it. Test: two rounds with the same words at one head both post.
+14. **The nonce does more than bind a reviewer.** It keeps two rounds' signed trees apart (bus.sh:656-660: each tree posts once), and its line is read from the verdict by proof_watch.py:143 (`verdict_nonce`, which cloud_dispatch.py and `stale_merge` call) and review_strength.py:135, and from the prompt by agy_cloud_dispatch.py:300. None is listed. Change: VERDICT.md carries `job: <id>` in that place and these read it. Test: two rounds with the same words at one head both post.
 
 15. **A stop gets a second owner.** Today it is `BLOCKED.md` on `handoff-wip/<topic>`, read by the carry-fold arm (cloud_relay.sh:991-1100) and by `--design-requested` (cloud_dispatch.py:940-952, the line `Design departure:`). `Stopped:` in RESULT.md is the same fact. The table does not have it, nor a question that waits for an answer while the seat works on. Change: a row in the table, and the two readers in part 3; a question is a line the board shows until the next `tell`.
 
 16. **The pass has no end to its tries.** Today three tries, and a closed pull request is passed over (`confirm_arm`). In the note a refused `confirm` is made again at each pass for ever, and a review of a merged pull request stays RETURNED. Change: a closed or merged pull request closes its review as `void: <state>`; the board names the refusal. Test: a merged one leaves the board in one pass.
 
 17. **For the builder.** A job nobody takes prints `OPEN <id> -` without an age, and the no-return arm that would have said so goes: print model and minutes. A silent seat's successor needs a new id: let `add` take `After: <id>`, so the new seat is given the old tip. The claim's text must hold something unique, as the prototype's does: two seats without a session id in the same second else write the same commit, and both win.
+
+18. **B, part 1. One wrong header stops everybody.** `add` checks the id and nothing else. Run: a brief with `Rank: CP` in the queue: `take` ends in a traceback for every seat of that model, though a good job is open. `Silent: 1h` on a held job: `board` ends in a traceback, prints nothing and exits 1, the code for "lines owed". A wrong Subject or a short Head shows only at `done`, when the review is spent.
+    Change: `add` refuses a Kind or Model it does not know, a Rank or Silent that is no number, a Head that is not 40 hex, and a design review whose `design/<Subject>` is not at that Head. Whatever else goes wrong in `board` is exit 2. Test: each refused at `add`; one broken brief in the queue is a line on the board, and the others still go out.
+
+19. **`wait` keeps a record alive without its seat.** It is not in the prototype; by the text it writes a sign of life every few minutes until a file is there. Left running in the background it goes on when the seat has stopped thinking, and SILENT never comes. Change: `wait` takes a limit and ends in `say`, or its commits say `wait` and the board counts silence from the last other one. Test: an hour of `wait` alone gives a line.
+
+20. **A seat behind the courier cannot claim.** `take` must hear from origin at once whether it won. The courier pushes later, tonight more than ten minutes, and the list is the only thing the note changes there. Two such seats both begin the work, and the delay alone comes near the 30 minutes of SILENT. Change: say how they claim: the lead names the holder in `add`, or the courier makes that one push with its lease and the seat waits for the answer. Test: two of them and one job.
+
+21. **Two edges of the roster are dropped without a word.** The group stands after R13-LOOPS-end and R13-ROSTER-derived-done; the note says "waits for nobody" and names neither. Part 3 builds on `derive_done`, which the second still changes. And "the pass that calls the relay today" is tick_loop.sh: name it, and the line in standing-dispatch.md:19 that changes with it. One line for each.
+
+22. **The first promise is measured before and never after.** 32 to 265 minutes from an approval to `design-verdict/` is the reason for part 1; nothing reads that number again. The queue's log and the record's last commit give it for nothing. Change: one line in the order: two days after part 1, every design review since, from return to close, with a limit; above it the pass is not running, whatever the self-test says.
