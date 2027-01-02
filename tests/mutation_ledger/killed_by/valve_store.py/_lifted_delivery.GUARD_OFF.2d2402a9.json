@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_lifted_delivery GUARD_OFF 2d2402a9",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if not math.isfinite(source.capacity_kw) or not behind.any():  # the curve is the most any source or tank gives",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # the curve is the most any source or tank gives`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

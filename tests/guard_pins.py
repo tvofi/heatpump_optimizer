@@ -15685,7 +15685,8 @@ def _r12_slow_device_pins() -> dict[str, bool]:
     # --- work.py Pace / stored_pace / budget / after_solve / after_timeout ---
     sp_ok = (
         work.stored_pace({"need": -5.0, "speed": float("nan"), "kills": 2, "row": -1, "waited": 3})
-        == work.Pace(0.0, 0.0, 2, 0, 3)
+        == work.Pace(0.0, 0.0, 1, 0, 3)
+        and work.stored_pace({"kills": 4, "short_speed": 5.0}) == work.Pace(kills=4, short_speed=5.0)
         and work.stored_pace(None) == work.Pace()
     )
     p_fits = work.Pace(need=1000.0, speed=1.0, kills=1, row=0, waited=0)
@@ -15797,7 +15798,7 @@ def _r12_slow_device_pins() -> dict[str, bool]:
         g = solve_gate.SolveGate()
         with mock.patch.object(boost, "_pace_store", lambda *_a: fake_store), \
              mock.patch.object(boost, "save_held", lambda *_a: asyncio.sleep(0, result=True)), \
-             mock.patch.object(boost, "load_mapping", lambda *_a: asyncio.sleep(0, result={"kills": 2, "row": 1})):
+             mock.patch.object(boost, "load_mapping", lambda *_a: asyncio.sleep(0, result={"kills": 2, "row": 1, "short_speed": 0.0})):
             await boost.keep_pace(None, "e1", g)
             noop_ok = g.pace_saved == work.Pace()
             g.pace = work.Pace(kills=2, row=1)

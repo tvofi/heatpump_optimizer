@@ -223,6 +223,7 @@ SCHEMA: dict[str, list[tuple[tuple[str, ...], str]]] = {
         (("houses", "*", "sub_steps"), MAX),
         (("houses", "*", "sub_step_rows"), MAX),
         (("houses", "*", "calls"), MAX),
+        (("houses", "*", "gradients"), MAX),
         (("houses", "*", "pi4_s"), MAX),
         (("houses", "*", "quick_s"), MAX),
         (("plain", "*", "*"), MAX),

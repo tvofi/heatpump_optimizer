@@ -84,13 +84,16 @@ def _with_bent_emitters(built: dict[str, Any]) -> None:
     model.params = replace(model.params, upper_floor_emitter="radiators", lower_floor_emitter="floor", emitter_evidence=1.0)
 
 
-def _three_zones(built: dict[str, Any]) -> None:
-    optimizer = built["optimizer"]
-    two = list(legacy_zone_groups(optimizer.model.params))
-    groups = tuple(replace(two[k % 2], group_id=f"g{k}", adjacency=()) for k in range(3))
-    optimizer.model.params = replace(optimizer.model.params, zone_groups=groups)
-    optimizer.config = replace(optimizer.config, zones=tuple(
-        ZoneComfort(group.group_id, min_c=20.0, day_c=21.0, night_c=20.5) for group in groups))
+def _zone_groups(count: int) -> Any:
+    """``count`` zone groups, the two floors' by turns, each with comfort limits of its own."""
+    def edit(built: dict[str, Any]) -> None:
+        optimizer = built["optimizer"]
+        two = list(legacy_zone_groups(optimizer.model.params))
+        groups = tuple(replace(two[k % 2], group_id=f"g{k}", adjacency=()) for k in range(count))
+        optimizer.model.params = replace(optimizer.model.params, zone_groups=groups)
+        optimizer.config = replace(optimizer.config, zones=tuple(
+            ZoneComfort(group.group_id, min_c=20.0, day_c=21.0, night_c=20.5) for group in groups))
+    return edit
 
 
 def _second_source(built: dict[str, Any]) -> None:
@@ -123,8 +126,11 @@ _KINDS: dict[str, tuple[tuple[int, ...], dict[str, Any], Any, dict[str, bool]]] 
     "two tanks, COP map": ((100, 200), _WOOD, _with_cop_map, {}),
     "bent emitters": ((10, 35), _VALVE, _with_bent_emitters, {}),
     "bent emitters, two tanks": ((35,), _WOOD, _with_bent_emitters, {}),
-    "three zones": ((35,), _VALVE, _three_zones, {}),
-    "two tanks, three zones": ((100,), _WOOD, _three_zones, {}),
+    "two zone groups": ((35,), _VALVE, _zone_groups(2), {}),
+    "two zone groups, two tanks": ((35, 100), _WOOD, _zone_groups(2), {}),
+    "three zones": ((35,), _VALVE, _zone_groups(3), {}),
+    "two tanks, three zones": ((100,), _WOOD, _zone_groups(3), {}),
+    "eight zones": ((35,), _VALVE, _zone_groups(8), {}),
     "second source": ((35, 60, 750), _VALVE, _second_source, {}),
     "wood coil": ((35, 100), {**_WOOD, "dhw_wood_coil_enabled": True}, None, {"dhw": True}),
     "combi store, layered": ((300,), {**_VALVE, "dhw_enabled": True, "combi_store": "layered"}, None, {"dhw": True}),
