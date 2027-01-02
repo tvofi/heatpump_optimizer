@@ -17,6 +17,7 @@ the note, cut while it reads open: 18 proven, 16 of them falsely
     an automation in Home Assistant; as before; open without power; right way; assumed -> no water after a crash, no water after a power cut, no water once the radio or hub dies
     an automation in Home Assistant; as before; shut without power; wrong way; reported -> 'open' is shut, always
     an automation in Home Assistant; as before; shut without power; wrong way; assumed -> 'open' is shut, always
+    the false ones: no water after Home Assistant stops 9; of the others, 'open' is shut always 5; of the rest, no water once the radio or hub dies 2
     truly proven: ['in the relay; off; open without power; right way; reported', 'in the relay; as before; open without power; right way; reported']
 
 the note, shut again before the cut: 6 proven, 5 of them falsely
@@ -25,17 +26,25 @@ the note, shut again before the cut: 6 proven, 5 of them falsely
     a rule in the hub or bridge; off; shut without power; wrong way; reported -> no water after a crash, no water after a power cut, 'open' is shut, always
     an automation in Home Assistant; off; open without power; right way; reported -> no water after a crash, no water once the radio or hub dies
     an automation in Home Assistant; off; shut without power; wrong way; reported -> no water after a power cut, 'open' is shut, always
+    the false ones: no water after Home Assistant stops 3; of the others, 'open' is shut always 1; of the rest, no water once the radio or hub dies 1
     truly proven: ['in the relay; off; open without power; right way; reported']
 
 + an order from Home Assistant voids it: 4 proven, 3 of them falsely
     in the relay; off; shut without power; wrong way; reported -> no water after a crash, no water after a power cut, 'open' is shut, always, no water once the radio or hub dies
     a rule in the hub or bridge; off; open without power; right way; reported -> no water once the radio or hub dies
     a rule in the hub or bridge; off; shut without power; wrong way; reported -> no water after a crash, no water after a power cut, 'open' is shut, always
+    the false ones: no water after Home Assistant stops 2; of the others, 'open' is shut always 0; of the rest, no water once the radio or hub dies 1
     truly proven: ['in the relay; off; open without power; right way; reported']
 
 + the person feels the pipe: 2 proven, 1 of them falsely
     a rule in the hub or bridge; off; open without power; right way; reported -> no water once the radio or hub dies
+    the false ones: no water after Home Assistant stops 0; of the others, 'open' is shut always 0; of the rest, no water once the radio or hub dies 1
     truly proven: ['in the relay; off; open without power; right way; reported']
 
 + the person says the timer is set in the relay itself: 1 proven, 0 of them falsely
+    the false ones: no water after Home Assistant stops 0; of the others, 'open' is shut always 0; of the rest, no water once the radio or hub dies 0
     truly proven: ['in the relay; off; open without power; right way; reported']
+
++ after the cut it again has 2 h to open: 3 proven, 0 of them falsely
+    the false ones: no water after Home Assistant stops 0; of the others, 'open' is shut always 0; of the rest, no water once the radio or hub dies 0
+    truly proven: ['in the relay; off; open without power; right way; reported', 'in the relay; on; open without power; right way; reported', 'in the relay; as before; open without power; right way; reported']

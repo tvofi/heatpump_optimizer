@@ -1,0 +1,32 @@
+lowest position (%) with at least half the heat, textbook curve; the note's B1 in brackets
+named                 radiator 45/35    radiator 55/45    radiator 55/35       floor 35/30
+linear (25)                       25                19                33                21      
+ball (50)                         49                43                56                45      
+equal percentage (65)             65                57                72                60      
+not known (70)                    65                57                72                60      
+
+14 days, textbook curve, own curve of the pump: coldest of the four named curves, C, at B1 -> at the position with half the heat on 55/35
+  -15  radiator 45/35  as the others            one room   15.2 ->  16.8   all rooms   12.5 ->  15.1
+  -15  radiator 45/35  door shut, own walls     one room   12.5 ->  15.1   all rooms   12.5 ->  15.1
+  -15  radiator 45/35  starved, door shut       one room    0.8 ->   4.0   all rooms    0.8 ->   4.0
+  -15  radiator 55/45  as the others            one room   16.1 ->  17.6   all rooms   13.8 ->  16.0
+  -15  radiator 55/45  door shut, own walls     one room   13.8 ->  16.0   all rooms   13.8 ->  16.0
+  -15  radiator 55/45  starved, door shut       one room    2.7 ->   5.9   all rooms    2.7 ->   5.9
+  -15  radiator 55/35  as the others            one room   12.5 ->  14.5   all rooms    7.5 ->  11.0
+  -15  radiator 55/35  door shut, own walls     one room    7.5 ->  11.0   all rooms    7.5 ->  11.0
+  -15  radiator 55/35  starved, door shut       one room   -4.3 ->  -1.6   all rooms   -4.3 ->  -1.6
+  -15  floor 35/30     as the others            one room   17.0 ->  18.3   all rooms   15.8 ->  17.5
+  -15  floor 35/30     door shut, own walls     one room   15.8 ->  17.5   all rooms   15.8 ->  17.5
+  -15  floor 35/30     starved, door shut       one room    5.9 ->   9.0   all rooms    5.9 ->   9.0
+  -25  radiator 45/35  as the others            one room   13.2 ->  15.3   all rooms    9.7 ->  13.1
+  -25  radiator 45/35  door shut, own walls     one room    9.7 ->  13.1   all rooms    9.7 ->  13.1
+  -25  radiator 45/35  starved, door shut       one room   -5.1 ->  -1.1   all rooms   -5.1 ->  -1.1
+  -25  radiator 55/45  as the others            one room   14.4 ->  16.3   all rooms   11.4 ->  14.3
+  -25  radiator 55/45  door shut, own walls     one room   11.4 ->  14.3   all rooms   11.4 ->  14.3
+  -25  radiator 55/45  starved, door shut       one room   -2.8 ->   1.3   all rooms   -2.8 ->   1.3
+  -25  radiator 55/35  as the others            one room    9.6 ->  12.2   all rooms    3.2 ->   7.7
+  -25  radiator 55/35  door shut, own walls     one room    3.2 ->   7.7   all rooms    3.2 ->   7.7
+  -25  radiator 55/35  starved, door shut       one room  -11.6 ->  -8.2   all rooms  -11.6 ->  -8.2
+  -25  floor 35/30     as the others            one room   15.9 ->  17.4   all rooms   14.2 ->  16.4
+  -25  floor 35/30     door shut, own walls     one room   14.2 ->  16.4   all rooms   14.2 ->  16.4
+  -25  floor 35/30     starved, door shut       one room    1.6 ->   5.5   all rooms    1.6 ->   5.5

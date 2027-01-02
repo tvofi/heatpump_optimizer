@@ -41,8 +41,8 @@ def truth(kind):
     return a.water(), b.water(), c.water(), d.water()
 
 
-def test(kind, shut_first, void_calls, by_hand, asked=False):
-    """B6. shut_first: ordered shut again just before the power cut (the note does not say). void_calls: any order from Home Assistant in the window voids it. by_hand: the person feels the pipe (open: warm)."""
+def test(kind, shut_first, void_calls, by_hand, asked=False, wait=False):
+    """B6. shut_first: ordered shut again just before the power cut (the note does not say). void_calls: any order from Home Assistant in the window voids it. by_hand: the person feels the pipe (open: warm). wait: after the cut it again has 2 h to open."""
     p = Plant(*kind); p.order(False)
     if asked and kind[0]!="in the relay": return False                                 # the person says where the timer is set
     if p.reads_open(): return False                                                  # did not shut: no test
@@ -51,15 +51,17 @@ def test(kind, shut_first, void_calls, by_hand, asked=False):
     if by_hand and not p.water(): return False
     if shut_first: p.order(False)
     p.cut()
+    if wait: p.wait2h()
     return p.reads_open() and not (by_hand and not p.water())
 
 
 if __name__=="__main__":
     kinds = list(itertools.product(TIMER, POWER, REST, HELPER, REPORT)); print(f"{len(kinds)} installations; 'proven' by the test, and of those how many do NOT let water through by themselves")
     for name, kw in (("the note, cut while it reads open", dict(shut_first=False, void_calls=False, by_hand=False)), ("the note, shut again before the cut", dict(shut_first=True, void_calls=False, by_hand=False)),
-                     ("+ an order from Home Assistant voids it", dict(shut_first=True, void_calls=True, by_hand=False)), ("+ the person feels the pipe", dict(shut_first=True, void_calls=True, by_hand=True)), ("+ the person says the timer is set in the relay itself", dict(shut_first=True, void_calls=True, by_hand=True, asked=True))):
+                     ("+ an order from Home Assistant voids it", dict(shut_first=True, void_calls=True, by_hand=False)), ("+ the person feels the pipe", dict(shut_first=True, void_calls=True, by_hand=True)), ("+ the person says the timer is set in the relay itself", dict(shut_first=True, void_calls=True, by_hand=True, asked=True)), ("+ after the cut it again has 2 h to open", dict(shut_first=True, void_calls=True, by_hand=True, asked=True, wait=True))):
         pr = [k for k in kinds if test(k, **kw)]; bad = [k for k in pr if not all(truth(k))]
         print(f"\n{name}: {len(pr)} proven, {len(bad)} of them falsely")
         for k in bad:
             a, b, c, d = truth(k); print("   ", "; ".join(k), "->", ", ".join(w for w, ok in (("no water after a crash", a), ("no water after a power cut", b), ("'open' is shut, always", c), ("no water once the radio or hub dies", d)) if not ok))
+        n = [truth(k) for k in bad]; print(f"    the false ones: no water after Home Assistant stops {sum(not t[0] for t in n)}; of the others, 'open' is shut always {sum(t[0] and not t[2] for t in n)}; of the rest, no water once the radio or hub dies {sum(t[0] and t[2] and not t[3] for t in n)}")
         print("    truly proven:", ["; ".join(k) for k in pr if all(truth(k))])
