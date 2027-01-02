@@ -618,7 +618,7 @@ Under the table, the newest month that states a saving is shown in parts that ad
 
 - **Cheaper hours**: the energy your meter recorded, at the plain thermostat's average price, less what it cost; your own solar counts here.
 - **Less electricity** (below zero **More electricity**): energy not bought for the same warmth, for example because hot water is not kept hot around the clock.
-- **Cooler rooms**: worth no more than the energy not bought and the heat kept in the house, together; **Warmer rooms** cost no more than the room heat bought, so a house the sun warms in summer shows 0.
+- **Cooler rooms**: worth no more than the energy not bought and the heat kept in the house, together; **Warmer rooms** cost no more than the energy bought beyond the thermostat's, so rooms the sun warms show 0.
 - **Heat left in the house** or **taken** from it: what each plan expected, added up over the month, not measured; then **Wood** and **Second heat source**, their estimated fuel cost, taken off.
 
 With a pump too small for the house **Cooler rooms** can read 0 for weeks and appear late in a month, because the plan first lives on heat taken from the house: in one simulated house it read 0 after five days, with 74 SEK under **Less electricity**, and first appeared on day 22; a house that buys more energy than the thermostat to use cheaper hours, and keeps its rooms cooler too, can also show 0 there.

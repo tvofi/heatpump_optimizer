@@ -4,7 +4,7 @@
 Each scenario of ``tests/golden.py`` (one and two zones, valve modes, tanks, wood, solar, with and without hot water) is
 solved by the tree's own production optimizer. Its plan is settled step by step into a ledger month and published by
 ``build_savings_row``, in three arms: ``plan`` as solved, ``flat`` at one price all day, and ``thermostat``, where the
-pump draws what the plain thermostat would.
+pump draws what the plain thermostat would and the rooms are as the plan left them.
 
 RESULT houses: scenarios that state a saving in the plan arm.
 RESULT worst_gap: the furthest the parts are from the saving they make up, in any row. 0 wanted.
@@ -57,11 +57,8 @@ def settled(ledger, result, prices, surplus, config, thermostat):
         pieces = ((dt, float(prices[i]), None if surplus is None else float(surplus[i])),)
         pending = {**step, "power": kw, "paid_pieces": pieces, "pv_export_price": config.pv_export_price, "grid_fee": 0.0}
         if thermostat:
-            pending.update(stored_kw_th=0.0, comfort_kw=0.0)
-        when = T0 + timedelta(hours=i * dt)
-        led.observe_spot_and_settle_savings(when, float(prices[i]), pending, kw * dt, dt)
-        for line, drawn in (("dhw", min(water, kw)), ("space", kw - min(water, kw))):
-            led.add(when, line, kwh=drawn * dt, sek=drawn * dt * float(prices[i]))
+            pending.update(stored_kw_th=0.0)
+        led.observe_spot_and_settle_savings(T0 + timedelta(hours=i * dt), float(prices[i]), pending, kw * dt, dt)
     return ledger.build_savings_row(led, "2026-01", LATER)
 
 

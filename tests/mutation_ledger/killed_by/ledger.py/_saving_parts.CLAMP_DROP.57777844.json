@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/ledger.py:_saving_parts CLAMP_DROP 57777844",
-  "killed_by": "tests/features_surface.py",
-  "old": "    cooler = min(comfort_sek, max(fewer_kwh + stored_sek, 0.0))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`cooler = (comfort_sek)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
-}
