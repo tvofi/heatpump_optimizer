@@ -47,6 +47,8 @@ from heatpump_optimizer.thermal_model import (
 
     WeatherSeries,)
 
+from heatpump_optimizer.zone_physics import end_state
+
 R = Results("Replay backtest")
 
 START = datetime(2026, 1, 15, 0, 0)
@@ -236,8 +238,9 @@ for label, two_zone, price_key, weather_key in SCENARIOS:
     caps = optimizer._settlement_caps(outdoor)
     day = WeatherSeries(
         outdoor_temps=outdoor, wind_speeds=wind, precipitation=rain, solar_radiation=solar)
-    opt_end = optimizer._replay_end_state(state, optimized, day, DT)
-    greedy_end = optimizer._replay_end_state(state, candidates["greedy cheapest"], day, DT)
+    opt_end, greedy_end = (
+        end_state(state, optimizer.model.simulate_trajectory_batch(state, np.asarray(plan, dtype=float)[None], day, dt_hours=DT), day)
+        for plan in (optimized, candidates["greedy cheapest"]))
     greedy_settled = greedy["cost"] + optimizer._deferred_energy_cost(
         opt_end, greedy_end, price_series, outdoor, caps=caps
     )

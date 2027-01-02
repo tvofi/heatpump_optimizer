@@ -8,8 +8,7 @@ above, chosen between the store program's plan (:class:`_StoreProgram`)
 and the lifted one. Each is kept only where the pump would start its
 charges under the same start condition.
 
-Also the greedy planner's walk to the first shortfall (:func:`walk_to_shortfall`), and what no plan
-of a horizon may break.
+Also what no plan of a horizon may break.
 
 Pure computation over arrays and the planner's own tank walk; the planner
 is passed in, never imported at run time.
@@ -17,12 +16,10 @@ is passed in, never imported at run time.
 from __future__ import annotations
 
 import math
-import pickle
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from functools import partial
 from typing import TYPE_CHECKING, Any, Callable, NamedTuple
-from weakref import WeakKeyDictionary
 
 import numpy as np
 
@@ -40,9 +37,6 @@ if TYPE_CHECKING:
 #: How far under a floor a tank may read and still hold it, K: the planners'
 #: shortfall tolerance (``DhwPlanner._dhw_shortfall``) and the commit's.
 SHORTFALL_K = 0.05
-#: Steps the greedy planner's tank walk takes at a time on its way to the
-#: first shortfall. Work only: any length buys the same charges.
-WALK_STEPS = 8
 #: The store program's temperature cell, K, and the spacing of its COP table.
 #: Constants from the contributor's spike on one install, not measured
 #: thresholds: the grid decides how cheap a committed plan is, never whether
@@ -311,19 +305,6 @@ class ChargeRuns(NamedTuple):
     clamped: bool
 
 
-#: Each planner's COP columns. A planner serves one solve at most, and a column dies with it.
-_COP_COLUMNS: WeakKeyDictionary[Any, dict[bytes, np.ndarray]] = WeakKeyDictionary()
-
-
-def _cop_column(planner: DhwPlanner, ctx: _DhwPlanContext, temp: float) -> np.ndarray:
-    """Every step's COP with the tank held at ``temp``, computed once per planner."""
-    columns = _COP_COLUMNS.setdefault(planner, {})
-    key = pickle.dumps((temp, ctx.n_steps, ctx.outdoor_temps, ctx.humidity))
-    if key not in columns:
-        columns[key] = planner._dhw_cop_profile(ctx.outdoor_temps, np.full(ctx.n_steps, temp), ctx.humidity)
-    return columns[key]
-
-
 class _StoreProgram:
     """The cheapest charges that keep the planner's linear store in bounds:
     ``runs``' program with the tank temperature as its scalar.
@@ -364,7 +345,7 @@ class _StoreProgram:
         self.lo = float(np.floor(min(self.initial, float(np.min(self.floors))))) - _COP_KNOT_K
         self.knots = np.arange(
             self.lo, float(np.ceil(max(self.initial, float(np.max(self.ceilings))))) + 2.0 * _COP_KNOT_K, _COP_KNOT_K)
-        self.cop = np.array([_cop_column(planner, ctx, t) for t in self.knots])
+        self.cop = np.array([planner._dhw_cop_profile(ctx.outdoor_temps, np.full(n, t), ctx.humidity) for t in self.knots])
         self.forced = np.where(np.zeros(n, dtype=bool) if forced_off is None else forced_off[:n], 0.0, np.nan)
         before = np.r_[1.0 if charge.running else 0.0, runs.running_share(space, floor)[:-1]]
         self.start_price = charge.start_cost * (1.0 - before)
@@ -471,24 +452,6 @@ class _StoreProgram:
                 break
             may_start[fitted[1]] = False
         return None
-
-
-def walk_to_shortfall(
-    planner: DhwPlanner, ctx: _DhwPlanContext, temps: np.ndarray, start: int, plan: np.ndarray, draw_rates: np.ndarray,
-    requirement: np.ndarray, unreachable: set[int],
-) -> int | None:
-    """Refresh ``temps`` after ``start`` as far as the first step short of ``requirement`` and not ``unreachable``, all a
-    round of the greedy planner reads; that step, or ``None`` with the whole horizon walked. ``temps`` up to ``start``
-    holds, with no such step before it."""
-    while start < plan.size:
-        end = min(start + WALK_STEPS, plan.size)
-        planner._dhw_extend_temps(
-            temps, start, plan[:end], ctx.outdoor_temps, draw_rates, ctx.dt, ctx.humidity)
-        for i in np.flatnonzero(requirement[start:end] - temps[start + 1 : end + 1] > SHORTFALL_K):
-            if start + int(i) not in unreachable:
-                return start + int(i)
-        start = end
-    return None
 
 
 def commit_charges(

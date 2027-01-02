@@ -727,9 +727,8 @@ def _day_peaks(
     excess: np.ndarray,
     window_days: np.ndarray | None,
     window_minutes: int,
-    top_sum_of: Callable[[np.ndarray, int], float],
 ) -> np.ndarray:
-    """Each plan day's excess: one value per day, in plan order (#1512).
+    """Each plan day's highest excess, in plan order (#1512).
 
     Under a distinct-days tariff a day contributes one peak, so k high
     windows on one morning are one billed excess, not k. Windows are
@@ -737,16 +736,11 @@ def _day_peaks(
     no labels (no clock) is taken to start at local midnight on the metering
     grid: the anchor ``metering_windows``' ``offset_steps=0`` already
     assumes. Windows past the labels join the last labelled day's run.
-    A day's peak is its top-1 under the charge's own top-k rule, so the exact
-    charge takes the hard max and the solver's surrogate the plateau-aware
-    one, and the two rules cannot be paired wrongly.
     """
     if window_days is None:
         window_days = np.arange(excess.size) * int(window_minutes) // (24 * 60)
     edges = np.flatnonzero(np.diff(np.asarray(window_days)[: excess.size])) + 1
-    return np.asarray(
-        [top_sum_of(run, 1) for run in np.split(excess, edges)], dtype=float
-    )
+    return np.asarray([np.max(run) for run in np.split(excess, edges)], dtype=float)
 
 
 # Soft top-k temperature as a fraction of the largest excess. Small enough
@@ -769,9 +763,7 @@ def _logistic_weights(
 ) -> np.ndarray:
     """Soft top-k weight of each value at threshold ``mid`` (#4692).
 
-    Shared by the scalar bisection and its batch twin: scalar passes floats,
-    batch passes per-row columns, so elementwise ops agree to the bit. One
-    array holds every step of ``1 / (1 + exp(-clip(z)))``: a bisection calls
+    The bisection passes per-row columns. One array holds every step of ``1 / (1 + exp(-clip(z)))``: a bisection calls
     this some twenty times a charge.
     """
     w: np.ndarray = x - mid
@@ -790,53 +782,17 @@ def _rows_with_positive(matrix: np.ndarray) -> np.ndarray:
     return np.flatnonzero(np.any(matrix > 0, axis=1))
 
 
-def _tie_blend(gap: Any, largest: Callable[..., Any] = max, smallest: Callable[..., Any] = min) -> Any:
+def _tie_blend(gap: np.ndarray) -> np.ndarray:
     """C^1 smoothstep weight in [0, 1] across ``[_PEAK_TIE_BAND / 2, _PEAK_TIE_BAND]`` (#4659).
 
     0.0 at or above ``_PEAK_TIE_BAND`` (exact top-k untouched), 1.0 at or below
     half the band (pure smooth top-k, keeping a 1e-4 kW downward FD probe on a
-    bound-pinned tie inside the smooth arm). A row of gaps passes numpy's
-    ``maximum`` and ``minimum``; one gap keeps the builtins, since the solver's
-    scalar objective calls this once per day.
+    bound-pinned tie inside the smooth arm).
     """
     half = 0.5 * _PEAK_TIE_BAND
-    t = smallest(largest((_PEAK_TIE_BAND - gap) / half, 0.0), 1.0)
-    return t * t * (3.0 - 2.0 * t)
-
-
-def _smooth_topk_sum(values: np.ndarray, k: int, tau: float) -> float:
-    """Differentiable approximation to ``sum(sort(values)[-k:])``.
-
-    A hard top-k has zero gradient on every tied window beyond the kth, which
-    leaves gradient-based solvers blind on the peak plateau that capacity
-    tariffs create. Here a logistic threshold is chosen so the soft weights
-    sum to *k*; when many windows tie, each gets weight ``k/n`` and the
-    approximate sum stays ``k × tie_level``.
-    """
-    x = np.asarray(values, dtype=float)
-    if x.size == 0 or k <= 0:
-        return 0.0
-    k = max(1, min(int(k), x.size))
-    if not np.any(x > 0):
-        return 0.0
-    peak = float(np.max(x))
-    scale = max(tau * peak, 1e-9)
-    # Pad bracket by 40*scale so the tie root peak + scale*ln((n-k)/k) stays inside (#925).
-    pad = 40.0 * scale
-    lo, hi = float(np.min(x)) - 1.0 - pad, peak + 1.0 + pad
-    mid = 0.5 * (lo + hi)
-    for _ in range(64):
-        w = _logistic_weights(x, mid, scale)
-        count = float(np.sum(w))
-        if abs(count - k) < 1e-6:
-            break
-        if count > k:
-            lo = mid
-        else:
-            hi = mid
-        mid = 0.5 * (lo + hi)
-    w = _logistic_weights(x, mid, scale)
-    return float(np.sum(w * x))
+    t = np.minimum(np.maximum((_PEAK_TIE_BAND - gap) / half, 0.0), 1.0)
+    blend: np.ndarray = t * t * (3.0 - 2.0 * t)
+    return blend
 
 
 def _checked_bracket(
@@ -877,11 +833,10 @@ def _smooth_topk_sum_batch(values: np.ndarray, k: int, tau: float) -> np.ndarray
     The bisection is elementwise across the rows -- ``mid``, ``lo`` and
     ``hi`` are per-row vectors, ``z``/``w`` per-row matrices -- and both
     float reductions (``count`` and the final weighted sum) go through
-    ``row_sums``, numpy's own scalar summation order, so a row is the
-    scalar bisection (``_smooth_topk_sum``) on that row's values to the bit.
+    ``row_sums``, numpy's own scalar summation order, so a row's answer does
+    not depend on the rows beside it, to the bit.
     A row whose root is found early is frozen (``np.where`` keeps its
-    ``mid``), which is where the scalar ``break`` leaves it. Rows with
-    nothing positive return 0.0, as the scalar guard does. A row equal to the
+    ``mid``). Rows with nothing positive return 0.0. A row equal to the
     first takes its answer: a gradient's probe moves one window of one day,
     so on every other day its row is the plan's own.
     """
@@ -899,7 +854,7 @@ def _smooth_topk_sum_batch(values: np.ndarray, k: int, tau: float) -> np.ndarray
     x = x[own]
     peak = np.max(x, axis=1)
     scale = np.maximum(tau * peak, 1e-9)
-    pad = 40.0 * scale  # the scalar's bracket
+    pad = 40.0 * scale  # keeps the tie root peak + scale*ln((n-k)/k) inside (#925)
     lo = np.min(x, axis=1) - 1.0 - pad
     hi = peak + 1.0 + pad
     mid = 0.5 * (lo + hi)
@@ -937,7 +892,7 @@ class PeakBilling:
     The month's threshold and marginal price, the metering clock (window,
     step, the plan's offset into its first window), the billing factors of
     the #13 masks, each window's day and the distinct-days rule (#1512), and
-    k. The exact charge, the solver's smooth surrogate and its batch twin all
+    k. The exact charge and the solver's smooth surrogate both
     take this one value, so a caller building it once cannot price the
     published figure and the solved plan against two different tariffs.
     """
@@ -997,8 +952,7 @@ def threshold_excess(
     That is above the hard hinge by at most ``hinge_kw * ln 2``, at the
     threshold, and differentiable there: a descent whose optimum sits on the
     threshold otherwise backtracks onto the hinge's one-sided slope
-    (R11-HOTFIX-SOLVE-COST). Elementwise, so a [B, W] batch and each row's
-    scalar call agree to the bit.
+    (R11-HOTFIX-SOLVE-COST).
     """
     over = windows - threshold_kw
     if hinge_kw is None:
@@ -1028,14 +982,11 @@ def _peak_excess(
     total_power_kw: np.ndarray,
     baseline_load_kw: np.ndarray,
     bill: PeakBilling,
-    hinge_kw: float | None = None,
 ) -> np.ndarray | None:
-    """The per-window excess above the threshold both peak charges share.
+    """One plan's per-window excess above the threshold.
 
-    One helper so the exact and the smooth charge cannot drift on the
-    scaffolding: same guards, same window means, same order of operations.
-    The guard and the billing of the window means are shared with the batch
-    twin (``_bills_nothing``, ``_billed_excess``). ``None`` is the shared
+    The guard and the billing of the window means are shared with the
+    solver's charge (``_bills_nothing``, ``_billed_excess``). ``None`` is the
     "nothing is chargeable" answer (disabled tariff, empty plan, no window
     above the threshold).
     """
@@ -1047,34 +998,30 @@ def _peak_excess(
     if house.size == 0:
         return None
     windows = metering_windows(house, bill.window_minutes, bill.dt_hours, bill.offset_steps)
-    excess = _billed_excess(windows, bill, hinge_kw)
+    excess = _billed_excess(windows, bill, None)
     if not np.any(excess > 0):
         return None
     return excess
 
 
-def _exact_topk_sum(excess: np.ndarray, k: int) -> float:
-    """The billed top-k: sum of the k largest window excesses."""
-    return float(np.sum(np.sort(excess)[-k:]))
-
-
 def _plateau_aware_topk_sum_batch(x: np.ndarray, k: int) -> np.ndarray:
-    """Each row's top-k sum: exact outside ``_PEAK_TIE_BAND``, smooth inside half of it, C^1 blended between (#4659).
+    """Each row's top-k sum. One peak: exact outside ``_PEAK_TIE_BAND``, smooth inside half of it, C^1 blended between (#4659).
 
-    The solver's rule (#232): a hard top-k has no finite-difference gradient
-    at a bound-pinned plateau -- the probe points downward and the top-k just
-    swaps in another tied window -- so once the (k+1)-th window approaches the
-    peak within ``_PEAK_TIE_BAND`` the smooth sum is blended in continuously.
+    The solver's rule (#232): a hard maximum has no finite-difference gradient
+    at a bound-pinned plateau -- the probe points downward and the maximum just
+    swaps in another tied window -- so once the second window approaches the
+    first within ``_PEAK_TIE_BAND`` the smooth sum is blended in continuously.
+    Several peaks are exact: plans are ranked by this, and a tie at the k-th
+    would read under its bill. A descent on them takes
+    :func:`_descent_topk_sum_batch`, which has a slope at every tie (#5259).
     ``k`` is already clamped to ``1..m``. Rows with NaN keep the exact sum (NaN).
     """
     s = np.sort(x, axis=1)
-    peak = s[:, -1]
-    exact = peak if k == 1 else row_sums(s[:, -k:])
-    if x.shape[1] <= k:
+    exact = s[:, -1] if k == 1 else row_sums(s[:, -k:])
+    if k != 1 or x.shape[1] <= k:
         return exact
-    gap = peak - s[:, -k - 1]
     out = exact.copy()
-    weight = _tie_blend(gap, np.maximum, np.minimum)
+    weight = _tie_blend(s[:, -1] - s[:, -2])
     need = np.flatnonzero(weight)
     if need.size:
         w = weight[need]
@@ -1083,35 +1030,11 @@ def _plateau_aware_topk_sum_batch(x: np.ndarray, k: int) -> np.ndarray:
     return out
 
 
-def _plateau_aware_topk_sum(excess: np.ndarray, k: int) -> float:
-    """The solver's top-k on one plan, by ``_plateau_aware_topk_sum_batch``'s rule.
-
-    Scalar arithmetic throughout, the bisection included: the solver's
-    scalar objective calls this once per day, and a one-row batch costs
-    several times the scalar's ufunc overhead there.
-    """
-    s = np.sort(excess)
-    peak = float(s[-1])
-    exact = peak if k == 1 else float(np.sum(s[-k:]))
-    if s.size <= k:
-        return exact
-    w: float = _tie_blend(peak - float(s[-k - 1]))
-    if w:
-        return (1.0 - w) * exact + w * _smooth_topk_sum(excess, k, _PEAK_SMOOTH_TAU)
-    return exact
-
-
 _DESCENT_MAX_TAU = 0.03
 
 
-def _descent_topk_sum(excess: np.ndarray, k: int) -> float:
-    """The top-k a descent prices: closed-form LogSumExp for k = 1, smooth top-k above."""
-    x = np.asarray(excess, dtype=float)
-    return float(_descent_topk_sum_batch(x.reshape(1, -1), 1)[0]) if k == 1 else _smooth_topk_sum(x, k, _PEAK_SMOOTH_TAU)
-
-
 def _descent_topk_sum_batch(x: np.ndarray, k: int) -> np.ndarray:
-    """:func:`_descent_topk_sum` for each row: C^inf convex LogSumExp for k = 1, else smooth top-k."""
+    """The top-k a descent prices, per row: C^inf convex LogSumExp for k = 1, else smooth top-k."""
     if k != 1:
         return _smooth_topk_sum_batch(x, k, _PEAK_SMOOTH_TAU)
     n_rows, m = x.shape
@@ -1128,32 +1051,6 @@ def _descent_topk_sum_batch(x: np.ndarray, k: int) -> np.ndarray:
     return out
 
 
-def _peak_charge(
-    total_power_kw: np.ndarray,
-    baseline_load_kw: np.ndarray,
-    bill: PeakBilling,
-    top_sum_of: Callable[[np.ndarray, int], float],
-    hinge_kw: float | None = None,
-) -> float:
-    """One scaffolding for both peak charges, parameterised by the top-k rule.
-
-    The exact charge (``peak_cost``) and the solver's smooth surrogate
-    (``peak_cost_smooth``) differ ONLY in how they sum the top-k excesses;
-    everything else -- the guards, the window means, the billed-equivalent
-    factors, the k clamp, the final multiply -- is shared here once, in one
-    order of operations, so the two scalars stay bit-for-bit comparable on
-    every input. The batch twin replicates this scaffolding columnwise
-    (#948; batched at R9 F2.5) and does not go through this.
-    """
-    excess = _peak_excess(total_power_kw, baseline_load_kw, bill, hinge_kw)
-    if excess is None:
-        return 0.0
-    if bill.distinct_days:
-        excess = _day_peaks(excess, bill.window_days, bill.window_minutes, top_sum_of)
-    k = max(1, min(int(bill.peaks_averaged), excess.size))
-    return float(bill.price_per_kw * top_sum_of(excess, k))
-
-
 def peak_cost(
     total_power_kw: np.ndarray,
     baseline_load_kw: np.ndarray,
@@ -1167,7 +1064,7 @@ def peak_cost(
     times the sum of its top-k excesses above what the month already commits
     to, which is what this computes: the EXACT hard top-k sum, on every
     input (#1210). This is the figure published as ``projected_peak_cost``;
-    the solver's objective uses the smooth surrogate ``peak_cost_smooth``
+    the solver's objective uses the smooth surrogate ``peak_cost_batch``
     instead, for the gradient reason its docstring states.
 
     Two things fall out of that algebra:
@@ -1205,44 +1102,14 @@ def peak_cost(
     # by up to 3.45% there (round 5 D2-01, #1210) -- its logistic weights sum
     # to k, so every unit of weight that leaks onto a window below the tie
     # level bills that unit at the lower level. The surrogate, and the reason
-    # the solver still needs it, live in peak_cost_smooth.
-    return _peak_charge(total_power_kw, baseline_load_kw, bill, _exact_topk_sum)
-
-
-def peak_cost_smooth(
-    total_power_kw: np.ndarray,
-    baseline_load_kw: np.ndarray,
-    bill: PeakBilling,
-    hinge_kw: float | None = None,
-) -> float:
-    """The solver's capacity term: exact off plateaus, smooth on them.
-
-    Same arithmetic as ``peak_cost`` (whose docstring carries the bill
-    algebra) on every input with at most ``k`` windows at the peak. Only when
-    MORE than ``k`` windows tie at the peak does this take the smooth top-k
-    sum, because a gradient-based solver is otherwise blind on exactly that
-    plateau (#232): the tied windows sit at the clip ceiling, so the
-    finite-difference probe at each pinned step points DOWNWARD, a hard
-    top-k just swaps in another tied window, and the term reads flat in
-    every direction the solver can move — measured, enabling the tariff
-    with the hard sum RAISED the peak it exists to lower.
-
-    The price of that gradient is a bounded under-charge on the plateau arm:
-    the logistic weights still sum to ``k``, so weight landing on windows
-    below the tie level bills there, and the value is below the exact
-    ``full_price/k × sum(top-k)`` by up to 3.45% of it on wide mixed
-    plateaus (round 5, D2-01/#1210; pure plateaus, every window at the tie,
-    are exact). That is why this is the SOLVER's term only: the descent
-    signal is the product, the value is a bounded-surrogate means to it,
-    and every billed or published figure goes through ``peak_cost``, which
-    is exact everywhere.
-
-    ``hinge_kw`` softens the threshold hinge (``threshold_excess``) and takes
-    the top-k smooth throughout (:func:`_descent_topk_sum`); only a descent
-    passes one, never the objective a plan is scored by.
-    """
-    top_sum_of = _plateau_aware_topk_sum if hinge_kw is None else _descent_topk_sum
-    return _peak_charge(total_power_kw, baseline_load_kw, bill, top_sum_of, hinge_kw)
+    # the solver still needs it, live in peak_cost_batch.
+    excess = _peak_excess(total_power_kw, baseline_load_kw, bill)
+    if excess is None:
+        return 0.0
+    if bill.distinct_days:
+        excess = _day_peaks(excess, bill.window_days, bill.window_minutes)
+    k = max(1, int(bill.peaks_averaged))
+    return float(bill.price_per_kw * np.sum(np.sort(excess)[-k:]))
 
 
 def _block_means_batch(block: np.ndarray) -> np.ndarray:
@@ -1250,7 +1117,7 @@ def _block_means_batch(block: np.ndarray) -> np.ndarray:
 
     A row's mean is ``row_sums``' replication of that row's scalar
     ``np.sum`` followed by the same single division ``np.mean`` applies, so
-    the two agree to the bit (validated beside the scalar twins at the
+    the two agree to the bit (validated at the
     widths either side of the pairwise block edges, R9 F2.5). A one-column
     block is its own mean: ``np.mean`` of one element never performs an
     addition, and ``row_sums``' signed-zero normalisation must not either.
@@ -1273,9 +1140,8 @@ def _window_means_batch(
     every row shares it: the same head/tail partial windows, the same
     per-window element count. Each window's mean is ``_block_means_batch``
     on that window's columns -- bit for bit the per-row ``metering_windows``
-    the scalar ``peak_cost_smooth`` runs, which is what the twin owes it
-    (R9 F2.5, RC-rca1). The ``per_window <= 1`` fast path returns the per
-    step series unwindowed, exactly as the scalar does.
+    of the billed charge (R9 F2.5, RC-rca1). The ``per_window <= 1`` fast path
+    returns the per step series unwindowed, as it does.
     """
     n = houses.shape[1]
     if n == 0:
@@ -1331,30 +1197,37 @@ def peak_cost_batch(
     bill: PeakBilling,
     hinge_kw: float | None = None,
 ) -> np.ndarray:
-    """``peak_cost_smooth`` for a [B, n] batch of plans, one entry per row (#948).
+    """The solver's capacity term, one entry per row of a [B, n] batch of plans: exact off plateaus, smooth on them.
 
-    The solver's batched objective used to CALL the scalar capacity term once
-    per batch row; #985 replaced the re-entry with a per-row loop running the
-    scalar body verbatim -- which met the recomputation count it was accepted
-    on and left the work: 62 % of a winter capacity-tariff solve at the
-    round-9 RCA's baseline, 74 % re-measured at R9 F2.5's merge base, because
-    the metering windows, the day peaks and the smooth top-k bisection were
-    re-entered as Python per row (RC-rca1). This twin now runs each stage as
-    one pass over the batch: the elementwise stages as elementwise ufuncs,
-    and every float reduction -- the window means, the top-k slice sum, the
-    bisection's weight counts -- through ``batchmath.row_sums``, which is
-    numpy's own scalar summation order reproduced as column arithmetic. A
-    row is therefore ``peak_cost_smooth`` on that row's plan to the bit on
-    every numpy backend, by construction rather than by measurement on one
-    (``fixer.md`` step 15: batch only what is elementwise end to end, and
-    replicate the order of anything that is not). The unit row-parity grid
-    in tests/features.py (#948 and R9-F2.5 sections: offsets, window
-    lengths, billing factors, plateaus, the k+1 tie and a NaN window, C-
-    and Fortran-order batches, widths 8 to 192) holds the twin against the
-    scalar it mirrors, because the twin no longer calls it. The twin's
-    scalar is the SOLVER's smooth surrogate (the gradient pathway,
-    #232/#1210); the billed figure ``peak_cost`` is exact everywhere and
-    has no batch twin, because nothing batches it.
+    Same arithmetic as ``peak_cost`` (whose docstring carries the bill
+    algebra) wherever no window ties with the highest, and wherever several
+    peaks are billed. Where one is, of a day or of the horizon, a tie takes the smooth
+    sum, because a gradient-based solver is otherwise blind on exactly that
+    plateau (#232): the tied windows sit at the clip ceiling, so the
+    finite-difference probe at each pinned step points DOWNWARD, a hard
+    top-k just swaps in another tied window, and the term reads flat in
+    every direction the solver can move — measured, enabling the tariff
+    with the hard sum RAISED the peak it exists to lower.
+
+    The price of that gradient is an under-charge on the smooth arm:
+    the logistic weights still sum to ``k``, so weight landing on windows
+    below the tie level bills there, and the value is below the exact
+    ``full_price/k × sum(top-k)``, by up to 3.45% of it on wide mixed
+    plateaus (round 5, D2-01/#1210; pure plateaus, every window at the tie,
+    are exact) and more where windows above the tie share its weight. That is
+    why this is the SOLVER's term only, and why several peaks are smooth on a
+    descent alone, whose ends the exact sum ranks (#5259): ranked by the
+    smooth one, plans came out dearer by the bill. Every billed or published
+    figure goes through ``peak_cost``, which is exact everywhere.
+
+    ``hinge_kw`` softens the threshold hinge (``threshold_excess``) and takes
+    the top-k smooth throughout (:func:`_descent_topk_sum_batch`); only a descent
+    passes one, never the objective a plan is scored by.
+
+    Each stage is one pass over the batch, and every float reduction goes
+    through ``batchmath.row_sums``, numpy's own summation order as column
+    arithmetic, so a row does not depend on the rows beside it, to the bit on
+    every numpy backend (R9 F2.5, RC-rca1).
     """
     matrix = np.asarray(total_power_kw, dtype=float)
     n_rows = matrix.shape[0]
