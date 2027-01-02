@@ -55,8 +55,8 @@ WINDOW_MIN_H, WINDOW_MAX_H, WINDOW_MIN_KWH = 0.99, 6.0, 0.5
 DAY_WINDOW_H = 24.0
 #: Rest after a missing reading or gap (hours), and maximum step gap (hours).
 SETTLE_H, MAX_GAP_H = 2.0, 1.25
-#: Store-balance observation error: base kWh, draw fraction, and correlation factor.
-STORE_ERR_BASE_KWH, STORE_ERR_DRAW_FRAC, STORE_CORR_FACTOR = 0.1, 0.15, 9.0
+#: Store-balance observation error: base kWh, draw fraction, correlation factor, and what a modelled slab may be off, K.
+STORE_ERR_BASE_KWH, STORE_ERR_DRAW_FRAC, STORE_CORR_FACTOR, SLAB_ERR_K = 0.1, 0.15, 9.0, 0.5
 #: Daily zone-use relative errors (loss, exchange), half-step sensor K, and repeat factor.
 LOSS_ERR_FRAC, EXCHANGE_ERR_FRAC, HALF_STEP_K, DAY_CORR_FACTOR = 0.3, 0.7, 0.25, 7.0
 #: A closed thermostat leaves this share of open-circuit emitter draw.
@@ -504,7 +504,7 @@ def _open_parts(specs: tuple[ZoneSpec, ...], s: Sample) -> list[float]:
 
 
 def _carry_slabs(lr: EmitterLearner, specs: tuple[ZoneSpec, ...], s: Sample, dt_h: float, open_parts: list[float]) -> list[float]:
-    """Advance each slab using the measured draw times its modelled share, never the learned value."""
+    """Advance each slab by the last measured draw times its modelled share, never the learned value, or by the zone's loss while the draw is unmeasured."""
     assert s.outlet_c is not None and s.tank_c is not None
     rooms = [r if (r := s.rooms_c[k]) is not None else PUBLISH_ROOM_C for k in range(len(specs))]
     nodes = [lr._slabs_c.get(k, rooms[k] + 1.5) for k in range(len(specs))]
@@ -539,10 +539,10 @@ def _step_units(specs: tuple[ZoneSpec, ...], s: Sample, nodes: list[float], open
 
 
 def _skip_unmetered_store(lr: EmitterLearner, s: Sample) -> bool:
-    """Drop the open store window when pump heat is unmetered, its duty unknown, or pump-off unconfirmed."""
+    """Drop the open store window, and the draw last measured, when pump heat is unmetered, its duty unknown, or pump-off unconfirmed."""
     if s.pump_heat_kw is not None and (s.has_heat_meter or not s.pump_on):
         return False
-    lr._store_win = None
+    lr._store_win = lr._draw_kw = None
     if not s.pump_on:
         lr.reason = "no_pump_heat"
     elif lr.count == 0 and not any(lr.zone_counts) and not lr.states_disagree and lr.reason != "no_pump_heat":
@@ -887,10 +887,10 @@ class EmitterLearner:
         if self.states_disagree:
             self._record_state_residual(w, drawn)
             return False
-        prev_scales = self.scales.copy()
+        prev_scales, h_vec = self.scales.copy(), w.unit_kwh
         self._fade(s.hour)
-        h_vec = w.unit_kwh
-        var = STORE_CORR_FACTOR * ((STORE_ERR_BASE_KWH + STORE_ERR_DRAW_FRAC * drawn + _unsure_kwh(drawn, float(h_vec @ self.scales))) ** 2)
+        slab_kwh = SLAB_ERR_K * el * sum(float(x) * sp.first_total for x, sp in zip(self.scales, self._specs) if sp.has_slab)
+        var = STORE_CORR_FACTOR * ((STORE_ERR_BASE_KWH + STORE_ERR_DRAW_FRAC * drawn + slab_kwh + _unsure_kwh(drawn, float(h_vec @ self.scales))) ** 2)
         self.A = self.A + np.outer(h_vec, h_vec) / var
         self.B = self.B + h_vec * drawn / var
         self.scales = self._solved()

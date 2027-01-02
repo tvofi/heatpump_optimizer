@@ -18322,6 +18322,7 @@ R.check("D7-s2-75: in a house of two zones the heat curve learns nothing while t
 
 R.section("R13-EMITTER-KNOWN: whose loop a return sits in, a defrost at the valve, and what acts before a house is measured")
 from heatpump_optimizer import const as _ek_c  # noqa: E402
+from heatpump_optimizer import emitter_learning as _ek_el  # noqa: E402
 
 
 def _ek_house(*kinds, kw=5.0, loss=0.15, groups=False, **more):
@@ -18406,6 +18407,30 @@ R.check("one zone and zone groups have no such answer: a stored one moves nothin
         and len({_oe_em.read_fields(_oe_replace(_ek_house("floor", "floor", groups=True), floor_return_loop=a)) for a in (None, "upper")}) == 1
         and [_oe_P.from_config({"two_zone_mode": mode, "floor_return_loop": a}).floor_return_loop for mode, a in (("on", "upper"), ("on", "sideways"), ("on", "lower"), ("off", "upper"))]
         == ["upper", None, "lower", None])
+
+
+# What a floor gives is read from a tank that runs down with the pump off. The learner models the slab from the heat the emitters were
+# last measured to take, so a load without a heat meter must not be booked with the trickle of an empty tank.
+def _ek_floor_strength(top):
+    """Two days of six hours' load to ``top`` degC and the tank running down: the strength learned, the floor's own, kW/K, and the windows read."""
+    p, lr = _ek_house("floor", buffer_tank_volume=500.0), _ek_el.EmitterLearner()
+    ua, first = _oe_em.nameplate_ua(p), _ek_el.zone_specs(p)[0].first_total
+    slab, tank, cap = 20.0 + p.heat_loss_coefficient * 25.0 / p.slab_heat_transfer, 24.0, _oe_em.buffer_capacity(p)
+    for k in range(96):
+        on = 8 <= k % 48 < 20
+        for _ in range(30 if k else 0):
+            drawn = ua * max(0.0, min(tank, 28.5) - slab) / 60.0
+            slab += (drawn - p.slab_heat_transfer * (slab - 20.0) / 60.0) / p.slab_thermal_mass
+            tank = min(top, tank + (on * 0.3 - drawn - _oe_vs.buffer_loss_kw(p, tank) / 60.0) / cap)
+        lr.observe(p, _ek_el.make_sample(p, k * 0.5, tank_c=tank, outlet_c=min(tank, 28.5), rooms_c=(20.0,), outdoor_c=-5.0, pump_heat_kw=None if on else 0.0,
+                                         pump_on=on, has_heat_meter=False, has_outlet=True))
+    return float(lr.scales[0]) * first, ua, lr.count
+
+
+_ek_floor = [_ek_floor_strength(top) for top in (45.0, 27.0)]
+R.check("a floor's strength is learned within a quarter of its own from a tank that runs down between loads no heat meter reads, full or nearly as cool as the slab",
+all(n >= 3 and abs(got / own - 1.0) < 0.25 for got, own, n in _ek_floor), f"{_ek_floor}")
+
 
 
 def _ek_thaw(shift=8.0, pump=True, outlet=True, defrosted=True):
