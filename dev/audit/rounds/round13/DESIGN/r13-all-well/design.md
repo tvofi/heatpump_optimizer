@@ -22,7 +22,7 @@ One enum sensor, "House Status". Its state is the first row that holds; its sent
 
 Red: the first two. Amber: `no_plan`, `cannot_see`, `look`. Ignoring a notice silences it, all but the cold house. A question about the settings changes nothing.
 
-Attributes: `because`, at most five causes (a notice's text key, an input's slot, a room's entity id); and, only from a plan in force, `next_day` (low and high °C, where a room is read), `hot_water_ready` (when the plan has the tank at its minimum, where the tank is read) and `heating_next`. The last two read `now` or a time, heating also `resting`.
+Attributes: `because`, at most five causes (a notice's text key, an input's slot, a room's entity id); and, only from a plan in force, `next_day` (low and high °C, where a room is read), `hot_water_ready` (when the plan has the tank warm enough for the tap, where the tank is read) and `heating_next`. The last two read `now` or a time, heating also `resting`.
 
 ## Owners
 
@@ -31,7 +31,8 @@ Attributes: `because`, at most five causes (a notice's text key, an input's slot
 | which notices stand, with text key and Ignore | `issues.standing`, of which `up_now` becomes the part not ignored |
 | what a notice makes of the line | `messages.py`: one new column beside urgency and group |
 | is the measured house too cold; can that be judged | `cold_watch.py`; `notifier.cold_gap` |
-| which input is silent; is the sun up | `input_problems`, `rooms.readings_of`, `weather_forecast_stale_hours`; `is_sunlit_interval` |
+| which input is silent; which may rest now | `input_problems`, `rooms.readings_of`, `weather_forecast_stale_hours`; `inputs.resting`, new, beside `QUIET_WHEN_PUSHED_KEYS` |
+| how warm the tank must be for the tap | `DhwStore.store_temp_for_tap` |
 | does a plan speak for now; how old may it be | `entity.has_plan`; `plan_stale_limit_minutes` |
 | is the house learned; can it be | `house_heat_loss_learned`; `probe_install` |
 | **which of these is the line** | **new, pure** `all_well.py`: `facts(...)`, `line(Facts)`, `figures(...)` |
@@ -61,7 +62,7 @@ The line says "too cold" with the alarm, not sooner: the best sooner rule gains 
 
 ## Every kind of house
 
-`spike/kinds.out`, 19 kinds: one zone, listed rooms, two floors (measured, modelled, listed without a group), three zone groups with and without an indoor sensor, no room sensor, no switch, no meter, no hot water, buffer tank, wood furnace, valve manual, read or written, Off windows long and short; each in the five modes, away, in the first weeks, just started. **None of the 152 healthy cases asks anything of the owner, and no house the alarm cannot judge reads "All is well".** Comfort and Boost make no plan and never read `no_plan`. An inverter that reads `unavailable` at night counts by day only. Without a meter nothing is being learned, and the line does not say so. Plan, payload, store and service calls stay byte for byte. The six `coord_*.json` goldens keep their `data`; their `sensors` gain one row, claimed.
+`spike/kinds.out`, 21 kinds: one zone, listed rooms, two floors (measured, modelled, listed without a group), three zone groups with and without an indoor sensor, no room sensor, no switch, no meter, no hot water, no tank sensor, hot water set below the disinfection, buffer tank, wood furnace, valve manual, read or written, Off windows long and short; each in the five modes, away, in the first weeks, just started. **None of the 168 healthy cases asks anything of the owner, and no house the alarm cannot judge reads "All is well".** Comfort and Boost make no plan and never read `no_plan`. An inverter that reads `unavailable` at night counts by day only. Without a meter the heat loss can never be confirmed, so the line does not wait for it. Plan, payload, store and service calls stay byte for byte. The six `coord_*.json` goldens keep their `data`; their `sensors` gain one row, claimed.
 
 ## The card
 
@@ -78,11 +79,11 @@ The score tile goes; the Health page shows the score, its breakdown always open.
 
 ## Tests that fail first
 
-`spike/test_line.py`: 52 rules, 58 mutants, none alive. In the suite: every key of `issues` has a word and each `act_now` row reads `too_cold` or `act_now`; states equal the translations in six languages; the line after a failed update, in a hung cycle, after a restart with a fault standing, after Ignore between cycles; the goldens with and without the sensor, equal but for its row. Card: `tests/card.mjs` and `tests/card_browser.mjs` name the score tile and the pills (`git grep -n 'optimization_score\|pill_planning\|health.pill'`).
+`spike/test_line.py`: 54 rules, 61 mutants, none alive. In the suite: the column has no default, so a text without a word fails, and each `act_now` row reads `too_cold` or `act_now`; states equal the translations in six languages; the line after a failed update, in a hung cycle, after a restart with a fault standing, after Ignore between cycles; the goldens with and without the sensor, equal but for its row. Card: `tests/card.mjs` and `tests/card_browser.mjs` name the score tile and the pills (`git grep -n 'optimization_score\|pill_planning\|health.pill'`).
 
 ## Commits
 
-1. `issues.standing` (id to text key, placeholders, ignored); the column in `messages.py`; their tests.
+1. `issues.standing` (id to text key, placeholders, ignored); `inputs.resting`; the column in `messages.py`; their tests.
 2. `all_well.py`, its tests and closure.
 3. The sensor: `sensor.py`, `icons.json`, `strings.json`, six translations, `tests/entities.py`, goldens claimed, the count in `docs/architecture.md`. Its 65 lines are paid by moving the sensor-gap helpers (116 lines) to `topology.py`, beside `rank_sensor_gaps`, which they feed: `sensor.py` 3,081 to 3,030, `topology.py` 1,842 of 2,000, `module_excess_loc` 16,573 to 16,522, no function of `all_well.py` over complexity 14. No budget is raised.
 4. The card: the line, the score to Health, five figures; `docs/dashboard-card.md`, `README.md`.
@@ -96,14 +97,15 @@ One new sensor, on by default; the line first on the card; the score on the Heal
 
 - R13-MESSAGE-PATH merges first (its base is over two budgets of its own: `functions_cc_over_15` 25 of 23, `name_kept_members` 36 of 33), then R13-SEAM-ENTITIES (`has_plan`) and R13-CARD-HOUSE. R13-HONEST-SAVING rounds the saving while the house is learned.
 - Planner: a place in the order of `messages.py`, `issues.py`, `strings.json`, `icons.json`, `topology.py`; and a group of its own for the tank under the cold watch (floor 40 °C), by which hot water never heated falls from 1,682 to 362 and the stopped pump from 1,018 to 355.
-- A group that adds a state of the house (a pause, a safe stop) adds its row and sentence here.
+- R13-INPUT-RANKING deletes the helpers commit 3 moves (`_GapTerms`, `_gap_probe_terms`, `_gap_energy_rate`, `_numeric_samples`): it finds them in `topology.py`.
+- A pause answers mode Off and reads as `off`; when it ends is an item for R13-PAUSE. R13-SAFE-STOP adds its row and sentence here.
 
 ## Limits and open points
 
-Three faults stay unseen because nobody measures them today: a stopped pump until the rooms are cold, a cold tank, a cold second floor (not watched, by ruling in R13-MESSAGE-PATH). Nobody judges a house that is too warm. If the integration cannot start there is no sensor and no line.
+Three faults stay unseen because nobody measures them today: a stopped pump until the rooms are cold, a cold tank, a cold second floor (not watched, by ruling in R13-MESSAGE-PATH). Nobody judges a house that is too warm. If the integration cannot start, or waits for its first prices, there is no sensor and no line.
 
-Open, not measured: the sensor in a running Home Assistant (the sketch was compiled and counted, never run); the cost of its 10 min tick on a small computer; an inverter that wakes long after sunrise.
+Open: which of the 38 texts still at `look` can stand for months in a healthy house (commit 1 decides each, against what production leaves standing in every kind); a COP sensor that is `unknown` while the pump rests (`inputs.resting` has to know it). Not measured: the sensor in a running Home Assistant (the sketch was compiled and counted, never run); the cost of its 10 min tick on a small computer; an inverter that wakes long after sunrise.
 
 ## Answers to the live review
 
-Seven points at 01:12Z, no others at 01:34Z; all taken. (1) Ignore ends every red line but the cold house: a pump that cools on purpose, a replaced disinfection switch. (2, 3) Two calm states: `unwatched` where Off windows or listed rooms leave the alarm blind, whatever is ignored; `room_not_measured` only where no sensor is chosen. (4) A failed update names no cause, a room its entity. (5) No claim for voice: an assistant speaks the raw state. (6) The cold watch on zones and tank is out, it reversed a ruling and the null control; the tank goes to the planner. (7) `stat_kind` is out, `because` carries the text key, `standing` is in commit 1. Its announced point, solar at night, held too: a sleeping inverter would have read `cannot_see` every night.
+Thirteen points by 01:42Z, all taken. (1) Ignore ends every red line but the cold house: a pump that cools on purpose, a replaced disinfection switch. (2, 3) Two calm states: `unwatched` where Off windows or listed rooms leave the alarm blind, whatever is ignored; `room_not_measured` only where no sensor is chosen. (4) A failed update names no cause, a room its entity. (5) No claim for voice: an assistant speaks the raw state. (6) The cold watch on zones and tank is out, it reversed a ruling and the null control; the tank goes to the planner. (7) `stat_kind` is out, `because` carries the text key, `standing` is in commit 1. (8) Hot water is ready at the store temperature the tap needs, asked of its owner. (9) What may rest is the word of `inputs.py`, not of the line. (10, 11) Under Needs. (12) The words about a house without a meter are corrected. (13) Two notices that stand for good in a healthy house ask nothing: no tank sensor, a set-point below the disinfection; both are in `kinds.py`.

@@ -54,7 +54,11 @@ KINDS = {
     'room sensor, a switch': {K.CONF_INDOOR_TEMP_ENTITY: 'sensor.r', K.CONF_HEAT_PUMP_SWITCH_ENTITY: 'switch.p'},
     'no power or heat meter': {K.CONF_INDOOR_TEMP_ENTITY: 'sensor.r', K.CONF_POWER_ENTITY: None},
     'no hot water': {K.CONF_INDOOR_TEMP_ENTITY: 'sensor.r', K.CONF_DHW_ENABLED: False},
+    'no tank sensor, disinfection on': {K.CONF_INDOOR_TEMP_ENTITY: 'sensor.r'},
+    'hot water at 50, disinfection at 60': {K.CONF_INDOOR_TEMP_ENTITY: 'sensor.r'},
 }
+#: The notices production leaves standing in that house though nothing is wrong (live review, point 13)
+LEFT = {'no tank sensor, disinfection on': ('dhw_legionella_unverified',), 'hot water at 50, disinfection at 60': ('dhw_legionella_above_setpoint',)}
 for name, value in (('CONF_BUFFER_TANK_VOLUME', 500), ('CONF_WOOD_FURNACE_ENABLED', True), *(('CONF_MIXING_VALVE_MODE', v) for v in ('manual', 'smart_read', 'smart_write'))):
     KINDS[f"{name.removeprefix('CONF_').lower()} {value}"] = {K.CONF_INDOOR_TEMP_ENTITY: 'sensor.r', getattr(K, name): value}
 MODES = ('auto', 'economy', 'comfort', 'boost', 'off')
@@ -65,7 +69,7 @@ for kind, conf in KINDS.items():
     meter = probe_install(conf); learns = meter.measured_power or meter.measured_heat     # the Health page's own rule (#2499)
     gap = notifier.cold_gap(EntryConfig.from_mapping(conf))
     gaps.append((kind, gap)) if gap else None
-    f = aw.facts({'mode': 'auto', 'optimization_status': 'optimal'}, conf, {gap: False} if gap else {}, NOW, answered=True, limit_minutes=90.0, planned=True,
+    f = aw.facts({'mode': 'auto', 'optimization_status': 'optimal'}, conf, {k: False for k in (gap, *LEFT.get(kind, ())) if k}, NOW, answered=True, limit_minutes=90.0, planned=True,
                  room_c=None if gap == 'cold_unwatched' else 20.0, gap=gap)
     base = {k: getattr(f, k) for k in ('measured', 'unwatched', 'silent', 'notices')}
     row = []

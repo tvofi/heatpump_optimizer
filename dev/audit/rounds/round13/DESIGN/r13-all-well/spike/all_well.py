@@ -36,6 +36,7 @@ SAYS: Final[Mapping[str, str | None]] = {
     "cold_unwatched": None, "grid_fee_": None, "valve_target_above_comfort": None, "comfort_band_contradiction": None,
     "quiet_silent_not_enforced": None, "setup_check_": None, "emitter_kind_unknown": None, "combi_store_layered": None,
     "scenario_external_offer": None,
+    "dhw_legionella_unverified": None, "dhw_legionella_above_setpoint": None,     # both stand for good in a healthy house
 }
 
 
@@ -106,6 +107,11 @@ def _rooms(config: Any, room_c: float | None, silent_rooms: tuple[str, ...], gap
     return not dark, (set(silent_rooms) or {CONF_INDOOR_TEMP_ENTITY}) if dark else set()
 
 
+def resting(data: Mapping[str, Any]) -> set[str]:
+    """Stands in for ``inputs.resting``: what may be silent now in a healthy house. An inverter reads unavailable all night."""
+    return set() if is_sunlit_interval(data.get("solar_radiation")) else {CONF_PV_PRODUCTION_ENTITY}
+
+
 def facts(
     data: Mapping[str, Any], config: Any, notices: Mapping[str, bool], now: datetime, *,
     answered: bool, limit_minutes: float | None, planned: bool, room_c: float | None, silent_rooms: tuple[str, ...] = (), gap: str | None = None,
@@ -113,8 +119,7 @@ def facts(
     """The facts of this moment: the payload's, the notices', and what the caller asked each owner."""
     meter = probe_install(config)
     measured, silent = _rooms(config, room_c, silent_rooms, gap)
-    asleep = set() if is_sunlit_interval(data.get("solar_radiation")) else {CONF_PV_PRODUCTION_ENTITY}     # an inverter may read unavailable all night
-    silent |= {problem["input"] for problem in data.get("input_problems") or ()} - asleep
+    silent |= {problem["input"] for problem in data.get("input_problems") or ()} - resting(data)
     read_at = data.get("input_ages_at")
     late = read_at is not None and limit_minutes is not None and now - read_at > timedelta(minutes=limit_minutes)
     forecast = ("weather_entity",) if data.get("weather_forecast_stale_hours") is not None else ()
@@ -141,7 +146,7 @@ def _heating(data: Mapping[str, Any], now: datetime) -> str:
     return "now" if runs and datetime.fromisoformat(opens) <= now else opens
 
 
-def figures(data: Mapping[str, Any], f: Facts, now: datetime) -> dict[str, Any]:
+def figures(data: Mapping[str, Any], f: Facts, now: datetime, *, ready_c: float | None = None) -> dict[str, Any]:
     """The next day as the plan in force has it; a temperature only where its own sensor is read."""
     if not (f.heard and f.planned):
         return {}
@@ -149,7 +154,7 @@ def figures(data: Mapping[str, Any], f: Facts, now: datetime) -> dict[str, Any]:
     if f.room_read and (rooms := [c for _, c in _ahead(h, "room", now)]):
         out["next_day"] = [round(min(rooms), 1), round(max(rooms), 1)]
     if data.get("dhw_enabled") and (data.get("reading_ok") or {}).get("dhw_temperature"):
-        warm = [t for t, c in _ahead(h, "dhw_temp", now) if c >= data["dhw_min_temperature"]]
+        warm = [t for t, c in _ahead(h, "dhw_temp", now) if c >= (data["dhw_min_temperature"] if ready_c is None else ready_c)]     # ready_c: DhwStore.store_temp_for_tap
         out |= {"hot_water_ready": t for t in warm[:1]}
     if f.solving and h.get("t"):
         out["heating_next"] = _heating(data, now)
