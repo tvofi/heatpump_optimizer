@@ -1,5 +1,7 @@
 # Found while reading design/r13-caps-and-floors at 8aa37c20da41 and f46194f268ee (live design review), final
 
+Answered by the design at 9938aaf5c6ec: 1, 2, 3, 4, 6, 7, 12 (there numbered 3, 6, 1, 4, 2, 5, 7). Open: 5 (a decision), 8, 9, 10, 11, 13.
+
 By weight. "Run" is run on the prototype, "code" is read and not run. Lines are of the measuring head 1b13ad5447 unless the prototype is named.
 
 ## 1. The way the note gives for keeping a limit alive makes it end after 30 minutes. Blocking: question 1 rests on it. Run.
