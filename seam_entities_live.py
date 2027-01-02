@@ -120,7 +120,7 @@ HOUSES = {
     "valve_manual": {**TWO, "mixing_valve_mode": "manual", "mixing_valve_target": 22.0},
     "valve_read": {**TWO, "mixing_valve_mode": "smart_read", "mixing_valve_target_entity": "number.valve"},
     "two_slabs": {**TWO, "zone_emitters": {"upper": [{"kind": "floor"}], "lower": [{"kind": "floor"}]}},
-    "valve_write": {**TWO, "mixing_valve_mode": "smart_write", "mixing_valve_target_entity": "number.valve"},
+    "valve_write": {**TWO, "mixing_valve_mode": "smart_write", "mixing_valve_target_entity": "number.valve", "mixing_valve_write_entity": "number.valve"},
     "valve_one_zone": {**SENSED, "mixing_valve_mode": "manual", "mixing_valve_target": 22.0},
     "curve_topic": {**SENSED, "ecl110_displace_set_topic": "a/set", "ecl110_state_topic": "a/state"},
     "curve_state_only": {**SENSED, "ecl110_state_topic": "a/state"},
