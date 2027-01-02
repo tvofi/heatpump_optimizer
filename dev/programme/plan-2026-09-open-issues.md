@@ -1,5 +1,9 @@
 # The open-issues program, September 2026
 
+This page records the September 2026 programme. An entry states the tree at its
+own date and is not corrected later: the current state is on #3394 and in
+`dev/programme/rosters/`, the rules are in `dev/governance/`.
+
 Written 2026-09-03 against `main` at `4b6e076` (v6.3.9, eight merges
 unstamped). This is the worklist for every issue open at that moment — 61 of
 them — planned in one pass after three sessions stood down and handed over
