@@ -1,1 +1,12 @@
-INCOMPLETE: review of 1893be665c991db67d69b8741257fc14fcbdeccb; whole runs still going
+Fix review: request-changes 1893be665c991db67d69b8741257fc14fcbdeccb
+Seat: 8db2583c7beb. Delta from 74f122bc, group R13-PLAN-one-date. One point; the code is right, one of its new conditions has no check.
+1. **Blocking, mutation-vacuous:** in merged_weight, `sorted(set(by_pr) & done_pr)` -> `sorted(done_pr)` refuses every `done` group without a recorded commit although its pull request IS merged (the closing date goes dark); replan, plan_page and plan_audit stay green. Repair, tried: add `and merges(("M", "done", {"pr": 7})) == (1.6, 1)` beside the `{"pr": 8}` line: clean code rc 0, the fault rc 2. Carry: R13-PLAN-one-date
+**Earlier points closed:** 15 faults on the repaired points, one at a time, each red, null clean: a (both places), b, the overwriting merge, the day in chart, next tab and command line (3 places), the "closing date" line, _closure_of for A and B, the new refusal (off; `done` only; `carries-open` too).
+**My own faults (5):** the one above and the window's end (`at < z` -> `<=`) stay green; the error always read from round 13, this round's merges dropped from the pace, and the smaller of two weights go red.
+**Live roster (08e31e2a): refuses today for no group.** No `done` group has a pull request without a commit, so nothing to fix there. Planted with a capacity file: the plan and page are still written (rc 0), without a closing date, and both name "the merge of #99999 was not found on origin/main". It does not stop the page.
+- Note: the window's last minute, an older line, has no check; add one with the repair. Carry: R13-PLAN-one-date
+- Note: from round 13 the roster reader turns a `done` without a proven carry into `carries-open`; planted so, the unmerged pull request still counts 0 without a word. The new refusal reaches only a proven `done`, and round 12's roster. Carry: R13-PLAN-one-date
+- Note: page mutant `phases-cut-since` still aborts its driver, as the last review said. Carry: R13-PLAN-one-date
+**Builder's honesty:** every figure I re-measured is as its note says (183, 124 and 28 checks, 17 and 32 mutants listed, the merge tree at main 463533c5), and it names its timeouts and what it did not run; it does not mention the abort above.
+Docs: no closing date while a proven done group has an unmerged pull request | closing date, projected programme close | none in README or docs
+Ran at this head, exit 0: replan 0 failed (whole, all its mutants), plan_page 183, plan_audit 124, sweep_gantt 28, entities 3533, structure ratchet passed. Merge with main 8e8e37da242c: no conflict. Not run: prepr, doc_claims, the scoped gate.
