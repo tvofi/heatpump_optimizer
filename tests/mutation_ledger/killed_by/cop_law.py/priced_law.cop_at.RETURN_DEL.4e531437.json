@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:priced_law.cop_at RETURN_DEL 4e531437",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return np.maximum(cop if worn is None else cop * worn, 1.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

@@ -181,8 +181,11 @@ class Pace(NamedTuple):
 def stored_pace(stored: Any) -> Pace:
     """The :class:`Pace` an entry's store holds (``Pace._asdict``); a field it lacks, or holds as no number of its kind, starts anew."""
     held = stored if isinstance(stored, Mapping) else {}
-    held = {"short_speed": held.get("speed"), **held}  # before the field was written every solve ran its starts in turn
-    return Pace(**{name: type(blank)(max(blank, finite_float(held.get(name), blank))) for name, blank in Pace()._asdict().items()})
+    old = "short_speed" not in held  # written by a release whose every solve ran its starts in turn, and took longer for it
+    if old:
+        held = {**held, "short_speed": held.get("speed")}
+    pace = Pace(**{name: type(blank)(max(blank, finite_float(held.get(name), blank))) for name, blank in Pace()._asdict().items()})
+    return pace._replace(kills=min(pace.kills, 1)) if old else pace  # a full solve is tried after two hours, not after a day
 
 
 def _fits(pace: Pace) -> bool:

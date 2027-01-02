@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:wood_share CLAMP_DROP 36ba0833",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    draw = np.maximum(hotter, usable * share)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`draw = (hotter)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

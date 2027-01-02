@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_nzone_pump_heat.at GUARD_OFF 47ad5131",
+  "old": "        if not runs[i]:  # idle: no heat, whatever the COP",
+  "reason": "Equivalent (GUARD_OFF). The guard saves the COP of a step in which no schedule runs. Without it the heat is the COP, a finite number of at least 1, times a draw of exactly 0.0 in every row, which is the 0.0 the guard returns.",
+  "verdict": "equivalent"
+}

@@ -241,7 +241,13 @@ from heatpump_optimizer import pv as pv_model
 #: 273.53x on the branch, a factor of 1.4428: 244.07 x 1.4428 = 352.15. The
 #: budget table's DHW rows are scaled by each row's own factor in the same
 #: change, and its space rows, which the branch does not reach, stay put.
-SOLVE_BUDGET_RATIO = float(os.environ.get("STRESS_SOLVE_RATIO", "352.15"))
+#:
+#: RE-DERIVED for R13-SEAM-SPEED, whose starts descend in one batch. Three
+#: sweeps on one 4-core Linux box read the dearest scenario,
+#: shoulder/tariff+pv+cycle, at 104.9x / 99.0x / 110.25x, a mean of 104.72x.
+#: This file's rule gives 1.41421 x 104.72 = 148.10. The old 352.15 stood at
+#: 3.4x the dearest cost and could not see a doubling.
+SOLVE_BUDGET_RATIO = float(os.environ.get("STRESS_SOLVE_RATIO", "148.10"))
 
 #: The reference solve (96-element L-BFGS) does not scale with a real
 #: ``optimize()`` call. On CI ubuntu-latest that inflates the observed
@@ -4235,13 +4241,13 @@ if __name__ == "__main__":
     # SOLVE_BUDGET_RATIO). The transferable part of the measurement is the
     # expansion FACTOR -- 817.7/782.11 = 1.0455 of the dev-derived ceiling --
     # so the re-derived bound is this tree's ceiling times the same factor:
-    # 244.07 x 1.0455 = 255.2, which 268.5 (the live ceiling) covers. The
+    # 148.10 x 1.0455 = 154.8, which 162.9 (the live ceiling) covers. The
     # next CI observation of the dearest scenario re-measures this the way
     # 817.7 itself was measured.
     R.check(
         "the live ceiling covers the measured CI ruler-vs-real expansion",
-        live_solve_budget_ratio() >= 255.2,
-        f"{live_solve_budget_ratio():.2f}x vs measured 255.2x",
+        live_solve_budget_ratio() >= 154.8,
+        f"{live_solve_budget_ratio():.2f}x vs measured 154.8x",
     )
     _wobble_recorded = [
         float(entry["ratio"])
