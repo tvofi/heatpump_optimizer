@@ -62,7 +62,7 @@ savings_empty  # the style sheet, and blanks between the attributes of the dialo
 health_page  # the chart and the style sheet as in plan_inline; blanks between button attributes
 setup_not_published  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
 advisor_empty  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the added mixing-valve row
-advisor_feedback  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes
+advisor_feedback  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the added mixing-valve row
 layout_editing_dragged  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the assistant section under the setup view is removed
 layout_editing_tidy  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the assistant section under the setup view is removed
 picker_open_filtered  # the dashboard chart and the style sheet as in plan_inline; blanks between button attributes; the assistant section under the setup view is removed
