@@ -240,6 +240,25 @@ def _answers(
     return answers, dead
 
 
+def _set_up(src: PageSource, stored: EntryConfig, now: datetime) -> dict[str, Any]:
+    """What the home has set up, and what of it holds at ``now``."""
+    cfg = src.settings
+    quiet = quiet_windows.quiet_reason(cfg, now)
+    return {
+        "fault_text": _fault_text(src.hass, stored.heat_pump_fault_text_entities),
+        "power_sensor": bool(stored.heat_pump_power_entity),
+        "switch": bool(stored.heat_pump_switch_entity),
+        "quiet_set": bool(stored.quiet_off_windows or stored.quiet_silent_windows),
+        "quiet": None if quiet is None else _QUIET.get(quiet, quiet),
+        "unanswered": [q for q in quick_setup.FIELD_QUESTIONS if q not in quick_setup.stored_answers(cfg)],
+        "detect": bool(cfg.get(const.CONF_EXTERNAL_HEAT_ENABLED, False)),
+        # stopping between hot water and heating counts as nothing until learned, and only pump control learns it
+        "switch_price_learned": src.switch_priced if stored.pump_duty_mode != "off" else None,
+        "currency": src.currency,
+        "mode_sensor": bool(stored.heat_pump_mode_entity),
+    }
+
+
 def _facts(src: PageSource) -> dict[str, Any]:
     """The ``C`` tree: what the payload does not carry."""
     inputs, cfg, result, health, start = src.inputs, src.settings, src.result, src.health, src.start
@@ -250,7 +269,6 @@ def _facts(src: PageSource) -> dict[str, Any]:
     trajectory = getattr(result, "dhw_temp_trajectory", None)
     signals = src.data.get("heat_pump_signals") or {}
     answers, dead = _answers(src.hass, cfg, targets)
-    quiet = quiet_windows.quiet_reason(cfg, now)
     return {
         "plan_start": start._asdict() if start else None,
         "tank_read": reads.tank,
@@ -259,12 +277,7 @@ def _facts(src: PageSource) -> dict[str, Any]:
         "answers": answers,
         "dead": {"pump_control": ", ".join(dead)},
         "update_failed": src.update_failed,
-        "fault_text": _fault_text(src.hass, stored.heat_pump_fault_text_entities),
-        "power_sensor": bool(stored.heat_pump_power_entity),
         "room_order": [r.entity_id for r in src.readings],
-        "switch": bool(stored.heat_pump_switch_entity),
-        "quiet_set": bool(stored.quiet_off_windows or stored.quiet_silent_windows),
-        "quiet": None if quiet is None else _QUIET.get(quiet, quiet),
         "failures": src.failures,
         "health_read": bool(health and health.readings),
         # from the set-point the PUMP has; with none known the program's target may not be its
@@ -279,13 +292,8 @@ def _facts(src: PageSource) -> dict[str, Any]:
         "low_tank_floor": round(params.dhw_store.store_temp_for_tap(params.dhw_idle_min_temp), 2),
         "one_store": params.one_store,
         "zone_groups": bool(params.zone_groups),
-        "unanswered": [q for q in quick_setup.FIELD_QUESTIONS if q not in quick_setup.stored_answers(cfg)],
-        "detect": bool(cfg.get(const.CONF_EXTERNAL_HEAT_ENABLED, False)),
-        # stopping between hot water and heating counts as nothing until learned, and only pump control learns it
-        "switch_price_learned": src.switch_priced if stored.pump_duty_mode != "off" else None,
-        "currency": src.currency,
-        "mode_sensor": bool(stored.heat_pump_mode_entity),
         "mode_live": True if signals.get("mode_source") == "live" else None,
+        **_set_up(src, stored, now),
         **_group_facts(src, stored, now),
         **_lowest_point(inputs.opt_config, src.data, result, start.steps if start else (), now),
     }

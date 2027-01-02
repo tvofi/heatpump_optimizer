@@ -2,8 +2,9 @@
 
 Only a (row, code, field) named in :data:`REPORT` is printed: a number, or a word of
 the program's own closed set. Any other word is printed as "other". Sensor and room
-names, the pump's fault text, times, hours and the away state are on no list; a low
-room temperature is, and may hint at an absence. English only: it is written for
+names, the pump's fault text, times, hours and the away state are on no list, nor are
+the parts that say them (``your_choice`` away, ``holds`` quiet); a low room
+temperature is, and may hint at an absence. English only: it is written for
 whoever helps.
 """
 from __future__ import annotations
@@ -85,8 +86,6 @@ REPORT: dict[str, dict[str, dict[str, str]]] = {
     "saving": {"none": {}, "not_comparable": {}, "month": {"money": NUM, "pct": NUM}},
     "efficiency": {"no_meter": {}, "unmeasured": {"refusal": CODE}, "lower": {}, "last": {"cop": NUM}, "as_before": {"cop": NUM}},
 }
-#: Parts that say when the home is quiet or empty: never printed.
-LEFT_OUT = {("your_choice", "away"), ("your_choice", "no_away"), ("holds", "quiet"), ("holds", "quiet_not_now")}
 _FOOT = (
     "Always left out: sensor and room names, the pump's own fault text, the hours of its windows and of hot water, "
     "and whether you are or were away."

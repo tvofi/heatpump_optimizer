@@ -16318,10 +16318,11 @@ R.check("while updates fail no row shows an old value: one sentence says so once
         and _hpr(("hot_water",), C={"update_failed": True})["hot_water"] == [("not_in_this_house", "no_tank")]
         and _hpr(("sensors",), D={"input_health": "ok", "input_problems": [{"entity_id": "s", "input": "indoor_temp_entity", "problem": "unavailable", "age_minutes": None}]}, C={"update_failed": True})["sensors"]
         == [("look_here", "problem_now"), ("cannot_tell", "old")], f"{_hpr_old[True]}")
+_HP_UNSAID = {("your_choice", "away"), ("your_choice", "no_away"), ("holds", "quiet"), ("holds", "quiet_not_now")}  # they say when the home is quiet or empty
 _HP_LISTED = {(row, code) for row, codes in _hp_report.REPORT.items() for code in codes}
 R.check("the report's list and the rows name the same parts: each is printed by name or left out by name, and none of the two lists is longer",
-        _HP_LISTED | _hp_report.LEFT_OUT == _HP_CODES - {(row, code) for row, code in _HP_CODES if code in ("unproved", "check_failed", "old")} | {("run_pump", "commands")}
-        and not _HP_LISTED & _hp_report.LEFT_OUT, f"{sorted((_HP_LISTED | _hp_report.LEFT_OUT) ^ _HP_CODES)}")
+        _HP_LISTED | _HP_UNSAID == _HP_CODES - {(row, code) for row, code in _HP_CODES if code in ("unproved", "check_failed", "old")} | {("run_pump", "commands")}
+        and not _HP_LISTED & _HP_UNSAID, f"{sorted((_HP_LISTED | _HP_UNSAID) ^ _HP_CODES)}")
 _hpr_planted = _hp_run(_hp_E({"D": {"mode": "auto", "input_health": "ok", "current_action": {"space_reason": "away", "dhw_reason": "my secret"}, "dhw_enabled": True, "away_active": True,
                                    "dhw_next_window_in_hours": 7.25, "manual_plan": {"expires_at": "2026-01-16T07:00"}, "plan_age_minutes": 5.0, "optimization_status": "optimal",
                                    "upper_floor_temperature": 17.5, "reading_ok": {"upper_floor_temperature": True},
