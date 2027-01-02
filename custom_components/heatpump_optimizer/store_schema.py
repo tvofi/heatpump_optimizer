@@ -320,6 +320,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "house_heat_loss_basis": Domain("choice", choices=c.HEAT_LOSS_BASES, unread=(
             "earned at the first measured-heat fold, else re-derived from the configured "
             "meters on save; the load reads it to void evidence on an earlier basis")),
+        "house_heat_loss_emitters": Domain("choice", choices=("weaker",), unread=(
+            "one value, written on save; the load reads whether it is there, to reopen losses learned on the pump's figure")),
         # R10-HOTFIX-LEARNER-INPUTS, D2-s3-04: the sensors the evidence here was fitted on.
         "heat_loss_zone_entities/~": Domain("choice", choices=LEARNER_SENSORS),
         "heat_loss_zone_entities/*": _SENSOR_ID,

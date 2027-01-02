@@ -23,7 +23,7 @@ from . import (
     cop_law, draw_range, emitter_learning, flow_meter, heat_curve, heat_energy, learning_freeze, mixing_valve, room_source,
     valve_store, zone_learning,
 )
-from .emitters import read_fields, slab_estimates, slab_fields
+from .emitters import read_fields, slab_estimates, slab_fields, starts_apart
 from .accuracy import (
     COP_REFUSED_BLENDED, COP_REFUSED_DISTORTED, COP_REFUSED_FROST_BAND, COP_REFUSED_FROZEN,
     COP_REFUSED_LEARNING_OFF, COP_REFUSED_MODELLED, COP_REFUSED_NO_COP, COP_REFUSED_NO_HEAT,
@@ -85,7 +85,7 @@ COP_HEALTH_CUSUM_KEY: Final = "cop_health_cusum_measured"
 # constants and the folds are ``fabric_learning``'s.
 HOUSE_LOSS_MIN_SAMPLE_HOURS = 0.15
 # What the re-anchor reads back; a store missing any is adopted on load.
-HEAT_LOSS_ANCHOR_KEYS = ("house_heat_loss_anchor", "lower_floor_loss_anchor", "house_heat_loss_basis", "heat_loss_zone_entities")
+HEAT_LOSS_ANCHOR_KEYS = ("house_heat_loss_anchor", "lower_floor_loss_anchor", "house_heat_loss_basis", "heat_loss_zone_entities", "house_heat_loss_emitters")
 COP_NOMINAL_ANCHOR_KEY: Final = "cop_nominal_anchor"
 SOLAR_APERTURE_ANCHOR_KEY: Final = "solar_aperture_anchor"
 BUFFER_VOLUME_ANCHOR_KEY: Final = "buffer_tank_volume_anchor"
@@ -814,6 +814,13 @@ class ThermalLearning:
         params = self._ports.params()
         self.emitter_learner.load(stored.get("emitter_output"), params, stored.get("emitter_evidence"), **_emitter_record_trust(self._ports.config()))
         self._ports.publish(emitter_output=self.emitter_learner.in_use(params))
+        if HEAT_LOSS_ANCHOR_KEYS[-1] not in stored and starts_apart(self._ports.params()):
+            self._reopen_losses()
+
+    def _reopen_losses(self) -> None:
+        """Let the losses move freely again from where they stand: on emitters believed too strong, they took the blame for the heat that never came."""
+        self.house_heat_loss_samples = min(self.house_heat_loss_samples, 1)
+        self.splits = {zone: split._replace(samples=min(split.samples, 1)) for zone, split in self.splits.items()}
 
     @_refuses_non_finite
     def _apply_cop_scale(self, scale: float) -> None:

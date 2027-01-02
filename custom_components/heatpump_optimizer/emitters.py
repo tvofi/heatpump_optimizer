@@ -561,6 +561,11 @@ def moved(p: ThermalParameters) -> bool:
     return bool(p.still_fans or p.zone_water_moves) or p.emitter_open_part != 1.0 or (not p.nzone_active and _runs_on_law(p))
 
 
+def starts_apart(p: ThermalParameters) -> bool:
+    """Whether a house without a learned strength runs on another figure than the pump's nameplate."""
+    return not p.emitter_output and _runs_on_law(p) and valve_ua(p) != valve_ua(replace(p, emitters_rated=True))
+
+
 def valve_ua(p: ThermalParameters, circuits: tuple[Circuit, ...] | None = None) -> float:
     """Every emitter's conductance behind a valve, kW/K: the circuits', or the zone groups' own; the nameplate's
     whole output at the design flow-to-zone difference where nothing moves it."""
