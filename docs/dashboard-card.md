@@ -45,7 +45,7 @@ protanopia or tritanopia, and every series reads at 3:1 against its panel.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/card/tile-dark.png">
-  <img alt="The dashboard tile: the dusk mark and title with a Heating space+DHW status pill, a two-by-two grid of tiles reading price now, planned heating, plan cost and indoor temperature, the savings and score tiles, the folded Plan by reason and Why now headers with their one-line summaries, and the plan chart" src="img/card/tile-light.png">
+  <img alt="The dashboard tile: the dusk mark and title with a Heating space+DHW status pill, six figures three to a row reading price now, heating, cost, indoor temperature, savings and score, the line that says what the saving is measured against, the folded Plan by reason and Why now headers with their one-line summaries, and the plan chart" src="img/card/tile-light.png">
 </picture>
 
 The screenshots on this page are the shipped card, rendered in a headless
@@ -82,13 +82,13 @@ for at most one optimization interval. If the plan has not landed by then, or
 Home Assistant is already running with the sensor missing or unavailable, the
 card returns to its diagnostic message.
 
-### The stat tiles
+### The figures
 
-Four tiles sit under the header: **price now**, **planned heating** (expected heat-pump electricity draw over the plotted plan, in kWh), **plan cost**, and **indoor temperature** from the history sensor. Each is drawn only when
-its source publishes a value, and the indoor tile redraws whenever that sensor
-reports. The tiles sit two across at every width, so a narrow dashboard
-column never breaks a unit mid-word, and the same tiles head the enlarged
-view's Plan page.
+Six figures sit under the header, three to a row: **price now**, **planned heating** (expected heat-pump electricity draw over the plotted plan, in kWh, rooms and hot water), **plan cost**, **indoor temperature** from the history sensor, **projected savings** with its percentage, and the **optimization score** out of 100. Each is drawn only when
+its source publishes a value, and redraws whenever that sensor reports. One line
+under them says what the saving is measured against. A narrow card shows a short
+word for a long one, *Heating* for *Planned heating*; the hover says the rest.
+The same figures head the enlarged view's Plan page, in one row where it is wide.
 
 ### The boost row
 
@@ -198,9 +198,9 @@ produce a single tooltip row stating one ± figure rather than two absolute
 temperatures. That hover text also carries the sentence explaining what the
 dashes mean, which is the one place a puzzled reader looks. Where the band has no value the dashed lines stop rather than bridging the gap. A zero-width band is not drawn either, because an envelope lying on the curve would claim unearned precision.
 
-### The headline row
+### Plan by reason and Why now
 
-Under the stat tiles sits a second row of tiles: **projected savings** for the current plan (with percentage when published) and the **optimization score** out of 100. Two sections that start folded follow:
+Under the figures follow two sections that start folded:
 
 - **Plan by reason** lists every line of the **plan narrative**: the energy
   and money spent for each reason, ordered by spend, then the hours the plan
@@ -1070,7 +1070,7 @@ dhw_entity: sensor.heat_pump_optimizer_plan_dhw_heating      # optional, auto-de
 solar_entity: sensor.heat_pump_optimizer_solar_irradiance    # optional, auto-detected
 hours: 24                                # optional, hours forward to plot, default 24
 what_if: true                            # optional, schedule editor in the enlarged view
-show_stats: true                         # optional, headline row under the header
+show_stats: true                         # optional, the figures and the two folded rows
 show_boost: true                         # optional, the boost row under the tiles
 show_scenario_savings: true              # optional, scenario column when enabled
 currency: SEK                            # optional, used only where the plan sensors publish none
@@ -1100,7 +1100,7 @@ series:                                  # optional, initial per-series visibili
 | `hours`        | number  | `24`                           | How many hours forward to plot. Must be from `1` to `168`: the visual editor's box steps whole hours from that same floor, and a YAML value below or above the range is refused rather than plotted. |
 | `what_if`      | boolean | `true`                         | Show the slot lanes and schedule editor in the enlarged view. Editing is local to the card; only the Simulate, Save and Apply buttons reach Home Assistant. |
 | `currency`     | string  | plan sensor's, else HA's, else `SEK` | Three-letter ISO-4217 currency code (case-insensitive, normalized to uppercase; invalid values are refused by `setConfig`). Unit shown on the price axis and cost figures. The card first uses the currency the integration publishes on the plan sensors, then this key, then Home Assistant's configured currency, then `SEK`. This key fills in only where the plan sensors publish no currency, before Home Assistant's and `SEK`. It relabels rather than converts, and it does not relabel a savings figure: the headline and the savings page keep the unit their own sensor declares. |
-| `show_stats`   | boolean | `true`                         | Show the stat tiles strip above the drawing and the headline row (projected savings, optimization score, plan narrative) under the card header. It hides itself, entirely, when the backend publishes none of those sensors. |
+| `show_stats`   | boolean | `true`                         | Show the figures under the card header and the two folded sections, **Plan by reason** and **Why now**, above the drawing. It hides itself, entirely, when the backend publishes none of those sensors. |
 | `show_boost`   | boolean | `true`                         | Show the boost row under the tiles and on the Plan page. It is drawn only for the boost switches of this card's heat pump. |
 | `show_scenario_savings` | boolean | `true` (when scenario enabled) | Default visibility of the optional **Scenario savings** column on the Savings page; omitted from the visual editor unless scenario savings is active or explicitly configured. |
 | `series`       | map     | all `true` but `heat_space`, `heat_dhw`, and `heat_source` | Initial visibility per series key. Keys: `price`, `dhw_slots`, `space_slots`, `actioned`, `quiet_silent`, `quiet_off`, `outdoor`, `dhw_temp`, `house_temp`, `solar`, `heat_space`, `heat_dhw`, `heat_source`. The three heat price series start hidden. |

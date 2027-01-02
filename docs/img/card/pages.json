@@ -3,18 +3,18 @@
   "figures": {
     "tile-light.png": {
       "width": 900,
-      "height": 757,
-      "structure": "fc8feadbbc951ef6"
+      "height": 701,
+      "structure": "7c3f276424600de0"
     },
     "plan-light.png": {
       "width": 1056,
       "height": 792,
-      "structure": "6f2d9214687e2ad0"
+      "structure": "5138fa139b00ebcd"
     },
     "plan-why-light.png": {
       "width": 1056,
       "height": 792,
-      "structure": "cb93a17e949208ec"
+      "structure": "041f532ee25ee412"
     },
     "setup-light.png": {
       "width": 1056,
@@ -48,18 +48,18 @@
     },
     "tile-dark.png": {
       "width": 900,
-      "height": 757,
-      "structure": "fc8feadbbc951ef6"
+      "height": 701,
+      "structure": "7c3f276424600de0"
     },
     "plan-dark.png": {
       "width": 1056,
       "height": 792,
-      "structure": "6f2d9214687e2ad0"
+      "structure": "5138fa139b00ebcd"
     },
     "plan-why-dark.png": {
       "width": 1056,
       "height": 792,
-      "structure": "cb93a17e949208ec"
+      "structure": "041f532ee25ee412"
     },
     "setup-dark.png": {
       "width": 1056,

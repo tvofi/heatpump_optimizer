@@ -1045,7 +1045,7 @@ const STRINGS = {
     "headline.savings": "Projected savings",
     "headline.savings_title":
       "Estimated saving of the current plan against unoptimized heating.",
-    "headline.savings_caveat": "vs. unoptimized heating",
+    "headline.savings_caveat": "compared with the same pump, unoptimized.",
     "headline.score": "Optimization score",
     "headline.score_title":
       "How well the heat pump and operation are running, 0–100 (the house grade is shown separately).",
@@ -1112,7 +1112,6 @@ const STRINGS = {
     "score.label_operation": "Driving",
     // The percent is a template because the spacing is orthographic:
     // English sets "(8%)", Swedish "(8%)".
-    "headline.savings_pct": "({pct})",
     // R10-CARD-COLLAPSE: the headline's two folds. The why-now fold reuses
     // its own "whynow.title"; the narrative fold's rows total in one line.
     "fold.narrative_title": "Plan by reason",
@@ -1151,6 +1150,10 @@ const STRINGS = {
     "whynow.driver_floor": "Minimum temperature",
     "whynow.explain_floor": "How far below its lowest allowed temperature this part would fall later in the plan.",
     // The tile row and the header's status pill (R9-UI-3, #1791).
+    "tiles.short_energy": "Heating",
+    "tiles.short_cost": "Cost",
+    "tiles.short_savings": "Savings",
+    "tiles.short_score": "Score",
     "tiles.price_now": "Price now",
     "tiles.planned": "Planned heating",
     "tiles.planned_title":
@@ -2171,7 +2174,7 @@ const STRINGS = {
     "headline.savings": "Beräknad besparing",
     "headline.savings_title":
       "Uppskattad besparing för nuvarande plan jämfört med ooptimerad drift.",
-    "headline.savings_caveat": "jämfört med ooptimerad drift",
+    "headline.savings_caveat": "jämfört med samma pump utan optimering.",
     "headline.score": "Optimeringsbetyg",
     "headline.score_title":
       "Hur väl värmepumpen och driften fungerar, 0–100 (husets betyg visas separat).",
@@ -2225,7 +2228,6 @@ const STRINGS = {
     "score.evidence_frozen": "{n} avvisade medan inlärningen var fryst",
     "score.label_machine": "Värmepumpen",
     "score.label_operation": "Körningen",
-    "headline.savings_pct": "({pct})",
     "fold.narrative_title": "Planen per skäl",
     "fold.narrative_total": "{kwh} kWh · {cost} totalt",
     "fold.hint": "Klicka för att visa eller dölja detaljerna.",
@@ -2263,6 +2265,10 @@ const STRINGS = {
     "whynow.driver_floor": "Lägsta temperatur",
     "whynow.explain_floor": "Hur långt under sin lägsta tillåtna temperatur den här delen skulle falla senare i planen.",
     // The tile row and the header's status pill (R9-UI-3, #1791).
+    "tiles.short_energy": "Värme",
+    "tiles.short_cost": "Kostnad",
+    "tiles.short_savings": "Besparing",
+    "tiles.short_score": "Poäng",
     "tiles.price_now": "Pris nu",
     "tiles.planned": "Planerad uppvärmning",
     "tiles.planned_title":
@@ -3134,7 +3140,7 @@ const STRINGS = {
     "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (konfiguriert als <code>{key}</code>) ist kein gültiger Plansensor; es wird stattdessen <code>{found}</code> verwendet.",
     "headline.savings": "Voraussichtliche Einsparung",
     "headline.savings_title": "Geschätzte Einsparung des aktuellen Plans gegenüber unoptimiertem Heizen.",
-    "headline.savings_caveat": "ggü. unoptimiertem Heizen",
+    "headline.savings_caveat": "gegenüber derselben Pumpe, unoptimiert.",
     "headline.score": "Optimierungswert",
     "headline.score_title": "Wie gut Wärmepumpe und Betrieb laufen, 0–100 (die Hausnote wird separat angezeigt).",
     "headline.score_click_hint": "Klicken, um zu sehen, woraus sich der Wert zusammensetzt.",
@@ -3169,7 +3175,6 @@ const STRINGS = {
     "score.evidence_frozen": "{n} abgelehnt, während das Lernen eingefroren war",
     "score.label_machine": "Wärmepumpe",
     "score.label_operation": "Betrieb",
-    "headline.savings_pct": "({pct})",
     "fold.narrative_title": "Plan nach Grund",
     "fold.narrative_total": "{kwh} kWh · {cost} insgesamt",
     "fold.hint": "Klicken, um die Details ein- oder auszublenden.",
@@ -3206,6 +3211,10 @@ const STRINGS = {
     "whynow.driver_floor": "Mindesttemperatur",
     "whynow.explain_floor":
       "Wie weit dieser Teil später im Plan unter seine niedrigste zulässige Temperatur fallen würde.",
+    "tiles.short_energy": "Heizung",
+    "tiles.short_cost": "Kosten",
+    "tiles.short_savings": "Ersparnis",
+    "tiles.short_score": "Wert",
     "tiles.price_now": "Preis jetzt",
     "tiles.planned": "Geplante Heizung",
     "tiles.planned_title": "Strom, den der aktuelle Plan über seinen Horizont zum Heizen verbraucht.",
@@ -4063,7 +4072,7 @@ const STRINGS = {
     "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (määritetty asetuksena <code>{key}</code>) ei ole kelvollinen suunnitelmasensori; käytetään sen sijaan <code>{found}</code>.",
     "headline.savings": "Ennakoidut säästöt",
     "headline.savings_title": "Nykyisen suunnitelman arvioitu säästö optimoimattomaan lämmitykseen verrattuna.",
-    "headline.savings_caveat": "optimoimattomaan lämmitykseen verrattuna",
+    "headline.savings_caveat": "verrattuna samaan pumppuun ilman optimointia.",
     "headline.score": "Optimointipisteet",
     "headline.score_title": "Kuinka hyvin lämpöpumppu ja käyttö toimivat, 0–100 (talon arvosana näytetään erikseen).",
     "headline.score_click_hint": "Napsauta nähdäksesi, mistä pisteet koostuvat.",
@@ -4098,7 +4107,6 @@ const STRINGS = {
     "score.evidence_frozen": "{n} hylättiin oppimisen ollessa jäädytettynä",
     "score.label_machine": "Lämpöpumppu",
     "score.label_operation": "Ajo",
-    "headline.savings_pct": "({pct})",
     "fold.narrative_title": "Suunnitelma syittäin",
     "fold.narrative_total": "{kwh} kWh · {cost} yhteensä",
     "fold.hint": "Näytä tai piilota tiedot napsauttamalla.",
@@ -4135,6 +4143,10 @@ const STRINGS = {
     "whynow.driver_floor": "Vähimmäislämpötila",
     "whynow.explain_floor":
       "Kuinka paljon alle alimman sallitun lämpötilansa tämä osa putoaisi myöhemmin suunnitelmassa.",
+    "tiles.short_energy": "Lämmitys",
+    "tiles.short_cost": "Kustannus",
+    "tiles.short_savings": "Säästö",
+    "tiles.short_score": "Pisteet",
     "tiles.price_now": "Hinta nyt",
     "tiles.planned": "Suunniteltu lämmitys",
     "tiles.planned_title": "Sähkö, jota nykyinen suunnitelma käyttää lämmitykseen aikajänteellään.",
@@ -4992,7 +5004,7 @@ const STRINGS = {
     "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (angitt som <code>{key}</code>) er ikke en gyldig plansensor; bruker <code>{found}</code> i stedet.",
     "headline.savings": "Beregnet besparelse",
     "headline.savings_title": "Anslått besparelse for gjeldende plan sammenlignet med uoptimalisert oppvarming.",
-    "headline.savings_caveat": "mot uoptimalisert oppvarming",
+    "headline.savings_caveat": "mot samme pumpe uten optimering.",
     "headline.score": "Optimaliseringsscore",
     "headline.score_title": "Hvor godt varmepumpen og driften fungerer, 0–100 (husets vurdering vises separat).",
     "headline.score_click_hint": "Klikk for å se hva scoren består av.",
@@ -5027,7 +5039,6 @@ const STRINGS = {
     "score.evidence_frozen": "{n} avvist mens læringen var frosset",
     "score.label_machine": "Varmepumpen",
     "score.label_operation": "Driften",
-    "headline.savings_pct": "({pct})",
     "fold.narrative_title": "Plan etter årsak",
     "fold.narrative_total": "{kwh} kWh · {cost} totalt",
     "fold.hint": "Klikk for å vise eller skjule detaljene.",
@@ -5064,6 +5075,10 @@ const STRINGS = {
     "whynow.explain_ceiling": "Hvor mye kjøringen varmer over den høyeste tillatte temperaturen.",
     "whynow.driver_floor": "Minstetemperatur",
     "whynow.explain_floor": "Hvor langt under sin laveste tillatte temperatur denne delen ville falle senere i planen.",
+    "tiles.short_energy": "Varme",
+    "tiles.short_cost": "Kostnad",
+    "tiles.short_savings": "Besparelse",
+    "tiles.short_score": "Poeng",
     "tiles.price_now": "Pris nå",
     "tiles.planned": "Planlagt oppvarming",
     "tiles.planned_title": "Strøm som gjeldende plan bruker til oppvarming over horisonten sin.",
@@ -5921,7 +5936,7 @@ const STRINGS = {
     "errors.diag_wrong_entity_fallback": "{label}: <code>{id}</code> (angivet som <code>{key}</code>) er ikke en gyldig plansensor; bruger <code>{found}</code> i stedet.",
     "headline.savings": "Forventet besparelse",
     "headline.savings_title": "Estimeret besparelse ved den nuværende plan i forhold til uoptimeret opvarmning.",
-    "headline.savings_caveat": "i forhold til uoptimeret opvarmning",
+    "headline.savings_caveat": "mod samme pumpe uden optimering.",
     "headline.score": "Optimeringsscore",
     "headline.score_title": "Hvor godt varmepumpen og driften kører, 0–100 (husets karakter vises separat).",
     "headline.score_click_hint": "Klik for at se, hvad scoren består af.",
@@ -5956,7 +5971,6 @@ const STRINGS = {
     "score.evidence_frozen": "{n} afvist, mens indlæringen var frosset",
     "score.label_machine": "Varmepumpe",
     "score.label_operation": "Kørsel",
-    "headline.savings_pct": "({pct})",
     "fold.narrative_title": "Plan efter årsag",
     "fold.narrative_total": "{kwh} kWh · {cost} i alt",
     "fold.hint": "Klik for at vise eller skjule detaljerne.",
@@ -5993,6 +6007,10 @@ const STRINGS = {
     "whynow.explain_ceiling": "Hvor meget kørslen varmer over den højeste tilladte temperatur.",
     "whynow.driver_floor": "Mindstetemperatur",
     "whynow.explain_floor": "Hvor langt under sin laveste tilladte temperatur denne del ville falde senere i planen.",
+    "tiles.short_energy": "Varme",
+    "tiles.short_cost": "Pris i alt",
+    "tiles.short_savings": "Besparelse",
+    "tiles.short_score": "Score",
     "tiles.price_now": "Pris nu",
     "tiles.planned": "Planlagt opvarmning",
     "tiles.planned_title": "Elektricitet, som den nuværende plan bruger til opvarmning over sin horisont.",
@@ -6304,11 +6322,8 @@ const DEFAULTS = {
   // and editing costs nothing, because the draft is held in the card. The "Simulate" button and the draft auto-run timer run a solve on the
   // Home Assistant host; "Save" changes configuration and "Apply" writes a plan. Set `what_if: false` to hide the panel entirely.
   what_if: true,
-  // The stat tiles under the title (price now, planned heating, plan cost,
-  // indoor temperature) and the headline row (projected savings, optimization
-  // score, plan narrative), each drawn from what the integration publishes. A
-  // tile or row with no sensor behind it is simply not rendered, so it costs
-  // nothing and is on by default.
+  // The figures under the title and the two folded rows that explain the plan, each drawn from what the integration
+  // publishes. One with no sensor behind it is not rendered, so it costs nothing and is on by default.
   show_stats: true,
   // The boost row (pills, then a countdown) under the tiles, when this
   // card's entry has a boost switch. Set `show_boost: false` to hide it.
@@ -9386,8 +9401,8 @@ function cardStyleBlock(darkMode) {
         /* The advisor page's ranked rows (#1269), the same HTML-button
            surface as the picker's controls: the same floor. */
         .fact-row, .fact-act,
-        .hl-stat.hl-score,
-        /* The headline score pill (#1388, R6-D4-01) joins the floor: it is a
+        .tile[data-tile="score"],
+        /* The score's figure (#1388, R6-D4-01) joins the floor: it is a
            control -- role="button", tabindex="0" and a click handler open the
            score breakdown -- but the R5-D4-02 padding rule alone reaches 25 px
            under a fine pointer and never the 44 px coarse floor, so under
@@ -9480,14 +9495,11 @@ function cardStyleBlock(darkMode) {
         color: var(--hpo-accent, #026aa8);
         background: var(--hpo-surface-2, #f7f9fb);
       }
-      /* The four figure tiles (D2b): one style for all of them, two across
-         at every width, as the mockup draws them. Four across was keyed to
-         the viewport, so a narrow dashboard column on a wide window broke
-         a price unit mid-word. A value wraps only between words, and a word
-         wider than its tile still breaks rather than clips: a tile is never
-         a scroll container. */
+      /* Figures stand three across; the enlarged plan page puts them in one
+         row where it is wide. A word wider than its tile breaks rather than
+         clips: a tile is never a scroll container. */
       .tiles {
-        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: var(--hpo-space-2, 8px); padding: 0 0 var(--hpo-space-2, 8px);
       }
       /* A surface-2 block re-points the text tokens at the ink literals, so
@@ -9497,25 +9509,23 @@ function cardStyleBlock(darkMode) {
          the surface anywhere else drew the theme's text on it, which is how
          the Health and Advisor rows read 1.24:1 under a dark theme HA
          reports as darkMode false (906fee95e, R10-HOTFIX-CARD-HEALTH-TEXT). */
-      .tile, .hl-stat, .hl-narrative, .health-row, .fact-inbox-row {
+      .tile, .hl-narrative, .health-row, .fact-inbox-row {
         --hpo-text: var(--hpo-ink, #212121);
         --hpo-text-2: var(--hpo-ink-2, #727272);
         color: var(--hpo-text, #212121);
         background: var(--hpo-surface-2, #f7f9fb);
       }
-      .tile, .hl-stat, .hl-narrative {
+      .tile, .hl-narrative {
         border-radius: var(--hpo-radius-m, 12px);
         padding: var(--hpo-space-2, 8px) var(--hpo-space-3, 12px); min-width: 0;
       }
       /* D4-s3-02: a cell's label, value and caveat sit on the row tracks
          of the grid it is in, so the values of one row share a line however
          differently their labels wrap. */
-      .tile, .hl-stat {
+      .tile {
         display: grid; grid-template-rows: subgrid; row-gap: 0;
-        align-content: start;
+        align-content: start; grid-row: span 2;
       }
-      .tile { grid-row: span 2; }
-      .hl-stat { grid-row: span 3; }
       .tile-k {
         display: block; font-size: var(--hpo-text-xs, 12px);
         color: var(--hpo-text-2, #727272);
@@ -9529,6 +9539,40 @@ function cardStyleBlock(darkMode) {
       .tile-u {
         margin-left: var(--hpo-space-1, 4px); font-size: var(--hpo-text-xs, 12px); font-weight: 500;
         color: var(--hpo-text-2, #727272);
+      }
+      /* The card's own figures: every label takes one line, so every number
+         stands 24 under its tile's top. The widths that decide are the
+         card's, not the window's: where a column is narrow the unit sits
+         closer and the saving's percentage moves to the line below. */
+      .figures { container-type: inline-size; }
+      .figures .tiles { gap: 6px; padding: 0 0 var(--hpo-space-2, 8px); }
+      .figures .tile { display: block; padding: 7px 7px 8px; border-radius: var(--hpo-radius-s, 6px); }
+      .figures .tile-k { line-height: 16px; white-space: nowrap; }
+      .figures .tile-v { margin-top: 1px; font-size: var(--hpo-text-md, 15px); line-height: 20px; }
+      .figures .tile-u { display: inline-block; margin-left: 0; }
+      .tile-pct { color: var(--hpo-text, #212121); }
+      .tile-long, .hl-caveat .tile-pct { display: none; }
+      .tile[data-tile="score"] { cursor: pointer; }
+      .hl-caveat {
+        margin: calc(-1 * var(--hpo-space-1, 4px)) 0 var(--hpo-space-2, 8px);
+        font-size: var(--hpo-text-xs, 12px); line-height: 16px; color: var(--hpo-text-2, #727272);
+      }
+      .hl-caveat .tile-pct { color: inherit; }
+      @container (max-width: 339px) {
+        .figures .tiles { gap: 6px 4px; }
+        .figures .tile { padding-inline: 4px 2px; }
+        .figures .tile-u { letter-spacing: -0.2px; }
+        .tile .tile-pct { display: none; }
+        .hl-caveat .tile-pct { display: inline; }
+      }
+      @container (min-width: 700px) {
+        .tile-long { display: inline; }
+        .tile-long + .tile-short { display: none; }
+        .dlg-body .figures .tiles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+      }
+      @container (min-width: 700px) and (max-width: 1299px) {
+        .dlg-body .tile-long { display: none; }
+        .dlg-body .tile-long + .tile-short { display: inline; }
       }
       .expand, .close {
         flex: 0 0 auto; display: inline-flex; align-items: center;
@@ -9569,28 +9613,6 @@ function cardStyleBlock(darkMode) {
       .headline {
         display: flex; flex-direction: column; gap: var(--hpo-space-1, 4px);
         padding: 0 0 var(--hpo-space-2, 8px);
-      }
-      /* The savings and score stay (CLAUDE.md: never delete working
-         functionality merely to fit), drawn in the tile style above. */
-      .hl-stats {
-        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--hpo-space-2, 8px);
-      }
-      .hl-label {
-        display: block; font-size: var(--hpo-text-xs, 12px);
-        color: var(--hpo-text-2, #727272);
-      }
-      .hl-value {
-        display: block; margin-top: var(--hpo-space-1, 4px); font-size: var(--hpo-text-md, 15px);
-        font-weight: 600; font-variant-numeric: tabular-nums;
-        color: var(--hpo-text, #212121); overflow-wrap: break-word;
-      }
-      /* D4-06: the always-visible form of the baseline qualifier that used
-         to live only in the hover title. Kept small and muted so it reads
-         as a footnote, not a second value competing with the number. */
-      .hl-caveat {
-        display: block; font-size: var(--hpo-text-sm, 13px); font-weight: 400;
-        color: var(--hpo-text-2, #727272);
       }
       /* R9-UX-8: the narrative is one surface-2 panel of rows (label left,
          kWh over cost right), not italic prose. Columns auto-fit, never more
@@ -9653,12 +9675,6 @@ function cardStyleBlock(darkMode) {
         font-size: var(--hpo-text-xs, 12px); font-weight: 400;
         color: var(--hpo-text-2, #727272);
       }
-      /* R5-D4-02 (#1319): the score is a control (role="button" and tabindex
-         arrive after render) and must clear the 24 px target floor. It used
-         to grow an invisible hit box with padding and an equal negative
-         margin; as a tile (R9-UI-3) its own padding is the target, and
-         htmlTargetFloor's 44 px coarse minimum still applies on top. */
-      .hl-stat.hl-score { cursor: pointer; }
       /* Click-opened score breakdown (#2): one row per sub-score. */
       .score-breakdown {
         display: flex; flex-direction: column; gap: var(--hpo-space-1, 4px);
@@ -9941,7 +9957,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         display: flex; align-items: center; gap: var(--hpo-space-2, 8px);
         font-size: var(--hpo-text-lg, 18px); font-weight: 500; padding: 0 0 var(--hpo-space-2, 8px);
       }
-      .dlg-head .title { flex: 1 1 auto; min-width: 0; }
+      .dlg-head .title { flex: 1 1 auto; min-width: min-content; }
       /* The head and the legend keep the scrollbar's room too, so the page under them has their edges. */
       dialog.expanded .dlg-head,
       dialog.expanded .legend { flex: 0 0 auto; overflow: hidden; scrollbar-gutter: stable; }
@@ -10795,7 +10811,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         /* The title and the close button fill one row; what is wrong and the tabs stand under them. */
         .dlg-head > * { order: 1; }
         .dlg-head > :is(.title, .close) { order: 0; }
-        .dlg-head .title { flex: 1 1 calc(100% - 56px); }
+        .dlg-head .title { flex: 1 1 calc(100% - 56px); min-width: 0; }
         .dlg-head .dlg-tabs { flex: 1 1 100%; }
         .setup-canvas { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         /* R9-UI-3: the legend's chips one row that scrolls sideways instead
@@ -14262,41 +14278,47 @@ function planTotal(plan, attr) {
   return sum;
 }
 
-/** The tile row, or nothing when `show_stats` is off or no figure exists. */
-function tilesHtml(plan, cfg, indoor, now) {
-  if (!cfg.show_stats) return "";
-  const tiles = [];
-  const price = priceNow(plan, now);
-  if (price !== null) {
-    tiles.push({ key: "price", accent: true, label: L("tiles.price_now"),
-      value: fmtPrice(price), unit: plan.priceUnit() });
-  }
-  const energy = planTotal(plan, "total_energy_kwh");
-  if (energy !== null) {
-    tiles.push({ key: "energy", label: L("tiles.planned"), title: L("tiles.planned_title"),
-      value: fmtNum(energy, 1), unit: "kWh" });
-  }
-  const cost = planTotal(plan, "total_cost");
-  if (cost !== null) {
-    tiles.push({ key: "cost", label: L("tiles.cost"), title: L("tiles.cost_title"),
-      value: fmtNum(cost, 2), unit: plan.currency() });
-  }
-  const temp = stateNumber(indoor);
-  if (temp !== null) {
-    const unit = readingUnit(indoor);
-    tiles.push({ key: "indoor", label: L("tiles.indoor"), value: fmtNum(temp, 1), unit });
-  }
-  if (!tiles.length) return "";
-  return `<div class="tiles">${tiles
-    .map(
-      (t) =>
-        `<div class="tile${t.accent ? " accent" : ""}" data-tile="${t.key}"` +
-        `${t.title ? ` title="${esc(t.title)}"` : ""}>` +
-        `<span class="tile-k">${esc(t.label)}</span>` +
-        `<span class="tile-v"><span class="tile-n">${esc(t.value)}</span>` +
-        `<span class="tile-u">${esc(t.unit)}</span></span></div>`
-    )
-    .join("")}</div>`;
+/** The figures, or nothing when `show_stats` is off or none is published: {key, label, short, title, value, unit, pct},
+ * `short` being the word for a column the label would not fit. */
+function figuresOf(plan, indoor, now) {
+  const savings = plan.statNumber("_plan_predicted_savings"), pct = plan.statNumber("_plan_savings_percentage");
+  const score = plan.statNumber("_plan_optimization_score"), temp = stateNumber(indoor);
+  const price = priceNow(plan, now), energy = planTotal(plan, "total_energy_kwh"), cost = planTotal(plan, "total_cost");
+  return [
+    price !== null && { key: "price", label: L("tiles.price_now"), value: fmtPrice(price), unit: plan.priceUnit() },
+    energy !== null && { key: "energy", label: L("tiles.planned"), short: L("tiles.short_energy"), title: L("tiles.planned_title"),
+      value: fmtNum(energy, 1), unit: "kWh" },
+    cost !== null && { key: "cost", label: L("tiles.cost"), short: L("tiles.short_cost"), title: L("tiles.cost_title"),
+      value: fmtNum(cost, 2), unit: plan.currency() },
+    temp !== null && { key: "indoor", label: L("tiles.indoor"), value: fmtNum(temp, 1), unit: readingUnit(indoor) },
+    // The unit is the sensor's own: nothing here converts, so the config's `currency:` must not relabel it.
+    savings !== null && { key: "savings", label: L("headline.savings"), short: L("tiles.short_savings"), title: L("headline.savings_title"),
+      value: fmtNum(savings, 2), unit: savingsUnit(plan, "_plan_predicted_savings"), pct: pct === null ? "" : fmtPct(pct) },
+    score !== null && { key: "score", label: L("headline.score"), short: L("tiles.short_score"), title: scoreTitle(plan), value: gradeText(score) },
+  ].filter(Boolean);
+}
+
+/** What the score is, what it is made of and each part's metric in plain words: an owner staring at 5/100 wants to know
+ * where the 95 went. */
+function scoreTitle(plan) {
+  const parts = scoreParts(plan);
+  return [L("headline.score_title"), parts.map(scoreLine).join(" · "), ...parts.map((p) => L(`score.part_${p.key}`)), L("headline.score_click_hint")]
+    .filter(Boolean).join("\n");
+}
+
+/** The figures' grid, what the saving is measured against, and the score's breakdown while it is open. */
+function figuresHtml(plan, cfg, indoor, now, scoreOpen) {
+  const figures = cfg.show_stats ? figuresOf(plan, indoor, now) : [];
+  if (!figures.length) return "";
+  const pctOf = (f) => (f.pct ? `<span class="tile-pct"> ${esc(f.pct)}</span>` : "");
+  const wordOf = (f) => (f.short ? `<span class="tile-long">${esc(f.label)}</span><span class="tile-short">${esc(f.short)}</span>` : esc(f.label));
+  const saving = figures.find((f) => f.key === "savings");
+  return `<div class="figures"><div class="tiles">${figures.map((f) =>
+    `<div class="tile${f.key === "price" ? " accent" : ""}" data-tile="${f.key}"${f.title ? ` title="${esc(f.title)}"` : ""}>` +
+    `<span class="tile-k">${wordOf(f)}${pctOf(f)}</span><span class="tile-v"><span class="tile-n">${esc(f.value)}</span>` +
+    `${f.unit ? ` <span class="tile-u">${esc(f.unit)}</span>` : ""}</span></div>`).join("")}</div>${
+    saving ? `<div class="hl-caveat">${esc(saving.short)}${pctOf(saving)}: ${esc(L("headline.savings_caveat"))}</div>` : ""}${
+    scoreOpen && figures.some((f) => f.key === "score") ? scoreBreakdownHtml(plan) : ""}</div>`;
 }
 
 // The integration's own staleness rule (coordinator.py, `_plan_is_stale`): a
@@ -15017,64 +15039,9 @@ function narrativeParts(plan, narrative, lines) {
   return { rows, summary };
 }
 
-/** The compact stats row under the header, or nothing at all.
- *
- * Every part is optional because every source sensor is: the score sensor
- * is unavailable until enough history exists, the savings sensors null out
- * between optimizer runs, and old integrations publish none of them. A row
- * with nothing to say renders no chrome rather than an empty strip.
- */
+/** The two folded rows that explain the plan, or nothing where no headline sensor has a value. */
 function headlineHtml(plan, cfg, shown = {}) {
   if (!cfg.show_stats) return "";
-  const items = [];
-
-  const savings = plan.statNumber("_plan_predicted_savings");
-  if (savings !== null) {
-    const pct = plan.statNumber("_plan_savings_percentage");
-    // The savings sensor declares the unit its value is denominated in;
-    // nothing here converts, so a card-config `currency:` must not relabel
-    // it. `savingsUnit` only fills in when the sensor declares no unit.
-    const unit = savingsUnit(plan, "_plan_predicted_savings");
-    const value =
-      fmtMoney(savings, unit) +
-      (pct !== null
-        ? ` ${L("headline.savings_pct", { pct: fmtPct(pct) })}`
-        : "");
-    items.push({
-      cls: "savings",
-      title: L("headline.savings_title"),
-      label: L("headline.savings"),
-      value,
-      // D4-06: the baseline qualifier used to live only in the `title`
-      // attribute above -- a hover tooltip, unreachable on touch, which is
-      // most Home Assistant dashboards. A short visible caveat carries the
-      // same claim as plain text; the tooltip stays for the fuller wording.
-      caveat: L("headline.savings_caveat"),
-    });
-  }
-
-  const score = plan.statNumber("_plan_optimization_score");
-  if (score !== null) {
-    // The hover says what the score is; the sub-scores ride the same
-    // sensor's attributes, so the hover can also say what it is MADE OF
-    // -- an owner staring at 5/100 wants to know where the 95 went
-    // before deciding anything.
-    const parts = scoreParts(plan);
-    const breakdown = parts.map(scoreLine).join(" · ");
-    items.push({
-      cls: "score",
-      title:
-        L("headline.score_title") +
-        (breakdown ? `\n${breakdown}` : "") +
-        // Every part's metric in plain words, beside its grade and reason or
-        // drivers above (the owner's hover spec).
-        parts.map((p) => `\n${L(`score.part_${p.key}`)}`).join("") +
-        `\n${L("headline.score_click_hint")}`,
-      label: L("headline.score"),
-      value: gradeText(score),
-    });
-  }
-
   // The narrative arrives already rendered in Home Assistant's language
   // (the coordinator owns those templates), so its lines are shown verbatim
   // rather than re-keyed here: every line, in the order the sensor
@@ -15089,26 +15056,8 @@ function headlineHtml(plan, cfg, shown = {}) {
   const { rows, summary } = narrativeParts(plan, narrative, lines);
   const why = whyNowParts(plan);
 
-  if (!items.length && !lines.length) return "";
-  const stats = items
-    .map(
-      (it) =>
-        // data-stat gives the DOM stub's selector a single-attribute
-        // handle (its matches() knows tag[attr=value], not multi-class)
-        // and costs the real DOM nothing.
-        `<span class="hl-stat hl-${it.cls}" data-stat="${it.cls}" ` +
-        `title="${esc(it.title)}">` +
-        `<span class="hl-label">${esc(it.label)}</span> ` +
-        `<span class="hl-value">${esc(it.value)}</span>` +
-        (it.caveat
-          ? `<span class="hl-caveat">${esc(it.caveat)}</span>`
-          : "") +
-        `</span>`
-    )
-    .join("");
+  if (!lines.length && ["_plan_predicted_savings", "_plan_optimization_score"].every((stat) => plan.statNumber(stat) === null)) return "";
   return `<div class="headline">
-      ${stats ? `<div class="hl-stats">${stats}</div>` : ""}
-      ${shown.score && score !== null ? scoreBreakdownHtml(plan) : ""}
       ${rows ? foldHtml("narrative", L("fold.narrative_title"), summary,
         !!shown.narrative, `<ul class="hl-narrative">${rows}</ul>`) : ""}
       ${foldHtml("whynow", L("whynow.title"), why.summary, !!shown.whynow, why.body, L("whynow.metric"))}
@@ -23014,8 +22963,8 @@ class HeatpumpOptimizerCard extends PlanCard {
     // The tile and headline rows: on the card, and again on top of the
     // dialog's plan page, which otherwise showed the chart without them.
     const stats =
-      tilesHtml(...headlineInputs(this)) +
-      headlineHtml(this.plan, this._config, { score: this._scoreOpen, ...this._folds });
+      figuresHtml(...headlineInputs(this), this._scoreOpen) +
+      headlineHtml(this.plan, this._config, this._folds);
     // The boost row sits between the tiles and the chart, and on the dialog's
     // plan page after the away strip; "" with no boost switch.
     const boost = this.boostStrip.html(Date.now());
@@ -23088,7 +23037,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     // otherwise swallow the toggle into "open the expanded dialog", which is
     // exactly the wrong response to a click that asks "what does 5/100 mean".
     // The card's score and the plan page's copy toggle the same panel.
-    for (const scoreStat of this.shadowRoot.querySelectorAll('[data-stat="score"]')) {
+    for (const scoreStat of this.shadowRoot.querySelectorAll('[data-tile="score"]')) {
       scoreStat.setAttribute("role", "button");
       scoreStat.setAttribute("tabindex", "0");
       scoreStat.setAttribute(

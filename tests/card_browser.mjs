@@ -287,7 +287,7 @@ function gridStates(plan) {
     // The headline's two folds OPEN, so the rules colouring their bodies are
     // measured (R10-CARD-COLLAPSE); folded, every other cell shows the headers.
     S("folds_open", { states: { ...planStates(plan), ...statStates(),
-      "sensor.heat_pump_optimizer_plan_narrative": narrativeState(plan) },
+      "sensor.heat_pump_optimizer_plan_narrative": blockedToo(narrativeState(plan)) },
       steps: [["fold", "narrative"], ["fold", "whynow"]] }),
     S("tooltip_hover", { states: planStates(plan), steps: [["cardClick"], ["hover", 5]] }),
     S("override_active", { states: override(), config: wi, steps: [["open"]] }),
@@ -388,6 +388,10 @@ function gridStates(plan) {
 /** The narrative sensor's state for the payload's own plan (`plan_view.py`), or its first `n` rows of it. */
 const narrativeState = ({ narrative: { items, lines, language } }, n) => ({ state: items[0].reason,
   attributes: { items: items.slice(0, n), lines: lines.slice(0, n), language } });
+
+/** That narrative with hours someone blocked, the row that shows hours and no amount. */
+const blockedToo = ({ state, attributes: a }) => ({ state, attributes: { ...a,
+  items: [...a.items, { reason: "block", kwh: 0, sek: 0, hours: 3 }], lines: [...a.lines, "blocked for 3.0 h"] } });
 
 /** The fixture behind the page screenshots: the plan, the headline and
  * indoor sensors, the setup topology, an advisor ranking and two months of
@@ -658,6 +662,8 @@ function gridFaults([view, floor]) {
     const model = look(scope.querySelector(".wi-day-start"));
     for (const e of all(".away-strip input:not([type=checkbox]), .whatif input:not([type=range]), .whatif select")) if (look(e) !== model) out.push(`${name(e) || e.type} looks ${look(e)}, the time field ${model}`);
   }
+  const title = view === "tile" ? null : root.querySelector("dialog[open] .title");
+  if (title && title.scrollWidth > title.clientWidth + 1) out.push(`the page's title runs ${title.scrollWidth - title.clientWidth} px under what stands beside it`);
   if (view === "savings") {
     one("the receipt's bars", all(".rb-track"));
     for (const e of all(".receipt-bar > span:first-child")) {
@@ -700,6 +706,18 @@ function gridFaults([view, floor]) {
     if (r.height < floor - 0.5 || (e.type !== "range" && r.width < floor - 0.5)) out.push(`${name(e)} ${r.width.toFixed(0)}x${r.height.toFixed(0)} px, under ${floor}`);
   }
   if (view === "tile" || view === "plan") {
+    const tiles = all(".figures .tile"), wide = box(scope.querySelector(".figures")).width;
+    if (tiles.length !== 6) out.push(`${tiles.length} figures`);
+    for (const t of tiles) {
+      const [k, v] = [t.querySelector(".tile-k"), t.querySelector(".tile-v")], what = k.textContent;
+      if (k.scrollWidth > k.clientWidth) out.push(`the label ${what} runs ${k.scrollWidth - k.clientWidth} px over`);
+      if (!near(box(v).top - box(t).top, 24)) out.push(`the number of ${what} stands ${(box(v).top - box(t).top).toFixed(1)} px under its tile's top`);
+      if (!near(box(t.querySelector(".tile-n")).left - box(t).left, wide < 340 ? 4 : 7)) out.push(`the number of ${what} stands ${(box(t.querySelector(".tile-n")).left - box(t).left).toFixed(1)} px from its tile's left`);
+      const unit = t.querySelector(".tile-u");
+      if (wide > 300 && unit && box(unit).top > box(t.querySelector(".tile-n")).bottom - 2) out.push(`the number of ${what} and its unit take two lines at ${wide.toFixed(0)} px`);
+    }
+    const across = tiles.filter((t) => near(box(t).top, box(tiles[0]).top)).length, want = view === "plan" && wide >= 700 ? 6 : 3;
+    if (across !== want) out.push(`${across} figures across at ${wide.toFixed(0)} px, not ${want}`);
     const svg = scope.querySelector(".chartwrap > svg"), S = box(svg);
     if (S.width - 2 > 0) {
       const panels = all(".panel", svg).map(box), lanes = all(".lane", svg).map(box), names = all("text.lane-label", svg).map(box);
@@ -732,10 +750,10 @@ function gridFaults([view, floor]) {
 /** One grid (R13-CARD-HOUSE step 2): every block between the same two edges, every list of fields in
  * columns, every control at the target floor, every wide table in its own scroll box, no chart label on
  * ink. In all six languages at the widths of a small phone, a phone, a wide column and a desktop. */
-async function oneGrid({ browser, check, plan, widths = [320, 375, 390, 520, 1100], langs = ["en", "sv", "de", "fi", "nb", "da"], shots }) {
+async function oneGrid({ browser, check, plan, widths = [320, 360, 390, 520, 1100], langs = ["en", "sv", "de", "fi", "nb", "da"], shots }) {
   const st = alignedEverywhere(plan);
   const seen = { tile: [], plan: [], setup: [], savings: [], advisor: [], health: [] };
-  for (const coarse of [false, true]) for (const width of widths) {
+  for (const coarse of [false, true]) for (const width of coarse ? [...widths, 768] : widths) {
     const ctx = await browser.newContext({ viewport: { width, height: 1000 }, deviceScaleFactor: 1 });
     await ctx.clock.setFixedTime(Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR);
     await ctx.addInitScript((coarse) => {
@@ -786,9 +804,9 @@ async function tableKeepsItsPlace({ browser, check, plan }) {
  * one changes its row here; no step removes a row. */
 const CARD_FUNCTIONS = [
   ["the mark, the title and the status pill", "tile", "", [".hpo-mark", ".header .title", ".header .status-pill"]],
-  ["the four figures", "tile", "", [".tile", 4]],
-  ["the savings with what they are measured against", "tile", "", ['[data-stat="savings"]', ".hl-caveat"]],
-  ["the score and its breakdown", "tile", '[data-stat="score"]', [".score-breakdown .sb-row", 3]],
+  ["the six figures", "tile", "", [".tile", 6]],
+  ["the savings with what they are measured against", "tile", "", ['[data-tile="savings"]', ".hl-caveat"]],
+  ["the score and its breakdown", "tile", '[data-tile="score"]', [".score-breakdown .sb-row", 3]],
   ["the plan by reason", "tile", '[data-fold="narrative"]', [".hl-narrative .nl", 3]],
   ["why now", "tile", '[data-fold="whynow"]', [".hl-fold.unfolded"]],
   ["boosts of hot water and heating, and the block, of 2, 4, 6 and 8 hours", "tile", "", [".boost-row", 3, ".boost-pill", 12]],
@@ -799,7 +817,7 @@ const CARD_FUNCTIONS = [
   ["five tabs and the close button", "plan", "", [".dlg-tabs:not(.pv-switch) .dlg-tab", 5, ".close"]],
   ["the legend's switches and its note", "plan", "", [".chip", 8, ".legend-note"]],
   ["away and its return time", "plan", "", ["[data-away-toggle]", "[data-away-return]"]],
-  ["the plan page's figures, folds and boosts", "plan", "", [".tile", 4, "[data-fold]", 2, ".boost-pill", 12]],
+  ["the plan page's figures, folds and boosts", "plan", "", [".tile", 6, "[data-fold]", 2, ".boost-pill", 12]],
   ["zoom on the plan page", "plan", "", [".vc-in", ".vc-out", ".vc-reset"]],
   ["slots that can be dragged, and what an arrangement costs", "plan", "", [".slot-hit", 2, ".wi-delta", ".wi-pin"]],
   ["wood fires: start, end, litres, remove, add", "plan", "", [".wi-wood-start", 2, ".wi-wood-end", 2, ".wi-wood-liters", 2, ".wi-remove-wood", 2, ".wi-add-wood"]],
@@ -856,7 +874,7 @@ async function everyFunction({ browser, check, plan }) {
  * The unit is every element that owns a visible text node, on the dashboard
  * tile and on every dialog page the card's own tabs offer, enumerated from
  * the rendered `.dlg-tab[data-page]` list -- never a selector list. The
- * selector list this replaced (`.tile, .hl-stat, .hl-narrative,
+ * selector list this replaced (`.tile, .hl-narrative,
  * .status-pill` on the tile only) passed while the Health and Advisor rows
  * drew --hpo-text on the darkMode-literal --hpo-surface-2 at 1.24:1 and
  * 1.11:1 from v7.0.5 to v7.1.11 (906fee95e; rca r10-card-health-text). Each
@@ -963,15 +981,15 @@ async function themeMismatch({ browser, check, plan }) {
           return { scheme: s.colorScheme, icon: +ratio(icon, ground).toFixed(1), text: +ratio(rgba(s.color), ground).toFixed(1) };
         }) : [];
         return { view, seen, runs, low, tabs, panel: !!panel, chart, fields,
-          tiles: root.querySelectorAll(".tile").length, stats: root.querySelectorAll(".hl-stat").length,
+          tiles: root.querySelectorAll(".tile").length,
           idle: !!root.querySelector('.status-pill[data-status="idle"]') };
       }, [c.vars, { health: healthSt, failed: failedSt }[view] || st, c.dark, view]);
     };
     try {
       const tile = await mount("tile");
       check(`R9-UI-3 every tile text run clears 4.5:1 with ${c.name}`,
-        tile.idle && tile.tiles === 4 && tile.stats >= 2 && tile.seen >= 12 && tile.low.length === 0,
-        `${tile.seen} text runs, ${tile.tiles} tiles, ${tile.stats} stats, idle pill ${tile.idle}; under 4.5: ${tile.low.slice(0, 6).join(", ")}`);
+        tile.idle && tile.tiles === 6 && tile.seen >= 12 && tile.low.length === 0,
+        `${tile.seen} text runs, ${tile.tiles} tiles, idle pill ${tile.idle}; under 4.5: ${tile.low.slice(0, 6).join(", ")}`);
       check(`R9-UI-4 chart series clear 3:1 and in-panel text 4.5:1 on their panel with ${c.name}`,
         tile.panel && tile.chart.seen >= 8 && tile.chart.axis >= 6 && tile.chart.low.length === 0,
         `${tile.chart.seen} measured, ${tile.chart.axis} of them axis figures; under the floor: ${tile.chart.low.slice(0, 6).join(", ")}`);
@@ -1262,12 +1280,16 @@ async function blockerHide({ browser, check, plan }) {
       const tabs = [...root.querySelectorAll("dialog[open] .dlg-tab[data-page]")].map((t) => t.dataset.page);
       const scope = root.querySelector("dialog[open]");
       let seen = 0;
-      const boxless = [];
+      const boxless = [], drawn = (e) => e.getClientRects().length > 0;
+      // A figure holds a long and a short word and the saving's percentage stands in one of two places: one of each is drawn.
+      const otherForm = (e) => (e.matches(".tile-long, .tile-short") && [...e.parentNode.children].some((o) => o !== e && o.matches(".tile-long, .tile-short") && drawn(o)))
+        || (e.matches(".tile-pct") && [...e.closest(".figures").querySelectorAll(".tile-pct")].some((o) => o !== e && drawn(o)));
       for (const el of scope ? scope.querySelectorAll("*") : []) {
         if (el.closest("svg") || el.matches("style, script, template")) continue;
         if (el.closest("[hidden]") || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
         seen++;
         const r = el.getBoundingClientRect();
+        if (!drawn(el) && otherForm(el)) continue;
         if (!el.getClientRects().length || r.width === 0 || r.height === 0) {
           boxless.push(`${view} ${el.tagName.toLowerCase()}${el.classList.length ? "." + [...el.classList].join(".") : ""}`);
         }
@@ -2600,49 +2622,6 @@ function instrument() {
     for (const s of sheets) walk(s.cssRules, "");
     return out;
   };
-  // ROWS (D4-s3-02): the headline numbers of one visual row of `.tiles` or
-  // `.hl-stats` end their first line on one y however their labels wrap.
-  // `uneven` counts the rows whose labels take different line counts, the
-  // rows where a cell that is not on the row's subgrid tracks shows.
-  H.rows = () => {
-    const out = { rows: 0, uneven: 0, misaligned: [] };
-    const firstLineBottom = (el) => {
-      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-      for (let t = w.nextNode(); t; t = w.nextNode()) {
-        if (!t.textContent.trim()) continue;
-        const r = document.createRange(); r.selectNodeContents(t);
-        const rs = r.getClientRects();
-        if (rs.length) return rs[0].bottom;
-      }
-      return null;
-    };
-    const lines = (k) => {
-      if (!k) return 0;
-      const r = document.createRange(); r.selectNodeContents(k);
-      return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
-    };
-    for (const [grid, cellSel, valSel, keySel] of [[".tiles", ".tile", ".tile-v", ".tile-k"], [".hl-stats", ".hl-stat", ".hl-value", ".hl-label"]]) {
-      for (const g of scope().querySelectorAll(grid)) {
-        if (!visible(g)) continue;
-        const byTop = {};
-        for (const c of [...g.children].filter((c) => c.matches(cellSel) && visible(c))) {
-          (byTop[Math.round(c.getBoundingClientRect().top)] ||= []).push(c);
-        }
-        for (const row of Object.values(byTop)) {
-          const vals = row.map((c) => ({ v: c.querySelector(valSel), k: c.querySelector(keySel) }))
-            .filter((x) => x.v && visible(x.v))
-            .map((x) => ({ bottom: firstLineBottom(x.v), lines: lines(x.k), label: x.k ? x.k.textContent.trim().slice(0, 24) : "" }))
-            .filter((x) => x.bottom !== null);
-          if (vals.length < 2) continue;
-          out.rows += 1;
-          if (new Set(vals.map((x) => x.lines)).size > 1) out.uneven += 1;
-          const spread = Math.max(...vals.map((x) => x.bottom)) - Math.min(...vals.map((x) => x.bottom));
-          if (spread > 0.5) out.misaligned.push(`${grid} row [${vals.map((x) => x.label).join(" / ")}] values ${spread.toFixed(1)} px apart`);
-        }
-      }
-    }
-    return out;
-  };
   // Pixel ink of one text run: everything else hidden, the run forced black on white.
   // A run's own ink only. An SVG text's glyphs can sit in its tspans, which
   // the hide-everything rule matches too, so they are shown with their text:
@@ -2701,7 +2680,7 @@ function instrument() {
     for (const [op, a1, a2] of steps) {
       if (op === "cardClick") c._onCardClick({});
       else if (op === "open") c.dialog.open();
-      else if (op === "stat") { const el = root().querySelector(`[data-stat='${a1}']`); if (el) click(el); else missed.push(`${op} ${a1}`); }
+      else if (op === "stat") { const el = root().querySelector(`[data-tile='${a1}']`); if (el) click(el); else missed.push(`${op} ${a1}`); }
       else if (op === "fold") { const el = root().querySelector(`[data-fold='${a1}']`); if (el) el.click(); else missed.push(`${op} ${a1}`); }
       else if (op === "chip") { const el = root().querySelector(`.chip[data-key='${a1}']`); if (el) el.click(); else missed.push(`${op} ${a1}`); }
       else if (op === "hover") {
@@ -2840,77 +2819,6 @@ function gridScope(env = process.env) {
   const hit = files.filter((f) => payload.has(f) || GRID_SURFACE.some((re) => re.test(f)));
   if (hit.length) return { run: true, line: `P9 grid MODE: SCOPED -- RUN (${hit.length} of ${files.length} changed file(s) on the card surface or ${GRID_PAYLOAD}'s closure: ${hit.slice(0, 4).join(", ")})` };
   return { run: false, line: `P9 grid MODE: SCOPED -- SKIPPED, NOT A PASS (none of ${files.length} changed file(s) is on the card surface or in ${GRID_PAYLOAD}'s ${closure.length}-file closure)` };
-}
-
-/** D4-s3-02: the numbers of one row of tiles or stats share a line however
- * their labels wrap. The P9 grid's cells (en and sv-SE) wrap no label
- * unevenly, so they cannot tell a subgrid row from a block one; German does.
- * The states are the grid's own, mounted as the grid mounts them, with
- * `hass.localize` reading the integration's translations. The check also asks
- * that rows with unevenly wrapped labels were measured, its own null control. */
-const ROW_STATES = ["score_open", "score_open_typical", "score_open_no_evidence", "score_open_graded_pump", "savings_open", "folds_open"];
-async function tileRows({ browser, check, plan, cardSrc }) {
-  const FROZEN = Date.parse(plan.dhw_plan.forecast[0].t) + 6 * HOUR;
-  const states = gridStates(plan).filter((s) => ROW_STATES.includes(s.name));
-  const tr = Object.fromEntries(["en", "de", "sv"].map((l) => [l, JSON.parse(readFileSync(
-    path.join(repo, `custom_components/heatpump_optimizer/translations/${l}.json`), "utf8"))]));
-  const PAGE = `<!doctype html><html><head><meta charset="utf-8"><style id="theme"></style></head><body></body></html>`;
-  const misaligned = [], missed = [];
-  let rows = 0, uneven = 0;
-  for (const [vw, vh] of VIEWPORTS) {
-    const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, colorScheme: "light", reducedMotion: "reduce" });
-    await ctx.clock.setFixedTime(FROZEN);
-    await ctx.route("http://hpo.test/**", (r) => r.fulfill({ contentType: "text/html", body: PAGE }));
-    const page = await ctx.newPage();
-    try {
-      for (const lang of ["en", "de-DE", "sv-SE"]) for (const st of states) {
-        const tag = `${st.name}/${vw}/${lang}`;
-        await page.goto("http://hpo.test/");
-        await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
-        await page.addScriptTag({ content: cardSrc });
-        await page.addScriptTag({ content: `(${instrument.toString()})();` });
-        await page.evaluate(([themeCss, w, cfg, states2, lang2, t]) => {
-          document.getElementById("theme").textContent =
-            `html{${themeCss};background:var(--primary-background-color)}` +
-            `body{margin:0;padding:8px;font-family:"Liberation Sans",Arial,sans-serif;color:var(--primary-text-color)}` +
-            `heatpump-optimizer-card{display:block;width:${w}px}`;
-          if (!customElements.get("ha-card")) {
-            customElements.define("ha-card", class extends HTMLElement {
-              constructor() {
-                super();
-                this.attachShadow({ mode: "open" }).innerHTML =
-                  "<style>:host{display:block;box-sizing:border-box;border:1px solid var(--divider-color,#e0e0e0);border-radius:12px}</style><slot></slot>";
-              }
-            });
-          }
-          const c = document.createElement("heatpump-optimizer-card");
-          c.setConfig({ type: "custom:heatpump-optimizer-card", ...cfg });
-          const look = (key) => key.split(".").reduce((o, k) => (o && o[k]), t);
-          const hass = { states: states2, language: lang2, themes: { darkMode: false } };
-          hass.localize = (key, ph) => {
-            const m = key.match(/^component\.heatpump_optimizer\.(.*)$/);
-            const text = m ? look(m[1]) : "";
-            return typeof text === "string" ? text.replace(/\{(\w+)\}/g, (x, k) => (ph && k in ph ? String(ph[k]) : x)) : "";
-          };
-          hass.loadBackendTranslation = async () => hass.localize;
-          c.hass = hass;
-          document.body.appendChild(c);
-        }, [THEMES.light, vw - 16, st.config, st.states, lang, tr[lang.slice(0, 2)]]);
-        await page.waitForTimeout(40);
-        const drove = await page.evaluate((s) => window.__p9.drive(s), st.steps);
-        for (const m of drove.missed) missed.push(`${tag}: ${m}`);
-        const r = await page.evaluate(() => window.__p9.rows());
-        rows += r.rows; uneven += r.uneven;
-        for (const x of r.misaligned) misaligned.push(`${tag}: ${x}`);
-      }
-    } finally {
-      await ctx.close();
-    }
-  }
-  console.log(`        tile and stat rows: ${rows} measured, ${uneven} with unevenly wrapped labels, ${misaligned.length} misaligned`);
-  check(`D4-s3-02 the numbers of one tile or stat row share a line however their labels wrap (${ROW_STATES.length} states, 3 widths, en/de/sv)`,
-    states.length === ROW_STATES.length && missed.length === 0 && misaligned.length === 0 && uneven > 0,
-    `${misaligned.length} misaligned: ${misaligned.slice(0, 4).join(" | ")}; ${rows} row(s) measured, ${uneven} with unevenly wrapped labels; missed ${missed.slice(0, 2).join(" | ")}`);
 }
 
 // ---- the host side -----------------------------------------------------------
@@ -4945,7 +4853,6 @@ try {
 
   // R9-UX-8: the narrative rows lay out on a phone and on a desktop.
   await narrativeLayout({ browser, check, plan, out: process.env.HPO_NL_OUT });
-  await tileRows({ browser, check, plan, cardSrc: readFileSync(CARD_SRC, "utf8") });
   await cardCollapse({ browser, check, plan, out: process.env.HPO_NL_OUT });
   await processMatrix({ browser, check, plan, out: process.env.HPO_PROCESS_MATRIX_OUT });
   await dialogKeyboard({ browser, check, plan });

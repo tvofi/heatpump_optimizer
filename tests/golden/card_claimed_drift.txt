@@ -36,6 +36,9 @@
 # below moves for that alone.
 # R13-CARD-HOUSE, step 1, as well: heat is orange, hot water plum and striped, the price blue, the sun an ochre line. Every
 # state carries those colours in its style sheet, and every chart in its series, its chips and its lanes.
+# R13-CARD-HOUSE, step 3: the savings and the score stand in the tiles' grid as its fifth and sixth figure, the line under
+# the grid says what the saving is measured against, and the zoom reset's arrow is drawn. Every state with the page's head
+# row or a chart carries that, and every state its style sheet.
 no_plan  # the style sheet only: the what-if status words bring their ground, the drawing takes the plot's; the edges of R13-CARD-HOUSE step 2 in it
 no_plan_expanded  # the style sheet, and blanks between the attributes of the dialog's buttons; the edges of R13-CARD-HOUSE step 2 in it
 plan_inline  # the chart's marks in the plot's own inks, dashed lines at full strength; the style sheet; the chart's edges and lane names

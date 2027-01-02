@@ -3373,11 +3373,11 @@ check("the hand-scheduled reason has a label",
   // must sit in the same selector list, floored at the pointer in force, in
   // BOTH arms.
   check("under touch, the score pill joins the coarse floor (#1388)",
-    floored(coarseCss, ".hl-stat.hl-score", COARSE_FLOOR),
+    floored(coarseCss, ".tile[data-tile=\"score\"]", COARSE_FLOOR),
     "the score pill never joined the 44 px coarse floor the other controls share");
   check("and under a mouse it still carries the every-pointer 24 px floor",
-    floored(fineCss, ".hl-stat.hl-score", FLOOR) &&
-    !floored(fineCss, ".hl-stat.hl-score", COARSE_FLOOR),
+    floored(fineCss, ".tile[data-tile=\"score\"]", FLOOR) &&
+    !floored(fineCss, ".tile[data-tile=\"score\"]", COARSE_FLOOR),
     "the score pill's floor must be the every-pointer 24 px, not the coarse 44 px");
 }
 
@@ -7246,20 +7246,19 @@ function ctxL(card, key) {
   const hl = build(full);
   const hlDump = unfolded(hl);
   check("headline shows the projected savings in the sensor's unit",
-    /class="headline"/.test(hlDump) && /Projected savings/.test(hlDump) &&
-    /12\.34\sSEK \(8%\)/.test(hlDump),
-    hlDump.match(/class="headline"[\s\S]{0,300}/)?.[0]);
+    /class="headline"/.test(hlDump) && /Projected savings<\/span>[^]*?> 8%<\/span><\/span><span class="tile-v"><span class="tile-n">12\.34<\/span> <span class="tile-u">SEK</.test(hlDump),
+    hlDump.match(/class="tiles"[\s\S]{0,300}/)?.[0]);
 
   // The savings sensor declares the unit its value is denominated in; a
   // card-level `currency:` must not relabel it (nothing converts here).
   const relabeled = build(full, { currency: "EUR" });
   check("a config currency does not relabel the sensor's own unit",
-    /12\.34\sSEK/.test(collect(relabeled.shadowRoot).join("\n")));
+    /12\.34<\/span> <span class="tile-u">SEK/.test(collect(relabeled.shadowRoot).join("\n")));
   const noUnit = { ...full,
     "sensor.heat_pump_optimizer_predicted_savings": {
       state: "12.34", attributes: {} } };
   check("a savings sensor without a unit falls back to the resolved currency",
-    /12\.34\sEUR/.test(
+    /12\.34<\/span> <span class="tile-u">EUR/.test(
       collect(build(noUnit, { currency: "EUR" }).shadowRoot).join("\n")));
 
   // Percent spacing is orthographic, so it rides the language: sv keeps the
@@ -7268,7 +7267,7 @@ function ctxL(card, key) {
   svHl.setConfig({ type: "custom:heatpump-optimizer-card" });
   svHl.hass = { states: full, language: "sv-SE" };
   check("Swedish spaces the percent; English does not",
-    /\(8\s%\)/.test(collect(svHl.shadowRoot).join("\n")));
+    /> 8\s%<\/span>/.test(collect(svHl.shadowRoot).join("\n")));
   build(full); // leave the module back in English
 
   // Discovery is scoped to the plan sensors' device (shared entity-id
@@ -7279,7 +7278,7 @@ function ctxL(card, key) {
       state: "99.99", attributes: { unit_of_measurement: "EUR" } } };
   const scopedDump = collect(build(foreign).shadowRoot).join("\n");
   check("headline binds to the plan sensors' device, not a foreign twin",
-    /12\.34\sSEK/.test(scopedDump) && !/99\.99/.test(scopedDump));
+    /12\.34<\/span> <span class="tile-u">SEK/.test(scopedDump) && !/99\.99/.test(scopedDump));
 
   // A backend that starts publishing the stat sensors later must still be
   // found: the miss is cached, but keyed to the number of sensor ids.
@@ -7381,7 +7380,7 @@ function ctxL(card, key) {
     check("narrative css: the column count is capped at two",
       /calc\(50% - 13px\)/.test(panel), panel);
     check("narrative css: the panel shares the tile surface",
-      /\.tile,\s*\.hl-stat,\s*\.hl-narrative\s*\{/.test(cardSrc));
+      /\.tile,\s*\.hl-narrative\s*\{/.test(cardSrc));
   }
 
   // The row must track its own sensors: a new savings value re-renders even
@@ -7391,7 +7390,7 @@ function ctxL(card, key) {
       state: "20.00", attributes: { unit_of_measurement: "SEK" } } };
   hl.hass = { states: next };
   check("a savings update re-renders the headline",
-    /20\.00\sSEK/.test(collect(hl.shadowRoot).join("\n")));
+    /20\.00<\/span> <span class="tile-u">SEK/.test(collect(hl.shadowRoot).join("\n")));
 
   // No stat sensors: no row, no empty chrome.
   const bare = build(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true));
@@ -7424,7 +7423,7 @@ function ctxL(card, key) {
   // at a low number wants to know where the rest went before deciding
   // anything. The hover title carries all three, evidence or not.
   const scoreTitle =
-    (hlDump.match(/data-stat="score" title="([^"]*)"/) || ["", ""])[1];
+    (hlDump.match(/data-tile="score" title="([^"]*)"/) || ["", ""])[1];
   check("the score's hover lists the sub-scores it is made of",
     /House: 90\/100/.test(scoreTitle) && /Heat pump: 75\/100/.test(scoreTitle),
     scoreTitle);
@@ -7439,7 +7438,7 @@ function ctxL(card, key) {
   // click, and the click must NOT open the expanded dialog.
   check("the breakdown panel is closed by default",
     !/class="score-breakdown"/.test(collect(hl.shadowRoot).join("\n")));
-  const scoreEl = hl.shadowRoot.querySelector('[data-stat="score"]');
+  const scoreEl = hl.shadowRoot.querySelector('[data-tile="score"]');
   let clickOpenedDialog = false;
   hl._onCardClick = () => { clickOpenedDialog = true; };
   scoreEl.dispatchEvent({ type: "click", stopPropagation() {} });
@@ -7457,14 +7456,14 @@ function ctxL(card, key) {
     /sb-na">— No evidence yet/.test(openDump) && !/sb-na">0\/100/.test(openDump));
   check("a measured part gets its bar and value",
     /sb-fill[^>]*width:90%/.test(openDump) && /sb-val">90\/100/.test(openDump));
-  hl.shadowRoot.querySelector('[data-stat="score"]')
+  hl.shadowRoot.querySelector('[data-tile="score"]')
     .dispatchEvent({ type: "click", stopPropagation() {} });
   check("a second click closes the panel",
     !/class="score-breakdown"/.test(collect(hl.shadowRoot).join("\n")));
   // The keyboard path opens it too, for the same reason every other
   // control here has one.
   const kbCard = build(full);
-  kbCard.shadowRoot.querySelector('[data-stat="score"]')
+  kbCard.shadowRoot.querySelector('[data-tile="score"]')
     .dispatchEvent({ type: "keydown", key: "Enter",
       preventDefault() {}, stopPropagation() {} });
   check("Enter opens the panel as well",
@@ -7473,7 +7472,7 @@ function ctxL(card, key) {
   // a control too: same role, and a click on it toggles the same panel.
   const dlgCard = build(full);
   dlgCard._onCardClick({}); dlgCard.dialog.page = "plan"; dlgCard._render();
-  const dlgScore = [...dlgCard.shadowRoot.querySelectorAll('[data-stat="score"]')][1];
+  const dlgScore = [...dlgCard.shadowRoot.querySelectorAll('[data-tile="score"]')][1];
   const dlgRole = dlgScore && dlgScore.getAttribute("role");
   if (dlgScore) dlgScore.dispatchEvent({ type: "click", stopPropagation() {} });
   const dlgPanel = (collect(dlgCard.shadowRoot).join("\n").match(/<dialog[\s\S]*$/) || [""])[0];
@@ -7484,7 +7483,7 @@ function ctxL(card, key) {
   const svScore = new Card();
   svScore.setConfig({ type: "custom:heatpump-optimizer-card" });
   svScore.hass = { states: full, language: "sv-SE" };
-  svScore.shadowRoot.querySelector('[data-stat="score"]')
+  svScore.shadowRoot.querySelector('[data-tile="score"]')
     .dispatchEvent({ type: "click", stopPropagation() {} });
   const svOpen = collect(svScore.shadowRoot).join("\n");
   check("the panel is in Swedish too",
@@ -7508,12 +7507,12 @@ function ctxL(card, key) {
   const surfaces = (states) => {
     const card = build(states);
     const closed = collect(card.shadowRoot).join("\n");
-    const title = (closed.match(/data-stat="score" title="([^"]*)"/) || [null, null])[1];
-    const tile = card.shadowRoot.querySelector('[data-stat="score"]');
+    const title = (closed.match(/data-tile="score" title="([^"]*)"/) || [null, null])[1];
+    const tile = card.shadowRoot.querySelector('[data-tile="score"]');
     if (tile) tile.dispatchEvent({ type: "click", stopPropagation() {} });
     const open = collect(card.shadowRoot).join("\n");
     const row = (key) => (open.match(new RegExp(`data-part="${key}"[\\s\\S]*?sb-text`)) || [""])[0];
-    return { closed, open, title, row, headline: (closed.match(/hl-score[\s\S]*?hl-value">([^<]*)</) || [null, null])[1] };
+    return { closed, open, title, row, headline: (closed.match(/data-tile="score" [\s\S]*?tile-n">([^<]*)</) || [null, null])[1] };
   };
   const nullParts = surfaces(withScore("60", {
     envelope: null, machine: null, operation: 60, overall: 60,
@@ -12384,13 +12383,12 @@ const STOCK_THEMES = {
     c._sig = null;
     c._render();
     const root = c.shadowRoot;
-    const headline = [...root.querySelectorAll(".hl-stat")]
-      .map((e) => e.textContent.replace(/\s+/g, " ").trim())
-      .find((t) => /saving/i.test(t)) || "";
+    const headline = [root.querySelector('[data-tile="savings"]')]
+      .map((e) => (e ? e.textContent.replace(/\s+/g, " ").trim() : ""))[0];
     return {
       // The token each surface names: the trailing one of the headline
       // figure, the parenthesised one on a column head.
-      headlineUnit: (headline.match(/\d[\d.,]*\s+([A-Za-z]{2,5})\b/) || [])[1] || "",
+      headlineUnit: (headline.match(/\d[\d.,]*\s*([A-Za-z]{2,5})\b/) || [])[1] || "",
       units: [...root.querySelectorAll(".savings-table thead th")]
         .map((th) => th.textContent.trim())
         .map((t) => (t.match(/\(([^)]+)\)/) || [])[1] || ""),
@@ -14135,7 +14133,7 @@ check("without an indoor reading the corner now label is absent",
     attributes: { unit_of_measurement: "°C", device_class: "temperature" } } };
   const tc = build(tileStates);
   const tDump = dumpOf(tc);
-  const tileKeys = [...tDump.matchAll(/data-tile="(\w+)"/g)].map((m) => m[1]);
+  const tileKeys = [...tDump.matchAll(/<div class="tile[^>]*data-tile="(\w+)"/g)].map((m) => m[1]);
   check("UI-3 tiles: price now, planned heating, plan cost and indoor, in that order",
     tileKeys.join(",") === "price,energy,cost,indoor", tileKeys.join(","));
   const indoorTile = (d) => (d.match(/data-tile="indoor"[\s\S]*?<span class="tile-n">([^<]*)</) || [])[1];
@@ -14152,22 +14150,28 @@ check("without an indoor reading the corner now label is absent",
     indoorTile(dumpOf(tc)) === "21.4", indoorTile(dumpOf(tc)));
   check("UI-3 tiles: show_stats: false draws no tile row",
     !/class="tiles"/.test(dumpOf(build(tileStates, { show_stats: false }))));
-  // tvofi 2026-10-01 (macOS Safari): four columns keyed to the viewport
-  // squeezed a narrow dashboard column until a price unit broke mid-word.
-  // The tile and headline rows are two across at every width, with no media
-  // rule widening them, and wrap between words.
-  const gridOf = (d, sel) => (d.match(new RegExp(`\\${sel} \\{[^}]*grid-template-columns: ([^;]+);`)) || [])[1];
-  check("tiles: the tile and headline rows are two across outside any media rule",
-    gridOf(tDump, ".tiles") === "repeat(2, minmax(0, 1fr))" &&
-    gridOf(tDump, ".hl-stats") === "repeat(2, minmax(0, 1fr))" &&
-    !/\.(tiles|hl-stats)\b[^{]*\{[^}]*repeat\(4/.test(tDump) &&
-    !/\.(tile-v|hl-value) \{[^}]*overflow-wrap: anywhere/.test(tDump),
-    `${gridOf(tDump, ".tiles")} / ${gridOf(tDump, ".hl-stats")}`);
+  // All six figures stand in one grid, in this order, each with its words in the card's language and a shorter word for a
+  // narrow column; what the saving is measured against is one line under them.
+  const six = build({ ...tileStates, "sensor.heat_pump_optimizer_plan_predicted_savings": { state: "13.92", attributes: { unit_of_measurement: "SEK" } },
+    "sensor.heat_pump_optimizer_plan_savings_percentage": { state: "25", attributes: {} },
+    "sensor.heat_pump_optimizer_plan_optimization_score": { state: "82", attributes: { envelope: 90, machine: 75 } } });
+  const sixDump = dumpOf(six), grid = (sixDump.match(/<div class="tiles">[\s\S]*?<\/div><\/div>/) || [""])[0];
+  check("figures: savings and score stand in the tiles' grid after the other four",
+    [...grid.matchAll(/data-tile="(\w+)"/g)].map((m) => m[1]).join(",") === "price,energy,cost,indoor,savings,score"
+      && !/hl-stat/.test(sixDump), grid.slice(0, 300));
+  check("figures: the saving's percentage stands by its label, its unit by its number",
+    /tile-short">Savings<\/span><span class="tile-pct"> 25\s?%<\/span><\/span><span class="tile-v"><span class="tile-n">13\.92<\/span> <span class="tile-u">SEK</.test(grid), grid);
+  check("figures: one line under the grid says what the saving is measured against",
+    /<\/div><div class="hl-caveat">Savings<span class="tile-pct"> 25\s?%<\/span>: compared with the same pump, unoptimized\.<\/div>/.test(sixDump));
+  check("null control: without a savings sensor there is no such line", !/class="hl-caveat"/.test(tDump));
+  check("figures: three across, and no rule keyed to the window changes it",
+    (tDump.match(/\n      \.tiles \{[^}]*grid-template-columns: ([^;]+);/) || [])[1] === "repeat(3, minmax(0, 1fr))"
+      && !/@media[^{]*\{[^@]*\.figures/.test(tDump));
   // The expanded dialog's Plan page opens with the same tiles and headline.
   tc._onCardClick({}); tc.dialog.page = "plan"; tc._render();
   const dlgDump = (dumpOf(tc).match(/<dialog[\s\S]*$/) || [""])[0];
   const dlgTiles = [...dlgDump.matchAll(/data-tile="(\w+)"/g)].map((m) => m[1]).join(",");
-  check("tiles: the expanded Plan page shows the four tiles above its chart",
+  check("tiles: the expanded Plan page shows the same figures above its chart",
     dlgTiles === "price,energy,cost,indoor" &&
     dlgDump.indexOf('class="tiles"') < dlgDump.indexOf('class="chartwrap'), dlgTiles);
 

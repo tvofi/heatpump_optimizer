@@ -256,7 +256,7 @@ const STATES = [
   { name: "score_open",
     drive: (s) => {
       const c = buildCard(s.Card, { ...planStates(s.plan), ...statStates() });
-      const stat = c.shadowRoot.querySelector('[data-stat="score"]');
+      const stat = c.shadowRoot.querySelector('[data-tile="score"]') || c.shadowRoot.querySelector('[data-stat="score"]');
       if (stat) fire(stat, "click", { ...noop });
       return c;
     } },
