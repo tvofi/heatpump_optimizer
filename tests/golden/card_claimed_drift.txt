@@ -21,32 +21,14 @@
 #
 # claims-for: 12.0.0
 #
+# R13-SEAM-ENTITIES: a mixing valve whose advice sensor was turned off gets a row in the
+# advisor's list of things to turn on (#5401).
 # v12.0.0: Round 12. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 
 # What-if comfort slider: its maximum follows the settings page, 24 -> 26. The states
 # that draw the what-if panel move by that one attribute, max="24" -> max="26", and by nothing else.
-expanded_plan  # the comfort slider ends at 26 (was 24), the settings page's maximum
-expanded_zoomed  # the comfort slider ends at 26 (was 24), the settings page's maximum
-draft_dirty_menu_open  # the comfort slider ends at 26 (was 24), the settings page's maximum
-draft_mid_drag  # the comfort slider ends at 26 (was 24), the settings page's maximum
-whatif_edited  # the comfort slider ends at 26 (was 24), the settings page's maximum
-whatif_weekly  # the comfort slider ends at 26 (was 24), the settings page's maximum
-override_active  # the comfort slider ends at 26 (was 24), the settings page's maximum
-shared_steps  # the comfort slider ends at 26 (was 24), the settings page's maximum
-shared_steps_hover  # the comfort slider ends at 26 (was 24), the settings page's maximum
-tooltip_hover  # the comfort slider ends at 26 (was 24), the settings page's maximum
-coarse_pointer  # the comfort slider ends at 26 (was 24), the settings page's maximum
-wood_whatif  # the comfort slider ends at 26 (was 24), the settings page's maximum
-away_toggle  # the comfort slider ends at 26 (was 24), the settings page's maximum
-away_return  # the comfort slider ends at 26 (was 24), the settings page's maximum
-away_status  # the comfort slider ends at 26 (was 24), the settings page's maximum
-history_panned  # the comfort slider ends at 26 (was 24), the settings page's maximum
-history_deep_panned  # the comfort slider ends at 26 (was 24), the settings page's maximum
-history_no_power  # the comfort slider ends at 26 (was 24), the settings page's maximum
-history_unavailable  # the comfort slider ends at 26 (was 24), the settings page's maximum
-history_pending  # the comfort slider ends at 26 (was 24), the settings page's maximum
 
 # R11-OUTSIDE-HYBRID-SOURCE-P3C (#4001, @Markus8510): third comparison heat-price
 # series (heat_source). Every rendered card state's <style> gains its colour token
@@ -926,6 +908,8 @@ history_pending  # the comfort slider ends at 26 (was 24), the settings page's m
 
 # R13-ASSISTANT-REMOVAL: the setup view loses the "AI setup assistant" section and its
 # style block; the states that draw the setup view move by removed nodes only.
+advisor_page  # the added mixing-valve row
+advisor_empty  # the added mixing-valve row
 setup_single_buffer  # the assistant section under the setup view is removed
 setup_two_tank  # the assistant section under the setup view is removed
 setup_coil  # the assistant section under the setup view is removed
