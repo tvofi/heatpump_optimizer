@@ -11,7 +11,7 @@ further parts, each from a start its thermostat settled over five days. Both pla
 holding the old curve and once the new: a plan may not win by the plant it was judged in. A row's number is the product's own objective in that plant
 (bill, comfort at the product's weights, starts, end heat). VARIANTS solves run at prices moved by a millionth, both arms on the same ones: their spread is the null.
 ``follow`` lives a day, planning anew every two hours from the plant's state, in plants that lose LOSSES times what is planned.
-A stored key that changes neither the solver's parameters nor its settings refuses the row, but for an entity or a value that is the default.
+A stored key that changes neither the solver's parameters nor its settings is listed, but for an entity or a value that is the default.
 ``read`` marks a row worse when the new curve's mean rises by more than the spread of either arm, and names houses with the same numbers.
 """
 import os

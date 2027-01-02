@@ -10,6 +10,8 @@ follows (no live API call).
     python3 dev/audit/harnesses/follower_debounce.py [workflow.yml]
 
 Needs bash and jq on PATH (both are on GitHub's ubuntu runners).
+
+Frozen evidence: pr-contract-rerun.yml is retired, so the default run raises.
 """
 from __future__ import annotations
 
