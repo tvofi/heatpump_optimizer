@@ -1413,13 +1413,14 @@ def hold(coord: Any, now: datetime) -> None:
     """
     held = state_for(coord)
     inp = coord.arbiter_inputs()
-    settled = _settled(inp, now)
+    settled, taken = _settled(inp, now), set()
     for slot, (value, at) in list(held.written.items()):
         observed = _observed(inp, slot)
         if not settled or observed is None or utc_elapsed_seconds(now, at) < ECHO_GRACE_S:
             continue
         if not _differs(slot, observed, value) or _clamp_cut(held, slot, value, observed, at):
             held.misses.pop(slot, None)
+            taken.add(_slot_entity(inp.config, slot))
             _note_taken(held, slot, value)
             if held.retry.pop(slot, None) is not None and not held.retry:
                 issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
@@ -1427,6 +1428,17 @@ def hold(coord: Any, now: datetime) -> None:
         if held.miss(slot) > 1:
             entity = _slot_entity(inp.config, slot)
             _not_held(inp, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
+    _judge_kept(inp, held, taken)
+
+
+def _judge_kept(inp: ArbiterInputs, held: ArbiterState, taken: set[Any]) -> None:
+    """Take down an ignored write's notice from before a reload once its entity takes a write, or no slot names it."""
+    if issues.keep(inp.hass, ISSUE_IGNORED, inp.entry_id):
+        held.ignored = issues.placeholder(inp.hass, ISSUE_IGNORED, inp.entry_id, "entity")
+    if held.ignored is not None and not held.retry and (
+            held.ignored in taken or held.ignored not in [_slot_entity(inp.config, slot) for slot in (*_SLOTS, *_NIGHT_KEYS)]):
+        held.ignored = None
+        issues.clear_issue(inp.hass, ISSUE_IGNORED, inp.entry_id)
 
 
 def _note_taken(held: ArbiterState, slot: str, value: Any) -> None:

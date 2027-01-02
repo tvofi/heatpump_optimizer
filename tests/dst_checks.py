@@ -3092,7 +3092,7 @@ _kt_snaps_mod = __import__("heatpump_optimizer.snapshots", fromlist=["SnapshotRi
 _kt_snaps = _kt_snaps_mod.SnapshotRing(snapshots=[{"taken_at": _kt_p7_t0.isoformat()}])
 _kt_snap_due_at = _kt_drift.utc_shift(_kt_p7_t0, timedelta(days=_kt_snaps_mod.SNAPSHOT_INTERVAL_DAYS, minutes=-30))
 _kt_hc_age = _kt_hc._age_s({"written_at": _kt_p7_t0.isoformat()}, _kt_p7_t20)
-_kt_not_mod = __import__("heatpump_optimizer.notifier", fromlist=["floor_return_silence", "FLOOR_RETURN_SILENT_MINUTES"])
+_kt_not_mod = __import__("heatpump_optimizer.issues", fromlist=["floor_return_silence", "FLOOR_RETURN_SILENT_MINUTES"])
 _kt_not_at = _kt_drift.utc_shift(_kt_p7_t0, timedelta(minutes=_kt_not_mod.FLOOR_RETURN_SILENT_MINUTES - 30))
 _, _kt_not_alert = _kt_not_mod.floor_return_silence(
     [{"input": "floor_return_temp_entity", "entity_id": "sensor.fr"}], _kt_p7_t0, _kt_not_at,

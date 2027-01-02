@@ -1,7 +1,6 @@
 """The repair-notice writer: the one place a notice is raised or cleared.
 
-It imports only ``const``, ``log_latch``, ``messages``, ``plan_breach`` and ``solve_gate``, none of which imports Home
-Assistant. So a module that raises a notice -- the
+It imports only ``const``, ``drift``, ``log_latch``, ``messages``, ``plan_breach`` and ``solve_gate``, all pure. So a module that raises a notice -- the
 store boundary, the legionella guard, the notifier, the pump-duty arbiter --
 does not inherit the set-point consistency check's own imports (the quiet
 windows and, through them, the solver).
@@ -14,20 +13,26 @@ from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.util import dt as dt_util
 
 from . import messages, plan_breach
 from .const import (
     COMBI_STORE_UNASKED,
+    CONF_FLOOR_RETURN_TEMP_ENTITY,
     DOMAIN,
     ISSUE_COMBI_STORE_LAYERED,
     MODE_AUTO,
     MODE_ECONOMY,
 )
+from .drift import utc_elapsed_seconds
 from .log_latch import log_held
 from .solve_gate import SolveGate
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from .coordinator import HeatPumpOptimizerConfigEntry
+    from .payload import InputProblem, Payload
     from .setpoint_check import Finding
 
 # Manifest ``documentation`` — the URL every repair notice links to (#558 F2).
@@ -196,6 +201,62 @@ def note_plan_breaches(hass: Any, entry: HeatPumpOptimizerConfigEntry, data: Any
         )
 
 
+ISSUE_FLOOR_RETURN_SILENT = "floor_return_silent"
+#: How long a configured floor-return sensor may give nothing before the
+#: repair: past a restart's or a brief outage's gap, short of a day of slab
+#: estimate the owner never heard about.
+FLOOR_RETURN_SILENT_MINUTES = 60.0
+
+
+def floor_return_silence(
+    problems: list[InputProblem], since: datetime | None, now: datetime
+) -> tuple[datetime | None, dict[str, str] | None]:
+    """When the silence began, and the repair's placeholders once it has lasted.
+
+    ``problems`` lists only configured inputs that gave no usable value, so
+    an unconfigured slot and a live sensor both read as no silence, and any
+    usable reading restarts the period.
+    """
+    problem = next(
+        (p for p in problems if p.get("input") == CONF_FLOOR_RETURN_TEMP_ENTITY),
+        None,
+    )
+    if problem is None:
+        return None, None
+    since = since or now
+    if utc_elapsed_seconds(now, since) < FLOOR_RETURN_SILENT_MINUTES * 60.0:
+        return since, None
+    return since, {
+        "entity_id": str(problem.get("entity_id") or ""),
+        "minutes": f"{FLOOR_RETURN_SILENT_MINUTES:.0f}",
+    }
+
+
+class FloorReturnWatch:
+    """Keeps :func:`floor_return_silence`'s clock and writes its repair."""
+
+    def __init__(self, hass: Any, entry_id: str | None = None) -> None:
+        self._hass = hass
+        self._entry_id = entry_id
+        self._since: datetime | None = None
+
+    def handle(self, data: Payload, now: datetime | None = None) -> None:
+        """One payload, read at ``now`` (the wall clock unless a test passes one)."""
+        problems = data.get("input_problems")
+        if problems is None:
+            return
+        self._since, found = floor_return_silence(
+            problems, self._since, now or dt_util.utcnow()
+        )
+        if found is None and self._since is not None:
+            keep(self._hass, ISSUE_FLOOR_RETURN_SILENT, self._entry_id)  # silent, for how long this load cannot say
+            return
+        set_issue(
+            self._hass, ISSUE_FLOOR_RETURN_SILENT, found is not None,
+            placeholders=found, entry_id=self._entry_id,
+        )
+
+
 async def async_warn_unplanned(hass: Any, gate: SolveGate, title: str, minutes: float, mode_of: Callable[[], str], _now: Any) -> None:
     """Say so, in the log and as a repair, where no plan is out ``minutes`` after a start: a long first solve is silent otherwise.
 
@@ -206,6 +267,10 @@ async def async_warn_unplanned(hass: Any, gate: SolveGate, title: str, minutes: 
     _LOGGER.warning("No heating plan %g minutes after the start; the first optimization %s", minutes,
                     "is still running" if gate.solving else "has not finished")
     set_issue(hass, ISSUE_UNPLANNED, True, entry_id=gate.entry_id, placeholders={"name": title, "minutes": f"{minutes:g}"})
+    _clear_when_planned(hass, gate)
+
+
+def _clear_when_planned(hass: Any, gate: SolveGate) -> None:
     gate.unplanned = lambda: clear_issue(hass, ISSUE_UNPLANNED, gate.entry_id)
 
 
@@ -228,6 +293,12 @@ def known(hass: Any, entry_id: str) -> set[str]:
     return {issue_id.removesuffix(suffix) for domain, issue_id in ir.async_get(hass).issues if domain == DOMAIN}
 
 
+def keep_unplanned(hass: Any, gate: SolveGate) -> None:
+    """A reload is no plan: the notice the load before left stands until the first one."""
+    if keep(hass, ISSUE_UNPLANNED, gate.entry_id):
+        _clear_when_planned(hass, gate)
+
+
 def release(hass: Any, entry_id: str) -> None:
     """At an entry's release, its notices stay up, for :func:`clear_unraised` of the next load to judge.
 
@@ -235,6 +306,25 @@ def release(hass: Any, entry_id: str) -> None:
     """
     standing = _STANDING.get(hass, {}).get(entry_id, {})
     standing.update(dict.fromkeys(standing, False))
+
+
+def keep(hass: Any, issue_id: str, entry_id: str | None) -> bool:
+    """Answer for a notice the load before left up, where the evidence takes longer than a cycle: True where one was.
+
+    Its caller then clears it, on a reading that says the cause is gone; until then it stands, and the user's
+    answer with it. :func:`clear_unraised` leaves it alone.
+    """
+    standing = _STANDING.get(hass, {}).get(entry_id, {})
+    if standing.get(issue_id) is not False:
+        return False
+    standing[issue_id] = True
+    return True
+
+
+def placeholder(hass: Any, issue_id: str, entry_id: str | None, name: str) -> str | None:
+    """What a standing notice says for ``name`` in its text."""
+    row = ir.async_get(hass).issues.get((DOMAIN, notice_id(issue_id, entry_id)))
+    return (row.translation_placeholders or {}).get(name) if row is not None else None
 
 
 def clear_unraised(hass: Any, entry_id: str) -> None:
@@ -258,32 +348,46 @@ def withdraw(hass: Any, entry_id: str) -> None:
     _STANDING.get(hass, {}).pop(entry_id, None)
 
 
-#: Persistent notices of an entry that carried no entry id up to v12.0.1, the lost switches by prefix.
+#: Persistent notices of an entry that carried no entry id up to v12.0.1, the lost switches by :data:`LOST_SWITCH`.
 _UNSCOPED = (
     "accuracy_drift", "comfort_band_contradiction", "cop_degradation", "dhw_legionella_unreachable",
     "dhw_legionella_unverified", "freq_watchdog", "grid_fee_magnitude", "grid_fee_sign", "lower_floor_modelled",
     "solve_failures", "solve_worker_fallback", "valve_target_above_comfort",
 )
-_UNSCOPED_PREFIX = "dhw_disinfection_switch_lost_"
+#: A lost disinfection switch's notice, less the switch.
+LOST_SWITCH = "dhw_disinfection_switch_lost_"
 
 
-def adopt(hass: Any, entry_ids: Iterable[str]) -> None:
-    """Give a notice an earlier version left without an entry to each of ``entry_ids``.
+def adopt(hass: Any) -> None:
+    """Give a notice an earlier version left without an entry to each enabled entry, ignored where it was.
 
-    Nothing raises some of them again (a tank that never got hot), and which
-    of two entries raised it was not kept, so neither loses it. One that is a
-    line in the log now only leaves Repairs.
+    Which of two entries raised it was not kept, so neither loses it. One whose
+    own stores do not bear it out takes it down when it has read them.
     """
-    ids = tuple(entry_ids)
+    entries = hass.config_entries.async_entries(DOMAIN)
+    scoped = tuple(notice_id("", entry.entry_id) for entry in entries)
     for (domain, issue_id), old in tuple(ir.async_get(hass).issues.items()):
-        lost = issue_id.startswith(_UNSCOPED_PREFIX) and not issue_id.endswith(tuple(notice_id("", i) for i in ids))
+        lost = issue_id.startswith(LOST_SWITCH) and not issue_id.endswith(scoped)
         if domain != DOMAIN or not (lost or issue_id in _UNSCOPED):
             continue
-        for entry_id in () if messages.row_of(issue_id).urgency == "log" else ids:
+        if messages.row_of(issue_id).urgency == "log":  # a line in the log now: it only leaves Repairs
+            clear_issue(hass, issue_id)
+            continue
+        for entry_id in (entry.entry_id for entry in entries if entry.disabled_by is None):
             create_issue(
                 hass, DOMAIN, issue_id, entry_id, is_fixable=False, is_persistent=True, severity=old.severity,
                 translation_key=old.translation_key, translation_placeholders=old.translation_placeholders)
+            if old.dismissed_version is not None:
+                ir.async_ignore_issue(hass, DOMAIN, notice_id(issue_id, entry_id), True)
         clear_issue(hass, issue_id)
+
+
+def clear_found_switches(hass: Any, entry_id: str, lost: Iterable[str]) -> None:
+    """Take down the entry's lost-switch notices but those of ``lost``, its own record as it was read."""
+    suffix, standing = notice_id("", entry_id), {notice_id(LOST_SWITCH + switch, entry_id) for switch in lost}
+    for domain, issue_id in tuple(ir.async_get(hass).issues):
+        if domain == DOMAIN and issue_id.startswith(LOST_SWITCH) and issue_id.endswith(suffix) and issue_id not in standing:
+            clear_issue(hass, issue_id)
 
 
 def note_price_outage(

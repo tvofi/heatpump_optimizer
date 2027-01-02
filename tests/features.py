@@ -83394,7 +83394,7 @@ import json as _frs_json  # noqa: E402
 from pathlib import Path as _frs_Path  # noqa: E402
 
 from harness import FakeEntry as _frs_Entry  # noqa: E402
-from heatpump_optimizer import notifier as _frs_mod  # noqa: E402
+from heatpump_optimizer import issues as _frs_mod  # noqa: E402
 from heatpump_optimizer.const import (  # noqa: E402
     CONF_FLOOR_RETURN_TEMP_ENTITY as _FRS_KEY,
 )
@@ -83533,58 +83533,14 @@ R.check(
 
 
 def _frs_wiring():
-    """``async_setup_notifier`` runs the watch on each coordinator update."""
-    from homeassistant.util import dt as _frs_dt
-
-    class _C:
-        def __init__(self):
-            self.listeners = []
-            self.data = _frs_dead
-
-        def async_add_listener(self, cb, context=None):
-            self.listeners.append(cb)
-            return lambda: self.listeners.remove(cb)
-
-        effective_config = EntryConfig.from_mapping({"indoor_temp_entity": "sensor.indoor"})
-
-        def measured_beside_floor(self, now):
-            return 21.0, 20.0
-
-    class _E:
-        entry_id, title = "frs_wire", "Home"
-        ENTRY_IDS.add(entry_id)
-
-        def __init__(self):
-            self.unloads = []
-
-        def async_on_unload(self, fn):
-            self.unloads.append(fn)
-
-        def async_create_background_task(self, hass, coro, name, eager_start=True):
-            coro.close()
-            return EndedTask()
-
-    async def go():
-        hass, coord, entry = FakeHass(), _C(), _E()
-        await _frs_mod.async_setup_notifier(hass, entry, coord)
-        seen = []
-        for minutes, data in ((0, _frs_dead), (_frs_lim, _frs_dead), (_frs_lim + 1, _frs_live)):
-            coord.data = data
-            _frs_dt.freeze(_FRS_T0 + timedelta(minutes=minutes))
-            try:
-                for cb in list(coord.listeners):
-                    cb()
-            finally:
-                _frs_dt.freeze(None)
-            seen.append(len(_frs_issues(hass)))
-        return seen
-
-    return _frs_aio.run(go())
+    """The cycle's two notice steps, in the order it takes them."""
+    lines = inspect.getsource(Coord._async_update_data).splitlines()
+    return [line.strip() for line in lines if "_floor_return." in line or "clear_unraised" in line]
 
 
 R.check(
-    "the entry's notifier setup raises and clears the repair on coordinator updates",
-    _frs_wiring() == [0, 1, 0],
+    "the coordinator's cycle feeds the silence watch, before it clears what nothing raised again",
+    _frs_wiring() == ["self._floor_return.handle(data)", "issues.clear_unraised(self.hass, self.entry.entry_id)"],
     str(_frs_wiring()),
 )
 _FRS_PKG = _frs_Path(__file__).resolve().parent.parent / "custom_components/heatpump_optimizer"
@@ -102469,7 +102425,9 @@ R.check(
 _sg_old = _SgHass()
 _sg_old.issues = [("heatpump_optimizer", i, {"translation_key": i, "is_persistent": True, "severity": "warning"})
                   for i in ("solve_worker_fallback", "lower_floor_modelled", "accuracy_drift")]
-_sg_cm.issues.adopt(_sg_old, ["entry-a", "entry-b"])
+_sg_old.config_entries = FakeHass().config_entries
+_sg_old.config_entries.entries[:] = [FakeEntry(entry_id=e) for e in ("entry-a", "entry-b")]
+_sg_cm.issues.adopt(_sg_old)
 R.check(
     "D1-s1-01: a fallback notice restored from before a restart leaves Repairs at the set-up; null control, "
     "a notice that still is one goes to each entry",

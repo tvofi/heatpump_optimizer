@@ -26,13 +26,6 @@ end of quiet hours can ask for what still stands.
 
 The cold alarm is raised here too: ``cold_watch`` holds its rule, this module
 its state, in the same store.
-
-One payload signal is a repair rather than an event: a configured
-floor-return sensor that has given no usable value for
-``FLOOR_RETURN_SILENT_MINUTES``. Without it the slab is advanced open-loop
-from the plan's own trajectory, which a live install ran on unannounced.
-:func:`floor_return_silence` is the pure finding; :class:`FloorReturnWatch`
-holds its clock and writes it through ``issues.set_issue``.
 """
 from __future__ import annotations
 
@@ -49,8 +42,8 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.translation import async_get_cached_translations, async_get_translations
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, DOMAIN, MODE_OFF
-from .drift import stored_instant, utc_elapsed_seconds
+from .const import DOMAIN, MODE_OFF
+from .drift import stored_instant
 from .entry_config import EntryConfig, two_zone_from_config
 from . import cold_watch, issues, messages, plan_rows, quiet_windows
 from .payload import InputProblem, Payload
@@ -257,59 +250,6 @@ _DETECTORS: tuple[tuple[str, Callable[[Payload], Detected]], ...] = (
     ("plan_stale", _plan),
     ("manual_plan", _manual),
 )
-
-
-ISSUE_FLOOR_RETURN_SILENT = "floor_return_silent"
-#: How long a configured floor-return sensor may give nothing before the
-#: repair: past a restart's or a brief outage's gap, short of a day of slab
-#: estimate the owner never heard about.
-FLOOR_RETURN_SILENT_MINUTES = 60.0
-
-
-def floor_return_silence(
-    problems: list[InputProblem], since: datetime | None, now: datetime
-) -> tuple[datetime | None, dict[str, str] | None]:
-    """When the silence began, and the repair's placeholders once it has lasted.
-
-    ``problems`` lists only configured inputs that gave no usable value, so
-    an unconfigured slot and a live sensor both read as no silence, and any
-    usable reading restarts the period.
-    """
-    problem = next(
-        (p for p in problems if p.get("input") == CONF_FLOOR_RETURN_TEMP_ENTITY),
-        None,
-    )
-    if problem is None:
-        return None, None
-    since = since or now
-    if utc_elapsed_seconds(now, since) < FLOOR_RETURN_SILENT_MINUTES * 60.0:
-        return since, None
-    return since, {
-        "entity_id": str(problem.get("entity_id") or ""),
-        "minutes": f"{FLOOR_RETURN_SILENT_MINUTES:.0f}",
-    }
-
-
-class FloorReturnWatch:
-    """Keeps :func:`floor_return_silence`'s clock and writes its repair."""
-
-    def __init__(self, hass: HomeAssistant, entry_id: str | None = None) -> None:
-        self._hass = hass
-        self._entry_id = entry_id
-        self._since: datetime | None = None
-
-    def handle(self, data: Payload, now: datetime | None = None) -> None:
-        """One payload, read at ``now`` (the wall clock unless a test passes one)."""
-        problems = data.get("input_problems")
-        if problems is None:
-            return
-        self._since, found = floor_return_silence(
-            problems, self._since, now or dt_util.utcnow()
-        )
-        set_issue(
-            self._hass, ISSUE_FLOOR_RETURN_SILENT, found is not None,
-            placeholders=found, entry_id=self._entry_id,
-        )
 
 
 ISSUE_HOUSE_COLD = "house_cold"
@@ -656,12 +596,10 @@ async def async_setup_notifier(
     )
     await notifier.async_load()
     note_unmeasured(hass, entry, coordinator.effective_config)
-    floor_return = FloorReturnWatch(hass, entry.entry_id)
 
     def _on_update() -> None:
         if coordinator.data is not None:
             notifier.handle(coordinator.data)
-            floor_return.handle(coordinator.data)
             notifier.watch_cold(coordinator.data, coordinator.effective_config, *coordinator.measured_beside_floor(dt_util.now()))
         notifier.tell()
 

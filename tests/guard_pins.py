@@ -15573,7 +15573,7 @@ def _r12_slow_device_pins() -> dict[str, bool]:
     seen_iss: list[tuple] = []
     with mock.patch.object(issues, "set_issue", lambda *a, **k: seen_iss.append(("set", a[1], k.get("entry_id")))), \
          mock.patch.object(issues, "clear_issue", lambda *a, **k: seen_iss.append(("clr", a[1], a[2]))):
-        issues.note_shortened(None, "e1", issues.SHORTENED_NOTICE_AFTER - 1)
+        issues.note_shortened(FakeHass(), "e1", issues.SHORTENED_NOTICE_AFTER - 1)
         issues.note_shortened(None, "e1", issues.SHORTENED_NOTICE_AFTER)
         issues.note_shortened(None, "e1", 0)
     iss_ok = (

@@ -2634,6 +2634,15 @@ def _load_event_memory(coord: Any, stored: Mapping[str, Any]) -> None:
         )
 
 
+async def _async_start_learned(coord: Any) -> None:
+    """Load the learners, then take down the two notices whose latch does not stand in what this entry stored."""
+    await coord._learned.async_start()
+    if not coord._learned.cop_health_cusum.tripped:
+        _note_cop_watch(coord, None)
+    if not coord._freq_fallback:
+        issues.clear_issue(coord.hass, "freq_watchdog", coord.entry.entry_id)
+
+
 def _note_cop_watch(coord: Any, baseline: float | None) -> None:
     """The health watch tripped against ``baseline``, or released."""
     if baseline is None:
@@ -2730,7 +2739,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._dhw_learner.async_load_draws,
             self._legionella.async_load,
             tanks.async_restore,
-            self._learned.async_start,
+            functools.partial(_async_start_learned, self),
             self._async_load_price_model,
             self._async_load_accuracy,
             self._async_load_energy_totals,
@@ -2941,6 +2950,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # modelled lower zone, a contradictory band): raised once per
         # offending value, cleared unconditionally (issues.ConfigNotices).
         self._config_notices = issues.ConfigNotices(entry.entry_id)
+        self._floor_return = issues.FloorReturnWatch(hass, entry.entry_id)
         self._fuse = FuseWatch()
         self._ledger = MonthlyLedger()
         self._ledger_store: LedgerStore[dict[str, Any]] = LedgerStore(
@@ -3713,9 +3723,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         still be in the mode it was last seen in. This is the half the user
         can act on, by fixing or clearing the entity.
         """
-        expired = (
-            self._pump_signals.mode_source == pump_signals.MODE_SOURCE_EXPIRED
-        )
+        source = self._pump_signals.mode_source
+        if source == pump_signals.MODE_SOURCE_ABSENT and self._config.heat_pump_mode_entity:
+            # This load never read it: what the load before said stands until a reading.
+            self._pump_mode_expired_notice |= issues.keep(self.hass, "pump_mode_unreadable", self.entry.entry_id)
+            return
+        expired = source == pump_signals.MODE_SOURCE_EXPIRED
         if expired == self._pump_mode_expired_notice:
             return
         if not expired:
@@ -3811,6 +3824,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._pipeline.hub.schedule_next(utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self))))
             _schedule_next_cycle(self, await _run_what_if(solve_gate.gate_for(self), extras, _interval_in_force(self), self.hass))
             data = await _with_sensor_advisor(self, self._build_data_dict())
+            self._floor_return.handle(data)
             issues.clear_unraised(self.hass, self.entry.entry_id)
             return data
         except (UpdateFailed, ConfigEntryAuthFailed):
@@ -3897,6 +3911,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "First refresh completed without a solve; the real solve "
                 "follows in the background"
             )
+            issues.keep_unplanned(self.hass, solve_gate.gate_for(self))
             late = functools.partial(issues.async_warn_unplanned, self.hass, solve_gate.gate_for(self), self.entry.title, 2.0 * _interval_in_force(self), lambda: self._mode)
             self.entry.async_on_unload(async_call_later(self.hass, 120.0 * _interval_in_force(self), late))
             return solve_gate.mark_first_solve_pending(self._build_data_dict(), timedelta(minutes=_interval_in_force(self), seconds=PROCESS_REPLY_TIMEOUT_S))
@@ -6712,6 +6727,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._snapshots_loaded = True
         if stored is not None:
             self._snapshot_ring = SnapshotRing.from_dict(stored)
+        if not self._snapshot_ring.alarmed:  # an adopted notice, which this entry's own ring does not bear out
+            issues.clear_issue(self.hass, "accuracy_drift", self.entry.entry_id)
 
     async def _async_save_snapshots(self) -> None:
         await save_held(self._snapshot_store, "learner snapshots", lambda: self._snapshot_store.async_save(lambda: self._snapshot_ring.as_dict()))

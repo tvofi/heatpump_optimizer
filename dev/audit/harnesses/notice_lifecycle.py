@@ -135,11 +135,13 @@ async def reloaded_with(issue, options):
     coord = await setup(hass, entry)
     raise_persistent(coord)
     assert up(hass, issue, "e"), issue
-    latch = coord._freq_fallback
+    latch, coord._learned.cop_health_cusum.tripped = coord._freq_fallback, True
+    await coord._learned.async_save()  # the stub closes the save a trip starts
     assert await ha_unload_entry(integration, hass, entry)
     entry.options = dict(options)
     coord = await setup(hass, entry)
-    await getattr(coord._learned, "async_start", coord._learned.async_load)()  # the stub closes the load a set-up spawns
+    if hasattr(cm, "_async_start_learned"):  # the stub closes the load a set-up spawns
+        await cm._async_start_learned(coord)
     coord._freq_fallback = latch  # restored from the learned store in production
     for _ in range(CYCLES):
         await cycle(coord)

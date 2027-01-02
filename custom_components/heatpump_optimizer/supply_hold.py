@@ -244,6 +244,8 @@ def note_cooling(held: ArbiterState, inp: ArbiterInputs, signals: Any, asks_heat
             issues.set_issue(inp.hass, ISSUE_COOLING, True, translation_key=f"{ISSUE_COOLING}_{mode.text_key}",
                              entry_id=inp.entry_id)
     else:
+        if mode is not None and not EntryConfig.from_mapping(inp.config).no_cooling_circuit:
+            held.cooling_asked |= issues.keep(inp.hass, ISSUE_COOLING, inp.entry_id)  # the episode a reload cut
         return mode
     held.cooling_asked = mode is not None
     return mode
@@ -278,6 +280,7 @@ async def return_heating(entry: HeatPumpOptimizerConfigEntry, held: ArbiterState
     if not cfg.no_cooling_circuit or inp.mode == MODE_OFF or inp.entry_released or not live.cooling:
         return False
     last = held.cooling_returned
+    held.return_unheld |= issues.keep(inp.hass, ISSUE_RETURN, inp.entry_id)
     if last is not None and not held.return_unheld and utc_elapsed_seconds(now, last) >= ECHO_GRACE_S:
         held.return_unheld = True
         issues.set_issue(inp.hass, ISSUE_RETURN, True, translation_key=f"{ISSUE_RETURN}_{live.text_key}",
