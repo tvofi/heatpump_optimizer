@@ -1108,7 +1108,7 @@ def peak_cost(
         return 0.0
     if bill.distinct_days:
         excess = _day_peaks(excess, bill.window_days, bill.window_minutes)
-    k = max(1, min(int(bill.peaks_averaged), excess.size))
+    k = max(1, int(bill.peaks_averaged))
     return float(bill.price_per_kw * np.sum(np.sort(excess)[-k:]))
 
 

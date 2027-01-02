@@ -19834,7 +19834,7 @@ def _r13_solve_record_pins() -> dict[str, bool]:
     with given(_walk_inputs=lambda _o, plan, _p: (plan.space, np.asarray(plan.dhw), plan.space),
                _dhw_build=lambda *_a, **_k: (SimpleNamespace(schedule=np.full(n, float(next(turn))), draw_rates=None), "owed")), \
             mock.patch.object(om.duty_legs, "space_headroom", lambda *_a: np.full(n, 4.0)):
-        om._self_priced_rounds(lot, h, SimpleNamespace(_dhw_coil_wood_forecast=lambda _h, _heat, dhw: np.asarray(dhw) * 1.0),
+        rounds_end = om._self_priced_rounds(lot, h, SimpleNamespace(_dhw_coil_wood_forecast=lambda _h, _heat, dhw: np.asarray(dhw) * 1.0),
                                lambda dhw, owed, space: solves.append(1) or plan_record(space, dhw), lambda *_a: 0.0, 4.0, first, None)
 
     def descended(kept, moved=None, cand="optimal", better=True):
@@ -19880,12 +19880,46 @@ def _r13_solve_record_pins() -> dict[str, bool]:
             out = lot._solve_space(np.zeros(n), None, SimpleNamespace(dt=1.0, prices=np.ones(n), extra_starts=None, space_pins=None), 4.0, np.ones(n), np.ones(n), None, None, arm)
         return out is not None and out.status == "optimal" and out.space.tolist() == [0.5] * n and out.objective_value == 2.0
 
+    def tied(**bill):
+        """Whether a solve under ``bill`` that prices no start leaves the objective it is handed to descend."""
+        opt = _ends_optimizer(bill.pop("start", 0.0))[1]
+        opt.config = dataclasses.replace(opt.config, **{"peak_price_per_kw": 60.0, "peak_count": 3, "peak_distinct_days": False, "horizon_hours": 48, **bill})
+        return om._descent_pair(opt, sum, max) != (sum, max)
+
+    def heat_read(start):
+        """Whether an objective, and a descent, take a plan's heat past the learned approach."""
+        opt, plan = _ends_optimizer(start)[1], np.array([[0.0, 0.0, 2.0, 2.0]])
+        opt._approach = om.runs.Approach(np.array([3.0, 2.5]), np.array([1.0]), 0.0, 0.5)
+        return [not np.array_equal(om._shipped_and_received(opt, plan, None, None, descent)[2], plan) for descent in (None, om._RELAXED)]
+
+    def committed(relaxed, dhw=None):
+        scope = (None, None, lambda rows, *plan: np.sum(rows, axis=1) * (-1.0 if plan else 1.0), None)
+        return om._commit_runs(_ends_optimizer(0.0)[1], None, scope, [relaxed], dhw, 1)[0]
+    alone, ends = np.array([3.0, 3.0]), np.array([[3.0, 3.0], [1.0, 2.0]])
+
+    def fuel(cost_of):
+        """What a second source's fuel adds to the cost of a plan, ``None`` leaving it out."""
+        with mock.patch.object(om, "named_tracks", lambda _p, traj: traj), mock.patch.object(lot, "_comfort_terms_batch", lambda *_a: (np.zeros(1), np.zeros(1))):
+            return lot._cost_terms_batch({"zone_air": None, "source": np.array([[1.0, 2.0]])}, np.zeros((1, 2)), level_cost=0.0, energy_cost_of=lambda rows: np.zeros(len(rows)),
+                                         terminal_cost_batch=lambda _t: np.zeros(1), comfort=(None, None, None, None), fuel_cost_of=cost_of).tolist()
+
+    def deaf(temps, start, plan, *_a, **_k):
+        """A tank whose step 3 no charge warms, and whose step 6 one at step 5 does."""
+        temps[start + 1:] = 60.0
+        temps[4] = 40.0
+        temps[7] = 60.0 if plan[5] > 0 else 40.0
+    with mock.patch("heatpump_optimizer.dhw_planner.DhwPlanner._dhw_extend_temps", staticmethod(deaf)):
+        stalled = _sve_greedy([9.0, 9.0, 1.0, 9.0, 9.0, 2.0, 9.0, 9.0], {3: 50.0, 6: 50.0})
+    with given(_stop_availability=lambda *_a: b):
+        shared = om._with_stop_availability(lot, a, np.zeros(n), 4.0, sum, max)[1:]
     bill = tariff.PeakBilling(threshold_kw=1.0, price_per_kw=10.0, window_minutes=60, dt_hours=1.0, peaks_averaged=2, window_days=np.array([0, 0, 1, 1]))
     def charged(**more):
         return tariff.peak_cost(np.array([3.0, 4.0, 2.0, 2.0]), np.zeros(n), dataclasses.replace(bill, **more))
     starts = om._start_cost_fn(lot, False)(np.array([[2.0, 0.0, 2.0, 0.0], [0.0, 0.0, 2.0, 2.0]]), None)
     pinned_off = lot._safety_release_steps(SimpleNamespace(_dhw_requirement=None, dhw_temp_trajectory=[50.0] * 5), np.zeros(n), None, np.zeros(n))
     return {
+        "dhw_planner._plan_dhw_cheapest_first: a charge that warms nothing is taken back and not tried again, and a later step is still bought": (
+            np.flatnonzero(stalled).tolist() == [5]),
         "optimizer._avoid_priced_switches: a plan without a requirement, or without a switch, is no candidate's incumbent": (
             [switched(1.0)[0], switched(0.0)[0], switched(1.0, dataclasses.replace(first, requirement=None))[0]] == [1, 0, 0]),
         "optimizer._avoid_priced_switches: a candidate ships where it solved and ranks lower, not where one of the two holds": (
@@ -19903,7 +19937,21 @@ def _r13_solve_record_pins() -> dict[str, bool]:
         "optimizer._start_cost_fn: a start price for each start, a row each, none on a descent": (
             starts.tolist() == [2.0, 1.0] and om._start_cost_fn(lot, False)(np.ones((1, n)), "relaxed") is None),
         "optimizer._safety_release_steps: a plan without a requirement releases no hot-water step": pinned_off == ([], []),
-        "tariff.peak_cost: a day bills once where days are distinct, k is held to the windows there are and to one": (
+        "optimizer._descent_pair: a descent leaves the objective where a start costs, or where a bill averages fewer peaks than the horizon offers": (
+            [tied(), tied(start=1.0, peak_price_per_kw=0.0), tied(peak_distinct_days=True, peak_count=2), tied(peak_distinct_days=True), tied(peak_count=1), tied(peak_price_per_kw=0.0)]
+            == [True, True, True, False, False, False]),
+        "optimizer._shipped_and_received: the learned approach is left out of a descent that prices starts alone": [heat_read(0.0), heat_read(1.0)] == [[True, True], [True, False]],
+        "optimizer._commit_runs: where no start costs the one plan ships as it is, and of several the one the objective scores lowest beside its hot water": (
+            committed(alone) is alone and committed(ends).tolist() == [1.0, 2.0] and committed(ends, alone).tolist() == [3.0, 3.0]),
+        "optimizer._cost_terms_batch: a second source's fuel is in the cost where it has a price": [fuel(None), fuel(lambda row: float(np.sum(row)))] == [[0.0], [3.0 * lot.config.price_weight]],
+        "optimizer._self_priced_rounds: the plan, its walk and its draws come back together": isinstance(rounds_end, om._PricedRounds) and rounds_end.plan.requirement == "owed",
+        "optimizer._with_stop_availability: with no stop priced the solve keeps its own objectives; a share goes with both and with the plan": (
+            om._with_stop_availability(_ends_optimizer(0.0)[1], None, np.zeros(n), 4.0, sum, max)[1:] == (sum, max, None) and shared[2] is b
+            and [(f.func, f.keywords["avail"] is b) for f in shared[:2]] == [(sum, True), (max, True)]),
+        "tariff._plateau_aware_topk_sum_batch: several peaks are exact at a tie, one is smooth there, and a single window is itself": (
+            tariff._plateau_aware_topk_sum_batch(np.array([[5.0, 5.0, 5.0, 1.0]]), 2).tolist() == [10.0]
+            and tariff._plateau_aware_topk_sum_batch(np.array([[5.0, 5.0, 4.9, 1.0]]), 1)[0] < 5.0 - 1e-3 and tariff._plateau_aware_topk_sum_batch(np.array([[5.0]]), 1).tolist() == [5.0]),
+        "tariff.peak_cost: a day bills once where days are distinct, k is at least one and takes the windows there are": (
             [charged(), charged(distinct_days=False), charged(distinct_days=False, peaks_averaged=9), charged(peaks_averaged=0)] == [40.0, 50.0, 70.0, 30.0]),
     }
 
