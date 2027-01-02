@@ -48,6 +48,10 @@ class MoistureMean:
             self.e_hpa += min(1.0, gone / self.hours) * (e_hpa - self.e_hpa)
         self.at = at
 
+    def while_read(self, air: tuple[float, float] | None) -> float | None:
+        """The mean while the air is read (:func:`live_air`), hPa; None without a live reading, so no floor stands on an old one."""
+        return None if air is None else self.e_hpa
+
     def kept(self) -> list[float] | None:
         return None if self.e_hpa is None else [self.e_hpa, self.at, self.hours]
 

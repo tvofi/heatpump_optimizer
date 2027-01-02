@@ -1569,6 +1569,7 @@ async def _with_sensor_advisor(coordinator: Any, data: Payload) -> Payload:
     The floor-breach notices are read off this same payload, as the sensors' are.
     """
     issues.note_plan_breaches(coordinator.hass, coordinator.entry, data)
+    issues.note_power_limit(coordinator.hass, coordinator.entry, data)
     hp_kw = [  # the numbers only, holes dropped (#1226)
         float(v) for v in data.get("heat_pump_power_series") or ()
         if isinstance(v, (int, float))
@@ -1812,7 +1813,6 @@ class CoordinatorContext:
     _opt_config: OptimizationConfig
     tanks: tank_memory.TankMemory
     moisture: MoistureMean = field(default_factory=MoistureMean)
-    power_limit: power_limit.PowerLimit = field(default_factory=power_limit.PowerLimit)
 
     def publish(self, coord: Any, state: ThermalState | None = None, /, **fields: Any) -> None:
         """Publish ``state`` (else this live state) with ``fields`` on ``coord``, whole."""
@@ -2819,7 +2819,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self, self._spawn, self._adopt_away_override, config, self._entity_state
         )
         away_mode.watch_away_inputs(hass, entry, config, self.async_request_refresh)
-        self._ctx.power_limit.follow(hass, entry, config, lambda: power_limit.Facts(
+        power_limit.source_for(self).follow(hass, entry, config, lambda: power_limit.Facts(
             _live_reader(self), _ctx_of(self)._thermal_params, self._optimization_result if self._mode in SOLVING_MODES else None,
             solve_gate.gate_for(self).solving or self._refresh_task is not None), self.async_request_refresh)
         pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, lambda at: pump_signals.record_immersion(self._immersion_events, at))
@@ -3225,7 +3225,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             ), self._ecl110_displace_min, params.max_electrical_power * 0.8)
         p_max = self._thermal_model.params.max_electrical_power
         if self._mode != MODE_OFF:
-            row = boost.within_fuse(row, _fuse_room(self), p_max, self._ecl110_displace_min)
+            row = boost.within_fuse(row, boost.held_for(self).fuse, p_max, self._ecl110_displace_min)
         return cast(CurrentAction, {**row, "power": p_max * row["power_normalized"],
                                     "price": self._get_current_price()})
 
@@ -3911,7 +3911,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await self._apply_action()
         async with held.tail_lock:
             await held.run_tail(self._async_step_tail)
-        if _ctx_of(self).power_limit.landed():  # a limit written while this plan was solved
+        if power_limit.source_for(self).landed():  # a limit written while this plan was solved
             await self.async_request_refresh()
         return extras
 
@@ -4281,6 +4281,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._measured_power = reader.read_power_kw(CONF_POWER_ENTITY).ok_value
         cycle_draw.draw_of(self).close(dt_util.now(), self._measured_power)
         self._measured_house_power = reader.read_power_kw(CONF_HOUSE_POWER_ENTITY).ok_value
+        boost.held_for(self).fuse = ceilings.fuse_room(solve_record.fuse_caps(ctx._config, self._baseline_house_load(1)), ctx._thermal_params)
         # #11: draw beyond what the compressor can pull means the immersion
         # element is running — a different appliance wearing the pump's meter.
         self._detect_immersion()
@@ -5175,7 +5176,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     def _overlay_boost(self) -> None:
         boost.apply(self, boost.BoostOverlay(float(self._thermal_model.params.max_electrical_power),
-                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min), fuse=_fuse_room(self)))
+                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min)))
 
     async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
         """Step-derived writers (best-effort); True if a write is still owed (#4409)."""
@@ -5669,6 +5670,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         if (room_view := room_source.view(room_source.states_for(self), ctx._config)) is not None:
             data["room_sources"] = room_view
+        data.update(power_limit.published(
+            ctx._config, _live_reader(self), power_limit.source_for(self), ctx._thermal_params, result if data["mode"] in SOLVING_MODES and not data["plan_stale"] else None,
+            plan_stale_limit_minutes(ctx._config) or PLAN_STALE_FLOOR_MINUTES, boost.drawn(data["current_action"], boost.held_for(self)), data.get("current_price")))
         # Only surface the manual-plan key while an override is actually active,
         # so a plan-free solve (the golden fixtures included) is byte-for-byte
         # unchanged from before this feature existed.
@@ -6439,9 +6443,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _mold_floor_series(self, outdoor: np.ndarray, target_cap: float | None = None) -> np.ndarray | None:
         """#54: the per-step room floor keeping every surface under mold RH, held at the configured target; None without a live humidity."""
         ctx = getattr(self, "_ctx", self)
-        if not ctx._config.mold_guard_enabled or live_air(_live_reader(self), ctx._config, ctx._current_state.room_temperature) is None:
+        if not ctx._config.mold_guard_enabled:
             return None
-        floors = solve_record.mold_floors_for(outdoor, ctx.moisture.e_hpa, ctx._config.thermal_bridge_frsi)
+        e_hpa = ctx.moisture.while_read(live_air(_live_reader(self), ctx._config, ctx._current_state.room_temperature))
+        floors = solve_record.mold_floors_for(outdoor, e_hpa, ctx._config.thermal_bridge_frsi)
         return solve_record.capped_floors(floors, ctx._config.target_temperature if target_cap is None else target_cap)
 
     def _immersion_dhw_margin(self, now: datetime) -> float:
@@ -7818,7 +7823,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                   evidence=self._learned.space_evidence(self._commanded_split()), since=self._sysid.samples[-1].when if self._sysid.samples else None),
             getattr(ctx, "_config", None),
             dt_util.now(),
-            ctx.power_limit.held_kw(_live_reader(self), ctx._config),
+            power_limit.source_for(self).held_kw(_live_reader(self), ctx._config),
         ) or sysid.sweep_hold_reason(self._sysid, lambda: pump_arbiter.sweep_band_k(self.arbiter_inputs()))
         if why is not None:
             self._sysid.stand_down(why)
@@ -7840,7 +7845,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         if override is None:
             return
-        if (room := _fuse_room(self)).left_kw is not None and override > room.left_kw + power_limit.SLACK_KW:
+        if (room := boost.held_for(self).fuse).left_kw is not None and override > room.left_kw + power_limit.SLACK_KW:
             self._sysid.stand_down("the main fuse leaves too little power")
             return
         # The override rides the plan base (#1752), so a later cycle that
@@ -8081,13 +8086,6 @@ def _solve_inputs(
     )
 
 
-def _fuse_room(coord: HeatPumpOptimizerCoordinator) -> boost.FuseRoom:
-    """What the main fuse leaves the pump now, by the plan's own rule (``solve_record.fuse_caps``)."""
-    ctx = _ctx_of(coord)
-    left = solve_record.fuse_caps(ctx._config, coord._baseline_house_load(1))
-    return boost.FuseRoom(None if left is None else float(left[0]), ceilings.lowest_kw(ctx._thermal_params))
-
-
 def _solve_readings(
     coord: HeatPumpOptimizerCoordinator, horizon: Any, params: ThermalParameters,
     pins: tuple[np.ndarray | None, np.ndarray | None], moved_from_c: float,
@@ -8116,7 +8114,7 @@ def _solve_readings(
         draw=copy.deepcopy(coord._accuracy.draw), lift=rooms.lift_of(coord), margins=coord._confidence_margins(n),
         mold_floors=coord._mold_floor_series(horizon.outdoor_temps, np.inf),
         space_blocked=signals.space_blocked, dhw_blocked=signals.dhw_blocked,
-        user_blocked=boost.blocks(boost.held_for(coord), dt_util.now()), outside_kw=ctx.power_limit.held_kw(reader, cfg),
+        user_blocked=boost.blocks(boost.held_for(coord), dt_util.now()), outside_kw=power_limit.source_for(coord).held_kw(reader, cfg),
         plan_life_min=plan_stale_limit_minutes(cfg) or PLAN_STALE_FLOOR_MINUTES,
         away_floor_drop_c=away_mode.floor_drop_c(opt_config, coord._away_state), widen_by=coord._floor_widening(),
         configured_c=cfg.target_temperature, moved_from_c=moved_from_c, taken_at=dt_util.utcnow(),

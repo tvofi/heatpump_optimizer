@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Coroutine
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, NamedTuple
+from weakref import WeakKeyDictionary
 
 from homeassistant.core import callback
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
@@ -15,6 +16,7 @@ from .entry_config import EntryConfig
 
 if TYPE_CHECKING:
     from .optimizer import OptimizationResult
+    from .payload import BoostOverLimit, PowerLimitPayload, PowerLimitView
     from .thermal_model import ThermalParameters
 
 #: A limit broken by less than this waits for the next plan, kW: a limit that falls slowly asks once per step of it.
@@ -46,6 +48,56 @@ def _drawn_until_next(plan: OptimizationResult, now: datetime, span_s: float) ->
     dhw = plan.dhw_power_schedule or [0.0] * len(plan.power_schedule)
     return max((space + hot for t, space, hot in list(zip(plan.timestamps, plan.power_schedule, dhw))[first:]
                 if (t - now).total_seconds() < span_s), default=0.0)
+
+
+def _overlaps_h(plan: OptimizationResult, now: datetime, end: datetime) -> list[float]:
+    """How much of each step of ``plan`` lies between ``now`` and ``end``, h."""
+    return [max(0.0, (min(stop, end) - max(start, now)).total_seconds()) / 3600.0
+            for start, stop in zip(plan.timestamps, [*plan.timestamps[1:], *plan.timestamps[-1:]])]
+
+
+def _boost_over(
+    boost: tuple[float, datetime | None], limit_kw: float, plan: OptimizationResult | None, price: float | None, now: datetime,
+) -> BoostOverLimit | None:
+    """What a boost of ``boost``'s kW draws over ``limit_kw`` from now to its end, at the plan's prices for those steps and ``price``
+    past them; an hour of it where no end is known, as in the Boost mode. ``None`` where it does not pass the limit."""
+    drawn_kw, until = boost
+    over_kw, end = drawn_kw - limit_kw, until or now + timedelta(hours=1)
+    if over_kw <= SLACK_KW:
+        return None
+    hours = (end - now).total_seconds() / 3600.0
+    steps = [] if plan is None else list(zip(_overlaps_h(plan, now, end), plan.prices))
+    cost = None if price is None else over_kw * (sum(h * p for h, p in steps) + price * (hours - sum(h for h, _ in steps)))
+    return {"power_kw": round(drawn_kw, 2), "until": None if until is None else until.isoformat(),
+            "energy_kwh": round(over_kw * hours, 2), "cost": None if cost is None else round(cost, 2)}
+
+
+def published(
+    config: EntryConfig, reader: Any, source: PowerLimit, params: ThermalParameters, plan: OptimizationResult | None,
+    life_min: float, boost: tuple[float, datetime | None], price: float | None,
+) -> PowerLimitPayload:
+    """What the plan sensors, the card and the notices say of the limit; nothing without a source.
+
+    ``plan`` is the plan in force, ``None`` where no plan speaks; ``boost`` what a person's boost draws now, kW, 0 for none, and its end.
+    """
+    entity_id = config.power_limit_entity
+    if not entity_id:
+        return {}
+    held_kw, now, lowest = source.held_kw(reader, config), dt_util.now(), ceilings.lowest_kw(params)
+    out: PowerLimitView = {
+        "entity_id": entity_id, "limit_kw": held_kw, "problem": None, "lowest_kw": lowest,
+        "stops_pump": False, "over_hours": 0.0, "span_hours": round(life_min / 60.0, 2), "boost": None}
+    if held_kw is None:
+        out["problem"] = reader.read(CONF_POWER_LIMIT_ENTITY, entity_id=entity_id).problem or "unknown_unit"
+        return {"power_limit": out}
+    out["boost"] = _boost_over(boost, held_kw, plan, price, now)
+    if plan is None:
+        return {"power_limit": out}
+    dhw = plan.dhw_power_schedule or [0.0] * len(plan.power_schedule)
+    out["stops_pump"] = held_kw < lowest - ceilings.LEVEL_SLACK_KW
+    out["over_hours"] = round(sum(
+        h for h, space, hot in zip(_overlaps_h(plan, now, now + timedelta(minutes=life_min)), plan.power_schedule, dhw) if space + hot > held_kw + SLACK_KW), 2)
+    return {"power_limit": out, "power_limit_gives_way_at": None if plan.gives_way_at is None else plan.gives_way_at.isoformat()}
 
 
 class PowerLimit:
@@ -92,13 +144,15 @@ class PowerLimit:
                 return False
             self._asked = (plan, low, at)
             return True
-        if was < top <= kw:  # lifted: at once, and once per memory
-            if at - self._lifted_at < memory_s:
-                self._waiting_s = memory_s - (at - self._lifted_at)
-                return False
-            self._lifted_at, self._lows = at, self._lows[-1:]
-            return True
-        return False
+        return was < top <= kw and self._lift(at, memory_s)
+
+    def _lift(self, at: float, memory_s: float) -> bool:
+        """Whether a limit lifted now asks: at once, and once per memory; else it waits out the rest of that."""
+        if at - self._lifted_at < memory_s:
+            self._waiting_s = memory_s - (at - self._lifted_at)
+            return False
+        self._lifted_at, self._lows = at, self._lows[-1:]
+        return True
 
     def landed(self) -> bool:
         """Whether the plan that just landed is broken by what the source said while it was solved."""
@@ -135,3 +189,11 @@ class PowerLimit:
         entry.async_on_unload(async_track_state_change_event(hass, [config.power_limit_entity], _changed))
         entry.async_on_unload(_drop)
         self._judge = lambda: _judged(facts()._replace(solving=False))
+
+
+_SOURCES: WeakKeyDictionary[Any, PowerLimit] = WeakKeyDictionary()
+
+
+def source_for(coord: Any) -> PowerLimit:
+    """This coordinator's limit source, created on first use."""
+    return _SOURCES.setdefault(coord, PowerLimit())

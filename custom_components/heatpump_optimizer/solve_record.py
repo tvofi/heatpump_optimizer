@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from . import ceilings, draw_range, quiet_windows, rooms
-from .const import DEFAULT_HEAT_PUMP_MIN_POWER, MOLD_SURFACE_RH_LIMIT
+from .const import MOLD_SURFACE_RH_LIMIT
 from .entry_config import EntryConfig
 from .payload import REASON_IDLE_CAPACITY
 from .tariff import CapacityTariff

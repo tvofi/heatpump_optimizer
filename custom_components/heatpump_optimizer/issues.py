@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from datetime import datetime
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.util import dt as dt_util
 
 from . import plan_breach
 from .const import (
@@ -131,6 +133,24 @@ def note_plan_breaches(hass: Any, entry: HeatPumpOptimizerConfigEntry, data: Any
             hass, f"{issue}_{entry.entry_id}", key is not None, translation_key=key,
             placeholders={"name": entry.title, "shortfall": f"{breach['floor_breach_c'] if breach else 0.0:.1f}"},
         )
+
+
+def note_power_limit(hass: Any, entry: HeatPumpOptimizerConfigEntry, data: Any) -> None:
+    """Raise or clear this entry's two notices on another automation's power limit: one under the pump's lowest level, and a boost over one.
+
+    ``data`` is the published payload, ``None`` at the unload. Each stands for as long as its fact does, not for one
+    plan: tied to a plan the first came and went with the pump's starts, 14 times in two days.
+    """
+    limit = (data or {}).get("power_limit") or {}
+    over = limit.get("boost") or {}
+    named = {"name": entry.title, "entity": str(limit.get("entity_id")), "limit": f"{limit.get('limit_kw') or 0.0:g}"}
+    set_issue(hass, f"power_limit_under_lowest_{entry.entry_id}", bool(limit.get("stops_pump")), translation_key="power_limit_under_lowest", placeholders={
+        **named, "lowest": f"{limit.get('lowest_kw', 0.0):g}", "hours": f"{limit.get('over_hours', 0.0):g}", "span": f"{limit.get('span_hours', 0.0):g}"})
+    until, cost = over.get("until"), over.get("cost")
+    set_issue(hass, f"boost_over_power_limit_{entry.entry_id}", bool(over), translation_key="boost_over_power_limit" if until else "boost_mode_over_power_limit", placeholders={
+        **named, "power": f"{over.get('power_kw', 0.0):g}", "energy": f"{over.get('energy_kwh', 0.0):.1f}",
+        "until": dt_util.as_local(datetime.fromisoformat(until)).strftime("%H:%M") if until else "",
+        "cost": f"{'?' if cost is None else format(cost, '.0f')} {(data or {}).get('currency') or ''}".strip()})
 
 
 async def async_warn_unplanned(hass: Any, gate: SolveGate, title: str, minutes: float, mode_of: Callable[[], str], _now: Any) -> None:
