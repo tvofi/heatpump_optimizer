@@ -1,7 +1,10 @@
 {
   "job_id": "r13-job-g33",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2027-01-02T14:39:11Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/probe/agy-look-back-previews"
+  ],
+  "updated_at": "2027-01-02T14:54:05Z",
+  "note": "commit 4b1564013d2acaa230e85faaa606836140d57892 atop 260f032b89 (66 files: 56 PNGs, render_previews.py, manifest.json, RESULT.md, BODY.md, TITLE.txt, 5 logs); git fetch rc=0 'spike/totals.py'; git apply --check rc=1 'store_schema.py: patch does not apply'; measure.py rc=0 'interval 120 min: as recorded (108, 1.64, 84), one reading an interval (13, 0.39, 20) (points, K, minutes)'; plan_view.py (no PYTHONPATH) rc=1 'ModuleNotFoundError: No module named homeassistant'; plan_view.py + look.mjs (ENOENT) rc=1 'Node.js v22.23.5'; look.mjs rc=0 'ok two houses and no entry: no day rather than the other house\\'s '; render_previews.py rc=0 'rendered 56 screenshots'; grep/privacy rc=0 'GREP_CLEAN_OK'; git push rc=0 '4b156401 -> probe/agy-look-back-previews'; NOT RUN: probe/agy-g33 push, 3ee691acdd/d7448ece2b base, fi/sv/da/nb/extra states, save_note without color-scheme: dark, card.mjs/card_browser.mjs/card_drift.mjs/features_surface.py/entities.py/structure.py/prepr.sh/run.sh/replay.py/stress.py, bridge.py complete"
 }
