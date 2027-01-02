@@ -14963,6 +14963,7 @@ _FR_LISTED = {
     "ecl110_mqtt_retain", "heat_curve_target_kind", "modbus_prefill_prefix", "main_fuse_amperes", "main_fuse_phases",
     "room_source_a_kind", "room_source_a_zone", "room_source_b_kind", "room_source_b_zone", "combi_store", "combi_charge_below",
     "dhw_combi_tank_type", "buffer_tank_volume", "tank_coupling", "pump_inlet", "dhw_exchanger", "zone_groups", "zone_emitters",
+    "space_setpoint_high_limit_c", "flow_heat_c", "heater_on_power_meter", "heat_meter_sees_dhw", "heat_pump_cop_sees_dhw", "no_cooling_circuit",
 }
 #: Every key a ``CONF_`` constant names (a tuple names several: the weekday
 #: hot-water windows), and Home Assistant's own ``name``.
@@ -42456,7 +42457,7 @@ _ET_KEYS = {
     "set_thermal_params_dhw_min_no_deadband": {"minimum", "setpoint", "ceiling"},
     "set_thermal_params_house_field_two_zone": {"field"}, "set_thermal_params_house_field_turns_two_zone": {"field"},
     "set_thermal_params_zone_field_one_zone": {"field"},
-    "setting_tank_read_as_loop": set(), "setting_disinfection_control_needs_entity": set(), "setting_valve_control_needs_entity": set(), "assign_entity_missing": {"entity_id"}, "assign_entity_duplicate": {"key"}, "assign_entity_shared": {"entity_id", "key"}, "manual_plan_no_hot_water": {"entry_ids"},
+    "setting_tank_read_as_loop": set(), "setting_disinfection_control_needs_entity": set(), "setting_valve_control_needs_entity": set(), "setting_silent_mode_fraction_uncapped": set(), "assign_entity_missing": {"entity_id"}, "assign_entity_duplicate": {"key"}, "assign_entity_shared": {"entity_id", "key"}, "manual_plan_no_hot_water": {"entry_ids"},
     "assign_entity_wrong_domain": {"entity_id", "domain", "key", "domains"},
     "apply_topology_unsupported": {"layout", "requirement"}, "apply_topology_plumbing_layout": {"layout"}, "apply_topology_exchanger_tank": set(),
     # #3798: a window spec's refusal, one key per rule the text broke, filled with the part that broke it.
@@ -42934,7 +42935,7 @@ _ET_NOT_DRIVEN_HERE = set((
     "tibber_fetch_failed_network tibber_fetch_failed_no_homes "
     # features_surface.py, config_flow_steps.py
     "apply_topology_exchanger_tank apply_topology_plumbing_layout quiet_windows_overlap_silent "
-    "set_thermal_params_house_field_turns_two_zone setting_tank_read_as_loop setting_disinfection_control_needs_entity setting_valve_control_needs_entity manual_plan_expiry_not_future manual_plan_invalid_datetime manual_plan_invalid_slot manual_plan_slots_overlap "
+    "set_thermal_params_house_field_turns_two_zone setting_tank_read_as_loop setting_disinfection_control_needs_entity setting_valve_control_needs_entity setting_silent_mode_fraction_uncapped manual_plan_expiry_not_future manual_plan_invalid_datetime manual_plan_invalid_slot manual_plan_slots_overlap "
     "manual_plan_slot_beyond_window set_thermal_params_no_hot_water simulate_plan_failed windows_empty_range restore_learned_snapshot_undo_refused "
     "simulate_plan_invalid_wood_slots simulate_plan_wood_fuel_not_ready windows_invalid_minute windows_invalid_range run_optimization_refresh_failed run_optimization_sign_in_refused "
     "windows_invalid_time windows_selector_without_range assign_entity_shared assign_entity_duplicate manual_plan_no_hot_water "

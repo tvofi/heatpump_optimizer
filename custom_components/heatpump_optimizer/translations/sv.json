@@ -494,7 +494,7 @@
       "zone_groups_refused": "Zonerna kan inte sparas tillsammans. Kontrollera varje zons rum, golvyta och mål.",
       "zone_night_above_day": "Sätt nattmålet högst lika högt som dagmålet.",
       "too_many_rooms": "Högst 32 rumstermometrar kan anges.",
-      "tank_read_as_loop": "Det här är också ackumulatortankens givare. Kretsens vatten är inte tankens i det system du beskrivit, och planen skulle ta tankens temperatur för golvets. Välj givaren på kretsens returrör eller lämna fältet tomt.",
+      "tank_read_as_loop": "Samma givare är vald både för ackumulatortanken och för returen i golv- eller radiatorkretsen. I det system du beskrivit är det olika vatten, och planen skulle ta tankens temperatur för golvets. Välj givaren på kretsens returrör eller lämna det fältet tomt. Det står bland givarna.",
       "combi_needs_store": "En kombitank kräver en strypande shuntventil, minst 100 L i sina två delar tillsammans, varmvatten påslaget och ingen vedslinga som värmer varmvattnet. Ändra det, eller välj Två separata tankar under Kombitank.",
       "combi_store_max_below_dhw": "Med de här varmvatteninställningarna måste kombitanken nå {store_needed} °C, men Högsta temperatur i ackumulatortanken stoppar den vid {store_max} °C. Höj den gränsen till minst {store_needed} °C, eller sänk varmvattentemperaturerna."
     },
@@ -759,6 +759,9 @@
     },
     "setting_tank_read_as_loop": {
       "message": "Det här är också ackumulatortankens givare. Kretsens vatten är inte tankens i det system du beskrivit, och planen skulle ta tankens temperatur för golvets. Välj givaren på kretsens returrör eller lämna fältet tomt."
+    },
+    "setting_silent_mode_fraction_uncapped": {
+      "message": "Schemat för tyst läge i alternativen begränsar ingenting vid effekten 1.0. Skicka silent_mode_power_fraction under 1.0, eller töm först det schemat i alternativen."
     },
     "setting_valve_control_needs_entity": {
       "message": "Shuntventilen är inställd på Styrs av optimeraren, som skriver till den här enheten. Välj en annan enhet, eller ställ först ventilen på Ställs in för hand i alternativen."
@@ -2285,7 +2288,7 @@
       "emitter_size_without_kind": "Storleken hör inte till någon värmare. Välj sorten i listan för samma våning, eller töm storleken.",
       "combi_store_max_below_dhw": "Med de här varmvatteninställningarna måste kombitanken nå {store_needed} °C, men Högsta temperatur i ackumulatortanken stoppar den vid {store_max} °C. Höj den gränsen till minst {store_needed} °C, eller sänk varmvattentemperaturerna.",
       "grid_fee_needs_entity": "Överföringsavgiften läses från en sensor, men ingen är vald. Välj sensorn eller en annan sorts avgift.",
-      "tank_read_as_loop": "Det här är också ackumulatortankens givare. Kretsens vatten är inte tankens i det system du beskrivit, och planen skulle ta tankens temperatur för golvets. Välj givaren på kretsens returrör eller lämna fältet tomt.",
+      "tank_read_as_loop": "Samma givare är vald både för ackumulatortanken och för returen i golv- eller radiatorkretsen. I det system du beskrivit är det olika vatten, och planen skulle ta tankens temperatur för golvets. Välj givaren på kretsens returrör eller lämna det fältet tomt. Det står bland givarna.",
       "price_vat_is_a_rate": "Priset multipliceras med det här talet, så det är inte själva momssatsen: ange 1,25 för 25 % moms, eller 1 när sensorn redan räknar med den. Värden under 0,5 godtas inte.",
       "fuse_guard_needs_fuse": "Planen kan bara hållas under huvudsäkringen när dess storlek är känd. Ange den i ampere eller stäng av skyddet.",
       "pv_needs_peak_power": "Med 0 kWp installerat planeras ingen solel. Ange panelernas toppeffekt, välj en prognossensor eller stäng av solpanelerna.",

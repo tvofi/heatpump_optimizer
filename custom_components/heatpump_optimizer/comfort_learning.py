@@ -42,6 +42,8 @@ _LOGGER = logging.getLogger(__name__)
 #: Bounds on the learned value: what the settings offer, so turning learning on
 #: leaves every weight the user may enter as it is (D7-s3-02).
 COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX = option_range(CONF_COMFORT_WEIGHT)
+#: The lowest the learner stored through v12.0.0, which raised a lower typed weight to it.
+_FORMER_MIN = 1.0
 
 # How fast the value moves per unit of net evidence. Deliberately small: this
 # is a preference, not a measurement, and a wrong step is felt directly.
@@ -302,6 +304,8 @@ class ComfortLearner:
             overrides = max(0, int(data.get("overrides", 0)))
         except (TypeError, ValueError, OverflowError):
             return learner
+        if weight == _FORMER_MIN and configured_weight < _FORMER_MIN:
+            weight = configured_weight  # raised by the former bound, not learned
         learner.learned_weight, learner.evidence, learner.overrides = weight, evidence, overrides
         return learner
 

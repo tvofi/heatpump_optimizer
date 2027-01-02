@@ -78,11 +78,13 @@ RULES: Final[tuple[Rule, ...]] = (
          (c.CONF_FREQ_CONTROL_MODE, c.CONF_COMPRESSOR_MODULATION, c.CONF_CLAMP_PLANNED_LEVELS), freq_control.stands_down_on_off),
     # One sensor named for two waters.
     Rule("tank_read_as_loop", c.CONF_FLOOR_RETURN_TEMP_ENTITY,
-         (c.CONF_FLOOR_RETURN_TEMP_ENTITY, c.CONF_BUFFER_TANK_TEMP_ENTITY), tank_read_as_loop, _always),
+         (c.CONF_FLOOR_RETURN_TEMP_ENTITY, c.CONF_BUFFER_TANK_TEMP_ENTITY, c.CONF_BUFFER_TANK_VOLUME, c.CONF_MIXING_VALVE_MODE),
+         tank_read_as_loop, _always),
     # A number of another kind than the field asks for.
     Rule("price_vat_is_a_rate", c.CONF_PRICE_VAT, (c.CONF_PRICE_VAT,), _vat_is_a_rate, _vat_cuts_prices),
     # A setting its neighbour's value leaves without effect.
-    Rule("silent_mode_fraction_uncapped", c.CONF_SILENT_MODE_FRACTION, (c.CONF_SILENT_MODE_WINDOWS,), _silent_uncapped),
+    Rule("silent_mode_fraction_uncapped", c.CONF_SILENT_MODE_FRACTION, (c.CONF_SILENT_MODE_WINDOWS, c.CONF_SILENT_MODE_FRACTION),
+         _silent_uncapped),
     Rule("fuse_guard_needs_fuse", c.CONF_MAIN_FUSE_A, (c.CONF_FUSE_GUARD_ENABLED, c.CONF_MAIN_FUSE_A),
          lambda config: config.fuse_guard_enabled and config.main_fuse_amperes <= 0),
     Rule("pv_needs_peak_power", c.CONF_PV_PEAK_KW, (c.CONF_PV_ENABLED, c.CONF_PV_PEAK_KW, c.CONF_PV_FORECAST_ENTITIES),

@@ -494,7 +494,7 @@
       "zone_groups_refused": "Diese Zonen lassen sich nicht zusammen speichern. Prüfe Räume, Fläche und Ziele jeder Zone.",
       "zone_night_above_day": "Setze das Nachtziel höchstens so hoch wie das Tagesziel.",
       "too_many_rooms": "Es können höchstens 32 Raumthermometer angegeben werden.",
-      "tank_read_as_loop": "Das ist auch der Sensor des Pufferspeichers. Das Wasser des Kreises ist in der beschriebenen Anlage nicht das des Speichers, und der Plan nähme die Temperatur des Speichers für die des Bodens. Wähle den Sensor am Rücklaufrohr des Kreises oder lass das Feld leer.",
+      "tank_read_as_loop": "Ein Sensor ist sowohl für den Pufferspeicher als auch für den Rücklauf des Boden- oder Heizkörperkreises gewählt. In der beschriebenen Anlage ist das verschiedenes Wasser, und der Plan nähme die Temperatur des Speichers für die des Bodens. Wähle den Sensor am Rücklaufrohr des Kreises oder lass das Feld leer. Es steht bei den Sensoren.",
       "combi_needs_store": "Ein Kombispeicher erfordert ein drosselndes Mischventil, mindestens 100 L in seinen beiden Teilen zusammen, eingeschaltetes Warmwasser und keine Holzheizschlange am Warmwasser. Ändere das oder wähle bei Kombispeicher „Zwei getrennte Speicher“.",
       "combi_store_max_below_dhw": "Mit diesen Warmwassereinstellungen muss der Kombispeicher {store_needed} °C erreichen, aber die „Maximale Pufferspeichertemperatur“ begrenzt ihn auf {store_max} °C. Erhöhe diese Grenze auf mindestens {store_needed} °C oder senke die Warmwassertemperaturen."
     },
@@ -759,6 +759,9 @@
     },
     "setting_tank_read_as_loop": {
       "message": "Das ist auch der Sensor des Pufferspeichers. Das Wasser des Kreises ist in der beschriebenen Anlage nicht das des Speichers, und der Plan nähme die Temperatur des Speichers für die des Bodens. Wähle den Sensor am Rücklaufrohr des Kreises oder lass das Feld leer."
+    },
+    "setting_silent_mode_fraction_uncapped": {
+      "message": "Der Flüstermodus-Zeitplan in den Optionen begrenzt bei einer Leistung von 1.0 nichts. Sende silent_mode_power_fraction unter 1.0 oder leere zuerst diesen Zeitplan in den Optionen."
     },
     "setting_valve_control_needs_entity": {
       "message": "Das Mischventil steht auf Vom Optimierer gesteuert und schreibt in diese Entität. Wähle eine andere Entität oder stelle das Ventil in den Optionen zuerst auf Von Hand eingestellt."
@@ -2285,7 +2288,7 @@
       "emitter_size_without_kind": "Diese Größe gehört zu keiner Heizfläche. Wählen Sie die Art in der Liste desselben Geschosses, oder leeren Sie die Größe.",
       "combi_store_max_below_dhw": "Mit diesen Warmwassereinstellungen muss der Kombispeicher {store_needed} °C erreichen, aber die „Maximale Pufferspeichertemperatur“ begrenzt ihn auf {store_max} °C. Erhöhe diese Grenze auf mindestens {store_needed} °C oder senke die Warmwassertemperaturen.",
       "grid_fee_needs_entity": "Das Netzentgelt wird von einem Sensor gelesen, aber keiner ist gewählt. Wähle den Sensor oder eine andere Art von Entgelt.",
-      "tank_read_as_loop": "Das ist auch der Sensor des Pufferspeichers. Das Wasser des Kreises ist in der beschriebenen Anlage nicht das des Speichers, und der Plan nähme die Temperatur des Speichers für die des Bodens. Wähle den Sensor am Rücklaufrohr des Kreises oder lass das Feld leer.",
+      "tank_read_as_loop": "Ein Sensor ist sowohl für den Pufferspeicher als auch für den Rücklauf des Boden- oder Heizkörperkreises gewählt. In der beschriebenen Anlage ist das verschiedenes Wasser, und der Plan nähme die Temperatur des Speichers für die des Bodens. Wähle den Sensor am Rücklaufrohr des Kreises oder lass das Feld leer. Es steht bei den Sensoren.",
       "price_vat_is_a_rate": "Der Preis wird mit dieser Zahl malgenommen, sie ist also nicht der Steuersatz selbst: Gib 1,25 für 25 % MwSt. ein, oder 1, wenn der Sensor sie schon enthält. Werte unter 0,5 werden nicht angenommen.",
       "fuse_guard_needs_fuse": "Der Plan kann nur unter der Hauptsicherung bleiben, wenn ihre Größe bekannt ist. Gib sie in Ampere ein oder schalte den Schutz aus.",
       "pv_needs_peak_power": "Bei 0 kWp wird kein Solarstrom geplant. Gib die Spitzenleistung der Module ein, wähle einen Prognosesensor oder schalte die Solarmodule aus.",

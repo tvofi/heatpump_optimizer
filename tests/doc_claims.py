@@ -6132,7 +6132,8 @@ def si_plan_published(install: dict, name: str, broken: bool = False) -> tuple[b
 def si_unnamed_gates(fields, reg: dict) -> list[str]:
     """Each options-field gate no row and no `not_user_facing` entry names (a lambda by its field's
     key), and each `not_user_facing` entry naming no gate."""
-    gates = {f.when.__name__ if f.when.__name__ != "<lambda>" else f"<lambda> {f.key}" for f in fields if f.when}
+    names = [(f.key, getattr(f.when, "func", f.when).__name__) for f in fields if f.when]  # a partial by its function
+    gates = {name if name != "<lambda>" else f"<lambda> {key}" for key, name in names}
     named = {r["gate"]["call"].rpartition(".")[2] for r in reg["rows"] if r["gate"].get("call")}
     return sorted(gates - named - set(reg["not_user_facing"])) + [f"stale {n}" for n in sorted(set(reg["not_user_facing"]) - gates)]
 

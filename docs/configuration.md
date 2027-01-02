@@ -1833,7 +1833,9 @@ changes, and closing the dialog cancels.
   imply it), the hot-water tank (including combi tank layout and buffer
   volume), room-source kinds and zones, valve and wood-furnace layout, the
   price and solar-forecast sources and the Tibber token, the plant diagram,
-  the heat-curve MQTT wiring, the pre-fill device and the main fuse.
+  the heat-curve MQTT wiring, the pre-fill device and the main fuse. So are
+  the highest water temperatures you entered for the heating, what each heat
+  and power meter measures, and *No cooling circuit*.
   A mode that reads an assigned entity stays on with it: a live grid fee, solar
   panels, a second heat source, the detection of a fire, scenario savings, the
   mold guard with a humidity sensor. So do the panels' size and the second source's cost and limits.

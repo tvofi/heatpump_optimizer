@@ -774,10 +774,10 @@ def _refuse_shared_entity(targets: list[HeatPumpOptimizerConfigEntry], key: str,
             raise _invalid_call("assign_entity_shared", {"entity_id": entity_id, "key": other})
 
 
-def _refuse_faulty_pair(targets: list[HeatPumpOptimizerConfigEntry], key: str, value: str | None) -> None:
-    """Refuse an assignment that leaves two settings in contradiction (``setting_rules``), as the options page does."""
+def _refuse_faulty_pair(targets: list[HeatPumpOptimizerConfigEntry], saved: Mapping[str, Any]) -> None:
+    """Refuse a call that leaves two settings in contradiction (``setting_rules``), as the options page does."""
     for entry in targets:
-        for fault in setting_rules.refusals({key: value}, {**entry.data, **entry.options}).values():
+        for fault in setting_rules.refusals(saved, {**entry.data, **entry.options}).values():
             raise _invalid_call(f"setting_{fault}")
 
 
@@ -822,7 +822,7 @@ async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[s
     setpoint = call.data.get("manual_setpoint") if key == CONF_MIXING_VALVE_TARGET_ENTITY else None
     if raw:
         _refuse_shared_entity(targets, key, raw)
-    _refuse_faulty_pair(targets, key, value)
+    _refuse_faulty_pair(targets, {key: value})
     # A slot can be an identity slot: re-derive the unique id with it, as the
     # options flow does (D10-s1-01). Every entry is judged before one is
     # written, so a refusal leaves them all as they were (#4465).
@@ -1034,6 +1034,7 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
     # #1910: every target before any write, so a refused call leaves every entry untouched.
     for entry in targets:
         _refuse_quiet(updates, {**entry.data, **entry.options})
+    _refuse_faulty_pair(targets, updates)
 
     updated: dict[str, Any] = {}
     for entry in targets:

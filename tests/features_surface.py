@@ -15884,11 +15884,11 @@ _st_sole += [(code, key, {}, _st_rules.refusals({key: value}, {**_ST_BASE, **hel
     ("pv_needs_peak_power", "pv_forecast_entities", [], {"pv_enabled": True, "pv_forecast_entities": ["sensor.pv"]}),
     ("peak_offpeak_unused", "peak_tariff_weekdays_only", True, {"peak_tariff_enabled": True}),
     ("peak_offpeak_unused", "peak_tariff_offpeak_factor", 1.0, {"peak_tariff_enabled": True, "peak_tariff_hours": "07:00-19:00", "peak_tariff_offpeak_factor": 0.5}),
+    ("tank_read_as_loop", "mixing_valve_mode", "manual", {**_ST_TANK, "buffer_tank_volume": 35.0, "floor_return_temp_entity": "sensor.tank"}),
     ("tank_read_as_loop", "buffer_tank_temp_entity", "sensor.loop", {**_ST_TANK, "floor_return_temp_entity": "sensor.loop"}),
 )]
-#: Not asked on purpose: lifting a limit or switching a fee off is a choice, and the other two only describe the plant.
-_ST_UNASKED = {("silent_mode_fraction_uncapped", "silent_mode_power_fraction"), ("grid_fee_rules_unused", "grid_fee_mode"),
-               ("freq_control_needs_modulating", "compressor_freq_entity"), ("tank_read_as_loop", "buffer_tank_volume")}
+#: Not asked on purpose: switching a fee off is a choice, and the frequency entity is the other rule's.
+_ST_UNASKED = {("grid_fee_rules_unused", "grid_fee_mode"), ("freq_control_needs_modulating", "compressor_freq_entity")}
 _st_deaf = {(code, key) for code, key, held, got in _st_sole if code not in got.values()} ^ _ST_UNASKED
 R.check("each setting of a pair, changed alone to the faulty value, puts the question: the fuse, the panels' size, the free "
         "weekends, a number or a sensor taken away", len(_st_sole) >= 25 and not _st_deaf, str(_st_deaf))
@@ -15947,7 +15947,7 @@ async def _st_doors():
             all(pages[code].get(field) == code for code, field in ((r.code, r.field) for r in _st_rules.RULES)), str(pages))
     wizard = _ze_cf.HeatPumpOptimizerConfigFlow()
     wizard.hass = FakeHass()
-    wizard._data = {**_ST_BASE, "buffer_tank_volume": 500.0}
+    wizard._data = dict(_ST_BASE)  # the tank's size is asked on a later page
     pair = {"buffer_tank_temp_entity": "sensor.t", "floor_return_temp_entity": "sensor.t", "indoor_temp_entity": "sensor.in"}
     sensors = [await wizard.async_step_user_sensors({"plant": pair})]
     shown = {str(m): (m.description or {}).get("suggested_value") for m in sensors[0]["data_schema"].schema}
@@ -15976,6 +15976,27 @@ async def _st_doors():
 
 
 _ad_asyncio.run(_st_doors())
+
+
+async def _st_silent():
+    hass, said = FakeHass(), []
+    windows = {"silent_mode_windows": "22:00-06:00", "silent_mode_power_fraction": 0.6}
+    for stored, sent in ((windows, {"silent_mode_power_fraction": 1.0}), (windows, {"silent_mode_power_fraction": 0.7}), ({}, {"silent_mode_power_fraction": 1.0}),
+                         ({**windows, "silent_mode_power_fraction": 1.0}, {"target_temperature": 21.5}), ({}, {"quiet_silent_windows": "00:00-06:00, 22:00-24:00"})):
+        entry = FakeEntry(data=dict(_ST_BASE), options=dict(stored), entry_id="quiet")
+        hass.config_entries.entries[:] = [entry]
+        entry.state = _cr_svc.ConfigEntryState.LOADED
+        try:
+            await _cr_svc.handle_apply_schedule(hass, _AsCall("heatpump_optimizer", "apply_schedule", dict(sent)))
+            said.append(None if sent.items() <= entry.options.items() else entry.options)
+        except _cr_svc.ServiceValidationError as err:
+            said.append((err.translation_key, entry.options == stored))
+    R.check("apply_schedule refuses the power that leaves the stored silent schedule without effect, and nothing else: a lower one, no "
+            "schedule, another setting, and the quiet rows, which hold the pump's own switch",
+            said == [("setting_silent_mode_fraction_uncapped", True), None, None, None, None], str(said))
+
+
+_ad_asyncio.run(_st_silent())
 
 
 async def _st_emptied():
@@ -16189,6 +16210,22 @@ R.check("a combi store with a valve and hot water runs as one tank; without eith
         all(v[:3] == (({}, False, True) if k[1:] == ("smart_read", True) else ({"combi_store": "combi_needs_store"}, True, False))
             for k, v in _st_stores.items() if k[0] != "separate"), str(_st_stores))
 
+
+
+async def _st_requick():
+    """Quick setup over an entry that reads one sensor twice, harmless until its answer makes the tank a store."""
+    got = {}
+    for loop in ("sensor.t", "sensor.loop"):
+        flow = _st_flow({**_ST_BASE, "buffer_tank_temp_entity": "sensor.t", "floor_return_temp_entity": loop, "buffer_tank_volume": 35.0})
+        form = await flow.async_step_quick_setup({_st_qs.FIELD_BUFFER_TANK: True})
+        got[loop] = form.get("errors") or {}
+    return got
+
+
+_st_requick_got = _ad_asyncio.run(_st_requick())
+R.check("Quick setup in the options refuses the answer that turns one sensor into two waters, and takes it with two sensors",
+        _st_requick_got == {"sensor.t": {"base": "tank_read_as_loop"}, "sensor.loop": {}}, str(_st_requick_got))
+
 # -- the actions ----------------------------------------------------------------
 _st_zone = [SimpleNamespace(effective_config=c) for c in ({}, {"two_zone_mode": "on"}, {"two_zone_mode": "off"})]
 
@@ -16296,6 +16333,11 @@ R.check("a weight learned above the form's highest by an older version keeps its
         and [_st_schema.admitted("accuracy", {"comfort": {"learned_weight": v, "configured_weight": v}}) for v in (33.0, _st_low, 41.0, _st_low / 2)]
         == [True, True, False, False], str(_st_old))
 
+_st_raised = [_st_learn.ComfortLearner.from_dict({"configured_weight": typed, "learned_weight": held, "evidence": -1.0, "overrides": 2}, typed)
+              for typed, held in ((0.5, 1.0), (0.5, 1.2), (1.0, 1.0), (5.0, 1.0))]
+R.check("a typed weight the former bound had raised to 1 is used as typed again; a learned one and a typed 1 stay",
+        [(c.learned_weight, c.evidence, c.overrides) for c in _st_raised] == [(w, -1.0, 2) for w in (0.5, 1.2, 1.0, 1.0)], str(_st_raised))
+
 # -- the savings back-fill ------------------------------------------------------
 from datetime import datetime as _st_dt, timezone as _st_tz  # noqa: E402
 
@@ -16340,6 +16382,10 @@ _st_split = _st_ec.factory_settings({**_ST_BASE, "grid_fee_mode": "entity", "sce
     "grid_fee_entity": "sensor.fee", "scenario_savings_enabled": True, "scenario_entity": "sensor.other"}, two_zone=False, dhw=True, wood=False)
 R.check("a reset keeps a mode stored on either side of the entry, and the template the scenario is read by",
         {"grid_fee_mode": "entity", "scenario_template": "flat", "scenario_savings_enabled": True}.items() <= _st_split[1].items(), str(_st_split))
+_st_water = {"space_setpoint_entity": "number.water", "space_setpoint_unit": "flow", "space_setpoint_high_limit_c": 38.0, "flow_heat_c": 35.0,
+             "heater_on_power_meter": "yes", "heat_meter_sees_dhw": True, "heat_pump_cop_sees_dhw": True, "no_cooling_circuit": True}
+R.check("a reset keeps the hottest water the house takes, and what each kept meter measures",
+        _st_water.items() <= _st_reset(_st_water).items(), str(_st_reset(_st_water)))
 R.check("without an assigned sensor the same modes go back to their defaults, and so does a fee mode that reads none",
         not {*_st_home} & {*_st_bare} and "grid_fee_mode" not in _st_reset({"grid_fee_mode": "rules", "grid_fee_entity": "sensor.fee"}), str(_st_bare))
 R.check("undoing that reset gives the settings back as they were", {**_st_undone[0], **_st_undone[1]}.items() >= _st_home.items(), str(_st_undone))

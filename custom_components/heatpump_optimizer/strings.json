@@ -494,7 +494,7 @@
       "zone_groups_refused": "These zones cannot be saved together. Check each zone's rooms, floor area and targets.",
       "zone_night_above_day": "Set the night target no higher than the day target.",
       "too_many_rooms": "At most 32 room thermometers can be listed.",
-      "tank_read_as_loop": "This is the buffer tank's sensor too. The loop's water is not the tank's in the system you described, and the plan would take the tank's temperature for the floor's. Choose the sensor on the loop's return pipe, or leave the field empty.",
+      "tank_read_as_loop": "One sensor is chosen both for the buffer tank and for the return of the floor or radiator loop. In the system you described these are different water, and the plan would take the tank's temperature for the floor's. Choose the sensor on the loop's return pipe, or leave that field empty. It stands with the sensors.",
       "combi_needs_store": "A combi store needs a throttling mixing valve, at least 100 L in its two parts together, hot water turned on and no wood coil heating the hot water. Change those, or set Combi store to Two separate tanks.",
       "combi_store_max_below_dhw": "With these hot water settings the combi store has to reach {store_needed} °C, but Maximum buffer tank temperature stops it at {store_max} °C. Raise that maximum to {store_needed} °C or more, or lower the hot water temperatures."
     },
@@ -759,6 +759,9 @@
     },
     "setting_tank_read_as_loop": {
       "message": "This is the buffer tank's sensor too. The loop's water is not the tank's in the system you described, and the plan would take the tank's temperature for the floor's. Choose the sensor on the loop's return pipe, or leave the field empty."
+    },
+    "setting_silent_mode_fraction_uncapped": {
+      "message": "The silent mode schedule in the options caps nothing at a power of 1.0. Send silent_mode_power_fraction below 1.0, or clear that schedule in the options first."
     },
     "setting_valve_control_needs_entity": {
       "message": "The mixing valve is set to Commanded by the optimizer, which writes to this entity. Choose another entity, or set the valve to Set by hand in the options first."
@@ -2285,7 +2288,7 @@
       "emitter_size_without_kind": "This size has no emitter to belong to. Pick its kind in the list for the same floor, or clear the size.",
       "combi_store_max_below_dhw": "With these hot water settings the combi store has to reach {store_needed} °C, but Maximum buffer tank temperature stops it at {store_max} °C. Raise that maximum to {store_needed} °C or more, or lower the hot water temperatures.",
       "grid_fee_needs_entity": "The transfer fee is read from a sensor, but none is chosen. Choose the sensor, or pick another kind of fee.",
-      "tank_read_as_loop": "This is the buffer tank's sensor too. The loop's water is not the tank's in the system you described, and the plan would take the tank's temperature for the floor's. Choose the sensor on the loop's return pipe, or leave the field empty.",
+      "tank_read_as_loop": "One sensor is chosen both for the buffer tank and for the return of the floor or radiator loop. In the system you described these are different water, and the plan would take the tank's temperature for the floor's. Choose the sensor on the loop's return pipe, or leave that field empty. It stands with the sensors.",
       "price_vat_is_a_rate": "This multiplies the price, so it is not the VAT rate itself: enter 1.25 for 25 % VAT, or 1 when the sensor already includes it. Values under 0.5 are not accepted.",
       "fuse_guard_needs_fuse": "The plan can only be kept under the main fuse when its size is known. Enter it in amperes, or turn the guard off.",
       "pv_needs_peak_power": "With 0 kWp installed, no solar power is planned. Enter the panels' peak power, choose a forecast sensor, or turn solar panels off.",

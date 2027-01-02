@@ -494,7 +494,7 @@
       "zone_groups_refused": "Zonerne kan ikke gemmes sammen. Kontrollér rum, gulvareal og mål for hver zone.",
       "zone_night_above_day": "Sæt natmålet højst lige så højt som dagmålet.",
       "too_many_rooms": "Der kan højst angives 32 rumtermometre.",
-      "tank_read_as_loop": "Dette er også buffertankens sensor. Kredsens vand er ikke tankens i det system, du har beskrevet, og planen ville tage tankens temperatur for gulvets. Vælg sensoren på kredsens returrør, eller lad feltet stå tomt.",
+      "tank_read_as_loop": "Den samme sensor er valgt både til buffertanken og til returen i gulv- eller radiatorkredsen. I det system, du har beskrevet, er det forskelligt vand, og planen ville tage tankens temperatur for gulvets. Vælg sensoren på kredsens returrør, eller lad det felt stå tomt. Det står blandt sensorerne.",
       "combi_needs_store": "En kombitank kræver en drosslende blandeventil, mindst 100 L i dens to dele tilsammen, varmt vand slået til og ingen brændespiral, der opvarmer det varme vand. Ændr dem, eller vælg To separate tanke under Kombitank.",
       "combi_store_max_below_dhw": "Med disse indstillinger for varmt vand skal kombitanken nå {store_needed} °C, men Maksimal temperatur i buffertanken stopper den ved {store_max} °C. Hæv den grænse til mindst {store_needed} °C, eller sænk temperaturerne for varmt vand."
     },
@@ -759,6 +759,9 @@
     },
     "setting_tank_read_as_loop": {
       "message": "Dette er også buffertankens sensor. Kredsens vand er ikke tankens i det system, du har beskrevet, og planen ville tage tankens temperatur for gulvets. Vælg sensoren på kredsens returrør, eller lad feltet stå tomt."
+    },
+    "setting_silent_mode_fraction_uncapped": {
+      "message": "Tidsplanen for lydsvag tilstand i indstillingerne begrænser intet ved effekten 1,0. Send silent_mode_power_fraction under 1,0, eller ryd først den tidsplan i indstillingerne."
     },
     "setting_valve_control_needs_entity": {
       "message": "Blandeventilen er sat til Styres af optimeringen, som skriver til denne styringsentitet. Vælg en anden entitet, eller sæt først ventilen til Indstilles manuelt i indstillingerne."
@@ -2285,7 +2288,7 @@
       "emitter_size_without_kind": "Denne størrelse hører ikke til nogen varmeafgiver. Vælg slagsen på listen for samme etage, eller ryd størrelsen.",
       "combi_store_max_below_dhw": "Med disse indstillinger for varmt vand skal kombitanken nå {store_needed} °C, men Maksimal temperatur i buffertanken stopper den ved {store_max} °C. Hæv den grænse til mindst {store_needed} °C, eller sænk temperaturerne for varmt vand.",
       "grid_fee_needs_entity": "Transportgebyret læses fra en sensor, men ingen er valgt. Vælg sensoren eller en anden slags gebyr.",
-      "tank_read_as_loop": "Dette er også buffertankens sensor. Kredsens vand er ikke tankens i det system, du har beskrevet, og planen ville tage tankens temperatur for gulvets. Vælg sensoren på kredsens returrør, eller lad feltet stå tomt.",
+      "tank_read_as_loop": "Den samme sensor er valgt både til buffertanken og til returen i gulv- eller radiatorkredsen. I det system, du har beskrevet, er det forskelligt vand, og planen ville tage tankens temperatur for gulvets. Vælg sensoren på kredsens returrør, eller lad det felt stå tomt. Det står blandt sensorerne.",
       "price_vat_is_a_rate": "Prisen ganges med dette tal, så det er ikke selve momssatsen: skriv 1,25 for 25 % moms, eller 1 når sensoren allerede har den med. Værdier under 0,5 accepteres ikke.",
       "fuse_guard_needs_fuse": "Planen kan kun holdes under hovedsikringen, når dens størrelse er kendt. Angiv den i ampere, eller slå vagten fra.",
       "pv_needs_peak_power": "Med 0 kWp installeret planlægges ingen solstrøm. Angiv panelernes spidseffekt, vælg en prognosesensor, eller slå solpaneler fra.",

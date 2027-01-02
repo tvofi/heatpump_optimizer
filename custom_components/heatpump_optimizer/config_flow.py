@@ -56,7 +56,7 @@ from .const import (
     CONF_COP_ENTITY, CONF_COP_MAP, CONF_HEAT_PUMP_MAX_POWER, CONF_HEAT_PUMP_MIN_POWER,
     CONF_HEAT_PUMP_COP_PARTLOAD_DERATE, CONF_UPPER_FLOOR_THERMAL_MASS, CONF_LOWER_FLOOR_THERMAL_MASS,
     CONF_UPPER_FLOOR_HEAT_LOSS, CONF_LOWER_FLOOR_HEAT_LOSS, CONF_INTER_ZONE_TRANSFER,
-    CONF_RADIATOR_POWER_FRACTION, CONF_UPPER_FLOOR_AREA_RATIO, CONF_BUFFER_TANK_VOLUME, COMBI_TANK_CUSTOM,
+    CONF_RADIATOR_POWER_FRACTION, CONF_UPPER_FLOOR_AREA_RATIO, CONF_BUFFER_TANK_VOLUME, BUFFER_STORE_MIN_VOLUME, COMBI_TANK_CUSTOM,
     COMBI_TANK_PRESETS, CONF_COMBI_DHW_EFFECTIVENESS, COMBI_STORE_MODES, COMBI_STORE_SEPARATE,
     COMBI_STORE_UNASKED, CONF_COMBI_CHARGE_BELOW, CONF_COMBI_POTABLE_VOLUME_L, CONF_COMBI_STORE,
     CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE, CONF_WINDOW_AREA, CONF_SOLAR_ORIENTATION_FACTOR,
@@ -539,6 +539,14 @@ def _surface_section_errors(schema: vol.Schema, errors: dict[str, str]) -> tuple
     return (vol.Schema(fields), lifted) if lifted != errors else (schema, errors)
 
 
+def _named_refusals(flow: Any, step_id: str | None, schema: vol.Schema, errors: Mapping[str, str]) -> dict[str, str]:
+    """``settings_index.refused_fields`` with what each field takes beside the values the form shows."""
+    shown = {str(marker): values[0] for _section, marker, _widget in settings_index.schema_fields(schema)
+             if (values := _prefilled_values(marker))}
+    stored = getattr(flow, "_current", None) or getattr(flow, "_data", None) or {}
+    return settings_index.refused_fields(flow, step_id, schema, errors, comfort_band.accepted({**stored, **shown}))
+
+
 class _StoredValuesAlwaysFit:
     """Mixin: a page can never be blocked by a value already on disk.
 
@@ -585,11 +593,7 @@ class _StoredValuesAlwaysFit:
             forwarded["errors"] = shown
         if forwarded.get("errors") and data_schema is not None:
             # Named from the declared schema: the form now carries a widened range.
-            shown = {str(marker): values[0] for _section, marker, _widget in settings_index.schema_fields(data_schema)
-                     if (values := _prefilled_values(marker))}
-            stored = getattr(self, "_current", None) or getattr(self, "_data", None) or {}
-            if named := settings_index.refused_fields(
-                    cast(Any, self), step_id, data_schema, forwarded["errors"], comfort_band.accepted({**stored, **shown})):
+            if named := _named_refusals(self, step_id, data_schema, forwarded["errors"]):
                 forwarded["description_placeholders"] = {**(description_placeholders or {}), **named}
             forwarded["data_schema"], forwarded["errors"] = _surface_section_errors(
                 forwarded["data_schema"], forwarded["errors"])
@@ -1737,6 +1741,11 @@ def _rule_errors(saved: Mapping[str, Any], current: Mapping[str, Any], shown: Co
     return {field if field in shown else "base": code for field, code in setting_rules.refusals(saved, current).items()}
 
 
+#: The tank the set-up's sensor pages judge by: its size is asked later, on pages without the sensors, and
+#: Quick setup's yes is a store. One sensor for tank and loop can be told there only.
+_UNDRAWN: Final = {CONF_BUFFER_TANK_VOLUME: BUFFER_STORE_MIN_VOLUME}
+
+
 def _step_keys(step: str) -> set[str]:
     """Every setting of one options page, whatever is shown now."""
     return {row.key for row in _OPTION_FIELDS if row.step == step}
@@ -2174,7 +2183,7 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
         if user_input is not None:
             flat = _flatten_section_input(dict(user_input))
             emptied = {key: None for _group, keys in _USER_SENSORS_GROUPS for key in keys}
-            errors = _rule_errors({**emptied, **flat}, shown, flat)
+            errors = _rule_errors({**emptied, **flat}, {**_UNDRAWN, **shown} if self._reconfigure_entry is None else shown, flat)
             shown = {**shown, **emptied, **flat}
         if user_input is not None and not errors:
             self._data.update(flat)
@@ -2261,7 +2270,7 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
             for key, value in _flatten_section_input(user_input).items()
             if value not in (None, "")
         }
-        errors = _prefill_errors(saved, {**_ABSENT_FALLBACKS, **self._data})
+        errors = _prefill_errors(saved, {**_ABSENT_FALLBACKS, **_UNDRAWN, **self._data})
         if errors:
             return _prefill_page(
                 self, "device_prefill", vol.Schema(_prefill_fields(keys, saved, self._data)), notes, errors
@@ -2923,6 +2932,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         already answered, so it could only suggest over deliberate
         configuration. It has its own page on the first menu.
         """
+        errors: dict[str, str] = {}
         if user_input is not None:
             # ``after_save`` is a routing choice, not a question: it is taken out
             # before the answers reach the mapping and handed back to the save.
@@ -2931,14 +2941,15 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             if (written := quick_setup.reanswer(answers, self._current, _QUESTIONNAIRE_DEFAULTS, same_setting)) is not None:
                 derived, answered = written
                 _, derived = emitters.answered_emitters(derived, self._current, two_zone_from_config({**self._current, **derived}))
-                return await self._save_or_menu({**derived, **routing}, answered=answered)
-            if routing.get(CONF_AFTER_SAVE) == AFTER_SAVE_CLOSE:
+                if not (errors := _rule_errors(derived, self._current, ())):
+                    return await self._save_or_menu({**derived, **routing}, answered=answered)
+            elif routing.get(CONF_AFTER_SAVE) == AFTER_SAVE_CLOSE:
                 return self._save({})
-            return await self._parent_menu("quick_setup")
+            else:
+                return await self._parent_menu("quick_setup")
+        schema = _options_schema(dict(_quick_setup_schema(self._current, suggest_stored=True).schema))
         return self.async_show_form(
-            step_id="quick_setup",
-            data_schema=_options_schema(dict(_quick_setup_schema(self._current, suggest_stored=True).schema)),
-        )
+            step_id="quick_setup", errors=errors, data_schema=self.add_suggested_values_to_schema(schema, user_input) if errors else schema)
 
     # Which Home Assistant entities the optimizer reads.
     async_step_entities = _registry_step("entities")

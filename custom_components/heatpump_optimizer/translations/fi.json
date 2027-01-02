@@ -494,7 +494,7 @@
       "zone_groups_refused": "Näitä vyöhykkeitä ei voi tallentaa yhdessä. Tarkista kunkin vyöhykkeen huoneet, pinta-ala ja tavoitteet.",
       "zone_night_above_day": "Aseta yön tavoite enintään yhtä korkeaksi kuin päivän tavoite.",
       "too_many_rooms": "Huonelämpömittareita voi luetteloida enintään 32.",
-      "tank_read_as_loop": "Tämä on myös puskurivaraajan anturi. Kuvaamassasi järjestelmässä piirin vesi ei ole varaajan vettä, ja suunnitelma pitäisi varaajan lämpötilaa lattian lämpötilana. Valitse piirin paluuputken anturi tai jätä kenttä tyhjäksi.",
+      "tank_read_as_loop": "Sama anturi on valittu sekä puskurivaraajalle että lattia- tai patteripiirin paluulle. Kuvaamassasi järjestelmässä nämä ovat eri vettä, ja suunnitelma pitäisi varaajan lämpötilaa lattian lämpötilana. Valitse piirin paluuputken anturi tai jätä se kenttä tyhjäksi. Kenttä on antureiden joukossa.",
       "combi_needs_store": "Yhdistelmävaraaja vaatii kuristavan sekoitusventtiilin, vähintään 100 l sen kahdessa osassa yhteensä, lämpimän veden käyttöön eikä puukierukkaa lämmittämässä lämmintä vettä. Muuta ne tai valitse Yhdistelmävaraaja-kohdassa Kaksi erillistä varaajaa.",
       "combi_store_max_below_dhw": "Näillä lämpimän veden asetuksilla yhdistelmävaraajan on saavutettava {store_needed} °C, mutta Puskurivaraajan enimmäislämpötila pysäyttää sen {store_max} °C:seen. Nosta enimmäislämpötila vähintään arvoon {store_needed} °C tai laske lämpimän veden lämpötiloja."
     },
@@ -759,6 +759,9 @@
     },
     "setting_tank_read_as_loop": {
       "message": "Tämä on myös puskurivaraajan anturi. Kuvaamassasi järjestelmässä piirin vesi ei ole varaajan vettä, ja suunnitelma pitäisi varaajan lämpötilaa lattian lämpötilana. Valitse piirin paluuputken anturi tai jätä kenttä tyhjäksi."
+    },
+    "setting_silent_mode_fraction_uncapped": {
+      "message": "Asetusten äänettömän tilan aikataulu ei rajoita mitään teholla 1,0. Lähetä silent_mode_power_fraction alle 1,0 tai tyhjennä ensin se aikataulu asetuksissa."
     },
     "setting_valve_control_needs_entity": {
       "message": "Sekoitusventtiili on tilassa Optimoijan ohjaama, joka kirjoittaa tähän entiteettiin. Valitse toinen entiteetti tai aseta venttiili ensin asetuksissa arvoon Asetetaan käsin."
@@ -2285,7 +2288,7 @@
       "emitter_size_without_kind": "Tämä koko ei kuulu millekään luovuttimelle. Valitse laji saman kerroksen luettelosta tai tyhjennä koko.",
       "combi_store_max_below_dhw": "Näillä lämpimän veden asetuksilla yhdistelmävaraajan on saavutettava {store_needed} °C, mutta Puskurivaraajan enimmäislämpötila pysäyttää sen {store_max} °C:seen. Nosta enimmäislämpötila vähintään arvoon {store_needed} °C tai laske lämpimän veden lämpötiloja.",
       "grid_fee_needs_entity": "Siirtomaksu luetaan anturista, mutta anturia ei ole valittu. Valitse anturi tai muu maksutapa.",
-      "tank_read_as_loop": "Tämä on myös puskurivaraajan anturi. Kuvaamassasi järjestelmässä piirin vesi ei ole varaajan vettä, ja suunnitelma pitäisi varaajan lämpötilaa lattian lämpötilana. Valitse piirin paluuputken anturi tai jätä kenttä tyhjäksi.",
+      "tank_read_as_loop": "Sama anturi on valittu sekä puskurivaraajalle että lattia- tai patteripiirin paluulle. Kuvaamassasi järjestelmässä nämä ovat eri vettä, ja suunnitelma pitäisi varaajan lämpötilaa lattian lämpötilana. Valitse piirin paluuputken anturi tai jätä se kenttä tyhjäksi. Kenttä on antureiden joukossa.",
       "price_vat_is_a_rate": "Hinta kerrotaan tällä luvulla, joten se ei ole itse verokanta: anna 1,25, kun ALV on 25 %, tai 1, kun anturi jo sisältää sen. Alle 0,5:n arvoja ei hyväksytä.",
       "fuse_guard_needs_fuse": "Suunnitelma voidaan pitää pääsulakkeen alapuolella vain, kun sulakkeen koko tiedetään. Anna se ampeereina tai poista suojaus käytöstä.",
       "pv_needs_peak_power": "Kun asennettu teho on 0 kWp, aurinkosähköä ei suunnitella. Anna paneelien huipputeho, valitse ennusteanturi tai poista aurinkopaneelit käytöstä.",
