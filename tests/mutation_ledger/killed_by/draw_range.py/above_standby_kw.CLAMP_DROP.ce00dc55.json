@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/draw_range.py:above_standby_kw CLAMP_DROP ce00dc55",
-  "killed_by": "tests/features_model.py",
-  "old": "    return base if idle is None else max(base, min(IDLE_MARGIN * idle, UNSET_MIN_IDLE_CAP_KW if set_kw == math.inf else set_kw))",
-  "reason": "CLAMP_DROP (`return base if idle is None else (base)`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 2 of 2 sites under this anchor fail."
-}

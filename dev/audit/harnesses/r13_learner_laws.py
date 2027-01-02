@@ -5,7 +5,8 @@ Arms, each against the production symbol:
 
   * ``--rules`` -- D7-s3-04: the finder's 200 (minimum, idle, reading) probes, each asked
     whether ``draw_range.meter_on_kw`` counts a run and ``running_kw`` books heat. Heat is booked
-    without a run only between standby and half the entered minimum, on purpose (``running_kw``).
+    without a run between standby and half the entered minimum, and a run counted without heat
+    under ``RUNNING_FLOOR_KW`` with a minimum below twice that, on purpose (``running_kw``).
     ``--perturb`` gives the heat its old floor (``RUNNING_FLOOR_KW`` or the idle margin) back.
   * ``--buffer`` -- D2-s4-02: the finder's 60-day pure decay of a 300 l buffer through
     ``fabric_learning.StandbyDecay``, learned over true rate per sensor step, in a room of 20 C
@@ -19,7 +20,7 @@ Arms, each against the production symbol:
 
 With no arm named, ``--rules`` and ``--buffer``.
 
-EXPECTED RESULT runs_without_heat=0
+EXPECTED RESULT runs_without_heat=3
 EXPECTED RESULT heat_without_run=24
 EXPECTED RESULT buffer_step_cells_outside_20_percent=0
 

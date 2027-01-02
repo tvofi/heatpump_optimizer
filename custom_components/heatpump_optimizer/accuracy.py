@@ -40,10 +40,10 @@ from .const import (
     HISTORY_LENGTH,
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
+    HOUSE_LOSS_MIN_DELTA,
     finite_float,
 )
 from .entry_config import EntryConfig
-from .fabric_learning import HOUSE_LOSS_MIN_DELTA
 from .learning_freeze import off_plan
 from .thermal_model import is_sunlit_interval, probe_install
 from .draw_range import (

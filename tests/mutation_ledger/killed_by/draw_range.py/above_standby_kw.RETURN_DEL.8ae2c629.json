@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:above_standby_kw RETURN_DEL 8ae2c629",
+  "killed_by": "tests/features_model.py",
+  "old": "    return max(RUNNING_FLOOR_KW, _idle_raise_kw(draw, params))",
+  "reason": "RETURN_DEL (`pass`) fails a check of the R13-LEARNER-LAWS section of tests/features_model.py, the section run alone; the unmutated run of it passes. 1 of 1 sites under this anchor fail."
+}

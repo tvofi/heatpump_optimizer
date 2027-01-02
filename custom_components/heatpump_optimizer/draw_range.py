@@ -494,7 +494,8 @@ class DrawRange:
     overdraws: int = 0
     #: Ordinary runs have shown the store's median to be the pump's top as well as its floor
     #: (:func:`_bears_top`). Kept: a plan that books that top asks for no more, so the window
-    #: forgets what showed it.
+    #: forgets what showed it. A record stored before this was kept has it set: the top it
+    #: booked stands until runs draw more.
     top_borne: bool = False
     #: The learned floor, kW (``update_floor``), or ``None``: the configured
     #: minimum is the floor in force. Keyed to ``config``, as the samples are.
@@ -723,7 +724,7 @@ class DrawRange:
             "ceiling": [[round(d, 3), t] + ([] if source == SOURCE_PROBE else [source]) for d, t, source in self.ceiling],
             "overdraws": self.overdraws,
             "floor_since": self.floor_since,
-            **({"top_borne": True} if self.top_borne else {}),
+            **({"top_borne": self.top_borne} if len(self.ceiling) >= CEILING_MIN_SAMPLES else {}),
             **({} if self.floor_kw is None else {"floor_kw": self.floor_kw}),
             # Absent with no rows: a store that never kept one is unchanged.
             **({"map_rows": self.map.as_columns()} if self.map.rows else {}),
@@ -744,7 +745,7 @@ class DrawRange:
         out = cls()
         out.ceiling.extend(_stored_ceiling(data))
         out.overdraws = _stored_overdraws(data)
-        out.top_borne = isinstance(data, dict) and data.get("top_borne") is True
+        out.top_borne = len(out.ceiling) >= CEILING_MIN_SAMPLES and data.get("top_borne", True) is True
         out.map = _stored_map(data, now_min)
         out.approach = ApproachProfile.of_record(data)
         config = stored_config(data)
@@ -771,35 +772,40 @@ class DrawRange:
         return out
 
 
+def _idle_raise_kw(draw: DrawRange | None, params: Any) -> float:
+    """``IDLE_MARGIN`` times the learned idle draw (``DrawRange.idle_kw``), 0 while none is, but
+    never above a configured minimum: a pump at its modulation floor is running. With no
+    minimum (0) it stops at ``UNSET_MIN_IDLE_CAP_KW``: a pump that runs on its own while the
+    gate is held folds its draw in as idle (``is_idle_reading``)."""
+    idle = None if draw is None else draw.idle_kw()
+    return 0.0 if idle is None else min(IDLE_MARGIN * idle, float(params.min_electrical_power) or UNSET_MIN_IDLE_CAP_KW)
+
+
 def above_standby_kw(draw: DrawRange | None, params: Any) -> float:
     """The MEASURED draw from which the meter reads more than standby, circulation and the
-    controller, kW: ``RUNNING_FLOOR_KW``, raised to ``IDLE_MARGIN`` times the learned idle
-    draw (``DrawRange.idle_kw``), but never above a configured minimum: a pump at its
-    modulation floor is running. With no minimum (0) the raise stops at
-    ``UNSET_MIN_IDLE_CAP_KW``: a pump that runs on its own while the gate is held folds its
-    draw in as idle (``is_idle_reading``). The window's samples are not judged by it: they
-    are what can show the configured minimum wrong."""
-    minimum = float(params.min_electrical_power)
-    set_kw = minimum if minimum > 0.0 else math.inf
-    idle = None if draw is None else draw.idle_kw()
-    base = min(RUNNING_FLOOR_KW, set_kw)
-    return base if idle is None else max(base, min(IDLE_MARGIN * idle, UNSET_MIN_IDLE_CAP_KW if set_kw == math.inf else set_kw))
+    controller, kW: ``RUNNING_FLOOR_KW`` or the learned idle's raise. The window's samples are
+    not judged by it: they are what can show the configured minimum wrong."""
+    return max(RUNNING_FLOOR_KW, _idle_raise_kw(draw, params))
 
 
 def meter_on_kw(draw: DrawRange | None, params: Any) -> float:
-    """The MEASURED draw at or above which the compressor counts as running, kW: above
-    standby (:func:`above_standby_kw`) and at ``thermal_model.on_threshold_kw`` or over. The one threshold the start counter's signal
+    """The MEASURED draw at or above which the compressor counts as running, kW:
+    ``thermal_model.on_threshold_kw`` or the learned idle's raise, and with no minimum set
+    :func:`above_standby_kw`. The one threshold the start counter's signal
     (``running_signal.source``) and the arbiter's ledger (``ran_kw``) read.
     """
-    return max(above_standby_kw(draw, params), float(on_threshold_kw(params)))
+    if not params.min_electrical_power:
+        return above_standby_kw(draw, params)
+    return max(float(on_threshold_kw(params)), _idle_raise_kw(draw, params))
 
 
 def running_kw(draw: DrawRange | None, drawn_kw: float, params: Any) -> float:
     """``drawn_kw`` where it is more than standby (:func:`above_standby_kw`), else ``0.0``.
 
-    Between that and :func:`meter_on_kw` the two readers part on purpose: the minimum may be
-    entered too high, or ``drawn_kw`` be the mean of a cycle the pump ran part of, so its heat
-    is booked; or a standby is not learned yet, so no start is counted."""
+    Under :func:`meter_on_kw` the two readers part on purpose: the minimum may be entered too
+    high, or ``drawn_kw`` be the mean of a cycle the pump ran part of, so its heat is booked; or
+    a standby is not learned yet, so no start is counted. So they do under ``RUNNING_FLOOR_KW``
+    with a minimum below twice that, where a run is counted and no heat booked."""
     return float(drawn_kw) if drawn_kw >= above_standby_kw(draw, params) else 0.0
 
 

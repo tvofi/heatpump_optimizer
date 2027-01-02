@@ -33,6 +33,7 @@ from .const import (
     HOUSE_HEAT_LOSS_SCALE_MAX,
     HOUSE_HEAT_LOSS_SCALE_MIN,
     HOUSE_LOSS_MAX_SAMPLE_HOURS,
+    HOUSE_LOSS_MIN_DELTA as HOUSE_LOSS_MIN_DELTA,
     INTERNAL_GAINS_ALPHA,
     INTERNAL_GAINS_MAX_FACTOR,
     INTERNAL_GAINS_MIN_UA_CONFIDENCE,
@@ -92,9 +93,6 @@ HOUSE_LOSS_MAX_STEP = 0.05
 # in UA is the same whether the learned value sits in the settings or in
 # the multiplier.
 LEARNER_TRUST_REGION = 0.5
-# Below this indoor/outdoor difference the residual says almost nothing about
-# UA and dividing by it amplifies sensor noise without limit.
-HOUSE_LOSS_MIN_DELTA = 6.0
 # Residuals beyond this are a door left open, a wood stove, or a sensor glitch
 # rather than a heat loss error.
 HOUSE_LOSS_MAX_RESIDUAL = 1.0  # °C

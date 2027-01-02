@@ -16975,8 +16975,9 @@ for _ll_min in (0.0, 0.2, 0.3, 0.5, 1.0, 1.5):
                 _ll_reverse.append((_ll_min, _ll_idle, _ll_kw))
             elif _ll_heat and not _ll_on:
                 _ll_parted.setdefault(_ll_min, set()).add(_ll_kw)
-R.check("D7-s3-04: over 360 readings no draw is counted a run and booked as no heat, and heat is booked without a run "
-        "only between standby and half the entered minimum", _ll_reverse == []
+R.check("D7-s3-04: over 360 readings a run is counted without heat only at 0.2 kW under a minimum of 0.3 kW or less, and heat "
+        "is booked without a run only between standby and half the entered minimum",
+        {(m, kw) for m, _, kw in _ll_reverse} == {(0.2, 0.12), (0.2, 0.2), (0.3, 0.2)}
         and _ll_parted == {1.0: {0.25, 0.26, 0.3, 0.4}, 1.5: {0.25, 0.26, 0.3, 0.4, 0.5, 0.6}}, f"{_ll_reverse[:4]} {_ll_parted}")
 _ll_mean = (_ll_dr.space_draw_kw(None, 0.8, (2.0, 0.0), _ll_params(2.0), shared=False, space_served=True),
             _ll_dr.space_draw_kw(None, 0.45, (1.0, 0.0), _ll_params(1.0), shared=False, space_served=True))
@@ -17392,11 +17393,11 @@ _ll_edge_idle = _ll_dr.DrawRange()
 _ll_edge_idle.idle.extend([0.4] * _ll_dr.MIN_IDLE)
 _ll_edge_high = _ll_dr.DrawRange()
 _ll_edge_high.idle.extend([2.0] * _ll_dr.MIN_IDLE)
-_ll_metered = (_ll_dr.meter_on_kw(None, _ll_params(0.2)), _ll_dr.meter_on_kw(_ll_edge_idle, _ll_params(0.8)), _ll_dr.meter_on_kw(_ll_edge_high, _ll_params(0.8)),
+_ll_metered = (_ll_dr.meter_on_kw(_ll_edge_idle, _ll_params(0.8)), _ll_dr.meter_on_kw(_ll_edge_high, _ll_params(0.8)),
                _ll_dr.meter_on_kw(_ll_edge_high, _ll_params(0.0)),
                _ll_dr.space_draw_kw(None, 3.0, (2.0, 1.0), _ll_params(0.8), shared=False, space_served=True))
-R.check("D7-s3-04: a 0.2 kW minimum is the threshold itself; a 0.4 kW idle raises the threshold to 0.5 kW, a 2 kW one to the minimum or, unset, to 0.5 kW; "
-        "a space draw is its share of the meter", _ll_metered == (0.2, 0.5, 0.8, 0.5, 2.0), f"{_ll_metered}")
+R.check("D7-s3-04: a 0.4 kW idle raises the threshold to 0.5 kW, a 2 kW one to the minimum or, unset, to 0.5 kW; "
+        "a space draw is its share of the meter", _ll_metered == (0.5, 0.8, 0.5, 2.0), f"{_ll_metered}")
 _ll_half = {"heat_pump_capacity_limited_entity": "binary_sensor.silent", "heat_pump_min_power": 1.0, "heat_pump_max_power": 5.0}
 
 
@@ -17452,6 +17453,16 @@ for _ll_ask, _ll_n in ((4.0, 48), (2.0, 400)):
     for _ in range(_ll_n):
         _ll_kept.observe(2.0, _ll_ask, 1.0, 5.0)
     _ll_held_top.append(_ll_dr.solve_band(_ll_dr.DrawRange.from_dict(_ll_kept.as_dict()), _ll_params(1.0), _LL_CAP, 1.8e9 + 1800.0 * 12).max_kw)
+_ll_stored_top = _ll_kept.as_dict()
+_ll_held_top.append(_ll_stored_top.pop("top_borne"))
+_ll_old = _ll_dr.DrawRange.from_dict(_ll_stored_top)
+_ll_short_store = _ll_dr.DrawRange.from_dict({**_ll_stored_top, "ceiling": _ll_stored_top["ceiling"][:11]})
+_ll_updated = [_ll_old.top_borne, _ll_short_store.top_borne]
+for _ in range(2):
+    _ll_old.observe(1.2 * 2.0, 2.0, 1.0, 5.0, (35.0, 50.0))
+_ll_updated += [_ll_old.top_borne, _ll_dr.DrawRange.from_dict(_ll_old.as_dict()).top_borne]
+R.check("D2-s4-04: a top the released version stored stands after the update until two runs draw more, and is then refused over "
+        "a restart too; null: eleven stored intervals had taught none", _ll_updated == [True, False, False, False], f"{_ll_updated}")
 for _ in range(2):
     _ll_kept.observe(2.5, 2.0, 1.0, 5.0, (35.0, 50.0))
 _ll_held_top.append(_ll_kept.top_borne)
@@ -17460,7 +17471,7 @@ for _ in range(2):
     _ll_kept._overdrawn(3.0, (50.0, 50.0))
 R.check("D2-s4-04: a top once shown stands while the plan asks no more than it, over a restart too, until two runs draw "
         "more; a store that is cleared takes the proof with it",
-        _ll_held_top == [2.0, 2.0, False] and not _ll_kept.ceiling and not _ll_kept.top_borne, f"{_ll_held_top}")
+        _ll_held_top == [2.0, 2.0, True, False] and not _ll_kept.ceiling and not _ll_kept.top_borne, f"{_ll_held_top}")
 _ll_table = _ll_acc.AccuracyTracker.from_dict({
     "lead_sigma": {"1.0": 1.5, "3.0": -0.2, "6.0": float("nan"), "x": 1.0}, "lead_counts": {"1.0": 1, "3.0": 0, "6.0": "x"},
     "lead_pending": [["2026-02-01T10:00:00+00:00", 1.0, 21.0], ["2026-02-01T10:00:00", 1.0, 21.0], ["2026-02-01T10:00:00+00:00", 1.0]],
