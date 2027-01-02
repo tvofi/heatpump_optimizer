@@ -58,6 +58,8 @@ class FuseQuestion:
     baseline_kw: Callable[[], float]
     simulate: Callable[[float, Turn], Awaitable[Mapping[str, Any]]]
     steady_key: str
+    #: The level the plan in force was solved on, kW (``draw_range.level_of``): its coldest room is what the answer is judged by.
+    level_kw: float | None = None
 
 
 @dataclass
@@ -75,6 +77,9 @@ class FuseWatch:
         if blocked is not None:  # a suppressed channel is not evidence about the house's demand
             _LOGGER.debug("Skipping the fuse advisor: the heat pump's mode (%s) is suppressing a channel, so this "
                           "horizon is not evidence about the house's demand", blocked)
+            return
+        if ask.level_kw is not None:  # nor is a plan on the level one run holds
+            _LOGGER.debug("Skipping the fuse advisor: the plan in force is on the %.2f kW the running pump holds", ask.level_kw)
             return
         if advice_stands(self.verdict, self.due, ask.now, self.failed_in) or (turn := ask.take_turn()) is None:  # D9-s1-02
             return

@@ -1385,6 +1385,12 @@ class SolveBand:
         }
 
 
+def level_of(plan: Any) -> float | None:
+    """The level ``plan`` was solved on, kW (``solve_record.run_level``), off the band stamped on it; ``None``: the house's own solve."""
+    level: float | None = (getattr(plan, "solve_band", None) or {}).get("held_kw")
+    return level
+
+
 def solve_band(
     draw: DrawRange, params: Any, cap: InstallCapability, now_s: float,
     *, applies_floor: bool = False,

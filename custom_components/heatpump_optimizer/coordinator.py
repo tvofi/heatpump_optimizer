@@ -6315,8 +6315,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             baseline_kw=lambda: float(self._baseline_house_load(1)[0]),
             simulate=lambda cap, turn: self.async_simulate(  # the background path (#1753)
                 {"power_cap_kw": cap}, limited=False, base=turn.pin("base", lambda: record), steady=True),
-            steady_key=whatif.STEADY_KEY,
-        ), blocked=signals.mode.label if signals.space_blocked or signals.dhw_blocked else None if _level_in_force(self) is None else "holding its level")
+            steady_key=whatif.STEADY_KEY, level_kw=draw_range.level_of(self._optimization_result),
+        ), blocked=signals.mode.label if signals.space_blocked or signals.dhw_blocked else None)
     def _outage_recovery_active(self, now: datetime) -> bool:
         return (
             self._outage_recovery_until is not None
@@ -8089,8 +8089,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         wood_err, wood_kw, wood_sek = simulate_wood_slots(dict(overrides), snap.config_raw, n_steps, snap.dt_hours, solve_at)
         if wood_err:
             raise whatif.Refused(wood_err)
-        level = None if held_start else solve_record.run_level(snap.held_kw, snap.config_raw, scratch_params, _quiet.caps)
-        return _optimizer_at(scratch_config, scratch_params, level), SolveInputs(
+        return _optimizer_at(scratch_config, scratch_params, solve_record.run_level(
+            None if held_start else snap.held_kw, snap.config_raw, scratch_params, _quiet.caps)), SolveInputs(
             **duty_switch.solved_fields(snap, state),
             start_time=solve_at,
             held_start=held_start,
@@ -8116,13 +8116,7 @@ def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, base: sol
         coord._accuracy.draw, rooms.lift_of(coord), coord._confidence_margins(len(horizon.prices)),
         (coord._indoor_humidity_value(), ctx._current_state.room_temperature, (ctx._config.target_temperature if base is None else base.config.target_temp)),
         (coord._mode != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
-    ), taken_at=dt_util.utcnow(), held_kw=_level_in_force(coord) if base is None else None)
-
-
-def _level_in_force(coord: HeatPumpOptimizerCoordinator) -> float | None:
-    """The level the plan in force was solved on, kW (``solve_record.run_level``), or ``None``: the house's own solve."""
-    level: float | None = (getattr(coord._optimization_result, "solve_band", None) or {}).get("held_kw")
-    return level
+    ), taken_at=dt_util.utcnow(), held_kw=draw_range.level_of(coord._optimization_result) if base is None else None)
 
 
 def _optimizer_at(config: OptimizationConfig, params: ThermalParameters, level_kw: float | None) -> HeatPumpOptimizer:
