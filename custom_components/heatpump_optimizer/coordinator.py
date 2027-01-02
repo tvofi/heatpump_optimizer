@@ -2523,9 +2523,9 @@ def _plan_let_go(coord: Any) -> bool:
     In Comfort and Boost only while the action in hand is not that mode's own: chosen behind a cycle that hangs, or before a crash.
     The one let-go predicate: supply, space pump, frequency and valve are cut from the plan; ``off_restore`` hands them back.
     """
-    mode, held = coord.plan_mode, boost.held_for(coord)
+    mode = coord.plan_mode
     gone = coord._plan_is_stale() or getattr(coord, "_last_optimization", 0) is None and off_restore.plan_overdue(coord.entry, plan_stale_limit_minutes(_ctx_of(coord)._config))
-    return bool(gone) and (mode in SOLVING_MODES or mode != MODE_OFF and (held.owes_plan or boost.plan_base(coord) is None))
+    return bool(gone) and (mode in SOLVING_MODES or mode != MODE_OFF and (boost.held_for(coord).owes_plan or boost.plan_base(coord) is None))
 
 
 async def _async_hand_back(coord: Any) -> bool:
