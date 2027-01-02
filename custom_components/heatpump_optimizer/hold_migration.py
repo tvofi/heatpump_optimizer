@@ -12,6 +12,8 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any
 
+from homeassistant.core import HomeAssistant
+
 from . import pump_mode
 from .arbiter_record import NIGHT_KEYS, SLOTS, store_of, writable
 from .const import finite_float
@@ -36,7 +38,7 @@ def older(raw: Mapping[str, Any]) -> list[str]:
 
 
 async def async_migrated(
-    hass: Any, entry: HeatPumpOptimizerConfigEntry, raw: Mapping[str, Any], factories: Mapping[str, Callable[[EntryConfig], Any]],
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, raw: Mapping[str, Any], factories: Mapping[str, Callable[[EntryConfig], Any]],
 ) -> dict[str, Any]:
     """``raw`` with each older entry as a hold on the entity the config names; one whose slot is empty was never given
     back either, and is dropped."""
@@ -53,7 +55,7 @@ async def async_migrated(
     return {**raw, "armed": armed}
 
 
-async def _slot_holds(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig) -> dict[str, Any]:
+async def _slot_holds(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig) -> dict[str, Any]:
     """The holds :data:`ROW` stood for, one per slot the arbiter's record or that release's rule names."""
     record = await load_mapping(store_of(hass, entry.entry_id), "the pump duty record") or {}
     written, before = (found if isinstance(found := record.get(k), Mapping) else {} for k in ("written", "night_before"))
@@ -64,7 +66,7 @@ async def _slot_holds(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: En
             if slot != "space_setpoint" and (slot in rest or slot in sent) and (entity := slot_entity(config, slot))}
 
 
-def _rested(hass: Any, config: EntryConfig, silent: bool) -> dict[str, Any]:
+def _rested(hass: HomeAssistant, config: EntryConfig, silent: bool) -> dict[str, Any]:
     """What that release gave back whatever its record named: the configured set-point, Heating + DHW where the select
     offers it, and off for a silent switch it wrote with no reading kept."""
     select = hass.states.get(config.heat_pump_mode_entity) if config.heat_pump_mode_entity else None
