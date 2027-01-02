@@ -1,0 +1,9 @@
+6-hourly rows over eight days: counted as no forecast in 616 of 720 moments
+one radiator with a wall thermostat, a TRV and the TRV's position number counts as 3
+plan, one radiator a room : ceilings [23.0, 23.0, 17.5] gain 82.257
+plan, the sunny room has 3 of 5 radiators: never shut : ceilings [22.0, 22.0, 17.5] gain 47.156
+two rooms switch None ceilings [22.0, 17.0] gain 34.210
+two rooms switch {'g0': 1, 'g1': 3} ceilings [22.0, 17.5] gain 31.818
+two rooms position None ceilings [22.0, 16.5] gain 32.813
+two rooms position {'g0': 1, 'g1': 3} ceilings [22.0, 16.5] gain 32.813
+a valve with 3 of 4 radiators, room from 0.4 K under to 0.1 over its ceiling passes [0.9, 0.7, 0.51, 0.5, 1.0]

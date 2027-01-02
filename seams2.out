@@ -1,0 +1,7 @@
+proven, shut by us, -20: ('over_ceiling', (0.0,))
+proof gone at a restart, rest kept: ('too_cold', (100.0,))
+proof and last order gone: ('too_cold', (100.0,))
+proof, last order and yes gone: ('not_accepted', None)
+yes gone, last order kept: ('not_accepted', (100.0,))
+two shut rooms beside ONE radiator counted 1 / 2 / 3 times: [1, 1, 1] (flow: with a third bare room open) [2, 2, 2]
+room with 5 of 7 radiators, which the rule never shuts: plan ([22.0, 22.0, 17.5], 47.156)  the same with that valve open in the plan (None, 0.0)

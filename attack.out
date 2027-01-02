@@ -1,0 +1,41 @@
+== coarse rows: a frost in a row in hand, how late is it still seen
+1 h rows, first 0 h 40 min old: unseen frost first at 167.33
+3 h rows, first 0 h 40 min old: unseen frost first at 167.33
+3 h rows, first 1 h 40 min old: unseen frost first at 166.33
+3 h rows, first 2 h 40 min old: unseen frost first at 165.33
+6 h rows, first 0 h 40 min old: unseen frost first at None
+6 h rows, first 1 h 40 min old: unseen frost first at None
+6 h rows, first 2 h 40 min old: unseen frost first at None
+6 h rows, first 3 h 40 min old: unseen frost first at None
+6 h rows, first 4 h 40 min old: unseen frost first at None
+6 h rows, first 5 h 40 min old: unseen frost first at None
+== other forecasts
+Fahrenheit 41 F 5.0
+daily rows None
+inf None
+-inf None
+text 8.0
+nan first then value (twin stamp) None
+reading inf None
+missing stamp on the cold row 8.0
+two rows lost their stamp 8.0
+== random houses 30000 limit broken Counter({'flow': 128}) [('flow',), ('flow',), ('flow',)]
+== coldest room after a stop: 12 h / 7 d / 14 d
+one valve of four, 25 %, +2                                     12.8   7.1   7.1
+one shut of four, +5                                            13.1   6.9   6.9
+half shut, +5                                                   13.0   6.4   6.3
+all 25 %, +2                                                    12.3   5.2   5.1
+mixed: two shut, two at 25 %, +5                                12.8   5.4   5.3
+mixed: two shut, one 25 %, one open, +5                         12.9   6.0   5.9
+mixed: two shut (+5 ok), one 25, turn to -10 in day 8           12.9   6.0  -8.0
+half shut, same turn                                            13.0   6.4  -6.9
+all 25 %, +2 then -10 in day 8                                  12.3   5.2  -4.8
+all 75 %, -25                                                   10.0   4.7   4.7
+half 75 % , -25                                                 10.4   5.5   5.4
+open -25                                                        14.8  12.7  12.7
+proof lost/timer broken: half of proven shut, -25               -1.7 -20.1 -20.3
+  the same -5                                                    8.1  -2.5  -2.5
+  all proven shut but one, -5 (not very cold)                    7.8  -3.6  -3.7
+  proven position half 25 % -25                                  0.9 -13.8 -13.9
+coarse rows: shut at +5, frost -10 from hour 163                13.0   4.0  -6.9
+  seen at 168                                                   13.0   6.4  -6.9

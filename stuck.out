@@ -1,0 +1,14 @@
+null: the loops stand open; 3 proven position rooms                -20.0: told down 2, standing down 2 of 4; flow open 2.0 [('too_cold', 100.0), ('limits', 100.0), ('over_ceiling', 25.0), ('over_ceiling', 25.0)]
+null: the loops stand open; 3 proven position rooms                8.0: told down 3, standing down 3 of 4; flow open 1.0 [('under_ceiling', 100.0), ('over_ceiling', 25.0), ('over_ceiling', 25.0), ('over_ceiling', 25.0)]
+four loops stand shut, told to open; 3 proven position rooms       -20.0: told down 3, standing down 4 of 4; flow open 0.0 [('too_cold', 100.0), ('over_ceiling', 25.0), ('over_ceiling', 25.0), ('over_ceiling', 25.0)]
+four loops stand shut, told to open; 3 proven position rooms       8.0: told down 3, standing down 4 of 4; flow open 0.0 [('under_ceiling', 100.0), ('over_ceiling', 25.0), ('over_ceiling', 25.0), ('over_ceiling', 25.0)]
+four loops silent after shutting; 3 proven position rooms          -20.0: told down 3, standing down 4 of 4; flow open 0.0 [('silent', 100.0), ('over_ceiling', 25.0), ('over_ceiling', 25.0), ('over_ceiling', 25.0)]
+four loops silent after shutting; 3 proven position rooms          8.0: told down 3, standing down 4 of 4; flow open 0.0 [('silent', 100.0), ('over_ceiling', 25.0), ('over_ceiling', 25.0), ('over_ceiling', 25.0)]
+four loops shut by hand; 3 proven position rooms                   -20.0: told down 3, standing down 4 of 4; flow open 0.0 [('by_hand', None), ('over_ceiling', 25.0), ('over_ceiling', 25.0), ('over_ceiling', 25.0)]
+four loops shut, never accepted; 3 proven shut rooms               -20.0: told down 3, standing down 4 of 4; flow open 0.0 [('not_accepted', None), ('over_ceiling', 0.0), ('over_ceiling', 0.0), ('over_ceiling', 0.0)]
+the same, unproven positions                                       -20.0: told down 3, standing down 4 of 4; flow open 0.0 [('not_accepted', None), ('over_ceiling', 75.0), ('over_ceiling', 75.0), ('over_ceiling', 75.0)]
+one switch silent of one+2 pos.                                    -20.0: told down 0, standing down 1 of 3; flow open 2.0 [('silent', 100.0), ('limits', 100.0), ('limits', 100.0)]
+coldest at -20 C, 3 proven shut, 1 shut: 12 h -0.2, 7 d -19.8
+coldest at -20 C, half shut: 12 h 0.7, 7 d -15.7
+coldest at -20 C, 3 at 25 %, 1 shut: 12 h 0.0, 7 d -18.7
+coldest at -20 C, half: 1 at 25, 1 shut: 12 h 0.8, 7 d -15.3
