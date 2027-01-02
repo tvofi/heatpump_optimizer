@@ -417,17 +417,6 @@ def floor_drop_c(opt_config: _SetbackConfig, state: AwayState | None) -> float |
     return None if floor is None else opt_config.min_temp - floor
 
 
-def planned_floor_c(
-    opt_config: OptimizationConfig, state: AwayState | None, widen_by: tuple[float, ...], holidays: frozenset[date], when: datetime,
-) -> float:
-    """The house's floor the plan keeps at ``when``, °C: away's setback until the plan's return, a holiday date's saved
-    target and ``widen_by``; the night offset and the mold guard's raise are left out."""
-    fields = _planned_fields(opt_config, state, widen_by, ())
-    own = replace(opt_config, holiday_dates=holidays, **fields).in_force_at(when)
-    held = own.holiday_setback(when.hour + when.minute / 60.0, when)
-    return float(own.min_temp if held is None else min(own.min_temp, held))
-
-
 def _setback_fields(opt_config: _SetbackConfig, state: AwayState | None) -> dict[str, float]:
     """``solve_bands``' comfort fields before any widening: the configured ones, set back while away."""
     config = {

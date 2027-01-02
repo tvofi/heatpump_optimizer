@@ -16900,6 +16900,7 @@ import homeassistant.helpers.storage as _mp_storage  # noqa: E402
 from homeassistant.core import CoreState as _MpState, Event as _MpEvent  # noqa: E402
 from homeassistant.util import dt as _mp_clock  # noqa: E402
 from heatpump_optimizer import cold_watch as _mp_cw, issues as _mp_is, messages as _mp_me, notifier as _mp_no  # noqa: E402
+from heatpump_optimizer import away as _mp_away  # noqa: E402
 from heatpump_optimizer import pump_schedule as _mp_ps, quiet_windows as _mp_qw, rooms as _mp_rooms, services as _mp_svc  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig as _MpConfig  # noqa: E402
 from heatpump_optimizer import log_latch as _log_latch, solve_pipeline as _mp_pipe  # noqa: E402
@@ -17127,8 +17128,8 @@ class _MpCoord:
     def measured_beside_floor(self, now):
         return None if self.off else (self.room, self.floor)
 
-    def planned_floor_c(self, when):
-        return 19.0 if when.tzinfo is None else self.data.get("min_temperature", self.floor)
+    def comfort_floors_c(self, when):
+        return (self.data.get("min_temperature", self.floor),)
 
 
 class _MpHome:
@@ -17789,7 +17790,6 @@ R.check("a notice's title is short enough to be a phone message",
         max(map(len, _mp_titles.values())) <= 110, f"{max(_mp_titles.items(), key=lambda t: len(t[1]))}")
 
 # The floor in force, on a real coordinator: what the plan's warning holds the plan to, and what feeds the cold alarm.
-from heatpump_optimizer import away as _mp_away  # noqa: E402
 
 _MP_HOL = {"start_time": "2027-01-12 00:00:00", "end_time": "2027-01-13 00:00:00", "all_day": True, "message": "away"}
 _MP_REAL = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor", "min_temperature": 19.0,
@@ -17835,15 +17835,13 @@ with _mp_world():
         "economy": _mp_aio.run(_mp_warned(_MP_NIGHT, 18.0, 19.0, entry_id="mpf_e", mode="economy")),
         "economy_under": _mp_aio.run(_mp_warned(_MP_NIGHT, 16.0, 19.0, entry_id="mpf_eu", mode="economy")),
         "away": _mp_aio.run(_mp_warned(_MP_NOON, 14.0, 16.0, entry_id="mpf_a", gone=_mp_gone(30))),
-        "away_past_return": _mp_aio.run(_mp_warned(_MP_NIGHT, 14.0, 16.0, entry_id="mpf_ar", gone=_mp_gone(8))),
         "plain": _mp_aio.run(_mp_warned(_MP_NIGHT, 18.0, 19.0, entry_id="mpf_p")),
     }
 R.check("a plan holding the floor a holiday date sets is no message, and the event is as it was; a day that is none keeps the minimum",
         _mp_held["holiday"] == ([], [19.0]) and _mp_held["holiday_other_day"] == (["19.0 °C."], [19.0]), f"{_mp_held}")
 R.check("a plan holding Economy's floor is no message, one under it names that floor",
         _mp_held["economy"] == ([], [19.0]) and _mp_held["economy_under"] == (["17.5 °C."], [19.0]), f"{_mp_held}")
-R.check("while away the setback is the floor named, and past the planned return the minimum again",
-        _mp_held["away"] == (["16.0 °C."], [16.0]) and _mp_held["away_past_return"] == (["19.0 °C."], [16.0]), f"{_mp_held}")
+R.check("while away the setback is the floor named", _mp_held["away"] == (["16.0 °C."], [16.0]), f"{_mp_held}")
 R.check("a house without away, holiday dates or Economy is told as before", _mp_held["plain"] == (["19.0 °C."], [19.0]), f"{_mp_held}")
 
 

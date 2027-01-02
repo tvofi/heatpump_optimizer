@@ -42,7 +42,7 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.translation import async_get_cached_translations, async_get_translations
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, INPUT_MAX_AGE_MINUTES, SOLVING_MODES
+from .const import DOMAIN, ECONOMY_MIN_TEMP_WIDENING, INPUT_MAX_AGE_MINUTES, MODE_ECONOMY, SOLVING_MODES
 from .drift import stored_instant, utc_elapsed_seconds
 from .entry_config import EntryConfig, two_zone_from_config
 from . import cold_watch, issues, messages, plan_breach, plan_rows, quiet_windows, rooms
@@ -50,6 +50,7 @@ from .payload import InputProblem, Payload
 from .issues import set_issue
 from .wood_fuel import saving_includes_wood
 from .zone_groups import sensor_tells, unheated_rooms
+from .zone_solver import widened_floor
 from .store import QuarantiningStore, load_mapping, save_held
 
 if TYPE_CHECKING:
@@ -164,8 +165,21 @@ def _receipt_told(fields: Mapping[str, Any]) -> tuple[Sentence, ...]:
     return tuple(told)
 
 
-def _comfort(data: Payload, floor_at: Callable[[datetime], float] | None = None) -> Detected:
-    """The event by the payload's floor, as it was; what is said of it by the floor ``floor_at`` says the plan keeps then."""
+#: The comfort floors in force at an instant, °C (``coordinator.comfort_floors_c``).
+FloorsAt = Callable[[datetime], tuple[float, ...]]
+
+
+def _held_floor(data: Payload, floors_at: FloorsAt | None, at: str, floor: float) -> float:
+    """The floor the plan keeps at ``at``, never above the payload's ``floor``: away's or a holiday date's there, Economy's
+    widening of it in that mode; ``floor`` itself where nothing lowers it."""
+    if floors_at is None:
+        return floor
+    held = min(floor, floors_at(dt_util.as_local(datetime.fromisoformat(at)))[0])
+    return widened_floor(held, (ECONOMY_MIN_TEMP_WIDENING,)) if data.get("mode") == MODE_ECONOMY else held
+
+
+def _comfort(data: Payload, floors_at: FloorsAt | None = None) -> Detected:
+    """The event by the payload's floor; what is said of it by the floor ``floors_at`` says the plan keeps then."""
     floor, horizon = data.get("min_temperature"), plan_rows.horizon_of(data)
     if floor is None or "horizon" not in data:
         return None
@@ -179,8 +193,7 @@ def _comfort(data: Payload, floor_at: Callable[[datetime], float] | None = None)
     low, when, cause = min(cold, key=lambda step: step[0])
     if low >= floor:
         return {}
-    at = dt_util.parse_datetime(when) if isinstance(when, str) else None
-    held = floor if floor_at is None or at is None else floor_at(at)
+    held = _held_floor(data, floors_at, when, floor)
     return {"comfort": Occurrence(EVENT_COMFORT_AT_RISK, "at_risk", {
         "predicted_min_c": round(low, 1),
         "at": when,
@@ -501,8 +514,8 @@ class Notifier:
         #: whether an automation can hear a message yet (:func:`once_heard`)
         self.heard = False
         self._last: Payload | None = None
-        #: the floor the plan keeps at a step, °C; the set-up hands the coordinator's
-        self.floor_at: Callable[[datetime], float] | None = None
+        #: the floor in force at a step of the plan; the set-up hands the coordinator's
+        self.floors_at: FloorsAt | None = None
         #: ends the wait of :meth:`_wake_later`
         self._unwake: Callable[[], None] | None = None
 
@@ -548,7 +561,7 @@ class Notifier:
         changed = adopt
         self._baseline = self._baseline and not adopt
         for prefix, detect in _DETECTORS:
-            seen = _comfort(data, self.floor_at) if detect is _comfort else detect(data)
+            seen = self._detect(detect, data)
             if seen is None:
                 continue
             self._seen[prefix] = seen if prefix != "input_stale" else {**_still_silent(data, self._outbox.told), **seen}
@@ -570,6 +583,10 @@ class Notifier:
                 changed = True
         if changed:
             self._spawn(self._async_save())
+
+    def _detect(self, detect: Callable[[Payload], Detected], data: Payload) -> Detected:
+        """What ``detect`` sees in ``data``; the plan's warning also asks the floor in force."""
+        return _comfort(data, self.floors_at) if detect is _comfort else detect(data)
 
     def watch_cold(self, config: EntryConfig, beside: tuple[float | None, float] | None) -> None:
         """One cycle of the cold alarm: a reading of this cycle ``beside`` the floor in force; None where no mode holds one."""
@@ -717,7 +734,7 @@ async def async_setup_notifier(
         entry.title,
     )
     await notifier.async_load()
-    notifier.floor_at = coordinator.planned_floor_c
+    notifier.floors_at = coordinator.comfort_floors_c
     note_unmeasured(hass, entry, coordinator.effective_config)
 
     entry.async_on_unload(coordinator.async_add_listener(lambda: notifier.take_payload(coordinator.data)))
