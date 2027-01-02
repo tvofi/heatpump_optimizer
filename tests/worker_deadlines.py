@@ -419,7 +419,7 @@ def shortened_solves(R, make_coord):
 
         async def _answers(_hass, _optimizer, inputs):
             if next(played) == "kill":
-                mod._raise_update_failed("process_worker_timeout", "killed", mod.worker_pipe.SolveDeadline("slow"), minutes="30")
+                mod._raise_update_failed("process_worker_timeout", mod.worker_pipe.SolveDeadline("slow"), minutes="30")
             return plan
         saved, mod._await_optimize = mod._await_optimize, _answers
         try:
@@ -449,7 +449,7 @@ def shortened_solves(R, make_coord):
 
     async def _dies(_hass, _optimizer, inputs):
         lost_asked.append(inputs.limits.work_budget)
-        mod._raise_update_failed("process_worker_timeout", "killed", mod.worker_pipe.SolveDeadline("slow"), minutes="30")
+        mod._raise_update_failed("process_worker_timeout", mod.worker_pipe.SolveDeadline("slow"), minutes="30")
 
     lost_asked, saved_await, mod._await_optimize = [], mod._await_optimize, _dies
     try:
