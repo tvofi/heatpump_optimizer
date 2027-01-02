@@ -577,7 +577,7 @@ class DhwProfileLearner:
         """Persist learned DHW profile to Home Assistant storage."""
         async def save() -> None:
             await self.profile_store.async_save(
-                {
+                lambda: {
                     **self.payload(),
                     "updated_at": dt_util.now().isoformat(),
                 }
@@ -592,7 +592,7 @@ class DhwProfileLearner:
 
     async def async_save_draws(self) -> None:
         async def save() -> None:
-            await self.draws_store.async_save(self.draws_payload())
+            await self.draws_store.async_save(self.draws_payload)
         await save_held(self.draws_store, "DHW draw statistics", save)
 
     def pattern_for(self, weekend: bool) -> list[float]:
