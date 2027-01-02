@@ -16996,9 +16996,10 @@ def _cl_from(scale, cycles=300, heat_led=False, gain=0.95):
 R.check("a scale an earlier release walked to a clamp, or near one, comes back to the configured one; a true scale at the clamp is found again",
         [_cl_from(s) for s in (1.6, 1.3)] + [_cl_from(0.5, gain=1.05)] == [1.0] * 3 and _cl_from(1.6, 400, True, 0.55) == 1.6,
         f"{[_cl_from(s) for s in (1.6, 1.3)]} {_cl_from(0.5, gain=1.05)} {_cl_from(1.6, 400, True, 0.55)}")
-_cl_swap = {name: _cl_end(_cl_run(b, 1.25 if b else 0.95, 400, _cl_run(not b, 0.95 if b else 1.25, 400)[0])[0])[0] for name, b in (("to heat", True), ("to power", False))}
-R.check("a pump or a control replaced is found out both ways: one that delivers the heat learns its 0.8, one that echoes brings the configured scale back",
-        _cl_swap == {"to heat": 0.8, "to power": 1.0}, f"{_cl_swap}")
+_cl_swap = {name: _cl_end(_cl_run(b, g, 400, _cl_run(not b, was, 400)[0])[0])[0] for name, b, was, g in (
+    ("to heat", True, 0.95, 1.25), ("to heat, far off", True, 0.95, 1.25 ** 2), ("to power", False, 1.25, 0.95))}
+R.check("a pump or a control replaced is found out both ways: one that delivers the heat learns its true scale, one that echoes brings the configured one back",
+        _cl_swap == {"to heat": 0.8, "to heat, far off": 0.64, "to power": 1.0}, f"{_cl_swap}")
 _cl_noisy = [_cl_end(_cl_run(True, 1.54, 500, scatter=s)[0])[0] for s in (0.1, 0.2)]
 R.check("a draw that scatters by 10 or 20 % from interval to interval does not hide that it answers", all(abs(v - 0.65) < 0.06 for v in _cl_noisy), f"{_cl_noisy}")
 
@@ -17032,6 +17033,12 @@ _cl_stays = _cl_fed(_cl_found, [(1.0, 0.95)] * 50), _cl_found.restore_due
 _cl_leaves = _cl_fed(_cl_found, [(1.0, 0.8)] * 24)
 R.check("the finding stands while the ratio does, owes the configured scale once, and is void once the ratio has left it by 7 %",
         _cl_stays == ([True] * 50, False) and _cl_leaves[0] and not _cl_leaves[-1] and _cl_found.echo is None, f"{_cl_found_at} {_cl_leaves}")
+_cl_bound = [_cl_pe.PlanEcho(scale=s, ratio=r, rows=24, began_scale=0.0, began_ratio=0.0)._judge(False)
+             for s, r in ((0.3, -0.02), (0.299, -0.02), (0.5, 0.125), (0.5, 0.126), (0.5, 0.01), (0.5, 0.0099))]
+_cl_drew = next(d for d in (1.0 + k / 64 for k in range(1, 64)) if math.log(d) - (math.log(d) - 0.07) == 0.07)
+R.check("the bounds are inclusive: a walk of 0.3, an answer of a quarter, a ratio 0.01 off and one that left the finding by 0.07",
+        _cl_bound == [True, False, True, False, True, False]
+        and _cl_pe.PlanEcho(ratio=math.log(_cl_drew), rows=24, echo=math.log(_cl_drew) - 0.07).echoes(1.0, 1.0, _cl_drew, _cl_plain), f"{_cl_bound}")
 _cl_clamped = _cl_pe.PlanEcho()
 _cl_reseed = _cl_fed(_cl_clamped, [(1.6, 0.95)] * 48)
 R.check("a scale first read at a clamp owes the configured one, once", (_cl_reseed, _cl_clamped.reseeded) == ([False] * 23 + [True] + [False] * 24, True))
@@ -17046,6 +17053,9 @@ R.check("... once; and the watch is stored whole, nothing before its first inter
         and [w.as_dict() for w in _cl_kept] == [w.as_dict() for w in (_cl_found, _cl_clamped, _cl_pe.PlanEcho(**{**vars(_cl_kept[2])}), _cl_first)]
         and _cl_kept[2].echo is not None and _cl_pe.PlanEcho().as_dict() == {}
         and [_cl_pe.PlanEcho.from_dict(raw) for raw in (None, {"echo": 3}, {"echo": {"scale": 0.1, "ratio": "x", "rows": 5}})] == [_cl_pe.PlanEcho()] * 3)
+_cl_record = _cl_acc.MeasuredCop(echo=_cl_first)
+R.check("the record keeps the watch, and has no word of it before there is one",
+        _cl_acc.MeasuredCop.from_dict(_cl_record.as_dict()).echo.as_dict() == _cl_first.as_dict() != {} and "echo" not in _cl_acc.MeasuredCop().as_dict())
 _cl_owed = _cl_acc.MeasuredCop(echo=_cl_pe.PlanEcho(restore_due=True), probe=_cl_acc.ScaleProbe(base=1.2))
 R.check("the scale owed is the configured one within the clamps, ahead of the heat-ask probe's, which starts over",
         (_cl_owed.owed_scale(lambda: 2.0, _CL_T0), _cl_owed.echo.restore_due, _cl_owed.probe.base, _cl_owed.owed_scale(lambda: 2.0, _CL_T0)) == (1.6, False, None, None))

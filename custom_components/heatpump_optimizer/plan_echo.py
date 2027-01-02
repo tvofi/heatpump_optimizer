@@ -66,7 +66,6 @@ class PlanEcho:
         if install.plan_writes_power():
             self.restore_due = self.restore_due or self.echo is None
             self.echo = self.ratio
-            return True
         if self.echo is not None:
             if abs(self.ratio - self.echo) <= ECHO_BAND:
                 return True
