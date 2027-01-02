@@ -156,6 +156,7 @@ def solve_inputs(
     room_heat_kw=None,
     second_source=None,
     source_cost=None,
+    work_budget=None,
 ):
     """``HeatPumpOptimizer.optimize``'s record from its pre-#1736 argument
     names, every one by keyword: a test states the inputs it varies and
@@ -181,6 +182,7 @@ def solve_inputs(
             source_cost=source_cost,
         ),
         limits=SolveLimits(
+            work_budget=work_budget,
             space_pins=space_pins,
             dhw_pins=dhw_pins,
             power_caps_extra=power_caps_extra,
@@ -251,3 +253,36 @@ def make_sample(
         refused=refused, room_frozen=room_frozen, reading_valid=reading_valid,
         unmetered_heat=unmetered_heat, store_stopped_reason=store_stopped_reason,
     )
+
+
+_STORE = {"buffer_tank_volume": 750.0, "buffer_max_temperature": 70.0, "topology_layout": "single_tank_valve"}
+
+#: One house per shape of solve that no plain house reaches: what it adds to ``house()``, and how it starts. The setup matrix
+#: (``generality_matrix.py``) puts each through the options forms and checks that it is planned as its name says; the speed check
+#: (``stress.py``) solves each. They stand here because ``stress.py`` may not read the config flow the matrix loads.
+SOLVE_SHAPES = {
+    "zone-groups": {
+        "two_zone": False,
+        "config": {"zone_groups": [
+            {"group_id": "a", "label": "Ground", "emitter_share": 0.6, "emitter_kind": "slab", "slab_mass_kwh_per_k": 6.0, "slab_transfer_kw_per_k": 1.0},
+            {"group_id": "b", "label": "Bedrooms", "emitter_share": 0.4, "comfort_day_c": 19.0, "comfort_night_c": 18.0, "comfort_min_c": 17.0, "comfort_max_c": 22.0},
+        ]},
+        "state": {"zone_temperatures": [21.0, 19.0], "zone_slab_temperatures": [26.0, 19.0]},
+    },
+    "valve-hold": {
+        "two_zone": False,
+        "config": {**_STORE, "mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.valve"},
+        "state": {"buffer_tank_temperature": 32.0},
+    },
+    "wood-coil": {
+        "two_zone": True,
+        "config": {**_STORE, "topology_layout": "two_tank_4way", "mixing_valve_mode": "manual", "wood_furnace_enabled": True,
+                   "wood_tank_top_entity": "sensor.wood_top", "wood_tank_volume": 500.0, "dhw_enabled": True, "dhw_wood_coil_enabled": True},
+        "state": {"buffer_tank_temperature": 45.0, "wood_tank_temperature": 75.0},
+    },
+    "one-store": {
+        "two_zone": False,
+        "config": {**_STORE, "mixing_valve_mode": "manual", "dhw_enabled": True, "combi_store": "layered"},
+        "state": {"buffer_tank_temperature": 32.0},
+    },
+}
