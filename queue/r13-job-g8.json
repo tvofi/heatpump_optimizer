@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g8",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-SAFE-STOP",
+  "pr": null,
+  "head": "9e4fa3f13fad23d14dd8c097cd3dd1652a8795bb",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g8.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-safe-stop-agy"
+  ],
+  "created_at": "2027-01-02T10:39:54Z"
+}
