@@ -14,8 +14,8 @@ Findings 1, 2 and 4 and the repair under 1 were run at the newest head, 0042f862
    Line: `_begin_step_phase`, `_unadoptable`, `abort`. Default slab house: +-11, 13, 16, 21 % at 3, 4, 5, 7 m/s. Default radiator house: +-11, 13, 15, 20 %. At 2 m/s both still adopt, at weight 0.12 and 0.08.
    The base ran the nights from 3 m/s and adopted 9 to 21 % too much loss at weight 0.34 to 0.44, so refusing is right. Giving up is the question: the abort uses up the press (read: only the buttons arm, and `state_dict` stores an aborted run as idle), so the next calm night runs nothing, and the reason shown does not name the weather.
    Should: wait for another night, as it does when it is too cold or too dear, and name the wind or the rain.
-3. Low (run at head; the line is the same on main): `_valve_regulates` judges in still air.
-   Two floors behind a valve at its curve: at 0 m/s refused with the valve's reason. At 2 m/s the check says no (room 21.0: held tank 24.36 C in still air, 24.54 in the wind, curve 24.40), the step is sized at the pump's full 5 kW, and only the check of finding 2 stops it (+-47 %), with a reason that does not name the valve. No step was given.
+3. Low, older (run on both): `_valve_regulates` judges in still air.
+   Two floors behind a valve at its curve: at 0 m/s refused with the valve's reason. At 2 m/s the check says no (room 21.0: held tank 24.36 C in still air, 24.54 in the wind, curve 24.40), the step is sized at the pump's full 5 kW, and only the check of finding 2 stops it (+-47 %), with a reason that does not name the valve. No step was given. The base gives the step in full at 2 m/s, heats the tank to 53 C, and its fit answers "fitted parameters outside plausible bounds": the branch is the better of the two here.
    Should: hand it the weather `_held_state` already takes.
 4. Low (run): a one-zone house behind a valve at its curve gets the whole experiment for nothing.
    The valve check is given the two-floor plant, which a one-zone house does not have, so it always says no. Default house, 300 l tank standing 8 K above the curve of 27.0 C: a step of 4.79 kW is given, the tank ends at 54 C, and the fit answers "fitted parameters outside plausible bounds"; at 2 m/s the same. Nothing wrong is adopted, and the valve is not named.
@@ -34,4 +34,4 @@ Findings 1, 2 and 4 and the repair under 1 were run at the newest head, 0042f862
 - A restart or an update: the branch does not touch what is stored; a stored run is armed again and seeded with the weather's plant (read). A metered interval keeps its sample's weather (`book_measured`, read).
 - Still, dry nights: head and base give the same answers on both default houses (run).
 
-Left: the shipped building presets at 2 to 7 m/s (finding 2); finding 3 on the base; what `adopt_house` makes of the weight; the retired checks by name; the mutation records; the step-kernel half.
+Left: the shipped building presets at 2 to 7 m/s (finding 2); what `adopt_house` makes of the weight; the retired checks by name; the mutation records; the step-kernel half.
