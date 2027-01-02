@@ -1,0 +1,1 @@
+R13-CHECKS-SAY-RED: a check that did nothing, or lost its verdict, is red

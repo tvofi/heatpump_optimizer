@@ -1,9 +1,11 @@
 # State, R13-CHECKS-SAY-RED
 
-Code: refs/heads/handoff-wip/r13-checks-say-red-wip (squash into parts at the end).
+Code: refs/heads/handoff-wip/r13-checks-say-red (seven commits, head bcce22a770ae, tree equal to the `-wip` twin). BODY.md and TITLE.txt beside this file are ready; prepr over them is rc 0 at that head.
 
-Done (each with its check red on the defect, green after): #5441 #5442 #5357 #5423 #5463 #5482 (six tools deleted, two given a self-test, wiring refuses a seat tool nothing controls); #5336 (tests/ controls wired, cycle_lane OWED to R13-MEASURES-HONEST); #5793 (tally in tools/ci/selftest_step.sh); #5359 #5360 (tools/ci/entry_exits.py); #5361 #5362 (prepr loops name the refusal); #5386; #5424; #5339; #5340; #5394 (tools/pr/approve_bot_runs.sh); #5509 (newest round's roster linted); #5794; #5795; #5464; #5481; #5216; #5419; #5085; #4560 #4633 (fold_ledger check); #4623; #4639.
+Done: every finding but #5497 and the two roll-ups; the finders' harnesses at both ends (table in BODY.md); the full gate rc 0; archscore dS +0.0000 NULL; the second reader's two points (a lost verdict is red; the seven self-test steps outside the instrument job run in the wrapper).
 
-Next: tools/ci/refusal_sites.py (diff-scoped neutering and the falling list: #5353 #5354 #5355 #5356 #5363); #5352's five verdicts; selftest_closures entries for the two new steps; the carries; the gate, pins, archscore, body.
+Open run: each part's own tree: `tests/entities.py`, `selftest_scope.py static`, `selftest_wiring.py --check`, `tests/layout.py`, in a clone whose origin is this repository's address. Parts 1 and 2 passed in an earlier cut.
 
-Ruled out: cycle_lane --self-check in the nightly today (its payload2x arm is red, D11-s1-01, another group's).
+Next: read that run; write RESULT.md's first line `Fix done: <head>`; done.
+
+Ruled out: cycle_lane --self-check in the nightly today (its payload2x arm is red, D11-s1-01, R13-MEASURES-HONEST); an entry on the falling list by its line's text (the layout guard reads retired paths out of it, so entries are digests); a clone in entry_exits.py (object reads start the step on every diff).
