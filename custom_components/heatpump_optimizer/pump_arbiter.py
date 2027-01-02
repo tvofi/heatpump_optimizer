@@ -2085,7 +2085,7 @@ async def _step_writes(held: ArbiterState, wiring: SupplyWiring, now: datetime, 
     other duty. False where nothing ran: Off and a stale plan are the release's (D16-s2-01, D16-s2-02)."""
     step, inp = plan_step_start(now), wiring.inputs()
     cuts, late = step_gate(inp, now), held.step_pending or wiring.kept()
-    run = wiring.tail if not inp.entry_released and (cuts or late and step_gate(replace(inp, action=None), now)) else None
+    run = wiring.tail if not inp.entry_released and (cuts or late and step_gate(replace(inp, action={}), now)) else None
     if run is not None and cuts and held.step_cut != step:
         wiring.recut()
     held.step_cut = step
