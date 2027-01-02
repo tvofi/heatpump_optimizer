@@ -186,8 +186,7 @@ def repoint(names: dict[str, str], old: str, new: str, skip: tuple[str, ...] = (
                 touched = True
         if touched:
             m.write(src)
-            tail = src
-            if re.search(rf"(?<![\w.]){new}\.\w", tail) and new not in m.imports():
+            if new in names_of(src) and new not in m.imports():  # read by the code, not named in a docstring
                 m.add_imports(f"from . import {new}" + chr(10), m.imports().get(old, ("", None, None, False))[3])
             m.drop_imports({old})
             print(f"  re-pointed {m.name}.py: {old} -> {new}")
