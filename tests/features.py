@@ -56446,7 +56446,7 @@ def _t4_defrost(new_state):
     c = _t4_coord()
     dt_util.freeze(_T4_NOW)
     try:
-        _t4_ps.watch_plant(_t4_key, _t4_lf.stood_of(c), None, {"heat_pump_defrost_entity": "binary_sensor.d"}, lambda _hass, _ids, action: action, dt_util.now, c._defrost_window.observe, None)
+        _t4_ps.watch_plant(_t4_key, _t4_lf.stood_of(c), None, {"heat_pump_defrost_entity": "binary_sensor.d"}, lambda _hass, _ids, action: action, dt_util.now, c._defrost_window.observe, None, None)
         c._t4_escaped = _t4_call(_t4_ps._PLANT_UNSUBS.pop(_t4_key), _T4DefrostEvent(new_state))
     finally:
         dt_util.freeze(None)

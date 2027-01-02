@@ -3,11 +3,11 @@
 METRIC: house heat-loss folds and the learned scale, COP folds, the lower floor's folds, after N intervals of a delivered
   coordinator's own cycle over a house whose true scale is 1; an event stands on minutes 10-20 of the interval.
   KEY: the learners' own state, never a sensor attribute.
-COMMAND (either tree's root): PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_learn_evidence.py houses | marks | flaps | window
+COMMAND (either tree's root): PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_learn_evidence.py houses | marks | flaps | duty | window
 ARMS: houses, the null control: no event, every kind of house; marks, one state in every third interval; flaps, the online flag
-  dropping between every two reads; window, an opening of 8 h in a settled house (loss times 1.75).
+  dropping between every two reads; duty, a duty sensor whose word changes inside every interval, and how many of them are seen; window, an opening of 8 h in a settled house (loss times 1.75).
 EXPECT: houses equal on both trees, but for the scales that are still moving after they have settled; marks folds fall by the
-  intervals a state was inside; flaps folds fall by the first three hours and no more.
+  intervals a state was inside; flaps folds fall by the first three hours and no more; duty folds equal, with more intervals seen.
 BASELINE 4989674191b5; Linux x86_64, 4 vCPU.
 """
 import os
@@ -28,7 +28,7 @@ import numpy as np  # noqa: E402
 from harness import FakeEntry, FakeHass, FakeState  # noqa: E402
 from homeassistant.util import dt as dt_mod  # noqa: E402
 
-from heatpump_optimizer import boost, coordinator as cm  # noqa: E402
+from heatpump_optimizer import boost, coordinator as cm, heat_energy  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalState  # noqa: E402
 
 logging.disable(logging.CRITICAL)
@@ -43,6 +43,8 @@ CFG = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entit
 SIGNALS = {"defrost": ("binary_sensor.defrost", "on", "off"), "offline": ("binary_sensor.online", "off", "on"),
            "fault": ("binary_sensor.fault", "on", "off"), "cooling": ("select.mode", "Cool", "Heat"),
            "stove": ("binary_sensor.stove", "on", "off")}
+#: what a duty sensor says for ten minutes of every half hour
+WORDS = {"none": "heating", "a rest": "idle", "a defrost": "defrost", "a charge": "dhw"}
 FLOORS = {"two_zone_mode": "on", "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0, "upper_floor_heat_loss": .08,
           "lower_floor_heat_loss": .07, "lower_floor_temp_entity": "sensor.lower"}
 VALVE = {"mixing_valve_mode": "manual", "mixing_valve_target": 30.0, "buffer_tank_volume": 500}
@@ -152,13 +154,21 @@ def one(job):
         return f"RESULT mark[{name}] {shown(Rig(**HOUSES['heat meter']).run(60, lambda i: name if i % 3 == 2 and name != 'none' else None))}"
     if arm == "flaps":
         return f"RESULT flap[{name}] {shown(Rig().run(60, lambda i: name if name != 'none' else None))}"
+    if arm == "duty":
+        SIGNALS["word"] = ("sensor.duty", WORDS[name], "heating")
+        rig, seen = Rig(**HOUSES["heat meter"], heat_pump_duty_entity="sensor.duty"), 0
+        for _ in range(60):
+            rig.run(0)
+            seen += heat_energy.meter_of(rig.co).attribution((1.0, 0.0)).observed
+            rig.interval(None if name == "none" else "word")
+        return f"RESULT duty[{name}] seen {seen} of 60; {shown(rig.co._learned)}"
     rig = Rig()
     before = rig.run(200).house_heat_loss_scale
     after = rig.run(16, loss=lambda i: float(name)).house_heat_loss_scale
     return f"RESULT window[x{name}] moved {after - before:+.4f}"
 
 
-ARMS = {"houses": list(HOUSES), "marks": ["none", *SIGNALS], "flaps": ["none", *SIGNALS], "window": ["1.0", "1.75"]}
+ARMS = {"houses": list(HOUSES), "marks": ["none", *SIGNALS], "flaps": ["none", *SIGNALS], "duty": list(WORDS), "window": ["1.0", "1.75"]}
 
 if __name__ == "__main__":
     arm = sys.argv[1]

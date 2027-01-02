@@ -1290,9 +1290,9 @@ resets every learner fitted on it, because evidence fitted against one sensor
 says nothing about another:
 
 * a temperature sensor (indoor, lower floor, outdoor, supply, return, buffer,
-  hot water, wood tank, house supply or mixing valve outlet);
-* the power, heat or flow meter, which the learned pump efficiency and radiator
-  strength rest on;
+  hot water, wood tank, house loop, or the air around the buffer);
+* the power, heat, flow or energy meter and the COP reading, which the learned
+  pump efficiency rests on, and the radiator strength on the first three;
 * the solar radiation sensor, for the learned solar gain.
 
 For the supply sensor that includes the learned offset
