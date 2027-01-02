@@ -11260,7 +11260,7 @@ from heatpump_optimizer import payload as _fb_payload  # noqa: E402
 
 _fb_dir = _fb_pathlib.Path(_fb.__file__).parent
 _fb_causes = (_fb_payload.REASON_IDLE_FUSE, _fb_payload.REASON_IDLE_SILENT_MODE, _fb_payload.REASON_IDLE_CAPACITY,
-              _fb_payload.REASON_PUMP_MODE, _fb.CAUSE_QUIET_OFF)
+              _fb_payload.REASON_IDLE_POWER_LIMIT, _fb_payload.REASON_PUMP_MODE, _fb.CAUSE_QUIET_OFF)
 _fb_want_keys = {k + s for k in _fb.ISSUES.values() for s in ("", *(f"_{c}" for c in _fb_causes))}
 _fb_bad = {
     p.name: sorted(_fb_want_keys ^ {k for k in issues if k.startswith("plan_below_")})

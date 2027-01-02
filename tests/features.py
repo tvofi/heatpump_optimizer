@@ -12239,6 +12239,7 @@ import math as _ct_math  # noqa: E402
 from dataclasses import replace as _ct_replace  # noqa: E402
 from pathlib import Path as _ct_Path  # noqa: E402
 from heatpump_optimizer import thermal_model as _ct_tm  # noqa: E402
+from heatpump_optimizer import dhw_schedule as _ct_sched  # noqa: E402
 from heatpump_optimizer.dhw_schedule import parse_windows as _ct_windows  # noqa: E402
 
 R.section("R10-COMBI-TANK-STORE: the combi store, one node for space and hot water")
@@ -12508,8 +12509,8 @@ R.check(
     f"readers {_ct_view} over {len(_ct_sources)} modules",
 )
 _ct_tap_reads, _ct_tap_raw, _ct_leg_routed = 0, [], []
-for _ct_name, _ct_src in (("dhw_planner.py", _ct_sources["dhw_planner.py"]),
-                          ("thermal_model.py", _ct_sources["thermal_model.py"])):
+for _ct_name in ("dhw_planner.py", "dhw_schedule.py", "thermal_model.py"):
+    _ct_src = _ct_sources[_ct_name]
     _ct_tree = _ct_ast.parse(_ct_src)
     _ct_routed = set()
     for _ct_n in _ct_ast.walk(_ct_tree):
@@ -12520,7 +12521,7 @@ for _ct_name, _ct_src in (("dhw_planner.py", _ct_sources["dhw_planner.py"]),
                     _ct_routed.add(id(_ct_a))
                     if _ct_a.attr == "dhw_legionella_temp":
                         _ct_leg_routed.append(f"{_ct_name}:{_ct_a.lineno}")
-    _ct_scope = _ct_tree if _ct_name == "dhw_planner.py" else next(
+    _ct_scope = _ct_tree if _ct_name != "thermal_model.py" else next(
         n for n in _ct_ast.walk(_ct_tree)
         if isinstance(n, _ct_ast.FunctionDef) and n.name == "dhw_hold_hours")
     for _ct_n in _ct_ast.walk(_ct_scope):
@@ -15157,7 +15158,7 @@ _FR_FACTS = {
         "lower_floor_loss_samples", "house_heat_loss_anchor", "house_heat_loss_basis",
         "lower_floor_loss_anchor", "heat_loss_zone_entities", "cop_nominal_anchor",
         "solar_aperture_anchor", "buffer_tank_volume_anchor", "measured_cop", "snow_accum_cm",
-        "snow_accum_last", "last_heavy_snow", "freq_fallback", "updated_at",
+        "snow_accum_last", "last_heavy_snow", "freq_fallback", "moisture_mean", "updated_at",
     },
     "accuracy": {"peaks", "mode", "learner_entities"},
     "dhw_profile": set(), "dhw_draws": set(), "price_model": set(), "duty_switch": set(),
@@ -23725,7 +23726,7 @@ R.check(
 )
 R.check(
     "the envelope composes through caps_extra, never a second channel",
-    all(s in inspect.getsource(inspect.getmodule(_Coord)._solve_readings) + inspect.getsource(inspect.getmodule(_Coord).solve_record) for s in ("quiet_windows.tighten_caps(", "coord._capacity_caps(", "REASON_IDLE_CAPACITY", "quiet_windows.compose_with_silent(", "power_caps_extra=quiet.caps", "power_caps_reasons=quiet.cap_reasons"))
+    all(s in inspect.getsource(inspect.getmodule(_Coord)._solve_readings) + inspect.getsource(inspect.getmodule(_Coord).solve_record) + inspect.getsource(inspect.getmodule(_Coord).ceilings) for s in ("quiet_windows.tighten_caps(", "coord._capacity_caps(", "REASON_IDLE_CAPACITY", "quiet_windows.compose_with_silent(", "power_caps_extra=quiet.caps", "power_caps_reasons=quiet.cap_reasons"))
     and "np.minimum(caps, other)" in inspect.getsource(__import__("heatpump_optimizer.quiet_windows", fromlist=["tighten_caps"]).tighten_caps),
 )
 
@@ -24688,8 +24689,8 @@ R.check(
 )
 R.check(
     "colder outside means a higher room floor — the guard's whole physics",
-    mold_safe_room_floor(21.0, 60.0, -15.0, 0.75)
-    > mold_safe_room_floor(21.0, 60.0, 5.0, 0.75),
+    mold_safe_room_floor(15.0, -15.0, 0.75)
+    > mold_safe_room_floor(15.0, 5.0, 0.75),
 )
 
 
@@ -24899,8 +24900,8 @@ R.check(
 _r10st_rh = _mold_coord("100", mold_guard_enabled=True, indoor_humidity_entity="sensor.rh")
 R.check(
     "humidity read through InputReader keeps its window: 100 % is a reading",
-    _r10st_rh._indoor_humidity_value() == 100.0,
-    f"got {_r10st_rh._indoor_humidity_value()}",
+    _r10st_rh._mold_floor_series(_out5) is not None,
+    f"got {_r10st_rh._mold_floor_series(_out5)}",
 )
 
 # --- the T5 review round's regressions ------------------------------------------------
@@ -28995,8 +28996,7 @@ _g_hfresh = HeatPumpOptimizerCoordinator(
 )
 R.check(
     "a fresh humidity reading feeds the mold floor",
-    _g_hfresh._indoor_humidity_value() == 70.0
-    and _g_hfresh._mold_floor_series(np.array([-5.0, -10.0])) is not None,
+    _g_hfresh._mold_floor_series(np.array([-5.0, -10.0])) is not None,
 )
 _g_hstale = HeatPumpOptimizerCoordinator(
     FakeHass(
@@ -29012,8 +29012,7 @@ _g_hstale = HeatPumpOptimizerCoordinator(
 )
 R.check(
     "a frozen humidity sensor reads as no reading — the mold floor vanishes",
-    _g_hstale._indoor_humidity_value() is None
-    and _g_hstale._mold_floor_series(np.array([-5.0, -10.0])) is None,
+    _g_hstale._mold_floor_series(np.array([-5.0, -10.0])) is None,
     "failing safe is a floor that disappears, not one held raised forever",
 )
 
@@ -38706,7 +38705,7 @@ from heatpump_optimizer.dhw_schedule import (  # noqa: E402
 _wf_params = ThermalParameters.from_config(_mb_profiles.house())
 _wf_params.dhw_enabled, _wf_params.wood_tank_volume = True, 500.0  # the tank _wf_wood reads
 _wf_opt = _MbOpt(ThermalModel(_wf_params), _MbCfg(horizon_hours=1))
-_wf_windows, _ = _dhw_planner(_wf_opt)._effective_dhw_windows()
+_wf_windows, _ = _ct_sched.effective_windows(_wf_opt.model.params)
 _wf_hours = np.array([0.0, 1.0, 2.0, 6.0, 7.0, 17.0, 22.0])
 _wf_n = int(_wf_hours.size)
 _wf_dt = 1.0
@@ -38834,7 +38833,7 @@ _dp_plan, _ = _dhw_planner(_wf_opt)._build_dhw_requirements(
                  n=_wf_n, dt=_wf_dt, step_hours=_wf_hours, state=_dp_state),
     p_max=4.0,
 )
-_dp_win, _dp_learned = _dhw_planner(_wf_opt)._effective_dhw_windows()
+_dp_win, _dp_learned = _ct_sched.effective_windows(_wf_opt.model.params)
 (
     _,
     _,
@@ -38899,7 +38898,7 @@ import importlib.util as _ep_util  # noqa: E402
 from pathlib import Path as _EpPath  # noqa: E402
 
 _EP_CORE = (
-    "_dhw_planning_prices", "_baseline_dhw_economics", "_effective_dhw_windows",
+    "_dhw_planning_prices", "_baseline_dhw_economics",
     "_dhw_legionella_due", "_dhw_legionella_ceilings", "_dhw_legionella_plan",
     "_dhw_coil_wood_forecast", "_dhw_planner_draws", "_dhw_window_floors",
     "_build_dhw_requirements", "_dhw_cop_profile", "_plan_dhw_min_cost",
@@ -39037,6 +39036,7 @@ _PKG_DIR = _Path("custom_components/heatpump_optimizer")
 
 
 class _SysIdHost:
+    _optimization_result = None
     _run_system_identification = Coord._run_system_identification
     # #1523: the experiment consults the production freeze predicate, which
     # reads these four besides the pump signals; all clear here. Its ask is a
@@ -64661,7 +64661,7 @@ def _r7d203_coil_mismatches(wood_l):
 # 0.0058; at 200 L both are 0.232 (the null).
 def _r7d203_window_capacity(volume):
     opt, params = _r7d203_opt(volume)
-    windows, _ = _dhw_planner(opt)._effective_dhw_windows()
+    windows, _ = _ct_sched.effective_windows(opt.model.params)
     res = _dhw_planner(opt)._dhw_window_floors(
         params, windows, np.arange(96) * 0.25, None, 0.25, 96, None
     )
@@ -65132,7 +65132,7 @@ R.check(
 # legionella boost that is skipped, and the three planners' declines.
 def _r7d203_zero_capacity():
     opt, params = _r7d203_opt(0.0, dhw_cooling_rate=0.3)
-    windows, _ = _dhw_planner(opt)._effective_dhw_windows()
+    windows, _ = _ct_sched.effective_windows(opt.model.params)
     try:
         window = float(_dhw_planner(opt)._dhw_window_floors(
             params, windows, np.arange(24) * 1.0, None, 1.0, 24, None
@@ -70854,7 +70854,7 @@ _P6_READ_ONLY = {
         "buffer_tank_temp_entity", "dhw_temp_entity", "floor_return_temp_entity",
         "heat_pump_energy_entity", "heat_pump_power_entity", "house_power_entity", "hybrid_source_cost_entity",
         "indoor_temp_entity", "lower_floor_temp_entity", "mixing_valve_target_entity",
-        "outdoor_temp_entity", "pv_production_entity", "solar_radiation_entity",
+        "outdoor_temp_entity", "power_limit_entity", "pv_production_entity", "solar_radiation_entity",
         "valve_outlet_temp_entity", "wood_tank_bottom_entity", "wood_tank_top_entity",
     )},
     **{key: "a status flag read as on or off" for key in (
@@ -71368,7 +71368,7 @@ from heatpump_optimizer.coordinator import (  # noqa: E402
     HeatPumpOptimizerCoordinator as _SwCoord,
 )
 from heatpump_optimizer.const import CAPACITY_MIN_SAMPLES as _SW_CAP_MIN  # noqa: E402
-from heatpump_optimizer.dhw_planner import _dhw_windows_at as _sw_windows_at  # noqa: E402
+from heatpump_optimizer.dhw_schedule import windows_at_step as _sw_windows_at  # noqa: E402
 from heatpump_optimizer.narrative import group_by_reason as _sw_group  # noqa: E402
 from heatpump_optimizer.optimizer import (  # noqa: E402
     HeatPumpOptimizer as _SwOpt,
@@ -71471,7 +71471,7 @@ R.check(
     f"{_sw_duty}",
 )
 
-# dhw_planner._dhw_windows_at: holiday flags shorter than the horizon.
+# dhw_schedule.windows_at_step: holiday flags shorter than the horizon.
 _sw_normal, _sw_holiday = [(6, 7)], [(10, 11)]
 _sw_wparams = SimpleNamespace(
     dhw_weekly_windows=None, dhw_holiday_windows=_sw_holiday, dhw_day_windows=None,
@@ -73277,7 +73277,7 @@ def _r9p3_ready(rate, cold):
         200.0, dhw_cooling_rate=rate, dhw_setpoint=hi, dhw_min_temp=lo,
         dhw_idle_min_temp=lo,
     )
-    windows, _ = _dhw_planner(opt)._effective_dhw_windows()
+    windows, _ = _ct_sched.effective_windows(opt.model.params)
     res = _dhw_planner(opt)._dhw_window_floors(
         params, windows, np.arange(96) * 0.25, None, 0.25, 96, None
     )
@@ -90840,7 +90840,7 @@ def _sh_both(cold):
 
 
 _sh_boost_mod = importlib.import_module(_sa_pa.__package__ + ".boost")
-_sh_boost = lambda ch: SimpleNamespace(active=lambda c, _n: c == ch, full_block=lambda _n=None: False)  # noqa: E731
+_sh_boost = lambda ch: SimpleNamespace(running=lambda c, _n: c == ch, full_block=lambda _n=None: False)  # noqa: E731
 for _ms_name, _ms_got, _ms_want in (
     ("economy is a plan mode: an OFF three minutes into a run is held", _sh_at(12, False, 9, "on", mode="economy"), (None, True)),
     ("a fixed mode (comfort) passes an OFF three minutes into a run", _sh_at(12, False, 9, "on", mode="comfort"), (False, False)),
@@ -104006,7 +104006,7 @@ def _sk_inp(kw=3.5, ret=54.0, tank=None, unit=None, action=None):
     if unit is not None:
         config["space_setpoint_unit"] = unit
     return _sk_ns(mode="auto",
-        config=config, hass=FakeHass(states),
+        config=config, hass=FakeHass(states), fuse_kw=None,
         state=_sk_ns(outdoor_temperature=0.0, buffer_tank_temperature=40.0, floor_return_temperature=None),
         thermal=_sk_ns(params=None, curve_flow_temp=lambda _o: None),
         params=_sk_ns(min_electrical_power=1.5, max_electrical_power=5.5, **SEPARATE_TANK),
@@ -104545,7 +104545,7 @@ def _uc_sid_run(rise):
     seen, downs = [], []
     host = _lf_NS(active=True, stand_down=downs.append, samples=[])
     c._sysid = host
-    with _uc_mock.patch.object(_uc_sysid, "hold_reason", lambda s, frozen, cfg, now: seen.append(frozen) or frozen or "held"):
+    with _uc_mock.patch.object(_uc_sysid, "hold_reason", lambda s, frozen, cfg, now, _limit: seen.append(frozen) or frozen or "held"):
         _lf_aio.run(c._run_system_identification(np.array([1.0])))
     return seen, downs
 

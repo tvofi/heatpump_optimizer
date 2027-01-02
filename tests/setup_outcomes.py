@@ -1124,7 +1124,9 @@ def _run_coordinator_cycles(
         saturated = bool(np.nanmean(tot) >= 0.95 * p_max)
         # Check coordinator-supplied quiet caps across every capped step (no hard-coded row index).
         last_opt, last_inputs = solves[-1][2][0], solves[-1][2][1]
-        last_caps = last_inputs.limits.power_caps_extra
+        # Under a power limit that gives way, the most the plan may be held to: the lifted ceilings.
+        relief = last_inputs.limits.relief
+        last_caps = last_inputs.limits.power_caps_extra if relief is None else relief.caps
         if last_caps is not None:
             caps_arr = np.asarray(last_caps, dtype=float)
             mask = np.isfinite(caps_arr) & (np.arange(len(tot)) < len(caps_arr))
