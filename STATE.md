@@ -5,7 +5,7 @@ Done: step 4: tests/work_budgets.json (50 kinds of house on a full day of 96 qua
 
 Both raises were allowed on 2 January under mandate 8291310856. Memory: taken for 36 rows after a payment that took 42 to 51 % off a batch's peak. #5508's row: to be recorded at its measured value once the box is quiet.
 Merged: handoff-wip/r13-step-kernel-wip at 696222f63b. Live review findings 1 (clamped pump) and 2 (calls per gradient) repaired.
-Running: mutation pins with guard_pins.py and features_surface.py; the affected scripts a second time at the head.
-Next: triage what the pins leave, the CPU row, prepr, BODY.md's figures, handoff.
+Done: everything; see RESULT.md. Head 9bcb92555c79da45c4dc2bd1aafa8123d3fd63ca.
+For R13-QUICK-SOLVE: the quick solve under 9 s has no figure per kind.
 Full-day rows wanted of R13-STRESS-GUARD (96 quarters): one tank 35 l with one and with two zones; two tanks 100 l; second source 60 l.
 Ruled out: see design.md; a new test script of its own (tests/run.sh and tests/README.md would have to name it).
