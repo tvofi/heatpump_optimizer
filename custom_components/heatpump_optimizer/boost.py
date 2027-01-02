@@ -162,6 +162,9 @@ class _BoostCoord(Protocol):
     hass: Any
     entry: Any
 
+    @property
+    def mode(self) -> str: ...
+
     def adopt_action(self, action: CurrentAction) -> None: ...
 
 
@@ -478,6 +481,8 @@ _RESTORES: WeakKeyDictionary[Any, asyncio.Event] = WeakKeyDictionary()
 # cancel the pump ran at nameplate power and maximum displace until the
 # plan-stale gate. The same weak-map discipline as ``_STATES``.
 _PLAN_BASES: WeakKeyDictionary[Any, CurrentAction] = WeakKeyDictionary()
+# The operation mode each base was adopted in (``base_mode``).
+_BASE_MODES: WeakKeyDictionary[Any, str] = WeakKeyDictionary()
 
 
 def adopt_plan(coord: _BoostCoord, action: CurrentAction) -> None:
@@ -491,13 +496,19 @@ def adopt_plan(coord: _BoostCoord, action: CurrentAction) -> None:
     coordinator's ``adopt_action`` (#1739): the state transition has one
     owner.
     """
-    _PLAN_BASES[coord] = action
+    _PLAN_BASES[coord], _BASE_MODES[coord] = action, coord.mode
     coord.adopt_action(action)
 
 
 def plan_base(coord: Any) -> CurrentAction | None:
     """The plan base the last cycle adopted, which the overlay is laid on; None before any."""
     return _PLAN_BASES.get(coord)
+
+
+def base_mode(coord: Any) -> str | None:
+    """The operation mode :func:`plan_base` was adopted in; None before any. It is not the mode in force where
+    a mode was chosen and no cycle has adopted its action since, as while no price can be had."""
+    return _BASE_MODES.get(coord)
 
 
 def held_for(coord: Any) -> BoostState:
