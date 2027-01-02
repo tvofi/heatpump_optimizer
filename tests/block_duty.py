@@ -188,7 +188,7 @@ def _supply_switch_census() -> tuple[list, int]:
                     return replace(_snap(config={"heat_pump_switch_entity": entity, "frost_hold": True}),
                                    hass=hass, outdoor_c=-10.0)
                 inp, old = snap(timedelta(minutes=2)), snap(H)
-                quiet = SimpleNamespace(active=lambda *_a: False, full_block=lambda *_a: False)
+                quiet = SimpleNamespace(running=lambda *_a: False, full_block=lambda *_a: False)
                 block = _panel_coord(config={"heat_pump_mode_entity": "select.mode", "heat_pump_switch_entity": entity},
                                      states={"select.mode": FakeState("cool"), entity: FakeState(state)})
                 _press_all(block)
@@ -2362,7 +2362,7 @@ def _ledger_kept() -> None:
     def _dl_source(speaks, active):
         _dl_sh.step_supply = lambda inp, boosts, now: True if speaks else None
         try:
-            return _dl_sh.supply_source(None, SimpleNamespace(active=lambda c, now: c in active), _dl_past)
+            return _dl_sh.supply_source(None, SimpleNamespace(running=lambda c, now: c in active), _dl_past)
         finally:
             _dl_sh.step_supply = _dl_ss
 

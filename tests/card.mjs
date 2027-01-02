@@ -16684,6 +16684,24 @@ check("without an indoor reading the corner now label is absent",
     c.boostStrip.disconnect();
   }
   {
+    const told = (boost, lang, attrs = {}) => {
+      const states = withBoost({ [SPACE_SW]: { ...running(2, 30), attributes: { ...running(2, 30).attributes, ...attrs } } });
+      for (const id of Object.keys(states).filter((k) => k === DEFAULT_SPACE || k === DEFAULT_DHW)) {
+        states[id] = { ...states[id], attributes: { ...states[id].attributes, currency: "SEK", power_limit: { limit_kw: 0.5, boost } } };
+      }
+      const c = build(states, lang ? { language: lang } : undefined);
+      const out = dump(c);
+      c.boostStrip.disconnect();
+      return out;
+    };
+    const over = { power_kw: 3.5, until: "2026-02-10T14:30:00+01:00", energy_kwh: 6, cost: 12.25 };
+    const lines = [told(over), told({ ...over, until: null }), told(null), told(over, undefined, { waits_for_fuse: true })]
+      .map((d) => (/class="boost-line">([^<]*(?:limit|fuse)[^<]*)</.exec(d) || [])[1] || null);
+    check("boost: over another automation's limit the row says by how much and at what cost, an hour's where no end is known; waiting for the fuse says so",
+      /^Over the power limit of 0\.5.kW: 6\.0.kWh above it, about 12\.25.SEK$/.test(lines[0]) && /each hour/.test(lines[1]) && lines[2] === null
+      && lines[3] === "Waits for room under the main fuse", JSON.stringify(lines));
+  }
+  {
     const { c, calls } = wired(withBoost({ [BLK_SPACE]: running(4, 60), [BLK_DHW]: running(2, 60) }));
     const d = dump(c);
     check("block: running shows the later end as a countdown with its bar",
