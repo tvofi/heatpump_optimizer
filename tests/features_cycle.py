@@ -1268,7 +1268,7 @@ class _SpResult:
     zone_temps: object = _sp_field(default_factory=dict)
     upper_temp_trajectory: object = ()
     lower_temp_trajectory: object = ()
-    room_temp_trajectory: object = ()
+    room_temp_trajectory: object = (21.0, 21.0, 21.0)
     solve_band: object = None
     savings_percentage: float = 0.0
     predicted_cost: float = 0.0
@@ -1292,7 +1292,7 @@ def _sp_rig(*, stopping=False, enough=True, during=None, release=None):
     record = SimpleNamespace(
         optimizer=lambda: SimpleNamespace(get_current_action=lambda r, now: {"by": "record"}),
         inputs=SolveInputs(state=None, forecast=None), band=SimpleNamespace(as_dict=lambda: {"top": 1.0}),
-        params=SimpleNamespace(dhw_enabled=False))
+        params=SimpleNamespace(dhw_enabled=False, zone_groups=()))
     horizon = SimpleNamespace(has_min_prices=lambda: enough, prices=_sp_np.zeros(4), price_known=_sp_np.ones(4),
                               wind_speeds=[0.0], precipitation=[0.0], solar_radiation=[0.0])
 
@@ -1426,11 +1426,11 @@ R.check("a re-cut stamps and re-lays the boost; it adopts only where a plan is h
         _sp_empty == ["stamp", "overlay"] and _sp_calls == ["adopt", "stamp", "overlay"]
         and _sp_seen["action"] == {"by": "cutter"}, f"{_sp_empty} {_sp_calls} {_sp_seen.get('action')}")
 
-_sp_record = SimpleNamespace(inputs=SolveInputs(state=None, forecast=None))
+_sp_record = SimpleNamespace(optimizer=SimpleNamespace, inputs=SolveInputs(state=None, forecast=None), params=SimpleNamespace(zone_groups=()))
 _sp_p = _sp_rig()[0]
-_sp_cold = _sp_p._inputs(_sp_record).plan
+_sp_cold = _sp_p._job(_sp_record)[1].plan
 _sp_p.hub.result = _SpResult(power_schedule=_sp_np.array([1.0, 2.0]))
-_sp_seed = _sp_p._inputs(_sp_record).plan.heating
+_sp_seed = _sp_p._job(_sp_record)[1].plan.heating
 _sp_was = _sp_seed.tolist()
 _sp_seed[0] = 9.0
 R.check("warm start: a held plan goes into the solve's inputs as a copy; without one there is none",

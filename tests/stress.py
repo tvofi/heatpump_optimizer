@@ -7027,5 +7027,28 @@ if __name__ == "__main__":
         f"{float(np.sum(with_fire['result'].dhw_power_schedule)):.2f}",
     )
 
+    R.section("Quick solve per kind of house (R13-QUICK-SOLVE, ADR-R13-007)")
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dev", "audit", "harnesses"))
+    import r13_quick_solve as quick_houses  # noqa: E402
+
+    #: The seconds a quick answer may take on a Raspberry Pi 4. A kind above it stands in the table with its figure, which may only fall.
+    QUICK_LIMIT_S = 9.0
+    _quick_held = quick_houses.recorded()
+    _quick_over = {kind: held["quick_s"] for kind, held in _quick_held.items() if held["quick_s"] > QUICK_LIMIT_S}
+    print(f"  {len(_quick_held)} kinds of house, {len(_quick_over)} with a quick answer over {QUICK_LIMIT_S:.0f} s: {_quick_over}")
+    R.check(
+        "every kind of house has its quick and its whole solve's time recorded, apart (tests/work_budgets.json)",
+        set(_quick_held) == set(quick_houses.KINDS) and all(held["quick_s"] > 0.0 and held["pi4_s"] > 0.0 for held in _quick_held.values()),
+        f"{sorted(set(quick_houses.KINDS) ^ set(_quick_held))}",
+    )
+    _quick_now = {
+        kind: max(row["pi4_s"] for row in quick_houses.rows_of(kind, ["much cooler", "wish"], ("quick",)))
+        for kind in ("one zone, radiators", "two zones", "two zones, tank 200 l", "combi store, layered, one zone, 300 l")
+    }
+    R.check(
+        "a kind of house whose quick answer is recorded under the limit stays under it",
+        all(_quick_held[kind]["quick_s"] <= QUICK_LIMIT_S and now <= QUICK_LIMIT_S for kind, now in _quick_now.items()),
+        f"{_quick_now}",
+    )
 
     sys.exit(R.close("STRESS CHECKS"))

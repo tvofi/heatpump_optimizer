@@ -78,7 +78,7 @@ from .fd_gradient import (
 )
 from .manual_plan import _pin_is_free
 from .comfort_floor import FloorRaise, mark_room_floor, solve_floor, stacked_raises
-from .plan_in_hand import PlanInHand
+from .plan_in_hand import PlanInHand, room_tracks, starts as starts_of, sure
 from .payload import (
     CurrentAction,
     IDLE_REASONS,
@@ -1691,6 +1691,7 @@ def _multi_start_minimize(
     if not ended:
         raise last_error or ValueError("all starting points failed")
     ended.sort(key=lambda end: end[0])
+    work.current().searches.append([(score, float(np.sum(res.x))) for score, res in ended])
     best = ended[0][1]
     best.fun = ended[0][0]  # a failed line search leaves another point's value
     best.evaluations = evaluations_in_order([kept[index] for index in sorted(kept)])
@@ -1738,19 +1739,6 @@ def _price_guess_weights(prices: np.ndarray) -> np.ndarray:
         return smooth
     ranks = np.argsort(np.argsort(prices)).astype(float)
     return 1.0 - 0.8 * ranks / float(max(len(prices) - 1, 1))
-
-
-def _cap_tighten_starts(
-    prev: np.ndarray,
-    power_caps: np.ndarray,
-    prices: np.ndarray,
-    dt: float,
-    p_max: float,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Starting points for a buffer-cap re-solve (#234)."""
-    clipped = np.minimum(np.asarray(prev, dtype=float), power_caps)
-    energy = float(np.sum(clipped) * dt)
-    return clipped, np.minimum(_price_ranked_start(prices, energy, p_max, dt), power_caps)
 
 
 def _arm_state(opt: HeatPumpOptimizer, state: tuple[Any, ...] | None = None) -> tuple[Any, ...]:
@@ -2475,6 +2463,7 @@ class OptimizationResult:
     work_budget: float | None = None
     work_spent: float = 0.0
     work_dropped: dict[str, int] = field(default_factory=dict)
+    sure: bool | None = None  #: whether a quick answer can be shown before the whole solve's; None for a whole one
     # Cost of restoring heat the plan left unstored at the end of the horizon.
     # Excluded from predicted_cost (which is what will actually be spent in the
     # window) but charged against the savings so borrowed heat is not counted
@@ -2990,10 +2979,10 @@ class _Horizon:
     #: 2 off), carried for publication only — the caps and the mask above
     #: are what the solve itself reads. ``None`` when no window is in force.
     quiet_actions: np.ndarray | None = None
-    #: Extra L-BFGS-B starting points for a cap-tightened re-solve (#234).
-    #: Prepended ahead of the usual candidates so the solver can escape the
-    #: kink at a lowered ceiling instead of re-descending onto it.
+    #: Starting points ahead of the usual ones: the plan in hand, or the plan a lowered ceiling cut (#234).
     extra_starts: tuple[np.ndarray, ...] | None = None
+    few_starts: bool = False  #: beside them the one best usual start (``plan_in_hand.starts``)
+    both_arm: str = _BOTH  #: what a stage call's both arm runs; a quick solve drops the unpriced descent
     #: Away/holiday floor drop, and what raised ``temp_min_bounds`` from where (#3616, #5066).
     away_floor_drops: np.ndarray | None = None
     floor_raise: FloorRaise | None = None
@@ -3112,6 +3101,8 @@ class SolveInputs:
     compressor_running: bool = False
     approach: runs.Approach | None = None  # a run's learned first steps, read as received draw
     plan: PlanInHand | None = None  #: the plan that runs, as it was made
+    quick: bool = False  #: answer from ``plan`` and one usual start, and say whether that is sure (``OptimizationResult.sure``)
+    asked: bool = True  #: the caller changed something ``plan`` was solved under; a quick answer to nothing is sure to stand still
     instead: Callable[[Any, Any, Any], NoReturn] | None = None  # takes the set-up horizon in the descent's place (``whatif.reference_cost``)
 
 
@@ -3412,6 +3403,18 @@ def _judged(result: OptimizationResult, two_zone: bool, floors: np.ndarray) -> t
     if np.ndim(floors) > 1:
         return binding_room(np.array(list(result.zone_temps.values())), floors)
     return np.asarray(result.sensor_trajectory(two_zone), dtype=float), floors
+
+
+def _floor_gaps(result: OptimizationResult, two_zone: bool, floors: np.ndarray, n_steps: int) -> np.ndarray:
+    """How far a plan's judged room is under its floor per step, K; negative above it."""
+    trajectory, floors = _judged(result, two_zone, floors)
+    # Trajectories carry n+1 entries with index 0 the *initial* state, as the objectives read them (`room_t[1:]` vs
+    # bounds): judging the starting temperature would blame a cap for the weather, dropping the last would miss a
+    # breach at the horizon's edge.
+    planned = trajectory[1:] if trajectory.size > n_steps else trajectory
+    steps = min(planned.size, floors.size)
+    gaps: np.ndarray = floors[:steps] - planned[:steps]
+    return gaps
 
 
 def _comfort_bounds(
@@ -4487,7 +4490,9 @@ class HeatPumpOptimizer:
         # channel left ``None`` stays fully automatic and costs nothing.
         space_pins = self._normalise_pins(space_pins, n_steps)
         dhw_pins = self._normalise_pins(dhw_pins, n_steps)
-        self._dhw_requirement, meter = None, work.begin(limits.work_budget)
+        in_hand = inputs.plan and inputs.plan.at(start_time, n_steps, dt)
+        quick = bool(inputs.quick and in_hand)
+        self._dhw_requirement, meter = None, work.begin(limits.work_budget, quick)
         released_space: set[int] = set()
         released_dhw: set[int] = set()
 
@@ -4495,17 +4500,14 @@ class HeatPumpOptimizer:
         power_caps = solve_lead.space_caps(power_caps, limits.held_kw, n_steps, self.model.params)
         repair_caps = power_caps if throttling else None  # lowered in place by the cap repair
 
-        # Per-step valve target schedule, set by the hold-candidate pass below
-        # and read by every solve and re-simulation through the closure.
-        valve_targets: np.ndarray | None = None
-
         # Solve, then check the solved trajectory against the hard safety lines,
         # release any forced-off pin that would breach one, and solve again.
         # The comfort and tank floors are *soft* penalties in the objective, so
         # clamping a step off does not actually protect the house or tank — only
         # re-solving with the offending pin freed does.
         def _solve(
-            extra_starts: tuple[np.ndarray, ...] | None = None, branch: bool = False,
+            extra_starts: tuple[np.ndarray, ...] | None = None, branch: bool = False, few: bool = quick,
+            valve_targets: np.ndarray | None = None,
         ) -> OptimizationResult:
             horizon = _Horizon(
                 initial_state=initial_state,
@@ -4544,6 +4546,8 @@ class HeatPumpOptimizer:
                 off_steps=solve_lead.hot_water_off(off_steps, limits.held_kw, n_steps),
                 held_kw=limits.held_kw,
                 extra_starts=extra_starts,
+                few_starts=few,
+                both_arm=_OPERAND if quick else _BOTH,
                 away_floor_drops=away_drops,
                 floor_raise=floor_raise,
                 raw_prices=raw_prices,
@@ -4554,13 +4558,10 @@ class HeatPumpOptimizer:
                 inputs.instead(self, horizon, planner if dhw_enabled else None)
             return self._optimize_with_dhw(horizon, planner) if dhw_enabled else self._optimize_space_only(horizon)
 
-        # #1295: the plan in hand is one extra candidate on the FIRST solve only: a later one corrects a plan
-        # the caller already changed. Scored against every structural seed, a stale plan can lose, never win.
         self._approach = inputs.approach
         # Later rungs ship per stage call's lowest (``_first_solve_branches``).
-        in_hand = inputs.plan and inputs.plan.at(start_time, n_steps, dt)
-        result = _solve(in_hand and (np.clip(in_hand.heating, 0.0, self.model.params.max_electrical_power),), branch=_first_solve_branches(
-            self, space_pins, dhw_pins, repair_caps is not None))
+        branch = _first_solve_branches(self, space_pins, dhw_pins, repair_caps is not None)
+        result, valve_targets = self._first_solve(_solve, in_hand, quick, branch, prices, temp_min_bounds)
 
         # A blocked channel is withheld from the release loop entirely. Its
         # floor IS breached — that is the whole point, and the plan reports it
@@ -4622,44 +4623,13 @@ class HeatPumpOptimizer:
                         )
                     result = _solve()
 
-        # --- The hold candidate: can a commanded valve wait for the peak? ---
-        #
-        # A fixed-curve valve starts feeding the house the moment the tank is
-        # warmer than the curve, so storage mostly shifts the hours right
-        # after charging (measured in v3.10.0 at roughly a fifth of the
-        # analytical value). A valve the optimizer can *command* does not have
-        # to: lower the curve to the comfort floor between charging and the
-        # price peak and the tank holds its heat for when it is worth most.
-        #
-        # The schedule is a derived candidate, not a rule: guessed from the solved plan's structure,
-        # re-solved in full, and adopted only if it ranks below the fixed target (``_better_objective``),
-        # which makes a heuristic safe here. At flat prices no candidate is proposed: the null control.
-        # Gated on smart_write with a write entity (nothing else can actuate it, #4586), on the tank being a real store, and away
-        # from manual pins: the pin-safety loop above has finished, and a hand-pinned day is not the day
-        # to get clever with the valve.
-        if (
-            mixing_valve.can_schedule_store(self.model.params)
-            and space_pins is None
-            and dhw_pins is None
-            and np.isfinite(result.objective_value)
-        ):
-            schedule = self._derive_hold_schedule(
-                np.asarray(result.power_schedule), prices, temp_min_bounds
-            )
-            if schedule is not None:
-                valve_targets = schedule
-                candidate = _solve()
-                if _better_objective(result, candidate) is candidate:
-                    _LOGGER.debug("Valve hold schedule adopted: objective %.3f -> %.3f",
-                                  result.objective_value, candidate.objective_value)
-                    result = candidate
-                else:
-                    valve_targets = None
+        if not quick and space_pins is None and dhw_pins is None:
+            result, valve_targets = self._with_hold_schedule(result, prices, temp_min_bounds, _solve)
 
         if repair_caps is not None:
             result = self._repair_throttled_buffer_caps(
                 weather, initial_state, result, repair_caps, dt,
-                prices, step_hours, valve_targets, _solve,
+                step_hours, valve_targets, partial(_solve, valve_targets=valve_targets),
             )
 
         result.work_budget, result.work_spent, result.work_dropped = meter.budget, meter.spent, meter.dropped
@@ -4669,6 +4639,9 @@ class HeatPumpOptimizer:
         result.mode_blocked_space = bool(space_blocked)
         result.mode_blocked_dhw = bool(dhw_blocked)
         result.dhw_room_kw = room_kw(limits.dhw_pins, dhw_blocked, off_steps, caps_extra_arr, n_steps, self.model.params, self.config.clamp_planned_levels)
+
+        if quick:
+            result.sure = not inputs.asked or self._sure(in_hand, result, temp_min_bounds, meter)
 
         existing_info = result.predictive_info if result.predictive_info else {}
         result.predictive_info = {**forecast_analysis, **existing_info}
@@ -4831,15 +4804,7 @@ class HeatPumpOptimizer:
         """
         gaps = None
         if power_caps_extra is not None or space_blocked or _padded_mask(off_steps, n_steps) is not None:
-            trajectory, floors = _judged(result, self.model.params.two_zone_enabled, temp_min_bounds)
-            # Trajectories carry n+1 entries with index 0 the *initial*
-            # state — the same convention the objectives use (`room_t[1:]`
-            # vs bounds). Judging the starting temperature against the cap
-            # would blame the fuse for the weather; dropping the last step
-            # would miss a breach at the horizon's edge.
-            planned = trajectory[1:] if trajectory.size > n_steps else trajectory
-            steps = min(planned.size, floors.size)
-            gaps = floors[:steps] - planned[:steps]
+            gaps = _floor_gaps(result, self.model.params.two_zone_enabled, temp_min_bounds, n_steps)
             result.predictive_info["power_cap_breach_c"] = round(float(np.max(gaps, initial=0.0)), 3)
 
         if space_blocked:
@@ -4881,11 +4846,12 @@ class HeatPumpOptimizer:
             return (off := _lower_bound_start(bounds)), "optimal", float(objective(off, dhw_plan))
         guess = np.minimum(np.clip(guess, 0.0, p_max), headroom)
         guess = self._seed_pinned_guess(guess, bounds)
-        starts = [*(h.extra_starts or ()), *([guess] if warm_start is not None else _dhw_space_starts(
-            guess, init_base, reference_power, headroom, prices, p_max, dt, self.model.params.several_zones))]
+        starts = [*(h.extra_starts or ()), guess] if warm_start is not None else starts_of(h.extra_starts, _dhw_space_starts(
+            guess, init_base, reference_power, headroom, prices, p_max, dt, self.model.params.several_zones),
+            bounds, lambda rows: objective_batch(rows, dhw_plan), h.few_starts)
         descent = _descent_pair(self, objective, objective_batch)[0]
         try:
-            res, relaxed = _relaxed_plans(self, rescope, scope, headroom, starts, dhw_plan, arm)
+            res, relaxed = _relaxed_plans(self, rescope, scope, headroom, starts, dhw_plan, h.both_arm if arm == _BOTH else arm)
             power, shipped = _commit_runs(
                 self, h, scope, relaxed, dhw_plan, 300,
                 (lambda start: rescope(start)[1]) if _priced_stops(self) else None,
@@ -4985,6 +4951,51 @@ class HeatPumpOptimizer:
         targets[hold] = floors[hold]
         return targets
 
+    def _first_solve(
+        self, solve: Callable[..., OptimizationResult], in_hand: PlanInHand | None, quick: bool, branch: bool,
+        prices: np.ndarray, temp_min_bounds: np.ndarray,
+    ) -> tuple[OptimizationResult, np.ndarray | None]:
+        """The first solve, and the valve targets it kept: the plan in hand is one extra candidate of it (#1295).
+
+        Of the first only: a later one corrects a plan the caller already changed. Scored against the structural seeds, a stale
+        plan can lose, never win. A quick solve runs one arm, at the valve targets that follow from the plan in hand.
+        """
+        if in_hand is None:
+            return solve(branch=branch), None
+        targets, params = None, self.model.params
+        if quick and in_hand.sets_valve and mixing_valve.can_schedule_store(params):
+            targets = self._derive_hold_schedule(in_hand.heating, prices, temp_min_bounds)
+        start = np.clip(in_hand.heating, 0.0, params.max_electrical_power)
+        return solve((start,), branch=branch and not quick, valve_targets=targets), targets
+
+    def _with_hold_schedule(
+        self, result: OptimizationResult, prices: np.ndarray, temp_min_bounds: np.ndarray, solve: Callable[..., OptimizationResult],
+    ) -> tuple[OptimizationResult, np.ndarray | None]:
+        """``result``, or the plan a commanded valve waits for the peak in, where that ranks lower; and its valve targets.
+
+        A fixed-curve valve starts feeding the house the moment the tank is warmer than the curve, so storage mostly shifts the
+        hours right after charging (measured in v3.10.0 at roughly a fifth of the analytical value). One the optimizer can
+        command does not have to: at the comfort floor between charging and the peak, the tank holds its heat for when it is worth most.
+
+        The schedule is a guess from the solved plan's structure, re-solved in full and adopted only if it ranks below the fixed
+        target, which makes a heuristic safe. At flat prices none is proposed: the null control. Only where the valve has a write
+        entity (#4586) and the tank is a real store, and never on a hand-pinned day, which the caller sees to.
+        """
+        if not (mixing_valve.can_schedule_store(self.model.params) and np.isfinite(result.objective_value)):
+            return result, None
+        schedule = self._derive_hold_schedule(np.asarray(result.power_schedule), prices, temp_min_bounds)
+        if schedule is None or _better_objective(result, candidate := solve(valve_targets=schedule)) is result:
+            return result, None
+        _LOGGER.debug("Valve hold schedule adopted: objective %.3f -> %.3f", result.objective_value, candidate.objective_value)
+        return candidate, schedule
+
+    def _sure(self, in_hand: PlanInHand, result: OptimizationResult, temp_min_bounds: np.ndarray, meter: work.Work) -> bool:
+        """Whether the quick answer ``result`` can be shown (``plan_in_hand.sure``): never one that failed or ran out of budget."""
+        params, heating = self.model.params, np.asarray(result.power_schedule)
+        short_k = float(np.max(_floor_gaps(result, params.two_zone_enabled, temp_min_bounds, len(heating))))
+        coldest = np.min(room_tracks(result, params), axis=0)[1:]
+        return not (_failed(result.status) or meter.dropped) and sure(in_hand, heating, coldest, short_k, meter.searches)
+
     def _tighten_buffer_caps(
         self,
         weather: WeatherSeries,
@@ -5027,12 +5038,12 @@ class HeatPumpOptimizer:
         result: OptimizationResult,
         power_caps: np.ndarray,
         dt: float,
-        prices: np.ndarray,
         step_hours: np.ndarray,
         valve_targets: np.ndarray | None,
         solve: Callable[..., OptimizationResult],
     ) -> OptimizationResult:
-        """Re-solve after lowering ceilings where the tank clamp refused heat.
+        """Re-solve after lowering ceilings where the tank clamp refused heat, from the plan that broke them, cut to them (#234),
+        and the one usual start that scores best: every usual start once more took a small tank up to half the solve's time again (#5438).
 
         Plans are ranked by heat that arrives: a plan sending less refused heat
         into a full store beats one whose lower score credits refused draw.
@@ -5050,8 +5061,7 @@ class HeatPumpOptimizer:
             if not work.current().affords_repair(first=round_index == 0):
                 break
             state = _arm_state(self)
-            again = solve(_cap_tighten_starts(
-                np.asarray(result.power_schedule, dtype=float), power_caps, prices, dt, self.model.params.max_electrical_power))
+            again = solve((np.minimum(np.asarray(result.power_schedule, dtype=float), power_caps),), few=True)
             next_refused, ref_next = _check(again)
             if _better_arrived(result, again, ref_cur, ref_next) is result:
                 _arm_state(self, state)
@@ -5348,7 +5358,7 @@ class HeatPumpOptimizer:
         move_starts = (
             partial(_with_group_continuation, self, len(h.extra_starts or ()), (descent, descent_batch), bounds)
             if self.model.params.nzone_active else partial(_with_continuation, self, (descent, free_batch), bounds, score_batch=descent_batch))
-        starts = [*(h.extra_starts or ()), *starts]
+        starts = starts_of(h.extra_starts, starts, bounds, objective_batch, h.few_starts)
         try:
             result = _multi_start_minimize(
                 descent, starts, bounds, maxiter=200, batch_objective=descent_batch, move_starts=move_starts, free_batch=free_batch)

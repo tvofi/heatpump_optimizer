@@ -2289,17 +2289,18 @@ def _crp_pin_676e8bfb():
 def _crp_plan(levels):
     return SimpleNamespace(
         power_schedule=levels, timestamps=[datetime(2026, 1, 15, 0, 15 * k) for k in range(len(levels))], dhw_power_schedule=[],
-        valve_target_schedule=[], zone_temps={}, upper_temp_trajectory=[], lower_temp_trajectory=[], room_temp_trajectory=[])
+        valve_target_schedule=[], zone_temps={}, upper_temp_trajectory=[], lower_temp_trajectory=[], room_temp_trajectory=[21.0] * 5)
 
 
 def _crp_pin_b028ad9d():
     """The plan in hand goes into the next solve's inputs; without one there is none."""
     from heatpump_optimizer.optimizer import SolveInputs
     co = _crp_mod()
-    pipe, record = co.SolvePipeline(None, None), SimpleNamespace(inputs=SolveInputs(state=None, forecast=None))
-    cold = pipe._inputs(record).plan
+    pipe = co.SolvePipeline(SimpleNamespace(optimizer=lambda r: r.name), None)
+    record = SimpleNamespace(name="its own", inputs=SolveInputs(state=None, forecast=None), params=SimpleNamespace(zone_groups=()))
+    own, cold = pipe._job(record)
     pipe.hub.result = _crp_plan([0.5, 1.5, 2.5, 0.0])
-    return cold is None and [float(v) for v in pipe._inputs(record).plan.heating] == [0.5, 1.5, 2.5, 0.0]
+    return own == "its own" and cold.plan is None and [float(v) for v in pipe._job(record)[1].plan.heating] == [0.5, 1.5, 2.5, 0.0]
 
 
 def _crp_manual_coord(with_override):
@@ -14010,7 +14011,7 @@ def _r12_4952_optimizer_solve_pins() -> dict[str, bool]:
     res_br = replace(res_z, zone_temps={}, predictive_info={})
     opt_1z._publish_breach_reports(res_br, np.array([1.0]), False, False, 2, np.array([22.0]))
     h_blk = SimpleNamespace(n_steps=2, dt=0.25, prices=np.ones(2), space_blocked=True, space_pins=None,
-                            dhw_pins=None, extra_starts=None, power_caps=None, power_caps_extra=None, off_steps=None)
+                            dhw_pins=None, extra_starts=None, few_starts=False, both_arm="both", power_caps=None, power_caps_extra=None, off_steps=None)
     _ob_s, _ob_b = (lambda x, _d: float(np.sum(x))), (lambda r, _d: np.sum(r, axis=1))
     ss_blk = opt_1z._solve_space(np.zeros(2), None, h_blk, 3.0, np.zeros(2), np.zeros(2), _ob_s, _ob_b)
     with mock.patch.object(opt_mod, "_relaxed_plans", side_effect=RuntimeError("boom")):
@@ -16210,9 +16211,8 @@ def _r12_slow_device_final_pins() -> dict[str, bool]:
     work.begin(100.0).charge(90.0)
     with mock.patch.object(opt_rep, "_tighten_buffer_caps", lambda *_a, **_k: True), \
          mock.patch.object(om, "_refused_heat", lambda *_a, **_k: (none1, none1, None)), \
-         mock.patch.object(om, "_cap_tighten_starts", lambda *_a, **_k: ()), \
          mock.patch.object(om, "_better_arrived", lambda _c, nxt, *_a: nxt):
-        opt_rep._repair_throttled_buffer_caps(None, None, done0, np.ones(1), 0.25, np.zeros(1), np.full(1, 0.25), None, lambda _s: solved_rep.append(1) or SimpleNamespace(**vars(done0)))
+        opt_rep._repair_throttled_buffer_caps(None, None, done0, np.ones(1), 0.25, np.full(1, 0.25), None, lambda _s, few: solved_rep.append(1) or SimpleNamespace(**vars(done0)))
     work.begin(None)
     opt_rep_ok = solved_rep == []
 

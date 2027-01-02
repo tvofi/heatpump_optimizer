@@ -14031,6 +14031,8 @@ def _qs_at(hours, made=_qs_made, steps=96, dt=0.25):
 
 R.check("a plan an hour old is cut by four steps, and its end holds what it does a day before",
         _qs_at(1) == [*range(4, 96), *range(4)] and _qs_at(0) == _qs_day.tolist(), str(_qs_at(1)))
+R.check("the coldest room of a cut plan is known only as far as the plan reaches",
+        len(_qs_made.at(_QS_T0 + timedelta(hours=1), 96, 0.25).coldest) == 92 and len(_qs_made.at(_QS_T0, 96, 0.25).coldest) == 96)
 R.check("a plan that covers no more than half of the new horizon, or starts after it, is no plan in hand; one step more is one",
         _qs_at(12) is None and _qs_at(-0.25) is None and _qs_at(11.75) is not None and _qs_at(0, _qs_in_hand([1.0] * 48, _QS_T0)) is None,
         f"{_qs_at(12)} {_qs_at(-0.25)}")
@@ -14041,6 +14043,91 @@ R.check("a plan over a day and a half ends with the step a day before, once, not
 R.check("a plan of half hours is read on a grid of quarters by its own step",
         _qs_at(0.5, _qs_in_hand(np.arange(48), _QS_T0, dt_hours=0.5))[:5] == [1.0, 1.0, 2.0, 2.0, 3.0])
 R.check("no plan, and a plan of one step, is none",
-        _qs_plan.PlanInHand.of(None) is None and _qs_plan.PlanInHand.of(SimpleNamespace(timestamps=[_QS_T0])) is None)
+        _qs_plan.PlanInHand.of(None, None) is None and _qs_plan.PlanInHand.of(SimpleNamespace(timestamps=[_QS_T0]), None) is None)
+
+_qs_usual = [np.array([2.0, 9.0]), np.array([1.0, 1.0]), np.array([0.5, 2.0])]
+_qs_extra, _qs_bounds = (np.array([3.0, 3.0]),), [(0.0, 4.0), (0.5, 4.0)]
+
+
+def _qs_starts(target, few):
+    return [x.tolist() for x in _qs_plan.starts(_qs_extra, _qs_usual, _qs_bounds, lambda rows: np.abs(rows - target).sum(axis=1), few)]
+
+
+R.check("a whole solve starts from the plan in hand and every usual start; a quick one from the plan and the usual one that scores best, in "
+        "its bounds, the lowest schedule included",
+        _qs_starts([1.0, 1.0], False) == [[3.0, 3.0], [2.0, 9.0], [1.0, 1.0], [0.5, 2.0]] and _qs_starts([1.0, 1.0], True) == [[3.0, 3.0], [1.0, 1.0]]
+        and _qs_starts([2.0, 4.0], True) == [[3.0, 3.0], [2.0, 4.0]] and _qs_starts([0.0, 0.5], True) == [[3.0, 3.0], [0.0, 0.5]],
+        f"{_qs_starts([2.0, 4.0], True)} {_qs_starts([0.0, 0.5], True)}")
+
+
+def _qs_sure(heating=1.1, room=21.0, short_k=-1.0, searches=()):
+    return _qs_plan.sure(_qs_in_hand([1.0] * 4, _QS_T0).at(_QS_T0, 4, 0.25), np.full(4, heating), np.full(4, room), short_k, searches)
+
+
+R.check("sure: a plan that moved, by what it buys or by its coldest room, either way; not one that stood still",
+        _qs_sure() and _qs_sure(0.9) and _qs_sure(1.0, 21.2) and _qs_sure(1.0, 20.8) and not _qs_sure(1.0) and not _qs_sure(1.019, 21.09)
+        and not _qs_sure(0.981, 20.91))
+R.check("not sure: a room stays under the floor asked for", _qs_sure(short_k=0.09) and not _qs_sure(short_k=0.11))
+_qs_split, _qs_far, _qs_same = [(100.0, 10.0), (102.9, 11.0)], [(100.0, 10.0), (103.1, 11.0)], [(100.0, 10.0), (100.5, 10.4)]
+R.check("not sure: two descents of one search end near the same score with plans that buy different amounts; null: a worse one, a like one, "
+        "two searches that differ, a score under zero",
+        not _qs_sure(searches=[_qs_same, _qs_split]) and _qs_sure(searches=[_qs_far]) and _qs_sure(searches=[_qs_same])
+        and _qs_sure(searches=[[(100.0, 10.0)], [(100.0, 20.0)]]) and not _qs_sure(searches=[[(-100.0, 10.0), (-98.0, 11.0)]]))
+R.check("a quick solve gets two fifths of the budget of a whole one, and none where there is none",
+        (_qs_work.begin(1000.0, True).budget, _qs_work.begin(1000.0).budget, _qs_work.begin(None, True).budget) == (400.0, 1000.0, None))
+
+
+def _qs_solve(warmer=0.0, *, later_h=0, two_zone=False, hot=False, config=None, **how):
+    """One solve of a light house with radiators on a winter day, its target ``warmer``; the plan and the starts of each search."""
+    cfg = {**_qs_house(two_zone=two_zone, dhw=hot), **(config or {})}
+    params = _FrTP.from_config(cfg)
+    params.dhw_enabled, params.slab_thermal_mass = hot, 0.5
+    opt = _qs_opt.HeatPumpOptimizer(_qs_opt.ThermalModel(params), _qs_opt.OptimizationConfig(
+        horizon_hours=24, time_step_minutes=15, target_temp=21.0 + warmer, min_temp=19.0, max_temp=24.0))
+    start, searches, real = _QS_T0 + timedelta(hours=later_h), [], _qs_opt._multi_start_minimize
+    out, wind, rain, sun = _qs_weather("winter_mild", start)
+
+    def seen(objective, candidates, *rest, **more):
+        searches.append([np.asarray(c, dtype=float).copy() for c in candidates])
+        return real(objective, candidates, *rest, **more)
+
+    with _qs_mock.patch.object(_qs_opt, "_multi_start_minimize", seen):
+        plan = opt.optimize(inputs=replace(_qs_inputs(
+            initial_state=_qs_opt.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(out[0])),
+            prices=_qs_prices("winter_typical", start), outdoor_temps=out, wind_speeds=wind, precipitation=rain, solar_radiation=sun,
+            start_time=start), **how))
+    return plan, searches, params
+
+
+from unittest import mock as _qs_mock  # noqa: E402
+
+_qs_today, _qs_cold, _qs_params = _qs_solve()
+_qs_hand = _qs_plan.PlanInHand.of(_qs_today, _qs_params)
+_qs_null, _qs_few, _ = _qs_solve(plan=_qs_hand, quick=True, asked=False)
+R.check("null control: with nothing asked the quick solve gives today's plan back, and is sure of it",
+        abs(_qs_null.objective_value - _qs_today.objective_value) < 0.02 and np.allclose(_qs_null.power_schedule, _qs_today.power_schedule, atol=0.1)
+        and _qs_null.sure is True, f"{_qs_null.objective_value} {_qs_today.objective_value} {_qs_null.sure}")
+_qs_still, _, _ = _qs_solve(plan=_qs_hand, quick=True)
+R.check("the same answer to something asked stood still, so it is not sure; a whole solve says neither",
+        _qs_still.sure is False and _qs_today.sure is None, f"{_qs_still.sure} {_qs_today.sure}")
+R.check("a quick solve runs two starts, the plan in hand first; a whole one every usual start, and the plan in hand before them",
+        len(_qs_few[0]) == 2 and np.array_equal(_qs_few[0][0], _qs_hand.heating) and len(_qs_cold[0]) > 2
+        and (lambda warm: len(warm[0]) == len(_qs_cold[0]) + 1 and np.array_equal(warm[0][0], _qs_hand.heating))(_qs_solve(plan=_qs_hand)[1]),
+        f"{[len(x) for x in _qs_few]} {[len(x) for x in _qs_cold]}")
+_qs_high = replace(_qs_hand, heating=np.where(_qs_day < 40, 99.0, 0.5))
+R.check("item D6: a plan made in a wider band starts the next solve under its own top; a level inside the band is handed unchanged",
+        _qs_solve(plan=_qs_high)[1][0][0].tolist() == [_qs_params.max_electrical_power] * 40 + [0.5] * 56)
+_qs_late = _qs_solve(plan=_qs_hand, later_h=1)[1][0][0]
+R.check("the solver cuts the plan to its own first step, once",
+        np.array_equal(_qs_late, [*_qs_hand.heating[4:], *_qs_hand.heating[:4]]) and not np.array_equal(_qs_late, _qs_hand.heating))
+_qs_cooler, _, _ = _qs_solve(-1.5, plan=_qs_hand, quick=True)
+R.check("a quick answer that moved is sure, and right", _qs_cooler.sure is True
+        and abs(_qs_cooler.predicted_cost - _qs_solve(-1.5)[0].predicted_cost) < 0.05 * _qs_today.predicted_cost,
+        f"{_qs_cooler.sure} {_qs_cooler.predicted_cost}")
+_qs_short, _, _ = _qs_solve(-1.5, plan=_qs_hand, quick=True, limits=_qs_opt.SolveLimits(work_budget=20000.0))
+R.check("a quick answer whose budget dropped a part of the search is not sure", bool(_qs_short.work_dropped) and _qs_short.sure is False
+        and _qs_short.work_budget == 8000.0, f"{_qs_short.work_dropped} {_qs_short.sure}")
+R.check("a quick solve without a plan in hand is a whole one",
+        _qs_solve(quick=True)[0].sure is None and len(_qs_solve(quick=True)[1][0]) == len(_qs_cold[0]))
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
