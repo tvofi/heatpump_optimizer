@@ -2130,7 +2130,7 @@ def _batch_k_pins() -> dict[str, bool]:
     )
 
     # Pin R12-PR4951-R8 mold floor guard & cap
-    from heatpump_optimizer import whatif as _p4951_wi
+    from heatpump_optimizer import solve_record as _p4951_wi
     import unittest.mock as _p4951_mock
     _p4951_c = SimpleNamespace(
         _ctx=SimpleNamespace(_config=SimpleNamespace(mold_guard_enabled=True, thermal_bridge_frsi=0.7, target_temperature=21.0),
@@ -2558,7 +2558,7 @@ def _crp_fuse(answer, prior=None, echo=True, amps=25):
     cfg = EntryConfig.from_mapping({CONF_MAIN_FUSE_A: amps, CONF_MAIN_FUSE_PHASES: 3})
     calls = []
 
-    async def simulate(overrides, limited=True, base=None, steady=False):
+    async def simulate(overrides, base=None, steady=False, lasting=False):
         calls.append(dict(overrides))
         out = dict(answer)
         if echo:
@@ -2570,7 +2570,7 @@ def _crp_fuse(answer, prior=None, echo=True, amps=25):
         hass=FakeHass({}), _config=cfg, effective_config=cfg, _ledger_store=None,
         _fuse=co.FuseWatch(dict(prior or {})),
         _pump_signals=SimpleNamespace(space_blocked=False, dhw_blocked=False, mode=None),
-        _baseline_house_load=lambda n: np.full(n, 0.5), async_simulate=simulate)
+        _baseline_house_load=lambda n: np.full(n, 0.5), _simulate_against=simulate)
     me._fuse_kw = lambda: cls._fuse_kw(me)
 
     async def nothing_stored(_store):
@@ -9081,7 +9081,7 @@ def _solve_lead_pins() -> dict[str, bool]:
         and lands([1.0, 3.0], [0.0, 2.0], half, floor=1.5) == [[1.0, 0.0], [0.0, 4.0]]
         and lands([1.0, 3.0], [0.0, 2.0], half, floor=1.0) == [[1.0, 1.0], [0.0, 4.0]])
 
-    record = SolveRecord(None, None, SolveInputs(state=None, forecast=None, limits=SolveLimits(dhw_blocked=True)), None)
+    record = SolveRecord(None, None, SolveInputs(state=None, forecast=None, limits=SolveLimits(dhw_blocked=True)), None, None, None)
     slow = solve_lead.held_record(record, plan, five, 480.0).inputs.limits
     pins["a record is held for a slow solve, its other limits kept, and is itself for a quick one"] = (
         solve_lead.held_record(record, plan, five, 0.0) is record and slow.dhw_blocked and np.round(slow.held_kw, 6).tolist() == [[1.0], [4.0], [0.533333]])

@@ -8439,15 +8439,15 @@ try:
         }
         for h in range(48)
     ]
-    _solve_calls = []
-    _solve_series = _solve_coord._mold_floor_series
+    _solve_used = []
+    _solve_series, _solve_build = _solve_coord._mold_floor_series, _solve_coord._solve_record
 
-    def _record_solve_series(outdoor):
-        floors = _solve_series(outdoor)
-        _solve_calls.append((_np_breach.asarray(outdoor, dtype=float), floors))
-        return floors
+    def _solve_recorded(*args):
+        record = _solve_build(*args)
+        _solve_used.append(record.inputs.limits.min_temp_floors)  # what the solver is handed, its cap included
+        return record
 
-    _solve_coord._mold_floor_series = _record_solve_series
+    _solve_coord._solve_record = _solve_recorded
 
     async def _solve_once():
         await _solve_coord._update_current_state()
@@ -8455,8 +8455,6 @@ try:
         _solve_coord.data = _solve_coord._build_data_dict()
 
     asyncio.run(_solve_once())
-    _solve_used = [floors for outdoor, floors in _solve_calls if len(outdoor) > 1]
-    _solve_calls.clear()
     _solve_entity = binary_sensor.MoldFloorBreachBinarySensor(
         _solve_coord, FakeEntry(data=_solve_config)
     )
@@ -53650,7 +53648,6 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learner_snapshot_payloads'): ('non_parameter', 'snapshot serializer/reader; learns no parameter'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learning_frozen'): ('non_parameter', 'freeze gate helper; reads learning_freeze rules and updates no parameter'),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._learning_view'): ('non_parameter', 'diagnostic learning summary view; learns no parameter'),
-    ('coordinator.py', 'HeatPumpOptimizerCoordinator._maybe_refresh_price_tile'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._measurement_view'): ('non_parameter', _R11_CL_WHY["view"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._observe_frequency'): ('guarded', ('_freq_fold_blocked', '_measured_power is None'), 'features.py', '_observe_frequency'),
@@ -53668,8 +53665,11 @@ _R11_CL_REGISTRY = {
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_external_heat_detection'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator._update_snow_memory'): ('non_parameter', _R11_CL_WHY["forecast"]),
     ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_simulate'): ('non_parameter', _R11_CL_WHY["orch"]),
+    ('coordinator.py', 'HeatPumpOptimizerCoordinator.async_simulate._as_it_stands'): ('non_parameter', _R11_CL_WHY["plan"]),
+    ('coordinator.py', '_capture_whatif'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('coordinator.py', '_ceiling_frozen'): ('non_parameter', _R11_CL_WHY["orch"]),
     ('coordinator.py', '_fold_away'): ('non_parameter', 'away-floor view builder; learns no physical parameter'),
+    ('coordinator.py', '_solve_readings'): ('non_parameter', _R11_CL_WHY["plan"]),
     ('coordinator.py', '_freq_fold_blocked'): ('non_parameter', 'freeze gate helper of _observe_frequency; reads learning_freeze rules and updates no parameter'),
     ('dhw_learning.py', 'DhwProfileLearner.__init__'): ('no_fold', _R11_CL_WHY["restore"]),
     ('duty_switch.py', 'learned_payload'): ('non_parameter', _R11_CL_WHY["view"]),
