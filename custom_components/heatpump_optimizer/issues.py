@@ -26,7 +26,7 @@ from .const import (
     MODE_AUTO,
     MODE_ECONOMY,
 )
-from .drift import utc_elapsed_seconds
+from .drift import not_ahead, utc_elapsed_seconds
 from .log_latch import log_held
 from .solve_gate import SolveGate
 
@@ -227,7 +227,7 @@ def floor_return_silence(
     )
     if problem is None:
         return None, None
-    since = since or now
+    since = not_ahead(since, now) or now
     if utc_elapsed_seconds(now, since) < FLOOR_RETURN_SILENT_MINUTES * 60.0:
         return since, None
     return since, {

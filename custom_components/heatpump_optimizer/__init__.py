@@ -296,7 +296,9 @@ async def async_setup_entry(
         hass, entry.entry_id, _handover_interval_minutes(config)
     )
     await (await _async_lazy(hass, "entry_tasks")).settled(entry)
-    (await _async_lazy(hass, "issues")).adopt(hass)  # before the coordinator, whose loads judge what it is given
+    notices = await _async_lazy(hass, "issues")
+    notices.adopt(hass)  # before the coordinator, whose loads judge what it is given
+    notices.release(hass, entry.entry_id)  # what a write still running at the unload said is the load before's too
     coordinator_module = await _async_lazy(hass, "coordinator")
     coordinator = coordinator_module.HeatPumpOptimizerCoordinator(
         hass,

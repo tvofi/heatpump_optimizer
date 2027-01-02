@@ -12997,6 +12997,7 @@ from heatpump_optimizer import coordinator as _sf_coordinator, heat_curve as _sf
 from heatpump_optimizer import fault_hold as _sf_fault_hold, inputs as _sf_inputs, notifier as _sf_notifier, pump_arbiter as _sf_arb, wood_fuel as _sf_wood  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalParameters as _SfParams  # noqa: E402
 from heatpump_optimizer import legionella_notices as _sf_notices, supply_hold as _sf_supply  # noqa: E402
+from heatpump_optimizer import power_guard as _sf_power, snapshots as _sf_snapshots, whatif as _sf_whatif  # noqa: E402
 from heatpump_optimizer import arbiter_record as _sf_record, legionella as _sf_guard, thermal_learning as _sf_learners  # noqa: E402
 import re as _sf_re  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _SfCoord  # noqa: E402
@@ -13087,6 +13088,35 @@ R.check(
     _sf_unloads == {False: ([], sorted(_sf_kept + _sf_judged)), True: (_sf_judged, _sf_kept)}, f"{_sf_unloads}",
 )
 
+
+
+def _sf_lived(upgrade):
+    """The notices up after a set-up and after a removal, through the integration's own functions: an old one that named
+    no entry, and one written when the entry was already released."""
+    hass = _SfHass({})
+    hass.issues, entry = [], FakeEntry(data=dict(_SF_LC), entry_id="u")
+    hass.config_entries.entries[:] = [entry]
+    if upgrade:
+        _sf_issues.set_issue(hass, "grid_fee_sign", True, persistent=True)
+    _sf_issues.set_issue(hass, "pump_write_ignored", True, entry_id="u")  # a write that ended after the release
+
+    async def no_feed(_coord):
+        return {}
+    with _ms_mock.patch.object(_SfCoord, "_async_update_data", no_feed):
+        _fl_aio.run(_fl_setup_entry(_pb_package, hass, entry))
+    _sf_issues.clear_unraised(hass, "u")
+    up = [i for i in _sf_ids(hass) if i.startswith(("grid_fee_sign", "pump_write"))]
+    _fl_aio.run(_fl_unload_entry(_pb_package, hass, entry))
+    _fl_aio.run(_pb_package.async_remove_entry(hass, entry))
+    return up, _sf_ids(hass)
+
+
+_sf_lives = [_sf_lived(upgrade) for upgrade in (True, False)]
+R.check(
+    "D10-s2-01: the set-up itself hands an old notice over and lets the first whole cycle judge one written after the "
+    "release; the removal itself takes every notice", _sf_lives == [(["grid_fee_sign_u"], []), ([], [])], f"{_sf_lives}",
+)
+
 _sf_h = _SfHass({})
 for _sf_by in ("a", "b"):
     _sf_issues.set_issue(_sf_h, "cop_degradation", True, persistent=True, placeholders={"of": _sf_by}, entry_id=_sf_by)
@@ -13117,7 +13147,8 @@ def _sf_upgraded(entry_ids):
     hass.config_entries.entries[-1].disabled_by = "user"
     for issue_id in ("dhw_legionella_unreachable", "dhw_disinfection_switch_lost_switch.x", "dhw_disinfection_switch_lost_switch.y_off"):
         _sf_issues.set_issue(hass, issue_id, True, persistent=True, translation_key="k", placeholders={"reached": "51.0"})
-    _sf_issues.set_issue(hass, "scenario_external_offer", True)
+    for issue_id in ("scenario_external_offer", "store_version_heatpump_optimizer_a_ledger"):
+        _sf_issues.set_issue(hass, issue_id, True)
     for _ in range(2):  # each start asks
         _sf_issues.adopt(hass)
     return {i[1]: (i[2]["translation_key"], i[2]["translation_placeholders"], i[2].get("is_persistent")) for i in hass.issues}
@@ -13130,7 +13161,7 @@ R.check(
     "and a disabled entry's stay",
     _sf_adopted == {ids: {
         "dhw_disinfection_switch_lost_switch.y_off": _sf_said,
-        "scenario_external_offer": ("scenario_external_offer", {}, None),
+        **{i: (i, {}, None) for i in ("scenario_external_offer", "store_version_heatpump_optimizer_a_ledger")},
         **{f"{key}_{e}": _sf_said for e in ids for key in ("dhw_legionella_unreachable", "dhw_disinfection_switch_lost_switch.x")},
     } for ids in (("a",), ("a", "b"))}, f"{_sf_adopted}",
 )
@@ -13320,10 +13351,10 @@ class _SfPump:
         return _SfNS(hass=self.hass, config=self.config, entry_id="k")
 
 
-def _sf_hold(pump, taken):
-    """One pass over the writes the pump took: ``taken`` by slot."""
-    now, real = _sf_dt(2026, 1, 15, 6, tzinfo=_sf_tz.utc), (_sf_arb._settled, _sf_arb._observed)
-    _sf_arb.state_for(pump).written = {slot: (value, now - _sf_td(hours=1)) for slot, value in taken.items()}
+def _sf_hold(pump, taken, now=_sf_dt(2026, 1, 15, 6, tzinfo=_sf_tz.utc), sent=None):
+    """One pass over the writes the pump took: ``taken`` by slot, ``sent`` an hour before ``now`` or as told."""
+    real = _sf_arb._settled, _sf_arb._observed
+    _sf_arb.state_for(pump).written = {slot: (value, sent or now - _sf_td(hours=1)) for slot, value in taken.items()}
     _sf_arb._settled, _sf_arb._observed = (lambda *_a: True), (lambda _inp, slot: taken[slot])
     try:
         _sf_record.keep_ignored(_sf_arb.state_for(pump), pump.hass, "k", True)
@@ -13348,6 +13379,37 @@ _sf_slotted = [_sf_slot_cleared(config) for config in (
     {"heat_pump_capacity_limited_entity": "switch.silent", "quiet_silent_windows": "22:00-06:00"}, {"heat_pump_capacity_limited_entity": "switch.silent"})]
 R.check("an ignored write's notice goes once no slot names its entity, or a silent slot has no window left; null control: "
         "while the settings write it, it stands", _sf_slotted == [True, False, False, True, True, False], f"{_sf_slotted}")
+
+
+def _sf_renamed(configured, off=False):
+    """``(refused, failed, cooling)`` kept over the save that configures ``configured``, by their own writers."""
+    hass, out = _SfHass({}), []
+    for issue_id in ("dhw_disinfection_reverted", "dhw_disinfection_write_failed", "pump_mode_cooling"):
+        _sf_issues.set_issue(hass, issue_id, True, placeholders={"entity_id": "switch.a"}, entry_id="k")
+    _sf_issues.release(hass, "k")
+    switch = _SfNS(controlling=True, unhonoured=False, memo=None, failed=None, failed_entity=None, entity_id=configured)
+    out = [say(hass, "k", switch, False, lambda: True) for say in (_sf_notices.reverted, _sf_notices.write_failed)]
+    held = _sf_arb.ArbiterState()
+    with _ms_mock.patch.object(_sf_supply, "cooling_mode", lambda *_a: _SfNS(label="Cool", text_key="cool")):
+        _sf_supply.note_cooling(held, _SfNS(hass=hass, config={"no_cooling_circuit": configured != "switch.a"}, entry_id="k",
+                                            mode="off" if off else "auto"), None)
+    return (*out, held.cooling_asked)
+
+
+_sf_renames = [_sf_renamed(*case) for case in (("switch.a",), ("switch.b",), ("switch.a", True))]
+R.check("each writer keeps its notice for the switch it names, and the cooling one while the optimizer runs and a circuit may cool",
+        _sf_renames == [(True, True, True), (False, False, False), (True, True, False)], f"{_sf_renames}")
+R.check("nothing is kept where no notice stood", _sf_issues.keep(_SfHass({}), "n", "k") is False)
+_sf_retry = _SfPump(_SfHass({}))
+_sf_issues.set_issue(_sf_retry.hass, "pump_write_ignored", True, placeholders={"entity": "number.gone"}, entry_id="k")
+_sf_issues.release(_sf_retry.hass, "k")
+_sf_arb.state_for(_sf_retry).retry["dhw_setpoint"] = _sf_dt(2026, 1, 15, 6, tzinfo=_sf_tz.utc)
+_sf_hold(_sf_retry, {})
+_sf_retries = [_sf_up(_sf_retry.hass)]
+_sf_arb.state_for(_sf_retry).retry.clear()
+_sf_hold(_sf_retry, {})
+R.check("a write still tried again holds the ignored-write notice up; null control: with none left it goes",
+        [*_sf_retries, _sf_up(_sf_retry.hass)] == [["pump_write_ignored"], []], f"{_sf_retries} {_sf_up(_sf_retry.hass)}")
 
 
 def _sf_kept_by():
@@ -13534,6 +13596,15 @@ R.check(
 )
 
 
+def _sf_wanted(coord):
+    """Whether the payload says hot water is needed now, at 7 o'clock, inside the window."""
+    _sf_coordinator.dt_util.freeze(_sf_coordinator.dt_util.now().replace(hour=7, minute=0))
+    try:
+        return coord._dhw_view()["dhw_in_demand_window"]
+    finally:
+        _sf_coordinator.dt_util.freeze(None)
+
+
 def _sf_cold(dhw):
     """What a house says of disinfection and hot-water windows."""
     coord = _sf_coord(dhw_enabled=dhw, dhw_tank_volume=200.0, dhw_legionella_enabled=True, dhw_windows="06:00-08:00")
@@ -13541,13 +13612,13 @@ def _sf_cold(dhw):
     view = coord._dhw_view()
     return (coord._thermal_params.legionella_cycle_active, coord._legionella.due_in_hours() is None,
             view["dhw_legionella_cycle_active"], view["dhw_windows"], view["dhw_hold_hours"] > 0.0,
-            view["dhw_next_window_in_hours"] is None)
+            view["dhw_next_window_in_hours"] is None, _sf_wanted(coord))
 
 
 _sf_cold_rows = {dhw: _sf_cold(dhw) for dhw in (True, False)}
 R.check(
     "D12-s1-71: a house without hot water runs no disinfection countdown and states no window or hold; with it, all do",
-    _sf_cold_rows == {True: (True, False, True, "06:00-08:00", True, False), False: (False, True, False, "", False, True)},
+    _sf_cold_rows == {True: (True, False, True, "06:00-08:00", True, False, True), False: (False, True, False, "", False, True, False)},
     f"{_sf_cold_rows}",
 )
 
@@ -13568,6 +13639,55 @@ R.check(
     "D1-s2-74: an age whose stamp is ahead of the clock is unknown, never 0, and a weather outage that goes on is said "
     "again from now; null control: 2 h behind reads 2 h",
     _sf_aged == {2: ([None, None, None], 0.0), -2: ([120.0, 2.0, 2.0], 2.0)}, f"{_sf_aged}",
+)
+
+
+def _sf_plan_out(back_h):
+    """Real minutes until the plan is called stale, asked every 30, where the clock is set ``back_h`` back after the solve."""
+    coord, t0 = _sf_coord(), _sf_dt(2026, 1, 15, 14, tzinfo=_sf_tz.utc)
+    coord._pipeline.hub.hand_over(t0)
+    try:
+        for real in range(0, 24 * 60, 30):
+            _sf_coordinator.dt_util.freeze(t0 + _sf_td(minutes=real - 60 * back_h))
+            _fl_aio.run(coord._update_current_state())  # every cycle's first step, whether or not its solve lands
+            if coord._plan_is_stale():
+                return real, coord._plan_age_minutes()
+    finally:
+        _sf_coordinator.dt_util.freeze(None)
+    return None
+
+
+_sf_outs = {h: _sf_plan_out(h) for h in (0, 1, 3, 12)}
+R.check(
+    "D1-s2-74: with the clock set back and no solve landing after it, a plan runs out after its limit, not after the limit plus "
+    "the step; null control: the clock left alone", _sf_outs == dict.fromkeys((0, 1, 3, 12), (120, 120.0)), f"{_sf_outs}",
+)
+
+
+def _sf_spaced(back_h):
+    """What each limit on elapsed time answers a minute after its stamp, the clock set ``back_h`` back in between."""
+    at = _sf_dt(2026, 1, 15, 14, tzinfo=_sf_tz.utc)
+    now = at + _sf_td(minutes=1) - _sf_td(hours=back_h)
+    guard, held, silent = _sf_power.GuardState(), _sf_whatif.WhatIfState(), [{"input": "floor_return_temp_entity", "entity_id": "s"}]
+    guard._last_event = held.last_at = at + _sf_td(seconds=59.5)
+    ring = _sf_snapshots.SnapshotRing([{"taken_at": at.isoformat()}])
+    pump = _SfPump(_SfHass({}))
+    _sf_hold(pump, {"space_setpoint": 21.0}, now, at)
+    cool, entry = _sf_arb.ArbiterState(cooling_returned=at), FakeEntry(entry_id="k")
+    pump.hass.states.set("sensor.mode", _SfState("Cool"))
+    _fl_aio.run(_sf_supply.return_heating(entry, cool, _SfNS(
+        hass=pump.hass, entry_id="k", mode="auto", entry_released=False,
+        config={"no_cooling_circuit": True, "heat_pump_mode_entity": "sensor.mode"}), now))
+    return (guard.throttled(now), _sf_whatif.limited_answer(held, now) is not None, ring.due(now),
+            _sf_issues.floor_return_silence(silent, at, now)[0] <= now, _sf_arb.state_for(pump).written["space_setpoint"][1] <= now,
+            cool.cooling_returned <= now)
+
+
+_sf_spacings = {h: _sf_spaced(h) for h in (0, 3)}
+R.check(
+    "a limit on elapsed time does not last the step longer once the clock is set back: the peak guard hears the meter, a "
+    "what-if is answered, a snapshot is due, a silent sensor, a sent write and a cooling mode sent back count from now; null control: unstepped, each holds",
+    _sf_spacings == {0: (True, True, False, True, True, True), 3: (False, False, True, True, True, True)}, f"{_sf_spacings}",
 )
 
 
@@ -13656,10 +13776,12 @@ def _sf_plan(expires, steps=((3, "comfort"),)):
 
 _sf_manuals = [_sf_manual(p) for p in (
     (_sf_plan("t1"), {}, _sf_plan("t1")), (_sf_plan("t1"), {}, _sf_plan("t2")),
-    (_sf_plan("t1"), _sf_plan("t1", ()), _sf_plan("t1")), (_sf_plan("t1"), _sf_plan("t1")))]
+    (_sf_plan("t1"), _sf_plan("t1", ()), _sf_plan("t1")), (_sf_plan("t1"), _sf_plan("t1")),
+    (_sf_plan("t1"), {"mode": "off"}, _sf_plan("t1")), (_sf_plan("t1"), {"mode": "auto"}, _sf_plan("t1")))]
 R.check(
     "D17-s3-74: a payload without the manual plan re-arms nothing; a new plan, and a release taken back and made again, "
-    "are told", _sf_manuals == [1, 2, 2, 1], f"{_sf_manuals}",
+    "are told; so is an override taken back, which a solving mode's payload omits, and set again to the same end",
+    _sf_manuals == [1, 2, 2, 1, 1, 2], f"{_sf_manuals}",
 )
 _sf_omitted = {name: detect({}) for name, detect in _sf_notifier._DETECTORS}
 R.check(
@@ -17013,7 +17135,7 @@ class _MpHome:
         """One coordinator update ``hours`` on."""
         self.pass_by(hours)
         self.coord.room = self.coord.room if room == "same" else room
-        self.coord.data = {"plan_stale": False, "input_problems": [], **data}
+        self.coord.data = {"plan_stale": False, "input_problems": [], "mode": "auto", **data}
         self.coord.mode, before = data.get("mode", "economy"), len(self.hass.bus.fired)
         _mp_rooms.was_read(self.coord)
         for cb in list(self.coord.listeners):

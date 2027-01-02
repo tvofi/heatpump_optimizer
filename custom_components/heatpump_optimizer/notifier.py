@@ -42,7 +42,7 @@ from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.translation import async_get_cached_translations, async_get_translations
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, INPUT_MAX_AGE_MINUTES, MODE_OFF
+from .const import DOMAIN, INPUT_MAX_AGE_MINUTES, MODE_OFF, SOLVING_MODES
 from .drift import stored_instant, utc_elapsed_seconds
 from .entry_config import EntryConfig, two_zone_from_config
 from . import cold_watch, issues, messages, plan_breach, plan_rows, quiet_windows, rooms
@@ -235,9 +235,9 @@ def _plan(data: Payload) -> Detected:
 
 
 def _manual(data: Payload) -> Detected:
-    if "manual_plan" not in data:  # published only while an override is active
-        return None
-    plan = data["manual_plan"] or {}
+    plan = data.get("manual_plan")
+    if plan is None:  # in force it is published by every solving mode, and by no other
+        return {} if data.get("mode") in SOLVING_MODES else None
     found: dict[str, Occurrence] = {}
     for channel, rows in (
         ("space", plan.get("released_space")), ("dhw", plan.get("released_dhw")),
@@ -531,7 +531,6 @@ class Notifier:
         adopt = self._baseline and "insight" in data
         changed = adopt
         self._baseline = self._baseline and not adopt
-        self._end_manual(data)
         for prefix, detect in _DETECTORS:
             seen = detect(data)
             if seen is None:
@@ -555,11 +554,6 @@ class Notifier:
                 changed = True
         if changed:
             self._spawn(self._async_save())
-
-    def _end_manual(self, data: Payload) -> None:
-        """A manual plan is published while there is one: without it, what it released is no message any more. Its event stays sent."""
-        if "manual_plan" not in data:
-            self._seen["manual_plan"] = {}
 
     def watch_cold(self, mode: str, config: EntryConfig, room_c: float | None, floor_c: float) -> None:
         """One cycle of the cold alarm: a reading of this cycle beside the floor in force, which mode off holds none of."""

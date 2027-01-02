@@ -3006,7 +3006,7 @@
         "flow_title": "Nosta lämpöpumpun lämpimän veden asetusarvoa",
         "step": {
           "confirm": {
-            "title": "Aseta pumpuksi {target} °C",
+            "title": "Aseta pumpun arvoksi {target} °C",
             "description": "Pumpun käyttöveden asetusarvo kohteessa {entity} on alle {target} °C. Tämä kirjoittaa {target} °C kyseiseen entiteettiin: jo määritetyn desinfiointi- tai vähimmäislämpötilan, entiteetin omalla askeleella ja sen enimmäisarvon rajoissa."
           }
         }

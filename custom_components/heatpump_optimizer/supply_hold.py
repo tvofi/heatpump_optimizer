@@ -78,7 +78,7 @@ from homeassistant.util import dt as dt_util
 from . import boost, fault_hold, issues, off_restore, pump_mode
 from .boost import CHANNEL_DHW, CHANNEL_SPACE
 from .const import MODE_OFF, SOLVING_MODES
-from .drift import utc_elapsed_seconds, utc_shift
+from .drift import not_ahead, utc_elapsed_seconds, utc_shift
 from .entry_config import EntryConfig
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
 from .pump_arbiter import (ECHO_GRACE_S, RETRY_MINUTES, ROW, ArbiterInputs, ArbiterState, cooling_mode, step_duty,
@@ -279,7 +279,7 @@ async def return_heating(entry: HeatPumpOptimizerConfigEntry, held: ArbiterState
     live = pump_mode.capability(getattr(state, "state", None))
     if not cfg.no_cooling_circuit or inp.mode == MODE_OFF or inp.entry_released or not live.cooling:
         return False
-    last = held.cooling_returned
+    last = held.cooling_returned = not_ahead(held.cooling_returned, now)
     held.return_unheld |= issues.keep(inp.hass, ISSUE_RETURN, inp.entry_id)
     if last is not None and not held.return_unheld and utc_elapsed_seconds(now, last) >= ECHO_GRACE_S:
         held.return_unheld = True
