@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:supply_tick GUARD_OFF b389e6f6",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    if wiring.owed_back is not None:  # ahead of the lock: a write that never returns holds it",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # ahead of the lock: a write that never returns holds it`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

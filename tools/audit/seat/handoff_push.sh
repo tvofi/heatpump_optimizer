@@ -19,15 +19,19 @@ SEAT=$(cd "$(dirname -- "$0")" && pwd); PRT=$(cd "$SEAT/../../pr" && pwd)  # hea
 # push line replaced by `true` in the real file: the null control then finds
 # a call missing and the step exits 1.
 handoff_push_self_test() (
-  local src t f=0 n=0 o m code base body i=0
+  local src t f=0 n=0 o m code base body seat g i=0
   src=$(cd "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
   t=$(mktemp -d) || { echo "handoff_push self-test: no temporary directory"; return 1; }
   . "$src/../../../tests/throwaway_git.sh" && throwaway_git_env
+  # The clone holds a copy of these files, so seats.py is named; the session is a known one.
+  unset CLAUDE_CODE_REMOTE_SESSION_ID; export HPO_SEATS_PY=$src/../../ci/seats.py CLAUDE_CODE_SESSION_ID=cse_0123
+  seat="tvofi $(python3 -I -c 'import hashlib; print(hashlib.sha256(b"0123").hexdigest()[:12])')"
   ck() { n=$((n + 1)); if [ "$2" = 0 ]; then echo "  ok   $1"; else f=$((f + 1)); echo "  FAIL $1"; fi; }
   o=$t/o; m=$t/m
   # The merge drivers' installers are stubs logging their call to $DRV_LOG; the tree under test carries the real ones.
   DRV_LOG=$t/drv.log; export DRV_LOG; drvlog='import os, sys
-open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.basename(sys.argv[0]), " ".join(sys.argv[1:])))'
+open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.basename(sys.argv[0]), " ".join(sys.argv[1:])))
+if "--drop-inherited" in sys.argv and os.environ.get("DRV_DIRTY"): open("a", "a").write("dropped\n")'
   { throwaway_git_init "$o" -q -b main && mkdir -p "$o/tests" "$o/tools/merge" \
     && printf '%s\n' "$drvlog" > "$o/tests/env_drift.py" && printf '%s\n' "$drvlog" > "$o/tools/merge/ledger_merge.py" \
     && printf 'a\n' > "$o/a" && git -C "$o" add a tests tools && git -C "$o" commit -q -m base \
@@ -46,7 +50,7 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
     && git -C "$o" update-ref refs/heads/handoff-body/t "$body" \
     && throwaway_git_clone -q "$o" "$m" \
     && mkdir -p "$m/tools/audit/seat" "$m/tools/pr" "$t/bin" \
-    && cp "$src/handoff_push.sh" "$src/pr_args.sh" "$src/ref_privacy.py" "$src/content_guard.py" "$src/topic_grammar.py" "$m/tools/audit/seat/" \
+    && cp "$src/handoff_push.sh" "$src/pr_args.sh" "$src/seat_name.sh" "$src/ref_privacy.py" "$src/content_guard.py" "$src/topic_grammar.py" "$m/tools/audit/seat/" \
     && cp "$src/../../pr/head_note.py" "$m/tools/pr/head_note.py" \
     && printf '#!/bin/bash\n[ "$(git -C "$2" rev-parse HEAD)" = "$(git -C "$2" rev-parse --verify "refs/heads/$3")" ] || { echo "app_push: REFUSE: HEAD is not the committed tip of $3"; exit 1; }\nprintf "%%s\\n" "$*" >> "$PUSH_LOG"\necho "PUSHED pull request #42"\n' > "$m/tools/pr/app_push.sh" \
     && chmod +x "$m/tools/pr/app_push.sh" \
@@ -64,13 +68,13 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
       git -C "$m" worktree remove --force "$w" 2>/dev/null
     done
     git -C "$m" branch -D "fix/$topic" >/dev/null 2>&1
-    cp "$src/handoff_push.sh" "$src/pr_args.sh" "$src/ref_privacy.py" "$src/content_guard.py" "$src/topic_grammar.py" "$m/tools/audit/seat/"
+    cp "$src/handoff_push.sh" "$src/pr_args.sh" "$src/seat_name.sh" "$src/ref_privacy.py" "$src/content_guard.py" "$src/topic_grammar.py" "$m/tools/audit/seat/"
     [ -z "${MUT:-}" ] || grep -v "# mut:$MUT\$" "$src/pr_args.sh" > "$m/tools/audit/seat/pr_args.sh"
     [ "$topic" = h ] && git -C "$m" worktree add -q -b fix/h "$wr/fix-h" origin/fix/h
     [ "$exists" = "$t/pr-exists" ] && : > "$exists"
     : > "$t/push"
     HPO_STATE_DIR=$st HPO_WT_ROOT=$wr PATH="$t/bin:$PATH" PUSH_LOG=$t/push \
-      PR_EXISTS=$exists bash "$m/tools/audit/seat/handoff_push.sh" "$topic" "${2:-$code}" "a title" \
+      PR_EXISTS=$exists bash "$m/tools/audit/seat/handoff_push.sh" "$topic" "${2:-$code}" "a title" ${MERGE_MAIN:-} \
       > "$t/out" 2>&1
     echo $? > "$t/rc"
   }
@@ -101,6 +105,22 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
     bash "$m/tools/audit/seat/handoff_push.sh" h "$code" "a title" > "$t/out" 2>&1
   [ "$?" = 0 ] && [ "$(wc -l < "$t/push" | tr -d ' ')" = 1 ] && grep -q 'RESULT pr=42' "$t/out"
   ck "an update on the detached worktree a previous run left still pushes once" $?
+  [ "$(git -C "$t/wt$i/fix-h" log -1 --format='%an|%cn|%p' | tr ' ' '+' | cut -d'|' -f1,2)" = "${seat/ /+}|${seat/ /+}" ] \
+    && [ "$(git -C "$t/wt$i/fix-h" rev-list --parents -n 1 HEAD | wc -w | tr -d ' ')" = 3 ]
+  ck "the update's merge names this session's hash as author and committer" $?
+  # The commit that drops inherited claims, on both paths; then the null, a shell without a session id.
+  named() { [ "$(git -C "$t/wt$i/fix-$1" log -1 --format='%an|%cn|%s')" = "$2|$2|claims: drop the claims main already carries after the main merge" ]; }
+  MERGE_MAIN=--merge-main DRV_DIRTY=1 run open; named g "$seat"
+  ck "the open path's claims commit names this session's hash" $?
+  DRV_DIRTY=1 run update; named h "$seat"
+  ck "the update path's claims commit names this session's hash" $?
+  CLAUDE_CODE_SESSION_ID='' DRV_DIRTY=1 run update; named h tvofi
+  ck "null control: without a session id the name is tvofi alone" $?
+  . "$src/seat_name.sh"
+  for g in absent fails slow; do
+    HPO_SEATS_PY=$(seat_name_fake $g "$t") DRV_DIRTY=1 run update; named h tvofi && [ "$(cat "$t/rc")" = 0 ] && [ "$(grep -c '^seat name: ' "$t/out")" = 1 ]
+    ck "with a seats.py that is $g the update is pushed as tvofi, and one line says so" $?
+  done
   # R10-FLY-NO-FOOTERS-PUSH-PATHS: a code head whose commit carries a co-author
   # trailer (built above) is refused before any push; the two runs above are its null.
   run trailer "$(git -C "$o" rev-parse handoff/t)"
@@ -196,9 +216,12 @@ E
 # intended closes: the body's own "Fixes/Closes #N" lines (the reviewer verifies them), unless ISSUES is given
 [ -z "${ISSUES:-}" ] && ISSUES=$(grep -oiE '\b(fixes|closes|resolves) #[0-9]+' "$B" | grep -oE '[0-9]+' | sort -u | tr '\n' ' ')
 echo "intended closes: ${ISSUES:-none}"
+# Every commit below carries this name, whatever the shell's: tvofi and this session's hash, or tvofi alone (seat_name.sh).
+pr_seat_name
+export GIT_AUTHOR_NAME="$SEAT_WHO" GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.github.com GIT_COMMITTER_NAME="$SEAT_WHO" GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com
 if [ -d "$WT" ] && gh pr view "$BR" --json number >/dev/null 2>&1; then  # update an open PR to a new code head
   N=$(gh pr view "$BR" --json number --jq .number)
-  ( cd "$WT" && git fetch -q origin "$BR" && git checkout -q --force -B "$BR" "origin/$BR" && GIT_AUTHOR_NAME=tvofi GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.github.com GIT_COMMITTER_NAME=tvofi GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com merge_main_with_drivers "$WT" "$CODE" -q && git fetch -q origin main && merge_main_with_drivers "$WT" origin/main -q && { python3 tests/env_drift.py --drop-inherited "$(git rev-parse origin/main)" >/dev/null 2>&1; git diff --quiet || git commit -qam "claims: drop the claims main already carries after the main merge"; } ) || { echo "MERGE of $CODE (or main) into $BR failed"; exit 1; }
+  ( cd "$WT" && git fetch -q origin "$BR" && git checkout -q --force -B "$BR" "origin/$BR" && merge_main_with_drivers "$WT" "$CODE" -q && git fetch -q origin main && merge_main_with_drivers "$WT" origin/main -q && { python3 tests/env_drift.py --drop-inherited "$(git rev-parse origin/main)" >/dev/null 2>&1; git diff --quiet || git commit -qam "claims: drop the claims main already carries after the main merge"; } ) || { echo "MERGE of $CODE (or main) into $BR failed"; exit 1; }
   H=$(git -C "$WT" rev-parse HEAD)
   PYTHONPATH="$PRT" python3 - "$B" "$H" "$CODE" <<'E3'
 import sys; from head_note import prefix
@@ -216,7 +239,7 @@ git worktree add -q -b "$BR" "$WT" "$CODE" || exit 1
 if [ -n "$MM" ]; then
   git fetch -q origin main
   merge_main_with_drivers "$WT" origin/main -q || { echo "MERGE CONFLICT merging origin/main"; exit 1; }
-  ( cd "$WT" && python3 tests/env_drift.py --drop-inherited "$(git -C "$WT" rev-parse origin/main)" >/dev/null 2>&1; if ! git diff --quiet; then GIT_AUTHOR_NAME=tvofi GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.github.com GIT_COMMITTER_NAME=tvofi GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com git commit -qam "claims: drop the claims main already carries after the main merge"; fi )
+  ( cd "$WT" && python3 tests/env_drift.py --drop-inherited "$(git -C "$WT" rev-parse origin/main)" >/dev/null 2>&1; if ! git diff --quiet; then git commit -qam "claims: drop the claims main already carries after the main merge"; fi )
   MH=$(git -C "$WT" rev-parse HEAD)
   PYTHONPATH="$PRT" python3 - "$B" "$MH" "$CODE" "$(git rev-parse origin/main)" <<'E2'
 import sys; from head_note import prefix
