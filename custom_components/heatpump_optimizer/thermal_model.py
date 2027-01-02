@@ -346,8 +346,8 @@ class ThermalParameters:
 
     @property
     def legionella_cycle_active(self) -> bool:
-        """A combi store at or under the potable limit runs no cycle unless forced."""
-        return self.dhw_legionella_enabled and (
+        """No hot water, no cycle; a combi store at or under the potable limit runs none unless forced."""
+        return self.dhw_enabled and self.dhw_legionella_enabled and (
             not self.one_store
             or self.combi_potable_volume_l > const.COMBI_LEGIONELLA_POTABLE_LIMIT_L
             or self.dhw_combi_legionella_force

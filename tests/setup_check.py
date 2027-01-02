@@ -796,7 +796,7 @@ async def _repairs() -> None:
         R.check("which names its sensor", any("sensor.pump_return_2" in kw["placeholders"]["sensors"] for kw in first.values()))
         await sh.async_repairs(FakeHass(), entry)
         R.check("the next start raises the same ids, so an ignored one stays ignored", set(raised) == set(first))
-        sh.forget(FakeHass(), "other")
+        sh.issues.withdraw(FakeHass(), "other")
         R.check("deleting an entry clears its repairs and no other's", (C.DOMAIN, "setup_check_power_x_other") not in issues_seen and len(issues_seen) == len(first))
         issues_seen[(C.DOMAIN, "setup_check_power_x_other")] = {}
         now["made"] = plant(0, pipe="valve")

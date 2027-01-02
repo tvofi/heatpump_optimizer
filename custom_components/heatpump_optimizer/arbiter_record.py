@@ -213,6 +213,8 @@ class ArbiterState:
     #: and whether its ``ISSUE_RETURN`` is raised; never persisted.
     cooling_returned: datetime | None = None
     return_unheld: bool = False
+    #: The entity whose writes the load before this one said the pump ignores, until a pass judges it; never persisted.
+    ignored: str | None = None
     #: The last Control pass on a flow set-point (:func:`_pass_record`); never persisted.
     last_pass: draw_range.PassRecord | None = None
     #: The floor set-point a sweep's levels are mapped on, read at its first

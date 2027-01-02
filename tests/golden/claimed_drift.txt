@@ -72,9 +72,13 @@
 #
 # R13-SEAM-STEP-KERNEL (#5114): a one-zone house's slab is reported as it stands, no longer (c*T)/c. That is the
 # last bit of one track, and the solver stops elsewhere for it. No other commit of the branch moves a fixture.
+#
+coord_grid_fee  # no hot water (#5093): windows and next window empty, hold 28 to 0 h, no disinfection cycle; 9 leaves, no plan value
+coord_minimal  # no hot water (#5093): windows and next window empty, hold 28 to 0 h, no disinfection cycle; 9 leaves, no plan value
+coord_pv_forecast_sensor  # no hot water (#5093): windows and next window empty, hold 28 to 0 h, no disinfection cycle; 9 leaves, no plan value
+coord_two_zone  # no hot water (#5093): windows and next window empty, hold 28 to 0 h, no disinfection cycle; 9 leaves, no plan value
 capacity_tariff  # predicted_savings up (60.260 -> 61.043), deferred_energy_cost up (31.275 -> 33.007), baseline_cost as before; the plan stops in a better optimum
 horizon_48h  # predicted_savings as before to 2e-5, deferred_energy_cost down by 4e-5, temperatures within 1e-5 K; baseline_cost as before
-#
 # may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum

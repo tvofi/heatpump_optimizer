@@ -26,6 +26,8 @@ from heatpump_optimizer import entity as entity_mod  # noqa: E402
 from heatpump_optimizer import pump_arbiter as arb  # noqa: E402
 from heatpump_optimizer import duty_ledger  # noqa: E402
 from heatpump_optimizer import setpoint_check  # noqa: E402
+from heatpump_optimizer.inputs import read_setpoints  # noqa: E402
+from heatpump_optimizer.issues import notice_id, sync_findings  # noqa: E402
 from heatpump_optimizer import switch as switch_mod  # noqa: E402
 from heatpump_optimizer.const import (  # noqa: E402
     ECONOMY_ABSOLUTE_FLOOR,
@@ -1031,7 +1033,7 @@ def _dhw_snap(*, action=None, disinfecting=False, configured=55.0, cycle=True,
     """
     snap = _snap(
         config={"pump_duty_mode": "control", "dhw_setpoint_entity": entity},
-        params=ThermalParameters(dhw_setpoint=configured, dhw_legionella_temp=disinfection,
+        params=ThermalParameters(dhw_enabled=True, dhw_setpoint=configured, dhw_legionella_temp=disinfection,
                                  dhw_legionella_enabled=cycle, dhw_min_temp=40.0),
         action=action, disinfecting=disinfecting,
     )
@@ -1070,9 +1072,9 @@ def _fix_value(snap, *, arbiter=True):
     if arbiter and own is not None:
         arb.state_for(coord).written["dhw_setpoint"] = (own, NOW)
     hass = snap.hass
-    setpoint_check._dhw(hass, snap.config, snap.params, lambda pump: arb.dhw_gated(coord, pump))
-    raised = [i for i in getattr(hass, "issues", []) if i[1] == setpoint_check.ISSUE_DHW]
-    return raised[0][2]["data"]["value"] if raised else None
+    found = setpoint_check._dhw(
+        read_setpoints(hass, snap.config), snap.config, snap.params, lambda pump: arb.dhw_gated(coord, pump))
+    return found.data["value"] if found.stands else None
 
 
 def _step(step):
@@ -1165,13 +1167,13 @@ def disinfection_checks() -> None:
     check(
         "the cycle's temperature is the thermal parameters' own answer, not a copy",
         lambda: written(_dhw_snap(disinfecting=True, disinfection=58.0), "dhw")
-        == ThermalParameters(dhw_setpoint=55.0, dhw_legionella_temp=58.0).dhw_cycle_temp == 58.0,
+        == ThermalParameters(dhw_enabled=True, dhw_setpoint=55.0, dhw_legionella_temp=58.0).dhw_cycle_temp == 58.0,
     )
     check(
         "a cycle never lowers the tank: an everyday set-point above the disinfection temperature is the cycle's and the ceiling's",
-        lambda: ThermalParameters(dhw_setpoint=62.0, dhw_legionella_temp=60.0).dhw_cycle_temp == 62.0
-        and ThermalParameters(dhw_setpoint=62.0, dhw_legionella_temp=60.0).dhw_hard_max_temp == 62.0
-        and ThermalParameters(dhw_setpoint=62.0, dhw_legionella_enabled=False).dhw_cycle_temp is None,
+        lambda: ThermalParameters(dhw_enabled=True, dhw_setpoint=62.0, dhw_legionella_temp=60.0).dhw_cycle_temp == 62.0
+        and ThermalParameters(dhw_enabled=True, dhw_setpoint=62.0, dhw_legionella_temp=60.0).dhw_hard_max_temp == 62.0
+        and ThermalParameters(dhw_enabled=True, dhw_setpoint=62.0, dhw_legionella_enabled=False).dhw_cycle_temp is None,
     )
     check(
         "an off-step disinfection temperature above the everyday set-point is written on the step at or "
@@ -1374,8 +1376,8 @@ def hysteresis_checks() -> None:
           lambda: tm.dhw_start_below_c(55.0, 0.5) == 54.5)
 
     # 4. The step targets, on real parameters.
-    cyc = ThermalParameters(dhw_setpoint=55.0, dhw_legionella_temp=60.0, dhw_legionella_enabled=True)
-    nocyc = ThermalParameters(dhw_setpoint=55.0, dhw_legionella_temp=60.0, dhw_legionella_enabled=False)
+    cyc = ThermalParameters(dhw_enabled=True, dhw_setpoint=55.0, dhw_legionella_temp=60.0, dhw_legionella_enabled=True)
+    nocyc = ThermalParameters(dhw_enabled=True, dhw_setpoint=55.0, dhw_legionella_temp=60.0, dhw_legionella_enabled=False)
     check("precondition: the cycle is 60 over a 55 set-point, and absent where disabled",
           lambda: cyc.dhw_cycle_temp == 60.0 and nocyc.dhw_cycle_temp is None)
     check("the step target is the everyday set-point, or the cycle's on a cycle step",
@@ -1402,8 +1404,8 @@ def hysteresis_checks() -> None:
           == tm.dhw_step_target_c(cyc, True) == 60.0)
 
     # 5b. One owner, read by the write: the two values, the two bounds and the entity's step.
-    hot = ThermalParameters(dhw_setpoint=72.0, dhw_legionella_temp=60.0, dhw_legionella_enabled=False)
-    hot_cycle = ThermalParameters(dhw_setpoint=55.0, dhw_legionella_temp=72.0, dhw_legionella_enabled=True)
+    hot = ThermalParameters(dhw_enabled=True, dhw_setpoint=72.0, dhw_legionella_temp=60.0, dhw_legionella_enabled=False)
+    hot_cycle = ThermalParameters(dhw_enabled=True, dhw_setpoint=55.0, dhw_legionella_temp=72.0, dhw_legionella_enabled=True)
     check("the everyday step target never exceeds the charge limit (dhw_max_temp, 70 over a 72 set-point)",
           lambda: hot.dhw_max_temp == 70.0 and tm.dhw_step_target_c(hot, False) == 70.0)
     check("the cycle's step target never exceeds the tank's hard maximum (70 over a 72 disinfection temperature)",
@@ -1436,7 +1438,7 @@ def hysteresis_checks() -> None:
     check("a set-point entity with no state has no grid, and the target is then the one before any step",
           lambda: inputs_mod.setpoint_grid(FakeHass({}), "number.dhw") is None
           and inputs_mod.setpoint_grid(FakeHass({}), None) is None
-          and tm.dhw_step_target_c(ThermalParameters(dhw_setpoint=58.0), False, None) == 58.0)
+          and tm.dhw_step_target_c(ThermalParameters(dhw_enabled=True, dhw_setpoint=58.0), False, None) == 58.0)
 
     grid_of = inputs_mod.SetpointGrid
     check("a grid holds a write at its caller's floor, which is no part of the entity's range, and at the "
@@ -1447,7 +1449,7 @@ def hysteresis_checks() -> None:
           and grid_of("°C", 1.0, None, None).bounded(20.0) == 20.0)
 
     # 5c. The planner judges against what is written: a stepped entity.
-    stepped = ThermalParameters(dhw_setpoint=58.0, dhw_legionella_temp=62.0, dhw_legionella_enabled=True)
+    stepped = ThermalParameters(dhw_enabled=True, dhw_setpoint=58.0, dhw_legionella_temp=62.0, dhw_legionella_enabled=True)
     five = _dhw_snap(configured=58.0, disinfection=62.0, attrs=_step(5))
     five_cycle = _dhw_snap(configured=58.0, disinfection=62.0, attrs=_step(5), disinfecting=True)
     check("precondition: an everyday 58 on a 5 degC step is written 55, its cycle of 62 written 60",
@@ -1893,10 +1895,10 @@ def hysteresis_checks() -> None:
         if attrs:
             config["dhw_setpoint_entity"] = "number.dhw"
         if through is None:
-            setpoint_check._dhw_start(hass, config, params)
+            sync_findings(hass, [setpoint_check._dhw_start(read_setpoints(hass, config), params)], "own")
         else:
             through(SimpleNamespace(hass=hass, entry=SimpleNamespace(entry_id="own"), effective_config=config, thermal_params=params))
-        return [i for i in getattr(hass, "issues", []) if i[1] == setpoint_check.ISSUE_DHW_START]
+        return [i for i in getattr(hass, "issues", []) if i[1] == notice_id(setpoint_check.ISSUE_DHW_START, "own")]
 
     check("a minimum above the start temperature raises dhw_minimum_above_start with its figures",
           lambda: setpoint_check.ISSUE_DHW_START == "dhw_minimum_above_start"
@@ -1906,8 +1908,8 @@ def hysteresis_checks() -> None:
     check("the start temperature is the everyday target's even with a disinfection cycle active",
           lambda: len(raised(52.0, cycle=True)) == 1
           and raised(52.0, cycle=True)[0][2]["translation_placeholders"]["target"] == "55.0")
-    check("the set-point check's own entry raises it: evaluate() reaches the start notice",
-          lambda: len(raised(52.0, through=setpoint_check.evaluate)) == 1)
+    check("the arbiter's set-point check raises it: evaluate() reaches the start notice",
+          lambda: len(raised(52.0, through=arb.check_setpoints)) == 1)
     check("a minimum below the start temperature raises nothing", lambda: raised(45.0) == [])
     check("a minimum exactly at the start temperature raises nothing", lambda: raised(51.0) == [])
     check("with no hysteresis entity configured a minimum of 52 raises nothing",
