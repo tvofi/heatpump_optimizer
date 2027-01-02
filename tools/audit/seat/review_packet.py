@@ -5,6 +5,8 @@
                             [--harness PATH | --harness-file FILE] [--harness-arg A]...
     review_packet.py check FILE --head SHA     (rc 1: the packet names another head)
     review_packet.py handoff --topic T --body FILE [--main REF] [--roster-ref REF]
+    review_packet.py docs-line VERDICT --head SHA [--main REF] [--reviewed-head SHA]
+                            (rc 1: the verdict owes a `Docs:` line it does not carry well formed)
     review_packet.py --self-test
 
 `bus.sh dispatch` renders it (owner ruling tvofi 2026-10-24, card 8) and names
@@ -85,6 +87,8 @@ merge train's state dir, read for what is boarded.
 from __future__ import annotations
 
 import argparse
+import ast
+import collections
 import hashlib
 import json
 import os
@@ -946,6 +950,191 @@ def handoff_refusals(structure: str | None, hot: list[str], unnamed: list[int],
     return out + (unlanded or [])
 
 
+# ------------------------------------------------- the docs line (fix-review.md step 19)
+DOCS_SHAPE = "Docs: <facts> | <words searched> | <sentences, or none>"
+DOCS_ROOTS = ("custom_components/", "tools/")
+#: The languages `comment_ratchet.code_of` reads; any other file is compared as it stands.
+CODE_SUFFIXES = (".py", ".js", ".mjs", ".sh")
+#: Generated: no reader's sentence follows from a re-recording.
+DOCS_GENERATED = ("tools/ci/selftest_closures.json",)
+NOTHING = re.compile(r"(?:none|nothing|n/?a|null)[.:]?|\W*", re.I)
+
+
+def _placeholder(field: str) -> bool:
+    """Whether the field is one `<...>` of the shape, copied and not filled in."""
+    return field[:1] == "<" and field[-1:] == ">" and not {"<", ">"} & set(field[1:-1])
+
+
+def docs_line_fault(text: str) -> str | None:
+    """Why a verdict's `Docs:` line is missing or malformed, or None. The third field may
+    hold a `|` of its own, since a sentence is often a table row."""
+    lines = [ln for ln in text.splitlines() if ln.startswith("Docs:")]
+    if not lines:
+        return "no `Docs:` line"
+    if len(lines) > 1:
+        return f"malformed: {len(lines)} `Docs:` lines, one is owed"
+    fields = [f.strip() for f in lines[0].removeprefix("Docs:").split("|", 2)]
+    if len(fields) < 3 or not all(re.search(r"\w", f) for f in fields):
+        return "malformed: three fields, none of them empty"
+    if any(map(_placeholder, fields)):
+        return "malformed: the shape's own placeholder is not an answer"
+    facts, words, _ = fields
+    none = re.fullmatch(r"none:(.*)", facts, re.I)
+    why = none[1].strip() if none else ""
+    reasonless = none and (NOTHING.fullmatch(why) or _placeholder(why))
+    if NOTHING.fullmatch(facts) or reasonless:
+        return "malformed: no facts needs its reason, `none: <why>`"
+    if NOTHING.fullmatch(words) and not none:
+        return "malformed: facts without the words searched"
+    return None
+
+
+def _code(path: str, text: str) -> str:
+    """`text` without comments, docstrings and layout, by tests/comment_ratchet.py's `code_of`, the one
+    rule for that. A file it does not read, or cannot parse, is its own text."""
+    tests = str(Path(__file__).resolve().parents[3] / "tests")
+    if tests not in sys.path:
+        sys.path.insert(0, tests)
+    import comment_ratchet
+    if not path.endswith(CODE_SUFFIXES):
+        return text
+    try:
+        return comment_ratchet.code_of(path, text)
+    except (SyntaxError, ValueError, RecursionError):
+        return text
+
+
+def _pieces(path: str, text: str) -> "tuple[list[tuple[str, bool]], dict[str, tuple[str, str]], set[str]]":
+    """([(a top-level statement's code, whether it is a def or class)], {bound name: its import's origin},
+    names defined at top level). A file with no such statements to read is one piece."""
+    if not path.endswith(".py"):
+        return [(_code(path, text), False)], {}, set()
+    try:
+        body = ast.parse(text).body
+    except (SyntaxError, ValueError):
+        return [(text, False)], {}, set()
+    package = path.removesuffix(".py").split("/")[:-1]
+    pieces, imports, names = [], {}, set()
+    for i, node in enumerate(body):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            mod = ""
+            if isinstance(node, ast.ImportFrom):
+                up = package[:len(package) - node.level + 1] if node.level else []
+                mod = ".".join([*up, *([node.module] if node.module else [])])
+            for al in node.names:
+                imports[al.asname or al.name] = (mod, al.name)
+        elif not (i == 0 and isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)):
+            pieces.append((_code(path, ast.unparse(node)), isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))))
+            targets = node.targets if isinstance(node, ast.Assign) else [getattr(node, "target", None)]
+            names |= {t.id for t in targets if isinstance(t, ast.Name)} | {getattr(node, "name", "")} - {""}
+    return pieces, imports, names
+
+
+def pure_move(old: dict[str, str], new: dict[str, str]) -> bool:
+    """Whether the changed files hold the same top-level statements before and after, in whichever file.
+
+    An import may follow its statement: a name may newly come from the file that statement moved to, or
+    from where a changed file already imported it. A name whose origin changes otherwise is no move, and
+    nor is a new order among the statements that are neither a function nor a class and stayed."""
+    a, b = ({p: _pieces(p, t) for p, t in side.items()} for side in (old, new))
+    total = lambda side: collections.Counter(c for ps, _, _ in side.values() for c, _ in ps)  # noqa: E731
+    if total(a) != total(b):
+        return False
+    known = {(n, o) for _, imps, _ in a.values() for n, o in imps.items()}
+    for path in b:
+        pieces, imports, names = b[path]
+        was, had, _ = a.get(path, ([], {}, set()))
+        here, before = (collections.Counter(c for c, d in ps if not d) for ps in (pieces, was))
+        if [c for c, d in pieces if not d and before[c]] != [c for c, d in was if not d and here[c]]:
+            return False
+        for name, origin in imports.items():
+            moved_to = origin[0].replace(".", "/") + ".py"
+            arrived = moved_to in b and origin[1] in b[moved_to][2] - a.get(moved_to, ([], {}, set()))[2]
+            if had.get(name) != origin and not arrived and (name in had or (name, origin) not in known):
+                return False
+    return True
+
+
+def meaning_changed(old: dict[str, str], new: dict[str, str]) -> list[str]:
+    """The files of two {path: text} maps whose code differs, comments, layout and pure moves apart.
+    A file gone from its path is never such a move: every sentence that names it is then false."""
+    diff = [p for p in sorted(old.keys() | new.keys())
+            if p not in old or p not in new or (old[p] != new[p] and _code(p, old[p]) != _code(p, new[p]))]
+    if any(p not in new for p in diff):
+        return diff
+    at = lambda side: {p: side[p] for p in diff if p in side}  # noqa: E731
+    return [] if pure_move(at(old), at(new)) else diff
+
+
+def docs_scope(main: str, head: str, rh: str | None) -> tuple[str, list[str]]:
+    """(the commit the review's change starts from, the code files it touches). A delta starts from
+    the reviewed head and reads the pull request's files at either head, so a main merge's other
+    files stay out and a change taken back stays in."""
+    base = git("merge-base", main, head).strip()
+    files = set(git("diff", "--name-only", "--no-renames", "-z", base, head).split("\0"))
+    if rh:
+        files |= set(git("diff", "--name-only", "--no-renames", "-z", git("merge-base", main, rh).strip(), rh).split("\0"))
+    return rh or base, sorted(f for f in files if f.startswith(DOCS_ROOTS) and not f.endswith(".md") and f not in DOCS_GENERATED)
+
+
+def docs_owed(main: str, head: str, rh: str | None = None) -> list[str]:
+    """The code files whose meaning the reviewed change alters: with one or more, the verdict owes its line."""
+    start, files = docs_scope(main, head, rh)
+
+    def at(ref: str) -> dict[str, str]:
+        r = {f: subprocess.run(["git", "cat-file", "blob", f"{ref}:{f}"], cwd=repo(), capture_output=True) for f in files}
+        return {f: x.stdout.decode("utf-8", "surrogateescape") for f, x in r.items() if not x.returncode}
+    return meaning_changed(at(start), at(head))
+
+
+LABEL = re.compile(r"""["'`]([A-Z][^"'`\n]{3,70})["'`]""")
+CONSTANT = re.compile(r"^[+-]\s*(?:export\s+)?(?:const\s+)?([A-Z][A-Z0-9_]{3,})\s*[:=]")
+
+
+def docs_start(diff: str, cap: int = 40) -> list[str]:
+    """The constants and quoted labels on the diff's changed lines: a start for the reviewer's list, never the list."""
+    out: dict[str, None] = {}
+    for ln in diff.splitlines():
+        if ln[:1] in "+-" and ln[:3] not in ("+++", "---"):
+            out.update(dict.fromkeys(ln[0] + w for w in CONSTANT.findall(ln) + LABEL.findall(ln)))
+    both = {w[1:] for w in out if "+" + w[1:] in out and "-" + w[1:] in out}
+    rows = list(dict.fromkeys(("~" + w[1:]) if w[1:] in both else w for w in out))
+    return rows[:cap] + ([f"... and {len(rows) - cap} more"] if len(rows) > cap else [])
+
+
+def docs_facts(main: str, head: str, rh: str | None) -> dict:
+    """gather's docs keys: the files that make the line owed, and a start for its facts."""
+    owed = docs_owed(main, head, rh)
+    return {"docs_owed": owed, "docs_start": docs_start(git("diff", docs_scope(main, head, rh)[0], head, "--", *owed)) if owed else []}
+
+
+def docs_parts(facts: dict) -> list[str]:
+    owed = facts.get("docs_owed")
+    if not owed:
+        return ["## The docs line (fix-review.md step 19)", "none owed: the change alters no code meaning", ""]
+    return ["## The docs line (fix-review.md step 19)",
+            f"`{DOCS_SHAPE}`", f"owed for: {', '.join(owed)}",
+            "Changed constants and labels, a start for the facts (+ added, - removed, ~ both):",
+            *(facts["docs_start"] or ["none found"]), ""]
+
+
+def docs_line(a) -> int:
+    """`docs-line`: what `bus.sh push-verdict` asks. A change it cannot read owes the line."""
+    fault = docs_line_fault(Path(a.verdict).read_text(encoding="utf-8", errors="replace"))
+    if not fault:
+        return 0
+    try:
+        owed = docs_owed(a.main, a.head, a.reviewed_head)
+    except Unavailable as e:
+        owed = [f"a change this checkout cannot read ({e})"]
+    if not owed:
+        return 0
+    more = f" and {len(owed) - 3} more" if len(owed) > 3 else ""
+    print(f"{fault}, and the change alters the meaning of {', '.join(owed[:3])}{more}; "
+          f"write one line `{DOCS_SHAPE}` (no fact a reader could notice: `Docs: none: <why> | none | none`), fix-review.md step 19")
+    return 1
+
+
 # ------------------------------------------------------------------- the packet
 SELF_AUDIT = ("python3 -I tools/audit/carry_audit.py check --body <PR body file> "
               "--comments <file holding [{\"id\": 0, \"body\": <verdict.md text>}]>")
@@ -1019,6 +1208,7 @@ def build(facts: dict) -> tuple[list[str], list[str], str]:
         "## Class ratchet (diff-scoped)",
         *(facts.get("class_ratchet") or ["none (0 diff-selected classes)"]), "",
         *([facts["open_class_digest"].rstrip("\n"), ""] if facts.get("open_class_digest") else []),
+        *docs_parts(facts),
         *scope_parts(facts),
         "## Before you return the verdict (P275)",
         f"Run `{SELF_AUDIT}`. Give every reported item its own `Carry: <GROUP> | #<issue> | O<n> | dismissed: <reason>`;",
@@ -1089,7 +1279,8 @@ def gather(a) -> dict:
         "harness_head": run_harness(data, head, a.harness_arg) if data else "not run",
         "ledger_diff": git("diff", f"{base}...{head}", "--", LEDGER),
         **class_facts(repo(), touched, head),
-        **scope_facts(a.pr, getattr(a, "reviewed_head", None), base, head),
+        **(sc := scope_facts(a.pr, getattr(a, "reviewed_head", None), base, head)),
+        **docs_facts(main, head, sc["reviewed_head"] if sc["scope"][0] == "delta" else None),
     }
 
 
@@ -1222,6 +1413,23 @@ def _self_test() -> int:
     check("the packet carries the head's harness output and names the head",
           "RESULT 0" in t0 and packet_head(t0) == H)
     check("check names a stale packet: another head does not match", packet_head(t0) != B)
+    td = build({**clean, "docs_owed": ["tools/x.py"], "docs_start": docs_start('-LIMIT = 3\n+LIMIT = 4\n+x = "Open the door"\n y = "Not changed"\n')})[2]
+    check("the packet names the owed docs line, its shape, its files and the changed constants and labels",
+          f"`{DOCS_SHAPE}`\nowed for: tools/x.py\n" in td and "\n~LIMIT\n+Open the door\n" in td and "Not changed" not in td)
+    check("null control: a change that alters no code meaning is told that none is owed",
+          "\nnone owed: the change alters no code meaning\n" in t0 and DOCS_SHAPE not in t0)
+    check("the docs start is capped, and says how many it left out",
+          docs_start("".join(f"+NAME_{i} = 1\n" for i in range(50)))[-1] == "... and 10 more")
+    mv = lambda was_a, was_b, a, b: meaning_changed({"tools/a.py": was_a, "tools/b.py": was_b}, {"tools/a.py": a, "tools/b.py": b})  # noqa: E731
+    check("a constant moved beside its function, its importer following it, is a pure move",
+          mv("N = 1\ndef f():\n    return N\n", "M = 2\n", a="from tools.b import N\ndef f():\n    return N\n", b="M = 2\nN = 1\n") == [])
+    check("a name taken from another changed file's different import of it is no move",
+          mv("from p import f\nA = f\n", "from q import f\nB = f\ndef h():\n    pass\n",
+             a="from q import f\nA = f\ndef h():\n    pass\n", b="from q import f\nB = f\n") == ["tools/a.py", "tools/b.py"])
+    check("a file changed in its comments alone is not named beside one whose code changed",
+          mv("N = 1\n", "M = 1\n", a="N = 1  # one\n", b="M = 2\n") == ["tools/b.py"])
+    check("constants that stayed and changed places are no move",
+          mv("N = 1\nN = 2\n", "", a="N = 2\nN = 1\n", b="") == ["tools/a.py"])
 
     def refused(signal: str, **kw) -> bool:
         r, _, _ = build({**clean, **kw})
@@ -2308,6 +2516,11 @@ def main(argv: list[str]) -> int:
     h.add_argument("--body", required=True)
     h.add_argument("--main", default="origin/main")
     h.add_argument("--roster-ref")
+    d = sub.add_parser("docs-line")
+    d.add_argument("verdict")
+    d.add_argument("--head", required=True)
+    d.add_argument("--main", default="origin/main")
+    d.add_argument("--reviewed-head")
     c = sub.add_parser("check")
     c.add_argument("packet")
     c.add_argument("--head", required=True)
@@ -2318,6 +2531,8 @@ def main(argv: list[str]) -> int:
             print(f"review_packet: REFUSE stale: {a.packet} names head {got}, not {a.head}", file=sys.stderr)
             return 1
         return 0
+    if a.cmd == "docs-line":
+        return docs_line(a)
     if a.cmd == "handoff":
         try:
             return handoff(a)
