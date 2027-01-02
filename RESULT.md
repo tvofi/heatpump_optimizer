@@ -1,6 +1,19 @@
-INCOMPLETE
-
-Review of D16-s2-01 (#5209) at 98087544f159dd2c67c1c4a111988d847ce74039. Blocking so far:
-
-1. `FrequencyWatchdog.due` sends a pump in the other duty the frequency last due for that duty, however old, past the step's power cap (silent window, fuse guard). `c.py`, `d.py`: 90 of 90 minutes above the cap at the head, 0 at v12.0.0, main 463533c559 and 38e8ece3d670.
+Fix review: request-changes 98087544f159dd2c67c1c4a111988d847ce74039
+Delta from 38e8ece3d670 and the whole change read once. One blocker in code, one false sentence in user text. Harness: own.py with a.py to e.py here (mine, on the finder's rig); figures are v12.0.0 / main 463533c559 / 38e8ece3d670 / head.
+1. BLOCKS, code. `FrequencyWatchdog.due` sends a pump in the other duty the frequency last due for that duty: no age, not cleared at Off, bounded by the entity's range only, not by the power cap of the step now running. A hot-water step at 4 kW (fuse case 3.18 kW), later heating steps the production code caps to 2.4 kW (silent window) or 1.78 kW (fuse guard), and the pump charges by itself for 90 minutes: minutes above the cap 0/0/0/90 in both (`c.py`). It lasts as long as the pump stays in that duty: 180 of 180 minutes at 20 Hz steps (`a.py`), still sent 23 hours after the last hot-water step (`d.py`). A pump that takes every mode gets it too, where the optimizer holds a disinfection over 20 Hz steps: 90 of 90 minutes at 80 Hz, main 0. Neither body nor tests name it. Settled by: the kept frequency bounded by what the running step's cap allows, and a check with a cap. The lesser of the kept and the step's own frequency is not the repair: I ran it, the caps hold, but a pump that ignores its mode is back at 45 minutes on the other duty's frequency.
    Carry: R13-FIX-FREQ-SPLIT
+2. BLOCKS, docs-false README.md, "Inverter frequency": control "writes the recommendation". In the other duty the advisor now shows nothing while a kept frequency is written (the fixer's own check `_fk_turns`: written at minute 20, shown None from 17). One sentence settles it.
+   Carry: R13-FIX-FREQ-SPLIT
+3. Too low for the tank: no value below one the plan booked for hot water is written; with none known nothing is written and the old value stands until the step's duty returns, as at main. Kept low values have no age limit either; item 1 covers it.
+   Carry: R13-FIX-FREQ-SPLIT
+4. The rule otherwise holds: duty reported 1, 3, 6 minutes late 58/58/5/9, 17, 29 wrong minutes of the step's duty; 12 late 35/35/5/53, the one worse than main; the opposite reported 29/29/5/76. Nothing or an unknown word reported: 5 in all. A pump that flips every 2 to 7 minutes: 11 to 16 writes in 90 minutes against 1 to 4, never under five minutes apart. Restart at five minutes: 5 or 6 wrong minutes, main 17 to 20. A failing number call is repeated each minute and lands when it can; a lowered maximum is kept.
+   Carry: dismissed: fair price, a mode entity twelve minutes late or reversed is a broken reading
+5. A person's Cool between two cycles: the next step's frequency is still written once (minute 30 after Cool at 20), until the cycle reads the mode. Main does it for heating steps, the head for hot water too (`e.py`).
+   Carry: R13-SEAM-STEP-PASS
+6. The five houses (2065, 2152, 2163, 2123 twice) come out as in his table. His cause is right: a write 1 to 4 minutes before the change, then the five-minute limit. 240 houses of my own draw: writes/stand/own duty takes 8/184/631 to 0/31/26, others 27/937/1320 to 0/279/234; 7 above v12.0.0, by 1 to 4 minutes. A fair price.
+   Carry: dismissed: inside the documented write limit
+7. Joins, neither done here. Write door 96c6c4320ebd: conflicts in coordinator.py, pump_arbiter.py, closures.json. Hold ledger 9e4fa3f13fad: the first two. `_command_frequency`: take `number_restore.command_frequency`, return `barred or sent is Sent.OWED`, keep `barred or` at the limit. `_step_writes`: keep `cuts, late` and his `run`, set `held.again`, recut only where `cuts and not held.again`. Watchdog (ledger): `plan_split` and `not fault_hold.held`. Docstring: theirs. closures.json: record `tests/assistant.py` again.
+   Carry: R13-SEAM-STEP-PASS
+Null control: no frequency entity, frequency on observe, duty observe or off, no mode entity, combined mode only, no hot water: every call the same as main, minute and order; a pump that takes its mode at once differs in frequency writes only. Finder's harness: 365 of 1410 at v12.0.0 and main, 0 at the head, null 0.
+Mutants, features_actuation: `barred` always no 5 red, `due` always the step's 3, no look each minute 1. VERSION, claim and golden files untouched; merges cleanly with main.
+Whole scripts at the exact head, exit code 0: entities 3527, features 6456, features_actuation 777, features_cycle 123, doc_claims 493, structure passed. His red in entities.py (a stand-in on PATH under BASH_ENV) is green here at the same head: it is his machine's shell set-up.
