@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/day_record.py:loaded GUARD_OFF 5834b0ca",
+  "killed_by": "tests/features_surface.py",
+  "old": "        elif name == \"lap\":  # no row has a time",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:  # no row has a time`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

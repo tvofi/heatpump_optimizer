@@ -11711,7 +11711,7 @@ _r4f_parity(
 # A dumb valve needs a number to set. The recommendation is the top of the
 # comfort band: the building stores at room temperature for no COP penalty, so
 # it should fill first and the tank should take only the surplus.
-_rec = _mv.recommend_target(comfort_min=19.0, comfort_max=23.0)
+_rec = _mv.recommend_target(23.0)
 R.check(
     "a dumb valve is recommended the top of the comfort band",
     _rec.target == 23.0 and "surplus" in _rec.reason,
@@ -15571,7 +15571,7 @@ _FR_STORES = {
     "debug": "kept: a diagnostics collection",
     "off_restore": "kept: what the optimizer still owes an entity it wrote, at off or unload",
     "room_history": "kept: measured room readings; the report is re-derived on every read",
-    "fault_log": "kept: the pump's own fault reports, a record of what happened, nothing learned", "room_source": "kept: physical stove heat and firing clock, nothing learned",
+    "fault_log": "kept: the pump's own fault reports, a record of what happened, nothing learned", "room_source": "kept: physical stove heat and firing clock, nothing learned", "day_record": "kept: what the pump did",
 }
 _fr_found = set()
 for _fr_p in sorted(_FrPath("custom_components/heatpump_optimizer").glob("*.py")):
@@ -31439,6 +31439,14 @@ finally:
     for _ho_name, _ho_fn in _ho_saved.items():
         setattr(Coord, _ho_name, _ho_fn)
 _ho_new = _ho_entry.runtime_data
+
+
+def _ho_handed_on(data, payload):
+    """Whether ``data`` is ``payload``, value by value the same object, but for the ages judged anew."""
+    ages = {"plan_age_minutes", "plan_stale", "next_optimization"}
+    return data.keys() == payload.keys() | ages and all(data[k] is v for k, v in payload.items() if k not in ages)
+
+
 R.check(
     "setup always pops the handover — it never outlives one reload",
     _ho_entry.entry_id not in _integ._plan_handovers(_ho_hass)
@@ -31447,8 +31455,8 @@ R.check(
 R.check(
     "the base-class first refresh publishes the handed-over plan itself, "
     "fetch-free (#924)",
-    _ho_new.data is _ho_payload,
-    f"published by identity: {_ho_new.data is _ho_payload}",
+    _ho_handed_on(_ho_new.data, _ho_payload),
+    f"not the value handed over: {[k for k, v in _ho_payload.items() if _ho_new.data.get(k) is not v]}",
 )
 R.check(
     "and the handover is single-use on the coordinator",
@@ -58765,7 +58773,6 @@ from heatpump_optimizer import process_worker as _g8_pw  # noqa: E402
 from heatpump_optimizer import setpoint_check as _g8_sp  # noqa: E402
 from heatpump_optimizer import issues as _g8_issues  # noqa: E402
 from heatpump_optimizer import inputs as _g8_inputs  # noqa: E402
-from heatpump_optimizer.mixing_valve import recommend_target as _g8_valve  # noqa: E402
 from heatpump_optimizer.const import (  # noqa: E402
     CONF_COMFORT_TEMP_DAY_WEEKEND as _G8_WKD_DAY,
     CONF_COMFORT_TEMP_NIGHT_WEEKEND as _G8_WKD_NIGHT,
@@ -58808,35 +58815,6 @@ R.check(
     f"{_g8_wkd_quiet!r} -- the null control: the pair function is ENTERED in "
     "both arms (a weekend key is present either way), so this is what "
     "separates 'the checks ran and found nothing' from 'the checks never ran'",
-)
-
-
-# -- mixing_valve: the two cases where the recommendation is not the default -
-_g8_valve_narrow = _g8_valve(comfort_min=20.5, comfort_max=21.0)
-_g8_valve_flat = _g8_valve(comfort_min=19.0, comfort_max=23.0, price_ratio=0.95)
-_g8_valve_wide = _g8_valve(comfort_min=19.0, comfort_max=23.0, price_ratio=0.2)
-R.check(
-    "a narrow band and a flat price both recommend the ceiling, for DIFFERENT reasons",
-    _g8_valve_narrow.target == 21.0
-    and _g8_valve_flat.target == 23.0
-    and _g8_valve_wide.target == 23.0
-    and len({_g8_valve_narrow.reason, _g8_valve_flat.reason,
-             _g8_valve_wide.reason}) == 3,
-    f"narrow -> {_g8_valve_narrow.target!r}; flat prices -> "
-    f"{_g8_valve_flat.target!r}; ordinary -> {_g8_valve_wide.target!r}; "
-    f"{len({_g8_valve_narrow.reason, _g8_valve_flat.reason, _g8_valve_wide.reason})} "
-    "distinct reasons. All three targets are the comfort ceiling, so the "
-    "TARGET cannot tell the three branches apart -- asserting it alone would "
-    "pass on a function with one branch, and the reason is the whole product "
-    "here: it is what the user reads to decide whether to trust the number",
-)
-R.check(
-    "and the recommendation never goes above the comfort ceiling",
-    all(r.target <= 23.0 for r in (_g8_valve_flat, _g8_valve_wide))
-    and _g8_valve_narrow.target <= 21.0,
-    "at the ceiling the valve has stopped preventing overshoot, and what "
-    "stands between a solver mistake and an overheated house is a SOFT "
-    "penalty that prices violations rather than refusing them",
 )
 
 
@@ -86786,7 +86764,7 @@ async def _al_reload(switch):
     new = _al_coord(hass, skip_first_solve=True, reload_handover=published)
     first = await new._async_update_data()
     await new._resolve_away()
-    return (first is published, first.get("away_override_active"), _al_bands(new),
+    return (_ho_handed_on(first, published), first.get("away_override_active"), _al_bands(new),
             new._opt_config.comfort_temp_day)
 
 
@@ -94631,7 +94609,7 @@ finally:
 R.check(
     "R10-HOTFIX-AWAY-PRESENCE the republished reload handover says the next solve "
     "is due now, not the pre-reload cycle's time",
-    _ap_first is _ap_published and _ap_first["next_optimization"] <= dt_util.now()
+    _ho_handed_on(_ap_first, _ap_published) and _ap_first["next_optimization"] <= dt_util.now()
     and _ap_first["next_optimization"] >= _ap_t0,
     f"{_ap_first.get('next_optimization')} vs {_ap_t0}",
 )
