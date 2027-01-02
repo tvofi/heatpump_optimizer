@@ -304,16 +304,15 @@ audited.
 Every string the card draws lives in one table inside the card file, in English,
 Swedish, German, Finnish, Norwegian Bokmål and Danish — the same keys in every language, with no translated entry
 missing.
-The active language follows `hass.language`: `sv-SE` selects Swedish, `de-DE` (`de-AT`, `de-CH`) German, `fi-FI` Finnish, `nb-NO` Norwegian Bokmål, and `da-DK` Danish. Any language without a dictionary renders in English, and any missing key falls back to English rather than blank. Switching the Home Assistant
-language re-renders the card without a reload.
+The active language follows `hass.language`: `sv-SE` selects Swedish, `de-DE` (`de-AT`, `de-CH`) German, `fi-FI` Finnish, `nb-NO` Norwegian Bokmål, and `da-DK` Danish; switching it re-renders the card without a reload.
+Any language without a dictionary renders in English, and any missing key falls back to English rather than blank.
 
-Numbers and clock times follow the number format and time format of your Home Assistant profile, like Home
-Assistant's own cards: `0,95` and `13:00` for a Swedish reader, `0.95` and `01:00 PM` for an American one. A price
-under 0.20 per kWh is written with three decimals, any other with two.
+Numbers and clock times follow the number and time format of your Home Assistant profile (`0,95` and `13:00` for a
+Swedish reader, `0.95` and `01:00 PM` for an American one), with three decimals for a price under 0.20 per kWh and two
+for any other.
 
-Deliberately not translated: entity ids, config keys, service and attribute
+Deliberately not translated, being contracts and not prose: entity ids, config keys, service and attribute
 names, reason codes, and the messages the card writes to the browser console.
-Those are contracts, not prose.
 
 The default title is localized too, so a Swedish install shows
 *Värmepumpsplan* and a German one *Wärmepumpenplan* where an English one shows
@@ -577,13 +576,13 @@ dialog's own background.
 
 ## The savings page
 
-The **Savings** tab opens on the last closed month's **receipt**, showing its total, saving against a plain thermostat, and one row per billed line with its pricing basis. Lines cover spot energy and grid energy fee in kWh, capacity charge at the billed peak, and compressor wear in starts. Another line covers resistive kWh drawn beyond compressor capacity (tank booster or backup heater when flagged, or a declared immersion heater). The total sums those lines and nothing else, with a note stating which lines it covers and what the saving compares. The plan and the thermostat baseline are both priced at spot plus the per-kWh grid fee, with solar surplus priced at export compensation. Wear reads "not priced" until you set a
+The **Savings** tab opens on the last closed month's **receipt**, showing its total, saving against a plain thermostat, and one row per billed line with its pricing basis. Lines cover spot energy and grid energy fee in kWh, capacity charge at the billed peak, compressor wear in starts, and resistive kWh drawn beyond compressor capacity (tank booster or backup heater when flagged, or a declared immersion heater). The total sums those lines and nothing else, with a note stating which lines it covers and what the saving compares. The plan and the thermostat baseline are both priced at spot plus the per-kWh grid fee, with solar surplus priced at export compensation. Wear reads "not priced" until you set a
 compressor replacement cost. Beside it, **Where the money went** splits the
 spot line by the plan's reason for each kWh, largest first; the bars add up
 to the spot line. Every receipt the integration keeps (24 months) is on the
 **Plan Monthly Savings** sensor's `receipts` attribute.
 
-**Yesterday: the plan against reality** follows. The integration keeps the
+**Yesterday: the plan against reality** follows: the integration keeps the
 first plan it solves after midnight as that day's promise. The next day the
 page draws that promise dashed and the measurement solid on a shared time
 axis: indoor temperature in the house colour, and cumulative cost in the
@@ -596,7 +595,7 @@ says so. An interval the accuracy record skipped, such as an open window,
 leaves a gap in the measured lines. A restart that misses the midnight hour
 leaves that day without a promise, so the next day shows no replay.
 
-Under both, the table settles each month so far: conventional baseline, metered energy cost, difference, and percentage. It reads the same `savings_months` rows that **Plan Monthly Savings** publishes, so the page cannot disagree with the entity. Every column
+Under both, the table settles each month so far: conventional baseline, metered energy cost, difference, and percentage, from the same `savings_months` rows that **Plan Monthly Savings** publishes, so the page cannot disagree with the entity. Every column
 is on one basis: the intervals a plan covered, at spot price plus the grid
 energy fee, and with solar panels the covered kWh at the export compensation. The baseline is a plain thermostat over the same prices, hot water
 kept hot around the clock, run at the power levels your heat pump's meter
@@ -806,16 +805,15 @@ The wood tank's disc is a spring, the coil's pipe to the hot water tank is the a
 ![The two-tank layout with an additional immersed coil connecting the wood furnace tank to the hot water tank: the wood tank's corner disc is a spring and the coil's pipe is drawn in the accent colour](img/model/hydronic-coil.svg)
 
 Each card stretches with the sensor rows inside it, and every row is an
-assignment slot: click a row — or tab to it and press
-Enter or Space — to pick the entity that feeds it. Each row is a
-`role="button"` target with a spoken label, and a picker opened from the
+assignment slot, a `role="button"` target with a spoken label: click it — or tab to it and press
+Enter or Space — to pick the entity that feeds it, and a picker opened from the
 keyboard takes focus, so the whole page is usable without a pointer. An
 empty slot is a sensor this setup could use and does not have; it is shown
 on purpose.
 
-Where the dialog is too narrow for three columns, as on a phone, the cards stack in one column with the pipes down its left side. A layout you have arranged yourself, and the layout editor, keep three columns and scroll sideways.
+Where the dialog is too narrow for three columns, as on a phone, the cards stack in one column with the pipes down its left side; your own arranged layout, and the layout editor, keep three columns and scroll sideways.
 
-The layout editor works unchanged: dragging boxes and drawing or removing connections re-renders the schematic live. Decorations get out of the way while editing, hiding pipe dots and flow chevrons so pipes are easier to grab. Only a drawing that matches a supported
+The layout editor works unchanged: dragging boxes and drawing or removing connections re-renders the schematic live, and pipe dots and flow chevrons hide while editing so pipes are easier to grab. Only a drawing that matches a supported
 layout can be saved, and the page says which one it matched, or what the
 closest one is missing. Colors follow your Home Assistant theme in both
 light and dark mode.
