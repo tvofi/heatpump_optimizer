@@ -13559,7 +13559,7 @@ R.check("a hot-water re-plan that repeats, raises or ranks no lower hands back t
 def _sr_space(objective):
     opt = _DspOpt(_DspTM(_DspTP()), _DspCfg(horizon_hours=1, time_step_minutes=15))
     h = SimpleNamespace(n_steps=4, dt=0.25, prices=np.ones(4), space_blocked=False, space_pins=None, extra_starts=None, power_caps=None, power_caps_extra=None)
-    return opt._solve_space(np.zeros(4), None, h, 3.0, np.zeros(4), np.zeros(4), objective, lambda rows, *_a: np.sum(rows, axis=1))
+    return opt._solve_space(np.zeros(4), None, h, 3.0, np.zeros(4), np.zeros(4), objective, lambda rows, *_a, **_k: np.sum(rows, axis=1))
 
 
 _sr_failed, _sr_sound = _sr_space(_sr_boom), _sr_space(lambda x, *_a: float(np.sum(x)))
