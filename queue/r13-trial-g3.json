@@ -1,0 +1,14 @@
+{
+  "id": "r13-trial-g3",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-INPUT-RANKING",
+  "pr": null,
+  "head": "8864de170fb6992f4d573a2d837d290ef308207c",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-trial-g3.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-input-ranking-agy"
+  ],
+  "created_at": "2027-01-02T10:13:20Z"
+}
