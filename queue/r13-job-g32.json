@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g32",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-TIMED-WISH-3",
+  "pr": null,
+  "head": "398e8a0072990a190b066073cb9b76f2d8335a6f",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g32.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-timed-wish-3"
+  ],
+  "created_at": "2027-01-02T14:15:48Z"
+}
