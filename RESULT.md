@@ -37,5 +37,4 @@ A well placed one was never told it stands wrongly. A window, a stove or an unhe
 
 ## Decided in the owner's place
 An answer the setup filled in counts as not given (`answered`): it follows "strict rather than eager" and misses more. Nothing is open.
-
-Not run: full suites, real zone-group houses in the product, weekly copies with `aside` (not built), sibling designs beyond a search for a second judge in seven (none).
+Not run: full suites, zone groups in the product, weekly copies with `aside` (not built). Sibling designs not read again; the first review found no second judge in them.
