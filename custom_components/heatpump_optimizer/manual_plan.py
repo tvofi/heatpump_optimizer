@@ -85,7 +85,8 @@ def release_for(pins: np.ndarray, short: np.ndarray, over: Callable[[np.ndarray]
         inside, before = off & (steps >= first) & (steps < end), np.flatnonzero(off[:first])[::-1]
 
         def run_up(count: int) -> np.ndarray:
-            return inside | np.isin(steps, before[:count])
+            ran: np.ndarray = inside | np.isin(steps, before[:count])
+            return ran
 
         least = 0 if inside.any() else 1
         if least <= before.size:
