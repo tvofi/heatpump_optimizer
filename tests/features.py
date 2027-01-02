@@ -64348,7 +64348,7 @@ R.check(
 # temperature_unit, as its wind does in wind_speed_unit. 50 degF is 10 degC.
 from homeassistant.util import dt as _p8_dt  # noqa: E402
 
-_p8_fc_in_c = getattr(_p8_coord, "_forecast_in_model_units", None)
+from heatpump_optimizer.weather_feed import _forecast_in_model_units as _p8_fc_in_c  # noqa: E402
 
 
 def _p8_weather(unit, temp, *, fail=False, wind_unit="m/s", wind=3.6):
@@ -64382,7 +64382,7 @@ def _p8_outdoor(unit, temp, **kw):
 
 R.check(
     "a degF weather entity's forecast is planned in degC (50 degF is 10 degC)",
-    _p8_fc_in_c is not None and _p8_outdoor("°F", 50.0)[0] == [10.0] * 4,
+    _p8_outdoor("°F", 50.0)[0] == [10.0] * 4,
     f"got {_p8_outdoor('°F', 50.0)[0]}",
 )
 R.check(
@@ -64393,14 +64393,12 @@ R.check(
 _P8_ROWS = [{"temperature": 10.0}]
 R.check(
     "the rows are the same object when nothing converts (goldens cannot move)",
-    _p8_fc_in_c is not None
-    and _p8_fc_in_c(FakeState("x", attributes={"temperature_unit": "°C"}), _P8_ROWS) is _P8_ROWS
+    _p8_fc_in_c(FakeState("x", attributes={"temperature_unit": "°C"}), _P8_ROWS) is _P8_ROWS
     and _p8_fc_in_c(FakeState("x", attributes={}), _P8_ROWS) is _P8_ROWS,
 )
 R.check(
     "a row whose temperature will not parse keeps it for the consumers' fallback",
-    _p8_fc_in_c is not None
-    and _p8_fc_in_c(
+    _p8_fc_in_c(
         FakeState("x", attributes={"temperature_unit": "°F"}), [{"temperature": "n/a"}]
     ) == [{"temperature": "n/a"}],
 )
@@ -70650,7 +70648,7 @@ R.check(
 # DESIGN CHOICE, stated: the consult's presence is checked, not that it
 # dominates the write -- the per-learner behaviour checks own that.
 _P5_READS = {"as_dict", "summary", "recommend", "evidence_exhausted",
-             "get", "items", "values", "isoformat", "charge_fields", "diagnostics_view"}
+             "get", "items", "values", "isoformat", "since", "charge_fields", "diagnostics_view"}
 _P5_DISPOSED = {
     "adopt_house": "consumes the result of the experiment "
     "_run_system_identification gated; it records no evidence",
@@ -70683,6 +70681,7 @@ _P5_DISPOSED = {
     "observe_water": "stores the supply reading fold_flow_lift folds; the fold consults",
     "observe_frequency": "one sample its only caller admits behind _freq_fold_blocked, which consults",
     "_update_snow_memory": "forecast weather memory, not house evidence",
+    "_detect_immersion": "the immersion latch and its events: what the freeze reads, not what it gates",
 }
 
 
@@ -85236,9 +85235,9 @@ _fd_series = {
     "plan_past": _fd_cm._open_loop_plan_value(_fd_plan, "dhw_temp_trajectory", _FD_T0 + timedelta(hours=50)),
 }
 R.check(
-    "#2229: the forecast's outdoor 'now' and the open-loop plan seed end with their series "
-    "(the sweep's two siblings); inside it they read the covering entry",
-    _fd_series == {"fc_before": -3.0, "fc_cover": -2.0, "fc_last": 0.0, "fc_past": None,
+    "#2229: the forecast's outdoor 'now' and the open-loop plan seed read the covering entry inside their series; past it "
+    "the seed ends, and 'now' has the plan's own row: here the last, the forecast being shorter than a day",
+    _fd_series == {"fc_before": -3.0, "fc_cover": -2.0, "fc_last": 0.0, "fc_past": 0.0,
                    "plan_cover": 49.5, "plan_last": 44.5, "plan_past": None},
     repr(_fd_series),
 )
