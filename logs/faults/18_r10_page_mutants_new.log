@@ -1,0 +1,8 @@
+HEAD=1976bd64d4427ed6b8483d12e86453a3e23d2563
+CMD=python3 dev/audit/harnesses/r10_plan_page_mutants.py closing-issue-day closing-next-day
+EXIT=0
+RESULT mutant=closing-issue-day rc=1 fails=1 verdict=killed
+    FAIL closing date: the issue chart labels the closure line with the day, not the minute 
+RESULT mutant=closing-next-day rc=1 fails=1 verdict=killed
+    FAIL the second tab is labelled preliminary, names the closure it starts at, and lists its groups; the first tab names none of them 
+RESULT survived=0

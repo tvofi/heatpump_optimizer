@@ -1,0 +1,17 @@
+HEAD=1976bd64d4427ed6b8483d12e86453a3e23d2563
+FAULT=closing-next-day
+FILE=tools/audit/seat/plan_page.py
+OLD={e(_date(nr["starts_at"]) if nr["starts_at"] else "not known")}
+NEW={e(_when(nr["starts_at"]) if nr["starts_at"] else "not known")}
+CMD=python3 tools/audit/seat/plan_page.py --self-test
+EXIT=1
+wrote <tmp>/tmpjpzn_7mg/page.html: 8 groups, closure 2026-01-06T22:04:00Z
+wrote <tmp>/tmpjpzn_7mg/page.html: 8 groups, closure 2026-01-06T22:04:00Z
+wrote <tmp>/tmpjpzn_7mg/page.html: 8 groups, closure 2026-01-06T22:04:00Z
+wrote <tmp>/tmpjpzn_7mg/page.html: 8 groups, closure 2026-01-06T22:04:00Z
+wrote <tmp>/tmpjpzn_7mg/r12_page.html: 131 groups, closure 2026-01-17T23:00:00Z
+wrote <tmp>/tmpjpzn_7mg/page.html: 8 groups, closure 2026-01-06T22:04:00Z
+plan_page self-test: 183 checks, 1 failed
+FAIL the second tab is labelled preliminary, names the closure it starts at, and lists its groups; the first tab names none of them (got: )
+plan_page: phases <tmp>/tmpjpzn_7mg/repo/dev/programme/round9/phases.json: as_of: not ISO-8601 UTC (None)
+plan_page: phases <tmp>/tmpjpzn_7mg/repo/dev/programme/round9/phases.json: phases[0] x: unknown phase (one of round-start, finders, verify-judge, plan, fix-waves, stamps, instrument-triage, closure)
