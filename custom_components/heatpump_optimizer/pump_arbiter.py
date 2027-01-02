@@ -848,6 +848,11 @@ def _loop_limits(inp: ArbiterInputs) -> power_loop.LoopLimits:
         *_heating_floor_c(inp), _setpoint_limits_c(inp)[0], (_heat_ceiling_c(inp.config), _combi_heat_stop_c(inp), _space_limit_c(inp)))
 
 
+def run_level_kw(coord: Any) -> float | None:
+    """The level the running pump holds over its plan, kW (:meth:`power_loop.LoopState.run_level_kw`)."""
+    return state_for(coord).loop.run_level_kw(dt_util.now())
+
+
 def _loop_pass(inp: ArbiterInputs, now: datetime, base: float, switch: Any, written: Any) -> power_loop.LoopPass | None:
     """This pass as the loop reads it, or ``None`` where its water, its meter or its entity does not read, or the level is the top."""
     water, power, grid = _controlled_c(inp), finite_float(inp.measured_power_kw), _grid(inp, "space_setpoint")

@@ -109,6 +109,7 @@ from .zone_solver import (
     zone_caps, zone_comforts, zone_configs, zone_mold_floors, zone_state, zone_table,
 )
 from .thermal_model import (
+    band_floor_kw,
     charge_below_kw,
     dhw_heat_kw,
     CHANNEL_ACTIVE_KW,
@@ -2105,7 +2106,7 @@ def _power_fraction(power: float, params: ThermalParameters) -> float:
     did not clip (R9 D12-s2-03). With no band to grade, a step is graded
     against the pump's one running power instead.
     """
-    p_min = params.band_floor_kw
+    p_min = band_floor_kw(params)
     p_max = params.max_electrical_power
     if p_max - p_min >= _MIN_MODULATION_BAND_KW:
         low, band = p_min, p_max - p_min
@@ -4842,11 +4843,9 @@ class HeatPumpOptimizer:
         (#1910) reports through the same space figure and carries its per-step actions beside it.
         """
         trajectory, floors = _judged(result, self.model.params.two_zone_enabled, temp_min_bounds)
-        # Trajectories carry n+1 entries with index 0 the *initial*
-        # state — the same convention the objectives use (`room_t[1:]`
-        # vs bounds). Judging the starting temperature against the cap
-        # would blame the fuse for the weather; dropping the last step
-        # would miss a breach at the horizon's edge.
+        # Trajectories carry n+1 entries with index 0 the *initial* state, as the objectives read them (`room_t[1:]` vs
+        # bounds). Judging the starting temperature against the cap would blame the fuse for the weather; dropping the
+        # last step would miss a breach at the horizon's edge.
         planned = trajectory[1:] if trajectory.size > n_steps else trajectory
         steps = min(planned.size, floors.size)
         gaps = floors[:steps] - planned[:steps]

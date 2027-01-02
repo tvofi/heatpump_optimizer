@@ -5107,15 +5107,15 @@ def stateless_findings(pages: dict[str, str], exempt=STATELESS_EXEMPT) -> list[s
 
 def power_feedback_facts() -> dict[str, str]:
     """The phrases configuration.md owes the power-feedback loop, from its constants."""
-    from heatpump_optimizer import pump_arbiter as pa
+    from heatpump_optimizer import power_loop
 
     return {
-        "start hold": f"first {pa.power_loop.FEEDBACK_START_HOLD.total_seconds() / 60:g} minutes of a run",
-        "gain": f"{pa.power_loop.FEEDBACK_K_PER_KW:g} K per kW",
-        "window": f"longer than {pa.power_loop.FEEDBACK_WINDOW.total_seconds() / 60:g} minutes",
-        "floor share": f"{pa.power_loop.FEEDBACK_DEADBAND_SHARE * 100:g} % above the pump's minimum power",
-        "lower bound": f"no lower than {pa.power_loop.FEEDBACK_DOWN_K:g} K below the controlled temperature",
-        "offset bound": f"±{pa.power_loop.FEEDBACK_OFFSET_K:g} K",
+        "start hold": f"first {power_loop.FEEDBACK_START_HOLD.total_seconds() / 60:g} minutes of a run",
+        "gain": f"{power_loop.FEEDBACK_K_PER_KW:g} K per kW",
+        "window": f"longer than {power_loop.FEEDBACK_WINDOW.total_seconds() / 60:g} minutes",
+        "floor share": f"{power_loop.FEEDBACK_DEADBAND_SHARE * 100:g} % above the pump's minimum power",
+        "lower bound": f"no lower than {power_loop.FEEDBACK_DOWN_K:g} K below the controlled temperature",
+        "offset bound": f"±{power_loop.FEEDBACK_OFFSET_K:g} K",
     }
 
 
@@ -5147,16 +5147,16 @@ def check_power_feedback_claims() -> None:
     R.check("no start condition is stated as a 2 K Luxtronik default",
             "2 K on a Luxtronik" not in " ".join(text.split()))
     import inspect
-    from heatpump_optimizer import pump_arbiter as pa
+    from heatpump_optimizer import power_loop
 
-    source = inspect.getsource(pa)
+    source = inspect.getsource(power_loop)
     down = re.search(r"((?:^#:.*\n)+)FEEDBACK_DOWN_K = ", source, re.M)
-    R.check("pump_arbiter still comments FEEDBACK_DOWN_K (anchor)", down is not None)
+    R.check("power_loop still comments FEEDBACK_DOWN_K (anchor)", down is not None)
     comment_id = _SHI_ANSWERS.rsplit("-", 1)[1]
     R.check("the assumed minimum hysteresis behind FEEDBACK_DOWN_K cites the contributor's answers",
             down is not None and comment_id in down.group(1))
-    R.check("the inferred clamp bounds (_clamp_cut) cite the contributor's answers and name both inputs",
-            all(fact in (pa._clamp_cut.__doc__ or "") for fact in (comment_id, "10104", "10103")))
+    R.check("the inferred clamp bounds (adopt_cut) cite the contributor's answers and name both inputs",
+            all(fact in (power_loop.adopt_cut.__doc__ or "") for fact in (comment_id, "10104", "10103")))
 
 
 # ---------------------------------------------------------------------------

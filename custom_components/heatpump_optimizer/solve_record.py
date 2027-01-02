@@ -93,6 +93,11 @@ def run_level(held_kw: float | None, config: Any, params: ThermalParameters, cap
     return level if runs.off_under_floor(None, caps, level) is None else None
 
 
+def at_run(band: draw_range.SolveBand, held_kw: float | None, config: Any, params: ThermalParameters, caps: np.ndarray | None) -> draw_range.SolveBand:
+    """``band`` with the level a solve under ``caps`` books (:func:`run_level`)."""
+    return replace(band, run_level_kw=run_level(held_kw, config, params, caps))
+
+
 def on_level(config: OptimizationConfig, params: ThermalParameters, level_kw: float | None) -> tuple[OptimizationConfig, ThermalParameters]:
     """The configuration and parameters of a solve that books ``level_kw`` or more, or a stop; the same objects without one.
 

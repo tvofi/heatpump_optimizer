@@ -943,6 +943,8 @@ class CopInterval:
     reference: tuple[float | None, bool, float | None]
     cop_scale: float
     at: datetime
+    #: The ask was copied from the pump's own draw (``draw_range.copied``): metered over asked is then 1 by construction.
+    copied: bool = False
 
     @property
     def ratio(self) -> float:
@@ -1355,8 +1357,8 @@ class MeasuredCop:
             return COP_REFUSED_DUTY_FLOOR
         return None
 
-    def walk_ratio(self, ratio: float) -> float:
-        """Walk the metered/asked EWMA by one interval; the value BEFORE it.
+    def walk_ratio(self, ratio: float, copied: bool = False) -> float:
+        """Walk the metered/asked EWMA by one interval, unless its ask was ``copied``; the value BEFORE it.
 
         Seeded at 1.0, the model's own expectation. :meth:`judge_ratio` gates
         an interval against the returned value, so a first-sample blip cannot
@@ -1364,7 +1366,7 @@ class MeasuredCop:
         persistent efficiency shift can still teach.
         """
         before = 1.0 if self.ratio_ewma is None else self.ratio_ewma
-        self.ratio_ewma = 0.9 * before + 0.1 * ratio
+        self.ratio_ewma = self.ratio_ewma if copied else 0.9 * before + 0.1 * ratio
         return before
 
     @staticmethod
@@ -1392,7 +1394,7 @@ class MeasuredCop:
         self, ewma: float, row: CopInterval, params: Any, draw: DrawRange | None, measured_heat: bool = False
     ) -> str | None:
         """The ratio gates' refusal for the interval ``row``, or None; a refusal is logged."""
-        refusal = self._judge_ratio(ewma, row, params, draw, measured_heat)
+        refusal = COP_REFUSED_NO_EVIDENCE if row.copied else self._judge_ratio(ewma, row, params, draw, measured_heat)
         if refusal is not None:
             _LOGGER.debug(
                 "Skipping COP sample (%s): commanded %.2f kW vs measured %.2f kW "

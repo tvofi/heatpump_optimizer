@@ -12313,4 +12313,188 @@ _pl_mean = (_pl_lands(2.15, 5, 180, level=1.6), _pl_lands(2.15, 5, 180, level=No
 R.check("#5064: on a level a plan that books more than it asks for what it booked; null: without a level the rest of the step makes up the part that is over",
         (_pl_mean[0][2], _pl_mean[1][2]) == (2.15, 3.92), f"{_pl_mean}")
 
+
+def _pl_own(level):
+    """What a slow solve is where the run in hand ends before its plan lands."""
+    return [_pl_lands(2.72, 10, 400, level=level, **force)[:2] for force in (
+        {"force": (0.6, 0.0)}, {"force": (0.6,), "dhw": (0.0, 2.0)}, {"force": (0.6,)})]
+
+
+R.check("#5064: what the pump runs until the plan lands counts at the level it holds, or at the plan's own figure where that is higher",
+        [_pl_lands(3.2, 10, 400)[1], _pl_lands(3.2, 10, 400, force=(3.6, 0.6))[1], _pl_lands(3.2, 10, 400, level=None)[1]] == [[3.2, 3.2], [3.6, 3.2], [0.6, 0.6]])
+R.check("#5064: a run that the plan in force stops, or turns to hot water, before the next plan lands leaves that plan the house's own; null: one it goes on with does not",
+        _pl_own(3.2) == [(None, [0.6, 0.0]), (None, [0.6, 0.6]), (3.2, [3.2, 3.2])], f"{_pl_own(3.2)}")
+
+from heatpump_optimizer import draw_range as _pl_dr, power_loop as _pl, solve_record as _pl_sr  # noqa: E402
+from heatpump_optimizer.inputs import SetpointGrid as _PlGrid  # noqa: E402
+
+
+def _pl_run(rows, *, step=1.0, water=36.0, age=None):
+    """The level the loop holds after each of ``rows`` of ``(minute, draw kW, plan kW)``, a pass each, on a pump whose own lowest is
+    0.6 kW and whose water has warmed past the value written. ``age``: how old the meter's report is at a minute, in minutes."""
+    state, out = _pl.LoopState(), []
+    for minute, draw, plan in rows:
+        now = _FB_T0 + timedelta(minutes=minute)
+        _pl.step(state, _pl.LoopPass(
+            now, 40.0, None, water, plan, 0.6, draw, _pl.LoopLimits(25.01, 26.0, None, (55.0, None, None)), _PlGrid("°C", step, 20.0, 60.0),
+            True, None, None if age is None else timedelta(minutes=age(minute)), None))
+        out.append(state.run_level_kw(now))
+    return state, out
+
+
+def _pl_first(rows, **kw):
+    """The first minute a level is held, that level and the one after the last pass."""
+    out = _pl_run(rows, **kw)[1]
+    return next(((row[0], kw_held) for row, kw_held in zip(rows, out) if kw_held), None), out[-1]
+
+
+_pl_steady = [(m, 3.2, 2.0) for m in range(21)]
+_pl_held = {
+    "over the plan": _pl_first(_pl_steady),
+    "and the plan takes it up": _pl_first(_pl_steady + [(m, 3.2, 3.2) for m in range(21, 60)]),
+    "the draw the plan asked for until minute 10": _pl_first([(m, 3.2, 3.2 if m < 10 else 2.0) for m in range(26)]),
+    "a draw that falls": _pl_first([(m, 5.5 - 0.1 * m, 2.0) for m in range(30)]),
+    "a stop": _pl_first(_pl_steady + [(21, 0.0, 2.0), (22, 3.2, 2.0)]),
+    "it moves off": _pl_first(_pl_steady + [(21, 2.6, 2.0)]),
+    "15 % over the aim": _pl_first([(m, 2.3, 2.0) for m in range(30)]),
+    "over it": _pl_first([(m, 2.31, 2.0) for m in range(30)]),
+    "tenths of a degree": _pl_first(_pl_steady, step=0.1),
+}
+R.check("#5064: a draw that stays over what the plan asks for a quarter of an hour, where the step has no value under the water, is the level this run holds, "
+        "until the pump stops or moves off it, and after the plan has taken it up; a draw that falls, one the plan asked for and a step fine enough to ask for less hold none",
+        _pl_held == {
+            "over the plan": ((15, 3.2), 3.2), "and the plan takes it up": ((15, 3.2), 3.2), "the draw the plan asked for until minute 10": ((25, 3.2), 3.2),
+            "a draw that falls": (None, None), "a stop": ((15, 3.2), None), "it moves off": ((15, 3.2), None), "15 % over the aim": (None, None),
+            "over it": ((15, 2.31), 2.31), "tenths of a degree": (None, None)}, f"{_pl_held}")
+_pl_state = _pl_run(_pl_steady)[0]
+R.check("#5064: no pass for more than three minutes ends the level",
+        [_pl_state.run_level_kw(_FB_T0 + timedelta(minutes=20, seconds=at)) for at in (0, 180, 181)] == [3.2, 3.2, None])
+_pl_meter = {
+    "each minute": _pl_first(_pl_steady, age=lambda m: 0), "each 20 minutes": _pl_first(_pl_steady, age=lambda m: m % 20),
+    "one report, hours ago": _pl_first([(m, 5.5, 2.0) for m in range(60)], age=lambda m: 180 + m), "ahead by the skew": _pl_first(_pl_steady, age=lambda m: -2),
+    "ahead by more": _pl_first(_pl_steady, age=lambda m: -2.1)}
+R.check("#5064: the quarter of an hour runs to the meter's last report, so one report read again at each pass is no level, nor is one stamped ahead of the clock",
+        _pl_meter == {"each minute": ((15, 3.2), 3.2), "each 20 minutes": ((20, 3.2), 3.2), "one report, hours ago": (None, None),
+                      "ahead by the skew": ((15, 3.2), 3.2), "ahead by more": (None, None)}, f"{_pl_meter}")
+
+# Which solve takes the level, and what it changes of one.
+from heatpump_optimizer import optimizer as _pl_opt, thermal_model as _pl_tm  # noqa: E402
+
+_PL_OWN = _pl_tm.ThermalParameters(max_electrical_power=6.0, min_electrical_power=1.0, cop_partload_derate=0.2)
+_PL_CFG = {"space_setpoint_entity": "number.flow", "space_setpoint_unit": "flow"}
+
+
+def _pl_level(held, caps=None, config=_PL_CFG, params=_PL_OWN):
+    return _pl_sr.run_level(held, config, params, None if caps is None else _pl_np.array(caps))
+
+
+_pl_night = [99.0] * 88 + [2.5] * 8
+_pl_taken = [_pl_level(3.2), _pl_level(3.2, [3.2] * 96), _pl_level(3.2, [99.0] * 95 + [3.1]), _pl_level(3.2, _pl_night), _pl_level(None), _pl_level(1.0),
+             _pl_level(1.01), _pl_level(7.0), _pl_level(3.2, config={"heat_pump_frequency_control_entity": "number.hz"})]
+_pl_writes = _pl_sr.probe_install({"heat_pump_frequency_control_entity": "number.hz"}).plan_writes_power()
+R.check("#5064: a solve takes the level up only where no step of its horizon is limited under it (one step, a night's window), where it is over the pump's own lowest, "
+        "and never over its highest nor where the plan writes the pump's power",
+        _pl_taken[:-1] == [3.2, 3.2, None, None, None, None, 1.01, 6.0] and (_pl_taken[-1] is None) == _pl_writes, f"{_pl_taken} {_pl_writes}")
+_pl_conf = _pl_opt.OptimizationConfig()
+_pl_at = _pl_sr.on_level(_pl_conf, _PL_OWN, 3.2)
+R.check("#5064: without a level a solve is given the same objects; on one it books whole runs from it, and the pump's efficiency and curve are read off its own band",
+        all(a is b for a, b in zip(_pl_sr.on_level(_pl_conf, _PL_OWN, None), (_pl_conf, _PL_OWN)))
+        and (_pl_at[0].clamp_planned_levels, _pl_at[1].min_electrical_power, _pl_at[1].max_electrical_power, _pl_tm.band_floor_kw(_pl_at[1])) == (True, 3.2, 6.0, 1.0)
+        and _pl_conf.clamp_planned_levels is False and _pl_tm.band_floor_kw(_PL_OWN) == 1.0
+        and all(_pl_tm.partload_factor(_pl_at[1], kw) == _pl_tm.partload_factor(_PL_OWN, kw) and _pl_opt._power_fraction(kw, _pl_at[1]) == _pl_opt._power_fraction(kw, _PL_OWN)
+                and _pl_tm.power_for_heat_per_cop_kw(_pl_at[1], kw, 1.0) == _pl_tm.power_for_heat_per_cop_kw(_PL_OWN, kw, 1.0) for kw in (1.0, 2.0, 3.2, 5.0)))
+
+# The real coordinator, asked each question while its loop holds 3.2 kW: the lowest level of every solve handed to the worker.
+import asyncio as _pl_aio  # noqa: E402
+from unittest import mock as _pl_mock  # noqa: E402
+
+from heatpump_optimizer import coordinator as _pl_cm, solve_gate as _pl_gate  # noqa: E402
+
+_PL_NOW = datetime(2026, 1, 15, 12, 7, tzinfo=UTC)
+
+
+def _pl_house():
+    hass = FakeHass()
+    hass.states.set("sensor.indoor", FakeState("21.0"))
+    hass.states.set("sensor.outdoor", FakeState("-3.0"))
+    coord = _pl_cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data={
+        "tibber_token": "x", "weather_entity": "weather.home", "dhw_tank_volume": 0.0, "two_zone_mode": "off", "indoor_temp_entity": "sensor.indoor",
+        "outdoor_temp_entity": "sensor.outdoor", "fuse_guard_enabled": True, "main_fuse_amperes": 25.0, "main_fuse_phases": 1}))
+    hour = _PL_NOW.replace(minute=0)
+    coord._prices = [{"total": round(0.6 + 0.5 * (h % 12) / 12, 4), "level": "NORMAL", "starts_at": (hour + timedelta(hours=h - 2)).isoformat()} for h in range(50)]
+    coord._weather_forecast = [{"datetime": (hour + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0, "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
+
+    async def nothing(*_args):
+        return None
+    coord._fetch_tibber_prices = coord._fetch_weather_forecast = coord._fetch_solar_forecast = coord._maybe_refresh_price_tile = nothing
+    return hass, coord
+
+
+async def _pl_questions():
+    """Each question's solves, as the lowest level each books and whether in whole runs."""
+    calls, level, out = [], [None], {}
+
+    def inline(fn, args, _cancelled=None):
+        for x in args:
+            for o in x if isinstance(x, tuple) else (x,):
+                if hasattr(o, "model") and hasattr(o, "config"):
+                    calls.append((round(float(o.model.params.min_electrical_power), 3), bool(o.config.clamp_planned_levels)))
+        return fn(*args)
+
+    def solves(name):
+        out[name] = sorted(set(calls))
+        calls.clear()
+
+    with _pl_mock.patch.object(_pl_cm, "_run_in_process", inline), _pl_mock.patch.object(_pl.LoopState, "run_level_kw", lambda self, now: level[0]):
+        hass, coord = _pl_house()
+        await _pl_aio.gather(*getattr(hass, "_tasks", []))
+        advise = coord._maybe_run_fuse_advisor
+
+        async def cycle(name):
+            coord._maybe_run_fuse_advisor = coord._maybe_refresh_price_tile
+            await coord._async_update_data()
+            coord._maybe_run_fuse_advisor = advise
+            solves(name)
+
+        async def advisor(name, due=None):
+            coord._fuse.due, _pl_gate.gate_for(coord).background_taken = due, False
+            now = _ca_dt.now()
+            record = coord._solve_record(_pl_cm.plan_step_start(now), coord._forecast_arrays(now))
+            calls.clear()
+            await advise(record)
+            solves(name)
+            return record
+
+        await cycle("no level")
+        level[0] = 3.2
+        record = await advisor("the advisor before the plan takes the level")
+        await coord.async_simulate({"power_cap_kw": 4.5}, limited=False, base=record, steady=True)
+        solves("a price tile")
+        await cycle("the plan")
+        out["stamp"], week = _pl_dr.level_of(coord._optimization_result), _ca_dt.now() - timedelta(days=1)
+        await advisor("the advisor while it stands", week)
+        out["its date"] = coord._fuse.due == week
+        await coord.async_simulate({}, limited=False)
+        solves("an ask about now")
+        await coord.async_simulate({"power_cap_kw": 2.5}, limited=False)
+        solves("an ask with a limit under the level")
+        level[0] = None
+        await cycle("after the stop")
+        out["stamp after it"] = _pl_dr.level_of(coord._optimization_result), "run_level_kw" in coord._optimization_result.solve_band
+        await advisor("the advisor after it", week)
+        out["its date after"] = coord._fuse.due > _ca_dt.now()
+    return out, (round(float(coord._thermal_params.min_electrical_power), 3), False)
+
+
+_ca_dt.freeze(_PL_NOW)
+_pl_seen, _pl_low = _pl_aio.run(_pl_questions())
+_pl_on = [(3.2, True)]
+R.check("#5064: while the loop holds 3.2 kW the plan is solved on it and says so, and an ask about now like the plan it is compared with; the fuse advisor, a price tile and an "
+        "ask with a limit under the level are the house's own, and so is the plan after the stop, which carries no level",
+        {k: v for k, v in _pl_seen.items() if k not in ("its date", "its date after")} == {
+            "no level": [_pl_low], "the advisor before the plan takes the level": [_pl_low], "a price tile": [_pl_low], "the plan": _pl_on, "stamp": 3.2,
+            "the advisor while it stands": [], "an ask about now": _pl_on, "an ask with a limit under the level": [_pl_low], "after the stop": [_pl_low],
+            "stamp after it": (None, False), "the advisor after it": [_pl_low]}, f"{_pl_seen} {_pl_low}")
+R.check("#5064: the fuse advisor keeps its date while the plan in force is on a level, and asks once it is not", _pl_seen["its date"] and _pl_seen["its date after"])
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

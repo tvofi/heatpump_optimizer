@@ -314,11 +314,6 @@ class ThermalParameters:
         self.cop_partload_derate = _partload_derate(self.cop_partload_derate, self)
 
     @property
-    def band_floor_kw(self) -> float:
-        """The low end of the pump's own band, kW: its efficiency and the curve displacement are read off it, on a level too."""
-        return self.min_electrical_power if self.band_low_kw is None else self.band_low_kw
-
-    @property
     def buffer_is_store(self) -> bool:
         """Whether the buffer tank is worth planning around as a store.
 
@@ -597,8 +592,7 @@ class ThermalParameters:
     cop_reference_temp: float = 7.0  # °C
     max_electrical_power: float = DEFAULT_HEAT_PUMP_MAX_POWER  # kW
     min_electrical_power: float = DEFAULT_HEAT_PUMP_MIN_POWER  # kW
-    #: The pump's own minimum where one solve books from a higher level (``solve_record.on_level``); ``None``: the two are one (:attr:`band_floor_kw`).
-    band_low_kw: float | None = None
+    band_low_kw: float | None = None  # the pump's own minimum beside a held level, kW (``band_floor_kw``)
     cop_partload_derate: float = DEFAULT_HEAT_PUMP_COP_PARTLOAD_DERATE
     # Learned multiplicative correction to the modelled COP curve. 1.0 leaves
     # the nameplate-derived curve untouched; the coordinator moves it only when
@@ -2337,6 +2331,12 @@ def _partload_derate(value: Any, params: ThermalParameters | None = None) -> flo
     return DEFAULT_HEAT_PUMP_COP_PARTLOAD_DERATE
 
 
+def band_floor_kw(params: ThermalParameters) -> float:
+    """The low end of the pump's own band, kW: its efficiency and the curve displacement are read off it, in a solve that
+    books from a higher level too (``solve_record.on_level``)."""
+    return params.min_electrical_power if params.band_low_kw is None else params.band_low_kw
+
+
 def partload_factor(params: ThermalParameters, electrical_power: Any) -> Any:
     """COP multiplier at ``electrical_power`` kW: 1 at or below the modulation
     floor (a lower draw duty-cycles at the floor), falling linearly to
@@ -2344,7 +2344,7 @@ def partload_factor(params: ThermalParameters, electrical_power: Any) -> Any:
     with the heat rate. The hot-water schedule takes it too, on top of its own
     tank lift (``compute_cop_dhw``). Elementwise, so the batch twin's rows and
     the scalar step share it: 1 at every draw of a fixed-speed pump."""
-    low = params.band_floor_kw
+    low = band_floor_kw(params)
     band = params.max_electrical_power - low
     if band <= 0.0:
         return 1.0 if type(electrical_power) in (int, float) else np.ones_like(electrical_power, dtype=float)[()]
@@ -2407,7 +2407,7 @@ def power_for_heat_per_cop_kw(params: ThermalParameters, heat_per_cop: Any, hour
     law as the forward's does: the draw is never more than the heat itself.
     Beside another leg's ``beside_kw`` the band starts that much lower."""
     d = params.cop_partload_derate
-    low = params.band_floor_kw
+    low = band_floor_kw(params)
     band = (params.max_electrical_power - low) * hours
     if not d or band <= 0.0:
         return heat_per_cop
