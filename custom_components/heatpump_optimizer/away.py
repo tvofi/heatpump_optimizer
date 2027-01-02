@@ -46,7 +46,11 @@ if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
     from .optimizer import OptimizationConfig
 
+from . import wishes
 from .const import (
+    MODE_AUTO,
+    MODE_BOOST,
+    MODE_COMFORT,
     CONF_AWAY_ENABLED,
     CONF_AWAY_PRESENCE_ENTITY,
     CONF_AWAY_RETURN_ENTITY,
@@ -97,11 +101,11 @@ class AwayState:
     #: The away target itself; recovery overwrites ``target_temperature``.
     setback_temperature: float | None = None
     dhw_min_temperature: float | None = None
-    override_active: bool = False
-    override_return_iso: str | None = None
+    #: The return time set with no switch pressed: the next press ends then, and a presence entity's absence reads it.
+    next_return_iso: str | None = None
     migrated_helpers: bool = False
 
-    def as_dict(self) -> AwayView:
+    def as_dict(self, wish: wishes.Wish | None = None) -> AwayView:
         return {
             "away_active": self.active,
             "away_source": self.source,
@@ -121,9 +125,15 @@ class AwayState:
             ),
             "away_target_temperature": self.target_temperature,
             "away_dhw_min_temperature": self.dhw_min_temperature,
-            "away_override_active": self.override_active,
-            "away_override_return_time": self.override_return_iso,
+            "away_override_active": wish is not None,
+            "away_override_return_time": self.return_iso(wish),
         }
+
+    def return_iso(self, wish: wishes.Wish | None) -> str | None:
+        """The return time shown: the switch's own while it is on."""
+        if wish is None:
+            return self.next_return_iso
+        return wish.until.isoformat() if wish.until else None
 
 
 class _SetbackConfig(Protocol):
@@ -325,13 +335,9 @@ def with_tank_recovery(state: AwayState, model: Any, thermal_state: Any, held: A
         or left <= tank_recovery_hours(model, thermal_state) + RECOVERY_MARGIN_HOURS))
 
 
-def expire_override(
-    active: bool, return_time: datetime | None, now: datetime
-) -> tuple[bool, datetime | None]:
-    """Turn the service override off once ``now`` reaches the return instant."""
-    if active and return_time is not None and now >= return_time:
-        return False, None
-    return active, return_time
+def mode_in_force(mode: str, state: AwayState) -> str:
+    """The mode a cycle runs: an empty house in Comfort or Boost is planned as Auto plans it."""
+    return MODE_AUTO if state.active and mode in (MODE_COMFORT, MODE_BOOST) else mode
 
 
 def migrate_helper_override(
@@ -566,24 +572,46 @@ def _away_store(coord: _AwayCoord) -> QuarantiningStore[dict[str, Any]]:
 
 def _override_payload(state: AwayState) -> dict[str, Any]:
     return {
-        "active": bool(state.override_active),
-        "return_time": state.override_return_iso,
+        "active": False,  # the switch is a wish since v12.1; an older release reads it here
+        "return_time": state.next_return_iso,
+        "wish": True,  # an older release's write loses it: its word on the switch is then the newer
         "migrated_helpers": bool(state.migrated_helpers),
     }
 
 
-def apply_override_payload(state: AwayState, payload: dict[str, Any]) -> AwayState:
-    """``state`` with the stored override in it; ``state`` itself is not written."""
+def apply_override_payload(coord: Any, state: AwayState, payload: dict[str, Any]) -> AwayState:
+    """The stored switch onto the book; ``state`` with the time set ahead in it, itself not written."""
     parsed = parse_return_time(payload.get("return_time"))
-    return replace(state, override_active=bool(payload.get("active")),
-                   override_return_iso=parsed.isoformat() if parsed else None,
+    on = bool(payload.get("active"))  # pressed under a release that kept the switch here
+    if on:
+        wishes.book_of(coord).put(wishes.Wish(wishes.AWAY, wishes.HOUSE, None, parsed))
+    return replace(state, next_return_iso=parsed.isoformat() if parsed and not on else None,
                    migrated_helpers=bool(payload.get("migrated_helpers")))
 
 
-def published_under(state: AwayState, view: Mapping[str, Any]) -> bool:
+def wish_of(coord: Any) -> wishes.Wish | None:
+    """The away switch of ``coord``, while it is on."""
+    return wishes.book_of(coord).get(wishes.AWAY, wishes.HOUSE)
+
+
+def press(coord: Any, state: AwayState, active: bool | None, return_time: Any, now: datetime,
+          finish: Callable[[str, str, datetime], object]) -> AwayState:
+    """One call of ``set_away`` onto the book; what ``state`` keeps of it is the time set ahead of a press."""
+    held = wish_of(coord)
+    on = active if active is not None else held is not None
+    until = None if active is False else parse_return_time(state.return_iso(held) if return_time is OMIT else return_time)
+    wish = wishes.Wish(wishes.AWAY, wishes.HOUSE, None, until)
+    if on and not wish.ended(now):
+        wishes.book_of(coord).put(wish)
+    else:
+        finish(wishes.AWAY, wishes.HOUSE, now)
+    return replace(state, next_return_iso=None if on or until is None else until.isoformat())
+
+
+def published_under(state: AwayState, wish: wishes.Wish | None, view: Mapping[str, Any]) -> bool:
     """Whether ``view``, a published payload, was built under ``state``'s override."""
-    return (bool(view.get("away_override_active")) == state.override_active
-            and view.get("away_override_return_time") == state.override_return_iso)
+    return (bool(view.get("away_override_active")) == (wish is not None)
+            and view.get("away_override_return_time") == state.return_iso(wish))
 
 
 async def persist_override(coord: _AwayCoord, state: AwayState) -> None:
@@ -598,8 +626,9 @@ async def restore_override(
     adopt: Callable[[dict[str, Any]], AwayState],
     config: Mapping[str, Any],
     read_entity: EntityReader,
-) -> None:
-    """Load the stored override and hand it to ``adopt``, which publishes it (#1739).
+) -> bool:
+    """Load the stored override and hand it to ``adopt``, which publishes it (#1739); whether this store is to be
+    written once the record is saved.
 
     ``config`` and ``read_entity`` serve the one-off helper migration, which
     reads the configured presence and return entities exactly once.
@@ -620,9 +649,10 @@ async def restore_override(
         payload = await _migrate_helpers(coord, config, read_entity, payload)
         if unreadable:
             payload.update(stored)
-        await persist_override(coord, adopt(payload))
-        return
+        adopt(payload)
+        return True
     adopt(payload)
+    return raw is None or raw.get("wish") is not True
 
 
 async def _migrate_helpers(
@@ -710,12 +740,7 @@ async def resolve(
     comfort_at: Callable[[datetime], float] | None = None,
 ) -> AwayState:
     """Work out whether we are away, and whether recovery should start."""
-    state = AwayState(
-        override_active=bool(override_active),
-        override_return_iso=(
-            override_return_time.isoformat() if override_return_time else None
-        ),
-    )
+    state = AwayState()
     if override_active:
         state.active = True
         state.source = "service"

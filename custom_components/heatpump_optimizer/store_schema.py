@@ -558,6 +558,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "boost": {
         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,
         "block_dhw/until": _AT, "block_space/until": _AT,
+        # Every kind of wish after those two (``wishes.KINDS``): its kind, its target, its record.
+        "wishes/~": _TEXT, "wishes/*/~": _TEXT, "wishes/*/*/value": _R,
+        "wishes/*/*/until": Domain("instant", null=True, ahead_h=10 * 366 * 24),
         # boost.supply_link's mark: the block wrote OFF over cooling.
         "block_cool_off": _FLAG,
         # The heat-source veto's owner override, written only while on.
@@ -578,7 +581,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "armed/~": _TEXT, "armed/*": Domain("real", null=True),
         "armed/*/entity_id": _TEXT._replace(whole=_ARMED), "armed/*/value": _R._replace(whole=_ARMED),
     },
-    "away": {"active": _FLAG, "return_time": _AT0, "migrated_helpers": _FLAG},
+    "away": {"active": _FLAG, "wish": _FLAG, "return_time": _AT0, "migrated_helpers": _FLAG},
     "hybrid_source": {"enabled": _FLAG, "manual": _FLAG},
     # What this entry's solves took and how many were killed (``work.Pace``).
     "solve_pace": {"need": _Z, "speed": _Z, "kills": _COUNT, "row": _COUNT, "waited": _COUNT},

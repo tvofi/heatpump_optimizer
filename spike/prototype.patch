@@ -1,0 +1,1858 @@
+diff --git a/custom_components/heatpump_optimizer/away.py b/custom_components/heatpump_optimizer/away.py
+index 49f8384c36..76acbf5588 100644
+--- a/custom_components/heatpump_optimizer/away.py
++++ b/custom_components/heatpump_optimizer/away.py
+@@ -46,7 +46,11 @@ if TYPE_CHECKING:
+     from .coordinator import HeatPumpOptimizerConfigEntry
+     from .optimizer import OptimizationConfig
+ 
++from . import wishes
+ from .const import (
++    MODE_AUTO,
++    MODE_BOOST,
++    MODE_COMFORT,
+     CONF_AWAY_ENABLED,
+     CONF_AWAY_PRESENCE_ENTITY,
+     CONF_AWAY_RETURN_ENTITY,
+@@ -97,11 +101,11 @@ class AwayState:
+     #: The away target itself; recovery overwrites ``target_temperature``.
+     setback_temperature: float | None = None
+     dhw_min_temperature: float | None = None
+-    override_active: bool = False
+-    override_return_iso: str | None = None
++    #: The return time set with no switch pressed: the next press ends then, and a presence entity's absence reads it.
++    next_return_iso: str | None = None
+     migrated_helpers: bool = False
+ 
+-    def as_dict(self) -> AwayView:
++    def as_dict(self, wish: wishes.Wish | None = None) -> AwayView:
+         return {
+             "away_active": self.active,
+             "away_source": self.source,
+@@ -121,10 +125,16 @@ class AwayState:
+             ),
+             "away_target_temperature": self.target_temperature,
+             "away_dhw_min_temperature": self.dhw_min_temperature,
+-            "away_override_active": self.override_active,
+-            "away_override_return_time": self.override_return_iso,
++            "away_override_active": wish is not None,
++            "away_override_return_time": self.return_iso(wish),
+         }
+ 
++    def return_iso(self, wish: wishes.Wish | None) -> str | None:
++        """The return time shown: the switch's own while it is on."""
++        if wish is None:
++            return self.next_return_iso
++        return wish.until.isoformat() if wish.until else None
++
+ 
+ class _SetbackConfig(Protocol):
+     horizon_hours: float
+@@ -325,13 +335,9 @@ def with_tank_recovery(state: AwayState, model: Any, thermal_state: Any, held: A
+         or left <= tank_recovery_hours(model, thermal_state) + RECOVERY_MARGIN_HOURS))
+ 
+ 
+-def expire_override(
+-    active: bool, return_time: datetime | None, now: datetime
+-) -> tuple[bool, datetime | None]:
+-    """Turn the service override off once ``now`` reaches the return instant."""
+-    if active and return_time is not None and now >= return_time:
+-        return False, None
+-    return active, return_time
++def mode_in_force(mode: str, state: AwayState) -> str:
++    """The mode a cycle runs: an empty house in Comfort or Boost is planned as Auto plans it."""
++    return MODE_AUTO if state.active and mode in (MODE_COMFORT, MODE_BOOST) else mode
+ 
+ 
+ def migrate_helper_override(
+@@ -566,24 +572,46 @@ def _away_store(coord: _AwayCoord) -> QuarantiningStore[dict[str, Any]]:
+ 
+ def _override_payload(state: AwayState) -> dict[str, Any]:
+     return {
+-        "active": bool(state.override_active),
+-        "return_time": state.override_return_iso,
++        "active": False,  # the switch is a wish since v12.1; an older release reads it here
++        "return_time": state.next_return_iso,
++        "wish": True,  # an older release's write loses it: its word on the switch is then the newer
+         "migrated_helpers": bool(state.migrated_helpers),
+     }
+ 
+ 
+-def apply_override_payload(state: AwayState, payload: dict[str, Any]) -> AwayState:
+-    """``state`` with the stored override in it; ``state`` itself is not written."""
++def apply_override_payload(coord: Any, state: AwayState, payload: dict[str, Any]) -> AwayState:
++    """The stored switch onto the book; ``state`` with the time set ahead in it, itself not written."""
+     parsed = parse_return_time(payload.get("return_time"))
+-    return replace(state, override_active=bool(payload.get("active")),
+-                   override_return_iso=parsed.isoformat() if parsed else None,
++    on = bool(payload.get("active"))  # pressed under a release that kept the switch here
++    if on:
++        wishes.book_of(coord).put(wishes.Wish(wishes.AWAY, wishes.HOUSE, None, parsed))
++    return replace(state, next_return_iso=parsed.isoformat() if parsed and not on else None,
+                    migrated_helpers=bool(payload.get("migrated_helpers")))
+ 
+ 
+-def published_under(state: AwayState, view: Mapping[str, Any]) -> bool:
++def wish_of(coord: Any) -> wishes.Wish | None:
++    """The away switch of ``coord``, while it is on."""
++    return wishes.book_of(coord).get(wishes.AWAY, wishes.HOUSE)
++
++
++def press(coord: Any, state: AwayState, active: bool | None, return_time: Any, now: datetime,
++          finish: Callable[[str, str, datetime], object]) -> AwayState:
++    """One call of ``set_away`` onto the book; what ``state`` keeps of it is the time set ahead of a press."""
++    held = wish_of(coord)
++    on = active if active is not None else held is not None
++    until = None if active is False else parse_return_time(state.return_iso(held) if return_time is OMIT else return_time)
++    wish = wishes.Wish(wishes.AWAY, wishes.HOUSE, None, until)
++    if on and not wish.ended(now):
++        wishes.book_of(coord).put(wish)
++    else:
++        finish(wishes.AWAY, wishes.HOUSE, now)
++    return replace(state, next_return_iso=None if on or until is None else until.isoformat())
++
++
++def published_under(state: AwayState, wish: wishes.Wish | None, view: Mapping[str, Any]) -> bool:
+     """Whether ``view``, a published payload, was built under ``state``'s override."""
+-    return (bool(view.get("away_override_active")) == state.override_active
+-            and view.get("away_override_return_time") == state.override_return_iso)
++    return (bool(view.get("away_override_active")) == (wish is not None)
++            and view.get("away_override_return_time") == state.return_iso(wish))
+ 
+ 
+ async def persist_override(coord: _AwayCoord, state: AwayState) -> None:
+@@ -598,8 +626,9 @@ async def restore_override(
+     adopt: Callable[[dict[str, Any]], AwayState],
+     config: Mapping[str, Any],
+     read_entity: EntityReader,
+-) -> None:
+-    """Load the stored override and hand it to ``adopt``, which publishes it (#1739).
++) -> bool:
++    """Load the stored override and hand it to ``adopt``, which publishes it (#1739); whether this store is to be
++    written once the record is saved.
+ 
+     ``config`` and ``read_entity`` serve the one-off helper migration, which
+     reads the configured presence and return entities exactly once.
+@@ -620,9 +649,10 @@ async def restore_override(
+         payload = await _migrate_helpers(coord, config, read_entity, payload)
+         if unreadable:
+             payload.update(stored)
+-        await persist_override(coord, adopt(payload))
+-        return
++        adopt(payload)
++        return True
+     adopt(payload)
++    return raw is None or raw.get("wish") is not True
+ 
+ 
+ async def _migrate_helpers(
+@@ -710,12 +740,7 @@ async def resolve(
+     comfort_at: Callable[[datetime], float] | None = None,
+ ) -> AwayState:
+     """Work out whether we are away, and whether recovery should start."""
+-    state = AwayState(
+-        override_active=bool(override_active),
+-        override_return_iso=(
+-            override_return_time.isoformat() if override_return_time else None
+-        ),
+-    )
++    state = AwayState()
+     if override_active:
+         state.active = True
+         state.source = "service"
+diff --git a/custom_components/heatpump_optimizer/boost.py b/custom_components/heatpump_optimizer/boost.py
+index 08f2e4b8e4..9204763846 100644
+--- a/custom_components/heatpump_optimizer/boost.py
++++ b/custom_components/heatpump_optimizer/boost.py
+@@ -25,8 +25,8 @@ from __future__ import annotations
+ import asyncio
+ import math
+ from functools import partial
+-from collections.abc import Callable, Coroutine, Mapping
+-from dataclasses import dataclass, field
++from collections.abc import Callable, Coroutine, Iterator, Mapping, Sequence
++from dataclasses import dataclass, field, replace
+ from datetime import datetime, timedelta
+ from typing import Any, Protocol
+ from weakref import WeakKeyDictionary
+@@ -38,7 +38,8 @@ from homeassistant.util import dt as dt_util
+ 
+ from . import away as away_mode, solve_gate, work
+ from . import hybrid_source
+-from . import room_source
++from . import room_source, rooms
++from . import wishes
+ from .drift import utc_elapsed_seconds, utc_shift
+ from .const import (
+     BOOST_MAX_HOURS,
+@@ -55,7 +56,7 @@ from .dhw_schedule import hour_in_windows, windows_in_force
+ from .drift import stored_instant
+ from .zone_solver import widened_floor
+ from .entity import has_hot_water
+-from .payload import CurrentAction, REASON_BLOCK, REASON_BOOST, REASON_LEGIONELLA
++from .payload import CurrentAction, REASON_BLOCK, REASON_BOOST, REASON_LEGIONELLA, REASON_PUMP_MODE
+ 
+ BOOST_STORE_VERSION = 1
+ #: The switch's boost length, and the length of a boost stored without one.
+@@ -156,6 +157,12 @@ class BoostOverlay:
+     max_temp: float
+     ecl_max: float
+     ecl_min: float | None = None
++    #: Nothing is laid on Off's action: nothing of it is written.
++    off: bool = False
++    #: The words that hold in the house now (``Wishes.waits_for``).
++    standing: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
++    #: The duties the pump's own mode cannot serve, space and hot water.
++    no_duty: tuple[bool, bool] = (False, False)
+ 
+ 
+ class _BoostCoord(Protocol):
+@@ -169,19 +176,23 @@ class _BoostCoord(Protocol):
+ class BoostState:
+     """Per-channel expiry. A missing key is off."""
+ 
+-    until: dict[str, datetime] = field(default_factory=dict)
+-    #: The running boost's length, so its start is ``until - length``; a
+-    #: channel absent here is ``BOOST_HOURS`` long. Read only while on.
+-    length: dict[str, timedelta] = field(default_factory=dict)
+-    #: Per-duty block expiry. Same channel names as ``until``; a block and a
+-    #: boost on one channel are never both set.
+-    blocked: dict[str, datetime] = field(default_factory=dict)
+-    #: The block's length, the mirror of ``length``; absent is ``BLOCK_HOURS``.
+-    block_length: dict[str, timedelta] = field(default_factory=dict)
++    book: wishes.Wishes = field(default_factory=wishes.Wishes)
++    #: The one timer, set for the next end: an end is actuated as a press is, from the plan in hand.
++    end: wishes.EndTimer = field(default_factory=wishes.EndTimer)
+     #: The hold-off verdict: channel -> (reason, since) for a live block a
+     #: safety floor holds off. Computed once per cycle by ``apply``, never
+     #: persisted: a restart recomputes it at its first cycle.
+     held_off: dict[str, tuple[str, datetime]] = field(default_factory=dict)
++    #: What holds wishes back in this house now, and which duties (``Wishes.waits_for``); told by ``apply``, as ``channels`` is.
++    standing: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
++    #: The state of the house the plan in hand was made for is over and no plan has been made since; ``void``: none
++    #: came of the cycle that owed it, so the one in hand is let go. ``adopt_plan`` clears both.
++    owes_plan: bool = False
++    void: bool = False
++    #: The mode in force the learners and the ledger were last told (``coordinator._mode_moved``); None: none since the start.
++    mode_told: str | None = None
++    #: Something was taken out that the store still has.
++    unsaved: bool = False
+     #: The channels the entry has, set by ``apply``: a tankless entry has
+     #: space alone, so its space block is a full block.
+     channels: tuple[str, ...] = CHANNELS
+@@ -211,9 +222,6 @@ class BoostState:
+     #: #3862: the user's "External heat block override" switch. Persisted, no
+     #: timeout; ``external_heat.blocking`` applies it.
+     ignore_extheat_block: bool = False
+-    #: An end lay past its own length from the clock and was shortened: what
+-    #: is held is no longer what the store holds (#4481). Never persisted.
+-    held_to_length: bool = False
+     #: The interval learners' longest sample at the configured interval; the coordinator sets it. Never persisted.
+     sample_floor: timedelta = _SETTLE_FLOOR
+ 
+@@ -246,10 +254,11 @@ class BoostState:
+         already running from an earlier boost is kept when it outlasts the
+         live overlay's.
+         """
+-        end, since = self.until.get(CHANNEL_SPACE), self.space_since
+-        if end is None and CHANNEL_SPACE in self.blocked:
++        boosted, blocked = self.wish(CHANNEL_SPACE), self.wish(CHANNEL_SPACE, block=True)
++        end, since = boosted and boosted.until, self.space_since
++        if boosted is None and blocked is not None:
+             # A space block diverges the slab the other way, and is priced alike.
+-            end, since = self.blocked[CHANNEL_SPACE], self.started(CHANNEL_SPACE, block=True)
++            end, since = blocked.until, blocked.start
+         projected = None if end is None else utc_shift(
+             end, settle_tail(self._boosted_with(end, since), self.sample_floor))
+         held = self.space_settle_until
+@@ -261,7 +270,7 @@ class BoostState:
+         """Free the learners of past boosts once their tail ran out with no overlay live."""
+         tail = self.space_settle_until
+         if (tail is not None and utc_elapsed_seconds(tail, now) <= 0
+-                and CHANNEL_SPACE not in self.until and CHANNEL_SPACE not in self.blocked
++                and self.wish(CHANNEL_SPACE) is None and self.wish(CHANNEL_SPACE, block=True) is None
+                 and self.mode_since is None):
+             self.space_settle_until, self.space_boosted = None, timedelta(0)
+ 
+@@ -280,17 +289,21 @@ class BoostState:
+             self.settle(now, self.mode_since)
+             self.mode_since = None
+ 
++    def wish(self, channel: str, *, block: bool = False) -> wishes.Wish | None:
++        """The boost (or block) held on ``channel``, ended or not."""
++        return self.book.get(wishes.BLOCK if block else wishes.BOOST, channel)
++
+     def active(self, channel: str, now: datetime) -> bool:
+-        end = self.until.get(channel)
+-        return end is not None and utc_elapsed_seconds(end, now) > 0
++        """A boost in force: standing, and held back by nothing."""
++        wish = self.wish(channel)
++        return wish is not None and not wish.ended(now) and self.book.waits_for(wish, now, self.standing) is None
+ 
+     def block_active(self, channel: str, now: datetime) -> bool:
+-        end = self.blocked.get(channel)
+-        return end is not None and utc_elapsed_seconds(end, now) > 0
++        return self.book.live(wishes.BLOCK, channel, now)
+ 
+     def block_in_force(self, channel: str, now: datetime | None = None) -> bool:
+         """A block set on ``channel`` and not held off; ``now`` also tests it live."""
+-        if channel not in self.blocked or channel in self.held_off:
++        if self.wish(channel, block=True) is None or channel in self.held_off:
+             return False
+         return now is None or self.block_active(channel, now)
+ 
+@@ -298,87 +311,31 @@ class BoostState:
+         """Every channel the entry has is blocked and in force: no duty left."""
+         return all(self.block_in_force(c, now) for c in self.channels)
+ 
+-    def _slots(self, block: bool) -> tuple[dict[str, datetime], dict[str, timedelta]]:
+-        """The (expiry, length) pair a boost or a block is kept in."""
+-        return (self.blocked, self.block_length) if block else (self.until, self.length)
+-
+-    def length_of(self, channel: str, *, block: bool = False) -> timedelta:
+-        """The boost's (or block's) length on ``channel``: what it was pressed or extended to."""
+-        return self._slots(block)[1].get(channel, _BOOST_WINDOW)
+-
+-    def started(self, channel: str, *, block: bool = False) -> datetime | None:
+-        """When the running boost (or block) on ``channel`` began, ``None`` while off."""
+-        end = self._slots(block)[0].get(channel)
+-        return None if end is None else utc_shift(end, -self.length_of(channel, block=block))
+-
+-    def _expire_one(
+-        self,
+-        slots: dict[str, datetime],
+-        channel: str,
+-        end: datetime,
+-        now: datetime,
+-        lead: timedelta,
+-        *,
+-        settle: bool,
+-    ) -> None:
+-        if utc_elapsed_seconds(end, now) <= 0:
+-            slots.pop(channel, None)
+-            if settle and channel == CHANNEL_SPACE:
+-                # Anchored to the window's own end, not to when this
+-                # expiry was observed: re-equilibration starts when the
+-                # heat stopped (#1935).
+-                self.settle(end, self.space_since)
+-        elif utc_elapsed_seconds(end, now) > lead.total_seconds():
+-            # The clock stepped back since the window was set: its length is
+-            # a duration, not an instant (D1-s3-05), so it is held to that
+-            # length from now rather than for the step as well.
+-            slots[channel] = utc_shift(now, lead)
+-            self.held_to_length = True
+-
+-    def expire(self, now: datetime) -> None:
+-        for channel, end in list(self.until.items()):
+-            self._expire_one(
+-                self.until, channel, end, now, self.length_of(channel), settle=True
+-            )
+-        for channel, end in list(self.blocked.items()):
+-            since = self.started(channel, block=True)
+-            self._expire_one(
+-                self.blocked, channel, end, now, self.length_of(channel, block=True), settle=False
+-            )
+-            if channel not in self.blocked:
+-                self._block_ended(channel, end, since)
++    def expire(self, now: datetime, *, cycle: bool = False) -> list[wishes.Wish]:
++        """The one door for what has ended: taken out, and paid at its own end, not at this look. ``cycle``: at
++        the start of one, where what a plan was made under ends too. Returned for who has something to tell."""
++        over = self.book._lapse(now, cycle)
++        for wish in over:
++            self._over(wish, wish.until or now)
+         self._clear_spent(now)
+-
+-    def _block_ended(self, channel: str, end: datetime, since: datetime | None) -> None:
+-        """Forget an ended block; a space block owes the learners its tail."""
+-        self.blocked.pop(channel, None)
+-        self.block_length.pop(channel, None)
+-        self.held_off.pop(channel, None)
+-        if channel == CHANNEL_SPACE:
+-            self.settle(end, since)
+-
+-    def _note_space_boost_ended(self, now: datetime) -> None:
+-        # A cancel leaves the same diverged plant state an expiry does
+-        # (#1935), so it owes the same settling tail, for the time it ran.
+-        self.settle(now, self.space_since)
+-
+-    def _set_blocked(
+-        self, channel: str, active: bool, now: datetime, duration: timedelta = _BLOCK_LEAD
+-    ) -> None:
+-        if channel in self.blocked:
+-            # A re-press or cancel ends the running block where it stands.
+-            self._block_ended(channel, now, self.started(channel, block=True))
+-        if active:
+-            # The later press wins. Cancelling a live space boost owes the
+-            # settling tail a cancel from the switch owes.
+-            if channel == CHANNEL_SPACE and self.active(channel, now):
+-                self._note_space_boost_ended(now)
+-            self.until.pop(channel, None)
+-            if channel == CHANNEL_SPACE:
+-                self._clear_spent(now)
+-            self.blocked[channel] = utc_shift(now, duration)
+-            if duration != _BLOCK_LEAD:
+-                self.block_length[channel] = duration
++        return over
++
++    def finish(self, kind: str, target: str, now: datetime) -> wishes.Wish | None:
++        """The same door by name, before its time: taken back, met, or a room too cold."""
++        if (wish := self.book.take(kind, target)) is not None:
++            self._over(wish, now)
++        return wish
++
++    def _over(self, wish: wishes.Wish, end: datetime) -> None:
++        """``wish`` is over at ``end``: a space one owes the learners its tail (#1935), a state of the house a new plan."""
++        self.unsaved = True
++        if wish.row.lies_on != wishes.ON_ACTION:
++            self.owes_plan = self.owes_plan or wish.row.lies_on == wishes.ON_HOUSE
++            return
++        if wish.kind == wishes.BLOCK:
++            self.held_off.pop(wish.target, None)
++        if wish.target == CHANNEL_SPACE:
++            self.settle(end, self.space_since if wish.kind == wishes.BOOST else wish.start)
+ 
+     def set(
+         self,
+@@ -391,81 +348,45 @@ class BoostState:
+         extend: timedelta | None = None,
+     ) -> None:
+         """One press: a block or a boost started ``duration`` long, the running
+-        one extended by ``extend``, or a cancel."""
++        one extended by ``extend``, or a cancel. The later press wins."""
+         if channel not in CHANNELS:
+             raise ValueError(channel)
++        self.expire(now)  # what ended before this press ended at its own end (#5100)
+         if active and extend is not None:
+             self.extend(channel, now, extend, block=block)
+             return
+-        if block:
+-            self._set_blocked(channel, active, now, duration)
++        kind, other = (wishes.BLOCK, wishes.BOOST) if block else (wishes.BOOST, wishes.BLOCK)
++        # A boost pressed on a running one goes on: its first press stays the start of its heat.
++        goes_on = active and not block and self.book.get(kind, channel) is not None
++        if not goes_on:
++            self.finish(kind, channel, now)
++        if not active:
+             return
+-        if active:
+-            # A boost press clears a block on the same channel, and a press
+-            # on a running boost restarts it: the later press wins.
+-            if channel in self.blocked:
+-                self._block_ended(channel, now, self.started(channel, block=True))
+-            if channel == CHANNEL_SPACE and not self.active(channel, now):
+-                self._clear_spent(now)
++        self.finish(other, channel, now)
++        if channel == CHANNEL_SPACE and not goes_on:
++            self._clear_spent(now)
++            if not block:
+                 self.space_since = now
+-            self.until[channel] = utc_shift(now, duration)
+-            self.length[channel] = duration
+-        else:
+-            was_live = self.active(channel, now)
+-            self.until.pop(channel, None)
+-            if channel == CHANNEL_SPACE and was_live:
+-                self._note_space_boost_ended(now)
+-
+-    def overlay_start(self, end: datetime) -> datetime:
+-        """When the live space overlay ending at ``end`` began: its first
+-        press, else its window's start (a restore that kept no start)."""
+-        return self.space_since or utc_shift(end, -self.length_of(CHANNEL_SPACE))
++        self.book.put(wishes.Wish(kind, channel, now, utc_shift(now, duration)))
+ 
+     def drop(self, channel: str) -> None:
+-        """Forget ``channel``'s boost and block, settling no tail."""
+-        self.until.pop(channel, None)
+-        self.length.pop(channel, None)
+-        self.blocked.pop(channel, None)
+-        self.block_length.pop(channel, None)
++        """Forget every wish for ``channel``, which the house has not got, settling no tail."""
++        for kind in wishes.KINDS:
++            self.book.take(kind, channel)
+         self.held_off.pop(channel, None)
+ 
+-    def restore_boost(self, channel: str, end: datetime, length: timedelta, now: datetime) -> None:
+-        """Adopt a stored boost, held to its own ``length`` from ``now``: the
+-        store admits ``_MAX_LEAD`` ahead, so a clock stepped back is held here,
+-        before any cycle runs."""
+-        self.until[channel] = end
+-        self.length[channel] = length
+-        self._expire_one(self.until, channel, end, now, length, settle=False)
+-
+     def extend(self, channel: str, now: datetime, delta: timedelta, *, block: bool = False) -> None:
+         """Add ``delta`` to the running boost (or block), its start kept; off, start one of ``delta``.
+ 
+         Capped at ``BOOST_MAX`` from the start, so the countdown's bar and the
+         learners' boosted sum both stay continuous.
+         """
+-        start = self.started(channel, block=block)
+-        live = self.block_active(channel, now) if block else self.active(channel, now)
+-        if start is None or not live:
++        running = self.wish(channel, block=block)
++        if running is None or running.ended(now) or running.start is None or running.until is None:
+             self.set(channel, True, now, block=block, duration=delta)
+             return
+-        slots, lengths = self._slots(block)
+-        until = utc_shift(slots[channel], delta)
+-        cap = utc_shift(start, BOOST_MAX)
+-        if utc_elapsed_seconds(until, cap) > 0:
+-            until = cap
+-        slots[channel] = until
+-        lengths[channel] = dt_util.as_utc(until) - dt_util.as_utc(start)
+-
+-    def as_dict(self) -> dict[str, Any]:
+-        self.expire(dt_util.now())
+-        dhw = self.until.get(CHANNEL_DHW)
+-        space = self.until.get(CHANNEL_SPACE)
+-        return {
+-            "boost_dhw_active": dhw is not None,
+-            "boost_dhw_until": dhw.isoformat() if dhw is not None else None,
+-            "boost_space_active": space is not None,
+-            "boost_space_until": space.isoformat() if space is not None else None,
+-        }
++        cap = utc_shift(running.start, BOOST_MAX)
++        self.book.put(replace(running, until=min(utc_shift(running.until, delta), cap, key=datetime.timestamp)))
+ 
+ 
+ _STATES: WeakKeyDictionary[Any, BoostState] = WeakKeyDictionary()
+@@ -492,6 +413,8 @@ def adopt_plan(coord: _BoostCoord, action: CurrentAction) -> None:
+     owner.
+     """
+     _PLAN_BASES[coord] = action
++    held = held_for(coord)
++    held.owes_plan = held.void = False
+     coord.adopt_action(action)
+ 
+ 
+@@ -504,7 +427,7 @@ def held_for(coord: Any) -> BoostState:
+     """In-memory boost state for this coordinator, created on first use."""
+     held = _STATES.get(coord)
+     if held is None:
+-        held = BoostState()
++        held = BoostState(book=wishes.book_of(coord))
+         _STATES[coord] = held
+     return held
+ 
+@@ -556,7 +479,7 @@ def space_learning_frozen(coord: Any, now: datetime | None = None) -> bool:
+     held = held_for(coord)
+     # A space block is frozen like a boost (R11-OWNER-HEAT-BLOCK): the plant
+     # state it leaves is as far from the plan's trajectory, the other way.
+-    if space_boost_active(coord, now) or CHANNEL_SPACE in held.until or CHANNEL_SPACE in held.blocked:
++    if space_boost_active(coord, now) or held.wish(CHANNEL_SPACE) or held.wish(CHANNEL_SPACE, block=True):
+         return True
+     tail = held.space_settle_until
+     return tail is not None and utc_elapsed_seconds(tail, now) > 0
+@@ -588,10 +511,11 @@ def interval_boosted(pending: Mapping[str, Any], coord: Any) -> bool:
+         return True
+     now = dt_util.now()
+     held = held_for(coord)
+-    end = held.until.get(CHANNEL_SPACE)
+-    if end is None or utc_elapsed_seconds(end, now) <= 0:
++    wish = held.wish(CHANNEL_SPACE)
++    if wish is None or wish.ended(now):
+         return False
+-    return utc_elapsed_seconds(held.overlay_start(end), now) < 0
++    start = held.space_since or wish.start
++    return start is not None and utc_elapsed_seconds(start, now) < 0
+ 
+ 
+ def note_mode_change(coord: Any, old: str | None, new: str, now: datetime | None = None) -> None:
+@@ -607,15 +531,7 @@ def note_mode_change(coord: Any, old: str | None, new: str, now: datetime | None
+         if old == MODE_BOOST:
+             _schedule_persist(coord)
+ 
+-def overlay(
+-    action: CurrentAction,
+-    held: BoostState,
+-    *,
+-    max_power: float,
+-    max_temp: float,
+-    ecl_max: float,
+-    ecl_min: float | None = None,
+-) -> None:
++def overlay(action: CurrentAction, held: BoostState, specs: BoostOverlay, now: datetime) -> None:
+     """Mutate ``action`` for every channel that is still live.
+ 
+     A boosted channel's reason becomes ``REASON_BOOST``: the overlay replaced
+@@ -628,17 +544,20 @@ def overlay(
+     ``legionella.py`` reads ``dhw_reason`` to know the cycle is running and to
+     credit it, and a user boost does not stop it.
+     """
+-    if CHANNEL_SPACE in held.until:
+-        action["power"] = max_power
+-        action["setpoint"] = max_temp
++    if specs.off:
++        return
++    space, dhw = held.active(CHANNEL_SPACE, now), held.active(CHANNEL_DHW, now)
++    if space:
++        action["power"] = specs.max_power
++        action["setpoint"] = specs.max_temp
+         action["mode"] = "boost"
+         action["power_normalized"] = 1.0
+         action["heat_pump_on"] = True
+-        action["displace_value"] = ecl_max
++        action["displace_value"] = specs.ecl_max
+         action["boost_space"] = True
+         action["space_reason"] = REASON_BOOST
+-    if CHANNEL_DHW in held.until:
+-        action["dhw_power"] = max(0.1, max_power * 0.8)
++    if dhw:
++        action["dhw_power"] = max(0.1, specs.max_power * 0.8)
+         action["dhw_heating_active"] = True
+         action["heat_pump_on"] = True
+         action["boost_dhw"] = True
+@@ -648,7 +567,10 @@ def overlay(
+         # publish a false Heat Pump Action (#1499).
+         if action.get("mode") in (None, "off", "idle"):
+             action["mode"] = "hot_water"
+-    _zero_blocked(action, held, ecl_min)
++    _zero_unserved(action, *specs.no_duty)
++    _zero_blocked(action, held, specs)
++    if space or dhw:  # one pump serves both: together they draw what it can
++        action["power"] = min(action.get("power", 0.0), specs.max_power - action.get("dhw_power", 0.0))
+ 
+ 
+ def blocks(held: BoostState, now: datetime) -> tuple[bool, bool]:
+@@ -666,7 +588,21 @@ def unblocked(held: BoostState, duty: str | None, now: datetime) -> str | None:
+     return "both" if space and dhw else "space" if space else "dhw" if dhw else "idle"
+ 
+ 
+-def _zero_blocked(action: CurrentAction, held: BoostState, ecl_min: float | None = None) -> None:
++def _zero_unserved(action: CurrentAction, no_space: bool, no_dhw: bool) -> None:
++    """Zero a duty the pump's own mode cannot serve, as the solver zeroes it; one at zero keeps its words.
++
++    ``heat_pump_on`` stays: the supply gate reads the same mode, and a pump left on in hot water makes its hot water.
++    """
++    if no_dhw and action.get("dhw_power"):
++        action["dhw_power"], action["dhw_heating_active"] = 0.0, False
++        action["dhw_reason"] = REASON_PUMP_MODE
++    if no_space and action.get("power"):
++        action["power"] = action["power_normalized"] = 0.0
++        action["space_reason"] = REASON_PUMP_MODE
++        action["mode"] = "hot_water" if action.get("dhw_heating_active") else "idle"
++
++
++def _zero_blocked(action: CurrentAction, held: BoostState, specs: BoostOverlay) -> None:
+     """Zero a blocked duty in force on the action copy.
+ 
+     A single-channel block leaves ``heat_pump_on`` as the plan wrote it.
+@@ -687,8 +623,8 @@ def _zero_blocked(action: CurrentAction, held: BoostState, ecl_min: float | None
+         action["power"] = 0.0
+         if "power_normalized" in action:
+             action["power_normalized"] = 0.0
+-        if ecl_min is not None:
+-            action["displace_value"] = ecl_min
++        if specs.ecl_min is not None:
++            action["displace_value"] = specs.ecl_min
+         action["space_reason"] = REASON_BLOCK
+     if held.block_in_force(CHANNEL_DHW):
+         action["dhw_power"] = 0.0
+@@ -713,6 +649,7 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
+     held = held_for(coord)
+     tail = held.space_settle_until
+     held.expire(now)
++    held.standing = specs.standing
+     if not has_hot_water(coord):
+         # No tank to heat: a DHW boost or block set or restored anyway is
+         # dropped here, the one place it could reach the action (#1527).
+@@ -723,19 +660,41 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
+         hold_off(held, partial(block_release_reason, coord, now=now, snap=snap), now)
+     base = _PLAN_BASES.get(coord)
+     action: CurrentAction = {**base} if base else {}
+-    overlay(
+-        action,
+-        held,
+-        max_power=specs.max_power,
+-        max_temp=specs.max_temp,
+-        ecl_max=specs.ecl_max,
+-        ecl_min=specs.ecl_min,
+-    )
++    overlay(action, held, specs, now)
+     coord.adopt_action(action)
+-    if held.space_settle_until != tail:
++    arm_end(coord, now)
++    if held.unsaved or held.space_settle_until != tail:
++        held.unsaved = False
+         _schedule_persist(coord)
+ 
+ 
++def arm_end(coord: Any, now: datetime) -> None:
++    """The one timer onto the first instant a wish needs somebody."""
++    held = held_for(coord)
++    if (wake := held.book.next_wake(now)) is None:
++        held.end.drop()
++        return
++    due = coord.async_request_refresh if wake.cycle else coord.async_apply_held
++    held.end.arm(wake.at, now, coord.hass, coord.entry, lambda: coord.tasks.spawn(due()))
++
++
++def begin_cycle(coord: Any, now: datetime) -> list[wishes.Wish]:
++    """A cycle starts: what its plan was made under and is over ends here, before the prices are asked for."""
++    held = held_for(coord)
++    over = held.expire(now, cycle=True)
++    if held.unsaved:
++        held.unsaved = False
++        _schedule_persist(coord)
++    arm_end(coord, now)
++    return over
++
++
++def no_plan_came(coord: Any) -> None:
++    """The cycle is past its solve: a plan still owed will not come from it, so the one in hand is let go."""
++    held = held_for(coord)
++    held.void = held.owes_plan
++
++
+ def _store(coord: _BoostCoord) -> QuarantiningStore[dict[str, Any]]:
+     return QuarantiningStore(
+         coord.hass,
+@@ -746,27 +705,26 @@ def _store(coord: _BoostCoord) -> QuarantiningStore[dict[str, Any]]:
+     )
+ 
+ 
++#: The kinds v12.0.0 reads, by their flat keys there; every later kind has its place under ``WISHES_KEY``.
++_FLAT = {wishes.BOOST: "", wishes.BLOCK: "block_"}
++WISHES_KEY = "wishes"
++
++
+ def _parse_until(raw: Any) -> datetime | None:
+     return stored_instant(raw, dt_util.DEFAULT_TIME_ZONE)
+ 
+ 
+ def _store_payload(held: BoostState) -> dict[str, Any]:
+     """What ``persist`` stores: an install that never boosted stores what it always did."""
+-    payload: dict[str, Any] = {
+-        channel: {"until": end.isoformat()}
+-        for channel, end in held.until.items()
+-    }
+-    # A length is stored only when it is not the switch's two hours, so a
+-    # two-hour boost stores what it always did.
+-    for channel, record in payload.items():
+-        if held.length_of(channel) != _BOOST_WINDOW:
+-            record["hours"] = held.length_of(channel).total_seconds() / 3600.0
+-    # Absent when no block is set, so a boost-only store is unchanged; a
+-    # block's length likewise only when not a switch's two hours.
+-    for channel, end in held.blocked.items():
+-        record = payload[f"block_{channel}"] = {"until": end.isoformat()}
+-        if held.length_of(channel, block=True) != _BLOCK_LEAD:
+-            record["hours"] = held.length_of(channel, block=True).total_seconds() / 3600.0
++    payload: dict[str, Any] = {}
++    for wish in held.book.held.values():
++        record = wish.as_record()
++        if (prefix := _FLAT.get(wish.kind)) is None:
++            payload.setdefault(WISHES_KEY, {}).setdefault(wish.kind, {})[wish.target] = record
++            continue
++        payload[prefix + wish.target] = record
++        if wish.length == _BOOST_WINDOW:  # the switch's two hours are not written
++            record.pop("hours", None)
+     if held.cool_off:
+         payload["block_cool_off"] = True
+     # #1935: the settling tail, the boosted time it was priced on, and the
+@@ -778,7 +736,7 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
+             "until": held.space_settle_until.isoformat(),
+             "boosted_h": None if boosted is None else boosted.total_seconds() / 3600.0,
+         }
+-    if held.space_since is not None and CHANNEL_SPACE in held.until:
++    if held.space_since is not None and held.wish(CHANNEL_SPACE):
+         payload[CHANNEL_SPACE]["since"] = held.space_since.isoformat()
+     # Only when on, so the store of an install that never touches it is unchanged.
+     if held.ignore_extheat_block:
+@@ -786,54 +744,49 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
+     return payload
+ 
+ 
+-async def persist(coord: _BoostCoord) -> None:
+-    await save_held(
++async def persist(coord: _BoostCoord) -> bool:
++    return await save_held(
+         coord, "boost state", lambda: _store(coord).async_save(_store_payload(held_for(coord))),
+     )
+ 
+ 
+-async def restore(coord: Any) -> None:
++async def restore(coord: Any, newer: str | None = None) -> None:
++    """``newer``: a kind another file has the newer word on (``away.restore_override``)."""
+     raw = await load_mapping(_store(coord), "boost state")
+     if raw is None:
+         return
+-    now = dt_util.now()
+     held = held_for(coord)
+-    for channel in CHANNELS:
+-        payload = raw.get(channel)
+-        parsed = _parse_until(payload.get("until")) if isinstance(payload, Mapping) else None
+-        # Both sides through as_utc (#1299's rule): the loader keeps a naive
+-        # stamp naive when no zone is configured (F3.1's recorded decision),
+-        # and comparing it straight against an aware now is the TypeError the
+-        # store boundary exists to make unreachable. The comparison stays the
+-        # line the mutation pins name.
+-        if parsed is not None and dt_util.as_utc(parsed) > dt_util.as_utc(now):
+-            length = _restored_length(channel, payload)
+-            held.restore_boost(channel, parsed, length, now)
+-        block = raw.get(f"block_{channel}")
+-        if isinstance(block, Mapping):
+-            parsed_block = _parse_until(block.get("until"))
+-            if (
+-                parsed_block is not None
+-                and dt_util.as_utc(parsed_block) > dt_util.as_utc(now)
+-            ):
+-                _restore_block(held, channel, parsed_block, block, now)
+-    held.ignore_extheat_block = raw.get("ignore_extheat_block") is True
+-    held.cool_off = raw.get("block_cool_off") is True
+-    _restore_settle(held, raw, now)
+-    if held.held_to_length:
++    _adopt_stored(held, raw, dt_util.now(), newer)
++    if held.book.shortened:
+         # A stored end lies past the window it was pressed for: a later boot
+         # would open that window afresh from the same stamp (#4481).
+         await persist(coord)
+ 
+ 
+-def _restore_block(held: BoostState, channel: str, end: datetime, record: Mapping[str, Any], now: datetime) -> None:
+-    """Adopt a stored block: the store admits a boost's eight hours ahead, so a
+-    block is held to its own length from ``now``, before any cycle runs."""
+-    length = _restored_length(f"block_{channel}", record)
+-    held.blocked[channel] = end
+-    if length != _BLOCK_LEAD:
+-        held.block_length[channel] = length
+-    held._expire_one(held.blocked, channel, end, now, length, settle=False)
++def _stored_records(raw: Mapping[str, Any]) -> Iterator[tuple[str, str, Any, timedelta | None]]:
++    """Every stored wish: its kind, its target, its record and, for one pressed for a length, that length."""
++    for kind, prefix in _FLAT.items():
++        for channel in CHANNELS:
++            record = raw.get(prefix + channel)
++            yield kind, channel, record, _restored_length(prefix + channel, record if isinstance(record, Mapping) else None)
++    later = raw.get(WISHES_KEY)
++    for kind, targets in (later if isinstance(later, Mapping) else {}).items():
++        if kind in wishes.KINDS and kind not in _FLAT and isinstance(targets, Mapping):
++            for target, record in targets.items():
++                yield kind, target, record, None
++
++
++def _adopt_stored(held: BoostState, raw: Mapping[str, Any], now: datetime, newer: str | None = None) -> None:
++    """The stored document onto ``held``, by the one reader. What lies on the action and ended while Home
++    Assistant was down ends here, and pays; what lies on a plan ends at the first cycle, which tells it."""
++    for kind, target, record, length in _stored_records(raw):
++        wish = None if kind == newer else wishes.read_record(kind, target, record, _parse_until)
++        if wish is not None:
++            held.book.put(replace(wish, start=None if length is None or wish.until is None else utc_shift(wish.until, -length)))
++    held.ignore_extheat_block = raw.get("ignore_extheat_block") is True
++    held.cool_off = raw.get("block_cool_off") is True
++    _restore_settle(held, raw, now)
++    held.expire(now)
+ 
+ 
+ def _restored_length(channel: str, payload: Mapping[str, Any] | None) -> timedelta:
+@@ -860,13 +813,8 @@ def _restore_settle(held: BoostState, raw: Mapping[str, Any], now: datetime) ->
+                               and held.space_boosted is not None else None)
+     space = raw.get(CHANNEL_SPACE)
+     since = _parse_until(space.get("since")) if isinstance(space, Mapping) else None
+-    if since is not None and CHANNEL_SPACE in held.until:
++    if since is not None and held.wish(CHANNEL_SPACE):
+         held.space_since = since
+-    end = _parse_until(space.get("until")) if isinstance(space, Mapping) else None
+-    if end is not None and CHANNEL_SPACE not in held.until:
+-        # The overlay ended while Home Assistant was down: it owes its tail.
+-        held.settle(end, since)
+-        held._clear_spent(now)
+ 
+ 
+ _HYBRID = "hybrid source flags"
+@@ -969,8 +917,10 @@ async def restore_session(
+     The away half's inputs pass through to ``away_mode.restore_override``
+     (#1739); the boost half keeps only the coordinator's public surface.
+     """
+-    await away_mode.restore_override(coord, adopt_away, config, read_entity)
+-    await restore(coord)
++    owed = await away_mode.restore_override(coord, adopt_away, config, read_entity)
++    await restore(coord, newer=wishes.AWAY if owed else None)
++    if owed and await persist(coord):  # the record first: a stop between finds the switch in both
++        await away_mode.persist_override(coord, coord.away_state)
+     await restore_pace(coord.hass, coord.entry.entry_id, solve_gate.gate_for(coord))
+     if hybrid_source.configured(config):
+         hybrid_source.adopt(coord, hybrid_source.flags_from(await load_mapping(_hybrid_store(coord), _HYBRID)))
+@@ -1142,7 +1092,7 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> st
+         return RELEASE_DISINFECTION
+     if not getattr(snap, "cycle_refused", False) and _due_inside_horizon(coord):
+         return RELEASE_LEGIONELLA
+-    temp = getattr(snap.state, "dhw_temperature", None)
++    temp = getattr(snap.state, "dhw_temperature", None) if getattr(snap, "tank_measured", True) else None
+     floor = getattr(snap.params, "dhw_min_temp", None)
+     if (
+         temp is not None
+@@ -1154,21 +1104,35 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> st
+     return None
+ 
+ 
+-def _space_floor(comfort_floor_c: float, snap: Any, now: datetime, resume: bool = False) -> str | None:
+-    """Released at the comfort floor in force less economy's widening, never under 15 degC."""
+-    economy_floor_c = max(ECONOMY_ABSOLUTE_FLOOR, widened_floor(comfort_floor_c, (ECONOMY_MIN_TEMP_WIDENING,)))
+-    room = snap.room_c()
++def _space_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> str | None:
++    """Released when a zone a thermometer reads is at its comfort floor in force less economy's widening, never under 15 degC."""
+     room_k = RESUME_ROOM_K if resume else 0.0
+-    if (
+-        room is not None
+-        and float(room) <= economy_floor_c + SPACE_PUMP_FLOOR_MARGIN_C + room_k
+-    ):
+-        return RELEASE_ROOM
++    for air, comfort_floor_c in zones_read(snap, rooms.readings_of(coord), coord.comfort_floors_c(now)):
++        economy_floor_c = max(ECONOMY_ABSOLUTE_FLOOR, widened_floor(comfort_floor_c, (ECONOMY_MIN_TEMP_WIDENING,)))
++        if air <= economy_floor_c + SPACE_PUMP_FLOOR_MARGIN_C + room_k:
++            return RELEASE_ROOM
+     if _cold_lease is not None and _cold_lease(snap, now, room_k, RESUME_OUTDOOR_K if resume else 0.0):
+         return RELEASE_COLD
+     return None
+ 
+ 
++def zones_read(snap: Any, listed: Sequence[rooms.RoomReading], floors: Sequence[float]) -> list[tuple[float, float]]:
++    """Each zone a thermometer reads beside its own figure of ``floors``: the room and, in a house of two floors,
++    the lower one; with zone groups each heated group its own rooms' mean, the first one the house's where its
++    rooms read nothing. A mean, so one room kept cold on purpose speaks for no group."""
++    if not getattr(snap.params, "nzone_active", False):
++        lower = getattr(snap.state, "lower_floor_temperature", None) if getattr(snap, "lower_measured", False) else None
++        return [(float(air), floors[0]) for air in (snap.room_c(), lower) if air is not None]
++    read = []
++    for i, (group, floor) in enumerate(zip(snap.params.zone_groups, floors)):
++        air = rooms.measured_c([r for r in listed if r.entity_id in group.rooms], False) if group.emitter_share > 0.0 else None
++        if air is None and i == 0:
++            air = snap.room_c()
++        if air is not None:
++            read.append((float(air), floor))
++    return read
++
++
+ def block_release_reason(
+     coord: Any, channel: str, now: datetime | None = None, snap: Any = None, *, resume: bool = False
+ ) -> str | None:
+@@ -1188,8 +1152,7 @@ def block_release_reason(
+         if why is not None:
+             return why
+     elif channel == CHANNEL_SPACE:
+-        # With zone groups the first one's floor: the indoor thermometer stands in it (``coordinator.house_level``).
+-        why = _space_floor(coord.comfort_floors_c(now)[0], snap, now, resume)
++        why = _space_floor(coord, snap, now, resume)
+         if why is not None:
+             return why
+     action = snap.action or {}
+@@ -1210,9 +1173,9 @@ def hold_off(held: BoostState, reason_of: Callable[..., str | None], now: dateti
+     the cycle's snapshot; ``apply`` skips the verdict with none.
+     """
+     for channel in list(held.held_off):
+-        if channel not in held.blocked:
++        if held.wish(channel, block=True) is None:
+             held.held_off.pop(channel)
+-    for channel in held.blocked:
++    for channel in CHANNELS:
+         if not held.block_active(channel, now):
+             continue
+         prior = held.held_off.get(channel)
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 0aef0378c5..62cfc9b7f9 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -195,7 +195,7 @@ from .external_heat import (
+ )
+ from . import away as away_mode
+ from . import external_heat as extheat
+-from . import boost
++from . import boost, wishes
+ from . import published_plan, thermal_learning
+ from . import solve_record
+ from .fabric_learning import (
+@@ -1721,7 +1721,7 @@ def _whatif_banded(state: Any) -> bool:
+     return bool(state.active and (not state.recovery_active or (state.hours_until_return or 0.0) > 0.0))
+ 
+ 
+-def _fold_away(state: away_mode.AwayState, opt: OptimizationConfig) -> AwayFold:
++def _fold_away(state: away_mode.AwayState, opt: OptimizationConfig, wish: wishes.Wish | None = None) -> AwayFold:
+     """The away view, and the floor the plan solved against while away.
+ 
+     The payload's ``min_temperature`` is ``opt``'s configured floor. While a
+@@ -1732,9 +1732,9 @@ def _fold_away(state: away_mode.AwayState, opt: OptimizationConfig) -> AwayFold:
+     """
+     floor = away_mode.setback_floor_c(opt, state)
+     if floor is None or floor == opt.min_temp:
+-        return cast(AwayFold, state.as_dict())
++        return cast(AwayFold, state.as_dict(wish))
+     return {
+-        **state.as_dict(),
++        **state.as_dict(wish),
+         "min_temperature": floor,
+         "configured_min_temperature": opt.min_temp,
+     }
+@@ -2533,7 +2533,7 @@ def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
+         rails=coord._floor_rails(now, listed), away_state=coord._away_state,
+         holidays=away_mode.holiday_dates(coord.hass, ctx._config.holiday_calendar_entity, now),
+         forecast_c=forecast_outdoor_now(coord._weather_forecast, now), external_heat=freezes.external_heat,
+-        overridden=coord._mode not in SOLVING_MODES or boost.space_boost_active(coord, now) or fault_hold.held(coord.entry)
++        overridden=coord.plan_mode not in SOLVING_MODES or boost.space_boost_active(coord, now) or fault_hold.held(coord.entry)
+         or freezes.hybrid_source)
+ 
+ 
+@@ -2544,13 +2544,13 @@ def _plan_let_go(coord: Any) -> bool:
+     frequency and the valve are all cut from the plan, so all stop being
+     written on it, and ``off_restore.async_cycle`` hands them back.
+     """
+-    return coord._mode in SOLVING_MODES and bool(coord._plan_is_stale())
++    return coord.plan_mode in SOLVING_MODES and bool(coord._plan_is_stale())
+ 
+ 
+ async def _async_hand_back(coord: Any) -> bool:
+     """Off restore retry and stale hand-back (fault-held); every cycle runs it (#4398)."""
+     stale = _plan_let_go(coord)
+-    await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord._mode == MODE_OFF, stale and not fault_hold.held(coord.entry))
++    await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord.plan_mode == MODE_OFF, stale and not fault_hold.held(coord.entry))
+     await number_restore.async_release_on_off(coord.hass, coord.entry, _ctx_of(coord)._config)
+     return stale
+ 
+@@ -2958,10 +2958,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             entry.entry_id,
+             lambda: _ctx_of(self)._thermal_params,
+             ctx._config,
+-            action=lambda: {} if self._mode == MODE_OFF else {**planned(), **planned_cycle(self._optimization_result, _ctx_of(self)._thermal_params)},  # off writes nothing
++            action=lambda: {} if self.plan_mode == MODE_OFF else {**planned(), **planned_cycle(self._optimization_result, _ctx_of(self)._thermal_params)},  # off writes nothing
+             disinfect=_disinfection_switch(hass, entry, ctx._config),
+             dhw_blocked=lambda: self._pump_signals.makes_no_dhw, publish=functools.partial(_publish_params, self),
+-            interrupted=lambda since: cycle_interrupt(since, self._mode, entry, boost.held_for(self), self._current_action, self._pump_signals, self.effective_config.quiet_off_windows), read_tank=lambda: entry_reader(hass, _ctx_of(self)._config, now=dt_util.utcnow).read(CONF_DHW_TEMP_ENTITY).ok_value,
++            interrupted=lambda since: cycle_interrupt(since, self.plan_mode, entry, boost.held_for(self), self._current_action, self._pump_signals, self.effective_config.quiet_off_windows), read_tank=lambda: entry_reader(hass, _ctx_of(self)._config, now=dt_util.utcnow).read(CONF_DHW_TEMP_ENTITY).ok_value,
+         )
+ 
+     def _init_learned(self, hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
+@@ -3175,6 +3175,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+     def mode(self) -> str:
+         """Return current operation mode."""
+         return self._mode
++
++    @property
++    def plan_mode(self) -> str:
++        """The mode in force: a standing wish's (a pause's Off), else ``mode`` unless nobody is home (``away.mode_in_force``)."""
++        return boost.wishes.book_of(self).mode() or away_mode.mode_in_force(self._mode, self._away_state)
+     # -- collaborator interfaces (#1739) --------------------------------------
+     #
+     # The collaborators used to reach these private members directly; each
+@@ -3199,8 +3204,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             MODE_OFF: {"mode": "off", "power_normalized": 0.0, "heat_pump_on": False,
+                        "setpoint": ctx._opt_config.min_temp, "displace_value": self._ecl110_displace_min,
+                        "space_reason": REASON_UNTAGGED, "dhw_reason": REASON_UNTAGGED},
+-        }[self._mode]
+-        if self._mode != MODE_OFF and (override := self._manual_override) is not None:
++        }[self.plan_mode]
++        if self.plan_mode != MODE_OFF and (override := self._manual_override) is not None:
+             now, state, params = dt_util.now(), ctx._current_state, ctx._thermal_params
+             row = apply_fixed_pin(row, override.judge_now(
+                 plan_step_start(now), ctx._opt_config.dt_hours, self._floor_rails(now),
+@@ -3233,11 +3238,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             tp, seen = ctx._thermal_params, [self.hass.states.get(eid) if isinstance(eid := ctx._config.get(key), str) else None for key in LIVE_KEYS]
+             st = pump_arbiter.state_for(self).live.at((dt_util.utcnow().replace(second=0, microsecond=0), dict(vars(st)), tp.one_store, tp.combi_read_lower_probe, seen), lambda: live_state(st, _live_reader(self), tp.one_store, tp.combi_read_lower_probe))
+         return pump_arbiter.ArbiterInputs(
+-            hass=self.hass, entry=self.entry, config=ctx._config, mode=self._mode, plan=duty_switch.carried(duty_switch.record_for(self), self._optimization_result, dt_util.now(), ctx._config, boost.held_for(self).block_in_force(boost.CHANNEL_DHW, dt_util.now())), plan_stale=self._plan_is_stale(),
++            hass=self.hass, entry=self.entry, config=ctx._config, mode=self.plan_mode, plan=duty_switch.carried(duty_switch.record_for(self), self._optimization_result, dt_util.now(), ctx._config, boost.held_for(self).block_in_force(boost.CHANNEL_DHW, dt_util.now())), plan_stale=self._plan_is_stale(),
+             entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
+             measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
+             draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
+-            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None)
++            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None, tank_measured=self._reading_ok(CONF_DHW_TEMP_ENTITY), lower_measured=ctx._thermal_params.two_floors and self._reading_ok(CONF_LOWER_FLOOR_TEMP_ENTITY))
+ 
+     def diagnostics_state(self) -> CoordinatorDiagnostics:
+         """What diagnostics may read about this instance, as one view (#1739)."""
+@@ -3467,10 +3472,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """
+         ctx = getattr(self, "_ctx", self)
+         vvc_entity = ctx._config.vvc_pump_entity
+-        space_entity = None if self._mode == MODE_OFF else _space_pump_to_drive(self)
++        space_entity = None if self.plan_mode == MODE_OFF else _space_pump_to_drive(self)
+         if space_entity is None:
+             circulation.forget_stop(self.entry)
+-        if self._mode == MODE_OFF:
++        if self.plan_mode == MODE_OFF:
+             return
+         now = dt_util.now()
+         params = ctx._thermal_params
+@@ -3832,11 +3837,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         actuated = False
+         try:
+             await self._async_read_inputs()
+-            if self._mode in SOLVING_MODES:
++            if self.plan_mode in SOLVING_MODES:
+                 if solve_gate.reads_ahead(self.data, self._thermal_view()["reading_ok"]):
+                     await _publish_uncycled(self)  # THE READS AHEAD (solve_gate)
+                 solve_gate.gate_for(self).reason = await self.async_run_optimization()
+-            elif self._mode in (MODE_COMFORT, MODE_BOOST, MODE_OFF):
++            else:
+                 boost.adopt_plan(self, self._fixed_mode_action())
+             # #237: everything below writes to the world, and a plan cut
+             # before a reload must not land on the instance that replaced us.
+@@ -3881,7 +3886,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             _fail_update_held(err)
+         finally:
+             if not (actuated or self._entry_released):  # failed read still hands back (#4398)
+-                await _best_effort_cycle_step(functools.partial(_async_hand_back, self), "Let-go hand-back skipped: %s")
++                boost.no_plan_came(self)
++                # A plan let go gives back what the plan's own rows hold too; they are only handed back where the action is applied.
++                await _best_effort_cycle_step(self._apply_action if _plan_let_go(self) else functools.partial(_async_hand_back, self), "Let-go hand-back skipped: %s")
+             if not self._entry_released:  # a cycle that raised before its step tail still follows (#3897)
+                 await _best_effort_cycle_step(functools.partial(self._legionella.follower.async_follow_missed, pump_arbiter.state_for(self).tail_lock), "Disinfection follower skipped: %s")
+             self._refresh_task = None
+@@ -3891,9 +3898,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+     async def _actuate_plan(self) -> solve_gate.Steps:
+         """Overlay on the plan base, publish a plan just solved, apply the action, then run the step tail."""
+         held = pump_arbiter.state_for(self)
++        boost.no_plan_came(self)
+         self._overlay_boost()
+         extras = await solve_gate.async_publish_solved(
+-            solve_gate.gate_for(self), self.data, self._mode, self.last_update_success, self._build_data_dict, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
++            solve_gate.gate_for(self), self.data, self.plan_mode, self.last_update_success, self._build_data_dict, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
+         await self._apply_action()
+         async with held.tail_lock:
+             await held.run_tail(self._async_step_tail)
+@@ -3901,7 +3909,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+ 
+     async def async_apply_held(self) -> None:
+         """A timed duty switch's toggle: actuate and publish the plan in hand (N-solve-recompute)."""
+-        if self._entry_released or not solve_gate.overlay_only(solve_gate.gate_for(self), self._refresh_task is not None, boost.plan_base(self)):
++        held = boost.held_for(self)
++        if self._entry_released or (held.owes_plan and not held.void) or not solve_gate.overlay_only(solve_gate.gate_for(self), self._refresh_task is not None, boost.plan_base(self)):
+             return await self.async_request_refresh()
+         await self._actuate_plan()
+         await _publish_uncycled(self)
+@@ -3914,6 +3923,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+     async def _async_read_inputs(self) -> None:
+         """Every refresh's reads, in order: sensors, prices, weather, irradiance, price shape."""
+         await self._update_current_state()
++        await boost.session_restored(self)
++        boost.begin_cycle(self, dt_util.now())  # before the prices: a wish ends on time in their outage
++        await self._resolve_away()
+         # Raises UpdateFailed once no published price covers now -- see _fetch_tibber_prices.
+         recovered = await self._fetch_tibber_prices()
+         issues.log_price_recovered(recovered, self.last_update_success)
+@@ -3941,7 +3953,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """
+         handover, self._reload_handover = self._reload_handover, None
+         await boost.session_restored(self)
+-        if handover is not None and away_mode.published_under(self._away_state, handover):
++        if handover is not None and away_mode.published_under(self._away_state, away_mode.wish_of(self), handover):
+             _LOGGER.debug(
+                 "First refresh republishes the pre-reload plan; the real "
+                 "solve follows in the background"
+@@ -3954,7 +3966,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+                 "First refresh completed without a solve; the real solve "
+                 "follows in the background"
+             )
+-            late = functools.partial(issues.async_warn_unplanned, self.hass, solve_gate.gate_for(self), self.entry.title, 2.0 * _interval_in_force(self), lambda: self._mode)
++            late = functools.partial(issues.async_warn_unplanned, self.hass, solve_gate.gate_for(self), self.entry.title, 2.0 * _interval_in_force(self), lambda: self.plan_mode)
+             self.entry.async_on_unload(async_call_later(self.hass, 120.0 * _interval_in_force(self), late))
+             return solve_gate.mark_first_solve_pending(self._build_data_dict(), timedelta(minutes=_interval_in_force(self), seconds=PROCESS_REPLY_TIMEOUT_S))
+         except (UpdateFailed, ConfigEntryAuthFailed):
+@@ -4034,7 +4046,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         a window is detected open, holding the comfort floor heats the street."""
+         relax = self._learned.vent_cusum.tripped and _ctx_of(self)._config.open_window_relax_enabled
+         return tuple(by for on, by in (
+-            (self._mode == MODE_ECONOMY, ECONOMY_MIN_TEMP_WIDENING),
++            (self.plan_mode == MODE_ECONOMY, ECONOMY_MIN_TEMP_WIDENING),
+             (relax, OPEN_WINDOW_RELAX_C),
+         ) if on)
+ 
+@@ -4067,7 +4079,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         hybrid_source.observe(self, reading=reading)
+         quiet = quiet_windows.compose_with_silent(
+             caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours,
+-            params.max_electrical_power, optimizer_active=self._mode != MODE_OFF, cap_reasons=cap_reasons, reader=reader)
++            params.max_electrical_power, optimizer_active=self.plan_mode != MODE_OFF, cap_reasons=cap_reasons, reader=reader)
+         room_heat_forecast = room_source.forecast(room_source.states_for(self), ctx._config, params, n, config.dt_hours, cooling=bool(self._pump_signals.mode.cooling))
+         return solve_record.SolveRecord(config, params, SolveInputs(
+             **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
+@@ -4078,7 +4090,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+                 space_pins=space_pins, dhw_pins=dhw_pins, power_caps_extra=quiet.caps, power_caps_reasons=quiet.cap_reasons,
+                 # T5 (#16 #54): the comfort floor's gated adjustments; None is byte-inert.
+                 **rooms.floor_limits(rooms.hold(self, rooms.resolve(  # #3616: plus a short room's lift
+-                    rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self._mode == MODE_ECONOMY, open_window=self._learned.vent_cusum.tripped, away=self._away_state.active, manual_pin=space_pins is not None, two_zone=params.two_floors),
++                    rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self.plan_mode == MODE_ECONOMY, open_window=self._learned.vent_cusum.tripped, away=self._away_state.active, manual_pin=space_pins is not None, two_zone=params.two_floors),
+                     config, state.room_temperature, solve_now, zone_temps=state.zone_temperatures)), self._confidence_margins(n), config, solve_now, n),
+                 min_temp_floors=self._mold_floor_series(horizon.outdoor_temps),
+                 # v5.3.0: never promise heat the pump's current mode cannot
+@@ -4105,7 +4117,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         return SolvePipeline(SolveReads(
+             clock=lambda: dt_util.now(),
+             gate=lambda: solve_gate.gate_for(self),
+-            mode=lambda: self._mode,
++            mode=lambda: self.plan_mode,
+             released=lambda: self._entry_released,
+             stopping=lambda: solve_gate.worker_stopping(self.hass),
+             horizon=lambda now: self._forecast_arrays(now),
+@@ -4160,23 +4172,35 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         _schedule_next_cycle(self)
+         self._adopt_system_identification()
+         # Run once the plan is out: the weekly fuse advisor (#3), else one price tile (T6 #39).
+-        solve_gate.gate_for(self).asked = price_tiles.asked_under(self._mode, self._prices, record.config)
++        solve_gate.gate_for(self).asked = price_tiles.asked_under(self.plan_mode, self._prices, record.config)
+         solve_gate.gate_for(self).extras = ((functools.partial(self._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s"),
+                                             (functools.partial(self._maybe_refresh_price_tile, record), "Price tile skipped: %s"))
+         await _best_effort_cycle_step(
+             self._record_quiet_comfort_period, "Quiet comfort learning skipped: %s")
+ 
+-    async def async_set_mode(self, mode: str, *, refresh: bool = True) -> None:
+-        """Set the operation mode, once a startup load has landed (R6)."""
+-        await self._accuracy_store.async_wait_for_read()
+-        boost.note_mode_change(self, self._mode, mode)  # #1935: the mode's settling tail
+-        was, self._mode = self._mode, mode  # before the await: a choice made while Off restores is the newer one (#4751)
+-        await off_restore.async_mode_change(self.hass, self.entry, _ctx_of(self)._config, was, mode)
++    async def _mode_moved(self) -> None:
++        """Tell everybody who judges the mode in force that it changed, whoever changed it: a choice, a wish, presence."""
++        held = boost.held_for(self)
++        was, mode = held.mode_told, self.plan_mode
++        if was == mode:
++            return
++        held.mode_told = mode
++        boost.note_mode_change(self, was, mode)  # #1935: the mode's settling tail; ADR-005: told a restored one
++        if was is not None:
++            await off_restore.async_mode_change(self.hass, self.entry, _ctx_of(self)._config, was, mode)
+         if mode not in SOLVING_MODES:
+             # The plan stops being what runs, so its unmatured promises (T5 #16) are void:
+             # scored against a fixed rule's room or tank, they charge the model with errors it never made.
+             self._accuracy.void_pending()
+             self._dhw_accuracy.void_pending()
++
++    async def async_set_mode(self, mode: str, *, refresh: bool = True) -> None:
++        """Set the operation mode, once a startup load has landed (R6)."""
++        await self._accuracy_store.async_wait_for_read()
++        if boost.held_for(self).mode_told is None:
++            await self._mode_moved()
++        self._mode = mode  # before the await: a choice made while Off restores is the newer one (#4751)
++        await self._mode_moved()
+         _LOGGER.info("Operation mode set to: %s", mode)
+         await self._async_save_accuracy()
+         if refresh:
+@@ -5170,7 +5194,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         self._ecl110_last_payload = {}  # one held back or failed, or sent in part, leaves no displace known in force: owed
+         if await heat_curve.publish(
+             self.hass, self.entry, getattr(self, "_ctx", self)._config, displace_int, legacy_payload,
+-            mode_off=self._mode == MODE_OFF, released=self._entry_released, still=still,
++            mode_off=self.plan_mode == MODE_OFF, released=self._entry_released, still=still,
+         ):
+             self._ecl110_last_payload = legacy_payload
+             self._ecl110_current_displace = float(displace_int)
+@@ -5178,7 +5202,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+     async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False, still: Callable[[], bool] = lambda: True) -> None:
+         """Publish the current action's MQTT command: the cycle's supply, the displace less
+         the peak guard's nudge while it suppresses; at a step ``boundary`` only a change."""
+-        if not (action := self._current_action) or self._mode == MODE_OFF or _space_let_go(self):
++        if not (action := self._current_action) or self.plan_mode == MODE_OFF or _space_let_go(self):
+             return
+         nudge = PEAK_GUARD_DISPLACE_NUDGE_C if self._peak_guard.suppressing else 0.0
+         await self.async_publish_ecl110_command(displace_value=float(action.get("displace_value", 0.0)) - nudge,
+@@ -5190,9 +5214,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+     def _cut_action(self, by: HeatPumpOptimizer | None = None) -> None:
+         self._pipeline.cut(by)
+ 
++    def standing(self) -> dict[str, tuple[str, ...]]:
++        """What holds wishes back in this house now, and which duties (``Wishes.waits_for``)."""
++        w, signals = boost.wishes, self._pump_signals
++        both = (w.SPACE, w.DHW)
++        return {w.OFF: both if self._mode == MODE_OFF else (), w.PAUSE: both if self.plan_mode == MODE_OFF else (),
++                w.AWAY: both if self._away_state.active else (),
++                w.PUMP_MODE: tuple(d for d, blocked in zip(both, (signals.space_blocked, signals.dhw_blocked)) if blocked)}
++
+     def _overlay_boost(self) -> None:
+         boost.apply(self, boost.BoostOverlay(float(self._thermal_model.params.max_electrical_power),
+-                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min)))
++                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min), off=self.plan_mode == MODE_OFF, standing=self.standing(), no_duty=(self._pump_signals.space_blocked, self._pump_signals.dhw_blocked)))
+ 
+     async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
+         """Step-derived writers (best-effort); True if a write is still owed (#4409)."""
+@@ -5215,7 +5247,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """Write the valve target in ``smart_write`` mode; True while a write failed (#4409)."""
+         ctx = getattr(self, "_ctx", self)
+         params = ctx._thermal_params
+-        if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self._mode == MODE_OFF or _space_let_go(self):
++        if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self.plan_mode == MODE_OFF or _space_let_go(self):
+             return False
+         entity_id = ctx._config.mixing_valve_write_entity
+         if not entity_id:
+@@ -5250,7 +5282,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """True when the plan is older than three solve cycles (min 90 min)."""
+         age = self._plan_age_minutes()
+         limit = plan_stale_limit_minutes(self.effective_config)
+-        return age is not None and limit is not None and age > limit
++        return boost.held_for(self).void or (age is not None and limit is not None and age > limit)
+ 
+     async def _apply_action(self) -> None:
+         """Apply current action as (heat_pump_on, displace_value)."""
+@@ -5261,7 +5293,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         )
+         await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, interval_min=_interval_in_force(self), entry=self.entry, spawn=self.tasks.spawn, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
+         stale = await _async_hand_back(self)
+-        if not self._current_action or self._mode == MODE_OFF:
++        if not self._current_action or self.plan_mode == MODE_OFF:
+             return
+         if stale:
+             # The plan's "cheap hour" may now be the peak: stop actuating, as with
+@@ -5638,7 +5670,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         result = self._optimization_result
+ 
+         data: Payload = {
+-            "mode": self._mode,
++            "mode": self._mode, "mode_in_force": self.plan_mode,
+             "current_action": self._current_action,
+             "last_optimization": self._last_optimization,
+             "next_optimization": self._next_optimization,
+@@ -5668,7 +5700,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         ctx, cooling = _ctx_of(self), pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
+         data["heat_pump_power_series"], data["house_power_series"] = _power_windows(self)
+         data = {
+-            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, ctx._opt_config),
++            **data, **rooms.published(rooms.readings_of(self), rooms.lift_of(self)), **_fold_away(self._away_state, ctx._opt_config, away_mode.wish_of(self)),
+             **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
+             **hybrid_source.coordinator_payload(
+                 ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),
+@@ -5795,7 +5827,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         self._peak_tracker = PeakTracker.from_dict(stored.get("peaks"))
+         if isinstance(stored_mode := stored.get("mode"), str) and stored_mode in OPERATION_MODES:
+             self._mode = stored_mode
+-            boost.note_mode_change(self, None, stored_mode)  # ADR-005: boost is told a restored mode
+         ctx = _ctx_of(self)
+         self._comfort_learner = ComfortLearner.from_dict(stored.get("comfort"), ctx._config.comfort_weight)
+         self._apply_comfort_weight()
+@@ -5958,7 +5989,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         Raw ``now`` read an override expiring mid-step as inactive while the live plan still forced it.
+         """
+         override = self._manual_override
+-        return None if override is None else override.state_at(plan_step_start(dt_util.now()), self._mode)
++        return None if override is None else override.state_at(plan_step_start(dt_util.now()), self.plan_mode)
+ 
+     async def async_apply_manual_plan(
+         self, override: ManualOverride
+@@ -6860,25 +6891,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             attributes = {}
+         return getattr(state, "state", None), attributes
+ 
+-    def _expire_away_override(self, now: datetime) -> tuple[bool, datetime | None]:
+-        """The override as of ``now``, written back when it lapsed; no await splits it."""
+-        parsed = away_mode.parse_return_time(self._away_state.override_return_iso)
+-        active, ret = away_mode.expire_override(self._away_state.override_active, parsed, now)
+-        if active != self._away_state.override_active or ret != parsed:
+-            self._away_state = replace(self._away_state, override_active=active,
+-                                       override_return_iso=ret.isoformat() if ret else None)
+-            self._spawn(away_mode.persist_override(self, self._away_state))
+-        return active, ret
+-
+     async def _resolve_away(self) -> None:
+         """Work out whether the house is empty, and when it must be warm again."""
+         await boost.session_restored(self)  # read after the stored override lands, as writers do (L3)
+         ctx = getattr(self, "_ctx", self)
+         config = away_mode.config_from_mapping(ctx._config)
+         now = dt_util.now()
+-        active, ret = self._expire_away_override(now)
+-        presence_raw, presence_attrs = self._entity_state(config.presence_entity)
++        wish = away_mode.wish_of(self)
+         written = self._away_state
++        presence_raw, presence_attrs = self._entity_state(config.presence_entity)
+         comfort_at = away_mode.comfort_lookup(ctx._opt_config, self.hass, ctx._config.holiday_calendar_entity, now)
+         resolved = await away_mode.resolve(
+             config,
+@@ -6891,16 +6912,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             estimate_recovery=_recovery_off_loop(
+                 self.hass, self._thermal_model, ctx._current_state
+             ),
+-            override_active=active,
+-            override_return_time=ret,
++            override_active=wish is not None,
++            override_return_time=away_mode.parse_return_time(written.return_iso(wish)),
+         )
+         # The await lets async_set_away write the live state; never revert its write.
+-        if self._away_state is written:
+-            self._away_state = away_mode.with_tank_recovery(replace(resolved, migrated_helpers=written.migrated_helpers), self._thermal_model, ctx._current_state, written)
++        if self._away_state is written and away_mode.wish_of(self) == wish:
++            self._away_state = away_mode.with_tank_recovery(replace(resolved, migrated_helpers=written.migrated_helpers, next_return_iso=written.next_return_iso), self._thermal_model, ctx._current_state, written)
++        await self._mode_moved()
+ 
+     def _adopt_away_override(self, payload: dict[str, Any]) -> away_mode.AwayState:
+         """Publish a restored override onto the live away state, whole."""
+-        self._away_state = away_mode.apply_override_payload(self._away_state, payload)
++        self._away_state = away_mode.apply_override_payload(self, self._away_state, payload)
+         return self._away_state
+ 
+     async def async_set_away(
+@@ -6911,15 +6933,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+     ) -> None:
+         """Persist the Plan-page override. The only writer of that store."""
+         await boost.session_restored(self)
+-        # Resolved on locals, published whole: a spawned persist keeps its snapshot.
+-        on = active if active is not None else self._away_state.override_active
+-        iso = None if active is False else self._away_state.override_return_iso
+-        if active is not False and return_time is not away_mode.OMIT:
+-            parsed = away_mode.parse_return_time(return_time)
+-            iso = parsed.isoformat() if parsed else None
+-        on, ret = away_mode.expire_override(on, away_mode.parse_return_time(iso), dt_util.now())
+-        self._away_state = replace(self._away_state, override_active=on,
+-                                   override_return_iso=ret.isoformat() if ret else None)
++        now = dt_util.now()
++        boost.held_for(self).expire(now)
++        self._away_state = away_mode.press(self, self._away_state, active, return_time, now, boost.held_for(self).finish)
++        await boost.persist(self)
+         await away_mode.persist_override(self, self._away_state)
+         if refresh:
+             await self.async_request_refresh()
+@@ -7187,7 +7204,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         score will use reads the upper floor.
+         """
+         ctx = getattr(self, "_ctx", self)
+-        if self._mode not in SOLVING_MODES:
++        if self.plan_mode not in SOLVING_MODES:
+             return
+         if self._sysid.active:
+             # A step-response experiment overrides the plan for its
+@@ -7226,7 +7243,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         model with errors it never made.
+         """
+         ctx = getattr(self, "_ctx", self)
+-        if self._mode not in SOLVING_MODES:
++        if self.plan_mode not in SOLVING_MODES:
+             return None
+         # #1935: the channel overlay leaves ``_mode`` "auto" while it governs
+         # the action, so the gate above cannot see it — the same
+@@ -7724,7 +7741,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         map with no evidence writes NOTHING: None is never a frequency.
+         """
+         entity_id = getattr(self, "_ctx", self)._config.compressor_freq_entity
+-        if not entity_id or self._freq_mode() != FREQ_MODE_CONTROL or self._mode == MODE_OFF or _plan_let_go(self) \
++        if not entity_id or self._freq_mode() != FREQ_MODE_CONTROL or self.plan_mode == MODE_OFF or _plan_let_go(self) \
+                 or fault_hold.held(self.entry) or not delivers_to(self.hass.states.get(entity_id)):  # a skipped write is never recorded (D16-s1-05)
+             return False
+         _reported, hz_min, hz_max, _source = self._freq_entity_reading()
+@@ -8145,7 +8162,7 @@ def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, base: sol
+         hybrid_source.forecast(ctx._config, hybrid_source.flags_of(coord), _live_reader(coord), len(horizon.prices), cooling=bool(coord._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,
+         coord._accuracy.draw, rooms.lift_of(coord), coord._confidence_margins(len(horizon.prices)),
+         (coord._indoor_humidity_value(), ctx._current_state.room_temperature, (ctx._config.target_temperature if base is None else base.config.target_temp)),
+-        (coord._mode != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
++        (coord.plan_mode != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
+     ), taken_at=dt_util.utcnow())
+ 
+ # The typed config entry (runtime-data, Bronze): ``entry.runtime_data`` is the
+diff --git a/custom_components/heatpump_optimizer/datetime.py b/custom_components/heatpump_optimizer/datetime.py
+index efeb5754fe..1378c55e2d 100644
+--- a/custom_components/heatpump_optimizer/datetime.py
++++ b/custom_components/heatpump_optimizer/datetime.py
+@@ -7,7 +7,7 @@ from homeassistant.components.datetime import DateTimeEntity
+ from homeassistant.core import HomeAssistant
+ from homeassistant.helpers.entity_platform import AddEntitiesCallback
+ 
+-from .away import parse_return_time
++from .away import parse_return_time, wish_of
+ from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
+ from .entity import HeatPumpOptimizerEntity, publish_then_refresh
+ 
+@@ -41,7 +41,7 @@ class AwayReturnDateTime(HeatPumpOptimizerEntity, DateTimeEntity):
+     def native_value(self) -> datetime | None:
+         # The live override, not the payload's copy, which changes only after
+         # the refresh the set call asks for has run its solve (v6.6.12).
+-        return parse_return_time(self.coordinator.away_state.override_return_iso)
++        return parse_return_time(self.coordinator.away_state.return_iso(wish_of(self.coordinator)))
+ 
+     async def async_set_value(self, value: datetime) -> None:
+         await self.coordinator.async_set_away(return_time=value, refresh=False)
+diff --git a/custom_components/heatpump_optimizer/entity.py b/custom_components/heatpump_optimizer/entity.py
+index 22c470d75c..51355edc42 100644
+--- a/custom_components/heatpump_optimizer/entity.py
++++ b/custom_components/heatpump_optimizer/entity.py
+@@ -31,7 +31,7 @@ from .const import (
+     ENTITY_FAMILY_OVERRIDES,
+ )
+ from . import heat_curve
+-from .payload import REASON_BLOCK, Payload
++from .payload import REASON_BLOCK, REASON_PUMP_MODE, Payload
+ from .thermal_model import channel_heating_steps
+ 
+ if TYPE_CHECKING:  # coordinator imports this module
+@@ -91,7 +91,7 @@ def action_heating(action: Mapping[str, Any] | None) -> bool:
+     leaves ``heat_pump_on`` as planned, because the supply command reads it
+     (``boost._zero_blocked``), so a channel must still draw.
+     """
+-    if _under_block(action):
++    if _under_block(action, REASON_PUMP_MODE):  # the overlay leaves the switch there too, and names the mode itself
+         return any(action_heating_channels(action))
+     return _switched_on(action or {})
+ 
+@@ -101,10 +101,10 @@ def _switched_on(action: Mapping[str, Any]) -> bool:
+     return float(action.get("power_normalized") or 0.0) > 0.1 or bool(action.get("heat_pump_on"))
+ 
+ 
+-def _under_block(action: Mapping[str, Any] | None) -> bool:
+-    """Whether the block overlay holds a channel of this action at zero."""
++def _under_block(action: Mapping[str, Any] | None, *also: str) -> bool:
++    """Whether a block, or one of the reasons ``also``, holds a channel of this action at zero."""
+     action = action or {}
+-    return REASON_BLOCK in (action.get("space_reason"), action.get("dhw_reason"))
++    return not {REASON_BLOCK, *also}.isdisjoint((action.get("space_reason"), action.get("dhw_reason")))
+ 
+ 
+ def action_mode(action: Mapping[str, Any] | None) -> Any:
+diff --git a/custom_components/heatpump_optimizer/legionella.py b/custom_components/heatpump_optimizer/legionella.py
+index 0fa4fc56f9..5d93dbff6e 100644
+--- a/custom_components/heatpump_optimizer/legionella.py
++++ b/custom_components/heatpump_optimizer/legionella.py
+@@ -117,7 +117,7 @@ def cycle_interrupt(
+     now = dt_util.now()
+     if mode not in (MODE_AUTO, MODE_ECONOMY):
+         return "hand"
+-    blocked_at = held.started(boost.CHANNEL_DHW, block=True)
++    blocked_at = getattr(held.wish(boost.CHANNEL_DHW, block=True), "start", None)
+     if (held.block_active(boost.CHANNEL_DHW, now) and blocked_at is not None
+             and utc_elapsed_seconds(blocked_at, started) > 0):
+         return "hand"
+diff --git a/custom_components/heatpump_optimizer/payload.py b/custom_components/heatpump_optimizer/payload.py
+index 82efad3e7a..3531407a1a 100644
+--- a/custom_components/heatpump_optimizer/payload.py
++++ b/custom_components/heatpump_optimizer/payload.py
+@@ -890,6 +890,7 @@ class PlanViews(TypedDict, total=False):
+ 
+ class AssemblerSlice(TypedDict, total=False):
+     mode: str
++    mode_in_force: str
+     current_action: CurrentAction
+     last_optimization: datetime | None
+     next_optimization: datetime | None
+diff --git a/custom_components/heatpump_optimizer/plan_breach.py b/custom_components/heatpump_optimizer/plan_breach.py
+index d56d37e15a..99a0ebc20f 100644
+--- a/custom_components/heatpump_optimizer/plan_breach.py
++++ b/custom_components/heatpump_optimizer/plan_breach.py
+@@ -116,7 +116,7 @@ def breach_of(data: Mapping[str, Any] | None, kind: str) -> FloorBreach | None:
+     ``None`` with no limit in force on it, and in a mode that does not solve:
+     the figures there are the last solve's, of a plan the pump no longer follows.
+     """
+-    if not data or data.get("mode") not in SOLVING_MODES:
++    if not data or data.get("mode_in_force", data.get("mode")) not in SOLVING_MODES:
+         return None
+     info = data.get("predictive_info") or {}
+     figure = info.get(_FIGURE[kind])
+diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
+index fed68d04a1..f45aba692d 100644
+--- a/custom_components/heatpump_optimizer/pump_arbiter.py
++++ b/custom_components/heatpump_optimizer/pump_arbiter.py
+@@ -362,8 +362,9 @@ class ArbiterInputs:
+     draw: Any = None
+     #: The outdoor reading the frost hold judges, °C (``frost_hold.outdoor_reading``); ``None`` is none.
+     outdoor_c: float | None = None
+-    #: ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in.
+-    house_measured: bool = True
++    house_measured: bool = True  # ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in
++    tank_measured: bool = True  # likewise ``state.dhw_temperature``, not the model's first guess
++    lower_measured: bool = False  # likewise ``state.lower_floor_temperature``, in a house of two floors
+     cycle_duty: str | None = None  # ``LegionellaGuard.cycle_duty``
+     cycle_refused: bool = False  # a person ended the cycle and that interrupt stands
+ 
+@@ -814,7 +815,7 @@ def _map_inputs(
+     anchor = live if settle is None else settle.anchor_c(
+         live, _flow_inlet_c(inp, flow_anchor.SPACE_SIDE_KEYS), now, FEEDBACK_START_HOLD, timedelta(minutes=LEASE_MINUTES))
+     floor_c = min(_floor_on_c(inp, c) for c in (live, anchor)) if sweep_floor_c is None else sweep_floor_c
+-    return MapInputs(_level_kw(inp, now, boost_c is not None, rec), p_min, p_max, heat_c, floor_c, boost_c is not None)
++    return MapInputs(_level_kw(inp, now, boosted, rec), p_min, p_max, heat_c, floor_c, boost_c is not None)
+ 
+ 
+ def _floor_on_c(inp: ArbiterInputs, inlet_c: float | None) -> float:
+diff --git a/custom_components/heatpump_optimizer/solve_gate.py b/custom_components/heatpump_optimizer/solve_gate.py
+index 2802b509ba..5915d0e59f 100644
+--- a/custom_components/heatpump_optimizer/solve_gate.py
++++ b/custom_components/heatpump_optimizer/solve_gate.py
+@@ -540,7 +540,7 @@ async def async_optimize_now(coord: Any) -> str | None:
+     """
+     gate = gate_for(coord)
+     gate.reason = None
+-    if coord.mode not in SOLVING_MODES:
++    if coord.plan_mode not in SOLVING_MODES:
+         gate.reason = await coord.async_run_optimization()
+     await coord.async_refresh()
+     if coord.last_update_success:
+diff --git a/custom_components/heatpump_optimizer/store_schema.py b/custom_components/heatpump_optimizer/store_schema.py
+index 7c1924934f..e2fb3fe641 100644
+--- a/custom_components/heatpump_optimizer/store_schema.py
++++ b/custom_components/heatpump_optimizer/store_schema.py
+@@ -558,6 +558,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
+     "boost": {
+         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,
+         "block_dhw/until": _AT, "block_space/until": _AT,
++        # Every kind of wish after those two (``wishes.KINDS``): its kind, its target, its record.
++        "wishes/~": _TEXT, "wishes/*/~": _TEXT, "wishes/*/*/value": _R,
++        "wishes/*/*/until": Domain("instant", null=True, ahead_h=10 * 366 * 24),
+         # boost.supply_link's mark: the block wrote OFF over cooling.
+         "block_cool_off": _FLAG,
+         # The heat-source veto's owner override, written only while on.
+@@ -578,7 +581,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
+         "armed/~": _TEXT, "armed/*": Domain("real", null=True),
+         "armed/*/entity_id": _TEXT._replace(whole=_ARMED), "armed/*/value": _R._replace(whole=_ARMED),
+     },
+-    "away": {"active": _FLAG, "return_time": _AT0, "migrated_helpers": _FLAG},
++    "away": {"active": _FLAG, "wish": _FLAG, "return_time": _AT0, "migrated_helpers": _FLAG},
+     "hybrid_source": {"enabled": _FLAG, "manual": _FLAG},
+     # What this entry's solves took and how many were killed (``work.Pace``).
+     "solve_pace": {"need": _Z, "speed": _Z, "kills": _COUNT, "row": _COUNT, "waited": _COUNT},
+diff --git a/custom_components/heatpump_optimizer/switch.py b/custom_components/heatpump_optimizer/switch.py
+index 5c547c3c9c..8c91471c7a 100644
+--- a/custom_components/heatpump_optimizer/switch.py
++++ b/custom_components/heatpump_optimizer/switch.py
+@@ -36,7 +36,7 @@ from homeassistant.core import HomeAssistant
+ from homeassistant.helpers.entity_platform import AddEntitiesCallback
+ from homeassistant.util import dt as dt_util
+ 
+-from . import boost, hybrid_source, pump_arbiter
++from . import away as away_mode, boost, hybrid_source, pump_arbiter
+ from .const import MODE_AUTO, MODE_OFF
+ from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
+ from .entity import DHWEntityMixin
+@@ -141,7 +141,7 @@ class AwaySwitch(_KeyedSwitch):
+ 
+     @property
+     def is_on(self) -> bool:
+-        return bool(self.coordinator.away_state.override_active)
++        return away_mode.wish_of(self.coordinator) is not None
+ 
+     async def async_turn_on(self, **kwargs: Any) -> None:
+         await self.coordinator.async_set_away(active=True, refresh=False)
+@@ -204,16 +204,11 @@ class TimedDutySwitch(_KeyedSwitch):
+ 
+ def _boost_window(held: boost.BoostState, channel: str, *, block: bool = False) -> dict[str, Any] | None:
+     """The running boost's (or block's) window for the card's countdown; ``None`` while off."""
+-    start = held.started(channel, block=block)
+-    now = dt_util.now()
+-    if start is None or not (held.block_active(channel, now) if block else held.active(channel, now)):
++    wish = held.wish(channel, block=block)
++    if wish is None or wish.start is None or wish.until is None or wish.ended(dt_util.now()):
+         return None
+-    end = (held.blocked if block else held.until)[channel]
+-    return {
+-        "started_at": dt_util.as_utc(start).isoformat(),
+-        "finishes_at": dt_util.as_utc(end).isoformat(),
+-        "duration": str(held.length_of(channel, block=block)),
+-    }
++    return {"started_at": dt_util.as_utc(wish.start).isoformat(), "finishes_at": dt_util.as_utc(wish.until).isoformat(),
++            "duration": str(wish.length)}
+ 
+ 
+ def _cooling_unswitched(inp: Any) -> bool:
+diff --git a/custom_components/heatpump_optimizer/wishes.py b/custom_components/heatpump_optimizer/wishes.py
+new file mode 100644
+index 0000000000..faedb48e04
+--- /dev/null
++++ b/custom_components/heatpump_optimizer/wishes.py
+@@ -0,0 +1,207 @@
++"""What a person asked for until when: one record, one table of its kinds, one answer to "has it ended"."""
++from __future__ import annotations
++
++from collections.abc import Callable, Mapping
++from dataclasses import asdict, dataclass, field, replace
++from datetime import datetime, timedelta
++from typing import Any, NamedTuple
++from weakref import WeakKeyDictionary
++
++from homeassistant.core import callback
++from homeassistant.helpers.event import async_call_later
++
++from .drift import utc_elapsed_seconds, utc_shift
++
++BOOST = "boost"
++BLOCK = "block"
++AWAY = "away"
++HOUSE = "house"
++SPACE = "space"
++DHW = "dhw"
++
++#: What a wish lies on, and so where it ends. On the running action: at its minute, whoever opens the book.
++#: On the plan, or on the state of the house a plan was made for: at the start of a cycle, which makes the next one.
++#: A plan made for another state of the house does not outlive it (``BoostState.void``); one made for a wish does.
++#: (The plan's word, "plan", comes with its first kind.)
++ON_ACTION, ON_HOUSE = "action", "house"
++
++#: What a wish may wait for.
++OFF, PAUSE, PUMP_MODE = "off", "pause", "pump_mode"
++
++
++@dataclass(frozen=True)
++class Kind:
++    """One kind of wish. A new kind is a row here and its readers: no line of the code that ends, times, stores or loads."""
++
++    lies_on: str
++    #: Whether it may stand until it is taken back.
++    endless: bool = False
++    #: The mode in force while it stands; None leaves it.
++    mode: str | None = None
++    #: How long before its end it asks for a cycle.
++    wakes: timedelta = timedelta(0)
++    #: What holds it back while it stands, in the order it is told.
++    waits: tuple[str, ...] = (OFF, PAUSE)
++    #: The figures it is stored with; a record without one of them is no wish.
++    figures: tuple[str, ...] = ()
++
++
++KINDS: dict[str, Kind] = {
++    BOOST: Kind(ON_ACTION, waits=(OFF, PAUSE, PUMP_MODE)),
++    BLOCK: Kind(ON_ACTION),
++    AWAY: Kind(ON_HOUSE, endless=True, waits=()),
++}
++
++
++@dataclass(frozen=True)
++class Wish:
++    """One wish. No ``until`` lasts until it is taken back. ``start`` belongs to a length pressed: an end given as a time of day has none, and no step of the clock moves it."""
++
++    kind: str
++    target: str
++    start: datetime | None
++    until: datetime | None
++    value: float | None = None
++
++    @property
++    def row(self) -> Kind:
++        return KINDS[self.kind]
++
++    @property
++    def length(self) -> timedelta | None:
++        if self.start is None or self.until is None:
++            return None
++        return timedelta(seconds=utc_elapsed_seconds(self.until, self.start))
++
++    def as_record(self) -> dict[str, object]:
++        """The wish as the store keeps it; no end is written as no end."""
++        length = self.length
++        return {"until": None if self.until is None else self.until.isoformat(),
++                **({} if length is None else {"hours": length.total_seconds() / 3600.0}),
++                **{name: figure for name, figure in asdict(self).items() if name in self.row.figures}}
++
++    def ended(self, now: datetime) -> bool:
++        return self.until is not None and utc_elapsed_seconds(self.until, now) <= 0
++
++
++def read_record(kind: str, target: str, record: object, when: Callable[[object], datetime | None]) -> Wish | None:
++    """The stored wish, by its kind's row; None for one nobody can read: an end lost is not "no end"."""
++    row = KINDS[kind]
++    if not isinstance(record, Mapping) or "until" not in record:
++        return None
++    until = when(record["until"])
++    if until is None and not (row.endless and record["until"] is None):
++        return None
++    figures: dict[str, Any] = {name: record.get(name) for name in row.figures}
++    if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in figures.values()):
++        return None
++    return Wish(kind, target, None, until, **figures)
++
++
++class Wake(NamedTuple):
++    """When the one timer calls, and whether a cycle is due then or the overlay alone."""
++
++    at: datetime
++    cycle: bool
++
++
++@dataclass
++class Wishes:
++    """An install's wishes, one per kind and target: the newest ask."""
++
++    held: dict[tuple[str, str], Wish] = field(default_factory=dict)
++    #: A clock stepped back shortened one: what is held is not what is stored.
++    shortened: bool = False
++
++    def get(self, kind: str, target: str) -> Wish | None:
++        return self.held.get((kind, target))
++
++    def live(self, kind: str, target: str, now: datetime) -> bool:
++        wish = self.get(kind, target)
++        return wish is not None and not wish.ended(now)
++
++    def mode(self) -> str | None:
++        """The mode a standing wish puts in force. It stands until a cycle takes it out: the action in hand was made under it."""
++        return next((mode for w in self.held.values() if (mode := w.row.mode) is not None), None)
++
++    def waits_for(self, wish: Wish, now: datetime, standing: Mapping[str, tuple[str, ...]]) -> str | None:
++        """What holds ``wish`` back, the first word of its row that holds; None while it acts.
++
++        ``standing``: each word that holds in the house now, with the duties it holds back."""
++        duty = DHW if wish.target == DHW else SPACE
++        for word in wish.row.waits:
++            if self.live(word, duty, now) if word in (BOOST, BLOCK) else duty in standing.get(word, ()):
++                return word
++        return None
++
++    def _lapse(self, now: datetime, cycle: bool) -> list[Wish]:
++        """Take out and return what has ended here; hold the rest to its own length. ``BoostState.expire`` alone calls it, and pays."""
++        over = [w for w in self.held.values() if w.ended(now) and (cycle or w.row.lies_on == ON_ACTION)]
++        for wish in over:
++            del self.held[wish.kind, wish.target]
++        for key, wish in self.held.items():
++            if wish.until is None or (length := wish.length) is None:
++                continue
++            if utc_elapsed_seconds(wish.until, now) > length.total_seconds():
++                self.held[key] = replace(wish, start=now, until=utc_shift(now, length))
++                self.shortened = True
++        return over
++
++    def put(self, wish: Wish) -> list[Wish]:
++        """The newest ask wins. Returned: what it took the place of, which the answer names; one for the house, every target's."""
++        old = [w for w in self.held.values() if w.kind == wish.kind and wish.target in (w.target, HOUSE)]
++        for gone in old:
++            del self.held[gone.kind, gone.target]
++        self.held[wish.kind, wish.target] = wish
++        return old
++
++    def take(self, kind: str, target: str) -> Wish | None:
++        return self.held.pop((kind, target), None)
++
++    def next_wake(self, now: datetime) -> Wake | None:
++        """The first instant a wish needs somebody; at equal instants the cycle, which does the overlay's work too."""
++        due = []
++        for wish in self.held.values():
++            if wish.until is None:
++                continue
++            early = utc_shift(wish.until, -wish.row.wakes)
++            due.append(Wake(early if utc_elapsed_seconds(early, now) > 0 else wish.until, wish.row.lies_on != ON_ACTION))
++        return min(due, key=lambda w: (w.at.timestamp(), not w.cycle), default=None)
++
++
++_BOOKS: WeakKeyDictionary[Any, Wishes] = WeakKeyDictionary()
++
++
++def book_of(coord: Any) -> Wishes:
++    """The one book of ``coord``'s entry, whoever asks first."""
++    return _BOOKS.setdefault(coord, Wishes())
++
++
++class EndTimer:
++    """One pending call at the next end, in place of the last; the entry's unload drops it."""
++
++    def __init__(self) -> None:
++        self._drop: Callable[[], None] | None = None
++        self._bound = False
++
++    def arm(self, end: datetime | None, now: datetime, hass: Any, entry: Any, due: Callable[[], object]) -> None:
++        self.drop()
++        on_unload = getattr(entry, "async_on_unload", None)
++        if end is None or on_unload is None:
++            return
++        if not self._bound:
++            self._bound = True
++            on_unload(self.drop)
++
++        @callback
++        def _due(_now: datetime) -> None:
++            self._drop = None
++            due()
++
++        # A delay, not an instant: a clock that steps does not move it, and the next cycle sets it anew.
++        self._drop = async_call_later(hass, max(0.0, utc_elapsed_seconds(end, now)), _due)
++
++    def drop(self) -> None:
++        if self._drop is not None:
++            self._drop()
++            self._drop = None
+diff --git a/tests/seam_map.json b/tests/seam_map.json
+index 04a91db8e5..614d161c5c 100644
+--- a/tests/seam_map.json
++++ b/tests/seam_map.json
+@@ -73,7 +73,9 @@
+   "_ecl110_view": "views",
+   "_effective_cycling_cost": "core",
+   "_entity_state": "core",
+-  "_expire_away_override": "core",
++  "_mode_moved": "core",
++  "standing": "core",
++  "plan_mode": "core",
+   "_external_heat_config": "core",
+   "_external_heat_forecast": "core",
+   "_external_heat_override": "core",

@@ -86744,6 +86744,7 @@ def _al_bands(coord):
 async def _al_reload(switch):
     """The last publish, the switch or not, a reload: the first publish and solve."""
     _al_disk.clear()
+    __import__('homeassistant.helpers.storage', fromlist=['_DISK'])._DISK.clear()  # the record's store
     _al_disk.update(away_mode.empty_override(), migrated_helpers=True)
     hass = _LsRestoreHass()
     old = _al_coord(hass)
@@ -86763,6 +86764,7 @@ async def _al_reload(switch):
 async def _al_resolve_first(return_in_h):
     """A stored override, and a resolve before the restore's task has run a step."""
     _al_disk.clear()
+    __import__('homeassistant.helpers.storage', fromlist=['_DISK'])._DISK.clear()  # the record's store
     _al_disk.update(active=True, migrated_helpers=True, return_time=(
         dt_util.now() + timedelta(hours=return_in_h)).isoformat())
     coord = _al_coord(_LsRestoreHass())
@@ -94578,6 +94580,7 @@ R.check(
 async def _ap_handover():
     """A plan published 10 min ago, due again in 20; a reload; the first publish."""
     _al_disk.clear()
+    __import__('homeassistant.helpers.storage', fromlist=['_DISK'])._DISK.clear()  # the record's store
     _al_disk.update(away_mode.empty_override(), migrated_helpers=True)
     hass = _LsRestoreHass()
     old = _al_coord(hass)
