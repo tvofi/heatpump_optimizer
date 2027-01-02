@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.extend_dhw_temps CMP_BOUND e97996c9",
+  "old": "        temp, store = temps[from_step] if temps.ndim > 1 else float(temps[from_step]), self.params.dhw_store",
+  "reason": "Equivalent in every value (CMP_BOUND, `temps.ndim > 1` -> `>=`): a one-column walk then starts from a numpy float in place of a Python one. Both are the same double, and every step's arithmetic is the same; only the speed of the walk changes.",
+  "verdict": "equivalent"
+}

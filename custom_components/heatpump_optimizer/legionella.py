@@ -261,11 +261,10 @@ def held_after(
 
 def planned_cycle(plan: OptimizationResult | None, params: ThermalParameters) -> CurrentAction:
     """What a plan says of a cycle it commands: where its grid starts (it was made at that instant or after it), and
-    whether it shows the tank at the disinfection temperature for the whole hold."""
+    whether it shows the tank at the disinfection temperature."""
     if plan is None or not plan.timestamps:
         return {"plan_start": None, "cycle_shown": False}
-    return {"plan_start": plan.timestamps[0], "cycle_shown": shows_a_cycle(
-        plan.dhw_temp_trajectory, params.dhw_legionella_temp, params.dhw_store, PLAN_STEP_MINUTES / 60.0)}
+    return {"plan_start": plan.timestamps[0], "cycle_shown": shows_a_cycle(plan.dhw_temp_trajectory, params.dhw_legionella_temp)}
 
 
 def predates(plan_start: datetime | None, credit: datetime | None) -> bool:

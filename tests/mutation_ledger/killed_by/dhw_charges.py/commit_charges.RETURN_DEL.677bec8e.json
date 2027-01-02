@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:commit_charges RETURN_DEL 677bec8e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return min((c for c in proposed if isinstance(c, np.ndarray)), key=partial(run_cost, ctx, charge, floor, space), default=plan)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -34,6 +34,7 @@ for extra in ("tests/hastub", "tests", "custom_components"):
     sys.path.insert(0, str(ROOT / extra))
 
 from profiles import house  # noqa: E402  (after sys.path)
+from heatpump_optimizer.dhw_charges import SHORTFALL_K  # noqa: E402
 from heatpump_optimizer.dhw_schedule import (  # noqa: E402
     hour_in_windows,
     parse_windows,
@@ -256,10 +257,11 @@ def demand_windows():
     )
     # The curve meets the minimum line close enough to the morning frame's edge
     # that the eye cannot tell which side of it the crossing is on. State the
-    # measurement instead of leaving the reader to judge by pixel.
+    # measurement instead of leaving the reader to judge by pixel. A step within
+    # the planners' tolerance holds its minimum: 0.05 °C, under the figure's decimal.
     inside = [v for h, v in zip(hours, temps) if h < 24 and hour_in_windows(h, windows)]
     outside = [v for h, v in zip(hours, temps) if h < 24 and not hour_in_windows(h, windows)]
-    if min(inside) < p.dhw_min_temp:
+    if min(inside) < p.dhw_min_temp - SHORTFALL_K:
         raise SystemExit(
             f"the plan dips to {min(inside):.2f} °C inside a frame, below the "
             f"{p.dhw_min_temp:.1f} °C the caption promises"

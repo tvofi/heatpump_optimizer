@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:_Yardstick.idle_steps CMP_BOUND 2b44a61f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        idle: np.ndarray = (judged.plan > 0.0) & ~startable_steps(judged.plan, judged.temps, self.start_below, self.running)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`idle: np.ndarray = (judged.plan >= 0.0) & ~startable_steps(judged.plan, judged.temps, self.start_below, self.running)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

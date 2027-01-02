@@ -33,7 +33,7 @@ from . import pv, solve_lead, work
 from .const import DHW_QUANTILE_MIN_EVENTS
 from .dhw_charges import (
     beside_series, ChargeRuns, forced_off_steps, forced_off_with, legionella_charge, legionella_off_mask,
-    place_legionella_step, refill_premium, run_levels, ship_charges, SHORTFALL_K, walk_beside,
+    hot_water_gaps, place_legionella_step, refill_premium, Requirement, run_levels, ship_charges, shortfall_price, SHORTFALL_K, walk_beside,
     whole_charges, with_placement_ban,
 )
 from .dhw_draws import window_label as draw_window_label
@@ -115,7 +115,7 @@ def _dhw_next_window_hours(
 
 
 #: Steps the DHW min-run repair extends a raised slot by before it checks the
-#: tank against its ceiling again (``_dhw_raise_fits``): two hours at the
+#: tank against its ceiling again (``_apply_dhw_min_run``): two hours at the
 #: 15-minute step, so a refusal stops within that of its first breach.
 _DHW_MIN_RUN_CHUNK = 8
 
@@ -142,39 +142,6 @@ def _within_ceiling(requirement: Any, max_temp: Any) -> tuple[np.ndarray, np.nda
     was raised for it."""
     ceiling = np.asarray(max_temp, dtype=float)
     return np.minimum(np.asarray(requirement, dtype=float), ceiling), ceiling
-
-
-def shortfall_price(prices: np.ndarray) -> float:
-    """One kelvin of hot water short for one step, in ``prices``' currency: the cost LP's slack price."""
-    return 1000.0 * (float(np.max(np.abs(prices))) + 1.0)
-
-
-def hot_water_gaps(requirement: Any, temps: Any, *, dead_band: float = SHORTFALL_K) -> np.ndarray:
-    """How far the tank sits under each step's requirement, K: ``temps`` one longer leads with the
-    initial tank temperature, which is not a planned one and is dropped; gaps within ``dead_band`` read 0.0."""
-    req, planned = np.asarray(requirement, dtype=float), np.asarray(temps, dtype=float)
-    planned = planned[1:] if planned.size > req.size else planned
-    steps = min(planned.size, req.size)
-    return np.asarray(np.where((g := req[:steps] - planned[:steps]) <= dead_band, np.minimum(g, 0.0), g))
-
-
-class Requirement(np.ndarray):
-    """What a build asks the tank to hold at the end of each step, degC. ``owed`` is that less a disinfection cycle's run-up:
-    the way to the cycle, which each build places by itself, so no plan pays for the way, only for the cycle it misses and its hold."""
-
-    owed: np.ndarray
-
-
-def owed_gaps(requirement: Any, temps: Any, *, dead_band: float = SHORTFALL_K) -> np.ndarray:
-    """``hot_water_gaps`` under what a plan pays for missing (``Requirement.owed``), a plain requirement as it stands."""
-    return hot_water_gaps(getattr(requirement, "owed", requirement), temps, dead_band=dead_band)
-
-
-def hot_water_breach_cost(requirement: Any, temps: Any, prices: np.ndarray) -> float:
-    """A walk's hot-water shortfall at ``shortfall_price``: each step short by more than
-    ``SHORTFALL_K`` pays its gap, K, as the cost LP's slack does; zero where every step holds."""
-    gaps = owed_gaps(requirement, temps)
-    return shortfall_price(prices) * float(np.sum(np.maximum(0.0, gaps))) if gaps.size else 0.0
 
 
 class _DhwLegionellaPlan(NamedTuple):
@@ -1803,11 +1770,13 @@ class DhwPlanner:
         whichever is higher — raising a slot has to make nothing worse, which
         is the question this repair is actually asking.
 
-        Each weak slot's check extends the current trajectory from the
-        slot's own start state rather than replaying the horizon from t=0
-        (#1230): the candidate's prefix is the current plan's prefix, so the
-        same step function in the same order yields bit-identical decisions
-        and plans.
+        Each weak slot's check extends the current trajectory from the slot's
+        own start state, ``_DHW_MIN_RUN_CHUNK`` steps at a time, and stops at
+        the first chunk above the limit. The reference is walked only as far as
+        a check reads (#5437): a refused slot leaves it stale past the slot, and
+        the next one refreshes what it needs. The same step function runs on
+        the same values in the same order, so every decision is the one a full
+        replay of the horizon takes.
         """
         plan = np.array(plan, dtype=float)
         weak = np.where((plan > 1e-6) & (plan < min_run_power))[0]
@@ -1819,75 +1788,46 @@ class DhwPlanner:
         # held to the first step's ceiling exactly as the flat test did.
         ceiling = np.asarray(max_temp, dtype=float)
         ceiling = np.concatenate([ceiling[:1], ceiling]) + 0.5
+        size, run_power = plan.size, min(min_run_power, p_dhw_max)
 
-        run_power = min(min_run_power, p_dhw_max)
+        def refused(temps: np.ndarray, base: np.ndarray, lo: int, hi: int) -> bool:
+            return not bool(np.all(temps[lo:hi] <= np.maximum(ceiling[lo:hi], base[lo:hi]) + 1e-9))
+
+        def walk(temps: np.ndarray, pos: int, end: int, trial: np.ndarray) -> None:
+            self._dhw_extend_temps(temps, pos, trial[:end], outdoor_temps, draw_rates, dt, humidity)
+
         base = self._dhw_plan_temps(plan, initial_temp, outdoor_temps, draw_rates, dt, humidity)
         joint = plan.copy()
         joint[weak] = run_power
-        joint_temps = self._dhw_plan_temps(joint, initial_temp, outdoor_temps, draw_rates, dt, humidity)
-        joint_limit = np.maximum(
-            ceiling[: joint_temps.size], base[: joint_temps.size]
-        )
-        if bool(np.all(joint_temps <= joint_limit + 1e-9)):
+        if not refused(self._dhw_plan_temps(joint, initial_temp, outdoor_temps, draw_rates, dt, humidity), base, 0, size + 1):
             jointly_raised: np.ndarray = np.clip(joint, 0.0, p_dhw_max)
             return jointly_raised
 
-        for i in weak:
-            slot = int(i)
-            # The candidate is the current plan with this one slot raised, and
-            # a raise at `slot` cannot change any state before it, so its
-            # trajectory shares the current one's prefix exactly. Extending
-            # from the state at the slot's own start — instead of replaying
-            # the horizon from t=0 per weak slot (#1230) — runs the same step
-            # function in the same order on the same values, so every
-            # decision and the plan it produces are bit-identical to the full
-            # replay's; only the skipped prefix work differs.
-            plan[slot] = run_power
-            candidate = base.copy()
-            if self._dhw_raise_fits(
-                    candidate, base, ceiling, slot, plan, outdoor_temps, draw_rates, dt, humidity):
-                base = candidate
+        known = size  # the step up to which ``base`` is ``plan``'s own walk
+
+        def read_to(end: int) -> None:
+            nonlocal known
+            if end > known:
+                walk(base, known, end, plan)
+                known = end
+
+        for slot in map(int, weak):
+            read_to(slot)
+            trial, candidate = plan.copy(), base.copy()
+            trial[slot] = run_power
+            for pos in range(slot, size, _DHW_MIN_RUN_CHUNK):
+                end = min(pos + _DHW_MIN_RUN_CHUNK, size)
+                read_to(end)
+                walk(candidate, pos, end, trial)
+                if refused(candidate, base, pos + 1, end + 1):
+                    # Zeroing a slot only lowers the trajectory, so the reference
+                    # past it describes a plan that no longer exists.
+                    plan[slot], known = 0.0, slot
+                    break
             else:
-                plan[slot] = 0.0
-                # Zeroing a slot only lowers the trajectory, so the reference
-                # is refreshed rather than left describing a plan that no
-                # longer exists — from the slot, for the same prefix-reuse
-                # reason as the check itself.
-                self._dhw_extend_temps(base, slot, plan, outdoor_temps, draw_rates, dt, humidity)
+                plan, base, known = trial, candidate, size
         repaired: np.ndarray = np.clip(plan, 0.0, p_dhw_max)
         return repaired
-
-    def _dhw_raise_fits(
-        self,
-        candidate: np.ndarray,
-        base: np.ndarray,
-        ceiling: np.ndarray,
-        slot: int,
-        plan: np.ndarray,
-        outdoor_temps: np.ndarray,
-        draw_rates: np.ndarray,
-        dt: float,
-        humidity: np.ndarray | None,
-    ) -> bool:
-        """Extend ``candidate`` from ``slot`` and say whether it stays in bounds.
-
-        The extension runs ``_DHW_MIN_RUN_CHUNK`` steps at a time and stops at
-        the first chunk with a step above ``max(ceiling, base)``: a raise that
-        breaches at once used to be simulated to the horizon anyway, 12-23 %
-        of a single-zone DHW solve (R9 D9-s1-04). The same step function runs
-        on the same values in the same order, so every decision is the whole
-        suffix's; a refused candidate is discarded, never read past its stop.
-        """
-        size = plan.size
-        pos = slot
-        while pos < size:
-            end = pos + _DHW_MIN_RUN_CHUNK
-            self._dhw_extend_temps(candidate, pos, plan[:end], outdoor_temps, draw_rates, dt, humidity)
-            limit = np.maximum(ceiling[pos + 1: end + 1], base[pos + 1: end + 1])
-            if not bool(np.all(candidate[pos + 1: end + 1] <= limit + 1e-9)):
-                return False
-            pos = end
-        return True
 
     def _plan_dhw_cheapest_first(
         self,

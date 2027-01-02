@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._cop_law RETURN_DEL 8db681d9",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return (np.maximum if isinstance(flow_temp, np.ndarray) else max)(cop, 1.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

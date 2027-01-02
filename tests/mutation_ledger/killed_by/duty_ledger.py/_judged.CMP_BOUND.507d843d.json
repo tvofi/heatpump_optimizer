@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_ledger.py:_judged CMP_BOUND 507d843d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if rise < TANK_RISE_C:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if rise <= TANK_RISE_C:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

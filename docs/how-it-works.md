@@ -574,7 +574,7 @@ simulation perturbed by one kWh and asked what is left. That distinction is the
 point — a figure drawn from the formula would agree with this text however the
 model behaved.
 
-Six passes, each fixing something the previous one cannot see:
+Seven passes, each fixing something the previous one cannot see:
 
 1. **A linear program over the whole horizon.** The tank is a linear store, so
    its temperature at any step is an affine function of the heat put in earlier
@@ -621,6 +621,14 @@ Six passes, each fixing something the previous one cannot see:
    The repair's own simulation runs the real step, whose internal rating clamp
    books any genuinely refused heat, so a repaired plan cannot overshoot where
    it matters.
+7. **The settling pass** looks at the finished plan as a whole. Each pass before
+   it buys for the plan as it found it, so a step bought early can end up
+   needless once a later pass has added its own. This one takes whole steps out,
+   moves a dear one to a cheaper hour, or adds one ahead of a miss, as long as
+   that makes the plan cheaper and the tank ends no further under what it is
+   asked. It leaves alone any change after which the heat pump would not start a
+   charge the plan counts on. It never buys heat for a need that no plan could
+   meet, such as a tank warmer than the pump's outlet can make it.
 
 Outside a legionella cycle the tank is never planned above `min(70 °C, setpoint)`;
 a cycle step may go up to `min(70 °C, max(setpoint, legionella temp))`.

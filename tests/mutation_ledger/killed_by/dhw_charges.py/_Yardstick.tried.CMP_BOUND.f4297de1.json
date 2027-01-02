@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:_Yardstick.tried CMP_BOUND f4297de1",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if np.any(temps[pos + 1: end + 1] > top[pos:end]):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if np.any(temps[pos + 1: end + 1] >= top[pos:end]):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

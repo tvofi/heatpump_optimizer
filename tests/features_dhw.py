@@ -551,65 +551,219 @@ R.check(
 )
 
 
-def _sc_min_run(initial_temp):
-    """``(extend calls, per-slot checks, raised slots)`` for twelve weak slots."""
-    planner = _sc_planner()
-    model = planner.model
-    plan = np.zeros(_SC_N)
+def _sc_min_run(initial_temp, ceiling=55.0):
+    """``(steps of each walk, raised slots)`` for twelve weak slots."""
+    planner, plan, steps = _sc_planner(), np.zeros(_SC_N), []
     plan[4::8] = 0.05
-    calls = {"extend": 0, "fits": 0}
-    extend, fits = model.extend_dhw_temps, planner._dhw_raise_fits
+    extend = planner.model.extend_dhw_temps
 
-    def extend_spy(*args, **kwargs):
-        calls["extend"] += 1
-        return extend(*args, **kwargs)
+    def extend_spy(temps, from_step, power, *args, **kwargs):
+        steps.append(len(power) - from_step)
+        return extend(temps, from_step, power, *args, **kwargs)
 
-    def fits_spy(*args, **kwargs):
-        calls["fits"] += 1
-        return fits(*args, **kwargs)
-
-    model.extend_dhw_temps, planner._dhw_raise_fits = extend_spy, fits_spy
+    planner.model.extend_dhw_temps = extend_spy
     out = planner._apply_dhw_min_run(
         plan, initial_temp, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25, 3.0, 0.5,
-        np.full(_SC_N, 55.0))
-    return calls["extend"], calls["fits"], int(np.sum(out == 0.5))
+        np.full(_SC_N, ceiling))
+    return steps, int(np.sum(out == 0.5))
 
 
 _sc_cold = _sc_min_run(20.0)
 R.check(
     "#4724: when raising every weak slot at once fits, the repair simulates the plan "
     "and the joint raise and checks no slot alone",
-    _sc_cold == (2, 0, 12), f"(extends, slot checks, raised)={_sc_cold}",
+    _sc_cold == ([_SC_N, _SC_N], 12), f"(walks, raised)={_sc_cold}",
 )
 _sc_warm = _sc_min_run(55.0)
 R.check(
-    "#4724 null control: a tank at its ceiling takes the per-slot loop, one check per weak slot",
-    _sc_warm[1] == 12 and _sc_warm[0] > 2 and _sc_warm[2] < 12,
-    f"(extends, slot checks, raised)={_sc_warm}",
+    "#4724 null control: a tank at its ceiling takes the per-slot loop, at least one check per weak slot",
+    len(_sc_warm[0]) >= 2 + 12 and _sc_warm[1] < 12,
+    f"(walks, raised)={_sc_warm}",
 )
 
-_ed_weak = _sc_planner()
-_ed_weak_plan, _ed_stale = np.zeros(_SC_N), []
-_ed_weak_plan[4::8] = 0.05
-_ed_asked, _ed_fits = _ed_weak_plan.copy(), _ed_weak._dhw_raise_fits
+
+# #5437: the least-run stage decides as one that replays the whole horizon for every slot, and walks less of it. The
+# scenarios step the ceiling down after a boost window and hold first breaches on both sides of a check's first chunk.
+def _mr_scenario(seed, n=96):
+    """A plan with weak slots, its tank, weather, draws and stepped ceiling."""
+    rng = np.random.default_rng(seed)
+    cap = np.full(n, 50.0 + rng.integers(0, 4))
+    w0, wl = int(rng.integers(4, n - 30)), int(rng.integers(4, 24))
+    cap[w0:w0 + wl] = 60.0 + rng.integers(0, 3)
+    plan = np.zeros(n)
+    plan[w0:w0 + wl] = rng.uniform(0.0, 3.0, wl) * (rng.random(wl) < 0.6)
+    weak = rng.choice(n, int(rng.integers(8, 30)), replace=False)
+    plan[weak] = rng.uniform(0.02, 0.55, weak.size)
+    draws = np.zeros(n)
+    d0 = int(rng.integers(0, n - 8))
+    draws[d0:d0 + int(rng.integers(2, 12))] = rng.uniform(0.5, 3.0)
+    return plan, float(rng.uniform(40, 52)), rng.uniform(-10, 10, n), draws, cap
 
 
-def _ed_fits_spy(candidate, base, ceiling, slot, plan, *args, **kwargs):
-    held = plan.copy()
-    held[slot] = _ed_asked[slot]
-    walk = _ed_weak._dhw_plan_temps(held, 55.0, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25)
-    _ed_stale.append(float(np.max(np.abs(walk - base))))
-    return _ed_fits(candidate, base, ceiling, slot, plan, *args, **kwargs)
+def _mr_replayed(planner, plan, t0, outdoor, draws, cap, breaches, least=0.6, most=3.0):
+    """Each weak slot raised where the whole day then stays under its limit, else dropped; every walk from the start."""
+    plan, limit = plan.copy(), np.r_[cap[:1], cap] + 0.5
+
+    def walk(trial):
+        return planner._dhw_plan_temps(trial, t0, outdoor, draws, 0.25)
+
+    weak, before = np.flatnonzero((plan > 1e-6) & (plan < least)), walk(plan)
+    joint = plan.copy()
+    joint[weak] = least
+    if np.all(walk(joint) <= np.maximum(limit, before) + 1e-9):
+        return np.clip(joint, 0.0, most)
+    for slot in weak:
+        trial, before = plan.copy(), walk(plan)
+        trial[slot] = least
+        over = np.flatnonzero(walk(trial)[slot + 1:] > np.maximum(limit, before)[slot + 1:] + 1e-9)
+        if over.size:
+            breaches.append(int(over[0]) + 1)
+        plan[slot] = 0.0 if over.size else least
+    return np.clip(plan, 0.0, most)
 
 
-_ed_weak._dhw_raise_fits = _ed_fits_spy
-_ed_weak._apply_dhw_min_run(_ed_weak_plan, 55.0, np.full(_SC_N, 5.0), np.zeros(_SC_N), 0.25, 3.0, 0.5,
-                            np.full(_SC_N, 55.0))
+_mr_moved, _mr_breaches = [], []
+for _mr_seed in range(120):
+    _mr_case, _mr_pl = _mr_scenario(_mr_seed), _sc_planner()
+    _mr_plan, _mr_t0, _mr_out, _mr_draw, _mr_cap = _mr_case
+    _mr_got = _mr_pl._apply_dhw_min_run(_mr_plan, _mr_t0, _mr_out, _mr_draw, 0.25, 3.0, 0.6, _mr_cap)
+    if _mr_got.tobytes() != _mr_replayed(_mr_pl, *_mr_case, _mr_breaches).tobytes():
+        _mr_moved.append(_mr_seed)
+_mr_chunk = _sc_dp._DHW_MIN_RUN_CHUNK
 R.check(
-    "a refused raise is walked back out of the reference track before the next slot is judged",
-    len(_ed_stale) == 12 and max(_ed_stale) <= 1e-9,
-    f"worst {max(_ed_stale, default=0.0):.6f} K",
+    "every least-run decision is the one a replay of the whole day takes, to the last bit, with breaches on both sides of a chunk",
+    not _mr_moved and _mr_chunk in _mr_breaches and _mr_chunk + 1 in _mr_breaches,
+    f"seeds that moved {_mr_moved[:6]} of {len(_mr_moved)}; at the boundary {_mr_breaches.count(_mr_chunk)}, {_mr_breaches.count(_mr_chunk + 1)}",
 )
+_mr_over = _sc_min_run(55.0, ceiling=30.0)  # a tank above its ceiling all day: every slot is refused at its first step
+R.check(
+    "#5437: a refused weak slot costs its first chunk and the reference up to it, never a walk to the horizon's end",
+    _mr_over[1] == 0 and sum(_mr_over[0][2:]) <= 12 * 3 * _mr_chunk,
+    f"steps after the two opening walks {sum(_mr_over[0][2:])}, raised {_mr_over[1]}",
+)
+
+# #5327, #5330, #5333: the last pass over a finished hot-water plan takes back what a later stage made needless, moves a dear
+# step to a cheaper one, and adds heat only for a need some plan meets. Each row is one plan through ``ship_charges``.
+from heatpump_optimizer import dhw_charges as _st_dc  # noqa: E402
+
+_ST_N = 32
+_ST_DEAR = np.where((np.arange(_ST_N) >= 16) & (np.arange(_ST_N) < 24), 5.0, 1.0)
+
+
+def _st_ship(plan, need, *, prices=_ST_DEAR, runs=None, start_below=None, top=None, off=None, space=None, tank_c=46.0, running=False, **house):
+    """What ships of ``plan`` (kW by step) on a 200 l tank that must hold ``need`` (degC by step, else 40), its walk, and the rig."""
+    model = ThermalModel(ThermalParameters(dhw_enabled=True, dhw_tank_volume=200.0, min_electrical_power=1.0, max_electrical_power=4.0, **house))
+    planner = _sc_dp.DhwPlanner(model, SimpleNamespace(pv_export_price=0.0), charge_runs=runs)
+    ctx = _sc_ctx(prices=np.asarray(prices, dtype=float), outdoor=np.full(_ST_N, 2.0), n=_ST_N, dt=0.25,
+                  c_dhw=model.params.dhw_store.capacity_kwh_per_c, p_dhw_max=3.0, params=model.params, min_run_power=0.6, max_lead_steps=_ST_N)
+    if top is not None:
+        ctx = _dh_replace(ctx, top_kw=np.asarray(top, dtype=float))
+    series, asked, draws = np.zeros(_ST_N), np.full(_ST_N, 40.0), np.full(_ST_N, 0.1)
+    for step, level in plan.items():
+        series[step] = level
+    for step, level in need.items():
+        asked[step] = level
+    out = _st_dc.ship_charges(planner, series.copy(), (ctx, tank_c, draws), (asked, np.full(_ST_N, 60.0)), off, start_below, space, running)
+    temps = planner._ctx_temps(ctx, tank_c, draws, out)
+    return {int(i): round(float(out[i]), 3) for i in np.flatnonzero(out)}, asked - temps[1:]
+
+
+_ST_WARM = {20: 47.0}
+
+
+def _st_holds(got):
+    return float(np.max(got[1])) <= _st_dc.SHORTFALL_K
+
+
+_st_drop = _st_ship({8: 2.0, 9: 1.0, 18: 1.0}, _ST_WARM)
+R.check("#5333: charges that the tank holds its need without are taken back, the dear hour's first",
+        _st_drop[0] == {8: 2.0} and _st_holds(_st_drop), repr(_st_drop[0]))
+_st_move = _st_ship({18: 1.5}, _ST_WARM)
+R.check("#5330: what a dear hour held is bought in cheap ones, and the tap still gets its water",
+        _st_move[0] != {} and max(_st_move[0]) < 16 and _st_holds(_st_move), repr(_st_move[0]))
+_st_flat = _st_ship({18: 1.5}, _ST_WARM, prices=np.ones(_ST_N))
+R.check("null: at one price for all hours the charge stays where it was", _st_flat[0].get(18) == 1.5 and min(_st_flat[0]) == 18, repr(_st_flat[0]))
+
+_st_held = _st_ship({18: 1.5}, _ST_WARM, top=np.where(np.arange(_ST_N) == 18, 1.5, np.inf))
+_st_shut = _st_ship({18: 1.5}, _ST_WARM, top=np.where(np.arange(_ST_N) < 16, 0.0, np.inf))
+_st_ban = _st_ship({18: 1.5}, _ST_WARM, off=np.arange(_ST_N) < 16)
+R.check("a held step keeps what is booked in it, and no heat moves into a held step or one forced off",
+        _st_held[0][18] == 1.5 and min(_st_shut[0]) >= 16 and min(_st_ban[0]) >= 16, repr((_st_held[0], _st_shut[0], _st_ban[0])))
+
+# A pump that starts only under 44.5 C opens no charge on the warmer tank of the first hours.
+_st_start = {below: _st_ship({18: 1.5}, _ST_WARM, start_below=np.full(_ST_N, below)) for below in (44.5, 50.0)}
+R.check("no charge moves to a step the pump would not start in; null: one that starts on a warmer tank takes the cheap first hour",
+        min(_st_start[44.5][0]) >= 6 and min(_st_start[50.0][0]) < 2 and all(map(_st_holds, _st_start.values())),
+        repr([out for out, _gap in _st_start.values()]))
+
+# One run of five steps opens on a cold tank; its dear middle step is not needed. Without it the rest of the run would open on a
+# tank the pump calls warm, and never start.
+_st_dear_mid = np.where(np.arange(_ST_N) == 11, 5.0, np.where(np.arange(_ST_N) < 9, 1.5, 1.0))
+_st_run = {below: _st_ship({k: 1.5 for k in range(9, 14)}, {14: 55.0}, prices=_st_dear_mid,
+                           start_below=None if below is None else np.full(_ST_N, below)) for below in (45.5, None)}
+
+
+def _st_starts(out, below):
+    """The charging steps of ``out`` the pump stands idle in, on its own tank."""
+    plan = np.array([out.get(k, 0.0) for k in range(_ST_N)])
+    planner = _sc_dp.DhwPlanner(ThermalModel(ThermalParameters(
+        dhw_enabled=True, dhw_tank_volume=200.0, min_electrical_power=1.0, max_electrical_power=4.0)), SimpleNamespace(pv_export_price=0.0))
+    temps = planner._dhw_plan_temps(plan, 46.0, np.full(_ST_N, 2.0), np.full(_ST_N, 0.1), 0.25)
+    return np.flatnonzero((plan > 0.0) & ~_st_dc.startable_steps(plan, temps, np.full(_ST_N, below), False)).tolist()
+
+
+R.check("a dear step inside a run is not dropped where the rest of the run would then never start; null: with no start condition it is",
+        _st_starts(_st_run[45.5][0], 45.5) == [] and 11 not in _st_run[None][0] and _st_starts(_st_run[None][0], 45.5) != [],
+        repr([out for out, _gap in _st_run.values()]))
+
+_st_add = _st_ship({}, {20: 50.0})
+R.check("a need the plan misses and some plan meets is heated for, before it is due",
+        _st_add[0] != {} and max(_st_add[0]) <= 20 and _st_holds(_st_add), repr(_st_add[0]))
+
+
+def _st_bought(limit):
+    """kWh the last pass adds for a need of 58 C behind an outlet limit of ``limit``."""
+    need = {step: 58.0 for step in range(20, 32)}
+    after = _st_ship({12: 2.0, 13: 2.0}, need, pump_max_outlet_c=limit, tank_c=50.0)[0]
+    with _lim_mock.patch.object(_st_dc, "settle", lambda _rule, plan, _free: plan, create=True):
+        return (sum(after.values()) - sum(_st_ship({12: 2.0, 13: 2.0}, need, pump_max_outlet_c=limit, tank_c=50.0)[0].values())) * 0.25
+
+
+_st_far = {limit: _st_bought(limit) for limit in (50.0, None)}
+R.check("a need over the pump's outlet limit buys no power; null: without the limit the same need does",
+        _st_far[50.0] <= 1e-9 and _st_far[None] > 0.1, repr(_st_far))
+
+
+def _st_started(cost):
+    """What the last pass makes of one charge beside a cheap step, where a start costs ``cost``: the commit left out."""
+    with _lim_mock.patch.object(_st_dc, "commit_charges", lambda _planner, plan, *_a, **_k: plan):
+        return _st_ship({10: 2.0, 11: 2.0}, {14: 50.0}, prices=np.where(np.arange(_ST_N) == 2, 0.8, 1.0), runs=_st_dc.ChargeRuns(cost, False, True))[0]
+
+
+_st_split = {cost: _st_started(cost) for cost in (0.0, 2.0)}
+R.check("a small saving does not split a charge where a start has a price; null: where it has none it does",
+        sorted(_st_split[2.0]) == [10, 11] and 2 in _st_split[0.0], repr(_st_split))
+
+# A combi store's tap may take a hotter store than the user's limit. The set-point written is then that need rounded up onto
+# the entity's step: a step under it, and the pump ends the charge before the plan's floor is met.
+def _rs_written(cycle=False, step=0.5, high=70.0, **over):
+    params = ThermalParameters(**{**dict(
+        dhw_enabled=True, one_store=True, dhw_effectiveness=0.85, dhw_setpoint=50.0, dhw_min_temp=45.0, buffer_max_temp=65.0,
+        mixing_valve_mode="manual", dhw_legionella_enabled=False), **over})
+    return params.dhw_max_temp, dhw_step_target_c(params, cycle, _lim_in.SetpointGrid(None, step, 30.0, high))
+
+
+_rs_up = {step: _rs_written(step=step) for step in (0.5, 1.0, 5.0)}
+R.check("the set-point written for a combi store whose tap needs more than the user's limit is that need, rounded up on the step",
+        all(need > 50.0 and need <= written < need + step for step, (need, written) in _rs_up.items()), repr(_rs_up))
+_rs_cap = (_rs_written(step=5.0, high=57.0)[1], _rs_written(step=5.0, pump_max_outlet_c=57.0)[1], _rs_written(step=5.0, buffer_max_temp=57.0)[1])
+R.check("the entity's, the pump's and the store's own maximum still hold it", _rs_cap == (55.0, 55.0, 55.0), repr(_rs_cap))
+_rs_cycle = _rs_written(cycle=True, step=1.0, dhw_legionella_enabled=True, dhw_legionella_temp=50.0, dhw_combi_legionella_force=True)
+R.check("a disinfection cycle under that need writes no less than an ordinary step", _rs_cycle[1] >= _rs_cycle[0], repr(_rs_cycle))
+_rs_null = [_rs_written(step=step, one_store=False, dhw_effectiveness=1.0)[1] for step in (0.5, 1.0, 5.0)] + [
+    _rs_written(step=5.0, one_store=False, dhw_effectiveness=1.0, dhw_setpoint=58.0)[1], _rs_written(step=5.0, dhw_setpoint=58.0)[1]]
+R.check("null: a tank of its own writes the limit as it is, and a limit the user set is rounded down, combi or not",
+        _rs_null == [50.0, 50.0, 50.0, 55.0, 55.0], repr(_rs_null))
 
 # --- #4437: a set-back solve plans no hot-water draws -----------------------
 _aw_away = _dh_away.AwayState(active=True, target_temperature=16.0, setback_temperature=16.0, dhw_min_temperature=20.0)
@@ -1527,14 +1681,10 @@ _r12_table(
     ((0.05, 200.0, 90), (True, 0)), ((0.05, 168.0 - 10.0, 30), (True, 0)),
 )
 
-_r12_own = SimpleNamespace(combi=False, limited=False)
-_r12_shared = SimpleNamespace(combi=True, limited=True)
 _r12_table(
-    "R12: a plan shows a cycle where its tank ends a step within the credit's margin; a store that heats the house, for the whole hold",
-    lambda store, *ends: _r12_dc.shows_a_cycle([60.0, *ends], 60.0, store, 0.25),
-    ((_r12_own, 55.0, 59.5, 58.0), True), ((_r12_own, 55.0, 59.4, 58.0), False), ((_r12_own,), False),
-    ((_r12_shared, 60.0, 59.5, 59.5, 55.0), True), ((_r12_shared, 60.0, 59.5, 59.4, 60.0, 60.0), False),
-    ((_r12_shared, 55.0, 60.0, 60.0), False),
+    "R12: a plan shows a cycle where its tank ends a step within the credit's margin; where the tank starts is no cycle",
+    lambda *ends: _r12_dc.shows_a_cycle([60.0, *ends], 60.0),
+    ((55.0, 59.5, 58.0), True), ((55.0, 59.4, 58.0), False), ((), False),
 )
 
 
@@ -3523,7 +3673,7 @@ def _tr_stepped(model, outdoor_c):
     p, tank, hours = model.params, 22.0, 0.0
     run_kw = _tr_levels(p.max_electrical_power, p.min_electrical_power, False, None, None)[0]
     while tank < p.dhw_store.store_temp_for_tap(p.dhw_min_temp) and hours < 40.0:
-        heat = _lim_tm.dhw_charge_kw(model, tank, run_kw, outdoor_c)
+        heat = _lim_tm.dhw_charge_kw(model, tank, run_kw, outdoor_c, dt_hours=0.05)
         tank, hours = _lim_tm.store_step(p.dhw_store, tank, heat, 0.0, 20.0, 0.05)[0], hours + 0.05
     return hours
 

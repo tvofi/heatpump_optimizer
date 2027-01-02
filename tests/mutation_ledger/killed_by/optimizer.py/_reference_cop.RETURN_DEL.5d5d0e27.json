@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_reference_cop RETURN_DEL 5d5d0e27",
-  "killed_by": "tests/features_model.py",
-  "old": "    return model.marginal_cop(outdoor_temp, \"buffer\", state.buffer_tank_temperature if valved else None, humidity)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
-}

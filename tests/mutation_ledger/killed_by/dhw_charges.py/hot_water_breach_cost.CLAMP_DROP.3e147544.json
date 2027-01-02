@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:hot_water_breach_cost CLAMP_DROP 3e147544",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return shortfall_price(prices) * float(np.sum(np.maximum(0.0, gaps))) if gaps.size else 0.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return shortfall_price(prices) * float(np.sum((0.0))) if gaps.size else 0.0`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

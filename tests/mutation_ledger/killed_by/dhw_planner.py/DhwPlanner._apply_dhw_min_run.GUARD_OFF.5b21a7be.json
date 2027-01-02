@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run GUARD_OFF 5b21a7be",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if not refused(self._dhw_plan_temps(joint, initial_temp, outdoor_temps, draw_rates, dt, humidity), base, 0, size + 1):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

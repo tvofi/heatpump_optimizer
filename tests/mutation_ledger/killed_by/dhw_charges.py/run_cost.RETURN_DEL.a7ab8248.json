@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:run_cost RETURN_DEL a7ab8248",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return energy if charge is None else energy + charge.start_cost * runs.start_count(space + plan, floor, charge.running)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=12."
+}

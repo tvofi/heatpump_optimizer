@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_ledger.py:_judged RETURN_DEL b3365395",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return Closing(closed, utc_shift(row[\"start\"], timedelta(minutes=2 * PLAN_STEP_MINUTES)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

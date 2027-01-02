@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_ledger.py:_planned_rise CMP_BOUND 405a490c",
+  "killed_by": "tests/block_duty.py",
+  "old": "    if at is None or curve is None or at + 1 >= len(curve) or not planned_value(plan, start, \"dhw_power_schedule\"):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if at is None or curve is None or at + 1 > len(curve) or not planned_value(plan, start, \"dhw_power_schedule\"):`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=1."
+}

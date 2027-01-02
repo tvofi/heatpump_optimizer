@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run.refused CMP_BOUND 3d83b891",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            return not bool(np.all(temps[lo:hi] <= np.maximum(ceiling[lo:hi], base[lo:hi]) + 1e-9))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return not bool(np.all(temps[lo:hi] < np.maximum(ceiling[lo:hi], base[lo:hi]) + 1e-9))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

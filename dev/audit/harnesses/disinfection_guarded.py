@@ -132,7 +132,7 @@ def live(w, due_in, off, hours, seed=0, max_outlet=None, free=False):
             temp_k = float(got[4][k])
             hum_k = TM.step_humidity(w.humidity, k)
             level_k = hot_used if w.dhw_alone else float(sp[k]) + hot_used
-            offer_kw = TM.dhw_charge_kw(model, temp_k, hot_used, float(w.outdoor_temps[k]), hum_k, level_k)
+            offer_kw = float(TM.dhw_heat_kw(model.params, model.marginal_cop(float(w.outdoor_temps[k]), "dhw", temp_k, hum_k), temp_k, hot_used, level_k))
             cap_kw = TM.outlet_bounded_kw(model.params, model.params.dhw_store, offer_kw, temp_k, dt_h)
             refused_kw = step_refused[k] if k < len(step_refused) else 0.0
             taken_kw = max(0.0, cap_kw - refused_kw)
@@ -160,7 +160,7 @@ def live(w, due_in, off, hours, seed=0, max_outlet=None, free=False):
             state = dataclasses.replace(state, **{ENDS[key]: float(got[i][2]) for i, key in enumerate(KEYS) if d.get(key) and got[i] is not None},
                                         **{ENDS[key]: d[key][2] for key in ("buffer", "wood") if d.get(key)}, outdoor_temperature=float(turn(series[0])[2]))
     from heatpump_optimizer import optimizer as O
-    from heatpump_optimizer.dhw_planner import hot_water_breach_cost
+    from heatpump_optimizer.optimizer import hot_water_breach_cost
     from heatpump_optimizer.thermal_model import ThermalModel
     model_end = ThermalModel(params)
     left = heat_held(params, state) - held0

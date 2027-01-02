@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:hot_water_gaps CLAMP_DROP 4326ba1a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return np.asarray(np.where((g := req[:steps] - planned[:steps]) <= dead_band, np.minimum(g, 0.0), g))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return np.asarray(np.where((g := req[:steps] - planned[:steps]) <= dead_band, (g), g))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}
