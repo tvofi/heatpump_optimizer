@@ -1,0 +1,1 @@
+feat(comfort): a day temperature above 21 °C warms the rooms, and the saving has one reference house
