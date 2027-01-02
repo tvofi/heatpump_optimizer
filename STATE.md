@@ -1,6 +1,6 @@
 # State of design r13-one-record
 
-Done: the note, its prototype and trials, at e680d237d2afec86ae7735df026cb478e3f598d4 on `design/r13-one-record`. The live reviewer's 23 objections are answered in it.
+Done: the note, its prototype and trials, at edb46be5f253dd4b8cef0c1188845aa528acd960 on `design/r13-one-record`. The live reviewer's 24 objections are answered in it.
 
 Next: nothing by this seat. The design review follows.
 

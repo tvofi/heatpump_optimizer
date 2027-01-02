@@ -1,4 +1,4 @@
-Design done: e680d237d2afec86ae7735df026cb478e3f598d4
+Design done: edb46be5f253dd4b8cef0c1188845aa528acd960
 
 R13-ONE-RECORD. Note: `design.md` on `design/r13-one-record`, prototype and trials beside it in `spike/`. Base `main` 33fe6194ce.
 
@@ -8,8 +8,8 @@ Measured
 - Approved design reviews needed 32 to 265 min to reach `design-verdict/` (8 designs). 23 of 127 review results start with a line no tool reads.
 - On the base a reviewer on a machine that did not ask for the review is refused. By the record the same verdict arrives.
 - Scratch origin: 60 jobs and two seats, none held twice; 60 of 60 messages kept with two writers; closing one of two returned reviews leaves the other owed.
-- 250 real jobs of the round, on the prototype before the objections: 796 branches became 1 branch and 250 archived records, no commit lost, no result changed. The close delivered 13 design verdicts and refused 4 reviews whose first line no tool reads. On a later state 60 real jobs ran, none a review, with the same outcome. Four changes came after that and are tried on a scratch origin alone.
-- The live reviewer's 23 objections, 9 of them blocking, are answered in the note: all taken, one of them in part. Eight are tried in the prototype; the rest is designed, not built.
+- 250 real jobs of the round, on the prototype before the objections: 796 branches became 1 branch and 250 archived records, no commit lost, no result changed. The close delivered 13 design verdicts and refused 4 reviews whose first line no tool reads. On a later state 60 real jobs ran, none a review, with the same outcome. One change came after that and is tried on a scratch origin alone.
+- The live reviewer's 24 objections, 10 of them blocking, are answered in the note: all taken, one of them in part. Nine are tried in the prototype; the rest is designed, not built.
 - Size: about 1,950 lines of `main` go and about 770 come, 453 more go from dispatch branches. Counted by line ranges: no cut was made.
 - `brief_lint.mjs` on the note: 0 errors, 0 warnings. `custom_components/` is untouched: a home sees nothing.
 
@@ -24,4 +24,4 @@ Decided in the owner's place
 
 Needed: three parts in the plan, and an edge from R13-RECORDS-ONE-READER to part 2; `job/r13-*` on the courier's list; the owner's approving review, since role texts change.
 
-Open, designed but not built or measured: `confirm` from the record, finding the pull request by topic, `Asked:`, `wait`, the derived stage of a group, and the builder's list in the note. No push of the new names to the real origin was tried; the cut is an estimate; the note has about 3250 words, more than the two pages asked; three finding texts were not found (D14-s1-74, D14-s2-71, D14-s2-73).
+Open, designed but not built or measured: `confirm` from the record, finding the pull request by topic, `Asked:`, `wait`, the derived stage of a group, and the builder's list in the note. No push of the new names to the real origin was tried; the cut is an estimate; the note has about 3337 words, more than the two pages asked; three finding texts were not found (D14-s1-74, D14-s2-71, D14-s2-73).
