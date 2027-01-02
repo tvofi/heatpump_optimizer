@@ -267,6 +267,7 @@ from .price_model import (
 )
 from . import sysid
 from .sysid import HousePlant, SysIdConfig, SystemIdentification, adoption_decision, step_detached
+from .plan_in_hand import PlanInHand, room_tracks
 from .plan_slots import paid_prices, solar_share
 from .plan_step import OUTDOOR_ANCHOR_TAU_HOURS, PLAN_STEP_MINUTES, covering_index, hold_current_hour, plan_step_start, read_instants
 from .tariff import CapacityTariff, PeakTracker, peak_tariff_hours, peak_tariff_months
@@ -1785,9 +1786,8 @@ def _store_diagnosis(coord: "HeatPumpOptimizerCoordinator", report: DiagnosisRep
 
 def _sim_coldest(plan: OptimizationResult, params: ThermalParameters) -> float | None:
     """Lowest temperature the plan actually reaches: in either floor and the room, or in any zone group an emitter heats."""
-    heated = [plan.zone_temps.get(group.group_id) for group in params.zone_groups if group.emitter_share > 0.0]
-    series = [s for s in (heated if heated else (plan.upper_temp_trajectory, plan.lower_temp_trajectory, plan.room_temp_trajectory)) if s]
-    return round(min(min(s) for s in series), 2) if series else None
+    tracks = room_tracks(plan, params)
+    return round(min(min(s) for s in tracks), 2) if tracks else None
 
 
 def _sim_dhw_low(plan: OptimizationResult) -> float | None:
@@ -8056,11 +8056,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             if limited:  # the slot is spent when a solve starts (#1448, #1753)
                 held.last_at = now
             try:
-                if part.paced and not steady:  # a degree tile: the thermostat's side alone
+                if base is not None and not steady:  # a degree tile: the thermostat's side alone (#5503)
                     held_delta = await _await_off_loop(self.hass, whatif.reference_cost, scratch, inputs) - result.baseline_cost
                     return {"monthly_held_cost_delta": round(price_tiles.per_month(held_delta, snap.horizon_hours), 2)}
                 # Under a cap the pump cannot reach, the record's own problem: its plan is the answer.
-                simulated = await part.solved(lambda: _await_optimize(self.hass, scratch, inputs)) if base is None or binds else result
+                simulated = await part.solved(lambda: _await_optimize(self.hass, scratch, replace(inputs, plan=PlanInHand.of(result, params)))) if base is None or binds else result
                 # A schedule change is priced by the thermostat's day energy on both
                 # sides, at this instant on these arrays; anything else by the pair.
                 days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
