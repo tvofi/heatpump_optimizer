@@ -21,6 +21,9 @@ RESULT moved_silent: houses without a thermometer that differ while the weather 
   the fault of D1-s2-01, so 0 would mean the comparison sees nothing.
 RESULT colder_silent: of those, houses planned less heat in the after tree at -15 degC. 0 wanted.
 
+A solve without a tank can end elsewhere when the machine is busy: run a moved house again with both trees the same
+(--after <the tree at the base>) before it is read as a difference.
+
 Command:
   python3 dev/audit/harnesses/r13_seam_feeds_null.py --before <tree at the base> [--after <tree>] [--only <text in the name>] [--all]
 """

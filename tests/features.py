@@ -58299,14 +58299,17 @@ R.check(
 )
 
 
-# -- `_wind_speed_scale_of`: the unit the weather entity actually reports --
+# -- `_unit_scale_of`: the unit the weather entity actually reports --
+from heatpump_optimizer.weather_feed import _WIND_UNIT_TO_MS as _T6_WIND_TO_MS, _unit_scale_of as _t6_unit_scale_of  # noqa: E402
+
+
 def _t6_wind(unit=_T6_UNSET, *, entity=True):
     """The wind scale for a weather entity reporting `unit`."""
     if not entity:
-        return _t6_call(_t6_coord_module._wind_speed_scale_of, None)
+        return _t6_call(_t6_unit_scale_of, None, "wind_speed_unit", _T6_WIND_TO_MS)
     attrs = {} if unit is _T6_UNSET else {"wind_speed_unit": unit}
     return _t6_call(
-        _t6_coord_module._wind_speed_scale_of, FakeState("sunny", attributes=attrs)
+        _t6_unit_scale_of, FakeState("sunny", attributes=attrs), "wind_speed_unit", _T6_WIND_TO_MS
     )
 
 

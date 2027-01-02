@@ -1720,8 +1720,8 @@ _ifr_edges = (
 )
 R.check(
     "the covering row: none for no rows, row 0 untimestamped or before the "
-    "first row, zero wind kept, and no outdoor value past the end",
-    _ifr_edges == (None, {"temperature": 1.0}, True, (0.0, 0.0), None, 0.7),
+    "first row, zero wind kept, and past the end of a short forecast its last row",
+    _ifr_edges == (None, {"temperature": 1.0}, True, (0.0, 0.0), 0.7, 0.7),
     f"{_ifr_edges}",
 )
 
