@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:mode_moved CMP_BOUND f9345178",
+  "killed_by": "tests/boost_duration.py",
+  "old": "    held.owes_plan = held.owes_plan or not {was, mode} <= set(SOLVING_MODES)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`held.owes_plan = held.owes_plan or not {was, mode} < set(SOLVING_MODES)`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=1."
+}

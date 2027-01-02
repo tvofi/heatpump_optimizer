@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.plan_mode RETURN_DEL 0ba42e76",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        return wishes.book_of(self).mode_asked() or away_mode.mode_in_force(self._mode, self._away_state)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

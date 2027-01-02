@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:mode_moved BOOLOP 6dd0fb19",
+  "killed_by": "tests/boost_duration.py",
+  "old": "    held.owes_plan, held.away_told = held.owes_plan or (held.away_told and not away), away",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`held.owes_plan, held.away_told = held.owes_plan or (held.away_told or not away), away`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=2."
+}

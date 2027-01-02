@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:zones_read RETURN_DEL 9737f1f6",
+  "killed_by": "tests/boost_duration.py",
+  "old": "        return [(float(air), floors[0]) for air in (snap.room_c(), lower) if air is not None]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=1."
+}

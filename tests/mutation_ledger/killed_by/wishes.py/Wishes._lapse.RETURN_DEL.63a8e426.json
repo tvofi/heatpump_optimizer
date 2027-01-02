@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wishes.py:Wishes._lapse RETURN_DEL 63a8e426",
+  "killed_by": "tests/boost_duration.py",
+  "old": "        return over",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=11."
+}

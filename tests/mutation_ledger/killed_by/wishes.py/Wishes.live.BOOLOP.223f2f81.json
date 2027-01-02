@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wishes.py:Wishes.live BOOLOP 223f2f81",
+  "killed_by": "tests/boost_duration.py",
+  "old": "        return wish is not None and not wish.ended(now)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return wish is not None or not wish.ended(now)`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=2."
+}
