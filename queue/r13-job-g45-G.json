@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g45-G",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "rev-G-r13-nzone-bare-valves",
+  "pr": null,
+  "head": "ab2f7f9fb7d0",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g45-G.md",
+  "return_refs": [
+    "refs/heads/probe/agy-review-G-r13-nzone-bare-valves"
+  ],
+  "created_at": "2027-01-02T15:43:05Z"
+}
