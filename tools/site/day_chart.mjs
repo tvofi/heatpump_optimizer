@@ -175,7 +175,8 @@ function render(src, want = drawn()) {
 
 function selfTest() {
   const fails = [];
-  const ok = (cond, what) => { if (!cond) fails.push(what); };
+  let checks = 0;
+  const ok = (cond, what) => { checks += 1; if (!cond) fails.push(what); };
   const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const hours = flags => flags.flatMap((on, h) => (on ? [h] : []));
   const p = Object.values(HPO.PRESETS)[0];
@@ -215,7 +216,7 @@ function selfTest() {
   ok(other.some(m => m.startsWith("price:")), "one changed price is refused, naming the price layer");
   ok(render(written.replace(/<!-- chart:grid -->[\s\S]*?<!-- \/chart:grid -->/, "")).problems.some(m => m.startsWith("grid: 0 marker")), "a missing marker pair is refused");
   ok(render(written.replace('r="3.2"', 'r="3.3"')).problems.some(m => m.startsWith("measured:")), "a hand edit inside a pair is refused");
-  return fails;
+  return { fails, checks };
 }
 
 function main(argv) {
@@ -229,9 +230,10 @@ function main(argv) {
   }
   let rc = 0;
   if (flags.has("--self-test")) {
-    const fails = selfTest();
+    const { fails, checks } = selfTest();
     for (const f of fails) console.log(`FAIL self-test: ${f}`);
-    if (fails.length) rc = 1; else console.log("day_chart: self-test OK");
+    console.log(`day_chart self-test: ${checks} checks, ${fails.length} failed`);
+    if (fails.length) rc = 1;
   }
   if (flags.has("--write") || flags.has("--check")) {
     let src;

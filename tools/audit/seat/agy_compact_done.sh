@@ -7,7 +7,7 @@
 set -uo pipefail
 
 run_with_timeout() {
-  local secs="$1"; shift
+  local rc secs="$1"; shift
   if command -v timeout >/dev/null 2>&1; then
     timeout "$secs" "$@"
   else
@@ -93,6 +93,31 @@ PY
     failed=$((failed + 1))
   fi
   rm -rf "$pdir/hooks"
+
+  # The three checks the arms above skip or never fail (#4623), one at a time, and both switched checks passing (null control).
+  mkdir -p "$pdir/scripts" "$sdir/overlays"
+  local name say want sync over
+  while IFS='|' read -r name say want sync over; do
+    echo "import sys; sys.exit($sync)" > "$pdir/scripts/sync_from_claude.py"
+    printf 'echo "BAD overlay"; exit %s\n' "$over" > "$sdir/overlays/overlays.sh"
+    [ "$want" != stale ] || touch -t 202001010000 "$sdir/relayloop.log"
+    touch "$pdir/state/compact-owed"
+    out=$(env -u HPO_SKIP_SYNC_CHECK -u HPO_SKIP_OVERLAYS_CHECK HPO_SKIP_DAEMON_CHECK=1 HPO_STATE_DIR="$sdir" PLUGIN_ROOT="$pdir" /bin/bash "$self" "$sha" 2>&1) && rc=0 || rc=$?
+    touch "$sdir/relayloop.log"
+    if [ "$want" = ok ] && [ "$rc" = 0 ] && [ ! -e "$pdir/state/compact-owed" ] \
+      || { [ "$want" != ok ] && [ "$rc" != 0 ] && [ -e "$pdir/state/compact-owed" ] && grep -qF "$say" <<<"$out"; }; then
+      echo "  ok   $name"; passed=$((passed + 1))
+    else
+      echo "  FAIL $name (rc=$rc: $out)"; failed=$((failed + 1))
+    fi
+  done <<'ROWS'
+refuses a plugin out of sync and preserves compact-owed|plugin out of sync|no|1|0
+refuses a failed overlays check and preserves compact-owed|overlays.sh check failed|no|0|1
+refuses a stale relay log and preserves compact-owed|relay log older than 20 min|stale|0|0
+passes with sync and overlays both checked (null control)||ok|0|0
+ROWS
+  rm -rf "$pdir/scripts" "$sdir/overlays"
+  touch "$pdir/state/compact-owed"
 
   if [ -e "$pdir/state/compact-owed" ] \
     && out=$(env HPO_STATE_DIR="$sdir" PLUGIN_ROOT="$pdir" HPO_SKIP_DAEMON_CHECK=1 HPO_SKIP_SYNC_CHECK=1 HPO_SKIP_OVERLAYS_CHECK=1 /bin/bash "$self" "$sha" 2>&1) \
