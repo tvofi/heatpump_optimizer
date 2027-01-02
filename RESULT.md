@@ -19,7 +19,7 @@ What holds the change
 - without_fix.py runs the change's own rows over the old code: 35 of 35 and 18 of 85 fail there, all pass here (at dade188d3d0b). The other 67 hold what is the same at both ends.
 - mutant_run_rows.py puts the mutants of the new ledger rows in, one at a time: 164 of 164 tried are caught by the group's own rows; ten more rows were not tried. 176 dropped rows were right to drop.
 - tests/mutation_table.py --list at ec64d0546b77: 0 unpinned in each of the seven ratcheted kinds.
-- Passed: tests/finite_boundary.py 167 of 167 at dade188d3d0b, tests/class_ratchet.py at dade188d3d0b, tests/guard_pins.py at a9043acc9d0f, tests/structure.py at ec64d0546b77.
+- Passed: tests/finite_boundary.py 167 of 167 at ec64d0546b77, tests/class_ratchet.py at dade188d3d0b, tests/guard_pins.py at a9043acc9d0f, tests/structure.py at ec64d0546b77.
 - tests/structure_budgets.json only goes down against the merge base. The reason given for each listed site was read against its code and holds.
 
 Notes, none of them blocking
