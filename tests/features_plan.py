@@ -12831,7 +12831,7 @@ try:
 
     async def _sm_ask_whole():
         await _sm_plan(_sm_fast)
-        record = _sm_fast.gate.extras[1][0].args[0]
+        record = _sm_fast.gate.extras[-1][0].args[0]
         _name, _caps = _sm_tiles.specs(record.config, record.params.max_electrical_power)[2]
         _sm_whole.update(await _sm_fast.co.async_simulate(dict(_caps), limited=False, base=record, steady=True))
 
@@ -14087,165 +14087,165 @@ R.check("#5066: with zone groups the limit is the named group's own, raised from
 # ---------------------------------------------------------------------
 R.section("R13-NZONE-ROOM-LAW: ceilings a room and block, judged in a plant of another make")
 
-from unittest import mock as _ra_mock  # noqa: E402
+from unittest import mock as _rv_mock  # noqa: E402
 
-import room_plant as _ra_plant  # noqa: E402
-from heatpump_optimizer import mixing_valve as _ra_valve, room_alloc as _ra  # noqa: E402
-from heatpump_optimizer.room_law import Thermostat as _RaStat  # noqa: E402
+import room_plant as _rv_plant  # noqa: E402
+from heatpump_optimizer import mixing_valve as _rv_valve, room_alloc as _ra  # noqa: E402
+from heatpump_optimizer.room_law import Thermostat as _RvStat  # noqa: E402
 
 
-def _ra_first(name, sky):
+def _rv_first(name, sky):
     """The first plan of a day in the plant, and what the judge settles on."""
-    house, sky = _ra_plant.HOUSES[name], _ra_plant.WEATHERS[sky]
-    day = _ra_plant.PlantDay(house, sky, _ra_plant.at_rest(house, float(sky.out[0])), 3.0)
-    begun = np.full(_ra_plant.HOURS, 1.6)
+    house, sky = _rv_plant.HOUSES[name], _rv_plant.WEATHERS[sky]
+    day = _rv_plant.PlantDay(house, sky, _rv_plant.at_rest(house, float(sky.out[0])), 3.0)
+    begun = np.full(_rv_plant.HOURS, 1.6)
     return day, _ra.choose(day, begun, None, True), day.pump(begun, day.ceilings.found, True)
 
 
-def _ra_bill(name, days, every=6):
-    house = _ra_plant.HOUSES[name]
-    return _ra_plant.lived(house, days, None, every), _ra_plant.lived(house, days, _ra.choose, every)
+def _rv_bill(name, days, every=6):
+    house = _rv_plant.HOUSES[name]
+    return _rv_plant.lived(house, days, None, every), _rv_plant.lived(house, days, _ra.choose, every)
 
 
-_ra_day, _ra_alike, _ra_plain = _ra_first("equal rooms", "as designed")
-R.check("rooms alike get no ceilings, and the first plan stands", _ra_alike.ceilings is None and np.array_equal(_ra_alike.heat, _ra_plain[0]), str(_ra_alike.gain))
-_ra_day, _ra_near, _ra_plain = _ra_first("all slabs, sun", "as designed")
+_rv_day, _rv_alike, _rv_plain = _rv_first("equal rooms", "as designed")
+R.check("rooms alike get no ceilings, and the first plan stands", _rv_alike.ceilings is None and np.array_equal(_rv_alike.heat, _rv_plain[0]), str(_rv_alike.gain))
+_rv_day, _rv_near, _rv_plain = _rv_first("all slabs, sun", "as designed")
 R.check("a gain under a hundredth of the plan's objective is shown and not taken",
-        _ra_near.ceilings is None and 0.005 < _ra_near.gain / abs(_ra_plain[1]) < _ra.MARGIN, f"{_ra_near.gain} of {_ra_plain[1]}")
-with _ra_mock.patch.object(_ra, "MARGIN", 0.0):
-    R.check("null: without the margin the same gain is taken", _ra_first("all slabs, sun", "as designed")[1].ceilings is not None)
-_ra_day, _ra_sun, _ra_plain = _ra_first("one room wanted at 17", "as designed")
-_ra_low, _ra_high = _ra_day.ceilings.low, _ra_day.ceilings.high
+        _rv_near.ceilings is None and 0.005 < _rv_near.gain / abs(_rv_plain[1]) < _ra.MARGIN, f"{_rv_near.gain} of {_rv_plain[1]}")
+with _rv_mock.patch.object(_ra, "MARGIN", 0.0):
+    R.check("null: without the margin the same gain is taken", _rv_first("all slabs, sun", "as designed")[1].ceilings is not None)
+_rv_day, _rv_sun, _rv_plain = _rv_first("one room wanted at 17", "as designed")
+_rv_low, _rv_high = _rv_day.ceilings.low, _rv_day.ceilings.high
 R.check("one room wanted cooler: the ceilings taken lie in its bounds and on a thermostat's step, and the cool room's is the lowest",
-        _ra_sun.ceilings is not None and _ra_sun.gain > _ra.MARGIN * abs(_ra_plain[1]) and (_ra_sun.ceilings >= _ra_low).all() and (_ra_sun.ceilings <= _ra_high).all()
-        and np.array_equal(_ra_sun.ceilings % _ra.SETPOINT_STEP_K, np.zeros_like(_ra_sun.ceilings)) and (_ra_sun.ceilings.argmin(axis=1) == 0).all(), str(_ra_sun))
+        _rv_sun.ceilings is not None and _rv_sun.gain > _ra.MARGIN * abs(_rv_plain[1]) and (_rv_sun.ceilings >= _rv_low).all() and (_rv_sun.ceilings <= _rv_high).all()
+        and np.array_equal(_rv_sun.ceilings % _ra.SETPOINT_STEP_K, np.zeros_like(_rv_sun.ceilings)) and (_rv_sun.ceilings.argmin(axis=1) == 0).all(), str(_rv_sun))
 
 # A thick slab in a long frost: heat taken out of it today is missed on every later day. Priced as electricity it looks spare.
-_ra_frost = [_ra_plant.WEATHERS["frost, flat price"]] * 6
-_ra_today, _ra_law = _ra_bill("thick slab, sun", _ra_frost)
-R.check("six days of frost over a thick slab cost no more than today", _ra_law.cost <= _ra_today.cost + 0.01, f"{_ra_today} {_ra_law}")
+_rv_frost = [_rv_plant.WEATHERS["frost, flat price"]] * 6
+_rv_today, _rv_law = _rv_bill("thick slab, sun", _rv_frost)
+R.check("six days of frost over a thick slab cost no more than today", _rv_law.cost <= _rv_today.cost + 0.01, f"{_rv_today} {_rv_law}")
 
 
-def _ra_at_price(day, heat, ends):
+def _rv_at_price(day, heat, ends):
     """Part 1's judge: a kelvin left over is worth the electricity that makes it, up to what its room wants."""
-    (air, slab), house = _ra_plant.at_rest(day.house, float(day.day.out.mean())), day.house
+    (air, slab), house = _rv_plant.at_rest(day.house, float(day.day.out.mean())), day.house
     full, mass = np.concatenate([air, slab[house.slabs]]), np.concatenate([house.air, house.slab[house.slabs]])
     return mass * (ends < full) * day.day.price.mean() / day.cop
 
 
-with _ra_mock.patch.object(_ra, "worth", _ra_at_price):
-    _ra_part1 = _ra_plant.lived(_ra_plant.HOUSES["thick slab, sun"], _ra_frost, _ra.choose)
-R.check("null: with the heat left over at the price of electricity the same six days cost more", _ra_part1.cost > _ra_today.cost + 10.0, f"{_ra_today} {_ra_part1}")
+with _rv_mock.patch.object(_ra, "worth", _rv_at_price):
+    _rv_part1 = _rv_plant.lived(_rv_plant.HOUSES["thick slab, sun"], _rv_frost, _ra.choose)
+R.check("null: with the heat left over at the price of electricity the same six days cost more", _rv_part1.cost > _rv_today.cost + 10.0, f"{_rv_today} {_rv_part1}")
 
 # Every row of ``python3 tests/room_plant.py`` is as good as today's or better; these are its corners: surplus, none, short of heat.
-for _ra_name, _ra_sky, _ra_gains in (("sun in one room", "as designed", True), ("one small emitter", "as designed", True), ("two slabs, sun", "spring", True),
+for _rv_name, _rv_sky, _rv_gains in (("sun in one room", "as designed", True), ("one small emitter", "as designed", True), ("two slabs, sun", "spring", True),
                                      ("one leaky room", "cold", False)):
-    _ra_t, _ra_l = _ra_bill(_ra_name, [_ra_plant.WEATHERS[_ra_sky]] * 2)
-    R.check(f"two days, {_ra_name}, {_ra_sky}: {'cheaper than' if _ra_gains else 'the cost of'} today", _ra_l.cost < _ra_t.cost - 1.0 if _ra_gains else _ra_l.cost == _ra_t.cost, f"{_ra_t} {_ra_l}")
-_ra_t, _ra_l = _ra_bill("thick slab, sun", _ra_plant.TURNING)
-R.check("a known loss, which may only fall: two days of sun and then frost without it, over a thick slab", _ra_l.cost - _ra_t.cost < 16.0, f"{_ra_t} {_ra_l}")
+    _rv_t, _rv_l = _rv_bill(_rv_name, [_rv_plant.WEATHERS[_rv_sky]] * 2)
+    R.check(f"two days, {_rv_name}, {_rv_sky}: {'cheaper than' if _rv_gains else 'the cost of'} today", _rv_l.cost < _rv_t.cost - 1.0 if _rv_gains else _rv_l.cost == _rv_t.cost, f"{_rv_t} {_rv_l}")
+_rv_t, _rv_l = _rv_bill("thick slab, sun", _rv_plant.TURNING)
+R.check("a known loss, which may only fall: two days of sun and then frost without it, over a thick slab", _rv_l.cost - _rv_t.cost < 16.0, f"{_rv_t} {_rv_l}")
 
 # --- The product's own day ---
-_ra_found = (_RaStat(None), _RaStat(None))
-_ra_house = {"wants": (21.0, 16.0), "sun": (0.3, 4.0)}  # the room wanted cooler is the one the sun heats
-_ra_opt, _ra_in = _ra_plant.chosen(**_ra_house)
-_ra_live = np.asarray(_ra_opt.optimize(inputs=_ra_in).power_schedule)
-_ra_run1 = _ra.plan_rooms(_ra_opt, _ra_in, _ra.Ask(_ra_live, None, _ra_found, None))
+_rv_found = (_RvStat(None), _RvStat(None))
+_rv_house = {"wants": (21.0, 16.0), "sun": (0.3, 4.0)}  # the room wanted cooler is the one the sun heats
+_rv_opt, _rv_in = _rv_plant.chosen(**_rv_house)
+_rv_live = np.asarray(_rv_opt.optimize(inputs=_rv_in).power_schedule)
+_rv_run1 = _ra.plan_rooms(_rv_opt, _rv_in, _ra.Ask(_rv_live, None, _rv_found, None))
 R.check("in the product's house a room wanted cooler gets a ceiling, and the water a shift where the pump runs",
-        _ra_run1.ceilings is not None and _ra_run1.ceilings.shape == (24, 2) and _ra_run1.ceilings[:, 1].max() < _ra_run1.ceilings[:, 0].min()
-        and _ra_run1.command_shift.max() > 0.5 and (_ra_run1.command_shift >= 0.0).all() and not _ra_run1.command_shift[_ra_run1.heat == 0.0].any(), str(_ra_run1))
-_ra_same_opt, _ra_same_in = _ra_plant.chosen((21.0, 21.0))
-_ra_same = _ra.plan_rooms(_ra_same_opt, _ra_same_in, _ra.Ask(np.asarray(_ra_same_opt.optimize(inputs=_ra_same_in).power_schedule), None, _ra_found, None))
+        _rv_run1.ceilings is not None and _rv_run1.ceilings.shape == (24, 2) and _rv_run1.ceilings[:, 1].max() < _rv_run1.ceilings[:, 0].min()
+        and _rv_run1.command_shift.max() > 0.5 and (_rv_run1.command_shift >= 0.0).all() and not _rv_run1.command_shift[_rv_run1.heat == 0.0].any(), str(_rv_run1))
+_rv_same_opt, _rv_same_in = _rv_plant.chosen((21.0, 21.0))
+_rv_same = _ra.plan_rooms(_rv_same_opt, _rv_same_in, _ra.Ask(np.asarray(_rv_same_opt.optimize(inputs=_rv_same_in).power_schedule), None, _rv_found, None))
 R.check("two rooms alike in the product's house get none, and a heat plan the first search missed is no gain of ceilings",
-        _ra_same.ceilings is None and abs(_ra_same.gain) < 1e-3, str(_ra_same))
+        _rv_same.ceilings is None and abs(_rv_same.gain) < 1e-3, str(_rv_same))
 
 
-def _ra_asked(last=None, hours=0.0, found=_ra_found, opt=_ra_opt, **kw):
+def _rv_asked(last=None, hours=0.0, found=_rv_found, opt=_rv_opt, **kw):
     """What one run asks ``choose`` and hands the day it asks about."""
     seen = []
-    with _ra_mock.patch.object(_ra, "choose", lambda day, *a: seen.append((day, *a)) or _ra.Choice(a[0], None, 0.0)):
-        _ra.plan_rooms(opt, replace(_ra_in, start_time=_ra_in.start_time + timedelta(hours=hours)), _ra.Ask(_ra_live, None, found, last))
+    with _rv_mock.patch.object(_ra, "choose", lambda day, *a: seen.append((day, *a)) or _ra.Choice(a[0], None, 0.0)):
+        _ra.plan_rooms(opt, replace(_rv_in, start_time=_rv_in.start_time + timedelta(hours=hours)), _ra.Ask(_rv_live, None, found, last))
     return seen[0]
 
 
-_ra_steps = replace(_ra_run1, heat=np.arange(24.0), ceilings=np.arange(48.0).reshape(24, 2))
-_, _ra_heat, _ra_ceil, _ra_whole = _ra_asked()
-R.check("a first run searches whole from today's plan, without ceilings", np.array_equal(_ra_heat, _ra_live) and _ra_ceil is None and _ra_whole is True)
-_, _ra_heat, _ra_ceil, _ra_whole = _ra_asked(_ra_steps, 6.0)
+_rv_steps = replace(_rv_run1, heat=np.arange(24.0), ceilings=np.arange(48.0).reshape(24, 2))
+_, _rv_heat, _rv_ceil, _rv_whole = _rv_asked()
+R.check("a first run searches whole from today's plan, without ceilings", np.array_equal(_rv_heat, _rv_live) and _rv_ceil is None and _rv_whole is True)
+_, _rv_heat, _rv_ceil, _rv_whole = _rv_asked(_rv_steps, 6.0)
 R.check("a later run of the day starts from the last one's heat and ceilings, moved on to its own steps",
-        _ra_whole is False and _ra_heat.tolist() == [*range(12, 24), *[23] * 12] and _ra_ceil[:, 0].tolist() == [24.0, 46.0], f"{_ra_whole} {_ra_heat} {_ra_ceil}")
-R.check("the first run of the next day searches whole again", _ra_asked(_ra_steps, 18.0)[3] is True)
-R.check("a last run without ceilings gives its heat alone", _ra_asked(replace(_ra_steps, ceilings=None), 6.0)[2] is None)
-_ra_long = _ra.RoomPlan(_ra_in.start_time, 0.5, np.arange(60.0), None, 0.0, None)
-_ra_wrapped = _ra_long.moved_on(_ra_in.start_time + timedelta(hours=6), 60)[0].tolist()
-R.check("past the end of the last run stands the same clock time a day before", _ra_wrapped == [*range(12, 60), *range(12, 24)], str(_ra_wrapped))
+        _rv_whole is False and _rv_heat.tolist() == [*range(12, 24), *[23] * 12] and _rv_ceil[:, 0].tolist() == [24.0, 46.0], f"{_rv_whole} {_rv_heat} {_rv_ceil}")
+R.check("the first run of the next day searches whole again", _rv_asked(_rv_steps, 18.0)[3] is True)
+R.check("a last run without ceilings gives its heat alone", _rv_asked(replace(_rv_steps, ceilings=None), 6.0)[2] is None)
+_rv_long = _ra.RoomPlan(_rv_in.start_time, 0.5, np.arange(60.0), None, 0.0, None)
+_rv_wrapped = _rv_long.moved_on(_rv_in.start_time + timedelta(hours=6), 60)[0].tolist()
+R.check("past the end of the last run stands the same clock time a day before", _rv_wrapped == [*range(12, 60), *range(12, 24)], str(_rv_wrapped))
 
-_ra_bounds = _ra_asked()[0].ceilings
+_rv_bounds = _rv_asked()[0].ceilings
 R.check("a ceiling is at least the warmest its person wants, and half the band, and at most the room's maximum",
-        _ra_bounds.low.tolist() == [[21.5, 16.5]] * 2 and _ra_bounds.high.tolist() == [[23.0, 18.0]] * 2 and np.isinf(_ra_bounds.found).all(), str(_ra_bounds))
-_ra_seen = _ra_asked(found=(_RaStat(20.0), _RaStat(19.0, answers=False)))[0]
+        _rv_bounds.low.tolist() == [[21.5, 16.5]] * 2 and _rv_bounds.high.tolist() == [[23.0, 18.0]] * 2 and np.isinf(_rv_bounds.found).all(), str(_rv_bounds))
+_rv_seen = _rv_asked(found=(_RvStat(20.0), _RvStat(19.0, answers=False)))[0]
 R.check("a thermostat stands where it was found; one that does not answer is neither ours nor counted for flow",
-        _ra_seen.ceilings.found[0].tolist() == [20.0, 19.0] and _ra_seen.law.ours.tolist() == [True, False] and _ra_seen.law.flow.tolist() == [1.0, 0.0], str(_ra_seen.law))
-_ra_seen = _ra_asked(found=(_RaStat(None, off=True), _RaStat(None)))[0]
-R.check("one that is off is closed and not ours", _ra_seen.ceilings.found[0, 0] == -np.inf and _ra_seen.law.ours.tolist() == [False, True])
-_ra_fire = replace(_ra_in, forecast=replace(_ra_in.forecast, external_heat_kw=np.array([0.0] * 20 + [1.0] * 4)))
-with _ra_mock.patch.object(_ra, "choose", lambda day, *a: _ra.Choice(a[0], None, float(day.ceilings.low[1, 1] - day.ceilings.low[0, 1]))):
-    _ra_gap = _ra.plan_rooms(_ra_opt, _ra_fire, _ra.Ask(_ra_live, None, _ra_found, None)).gain
-R.check("in a block with heat the pump cannot turn down every ceiling is at its maximum", _ra_gap == 1.5, str(_ra_gap))
+        _rv_seen.ceilings.found[0].tolist() == [20.0, 19.0] and _rv_seen.law.ours.tolist() == [True, False] and _rv_seen.law.flow.tolist() == [1.0, 0.0], str(_rv_seen.law))
+_rv_seen = _rv_asked(found=(_RvStat(None, off=True), _RvStat(None)))[0]
+R.check("one that is off is closed and not ours", _rv_seen.ceilings.found[0, 0] == -np.inf and _rv_seen.law.ours.tolist() == [False, True])
+_rv_fire = replace(_rv_in, forecast=replace(_rv_in.forecast, external_heat_kw=np.array([0.0] * 20 + [1.0] * 4)))
+with _rv_mock.patch.object(_ra, "choose", lambda day, *a: _ra.Choice(a[0], None, float(day.ceilings.low[1, 1] - day.ceilings.low[0, 1]))):
+    _rv_gap = _ra.plan_rooms(_rv_opt, _rv_fire, _ra.Ask(_rv_live, None, _rv_found, None)).gain
+R.check("in a block with heat the pump cannot turn down every ceiling is at its maximum", _rv_gap == 1.5, str(_rv_gap))
 
 # Hot water: its plan stands, and the rooms' is solved and priced beside it.
-_ra_hot_opt, _ra_hot_in = _ra_plant.chosen(hot_water=True, **_ra_house)
-_ra_hot = _ra_hot_opt.optimize(inputs=_ra_hot_in)
-_ra_tap, _ra_beside = np.asarray(_ra_hot.dhw_power_schedule), []
-_ra_space = type(_ra_hot_opt)._solve_space
-with _ra_mock.patch.object(type(_ra_hot_opt), "_solve_space", lambda self, dhw, warm, *a, **k: _ra_beside.append((dhw, warm)) or _ra_space(self, dhw, warm, *a, **k)):
-    _ra_hot_run = _ra.plan_rooms(_ra_hot_opt, _ra_hot_in, _ra.Ask(np.asarray(_ra_hot.power_schedule), _ra_tap, _ra_found, None))
-    _ra_whole_runs, _ra_beside = [warm for _, warm in _ra_beside], [d for d, _ in _ra_beside]
+_rv_hot_opt, _rv_hot_in = _rv_plant.chosen(hot_water=True, **_rv_house)
+_rv_hot = _rv_hot_opt.optimize(inputs=_rv_hot_in)
+_rv_tap, _rv_beside = np.asarray(_rv_hot.dhw_power_schedule), []
+_rv_space = type(_rv_hot_opt)._solve_space
+with _rv_mock.patch.object(type(_rv_hot_opt), "_solve_space", lambda self, dhw, warm, *a, **k: _rv_beside.append((dhw, warm)) or _rv_space(self, dhw, warm, *a, **k)):
+    _rv_hot_run = _ra.plan_rooms(_rv_hot_opt, _rv_hot_in, _ra.Ask(np.asarray(_rv_hot.power_schedule), _rv_tap, _rv_found, None))
+    _rv_whole_runs, _rv_beside = [warm for _, warm in _rv_beside], [d for d, _ in _rv_beside]
 R.check("with hot water the charges do not move, and the rooms still get their ceilings",
-        _ra_tap.sum() > 0.5 and _ra_beside and all(d is _ra_beside[0] and np.array_equal(d, _ra_tap) for d in _ra_beside) and _ra_hot_run.ceilings is not None
-        and all(warm is None for warm in _ra_whole_runs), f"{_ra_tap.sum()} {_ra_hot_run}")
-_ra_day = None
-with _ra_mock.patch.object(_ra, "choose", lambda day, heat, last, whole: _ra.Choice(heat, None, day.pump(heat, day.ceilings.found, False)[1])):
-    with _ra_mock.patch.object(type(_ra_hot_opt), "_solve_space", lambda self, dhw, warm, *a, **k: (warm, "optimal", 1.0 + float(warm is not None))):
-        _ra_quick = _ra.plan_rooms(_ra_hot_opt, _ra_hot_in, _ra.Ask(np.asarray(_ra_hot.power_schedule), _ra_tap, _ra_found, None)).gain
-R.check("a quick solve beside hot water starts from the plan in hand alone", _ra_quick == 2.0, str(_ra_quick))
-with _ra_mock.patch.object(type(_ra_hot_opt), "_solve_space", lambda self, dhw, warm, *a, **k: (a[2], "failed (planted)", 0.0)):
+        _rv_tap.sum() > 0.5 and _rv_beside and all(d is _rv_beside[0] and np.array_equal(d, _rv_tap) for d in _rv_beside) and _rv_hot_run.ceilings is not None
+        and all(warm is None for warm in _rv_whole_runs), f"{_rv_tap.sum()} {_rv_hot_run}")
+_rv_day = None
+with _rv_mock.patch.object(_ra, "choose", lambda day, heat, last, whole: _ra.Choice(heat, None, day.pump(heat, day.ceilings.found, False)[1])):
+    with _rv_mock.patch.object(type(_rv_hot_opt), "_solve_space", lambda self, dhw, warm, *a, **k: (warm, "optimal", 1.0 + float(warm is not None))):
+        _rv_quick = _ra.plan_rooms(_rv_hot_opt, _rv_hot_in, _ra.Ask(np.asarray(_rv_hot.power_schedule), _rv_tap, _rv_found, None)).gain
+R.check("a quick solve beside hot water starts from the plan in hand alone", _rv_quick == 2.0, str(_rv_quick))
+with _rv_mock.patch.object(type(_rv_hot_opt), "_solve_space", lambda self, dhw, warm, *a, **k: (a[2], "failed (planted)", 0.0)):
     try:
-        _ra.plan_rooms(_ra_hot_opt, _ra_hot_in, _ra.Ask(np.asarray(_ra_hot.power_schedule), _ra_tap, _ra_found, None))
-        _ra_failed = "planned"
-    except RuntimeError as _ra_err:
-        _ra_failed = str(_ra_err)
-R.check("a pump solve that failed is no plan", "failed (planted)" in _ra_failed, _ra_failed)
+        _ra.plan_rooms(_rv_hot_opt, _rv_hot_in, _ra.Ask(np.asarray(_rv_hot.power_schedule), _rv_tap, _rv_found, None))
+        _rv_failed = "planned"
+    except RuntimeError as _rv_err:
+        _rv_failed = str(_rv_err)
+R.check("a pump solve that failed is no plan", "failed (planted)" in _rv_failed, _rv_failed)
 
 # --- Who enters ---
-_ra_driven = _DsConfig.from_mapping({_br_const.CONF_PUMP_DUTY_MODE: "control"})
+_rv_driven = _DsConfig.from_mapping({_br_const.CONF_PUMP_DUTY_MODE: "control"})
 
 
-def _ra_why(config=_ra_driven, cooling=False, **house):
-    return _ra.refusal(_ra_plant.chosen(**house)[0].model.params, config, cooling=cooling)
+def _rv_why(config=_rv_driven, cooling=False, **house):
+    return _ra.refusal(_rv_plant.chosen(**house)[0].model.params, config, cooling=cooling)
 
 
-_ra_got = {
-    "enters": _ra_why(), "valve": [_ra_why(mixing_valve_mode=mode) for mode in _ra_valve.THROTTLING_MODES], "flow": _ra_why(share=0.4), "flow enough": _ra_why(share=0.5),
-    "cooling": _ra_why(cooling=True), "observe": _ra_why(_DsConfig.from_mapping({_br_const.CONF_PUMP_DUTY_MODE: "observe"})),
-    "room setpoint": [_ra_why(_DsConfig.from_mapping({_br_const.CONF_PUMP_DUTY_MODE: "control", _br_const.CONF_SPACE_SETPOINT_ENTITY: "number.x", _br_const.CONF_SPACE_SETPOINT_UNIT: unit}))
+_rv_got = {
+    "enters": _rv_why(), "valve": [_rv_why(mixing_valve_mode=mode) for mode in _rv_valve.THROTTLING_MODES], "flow": _rv_why(share=0.4), "flow enough": _rv_why(share=0.5),
+    "cooling": _rv_why(cooling=True), "observe": _rv_why(_DsConfig.from_mapping({_br_const.CONF_PUMP_DUTY_MODE: "observe"})),
+    "room setpoint": [_rv_why(_DsConfig.from_mapping({_br_const.CONF_PUMP_DUTY_MODE: "control", _br_const.CONF_SPACE_SETPOINT_ENTITY: "number.x", _br_const.CONF_SPACE_SETPOINT_UNIT: unit}))
                       for unit in ("indoor", "flow")],
 }
 R.check("a house stays out behind a throttling valve, short of flow, and where the pump does not follow the plan",
-        _ra_got == {"enters": None, "valve": ["throttled_valve"] * len(_ra_valve.THROTTLING_MODES), "flow": "minimum_flow", "flow enough": None, "cooling": "pump_not_driven",
-                    "observe": "pump_not_driven", "room setpoint": ["pump_not_driven", None]}, str(_ra_got))
-_ra_group = _ra_opt.model.params.zone_groups[0]
-_ra_slot = _ra_group.actuation_slot
-_ra_mine = [_ra.controlled(g) for g in (
-    _ra_group, replace(_ra_group, actuation_slot=None), replace(_ra_group, actuation_slot=replace(_ra_slot, control_mode="monitor")),
-    replace(_ra_group, rooms=("climate.a", "climate.b")), replace(_ra_group, actuation_slot=replace(_ra_slot, climate_entities=("climate.a", "climate.b"))))]
-R.check("a room is controlled where a person chose it: one room, one thermostat", _ra_mine == [True, False, False, False, False], str(_ra_mine))
+        _rv_got == {"enters": None, "valve": ["throttled_valve"] * len(_rv_valve.THROTTLING_MODES), "flow": "minimum_flow", "flow enough": None, "cooling": "pump_not_driven",
+                    "observe": "pump_not_driven", "room setpoint": ["pump_not_driven", None]}, str(_rv_got))
+_rv_group = _rv_opt.model.params.zone_groups[0]
+_rv_slot = _rv_group.actuation_slot
+_rv_mine = [_ra.controlled(g) for g in (
+    _rv_group, replace(_rv_group, actuation_slot=None), replace(_rv_group, actuation_slot=replace(_rv_slot, control_mode="monitor")),
+    replace(_rv_group, rooms=("climate.a", "climate.b")), replace(_rv_group, actuation_slot=replace(_rv_slot, climate_entities=("climate.a", "climate.b"))))]
+R.check("a room is controlled where a person chose it: one room, one thermostat", _rv_mine == [True, False, False, False, False], str(_rv_mine))
 
 # --- The live plan knows nothing of it ---
-_ra_bare = _ra_plant.chosen(mode="monitor")
-_ra_plans = [o.optimize(inputs=i) for o, i in (_ra_plant.chosen(), _ra_bare)]
+_rv_bare = _rv_plant.chosen(mode="monitor")
+_rv_plans = [o.optimize(inputs=i) for o, i in (_rv_plant.chosen(), _rv_bare)]
 R.check("the plan that runs is to the bit the plan of the same house with no room chosen",
-        _ra_plans[0].power_schedule == _ra_plans[1].power_schedule and _ra_plans[0].objective_value == _ra_plans[1].objective_value
-        and _ra_plans[0].zone_temps == _ra_plans[1].zone_temps)
+        _rv_plans[0].power_schedule == _rv_plans[1].power_schedule and _rv_plans[0].objective_value == _rv_plans[1].objective_value
+        and _rv_plans[0].zone_temps == _rv_plans[1].zone_temps)
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

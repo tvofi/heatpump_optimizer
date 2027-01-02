@@ -17079,54 +17079,54 @@ R.check("a trajectory with hot water copies no weather series", _OzWeather.copie
 # ---------------------------------------------------------------------
 R.section("R13-NZONE-ROOM-LAW: how open a thermostat is, and what closed rooms do to the water")
 
-import room_plant as _rl_plant  # noqa: E402
-from heatpump_optimizer import emitters as _rl_em, room_law as _rl  # noqa: E402
+import room_plant as _rw_plant  # noqa: E402
+from heatpump_optimizer import emitters as _rw_em, room_law as _rl  # noqa: E402
 
-_rl_one, _rl_ours = np.ones(1), np.array([True])
+_rw_one, _rw_ours = np.ones(1), np.array([True])
 
 
-def _rl_open(setpoints, air, flow, ours):
+def _rw_open(setpoints, air, flow, ours):
     return _rl.openings(np.array(setpoints, float)[:, None], np.array(air, float)[:, None], np.array(flow, float), np.array(ours))[:, 0]
 
 
-_rl_row = [float(_rl_open([20.0], [air], [9.0], [False])[0]) for air in (19.0, 19.5, 19.75, 20.0, 20.5, 21.0)]
-R.check("a thermostat is half open at its setpoint, open half a kelvin under it and closed half a kelvin over it", _rl_row == [1.0, 1.0, 0.75, 0.5, 0.0, 0.0], str(_rl_row))
-_rl_ends = _rl_open([np.inf, -np.inf], [40.0, 5.0], [1.0, 1.0], [False, False]).tolist()
-R.check("a room without a thermostat is open and one that is off is closed, whatever the temperature", _rl_ends == [1.0, 0.0], str(_rl_ends))
-_rl_lift = _rl_open([20.0, 20.0, 20.0], [21.0, 21.5, 21.0], [0.8, 0.8, 9.0], [True, True, False])
+_rw_row = [float(_rw_open([20.0], [air], [9.0], [False])[0]) for air in (19.0, 19.5, 19.75, 20.0, 20.5, 21.0)]
+R.check("a thermostat is half open at its setpoint, open half a kelvin under it and closed half a kelvin over it", _rw_row == [1.0, 1.0, 0.75, 0.5, 0.0, 0.0], str(_rw_row))
+_rw_ends = _rw_open([np.inf, -np.inf], [40.0, 5.0], [1.0, 1.0], [False, False]).tolist()
+R.check("a room without a thermostat is open and one that is off is closed, whatever the temperature", _rw_ends == [1.0, 0.0], str(_rw_ends))
+_rw_lift = _rw_open([20.0, 20.0, 20.0], [21.0, 21.5, 21.0], [0.8, 0.8, 9.0], [True, True, False])
 R.check("where the open rooms carry less than the pump's least flow, our setpoints rise by one amount until they carry it, and no other's does",
-        abs(0.8 * (_rl_lift[0] + _rl_lift[1]) - 1.0) < 2e-3 and abs(_rl_lift[0] - _rl_lift[1] - 0.5) < 1e-9 and _rl_lift[2] == 0.0, str(_rl_lift))
-_rl_enough = _rl_open([20.0, 20.0], [20.0, 21.0], [2.0, 2.0], [True, True]).tolist()
-R.check("null: with flow enough no setpoint is lifted", _rl_enough == [0.5, 0.0], str(_rl_enough))
-_rl_silent = _rl_open([20.0, 20.0], [20.0, 21.0], [0.0, 1.0], [False, True])
-R.check("a thermostat that does not answer counts for no flow, so our room opens whole", abs(_rl_silent[1] - 1.0) < 2e-3 and _rl_silent[0] == 0.5, str(_rl_silent))
+        abs(0.8 * (_rw_lift[0] + _rw_lift[1]) - 1.0) < 2e-3 and abs(_rw_lift[0] - _rw_lift[1] - 0.5) < 1e-9 and _rw_lift[2] == 0.0, str(_rw_lift))
+_rw_enough = _rw_open([20.0, 20.0], [20.0, 21.0], [2.0, 2.0], [True, True]).tolist()
+R.check("null: with flow enough no setpoint is lifted", _rw_enough == [0.5, 0.0], str(_rw_enough))
+_rw_silent = _rw_open([20.0, 20.0], [20.0, 21.0], [0.0, 1.0], [False, True])
+R.check("a thermostat that does not answer counts for no flow, so our room opens whole", abs(_rw_silent[1] - 1.0) < 2e-3 and _rw_silent[0] == 0.5, str(_rw_silent))
 
-_rl_p = _rl_plant.chosen(emitter=(1.0, 3.0))[0].model.params
-_rl_uas, _rl_name = np.array(_rl_em.nzone_start_uas(_rl_p)), np.array(_rl_em.nzone_nameplate_uas(_rl_p))
-_rl_first = np.array([_rl_em.nzone_first_ua(_rl_p, g) for g in _rl_p.zone_groups])
+_rw_p = _rw_plant.chosen(emitter=(1.0, 3.0))[0].model.params
+_rw_uas, _rw_name = np.array(_rw_em.nzone_start_uas(_rw_p)), np.array(_rw_em.nzone_nameplate_uas(_rw_p))
+_rw_first = np.array([_rw_em.nzone_first_ua(_rw_p, g) for g in _rw_p.zone_groups])
 R.check("the law's conductance is the weaker of the nameplate's and the first figure, a room at a time",
-        np.array_equal(_rl_uas, np.minimum(_rl_name, _rl_first)) and (_rl_uas < _rl_name).any(), f"{_rl_uas} {_rl_name} {_rl_first}")
-_rl_weak = replace(_rl_p, max_electrical_power=0.2)
-R.check("null: a nameplate weaker than the first figure is the figure", _rl_em.nzone_start_uas(_rl_weak) == _rl_em.nzone_nameplate_uas(_rl_weak))
-_rl_no_loss = replace(_rl_p, zone_groups=(replace(_rl_p.zone_groups[0], ua_share=0.0), _rl_p.zone_groups[1]))
-R.check("a room that loses nothing has no first figure, and takes the nameplate's", _rl_em.nzone_start_uas(_rl_no_loss)[0] == _rl_em.nzone_nameplate_uas(_rl_no_loss)[0] > 0.0)
+        np.array_equal(_rw_uas, np.minimum(_rw_name, _rw_first)) and (_rw_uas < _rw_name).any(), f"{_rw_uas} {_rw_name} {_rw_first}")
+_rw_weak = replace(_rw_p, max_electrical_power=0.2)
+R.check("null: a nameplate weaker than the first figure is the figure", _rw_em.nzone_start_uas(_rw_weak) == _rw_em.nzone_nameplate_uas(_rw_weak))
+_rw_no_loss = replace(_rw_p, zone_groups=(replace(_rw_p.zone_groups[0], ua_share=0.0), _rw_p.zone_groups[1]))
+R.check("a room that loses nothing has no first figure, and takes the nameplate's", _rw_em.nzone_start_uas(_rw_no_loss)[0] == _rw_em.nzone_nameplate_uas(_rw_no_loss)[0] > 0.0)
 
 # One of two rooms closed: the other alone carries the heat, so the water stands above today's command by what that takes.
-_rl_model = _rl_plant.chosen(emitter=(1.0, 3.0))[0].model
-_rl_node, _rl_heat = np.array([[20.0] * 3, [18.0] * 3]), np.array([1.0, 0.0, 50.0])
+_rw_model = _rw_plant.chosen(emitter=(1.0, 3.0))[0].model
+_rw_node, _rw_heat = np.array([[20.0] * 3, [18.0] * 3]), np.array([1.0, 0.0, 50.0])
 
 
-def _rl_shift(ceilings):
-    law = _rl.RoomLaw(np.tile(ceilings, (3, 1)), _rl_uas, np.full(2, 9.0), np.ones(2, bool))
-    return _rl.command_shift(_rl_model, law, _rl_heat, _rl_node, _rl_node)
+def _rw_shift(ceilings):
+    law = _rl.RoomLaw(np.tile(ceilings, (3, 1)), _rw_uas, np.full(2, 9.0), np.ones(2, bool))
+    return _rl.command_shift(_rw_model, law, _rw_heat, _rw_node, _rw_node)
 
 
-_rl_all = (_rl_heat[0] + float(_rl_uas @ _rl_node[:, 0])) / _rl_uas.sum()
-_rl_want = (20.0 + 1.0 / _rl_uas[0]) - _rl_all
-_rl_got = _rl_shift([25.0, 10.0])
+_rw_all = (_rw_heat[0] + float(_rw_uas @ _rw_node[:, 0])) / _rw_uas.sum()
+_rw_want = (20.0 + 1.0 / _rw_uas[0]) - _rw_all
+_rw_got = _rw_shift([25.0, 10.0])
 R.check("with one room closed the command rises by the water the open one needs less what all would, by the weaker figure",
-        abs(_rl_got[0] - min(_rl_want, _rl_model.params.flow_heat_c - _rl_all)) < 1e-9 and _rl_got[0] > 1.0, f"{_rl_got} want {_rl_want}")
-R.check("no heat asks for no shift, and a command already at the hottest flow has none left", _rl_got[1] == 0.0 and _rl_got[2] == 0.0, str(_rl_got))
-R.check("null: with every room open the shift is exactly 0", _rl_shift([25.0, 25.0]).tolist() == [0.0, 0.0, 0.0])
+        abs(_rw_got[0] - min(_rw_want, _rw_model.params.flow_heat_c - _rw_all)) < 1e-9 and _rw_got[0] > 1.0, f"{_rw_got} want {_rw_want}")
+R.check("no heat asks for no shift, and a command already at the hottest flow has none left", _rw_got[1] == 0.0 and _rw_got[2] == 0.0, str(_rw_got))
+R.check("null: with every room open the shift is exactly 0", _rw_shift([25.0, 25.0]).tolist() == [0.0, 0.0, 0.0])
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
