@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ledger.py:_saving_parts RETURN_DEL 2b0a38bc",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return {\"cheaper_hours_sek\": hours_sek, \"cooler_rooms_sek\": cooler, \"less_energy_sek\": round(fewer_kwh - cooler, 2)}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}
