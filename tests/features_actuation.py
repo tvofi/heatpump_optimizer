@@ -11860,6 +11860,7 @@ R.section("R13-SEAM-HOLD-LEDGER: one hold per entity, given back by its own reco
 # unload and removal. What an entity reads is what the last call left it at, so a check is on the device, not on the code.
 from heatpump_optimizer import coordinator as _hl_cm, issues as _hl_issues, number_restore as _hl_nr, off_restore as _hl_or  # noqa: E402
 from heatpump_optimizer import fault_hold as _hl_fh, pump_slots as _hl_ps, supply_hold as _hl_sh  # noqa: E402
+from homeassistant.helpers import entity_registry as _hl_er  # noqa: E402
 from plants import learners_of as _hl_learners  # noqa: E402
 
 _HL_SILENT, _HL_SPACE = "switch.hp_silent", "switch.space_pump"
@@ -12375,23 +12376,36 @@ R.check("two entities that trade slots while one is away both go back to what th
         list(_hl_td.values()) == [[]] * 4, f"{_hl_td}")
 
 
-async def _hl_renamed(gone):
-    """The valve under another entity id, showing what it was last written: what it goes back to."""
+async def _hl_renamed(duties, leave, kept):
+    """Every entity under another name while it is held, ``kept`` in the registry or not, and the plan going on as it was: what does
+    not read what it read before the optimizer after ``leave``."""
     hass, entry = _hl_plant()
-    await _hl_start(hass, entry)
+    base, names = _hl_read(hass), _hl_er.async_get(hass)
+    for entity in base if kept else ():
+        names.add(entity, unique_id=entity, id=f"id of {entity}")
+    await _hl_start(hass, entry, duties)
     await _hl_gone(hass, entry, False)
-    _hl_or._RECORDS[entry].armed["mixing_valve_target"] = _hl_or.Hold("number.valve", 22.0, written=20.0)
-    hass.states.set("number.valve_new", FakeState("20", unit="°C", attributes=dict(hass.states.get("number.valve").attributes)))
-    if gone:
-        del hass.states._states["number.valve"]
-    entry.data["mixing_valve_write_entity"] = "number.valve_new"
-    await _hl_start(hass, entry, minute=20)
-    return _hl_or._RECORDS[entry].armed["mixing_valve_target"].before, _hl_or._RECORDS[entry].left
+    for key, old in _HL_KEYS.items():
+        hass.states._states[old + "_new"] = hass.states._states.pop(old)
+        entry.data[key] = old + "_new"
+        if kept:
+            names.entities[old + "_new"] = names.entities.pop(old)
+    await _hl_start(hass, entry, duties, 4)
+    if leave == "off":
+        await _hl_off(hass, entry)
+    else:
+        await _hl_gone(hass, entry, True)
+    if leave == "remove":
+        await _rb_integ.async_remove_entry(hass, entry)
+        _r11ar_settle(hass)
+    now = _hl_read(hass, [f"{e}_new" if e in _HL_KEYS.values() else e for e in base])
+    return [e for e in base if now.get(f"{e}_new", now.get(e)) != base[e]]
 
 
-_hl_rn = {gone: _hl_run(_hl_renamed(gone)) for gone in (True, False)}
-R.check("an entity renamed while it is held takes its value before along; null: with the old one still there the new one is another device, with its own",
-        _hl_rn == {True: (22.0, []), False: (20.0, [])}, f"{_hl_rn}")
+_hl_rn = {(d[0], leave, kept): _hl_run(_hl_renamed(d, leave, kept))
+          for d in ("ssssssss", "dddddddd", "--------") for leave in ("off", "disable", "remove") for kept in (True, False)}
+R.check("entities renamed while they are held go back to what they read before, though the plan moves none of them after",
+        all(v == [] for v in _hl_rn.values()), f"{ {k: v for k, v in _hl_rn.items() if v != []} }")
 
 
 # The ledger's own rules, one at a time, on a consumer that only notes what it is sent.
@@ -12511,14 +12525,26 @@ async def _hl_doubted():
             u.entry = FakeEntry(entry_id=u.entry.entry_id)
             await u.give()
             _hl_u[name], _HL_U[name] = u.sent, want
-    for kind, state, want in (("number", "7", 5.0), ("switch", "on", 1.0)):  # a new entity where the old one was deleted
-        async with _HlUnit(f"{kind}.u", state, baseline_of=lambda h, e: {"on": 1.0}.get(h.states.get(e).state) or 7.0) as u:
+    # An entity in the slot of one that is gone: the same by its registry id, or where that is not kept by what it shows.
+    for name, ids, written, there, want in (
+            ("the same by id", ("a", "a"), 1.0, False, (5.0, 0)), ("another by id", ("a", "b"), 7.0, False, (7.0, 1)),
+            ("the same by its value", (None, None), 7.0, False, (5.0, 0)), ("the old one not kept", (None, "b"), 7.0, False, (5.0, 0)),
+            ("another by its value", (None, None), 6.0, False, (7.0, 1)), ("nobody knows what was written", ("a", None), None, False, (7.0, 1)),
+            ("the old one is there", (None, None), 7.0, True, (7.0, 0))):
+        async with _HlUnit(state="7") as u:
+            for entity, known in zip(("number.old", "number.u"), ids):
+                if known:
+                    _hl_er.async_get(u.hass).add(entity, unique_id=entity, id=known)
+            if there:
+                u.hass.states.set("number.old", FakeState("7"))
+            (await _hl_or._armed_record(u.hass, u.entry)).left = [("_hl_u", _hl_or.Hold("number.old", 5.0, written=written, registry_id=ids[0]))]
+            await u.give(only=())
             await u.arm()
-            held = u.held
-            held.left = [("_hl_u", _hl_or.Hold(f"{kind}.old", 5.0 if kind == "number" else 0.0, written=held.armed.pop("_hl_u").before))]
-            await u.arm()
-            _hl_u[f"another {kind} in the slot"] = held.armed["_hl_u"].before, len(held.left)
-            _HL_U[f"another {kind} in the slot"] = want, int(kind == "switch")
+            _hl_u[name], _HL_U[name] = (u.held.armed["_hl_u"].before, len(u.held.left)), want
+    shown = FakeHass({"select.m": FakeState("Heating"), "switch.s": FakeState("off"), "number.n": FakeState("38.04")})
+    _hl_u["what an entity shows"] = [_hl_or._shows(shown, e, v) for e, v in (
+        ("select.m", "heat"), ("select.m", "DHW"), ("switch.s", 0.0), ("switch.s", 1.0), ("number.n", 38.0), ("number.n", 37.0), ("number.x", 38.0))]
+    _HL_U["what an entity shows"] = [True, False, True, False, True, False, False]
 
 
 async def _hl_twice():

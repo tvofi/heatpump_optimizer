@@ -312,7 +312,7 @@ _MODE = Domain("choice", null=True, choices=tuple(MODES))
 def _hold(at: str, value: Domain = Domain("real", null=True)) -> dict[str, Domain | str]:
     """The leaves of one ``off_restore.Hold`` of ``value``'s kind stored at ``at``."""
     return {f"{at}/entity_id": _TEXT._replace(whole=_ARMED), f"{at}/value": value._replace(whole=_ARMED),
-            f"{at}/written": value, f"{at}/fixed": _FLAG, f"{at}/owed_since": _AT0}
+            f"{at}/written": value, f"{at}/fixed": _FLAG, f"{at}/owed_since": _AT0, f"{at}/registry_id": _TEXT}
 
 
 DOMAINS: dict[str, dict[str, Domain | str]] = {

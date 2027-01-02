@@ -70,6 +70,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 from weakref import WeakKeyDictionary
 
 from homeassistant.core import HassJob, HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
@@ -77,9 +78,9 @@ from . import entry_tasks, fault_hold, hold_migration, issues
 from .const import DOMAIN, MODE_OFF, finite_float
 from .drift import stored_instant
 from .entry_config import EntryConfig
-from .inputs import reads_on, switch_reads
+from .inputs import read_setpoint, reads_on, switch_reads
 from .log_latch import log_held
-from .pump_mode import MODES
+from .pump_mode import MODES, resolve
 from .store import QuarantiningStore, load_mapping, save_held
 from .write_record import Standing, by_person, delivers_to
 
@@ -179,7 +180,8 @@ class Hold:
     readable: nothing is written back then, and the entry only keeps a later reading from
     being taken for one. ``fixed``: ``before`` is the writer's ``neutral``, no reading.
     ``written``: the last value that landed, None from the next write's arm until that one has landed.
-    ``owed_since``: the first failed try to give it back.
+    ``owed_since``: the first failed try to give it back. ``registry_id``: what Home Assistant's registry calls
+    the entity whatever its name, None for one it does not keep.
     """
 
     entity_id: str
@@ -187,12 +189,13 @@ class Hold:
     fixed: bool = False
     written: Any = None
     owed_since: datetime | None = None
+    registry_id: str | None = None
 
     def as_row(self) -> dict[str, Any]:
         """The hold as the record keeps it; what is unset is left out."""
         return {"entity_id": self.entity_id, "value": self.before, **{k: v for k, v in (
             ("fixed", self.fixed or None), ("written", self.written),
-            ("owed_since", self.owed_since and self.owed_since.isoformat())) if v is not None}}
+            ("owed_since", self.owed_since and self.owed_since.isoformat()), ("registry_id", self.registry_id)) if v is not None}}
 
 
 @dataclass(frozen=True)
@@ -340,7 +343,7 @@ def _hold_of(stored: Mapping[str, Any]) -> Hold | None:
     if value is None and stored["value"] is not None:
         return None
     return Hold(stored["entity_id"], value, stored.get("fixed") is True, written,
-                stored_instant(stored.get("owed_since")))
+                stored_instant(stored.get("owed_since")), stored.get("registry_id"))
 
 
 def _holds_of(owner: Any, raw: Mapping[str, Any]) -> tuple[dict[str, Hold], list[tuple[str, Hold]]]:
@@ -485,22 +488,73 @@ async def async_arm(
     held = await _armed_record(hass, entry)
     if key in held.busy or not await may_write(hass, entry):
         return False
-    hold = held.armed.get(key)
-    if hold is not None and not restorer.would_arm(hold):
-        if _leave(held, key, hold, restorer):
-            await _restore_one(hass, entry, config, held, key, hold, "rearm")
-        hold = None
+    hold = await _current(hass, entry, config, held, key, restorer)
     if hold is None and _reads_off(hass, restorer):
         return True  # already off, and not by the optimizer: written, never claimed
     if hold is None or (hold.before is None and not restorer.write_unread):
-        baseline = _captured(hass, entry, held, key, restorer, before)
+        baseline = _captured(hass, entry, key, restorer, before)
         if baseline is None and not restorer.write_unread:
             return False
-        held.armed[key] = hold = Hold(restorer.entity_id, baseline, restorer.neutral is not None)
+        held.armed[key] = hold = Hold(
+            restorer.entity_id, baseline, restorer.neutral is not None, registry_id=_registry_id(hass, restorer.entity_id))
         await _save(held)
     _not_owed(hass, entry, hold)
     await _in_doubt(held, hold)
     return True
+
+
+async def _current(
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, held: _Held, key: str, restorer: Restorer,
+) -> Hold | None:
+    """The hold on the entity ``key``'s slot names now; one on another entity is given back first, or waits in ``left``."""
+    hold = held.armed.get(key)
+    leaves = hold is not None and not restorer.would_arm(hold) and _leave(held, key, hold, restorer)
+    if held.left and _follow(hass, held, config):
+        await _save(held)
+    if leaves:
+        await _restore_one(hass, entry, config, held, key, hold, "rearm")
+    return held.armed.get(key)
+
+
+def _registry_id(hass: HomeAssistant, entity_id: str) -> str | None:
+    return getattr(er.async_get(hass).entities.get(entity_id), "id", None)
+
+
+def _follow(hass: HomeAssistant, held: _Held, config: Any) -> bool:
+    """Put each hold in ``left`` under a slot that names its entity now, also by a new name; whether one moved."""
+    moved = False
+    for was, hold in list(held.left):
+        for key in (was, *_FACTORIES):
+            restorer = _restorer(key, config)
+            if key in held.armed or restorer is None or not (
+                    restorer.would_arm(hold) or (key == was and _renamed(hass, hold, restorer))):
+                continue
+            held.left.remove((was, hold))
+            held.armed[key], hold.entity_id = hold, restorer.entity_id
+            hold.registry_id, moved = _registry_id(hass, hold.entity_id), True
+            break
+    return moved
+
+
+def _renamed(hass: HomeAssistant, hold: Hold, restorer: Restorer) -> bool:
+    """Whether ``restorer``'s entity is ``hold``'s by another name: the registry says so, or where it keeps one of the
+    two not, the old name is gone and the new one shows the value last written."""
+    if not restorer.is_entity or hold.fixed is not (restorer.neutral is not None) or hass.states.get(hold.entity_id) is not None:
+        return False
+    now = _registry_id(hass, restorer.entity_id)
+    return now == hold.registry_id if now and hold.registry_id else _shows(hass, restorer.entity_id, hold.written)
+
+
+def _shows(hass: HomeAssistant, entity_id: str, value: Any) -> bool:
+    """Whether the entity reads ``value``, a hold's, as it was written."""
+    text = getattr(hass.states.get(entity_id), "state", None)
+    if value is None or text is None:
+        return False
+    if value in MODES:
+        return resolve(text) == value
+    if entity_id.startswith(_ON_OFF):
+        return reads_on(text, entity_id) is bool(value)
+    return any(read is not None and abs(read - value) <= 0.1 for read in (finite_float(text), read_setpoint(hass, entity_id)))
 
 
 async def _in_doubt(held: _Held, hold: Hold) -> None:
@@ -530,13 +584,9 @@ def _leave(held: _Held, key: str, hold: Hold, restorer: Restorer) -> bool:
 
 
 def _captured(
-    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, held: _Held, key: str, restorer: Restorer, before: Any,
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, restorer: Restorer, before: Any,
 ) -> Any:
-    """The value before a first write, or None unreadable (logged once, written or not).
-
-    An entity that shows the value last written to the one it follows, which is gone from Home Assistant, is that one
-    under another name: its value before moves along. Not so an on/off one, which may show that value by chance.
-    """
+    """The value before a first write, or None unreadable (logged once, written or not)."""
     if restorer.neutral is not None:
         return restorer.neutral
     baseline = before if before is not None else (
@@ -544,10 +594,6 @@ def _captured(
     log_held(entry, f"off_restore_baseline_{key}", baseline is None,
              "No baseline readable from %s: %s, nothing to restore it to", restorer.entity_id,
              "written" if restorer.write_unread else "not written")
-    for was in [w for w in held.left if w[0] == key and baseline is not None and w[1].written == baseline
-                and not restorer.entity_id.startswith(_ON_OFF) and hass.states.get(w[1].entity_id) is None]:
-        held.left.remove(was)
-        baseline = was[1].before
     return baseline
 
 
@@ -821,24 +867,22 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
         await async_let_go(hass, entry, config, STOP)
 
     entry.async_on_unload(hass.async_add_shutdown_job(HassJob(_stop)))
-    _reslot(held, config)
+    if _reslot(hass, held, config):
+        await _save(held)
     back = _not_ours(held, config)
     for key in held.armed.keys() - back:
         _not_owed(hass, entry, held.armed[key])  # commanded again
     await async_restore(hass, entry, config, UNLOAD, only=back)
 
 
-def _reslot(held: _Held, config: Any) -> None:
-    """Put each hold under the slot that names its entity now; one that no slot names waits in ``left``."""
+def _reslot(hass: HomeAssistant, held: _Held, config: Any) -> bool:
+    """Put each hold under the slot that names its entity now; one that no slot names waits in ``left``. Whether one moved."""
+    moved = False
     for key, hold in list(held.armed.items()):
         restorer = _restorer(key, config)
         if restorer is not None and not restorer.would_arm(hold):
-            _leave(held, key, hold, restorer)
-    for was, hold in list(held.left):
-        free = [k for k in (was, *_FACTORIES) if k not in held.armed]
-        for key in [k for k in free if (r := _restorer(k, config)) is not None and r.would_arm(hold)][:1]:
-            held.left.remove((was, hold))
-            held.armed[key] = hold
+            moved = _leave(held, key, hold, restorer) or moved
+    return _follow(hass, held, config) or moved
 
 
 def _not_ours(held: _Held, config: Any) -> set[str]:
@@ -914,6 +958,8 @@ async def async_cycle(
     command any more (D16-s3-71). A latched fault holds all but Off.
     """
     held = await _armed_record(hass, entry)
+    if held.left and _follow(hass, held, config):
+        await _save(held)
     if off:
         return await async_restore(hass, entry, config, OFF)
     if fault_hold.held(entry):
