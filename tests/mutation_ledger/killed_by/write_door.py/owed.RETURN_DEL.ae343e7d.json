@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/write_door.py:owed RETURN_DEL ae343e7d",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return Sent.HELD if any(len(_raised(hass, str(target))) > RETRIES_PER_DAY for target in targets if target) else Sent.OWED",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

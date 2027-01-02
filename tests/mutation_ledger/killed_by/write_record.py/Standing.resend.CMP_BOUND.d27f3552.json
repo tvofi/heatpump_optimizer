@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/write_record.py:Standing.resend CMP_BOUND d27f3552",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        while self.resent and now - self.resent[0] > DAY_S:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`while self.resent and now - self.resent[0] >= DAY_S:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}
