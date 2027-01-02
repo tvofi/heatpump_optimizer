@@ -59,3 +59,4 @@
 1798898577 DONE finished
 1798910174 INIT r13-freq-split
 1798910186 HB alive
+1798910328 CKPT F1 F2 F4 F5 F7 reproduced at the head; repair designed snapshot 7764b07282bc
