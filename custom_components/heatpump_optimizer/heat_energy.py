@@ -210,13 +210,25 @@ class ModeDwell:
 
     segments: list[Segment] = field(default_factory=list)
     seen_at: datetime | None = None
+    #: The last cycle's read; words heard since may be later.
+    read_at: datetime | None = None
 
     def observe(self, at: datetime, duty: str | None, changed_at: datetime | None) -> None:
         """Fold one cycle's mode read; ``changed_at`` ahead of the read is the read.
         A read before the last one drops the history."""
-        seen, self.seen_at = self.seen_at, at
-        if _set_back(seen, at):
+        previous, self.read_at = self.read_at, at
+        if _set_back(previous, at):
             self.segments.clear()
+            self.seen_at = None
+        self.hear(at, duty, changed_at)
+
+    def hear(self, at: datetime, duty: str | None, changed_at: datetime | None) -> None:
+        """Fold one word, a read's or a state change's (``pump_signals.watch_plant``). A change heard
+        while the cycle was reading is later than its read, which then stands from there."""
+        seen = self.seen_at
+        if seen is not None and _after(seen, at):
+            at = seen
+        self.seen_at = at
         if changed_at is not None and _after(changed_at, at):
             changed_at = at
         if not self.segments or seen is None:
@@ -554,6 +566,10 @@ class HeatEnergyMeter:
         """Fold this cycle's duty into the dwell (:func:`observed_duty`): the actual-duty role's
         ``served`` since ``served_since`` where it read, else the mode's key, read live or not, since ``changed_at``."""
         self.dwell.observe(at, observed_duty(mode_key, live, served), changed_at if served is None else served_since)
+
+    def hear_duty(self, at: datetime, mode_key: str | None, served: str | None, since: datetime) -> None:
+        """Fold a word the pump's duty slot changed to between two reads, standing ``since``."""
+        self.dwell.hear(at, observed_duty(mode_key, mode_key is not None, served), since)
 
     def observe_cycle(
         self, at: datetime, signals: Any, heat: Any, elec_kwh: float | None, cadence_min: float,

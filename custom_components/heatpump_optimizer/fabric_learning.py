@@ -22,9 +22,15 @@ from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_COP_SCALE,
     CONF_DHW_TEMP_ENTITY,
+    CONF_COP_ENTITY,
+    CONF_BUFFER_ROOM_TEMP_ENTITY,
+    CONF_ENERGY_ENTITY,
+    CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_FLOW_METER_ENTITY,
+    CONF_HEAT_ENERGY_ENTITY,
     CONF_HEAT_PUMP_RETURN_TEMP_ENTITY,
     CONF_HOUSE_FLOW_METER_ENTITY,
+    CONF_HOUSE_RETURN_TEMP_ENTITY,
     CONF_HOUSE_SUPPLY_TEMP_ENTITY,
     CONF_POWER_ENTITY,
     CONF_SOLAR_RADIATION_ENTITY,
@@ -589,23 +595,24 @@ class Learner(NamedTuple):
 #: The room promises, how far off they were, and the drift watch's days of them.
 ROOM_BAND_KEYS = ("accuracy/lead_sigma", "accuracy/lead_counts", "accuracy/lead_pending", "accuracy/drift_days")
 _HEAT_SENSORS = (CONF_POWER_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_FLOW_METER_ENTITY, CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
+_COP_SENSORS = (*_HEAT_SENSORS, CONF_HEAT_ENERGY_ENTITY, CONF_ENERGY_ENTITY, CONF_COP_ENTITY)
 LEARNERS: dict[str, Learner] = {
     "house": Learner((HEAT_LOSS_LEARNERS[0], "vent_cusum", "internal_gains_profile"), (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY)),
     "lower": Learner((HEAT_LOSS_LEARNERS[1],), (CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY)),
     "solar": Learner(("solar_aperture",), (CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_SOLAR_RADIATION_ENTITY)),
     "curve": Learner(("curve_learner",), (CONF_INDOOR_TEMP_ENTITY,)),
     "cop": Learner((CONF_COP_SCALE, "cop_baseline_measured", "cop_health_cusum_measured", "capacity_envelope"),
-                   (CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, *_HEAT_SENSORS)),
+                   (CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, *_COP_SENSORS)),
     "flow": Learner(("flow_bias",), (CONF_OUTDOOR_TEMP_ENTITY, CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY)),
     "charge_space": Learner(("flow_bias/charge_space",), (CONF_BUFFER_TANK_TEMP_ENTITY,)),
     "coupling": Learner(("flow_bias/coupling",), (CONF_BUFFER_TANK_TEMP_ENTITY, CONF_WOOD_TANK_TOP_ENTITY, CONF_WOOD_TANK_BOTTOM_ENTITY)),
     "charge_dhw": Learner(("flow_bias/charge_dhw",), (CONF_DHW_TEMP_ENTITY,)),
-    "buffer": Learner(("buffer_cooling_rate",), (CONF_BUFFER_TANK_TEMP_ENTITY,)),
+    "buffer": Learner(("buffer_cooling_rate",), (CONF_BUFFER_TANK_TEMP_ENTITY, CONF_BUFFER_ROOM_TEMP_ENTITY)),
     "defrost": Learner(("defrost",), (CONF_OUTDOOR_TEMP_ENTITY,), "accuracy"),
     "emitter": Learner(("emitter_output", "emitter_evidence"), (
         CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_BUFFER_TANK_TEMP_ENTITY,
         CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY,
-        CONF_VALVE_OUTLET_TEMP_ENTITY, *_HEAT_SENSORS)),
+        CONF_HOUSE_RETURN_TEMP_ENTITY, CONF_FLOOR_RETURN_TEMP_ENTITY, CONF_VALVE_OUTLET_TEMP_ENTITY, *_HEAT_SENSORS)),
     "room_band": Learner(ROOM_BAND_KEYS, (CONF_INDOOR_TEMP_ENTITY,), "accuracy"),
     "draw": Learner(("accuracy/draw",), (CONF_POWER_ENTITY,), "accuracy"),
     "dhw_accuracy": Learner(("dhw_accuracy",), (CONF_DHW_TEMP_ENTITY,), "accuracy"),

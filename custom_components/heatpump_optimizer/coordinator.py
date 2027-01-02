@@ -2808,7 +2808,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self, self._spawn, self._adopt_away_override, config, self._entity_state
         )
         away_mode.watch_away_inputs(hass, entry, config, self.async_request_refresh)
-        pump_signals.watch_plant(entry, learning_freeze.stood_of(self), hass, config, _track_states, dt_util.now, lambda at, flag: self._defrost_window.observe(at, flag), lambda: self._external_heat.config.enabled)
+        pump_signals.watch_plant(entry, learning_freeze.stood_of(self), hass, config, _track_states, dt_util.now, lambda at, flag: self._defrost_window.observe(at, flag), lambda: self._external_heat.config.enabled, heat_energy.meter_of(self).hear_duty)
         pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, lambda at: pump_signals.record_immersion(self._immersion_events, at))
         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
             entry.async_create_background_task(hass, self.async_request_refresh(), name=f"{DOMAIN}_refresh"), 60.0 * config.optimization_interval)

@@ -661,13 +661,28 @@ def _flag_of(entity: str, state: Any) -> bool | None:
     return parse_bool(getattr(state, "state", None), strict=not is_flag_domain(entity))
 
 
+def _mode_of(state: Any) -> ModeCapability | None:
+    """The mode ``state`` names by the cycle's own rule (:func:`read`), or ``None``."""
+    valid, raw = pump_mode.validator_for(state), getattr(state, "state", None)
+    return pump_mode.capability(raw, strict=valid is not pump_mode.is_known) if valid(raw) else None
+
+
+def _hear_duty(key: str, state: Any, at: datetime, duty: Any) -> None:
+    """Tell ``duty`` what ``state`` says the pump serves, since when: the duty role's word, or the mode's key."""
+    since = getattr(state, "last_changed", None) or at
+    if key == CONF_HEAT_PUMP_DUTY_ENTITY:
+        duty(at, None, pump_mode.served_duty(getattr(state, "state", None)), since)
+    else:
+        mode = _mode_of(state)
+        duty(at, None if mode is None else mode.key, None, since)
+
+
 def standing(key: str, entity: str, state: Any) -> str | None:
     """The plant state the slot ``key``'s ``state`` names as standing, in the freeze's words, or ``None``."""
-    raw = getattr(state, "state", None)
     if key == CONF_HEAT_PUMP_MODE_ENTITY:
-        valid = pump_mode.validator_for(state)
-        cools = valid(raw) and pump_mode.capability(raw, strict=valid is not pump_mode.is_known).cooling
-        return FREEZE_COOLING if cools else None
+        return FREEZE_COOLING if (mode := _mode_of(state)) is not None and mode.cooling else None
+    if key == CONF_HEAT_PUMP_DUTY_ENTITY:
+        return None
     if key == CONF_EXTERNAL_HEAT_ENTITY and not is_flag_domain(entity):
         return None  # a flue probe or a stove's own words: the detector's reading
     flag = _flag_of(entity, state)
@@ -681,25 +696,29 @@ _STANDING_FLAGS = {
     CONF_HEAT_PUMP_FAULT_ENTITY: FREEZE_FAULT,
     CONF_EXTERNAL_HEAT_ENTITY: REASON_EXTERNAL_HEAT,
 }
-_PLANT_SLOTS = (CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_ONLINE_ENTITY, *_STANDING_FLAGS)
+_PLANT_SLOTS = (CONF_HEAT_PUMP_MODE_ENTITY, CONF_HEAT_PUMP_DUTY_ENTITY, CONF_HEAT_PUMP_ONLINE_ENTITY, *_STANDING_FLAGS)
 _PLANT_UNSUBS: WeakKeyDictionary[Any, Any] = WeakKeyDictionary()
 
 
 def watch_plant(
-    entry: HeatPumpOptimizerConfigEntry, stood: Stood, hass: Any, config: Any, track: Any, now: Any, defrost: Any, detecting: Any,
+    entry: HeatPumpOptimizerConfigEntry, stood: Stood, hass: Any, config: Any, track: Any, now: Any,
+    defrost: Any, detecting: Any, duty: Any,
 ) -> None:
-    """Hear the changes of the slots that freeze a learner, when any is configured.
+    """Hear the changes of the slots that freeze a learner or name the pump's duty, when any is configured.
 
     The per-cycle read supplies a signal's *level*: Home Assistant fires no
     event when a value is rewritten unchanged. These events supply what came
     and went between two reads, a defrost's minutes inside an interval of
     thirty above all. Each change marks what stood before it and what stands
     after (``learning_freeze.Stood``); a defrost's also feeds the duty window
-    (``defrost``, ``DefrostWindow.observe``). ``detecting``: whether the
-    household lets the stove's flag count. Not freshness-guarded: a change that has just
-    arrived is current.
+    (``defrost``, ``DefrostWindow.observe``), and every word of the slot that
+    names the pump's duty goes to ``duty`` (``HeatEnergyMeter.hear_duty``):
+    a rest, a defrost or a charge between two reads is then seen, and no gap.
+    ``detecting``: whether the household lets the stove's flag count. Not
+    freshness-guarded: a change that has just arrived is current.
     """
     slots = [(key, config.get(key)) for key in _PLANT_SLOTS if config.get(key)]
+    names_duty = CONF_HEAT_PUMP_DUTY_ENTITY if config.get(CONF_HEAT_PUMP_DUTY_ENTITY) else CONF_HEAT_PUMP_MODE_ENTITY
     if not slots or entry in _PLANT_UNSUBS:
         return
 
@@ -708,6 +727,8 @@ def watch_plant(
         for key, entity in (slot for slot in slots if slot[1] == data.get("entity_id")):
             if key == CONF_EXTERNAL_HEAT_ENTITY and not detecting():
                 continue  # the household turned the detection off
+            if key == names_duty:
+                _hear_duty(key, data.get("new_state"), at, duty)
             for state in (data.get("old_state"), data.get("new_state")):
                 if (why := standing(key, entity, state)) is not None:
                     stood.saw(why, at)

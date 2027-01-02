@@ -17743,6 +17743,46 @@ _le_none = _la_coord(entry_id="le_none")
 R.check("a stove flag marks nothing while the detection is off; an install with none of the five slots carries no listener",
         _le_off[:2] == ([], (None, None)) and _le_none.entry not in _la_ps._PLANT_UNSUBS, f"{_le_off}")
 
+
+def _le_words_heard(words, heard=True, late=0, **slot):
+    """The answer of the half hour over which the slot that names the duty changed to ``words`` ((minute, state), ...), and its shares.
+    ``late``: the read was taken that many minutes before the last word was heard."""
+    (key, entity), first = next(iter(slot.items())), words[0][1]
+    c = _la_coord(entry_id="le_word", **slot)
+    m, state = _la_he.meter_of(c), None
+    def read(at, minutes, raw):  # noqa: E306
+        since = _le_at(minutes)
+        if key == _la_c.CONF_HEAT_PUMP_DUTY_ENTITY:
+            m.observe_mode(at, None, False, None, _la_cm.pump_mode.served_duty(raw), since)
+        else:
+            m.observe_mode(at, _la_cm.pump_mode.resolve(raw), True, since)
+        m.observe_counters(at, None, None, configured=False, cadence_h=0.5, bounds_h=(0.2, 1.5), max_heat_kw=30.0)
+    for at in (-30, 0):
+        read(_le_at(at), -600, first)
+    for minutes, raw in words[1:]:
+        was, state = state, FakeState(raw, attributes={"options": ["Heat", "DHW", "Cool"]})
+        state.last_changed = _le_at(minutes)
+        _la_dt.freeze(_le_at(minutes + 0.01))
+        for entities, action in list(c.hass.state_listeners) if heard else ():
+            if entity in entities:
+                action(_la_ns(data={"entity_id": entity, "old_state": was, "new_state": state}))
+    _la_dt.freeze(None)
+    read(_le_at(30 - late), words[-1][0], words[-1][1])
+    a = m.attribution((1.0, 0.0))
+    return a.by, round(_la_he.dhw_share(a), 2)
+
+
+_LE_DUTY, _LE_MODE = {_la_c.CONF_HEAT_PUMP_DUTY_ENTITY: "sensor.duty"}, {_la_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m"}
+_le_said = {name: _le_words_heard(*case, **slot) for name, slot, *case in (
+    ("a defrost", _LE_DUTY, ((0, "heating"), (10, "defrost"), (16, "heating"))), ("a rest", _LE_DUTY, ((0, "heating"), (10, "idle"), (25, "heating"))),
+    ("a charge", _LE_DUTY, ((0, "heating"), (10, "dhw"), (20, "heating"))), ("silence", _LE_DUTY, ((0, "heating"), (10, "unavailable"), (11, "heating"))),
+    ("a charge nobody heard", _LE_DUTY, ((0, "heating"), (10, "dhw"), (20, "heating")), False), ("a charge on the mode", _LE_MODE, ((0, "Heat"), (10, "DHW"), (20, "Heat"))),
+    ("the mode dropped out", _LE_MODE, ((0, "Heat"), (10, "unavailable"), (11, "Heat"))), ("the last word during the read", _LE_DUTY, ((0, "heating"), (10, "dhw"), (20, "heating")), True, 10.005))}
+R.check("the words a pump's duty slot passes through between two reads are heard: a defrost or a rest is no gap, a charge is counted by its minutes, and a reading that "
+        "fell silent leaves the plan's word; null control, without the events a charge is missed",
+        _le_said == {"a defrost": ("seen", 0.0), "a rest": ("seen", 0.0), "a charge": ("seen", 0.33), "silence": ("asked", 0.0), "a charge nobody heard": ("missed", 0.0),
+                     "a charge on the mode": ("seen", 0.33), "the mode dropped out": ("asked", 0.0), "the last word during the read": ("seen", 0.5)}, f"{_le_said}")
+
 _le_unsound = {name: _la_lf.sensors_unsound(_la_lf.Facts(**facts), ("k",)) for name, facts in {
     "nothing": {}, "a defrost": {"defrosting": True, "defrosted": True}, "a boost": {"boost": "boost_space"}, "cooling": {"signals": "pump_cooling"}, "a stove": {"external_heat": True},
     "offline": {"signals": "pump_offline"}, "a fault": {"signals": "pump_fault"}, "unread": {"unusable": {"k": "stale"}}, "another unread": {"unusable": {"j": "stale"}}}.items()}
@@ -17854,10 +17894,11 @@ _LE_ROWS = {
     _la_c.CONF_OUTDOOR_TEMP_ENTITY: {"house_heat_loss_scale", "lower_floor_loss_ratio", "vent_cusum", "internal_gains_profile", "solar_aperture", "flow_bias", "defrost", *_LE_COP, *_LE_EMITTER},
     _la_c.CONF_LOWER_FLOOR_TEMP_ENTITY: {"lower_floor_loss_ratio", *_LE_EMITTER}, _la_c.CONF_SOLAR_RADIATION_ENTITY: {"solar_aperture"},
     _la_c.CONF_POWER_ENTITY: {"accuracy/draw", *_LE_COP, *_LE_EMITTER},
+    **{k: _LE_COP for k in (_la_c.CONF_HEAT_ENERGY_ENTITY, _la_c.CONF_ENERGY_ENTITY, _la_c.CONF_COP_ENTITY)}, _la_c.CONF_BUFFER_ROOM_TEMP_ENTITY: {"buffer_cooling_rate"},
     **{k: _LE_COP | _LE_EMITTER for k in (_la_c.CONF_THERMAL_POWER_ENTITY, _la_c.CONF_FLOW_METER_ENTITY, _la_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)},
     _la_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: {"flow_bias", *_LE_COP, *_LE_EMITTER},
     _la_c.CONF_BUFFER_TANK_TEMP_ENTITY: {"buffer_cooling_rate", "flow_bias/charge_space", "flow_bias/coupling", *_LE_EMITTER},
-    **{k: _LE_EMITTER for k in (_la_c.CONF_HOUSE_FLOW_METER_ENTITY, _la_c.CONF_HOUSE_SUPPLY_TEMP_ENTITY, _la_c.CONF_VALVE_OUTLET_TEMP_ENTITY)},
+    **{k: _LE_EMITTER for k in (_la_c.CONF_HOUSE_FLOW_METER_ENTITY, _la_c.CONF_HOUSE_SUPPLY_TEMP_ENTITY, _la_c.CONF_HOUSE_RETURN_TEMP_ENTITY, _la_c.CONF_FLOOR_RETURN_TEMP_ENTITY, _la_c.CONF_VALVE_OUTLET_TEMP_ENTITY)},
     _la_c.CONF_DHW_TEMP_ENTITY: {"flow_bias/charge_dhw", "dhw_accuracy"}, _la_c.CONF_WOOD_TANK_TOP_ENTITY: {"flow_bias/coupling"}, _la_c.CONF_WOOD_TANK_BOTTOM_ENTITY: {"flow_bias/coupling"}}
 _le_ids = _la_fab.learner_entities({})
 _le_swaps = {k: set(_la_fab.swapped_learners(_le_ids, {**_le_ids, k: "sensor.new"})) for k in _le_ids}
