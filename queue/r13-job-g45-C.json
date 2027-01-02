@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g45-C",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "rev-C-r13-nzone-room-law-typed",
+  "pr": null,
+  "head": "d54587cec616b24a1ecda25ff771b26b8f748616",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g45-C.md",
+  "return_refs": [
+    "refs/heads/probe/agy-review-C-r13-nzone-room-law-typed"
+  ],
+  "created_at": "2027-01-02T15:43:16Z"
+}
