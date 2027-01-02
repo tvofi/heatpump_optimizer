@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_book_open_interval.book GUARD_OFF bf0a48d0",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if source is not None and hybrid_source.observed(coord).settled is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

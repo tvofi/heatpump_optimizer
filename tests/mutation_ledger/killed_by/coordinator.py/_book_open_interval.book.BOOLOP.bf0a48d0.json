@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_book_open_interval.book BOOLOP bf0a48d0",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if source is not None and hybrid_source.observed(coord).settled is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if source is not None or hybrid_source.observed(coord).settled is None:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

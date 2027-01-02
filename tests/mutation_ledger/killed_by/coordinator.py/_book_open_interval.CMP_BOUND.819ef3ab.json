@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_book_open_interval CMP_BOUND 819ef3ab",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if read_at is not None and _utc_age_seconds(read_at, opened) > 0.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if read_at is not None and _utc_age_seconds(read_at, opened) >= 0.0:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}
