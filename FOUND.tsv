@@ -1,0 +1,2 @@
+sent (UTC)	head	finding	blocking or note	probe	settled at	how checked
+00:35	b5d3054f28	M1 a message quiet hours hold back is lost for good over a restart whose check has not found its cause again at 07:00 (floor return dead: restart 05:45-06:59, or off over 07:00; a stale sensor that reads unavailable after any restart in the night)	blocking	p_quiet_restart.py, p_quiet_more.py		
