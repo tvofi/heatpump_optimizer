@@ -2798,6 +2798,9 @@
             "title": "Sätt pumpen till {target} °C",
             "description": "Pumpens varmvattenbörvärde på {entity} ligger under {target} °C. Det här skriver {target} °C till den enheten: desinfektions- eller minimumtemperaturen som redan är konfigurerad, på enhetens eget steg och inom dess maximum."
           }
+        },
+        "abort": {
+          "not_written": "{entity} är otillgänglig eller kan inte ta emot {target} °C, så inget skrevs. Försök åtgärda igen när den kan."
         }
       }
     },

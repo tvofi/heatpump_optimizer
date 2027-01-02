@@ -34,12 +34,16 @@ from weakref import WeakKeyDictionary
 
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 
 from . import away, off_restore, pump_schedule, rooms
 from .const import CONF_OUTDOOR_TEMP_ENTITY
 from .entry_config import EntryConfig
-from .inputs import InputHealth, delivers_to
+from .inputs import InputHealth
 from .learning_freeze import PUMP_MIXED, PUMP_STILL
+from .log_latch import log_held
+from .write_door import call, send_command
+from .write_record import NOT_HELD_RETRY_S, Sent, Standing, delivers_to
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -53,8 +57,8 @@ SPACE = "circulation_space"
 DHW = "circulation_dhw"
 _ENTITY_OF = {SPACE: lambda c: c.space_circulation_pump_entity, DHW: lambda c: c.vvc_pump_entity}
 
-#: Config entry -> entity -> the state last commanded; a failed command is not recorded.
-_COMMANDED: WeakKeyDictionary[Any, dict[str, bool]] = WeakKeyDictionary()
+#: Config entry -> entity -> the state last commanded, 1.0 on; a failed command is not recorded.
+_COMMANDED: WeakKeyDictionary[Any, dict[str, Standing]] = WeakKeyDictionary()
 
 
 @dataclass
@@ -84,49 +88,70 @@ def _standing(entry: HeatPumpOptimizerConfigEntry) -> _Standing:
     return _STANDING.setdefault(entry, _Standing())
 
 
-def commanded(entry: HeatPumpOptimizerConfigEntry) -> dict[str, bool]:
+def commanded(entry: HeatPumpOptimizerConfigEntry) -> dict[str, Standing]:
     """The entry's record: what each pump was last told, empty before any command."""
     return _COMMANDED.setdefault(entry, {})
 
 
-async def _send(hass: HomeAssistant, entity_id: str, on: float) -> None:
-    await hass.services.async_call(
-        "homeassistant", "turn_on" if on else "turn_off", {"entity_id": entity_id}, blocking=True,
-    )
+def _service(entity_id: str, on: float) -> tuple[str, str, dict[str, Any]]:
+    return "homeassistant", "turn_on" if on else "turn_off", {"entity_id": entity_id}
+
+
+async def _send(hass: HomeAssistant, entity_id: str, on: float) -> Sent:
+    return await call(hass, *_service(entity_id, on), lambda: _reading(hass, entity_id) == on)
 
 
 async def command(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, pump: str, on: bool, reason: str,
     *, _for_stop: bool = False,
-) -> None:
-    """Switch ``pump`` (:data:`SPACE` or :data:`DHW`) where ``on`` is a change; never raises.
+) -> Sent:
+    """Switch ``pump`` (:data:`SPACE` or :data:`DHW`) where ``on`` is a change or the pump lost it; never raises.
 
-    Recorded only after the call succeeded: a command that failed (entity
-    briefly unavailable) is sent again on the next cycle, not remembered as
-    done. A write the restore cannot be armed for is not sent.
+    Recorded only once it landed: a command that failed is owed to the next
+    tick, not remembered as done. One the pump no longer shows is sent again
+    (:meth:`.Standing.resend`), unless somebody switched it: one that kept the
+    command past its grace and did not go away since was turned by hand. So was
+    one that showed a command whose call raised and then another. A
+    write the restore cannot be armed for is not sent.
     """
     entity_id = _ENTITY_OF[pump](EntryConfig.from_mapping(config))
-    record = commanded(entry)
-    if not entity_id or record.get(entity_id) == on or not delivers_to(hass.states.get(entity_id)):
-        return
-    try:
-        async with off_restore.writing(hass, entry, pump):  # armed and sent before any restore of it
-            if _for_stop:
-                if not off_restore.take_stop(entry, pump):
-                    return
-            elif not await off_restore.async_arm(hass, entry, config, pump):
-                return
-            await _send(hass, entity_id, on)
-    except Exception as err:  # noqa: BLE001 - a pump must never kill the cycle
-        _LOGGER.warning("Could not command pump %s: %s", entity_id, err)
-        return
-    _LOGGER.info("Pump %s → %s: %s", entity_id, "turn_on" if on else "turn_off", reason)
-    record[entity_id] = on
+    if not entity_id:
+        return Sent.HELD
+    state, now = hass.states.get(entity_id), dt_util.utcnow().timestamp()
+    reading = _shown(state)
+    if not delivers_to(state):
+        return Sent.OWED
+    told = commanded(entry).setdefault(entity_id, Standing())
+    again = told.written == on and told.resend(state, reading, 0.0, now)
+    log_held(entry, f"pump_not_held:{entity_id}", told.written == on and told.misses >= 2,
+             "Pump %s does not keep what it is told: told again every %d h", entity_id, NOT_HELD_RETRY_S // 3600)
+    if told.written == on and not again:
+        told.asked = None
+        return Sent.HELD
+    off_restore.watch_switch(hass, entry, entity_id, lambda: commanded(entry).get(entity_id))
+    async with off_restore.writing(hass, entry, pump):  # armed and sent before any restore of it
+        if not (off_restore.take_stop(entry, pump) if _for_stop else await off_restore.async_arm(hass, entry, config, pump)):
+            told.unsent()
+            return Sent.HELD
+        told.sending(float(on), reading, by_hand=True)
+        sent = await send_command(hass, *_service(entity_id, on), owner=entry, key=f"pump_command:{entity_id}",
+                          text="Could not command pump %s: %s", args=(entity_id,), arrived=lambda: _reading(hass, entity_id) == on)
+    if sent:
+        _LOGGER.info("Pump %s → %s: %s", entity_id, "turn_on" if on else "turn_off", reason)
+        told.landed(now)
+    else:
+        told.unsent(now)
+    return sent
+
+
+def _shown(state: Any) -> float | None:
+    """What a pump's ``state`` shows: 1.0 on, 0.0 off, None for any other."""
+    return {"on": 1.0, "off": 0.0}.get(str(getattr(state, "state", "")))
 
 
 def _reading(hass: HomeAssistant, entity_id: str) -> float | None:
-    """The pump's state as a restore value: 1.0 on, 0.0 off, None for any other state."""
-    return {"on": 1.0, "off": 0.0}.get(str(getattr(hass.states.get(entity_id), "state", "")))
+    """The pump's state as a restore value (:func:`_shown`)."""
+    return _shown(hass.states.get(entity_id))
 
 
 def forget_stop(entry: HeatPumpOptimizerConfigEntry) -> None:
@@ -175,7 +200,7 @@ def _house(config: EntryConfig, space: SpaceFacts) -> pump_schedule.TankHouse:
         fired_c=pump_schedule.fired_store_c(params, config, health, space.external_heat), ceiling_c=params.buffer_max_temp)
 
 
-async def async_drive_space(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, space: SpaceFacts) -> None:
+async def async_drive_space(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, space: SpaceFacts) -> Sent:
     """The space pump's command: today's answer, less the stop a proven tank adds (``pump_schedule``)."""
     held = _standing(entry)
     on, reason = pump_schedule.space_pump_follows(
@@ -186,7 +211,7 @@ async def async_drive_space(hass: HomeAssistant, entry: HeatPumpOptimizerConfigE
     held.alone = on and held.tank.holds
     if held.alone:
         on, reason = False, "the rooms are warm; the heat stays in the tank"
-    await command(hass, entry, config, SPACE, on, reason)
+    return await command(hass, entry, config, SPACE, on, reason)
 
 
 def _flow(hass: HomeAssistant, config: Any, params: Any, before: _Flow) -> _Flow:

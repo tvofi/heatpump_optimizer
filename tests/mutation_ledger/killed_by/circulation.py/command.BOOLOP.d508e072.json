@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/circulation.py:command BOOLOP d508e072",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if told.written == on and not again:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if told.written == on or not again:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -168,7 +168,7 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.util import dt as dt_util
 
-from . import arbiter_record, boost, dhw_start, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows
+from . import arbiter_record, boost, dhw_start, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, manual_plan, off_restore, pump_mode, pump_signals, quiet_windows, write_door
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
@@ -189,7 +189,7 @@ from .const import (
     MODE_OFF,
     PUMP_DUTY_MODES,
     SOLVING_MODES,
-    SPACE_SETPOINT_WATER_UNITS,
+    SPACE_SETPOINT_WATER_UNITS, finite_float,
 )
 from .arbiter_record import (
     NIGHT_KEYS as _NIGHT_KEYS,
@@ -206,19 +206,19 @@ from .entry_config import EntryConfig
 from .entry_tasks import EntryTasks
 from .freq_control import defrost_interval
 from .modbus_prefill import night_mode_write_ids, package_prefix
-from .const import finite_float
 from .tank_memory import store_probes
 from .pump_slots import (
     SETPOINT_TOLERANCE as SETPOINT_TOLERANCE, differs as _differs, entities as _entities, observed,
-    service as _service, slot_entity as _slot_entity,
+    send as _send_slot, slot_entity as _slot_entity,
 )
 from .inputs import (
-    InputReader, SetpointGrid, delivers_to, on_entity_grid, read_dhw_running, read_setpoint, reads_back, setpoint_grid, switch_reads,
-    setpoint_range_c, write_setpoint_c,
+    InputReader, SetpointGrid, on_entity_grid, read_dhw_running, read_setpoint, reads_back, setpoint_grid, switch_reads,
+    plain_number, setpoint_range_c, write_setpoint_c,
 )
 from .log_latch import log_held
 from .payload import REASON_LEGIONELLA, CurrentAction
 from .runs import supply_settled, switch_age
+from .write_record import Sent, delivers_to
 from .plan_step import PLAN_STEP_MINUTES, plan_step_index, plan_step_start, planned_value as _planned_room
 from .drift import utc_elapsed_seconds, utc_shift
 from .sysid import KIND_PROBE, KIND_SWEEP
@@ -885,7 +885,7 @@ def _feedback_running(held: ArbiterState, rec: FeedbackRun, inp: ArbiterInputs, 
     out = rec.loop_c = _on_step(held, rec, inp, now, level, hi, aim - draw)
     wanted, sent = rec.w_c - level, 0.0 if out is None else out - level
     rec.ask_k = wanted if wanted * sent > 0 and level >= _heating_floor_c(inp)[0] else 0.0
-    _note_sent(held, rec, out, base)
+    _loop_due(held, rec, out, base)
     return out
 
 
@@ -975,20 +975,22 @@ def _setpoint_limits_c(inp: ArbiterInputs) -> tuple[float | None, float | None]:
     return (low, high)
 
 
-def _note_sent(held: ArbiterState, rec: FeedbackRun, out: float | None, base: float | None) -> None:
-    """Send a loop target whenever it moves; remember it and what it replaces.
-
-    ``_write`` skips a value within :data:`SETPOINT_TOLERANCE` of its record, and a loop move can be smaller, so a target
-    that moves at all drops the record. That is the run's ``prev_c``, the bracket :func:`_cut_of` reads, and, until a
-    restore ends it, ``held.dropped``: the arbiter's last write, which :func:`_arm_space` reads after the run ended.
-    """
+def _loop_due(held: ArbiterState, rec: FeedbackRun, out: float | None, base: float | None) -> None:
+    """Mark a loop target that moves at all as due: :func:`_write` skips a value within :data:`SETPOINT_TOLERANCE` of its
+    record, and a loop move can be smaller. Nothing is recorded before it landed (D16-s2-75)."""
     recorded = held.written.get("space_setpoint")
-    if out is None or (recorded is not None and recorded[0] == out):
-        return
-    if recorded is not None:
+    rec.due, rec.base_c = None if out is None or (recorded is not None and recorded[0] == out) else out, base
+
+
+def _note_sent(held: ArbiterState, rec: FeedbackRun, out: float, base: float | None) -> None:
+    """The loop target ``out`` landed: remember it and what it replaces.
+
+    That is the run's ``prev_c``, the bracket :func:`_cut_of` reads, and, until a restore ends it, ``held.dropped``:
+    the arbiter's last write, which :func:`_arm_space` reads after the run ended.
+    """
+    if (recorded := held.written.get("space_setpoint")) is not None:
         rec.prev_c = held.dropped["space_setpoint"] = recorded[0]
-    rec.sent_c = out if out != base else None
-    held.written.pop("space_setpoint", None)
+    rec.sent_c, rec.due = out if out != base else None, None
 
 
 def _cut_of(rec: FeedbackRun | None, value: Any, observed: Any) -> bool:
@@ -1407,6 +1409,7 @@ def hold(coord: Any, now: datetime) -> None:
         if not _differs(slot, observed, value) or _clamp_cut(held, slot, value, observed, at):
             held.misses.pop(slot, None)
             _note_taken(held, slot, value)
+            log_held(inp.hass, f"arbiter_not_held:{inp.entry_id}:{slot}", False)
             if held.retry.pop(slot, None) is not None and not held.retry:
                 issues.clear_issue(coord.hass, ISSUE_IGNORED, inp.entry_id)
             continue
@@ -1443,8 +1446,10 @@ def _edited(held: ArbiterState, observed: float, now: datetime) -> bool:
 def _not_held(inp: ArbiterInputs, held: ArbiterState, slot: str, seen: dict[str, str], now: datetime) -> None:
     """A rewrite did not hold either: warn, and send it again in a few minutes (#3798: ``seen`` fills the repair)."""
     held.retry[slot] = utc_shift(now, timedelta(minutes=RETRY_MINUTES))
-    _LOGGER.warning("Pump duty: the pump does not hold a write, %s: %s (set by the optimizer: %s); retrying",
-                    seen["entity"], seen["observed"], seen["value"])
+    if held.misses.get(slot, 0) <= 2:  # the first of a run of misses tells it; the values move while it lasts
+        log_held(inp.hass, f"arbiter_not_held:{inp.entry_id}:{slot}", True,
+                 "Pump duty: the pump does not hold a write, %s: %s (set by the optimizer: %s); retrying",
+                 seen["entity"], seen["observed"], seen["value"])
     issues.create_issue(
         inp.hass,
         DOMAIN,
@@ -1457,6 +1462,22 @@ def _not_held(inp: ArbiterInputs, held: ArbiterState, slot: str, seen: dict[str,
     )
 
 
+def _value_due(held: ArbiterState, slot: str, recorded: tuple[Any, datetime] | None, value: Any) -> bool:
+    """Whether ``value`` is another than the slot's record, or the loop's move however small."""
+    return not recorded or _differs(slot, recorded[0], value) or _loop_wants(held, slot, value)
+
+
+def _loop_wants(held: ArbiterState, slot: str, value: Any) -> bool:
+    """Whether ``value`` is the feedback loop's target of this pass, due whatever the tolerance (:func:`_loop_due`)."""
+    return slot == "space_setpoint" and held.feedback is not None and held.feedback.due == value
+
+
+def _loop_landed(held: ArbiterState, slot: str, value: Any) -> None:
+    """Before ``value``'s record replaces the last one: the loop's own, where it asked for it."""
+    if held.feedback is not None and _loop_wants(held, slot, value):
+        _note_sent(held, held.feedback, value, held.feedback.base_c)
+
+
 async def _write(
     coord: Any, inp: ArbiterInputs, slot: str, value: Any, now: datetime, command: PumpCommand | None = None,
     *, release: bool = False, reason: str = "step",
@@ -1466,28 +1487,18 @@ async def _write(
     entity = _slot_entity(inp.config, slot)
     state = inp.hass.states.get(entity) if entity else None
     # A night register's value on its entity's step: the record is the value sent (#3783).
-    value = int(on_entity_grid(inp.hass, entity, value)) if entity and value is not None and slot in _NIGHT_KEYS else value
+    value = plain_number(on_entity_grid(inp.hass, entity, value)) if entity and value is not None and slot in _NIGHT_KEYS else value
     recorded = held.written.get(slot)
-    if value is None or entity is None or (recorded and not _differs(slot, recorded[0], value)):
+    if value is None or entity is None or not _value_due(held, slot, recorded, value):
         return True
     if not delivers_to(state):
         return not release  # a step skips an unavailable entity; a release still owes it (D16-k3-2)
-    key = f"arbiter_write:{slot}"
     async with off_restore.writing(inp.hass, coord.entry, CONSUMER if slot == "space_setpoint" else ROW):  # one unit
         if await _held_back(inp, coord.entry, held, slot, entity, now, release):
             return slot not in held.retry
-        service = _service(slot, state, value)
-        try:
-            if service is None:
-                await write_setpoint_c(coord.hass, entity, value)
-            else:
-                await inp.hass.services.async_call(
-                    entity.split(".", 1)[0], service[0], {"entity_id": entity, **service[1]}, blocking=True,
-                )
-        except Exception as err:  # noqa: BLE001 - retried on the next tick
-            log_held(coord.entry, key, True, "Pump duty: writing %s to %s failed: %s", value, entity, err)
+        if not await _send_slot(inp.hass, coord.entry, slot, entity, state, value):
             return False
-        log_held(coord.entry, key, False)
+        _loop_landed(held, slot, value)
         held.written[slot] = (value, now)
     _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command,
                   "release" if release else reason)
@@ -1882,26 +1893,33 @@ def on_off_service(entity_id: str, on: bool) -> tuple[str, str]:
     return entity_id.split(".", 1)[0], "turn_on" if on else "turn_off"
 
 
-async def _send_supply(hass: Any, entity_id: str, on: float) -> None:
-    await hass.services.async_call(
-        *on_off_service(entity_id, bool(on)), {"entity_id": entity_id}, blocking=True
-    )
+async def _send_supply(hass: Any, entity_id: str, on: float) -> Sent:
+    return await write_door.call(hass, *on_off_service(entity_id, bool(on)), {"entity_id": entity_id},
+                                 lambda: switch_reads(hass, entity_id) is bool(on))
 
 
-async def switch_supply(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, entity_id: str, on: bool, reason: str) -> None:
-    """Write the pump's power switch (one writer; off arms :data:`SUPPLY`; notes ``reason``); errors latched."""
+async def switch_supply(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, entity_id: str, on: bool, reason: str) -> Sent:
+    """Write the pump's power switch (one writer; off arms :data:`SUPPLY`; notes ``reason``); errors latched.
+
+    Armed, booked and disarmed only for a switch that hears the call; one that is away is owed (D16-s2-76)."""
     key = f"supply_write:{entity_id}"
+    if log_held(entry, f"supply_away:{entity_id}", not delivers_to(hass.states.get(entity_id)),
+                "Heat pump switch %s is missing or unavailable: not switched until it is back", entity_id):
+        return Sent.OWED
     try:
         async with off_restore.writing(hass, entry, SUPPLY):  # armed and sent before any restore of it
-            if await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY)):
-                await _send_supply(hass, entity_id, on)
+            if not await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY)):
+                return Sent.HELD
+            if sent := await _send_supply(hass, entity_id, on):
                 if on and switch_reads(hass, entity_id):  # the hold is over: a later off is not this one
                     await off_restore.async_disarm(hass, entry, SUPPLY)
                 log_held(entry, key, False)
                 if (coord := getattr(entry, "runtime_data", None)) is not None:
                     duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
-    except Exception as err:  # noqa: BLE001 -- the next cycle writes again
+            return sent
+    except Exception as err:  # noqa: BLE001 -- the next tick writes again
         log_held(entry, key, True, "Error toggling heat pump switch %s: %s", entity_id, err, exc_info=err)
+        return write_door.owed(hass, entity_id)
 
 
 async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> None:
@@ -1909,10 +1927,12 @@ async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> Non
 
     A switch-on (``on`` with the switch reading off) writes the mode the
     step owes ahead of it (:func:`_lead_mode`); every other write is
-    :func:`switch_supply` alone, as before.
+    :func:`switch_supply` alone, as before. One that did not arrive is the
+    step tick's to send again (``ArbiterState.supply_told``, D16-s2-02).
     """
     await _lead_mode(coord, on)
-    await switch_supply(coord.hass, coord.entry, coord.arbiter_inputs().config, entity_id, on, reason)
+    await off_restore.tell_switch(coord.hass, coord.entry, entity_id, state_for(coord).supply_told, on, switch_supply(
+        coord.hass, coord.entry, coord.arbiter_inputs().config, entity_id, on, reason))
 
 
 def cooling_mode(inp: ArbiterInputs, signals: Any = None) -> Any:
@@ -1976,13 +1996,15 @@ async def run_writers(
     held: ArbiterState, inputs: Callable[[], ArbiterInputs], writers: Sequence[Callable[[], Awaitable[Any]]],
 ) -> bool:
     """The step-derived writers in order (D16-s2-01). True, and the tick cuts the action again and runs the tail
-    once more, where a writer still owes its write or the step ended meanwhile. A released entry ends the run."""
-    owed = False
-    for write in writers:
+    once more, where a writer still owes its write or the step ended meanwhile. A released entry ends the run.
+    A tick's run of the same step again is the owing writers' alone: what landed is not sent each minute."""
+    due, held.owing, held.again = held.owing if held.again else set(), set(), False
+    for i, write in enumerate(writers):
         if inputs().entry_released:
             return False
-        owed = bool(await write()) or owed
-    return owed or not in_step(held, inputs, dt_util.now())
+        if (not due or i in due) and await write():
+            held.owing.add(i)
+    return bool(held.owing) or not in_step(held, inputs, dt_util.now())
 
 
 def cycle_supply(inp: ArbiterInputs, boosts: Any, on: bool, now: datetime | None = None) -> bool:
@@ -2060,19 +2082,21 @@ async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | 
 
 
 async def _supply_half(held: ArbiterState, wiring: SupplyWiring, step: datetime, now: datetime) -> None:
-    """Write the supply where the plan's command for ``step`` changes, or retry a held write."""
-    retry = held.supply_held or held.cooling_asked
+    """Write the supply where the plan's command for ``step`` changes, or retry a held or an owed write."""
+    retry = held.supply_held or held.cooling_asked or held.supply_owed
     if held.supply is None or (held.supply[0] == step and not retry):
         return
     inp = wiring.inputs()
     on = None if inp.entry_released else step_supply(inp, wiring.boosts, now)
-    if on is None and held.supply_held and not inp.entry_released:
+    if on is None and (held.supply_held or held.supply_owed) and not inp.entry_released:
         on = _action_supply(inp)  # a held write the plan does not speak for
     if on is None:
-        held.end_hold(now)  # a held write dies with its command
+        held.end_hold(now)  # a held write dies with its command, an owed one too
+        held.supply_told.asked = None
         return
     last, held.supply = held.supply[1], (step, on)
     if on != last or retry:
+        held.supply_told.asked = None  # unless this write asks again (:func:`write_supply`)
         await wiring.write(on)
 
 
@@ -2082,8 +2106,10 @@ async def _step_writes(held: ArbiterState, wiring: SupplyWiring, now: datetime, 
     entry) refused: Off and a stale plan are the release's (D16-s2-01, D16-s2-02)."""
     step, inp = plan_step_start(now), wiring.inputs()
     run = wiring.tail if not inp.entry_released and step_gate(inp, now) else None
-    if run is not None and held.step_cut != step:
-        wiring.recut()
+    if run is not None:
+        held.again = held.step_cut == step
+        if not held.again:
+            wiring.recut()
     held.step_cut = step
     await held.run_tail(run, **tail)
     return run is not None

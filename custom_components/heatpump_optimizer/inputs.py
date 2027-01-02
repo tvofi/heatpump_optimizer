@@ -89,6 +89,8 @@ from .entry_config import EntryConfig
 from .log_latch import log_held
 from .payload import InputProblem
 from .rooms import RoomReading, usable_c
+from .write_door import call, shows
+from .write_record import Sent, delivers_to
 from .zone_groups import ZoneGroupSpec
 
 _LOGGER = logging.getLogger(__name__)
@@ -566,9 +568,11 @@ def setpoint_and_unit(hass: Any, entity_id: str | None) -> tuple[float, Any] | N
     HVAC mode and its target the ``temperature`` attribute, in the
     instance's unit system.
     """
-    if not entity_id:
-        return None
-    state = hass.states.get(entity_id)
+    return setpoint_shown(hass, entity_id, hass.states.get(entity_id)) if entity_id else None
+
+
+def setpoint_shown(hass: Any, entity_id: str, state: Any) -> tuple[float, Any] | None:
+    """:func:`setpoint_and_unit` of one ``state`` of the entity, the present one or another."""
     raw = getattr(state, "state", None)
     if raw is None or str(raw).lower() in _NO_SETPOINT:
         return None
@@ -717,34 +721,30 @@ def _on_step(value: float, step: float, rounding: str) -> float:
     return round(turns * step, 6)
 
 
-def delivers_to(state: Any) -> bool:
-    """Whether Home Assistant delivers a service call to the entity: it has a
-    state and that state is not ``unavailable``.
-
-    Home Assistant's entity services skip an entity that is not available, so
-    a write sent there changes nothing and is never recorded as made. An
-    ``unknown`` entity is still available and takes the call (D16-s1-05).
-    """
-    return state is not None and str(getattr(state, "state", "")) != "unavailable"
-
-
 def step_bounds(hass: Any, entity_id: str, low: float, high: float) -> tuple[float, float]:
     """The lowest and the highest multiple of the entity's step inside ``[low, high]``, in its own unit; crossed where none is."""
     step = setpoint_step(hass, entity_id)
     return _on_step(low, step, "up"), _on_step(high, step, "down")
 
 
-def on_entity_grid(hass: Any, entity_id: str, value: float) -> float:
+def on_entity_grid(
+    hass: Any, entity_id: str, value: float, band: tuple[float, float] | None = None
+) -> float:
     """``value``, in the entity's own unit, on its step inside its own range.
 
     The nearest multiple of the entity's step (``setpoint_step``), its stated
     minimum rounded up onto the step and its maximum down, so the result is
-    a value the entity accepts; crossed ends give the maximum. No unit
-    conversion: the caller's value and the entity's attributes
-    (:func:`_own_range`) are both in the entity's own unit.
+    a value the entity accepts; crossed ends give the maximum, which
+    :func:`write_setpoint` refuses. ``band``, a caller's own limits, holds
+    wherever a multiple of the step lies in it (D16-s1-76); the entity's range
+    outranks it. No unit conversion: the caller's values and the entity's
+    attributes (:func:`_own_range`) are both in the entity's own unit.
     """
     step = setpoint_step(hass, entity_id)
     out = _on_step(float(value), step, "nearest")
+    if band is not None:
+        least, most = step_bounds(hass, entity_id, *band)
+        out = min(max(out, least), most) if least <= most else out
     low, high = _own_range(entity_id, hass.states.get(entity_id))
     if low is not None:
         out = max(out, _on_step(low, step, "up"))
@@ -773,6 +773,11 @@ class SetpointGrid(NamedTuple):
     step: float
     low_c: float | None
     high_c: float | None
+
+    @property
+    def half_step_k(self) -> float:
+        """Half a step, K: two values closer than this are one on the entity."""
+        return (TEMPERATURE_UNIT_TO_C.get(self.unit) or (None, 1.0))[1] * self.step / 2.0
 
     def on_step(
         self,
@@ -856,7 +861,7 @@ def quantise_setpoint_c(
     return _grid_of(hass, entity_id).on_step(value_c, rounding=rounding, lo_c=lo_c, hi_c=hi_c)
 
 
-async def write_setpoint(hass: Any, entity_id: str, value: float) -> bool:
+async def write_setpoint(hass: Any, entity_id: str, value: float) -> Sent:
     """Write ``value``, already in the entity's own unit, to a set-point entity.
 
     The one service call every set-point write goes through. The value sent
@@ -866,20 +871,27 @@ async def write_setpoint(hass: Any, entity_id: str, value: float) -> bool:
     (:func:`on_entity_grid`, the one clamp, reading :func:`_own_range`): the
     maximum rounded down onto the step, the minimum up, whichever caller asked.
     A caller's own bound (``SetpointGrid.bounded``) is the meaning of its
-    value; this one is what the entity accepts. Crossed ends send the maximum.
-    ``False``, and nothing called, for a domain with no set-point service.
+    value; this one is what the entity accepts. ``Sent.HELD``, and nothing
+    called, for a domain with no set-point service and for a range that holds
+    no multiple of the step (D16-s1-75); ``Sent.OWED`` for an entity that is away.
     """
     domain = entity_id.split(".", 1)[0]
     service = SETPOINT_SERVICES.get(domain)
     if service is None:
-        return False
+        return Sent.HELD
+    if not delivers_to(state := hass.states.get(entity_id)):
+        return Sent.OWED  # away, it states no step or range to judge the value by
     sent = on_entity_grid(hass, entity_id, value)
-    await hass.services.async_call(
-        domain, service[0],
-        {"entity_id": entity_id, service[1]: int(sent) if sent.is_integer() else sent},
-        blocking=True,
-    )
-    return True
+    low, _high = _own_range(entity_id, state)
+    if low is not None and sent < low:
+        return Sent.HELD
+    return await call(hass, domain, service[0], {"entity_id": entity_id, service[1]: plain_number(sent)},
+                      lambda: shows(hass.states.get(entity_id), service[1], sent, setpoint_step(hass, entity_id) / 2.0))
+
+
+def plain_number(value: float) -> float:
+    """``value`` as an integer where it is one: what a register or a pump that takes no decimals accepts."""
+    return int(value) if value.is_integer() else value
 
 
 class NumberReading(NamedTuple):
@@ -912,7 +924,7 @@ def number_reading(hass: Any, entity_id: str) -> NumberReading | None:
 
 async def write_setpoint_c(
     hass: Any, entity_id: str, value_c: float, rounding: str = "nearest"
-) -> bool:
+) -> Sent:
     """Write ``value_c`` degC in the unit :func:`setpoint_and_unit` reads the entity in.
 
     One rule for the read and the write, so a written set-point reads back as

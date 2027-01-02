@@ -191,174 +191,6 @@
     },
     {
       "module": "heatpump_optimizer.coordinator",
-      "qualname": "HeatPumpOptimizerCoordinator._command_frequency",
-      "state": "boost",
-      "kind": "write",
-      "domain": "number",
-      "classification": "actuator",
-      "release_owner": "off_restore:compressor_frequency",
-      "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "covered"
-      },
-      "verdict": "pass",
-      "path": "custom_components/heatpump_optimizer/coordinator.py",
-      "call_sites": [
-        {
-          "kind": "write",
-          "domain": "number",
-          "call_index": 0,
-          "line": 10583,
-          "return_response": false
-        }
-      ]
-    },
-    {
-      "module": "heatpump_optimizer.coordinator",
-      "qualname": "HeatPumpOptimizerCoordinator._command_frequency",
-      "state": "dhw_only",
-      "kind": "write",
-      "domain": "number",
-      "classification": "actuator",
-      "release_owner": "off_restore:compressor_frequency",
-      "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "covered"
-      },
-      "verdict": "pass",
-      "path": "custom_components/heatpump_optimizer/coordinator.py",
-      "call_sites": [
-        {
-          "kind": "write",
-          "domain": "number",
-          "call_index": 0,
-          "line": 10583,
-          "return_response": false
-        }
-      ]
-    },
-    {
-      "module": "heatpump_optimizer.coordinator",
-      "qualname": "HeatPumpOptimizerCoordinator._command_frequency",
-      "state": "error_exit",
-      "kind": "write",
-      "domain": "number",
-      "classification": "actuator",
-      "release_owner": "off_restore:compressor_frequency",
-      "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "covered"
-      },
-      "verdict": "pass",
-      "path": "custom_components/heatpump_optimizer/coordinator.py",
-      "call_sites": [
-        {
-          "kind": "write",
-          "domain": "number",
-          "call_index": 0,
-          "line": 10583,
-          "return_response": false
-        }
-      ]
-    },
-    {
-      "module": "heatpump_optimizer.coordinator",
-      "qualname": "HeatPumpOptimizerCoordinator._command_frequency",
-      "state": "idle",
-      "kind": "write",
-      "domain": "number",
-      "classification": "actuator",
-      "release_owner": "off_restore:compressor_frequency",
-      "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "covered"
-      },
-      "verdict": "pass",
-      "path": "custom_components/heatpump_optimizer/coordinator.py",
-      "call_sites": [
-        {
-          "kind": "write",
-          "domain": "number",
-          "call_index": 0,
-          "line": 10583,
-          "return_response": false
-        }
-      ]
-    },
-    {
-      "module": "heatpump_optimizer.coordinator",
-      "qualname": "HeatPumpOptimizerCoordinator._command_frequency",
-      "state": "partial",
-      "kind": "write",
-      "domain": "number",
-      "classification": "actuator",
-      "release_owner": "off_restore:compressor_frequency",
-      "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "covered"
-      },
-      "verdict": "pass",
-      "path": "custom_components/heatpump_optimizer/coordinator.py",
-      "call_sites": [
-        {
-          "kind": "write",
-          "domain": "number",
-          "call_index": 0,
-          "line": 10583,
-          "return_response": false
-        }
-      ]
-    },
-    {
-      "module": "heatpump_optimizer.coordinator",
-      "qualname": "HeatPumpOptimizerCoordinator._command_frequency",
-      "state": "post_upgrade",
-      "kind": "write",
-      "domain": "number",
-      "classification": "actuator",
-      "release_owner": "off_restore:compressor_frequency",
-      "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "covered"
-      },
-      "verdict": "pass",
-      "path": "custom_components/heatpump_optimizer/coordinator.py",
-      "call_sites": [
-        {
-          "kind": "write",
-          "domain": "number",
-          "call_index": 0,
-          "line": 10583,
-          "return_response": false
-        }
-      ]
-    },
-    {
-      "module": "heatpump_optimizer.coordinator",
       "qualname": "HeatPumpOptimizerCoordinator._command_valve_target",
       "state": "boost",
       "kind": "hold",
@@ -2513,19 +2345,18 @@
     },
     {
       "module": "heatpump_optimizer.heat_curve",
-      "qualname": "publish_ecl110_topics",
+      "qualname": "publish_ecl110_topics.publish_one",
       "state": "boost",
       "kind": "write",
       "domain": "mqtt",
       "classification": "actuator",
-      "release_owner": "off_restore:heat_curve_mqtt",
+      "release_owner": "none:unowned",
       "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "not_stale_flagged"
+        "mode_off": "gap",
+        "unload": "gap",
+        "remove": "gap",
+        "error_exit": "gap",
+        "post_upgrade": "gap"
       },
       "verdict": "gap",
       "path": "custom_components/heatpump_optimizer/heat_curve.py",
@@ -2534,33 +2365,25 @@
           "kind": "write",
           "domain": "mqtt",
           "call_index": 0,
-          "line": 256,
-          "return_response": false
-        },
-        {
-          "kind": "write",
-          "domain": "mqtt",
-          "call_index": 1,
-          "line": 274,
+          "line": 273,
           "return_response": false
         }
       ]
     },
     {
       "module": "heatpump_optimizer.heat_curve",
-      "qualname": "publish_ecl110_topics",
+      "qualname": "publish_ecl110_topics.publish_one",
       "state": "dhw_only",
       "kind": "write",
       "domain": "mqtt",
       "classification": "actuator",
-      "release_owner": "off_restore:heat_curve_mqtt",
+      "release_owner": "none:unowned",
       "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "not_stale_flagged"
+        "mode_off": "gap",
+        "unload": "gap",
+        "remove": "gap",
+        "error_exit": "gap",
+        "post_upgrade": "gap"
       },
       "verdict": "gap",
       "path": "custom_components/heatpump_optimizer/heat_curve.py",
@@ -2569,68 +2392,52 @@
           "kind": "write",
           "domain": "mqtt",
           "call_index": 0,
-          "line": 256,
-          "return_response": false
-        },
-        {
-          "kind": "write",
-          "domain": "mqtt",
-          "call_index": 1,
-          "line": 274,
+          "line": 273,
           "return_response": false
         }
       ]
     },
     {
       "module": "heatpump_optimizer.heat_curve",
-      "qualname": "publish_ecl110_topics",
+      "qualname": "publish_ecl110_topics.publish_one",
       "state": "error_exit",
       "kind": "write",
       "domain": "mqtt",
       "classification": "actuator",
-      "release_owner": "off_restore:heat_curve_mqtt",
+      "release_owner": "none:unowned",
       "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "not_stale_flagged"
+        "mode_off": "gap",
+        "unload": "gap",
+        "remove": "gap",
+        "error_exit": "gap",
+        "post_upgrade": "gap"
       },
-      "verdict": "pass",
+      "verdict": "gap",
       "path": "custom_components/heatpump_optimizer/heat_curve.py",
       "call_sites": [
         {
           "kind": "write",
           "domain": "mqtt",
           "call_index": 0,
-          "line": 256,
-          "return_response": false
-        },
-        {
-          "kind": "write",
-          "domain": "mqtt",
-          "call_index": 1,
-          "line": 274,
+          "line": 273,
           "return_response": false
         }
       ]
     },
     {
       "module": "heatpump_optimizer.heat_curve",
-      "qualname": "publish_ecl110_topics",
+      "qualname": "publish_ecl110_topics.publish_one",
       "state": "idle",
       "kind": "write",
       "domain": "mqtt",
       "classification": "actuator",
-      "release_owner": "off_restore:heat_curve_mqtt",
+      "release_owner": "none:unowned",
       "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "not_stale_flagged"
+        "mode_off": "gap",
+        "unload": "gap",
+        "remove": "gap",
+        "error_exit": "gap",
+        "post_upgrade": "gap"
       },
       "verdict": "gap",
       "path": "custom_components/heatpump_optimizer/heat_curve.py",
@@ -2639,33 +2446,25 @@
           "kind": "write",
           "domain": "mqtt",
           "call_index": 0,
-          "line": 256,
-          "return_response": false
-        },
-        {
-          "kind": "write",
-          "domain": "mqtt",
-          "call_index": 1,
-          "line": 274,
+          "line": 273,
           "return_response": false
         }
       ]
     },
     {
       "module": "heatpump_optimizer.heat_curve",
-      "qualname": "publish_ecl110_topics",
+      "qualname": "publish_ecl110_topics.publish_one",
       "state": "partial",
       "kind": "write",
       "domain": "mqtt",
       "classification": "actuator",
-      "release_owner": "off_restore:heat_curve_mqtt",
+      "release_owner": "none:unowned",
       "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "not_stale_flagged"
+        "mode_off": "gap",
+        "unload": "gap",
+        "remove": "gap",
+        "error_exit": "gap",
+        "post_upgrade": "gap"
       },
       "verdict": "gap",
       "path": "custom_components/heatpump_optimizer/heat_curve.py",
@@ -2674,49 +2473,34 @@
           "kind": "write",
           "domain": "mqtt",
           "call_index": 0,
-          "line": 256,
-          "return_response": false
-        },
-        {
-          "kind": "write",
-          "domain": "mqtt",
-          "call_index": 1,
-          "line": 274,
+          "line": 273,
           "return_response": false
         }
       ]
     },
     {
       "module": "heatpump_optimizer.heat_curve",
-      "qualname": "publish_ecl110_topics",
+      "qualname": "publish_ecl110_topics.publish_one",
       "state": "post_upgrade",
       "kind": "write",
       "domain": "mqtt",
       "classification": "actuator",
-      "release_owner": "off_restore:heat_curve_mqtt",
+      "release_owner": "none:unowned",
       "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "not_stale_flagged"
+        "mode_off": "gap",
+        "unload": "gap",
+        "remove": "gap",
+        "error_exit": "gap",
+        "post_upgrade": "gap"
       },
-      "verdict": "pass",
+      "verdict": "gap",
       "path": "custom_components/heatpump_optimizer/heat_curve.py",
       "call_sites": [
         {
           "kind": "write",
           "domain": "mqtt",
           "call_index": 0,
-          "line": 256,
-          "return_response": false
-        },
-        {
-          "kind": "write",
-          "domain": "mqtt",
-          "call_index": 1,
-          "line": 274,
+          "line": 273,
           "return_response": false
         }
       ]
@@ -4863,128 +4647,124 @@
       ]
     },
     {
-      "module": "heatpump_optimizer.pump_arbiter",
-      "qualname": "_write",
+      "module": "heatpump_optimizer.pump_slots",
+      "qualname": "send",
       "state": "boost",
       "kind": "write",
       "domain": "?",
       "classification": "actuator",
-      "release_owner": "off_restore:pump_arbiter_row,off_restore:pump_arbiter_space",
+      "release_owner": "none:unowned",
       "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "not_stale_flagged"
+        "mode_off": "gap",
+        "unload": "gap",
+        "remove": "gap",
+        "error_exit": "gap",
+        "post_upgrade": "gap"
       },
-      "verdict": "pass",
-      "path": "custom_components/heatpump_optimizer/pump_arbiter.py",
+      "verdict": "gap",
+      "path": "custom_components/heatpump_optimizer/pump_slots.py",
       "call_sites": [
         {
           "kind": "write",
           "domain": "?",
           "call_index": 0,
-          "line": 1647,
+          "line": 97,
           "return_response": false
         }
       ]
     },
     {
-      "module": "heatpump_optimizer.pump_arbiter",
-      "qualname": "_write",
+      "module": "heatpump_optimizer.pump_slots",
+      "qualname": "send",
       "state": "dhw_only",
       "kind": "write",
       "domain": "?",
       "classification": "actuator",
-      "release_owner": "off_restore:pump_arbiter_row,off_restore:pump_arbiter_space",
+      "release_owner": "none:unowned",
       "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "not_stale_flagged"
+        "mode_off": "gap",
+        "unload": "gap",
+        "remove": "gap",
+        "error_exit": "gap",
+        "post_upgrade": "gap"
       },
-      "verdict": "pass",
-      "path": "custom_components/heatpump_optimizer/pump_arbiter.py",
+      "verdict": "gap",
+      "path": "custom_components/heatpump_optimizer/pump_slots.py",
       "call_sites": [
         {
           "kind": "write",
           "domain": "?",
           "call_index": 0,
-          "line": 1647,
+          "line": 97,
           "return_response": false
         }
       ]
     },
     {
-      "module": "heatpump_optimizer.pump_arbiter",
-      "qualname": "_write",
+      "module": "heatpump_optimizer.pump_slots",
+      "qualname": "send",
       "state": "error_exit",
       "kind": "write",
       "domain": "?",
       "classification": "actuator",
-      "release_owner": "off_restore:pump_arbiter_row,off_restore:pump_arbiter_space",
+      "release_owner": "none:unowned",
       "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "not_stale_flagged"
+        "mode_off": "gap",
+        "unload": "gap",
+        "remove": "gap",
+        "error_exit": "gap",
+        "post_upgrade": "gap"
       },
-      "verdict": "pass",
-      "path": "custom_components/heatpump_optimizer/pump_arbiter.py",
+      "verdict": "gap",
+      "path": "custom_components/heatpump_optimizer/pump_slots.py",
       "call_sites": [
         {
           "kind": "write",
           "domain": "?",
           "call_index": 0,
-          "line": 1647,
+          "line": 97,
           "return_response": false
         }
       ]
     },
     {
-      "module": "heatpump_optimizer.pump_arbiter",
-      "qualname": "_write",
+      "module": "heatpump_optimizer.pump_slots",
+      "qualname": "send",
       "state": "idle",
       "kind": "write",
       "domain": "?",
       "classification": "actuator",
-      "release_owner": "off_restore:pump_arbiter_row,off_restore:pump_arbiter_space",
+      "release_owner": "none:unowned",
       "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "not_stale_flagged"
+        "mode_off": "gap",
+        "unload": "gap",
+        "remove": "gap",
+        "error_exit": "gap",
+        "post_upgrade": "gap"
       },
-      "verdict": "pass",
-      "path": "custom_components/heatpump_optimizer/pump_arbiter.py",
+      "verdict": "gap",
+      "path": "custom_components/heatpump_optimizer/pump_slots.py",
       "call_sites": [
         {
           "kind": "write",
           "domain": "?",
           "call_index": 0,
-          "line": 1647,
+          "line": 97,
           "return_response": false
         }
       ],
       "legacy_source": {
         "file": "dev/audit/rounds/round11/product-reads/operation.tsv",
         "legacy_lines": [
-          1610
+          97
         ],
         "legacy_states": [
           "idle",
           "baseline"
         ],
         "legacy_items": [
-          "write custom_components/heatpump_optimizer/pump_arbiter.py:1610 _write domain=? | idle",
-          "write custom_components/heatpump_optimizer/pump_arbiter.py:1610 _write domain=? | baseline"
+          "write custom_components/heatpump_optimizer/pump_slots.py:97 send domain=? | idle",
+          "write custom_components/heatpump_optimizer/pump_slots.py:97 send domain=? | baseline"
         ],
         "checks": [
           "tests/guard_pins.py::#1913 GCHV writes",
@@ -4996,57 +4776,55 @@
       }
     },
     {
-      "module": "heatpump_optimizer.pump_arbiter",
-      "qualname": "_write",
+      "module": "heatpump_optimizer.pump_slots",
+      "qualname": "send",
       "state": "partial",
       "kind": "write",
       "domain": "?",
       "classification": "actuator",
-      "release_owner": "off_restore:pump_arbiter_row,off_restore:pump_arbiter_space",
+      "release_owner": "none:unowned",
       "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "not_stale_flagged"
+        "mode_off": "gap",
+        "unload": "gap",
+        "remove": "gap",
+        "error_exit": "gap",
+        "post_upgrade": "gap"
       },
-      "verdict": "pass",
-      "path": "custom_components/heatpump_optimizer/pump_arbiter.py",
+      "verdict": "gap",
+      "path": "custom_components/heatpump_optimizer/pump_slots.py",
       "call_sites": [
         {
           "kind": "write",
           "domain": "?",
           "call_index": 0,
-          "line": 1647,
+          "line": 97,
           "return_response": false
         }
       ]
     },
     {
-      "module": "heatpump_optimizer.pump_arbiter",
-      "qualname": "_write",
+      "module": "heatpump_optimizer.pump_slots",
+      "qualname": "send",
       "state": "post_upgrade",
       "kind": "write",
       "domain": "?",
       "classification": "actuator",
-      "release_owner": "off_restore:pump_arbiter_row,off_restore:pump_arbiter_space",
+      "release_owner": "none:unowned",
       "release_paths": {
-        "mode_off": "covered",
-        "unload": "covered",
-        "remove": "covered",
-        "error_exit": "covered",
-        "post_upgrade": "covered",
-        "stale_plan": "not_stale_flagged"
+        "mode_off": "gap",
+        "unload": "gap",
+        "remove": "gap",
+        "error_exit": "gap",
+        "post_upgrade": "gap"
       },
-      "verdict": "pass",
-      "path": "custom_components/heatpump_optimizer/pump_arbiter.py",
+      "verdict": "gap",
+      "path": "custom_components/heatpump_optimizer/pump_slots.py",
       "call_sites": [
         {
           "kind": "write",
           "domain": "?",
           "call_index": 0,
-          "line": 1647,
+          "line": 97,
           "return_response": false
         }
       ]

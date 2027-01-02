@@ -48,7 +48,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from .log_latch import log_held
+from .write_door import send_command
 
 #: The device's own enum values (Tuya DP 2 on the reference unit).
 MODE_COOL = "cool"
@@ -375,16 +375,10 @@ def heating_for(state: Any, key: str | None) -> str | None:
 
 
 async def write_mode(hass: Any, entity_id: str, key: str) -> bool:
-    """Select the device mode ``key`` on ``entity_id``; False where it is not offered or the call is refused."""
+    """Select the device mode ``key`` on ``entity_id``; False where it is not offered, the entity is away or the call is refused."""
     option = option_for(hass.states.get(entity_id), key)
     if option is None:
         return False
-    key_held = f"pump_mode_write:{entity_id}"
-    try:
-        await hass.services.async_call(entity_id.split(".", 1)[0], "select_option",
-                                       {"entity_id": entity_id, "option": option}, blocking=True)
-    except Exception as err:  # noqa: BLE001 - the caller retries on its own cadence
-        log_held(hass, key_held, True, "Writing %s to %s failed: %s", option, entity_id, err)
-        return False
-    log_held(hass, key_held, False)
-    return True
+    return bool(await send_command(hass, entity_id.split(".", 1)[0], "select_option", {"entity_id": entity_id, "option": option},
+                           owner=hass, key=f"pump_mode_write:{entity_id}", text="Writing %s to %s failed: %s",
+                           args=(option, entity_id)))

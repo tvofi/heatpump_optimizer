@@ -96,7 +96,8 @@ Read the diagram as four regions.
   power switch. `away.py` reads the holiday calendar, and `services.py` refuses
   to assign a stateless entity. `coordinator.HeatPumpOptimizerCoordinator` is
   the orchestration seam that calls the core and then writes. `pump_arbiter`
-  writes the pump's mode and set-points and owns the power switch.
+  writes the pump's mode and set-points and owns the power switch. Every
+  command to a device leaves through `write_door`.
   `store.QuarantiningStore` is the persistence boundary, `open_meteo.py` owns
   the network client, and `issues.py` and `repairs.py` own the repair registry.
 - **The pure core** — the model, the optimizer, the price and tariff
@@ -170,6 +171,8 @@ custom_components/heatpump_optimizer/
 │                         #   and the lift a cold room gives the planned comfort floor
 ├── issues.py             # The repair-notice writer: raise, clear, the docs link
 ├── log_latch.py          # The transition latch for persisting conditions logged at WARNING
+├── write_door.py         # The one service call every command to a device leaves through
+├── write_record.py       # What became of a command: landed, held or owed; and whether it still stands
 ├── entry_tasks.py        # One entry's background work: what an unload refuses, cancels and awaits
 ├── comfort_band.py       # The band's cross-field rules, shared by the config
 │                         #   flow, the apply_schedule service and the thermostat

@@ -6873,7 +6873,7 @@ def _w3_owed(make, entity, arm):
         asyncio.run(coord.async_publish_ecl110_command(2.0, True, boundary=True))
     finally:
         restore.async_arm, _w3_hc.publish = real_arm, real_publish
-    return answers, first, _w3_sent(coord)[len(first):]
+    return [bool(a) for a in answers], first, _w3_sent(coord)[len(first):]
 
 
 _w3_owes = {(kind, arm): _w3_owed(make, entity, arm)
@@ -6881,7 +6881,7 @@ _w3_owes = {(kind, arm): _w3_owed(make, entity, arm)
             for arm in ("null", "drop", "refused", "raise")}
 for _w3_kind, _w3_value in (("offset", 2), ("stored", 24)):
     R.check(
-        f"kind {_w3_kind}: publish answers False for an entity gone while the arm saves, and for a write the arm "
+        f"kind {_w3_kind}: publish lands nothing for an entity gone while the arm saves, and for a write the arm "
         "refuses, and the next step boundary sends it; null control: a landed write is not resent (#4744, #4406)",
         _w3_owes[_w3_kind, "null"] == ([True], [_w3_value], [])
         and _w3_owes[_w3_kind, "drop"] == ([False, True], [], [_w3_value])

@@ -2798,6 +2798,9 @@
             "title": "Aseta pumpuksi {target} °C",
             "description": "Pumpun käyttöveden asetusarvo kohteessa {entity} on alle {target} °C. Tämä kirjoittaa {target} °C kyseiseen entiteettiin: jo määritetyn desinfiointi- tai vähimmäislämpötilan, entiteetin omalla askeleella ja sen enimmäisarvon rajoissa."
           }
+        },
+        "abort": {
+          "not_written": "{entity} ei ole käytettävissä tai ei voi ottaa vastaan arvoa {target} °C, joten mitään ei kirjoitettu. Yritä korjausta uudelleen, kun se voi."
         }
       }
     },

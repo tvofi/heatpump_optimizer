@@ -2798,6 +2798,9 @@
             "title": "Sett pumpen til {target} °C",
             "description": "Pumpens varmtvannssettpunkt på {entity} er under {target} °C. Dette skriver {target} °C til den entiteten: desinfeksjons- eller minimumstemperaturen som allerede er konfigurert, på entitetens eget trinn og innenfor dens maksimum."
           }
+        },
+        "abort": {
+          "not_written": "{entity} er utilgjengelig eller kan ikke ta imot {target} °C, så ingenting ble skrevet. Prøv rettingen igjen når den kan."
         }
       }
     },

@@ -35,7 +35,7 @@ from .const import (
     finite_float,
 )
 from .currency import adopted_currency, figure_currency
-from .inputs import write_setpoint
+from .inputs import SETPOINT_SERVICES, write_setpoint
 from .issues import clear_issue
 from .price_model import price_feed
 from .schema_lib import vol
@@ -55,22 +55,16 @@ class DhwSetpointRepairFlow(RepairsFlow):
     ) -> RepairsFlowResult:
         data = self.data or {}
         target = data.get("target")
+        told = {"entity": str(data.get("entity_id") or ""), "target": f"{float(target):.4g}" if target is not None else ""}
         if user_input is None:
-            return self.async_show_form(
-                step_id="confirm",
-                description_placeholders={
-                    "entity": str(data.get("entity_id") or ""),
-                    "target": f"{float(target):.4g}"
-                    if target is not None
-                    else "",
-                },
-            )
+            return self.async_show_form(step_id="confirm", description_placeholders=told)
         entity_id = data.get("entity_id")
         # ``value`` is the target in the entity's own unit (#1513); a notice
         # raised before it existed carries only the degC ``target``.
         value = data.get("value", target)
-        if entity_id and value is not None:
-            await write_setpoint(self.hass, str(entity_id), float(value))
+        if value is not None and str(entity_id).split(".", 1)[0] in SETPOINT_SERVICES \
+                and not await write_setpoint(self.hass, str(entity_id), float(value)):
+            return self.async_abort(reason="not_written", description_placeholders=told)  # the notice stays (D1-s3-03)
         clear_issue(self.hass, ISSUE_DHW)
         return self.async_create_entry(data={})
 
