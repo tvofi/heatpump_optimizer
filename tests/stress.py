@@ -4006,6 +4006,73 @@ def _room_history_at_scale(rows_factor: int = 1):
     return held_bytes, stored_bytes, sorted(spent)[1]
 
 
+#: The day record (R13-DAY-RECORD): one fixed ring, 16 columns of 1,344 quarters, 4 bytes a cell, and its file.
+#: B4 of D9-criteria.md: 199 bytes of retained growth a cycle.
+DAY_RECORD_STORED_MAX = 110 * 1024
+DAY_RECORD_HELD_MAX = 100 * 1024
+DAY_RECORD_GROWTH_MAX = 199
+
+
+def _day_record_at_scale(cells=None):
+    """(file bytes, every cell full and at indent 2; fixed bytes held; retained bytes a cycle while the ring fills).
+
+    ``cells`` replaces the fixed columns, for the positive control."""
+    import gc
+    import json as _dyr_json
+    import tracemalloc
+    from datetime import timezone
+    from types import SimpleNamespace
+    from heatpump_optimizer import day_record as dr, ledger
+    start = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    full = dr.Ring(codes=["a_reason_of_usual_length"] * 30)
+    for name, (scale, _lo, hi) in dr.COLUMNS.items():
+        top = {"lap": 1338, "price": 6 * scale, "cost": 3 * scale}.get(name, 29 if name in dr.WHY else min(hi, 3 * scale))
+        for place in range(dr.QUARTERS):
+            full.cells[name][place] = top
+    stored = len(_dyr_json.dumps(dr.stored(full), indent=2))
+    reader = SimpleNamespace(read=lambda _key: SimpleNamespace(ok_value=20.5))
+    tracemalloc.start()
+    rec = dr.DayRecord(None)
+    if cells is not None:
+        rec.ring.cells = cells()
+    held = tracemalloc.get_traced_memory()[0]
+
+    def cycle(k):
+        at = start + timedelta(minutes=10 * k)
+        rec.note_action({"mode": "optimizing", "space_reason": "cheap_price", "dhw_reason": "idle"}, at)
+        rec.note_settled(SimpleNamespace(actual_power_kw=1.9, actual_temp=21.0),
+                         ledger.interval_parts({"when": at, "spot_price": 1.234567, "grid_fee": 0.1}, 1 / 6),
+                         ledger.Metered(0.3, 0.1, 1 / 3, ("", 0.0), 1.9), None, reader)
+        rec.take()
+        rec.note_run((at, k % 2 == 0))
+
+    for k in range(200):
+        cycle(k)
+    gc.collect()
+    before = tracemalloc.get_traced_memory()[0]
+    for k in range(200, 800):
+        cycle(k)
+    gc.collect()
+    growth = (tracemalloc.get_traced_memory()[0] - before) / 600
+    tracemalloc.stop()
+    return stored, held, growth
+
+
+def _day_record_growing():
+    """Columns that hold a row per cell ever written: what a list that grows to its bound would keep."""
+    from heatpump_optimizer import day_record as dr
+
+    class Growing(dict):
+        def __setitem__(self, place, value):
+            super().__setitem__(place, value)
+            self.setdefault("rows", []).append((place, value))
+
+        def __missing__(self, _place):
+            return dr.NONE
+
+    return {name: Growing() for name in dr.COLUMNS}
+
+
 if __name__ == "__main__":
     R.section("Plant-axis coverage (round 9, D9-s2-71)")
     _axes_started = time.perf_counter()
@@ -6006,6 +6073,15 @@ if __name__ == "__main__":
         and _rh_two_stored > ROOM_HISTORY_STORED_MAX,
         f"stored {_rh_two_stored / 1024:.0f} KiB, held {_rh_two_held / 1024:.0f} KiB",
     )
+    _dyr_stored, _dyr_held, _dyr_growth = _day_record_at_scale()
+    R.check(
+        "the day record, full, stores under 110 KiB at indent 2, holds under 100 KiB, and grows under 199 bytes a cycle",
+        _dyr_stored <= DAY_RECORD_STORED_MAX and _dyr_held <= DAY_RECORD_HELD_MAX and _dyr_growth <= DAY_RECORD_GROWTH_MAX,
+        f"stored {_dyr_stored / 1024:.0f} KiB, held {_dyr_held / 1024:.0f} KiB, growth {_dyr_growth:.1f} B a cycle",
+    )
+    _dyr_grown = _day_record_at_scale(_day_record_growing)[2]
+    R.check("a day record that grew a row per write fails that growth limit", _dyr_grown > DAY_RECORD_GROWTH_MAX,
+            f"growth {_dyr_grown:.0f} B a cycle")
     timing_check(
         "its report costs less than one reference solve",
         _rh_report_ms < _rh_solve_ms,

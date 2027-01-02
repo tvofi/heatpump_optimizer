@@ -15835,7 +15835,7 @@ from heatpump_optimizer import entry_tasks as _ss_tasks, store as _ss_store  # n
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _SsCoord  # noqa: E402
 from homeassistant.helpers import storage as _ss_storage  # noqa: E402
 from heatpump_optimizer import pump_arbiter as _ss_arbiter, room_record as _ss_room_record  # noqa: E402
-from heatpump_optimizer import room_source as _ss_room_source, tank_memory as _ss_tanks  # noqa: E402
+from heatpump_optimizer import day_record as _ss_day_record, room_source as _ss_room_source, tank_memory as _ss_tanks  # noqa: E402
 from heatpump_optimizer.inputs import InputReading as _SsReading  # noqa: E402
 from heatpump_optimizer.manual_plan import ManualOverride as _SsOverride  # noqa: E402
 from homeassistant.util import dt as _ss_dt  # noqa: E402
@@ -15935,6 +15935,12 @@ def _ss_rooms_of(hass):
     return make
 
 
+def _ss_days_of(hass):
+    async def make(entry_id, settle=True):
+        return _ss_day_record._new_record(hass, entry_id)
+    return make
+
+
 def _ss_tanks_of(hass):
     async def make(entry_id, settle=True):
         return _ss_tanks.TankMemory(hass, entry_id)
@@ -16025,6 +16031,8 @@ async def _ss_all():
         await _ss_case("room_record", _ss_rooms_of(hass),
                        lambda r: _ss_room_record._load(r, _ss_dt.now()), _ss_learn_rooms,
                        _ss_room_record._persist, "room_history", lambda d: d.get("times")),
+        await _ss_case("day_record", _ss_days_of(hass), _ss_day_record._load,
+                       lambda r: setattr(r.ring, "last", 7), _ss_day_record._persist, "day_record", lambda d: d.get("last")),
         await _ss_case("tank_memory", _ss_tanks_of(hass), lambda m: m.async_restore(), lambda m: None,
                        lambda m: m.async_note(_ss_dt.now(), (
                            (_ss_tank_reading(None, "unavailable"), None), (_ss_tank_reading(30.0), "sensor.b"))),
@@ -16093,6 +16101,734 @@ R.check(
     _ss_saved_back == (0, True),
     f"(tasks left, stored end held) = {_ss_saved_back}",
 )
+
+
+# --- R13-DAY-RECORD: what the pump did, quarter by quarter, for two weeks -----
+import contextlib  # noqa: E402
+import logging as _dyr_logging  # noqa: E402
+import heatpump_optimizer.coordinator as _dyr_co  # noqa: E402
+from harness import ha_stop_event as _dyr_stop_event  # noqa: E402
+from types import SimpleNamespace as _DyrNs  # noqa: E402
+from unittest import mock as _dyr_mock  # noqa: E402
+from heatpump_optimizer import day_record as _dyr, diagnostics as _dyr_diag, ledger as _dyr_ledger  # noqa: E402
+from heatpump_optimizer import running_signal as _dyr_rs  # noqa: E402
+from plants import _t2_coord as _dyr_coord  # noqa: E402
+
+_DYR_T0 = datetime(2026, 12, 1, tzinfo=timezone.utc)
+_DYR_IN = {"indoor_temp_entity": ("sensor.in", 21.3), "outdoor_temp_entity": ("sensor.out", -4.0)}
+_DYR_TANK = {"dhw_temp_entity": ("sensor.dhw", 48.0)}
+_DYR_SUN = {"solar_radiation_entity": ("sensor.sun", 312.0)}
+_DYR_ROOMS = {"sensor.a": 20.0, "sensor.b": 21.0}
+_DYR_LOW = {"lower_floor_temp_entity": ("sensor.low", 20.1)}
+_DYR_BUF = {"buffer_tank_temp_entity": ("sensor.buf", 38.0)}
+_DYR_METER = {"heat_pump_power_entity": "sensor.p"}
+#: house -> (options, sensors, interval in minutes, PV (surplus kW, export price))
+_DYR_HOUSES = {
+    "meter and hot water": (_DYR_METER, {**_DYR_IN, **_DYR_TANK}, 30, (None, None)),
+    "no sensor at all": ({}, {}, 10, (None, None)),
+    "no meter, frequency": ({"compressor_freq_sensor": "sensor.hz"}, _DYR_IN, 120, (None, None)),
+    "two floors, buffer, valve": ({**_DYR_METER, "two_zone_enabled": True, "dhw_enabled": False},
+                                  {**_DYR_IN, **_DYR_LOW, **_DYR_BUF}, 10, (None, None)),
+    "solar cells": ({**_DYR_METER, "grid_fee": 0.45}, {**_DYR_IN, **_DYR_TANK, **_DYR_SUN}, 30, (0.8, 0.3)),
+    "solar cells, paid to export less": ({**_DYR_METER, "grid_fee": 0.45}, _DYR_IN, 120, (5.0, -0.1)),
+    "wood stove and buffer": ({**_DYR_METER, "external_heat_entity": "binary_sensor.stove"},
+                              {**_DYR_IN, **_DYR_BUF}, 30, (None, None)),
+    "mixing valve written": ({**_DYR_METER, "two_zone_enabled": True, "mixing_valve_mode": "smart_write"},
+                             {**_DYR_IN, **_DYR_LOW}, 120, (None, None)),
+    "no hot water": ({**_DYR_METER, "dhw_enabled": False}, _DYR_IN, 10, (None, None)),
+    "capacity tariff": ({**_DYR_METER, "peak_tariff_enabled": True, "peak_tariff_price": 60.0},
+                        {**_DYR_IN, **_DYR_TANK}, 30, (None, None)),
+    "room list, no indoor sensor": ({**_DYR_METER, "room_temperature_entities": ["sensor.a", "sensor.b"]},
+                                    _DYR_TANK, 30, (None, None)),
+}
+_DYR_COLUMN = {"indoor_temp_entity": "room", "lower_floor_temp_entity": "lower", "outdoor_temp_entity": "outdoor",
+               "dhw_temp_entity": "tank", "buffer_tank_temp_entity": "buffer", "solar_radiation_entity": "sun"}
+
+
+def _dyr_price(at):
+    """A price that differs each quarter and is not a round number."""
+    return 1.0 + (at.timestamp() // 900 % 37) / 50.0
+
+
+def _dyr_house(name, at, entry_id="test_entry"):
+    """A coordinator of the named house at ``at``, its sensors reading."""
+    options, sensors, minutes, _pv = _DYR_HOUSES[name]
+    _ss_dt.freeze(at)
+    c = _dyr_coord(**options, **{k: e for k, (e, _v) in sensors.items()}, optimization_interval=minutes)
+    c.entry.entry_id = entry_id
+    c._get_current_price = lambda: _dyr_price(_ss_dt.now())
+    for entity, value in sensors.values():
+        c.hass.states.set(entity, FakeState(str(value), unit="W/m\u00b2" if entity == "sensor.sun" else "\u00b0C"))
+    for entity in options.get("room_temperature_entities", ()):
+        c.hass.states.set(entity, FakeState(str(_DYR_ROOMS[entity]), unit="\u00b0C"))
+    return c
+
+
+_DYR_READS = _dyr_mock.patch.object(_dyr_co, "_price_reads", lambda _c: _dyr_ledger.PriceReads(
+    lambda starts: [_dyr_price(s) for s in starts], lambda a, b: 0.45, lambda s, w: None))
+
+
+async def _dyr_cycle(c, at, reason="cheap_price", *, kw=2.0, dhw_kw=0.0, pv=(None, None)):
+    """One interval's close and the next one's action, with the cycle's own step for the record."""
+    _ss_dt.freeze(at)
+    await c._update_current_state()
+    c._measured_power = 1.9 if "heat_pump_power_entity" in c.entry.data else None
+    c.adopt_action({"mode": "optimizing", "power": kw, "dhw_power": dhw_kw, "space_reason": reason,
+                    "dhw_reason": "dhw_window" if dhw_kw else "idle"})
+    if c._pending_prediction is not None:
+        steps = [(*row[:4], pv[0]) for row in c._pending_prediction["price_steps"]]
+        c._pending_prediction.update(pv_surplus_kw=pv[0], pv_export_price=pv[1], price_steps=steps)
+    c._record_accuracy()
+    await _dyr.async_note_cycle(c, at)
+
+
+def _dyr_cells(rec, column, start, count):
+    """``count`` quarters of a column from ``start``, in the column's unit, None where nothing is known."""
+    first = int(start.timestamp()) // 900
+    cells = [rec.ring.cells[column][q % _dyr.QUARTERS] if rec.ring.has(q) else _dyr.NONE for q in range(first, first + count)]
+    return [None if v == _dyr.NONE else rec.ring.codes[v] if column in _dyr.WHY else v / _dyr.COLUMNS[column][0] for v in cells]
+
+
+def _dyr_sum(rec, *columns):
+    return sum(v for name in columns for v in rec.ring.cells[name] if v != _dyr.NONE) / _dyr.COLUMNS[columns[0]][0]
+
+
+def _dyr_booked(c):
+    return _ss_json.dumps([c._energy_totals, c._ledger.as_dict()], sort_keys=True, default=str)
+
+
+def _dyr_drive(name, hours=12, record=True):
+    """Drive a house and its seven-minute runs; (coordinator, record, run seconds told)."""
+    _options, _sensors, minutes, pv = _DYR_HOUSES[name]
+    _ss_storage._DISK.clear()
+    off = _dyr_mock.patch.object(_dyr, "hear", lambda *a, **k: None)
+    told = 0
+
+    async def go():
+        nonlocal told
+        for k in range(hours * 60 // minutes + 1):
+            at = _DYR_T0 + timedelta(minutes=minutes * k)
+            await _dyr_cycle(c, at, "cheap_price" if k % 3 else "idle_dearer", kw=0.0 if k % 5 == 4 else 2.0,
+                             dhw_kw=1.5 if k % 4 == 1 and not _options.get("dhw_enabled") is False else 0.0, pv=pv)
+            if record and k < hours * 60 // minutes:
+                for minute, on in ((1, True), (8, False)):
+                    _dyr_rs._publish(_dyr_rs.signal_for(c), (at + timedelta(minutes=minute), on))
+                told += 420
+
+    with _DYR_READS:
+        c = _dyr_house(name, _DYR_T0)
+        if record:
+            _asyncio.run(go())
+        else:
+            with off:
+                _asyncio.run(go())
+    return c, _dyr.record_of(c), told
+
+
+_dyr_wrong = {}
+for _dyr_name, (_dyr_opts, _dyr_sens, _dyr_min, _dyr_pv) in _DYR_HOUSES.items():
+    _dyr_c, _dyr_rec, _dyr_told = _dyr_drive(_dyr_name)
+    _dyr_plain, _, _ = _dyr_drive(_dyr_name, record=False)
+    _dyr_want = {_DYR_COLUMN[k]: v for k, (_e, v) in _dyr_sens.items()}
+    if "room_temperature_entities" in _dyr_opts:
+        _dyr_want["room"] = 20.5  # the list's mean, where that is all
+    _dyr_total = _dyr_c._energy_totals
+    _dyr_bad = [what for what, ok in {
+        "kWh": abs(_dyr_sum(_dyr_rec, "space", "dhw") - _dyr_total["total_energy_kwh"]) < 0.01 < _dyr_total["total_energy_kwh"],
+        "hot water": abs(_dyr_sum(_dyr_rec, "dhw") - _dyr_total["dhw_energy_kwh"]) < 0.01,
+        "cost": abs(_dyr_sum(_dyr_rec, "cost") - _dyr_total["total_cost"]) < 0.002,
+        "runs": _dyr_sum(_dyr_rec, "on") == _dyr_told > 0,
+        "measured": set(_dyr_cells(_dyr_rec, "metered", _DYR_T0, 48)) == {float("heat_pump_power_entity" in _dyr_opts)},
+        "reasons": set(_dyr_cells(_dyr_rec, "why_space", _DYR_T0, 48)) == {"cheap_price", "idle_dearer"},
+        "price": [round(v, 2) for v in _dyr_cells(_dyr_rec, "price", _DYR_T0, 48)]
+                 == [round(_dyr_price(_DYR_T0 + timedelta(minutes=15 * k)) + 0.45, 2) for k in range(48)],
+        "temperatures and sun": all(_dyr_cells(_dyr_rec, col, _DYR_T0, 48) == [_dyr_want.get(col)] * 48
+                            for col in _DYR_COLUMN.values()),
+        "null control": _dyr_booked(_dyr_c) == _dyr_booked(_dyr_plain),
+    }.items() if not ok]
+    if _dyr_bad:
+        _dyr_wrong[_dyr_name] = _dyr_bad
+R.check(
+    "R13-DAY-RECORD: in every kind of house the record's energy, cost, runs, reasons, prices, temperatures and sun are the "
+    "ledger's, the signal's and the sensors' own, a house without a sensor has an empty column, and the totals and the "
+    "ledger are the same with and without the record",
+    _dyr_wrong == {}, f"{_dyr_wrong}")
+
+
+def _dyr_meter_house(entry_id="dyr"):
+    _ss_storage._DISK.clear()
+    return _dyr_house("meter and hot water", _DYR_T0, entry_id)
+
+
+def _dyr_run(body):
+    with _DYR_READS:
+        return _asyncio.run(body())
+
+
+async def _dyr_filled(c, hours, start=_DYR_T0):
+    for k in range(hours * 2 + 1):
+        await _dyr_cycle(c, start + timedelta(minutes=30 * k))
+
+
+def _dyr_room(indoor, rooms_read=()):
+    """The room, outdoor and tank cells of an hour, an hour after the indoor sensor went from 18.4 to ``indoor``."""
+    async def body():
+        c = _dyr_meter_house()
+        c.hass.states.set("sensor.in", FakeState("18.4", unit="\u00b0C"))
+        if rooms_read:
+            c.entry.data["room_temperature_entities"] = [e for e, _v in rooms_read]
+            c = _dyr_coord(**c.entry.data)
+            c._get_current_price = lambda: 1.0
+            for entity, value in {**{e: str(v) for e, v in (("sensor.in", 18.4), ("sensor.out", -4.0), ("sensor.dhw", 48.0))}, **dict(rooms_read)}.items():
+                c.hass.states.set(entity, FakeState(value, unit="\u00b0C"))
+        await _dyr_filled(c, 1)
+        rec, at = _dyr.record_of(c), _DYR_T0 + timedelta(hours=1)
+        before = _dyr_cells(rec, "room", _DYR_T0, 4)
+        c.hass.states.set("sensor.in", indoor(at))
+        for k in range(1, 5):
+            await _dyr_cycle(c, at + timedelta(minutes=30 * k))
+        return before, [_dyr_cells(rec, name, at + timedelta(hours=1), 4) for name in ("room", "outdoor", "tank")]
+    return _dyr_run(body)
+
+
+def _dyr_sun(source):
+    """The sun's cells of an hour while its sensor reads 250 and of one after ``source`` of it changed."""
+    async def body():
+        _ss_storage._DISK.clear()
+        c = _dyr_house("solar cells", _DYR_T0, "dyr")
+        c.hass.states.set("sensor.sun", FakeState("250", unit="W/m\u00b2"))
+        await _dyr_filled(c, 1)
+        at = _DYR_T0 + timedelta(hours=1)
+        source(c)
+        await _dyr_filled(c, 2, at)
+        return _dyr_cells(_dyr.record_of(c), "sun", _DYR_T0, 4), _dyr_cells(_dyr.record_of(c), "sun", at + timedelta(hours=1), 4)
+    return _dyr_run(body)
+
+
+_dyr_suns = (
+    _dyr_sun(lambda c: c.hass.states.set("sensor.sun", FakeState("unavailable"))),
+    _dyr_sun(lambda c: (c.hass.states.set("sensor.sun", FakeState("unavailable")),
+                        setattr(c, "_open_meteo", _DyrNs(current_irradiance=lambda now: 180.0)))),
+    _dyr_sun(lambda c: c.hass.states.set("sensor.sun", FakeState("0", unit="W/m\u00b2"))))
+R.check("a sun source that stops answering leaves the sun empty, a second source stands in, and a dark hour is 0",
+        _dyr_suns == (([250.0] * 4, [None] * 4), ([250.0] * 4, [180.0] * 4), ([250.0] * 4, [0.0] * 4)), f"{_dyr_suns}")
+
+_dyr_dead = {
+    "unavailable": _dyr_room(lambda at: FakeState("unavailable")),
+    "stale": _dyr_room(lambda at: FakeState("18.4", unit="\u00b0C", last_updated=at - timedelta(days=2))),
+    "unavailable, rooms listed": _dyr_room(lambda at: FakeState("unavailable"), (("sensor.a", "19.0"), ("sensor.b", "20.0"))),
+    "unavailable, one room too": _dyr_room(lambda at: FakeState("unavailable"), (("sensor.a", "19.0"), ("sensor.b", "unavailable"))),
+    "unavailable, as are the rooms": _dyr_room(lambda at: FakeState("unavailable"), (("sensor.a", "unavailable"), ("sensor.b", "unavailable"))),
+    "null control, still read": _dyr_room(lambda at: FakeState("18.4", unit="\u00b0C")),
+}
+R.check(
+    "an indoor sensor that goes unavailable or stale leaves the room empty, never the level the plan goes on with, and the "
+    "other readings stand; where rooms are listed, and all of them read, the room is their mean",
+    {name: (got[0], got[1][0]) for name, got in _dyr_dead.items()} == {
+        "unavailable": ([18.4] * 4, [None] * 4), "stale": ([18.4] * 4, [None] * 4),
+        "unavailable, rooms listed": ([18.4] * 4, [19.5] * 4), "unavailable, as are the rooms": ([18.4] * 4, [None] * 4),
+        "unavailable, one room too": ([18.4] * 4, [None] * 4),
+        "null control, still read": ([18.4] * 4, [18.4] * 4)}
+    and all(got[1][1:] == [[-4.0] * 4, [48.0] * 4] for got in _dyr_dead.values()), f"{_dyr_dead}")
+
+
+def _dyr_clock_case(shift, cycles):
+    """Rows of a day that stand unchanged after ``cycles`` settlements on a clock ``shift`` off, then two right ones."""
+    async def body():
+        c = _dyr_meter_house()
+        await _dyr_filled(c, 24)
+        rec, right = _dyr.record_of(c), _DYR_T0 + timedelta(days=1)
+        before = {q: rec.ring.cells["space"][q % _dyr.QUARTERS] for q in range(int(_DYR_T0.timestamp()) // 900, int(right.timestamp()) // 900)}
+        for k in range(cycles + 1):
+            await _dyr_cycle(c, right + shift + timedelta(minutes=30 * k))
+        now = right + timedelta(minutes=30 * (cycles + 1))
+        for k in range(3):
+            await _dyr_cycle(c, now + timedelta(minutes=30 * k))
+        kept = sum(rec.ring.has(q) and rec.ring.cells["space"][q % _dyr.QUARTERS] == v for q, v in before.items())
+        return kept, _dyr_cells(rec, "space", now, 4).count(None), rec.ring.last == int(now.timestamp()) // 900 + 3
+    return _dyr_run(body)
+
+
+def _dyr_behind():
+    """Energy of the quarters that six settled hours on a clock six hours behind write a second time."""
+    async def body():
+        c = _dyr_meter_house()
+        await _dyr_filled(c, 12)
+        await _dyr_filled(c, 5, _DYR_T0 + timedelta(hours=6))
+        return _dyr_cells(_dyr.record_of(c), "space", _DYR_T0, 48)
+    return set(_dyr_run(body))
+
+
+_dyr_twice = _dyr_behind()
+R.check("a clock that went back writes its quarters anew, and none holds two intervals' energy", _dyr_twice == {0.475}, f"{_dyr_twice}")
+_dyr_clocks = {(days, n): _dyr_clock_case(timedelta(days=days), n) for days in (400, -400) for n in (1, 2, 10)}
+R.check(
+    "a clock a year wrong for one, two or ten settled intervals, either way, costs the record no row of the day before "
+    "it, and the first right intervals are recorded",
+    set(_dyr_clocks.values()) == {(96, 0, True)}, f"(rows kept of 96, right quarters missing, newest row right) {_dyr_clocks}")
+
+
+def _dyr_restart(minutes_before, minutes_after, saved=True, settled=True):
+    """Reason and run seconds of 06:00-06:15, cut by a reload: A from 06:00, B from the new start. ``settled``: a cycle
+    closed an interval inside the quarter, before the cut."""
+    async def body():
+        c = _dyr_meter_house()
+        quarter = _DYR_T0 + timedelta(hours=6)
+        for k in range(12):
+            await _dyr_cycle(c, _DYR_T0 + timedelta(minutes=30 * k + 1), "A")
+        await _dyr_cycle(c, quarter, "A")
+        if settled:
+            await _dyr_cycle(c, quarter + timedelta(minutes=1), "A")
+        cut = quarter + timedelta(minutes=minutes_before)
+        _dyr_rs._publish(_dyr_rs.signal_for(c), (quarter + timedelta(minutes=1), True))
+        _ss_dt.freeze(cut)
+        if saved:
+            await _dyr.async_flush(c)
+        d = _dyr_house("meter and hot water", cut, "dyr")
+        await _dyr_cycle(d, cut, "B")
+        await _dyr_cycle(d, cut + timedelta(minutes=minutes_after), "C")
+        for k in range(1, 3):
+            await _dyr_cycle(d, cut + timedelta(minutes=30 * k), "C")
+        rec = _dyr.record_of(d)
+        return _dyr_cells(rec, "why_space", quarter, 1)[0], _dyr_cells(rec, "on", quarter, 1)[0], _dyr_cells(rec, "space", _DYR_T0 + timedelta(hours=1), 20).count(None)
+    return _dyr_run(body)
+
+
+_dyr_cuts = [_dyr_restart(11, 2), _dyr_restart(4, 9), _dyr_restart(11, 2, settled=False), _dyr_restart(11, 2, saved=False)[2]]
+R.check(
+    "a restart in a quarter keeps the day's rows, the seconds run before it, and the action that held the quarter longest "
+    "over both sides of it; null control, without the unload's save the day's rows since the last one are empty",
+    _dyr_cuts[0] == ("A", 600.0, 0) and _dyr_cuts[1] == ("B", 180.0, 0) and _dyr_cuts[2] == _dyr_cuts[0]
+    and _dyr_cuts[3] > 0, f"{_dyr_cuts}")
+
+
+def _dyr_pending(changes, cycles=8, second=17):
+    """Seconds run per quarter, told by the real tracker and its debounce, and the truth, where ``changes`` are
+    (seconds from the start, running) and a cycle comes every half hour at ``second``."""
+    events = sorted([(at, 1, on) for at, on in changes] + [(at + 30, 0, None) for at, _on in changes]
+                    + [(second + 1800 * k, 2, None) for k in range(cycles + 1)], key=lambda e: e[:2])
+
+    async def body():
+        _ss_storage._DISK.clear()
+        c = _dyr_house("no meter, frequency", _DYR_T0)
+        sig = _dyr_rs.signal_for(c)
+        c.hass.states.set("sensor.hz", FakeState("0", unit="Hz"))
+        for at, kind, on in events:
+            now = _DYR_T0 + timedelta(seconds=at)
+            _ss_dt.freeze(now)
+            if kind == 1:
+                c.hass.states.set("sensor.hz", FakeState("45" if on else "0", unit="Hz"))
+                _dyr_rs.note(sig, now)
+            elif kind == 0:
+                _dyr_rs.confirm(sig, now)
+            else:
+                _dyr_rs.refresh(sig, now)
+                await _dyr_cycle(c, now)
+        return [v or 0.0 for v in _dyr_cells(_dyr.record_of(c), "on", _DYR_T0, cycles * 2)]
+
+    _options, _sensors, _minutes, _pv = _DYR_HOUSES["no meter, frequency"]
+    true, since = [0.0] * (cycles * 2), None
+    for at, on in [*sorted(changes), (900 * cycles * 2, False)]:
+        for second_on in range(since, at) if since is not None else ():
+            true[second_on // 900] += 1.0
+        since = (at if since is None else since) if on else None
+    with _dyr_mock.patch.dict(_DYR_HOUSES, {"no meter, frequency": (_options, _sensors, 30, _pv)}):
+        return _dyr_run(body), true
+
+
+_dyr_heard = {name: _dyr_pending(changes) for name, changes in {
+    "a start just before a cycle": [(1805, True), (2700, False)],
+    "a stop before a quarter's edge, its cycle after it": [(600, True), (3590, False)],
+    "a start before a quarter's edge, its cycle after it": [(3590, True), (5000, False)],
+    "the pump switched just before each cycle": [(1800 * k + 16, k % 2 == 1) for k in range(1, 8)],
+    "null control, no change near a cycle": [(600, True), (3000, False)],
+}.items()}
+# An undone zero is no edge, the tracker's own rule: the run goes on through its thirty seconds here.
+_dyr_zero = _dyr_pending([(600, True), (3595, False), (3620, True), (5000, False)])
+R.check(
+    "a start or stop still under its debounce when a cycle closes the quarters costs no second of the run, on either side "
+    "of a quarter's edge, and a zero that is undone is no stop",
+    all(got == true and sum(true) > 0 for got, true in _dyr_heard.values()) and sum(_dyr_zero[0]) == sum(_dyr_zero[1]) + 25 == 4400.0,
+    f"{ {n: g for n, g in _dyr_heard.items() if g[0] != g[1]} } {_dyr_zero}")
+
+
+def _dyr_longest(cuts):
+    """The reason kept where A holds a quarter 9 minutes and B 6, cycles cutting A's stretch at ``cuts``."""
+    rec = _dyr.DayRecord(None)
+    for minute, reason in sorted([(0, "A"), (9, "B"), *((m, "A") for m in cuts)]):
+        rec.note_action({"mode": "optimizing", "space_reason": reason}, _DYR_T0 + timedelta(minutes=minute))
+    rec.note_action(None, _DYR_T0 + timedelta(minutes=15))
+    rec._take_waiting(int(_DYR_T0.timestamp()) // 900)
+    return _dyr_cells(rec, "why_space", _DYR_T0, 1)[0]
+
+
+R.check("the action that held a quarter longest names it, however often a cycle cuts its stretch",
+        [_dyr_longest(c) for c in ((), (4,), (3, 6))] == ["A"] * 3)
+
+
+def _dyr_told(actions, minutes=15):
+    """A record told ``actions`` (minute, action), then one settled stretch from T0."""
+    rec = _dyr.DayRecord(None)
+    for minute, action in actions:
+        rec.note_action(action, _DYR_T0 + timedelta(minutes=minute))
+    rec.note_action(None, _DYR_T0 + timedelta(minutes=minutes))
+    rec.note_settled(_DyrNs(actual_power_kw=1.0), _dyr_ledger.interval_parts(
+        {"when": _DYR_T0, "spot_price": 1.0, "grid_fee": 0.1}, minutes / 60.0 + 1e-9), None, None, _DyrNs(read=lambda _k: _DyrNs(ok_value=None)))
+    rec.settled.append((True, [], None, None, {}))  # an interval of no length settles nothing
+    rec.take()
+    return rec
+
+
+_dyr_many = _dyr_told([(15 * m, {"mode": f"m{m}", "space_reason": None, "dhw_reason": ""}) for m in range(120)], 1800)
+_dyr_tie = _dyr_told([(0, {"mode": "a"}), (7.5, {"mode": "b"})])
+_dyr_bare = _dyr_told([(0, {"mode": "a", "space_reason": "x"}), (5, {"mode": "b"})])
+R.check(
+    "an action with no reason leaves the reason empty and out of the codes, a hundred codes are the most, two that held a "
+    "quarter equally leave the first, a longer one without a reason takes the shorter one's away, and an interval's "
+    "rounding opens no quarter past its end",
+    _dyr_many.ring.codes == [f"m{m}" for m in range(100)] and _dyr_cells(_dyr_tie, "mode", _DYR_T0, 2) == ["a", None]
+    and _dyr_cells(_dyr_tie, "why_space", _DYR_T0, 1) == [None] and not _dyr_tie.ring.has(int(_DYR_T0.timestamp()) // 900 + 1)
+    and [_dyr_cells(_dyr_bare, n, _DYR_T0, 1) for n in ("mode", "why_space")] == [["b"], [None]]
+    and _dyr.loaded(_dyr.stored(_dyr_many.ring)).codes == _dyr_many.ring.codes,
+    f"{len(_dyr_many.ring.codes)} {_dyr_tie.ring.codes} {_dyr_cells(_dyr_tie, 'mode', _DYR_T0, 2)}")
+R.check("the record is two weeks of quarters, its document is version 1, and more than a day of facts can wait",
+        (_dyr.QUARTERS, _dyr.SAVE_EVERY, _dyr.DAY_RECORD_STORE_VERSION, _dyr_tie.waiting.maxlen, _dyr_tie.settled.maxlen) == (1344, 24, 1, 512, 512))
+
+_dyr_ahead = _dyr.DayRecord(None)
+for _dyr_at, _dyr_what in ((0, "a"), (15, "b"), (31, "c")):
+    _dyr_ahead.note_action({"mode": _dyr_what}, _DYR_T0 + timedelta(minutes=_dyr_at))
+_dyr_ahead._take_waiting(int(_DYR_T0.timestamp()) // 900)
+_dyr_first = [_dyr_cells(_dyr_ahead, "mode", _DYR_T0, 3), len(_dyr_ahead.waiting)]
+_dyr_ahead._take_waiting(int(_DYR_T0.timestamp()) // 900 + 2)
+R.check("a fact of the quarter after a settlement's last waits for the next one, and one further ahead came from a clock that ran ahead",
+        _dyr_first == [["a", None, None], 1] and _dyr_cells(_dyr_ahead, "mode", _DYR_T0, 3) == ["a", "b", None] and not _dyr_ahead.waiting,
+        f"{_dyr_first} {_dyr_cells(_dyr_ahead, 'mode', _DYR_T0, 3)}")
+
+_dyr_bad = _dyr.DayRecord(None)
+_dyr_bad.settled.append((True, [None], None, None, {}))
+_dyr_bad_raised = []
+for _ in range(2):
+    try:
+        _dyr_bad.take()
+    except AttributeError:
+        _dyr_bad_raised.append(1)
+_dyr_held = _dyr.stored(_dyr_tie.ring)
+_dyr_tie.ring.last += 1
+_dyr_moved = _dyr.stored(_dyr_tie.ring)
+_dyr_lasts = [(r.last, r.open) for r in (_dyr.loaded({**_dyr_held, "last": v}) for v in (True, _dyr_held["last"], _dyr_held["last"] + 1))]
+R.check("a bad settlement is met once; a tally of another quarter than the newest is not written, and a newest quarter that "
+        "has no row, or is no number, opens none",
+        _dyr_bad_raised == [1] and (_dyr_held["tally"].count(",") + 1, _dyr_moved["tally"]) == (8, "")
+        and _dyr_lasts == [(0, set()), (_dyr_held["last"], {_dyr_held["last"]}), (_dyr_held["last"] + 1, set())],
+        f"{_dyr_bad_raised} {_dyr_held['tally']!r} {_dyr_moved['tally']!r} {_dyr_lasts}")
+
+_dyr_edge = _dyr.Ring()
+_dyr_edge.begin(5)
+_dyr_edges = []
+for _dyr_edge.last in (5 + _dyr.QUARTERS - 1, 5 + _dyr.QUARTERS):
+    _dyr_edges.append(_dyr.stored(_dyr_edge)["columns"]["lap"].strip(","))
+R.check("the oldest row a file holds is 1,343 quarters before the newest", _dyr_edges == ["0", ""], f"{_dyr_edges}")
+
+_dyr_q0 = int(_DYR_T0.timestamp()) // 900
+_dyr_late_fact = _dyr_told([(0, {"mode": "a"})])
+_dyr_late_fact.note_run((_DYR_T0, True))
+_dyr_late_fact.note_run((_DYR_T0 + timedelta(minutes=5), False))
+_dyr_late_fact.run.at = 0.0  # no change is pending
+_dyr_late_fact.ring.open.clear()
+_dyr_late_fact._take_waiting(_dyr_q0 + 1)
+_dyr_closed = _dyr_cells(_dyr_late_fact, "on", _DYR_T0, 1)
+_dyr_late_fact.note_run((_DYR_T0 + timedelta(days=14), True))
+_dyr_late_fact.note_run((_DYR_T0 + timedelta(days=14, minutes=5), False))
+_dyr_late_fact._take_waiting(_dyr_q0 + _dyr.QUARTERS)
+R.check("a run told late adds nothing to a quarter a settlement closed, and one two weeks on takes that quarter's place",
+        _dyr_closed == [None] and _dyr_cells(_dyr_late_fact, "on", _DYR_T0 + timedelta(days=14), 1) == [300.0]
+        and not _dyr_late_fact.ring.has(_dyr_q0), f"{_dyr_closed} {_dyr_cells(_dyr_late_fact, 'on', _DYR_T0 + timedelta(days=14), 1)}")
+
+
+async def _dyr_whole_entry():
+    """An entry set up, run for an hour and unloaded by Home Assistant's own path; then a clock set back ten days, and two
+    reads of one file."""
+    _ss_storage._DISK.clear()
+    _ss_dt.freeze(_DYR_T0)
+    hass, entry = FakeHass(), FakeEntry(data=_FL_LC_DATA, entry_id="dyr")
+    _fl_seed_prices(hass)
+    await _fl_setup_entry(_fl_integ, hass, entry)
+    for minutes in (0, 30, 60):
+        _ss_dt.freeze(_DYR_T0 + timedelta(minutes=minutes))
+        await entry.runtime_data.async_refresh()
+    _ss_dt.freeze(_DYR_T0 + timedelta(minutes=70))
+    unloaded = await _fl_unload_entry(_fl_integ, hass, entry)
+    ring = _dyr.loaded(_ss_json.loads(_ss_storage._DISK["heatpump_optimizer_dyr_day_record"]))
+    held = _DyrNs(ring=ring)
+    whole = (unloaded, [v is not None for v in _dyr_cells(held, "space", _DYR_T0, 6)], [v is not None for v in _dyr_cells(held, "mode", _DYR_T0, 6)])
+    c = _dyr_meter_house()
+    await _dyr_filled(c, 6)
+    back = _DYR_T0 - timedelta(days=10)
+    await _dyr_filled(c, 1, back)
+    saved = _dyr.loaded(_ss_json.loads(_ss_storage._DISK["heatpump_optimizer_dyr_day_record"])).last
+    rec = _dyr.record_of(c)
+    first = rec.ring
+    await _dyr._load(rec)
+    return whole, saved - int(back.timestamp()) // 900, rec.ring is first
+
+
+with _DYR_READS:
+    _dyr_entry = _asyncio.run(_dyr_whole_entry())
+R.check(
+    "through Home Assistant's own set-up, cycles and unload the file holds the settled quarters' energy and every quarter's "
+    "mode up to the unload; a clock set back is saved at its first settled interval; a second read of the file changes nothing",
+    _dyr_entry == ((True, [True] * 4 + [False] * 2, [True] * 5 + [False]), 1, True), f"{_dyr_entry}")
+
+_dyr_over = _dyr.Ring()
+_dyr_over.begin(0)
+for _dyr_column, _dyr_value in (("on", 900), ("on", 1), ("room", 150.0), ("outdoor", -90.0), ("tank", 150.01), ("buffer", -90.01),
+                                ("cost", -21000.0), ("cost", -21000.0), ("metered", 0)):
+    _dyr_over.put(_dyr_column, 0, _dyr_value, add=_dyr_column in ("on", "cost"))
+R.check("a cell holds its column's own limits, a value past one leaves it empty, and a sum stops at the limit",
+        [_dyr_over.cells[c][0] for c in ("on", "room", "outdoor", "tank", "buffer", "cost", "metered")]
+        == [900, 15000, -9000, _dyr.NONE, _dyr.NONE, _dyr.NONE + 1, 0])
+from heatpump_optimizer.room_history import unpack as _dyr_unpack  # noqa: E402
+R.check("a stored column keeps a cell on either limit, and a cell past one, a wrong length or no text refuses it",
+        [_dyr_unpack(t, (1, 3), 3) for t in ("1,,3", "0,1,2", "1,2,4", "1,2", "1,x,2", 7)] == [[1, None, 3], *[None] * 5])
+
+
+def _dyr_unheard(hours):
+    """Seconds credited to a run that started and was heard of again ``hours`` later."""
+    rec = _dyr.DayRecord(None)
+    rec.note_run((_DYR_T0, True))
+    rec.note_run((_DYR_T0 + timedelta(hours=hours), False))
+    return sum(seconds for _q, _w, seconds, on in rec.waiting if on)
+
+
+R.check("a run unheard for over three hours is not credited, one of three hours is",
+        (_dyr_unheard(3), _dyr_unheard(3.01)) == (10800.0, 0))
+
+
+def _dyr_late_file(reads_failing):
+    """A file unreadable for the first cycles; (kWh recorded, kWh booked, rows of the older file left)."""
+    async def body():
+        c = _dyr_meter_house()
+        await _dyr_filled(c, 2, _DYR_T0 - timedelta(hours=3))
+        await _dyr.async_flush(c)
+        d = _dyr_house("meter and hot water", _DYR_T0, "dyr")
+        plain, left = _ss_store.QuarantiningStore._async_read, [reads_failing]
+
+        async def read(self):
+            if self._store_key.endswith("day_record") and left[0]:
+                left[0] -= 1
+                raise OSError("not yet")
+            return await plain(self)
+
+        with _dyr_mock.patch.object(_ss_store.QuarantiningStore, "_async_read", read):
+            for k in range(13):
+                at = _DYR_T0 + timedelta(minutes=30 * k)
+                await _dyr_cycle(d, at, f"r{k}")
+                if k < 12:
+                    for minute, on in ((3, True), (20, False)):
+                        _dyr_rs._publish(_dyr_rs.signal_for(d), (at + timedelta(minutes=minute), on))
+        rec = _dyr.record_of(d)
+        told = _dyr_cells(rec, "why_space", _DYR_T0, 24) == [f"r{k // 2}" for k in range(24)] and _dyr_cells(rec, "on", _DYR_T0, 24) == [720.0, 300.0] * 12
+        new = sum(v or 0 for name in ("space", "dhw") for v in _dyr_cells(rec, name, _DYR_T0, 24))
+        return round(new, 2), round(d._energy_totals["total_energy_kwh"], 2), 8 - _dyr_cells(rec, "space", _DYR_T0 - timedelta(hours=3), 8).count(None), rec.loaded, told
+    return _dyr_run(body)
+
+
+_dyr_late = [_dyr_late_file(n) for n in (0, 8, 99)]
+R.check(
+    "a file that cannot be read for the first hours costs nothing once it reads: the old rows and all that was heard "
+    "meanwhile are there; one never read is never written over",
+    _dyr_late[0] == _dyr_late[1] == (11.4, 11.4, 8, True, True) and _dyr_late[2][3] is False, f"{_dyr_late}")
+
+
+def _dyr_fault(where):
+    """A raising step of the record: (kWh, cost, action adopted, next prediction opened, other listener told, rows)."""
+    def broken(*_a, **_k):
+        raise RuntimeError("planted")
+
+    broken.__name__ = where or ""
+
+    async def body():
+        c = _dyr_meter_house()
+        told = []
+        await _dyr_cycle(c, _DYR_T0)
+        _dyr_rs.subscribe(_dyr_rs.signal_for(c), told.append)
+        for k in range(1, 7):
+            at, fault = _DYR_T0 + timedelta(minutes=30 * k), where is not None and k == 2
+            with (_dyr_mock.patch.object(_dyr.DayRecord, where, broken) if fault else contextlib.nullcontext()):
+                _dyr_rs._publish(_dyr_rs.signal_for(c), (at - timedelta(minutes=5), bool(k % 2)))
+                await _dyr_cycle(c, at, f"r{k}")
+        return (round(c._energy_totals["total_energy_kwh"], 3), round(c._energy_totals["total_cost"], 4), c._current_action["space_reason"],
+                c._pending_prediction["when"] == _DYR_T0 + timedelta(hours=3), len(told), _dyr_cells(_dyr.record_of(c), "space", _DYR_T0 + timedelta(hours=2), 4).count(None))
+    return _dyr_run(body)
+
+
+_dyr_log = []
+_dyr_handler = _dyr_logging.Handler()
+_dyr_handler.emit = lambda r: _dyr_log.append((r.levelname, r.getMessage()))
+_dyr_logger = _dyr_logging.getLogger("heatpump_optimizer")
+_dyr_level = _dyr_logger.level
+_dyr_logger.setLevel(_dyr_logging.INFO)
+_dyr_logger.addHandler(_dyr_handler)
+_dyr_faults = {w: _dyr_fault(w) for w in (None, "note_settled", "note_action", "note_run", "credit", "take", "_settle")}
+R.check(
+    "a fault inside the record reaches none of its tellers: energy, cost, action, next prediction and the other listeners "
+    "are as without one, and the record goes on with the next interval",
+    _dyr_faults[None][0] == 5.7 and _dyr_faults[None][5] == 0 and set(_dyr_faults.values()) == {_dyr_faults[None]},
+    f"{_dyr_faults}")
+
+_dyr_late_file(3)
+_dyr_logger.removeHandler(_dyr_handler)
+_dyr_logger.setLevel(_dyr_level)
+_dyr_said = {text: [lvl for lvl, msg in _dyr_log if text in msg].count("WARNING") for text in ("skipped a fact", "Could not read the day record")}
+_dyr_over_again = sorted(msg for _lvl, msg in _dyr_log if msg.startswith("Resolved: ") and "day record" in msg and "heatpump" not in msg)
+R.check(
+    "each fault is one warning (a failing note of the action is heard twice, at its adoption and in the cycle's credit), a "
+    "file unread for three cycles is one, and each is said to be over",
+    _dyr_said == {"skipped a fact": 7, "Could not read the day record": 1} and len(_dyr_over_again) == 8
+    and "Resolved: load the day record" in _dyr_over_again, f"{_dyr_said} {_dyr_over_again}")
+
+_dyr_gap = _dyr.DayRecord(None)
+_dyr_reader = _DyrNs(read=lambda _key: _DyrNs(ok_value=None))
+_dyr_gap.note_settled(_DyrNs(actual_power_kw=2.0), _dyr_ledger.interval_parts({"when": _DYR_T0, "price_steps": [
+    (_DYR_T0 + timedelta(minutes=15 * k), spot, 0.1, None, None) for k, spot in enumerate((1.0, None, 3.0))]}, 0.75),
+    _dyr_ledger.Metered(1.5, 0.0, 0.0, ("", 0.0), 2.0), None, _dyr_reader, float("nan"))
+_dyr_gap.take()
+R.check(
+    "a quarter with no price has its energy and an empty cost and price, and its neighbours keep theirs; a reading that is "
+    "no number, and an absent sensor, leave the cell empty",
+    [_dyr_cells(_dyr_gap, n, _DYR_T0, 3) for n in ("space", "price", "cost", "room", "tank")]
+    == [[0.5] * 3, [1.1, None, 3.1], [0.55, None, 1.55], [None] * 3, [None] * 3])
+
+
+async def _dyr_files():
+    """Bad documents, what a diagnostics download says, the saves of a day, a reset's and a removal's files."""
+    c = _dyr_meter_house()
+    await _dyr_filled(c, 6)
+    rec = _dyr.record_of(c)
+    saves = []
+    plain = rec.store.async_save
+
+    async def counted(data):
+        saves.append(1)
+        await plain(data)
+
+    rec.store.async_save = counted
+    await _dyr_filled(c, 24, _DYR_T0 + timedelta(hours=6))
+    writes, good = len(saves), _dyr.stored(rec.ring)
+    energy = next(run for run in good["columns"]["space"].split(",,") if run.count(",") > 20)[:80]
+    back = _dyr.loaded(_ss_json.loads(_ss_json.dumps(good)))
+    same = (back.cells, back.codes, back.last, back.open) == (rec.ring.cells, rec.ring.codes, rec.ring.last, rec.ring.open)
+    lap = {**good["columns"], "lap": "1,2"}
+    tank = {**good["columns"], "tank": good["columns"]["tank"].replace("4800", "99999", 1)}
+    empty = [bool(_dyr.loaded(bad).last) for bad in (
+        "x", [1], None, {"last": 1, "codes": [], "columns": None}, {**good, "codes": [True]}, {**good, "columns": lap}, {**good, "last": -1})]
+    part = _dyr.loaded({**good, "columns": tank})
+    tallies = [_dyr.loaded({**good, "tally": t}).tally[1] for t in ("0,1,2,60", "0,1,2,", f"0,{len(good['codes'])},2,60", "0,1,2,901", "x", None)]
+    with _dyr_mock.patch.object(c, "data", {}, create=True):
+        c.entry.runtime_data = c
+        shown = _ss_json.dumps(await _dyr_diag.async_get_config_entry_diagnostics(c.hass, c.entry), default=str)
+    await _dyr.async_flush(c)
+    at_rest = len(saves)
+    await _dyr.async_note_cycle(c, _ss_dt.now())
+    writes = (writes, len(saves) - at_rest)
+    with _dyr_mock.patch.object(_ss_store.QuarantiningStore, "async_remove", _dyr_mock.AsyncMock(side_effect=OSError("disk"))):
+        await _dyr.async_forget(c.hass, c.entry)
+    c.entry.runtime_data = None  # as Home Assistant leaves it once an unload went through
+    key, other = "heatpump_optimizer_dyr_day_record", "heatpump_optimizer_dyr2_day_record"
+    _ss_storage._DISK[other] = _ss_storage._DISK[key]
+    had = key in _ss_storage._DISK
+    await _fl_integ.async_remove_entry(c.hass, c.entry)
+    return (same, empty, set(part.cells["tank"]) == {_dyr.NONE} and part.cells["space"] == rec.ring.cells["space"],
+            tallies, writes, ("day_record" in shown, energy in shown, energy in _ss_json.dumps(good)), had, key in _ss_storage._DISK, other in _ss_storage._DISK)
+
+
+with _DYR_READS:
+    _dyr_same, _dyr_empty, _dyr_part, _dyr_tallies, _dyr_saves, _dyr_shown, *_dyr_gone = _asyncio.run(_dyr_files())
+R.check(
+    "the document round-trips; one with no readable time or codes reads as an empty ring, a bad column costs itself, and a "
+    "bad tally is none",
+    _dyr_same and _dyr_empty == [False] * 7 and _dyr_part and list(_dyr_tallies[0].values()) == [60.0] and _dyr_tallies[1:] == [{}] * 5,
+    f"{_dyr_same} {_dyr_empty} {_dyr_part} {_dyr_tallies}")
+R.check("a day writes the record four times, a cycle with nothing new never, and no diagnostics download carries it",
+        (_dyr_saves, _dyr_shown) == ((4, 0), (False, False, True)), f"{_dyr_saves} {_dyr_shown}")
+R.check("removing the integration deletes its record, and goes through where the disk refuses, which tells when someone was home, and no other entry's",
+        _dyr_gone == [True, False, True], f"(was there, still there, the other's still there) {_dyr_gone}")
+
+
+def _dyr_stored_energy():
+    """Quarters with energy in the record on disk."""
+    ring = _dyr.loaded(_ss_json.loads(_ss_storage._DISK["heatpump_optimizer_dyr_day_record"]))
+    return sum(v != _dyr.NONE for v in ring.cells["space"])
+
+
+async def _dyr_refused(known):
+    """Whether a coordinator whose unload Home Assistant refused writes the record again once its entry is removed;
+    ``known``: it had a record by then."""
+    c = _dyr_meter_house()
+    if known:
+        await _dyr_filled(c, 2)
+    c.entry.runtime_data = c
+    await _fl_integ.async_remove_entry(c.hass, c.entry)
+    await _dyr_filled(c, 8, _DYR_T0 + timedelta(hours=2))
+    await _dyr.async_flush(c)
+    return "heatpump_optimizer_dyr_day_record" in _ss_storage._DISK
+
+
+with _DYR_READS:
+    _dyr_again = [_asyncio.run(_dyr_refused(known)) for known in (True, False)]
+R.check("nothing writes the record again after its removal, though the unload was refused and the coordinator lives on",
+        _dyr_again == [False, False], f"(written again: with a record, without one yet) {_dyr_again}")
+
+
+def _dyr_gap_days(days):
+    """After a full day, ``days`` off and six hours on: rows on disk older than two weeks and rows within them, the same as a
+    restart reads back, and rows an older file still holds past them."""
+    async def body():
+        c = _dyr_meter_house()
+        await _dyr_filled(c, 24)
+        await _dyr.async_flush(c)
+        back = _DYR_T0 + timedelta(days=days + 1)
+        d = _dyr_house("meter and hot water", back, "dyr")
+        await _dyr_filled(d, 6, back)
+        await _dyr.async_flush(d)
+        doc = _ss_json.loads(_ss_storage._DISK["heatpump_optimizer_dyr_day_record"])
+        full = _ss_json.loads(_ss_json.dumps(doc))
+        for name, cells in _dyr.record_of(d).ring.cells.items():  # every row in memory, as a file written before this rule
+            full["columns"][name] = ",".join("" if v == _dyr.NONE else str(v) for v in cells)
+        columns = {name: [int(v) if v else _dyr.NONE for v in text.split(",")] for name, text in doc["columns"].items()}
+        return [(columns, doc["last"]), *((ring.cells, ring.last) for ring in map(_dyr.loaded, (doc, full)))]
+
+    def ages(held):
+        cells, last = held
+        rows = [v * _dyr.QUARTERS + place for place, v in enumerate(cells["lap"]) if v != _dyr.NONE]
+        return sum(q <= last - _dyr.QUARTERS for q in rows), len(rows), sum(v != _dyr.NONE for v in cells["space"])
+    return [ages(held) for held in _dyr_run(body)]
+
+
+_dyr_gaps = {days: _dyr_gap_days(days) for days in (60, 3)}
+R.check("a row older than two weeks is neither written nor read back after a long stop; null control, a stop of three days keeps the day before it",
+        _dyr_gaps == {60: [(0, 24, 24)] * 3, 3: [(0, 120, 120)] * 3}, f"(older than two weeks, rows, with energy; on disk, read back, from a fuller file) {_dyr_gaps}")
+
+
+async def _dyr_stop():
+    """What Home Assistant's stop, and the release of a coordinator, leave."""
+    c = _dyr_meter_house()
+    await _dyr_filled(c, 2)
+    before = _dyr_stored_energy()
+    _ss_dt.freeze(_DYR_T0 + timedelta(minutes=150))
+    c._record_accuracy()  # settled, and the cycle's own step for the record never came
+    await _dyr_stop_event(c.hass)
+    sig = _dyr_rs.signal_for(c)
+    heard = len(sig.subscribers)
+    _dyr_rs.detach(sig)
+    return before, _dyr_stored_energy(), heard > 0, len(sig.subscribers)
+
+
+with _DYR_READS:
+    _dyr_stopped = _asyncio.run(_dyr_stop())
+R.check("Home Assistant's stop saves the record, and a released coordinator leaves no listener of it",
+        _dyr_stopped == (2, 10, True, 0), f"{_dyr_stopped}")
+_ss_dt.freeze(None)
 
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
