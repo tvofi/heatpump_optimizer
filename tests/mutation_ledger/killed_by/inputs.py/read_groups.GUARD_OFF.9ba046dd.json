@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:read_groups GUARD_OFF 9ba046dd",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if group.sensor_entity:",
+  "reason": "Recorded by `mutation_table.py --anchor` (GUARD_OFF) with tests/features_surface.py (baseline rc=0 failed=0 140s, null control survived)."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:read_room RETURN_DEL a9ab53c4",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    return RoomReading(entity_id, value, target, calling, mode, reading.problem, reading.age_minutes)",
+  "reason": "Recorded by `mutation_table.py --anchor` (RETURN_DEL) with tests/features_inputs.py (baseline rc=0 failed=0 42s, null control survived)."
+}

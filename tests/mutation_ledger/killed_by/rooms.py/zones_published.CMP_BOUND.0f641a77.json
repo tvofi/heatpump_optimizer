@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/rooms.py:zones_published CMP_BOUND 0f641a77",
+  "killed_by": "tests/features_surface.py",
+  "old": "            \"heated\": group.emitter_share > 0.0,",
+  "reason": "Recorded by `mutation_table.py --anchor` (CMP_BOUND) with tests/features_surface.py (baseline rc=0 failed=0 132s, null control survived)."
+}

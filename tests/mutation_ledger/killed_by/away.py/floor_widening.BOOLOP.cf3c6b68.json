@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:floor_widening BOOLOP cf3c6b68",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    relax = window_open and config.open_window_relax_enabled",
+  "reason": "Recorded by `mutation_table.py --anchor` (BOOLOP) with tests/guard_pins.py (baseline rc=0 failed=0 29s, null control survived)."
+}

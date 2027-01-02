@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:held_at RETURN_DEL e7b35871",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return replace(opt_config, holiday_dates=holidays, **fields).in_force_at(now)",
+  "reason": "Recorded by `mutation_table.py --anchor` (RETURN_DEL) with tests/features_surface.py (baseline rc=0 failed=0 139s, null control survived)."
+}

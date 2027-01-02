@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/published_plan.py:_zone_columns GUARD_OFF ea31f47e",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if not result.zone_temps:",
+  "reason": "Recorded by `mutation_table.py --anchor` (GUARD_OFF) with tests/features_surface.py (baseline rc=0 failed=0 335s, null control survived)."
+}
