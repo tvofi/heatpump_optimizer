@@ -14018,9 +14018,6 @@ R.check("#5066: with zone groups the limit is the named group's own, raised from
         _fr_rows == {z: (z, 21.0, 19.0, "mold_guard") for z in ("upper", "lower")}, str(_fr_rows))
 
 R.section("R13-QUICK-SOLVE: the plan in hand, the quick solve and its sure answer (#5438)")
-
-from unittest import mock as _qs_mock  # noqa: E402
-
 from heatpump_optimizer import optimizer as _qs_opt, plan_in_hand as _qs_plan  # noqa: E402
 from profiles import house as _qs_house, prices as _qs_prices, solve_inputs as _qs_inputs, weather as _qs_weather  # noqa: E402
 
@@ -14028,7 +14025,7 @@ _QS_T0 = datetime(2026, 1, 15, 0, 0)
 def _qs_solve(warmer=0.0, *, later_h=0, two_zone=False, hot=False, config=None, **how):
     """One solve of a light house with radiators on a winter day, its target ``warmer``; the plan and the starts of each search."""
     cfg = {**_qs_house(two_zone=two_zone, dhw=hot), **(config or {})}
-    params = _FrTP.from_config(cfg)
+    params = _qs_opt.ThermalParameters.from_config(cfg)
     params.dhw_enabled, params.slab_thermal_mass = hot, 0.5
     opt = _qs_opt.HeatPumpOptimizer(_qs_opt.ThermalModel(params), _qs_opt.OptimizationConfig(
         horizon_hours=24, time_step_minutes=15, target_temp=21.0 + warmer, min_temp=19.0, max_temp=24.0))
@@ -14039,7 +14036,7 @@ def _qs_solve(warmer=0.0, *, later_h=0, two_zone=False, hot=False, config=None, 
         searches.append([np.asarray(c, dtype=float).copy() for c in candidates])
         return real(objective, candidates, *rest, **more)
 
-    with _qs_mock.patch.object(_qs_opt, "_multi_start_minimize", seen):
+    with mock.patch.object(_qs_opt, "_multi_start_minimize", seen):
         plan = opt.optimize(inputs=replace(_qs_inputs(
             initial_state=_qs_opt.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(out[0])),
             prices=_qs_prices("winter_typical", start), outdoor_temps=out, wind_speeds=wind, precipitation=rain, solar_radiation=sun,

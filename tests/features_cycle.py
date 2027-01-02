@@ -1140,7 +1140,6 @@ import logging as _sp_log  # noqa: E402
 import os as _sp_os  # noqa: E402
 import subprocess as _sp_proc  # noqa: E402
 from dataclasses import dataclass as _sp_dataclass, field as _sp_field, replace as _sp_replace  # noqa: E402
-from heatpump_optimizer.optimizer import SolveInputs  # noqa: E402
 from unittest import mock as _sp_mock  # noqa: E402
 
 import numpy as _sp_np  # noqa: E402
@@ -1292,7 +1291,7 @@ def _sp_rig(*, stopping=False, enough=True, during=None, release=None):
     state = {"released": False, "mode": "auto", "solves": 0}
     record = SimpleNamespace(
         optimizer=lambda: SimpleNamespace(get_current_action=lambda r, now: {"by": "record"}),
-        inputs=SolveInputs(state=None, forecast=None), band=SimpleNamespace(as_dict=lambda: {"top": 1.0}),
+        inputs=_fh_coordinator.SolveInputs(state=None, forecast=None), band=SimpleNamespace(as_dict=lambda: {"top": 1.0}),
         params=SimpleNamespace(dhw_enabled=False, zone_groups=()))
     horizon = SimpleNamespace(has_min_prices=lambda: enough, prices=_sp_np.zeros(4), price_known=_sp_np.ones(4),
                               wind_speeds=[0.0], precipitation=[0.0], solar_radiation=[0.0])
@@ -1427,7 +1426,7 @@ R.check("a re-cut stamps and re-lays the boost; it adopts only where a plan is h
         _sp_empty == ["stamp", "overlay"] and _sp_calls == ["adopt", "stamp", "overlay"]
         and _sp_seen["action"] == {"by": "cutter"}, f"{_sp_empty} {_sp_calls} {_sp_seen.get('action')}")
 
-_sp_record = SimpleNamespace(optimizer=SimpleNamespace, inputs=SolveInputs(state=None, forecast=None), params=SimpleNamespace(zone_groups=()))
+_sp_record = SimpleNamespace(optimizer=SimpleNamespace, inputs=_fh_coordinator.SolveInputs(state=None, forecast=None), params=SimpleNamespace(zone_groups=()))
 _sp_p = _sp_rig()[0]
 _sp_cold = _sp_p._job(_sp_record)[1].plan
 _sp_p.hub.result = _SpResult(power_schedule=_sp_np.array([1.0, 2.0]))

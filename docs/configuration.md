@@ -642,7 +642,7 @@ warmth.
 | Compressor replacement cost | 0 | 0–100 000, scaled up for a small-unit currency | What a compressor swap costs including labour, in your price currency. Divided by the rated starts below it prices each realised start. 0 keeps the start counter pure observation. |
 | Compressor rated starts | 100 000 | 1 000–1 000 000 | What the manufacturer rates the compressor for. |
 | Let realised wear tune the cycling cost | off | on/off | Makes the wear price a floor under the cycling cost above. The only insight feature that changes plans. |
-| Refresh price tiles after each solve | off | on/off | Prices one what-if tile after each scheduled optimization — the comfort schedule one degree lower, one higher, power capped at 75 %, in rotation, each averaged over 30 days. Off by default because each tile costs extra solves: one for a degree tile, up to three for the power-cap tile. |
+| Refresh price tiles after each solve | off | on/off | Prices one what-if tile after each scheduled optimization — the comfort schedule one degree lower, one higher, power capped at 75 %, in rotation, each averaged over 30 days. Off by default because the power-cap tile costs up to three extra solves. A degree tile costs none. |
 
 ### Grid peak tariff
 

@@ -41,13 +41,13 @@ It excludes the optimiser's load shifting, on both sides. The degree tiles
 keep the held figure, the same thermostat priced at each hour's own price.
 ``dev/audit/harnesses/r10_advisor_residue.py whatif`` measures the figures.
 
-THE HORIZON. One solve prices one day of weather and prices, so a tile is
+THE HORIZON. One answer prices one day of weather and prices, so a tile is
 published as the mean of its daily means over the last ``HORIZON_DAYS`` local
 days: one unusual day moves it by a thirtieth. The days are kept on the tile
 and persisted with the ledger, so a restart does not start the mean over.
 
 THE CAP TILE'S CLOCK (#2257). Its refresh is three solves where a degree
-tile's is one, and on every third scheduled solve that put a recorded day's
+tile's is none (#5503), and on every third scheduled solve that put a recorded day's
 cycle half again over its CPU budget (``tests/replay.py``, ``cycle_cost``).
 The steady figure starts from held rooms, so it moves with the horizon's
 prices and weather and not with the house: the tile is refreshed at most

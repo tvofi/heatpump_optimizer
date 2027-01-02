@@ -352,13 +352,12 @@ def _refusal(gate: SolveGate, record: Any) -> str:
 
 def solve_finished(gate: SolveGate, result: Any) -> None:
     """The main solve ended with ``result``: what it spent sets the pace of the next. A quick solve's says nothing of a whole one's."""
-    if result.sure is not None:
-        return
-    gate.pace = work.after_solve(gate.pace, result.work_budget, result.work_spent, result.solve_time_ms / 1000.0)
-    gate.shortened, gate.recovered = gate.shortened + 1 if result.work_dropped else 0, True
-    gate.work_budget = result.work_budget
-    gate.work_spent = float(result.work_spent or 0.0)
-    gate.work_dropped = dict(result.work_dropped or {})
+    if result.sure is None:
+        gate.pace = work.after_solve(gate.pace, result.work_budget, result.work_spent, result.solve_time_ms / 1000.0)
+        gate.shortened, gate.recovered = gate.shortened + 1 if result.work_dropped else 0, True
+        gate.work_budget = result.work_budget
+        gate.work_spent = float(result.work_spent or 0.0)
+        gate.work_dropped = dict(result.work_dropped or {})
 
 
 def solve_failed(gate: SolveGate, error: BaseException, plan: Any) -> None:

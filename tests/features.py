@@ -74972,6 +74972,7 @@ def _r9egb9_borrow_arm(borrower, kind):
         u0_stamp = _coord_mod.whatif.state_for(coord).last_at
         if borrower == "tile":
             with_config(coord, {_r9egb9_const.CONF_PRICE_TILES_ENABLED: True})
+            _coord_mod.price_tiles.rotation(coord).__dict__.update(cursor=2, steady_taken=_r9egb9_dt.now() - timedelta(days=1))  # the cap tile solves
             call = _f25_partial(
                 coord._maybe_refresh_price_tile, _solve_record_now(coord))
         else:
@@ -75872,7 +75873,9 @@ def _r9egb1_whatifs():
         card = await coord.async_simulate({})
         return reason, card
 
-    with _r9egb1_mock.patch.object(_r9egb1_cmod, "_await_optimize", _transport):
+    priced = _coord_mod.whatif.reference_cost  # a degree tile's (#5503)
+    with _r9egb1_mock.patch.object(_r9egb1_cmod, "_await_optimize", _transport), _r9egb1_mock.patch.object(
+            _coord_mod.whatif, "reference_cost", lambda optimizer, inputs: (seen.append(_r9egb1_copy.deepcopy(optimizer.config)), priced(optimizer, inputs))[1]):
         reason, card = _asyncio.run(_go())
     return coord, reason, card, seen
 

@@ -4992,9 +4992,9 @@ class HeatPumpOptimizer:
     def _sure(
         self, in_hand: PlanInHand, result: OptimizationResult, temp_min_bounds: np.ndarray, meter: work.Work, source: SecondSource | None,
     ) -> bool:
-        """Whether the quick answer ``result`` can be shown (``plan_in_hand.sure``): never one that failed or ran out of budget,
-        nor one beside a priced second ``source``: where the search starts decides which of the two heats, and nothing in the answer
-        tells a wrong choice (0.9 K off with a tank of 750 l, 8.9 a day with 60 l)."""
+        """Whether the quick answer ``result`` can be shown (``plan_in_hand.sure``): never one that failed or ran out of budget.
+        Nor one beside a priced second ``source``. Where the search starts decides which of the two heats, and nothing in the answer
+        tells a wrong choice: 0.9 K off with a tank of 750 l, 8.9 a day with 60 l."""
         params, heating = self.model.params, np.asarray(result.power_schedule)
         short_k = float(np.max(_floor_gaps(result, params.two_zone_enabled, temp_min_bounds, len(heating))))
         coldest = np.min(room_tracks(result, params), axis=0)[1:]
@@ -5046,8 +5046,9 @@ class HeatPumpOptimizer:
         valve_targets: np.ndarray | None,
         solve: Callable[..., OptimizationResult],
     ) -> OptimizationResult:
-        """Re-solve after lowering ceilings where the tank clamp refused heat, from the plan that broke them, cut to them (#234),
-        and the one usual start that scores best: every usual start once more took a small tank up to half the solve's time again (#5438).
+        """Re-solve after lowering ceilings where the tank clamp refused heat.
+
+        It starts from the plan that broke them, cut to them (#234), and the best usual start (#5438).
 
         Plans are ranked by heat that arrives: a plan sending less refused heat
         into a full store beats one whose lower score credits refused draw.
