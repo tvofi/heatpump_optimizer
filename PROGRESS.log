@@ -26,3 +26,5 @@
 1798897240 HB waits for done-pins
 1798897512 HB waits for done-pins
 1798897783 HB waits for done-pins
+1798898057 HB alive
+1798898057 CKPT pins features.py crashes: broadcast (399,) (3,); tracing snapshot 1085d7340a7e
