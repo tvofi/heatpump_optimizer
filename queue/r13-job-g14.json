@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g14",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-TANK-COLD-ALARM",
+  "pr": null,
+  "head": "04b1515cfc1898970e51d47c228030ee41f2e3e3",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g14.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-tank-cold-alarm-agy"
+  ],
+  "created_at": "2027-01-02T12:33:26Z"
+}
