@@ -1,0 +1,115 @@
+{
+ "version": "2025.6.3",
+ "cardBefore": false,
+ "dashboardsBefore": "[{\"id\":\"map\",\"icon\":\"mdi:map\",\"title\":\"Map\",\"url_path\":\"map\",\"mode\":\"storage\",\"show_in_sidebar\":true,\"require_admin\":false}]",
+ "pagePathAsDashboard": {
+  "refused": "Url path needs to contain a hyphen (-). Got {'url_path': 'heatpump_optimizer', 'title': 'x', 'mode': 'storage', 'show_in_sidebar': True, 'require_admin': False}"
+ },
+ "steps_walked": [
+  "user",
+  "user_sensors",
+  "finish_setup",
+  "setup_overview",
+  "create_entry"
+ ],
+ "second": {
+  "type": "form",
+  "step_id": "price_sensor",
+  "flow": "01MB9Z5GD5SN7P2PP91TNRG13T",
+  "errors": {},
+  "keys": [
+   "price_entity"
+  ]
+ },
+ "sensorsPage": " Optional sensors Every sensor here is optional. Skip any you do not have — the optimizer still works, just with less accuracy. Indoor and outdoor temperature Indoor temperature sensor Select an entity Optional. The actual room temperature. Without it the optimizer trusts its own model, which drifts over time. Outdoor temperature sensor Select an entity Optional. A local outdoor thermometer is more accurate than the forecast for the current hour. Solar forecast Solar radiation sensor Select an entity Optional. Sunshine in W/m² measured at your house. It tells the optimizer how much solar heat the house is getting right now, which it uses for the current state and for learning. Expected sun later in the day comes from the Solar irradiance source, not from this sensor. Solar irradiance source Weather entity Weather entity Open-Meteo Where to get solar irradiance from. \"Weather entity\" uses your weather integration, which often does not publish irradiance at all. \"Open-Meteo\" fetches a free forecast for the location below; no account is needed. Solar irradiance location + − Leaflet | © OpenStreetMap , © CARTO Coordinate used for the Open-Meteo irradiance forecast. Defaults to your Home Assistant home location. Only used when the source is Open-Meteo. Latitude ° Longitude ° Heat pump and tanks heat_pump_power_entity Select an entity Heat pump on/off switch Select an entity Optional. A switch used to turn the heat pump off during expensive hours. If the optimizer has turned it off, it is turned back on when Home Assistant stops or the integration is unloaded or removed. Floor or radiator loop return temperature sensor Select an entity Optional. A sensor in the floor loop itself (on a lower floor heated by radiators, in the radiator loop): the water coming back from that loop",
+ "menu": " Finish setup now? An entry is created only when this flow finishes. You can stop here and start with shipped defaults — temperatures, the building, hot water and weather sensitivity can be set later in Options — or continue through those screens now. Quick setup (recommended) Continue setup Finish setup now ",
+ "lastPage": " Ready to start Everything that is required is filled in. Press Submit: the optimizer starts on its first plan at once, which can take some minutes on a small computer. Optional: what would help your plan most, first to last Indoor temperature: The plan cannot see whether the house is warm or cold. Outdoor temperature: The plan uses the forecast, which can be degrees off at your house. Floor loop return: The heat held in the floor is guessed. Power meter: The pump's efficiency is not learned, and no saving can be measured. Add them whenever you like, from the card or the settings. Your system, as configured House: one zone - Indoor temperature: not configured - House circuit flow: not configured - House circuit supply: not configured - House circuit return: not configured - Space-heating circulation pump: not configured Heat pump - Heat pump switch: not configured - Power meter: not configured - Energy meter: not configured - Whole-house power: not configured - Operating mode: not configured - Defrosting: not configured - Online status: not configured - Fault alarm: not configured - Heat pump loop flow: not configured - Heat pump supply: not configured - Heat pump return: not configured - Heat output: not configured - Duty under way: not configured System water: 35 L - Mixing valve: none (delivery is not throttled) - System water temperature: not configured Outside - Outdoor temperature: not configured - Solar radiation: not configured - PV production: not configured Also assigned * Price sensor (Nord Pool or similar): sensor.nordpool_se3 Add a page for the heat pump to the sidebar A page with the heat pump card, ready to use. Your own dashboards are not touched. You can take it away again in the settings, under System overview. Without it, add the card to a dashboard of yours. Submit ",
+ "lastPageShape": {
+  "window": 1000,
+  "page": [
+   305,
+   787,
+   600
+  ],
+  "text": [
+   305,
+   727,
+   600
+  ],
+  "box": [
+   653,
+   727,
+   552
+  ]
+ },
+ "secondsToClosing": 6.393,
+ "closing": " Device created The first plan is being worked out. Open the heat pump's page to see it arrive; it is in the sidebar too. MPC Optimizer tvofi Device name Area Skip and finish ",
+ "panel": {
+  "component_name": "custom",
+  "icon": "mdi:heat-pump",
+  "title": "Heat pump",
+  "config": {
+   "cards": [
+    {
+     "space_entity": "sensor.heat_pump_optimizer_plan_space_heating",
+     "dhw_entity": "sensor.heat_pump_optimizer_plan_dhw_heating"
+    }
+   ],
+   "_panel_custom": {
+    "name": "heatpump-optimizer-page",
+    "module_url": "/heatpump_optimizer_static/heatpump-optimizer-card.js?v=12.0.0",
+    "embed_iframe": false,
+    "trust_external": false
+   }
+  },
+  "url_path": "heatpump_optimizer",
+  "require_admin": false,
+  "config_panel_domain": null
+ },
+ "linkBox": {
+  "x": 549.75,
+  "y": 405,
+  "width": 187.9375,
+  "height": 16
+ },
+ "url": "http://127.0.0.1:18322/heatpump_optimizer",
+ "cardOnPage": true,
+ "planAtFirst": "no plan",
+ "dialogLeft": null,
+ "clicksFromLastPage": 2,
+ "pageWordsFirst": " Heat pump Heat pump plan Planning… Three sensors that help your plan most Indoor temperature The plan cannot see whether the house is warm or cold. Assign Outdoor temperature The plan uses the forecast, which can be degrees off at your house. Assign Floor loop return The heat held in the floor is guessed. Assign Hide Heating boost 2 h 4 h 6 h 8 h Block 2 h 4 h 6 h 8 h Heating and cooling Calculating the first plan… ",
+ "secondsToPlan": 13.081,
+ "plan": "heating now",
+ "steps": [
+  {
+   "key": "indoor_temp_entity",
+   "label": "Indoor temperature",
+   "loses": "The plan cannot see whether the house is warm or cold.",
+   "gain": "most",
+   "basis": "measured",
+   "done": false
+  },
+  {
+   "key": "outdoor_temp_entity",
+   "label": "Outdoor temperature",
+   "loses": "The plan uses the forecast, which can be degrees off at your house.",
+   "gain": "some",
+   "basis": "measured",
+   "done": false
+  },
+  {
+   "key": "floor_return_temp_entity",
+   "label": "Floor loop return",
+   "loses": "The heat held in the floor is guessed.",
+   "gain": "some",
+   "basis": "measured",
+   "done": false
+  }
+ ],
+ "dashboardsAfter": "the same as before",
+ "errors": [
+  "Cannot read properties of undefined (reading 'width')",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 ()"
+ ]
+}

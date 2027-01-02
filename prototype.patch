@@ -45,7 +45,7 @@ index a00c8f32ae..4312e20de8 100644
      restore_mod = await _async_lazy(hass, "off_restore")
      await restore_mod.async_expire(hass, entry)
 diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
-index d103c47483..08909c637c 100644
+index d103c47483..c0129859f3 100644
 --- a/custom_components/heatpump_optimizer/config_flow.py
 +++ b/custom_components/heatpump_optimizer/config_flow.py
 @@ -74,7 +74,7 @@ from .const import (
@@ -53,19 +53,11 @@ index d103c47483..08909c637c 100644
      CONF_PEAK_TARIFF_WINDOW, DEFAULT_PEAK_TARIFF_WINDOW, CONF_GRID_FEE_RULES, CONF_GRID_FEE_ENTITY,
      CONF_DSO_PRODUCT, DEFAULT_DSO_PRODUCT, CONF_PEAK_TARIFF_MONTHS, CONF_PEAK_TARIFF_HOURS,
 -    CONF_SILENT_MODE_WINDOWS, CONF_MODBUS_PREFILL_PREFIX, DEFAULT_MODBUS_PREFILL_PREFIX, CONF_PREFILL_OFFER,
-+    CONF_SILENT_MODE_WINDOWS, CONF_MODBUS_PREFILL_PREFIX, DEFAULT_MODBUS_PREFILL_PREFIX, CONF_PREFILL_OFFER, CONF_CARD_PAGE,
++    CONF_SILENT_MODE_WINDOWS, CONF_MODBUS_PREFILL_PREFIX, DEFAULT_MODBUS_PREFILL_PREFIX, CONF_PREFILL_OFFER, CONF_CARD_PAGE, DEFAULT_CARD_PAGE,
      DEFAULT_PREFILL_OFFER, CONF_SILENT_MODE_FRACTION, CONF_COMPRESSOR_FREQ_ENTITY, METER_SOURCE_AUTO,
      METER_SOURCE_ESTIMATE, METER_SOURCE_METER, PUMP_DUTY_MODES, CONF_PV_ENABLED, CONF_PV_EXPORT_PRICE_ENTITY,
      CONF_PV_FORECAST_ENTITIES, DEFAULT_PV_ENABLED, COMPRESSOR_MODULATIONS, CONF_TWO_ZONE_MODE, TWO_ZONE_MODES,
-@@ -2016,6 +2016,7 @@ async def _setup_overview_form(
-     flow: _ShowFormParent,
-     data: Mapping[str, Any],
-     *,
-+    page: bool,
-     last_step: bool | None = None,
- ) -> ConfigFlowResult:
-     """Read-only picture of ``data``, the same text on setup and Options.
-@@ -2033,11 +2034,17 @@ async def _setup_overview_form(
+@@ -2033,11 +2033,17 @@ async def _setup_overview_form(
          and row.key not in drawn and data.get(row.key)
          and not (row.key == CONF_VALVE_OUTLET_TEMP_ENTITY and row.group == "wood" and _valve_without_wood(data))
      }
@@ -77,7 +69,7 @@ index d103c47483..08909c637c 100644
      return flow.async_show_form(
          step_id="setup_overview",
 -        data_schema=vol.Schema({}),
-+        data_schema=vol.Schema({vol.Required(CONF_CARD_PAGE, default=page): selector.BooleanSelector()}),
++        data_schema=_page_schema("setup_overview", dict(data), flow.hass, include_after_save=False),
          description_placeholders={
 -            "setup_summary": topology.render_text_summary(setup, undrawn.values())
 +            "setup_summary": summary,
@@ -85,7 +77,7 @@ index d103c47483..08909c637c 100644
          },
          last_step=last_step,
      )
-@@ -2209,7 +2216,7 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
+@@ -2209,7 +2215,7 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
              schema = vol.Schema(_user_sensors_sections(self.hass))
          best = topology.missing_inputs({}, self.hass.config.language, [key for _group, keys in _USER_SENSORS_GROUPS for key in keys])
          return self.async_show_form(step_id="user_sensors", errors=errors, data_schema=schema,
@@ -94,18 +86,18 @@ index d103c47483..08909c637c 100644
  
      def _device_prefill_form(
          self, schema: vol.Schema, notes: dict[str, str], errors: dict[str, str]
-@@ -2353,8 +2360,9 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
+@@ -2353,8 +2359,9 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
      ) -> ConfigFlowResult:
          """Last config-flow step: show what will be created, then persist."""
          if user_input is not None:
 +            self._data.update(user_input)
              return self._create_setup_entry()
 -        return await _setup_overview_form(self, self._data, last_step=True)
-+        return await _setup_overview_form(self, self._data, page=True, last_step=True)
++        return await _setup_overview_form(self, {CONF_CARD_PAGE: True, **self._data}, last_step=True)
  
      def _create_setup_entry(self) -> ConfigFlowResult:
          """Persist whatever the wizard has collected so far, each key in its one place."""
-@@ -2363,6 +2371,7 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
+@@ -2363,6 +2370,7 @@ class HeatPumpOptimizerConfigFlow(_StoredValuesAlwaysFit, config_entries.ConfigF
              title=self._data.get(CONF_NAME, DEFAULT_DEVICE_NAME),
              data=data,
              options=options,
@@ -113,61 +105,77 @@ index d103c47483..08909c637c 100644
          )
  
      async def async_step_quick_setup(
-@@ -2892,11 +2901,13 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
+@@ -2892,10 +2900,9 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
          ``describe_setup`` the card's setup page draws, empty slots included.
          """
          if user_input is not None:
-+            if bool(self._current.get(CONF_CARD_PAGE)) != bool(user_input.get(CONF_CARD_PAGE)):
++            if user_input[CONF_CARD_PAGE] != self._current.get(CONF_CARD_PAGE, DEFAULT_CARD_PAGE):
 +                return self._save(user_input)
              return await self._parent_menu("setup_overview")
-         # Read-only: no after-save choice, because this page saves nothing
-         # -- offering the choice here would be a button that lies. It carries
-         # no registry rows for the same reason.
--        return await _setup_overview_form(self, self._current)
-+        return await _setup_overview_form(self, self._current, page=bool(self._current.get(CONF_CARD_PAGE)))
+-        # Read-only: no after-save choice, because this page saves nothing
+-        # -- offering the choice here would be a button that lies. It carries
+-        # no registry rows for the same reason.
+         return await _setup_overview_form(self, self._current)
  
      async def async_step_factory_reset(
-         self, user_input: dict[str, Any] | None = None
 diff --git a/custom_components/heatpump_optimizer/const.py b/custom_components/heatpump_optimizer/const.py
-index 7e8b46db3d..cd06c1712f 100644
+index 7e8b46db3d..c46ed1ce15 100644
 --- a/custom_components/heatpump_optimizer/const.py
 +++ b/custom_components/heatpump_optimizer/const.py
-@@ -638,6 +638,9 @@ DEFAULT_MODBUS_PREFILL_PREFIX: Final = "hp"
+@@ -638,6 +638,11 @@ DEFAULT_MODBUS_PREFILL_PREFIX: Final = "hp"
  #: (any entry that has it on switches the offer on). Read only by
  #: ``config_flow.py``; the plan reads nothing of it.
  CONF_PREFILL_OFFER: Final = "prefill_offer"
 +#: Whether this home has a page of its own in the sidebar (``frontend.show_page``).
 +CONF_CARD_PAGE: Final = "card_page"
 +DEFAULT_CARD_PAGE: Final = False
++#: How many days a home counts as new: what the card says only to a new one goes after them.
++NEW_HOME_DAYS: Final = 14
  DEFAULT_PREFILL_OFFER: Final = False
  CONF_OUTAGE_RECOVERY_ENABLED: Final = "outage_recovery_enabled"
  DEFAULT_OUTAGE_RECOVERY_ENABLED: Final = False
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index fc9eba2c80..650a417fc0 100644
+index fc9eba2c80..18fa9babf3 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
-@@ -2672,6 +2672,10 @@ def _note_cop_watch(coord: Any, baseline: float | None) -> None:
-         coord._raise_cop_issue(baseline)
- 
- 
-+#: How long a home counts as new: what the card says only to a new one goes after it.
-+FIRST_DAYS = timedelta(days=14)
-+
-+
- class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
-     """Coordinator for Heat Pump Cost Optimizer."""
-     config_entry: HeatPumpOptimizerConfigEntry  # the typed entry (D10-s3-02)
-@@ -5567,7 +5571,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -5567,7 +5567,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          what the system looks like. Pure over configuration — not part of
          the data dict, because it only changes when the config does.
          """
 -        return topology.describe_setup(getattr(self, "_ctx", self)._config, self.hass.config.language)
-+        config, language = getattr(self, "_ctx", self)._config, self.hass.config.language
-+        new = dt_util.utcnow() - self.entry.created_at < FIRST_DAYS
-+        return {**topology.describe_setup(config, language), **(topology.first_steps(config, language) if new else {})}
++        return topology.describe_setup(
++            getattr(self, "_ctx", self)._config, self.hass.config.language, dt_util.utcnow() - self.entry.created_at)
  
      def _mixing_valve_view(self) -> MixingValveView:
          """The valve mode in force, and what a dumb valve should be set to.
+diff --git a/custom_components/heatpump_optimizer/emitters.py b/custom_components/heatpump_optimizer/emitters.py
+index ef5c990999..5c5e55cfa5 100644
+--- a/custom_components/heatpump_optimizer/emitters.py
++++ b/custom_components/heatpump_optimizer/emitters.py
+@@ -166,6 +166,11 @@ def floor_kinds(told: Told) -> Told:
+     return told
+ 
+ 
++def floor_heated(params: Any) -> bool:
++    """Whether any floor of the house is warmed by water in the floor, which is what a loop's return tells of."""
++    return any(one.kind in (EMITTER_FLOOR,) for zone in zone_entries(params) for one in zone)
++
++
+ def zone_entries(p: ThermalParameters) -> Told:
+     """Each zone's emitters as the model runs them (:func:`floor_kinds`)."""
+     return floor_kinds(told_entries(p))
+diff --git a/custom_components/heatpump_optimizer/entry_config.py b/custom_components/heatpump_optimizer/entry_config.py
+index a250fb78ad..193162cf48 100644
+--- a/custom_components/heatpump_optimizer/entry_config.py
++++ b/custom_components/heatpump_optimizer/entry_config.py
+@@ -572,6 +572,7 @@ _WIRING: dict[str, str] = {
+     const.CONF_COMPRESSOR_FREQ_SENSOR: "an entity assignment",
+     const.CONF_ZONE_GROUPS: "zone topology: which rooms, emitter and sensor each group is",
+     const.CONF_PRICE_SOURCE: "the price source",
++    const.CONF_CARD_PAGE: "whether the home has a page in the sidebar",
+     const.CONF_TIBBER_TOKEN: "the price source's credential",
+     const.CONF_SOLAR_FORECAST_SOURCE: "the solar feed, the price source's sibling: "
+     "its default would leave an assigned radiation sensor unread",
 diff --git a/custom_components/heatpump_optimizer/frontend.py b/custom_components/heatpump_optimizer/frontend.py
 index 643d71043f..d1d8f85ec9 100644
 --- a/custom_components/heatpump_optimizer/frontend.py
@@ -223,28 +231,121 @@ index 643d71043f..d1d8f85ec9 100644
 +                                                  "embed_iframe": False, "trust_external": False}},
 +    )
 diff --git a/custom_components/heatpump_optimizer/input_rank.py b/custom_components/heatpump_optimizer/input_rank.py
-index be075645d8..3f3bad39b2 100644
+index be075645d8..914d1f6a95 100644
 --- a/custom_components/heatpump_optimizer/input_rank.py
 +++ b/custom_components/heatpump_optimizer/input_rank.py
-@@ -83,3 +83,13 @@ def missing(config: Mapping[str, Any]) -> list[Input]:
+@@ -20,9 +20,8 @@ from .const import (
+     CONF_OUTDOOR_TEMP_ENTITY,
+     CONF_POWER_ENTITY,
+     CONF_ROOM_TEMPERATURE_ENTITIES,
+-    EMITTER_FLOOR,
+ )
+-from .emitters import zone_entries
++from .emitters import floor_heated
+ from .entry_config import EntryConfig
+ from .thermal_model import ThermalParameters, dhw_enabled_from_config, learner_unmetered, probe_install
+ 
+@@ -66,7 +65,7 @@ INPUTS: Final = (
+     Input(CONF_LOWER_FLOOR_TEMP_ENTITY, SOME, MEASURED, "The lower floor is planned at the main room's temperature.",
+           lambda h: h.params.two_zone_enabled),
+     Input(CONF_FLOOR_RETURN_TEMP_ENTITY, SOME, MEASURED, "The heat held in the floor is guessed.",
+-          lambda h: any(one.kind in (EMITTER_FLOOR,) for zone in zone_entries(h.params) for one in zone)),
++          lambda h: floor_heated(h.params)),
+     Input(CONF_HOUSE_POWER_ENTITY, SOME, ESTIMATED, "The plan cannot keep the house under its power peak.",
+           lambda h: EntryConfig.from_mapping(h.config).peak_tariff_enabled),
+     Input(CONF_POWER_ENTITY, LITTLE, MEASURED, "The pump's efficiency is not learned, and no saving can be measured.",
+@@ -83,3 +82,9 @@ def missing(config: Mapping[str, Any]) -> list[Input]:
  def offered(keys: Collection[str]) -> list[Input]:
      """The same order over a page's own fields, before the home is known: each sensor once, where it can help most."""
      return [row for at, row in enumerate(INPUTS) if row.key in keys and row.key not in {before.key for before in INPUTS[:at]}]
 +
 +
-+def first_steps(config: Mapping[str, Any]) -> list[tuple[Input, bool]]:
-+    """The three sensors that help this kind of house most, and whether each is there or no longer missed.
-+
-+    Ranked as if the house had none of them, so a step that is done stays in its place and no fourth one moves up.
-+    """
++def without(config: Mapping[str, Any]) -> dict[str, Any]:
++    """The home as if it had none of the ranked inputs: what would help it first then stands still while they are added."""
 +    ranked = {row.key for row in INPUTS} | {CONF_ROOM_TEMPERATURE_ENTITIES}
-+    left = {row.key for row in missing(config)}
-+    return [(row, row.key not in left) for row in missing({key: value for key, value in config.items() if key not in ranked})[:3]]
++    return {key: value for key, value in config.items() if key not in ranked}
+diff --git a/custom_components/heatpump_optimizer/setting_ranges.py b/custom_components/heatpump_optimizer/setting_ranges.py
+index c2b453c517..3883b68328 100644
+--- a/custom_components/heatpump_optimizer/setting_ranges.py
++++ b/custom_components/heatpump_optimizer/setting_ranges.py
+@@ -590,6 +590,7 @@ OPTION_ROWS: Final[tuple[Row, ...]] = (
+     # the initial flow reads it from the entries' options, so it survives a
+     # restart and applies install-wide.
+     Row("modbus_prefill", c.CONF_PREFILL_OFFER, c.DEFAULT_PREFILL_OFFER, SWITCH),
++    Row("setup_overview", c.CONF_CARD_PAGE, c.DEFAULT_CARD_PAGE, SWITCH),
+ )
+ 
+ 
 diff --git a/custom_components/heatpump_optimizer/topology.py b/custom_components/heatpump_optimizer/topology.py
-index cb14140b32..d649358de7 100644
+index cb14140b32..61a244b090 100644
 --- a/custom_components/heatpump_optimizer/topology.py
 +++ b/custom_components/heatpump_optimizer/topology.py
-@@ -1274,9 +1274,6 @@ def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str
+@@ -23,6 +23,7 @@ from __future__ import annotations
+ 
+ from collections.abc import Collection, Iterable, Mapping, Sequence
+ from dataclasses import dataclass
++from datetime import timedelta
+ from functools import partial
+ from typing import Any
+ 
+@@ -31,10 +32,12 @@ import numpy as np
+ from . import input_rank, hybrid_source, mixing_valve, room_source
+ from .entry_config import EntryConfig
+ from .process_plant import describe_plant
+-from .emitters import read_zone_emitters, zone_entries
++from .emitters import floor_heated, read_zone_emitters, zone_entries
+ from .presets import EMITTER_FLOOR, EMITTER_RADIATORS, EMITTERS
+ from .wood_fuel import wood_furnace_on
+ from .const import (
++    CONF_CARD_PAGE,
++    NEW_HOME_DAYS,
+     CONF_TOPOLOGY_POSITIONS,
+     TOPOLOGY_NO_VALVE,
+     TOPOLOGY_SINGLE_TANK_VALVE,
+@@ -1000,11 +1003,13 @@ def _zone_emitters(
+ 
+ 
+ def describe_setup(
+-    config: dict[str, Any], language: str = "en"
++    config: dict[str, Any], language: str = "en", age: timedelta | None = None
+ ) -> dict[str, Any]:
+     """The configured system as one structured description.
+ 
+     ``language`` is the install's (D4-s2-81): the slot labels take it.
++    ``age`` is how long ago the home was set up: one that was asked about its
++    page is told its first steps for its first days.
+ 
+     Pure over the config dict. The ``slots`` list includes empty slots for
+     every place the configured topology has, each entry
+@@ -1028,7 +1033,7 @@ def describe_setup(
+         "heat_pump": True,
+         "buffer_tank": True,
+         "lower_zone": p.two_zone_enabled,
+-        "floor_loop": p.two_zone_enabled,
++        "floor_loop": p.two_zone_enabled or floor_heated(p),
+         "dhw_tank": p.dhw_enabled,
+         "mixing_valve": valve,
+         "wood_tank": wood,
+@@ -1141,6 +1146,9 @@ def describe_setup(
+         setup["zone_emitters"] = zone_emitters
+     if hybrid_source.configured(config):
+         setup["hybrid_source"] = hybrid_source.setup_summary(config, _tr("Second heat source", language))
++    young = age is not None and age < timedelta(days=NEW_HOME_DAYS)
++    if CONF_CARD_PAGE in config and young and (steps := first_steps(config, language, setup["sensor_gaps"])):
++        setup["first_steps"] = steps
+     return setup
+ 
+ 
+@@ -1208,7 +1216,7 @@ def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str
+     house += _slot_lines(setup, "upper_zone")
+     if setup["two_zone"]:
+         house += _slot_lines(setup, "lower_zone")
+-        house += _slot_lines(setup, "floor_loop")
++    house += _slot_lines(setup, "floor_loop")
+     parts.append("\n".join(house))
+ 
+     hp = [t("Heat pump")]
+@@ -1274,9 +1282,6 @@ def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str
  
      parts += _undrawn_section(undrawn, t)
  
@@ -254,20 +355,18 @@ index cb14140b32..d649358de7 100644
      body = "\n\n".join(parts)
      return f"```\n{body}\n```"
  
-@@ -1290,9 +1287,18 @@ def missing_inputs(config: Mapping[str, Any], language: str, page: Collection[st
+@@ -1290,9 +1295,16 @@ def missing_inputs(config: Mapping[str, Any], language: str, page: Collection[st
               "gain": row.gain, "basis": row.basis} for row in (input_rank.offered(page) if page else input_rank.missing(config))]
  
  
 -def best_first(rows: Iterable[Mapping[str, str]]) -> str:
 -    """Ranked inputs as the setup pages print them, one a line."""
 -    return "\n".join(f"- {row['label']}: {row['loses']}" for row in rows)
-+def first_steps(config: Mapping[str, Any], language: str) -> dict[str, Any]:
-+    """The card's box for a new home, or nothing once every step is done."""
-+    p = ThermalParameters.from_config(config)
-+    labels = _slot_labels(p, _zone_emitters(config, two_zone=p.two_zone_enabled, zone_groups=p.zone_groups))
-+    steps = [{"key": row.key, "label": _tr(labels[row.key], language), "loses": _tr(row.loses, language), "done": done}
-+             for row, done in input_rank.first_steps(config)]
-+    return {"first_steps": steps} if not all(step["done"] for step in steps) else {}
++def first_steps(config: Mapping[str, Any], language: str, gaps: Iterable[Mapping[str, str]]) -> list[dict[str, Any]]:
++    """A new home's first three inputs, each with whether it is there by now; none once all are."""
++    left = {row["key"] for row in gaps}
++    steps = [{**row, "done": row["key"] not in left} for row in missing_inputs(input_rank.without(config), language)[:3]]
++    return steps if not all(step["done"] for step in steps) else []
 +
 +
 +def best_first(rows: Iterable[Mapping[str, str]], language: str) -> str:

@@ -1,0 +1,34 @@
+== first setup, ticked
+seeded 2025.6.3
+seeded 2025.6.3
+exit 0 01:10:55
+ "secondsToClosing": 6.393,
+ "clicksFromLastPage": 2,
+ "secondsToPlan": 13.081,
+ "dashboardsAfter": "the same as before",
+"lastPageShape":{"window":1000,"page":[305,787,600],"text":[305,727,600],"box":[653,727,552]},"secondsToClosing":6.393,
+
+== the page in use
+{"box": "Three sensors that help your plan most Indoor temperature The plan cannot see whether the house is warm or cold. Assign Outdoor temperature The plan uses the forecast, which can be degrees off at your house. Assign Floor loop return The heat held in the floor is guessed. Assign Hide", "boxPlace": {"box": [133, 196], "card": [68, 1040]}, "sidebar": [], "hide": {"afterPress": null, "afterReload": null}, "assign": [{"step": "indoor_temp_entity", "picked": "sensor.living_room", "rows": ["done indoor_temp", "outdoor_temp", "floor_return_temp"]}, {"step": "outdoor_temp_entity", "picked": "sensor.garden", "rows": ["done indoor_temp", "done outdoor_temp", "floor_return_temp"]}, {"step": "floor_return_temp_entity", "picked": "no picker", "rows": ["done indoor_temp", "done outdoor_temp", "floor_return_temp"]}], "reloadWhileOpen": {"url": "/heatpump_optimizer", "card": true, "box": "Three sensors that help your plan most \u2713 Indoor temperature "}, "missing": [], "pageErrors": [], "phone": {"menuButton": [48, 48], "name": "Sidebar toggle", "overflow": 0, "wide": 0, "haMenuButton": true}, "phoneMenu": {"before": false, "after": true}}
+== guest, two homes, settings
+######## old
+made True
+guest ok
+{"admin":false,"box":false,"card":" Heat pump plan Heating space Price now 1.20 SEK/kWh Planned heating 94.0 kWh Plan cost 81.38 SEK Indoor 20.6 °C Project","sidebar":" Home Assistant Overview Map History Calendar Heat pump To-do lists Notifications 1 G Guest "}
+version 2025.6.3 homes [('Heat pump', 'loaded')]
+now                                                        -> {"title": "Heat pump", "cards": ["sensor.heat_pump_optimizer_plan_space_heating"]}
+the integration reloaded                                   -> {"title": "Heat pump", "cards": ["sensor.heat_pump_optimizer_plan_space_heating"]}
+unticked in the settings                                   -> null
+ticked again in the settings                               -> {"title": "Heat pump", "cards": ["sensor.heat_pump_optimizer_plan_space_heating"]}
+second home, unticked: create_entry | closing text: None
+a second home without the page                             -> {"title": "Heat pump", "cards": ["sensor.heat_pump_optimizer_plan_space_heating"]}
+the second home ticked too                                 -> {"title": "Heat pump", "cards": ["sensor.heat_pump_optimizer_plan_space_heating", "sensor.heat_pump_optimizer_plan_space_heating_2"]}
+the first home disabled                                    -> {"title": "Cottage", "cards": ["sensor.heat_pump_optimizer_plan_space_heating_2"]}
+the first home enabled                                     -> {"title": "Heat pump", "cards": ["sensor.heat_pump_optimizer_plan_space_heating", "sensor.heat_pump_optimizer_plan_space_heating_2"]}
+the second home removed                                    -> {"title": "Heat pump", "cards": ["sensor.heat_pump_optimizer_plan_space_heating"]}
+the only home disabled                                     -> null
+and enabled                                                -> {"title": "Heat pump", "cards": ["sensor.heat_pump_optimizer_plan_space_heating"]}
+dashboards and card files: the same as before
+== restarts
+######## old
+aiohttp.client_exceptions.ClientConnectionResetError: Cannot write to closing transport

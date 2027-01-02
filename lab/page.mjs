@@ -1,8 +1,8 @@
 // page.mjs <port> <token file> <label> : the page in use, after a first setup in this Home Assistant
 import { createRequire } from "node:module"; import fs from "node:fs";
-const require = createRequire("./pw/"); const { chromium } = require("playwright");
+const require = createRequire("LAB/pw/"); const { chromium } = require("playwright");
 const [port, tokenFile, label] = process.argv.slice(2); const base = `http://127.0.0.1:${port}`, out = {};
-const shot = (p, n) => p.screenshot({ path: `./shots/${label}-${n}.png` }).catch(() => {});
+const shot = (p, n) => p.screenshot({ path: `LAB/shots/${label}-${n}.png` }).catch(() => {});
 const browser = await chromium.launch();
 const open = async (tokens, size) => {
   const ctx = await browser.newContext({ viewport: size, locale: "en-GB", hasTouch: size.width < 500 });
@@ -25,13 +25,21 @@ try {
   await step("boxPlace", () => p.evaluate(() => { const c = find("HEATPUMP-OPTIMIZER-PAGE").shadowRoot.querySelector("heatpump-optimizer-card").shadowRoot, b = c.querySelector(".first-steps")?.getBoundingClientRect(), a = c.querySelector("ha-card, .card").getBoundingClientRect(); return { box: b && [Math.round(b.top), Math.round(b.height)], card: [Math.round(a.top), Math.round(a.height)] }; }));
   await step("sidebar", () => p.evaluate(() => { const s = find("HA-SIDEBAR"); return [...s.shadowRoot.querySelectorAll("[href*='heatpump_optimizer'], [data-panel='heatpump_optimizer']")].map((x) => deep(x).trim() + " " + (x.getAttribute("href") || x.href || "")); }));
   await shot(p, "p1-wide");
-  // Assign from the first step: the picker that is there today
-  await step("assign", async () => { await p.evaluate(() => find("HEATPUMP-OPTIMIZER-PAGE").shadowRoot.querySelector("heatpump-optimizer-card").shadowRoot.querySelector("[data-step-key]").click()); await p.waitForTimeout(2500); await shot(p, "p2-assign");
-    return p.evaluate(() => { const walk = (n, hit = []) => { if (!n) return hit; if (n.nodeType === 1 && /dialog/i.test(n.tagName + " " + (n.getAttribute?.("role") || ""))) hit.push(n); for (const c of [...(n.shadowRoot ? n.shadowRoot.children : []), ...(n.children || [])]) walk(c, hit); return hit; }; const d = walk(document.body).filter((x) => x.getBoundingClientRect().width > 50).pop(); return d ? deep(d).slice(0, 700) : "no dialog"; }); });
+  await step("hide", async () => { await p.evaluate(() => find("HEATPUMP-OPTIMIZER-PAGE").shadowRoot.querySelector("heatpump-optimizer-card").shadowRoot.querySelector("[data-steps-hide]").click()); await p.waitForTimeout(800); const now = await box(p); await p.reload(); await ready(p); return { afterPress: now, afterReload: await box(p) }; });
+  await p.evaluate(() => localStorage.removeItem("hpo-first-steps-hidden")); await p.reload(); await ready(p);
+  // Assign each step in turn, with the picker that is there today, until the box is gone
+  await step("assign", async () => { const seen = []; for (const want of ["sensor.living_room", "sensor.garden", "sensor.hot_water_tank"]) {
+      const left = await p.evaluate(() => { const c = find("HEATPUMP-OPTIMIZER-PAGE").shadowRoot.querySelector("heatpump-optimizer-card").shadowRoot, b = c.querySelector("[data-step-key]"); if (b) b.click(); return b && b.dataset.stepKey; });
+      if (!left) { seen.push("no step left"); break; }
+      await p.waitForTimeout(1500);
+      const picked = await p.evaluate((w) => { const all = (n, hit = []) => { for (const c of [...(n.shadowRoot ? n.shadowRoot.querySelectorAll("*") : []), ...n.querySelectorAll("*")]) { if (c.classList?.contains("setup-picker")) hit.push(c); if (c.shadowRoot) all(c, hit); } return hit; }; const k = all(document.querySelector("home-assistant")).pop(); if (!k) return "no picker"; const sel = k.querySelector(".sp-select"); sel.value = w; sel.dispatchEvent(new Event("change", { bubbles: true })); k.querySelector(".sp-save").click(); return sel.value; }, want);
+      await p.waitForTimeout(9000); await p.keyboard.press("Escape"); await p.waitForTimeout(700);
+      for (let i = 0; i < 40; i++) { const t = await p.evaluate(() => { const s = Object.values(document.querySelector("home-assistant").hass.states).find((x) => x.attributes.plan_kind === "space"); return !!(s && s.attributes.setup_topology); }); if (t) break; await p.waitForTimeout(500); }
+      await p.waitForTimeout(1200); seen.push({ step: left, picked, rows: await p.evaluate(() => [...find("HEATPUMP-OPTIMIZER-PAGE").shadowRoot.querySelector("heatpump-optimizer-card").shadowRoot.querySelectorAll(".first-steps [data-step]")].map((r) => (r.dataset.done === "true" ? "done " : "") + r.dataset.step.replace("_entity", ""))) }); }
+    return seen; });
   await p.reload(); await ready(p);
   // the integration reloads while the page stands open
   await step("reloadWhileOpen", async () => { const id = (await p.evaluate(() => document.querySelector("home-assistant").hass.callWS({ type: "config_entries/get", domain: "heatpump_optimizer" })))[0].entry_id; await p.evaluate((i) => document.querySelector("home-assistant").hass.callApi("POST", `config/config_entries/entry/${i}/reload`), id); await p.waitForTimeout(6000); return { url: p.url().replace(base, ""), card: await p.evaluate(() => !!find("HEATPUMP-OPTIMIZER-PAGE")?.shadowRoot?.querySelector("heatpump-optimizer-card")?.shadowRoot?.querySelector("ha-card, .card")), box: (await box(p) || "").slice(0, 60) }; });
-  await step("hide", async () => { await p.evaluate(() => find("HEATPUMP-OPTIMIZER-PAGE").shadowRoot.querySelector("heatpump-optimizer-card").shadowRoot.querySelector("[data-steps-hide]").click()); await p.waitForTimeout(800); const now = await box(p); await p.reload(); await ready(p); return { afterPress: now, afterReload: await box(p) }; });
   out.missing = [...new Set(p.missing)]; out.pageErrors = p.errors;
   const f = await open(tok, { width: 390, height: 844 }); await ready(f); await shot(f, "p3-phone");
   await step("phone", () => f.evaluate(() => { const P = find("HEATPUMP-OPTIMIZER-PAGE"), b = P.shadowRoot.querySelector("header button"), r = b.getBoundingClientRect(); return { menuButton: !b.hidden && [Math.round(r.width), Math.round(r.height)], name: b.getAttribute("aria-label"), overflow: P.scrollWidth - innerWidth, wide: document.documentElement.scrollWidth - innerWidth, haMenuButton: !!customElements.get("ha-menu-button") }; }));

@@ -1,17 +1,16 @@
 """The three steps over every kind of house: the list never moves as sensors are added, and ticks follow the ranking."""
 import itertools, sys
+from datetime import timedelta
 sys.path[:0] = [sys.argv[1] + "/tests", sys.argv[1] + "/tests/hastub", sys.argv[1] + "/custom_components"]
-from heatpump_optimizer import const as c, input_rank as r
+from heatpump_optimizer import const as c, input_rank as r, topology
 from heatpump_optimizer.thermal_model import probe_install
 
 RANKED = {row.key for row in r.INPUTS} | {c.CONF_ROOM_TEMPERATURE_ENTITIES}
 
-def first_steps(config):
-    left = {row.key for row in r.missing(config)}
-    bare = {key: value for key, value in config.items() if key not in RANKED}
-    return [(row.key, row.key not in left) for row in r.missing(bare)[:3]]
+def first_steps(config):  # the prototype's own, as the card gets it; none once all are there
+    return [(row["key"], row["done"]) for row in topology.describe_setup(config, "en", timedelta(0)).get("first_steps", [])]
 
-B = {c.CONF_TIBBER_TOKEN: "x", c.CONF_WEATHER_ENTITY: "weather.home"}
+B = {c.CONF_CARD_PAGE: False, c.CONF_TIBBER_TOKEN: "x", c.CONF_WEATHER_ENTITY: "weather.home"}
 HW = {c.CONF_DHW_ENABLED: True}
 H = {
  "finished at once": {},
@@ -19,7 +18,7 @@ H = {
  "hot water tank": HW,
  "two zones": {"two_zone_mode": "on", c.CONF_DHW_ENABLED: False},
  "two zones, hot water": {"two_zone_mode": "on", **HW},
- "combi store": {"dhw_source": "combi", **HW},
+ "combi store": {c.CONF_COMBI_STORE: "layered", "buffer_tank_volume": 500, **HW},
  "buffer, manual valve": {"mixing_valve_mode": "manual", "buffer_tank_volume": 500},
  "buffer, smart valve": {"mixing_valve_mode": "smart_write", "buffer_tank_volume": 750, **HW},
  "wood and two tanks": {"topology_layout": "two_tank_4way", "two_zone_mode": "on", "wood_tank_top_entity": "sensor.w", **HW},
@@ -41,7 +40,9 @@ for name, extra in H.items():
     for n in range(len(keys) + 1):
         for some in itertools.combinations(keys, n):
             cfg = {**base, **{k: ["sensor.a"] for k in some}}
-            got = first_steps(cfg); lists.add(tuple(k for k, _ in got))
+            got = first_steps(cfg)
+            if got: lists.add(tuple(k for k, _ in got))
+            elif not n: bad.append((name, some, "no steps for an empty house"))
             left = [row.key for row in r.missing(cfg)]
             todo = [k for k, done in got if not done]
             if [k for k in left if k in todo] != todo: bad.append((name, some, "order"))

@@ -1,0 +1,69 @@
+{
+ "words": " Heat pump Heat pump plan Heating space Three sensors that help your plan most Indoor temperature The plan cannot see whether the house is warm or cold. Assign Outdoor temperature The plan uses the forecast, which can be degrees off at your house. Assign Floor loop return The heat held in the floor is guessed. Assign Hide Price now 1.20 SEK/kWh Planned heating 118.8 kWh Plan cost 106.68 SEK Projected savings -15.75 SEK (-15%) vs. unoptimized heating Plan by reason 118.8 kWh · 106.68 SEK in total Why now Heating now so the house falls less far below 18.5 °C at 01:00 AM tomorrow. Heating boost 2 h 4 h 6 h 8 h Block 2 h 4 h 6 h 8 h Heating and cooling − + ↺ ",
+ "box": "Three sensors that help your plan most Indoor temperature The plan cannot see whether the house is warm or cold. Assign Outdoor temperature The plan uses the forecast, which can be degrees off at your house. Assign Floor loop return The heat held in the floor is guessed. Assign Hide",
+ "boxPlace": {
+  "box": [
+   133,
+   196
+  ],
+  "card": [
+   68,
+   1040
+  ]
+ },
+ "sidebar": [],
+ "hide": {
+  "afterPress": null,
+  "afterReload": null
+ },
+ "assign": [
+  {
+   "step": "indoor_temp_entity",
+   "picked": "sensor.living_room",
+   "rows": [
+    "done indoor_temp",
+    "outdoor_temp",
+    "floor_return_temp"
+   ]
+  },
+  {
+   "step": "outdoor_temp_entity",
+   "picked": "sensor.garden",
+   "rows": [
+    "done indoor_temp",
+    "done outdoor_temp",
+    "floor_return_temp"
+   ]
+  },
+  {
+   "step": "floor_return_temp_entity",
+   "picked": "no picker",
+   "rows": [
+    "done indoor_temp",
+    "done outdoor_temp",
+    "floor_return_temp"
+   ]
+  }
+ ],
+ "reloadWhileOpen": {
+  "url": "/heatpump_optimizer",
+  "card": true,
+  "box": "Three sensors that help your plan most ✓ Indoor temperature "
+ },
+ "missing": [],
+ "pageErrors": [],
+ "phone": {
+  "menuButton": [
+   48,
+   48
+  ],
+  "name": "Sidebar toggle",
+  "overflow": 0,
+  "wide": 0,
+  "haMenuButton": true
+ },
+ "phoneMenu": {
+  "before": false,
+  "after": true
+ }
+}

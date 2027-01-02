@@ -1,8 +1,8 @@
 #!/bin/bash
 # up.sh <old|new> <port> [keep]: a clean Home Assistant on its own port with the prototype in it; keep = start the same one again
-cd ./ha; V=$1; P=$2; C=cfg-$V
+cd LAB/ha; V=$1; P=$2; C=cfg-$V
 if [ "$3" != keep ]; then
-  rm -rf $C; mkdir -p $C/custom_components; cp -r ${SRC:-./base}/custom_components/heatpump_optimizer $C/custom_components/
+  rm -rf $C; mkdir -p $C/custom_components; cp -r ${SRC:-LAB/base}/custom_components/heatpump_optimizer $C/custom_components/
   cat > $C/configuration.yaml <<Y
 homeassistant:
   name: Lab

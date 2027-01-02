@@ -1,9 +1,9 @@
 // lab.mjs <port> <token file> <label> <page|nopage> : a new home set up through Home Assistant's own pages
 import { createRequire } from "node:module"; import fs from "node:fs";
-const require = createRequire("./pw/"); const { chromium } = require("playwright");
+const require = createRequire("LAB/pw/"); const { chromium } = require("playwright");
 const [port, tokenFile, label, want] = process.argv.slice(2);
 const base = `http://127.0.0.1:${port}`, tok = JSON.parse(fs.readFileSync(tokenFile)), out = {};
-const shot = (p, n) => p.screenshot({ path: `./shots/${label}-${n}.png` }).catch((e) => console.log("no picture", n, e.message.slice(0, 80)));
+const shot = (p, n) => p.screenshot({ path: `LAB/shots/${label}-${n}.png` }).catch((e) => console.log("no picture", n, e.message.slice(0, 80)));
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1180, height: 1000 }, locale: "en-GB" });
 await ctx.addInitScript(([t]) => {
@@ -52,10 +52,16 @@ try {
     out.url = page.url(); out.cardOnPage = await hass(() => !!customElements.get("heatpump-optimizer-card")); out.planAtFirst = await plan(); await shot(page, "5-page-first"); out.dialogLeft = await hass(() => !!dlg()?._step || null); out.clicksFromLastPage = clicks.n;
     out.pageWordsFirst = (await hass(() => { const f = (n) => { if (!n) return null; if (n.tagName === "HEATPUMP-OPTIMIZER-PAGE") return n; for (const c of [...(n.shadowRoot ? n.shadowRoot.children : []), ...n.children]) { const r = f(c); if (r) return r; } return null; }; return deep(f(document.querySelector("home-assistant"))); })).slice(0, 1500);
   }
+  else { // what the other way would meet: a dashboard made in the same visit, in Home Assistant's own way
+    out.made = [await ws({ type: "lovelace/dashboards/create", url_path: "heat-pump", title: "Heat pump", mode: "storage", show_in_sidebar: true, require_admin: false }), await ws({ type: "lovelace/config/save", url_path: "heat-pump", config: { views: [{ title: "Heat pump", cards: [{ type: "custom:heatpump-optimizer-card" }] }] } })].map((r) => JSON.stringify(r)?.slice(0, 120));
+    const open = async () => { await page.waitForTimeout(6000); return page.evaluate(() => { const f = (n) => { if (!n) return null; if (n.tagName === "HA-PANEL-LOVELACE") return n; for (const c of [...(n.shadowRoot ? n.shadowRoot.children : []), ...n.children]) { const r = f(c); if (r) return r; } return null; }; return deep(f(document.querySelector("home-assistant"))).slice(0, 260); }); };
+    await page.evaluate(() => { dlg()?.closeDialog?.(); history.pushState(null, "", "/heat-pump/0"); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); }); out.dashboardSameVisit = await open(); await shot(page, "5-dashboard");
+    await page.reload(); out.dashboardAfterReload = await open();
+  }
   for (let i = 0; i < 180; i++) { const s = await plan(); if (s && !["no plan", "unknown", "unavailable"].includes(s)) { out.secondsToPlan = (Date.now() - t0) / 1000; out.plan = s; break; } await page.waitForTimeout(1000); }
   await page.waitForTimeout(3000); await shot(page, "6-page-plan");
   out.steps = await hass(() => { const s = Object.values(document.querySelector("home-assistant").hass.states).find((x) => x.attributes.plan_kind === "space"); return s?.attributes.setup_topology?.first_steps; });
   out.dashboardsAfter = JSON.stringify(await ws({ type: "lovelace/dashboards/list" })) === out.dashboardsBefore ? "the same as before" : "CHANGED";
-  await ctx.storageState({ path: `./ha/${label}-browser.json` });
+  await ctx.storageState({ path: `LAB/ha/${label}-browser.json` });
 } catch (e) { out.failed = e.message.slice(0, 600); out.failedAt = await now().catch(() => null); out.failedWords = (await words().catch(() => "")).slice(0, 900); await shot(page, "x-failed"); }
 out.errors = [...new Set(errors)].slice(0, 12); console.log(JSON.stringify(out, null, 1)); await browser.close();

@@ -1,5 +1,5 @@
 import { createRequire } from "node:module"; import fs from "node:fs";
-const require = createRequire("./pw/"); const { chromium } = require("playwright"); const [port, file] = process.argv.slice(2); const base = `http://127.0.0.1:${port}`;
+const require = createRequire("LAB/pw/"); const { chromium } = require("playwright"); const [port, file] = process.argv.slice(2); const base = `http://127.0.0.1:${port}`;
 const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1180, height: 900 }, locale: "en-GB" });
 await ctx.addInitScript(([t]) => { localStorage.setItem("hassTokens", t); window.find = (tag, n = document.querySelector("home-assistant")) => { if (!n) return null; if (n.tagName === tag) return n; for (const c of [...(n.shadowRoot ? n.shadowRoot.children : []), ...n.children]) { const r = find(tag, c); if (r) return r; } return null; };
   window.deep = (n) => { if (!n) return ""; if (n.nodeType === 3) return n.textContent; if (n.nodeType !== 1 && n.nodeType !== 11) return ""; if (/^(STYLE|SCRIPT|SVG|HA-SVG-ICON)$/i.test(n.tagName || "")) return ""; if (n.tagName === "SLOT") { const a = n.assignedNodes({ flatten: true }); if (a.length) return a.map(deep).join(" "); } return [...(n.shadowRoot ? n.shadowRoot.childNodes : n.childNodes)].map(deep).join(" ").replace(/\s+/g, " "); }; }, [fs.readFileSync(file, "utf8")]);
