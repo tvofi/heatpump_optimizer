@@ -63,7 +63,7 @@ from .const import (
 )
 from .batchmath import row_sums
 from .zone_groups import sum_groups
-from .dhw_charges import ChargeRuns, padded as _padded, planned_tank, room_kw, tank_shared
+from .dhw_charges import ChargeRuns, padded as _padded, planned_tank, room_kw, run_levels, tank_shared
 from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps
 from .drift import utc_step_starts
 from .ledger import savings_pct
@@ -75,7 +75,7 @@ from .fd_gradient import (
     batch_fd_gradient as _batch_fd_gradient,
     run_once as _run_once,
 )
-from .manual_plan import _pin_is_free
+from .manual_plan import PIN_FREE, pinned_off, pinned_on, release_for, released_steps
 from .comfort_floor import FloorRaise, mark_room_floor, solve_floor, stacked_raises
 from .payload import (
     CurrentAction,
@@ -550,10 +550,7 @@ def _avoid_priced_switches(
             planner, h, p_max, placement_ban=ban,
             wood_temps=planner._dhw_coil_wood_forecast(h) if wood_temps is None else wood_temps,
         )
-        forced_on = (
-            np.zeros(ban.shape, dtype=bool) if h.dhw_pins is None
-            else np.nan_to_num(_padded(h.dhw_pins, ban.size)) >= 0.5
-        )
+        forced_on = pinned_on(_padded(h.dhw_pins, ban.size))
 
         def first_short(
             schedule: np.ndarray, floor_temps: np.ndarray, excused: set[int]
@@ -680,6 +677,70 @@ def _space_scope(
     bounds = _apply_pins_to_bounds(
         [(0.0, float(v)) for v in headroom], h.space_pins, opt._pin_on_power(p_max))
     return headroom, (bounds, objective, objective_batch, avail)
+
+
+def _room_over(
+    opt: HeatPumpOptimizer, h: _Horizon, space: np.ndarray, tank: np.ndarray | None, freed: np.ndarray,
+) -> np.ndarray:
+    """How far over its floor the house runs at each step's end, K, by the solve's own walk: space heating at all its
+    headroom in the steps ``freed``, the plan as it stands in the rest."""
+    walk_of, *scored, _ = opt._solve_objectives(h)
+    headroom = _space_scope(
+        opt, h, None, np.zeros(h.n_steps) if tank is None else tank, opt.model.params.max_electrical_power, *scored)[0]
+    heat, floors = _shipped_and_received(opt, np.where(freed, headroom, space), tank, None)[2], np.atleast_2d(h.temp_min_bounds)
+    over: np.ndarray = np.min(walk_of(heat, tank)["zone_air"][0, :len(floors), 1:] - floors, axis=0)
+    return over
+
+
+def _tank_over(
+    opt: HeatPumpOptimizer, h: _Horizon, requirement: np.ndarray, space: np.ndarray, tank: np.ndarray, freed: np.ndarray,
+) -> np.ndarray:
+    """:func:`_room_over` for the tank over its requirement, charged at the planner's run power in the steps ``freed``."""
+    p = opt.model.params
+    run, _, off = run_levels(p.max_electrical_power, p.min_electrical_power, opt.config.clamp_planned_levels, h.power_caps_extra, h.off_steps)
+    charge = np.where(freed if off is None else freed & ~off.astype(bool), run, tank)
+    over: np.ndarray = opt.model.simulate_trajectory_with_dhw(
+        h.initial_state, space, charge, WeatherSeries.from_horizon(h), step_hours=h.step_hours, dt_hours=h.dt,
+        valve_targets=h.valve_targets)[4][1:] - requirement
+    return over
+
+
+def _release_pins(opt: HeatPumpOptimizer, h: _Horizon, result: OptimizationResult, last: bool) -> bool:
+    """Free the off pins of ``h`` that ``result`` shows would breach a floor, in place; whether any went.
+
+    Room and tank are held to the lines the plan's own reasons use: the comfort floor, and the requirement, which
+    folds in the usable minimum, the idle floor and a disinfection cycle due. Every step is judged, as an off block's
+    deficit surfaces later, at free steps. Which steps go is ``manual_plan.release_for``'s; in the ``last`` round every
+    off pin of a channel that still breaches does, since the user asked for timing, not for an unsafe house.
+
+    A blocked channel is withheld. Its floor is breached, and the plan reports that; freeing its pins would plan the
+    same again and tell the user of a release that did nothing.
+    """
+    space, tank = np.asarray(result.power_schedule, dtype=float), None
+    if result.dhw_power_schedule:
+        tank = np.asarray(result.dhw_power_schedule, dtype=float)
+    breaches: list[tuple[str, np.ndarray, np.ndarray, Callable[[np.ndarray], np.ndarray]]] = []
+    if h.space_pins is not None and not h.space_blocked:
+        room, floors = _judged(result, opt.model.params.two_zone_enabled, h.temp_min_bounds)
+        # At a forced-off step, sitting *at* the floor already means the pin is what is holding the house there. At a
+        # free step the solver legitimately rides the floor, so only a clear violation beyond its tolerance counts.
+        short = np.where(pinned_off(h.space_pins), room[1:] <= floors + 0.15, room[1:] < floors - 0.25)
+        breaches.append(("space", h.space_pins, short, partial(_room_over, opt, h, space, tank)))
+    if h.dhw_pins is not None and not h.dhw_blocked and tank is not None and result._dhw_requirement is not None:
+        owed = np.asarray(result._dhw_requirement, dtype=float)
+        breaches.append(("hot water", h.dhw_pins, np.asarray(result.dhw_temp_trajectory, dtype=float)[1:] < owed - 0.5,
+                         partial(_tank_over, opt, h, owed, space, tank)))
+    went = False
+    for name, pins, short, over in breaches:
+        steps = release_for(pins, short, over)
+        if steps.size and last:
+            # Debug: the ``manual_plan_released`` notification tells the user, once (#2337).
+            _LOGGER.debug("Manual %s plan could not be made safe in %d rounds; releasing every forced-off slot on that "
+                          "channel and planning it freely", name, _SAFETY_REPAIR_ROUNDS)
+            steps = np.flatnonzero(pinned_off(pins))
+        pins[steps] = PIN_FREE
+        went = went or bool(steps.size)
+    return went
 
 
 def _stage_box(
@@ -2334,17 +2395,9 @@ def _apply_pins_to_bounds(
     """
     if pins is None:
         return bounds
-    out = list(bounds)
-    for i in range(min(len(out), len(pins))):
-        pin = float(pins[i])
-        if _pin_is_free(pin):
-            continue
-        _low, high = out[i]
-        if pin >= 0.5:
-            out[i] = (min(min_on_power, high), high)
-        else:
-            out[i] = (0.0, 0.0)
-    return out
+    return [
+        (0.0, 0.0) if pinned_off(pin) else (min(min_on_power, high), high) if pinned_on(pin) else (low, high)
+        for (low, high), pin in zip(bounds, _padded(pins, len(bounds)))]
 
 
 def _mark_blocked_reasons(reasons: list[str], blocked: bool) -> list[str]:
@@ -2406,14 +2459,8 @@ def _mark_manual_reasons(
     """
     if pins is None:
         return reasons
-    out = list(reasons)
-    for i in range(min(len(out), len(pins))):
-        pin = float(pins[i])
-        if _pin_is_free(pin) or pin < 0.5:
-            continue
-        if out[i] not in _MANUAL_KEEP_REASONS:
-            out[i] = REASON_MANUAL
-    return out
+    return [REASON_MANUAL if on and reason not in _MANUAL_KEEP_REASONS else reason
+            for reason, on in zip(reasons, pinned_on(_padded(pins, len(reasons))))]
 
 
 @dataclass
@@ -4354,8 +4401,6 @@ class HeatPumpOptimizer:
         space_pins = self._normalise_pins(space_pins, n_steps)
         dhw_pins = self._normalise_pins(dhw_pins, n_steps)
         meter = work.begin(limits.work_budget)
-        released_space: set[int] = set()
-        released_dhw: set[int] = set()
 
         throttling, power_caps, caps_extra_arr = self._build_space_power_caps(n_steps, power_caps_extra, space_blocked, off_steps)
         power_caps = solve_lead.space_caps(power_caps, limits.held_kw, n_steps, self.model.params)
@@ -4370,10 +4415,8 @@ class HeatPumpOptimizer:
         # The comfort and tank floors are *soft* penalties in the objective, so
         # clamping a step off does not actually protect the house or tank — only
         # re-solving with the offending pin freed does.
-        def _solve(
-            extra_starts: tuple[np.ndarray, ...] | None = None, branch: bool = False,
-        ) -> OptimizationResult:
-            horizon = _Horizon(
+        def _posed(extra_starts: tuple[np.ndarray, ...] | None = None, branch: bool = False) -> _Horizon:
+            return _Horizon(
                 initial_state=initial_state,
                 prices=prices,
                 outdoor_temps=outdoor_temps,
@@ -4416,6 +4459,9 @@ class HeatPumpOptimizer:
                 compressor_running=inputs.compressor_running,
                 branch_descents=branch,
             )
+
+        def _solve(extra_starts: tuple[np.ndarray, ...] | None = None, branch: bool = False) -> OptimizationResult:
+            horizon = _posed(extra_starts, branch)
             if inputs.instead is not None:
                 inputs.instead(self, horizon, planner if dhw_enabled else None)
             return self._optimize_with_dhw(horizon, planner) if dhw_enabled else self._optimize_space_only(horizon)
@@ -4428,65 +4474,12 @@ class HeatPumpOptimizer:
         result = _solve(self._warm_start_starts(n_steps), branch=_first_solve_branches(
             self, space_pins, dhw_pins, repair_caps is not None))
 
-        # A blocked channel is withheld from the release loop entirely. Its
-        # floor IS breached — that is the whole point, and the plan reports it
-        # — so the loop would dutifully free every forced-off pin on that
-        # channel, re-solve to the identical (still blocked) schedule, and
-        # then report those slots as "released for safety". None of that is
-        # true, and the user would be told the optimizer overrode their
-        # manual plan when it did nothing of the kind.
-        release_space = None if space_blocked else space_pins
-        release_dhw = None if dhw_blocked else dhw_pins
-
-        if release_space is not None or release_dhw is not None:
-            # Every release must be followed by a re-solve: releasing a pin and
-            # then returning the plan that was built *with* it would hand back a
-            # schedule already known to be unsafe, while reporting the step as
-            # released. Bounded so a physically infeasible plan cannot spin.
-            for _ in range(_SAFETY_REPAIR_ROUNDS):
-                rel_s, rel_d = self._safety_release_steps(
-                    result, temp_min_bounds, release_space, release_dhw
-                )
-                if not rel_s and not rel_d:
-                    break
-                # Per channel: a caller may pin space and leave hot water unpinned.
-                for pins, rel, released in ((space_pins, rel_s, released_space), (dhw_pins, rel_d, released_dhw)):
-                    if pins is not None:
-                        for i in rel:
-                            pins[i] = float("nan")
-                            released.add(i)
-                result = _solve()
-            else:
-                # Out of repair rounds. If anything is still breaching, abandon
-                # the forced-off pins wholesale rather than return a plan that
-                # leaves the house or the tank below its limit: the user asked
-                # for timing, not for the heating to be unsafe.
-                rel_s, rel_d = self._safety_release_steps(
-                    result, temp_min_bounds, release_space, release_dhw
-                )
-                if rel_s or rel_d:
-                    # Only the breaching channel is abandoned: the other's pins were never unsafe,
-                    # and releasing them would report a safety release that did not happen.
-                    for name, pins, released, breaching in (
-                        ("space", release_space, released_space, bool(rel_s)),
-                        ("hot water", release_dhw, released_dhw, bool(rel_d)),
-                    ):
-                        if pins is None or not breaching:
-                            continue
-                        for i in range(len(pins)):
-                            value = float(pins[i])
-                            if not _pin_is_free(value) and value < 0.5:
-                                pins[i] = float("nan")
-                                released.add(i)
-                        # Debug: the ``manual_plan_released`` notification tells the user, once (#2337).
-                        _LOGGER.debug(
-                            "Manual %s plan could not be made safe in %d "
-                            "rounds; releasing every forced-off slot on that "
-                            "channel and planning it freely",
-                            name,
-                            _SAFETY_REPAIR_ROUNDS,
-                        )
-                    result = _solve()
+        # Every release is followed by a re-solve: a plan built *with* the pin is known to be unsafe, and returning it
+        # would report as released a step it still leaves off. Bounded, so an infeasible plan cannot spin.
+        for left in range(_SAFETY_REPAIR_ROUNDS, -1, -1):
+            if not _release_pins(self, _posed(), result, last=not left):
+                break
+            result = _solve()
 
         # --- The hold candidate: can a commanded valve wait for the peak? ---
         #
@@ -4530,8 +4523,8 @@ class HeatPumpOptimizer:
 
         result.work_budget, result.work_spent, result.work_dropped = meter.budget, meter.spent, meter.dropped
         result.manual_pins_active = space_pins is not None or dhw_pins is not None
-        result.manual_released_space = sorted(released_space)
-        result.manual_released_dhw = sorted(released_dhw)
+        result.manual_released_space = released_steps(self._normalise_pins(limits.space_pins, n_steps), space_pins)
+        result.manual_released_dhw = released_steps(self._normalise_pins(limits.dhw_pins, n_steps), dhw_pins)
         result.mode_blocked_space = bool(space_blocked)
         result.mode_blocked_dhw = bool(dhw_blocked)
         result.dhw_room_kw = room_kw(limits.dhw_pins, dhw_blocked, off_steps, caps_extra_arr, n_steps, self.model.params, self.config.clamp_planned_levels)
@@ -4931,99 +4924,6 @@ class HeatPumpOptimizer:
                 break
             result, refused, ref_cur = again, next_refused, ref_next
         return result
-
-    def _safety_release_steps(
-        self,
-        result: OptimizationResult,
-        temp_min_bounds: np.ndarray,
-        space_pins: np.ndarray | None,
-        dhw_pins: np.ndarray | None,
-    ) -> tuple[list[int], list[int]]:
-        """Which forced-off steps must be released so safety is not breached.
-
-        Reads the solved trajectories against the same hard lines the plan
-        classifiers use — the comfort floor for space heating, and the DHW
-        requirement (which already folds in the usable minimum, the idle floor
-        and any due legionella cycle) for hot water.
-
-        Every step is checked, not just the forced-off ones: an off-block's
-        deficit surfaces *later*, at free steps — typically in the demand
-        window just after the override expires — and checking only the pinned
-        steps let exactly those breaches through with nothing releasing
-        anything. A breach is attributed to the nearest preceding forced-off
-        step, and the whole contiguous off-block it belongs to is released,
-        because a tank or slab that is already cold needs the run-up freed,
-        not just the final step. A breach with no forced-off step before it
-        has nothing to release and is left to the ordinary penalties — that is
-        genuine infeasibility, not the pins' doing.
-        """
-
-        def _preceding_off(pins: np.ndarray, i: int) -> int | None:
-            j = i
-            while j >= 0:
-                pin = float(pins[j]) if j < len(pins) else float("nan")
-                if not _pin_is_free(pin) and pin < 0.5:
-                    return j
-                j -= 1
-            return None
-
-        release_space: list[int] = []
-        if space_pins is not None:
-            room, floors = _judged(result, self.model.params.two_zone_enabled, temp_min_bounds)
-            for i in range(len(result.power_schedule)):
-                temp = room[i + 1] if i + 1 < len(room) else room[-1]
-                floor = (
-                    floors[i]
-                    if i < len(floors)
-                    else floors[-1]
-                )
-                pin = float(space_pins[i]) if i < len(space_pins) else float("nan")
-                pinned_off = not _pin_is_free(pin) and pin < 0.5
-                # At a forced-off step, sitting *at* the floor already means
-                # the pin is what is holding the house there. At a free step
-                # the solver legitimately rides the floor, so only a clear
-                # violation beyond its tolerance counts.
-                if pinned_off:
-                    breach = temp <= floor + 0.15
-                else:
-                    breach = temp < floor - 0.25
-                if not breach:
-                    continue
-                j = _preceding_off(space_pins, i)
-                if j is not None:
-                    release_space.append(j)
-
-        release_dhw: list[int] = []
-        req = result._dhw_requirement
-        if dhw_pins is not None and req is not None:
-            traj = result.dhw_temp_trajectory
-            for i in range(min(len(result.dhw_power_schedule), len(req))):
-                temp = traj[i + 1] if traj and i + 1 < len(traj) else 0.0
-                if temp >= float(req[i]) - 0.5:
-                    continue
-                j = _preceding_off(dhw_pins, i)
-                if j is not None:
-                    release_dhw.append(j)
-
-        return (
-            self._expand_off_blocks(space_pins, release_space),
-            self._expand_off_blocks(dhw_pins, release_dhw),
-        )
-
-    @staticmethod
-    def _expand_off_blocks(
-        pins: np.ndarray | None, breaches: list[int]
-    ) -> list[int]:
-        """Grow each breach back over its contiguous forced-off run."""
-        if pins is None or not breaches:
-            return []
-        out: set[int] = set()
-        for i in breaches:
-            j = i
-            while j >= 0 and not _pin_is_free(float(pins[j])) and float(pins[j]) < 0.5:
-                out.add(j)
-                j -= 1
-        return sorted(out)
 
     def _pin_on_power(self, upper: float) -> float:
         """Lower bound for a forced-on step: the pump's minimum running power.

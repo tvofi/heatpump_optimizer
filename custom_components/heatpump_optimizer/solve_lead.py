@@ -22,6 +22,7 @@ from typing import Any
 import numpy as np
 
 from .dhw_charges import run_levels, with_placement_ban
+from .manual_plan import pinned_on
 from .plan_step import PLAN_STEP, plan_step_index, plan_step_start
 from .thermal_model import planned_draw_runs
 
@@ -55,7 +56,7 @@ def held_kw(limits: Any, in_force: Any, start: datetime, over: np.ndarray) -> np
                 held[leg, k] = kw if planned_draw_runs(kw, modulation_floor=in_force.duty_floor_kw) else 0.0
     for leg, pins in enumerate((limits.space_pins, limits.dhw_pins)):
         if pins is not None:
-            on = np.asarray(pins, dtype=float)[:over.size] >= 0.5
+            on = pinned_on(np.asarray(pins, dtype=float)[:over.size])
             held[leg, :on.size][on] = np.inf
     return held
 

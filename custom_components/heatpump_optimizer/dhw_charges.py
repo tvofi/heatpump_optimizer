@@ -26,6 +26,7 @@ import numpy as np
 from . import runs, work
 from .const import CREDIT_HOLD_MARGIN_K, DHW_LEGIONELLA_HOLD_MINUTES
 from .dhw_start import STARTABLE_ROUNDS, drop_unstartable, startable_steps
+from .manual_plan import pinned_off
 from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
 
 if TYPE_CHECKING:
@@ -272,7 +273,7 @@ def forced_off_steps(pins: Any, blocked: bool, off_steps: Any, n_steps: int) -> 
     """
     forced_off: np.ndarray | None = None
     if pins is not None:
-        off = padded(pins, n_steps) < 0.5
+        off = pinned_off(padded(pins, n_steps))
         forced_off = off if off.any() else None
     if blocked:
         forced_off = np.ones(n_steps, dtype=bool)

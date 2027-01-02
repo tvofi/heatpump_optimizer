@@ -25,10 +25,13 @@ Three things carry subtle intent and are worth stating once here:
 """
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from bisect import bisect_left
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, NamedTuple
+
+import numpy as np
 
 from .drift import comparable_ts, stored_instant, utc_elapsed_seconds, utc_instant, utc_shift
 from .const import MANUAL_PLAN_WINDOW_HOURS, MODE_BOOST, MODE_COMFORT, MODE_OFF
@@ -53,9 +56,45 @@ CHANNEL_DHW = "dhw"
 Slot = tuple[datetime, datetime]
 
 
-def _pin_is_free(pin: float) -> bool:
-    """True when a pin leaves the step to the optimizer (NaN)."""
-    return pin != pin
+def pinned_on(pins: Any) -> Any:
+    """Whether a pin forces its step on; a row of pins answers per step. A free pin (NaN) is neither on nor off."""
+    return pins >= 0.5
+
+
+def pinned_off(pins: Any) -> Any:
+    """Whether a pin forces its step off; a row of pins answers per step."""
+    return pins < 0.5
+
+
+def release_for(pins: np.ndarray, short: np.ndarray, over: Callable[[np.ndarray], np.ndarray]) -> np.ndarray:
+    """The forced-off steps to free for a breach: the run-up it needs, latest steps first, not the whole block.
+
+    ``short`` marks the steps a solved plan leaves under their line. Freed are those of them that are forced off and,
+    before each stretch of them, the fewest forced-off steps with which the pump at full power keeps the line over the
+    whole stretch; where no run-up does, every one before it. ``over`` walks that: the freed steps in, K over the line
+    at each step's end out. A longer run-up never leaves the line harder to keep, so it is bisected.
+
+    At least one step is freed while there is one in or before a stretch, so no round of releases stands still. A
+    stretch with none is not the pins' doing and frees nothing.
+    """
+    off, freed = pinned_off(pins), np.zeros(len(pins), dtype=bool)
+    edges, steps = np.flatnonzero(np.diff(short, prepend=False, append=False)), np.arange(len(pins))
+    for first, end in zip(edges[::2], edges[1::2]):
+        inside, before = off & (steps >= first) & (steps < end), np.flatnonzero(off[:first])[::-1]
+
+        def run_up(count: int) -> np.ndarray:
+            return inside | np.isin(steps, before[:count])
+
+        least = 0 if inside.any() else 1
+        if least <= before.size:
+            freed |= run_up(bisect_left(
+                range(before.size), True, lo=least, key=lambda count: bool(np.all(over(run_up(count))[first:end] >= 0.0))))
+    return np.flatnonzero(freed)
+
+
+def released_steps(ordered: np.ndarray | None, left: np.ndarray | None) -> list[int]:
+    """The steps a channel's pins ``ordered`` off that are no longer so in what was ``left`` of them."""
+    return [] if ordered is None or left is None else np.flatnonzero(pinned_off(ordered) & ~pinned_off(left)).tolist()
 
 
 class ManualPlanError(ValueError):

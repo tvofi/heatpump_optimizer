@@ -49,7 +49,7 @@ from .dhw_schedule import (
     windows_for_day,
 )
 from .dhw_start import dhw_start_temps, place_startable, startable_steps
-from .manual_plan import _pin_is_free
+from .manual_plan import pinned_off, pinned_on
 from .thermal_model import (
     DhwStore,
     ThermalModel,
@@ -1400,16 +1400,9 @@ class DhwPlanner:
         the tank rating — re-applied by the caller — remains the only ceiling.
         Free steps (NaN) keep whatever the economics chose.
         """
-        out = np.array(plan, dtype=float)
-        for i in range(min(len(out), len(dhw_pins))):
-            pin = float(dhw_pins[i])
-            if _pin_is_free(pin):
-                continue
-            if pin >= 0.5:
-                out[i] = max(out[i], min_run_power)
-            else:
-                out[i] = 0.0
-        return out
+        pins = padded(dhw_pins, len(plan))
+        forced = np.where(pinned_on(pins), np.maximum(plan, min_run_power), plan)
+        return np.where(pinned_off(pins), 0.0, forced)
 
     def _dhw_shortfall(
         self,
