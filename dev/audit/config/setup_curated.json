@@ -233,6 +233,24 @@
           "state": "off"
         }
       }
+    },
+    "valve_flow": {
+      "config": {
+        "mixing_valve_mode": "smart_write",
+        "mixing_valve_write_entity": "number.curated_valve_flow",
+        "mixing_valve_write_target_kind": "flow"
+      },
+      "states": {
+        "number.curated_valve_flow": {
+          "state": "35.0",
+          "unit": "°C",
+          "attributes": {
+            "min": 20,
+            "max": 60,
+            "step": 1
+          }
+        }
+      }
     }
   },
   "houses": [
@@ -542,7 +560,8 @@
       "stress_axes": [],
       "devices": [
         "switch",
-        "tank_setpoint"
+        "tank_setpoint",
+        "disinfection_switch"
       ],
       "config": {
         "name": "Curated NV Own Solar",
@@ -1140,7 +1159,7 @@
       "stress_axes": [],
       "devices": [
         "switch",
-        "valve"
+        "valve_flow"
       ],
       "config": {
         "name": "Curated Two Floors Small Buffer",

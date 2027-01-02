@@ -184,7 +184,8 @@ OK_CONCLUSIONS = frozenset({"success", "skipped", "neutral"})
 # there rather than watched by nobody.
 REQUIRED_LANES = ("mutation-ledger", "mutation-ledger-plan",
                   "mutation-ledger-push", "mutation-nightly", "nightly-gate",
-                  "nightly-gate-record", "nightly-ha", "setup-outcomes", "slow")
+                  "nightly-gate-record", "nightly-ha", "setup-outcomes",
+                  "setup-outcomes-reach", "slow")
 
 # The events a run may carry and still be read as a nightly, and the branch it
 # must be on. `schedule` is the nightly proper. `workflow_dispatch` is the
