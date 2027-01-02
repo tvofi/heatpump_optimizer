@@ -45,7 +45,7 @@ def _event(start: datetime, end: datetime, name: str) -> CalendarEvent:
     the start's own clock time the second time round, never short of the slot.
     """
     begins, ends = dt_util.as_local(start), dt_util.as_local(end)
-    if ends.replace(tzinfo=None) < begins.replace(tzinfo=None):
+    if ends.timetuple()[:6] < begins.timetuple()[:6]:  # the wall clocks, which is what HA compares; not the instants
         ends = begins.replace(fold=1)
     return CalendarEvent(start=begins, end=ends, summary=name)
 
