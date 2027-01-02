@@ -753,6 +753,8 @@ def two_zone_from_config(config: Mapping[str, Any]) -> bool:
 
 
 def parsed_key(merged: Mapping[str, Any], name: str) -> Any:
-    """``EntryConfig.from_mapping(merged)``'s ``name``, parsed alone: for a reader of one key every cycle."""
+    """``merged``'s ``name`` by its own parse: for a reader of one key every cycle.
+
+    Not for a room source's zone, which ``from_mapping`` also checks against the zone groups."""
     declared = EntryConfig.__dataclass_fields__[name]
     return declared.metadata["parse"](merged[name], declared.default) if name in merged else declared.default

@@ -14194,7 +14194,7 @@ _st_p = _tr_tm.ThermalParameters()
 _st_p.__dict__["_stamp"] = _st_was = object()
 _st_p._lc_note = 1
 _st_kept = _st_p.__dict__["_stamp"] is _st_was
-_st_p.house_thermal_mass = _st_p.house_thermal_mass
+_st_p.room_thermal_mass = _st_p.room_thermal_mass
 R.check("a cache written on the parameters keeps their stamp, and an assigned field renews it",
         _st_kept and _st_p.__dict__["_stamp"] is not _st_was)
 
