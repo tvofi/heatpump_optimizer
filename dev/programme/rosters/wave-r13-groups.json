@@ -4793,9 +4793,9 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "",
+    "next_step": "merge main in after v12.0.1 is out, then merge second",
     "note": "seeded at the round 13 switch; prepared at design/r13-gate-three-v3",
-    "pr": null
+    "pr": 5797
    }
   },
   {
@@ -6992,7 +6992,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the design",
+    "next_step": "frozen at 9bcb92555c79, in final review; merges with the step kernel",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-SEAM-STEP-KERNEL): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -9265,7 +9265,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "frozen at 9986782d2111, in final review; batch 4",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-SEAM-WRITE-DOOR, R13-FIX-BLOCK-FLOOR, R13-TIMED-WISH, R13-COP-LEARNER, R13-LEARNER-LAWS, R13-SEAM-READINGS): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10811,7 +10811,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "after the owner approves the plan: the fixer",
+    "next_step": "frozen at 5a3ab747995a, in final review; merges with the step kernel",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-production, R13-NZONE-FULL-MODEL, R13-SEAM-STEP-KERNEL, R13-SEAM-SPEED, R13-SEAM-SOLVE-RECORD, R13-SEAM-PINS, R13-COMFORT-MONEY, R13-SEAM-OBJECTIVE, R13-HYBRID-SOURCE, R13-THERMOSTAT, R13-SENSOR-PLACEMENT, R13-STEP-INPUT, R13-QUICK-SOLVE): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -12538,7 +12538,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "the review of the repair",
+    "next_step": "request-changes at 38aef962d3ec; the builder repairs; planned for v12.0.1",
     "note": "prepared from the night findings of 2 January; overlap admitted (R13-DAY-RECORD, R13-SEAM-STEP-PASS, R13-HYBRID-SOURCE, R13-TIMED-WISH, R13-STEP-INPUT, R13-SEAM-FEEDS, R13-SEAM-LIFECYCLE, R13-HUB-SPLIT, R13-CAPS-AND-FLOORS, R13-NZONE-ACTUATION, R13-SAVING-HOUSE): a verified released fault that no group names",
     "pr": null
    }
@@ -12583,7 +12583,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "the builder finishes, then its review",
+    "next_step": "frozen at 2e0763edce2c, in review; planned for v12.0.1",
     "note": "prepared from the night findings of 2 January",
     "pr": null
    }
@@ -12628,7 +12628,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "the builder finishes, then its review",
+    "next_step": "frozen at a54fecf47e15, in review; planned for v12.0.1",
     "note": "prepared from the night findings of 2 January; overlap admitted (R13-ALL-WELL, R13-INPUT-RANKING, R13-FIRST-HOUR, R13-CARD-HOUSE-ZONES, R13-FAMILY-VIEW, R13-WHAT-IF-PAGE, R13-LOOK-BACK, R13-NZONE-FORM, R13-NZONE-BARE-FORM, R13-WHAT-IF-DAY-WARMTH): a released fault with a builder at work and no group",
     "pr": null
    }
