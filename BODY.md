@@ -37,13 +37,20 @@ Closes #5460
 
 `setpoint_check` takes readings and settings and returns findings; the arbiter reads the entities and `issues` writes (#5460). It names no `hass` and imports without Home Assistant, so it leaves the one-name exception list of `tests/doc_claims.py`. The test of D6-s6-03 stays and holds: what it asked of the release is now asked of the next whole cycle.
 
+## Known limits
+
+- `solve_failures` and `solve_worker_fallback` handed to a second installation whose optimizer is Off stand until it solves.
+- A cut-off disinfection cycle's notice handed to the other of two installations stays until that one's next good cycle.
+- A house with a tank sensor whose own cycle fell short keeps the text it was handed until its next good cycle.
+- An installation whose update runs on a Home Assistant without the call to ignore a notice shows an ignored one again.
+
 ## Head
 
-`8199faf10d83f7557fda385813f6c4a4f48c933b`
+`e93b801c1f6c0179132ef61c90f14cd5a2c4ff23`
 
 ## Figures
 
-`dev/audit/harnesses/notice_lifecycle.py`, at main `4989674191` and here:
+`dev/audit/harnesses/notice_lifecycle.py`, at main `4a56951fdb` and here:
 
 | what it counts | main | here |
 |---|---|---|
@@ -83,12 +90,12 @@ Five read differently here, and why:
 `python3 dev/audit/harnesses/r13_notice_house_null.py --before <main>` compares 48 kinds of house with main: one floor and two; a tank with disinfection, a tank without, a combi store, no hot water; no mixing valve, one watched, one controlled; a buffer and none. It compares every published value, every sensor, every field of a 12-quarter plan and the notices.
 
 - 36 houses with hot water: nothing differs.
-- 12 without: only the window, the hold, the next window and the disinfection state differ. No plan value does.
+- 12 without: only the window, whether one is open now, the hold, the next window and the disinfection state differ. No plan value does.
 - All 48 move when the heat loss is changed by one part in a billion, so the comparison sees.
 
 The goldens say the same: four fixtures without hot water are claimed in `tests/golden/claimed_drift.txt`, nine values each, and no other moves.
 
-The cost of a cycle: `tests/cycle_lane.py` passes, @CYC@
+The cost of a cycle: `tests/cycle_lane.py` passes, every one of its 30 checks. The nearest to a limit is the plain one-zone house with 12898 loop calls of 12932.
 
 ## Mutation proof
 
@@ -96,16 +103,17 @@ The fix's own revert, `python3 tools/audit/seat/mutant_run.py --probe --diff ori
 
 - `PROOF custom_components/heatpump_optimizer/repairs.py:80 LINE_REVERT: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit`
 - `PROOF custom_components/heatpump_optimizer/coordinator.py:2763 LINE_REVERT: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit`
+- `PROOF custom_components/heatpump_optimizer/power_guard.py:130 LINE_REVERT: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit`
 
-All 40 sites the diff adds are killed and pinned, 38 of them by `tests/features_surface.py` or a script beside it.
+Every mutation site the diff adds is killed by a gate script and pinned.
 
 ## Architecture score
 
-Architecture score: dS +1.0014 IMPROVES
+Architecture score: dS +1.0042 IMPROVES
 
-`layer_violations` 1 to 0 (+1.0000), `coord_footprint` 2070 to 2068 (+0.0014): `python3 tools/audit/archscore/score.py --diff origin/main`. No tripwire rises. Entities, services, options and card pages are the same 92, 18, 43 and 5.
+`layer_violations` 1 to 0 (+1.0000), `coord_footprint` 2070 to 2064 (+0.0042): the arbiter's check for writes that do not hold takes its record and inputs, no longer the coordinator: `python3 tools/audit/archscore/score.py --diff origin/main`. No tripwire rises. Entities, services, options and card pages are the same 92, 18, 43 and 5.
 
-No budget is raised. `max_class_loc`, `class_excess_loc` and `module_excess_loc` are recorded down.
+No budget is raised. `max_class_loc`, `class_excess_loc` and `module_excess_loc` are recorded down. No metric rises.
 
 ## Root cause
 
@@ -121,7 +129,12 @@ none
 
 ## Forward-carry
 
-- #4746's class, a warning repeated each cycle: its last known site is D1-s3-02. Carry: R13-SEAM-FEEDS
+- #4746's class, a warning repeated each cycle: its last known site is D1-s3-02, which that group holds in `dev/programme/rosters/wave-r13-groups.json`. Carry: R13-SEAM-FEEDS
+- From the group's carry, the windows one-sided in elapsed time: all six are fixed here, each in the check "a limit on elapsed time does not last the step longer". Carry: dismissed: fixed in this change
+- From the group's carry, an old plan that reads fresh after the clock is set back: its age is unknown here, and it was never trusted for the whole step, since every cycle's first step stamps it anew. Through whole cycles in which each solve, or each price fetch, fails, it is called stale after 120 minutes with the clock left alone and after 150 with it set back 1, 3 or 12 hours. Carry: dismissed: one interval at most
+- From the group's carry, four findings without a text: the source names neither an id nor a place, so there is nothing to check. Carry: dismissed: no text exists
+- False notices after a restart before the first whole cycle, and the release of an override set again to the same end: fixed here. Carry: dismissed: fixed in this change
+- After going back to an earlier version the persistent notices stay up, since that version looks for the bare id. A released version cannot be changed; they are judged again at the next update. Carry: dismissed: no change here can reach it
 
 ## Friction
 

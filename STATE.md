@@ -1,6 +1,6 @@
-# State of fix-r13-notices
+# State of fix-r13-notices: done, see RESULT.md
 
-Code: handoff-wip/r13-notices-wip at 13510d0c5160811f62a87c6b6cb771abec006c4c (main 054dccdb97 merged). handoff-wip/r13-notices still points at 8199faf10d: do not hand that one in.
+Code: handoff-wip/r13-notices at e93b801c1f6c0179132ef61c90f14cd5a2c4ff23; its -wip twin is the same commit.
 The first commit of the group, 4feb0aa9b3, holds D12-s2-78 alone and must stay its own commit.
 
 Done since 1583977787
@@ -13,5 +13,5 @@ Done since 1583977787
 - Null control: 36 houses with hot water, nothing moved; 12 without, the named fields only.
 - Architecture score: dS +1.0042.
 
-Running: pins (base origin/main), the whole gate at this head.
-Next: pins in, squash the wip commits over the merge, BODY.md, prepr scoped, push handoff-wip/r13-notices, Fix done.
+Running: nothing.
+Next: the review of the head in RESULT.md.
