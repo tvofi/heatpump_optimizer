@@ -85,7 +85,7 @@ file.
 
 | rule | what it binds |
 |---|---|
-| `brief-citations.md` | wave-brief citations must be resolvable by `brief_lint.mjs`; a literal metric or a stated count the tree answers is an error; extending the plan format extends the linter in the same pull request |
+| `brief-citations.md` | wave-brief citations must be resolvable by `brief_lint.mjs`; a literal metric, or a stated count the tree contradicts, is an error; extending the plan format extends the linter in the same pull request |
 | `ci-autofix.md` | three jobs already repair `UNDER-SCOPED`, `INHERITED CLAIMS` and killed unpinned mutants — repair a red `prepr.sh` predicts before the handoff; once a PR exists, wait for the bot commit, do not duplicate; read the summary line, not the tick; never automate survivor triage |
 | `claim-files.md` | the `claimnotes` merge driver and its refusal; a branch that claims nothing leaves both claim files byte-identical; a `DIRTY` pull request does not go red, it cannot run |
 | `comment-readback.md` | post an issue or pull-request comment by running `gh_comment.py`, and read back what landed — a read-back leaves an artifact another seat reads, which a warning about the flag does not |
@@ -104,7 +104,7 @@ nothing in it loosens a rule stated here.
 `.claude/workflows/web-fragments.md` — the MCP mapping for a seat with no `gh`
 binary, the one file allowed to name those commands.
 `.github/PULL_REQUEST_TEMPLATE.md` — the headings `checkPrBody` requires;
-template and contract are one file.
+a policy diff also owes `## Approval`.
 
 ### Role contracts — open the one you are
 
@@ -118,7 +118,7 @@ Under `dev/governance/roles/`.
 | `designer.md` | designs an L or XL group with no approved design before its fixer, pipelined behind its last predecessor: the architect note at `design/<group>`, never production code |
 | `design-review.md` | reviews that note at its handoff SHA; only `Design review: approve` dispatches the fixer; a third `revise` sends the designer to re-cut |
 | `architect-planner.md` | P3 from round 11: triages verified findings, groups by owning seam, plans moves to the archscore target |
-| `plan-review.md` | attacks that plan; only `Plan review: approve` sends it to the owner |
+| `plan-review.md` | attacks that plan; `Plan review: approve` sends it to the owner; after two `revise` rounds the open points go too |
 | `proposal-triage.md` | rules the round's proposals at its end, on cost/benefit |
 | `standing.md` | the standing seats' shared terms |
 | `standing-merge.md` | runs merges, critical path first, never choosing them |
@@ -134,7 +134,7 @@ Under `dev/governance/roles/`.
 running session hands its seats, is a convenience copy, **not** policy.
 
 ### Dimension briefs — the audit rounds
-One per dimension, under `dev/governance/dimensions/`, in the owner's own words. Named
+One per dimension, under `dev/governance/dimensions/`. Named
 individually, never as a range:
 
 | brief | dimension |
