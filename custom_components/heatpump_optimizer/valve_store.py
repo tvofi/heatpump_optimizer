@@ -248,8 +248,10 @@ def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True, hous
     law refuses (``optimizer._with_continuation``)."""
     ceiling = p.flow_heat_c if p.pump_max_outlet_c is None else min(p.flow_heat_c, p.pump_max_outlet_c)
     ceiling = ceiling if held else np.inf
-    ua, circuits = valve_ua(p), zone_circuits(p)  # by circuit: radiators beside a floor heat the air, not the slab
-    sure = min(ua, float((circuits.masses / np.maximum(cast(np.ndarray, circuits.share) * dt_hours, 1e-6)).min()))
+    ua, own = valve_ua(p), house_emitters(p)  # by circuit: radiators beside a floor heat the air, not the slab
+    fed = zip(own.masses, [c.share for c in own.circuits]) if not p.nzone_active else zip(
+        (zones := zone_arrays(p.zones)).c_node.tolist(), zones.emitter_share.tolist())
+    sure = min(ua, *[mass / max(share * dt_hours, 1e-6) for mass, share in fed])
     return StepLimits(ua, ceiling, sure * (1.0 - 1e-9), -math.inf)
 
 
@@ -641,7 +643,7 @@ def series_lift(
     sources = [q - st for (q, *_), st in zip(prep, stores)]
     if capped:
         total_kw = circuit_total(sources)
-        clip = source.capacity_kw / np.maximum(total_kw, source.capacity_kw)
+        clip = source.capacity_kw / np.maximum(total_kw, max(source.capacity_kw, 1e-9))  # a source of 0 kW is off
         sources = [src * clip for src in sources]
         stores = [np.maximum(st, np.minimum(0.0, q - src)) for (q, *_), st, src in zip(prep, stores, sources)]
     return (_cap_store(stores, bound) if bound is not None else stores), sources

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:_at_one_water GUARD_OFF 7080dad7",
+  "old": "        if not (still ^ drawing).any():",
+  "reason": "Equivalent in every figure (GUARD_OFF). The break ends the sharing when a round left nobody out; a further round starts from the same circuits and gives the same floats. It saves time only: one round in place of one per circuit. Every check of `tests/features_surface.py`'s step-kernel block, 400 states of ten houses, and of `tests/guard_pins.py`'s holds under the mutant.",
+  "verdict": "equivalent"
+}
