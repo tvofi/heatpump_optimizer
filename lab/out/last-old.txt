@@ -1,0 +1,8 @@
+seeded 2025.6.3
+seeded 2025.6.3
+exit 0 01:35:28
+ "secondsToClosing": 1.541,
+ "clicksFromLastPage": 2,
+ "secondsToPlan": 5.131,
+{"assign": [{"step": "indoor_temp_entity", "picked": "sensor.living_room", "rows": ["done indoor_temp", "outdoor_temp", "floor_return_temp"]}, {"step": "outdoor_temp_entity", "picked": "sensor.garden", "rows": ["done indoor_temp", "done outdoor_temp", "floor_return_temp"]}, {"step": "floor_return_temp_entity", "picked": "sensor.hot_water_tank", "rows": []}], "hide": {"afterPress": null, "afterReload": null}, "missing": [], "pageErrors": []}
+LAST old 01:36:29

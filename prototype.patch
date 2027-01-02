@@ -1,5 +1,5 @@
 diff --git a/custom_components/heatpump_optimizer/__init__.py b/custom_components/heatpump_optimizer/__init__.py
-index a00c8f32ae..4312e20de8 100644
+index a00c8f32ae..8f0fa8f5f1 100644
 --- a/custom_components/heatpump_optimizer/__init__.py
 +++ b/custom_components/heatpump_optimizer/__init__.py
 @@ -268,6 +268,10 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
@@ -27,23 +27,20 @@ index a00c8f32ae..4312e20de8 100644
  
      entry.async_on_unload(entry.add_update_listener(async_update_options))
  
-@@ -441,6 +441,8 @@ async def async_unload_entry(
-         # pump's row waits out the unload grace for a reload's setup (owner
-         # ruling "B", #3529); a disable is final and hands it back now.
-         final = entry.disabled_by is not None
-+        if final:
-+            (await _async_lazy(hass, "frontend")).show_page(hass)
-         restore = (await _async_lazy(hass, "off_restore")).async_unload
-         await coordinator.async_shutdown(lambda: restore(hass, entry, coordinator.effective_config, final=final))
-         await (await _async_lazy(hass, "room_record")).async_flush(coordinator)
-@@ -462,6 +464,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
-     """
-     _plan_handovers(hass).pop(entry.entry_id, None)
-     _handover_stamps(hass).pop(entry.entry_id, None)
+@@ -451,6 +451,8 @@ async def async_unload_entry(
+         await (await _async_lazy(hass, "fault_log")).async_close(entry)
+         (await _async_lazy(hass, "issues")).note_plan_breaches(hass, entry, None)
+ 
++    if entry.disabled_by is not None:  # last: what the pump is owed comes first
++        (await _async_lazy(hass, "frontend")).show_page(hass)
+     return unload_ok
+ 
+ 
+@@ -468,3 +470,4 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
+     await restore_mod.async_let_go(hass, entry, {**entry.data, **entry.options}, "remove")
+     await restore_mod.async_forget(hass, entry.entry_id)
+     (await _async_lazy(hass, "setup_history")).forget(hass, entry.entry_id)
 +    (await _async_lazy(hass, "frontend")).show_page(hass)
-     await _async_lazy(hass, "pump_arbiter")  # its import registers the switch's restore, where no setup has
-     restore_mod = await _async_lazy(hass, "off_restore")
-     await restore_mod.async_expire(hass, entry)
 diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
 index d103c47483..c0129859f3 100644
 --- a/custom_components/heatpump_optimizer/config_flow.py
@@ -119,35 +116,19 @@ index d103c47483..c0129859f3 100644
  
      async def async_step_factory_reset(
 diff --git a/custom_components/heatpump_optimizer/const.py b/custom_components/heatpump_optimizer/const.py
-index 7e8b46db3d..c46ed1ce15 100644
+index 7e8b46db3d..cd06c1712f 100644
 --- a/custom_components/heatpump_optimizer/const.py
 +++ b/custom_components/heatpump_optimizer/const.py
-@@ -638,6 +638,11 @@ DEFAULT_MODBUS_PREFILL_PREFIX: Final = "hp"
+@@ -638,6 +638,9 @@ DEFAULT_MODBUS_PREFILL_PREFIX: Final = "hp"
  #: (any entry that has it on switches the offer on). Read only by
  #: ``config_flow.py``; the plan reads nothing of it.
  CONF_PREFILL_OFFER: Final = "prefill_offer"
 +#: Whether this home has a page of its own in the sidebar (``frontend.show_page``).
 +CONF_CARD_PAGE: Final = "card_page"
 +DEFAULT_CARD_PAGE: Final = False
-+#: How many days a home counts as new: what the card says only to a new one goes after them.
-+NEW_HOME_DAYS: Final = 14
  DEFAULT_PREFILL_OFFER: Final = False
  CONF_OUTAGE_RECOVERY_ENABLED: Final = "outage_recovery_enabled"
  DEFAULT_OUTAGE_RECOVERY_ENABLED: Final = False
-diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index fc9eba2c80..18fa9babf3 100644
---- a/custom_components/heatpump_optimizer/coordinator.py
-+++ b/custom_components/heatpump_optimizer/coordinator.py
-@@ -5567,7 +5567,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
-         what the system looks like. Pure over configuration — not part of
-         the data dict, because it only changes when the config does.
-         """
--        return topology.describe_setup(getattr(self, "_ctx", self)._config, self.hass.config.language)
-+        return topology.describe_setup(
-+            getattr(self, "_ctx", self)._config, self.hass.config.language, dt_util.utcnow() - self.entry.created_at)
- 
-     def _mixing_valve_view(self) -> MixingValveView:
-         """The valve mode in force, and what a dumb valve should be set to.
 diff --git a/custom_components/heatpump_optimizer/emitters.py b/custom_components/heatpump_optimizer/emitters.py
 index ef5c990999..5c5e55cfa5 100644
 --- a/custom_components/heatpump_optimizer/emitters.py
@@ -177,7 +158,7 @@ index a250fb78ad..193162cf48 100644
      const.CONF_SOLAR_FORECAST_SOURCE: "the solar feed, the price source's sibling: "
      "its default would leave an assigned radiation sensor unread",
 diff --git a/custom_components/heatpump_optimizer/frontend.py b/custom_components/heatpump_optimizer/frontend.py
-index 643d71043f..d1d8f85ec9 100644
+index 643d71043f..4e9843ebdb 100644
 --- a/custom_components/heatpump_optimizer/frontend.py
 +++ b/custom_components/heatpump_optimizer/frontend.py
 @@ -16,9 +16,10 @@ import logging
@@ -193,7 +174,15 @@ index 643d71043f..d1d8f85ec9 100644
  
  _LOGGER = logging.getLogger(__name__)
  
-@@ -188,10 +189,34 @@ async def async_register_frontend(
+@@ -27,6 +28,7 @@ URL_BASE = "/heatpump_optimizer_static"
+ CARD_FILENAME = "heatpump-optimizer-card.js"
+ 
+ _FLAG = f"{DOMAIN}_frontend_registered"
++_PAGE = f"{DOMAIN}_page"  # whether the sidebar has the page
+ 
+ 
+ def _www_dir() -> str:
+@@ -188,10 +190,45 @@ async def async_register_frontend(
      """
      if hass.data.get(_FLAG):
          return
@@ -215,21 +204,32 @@ index 643d71043f..d1d8f85ec9 100644
 +    hyphen. It stands through a reload, because Home Assistant sends whoever is looking at a page that goes away to
 +    the default dashboard.
 +    """
-+    from homeassistant.components import frontend
-+
 +    homes = [home for home in hass.config_entries.async_entries(DOMAIN, include_disabled=False)
 +             if {**home.data, **home.options}.get(CONF_CARD_PAGE)]
++    if not homes and not hass.data.get(_PAGE):
++        return
++    try:
++        _put_page(hass, homes)
++    except Exception:  # noqa: BLE001 - a page must not stop a home's start, or the hand-back of its pump
++        _LOGGER.warning("The heat pump's page could not be shown in the sidebar", exc_info=True)
++
++
++def _put_page(hass: HomeAssistant, homes: list[Any]) -> None:
++    from homeassistant.components import frontend
++
 +    if not homes:
 +        frontend.async_remove_panel(hass, DOMAIN, warn_if_unknown=False)
++        hass.data[_PAGE] = False
 +        return
 +    found = er.async_get(hass).async_get_entity_id
 +    cards = [{option: entity for option, key in (("space_entity", "space_heating_plan"), ("dhw_entity", "dhw_heating_plan"))
-+              if (entity := found("sensor", DOMAIN, f"{home.entry_id}_{key}"))} for home in homes]
++              if (entity := found("sensor", DOMAIN, f"{home.entry_id}_{key}"))} or {"waiting": home.title} for home in homes]
 +    frontend.async_register_built_in_panel(
 +        hass, "custom", homes[0].title, "mdi:heat-pump", frontend_url_path=DOMAIN, update=True,
 +        config={"cards": cards, "_panel_custom": {"name": "heatpump-optimizer-page", "module_url": hass.data[_FLAG],
 +                                                  "embed_iframe": False, "trust_external": False}},
 +    )
++    hass.data[_PAGE] = True
 diff --git a/custom_components/heatpump_optimizer/input_rank.py b/custom_components/heatpump_optimizer/input_rank.py
 index be075645d8..914d1f6a95 100644
 --- a/custom_components/heatpump_optimizer/input_rank.py
@@ -277,18 +277,10 @@ index c2b453c517..3883b68328 100644
  
  
 diff --git a/custom_components/heatpump_optimizer/topology.py b/custom_components/heatpump_optimizer/topology.py
-index cb14140b32..61a244b090 100644
+index cb14140b32..955ee4e83d 100644
 --- a/custom_components/heatpump_optimizer/topology.py
 +++ b/custom_components/heatpump_optimizer/topology.py
-@@ -23,6 +23,7 @@ from __future__ import annotations
- 
- from collections.abc import Collection, Iterable, Mapping, Sequence
- from dataclasses import dataclass
-+from datetime import timedelta
- from functools import partial
- from typing import Any
- 
-@@ -31,10 +32,12 @@ import numpy as np
+@@ -31,10 +31,11 @@ import numpy as np
  from . import input_rank, hybrid_source, mixing_valve, room_source
  from .entry_config import EntryConfig
  from .process_plant import describe_plant
@@ -298,26 +290,10 @@ index cb14140b32..61a244b090 100644
  from .wood_fuel import wood_furnace_on
  from .const import (
 +    CONF_CARD_PAGE,
-+    NEW_HOME_DAYS,
      CONF_TOPOLOGY_POSITIONS,
      TOPOLOGY_NO_VALVE,
      TOPOLOGY_SINGLE_TANK_VALVE,
-@@ -1000,11 +1003,13 @@ def _zone_emitters(
- 
- 
- def describe_setup(
--    config: dict[str, Any], language: str = "en"
-+    config: dict[str, Any], language: str = "en", age: timedelta | None = None
- ) -> dict[str, Any]:
-     """The configured system as one structured description.
- 
-     ``language`` is the install's (D4-s2-81): the slot labels take it.
-+    ``age`` is how long ago the home was set up: one that was asked about its
-+    page is told its first steps for its first days.
- 
-     Pure over the config dict. The ``slots`` list includes empty slots for
-     every place the configured topology has, each entry
-@@ -1028,7 +1033,7 @@ def describe_setup(
+@@ -1028,7 +1029,7 @@ def describe_setup(
          "heat_pump": True,
          "buffer_tank": True,
          "lower_zone": p.two_zone_enabled,
@@ -326,17 +302,17 @@ index cb14140b32..61a244b090 100644
          "dhw_tank": p.dhw_enabled,
          "mixing_valve": valve,
          "wood_tank": wood,
-@@ -1141,6 +1146,9 @@ def describe_setup(
+@@ -1141,6 +1142,9 @@ def describe_setup(
          setup["zone_emitters"] = zone_emitters
      if hybrid_source.configured(config):
          setup["hybrid_source"] = hybrid_source.setup_summary(config, _tr("Second heat source", language))
-+    young = age is not None and age < timedelta(days=NEW_HOME_DAYS)
-+    if CONF_CARD_PAGE in config and young and (steps := first_steps(config, language, setup["sensor_gaps"])):
++    # Only a home that was asked about its page is new to the card: one from before it reads as it did.
++    if CONF_CARD_PAGE in config and (steps := first_steps(config, language, setup["sensor_gaps"])):
 +        setup["first_steps"] = steps
      return setup
  
  
-@@ -1208,7 +1216,7 @@ def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str
+@@ -1208,7 +1212,7 @@ def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str
      house += _slot_lines(setup, "upper_zone")
      if setup["two_zone"]:
          house += _slot_lines(setup, "lower_zone")
@@ -345,7 +321,7 @@ index cb14140b32..61a244b090 100644
      parts.append("\n".join(house))
  
      hp = [t("Heat pump")]
-@@ -1274,9 +1282,6 @@ def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str
+@@ -1274,9 +1278,6 @@ def render_text_summary(setup: dict[str, Any], undrawn: Iterable[tuple[str, str
  
      parts += _undrawn_section(undrawn, t)
  
@@ -355,7 +331,7 @@ index cb14140b32..61a244b090 100644
      body = "\n\n".join(parts)
      return f"```\n{body}\n```"
  
-@@ -1290,9 +1295,16 @@ def missing_inputs(config: Mapping[str, Any], language: str, page: Collection[st
+@@ -1290,9 +1291,16 @@ def missing_inputs(config: Mapping[str, Any], language: str, page: Collection[st
               "gain": row.gain, "basis": row.basis} for row in (input_rank.offered(page) if page else input_rank.missing(config))]
  
  
@@ -422,19 +398,20 @@ index fd4a741562..fc620382b0 100644
        "find_setting": {
          "title": "Find a setting",
 diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-index fac4aad75f..a6a794abbd 100644
+index fac4aad75f..c19a226b9b 100644
 --- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
 +++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
-@@ -142,6 +142,8 @@ const STRINGS = {
+@@ -142,6 +142,9 @@ const STRINGS = {
      "health.inputs": "Inputs",
      "health.plan": "Plan",
      "health.learning": "Still learning",
 +    "steps.title": "Three sensors that help your plan most",
 +    "steps.hide": "Hide",
++    "page.waiting": "{home} has not started yet. Home Assistant tries again by itself; the reason stands under Settings, Devices & services.",
      "health.checklist": "First-plan checklist",
      "health.fresh": "Fresh",
      "health.stale": "Stale",
-@@ -11474,15 +11476,14 @@ class PlanSource {
+@@ -11474,15 +11477,14 @@ class PlanSource {
      const phase = startupPhase(this);
      if (phase) {
        const dhw = planState(this, "dhw");
@@ -453,7 +430,7 @@ index fac4aad75f..a6a794abbd 100644
    }
  
    // Explain precisely why a plan is missing. "Waiting for an entity" is not
-@@ -15796,6 +15797,24 @@ function healthChecklistHtml(plan, admin) {
+@@ -15796,6 +15798,24 @@ function healthChecklistHtml(plan, admin) {
        `${esc(L(act === "assign" ? "health.act_assign" : "health.act_show"))}</button>` : "") + `</div>`).join("");
  }
  
@@ -478,7 +455,7 @@ index fac4aad75f..a6a794abbd 100644
  const DEBUG_DAYS = 7; // debugger.py's collection window
  
  /** This entry's debug collection, from the `debug_collect` service's
-@@ -22882,6 +22901,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+@@ -22882,6 +22902,7 @@ class HeatpumpOptimizerCard extends PlanCard {
        });
      }
  
@@ -486,7 +463,7 @@ index fac4aad75f..a6a794abbd 100644
      // The rebuild below replaces the <dialog> element wholesale (see
      // ExpandedDialog.resetFontMemo).
      this.dialog.resetFontMemo();
-@@ -22904,7 +22924,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+@@ -22904,7 +22925,7 @@ class HeatpumpOptimizerCard extends PlanCard {
                : ""
            }
          </div>
@@ -495,7 +472,7 @@ index fac4aad75f..a6a794abbd 100644
          ${body}
        </ha-card>
        ${dialog}
-@@ -22950,6 +22970,7 @@ class HeatpumpOptimizerCard extends PlanCard {
+@@ -22950,6 +22971,7 @@ class HeatpumpOptimizerCard extends PlanCard {
      const card = this.shadowRoot.querySelector("ha-card");
      if (card && expandable) card.addEventListener("click", this._onCardClick);
      if (card) this.boostStrip.bind(card);
@@ -503,7 +480,7 @@ index fac4aad75f..a6a794abbd 100644
  
      this.dialog.sync(this.shadowRoot, {
        // The page inside is the host's: the setup page's own wiring, and its
-@@ -23908,6 +23929,43 @@ if (!customElements.get(PROCESS_EDITOR_TAG)) {
+@@ -23908,6 +23930,45 @@ if (!customElements.get(PROCESS_EDITOR_TAG)) {
    customElements.define(PROCESS_EDITOR_TAG, HeatpumpOptimizerProcessCardEditor);
  }
  
@@ -532,8 +509,10 @@ index fac4aad75f..a6a794abbd 100644
 +    if (homes !== this._homes) { // a home was ticked, unticked or removed while the page stood open
 +      this._homes = homes;
 +      this._cards = JSON.parse(homes).map((config) => {
-+        const card = document.createElement(CARD_TAG);
-+        card.setConfig({ type: `custom:${CARD_TAG}`, ...config });
++        const card = document.createElement(config.waiting ? "p" : CARD_TAG);
++        // A home that has never started has no plan: the card would look for any, and find another home's.
++        if (config.waiting) card.textContent = L("page.waiting", { home: config.waiting });
++        else card.setConfig({ type: `custom:${CARD_TAG}`, ...config });
 +        return card;
 +      });
 +      this.shadowRoot.querySelector("main").replaceChildren(...this._cards);

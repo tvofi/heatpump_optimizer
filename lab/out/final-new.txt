@@ -1,0 +1,24 @@
+seeded 2026.12.4
+seeded 2026.12.4
+exit 0 01:40:06
+ "secondsToClosing": 5.223,
+ "secondsToPlan": 10.919,
+######## new
+made True
+guest ok
+{"admin":false,"box":false,"card":" Heat pump plan Heating space Price now 1.20 SEK/kWh Planned heating 118.8 kWh Plan cost 106.50 SEK Projected savings -1","sidebar":" Home Assistant Overview Map History Calendar Heat pump Media To-do lists 1 Notifications 1 G Guest "}
+version 2026.12.4 homes [('Heat pump', 'loaded')]
+now                                                        -> {"title": "Heat pump", "cards": ["sensor.heat_pump_optimizer_plan_space_heating"]}
+the integration reloaded                                   -> {"title": "Heat pump", "cards": ["sensor.heat_pump_optimizer_plan_space_heating"]}
+unticked in the settings                                   -> null
+ticked again in the settings                               -> {"title": "Heat pump", "cards": ["sensor.heat_pump_optimizer_plan_space_heating"]}
+second home, unticked: create_entry | closing text: None
+a second home without the page                             -> {"title": "Heat pump", "cards": ["sensor.heat_pump_optimizer_plan_space_heating"]}
+the second home ticked too                                 -> {"title": "Heat pump", "cards": ["sensor.heat_pump_optimizer_plan_space_heating", "sensor.heat_pump_optimizer_plan_space_heating_2"]}
+the first home disabled                                    -> {"title": "Cottage", "cards": ["sensor.heat_pump_optimizer_plan_space_heating_2"]}
+the first home enabled                                     -> {"title": "Heat pump", "cards": ["sensor.heat_pump_optimizer_plan_space_heating", "sensor.heat_pump_optimizer_plan_space_heating_2"]}
+the second home removed                                    -> {"title": "Heat pump", "cards": ["sensor.heat_pump_optimizer_plan_space_heating"]}
+the only home disabled                                     -> null
+and enabled                                                -> {"title": "Heat pump", "cards": ["sensor.heat_pump_optimizer_plan_space_heating"]}
+dashboards and card files: the same as before
+FINAL new 01:41:08

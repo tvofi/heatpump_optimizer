@@ -1,0 +1,28 @@
+seeded 2026.12.4
+seeded 2026.12.4
+exit 0 01:36:53
+ },
+--
+ "lastPage": " Ready to start Everything that is required is filled in. Press Submit: the optimizer starts on its first plan at once, which can take some minutes on a small computer. Optional: what would help your plan most, first to last Indoor temperature: The plan cannot see whether the house is warm or cold. Outdoor temperature: The plan uses the forecast, which can be degrees off at your house. Floor loop return
+ "lastPageShape": {
+  "window": 1000,
+  "page": [
+--
+ "secondsToClosing": 2,
+ "closing": " Name and assign MPC Optimizer tvofi Device name Area Skip and finish ",
+ "panel": null,
+ "made": [
+  "{\"id\":\"heat_pump\",\"url_path\":\"heat-pump\",\"title\":\"Heat pump\",\"mode\":\"storage\",\"show_in_sidebar\":true,\"require_admin\":fal",
+  "null"
+ ],
+ "dashboardSameVisit": " Heat pump Add device or integration Create automation Create area Add person Add to Home Assistant Search Home Assistant (Ctrl + K) Assist (A) Edit dashboard Heat pump plan Heating space Three sensors that help your plan most Indoor temperature The plan canno",
+ "dashboardAfterReload": " Heat pump Add device or integration Create automation Create area Add person Add to Home Assistant Search Home Assistant (Ctrl + K) Assist (A) Edit dashboard Heat pump plan Heating space Three sensors that help your plan most Indoor temperature The plan canno",
+ "secondsToPlan": 15.147,
+ "plan": "heating now",
+ "steps": [
+--
+ "dashboardsAfter": "CHANGED",
+ "errors": []
+}
+the tree below this one, started without prices:
+LAST new 01:38:40

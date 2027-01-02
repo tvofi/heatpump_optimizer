@@ -2,3 +2,4 @@
 ######## new
 restarted: no prices yet (setup_retry): page yes, 1 card, sensor.heat_pump_optimizer_plan_space_heating; card file 200 | then (loaded): page yes, 1 card, sensor.heat_pump_optimizer_plan_space_heating; box ['done Indoor temperature', 'done Outdoor temperature', 'Floor loop return']; gaps 2; plan heating now
 three weeks old, page ticked: no prices yet (setup_retry): page yes, 1 card, sensor.heat_pump_optimizer_plan_space_heating; card file 200 | then (loaded): page yes, 1 card, sensor.heat_pump_optimizer_plan_space_heating; box no; gaps 2; plan heating now
+set up before this version: no prices yet (setup_retry): page no; card file 200 | then (loaded): page no; box no; gaps 2; plan heating now

@@ -32,7 +32,11 @@ try {
   out.cardBefore = await hass(() => !!customElements.get("heatpump-optimizer-card"));
   out.dashboardsBefore = JSON.stringify(await ws({ type: "lovelace/dashboards/list" }));
   out.pagePathAsDashboard = await ws({ type: "lovelace/dashboards/create", url_path: "heatpump_optimizer", title: "x", mode: "storage" });
-  await page.goto(base + "/config/integrations/dashboard/add?domain=heatpump_optimizer"); await page.waitForTimeout(3500);
+  if (process.env.SAME_VISIT) { // as a person goes: a dashboard first, then the settings, in one page load
+    await page.evaluate(() => { history.pushState(null, "", "/lovelace/0"); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); }); await page.waitForTimeout(5000);
+    await page.evaluate(() => { history.pushState(null, "", "/config/integrations/dashboard/add?domain=heatpump_optimizer"); window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } })); });
+  } else await page.goto(base + "/config/integrations/dashboard/add?domain=heatpump_optimizer");
+  await page.waitForTimeout(3500);
   const ok = page.getByRole("button", { name: /^(OK|Yes|Add|Submit|Set up)$/i }).first(); if (!(await now()) && (await ok.count())) { await shot(page, "0-start"); await ok.click().catch(() => {}); }
   await at("user"); await fill({ name: "Heat pump", price_source: "entity", weather_entity: "weather.demo_weather_north" }); await press(/^(Submit|Next)$/i);
   await until(() => { const s = stepNow(); return s && s.step_id !== "user"; }); out.second = await now();

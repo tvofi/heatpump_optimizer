@@ -8,7 +8,7 @@ from heatpump_optimizer.thermal_model import probe_install
 RANKED = {row.key for row in r.INPUTS} | {c.CONF_ROOM_TEMPERATURE_ENTITIES}
 
 def first_steps(config):  # the prototype's own, as the card gets it; none once all are there
-    return [(row["key"], row["done"]) for row in topology.describe_setup(config, "en", timedelta(0)).get("first_steps", [])]
+    return [(row["key"], row["done"]) for row in topology.describe_setup(config, "en").get("first_steps", [])]
 
 B = {c.CONF_CARD_PAGE: False, c.CONF_TIBBER_TOKEN: "x", c.CONF_WEATHER_ENTITY: "weather.home"}
 HW = {c.CONF_DHW_ENABLED: True}

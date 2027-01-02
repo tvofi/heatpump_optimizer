@@ -1,0 +1,102 @@
+DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing a01e991ef6 from scratch
+         config_flow._initial.quick_setup.combi_store: present on one side only
+         config_flow._initial.setup_overview.card_page: present on one side only
+         config_flow._initial.user_sensors.indoor: present on one side only
+         config_flow._initial.user_sensors.plant.fields.heat_pump_power_entity: present on one side only
+         config_flow._initial.user_sensors.temperatures: present on one side only
+         config_flow._initial.quick_setup.combi_store: present on one side only (the code produces it)
+         config_flow._initial.quick_setup.combi_store.config: present on one side only (the code produces it)
+         config_flow._initial.quick_setup.combi_store.config.mode: present on one side only (the code produces it)
+         config_flow._initial.quick_setup.combi_store.config.options: present on one side only (the code produces it)
+         config_flow._initial.quick_setup.combi_store.config.translation_key: present on one side only (the code produces it)
+         coord_all_features.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor: present on one side only (the fixture has it)
+         coord_all_features.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.basis: present on one side only (the fixture has it)
+         coord_all_features.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: present on one side only (the fixture has it)
+         coord_all_features.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates[]: present on one side only (the fixture has it)
+         coord_all_features.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates[].key: present on one side only (the fixture has it)
+         coord_dhw.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor: present on one side only (the fixture has it)
+         coord_dhw.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.basis: present on one side only (the fixture has it)
+         coord_dhw.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: present on one side only (the fixture has it)
+         coord_dhw.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates[]: present on one side only (the fixture has it)
+         coord_dhw.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates[].key: present on one side only (the fixture has it)
+         coord_grid_fee.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor: present on one side only (the fixture has it)
+         coord_grid_fee.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.basis: present on one side only (the fixture has it)
+         coord_grid_fee.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: present on one side only (the fixture has it)
+         coord_grid_fee.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates[]: present on one side only (the fixture has it)
+         coord_grid_fee.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates[].key: present on one side only (the fixture has it)
+         coord_minimal.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor: present on one side only (the fixture has it)
+         coord_minimal.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.basis: present on one side only (the fixture has it)
+         coord_minimal.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: present on one side only (the fixture has it)
+         coord_minimal.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates[]: present on one side only (the fixture has it)
+         coord_minimal.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates[].key: present on one side only (the fixture has it)
+         coord_pv_forecast_sensor.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor: present on one side only (the fixture has it)
+         coord_pv_forecast_sensor.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.basis: present on one side only (the fixture has it)
+         coord_pv_forecast_sensor.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: present on one side only (the fixture has it)
+         coord_pv_forecast_sensor.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates[]: present on one side only (the fixture has it)
+         coord_pv_forecast_sensor.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates[].key: present on one side only (the fixture has it)
+         coord_two_zone.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor: present on one side only (the fixture has it)
+         coord_two_zone.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.basis: present on one side only (the fixture has it)
+         coord_two_zone.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates: present on one side only (the fixture has it)
+         coord_two_zone.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates[]: present on one side only (the fixture has it)
+         coord_two_zone.sensors.dhw_heating_plan.extra_state_attributes.sensor_advisor.candidates[].key: present on one side only (the fixture has it)
+  ok    away_setback is byte-identical to a01e991ef6 here
+  ok    building_preset is byte-identical to a01e991ef6 here
+  ok    capacity_curve is byte-identical to a01e991ef6 here
+  ok    capacity_tariff is byte-identical to a01e991ef6 here
+  may-drift capacity_tariff_15min: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  may-drift confidence_margins: did not move here (#4183 runner-conditional (SkylakeX kernel), mandate 6893738184, pending owner confirmation)
+  DRIFT config_flow: 4 leaves moved vs a01e991ef6
+         config_flow._initial.setup_overview.card_page: present on one side only
+         config_flow._seed.card_page: present on one side only
+         config_flow._seeded.setup_overview.card_page: present on one side only
+         config_flow.setup_overview.card_page: present on one side only
+  ok    cool_rainy_summer is byte-identical to a01e991ef6 here
+  ok    coord_all_features is byte-identical to a01e991ef6 here
+  ok    coord_dhw is byte-identical to a01e991ef6 here
+  ok    coord_grid_fee is byte-identical to a01e991ef6 here
+  ok    coord_minimal is byte-identical to a01e991ef6 here
+  ok    coord_pv_forecast_sensor is byte-identical to a01e991ef6 here
+  ok    coord_two_zone is byte-identical to a01e991ef6 here
+  ok    cop_scale_learned is byte-identical to a01e991ef6 here
+  may-drift cycling_cost: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  may-drift dhw_cold_tank: did not move here (#4952 runner-conditional (Azure BLAS SKU 1e-6 micro-jitter: 52527530445 vs 52558738395), mandate 7995383668, pending owner confirmation)
+  ok    dhw_large_tank is byte-identical to a01e991ef6 here
+  ok    dhw_learned_windows is byte-identical to a01e991ef6 here
+  ok    dhw_schedule_off is byte-identical to a01e991ef6 here
+  may-drift direct_flow_carnot: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened)
+  may-drift everything_on: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  ok    external_heat_active is byte-identical to a01e991ef6 here
+  ok    extreme_prices is byte-identical to a01e991ef6 here
+  may-drift flat_prices: did not move here (#1208 polish-every-candidate, owner ruling #1208 comment 208bed25)
+  may-drift fuse_guard: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+  ok    horizon_48h is byte-identical to a01e991ef6 here
+  ok    horizon_6h is byte-identical to a01e991ef6 here
+  ok    legionella_due is byte-identical to a01e991ef6 here
+  ok    legionella_due_low_setpoint is byte-identical to a01e991ef6 here
+  ok    legionella_off is byte-identical to a01e991ef6 here
+  ok    mild_windy_rain is byte-identical to a01e991ef6 here
+  may-drift narrow_band: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  ok    negative_prices is byte-identical to a01e991ef6 here
+  ok    peak_masked is byte-identical to a01e991ef6 here
+  may-drift precip_snow: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
+  ok    price_risk is byte-identical to a01e991ef6 here
+  may-drift shoulder: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
+  may-drift shoulder_two_zone: did not move here (#1208 polish-every-candidate, third name)
+  ok    start_above_band is byte-identical to a01e991ef6 here
+  may-drift start_below_band: did not move here (#4952 runner-conditional (Azure BLAS SKU 1e-6 micro-jitter: 52527530445 vs 52558738395), mandate 7995383668, pending owner confirmation)
+  ok    summer_dhw_only is byte-identical to a01e991ef6 here
+  may-drift tariff_plus_two_zone: did not move here (#1207 keep-gate (2e-2 -> 2e-5),)
+  may-drift valve_storage: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to)
+  ok    valve_storage_flat_prices is byte-identical to a01e991ef6 here
+  ok    valve_storage_low_target is byte-identical to a01e991ef6 here
+  ok    valve_storage_small_tank is byte-identical to a01e991ef6 here
+  may-drift valve_storage_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift valve_upper_direct_slab: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  ok    wide_band is byte-identical to a01e991ef6 here
+  ok    winter_single_dhw is byte-identical to a01e991ef6 here
+  ok    winter_single_no_dhw is byte-identical to a01e991ef6 here
+  may-drift winter_two_zone_dhw: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
+  may-drift winter_two_zone_no_dhw: did not move here (#1208 polish-every-candidate, owner)
+  may-drift wood_coil: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift wood_two_tank: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
+  may-drift wood_two_tank_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)

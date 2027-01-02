@@ -1,0 +1,3 @@
+no home with the page: frontend calls []
+a home with the page, frontend raises: frontend calls ['async_register_built_in_panel'] and show_page returned
+the last home left, frontend raises: frontend calls ['async_register_built_in_panel', 'async_remove_panel'] and show_page returned
