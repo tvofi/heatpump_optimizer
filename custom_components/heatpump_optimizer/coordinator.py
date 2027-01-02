@@ -8102,7 +8102,7 @@ def _solve_readings(
     (caps, cap_reasons), lasting_caps = (solve_record.ceiling(cfg, house_kw, capacity) for house_kw in (coord._baseline_house_load(n), np.zeros(n)))
     return solve_record.SolveReadings(
         config_raw=raw, dt_hours=opt_config.dt_hours, horizon_hours=opt_config.horizon_hours,
-        optimizer_active=coord._mode != MODE_OFF, quiet_states=quiet_windows.state_snapshot(raw, ctx.hass.states.get),
+        optimizer_active=coord.plan_mode != MODE_OFF, quiet_states=quiet_windows.state_snapshot(raw, ctx.hass.states.get),
         silent_ceiling_kw=quiet_windows.measured_ceiling_kw(raw, ctx.hass.states.get, params.max_electrical_power, reader=reader),
         space_pins=pins[0], dhw_pins=pins[1], caps=caps, cap_reasons=cap_reasons, lasting_caps=lasting_caps,
         external_heat_kw=coord._external_heat_forecast(n),
