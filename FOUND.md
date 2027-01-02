@@ -1,47 +1,52 @@
 # FOUND: live design review of R13-NZONE-VALVE-HOUSES, for the designer
 
-Read against your spike at f7c62712ec (proof-a w0,w3; proof-b w1), main 33fe6194ce. No note was there to read at 01:08Z.
-Marks: [rows] worked out from your own tables; [read] from the code; [probe] I am running it now.
+Second version, 01:30Z, against the note at 0859267645 (the first was against the spike alone). Heaviest first.
+Marks: [rows] from your own out/; [read] from main's code; [run] my probe on a copy of valve_houses.py, rows at the end.
 
-1. **The three readings change today's plan in homes that control no room, and make some worse.** [rows] Same house, same
-   schedule, only the readings put right (P all - P main): one room at 17, w1 177.8 -> 188.0 (+10.2); equal rooms, w1 211.4 -> 215.1
-   (+3.7); sun, w3 +1.2. The learner and the curve shift serve every zone-group house behind a valve. A home that only has zones
-   would get another plan from this group, and your base rule says it stays byte for byte the same. Say which it is: the readings act
-   only in a controlled house's two solves, or the change for every valve house with groups is claimed by name and proven over all 84
-   valve rows, P all against P main.
-2. **With the same readings the law still loses in the sun house, 3 weathers of 3.** [rows] R all - P all: +3.54 (w0), +1.77 (w3),
-   +19.05 (w1). R all - P main: +3.29, +2.92, +7.60. So better emitters do not cure it. recut-valve.txt section 2 found the same
-   loss in the first plan, not in the ceilings (F - P +2.91, 8 of 9 weathers). Arm F is not in ARMS at 30 min. Run `F all` in the sun
-   cell; if F carries it, the smaller shape is: behind a valve the accepted plan starts from today's plan, and the candidate must
-   beat THAT, instead of a third attempt at better emitters.
-3. **The pass rule hides repeated rises.** [rows] Equal rooms: R all - P main = +4.77, +0.45, -26.71. The mean reads -7.2 and clears;
-   two weathers of three are worse. The contract (design.md, answers) says no row may get worse, and a repeatable rise above the
-   floor counts. Report per weather, and call a cell clear only when no weather rises above the floor.
-4. **The null pair is not a null.** [rows+code] Arm N is P with the tank 0.05 K warmer: a gift of heat. It reads below P in 15 rows of
-   15 (-0.02 to -1.53). table.py then turns |N-P| into an allowed RISE of up to 1.5. Use the umbrella's own floor (today against
-   today 0.00, no-op rule against today), or +0.05 and -0.05 K in pairs.
-5. **"Within 0-4 % of the truth" is given by the harness, not learned.** [read, probe]
-   a. `params()` asserts that the nameplate equals the plant's true emitters. In real homes the nameplate is 2.8 to 12 times too
-      strong (r13-emitter-known, measured). b. The error is the same in every room (-15 % in all four), so the split is right before
-      the first day; the learner's sd for rooms 1-3 ends at 0.57-0.75 against a prior of 0.70: it learned the total and nothing of
-      the split. The group's promise is the split. c. The opening is read with the plant's own law, band and sensor. d. The sun handed
-      to `_DayWindow` is the plant's own, per room. Owed rows: one emitter -40 %, one +50 % (your MODELS has them, out/ has none); the
-      start as R13-EMITTER-KNOWN gives it; plant band 2 K and 0.1 K, thermostat head 1 K off the sensor; the sun's share wrong by half.
-6. **The base moves under the proof.** [read] R13-EMITTER-KNOWN (approved, being built below you) removes
-   `ThermalParameters.emitter_evidence` and `EmitterLearner.evidence`, and starts the learner at the weaker of the first figure and
-   the nameplate. `held()` in valve_houses.py passes `emitter_evidence=`; on that base it raises, and every row is from another
-   start. The rows must be made on that base, or the note says which row is re-run there and by whom.
-7. **The valve's curve from its outlet has another owner, and no file in this group.** [read] `valve_store.observe_valve_shift` returns
-   0.0 for a house with zone groups (valve_store.py:1259) and reads at most two rooms; `shifted_flow_set` applies a shift only while
-   EVERY room is below target and drops it after 1 h. One room in the sun is over its target all afternoon: the normal state of your
-   sun cell. The roster gives this group room_alloc, emitter_learning and zone_learning only. R13-EMITTER-KNOWN part 6 and
-   R13-SEAM-LEARN-EVIDENCE edit the same function. Name one owner, the order, and the file.
-8. **What stands in E8's place?** [read] The umbrella: "A setup is left out only where a physical condition the product can read says
-   why." Needed per house, each with its sentence on the card: no outlet sensor (`_gate_reason`: nothing is learned, not even the
-   day); no heat meter (only pump-off hours count); combi tank or a second heater (`_plan_stay_reason`: the plan does not take the
-   learned figures); valve read only, valve written, valve set by hand; 35 l of tank; a bypassing slab; a bare lowered valve.
-   Also E3: rooms with thermostats found open never stop calling, so their verdict is `always_calling`, never `separable`, and the
-   small-open cell you clear is a house E3 does not let in. Say what the cell proves, or what lets it in.
-9. **Ten days of history for every cell.** [read] A new install plans with the sd at the prior. If no bound on the learner gates the
-   law ("main's 0.30 bound is not usable"), then the first ten days run on unlearned emitters behind a valve, which is the +17 and
-   +20 you measured with main's readings. The note needs the rule for day 1 to 10, and a cell with WARM=0 and WARM=3.
+1. **Rule 1 never opens: `reason` empty IS the 0.30 bound the note refuses.** [read, run] `_update_reason` (emitter_learning.py) gives None
+   only when every room's sd is at or under `TOTAL_ONLY_SD` 0.30, else `total_only`. In all your rows rooms 1 to 3 stand at 0.56 to 0.78;
+   after 30 days in my run still 0.60, `total_only`. And `reason` is a word per sample, not a state: every refused sample (hot water,
+   defrost, a missed reading) writes `collecting` (`_void_learner`), a pump without a heat meter flips it with the pump. With "evidence
+   lost: C11 writes the setpoints back" each hot-water run would end control and rewrite every thermostat. Wanted: a condition on
+   stored counts (the total's own sd, `count`, `states_disagree`), and what it says about a room whose split was never taught (see 3).
+2. **The house that updates is not in the proof.** [read, run] Rule 6 puts the learner right from the day control is chosen. The learner
+   forgets with a half-life of 365 days. A home that has run a month or a winter on main's readings keeps those figures; E7 opens after
+   7 days of shadow. Your ten warm days start from an EMPTY learner on rules 3 to 5, which is a new home only. My rows: 30 days on
+   main's readings, 7 on yours, then the law. Wanted: the learner starts over when control is chosen (with what today's plan then
+   does said aloud), or every valve house with groups gets the right readings from the update, claimed by name.
+3. **"Within 5 % of the truth" holds only where all rooms are wrong alike.** [rows] out/split.txt, which the note does not name: one small
+   emitter, open, one emitter -40 %: learned 1.42 / 0.93 / 0.93 / 0.93 on rules 3 to 5, the same as on main's. There R - P main is +0.88
+   (null 0.43), 1.2 Kh more under, the coldest room -6.88 against -6.62: it fails your own rule. In the five cells one common error
+   makes the split right before the first day, and your budget says what 10 % in three rooms costs: up to 105. So the split does need
+   a gate or a row of its own. Put split.txt in the table.
+4. **The sunny room clears on the readings, not on the law.** [rows] Same readings on both sides, W all - P all: +3.2, +1.0, -2.5, +1.8, +2.4,
+   -2.8, +2.9 (w0,1,2,3,4,5,7): mean +0.8, 5 of 7 worse. P all - P main is -2.7. So that home does best with rules 2 to 5 and no
+   ceiling. And W restarts from the last plan's PUMP too, which today's arm does not get: run P with the same extra start.
+5. **Rule 5 (the sun) pays nothing in your rows.** [rows] R all - R shift in the sunny cell: -0.12, +1.07, -0.97; in the other four cells
+   equal to the last figure. In a real home the sun per room is a guess from window shares, in yours it is the plant's own. Simpler
+   shape: strike rule 5 and test 3, or show the row where it pays, with the share wrong by half and by two.
+6. **Rule 4 replaces a measured state by a modelled one.** [read, run] Behind an on/off thermostat or actuator `hvac_action` IS the
+   opening, and clip(setpoint - air + 0.5) is not: a room that holds its setpoint reads 0.5 whatever the valve does. In your plant the
+   thermostat is the law, so rule 4 cannot lose there. Rows with band 0.1 follow.
+7. **Rule 6 and the failure table disagree.** [read] "A cell fails: today's plan for every house behind a valve, rules 2 to 5 land." But they
+   act where control is CHOSEN. A home that ticked the box and is held by `throttled_valve` then gets another plan (your worst
+   weather +10.2) and no control in return. Tie rules 2 to 5 to rule 1's answer, or say so. C13's "until the first write bit for bit" is a
+   clause of the approved umbrella; changing it is the orchestrator's decision, to be named as one.
+8. **"No room is colder" is not what table.py measures.** [rows] It averages Kh over the house. Your `coldest` column: one room at 17
+   -0.63 to -0.78 (w1), -0.77 to -0.92 (w4), -1.04 to -1.14 (w7); equal rooms -1.29 to -1.37 (w7), -1.33 to -1.39 (w5). Print Kh per room.
+9. **Every valve in the proof is set exactly right.** [read] The plant's curve is the house's own loss over its emitters, its shift 0. Mode
+   `manual` means a person set it. Your budget says a curve 3 K too low in the plan costs 48 to 173, and the reading lapses after an
+   hour and waits while one room is over target. Rows with the real curve 3 K up and 3 K down follow.
+10. **First-day questions of the builder.** [read] `valve_evidence` in valve_store.py needs `_plan_stay_reason` from emitter_learning.py, which
+   imports valve_store: a cycle. Put it beside E1 to E7 in room_alloc.py. Test 7 (84 rows, nine weathers) is no test of a suite: where
+   does the harness live, and which row runs in the gate, so that a later change of the law cannot undo the five cells unseen? The
+   standing start is a neighbour's line; this group needs a red test on it.
+11. From the first version, still open: the null arm is a gift of 0.05 K, below P in 15 of 15 rows, and is read as an allowed RISE; cells
+   judged by the mean while single weathers rise (equal rooms +4.8 in w0); R13-EMITTER-KNOWN moves the learner's start (rows follow).
+
+## Rows from my probes (rise is against today's code in the same house)
+```
+switch 30d one-at-17 w0 on main's readings 0.58 0.95 0.95 0.95 sd 0.16 0.60 0.60 0.60 windows 719 days 0-29 reason total_only
+switch 30d one-at-17 w0 P main  J   252.068 rise   +0.000 under  26.191 coldest -1.275 held at the first write 0.58 0.95 0.95 0.95 sd 0.15 0.60 0.60 0.60 windows 884 days 0-35 cpu 13
+switch 30d one-at-17 w0 R all   J   290.387 rise  +38.319 under  26.783 coldest -1.617 held at the first write 0.55 0.99 0.99 0.99 sd 0.16 0.58 0.58 0.58 windows 884 days 0-35 cpu 33
+```
