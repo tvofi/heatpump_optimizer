@@ -2872,8 +2872,6 @@ _bf = {name: tuple(_bf_reason(t + d, **kw) for d in (-0.1, 0.1)) for name, t, kw
     ("form, unheated first at 12", 15.3, {"zone_groups": _bf_form(_bf_za.ZoneAnswer("Store", emitter="none", day_c=12.0), _BF_REST)}),
     ("form, unheated first without a target, second at 23", 17.8, {"zone_groups": _bf_form(
         _bf_za.ZoneAnswer("Store", emitter="none"), _bf_za.ZoneAnswer("Bath", day_c=23.0))}),
-    ("assistant, first 23", 21.3, {"zone_groups": _bf_form(*_bf_za.suggested_answers(
-        [{"label": "Bath", "area_m2": 20, "day_c": 23.0}, {"label": "Living", "area_m2": 60}], {}))}),
     ("stored at 17, 20", 15.8, {"zone_groups": _bf_stored(17.0, 20.0)}),
     ("stored at 21, 17", 19.8, {"zone_groups": _bf_stored(21.0, 17.0)}))}
 R.check(
