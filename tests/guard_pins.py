@@ -13164,7 +13164,7 @@ def _r12_4952_small_b_pins() -> dict[str, bool]:
             f0 == 0 and f1 == 1 and np.allclose(tr[0], [10.0, 11.0, 0.0]) and len(wt.states) == 2
         ),
         "fd_gradient.run_once unwraps partial args into memo key": len(run_calls) == 2,
-        "ledger.REFERENCE_BASIS == 7": ledger.REFERENCE_BASIS == 7,
+        "ledger.REFERENCE_BASIS == 8": ledger.REFERENCE_BASIS == 8,
         "price_tiles.specs shifts targets and adds zone_shift_c only with zones": (
             ts_z[k0]["zone_shift_c"] == -1.0 and ts_z[k1]["target_temp"] == 22.0
             and "zone_shift_c" not in ts_plain[k0]
@@ -14493,8 +14493,8 @@ def _r12_4952_tighten_c_optimizer_pins() -> dict[str, bool]:
     st_o = ThermalState(room_temperature=21.0, slab_temperature=23.0, dhw_temperature=40.0, buffer_tank_temperature=35.0, outdoor_temperature=0.0)
     dec_dhw = opt_dhw._deferred_energy_cost(st_b, st_o, np.ones(4), np.zeros(4), include_dhw=True)
     dec_nodhw = opt_dhw._deferred_energy_cost(st_b, st_o, np.ones(4), np.zeros(4), include_dhw=False)
-    ste_hi = opt_2z._stored_thermal_energy(st_b, include_dhw=False)
-    ste_lo = opt_2z._stored_thermal_energy(st_o, include_dhw=False)
+    # A buffer tank counts where it is a store, and nothing of it where it is not.
+    ste, ste_none = (o._stored_thermal_energy(st_b) - o._stored_thermal_energy(st_o) for o in (opt_cl, opt_2z))
     # 10. Tiny 3-slot real combi optimize() -> hits L972, L4350, L5898, L5909, L5919!
     opt_cb_s = HeatPumpOptimizer(ThermalModel(p_cl), OptimizationConfig(comfort_weight=10.0))
     st_cb_s = ThermalState(room_temperature=20.0, slab_temperature=22.0, buffer_tank_temperature=46.0,
@@ -14525,7 +14525,7 @@ def _r12_4952_tighten_c_optimizer_pins() -> dict[str, bool]:
             abs(ssc_2z - ssc_caps["slab"]) < 1e-9
             and ctb_1z[0].shape == (1,) and zs_1z == ([], []) and zs_nz == ([], [])
             and dec_dhw > dec_nodhw + 1e-3
-            and abs((ste_hi - ste_lo) - opt_2z.model.params.buffer_tank_thermal_mass * 15.0) < 1e-6
+            and abs(ste - p_cl.buffer_tank_thermal_mass * 15.0) < 1e-6 and ste_none == 0.0
         ),
     }
 

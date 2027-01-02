@@ -7,14 +7,13 @@ series ``h.prices`` / ``prices``:
   - ``_Horizon.money_prices`` itself: run on a stub, it returns ``raw_prices``
     where that is set and ``prices`` where it is ``None``
   - the fourth closure ``_solve_objectives`` returns (``paid_cost_of``)
-  - every value assigned to ``baseline_cost`` or ``predicted_cost``, handed to
-    any call under either name, or handed to ``_settle_horizon`` as the
-    space baseline: ``float`` of a closure built on ``money_prices`` or of
-    ``_solve_objectives``' fourth
+  - every value assigned to ``baseline_cost`` or ``predicted_cost``, or handed to
+    any call under either name: ``float`` of a closure built on ``money_prices``
+    or of ``_solve_objectives``' fourth
   - the cost closure handed to ``_baseline_dhw_economics``
   - ``OptimizationResult(..., prices=...)``
   - the bill the solve frame hands a path (``paid_cost_of=...``); ``<x>.paid_cost_of`` is that bill
-  - the price arguments of ``_deferred_energy_cost`` and ``_start_gap_cost``
+  - the price argument of ``_deferred_energy_cost``, and of ``_refill_price`` in ``_settle_horizon``
 A site it cannot find is refused (exit 1): a renamed function is not a clean read.
 
 Usage:
@@ -31,10 +30,10 @@ from types import SimpleNamespace
 HERE = Path(__file__).resolve().parent
 BOOKED = ("baseline_cost", "predicted_cost")
 # callee -> index of the argument that must be a money series, or a money closure
-SERIES_ARG = {"_deferred_energy_cost": 2, "_start_gap_cost": 3}
-SITES = {"money_prices", "_solve_objectives", *BOOKED, "OptimizationResult", "_settle_horizon",
+SERIES_ARG = {"_deferred_energy_cost": 2, "_refill_price": 0}
+FORWARD = {"_deferred_energy_cost", "_terminal_cost"}  # both price on the series they are handed
+SITES = {"money_prices", "_solve_objectives", *BOOKED, "OptimizationResult",
          "_baseline_dhw_economics", *SERIES_ARG}
-SETTLE_ARG = 5  # _settle_horizon's space_baseline_cost
 ECONOMICS_ARG = 3  # _baseline_dhw_economics' cost closure
 
 
@@ -137,15 +136,12 @@ def scan_source(src: str, name: str) -> list[str]:
             if callee == "OptimizationResult":
                 series = _keyword(n, "prices")
                 site(callee, n, _is_money_series(series), f"OptimizationResult.prices={ast.unparse(series) if series else None}")
-            elif callee in SERIES_ARG and fn.name not in SERIES_ARG:  # these two forward their own `prices` parameter
+            elif callee in SERIES_ARG and fn.name not in FORWARD:
                 series = _arg(n, SERIES_ARG[callee], "prices")
                 site(callee, n, _is_money_series(series), f"{callee} prices={ast.unparse(series) if series else None}")
             elif callee == "_baseline_dhw_economics":
                 paid = _arg(n, ECONOMICS_ARG, "energy_cost_of")
                 site(callee, n, scope.money_closure(paid), f"{callee} cost_fn={ast.unparse(paid) if paid else None}")
-            elif callee == "_settle_horizon":
-                cost = _arg(n, SETTLE_ARG, "space_baseline_cost")
-                site(callee, n, scope.booked(cost), f"{callee} baseline={ast.unparse(cost) if cost else None}")
     absent = sorted(SITES - met)
     if absent:
         raise SystemExit(f"REFUSE {name}: no booking site found for {', '.join(absent)}")
@@ -167,17 +163,17 @@ class Optimizer:
         traj, objective, batch, paid_cost_of = self._solve_objectives(h)
         baseline_cost = float(paid_cost_of(baseline_power))
         predicted_cost = float(paid_cost_of(heat_space))
-        self._settle_horizon(h, weather, targets, b_end, o_end, baseline_cost)
+        self._settle_horizon(h, weather, targets, b_end, o_end, baseline_power)
 
     def _optimize_with_dhw(self, h):
         _, objective, batch, paid_cost_of = self._solve_objectives(h)
         baseline_dhw, baseline_cost, predicted_cost, dhw_cost = planner._baseline_dhw_economics(
             outdoor, n, setpoint, paid_cost_of, power, heat, dhw, humidity)
-        self._settle_horizon(h, weather, targets, b_end, o_end, space_baseline_cost=float(paid_cost_of(power)))
+        self._settle_horizon(h, weather, targets, b_end, o_end, power)
 
-    def _settle_horizon(self, h, weather, targets, b_end, o_end, space_baseline_cost):
+    def _settle_horizon(self, h, weather, targets, b_end, o_end, baseline_power):
         end = self._deferred_energy_cost(b_end, o_end, h.money_prices, outdoor)
-        return end - self._start_gap_cost(h.initial_state, weather, targets, h.money_prices, outdoor)
+        return end - more_kwh * _refill_price(h.money_prices)
 
     def _build_result(self, h, predicted_cost, baseline_cost):
         return OptimizationResult(prices=h.money_prices.tolist(), baseline_cost=baseline_cost)
@@ -194,7 +190,7 @@ def _framed(opt, h, solve):
     traj, objective, batch, bill_of = opt._solve_objectives(h)
     baseline_cost = float(bill_of(baseline_power))
     plan = solve(_Reference(objective=objective, paid_cost_of=bill_of, baseline_cost=baseline_cost))
-    opt._settle_horizon(h, weather, targets, plan.reference_end, plan.end, baseline_cost)
+    opt._settle_horizon(h, weather, targets, plan.reference_end, plan.end, baseline_power)
 '''
 # One plant per booking site #3771 lists, and per hand-over between the solve frame and its paths: each
 # puts the objective's series back into one figure.
@@ -202,13 +198,12 @@ PLANTS = {
     "result-prices": ("prices=h.money_prices.tolist()", "prices=h.prices.tolist()"),
     "space-baseline": ("baseline_cost = float(paid_cost_of(", "baseline_cost = float(objective("),
     "space-predicted": ("predicted_cost = float(paid_cost_of(", "predicted_cost = float(objective("),
-    "combined-settle": ("space_baseline_cost=float(paid_cost_of(", "space_baseline_cost=float(objective("),
     "dhw-economics": ("setpoint, paid_cost_of,", "setpoint, objective,"),
     "closure-series": ("batch, self._energy_cost_fn(h.money_prices, dt)", "batch, self._energy_cost_fn(h.prices, dt)"),
     "closure-name": ("batch, self._energy_cost_fn(h.money_prices, dt)", "batch, energy_cost_of"),
     "money-property": ("self.prices if self.raw_prices is None else self.raw_prices", "self.prices"),
     "deferred": ("_deferred_energy_cost(b_end, o_end, h.money_prices", "_deferred_energy_cost(b_end, o_end, h.prices"),
-    "start-gap": ("weather, targets, h.money_prices", "weather, targets, h.prices"),
+    "start-gap": ("_refill_price(h.money_prices)", "_refill_price(h.prices)"),
     "frame-hands-on": ("paid_cost_of=bill_of", "paid_cost_of=objective"),
     "frame-books": ("float(bill_of(", "float(objective("),
     "path-economics": ("setpoint, ref.paid_cost_of,", "setpoint, ref.objective,"),

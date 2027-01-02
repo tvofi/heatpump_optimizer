@@ -70,22 +70,34 @@
 # v12.0.0: Round 12. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-# may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
-# may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
-# may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
-# may-drift: wood_coil -- machine-sensitive; the DHW plan can reach it, per local optimum
-# may-drift: valve_upper_direct_slab -- machine-sensitive; the DHW plan can reach it, per local optimum
-# may-drift: winter_two_zone_no_dhw -- #1208 polish-every-candidate, owner
-# may-drift: shoulder_two_zone -- #1208 polish-every-candidate, third name
-# may-drift: everything_on -- #1207 keep-gate (2e-2 -> 2e-5), owner
-# may-drift: winter_two_zone_dhw -- #1207 keep-gate (2e-2 -> 2e-5), owner
-# may-drift: tariff_plus_two_zone -- #1207 keep-gate (2e-2 -> 2e-5),
-# may-drift: valve_storage -- #1207 keep-gate (2e-2 -> 2e-5), widened to
+# (R13-SEAM-OBJECTIVE suspends valve_storage_smart_write's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
+# (R13-SEAM-OBJECTIVE suspends wood_two_tank's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
+# (R13-SEAM-OBJECTIVE suspends wood_two_tank_smart_write's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
+# (R13-SEAM-OBJECTIVE suspends wood_coil's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) wood_coil -- machine-sensitive; the DHW plan can reach it, per local optimum
+# (R13-SEAM-OBJECTIVE suspends valve_upper_direct_slab's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) valve_upper_direct_slab -- machine-sensitive; the DHW plan can reach it, per local optimum
+# (R13-SEAM-OBJECTIVE suspends winter_two_zone_no_dhw's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) winter_two_zone_no_dhw -- #1208 polish-every-candidate, owner
+# (R13-SEAM-OBJECTIVE suspends shoulder_two_zone's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) shoulder_two_zone -- #1208 polish-every-candidate, third name
+# (R13-SEAM-OBJECTIVE suspends everything_on's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) everything_on -- #1207 keep-gate (2e-2 -> 2e-5), owner
+# (R13-SEAM-OBJECTIVE suspends winter_two_zone_dhw's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) winter_two_zone_dhw -- #1207 keep-gate (2e-2 -> 2e-5), owner
+# (R13-SEAM-OBJECTIVE suspends tariff_plus_two_zone's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) tariff_plus_two_zone -- #1207 keep-gate (2e-2 -> 2e-5),
+# (R13-SEAM-OBJECTIVE suspends valve_storage's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) valve_storage -- #1207 keep-gate (2e-2 -> 2e-5), widened to
 #
 # v11.3.5: Fix v11.3.4 Lovelace card syntax error and add slow-device fallback. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-# may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
+# (R13-SEAM-OBJECTIVE suspends flat_prices's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
 # BLAS's property, not the diff's; judged keys (prices/outdoor_temps/
@@ -121,14 +133,16 @@
 # matches the committed recording, i.e. the move is toward the canonical
 # value, not away; judged keys still fail. Remove when drift lanes are
 # pinned or the polish improvement scale leaves 5e-5-2e-2.
-# may-drift: capacity_tariff_15min -- #1207 keep-gate (2e-2 -> 2e-5), owner
+# (R13-SEAM-OBJECTIVE suspends capacity_tariff_15min's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) capacity_tariff_15min -- #1207 keep-gate (2e-2 -> 2e-5), owner
 # directive #1207 comment c1329fe (2026-09-20): the move's margin is inside
 # the noise band (objective rel -1.7601e-04, deterministic on one box), so
 # which runner sees it move is the BLAS's property, not the diff's; judged
 # keys (prices/outdoor_temps/price_known/baseline_cost) still fail. Remove
 # when drift lanes are pinned or the polish improvement scale leaves
 # 5e-5-2e-2.
-# may-drift: cycling_cost -- #1207 keep-gate (2e-2 -> 2e-5), owner directive
+# (R13-SEAM-OBJECTIVE suspends cycling_cost's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) cycling_cost -- #1207 keep-gate (2e-2 -> 2e-5), owner directive
 # #1207 comment c1329fe (2026-09-20): the move's margin is inside the noise
 # band (objective rel -1.7666e-04, deterministic on one box),
 # runner-conditional for the same reason; judged keys still fail. Remove
@@ -139,13 +153,15 @@
 # runner-conditional for the same reason; judged keys still fail. Remove
 # when drift lanes are pinned or the polish improvement scale leaves
 # 5e-5-2e-2.
-# may-drift: narrow_band -- #1207 keep-gate (2e-2 -> 2e-5), owner directive
+# (R13-SEAM-OBJECTIVE suspends narrow_band's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) narrow_band -- #1207 keep-gate (2e-2 -> 2e-5), owner directive
 # #1207 comment c1329fe (2026-09-20): the move's margin is inside the noise
 # band (objective rel -7.8934e-04, deterministic on one box),
 # runner-conditional for the same reason; judged keys still fail. Remove
 # when drift lanes are pinned or the polish improvement scale leaves
 # 5e-5-2e-2.
-# may-drift: shoulder -- #1207 keep-gate (2e-2 -> 2e-5), owner directive
+# (R13-SEAM-OBJECTIVE suspends shoulder's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) shoulder -- #1207 keep-gate (2e-2 -> 2e-5), owner directive
 # #1207 comment c1329fe (2026-09-20): the move's margin is inside the noise
 # band (objective rel -7.2897e-04, deterministic on one box),
 # runner-conditional for the same reason; judged keys still fail. Remove
@@ -161,7 +177,8 @@
 # rel -2.2972e-03, is one of the five SENSITIVE fixtures above; its
 # machine-sensitive entry is the one that carries it, so no second line
 # exists here.)
-# may-drift: direct_flow_carnot -- #1207 keep-gate (2e-2 -> 2e-5), widened
+# (R13-SEAM-OBJECTIVE suspends direct_flow_carnot's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) direct_flow_carnot -- #1207 keep-gate (2e-2 -> 2e-5), widened
 # to the runner's union by the owner's ruling (i) on the options recorded
 # in #1207 comment 1ec15c8 (2026-09-20): 425 leaves moved on the CI
 # x86_64/py3.14 runner only (leaf counts from the runner's own drift log
@@ -169,14 +186,16 @@
 # runner sees it move is the BLAS's property, not the diff's; judged keys
 # (prices/outdoor_temps/price_known/baseline_cost) still fail. Remove when
 # drift lanes are pinned or the polish improvement scale leaves 5e-5-2e-2.
-# may-drift: fuse_guard -- #1207 keep-gate (2e-2 -> 2e-5), widened to the
+# (R13-SEAM-OBJECTIVE suspends fuse_guard's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) fuse_guard -- #1207 keep-gate (2e-2 -> 2e-5), widened to the
 # runner's union by the owner's ruling (i) on the options recorded in
 # #1207 comment 1ec15c8 (2026-09-20): 418 leaves moved on the CI
 # x86_64/py3.14 runner only (as recorded on that comment; byte-identical
 # on the dev box), runner-conditional for the same reason; judged keys
 # still fail. Remove when drift lanes are pinned or the polish improvement
 # scale leaves 5e-5-2e-2.
-# may-drift: precip_snow -- #1207 keep-gate (2e-2 -> 2e-5), widened to the
+# (R13-SEAM-OBJECTIVE suspends precip_snow's may-drift entry for its claim below; restore it,
+#  verbatim, when the stamp empties the list) precip_snow -- #1207 keep-gate (2e-2 -> 2e-5), widened to the
 # runner's union by the owner's ruling (i) on the options recorded in
 # #1207 comment 1ec15c8 (2026-09-20): 396 leaves moved on the CI
 # x86_64/py3.14 runner only (as recorded on that comment; byte-identical
@@ -937,3 +956,58 @@
 
 # R12-L1 Part B (setup catalogue text, topology.py): the six coord_* fixtures claimed once above (all_features, dhw, grid_fee, minimal,
 # pv_forecast_sensor, two_zone) also move 4 text leaves each: the two-zone standing-loss and wood-tank-probe wording. No number moves by it.
+#
+# R13-SEAM-OBJECTIVE (#5089, #5234): the saving settles its start by the same thermostat walked from the measured house, a
+# reference beside hot water stays under its pump, and a tank that is no store is settled nowhere. Direction, 393ba9020c against
+# this head in one environment: baseline_cost falls wherever the rooms and the tank together passed the pump, deferred_energy_cost,
+# predicted_savings and savings_percentage move either way, and no schedule, trajectory, objective or predicted_cost moves in any fixture.
+away_setback  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+building_preset  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+capacity_curve  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+capacity_tariff  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+capacity_tariff_15min  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+confidence_margins  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+cool_rainy_summer  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+cop_scale_learned  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+cycling_cost  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+dhw_cold_tank  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+dhw_large_tank  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+dhw_learned_windows  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+dhw_schedule_off  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+direct_flow_carnot  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+everything_on  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+external_heat_active  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+extreme_prices  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+flat_prices  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+fuse_guard  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+horizon_48h  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+horizon_6h  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+legionella_due  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+legionella_due_low_setpoint  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+legionella_off  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+mild_windy_rain  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+narrow_band  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+negative_prices  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+peak_masked  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+precip_snow  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+price_risk  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+shoulder  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+shoulder_two_zone  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+start_above_band  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+start_below_band  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+summer_dhw_only  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+tariff_plus_two_zone  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+valve_storage  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+valve_storage_flat_prices  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+valve_storage_low_target  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+valve_storage_small_tank  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+valve_storage_smart_write  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+valve_upper_direct_slab  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+wide_band  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+winter_single_dhw  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+winter_single_no_dhw  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+winter_two_zone_dhw  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+winter_two_zone_no_dhw  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+wood_coil  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+wood_two_tank  # R13-SEAM-OBJECTIVE: the reference and the settlement alone
+wood_two_tank_smart_write  # R13-SEAM-OBJECTIVE: the reference and the settlement alone

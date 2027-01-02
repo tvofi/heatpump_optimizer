@@ -231,13 +231,6 @@
     {
      "args": [
       "--perturb",
-      "combined-settle"
-     ],
-     "base": "null"
-    },
-    {
-     "args": [
-      "--perturb",
       "dhw-economics"
      ],
      "base": "null"

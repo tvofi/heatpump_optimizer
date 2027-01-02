@@ -26,6 +26,7 @@ import math
 import subprocess
 import sys
 import time
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -523,11 +524,13 @@ def _held_drift(
     return moved, abs(held.upper_floor_temperature - held.lower_floor_temperature), float(power[0])
 
 
-def _uncapped_two_floor(outdoor_c: float) -> tuple[float, float]:
-    """A flat-price two-floor saving booked with no heat cap, and what its plan's cooler floors kept in.
+def _two_floor_books(outdoor_c: float) -> tuple[float, float, float, float]:
+    """A flat-price two-floor saving booked with no heat cap, what its plan's cooler floors kept in, and that
+    saving as published, with its caps, beside what the caps left out.
 
-    With every stored kWh settled, at both ends, a flat price leaves one way to
-    save: lose less heat through the walls than the reference does.
+    With every stored kWh settled a flat price leaves one way to save: lose less heat through the walls than
+    the same thermostat does from the same start. The caps then take off what the plan holds above them
+    at the end beyond what that thermostat holds there.
     """
     opt, inputs = _flat_case(True, "none", outdoor_c, 1.5)
     model, real = opt.model, opt._deferred_energy_cost
@@ -536,8 +539,8 @@ def _uncapped_two_floor(outdoor_c: float) -> tuple[float, float]:
     n, dt = len(res.power_schedule), opt.config.dt_hours
     calm = tm_mod.WeatherSeries(
         outdoor_temps=np.full(n, outdoor_c), wind_speeds=np.zeros(n), precipitation=np.zeros(n), solar_radiation=np.zeros(n))
-    held = opt_mod._thermostat_held_state(model, inputs.state, calm, 21.0, dt)
-    ref = model.simulate_trajectory(held, np.asarray(res.baseline_power_schedule), calm, dt_hours=dt)
+    own, own_end = opt._compute_baseline_power(calm, inputs.state, dt, np.full(n, 21.0), start=inputs.state)
+    ref = model.simulate_trajectory(inputs.state, own, calm, dt_hours=dt)
     from heatpump_optimizer import zone_groups as zg_mod
     u_upper, u_lower = zg_mod.zone_loss(model, [0.0], [0.0])[0]
     ref_u, res_u = np.asarray(ref[2]), np.asarray(res.upper_temp_trajectory)
@@ -545,7 +548,12 @@ def _uncapped_two_floor(outdoor_c: float) -> tuple[float, float]:
     kept = dt * (
         u_upper * float(np.sum(0.5 * (ref_u[:-1] + ref_u[1:] - res_u[:-1] - res_u[1:])))
         + u_lower * float(np.sum(0.5 * (ref_l[:-1] + ref_l[1:] - res_l[:-1] - res_l[1:]))))
-    return res.predicted_savings, 1.5 * kept / model.compute_cop(outdoor_c)
+    plan_end = replace(own_end, upper_floor_temperature=float(res_u[-1]), lower_floor_temperature=float(res_l[-1]),
+                       slab_temperature=float(res.slab_temp_trajectory[-1]))
+    caps = opt._settlement_caps(inputs.forecast.outdoor_temps)
+    above = [opt._stored_thermal_energy(end) - opt._stored_thermal_energy(end, caps=caps) for end in (plan_end, own_end)]
+    per_kwh = 1.5 / model.compute_cop(outdoor_c)
+    return res.predicted_savings, kept * per_kwh, opt.optimize(inputs=inputs).predicted_savings, (above[0] - above[1]) * per_kwh
 
 
 def _check_flat_price_null_control(rec: Results, rng: np.random.Generator) -> None:
@@ -610,11 +618,16 @@ def _check_flat_price_null_control(rec: Results, rng: np.random.Generator) -> No
         all(moved <= 1e-6 and power > 0.0 for moved, _, power in one_circuit.values()),
         repr(one_circuit),
     )
-    saved, kept = _uncapped_two_floor(0.0)
+    saved, kept, published, left_out = _two_floor_books(0.0)
     rec.check(
-        "flat-price 2z unvalved: with every stored kWh settled, the saving is the envelope loss avoided, within 0.05",
-        abs(saved - kept) <= 2e-3 and abs(saved) <= 0.05,
+        "flat-price 2z unvalved: with every stored kWh settled, the saving is the envelope loss avoided, within 0.1",
+        abs(saved - kept) <= 2e-3 and abs(saved) <= 0.1,
         f"sav={saved:.4f} envelope={kept:.4f}",
+    )
+    rec.check(
+        "flat-price 2z unvalved: a warmer start still held at the end is debited its heat above the caps and no more",
+        abs(saved - published - left_out) <= 2e-3 and published <= 0.05,
+        f"uncapped={saved:.4f} published={published:.4f} above the caps={left_out:.4f}",
     )
 
     res_2 = _flat_solve(True, "none", 0.0, 1.5)
@@ -623,11 +636,6 @@ def _check_flat_price_null_control(rec: Results, rng: np.random.Generator) -> No
         "flat-price 2z unvalved: savings accounting identity closes",
         abs(acct_2 - res_2.predicted_savings) <= 1e-9,
         f"acct_diff={acct_2 - res_2.predicted_savings:.2e}",
-    )
-    rec.check(
-        "flat-price 2z unvalved: a warmer start still held at the end is not debited",
-        -0.15 <= res_2.predicted_savings <= 0.05,
-        f"sav={res_2.predicted_savings:.4f} sav%={res_2.savings_percentage:.2f}% def={res_2.deferred_energy_cost:.4f}",
     )
 
 

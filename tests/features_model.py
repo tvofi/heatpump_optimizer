@@ -67,6 +67,207 @@ from heatpump_optimizer.thermal_model import ThermalModel as _CmTM, ThermalParam
 
 R = Results("Feature modules: the model seam")
 
+# First in this script on purpose: a broken guard of the objective or the settlement is named within its first half minute.
+R.section("The objective: starts inside their pins, a wish above 21 C that pulls")
+from heatpump_optimizer import away as _ob_away  # noqa: E402
+from heatpump_optimizer import optimizer as _ob_om  # noqa: E402
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _ObOpt, OptimizationConfig as _ObCfg  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalModel as _ObModel, ThermalParameters as _ObParams, ThermalState as _ObState  # noqa: E402
+from profiles import end_cost as _ob_end_cost, house as _ob_config, prices as _ob_prices, solve_inputs as _ob_solve_inputs, weather as _ob_weather  # noqa: E402
+
+_OB_T0 = datetime(2026, 1, 15)
+_OB_TANK = {"buffer_tank_volume": 500.0, "mixing_valve_mode": "manual"}
+
+
+def _ob_house(days=(), **options):
+    """A house of one zone without a tank, as ``options`` change it; one zone group per entry of ``days``, its own day temperature."""
+    options = {"two_zone": False, "dhw": False, "buffer_tank_volume": 0.0, "heat_pump_cop_partload_derate": 0.0, **options}
+    params = _ObParams.from_config(_ob_config(**options, two_zone_mode="on" if options["two_zone"] else "off"))
+    params.dhw_enabled = options["dhw"]
+    if days:
+        from heatpump_optimizer.zone_groups import ZoneGroupSpec
+        params = replace(params, zone_groups=tuple(ZoneGroupSpec(f"g{i}", f"g{i}", thermal_mass_kwh_per_k=2.0, comfort_day_c=c, comfort_min_c=c and c - 2.0) for i, c in enumerate(days)))
+    return params
+
+
+def _ob_opt(params, **config):
+    return _ObOpt(_ObModel(params), _ObCfg(**{"horizon_hours": 24, "time_step_minutes": 30, "target_temp": 21.0, "min_temp": 19.0, "max_temp": 23.0, **config}))
+
+
+def _ob_inputs(opt, price="winter_typical", sky="winter_cold", at=21.0, t0=_OB_T0, **more):
+    every = round(opt.config.time_step_minutes / 15)
+    out, wind, rain, sun = (np.asarray(v, dtype=float)[::every] for v in _ob_weather(sky, t0))
+    return _ob_solve_inputs(**{
+        "initial_state": _ObState(room_temperature=at, slab_temperature=at + 1.0, outdoor_temperature=float(out[0]), upper_floor_temperature=at,
+                                  lower_floor_temperature=at, dhw_temperature=50.0, buffer_tank_temperature=40.0,
+                                  wood_tank_temperature=45.0 if opt.model.params.wood_tank_configured else None),
+        "prices": np.asarray(_ob_prices(price, t0), dtype=float)[::every], "outdoor_temps": out, "wind_speeds": wind, "precipitation": rain,
+        "solar_radiation": sun, "start_time": t0, **more})
+
+
+def _ob_outside(opt, **more):
+    """How far past its bounds the worst start ranked by a solve lies, kW, and how many starts it ranked."""
+    past, ranked = [0.0], []
+    multi, rank = _ob_om._multi_start_minimize, _ob_om.ranked_starts
+
+    def spied(objective, candidates, bounds, *args, **how):
+        low, high = np.array(bounds, dtype=float).T
+
+        def seen(score, starts, batch):
+            ranked.extend(starts)
+            past.extend(float(np.max(np.maximum(low - x, x - high))) for x in starts)
+            return rank(score, starts, batch)
+        with mock.patch.object(_ob_om, "ranked_starts", seen):
+            return multi(objective, candidates, bounds, *args, **how)
+    with mock.patch.object(_ob_om, "_multi_start_minimize", spied):
+        opt.optimize(inputs=_ob_inputs(opt, **more))
+    return max(past), len(ranked)
+
+
+_ob_pins = [0.0] * 12 + [None] * 2 + [0.0] * 6 + [1.0] * 4 + [None] * 24
+_ob_pinned = {dhw: _ob_outside(_ob_opt(_ob_house(two_zone=True, dhw=dhw)), space_pins=_ob_pins) for dhw in (False, True)}
+R.check("a day with pinned steps ranks no start that breaks a pin, beside hot water and without (#5087)",
+        all(past <= 1e-12 and ranked > 1 for past, ranked in _ob_pinned.values()), repr(_ob_pinned))
+_ob_scored = []
+_ob_got = _ob_om._multi_start_minimize(
+    lambda x: _ob_scored.append(x.copy()) or float(np.sum((x - 3.0) ** 2)), [np.array([9.0, 9.0]), np.array([-4.0, 1.0])], [(0.0, 2.0), (1.0, 1.0)])
+R.check("a start past its bounds is scored where the bounds hold it, and the descent ends at the bound",
+        all(np.all((x >= [0.0, 1.0]) & (x <= [2.0, 1.0])) for x in _ob_scored[:2]) and np.allclose(_ob_got.x, [2.0, 1.0]), repr(_ob_scored[:2]))
+
+_ob_spot = np.concatenate([np.full(30, -0.4), np.full(18, 0.8)])
+_ob_store = _ob_opt(_ob_house(**_OB_TANK))
+_ob_hot = _ob_inputs(_ob_store).state
+_ob_lost = _ob_store._deferred_energy_cost(_ob_hot, replace(_ob_hot, room_temperature=19.0, buffer_tank_temperature=30.0), _ob_spot, np.full(48, 15.0))
+_ob_end = _ob_end_cost(_ob_store, _ob_spot, np.full(48, 15.0))
+R.check("with a quarter of the day's prices under zero, heat missing at the end earns nothing, in the plan's score or in the saving (#5253)",
+        _ob_lost == 0.0 and _ob_end(*[np.array([15.0])] * 5) == 0.0 and _ob_om._refill_price(np.arange(5.0)) == 1.0,
+        repr((_ob_lost, _ob_end(*[np.array([15.0])] * 5))))
+
+
+def _ob_warm(day_temp, t0=_OB_T0, away=False, house=None, step=30, **config):
+    """A cold day's plan at ``day_temp``, and its mean room from 7 to 22."""
+    opt = _ob_opt(house or _ob_house(), comfort_temp_day=day_temp, time_step_minutes=step, **config)
+    if away:
+        found = _ob_away.solve_bands(opt.config, opt.model.params, _ob_away.AwayState(active=True, target_temperature=16.0), ())[0]
+        opt.config = replace(opt.config, **found)
+    plan = opt.optimize(inputs=_ob_inputs(opt, t0=t0))
+    rooms = np.array(list(plan.zone_temps.values()) or [plan.room_temp_trajectory], dtype=float).mean(axis=0)
+    at = np.arange(len(rooms)) * step / 60.0
+    return plan, float(rooms[(at > 7) & (at <= 22)].mean())
+
+
+_ob_rooms = [float(np.mean([_ob_warm(t + 0.01 * k, step=15)[1] for k in range(-2, 3)])) for t in (21.0, 22.0, 23.0)]
+R.check("a cold day, one zone, no tank: a day temperature of 22 C makes the rooms at least 0.05 K warmer than 21, and 23 than 22 (#4451)",
+        _ob_rooms[1] - _ob_rooms[0] > 0.05 and _ob_rooms[2] - _ob_rooms[1] > 0.05, repr(_ob_rooms))
+
+
+def _ob_band_alone(day_temp, **how):
+    """Whether the plan is the same to the bit with the band counted from the wish itself, whatever it is."""
+    with mock.patch.object(_ob_om, "DEFAULT_COMFORT_TEMP_DAY", 99.0, create=True):
+        free = _ob_warm(day_temp, **how)[0]
+    now = _ob_warm(day_temp, **how)[0]
+    return now.power_schedule == free.power_schedule and now.objective_value == free.objective_value
+
+
+for _ob_label, _ob_how in {
+    "20 C": dict(day_temp=20.0), "21 C": dict(day_temp=21.0),
+    "a weekend day of 19.5 C beside 23 on weekdays": dict(day_temp=23.0, t0=datetime(2026, 1, 17), comfort_temp_day_weekend=19.5, comfort_temp_night_weekend=19.5),
+    "away without a return, 23 C at home": dict(day_temp=23.0, away=True),
+    "a zone group of 18 C beside two of 21": dict(day_temp=21.0, house=_ob_house(days=(18.0, None, None))),
+}.items():
+    R.check(f"the plan is as before to the last bit: {_ob_label}", _ob_band_alone(**_ob_how))
+R.check("the control: at 23 C the plan is another one", not _ob_band_alone(23.0))
+
+R.section("One reference house, under its own pump (#5234)")
+_OB_SMALL = {"heat_pump_max_power": 2.5, "heat_pump_min_power": 0.5}
+_OB_KINDS = {
+    f"{2 if zones else 1} zone, {name}{', hot water' if dhw else ''}": {"two_zone": zones, "dhw": dhw, **tank}
+    for zones in (False, True) for dhw in (False, True) for name, tank in {
+        "no tank": {}, "35 l": {"buffer_tank_volume": 35.0}, "500 l, no valve": {"buffer_tank_volume": 500.0}, "500 l, valve": _OB_TANK,
+        "small pump": _OB_SMALL, "small pump, valve": {**_OB_TANK, **_OB_SMALL},
+        "wood tank": {**_OB_TANK, "buffer_tank_volume": 750.0, "wood_tank_top_entity": "sensor.wood_top", "wood_tank_volume": 500.0}}.items()}
+_OB_KINDS |= {
+    "2 zones, slab on the pump's side": {"two_zone": True, **_OB_TANK, "topology_layout": "valve_upper_direct_slab"},
+    "combi tank": {"two_zone": True, "dhw": True, **_OB_TANK, "buffer_tank_volume": 750.0, "combi_store": "layered"},
+    "3 groups": {"days": (None,) * 3}, "3 groups, hot water, small pump": {"days": (None,) * 3, "dhw": True, **_OB_SMALL}}
+
+
+class _ObFramed(Exception):
+    """Carries a solve's horizon out of ``optimize`` before anything is solved."""
+
+
+def _ob_horizon(opt, held_start=False, **more):
+    def stop(_opt, h, _planner):
+        raise _ObFramed(h)
+    try:
+        opt.optimize(inputs=replace(_ob_inputs(opt, **more), instead=stop, held_start=held_start))
+    except _ObFramed as framed:
+        return framed.args[0]
+
+
+def _ob_self_run(house, at=21.0, held_start=False, **more):
+    """What the saving says of a house run by the reference's own thermostat from the measured start, and that run against the reference, kWh."""
+    opt = _ob_opt(house)
+    h = _ob_horizon(opt, held_start, at=at, **more)
+    weather, bill = _ob_om.WeatherSeries.from_horizon(h), opt._energy_cost_fn(h.money_prices, h.dt)
+    start = replace(h.initial_state, wood_tank_temperature=0.0) if house.two_tank_modelled else h.initial_state
+    (held, held_end), (own, own_end) = (opt._compute_baseline_power(weather, h.initial_state, h.dt, h.comfort_targets, step_hours=h.step_hours, **how)
+                                        for how in ({}, {"start": start}))
+    if house.two_tank_modelled:  # every end carries the plan's wood side, as a solve hands them on
+        held_end, own_end = (replace(end, wood_tank_temperature=45.0) for end in (held_end, own_end))
+    settled = opt._settle_horizon(h, weather, h.comfort_targets, held_end, own_end, held, dhw_caps=opt._settlement_caps(
+        h.outdoor_temps, dhw_cap=45.0, solar_gains=h.solar_gains) if house.dhw_enabled else None)
+    return float(bill(held)) - float(bill(own)) - settled, float(np.sum(own) - np.sum(held)) * h.dt
+
+
+_ob_ran = {(kind, at): _ob_self_run(_ob_house(**options), at, price="flat") for kind, options in _OB_KINDS.items() for at in (18.0, 21.0, 24.0)}
+R.check("at a flat price a house run by the reference's own thermostat saves 0, from a cold, a level and a warm start, in every kind of house",
+        all(abs(saving) < 0.01 for saving, _kwh in _ob_ran.values()) and max(abs(kwh) for _s, kwh in _ob_ran.values()) > 5.0,
+        repr({k: v for k, v in _ob_ran.items() if abs(v[0]) >= 0.01}))
+_ob_summer = [_ob_self_run(_ob_house(**options), 26.0, price="flat", sky="summer_warm") for options in ({}, _OB_TANK)]
+R.check("a house warm from the sun, whose thermostat buys next to nothing, is debited only what its warmth spared",
+        all(abs(saving) < 0.01 and kwh < 0.0 for saving, kwh in _ob_summer), repr(_ob_summer))
+
+_ob_tight = _ob_house(dhw=True, **_OB_SMALL)
+_ob_guess = []
+_ob_space = _ObOpt._solve_space
+with mock.patch.object(_ObOpt, "_solve_space", lambda self, *a, **k: _ob_guess.append(a[5]) or _ob_space(self, *a, **k)):
+    _ob_plan = (_ob_to := _ob_opt(_ob_tight)).optimize(inputs=_ob_inputs(_ob_to))
+_ob_top = float(np.max(_ob_plan.baseline_power_schedule))
+R.check("beside hot water the reference's rooms get what the pump has left: the two together reach its limit and never pass it",
+        abs(_ob_top - _ob_tight.max_electrical_power) < 1e-9, f"{_ob_top} of {_ob_tight.max_electrical_power} kW")
+R.check("a solve's first guess stays the thermostat with the whole pump",
+        bool(_ob_guess) and all(float(np.max(g)) == _ob_tight.max_electrical_power for g in _ob_guess), repr([float(np.max(g)) for g in _ob_guess]))
+_ob_held = {kind: _ob_self_run(_ob_house(**_OB_KINDS[kind]), held_start=True)
+            for kind in ("1 zone, small pump, hot water", "2 zone, small pump, valve, hot water", "2 zone, wood tank", "3 groups, hot water, small pump")}
+R.check("a solve that starts where the thermostat holds the house has no start to settle, beside hot water on a pump run flat out too",
+        all(v == (0.0, 0.0) for v in _ob_held.values()), repr(_ob_held))
+
+
+def _ob_drift(options):
+    """A winter day at one temperature beside hot water, past what the pump has left: how far the reference's own first hour moves the house it is held in, K."""
+    params = _ob_house(**{"dhw": True, **_OB_SMALL, **options})
+    opt, calm = _ob_opt(params), _ob_om.WeatherSeries(**{k: np.full(2, v) for k, v in (
+        ("outdoor_temps", -15.0), ("wind_speeds", 0.0), ("precipitation", 0.0), ("solar_radiation", 0.0))})
+    state = _ob_inputs(opt).state
+    held = _ob_om._held_reference(opt.model, state, calm, None, opt.target, 0.5)
+    power, end = opt._compute_baseline_power(calm, state, 0.5)
+    air = [(getattr(end, k), getattr(held, k)) for k in ("room_temperature", "upper_floor_temperature", "lower_floor_temperature", "slab_temperature")]
+    air += list(zip(end.zone_temperatures or (), held.zone_temperatures or ()))
+    return max(abs(a - b) for a, b in air if a is not None), float(power[0]) / _ob_om._reference_room_kw(opt.model, calm), held.room_temperature
+
+
+_ob_still = {name: _ob_drift(options) for name, options in {
+    "1 zone": {}, "1 zone, valve": _OB_TANK, "2 zones": {"two_zone": True}, "2 zones, valve": {"two_zone": True, **_OB_TANK}, "3 groups": {"days": (None,) * 3}}.items()}
+R.check("past what the pump has beside the tank, the reference starts where that rest holds the house: cooler than asked, and still there an hour later",
+        all(moved < 0.01 and 0.97 < share <= 1.0 and room < 20.5 for moved, share, room in _ob_still.values()), repr(_ob_still))
+_ob_calm = _ob_om.WeatherSeries(outdoor_temps=np.full(4, -15.0))
+_ob_rest = {name: _ob_om._reference_room_kw(_ObModel(_ob_house(**options)), sky) for name, options, sky in (
+    ("no hot water", _OB_SMALL, _ob_calm), ("no forecast", {"dhw": True, **_OB_SMALL}, _ob_om.WeatherSeries(outdoor_temps=np.zeros(0))),
+    ("a pump the tank takes whole", {"dhw": True, "heat_pump_max_power": 0.1, "heat_pump_min_power": 0.1}, _ob_calm))}
+R.check("the reference's rooms have the whole pump without hot water, and none of it where the tank takes it all",
+        _ob_rest == {"no hot water": 2.5, "no forecast": 2.5, "a pump the tank takes whole": 0.0}, repr(_ob_rest))
+
 R.section("Batch C: an experiment's steps, a write's marks and a group's floors")
 
 # First in this script on purpose: with one of these rules broken the sections
@@ -2057,7 +2258,7 @@ _TR_DRIVERS = {
         "less"),
     ("optimizer", "HeatPumpOptimizer._buffer_charge_ceiling.net"): (_tr_ceiling, "less"),
     ("dhw_planner", "_tank_decay"): (lambda r: _tr_dp._tank_decay(_tr_p[r].dhw_store, 0.25)[1], "less"),
-    ("dhw_planner", "DhwPlanner._baseline_dhw_economics"): (lambda r: float(_tr_baseline(r)[0]), "more"),
+    ("dhw_planner", "reference_tank_kw"): (lambda r: float(_tr_baseline(r)[0]), "more"),
     ("dhw_planner", "DhwPlanner._dhw_window_floors"): (lambda r: float(np.max(_tr_floors(r))), "more"),
     # Held on its ceiling, the clamp buys exactly the standing loss at 60 °C:
     # the 8 °C room's (60 - 8) over the 20 °C room's (60 - 20), at one COP.
@@ -5693,11 +5894,12 @@ R.check("the hot-water solve settles against caps that room heat lowers: the sla
 
 
 def _rh_settle(rk):
-    h = SimpleNamespace(outdoor_temps=_rh_cold, humidity=None, room_heat_kw=rk, solar_gains=None, money_prices=None, initial_state=None,
+    h = SimpleNamespace(outdoor_temps=_rh_cold, humidity=None, room_heat_kw=rk, solar_gains=None, money_prices=np.ones(96), initial_state=None, dt=0.25, step_hours=None,
                         second_source=None, source_cost=None)
-    with mock.patch.object(_rh_o, "_deferred_energy_cost", lambda *a, caps, **k: caps.get("slab", 0.0) if caps else 0.0), \
-            mock.patch.object(_rh_o, "_start_gap_cost", lambda *a, **k: 0.0):
-        return _rh_o._settle_horizon(h, None, None, None, None, 0.0)
+    own, plan = _tr_state(False), object()
+    with mock.patch.object(_rh_o, "_deferred_energy_cost", lambda _held, end, *_a, caps, **k: caps["slab"] if end is plan else 0.0), \
+            mock.patch.object(_rh_o, "_compute_baseline_power", lambda *a, **k: (np.zeros(96), own)):
+        return _rh_o._settle_horizon(h, None, None, own, plan, np.zeros(96))
 
 
 _rh_set = [_rh_settle(rk) for rk in (None, _rh)]
@@ -17026,115 +17228,5 @@ R.check("#5184: a configuration that names no level prices in kronor, as every c
         getattr(OptimizationConfig(), "money_level", None) == 1.0)
 R.check("#5184: a restated learner is marked, at the krona's level too, so a later change of currency moves nothing",
         _cm_kept == [True, True], repr(_cm_kept))
-
-R.section("The objective: starts inside their pins, a wish above 21 C that pulls")
-from heatpump_optimizer import away as _ob_away  # noqa: E402
-from heatpump_optimizer import optimizer as _ob_om  # noqa: E402
-from heatpump_optimizer.optimizer import HeatPumpOptimizer as _ObOpt, OptimizationConfig as _ObCfg  # noqa: E402
-from heatpump_optimizer.thermal_model import ThermalModel as _ObModel, ThermalParameters as _ObParams, ThermalState as _ObState  # noqa: E402
-from profiles import end_cost as _ob_end_cost, house as _ob_config, prices as _ob_prices, solve_inputs as _ob_solve_inputs, weather as _ob_weather  # noqa: E402
-
-_OB_T0 = datetime(2026, 1, 15)
-_OB_TANK = {"buffer_tank_volume": 500.0, "mixing_valve_mode": "manual"}
-
-
-def _ob_house(days=(), **options):
-    """A house of one zone without a tank, as ``options`` change it; one zone group per entry of ``days``, its own day temperature."""
-    options = {"two_zone": False, "dhw": False, "buffer_tank_volume": 0.0, "heat_pump_cop_partload_derate": 0.0, **options}
-    params = _ObParams.from_config(_ob_config(**options, two_zone_mode="on" if options["two_zone"] else "off"))
-    params.dhw_enabled = options["dhw"]
-    if days:
-        from heatpump_optimizer.zone_groups import ZoneGroupSpec
-        params = replace(params, zone_groups=tuple(ZoneGroupSpec(f"g{i}", f"g{i}", thermal_mass_kwh_per_k=2.0, comfort_day_c=c, comfort_min_c=c and c - 2.0) for i, c in enumerate(days)))
-    return params
-
-
-def _ob_opt(params, **config):
-    return _ObOpt(_ObModel(params), _ObCfg(**{"horizon_hours": 24, "time_step_minutes": 30, "target_temp": 21.0, "min_temp": 19.0, "max_temp": 23.0, **config}))
-
-
-def _ob_inputs(opt, price="winter_typical", sky="winter_cold", at=21.0, t0=_OB_T0, **more):
-    every = round(opt.config.time_step_minutes / 15)
-    out, wind, rain, sun = (np.asarray(v, dtype=float)[::every] for v in _ob_weather(sky, t0))
-    return _ob_solve_inputs(**{
-        "initial_state": _ObState(room_temperature=at, slab_temperature=at + 1.0, outdoor_temperature=float(out[0]), upper_floor_temperature=at,
-                                  lower_floor_temperature=at, dhw_temperature=50.0, buffer_tank_temperature=40.0,
-                                  wood_tank_temperature=45.0 if opt.model.params.wood_tank_configured else None),
-        "prices": np.asarray(_ob_prices(price, t0), dtype=float)[::every], "outdoor_temps": out, "wind_speeds": wind, "precipitation": rain,
-        "solar_radiation": sun, "start_time": t0, **more})
-
-
-def _ob_outside(opt, **more):
-    """How far past its bounds the worst start ranked by a solve lies, kW, and how many starts it ranked."""
-    past, ranked = [0.0], []
-    multi, rank = _ob_om._multi_start_minimize, _ob_om.ranked_starts
-
-    def spied(objective, candidates, bounds, *args, **how):
-        low, high = np.array(bounds, dtype=float).T
-
-        def seen(score, starts, batch):
-            ranked.extend(starts)
-            past.extend(float(np.max(np.maximum(low - x, x - high))) for x in starts)
-            return rank(score, starts, batch)
-        with mock.patch.object(_ob_om, "ranked_starts", seen):
-            return multi(objective, candidates, bounds, *args, **how)
-    with mock.patch.object(_ob_om, "_multi_start_minimize", spied):
-        opt.optimize(inputs=_ob_inputs(opt, **more))
-    return max(past), len(ranked)
-
-
-_ob_pins = [0.0] * 12 + [None] * 2 + [0.0] * 6 + [1.0] * 4 + [None] * 24
-_ob_pinned = {dhw: _ob_outside(_ob_opt(_ob_house(two_zone=True, dhw=dhw)), space_pins=_ob_pins) for dhw in (False, True)}
-R.check("a day with pinned steps ranks no start that breaks a pin, beside hot water and without (#5087)",
-        all(past <= 1e-12 and ranked > 1 for past, ranked in _ob_pinned.values()), repr(_ob_pinned))
-_ob_scored = []
-_ob_got = _ob_om._multi_start_minimize(
-    lambda x: _ob_scored.append(x.copy()) or float(np.sum((x - 3.0) ** 2)), [np.array([9.0, 9.0]), np.array([-4.0, 1.0])], [(0.0, 2.0), (1.0, 1.0)])
-R.check("a start past its bounds is scored where the bounds hold it, and the descent ends at the bound",
-        all(np.all((x >= [0.0, 1.0]) & (x <= [2.0, 1.0])) for x in _ob_scored[:2]) and np.allclose(_ob_got.x, [2.0, 1.0]), repr(_ob_scored[:2]))
-
-_ob_spot = np.concatenate([np.full(30, -0.4), np.full(18, 0.8)])
-_ob_store = _ob_opt(_ob_house(**_OB_TANK))
-_ob_hot = _ob_inputs(_ob_store).state
-_ob_lost = _ob_store._deferred_energy_cost(_ob_hot, replace(_ob_hot, room_temperature=19.0, buffer_tank_temperature=30.0), _ob_spot, np.full(48, 15.0))
-_ob_end = _ob_end_cost(_ob_store, _ob_spot, np.full(48, 15.0))
-R.check("with a quarter of the day's prices under zero, heat missing at the end earns nothing, in the plan's score or in the saving (#5253)",
-        _ob_lost == 0.0 and _ob_end(*[np.array([15.0])] * 5) == 0.0 and _ob_om._refill_price(np.arange(5.0)) == 1.0,
-        repr((_ob_lost, _ob_end(*[np.array([15.0])] * 5))))
-
-
-def _ob_warm(day_temp, t0=_OB_T0, away=False, house=None, step=30, **config):
-    """A cold day's plan at ``day_temp``, and its mean room from 7 to 22."""
-    opt = _ob_opt(house or _ob_house(), comfort_temp_day=day_temp, time_step_minutes=step, **config)
-    if away:
-        found = _ob_away.solve_bands(opt.config, opt.model.params, _ob_away.AwayState(active=True, target_temperature=16.0), ())[0]
-        opt.config = replace(opt.config, **found)
-    plan = opt.optimize(inputs=_ob_inputs(opt, t0=t0))
-    rooms = np.array(list(plan.zone_temps.values()) or [plan.room_temp_trajectory], dtype=float).mean(axis=0)
-    at = np.arange(len(rooms)) * step / 60.0
-    return plan, float(rooms[(at > 7) & (at <= 22)].mean())
-
-
-_ob_rooms = [float(np.mean([_ob_warm(t + 0.01 * k, step=15)[1] for k in range(-2, 3)])) for t in (21.0, 22.0, 23.0)]
-R.check("a cold day, one zone, no tank: a day temperature of 22 C makes the rooms at least 0.05 K warmer than 21, and 23 than 22 (#4451)",
-        _ob_rooms[1] - _ob_rooms[0] > 0.05 and _ob_rooms[2] - _ob_rooms[1] > 0.05, repr(_ob_rooms))
-
-
-def _ob_band_alone(day_temp, **how):
-    """Whether the plan is the same to the bit with the band counted from the wish itself, whatever it is."""
-    with mock.patch.object(_ob_om, "DEFAULT_COMFORT_TEMP_DAY", 99.0, create=True):
-        free = _ob_warm(day_temp, **how)[0]
-    now = _ob_warm(day_temp, **how)[0]
-    return now.power_schedule == free.power_schedule and now.objective_value == free.objective_value
-
-
-for _ob_label, _ob_how in {
-    "20 C": dict(day_temp=20.0), "21 C": dict(day_temp=21.0),
-    "a weekend day of 19.5 C beside 23 on weekdays": dict(day_temp=23.0, t0=datetime(2026, 1, 17), comfort_temp_day_weekend=19.5, comfort_temp_night_weekend=19.5),
-    "away without a return, 23 C at home": dict(day_temp=23.0, away=True),
-    "a zone group of 18 C beside two of 21": dict(day_temp=21.0, house=_ob_house(days=(18.0, None, None))),
-}.items():
-    R.check(f"the plan is as before to the last bit: {_ob_label}", _ob_band_alone(**_ob_how))
-R.check("the control: at 23 C the plan is another one", not _ob_band_alone(23.0))
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

@@ -39,10 +39,10 @@ BUFFER_KEPT = "buffer_kept"
 
 
 class TankStore(NamedTuple):
-    """A tank whose heat counts at a plan's end: its cap's name, the state's field, and the share of its heat that outlives the plan."""
+    """A tank whose heat counts at a plan's end: its cap's name, its temperature in a state, and the share of its heat that outlives the plan."""
 
     name: str
-    field: str
+    celsius: Callable[[Any], float]
     kwh_per_k: float
     kept: float = 1.0
 
@@ -58,11 +58,11 @@ def tank_stores(params: Any, caps: Mapping[str, float] | None, *, hot_water: boo
     """
     tanks = []
     if wood and params.several_zones and params.two_tank_modelled:
-        tanks.append(TankStore("wood", "wood_tank_temperature", params.wood_tank_thermal_mass))
+        tanks.append(TankStore("wood", lambda state: state.wood_tank_temperature, params.wood_tank_thermal_mass))
     if params.buffer_is_store:
-        tanks.append(TankStore("buffer", "buffer_tank_temperature", params.buffer_tank_thermal_mass, (caps or {}).get(BUFFER_KEPT, 1.0)))
+        tanks.append(TankStore("buffer", lambda state: state.buffer_tank_temperature, params.buffer_tank_thermal_mass, (caps or {}).get(BUFFER_KEPT, 1.0)))
     if hot_water:
-        tanks.append(TankStore("dhw", "dhw_temperature", params.dhw_store.capacity_kwh_per_c))
+        tanks.append(TankStore("dhw", lambda state: state.dhw_temperature, params.dhw_store.capacity_kwh_per_c))
     return tuple(tanks)
 
 
