@@ -1,5 +1,5 @@
 # STATE
 
-done: builder's RESULT and BODY, design verdict, earlier reviews read; whole production delta read; a 30 day season harness of mine (24 houses, three trees) written
-next: season results, own mutants per changed rule, update from v12.0.0 and back, restart inside an interval, finders' harnesses at both ends, verdict
-ruled out: a slower house learner in frost (30 days, defrost every 30 to 90 min: base and v12.0.0 end at the same power asked over needed as the head)
+done: whole production delta read; 30 day season of mine, 24 houses, v12.0.0, base and head (running, two thirds through); stores from v12.0.0 to the head and back; the finders' m3, h71, h72 at both ends
+next: own mutants per changed rule, restart inside an interval, the kinds of house left, entities.py and doc_claims.py at the head, verdict
+ruled out: a slower house loss in frost; a learner lost by the update or by going back; any change where no defrost falls (30 days equal to the last digit)
