@@ -12998,7 +12998,7 @@ from heatpump_optimizer import fault_hold as _sf_fault_hold, inputs as _sf_input
 from heatpump_optimizer.thermal_model import ThermalParameters as _SfParams  # noqa: E402
 from heatpump_optimizer import legionella_notices as _sf_notices, supply_hold as _sf_supply  # noqa: E402
 from heatpump_optimizer import power_guard as _sf_power, snapshots as _sf_snapshots, whatif as _sf_whatif  # noqa: E402
-from heatpump_optimizer import arbiter_record as _sf_record, legionella as _sf_guard, thermal_learning as _sf_learners  # noqa: E402
+from heatpump_optimizer import arbiter_record as _sf_record, legionella as _sf_guard  # noqa: E402
 import re as _sf_re  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _SfCoord  # noqa: E402
 
@@ -13246,7 +13246,7 @@ def _sf_borne_out(stands, probe=None, handed=True, key=None):
     async def record():
         return {"disinfection_lost": ["switch.x"], "last_attempt": "2026-01-02T00:00:00+00:00"} if stands else {}
     coord._learned.async_load, coord._legionella.store.async_load = learned, record
-    for load in (_sf_learners.async_start(coord._learned), coord._legionella.async_load()):
+    for load in (coord._learned.async_start(), coord._legionella.async_load()):
         _fl_aio.run(load)
     _sf_issues._HANDED.pop(coord.hass, None)  # another start before this one's first whole cycle
     _sf_issues.settle(coord.hass, coord.entry, {}, lambda: dict.fromkeys(("accuracy_drift", "cop_degradation", "freq_watchdog"), stands))
@@ -13565,7 +13565,7 @@ def _sf_withdrawn(raised, **off):
     for issue_id in raised:
         _sf_issues.set_issue(coord.hass, issue_id, True, persistent=True, entry_id="off")
     _fl_aio.run(coord._legionella.async_track_cycle(None))
-    _fl_aio.run(_sf_learners.async_start(coord._learned))
+    _fl_aio.run(coord._learned.async_start())
     return _sf_up(coord.hass), coord._learned.cop_health_cusum.tripped
 
 
@@ -13581,7 +13581,7 @@ def _sf_spawned():
 
 
 R.check("D10-s2-02: a set-up starts the learners by the step that ends an unfed watch",
-        "async_start" in _sf_spawned(), f"{_sf_spawned()}")
+        "_async_start" in _sf_spawned(), f"{_sf_spawned()}")
 _SF_FEATURE = ("cop_degradation", "dhw_legionella_unreachable", "dhw_legionella_unverified")
 _sf_off_rows = {name: _sf_withdrawn(_SF_FEATURE, **off) for name, off in (
     ("as it was", {}), ("no disinfection", {"dhw_legionella_enabled": False}), ("no hot water", {"dhw_enabled": False}),
@@ -13689,6 +13689,14 @@ R.check(
     "what-if is answered, a snapshot is due, a silent sensor, a sent write and a cooling mode sent back count from now; null control: unstepped, each holds",
     _sf_spacings == {0: (True, True, False, True, True, True), 3: (False, False, True, True, True, True)}, f"{_sf_spacings}",
 )
+
+
+_sf_at = _sf_dt(2026, 1, 15, 14, tzinfo=_sf_tz.utc)
+_sf_ends = [(_sf_power.GuardState(_last_event=_sf_at).throttled(_sf_at + _sf_td(seconds=sec)),
+             _sf_snapshots.SnapshotRing([{"taken_at": _sf_at.isoformat()}]).due(_sf_at + _sf_td(days=days)))
+            for sec, days in ((0, 0), (10, _sf_snapshots.SNAPSHOT_INTERVAL_DAYS))]
+R.check("each of the two limits holds from the stamp itself to just before its end",
+        _sf_ends == [(True, False), (False, True)], f"{_sf_ends}")
 
 
 def _sf_due_now():

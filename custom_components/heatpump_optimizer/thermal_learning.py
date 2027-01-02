@@ -396,7 +396,7 @@ def _emitter_record_trust(config: Any) -> dict[str, bool]:
     return {"metered": install.measured_power or install.measured_heat, "duty_unseen": install.measured_heat and not install.duty_named}
 
 
-async def async_start(learned: ThermalLearning) -> None:
+async def _async_start(learned: ThermalLearning) -> None:
     """A set-up's load, and the end of an efficiency watch, and its notice, no COP is measured for now (D10-s2-02)."""
     await learned.async_load()
     if not probe_install(learned._ports.config()).cop_measured(dhw=False):
@@ -406,6 +406,7 @@ async def async_start(learned: ThermalLearning) -> None:
 
 class ThermalLearning:
     """The house, buffer, COP, aperture, gains, capacity, curve and flow learners."""
+    async_start = _async_start
 
     def __init__(self, hass: HomeAssistant, entry_id: str, meter: heat_energy.HeatEnergyMeter, ports: LearningPorts) -> None:
         self._ports, self._meter = ports, meter
