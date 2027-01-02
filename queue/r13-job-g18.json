@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g18",
+  "role": "fixer",
+  "model": "pro",
+  "topic": "R13-LEARNER-LAWS-join",
+  "pr": null,
+  "head": "7103de04b50fc025e2bbeb0b1e0849c5f6d9558c",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g18.md",
+  "return_refs": [
+    "refs/heads/handoff-wip/r13-learner-laws-joined"
+  ],
+  "created_at": "2027-01-02T12:44:58Z"
+}
