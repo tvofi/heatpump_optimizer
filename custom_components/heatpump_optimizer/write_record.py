@@ -50,6 +50,11 @@ def by_person(state: Any) -> bool:
     return context is not None and context.user_id is not None
 
 
+def _near(value: float | None, tolerance: float, *ours: float | None) -> bool:
+    """Whether ``value`` shows one of ``ours``."""
+    return value is not None and any(one is not None and abs(value - one) <= tolerance for one in ours)
+
+
 @dataclass
 class Standing:
     """The value one entity was last sent, and whether it still shows it.
@@ -68,9 +73,11 @@ class Standing:
     earlier: float | None = None
     #: The device has a knob or a button of its own, so the value from before is no sign of a loss once it kept ours.
     by_hand: bool = False
-    #: What the entity shows need not be anybody's wish: it went away since it last showed ``written``, as a
-    #: device that restarts does (``off_restore.watch_change``), or a later call to it raised and may have arrived.
+    #: The entity is away, or shows the first value since, as a device that restarts does (``off_restore.watch_change``);
+    #: or what it shows may be a call that raised and arrived.
     gone: bool = False
+    #: When a call to it last raised since the last write; it may still arrive.
+    raised_at: float | None = None
     #: The entity still showed ``written`` once its grace was over, so it had heard it.
     kept: bool = False
     #: Somebody set the value the entity shows instead: theirs until the next new value.
@@ -85,12 +92,13 @@ class Standing:
         else:
             self.resent.append(now)
         self.written, self.written_at, self.by_hand = value, now, by_hand
-        self.theirs, self.gone, self.kept = False, False, False
+        self.theirs, self.gone, self.kept, self.raised_at = False, False, False, None
 
-    def unsent(self, *, raised: bool = False) -> None:
-        """A write did not land, so the entity did not miss it: still due. One that ``raised`` may have arrived."""
+    def unsent(self, raised_at: float | None = None) -> None:
+        """A write did not land, so the entity did not miss it: still due. One that raised may have arrived."""
         self.misses = 0 if self.misses < 2 else self.misses
-        self.gone = self.gone or raised
+        if raised_at is not None:
+            self.raised_at, self.gone, self.theirs = raised_at, True, False
 
     def lost(self, reading: float | None, tolerance: float, now: float) -> bool:
         """Whether the standing value is to be sent again: once after the grace, then every
@@ -109,23 +117,27 @@ class Standing:
         return self.misses < 2
 
     def saw(self, before: float | None, after: float | None, person: bool, away: bool, tolerance: float, now: float) -> None:
-        """The entity went from showing ``before`` to ``after``, None for no value, by a signed-in ``person`` or not, or ``away``."""
-        if self.written is None or (after == before and not away):
-            return
-        if before is not None and abs(before - self.written) <= tolerance:
-            self.kept = self.kept or now - self.written_at >= HELD_GRACE_S
-        elif away and before is not None and not self.gone:
-            self.theirs = self.theirs or not self._came_back(before, tolerance)
-        if after is not None and abs(after - self.written) <= tolerance:
-            self.gone = self.theirs = False  # shown again: an outage is over
-        elif after is not None:
-            self.theirs = self.theirs or person
-        self.gone = self.gone or away
+        """The entity went from showing ``before`` to ``after``, None for no value, by a signed-in ``person`` or not, or ``away``.
 
-    def _came_back(self, reading: float, tolerance: float) -> bool:
-        """Whether ``reading`` is a value from before ``written``, and a device turned by hand never kept ours."""
-        return any(value is not None and abs(reading - value) <= tolerance for value in (self.before, self.earlier)) \
-            and not (self.by_hand and self.kept)
+        Judged here, not at the next step, which reads only the last of several changes: a value
+        somebody set ahead of an outage stays theirs, and one set after it is no loss.
+        """
+        if after != before and _near(before, tolerance, self.written):
+            self.kept = self.kept or now - self.written_at >= HELD_GRACE_S
+        if away:
+            self.gone = True
+        elif _near(after, tolerance, self.written):
+            self.gone = self.theirs = False
+        elif after is not None and after != before:
+            # The first value after an outage, or soon after a call that raised, is the device's; the next one is somebody's.
+            late_call = self.raised_at is not None and now - self.raised_at < HELD_GRACE_S
+            self.gone, self.raised_at = late_call or (self.gone and before is None), None
+            self.theirs = self.theirs or person or not self._dropped(after, tolerance)
+
+    def _dropped(self, value: float | None, tolerance: float) -> bool:
+        """Whether the entity shows ``value`` because it dropped ours: after an outage, or one from before ours, which a
+        device turned by hand shows for that reason only until it kept ours."""
+        return self.gone or (_near(value, tolerance, self.before, self.earlier) and not (self.by_hand and self.kept))
 
     def resend(self, state: Any, reading: float | None, tolerance: float, now: float) -> bool:
         """:meth:`lost`, at most :data:`RESENDS_PER_DAY` a day, and never over somebody's own change.
@@ -137,7 +149,7 @@ class Standing:
             self.resent.popleft()
         if not self.lost(reading, tolerance, now):
             return False
-        self.theirs = self.theirs or by_person(state) or not (self.gone or (reading is not None and self._came_back(reading, tolerance)))
+        self.theirs = self.theirs or by_person(state) or not self._dropped(reading, tolerance)
         if self.theirs:
             self.misses = 0
             return False

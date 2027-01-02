@@ -11178,14 +11178,19 @@ def _wd_marks():
         ("another, then away", False, ((2.0, 5.0, 0), (5.0, None, 1), (None, 5.0, 0)), 5.0), ("undone on a knob, then away", True, ((2.0, 0.0, 0), (0.0, None, 1), (None, 0.0, 0)), 0.0),
         ("the one before, then away", False, ((2.0, 0.0, 0), (0.0, None, 1), (None, 7.0, 0)), 7.0), ("away twice, a default between", False, ((2.0, None, 1), (None, 7.0, 0), (7.0, None, 1), (None, 7.0, 0)), 7.0),
         ("the earlier command, late", False, ((2.0, 1.0, 0),), 1.0), ("the earlier one on a knob that kept ours", True, ((2.0, 1.0, 0),), 1.0),
-        ("a later call that raised", False, None, 9.0), ("a call not made", False, (), 9.0), ("no value, not away", False, ((2.0, None, 0), (None, 9.0, 0)), 9.0)):
+        ("away, back with a default, then another", False, ((2.0, None, 1), (None, 7.0, 0), (7.0, 5.0, 0)), 5.0), ("no value, not away", False, ((2.0, None, 0), (None, 9.0, 0)), 9.0),
+        ("a call that raised and had arrived", False, "raise", 9.0), ("a call not made", False, "held", 9.0), ("one that raised and arrives a minute on", False, (60.0, (2.0, 9.0, 0)), 9.0),
+        ("another, a minute and a half on", False, (90.0, (2.0, 9.0, 0)), 9.0), ("one that arrived, then another", False, (60.0, (2.0, 9.0, 0), (9.0, 5.0, 0)), 5.0)):
         held = _wr.Standing()
         held.note(1.0, 0.0, 0.0)
         held.note(2.0, 0.0, 0.0, by_hand=by_hand)
-        for before, after, away in steps or ():
-            held.saw(before, after, False, bool(away), 0.25, 3600.0)
-        if name.startswith(("a later", "a call")):
-            held.unsent(raised=steps is None)
+        since = steps[0] if steps and isinstance(steps[0], float) else None
+        if steps == "raise" or since is not None:
+            held.unsent(3600.0)
+        elif steps == "held":
+            held.unsent()
+        for before, after, away in () if isinstance(steps, str) else steps[since is not None:]:
+            held.saw(before, after, False, bool(away), 0.25, 3600.0 + (since or 0.0))
         out[name] = held.resend(None, reading, 0.25, 7200.0)
     return out
 
@@ -11193,7 +11198,7 @@ def _wd_marks():
 _wd_mk = _wd_marks()
 R.check("an outage ends once the entity shows our value again, and a value somebody set before it stays theirs; an earlier command that lands late, and a call that "
         "raised and arrived, are the optimizer's own and are put right",
-        [k for k, due in _wd_mk.items() if due] == ["the one before, then away", "away twice, a default between", "the earlier command, late", "a later call that raised"],
+        [k for k, due in _wd_mk.items() if due] == ["the one before, then away", "away twice, a default between", "the earlier command, late", "a call that raised and had arrived", "one that raised and arrives a minute on"],
         f"{_wd_mk!r}")
 
 

@@ -138,7 +138,7 @@ async def command(
         commanded(entry)[entity_id] = told
         off_restore.watch_change(hass, entry, entity_id, lambda: commanded(entry).get(entity_id), _shown, lambda: 0.0)
     else:
-        told.unsent(raised=True)
+        told.unsent(now)
     return sent
 
 

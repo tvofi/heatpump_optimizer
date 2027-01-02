@@ -259,7 +259,7 @@ class ValveTarget:
             return Sent.HELD
         self.problem = await send(target_c)
         if self.problem is not None:
-            self.standing.unsent(raised=True)
+            self.standing.unsent(now)
             return Sent.OWED
         self.standing.note(target_c, now, reading_c, by_hand=by_hand)
         return Sent.LANDED
