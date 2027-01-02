@@ -414,6 +414,8 @@ class LegionellaGuard:
         try:
             self._adopt(read_record(await self.store.async_load() or {}))
             clear_found_switches(self.hass, self.entry_id, self.disinfect.lost)
+            if self.attempt is None:  # no cycle of this entry fell short: an adopted notice speaks of another's
+                self.clear_attempt_notices()
         except Exception as err:
             _LOGGER.debug("Could not load DHW legionella timestamp: %s", err)
         if self.anchor is None:
@@ -615,6 +617,10 @@ class LegionellaGuard:
         elif verdict.notice and verdict.peak is not None:
             self.raise_unreachable_issue(float(verdict.peak), target, verdict.notice, started)
 
+    def _cycle_ahead(self) -> bool:
+        """Whether a cycle is still to come: disinfection runs, and the optimizer, whose action is empty at Off, plans."""
+        return self._params().legionella_cycle_active and bool(self._action())
+
     async def _drive_switch(self, on: bool) -> bool:
         """Put the pump's disinfection switch in the boost's state.
 
@@ -666,9 +672,9 @@ class LegionellaGuard:
             await self.async_save()
         if not ended:
             self.reverted_notice = legionella_notices.reverted(
-                self.hass, self.entry_id, switch, self.reverted_notice)
+                self.hass, self.entry_id, switch, self.reverted_notice, self._cycle_ahead)
         self.write_failed_notice = legionella_notices.write_failed(
-            self.hass, self.entry_id, switch, self.write_failed_notice)
+            self.hass, self.entry_id, switch, self.write_failed_notice, self._cycle_ahead)
         return changed
 
     async def async_release_switch(self) -> None:

@@ -125,8 +125,8 @@ class DisinfectionSwitch:
         self.on_attempts: int = 0
         #: The device read OFF a switch this boost turned on.
         self.reverted: bool = False
-        #: True while the most recent write attempt raised, and to which switch.
-        self.failed: bool = False
+        #: True while the most recent write attempt raised, and to which switch; None before the first.
+        self.failed: bool | None = None
         self.failed_entity: str | None = None
         #: The configured switch as read this cycle, or None when unread.
         self.observed: bool | None = None
@@ -357,7 +357,7 @@ class DisinfectionSwitch:
                 "mode": self.mode,
                 "state": self._readings.get(target, (None, None))[0],
                 "turned_on_by_optimizer": target in self.owned,
-                "write_failed": self.failed,
+                "write_failed": bool(self.failed),
                 "reverted": self.reverted,
             }
         }

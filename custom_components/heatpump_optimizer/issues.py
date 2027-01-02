@@ -341,9 +341,8 @@ def clear_unraised(hass: Any, entry_id: str) -> None:
 
 def withdraw(hass: Any, entry_id: str) -> None:
     """Clear every notice of an entry being deleted, one restored from before a restart too."""
-    suffix = notice_id("", entry_id)
     for domain, issue_id in tuple(ir.async_get(hass).issues):
-        if domain == DOMAIN and issue_id.endswith(suffix):
+        if domain == DOMAIN and f"_{entry_id}_" in f"{issue_id}_":  # a store's notice names its entry midway
             clear_issue(hass, issue_id)
     _STANDING.get(hass, {}).pop(entry_id, None)
 
@@ -356,29 +355,38 @@ _UNSCOPED = (
 )
 #: A lost disinfection switch's notice, less the switch.
 LOST_SWITCH = "dhw_disinfection_switch_lost_"
+#: The notices of no entry, the unreadable stores by prefix.
+_OF_NO_ENTRY = ("scenario_external_offer", "store_version_")
 
 
 def adopt(hass: Any) -> None:
     """Give a notice an earlier version left without an entry to each enabled entry, ignored where it was.
 
     Which of two entries raised it was not kept, so neither loses it. One whose
-    own stores do not bear it out takes it down when it has read them.
+    own stores do not bear it out takes it down when it has read them. Of a
+    notice a restart drops only the user's answer is left, on an inactive row:
+    it is raised ignored, and the first whole cycle clears it or says it again.
     """
     entries = hass.config_entries.async_entries(DOMAIN)
     scoped = tuple(notice_id("", entry.entry_id) for entry in entries)
     for (domain, issue_id), old in tuple(ir.async_get(hass).issues.items()):
-        lost = issue_id.startswith(LOST_SWITCH) and not issue_id.endswith(scoped)
-        if domain != DOMAIN or not (lost or issue_id in _UNSCOPED):
+        if domain != DOMAIN or issue_id.endswith(scoped) or issue_id.startswith(_OF_NO_ENTRY):
+            continue
+        kept = issue_id.startswith(LOST_SWITCH) or issue_id in _UNSCOPED
+        if not kept and (old.active or old.dismissed_version is None):
             continue
         if messages.row_of(issue_id).urgency == "log":  # a line in the log now: it only leaves Repairs
             clear_issue(hass, issue_id)
             continue
         for entry_id in (entry.entry_id for entry in entries if entry.disabled_by is None):
             create_issue(
-                hass, DOMAIN, issue_id, entry_id, is_fixable=False, is_persistent=True, severity=old.severity,
-                translation_key=old.translation_key, translation_placeholders=old.translation_placeholders)
+                hass, DOMAIN, issue_id, entry_id, is_fixable=False, is_persistent=kept,
+                severity=old.severity or ir.IssueSeverity.WARNING,
+                translation_key=old.translation_key or issue_id, translation_placeholders=old.translation_placeholders)
             if old.dismissed_version is not None:
                 ir.async_ignore_issue(hass, DOMAIN, notice_id(issue_id, entry_id), True)
+            if not kept:
+                _STANDING[hass][entry_id][issue_id] = False  # no load has raised it yet
         clear_issue(hass, issue_id)
 
 

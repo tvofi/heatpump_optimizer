@@ -713,6 +713,14 @@ async def _publish_uncycled(coord: Any, data: Payload | None = None) -> None:
     coord.async_update_listeners()
 
 
+def _await_first_plan(coord: Any) -> None:
+    """No plan is out: keep what the load before said of that, and say it where none is two intervals from now."""
+    gate, minutes = solve_gate.gate_for(coord), 2.0 * _interval_in_force(coord)
+    issues.keep_unplanned(coord.hass, gate)
+    late = functools.partial(issues.async_warn_unplanned, coord.hass, gate, coord.entry.title, minutes, lambda: coord._mode)
+    coord.entry.async_on_unload(async_call_later(coord.hass, 60.0 * minutes, late))
+
+
 def _republish_handover_ages(coord: Any, handover: Payload) -> Payload:
     """Overwrite frozen plan_age_minutes / plan_stale / next_optimization on a reload handover."""
     last = handover.get("last_optimization")
@@ -3903,6 +3911,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "First refresh republishes the pre-reload plan; the real "
                 "solve follows in the background"
             )
+            if handover.get("last_optimization") is None:
+                _await_first_plan(self)
             return _republish_handover_ages(self, handover)
 
         try:
@@ -3911,9 +3921,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "First refresh completed without a solve; the real solve "
                 "follows in the background"
             )
-            issues.keep_unplanned(self.hass, solve_gate.gate_for(self))
-            late = functools.partial(issues.async_warn_unplanned, self.hass, solve_gate.gate_for(self), self.entry.title, 2.0 * _interval_in_force(self), lambda: self._mode)
-            self.entry.async_on_unload(async_call_later(self.hass, 120.0 * _interval_in_force(self), late))
+            _await_first_plan(self)
             return solve_gate.mark_first_solve_pending(self._build_data_dict(), timedelta(minutes=_interval_in_force(self), seconds=PROCESS_REPLY_TIMEOUT_S))
         except (UpdateFailed, ConfigEntryAuthFailed):
             raise  # #216, as in _async_update_data: the price latch logged it once

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import datetime
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
@@ -195,14 +195,16 @@ def mark_unreachable(
     )
 
 
-def reverted(hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, raised: bool) -> bool:
+def reverted(
+    hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, raised: bool, ahead: Callable[[], bool]
+) -> bool:
     """Say so once the pump reverted the ON or refused the bound's last write.
 
-    Cleared when an ON holds or control stops; ``raised`` is the state last
-    said, the one now said is returned.
+    Cleared when an ON holds, when control stops or no cycle is ``ahead``;
+    ``raised`` is the state last said, the one now said is returned.
     """
     refused = switch.controlling and switch.unhonoured
-    if not (refused or switch.memo is True or not switch.controlling):
+    if switch.controlling and not refused and switch.memo is not True and ahead():
         return raised or keep(hass, "dhw_disinfection_reverted", entry_id)  # no ON has held or failed yet
     if refused == raised:
         return raised
@@ -216,20 +218,28 @@ def reverted(hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, rai
     return refused
 
 
-def write_failed(hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, raised: bool) -> bool:
-    """Say that a write to the switch raised; returns whether it stands."""
-    if switch.failed == raised:
+def write_failed(
+    hass: HomeAssistant, entry_id: str, switch: DisinfectionSwitch, raised: bool, ahead: Callable[[], bool]
+) -> bool:
+    """Say that a write to the switch raised; returns whether it stands.
+
+    A load that has sent none keeps what the load before said while a cycle is
+    ``ahead`` under control: an ON is sent in a boost alone.
+    """
+    if switch.failed is None and switch.controlling and ahead():
+        return raised or keep(hass, "dhw_disinfection_write_failed", entry_id)
+    if bool(switch.failed) == raised:
         return raised
     # Not persistent: the write is retried every cycle, and the notice
     # goes with the first one that lands.
     set_issue(
         hass,
         "dhw_disinfection_write_failed",
-        switch.failed,
+        bool(switch.failed),
         placeholders={"entity_id": str(switch.failed_entity)},
         entry_id=entry_id,
     )
-    return switch.failed
+    return bool(switch.failed)
 
 
 def unverified(hass: HomeAssistant, entry_id: str, target: float) -> None:

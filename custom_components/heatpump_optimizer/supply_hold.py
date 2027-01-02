@@ -244,7 +244,7 @@ def note_cooling(held: ArbiterState, inp: ArbiterInputs, signals: Any, asks_heat
             issues.set_issue(inp.hass, ISSUE_COOLING, True, translation_key=f"{ISSUE_COOLING}_{mode.text_key}",
                              entry_id=inp.entry_id)
     else:
-        if mode is not None and not EntryConfig.from_mapping(inp.config).no_cooling_circuit:
+        if mode is not None and inp.mode != MODE_OFF and not EntryConfig.from_mapping(inp.config).no_cooling_circuit:
             held.cooling_asked |= issues.keep(inp.hass, ISSUE_COOLING, inp.entry_id)  # the episode a reload cut
         return mode
     held.cooling_asked = mode is not None
