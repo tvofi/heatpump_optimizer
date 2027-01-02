@@ -4,7 +4,7 @@ No verdict on a frozen note. As it stands at that head it would be `revise` (`cl
 ## Findings by weight
 
 1. **Planned heating is drawn as if it had happened.** Every house, on Today and in the chart panned back, for the time since the last settled interval: 30 min as a rule, 120 at most. Note, rule 1; `joined` in the prototype.
-   Last settled 14:07, clock 15:55, pump still all day, plan asked 3 kW: 3 kW drawn for all eight quarters from 14:00, and the hover at 15:00 gives it as heating, with a house temperature. Should: said to be planned, or not drawn. Proven: probe A.
+   Last settled 14:07, clock 15:55, pump still all day, plan asked 3 kW: 3 kW drawn for all eight quarters from 14:00, and the hover at 15:00 gives it as heating, with a house temperature. At the usual 30 min it is one or two whole quarters: 14:00 at 14:20, 14:00 and 14:15 at 14:36. Should: said to be planned, or not drawn. Proven: probe A and `usual.mjs`.
    Today's card cuts the plan at the clock and draws recorded states up to it. By reading: for the temperatures this gets worse, for the power (there the commanded draw) it does not.
 2. **After an outage the last quarter's power is drawn over all of it**, in every house, until the first interval is settled. Stopped 11:07, back 14:00, clock 14:20: 2 kW from 10:45 to 14:00 and six curves straight across. Should: an empty stretch. Proven: probe C.
    A remedy of five lines in `joined` was run at this head and cures 1 and 2 (`remedy.py`: empty rows from `through` to the clock, the plan from the clock's own quarter). The note's open point, a cycle that ends within a second of a quarter's start, is the same seam.
@@ -15,7 +15,7 @@ No verdict on a frozen note. As it stands at that head it would be `revise` (`cl
 7. **The accepted card's own test has no stand-in** (the note's first open point). The record's writer can make such a day, and its preview is what a stranger would read.
 8. **The table of houses lacks no switch and no room sensor.** Without the sensor the record writes no room value and the curve is absent, which is right. By reading.
 9. **A record that was not read answers as an empty one.** The page says "Nothing was recorded on this day." and "Nothing has been recorded yet." at once, over a file that may be whole. The card: proven (`unread.mjs`). That neither `get_day` nor `look_back.py` asks `loaded`: by reading.
-10. **The carry to R13-WHAT-IF-PAGE goes backwards**: it lands in v12.2.0, this group in v12.3.0. By reading. decision: orchestrator.
+10. **The carry to R13-WHAT-IF-PAGE goes backwards**: it lands in v12.2.0, this group in v12.3.0, and its design (7c68308c94) has a page and a chart of its own. By reading. decision: orchestrator.
 11. **A simpler shape to weigh**: 1 and 2 have one root, two answers taken at two instants and joined in the card. The integration holds both at one instant.
 
 ## Notes for the fixer
@@ -38,4 +38,4 @@ No verdict on a frozen note. As it stands at that head it would be `revise` (`cl
 
 `card_drift.mjs` (the null control, 51 states), `card_browser.mjs`, zone curves on real rooms, a screen reader on the bar.
 
-Left: a verdict on the frozen note. `mk.py <folder>` and `night.py` make the answers, `seam.mjs <tree> <folder>` and `night_run.mjs` then tell whether 1 to 4 are closed.
+Left: a verdict on the frozen note. `mk.py <folder>` and `night.py` make the answers, `seam.mjs <tree> <folder>`, `usual.mjs` and `night_run.mjs` then tell whether 1 to 4 are closed.
