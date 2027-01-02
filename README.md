@@ -384,7 +384,7 @@ be added later from the options pages.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="./docs/img/readme/mermaid-setup-flow-dark.png">
-<img src="./docs/img/readme/mermaid-setup-flow.png" alt="The setup flow: basics, optional sensors, then a menu with Quick setup, AI setup assistant, AI setup assistant with an AI Task entity (only when one can generate data), Continue setup and Finish setup now, ending in a read-only review and confirm">
+<img src="./docs/img/readme/mermaid-setup-flow.png" alt="The setup flow: basics, optional sensors, then a menu with Quick setup, Continue setup and Finish setup now, ending in a read-only review and confirm">
 </picture>
 
 <details>
@@ -393,14 +393,10 @@ be added later from the options pages.
 ```mermaid
 flowchart TD
     A["1 · Basics<br/>name, price source (Tibber token or price entity),<br/>weather entity"] --> B["2 · Optional sensors<br/>temperatures, on/off switch, solar,<br/>tank probes, pump signals"]
-    B --> M{"3 · Finish setup now? A menu:<br/>Quick setup (recommended) ·<br/>AI setup assistant ·<br/>AI setup assistant with an AI Task entity ·<br/>Continue setup · Finish setup now"}
+    B --> M{"3 · Finish setup now? A menu:<br/>Quick setup (recommended) ·<br/>Continue setup · Finish setup now"}
     B -. "only if another entry turned the pre-fill<br/>offer on and a device qualifies" .-> P0["Heat pump entities<br/>read from a device<br/>(leave the pick empty to skip)"]
     P0 --> M
     M -- "Quick setup (recommended)" --> Q["Quick setup<br/>five house toggles and<br/>the building questionnaire"]
-    M -- "AI setup assistant" --> AI["AI setup assistant<br/>a pasted hpo-suggest/1 reply<br/>pre-fills Quick setup"]
-    M -. "AI setup assistant with an AI Task entity" .-> AT["Only when an AI Task entity<br/>can generate data: it answers<br/>the same brief, pre-fills Quick setup"]
-    AI --> Q
-    AT --> Q
     Q --> P["Heat pump entities<br/>read from a device<br/>(leave the pick empty to skip)"]
     P -- "back to the menu,<br/>without Quick setup" --> M
     M -- "Finish setup now" --> R["Review and confirm<br/>(read-only summary)"]
@@ -430,9 +426,9 @@ entities off its device here only when another entry has switched the pre-fill
 offer on (off by default) and a device qualifies; Quick setup reads them in any
 case, in step 3.
 
-**3 · The finish menu: Quick setup, AI setup assistant, Continue setup or Finish setup now.**
+**3 · The finish menu: Quick setup, Continue setup or Finish setup now.**
 
-After those screens the flow asks **Finish setup now?** — four choices when you add an entry, all of which end with a working install. **Quick setup (recommended)** asks one page of house questions, reads the heat pump's entities automatically, and returns to this menu. **AI setup assistant** exports a redacted setup brief and accepts an `hpo-suggest/1` reply to pre-fill **Quick setup** for review (comfort and hot-water temperatures are never proposed, and suggestions may be wrong). **AI setup assistant with an AI Task entity** is a fifth choice shown only when a capable AI Task entity exists, sending the same brief directly. **Continue setup** walks the wizard screens below. **Finish setup now** goes straight to the review with shipped defaults you refine later in Options.
+After those screens the flow asks **Finish setup now?** — three choices when you add an entry, all of which end with a working install. **Quick setup (recommended)** asks one page of house questions, reads the heat pump's entities automatically, and returns to this menu. **Continue setup** walks the wizard screens below. **Finish setup now** goes straight to the review with shipped defaults you refine later in Options.
 
 **4 · Temperatures.** Your target (21 °C), the band you allow around it, and the
 comfort temperatures for day (21 °C) and night (19.5 °C) with the hours the day
@@ -765,7 +761,7 @@ that deliver them.
 
 ## Services
 
-18 services are registered under the `heatpump_optimizer` domain. Field-level
+16 services are registered under the `heatpump_optimizer` domain. Field-level
 detail for each — including all 31 fields of `set_thermal_parameters` — is in
 [docs/configuration.md](./docs/configuration.md). Worked automation examples — an
 EV charger following the Cost Power Headroom sensor, mode switching on price — are in
@@ -789,15 +785,11 @@ EV charger following the Cost Power Headroom sensor, mode switching on price —
 | `debug_collect` | Start, stop or read the week of debug data that Download diagnostics carries | Optional |
 | `assign_entity` | Assign or clear one optional sensor slot | Optional |
 | `apply_topology` | Store the hydronic layout and the box positions from the setup editor | Optional |
-| `export_tuning_brief` | Return the redacted tuning brief and prompt for an AI assistant without writing options or stores | Always |
-| `suggest_settings` | Validate an `hpo-suggest/1` JSON reply against the active catalog and plant-shape guard, optionally staging it for one Configure review | Always |
 
-**Ten of them need an administrator**: `set_thermal_parameters`,
+**Eight of them need an administrator**: `set_thermal_parameters`,
 `apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`,
 `debug_collect`, `reset_heat_loss_learners`, `restore_learned_snapshot`
-(the eight that change the configuration or what the integration has learned),
-plus `export_tuning_brief` and `suggest_settings` (read-only AI setup assistant
-actions).
+(the eight that change the configuration or what the integration has learned).
 A logged-in user who is not an administrator gets an *Unauthorized* error, and
 the card hides the buttons that would call them; automations and scripts,
 which run with no user, can call them. The other eight — running the
@@ -882,9 +874,8 @@ Full theory, with every mechanism and its defaults:
 
 ## Changing settings after setup
 
-Open the integration and choose **Configure**. Instead of one long form you get a menu of 31 pages: 26 settings pages, three read-only pages (system overview, setup check, and all settings as text), one search page (**Find a setting**), and one action page (**Reset to factory defaults**). The three-level menu has seven first-level entries — six groups and **Find a setting** — and each settings page saves independently. **Find a setting** opens the page a setting
+Open the integration and choose **Configure**. Instead of one long form you get a menu of 30 pages: 25 settings pages, three read-only pages (system overview, setup check, and all settings as text), one search page (**Find a setting**), and one action page (**Reset to factory defaults**). The three-level menu has seven first-level entries — six groups and **Find a setting** — and each settings page saves independently. **Find a setting** opens the page a setting
 lives on from a word of its name, so you need not know which page holds it.
-**System overview & setup → AI setup assistant** lets you copy a redacted brief to an external assistant and paste back up to 12 `hpo-suggest/1` suggestions for review before saving. Comfort and hot-water temperatures are never proposed, and suggestions may be wrong.
 
 Each page and what it covers is listed under
 [Changing settings later](./docs/configuration.md#changing-settings-later).
@@ -1087,19 +1078,6 @@ What leaves your Home Assistant, and what stays:
   of its own, and has no telemetry, analytics or usage reporting. Heat-curve
   commands go to your own MQTT broker through Home Assistant, and notifications
   are Home Assistant events that your own automations deliver.
-- **AI setup assistant** (copy/paste, opt-in). When you export a brief and
-  paste it into an external AI assistant, only that redacted text brief (never
-  your Tibber token, entry name, coordinates, entity IDs, or personal entities)
-  leaves Home Assistant to whichever assistant you paste it into.
-  Suggestions may be wrong, you review every change before saving, and comfort
-  and hot-water temperatures are never proposed. An install that never opens the
-  assistant exports or sends nothing.
-- **AI setup assistant** (AI Task entity, opt-in). When you pick an AI Task
-  entity, Home Assistant sends the prompt shown (and, at first setup, the
-  description you type) to that entity, one generate-data call per request with
-  a 60-second limit. Its provider, or your own local model, receives it and
-  applies its own retention. Nothing is sent unless you pick an entity and
-  submit.
 - **Stored locally.** The token and your settings live in the config entry;
   learned state and ledgers live in the files under `.storage/` listed in
   [Removal](#removal).
