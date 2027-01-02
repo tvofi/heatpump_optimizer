@@ -1,0 +1,10 @@
+1 floor slab, valve manual, no tank, hot water on                        thermometer MOVED 57.64/57.65 kWh; forecast only same 58.04/58.04 kWh; silent weather same 8.1/8.1 kWh
+1 floor radiators, valve none, no tank, hot water on                     thermometer same 58.04/58.04 kWh; forecast only same 60.15/60.15 kWh; silent weather same 11.68/11.68 kWh
+2 floors radiators over slab, valve smart_read, no tank, hot water on    thermometer MOVED 57.45/56.64 kWh; forecast only MOVED 60.37/58.88 kWh; silent weather same 8.29/8.29 kWh
+RESULT houses=3
+RESULT planned_healthy=6
+RESULT moved_thermometer=2
+RESULT moved_forecast_only=1
+RESULT moved_unexplained=0
+RESULT moved_silent=0
+RESULT colder_silent=0

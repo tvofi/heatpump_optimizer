@@ -1,0 +1,24 @@
+1 floor slab, valve none, 500 l, hot water on                            thermometer same 60.38/60.38 kWh; forecast only MOVED 61.74/61.68 kWh; silent weather MOVED 10.89/65.01 kWh
+1 floor slab, valve manual, no tank, hot water on                        thermometer MOVED 56.96/57.66 kWh; forecast only MOVED 57.76/57.98 kWh; silent weather MOVED 8.07/65.03 kWh
+1 floor slab, valve smart_read, combi store, hot water off               thermometer same 59.67/59.67 kWh; forecast only MOVED 61.55/61.55 kWh; silent weather MOVED 10.7/65.71 kWh
+1 floor slab, valve smart_write, 500 l, hot water off                    thermometer same 59.67/59.67 kWh; forecast only MOVED 61.55/61.55 kWh; silent weather MOVED 10.7/65.71 kWh
+1 floor radiators, valve none, no tank, hot water on                     thermometer same 58.04/58.04 kWh; forecast only MOVED 60.15/60.15 kWh; silent weather MOVED 11.68/66.52 kWh
+1 floor radiators, valve manual, combi store, hot water on               thermometer same 58.65/58.65 kWh; forecast only MOVED 59.96/59.96 kWh; silent weather MOVED 12.02/67.95 kWh
+1 floor radiators, valve smart_read, 500 l, hot water off                thermometer same 58.88/58.88 kWh; forecast only MOVED 60.13/60.13 kWh; silent weather MOVED 11.96/67.88 kWh
+1 floor radiators, valve smart_write, no tank, hot water off             thermometer same 56.29/56.29 kWh; forecast only MOVED 58.73/57.6 kWh; silent weather MOVED 9.51/65.69 kWh
+2 floors radiators over slab, valve none, combi store, hot water off     thermometer same 68.72/68.72 kWh; forecast only MOVED 70.34/70.34 kWh; silent weather MOVED 11.45/80.23 kWh
+2 floors radiators over slab, valve manual, 500 l, hot water off         thermometer same 59.15/59.15 kWh; forecast only MOVED 60.61/60.61 kWh; silent weather MOVED 10.81/69.56 kWh
+2 floors radiators over slab, valve smart_read, no tank, hot water on    thermometer MOVED 57.17/57.28 kWh; forecast only MOVED 59.81/59.59 kWh; silent weather MOVED 8.33/66.61 kWh
+2 floors radiators over slab, valve smart_write, combi store, hot water on thermometer same 58.85/58.85 kWh; forecast only MOVED 60.12/60.12 kWh; silent weather MOVED 10.73/68.31 kWh
+zones, valve none, 500 l, hot water off                                  thermometer same 59.45/59.45 kWh; forecast only MOVED 61.81/61.64 kWh; silent weather MOVED 10.92/65.0 kWh
+zones, valve manual, no tank, hot water off                              thermometer same 57.29/57.29 kWh; forecast only MOVED 59.93/59.93 kWh; silent weather MOVED 8.08/64.6 kWh
+zones, valve smart_read, combi store, hot water on                       thermometer same 59.36/59.36 kWh; forecast only MOVED 61.16/61.16 kWh; silent weather MOVED 10.71/66.24 kWh
+zones, valve smart_write, 500 l, hot water on                            thermometer same 60.33/60.33 kWh; forecast only MOVED 61.88/61.88 kWh; silent weather MOVED 10.7/66.86 kWh
+RESULT houses=16
+RESULT planned_healthy=32
+RESULT moved_thermometer=2
+RESULT moved_forecast_only=16
+RESULT moved_unexplained=0
+RESULT moved_silent=16
+RESULT colder_silent=0
+rc 0

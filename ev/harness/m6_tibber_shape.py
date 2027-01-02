@@ -70,7 +70,7 @@ def _swapins() -> int:
 async def _run(perturb: bool) -> int:
     crashes = 0
     for label, body in PAYLOADS:
-        status, payload = await tibber._post(_FakeSession(body), "tok", "{}", 15)
+        status, payload = await tibber._ask(_FakeSession(body), "tok", "{}", 15)
         assert status == 200
         try:
             if perturb:

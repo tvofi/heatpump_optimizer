@@ -1,29 +1,16 @@
 # R13-SEAM-FEEDS: state
 
-Work in progress: refs/heads/handoff-wip/r13-seam-feeds-wip at 2bcfd190172361d58e3da4acc3bb67cf73e7f786.
-Base: handoff-wip/r13-repairs-joined at c30f79a4c5 (5a84ca0d97 plus one pin commit). It has not moved.
+Head: refs/heads/handoff-wip/r13-seam-feeds at eae08981da66b897a69132b48eed30cd6302ea13, two commits on handoff-wip/r13-repairs-joined at c30f79a4c5. The last one is coordinator.py alone.
+Base: it has not moved since (read again before the handoff), so no measurement is owed for a merge.
+The -wip branch is the history of the work; its tip is not needed any more.
 
 ## Done
-- event_watch.py: RoofSnow, ImmersionWatch, PowerCut, FeedOutage (prototype py-7 and the two outage instants).
-- tibber.py: one client, one reading of a reply, for setup, reauthentication and the cycle.
-- price_feed.py: PriceFeed, pull_prices. weather_feed.py: WeatherFeed.
-- All 14 findings repaired, each with a check in tests/features_cycle.py, section "One owner per feed" (172 checks in the file, green). ev/HARNESSES.md: both ends.
-- Live review F1 and F2: repaired (coordinator._outdoor_level, AccuracyTracker.last_outdoor, WeatherFeed.look), with checks; the log line and the notice have their own words where no forecast is held.
-- structure.py: no budget raised, seven recorded lower. typing ruler: 0 errors. archscore: dS +0.4575 IMPROVES, measured at e560bb5d76.
+- All 14 findings, the live review's F1 to F9 and the second reader's S1 to S9 (F7 and the restart half of the notice belong to R13-SEAM-NOTICES, see BODY.md).
+- The group's checks are in tests/features_inputs.py, section "One owner per feed": the home the freeze rule gives a section on weather, detectors, prices and Tibber.
+- Closures recorded on Linux and merged; the gate is scoped again.
 
-## Suites read, and on which commit
-- At the commit before the last edges (the closure recording's tree): features_model rc 0, dst_checks rc 0, features 4003 ok and 1 red, features_plan and entities not finished.
-- The red in features ("a worker that dies mid-reply is a transport fault", message "pickle data was truncated") ran under strace with load 8; the worker is not in this diff. NOT yet run again alone: do that first.
-- entities showed one real red, repaired since (the notice's key could not be read statically); the other three are the unmeasured closures of the four new files.
-- Earlier commits: golden, env_drift (no drift in 57 scenarios), manual_plan, finite_boundary, edge, assistant, frontend, validate, backtest, rolling, layout, setup_outcomes, config_flow_steps, open_meteo, guard_pins, debug_collect, features_actuation, features_dhw, features_inputs, features_surface: rc 0. The review repairs came after these, so they are owed again.
-
-## Next, in this order
-1. features.py and entities.py on the head, without strace.
-2. Closures: ./tests/derive_closures.sh (Linux; about an hour on 4 cores; an unfinished run here is lost with the box), or leave them to closures-autofix. Until then the gate is MODE: FULL.
-3. Null control: python3 dev/audit/harnesses/r13_seam_feeds_null.py --before <tree at c30f79a4c5>. NOT run yet, only written; try --only "1 floor slab, valve none" first, it was slow beside other runs.
-4. Mutation ledger: 163 rows name lines that moved, 195 sites are unpinned. ev/mutants_driver.py and ev/mut5.out are one clean run of the quick driver (see its last lines: every tree copy passes at the end). Earlier results were void, because two runs shared the copies, and are not here. config_flow_steps.py is red in a bare copy: never take a kill from it there.
-5. Merge r13-repairs-joined if it moved. Then two commits on handoff-wip/r13-seam-feeds: everything, and last coordinator.py alone.
-6. archscore at the head, BODY.md, the scoped gate, tests/doc_claims.py, closure.py no-copies.
+## Ran again after the last product edit (plan_step.read_instants, weather_feed._dated)
+- The scoped gate, entities, features_inputs, class_ratchet, cycle_lane, golden. The sixteen-house null control and the archscore of BODY.md: the first before that edit, the second after it.
 
 ## For the join (what other branches must rename)
 | was | is |
@@ -47,6 +34,8 @@ Base: handoff-wip/r13-repairs-joined at c30f79a4c5 (5a84ca0d97 plus one pin comm
 - Humidity now: one reader, WeatherFeed.humidity. LEARN-EVIDENCE's limit of HUMIDITY_ROW_MAX_H belongs in it.
 
 ## Decided, with the reason
+- Past a forecast's end the last whole day repeats also where the forecast ends inside the plan. tests/features_inputs.py had a null check that wanted the last row held there; it now wants the repeated day. Measured by the second reader: nights planned up to 7.9 K too warm.
+- "#2229" wanted no outdoor temperature past a forecast's end. The plan always had one there, so the state now has the same.
 - An ended forecast: its last day's shape at the weather entity's live level, the rule a thermometer already follows, not a constant.
 - After a restart with a silent entity: the newest settled interval's outdoor temperature, at most seven days old. Only a house that never knew one has the model's default.
 - The price query also asks for userId (the field pyTibber 0.41.0 asks for, read from its wheel; not tried against the live service). Only a digest is stored, in entry.data.
