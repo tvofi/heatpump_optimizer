@@ -8,6 +8,8 @@ and the judge are the product's.
 ``lived`` runs a house for several days, planned anew every ``every`` hours from where it really stands: by a plan that knows no
 thermostat (``law=None``, today's code), or by the product's ``choose``. Heat left at a day's end is counted once, at the last.
 
+``stopped`` is another house, for the one failure of a valve without a thermostat: nobody steers it any more.
+
 Shared plumbing: ``tests/features_plan.py`` asks the questions. ``python3 tests/room_plant.py`` prints every house and weather.
 """
 from __future__ import annotations
@@ -223,8 +225,44 @@ def lived(house: Rooms, days: list[Weather], law: Judge | None, every: int = 6, 
 TURNING = [weather(-3, 1.5), weather(-3, 1.5), weather(3, 0.0), weather(6, 0.0, 1.5), weather()]
 
 
+#: Design water to and from an emitter, degC, and its exponent: the kinds of the review's house (``design/r13-nzone-bare-valves-3``, ``reviewhouse.py``).
+EMITTERS = ((45.0, 35.0, 1.3), (55.0, 45.0, 1.3), (55.0, 35.0, 1.3), (35.0, 30.0, 1.1))
+#: The flow through a valve at a position, percent, by its curve; a switch is either.
+CURVES = {"equal percentage": lambda pct: 50.0 ** (pct / 100.0 - 1.0) if pct > 0.0 else 0.0, "linear": lambda pct: pct / 100.0}
+
+
+def _emitted(supply: np.ndarray, air: np.ndarray, kind: tuple[float, float, float], size: np.ndarray, flow: np.ndarray) -> np.ndarray:
+    """An emitter's heat over its design heat: the water cools on its way by the excess to the power of the exponent."""
+    hot, cold, power = kind[0] - 21.0, kind[1] - 21.0, kind[2]
+    length, excess = cold ** (1 - power) - hot ** (1 - power), np.maximum(supply - air, 1e-6)
+    left = (excess ** (1 - power) + length * size / np.maximum(flow, 1e-9)) ** (1 / (1 - power))
+    return np.where((flow > 1e-6) & (supply > air), flow * (excess - left) / (hot - cold), 0.0)
+
+
+def stopped(opening_pct, outdoors, curve: str = "equal percentage", step: float = 0.5) -> np.ndarray:
+    """Home Assistant has stopped: four rooms with their doors shut and the valves where they stood, ``[4]`` percent, no sun, the pump left 6 K low.
+
+    ``outdoors``, degC by the hour. The coldest any room gets up to each hour, in the worst of four kinds of emitter and two sizes of the first room's."""
+    outdoors, lowest = np.asarray(outdoors, dtype=float), []
+    flow = np.array([CURVES[curve](pct) for pct in opening_pct])
+    for kind, small in ((kind, small) for kind in EMITTERS for small in (1.0, 0.7)):
+        size, air, wall = np.array([small, 1.0, 1.0, 1.0]), np.full(ROOMS, 21.0), np.full(ROOMS, 21.0 - 0.35 * (21.0 - outdoors[0]))
+        design, track = 41.0, []  # sized to hold 21 degC at 20 degC of frost
+        for out in np.repeat(outdoors, round(1.0 / step)):
+            water = 21.0 + (kind[0] - 21.0) * (max(21.0 - out, 0.0) / design) ** (1.0 / kind[2]) - 6.0
+            inward, outward = 2.0 / 3.0 / 0.35 * (air - wall), 2.0 / 3.0 / 0.65 * (wall - out)
+            others = 0.2 * ((air.sum() - air) / (ROOMS - 1) - air)
+            air = air + step / 8.0 * (_emitted(water, air, kind, size, flow) * design - (air - out) / 3.0 - inward + others)
+            wall = wall + step / 40.0 * (inward - outward)
+            track.append(air.min())
+        lowest.append(np.minimum.accumulate(track)[round(1.0 / step) - 1::round(1.0 / step)])
+    return np.min(lowest, axis=0)
+
+
 def chosen(wants=(21.0, 17.5), *, sun=(1.0, 1.0), slabs=(), share=1.0, emitter=(1.0, 1.0), mode="climate", hours=12.0, minutes=30.0, hot_water=False, **params) -> tuple:
-    """The product's own house with a thermostat in each room, every one chosen for control: its optimizer and the inputs of a winter solve, half-hourly if not told otherwise."""
+    """The product's own house with a thermostat in each room, every one chosen for control: its optimizer and the inputs of a winter solve, half-hourly if not told otherwise.
+
+    With ``mode`` "valve" each room has a sensor and a valve instead."""
     from datetime import datetime
 
     from harness import UTC
@@ -233,12 +271,12 @@ def chosen(wants=(21.0, 17.5), *, sun=(1.0, 1.0), slabs=(), share=1.0, emitter=(
     from heatpump_optimizer.zone_groups import ZoneActuationSlot, ZoneGroupSpec, with_zone_temperatures
     from profiles import solve_inputs
 
-    count = len(wants)
+    count, valves = len(wants), mode == "valve"
     groups = tuple(ZoneGroupSpec(
-        f"g{k}", f"R{k}", rooms=(f"climate.r{k}",), thermal_mass_kwh_per_k=6.0 / count, emitter_share=emitter[k % len(emitter)], solar_share=sun[k % len(sun)],
+        f"g{k}", f"R{k}", rooms=(f"{'sensor' if valves else 'climate'}.r{k}",), thermal_mass_kwh_per_k=6.0 / count, emitter_share=emitter[k % len(emitter)], solar_share=sun[k % len(sun)],
         emitter_kind="slab" if k in slabs else "direct", slab_mass_kwh_per_k=2.0 if k in slabs else 0.0, slab_transfer_kw_per_k=0.5 if k in slabs else 0.0,
         comfort_day_c=want, comfort_night_c=want - 1.0, comfort_min_c=want - 2.0, comfort_max_c=want + 2.0,
-        adjacency=((f"g{k + 1}", 0.08),) if k + 1 < count else (), actuation_slot=ZoneActuationSlot((f"climate.r{k}",), (), mode, share),
+        adjacency=((f"g{k + 1}", 0.08),) if k + 1 < count else (), actuation_slot=ZoneActuationSlot(() if valves else (f"climate.r{k}",), (f"valve.r{k}",) if valves else (), mode, share),
     ) for k, want in enumerate(wants))
     p = ThermalParameters(zone_groups=groups, mixing_valve_mode=params.pop("mixing_valve_mode", "none"), dhw_enabled=hot_water, **params)
     optimizer = HeatPumpOptimizer(ThermalModel(p), OptimizationConfig(horizon_hours=hours, time_step_minutes=minutes))
