@@ -79,3 +79,4 @@
 1798849739 CKPT N5 N6 N7 repaired; probes clean snapshot 50c2aad557b8
 1798849745 INBOX acked through 10
 1798850050 CKPT N8 N9 and notes a c e f g built; all probes rerun now snapshot 91b16e15a72b
+1798850058 HB waits for done-pr
