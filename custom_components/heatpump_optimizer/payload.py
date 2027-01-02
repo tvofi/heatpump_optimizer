@@ -345,6 +345,8 @@ class SavingsMonth(TypedDict, total=False):
     # Booked reference kWh under ``ledger.METER_FLOOR`` of metered kWh: the
     # reference collapsed, so the two columns stand and no saving does.
     below_meter_floor: bool
+    # The thermostat's house hardly heated this month (``ledger.LEAST_HEATED``): no saving is stated.
+    reference_idle: bool
     estimated: bool
     # Metered over modelled kWh on the row's intervals: the factor the
     # thermostat's cost is scaled by; None where it was left at modelled.

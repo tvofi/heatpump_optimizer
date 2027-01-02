@@ -3,35 +3,43 @@
 Kept as its gap to the real house, K per store: what the model did not foresee (a window,
 guests, a loss it has wrong) then happens to both, and a house run as the thermostat would
 run it has no gap and states no saving. Two parts of it follow from how warm the house was run and are
-not shared: a large loss in a house warmer than the thermostat's, and the part of a room's move
+not shared: the loss of a window that is opened for warmth, and the part of a room's move
 that follows from its answering quicker than the model says. One settled interval moves it one step; the ledger
 stores it (``MonthlyLedger.house``) beside the lines it books.
 """
 from __future__ import annotations
 
+import logging
 import math
 from dataclasses import replace
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Any, Mapping, NamedTuple
+from typing import TYPE_CHECKING, Any, Callable, Mapping, NamedTuple
 
 import numpy as np
 
 from .drift import stored_instant, utc_elapsed_seconds, utc_shift
+from .ledger import HOUSE_SUMS
 from .thermal_model import ThermalState, WeatherSeries
 
 if TYPE_CHECKING:
     from .optimizer import HeatPumpOptimizer
     from .valve_store import SourceStep
 
+_LOGGER = logging.getLogger(__name__)
+
 #: The stores that can differ: every room and slab, and the space tank. Hot water is held at its set-point.
 STORES = ("room_temperature", "slab_temperature", "upper_floor_temperature", "lower_floor_temperature",
           "upper_slab_temperature", "zone_temperatures", "zone_slab_temperatures", "buffer_tank_temperature")
 
-#: A room that loses more than this beyond the model in one interval, K, has a window open: no leak does it.
+#: A room that loses more than this beyond the model in half an hour, K, has a window open: no leak does it.
 _OPENED_K = 0.3
 
-#: How long an interval teaches the room's pace, h, and the spread (K squared) below which it teaches little.
-_PACE_H, _PACE_RIDGE = 240.0, 0.1
+#: A window opened for warmth is open whenever the room is that warm; one opened for air, a few minutes a day however
+#: warm it is. More than this share of the intervals as warm as where windows open, and it is the warmth.
+_FOLLOWS_WARMTH = 0.25
+
+#: How long an interval teaches what a room is like, h, and the spread (K squared) below which it teaches little of its pace.
+_TAUGHT_H, _PACE_RIDGE = 240.0, 0.1
 
 #: A room six times as quick as its model is a wrong reading.
 _QUICKEST = 5.0
@@ -41,8 +49,8 @@ _NO_WOOD_C = 0.0
 
 Gap = Mapping[str, Any]
 
-#: Per room, the five running sums of ``_told``.
-Pace = list[list[float]]
+#: Per room, the nine running sums of ``_told``: five of its pace, four of its windows.
+Taught = list[list[float]]
 
 
 class Step(NamedTuple):
@@ -51,7 +59,7 @@ class Step(NamedTuple):
     gap: dict[str, Any]
     kw: float
     stored_kwh: float
-    pace: Pace | None
+    taught: Taught | None
 
 
 def _plus(a: Any, b: Any, sign: float = 1.0) -> Any:
@@ -78,45 +86,51 @@ def _rooms(opt: HeatPumpOptimizer) -> tuple[str, ...]:
     return ("upper_floor_temperature", "lower_floor_temperature") if opt.model.params.two_zone_enabled else ("room_temperature",)
 
 
-def _quicker(pace: Pace) -> np.ndarray:
+def _quicker(taught: np.ndarray) -> np.ndarray:
     """Per room, how much more it moves than the model says, as a share: the surprise's slope on the modelled change.
     A room that moves less is left at 0: the saving then reads low, never high."""
-    n, x, y, xx, xy = np.asarray(pace, dtype=float)
+    n, x, y, xx, xy = taught[:5]
     n = np.maximum(n, 1.0)
     return np.clip((xy - x * y / n) / (xx - x * x / n + _PACE_RIDGE), 0.0, _QUICKEST)
 
 
-def _told(pace: Pace, change: np.ndarray, surprise: np.ndarray, hours: float) -> Pace:
-    """``pace`` after one more interval; one where a window opened teaches nothing."""
-    if surprise.min() < -_OPENED_K:
-        return pace
-    fresh = np.array([np.ones_like(change), change, surprise, change * change, change * surprise])
-    kept: Pace = (np.asarray(pace, dtype=float) * math.exp(-hours / _PACE_H) + fresh).tolist()
+def _told(taught: np.ndarray, warmth: np.ndarray, change: np.ndarray, surprise: np.ndarray, opened: np.ndarray, hours: float) -> np.ndarray:
+    """``taught`` after one more interval. One where a window opened teaches nothing of the pace."""
+    kept: np.ndarray = taught * math.exp(-hours / _TAUGHT_H)
+    if not opened.any():
+        kept[:5] += np.array([np.ones_like(change), change, surprise, change * change, change * surprise])
+    kept[5:7] += opened * np.array([np.ones_like(warmth), warmth])
+    times, total = kept[5:7]
+    as_warm = (times > 0.0) & (warmth * times >= total - 1e-6)  # as where its windows open on average
+    kept[7:] += as_warm * np.array([np.ones_like(warmth), opened])
     return kept
 
 
 def _unshared(
-    rooms: tuple[str, ...], moved: dict[str, Any], walked: tuple[ThermalState, ...], pace: Pace | None, hours: float,
-) -> tuple[dict[str, Any], Pace | None]:
-    """``moved`` with the rooms' two parts that stay in the real house, and the pace after this interval.
+    rooms: tuple[str, ...], moved: dict[str, Any], walked: tuple[ThermalState, ...], taught: Taught | None, hours: float,
+) -> tuple[dict[str, Any], Taught | None]:
+    """``moved`` with the rooms' two parts that stay in the real house, and what the rooms are like after this interval.
 
     ``walked``: the real house as foreseen, as it opened and as it closed, then the thermostat's as it opened and closed."""
     if any(vars(s)[name] is None for s in walked for name in rooms):
-        return moved, pace  # a group's rooms are unread at first
+        return moved, taught  # a group's rooms are unread at first
     modelled, was, shut, other_was, other = (np.hstack([np.asarray(vars(s)[name], dtype=float) for name in rooms]) for s in walked)
     change, surprise, apart = modelled - was, shut - modelled, other - modelled
-    if pace is None or len(pace[0]) != change.size:
-        pace = [[0.0] * change.size] * 5
-    kept = np.where((surprise < -_OPENED_K) & (apart < 0.0), np.maximum(surprise, apart), 0.0)
-    kept -= _quicker(pace) * (other - other_was - change)
+    before = np.asarray(taught, dtype=float) if taught is not None and len(taught[0]) == change.size else np.zeros((HOUSE_SUMS, change.size))
+    opened = surprise < -_OPENED_K * min(1.0, hours / 0.5)
+    after = _told(before, np.maximum(was, modelled), change, surprise, opened, hours)
+    for_warmth = opened & (after[8] > _FOLLOWS_WARMTH * after[7])
+    kept = np.where(for_warmth & (apart < 0.0), np.maximum(surprise, apart), 0.0)
+    kept -= _quicker(before) * (other - other_was - change)
     left = iter((apart - kept).tolist())
     parted = {name: [next(left) for _ in k] if isinstance(k := moved[name], list) else next(left) for name in rooms}
-    return {**moved, **parted}, _told(pace, change, surprise, hours)
+    sums: Taught = after.tolist()
+    return {**moved, **parted}, sums
 
 
 def step(
     opt: HeatPumpOptimizer, gap: Gap, opening: ThermalState, closing: ThermalState, plan: Mapping[str, Any],
-    hours: float, target: Any, *, fire: bool, pace: Pace | None = None,
+    hours: float, target: Any, *, fire: bool, taught: Taught | None = None,
 ) -> Step:
     """Both houses over one interval, under ``plan``'s weather: the real one as it was commanded, the other under
     its thermostat. While a fire heats the real house its surprise is the fire's, not both houses'."""
@@ -136,10 +150,10 @@ def step(
     real = closing if fire else foreseen
     moved = {name: k for name in STORES if (k := _plus(vars(end)[name], vars(real)[name], -1.0)) is not None}
     if not fire:
-        moved, pace = _unshared(_rooms(opt), moved, (foreseen, opening, closing, start, end), pace, hours)
+        moved, taught = _unshared(_rooms(opt), moved, (foreseen, opening, closing, start, end), taught, hours)
     heat = opt._stored_thermal_energy
     gained = heat(_without_wood(closing)) - heat(_without_wood(opening)) - heat(beside(closing, moved)) + heat(start)
-    return Step(moved, float(np.mean(kw)), gained, pace)
+    return Step(moved, float(np.mean(kw)), gained, taught)
 
 
 def settled(house: dict[str, Any] | None, opt: HeatPumpOptimizer, pending: Mapping[str, Any], closing: ThermalState,
@@ -157,11 +171,20 @@ def settled(house: dict[str, Any] | None, opt: HeatPumpOptimizer, pending: Mappi
     gap: Gap = house["gap"] if house and _fits(house, opening, when, longest_h) else {}
     fuel_kw = sum(float(kw) for kw, _cost in (pending.get("fuel") or {}).values() if kw is not None)
     source, known = ran
-    ran_as = {**diag["planned"], "external_heat_kw": fuel_kw, "valve_target": pending.get("valve_target"), "source": source}
+    ran_as = {**diag["planned"], "precipitation": diag["rain"], "external_heat_kw": fuel_kw, "valve_target": pending.get("valve_target"), "source": source}
     now = step(opt, gap, opening, closing, ran_as, hours, target,
-               fire=pending.get("wood_heated") is True or not known, pace=(house or {}).get("pace"))
-    return {**pending, "reference_house": {"at": utc_shift(when, timedelta(hours=hours)).isoformat(), "gap": now.gap, "pace": now.pace},
-            "baseline_kw": now.kw + float(pending.get("reference_dhw_kw") or 0.0), "stored_kw_th": now.stored_kwh / hours}
+               fire=pending.get("wood_heated") is True or not known, taught=(house or {}).get("taught"))
+    return {**pending, "reference_house": {"at": utc_shift(when, timedelta(hours=hours)).isoformat(), "gap": now.gap, "taught": now.taught},
+            "reference_heats": float(now.kw > 0.0), "baseline_kw": now.kw + float(pending.get("reference_dhw_kw") or 0.0), "stored_kw_th": now.stored_kwh / hours}
+
+
+def guarded(pending: Mapping[str, Any], settle: Callable[[], dict[str, Any]]) -> dict[str, Any]:
+    """``settle``'s reading, or ``pending`` without a thermostat's draw: a fault here costs the saving's interval, never the energy's."""
+    try:
+        return settle()
+    except Exception:  # noqa: BLE001 - the interval's energy is booked whatever the comparison does
+        _LOGGER.exception("The saving of this interval is not booked")
+        return {**pending, "baseline_kw": None}
 
 
 def _fits(house: Mapping[str, Any], real: ThermalState, when: datetime, longest_h: float) -> bool:

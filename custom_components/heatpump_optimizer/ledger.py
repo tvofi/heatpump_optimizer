@@ -109,6 +109,14 @@ STEADY_COP_META = "steady_cop"
 #: The plan step's readings a pending snapshot carries for the savings settlement (``optimizer.get_current_action``).
 PLAN_SETTLEMENT_KEYS = ("baseline_kw", "reference_target", "reference_dhw_kw", "comfort_kw", "steady_cop", "valve_target")
 
+#: The running sums the stored house keeps per room (``saving_house._told``).
+HOUSE_SUMS = 9
+
+#: The share of a month's settled intervals in which the thermostat's house drew heat, and the least a saving is stated for:
+#: a thermostat that stood still nine hours in ten had nothing to save on, and what is left is how the windows stood.
+REFERENCE_HEATS_META = "reference_heats"
+LEAST_HEATED = 0.1
+
 #: What the settlement books, each named as ``add_savings_settlement``'s keyword; the first two are ``saving_house.settled``'s.
 SETTLEMENT_KEYS = ("baseline_kw", "stored_kw_th", "comfort_kw", "steady_cop")
 
@@ -574,9 +582,9 @@ def _clean_house(raw: Any) -> dict[str, Any] | None:
     """The stored thermostat's house, whole or not at all: an unreadable one starts anew."""
     try:
         gap = {str(k): [_leaf(x) for x in v] if isinstance(v, list) else _leaf(v) for k, v in raw["gap"].items()}
-        pace = raw["pace"] and [[_leaf(x) for x in row] for row in raw["pace"]]
-        whole = pace is None or len(pace) == 5 and len({len(row) for row in pace}) == 1
-        return {"at": str(raw["at"]), "gap": gap, "pace": pace} if whole else None
+        taught = raw["taught"] and [[_leaf(x) for x in row] for row in raw["taught"]]
+        whole = taught is None or len(taught) == HOUSE_SUMS and len({len(row) for row in taught}) == 1
+        return {"at": str(raw["at"]), "gap": gap, "taught": taught} if whole else None
     except (TypeError, ValueError, KeyError, AttributeError, OverflowError):
         return None
 
@@ -669,6 +677,8 @@ class MonthlyLedger:
             **{key: pending.get(key) for key in SETTLEMENT_KEYS},
         )
         if settled:
+            if (heats := pending.get("reference_heats")) is not None:
+                self.observe_meta_mean(when, REFERENCE_HEATS_META, heats)
             self._book_fuel(when, pending.get("fuel") or {}, dt)
             if first:
                 self._entry(when, "meta", FUEL_ACCOUNT_META, {"sum": 1.0, "count": 1})
@@ -988,7 +998,9 @@ def build_savings_row(
     old_basis = ledger.meta_mean(key, REFERENCE_BASIS_META) != REFERENCE_BASIS
     below_floor = not old_basis and below_meter_floor(
         ledger.line(key, baseline_name)["kwh"], actual["kwh"])
-    stated = None if old_basis or below_floor or unpriced else saved
+    heats = ledger.meta_mean(key, REFERENCE_HEATS_META)
+    idle = not old_basis and heats is not None and heats < LEAST_HEATED
+    stated = None if old_basis or below_floor or unpriced or idle else saved
     return {
         "month": key,
         "baseline_sek": baseline_sek,
@@ -997,6 +1009,7 @@ def build_savings_row(
         "savings_pct": savings_pct(baseline_sek, stated),
         "old_basis": old_basis,
         "below_meter_floor": below_floor,
+        "reference_idle": idle,
         "estimated": estimated,
         "meter_calibration": None if calibration is None else round(calibration, 3),
         "calibration_basis": calibration_basis,
@@ -1009,8 +1022,8 @@ def build_savings_row(
 def savings_wait_reason(rows: Sequence[Any]) -> str | None:
     """Why published ``rows`` state no open saving, ``None`` where they do.
 
-    With an open (``estimated``) row, which of ``build_savings_row``'s three
-    causes withholds it: ``old_basis``, ``below_meter_floor``, else
+    With an open (``estimated``) row, which of ``build_savings_row``'s four
+    causes withholds it: ``old_basis``, ``reference_idle``, ``below_meter_floor``, else
     ``fuel_unpriced`` (unpriced fuel hours, or a wood or hybrid month booked
     before its fuel basis). Without one, ``open_month_coverage`` while closed
     months have rows (``MIN_COVERAGE_HOURS``), ``settled_savings_month`` with none.
@@ -1022,6 +1035,8 @@ def savings_wait_reason(rows: Sequence[Any]) -> str | None:
         return None
     if row.get("old_basis"):
         return "old_basis"
+    if row.get("reference_idle"):
+        return "reference_idle"
     return "below_meter_floor" if row.get("below_meter_floor") else "fuel_unpriced"
 
 

@@ -7034,8 +7034,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             unplanned = heat_energy.meter_of(self).pending_unplanned_charge(pending.get("split"), ctx._thermal_params.dhw_store.capacity_kwh_per_c)  # #3760: one verdict per interval
             if _accuracy_freeze_allows_sample(indoor_frozen, unplanned):
                 self._accuracy.record(sample)
-            self._accumulate_energy(sample, elapsed, saving_house.settled(
-                self._ledger.reference_house, HeatPumpOptimizer(ThermalModel(replace(ctx._thermal_params)), ctx._opt_config), pending, ctx._current_state, elapsed, _longest_h(self, PAIR_MAX_H), hybrid_source.ran(ctx._config, pending)))
+            self._accumulate_energy(sample, elapsed, saving_house.guarded(pending, lambda: saving_house.settled(
+                self._ledger.reference_house, HeatPumpOptimizer(ThermalModel(replace(ctx._thermal_params)), ctx._opt_config), pending, ctx._current_state, elapsed, _longest_h(self, PAIR_MAX_H), hybrid_source.ran(ctx._config, pending))))
 
             # T6 #52: the settled triple the diagnosis button re-runs.
             _settle_interval_diag(self, sample, pending, elapsed, now)
@@ -7507,6 +7507,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             planned_wind = planned_rain = 0.0
         return {
             "state": state,
+            "rain": planned_rain,  # the saving's alone: the diagnosis re-run has no rain in either arm
             "planned": {
                 # The SPACE channel only: simulate_step's electrical_power
                 # heats the house, not the tank. Handing it the commanded
@@ -7516,7 +7517,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 ),
                 "outdoor_temp": ctx._current_state.outdoor_temperature,
                 "wind_speed": planned_wind,
-                "precipitation": planned_rain,
                 "solar_radiation": ctx._current_state.solar_radiation,
                 "external_heat_kw": 0.0,
                 "humidity": self._current_humidity(),
