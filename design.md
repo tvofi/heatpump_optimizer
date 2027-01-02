@@ -75,11 +75,11 @@ Driven tank (`spike/handback.py`), 48 h, figures per day. Thermostat 50 to 60 C,
 | back | 2.86, 2.60 | 0.41, 0.82 | 2.71; 1.24; 0.82 |
 | low | 3.15, 3.00 | 0.78, 1.18 | 1.00; 1.36; 2.11 |
 
-- What is left over today is one fall to the minimum, 0.8 to 0.9 K h once: over four days low is 0.72 against 0.50 a day, back 0.41 against 0.21. Readings half an hour apart give the same.
+- What is left over today is one fall to the minimum, 0.8 to 0.9 K h once: over four days low is 0.72 against 0.50 a day, back 0.41 against 0.21. Readings half an hour apart give the same shortfall.
 - **The real coordinator** (`spike/track.py`), half-hour cycles, tank 52, 47, 44 C: 0, 0, 5.59 kWh planned (today 4.35, 5.22, 5.59), then today's plan and comparison to the digit until the tank, cooled to 50, reads 54 with no charge: 0 again.
 - **A due cycle and a pinned hour** (`spike/due.py`), tank 50 C: held, the plan is the cycle alone, 1.14 kWh in the first two steps, tank 60 C; an hour pinned on by hand, 0.36 kWh in that hour; neither, 0 kWh.
 - **Idle step** (`spike/idle.py`), tank 52 C held, three modes with and without a supply switch: today the full 55 C in four of six, all three without the switch; now the 30 C gate in six. Option off or source unavailable: same rows.
-- **24 kinds of house** (`spike/kinds.py`, digest of the whole payload). 11 that answer No are the same at both ends: option off, no second source, season switch off or unavailable, no tank sensor, tank at 44 C, both combi layouts, no valve, two tanks, no hot water. 10 that answer Yes plan 0 kWh, with the comparison of a house without hot water: one and two zones, no season switch, no cost, no room sensor, a mode select, tank at 45.5 C, Comfort, Economy, Off (there only the published plan moves, not what the pump is written).
+- **24 kinds of house** (`spike/kinds.py`, digest of the whole payload). 11 that answer No are the same at both ends: option off, no second source, season switch off or unavailable, no tank sensor, tank at 44 C, both combi layouts, no valve, two tanks, no hot water. 10 that answer Yes plan 0 kWh: one and two zones, no season switch, no cost, no room sensor, a mode select, tank at 45.5 C, Comfort, Economy, Off (there only the published plan moves, not what the pump is written). The comparison is then that of the same house without hot water, 24.93 against 29.54 SEK.
 - **Score** dS 0.0000, no row rises; every row of `tests/structure.py` is within its budget. The first shape was not: three functions handed the coordinator raised `coord_footprint` from 2076 to 2099, and a forecast that took the reading instead of the record put the class two lines over.
 
 ## 5. Refused
@@ -124,7 +124,7 @@ Driven tank (`spike/handback.py`), 48 h, figures per day. Thermostat 50 to 60 C,
 4. `tests/features_actuation.py`: the idle row without a supply switch, and the sweep. Then the two readers.
 5. The payload keys, `docs/configuration.md`, `tests/golden/config_flow.json` and the option's text with its six translations: "On when the source, not the heat pump, keeps the hot-water tank warm. The pump then heats the tank only while its sensor reads below the hot-water minimum, and for the disinfection cycle. It needs that sensor."
 
-No plan golden moves: none has the option on. Mutation targets: each clause of the answer, the two clauses of the hand-back, both arbiter reads.
+No plan golden moves, none has the option on, so both claim files stay as they are. Mutation targets: each clause of the answer, the two clauses of the hand-back, both arbiter reads.
 
 Order: after R13-HOT-WATER-STEP and R13-SEAM-STEP-PASS, last in `sensor.py`, before R13-NZONE-ACTUATION in `coordinator.py` and `pump_arbiter.py`. `dhw_planner.py`, `optimizer.py` and `topology.py` stay untouched.
 Needed from the groups beside it:
@@ -137,3 +137,4 @@ Needed from the groups beside it:
 
 Updating changes nothing with the option off. With it on and a tank sensor that reads, the pump stops heating a tank the source already holds from the first cycle on, and the reported saving loses the part that was this hot water; without a tank sensor the pump keeps its duty and the source's sensor says that it waits for one.
 Open: a source that holds the tank within 3 K (district heat) stays handed back after one failure until the season switch or a restart; the source's fuel for hot water is booked nowhere, before and after; free solar power does not go into a tank the source holds.
+Not measured: the repository's suites on the prototype; #5170's harness beyond one plant (8 of its 48 cells); a charge shorter than a cycle. Designed but not prototyped: the advisor's wait without a reading, the log line, the silent set-point advice.
