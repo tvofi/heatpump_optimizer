@@ -136,6 +136,17 @@ def arm_config(config, band):
 
 
 
+def planner_of(config, params, band, cfg, limits):
+    """The solve's optimizer under the arm in hand, and the level it was told. ``rule`` asks the spike's own two functions."""
+    if PLANNER[0].startswith("rule"):
+        own = dataclasses.replace(copy.deepcopy(params), **solve_record.band_fields(band))
+        level = solve_record.run_level(PINNED[0], cfg, own, limits.power_caps_extra)
+        config, own = solve_record.on_level(config, own, level)
+        return HeatPumpOptimizer(ThermalModel(own), config), level
+    told = PINNED[0] if "now" in PLANNER[0] else None
+    return HeatPumpOptimizer(ThermalModel(dataclasses.replace(copy.deepcopy(params), **held_params(params, band))), arm_config(config, band)), told
+
+
 def _derived(structure=STRUCTURE_TIMBER_SLAB, emitter=EMITTER_FLOOR):
     return derive(BuildingPreset(structure=structure, lower_emitter=emitter))
 
@@ -375,6 +386,7 @@ def one(job):
         started, starts, gate_starts, partial_steps = time.monotonic(), pump.starts, 0, 0
         steps, k0 = (end - begin) // STEP, begin // STEP
         draw, floors = relearned(DRAWS["draw"]) if begin else draw_range.DrawRange(), []
+        told = []  # (minute, the level held, the level the solve got)
         DRAWS["draw"] = DRAWS["draw"] if begin else draw
         booked, drawn, setpoints, plans = np.zeros(steps), np.zeros(steps), np.zeros(steps), []
         ends = {k: [] for k in ("room", "upper", "lower")}
@@ -397,9 +409,6 @@ def one(job):
                                     command=pa._flow_command(coord.arbiter_inputs(), pump.held), span=draw_range.Span(now_s - 60 * CYCLE[0], now_s, pump.dhw_run))
                 band = DRAWS["band"] = band_of(draw, params, cfg, now_s)
                 floors.append((m, None if draw.floor_kw is None else round(draw.floor_kw, 3), None if PINNED[0] is None else round(PINNED[0], 2)))
-                optimizer = HeatPumpOptimizer(ThermalModel(dataclasses.replace(copy.deepcopy(params), **held_params(params, band))), arm_config(config, band))
-                if coord.plan is not None:  # coordinator._warm_seeded
-                    optimizer._prev_shipped_plan = np.asarray(coord.plan.power_schedule, dtype=float).copy()
                 inputs = solve_inputs(
                     initial_state=copy.copy(state), prices=price[cut], outdoor_temps=outdoor[cut], wind_speeds=wind[cut],
                     precipitation=rain[cut], solar_radiation=solar[cut], start_time=START + timedelta(minutes=k * STEP),
@@ -407,7 +416,11 @@ def one(job):
                 if source:
                     inputs = dataclasses.replace(inputs, forecast=dataclasses.replace(inputs.forecast, **source))
                 if export:
-                    optimizer.config = dataclasses.replace(config, pv_export_price=export)
+                    config = dataclasses.replace(config, pv_export_price=export)
+                optimizer, got_kw = planner_of(config, params, band, cfg, inputs.limits)
+                told.append((m, None if PINNED[0] is None else round(PINNED[0], 2), None if got_kw is None else round(got_kw, 2)))
+                if coord.plan is not None:  # coordinator._warm_seeded
+                    optimizer._prev_shipped_plan = np.asarray(coord.plan.power_schedule, dtype=float).copy()
                 coord.opt_config = optimizer.config
                 band = DRAWS["band"]
                 coord.plan = optimizer.optimize(inputs=dataclasses.replace(inputs, compressor_running=pump.run))
@@ -503,6 +516,9 @@ def one(job):
                 "setpoints": [round(float(x), 2) for x in setpoints], "plan_at_step_start": plans,
                 "room": [round(float(x), 3) for x in ends["room"]], "clamped": bool(bounds_of.clamp_planned_levels),
                 "solves": solves, "solve_s": solve_s / max(1, solves), "seconds": time.monotonic() - started,
+                "coldest": min(min(ends[z]) for z in (("upper", "lower") if params.two_zone_enabled else ("room",))),
+                "warmth": statistics.fmean(x for z in (("upper", "lower") if params.two_zone_enabled else ("room",)) for x in ends[z]),
+                "told": list(told),
                 "room_end": float(state.room_temperature), "slab_end": float(state.slab_temperature)}
 
     if first:

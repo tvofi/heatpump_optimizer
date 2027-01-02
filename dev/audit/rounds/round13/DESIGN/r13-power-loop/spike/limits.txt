@@ -1,0 +1,63 @@
+One solve of a winter day with 3.2 kW held: kWh of heating (and hot water), coldest planned zone in degrees C.
+round 1: the level always; now: only where no step is limited under it.
+
+| house | limit, kW | today | round 1 | now | coldest zone, now less today, K | time of the solve |
+|---|---|---|---|---|---|---|
+| floor | none | 20.1, 19.25 | 19.7, 19.35 | as round 1 | +0.10 | 10 s |
+| floor | 3.0 all day | 15.8, 19.20 | 0.0, 17.68 | today's | +0.00 | 2 s |
+| floor | 2.5 all day | 14.4, 19.15 | 0.0, 17.68 | today's | +0.00 | 2 s |
+| floor | 2.5 22-06 | 14.4, 19.15 | 0.0, 17.68 | today's | +0.00 | 2 s |
+| floor | 2.5 17-21 | 20.1, 19.25 | 20.0, 19.26 | today's | +0.00 | 8 s |
+| floor | 4.0 all day | 18.1, 19.25 | 18.3, 19.28 | as round 1 | +0.03 | 4 s |
+| radiators | none | 10.7, 18.07 | 12.6, 18.17 | as round 1 | +0.10 | 9 s |
+| radiators | 3.0 all day | 10.6, 17.99 | 0.0, 16.14 breach 0.57 | today's | +0.00 | 7 s |
+| radiators | 2.5 all day | 10.5, 18.02 | 0.0, 16.14 breach 0.57 | today's | +0.00 | 6 s |
+| radiators | 2.5 22-06 | 10.3, 17.98 | 7.2, 17.80 | today's | +0.00 | 4 s |
+| radiators | 2.5 17-21 | 10.4, 17.98 | 10.6, 17.94 | today's | +0.00 | 9 s |
+| radiators | 4.0 all day | 10.4, 18.00 | 8.7, 17.96 | as round 1 | -0.04 | 7 s |
+| floor_derate | none | 12.8, 19.04 | 16.0, 19.36 | 12.8, 19.06 | +0.02 | 2 s |
+| floor_derate | 3.0 all day | 12.8, 19.04 | 0.0, 17.68 | today's | +0.00 | 1 s |
+| floor_derate | 2.5 all day | 12.8, 19.04 | 0.0, 17.68 | today's | +0.00 | 2 s |
+| floor_derate | 2.5 22-06 | 12.8, 19.04 | 0.0, 17.68 | today's | +0.00 | 1 s |
+| floor_derate | 2.5 17-21 | 12.8, 19.04 | 16.0, 19.41 | today's | +0.00 | 1 s |
+| floor_derate | 4.0 all day | 12.8, 19.04 | 15.2, 19.25 | 12.8, 19.06 | +0.02 | 2 s |
+| radiators_dhw | none | 11.0+5.6, 18.02 | 8.8+5.7, 17.84 | as round 1 | -0.18 | 8 s |
+| radiators_dhw | 3.0 all day | 10.7+5.7, 17.99 | 0.0+0.0, 16.14 breach 0.57 | today's | +0.00 | 5 s |
+| radiators_dhw | 2.5 all day | 10.1+5.7, 17.91 | 0.0+0.0, 16.14 breach 0.57 | today's | +0.00 | 7 s |
+| radiators_dhw | 2.5 22-06 | 10.1+5.7, 17.93 | 6.8+5.4, 17.70 | today's | +0.00 | 4 s |
+| radiators_dhw | 2.5 17-21 | 10.6+5.7, 18.00 | 11.8+5.7, 18.13 | today's | +0.00 | 10 s |
+| radiators_dhw | 4.0 all day | 10.1+5.7, 17.93 | 10.0+5.7, 18.06 | as round 1 | +0.12 | 9 s |
+| floor_dhw | none | 20.0+5.6, 19.24 | 20.2+5.7, 19.31 | as round 1 | +0.06 | 10 s |
+| floor_dhw | 3.0 all day | 15.5+5.7, 19.17 | 0.0+0.0, 17.68 | today's | +0.00 | 2 s |
+| floor_dhw | 2.5 all day | 13.8+5.7, 19.06 | 0.0+0.0, 17.68 | today's | +0.00 | 1 s |
+| floor_dhw | 2.5 22-06 | 13.8+5.7, 19.06 | 0.0+5.4, 17.68 | today's | +0.00 | 2 s |
+| floor_dhw | 2.5 17-21 | 19.7+5.7, 19.09 | 20.0+5.7, 19.24 | today's | +0.00 | 128 s |
+| floor_dhw | 4.0 all day | 17.8+5.7, 19.22 | 17.8+5.7, 19.21 | as round 1 | -0.00 | 1 s |
+| two_zone | none | 28.7, 17.00 | 29.4, 17.00 | as round 1 | +0.00 | 74 s |
+| two_zone | 3.0 all day | 24.7, 17.00 | 0.0, 13.52 breach 3.20 | today's | +0.00 | 3 s |
+| two_zone | 2.5 all day | 23.6, 17.00 | 0.0, 13.52 breach 3.20 | today's | +0.00 | 3 s |
+| two_zone | 2.5 22-06 | 23.6, 17.00 | 27.6, 17.00 | today's | +0.00 | 3 s |
+| two_zone | 2.5 17-21 | 28.6, 17.00 | 29.0, 17.21 | today's | +0.00 | 3 s |
+| two_zone | 4.0 all day | 26.9, 17.00 | 26.7, 16.84 breach 0.02 | as round 1 | -0.16 | 3 s |
+| light | none | 18.8, 18.46 | 18.7, 18.48 | as round 1 | +0.02 | 5 s |
+| light | 3.0 all day | 15.2, 18.34 | 0.0, 16.18 breach 0.58 | today's | +0.00 | 1 s |
+| light | 2.5 all day | 13.9, 18.27 | 0.0, 16.18 breach 0.58 | today's | +0.00 | 0 s |
+| light | 2.5 22-06 | 13.9, 18.27 | 6.9, 17.68 | today's | +0.00 | 1 s |
+| light | 2.5 17-21 | 18.8, 18.46 | 19.1, 18.61 | today's | +0.00 | 3 s |
+| light | 4.0 all day | 17.7, 18.43 | 17.8, 18.46 | as round 1 | +0.03 | 1 s |
+| heavy | none | 19.4, 19.94 | 18.5, 19.72 | as round 1 | -0.22 | 2 s |
+| heavy | 3.0 all day | 16.5, 19.84 | 0.0, 18.61 | today's | +0.00 | 1 s |
+| heavy | 2.5 all day | 15.1, 19.79 | 0.0, 18.61 | today's | +0.00 | 1 s |
+| heavy | 2.5 22-06 | 15.1, 19.79 | 0.0, 18.61 | today's | +0.00 | 1 s |
+| heavy | 2.5 17-21 | 19.4, 19.94 | 19.1, 19.82 | today's | +0.00 | 1 s |
+| heavy | 4.0 all day | 18.9, 19.88 | 19.0, 19.89 | as round 1 | +0.01 | 1 s |
+| buffer_valve | none | 13.0, 19.28 | 14.1, 19.28 | as round 1 | -0.00 | 21 s |
+| buffer_valve | 3.0 all day | 12.4, 19.22 | 0.0, 18.09 | today's | +0.00 | 8 s |
+| buffer_valve | 4.0 all day | 12.9, 19.27 | 12.2, 19.23 | as round 1 | -0.03 | 10 s |
+| combi | none | 14.9+5.6, 19.25 | 12.6+5.7, 19.28 | as round 1 | +0.02 | 11 s |
+| combi | 3.0 all day | 12.4+5.7, 19.23 | 0.0+0.0, 18.09 | today's | +0.00 | 6 s |
+| source | none | 36.0, 20.82 | 40.8, 20.82 | as round 1 | +0.00 | 28 s |
+| source | 3.0 all day | 35.9, 20.82 | 0.0, 20.81 | today's | +0.00 | 18 s |
+| source | 4.0 all day | 38.0, 20.82 | 38.6, 20.81 | as round 1 | -0.00 | 23 s |
+| wood_4way | none | 15.5, 16.95 | 16.6, 16.91 | as round 1 | -0.04 | 32 s |
+| wood_4way | 3.0 all day | 11.4, 16.95 | 0.0, 15.49 breach 1.17 | today's | +0.00 | 29 s |

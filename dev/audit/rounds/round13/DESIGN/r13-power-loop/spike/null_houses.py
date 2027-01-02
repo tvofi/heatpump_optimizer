@@ -1,13 +1,13 @@
-"""Which kinds of house the held level can reach: minutes of a 3 h closed loop (tests/plants.py) with one, per kind.
+"""Which kinds of house the held level can reach: minutes of a 3 h closed loop (tests/plants.py) with one, per kind; then what a solve takes up.
 
     PYTHONPATH=tests/hastub:tests:custom_components python3 null_houses.py      from the root of a tree with sketch.patch
 """
 import math
 import plants
-from heatpump_optimizer import power_loop, solve_record
+import numpy as np
+from heatpump_optimizer import optimizer, power_loop, solve_record
 from heatpump_optimizer.entry_config import EntryConfig
-from heatpump_optimizer.thermal_model import ThermalParameters
-from heatpump_optimizer import draw_range
+from heatpump_optimizer.thermal_model import ThermalParameters, partload_factor
 
 plants.__dict__.setdefault("math", math)
 pa, Base = plants._fb_pa, plants._FbCoord
@@ -45,7 +45,21 @@ for name, (over, case) in KINDS.items():
     OVER.clear(), OVER.update(over), SEEN.clear()
     plants._sc_loop(**{**LOW, **case})
     print(f"{name}: {sum(v is not None for v in SEEN)} of {len(SEEN)} passes hold a level")
-hub, draw = ThermalParameters(), draw_range.DrawRange()
-band = solve_record.solve_band(draw, hub, {}, 0.0)
-print("none held:", solve_record.band_fields(band), solve_record.level_fields(band), "| 3.0 kW held:",
-      (lambda b: (solve_record.band_fields(b), solve_record.level_fields(b), b.as_dict()["planned_min_kw"]))(solve_record.solve_band(draw, hub, {}, 0.0, 3.0)))
+
+house, plan = ThermalParameters(cop_partload_derate=0.2), optimizer.OptimizationConfig()
+WRITES = {"compressor_freq_entity": "number.hz", "freq_control_mode": "control"}
+night = np.where(np.arange(96) % 96 < 24, 2.9, 99.0)
+for name, held, entry, caps in (
+    ("none held", None, {}, None), ("3.0 kW held, no limit", 3.0, {}, None), ("3.0 kW held, the plan writes the frequency", 3.0, WRITES, None),
+    ("3.0 kW held, a limit of 3.0 all day", 3.0, {}, np.full(96, 3.0)), ("3.0 kW held, a limit of 2.99 all day", 3.0, {}, np.full(96, 2.99)),
+    ("3.0 kW held, a limit of 2.9 from midnight to six", 3.0, {}, night), ("3.0 kW held, a limit of 2.9 in one step", 3.0, {}, np.r_[2.9, np.full(95, 99.0)]),
+    ("0.4 kW held, under the pump's own minimum", 0.4, {}, None), ("9.0 kW held, over its maximum", 9.0, {}, None),
+):
+    level = solve_record.run_level(held, entry, house, caps)
+    config, params = solve_record.on_level(plan, house, level)
+    same = [float(a) == float(b) for a, b in (
+        (partload_factor(house, 3.5), partload_factor(params, 3.5)),
+        (optimizer._power_fraction(3.5, house), optimizer._power_fraction(3.5, params)))]
+    print(f"{name}: level {level}, lowest booked {params.min_electrical_power}, whole runs {config.clamp_planned_levels}, "
+          f"the same objects {config is plan and params is house}, efficiency and displacement at 3.5 kW unchanged {all(same)}")
+print("held for", power_loop.HELD_AFTER)
