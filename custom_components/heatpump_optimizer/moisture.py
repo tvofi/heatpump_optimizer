@@ -64,7 +64,9 @@ class MoistureMean:
 
         A time ahead of ``now`` is held to it, or the mean would stand still until the clock had caught up.
         """
-        if isinstance(raw, list) and len(raw) == 3 and None not in (values := [finite_float(v) for v in raw]):
+        read = [finite_float(v) for v in raw] if isinstance(raw, list) else []
+        values = [v for v in read if v is not None]
+        if len(values) == len(read) == 3:
             self.e_hpa, self.at, self.hours = values[0], min(values[1], now), min(max(values[2], 0.0), MOISTURE_MEAN_HOURS)
 
 

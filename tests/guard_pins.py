@@ -12252,7 +12252,12 @@ def _r12_batch_e_v5_part_a_pins() -> dict[str, bool]:
     })
     sv1 = co._slab_view(p_1sl, st_sl)
     sv2 = co._slab_view(p_2sl, st_sl)
-    c_mem = SimpleNamespace(_immersion_events=["keep"], _snow_accum_cm=0.0, _last_heavy_snow=None, _snow_accum_last=None)
+    class _Mem(SimpleNamespace):
+        """One a side table can hold weakly, as it holds a real coordinator."""
+
+        __hash__ = object.__hash__
+
+    c_mem = _Mem(_immersion_events=["keep"], _snow_accum_cm=0.0, _last_heavy_snow=None, _snow_accum_last=None)
     co._load_event_memory(c_mem, {"immersion_events": "not-a-list"})
     mem_kept = c_mem._immersion_events == ["keep"]
     co._load_event_memory(c_mem, {"immersion_events": ["2026-01-01T00:00:00+00:00"]})

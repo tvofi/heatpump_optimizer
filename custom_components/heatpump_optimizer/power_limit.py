@@ -16,6 +16,7 @@ from .drift import utc_elapsed_seconds, utc_shift
 from .entry_config import EntryConfig
 
 if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
     from .optimizer import OptimizationResult
     from .payload import BoostOverLimit, PowerLimitPayload, PowerLimitView
     from .thermal_model import ThermalParameters
@@ -159,7 +160,7 @@ class PowerLimit:
         """Whether the plan that just landed is broken by what the source said while it was solved."""
         return self._judge()
 
-    def follow(self, hass: Any, entry: Any, config: EntryConfig, facts: Callable[[], Facts],
+    def follow(self, hass: Any, entry: HeatPumpOptimizerConfigEntry, config: EntryConfig, facts: Callable[[], Facts],
                refresh: Callable[[], Coroutine[Any, Any, None]]) -> None:
         """Hear every write of the limit's source, and refresh where the plan in force cannot wait with it."""
         on_unload = getattr(entry, "async_on_unload", None)

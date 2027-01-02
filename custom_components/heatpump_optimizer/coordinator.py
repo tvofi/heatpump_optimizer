@@ -5646,6 +5646,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             **hybrid_source.coordinator_payload(
                 ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),
                 thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours),
+            **power_limit.published(
+                ctx._config, _live_reader(self), power_limit.source_for(self), ctx._thermal_params, result if data["mode"] in SOLVING_MODES and not data["plan_stale"] else None,
+                plan_stale_limit_minutes(ctx._config) or PLAN_STALE_FLOOR_MINUTES, boost.drawn(data["current_action"], boost.held_for(self)), data.get("current_price")),
         }
         # The date the lifetime accumulators started: a number that answers
         # to no stated period reads as "very high", and this is the since.
@@ -5668,9 +5671,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         if (room_view := room_source.view(room_source.states_for(self), ctx._config)) is not None:
             data["room_sources"] = room_view
-        data.update(power_limit.published(
-            ctx._config, _live_reader(self), power_limit.source_for(self), ctx._thermal_params, result if data["mode"] in SOLVING_MODES and not data["plan_stale"] else None,
-            plan_stale_limit_minutes(ctx._config) or PLAN_STALE_FLOOR_MINUTES, boost.drawn(data["current_action"], boost.held_for(self)), data.get("current_price")))
         # Only surface the manual-plan key while an override is actually active,
         # so a plan-free solve (the golden fixtures included) is byte-for-byte
         # unchanged from before this feature existed.
