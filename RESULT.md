@@ -1,4 +1,4 @@
-INCOMPLETE: one reading (one judgement of missed hot water) is out. Design note: 441ad5b35802e3cb24d5309aab86d9a4771bbdcf on design/r13-seam-objective
+DONE. Design note: 6f20c0ac05e157769dc6158b231d866d328569d4 on design/r13-seam-objective
 
 Measured on 7638c5c4005 (R13-SEAM-SOLVE-RECORD's work in progress) against the prototype in the note's harness folder. Rows: rows/. Finders' harnesses at both ends: finders/ (none = before, the other name = the prototype's part).
 
