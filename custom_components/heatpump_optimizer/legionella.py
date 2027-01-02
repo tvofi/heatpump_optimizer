@@ -216,8 +216,10 @@ class FollowerCycle:
     What a follow decides is :meth:`LegionellaGuard.async_track_cycle`'s.
     """
 
-    def __init__(self, follow: Callable[[float | None], Awaitable[None]]) -> None:
+    def __init__(self, follow: Callable[[float | None], Awaitable[None]], owes: Callable[[], bool] = lambda: False) -> None:
         self._follow = follow
+        #: Whether the follow left a write for the next minute: an ON that waits for a hot-water mode.
+        self._owes = owes
         #: The last observed tank reading, the one the follower runs on.
         self.tank_c: float | None = None
         #: Whether the follower ran since the last observe.
@@ -228,10 +230,11 @@ class FollowerCycle:
         self.tank_c = tank_c
         self.followed = False
 
-    async def async_follow(self) -> None:
-        """The follower on the last reading: the step tail's writer."""
+    async def async_follow(self) -> bool:
+        """The follower on the last reading: the step tail's writer; True while it still owes its write."""
         self.followed = True
         await self._follow(self.tank_c)
+        return self._owes()
 
     async def async_follow_missed(self, lock: asyncio.Lock) -> None:
         """Under the step tail's ``lock``, the follower for a cycle that raised before its tail."""
@@ -346,7 +349,7 @@ class LegionellaGuard:
         self._unsaved = False
         #: The last reading the observer was given.
         self._seen: datetime | None = None
-        self.follower = FollowerCycle(lambda tank_c: self.async_track_cycle(tank_c))
+        self.follower = FollowerCycle(lambda tank_c: self.async_track_cycle(tank_c), lambda: self.disinfect.waits)
         self.store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
             hass, LEGIONELLA_STORE_VERSION, f"{DOMAIN}_{entry_id}_dhw_legionella",
             naive_zone=dt_util.DEFAULT_TIME_ZONE)  # async_load's zone

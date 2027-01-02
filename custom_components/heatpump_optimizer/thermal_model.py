@@ -1494,7 +1494,7 @@ def plan_step_runs(result: Any, i: int) -> bool:
     without it falls back to :func:`planned_draw_runs` on that step's two
     draws. One rule for every reader of the plan's switch: the action a cycle
     actuates (``optimizer.get_current_action``), the schedule it publishes and
-    the supply the step tick writes (``pump_arbiter.supply_tick``, #2492).
+    the supply the step tick writes (``step_pass.supply_tick``, #2492).
     """
     runs = getattr(result, "heat_pump_on_schedule", None)
     if runs and i < len(runs):

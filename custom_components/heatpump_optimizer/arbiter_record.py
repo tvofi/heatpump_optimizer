@@ -35,7 +35,7 @@ from .write_record import Standing
 
 if TYPE_CHECKING:
     from .inputs import InputReader
-    from .pump_arbiter import SupplyWiring
+    from .step_pass import SupplyWiring
     from .thermal_model import ThermalState
 
 
@@ -178,9 +178,11 @@ class ArbiterState:
     last_duty: str | None = None
     loaded: bool = False
     unsubs: list[Any] = field(default_factory=list)
+    #: The one of ``unsubs`` that ticks the row where no minute pass does (:meth:`ticks`).
+    row_unsub: Callable[[], None] | None = None
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     #: (step start, the supply the plan commanded for that step): written by
-    #: the cycle's switch write and moved by :func:`supply_tick` (#2492).
+    #: the cycle's switch write and moved by :func:`.step_pass.supply_tick` (#2492).
     supply: tuple[datetime, bool] | None = None
     #: The step tick's listener and wiring; dropped only at unload, never by duty mode.
     #: The wiring is the coordinator's bound methods and :data:`STATES` is weak-keyed
@@ -236,7 +238,7 @@ class ArbiterState:
     step_cut: datetime | None = None
     step_pending: bool = False
     #: The places of the tail's writers that owe, and whether the run about to start is that step's again
-    #: (``pump_arbiter.run_writers``).
+    #: (``step_pass.run_writers``).
     owing: set[int] = field(default_factory=set)
     again: bool = False
     #: Held around one re-cut and its tail, by cycle and tick alike.
@@ -256,6 +258,18 @@ class ArbiterState:
     def supply_owed(self) -> bool:
         """Whether the last supply write is still to arrive."""
         return self.supply_told.asked is not None
+
+    def ticks(self) -> bool:
+        """Whether a ticker runs the row each minute: the minute pass that has it, or the row's own."""
+        passes = self.supply_unsub is not None and self.wiring is not None and self.wiring.row is not None
+        return passes or self.row_unsub is not None
+
+    def end_row_tick(self) -> None:
+        """The row's own ticker goes, once."""
+        unsub, self.row_unsub = self.row_unsub, None
+        if unsub is not None:
+            self.unsubs.remove(unsub)
+            unsub()
 
     def end_hold(self, now: datetime | None = None) -> None:
         """No supply write is held any more, landed or dead: one that was, was held until ``now``."""
@@ -352,9 +366,9 @@ async def load_record(
     a restart keeps what it wrote; ``open_store`` is called only on that first load."""
     if held.loaded:
         return
-    held.loaded = True
     store = open_store()
     raw = await load_mapping(store, "the pump duty record")
+    held.loaded = True  # once read: an unload meanwhile would save the empty record over the stored one
     if raw is None:
         return
     if raw.get("manual"):

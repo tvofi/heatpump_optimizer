@@ -429,21 +429,9 @@ def observed_duty(duty: str | None, since: datetime | None, dhw_enabled: bool) -
     """The actual-duty role's duty and start (:func:`read_duty`) as the minimum legs and the charge flag take them.
 
     ``None`` with no reading, and where the install plans no hot water
-    (``dhw_enabled`` False). Note that ``pump_arbiter`` still switches a
-    space-only step to ``both`` while :func:`own_charge` sees a pump-run
-    hot-water charge.
+    (``dhw_enabled`` False).
     """
     return (duty, since) if dhw_enabled and duty is not None else None
-
-
-def own_charge(reader: Any, dhw_enabled: bool) -> bool:
-    """Whether the pump runs a hot-water charge of its own on an install that plans none (#4243).
-
-    ``dhw_enabled`` False, and only then the actual-duty role read
-    (:func:`read_duty`) through ``reader``: ``dhw``, a charge the integration
-    never asked for.
-    """
-    return dhw_enabled is False and read_duty(reader)[0] == "dhw"
 
 
 def read_duty(reader: Any) -> tuple[str | None, datetime | None]:

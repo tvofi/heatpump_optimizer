@@ -795,16 +795,15 @@ def _going_kw(rec: _Record, plan: Any, i: int) -> float:
     return min(rec.charge_kw[0], _room_kw(plan, i) or 0.0)
 
 
-def carried(rec: _Record, plan: Any, now: datetime, cfg: Any, blocked: bool = False) -> Any:
+def carried(rec: _Record, plan: Any, now: datetime, cfg: Any) -> Any:
     """``plan`` with the charge that runs kept on through an idle step until its shortest run is over (#5079); else itself.
 
     What the minimum leg is to a step planned as heating, for a plan that went idle under a charge: every reader of the
     control's inputs, mode, set-points and supply alike, sees the charge. Only a charge the plan started is carried:
     one a boost or a cycle entered ends with it. Nor is one carried past a limit or an order: it draws no more than the
-    step's own bounds leave hot water (:func:`_room_kw`), and ends where they leave none, or are not known. ``blocked``
-    is a person's block of hot water, which no plan sees.
+    step's own bounds leave hot water (:func:`_room_kw`), and ends where they leave none, or are not known.
     """
-    i = None if plan is None or blocked else plan_step_index(plan, now)
+    i = None if plan is None else plan_step_index(plan, now)
     if i is None or rec.leg is None or not (kw := _going_kw(rec, plan, i)):
         return plan
     dhw = list(plan.dhw_power_schedule or ())
@@ -815,6 +814,35 @@ def carried(rec: _Record, plan: Any, now: datetime, cfg: Any, blocked: bool = Fa
     if runs := list(getattr(plan, "heat_pump_on_schedule", None) or ()):
         kept.heat_pump_on_schedule = [*runs[:i], True, *runs[i + 1:]]
     return kept
+
+
+def served_plan(rec: _Record, plan: Any, now: datetime) -> Any:
+    """``plan`` without the hot-water run a pass judged closed (:func:`note_charge`), from the step judged to the run's end.
+
+    Draw and on-flag go together: the supply reads the flag, and either half left alone switches the pump on for
+    nothing (#5083). A step whose space draw runs the pump by itself keeps its flag. Only read here, never judged: a
+    step no pass has judged yet stands as booked.
+    """
+    i = None if plan is None or rec.run_open is not False else plan_step_index(plan, now)
+    if i is None or plan.timestamps[i] != rec.run_step:
+        return plan
+    served, dhw, floor = copy.copy(plan), list(plan.dhw_power_schedule or ()), getattr(plan, "duty_floor_kw", None)
+    served.dhw_power_schedule = kept = dhw_start.without_run(dhw, i)
+    if runs := list(getattr(plan, "heat_pump_on_schedule", None) or ()):
+        served.heat_pump_on_schedule = [
+            on and (k >= len(dhw) or kept[k] == dhw[k] or planned_draw_runs(plan.power_schedule[k], modulation_floor=floor))
+            for k, on in enumerate(runs)]
+    return served
+
+
+def plans(rec: _Record, plan: Any, now: datetime, cfg: Any, blocked: bool = False) -> dict[str, Any]:
+    """The plan every reader of the control's inputs takes, and the one it was ``booked`` as: :func:`carried`, then :func:`served_plan`.
+
+    ``blocked`` is a person's block of hot water, which no plan sees: nothing is carried past it. Built with every
+    snapshot, so a record with neither a leg to carry nor a closed run asks neither.
+    """
+    booked = plan if blocked or rec.leg is None else carried(rec, plan, now, cfg)
+    return {"plan": booked if rec.run_open is not False else served_plan(rec, booked, now), "booked": booked}
 
 
 def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.LegRule,

@@ -137,7 +137,8 @@ class DisinfectionSwitch:
         self.lost: list[str] = []
         self._readings: dict[str, tuple[bool | None, str | None]] = {}
         self._unreadable_since: dict[str, datetime] = {}
-        self._blocked_logged: bool = False
+        #: The ON is refused while the pump's mode makes no hot water: owed, and asked again each minute (D16-s2-04).
+        self.waits: bool = False
 
     @property
     def entity_id(self) -> str | None:
@@ -163,16 +164,11 @@ class DisinfectionSwitch:
         entity_id = self.entity_id
         if entity_id is None or self.mode != FREQ_MODE_CONTROL:
             return False
-        if dhw_blocked:
-            if not self._blocked_logged:
-                self._blocked_logged = True
-                _LOGGER.warning(
-                    "Not turning on the disinfection switch %s: the heat "
-                    "pump's mode makes no hot water",
-                    entity_id,
-                )
+        self.waits = log_held(
+            self, "disinfection_waits", dhw_blocked,
+            "Not turning on the disinfection switch %s: the heat pump's mode makes no hot water", entity_id)
+        if self.waits:
             return False
-        self._blocked_logged = False
         if self.memo is True:
             return True
         if self.observed is True:
@@ -204,7 +200,7 @@ class DisinfectionSwitch:
         """The boost is over: the next one starts with a clean attempt count."""
         self.memo = None
         self.on_attempts = 0
-        self.reverted = False
+        self.reverted = self.waits = False
 
     @property
     def unhonoured(self) -> bool:
