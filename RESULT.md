@@ -44,3 +44,5 @@ Read whole at: write-door-wip e36625c888, hold-ledger-wip 52a3883b39, freq-split
 
 ## Unread
 The tests, spikes and harnesses of every branch; the commits after the heads named under "Read whole at" (six on hold-ledger-wip, two on freq-split-ready, one on write-door-wip); the safe-stop and pause notes beyond grep; the findings of the seats that read the power-loop, hybrid-source and pause notes, which appeared after this reading began; the notes of thermostat, timed wish and hot-water wish; the room valves.
+
+Left: nothing of this job is open; what was not read is named under Unread. Contradiction 1 should reach the step-pass builder before its cure 8.
