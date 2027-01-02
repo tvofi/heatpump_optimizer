@@ -216,12 +216,16 @@ class ModeDwell:
     def observe(self, at: datetime, duty: str | None, changed_at: datetime | None) -> None:
         """Fold one cycle's mode read; ``changed_at`` ahead of the read is the read.
         A read before the last one drops the history. A word heard while the cycle
-        was reading is later than its read, which then stands from there."""
+        was reading is later than its read, which then stands from there. Only a read
+        shows a gap: its word is the last one known, and entered since."""
         previous, self.read_at = self.read_at, at
         if _set_back(previous, at):
             self.segments.clear()
-            self.seen_at = None
-        self.hear(self.seen_at if self.seen_at is not None and _after(self.seen_at, at) else at, duty, changed_at)
+        elif (seen := self.seen_at) is not None:
+            at = seen if _after(seen, at) else at
+            if duty is not None and self.segments[-1].duty == duty and changed_at is not None and _after(changed_at, seen):
+                self.segments.append(Segment(seen, UNSEEN))
+        self.hear(at, duty, changed_at)
 
     def hear(self, at: datetime, duty: str | None, changed_at: datetime | None) -> None:
         """Fold one word, a read's or a state change's (``pump_signals.watch_plant``), standing since ``changed_at``."""
@@ -230,13 +234,8 @@ class ModeDwell:
             changed_at = at
         if not self.segments or seen is None:
             self.segments.append(Segment(changed_at or at, duty))
-            return
-        moved = changed_at is not None and _after(changed_at, seen)
-        last = self.segments[-1].duty
-        if moved and duty is not None and last == duty:
-            self.segments.append(Segment(seen, UNSEEN))
-        if moved or last != duty:
-            self.segments.append(Segment(changed_at if changed_at is not None and moved else seen, duty))
+        elif self.segments[-1].duty != duty:
+            self.segments.append(Segment(changed_at if changed_at is not None and _after(changed_at, seen) else seen, duty))
 
     def shares(self, since: datetime | None, until: datetime | None) -> tuple[float, float] | None:
         """``(space hours, hot-water hours)`` over the window, ``None`` if any of it is unobserved."""

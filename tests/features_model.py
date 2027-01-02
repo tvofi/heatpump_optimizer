@@ -17775,12 +17775,13 @@ def _le_words_heard(words, heard=True, late=0, **slot):
 _LE_DUTY, _LE_MODE = {_la_c.CONF_HEAT_PUMP_DUTY_ENTITY: "sensor.duty"}, {_la_c.CONF_HEAT_PUMP_MODE_ENTITY: "select.m"}
 _le_said = {name: _le_words_heard(*case, **slot) for name, slot, *case in (
     ("a defrost", _LE_DUTY, ((0, "heating"), (10, "defrost"), (16, "heating"))), ("a rest", _LE_DUTY, ((0, "heating"), (10, "idle"), (25, "heating"))),
+    ("a defrost, then a rest", _LE_DUTY, ((0, "heating"), (10, "defrost"), (16, "idle"), (20, "standby"), (22, "heating"))), ("one duty, two words", _LE_DUTY, ((0, "heating"), (10, "space heating"))),
     ("a charge", _LE_DUTY, ((0, "heating"), (10, "dhw"), (20, "heating"))), ("silence", _LE_DUTY, ((0, "heating"), (10, "unavailable"), (11, "heating"))),
     ("a charge nobody heard", _LE_DUTY, ((0, "heating"), (10, "dhw"), (20, "heating")), False), ("a charge on the mode", _LE_MODE, ((0, "Heat"), (10, "DHW"), (20, "Heat"))),
     ("the mode dropped out", _LE_MODE, ((0, "Heat"), (10, "unavailable"), (11, "Heat"))), ("the last word during the read", _LE_DUTY, ((0, "heating"), (10, "dhw"), (20, "heating")), True, 10.005))}
-R.check("the words a pump's duty slot passes through between two reads are heard: a defrost or a rest is no gap, a charge is counted by its minutes, and a reading that "
+R.check("the words a pump's duty slot passes through between two reads are heard: a defrost, a rest or both are no gap, a charge is counted by its minutes, and a reading that "
         "fell silent leaves the plan's word; null control, without the events a charge is missed",
-        _le_said == {"a defrost": ("seen", 0.0), "a rest": ("seen", 0.0), "a charge": ("seen", 0.33), "silence": ("asked", 0.0), "a charge nobody heard": ("missed", 0.0),
+        _le_said == {"a defrost": ("seen", 0.0), "a rest": ("seen", 0.0), "a defrost, then a rest": ("seen", 0.0), "one duty, two words": ("seen", 0.0), "a charge": ("seen", 0.33), "silence": ("asked", 0.0), "a charge nobody heard": ("missed", 0.0),
                      "a charge on the mode": ("seen", 0.33), "the mode dropped out": ("asked", 0.0), "the last word during the read": ("seen", 0.5)}, f"{_le_said}")
 
 _le_unsound = {name: _la_lf.sensors_unsound(_la_lf.Facts(**facts), ("k",)) for name, facts in {
