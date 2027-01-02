@@ -802,19 +802,24 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
         await async_let_go(hass, entry, config, STOP)
 
     entry.async_on_unload(hass.async_add_shutdown_job(HassJob(_stop)))
-    for key, hold in list(held.armed.items()):
-        restorer = _restorer(key, config)
-        if restorer is not None and not restorer.would_arm(hold):
-            _leave(held, key, hold, restorer)
-    for was, hold in list(held.left):  # its slot names it again, or another one does
-        free = [k for k in (was, *_FACTORIES) if k not in held.armed]
-        for key in [k for k in free if (r := _restorer(k, config)) is not None and r.would_arm(hold)][:1]:
-            held.left.remove((was, hold))
-            held.armed[key] = hold
+    _reslot(held, config)
     back = _not_ours(held, config)
     for key in held.armed.keys() - back:
         _not_owed(hass, entry, held.armed[key])  # commanded again
     await async_restore(hass, entry, config, UNLOAD, only=back)
+
+
+def _reslot(held: _Held, config: Any) -> None:
+    """Put each hold under the slot that names its entity now; one that no slot names waits in ``left``."""
+    for key, hold in list(held.armed.items()):
+        restorer = _restorer(key, config)
+        if restorer is not None and not restorer.would_arm(hold):
+            _leave(held, key, hold, restorer)
+    for was, hold in list(held.left):
+        free = [k for k in (was, *_FACTORIES) if k not in held.armed]
+        for key in [k for k in free if (r := _restorer(k, config)) is not None and r.would_arm(hold)][:1]:
+            held.left.remove((was, hold))
+            held.armed[key] = hold
 
 
 def _not_ours(held: _Held, config: Any) -> set[str]:

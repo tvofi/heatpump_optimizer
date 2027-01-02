@@ -64,9 +64,14 @@ async def _slot_holds(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
     written, before = (found if isinstance(found := record.get(k), Mapping) else {} for k in ("written", "night_before"))
     sent = {slot: pair[0] for slot, pair in written.items() if isinstance(pair, (list, tuple)) and pair and writable(slot, pair[0])}
     rest = _rested(hass, config, "silent" in sent) | {slot: value for slot, value in before.items() if writable(slot, value)}
-    return {HOLD_KEYS[slot]: {"entity_id": entity, "value": as_held(rest.get(slot))}
-            for slot in (*SLOTS, *NIGHT_KEYS) if slot != "space_setpoint" and (slot in rest or slot in sent)
-            and (entity := slot_entity(config, slot)) and entity.partition(".")[0] not in ("sensor", "binary_sensor")}
+    named = [slot for slot in (*SLOTS, *NIGHT_KEYS) if slot != "space_setpoint" and slot in {**rest, **sent}]
+    return {HOLD_KEYS[slot]: {"entity_id": entity, "value": as_held(rest.get(slot))} for slot in named if (entity := _written_to(config, slot))}
+
+
+def _written_to(config: EntryConfig, slot: str) -> str | None:
+    """The slot's entity, where a service can write it: a mode may be read from a sensor."""
+    entity = slot_entity(config, slot)
+    return entity if entity and entity.partition(".")[0] not in ("sensor", "binary_sensor") else None
 
 
 def _rested(hass: HomeAssistant, config: EntryConfig, silent: bool) -> dict[str, Any]:
