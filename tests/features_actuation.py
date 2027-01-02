@@ -9033,7 +9033,7 @@ R.check("null control: a pump in the other duty has the step's writers run each 
 R.check("null control: an idle step after heating starts no pass but the 31 minutes' and the two cycles', and owes no frequency",
         _fk_passes == (33, [False] * 3), f"{_fk_passes}")
 
-_fk_cool = [_r11ar_try(lambda word=word: _fk_day("sdss", turns={10: word}, every=60, minutes=46)[0]) for word in ("Cooling", "Heating")]
+_fk_cool = [_r11ar_try(lambda word=word: _fk_day("sdss", turns={10: word}, every=60, minutes=46, options=_R11AR_TUYA)[0]) for word in ("Cooling", "Heating")]
 R.check("#5209: a person's Cool between two cycles has no later step's frequency sent, before any cycle has read it; null control: the mode the optimizer wrote, shown again, has",
         [[m for m, *_ in day if m >= 10] for day in _fk_cool if isinstance(day, list)][0] == [] != [m for m, *_ in _fk_cool[1] if m >= 10], f"{_fk_cool}")
 
