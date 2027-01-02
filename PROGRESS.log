@@ -64,3 +64,4 @@
 1798894860 CKPT one blocking point published snapshot c72d00d8d86d
 1798894914 CKPT live pages drawn; second date found snapshot d49f8b64aaa3
 1798895010 HB faults planted
+1798895049 HB waits for done-runs
