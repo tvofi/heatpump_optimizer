@@ -16029,7 +16029,8 @@ R.check(
          "cost_monthly_peak_power", "cost_power_headroom"} <= _sg_fresh - _sg_stale,
     f"fresh={sorted(_sg_fresh)} stale={sorted(_sg_stale)}",
 )
-_sg_published({**_sg_full, "plan_stale": True})
+_sg_runs = {**_sg_full["current_action"], "heat_pump_on": True, "power": 2.0, "dhw_power": 0.0}
+_sg_published({**_sg_full, "plan_stale": True, "current_action": _sg_runs})
 _sg_space = _sg_all["sensor.heat_pump_optimizer_plan_space_heating"]
 _sg_attrs, _sg_climate = _sg_space.extra_state_attributes, _sg_all["climate.heat_pump_optimizer"].extra_state_attributes
 _sg_last = _sg_all["sensor.heat_pump_optimizer_last_optimization"].extra_state_attributes
@@ -16039,7 +16040,8 @@ R.check(
     "saving, the wood advice is unavailable, and Last Optimization carries the verdict and its limit",
     not _sg_all["sensor.heat_pump_optimizer_wood_burn_advisor"].available
     and _sg_space.available and _sg_space.native_value == "no plan" and _sg_attrs["forecast"] == [] == _sg_attrs["slots"]
-    and _sg_attrs["active_now"] is bool(_sg_full["space_plan"]["active_now"])
+    and _sg_attrs["active_now"] is True
+    and _sg_all["sensor.heat_pump_optimizer_plan_dhw_heating"].extra_state_attributes["active_now"] is False
     and _sg_attrs["total_cost"] is None and "why_now" not in _sg_attrs and "floor_breach_c" not in _sg_attrs
     and all(_sg_attrs.get(k) is not None for k in _sg_kept)
     and [_sg_climate[k] for k in ("predicted_savings", "savings_percentage", "dhw_heating_cost", "pre_heat_urgency")] == [None] * 4
