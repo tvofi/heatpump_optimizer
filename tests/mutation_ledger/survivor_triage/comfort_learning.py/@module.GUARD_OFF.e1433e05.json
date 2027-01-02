@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_learning.py:<module> GUARD_OFF e1433e05",
+  "old": "if TYPE_CHECKING:",
+  "reason": "TYPE_CHECKING is False at run time and the guard holds only the EntryConfig import an annotation names, which annotations of this module are never evaluated for; off, the same branch is not taken.",
+  "verdict": "equivalent"
+}

@@ -111,7 +111,7 @@ from heatpump_optimizer.tariff import (  # noqa: E402
     peak_tariff_months,
     plan_window_days,
 )
-from profiles import prices, solve_inputs, weather  # noqa: E402
+from profiles import comfort_rows, prices, solve_inputs, weather  # noqa: E402
 
 NOW = datetime(2026, 1, 15, 6, 0, tzinfo=timezone.utc)
 PR_BUDGET_SECONDS = 300
@@ -1502,7 +1502,8 @@ def compute_owner_one_number(
         step_times=timestamps[:n_steps],
     )
     c_band = np.maximum(c_targets - t_mins, 1.0)
-    c_pen, c_pull = opt._comfort_terms_batch(
+    c_pen, c_pull = comfort_rows(
+        opt,
         room_t[: n_steps + 1][None, :],
         upper_t[None, :],
         lower_t[None, :],
@@ -1665,7 +1666,7 @@ def check_plant_and_dhw_floor(
         if away_active
         else float(p.dhw_min_temp)
     )
-    dhw_req = getattr(opt, "_dhw_requirement", None) if opt is not None else None
+    dhw_req = getattr(result, "_dhw_requirement", None)
     dhw_req_max_gap: float | None = None
     dhw_floor_min: float | None = None
     if len(dhw_traj) > 1:

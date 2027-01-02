@@ -169,9 +169,9 @@ def live(w, due_in, off, hours, seed=0, max_outlet=None, free=False):
     floor_arr, target_arr, ceil_arr = np.asarray(floor_log), np.asarray(target_log), np.asarray(ceil_log)
     band_arr = np.maximum(target_arr - floor_arr, 1.0)
     opt_end = O.HeatPumpOptimizer(model_end, cfg)
-    penalty, pull = opt_end._comfort_terms(
-        np.asarray(room_log), np.asarray(upper_log), np.asarray(lower_log),
-        target_arr, floor_arr, ceil_arr, band_arr)
+    airs = (upper_log, lower_log) if params.several_zones else (room_log,)
+    penalty, pull = (float(term[0]) for term in opt_end._comfort_terms_batch(
+        np.asarray(airs, dtype=float)[None], target_arr, floor_arr, ceil_arr, band_arr))
     dhw_breach = hot_water_breach_cost(np.asarray(need_log), np.asarray(store), px_arr) * cfg.price_weight
     score = cfg.price_weight * even + penalty + pull + dhw_breach
     return {"credited_h": credited, "tries_given_up": tries, "started_h": opened, "held_from_h": first, "held_h": held_q / 4, "top": max(store), "water_short": round(short, 2),

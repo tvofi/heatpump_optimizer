@@ -99,6 +99,28 @@ def adopted_currency(entry: HeatPumpOptimizerConfigEntry | None) -> str | None:
     return getattr(getattr(entry, "runtime_data", None), "currency", None)
 
 
+#: Units of a currency per euro: the ECB's reference rates of 15 December 2026.
+#: A price level, not a day's rate: 40 % off adds at most 0.02 K h a day under the
+#: floor, so a release renews it when one has moved by half.
+_PER_EURO = {
+    "AUD": 1.6661, "BRL": 6.2064, "CAD": 1.5490, "CHF": 0.9321, "CNY": 7.1896, "CZK": 24.494,
+    "DKK": 7.4758, "EUR": 1.0, "GBP": 0.83685, "HKD": 8.4080, "HUF": 368.45, "IDR": 19765.89,
+    "ILS": 3.6025, "INR": 98.7385, "ISK": 136.60, "JPY": 173.92, "KRW": 1439.89, "MXN": 21.2325,
+    "MYR": 4.4864, "NOK": 10.8450, "NZD": 2.0054, "PHP": 68.759, "PLN": 4.4655, "RON": 5.3463,
+    "SEK": 11.3465, "SGD": 1.3963, "THB": 36.460, "TRY": 55.0071, "USD": 1.0733, "ZAR": 18.8728,
+}
+
+
+def price_level(currency: Any) -> float:
+    """What one SEK-sized unit of money is in ``currency``: exactly 1 for SEK.
+
+    A code without a rate takes its round number from ``money_scale``, and an
+    unknown one stays at 1, the scale every house had before.
+    """
+    rate = _PER_EURO.get(str(currency or "").upper())
+    return float(money_scale(currency)) if rate is None else rate / _PER_EURO["SEK"]
+
+
 def money_scale(currency: Any) -> int:
     """How many of ``currency``'s whole units a SEK-sized bound spans."""
     return _UNITS_PER_SEK.get(str(currency or "").upper(), 1)

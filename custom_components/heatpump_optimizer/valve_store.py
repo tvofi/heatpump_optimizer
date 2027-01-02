@@ -225,7 +225,7 @@ class StepLimits(NamedTuple):
     need_c: float = -math.inf
 
 
-def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True, house: House | None = None) -> StepLimits:
+def direct_limits(p: ThermalParameters, dt_hours: float, house: House | None = None) -> StepLimits:
     """What bounds an unvalved plant's delivery, taken once per trajectory:
     the emitters' conductance, kW/K, the ceiling, degC, and the kW per kelvin
     under it that every circuit is sure to pass in ``dt_hours`` or less.
@@ -234,12 +234,8 @@ def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True, hous
     flow, or its own maximum outlet where that is lower. The third figure
     certifies a step. Pump heat at or under it, times what the hottest circuit
     is under the ceiling, refuses nothing, so the law is skipped there. The
-    1e-9 keeps the certificate on the safe side of the law's own rounding.
-
-    Not ``held``, there is no ceiling: the slope a descent takes over heat the
-    law refuses (``optimizer._with_continuation``)."""
+    1e-9 keeps the certificate on the safe side of the law's own rounding."""
     ceiling = p.flow_heat_c if p.pump_max_outlet_c is None else min(p.flow_heat_c, p.pump_max_outlet_c)
-    ceiling = ceiling if held else np.inf
     ua, own = valve_ua(p), house_emitters(p)  # by circuit: radiators beside a floor heat the air, not the slab
     fed = zip(own.masses, [c.share for c in own.circuits]) if not p.nzone_active else zip(
         (zones := zone_arrays(p.zones)).c_node.tolist(), zones.emitter_share.tolist())
