@@ -7,7 +7,7 @@ Read 2 January 2027, 01:00Z to 01:30Z, against v12.0.0 and main 33fe6194ce. Ever
 
 1. **The way back from a trial version warns about the wrong thing.** README "Trial versions" and the way-back text in `stamp.py` (R13-BETA-CHANNEL) say that what was learned may start again. No branch raises a store's version, and v12.0.0 only leaves a new key unread, so the learners survive. What does change meaning is not named:
    a. Comfort weight (R13-COMFORT-MONEY). 7.5 rewrites the typed weight where the currency is not on the krona's level. v12.0.0 reads that figure on the krona's scale. A figure typed there and updated again gets no mark, because the entry already says 7.5: it is never restated.
-   b. Holds (R13-SEAM-HOLD-LEDGER). The file keeps version 1 but its rows change. v12.0.0 drops the mode's row (`_armed_of` wants a number), and has no writer for set-point, silent and night rows: a log line, no write. The arbiter's record no longer carries `night_before`, and its `written` names the slots, so `keep_own` takes no reading: after Off the night registers keep the optimizer's hours.
+   b. Holds (R13-SEAM-HOLD-LEDGER). The file keeps version 1 but its rows change. v12.0.0 drops the mode's row (`_armed_of` wants a number) and has no writer for the set-point, silent and night rows: a log line, no write. The arbiter's record no longer carries `night_before`, and its `written` names the slots, so `keep_own` takes no reading: after Off the night registers keep the optimizer's hours.
    c. Away goes off (R13-TIMED-WISH says so itself); a room's or a hot-water wish is dropped.
    Smallest change, in R13-BETA-CHANNEL's two texts: first step "set the mode to Off and wait one cycle", which makes the newer version give everything back itself; then "note your comfort weight, type the old one again". Each group of c adds its own line.
 2. **The undo of a factory reset runs no migration step.** An undo point made before the update holds the settings of its day; `undone_settings` only places them. At 7.5 the old weight comes back without `comfort_weight_old_scale`, so it stays on the krona's scale for good. Who: a home that reset, updated, then pressed undo, in a currency off the krona's level. Smallest change, in R13-COMFORT-MONEY: the steps of `async_migrate_entry` become one function that the undo calls too, and the undo point records the entry's minor version (absent: 4).
@@ -25,7 +25,7 @@ Read 2 January 2027, 01:00Z to 01:30Z, against v12.0.0 and main 33fe6194ce. Ever
 | learners' document | `comfort/per_currency`, `drift_days`, `measured_cop/echo`, `room_trust`, `moisture_mean` | one group each | unread, gone at its next save |
 | monthly peaks | `peaks/closed_days` | R13-HONEST-SAVING | the same |
 | day record | new file, version 1 | R13-DAY-RECORD | file stays, unread |
-| holds | `armed` rows `{entity_id, value, fixed, written, owed_since}`, `left` | R13-SEAM-HOLD-LEDGER | see 1b |
+| holds | `armed` rows `{entity_id, value, fixed, written, owed_since}`, `left` | R13-SEAM-HOLD-LEDGER | see 1b; `left` is lost |
 | wishes | `_boost` document | R13-TIMED-WISH | boost and block kept, the rest dropped |
 | messages | `told`, `read`, `cold` beside `sent` | R13-MESSAGE-PATH | `sent` kept |
 
@@ -39,6 +39,4 @@ Read 2 January 2027, 01:00Z to 01:30Z, against v12.0.0 and main 33fe6194ce. Ever
 
 An entry of a newer minor loads on v12.0.0. A newer major is kept and never saved over. `tibber_account` is in the keys a reset, an undo and a migration keep in data, and its write causes no reload. The ledger's migration reads the old form once, and a crash before its save repeats it.
 
-## Not read
-
-The storage parts of the learners' branches line by line, seam-lifecycle with the hotfix on `async_save`, and the pause prototype.
+Left: a run of 1b and 2; what v12.0.0 falls back to in 5; the learners' branches line by line; the hotfix on `async_save` with seam-lifecycle; the pause prototype.
