@@ -97,13 +97,13 @@ def _suggestion_lines(
     """Render actionable and status-only suggestions in the user's words."""
     rows = []
     for item in suggestions:
-        value = setup_check.format_figure(item.measured, item.step, item.unit)
+        value = setup_check.format_figure(item.measured, item.rounding, item.unit)
         label = labels.get(item.key, item.key)
         source = notes.get(item.source, item.source)
         detail = (
             errors.get(item.why_refused) or notes.get(item.why_refused, item.why_refused)
             if item.why_refused
-            else notes.get("not_set", "not set") if item.entered is None else setup_check.format_figure(item.entered, item.step, item.unit)
+            else notes.get("not_set", "not set") if item.entered is None else setup_check.format_figure(item.entered, item.rounding, item.unit)
         )
         rows.append(f"- {label}: {value} ({source}; {detail})")
     return "\n".join(rows) or "-"
@@ -126,7 +126,7 @@ async def _shown(
     shown["suggestions"] = _suggestion_lines(suggestions, labels, errors, notes)
     template = notes.get("take_over", "Use {value} for {setting}")
     actions = {
-        f"take_over_{item.key}": template.format(value=setup_check.format_figure(item.measured, item.step, item.unit), setting=labels.get(item.key, item.key))
+        f"take_over_{item.key}": template.format(value=setup_check.format_figure(item.measured, item.rounding, item.unit), setting=labels.get(item.key, item.key))
         for item in suggestions if not item.why_refused
     }
     return shown, actions
@@ -172,8 +172,8 @@ async def _apply_placeholders(
     disarm = notes.get("preset_disarm_note", "") if item.key == const.CONF_HOUSE_HEAT_LOSS_COEFFICIENT and preset_on else ""
     return {
         "setting": labels.get(item.key, item.key),
-        "measured": setup_check.format_figure(item.measured, item.step, item.unit).removesuffix(f" {item.unit}"),
-        "entered": notes.get("not_set", "not set") if item.entered is None else setup_check.format_figure(item.entered, item.step, item.unit),
+        "measured": setup_check.format_figure(item.measured, item.rounding, item.unit).removesuffix(f" {item.unit}"),
+        "entered": notes.get("not_set", "not set") if item.entered is None else setup_check.format_figure(item.entered, item.rounding, item.unit),
         "unit": item.unit,
         "source": notes.get(item.source, item.source),
         "note": f"\n{disarm}" if disarm else "",

@@ -451,7 +451,7 @@ class Suggestion:
         return setting_ranges.number(self.key).unit or ""
 
     @property
-    def step(self) -> float:
+    def rounding(self) -> float:
         return setting_ranges.number(self.key).step
 
 
