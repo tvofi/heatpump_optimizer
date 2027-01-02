@@ -611,7 +611,7 @@ def press(coord: Any, state: AwayState, active: bool | None, return_time: Any, n
 def published_under(state: AwayState, wish: wishes.Wish | None, view: Mapping[str, Any]) -> bool:
     """Whether ``view``, a published payload, was built under ``state``'s override."""
     return (bool(view.get("away_override_active")) == (wish is not None)
-            and view.get("away_override_return_time") == state.return_iso(wish))
+            and parse_return_time(view.get("away_override_return_time")) == parse_return_time(state.return_iso(wish)))
 
 
 async def persist_override(coord: _AwayCoord, state: AwayState) -> None:

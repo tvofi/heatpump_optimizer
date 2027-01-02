@@ -165,11 +165,9 @@ class TimedDutySwitch(_KeyedSwitch):
 
     @property
     def is_on(self) -> bool:
-        held = boost.held_for(self.coordinator)
-        now = dt_util.now()
-        if self._block:
-            return held.block_active(self._channel, now)
-        return held.active(self._channel, now)
+        # What was asked, as the Away switch shows: one that waits stays on, and says for what.
+        wish = boost.held_for(self.coordinator).wish(self._channel, block=self._block)
+        return wish is not None and not wish.ended(dt_util.now())
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
@@ -207,8 +205,10 @@ def _boost_window(held: boost.BoostState, channel: str, *, block: bool = False) 
     wish = held.wish(channel, block=block)
     if wish is None or wish.start is None or wish.until is None or wish.ended(dt_util.now()):
         return None
-    return {"started_at": dt_util.as_utc(wish.start).isoformat(), "finishes_at": dt_util.as_utc(wish.until).isoformat(),
-            "duration": str(wish.length)}
+    window = {"started_at": dt_util.as_utc(wish.start).isoformat(), "finishes_at": dt_util.as_utc(wish.until).isoformat(),
+              "duration": str(wish.length)}
+    waits = held.book.waits_for(wish, dt_util.now(), held.standing)
+    return window if waits is None else {**window, f"{wish.kind}_waits": waits}
 
 
 def _cooling_unswitched(inp: Any) -> bool:

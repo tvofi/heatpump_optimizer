@@ -727,6 +727,14 @@ def _republish_handover_ages(coord: Any, handover: Payload) -> Payload:
     return handover
 
 
+def _in_outage(coord: Any, handover: Payload | None, err: Exception) -> Payload:
+    """Setup after a reload does not wait for a price: the plan from before, let go, beside the Away in force. Else ``err``, logged once by its latch (#216)."""
+    if handover is None or isinstance(err, ConfigEntryAuthFailed):
+        raise err
+    boost.no_plan_came(coord)
+    return _republish_handover_ages(coord, cast(Payload, {**handover, **_fold_away(coord.away_state, _ctx_of(coord)._opt_config, away_mode.wish_of(coord))}))
+
+
 def _utc_age_seconds(newer: datetime, older: datetime) -> float:
     """Seconds between two stamps as instants (#1299).
 
@@ -2560,7 +2568,7 @@ def _plan_let_go(coord: Any) -> bool:
     frequency and the valve are all cut from the plan, so all stop being
     written on it, and ``off_restore.async_cycle`` hands them back.
     """
-    return coord.plan_mode in SOLVING_MODES and bool(coord._plan_is_stale())
+    return boost.held_for(coord).void or (coord.plan_mode in SOLVING_MODES and bool(coord._plan_is_stale()))
 
 
 async def _async_hand_back(coord: Any) -> bool:
@@ -3971,7 +3979,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         handover, self._reload_handover = self._reload_handover, None
         await boost.session_restored(self)
-        if handover is not None and away_mode.published_under(self._away_state, away_mode.wish_of(self), handover):
+        if handover is not None and boost.taken_over(self, handover, self._away_state):
             _LOGGER.debug(
                 "First refresh republishes the pre-reload plan; the real "
                 "solve follows in the background"
@@ -3987,8 +3995,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             late = functools.partial(issues.async_warn_unplanned, self.hass, solve_gate.gate_for(self), self.entry.title, 2.0 * _interval_in_force(self), lambda: self.plan_mode)
             self.entry.async_on_unload(async_call_later(self.hass, 120.0 * _interval_in_force(self), late))
             return solve_gate.mark_first_solve_pending(self._build_data_dict(), timedelta(minutes=_interval_in_force(self), seconds=PROCESS_REPLY_TIMEOUT_S))
-        except (UpdateFailed, ConfigEntryAuthFailed):
-            raise  # #216, as in _async_update_data: the price latch logged it once
+        except (UpdateFailed, ConfigEntryAuthFailed) as err:
+            return _in_outage(self, handover, err)
         except Exception as err:
             _fail_update_held(err)
 
@@ -5820,6 +5828,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._peak_tracker = PeakTracker.from_dict(stored.get("peaks"))
         if isinstance(stored_mode := stored.get("mode"), str) and stored_mode in OPERATION_MODES:
             self._mode = stored_mode
+            boost.mode_restored(self, stored_mode)
         ctx = _ctx_of(self)
         self._comfort_learner = ComfortLearner.from_dict(stored.get("comfort"), ctx._config.comfort_weight, ctx._config.comfort_weight_old_scale)
         self._apply_comfort_weight()

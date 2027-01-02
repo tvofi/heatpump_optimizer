@@ -192,6 +192,8 @@ class BoostState:
     void: bool = False
     #: The mode in force the learners and the ledger were last told (``coordinator._mode_moved``); None: none since the start.
     mode_told: str | None = None
+    #: Whether the house was away when they were.
+    away_told: bool = False
     #: Something was taken out that the store still has.
     unsaved: bool = False
     #: The channels the entry has, set by ``apply``: a tankless entry has
@@ -692,11 +694,15 @@ def begin_cycle(coord: Any, now: datetime) -> list[wishes.Wish]:
 
 async def mode_moved(coord: Any, mode: str, config: Any, *ledgers: Any) -> None:
     """Tell everybody who judges the mode in force that it changed, whoever changed it: a choice, a wish, presence."""
-    held = held_for(coord)
+    held, away = held_for(coord), coord.away_state.active
     was = held.mode_told
+    # Home again, by presence too: the setback's plan does not outlive the empty house.
+    held.owes_plan, held.away_told = held.owes_plan or (held.away_told and not away), away
     if was == mode:
         return
     held.mode_told = mode
+    # Two solving modes share a plan; any other change leaves the one in hand made for a mode no longer in force.
+    held.owes_plan = held.owes_plan or (was is not None and not {was, mode} <= set(SOLVING_MODES))
     note_mode_change(coord, was, mode)  # #1935: the mode's settling tail; ADR-005: told a restored one
     if was is not None:
         await off_restore.async_mode_change(coord.hass, coord.entry, config, was, mode)
@@ -704,6 +710,29 @@ async def mode_moved(coord: Any, mode: str, config: Any, *ledgers: Any) -> None:
         # The plan stops being what runs, so its unmatured promises (T5 #16) are void.
         for ledger in ledgers:
             ledger.void_pending()
+
+
+def mode_restored(coord: Any, mode: str) -> None:
+    """The stored mode is back: the learners are told it as it lands, and no change is made of it (ADR-005)."""
+    note_mode_change(coord, None, mode)
+    held_for(coord).mode_told = mode
+
+
+def handed_on(coord: Any) -> Any:
+    """What a reload hands the next instance: the payload last published, marked stale where its plan is owed or let go."""
+    held = held_for(coord)
+    return {**coord.data, "plan_stale": True} if held.owes_plan or held.void else coord.data
+
+
+def taken_over(coord: Any, handover: Mapping[str, Any] | None, state: away_mode.AwayState) -> bool:
+    """Whether the next instance may publish ``handover`` at once. A plan let go before the reload, or made under
+    another Away, stays owed here too: no plan after it, and the pump is given back as it would have been."""
+    if handover is None:
+        return False
+    held, same = held_for(coord), away_mode.published_under(state, away_mode.wish_of(coord), handover)
+    held.void = same and handover.get("plan_stale") is True
+    held.owes_plan = held.void or not same
+    return same
 
 
 def no_plan_came(coord: Any) -> None:
@@ -731,12 +760,23 @@ def _parse_until(raw: Any) -> datetime | None:
     return stored_instant(raw, dt_util.DEFAULT_TIME_ZONE)
 
 
+def _parse_epoch(raw: Any) -> datetime | None:
+    """The end of a wish under ``WISHES_KEY``, in the home's zone (``store_schema.DOMAINS`` says why a number)."""
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        return None
+    try:
+        return datetime.fromtimestamp(raw, dt_util.DEFAULT_TIME_ZONE)
+    except (OverflowError, ValueError, OSError):
+        return None
+
+
 def _store_payload(held: BoostState) -> dict[str, Any]:
     """What ``persist`` stores: an install that never boosted stores what it always did."""
     payload: dict[str, Any] = {}
     for wish in held.book.held.values():
         record = wish.as_record()
         if (prefix := _FLAT.get(wish.kind)) is None:
+            record["until"] = None if wish.until is None else wish.until.timestamp()
             payload.setdefault(WISHES_KEY, {}).setdefault(wish.kind, {})[wish.target] = record
             continue
         payload[prefix + wish.target] = record
@@ -797,7 +837,7 @@ def _adopt_stored(held: BoostState, raw: Mapping[str, Any], now: datetime, newer
     """The stored document onto ``held``, by the one reader. What lies on the action and ended while Home
     Assistant was down ends here, and pays; what lies on a plan ends at the first cycle, which tells it."""
     for kind, target, record, length in _stored_records(raw):
-        wish = None if kind == newer else wishes.read_record(kind, target, record, _parse_until)
+        wish = None if kind == newer else wishes.read_record(kind, target, record, _parse_until if kind in _FLAT else _parse_epoch)
         if wish is not None:
             held.book.put(replace(wish, start=None if length is None or wish.until is None else utc_shift(wish.until, -length)))
     held.ignore_extheat_block = raw.get("ignore_extheat_block") is True
