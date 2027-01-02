@@ -15,7 +15,7 @@ Repair tried for both, `harness/repair.patch` (3 files, 9 lines): a count of cal
 - Null: 60 houses of my own draw, boosts and hand changes in them, 4957 calls: same calls, order, values and minutes; only number text differs (45 for 45.0).
 - Coverage marker: the machine's, as far as it can be shown. The check is green here whole at the head and 8 of 8 alone at 3e772162f00f. It reddens where `python` is not on the path or HEAD moves during the run; which of them the builder met is not in his logs.
 - Typing error: the hold ledger's own. `off_restore._shows` is its function since a7838d0513 and is not in this tree; `typing_ruler.py` passes here.
-- Whole at the head, exit 0: entities.py 3534 checks, features_actuation.py 820, features_cycle.py 112, doc_claims.py 493, structure.py passed; features.py still running.
+- Whole at the head, exit 0: entities.py 3534 checks, features.py 6456, features_actuation.py 820, features_cycle.py 112, doc_claims.py 493, structure.py passed.
 
 ## Notes
 - Note: main at 463533c559 conflicts in `tests/closures.json` (`tests/assistant.py`); the hold ledger's branch has it resolved. Carry: R13-SEAM-WRITE-DOOR
