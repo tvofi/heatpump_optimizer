@@ -2,3 +2,4 @@
 1798893363 HB alive
 1798893364 HB waits for done-fetch
 1798893634 HB waits for done-rv
+1798893642 HB join read, 5 planted faults running; main conflicts with the head
