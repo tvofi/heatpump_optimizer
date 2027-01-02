@@ -207,6 +207,7 @@ class Piece(NamedTuple):
     fee: float | None
     scenario_price: float | None
     surplus: float | None
+    start: datetime | None = None
 
 
 #: (hours, price per kWh, PV surplus kW) stretches a draw is priced over.
@@ -258,6 +259,11 @@ class Metered(NamedTuple):
     #: The resistive carve-out's line and kWh, ``("", 0.0)`` with none.
     resistive: tuple[str, float]
     draw_kw: float
+
+    def totals(self) -> dict[str, float]:
+        """The running kWh totals this interval adds to."""
+        return {"space_energy_kwh": self.energy_kwh - self.dhw_kwh, "dhw_energy_kwh": self.dhw_kwh,
+                "total_energy_kwh": self.energy_kwh}
 
 
 def drawn(triples: Triples, export_price: float | None, draw_kw: float) -> tuple[float, float | None]:
@@ -316,7 +322,8 @@ def _part_of(found: Sequence[tuple[datetime, Piece]]) -> SettledPart:
     """One part from ``(start, piece)`` pairs."""
     pieces = tuple(piece for _, piece in found)
     hours = [p.hours for p in pieces]
-    spot, fee, scenario = (_mean_of([p[i] for p in pieces], hours) for i in (1, 2, 3))
+    spot, fee, scenario = (_mean_of(column, hours) for column in (
+        [p.spot for p in pieces], [p.fee for p in pieces], [p.scenario_price for p in pieces]))
     return SettledPart(found[0][0], sum(hours), spot, fee, scenario, pieces)
 
 
@@ -351,9 +358,9 @@ def interval_parts(
     for lo, hi in zip(cuts, cuts[1:] or cuts):
         row = next((r for r, x in zip(reversed(rows), reversed(offsets)) if x <= lo), rows[0])
         when = utc_shift(start, timedelta(seconds=lo))
-        values = [finite_float(v) for v in row[1:]]
-        key = (month_key(when), *(v is None for v in values[:3]))
-        groups.setdefault(key, []).append((when, Piece((hi - lo) / 3600.0, *values)))
+        spot, fee, scenario, surplus = (finite_float(v) for v in row[1:])
+        key = (month_key(when), spot is None, fee is None, scenario is None)
+        groups.setdefault(key, []).append((when, Piece((hi - lo) / 3600.0, spot, fee, scenario, surplus, when)))
     return [_part_of(pieces) for pieces in groups.values()]
 
 

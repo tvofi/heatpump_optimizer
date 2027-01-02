@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/day_record.py:Held.until BOOLOP 36e504ab",
+  "killed_by": "tests/features_surface.py",
+  "old": "        known = self.value is not None and now - self.at <= HELD_MAX_S",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`known = self.value is not None or now - self.at <= HELD_MAX_S`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

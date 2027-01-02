@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/day_record.py:<module> GUARD_OFF e1433e05",
+  "old": "if TYPE_CHECKING:",
+  "reason": "Equivalent (GUARD_OFF, `if False:`). TYPE_CHECKING is False whenever day_record.py runs, so the imports under it are skipped either way, and `from __future__ import annotations` keeps the names they bind out of evaluation.",
+  "verdict": "equivalent"
+}
