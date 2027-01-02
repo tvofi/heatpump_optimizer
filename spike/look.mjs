@@ -123,6 +123,29 @@ const plain = (h) => h.replace(/<\/(div|li|span)>/g, " / ").replace(/<[^>]+>/g, 
   c.view.panBy(-400 * HOUR); for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 20));
   ok("the pan stops at 48 h", Math.abs(c._plot.windowStart - (now - 48 * HOUR)) < 1000, asked.join());
 }
+{
+  // Looked at five minutes before a new plan: the answer is young, yet the plan has moved two quarters on.
+  const back = (o, ms) => JSON.parse(JSON.stringify(o), (k, v) => (typeof v === "string" && /^\d{4}-\d\d-\d\dT/.test(v) ? new Date(Date.parse(v) - ms).toISOString() : v));
+  const full = fortnight[todayIs];
+  const older = { ...full, through: new Date(through - 1800000).toISOString(), space: full.space.slice(0, -2), dhw: full.dhw.slice(0, -2) };
+  const answers = { ...fortnight, [todayIs]: older };
+  const { c, asked, box } = make({ answers, states: rig.planStates(back(plan, 1800000)), at: now - 300000 });
+  c._onCardClick({}); await c.dayBar.go(-1);
+  const line = () => points(c, "space_slots").map((p) => p[0]).filter((x, i, a) => i < a.length - 1);
+  const whole = (t) => t.every((x, i) => !i || x - t[i - 1] === 900000);
+  const first = whole(line());
+  answers[todayIs] = full; box.ctx.Date = rig.frozenDateClass(Date, now);
+  c.hass = { ...c._hass, states: rig.planStates(plan) };
+  for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 20));
+  ok("a new plan asks again for today, once, and no quarter is missing between", first && whole(line()) && asked.join() === "today,today", `${asked.join()}; ${line().length} steps`);
+}
+{
+  const { c } = make(); c._onCardClick({});
+  const held = Object.values(c).find((v) => v && typeof v === "object" && typeof v.draft === "function");
+  const draft = held.draft(); held.dirty = true; const text = JSON.stringify(draft);
+  await c.dayBar.go(-1); await c.dayBar.go(-1); await c.dayBar.go(1); await c.dayBar.go(1);
+  ok("an unsaved try waits while a day is looked at", held.dirty === true && held.draft() === draft && JSON.stringify(draft) === text && c.dayBar.day === null);
+}
 for (const [file, day, label] of [["hole", "2026-12-01", "three hours missing"], ["change_October", "2026-10-25", "25 hours"], ["change_March", "2027-03-28", "23 hours"], ["from_0920_on", "2026-12-01", "recorded from 09:20"]]) {
   const d = read(file);
   const at = Date.parse(d.end) + 30 * 60000 + 9 * HOUR;
