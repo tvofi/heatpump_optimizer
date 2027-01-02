@@ -1,0 +1,278 @@
+commit trial: engine + speed
+
+diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/thermal_model.py
+index 4f3491f14f..c755e8b521 100644
+--- a/custom_components/heatpump_optimizer/thermal_model.py
++++ b/custom_components/heatpump_optimizer/thermal_model.py
+@@ -36,13 +36,8 @@ from __future__ import annotations
+ import copy
+ import logging
+ import math
+-<<<<<<< 5a3ab74799 (test: pin the last three sites)
+-from collections.abc import Mapping, Sequence
+-from dataclasses import dataclass, field, replace
+-=======
+ from collections.abc import Callable, Mapping, Sequence
+-from dataclasses import astuple, dataclass, field, replace
+->>>>>>> 7b30ad8f5a (test: the comment on the counts' tolerance in shorter sentences (#5434))
++from dataclasses import dataclass, field, replace
+ from functools import partial
+ from typing import Any, NamedTuple, cast
+ 
+diff --git a/custom_components/heatpump_optimizer/zone_physics.py b/custom_components/heatpump_optimizer/zone_physics.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/zone_physics.py
+index f3731f4b04..21bd8172f9 100644
+--- a/custom_components/heatpump_optimizer/zone_physics.py
++++ b/custom_components/heatpump_optimizer/zone_physics.py
+@@ -884,13 +884,8 @@ class _PreparedPlant:
+         "params", "emitter_factor", "zones", "circuits", "places", "places_t", "slabs", "slabs_t",
+         "throttled", "k", "n_nodes", "u0", "u0_t", "u0_bytes", "eigh0",
+         "ratio_ratio", "root_prod", "area_share_t", "solar_share_t", "share_t", "share_sum",
+-<<<<<<< 5a3ab74799 (test: pin the last three sites)
+         "masses_t", "floors", "worst_1t", "worst_2t", "ops_cache",
+-        "limits_cache", "horizon_cache", "nzone_active", "stamp", "watch", "seen",
+-=======
+-        "masses_t", "two_floors_slabs", "worst_1t", "worst_2t", "ops_cache",
+-        "limits_cache", "horizon_cache", "nzone_active", "two_floors", "watch", "seen",
+->>>>>>> 7b30ad8f5a (test: the comment on the counts' tolerance in shorter sentences (#5434))
++        "limits_cache", "horizon_cache", "nzone_active", "watch", "seen",
+     )
+ 
+     def __init__(self, model: ThermalModel, emitter_factor: float) -> None:
+commit trial: + comfort-money (base of the solve record)
+
+diff --git a/tests/features_model.py b/tests/features_model.py
+remerge CONFLICT (content): Merge conflict in tests/features_model.py
+index 8f5c42473d..9ecffdf2bc 100644
+--- a/tests/features_model.py
++++ b/tests/features_model.py
+@@ -16937,7 +16937,6 @@ HeatPumpOptimizer(_gwy_cap_m, OptimizationConfig(horizon_hours=12, time_step_min
+ R.check("an outlet-capped store does not spin the greedy planner on a physically unreachable 0.1 K gap",
+         _gwy_steps[0] < 3000, f"steps={_gwy_steps[0]}")
+ 
+-<<<<<<< c27b3f3145 (trial: engine + speed)
+ R.section("R13-ONE-ENGINE-END: what is left of one engine")
+ from heatpump_optimizer import emitter_learning as _oz_el, emitters as _oz_em, learner_progress as _oz_lp, thermal_model as _oz_tm  # noqa: E402
+ from heatpump_optimizer import zone_groups as _oz_zg  # noqa: E402
+@@ -17071,7 +17070,7 @@ class _OzWeather(np.ndarray):
+ _oz_tm.ThermalModel(_oz_tm.ThermalParameters(dhw_enabled=True)).simulate_trajectory_with_dhw(
+     _oz_tm.ThermalState(), np.zeros(4), np.zeros(4), _oz_tm.WeatherSeries(outdoor_temps=np.zeros(4).view(_OzWeather)))
+ R.check("a trajectory with hot water copies no weather series", _OzWeather.copies == 0, f"{_OzWeather.copies}")
+-=======
++
+ R.section("#5184: a comfort weight from before the currency's own scale is restated once")
+ from heatpump_optimizer.comfort_learning import ComfortLearner as _CmLearner  # noqa: E402
+ from heatpump_optimizer import comfort_learning as _cm_cl  # noqa: E402
+@@ -17121,6 +17120,5 @@ R.check("#5184: a configuration that names no level prices in kronor, as every c
+         getattr(OptimizationConfig(), "money_level", None) == 1.0)
+ R.check("#5184: a restated learner is marked, at the krona's level too, so a later change of currency moves nothing",
+         _cm_kept == [True, True], repr(_cm_kept))
+->>>>>>> 6b675afc88 (test(comfort): the update's section stands before the last one, clear of the sections being added at the end (#5184))
+ 
+ sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
+commit trial: + solve record
+
+diff --git a/custom_components/heatpump_optimizer/emitter_learning.py b/custom_components/heatpump_optimizer/emitter_learning.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/emitter_learning.py
+index 9b499fe365..e2f2853260 100644
+--- a/custom_components/heatpump_optimizer/emitter_learning.py
++++ b/custom_components/heatpump_optimizer/emitter_learning.py
+@@ -339,48 +339,6 @@ def _zone_unit_draw(
+     return total, slab_kw, rad_kw, rad_xw
+ 
+ 
+-<<<<<<< 24289f9179 (trial: + comfort-money (base of the solve record))
+-def make_sample(
+-    p: ThermalParameters, hour: float, *, tank_c: float | None, outlet_c: float | None,
+-    rooms_c: tuple[float | None, ...], outdoor_c: float, pump_heat_kw: float | None,
+-    pump_on: bool, has_heat_meter: bool, has_outlet: bool,
+-    water_moves: tuple[bool, ...] | None = None,
+-    thermostat_open: tuple[float | None, ...] | None = None,
+-    separable: tuple[bool, ...] | None = None,
+-    refused: bool = False, room_frozen: bool = False, reading_valid: bool = True,
+-    unmetered_heat: bool = False, store_stopped_reason: str | None = None,
+-) -> Sample:
+-    """Build a :class:`Sample` using ``p``'s tank capacity, standing loss, and exchange."""
+-    k = len(zone_specs(p))
+-    return Sample(
+-        hour=hour, tank_c=tank_c, outlet_c=outlet_c, rooms_c=rooms_c, outdoor_c=outdoor_c,
+-        pump_heat_kw=pump_heat_kw, pump_on=pump_on, has_heat_meter=has_heat_meter, has_outlet=has_outlet,
+-        tank_capacity_kwh_per_k=buffer_capacity(p),
+-        tank_loss_kw=float(buffer_loss_kw(p, tank_c)) if tank_c is not None else 0.0,
+-        house_loss_scale=float(p.house_heat_loss_scale),
+-        exchange_kw_per_k=tuple(map(tuple, zone_arrays(p.zones).conductance.tolist())),
+-        water_moves=(True,) * k if water_moves is None else water_moves,
+-        thermostat_open=(None,) * k if thermostat_open is None else thermostat_open,
+-        separable=(True,) * k if separable is None else separable,
+-        refused=refused, room_frozen=room_frozen, reading_valid=reading_valid,
+-        unmetered_heat=unmetered_heat, store_stopped_reason=store_stopped_reason,
+-    )
+-=======
+-def _exchange_matrix(p: ThermalParameters) -> tuple[tuple[float, ...], ...]:
+-    if p.nzone_active:
+-        ids = {g.group_id: i for i, g in enumerate(p.zone_groups)}
+-        n = len(p.zone_groups)
+-        mat = [[0.0] * n for _ in range(n)]
+-        for i, g in enumerate(p.zone_groups):
+-            for other, cond in g.adjacency:
+-                j = ids.get(other)
+-                if j is not None and j != i:
+-                    mat[i][j] = mat[j][i] = float(cond)
+-        return tuple(tuple(row) for row in mat)
+-    return ((0.0, float(p.inter_zone_transfer)), (float(p.inter_zone_transfer), 0.0)) if p.two_zone_enabled else ((0.0,),)
+->>>>>>> 4e684befd1 (test(ledger): class_excess_loc 13932 to 13705 and module_excess_loc 16625 to 16385 fall; pins follow the lines)
+-
+-
+ def _nzone_vectors(params: ThermalParameters, state: Any, watch: Any) -> tuple[tuple[float | None, ...], tuple[float | None, ...], tuple[bool, ...]]:
+     groups = params.zone_groups
+     temps = tuple(state.zone_temperatures or ())
+@@ -446,7 +404,7 @@ def build_cycle_sample(
+         pump_heat_kw=store_heat_kw(meter.heat_kw, meter.served), pump_on=meter.pump_on, has_heat_meter=meter.has_meter, has_outlet=has_outlet,
+         tank_capacity_kwh_per_k=buffer_capacity(params),
+         tank_loss_kw=float(buffer_loss_kw(params, tank_c)) if tank_c is not None else 0.0,
+-        house_loss_scale=float(params.house_heat_loss_scale), exchange_kw_per_k=_exchange_matrix(params),
++        house_loss_scale=float(params.house_heat_loss_scale), exchange_kw_per_k=tuple(map(tuple, zone_arrays(params.zones).conductance.tolist())),
+         water_moves=water_moves, thermostat_open=calls, separable=separable,
+         refused=refused, room_frozen=flags.room_frozen,
+         reading_valid=tank_c is not None and outlet.ok_value is not None,
+diff --git a/tests/features_model.py b/tests/features_model.py
+index 62321bcebe..5c7b8a442c 100644
+--- a/tests/features_model.py
++++ b/tests/features_model.py
+@@ -16975,7 +16975,7 @@ R.check("the emitter learner books each zone group's loss as the engine gives it
+ # A conductance one group declares and one both declare: the learner's sample carries the engine's.
+ _oz_joined = _oz_tm.ThermalParameters(zone_groups=tuple(
+     _oz_zg.ZoneGroupSpec(f"g{k}", f"g{k}", adjacency=((f"g{1 - k}", kw),)) for k, kw in enumerate((0.1, 0.3))))
+-_oz_sampled = _oz_el.make_sample(_oz_joined, 0.0, tank_c=None, outlet_c=None, rooms_c=(), outdoor_c=0.0, pump_heat_kw=None, pump_on=False,
++_oz_sampled = make_sample(_oz_joined, 0.0, tank_c=None, outlet_c=None, rooms_c=(), outdoor_c=0.0, pump_heat_kw=None, pump_on=False,
+                                  has_heat_meter=False, has_outlet=False).exchange_kw_per_k
+ R.check("the emitter learner exchanges heat between the zones at the engine's conductance, the mean of two declared ones",
+         [list(row) for row in _oz_sampled] == _oz_zg.zone_arrays(_oz_joined.zones).conductance.tolist() == [[0.0, 0.2], [0.2, 0.0]], f"{_oz_sampled}")
+diff --git a/tests/guard_pins.py b/tests/guard_pins.py
+remerge CONFLICT (content): Merge conflict in tests/guard_pins.py
+index 6534ce9c70..a523ab19a8 100644
+--- a/tests/guard_pins.py
++++ b/tests/guard_pins.py
+@@ -9627,15 +9627,12 @@ def main() -> int:
+         R.check(name, ok)
+     for name, ok in _r13_floor_raise_pins().items():
+         R.check(f"R13-HOTFIX-LIVE-1 {name}", ok)
+-<<<<<<< 24289f9179 (trial: + comfort-money (base of the solve record))
+     for name, ok in _r13_step_kernel_pins().items():
+         R.check(f"R13-SEAM-STEP-KERNEL {name}", ok)
+     for name, ok in _r13_one_engine_pins().items():
+         R.check(f"R13-ONE-ENGINE-END {name}", ok)
+-=======
+     for name, ok in _r13_solve_record_pins().items():
+         R.check(f"R13-SEAM-SOLVE-RECORD {name}", ok)
+->>>>>>> 4e684befd1 (test(ledger): class_excess_loc 13932 to 13705 and module_excess_loc 16625 to 16385 fall; pins follow the lines)
+     for name, ok in _r12_p3_survivor_pins().items():
+         R.check(f"R12-P3 {name}", ok)
+     for name, ok in _r12_batch_e_kill36_pins().items():
+@@ -10939,7 +10936,7 @@ def _r12_batch_e_el_core_pins() -> dict[str, bool]:
+     zud_0 = el._zone_unit_draw(sp_mix, 40.0, 20.0, 22.0, 0.0)
+     zud_1 = el._zone_unit_draw(sp_mix, 40.0, 20.0, 22.0, 1.0)
+     # the exchange each sample carries: the engine's own matrix
+-    ex_nz, ex_one = (el.make_sample(
++    ex_nz, ex_one = (make_sample(
+         p, 0.0, tank_c=None, outlet_c=None, rooms_c=(), outdoor_c=0.0, pump_heat_kw=None, pump_on=False, has_heat_meter=False,
+         has_outlet=False).exchange_kw_per_k for p in (p_nz, ThermalParameters()))
+ 
+@@ -19982,7 +19979,6 @@ def _r13_floor_raise_pins() -> dict[str, bool]:
+     }
+ 
+ 
+-<<<<<<< 24289f9179 (trial: + comfort-money (base of the solve record))
+ def _r13_step_kernel_pins() -> dict[str, bool]:
+     """The one owner of a slab in series, of its rest and of a node's draw, at their edges: figures by hand."""
+     from heatpump_optimizer import emitters as em, valve_store as vs, zone_groups as zg
+@@ -20172,7 +20168,9 @@ def _r13_one_engine_pins() -> dict[str, bool]:
+         "a stored group refuses an unknown key that holds nothing, and takes a known one": "unknown floor" in lost[0] and lost[1] == "",
+         "learner_progress: an off learner says that its zone has no thermometer, and no freeze of another's": (
+             [(row["phase"], row["waiting_for"]) for row in (off, *others)] == [("off", "no_sensor:b"), ("off", None), ("off", None)]),
+-=======
++    }
++
++
+ def _r13_solve_record_pins() -> dict[str, bool]:
+     """The decisions of a solve on its record, each on stand-ins for the solves and builds around it (R13-SEAM-SOLVE-RECORD)."""
+     import heatpump_optimizer.optimizer as om
+@@ -20353,7 +20351,6 @@ def _r13_solve_record_pins() -> dict[str, bool]:
+             and tariff._plateau_aware_topk_sum_batch(np.array([[5.0, 5.0, 4.9, 1.0]]), 1)[0] < 5.0 - 1e-3 and tariff._plateau_aware_topk_sum_batch(np.array([[5.0]]), 1).tolist() == [5.0]),
+         "tariff.peak_cost: a day bills once where days are distinct, k is at least one and takes the windows there are": (
+             [charged(), charged(distinct_days=False), charged(distinct_days=False, peaks_averaged=9), charged(peaks_averaged=0)] == [40.0, 50.0, 70.0, 30.0]),
+->>>>>>> 4e684befd1 (test(ledger): class_excess_loc 13932 to 13705 and module_excess_loc 16625 to 16385 fall; pins follow the lines)
+     }
+ 
+ 
+diff --git a/tests/profiles.py b/tests/profiles.py
+index 7c371bfec6..e14286f38a 100644
+--- a/tests/profiles.py
++++ b/tests/profiles.py
+@@ -236,7 +236,8 @@ def make_sample(
+     unmetered_heat: bool = False, store_stopped_reason: str | None = None,
+ ):
+     """An emitter learner's ``Sample`` at ``p``'s tank capacity, standing loss and exchange, as ``build_cycle_sample`` fills it."""
+-    from heatpump_optimizer.emitter_learning import Sample, _exchange_matrix, buffer_capacity, buffer_loss_kw, zone_specs
++    from heatpump_optimizer.emitter_learning import Sample, buffer_capacity, buffer_loss_kw, zone_specs
++    from heatpump_optimizer.zone_groups import zone_arrays
+     k = len(zone_specs(p))
+     return Sample(
+         hour=hour, tank_c=tank_c, outlet_c=outlet_c, rooms_c=rooms_c, outdoor_c=outdoor_c,
+@@ -244,7 +245,7 @@ def make_sample(
+         tank_capacity_kwh_per_k=buffer_capacity(p),
+         tank_loss_kw=float(buffer_loss_kw(p, tank_c)) if tank_c is not None else 0.0,
+         house_loss_scale=float(p.house_heat_loss_scale),
+-        exchange_kw_per_k=_exchange_matrix(p),
++        exchange_kw_per_k=tuple(map(tuple, zone_arrays(p.zones).conductance.tolist())),
+         water_moves=(True,) * k if water_moves is None else water_moves,
+         thermostat_open=(None,) * k if thermostat_open is None else thermostat_open,
+         separable=(True,) * k if separable is None else separable,
+commit trial: the joined tests follow the solve record
+
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+index 7d0abf0165..1561811413 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -13412,7 +13412,7 @@ def _fr_solve(params, state=None, approach=False, blocked=False, fuel=False):
+ 
+     with spied(_DspOpt, "_compute_baseline_power"), spied(_DspOpt, "_settle_horizon"), \
+             spied(_DspOpt, "_solve_objectives"), spied(_DspOpt, "_build_result"), spied(_dsp_om, "_planned_fuel_sek"), \
+-            spied(_DspOpt, "_zone_walk"), spied(_dsp_om, "_shipped_and_received"), spied(_dsp_om.DhwPlanner, "_baseline_dhw_economics"):
++            spied(_dsp_om, "_zone_walk"), spied(_dsp_om, "_shipped_and_received"), spied(_dsp_om.DhwPlanner, "_baseline_dhw_economics"):
+         return opt.optimize(inputs=inputs), got, gave
+ 
+ 
+@@ -13435,14 +13435,14 @@ _fr_zoned = {"zone_groups": (_fr_zg.ZoneGroupSpec("a", "A", emitter_kind="slab",
+ _fr_walked = {}
+ for _fr_name, _fr_hot in (("space", False), ("hot water", True)):
+     _fr_plan, _fr_got, _fr_gave = _fr_solve({**_fr_zoned, "dhw_enabled": _fr_hot}, approach=True)
+-    (_, _fr_h, *_fr_draws), _ = _fr_got["_zone_walk"]
++    _fr_walk_of, _fr_air = _fr_gave["_solve_objectives"][0], _fr_gave["_zone_walk"][0]
+     # The shipped plan's own pass through ``_shipped_and_received``: what it ships, and of it what the house receives.
+     _fr_passed = [(out[2], *([] if out[1] is None else [out[1]])) for out in _fr_got["every _shipped_and_received"]
+                   if np.array_equal(out[0], _fr_plan.power_schedule)]
+     _fr_walked[_fr_name] = (
+-        len(_fr_draws), any(len(_fr_draws) == len(passed) and all(map(np.array_equal, _fr_draws, passed)) for passed in _fr_passed),
+-        not np.array_equal(_fr_draws[0], _fr_plan.power_schedule), min(float(np.sum(draw)) for draw in _fr_draws) > 0.0,
+-        _fr_gave["_zone_walk"][0].shape == (2, _fr_h.n_steps + 1))
++        len(_fr_passed[0]), any(np.array_equal(_fr_walk_of(*passed)["zone_air"][0], _fr_air) for passed in _fr_passed),
++        not np.array_equal(_fr_walk_of(np.asarray(_fr_plan.power_schedule), *_fr_passed[0][1:])["zone_air"][0], _fr_air),
++        min(float(np.sum(draw)) for draw in _fr_passed[0]) > 0.0, _fr_air.shape == (2, len(_fr_plan.power_schedule) + 1))
+ R.check(
+     "the zone groups' walk runs on the space draw the house receives, which is not the shipped one, and with hot water on the plan's hot water as well",
+     _fr_walked == {"space": (1, True, True, True, True), "hot water": (2, True, True, True, True)}, repr(_fr_walked))
+diff --git a/tests/guard_pins.py b/tests/guard_pins.py
+index a523ab19a8..80a3516567 100644
+--- a/tests/guard_pins.py
++++ b/tests/guard_pins.py
+@@ -20238,7 +20238,7 @@ def _r13_solve_record_pins() -> dict[str, bool]:
+     def polished(nfev):
+         restarts = []
+         with given(_lbfgsb_run=lambda _o, _b, x0, *_a: SimpleNamespace(x=x0, nfev=nfev), _lbfgsb_restart=lambda res, *_a: restarts.append(1) or res), \
+-                mock.patch.object(om.work, "current", lambda: SimpleNamespace(descents=lambda count, _n: (count, 5))):
++                mock.patch.object(om.work, "current", lambda: SimpleNamespace(budget=None, descents=lambda count, _n: (count, 5))):
+             om._multi_start_minimize(lambda x, *_a: float(x[0]), [np.array([1.0])], [(0.0, 4.0)])
+         return len(restarts)
+ 
