@@ -19,3 +19,7 @@ Ruled out
 - step-kernel-wip merged twice (696222f63b, 4f22da566f). Measurements run again after the first merge: structure, no-copies, archscore, comment ratchet. After the second: structure (re-recorded), comment ratchet. The gate is running on this head.
 - Live review F1 (sizing on default sensitivity), F3 (one-group radiators given a slab), F2 (told weather now priced) answered, with failing checks first.
 - Left: gate, pins (mutation_table), archscore on this head, BODY/RESULT, Fix done.
+
+## 01:49Z
+- Work in progress is handoff-wip/r13-sysid-one-fit at 0042f862. Open: live review note 5 (rain priced at nothing above 2 mm/h; a windy night must wait, not abort). Fixing now, failing checks first.
+- Then: gate (`GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=<merge-base> ./tests/run.sh`), `mutation_table.py --scope changed --pin-killed`, `--max 0`, archscore, BODY/RESULT, `Fix done:`.
