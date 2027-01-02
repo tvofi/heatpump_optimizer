@@ -5728,7 +5728,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "joining the approved solve record; take in handoff-wip/r13-served-split 0fba2bd3c4d before the final review",
+    "next_step": "joined 23c0c84286dc; one dearer plan in one house, tried on the new core first",
     "note": "seeded at the round 13 switch; prepared at r13/prewarm/LAUNCH-PLAN.md | set-files files ['custom_components/heatpump_optimizer/dhw_planner.py'] -> ['custom_components/heatpump_optimizer/dhw_planner.py', 'custom_components/heatpump_optimizer/dhw_charges.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/duty_ledger.py', 'custom_components/heatpump_optimizer/heat_energy.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/strings.json']; hot_files [] -> ['optimizer.py', 'strings.json'] | set-size M -> L | set-field class solver -> production | set-field kind feature -> defect",
     "pr": null
    }
@@ -6169,7 +6169,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "approved a984a235195c; being joined behind the write door",
+    "next_step": "joined with the write door b0be454ab66b; delta after the write door has merged",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-comments-tests): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10425,7 +10425,7 @@
     "branch": "",
     "commit": null,
     "last_step": "",
-    "next_step": "design 5662ca188ba1 done, review owed",
+    "next_step": "design approved 5662ca188ba1; built after its seven predecessors",
     "note": "P3 draft, plan/r13; overlap admitted (R12-TEXT-product-strings, R12-TEXT-comments-production, R13-HELP-PAGE, R13-CARD-HOUSE, R13-SETUP-BOX-SPACE, R13-CARD-HELPERS, R13-CARD-DRAWINGS, R13-CALENDAR-AND-SMALL, R13-HONEST-SAVING, R13-THERMOSTAT, R13-FIX-LOOP-READING, R13-MESSAGE-PATH, R13-SEAM-FEEDS, R13-SETTINGS-TABLE, R13-PRICE-SOURCES, R13-ALL-WELL, R13-SEAM-ENTITIES, R13-INPUT-RANKING): round 13 approved plan (plan/r13 e4dd4e526)",
     "pr": null
    },
@@ -10436,7 +10436,12 @@
    "findings": [],
    "after": [
     "R13-CARD-HOUSE",
-    "R13-INPUT-RANKING"
+    "R13-INPUT-RANKING",
+    "R13-HELP-PAGE",
+    "R13-ALL-WELL",
+    "R13-PRICE-SOURCES",
+    "R13-PAUSE",
+    "R13-LOOK-BACK"
    ],
    "files": [
     "custom_components/heatpump_optimizer/config_flow.py",
@@ -10455,7 +10460,8 @@
    "design": "owed",
    "carry": [
     "Night findings of 2 January for this group (R13-FIRST-HOUR). Check each at the group's current head before acting; a figure in a source is measured again, not carried. Say for each whether it is fixed, carried on or dismissed with a reason.\n- A first set-up registers the card's files with no guard, so a failure there would stop every home from starting. Source: probe/pre-t-par-e-first-hour@58b6e72317b RESULT.md.\n- First-hour's review also names the card page key in old homes, the radiators of zone groups and the pictures. Source: probe/pre-t-par-e-first-hour@58b6e72317b RESULT.md.\n- R13-FIRST-HOUR takes the sensor list out of the text that the input-ranking change puts it into (best_first, first_steps; line 39 of that note), so the list needs its own placeholder. Source: probe/pre-t-par-e-input-ranking@187f3c7ca0 RESULT.md.",
-    "Decided 2 January 2027 (owner: yes): a person in the home who is no administrator sees states and comfort, never the times of past days. So days gone by (pump runs, hot-water times, a saved day) are for administrators only, in the page and in the action behind it; a saved day names its zones by number and says at its top what it tells. The design's line that everyone signed in may step back is replaced by this."
+    "Decided 2 January 2027 (owner: yes): a person in the home who is no administrator sees states and comfort, never the times of past days. So days gone by (pump runs, hot-water times, a saved day) are for administrators only, in the page and in the action behind it; a saved day names its zones by number and says at its top what it tells. The design's line that everyone signed in may step back is replaced by this.",
+    "Design approved 5662ca188ba1 (probe/pre-t-review-design-r13-first-hour). Notes 1 to 3 are not optional.\n## Notes for the builder\n1. Switch plus set-point, pump type not declared: the three are indoor, power meter, compressor frequency, though either of the last two is enough. They push hot water out, Setup draws the frequency row only once it is assigned, so Assign finds no row to open, and with only the frequency sensor added the meter stays open (run). Cure: one step per need: skip the frequency row where the meter's row names it, tick when either is there; draw the frequency row where the ranking names it; add this house to test 3.\n   Carry: R13-FIRST-HOUR (item 1)\n2. `help_page.paths` also returns ways that are only watched: a compressor-speed entity in its default mode, pump control on observe, a valve that is read (run). The sentence would say the pump is steered. Cure: count only `commanded`, beside the note's list of ways; one test for each.\n   Carry: R13-FIRST-HOUR (item 2)\n3. The ranking ships `missing(all_absent=True)` in place of `without`. It leaves the room sensors in, so in all 15 kinds the list moves when rooms are listed (run). Cure: clear that key there too and use this one way; no `without`.\n   Carry: R13-FIRST-HOUR (item 3)\n4. Three zone groups with radiators only are still told of a floor return (run). `floor_heated` must ask the groups, as the note says; its home is now `_floor_return_helps`.\n   Carry: R13-FIRST-HOUR (item 4)\n5. `best_first` already stands on both pages, with its own headings, \"Needed\" among them, and needs `params`. Drop the note's heading \"Optional: ...\" above it, and do not print it twice.\n   Carry: R13-FIRST-HOUR (item 5)\n6. An older home that ticks the box gets the three steps too, and keeps them when it unticks (read). Say so in the box's help text in the settings. Both help texts also say that everyone who signs in sees the page; the line for a home that has not started sends people to settings only an administrator can open: \"ask an administrator\" for the others.\n   Carry: R13-FIRST-HOUR (item 6)\n7. With three ticks and nothing steering, the box stays for good in a home that wants advice only, in each browser until hidden. End it with the third tick; Health keeps the sentence.\n   Carry: R13-FIRST-HOUR (item 7)\n8. Pictures of the last page, page and steps (light, dark, phone, desktop) are owed by the contract and wait for the new front: due with commits 2 and 3, before the code review.\n   Carry: R13-FIRST-HOUR (item 8)\n9. decision: orchestrator, before dispatch. The roster still lacks the edge after R13-HELP-PAGE and the extra files, and lists `setup_page.py`. Add R13-ALL-WELL as well: the checklist's price and weather rows go because its line tells them. Serial after R13-PRICE-SOURCES, R13-PAUSE and R13-LOOK-BACK, as the note asks.\n   Carry: R13-FIRST-HOUR (item 9)"
    ],
    "architect_note": "The last page of setup and three steps on the card, both from the ranking. A dashboard the user made is never changed.",
    "brief": "The last page of setup and three steps on the card, both from the ranking. A dashboard the user made is never changed."
