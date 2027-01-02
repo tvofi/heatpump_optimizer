@@ -30,7 +30,7 @@ def scaled(p, k):
 def one(job):
     import logging
     logging.disable(logging.CRITICAL)
-    name, season, ctl, sched, loss, cap, days, restart, cycle, pump = job
+    name, season, ctl, sched, loss, cap, days, restart, cycle, pump, event = job
     # pump: 'meter' draws 1.2 times the plan for the plan's heat, 'more' draws and heats 1.2 times, 'poor' gives 0.8 of the heat
     warms, draws = {'': (1.0, 1.0), 'meter': (1.0, 1.2), 'more': (1.2, 1.2), 'poor': (0.8, 1.0)}[pump]
     import kinds
@@ -75,36 +75,46 @@ def one(job):
         if k == lead * 96:
             first = heat(s) - heat(t)
         book = k >= lead * 96
+        # event, from 06:00 on the third booked day: away (16 degrees for four days, both houses), pause (a day nobody settles,
+        # the house on its own thermostat), boost (the pump at full power for three hours, the other house not)
+        since = (k - (lead + 2) * 96 - 24) / 4.0
+        away, paused, boosted = event == "away" and 0 <= since < 96, event == "pause" and 0 <= since < 24, event == "boost" and 0 <= since < 3
+        goal, aim = (16.0, 16.0) if away else (want[q], want[q] if paused else act[q])
         # the command: the thermostat's own power from the measured state, held for the cycle
         ser = WeatherSeries(**dict(zip(("outdoor_temps", "wind_speeds", "precipitation", "solar_radiation"), (np.full(n, float(v)) for v in w))))
-        kws = opt._compute_baseline_power(ser, s, DT, arr(act[q], n), start=H.beside(s, None))[0]
-        kw = float(np.mean(kws))
+        kws = opt._compute_baseline_power(ser, s, DT, arr(aim, n), start=H.beside(s, None))[0]
+        kw = p.max_electrical_power if boosted else float(np.mean(kws))
         end = s
         for _ in range(n):
             end = drive(end, kw * warms, w)
         tkw = 0.0
-        tks = opt._compute_baseline_power(ser, t, DT, arr(want[q], n), start=H.beside(t, None))[0]
+        tks = opt._compute_baseline_power(ser, t, DT, arr(goal, n), start=H.beside(t, None))[0]
         tkw = float(np.mean(tks))
+        apart = heat(s) - heat(t)
         for _ in range(n):
             t = drive(t, tkw * warms, w)
         if restart and k % int(restart * 4) == 0:
             kept = None
-        kept, ckw, cheat = H.settle(opt, kept, s, end, kw, w, cycle, vec(want[q]))
+        if paused:
+            s, kept, book = end, None, False
+            continue
+        kept, ckw, cheat = H.settle(opt, kept, s, end, kw, w, cycle, vec(goal))
         if book:
-            held = opt._compute_baseline_power(ser, s, DT, arr(want[q], n))[0]
+            held = opt._compute_baseline_power(ser, s, DT, arr(goal, n))[0]
             pred = s
             for _ in range(n):
                 pred = model.simulate_step(pred, kw, *w, DT)
             e = cycle * float(np.mean([px[(q + j) % 96] for j in range(n)]))
             tot["paid"] += (kw + WATER) * draws * e; tot["kwh"] += (kw + WATER) * draws * cycle; tot["true"] += (tkw + WATER) * draws * e; tot["plan"] = tot.get("plan", 0.0) + (kw + WATER) * cycle
             tot["today"] += (float(np.mean(held)) + WATER) * e; tot["carried"] += (ckw + WATER) * e
+            tot["true_heat"] = tot.get("true_heat", 0.0) + heat(end) - heat(t) - apart
             tot["t_heat"] += heat(pred) - heat(s); tot["c_heat"] += cheat
             tot["cop"] += model.compute_cop(w[0]); tot["k"] += 1
         s = end
     cop = tot["cop"] / tot["k"]
     scale = tot["kwh"] / tot["plan"]  # the row's own calibration to the meter
     each = tot["paid"] / tot["kwh"] / cop if tot["kwh"] > 0 else 0.0
-    truth = tot["true"] - tot["paid"] + (heat(s) - heat(t) - first) * each
+    truth = tot["true"] - tot["paid"] + tot["true_heat"] * each
     return job, {"bill": tot["paid"], "truth": truth, "today": tot["today"] * scale - tot["paid"] + tot["t_heat"] * each * scale,
                  "carried": tot["carried"] * scale - tot["paid"] + tot["c_heat"] * each * scale}
 
@@ -113,15 +123,15 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("--days", type=int, default=30); a.add_argument("--houses", default=""); a.add_argument("--seasons", default="winter,spring,summer")
     a.add_argument("--jobs", type=int, default=4); a.add_argument("--ctl", default="plain,shift"); a.add_argument("--sched", default="0,1")
-    a.add_argument("--real", default="1,1.15,0.87,windows"); a.add_argument("--restart", type=float, default=0); a.add_argument("--pump", default=""); a.add_argument("--cycle", type=float, default=0.5)
+    a.add_argument("--real", default="1,1.15,0.87,windows"); a.add_argument("--restart", type=float, default=0); a.add_argument("--pump", default=""); a.add_argument("--event", default=""); a.add_argument("--cycle", type=float, default=0.5)
     o = a.parse_args()
     import kinds
     names = [h for h in kinds.houses() if "dhw" not in h and all(x in h for x in o.houses.split("+") if x)]
-    jobs = [(h, s, c, int(f), 1.0 if r == "windows" else float(r), 24.5 if r == "windows" else None, o.days, o.restart, o.cycle, pu)
+    jobs = [(h, s, c, int(f), 1.0 if r == "windows" else float(r), 24.5 if r == "windows" else None, o.days, o.restart, o.cycle, pu, o.event)
             for h in names for s in o.seasons.split(",") for c in o.ctl.split(",") for f in o.sched.split(",") for r in o.real.split(",") for pu in o.pump.split(",")]
     print(f"{'house':22s} {'season':7s} {'run by':6s} {'night':5s} {'real loss':9s} {'bill':>8s} {'truth':>8s} | {'today':>8s} {'off':>8s} | {'carried':>8s} {'off':>8s}")
     with ProcessPoolExecutor(o.jobs) as ex:
-        for (h, s, c, f, l, cap, *_, pu), r in ex.map(one, jobs):
+        for (h, s, c, f, l, cap, *_, pu, _ev), r in ex.map(one, jobs):
             print(f"{h:22s} {s:7s} {c:6s} {'19.5' if f else '21':5s} {('windows' if cap else f'x{l:.2f}') + (' ' + pu if pu else ''):9s} {r['bill']:8.1f} {r['truth']:8.1f} | {r['today']:8.1f} {r['today'] - r['truth']:+8.1f} | {r['carried']:8.1f} {r['carried'] - r['truth']:+8.1f}", flush=True)
 
 

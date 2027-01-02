@@ -1,0 +1,12 @@
+[carried] mild exact room 2 0
+mild exact room : 2 days, room 19.5..21.5, room heat bought 16.2 kWh/day, hot water 5.5; cycles without a plan 0
+   booked as heat kept -27.4 kWh; the integration's own start states rose -22.1; the plant -32.6   (-2.7 kWh a day never kept)
+   the plan's weather beside the house's, largest gap in a step: sun 8 W/m2, outdoors 0.0 K
+   the thermostat's room heat: booked 19.67 kWh/day, a real one in this house 21.22; error of the thermostat's bill -14.16 a day
+   paid 16.02 a day at 0.74 per kWh, COP 3.02; kept beyond the thermostat house -27.6 kWh
+   planned   books   -22.7 kWh: saving wrong by -13.56 a day, -407 a month
+   measured  books   -22.1 kWh: saving wrong by -13.49 a day, -405 a month
+   idle      books   -22.7 kWh: saving wrong by -13.56 a day, -407 a month
+   whole row: paid 32.04, saving 68.89, of it heat left in the house -6.71, comfort 0.15
+   CARRIED: thermostat's room bill 86.61, really 86.29; heat beyond the thermostat's booked -27.4 kWh, really -27.6; stated 68.89, truth 68.53, off +0.36
+   model at the end: loss 0.1500 (start 0.1500), window area 10.00 (start 10.00)

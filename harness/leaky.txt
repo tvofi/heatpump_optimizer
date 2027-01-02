@@ -1,0 +1,12 @@
+1z 500 l valve         winter  plain  19.5  x1.15       1716.1      0.0 |    -53.2    -53.2 |     -0.1     -0.1
+1z 500 l valve         winter  shift  19.5  x1.15       1437.4    277.1 |    191.5    -85.6 |    278.5     +1.4
+1z 500 l set valve     winter  plain  19.5  x1.15       1716.1      0.0 |    -53.2    -53.2 |     -0.1     -0.1
+1z 500 l set valve     winter  shift  19.5  x1.15       1437.4    277.1 |    191.5    -85.6 |    278.5     +1.4
+2z 500 l valve         winter  plain  19.5  x1.15       1983.3      0.0 |    -24.5    -24.5 |     -0.5     -0.5
+2z 500 l valve         winter  shift  19.5  x1.15       1875.1    107.6 |     70.3    -37.3 |    107.0     -0.6
+2z 500 l set valve     winter  plain  19.5  x1.15       1983.3      0.0 |    -24.5    -24.5 |     -0.5     -0.5
+2z 500 l set valve     winter  shift  19.5  x1.15       1875.1    107.6 |     70.3    -37.3 |    107.0     -0.6
+2z 500 l read valve    winter  plain  19.5  x1.15       1983.3      0.0 |    -24.5    -24.5 |     -0.5     -0.5
+2z 500 l read valve    winter  shift  19.5  x1.15       1875.1    107.6 |     70.3    -37.3 |    107.0     -0.6
+2z small pump valve    winter  plain  19.5  x1.15        935.3      0.0 |     10.6    +10.6 |      0.0     +0.0
+2z small pump valve    winter  shift  19.5  x1.15        935.3     -3.3 |      7.7    +11.0 |     -3.8     -0.5
