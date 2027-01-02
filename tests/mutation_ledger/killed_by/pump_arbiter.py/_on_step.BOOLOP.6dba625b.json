@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_on_step BOOLOP 6dba625b",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    gap = held.coarse_gap_k(finite_float(getattr(inp.state, \"space_start_hysteresis_k\", None)), step, now) if step > FEEDBACK_DOWN_K and heard else 0.0",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`gap = held.coarse_gap_k(finite_float(getattr(inp.state, \"space_start_hysteresis_k\", None)), step, now) if step > FEEDBACK_DOWN_K or heard else 0.0`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
-}

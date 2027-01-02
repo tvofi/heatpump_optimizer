@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:_running RETURN_DEL a8227ccf",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return out",
+  "reason": "RETURN_DEL (`pass`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL the loop asks for a write where its target is another than what stands there, by however little, and for none where it is the same (D16-s2-75)  [[(None, 36."
+}

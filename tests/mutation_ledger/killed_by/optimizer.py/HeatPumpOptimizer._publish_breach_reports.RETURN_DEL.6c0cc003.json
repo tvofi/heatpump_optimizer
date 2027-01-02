@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports RETURN_DEL 6c0cc003",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return gaps if limited else None",
+  "reason": "RETURN_DEL (`pass`), applied in a copy of the tree and the sections of tests/guard_pins.py on this rule run alone, green before: AttributeError: 'types.SimpleNamespace' object has no attribute 'band_low_kw'."
+}

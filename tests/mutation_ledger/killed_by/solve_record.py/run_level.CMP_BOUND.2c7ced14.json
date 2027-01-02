@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_record.py:run_level CMP_BOUND 2c7ced14",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if held_kw is None or held_kw <= params.min_electrical_power or probe_install(config).plan_writes_power():",
+  "reason": "CMP_BOUND (`if held_kw is None or held_kw < params.min_electrical_power or probe_install(config).plan_writes_power():`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: a solve takes the level up only where no step of its horizon is limited under it (one step, a night's window), where it is over the pump's own lowes."
+}

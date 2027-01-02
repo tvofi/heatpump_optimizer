@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:band_floor_kw RETURN_DEL 9ea6298b",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return params.min_electrical_power if params.band_low_kw is None else params.band_low_kw",
+  "reason": "RETURN_DEL (`pass`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: without a level a solve is given the same objects; on one it books whole runs from it, and the pump's efficiency and curve are read off its own band."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:_stopped GUARD_OFF 5c0d1ccb",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if p.start_c is None or utc_elapsed_seconds(p.now, rec.start) >= FEEDBACK_START_HOLD.total_seconds():",
+  "reason": "GUARD_OFF (`if False:`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: TypeError: '<' not supported between instances of 'NoneType' and 'float'."
+}

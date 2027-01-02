@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:FeedbackRun.heard GUARD_OFF cd40a885",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        if age is None:",
+  "reason": "GUARD_OFF (`if False:`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: TypeError: unsupported operand type(s) for -: 'datetime.datetime' and 'NoneType'."
+}

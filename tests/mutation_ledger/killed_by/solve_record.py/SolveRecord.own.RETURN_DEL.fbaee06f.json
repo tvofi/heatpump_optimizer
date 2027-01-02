@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_record.py:SolveRecord.own RETURN_DEL fbaee06f",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        return replace(self, band=replace(self.band, run_level_kw=None))",
+  "reason": "RETURN_DEL (`pass`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: AttributeError: 'NoneType' object has no attribute 'inputs'."
+}

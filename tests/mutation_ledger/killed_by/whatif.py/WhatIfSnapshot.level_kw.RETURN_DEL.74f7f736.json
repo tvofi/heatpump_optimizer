@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/whatif.py:WhatIfSnapshot.level_kw RETURN_DEL 74f7f736",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        return None if held_start else solve_record.run_level(self.run_level_kw, self.config_raw, params, caps)",
+  "reason": "RETURN_DEL (`pass`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: while the loop holds 3.2 kW the plan is solved on it and says so, and an ask about now like the plan it is compared with; the fuse advisor, a price ."
+}

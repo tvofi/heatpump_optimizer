@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:LoopState.coarse_gap_k BOOLOP 52571486",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        if hyst_k is None or self.low_stop is not None and timedelta(0) <= now - self.low_stop < LOW_STOP_FOR:",
+  "reason": "BOOLOP (`if hyst_k is None or self.low_stop is not None or timedelta(0) <= now - self.low_stop < LOW_STOP_FOR:`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: ValueError: too many values to unpack (expected 2)."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:held_kw CLAMP_DROP 67b3ab10",
+  "killed_by": "tests/features_actuation.py",
+  "old": "                held[leg, k] = max(kw, least) if planned_draw_runs(kw, modulation_floor=in_force.duty_floor_kw) else 0.0",
+  "reason": "CLAMP_DROP (`held[leg, k] = (kw) if planned_draw_runs(kw, modulation_floor=in_force.duty_floor_kw) else 0.0`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: what the pump runs until the plan lands counts at the level it holds, or at the plan's own figure where that is higher."
+}

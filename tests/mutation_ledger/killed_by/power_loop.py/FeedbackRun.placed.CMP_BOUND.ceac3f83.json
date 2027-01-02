@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:FeedbackRun.placed CMP_BOUND ceac3f83",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        self.low = max(floor, level - gap_k) <= last < out and short_kw <= RAISE_KW and now - since < RAISE_AFTER",
+  "reason": "CMP_BOUND (`self.low = max(floor, level - gap_k) < last < out and short_kw <= RAISE_KW and now - since < RAISE_AFTER`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: a pump over its plan keeps the loop's last value and the water does not pull it up, as deep as its hysteresis of 5 K less 0.5; 0.4 kW under its plan. Each of the 4 sites under this anchor was killed."
+}

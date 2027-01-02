@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:FeedbackRun.placed CMP_BOUND cc7d552e",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        since = now if short_kw < 0.0 else self.raise_at or now",
+  "reason": "CMP_BOUND (`since = now if short_kw <= 0.0 else self.raise_at or now`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: a draw at or under its plan gets the higher value on a coarse step once it has wanted it for eight minutes in a row, or at once where it is over 0.3."
+}

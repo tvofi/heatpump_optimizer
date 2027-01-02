@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_on_step RETURN_DEL a385c27e",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    return rec.placed(out, cast(float, _bounded(inp, \"space_setpoint\", least := _feedback_bounds(rec, inp, -math.inf)[0], lo=least, hi=hi)), level, gap, short_kw, now) if gap else out",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
-}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_pipeline.py:SolvePipeline._under_minimum CMP_BOUND 631f2ea8",
+  "killed_by": "tests/features_cycle.py",
+  "old": "        return result.room_gap_k > UNDER_K and not self.reads.released() and not solve_gate.mode_superseded(self.reads.gate(), self.reads.mode())",
+  "reason": "CMP_BOUND (`return result.room_gap_k >= UNDER_K and not self.reads.released() and not solve_gate.mode_superseded(self.reads.gate(), self.reads.mode())`), applied in a copy of the tree and the sections of tests/features_cycle.py on this rule run alone, green before: FAIL #5064: a plan on the level the pump holds that goes more than 0.05 K under the comfort floor is solved beside the house's own, and the one that stays close."
+}

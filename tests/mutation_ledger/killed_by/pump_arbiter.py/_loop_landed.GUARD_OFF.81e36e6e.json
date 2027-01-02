@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_loop_landed GUARD_OFF 81e36e6e",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if slot == \"space_setpoint\" and power_loop.landed(held.loop, value, recorded and recorded[0]) and recorded:",
+  "reason": "GUARD_OFF (`if False:`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL a feedback target is due however small its move, and the run books it as sent only once it landed (D16-s2-75)  [((None, None, 36.0, True), (None, None, Non."
+}

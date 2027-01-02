@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:_is_idle BOOLOP 41b53d86",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return drawn_kw is not None and is_plan_idle_reading(drawn_kw, split, float(params.min_electrical_power), blocked=blocked)",
+  "reason": "BOOLOP (`return drawn_kw is not None or is_plan_idle_reading(drawn_kw, split, float(params.min_electrical_power), blocked=blocked)`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL both ends of the idle range: a pump idling at 0.15 kW (under RUNNING_FLOOR_KW / IDLE_MARGIN) keeps every run at 0.26 kW, as before; eleven idle readings, o."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:landed BOOLOP 92d2960e",
+  "killed_by": "tests/features_actuation.py",
+  "old": "            stays = leg == _SPACE and params.band_low_kw is not None",
+  "reason": "BOOLOP (`stays = leg == _SPACE or params.band_low_kw is not None`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: on a level a plan that books more than it asks for what it booked; null: without a level the rest of the step makes up the part that is over  [((1.6."
+}

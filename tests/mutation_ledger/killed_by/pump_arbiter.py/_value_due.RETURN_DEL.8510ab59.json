@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_value_due RETURN_DEL 8510ab59",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return not recorded or _differs(slot, recorded[0], value) or (slot == \"space_setpoint\" and power_loop.wants(held.loop, value))",
+  "reason": "RETURN_DEL (`pass`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL actuation-feedback P2 (#7/#10): no-mode-select 4 kW HW draw from 44 C and 2.0 K hysteresis cells pin exactly 1 HW start  [((1, 41.8), (3, 45.3), (0, 44.0),."
+}

@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback_stopped CLAMP_DROP 35a1d26f",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    return base if lift is None else min(base, lift if low_lim is None else max(lift, low_lim))",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`return base if lift is None else (base)`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=3. Each of the 2 sites under this anchor was killed."
-}

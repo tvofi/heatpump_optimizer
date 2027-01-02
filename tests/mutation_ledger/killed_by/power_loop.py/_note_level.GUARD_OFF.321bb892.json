@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:_note_level GUARD_OFF 321bb892",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if over and rec.near_at is not None and age >= -METER_EVERY and p.now - max(age, timedelta(0)) - rec.near_at >= HELD_AFTER:",
+  "reason": "GUARD_OFF (`if False:`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: a draw that stays over what the plan asks for a quarter of an hour, where the step has no value under the water, is the level this run holds, until ."
+}

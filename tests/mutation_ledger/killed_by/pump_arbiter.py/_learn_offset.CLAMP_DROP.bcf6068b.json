@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_learn_offset CLAMP_DROP bcf6068b",
-  "killed_by": "tests/features_actuation.py",
-  "old": "        held.offset_k = min(max(held.offset_k + step, -FEEDBACK_OFFSET_K), FEEDBACK_OFFSET_K)",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`held.offset_k = (max(held.offset_k + step, -FEEDBACK_OFFSET_K))`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2. Each of the 2 sites under this anchor was killed."
-}

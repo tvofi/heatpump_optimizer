@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports CMP_BOUND 83c5df35",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        planned = trajectory[1:] if trajectory.size > n_steps else trajectory",
+  "reason": "CMP_BOUND (`planned = trajectory[1:] if trajectory.size >= n_steps else trajectory`), applied in a copy of the tree and the sections of tests/guard_pins.py on this rule run alone, green before: AttributeError: 'types.SimpleNamespace' object has no attribute 'band_low_kw'."
+}

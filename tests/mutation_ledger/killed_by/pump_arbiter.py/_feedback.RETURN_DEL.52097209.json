@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback RETURN_DEL 52097209",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return power_loop.step(held.loop, p)",
+  "reason": "RETURN_DEL (`pass`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL point1_ceiling_outer_clamp: LoopLimits keeps hi outer and _feedback never exceeds hi (offset + fractional step)  [((46.7, 44.0), None, 40.0, (45.2, 44.0), ."
+}

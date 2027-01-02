@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:adopt_cut GUARD_OFF e89e935c",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if value > cast(float, rec.prev_c):",
+  "reason": "GUARD_OFF (`if False:`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL the controller's cut of a loop write, read between what it replaced and the write, 0.3 K wider at each end, bounds the rest of the run on that side; any ot."
+}
