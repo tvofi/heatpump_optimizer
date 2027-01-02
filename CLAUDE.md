@@ -118,7 +118,7 @@ Under `dev/governance/roles/`.
 | `designer.md` | designs an L or XL group with no approved design before its fixer, pipelined behind its last predecessor: the architect note at `design/<group>`, never production code |
 | `design-review.md` | reviews that note at its handoff SHA; only `Design review: approve` dispatches the fixer; a third `revise` sends the designer to re-cut |
 | `architect-planner.md` | P3 from round 11: triages verified findings, groups by owning seam, plans moves to the archscore target |
-| `plan-review.md` | attacks that plan; `Plan review: approve` sends it to the owner; after two `revise` rounds the open points go too |
+| `plan-review.md` | attacks that plan; it goes to the owner on `Plan review: approve`, or with the open points after two `revise` rounds |
 | `proposal-triage.md` | rules the round's proposals at its end, on cost/benefit |
 | `standing.md` | the standing seats' shared terms |
 | `standing-merge.md` | runs merges, critical path first, never choosing them |
