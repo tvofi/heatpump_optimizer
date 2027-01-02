@@ -1034,6 +1034,7 @@ async def _lg_base_scn(way):
     """The mode the base is noted under: after a cycle, a solve in which it was chosen, and a cycle whose reads failed."""
     c = _r11ar_coord(_r11ar_hass(), FakeEntry(data=_r11ar_config(), entry_id=f"fhlg_{next(_R11AR_IDS)}"))
     await _r11ar_drive(c)
+    c._pipeline.effects.adopt(c._current_action, _R11AR_T0)
     plan = _fh_coordinator.boost.base_mode(c)
     await c.async_set_mode(_LG_COMFORT, refresh=False)
 
