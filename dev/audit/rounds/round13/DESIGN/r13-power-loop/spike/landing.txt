@@ -1,0 +1,181 @@
+# One solve: the pump holds 3.2 kW, the plan in force asks 0.6 (spike/rpl_lead.py). run: the three rules. asked: round 2's shape.
+floor      plan in force heats on                    solve at minute  5,   5 s, asked: level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+floor      plan in force heats on                    solve at minute  5,   5 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+floor      plan in force heats on                    solve at minute  5,  60 s, asked: level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 4.93
+floor      plan in force heats on                    solve at minute  5,  60 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+floor      plan in force heats on                    solve at minute  5, 180 s, asked: level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+floor      plan in force heats on                    solve at minute  5, 180 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+floor      plan in force heats on                    solve at minute  5, 400 s, asked: level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+floor      plan in force heats on                    solve at minute  5, 400 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+floor      plan in force heats on                    solve at minute 10,   5 s, asked: level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+floor      plan in force heats on                    solve at minute 10,   5 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+floor      plan in force heats on                    solve at minute 10,  60 s, asked: level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+floor      plan in force heats on                    solve at minute 10,  60 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+floor      plan in force heats on                    solve at minute 10, 180 s, asked: level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+floor      plan in force heats on                    solve at minute 10, 180 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+floor      plan in force heats on                    solve at minute 10, 400 s, asked: level 3.2, first step 0.00, lands in step 1: booked 0.00, asked 0.00
+floor      plan in force heats on                    solve at minute 10, 400 s, run  : level 3.2, first step 3.20, lands in step 1: booked 3.20, asked 3.20
+floor      plan in force stops at the next step      solve at minute 10, 400 s, asked: level 3.2, first step 0.00, lands in step 1: booked 0.00, asked 0.00
+floor      plan in force stops at the next step      solve at minute 10, 400 s, run  : level 0.0, first step 0.13, lands in step 1: booked 1.74, asked 1.96
+floor      plan in force hot water in the next step  solve at minute 10, 400 s, asked: level 3.2, first step 0.00, lands in step 1: booked 0.00, asked 0.00
+floor      plan in force hot water in the next step  solve at minute 10, 400 s, run  : level 0.0, first step 0.13, lands in step 1: booked 1.74, asked 1.96
+most a plan on the level asks over it and over what it booked, kW: {'asked': 1.733, 'run': 0.0}
+radiators  plan in force heats on                    solve at minute  5,   5 s, asked: level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute  5,   5 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute  5,  60 s, asked: level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 4.93
+radiators  plan in force heats on                    solve at minute  5,  60 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute  5, 180 s, asked: level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute  5, 180 s, run  : level 3.2, first step 0.00, lands in step 0: booked 0.00, asked 0.00
+radiators  plan in force heats on                    solve at minute  5, 400 s, asked: level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute  5, 400 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10,   5 s, asked: level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10,   5 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10,  60 s, asked: level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10,  60 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10, 180 s, asked: level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10, 180 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10, 400 s, asked: level 3.2, first step 0.00, lands in step 1: booked 3.20, asked 3.53
+radiators  plan in force heats on                    solve at minute 10, 400 s, run  : level 3.2, first step 3.20, lands in step 1: booked 3.20, asked 3.20
+radiators  plan in force stops at the next step      solve at minute 10, 400 s, asked: level 3.2, first step 0.00, lands in step 1: booked 3.20, asked 3.60
+radiators  plan in force stops at the next step      solve at minute 10, 400 s, run  : level 0.0, first step 0.60, lands in step 1: booked 2.41, asked 2.72
+radiators  plan in force hot water in the next step  solve at minute 10, 400 s, asked: level 3.2, first step 0.00, lands in step 1: booked 3.20, asked 3.60
+radiators  plan in force hot water in the next step  solve at minute 10, 400 s, run  : level 0.0, first step 0.60, lands in step 1: booked 2.41, asked 2.72
+most a plan on the level asks over it and over what it booked, kW: {'asked': 1.733, 'run': 0.0}
+
+# Each rule taken out alone, radiators: count (the gone part at the ask), reach (the level after its run), mean (the gone part made up on a level)
+WITHOUT count
+radiators  plan in force heats on                    solve at minute  5,   5 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute  5,  60 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute  5, 180 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute  5, 400 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10,   5 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10,  60 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10, 180 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10, 400 s, run  : level 3.2, first step 0.00, lands in step 1: booked 3.20, asked 3.20
+radiators  plan in force stops at the next step      solve at minute 10, 400 s, run  : level 0.0, first step 0.60, lands in step 1: booked 2.41, asked 2.72
+radiators  plan in force hot water in the next step  solve at minute 10, 400 s, run  : level 0.0, first step 0.60, lands in step 1: booked 2.41, asked 2.72
+WITHOUT reach
+radiators  plan in force heats on                    solve at minute  5,   5 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute  5,  60 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute  5, 180 s, run  : level 3.2, first step 0.00, lands in step 0: booked 0.00, asked 0.00
+radiators  plan in force heats on                    solve at minute  5, 400 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10,   5 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10,  60 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10, 180 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10, 400 s, run  : level 3.2, first step 3.20, lands in step 1: booked 3.20, asked 3.20
+radiators  plan in force stops at the next step      solve at minute 10, 400 s, run  : level 3.2, first step 3.20, lands in step 1: booked 3.20, asked 3.20
+radiators  plan in force hot water in the next step  solve at minute 10, 400 s, run  : level 3.2, first step 3.20, lands in step 1: booked 3.20, asked 3.20
+WITHOUT mean
+radiators  plan in force heats on                    solve at minute  5,   5 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute  5,  60 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute  5, 180 s, run  : level 3.2, first step 0.00, lands in step 0: booked 0.00, asked 0.00
+radiators  plan in force heats on                    solve at minute  5, 400 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10,   5 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10,  60 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10, 180 s, run  : level 3.2, first step 3.20, lands in step 0: booked 3.20, asked 3.20
+radiators  plan in force heats on                    solve at minute 10, 400 s, run  : level 3.2, first step 3.20, lands in step 1: booked 3.20, asked 3.20
+radiators  plan in force stops at the next step      solve at minute 10, 400 s, run  : level 0.0, first step 0.60, lands in step 1: booked 2.41, asked 2.72
+radiators  plan in force hot water in the next step  solve at minute 10, 400 s, run  : level 0.0, first step 0.60, lands in step 1: booked 2.41, asked 2.72
+
+# Closed loops, 1 day after 1 day of main, winter, flow set-point and sensor in whole degrees, LEAD_S as given, solves every 30 minutes (spike/r13_power_loop.py
+#   LEAD_S=60 ... --unit flow --row 'floor/winter_moderate' --phases 5 --hours 24 --settle 24 --arm rule --arm 'rule asked'). rule: the three rules. rule asked: round 2's.
+buffer        180 s, minute 10 main       over   9.6 of  22.1 kWh, cost +0.00 of 21.8, starts  1, coldest 18.74, under_h 0.0, tank 0.0; held at  7 solves, on a level  0; asked over both level and booked 0
+buffer        180 s, minute 10 rule asked over   2.1 of  20.0 kWh, cost +0.05 of 21.8, starts  2, coldest 18.74, under_h 0.0, tank 0.0; held at  3 solves, on a level  3; asked over both level and booked 0
+buffer        180 s, minute 10 rule       over   2.1 of  18.9 kWh, cost +0.15 of 21.8, starts  3, coldest 18.74, under_h 0.0, tank 0.0; held at  2 solves, on a level  2; asked over both level and booked 0
+buffer        180 s, minute  5 main       over  10.0 of  21.7 kWh, cost +0.00 of 21.3, starts  1, coldest 18.90, under_h 0.0, tank 0.0; held at  6 solves, on a level  0; asked over both level and booked 0
+buffer        180 s, minute  5 rule asked over   0.9 of  19.9 kWh, cost -0.00 of 21.3, starts  2, coldest 18.90, under_h 0.0, tank 0.0; held at  3 solves, on a level  3; asked over both level and booked 0
+buffer        180 s, minute  5 rule       over   0.9 of  19.9 kWh, cost -0.00 of 21.3, starts  2, coldest 18.90, under_h 0.0, tank 0.0; held at  3 solves, on a level  3; asked over both level and booked 0
+buffer        400 s, minute 10 main       over   4.3 of  17.7 kWh, cost +0.00 of 17.8, starts  1, coldest 18.88, under_h 0.0, tank 0.0; held at  6 solves, on a level  0; asked over both level and booked 0
+buffer        400 s, minute 10 rule asked over   1.8 of  17.4 kWh, cost +0.00 of 17.8, starts  2, coldest 18.83, under_h 0.0, tank 0.0; held at  2 solves, on a level  2; asked over both level and booked 0
+buffer        400 s, minute 10 rule       over   2.1 of  17.7 kWh, cost -0.02 of 17.8, starts  2, coldest 18.87, under_h 0.0, tank 0.0; held at  2 solves, on a level  2; asked over both level and booked 0
+buffer        400 s, minute  5 main       over   9.8 of  18.5 kWh, cost +0.00 of 18.6, starts  4, coldest 18.92, under_h 0.0, tank 0.0; held at  7 solves, on a level  0; asked over both level and booked 0
+buffer        400 s, minute  5 rule asked over   3.2 of  18.9 kWh, cost -0.05 of 18.6, starts  3, coldest 18.97, under_h 0.0, tank 0.0; held at  5 solves, on a level  5; asked over both level and booked 0
+buffer        400 s, minute  5 rule       over   3.9 of  18.9 kWh, cost -0.05 of 18.6, starts  3, coldest 18.97, under_h 0.0, tank 0.0; held at  5 solves, on a level  5; asked over both level and booked 0
+buffer          5 s, minute 10 main       over   6.8 of  20.5 kWh, cost +0.00 of 20.5, starts  3, coldest 18.70, under_h 0.0, tank 0.0; held at  3 solves, on a level  0; asked over both level and booked 0
+buffer          5 s, minute 10 rule       over   4.2 of  21.3 kWh, cost -0.18 of 20.5, starts  2, coldest 18.70, under_h 0.0, tank 0.0; held at  4 solves, on a level  4; asked over both level and booked 0
+buffer          5 s, minute  5 main       over  11.0 of  23.2 kWh, cost +0.00 of 22.7, starts  1, coldest 18.90, under_h 0.0, tank 0.0; held at  5 solves, on a level  0; asked over both level and booked 0
+buffer          5 s, minute  5 rule       over   3.0 of  19.6 kWh, cost -0.05 of 22.7, starts  2, coldest 18.90, under_h 0.0, tank 0.0; held at  3 solves, on a level  3; asked over both level and booked 0
+buffer         60 s, minute 10 main       over   3.4 of  19.3 kWh, cost +0.00 of 19.1, starts  1, coldest 19.06, under_h 0.0, tank 0.0; held at  1 solves, on a level  0; asked over both level and booked 0
+buffer         60 s, minute 10 rule asked over   2.5 of  18.3 kWh, cost +0.06 of 19.1, starts  1, coldest 18.93, under_h 0.0, tank 0.0; held at  1 solves, on a level  1; asked over both level and booked 0
+buffer         60 s, minute 10 rule       over   2.5 of  18.3 kWh, cost +0.05 of 19.1, starts  1, coldest 18.93, under_h 0.0, tank 0.0; held at  1 solves, on a level  1; asked over both level and booked 0
+buffer         60 s, minute  5 main       over   4.9 of  18.3 kWh, cost +0.00 of 18.4, starts  2, coldest 18.88, under_h 0.0, tank 0.0; held at  5 solves, on a level  0; asked over both level and booked 0
+buffer         60 s, minute  5 rule asked over   4.7 of  18.2 kWh, cost +0.03 of 18.4, starts  3, coldest 18.87, under_h 0.0, tank 0.0; held at  2 solves, on a level  2; asked over both level and booked 0
+buffer         60 s, minute  5 rule       over   2.9 of  18.9 kWh, cost -0.01 of 18.4, starts  4, coldest 18.96, under_h 0.0, tank 0.0; held at  3 solves, on a level  3; asked over both level and booked 0
+floor         180 s, minute 10 main       over   1.5 of  20.8 kWh, cost +0.00 of 20.7, starts  1, coldest 18.67, under_h 0.0, tank 0.0; held at  4 solves, on a level  0; asked over both level and booked 0
+floor         180 s, minute 10 rule asked over   0.3 of  19.9 kWh, cost +0.08 of 20.7, starts  1, coldest 18.67, under_h 0.0, tank 0.0; held at  4 solves, on a level  4; asked over both level and booked 2 (most +0.13 kW)
+floor         180 s, minute 10 rule       over   0.3 of  19.9 kWh, cost +0.08 of 20.7, starts  1, coldest 18.67, under_h 0.0, tank 0.0; held at  4 solves, on a level  4; asked over both level and booked 0
+floor         180 s, minute  5 main       over   1.9 of  20.4 kWh, cost +0.00 of 20.3, starts  1, coldest 18.71, under_h 0.0, tank 0.0; held at  3 solves, on a level  0; asked over both level and booked 0
+floor         180 s, minute  5 rule asked over   0.9 of  19.4 kWh, cost +0.08 of 20.3, starts  1, coldest 18.71, under_h 0.0, tank 0.0; held at  3 solves, on a level  3; asked over both level and booked 2 (most +1.33 kW)
+floor         180 s, minute  5 rule       over   1.0 of  19.4 kWh, cost +0.08 of 20.3, starts  1, coldest 18.71, under_h 0.0, tank 0.0; held at  3 solves, on a level  3; asked over both level and booked 0
+floor         400 s, minute 10 main       over   2.2 of  16.6 kWh, cost +0.00 of 16.7, starts  1, coldest 18.94, under_h 0.0, tank 0.0; held at  3 solves, on a level  0; asked over both level and booked 0
+floor         400 s, minute 10 rule asked over   0.7 of  17.0 kWh, cost -0.02 of 16.7, starts  1, coldest 18.99, under_h 0.0, tank 0.0; held at  1 solves, on a level  1; asked over both level and booked 1 (most +0.07 kW)
+floor         400 s, minute 10 rule       over   0.7 of  15.3 kWh, cost +0.11 of 16.7, starts  2, coldest 18.75, under_h 0.0, tank 0.0; held at  2 solves, on a level  2; asked over both level and booked 0
+floor         400 s, minute  5 main       over   0.9 of  20.2 kWh, cost +0.00 of 20.1, starts  1, coldest 18.76, under_h 0.0, tank 0.0; held at  0 solves, on a level  0; asked over both level and booked 0
+floor         400 s, minute  5 rule asked over   0.9 of  20.2 kWh, cost +0.00 of 20.1, starts  1, coldest 18.76, under_h 0.0, tank 0.0; held at  0 solves, on a level  0; asked over both level and booked 0
+floor         400 s, minute  5 rule       over   0.9 of  20.2 kWh, cost +0.00 of 20.1, starts  1, coldest 18.76, under_h 0.0, tank 0.0; held at  0 solves, on a level  0; asked over both level and booked 0
+floor           5 s, minute 10 main       over   4.7 of  20.2 kWh, cost +0.00 of 20.0, starts  1, coldest 18.91, under_h 0.0, tank 0.0; held at  4 solves, on a level  0; asked over both level and booked 0
+floor           5 s, minute 10 rule       over   1.6 of  17.4 kWh, cost +0.22 of 20.0, starts  2, coldest 18.67, under_h 0.0, tank 0.0; held at  3 solves, on a level  3; asked over both level and booked 0
+floor           5 s, minute  5 main       over   3.3 of  20.4 kWh, cost +0.00 of 20.3, starts  1, coldest 18.72, under_h 0.0, tank 0.0; held at  4 solves, on a level  0; asked over both level and booked 0
+floor           5 s, minute  5 rule       over   1.0 of  20.4 kWh, cost +0.00 of 20.3, starts  1, coldest 18.72, under_h 0.0, tank 0.0; held at  4 solves, on a level  4; asked over both level and booked 0
+floor          60 s, minute 10 main       over   4.0 of  16.7 kWh, cost +0.00 of 17.4, starts  4, coldest 18.54, under_h 0.0, tank 0.0; held at  6 solves, on a level  0; asked over both level and booked 0
+floor          60 s, minute 10 rule asked over   1.4 of  18.4 kWh, cost -0.29 of 17.4, starts  2, coldest 18.78, under_h 0.0, tank 0.0; held at  6 solves, on a level  6; asked over both level and booked 3 (most +0.47 kW)
+floor          60 s, minute 10 rule       over   1.4 of  18.4 kWh, cost -0.29 of 17.4, starts  2, coldest 18.78, under_h 0.0, tank 0.0; held at  6 solves, on a level  6; asked over both level and booked 0
+floor          60 s, minute  5 main       over   1.8 of  18.7 kWh, cost +0.00 of 18.9, starts  2, coldest 18.77, under_h 0.0, tank 0.0; held at  2 solves, on a level  0; asked over both level and booked 0
+floor          60 s, minute  5 rule asked over   1.2 of  19.6 kWh, cost -0.06 of 18.9, starts  2, coldest 18.81, under_h 0.0, tank 0.0; held at  5 solves, on a level  5; asked over both level and booked 2 (most +0.70 kW)
+floor          60 s, minute  5 rule       over   1.3 of  19.6 kWh, cost -0.06 of 18.9, starts  2, coldest 18.81, under_h 0.0, tank 0.0; held at  5 solves, on a level  5; asked over both level and booked 0
+heavy         180 s, minute 10 main       over   0.8 of  18.7 kWh, cost +0.00 of 18.4, starts  3, coldest 19.38, under_h 0.0, tank 0.0; held at  1 solves, on a level  0; asked over both level and booked 0
+heavy         180 s, minute 10 rule asked over   1.1 of  19.3 kWh, cost -0.03 of 18.4, starts  2, coldest 19.44, under_h 0.0, tank 0.0; held at  2 solves, on a level  2; asked over both level and booked 0
+heavy         180 s, minute 10 rule       over   1.1 of  19.3 kWh, cost -0.03 of 18.4, starts  2, coldest 19.44, under_h 0.0, tank 0.0; held at  2 solves, on a level  2; asked over both level and booked 0
+heavy         180 s, minute  5 main       over   4.9 of  20.9 kWh, cost +0.00 of 20.2, starts  1, coldest 19.44, under_h 0.0, tank 0.0; held at  3 solves, on a level  0; asked over both level and booked 0
+heavy         180 s, minute  5 rule asked over   1.4 of  16.5 kWh, cost +0.33 of 20.2, starts  4, coldest 19.15, under_h 0.0, tank 0.0; held at  1 solves, on a level  1; asked over both level and booked 0
+heavy         180 s, minute  5 rule       over   1.4 of  16.5 kWh, cost +0.33 of 20.2, starts  4, coldest 19.15, under_h 0.0, tank 0.0; held at  1 solves, on a level  1; asked over both level and booked 0
+heavy         400 s, minute 10 main       over   4.2 of  21.1 kWh, cost +0.00 of 20.5, starts  2, coldest 19.51, under_h 0.0, tank 0.0; held at  5 solves, on a level  0; asked over both level and booked 0
+heavy         400 s, minute 10 rule asked over   0.3 of  20.3 kWh, cost -0.07 of 20.5, starts  2, coldest 19.51, under_h 0.0, tank 0.0; held at  5 solves, on a level  5; asked over both level and booked 2 (most +0.49 kW)
+heavy         400 s, minute 10 rule       over   0.5 of  20.3 kWh, cost -0.07 of 20.5, starts  2, coldest 19.51, under_h 0.0, tank 0.0; held at  5 solves, on a level  4; asked over both level and booked 0
+heavy         400 s, minute  5 main       over   1.7 of  18.8 kWh, cost +0.00 of 18.5, starts  4, coldest 19.41, under_h 0.0, tank 0.0; held at  1 solves, on a level  0; asked over both level and booked 0
+heavy         400 s, minute  5 rule asked over   1.0 of  19.3 kWh, cost -0.16 of 18.5, starts  2, coldest 19.46, under_h 0.0, tank 0.0; held at  2 solves, on a level  2; asked over both level and booked 1 (most +0.03 kW)
+heavy         400 s, minute  5 rule       over   1.3 of  20.4 kWh, cost -0.10 of 18.5, starts  3, coldest 19.46, under_h 0.0, tank 0.0; held at  2 solves, on a level  2; asked over both level and booked 0
+heavy           5 s, minute 10 main       over   3.8 of  20.9 kWh, cost +0.00 of 20.4, starts  1, coldest 19.20, under_h 0.0, tank 0.0; held at  4 solves, on a level  0; asked over both level and booked 0
+heavy           5 s, minute 10 rule       over   0.8 of  19.9 kWh, cost +0.06 of 20.4, starts  1, coldest 19.20, under_h 0.0, tank 0.0; held at  4 solves, on a level  4; asked over both level and booked 0
+heavy           5 s, minute  5 main       over   2.8 of  20.9 kWh, cost +0.00 of 20.3, starts  1, coldest 19.39, under_h 0.0, tank 0.0; held at  5 solves, on a level  0; asked over both level and booked 0
+heavy           5 s, minute  5 rule       over   0.2 of  19.9 kWh, cost +0.04 of 20.3, starts  1, coldest 19.39, under_h 0.0, tank 0.0; held at  5 solves, on a level  5; asked over both level and booked 0
+heavy          60 s, minute 10 main       over   3.2 of  20.8 kWh, cost +0.00 of 20.2, starts  1, coldest 19.45, under_h 0.0, tank 0.0; held at  4 solves, on a level  0; asked over both level and booked 0
+heavy          60 s, minute 10 rule asked over   0.2 of  19.9 kWh, cost +0.04 of 20.2, starts  1, coldest 19.45, under_h 0.0, tank 0.0; held at  4 solves, on a level  4; asked over both level and booked 2 (most +1.59 kW)
+heavy          60 s, minute 10 rule       over   0.3 of  19.9 kWh, cost +0.04 of 20.2, starts  1, coldest 19.45, under_h 0.0, tank 0.0; held at  4 solves, on a level  4; asked over both level and booked 0
+heavy          60 s, minute  5 main       over   5.6 of  20.8 kWh, cost +0.00 of 20.1, starts  1, coldest 19.61, under_h 0.0, tank 0.0; held at  4 solves, on a level  0; asked over both level and booked 0
+heavy          60 s, minute  5 rule asked over   1.3 of  15.8 kWh, cost +0.24 of 20.1, starts  2, coldest 19.22, under_h 0.0, tank 0.0; held at  2 solves, on a level  2; asked over both level and booked 1 (most +1.48 kW)
+heavy          60 s, minute  5 rule       over   1.3 of  19.8 kWh, cost +0.02 of 20.1, starts  1, coldest 19.61, under_h 0.0, tank 0.0; held at  4 solves, on a level  4; asked over both level and booked 0
+radiators     180 s, minute 10 main       over   7.6 of  24.2 kWh, cost +0.00 of 25.8, starts  2, coldest 18.05, under_h 0.0, tank 0.0; held at 10 solves, on a level  0; asked over both level and booked 0
+radiators     180 s, minute 10 rule asked over   4.4 of  22.0 kWh, cost -2.05 of 25.8, starts  5, coldest 17.99, under_h 0.0, tank 0.0; held at  5 solves, on a level  5; asked over both level and booked 0
+radiators     180 s, minute 10 rule       over   4.4 of  22.1 kWh, cost -2.05 of 25.8, starts  5, coldest 17.99, under_h 0.0, tank 0.0; held at  5 solves, on a level  5; asked over both level and booked 0
+radiators     180 s, minute  5 main       over   6.1 of  22.0 kWh, cost +0.00 of 23.7, starts  2, coldest 18.05, under_h 0.0, tank 0.0; held at  9 solves, on a level  0; asked over both level and booked 0
+radiators     180 s, minute  5 rule asked over   3.6 of  21.7 kWh, cost -0.14 of 23.7, starts  4, coldest 17.98, under_h 0.0, tank 0.0; held at  4 solves, on a level  4; asked over both level and booked 3 (most +1.25 kW)
+radiators     180 s, minute  5 rule       over   2.0 of  18.5 kWh, cost -0.87 of 23.7, starts  3, coldest 17.66, under_h 0.0, tank 0.0; held at  5 solves, on a level  5; asked over both level and booked 0
+radiators     400 s, minute 10 main       over   8.3 of  22.6 kWh, cost +0.00 of 24.3, starts  3, coldest 18.10, under_h 0.0, tank 0.0; held at 10 solves, on a level  0; asked over both level and booked 0
+radiators     400 s, minute 10 rule asked over   4.5 of  21.1 kWh, cost -2.24 of 24.3, starts  4, coldest 17.97, under_h 0.0, tank 0.0; held at  6 solves, on a level  6; asked over both level and booked 2 (most +0.25 kW)
+radiators     400 s, minute 10 rule       over   4.5 of  21.1 kWh, cost -1.81 of 24.3, starts  5, coldest 18.05, under_h 0.0, tank 0.0; held at  6 solves, on a level  6; asked over both level and booked 0
+radiators     400 s, minute  5 main       over   5.0 of  21.9 kWh, cost +0.00 of 23.7, starts  4, coldest 18.01, under_h 0.0, tank 0.0; held at  8 solves, on a level  0; asked over both level and booked 0
+radiators     400 s, minute  5 rule asked over   2.8 of  19.9 kWh, cost -0.86 of 23.7, starts  6, coldest 17.92, under_h 0.0, tank 0.0; held at  4 solves, on a level  4; asked over both level and booked 0
+radiators     400 s, minute  5 rule       over   3.1 of  19.5 kWh, cost -1.36 of 23.7, starts  7, coldest 18.11, under_h 0.0, tank 0.0; held at  6 solves, on a level  6; asked over both level and booked 0
+radiators       5 s, minute 10 main       over   3.4 of  19.5 kWh, cost +0.00 of 21.3, starts  3, coldest 17.99, under_h 0.0, tank 0.0; held at  6 solves, on a level  0; asked over both level and booked 0
+radiators       5 s, minute 10 rule       over   2.0 of  19.5 kWh, cost -0.10 of 21.3, starts  3, coldest 17.99, under_h 0.0, tank 0.0; held at  6 solves, on a level  6; asked over both level and booked 0
+radiators       5 s, minute  5 main       over   4.1 of  20.6 kWh, cost +0.00 of 22.5, starts  1, coldest 17.80, under_h 0.0, tank 0.0; held at  6 solves, on a level  0; asked over both level and booked 0
+radiators       5 s, minute  5 rule       over   1.9 of  19.3 kWh, cost -0.92 of 22.5, starts  4, coldest 17.83, under_h 0.0, tank 0.0; held at  4 solves, on a level  4; asked over both level and booked 0
+radiators      60 s, minute 10 main       over   5.9 of  19.5 kWh, cost +0.00 of 21.4, starts  3, coldest 18.04, under_h 0.0, tank 0.0; held at  5 solves, on a level  0; asked over both level and booked 0
+radiators      60 s, minute 10 rule asked over   3.1 of  19.3 kWh, cost +1.25 of 21.4, starts  3, coldest 17.94, under_h 0.0, tank 0.0; held at  7 solves, on a level  7; asked over both level and booked 4 (most +2.07 kW)
+radiators      60 s, minute 10 rule       over   3.5 of  18.9 kWh, cost +0.31 of 21.4, starts  3, coldest 18.08, under_h 0.0, tank 0.0; held at  6 solves, on a level  6; asked over both level and booked 0
+radiators      60 s, minute  5 main       over   3.6 of  18.3 kWh, cost +0.00 of 20.0, starts  2, coldest 18.05, under_h 0.0, tank 0.0; held at  9 solves, on a level  0; asked over both level and booked 0
+radiators      60 s, minute  5 rule asked over   1.6 of  19.3 kWh, cost +0.22 of 20.0, starts  2, coldest 18.05, under_h 0.0, tank 0.0; held at  8 solves, on a level  8; asked over both level and booked 2 (most +0.73 kW)
+radiators      60 s, minute  5 rule       over   2.5 of  19.5 kWh, cost -0.58 of 20.0, starts  3, coldest 17.99, under_h 0.0, tank 0.0; held at  4 solves, on a level  4; asked over both level and booked 0
+radiators_dhw 180 s, minute 10 main       over  13.8 of  30.1 kWh, cost +0.00 of 36.5, starts  4, coldest 17.77, under_h 0.0, tank 47.4; held at 10 solves, on a level  0; asked over both level and booked 0
+radiators_dhw 180 s, minute 10 rule asked over  10.2 of  27.5 kWh, cost -2.33 of 36.5, starts  8, coldest 17.92, under_h 0.0, tank 47.4; held at  5 solves, on a level  5; asked over both level and booked 0
+radiators_dhw 180 s, minute 10 rule       over   9.4 of  26.9 kWh, cost -2.39 of 36.5, starts  7, coldest 17.74, under_h 0.0, tank 47.4; held at  4 solves, on a level  4; asked over both level and booked 0
+radiators_dhw 180 s, minute  5 main       over  10.8 of  28.2 kWh, cost +0.00 of 34.8, starts  3, coldest 17.70, under_h 0.0, tank 47.4; held at  6 solves, on a level  0; asked over both level and booked 0
+radiators_dhw 180 s, minute  5 rule asked over   8.8 of  26.3 kWh, cost -0.97 of 34.8, starts  6, coldest 17.81, under_h 0.0, tank 46.0; held at  3 solves, on a level  3; asked over both level and booked 2 (most +0.64 kW)
+radiators_dhw 180 s, minute  5 rule       over   9.8 of  27.5 kWh, cost -0.40 of 34.8, starts  4, coldest 17.76, under_h 0.0, tank 46.3; held at  4 solves, on a level  4; asked over both level and booked 0
+radiators_dhw 400 s, minute 10 main       over  14.2 of  32.1 kWh, cost +0.00 of 38.8, starts  3, coldest 17.81, under_h 0.0, tank 46.0; held at 11 solves, on a level  0; asked over both level and booked 0
+radiators_dhw 400 s, minute 10 rule asked over   8.0 of  28.9 kWh, cost -1.58 of 38.8, starts  5, coldest 17.82, under_h 0.0, tank 46.3; held at  8 solves, on a level  8; asked over both level and booked 2 (most +0.16 kW)
+radiators_dhw 400 s, minute 10 rule       over   9.3 of  28.7 kWh, cost -3.22 of 38.8, starts  5, coldest 17.83, under_h 0.0, tank 47.4; held at  7 solves, on a level  6; asked over both level and booked 0
+radiators_dhw 400 s, minute  5 main       over  13.0 of  30.1 kWh, cost +0.00 of 36.8, starts  4, coldest 17.79, under_h 0.0, tank 45.7; held at  9 solves, on a level  0; asked over both level and booked 0
+radiators_dhw 400 s, minute  5 rule asked over   9.2 of  28.0 kWh, cost -1.43 of 36.8, starts  5, coldest 17.87, under_h 0.0, tank 45.4; held at  6 solves, on a level  6; asked over both level and booked 2 (most +2.31 kW)
+radiators_dhw 400 s, minute  5 rule       over   9.5 of  27.4 kWh, cost -2.00 of 36.8, starts  5, coldest 17.87, under_h 0.0, tank 45.4; held at  6 solves, on a level  6; asked over both level and booked 0
