@@ -8,11 +8,11 @@ Group R13-LOOK-BACK, seat look-back. The note is design.md on design/r13-look-ba
 - In the card, 27 checks hold: fourteen days back, one question a day, nothing of now on a past day, the privacy sentence before the file.
 - Of the card's 51 drawn states 30 are the same byte for byte; the others are the large plan's, which gain the bar, and the history pan's.
 - The card is 245 lines shorter with one language, and its copied patterns are 16 before and 16 after.
-
 - The architecture score is unchanged (dS +0.0000). `tests/structure.py` is over by one line, the action's name in const.py, which the build must pay.
 
 **Open**
-- The reviewer's twelve objections are answered in the note's section 8: ten taken, one refused with its reason (12), and one still owed (9): no rendered preview exists yet, and the review asks for them before an approve.
+- The reviewer's objections 1 to 12 are answered in the note's section 8: ten taken, one refused with its reason (12), and one still owed (9): no rendered preview exists yet, and the review asks for them before an approve.
+- Not answered in the note: 13, 14 and sharper words on 6, 8 and 10 came at 01:45Z, after it was finished. 13 lets the record give its newest quarter too, which would close the note's last open point; 14 is a way to build the test day. They are for the design review.
 - For the coordinator: R13-DAY-RECORD should get the `sun` column while it is open (objection 4). The change is in the prototype.
 - What the objections added is in the note and not in the prototype: empty quarters between the last settled one and the clock, a quarter still under a debounce, a record that could not be read, the priced hours. The prototype has not run on the day record's newer head d7448ece2b.
 - The day of issue 4242 must be built as a test day, since no record holds it. Curves of two floors and of zones ran on made-up readings only, and the bar in no real browser.
