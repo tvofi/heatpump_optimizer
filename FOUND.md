@@ -1,5 +1,26 @@
 # Live review of the design of R13-SAFE-STOP: findings, newest at the end
 
+## 01.36 UTC: where the note of 01:17Z stands
+
+My runs are on the prototype of 00:55Z. The note and prototype of 01:17Z I have only read: the rerun on them was cut off and gave no result. Details of F1 to F8 stand further down.
+
+**Answered:** F7, first half (the switch whose reading is late), by the second half of S4. The tank's set-point is lent too.
+
+**Open, by weight, each with its smallest change:**
+
+1. **F7, the half that is left: an on that is refused once.** That on never landed, so `written` is still 0.0 and `_last_on` says no. `_order` dropped the time of the last off before it sent the on, so `off_again` says "a new run", `renew` sends an off and clears the owed on. Run: on refused 07:15, off 07:15, on 07:30; 45 of 60 min, 59 without the field. Change: `renew` returns while `held.supply_owed`. With that and the `written` condition my runs gave 59 of 60 here and 60 of 60 for the late reading; the early cut-off was held for 109 of its 115 min.
+2. **F1: an orderly stop.** "An orderly stop switches the pump on" still stands alone in the note. The switch is on, but the pump stands on hot water only, or on its lowest set-point: without the field 0 of 660 paused minutes heat, with it 660. Who meets it: a house without a timed relay whose host is shut down and stays down; a plain restart is over in minutes. Change: the exit `STOP` on the mode and heating set-point rows, as `TIMED` has it. The docstring of `off_restore.py` names an owner ruling of 2026-12-24 about a stop, whose text I have not found: if it keeps the two values, say so, and let the sentence, the table and the row say what a stop leaves.
+3. **F2: a switch that refuses the off.** Every retry lends again and the next pass writes the low set-point again: 43 set-point writes in 3 h, 1 without the field. Change: lend once until an off has landed.
+4. **F3: the clock.** `off_again`, `came_on`, `going_off` and the "did not come back" line subtract two times of one zone. Autumn night, N 60: sent again after 75 real minutes, so the switch has come on. Spring night, N 30 and 60: falsely noted as "did not come back". Change: `drift.utc_elapsed_seconds`, a test on each night.
+5. **F4: a call that does not return**, now run. The mode's call never answers at the start of a pause: without the field the off goes at its minute, with it no off goes at all and the pump runs on. "A value that cannot be written is logged and the off goes" holds for a call that raises only. Change: a time limit around the lend.
+6. **F9, new: a switch that came on by itself stays on until the next cycle.** First day, not seen before, N 30, cycle 120 min: 128 min on in the pauses and 7 starts, where the plan has 3. N 120: 10 min and 4 starts. So "one start of at least 10 min" is too low for a short time with a long cycle. Why four extra starts and not one I have not traced. Change to try: the tick asks for the off again once the minimum run is over.
+7. **F8: the renewal with the optimizer Off**, now run. N 30, Off chosen while the relay is away, relay back after 3 min: four offs (3, 11, 19, 27 min after the press) before the on at 29; without the field only the on. Change: `renew` asks the mode too.
+8. **Place, new, read.** `off_restore.py` has R13-PAUSE before this group; `pump_arbiter.py` has R13-SEAM-STEP-PASS and R13-HYBRID-SOURCE after it. The note names none of the three. R13-PAUSE also changes who asks for a cycle when a device comes back, which shortens F8.
+9. **F5 and F6, read:** as written below.
+10. **F10, new, small, read.** The disinfection switch keeps a record of its own outside `HOLDS`, so "one line per device by the ledger's own test" has no line for it, though a crash in a run leaves it on.
+11. **To carry, read.** A hung solver in a house without a timer: "it is never". The stale exit runs from the cycle only. Name the group that owes it, or the sentence stays a known cold house.
+
+
 Read against the note of 00:55Z and its prototype, on the hold ledger at 01e5fb170141. Each was run on your own rig unless it says "read".
 
 **F1, heavy. An orderly stop leaves the same cold house, and the note says it does not.** "An orderly stop switches the pump on" is true of the switch only. In a house that steers mode and heating set-point, stopped in order in any minute of your day, no field: 0 of 660 paused minutes heat afterwards, and none of the 120 minutes of a hot-water run. With the field: 660 of 660, still none of the 120. An orderly stop is the common one (host shut down, moved, updated and not coming back), and every house has it, with a timed switch or without.
