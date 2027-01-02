@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/work.py:<module> CONST f15e1b98",
+  "killed_by": "tests/guard_pins.py",
+  "old": "QUICK_SHARE = 0.4",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`QUICK_SHARE = 0.8`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

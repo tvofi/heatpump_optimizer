@@ -18216,7 +18216,7 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
         integration_version = "11.3.5"
     fake_c = _FakeC()
     g_w = sg_mod.gate_for(fake_c)
-    sg_mod.solve_finished(g_w, SimpleNamespace(work_budget=18750.0, work_spent=14200.0, work_dropped={"starts": 3}, solve_time_ms=12000.0))
+    sg_mod.solve_finished(g_w, SimpleNamespace(sure=None, work_budget=18750.0, work_spent=14200.0, work_dropped={"starts": 3}, solve_time_ms=12000.0))
     diag_views = dict(diag_mod._VIEWS)
     sp_view = diag_views["solve_pace"](fake_c) if "solve_pace" in diag_views else {}
     dbg_row = dbg_mod.cycle_row(fake_c, {"mode": "auto", "solve_time_ms": 12000.0}, datetime(2026, 1, 15, tzinfo=_tz.utc), 12000.0)
@@ -20150,7 +20150,7 @@ def _r13_step_kernel_pins() -> dict[str, bool]:
 
 def _r13_quick_solve_pins() -> dict:
     """The plan in hand, the starts of a solve and the "sure" of a quick one (R13-QUICK-SOLVE)."""
-    from heatpump_optimizer import optimizer as om, plan_in_hand as ph, work
+    from heatpump_optimizer import optimizer as om, plan_in_hand as ph, solve_gate, work
     from profiles import in_hand
     t0, day = datetime(2026, 1, 15, 0, 0), np.arange(96, dtype=float)
     none_zoned, steps = SimpleNamespace(zone_groups=()), lambda n: [datetime(2026, 1, 15) + timedelta(minutes=15 * k) for k in range(n)]
@@ -20201,6 +20201,11 @@ def _r13_quick_solve_pins() -> dict:
         meter = SimpleNamespace(dropped=dropped, searches=())
         made = result(4, status=status, room_temp_trajectory=[21.0] * 5, power_schedule=[2.0 if moved else 1.0] * 4, sensor_trajectory=lambda _two: [21.0] * 5)
         return opt._sure(in_hand([1.0] * 4, t0).at(t0, 4, 0.25), made, np.full(4, 19.0), meter, source)
+
+    booked, gate = [], solve_gate.SolveGate()
+    for sure_of in (True, None):
+        solve_gate.solve_finished(gate, SimpleNamespace(sure=sure_of, work_budget=None, work_spent=900.0, work_dropped={}, solve_time_ms=1000.0))
+        booked.append((gate.pace.need, gate.work_budget))
 
     def gaps(track, floor, n):
         return om._floor_gaps(SimpleNamespace(sensor_trajectory=lambda _two: track), False, np.array(floor), n).tolist()
@@ -20265,6 +20270,7 @@ def _r13_quick_solve_pins() -> dict:
             and sure(searches=[[(1.0, 1.0)], [(1.0, 2.0)]])),
         "a quick solve gets two fifths of a whole one's budget, and none where there is none": (
             [work.begin(1000.0, True).budget, work.begin(1000.0).budget, work.begin(None, True).budget] == [400.0, 1000.0, None]),
+        "a quick solve's work is not the pace of the next whole one": booked == [(0.0, None), (900.0, None)],
         "the first solve without a plan in hand is solved as it is": first(None, False) == (({"branch": True}, None), [(None, {"branch": True})]),
         "the first solve starts at the plan in hand under the pump's top and keeps its arms; no valve targets but in a quick one": (
             first(wide, False)[1] == [([3.0, 2.0], {"branch": True, "valve_targets": None})]),

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_in_hand.py:starts CLAMP_DROP 8342cb8e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    rows = np.clip(np.stack([*usual, low]), low, high)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`rows = (np.stack([*usual, low]))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

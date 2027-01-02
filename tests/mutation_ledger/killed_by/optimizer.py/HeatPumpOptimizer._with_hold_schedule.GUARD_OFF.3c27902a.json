@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._with_hold_schedule GUARD_OFF 3c27902a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if not (mixing_valve.can_schedule_store(self.model.params) and np.isfinite(result.objective_value)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

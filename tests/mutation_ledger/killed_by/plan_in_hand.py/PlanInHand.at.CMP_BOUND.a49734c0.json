@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/plan_in_hand.py:PlanInHand.at CMP_BOUND a49734c0",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        heating = np.where(where >= 0, self.heating[np.maximum(where, 0)], 0.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`heating = np.where(where > 0, self.heating[np.maximum(where, 0)], 0.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+}

@@ -1277,6 +1277,7 @@ class _SpResult:
     work_budget: float | None = None
     work_spent: float = 0.0
     work_dropped: object = None
+    sure: bool | None = None
     solve_time_ms: float = 0.0
 
 

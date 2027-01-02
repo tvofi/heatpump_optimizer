@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize BOOLOP 71983a5e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        in_hand = inputs.plan and inputs.plan.at(start_time, n_steps, dt)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`in_hand = inputs.plan or inputs.plan.at(start_time, n_steps, dt)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=20."
+}

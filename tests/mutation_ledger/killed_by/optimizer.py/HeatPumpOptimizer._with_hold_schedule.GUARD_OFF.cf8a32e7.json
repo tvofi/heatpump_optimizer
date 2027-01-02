@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._with_hold_schedule GUARD_OFF cf8a32e7",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if schedule is None or _better_objective(result, candidate := solve(valve_targets=schedule)) is result:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}
