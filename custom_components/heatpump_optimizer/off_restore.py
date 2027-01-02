@@ -107,6 +107,8 @@ STOP_WAIT_S = 10.0
 OWED_FOR = timedelta(days=7)
 #: The repair, one per entry and entity (its id carries both).
 ISSUE_OWED = "hold_not_returned"
+#: The entities that read one of two values.
+_ON_OFF = ("switch.", "input_boolean.")
 
 #: The exits of :data:`HOLDS`, which are also the reasons the log gives.
 OFF, UNLOAD, GRACE, REMOVE, STALE, COOLING, STOP = (
@@ -493,8 +495,17 @@ async def async_arm(
         held.armed[key] = hold = Hold(restorer.entity_id, baseline, restorer.neutral is not None)
         await _save(held)
     _not_owed(hass, entry, hold)
-    hold.written = None  # a command that raises may have arrived: until one lands, nobody knows
+    await _in_doubt(held, hold)
     return True
+
+
+async def _in_doubt(held: _Held, hold: Hold) -> None:
+    """A command goes out: one that raises may have arrived, so until one lands nobody knows what the entity was told.
+
+    Saved where the record says that the value before stands, which an exit after a restart would leave at that."""
+    was, hold.written = hold.written, None
+    if was is not None and was == hold.before:
+        await _save(held)
 
 
 async def landed(entry: HeatPumpOptimizerConfigEntry, key: str, value: Any) -> None:
@@ -520,7 +531,7 @@ def _captured(
     """The value before a first write, or None unreadable (logged once, written or not).
 
     An entity that shows the value last written to the one it follows, which is gone from Home Assistant, is that one
-    under another name: its value before moves along.
+    under another name: its value before moves along. Not so an on/off one, which may show that value by chance.
     """
     if restorer.neutral is not None:
         return restorer.neutral
@@ -530,7 +541,7 @@ def _captured(
              "No baseline readable from %s: %s, nothing to restore it to", restorer.entity_id,
              "written" if restorer.write_unread else "not written")
     for was in [w for w in held.left if w[0] == key and baseline is not None and w[1].written == baseline
-                and hass.states.get(w[1].entity_id) is None]:
+                and not restorer.entity_id.startswith(_ON_OFF) and hass.states.get(w[1].entity_id) is None]:
         held.left.remove(was)
         baseline = was[1].before
     return baseline
@@ -594,7 +605,7 @@ def _owe(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, hol
     if now - hold.owed_since < OWED_FOR:
         return False
     shown = MODES[hold.before].options[0] if hold.before in MODES else hold.before
-    if hold.entity_id.startswith(("switch.", "input_boolean.")):
+    if hold.entity_id.startswith(_ON_OFF):
         shown = "on" if hold.before else "off"
     issues.set_issue(hass, _owed_issue(entry, hold.entity_id), True, translation_key=ISSUE_OWED,
                      placeholders={"entity": hold.entity_id, "value": str(shown)})

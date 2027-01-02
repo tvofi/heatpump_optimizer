@@ -12500,6 +12500,27 @@ async def _hl_giving():
         _HL_U["a write in flight, and two exits at once"] = [], [0, 1], [("number.u", 5.0)]
 
 
+async def _hl_doubted():
+    """A restart while a command was under way: the record never says that the value before stands; null: a landed one does."""
+    for name, lands, want in (("a call nobody heard back from", False, [("number.u", 5.0)]), ("a call that landed", True, [])):
+        async with _HlUnit(same_stands=True) as u:
+            for value in (5.0, 9.0):
+                await u.arm()
+                if value == 5.0 or lands:
+                    await _hl_or.landed(u.entry, "_hl_u", 5.0)
+            u.entry = FakeEntry(entry_id=u.entry.entry_id)
+            await u.give()
+            _hl_u[name], _HL_U[name] = u.sent, want
+    for kind, state, want in (("number", "7", 5.0), ("switch", "on", 1.0)):  # a new entity where the old one was deleted
+        async with _HlUnit(f"{kind}.u", state, baseline_of=lambda h, e: {"on": 1.0}.get(h.states.get(e).state) or 7.0) as u:
+            await u.arm()
+            held = u.held
+            held.left = [("_hl_u", _hl_or.Hold(f"{kind}.old", 5.0 if kind == "number" else 0.0, written=held.armed.pop("_hl_u").before))]
+            await u.arm()
+            _hl_u[f"another {kind} in the slot"] = held.armed["_hl_u"].before, len(held.left)
+            _HL_U[f"another {kind} in the slot"] = want, int(kind == "switch")
+
+
 async def _hl_twice():
     """Two exits at once over two entities their slots have left, the first slow: each is given back once."""
     async with _HlUnit() as u:
@@ -12648,7 +12669,7 @@ async def _hl_reading():
     _HL_U["the arbiter"] = 50.0, 52.0, [("mode", "heat", "release")], True, [], [True, False, False]
 
 
-for _hl_part in (_hl_arming, _hl_giving, _hl_twice, _hl_row, _hl_closing, _hl_kept, _hl_owing, _hl_reading):
+for _hl_part in (_hl_arming, _hl_giving, _hl_doubted, _hl_twice, _hl_row, _hl_closing, _hl_kept, _hl_owing, _hl_reading):
     _hl_u[_hl_part.__name__], _HL_U[_hl_part.__name__] = _hl_run(_hl_part()), None
 R.check("the ledger's rules one at a time: what is held, what is sent back, what is saved and what is asked of a person",
         _hl_u == _HL_U, f"{ {k: (v, _HL_U.get(k)) for k, v in _hl_u.items() if v != _HL_U.get(k, ...)} }")
