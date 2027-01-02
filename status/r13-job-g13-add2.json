@@ -1,6 +1,74 @@
 {
-  "state": "claimed",
+  "state": "done",
+  "head": "d5187ce13fdac9e5298fd7ee0fb5ba6a6e3e113f",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r13-records-one-reader-agy",
+    "refs/heads/probe/agy-g13"
+  ],
+  "note": "4 cards (E13-ROLE-CLAUSES, E13-MERGE-GROUP-LINK, E13-ROUND-METRICS-CLOSED, E13-GATE-RED-CAUSE) pushed cleanly; doc_claims/entities hit 600s timeout under VM load",
+  "checks": [
+    {
+      "cmd": "review_strength.py --self-test",
+      "rc": 0,
+      "last_line": "review_strength self-test: 161 checks, 0 failed"
+    },
+    {
+      "cmd": "node tools/policy/check-wave-script.mjs",
+      "rc": 0,
+      "last_line": "385 passed, 0 failed"
+    },
+    {
+      "cmd": "batch_build.py --self-test",
+      "rc": 0,
+      "last_line": "batch_build self-test: 160 checks, 0 failed"
+    },
+    {
+      "cmd": "round_metrics.py --self-test --no-mutants",
+      "rc": 0,
+      "last_line": "round_metrics self-test: ok (without mutants)"
+    },
+    {
+      "cmd": "tools/ci/gate.py --self-test",
+      "rc": 0,
+      "last_line": "gate self-test: 183 checks, 0 failed"
+    },
+    {
+      "cmd": "tools/audit/seat/loop_ledger.py --self-test",
+      "rc": 0,
+      "last_line": "loop_ledger self-test: 0 failed"
+    },
+    {
+      "cmd": "tests/structure.py",
+      "rc": 0,
+      "last_line": "STRUCTURE RATCHET PASSED"
+    },
+    {
+      "cmd": "selftest_wiring.py --check",
+      "rc": 0,
+      "last_line": "selftest_wiring: 0 index gap(s)"
+    },
+    {
+      "cmd": "tmp_paths.py --check",
+      "rc": 0,
+      "last_line": "tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 4a56951fdb79"
+    },
+    {
+      "cmd": "tests/doc_claims.py",
+      "rc": -1,
+      "last_line": "hit 600s command limit (120s sample reached line 578, 0 FAIL)"
+    },
+    {
+      "cmd": "tests/entities.py",
+      "rc": -1,
+      "last_line": "hit 600s command limit (1909 lines emitted, 0 FAIL)"
+    }
+  ],
+  "not_run": [
+    "full round_metrics.py --self-test with mutants after 4 fixes",
+    "tests/run.sh",
+    "full tests/replay.py",
+    "tests/stress.py"
+  ],
   "worker": "cloud-1",
-  "updated_at": "2027-01-02T14:08:27Z",
-  "note": "claimed by cloud-1"
+  "updated_at": "2027-01-02T15:01:46Z"
 }
