@@ -1947,6 +1947,11 @@ def _self_test() -> int:
         counts.append(ci_facts(7, H, B, bad, census, state=st, classify=asked).get("introduced_unread"))
         check("L3: ci_facts counts one pull request's consecutive unread reads; another PR is apart; a read resets",
               counts == [1, 2, 1, 0, 1])
+        no = Path(d) / "a-file" / "unread.json"
+        no.parent.write_text("")
+        check("L3: a count that cannot be saved escalates at the first unread result; a clean read still reads 0",
+              globals()["unread"].tally(no, "k", True) >= globals()["unread"].ESCALATE_AFTER
+              and globals()["unread"].tally(no, "k", False) == 0)
     ust = unread_state()
     check("unread_state strips the trailing newline from git rev-parse",
           "\n" not in str(ust) and "\r" not in str(ust) and ust.name == "hpo-unread.json")
