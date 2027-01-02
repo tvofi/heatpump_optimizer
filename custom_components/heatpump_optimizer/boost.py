@@ -162,9 +162,6 @@ class _BoostCoord(Protocol):
     hass: Any
     entry: Any
 
-    @property
-    def mode(self) -> str: ...
-
     def adopt_action(self, action: CurrentAction) -> None: ...
 
 
@@ -485,7 +482,7 @@ _PLAN_BASES: WeakKeyDictionary[Any, CurrentAction] = WeakKeyDictionary()
 _BASE_MODES: WeakKeyDictionary[Any, str] = WeakKeyDictionary()
 
 
-def adopt_plan(coord: _BoostCoord, action: CurrentAction) -> None:
+def adopt_plan(coord: Any, action: CurrentAction) -> None:
     """Adopt ``action`` as the plan base the cycle overlays onto (#1752).
 
     Every whole-dict writer of the running action -- the solve, the fixed
