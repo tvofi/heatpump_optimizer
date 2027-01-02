@@ -1,3 +1,4 @@
 1798876204 INIT r13-beta-channel
 1798876208 HB alive
 1798876557 CKPT self-tests, ordinary stamps at three ends and a local trial done; suites and mutants running
+1798876570 HB waits for done-mut
