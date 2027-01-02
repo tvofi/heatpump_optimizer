@@ -17,7 +17,7 @@ spread = [max(v[0] for v in V) - min(v[0] for v in V) for k, V in M.items() if l
 spread.sort()
 print(f"spread of three targets 0.01 K apart: median {spread[len(spread) // 2]:.3f} K, 90 % {spread[int(.9 * len(spread))]:.3f}, max {spread[-1]:.3f}")
 same = [sorted(x[5] for x in M[("band", h, d, 21.0)]) == sorted(x[5] for x in M[("base", h, d, 21.0)]) for l, h, d, t in M if l == "band" and t == 21.0]
-print("at 21: cells with the same plans", sum(same), "of", len(same))
+print("at 21 within 0.01 (targets that are not 21; at 21 itself see the arm band above): cells with the same plans", sum(same), "of", len(same))
 for t in (20.0, 22.0):
     for lab in ("base", "band"):
         rows = sorted((mean((lab, h, d, t), 0) - mean(("base", h, d, 21.0), 0), h, d, mean((lab, h, d, t), 1) / mean(("base", h, d, 21.0), 1) - 1)

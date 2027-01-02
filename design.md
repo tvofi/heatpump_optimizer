@@ -14,7 +14,6 @@
 | 2. The day temperature pulls | #4451, tvofi 2 January | 0 of 306 at 21 °C | 22 °C makes the rooms warmer, 20 °C cooler |
 | 3. One list of stores, one surviving share | #5089 | 0 of 340 | the saving of houses with a tank moves, up to 16 points on a summer day with a bill of a few SEK |
 | 4. One reference house, under its pump | #5234 | 0 of 340 | the saving moves, -2.8 to +2.1 SEK a day by kind; months restart (below) |
-JUDGEROW
 
 **1.** `_multi_start_minimize` clips its candidates to `bounds` before it ranks them; `_refill_price` returns at least 0.
 
@@ -40,7 +39,6 @@ The solve's first guess stays today's thermostat under the whole pump: handing i
 | finder's `saturated.py`: equal energy; over the pump | -27.91 %; 7.41 kWh | 0.00 %; 0.00 kWh |
 
 What is left on a day of prices is the hour the heat was bought in against the refill price, and it understates the saving. Three kinds (combi, direct slab and wood tank, two zones with hot water) read further from 0 there than before (at most 6.03): their reference no longer draws more than its pump.
-JUDGETEXT
 
 ## What is not built, and why
 
@@ -50,6 +48,7 @@ JUDGETEXT
 | second descent for hot water, two zones (#5086, #5328) | 180 plans: 90 better, 4 worse, -0.21 each; evaluations +23 % | 26 pairs: cold +0.3 ± 0.3, tariff +0.6 ± 1.4 | not told from noise |
 | four on/off plans refined (#5329) | 136 plans: 26 better, 11 worse (to +1.5, null 0.3) | not run | some kinds worse |
 | one descent rule for floors, groups and both paths (F1) | 198 plans: 61 better, 73 worse (to +4.5) | not run | as good as a coin |
+| one judge of missed hot water, by the hot water's own draw (carries 6, 9), at a derate of 0.2 | 192 plans: 1.3 % cheaper | not run | **73 plans miss more hot water, none less: 0.7 to 223 K h in all** (null 0.05) |
 | the groups' stage in the floors' form | 36 plans: 8 better, 7 worse (to +2.5, null 0.6) | not run | the same |
 
 - **The pinned day, read.** The work meter gives the descents to the best-ranked starts. Moved starts rank first, so the unmoved start that led to 112.82 was never descended, and the day ended at 115.54. Run after the first descent, from its two lowest ends, the pinned days come out at 112.42 and 107.97 (flat: 108.45). So the blocker is solved, the optimality cell reads 0 (105.84 to 105.17), and the lived day still shows no gain. The prototype keeps it as `late`.

@@ -35,7 +35,7 @@ late:195/196/211  long solves, step-time goal               R13-SEAM-SPEED
 
 FROM R13-HOT-WATER-STEP, by number
 5    a cap round's second descent from 0.9 of the quiet plan: a start of a room descent, so this group's. Not built: 0.2 to 0.5 SEK of score is under what a lived day can show (#5086's table)
-6, 9 two judges of missed hot water walk the tank differently at a derate: JUDGECARRY
+6, 9 two judges of missed hot water walk the tank differently at a derate: tried as one judge by the hot water's own draw, derate 0.2, 16 houses x 6 days x 2: 73 of 192 plans miss more hot water (0.7 to 223 K h in all, null 0.05), none less. NOT built. Back to R13-HOT-WATER-STEP, which owns the walk: the other direction, one judge by the shared walk, was not tried
 12   ids only: D0-s1-02 is #5328 above; D0-s1-03 (a warm-started space solve tries the warm guess alone, 0.21 % of score) not built, same reading; D7-s2-06 (a new requirement beside an old plan) is R13-SEAM-SOLVE-RECORD's: the record returns plan and requirement together (read)
 13   combi: room heat not chosen again after the tank exchange: back to R13-HOT-WATER-STEP, which writes that exchange; nothing in this group's commits touches it. Open there
 14   a millionth of price moves some plans' score by up to 17 %: not a fault to build against; it is why every row in design.md has a null
