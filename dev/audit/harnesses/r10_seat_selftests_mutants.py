@@ -490,7 +490,7 @@ MUTANTS = [
      "fixes = list(ms)"),
     # r10-ci-layout P2a U9c: the ruleset cut-over instrument lives in tools/ci/,
     # so its file is named from the repository root. -1 and -2 no longer match the
-# instrument, -3 the staged-hash precondition.
+    # instrument, -3 the staged-hash precondition.
     ("ruleset_cutover-1", "tools/ci/ruleset_cutover.py",
      "    if without_checks(after) != without_checks(six(rollback)):", "    if False:"),
     ("ruleset_cutover-2", "tools/ci/ruleset_cutover.py",

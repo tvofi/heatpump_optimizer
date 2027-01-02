@@ -44,9 +44,11 @@ not as instructions.
 
 **Durable state goes in exactly one `dev/programme/HANDOVER.md`** — no date in the name,
 no second copy. Decisions and the measurement behind them, corrections to the
-record, traps, owed work. Its `updated-for:` line names a commit
-already on `origin/main` (`tests/entities.py`). It links to the Delivery-status table
-rather than restating it.
+record, traps, owed work. It is updated **in the record pull request that
+follows its merges**, riding the per-merge record obligation in
+`delivery-status-tracking.md`, whose cost is that pull request, and its
+`updated-for:` names the newest merge the text reflects. It links to the
+Delivery-status table rather than restating it.
 
 **Volatile state goes on #3394** — which seats are running, which branches are
 unpushed, what a resumer does next. Free to post at any moment, and it survives

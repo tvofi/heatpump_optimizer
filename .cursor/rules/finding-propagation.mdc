@@ -92,5 +92,5 @@ a finding in the orchestrator's out-of-tree ledger.
 `tools/audit/carry_audit.py` refuses a missing marker and a destination gone or
 unreceivable (`pr-contract`; the train's pre-flight).
 
-**Verify the write landed.** A scripted edit matching nothing reports success; read the destination back: `brief_lint.mjs` lints only the files
-present.
+**Verify the write landed.** A scripted edit matching nothing reports success; read the destination back: `brief_lint.mjs` passes it in a roster or
+carry file; no tool reads a role contract back.

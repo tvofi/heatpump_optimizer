@@ -23,8 +23,9 @@ The reader is any orchestrator or seat resuming cold.
 
 - **Identity** (decisions 0011, 0013; `CLAUDE.md`). Pull requests are authored
   by `hpo-author` through `tools/pr/app_push.sh`; verdicts post as
-  `hpo-approver`; only the orchestrator writes to GitHub. A seat pushes refs
-  only: a fixer `handoff/<topic>` and `handoff-body/<topic>`
+  `hpo-approver`; only the orchestrator writes to GitHub, besides the standing
+  seats' instruments (`open_pr.sh` for dispatch, `train.sh` for merge). Every
+  other seat pushes refs only: a fixer `handoff/<topic>` and `handoff-body/<topic>`
   (`tools/audit/seat/body_push.sh`), a reviewer its verdict on the probe ref its
   brief names. **Commits take the author from the environment**: set
   `GIT_AUTHOR_*` and `GIT_COMMITTER_*` to `hpo-fixer` and the noreply address
@@ -34,8 +35,8 @@ The reader is any orchestrator or seat resuming cold.
 - **Standing seats**, each on its own contract in `dev/governance/roles/`, all
   sharing the terms in `standing.md`: `standing-merge.md` (operates the train,
   never chooses what merges) and `standing-dispatch.md` (dispatch, relay,
-  verdict confirm), plus `proposal-triage.md` (opus; a proposal gets a ruling
-  before it is routed). The tick and roster seats are retired into the
+  verdict confirm). Beside them sits `proposal-triage.md` (opus; a proposal gets
+  a ruling before it is routed). The tick and roster seats are retired into the
   `tick-digest` and `roster-drain` beat rows: read the digest, queue roster ops
   for the job. The orchestrator sends queue lines and acts on reports;
   `tools/audit/seat/pulse.py` and the sweep's liveness step restart an absent
@@ -106,8 +107,9 @@ page's date alone. Comments on #3394 and on pull requests are posted with
 ## The mandate
 
 The authority to approve as the owner is a record, read from the API at the
-moment of use and trusted nowhere in the tree: the newest comment by `tvofi`
-on #3394 whose first line is `MANDATE: agents may approve as tvofi, scope
+moment of use and trusted nowhere in the tree: a comment by `tvofi` on #3394
+(#201 is still read; the gate reads the one the review cites, in its window and
+unrevoked, so cite the newest) whose first line is `MANDATE: agents may approve as tvofi, scope
 <code-owned|budget-raise|all>, from <ISO> until <ISO>`. Its id, scope and
 dates live on #3394 and in the sweep prompt; decision 0013 and its amendments
 are the rule. After `until`, decision 0007's per-pull-request owner review is
@@ -158,7 +160,7 @@ the rule again.
    the API.
 3. **Train.** The merge seat runs `tools/audit/seat/train.sh` on its
    `RECOMMENDED` defaults, `batch`, one live train, detached; `train.sh add`
-   loads a late verdict into the batch already running. **No merge outside the
+   queues a late verdict for the batch after the one running. **No merge outside the
    train** (tvofi, 2026-10-26): not a budget head, a policy head or a hotfix;
    those are reasons to batch. The one standing exception is a blocked critical
    path or a deadlock, merged by the merge seat with
@@ -174,9 +176,9 @@ the rule again.
 5. **After each merge**: `state_docs.py --push`, the merge's #3394 comment, the
    delivery row (the beat writes it; a frozen PR's own row costs a record pull
    request), the roster `set-stage` through the roster seat, and
-   `tools/audit/worktree_gc.sh`. This file is updated in the same record pull
-   request as the merge it records, and `updated-for:` names a merge that
-   `origin/main` contains (`tests/entities.py` refuses a branch-local SHA, which
+   `tools/audit/worktree_gc.sh`. This file is updated in the record pull
+   request that follows the merges it records, and `updated-for:` names the
+   newest merge the text reflects, one `origin/main` contains (`tests/entities.py` refuses a branch-local SHA, which
    a squash orphans).
 6. **If a merge reddens `main`**: a behaviour change in the merged diff is
    reverted first and diagnosed after; a failure the diff cannot reach is
@@ -185,15 +187,16 @@ the rule again.
    key> --known-hosts <file>` (the stamping host holds both; the stamp seat's
    brief names them), never by hand and never in a branch; the closure stamp is
    `--round-close <N>` with no `--bump`, and `--bump major` always refuses
-   (decision 0016). It refuses a `main` whose `ci.yml` push run's `gate` is not
+   (decision 0016). It refuses a `main` whose `ci.yml` push run's
+   PRODUCT verdict (the machinery jobs left out, `tools/ci/gate.py`) is not
    green (`--allow-red` takes the cause in the release notes and on the
    coordination issue, and per the owner's standing ruling only while main's gate
    is still pending, never over a concluded red), a window with a merged PR
    lacking its row (`--allow-rowless`, with `--no-flush` to skip the record
    flush and the record beat dispatched after the stamp), and notes omitting a
    merged PR. `--dry-run` runs rules 1 to 6 and the register generator on a
-   temporary copy; rule 7 (claims) is checked by
-   `python3 tests/env_drift.py --claims-only <last tag>`. The deploy key's SSH
+   temporary copy; rule 7 (claims) runs on the stamp commit, before the push:
+   `python3 tests/env_drift.py --claims-only HEAD^1`. The deploy key's SSH
    on port 22 can time out from the stamping host: route `github.com` to
    `ssh.github.com:443` and verify the host key against GitHub's published
    fingerprints. A stamp empties both claim files (`claims-for:` becomes the new
@@ -202,11 +205,11 @@ the rule again.
 
 ## Decisions taken — do not relitigate
 
-- **`main` is guarded by three rulesets**, read from
+- **`main` is guarded by two rulesets**, read from
   `/repos/<owner>/<repo>/rulesets/<id>` and never from here: `main-protect`
   (22628467), `main-protect-checks` (23698884; the required checks, one
-  approving review, the code owner's review per 0009 step 6) and
-  `release-tags-protect` (23937752). Rollback is one DELETE per ruleset.
+  approving review, the code owner's review per 0009 step 6);
+  `release-tags-protect` (23937752) guards the `v*` tags. Rollback is one DELETE per ruleset.
   **Before adding a required context** confirm it reports on a pull-request
   head and not only on a push to `main`: one that never reports blocks every
   merge, a matrix change is a required-set change, `skipped` and `neutral`
@@ -218,7 +221,7 @@ the rule again.
   only required context (`tools/policy/fixtures/required-contexts.json`),
   moved by `tools/ci/ruleset_cutover.py`. Autofix jobs dispatch `ci.yml -f pr
   -f base` once; the stamp precondition is the latest `ci.yml` push run's
-  `gate` on `origin/main`. The approve steps and `approve_held_runs.sh` stay
+  PRODUCT verdict on `origin/main`. The approve steps and `approve_held_runs.sh` stay
   until M-3 decides (design `archive/probe/design-ci-rev4`, review
   `archive/probe/design-ci-review5`).
 - **Model routing is Claude seats, per roster group** (`fixerModel`,
@@ -236,8 +239,9 @@ the rule again.
 - **Never re-gate an unchanged head.** A terminal CI result at that head is the
   gate evidence. Local runs exist for what CI cannot produce: the mutation
   proof, the failing test at the merge base, the finder's harness at both ends.
-- **`_helper(self, ...)` is refused** as a decomposition: it erases moved
-  references at zero cost, a measurement artefact.
+- **`_helper(self, ...)` is refused** as a decomposition: since #1686
+  `tests/structure.py` prices a module-level helper handed the coordinator like a
+  method, so the move erases no reference.
 - **#387 was fixed with the `env_drift` shape**, not by growing `alt_basins`
   nor lowering the coverage floor: tree and merge base in one run, computed to
   computed. The coverage floor is a literal, not an environment override.
@@ -262,13 +266,13 @@ the rule again.
   check carried a retyped copy of `VERDICT_RE` that diverged from
   `web-fix-wave.js`'s and its null control passed on either regex; the fix
   executes the source's own literal. Do not re-propose without new information.
-- **Wave 1067's three deferrals stand** (plan
-  `dev/archive/plans/plan-1067-rotenso-inputs.md`): the new option keys stay
-  options-page slots out of `topology._SLOTS`; no zone-2 supply slot, since the
-  two-zone model carries one flow temperature and no per-zone emitter law; the
-  flow-lift bias stays one-sided so the scalar and batch COP paths agree.
-  **W1067-POST1** (offer the pre-fill when a heat-pump device is added) gets
-  its own issue when started, none before.
+- **Two of wave 1067's deferrals stand** (plan
+  `dev/archive/plans/plan-1067-rotenso-inputs.md`): no zone-2 supply slot, since
+  the two-zone model carries one flow temperature and no per-zone emitter law;
+  the flow-lift bias stays one-sided so the scalar and batch COP paths agree.
+  Ended: the new option keys are now card slots (`setup_slots.SLOTS`), and
+  W1067-POST1, the pre-fill on adding a heat-pump device, shipped (#1155,
+  #1156).
 - **dp 107 is read two ways and stays unresolved without a reading from a live
   install of the device**: make-all/tuya-local (`4551357`,
   `devices/fisher_water_heatpump.yaml`) reads it as the tank's current
@@ -328,8 +332,9 @@ request.
   derives the age (`INPUT_MAX_AGE_MINUTES` and its consumer) before choosing the
   fix.
 - **A reboot leaves dead seats' worktrees holding pull-request branches.**
-  `update_pr.sh` frees only a worktree owned by another instrument; detach a
-  dead seat's worktree only after verifying `git -C <worktree> status
+  `update_pr.sh` detaches only a clean worktree under the state directory that
+  holds nothing `origin` lacks (outside an instrument's own, one no live process
+  holds); detach any other dead seat's worktree only after verifying `git -C <worktree> status
   --porcelain` is empty, its HEAD is on `origin`, and no live process has its
   cwd inside it.
 - **The cloud environment id is not stable.** Read `list_start_targets` before a
@@ -392,20 +397,21 @@ request.
 - **A main-only ratchet red hides behind per-PR grading, and two such reds
   deadlock each other.** The resolution for mutually blocked ratchet re-records
   was cherry-picking one re-record verbatim onto the other and closing the
-  first as superseded (`dev/audit/rca/R9-RCA-TRAIN-WEDGE.md`).
+  first as superseded (#2173, `dev/audit/rca/R9-CI-BUDGET-RERECORD.md`).
 - **Rate-limit 403s arrive disguised as red lanes and missing runs.** At
   saturation (`dev/audit/rca/install-ratelimit.md`), the fix is a **recarry**, a
   new merge commit at the live head that re-fires the events with the verdict
-  carried (`--approval-carry`), not a rerun of the failed lane.
+  carried (`app_approve.sh --carry`), not a rerun of the failed lane.
 - **"The pull request is open" is not a handoff.** The freeze starts at
-  handoff and only the orchestrator moves the head; a head moved under a live
+  handoff and only the orchestrator, the merge-main bot or `--carry` moves the
+  head; a head moved under a live
   review costs it (`orchestrator.md` section 7). One record per merge, and live
   state on #3394.
 - **`prepr.sh` gates `## Head` against the LOCAL head and `pr-contract` gates
   the REMOTE tip**, so a pull request that writes its own record file pushes
-  twice and one `pr-contract` run necessarily fails on the commit being
-  replaced (#1116, #1121). Answer the superseded head in the body; at a third
-  instance `defect-root-cause.md`'s recurrence trigger fires.
+  twice (#1116, #1121): `open_pr.sh` names both heads under `## Head`, and a
+  row-only commit carries (`review_carry.py`). Answer a red at a superseded head
+  in the body; at a third instance `defect-root-cause.md`'s recurrence trigger fires.
 - **`policy_lint.mjs --budgets` exits 0 whatever it prints**; the bare
   `node tools/policy/policy_lint.mjs` refuses. A mutation proof driven against
   `--budgets` proves nothing (#1123).
@@ -415,16 +421,17 @@ request.
   the class list from the file.
 - **A coverage check can run a guard's line and pin nothing.** Assert the
   mutation's occurrence count before applying it, use only-arm inputs, and
-  never assert equality against a production structure. **A mutator restores
-  only on a clean exit**: check `git status --porcelain` when you stop one.
+  never assert equality against a production structure. **A mutator not
+  armed with `mutant_guard` restores only on a clean exit** (an armed one also on
+  SIGTERM and SIGINT): check `git status --porcelain` when you stop one.
 - **A sectioned config-flow field resolves its label only at
   `step.<id>.sections.<s>.data.<field>` and `data_description`**, with no
   fallback to step level (#1111).
 - **A worktree shares the repository's config and refs with every other
   worktree.** Throwaway git experiments go in a standalone clone under
   `mktemp -d`. `worktree_gc.sh <owner/repo>` collects detached, clean worktrees
-  over an hour old that are not an open pull request's head: lock an audit
-  worktree with `git worktree lock`, never an untracked root marker.
+  over an hour old whose head `main` or any remote ref holds, an open pull
+  request's head included: lock an audit worktree with `git worktree lock`, never an untracked root marker.
 - **A leftover sweep reads part of a row.** In a table row every cell, in a
   bullet the leading verdict, both dropping quoted and backticked text first
   (#690, #678). A blank line ends a markdown table; ground truth for a render
@@ -438,7 +445,7 @@ request.
   anchor matching the first occurrence inserts in the wrong section.** Assert
   the full construct replaced and anchor on a counted string.
 - **A comment bumps a pull request's `updated_at`**; the body-edit clock is the
-  `Governance` run list (`[edited]`).
+  `CI` run list's `edit` runs (`[edited]`).
 - **A record's own fields are checked by almost nothing** (#687).
 - **Re-pointing a branch chain by position after a rebase drops a commit.** Map
   by commit subject and verify the tip's pin count.
@@ -449,8 +456,8 @@ request.
 Graduated, one line each:
 
 - **One CI runner is not the fleet** (#387): `tools/policy/policy_lint_envmatrix.mjs`.
-- **The machinery a handover depends on is code nobody ran** (`.claude/` is
-  `INERT`): `tools/policy/check-wave-script.mjs` and `policy_lint --hooks`.
+- **The machinery a handover depends on is code nobody ran** (most of `.claude/` is
+  `INERT`, `tests/closure.py` `INERT_EXCEPT` naming the rest): `tools/policy/check-wave-script.mjs` and `policy_lint --hooks`.
 - **A shallow checkout fails a driver on the clone, not the tree** (#901):
   `tests/entities.py` refuses a history-reading driver at depth 1.
 - **A shallow clone turns "commits ahead" into fiction**:
@@ -458,7 +465,7 @@ Graduated, one line each:
 - **A one-sided cap and a growing document collide across branches** (#608,
   #607): `policy-docs`'s `[budgets]`.
 - **A citation repointed to a commit that resolves but lacks the file is worse
-  than a dead one**: `policy_lint`'s `citations` for the corpus and rosters;
+  than a dead one**: `policy_lint`'s `citations` for the corpus, `brief_lint.mjs` for rosters;
   elsewhere `git cat-file -e <sha>:<path>`.
 - **A blank line ends a markdown table**: `policy_lint --record`'s `table` check
   over both disposition documents.
@@ -530,7 +537,7 @@ roster is `dev/programme/rosters/wave-r13-groups.json`, maintained on branch
 ## The machine this runs on — measure it, do not read it
 
 A seat's box is not the owner's. Measure your own (`nproc`, `command -v gh`,
-`python3 -V`); `tests.yml` matrixes both declared interpreters, CI is the
+`python3 -V`); `tests.yml` matrixes `fast` on 3.14 alone, CI is the
 authority for the browser lane, and `git branch --show-current` beats trusting a
 path. **A 403 is not always the repository's answer**: "Resource not accessible
 by integration" is a token scope; "not permitted through this proxy" is the

@@ -541,7 +541,6 @@ sequenceDiagram
     OP->>M: open the pull request at the head SHA
     Note over RL,M: handoff-no-pr closes
     O->>RV: dispatch at the reviewable head SHA
-    
     RV->>B: push the verdict to a probe ref
     Note over B,RL: probe-ref opens
     RL->>M: post the verdict, then confirm
