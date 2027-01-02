@@ -1,6 +1,6 @@
 # R13-LOOK-BACK: one day back at a time, on the plan's own chart
 
-Base: `handoff-wip/r13-card-helpers` at `4fca91e5d5` joined with the day record as built, `handoff-wip/r13-day-record` at `3ee691acdd` (its design `0fb1b3e8d284` is approved). They join without a conflict, and so does this prototype with `handoff-wip/r13-card-house-wip` at `76c4a1b833`.
+Base: `handoff-wip/r13-card-helpers` at `4fca91e5d5` joined with the day record as built, `handoff-wip/r13-day-record` at `3ee691acdd` (its design `0fb1b3e8d284` is approved). They join without a conflict. The day record has since moved to `d7448ece2b`; what that changes here is in rule 3.
 Plan: `plan/r13` at `c789cdac7b`, decisions ADR-R13-011 and -012. No finding and no finder harness: the owner's accepted card `look-back` ("Arrows step back at least two weeks on the same chart: warmth, runs, price and the reason at the time. A button saves a day for a fault report.").
 The harness is this design's: `spike/measure.py` (the answer, ten kinds of house) and `spike/look.mjs` (the card over those answers, 27 checks). `spike/prototype.patch` proves the shape and never merges.
 
@@ -36,7 +36,7 @@ sequenceDiagram
 Rules the code keeps:
 1. **One past.** The chart asks Home Assistant's recorder for nothing any more; panning back 48 h reads the same answers. The plan's rows begin where the record ends (`through`), so no quarter has two figures. Today is asked again when a new plan has come: judged by age alone, two quarters were missing between them.
 2. **A day is a window.** Its edges go in as the chart's default window; zoom, pan and hover are the chart's own. The day is a date, moved by dates, so neither midnight nor a clock change moves it. Forward from the day that holds the clock is the plan.
-3. **Whole quarters.** The newest settled quarter is still open and is left out; the plan's own step covers it.
+3. **Whole quarters.** The newest settled quarter is still open and is left out; the plan's own step covers it. An earlier one still in `Ring.open`, where a start or stop under its debounce may add seconds, is shown with its energy and without its running time until that is known.
 4. **A reading stands once, when it was taken.** The record writes an interval's one temperature on all its quarters. `readings` keeps one an interval, at its end, so a tank does not warm before its run.
 5. **What ran, not what was asked**, where the house can tell (`on`); else what was asked. The hover box says "ran 7 of 15 min" where a quarter ran in part.
 6. **Unknown is said.** An empty cell breaks the line. A day without rows is a sentence and no chart. The totals say how many hours they rest on, "asked for, not measured" where no meter answered, and never show a zero for nothing known.
@@ -59,8 +59,8 @@ Rules the code keeps:
 | fourteen days stepped back in the card | each drawn as it was answered, asked once; the arrow rests at the first recorded day; forward ends at the plan |
 | where a temperature is drawn, against a curve that moves | 30 min intervals: 36 minutes off as the record holds it, 7 with one reading an interval; 120 min: 84 and 20 |
 | yesterday's replay on the Savings tab against the day, same 24 hours | 29.057 and 29.0574: one figure. The replay counts from its promise's start, the day from midnight, so on a real page the spans differ and each says its own |
-| one answer | 45 KB as rows, 2.5 KB packed as Home Assistant sends it; 1.8 ms of processor time on a calm test server, 2.8 on a busy one |
-| size | card 250 lines shorter with one language, about 165 with six; `look_back.py` 177 lines, no function over 15 branches; copies in the card 16 before, 16 after |
+| one answer | 43.5 KB as rows, 2.5 KB packed as Home Assistant sends it; 1.8 ms of processor time on a calm test server, 2.8 on a busy one |
+| size | card 245 lines shorter with one language, about 160 with six; `look_back.py` 177 lines, no function over 15 branches; copies in the card 16 before, 16 after |
 
 ## 4. Kinds of house
 
@@ -80,13 +80,13 @@ Rules the code keeps:
 | two pumps | the card asks with its own entry; when it cannot tell which, it shows no day |
 | recorder off | a past where there was none |
 
-**Null control, measured** (`card_drift.mjs`, 51 states): 30 are the same byte for byte, the folded card and every page but the large plan among them, because the bar's style travels with the bar as the boost row's does; 16 differ by the bar's own lines and nothing else; 5 are the pan's. Nothing pressed, nothing asked. No solver input moves, so no golden does.
+**Null control, measured** (`tests/card_drift.mjs`, 51 states): 30 are the same byte for byte, the folded card and every page but the large plan among them, because the bar's style travels with the bar as the boost row's does; 16 are states of the large plan, which gain the bar; 5 are the pan's. Nothing pressed, nothing asked. No solver input moves, so no golden does.
 
 ## 5. Privacy, and what a home sees on updating
 
 The answer goes to signed-in users, who can read the same sensors' history in Home Assistant today. It goes into no attribute, diagnostics, debug bundle, assistant brief or log line, so the record's rule holds.
 The saved text is made only on a press and after the sentence: "The file tells when the heat pump ran and when hot water was used, so it can show when someone was at home. Read it before you share it."
-The record ships two releases earlier, so a home that follows the releases opens the page on a full two weeks. One that skips them reads "Nothing has been recorded yet" and sees the past grow; until two days have passed, panning back shows less than today.
+The record ships in an earlier release, so a home that follows the releases opens the page on the days recorded since. One that skips them reads "Nothing has been recorded yet" and sees the past grow; until two days have passed, panning back shows less than today.
 
 ## 6. Refused, and why
 
@@ -99,12 +99,12 @@ The record ships two releases earlier, so a home that follows the releases opens
 
 ## 7. Evidence plan, by file
 
-Failing first. `tests/features_surface.py` (the record's own tests are there): the day against the ledger in each kind of house, and against the replay over one span; 92, 96 and 100 quarters; a hole; the open quarter left out; `readings` at 10 to 120 min; no zero for nothing known; zone curves; the plan's row memo untouched.
-`tests/entities.py`: `get_day` open to every user, two entries, an unknown entry refused as elsewhere, the service counts; the stub needs `cv.date`. `tests/card_rig.mjs`: one `dayApi` in place of `historyApi`, `historyFixture`, `realisticHistory`. `tests/card.mjs`: its three sections on the history pan (69 checks) on the new source; the bar, its arrows and focus; empty, refused and two-pump answers; a new plan asks today again; the saved text equal to the answer; no plan today; six languages.
+Failing first. `tests/features_surface.py` (the record's own tests are there): the day against the ledger in each kind of house, and against the replay over one span; 92, 96 and 100 quarters; a hole; the open quarters, newest and debounced; `readings` at 10 to 120 min; no zero for nothing known; both floors, zone curves; the plan's row memo untouched.
+`tests/entities.py`: `get_day` open to every user, two entries, an unknown entry refused as elsewhere, the service counts; the stub needs `cv.date`. `tests/card_rig.mjs`: one `dayApi` in place of `historyApi`, `historyFixture`, `realisticHistory`. `tests/card.mjs`: its three sections on the history pan (about 69 checks) on the new source; the bar, its arrows and focus; empty, refused and two-pump answers; a new plan asks today again; the saved text equal to the answer; no plan today; six languages.
 `tests/card_browser.mjs`: the bar at 320 px, buttons of 44 px. `tests/card_drift.mjs`: its history states on `dayApi`; claim the large Plan page in `tests/golden/card_claimed_drift.txt`.
-Mutants to kill: `ring.last` in or out, `q - 1` in `readings`, `<` at `through`, the plan's start in `fresh`, `known_h` from rows instead of energy, `first` against the day's start.
+Mutants to kill: `ring.last` in or out, `Ring.open` ignored, `q - 1` in `readings`, `<` at `through`, the plan's start in `fresh`, `known_h` from rows instead of energy, `first` against the day's start.
 
 **Commits.** (1) failing tests; (2) the `sun` column, since today's past draws the sun (one row in `day_record.py`, one name in `custom_components/heatpump_optimizer/store_schema.py`, old files load) and `look_back.py`; (3) `get_day`; (4) `HistorySource` on the record, the recorder path out; (5) bar, totals, saving, six languages; (6) zone curves; (7) `docs/dashboard-card.md`, `docs/configuration.md`, `docs/architecture.md`, `README.md`, release note, figures.
-**Hot files.** The plan names the card and `services.py`. Also needed, please order this group there: `strings.json` with its translations, `services.yaml`, `icons.json`, `const.py` (over its length limit: the action's name costs a line, so one goes out), `day_record.py`, `store_schema.py`, `coordinator.py` (one argument), `tests/features_surface.py`.
+**Hot files**, after R13-WHAT-IF-PAGE and before R13-FIRST-HOUR. The plan names the card and `services.py`. Also needed, please order this group there: `strings.json` with its translations, `services.yaml`, `icons.json`, `const.py` (over its length limit: the action's name costs a line, so one goes out), `day_record.py`, `store_schema.py`, `coordinator.py` (one argument), `tests/features_surface.py`. Tried against the heads below it: no conflict with R13-CARD-HOUSE; `services.py` with R13-HELP-PAGE and R13-SETTINGS-TABLE, the card with R13-SEAM-ENTITIES.
 **Carries.** R13-WHAT-IF-PAGE: `DayBar.window()` is the one place that sets the Plan page's window. R13-FIRST-HOUR and R13-FAMILY-VIEW: the bar is one string, left out of a simple view by not drawing it. R13-NZONE-*: a zone's curve follows its `group_id`.
-**Open.** The accepted card's test, a stranger finding the reason for the Friday in issue 4242 in under a minute, needs that day as a fixture: no record holds it. Zone curves were measured on made-up rooms only. A cycle that ends within a second of a quarter's start leaves that quarter out until the next one.
+**Open.** The accepted card's test, a stranger finding the reason for the Friday in issue 4242 in under a minute, needs that day as a fixture: no record holds it. The prototype has not run on the day record's `d7448ece2b`, and has not rule 3's second sentence. Curves of two floors and of zones ran on made-up readings only, the bar in no real browser. `tests/structure.py` and the architecture score had not finished on the last prototype. A cycle that ends within a second of a quarter's start leaves that quarter out until the next one.
