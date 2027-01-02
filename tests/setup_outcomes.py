@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Whole-house coordinator outcome checks, copy-free read proof, and PR reach selector.
 
-Implements Part 1 (p1) of ``R12-OWNER-SETUP-TESTS`` (design ``40810414``,
-verdict ``55079a21``):
+The setup tests of ``R12-OWNER-SETUP-TESTS`` (design ``40810414``):
 - Imports ``tests/house_plant.py`` for settled starts (never copies ``Plant``).
 - Uses ``tests/generality_matrix.py`` ``houses()`` (no axes or expected numbers
   owned here).
@@ -16,8 +15,9 @@ verdict ``55079a21``):
 - Verifies copy-free reads (``CopyFilter``), list-valued entity keys, derived
   ``OptimizationConfig`` / ``ThermalParameters`` / ``power_caps_extra`` fields
   (including ``price_risk_lambda``, configured ``comfort_weight`` and
-  ``cycling_cost`` when their learners are off, and ``fault_hold``), and
-  refuses non-empty ``unread_ents`` or ``unread_stored``.
+  ``cycling_cost`` when their learners are off, and ``fault_hold``). A setting
+  nothing reads fails a hand-made house; over the generated ones it is printed
+  as not covered.
 - Runs the 55-row combi 24 h lane, coordinator-driven ``#4942`` quiet-cap
   check, ``#4939``/``#4941`` step-size check, and cooling checks across all 8
   ``pump_mode.cooling_spellings()`` for both ``no_cooling_circuit`` settings.
@@ -26,22 +26,20 @@ verdict ``55079a21``):
   5-minute budget, treating module-level constant edits and non-Python data
   files as reaching all houses.
 
-Provisional / owed in p2 (post-D2 quiet-box measurement, verdict Notes 6, 7, 8, 11):
-- Shard rule ``(house, arm, interval)`` with provisional ``120 min`` cap and
-  Option A ``1/7`` nightly share (max 25 weeks rotation on ``rows3.json``) are
-  NOT locked in p1; post-D2 quiet-box measurement of all 163 houses locks them.
-- Timing convention for ``two_tank_4way, absent`` max single cycle uses
-  ``live`` (post-cold-rerun) across all 12 ``(layout, buffer)`` cells.
-- Referenced handoff refs at build time: ``handoff/r12-owner-install-replay``
-  ``58a1c10d``; ``handoff/r12-owner-circulation-planning`` ``430315d2``
-  (verdict ``55079a21`` cited ``c1ed98e9`` before the branch merged ``60032bc8``).
-- ``house 23`` (``no_valve``, ``store``, ``hot_water=none``, ``day=quiet_hours``,
-  ``CONF_HEAT_PUMP_SWITCH_ENTITY=present``, ``pump_duty_mode=off``, switch on
-  in 24/48 idle cycles) stays first to inspect in p2 / post-D2.
+- Every entity the optimizer commands is a device that follows, and is held
+  against the published plan each minute and against the state it was found in
+  after Off and after an unload (``tests/house_devices.py``).
+- One seventh of the hand-made houses lives a whole day each night on what its
+  devices ask of the pump (``house_plant.FollowedDay``): as set up, with every
+  price a millionth higher, and with one feature off. A feature that costs more
+  on than off, beyond what the moved price gives, is a fault.
+- The night runs in shards; each row is written as its house finishes, and
+  ``--merge`` judges them together and names what did not run.
 
 Usage:
     PYTHONPATH=tests/hastub python3 tests/setup_outcomes.py --self-test
-    PYTHONPATH=tests/hastub python3 tests/setup_outcomes.py --nightly --emit-reach PATH
+    PYTHONPATH=tests/hastub python3 tests/setup_outcomes.py --nightly --shard 0/3 --parts DIR
+    PYTHONPATH=tests/hastub python3 tests/setup_outcomes.py --nightly --merge --parts DIR --emit-reach PATH
     PYTHONPATH=tests/hastub python3 tests/setup_outcomes.py --select --reach-map PATH --diff BASE
 """
 from __future__ import annotations
@@ -71,6 +69,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed  # noqa: E402
 from dataclasses import fields  # noqa: E402
 from datetime import datetime, timedelta, timezone  # noqa: E402
 from pathlib import Path  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
 from typing import Any  # noqa: E402
 
 import numpy as np  # noqa: E402
@@ -511,10 +510,11 @@ def _install_outer_feeds(
     *,
     now: datetime = NOW,
     feed_solar: bool = False,
+    price_factor: float = 1.0,
 ) -> tuple[_FakeHttpSession, np.ndarray, np.ndarray]:
     """Wire entity states, weather.get_forecasts, and HTTP session stubs at the outer boundary."""
     ot, _, _, so = (np.asarray(x, dtype=float) for x in weather(climate, datetime(2026, 1, 15)))
-    px = np.asarray(prices(price_shape, datetime(2026, 1, 15)), dtype=float)
+    px = np.asarray(prices(price_shape, datetime(2026, 1, 15)), dtype=float) * price_factor
     away_on = bool(cfg.get(C.CONF_AWAY_ENABLED, False) or cfg.get(C.CONF_AWAY_PRESENCE_ENTITY))
     for key, ids in _extract_entities(cfg).items():
         for e in ids:
@@ -577,6 +577,7 @@ def make_hass_and_coord(
     now: datetime = NOW,
     feed_solar: bool = False,
     seed_peaks: list[float] | None = None,
+    price_factor: float = 1.0,
 ) -> tuple[FakeHass, cm.HeatPumpOptimizerCoordinator, _FakeHttpSession]:
     """A house on its first day: ``FakeHass`` + coordinator wired with outer-boundary feeds, and nothing stored.
 
@@ -587,7 +588,7 @@ def make_hass_and_coord(
     dt_util.freeze(now)
     hass = FakeHass()
     session, _ot, _px = _install_outer_feeds(
-        hass, cfg, climate, price_shape, now=now, feed_solar=feed_solar
+        hass, cfg, climate, price_shape, now=now, feed_solar=feed_solar, price_factor=price_factor
     )
     entry = FakeEntry(data=dict(cfg))
     coord = entry.runtime_data = cm.HeatPumpOptimizerCoordinator(hass, entry)
@@ -888,12 +889,15 @@ def _run_coordinator_cycles(
     coord_fault: str | None = None,
     compute_realistic_metrics: bool = False,
     device_states: Mapping[str, Mapping[str, Any]] | None = None,
+    follow: house_plant.FollowedDay | None = None,
+    price_factor: float = 1.0,
 ) -> dict[str, Any]:
     """Run ``n_cycles`` at 30 min through the real coordinator with outer-boundary feeds.
 
     Each entity it commands is a device that follows (``house_devices``), found as ``device_states`` has it. The
     integration's own ticks run every minute between the cycles, and each minute is judged against the plan.
-    ``do_letgo``: switched Off, then unloaded; ``"unload"``: unloaded while it runs.
+    ``do_letgo``: switched Off, then unloaded; ``"unload"``: unloaded while it runs. ``follow``: the house that lives with
+    what the devices ask, and whose sensors the next cycle reads.
     """
     unknown = sorted(set(cfg) - KNOWN)
     seen: list[tuple[str, float, Any, Any]] = []
@@ -1039,7 +1043,7 @@ def _run_coordinator_cycles(
     judge: house_devices.Judge | None = None
     try:
         hass, coord, session = make_hass_and_coord(
-            cfg, climate, price_shape, now=NOW, feed_solar=feed_solar, seed_peaks=seed_peaks
+            cfg, climate, price_shape, now=NOW, feed_solar=feed_solar, seed_peaks=seed_peaks, price_factor=price_factor
         )
         cm.async_get_clientsession = lambda _hass, verify_ssl=True: session
         open_meteo.async_get_clientsession = lambda _hass, verify_ssl=True: session
@@ -1074,6 +1078,11 @@ def _run_coordinator_cycles(
                 await clock.tick()
                 if judged:
                     judge.minute()
+                if judged and follow is not None:
+                    follow.minute(dt_util.now(), judge.drawn)
+                    for key, reads in follow.readings().items():
+                        if isinstance(ent := cfg.get(key), str):
+                            hass.states.set(ent, FakeState(reads, unit="°C"))
 
         async def _go() -> None:
             nonlocal d, letgo_s, letgo_calls
@@ -1154,6 +1163,8 @@ def _run_coordinator_cycles(
         if pv_s:
             pv_surplus_kwh = round(float(np.nansum(pv_s[1])) / 4.0, 4)
 
+    if follow is not None and solves:
+        follow.solved = solves[0][2][0], solves[0][2][1], getattr(solves[0][3], "result", solves[0][3])
     owner_score: dict[str, Any] | None = None
     plant_check: dict[str, Any] | None = None
     if solves and hass is not None:
@@ -1647,16 +1658,7 @@ def check_plant_and_dhw_floor(
     if initial_state is not None:
         _align_house_to_state(s, initial_state, tank0)
     else:
-        p_max = float(p.max_electrical_power)
-        for q in range(96):
-            h = (q / 4.0) % 24.0
-            o = float(ot[q % len(ot)])
-            sol = float(so[q % len(so)])
-            q_el = p_max if min(s.T) < target - 0.3 else (0.4 * p_max if min(s.T) < target else 0.0)
-            q_dhw = s.hot_water_ask(p_max)
-            for mn in range(15):
-                q_el_m = 0.0 if (s.store and max(x[0] for x in s.S) >= s.top_max) else q_el
-                s.minute(q_el_m, q_dhw, 0.0, o, sol, h + mn / 60.0, target)
+        house_plant.settle(s, float(p.max_electrical_power), ot, so, target)
 
     # Reset missed counter before evaluating the planned horizon.
     s.missed = 0.0
@@ -1974,6 +1976,85 @@ def run_curated_house(
         }
     out["outcome_sig"] = outcome_signature(out)
     return out
+
+
+# ---------------------------------------------------------------------------
+# The followed day: a house lives with what its devices ask, and a feature is no worse on than off
+# ---------------------------------------------------------------------------
+
+#: As set up; the same with every price a millionth higher; the same with one feature off.
+DAY_ARMS = ("set up", "price moved", "feature off")
+DAY_CYCLES = 48
+#: Hours of taps under the lowest hot-water temperature that a day may have: one reading of the draw table.
+MISSED_H = 0.25
+
+
+def followable(cfg: Mapping[str, Any]) -> str | None:
+    """Why the plant of the followed day is no model of this house; ``None`` where it is one."""
+    p = TM.ThermalParameters.from_config(cfg)
+    if p.several_zones and not p.two_zone_enabled:
+        return "zone groups"
+    if cfg.get(C.CONF_HYBRID_SOURCE_ENABLED):
+        return "a second heat source"
+    return "a room heater" if any(k.startswith("room_source_") for k in cfg) else None
+
+
+def feature_off(cfg: Mapping[str, Any], turn: int) -> str | None:
+    """The switch turned off in the third arm on ``turn``: the next of those the house has on, the setup's own facts left out."""
+    _off, shipped_on, _axes = M.discover_switches()
+    names = sorted({*LEARNER_OR_TRIGGER_SWITCHES, *shipped_on} - {"CONF_DHW_LEGIONELLA_ENABLED"})
+    on = [name for name in names if cfg.get(getattr(C, name), getattr(C, name.replace("CONF_", "DEFAULT_"), False))]
+    return on[turn % len(on)] if on else None
+
+
+def run_day(entry: Mapping[str, Any], arm: str, night: int) -> dict[str, Any]:
+    """A day of one hand-made house in one of ``DAY_ARMS``: what it cost, by the bill and the bands of the house as set up."""
+    cfg, clim, shape, day = dict(entry["config"]), str(entry["climate"]), str(entry["price_shape"]), str(entry.get("day", "ordinary"))
+    p = TM.ThermalParameters.from_config(cfg)
+    feature = feature_off(cfg, night // DAY_EVERY)
+    given = {**cfg, getattr(C, str(feature)): False} if arm == DAY_ARMS[2] else cfg
+    target = float(cfg.get(C.CONF_TARGET_TEMP, 21.0))
+    if away := day == "away":
+        target = min(target, float(cfg.get(C.CONF_AWAY_TEMPERATURE, C.DEFAULT_AWAY_TEMPERATURE)))
+
+    def live(config: Mapping[str, Any], cycles: int, factor: float) -> tuple[house_plant.FollowedDay, dict[str, Any]]:
+        follow = house_plant.FollowedDay(cfg, p, clim, target)
+        if away:
+            follow.house.draw = np.zeros_like(follow.house.draw)
+        return follow, _run_coordinator_cycles(
+            config, clim, shape, follow.readings(), n_cycles=cycles, do_letgo=False, track_reads=False, feed_solar=day == "own_solar",
+            seed_peaks=_seed_peaks_for_house(day, str(entry.get("house_size", "default"))), device_states=entry.get("device_states"),
+            follow=follow, price_factor=factor)
+
+    follow, res = live(given, DAY_CYCLES, 1.0 + 1e-6 if arm == DAY_ARMS[1] else 1.0)
+    # The bill and the bands are the house's, whatever the arm turned off.
+    judge_by = follow if arm != DAY_ARMS[2] else live(cfg, 1, 1.0)[0]
+    opt, inputs, first = judge_by.solved
+    hours = len(follow.space) / 4.0
+    price = np.asarray(prices(shape, datetime(2026, 1, 15)), dtype=float)
+    two = follow.house.two
+    lived = SimpleNamespace(
+        power_schedule=follow.space, dhw_power_schedule=follow.dhw, pv_surplus=getattr(first, "pv_surplus", None),
+        timestamps=[NOW + timedelta(minutes=15 * k) for k in range(len(follow.space))],
+        room_temp_trajectory=[track[0] for track in follow.tracks], upper_temp_trajectory=[track[0] for track in follow.tracks],
+        lower_temp_trajectory=[track[-1] for track in follow.tracks] if two else None,
+        # Heat left in the house is worth what the day's mean price buys it back for.
+        deferred_energy_cost=-(follow.house.held() - follow.found) * float(price.mean()) / 3.0)
+    fee = cfg.get(C.CONF_GRID_FEE_ENTITY)
+    score = compute_owner_one_number(cfg, opt, inputs, lived, price, fee_entity_value=float(_value(str(C.CONF_GRID_FEE_ENTITY))) if fee else None)
+    return {**res, "id": entry["id"], "arm": arm, "feature": feature, "hours": hours, "missed_h": round(follow.house.missed, 3),
+            "score": score, "top_c": round(follow.top, 2), "kwh_lived": round(sum(follow.space + follow.dhw) / 4.0, 3)}
+
+
+def _day_failure_reasons(out: Mapping[str, Any]) -> list[str]:
+    errs = _cycle_failure_reasons(out)
+    if out["hours"] != DAY_CYCLES / 2:
+        errs.append(f"lived {out['hours']} hours")
+    if out["missed_h"] > MISSED_H:
+        errs.append(f"hot water missed for {out['missed_h']} h")
+    if not (out["score"] or {}).get("finite"):
+        errs.append("no finite score")
+    return errs
 
 
 def run_house(
@@ -2800,6 +2881,9 @@ def run_job(job: Mapping[str, Any], spec: Mapping[str, Any], *, until: float | N
         if job["kind"] == "check":
             out = run_check(job["id"])
             errs = [] if out["ok"] else [json.dumps(out, default=str)[:2000]]
+        elif job["kind"] == "day":
+            out = run_day(job["entry"], job["arm"], job["night"])
+            errs = _day_failure_reasons(out)
         elif job["kind"] == "curated":
             out = run_curated_house(job["entry"], do_twin=True)
             errs = _realistic_failure_reasons(out)
@@ -2842,10 +2926,17 @@ def jobs_as_they_finish(
 # The night: every house, in shards, each row written as it finishes
 # ---------------------------------------------------------------------------
 
-def night_jobs(rows: list[Mapping[str, Any]], curated: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """Every check and every house, in the order all shards agree on."""
+#: A hand-made house lives its followed day once in so many nights.
+DAY_EVERY = 7
+
+
+def night_jobs(rows: list[Mapping[str, Any]], curated: list[Mapping[str, Any]], night: int) -> list[dict[str, Any]]:
+    """Every check, every house and this night's followed days, in the order all shards agree on."""
+    followed = [h for h in curated if followable(h["config"]) is None]
     return [
         *({"kind": "check", "id": name} for name in CHECKS),
+        *({"kind": "day", "id": f"day {h['id']}, {arm}", "entry": dict(h), "arm": arm, "night": night}
+          for k, h in enumerate(followed) if (k + night) % DAY_EVERY == 0 for arm in DAY_ARMS),
         *({"kind": "curated", "id": str(h["id"]), "entry": dict(h)} for h in curated),
         *({"kind": "breadth", "id": f"breadth_{i:03d}", "i": i, "row": dict(row)} for i, row in enumerate(rows)),
     ]
@@ -2861,7 +2952,27 @@ def night_row(done: Mapping[str, Any]) -> dict[str, Any]:
         "read": out.get("read_stored") or [], "unread": out.get("unread_stored") or [],
         "commanded": sorted(devices.get("writes") or ()), "idle": devices.get("idle") or [],
         "held": devices.get("held") or {}, "judged": devices.get("judged") or {},
+        "day": {key: out.get(key) for key in ("id", "arm", "feature", "missed_h", "kwh_lived", "score")} if done["kind"] == "day" else None,
     }
+
+
+def judge_days(rows: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """House -> what its followed days say is wrong: a feature that costs more on than off, beyond what a price a millionth higher moves.
+
+    The cost is the bill and the comfort given up, less the heat left at the end; missed hot water stands in its own row.
+    """
+    houses: dict[str, dict[str, Any]] = {}
+    for day in (row["day"] for row in rows if row["day"] and (row["day"]["score"] or {}).get("finite")):
+        houses.setdefault(day["id"], {})[day["arm"]] = day
+    wrong: dict[str, list[str]] = {}
+    for house, arms in sorted(houses.items()):
+        if len(arms) < len(DAY_ARMS) or (feature := arms[DAY_ARMS[0]]["feature"]) is None:
+            continue
+        on, null, off = (float(arms[arm]["score"]["total"]) for arm in DAY_ARMS)
+        print(f"day {house}: {on:.3f} as set up, {null - on:+.3f} with the price moved, {off - on:+.3f} without {feature}")
+        if on - off > abs(null - on) + 1e-6:
+            wrong[f"day {house}"] = [f"{feature} costs {on - off:.3f} more on than off, a moved price {abs(null - on):.3f}"]
+    return wrong
 
 
 def run_night(jobs: list[dict[str, Any]], spec: dict[str, Any], part: Path, *, workers: int) -> None:
@@ -2889,6 +3000,12 @@ def judge_night(jobs: list[dict[str, Any]], rows: list[dict[str, Any]]) -> int:
         wrong += 1
         print(f"FAIL not run: {', '.join(missing)}", file=sys.stderr)
     houses = [{**row, "id": row["job_id"]} for row in rows if row["config_hash"]]
+    for house, errs in judge_days(rows).items():
+        fails, known = split_known(house, errs)
+        wrong += len(fails)
+        for word, faults, sink in (("FAIL", fails, sys.stderr), ("KNOWN RED", known, sys.stdout)):
+            for fault in faults:
+                print(f"{word} {house}: {fault}", file=sink)
     for s in detect_suspect_identical(houses):
         wrong += 1
         print(f"FAIL SUSPECT_IDENTICAL sig={s['sig']} distinct={s['distinct_configs']} ids={s['ids']}", file=sys.stderr)
@@ -2896,6 +3013,8 @@ def judge_night(jobs: list[dict[str, Any]], rows: list[dict[str, Any]]) -> int:
                     for no, yes in (("unread", "read"), ("idle", "commanded")))
     print(f"NOT COVERED, a setting no house's cycles read: {', '.join(unread) or 'none'}")
     print(f"NOT COVERED, a device no house commands: {', '.join(idle) or 'none'}")
+    unlived = sorted({f"{job['id']} ({why})" for job in jobs if job["kind"] == "curated" and (why := followable(job["entry"]["config"]))})
+    print(f"NOT COVERED, a hand-made house whose day is not followed: {', '.join(unlived) or 'none'}")
     judged, held = (sum((Counter(row[key]) for row in rows), Counter()) for key in ("judged", "held"))
     print(f"minutes judged: {json.dumps(dict(sorted(judged.items())))}")
     print(f"minutes a documented rule held a device off the plan: {json.dumps(dict(sorted(held.items())))}")
@@ -2996,7 +3115,7 @@ def _house_failure_reasons(out: Mapping[str, Any]) -> list[str]:
 JUDGED_BY: dict[str, tuple[str, str]] = {
     "switch": ("power switch", "nv_direct_nordic_winter"),
     "mode": ("mode", "nv_dhw_tank_winter"),
-    "tank_setpoint": ("tank set-point", "nv_dhw_tank_winter"),
+    "tank_setpoint": ("step for both", "nv_dhw_tank_winter"),
     "room_setpoint": ("room set-point", "nv_direct_nordic_winter"),
     "flow_setpoint": ("water set-point", "nv_onoff_duty_control"),
     "return_setpoint": ("water set-point", "nv_dhw_tank_winter"),
@@ -3286,6 +3405,12 @@ def run_self_test() -> int:
         KNOWN_RED.update(real_known)
     c4942 = check_combi_cap_4942((6,))
     arm("combi_4942 coordinator-driven cap <= 3.0 kW", c4942["ok"], json.dumps(c4942))
+
+    def day_rows(*totals: float) -> list[dict[str, Any]]:
+        return [{"day": {"id": "h", "arm": arm, "feature": "CONF_X", "score": {"finite": True, "total": total}}}
+                for arm, total in zip(DAY_ARMS, totals)]
+    arm("a feature that costs more on than off is red, and not within what a moved price gives",
+        list(judge_days(day_rows(10.0, 10.1, 9.5))) == ["day h"] and not judge_days(day_rows(10.0, 10.1, 9.95)) and not judge_days(day_rows(10.0, 10.0, 11.0)))
 
     # 11. ReachRecorder smoke test via sys.monitoring PY_START (consecutive runs).
     with ReachRecorder(ROOT) as rr:
@@ -3690,7 +3815,7 @@ def run_self_test() -> int:
                 main(["--nightly", "--workers", "1", "--shard", f"{shard}/3", "--parts", str(night)])
             merge = ["--nightly", "--merge", "--parts", str(night), "--emit-reach", str(reach_out)]
             rc_whole, whole = main(merge), load_reach_artifact(reach_out, mini_cur)
-            (night / "part-1.jsonl").unlink()
+            next(night.glob("part-1-*.jsonl")).unlink()
             arm("three shards are one night, and a night that lacks a shard fails", rc_whole == 0 and main(merge) == 1, f"rc={rc_whole}")
             arm("the merged night writes a reach map a pull request can read", whole[1] is None, f"{whole[1]}")
     finally:
@@ -3807,11 +3932,14 @@ def _nightly(args: argparse.Namespace) -> int:
     shard, shards = (int(n) for n in args.shard.split("/"))
     curated = load_curated_fixtures(ROOT)["houses"]
     built = [] if args.only else M.houses()["houses"]
-    jobs = [job for job in night_jobs(built, curated) if args.only in (None, job["kind"])]
     with tempfile.TemporaryDirectory() as scratch:
         parts = args.parts or Path(scratch)
+        # The merge judges the night the shards ran, also after midnight.
+        ran = [int(part.stem.rsplit("-", 1)[1]) for part in parts.rglob("part-*.jsonl")] if args.merge else []
+        night = args.night if args.night is not None else max(ran, default=datetime.now(timezone.utc).toordinal())
+        jobs = [job for job in night_jobs(built, curated, night) if args.only in (None, job["kind"])]
         if not args.merge:
-            run_night(jobs[shard::shards], M.load_population()[2], parts / f"part-{shard}.jsonl", workers=args.workers)
+            run_night(jobs[shard::shards], M.load_population()[2], parts / f"part-{shard}-{night}.jsonl", workers=args.workers)
             if shards > 1:
                 return 0  # the merge judges the night
         rows = [json.loads(line) for part in sorted(parts.rglob("part-*.jsonl")) for line in part.read_text().splitlines()]
@@ -3825,7 +3953,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Whole-house setup outcome checks and PR reach selector.")
     parser.add_argument("--self-test", action="store_true", help="Run fast deterministic self-tests.")
     parser.add_argument("--nightly", action="store_true", help="Run every check and house, or one shard of them.")
-    parser.add_argument("--only", choices=("check", "curated"), help="Of the night, only the checks or the hand-made houses.")
+    parser.add_argument("--night", type=int, help="Which seventh of the houses live their day, and which feature is off (default: the date).")
+    parser.add_argument("--only", choices=("check", "curated", "day"), help="Of the night, only these jobs.")
     parser.add_argument("--shard", default="0/1", help="I/N: every Nth job from I; with N over 1 the parts are judged by --merge.")
     parser.add_argument("--parts", type=Path, help="Folder each shard writes its rows to, a line for each finished job.")
     parser.add_argument("--merge", action="store_true", help="Judge the night from the parts in --parts; run nothing.")

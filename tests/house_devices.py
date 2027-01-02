@@ -254,6 +254,8 @@ class Judge:
         self._mode: str | None = None
         self._guarded = self._begins = False
         self._valve_plan: list[float] = []
+        #: What the pump draws at the minute judged last, kW: for the rooms, for the tank.
+        self.drawn = (0.0, 0.0)
 
     # -- what is read ---------------------------------------------------------
 
@@ -278,7 +280,7 @@ class Judge:
         return {
             "k": k, "begin": self._stamps[k], "left": self._stamps[k] + width - now, "begins": now - self._stamps[k] < MINUTE,
             "duties": frozenset(d for d, kw in ((SPACE, space), (DHW, dhw)) if kw > DRAWS_KW),
-            "kw": space + dhw, "on": bool(runs[k]), "next_on": bool(runs[k + 1]) if k + 1 < len(runs) else True,
+            "space": space, "dhw": dhw, "kw": space + dhw, "on": bool(runs[k]), "next_on": bool(runs[k + 1]) if k + 1 < len(runs) else True,
             "shorter_leg": minutes * min(space, dhw) / (space + dhw) if space + dhw > 0 else 0.0,
             "room": float(plan["setpoint"][k]), "displace": float(plan["displace"][k]),
             "cycle": plan["dhw_reason"][k] == "legionella",
@@ -311,24 +313,36 @@ class Judge:
 
     def minute(self) -> None:
         """Judge every device the house has at the frozen minute."""
-        now = dt_util.now()
+        now, self.drawn = dt_util.now(), (0.0, 0.0)
         if (step := self._step(now)) is None:
             return
         self._begins = step["begins"]
-        self._switch(now, step)
+        runs, tank, rooms = self._switch(now, step), DHW in step["duties"], SPACE in step["duties"]
         if self.control:
             serving = self._select(now, step)
-            self._both(now, step, self._tank(now, step, serving), self._rooms(now, step, serving))
+            tank, rooms = self._tank(now, step, serving), self._rooms(now, step, serving)
+            self._both(now, step, tank, rooms)
             self._silent(now)
+        self.drawn = self._draws(step, runs, tank, rooms)
         self._curve(now, step)
         self._valve(now, step)
         self._frequency(now, step)
         self._pumps(now, step)
 
-    def _switch(self, now: datetime, step: Mapping[str, Any]) -> None:
-        """The power switch runs the pump in a step planned to draw, and only then."""
+    @staticmethod
+    def _draws(step: Mapping[str, Any], runs: bool, tank: bool, rooms: bool) -> tuple[float, float]:
+        """What a pump draws for the rooms and for the tank, kW: the step's power, in the duties it is asked for now."""
+        asked = step["duties"] & {duty for duty, on in ((DHW, tank), (SPACE, rooms)) if on}
+        if not runs or not asked:
+            return 0.0, 0.0
+        if asked == BOTH:
+            return step["space"], step["dhw"]
+        return (step["kw"], 0.0) if SPACE in asked else (0.0, step["kw"])
+
+    def _switch(self, now: datetime, step: Mapping[str, Any]) -> bool:
+        """The power switch runs the pump in a step planned to draw, and only then. Whether the pump may run."""
         if (found := self._entity(C.CONF_HEAT_PUMP_SWITCH_ENTITY)) is None:
-            return
+            return True
         on, want = str(found[1].state) not in ("off", "0", "False"), step["on"]
         fault = held = None
         if on != want:
@@ -343,6 +357,7 @@ class Judge:
             else:
                 fault = "on in a step planned idle" if on else "off in a step planned to draw"
         self._say(now, "power switch", fault, held)
+        return on
 
     def _select(self, now: datetime, step: Mapping[str, Any]) -> frozenset[str]:
         """The mode serves what the step draws for, one duty alone where the pump offers it; an idle step writes none."""

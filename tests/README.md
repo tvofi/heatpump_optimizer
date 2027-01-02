@@ -413,8 +413,10 @@ about itself.
   unnoticed. It shares `card_rig.mjs` — and through it `dom_stub.mjs` — with
   `card.mjs`, and is skipped alongside them when `node` is absent.
 
-- **house_plant.py**, **generality_matrix.py**, **setup_outcomes.py** form the
-  whole-house suite (`NOT_A_TEST` in `closure.py`): shared plant, generated
+- **house_plant.py**, **house_devices.py**, **generality_matrix.py**,
+  **setup_outcomes.py** form the whole-house suite (`NOT_A_TEST` in
+  `closure.py`): shared plant, devices that follow what is written and are
+  judged against the plan, generated
   breadth catalog/validators, every kind of house `profiles.house_kind` names
   (the list `stress.py` sweeps) with layout/DHW/wood/hybrid/room/tariff/pump
   tags beside it, `refused`/`realistic`

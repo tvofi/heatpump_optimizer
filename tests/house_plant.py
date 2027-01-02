@@ -330,6 +330,71 @@ class House(Plant):
             self.step(bool(self.wood_on), 0.0, q_dhw, out, so, hour, set_t, dt)
 
 
+def settle(s: House, p_max: float, ot: np.ndarray, so: np.ndarray, target: float) -> None:
+    """A day on the pump's own thermostat."""
+    for q in range(96):
+        q_el = p_max if min(s.T) < target - 0.3 else (0.4 * p_max if min(s.T) < target else 0.0)
+        q_dhw = s.hot_water_ask(p_max)
+        for mn in range(15):
+            q_el_m = 0.0 if (s.store and max(x[0] for x in s.S) >= s.top_max) else q_el
+            s.minute(q_el_m, q_dhw, 0.0, float(ot[q % len(ot)]), float(so[q % len(so)]), q / 4.0 + mn / 60.0, target)
+
+
+class FollowedDay:
+    """A house that lives a day with what its devices ask of the pump, and is measured by its own sensors.
+
+    The plant is not the planner's (``Plant``): what comes of a plan is read off this house, not off the plan.
+    """
+
+    def __init__(self, cfg: Mapping[str, Any], p: TM.ThermalParameters, climate: str, target: float, *, seed: int = 1) -> None:
+        from profiles import weather
+
+        self.cfg, self.p, self.target = cfg, p, target
+        self.ot, _, _, self.so = (np.asarray(x, dtype=float) for x in weather(climate, DEFAULT_START_DATE))
+        tank = float(min(max(38.0, 21.0 + 0.8 * max(0.0, target - self.ot[0])), p.buffer_max_temp - 5.0))
+        self.house = House(cfg, p, seed, tank)
+        settle(self.house, float(p.max_electrical_power), self.ot, self.so, target)
+        self.house.missed = 0.0
+        #: The store's share of the heat there is at the start, and each quarter's kW for the rooms and the tank.
+        self.found = self.house.held()
+        self.space: list[float] = []
+        self.dhw: list[float] = []
+        self.tracks = [list(self.house.T)]
+        self.top = 0.0
+        self._minutes: list[tuple[float, float]] = []
+        #: The day's first solve, as (optimizer, inputs, result): its bill and its comfort bands.
+        self.solved: tuple[Any, Any, Any] | None = None
+
+    def readings(self) -> dict[str, str]:
+        """Each temperature setting and what its sensor reads now."""
+        s, p = self.house, self.p
+        probes = tank_memory.store_probes(
+            s.combi, self.cfg.get(C.CONF_DHW_TEMP_ENTITY), self.cfg.get(C.CONF_BUFFER_TANK_TEMP_ENTITY),
+            read_lower=p.combi_read_lower_probe)
+        buffer = s.S[0][0 if probes.direct_dhw == "buffer" else 1] if s.combi else float(np.mean(s.S[0]))
+        return {key: f"{float(value):.2f}" for key, value in (
+            (C.CONF_INDOOR_TEMP_ENTITY, s.T[0]), (C.CONF_LOWER_FLOOR_TEMP_ENTITY, s.T[-1]),
+            (C.CONF_BUFFER_TANK_TEMP_ENTITY, buffer), (C.CONF_DHW_TEMP_ENTITY, s.S[0][0] if s.combi else s.dhw),
+            (C.CONF_WOOD_TANK_TOP_ENTITY, s.S[-1][0]), (C.CONF_WOOD_TANK_BOTTOM_ENTITY, s.S[-1][1]),
+            (C.CONF_FLOOR_RETURN_TEMP_ENTITY, s.slab))}
+
+    def minute(self, at: datetime, drawn: tuple[float, float]) -> None:
+        """One minute with the pump drawing ``drawn``, kW for the rooms and for the tank; a store at its limit takes no more."""
+        hour = at.hour + at.minute / 60.0
+        space, dhw = drawn
+        if self.house.store and max(x[0] for x in self.house.S) >= self.house.top_max:
+            space = 0.0
+        quarter = int(hour * 4)
+        self.house.minute(space, dhw, 0.0, float(self.ot[quarter % len(self.ot)]), float(self.so[quarter % len(self.so)]), hour, self.target)
+        self.top = max(self.top, *(x[0] for x in self.house.S))
+        self._minutes.append((space, dhw))
+        if len(self._minutes) == 15:
+            for kept, kw in zip((self.space, self.dhw), np.mean(self._minutes, axis=0)):
+                kept.append(float(kw))
+            self.tracks.append(list(self.house.T))
+            self._minutes.clear()
+
+
 def measured(s: Plant, out: float) -> TM.ThermalState:
     """Build a planner ``ThermalState`` snapshot from the plant's current state."""
     b = float(s.S[0][1] if s.combi else np.mean(s.S[0]))
