@@ -1,6 +1,6 @@
 # design/r13-one-record: one record for each job (R13-ONE-RECORD)
 
-Base: `main` at 33fe6194ce, `plan/r13` at c789cdac7b, ADR-R13-017. Owning seam: governance records, in one new module `jobs.py` in `tools/audit/seat/`, called by `bus.sh`, `cloud_dispatch.py`, `orchestrator_tick.py` and `roster_lib.py`. Prototype at 769347bf799c: `spike/jobs.py`, 271 lines, tried on a scratch origin (`spike/trials.txt`) and on 200 real jobs of this round. Tools only: nothing under `custom_components/` changes.
+Base: `main` at 33fe6194ce, `plan/r13` at c789cdac7b, ADR-R13-017. Owning seam: governance records, in one new module `jobs.py` in `tools/audit/seat/`, called by `bus.sh`, `cloud_dispatch.py`, `orchestrator_tick.py` and `roster_lib.py`. Prototype at 769347bf799c: `spike/jobs.py`, 271 lines, tried on a scratch origin (`spike/trials.txt`). Tools only: nothing under `custom_components/` changes.
 
 ## In short
 
@@ -18,6 +18,8 @@ Base: `main` at 33fe6194ce, `plan/r13` at c789cdac7b, ADR-R13-017. Owning seam: 
 | review results whose first line no tool reads (`request_changes`) | 23 of 127 |
 | roster writes of a stage that only repeat a claim | 52 of 193 |
 | silence of a working seat | at most 10 min in 99.5 % of 11,545 gaps, over 30 min in 15 |
+
+**Tried on 250 real jobs of this round** (`spike/replay.py`): their 796 branches became 1 branch and 250 archived records. No commit was lost and no result changed. The close delivered 13 design verdicts, and refused 4 reviews whose first line no tool reads until the lead called them void. It took 0.9 s in the middle.
 
 ## Shape
 
@@ -61,7 +63,7 @@ sequenceDiagram
 ## Refused
 
 - **One more relay arm, for design reviews:** the round's proposal. It adds a fifth copy, and what was asked stays on one machine.
-- **The archive inside the queue's history:** every clone would fetch it. (Weight: the run over real jobs is not over yet.)
+- **The archive inside the queue's history:** every clone would fetch it. The live ones weigh 151 MB.
 - **One archive ref that merges all jobs:** tried first. It costs a merge at each close and gains nothing: listing all 30,195 refs takes as long as one (0.95 s).
 - **A tag per finished job:** there are 22,531 tags, and a clone brings them.
 - **A database.** 19 cases of this round with known texts, classed by me alone:

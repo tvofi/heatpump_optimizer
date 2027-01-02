@@ -35,3 +35,12 @@ The same verdict by the record, on the same machine
   RETURNED review-7 9f0ff0142fd0 Fix review: merge 765c01a1632a912e589b269135d016bf95b5837a
 On the base: prune_refs.plan over main, jobs and job/x, no pull request, tips 7 h old
   ('job/x', 'residue-no-pr', 'archive-delete'), ('jobs', 'residue-no-pr', 'archive-delete'), ('main', 'keep', 'keep')
+
+replay.py on a clone of the repository, 250 real jobs
+results a close refused, then called void: 4
+   review-hotfix-r13-block-floor: 'Fix review: request_changes a5659b528068c89df7bed69889e17533': verdict/review-hotfix-r13-block-floor does not hold this verdict: confirm it fir
+   review-hotfix-r13-freq-split: 'Fix review: request_changes ba491cec00a9198dcaf08e053ddea48e': verdict/review-hotfix-r13-freq-split does not hold this verdict: confirm it firs
+   review-hotfix-r13-store-save: 'Fix review: request_changes f18e685fe34e39622ea273a71079d103': verdict/review-hotfix-r13-store-save does not hold this verdict: confirm it firs
+   review-r13-beta-channel: 'Fix review: request_changes 00578b12712991cfc04ee4bc90a3c4ba': verdict/review-r13-beta-channel does not hold this verdict: confirm it first
+250 real jobs, 796 branches -> 1 branch and 250 archived records; their results: {'no result line': 222, 'Design review: revise': 8, 'Design review: approve': 5, 'Fix review: merge': 9, 'Fix review: blocked': 6}; design verdicts written by the close: 13
+commits lost 0, results that differ 0, a close takes 0.91 s in the middle, 1.56 s at most (add, record and close: 731 s)
