@@ -11194,12 +11194,13 @@ if _r13b_Env is not None:
 
 
 # -- the EV blueprint ---------------------------------------------------------
-def _r13b_ev(readings, charger=11.0, on=False, fuse_less=None):
+def _r13b_ev(readings, charger=11.0, on=False, fuse_less=None, notices=None):
     """The switch calls the EV automation makes over ``readings``, and the switch at the end.
 
     A reading is (headroom, baseline_source); a headroom of None is the sensor
     unavailable. ``fuse_less`` overrides the headroom with that much free room,
-    less the charger's own draw while it is on.
+    less the charger's own draw while it is on. ``notices`` collects, per
+    reading, the notification call made (``create``, ``dismiss`` or ``None``).
     """
     _, auto = _r13b_load("charge_ev_from_grid_headroom", headroom_sensor="h",
                          charger_switch="s", charger_power_kw=charger)
@@ -11211,12 +11212,23 @@ def _r13b_ev(readings, charger=11.0, on=False, fuse_less=None):
             str(room), {"baseline_source": source}, _r13b_now)
         trigger = type("T", (), {"from_state": old, "to_state": new})()
         ctx = {**auto["variables"], "trigger": trigger, "is_state": lambda e, v: v == ("on" if on else "off")}
-        start_at = _r13b_render(auto["action"][0]["variables"]["start_at"], **ctx)
+        for name, text in auto["action"][0]["variables"].items():
+            ctx[name] = _r13b_render(text, **ctx)
         for branch in auto["action"][1]["choose"]:
-            if str(_r13b_render(branch["conditions"][0], start_at=start_at, **ctx)) == "True":
+            if str(_r13b_render(branch["conditions"][0], **ctx)) == "True":
                 on = branch["sequence"][0]["service"] == "switch.turn_on"
                 calls.append("on" if on else "off")
                 break
+        ctx["is_state"] = lambda e, v: v == ("on" if on else "off")
+        said = None
+        for branch in auto["action"][2]["choose"]:
+            if str(_r13b_render(branch["conditions"][0], **ctx)) == "True":
+                call = branch["sequence"][0]
+                assert _r13b_render(call["data"]["notification_id"], **ctx) == ctx["power_notice_id"]
+                said = call["service"].removeprefix("persistent_notification.")
+                break
+        if notices is not None:
+            notices.append(said)
         old = new
     return calls, on
 
@@ -11250,6 +11262,34 @@ if _r13b_Env is not None:
         ), repr(_r13b_stops),
     )
 
+    def _r13b_said(room, charger, source=_r13b_meter, on=False):
+        said = []
+        _r13b_ev([(room, source)], charger=charger, on=on, notices=said)
+        return said[0]
+
+    _r13b_told = (
+        # Not set, and that is what holds the charger back.
+        _r13b_said(8.0, 0), _r13b_said(12.9, 0),
+        # Not set, but the room is too small anyway, or enough to start.
+        _r13b_said(5.0, 0), _r13b_said(13.0, 0), _r13b_said(15.0, 0),
+        # Charging already, or no house meter: nothing to say.
+        _r13b_said(8.0, 0, on=True), _r13b_said(8.0, 0, source=_r13b_pump),
+        _r13b_said(None, 0),
+        # Set: the notice goes.
+        _r13b_said(8.0, 7.4), _r13b_said(2.0, 22.0),
+    )
+    R.check(
+        "the EV blueprint says the charger's power needs to be set only while it is unset and holds the charger back",
+        _r13b_told == ("create", "create") + (None,) * 6 + ("dismiss", "dismiss"), repr(_r13b_told),
+    )
+    _r13b_unset = [
+        _r13b_ev([(room, _r13b_meter)], charger=c) for c in (0, 11.0) for room in (12.9, 13.1)
+    ]
+    R.check(
+        "a charger power that is not set counts as 11 kW",
+        _r13b_unset == [([], False), (["on"], True)] * 2, repr(_r13b_unset),
+    )
+
 _r13b_claims_all = {
     p.name: p.read_text()
     for p in (_r13b_pathlib.Path(__file__).resolve().parent.parent / "blueprints/automation").glob("*.yaml")
@@ -11277,7 +11317,7 @@ R.check(
     and "new.attributes.get('baseline_source') == 'house meter'" in _r13b_ev_text[1]
     and "new.state | float > start_at" in _r13b_ev_text[1]
     and _r13b_source(_r13b_ev_auto["action"][0]["variables"]["start_at"])
-    == "{{ [start_above_kw, charger_power_kw + stop_below_kw] | max }}",
+    == "{{ [start_above_kw, (charger_power_kw if charger_power_kw > 0 else 11) + stop_below_kw] | max }}",
     repr(_r13b_ev_text),
 )
 _r13b_price_text = {k: _r13b_source(v) for k, v in _r13b_peak["action"][0]["variables"].items()}
@@ -11287,6 +11327,19 @@ R.check(
     and all("rank * 100 <= day_low_share" in _r13b_price_text[k] for k in ("cheap_now", "cheap_before"))
     and (_r13b_inputs["day_high_share"]["default"], _r13b_inputs["day_low_share"]["default"]) == (75, 65),
     repr(_r13b_price_text),
+)
+
+
+_r13b_notice = _r13b_ev_auto["action"][2]["choose"]
+R.check(
+    "source: a set charger power takes the notice away; an unset one that holds the charger back raises it",
+    [(b["sequence"][0]["service"], b["sequence"][0]["data"]["notification_id"]) for b in _r13b_notice]
+    == [(f"persistent_notification.{s}", "{{ power_notice_id }}") for s in ("dismiss", "create")]
+    and _r13b_notice[0]["conditions"] == ["{{ charger_power_kw > 0 }}"]
+    and "new.state | float > start_above_kw and new.state | float < start_at"
+    in _r13b_source(_r13b_notice[1]["conditions"][0])
+    and _r13b_inputs_ev["charger_power_kw"]["default"] == 0,
+    repr(_r13b_notice),
 )
 
 
@@ -11342,7 +11395,7 @@ _r13b_digests = {n: _r13b_digest(n) for n in ("charge_ev_from_grid_headroom", "e
 R.check(
     "source: the EV and price files' triggers, variables and actions are the ones the rendered checks ran",
     _r13b_digests == {
-        "charge_ev_from_grid_headroom": "bb75ea73d5651371",
+        "charge_ev_from_grid_headroom": "b1dd409498ddef10",
         "economy_mode_on_price_peak": "03c5477f3fe1b42b",
     },
     repr(_r13b_digests),

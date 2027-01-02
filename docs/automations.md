@@ -209,7 +209,7 @@ taking the sensor and thresholds as inputs instead of the
 hard-coded entity ids. Import them from Settings → Automations & Scenes →
 Blueprints → Import Blueprint:
 
-- [Charge an EV from grid headroom](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml) — from the first example above; set the charger's power.
+- [Charge an EV from grid headroom](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml) — from the first example above; set the charger's power (not set counts as 11 kW, and a notification asks for it when that holds the charger back).
 - [Economy mode through the evening price peak](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/economy_mode_on_price_peak.yaml) — from the second example above, with optional fixed prices instead of the day's level.
 - [Notify when a manual plan takes over](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_on_manual_plan.yaml) — from the third example above.
 - [Notifications](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml) — sends the five events above to a notify target, one switch per event, with quiet hours that the comfort alert passes through and that hold the monthly receipt until they end. Where wood is configured, the monthly receipt's message says the saving subtracts an estimated firewood cost (`saving_wood_cost`). Where the price or estimating sensors are missing, it says the saving includes heat from wood and firewood's cost is not counted (`saving_includes_wood`).

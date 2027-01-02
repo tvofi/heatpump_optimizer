@@ -14063,4 +14063,60 @@ R.check(
     "not 0",
 )
 
+# Quarter-hour prices on the day the clocks go back: 25 hours, 100 quarters,
+# each dearer than the one before, so quarter i reads (i + 0.5) / 100.
+_r13b_zone = _RmtZI("Europe/Stockholm")
+_r13b_back = datetime(2026, 10, 24, 22, 0, tzinfo=timezone.utc)
+_r13b_quarters = [
+    {"starts_at": (_r13b_back + timedelta(minutes=15 * i)).astimezone(_r13b_zone).isoformat(),
+     "total": 1.0 + i / 100.0}
+    for i in range(100)
+]
+_r13b_read = [
+    _r13b_rank(1.0 + i / 100.0, _r13b_quarters,
+               datetime(2026, 10, 25, 12, 0, tzinfo=_r13b_zone), _r13b_no_fee)
+    for i in range(100)
+]
+_r13b_wrong = [
+    (i, got) for i, got in enumerate(_r13b_read)
+    if abs(got - ((i + 0.5) / 100.0 if i else 0.0)) > 1e-9
+]
+R.check(
+    "the day rank counts all 100 quarter-hour prices of the 25-hour day",
+    not _r13b_wrong, f"{len(_r13b_wrong)}/100 wrong: {_r13b_wrong[:4]}",
+)
+
+# The sensor of a coordinator whose grid fee differs by the hour, on a flat
+# spot day: 16 hours carry the fee, so one of them reads 8/24 + 16/24/2.
+from heatpump_optimizer import sensor as _r13b_sensor  # noqa: E402
+
+_r13b_entry = _DsFakeEntry(data={
+    _rmt_const.CONF_GRID_FEE_MODE: _rmt_gf.MODE_RULES,
+    _rmt_const.CONF_GRID_FEE_RULES: "06:00-22:00 = 0.6",
+    _rmt_const.CONF_GRID_FEE_FIXED: 0.0,
+})
+_r13b_coord = Coord(FakeHass(), _r13b_entry)
+_r13b_coord._prices = [
+    {"starts_at": (_r13b_midnight + timedelta(hours=h)).isoformat(), "total": 1.0}
+    for h in range(48)
+]
+
+
+def _r13b_sensed(hour):
+    _sa_dt.freeze(_r13b_midnight + timedelta(hours=hour))
+    try:
+        _r13b_coord.data = _r13b_coord._grid_view()
+    finally:
+        _sa_dt.freeze(None)
+    return _r13b_sensor.CurrentPriceSensor(
+        _r13b_coord, _r13b_entry).extra_state_attributes["day_rank"]
+
+
+_r13b_seen = (_r13b_sensed(13), _r13b_sensed(3))
+R.check(
+    "the price sensor's day_rank carries the coordinator's grid fee hour by hour",
+    _r13b_seen[1] == 0.0 and _r13b_seen[0] is not None and abs(_r13b_seen[0] - 2.0 / 3.0) < 1e-9,
+    repr(_r13b_seen),
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

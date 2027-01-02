@@ -13,8 +13,9 @@ blueprint:
     tariff, it reports in the months the tariff bills). Import this again if
     you already use it, and set the charger's power: until you do it counts
     as 11 kW, so a smaller charger on a small fuse waits for more room than
-    it needs, or never starts. The charger is started as the room opens: if
-    it is already open when the automation is saved, switch it on once.
+    it needs, or never starts. A notification says so when that is why the
+    charger is not started. The charger is started as the room opens: if it
+    is already open when the automation is saved, switch it on once.
   domain: automation
   author: tvofi
   source_url: https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml
@@ -34,11 +35,12 @@ blueprint:
     charger_power_kw:
       name: Charger power
       description: >-
-        How many kW the charger draws while it charges. A running charger
-        takes this out of the headroom, so it is only started once the
-        headroom is above this plus the stop threshold. Set it to your
-        charger's: too low and it switches on and off all day.
-      default: 11
+        The power the charger draws while it charges, in kW: the highest it
+        is set to. A running charger takes this out of the headroom, so it is
+        only started once the headroom is above this plus the stop threshold;
+        too low and it switches on and off all day. 0 means not set, which
+        counts as 11; a charger of 22 kW must be set too.
+      default: 0
       selector:
         number:
           min: 0
@@ -87,7 +89,10 @@ variables:
   charger_switch: !input charger_switch
 action:
   - variables:
-      start_at: "{{ [start_above_kw, charger_power_kw + stop_below_kw] | max }}"
+      start_at: >-
+        {{ [start_above_kw,
+        (charger_power_kw if charger_power_kw > 0 else 11) + stop_below_kw] | max }}
+      power_notice_id: "heatpump_optimizer_charger_power_{{ charger_switch }}"
   - choose:
       # Stop on what is true now, whenever it became so.
       - conditions:
@@ -114,3 +119,27 @@ action:
           - service: switch.turn_on
             target:
               entity_id: !input charger_switch
+  # A power that is not set, and is why the charger is not started, is said.
+  - choose:
+      - conditions:
+          - "{{ charger_power_kw > 0 }}"
+        sequence:
+          - service: persistent_notification.dismiss
+            data:
+              notification_id: "{{ power_notice_id }}"
+      - conditions:
+          - >-
+            {% set new = trigger.to_state %}
+            {{ is_state(charger_switch, 'off')
+            and new.attributes.get('baseline_source') == 'house meter'
+            and is_number(new.state) and new.state | float > start_above_kw
+            and new.state | float < start_at }}
+        sequence:
+          - service: persistent_notification.create
+            data:
+              notification_id: "{{ power_notice_id }}"
+              title: Set the charger's power
+              message: >-
+                The charger's power needs to be set in the automation that
+                starts {{ charger_switch }}. Until then it counts as 11 kW, and
+                the car may not be charged.
