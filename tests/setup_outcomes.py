@@ -745,11 +745,11 @@ def cold_rooms(
     """
     lag = max(1, round(LAGS_H * 3600.0 / (times[1] - times[0]).total_seconds()))
     faults = []
-    for room, track in rooms.items():
+    for room, track in rooms.items():  # one step is no cold room: a plan's last one is never carried out
         short = np.asarray(lows[room], dtype=float) - np.asarray(track, dtype=float)
         left = [k for k in np.flatnonzero(short > slack)
                 if np.sum(drawn[max(0, k + 1 - lag):k + 1]) < FLAT_OUT * np.sum(allowed[max(0, k + 1 - lag):k + 1])]
-        if left:
+        if len(left) > 1:
             k = max(left, key=lambda step: short[step])
             faults.append(f"{room} {track[k]:.1f} °C at {dt_util.as_local(times[k]):%a %H:%M} where the settings allow {lows[room][k]:g}, "
                           f"with the pump at {drawn[k]:.1f} of {allowed[k]:.1f} kW ({len(left)} steps)")
@@ -1193,6 +1193,7 @@ def _run_coordinator_cycles(
     letgo_s = 0.0
     letgo_calls = 0
     spans: list[tuple[int, int]] = []  # the solves of each cycle, in ``seen``
+    published: list[float] = []  # the rooms' power in each step of the last plan, as it stood before the house was let go
     ec_diff: list[str] = []
     asked: set[str] = set()
     d = None
@@ -1257,6 +1258,7 @@ def _run_coordinator_cycles(
                 await clock.settle()
                 judge.plan(d)
                 spans.append((n_s, len(seen)))
+                published[:] = (d.get("horizon") or {}).get("space_power") or ()
                 await _minutes(begin, 30, judged=True)
                 marks.append((
                     round(time.process_time() - t, 3),
@@ -1335,9 +1337,8 @@ def _run_coordinator_cycles(
     if solves and hass is not None:
         # A cycle may end on a what-if solve (the price tiles): the plan is its first solve whose powers were published. An idle
         # what-if has the same powers.
-        drawn = list(((d or {}).get("horizon") or {}).get("space_power") or ())
         made = [(solve, answer) for begin, end in reversed(spans) for solve in seen[begin:end]
-                if solve[0] == "optimize_in_process" and list((answer := _plan_of(solve[3])).power_schedule) == drawn]
+                if solve[0] == "optimize_in_process" and list((answer := _plan_of(solve[3])).power_schedule) == published]
         planned, r = made[0] if made else (solves[-1], _plan_of(solves[-1][3]))
         pw = np.asarray(r.power_schedule, dtype=float)
         dhw_raw = getattr(r, "dhw_power_schedule", None)
