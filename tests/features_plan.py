@@ -1189,12 +1189,20 @@ def _ml_entered(minimum, late, wanted="dhw"):
     return late + served.index(wanted) if wanted in served else None, served.count(wanted)
 
 
-_ml_late_runs = {(m, late, duty): _ml_entered(m, late, duty) for m in (0, 10, 15) for late in (0, 2, 5, 8, 13) for duty in ("dhw", "space")}
+_ml_late_runs = {(m, late): _ml_entered(m, late) for m in (0, 10, 15) for late in (0, 2, 5, 8, 13)}
 R.check(
-    "#5079: a run the plan gives a whole step starts at once however late the plan came, hot water or heating after it, "
-    "and its minimum carries it into the next step",
-    all(got == (late, max(15 - late, m)) for (m, late, _duty), got in _ml_late_runs.items()),
+    "#5079: a hot-water run the plan gives a whole step starts at once however late the plan came, and its minimum "
+    "carries it into the next step",
+    all(got == (late, max(15 - late, m)) for (m, late), got in _ml_late_runs.items()),
     str({k: v for k, v in _ml_late_runs.items() if v != (k[1], max(15 - k[1], k[0]))}),
+)
+# Hot water runs, and ``late`` minutes into a step the plan makes it heating, with hot water again after it.
+_ml_late_heat = {(m, late): _ml_entered(m, late, "space") for m in (0, 10, 15) for late in (0, 1, 2, 5, 6, 7, 13)}
+R.check(
+    "#5079: heating before more hot water is entered only with its shortest run left, give or take a pass a minute late: "
+    "5 min of it would cut one charge in two; null control, with the minimum at 0 it is entered with 2 min left",
+    all(got == ((late, max(15 - late, m)) if 15 - max(late - 1, 0) >= m else (None, 0)) for (m, late), got in _ml_late_heat.items()),
+    str(_ml_late_heat),
 )
 # Heating's share of a step never goes below 0. Take a step whose heating leg
 # the hot-water minimum shortened from 10 to 5 min, moving 1/3 of it. Charged a
@@ -5204,6 +5212,7 @@ _CL_TIB = {_cl_const.CONF_TIBBER_TOKEN: "t"}
 _CL_ENT = {_cl_const.CONF_PRICE_SOURCE: _cl_const.PRICE_SOURCE_ENTITY, _cl_const.CONF_PRICE_ENTITY: "sensor.p"}
 _cl_err = {"errors": [{"message": "x"}]}
 _cl_nohome = {"data": {"viewer": {"homes": []}}}
+_cl_two = {"data": {"viewer": {"homes": [{"currentSubscription": s} for s in (None, {"priceInfo": {}}, {"priceInfo": {}})]}}}
 _CL_CASES = (
     # (label, config, session replies, entity state, verdict, class, placeholders, the English text byte for byte)
     ("no token", {}, (), None, "fail", "no_token", {}, "No Tibber token configured"),
@@ -5217,6 +5226,8 @@ _CL_CASES = (
     ("no data", _CL_TIB, ((200, None), (200, None)), None, "fail", "no_prices", {}, "Tibber API returned no data"),
     ("no homes", _CL_TIB, ((200, _cl_nohome), (200, _cl_nohome)), None, "fail", "no_homes", {},
      "No homes found in Tibber data"),
+    ("several homes", _CL_TIB, ((200, _cl_two), (200, _cl_two)), None, "fail", "several_homes", {"homes": "2, 3"},
+     "Tibber homes 2, 3 of the account have a subscription and the first has none; no home was chosen"),
     ("no usable rows", _CL_TIB, ((200, {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {
         "today": [{"total": "x"}]}}}]}}}),) * 2, None, "fail", "no_prices", {}, "Tibber returned no usable price rows"),
     ("API errors", _CL_TIB, ((200, _cl_err), (200, _cl_err)), None, "fail", "raw",
@@ -5250,7 +5261,7 @@ for _cl_label, _cl_cfg, _cl_replies, _cl_state, _cl_verdict, _cl_kind, _cl_ph, _
 R.check(
     "every price failure class keys its own sentence in every language, digits only, its English kept "
     f"byte for byte for the log ({len(_CL_CASES)} producers, Tibber and entity) (#3798)",
-    not _cl_price_bad and len({c[5] for c in _CL_CASES}) == 8,  # network: driven below
+    not _cl_price_bad and len({c[5] for c in _CL_CASES}) == 9,  # network: driven below
     "; ".join(_cl_price_bad),
 )
 _cl_net = [(type(e).__name__, _cl_pm.fetch_error(e, "d").kind) for e in (

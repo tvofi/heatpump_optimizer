@@ -2529,11 +2529,19 @@ def _plan_let_go(coord: Any) -> bool:
 
 
 async def _async_hand_back(coord: Any) -> bool:
-    """Off restore retry and stale hand-back (fault-held); every cycle runs it (#4398)."""
-    stale = _plan_let_go(coord)
-    await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord._mode == MODE_OFF, stale and not fault_hold.held(coord.entry))
-    await number_restore.async_release_on_off(coord.hass, coord.entry, _ctx_of(coord)._config)
+    """Off restore retry and stale hand-back; every cycle runs it (#4398). It reads the fault alarm: a hung cycle does not."""
+    stale, off, config = _plan_let_go(coord), coord._mode == MODE_OFF, _ctx_of(coord)._config
+    faulted = fault_hold.holding(coord.entry, coord.hass, config, off=off, released=coord._entry_released)
+    await off_restore.async_cycle(coord.hass, coord.entry, config, off, stale and not faulted)
+    await number_restore.async_release_on_off(coord.hass, coord.entry, config)
     return stale
+
+
+async def _async_owed_back(coord: Any) -> None:
+    """The minute tick's hand-back while a cycle is in flight: one behind a call that never returns hands nothing back,
+    and Home Assistant starts no other before it ends."""
+    if coord._refresh_task is not None:  # None from the unload's start
+        await _best_effort_cycle_step(functools.partial(_async_hand_back, coord), "Let-go hand-back skipped: %s")
 
 
 def _space_let_go(coord: Any) -> bool:
@@ -3469,10 +3477,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if space_entity:
             owed = await circulation.async_drive_space(self.hass, self.entry, ctx._config, _space_facts(self, now)) is Sent.OWED or owed
         return owed
-
-    # ------------------------------------------------------------------
-    # Buffer tank and building fabric learning
-    # ------------------------------------------------------------------
 
     # ------------------------------------------------------------------
     # Measured power, COP learning and external heat detection
@@ -5253,7 +5257,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Between cycles the step tick re-derives each step's writes (#2492, D16-s2-01).
         pump_arbiter.note_supply(pump_arbiter.state_for(self), pump_arbiter.SupplyWiring(
             self.arbiter_inputs, boost.held_for(self), self._write_supply, self.tasks.run,
-            self._cut_action, functools.partial(self._async_step_tail, True)), on, asked)
+            self._cut_action, functools.partial(self._async_step_tail, True), functools.partial(_async_owed_back, self)), on, asked)
 
     async def _write_supply(self, on: bool) -> None:
         """The cycle's and the step tick's one supply gate: cooling return, cut-off, mode, block, minimums, frost hold, fault hold."""
@@ -5263,13 +5267,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         switch_entity = getattr(self, "_ctx", self)._config.heat_pump_switch_entity
         if switch_entity and value is not None:
             await pump_arbiter.write_supply(self, switch_entity, value, reason)
-    # ------------------------------------------------------------------
-    # Published state
-    # ------------------------------------------------------------------
-    #
-    # ``_build_data_dict`` composes these. Each returns one domain, so a new
-    # field is added next to its siblings rather than appended to a
-    # two-hundred-line literal where nothing has a natural home.
+    # Published state: ``_build_data_dict`` composes these, one domain each; a new field goes next to its siblings.
 
     def _reading_ok(self, key: str) -> bool:
         """Whether ``key``'s configured entity produced a usable value.
@@ -5884,9 +5882,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._manual_override = override
 
     async def _async_save_manual_plan(self) -> None:
-        override = self._manual_override
         await save_held(self._manual_plan_store, "manual plan", lambda: self._manual_plan_store.async_save(
-            {} if override is None else override.to_dict()))
+            lambda: {} if self._manual_override is None else self._manual_override.to_dict()))
 
     def _horizon_step_starts(self, solve_now: datetime, n_steps: int) -> list[datetime]:
         """The instant each solved step begins, matching the optimizer's own."""
@@ -6199,19 +6196,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         engage and release immediately.
         """
         ctx = getattr(self, "_ctx", self)
-        params = ctx._thermal_params
-        state = ctx._current_state
-        if store_short_of_tap(params, state.dhw_temperature):
-            return True
-        return any(t < floor for t, floor in self._floor_rails(dt_util.now()))
+        short = store_short_of_tap(ctx._thermal_params, ctx._current_state.dhw_temperature)
+        return short or any(t < floor for t, floor in self._floor_rails(dt_util.now()))
 
     def _floor_rails(self, now: datetime, listed: Sequence[rooms.RoomReading] = ()) -> list[tuple[float, float]]:
-        """Each zone's temperature, and ``listed`` rooms', beside the floor the rails hold it to now (``away.delivered_floors_c``)."""
+        """Each zone's temperature, and ``listed`` rooms', beside the floor the rails hold it to now."""
         ctx = getattr(self, "_ctx", self)
-        return pump_schedule.floor_rails(ctx._thermal_params, ctx._current_state, away_mode.delivered_floors_c(
-            ctx._opt_config, self._away_state, now, away_mode.holiday_dates(
-                self.hass, ctx._config.holiday_calendar_entity, now), ctx._current_state.outdoor_temperature,
-            self._mold_floor_series), listed)
+        return pump_schedule.floor_rails(ctx._thermal_params, ctx._current_state, self.comfort_floors_c(now), listed)
+
+    def comfort_floors_c(self, now: datetime) -> tuple[float, ...]:
+        """The comfort floor in force now, °C: each zone group's, heated or not, or the house's one (``away.delivered_floors_c``)."""
+        ctx = getattr(self, "_ctx", self)
+        return away_mode.delivered_floors_c(ctx._opt_config, self._away_state, now, away_mode.holiday_dates(
+            self.hass, ctx._config.holiday_calendar_entity, now), ctx._current_state.outdoor_temperature, self._mold_floor_series)
     async def _async_peak_guard_transition(self) -> None:
         """Actuate one suppression transition — and only transitions.
 
@@ -6762,7 +6759,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._snapshot_ring = SnapshotRing.from_dict(stored)
 
     async def _async_save_snapshots(self) -> None:
-        await save_held(self._snapshot_store, "learner snapshots", lambda: self._snapshot_store.async_save(self._snapshot_ring.as_dict()))
+        await save_held(self._snapshot_store, "learner snapshots", lambda: self._snapshot_store.async_save(lambda: self._snapshot_ring.as_dict()))
 
     def _baseline_house_load(self, n_steps: int) -> np.ndarray:
         """Whole-house load excluding the heat pump, per step, in kW."""

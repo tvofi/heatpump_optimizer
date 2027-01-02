@@ -102,7 +102,7 @@ Every picker on this second screen is optional; skip any you do not have. Withou
 | Solar radiation sensor | none | Irradiance in W/m², the sun on the house now, which the learners read. The plan's later steps take the sun from the weather forecast; when no forecast is available, the sensor supplies only the current step and later steps are `0` until a forecast arrives. |
 | Solar irradiance source | Weather entity | `Weather entity` reads irradiance from your weather integration, which often does not publish any. `Open-Meteo` fetches a free forecast for the location below; no account needed. |
 | Solar irradiance location | your Home Assistant home location | The coordinate Open-Meteo is asked about. Only used when the source is Open-Meteo. |
-| Floor or radiator loop return temperature sensor | none | Water coming back from the floor loops (on a lower floor heated by radiators, from the radiator loop). Used to gauge how much heat that loop is holding. |
+| Floor or radiator loop return temperature sensor | none | Water coming back from the floor loops (on a lower floor heated by radiators, from the radiator loop). Used to gauge how much heat that loop is holding. Where the lower floor has no floor heating, the reading is shown but does not change the plan. |
 | Lower floor temperature sensor | none | Two-zone houses only. Without it the lower zone is modelled from the main room sensor and labelled as modelled on the plan chart; a repair notice says so. |
 | Hot water tank temperature sensor | none | Recommended. Lets a manual hot-water boost reset the anti-legionella timer, and unlocks the learned draw quantiles. Without one, a disinfection cycle the plan commands resets the countdown but is recorded as an *attempt* rather than a verified cycle, and a note in Repairs says the cycle cannot be verified. |
 | Buffer tank temperature sensor | none | When set, the tank's cooling rate is learned instead of assumed. |
@@ -1067,15 +1067,17 @@ writes, at every 15-minute plan step:
   a leg counts the idle steps after it. When a re-plan changes the step being
   served, the pump leaves neither a hot-water leg nor a heating leg entered
   from hot water before its shortest length, and enters no duty the plan gives
-  less than that duty's shortest leg. A leg the plan made long enough starts
-  however late the plan came, and its shortest length then carries it into the
-  next step. A limit or an order that leaves the step no hot water ends the leg
-  at once: the main fuse, a power limit, an off window, a hand-set plan, or hot
-  water blocked or switched off. Heating that is kept on while the plan asks
-  for hot water alone is asked for at its lowest level, not at the heating
-  ceiling. A boost, a block, a disinfection cycle and a mode the plan does not
-  command are never held. The plan prices the heating minutes this moves to hot
-  water as heat the house does not get.
+  less than that duty's shortest leg. A hot-water leg the plan made long enough
+  starts however late the plan came, and its shortest length then carries it
+  into the next step. Heating with hot water after it starts only while its
+  shortest leg is left, so a late plan does not cut a charge in two. A limit or
+  an order that leaves the step no hot water ends the leg at once: the main
+  fuse, a power limit, an off window, a hand-set plan, or hot water blocked or
+  switched off. Heating that is kept on while the plan asks for hot water alone
+  is asked for at its lowest level, not at the heating ceiling. A boost, a
+  block, a disinfection cycle and a mode the plan does not command are never
+  held. The plan prices the heating minutes this moves to hot water as heat the
+  house does not get.
   Both default to 10 minutes; 0 turns either off.
 - **A switch that stops the compressor is priced.** Some pumps stop the
   compressor when the mode changes between hot water and heating. The
