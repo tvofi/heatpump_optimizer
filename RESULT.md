@@ -22,7 +22,7 @@ Null control at this head, sixteen houses: thermometer 0 moved, forecast only 16
 Attacked, no fault found: prices hourly, 15-minute and mixed, on a normal day and both clock changes, every stamp twice, a gap, one row, negative; weather of 12, 24 and 48 h, held past its end, an entity without hourly data, silent from birth, 6.5 h stale, a restart, a forecast over both clock changes; no power meter: no false immersion event.
 Mutants: eight hand breaks (entity rank, repeated day, too few temperatures, token refusal, account, twice-stamp, spread, silent source) all turn features_inputs.py red; the clean head is green. The mutation table was not run again.
 stress `summer/1z/space/valve`, 20 paired solves by turns: median CPU 125.9 ms at the base, 127.4 ms here; no solver file in the diff. Not a regression.
-doc_claims.py and structure.py: whole at this exact head, green. entities.py: still running, see the next version.
+doc_claims.py and structure.py: whole at this exact head, green. entities.py: whole at this exact head, all 3533 checks green.
 Not run here: the whole gate, prepr, a live price query with a token.
 
 The join must keep:
