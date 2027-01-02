@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 from datetime import datetime
-from typing import Any, NamedTuple, cast
+from typing import Any, NamedTuple
 
 from .drift import not_ahead, utc_elapsed_seconds
 
@@ -71,8 +71,10 @@ class RunningCycle:
     def bound(self, now: datetime, started: datetime) -> datetime:
         """Where the boost's upper bound counts from: ``started``, or now where the clock was set back past it.
         Its own stamp, since ``started`` also orders the credit and the interrupts."""
-        self.bound_from = cast(datetime, not_ahead(self.bound_from or started, now))
-        return self.bound_from
+        since = self.bound_from or started
+        if not_ahead(since, now) is not since:
+            self.bound_from = since = now
+        return since
 
     def note_peak(self, tank_c: float | None, now: datetime, step_c: float = 0.0) -> None:
         """Keep the highest reading and when the tank last climbed.
