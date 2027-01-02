@@ -1,0 +1,120 @@
+  ok   a twin finding rejected unless numbered 71..99 under scope, keeping twin ids disjoint from seat A
+  ok   seat A finding ids >= TWIN_FROM (71) are rejected at intake, preventing seat A vs twin id collisions
+  ok   duplicate finding ids are rejected at intake rather than forwarded twice
+  ok   mutant killed: omitting model option in agent() drops pair_models model forwarding
+  ok   mutant killed: dropping seat A id < TWIN_FROM check admits D1-s1-71 from seat A
+  ok   mutant killed: dropping seenIds check admits duplicate finding ids
+-- The owner-only dimensions: one declaration, no public output, a literal return
+  ok   the owner-only rules are delimited in both drivers
+  ok   ownerOnlyRecord reads every declared owner-only brief's id, seat and dimension, and no near-miss
+  owner-only  declared [DX0]
+  ok   the owner-only declaration is one: scopes.json, the briefs that declare it, and audit-verify.js agree, and no box names such a seat
+  ok   the check fires: a brief declaring itself with the set unchanged is refused (positive control)
+  ok   the check fires: a scopes declaration audit-verify.js does not carry is refused (positive control)
+  ok   the check fires: a box row naming an owner-only seat, and a declaration outside DIMS, are refused (positive controls)
+  ok   and an undeclared set in audit-verify.js is refused, not read as empty (null control)
+  ok   the two drivers' owner-only sets are held by this check alone: audit-find.js writes no literal one
+  ok   ownerOnlyOf reads the flag strictly: true declares, anything else does not, and an underscore key or a null entry is no dimension
+  ok   an owner-only seat's reply is a path and a done flag with no other property, in both drivers
+  ok   a private root is refused unless absolute, outside the checkout, with no box and no from, and with a dimension to run
+  ok   ...and in audit-verify.js: the same, and args.file beside it
+  ok   a record is owner-only by any of its three spellings, and a public one by none
+  ok   the fixture is planted: DIMS gains the fixture dimension, and one copy gains a box row for its seat
+  ok   a public round dispatches no seat of an owner-only dimension, records nothing of it, and says only that it is owner-only
+  ok   ...nor does a box run (B1)
+  ok   a box row naming an owner-only seat stops the round before Prepare
+  ok   a run handed a private root dispatches the owner-only seats and nothing else: no collector, leads, quiet window or intake
+  ok   ...each seat is asked for a path and a done flag only, told its sources are data, and pointed at the private root
+  ok   ...Prepare runs the probe before anything else and returns only integers and booleans
+  ok   ...and what it returns is its arguments and a fixed sentence: nothing a seat replied is in the return value or a log line
+  ok   a seat that throws, then returns nothing, is retried once and its message reaches no log, no error and no return value
+  ok   a red probe stops the run before any seat, by a sentence that quotes no reply
+  ok   ...and so does a preparation that returned nothing, scopes that differ, a red scope check, no corpus, no export, or a status that is not the integer 0
+  ok   a private root with no owner-only dimension, with a box, or inside the checkout is refused before any agent
+  ok   null control: the same dimension with the flag removed is dispatched, and its finding reaches the intake prompt (so these arms can see a leak)
+  ok   null control: the same canary under a D15 seat (D15-s1, box B8) reaches the collector's push prompt and the return value
+  ok   null control: owner_only false is no declaration
+  ok   the fixture is planted in audit-verify.js's literal set
+  ok   the public verification pass refuses a register holding an owner-only finding, after the read and before any verifier, without quoting it
+  ok   ...also when only its id spells the dimension
+  ok   a private root with args.file, inside the checkout, or with no owner-only dimension is refused before any agent
+  ok   a run handed a private root verifies and judges the owner-only dimensions and nothing else: no register read, sweep, fold, issue, roster or record step
+  ok   ...each seat is asked for a path and a done flag only, works under the private root, and the judge writes the owner report and its notice there
+  ok   ...and what it returns is its arguments and a fixed sentence
+  ok   args.from "judge" skips the verifiers there too
+  ok   a verifier or judge that throws leaves a fixed sentence and no reply text
+  ok   a red probe, a missing seat report or a preparation that returned nothing stops it before any seat
+  ok   null control: with the dimension out of the set the same finding reaches the judge, the register writer and the return value (so these arms can see a leak)
+-- The panel verification pass: the lenses per dimension, the panel rule, one judge
+  ok   the panel rules are delimited in audit-verify.js
+  ok   the PANEL block declares no verifier count (round 9: three) or exactly one (round 10): 1
+  ok   a refute with an executed number sends the finding disputed; one without a number is contested; no vote, not even three refutes, kills
+  ok   owes an RCA at three instances of a class or any instance of a barriered one, not at two or at none
+  ok   sixteen findings over two seats make two units, each within one seat; fifteen make one
+  ok   a finding's scope wins over its id when naming its seat
+  ok   a corroboration of an open issue is listed apart with its number, not dropped
+  ok   and the register read must return the list, which the code reads as empty where it is absent
+  ok   one verifier per unit carrying all three lenses, and D2's sixteen findings get two units (3 calls in all)
+  ok   nothing is killed at panel: the refuted finding reaches the judge disputed, the refute without a number contested
+  ok   the judge dedups first, the batch re-runner measures next, the verdicts come last
+  ok   one sweep per surviving class, and the class count adds its swept instances (P1: 3 judged + 1 swept = 4, owed; P2: 16, owed)
+  ok   a sweep that flags its seams counts only the beyond_finding ones, and the class carries both terms (P1: 3 judged + 1 flagged = 4, not 3 + 5)
+  ok   the sweep is told to flag every seam beyond_finding and to write the JSON the fold reads
+  ok   the judge and the sweeps write where fold_ledger.py reads (dev/audit/rounds/round9/)
+  ok   the judge reuses before minting: nearest and differs are named, and a class is a mechanism never a site
+  ok   the fold runs once after every sweep and before the writer, then the round record last
+  ok   the fold step runs the script for this round and edits no ledger by hand
+  ok   a fold that refuses stops the pass before the writer commits anything
+  ok   the round record stops with the app_push.sh command unless args.file; with it, the step runs app_push.sh
+  ok   the writer drafts one issue per class and the roster, and files nothing unless args.file
+  ok   two runners split the batch with --shard 1/2 and 2/2; args.file lets the writer search before it files
+  ok   a null verifier is re-run once, and its findings reach the judge unvoted
+  ok   from "judge" runs no verifier and hands the judge every registered finding, unvoted
+  ok   a register read returned as JSON text is the same read: every finding reaches the judge (19)
+  ok   a register read cut off mid-text stops the pass with the reply named, never as an empty register
+-- The verification pass feeds the rotation ledger its yield
+  ok   the pass returns each dimension's judge-surviving count per step, refuted and unreproduced not counted (from panels)
+  ok   and the register writer is told to write exactly that into dev/audit/config/rotation.json (from panels)
+  ok   the pass returns each dimension's judge-surviving count per step, refuted and unreproduced not counted (from judge)
+  ok   and the register writer is told to write exactly that into dev/audit/config/rotation.json (from judge)
+  ok   the read step is asked for each finding's step, or the count has nothing to key on
+  ok   rulePaths is exported
+  ok   and reads the same declared path globs as parseRuleFrontmatter (null control: the rule declares some)
+-- P3: the architect, the plan reviewer, and the plan ref (R10-FLOW-AUDIT-PLAN)
+  ok   an empty or absent draft roster stops P3
+  ok   a triage that drops a verified finding stops P3
+  ok   a triage that keeps one finding twice stops P3
+  ok   a group with no move entry stops P3
+  ok   a publish that is not a 40-hex commit stops P3
+  ok   a plan the objective check refuses is not published (P3 stops)
+  ok   a reviewer answering for another tree stops P3
+  ok   a recorded verdict that is not a 40-hex commit stops P3
+  ok   an approved plan is published once and its verdict recorded at a 40-hex commit
+  ok   the read step is pointed at the audit-verify draft and measures the fork holdouts
+  ok   the architect returns the objective block and the publish runs objective-check before the push (R11-ARCH-OBJECTIVE)
+  ok   and the PLAN.json written carries the block the architect returned
+  ok   and the publish schema requires objective_rc, so a publish that reports no check is refused
+  ok   and the moves schema requires the objective block, so a reply without one is refused
+  ok   the reviewer re-runs objective-check at the plan SHA
+  ok   the reviewer is pointed at the published plan ref and its SHA
+  ok   the verdict file carries the contract line with the SHA it answers for
+  ok   the verdict push is the constant plan/r11 ref and opens no pull request
+  ok   one revise round re-plans, re-publishes and approves, and the owner is not troubled
+  ok   two revise rounds at most, then the owner gets the open points (no third review)
+  ok   and the recorded verdict says the plan is not approved
+-- The stamp and triage scripts: what each guard keeps from running
+  ok   web-stamp.js: green
+  ok   web-stamp.js: main is red
+  ok   web-stamp.js: held records not landed
+  ok   web-triage.js: green
+  ok   web-stamp.js: no repo
+  ok   web-stamp.js: no title
+  ok   web-triage.js: no issues
+  ok   web-triage.js: no repo
+-- Every workflow script is driven
+  ok   every .claude/workflows script has a drive
+  ok   every DRIVEN entry has its script
+  FAIL (probe, expected) threw: deliberate
+  ok   a throwing block is reported as a failure rather than ending the run
+
+385 passed, 0 failed

@@ -1,0 +1,80 @@
+  ok   the card's suffix derivation for _plan_monthly_savings stays valid
+  ok   the card's suffix derivation for _plan_narrative stays valid
+  ok   the card keeps a legacy suffix for every #1227-renamed headline stat
+  ok   Cost Baseline suggests sensor.heat_pump_optimizer_cost_baseline on new installs (#1227)
+  ok   Cost Baseline keeps unique id ..._baseline_cost, so existing installs keep their entity id
+  ok   Cost Contract Comparison suggests sensor.heat_pump_optimizer_cost_contract_comparison on new installs (#1227)
+  ok   Cost Contract Comparison keeps unique id ..._contract_comparison, so existing installs keep their entity id
+  ok   Cost Electricity Price (now) suggests sensor.heat_pump_optimizer_cost_current_electricity_price on new installs (#1227)
+  ok   Cost Electricity Price (now) keeps unique id ..._current_price, so existing installs keep their entity id
+  ok   Cost Monthly Peak Power suggests sensor.heat_pump_optimizer_cost_monthly_peak_power on new installs (#1227)
+  ok   Cost Monthly Peak Power keeps unique id ..._monthly_peak, so existing installs keep their entity id
+  ok   Cost Power Headroom suggests sensor.heat_pump_optimizer_cost_power_headroom on new installs (#1227)
+  ok   Cost Power Headroom keeps unique id ..._power_headroom, so existing installs keep their entity id
+  ok   Cost Predicted suggests sensor.heat_pump_optimizer_cost_predicted on new installs (#1227)
+  ok   Cost Predicted keeps unique id ..._predicted_cost, so existing installs keep their entity id
+  ok   Lifetime Total Heating Cost suggests sensor.heat_pump_optimizer_lifetime_cost_total_heating on new installs (#1227)
+  ok   Lifetime Total Heating Cost keeps unique id ..._total_cost, so existing installs keep their entity id
+  ok   Learning Comfort Weight suggests sensor.heat_pump_optimizer_learning_comfort_weight on new installs (#1227)
+  ok   Learning Comfort Weight keeps unique id ..._comfort_weight, so existing installs keep their entity id
+  ok   Learning Estimated COP suggests sensor.heat_pump_optimizer_learning_estimated_cop on new installs (#1227)
+  ok   Learning Estimated COP keeps unique id ..._current_cop, so existing installs keep their entity id
+  ok   Learning Observed COP suggests sensor.heat_pump_optimizer_learning_observed_cop on new installs (#1227)
+  ok   Learning Observed COP keeps unique id ..._observed_cop, so existing installs keep their entity id
+  ok   Plan Monthly Savings suggests sensor.heat_pump_optimizer_plan_monthly_savings on new installs (#1227)
+  ok   Plan Monthly Savings keeps unique id ..._monthly_savings, so existing installs keep their entity id
+  ok   Plan Optimization Score suggests sensor.heat_pump_optimizer_plan_optimization_score on new installs (#1227)
+  ok   Plan Optimization Score keeps unique id ..._optimization_score, so existing installs keep their entity id
+  ok   Plan Predicted Savings suggests sensor.heat_pump_optimizer_plan_predicted_savings on new installs (#1227)
+  ok   Plan Predicted Savings keeps unique id ..._predicted_savings, so existing installs keep their entity id
+  ok   Plan Savings Percentage suggests sensor.heat_pump_optimizer_plan_savings_percentage on new installs (#1227)
+  ok   Plan Savings Percentage keeps unique id ..._savings_percentage, so existing installs keep their entity id
+  ok   Learning Reset Comfort Weight suggests button.heat_pump_optimizer_learning_reset_comfort_weight on new installs (#1227)
+  ok   Learning Reset Comfort Weight keeps unique id ..._reset_comfort_weight, so existing installs keep their entity id
+  ok   Learning Run System Identification suggests button.heat_pump_optimizer_learning_run_system_identification on new installs (#1227)
+  ok   Learning Run System Identification keeps unique id ..._system_identification, so existing installs keep their entity idHot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Invalid DHW window configuration 'banana' (Invalid window 'banana' (expected HH:MM-HH:MM)); falling back to always-available hot water
+Invalid DHW window configuration 'banana' (Invalid window 'banana' (expected HH:MM-HH:MM)); falling back to always-available hot water
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 55 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 50 °C charge limit, so the tank is taken above that limit every 7 days
+Hot water: the anti-legionella cycle at 60 °C is above the 50 °C charge limit, so the tank is taken above that limit every 7 days
+Config entry version 8 is newer than the supported version 7; downgrade is not supported
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+gate_lock: waiting for the lease held by other until 2027-01-02 14:46:44.441160+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 14:46:46.088432+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 14:46:46.088432+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 14:46:46.088432+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 14:46:47.616131+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by w, at the head of the queue (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 14:46:48.327970+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 14:46:48.844022+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 14:46:48.844022+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for the lease held by h until 2027-01-02 14:46:49.462586+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: waiting for a heavy slot (0:h until 2027-01-02 14:46:49.671617+00:00)
+gate_lock: waiting for a heavy slot (0:h until 2027-01-02 14:46:49.671617+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 14:46:50.087794+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 14:46:50.087794+00:00)
+gate_lock: waiting for a heavy slot (0:holder until 2027-01-02 14:44:56.226440+00:00)
+gate_lock: waiting for the lease held by seat until 2027-01-02 14:47:47.089154+00:00 (yours? export HPO_GATE_LOCK_LABEL with that label)
+gate_lock: renew refused: w waits for the lease. Finish the current stress.py run, release, and take again: you queue behind it; seat re-queues
+gate_lock: waiting for the lease held by w, at the head of the queue (yours? export HPO_GATE_LOCK_LABEL with that label)
+Tibber API error: 500; planning on the last published prices
+Tibber API error: 500; planning on the last published prices

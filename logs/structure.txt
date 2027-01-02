@@ -1,0 +1,120 @@
+    custom_components/heatpump_optimizer/dhw_learning.py:598
+    custom_components/heatpump_optimizer/entity.py:374
+    custom_components/heatpump_optimizer/entity.py:388
+    custom_components/heatpump_optimizer/setup_page.py:246
+    custom_components/heatpump_optimizer/thermal_model.py:290
+    custom_components/heatpump_optimizer/thermal_model.py:309
+    custom_components/heatpump_optimizer/whatif.py:127
+    custom_components/heatpump_optimizer/whatif.py:133
+    custom_components/heatpump_optimizer/zone_physics.py:724
+    custom_components/heatpump_optimizer/zone_physics.py:751
+    custom_components/heatpump_optimizer/zone_physics.py:944
+
+########## dynamic-reference allowlist (not counted above) ##########
+  ok   custom_components/heatpump_optimizer/const.py  CONF_BUFFER_TANK_LOSS
+         reached by thermal_model.py: getattr(x, f"CONF_{..}") off the literal 'BUFFER_TANK_LOSS'
+         #338: _tabled_values row buffer_tank_heat_loss, sentinel-proven alive
+  ok   custom_components/heatpump_optimizer/const.py  CONF_HOUSE_HEAT_LOSS_SCALE
+         reached by thermal_model.py: getattr(x, f"CONF_{..}") off the literal 'HOUSE_HEAT_LOSS_SCALE'
+         #338: _tabled_values row house_heat_loss_scale, sentinel-proven alive
+  ok   custom_components/heatpump_optimizer/const.py  CONF_LOWER_FLOOR_LOSS_RATIO
+         reached by thermal_model.py: getattr(x, f"CONF_{..}") off the literal 'LOWER_FLOOR_LOSS_RATIO'
+         #338: _tabled_values row lower_floor_loss_ratio, sentinel-proven alive
+  ok   custom_components/heatpump_optimizer/const.py  CONF_SOLAR_UPPER_FRACTION
+         reached by thermal_model.py: getattr(x, f"CONF_{..}") off the literal 'SOLAR_UPPER_FRACTION'
+         #338: _tabled_values row solar_upper_fraction, sentinel-proven alive
+
+########## duplication: clone classes (2-statement AST windows, package-wide) ##########
+
+########## duplication inside one function (the same window at two places) ##########
+
+########## package from-imports nothing reads ##########
+
+########## coordinator private reach (outside its methods and helpers) ##########
+  coordinator_private_reach = 0 (reads + 3 x writes)
+  custom_components/heatpump_optimizer/coordinator.py:1817  _ctx  write  in publish
+  custom_components/heatpump_optimizer/coordinator.py:1825  _ctx  write  in publish_config
+  custom_components/heatpump_optimizer/coordinator.py:1880  _tibber_outage_cycles  read  in of
+  custom_components/heatpump_optimizer/coordinator.py:1881  _tibber_reauth_started  read  in of
+  custom_components/heatpump_optimizer/coordinator.py:1882  _solve_failures  read  in of
+  coordinator_module_reach = 9 (reads + 3 x writes)
+
+########## coordinator attributes written outside its methods ##########
+  _freq_fallback: coordinator:_load_event_memory
+  _immersion_events: coordinator:_load_event_memory
+  _last_diagnosis: coordinator:_store_diagnosis
+  _last_heavy_snow: coordinator:_load_event_memory
+  _last_interval_record: coordinator:_settle_interval_diag
+  _snow_accum_cm: coordinator:_load_event_memory
+  _snow_accum_last: coordinator:_load_event_memory
+  _thermal_params: coordinator:_publish_params
+  data: coordinator:_publish_uncycled
+  integration_version: __init__:async_setup_entry
+  update_interval: coordinator:_schedule_next_cycle
+
+########## coordinator seam table (helpers charged: 45) ##########
+  internal call occurrences: 584, crossing a seam: 196 (ratio 0.3356, evidence only)
+  seam        units  attrs  xattr  xmeth    cut
+  dhw            14      3     27      6     33
+  learning       30      3     37     14     51
+  fetch          26      9     46     11     57
+  grid           25     22     72     19     91
+  views          18      3     64      9     73
+  seam_cut_total = 305
+
+########## RESULT lines ##########
+RESULT class_excess_loc=13930 count
+RESULT const_modules_over_50=4 count
+RESULT coordinator_attrs=101 count
+RESULT coordinator_module_reach=9 count
+RESULT coordinator_multiassigned_attrs=70 count
+RESULT coordinator_private_reach=0 count
+RESULT dead_class_constants=4 count
+RESULT dead_methods=0 count
+RESULT dead_nested_functions=0 count
+RESULT dead_top_level_symbols=0 count
+RESULT duplication_copies=0 count
+RESULT functions_cc_over_15=23 count
+RESULT functions_cc_over_25=5 count
+RESULT import_cycle_modules=0 count
+RESULT in_function_copies=0 count
+RESULT inherited_excess_loc=747 count
+RESULT max_cc=44 count
+RESULT max_class_loc=5437 count
+RESULT max_method_loc=333 count
+RESULT methods_over_150=7 count
+RESULT methods_over_200=4 count
+RESULT module_excess_loc=16620 count
+RESULT name_kept_members=33 count
+RESULT seam_cut_total=305 count
+RESULT unloaded_package_imports=0 count
+RESULT thread_factor=1.0 ratio
+
+########## ratchet vs structure_budgets.json (recorded_at 4989674191b5) ##########
+  ok   class_excess_loc 13930 <= 13930
+  ok   const_modules_over_50 4 <= 4
+  ok   coordinator_attrs 101 <= 101
+  ok   coordinator_module_reach 9 <= 9
+  ok   coordinator_multiassigned_attrs 70 <= 70
+  ok   coordinator_private_reach 0 <= 0
+  ok   dead_class_constants 4 <= 4
+  ok   dead_methods 0 <= 0
+  ok   dead_nested_functions 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 0 <= 0
+  ok   functions_cc_over_15 23 <= 23
+  ok   functions_cc_over_25 5 <= 5
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 0 <= 0
+  ok   inherited_excess_loc 747 <= 747
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 5437 <= 5437
+  ok   max_method_loc 333 <= 333
+  ok   methods_over_150 7 <= 7
+  ok   methods_over_200 4 <= 4
+  ok   module_excess_loc 16620 <= 16620
+  ok   name_kept_members 33 <= 33
+  ok   seam_cut_total 305 <= 305
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED

@@ -1,0 +1,10 @@
+item	commit	status	self_test	rc	last_line
+E13-ROLE-CLAUSES	bb04ec79dfc0e7b5a1e8db775a3ce300fc46c1bf	done (code-defect null)	review_strength.py --self-test; check-wave-script.mjs	0; 0	review_strength self-test: 161 checks, 0 failed; 385 passed, 0 failed
+E13-MERGE-GROUP-LINK	a959ed9cb4e3b4dfddd7faf7de2375045dbcaa58	done	batch_build.py --self-test; round_metrics.py --self-test --no-mutants	0; 0	batch_build self-test: 160 checks, 0 failed; round_metrics self-test: ok (without mutants)
+E13-ROUND-METRICS-CLOSED	7814c6e1efad7606b34641ffd908d5db3f0a2dcb	done	round_metrics.py --self-test (pass1 + 4 fixed + --no-mutants)	1; 0	round_metrics self-test: ok (without mutants)
+E13-GATE-RED-CAUSE	d5187ce13fdac9e5298fd7ee0fb5ba6a6e3e113f	done	gate.py --self-test; loop_ledger.py --self-test	0; 0	gate self-test: 183 checks, 0 failed; loop_ledger self-test: 0 failed
+structure.py	d5187ce13fdac9e5298fd7ee0fb5ba6a6e3e113f	pass	tests/structure.py	0	STRUCTURE RATCHET PASSED
+selftest_wiring.py	d5187ce13fdac9e5298fd7ee0fb5ba6a6e3e113f	pass	tools/audit/seat/selftest_wiring.py --check	0	selftest_wiring: 0 index gap(s)
+tmp_paths.py	d5187ce13fdac9e5298fd7ee0fb5ba6a6e3e113f	pass	tools/audit/seat/tmp_paths.py --check	0	tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 4a56951fdb79
+doc_claims.py	d5187ce13fdac9e5298fd7ee0fb5ba6a6e3e113f	timeout	tests/doc_claims.py	-1	(600s limit under load 7-9 on 4 cores)
+entities.py	d5187ce13fdac9e5298fd7ee0fb5ba6a6e3e113f	timeout	tests/entities.py	-1	(600s limit under load 7-9 on 4 cores; 0 FAIL in 1909 lines)

@@ -1,0 +1,120 @@
+ok    reds: GATE-REASON waiting reports pending excluded from gate_reds; check, condition, and gate-only stay reds
+ok    reds: git_subject reads a commit's subject line, and None for no sha and for one the repository lacks
+ok    reds: --runs prints the read after the roster reads; without it the read is unread
+ok    unrecorded: clean roster is empty; dropped fields are named per group
+ok    close_refusal: lists all six unrecorded groups without truncation and names repair
+ok    close_refusal: empty roster list and missing --round refuse
+ok    close_refusal: --round filters target rosters while resolving cross-round cause names
+ok    CLI --require-recorded: empty dir, unrecorded round, and missing round exit 2; clean and plain exit 0; report-only stays 0
+ok    CLI --round without --require-recorded is refused
+ok    CLI --round < 1 is refused
+ok    bugs: every verified or weakened bug recorded passes; hygiene and unclassed rows owe nothing
+ok    NULL: a deleted bug row reddens, naming it
+ok    NULL: a planted cause blame did not propose is refused without a note
+ok    bugs: a cause confirmed by the fixer, or not confirmed, or an rca that names no file, is refused
+ok    bugs: a round at BUG_ROUND with no register refuses; an earlier round owes none
+ok    injected: a blame-only cause counts apart from a confirmed one, and the unread are listed
+ok    bugs: a row kept on another round's group still records the bug
+ok    NULL: a deleted weakened row reddens, naming it
+ok    bugs: a close owes the target round's escapes, and no earlier round's
+ok    propose: the replaced line's merge; the original code; no majority and an additions-only fix read none
+ok    propose: a later commit that names no pull request is unread, never original
+ok    propose: a re-indented line is no changed line, and blame reads past a re-indent
+ok    propose: a removed line that reads as a file header stays in its own file
+ok    propose: only the bug's own files are read, a doc as much as code
+ok    propose: a files entry ending in / holds the files under it, any other only itself
+ok    propose: a generated copy and a merged ledger are left out
+ok    propose: a file another group of the merge owns proposes nothing; an untouched one does not matter
+ok    propose: a group of several bugs proposes nothing
+ok    propose: a shallow clone is refused, exit 2, with no cause
+ok    CLI --propose-cause: refused without the bug's own files, and with both
+ok    backfill: one bug alone in its file, its issue counted once, is proposed at the recorded commit
+ok    backfill: the pull request's merge answers for a commit main lacks
+ok    backfill: groups of one merge that share a file get rows and no proposal
+ok    backfill: a group not merged gets a row and no proposal
+ok    backfill: a finding two groups hold gets one row, the later group's unless another has it
+ok    backfill: a seeded row keeps its fields and loses its old proposal
+ok    backfill: two rows of one group get no proposal
+ok    CLI --propose-cause --group: a batch merge sibling with a different or null resume.pr refuses
+ok    CLI --propose-cause --group: a non-PR batch merge sibling refuses, while a solo group proposes
+ok    mutant killed: merged stage (by 'hotfix share: only a merged group')
+ok    mutant killed: machinery only (by 'hotfix share: a product hotfix')
+ok    mutant killed: later attempt (by 'reds: a gate red at attempt 1 and green at attempt 2')
+ok    mutant killed: attempt order (by 'reds: a green attempt before the red one')
+ok    mutant killed: red is failure (by 'reds: a gate that did not conclude failure')
+ok    mutant killed: cause call (by 'reds: a derived word the cause test refuses')
+ok    mutant killed: pr key from head_branch (by 'reds: a reused head_branch never lends')
+ok    mutant killed: pr key without sibling (by 'reds: a red naming no pull request takes')
+ok    mutant killed: own commit, any pull request (by 'reds: another pull request's green')
+ok    mutant killed: clearing run later (by 'reds: a green run before the red at its head_sha')
+ok    mutant killed: clearing run green (by 'reds: a red naming no pull request takes')
+ok    mutant killed: clearing run same head (by 'reds: a red cleared by a later commit')
+ok    mutant killed: clearing run kind code (by 'reds: a red cleared at its head by a later edit run')
+ok    mutant killed: clearing run title unread (by 'reds: a green at the head whose title None')
+ok    mutant killed: clearing run first green (by 'reds: the first later green at the head decides its kind')
+ok    mutant killed: re-judged head names a pull request (by 'reds: a re-judging green at a head naming no pull request')
+ok    mutant killed: spell opener (by 'reds: a red inherited from main')
+ok    mutant killed: spell closes (by 'reds: a head red after main went green again')
+ok    mutant killed: main at the red (by 'reds: a red inherited from main')
+ok    mutant killed: main is a push (by 'reds: a run on the branch main that is no push')
+ok    mutant killed: main uncleared (by 'reds: a main red with no later green')
+ok    mutant killed: gate job by name (by 'reds: a failed job that is not `gate`')
+ok    mutant killed: failed jobs failed (by 'reds: a job that did not fail at the red attempt')
+ok    mutant killed: prelude and gate owed (by 'reds: a failed prelude is a required failure')
+ok    mutant killed: main row's own spell (by 'reds: a main run red at an earlier attempt and unconcluded at its latest')
+ok    mutant killed: edge spell (by 'reds: a main red spell already open at the first main run read')
+ok    mutant killed: column class from the event (by 'NULL reds: the same listing on a pull-request run')
+ok    mutant killed: column event a push alone (by 'NULL reds: a merge_group run reads the column unread')
+ok    mutant killed: summary product reads product (by 'reds: the summary counts a verdict red only where it reads red')
+ok    mutant killed: summary product unread no red (by 'reds: the summary counts a verdict red only where it reads red')
+ok    mutant killed: summary machinery unread no red (by 'reds: the summary counts a verdict red only where it reads red')
+ok    mutant killed: summary unread over reds (by 'reds: the summary's unread column counts the reds read')
+ok    mutant killed: column member unconcluded (by 'reds: a member with no conclusion')
+ok    mutant killed: stale listing (by 'reds: a listing cached at an older attempt')
+ok    mutant killed: listing owed past one attempt (by 'reds: the same run with no job listing')
+ok    mutant killed: listing owed on a failure (by 'reds: a failed first attempt with no job listing')
+ok    mutant killed: blind count (by 'reds: the same run with no job listing')
+ok    mutant killed: failed jobs per attempt (by 'reds: a red attempt's failed jobs')
+ok    mutant killed: required split (by 'reds: a red attempt's failed jobs')
+ok    mutant killed: gate reason waiting (by 'reds: GATE-REASON waiting reports pending')
+ok    mutant killed: gate reason check/cond (by 'reds: GATE-REASON waiting reports pending')
+ok    mutant killed: gate reason gate-only (by 'reds: GATE-REASON waiting reports pending')
+ok    mutant killed: found_by on main alone (by 'reds: found_by ci-main on a main row')
+ok    mutant killed: subject of a missing commit (by 'reds: git_subject reads')
+ok    mutant killed: own subject copy (by 'reds: the merge-subject grammar is topic_grammar's')
+ok    mutant killed: unrecorded recorded check (by 'unrecorded: clean roster is empty; dropped fields are named per group')
+ok    mutant killed: close_refusal empty rosters (by 'close_refusal: empty roster list and missing --round refuse')
+ok    mutant killed: close_refusal round filter (by 'close_refusal: --round filters target rosters while resolving cross-round cause names')
+ok    mutant killed: close_refusal missing round (by 'close_refusal: empty roster list and missing --round refuse')
+ok    mutant killed: close_refusal cross-round names (by 'close_refusal: --round filters target rosters while resolving cross-round cause names')
+ok    mutant killed: main require_recorded exit (by 'CLI --require-recorded: empty dir, unrecorded round, and missing round exit 2')
+ok    mutant killed: main round requires flag (by 'CLI --round without --require-recorded is refused')
+ok    mutant killed: bugs: escapes of the target round (by 'bugs: a close owes the target round's escapes')
+ok    mutant killed: bugs: rows of every round (by 'bugs: a row kept on another round's group')
+ok    mutant killed: bugs: weakened owes (by 'NULL: a deleted weakened row reddens')
+ok    mutant killed: bugs: escape issues owe (by 'bugs: a close owes the target round's escapes')
+ok    mutant killed: propose: shallow refused (by 'propose: a shallow clone is refused')
+ok    mutant killed: propose: several bugs (by 'propose: a group of several bugs')
+ok    mutant killed: propose: own files (by 'propose: only the bug's own files are read')
+ok    mutant killed: propose: a directory of files (by 'propose: a files entry ending in / holds')
+ok    mutant killed: propose: generated copies (by 'propose: a generated copy and a merged ledger')
+ok    mutant killed: propose: generated ledger (by 'propose: a generated copy and a merged ledger')
+ok    mutant killed: propose: a shared file (by 'propose: a file another group of the merge owns')
+ok    mutant killed: propose: whitespace in the diff (by 'propose: a re-indented line')
+ok    mutant killed: propose: whitespace in the blame (by 'propose: a re-indented line')
+ok    mutant killed: propose: a header in a hunk (by 'propose: a removed line that reads as a file header')
+ok    mutant killed: propose: a strict majority (by 'propose: the replaced line's merge')
+ok    mutant killed: propose: unnamed later commit (by 'propose: a later commit that names no')
+ok    mutant killed: propose: an issue and its finding (by 'backfill: one bug alone in its file')
+ok    mutant killed: backfill: shared landing (by 'backfill: groups of one merge')
+ok    mutant killed: backfill: a merged stage (by 'backfill: a group not merged')
+ok    mutant killed: backfill: the recorded commit (by 'backfill: one bug alone in its file')
+ok    mutant killed: backfill: an old proposal (by 'backfill: a seeded row keeps')
+ok    mutant killed: backfill: one home (by 'backfill: a finding two groups hold')
+ok    mutant killed: backfill: one row (by 'backfill: two rows')
+ok    mutant killed: main: files or group (by 'CLI --propose-cause: refused without the bug's own files')
+ok    mutant killed: main: shared landing (by 'CLI --propose-cause --group: a batch merge sibling with a different or null resume.pr refuses')
+ok    mutant killed: main: non-pr merge landing (by 'CLI --propose-cause --group: a non-PR batch merge sibling refuses')
+ok    mutant killed: main: shallow exit (by 'propose: a shallow clone is refused')
+ok    mutant killed: main round positive (by 'CLI --round < 1 is refused')
+loop_ledger self-test: 0 failed

@@ -1,0 +1,107 @@
+ok   mutant killed: batch count (by 'lead_time: a merge naming no group') | failed= None
+ok   mutant killed: plan cache on a gone ref (by 'plan history: a round with no state ref') | failed= None
+ok   mutant killed: produce stamp tip match (by 'producer: no --round at stamp tag refuses') | failed= None
+ok   mutant killed: produce round missing tag (by 'producer --round: missing opening tag refuses') | failed= None
+ok   null: an empty input directory prints every read unread
+ok   lead_time: the latest merge per group, p50 and p90 by nearest rank
+ok   lead_time: a merge naming no group and a group entered after its merge are beside
+ok   lead_time: each class its own line; a class with none merged is unread
+ok   lead_time: multi-group batch credits each group with batch merge time and prints batches and groups/batch
+ok   merges: the window's merges by class
+ok   rank: nearest rank
+ok   product_green: concluded runs whose gate (latest attempt) succeeded; cancelled beside
+ok   product_green: a run failing outside its gate counts green (null)
+ok   restore: median over red spells closed in the window, an open spell beside
+ok   restore: a spell closed before the window is not counted
+ok   restore: no red spell is a read, not unread
+ok   product_green: a concluded run with no job listing makes it unread (a partial ledger)
+ok   product_green: a cancelled run with no listing does not blind it
+ok   runner_s: job seconds of the window's CI runs over its merges
+ok   runner_s: a run whose listing is of an older attempt makes it unread
+ok   tokens: the ledger over the window, over production merges
+ok   tokens: a seat class with no row in the window makes it unread
+ok   weeks: 7-day spans from the start, the last short
+ok   group_of: resume.pr, then the branch, then the branch less a part suffix
+ok   producer: main push runs in runs.json, every run in ci_runs.json, each listing fetched
+ok   producer: ci_runs.json keeps head_sha, event, head_branch, the first pull request's number and the run's title
+ok   producer: a run listed with no head_sha, no pull request and no title keeps each null
+ok   producer: a runs.json row holds exactly id, t, c and attempt
+ok   producer: a listing cached at the run's latest attempt is not fetched again
+ok   closure_slip: later moves only, over the plan-history days after the register
+ok   closure_slip: a closed round closes at its tag; a null ceiling is undecided
+ok   closure_slip: the window cuts the history
+ok   closure_slip: read at a fixed daily cadence, the last page of each day from the register
+ok   closure_slip: the net move is over the daily samples, the first day's last page to the last sample
+ok   closure_slip: one page, no register, no history and no round are unread
+ok   coverage null: a report set whose every row examined its universe reads 1 in every dimension
+ok   coverage null: dropping one step's row reads 0 for that dimension alone
+ok   coverage: a dimension no seat ran reads 0
+ok   coverage: the least step, floored so a share below 1 never prints 1
+ok   coverage: two seats of a step sum; a seat with nothing to examine adds nothing
+ok   coverage: a step every seat found empty reads 0, and no sweep makes it narrower
+ok   coverage: one seat reported by two boxes counts its fullest row, never both
+ok   coverage: a row whose counts do not close examines nothing
+ok   coverage: a row of no step rotation.json lists is beside
+ok   coverage: a seat missing from every report leaves its dimension unread; one another box reported does not
+ok   coverage: a report with no coverage rows adds none; rows that state no universe (rounds 9 and 10) leave the read unread
+ok   coverage: a round with no report, and no round, are unread
+ok   coverage carry: only a cell whose file and closure reads are unchanged since the sweep counts
+ok   coverage carry: a cell naming a changed file beside an unchanged one is not credited, whichever comes first
+ok   coverage carry: no spelling of a changed file is credited beside an unchanged one
+ok   coverage carry null: an unchanged file is credited in the same punctuation and beside plain words
+ok   coverage carry: a word that is also an extensionless file's name names no file by itself
+ok   coverage carry: the closure is the baseline's, not the sweep's
+ok   coverage carry: no round but 12 reads a sweep ledger
+ok   coverage carry null: without the sweep's ledger nothing is carried
+ok   coverage carry null: a step the sweep did not finish or did not run carries nothing
+ok   coverage carry: a step of one cell carries it
+ok   coverage carry null: a whole-scope dimension carries nothing
+ok   coverage carry: a grouped item counts its cells, and a list that does not close carries nothing
+ok   coverage carry: a full path names its own file, whatever others share its name
+ok   coverage carry: a step reported over fewer cells than the sweep's says so
+ok   coverage carry: a baseline or sweep commit this clone does not hold leaves the read unread
+ok   producer: fetches past 400 uncached job listings in one pass
+ok   producer: concluded main push runs fetch before cancelled main and PR runs
+ok   producer: transient job-listing ApiError skips to the rest and succeeds on retry
+ok   producer: persistent job-listing failure caches the rest, leaves failed runs uncached, and reports them
+ok   producer: RateLimited stops fetching after saving earlier runs and reports remaining
+ok   producer: listing hitting RUN_LIST_CAP splits created range and deduplicates runs
+ok   producer: listing ignoring created filter stops splitting and reports capped
+ok   producer: listing hitting RUN_LIST_CAP inside one second stops splitting and reports capped
+ok   producer: inner split hitting RUN_LIST_CAP in one second stops and reports capped
+ok   producer: failure note shows up to 10 ids and summarizes the rest
+ok   producer cli: non-empty notes exit 1 on stderr, empty notes exit 0 quietly
+ok   roster clock: a group's entry is the commit that first added it, not a later reorder
+ok   roster clock: an incremental scan from the cached tip keeps the cache
+ok   merges: classes by machinery_ratchet, a split part maps to its group, resume.pr wins
+ok   merges: a cached class is not re-derived
+ok   merges: batch merge links every Group: trailer in <p1>..<p2> and ignores unknown groups
+ok   merges: shared resume.pr links every roster group naming that PR
+ok   merges: the subject grammar is topic_grammar's, shared with merge_train: a variant owner pattern moves the rows' branch, the owner's own reads the head (null control)
+ok   window: an open round runs from its opening tag to now
+ok   window: a closed round runs from its opening tag to its own
+ok   window: a round with no opening tag is unread
+ok   window: the open round is one past the newest major tag
+ok   gate checks: REQUIRED['push'] counted at the window's two ends
+ok   gate checks: a commit without gate.py is unread
+ok   round_groups: each group carries its roster's round
+ok   unexamined: production merges no finder baseline contains, by roster group kind
+ok   unexamined: a baseline that resolves to no commit is unread, never partial
+ok   unexamined: a round with no baseline, no round, no merges and no production merge are unread
+ok   plan history: one forecast per page commit, an UNAVAILABLE page null, the register the first add
+ok   plan history: an incremental scan from the cached tip keeps the cache
+ok   plan history: a round with no state ref keeps its cached history
+ok   producer: groups.json carries each roster group's kind, resume.stage and round
+ok   producer: plans.json caches rounds N-1 and N from their state refs
+ok   report --round: a set ceiling is read from objective.json's value
+ok   report --round: a null ceiling is undecided
+ok   report: coverage prints once, with the round's window and never per week
+ok   producer --round: closed round queries tag N-1..tag N and resumes past RateLimited to read runner_s
+ok   producer null: before a stamp, no --round queries >= newest tag
+ok   producer: no --round at stamp tag refuses rather than writing empty run files
+ok   producer --round: missing opening tag refuses
+ok   producer cli: passes --round to produce
+ok   unexamined: the baselines are origin/main's, not the checkout's
+ok   plan history: a register first added on a branch is no register
+ok   round_baselines: git grep -E receives a POSIX pattern matching space, tab and empty but not s
+round_metrics self-test: ok (without mutants)
