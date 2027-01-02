@@ -1,0 +1,16 @@
+RESULT moved_golden=0 of 50; bookkeeping alone in 0
+RESULT raised_golden=0 after, 0 before
+RESULT moved_houses=0 of 134; bookkeeping alone in 0
+RESULT raised_houses=0 after, 0 before
+RESULT moved_outlets=0 of 0; bookkeeping alone in 0
+RESULT raised_outlets=0 after, 0 before
+RESULT moved_peaks=0 of 0; bookkeeping alone in 0
+RESULT raised_peaks=0 after, 0 before
+RESULT starts: mean 5.79 -> 5.79, most 15, more in 0 of 52
+RESULT starts_priced: mean 1.55 -> 1.55, most 5, more in 0 of 132
+RESULT colder=0.0000
+RESULT tank_colder=0.0000
+RESULT cost_up=0.0000
+RESULT score_up=0.0000
+RESULT cpu_ratio=1.047 median 1.065 worst 1.651 (houses|space blocked, 2 zone dhw)
+RESULT thread_factor=0.975
