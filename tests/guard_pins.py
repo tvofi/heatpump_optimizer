@@ -9269,7 +9269,7 @@ def _emitter_known_pins() -> dict[str, bool]:
 
     from heatpump_optimizer import (
         config_flow as cf, emitter_learning as el, emitters as em, setup_history as sh, slab_seed as ss,
-        thermal_model as tm, topology as topo, valve_store as vs, zone_groups as zg, zone_learning as zl, zone_physics as zp)
+        thermal_learning as tl, thermal_model as tm, topology as topo, valve_store as vs, zone_groups as zg, zone_learning as zl, zone_physics as zp)
 
     def house(*kinds: str, groups: bool = False, **more: Any) -> tm.ThermalParameters:
         two = len(kinds) == 2
@@ -9388,6 +9388,22 @@ def _emitter_known_pins() -> dict[str, bool]:
         return learned.house_heat_loss_samples, learned.splits[zl.LOWER].samples, learned.house_heat_loss_scale
 
     marked = {"house_heat_loss_emitters": "weaker"}
+
+    def replayed(stronger: float, probe: bool = True, metered: float | None = None) -> float:
+        """How far, K, a quarter's replay on ``rads`` ends from the room of a house whose emitters are ``stronger`` times as strong."""
+        opening = tm.ThermalState(room_temperature=20.0, slab_temperature=21.0, buffer_tank_temperature=38.0, outdoor_temperature=-5.0)
+        house_ = tm.ThermalModel(replace(rads, emitter_output=(("house", stronger),)))
+        closing = house_.simulate_step(opening, 1.0, -5.0, dt_hours=0.25)
+        got = tl.replay_step(tm.ThermalModel(rads), opening, 1.0, -5.0, (0.0, 0.0), 0.25, 0.0, None, metered,
+                             tank_c=closing.buffer_tank_temperature if probe else None)
+        return got.room_temperature - closing.room_temperature
+
+    def probed(p: tm.ThermalParameters, entity: str | None = "sensor.tank", admitted: bool = True) -> float | None:
+        ports = NS(params=lambda: p, config=lambda: NS(buffer_tank_temp_entity=entity), commanded_split=lambda: (1.0, 0.0),
+                   state=lambda: NS(buffer_tank_temperature=41.0))
+        return tl._probed_tank_c(NS(_ports=ports, _store_admitted=lambda *_a: admitted), NS(start=None))
+
+    two_tanks = replace(house("radiators", "floor"), wood_tank_configured=True, wood_tank_volume=300.0, topology_layout_override="two_tank_4way")
     loop_field = next(f for f in cf._OPTION_FIELDS if f.key == "floor_return_loop")
     asked = [bool(loop_field.when({"two_zone_mode": mode, **sensor})) for mode in ("on", "off") for sensor in (
         {"floor_return_temp_entity": "sensor.r"}, {})]
@@ -9464,6 +9480,13 @@ def _emitter_known_pins() -> dict[str, bool]:
                                           house("floor", max_electrical_power=0.5))] == [True, True, False, False, False, False]),
         "thermal_learning._load_folds: a loss learned on the pump's emitter figure moves freely again from where it stands, once": (
             [samples_kept(*a) for a in (({},), (marked,), ({}, "none"))] == [(1, 1, 2.5), (400, 300, 2.5), (400, 300, 2.5)]),
+        "thermal_learning.replay_step: the tank's probe gives the house what its own emitters took, stronger or weaker; a metered house heat goes first": (
+            max(abs(replayed(k)) for k in (0.5, 1.0, 2.0)) < 0.002 and abs(replayed(2.0, probe=False)) > 0.02
+            and replayed(2.0, metered=0.0) < replayed(2.0) - 0.02),
+        "thermal_learning._probed_tank_c: one tank, its own fresh probe, and emitters at a figure nobody measured": (
+            [probed(rads), probed(rads, None), probed(rads, admitted=False), probed(rated), probed(two_tanks), probed(replace(rads, one_store=True)),
+             probed(replace(rads, second_source=True)), probed(house("radiators", "floor", topology_layout_override="valve_upper_direct_slab"))]
+            == [41.0, *[None] * 7] and two_tanks.two_tank_modelled),
         "topology: the return probe is drawn at the floor whose loop it sits in": (
             [topo._place_home(p, two_tank=True, return_zone="upper_zone") for p in ("floor_loop", "upper_zone", "pump")] == ["upper_zone", "upper_zone", "pump"]
             and [topo._return_zone(p) for p in (pair, upper_loop, groups_up)] == [{}, {"return_zone": "upper_zone"}, {}]),

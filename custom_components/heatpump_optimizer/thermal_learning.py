@@ -339,14 +339,18 @@ def replay_step(
     house_heat_kw: float | None = None,
     source: Any = None,
     room_heat_kw: tuple[float, float] | None = None,
+    tank_c: float | None = None,
 ) -> ThermalState:
     """The interval replay's model step: the worker's job, shipped by name (P10).
 
     ``house_heat_kw`` is the house circuit's metered heat, the emitter node's
     delivery on a valved step (``ThermalModel.simulate_step``); ``source`` the
-    hybrid source's ``SourceStep``, ``room_heat_kw`` room-source ``(upper, lower)`` kW."""
+    hybrid source's ``SourceStep``, ``room_heat_kw`` room-source ``(upper, lower)`` kW.
+    ``tank_c`` is what the tank's probe read at the close: what the tank lost beyond the
+    replay's went into the house, so the delivery is measured however strong the emitters are."""
     wind_speed, precipitation = weather
-    return model.simulate_step(
+    step = functools.partial(
+        model.simulate_step,
         state,
         power,
         outdoor,
@@ -361,10 +365,13 @@ def replay_step(
         # byte-inert.
         hour_of_day=hour_of_day,
         measured_heat_kw=measured_heat_kw,
-        house_heat_kw=house_heat_kw,
         source=source,
         room_heat_kw=room_heat_kw,
     )
+    if tank_c is not None and house_heat_kw is None:
+        believed = step()
+        house_heat_kw = (model._step_emitter_kwh - model.params.buffer_tank_thermal_mass * (tank_c - believed.buffer_tank_temperature)) / dt_h
+    return step(house_heat_kw=house_heat_kw)
 
 
 class FabricInterval(NamedTuple):
@@ -383,6 +390,16 @@ class FabricInterval(NamedTuple):
     power: float
     #: With zone groups, what the carry's replay of it gave; the learners read that one.
     replayed: ThermalState | None = None
+
+
+def _probed_tank_c(learner: ThermalLearning, interval: FabricInterval) -> float | None:
+    """The tank's probe at the interval's close, where the emitters start at a figure nobody has measured and that one tank feeds them all."""
+    ports, params = learner._ports, learner._ports.params()
+    if (not starts_apart(params) or params.two_tank_modelled or params.one_store or params.second_source or params.slab_fed_direct
+            or not ports.config().buffer_tank_temp_entity
+            or not learner._store_admitted(ports.commanded_split(), interval.start, CONF_BUFFER_TANK_TEMP_ENTITY)):
+        return None
+    return ports.state().buffer_tank_temperature
 
 
 def _emitter_pump_state(
@@ -1449,7 +1466,7 @@ class ThermalLearning:
         return await self._ports.replay(label, lambda: (
             self.replay_model(interval), interval.state, interval.power, interval.state.outdoor_temperature, self._ports.weather(),
             interval.dt_h, interval.start.hour + interval.start.minute / 60.0, heat_kw, self.flow_bias.house_heat_kw,
-            *((None, room_kw) if room_kw is not None else ())))
+            None, room_kw, _probed_tank_c(self, interval)))
 
     async def _closed_interval(self) -> FabricInterval | None:
         """``_close_interval``, the new baseline's unmeasured zones the model's: a lower floor without a sensor, or zone groups.
