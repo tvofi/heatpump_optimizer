@@ -1,0 +1,7 @@
+{
+  "job_id": "r13-trial-g6",
+  "state": "claimed",
+  "worker": "cloud-3",
+  "updated_at": "2027-01-02T11:47:04Z",
+  "note": "claimed by cloud-3"
+}
