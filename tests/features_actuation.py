@@ -12144,7 +12144,7 @@ async def _wd_reads(write, entity, state):
 
 
 _wd_rd = [_wd_run(_wd_reads(lambda h, e=entity: _wd_in.write_setpoint(h, e, 24.0), entity, FakeState(state, attributes={"step": 0.5, "target_temp_step": 0.5, **attrs})))
-          for entity, state, attrs in (("number.v", "24", {}), ("number.v", "24.2", {}), ("number.v", "24.3", {}), ("number.v", "unknown", {}),
+          for entity, state, attrs in (("number.v", "24", {}), ("number.v", "24.25", {}), ("number.v", "24.3", {}), ("number.v", "unknown", {}),
                                        ("climate.v", "heat", {"temperature": 24.0}), ("climate.v", "heat", {"temperature": 20.0}), ("climate.v", "heat", {}))]
 _wd_rd += [_wd_run(_wd_reads(lambda h: _wd_ci._send(h, "switch.p", 1.0), "switch.p", FakeState(state))) for state in ("on", "off")]
 R.check("a set-point or a pump's restore whose call raised landed where the entity shows it, within half a step; null: any other reading, or none, raises",
