@@ -5,7 +5,8 @@ Finding D9-s1-02 (#5434). Two figures per house, both in ``tests/work_budgets.js
 
 * the exact sub-steps one gradient walks, the schedules in them, and the package's function calls. ``tests/features_surface.py`` imports this file and holds them;
 * ``pi4_s``: process CPU of one ``HeatPumpOptimizer.optimize`` of 96 quarters without a work budget, over the mean of
-  ``stress.reference_solve`` sampled through it, times the 0.115 s a Raspberry Pi 4 takes for that solve. Good to about 10 %.
+  ``stress.reference_solve`` sampled through it, times the 0.115 s a Raspberry Pi 4 takes for that solve. Good to about 10 % on one
+  machine. Another kind of processor can end on up to 29 % more gradients, and so on that much more time.
 
 PERTURBATION: "one tank" at 750 l in place of 35 l. NULL CONTROL: one house on one tree twice. Compare two trees on one machine only.
 
@@ -58,7 +59,6 @@ if __name__ == "__main__":
 import golden  # noqa: E402
 import numpy as np  # noqa: E402
 from heatpump_optimizer import cop_law, optimizer, thermal_model, zone_physics  # noqa: E402
-from heatpump_optimizer.emitters import Emitter  # noqa: E402
 from heatpump_optimizer.thermal_model import WeatherSeries  # noqa: E402
 from heatpump_optimizer.valve_store import SecondSource  # noqa: E402
 from heatpump_optimizer.zone_groups import legacy_zone_groups  # noqa: E402
@@ -79,9 +79,9 @@ def _with_cop_map(built: dict[str, Any]) -> None:
 
 
 def _with_bent_emitters(built: dict[str, Any]) -> None:
+    """Radiators over a floor, both answered, whose output bends with the water's excess."""
     model = built["optimizer"].model
-    model.params = replace(model.params, upper_floor_emitter="radiators", emitter_evidence=1.0, zone_emitters=(
-        ("upper", (Emitter("fan_convectors"), Emitter("radiators"))),))
+    model.params = replace(model.params, upper_floor_emitter="radiators", lower_floor_emitter="floor", emitter_evidence=1.0)
 
 
 def _three_zones(built: dict[str, Any]) -> None:
@@ -101,7 +101,7 @@ def _second_source(built: dict[str, Any]) -> None:
 
 
 def _with_clamped_pump(built: dict[str, Any]) -> None:
-    """A pump that runs at one level or not at all: every install with a power switch and no frequency entity."""
+    """A pump that runs between its least and its full power, or not at all: every install with a power switch and no frequency entity."""
     built["optimizer"].config = replace(built["optimizer"].config, clamp_planned_levels=True)
 
 
@@ -121,7 +121,8 @@ _KINDS: dict[str, tuple[tuple[int, ...], dict[str, Any], Any, dict[str, bool]]] 
         (35,), {**_VALVE, "mixing_valve_mode": "smart_write", "mixing_valve_write_entity": "number.valve_write"}, None, {}),
     "COP map": ((10, 35), _VALVE, _with_cop_map, {}),
     "two tanks, COP map": ((100, 200), _WOOD, _with_cop_map, {}),
-    "bent emitters": ((35,), _VALVE, _with_bent_emitters, {}),
+    "bent emitters": ((10, 35), _VALVE, _with_bent_emitters, {}),
+    "bent emitters, two tanks": ((35,), _WOOD, _with_bent_emitters, {}),
     "three zones": ((35,), _VALVE, _three_zones, {}),
     "two tanks, three zones": ((100,), _WOOD, _three_zones, {}),
     "second source": ((35, 60, 750), _VALVE, _second_source, {}),

@@ -1,5 +1,5 @@
 {
- "_comment": "Exact counts of work that may only fall (tools/policy/budget_raise_gate.py). replayed_day: the package calls of tests/replay.py's counted day. houses: one gradient's sub-steps behind a valve, the schedules in them and the package's function calls, on a day of 96 quarters, and a whole plan's seconds on a Raspberry Pi 4, good to 10 %. A plan should take under 60 s in every house: one over it says what takes the time and what would lower it next. Re-record: dev/audit/harnesses/r13_slow_houses.py --all --record.",
+ "_comment": "Exact counts of work that may only fall (tools/policy/budget_raise_gate.py). replayed_day: the package calls of tests/replay.py's counted day. houses: one gradient's sub-steps behind a valve, the schedules in them and the package's function calls, on a day of 96 quarters, and a whole plan's seconds on a Raspberry Pi 4, good to 10 % on one machine; another kind of processor can end on up to 29 % more gradients. A plan should take under 60 s in every house: one over it says what takes the time and what would lower it next. Re-record: dev/audit/harnesses/r13_slow_houses.py --all --record.",
  "replayed_day": {
   "synthetic-dhw-only.json": 4370420
  },
@@ -302,14 +302,6 @@
    "largest_part": "what the two tanks can back, 24 %, and reading the COP table, 23 %",
    "next_step": "look the table's row up once while the tank stays inside it, and clip by ufunc in place of np.clip"
   },
-  "bent emitters, 35 l": {
-   "sub_steps": 864,
-   "sub_step_rows": 46584,
-   "calls": 12871,
-   "pi4_s": 35,
-   "gradients": 642,
-   "us_per_sub_step": 158
-  },
   "three zones, 35 l": {
    "sub_steps": 864,
    "sub_step_rows": 46584,
@@ -461,6 +453,30 @@
    "us_per_sub_step": 316,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
    "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit; and fewer descents: with hot water a pump of one level takes up to twice the gradients of one that modulates"
+  },
+  "bent emitters, 10 l": {
+   "sub_steps": 1248,
+   "sub_step_rows": 67288,
+   "calls": 23219,
+   "pi4_s": 111,
+   "gradients": 952,
+   "us_per_sub_step": 204
+  },
+  "bent emitters, 35 l": {
+   "sub_steps": 384,
+   "sub_step_rows": 20704,
+   "calls": 8447,
+   "pi4_s": 30,
+   "gradients": 841,
+   "us_per_sub_step": 231
+  },
+  "bent emitters, two tanks, 35 l": {
+   "sub_steps": 416,
+   "sub_step_rows": 21024,
+   "calls": 12057,
+   "pi4_s": 77,
+   "gradients": 1384,
+   "us_per_sub_step": 396
   }
  }
 }

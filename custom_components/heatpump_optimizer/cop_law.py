@@ -210,7 +210,7 @@ def carnot_law(rating_c: float, t_out_c: float, ref_c: float, maximum: Callable[
 
     zero_k, least_k, out_k, at_ref, floor = (
         map(np.array, (273.15, 1.0, t_out, carnot_ref, CARNOT_RATIO_FLOOR)) if maximum is np.maximum  # a batch reads an array faster than a number
-        else (273.15, 1.0, t_out, carnot_ref, CARNOT_RATIO_FLOOR))
+        else map(float, (273.15, 1.0, t_out, carnot_ref, CARNOT_RATIO_FLOOR)))  # an equal numpy number finds the same law kept
 
     def ratio(flow_c: Any) -> Any:
         # A minimum lift of 1 K keeps this finite as outdoor approaches the flow.

@@ -8900,6 +8900,9 @@ def _folded_law_pins() -> dict[str, bool]:
         "the table is read between its rows and columns, held at its edges below, and lifted above its top row": (
             near(at(5.0, 35.0), 3.75) and near(at(-9.0, 30.0), 4.0) and near(at(19.0, 30.0), 6.0) and near(at(0.0, 30.0), 4.0) and near(at(10.0, 40.0), 3.0)
             and near(rows, [5.0, 3.75, lifted]) and np.ndim(at(5.0, 35.0)) == 0 and isinstance(at(5.0, 35.0), np.floating)),
+        "the ideal law is made of plain numbers whoever asked for it first": (
+            type(cop_law.carnot_law(np.float64(7.0), np.float64(-3.25), np.float64(35.0), max)(50.0)) is float
+            and type(cop_law.carnot_law(7.0, -3.25, 35.0, max)(50.0)) is float),
         "the ideal law holds a lift of a kelvin at its reference too": near(cop_law.carnot_law(40.0, 40.0, 40.5, max)(41.5), (314.65 / 1.5) / 313.65),
         "under a table a tank counts from the reference flow, wear by the table's own word, and a COP is never under 1": (
             near(batch(mapped, 5.0, [20.0, 38.0], True), [at(5.0, 35.0), at(5.0, 38.0)])

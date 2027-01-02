@@ -15859,6 +15859,9 @@ _vh_told = {name: (house["optimizer"].model.params, house["optimizer"].config, h
             for name, house in ((name, _vh.built(name)) for name in _vh.HOUSES)}
 _vh_twice = [(one, other) for k, one in enumerate(_vh_told) for other in list(_vh_told)[:k] if _vh_told[one] == _vh_told[other]]
 R.check("no two kinds in the list are the same house under two names", _vh_twice == [], f"{_vh_twice}")
+_vh_bends = {name: _nz_vs.zone_circuits(_vh_told[name][0]).has_bend for name in _vh.HOUSES}
+R.check("the kinds named for it have emitters whose output bends, and no other has",
+        all(bends == name.startswith("bent") for name, bends in _vh_bends.items()), f"{[n for n, b in _vh_bends.items() if b]}")
 _vh_unsaid = [name for name, held in _vh_budgets.items() if held["pi4_s"] > 60.0
               and not (held.get("gradients") and held.get("us_per_sub_step") and held.get("largest_part") and held.get("next_step"))]
 R.check("each kind of house whose plan takes over 60 s on a Raspberry Pi 4 says what takes the time and what would lower it next",
