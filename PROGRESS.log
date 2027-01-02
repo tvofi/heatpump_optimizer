@@ -18,3 +18,4 @@
 1798863642 HB waits for done-r1
 1798863728 HB waits for done-mut-4
 1798864235 HB alive
+1798864280 CKPT 16 mutants done, survivors over features.py snapshot c2b7c1d15d2b
