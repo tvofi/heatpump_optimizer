@@ -1,0 +1,3 @@
+summer_dhw_only, 30 days: room heat bought 0.00 kWh, hot water 123.20 kWh, the thermostat's 258.97 kWh
+kWh not bought 135.77, at the thermostat's mean price 68.46
+{'savings_sek': 103.96, 'cheaper_hours_sek': 12.06, 'less_energy_sek': 118.64, 'cooler_rooms_sek': -50.19, 'comfort_sek': -50.19, 'stored_heat_sek': 23.45}

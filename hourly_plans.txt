@@ -1,0 +1,8 @@
+== origin/main 33fe6194ce: hourly_plans.py summer_dhw_only plan 5 2 24.5 0.8
+summer_dhw_only plan cap 24.5 fee 0.8, 3 days: kWh a day thermostat 4.94, room 0.00, water 4.03, heat 0.00, comfort -0.38; room 24.3 to 24.9
+   heat booked as kept in the house 165.9 kWh, kept by the house itself 0.0 kWh; kWh not bought, in money 3.29
+   row: actual_sek 14.44, savings_sek 47.10, comfort_sek -1.24, stored_heat_sek 43.51
+== branch c1bae4d094: hourly_plans.py summer_dhw_only plan 5 2 24.5 0.8
+summer_dhw_only plan cap 24.5 fee 0.8, 3 days: kWh a day thermostat 4.94, room 0.00, water 4.03, heat 0.00, comfort -0.38; room 24.3 to 24.9
+   heat booked as kept in the house 165.9 kWh, kept by the house itself 0.0 kWh; kWh not bought, in money 3.29
+   row: actual_sek 14.44, savings_sek 47.10, cheaper_hours_sek 0.30, less_energy_sek 4.53, cooler_rooms_sek -1.24, comfort_sek -1.24, stored_heat_sek 43.51
