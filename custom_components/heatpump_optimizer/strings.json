@@ -2995,6 +2995,19 @@
     }
   },
   "entity": {
+    "calendar": {
+      "heating_plan": {
+        "name": "Heating plan",
+        "state_attributes": {
+          "message": {
+            "state": {
+              "space": "Space heating",
+              "dhw": "Hot water"
+            }
+          }
+        }
+      }
+    },
     "climate": {
       "heat_pump_optimizer": {
         "name": "Heat Pump Optimizer",

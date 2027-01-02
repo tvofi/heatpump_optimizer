@@ -27,6 +27,7 @@ class Platform(str):
     CLIMATE = "climate"
     SWITCH = "switch"
     DATETIME = "datetime"
+    CALENDAR = "calendar"
 
 
 CONF_NAME = "name"

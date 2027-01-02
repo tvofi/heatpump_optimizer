@@ -30,7 +30,7 @@ flowchart TB
         states["Entity states<br/>temperatures, power, tank probes,<br/>presence, humidity"]
 
         subgraph glue["Integration glue — imports homeassistant"]
-            entities["Entity layer<br/>84 entities<br/>62 sensors, 6 binary sensors,<br/>7 buttons, 7 switches,<br/>1 climate, 1 datetime"]
+            entities["Entity layer<br/>85 entities<br/>62 sensors, 6 binary sensors,<br/>7 buttons, 7 switches,<br/>1 climate, 1 datetime, 1 calendar"]
             ui["config_flow · services · frontend<br/>repairs · diagnostics · notifier"]
             reader["inputs.py — InputReader<br/>freshness and unit guards"]
             coord["coordinator.py<br/>HeatPumpOptimizerCoordinator<br/>the orchestration seam"]
@@ -352,6 +352,7 @@ custom_components/heatpump_optimizer/
 │                         #   Boost Space Heating, DHW Boost, Optimizer Active,
 │                         #   External Heat Block Override
 ├── datetime.py           # The away-override return instant, as one datetime entity
+├── calendar.py           # The published plan's slots as calendar events, off by default
 ├── frontend.py           # Serves and registers the Lovelace card
 ├── services.py           # The domain's 16 services: schemas, handlers and registration
 ├── debugger.py           # A week of cycle rows and a minute trace of the inputs
@@ -385,8 +386,8 @@ custom_components/heatpump_optimizer/
 ## The Home Assistant boundary
 
 These modules import `homeassistant` at module level: `__init__`,
-`config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
-platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
+`config_flow`, `coordinator`, `open_meteo`, `frontend`, the seven entity
+platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`, `calendar`,
 and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `cycle_draw`, `debugger`, `defrost`,
 `dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `setup_history`, `setup_page`, `slab_keep`,
 `store`, `supply_hold`, `tank_memory`, `thermal_learning`, `zone_flow`. No module outside that set imports it on load; `currency` names its `HomeAssistant` type for type checking only. `inputs` takes

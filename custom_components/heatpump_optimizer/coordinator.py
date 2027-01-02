@@ -2164,7 +2164,7 @@ def _forecast_in_model_units(state: Any, forecast: list[dict[str, Any]]) -> list
     if not to_c and wind == 1.0 and rain == 1.0:
         return forecast
     rows: list[dict[str, Any]] = []
-    for entry in forecast:
+    for entry in (e for e in (forecast if isinstance(forecast, list) else ()) if isinstance(e, dict)):
         row = dict(entry)
         value = temperature_c(entry.get("temperature"), unit) if to_c else None
         if value is not None:

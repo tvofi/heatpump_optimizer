@@ -2995,6 +2995,19 @@
     }
   },
   "entity": {
+    "calendar": {
+      "heating_plan": {
+        "name": "Lämmityssuunnitelma",
+        "state_attributes": {
+          "message": {
+            "state": {
+              "space": "Tilalämmitys",
+              "dhw": "Käyttövesi"
+            }
+          }
+        }
+      }
+    },
     "climate": {
       "heat_pump_optimizer": {
         "name": "Lämpöpumpun optimoija",

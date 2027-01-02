@@ -2,9 +2,9 @@
  {
   "id": "C1",
   "source": "README.md:Entities",
-  "claim": "All 84 entities are created on every install",
+  "claim": "All 85 entities are created on every install",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=84 measured=84",
+  "result": "documented=85 measured=85",
   "verdict": "true",
   "truth": ""
  },
@@ -38,27 +38,27 @@
  {
   "id": "C5",
   "source": "docs/architecture.md:mermaid",
-  "claim": "84 entities / 62 sensors / 6 binary sensors / 7 buttons / 7 switches / 1 climate / 1 datetime",
+  "claim": "85 entities / 62 sensors / 6 binary sensors / 7 buttons / 7 switches / 1 climate / 1 datetime",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=(84, 62, 6, 7, 7, 1, 1) measured=(84, 62, 6, 7, 7, 1, 1)",
+  "result": "documented=(85, 62, 6, 7, 7, 1, 1) measured=(85, 62, 6, 7, 7, 1, 1)",
   "verdict": "true",
   "truth": ""
  },
  {
   "id": "C6",
   "source": "README.md:Entities",
-  "claim": "Twenty entities are disabled by default, and these are they (#1335, #4366)",
+  "claim": "Twenty-one entities are disabled by default, and these are they (#1335, #4366)",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=['Buffer Tank Temperature', 'Compressor Frequency Advisor', 'Compressor Starts', 'Cost Contract Comparison', 'Cost Monthly Peak Power', 'Cost Power Headroom', 'DHW Heavy Day Demand', 'DHW Mixed Water', 'DHW Temperature', 'Floor Heating Return Temperature', 'Heat-Curve Displace', 'Heat-Curve Effective Displace', 'Lower Floor Temperature', 'Measured Power', 'Slab Temperature (Estimated)', 'Solar Surplus Forecast', 'Upper Floor Temperature', 'Valve Target Recommendation', 'Wood Cheaper Than Heat Pump', 'Wood-Burn Night Advisor'] measured=['Buffer Tank Temperature', 'Compressor Frequency Advisor', 'Compressor Starts', 'Cost Contract Comparison', 'Cost Monthly Peak Power', 'Cost Power Headroom', 'DHW Heavy Day Demand', 'DHW Mixed Water', 'DHW Temperature', 'Floor Heating Return Temperature', 'Heat-Curve Displace', 'Heat-Curve Effective Displace', 'Lower Floor Temperature', 'Measured Power', 'Slab Temperature (Estimated)', 'Solar Surplus Forecast', 'Upper Floor Temperature', 'Valve Target Recommendation', 'Wood Cheaper Than Heat Pump', 'Wood-Burn Night Advisor']",
+  "result": "documented=['Buffer Tank Temperature', 'Compressor Frequency Advisor', 'Compressor Starts', 'Cost Contract Comparison', 'Cost Monthly Peak Power', 'Cost Power Headroom', 'DHW Heavy Day Demand', 'DHW Mixed Water', 'DHW Temperature', 'Floor Heating Return Temperature', 'Heat-Curve Displace', 'Heat-Curve Effective Displace', 'Heating plan', 'Lower Floor Temperature', 'Measured Power', 'Slab Temperature (Estimated)', 'Solar Surplus Forecast', 'Upper Floor Temperature', 'Valve Target Recommendation', 'Wood Cheaper Than Heat Pump', 'Wood-Burn Night Advisor'] measured=['Buffer Tank Temperature', 'Compressor Frequency Advisor', 'Compressor Starts', 'Cost Contract Comparison', 'Cost Monthly Peak Power', 'Cost Power Headroom', 'DHW Heavy Day Demand', 'DHW Mixed Water', 'DHW Temperature', 'Floor Heating Return Temperature', 'Heat-Curve Displace', 'Heat-Curve Effective Displace', 'Heating plan', 'Lower Floor Temperature', 'Measured Power', 'Slab Temperature (Estimated)', 'Solar Surplus Forecast', 'Upper Floor Temperature', 'Valve Target Recommendation', 'Wood Cheaper Than Heat Pump', 'Wood-Burn Night Advisor']",
   "verdict": "true",
   "truth": ""
  },
  {
   "id": "C7",
   "source": "README.md:Entities",
-  "claim": "exactly twenty entities are disabled by default (#1335, #4366)",
+  "claim": "exactly twenty-one entities are disabled by default (#1335, #4366)",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=20 measured=20",
+  "result": "documented=21 measured=21",
   "verdict": "true",
   "truth": ""
  },
@@ -310,7 +310,7 @@
   "source": "docs/architecture.md:The Home Assistant boundary",
   "claim": "the named modules are the complete set of module-level importers",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "named=['__init__.py', 'accuracy.py', 'arbiter_record.py', 'assistant_flow.py', 'away.py', 'binary_sensor.py', 'boost.py', 'button.py', 'circulation.py', 'climate.py', 'config_flow.py', 'coordinator.py', 'cycle_draw.py', 'datetime.py', 'debugger.py', 'defrost.py', 'dhw_learning.py', 'diagnostics.py', 'duty_switch.py', 'early_cutoff.py', 'entity.py', 'fault_hold.py', 'fault_log.py', 'frontend.py', 'frost_hold.py', 'heat_curve.py', 'issues.py', 'legionella.py', 'legionella_notices.py', 'notifier.py', 'number_restore.py', 'off_restore.py', 'open_meteo.py', 'pump_arbiter.py', 'pump_slots.py', 'repairs.py', 'room_record.py', 'running_signal.py', 'scenario_offer.py', 'sensor.py', 'services.py', 'settings_index.py', 'setup_history.py', 'setup_page.py', 'slab_keep.py', 'store.py', 'supply_hold.py', 'switch.py', 'tank_memory.py', 'thermal_learning.py', 'zone_flow.py'], measured=['__init__.py', 'accuracy.py', 'arbiter_record.py', 'assistant_flow.py', 'away.py', 'binary_sensor.py', 'boost.py', 'button.py', 'circulation.py', 'climate.py', 'config_flow.py', 'coordinator.py', 'cycle_draw.py', 'datetime.py', 'debugger.py', 'defrost.py', 'dhw_learning.py', 'diagnostics.py', 'duty_switch.py', 'early_cutoff.py', 'entity.py', 'fault_hold.py', 'fault_log.py', 'frontend.py', 'frost_hold.py', 'heat_curve.py', 'issues.py', 'legionella.py', 'legionella_notices.py', 'notifier.py', 'number_restore.py', 'off_restore.py', 'open_meteo.py', 'pump_arbiter.py', 'pump_slots.py', 'repairs.py', 'room_record.py', 'running_signal.py', 'scenario_offer.py', 'sensor.py', 'services.py', 'settings_index.py', 'setup_history.py', 'setup_page.py', 'slab_keep.py', 'store.py', 'supply_hold.py', 'switch.py', 'tank_memory.py', 'thermal_learning.py', 'zone_flow.py'], unnamed=[]",
+  "result": "named=['__init__.py', 'accuracy.py', 'arbiter_record.py', 'assistant_flow.py', 'away.py', 'binary_sensor.py', 'boost.py', 'button.py', 'calendar.py', 'circulation.py', 'climate.py', 'config_flow.py', 'coordinator.py', 'cycle_draw.py', 'datetime.py', 'debugger.py', 'defrost.py', 'dhw_learning.py', 'diagnostics.py', 'duty_switch.py', 'early_cutoff.py', 'entity.py', 'fault_hold.py', 'fault_log.py', 'frontend.py', 'frost_hold.py', 'heat_curve.py', 'issues.py', 'legionella.py', 'legionella_notices.py', 'notifier.py', 'number_restore.py', 'off_restore.py', 'open_meteo.py', 'pump_arbiter.py', 'pump_slots.py', 'repairs.py', 'room_record.py', 'running_signal.py', 'scenario_offer.py', 'sensor.py', 'services.py', 'settings_index.py', 'setup_history.py', 'setup_page.py', 'slab_keep.py', 'store.py', 'supply_hold.py', 'switch.py', 'tank_memory.py', 'thermal_learning.py', 'zone_flow.py'], measured=['__init__.py', 'accuracy.py', 'arbiter_record.py', 'assistant_flow.py', 'away.py', 'binary_sensor.py', 'boost.py', 'button.py', 'calendar.py', 'circulation.py', 'climate.py', 'config_flow.py', 'coordinator.py', 'cycle_draw.py', 'datetime.py', 'debugger.py', 'defrost.py', 'dhw_learning.py', 'diagnostics.py', 'duty_switch.py', 'early_cutoff.py', 'entity.py', 'fault_hold.py', 'fault_log.py', 'frontend.py', 'frost_hold.py', 'heat_curve.py', 'issues.py', 'legionella.py', 'legionella_notices.py', 'notifier.py', 'number_restore.py', 'off_restore.py', 'open_meteo.py', 'pump_arbiter.py', 'pump_slots.py', 'repairs.py', 'room_record.py', 'running_signal.py', 'scenario_offer.py', 'sensor.py', 'services.py', 'settings_index.py', 'setup_history.py', 'setup_page.py', 'slab_keep.py', 'store.py', 'supply_hold.py', 'switch.py', 'tank_memory.py', 'thermal_learning.py', 'zone_flow.py'], unnamed=[]",
   "verdict": "true",
   "truth": "unnamed module-level importers: "
  },
@@ -1030,7 +1030,7 @@
   "source": "README.md",
   "claim": "the Swedish translation actually differs from the English entity names",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "0 of 98 entity names identical in sv and en",
+  "result": "0 of 99 entity names identical in sv and en",
   "verdict": "true",
   "truth": ""
  },

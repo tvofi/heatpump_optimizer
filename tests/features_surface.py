@@ -15755,6 +15755,86 @@ R.check(
     f"span0={_r12s_vec_span0!r} m0={_r12s_vec_m0!r}",
 )
 
+R.section("R13 calendar-and-small: what the plan and savings sensors carry")
+from harness import FakeCoordinator as _cs_Coordinator  # noqa: E402
+from heatpump_optimizer import sensor as _cs_sensor  # noqa: E402
+
+_CS_ENTRY = FakeEntry({})
+_cs_attrs = {cls: cls(_cs_Coordinator({}), _CS_ENTRY).extra_state_attributes
+             for cls in (_cs_sensor.SpaceHeatingPlanSensor, _cs_sensor.DHWHeatingPlanSensor)}
+_cs_space, _cs_dhw = _cs_attrs.values()
+R.check("the setup drawing is published once, on the space plan where the card reads it",
+        "setup_topology" in _cs_space and "setup_topology" not in _cs_dhw, repr((sorted(_cs_space), sorted(_cs_dhw))))
+R.check("the monthly savings rows are read live and not recorded",
+        "savings_months" in _cs_sensor.MonthlySavingsSensor._unrecorded_attributes)
+
+R.section("R13 calendar-and-small: the plan as a calendar")
+import asyncio as _cal_aio  # noqa: E402
+from datetime import datetime as _cal_dt, timezone as _cal_tz  # noqa: E402
+
+try:
+    from heatpump_optimizer import calendar as _cal  # noqa: E402
+except ImportError:
+    _cal = None
+R.check("there is a calendar platform", _cal is not None)
+if _cal is not None:
+    def _cal_at(hour, day=2):
+        return _cal_dt(2027, 1, day, hour, tzinfo=_cal_tz.utc)
+
+    def _cal_slot(start, end):
+        return {"start": _cal_at(start).isoformat(), "end": _cal_at(end).isoformat()}
+
+    _cal_data = {"dhw_enabled": True, "space_plan": {"slots": [_cal_slot(1, 3), _cal_slot(12, 14)]},
+                 "dhw_plan": {"slots": [_cal_slot(5, 6)]}}
+
+    def _cal_entity(data):
+        entity = _cal.HeatingPlanCalendar(_cs_Coordinator(data), _CS_ENTRY)
+        entity.hass = FakeHass({})
+        return entity
+
+    def _cal_got(data, start, end):
+        events = _cal_aio.run(_cal_entity(data).async_get_events(FakeHass({}), _cal_at(start), _cal_at(end)))
+        return [(e.summary, e.start.hour, e.end.hour) for e in events]
+
+    _cal_all = [("Space heating", 1, 3), ("Hot water", 5, 6), ("Space heating", 12, 14)]
+    R.check("the calendar's events are the plan's slots in start order", _cal_got(_cal_data, 0, 23) == _cal_all, repr(_cal_got(_cal_data, 0, 23)))
+    R.check("a window takes the slots that overlap it, not those that only touch it",
+            _cal_got(_cal_data, 3, 5) == [] and _cal_got(_cal_data, 2, 13) == _cal_all, repr((_cal_got(_cal_data, 3, 5), _cal_got(_cal_data, 2, 13))))
+    R.check("a house without hot water has no hot-water events",
+            _cal_got({**_cal_data, "dhw_enabled": False}, 0, 23) == [_cal_all[0], _cal_all[2]])
+    R.check("no plan is an empty calendar with no next event", _cal_got({}, 0, 23) == [] and _cal_entity({}).event is None)
+    _cal_real_now = _cal.dt_util.now
+    _cal.dt_util.now = lambda: _cal_at(4)
+    try:
+        _cal_next = _cal_entity(_cal_data).event
+        _cal.dt_util.now = lambda: _cal_at(13)
+        _cal_running = _cal_entity(_cal_data).event
+        _cal.dt_util.now = lambda: _cal_at(15)
+        _cal_past = _cal_entity(_cal_data).event
+    finally:
+        _cal.dt_util.now = _cal_real_now
+    R.check("the calendar's event is the one running, else the next, else none",
+            (_cal_next.start.hour, _cal_running.start.hour, _cal_past) == (5, 12, None), repr((_cal_next, _cal_running, _cal_past)))
+    R.check("the calendar is off from the start", _cal_entity(_cal_data)._attr_entity_registry_enabled_default is False)
+    _cal_words = {f"component.heatpump_optimizer.entity.calendar.heating_plan.state_attributes.message.state.{k}": v
+                  for k, v in (("space", "Rumsvärme"), ("dhw", "Varmvatten"))}
+
+    async def _cal_named():
+        entity = _cal_entity(_cal_data)
+
+        async def _load(*_):
+            return _cal_words
+
+        real, _cal.async_get_translations = _cal.async_get_translations, _load
+        try:
+            await entity.async_added_to_hass()
+        finally:
+            _cal.async_get_translations = real
+        return [e.summary for e in await entity.async_get_events(entity.hass, _cal_at(0), _cal_at(23))]
+
+    _cal_sv = _cal_aio.run(_cal_named())
+    R.check("the events are named in Home Assistant's language", _cal_sv == ["Rumsvärme", "Varmvatten", "Rumsvärme"], repr(_cal_sv))
+
 R.section("D1-s2-71 (#5143): the savers that wait for the startup read")
 # D1-s2-71 (#5143): the sibling savers of D1-s2-52. Each seeds its store, then
 # restarts against a startup read held open and saves during it; the document

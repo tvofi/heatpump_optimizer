@@ -2995,6 +2995,19 @@
     }
   },
   "entity": {
+    "calendar": {
+      "heating_plan": {
+        "name": "Varmeplan",
+        "state_attributes": {
+          "message": {
+            "state": {
+              "space": "Romoppvarming",
+              "dhw": "Varmtvann"
+            }
+          }
+        }
+      }
+    },
     "climate": {
       "heat_pump_optimizer": {
         "name": "Varmepumpeoptimalisator",
