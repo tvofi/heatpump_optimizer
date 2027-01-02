@@ -134,13 +134,12 @@ class Plant:
         out, n = outdoor(at, base), np.zeros(1)
         weather = WeatherSeries(outdoor_temps=np.array([out]), wind_speeds=n + 3.0, precipitation=n, solar_radiation=n, humidity=n + 85.0)
         hour = at.hour + at.minute / 60.0
+        # One space step; the hot-water tank by its own balance, at a COP of 2.8 and 0.05 kW of standing loss.
+        self.state = self.model.simulate_step(self.state, kw, out, 3.0, 0.0, 0.0, humidity=85.0, hour_of_day=hour)
         if self.params.dhw_enabled:
-            end = []
-            self.model.simulate_trajectory_with_dhw(
-                self.state, np.array([kw]), np.array([dhw_kw]), weather, step_hours=np.array([hour]), end_state=end)
-            self.state = end[0]
-        else:
-            self.state = self.model.simulate_step(self.state, kw, out, 3.0, 0.0, 0.0, humidity=85.0, hour_of_day=hour)
+            net = 2.8 * dhw_kw - 0.05 - float(self.model.dhw_draw_rates(np.array([hour]))[0])
+            per_k = self.params.dhw_tank_volume * 1.163e-3
+            self.state = replace(self.state, dhw_temperature=float(np.clip(self.state.dhw_temperature + 0.25 * net / per_k, 8.0, 65.0)))
         air, slab = (x.copy() for x in zone_temperatures(self.params, self.state))
         if len(air) > 1 and self.case in ("leaky", "sun"):
             extra = 1.2 * (10 <= hour < 15) if self.case in ("sun",) else -0.4 * self.params.zone_heat_losses[1] * (air[1] - out)

@@ -7356,7 +7356,6 @@ from heatpump_optimizer import config_flow as _zt_cf, inputs as _zt_in, zone_lea
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _ZtCoord  # noqa: E402
 from heatpump_optimizer.rooms import RoomReading as _ZtRoom  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalState as _ZtState  # noqa: E402
-from heatpump_optimizer.zone_groups import ZoneGroupSpec as _ZtGroup  # noqa: E402
 
 _ZT_NOW = datetime(2027, 1, 12, 12, 0, tzinfo=UTC)
 _ZT_ROOMS = ("sensor.hall", "climate.bath", "sensor.attic", "sensor.store")
@@ -7444,6 +7443,7 @@ R.check("with one of two rooms away, stale or implausible the zone is the other 
 R.check("the hall is the indoor thermometer's while that reads, and its own room's while it does not",
         [_zt_read[k] for k in ("all", "no indoor", "old indoor")] == [(21.0, 18.0, 18.0)] + [(20.0, 18.0, 18.0)] * 2, str(_zt_read))
 
+_ZtGroup = type(_BrTP.from_config(_zt_data).zone_groups[0])
 _ZT_GROUPS = (_ZtGroup("a", "A", rooms=("r.a",)), _ZtGroup("b", "B", rooms=("r.b", "r.c", "r.d")), _ZtGroup("c", "C"),
               _ZtGroup("d", "D", rooms=("r.b",), sensor_entity="sensor.d"), _ZtGroup("e", "E", rooms=("r.b",), sensor_entity="sensor.gone"))
 
