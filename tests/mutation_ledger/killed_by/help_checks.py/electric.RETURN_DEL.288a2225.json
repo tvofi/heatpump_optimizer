@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:electric RETURN_DEL 288a2225",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return _heater(ev, \"backup_heater\") + _heater(ev, \"dhw_booster\") or one(NOT, \"no_sensor\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

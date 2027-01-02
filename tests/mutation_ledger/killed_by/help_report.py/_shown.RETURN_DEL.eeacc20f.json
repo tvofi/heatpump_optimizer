@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_report.py:_shown RETURN_DEL eeacc20f",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return \", \".join(word if word in codes and word not in _SAYS_AWAY else \"other\" for word in words)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}
