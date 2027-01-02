@@ -9961,7 +9961,7 @@ def _hot_water_settle_pins() -> dict[str, bool]:
 
 def _hot_water_step_pins() -> dict[str, bool]:
     """Pin the one charge and the one tank step, for one tank and for a row of them."""
-    from heatpump_optimizer import thermal_model as tm
+    from heatpump_optimizer import dhw_charges as dc, thermal_model as tm
 
     p = ThermalParameters(dhw_enabled=True, one_store=True, dhw_charge_below=0.7, dhw_effectiveness=0.85, pump_max_outlet_c=55.0,
                           min_electrical_power=0.6, max_electrical_power=4.0, cop_partload_derate=0.3, charge_offset_dhw_k=5.0)
@@ -9995,13 +9995,21 @@ def _hot_water_step_pins() -> dict[str, bool]:
         and abs(tm.dhw_charge_kw(model, 54.9, 4.0, 10.0, None, None, 1.0)) <= 0.1 * store.capacity_kwh_per_c + 1e-9)
     open_p = replace(p, pump_max_outlet_c=None)
     out["with no outlet limit the heat passes as it is"] = tm.outlet_bounded_kw(open_p, store, 7.0, 99.0, 0.25) == 7.0
+    weather = tm.WeatherSeries(outdoor_temps=np.full(4, -5.0))
+    plan, space = np.array([1.0, 0.0, 1.0, 0.0]), np.array([[0.0] * 4, [2.0] * 4])
+    both = dc.dhw_charges_kw(model, (40.0, np.zeros(4)), plan, weather, space, 0.25)
+    alone = dc.dhw_charges_kw(model, (40.0, np.zeros(4)), plan, replace(weather, dhw_alone=True), space, 0.25)
+    out["a plan's charges: a row per space schedule at a derate, one row without, nothing in an idle step or for an empty plan"] = (
+        both.shape == (2, 4) and alone.shape == (4,) and np.array_equal(both[0], alone) and both[1, 0] < both[0, 0]
+        and np.flatnonzero(alone).tolist() == [0, 2] and not np.any(dc.dhw_charges_kw(model, (40.0, np.zeros(4)), np.zeros(4), weather, None, 0.25)))
     near = tm.ThermalState(dhw_temperature=54.9, buffer_tank_temperature=30.0)
     hour = [model.simulate_trajectory_with_dhw(
         near, np.zeros(1), np.array([kw]), tm.WeatherSeries(outdoor_temps=np.zeros(1)), dt_hours=1.0, dhw_draw_rates=np.zeros(1)) for kw in (4.0, 0.0)]
     room_kw = 0.1 * store.capacity_kwh_per_c
     below_kwh = (hour[0].buffer[1] - hour[1].buffer[1]) * p.buffer_tank_volume * tm.WATER_SPECIFIC_HEAT
     out["the limit is the step's own: an hour's charge beside it is a quarter of a quarter hour's power"] = (
-        abs(below_kwh - tm.charge_below_kw(p, room_kw)) < 0.02 * below_kwh and below_kwh > 0.0)
+        abs(below_kwh - tm.charge_below_kw(p, room_kw)) < 0.02 * below_kwh and below_kwh > 0.0
+        and abs(float(dc.dhw_charges_kw(model, (54.9, np.zeros(1)), np.array([4.0]), tm.WeatherSeries(outdoor_temps=np.zeros(1)), None, 1.0)[0]) - room_kw) < 1e-9)
     apart = ThermalModel(replace(p, one_store=False, dhw_charge_below=0.0, dhw_effectiveness=1.0, charge_offset_dhw_k=0.0)).simulate_trajectory_with_dhw(
         near, np.zeros(1), np.array([4.0]), tm.WeatherSeries(outdoor_temps=np.zeros(1)), dt_hours=0.05, dhw_draw_rates=np.zeros(1))
     out["a tank apart from the rooms fills to the limit in a short step too"] = 54.95 < float(apart.dhw[1]) <= 55.0  # less its standby loss
@@ -15122,7 +15130,7 @@ def _brc_pass3_pins() -> dict[str, bool]:
     # optimizer:1680 GUARD_OFF & :5741 GUARD_OFF
     w0 = tm.WeatherSeries(outdoor_temps=[0.0, 0.0])
     m0 = tm.ThermalModel(tm.ThermalParameters(dhw_enabled=True, dhw_charge_below=0.0))
-    w_res = opt._with_dhw_power(w0, [0.5, 0.0], m0)
+    w_res = opt._with_dhw_power(w0, [0.5, 0.0], m0, tm.ThermalState(dhw_temperature=50.0), None, 0.25)
     out["optimizer._with_dhw_power zero charge_below"] = w_res.store_below_kw is None
     # optimizer:504 CMP_BOUND
     o0 = opt.HeatPumpOptimizer(m0, opt.OptimizationConfig())
@@ -15224,7 +15232,7 @@ def _brc_zero22_pins() -> dict[str, bool]:
     p_cb = tm.ThermalParameters(dhw_enabled=True, one_store=True, dhw_charge_below=0.2, buffer_tank_volume=300.0, dhw_tank_volume=100.0, mixing_valve_mode="manual")
     m_cb = tm.ThermalModel(p_cb)
     w_cb = tm.WeatherSeries(outdoor_temps=[0.0, 0.0])
-    w_out = opt._with_dhw_power(w_cb, [1.0, 0.0], m_cb)
+    w_out = opt._with_dhw_power(w_cb, [1.0, 0.0], m_cb, tm.ThermalState(dhw_temperature=50.0), None, 0.25)
     out["optimizer._with_dhw_power nonzero charge_below"] = w_out.store_below_kw is not None
     # optimizer:5741 GUARD_OFF (include_dhw=True visits dhw tank)
     o_cb = opt.HeatPumpOptimizer(m_cb, opt.OptimizationConfig())

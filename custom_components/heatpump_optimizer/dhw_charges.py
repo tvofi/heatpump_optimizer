@@ -25,7 +25,7 @@ import numpy as np
 from . import runs, work
 from .const import CREDIT_HOLD_MARGIN_K
 from .dhw_start import STARTABLE_ROUNDS, drop_unstartable, startable_steps
-from .thermal_model import dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw
+from .thermal_model import dhw_charge_kw, dhw_heat_kw, dhw_heat_per_cop_kw, dhw_power_kw, step_humidity
 
 if TYPE_CHECKING:
     from .dhw_planner import DhwPlanner, _DhwPlanContext
@@ -544,6 +544,29 @@ def commit_charges(
         fits(np.where((plan > 0.0) & (plan < floor), floor, plan)),
     )
     return min((c for c in proposed if isinstance(c, np.ndarray)), key=partial(run_cost, ctx, charge, floor, space), default=plan)
+
+
+def dhw_charges_kw(
+    model: ThermalModel, tank: tuple[float, np.ndarray], dhw_kw: np.ndarray, weather: WeatherSeries,
+    space_kw: np.ndarray | None, dt_hours: float,
+) -> np.ndarray:
+    """Each step's hot-water charge (``thermal_model.dhw_charge_kw``) under the plan ``dhw_kw``, kW, on the tank that plan walks.
+
+    ``tank`` is its start and its draws. ``space_kw`` holds the space schedule, or one row per schedule; it is read only
+    where a part-load derate prices a charge at both legs' level. Each row then charges a tank of its own, so no row
+    reads another (``lockstep``)."""
+    (start_c, draws), dhw = tank, np.asarray(dhw_kw, dtype=float)
+    both = model.params.cop_partload_derate and not weather.dhw_alone and space_kw is not None
+    beside = np.asarray(space_kw, dtype=float).T if both else None
+    heat, on = np.zeros((dhw.size, *(() if beside is None else beside.shape[1:]))), np.flatnonzero(dhw)
+    # Nothing past the last charge's start is read.
+    temps = model.simulate_dhw_only(
+        start_c, dhw[:on[-1]] if on.size else dhw[:0], weather.outdoor_temps, draws, dt_hours, weather.humidity, beside)
+    for i in on.tolist():
+        heat[i] = dhw_charge_kw(
+            model, temps[i], dhw[i], float(weather.outdoor_temps[i]), step_humidity(weather.humidity, i),
+            None if beside is None else dhw[i] + beside[i], dt_hours)
+    return heat.T
 
 
 def tank_shared(model: ThermalModel) -> bool:

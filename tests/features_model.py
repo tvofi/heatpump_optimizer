@@ -8016,9 +8016,9 @@ for _d in (0.0, 0.2):
             if not _ok[0] or abs(_end - (55.0 - _pl_dc._STORE_MARGIN_K)) > 1e-9:
                 _fc_bad.append((_d, _c, _t0, float(_lv[0]), _end))
 R.check("a hot-water fill to the ceiling lands on it at derate 0 and 0.2, a floored COP included", not _fc_bad, repr(_fc_bad))
-_lv_ws = _pl_opt._with_dhw_power(_lv_w, _lv_dw, _cl_m)
+_lv_ws = _pl_opt._with_dhw_power(_lv_w, _lv_dw, _cl_m, ThermalState(dhw_temperature=50.0), None, 0.25)
 R.check("the solver hands its simulations the hot-water plan's draw, and nothing where there is none",
-        _lv_ws.dhw_power_kw is _lv_dw and _pl_opt._with_dhw_power(_lv_w, None, _cl_m) is _lv_w)
+        _lv_ws.dhw_power_kw is _lv_dw and _pl_opt._with_dhw_power(_lv_w, None, _cl_m, ThermalState(dhw_temperature=50.0), None, 0.25) is _lv_w)
 
 # #4769's sweep: every plant shape at full power for two warm days and at a
 # 60 kW tap, each store against its own ceiling and floor; every COP reader
@@ -16121,7 +16121,7 @@ else:
     _cl_heat_below = _cl_tm.charge_below_kw(_cl_up, _cl_tm.dhw_charge_kw(_cl_um, 45.0, 1.5, 0.0, None, 1.5)) * 0.25
     _cl_gain = (_cl_jt[5][1] - _cl_ji[5][1]) * __import__('heatpump_optimizer.emitters', fromlist=['buffer_capacity']).buffer_capacity(_cl_up)
     _cl_wood_d = abs(_cl_jt[6][1] - _cl_ji[6][1]) if _cl_jt[6] is not None else 0.0
-    _cl_plan_w = _cl_opt._with_dhw_power(_cl_uw, _cl_hw, _cl_um)
+    _cl_plan_w = _cl_opt._with_dhw_power(_cl_uw, _cl_hw, _cl_um, ThermalState(dhw_temperature=45.0), None, 0.25)
     _cl_sc = _cl_um.simulate_trajectory(_cl_us, _cl_sp, _cl_plan_w)
     _cl_bt = _cl_um.simulate_trajectory_batch(_cl_us, np.stack([_cl_sp, np.zeros(8)]), _cl_plan_w)
     R.check(
@@ -16143,7 +16143,7 @@ else:
         _cl_ja = _cl_zm.simulate_trajectory_with_dhw(_cl_zs, np.full(8, 0.5), _cl_hw, _cl_za)[5][1]
         _cl_jb = _cl_zm.simulate_trajectory_with_dhw(_cl_zs, np.full(8, 0.5), np.zeros(8), _cl_za)[5][1]
         _cl_zh = _cl_tm.charge_below_kw(_cl_zp, _cl_tm.dhw_charge_kw(_cl_zm, 45.0, 1.5, 0.0, None, 1.5)) * 0.25
-        _cl_zpw = _cl_opt._with_dhw_power(_cl_za, _cl_hw, _cl_zm)
+        _cl_zpw = _cl_opt._with_dhw_power(_cl_za, _cl_hw, _cl_zm, ThermalState(dhw_temperature=45.0), None, 0.25)
         _cl_zb = _cl_zm.simulate_trajectory_batch(_cl_zs, np.stack([np.full(8, 0.5), np.full(8, 0.5)]), _cl_zpw)["buffer"][0][1]
         _cl_z0 = _cl_zm.simulate_trajectory_batch(_cl_zs, np.stack([np.full(8, 0.5), np.full(8, 0.5)]), _cl_za)["buffer"][0][1]
         _cl_z_ok = _cl_z_ok and abs((_cl_ja - _cl_jb) * __import__('heatpump_optimizer.emitters', fromlist=['buffer_capacity']).buffer_capacity(_cl_zp) - _cl_zh) < 0.02 * _cl_zh and abs((_cl_zb - _cl_z0) * __import__('heatpump_optimizer.emitters', fromlist=['buffer_capacity']).buffer_capacity(_cl_zp) - float(_cl_zpw.store_below_kw[0]) * 0.25) < 0.02 * float(_cl_zpw.store_below_kw[0]) * 0.25
@@ -16177,18 +16177,20 @@ else:
         f"space_refused={float(_cl_rt[5][0])} below_refused={float(_cl_rm._last_store_below_refused[0])}",
     )
 
-    # F3: _with_dhw_power uses tank minimum (not tap minimum) and passes level_kw; pump limited to setpoint still > 0
+    # The objective's share below is the charge on the plan's own tank, held to the outlet limit there (#5115).
     _cl_st_p = _cl_tm.ThermalParameters(dhw_enabled=True, dhw_tank_volume=265.0, buffer_tank_volume=265.0, mixing_valve_mode="manual", one_store=True, dhw_effectiveness=0.75, dhw_charge_below=0.7, dhw_setpoint=45.0, dhw_min_temp=40.0, buffer_max_temp=60.0)
-    _cl_st_m = _cl_tm.ThermalModel(_cl_st_p)
-    _cl_st_pw = _cl_opt._with_dhw_power(_cl_tm.WeatherSeries(outdoor_temps=np.zeros(4), dhw_alone=True), np.array([1.5, 0.0, 0.0, 0.0]), _cl_st_m)
-    _cl_want_tc = 0.5 * (_cl_st_p.dhw_store.store_temp_for_tap(_cl_st_p.dhw_min_temp) + _cl_st_p.dhw_max_temp)
-    _cl_want_b = _cl_tm.charge_below_kw(_cl_st_p, _cl_tm.dhw_charge_kw(_cl_st_m, _cl_want_tc, 1.5, 0.0, None, 1.5))
-    _cl_lim_p = _cl_tm.ThermalParameters(dhw_enabled=True, dhw_tank_volume=265.0, buffer_tank_volume=265.0, mixing_valve_mode="manual", one_store=True, dhw_effectiveness=0.85, dhw_charge_below=0.7, dhw_setpoint=45.0, dhw_min_temp=40.0, buffer_max_temp=60.0, pump_max_outlet_c=50.0)
-    _cl_lim_pw = _cl_opt._with_dhw_power(_cl_tm.WeatherSeries(outdoor_temps=np.zeros(4), dhw_alone=True), np.array([1.5, 0.0, 0.0, 0.0]), _cl_tm.ThermalModel(_cl_lim_p))
+    _cl_lim_p = replace(_cl_st_p, pump_max_outlet_c=50.0)
+    _cl_st_w, _cl_st_kw = _cl_tm.WeatherSeries(outdoor_temps=np.zeros(4), dhw_alone=True), np.array([1.5, 0.0, 0.0, 0.0])
+    _cl_st_got = {(name, start): float(_cl_opt._with_dhw_power(
+        _cl_st_w, _cl_st_kw, _cl_tm.ThermalModel(p), ThermalState(dhw_temperature=start), None, 0.25).store_below_kw[0])
+        for name, p in (("open", _cl_st_p), ("limited", _cl_lim_p)) for start in (40.0, 49.9)}
+    _cl_st_want = {("open", t): _cl_tm.charge_below_kw(_cl_st_p, _cl_tm.dhw_charge_kw(_cl_tm.ThermalModel(_cl_st_p), t, 1.5, 0.0)) for t in (40.0, 49.9)}
+    _cl_st_room = _cl_tm.charge_below_kw(_cl_lim_p, 0.1 * _cl_lim_p.dhw_store.capacity_kwh_per_c / 0.25)
     R.check(
-        "_with_dhw_power reads at tank minimum (F3) and stays > 0 on a pump limited to the set-point",
-        abs(float(_cl_st_pw.store_below_kw[0]) - _cl_want_b) < 1e-9 and float(_cl_lim_pw.store_below_kw[0]) > 0.0,
-        f"got={float(_cl_st_pw.store_below_kw[0]):.6f} want={_cl_want_b:.6f} lim={float(_cl_lim_pw.store_below_kw[0]):.3f}",
+        "#5115: the heat below is the charge at the plan's own tank, and no more than lifts that tank to the outlet limit",
+        all(abs(_cl_st_got[k] - v) < 1e-9 for k, v in _cl_st_want.items()) and _cl_st_want["open", 40.0] > _cl_st_want["open", 49.9] + 0.05
+        and abs(_cl_st_got["limited", 49.9] - _cl_st_room) < 1e-9 and _cl_st_got["limited", 40.0] > _cl_st_room,
+        f"got={_cl_st_got} want={_cl_st_want} room={_cl_st_room:.4f}",
     )
 
     # Set-point separation (N2-N4)
@@ -16402,9 +16404,9 @@ _clr_b2_sc = np.array([_clr_b2_cap["obj"](row, _clr_b2_dhw) for row in _clr_b2_m
 _clr_b2_bt = np.asarray(_clr_b2_cap["batch"](_clr_b2_mat, _clr_b2_dhw))
 _clr_b2_nz_p = replace(_clr_b2_p, zone_groups=(_cl_zg.ZoneGroupSpec("0", "0", emitter_kind="slab", slab_mass_kwh_per_k=4.0, slab_transfer_kw_per_k=0.5), _cl_zg.ZoneGroupSpec("1", "1")), zone_loss_ratios=(1.0, 1.0))
 _clr_b2_nz_m = _cl_tm.ThermalModel(_clr_b2_nz_p)
-_clr_b2_nz_w = _cl_opt._with_dhw_power(_cl_tm.WeatherSeries(outdoor_temps=np.zeros(4)), _clr_b2_dhw, _clr_b2_nz_m, space_power_kw=_clr_b2_mat)
+_clr_b2_nz_w = _cl_opt._with_dhw_power(_cl_tm.WeatherSeries(outdoor_temps=np.zeros(4)), _clr_b2_dhw, _clr_b2_nz_m, ThermalState(dhw_temperature=50.0), None, 0.25, space_power_kw=_clr_b2_mat)
 _clr_b2_nz_bt = _clr_b2_nz_m.simulate_trajectory_batch(_clr_b2_s, _clr_b2_mat, _clr_b2_nz_w)["buffer"]
-_clr_b2_nz_sc = _clr_b2_nz_m.simulate_trajectory(_clr_b2_s, _clr_b2_mat[0], _cl_opt._with_dhw_power(_cl_tm.WeatherSeries(outdoor_temps=np.zeros(4)), _clr_b2_dhw, _clr_b2_nz_m, space_power_kw=_clr_b2_mat[0]))[4]
+_clr_b2_nz_sc = _clr_b2_nz_m.simulate_trajectory(_clr_b2_s, _clr_b2_mat[0], _cl_opt._with_dhw_power(_cl_tm.WeatherSeries(outdoor_temps=np.zeros(4)), _clr_b2_dhw, _clr_b2_nz_m, ThermalState(dhw_temperature=50.0), None, 0.25, space_power_kw=_clr_b2_mat[0]))[4]
 R.check(
     "objective_batch matches objective and 2-group simulate_nzone matches scalar under cop_partload_derate=0.25 and dhw_charge_below=0.7",
     bool(np.allclose(_clr_b2_sc, _clr_b2_bt, atol=1e-12, rtol=1e-12))
@@ -16942,5 +16944,67 @@ R.check("#5184: a configuration that names no level prices in kronor, as every c
         getattr(OptimizationConfig(), "money_level", None) == 1.0)
 R.check("#5184: a restated learner is marked, at the krona's level too, so a later change of currency moves nothing",
         _cm_kept == [True, True], repr(_cm_kept))
+
+
+# #5115: the buffer the objective scores a plan on is the buffer the published walk of that plan shows, whatever the charges
+# put below; and a schedule scores the same alone and beside others (``lockstep``).
+import functools  # noqa: E402
+
+
+def _hw_seen(below, derate):
+    """Every batch a solve of a combi house asks for: its rows, its hot water and its buffer tracks."""
+    opt = _tr_opt.HeatPumpOptimizer(ThermalModel(ThermalParameters(
+        dhw_enabled=True, dhw_tank_volume=250.0, buffer_tank_volume=250.0, mixing_valve_mode="manual", one_store=True,
+        dhw_effectiveness=0.85, dhw_charge_below=below, dhw_setpoint=50.0, dhw_min_temp=42.0, buffer_max_temp=60.0,
+        pump_max_outlet_c=60.0, min_electrical_power=0.6, max_electrical_power=3.0, cop_partload_derate=derate)),
+        _tr_opt.OptimizationConfig(horizon_hours=12.0, time_step_minutes=15))
+    real, seen = opt.model.simulate_trajectory_batch, []
+
+    def spy(start, heat, weather, **how):
+        run = real(start, heat, weather, **how)
+        if weather.dhw_power_kw is not None and np.any(weather.dhw_power_kw > 0.0):
+            seen.append((start, np.array(heat), weather, np.array(run["buffer"]), how))
+        return run
+
+    opt.model.simulate_trajectory_batch = spy
+    state = ThermalState(room_temperature=21.0, dhw_temperature=52.0, buffer_tank_temperature=35.0)
+    opt.optimize(inputs=_lx_inputs(
+        initial_state=state, prices=1.0 + 0.5 * np.sin(np.arange(48) / 6.0), outdoor_temps=np.full(48, -4.0),
+        start_time=datetime(2026, 1, 15, 3, 0)))
+    opt.model.simulate_trajectory_batch = real
+    return opt, seen
+
+
+def _hw_gap(below, derate):
+    """K between the two walks' buffers, the worst over every batch's first and last row, and the batches read."""
+    opt, seen = _hw_seen(below, derate)
+    worst = 0.0
+    for start, heat, weather, buffer, how in seen[:: max(1, len(seen) // 12)]:
+        for row in (0, len(heat) - 1):
+            walk = opt.model.simulate_trajectory_with_dhw(
+                start, heat[row], weather.dhw_power_kw, replace(weather, dhw_power_kw=None, store_below_kw=None),
+                step_hours=how["step_hours"], dt_hours=how["dt_hours"], valve_targets=how["valve_targets"])
+            worst = max(worst, float(np.max(np.abs(np.asarray(walk.buffer) - buffer[row]))))
+    return worst, len(seen)
+
+
+_hw_gaps = {(below, derate): _hw_gap(below, derate) for below in (0.7, 0.0) for derate in (0.0, 0.3)}
+R.check("#5115: the objective's buffer is the published walk's, in a store that takes a share of each charge below",
+        all(_hw_gaps[0.7, d][1] > 3 and _hw_gaps[0.7, d][0] < 1e-9 for d in (0.0, 0.3)), repr(_hw_gaps))
+R.check("#5115 null control: with no share below the two walks agree on the base too",
+        all(_hw_gaps[0.0, d][1] > 3 and _hw_gaps[0.0, d][0] < 1e-9 for d in (0.0, 0.3)), repr(_hw_gaps))
+
+_hw_rng = np.random.default_rng(5115)
+_hw_m = ThermalModel(ThermalParameters(
+    dhw_enabled=True, dhw_tank_volume=250.0, buffer_tank_volume=250.0, mixing_valve_mode="manual", one_store=True,
+    dhw_effectiveness=0.85, dhw_charge_below=0.7, pump_max_outlet_c=55.0, min_electrical_power=0.6, max_electrical_power=3.0, cop_partload_derate=0.3))
+_hw_kw = np.where(_hw_rng.random(48) < 0.4, 1.2, 0.0)
+_hw_rows = np.vstack([row + np.vstack([np.zeros(48), np.eye(48)[:6] * 1e-3]) for row in _hw_rng.uniform(0.0, 1.8, (2, 1, 48))])
+_hw_weather = _hm_tm.WeatherSeries(outdoor_temps=np.full(48, -4.0))
+_hw_of = functools.partial(_r12_dc.dhw_charges_kw, _hw_m, (50.0, np.full(48, 0.2)), _hw_kw, _hw_weather) if hasattr(_r12_dc, "dhw_charges_kw") else None
+_hw_all = None if _hw_of is None else _hw_of(_hw_rows, 0.25)
+R.check("#5115: two starts and their gradient rows each charge the tank they would charge alone, to the last bit",
+        _hw_all is not None and _hw_all.shape == _hw_rows.shape and all(np.array_equal(_hw_all[i], _hw_of(_hw_rows[i], 0.25)) for i in range(len(_hw_rows)))
+        and float(np.max(np.abs(_hw_all[0] - _hw_all[7]))) > 0.01, "no dhw_charges_kw" if _hw_all is None else f"{np.max(np.abs(_hw_all[0] - _hw_all[7])):.3f} kW apart")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
