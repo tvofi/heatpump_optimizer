@@ -1,26 +1,504 @@
+diff --git a/custom_components/heatpump_optimizer/__pycache__/__init__.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/__init__.cpython-314.pyc
+index 9293f30..9a58526 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/__init__.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/__init__.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/accuracy.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/accuracy.cpython-314.pyc
+index 6f889d3..ba9a400 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/accuracy.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/accuracy.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/approach.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/approach.cpython-314.pyc
+index 3143714..67ba6b5 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/approach.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/approach.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/arbiter_record.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/arbiter_record.cpython-314.pyc
+index 656c95a..847741c 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/arbiter_record.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/arbiter_record.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/assistant.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/assistant.cpython-314.pyc
+index 5cea315..e466465 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/assistant.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/assistant.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/assistant_flow.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/assistant_flow.cpython-314.pyc
+index 1ba6e9f..af819f4 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/assistant_flow.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/assistant_flow.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/away.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/away.cpython-314.pyc
+index 7976164..3a74bcc 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/away.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/away.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/batchmath.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/batchmath.cpython-314.pyc
+index ea34b35..bf8bd97 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/batchmath.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/batchmath.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/battery.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/battery.cpython-314.pyc
+index e36973b..09698b2 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/battery.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/battery.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/binary_sensor.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/binary_sensor.cpython-314.pyc
+index d3499e4..2ef0dd7 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/binary_sensor.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/binary_sensor.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/boost.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/boost.cpython-314.pyc
+index adbb534..7c3a903 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/boost.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/boost.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/button.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/button.cpython-314.pyc
+index 3b3c0b2..84f10f4 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/button.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/button.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/circulation.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/circulation.cpython-314.pyc
+index c45fd8a..ceb3288 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/circulation.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/circulation.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/climate.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/climate.cpython-314.pyc
+index 7277c95..3d19e98 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/climate.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/climate.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/comfort_band.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/comfort_band.cpython-314.pyc
+index b0e94d4..1635eed 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/comfort_band.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/comfort_band.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/comfort_floor.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/comfort_floor.cpython-314.pyc
+index 548a90d..e9d7d47 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/comfort_floor.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/comfort_floor.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/comfort_learning.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/comfort_learning.cpython-314.pyc
+index b693b67..51ac698 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/comfort_learning.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/comfort_learning.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/config_flow.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/config_flow.cpython-314.pyc
+index 401ad60..8b76a7a 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/config_flow.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/config_flow.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/const.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/const.cpython-314.pyc
+index 2f07504..8d64555 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/const.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/const.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/coordinator.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/coordinator.cpython-314.pyc
+index 0c2fb3f..c70c4c0 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/coordinator.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/coordinator.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/cop_law.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/cop_law.cpython-314.pyc
+index fe197af..9d9da1e 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/cop_law.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/cop_law.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/currency.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/currency.cpython-314.pyc
+index e40611b..291dc23 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/currency.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/currency.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/curve_learning.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/curve_learning.cpython-314.pyc
+index 57779bf..997e1ec 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/curve_learning.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/curve_learning.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/cycle_draw.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/cycle_draw.cpython-314.pyc
+index a456c01..07c303f 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/cycle_draw.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/cycle_draw.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/datetime.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/datetime.cpython-314.pyc
+index 1c61fdd..1ab6a37 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/datetime.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/datetime.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/debugger.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/debugger.cpython-314.pyc
+index ba3f12d..b2f31d9 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/debugger.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/debugger.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/defrost.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/defrost.cpython-314.pyc
+index b418bcc..7995b41 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/defrost.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/defrost.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/device_prefill.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/device_prefill.cpython-314.pyc
+index 49e836d..dc762c9 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/device_prefill.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/device_prefill.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/dhw_approach.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/dhw_approach.cpython-314.pyc
+index 19acb00..b4ee3f5 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/dhw_approach.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/dhw_approach.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/dhw_charges.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/dhw_charges.cpython-314.pyc
+index 764cbd9..b06bde6 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/dhw_charges.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/dhw_charges.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/dhw_draws.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/dhw_draws.cpython-314.pyc
+index 6b2b48c..667a0c1 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/dhw_draws.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/dhw_draws.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/dhw_learning.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/dhw_learning.cpython-314.pyc
+index a0af42e..9a64db8 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/dhw_learning.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/dhw_learning.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/dhw_planner.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/dhw_planner.cpython-314.pyc
+index 9d493ef..6202a63 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/dhw_planner.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/dhw_planner.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/dhw_schedule.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/dhw_schedule.cpython-314.pyc
+index 7a109b7..3c402e0 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/dhw_schedule.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/dhw_schedule.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/dhw_start.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/dhw_start.cpython-314.pyc
+index 519f0d5..9a3e874 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/dhw_start.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/dhw_start.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/diagnosis.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/diagnosis.cpython-314.pyc
+index ea95271..e0fc79c 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/diagnosis.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/diagnosis.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/diagnostics.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/diagnostics.cpython-314.pyc
+index cd7529b..a93635f 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/diagnostics.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/diagnostics.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/disinfection.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/disinfection.cpython-314.pyc
+index 61c35c5..f64e1c3 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/disinfection.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/disinfection.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/draw_range.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/draw_range.cpython-314.pyc
+index 29fa13b..8a91159 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/draw_range.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/draw_range.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/drift.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/drift.cpython-314.pyc
+index 200f8e0..9f57f28 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/drift.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/drift.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/driving_grade.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/driving_grade.cpython-314.pyc
+index 27fd2d6..cace0ab 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/driving_grade.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/driving_grade.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/duty_ledger.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/duty_ledger.cpython-314.pyc
+index a0cc8e2..afd4001 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/duty_ledger.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/duty_ledger.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/duty_legs.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/duty_legs.cpython-314.pyc
+index 557fbd1..9af746c 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/duty_legs.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/duty_legs.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/duty_switch.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/duty_switch.cpython-314.pyc
+index c66a827..12ac857 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/duty_switch.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/duty_switch.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/early_cutoff.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/early_cutoff.cpython-314.pyc
+index 15e4747..2dcfbbe 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/early_cutoff.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/early_cutoff.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/emitter_learning.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/emitter_learning.cpython-314.pyc
+index 0f6b8d2..8f894bf 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/emitter_learning.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/emitter_learning.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/emitters.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/emitters.cpython-314.pyc
+index 7a6fcad..aa59589 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/emitters.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/emitters.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/entity.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/entity.cpython-314.pyc
+index 9f3f204..276709f 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/entity.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/entity.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/entry_config.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/entry_config.cpython-314.pyc
+index ea3d81f..78a1337 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/entry_config.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/entry_config.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/entry_tasks.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/entry_tasks.cpython-314.pyc
+index a289ca9..4da2184 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/entry_tasks.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/entry_tasks.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/external_heat.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/external_heat.cpython-314.pyc
+index 914d4f6..ec446d1 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/external_heat.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/external_heat.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/fabric_learning.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/fabric_learning.cpython-314.pyc
+index 9aee494..8166540 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/fabric_learning.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/fabric_learning.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/fault_hold.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/fault_hold.cpython-314.pyc
+index 5e77feb..3ec2a71 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/fault_hold.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/fault_hold.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/fault_log.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/fault_log.cpython-314.pyc
+index 2bd258d..6081fca 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/fault_log.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/fault_log.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/fd_gradient.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/fd_gradient.cpython-314.pyc
+index 25c829d..26abbe3 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/fd_gradient.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/fd_gradient.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/flow_anchor.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/flow_anchor.cpython-314.pyc
+index 8dee6ac..30f41ef 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/flow_anchor.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/flow_anchor.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/flow_lift.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/flow_lift.cpython-314.pyc
+index ab0153d..b101f58 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/flow_lift.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/flow_lift.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/flow_limit.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/flow_limit.cpython-314.pyc
+index 08b1bb9..f0a988e 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/flow_limit.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/flow_limit.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/flow_meter.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/flow_meter.cpython-314.pyc
+index ead0449..5d97afa 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/flow_meter.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/flow_meter.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/freq_control.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/freq_control.cpython-314.pyc
+index 7472992..b1fcfc4 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/freq_control.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/freq_control.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/frontend.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/frontend.cpython-314.pyc
+index 3877ca7..cc55d74 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/frontend.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/frontend.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/frost_hold.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/frost_hold.cpython-314.pyc
+index 4c7b000..28d5a28 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/frost_hold.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/frost_hold.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/fuse_advisor.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/fuse_advisor.cpython-314.pyc
+index b38d9e7..99211d6 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/fuse_advisor.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/fuse_advisor.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/grid_fee.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/grid_fee.cpython-314.pyc
+index 52d95eb..80adcd9 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/grid_fee.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/grid_fee.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/heat_curve.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/heat_curve.cpython-314.pyc
+index 264d2fb..ee547de 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/heat_curve.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/heat_curve.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/heat_energy.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/heat_energy.cpython-314.pyc
+index a581294..b69b9ca 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/heat_energy.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/heat_energy.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/heat_price.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/heat_price.cpython-314.pyc
+index d98323c..14807e9 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/heat_price.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/heat_price.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/hybrid_source.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/hybrid_source.cpython-314.pyc
+index 1fc59c3..7c49aaa 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/hybrid_source.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/hybrid_source.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/inputs.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/inputs.cpython-314.pyc
+index a87b431..82d113a 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/inputs.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/inputs.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/issued_forecasts.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/issued_forecasts.cpython-314.pyc
+index 224bcc0..a47ec57 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/issued_forecasts.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/issued_forecasts.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/issues.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/issues.cpython-314.pyc
+index b32a40e..d91b825 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/issues.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/issues.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/learner_progress.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/learner_progress.cpython-314.pyc
+index 4c33d56..4b4d014 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/learner_progress.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/learner_progress.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/learning_freeze.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/learning_freeze.cpython-314.pyc
+index 79b2ab3..65d587a 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/learning_freeze.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/learning_freeze.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/ledger.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/ledger.cpython-314.pyc
+index cd37a78..94d8fcf 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/ledger.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/ledger.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/legionella.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/legionella.cpython-314.pyc
+index 10d8611..9a6a34c 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/legionella.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/legionella.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/legionella_notices.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/legionella_notices.cpython-314.pyc
+index 14c3e0a..4df4037 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/legionella_notices.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/legionella_notices.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/lockstep.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/lockstep.cpython-314.pyc
+index f6d360f..90de146 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/lockstep.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/lockstep.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/log_latch.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/log_latch.cpython-314.pyc
+index 2ed61cf..2e27b35 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/log_latch.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/log_latch.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/manual_plan.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/manual_plan.cpython-314.pyc
+index f4ca549..15bcdbe 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/manual_plan.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/manual_plan.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/mixing_valve.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/mixing_valve.cpython-314.pyc
+index 56c3595..9be802c 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/mixing_valve.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/mixing_valve.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/modbus_prefill.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/modbus_prefill.cpython-314.pyc
+index 1f943c5..905da94 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/modbus_prefill.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/modbus_prefill.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/name_match.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/name_match.cpython-314.pyc
+index 8e067b6..d932a0b 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/name_match.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/name_match.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/narrative.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/narrative.cpython-314.pyc
+index a09e4db..e2190ef 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/narrative.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/narrative.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/notifier.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/notifier.cpython-314.pyc
+index 736fbe0..e8395e1 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/notifier.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/notifier.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/number_restore.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/number_restore.cpython-314.pyc
+index 72bfaa8..da48a4a 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/number_restore.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/number_restore.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/off_restore.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/off_restore.cpython-314.pyc
+index 6e7c42a..0ad56d7 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/off_restore.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/off_restore.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/open_meteo.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/open_meteo.cpython-314.pyc
+index 7e587ce..7b61548 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/open_meteo.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/open_meteo.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/optimizer.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/optimizer.cpython-314.pyc
+index d7cafa5..f3a1bc2 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/optimizer.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/optimizer.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/payload.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/payload.cpython-314.pyc
+index 4bc46f1..c08ebf9 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/payload.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/payload.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/plan_breach.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/plan_breach.cpython-314.pyc
+index b531449..32396fe 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/plan_breach.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/plan_breach.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/plan_rows.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/plan_rows.cpython-314.pyc
+index 1d232c0..cd62349 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/plan_rows.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/plan_rows.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/plan_slots.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/plan_slots.cpython-314.pyc
+index 0b42410..d098a91 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/plan_slots.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/plan_slots.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/plan_step.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/plan_step.cpython-314.pyc
+index 38d0bb2..b53432e 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/plan_step.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/plan_step.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/power_guard.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/power_guard.cpython-314.pyc
+index 5d923f3..6e78ebd 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/power_guard.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/power_guard.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/prefill_offer.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/prefill_offer.cpython-314.pyc
+index a42a394..771d3e4 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/prefill_offer.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/prefill_offer.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/presets.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/presets.cpython-314.pyc
+index 9937213..4f8b889 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/presets.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/presets.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/price_model.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/price_model.cpython-314.pyc
+index e9fe1a2..d17a745 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/price_model.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/price_model.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/price_tiles.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/price_tiles.cpython-314.pyc
+index 874dc84..40796c3 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/price_tiles.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/price_tiles.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/process_plant.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/process_plant.cpython-314.pyc
+index c16c083..393264f 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/process_plant.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/process_plant.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/published_plan.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/published_plan.cpython-314.pyc
+index 52d3dfa..1a3d4b4 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/published_plan.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/published_plan.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/pump_arbiter.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/pump_arbiter.cpython-314.pyc
+index 4186b25..85768b8 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/pump_arbiter.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/pump_arbiter.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/pump_mode.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/pump_mode.cpython-314.pyc
+index 253ccc8..8382317 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/pump_mode.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/pump_mode.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/pump_schedule.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/pump_schedule.cpython-314.pyc
+index c634780..408ee8c 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/pump_schedule.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/pump_schedule.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/pump_signals.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/pump_signals.cpython-314.pyc
+index f8b3b53..705b160 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/pump_signals.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/pump_signals.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/pump_slots.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/pump_slots.cpython-314.pyc
+index 227cdf4..7c381c6 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/pump_slots.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/pump_slots.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/pv.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/pv.cpython-314.pyc
+index 6acf408..cd371cf 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/pv.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/pv.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/pv_forecast.cpython-314.pyc b/a/custom_components/heatpump_optimizer/__pycache__/pv_forecast.cpython-314.pyc
+deleted file mode 100644
+index d1e759b..0000000
+Binary files a/custom_components/heatpump_optimizer/__pycache__/pv_forecast.cpython-314.pyc and /dev/null differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/quick_setup.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/quick_setup.cpython-314.pyc
+index 64b0dc0..f13995b 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/quick_setup.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/quick_setup.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/quiet_windows.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/quiet_windows.cpython-314.pyc
+index 96598dd..5dc1127 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/quiet_windows.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/quiet_windows.cpython-314.pyc differ
+diff --git a/b/custom_components/heatpump_optimizer/__pycache__/repairs.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/repairs.cpython-314.pyc
+new file mode 100644
+index 0000000..4dc93ec
+Binary files /dev/null and b/custom_components/heatpump_optimizer/__pycache__/repairs.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/replay_doc.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/replay_doc.cpython-314.pyc
+index b9b80ba..abc8bd1 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/replay_doc.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/replay_doc.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/room_history.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/room_history.cpython-314.pyc
+index 0dabec9..708af52 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/room_history.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/room_history.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/room_record.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/room_record.cpython-314.pyc
+index 253e20c..e48d564 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/room_record.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/room_record.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/room_source.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/room_source.cpython-314.pyc
+index f86c62d..c99bc93 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/room_source.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/room_source.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/rooms.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/rooms.cpython-314.pyc
+index 52c3aa2..b3d6e1e 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/rooms.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/rooms.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/running_cycle.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/running_cycle.cpython-314.pyc
+index 641f54a..5e98999 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/running_cycle.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/running_cycle.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/running_signal.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/running_signal.cpython-314.pyc
+index 2440f16..4dede9f 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/running_signal.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/running_signal.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/runs.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/runs.cpython-314.pyc
+index b01addf..0538a81 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/runs.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/runs.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/scenario_offer.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/scenario_offer.cpython-314.pyc
+index 106ec2a..da2fb62 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/scenario_offer.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/scenario_offer.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/scenario_savings.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/scenario_savings.cpython-314.pyc
+index 0a95a90..55deaf9 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/scenario_savings.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/scenario_savings.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/schema_lib.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/schema_lib.cpython-314.pyc
+index 600eded..14e2cc5 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/schema_lib.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/schema_lib.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/sensor.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/sensor.cpython-314.pyc
+index 2b5b0ce..e78df7c 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/sensor.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/sensor.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/services.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/services.cpython-314.pyc
+index 76c4e53..1e834af 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/services.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/services.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/setpoint_check.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/setpoint_check.cpython-314.pyc
+index 397e727..f37893b 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/setpoint_check.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/setpoint_check.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/settings_index.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/settings_index.cpython-314.pyc
+index 0ac1cca..a89b7e7 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/settings_index.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/settings_index.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/setup_check.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/setup_check.cpython-314.pyc
+index 5c24dc7..5272c77 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/setup_check.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/setup_check.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/setup_history.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/setup_history.cpython-314.pyc
+index 66515c1..f7c80f9 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/setup_history.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/setup_history.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/setup_page.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/setup_page.cpython-314.pyc
+index 65ccbd0..a71651b 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/setup_page.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/setup_page.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/setup_slots.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/setup_slots.cpython-314.pyc
+index 81318f0..a8efeab 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/setup_slots.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/setup_slots.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/silent_mode.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/silent_mode.cpython-314.pyc
+index cfd8175..d9614cc 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/silent_mode.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/silent_mode.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/slab_keep.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/slab_keep.cpython-314.pyc
+index 89923a1..ded5bc2 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/slab_keep.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/slab_keep.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/slab_seed.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/slab_seed.cpython-314.pyc
+index cea78f6..8b91914 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/slab_seed.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/slab_seed.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/slot_drivers.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/slot_drivers.cpython-314.pyc
+index eff9462..3628524 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/slot_drivers.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/slot_drivers.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/snapshots.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/snapshots.cpython-314.pyc
+index 184c35e..4651f91 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/snapshots.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/snapshots.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/solve_gate.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/solve_gate.cpython-314.pyc
+index 092306c..8c24a3a 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/solve_gate.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/solve_gate.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/solve_lead.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/solve_lead.cpython-314.pyc
+index 26e425e..5f15ac9 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/solve_lead.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/solve_lead.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/solve_pipeline.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/solve_pipeline.cpython-314.pyc
+index c8affbc..b47dc81 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/solve_pipeline.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/solve_pipeline.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/solve_record.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/solve_record.cpython-314.pyc
+index 5814cf9..96f133b 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/solve_record.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/solve_record.cpython-314.pyc differ
+diff --git a/b/custom_components/heatpump_optimizer/__pycache__/spike_views.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/spike_views.cpython-314.pyc
+new file mode 100644
+index 0000000..63f1425
+Binary files /dev/null and b/custom_components/heatpump_optimizer/__pycache__/spike_views.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/store.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/store.cpython-314.pyc
+index d9fb1d5..9ddf6f5 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/store.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/store.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/store_schema.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/store_schema.cpython-314.pyc
+index 56fe6c0..0e4eedd 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/store_schema.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/store_schema.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/supply_hold.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/supply_hold.cpython-314.pyc
+index 0102057..75ef414 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/supply_hold.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/supply_hold.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/switch.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/switch.cpython-314.pyc
+index aaa7d01..3d12af3 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/switch.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/switch.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/sysid.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/sysid.cpython-314.pyc
+index 501dc30..2dd43cc 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/sysid.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/sysid.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/tank_memory.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/tank_memory.cpython-314.pyc
+index 37fb53e..2f15736 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/tank_memory.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/tank_memory.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/tariff.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/tariff.cpython-314.pyc
+index b972563..300a50a 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/tariff.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/tariff.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/thermal_learning.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/thermal_learning.cpython-314.pyc
+index b0fa890..3c169d7 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/thermal_learning.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/thermal_learning.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/thermal_model.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/thermal_model.cpython-314.pyc
+index e605b30..cc6f775 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/thermal_model.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/thermal_model.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/topology.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/topology.cpython-314.pyc
+index f35e64b..7aae8c0 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/topology.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/topology.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/valve_store.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/valve_store.cpython-314.pyc
+index 3755913..aea1763 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/valve_store.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/valve_store.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/wear.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/wear.cpython-314.pyc
+index 2a3a194..d67b24f 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/wear.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/wear.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/whatif.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/whatif.cpython-314.pyc
+index d877dda..735f976 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/whatif.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/whatif.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/wishes.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/wishes.cpython-314.pyc
+index 82ca61e..36c077a 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/wishes.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/wishes.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/wood_fuel.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/wood_fuel.cpython-314.pyc
+index f15b9d5..8b57f2c 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/wood_fuel.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/wood_fuel.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/work.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/work.cpython-314.pyc
+index 65b8de4..c79f35b 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/work.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/work.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/worker_pipe.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/worker_pipe.cpython-314.pyc
+index b3ee429..7e3b4e9 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/worker_pipe.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/worker_pipe.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/zone_answers.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/zone_answers.cpython-314.pyc
+index 54a622f..42d7618 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/zone_answers.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/zone_answers.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/zone_flow.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/zone_flow.cpython-314.pyc
+index 606446d..d2b3023 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/zone_flow.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/zone_flow.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/zone_groups.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/zone_groups.cpython-314.pyc
+index 2880716..c0bf683 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/zone_groups.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/zone_groups.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/zone_learning.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/zone_learning.cpython-314.pyc
+index 8bc719d..d60a809 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/zone_learning.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/zone_learning.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/zone_physics.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/zone_physics.cpython-314.pyc
+index 0a52925..e0c3c61 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/zone_physics.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/zone_physics.cpython-314.pyc differ
+diff --git a/custom_components/heatpump_optimizer/__pycache__/zone_solver.cpython-314.pyc b/custom_components/heatpump_optimizer/__pycache__/zone_solver.cpython-314.pyc
+index 7254300..a6587f5 100644
+Binary files a/custom_components/heatpump_optimizer/__pycache__/zone_solver.cpython-314.pyc and b/custom_components/heatpump_optimizer/__pycache__/zone_solver.cpython-314.pyc differ
 diff --git a/custom_components/heatpump_optimizer/boost.py b/custom_components/heatpump_optimizer/boost.py
-index 90dd3e5f72..777a4eb684 100644
+index 9204763..8c6f71e 100644
 --- a/custom_components/heatpump_optimizer/boost.py
 +++ b/custom_components/heatpump_optimizer/boost.py
-@@ -643,8 +643,8 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
-     if (first := held.book.next_end()) is None:
-         held.end.drop()
-     else:
--        due = coord.async_apply_held if first.kind in wishes.ON_THE_ACTION else coord.async_request_refresh
--        held.end.arm(first.until, now, coord.hass, coord.entry, lambda: coord.tasks.spawn(due()))
-+        due = lambda: (coord.async_apply_held if first.kind in wishes.ON_THE_ACTION else coord.async_request_refresh)()
-+        held.end.arm(first.until, now, getattr(coord, "hass", None), getattr(coord, "entry", None), lambda: coord.tasks.spawn(due()))
-     if held.space_settle_until != tail:
-         _schedule_persist(coord)
- 
-@@ -1154,3 +1154,5 @@ def supply_link(
+@@ -1221,3 +1221,5 @@ def supply_link(
  def persist_soon(coord: Any) -> None:
      """Persist ``coord``'s boost state from a synchronous caller, as ``apply`` does."""
      _schedule_persist(coord)
 +
 +from . import spike_views  # noqa
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index 84dc9670bd..5b121d6d2c 100644
+index 62cfc9b..39881cf 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
 @@ -2533,7 +2533,7 @@ def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
@@ -32,106 +510,265 @@ index 84dc9670bd..5b121d6d2c 100644
          or freezes.hybrid_source)
  
  
-@@ -2961,7 +2961,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
-             action=lambda: {} if self._mode == MODE_OFF else {**planned(), **planned_cycle(self._optimization_result, _ctx_of(self)._thermal_params)},  # off writes nothing
+@@ -2544,13 +2544,13 @@ def _plan_let_go(coord: Any) -> bool:
+     frequency and the valve are all cut from the plan, so all stop being
+     written on it, and ``off_restore.async_cycle`` hands them back.
+     """
+-    return coord.plan_mode in SOLVING_MODES and bool(coord._plan_is_stale())
++    return getattr(coord, "plan_mode", getattr(coord, "_mode", None)) in SOLVING_MODES and bool(coord._plan_is_stale())
+ 
+ 
+ async def _async_hand_back(coord: Any) -> bool:
+     """Off restore retry and stale hand-back (fault-held); every cycle runs it (#4398)."""
+     stale = _plan_let_go(coord)
+-    await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord.plan_mode == MODE_OFF, stale and not fault_hold.held(coord.entry))
++    await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, getattr(coord, "plan_mode", getattr(coord, "_mode", None)) == MODE_OFF, stale and not fault_hold.held(coord.entry))
+     await number_restore.async_release_on_off(coord.hass, coord.entry, _ctx_of(coord)._config)
+     return stale
+ 
+@@ -2958,10 +2958,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             entry.entry_id,
+             lambda: _ctx_of(self)._thermal_params,
+             ctx._config,
+-            action=lambda: {} if self.plan_mode == MODE_OFF else {**planned(), **planned_cycle(self._optimization_result, _ctx_of(self)._thermal_params)},  # off writes nothing
++            action=lambda: {} if getattr(self, "plan_mode", getattr(self, "_mode", None)) == MODE_OFF else {**planned(), **planned_cycle(self._optimization_result, _ctx_of(self)._thermal_params)},  # off writes nothing
              disinfect=_disinfection_switch(hass, entry, ctx._config),
              dhw_blocked=lambda: self._pump_signals.makes_no_dhw, publish=functools.partial(_publish_params, self),
 -            interrupted=lambda since: cycle_interrupt(since, self.plan_mode, entry, boost.held_for(self), self._current_action, self._pump_signals, self.effective_config.quiet_off_windows), read_tank=lambda: entry_reader(hass, _ctx_of(self)._config, now=dt_util.utcnow).read(CONF_DHW_TEMP_ENTITY).ok_value,
-+            interrupted=lambda since: cycle_interrupt(since, getattr(self, "plan_mode", self._mode), entry, boost.held_for(self), self._current_action, self._pump_signals, self.effective_config.quiet_off_windows), read_tank=lambda: entry_reader(hass, _ctx_of(self)._config, now=dt_util.utcnow).read(CONF_DHW_TEMP_ENTITY).ok_value,
++            interrupted=lambda since: cycle_interrupt(since, getattr(self, "plan_mode", getattr(self, "_mode", None)), entry, boost.held_for(self), self._current_action, self._pump_signals, self.effective_config.quiet_off_windows), read_tank=lambda: entry_reader(hass, _ctx_of(self)._config, now=dt_util.utcnow).read(CONF_DHW_TEMP_ENTITY).ok_value,
          )
  
      def _init_learned(self, hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
 @@ -3179,7 +3179,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
      @property
      def plan_mode(self) -> str:
-         """The mode the cycle runs: ``mode`` unless nobody is home (``away.mode_in_force``)."""
--        return away_mode.mode_in_force(self._mode, self._away_state)
-+        return away_mode.mode_in_force(self._mode, getattr(self, "_away_state", away_mode.AwayState()))
+         """The mode in force: a standing wish's (a pause's Off), else ``mode`` unless nobody is home (``away.mode_in_force``)."""
+-        return boost.wishes.book_of(self).mode() or away_mode.mode_in_force(self._mode, self._away_state)
++        return boost.wishes.book_of(self).mode() or away_mode.mode_in_force(self._mode, getattr(self, "_away_state", away_mode.AwayState()))
      # -- collaborator interfaces (#1739) --------------------------------------
      #
      # The collaborators used to reach these private members directly; each
+@@ -3204,8 +3204,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             MODE_OFF: {"mode": "off", "power_normalized": 0.0, "heat_pump_on": False,
+                        "setpoint": ctx._opt_config.min_temp, "displace_value": self._ecl110_displace_min,
+                        "space_reason": REASON_UNTAGGED, "dhw_reason": REASON_UNTAGGED},
+-        }[self.plan_mode]
+-        if self.plan_mode != MODE_OFF and (override := self._manual_override) is not None:
++        }[getattr(self, "plan_mode", getattr(self, "_mode", None))]
++        if getattr(self, "plan_mode", getattr(self, "_mode", None)) != MODE_OFF and (override := self._manual_override) is not None:
+             now, state, params = dt_util.now(), ctx._current_state, ctx._thermal_params
+             row = apply_fixed_pin(row, override.judge_now(
+                 plan_step_start(now), ctx._opt_config.dt_hours, self._floor_rails(now),
 @@ -3238,7 +3238,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              tp, seen = ctx._thermal_params, [self.hass.states.get(eid) if isinstance(eid := ctx._config.get(key), str) else None for key in LIVE_KEYS]
              st = pump_arbiter.state_for(self).live.at((dt_util.utcnow().replace(second=0, microsecond=0), dict(vars(st)), tp.one_store, tp.combi_read_lower_probe, seen), lambda: live_state(st, _live_reader(self), tp.one_store, tp.combi_read_lower_probe))
          return pump_arbiter.ArbiterInputs(
 -            hass=self.hass, entry=self.entry, config=ctx._config, mode=self.plan_mode, plan=duty_switch.carried(duty_switch.record_for(self), self._optimization_result, dt_util.now(), ctx._config, boost.held_for(self).block_in_force(boost.CHANNEL_DHW, dt_util.now())), plan_stale=self._plan_is_stale(),
-+            hass=self.hass, entry=self.entry, config=ctx._config, mode=getattr(self, "plan_mode", self._mode), plan=duty_switch.carried(duty_switch.record_for(self), self._optimization_result, dt_util.now(), ctx._config, boost.held_for(self).block_in_force(boost.CHANNEL_DHW, dt_util.now())), plan_stale=self._plan_is_stale(),
++            hass=self.hass, entry=self.entry, config=ctx._config, mode=getattr(self, "plan_mode", getattr(self, "_mode", None)), plan=duty_switch.carried(duty_switch.record_for(self), self._optimization_result, dt_util.now(), ctx._config, boost.held_for(self).block_in_force(boost.CHANNEL_DHW, dt_util.now())), plan_stale=self._plan_is_stale(),
              entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
              measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
              draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
-@@ -3838,7 +3838,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3472,10 +3472,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """
+         ctx = getattr(self, "_ctx", self)
+         vvc_entity = ctx._config.vvc_pump_entity
+-        space_entity = None if self.plan_mode == MODE_OFF else _space_pump_to_drive(self)
++        space_entity = None if getattr(self, "plan_mode", getattr(self, "_mode", None)) == MODE_OFF else _space_pump_to_drive(self)
+         if space_entity is None:
+             circulation.forget_stop(self.entry)
+-        if self.plan_mode == MODE_OFF:
++        if getattr(self, "plan_mode", getattr(self, "_mode", None)) == MODE_OFF:
+             return
+         now = dt_util.now()
+         params = ctx._thermal_params
+@@ -3837,7 +3837,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         actuated = False
          try:
              await self._async_read_inputs()
-             await self._resolve_away()
 -            if self.plan_mode in SOLVING_MODES:
-+            if getattr(self, "plan_mode", self._mode) in SOLVING_MODES:
++            if getattr(self, "plan_mode", getattr(self, "_mode", None)) in SOLVING_MODES:
                  if solve_gate.reads_ahead(self.data, self._thermal_view()["reading_ok"]):
                      await _publish_uncycled(self)  # THE READS AHEAD (solve_gate)
                  solve_gate.gate_for(self).reason = await self.async_run_optimization()
-@@ -3899,7 +3899,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
-         held = pump_arbiter.state_for(self)
+@@ -3901,7 +3901,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         boost.no_plan_came(self)
          self._overlay_boost()
          extras = await solve_gate.async_publish_solved(
 -            solve_gate.gate_for(self), self.data, self.plan_mode, self.last_update_success, self._build_data_dict, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
-+            solve_gate.gate_for(self), self.data, getattr(self, "plan_mode", self._mode), self.last_update_success, self._build_data_dict, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
++            solve_gate.gate_for(self), self.data, getattr(self, "plan_mode", getattr(self, "_mode", None)), self.last_update_success, self._build_data_dict, functools.partial(_publish_uncycled, self), _best_effort_cycle_step)
          await self._apply_action()
          async with held.tail_lock:
              await held.run_tail(self._async_step_tail)
-@@ -3960,7 +3960,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3966,7 +3966,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                  "First refresh completed without a solve; the real solve "
                  "follows in the background"
              )
 -            late = functools.partial(issues.async_warn_unplanned, self.hass, solve_gate.gate_for(self), self.entry.title, 2.0 * _interval_in_force(self), lambda: self.plan_mode)
-+            late = functools.partial(issues.async_warn_unplanned, self.hass, solve_gate.gate_for(self), self.entry.title, 2.0 * _interval_in_force(self), lambda: getattr(self, "plan_mode", self._mode))
++            late = functools.partial(issues.async_warn_unplanned, self.hass, solve_gate.gate_for(self), self.entry.title, 2.0 * _interval_in_force(self), lambda: getattr(self, "plan_mode", getattr(self, "_mode", None)))
              self.entry.async_on_unload(async_call_later(self.hass, 120.0 * _interval_in_force(self), late))
              return solve_gate.mark_first_solve_pending(self._build_data_dict(), timedelta(minutes=_interval_in_force(self), seconds=PROCESS_REPLY_TIMEOUT_S))
          except (UpdateFailed, ConfigEntryAuthFailed):
-@@ -4111,7 +4111,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -4046,7 +4046,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         a window is detected open, holding the comfort floor heats the street."""
+         relax = self._learned.vent_cusum.tripped and _ctx_of(self)._config.open_window_relax_enabled
+         return tuple(by for on, by in (
+-            (self.plan_mode == MODE_ECONOMY, ECONOMY_MIN_TEMP_WIDENING),
++            (getattr(self, "plan_mode", getattr(self, "_mode", None)) == MODE_ECONOMY, ECONOMY_MIN_TEMP_WIDENING),
+             (relax, OPEN_WINDOW_RELAX_C),
+         ) if on)
+ 
+@@ -4079,7 +4079,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         hybrid_source.observe(self, reading=reading)
+         quiet = quiet_windows.compose_with_silent(
+             caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours,
+-            params.max_electrical_power, optimizer_active=self.plan_mode != MODE_OFF, cap_reasons=cap_reasons, reader=reader)
++            params.max_electrical_power, optimizer_active=getattr(self, "plan_mode", getattr(self, "_mode", None)) != MODE_OFF, cap_reasons=cap_reasons, reader=reader)
+         room_heat_forecast = room_source.forecast(room_source.states_for(self), ctx._config, params, n, config.dt_hours, cooling=bool(self._pump_signals.mode.cooling))
+         return solve_record.SolveRecord(config, params, SolveInputs(
+             **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
+@@ -4090,7 +4090,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+                 space_pins=space_pins, dhw_pins=dhw_pins, power_caps_extra=quiet.caps, power_caps_reasons=quiet.cap_reasons,
+                 # T5 (#16 #54): the comfort floor's gated adjustments; None is byte-inert.
+                 **rooms.floor_limits(rooms.hold(self, rooms.resolve(  # #3616: plus a short room's lift
+-                    rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=self.plan_mode == MODE_ECONOMY, open_window=self._learned.vent_cusum.tripped, away=self._away_state.active, manual_pin=space_pins is not None, two_zone=params.two_floors),
++                    rooms.readings_of(self), rooms.lift_of(self), rooms.gate(enabled=ctx._config.room_lift_enabled, economy=getattr(self, "plan_mode", getattr(self, "_mode", None)) == MODE_ECONOMY, open_window=self._learned.vent_cusum.tripped, away=self._away_state.active, manual_pin=space_pins is not None, two_zone=params.two_floors),
+                     config, state.room_temperature, solve_now, zone_temps=state.zone_temperatures)), self._confidence_margins(n), config, solve_now, n),
+                 min_temp_floors=self._mold_floor_series(horizon.outdoor_temps),
+                 # v5.3.0: never promise heat the pump's current mode cannot
+@@ -4117,7 +4117,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          return SolvePipeline(SolveReads(
              clock=lambda: dt_util.now(),
              gate=lambda: solve_gate.gate_for(self),
 -            mode=lambda: self.plan_mode,
-+            mode=lambda: getattr(self, "plan_mode", self._mode),
++            mode=lambda: getattr(self, "plan_mode", getattr(self, "_mode", None)),
              released=lambda: self._entry_released,
              stopping=lambda: solve_gate.worker_stopping(self.hass),
              horizon=lambda now: self._forecast_arrays(now),
-@@ -4166,7 +4166,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -4172,7 +4172,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          _schedule_next_cycle(self)
          self._adopt_system_identification()
          # Run once the plan is out: the weekly fuse advisor (#3), else one price tile (T6 #39).
 -        solve_gate.gate_for(self).asked = price_tiles.asked_under(self.plan_mode, self._prices, record.config)
-+        solve_gate.gate_for(self).asked = price_tiles.asked_under(getattr(self, "plan_mode", self._mode), self._prices, record.config)
++        solve_gate.gate_for(self).asked = price_tiles.asked_under(getattr(self, "plan_mode", getattr(self, "_mode", None)), self._prices, record.config)
          solve_gate.gate_for(self).extras = ((functools.partial(self._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s"),
                                              (functools.partial(self._maybe_refresh_price_tile, record), "Price tile skipped: %s"))
          await _best_effort_cycle_step(
-@@ -5964,7 +5964,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -4181,7 +4181,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+     async def _mode_moved(self) -> None:
+         """Tell everybody who judges the mode in force that it changed, whoever changed it: a choice, a wish, presence."""
+         held = boost.held_for(self)
+-        was, mode = held.mode_told, self.plan_mode
++        was, mode = held.mode_told, getattr(self, "plan_mode", getattr(self, "_mode", None))
+         if was == mode:
+             return
+         held.mode_told = mode
+@@ -5194,7 +5194,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         self._ecl110_last_payload = {}  # one held back or failed, or sent in part, leaves no displace known in force: owed
+         if await heat_curve.publish(
+             self.hass, self.entry, getattr(self, "_ctx", self)._config, displace_int, legacy_payload,
+-            mode_off=self.plan_mode == MODE_OFF, released=self._entry_released, still=still,
++            mode_off=getattr(self, "plan_mode", getattr(self, "_mode", None)) == MODE_OFF, released=self._entry_released, still=still,
+         ):
+             self._ecl110_last_payload = legacy_payload
+             self._ecl110_current_displace = float(displace_int)
+@@ -5202,7 +5202,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+     async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False, still: Callable[[], bool] = lambda: True) -> None:
+         """Publish the current action's MQTT command: the cycle's supply, the displace less
+         the peak guard's nudge while it suppresses; at a step ``boundary`` only a change."""
+-        if not (action := self._current_action) or self.plan_mode == MODE_OFF or _space_let_go(self):
++        if not (action := self._current_action) or getattr(self, "plan_mode", getattr(self, "_mode", None)) == MODE_OFF or _space_let_go(self):
+             return
+         nudge = PEAK_GUARD_DISPLACE_NUDGE_C if self._peak_guard.suppressing else 0.0
+         await self.async_publish_ecl110_command(displace_value=float(action.get("displace_value", 0.0)) - nudge,
+@@ -5218,13 +5218,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """What holds wishes back in this house now, and which duties (``Wishes.waits_for``)."""
+         w, signals = boost.wishes, self._pump_signals
+         both = (w.SPACE, w.DHW)
+-        return {w.OFF: both if self._mode == MODE_OFF else (), w.PAUSE: both if self.plan_mode == MODE_OFF else (),
++        return {w.OFF: both if self._mode == MODE_OFF else (), w.PAUSE: both if getattr(self, "plan_mode", getattr(self, "_mode", None)) == MODE_OFF else (),
+                 w.AWAY: both if self._away_state.active else (),
+                 w.PUMP_MODE: tuple(d for d, blocked in zip(both, (signals.space_blocked, signals.dhw_blocked)) if blocked)}
+ 
+     def _overlay_boost(self) -> None:
+         boost.apply(self, boost.BoostOverlay(float(self._thermal_model.params.max_electrical_power),
+-                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min), off=self.plan_mode == MODE_OFF, standing=self.standing(), no_duty=(self._pump_signals.space_blocked, self._pump_signals.dhw_blocked)))
++                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min), off=getattr(self, "plan_mode", getattr(self, "_mode", None)) == MODE_OFF, standing=self.standing(), no_duty=(self._pump_signals.space_blocked, self._pump_signals.dhw_blocked)))
+ 
+     async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
+         """Step-derived writers (best-effort); True if a write is still owed (#4409)."""
+@@ -5247,7 +5247,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         """Write the valve target in ``smart_write`` mode; True while a write failed (#4409)."""
+         ctx = getattr(self, "_ctx", self)
+         params = ctx._thermal_params
+-        if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or self.plan_mode == MODE_OFF or _space_let_go(self):
++        if params.mixing_valve_mode != mixing_valve.MODE_SMART_WRITE or getattr(self, "plan_mode", getattr(self, "_mode", None)) == MODE_OFF or _space_let_go(self):
+             return False
+         entity_id = ctx._config.mixing_valve_write_entity
+         if not entity_id:
+@@ -5293,7 +5293,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         )
+         await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, interval_min=_interval_in_force(self), entry=self.entry, spawn=self.tasks.spawn, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
+         stale = await _async_hand_back(self)
+-        if not self._current_action or self.plan_mode == MODE_OFF:
++        if not self._current_action or getattr(self, "plan_mode", getattr(self, "_mode", None)) == MODE_OFF:
+             return
+         if stale:
+             # The plan's "cheap hour" may now be the peak: stop actuating, as with
+@@ -5670,7 +5670,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         result = self._optimization_result
+ 
+         data: Payload = {
+-            "mode": self._mode, "mode_in_force": self.plan_mode,
++            "mode": self._mode, "mode_in_force": getattr(self, "plan_mode", getattr(self, "_mode", None)),
+             "current_action": self._current_action,
+             "last_optimization": self._last_optimization,
+             "next_optimization": self._next_optimization,
+@@ -5989,7 +5989,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          Raw ``now`` read an override expiring mid-step as inactive while the live plan still forced it.
          """
          override = self._manual_override
 -        return None if override is None else override.state_at(plan_step_start(dt_util.now()), self.plan_mode)
-+        return None if override is None else override.state_at(plan_step_start(dt_util.now()), getattr(self, "plan_mode", self._mode))
++        return None if override is None else override.state_at(plan_step_start(dt_util.now()), getattr(self, "plan_mode", getattr(self, "_mode", None)))
  
      async def async_apply_manual_plan(
          self, override: ManualOverride
-@@ -7179,7 +7179,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7204,7 +7204,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          score will use reads the upper floor.
          """
          ctx = getattr(self, "_ctx", self)
 -        if self.plan_mode not in SOLVING_MODES:
-+        if getattr(self, "plan_mode", self._mode) not in SOLVING_MODES:
++        if getattr(self, "plan_mode", getattr(self, "_mode", None)) not in SOLVING_MODES:
              return
          if self._sysid.active:
              # A step-response experiment overrides the plan for its
-@@ -7218,7 +7218,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7243,7 +7243,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          model with errors it never made.
          """
          ctx = getattr(self, "_ctx", self)
 -        if self.plan_mode not in SOLVING_MODES:
-+        if getattr(self, "plan_mode", self._mode) not in SOLVING_MODES:
++        if getattr(self, "plan_mode", getattr(self, "_mode", None)) not in SOLVING_MODES:
              return None
          # #1935: the channel overlay leaves ``_mode`` "auto" while it governs
          # the action, so the gate above cannot see it — the same
-@@ -8200,3 +8200,6 @@ def _raise_update_failed(
+@@ -7741,7 +7741,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         map with no evidence writes NOTHING: None is never a frequency.
+         """
+         entity_id = getattr(self, "_ctx", self)._config.compressor_freq_entity
+-        if not entity_id or self._freq_mode() != FREQ_MODE_CONTROL or self.plan_mode == MODE_OFF or _plan_let_go(self) \
++        if not entity_id or self._freq_mode() != FREQ_MODE_CONTROL or getattr(self, "plan_mode", getattr(self, "_mode", None)) == MODE_OFF or _plan_let_go(self) \
+                 or fault_hold.held(self.entry) or not delivers_to(self.hass.states.get(entity_id)):  # a skipped write is never recorded (D16-s1-05)
+             return False
+         _reported, hz_min, hz_max, _source = self._freq_entity_reading()
+@@ -8162,7 +8162,7 @@ def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, base: sol
+         hybrid_source.forecast(ctx._config, hybrid_source.flags_of(coord), _live_reader(coord), len(horizon.prices), cooling=bool(coord._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,
+         coord._accuracy.draw, rooms.lift_of(coord), coord._confidence_margins(len(horizon.prices)),
+         (coord._indoor_humidity_value(), ctx._current_state.room_temperature, (ctx._config.target_temperature if base is None else base.config.target_temp)),
+-        (coord.plan_mode != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
++        (getattr(coord, "plan_mode", getattr(coord, "_mode", None)) != MODE_OFF, coord._pump_signals.space_blocked, coord._pump_signals.dhw_blocked, rec.solved_charge, rec.solved_running),
+     ), taken_at=dt_util.utcnow())
+ 
+ # The typed config entry (runtime-data, Bronze): ``entry.runtime_data`` is the
+@@ -8225,3 +8225,6 @@ def _raise_update_failed(
          translation_key=key,
          translation_placeholders=placeholders,
      ) from cause
@@ -139,7 +776,7 @@ index 84dc9670bd..5b121d6d2c 100644
 +from . import spike_views as _sv
 +_sv.link(HeatPumpOptimizerCoordinator)
 diff --git a/custom_components/heatpump_optimizer/solve_gate.py b/custom_components/heatpump_optimizer/solve_gate.py
-index 5915d0e59f..8639912f90 100644
+index 5915d0e..d2c4184 100644
 --- a/custom_components/heatpump_optimizer/solve_gate.py
 +++ b/custom_components/heatpump_optimizer/solve_gate.py
 @@ -540,7 +540,7 @@ async def async_optimize_now(coord: Any) -> str | None:
@@ -147,10 +784,127 @@ index 5915d0e59f..8639912f90 100644
      gate = gate_for(coord)
      gate.reason = None
 -    if coord.plan_mode not in SOLVING_MODES:
-+    if getattr(coord, "plan_mode", coord.mode) not in SOLVING_MODES:
++    if getattr(coord, "plan_mode", getattr(coord, "mode", None)) not in SOLVING_MODES:
          gate.reason = await coord.async_run_optimization()
      await coord.async_refresh()
      if coord.last_update_success:
+diff --git a/b/custom_components/heatpump_optimizer/spike_views.py b/custom_components/heatpump_optimizer/spike_views.py
+new file mode 100644
+index 0000000..f769d35
+--- /dev/null
++++ b/custom_components/heatpump_optimizer/spike_views.py
+@@ -0,0 +1,111 @@
++"""TEST ADAPTER, never production: the old spellings of BoostState over the one record, so today's tests run unmodified."""
++from datetime import timedelta
++from . import boost, wishes
++from .drift import utc_shift
++from homeassistant.util import dt as dt_util
++
++B, TWO = boost.BoostState, boost._BOOST_WINDOW
++
++class Ends(dict):
++    def __init__(self, held, kind):
++        super().__init__(); self._w, self._k = held, kind
++    def _now(self): return {t: w.until for (k, t), w in self._w.held.items() if k == self._k}
++    def __getitem__(self, c): return self._now()[c]
++    def __contains__(self, c): return c in self._now()
++    def __iter__(self): return iter(self._now())
++    def __len__(self): return len(self._now())
++    def __eq__(self, o): return self._now() == o
++    __hash__ = None
++    def __repr__(self): return repr(self._now())
++    def get(self, c, d=None): return self._now().get(c, d)
++    def items(self): return self._now().items()
++    def keys(self): return self._now().keys()
++    def values(self): return self._now().values()
++    def __setitem__(self, c, end):
++        old = self._w.get(self._k, c)
++        length = TWO if old is None else dt_util.as_utc(old.until) - dt_util.as_utc(old.start)
++        self._w.put(wishes.Wish(self._k, c, utc_shift(end, -length), end))
++    def update(self, o):
++        for c, e in o.items(): self[c] = e
++    def pop(self, c, *d):
++        w = self._w.take(self._k, c)
++        return w.until if w else (d[0] if d else None)
++    def __delitem__(self, c): self.pop(c)
++    def clear(self):
++        for c in list(self._now()): self._w.take(self._k, c)
++
++class Lengths(Ends):
++    def _now(self): return {t: dt_util.as_utc(w.until) - dt_util.as_utc(w.start) for (k, t), w in self._w.held.items() if k == self._k}
++    def __setitem__(self, c, length):
++        if (w := self._w.get(self._k, c)) is not None: self._w.put(wishes.Wish(self._k, c, utc_shift(w.until, -length), w.until))
++    def pop(self, c, *d): return d[0] if d else None
++    def clear(self): return None
++
++B.until = property(lambda s: Ends(s.book, "boost")); B.length = property(lambda s: Lengths(s.book, "boost"))
++B.blocked = property(lambda s: Ends(s.book, "block")); B.block_length = property(lambda s: Lengths(s.book, "block"))
++B.length_of = lambda s, c, block=False: (s.block_length if block else s.length).get(c, TWO)
++B.started = lambda s, c, block=False: getattr(s.wish(c, block=block), "start", None)
++B.held_to_length = property(lambda s: s.book.shortened)
++B.overlay_start = lambda s, end: s.space_since or utc_shift(end, -s.length_of("space"))
++B.as_dict = lambda s: (s.expire(dt_util.now()), {k: v for c in ("dhw", "space") for k, v in ((f"boost_{c}_active", c in s.until), (f"boost_{c}_until", s.until[c].isoformat() if c in s.until else None))})[1]
++_init = B.__init__
++def init(s, until=None, length=None, blocked=None, block_length=None, **k):
++    _init(s, **k)
++    for name, v in (("until", until), ("length", length), ("blocked", blocked), ("block_length", block_length)): getattr(s, name).update(v or {})
++B.__init__ = init
++_overlay = boost.overlay
++def overlay(action, held, specs=None, now=None, **k): return _overlay(action, held, specs or boost.BoostOverlay(**k), now or dt_util.now())
++boost.overlay = overlay
++
++# The away switch's old spellings: fields of AwayState over the wish of the coordinator it hangs on.
++import weakref
++from datetime import datetime
++from . import away
++
++A, _ainit = away.AwayState, away.AwayState.__init__
++def ainit(s, *a, override_active=None, override_return_iso=None, **k):
++    _ainit(s, *a, **k); s.__dict__["_set"] = {}
++    if override_active is not None: s.override_active = override_active
++    if override_return_iso is not None: s.override_return_iso = override_return_iso
++A.__init__ = ainit
++def _book(s):
++    c = s.__dict__.get("_of"); c = c and c()
++    return None if c is None else boost.held_for(c).book
++def _put(s, on, iso):
++    b = _book(s)
++    if b is None:
++        s.__dict__["_set"] = {"on": on, "iso": iso}; return
++    s.__dict__["_set"] = {}; b.take("away", "house")
++    if on: b.put(wishes.Wish("away", "house", None, away.parse_return_time(iso))); s.next_return_iso = None
++    else: s.next_return_iso = iso
++def _got(s):
++    b = _book(s)
++    if b is None: return s.__dict__.get("_set", {}).get("on", False), s.__dict__.get("_set", {}).get("iso", s.next_return_iso)
++    w = b.get("away", "house"); return w is not None, s.return_iso(w)
++A.override_active = property(lambda s: _got(s)[0], lambda s, v: _put(s, v, _got(s)[1]))
++A.override_return_iso = property(lambda s: _got(s)[1], lambda s, v: _put(s, _got(s)[0], v))
++def expire_override(active, return_time, now):
++    return (False, None) if active and return_time is not None and now >= return_time else (active, return_time)
++away.expire_override = expire_override
++_asdict = A.as_dict
++def as_dict(s, wish=None):
++    if wish is None and _got(s)[0]: wish = wishes.Wish("away", "house", None, away.parse_return_time(_got(s)[1]))
++    return _asdict(s, wish)
++A.as_dict = as_dict
++def link(cls):
++    def getter(self):
++        try: return self.__dict__["_away_state"]
++        except KeyError: raise AttributeError("_away_state") from None
++    def setter(self, state):
++        if type(state).__name__ == "_G8Away": state = A()  # a double with the old field only
++        if not isinstance(state, A):
++            self.__dict__["_away_state"] = state; return
++        held = state.__dict__.get("_set") or None
++        state.__dict__["_of"] = weakref.ref(self); self.__dict__["_away_state"] = state
++        if held: _put(state, held.get("on", False), held.get("iso"))
++    cls._away_state = property(getter, setter)
++    def expire(self, now):
++        was = _got(self._away_state)[0]; boost.held_for(self).expire(now)
++        if was and not _got(self._away_state)[0]: self._spawn(away.persist_override(self, self._away_state))  # the old save at a lapse
++        return _got(self._away_state)[0], away.parse_return_time(_got(self._away_state)[1])
++    cls._expire_away_override = expire
 diff --git a/tests/features.py b/tests/features.py
 index 7f7442a71f..6bc5014402 100644
 --- a/tests/features.py

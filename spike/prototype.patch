@@ -161,7 +161,7 @@ index 49f8384c36..76acbf5588 100644
          state.active = True
          state.source = "service"
 diff --git a/custom_components/heatpump_optimizer/boost.py b/custom_components/heatpump_optimizer/boost.py
-index 08f2e4b8e4..ac8f67ab88 100644
+index 08f2e4b8e4..9204763846 100644
 --- a/custom_components/heatpump_optimizer/boost.py
 +++ b/custom_components/heatpump_optimizer/boost.py
 @@ -25,8 +25,8 @@ from __future__ import annotations
@@ -207,7 +207,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
  
  
  class _BoostCoord(Protocol):
-@@ -169,19 +176,21 @@ class _BoostCoord(Protocol):
+@@ -169,19 +176,23 @@ class _BoostCoord(Protocol):
  class BoostState:
      """Per-channel expiry. A missing key is off."""
  
@@ -233,12 +233,14 @@ index 08f2e4b8e4..ac8f67ab88 100644
 +    #: came of the cycle that owed it, so the one in hand is let go. ``adopt_plan`` clears both.
 +    owes_plan: bool = False
 +    void: bool = False
++    #: The mode in force the learners and the ledger were last told (``coordinator._mode_moved``); None: none since the start.
++    mode_told: str | None = None
 +    #: Something was taken out that the store still has.
 +    unsaved: bool = False
      #: The channels the entry has, set by ``apply``: a tankless entry has
      #: space alone, so its space block is a full block.
      channels: tuple[str, ...] = CHANNELS
-@@ -211,9 +220,6 @@ class BoostState:
+@@ -211,9 +222,6 @@ class BoostState:
      #: #3862: the user's "External heat block override" switch. Persisted, no
      #: timeout; ``external_heat.blocking`` applies it.
      ignore_extheat_block: bool = False
@@ -248,7 +250,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
      #: The interval learners' longest sample at the configured interval; the coordinator sets it. Never persisted.
      sample_floor: timedelta = _SETTLE_FLOOR
  
-@@ -246,10 +252,11 @@ class BoostState:
+@@ -246,10 +254,11 @@ class BoostState:
          already running from an earlier boost is kept when it outlasts the
          live overlay's.
          """
@@ -263,7 +265,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
          projected = None if end is None else utc_shift(
              end, settle_tail(self._boosted_with(end, since), self.sample_floor))
          held = self.space_settle_until
-@@ -261,7 +268,7 @@ class BoostState:
+@@ -261,7 +270,7 @@ class BoostState:
          """Free the learners of past boosts once their tail ran out with no overlay live."""
          tail = self.space_settle_until
          if (tail is not None and utc_elapsed_seconds(tail, now) <= 0
@@ -272,7 +274,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
                  and self.mode_since is None):
              self.space_settle_until, self.space_boosted = None, timedelta(0)
  
-@@ -280,17 +287,21 @@ class BoostState:
+@@ -280,17 +289,21 @@ class BoostState:
              self.settle(now, self.mode_since)
              self.mode_since = None
  
@@ -299,7 +301,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
              return False
          return now is None or self.block_active(channel, now)
  
-@@ -298,87 +309,31 @@ class BoostState:
+@@ -298,87 +311,31 @@ class BoostState:
          """Every channel the entry has is blocked and in force: no duty left."""
          return all(self.block_in_force(c, now) for c in self.channels)
  
@@ -411,7 +413,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
  
      def set(
          self,
-@@ -391,81 +346,45 @@ class BoostState:
+@@ -391,81 +348,45 @@ class BoostState:
          extend: timedelta | None = None,
      ) -> None:
          """One press: a block or a boost started ``duration`` long, the running
@@ -459,12 +461,13 @@ index 08f2e4b8e4..ac8f67ab88 100644
 +        self.book.put(wishes.Wish(kind, channel, now, utc_shift(now, duration)))
  
      def drop(self, channel: str) -> None:
-         """Forget ``channel``'s boost and block, settling no tail."""
+-        """Forget ``channel``'s boost and block, settling no tail."""
 -        self.until.pop(channel, None)
 -        self.length.pop(channel, None)
 -        self.blocked.pop(channel, None)
 -        self.block_length.pop(channel, None)
-+        for kind in (wishes.BOOST, wishes.BLOCK):
++        """Forget every wish for ``channel``, which the house has not got, settling no tail."""
++        for kind in wishes.KINDS:
 +            self.book.take(kind, channel)
          self.held_off.pop(channel, None)
  
@@ -512,7 +515,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
  
  
  _STATES: WeakKeyDictionary[Any, BoostState] = WeakKeyDictionary()
-@@ -492,6 +411,8 @@ def adopt_plan(coord: _BoostCoord, action: CurrentAction) -> None:
+@@ -492,6 +413,8 @@ def adopt_plan(coord: _BoostCoord, action: CurrentAction) -> None:
      owner.
      """
      _PLAN_BASES[coord] = action
@@ -521,7 +524,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
      coord.adopt_action(action)
  
  
-@@ -504,7 +425,7 @@ def held_for(coord: Any) -> BoostState:
+@@ -504,7 +427,7 @@ def held_for(coord: Any) -> BoostState:
      """In-memory boost state for this coordinator, created on first use."""
      held = _STATES.get(coord)
      if held is None:
@@ -530,7 +533,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
          _STATES[coord] = held
      return held
  
-@@ -556,7 +477,7 @@ def space_learning_frozen(coord: Any, now: datetime | None = None) -> bool:
+@@ -556,7 +479,7 @@ def space_learning_frozen(coord: Any, now: datetime | None = None) -> bool:
      held = held_for(coord)
      # A space block is frozen like a boost (R11-OWNER-HEAT-BLOCK): the plant
      # state it leaves is as far from the plan's trajectory, the other way.
@@ -539,7 +542,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
          return True
      tail = held.space_settle_until
      return tail is not None and utc_elapsed_seconds(tail, now) > 0
-@@ -588,10 +509,11 @@ def interval_boosted(pending: Mapping[str, Any], coord: Any) -> bool:
+@@ -588,10 +511,11 @@ def interval_boosted(pending: Mapping[str, Any], coord: Any) -> bool:
          return True
      now = dt_util.now()
      held = held_for(coord)
@@ -554,7 +557,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
  
  
  def note_mode_change(coord: Any, old: str | None, new: str, now: datetime | None = None) -> None:
-@@ -607,15 +529,7 @@ def note_mode_change(coord: Any, old: str | None, new: str, now: datetime | None
+@@ -607,15 +531,7 @@ def note_mode_change(coord: Any, old: str | None, new: str, now: datetime | None
          if old == MODE_BOOST:
              _schedule_persist(coord)
  
@@ -571,7 +574,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
      """Mutate ``action`` for every channel that is still live.
  
      A boosted channel's reason becomes ``REASON_BOOST``: the overlay replaced
-@@ -628,17 +542,20 @@ def overlay(
+@@ -628,17 +544,20 @@ def overlay(
      ``legionella.py`` reads ``dhw_reason`` to know the cycle is running and to
      credit it, and a user boost does not stop it.
      """
@@ -598,7 +601,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
          action["dhw_heating_active"] = True
          action["heat_pump_on"] = True
          action["boost_dhw"] = True
-@@ -648,7 +565,10 @@ def overlay(
+@@ -648,7 +567,10 @@ def overlay(
          # publish a false Heat Pump Action (#1499).
          if action.get("mode") in (None, "off", "idle"):
              action["mode"] = "hot_water"
@@ -610,7 +613,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
  
  
  def blocks(held: BoostState, now: datetime) -> tuple[bool, bool]:
-@@ -666,7 +586,21 @@ def unblocked(held: BoostState, duty: str | None, now: datetime) -> str | None:
+@@ -666,7 +588,21 @@ def unblocked(held: BoostState, duty: str | None, now: datetime) -> str | None:
      return "both" if space and dhw else "space" if space else "dhw" if dhw else "idle"
  
  
@@ -633,7 +636,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
      """Zero a blocked duty in force on the action copy.
  
      A single-channel block leaves ``heat_pump_on`` as the plan wrote it.
-@@ -687,8 +621,8 @@ def _zero_blocked(action: CurrentAction, held: BoostState, ecl_min: float | None
+@@ -687,8 +623,8 @@ def _zero_blocked(action: CurrentAction, held: BoostState, ecl_min: float | None
          action["power"] = 0.0
          if "power_normalized" in action:
              action["power_normalized"] = 0.0
@@ -644,7 +647,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
          action["space_reason"] = REASON_BLOCK
      if held.block_in_force(CHANNEL_DHW):
          action["dhw_power"] = 0.0
-@@ -713,6 +647,7 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
+@@ -713,6 +649,7 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
      held = held_for(coord)
      tail = held.space_settle_until
      held.expire(now)
@@ -652,7 +655,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
      if not has_hot_water(coord):
          # No tank to heat: a DHW boost or block set or restored anyway is
          # dropped here, the one place it could reach the action (#1527).
-@@ -723,19 +658,41 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
+@@ -723,19 +660,41 @@ def apply(coord: _BoostCoord, specs: BoostOverlay) -> None:
          hold_off(held, partial(block_release_reason, coord, now=now, snap=snap), now)
      base = _PLAN_BASES.get(coord)
      action: CurrentAction = {**base} if base else {}
@@ -703,7 +706,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
  def _store(coord: _BoostCoord) -> QuarantiningStore[dict[str, Any]]:
      return QuarantiningStore(
          coord.hass,
-@@ -746,27 +703,26 @@ def _store(coord: _BoostCoord) -> QuarantiningStore[dict[str, Any]]:
+@@ -746,27 +705,26 @@ def _store(coord: _BoostCoord) -> QuarantiningStore[dict[str, Any]]:
      )
  
  
@@ -745,7 +748,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
      if held.cool_off:
          payload["block_cool_off"] = True
      # #1935: the settling tail, the boosted time it was priced on, and the
-@@ -778,7 +734,7 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
+@@ -778,7 +736,7 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
              "until": held.space_settle_until.isoformat(),
              "boosted_h": None if boosted is None else boosted.total_seconds() / 3600.0,
          }
@@ -754,7 +757,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
          payload[CHANNEL_SPACE]["since"] = held.space_since.isoformat()
      # Only when on, so the store of an install that never touches it is unchanged.
      if held.ignore_extheat_block:
-@@ -786,54 +742,49 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
+@@ -786,54 +744,49 @@ def _store_payload(held: BoostState) -> dict[str, Any]:
      return payload
  
  
@@ -839,7 +842,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
  
  
  def _restored_length(channel: str, payload: Mapping[str, Any] | None) -> timedelta:
-@@ -860,13 +811,8 @@ def _restore_settle(held: BoostState, raw: Mapping[str, Any], now: datetime) ->
+@@ -860,13 +813,8 @@ def _restore_settle(held: BoostState, raw: Mapping[str, Any], now: datetime) ->
                                and held.space_boosted is not None else None)
      space = raw.get(CHANNEL_SPACE)
      since = _parse_until(space.get("since")) if isinstance(space, Mapping) else None
@@ -854,7 +857,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
  
  
  _HYBRID = "hybrid source flags"
-@@ -969,8 +915,10 @@ async def restore_session(
+@@ -969,8 +917,10 @@ async def restore_session(
      The away half's inputs pass through to ``away_mode.restore_override``
      (#1739); the boost half keeps only the coordinator's public surface.
      """
@@ -867,7 +870,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
      await restore_pace(coord.hass, coord.entry.entry_id, solve_gate.gate_for(coord))
      if hybrid_source.configured(config):
          hybrid_source.adopt(coord, hybrid_source.flags_from(await load_mapping(_hybrid_store(coord), _HYBRID)))
-@@ -1142,7 +1090,7 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> st
+@@ -1142,7 +1092,7 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> st
          return RELEASE_DISINFECTION
      if not getattr(snap, "cycle_refused", False) and _due_inside_horizon(coord):
          return RELEASE_LEGIONELLA
@@ -876,7 +879,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
      floor = getattr(snap.params, "dhw_min_temp", None)
      if (
          temp is not None
-@@ -1154,21 +1102,35 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> st
+@@ -1154,21 +1104,35 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime, resume: bool = False) -> st
      return None
  
  
@@ -910,10 +913,10 @@ index 08f2e4b8e4..ac8f67ab88 100644
 +        return [(float(air), floors[0]) for air in (snap.room_c(), lower) if air is not None]
 +    read = []
 +    for i, (group, floor) in enumerate(zip(snap.params.zone_groups, floors)):
-+        air = rooms.measured_c([r for r in listed if r.entity_id in group.rooms], False)
++        air = rooms.measured_c([r for r in listed if r.entity_id in group.rooms], False) if group.emitter_share > 0.0 else None
 +        if air is None and i == 0:
 +            air = snap.room_c()
-+        if air is not None and group.emitter_share > 0.0:
++        if air is not None:
 +            read.append((float(air), floor))
 +    return read
 +
@@ -921,7 +924,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
  def block_release_reason(
      coord: Any, channel: str, now: datetime | None = None, snap: Any = None, *, resume: bool = False
  ) -> str | None:
-@@ -1188,8 +1150,7 @@ def block_release_reason(
+@@ -1188,8 +1152,7 @@ def block_release_reason(
          if why is not None:
              return why
      elif channel == CHANNEL_SPACE:
@@ -931,7 +934,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
          if why is not None:
              return why
      action = snap.action or {}
-@@ -1210,9 +1171,9 @@ def hold_off(held: BoostState, reason_of: Callable[..., str | None], now: dateti
+@@ -1210,9 +1173,9 @@ def hold_off(held: BoostState, reason_of: Callable[..., str | None], now: dateti
      the cycle's snapshot; ``apply`` skips the verdict with none.
      """
      for channel in list(held.held_off):
@@ -944,7 +947,7 @@ index 08f2e4b8e4..ac8f67ab88 100644
              continue
          prior = held.held_off.get(channel)
 diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index 0aef0378c5..ecb364e996 100644
+index 0aef0378c5..62cfc9b7f9 100644
 --- a/custom_components/heatpump_optimizer/coordinator.py
 +++ b/custom_components/heatpump_optimizer/coordinator.py
 @@ -195,7 +195,7 @@ from .external_heat import (
@@ -1002,16 +1005,7 @@ index 0aef0378c5..ecb364e996 100644
      await number_restore.async_release_on_off(coord.hass, coord.entry, _ctx_of(coord)._config)
      return stale
  
-@@ -2890,6 +2890,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
-         entry through the constructor (#1739); everything else starts empty.
-         """
-         self._mode: str = MODE_AUTO
-+        #: The mode in force the learners and the ledger were last told (``_mode_moved``); None: none since the start.
-+        self._mode_told: str | None = None
-         # Populated during setup from the manifest so the device registry
-         # reports the real integration version.
-         self.integration_version: str | None = None
-@@ -2958,10 +2960,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -2958,10 +2958,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              entry.entry_id,
              lambda: _ctx_of(self)._thermal_params,
              ctx._config,
@@ -1024,7 +1018,7 @@ index 0aef0378c5..ecb364e996 100644
          )
  
      def _init_learned(self, hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
-@@ -3175,6 +3177,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3175,6 +3175,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
      def mode(self) -> str:
          """Return current operation mode."""
          return self._mode
@@ -1036,7 +1030,7 @@ index 0aef0378c5..ecb364e996 100644
      # -- collaborator interfaces (#1739) --------------------------------------
      #
      # The collaborators used to reach these private members directly; each
-@@ -3199,8 +3206,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3199,8 +3204,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              MODE_OFF: {"mode": "off", "power_normalized": 0.0, "heat_pump_on": False,
                         "setpoint": ctx._opt_config.min_temp, "displace_value": self._ecl110_displace_min,
                         "space_reason": REASON_UNTAGGED, "dhw_reason": REASON_UNTAGGED},
@@ -1047,7 +1041,7 @@ index 0aef0378c5..ecb364e996 100644
              now, state, params = dt_util.now(), ctx._current_state, ctx._thermal_params
              row = apply_fixed_pin(row, override.judge_now(
                  plan_step_start(now), ctx._opt_config.dt_hours, self._floor_rails(now),
-@@ -3233,11 +3240,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3233,11 +3238,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              tp, seen = ctx._thermal_params, [self.hass.states.get(eid) if isinstance(eid := ctx._config.get(key), str) else None for key in LIVE_KEYS]
              st = pump_arbiter.state_for(self).live.at((dt_util.utcnow().replace(second=0, microsecond=0), dict(vars(st)), tp.one_store, tp.combi_read_lower_probe, seen), lambda: live_state(st, _live_reader(self), tp.one_store, tp.combi_read_lower_probe))
          return pump_arbiter.ArbiterInputs(
@@ -1061,7 +1055,7 @@ index 0aef0378c5..ecb364e996 100644
  
      def diagnostics_state(self) -> CoordinatorDiagnostics:
          """What diagnostics may read about this instance, as one view (#1739)."""
-@@ -3467,10 +3474,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3467,10 +3472,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          """
          ctx = getattr(self, "_ctx", self)
          vvc_entity = ctx._config.vvc_pump_entity
@@ -1074,7 +1068,7 @@ index 0aef0378c5..ecb364e996 100644
              return
          now = dt_util.now()
          params = ctx._thermal_params
-@@ -3832,11 +3839,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3832,11 +3837,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          actuated = False
          try:
              await self._async_read_inputs()
@@ -1088,7 +1082,7 @@ index 0aef0378c5..ecb364e996 100644
                  boost.adopt_plan(self, self._fixed_mode_action())
              # #237: everything below writes to the world, and a plan cut
              # before a reload must not land on the instance that replaced us.
-@@ -3881,7 +3888,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3881,7 +3886,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              _fail_update_held(err)
          finally:
              if not (actuated or self._entry_released):  # failed read still hands back (#4398)
@@ -1099,7 +1093,7 @@ index 0aef0378c5..ecb364e996 100644
              if not self._entry_released:  # a cycle that raised before its step tail still follows (#3897)
                  await _best_effort_cycle_step(functools.partial(self._legionella.follower.async_follow_missed, pump_arbiter.state_for(self).tail_lock), "Disinfection follower skipped: %s")
              self._refresh_task = None
-@@ -3891,9 +3900,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3891,9 +3898,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
      async def _actuate_plan(self) -> solve_gate.Steps:
          """Overlay on the plan base, publish a plan just solved, apply the action, then run the step tail."""
          held = pump_arbiter.state_for(self)
@@ -1111,7 +1105,7 @@ index 0aef0378c5..ecb364e996 100644
          await self._apply_action()
          async with held.tail_lock:
              await held.run_tail(self._async_step_tail)
-@@ -3901,7 +3911,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3901,7 +3909,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
  
      async def async_apply_held(self) -> None:
          """A timed duty switch's toggle: actuate and publish the plan in hand (N-solve-recompute)."""
@@ -1121,7 +1115,7 @@ index 0aef0378c5..ecb364e996 100644
              return await self.async_request_refresh()
          await self._actuate_plan()
          await _publish_uncycled(self)
-@@ -3914,6 +3925,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3914,6 +3923,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
      async def _async_read_inputs(self) -> None:
          """Every refresh's reads, in order: sensors, prices, weather, irradiance, price shape."""
          await self._update_current_state()
@@ -1131,7 +1125,7 @@ index 0aef0378c5..ecb364e996 100644
          # Raises UpdateFailed once no published price covers now -- see _fetch_tibber_prices.
          recovered = await self._fetch_tibber_prices()
          issues.log_price_recovered(recovered, self.last_update_success)
-@@ -3941,7 +3955,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3941,7 +3953,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          """
          handover, self._reload_handover = self._reload_handover, None
          await boost.session_restored(self)
@@ -1140,7 +1134,7 @@ index 0aef0378c5..ecb364e996 100644
              _LOGGER.debug(
                  "First refresh republishes the pre-reload plan; the real "
                  "solve follows in the background"
-@@ -3954,7 +3968,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -3954,7 +3966,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                  "First refresh completed without a solve; the real solve "
                  "follows in the background"
              )
@@ -1149,7 +1143,7 @@ index 0aef0378c5..ecb364e996 100644
              self.entry.async_on_unload(async_call_later(self.hass, 120.0 * _interval_in_force(self), late))
              return solve_gate.mark_first_solve_pending(self._build_data_dict(), timedelta(minutes=_interval_in_force(self), seconds=PROCESS_REPLY_TIMEOUT_S))
          except (UpdateFailed, ConfigEntryAuthFailed):
-@@ -4034,7 +4048,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -4034,7 +4046,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          a window is detected open, holding the comfort floor heats the street."""
          relax = self._learned.vent_cusum.tripped and _ctx_of(self)._config.open_window_relax_enabled
          return tuple(by for on, by in (
@@ -1158,7 +1152,7 @@ index 0aef0378c5..ecb364e996 100644
              (relax, OPEN_WINDOW_RELAX_C),
          ) if on)
  
-@@ -4067,7 +4081,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -4067,7 +4079,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          hybrid_source.observe(self, reading=reading)
          quiet = quiet_windows.compose_with_silent(
              caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours,
@@ -1167,7 +1161,7 @@ index 0aef0378c5..ecb364e996 100644
          room_heat_forecast = room_source.forecast(room_source.states_for(self), ctx._config, params, n, config.dt_hours, cooling=bool(self._pump_signals.mode.cooling))
          return solve_record.SolveRecord(config, params, SolveInputs(
              **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
-@@ -4078,7 +4092,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -4078,7 +4090,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                  space_pins=space_pins, dhw_pins=dhw_pins, power_caps_extra=quiet.caps, power_caps_reasons=quiet.cap_reasons,
                  # T5 (#16 #54): the comfort floor's gated adjustments; None is byte-inert.
                  **rooms.floor_limits(rooms.hold(self, rooms.resolve(  # #3616: plus a short room's lift
@@ -1176,7 +1170,7 @@ index 0aef0378c5..ecb364e996 100644
                      config, state.room_temperature, solve_now, zone_temps=state.zone_temperatures)), self._confidence_margins(n), config, solve_now, n),
                  min_temp_floors=self._mold_floor_series(horizon.outdoor_temps),
                  # v5.3.0: never promise heat the pump's current mode cannot
-@@ -4105,7 +4119,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -4105,7 +4117,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          return SolvePipeline(SolveReads(
              clock=lambda: dt_util.now(),
              gate=lambda: solve_gate.gate_for(self),
@@ -1185,7 +1179,7 @@ index 0aef0378c5..ecb364e996 100644
              released=lambda: self._entry_released,
              stopping=lambda: solve_gate.worker_stopping(self.hass),
              horizon=lambda now: self._forecast_arrays(now),
-@@ -4160,23 +4174,34 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -4160,23 +4172,35 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          _schedule_next_cycle(self)
          self._adopt_system_identification()
          # Run once the plan is out: the weekly fuse advisor (#3), else one price tile (T6 #39).
@@ -1204,10 +1198,11 @@ index 0aef0378c5..ecb364e996 100644
 -        await off_restore.async_mode_change(self.hass, self.entry, _ctx_of(self)._config, was, mode)
 +    async def _mode_moved(self) -> None:
 +        """Tell everybody who judges the mode in force that it changed, whoever changed it: a choice, a wish, presence."""
-+        was, mode = self._mode_told, self.plan_mode
++        held = boost.held_for(self)
++        was, mode = held.mode_told, self.plan_mode
 +        if was == mode:
 +            return
-+        self._mode_told = mode
++        held.mode_told = mode
 +        boost.note_mode_change(self, was, mode)  # #1935: the mode's settling tail; ADR-005: told a restored one
 +        if was is not None:
 +            await off_restore.async_mode_change(self.hass, self.entry, _ctx_of(self)._config, was, mode)
@@ -1220,14 +1215,14 @@ index 0aef0378c5..ecb364e996 100644
 +    async def async_set_mode(self, mode: str, *, refresh: bool = True) -> None:
 +        """Set the operation mode, once a startup load has landed (R6)."""
 +        await self._accuracy_store.async_wait_for_read()
-+        if self._mode_told is None:
++        if boost.held_for(self).mode_told is None:
 +            await self._mode_moved()
 +        self._mode = mode  # before the await: a choice made while Off restores is the newer one (#4751)
 +        await self._mode_moved()
          _LOGGER.info("Operation mode set to: %s", mode)
          await self._async_save_accuracy()
          if refresh:
-@@ -5170,7 +5195,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -5170,7 +5194,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          self._ecl110_last_payload = {}  # one held back or failed, or sent in part, leaves no displace known in force: owed
          if await heat_curve.publish(
              self.hass, self.entry, getattr(self, "_ctx", self)._config, displace_int, legacy_payload,
@@ -1236,7 +1231,7 @@ index 0aef0378c5..ecb364e996 100644
          ):
              self._ecl110_last_payload = legacy_payload
              self._ecl110_current_displace = float(displace_int)
-@@ -5178,7 +5203,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -5178,7 +5202,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
      async def async_publish_current_action(self, reason: str = "optimizer", *, boundary: bool = False, still: Callable[[], bool] = lambda: True) -> None:
          """Publish the current action's MQTT command: the cycle's supply, the displace less
          the peak guard's nudge while it suppresses; at a step ``boundary`` only a change."""
@@ -1245,7 +1240,7 @@ index 0aef0378c5..ecb364e996 100644
              return
          nudge = PEAK_GUARD_DISPLACE_NUDGE_C if self._peak_guard.suppressing else 0.0
          await self.async_publish_ecl110_command(displace_value=float(action.get("displace_value", 0.0)) - nudge,
-@@ -5190,9 +5215,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -5190,9 +5214,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
      def _cut_action(self, by: HeatPumpOptimizer | None = None) -> None:
          self._pipeline.cut(by)
  
@@ -1264,7 +1259,7 @@ index 0aef0378c5..ecb364e996 100644
  
      async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
          """Step-derived writers (best-effort); True if a write is still owed (#4409)."""
-@@ -5215,7 +5248,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -5215,7 +5247,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          """Write the valve target in ``smart_write`` mode; True while a write failed (#4409)."""
          ctx = getattr(self, "_ctx", self)
          params = ctx._thermal_params
@@ -1273,7 +1268,7 @@ index 0aef0378c5..ecb364e996 100644
              return False
          entity_id = ctx._config.mixing_valve_write_entity
          if not entity_id:
-@@ -5250,7 +5283,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -5250,7 +5282,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          """True when the plan is older than three solve cycles (min 90 min)."""
          age = self._plan_age_minutes()
          limit = plan_stale_limit_minutes(self.effective_config)
@@ -1282,7 +1277,7 @@ index 0aef0378c5..ecb364e996 100644
  
      async def _apply_action(self) -> None:
          """Apply current action as (heat_pump_on, displace_value)."""
-@@ -5261,7 +5294,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -5261,7 +5293,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          )
          await _best_effort_cycle_step(lambda: early_cutoff.arm(early_cutoff.state_for(self), self.arbiter_inputs, boost.held_for(self), self.entry.async_on_unload, interval_min=_interval_in_force(self), entry=self.entry, spawn=self.tasks.spawn, frost_off=lambda: frost_hold.take_off(pump_arbiter.state_for(self), self.arbiter_inputs())), "Early cut-off arm skipped: %s")
          stale = await _async_hand_back(self)
@@ -1291,7 +1286,7 @@ index 0aef0378c5..ecb364e996 100644
              return
          if stale:
              # The plan's "cheap hour" may now be the peak: stop actuating, as with
-@@ -5638,7 +5671,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -5638,7 +5670,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          result = self._optimization_result
  
          data: Payload = {
@@ -1300,7 +1295,7 @@ index 0aef0378c5..ecb364e996 100644
              "current_action": self._current_action,
              "last_optimization": self._last_optimization,
              "next_optimization": self._next_optimization,
-@@ -5668,7 +5701,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -5668,7 +5700,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          ctx, cooling = _ctx_of(self), pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
          data["heat_pump_power_series"], data["house_power_series"] = _power_windows(self)
          data = {
@@ -1309,7 +1304,7 @@ index 0aef0378c5..ecb364e996 100644
              **_energy_totals_view(self._energy_totals), **wood_fuel_price(ctx._config),
              **hybrid_source.coordinator_payload(
                  ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self),
-@@ -5795,7 +5828,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -5795,7 +5827,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          self._peak_tracker = PeakTracker.from_dict(stored.get("peaks"))
          if isinstance(stored_mode := stored.get("mode"), str) and stored_mode in OPERATION_MODES:
              self._mode = stored_mode
@@ -1317,7 +1312,7 @@ index 0aef0378c5..ecb364e996 100644
          ctx = _ctx_of(self)
          self._comfort_learner = ComfortLearner.from_dict(stored.get("comfort"), ctx._config.comfort_weight)
          self._apply_comfort_weight()
-@@ -5958,7 +5990,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -5958,7 +5989,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          Raw ``now`` read an override expiring mid-step as inactive while the live plan still forced it.
          """
          override = self._manual_override
@@ -1326,7 +1321,7 @@ index 0aef0378c5..ecb364e996 100644
  
      async def async_apply_manual_plan(
          self, override: ManualOverride
-@@ -6860,25 +6892,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -6860,25 +6891,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              attributes = {}
          return getattr(state, "state", None), attributes
  
@@ -1354,7 +1349,7 @@ index 0aef0378c5..ecb364e996 100644
          comfort_at = away_mode.comfort_lookup(ctx._opt_config, self.hass, ctx._config.holiday_calendar_entity, now)
          resolved = await away_mode.resolve(
              config,
-@@ -6891,16 +6913,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -6891,16 +6912,17 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
              estimate_recovery=_recovery_off_loop(
                  self.hass, self._thermal_model, ctx._current_state
              ),
@@ -1377,7 +1372,7 @@ index 0aef0378c5..ecb364e996 100644
          return self._away_state
  
      async def async_set_away(
-@@ -6911,15 +6934,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -6911,15 +6933,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
      ) -> None:
          """Persist the Plan-page override. The only writer of that store."""
          await boost.session_restored(self)
@@ -1397,7 +1392,7 @@ index 0aef0378c5..ecb364e996 100644
          await away_mode.persist_override(self, self._away_state)
          if refresh:
              await self.async_request_refresh()
-@@ -7187,7 +7205,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7187,7 +7204,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          score will use reads the upper floor.
          """
          ctx = getattr(self, "_ctx", self)
@@ -1406,7 +1401,7 @@ index 0aef0378c5..ecb364e996 100644
              return
          if self._sysid.active:
              # A step-response experiment overrides the plan for its
-@@ -7226,7 +7244,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7226,7 +7243,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          model with errors it never made.
          """
          ctx = getattr(self, "_ctx", self)
@@ -1415,7 +1410,7 @@ index 0aef0378c5..ecb364e996 100644
              return None
          # #1935: the channel overlay leaves ``_mode`` "auto" while it governs
          # the action, so the gate above cannot see it — the same
-@@ -7724,7 +7742,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+@@ -7724,7 +7741,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
          map with no evidence writes NOTHING: None is never a frequency.
          """
          entity_id = getattr(self, "_ctx", self)._config.compressor_freq_entity
@@ -1424,7 +1419,7 @@ index 0aef0378c5..ecb364e996 100644
                  or fault_hold.held(self.entry) or not delivers_to(self.hass.states.get(entity_id)):  # a skipped write is never recorded (D16-s1-05)
              return False
          _reported, hz_min, hz_max, _source = self._freq_entity_reading()
-@@ -8145,7 +8163,7 @@ def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, base: sol
+@@ -8145,7 +8162,7 @@ def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, base: sol
          hybrid_source.forecast(ctx._config, hybrid_source.flags_of(coord), _live_reader(coord), len(horizon.prices), cooling=bool(coord._pump_signals.mode.cooling))[0] if hybrid_source.configured(ctx._config) else None,
          coord._accuracy.draw, rooms.lift_of(coord), coord._confidence_margins(len(horizon.prices)),
          (coord._indoor_humidity_value(), ctx._current_state.room_temperature, (ctx._config.target_temperature if base is None else base.config.target_temp)),
@@ -1504,6 +1499,18 @@ index 0fa4fc56f9..5d93dbff6e 100644
      if (held.block_active(boost.CHANNEL_DHW, now) and blocked_at is not None
              and utc_elapsed_seconds(blocked_at, started) > 0):
          return "hand"
+diff --git a/custom_components/heatpump_optimizer/payload.py b/custom_components/heatpump_optimizer/payload.py
+index 82efad3e7a..3531407a1a 100644
+--- a/custom_components/heatpump_optimizer/payload.py
++++ b/custom_components/heatpump_optimizer/payload.py
+@@ -890,6 +890,7 @@ class PlanViews(TypedDict, total=False):
+ 
+ class AssemblerSlice(TypedDict, total=False):
+     mode: str
++    mode_in_force: str
+     current_action: CurrentAction
+     last_optimization: datetime | None
+     next_optimization: datetime | None
 diff --git a/custom_components/heatpump_optimizer/plan_breach.py b/custom_components/heatpump_optimizer/plan_breach.py
 index d56d37e15a..99a0ebc20f 100644
 --- a/custom_components/heatpump_optimizer/plan_breach.py
@@ -1623,15 +1630,15 @@ index 5c547c3c9c..8c91471c7a 100644
  def _cooling_unswitched(inp: Any) -> bool:
 diff --git a/custom_components/heatpump_optimizer/wishes.py b/custom_components/heatpump_optimizer/wishes.py
 new file mode 100644
-index 0000000000..82021a7a21
+index 0000000000..faedb48e04
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/wishes.py
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,207 @@
 +"""What a person asked for until when: one record, one table of its kinds, one answer to "has it ended"."""
 +from __future__ import annotations
 +
 +from collections.abc import Callable, Mapping
-+from dataclasses import dataclass, field, replace
++from dataclasses import asdict, dataclass, field, replace
 +from datetime import datetime, timedelta
 +from typing import Any, NamedTuple
 +from weakref import WeakKeyDictionary
@@ -1651,7 +1658,8 @@ index 0000000000..82021a7a21
 +#: What a wish lies on, and so where it ends. On the running action: at its minute, whoever opens the book.
 +#: On the plan, or on the state of the house a plan was made for: at the start of a cycle, which makes the next one.
 +#: A plan made for another state of the house does not outlive it (``BoostState.void``); one made for a wish does.
-+ON_ACTION, ON_PLAN, ON_HOUSE = "action", "plan", "house"
++#: (The plan's word, "plan", comes with its first kind.)
++ON_ACTION, ON_HOUSE = "action", "house"
 +
 +#: What a wish may wait for.
 +OFF, PAUSE, PUMP_MODE = "off", "pause", "pump_mode"
@@ -1706,7 +1714,7 @@ index 0000000000..82021a7a21
 +        length = self.length
 +        return {"until": None if self.until is None else self.until.isoformat(),
 +                **({} if length is None else {"hours": length.total_seconds() / 3600.0}),
-+                **{name: getattr(self, name) for name in self.row.figures}}
++                **{name: figure for name, figure in asdict(self).items() if name in self.row.figures}}
 +
 +    def ended(self, now: datetime) -> bool:
 +        return self.until is not None and utc_elapsed_seconds(self.until, now) <= 0
@@ -1743,10 +1751,6 @@ index 0000000000..82021a7a21
 +
 +    def get(self, kind: str, target: str) -> Wish | None:
 +        return self.held.get((kind, target))
-+
-+    def asked(self, kind: str, target: str) -> Wish | None:
-+        """What holds for ``target``: its own wish, which is newer than the house's (``put``), else the house's."""
-+        return self.get(kind, target) or self.get(kind, HOUSE)
 +
 +    def live(self, kind: str, target: str, now: datetime) -> bool:
 +        wish = self.get(kind, target)
@@ -1837,3 +1841,18 @@ index 0000000000..82021a7a21
 +        if self._drop is not None:
 +            self._drop()
 +            self._drop = None
+diff --git a/tests/seam_map.json b/tests/seam_map.json
+index 04a91db8e5..614d161c5c 100644
+--- a/tests/seam_map.json
++++ b/tests/seam_map.json
+@@ -73,7 +73,9 @@
+   "_ecl110_view": "views",
+   "_effective_cycling_cost": "core",
+   "_entity_state": "core",
+-  "_expire_away_override": "core",
++  "_mode_moved": "core",
++  "standing": "core",
++  "plan_mode": "core",
+   "_external_heat_config": "core",
+   "_external_heat_forecast": "core",
+   "_external_heat_override": "core",

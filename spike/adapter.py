@@ -54,7 +54,7 @@ def init(s, until=None, length=None, blocked=None, block_length=None, **k):
     for name, v in (("until", until), ("length", length), ("blocked", blocked), ("block_length", block_length)): getattr(s, name).update(v or {})
 B.__init__ = init
 _overlay = boost.overlay
-def overlay(action, held, specs=None, **k): return _overlay(action, held, specs or boost.BoostOverlay(**k))
+def overlay(action, held, specs=None, now=None, **k): return _overlay(action, held, specs or boost.BoostOverlay(**k), now or dt_util.now())
 boost.overlay = overlay
 
 # The away switch's old spellings: fields of AwayState over the wish of the coordinator it hangs on.

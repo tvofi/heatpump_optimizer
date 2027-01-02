@@ -20,10 +20,13 @@ async def quick(_hass, optimizer, inputs, *_a, **_k):  # who writes when, not ho
 
 cmod._await_optimize = quick
 M, H = timedelta(minutes=1), timedelta(hours=1)
+w.ON_PLAN = "plan"
 w.KINDS["pause"] = w.Kind(w.ON_HOUSE, mode="off", waits=())
 w.KINDS["room"] = w.Kind(w.ON_PLAN, endless=True, waits=(w.OFF, w.PAUSE, w.AWAY, w.BLOCK, w.BOOST), figures=("value",))
 w.KINDS["hot_water_by"] = w.Kind(w.ON_PLAN, wakes=H, waits=(w.OFF, w.PAUSE, w.BLOCK), figures=("value",))
 COORD, TOLD = [], []
+# its reader of the record: a target's own wish, which is newer than the house's (``put``), else the house's
+w.Wishes.asked = lambda self, kind, target: self.get(kind, target) or self.get(kind, w.HOUSE)
 
 # the room wish's reader: the plan's target and floor, per step, while it lasts
 _target, _bounds = opt.OptimizationConfig.get_comfort_temp, opt.OptimizationConfig.get_temp_bounds
