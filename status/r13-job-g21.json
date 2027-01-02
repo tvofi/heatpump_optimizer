@@ -1,6 +1,10 @@
 {
-  "state": "claimed",
-  "worker_conv": "cloud-4",
-  "updated_at": "2027-01-02T14:16:52Z",
-  "note": "claimed by cloud-4"
+  "state": "done",
+  "worker_conv": "6c4d472727295eaae05e7f91e5ff657c",
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r13-nzone-publish-2",
+    "refs/heads/probe/agy-g21"
+  ],
+  "updated_at": "2027-01-02T16:54:49Z",
+  "note": "done by cloud-4: 461d13af4a (probe e6b6527854); all 13 checks rc=0; structure/card_drift/mutation_table(0)/features(6454)/surface(1475)/entities(3529)/doc_claims(493)/guard_pins(1248); archscore +0.0014 IMPROVES"
 }
