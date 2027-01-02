@@ -1,0 +1,4 @@
+# sha: 96d11111bad05732664f53ee36a347b67819d247
+# cmd: PYTHONPATH=tests/hastub python3 -u tests/env_drift.py --claims-only f67d358409ef8a012915dd41788f54f71f779ac5
+claims hygiene: f67d358409ef8a012915dd41788f54f71f779ac5 ok
+# rc: 0

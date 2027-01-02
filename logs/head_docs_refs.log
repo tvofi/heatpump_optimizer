@@ -1,0 +1,34 @@
+# sha: 96d11111bad05732664f53ee36a347b67819d247
+# cmd: timeout 120 PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round10/D6/s2/docs_refs.py
+# wt: wt-head
+
+=== Entities and platforms ===
+
+-- Platform registration
+  ok   every member of the test stub's Platform exists in Home Assistant's own
+  ok   every entry of PLATFORM_LIST is a real Home Assistant platform
+  ok   diagnostics.py exists
+  ok   diagnostics is NOT forwarded as a platform
+  ok   the binary_sensor platform is registered
+  ok   the binary_sensor module exists and sets up entries
+  ok   the button platform is registered
+  ok   the button module exists and sets up entries
+  ok   the sensor platform declares PARALLEL_UPDATES = 0
+  ok   the binary_sensor platform declares PARALLEL_UPDATES = 0
+  ok   the button platform declares PARALLEL_UPDATES = 0
+  ok   the climate platform declares PARALLEL_UPDATES = 1
+  ok   the switch platform declares PARALLEL_UPDATES = 1
+  ok   the datetime platform declares PARALLEL_UPDATES = 1
+
+-- Sensors
+RESULT produced_entities=84 count
+RESULT entity_true=19 count
+RESULT entity_false=0 count
+RESULT service_true=3 count
+RESULT service_false=0 count
+RESULT link_true=158 count
+RESULT link_false=0 count
+RESULT thread_factor=1.000
+RESULT load1=13.12
+RESULT swapins=0
+# rc: 0

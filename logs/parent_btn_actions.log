@@ -1,0 +1,25 @@
+# sha: 8ef45c567198e4c7623eeb3fdc1b214b400bd2f7
+# cmd: timeout 120 PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round11/D10/s1/btn_actions.py
+# wt: wt-parent
+CASE sysid_disabled: raised=ServiceValidationError bg=None phase idle->idle available
+CASE diagnose_failed: raised=HomeAssistantError bg=None
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+CONTROL force_optimization no_prices: raised=HomeAssistantError
+Traceback (most recent call last):
+  File "/srv/ci/agy/r1-ha-rules/wt-parent/dev/audit/rounds/round11/D10/s1/btn_actions.py", line 196, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/home/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/srv/ci/agy/r1-ha-rules/wt-parent/dev/audit/rounds/round11/D10/s1/btn_actions.py", line 170, in main
+    services.async_register_services(hass)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'heatpump_optimizer.services' has no attribute 'async_register_services'. Did you mean: 'async_setup_services'?
+# rc: 1

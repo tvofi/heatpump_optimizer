@@ -1,0 +1,18 @@
+# sha: 8ef45c567198e4c7623eeb3fdc1b214b400bd2f7
+# cmd: timeout 120 PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round11/D12/s3/surfaces.py --entry --cell switch:switch
+# wt: wt-parent
+Traceback (most recent call last):
+  File "/srv/ci/agy/r1-ha-rules/wt-parent/dev/audit/rounds/round11/D12/s3/surfaces.py", line 496, in <module>
+    main()
+    ~~~~^^
+  File "/srv/ci/agy/r1-ha-rules/wt-parent/dev/audit/rounds/round11/D12/s3/surfaces.py", line 462, in main
+    rows = [run_cell(n, reference=a.reference, drop_pv=a.perturb == "drop-pv", setup=a.setup, entry=a.entry)
+            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/ci/agy/r1-ha-rules/wt-parent/dev/audit/rounds/round11/D12/s3/surfaces.py", line 415, in run_cell
+    why.extend(entry_services(hass))
+               ~~~~~~~~~~~~~~^^^^^^
+  File "/srv/ci/agy/r1-ha-rules/wt-parent/dev/audit/rounds/round11/D12/s3/surfaces.py", line 263, in entry_services
+    services.async_register_services(hass)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'heatpump_optimizer.services' has no attribute 'async_register_services'. Did you mean: 'async_setup_services'?
+# rc: 1

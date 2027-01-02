@@ -1,0 +1,17 @@
+# sha: f67d358409ef8a012915dd41788f54f71f779ac5
+# cmd: timeout 120 PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round4/D12/services_cells.py
+# wt: wt-base
+Traceback (most recent call last):
+  File "/srv/ci/agy/r1-ha-rules/wt-base/dev/audit/rounds/round4/D12/services_cells.py", line 166, in <module>
+    sys.exit(main(sys.argv[1:]))
+             ~~~~^^^^^^^^^^^^^^
+  File "/srv/ci/agy/r1-ha-rules/wt-base/dev/audit/rounds/round4/D12/services_cells.py", line 81, in main
+    matrix = _cell_pairs(shrink)
+  File "/srv/ci/agy/r1-ha-rules/wt-base/dev/audit/rounds/round4/D12/services_cells.py", line 63, in _cell_pairs
+    matrix = [c for c in cellmod.enumerate_cells()
+                         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/srv/ci/agy/r1-ha-rules/wt-base/dev/audit/rounds/round4/D12/cells.py", line 292, in enumerate_cells
+    ecl["ecl110_displace_set_topic"] = const.DEFAULT_ECL110_DISPLACE_SET_TOPIC
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'heatpump_optimizer.const' has no attribute 'DEFAULT_ECL110_DISPLACE_SET_TOPIC'
+# rc: 1

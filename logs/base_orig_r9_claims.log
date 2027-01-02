@@ -1,0 +1,12 @@
+# sha: f67d358409ef8a012915dd41788f54f71f779ac5
+# cmd: timeout 120 PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round9/D6/s1/claims.py
+# wt: wt-base
+Traceback (most recent call last):
+  File "/srv/ci/agy/r1-ha-rules/wt-base/dev/audit/rounds/round9/D6/s1/claims.py", line 268, in <module>
+    idle_mode = opt_mod.HeatPumpOptimizer._idle_action(_fake)["mode"]
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/srv/ci/agy/r1-ha-rules/wt-base/custom_components/heatpump_optimizer/optimizer.py", line 6095, in _idle_action
+    "setpoint": self.config.in_force_at(when).target_temp,
+                ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'in_force_at'
+# rc: 1

@@ -1,0 +1,29 @@
+# sha: f67d358409ef8a012915dd41788f54f71f779ac5
+# cmd: timeout 120 PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round10/D6/s3/svc_claims.py
+# wt: wt-base
+Traceback (most recent call last):
+  File "/srv/ci/agy/r1-ha-rules/wt-base/dev/audit/rounds/round10/D6/s3/svc_claims.py", line 26, in <module>
+    S.async_register_services(_H())
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/srv/ci/agy/r1-ha-rules/wt-base/custom_components/heatpump_optimizer/services.py", line 1512, in async_register_services
+    async_register_admin_service(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        hass,
+        ^^^^^
+    ...<3 lines>...
+        schema=SERVICE_SCHEMA_SET_THERMAL_PARAMS,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/srv/ci/agy/r1-ha-rules/wt-base/tests/hastub/homeassistant/helpers/service.py", line 49, in async_register_admin_service
+    hass.services.async_register(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        domain,
+        ^^^^^^^
+    ...<3 lines>...
+        supports_response,
+        ^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: _Svc.async_register() takes from 4 to 5 positional arguments but 6 were given
+# rc: 1

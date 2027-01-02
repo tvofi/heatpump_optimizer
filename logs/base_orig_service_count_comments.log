@@ -1,0 +1,41 @@
+# sha: f67d358409ef8a012915dd41788f54f71f779ac5
+# cmd: timeout 120 PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round10/D5/leads/service_count_comments.py
+# wt: wt-base
+Traceback (most recent call last):
+  File "/srv/ci/agy/r1-ha-rules/wt-base/dev/audit/rounds/round10/D5/leads/service_count_comments.py", line 70, in <module>
+    asyncio.run(integ._async_register_services(hass))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/home/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/runner/.local/share/uv/python/cpython-3.14.11-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/srv/ci/agy/r1-ha-rules/wt-base/custom_components/heatpump_optimizer/__init__.py", line 382, in _async_register_services
+    (await _async_lazy(hass, "services")).async_register_services(hass)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/srv/ci/agy/r1-ha-rules/wt-base/custom_components/heatpump_optimizer/services.py", line 1512, in async_register_services
+    async_register_admin_service(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        hass,
+        ^^^^^
+    ...<3 lines>...
+        schema=SERVICE_SCHEMA_SET_THERMAL_PARAMS,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/srv/ci/agy/r1-ha-rules/wt-base/tests/hastub/homeassistant/helpers/service.py", line 49, in async_register_admin_service
+    hass.services.async_register(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        domain,
+        ^^^^^^^
+    ...<3 lines>...
+        supports_response,
+        ^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: _counting() takes from 3 to 4 positional arguments but 5 were given
+# rc: 1

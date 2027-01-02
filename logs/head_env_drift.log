@@ -1,0 +1,5 @@
+# sha: 96d11111bad05732664f53ee36a347b67819d247
+# cmd: PYTHONPATH=tests/hastub python3 -u tests/env_drift.py --all
+# wt: wt-head
+RECORD PR CLAIMS: tests/golden/card_claimed_drift.txt differs from the baseline's list, but this branch's three-dot cannot move a card state, so it cannot have written that list for this diff. It is about to add or DELETE a claim it did not write -- and a squash-merge applies that deletion to the baseline. Restore the file to the baseline's content.
+# rc: 1

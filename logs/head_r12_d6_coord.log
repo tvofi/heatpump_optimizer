@@ -1,0 +1,17 @@
+# sha: 96d11111bad05732664f53ee36a347b67819d247
+# cmd: timeout 120 PYTHONPATH=tests/hastub python3 -u dev/audit/harnesses/r12_d6_coordinator_claims.py
+# wt: wt-head
+RESULT manual_plan_window=20.0 hours
+RESULT snapshot_ring=8 snapshots
+RESULT peak_guard_hysteresis=2 suppressed_steps
+RESULT echo_grace=3 suppressed_offsets
+RESULT observe_writes=0 calls
+RESULT return_gate=20.0 degC
+RESULT flow_unit_lmin=1.0 ratio
+RESULT legionella_default=7.0 days
+RESULT wood_packing_ratio=0 types_off_0.60
+RESULT combi_presets=0.0 L
+RESULT services_schema_parity=0 gaps
+RESULT entities_by_config=4 extra_entities
+RESULT exception_translation_keys=0 missing_keys
+# rc: 0

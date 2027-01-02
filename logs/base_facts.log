@@ -1,0 +1,10 @@
+# sha: f67d358409ef8a012915dd41788f54f71f779ac5
+# cmd: PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round11/D6/s6/facts.py
+# wt: wt-base-mended
+RESULT config_steps=15
+RESULT option_pages=28
+RESULT selectors=30
+RESULT entity_keys=88
+RESULT services=16
+RESULT card_de_strings=916
+# rc: 0

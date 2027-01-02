@@ -1,0 +1,12 @@
+# sha: f67d358409ef8a012915dd41788f54f71f779ac5
+# cmd: PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round11/D12/s3/surfaces.py --entry --cell switch:switch
+# wt: wt-base
+CELL switch:switch	ok	sub_min=None	
+RESULT arm=generalization
+RESULT cells=1 count
+RESULT fail_count=0 count
+RESULT wall_s=4.9 s (provisional)
+RESULT thread_factor=1.000
+RESULT load1=12.24
+RESULT swapins=22394037
+# rc: 0

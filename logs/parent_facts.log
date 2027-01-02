@@ -1,0 +1,14 @@
+# sha: 8ef45c567198e4c7623eeb3fdc1b214b400bd2f7
+# cmd: timeout 120 PYTHONPATH=tests/hastub python3 -u dev/audit/rounds/round11/D6/s6/facts.py
+# wt: wt-parent
+Traceback (most recent call last):
+  File "/srv/ci/agy/r1-ha-rules/wt-parent/dev/audit/rounds/round11/D6/s6/facts.py", line 264, in <module>
+    F = collect()
+  File "/srv/ci/agy/r1-ha-rules/wt-parent/dev/audit/rounds/round11/D6/s6/facts.py", line 249, in collect
+    svc_reg, svc_yaml = services()
+                        ~~~~~~~~^^
+  File "/srv/ci/agy/r1-ha-rules/wt-parent/dev/audit/rounds/round11/D6/s6/facts.py", line 186, in services
+    svc.async_register_services(hass)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'custom_components.heatpump_optimizer.services' has no attribute 'async_register_services'. Did you mean: 'async_setup_services'?
+# rc: 1
