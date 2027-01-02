@@ -378,7 +378,7 @@ async def renew(held: Any, wiring: Any, now: datetime) -> None:
     inp = wiring.inputs()
     time = limit(inp.config)
     switch = EntryConfig.from_mapping(inp.config).heat_pump_switch_entity
-    if (time is None or inp.entry_released or inp.mode not in const.SOLVING_MODES or inp.plan_stale
+    if (time is None or not switch or inp.entry_released or inp.mode not in const.SOLVING_MODES or inp.plan_stale
             or held.supply_held or held.supply_owed or fault_hold.held(inp.entry)
             or switch_reads(inp.hass, switch) is not False):
         return

@@ -252,7 +252,7 @@ def _stop_devices(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, conf
     limit = power_switch.limit(config)
     minutes = None if limit is None else float(limit.total_seconds() / 60.0)
     status = power_switch.proof_status(entry, config, dt_util.now())
-    switch_off = bool(config.heat_pump_switch_entity) and switch_reads(hass, config.heat_pump_switch_entity) is False
+    switch_off = (sw := config.heat_pump_switch_entity) is not None and switch_reads(hass, sw) is False
     heats_rooms = True
     if config.heat_pump_mode_entity:
         mode_hold = off_restore.held_for(entry, "pump_arbiter_mode")
