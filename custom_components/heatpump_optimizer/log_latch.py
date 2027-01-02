@@ -73,6 +73,11 @@ def log_held(
     return True
 
 
+def holds(owner: Any, key: str) -> bool:
+    """Whether :func:`log_held` holds condition ``key`` of ``owner``."""
+    return key in _HELD_CONDITIONS.get(owner, {})
+
+
 def forget_entry(hass: Any, entry: HeatPumpOptimizerConfigEntry) -> None:
     """Drop the conditions held on ``hass`` that are the leaving ``entry``'s, so a reload warns afresh.
 

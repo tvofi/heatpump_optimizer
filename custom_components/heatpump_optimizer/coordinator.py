@@ -7679,7 +7679,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # path that stopped listening — three cycles of routine MPC
             # idle must not stand control down.
             watch_active = (
-                planned_draw_runs(pump_arbiter.served_kw(self, self._pump_signals.plan_split(self._current_action))) and reported >= hz_min
+                planned_draw_runs(pump_arbiter.served_kw(self, self._pump_signals.plan_split(self._current_action), self._pump_signals)) and reported >= hz_min
                 and not defrost_interval(self._pump_signals.defrosting)
             )
             if self._freq_watchdog.note_report(reported, active=watch_active):
@@ -7719,10 +7719,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 or fault_hold.held(self.entry) or not delivers_to(self.hass.states.get(entity_id)):  # a skipped write is never recorded (D16-s1-05)
             return False
         _reported, hz_min, hz_max, _source = self._freq_entity_reading()
-        target = self._learned.freq_map.recommend(pump_arbiter.served_kw(self, split := self._pump_signals.plan_split(self._current_action)), hz_min, hz_max)
+        target = self._learned.freq_map.recommend(await pump_arbiter.lead_kw(self, split := self._pump_signals.plan_split(self._current_action), self._pump_signals), hz_min, hz_max)
         hz_min, hz_max = step_bounds(self.hass, entity_id, hz_min, hz_max)  # the rounding below stays inside (D16-s1-03)
         if target is None or hz_min > hz_max:
-            return pump_arbiter.barred(self, split)  # True: the step's own duty is still to come, and its write with it
+            return pump_arbiter.barred(self, split, self._pump_signals)  # True: the step's own duty is still to come, and its write with it
         # On the entity's step and range before the dedup: the record is the value sent (D16-s1-01).
         target = on_entity_grid(self.hass, entity_id, float(np.clip(target, hz_min, hz_max)))
         now = dt_util.now()
@@ -7759,7 +7759,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         recommended = None
         exhausted = False
         if mode != "unconfigured":
-            target = pump_arbiter.served_kw(self, self._pump_signals.plan_split(self._current_action))
+            target = pump_arbiter.served_kw(self, self._pump_signals.plan_split(self._current_action), self._pump_signals)
             recommended = self._learned.freq_map.recommend(target, hz_min, hz_max)
             # "Running flat out on faith" must be visible: the flat-out
             # answer above the map's evidence is deliberate, but the user

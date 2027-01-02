@@ -216,7 +216,7 @@ from .inputs import (
     InputReader, SetpointGrid, delivers_to, on_entity_grid, read_dhw_running, read_setpoint, reads_back, setpoint_grid, switch_reads,
     setpoint_range_c, write_setpoint_c,
 )
-from .log_latch import log_held
+from .log_latch import holds, log_held
 from .payload import REASON_LEGIONELLA, CurrentAction
 from .runs import supply_settled, switch_age
 from .plan_step import PLAN_STEP_MINUTES, plan_step_index, plan_step_start, planned_value as _planned_room
@@ -423,11 +423,8 @@ def duty_mode(config: Any) -> str:
 def step_duty(result: Any, now: datetime) -> str | None:
     """``dhw``, ``space``, ``both`` or ``idle`` for the plan step covering now.
 
-    Each circuit's draw is read by the plan's own running rule
-    (``planned_draw_runs``), with the plan's own floor as its
-    ``modulation_floor`` argument, so the duty the arbiter serves is the duty
-    the plan booked. No caller supplies a threshold: one that did split the two
-    circuits on two numbers (R9 D12-s2-01, #1644 P2).
+    Each circuit's draw is read by the plan's own running rule (``planned_draw_runs``)
+    on the plan's own floor: the duty the arbiter serves is the duty the plan booked.
     """
     i = plan_step_index(result, now)
     if i is None:
@@ -1261,8 +1258,7 @@ def _mode_for(inp: ArbiterInputs, duty: str | None) -> str | None:
     Idle writes no mode. The mode last written served the duty that just
     finished, whose thermostat the plan has just satisfied, so it is the one
     least likely to start anything; Heating + DHW would arm both thermostats
-    the plan kept off, and the other single duty arms the one it did not just
-    satisfy. A single duty the select does not offer is Heating + DHW, where offered.
+    the plan kept off, and the other single duty arms the one it did not just satisfy.
     """
     mode_state, duty = _slot_state(inp, "mode"), _disinfecting(inp, duty)
     if duty == "idle" or cooling_mode(inp):
@@ -1818,28 +1814,38 @@ def _effective(rec: Any, held: Any, inp: ArbiterInputs, now: datetime) -> Arbite
     return replace(inp, plan=plan)
 
 
-def served_kw(coord: Any, split: tuple[float, float]) -> float:
+def served_kw(coord: Any, split: tuple[float, float], signals: Any) -> float:
     """``split``'s draw, kW, less the hot water of a run Control does not serve (:func:`_effective`); 0 while :func:`barred`."""
-    return 0.0 if barred(coord, split) else _served_split_kw(
+    return 0.0 if barred(coord, split, signals) else _served_split_kw(
         duty_switch.record_for(coord), boost.held_for(coord), coord.arbiter_inputs(), split, dt_util.now())
 
 
-def barred(coord: Any, split: tuple[float, float]) -> bool:
-    """Whether the pump's mode serves one duty now and ``split`` books only the other, whose draw is then no command (#5209).
+def barred(coord: Any, split: tuple[float, float], signals: Any) -> bool:
+    """Whether the pump's mode serves, or shows, one duty now and ``split`` books only the other, whose draw is then no command (#5209).
 
     A minimum leg, a held disinfection and a sweep's stand-down for a cold tank serve another duty than the step's. The
     duty is the one a pass at this instant serves, read on copies of what it latches. A shared step's action books both
     (one level, #4654), a frost hold ends with the supply, an action cut for another step has no duty to compare with.
     """
     held, rec, booked, now = state_for(coord), duty_switch.record_for(coord), coord.arbiter_inputs(), dt_util.now()
-    if not _controls(booked) or held.frost_holding or held.step_cut not in (None, plan_step_start(now)):
+    if not _controls(booked) or held.step_cut not in (None, plan_step_start(now)):
         return False
     inp = _effective(rec, boost.held_for(coord), booked, now)
-    served = _leased(inp, copy.copy(held), _served(coord, inp, _step_duty(coord, inp, now), now, copy.copy(rec)), now)
-    other = {pump_mode.MODE_DHW: (True, False), pump_mode.MODE_HEAT: (False, True)}.get(_mode_for(inp, served) or "")
+    served = None if held.frost_holding else _leased(
+        inp, copy.copy(held), _served(coord, inp, _step_duty(coord, inp, now), now, copy.copy(rec)), now)
+    other = {pump_mode.MODE_DHW: (True, False), pump_mode.MODE_HEAT: (False, True)}
+    shown = pump_mode.shown(_slot_state(inp, "mode"), signals, strict=True)
     floor, dhw = getattr(inp.plan, "duty_floor_kw", None), split[1] if inp is booked else 0.0
     books = planned_draw_runs(split[0], modulation_floor=floor), planned_draw_runs(dhw, modulation_floor=floor)
-    return books == other
+    return books in (other.get(_mode_for(inp, served) or ""), other.get(shown.key or ""))
+
+
+async def lead_kw(coord: Any, split: tuple[float, float], signals: Any) -> float:
+    """:func:`served_kw` for the frequency write. A pump that shows the other duty gets this minute's pass first, so the
+    frequency follows a mode taken at once in the same minute; a mode write that fails is left to the arbiter's own tick."""
+    if barred(coord, split, signals) and not holds(coord.entry, "arbiter_write:mode"):
+        await apply(coord)
+    return served_kw(coord, split, signals)
 
 
 def _served_split_kw(rec: Any, held: Any, inp: ArbiterInputs, split: tuple[float, float], now: datetime) -> float:
@@ -1908,21 +1914,15 @@ async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> Non
     """The cycle's and the step tick's switch write: the step's mode first.
 
     A switch-on (``on`` with the switch reading off) writes the mode the
-    step owes ahead of it (:func:`_lead_mode`); every other write is
-    :func:`switch_supply` alone, as before.
+    step owes ahead of it (:func:`_lead_mode`).
     """
     await _lead_mode(coord, on)
     await switch_supply(coord.hass, coord.entry, coord.arbiter_inputs().config, entity_id, on, reason)
 
 
 def cooling_mode(inp: ArbiterInputs, signals: Any = None) -> Any:
-    """The cooling mode the pump reads, or ``None``: the user's season, which no writer touches.
-
-    The live select where it reads a known mode, else ``signals``, the cycle's
-    last good reading across a dropout. Nothing writes Heating back over it.
-    """
-    live = pump_mode.capability(getattr(_slot_state(inp, "mode"), "state", None))
-    mode = live if live.known else getattr(signals, "mode", live)
+    """The cooling mode the pump shows (:func:`pump_mode.shown`), or ``None``: the user's season, which no writer touches."""
+    mode = pump_mode.shown(_slot_state(inp, "mode"), signals)
     return mode if mode.cooling else None
 
 
