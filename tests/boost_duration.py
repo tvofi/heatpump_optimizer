@@ -989,11 +989,13 @@ def _wish_debts() -> None:
     files = {
         "v12.0.0, on": moved_in({**old, "active": True, "return_time": later}), "v12.0.0, off, a time set": moved_in({**old, "active": False, "return_time": later}),
         "this release": moved_in({**old, "active": False, "return_time": later, "wish": True}), "a word for a switch": moved_in({**old, "active": "off", "return_time": None}),
-        "none": moved_in(None), "before the helpers moved, on": moved_in({"active": True, "return_time": later, "migrated_helpers": False})}
+        "none": moved_in(None), "before the helpers moved, on": moved_in({"active": True, "return_time": later, "migrated_helpers": False}),
+        "its mark unreadable": moved_in({"active": False, "return_time": later, "migrated_helpers": 0, "wish": True})}
     R.check("the old Away file is read once: a switch on becomes the wish, a time set ahead stays one, and only a file this release wrote is not written again",
             files == {"v12.0.0, on": (True, True, NOW + 5 * H, None, True), "v12.0.0, off, a time set": (True, False, None, later, True),
                       "this release": (False, False, None, later, True), "a word for a switch": (True, False, None, None, True),
-                      "none": (True, False, None, None, True), "before the helpers moved, on": (True, False, None, None, True)}
+                      "none": (True, False, None, None, True), "before the helpers moved, on": (True, False, None, None, True),
+                      "its mark unreadable": (True, False, None, later, True)}
             , f"{files}")
     state = away_mod.AwayState(next_return_iso=later, migrated_helpers=True)
     view = [(v["away_override_active"], v["away_override_return_time"]) for v in (state.as_dict(), state.as_dict(wish), state.as_dict(_w_wish("away", "house")))]
@@ -1064,6 +1066,36 @@ def _wish_edges() -> None:
             dt_mod.freeze(None)
         armed.append(len(getattr(coord.hass, "timers", [])))
     R.check("the overlay's pass takes an ended boost out and saves that once; one running has its end on the timer", saves == [3] and armed == [0, 0, 1], f"{saves} {armed}")
+    even = laid(water, 5.0, power=1.0, power_normalized=0.7)
+    pressed, tank = boost_mod.BoostState(), boost_mod.BoostState()
+    pressed.set("space", True, NOW, duration=4 * H)
+    tank.set("dhw", True, NOW)
+    gone = pressed.wish("space")
+    doc = json.loads(json.dumps(boost_mod._store_payload(pressed)))
+    R.check("the power left exactly is no cut; a boost of hot water starts nothing for the rooms; what is taken back is handed to who took it",
+            even["power_normalized"] == 0.7 and (tank.space_since, pressed.space_since) == (None, NOW) and pressed.finish("boost", "space", NOW) is gone, f"{even}")
+    back = []
+    for stored in (doc, {**doc, "space": {**doc["space"], "until": (NOW - H).isoformat()}}, {"space": {"since": NOW.isoformat()}}):
+        again = boost_mod.BoostState()
+        boost_mod._adopt_stored(again, stored, NOW)
+        back.append((again.space_since, again.wish("space") is not None))
+    R.check("the first press of a running boost is stored and read back, and is read for no other", doc["space"]["since"] == NOW.isoformat()
+            and back == [(NOW, True), (NOW, False), (None, False)], f"{doc} {back}")
+    written = {}
+    for hours in (1, 6):
+        coord, key = _Coord(entry_id="short"), f"{const_mod.DOMAIN}_short_boost"
+        storage_stub._reset_store_disk()
+        storage_stub._DISK[key] = json.dumps({"dhw": {"until": (NOW + hours * H).isoformat()}})
+        dt_mod.freeze(NOW)
+        try:
+            _run(boost_mod.restore(coord))
+        finally:
+            dt_mod.freeze(None)
+        kept = json.loads(storage_stub._DISK[key])
+        written[hours] = kept.get("data", kept)["dhw"]["until"]
+    storage_stub._reset_store_disk()
+    R.check("#4481: a stored boost held to its own two hours is stored as held, one inside them as it was",
+            written == {1: (NOW + H).isoformat(), 6: (NOW + 2 * H).isoformat()}, f"{written}")
 
 
 def main() -> int:

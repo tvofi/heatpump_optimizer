@@ -644,15 +644,14 @@ async def restore_override(
         parsed = parse_return_time(raw.get("return_time"))
         payload["return_time"] = parsed.isoformat() if parsed else None
         payload["migrated_helpers"] = bool(raw.get("migrated_helpers"))
-    if not payload["migrated_helpers"]:
+    migrated = payload["migrated_helpers"]
+    if not migrated:
         stored = {k: payload[k] for k in ("active", "return_time")}
         payload = await _migrate_helpers(coord, config, read_entity, payload)
         if unreadable:
             payload.update(stored)
-        adopt(payload)
-        return True
     adopt(payload)
-    return (raw or {}).get("wish") is not True
+    return not migrated or (raw or {}).get("wish") is not True
 
 
 async def _migrate_helpers(

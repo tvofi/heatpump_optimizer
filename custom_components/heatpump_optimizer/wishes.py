@@ -13,7 +13,7 @@ from homeassistant.helpers.event import async_call_later
 from .const import MODE_OFF
 from .drift import utc_elapsed_seconds, utc_shift
 
-if TYPE_CHECKING:  # coordinator imports this module
+if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
 
 BOOST = "boost"
