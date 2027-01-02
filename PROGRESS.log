@@ -69,3 +69,4 @@
 1798852002 HB alive
 1798852370 INBOX acked through 12
 1798852615 HB alive
+1798852768 CKPT note 12 settled: a silent stretch is no longer metered, check added; pins, then squash and handoff snapshot 40060031aa9d
