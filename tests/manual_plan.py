@@ -1293,14 +1293,14 @@ def test_release_rule(R: Results) -> None:
             [pinned_on(on), pinned_off(off), pinned_on(free), pinned_off(free)] == [True, True, False, False]
             and pinned_off(np.array([on, off, free])).tolist() == [False, True, False])
 
-    def freed(pins, short, lag, *, gain=3.0, start=4.5):
+    def freed(pins, short, lag, *, gain=3.0, start=4.5, run_on=0):
         """What goes for the steps ``short`` in a house ``start`` K over its floor that loses 1 K a step, and has
         the ``gain`` K of a heated step ``lag`` steps later."""
         n = len(pins)
 
         def over(ran):
             return start - np.arange(1, n + 1) + gain * np.r_[np.zeros(lag), np.cumsum(ran)][:n]
-        return release_for(np.array(pins), np.isin(np.arange(n), short), over).tolist()
+        return release_for(np.array(pins), np.isin(np.arange(n), short), over, run_on).tolist()
 
     allday, cold = [off] * 10, range(4, 10)
     for what, got, want in (
@@ -1315,6 +1315,10 @@ def test_release_rule(R: Results) -> None:
         ("each breach has its own run-up, judged without the other's heat", freed(allday, [3, 8], 1, start=3.5), [2, 3, 6, 7, 8]),
         ("a breach no off step comes before frees nothing", freed([free, free, off, off], [0, 1], 1, start=0.5), []),
         ("no breach frees nothing", freed(allday, [], 1), []),
+        ("a running pump runs on into a run-up that soon begins", freed(allday, cold, 1, run_on=3), list(range(10))),
+        ("one further ahead does not keep it running", freed(allday, cold, 1, run_on=2), [3, 4, 5, 6, 7, 8, 9]),
+        ("only forced-off steps go", freed([off, free, on] + [off] * 7, cold, 1, run_on=3), [0, 3, 4, 5, 6, 7, 8, 9]),
+        ("no breach, and a running pump stops as ordered", freed(allday, [], 1, run_on=10), []),
     ):
         R.check(what, got == want, f"{got}, not {want}")
 
@@ -1367,7 +1371,7 @@ def test_give_up_is_per_channel(R: Results) -> None:
     # slots as released for safety -- which would not be true.
     winter = _build_optimizer("winter_typical", "winter_cold")
 
-    def dhw_never_satisfied(pins, short, over):
+    def dhw_never_satisfied(pins, short, over, run_on):
         """Insist hot water is always breaching, and space never is."""
         return np.flatnonzero(pins < 0.5)[:1 if over.func is optimizer._tank_over else 0]
 
@@ -1402,7 +1406,7 @@ def test_release_always_resolves(R: Results) -> None:
 
     calls: list[int] = []
 
-    def never_satisfied(pins, short, over):
+    def never_satisfied(pins, short, over, run_on):
         """Insist on one more release every round, so the cap is always hit."""
         calls.append(1)
         return np.flatnonzero(pins < 0.5)[:1]

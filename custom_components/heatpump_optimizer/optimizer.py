@@ -680,16 +680,28 @@ def _space_scope(
     return headroom, (bounds, objective, objective_batch, avail)
 
 
+#: A forced-off step this close over its floor, K, is held there by its pin.
+_HELD_AT_FLOOR_K = 0.15
+#: How much faster than modelled a house may cool, as a share of its loss, and still be warm in time after a release.
+_RUN_UP_LOSS = 0.15
+#: A running pump is not stopped for less than this, h, ahead of a run-up. Every replan applies the whole order again,
+#: and a run-up that began would be broken off at each step that turned out a little warmer than it allowed for.
+_RUN_ON_H = 1.0
+
+
 def _room_over(
     opt: HeatPumpOptimizer, h: _Horizon, space: np.ndarray, tank: np.ndarray | None, freed: np.ndarray,
 ) -> np.ndarray:
-    """How far over its floor the house runs at each step's end, K, by the solve's own walk: space heating at all its
-    headroom in the steps ``freed``, the plan as it stands in the rest."""
+    """How far over the line a held house keeps, K, it runs at each step's end, by the solve's own walk: space heating
+    at all its headroom in the steps ``freed``, the plan as it stands in the rest. A run-up has nothing left to give a
+    house that cools faster than the model says, so the walk is in weather that much colder."""
+    floors = np.atleast_2d(h.temp_min_bounds)
+    h = replace(h, outdoor_temps=h.outdoor_temps - _RUN_UP_LOSS * np.maximum(np.min(floors, axis=0) - h.outdoor_temps, 0.0))
     walk_of, *scored, _ = opt._solve_objectives(h)
     headroom = _space_scope(
         opt, h, None, np.zeros(h.n_steps) if tank is None else tank, opt.model.params.max_electrical_power, *scored)[0]
-    heat, floors = _shipped_and_received(opt, np.where(freed, headroom, space), tank, None)[2], np.atleast_2d(h.temp_min_bounds)
-    over: np.ndarray = np.min(walk_of(heat, tank)["zone_air"][0, :len(floors), 1:] - floors, axis=0)
+    heat = _shipped_and_received(opt, np.where(freed, headroom, space), tank, None)[2]
+    over: np.ndarray = np.min(walk_of(heat, tank)["zone_air"][0, :len(floors), 1:] - floors, axis=0) - _HELD_AT_FLOOR_K
     return over
 
 
@@ -720,20 +732,20 @@ def _release_pins(opt: HeatPumpOptimizer, h: _Horizon, result: OptimizationResul
     space, tank = np.asarray(result.power_schedule, dtype=float), None
     if result.dhw_power_schedule:
         tank = np.asarray(result.dhw_power_schedule, dtype=float)
-    breaches: list[tuple[str, np.ndarray, np.ndarray, Callable[[np.ndarray], np.ndarray]]] = []
+    breaches: list[tuple[str, np.ndarray, np.ndarray, Callable[[np.ndarray], np.ndarray], int]] = []
     if h.space_pins is not None and not h.space_blocked:
         room, floors = _judged(result, opt.model.params.two_zone_enabled, h.temp_min_bounds)
         # At a forced-off step, sitting *at* the floor already means the pin is what is holding the house there. At a
         # free step the solver legitimately rides the floor, so only a clear violation beyond its tolerance counts.
-        short = np.where(pinned_off(h.space_pins), room[1:] <= floors + 0.15, room[1:] < floors - 0.25)
-        breaches.append(("space", h.space_pins, short, partial(_room_over, opt, h, space, tank)))
+        short = np.where(pinned_off(h.space_pins), room[1:] <= floors + _HELD_AT_FLOOR_K, room[1:] < floors - 0.25)
+        breaches.append(("space", h.space_pins, short, partial(_room_over, opt, h, space, tank), int(_RUN_ON_H / h.dt) if h.compressor_running else 0))
     if h.dhw_pins is not None and not h.dhw_blocked and tank is not None and result._dhw_requirement is not None:
         owed = np.asarray(result._dhw_requirement, dtype=float)
         breaches.append(("hot water", h.dhw_pins, np.asarray(result.dhw_temp_trajectory, dtype=float)[1:] < owed - 0.5,
-                         partial(_tank_over, opt, h, owed, space, tank)))
+                         partial(_tank_over, opt, h, owed, space, tank), 0))
     went = False
-    for name, pins, short, over in breaches:
-        steps = release_for(pins, short, over)
+    for name, pins, short, over, run_on in breaches:
+        steps = release_for(pins, short, over, run_on)
         if steps.size and last:
             # Debug: the ``manual_plan_released`` notification tells the user, once (#2337).
             _LOGGER.debug("Manual %s plan could not be made safe in %d rounds; releasing every forced-off slot on that "

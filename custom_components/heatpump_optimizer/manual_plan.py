@@ -66,7 +66,7 @@ def pinned_off(pins: Any) -> Any:
     return pins < 0.5
 
 
-def release_for(pins: np.ndarray, short: np.ndarray, over: Callable[[np.ndarray], np.ndarray]) -> np.ndarray:
+def release_for(pins: np.ndarray, short: np.ndarray, over: Callable[[np.ndarray], np.ndarray], run_on: int = 0) -> np.ndarray:
     """The forced-off steps to free for a breach: the run-up it needs, latest steps first, not the whole block.
 
     ``short`` marks the steps a solved plan leaves under their line. Freed are those of them that are forced off and,
@@ -75,7 +75,8 @@ def release_for(pins: np.ndarray, short: np.ndarray, over: Callable[[np.ndarray]
     at each step's end out. A longer run-up never leaves the line harder to keep, so it is bisected.
 
     At least one step is freed while there is one in or before a stretch, so no round of releases stands still. A
-    stretch with none is not the pins' doing and frees nothing.
+    stretch with none is not the pins' doing and frees nothing. Where the first of them is at most ``run_on`` steps
+    ahead, the off steps before it go too: a pump that runs now runs on into its run-up.
     """
     off, freed = pinned_off(pins), np.zeros(len(pins), dtype=bool)
     edges, steps = np.flatnonzero(np.diff(short, prepend=False, append=False)), np.arange(len(pins))
@@ -89,6 +90,8 @@ def release_for(pins: np.ndarray, short: np.ndarray, over: Callable[[np.ndarray]
         if least <= before.size:
             freed |= run_up(bisect_left(
                 range(before.size), True, lo=least, key=lambda count: bool(np.all(over(run_up(count))[first:end] >= 0.0))))
+    if freed.any() and (begin := int(np.argmax(freed))) <= run_on:
+        freed |= off & (steps < begin)
     return np.flatnonzero(freed)
 
 
