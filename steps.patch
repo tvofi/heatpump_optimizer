@@ -1,0 +1,51 @@
+--- his/valves.c
++++ steps/valves.c
+@@ -5,9 +5,9 @@
+ #define MN(a,b) ((a)<(b)?(a):(b))
+ #define MX(a,b) ((a)>(b)?(a):(b))
+ #define KM 8
+-#define NV 9
++#define NV 11
+ static double clip(double x,double a,double b){return x<a?a:x>b?b:x;}
+-typedef struct{double pmax,ct,tmax,wmax,ks,band,link,fire,cl,need,res,news,travel,tick,standing,head,reserve,every,pulse,least,most,shift,order;}P;
++typedef struct{double pmax,ct,tmax,wmax,ks,band,link,fire,cl,need,res,news,travel,tick,standing,head,reserve,every,pulse,least,most,shift,order,l1,l2,step;}P;
+ /* vs, per room: 0 told (1 open), 1 position, 2 last reading, 3 its age (min), and from which minute 4 the sensor is dead, 5 the valve is stuck, 6 the valve is silent; 7 minutes shut in a row; 8 minutes it still stays open for the flow */
+ void sim(int K,int N,int n,int i0,int lay,int cmd,int alive,const P*c,const int*kind,
+  const double*OUT,const double*PRICE,const double*SUN,const double*FIRE,const double*ua,const double*uap,const double*em,const double*emb,
+@@ -43,7 +43,8 @@
+    }
+    for(int k=0;k<K;k++){double*v=vs+k*NV;
+     if(kind[k]==0)o[k]=1;else if(kind[k]==1)o[k]=clip((z[k]-T[k])/c->band+0.5,0,1);
+-    else{if(alive&&M<v[5]&&M<v[6])v[1]+=clip(MX(v[0],c->least)-v[1],-1/c->travel,1/c->travel);o[k]=v[1];
++    else{if(alive&&c->step>0){if(v[0]>0.5){v[9]=1;v[10]=0;}else if(v[9]>0.999){v[9]=c->l1;v[10]=0;}else{v[10]+=1;if(v[10]>=c->step&&v[2]>=z[k]+c->band/2-1e-9&&v[9]>c->least+1e-9){v[9]=v[9]>c->l2+1e-9?c->l2:c->least;v[10]=0;}}}
++     if(alive&&M<v[5]&&M<v[6])v[1]+=clip((c->step>0?(v[0]>0.5?1:v[9]):MX(v[0],c->least))-v[1],-1/c->travel,1/c->travel);o[k]=v[1];
+      if(v[0]<0.5){rm[k*4+1]+=1;v[7]+=1;}else if(c->every<=0||v[7]<=0)v[7]=0;else{v[7]=v[7]>c->every*60?c->every*60:v[7];v[7]-=c->every*60/MX(c->pulse,1);if(v[7]<0)v[7]=0;}}
+     so+=share[k]*o[k];g[k]=o[k]*em[k];tot+=g[k];gn+=g[k]*node[k];}
+ #define ROOM(t) MX(tot*(t)-gn,0)
+--- his/bare.py
++++ steps/bare.py
+@@ -18,7 +18,7 @@
+     sp.OUT = BASE["OUT"] + d; sp.SUN = BASE["SUN"] * s; sp.PRICE = 1 + (BASE["PRICE"] - 1) * p
+ 
+ 
+-PF = "pmax ct tmax wmax ks band link fire cl need res news travel tick standing head reserve every pulse least most shift order".split()
++PF = "pmax ct tmax wmax ks band link fire cl need res news travel tick standing head reserve every pulse least most shift order l1 l2 step".split()
+ class P(ctypes.Structure):
+     _fields_ = [(n, ctypes.c_double) for n in PF]
+ 
+@@ -32,13 +32,13 @@
+     return _L
+ 
+ 
+-RULES = dict(need=0., res=.1, news=0., travel=3., tick=1, standing=1, reserve=0, every=0., pulse=0., least=float(os.environ.get("LEAST", ".5")), most=0., shift=0., order=1.)
++RULES = dict(need=0., res=.1, news=0., travel=3., tick=1, standing=1, reserve=0, every=0., pulse=0., least=float(os.environ.get("LEAST", ".5")), most=0., shift=0., order=1., l1=1., l2=1., step=0.)
+ NEVER = 1e9
+ 
+ 
+ def valves(T):
+     """told, position, reading, its age, sensor dead from, stuck from, silent from, minutes shut, minutes still open for the flow; one row a room, found open."""
+-    return np.array([[1, 1, t, 0, NEVER, NEVER, NEVER, 0, 0] for t in np.ravel(T)], float)
++    return np.array([[1, 1, t, 0, NEVER, NEVER, NEVER, 0, 0, 1, 0] for t in np.ravel(T)], float)
+ 
+ 
+ def sim(h, lay, heat, ceil, kind, st=None, vs=None, i0=0, n=N, tgt=None, cmd=1, alive=1, err=(1., 1.), emerr=1., head=None, band=1.,

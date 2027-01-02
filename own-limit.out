@@ -1,0 +1,18 @@
+the outdoor temperature, held for 14 days, under which the lowered room passes 5 C; worst of emitters and sizes
+valve                     door                        1 of 4, +0 K    2 of 4, +0 K    4 of 4, +0 K    1 of 4, -6 K    2 of 4, -6 K    4 of 4, -6 K
+open                      door open                      under -30       under -30       under -30       under -30       under -30       under -30
+open                      door half open                 under -30       under -30       under -30       under -30       under -30       under -30
+open                      door shut, inner wall          under -30       under -30       under -30       under -30       under -30       under -30
+open                      no warm neighbour              under -30       under -30       under -30       under -30       under -30       under -30
+shut                      door open                          -15.0            -6.2             5.0           -10.3            -3.8             5.0
+shut                      door half open                      -2.5             0.3             5.0            -0.3             1.6             5.0
+shut                      door shut, inner wall                1.9             3.1             5.0             2.8             3.8             5.0
+shut                      no warm neighbour                    5.0             5.0             5.0             5.0             5.0             5.0
+equal percentage at 25 %  door open                          -20.3           -11.2             1.2           -15.0            -7.8             1.9
+equal percentage at 25 %  door half open                      -7.2            -4.1             1.2            -4.7            -2.2             1.9
+equal percentage at 25 %  door shut, inner wall               -2.2            -0.9             1.2            -0.6             0.3             1.9
+equal percentage at 25 %  no warm neighbour                    1.2             1.2             1.2             1.9             1.9             1.9
+linear at 25 %            door open                      under -30       under -30           -17.5       under -30           -25.3           -13.1
+linear at 25 %            door half open                     -27.2           -23.8           -17.2           -20.9           -18.1           -12.8
+linear at 25 %            door shut, inner wall              -21.2           -19.7           -16.9           -16.2           -15.0           -12.8
+linear at 25 %            no warm neighbour                  -16.9           -16.9           -16.9           -12.5           -12.5           -12.5

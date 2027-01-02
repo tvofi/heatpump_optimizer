@@ -1,0 +1,8 @@
+[-25, -15, -5, 0, 5, 10] ['sun, light', 'sun, heavy', 'sun, slab', 'wanted at 17', 'sun, small emitter']
+five kinds of room  equal 25 -50.6; equal steps -48.7; equal 75 -44.8; linear 25 -44.8; linear steps -36.3; linear 75 -13.4; equal steps, 75 under -5: -48.4; linear steps, 75 under -5: -32.5
+sun, light          equal 25 -40.2; equal steps -34.0; equal 75 -29.5; linear 25 -29.5; linear steps -20.8; linear 75 -7.9; equal steps, 75 under -5: -33.2; linear steps, 75 under -5: -17.4
+sun, heavy          equal 25 -2.7; equal steps -1.8; equal 75 -1.4; linear 25 -1.4; linear steps -0.9; linear 75 -0.6; equal steps, 75 under -5: -1.7; linear steps, 75 under -5: -0.8
+sun, slab           equal 25 -14.7; equal steps -13.2; equal 75 -11.3; linear 25 -11.3; linear steps -7.4; linear 75 -2.4; equal steps, 75 under -5: -13.0; linear steps, 75 under -5: -6.3
+wanted at 17        equal 25 -82.0; equal steps -80.5; equal 75 -74.4; linear 25 -74.4; linear steps -62.2; linear 75 -22.9; equal steps, 75 under -5: -80.1; linear steps, 75 under -5: -56.4
+sun, small emitter  equal 25 -2.8; equal steps -4.8; equal 75 -6.7; linear 25 -6.7; linear steps -3.8; linear 75 -1.7; equal steps, 75 under -5: -5.2; linear steps, 75 under -5: -2.8
+sun, inner room     equal 25 -38.5; equal steps -31.1; equal 75 -16.2; linear 25 -16.2; linear steps -15.3; linear 75 -1.7; equal steps, 75 under -5: -23.9; linear steps, 75 under -5: -9.5
