@@ -24,6 +24,34 @@ set_away:
     return_time:
       selector:
         text: null
+set_room_temperature:
+  fields:
+    temperature:
+      example: 23
+      selector:
+        number:
+          min: 5
+          max: 35
+          step: 0.5
+          unit_of_measurement: °C
+    until:
+      example: tonight
+      selector:
+        select:
+          custom_value: true
+          translation_key: room_temperature_until
+          options:
+          - tonight
+          - tomorrow_morning
+    zone:
+      selector:
+        text: null
+    active:
+      selector:
+        boolean: null
+    entry_id:
+      selector:
+        text: null
 set_boost:
   fields:
     channel:

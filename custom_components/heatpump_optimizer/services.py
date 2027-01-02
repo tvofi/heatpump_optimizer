@@ -37,7 +37,7 @@ from . import debugger
 from . import mixing_valve
 from . import quiet_windows, room_source
 from . import setup_slots
-from . import topology, valve_store
+from . import thermostat, topology, valve_store
 from .currency import MAX_MONEY_SCALE
 from .drift import utc_shift
 from .const import (
@@ -78,6 +78,7 @@ from .const import (
     SERVICE_RESTORE_SNAPSHOT,
     SERVICE_RUN_OPTIMIZATION,
     SERVICE_SET_AWAY,
+    SERVICE_SET_ROOM_TEMPERATURE,
     SERVICE_SET_BOOST,
     SERVICE_SET_MODE,
     SERVICE_SET_THERMAL_PARAMS,
@@ -199,6 +200,16 @@ SERVICE_SCHEMA_SET_AWAY = vol.All(
         }
     ),
     _set_away_requires_a_field,
+)
+
+SERVICE_SCHEMA_SET_ROOM_TEMPERATURE = vol.Schema(
+    {
+        vol.Exclusive("temperature", "value"): vol.Coerce(float),
+        vol.Exclusive("active", "value"): vol.All(cv.boolean, False),
+        vol.Optional("zone"): cv.string,
+        vol.Optional("until"): cv.string,
+        vol.Optional("entry_id"): cv.string,
+    }
 )
 
 # The card's boost row: one channel of one entry, started for ``duration``
@@ -633,6 +644,26 @@ async def handle_set_away(hass: HomeAssistant, call: ServiceCall) -> None:
         kwargs["return_time"] = raw
     for _entry_id, coord in _loaded_coordinators(hass):
         await coord.async_set_away(**kwargs)
+
+
+async def handle_set_room_temperature(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
+    """Ask for a room's temperature, until an end or until it is changed. An end alone moves that of the wish in
+    force; ``active: false`` goes back to the schedule."""
+    value, back, answers = call.data.get("temperature"), "active" in call.data, {}
+    if value is None and not back and "until" not in call.data:
+        raise ServiceValidationError("Name a temperature, an end, or active: false", translation_domain=DOMAIN, translation_key="room_temperature_empty")
+    for entry in _loaded_entries(hass, call.data.get("entry_id")):
+        coord, now = entry.runtime_data, dt_util.now()
+        config = coord.comfort_now()
+        zone, until = thermostat.place_of(config, call.data.get("zone")), None if back else thermostat.end_of(config, now, call.data.get("until"))
+        if value is not None:
+            thermostat.refuse_outside(value, thermostat.of_zone(config, zone))
+        gone = await coord.async_turn(value, zone, until=until)
+        if gone is not None:
+            coord.async_update_listeners()
+            entry.async_create_background_task(hass, coord.async_request_refresh(), name="heatpump_optimizer_action_refresh")
+        answers[entry.entry_id] = {**coord.asked_view(zone), "replaced": [{"of": w.target, "temperature": w.value} for w in gone or ()]}
+    return {"entries": answers}
 
 
 def _boost_minutes(call: ServiceCall, key: str) -> timedelta | None:
@@ -1168,6 +1199,18 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
 
     updates.update(_quiet_schedule_fields(data))  # #1910: quiet rows + fraction
 
+    # The day's comfort states the schedule, and ends what was asked instead of it.
+    # A target alone is a turn of the thermostat: it stays until it is changed (#5168).
+    if CONF_COMFORT_TEMP_DAY in updates or CONF_TARGET_TEMP in updates:
+        value = None if CONF_COMFORT_TEMP_DAY in updates else updates.pop(CONF_TARGET_TEMP)
+        for entry in targets:
+            if value is not None:
+                thermostat.refuse_outside(value, entry.runtime_data.comfort_now())
+            if await entry.runtime_data.async_turn(value, dial=value is not None) is not None and not updates:
+                entry.async_create_background_task(hass, entry.runtime_data.async_request_refresh(), name="heatpump_optimizer_action_refresh")
+        if value is not None and not updates:
+            return {"updated": {CONF_TARGET_TEMP: value}}
+
     if not updates:
         return {"updated": {}, "reason": "nothing to apply"}
 
@@ -1502,6 +1545,13 @@ def async_register_services(hass: HomeAssistant) -> None:
         SERVICE_SET_AWAY,
         partial(handle_set_away, hass),
         schema=SERVICE_SCHEMA_SET_AWAY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SET_ROOM_TEMPERATURE,
+        partial(handle_set_room_temperature, hass),
+        schema=SERVICE_SCHEMA_SET_ROOM_TEMPERATURE,
+        supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(
         DOMAIN,

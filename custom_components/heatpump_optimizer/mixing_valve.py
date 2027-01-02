@@ -20,6 +20,7 @@ produced a plan byte-identical to one that could not store at all.
 """
 from __future__ import annotations
 
+import math
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -253,6 +254,13 @@ class ValveTarget:
     def handed_back(self) -> None:
         """A restore wrote the entity's baseline: no target stands."""
         self.commanded_c = None
+
+
+def wish_top_c(params: Any) -> float:
+    """The room a valve nobody here writes stops at, °C: a warmer wish would be paid for and not met. inf: none does."""
+    held = params.mixing_valve_mode in (MODE_MANUAL, MODE_SMART_READ) or (
+        params.mixing_valve_mode == MODE_SMART_WRITE and not params.valve_write_configured)
+    return float(params.mixing_valve_target) if held and params.mixing_valve_target else math.inf
 
 
 def can_schedule_store(params: Any) -> bool:

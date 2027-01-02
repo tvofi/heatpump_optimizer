@@ -27,10 +27,10 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from .batchmath import rounded_hinge, row_sums
-from .comfort_floor import BAND_GAP_C, FloorRaise
+from .comfort_floor import BAND_GAP_C, HOUSE, FloorRaise
 from .const import ECONOMY_ABSOLUTE_FLOOR
 from .emitters import circuit_nodes, floor_slabs, house_emitters, zone_heat
-from .zone_groups import legacy_zone_groups, with_zone_temperatures, zone_arrays, zone_temperatures
+from .zone_groups import legacy_zone_groups, with_zone_temperatures, zone_arrays, zone_place, zone_temperatures
 
 if TYPE_CHECKING:
     from .optimizer import OptimizationConfig, _Horizon
@@ -232,7 +232,9 @@ def zone_configs(config: OptimizationConfig) -> tuple[OptimizationConfig, ...]:
     held to, a mode and an override included; ``()`` on a house without groups.
     Where the plan reaches a return, each also has its own set-back fields for
     the steps before it (``away_band``)."""
-    own = tuple(replace(config, **_zone_fields(config, entry)) for entry in _entries(config))
+    # Its own wish, else the house's. The neighbours would pay for a zone without an emitter: it reads none.
+    own = tuple(replace(config, **_zone_fields(config, entry), house=config, asked_as=(zone_place(zone.group_id), HOUSE) if zone.heated else ())
+                for zone, entry in zip(config.zones, _entries(config)))
     if (gone := _until_return(config)) is config:
         return own
     return tuple(replace(after, away_band={**config.away_band, **_zone_fields(gone, entry)})
@@ -607,4 +609,5 @@ def binding_view(h: _Horizon, air: np.ndarray) -> _Horizon:
         h, comfort_targets=bound(h.comfort_targets), temp_min_bounds=bound(h.temp_min_bounds),
         temp_max_bounds=bound(h.temp_max_bounds), away_floor_drops=bound_if(h.away_floor_drops),
         floor_raise=None if h.floor_raise is None else FloorRaise(
-            bound(h.floor_raise.configured), bound(h.floor_raise.raised_by), bound_if(h.floor_raise.room_lifts)))
+            bound(h.floor_raise.configured), bound(h.floor_raise.raised_by), bound_if(h.floor_raise.room_lifts),
+            bound(h.floor_raise.unasked)))

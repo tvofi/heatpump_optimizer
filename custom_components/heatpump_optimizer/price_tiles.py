@@ -328,12 +328,13 @@ def tile_base(record: Any, overrides: Mapping[str, float]) -> Any:
     whole horizon, so the set-back schedule before the return moves by the
     same degree. A tile that moves no schedule gets ``record`` itself.
     """
-    band = record.config.away_band
-    if not band or "target_temp" not in overrides:
+    band, asked = record.config.away_band, record.config.asked
+    if not (band or asked) or "target_temp" not in overrides:
         return record
     step = overrides["target_temp"] - record.config.target_temp
     moved = {key: value + step for key, value in band.items() if key in overrides}
-    return replace(record, config=replace(record.config, away_band={**band, **moved}))
+    return replace(record, config=replace(
+        record.config, away_band={**band, **moved}, asked={zone: w._replace(value=w.value + step) for zone, w in asked.items()}))
 
 
 def monthly_figure(overrides: Mapping[str, float], answer: Mapping[str, Any]) -> float | None:

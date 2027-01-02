@@ -38,7 +38,7 @@ from homeassistant.components import mqtt
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, UnitOfSpeed
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError, ServiceValidationError
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
@@ -264,7 +264,7 @@ from .price_model import (
     fetch_error,
     pull_prices,
 )
-from . import sysid
+from . import sysid, thermostat
 from .sysid import HousePlant, SysIdConfig, SystemIdentification, adoption_decision, step_detached
 from .plan_slots import paid_prices, solar_share
 from .plan_step import OUTDOOR_ANCHOR_TAU_HOURS, PLAN_STEP_MINUTES, covering_index, hold_current_hour, plan_step_start, read_instants
@@ -2606,7 +2606,7 @@ def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
     """What the learners ask of ``coord``, each looked up when they ask: a fold publishes what the next one reads."""
     return thermal_learning.LearningPorts(
         params=lambda: _ctx_of(coord)._thermal_params, config=lambda: _ctx_of(coord)._config,
-        comfort_floor_c=lambda now: float(_ctx_of(coord)._opt_config.get_temp_bounds(now.hour + now.minute / 60.0, when=now)[0]),
+        comfort_floor_c=lambda now: float(_ctx_of(coord)._opt_config.scheduled_bounds(now.hour + now.minute / 60.0, when=now)[0]),
         state=lambda: _ctx_of(coord)._current_state, model=lambda: coord._thermal_model,
         publish=lambda **fields: _publish_params(coord, **fields),
         frozen=lambda *keys, **asked: coord._learning_frozen(*keys, **asked), freezes=lambda: coord._learner_freezes,
@@ -3193,7 +3193,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Literal dicts: tests/entities.py reads the action sensor's produced modes.
         row: dict[str, Any] = {
             MODE_COMFORT: {"mode": "comfort", "power_normalized": 0.7, "heat_pump_on": True,
-                           "setpoint": ctx._opt_config.target_temp,
+                           "setpoint": thermostat.shown_c(ctx._opt_config, dt_util.now(), MODE_COMFORT),
                            "displace_value": min(4.0, self._ecl110_displace_max),
                            "space_reason": REASON_COMFORT_MODE, "dhw_reason": REASON_COMFORT_MODE},
             MODE_BOOST: {"mode": "boost", "power_normalized": 1.0, "heat_pump_on": True,
@@ -3313,30 +3313,51 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """The user's configured target: never a solve's away setback (D1-s3-04)."""
         return EntryConfig.from_mapping({**self.entry.data, **self.entry.options}).target_temperature
 
-    async def async_set_target_temperature(self, temperature: float, *, override: bool = False) -> None:
-        """Check the target is finite and in the comfort band, then persist it in the entry options.
-        The band's bounds are priced, not fenced (v5.1.7): outside it the plan is in
-        permanent violation. The options write reloads the entry, saving no learner, so
-        an accepted thermostat ``override`` is saved first (#4457).
-        """
-        if finite_float(temperature) is None:  # "nan" passes HA's min/max test
-            raise ServiceValidationError("The target temperature is not a finite number",
-                                         translation_domain=DOMAIN, translation_key="target_temperature_not_finite")
-        found = comfort_band.violations({CONF_TARGET_TEMP: float(temperature)}, _ctx_of(self)._config)
-        if found:
-            raise ServiceValidationError(
-                comfort_band.describe(found), translation_domain=DOMAIN,
-                translation_key=f"comfort_band_{found[0].variant}",
-                translation_placeholders=comfort_band.numbers(found))
-        CoordinatorContext.publish_config(_ctx_of(self), self, target_temp=temperature)
-        if override:  # the learner's own gate refuses it with learning off
+    def comfort_now(self) -> OptimizationConfig:
+        """The schedule of today and what was asked instead of it: a person's own figures, never a solve's set-back (D1-s3-04)."""
+        ctx = _ctx_of(self)
+        return replace(ctx._opt_config, holiday_dates=away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, dt_util.now()))
+
+    def asked_view(self, zone: str = wishes.HOUSE) -> dict[str, Any]:
+        return thermostat.view(self, self.comfort_now(), self.plan_mode, dt_util.now(), zone)
+
+    def publish_asked(self) -> None:
+        """The book's room wishes onto the configuration every reader of the comfort target has."""
+        ctx = _ctx_of(self)
+        asked, top = thermostat.asked_of(wishes.book_of(self), ctx._opt_config), mixing_valve.wish_top_c(ctx._thermal_params)
+        if (asked, top) != (ctx._opt_config.asked, ctx._opt_config.asked_top_c):
+            CoordinatorContext.publish_config(ctx, self, asked=asked, asked_top_c=top)
+
+    async def async_press(self, warmer: bool, zone: str = wishes.HOUSE) -> bool:
+        """One press of too cold (``warmer``) or too warm: a degree on, for the rest of the day or the night."""
+        await boost.session_restored(self)
+        config, now = self.comfort_now(), dt_util.now()
+        again = thermostat.note_press(boost.held_for(self).feel_days, zone, warmer, now)
+        asked = thermostat.pressed_c(config, now, self.plan_mode, zone, _ctx_of(self)._current_state, warmer)
+        return await self.async_turn(asked, zone, until=thermostat.rest_of(config, now), again=again) is not None
+
+    async def async_turn(
+        self, value: float | None, zone: str = wishes.HOUSE, *, until: datetime | None = None, dial: bool = False, again: bool = False,
+    ) -> list[wishes.Wish] | None:
+        """One turn of the thermostat (``thermostat.settle``), with no figure another end for the one in force, with neither back to the schedule.
+        What it took the place of; None: it changed nothing."""
+        await boost.session_restored(self)
+        now, config = dt_util.now(), self.comfort_now()
+        shown = thermostat.shown_c(config, now, self.plan_mode, zone)
+        quiet = not config.asked and zone == wishes.HOUSE  # a room on its way to a wish says nothing of the plan
+        gone = thermostat.settle(boost.held_for(self), config, self.plan_mode, value, zone, now, until, dial=dial)
+        if gone is None:
+            return None
+        (thermostat.answer_of(self).again.add if again else thermostat.answer_of(self).again.discard)(zone)
+        self.publish_asked()
+        boost.arm_end(self, now)
+        await boost.persist(self)
+        if value is not None and quiet:
             await self._accuracy_store.async_wait_for_read()
-            self.record_setpoint_override(float(temperature))
+            self.record_setpoint_override(float(value), shown)
             await self._async_save_accuracy()
-        self.hass.config_entries.async_update_entry(
-            self.entry,
-            options={**self.entry.options, CONF_TARGET_TEMP: temperature},
-        )
+        return gone
+
     @property
     def price_rows(self) -> int:
         return len(self._prices or ())
@@ -3919,6 +3940,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         await self._update_current_state()
         await boost.session_restored(self)
         boost.begin_cycle(self, dt_util.now())  # before the prices: a wish ends on time in their outage
+        self.publish_asked()
         await self._resolve_away()
         # Raises UpdateFailed once no published price covers now -- see _fetch_tibber_prices.
         recovered = await self._fetch_tibber_prices()
@@ -3947,6 +3969,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         handover, self._reload_handover = self._reload_handover, None
         await boost.session_restored(self)
+        self.publish_asked()
         if handover is not None and boost.held_for(self).takes_over(handover, away_mode.published_under(self._away_state, away_mode.wish_of(self), handover)):
             _LOGGER.debug(
                 "First refresh republishes the pre-reload plan; the real "
@@ -4002,6 +4025,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             copy.deepcopy(ctx._opt_config),
             **solve_record.tariff_fields(tariff, threshold, self._peak_tracker.today_peak(tariff, now)),
             price_risk_lambda=ctx._config.price_risk_lambda,
+            asked_gap_c=ctx._opt_config.asked_gap_c + self._window_relax_c(),
             baseline_load_kw=self._baseline_house_load(n_steps),
             cycling_cost=self._effective_cycling_cost(),
             **duty_switch.planner_fields(self, ctx._config),
@@ -4035,11 +4059,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _floor_widening(self) -> tuple[float, ...]:
         """Economy's wider band, then #26's (gated) open-window relax: while
         a window is detected open, holding the comfort floor heats the street."""
-        relax = self._learned.vent_cusum.tripped and _ctx_of(self)._config.open_window_relax_enabled
-        return tuple(by for on, by in (
-            (self.plan_mode == MODE_ECONOMY, ECONOMY_MIN_TEMP_WIDENING),
-            (relax, OPEN_WINDOW_RELAX_C),
-        ) if on)
+        return tuple(by for by in (ECONOMY_MIN_TEMP_WIDENING if self.plan_mode == MODE_ECONOMY else 0.0, self._window_relax_c()) if by)
+
+    def _window_relax_c(self) -> float:
+        return OPEN_WINDOW_RELAX_C if self._learned.vent_cusum.tripped and _ctx_of(self)._config.open_window_relax_enabled else 0.0
 
     def _solve_record(self, solve_now: datetime, horizon: Any) -> solve_record.SolveRecord:
         """Everything one scheduled solve plans with, built on the loop.
@@ -4133,7 +4156,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._adopt_system_identification()
         # Run once the plan is out: the weekly fuse advisor (#3), else one price tile (T6 #39).
         solve_gate.gate_for(self).asked = price_tiles.asked_under(self.plan_mode, self._prices, record.config)
-        solve_gate.gate_for(self).extras = ((functools.partial(self._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s"),
+        thermostat.note_plan(self, record.config, self._optimization_result)
+        solve_gate.gate_for(self).extras = (*([(functools.partial(self._price_asked, record), "Price of a wish skipped: %s")] if thermostat.owes_price(self, dt_util.now().date()) else ()),
+                                            (functools.partial(self._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s"),
                                             (functools.partial(self._maybe_refresh_price_tile, record), "Price tile skipped: %s"))
         await _best_effort_cycle_step(
             self._record_quiet_comfort_period, "Quiet comfort learning skipped: %s")
@@ -5163,7 +5188,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def _overlay_boost(self) -> None:
         no_duty = (self._pump_signals.space_blocked, self._pump_signals.dhw_blocked)
         boost.apply(self, boost.BoostOverlay(float(self._thermal_model.params.max_electrical_power),
-                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min), off=self.plan_mode == MODE_OFF, standing=wishes.standing(self._mode, self.plan_mode, self._away_state.active, no_duty), no_duty=no_duty))
+                                             float(_ctx_of(self)._opt_config.max_temp), float(self._ecl110_displace_max), ecl_min=float(self._ecl110_displace_min), off=self.plan_mode == MODE_OFF, standing=wishes.standing(self._mode, self.plan_mode, away_mode.set_back(_ctx_of(self)._opt_config, self._away_state), no_duty), no_duty=no_duty))
 
     async def _async_step_tail(self, boundary: bool = False, reason: str = "scheduled_update") -> bool:
         """Step-derived writers (best-effort); True if a write is still owed (#4409)."""
@@ -7532,6 +7557,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await _publish_uncycled(self, {**self.data, "insight": self._insight_view()})
         return report
 
+    async def _price_asked(self, record: solve_record.SolveRecord) -> None:
+        """What the wishes in force cost over the plan: its difference to the plan without them."""
+        answer = await self._simulate_against({"asked": {}}, base=record)
+        thermostat.note_price(self, record.config.asked, dt_util.now().date(), answer.get("cost_delta"))
+
     async def _maybe_refresh_price_tile(self, record: solve_record.SolveRecord) -> None:
         """#39 (gated): refresh at most one tile after a scheduled solve (``price_tiles.due``)."""
         if not getattr(self, "_ctx", self)._config.price_tiles_enabled:
@@ -7746,12 +7776,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Publish the comfort weight in a new configuration when the learner moves."""
         ctx = _ctx_of(self)
         CoordinatorContext.publish_config(ctx, self, comfort_weight=self._comfort_learner.weight_in_force(ctx._config.comfort_learning_enabled))
-    def record_setpoint_override(self, requested: float) -> None:
-        """Note that the user overrode the plan's setpoint.
+    def record_setpoint_override(self, requested: float, shown: float) -> None:
+        """Note that a person turned the thermostat from ``shown`` to ``requested``.
 
-        Every override is the user saying the plan went too far in one
-        direction, the only evidence anyone ever produces about what
-        ``comfort_weight`` should be; one a freeze refuses is logged.
+        What it says of the plan is how far the room stood from ``shown`` on the side
+        they turned from: a room the plan kept there says nothing of ``comfort_weight``,
+        only that another temperature is wanted, and the wish gives it. One a freeze refuses is logged.
         """
         ctx = getattr(self, "_ctx", self)
         if not ctx._config.comfort_learning_enabled:
@@ -7759,10 +7789,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if frozen := self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT):
             _LOGGER.debug("Setpoint override not learned from: %s", frozen)
             return
+        room = ctx._current_state.room_temperature
+        asked = max(room, min(requested, shown)) if requested > shown else min(room, max(requested, shown))
         self._comfort_learner.record_override(OverrideEvent.from_setpoint(
-            requested, planned_setpoint=float(self._current_action.get("setpoint", requested)),
-            prices=self._prices, spot=self._current_spot_price(),
-            indoor_temp=ctx._current_state.room_temperature, when=dt_util.now()))
+            asked, planned_setpoint=room, prices=self._prices, spot=self._current_spot_price(), indoor_temp=room, when=dt_util.now()))
         self._apply_comfort_weight()
     def _record_quiet_comfort_period(self) -> None:
         """Feed the learner the "nobody complained" half of the signal."""
@@ -7776,7 +7806,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                  evidence=learning_freeze.EXCLUDED_ROOM_EVIDENCE) is not None:
             return
         result = self._optimization_result
-        if result is None or not result.room_temp_trajectory:
+        if result is None or not result.room_temp_trajectory or ctx._opt_config.asked:  # a wish is no silence
             return
 
         self._comfort_learner.observe_quiet_period(
@@ -7903,7 +7933,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # like every other figure in it.
             slab_max=slab_settlement_caps(
                 params,
-                ctx._opt_config.target_temp,
+                ctx._opt_config.lasting_target(),
                 ctx._current_state.outdoor_temperature,
             ),
         )
@@ -7994,8 +8024,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             def _scratch(
                 asked: Mapping[str, Any], held_start: bool = False, lasting: bool = False,
             ) -> tuple[HeatPumpOptimizer, SolveInputs, float]:
-                readings = ask.readings.lasting() if held_start or lasting else ask.readings
-                return self._whatif_solve(asked, ask.config, ask.params, ask.state, ask.horizon, ask.start, held_start, readings)
+                config, readings = ask.config, ask.readings
+                if held_start or lasting:  # a wish is for today
+                    config, readings = replace(config, asked={}), readings.lasting()
+                return self._whatif_solve(asked, config, ask.params, ask.state, ask.horizon, ask.start, held_start, readings)
 
             async def _month_solve(job: tuple[HeatPumpOptimizer, SolveInputs]) -> Any:
                 return await ask.part.solved(lambda: _await_off_loop(self.hass, optimize_in_process, *job))
@@ -8020,8 +8052,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 # sides, at this instant on these arrays; anything else by the pair.
                 days = whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None  # D9-s1-04
                 # The plan whose purchase price is the far end of a schedule's range: without what ends today.
-                bought = simulated if days is None or not snap.passing(
-                    scratch.model.params.max_electrical_power) else await _month_solve(_scratch(overrides, lasting=True)[:2])
+                bought = simulated if days is None or not (ask.config.asked or snap.passing(
+                    scratch.model.params.max_electrical_power)) else await _month_solve(_scratch(overrides, lasting=True)[:2])
             except Exception as err:  # noqa: BLE001 - a what-if must never break ops
                 _warn_unless_stopping(self.hass, "What-if simulation failed: %s", err)
                 return whatif.keep(slot, {"error": str(err), "rate_limited": False})

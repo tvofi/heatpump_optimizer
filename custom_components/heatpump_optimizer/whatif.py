@@ -89,6 +89,7 @@ OVERRIDE_CONFIG_CASTS: tuple[tuple[str, Any], ...] = (
     ("comfort_weight", float),
     ("day_start_hour", int),
     ("day_end_hour", int),
+    ("asked", dict),  # the wish's own price: the plan without it
     ("zone_shift_c", float),  # a degree tile only: moves the targets a zone group stores
 )
 OVERRIDE_PARAM_FIELDS: tuple[tuple[str, str], ...] = (

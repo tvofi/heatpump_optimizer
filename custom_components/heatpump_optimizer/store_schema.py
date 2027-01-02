@@ -199,6 +199,9 @@ _ESTIMATOR = "the comfort estimator is one state: an unreadable part restarts it
 #: ``_stored_peaks`` drops a bad peak with its label (``PeakTracker`` slices the labels to the peaks).
 _PEAKS = "the billed-peak mean ranks the peaks, zipped with `peak_days`"
 
+#: ``boost._adopt_stored`` keeps a press with its time, its room and its way, or not at all.
+_PRESS = "a press is one (when, room, warmer) row"
+
 _ACCURACY: dict[str, Domain | str] = {
     # A sample is one interval's row: an unreadable stamp drops it (AccuracySample.from_dict).
     "samples/#/t": _AT._replace(whole="an unreadable stamp drops its sample row"),
@@ -560,9 +563,11 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,
         "block_dhw/until": _AT, "block_space/until": _AT,
         # Every kind of wish after those two (``wishes.KINDS``): its kind, its target, its record.
-        "wishes/~": _TEXT, "wishes/*/~": _TEXT, "wishes/*/*/value": _R,
+        "wishes/~": _TEXT, "wishes/*/~": _TEXT, "wishes/*/*/value": _R, "wishes/*/*/turned": _R,
         # Seconds since the epoch: v12.0 reads a stored date here as one of its own, and shortens it to eight hours.
         "wishes/*/*/until": Domain("real", null=True, epoch_s=1.0, ahead_h=10 * 366 * 24),
+        # thermostat.note_press: the days in a row a room was pressed the same way, warmer above zero, and the last of them.
+        "feel_days/~": _TEXT, "feel_days/*/days": Domain("real", -2.0, 2.0), "feel_days/*/last": _COUNT,
         # boost.supply_link's mark: the block wrote OFF over cooling.
         "block_cool_off": _FLAG,
         # The heat-source veto's owner override, written only while on.
