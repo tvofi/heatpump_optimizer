@@ -88,7 +88,7 @@ from .drift import utc_instant
 from .entry_config import EntryConfig
 from .log_latch import log_held
 from .payload import InputProblem
-from .rooms import RoomReading, usable_c
+from .rooms import RoomReading, measured_c, usable_c
 from .zone_groups import ZoneGroupSpec
 
 _LOGGER = logging.getLogger(__name__)
@@ -1541,15 +1541,24 @@ def read_rooms(reader: InputReader, entity_ids: Collection[str]) -> tuple[RoomRe
     return tuple(read_room(reader, entity_id) for entity_id in entity_ids)
 
 
-def read_groups(reader: InputReader, groups: Sequence[ZoneGroupSpec], indoor_c: float | None) -> list[float | None]:
-    """Each zone group's own thermometer, None where it does not read or there is none.
+def read_groups(
+    reader: InputReader, groups: Sequence[ZoneGroupSpec], indoor_c: float | None, rooms: Sequence[RoomReading] = (),
+) -> list[tuple[float | None, bool]]:
+    """Each zone group's temperature, None where nothing in it reads, and whether a learner may take it.
 
-    The indoor thermometer, ``indoor_c``, stands for a first group without its own.
+    Its own thermometer. Without one, the indoor thermometer ``indoor_c`` stands for the first group while it reads.
+    Otherwise it is the mean of its own rooms among ``rooms``, by the list's quorum (:func:`.rooms.measured_c`):
+    the plan's alone, no learner takes it.
     """
-    return [
-        usable_c(read_room(reader, group.sensor_entity)) if group.sensor_entity else None if i else indoor_c
-        for i, group in enumerate(groups)
-    ]
+    def of(i: int, group: ZoneGroupSpec) -> tuple[float | None, bool]:
+        if group.sensor_entity:
+            own = usable_c(read_room(reader, group.sensor_entity))
+            return own, own is not None
+        if not i and indoor_c is not None:
+            return indoor_c, True
+        return measured_c([room for room in rooms if room.entity_id in group.rooms], False), False
+
+    return [of(i, group) for i, group in enumerate(groups)]
 
 
 def read_entity_state(reader: InputReader, key: str, entity_id: str) -> tuple[Any, str | None]:
