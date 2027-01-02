@@ -14085,9 +14085,9 @@ R.check("#5066: with zone groups the limit is the named group's own, raised from
         _fr_rows == {z: (z, 21.0, 19.0, "mold_guard") for z in ("upper", "lower")}, str(_fr_rows))
 
 R.section("#5254: a second source with a limit does not hide the pump's hours from the search")
-# Under the curve the source's heat goes to the floors first, so the pump's heat into a tank colder than the returning
-# water earns nothing until the tank has passed it: a start that leaves the pump off has no slope to follow. Two floors
-# on a mixing valve, a 3 kW source at 1.1 a kWh, a shoulder day, each house started 0.005 K apart.
+# Under the curve the source's heat goes to the floors first. The pump's heat into a tank colder than the returning water
+# then earns nothing until the tank has passed it, and a start that leaves the pump off has no slope to follow.
+# Two floors on a mixing valve, a 3 kW source at 1.1 a kWh, a shoulder day, each house started 0.005 K apart.
 
 
 def _ls_paid(nudge, litres, hot, pump_kw, window, losses, masses):
