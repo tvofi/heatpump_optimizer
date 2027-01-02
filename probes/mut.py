@@ -4,7 +4,7 @@
   python3 mut.py TREE [I/N]     TREE is a spare checkout of the head; each mutant is written there, tried and taken back
 
 A suite is the group's own checks cut out of their scripts, so a mutant costs seconds: `dhw` is tests/features_dhw.py up to the away checks, `model` the
-#5115 checks of tests/features_model.py, `duty` tests/block_duty.py whole. A mutant no check fails is printed as SURVIVED.
+#5115 checks of tests/features_model.py, `duty` tests/block_duty.py whole, `pins` the three functions of tests/guard_pins.py that name this group. A mutant no check fails is printed as SURVIVED.
 """
 import os
 import re
@@ -61,9 +61,10 @@ MUTANTS = [
     ("the objective charges at the tank's start", TM, "model, temps[i], dhw[i], float(weather.outdoor_temps[i])", "model, temps[0], dhw[i], float(weather.outdoor_temps[i])", "model"),
     ("the objective's tank hears nothing beside it", TM, "draws, dt_hours, weather.humidity, beside)", "draws, dt_hours, weather.humidity, None if beside is None else 0.0 * beside)", "model"),
     ("the charge's level leaves the space draw out", TM, "None if beside is None else dhw[i] + beside[i], dt_hours)", "None if beside is None else dhw[i] + 0.0 * beside[i], dt_hours)", "model"),
-    ("the objective is not told the space draw", OP, "_with_dhw_power(weather, dhw_kw, self.model, tank, dt, heat)", "_with_dhw_power(weather, dhw_kw, self.model, tank, dt, None)", "model"),
-    ("the objective's tank is drawn from by nobody", OP, "return state.dhw_temperature, model.dhw_draw_rates(dhw_clock_hours(n_steps, dt, step_hours))",
-     "return state.dhw_temperature, 0.0 * model.dhw_draw_rates(dhw_clock_hours(n_steps, dt, step_hours))", "model"),
+    ("the objective is not told the space draw", OP, "_with_dhw_power(weather, dhw_kw, self.model, initial_state, h.step_hours, dt, heat)", "_with_dhw_power(weather, dhw_kw, self.model, initial_state, h.step_hours, dt, None)", "model"),
+    ("the objective's tank is drawn from by nobody", OP, "tank = state.dhw_temperature, model.dhw_draw_rates(", "tank = state.dhw_temperature, 0.0 * model.dhw_draw_rates(", "model"),
+    ("the objective's taps run from midnight, not from the plan's hour", OP, "dhw_clock_hours(len(dhw_power_kw), dt_hours, step_hours)", "dhw_clock_hours(len(dhw_power_kw), dt_hours, None)", "model"),
+    ("the refused heat is read without the charge's share", OP, "_with_dhw_power(weather, dhw if dhw.any() else None, opt.model,", "_with_dhw_power(weather, None, opt.model,", "model"),
     ("zones: the charge term at a fixed step length", ZP, "hum_i, level, walk.dt_hours))", "hum_i, level))", "model"),
     ("ledger: a step planned flat still waits", DL, "if rise < TANK_RISE_C:", "if rise < 0.0:", "duty"),
     ("ledger: a rise of exactly the bound is flat", DL, "if rise < TANK_RISE_C:", "if rise <= TANK_RISE_C:", "duty"),
@@ -85,6 +86,15 @@ def source(name):
 
 def suite(name):
     """The text of one suite's driver."""
+    if name == "pins":
+        return textwrap.dedent("""
+            import guard_pins as g
+            from harness import Results
+            R = Results("the group's pins")
+            for name, ok in {**g._hot_water_settle_pins(), **g._hot_water_step_pins(), **g._hot_water_row_pins()}.items():
+                R.check(name, ok)
+            print('END', R.checks, R.failures)
+            """)
     if name == "dhw":
         return source("features_dhw.py").split("# --- #4437")[0] + "\nprint('END', R.checks, R.failures)\n"
     if name == "cycle":
@@ -133,7 +143,8 @@ def tried(name, began=None):
 
 def main():
     i, n = map(int, (sys.argv[2] if len(sys.argv) > 2 else "0/1").split("/"))
-    mine = MUTANTS[i::n]
+    only, also = os.environ.get("ONLY"), os.environ.get("SUITES")  # name parts with ; between, and suites in place of the mutant's own
+    mine = [m[:4] + (also or m[4],) for m in MUTANTS if not only or any(part in m[0] for part in only.split(";"))][i::n]
     for name in sorted({s for m in mine for s in m[4].split()}):
         began = time.process_time(), time.time()
         fails, lines = tried(name)

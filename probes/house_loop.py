@@ -9,6 +9,7 @@ KIND mixed: one tank whose charge also warms the heating's half (a uniform combi
 KIND others: a tank of its own, a layered combi, a tank in a tank, no hot water, in turn.
 KIND often: one zone; a tank of its own, a layered combi and a mixed one in turn, for LOOP_EVERY=2 LOOP_HOURS=24: a plan made anew every half hour
 must not put its charges off or break them up.
+LOOP_NUDGE=0.01 starts the rooms and the buffer that much warmer: one tree against itself so nudged is the null of every figure below.
 The house is the plan's own model with other taps than planned (each hour's draw times a random factor of mean 1, the same in both trees), and
 its pump starts a charge only on a tank under its start temperature where the house has such a pump. A disinfection cycle falls due on the way.
 """
@@ -55,7 +56,9 @@ def loop(h, seed):
     from profiles import solve_inputs
 
     opt, state, price, outdoor = hs.built(h, seed)
-    state = replace(state, dhw_start_hysteresis_k=h["hyst"])
+    nudge = float(os.environ.get("LOOP_NUDGE", 0.0))
+    state = replace(state, dhw_start_hysteresis_k=h["hyst"], room_temperature=state.room_temperature + nudge, upper_floor_temperature=state.upper_floor_temperature + nudge,
+                    lower_floor_temperature=state.lower_floor_temperature + nudge, buffer_tank_temperature=state.buffer_tank_temperature + nudge)
     p, rng = opt.model.params, np.random.default_rng(seed)
     steps = HOURS * 4
     factor = np.repeat(rng.lognormal(-0.08, 0.4, HOURS), 4)
