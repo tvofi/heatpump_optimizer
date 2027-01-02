@@ -920,3 +920,8 @@ _METERS: WeakKeyDictionary[Any, HeatEnergyMeter] = WeakKeyDictionary()
 def meter_of(owner: Any) -> HeatEnergyMeter:
     """``owner``'s meter, made on first use (a meter is always truthy)."""
     return _METERS.get(owner) or _METERS.setdefault(owner, HeatEnergyMeter())
+
+
+def hear_duty(owner: Any, at: datetime, duty: str | None, changed_at: datetime | None) -> None:
+    """A word of the slot that names the pump's duty, told between two reads (``pump_signals.watch_plant``)."""
+    meter_of(owner).dwell.hear(at, duty, changed_at)
