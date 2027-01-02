@@ -1,5 +1,18 @@
-INCOMPLETE
-Review of ac48ebb63f27a3b4b29eafe1f5cad791f16b171c against 8efefaa3be. Runs still going: defrosts at the valve, mutants.
+Fix review: request-changes ac48ebb63f27a3b4b29eafe1f5cad791f16b171c
 
-**F1, blocking (docs-false README.md).** README.md:1033 still says a loop that heats radiators "has no such limit" of 12 K over the room. This range removes that exception (`slab_seed.above_room_limit`) and takes the same sentence out of the form text in all six languages, but not out of README.
-Carry: R13-EMITTER-KNOWN
+One sentence in README stands in the way, nothing in the code. With it corrected and nothing else changed, this head may merge after R13-SEAM-LEARN-EVIDENCE; the next review is that line. Figures are my own runs (NUMBERS.txt, scripts beside it); "base" is 8efefaa3be.
+
+**F1, blocking, contract: docs-false README.md.** Line 1033 says a loop that heats radiators "has no such limit" of 12 K over the room. This range removes that exception (`slab_seed.above_room_limit`) and takes the sentence out of the form in six languages, not out of README. Cure: delete the line's last sentence. Carry: R13-EMITTER-KNOWN
+
+**Both old blocking points are gone.** The start figure and the tank balance that caused them left the branch. Radiators over floor at the rating, -4 C: 18.0 C each of four days, loss and ratio 1.0. Radiators without a tank probe: 18.0, loss 1.0. Both cost what v12.0.0 costs to the last digit shown.
+**Colder or dearer by this range alone?** In 13 closed loops (five kinds of emitter, one and two floors, 35 to 750 l, probe or none, hot water, written valve, 1 to -12 C) base and head are equal in every figure shown. Ten equal v12.0.0 too. The other three differ already on the base: two are cheaper on day three (88.0 for 94.9, 42.0 for 49.7; rooms 0.1 and 0.6 K cooler, both over 18), one is 0.2 K warmer for 0.6 % more. Only the defrost rule (N1) costs more.
+**His figures.** Radiators at -12 C: 149.7 on all three trees in my loop; his 150.3 for 149.3 not reproduced, nor his 53 of 70 pairs (no script given). Without a valve: 26 houses equal to the bit, base and v12.0.0. Behind a valve 48 of 52 equal the base; the four are zone groups without a tank, one replay step.
+- N1. Defrosts at the valve, nine unmeasured houses, one day: starts 73 to 24, money 4 to 19 % more, not 1.5 %. Part of it is heat left in rooms (up to 0.5 K) and tank. Sound in every kind I ran: the base took the cold water for a lower curve (shift to -15 K) and let six houses under 18.0, by up to 0.7 K, that the head holds. Two are cold on both trees, for other reasons. Without defrosts both trees are equal. Carry: dismissed: the price of the promised rooms
+- N2. Weak emitters never measured, written valve, -12 C: 13.0, 11.0, 10.6 C on v12.0.0, base and head alike. A fault, not this range's. Radiators over floor, same valve, -6 C: 15.7. Carry: R13-NZONE-ROOM-LAW
+- N3. "2.5 % more without a tank probe": not from this range; five such houses cost the same on head and base, four the same as v12.0.0 and one less. Carry: R13-SEAM-LEARN-EVIDENCE
+- N4. Floors without a heat meter learn nearer the truth than on the base or as near, in all 36 cases. At the pump's rating they can still fall to a tenth, the lower bound, as in v12.0.0. The last step (afa0d15d9) gives some of the gain back there: 0.31 to 0.20 of the truth in one house. Radiators: unmoved. Carry: R13-NZONE-ROOM-LAW
+- N5. Joining with main: in features_model.py keep both blocks, main's #5184 and this side's sections; in drift.py import both `date` and `lru_cache`. Both conflicts are the base's own. tests/features.py is then 5 lines over its frozen 105351 and must give them back; entities.py is red on that here (13 over). D16.md: take main's. Carry: R13-SEAM-LEARN-EVIDENCE
+
+**Checks.** My 17 mutants all die. Green: features, _model, _plan, _surface, _inputs, _cycle, _actuation, guard_pins, config_flow_steps, physics_metamorphic, structure, class_ratchet, doc_claims, card. entities: two reds, N5's line count and the policy check on D16.md. Goldens against newer main: no plan moves, one menu that main gained. Score of the group's own diff: 0.0000. VERSION untouched.
+Docs: loop question, 12 K for every loop, drawing | return sensor, radiator loop, 12 K | README.md:1033 (F1)
+Not run: mutation table, closures, card_drift against a fitting base; the drawing seen as layout only (the row moves to the upper floor's box, nothing overlaps).
