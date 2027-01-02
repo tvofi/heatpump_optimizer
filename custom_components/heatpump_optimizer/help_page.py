@@ -38,7 +38,7 @@ from .coordinator import plan_stale_limit_minutes
 from .drift import stored_age_seconds
 from .entry_config import EntryConfig
 from .help_checks import PAGE_ROWS, SYMPTOMS, Evidence, Part, judge_page
-from .help_report import report
+from .help_report import report_text
 from .inputs import entry_reader, read_room
 from .plan_step import PLAN_STEP_MINUTES
 from .schema_lib import vol
@@ -440,7 +440,7 @@ async def troubleshoot(
     answer = {"symptom": symptom.lower(), "rows": rows, "text": "\n\n".join(lines)}
     if admin:
         integration = await async_get_integration(src.hass, const.DOMAIN)
-        answer["report"] = report(page, say.codes(), str(integration.version if integration else "-"))
+        answer["report"] = report_text(page, say.codes(), str(integration.version if integration else "-"))
     return answer
 
 

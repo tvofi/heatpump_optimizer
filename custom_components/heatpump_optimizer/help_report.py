@@ -110,7 +110,7 @@ def _shown(kind: str, value: Any, codes: Collection[str]) -> str | None:
     return ", ".join(word if word in codes and word not in _SAYS_AWAY else "other" for word in words)
 
 
-def _line(row_id: str, part: Part, codes: Collection[str]) -> str | None:
+def _report_line(row_id: str, part: Part, codes: Collection[str]) -> str | None:
     """One part, or None where nothing of it may leave."""
     fields = {} if part.code in _ANY_ROW else REPORT.get(row_id, {}).get(part.code)
     if fields is None:
@@ -122,7 +122,7 @@ def _line(row_id: str, part: Part, codes: Collection[str]) -> str | None:
     return f"{part.result:<17} {row_id}.{part.code} {' '.join(shown)}".rstrip()
 
 
-def report(page: Mapping[str, tuple[str, list[Part]]], codes: Collection[str], version: str) -> str:
+def report_text(page: Mapping[str, tuple[str, list[Part]]], codes: Collection[str], version: str) -> str:
     """The text to copy. ``codes`` is the closed set of the program's own words."""
-    lines = [_line(row_id, part, codes) for row_id, _s, _j in PAGE_ROWS for part in page[row_id][1]]
+    lines = [_report_line(row_id, part, codes) for row_id, _s, _j in PAGE_ROWS for part in page[row_id][1]]
     return "\n".join([f"Heat pump optimizer {version}", *(line for line in lines if line is not None), _FOOT])
