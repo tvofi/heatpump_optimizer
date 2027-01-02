@@ -1,5 +1,7 @@
 # Live review of the design of R13-SAFE-STOP: findings, newest at the end
 
+The branch moved to `f3cdc32374f99de5e9fc6bd52cca5776fa173add` after all of this was written; that head is not reviewed.
+
 ## 01.46 UTC: against the frozen note 66275b9d3bdd
 
 Taken: F1 (for houses with the field), F2 to F8 and the place. Still open:

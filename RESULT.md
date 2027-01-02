@@ -1,8 +1,10 @@
-Done
+INCOMPLETE
 
 # Live design review of R13-SAFE-STOP
 
 Design review: revise 66275b9d3bddab2eac88cc5fe33632cdb37decfb class-open
+
+This verdict is for that head only. The branch has since moved to `f3cdc32374f99de5e9fc6bd52cca5776fa173add`, which is not reviewed.
 
 The shape is right and stays: one owner per fact, one writer of the switch, one exit table, nothing new for a house without the field. The frozen note takes F1 to F8 of FOUND.md. Two of the rules it added for them do not work as written. Both need a sentence or two, no other shape. A second review needs S5, S7 and S9 only.
 
@@ -33,4 +35,4 @@ Runs: the frozen prototype on its base `b0f0e2cc516a`, with the real cycle, minu
 
 ## Left
 
-Not done: the other eleven houses of the null control; the actuation suite and the structure budgets on the prototype, which nobody has run; a real relay. The notes of R13-HYBRID-SOURCE, R13-THERMOSTAT and R13-NZONE-BARE-VALVES were searched for this group's names, not read whole.
+The review of the design's new head `f3cdc32374f99de5e9fc6bd52cca5776fa173add`, which came after this was written: by a comparison of the text alone, the text of S7 differs there. Also not done: the other eleven houses of the null control; the actuation suite and the structure budgets on the prototype, which nobody has run; a real relay. The notes of R13-HYBRID-SOURCE, R13-THERMOSTAT and R13-NZONE-BARE-VALVES were searched for this group's names, not read whole.
