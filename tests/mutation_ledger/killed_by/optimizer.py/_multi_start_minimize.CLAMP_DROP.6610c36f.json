@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_multi_start_minimize CLAMP_DROP 6610c36f",
+  "killed_by": "tests/features_model.py",
+  "old": "    candidates = move_starts([np.clip(x, lowest, highest) for x in candidates], maxiter)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`candidates = move_starts([(x) for x in candidates], maxiter)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

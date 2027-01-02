@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_reference_room_kw BOOLOP e47bf34f",
+  "killed_by": "tests/features_model.py",
+  "old": "    if not (p.dhw_enabled and len(weather.outdoor_temps)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not (p.dhw_enabled or len(weather.outdoor_temps)):`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

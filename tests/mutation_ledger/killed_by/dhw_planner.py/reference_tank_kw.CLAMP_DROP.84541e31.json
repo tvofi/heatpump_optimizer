@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:reference_tank_kw CLAMP_DROP 84541e31",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    cop = max(model.marginal_cop(float(np.mean(outdoor_temps)), \"dhw\", setpoint_c, mean_humidity(humidity)), 1e-3)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`cop = (model.marginal_cop(float(np.mean(outdoor_temps)), \"dhw\", setpoint_c, mean_humidity(humidity)))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

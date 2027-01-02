@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_pump_unreachable CMP_BOUND 5581616d",
+  "old": "    return bool(power_for_heat_kw(p, cop, made_kw) > min(p.max_electrical_power, room_kw))",
+  "reason": "Equivalent on every reachable input, and measured (CMP_BOUND, `>` -> `>=`): `mutation_table.py --pin-killed` ran tests/features_model.py whole over it with every pump, valve and held-start case passing. The two arms differ only where the draw equals the limit to the last bit, the pump-bound equilibrium itself, where the bisection's bracket and `_held_at_valve_top`'s fallback both land within 2**-40 of the span. Re-keyed by R13-SEAM-OBJECTIVE, which put the rest beside the hot-water tank into the limit (f889a6b0 before); the argument is unchanged, since the limit is one float either way.",
+  "verdict": "equivalent"
+}

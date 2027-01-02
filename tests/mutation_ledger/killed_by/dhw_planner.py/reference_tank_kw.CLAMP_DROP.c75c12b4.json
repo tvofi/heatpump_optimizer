@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:reference_tank_kw CLAMP_DROP c75c12b4",
+  "killed_by": "tests/features_model.py",
+  "old": "    standby_loss = store.ua_kw_per_c * max(setpoint_c - store.ambient_c, 0.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`standby_loss = store.ua_kw_per_c * (setpoint_c - store.ambient_c)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
