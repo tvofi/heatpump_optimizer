@@ -22,8 +22,7 @@ The plan credits this group +0.9773 from `literal_clone_copies`. With one fit an
 Smallest change: move the credit to R13-SETTINGS-TABLE, set this group's to 0 and its size to S. The round's total does not suffer: log2(91/26) is 1.81 against the planned log2(98/32), 1.61. Wrong later if review takes those joins out of the settings branch.
 
 ## 3. No fact of this group differs today
-D7-s3-01 (#5396) is cured and can close: its own harness (m8_card.mjs on handoff-wip/finder-r13-D7-s3, run with the variable PY naming an interpreter that has the test requirements) reads 2 of 19 at the finding's base 9b111749ab and 0 of 19 on main, card helpers and joined.
-one_fact_checks.py, with the same result on the joined tree and on the settings branch alone (main lacks a module it imports):
+D7-s3-01 (#5396) is cured and can close: its own harness (m8_card.mjs on handoff-wip/finder-r13-D7-s3, run with the variable PY naming an interpreter that has the test requirements) reads 2 of 19 at the finding's base 9b111749ab and 0 of 19 on main, card helpers and joined. one_fact_checks.py, with the same result on the joined tree and on the settings branch alone (main lacks a module it imports):
 
 | fact | state |
 |---|---|
@@ -47,7 +46,7 @@ In no row of the plan: sensor.py 2971 to 2973 types the peak tariff's defaults 4
 No field of `OptimizationConfig` types a number a constant holds: red, 13 fields. boost.py reads the channel names from manual_plan.py: red, 2 names. The comparison of section 1: red on card helpers (20 steps) and on main (4). Every other check is green the day it is written, because nothing differs, so only a planted move proves it.
 
 ## 5. Repeated rows (lines in the joined tree)
-Joined on the settings branch, one fact each by its diff: the Fahrenheit conversion, the temperature sensor and temperature number roles, the defrost bin counts, the weekdays, the empty totals, the elapsed time, the emitter and pair bounds in store_schema.py, and the comfort temperatures and day hours, one row each in setting_ranges.py. One name is loose there: `_EMITTER_TOTAL` also bounds `excess_max`, which is not a total.
+Joined on the settings branch, one fact each by its diff: the Fahrenheit conversion, the temperature sensor and temperature number roles, the defrost bin counts, the weekdays, the empty totals, the elapsed time, the emitter and pair bounds in store_schema.py, the refusals the two fits share in sysid.py, the confirmation field in setup_page.py, and the comfort temperatures and day hours, one row each in setting_ranges.py. One name is loose there: `_EMITTER_TOTAL` also bounds `excess_max`, which is not a total.
 Left, and only alike: thermal_model 396, 700, 752, 841, 844, 847 cache fields; setting_ranges 475, 477, 528 three different shares from 0 to 1; 411 and 502 a temperature and a displacement; 385 and 566 the idle and the away hot-water minimum, the closest call; store_schema 147 and 319 two limits of equal value; `__init__` 163 and store 384 a clock reading; coordinator 5673 and dhw_learning 832 today's date in two ledgers; emitter_learning 791 and 1029 an empty matrix; sysid 174 and 396 an open interval; zone_physics 657 and 658 slices.
 A bare 0.05 kW in accuracy.py 391 and 682, freq_control.py 187 and room_source.py 688 is, by reading, not one fact: two guards on a ratio, a stopped compressor and a room's own heat source.
 
@@ -58,4 +57,4 @@ A bare 0.05 kW in accuracy.py 391 and 682, freq_control.py 187 and room_source.p
 - The settings branch and one fit both rewrite the refusals in sysid.py, two conflicts. With one fit's side kept the count is still 25.
 - The second script of D7-s3-01, m8_ranges.py on the finder's branch, reads `config_flow.option_range`. The settings table moves that function to setting_ranges.py and the script stops with an AttributeError there; it runs once pointed at the new home.
 - Only the closing text groups and R12-CLASS-CLOSE-PRODUCT wait for this group, so it holds up no product work.
-Left: tell the builder of card helpers (section 1); what the prework two-rules decided (its branch holds nothing that main lacks); the joins in setup_page.py and sysid.py, counted but not read; the settings-table rows the card comparison holds, not re-run; whatif-limits, raised-floor-reason and next-sensor, not read.
+Left: tell the builder of card helpers (section 1); what the prework two-rules decided (its branch holds nothing that main lacks); the settings-table rows the card comparison holds, not re-run; whatif-limits, raised-floor-reason and next-sensor, not read.
