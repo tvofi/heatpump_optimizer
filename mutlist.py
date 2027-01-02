@@ -1,6 +1,6 @@
 """mutlist.py: each clause of the cure taken out by hand, the cut checks run on it (tree mut)."""
 import os, shutil, subprocess, sys
-W = "WORK"; P = "custom_components/heatpump_optimizer/"
+W = "."; P = "custom_components/heatpump_optimizer/"
 PA, CO, PM, LL, FC = P + "pump_arbiter.py", P + "coordinator.py", P + "pump_mode.py", P + "log_latch.py", P + "freq_control.py"
 TWO = 'return single.get(books, ""), shown or serves, serves'
 ASK = 'if step and {pump, serves} - {"", step} and not holds(coord.entry, "arbiter_write:mode"):'
@@ -23,12 +23,12 @@ M = [
  ("no retry after the same value", CO, "                return barred\n", "                return False\n"),
  ("no retry after a write", CO, "target, entity_id)\n        return barred\n", "target, entity_id)\n        return False\n"),
  ("no look each minute", PA, " or held.step_pending or wiring.kept():", " or held.step_pending:"),
- ("no look in a sweep", PA, "(cuts or late and step_gate(replace(inp, action=None), now))", "cuts"),
- ("a look on an old plan", PA, "(cuts or late and step_gate(replace(inp, action=None), now))", "(cuts or late)"),
+ ("no look in a sweep", PA, "(cuts or late and step_gate(replace(inp, action={}), now))", "cuts"),
+ ("a look on an old plan", PA, "(cuts or late and step_gate(replace(inp, action={}), now))", "(cuts or late)"),
  ("every minute of a sweep", PA, "(cuts or late and step_gate(", "(cuts or step_gate("),
  ("no retry in a sweep", PA, "held.step_pending or wiring.kept()\n    run", "wiring.kept()\n    run"),
  ("a sweep cut away", PA, "if run is not None and cuts and held.step_cut", "if run is not None and held.step_cut"),
- ("a look on observe too", CO, "return self._freq_mode() == FREQ_MODE_CONTROL and pump_arbiter.barred(", "return pump_arbiter.barred("),
+ ("a look on observe too", CO, "lambda: self._freq_mode() == FREQ_MODE_CONTROL\n            and pump_arbiter.barred(", "lambda: pump_arbiter.barred("),
  ("no value kept", FC, "            self.last_due[step] = hz\n", "            pass\n"),
  ("kept by the pump's duty", FC, "            self.last_due[step] = hz\n", "            self.last_due[duty] = hz\n"),
  ("no correction", FC, LAST, "return hz if step == duty else None"),
@@ -46,6 +46,7 @@ M = [
  ("rec dropped in _served", PA, "_share(coord, inp, duty, now, rec), now)", "_share(coord, inp, duty, now), now)"),
  ("rec dropped in _share", PA, "rec or duty_switch.record_for(coord), inp.plan, i", "duty_switch.record_for(coord), inp.plan, i"),
  ("not strict", PA, "signals, strict=True)", "signals)"),
+ ("both counted as one", PA, "(key if key and key in single.values()", "(key if key or key in single.values()"),
  ("no last reading", PM, 'return live if live.known else getattr(signals, "mode", live)', "return live"),
  ("always the last reading", PM, 'return live if live.known else getattr(signals, "mode", live)', 'return getattr(signals, "mode", live)'),
  ("strict for a declared word", PM, "strict=strict and not declares_current_option(state))\n    return live", "strict=strict)\n    return live"),

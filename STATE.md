@@ -1,4 +1,4 @@
-STATE: fix-r13-freq-split-3, issue #5209, for v12.1. Code: refs/heads/handoff-wip/r13-freq-split-ready-wip (7db432d75ae3), a fast-forward of 38e8ece3d670 over the joined repairs (4c865d50d1) and main 33fe6194ce.
+STATE: fix-r13-freq-split-3, issue #5209, for v12.1. Code: refs/heads/handoff-wip/r13-freq-split-ready (98087544f159), a fast-forward of 38e8ece3d670 over main 463533c559.
 
 ## Done
 
@@ -11,8 +11,7 @@ STATE: fix-r13-freq-split-3, issue #5209, for v12.1. Code: refs/heads/handoff-wi
 
 ## Next
 
-1. The whole suites, the probes on the head, the pins (`mutation_table.py --pin-killed`, three old pins whose line is gone removed), `--max 0`.
-2. RESULT.md, BODY.md, TITLE.txt; the code to refs/heads/handoff-wip/r13-freq-split-ready.
+Nothing: see RESULT.md.
 
 ## Ruled out
 
