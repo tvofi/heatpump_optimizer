@@ -2804,7 +2804,7 @@
         "setup_assumed": "{n} Einrichtungsfragen sind nicht beantwortet; das Programm hat den Rest angenommen.",
         "setup_not_run": "Die Prüfung ist seit dem Start nicht gelaufen.",
         "setup_too_little": "Die Prüfung lief am {at}, aber es gibt noch zu wenige Messwerte zum Vergleichen.",
-        "setup_finding": "{rule}: Die Angabe passt nicht zur Messung. Die Seite \"Einrichtungsprüfung\" zeigt es.",
+        "setup_finding": "{rule}: Die Angabe passt nicht zur Messung. Die Seite „Einrichtungsprüfung“ zeigt es.",
         "setup_no_finding": "Die Prüfung vom {at} fand in {n} Vergleichen mit Ihren Messwerten nichts; {open} waren nicht möglich.",
         "starts_unread": "Noch nicht gezählt.",
         "starts_month": "{n} in diesem Monat.",
@@ -2830,11 +2830,11 @@
         "saving_none": "In diesem Monat ist noch nichts gezählt.",
         "saving_not_comparable": "Für diesen Monat gibt es keine Vergleichszahl.",
         "saving_month": "{money} {currency} bisher, {pct} %.",
-        "efficiency_lower": "Niedriger als früher bei gleichem Wetter. Filter, Außengerät und Kältemittel prüfen.",
+        "efficiency_lower": "Niedriger, als die Pumpe bei gleichem Wetter sonst liefert. Filter, Außengerät und Kältemittel prüfen.",
         "efficiency_no_meter": "Es ist kein Stromzähler für die Pumpe eingerichtet.",
         "efficiency_unmeasured": "Nicht gemessen: Die Zähler gaben nichts her, woran man es beurteilen könnte.",
         "efficiency_last": "{cop}, gemessen am {at}. Bisher zu wenig zum Vergleichen.",
-        "efficiency_as_before": "{cop}, wie früher bei gleichem Wetter.",
+        "efficiency_as_before": "{cop}, was die Pumpe bei gleichem Wetter sonst liefert.",
         "copy_report": "Kopieren Sie dies, wenn Sie um Hilfe bitten. Es nennt keinen Sensor, keinen Raum und keine Person:"
       }
     },

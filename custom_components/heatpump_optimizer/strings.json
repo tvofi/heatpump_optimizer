@@ -2830,11 +2830,11 @@
         "saving_none": "Nothing is counted yet this month.",
         "saving_not_comparable": "This month has no figure to compare with.",
         "saving_month": "{money} {currency} so far, {pct} %.",
-        "efficiency_lower": "Lower than before in the same weather. Look at filter, outdoor unit and refrigerant.",
+        "efficiency_lower": "Lower than this pump usually gives in the same weather. Look at filter, outdoor unit and refrigerant.",
         "efficiency_no_meter": "No electricity meter for the pump is set up.",
         "efficiency_unmeasured": "Not measured: the meters gave nothing to judge it by.",
         "efficiency_last": "{cop}, measured {at}. Too little so far to compare.",
-        "efficiency_as_before": "{cop}, as before in the same weather.",
+        "efficiency_as_before": "{cop}, what this pump usually gives in the same weather.",
         "copy_report": "To ask for help, copy this. It names no sensor, room or person:"
       }
     },

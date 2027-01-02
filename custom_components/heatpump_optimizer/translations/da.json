@@ -2830,11 +2830,11 @@
         "saving_none": "Intet er talt endnu denne måned.",
         "saving_not_comparable": "Denne måned har intet tal at sammenligne med.",
         "saving_month": "{money} {currency} indtil nu, {pct} %.",
-        "efficiency_lower": "Lavere end før i samme vejr. Se på filter, udedel og kølemiddel.",
+        "efficiency_lower": "Lavere end pumpen plejer at give i samme vejr. Se på filter, udedel og kølemiddel.",
         "efficiency_no_meter": "Der er ikke opsat en elmåler for pumpen.",
         "efficiency_unmeasured": "Ikke målt: målerne gav intet at bedømme det på.",
         "efficiency_last": "{cop}, målt {at}. For lidt indtil nu at sammenligne med.",
-        "efficiency_as_before": "{cop}, som før i samme vejr.",
+        "efficiency_as_before": "{cop}, hvad pumpen plejer at give i samme vejr.",
         "copy_report": "Kopiér dette, hvis du vil bede om hjælp. Det nævner ingen sensor, intet rum og ingen person:"
       }
     },

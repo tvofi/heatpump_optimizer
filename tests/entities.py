@@ -20431,10 +20431,12 @@ R.check(
     "which read live parameters and the interval record off the loop",
 )
 
+from heatpump_optimizer.help_checks import PAGE_ROWS as _svc_help_rows  # noqa: E402
+
 _svc_help = _svc_call(const.SERVICE_TROUBLESHOOT, {"symptom": "a"})
 R.check(
     "troubleshoot answers one page per entry, with every row",
-    len(_svc_help["help"][_svc_entry.entry_id]["rows"]) == 13,
+    len(_svc_help["help"][_svc_entry.entry_id]["rows"]) == len(_svc_help_rows),
     f"{_svc_help}"[:300],
 )
 
@@ -53855,6 +53857,7 @@ _R11_CL_REGISTRY = {
     ('pump_mode.py', '_fold'): ('non_parameter', 'pump mode schedule transition state'),
     ('pump_signals.py', 'observed_duty'): ('non_parameter', 'pump duty reader; learns no parameter'),
     ('pump_slots.py', 'observed'): ('non_parameter', 'pump arbiter mode telemetry'),
+    ('help_checks.py', 'learned_row'): ('non_parameter', _R11_CL_WHY["view"]),
     ('room_record.py', '_persist'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('scenario_offer.py', 'async_save_offer_state'): ('non_parameter', _R11_CL_WHY["sink"]),
     ('sensor.py', '_learner_row'): ('non_parameter', 'sensor entity row formatter; learns no parameter'),

@@ -489,7 +489,7 @@ def plan_dhw(ev: Evidence) -> list[Part]:
 def other_heat(ev: Evidence) -> list[Part]:
     """A stove the program watches for, and a second source it plans with."""
     out, fire = [], ev("D.external_heat") or {}
-    if ev("C.detect") and fire.get("source") not in (None, "disabled"):
+    if fire.get("source") not in (None, "none", "disabled"):
         rises = [f"D.external_heat.{k}" for k in ("dhw_rise_c_per_h", "buffer_rise_c_per_h") if fire.get(k) is not None]
         proof = rises or (["!H.external_heat_entity.ok"] if ev("H.external_heat_entity.ok") else [])
         if ev("D.external_heat_suppressing"):
