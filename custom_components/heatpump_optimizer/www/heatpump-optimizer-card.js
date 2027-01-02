@@ -6927,9 +6927,14 @@ const PICKER_MAX_OPTIONS = 200;
 // width the drawing used.
 const SETUP_W = 720;
 const SETUP_MAX_Y = 2000;
-// One box's width. Module-level because the caption wrapper needs it before
-// the layout below has run.
+// One box's authored width, which stored positions are written against.
 const SETUP_COL_W = 200;
+// The widest a box grows for its language, and in the one-column frame.
+const SETUP_MAX_COL_W = 320;
+const SETUP_STACK_COL_W = 420;
+// The one-column frame's left gutter, where its pipes run, and their spacing.
+const SETUP_GUTTER = 36;
+const SETUP_LANE_PITCH = 7;
 
 // How far the drawing's text sits inside a card, so nothing is pressed
 // against the border it is written in. v5.1.4 put this at 16 against the
@@ -7181,7 +7186,7 @@ function onePrecision(formatted, unit) {
  * leave the label that much is cut, and only past that does the label lose
  * its tail.
  */
-function fitSlotRow(label, values, inner, size) {
+function fitSlotRow(label, values, inner, size, narrow) {
   const alts = (Array.isArray(values) ? values : [values]).filter(
     (v) => !isUnset(v)
   );
@@ -7207,14 +7212,48 @@ function fitSlotRow(label, values, inner, size) {
     value = ellipsize(value, inner - SETUP_ROW_GAP - reserve, size, true);
     valueW = setupTextW(value, size, true);
   }
+  const first = inner - SETUP_ROW_GAP - valueW;
+  let lines = wrapText(label, first, inner, SETUP_ROW_LINES, size);
+  // In a box narrower than its language's (`setupFrame`), a row that cannot stay whole
+  // side by side puts the value on a line of its own and the name under it.
+  const cut = (t) => t.endsWith("…");
+  if (narrow && (cut(value) || lines.some(cut) || setupTextW(lines[0] || "", size, false) > first)) {
+    value = alts.find((alt) => setupTextW(alt, size, true) <= inner) || ellipsize(alts[alts.length - 1], inner, size, true);
+    lines = ["", ...wrapText(label, inner, inner, SETUP_ROW_LINES + 1, size)];
+  }
   return {
     value,
-    lines: wrapText(label, inner - SETUP_ROW_GAP - valueW, inner,
-      SETUP_ROW_LINES, size),
+    lines,
     // What the row would have said with unlimited room, for the tooltip.
     full: alts[0],
     shortened: value !== alts[0],
   };
+}
+
+/** The box width the language needs: the narrowest, from the authored 200 up, at which no
+ * row of an unset input is cut. It follows the names and the language, not the readings. */
+function setupColW(slots) {
+  const unset = L("setup.not_configured");
+  const cut = (s, inner) => {
+    const fit = fitSlotRow(s.label, [unset], inner, 12);
+    return [fit.value, ...fit.lines].some((t) => t.endsWith("…"));
+  };
+  let w = SETUP_COL_W;
+  while (w < SETUP_MAX_COL_W && slots.some((s) => cut(s, w - 2 * SETUP_PAD))) w += 8;
+  return w;
+}
+
+/** The drawing's frame, in units that are CSS px once the canvas is measured: three columns
+ * where the canvas holds them, otherwise one column no wider than the canvas. An arrangement
+ * of the reader's own keeps three columns; so does the editor, where a finger drags and does
+ * not scroll, so a canvas too narrow for the language's boxes gets the authored ones. */
+function setupFrame(slots, canvasPx, arranged, editing) {
+  let need = setupColW(slots);
+  if (editing && canvasPx > 0 && canvasPx < 3 * need + 120) need = SETUP_COL_W;
+  const wide = 3 * need + 120;
+  if (arranged || !(canvasPx > 0) || canvasPx >= wide) return { stacked: false, colW: need, W: wide };
+  const colW = Math.max(SETUP_COL_W, Math.min(SETUP_STACK_COL_W, Math.floor(canvasPx) - SETUP_GUTTER - 12));
+  return { stacked: true, colW, W: colW + SETUP_GUTTER + 12, narrow: true };
 }
 
 // The setup drawing's visual vocabulary (R10-UX-SETUP). One flat card per
@@ -8260,12 +8299,15 @@ function setupSvgHtml(topo, ctx) {
   // 0 before the canvas has ever been laid out (D4-01).
   const drawnWidth = ctx.setupWidth ? ctx.setupWidth() : 0;
   const editing = ctx.editing;
-  const W = SETUP_W;
+  const stored = storedPositions(topo);
+  const canvasPx = ctx.canvasPx || 0;
+  const { stacked, colW, W, narrow } = setupFrame(topo.slots, canvasPx,
+    editing || Object.keys(stored).length > 0, editing);
   // ViewBox units per CSS pixel at the width this drawing lands in, 0 until
-  // the canvas has been laid out once (the chart's #256 contract). Most
-  // targets in here convert their pixel floor through this one value
-  // (editor port hits use a fixed radius).
-  const unitsPerPx = drawnWidth > 0 ? W / drawnWidth : 0;
+  // the canvas has been laid out once (the chart's #256 contract). A measured
+  // canvas draws one unit as one pixel. Most targets in here convert their
+  // pixel floor through this one value (editor port hits use a fixed radius).
+  const unitsPerPx = canvasPx > 0 ? 1 : drawnWidth > 0 ? W / drawnWidth : 0;
   // A target no smaller than a finger or a pointer needs; as drawn until the width is known.
   const hitSize = (size) => (unitsPerPx > 0 ? Math.max(size, _targetMinPx() * unitsPerPx) : size);
   const r2 = (n) => Math.round(n * 100) / 100;
@@ -8292,7 +8334,7 @@ function setupSvgHtml(topo, ctx) {
   // A caption is one line of prose and reads badly broken mid-phrase, so
   // it is allowed to lean into the right padding before it wraps: what it
   // must not do is reach the card's border. Eight units clear of it.
-  const captionW = SETUP_COL_W - SETUP_PAD - 8;
+  const captionW = colW - SETUP_PAD - 8;
   const wrapExtra = (s) => {
     const lines = [];
     let cur = "";
@@ -8404,7 +8446,6 @@ function setupSvgHtml(topo, ctx) {
   // (R10-UX-SETUP, `fitSlotRow`) and a folded block is its own two.
   const rowH = 17;
   const pad = 8;
-  const colW = SETUP_COL_W;
   const inner = colW - 2 * SETUP_PAD;
   // The slot keys whose folded block the reader has opened. A Set of keys
   // rather than of boxes, so a deep link that names one slot opens the block
@@ -8433,11 +8474,11 @@ function setupSvgHtml(topo, ctx) {
         const alts = reading.includes(" · ")
           ? [reading, reading.split(" · ")[0]]
           : [reading];
-        liveRows.push({ slot: s, fit: fitSlotRow(s.label, alts, inner, 12) });
+        liveRows.push({ slot: s, fit: fitSlotRow(s.label, alts, inner, 12, narrow) });
       }
     }
     for (const row of unsetRows) {
-      row.fit = fitSlotRow(row.slot.label, [L("setup.not_configured")], inner, 12);
+      row.fit = fitSlotRow(row.slot.label, [L("setup.not_configured")], inner, 12, narrow);
     }
     b.liveRows = liveRows;
     b.unsetRows = unsetRows;
@@ -8478,34 +8519,33 @@ function setupSvgHtml(topo, ctx) {
 
   // ---- where the boxes go -------------------------------------------------
   //
-  // Three columns, top to bottom. A phone gets a legible drawing rather than
-  // a reflowed one: the canvas scrolls sideways under 600 px (the media query
-  // in the stylesheet, #40 feedback item 1), so the viewBox is never squeezed
-  // below the size this layout was authored at and a 12-unit row stays a
-  // tappable row. What the card does pay there is reaching half the system at
-  // a time -- which is what "labels fit or wrap at every width" is about, and
-  // what the row wrapping below answers.
-  const colX = [16, 260, 504];
+  // Three columns, top to bottom, or the one column of a narrow canvas
+  // (`setupFrame`). Either way the drawing is not squeezed: a 12-unit row
+  // stays a 12 px row, and a frame wider than its canvas scrolls sideways.
+  const pitch = colW + 44;
+  const colX = stacked ? [SETUP_GUTTER, SETUP_GUTTER, SETUP_GUTTER] : [16, 16 + pitch, 16 + 2 * pitch];
   const colY = [16, 16, 16];
   for (const b of boxes) {
+    const col = stacked ? 0 : b.col;
     b.x = colX[b.col];
-    b.y = colY[b.col];
-    colY[b.col] = b.y + b.h + 14;
+    b.y = colY[col];
+    colY[col] = b.y + b.h + 14;
   }
   let H = Math.max(...colY) + 4;
   // Cosmetic positions (v3.16.0): the column layout above still runs, so a
   // position for one box leaves every other box where it was, and a place
   // that no longer has a box is simply ignored rather than erroring. The
   // editor's own working positions win over the stored ones while it is
-  // open, which is what makes a drag visible.
-  const stored = storedPositions(topo);
+  // open, which is what makes a drag visible. They are written against the
+  // authored 200-wide columns, so a wider column stretches them with it.
+  const stretch = pitch / (SETUP_COL_W + 44);
   const placed = editing
     ? { ...stored, ...(ctx.edit.positions || {}) }
     : stored;
   for (const b of boxes) {
     const at = placed[b.place];
     if (!Array.isArray(at) || at.length < 2) continue;
-    const x = Number(at[0]);
+    const x = 16 + (Number(at[0]) - 16) * stretch;
     const y = Number(at[1]);
     if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
     // Clamped to the drawing: a box parked outside the viewBox is a box
@@ -8602,6 +8642,12 @@ function setupSvgHtml(topo, ctx) {
   // The coil's pipe carries mains water, not heating water, so it is the one
   // pipe drawn in the accent (R10-CARD-VOICE); `wood-dhw` is its name in the
   // stale-payload fallback below.
+  // In one column every pipe runs through the gutter, each source in a lane of its own.
+  const sources = [];
+  const laneX = (place) => {
+    if (!sources.includes(place)) sources.push(place);
+    return SETUP_GUTTER - 8 - SETUP_LANE_PITCH * (sources.indexOf(place) % 4);
+  };
   const line = (a, b, edge, cls) => {
     if (!a || !b) return "";
     const invalid = cls === " invalid";
@@ -8634,6 +8680,15 @@ function setupSvgHtml(topo, ctx) {
       }
       return focusHtml + deco;
     };
+    if (stacked) {
+      const lane = laneX(a.place);
+      const fy = a.y + a.h / 2 + 6;
+      const ty = b.y + b.h / 2 - 6;
+      return pipe(`M ${a.x} ${fy} H ${lane} V ${ty} H ${b.x}`,
+        pipeDots(a.x, fy, b.x, ty) +
+          (invalid ? "" : flowGlyph(lane, (fy + ty) / 2, 0, ty > fy ? 1 : -1)),
+        Math.min(fy, ty), lane);
+    }
     if (a.x === b.x) {
       const upper = a.y < b.y ? a : b;
       const lower = a.y < b.y ? b : a;
@@ -9004,10 +9059,11 @@ function setupSvgHtml(topo, ctx) {
   // role="group", not "img": the assignment hit targets inside are
   // focusable buttons, and "img" would flatten them out of the
   // accessibility tree.
-  const out = `<svg class="setup-svg${editing ? " editing" : ""}" viewBox="0 0 ${W} ${H}"
+  const out = `<svg class="setup-svg${editing ? " editing" : ""}" viewBox="0 0 ${W} ${H}"${
+    canvasPx > 0 ? ` style="width:${W}px"` : ""}
     xmlns="http://www.w3.org/2000/svg" role="group"
     aria-label="${esc(L("setup.svg_aria"))}">${parts.join("")}</svg>`;
-  return { html: out, boxes: boxesOut };
+  return { html: out, boxes: boxesOut, frame: { W, stretch } };
 }
 
 
@@ -9898,7 +9954,7 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         outline-offset: 2px;
       }
       .setup-page { padding: var(--hpo-space-2, 8px) var(--hpo-space-1, 4px); }
-      .setup-svg { width: 100%; height: auto; display: block; }
+      .setup-svg { width: 100%; height: auto; display: block; margin: 0 auto; }
       /* The card (R10-UX-SETUP): the same surface, border and radius a
          tile wears, painted on the rect that is also the geometry carrier
          the tests and the drag editor read. ONE outline per box -- the
@@ -10513,17 +10569,11 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         dialog.expanded .tooltip .tt-shared { max-width: 300px; }
         /* Phone-width dialogs (#40 feedback, item 1): the header must be
            allowed to wrap, or the Plan/Setup tabs are pushed out of reach
-           by the title; and the setup diagram scrolls sideways at a
-           readable, tappable size instead of shrinking every slot row to
-           fingernail height. */
+           by the title. A drawing wider than its canvas (an arrangement of
+           the reader's own, or the editor) scrolls sideways rather than
+           shrinking its rows. */
         .dlg-head { flex-wrap: wrap; row-gap: var(--hpo-space-1, 4px); }
         .setup-canvas { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        .setup-canvas svg { min-width: 560px; }
-        /* The savings replay is a drawing with literal 11-12 unit labels
-           and no axis floor, so a phone squeezed them to 6.2-6.8 px; it
-           takes the setup map's treatment (R10-CARD-VOICE, H4). */
-        .replay { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        .replay > svg { min-width: 560px; }
         /* R9-UI-3: the legend's chips one row that scrolls sideways instead
            of five wrapped rows. */
         .tile-v { font-size: var(--hpo-text-md, 15px); }
@@ -12059,6 +12109,12 @@ function setupWidthPx(host) {
     if (r && r.width) return r.width;
   }
   return 0;
+}
+
+/** The width a drawing's scrolling wrapper `sel` has, in CSS px; 0 before it is laid out. */
+function boxWidthPx(host, sel) {
+  const el = inCard(host, sel);
+  return (el && el.clientWidth) || 0;
 }
 
 /** The lane geometry of the chart copy `svg` is, for a pointer event on
@@ -15771,7 +15827,8 @@ const RECEIPT_CSS = `
   font-size: var(--hpo-text-sm, 13px); color: var(--hpo-text-2, #727272);
 }
 .replay-leg span { display: inline-flex; gap: 6px; align-items: center; }
-.replay svg { width: 100%; height: auto; display: block; }
+.replay > svg { width: 100%; max-width: 600px; height: auto; display: block; }
+.replay-leg svg { width: 26px; height: 8px; flex: none; }
 `;
 
 const finiteNum = (n) => typeof n === "number" && Number.isFinite(n);
@@ -15847,26 +15904,29 @@ function promiseAt(values, stepH, h) {
   return values[lo] + (values[hi] - values[lo]) * (i - lo);
 }
 
+/** The replay drawing's width in units that are CSS px: its wrapper's, never past 600; 600 unmeasured. */
+const replayWidth = (px) => (px > 0 ? clampNum(Math.floor(px), 240, 600) : 600);
+
 /** One concept-A panel: a dashed promise and a solid measurement, one colour. */
-function replayPanel(y0, series, colour, title, unit) {
-  const W = 600, LEFT = 40, RIGHT = 8, H = 110;
+function replayPanel(W, y0, series, colour, title, unit) {
+  const LEFT = 40, RIGHT = 8, H = 110;
   const vals = series.flatMap((pts) => pts.map((p) => p[1]));
   let lo = Math.floor(Math.min(...vals)), hi = Math.ceil(Math.max(...vals));
   if (hi <= lo) hi = lo + 1;
   const x = (h) => LEFT + ((W - LEFT - RIGHT) * h) / 24;
   const y = (v) => y0 + H - ((v - lo) / (hi - lo)) * H;
   const grid = [lo, (lo + hi) / 2, hi].map((v) =>
-    `<line x1="${LEFT}" x2="${W - RIGHT}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--hpo-divider, #e0e0e0)"/><text x="${LEFT - 6}" y="${(y(v) + 4).toFixed(1)}" font-size="11" text-anchor="end" fill="var(--hpo-text-2, #727272)">${Number(v.toFixed(1))}</text>`).join("");
+    `<line x1="${LEFT}" x2="${W - RIGHT}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--hpo-divider, #e0e0e0)"/><text x="${LEFT - 6}" y="${(y(v) + 4).toFixed(1)}" font-size="12" text-anchor="end" fill="var(--hpo-text-2, #727272)">${Number(v.toFixed(1))}</text>`).join("");
   // A point's third figure is its interval's length: one that starts after the
   // previous point ended left time unmeasured. The slack absorbs rounding.
   const breaks = (prev, p) => finiteNum(p[2]) && p[0] - p[2] > prev[0] + 0.01;
   const paths = series.map((pts, k) => pts.length < 2 ? "" :
     `<path d="${pts.map((p, j) => `${j && !breaks(pts[j - 1], p) ? "L" : "M"}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(" ")}" fill="none" stroke="${colour}" stroke-width="2" stroke-linejoin="round"${k === 0 ? ' stroke-dasharray="6 4"' : ""}/>`).join("");
-  return `<text x="${LEFT}" y="${y0 - 8}" font-size="12" font-weight="600" fill="var(--hpo-text, #212121)">${esc(title)}</text><text x="${W - RIGHT}" y="${y0 - 8}" font-size="11" text-anchor="end" fill="var(--hpo-text-2, #727272)">${esc(unit)}</text>${grid}${paths}`;
+  return `<text x="${LEFT}" y="${y0 - 8}" font-size="12" font-weight="600" fill="var(--hpo-text, #212121)">${esc(title)}</text><text x="${W - RIGHT}" y="${y0 - 8}" font-size="12" text-anchor="end" fill="var(--hpo-text-2, #727272)">${esc(unit)}</text>${grid}${paths}`;
 }
 
 /** Yesterday: the plan's promise at midnight against what was measured. */
-function replayHtml(st, cur) {
+function replayHtml(st, cur, widthPx) {
   const rp = st.attributes.plan_replay;
   if (!rp || !Array.isArray(rp.room) || !Array.isArray(rp.cost) || !(rp.step_minutes > 0)) return "";
   const stepH = rp.step_minutes / 60;
@@ -15893,13 +15953,14 @@ function replayHtml(st, cur) {
   } else {
     words.push(L("replay.no_meter"));
   }
+  const W = replayWidth(widthPx);
   const ticks = [0, 6, 12, 18, 24].map((h) =>
-    `<text x="${(40 + (552 * h) / 24).toFixed(1)}" y="324" font-size="11" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}" fill="var(--hpo-text-2, #727272)">${String(h).padStart(2, "0")}:00</text>`).join("");
+    `<text x="${(40 + ((W - 48) * h) / 24).toFixed(1)}" y="324" font-size="12" text-anchor="${h === 0 ? "start" : h === 24 ? "end" : "middle"}" fill="var(--hpo-text-2, #727272)">${String(h).padStart(2, "0")}:00</text>`).join("");
   const house = "var(--hpo-series-house_temp, #008300)";
   const price = "var(--hpo-series-price, #4a3aa7)";
-  const svg = `<svg viewBox="0 0 600 330" role="img" aria-label="${esc(L("replay.title"))}">${
-    replayPanel(28, [promised(rp.room), room], house, L("replay.indoor"), "°C")}${
-    replayPanel(182, [promised(rp.cost), cost || []], price, L("replay.cost"), L("replay.cost_unit", { unit: cur }))}${ticks}</svg>`;
+  const svg = `<svg viewBox="0 0 ${W} 330" role="img" aria-label="${esc(L("replay.title"))}">${
+    replayPanel(W, 28, [promised(rp.room), room], house, L("replay.indoor"), "°C")}${
+    replayPanel(W, 182, [promised(rp.cost), cost || []], price, L("replay.cost"), L("replay.cost_unit", { unit: cur }))}${ticks}</svg>`;
   const key = (dash) => `<svg width="26" height="8" aria-hidden="true"><line x1="0" x2="26" y1="4" y2="4" stroke="currentColor" stroke-width="2"${dash ? ' stroke-dasharray="6 4"' : ""}/></svg>`;
   const at = typeof rp.start === "string" ? rp.start.slice(11, 16) : "00:00";
   return `<div class="replay"><h3 class="receipt-h">${esc(L("replay.title"))}</h3>
@@ -18964,12 +19025,41 @@ function processInsertManifolds(plant, parts, junctions, segs, add) {
  * The places of the tees and the channels of the pipes: a tee's column gutter or the port it stands at, a pipe's
  * routing channel and riser. What is not named here follows from the faces of the ports.
  */
+/** The zone groups a house draws in place of its floors, by part id. */
+function processZoneParts(parts) {
+  return processZones({ parts: [...parts.values()] }).map((p) => p.id)
+    .filter((id) => id !== "upper_zone" && id !== "lower_zone");
+}
+
+/** Each supply tee stands at the inlet of the first zone its junction feeds, so neither climbs
+ * to a floor the house has not got. A house with floors keeps its upper floor's inlet. */
+function processSupplyTees(parts, segs) {
+  const zones = new Set(processZoneParts(parts).map((z) => `${z}.in`));
+  return ["j_supply_mixing_valve", "j_supply_buffer_tank"].map((id) => {
+    const fed = segs.find((s) => s.from === id && zones.has(s.to));
+    return [id, { anchor: { col: 5, yRef: fed ? fed.to : "upper_zone.in" } }];
+  });
+}
+
+/** The risers of a house of zone groups: a return column of its own for every zone (a second
+ * supply's zones in one of theirs), and a riser of its own for the second supply. */
+function processZoneRisers(parts, segs, T) {
+  const zones = processZoneParts(parts);
+  const onSecond = (z) => [`${T}_e`, "j_supply_buffer_tank"].some((from) => hasSeg(segs, from, `${z}.in`));
+  const returns = zones.map((z) => [`${z}.out`, null, { riserCol: 6, riserOrder: onSecond(z) ? 2 : 1 }]);
+  const second = segs.filter((s) => (s.from === `${T}_e` && zones.some((z) => s.to === `${z}.in`))
+    || (zones.length && s.from === `${T}_e` && s.to === "j_supply_buffer_tank"))
+    .map((s) => [s.from, s.to, { riserCol: 4, riserOrder: 2 }]);
+  return [...returns, ...second];
+}
+
 function processTagRouting(plant, parts, junctions, segs) {
   const L = PROCESS_LANE;
   const hasWood = parts.has("wood_tank");
   const wv = hasWood && parts.has("mixing_valve") ? 1 : 0;
   const T = "j_buffer_tank_top", S = "j_buffer_tank_supply", B = "j_buffer_tank_bottom", H = "j_heat_pump_in", V = "j_return_mixing_valve", M = "j_buf_mid";
-  const direct = hasSeg(segs, "lower_zone.out", B) || hasSeg(segs, "lower_zone.out", `${B}_e`);
+  const direct = ["lower_zone", ...processZoneParts(parts)]
+    .some((z) => [B, `${B}_e`, "j_return_buffer_tank"].some((to) => hasSeg(segs, `${z}.out`, to)));
   const split = segs.some((s) => s.from === `${V}_e`);
   const jTable = [
     [T, { lane: L.coupling, anchor: { col: parts.has("mixing_valve") ? 3 : 4 }, fixedTrack: wv }],
@@ -18977,7 +19067,7 @@ function processTagRouting(plant, parts, junctions, segs) {
     [`${T}_s`, { anchor: { col: 4, order: 1 } }],
     [S, { anchor: { col: 4, yRef: "buffer_tank.supply" } }],
     [M, { anchor: { col: 3, yRef: "mixing_valve.b" } }],
-    [["j_supply_mixing_valve", "j_supply_buffer_tank"], { anchor: { col: 5, yRef: "upper_zone.in" } }],
+    ...processSupplyTees(parts, segs),
     ["j_ret_hp", { lane: L.bottom, anchor: { col: 5 } }],
     [[H, "j_hp_return"], { lane: L.south, anchor: { ref: "heat_pump.in" } }],
     ["j_c", { lane: L.bottom, anchor: { ref: "mixing_valve.c" } }],
@@ -18986,7 +19076,8 @@ function processTagRouting(plant, parts, junctions, segs) {
     [B, { lane: L.bottom, anchor: { ref: "buffer_tank.bottom" } }],
     [`${B}_e`, { lane: L.bottom, anchor: { col: 5 } }],
     [V, { lane: split || direct ? L.return : L.bottom, anchor: { col: split ? 4 : direct && !hasWood ? 3 : 5 } }],
-    [[`${V}_e`, "j_return_buffer_tank"], { lane: L.bottom, anchor: { col: 5 } }],
+    [`${V}_e`, { lane: direct && processZoneParts(parts).length ? L.return : L.bottom, anchor: { col: 5 } }],
+    ["j_return_buffer_tank", { lane: L.bottom, anchor: { col: 5 } }],
     ["j_taps", { anchor: { yRef: "dhw_tank.hot_out" } }],
   ];
   const rules = [
@@ -19010,6 +19101,7 @@ function processTagRouting(plant, parts, junctions, segs) {
     [`${V}_e`, V, { riserCol: 4, riserOrder: 3 }],
     [["cold", "wood_tank.coil_out"], null, { lane: L.potable }],
   ];
+  rules.push(...processZoneRisers(parts, segs, T));
   const named = (ids, id) => [].concat(ids).includes(id);
   for (const j of junctions) for (const [ids, props] of jTable) if (named(ids, j.id)) Object.assign(j, props);
   for (const s of segs) {
@@ -20845,9 +20937,10 @@ class SetupPage {
       picking: this.openSlot() !== null,
       // Recorded as it is read, so `_refitCharts` can compare what this
       // render assumed against what the browser then did (D4-01).
+      canvasPx: boxWidthPx(this.host, ".setup-canvas"),
       setupWidth: () => {
         const w = setupWidthPx(this.host);
-        this.host._setupWidthUsed = w;
+        this.host._setupWidthUsed = boxWidthPx(this.host, ".setup-canvas") || w;
         return w;
       },
       slotLive: (s) => this.slotLive(s),
@@ -21485,6 +21578,7 @@ class LayoutEditor {
     // Where the last drawing put each box, in viewBox units, so a drop can be
     // tested against real geometry instead of guessing from the event target.
     this.boxes = [];
+    this.frame = { W: SETUP_W, stretch: 1 };
     this.onDown = this.onDown.bind(this);
     this.onMove = this.onMove.bind(this);
     this.onUp = this.onUp.bind(this);
@@ -21794,6 +21888,7 @@ class LayoutEditor {
         (active && canvas.contains(active) && active.dataset) || {};
       const drawn = this.host.setup.svg(topo, { editing: this.editing(), edit: this.edit });
       this.boxes = drawn.boxes;
+      this.frame = drawn.frame;
       canvas.innerHTML = drawn.html;
       if (focusedPlace || focusedEdge) {
         const selector = focusedPlace
@@ -21826,11 +21921,16 @@ class LayoutEditor {
     // The diagram keeps its aspect ratio (`width: 100%; height: auto`), so a
     // single scale relates both axes; measuring y against the measured height
     // would skew every drop test further down the page.
-    const scale = SETUP_W / rect.width;
+    const scale = this.frame.W / rect.width;
     return {
       x: (ev.clientX - rect.left) * scale,
       y: (ev.clientY - rect.top) * scale,
     };
+  }
+
+  /** A drawn x as the authored x a position is stored at. */
+  authoredX(x) {
+    return Math.round(16 + (x - 16) / this.frame.stretch);
   }
 
   /** The box under a point, in viewBox units, or null. */
@@ -21890,7 +21990,7 @@ class LayoutEditor {
       // Cosmetic only: a position never changes an edge, and therefore never
       // changes which layout the drawing matches.
       ed.positions[ed.drag.place] = [
-        Math.round(pt.x - ed.drag.dx),
+        this.authoredX(pt.x - ed.drag.dx),
         Math.round(pt.y - ed.drag.dy),
       ];
       ed.dirty = true;
@@ -22004,7 +22104,7 @@ class LayoutEditor {
     // Cosmetic only, same as a drag's onMove: an arrow key never changes
     // which edges are drawn, so it can't change which layout the drawing
     // matches (`evaluate()` reads edges, not positions).
-    ed.positions[place] = [box.x + dx, box.y + dy];
+    ed.positions[place] = [this.authoredX(box.x + dx), box.y + dy];
     ed.dirty = true;
     this.refresh();
   }
@@ -22073,7 +22173,8 @@ class LayoutEditor {
   tidy() {
     const ed = this.openEdit();
     if (!ed) return;
-    const arranged = layoutArrange(this.boxes, ed.edges);
+    // Arranged on the authored columns, which is what a stored position means.
+    const arranged = layoutArrange(this.boxes.map((b) => ({ ...b, w: SETUP_COL_W })), ed.edges);
     ed.positions = arranged;
     ed.dirty = true;
     this.refresh();
@@ -22398,6 +22499,8 @@ class HeatpumpOptimizerCard extends PlanCard {
       });
       try {
         this._resizeObserver.observe(this);
+        // The dialog follows the window when the card's own column does not.
+        this._resizeObserver.observe(document.documentElement);
       } catch (e) {
         /* ignore */
       }
@@ -22447,8 +22550,12 @@ class HeatpumpOptimizerCard extends PlanCard {
       drifted = Math.abs(actual - assumed) > CHART_WIDTH_EPS_PX;
     }
     if (!drifted && this._setupWidthUsed !== undefined) {
-      const actual = setupWidthPx(this);
+      const actual = boxWidthPx(this, ".setup-canvas") || setupWidthPx(this);
       drifted = !!actual && Math.abs(actual - this._setupWidthUsed) > CHART_WIDTH_EPS_PX;
+    }
+    if (!drifted && this._replayWidthUsed !== undefined) {
+      const actual = boxWidthPx(this, ".replay");
+      drifted = !!actual && replayWidth(actual) !== replayWidth(this._replayWidthUsed);
     }
     if (!drifted) return;
     this._refitting = true;
@@ -22663,6 +22770,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     // its width undefined there too, and the refit stays off that page.
     this._chartWidthUsed = [];
     this._setupWidthUsed = undefined;
+    this._replayWidthUsed = undefined;
 
     let body;
     if (savingsTile) {
@@ -22931,7 +23039,10 @@ class HeatpumpOptimizerCard extends PlanCard {
     // The reference has no wood: on a house with wood configured every saving
     // the page states, the receipt's and the table's, says how firewood's cost
     // counts, by its own month row's saving_wood_cost (owner ruling, 2026-12-02).
-    const drawn = `${receiptHtml(st, rows, cur)}${replayHtml(st, cur)}`;
+    // Recorded as it is read, so `_refitCharts` can draw again at the width the page has.
+    const replayPx = boxWidthPx(this, ".replay");
+    this._replayWidthUsed = replayPx;
+    const drawn = `${receiptHtml(st, rows, cur)}${replayHtml(st, cur, replayPx)}`;
     const top = drawn ? `<style>${RECEIPT_CSS}</style>${drawn}` : "";
     const hasScenarioRows = rows.some((r) => r && ("scenario_savings_sek" in r || "scenario_coverage" in r || "scenario_other_basis" in r));
     const hasScenario = hasScenarioRows || !!(scenMeta && scenMeta.status === "ok");
@@ -23047,6 +23158,7 @@ class HeatpumpOptimizerCard extends PlanCard {
     const editing = this.layoutEditor.editing();
     const drawn = this.setup.svg(topo, { editing, edit: this.layoutEditor.edit });
     this.layoutEditor.boxes = drawn.boxes;
+    this.layoutEditor.frame = drawn.frame;
     // The svg lives in a wrapper of its own so an edit can redraw the diagram
     // without rebuilding the page around it: the pointer handlers are attached
     // to the wrapper, and a drag that replaced its own listeners mid-gesture
