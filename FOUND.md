@@ -1,5 +1,41 @@
-INCOMPLETE. Live design review of R13-SEAM-OBJECTIVE, findings for the designer. Read against the draft a38709f9a2 and the prototype 63118c3f11, on R13-SEAM-SOLVE-RECORD's head 80fbac41a8 (this group's ground, GROUPS `after`).
+INCOMPLETE. Live design review of R13-SEAM-OBJECTIVE, findings for the designer, newest first. Read against the draft a38709f9a2 and the prototype 63118c3f11, on R13-SEAM-SOLVE-RECORD's head 80fbac41a8 (this group's ground, GROUPS `after`).
 "Measured" = a number from your own files or a probe; "read" = from the code.
+
+## Round 7 (01:48Z): rounds 5 and 6 on commit 3 are withdrawn; the loop itself is the finding
+
+I wrote that two lived days turn the reading in favour of the peak smoothing. They do not: the interval between plans does. Chosen set against the base, `peak_today` fed, each day's peak charged; paid, then with the heat left settled:
+  1z no tank dhw, one day, every 4 h: +15.08, +9.35
+  1z no tank dhw, two days, every 6 h: +9.51, +9.11 (265.13 -> 274.64)
+  1z no tank dhw, two days, every 8 h: -4.97, -4.15 (252.03 -> 247.06)
+  1z no tank, two days, every 8 h: -7.52, -6.89 (212.99 -> 205.47)
+At 4 and 6 h the smoothing costs more, as your table says. Leaving commit 3 out is supported; I have no case for it.
+What stays is the loop [blocking: harness]. The base against itself, same house and same two days, pays 265.13 at 6 h and 252.03 at 8 h: 13.1 SEK from the interval alone. The note decides commits 2 and 3 on differences of 0.1 to 8.6 SEK at 4 h, while a home plans every 30 minutes (`DEFAULT_OPTIMIZATION_INTERVAL`). Smallest change: run the loop at the interval a home plans at, print the base's own spread beside every row, and call nothing better or worse inside it.
+Possible cause, not proven: a better solver buys heat in dear hours for a peak tomorrow that the lived day does not reach. That is the price of the plan's end (#4658), not the smoothing.
+
+## Round 6 (01:45Z), WITHDRAWN by round 7: two lived days turn the reading on commit 3
+
+`1z no tank dhw|tariff`, 48 h lived, `peak_today` fed, each day's peak charged at 25 per kW over 3.0, re-planned every 8 h: paid 252.03 -> 247.06 SEK (-4.97), with the heat left settled as you do -4.15; the two days' peaks 4.31 and 4.21 -> 4.12 and 3.80 kW. Your table has this house at +5.40 paid, +3.52 settled. So the refusal of commit 3 rests on the loop being one day long: a day pays for the warmer house, the day after gets the lower peak. Write "not decided" and read two days or more before #5088 is left open.
+
+## Round 5 (01:46Z): the note handed in at 79231c5831
+
+Taken and right: F1, F3(a), F5, F6 (one list of stores, the settlement moves), F8, F9. F4 and F7 stand in your own table of what is owed.
+
+Open:
+1. (WITHDRAWN by round 7) Commit 3 is refused on a reading that cannot decide it. Your condition is "unless the one-zone houses turn". With `peak_today` fed and one more day planned from each end state by one solver, `1z no tank dhw` turns: day paid 127.91 -> 142.99, next day's score 123.76 -> 106.35, together 2.3 SEK cheaper. That is no proof for it either: the next day there is a plan's score, and your table shows what such scores are worth in a lived day. Two lived days decide, each day's peak fed and charged. Until then write "not decided"; "a dearer day at home" is more than one day can show.
+2. "Commits 5 and 6 only the published saving" still stands in Shape, and is measured false for 6 (round 4, F10).
+3. HOT-WATER-STEP's carries 5, 6 and 9 still have no line (round 4, F11).
+
+## Round 4 (01:40Z)
+
+F2, corrected: a lived day is no fair judge of the peak smoothing, yours or mine. Traced on `1z no tank dhw|tariff` with `peak_today` fed as the product feeds it: from 12:00 the chosen set's plans run flat at today's paid peak (4.37 kW), also through the dearest hours 16 to 20 (12.4 kWh against 8.4), because a warmer house lowers tomorrow's peak. The day costs 9.35 SEK more, and what it buys falls after the day's end, where the loop books heat at the mean price over a COP of 3 and a lower peak at nothing. So my +9.35, your +3.52 and the four-house sum say nothing for or against commit 3 yet.
+  Smallest repair: from each end state solve one more day with ONE solver for both trees, tomorrow's peak at the month's threshold, and add its score. Reading with that added (base -> chosen set):
+    1z no tank dhw|tariff: day paid 127.91->142.99, next day's score from its end 123.76->106.35, sum -2.32 SEK | peaks 4.33->4.37 kW, next day 4.03->3.55 | heat left 338.9->350.6 kWh
+
+F10 is measured and stands: commit 6 moves plans. `1z small pump dhw`, the cold day 5 K milder: the limit alone moves 3 steps (score 57.536 -> 57.504); `2z small pump valve dhw`, the same day: 22 steps (82.996 -> 82.893). On days where the pump runs flat out nothing moves. Write "5 only the saving; 6 also the plan of a house with hot water whose pump is at its limit for part of the day" and put that row in the null control.
+
+F11, by number. Of the seven carries HOT-WATER-STEP hands over, your table holds 13 as "R12 (a)", 14 as "(b)" and 17 under COMFORT-MONEY; 13 stays "open", which is no owner. Three are in no line:
+  5: a cap round's second descent starts at 0.9 of the quiet plan, read 0.2 to 0.5 SEK cheaper in eleven ceilings of the 300 l house. That is a start of a room descent, so this stage's.
+  6 and 9: two judges of missed hot water walk the tank differently where the pump is derated. HOT-WATER-STEP says "the one judgement" is yours, you say it is theirs.
 
 ## Round 3: three more, and one figure corrected
 
@@ -32,7 +68,7 @@ F6 is measured and stands [blocking: class open]. The same end state, buffer 5 K
 F2, seen: your loop now raises the threshold by the executed hours. Two points left [blocking: evidence for commit 3].
   (a) You raise the month's threshold. The product raises today's alone until three days stand above it (`peak_today`, `tariff._window_thresholds`); with the month's raised, tomorrow's peak is free in the evening's plans.
   (b) Your lived rows carry no peak charge. With 25 x (peak - 3.0) added, heat left settled as you do, the chosen set against the base:
-      2z 500 l valve -3.23 | 2z 500 l valve dhw +0.90 | 2z no tank dhw -0.81 | 1z no tank dhw +3.52 SEK, sum +0.4
+      2z 500 l valve -3.23 | 2z 500 l valve dhw +0.90 | 2z no tank dhw -0.81 | 1z no tank dhw +3.52 SEK, sum +0.4 (no fair judge: see round 4)
       The first plan's score fell by 2.7 to 3.6 in all four. So the gain of first plans (-105 over 32 houses) is not seen in a lived day, and your `nohinge` row puts the whole +3.52 on the smoothing. Commit 3 needs the rest of this loop, or leaves the set. 1z no tank dhw with `peak_today` fed is running here; its figure comes next.
 
 F9 [evidence] `2z gas|tariff` in your hinge0 gains 0.104 K h above the ceiling; the note names no house that gets warmer than its limit. Name it with its cost.
