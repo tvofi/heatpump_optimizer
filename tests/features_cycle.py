@@ -1022,11 +1022,11 @@ async def _lg_gone_scn(mode, adopted):
     return _fh_coordinator._plan_let_go(c)
 
 
-_lg_gone = [[_asyncio.run(_lg_gone_scn(m, k)) for k in (None, _MODE_OFF, _LG_COMFORT, _LG_BOOST)] for m in (_LG_COMFORT, _LG_BOOST, _MODE_OFF)]
+_lg_gone = [[_asyncio.run(_lg_gone_scn(m, k)) for k in (None, _MODE_OFF, _LG_COMFORT, _LG_BOOST)] for m in (_LG_COMFORT, _LG_BOOST, _MODE_OFF, "auto")]
 R.check(
     "#5817: in Comfort and Boost a stale plan's action and Off's are let go; null controls: neither Comfort's nor "
-    "Boost's own is, and in Off nothing, which hands back by itself",
-    _lg_gone == [[True, True, False, False]] * 2 + [[False] * 4], f"{_lg_gone!r}",
+    "Boost's own is, and in Off nothing, which hands back by itself; in Auto whatever is in hand",
+    _lg_gone == [[True, True, False, False]] * 2 + [[False] * 4, [True] * 4], f"{_lg_gone!r}",
 )
 
 
@@ -1034,6 +1034,7 @@ async def _lg_base_scn(way):
     """The mode the base is noted under: after a cycle, a solve in which it was chosen, and a cycle whose reads failed."""
     c = _r11ar_coord(_r11ar_hass(), FakeEntry(data=_r11ar_config(), entry_id=f"fhlg_{next(_R11AR_IDS)}"))
     await _r11ar_drive(c)
+    c._pipeline.effects.adopt(c._current_action, _R11AR_T0)
     plan = _fh_coordinator.boost.base_mode(c)
     await c.async_set_mode(_LG_COMFORT, refresh=False)
 
