@@ -17,6 +17,7 @@ M={
  "rank_without_the_fee":(CO,"dt_util.now(), self._current_grid_fee, dt_util.as_local)","dt_util.now(), lambda at: 0.0, dt_util.as_local)"),
  "rank_of_the_spot_price":(CO,"price_now(_with_current_fee(self, spot), self._prices","price_now(spot, self._prices"),
  "stamps_not_made_local":(CO,"self._current_grid_fee, dt_util.as_local)","self._current_grid_fee)"),
+ "rank_read_from_a_new_model":(CO,"self._price_model.today.price_now(","type(self._price_model.today)().price_now("), # model_held_by_all
  "sensor_without_the_rank":(SE,'return {"day_rank": self._data().get("price_day_rank")}','return {"day_rank": None}'),
  "plan_without_its_time":(MP,'"created_at": None if self.created_at is None else self.created_at.isoformat(),','"created_at": None,'),
 }

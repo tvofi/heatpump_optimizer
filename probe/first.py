@@ -14,6 +14,7 @@ async def main():
     e=FakeEntry(entry_id="e1",data={"name":"HP","price_source":c.PRICE_SOURCE_ENTITY},options={c.CONF_PRICE_ENTITY:"sensor.nordpool",c.CONF_HOUSE_POWER_ENTITY:"sensor.house",c.CONF_MAIN_FUSE_A:20})
     co=HeatPumpOptimizerCoordinator(hass,e); co._skip_solve_once=True
     data=await co._async_first_refresh_light(); print("first refresh, meter unavailable:",{k:data["power_headroom"].get(k) for k in ("available","headroom_kw","baseline_source")})
+    print("price at the first refresh:      ",{k:data.get(k) for k in ("current_price","price_day_rank")})
     hass.states.set("sensor.house",FakeState("12800",attributes={"unit_of_measurement":"W","device_class":"power"}))
     await co._async_read_inputs(); data=co._build_data_dict(); print("next cycle, meter at 12.8 kW:   ",{k:data["power_headroom"].get(k) for k in ("available","headroom_kw","baseline_source")})
     print("price payload:",{k:data.get(k) for k in ("current_price","price_day_rank")})
