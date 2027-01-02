@@ -12,8 +12,12 @@ The clock is set, not read: two runs see the same instant, so a difference is th
 No network: every HTTP request is refused. Nothing but the service calls leaves the core.
 
   dump     --root CHECKOUT --house NAME --config DIR --out FILE
-           [--walk day|once|off] [--owner] [--to HOUSE] [--pref-off] [--no-prices] [--later HOURS]
+           [--walk day|once|off] [--owner] [--to HOUSE] [--pref-off] [--no-prices] [--later HOURS] [--other-day]
   compare  ONE.json TWO.json
+
+``--other-day`` makes each plan for other prices and weather ahead, with the same readings now and
+the same of everything once no plan is made any more: what then differs from a run without it is
+what the entities still tell of the old plan.
 
 ``--config`` holds Home Assistant's own stores. A second run on the same folder starts on the
 registry the first one filled: run it once with the release, then with the newer checkout.
@@ -49,6 +53,20 @@ class Clock:
 
 
 time.time = lambda: Clock.now
+
+
+class Ahead:
+    """Which of two days lies ahead; now and the next hour are the same in both."""
+
+    other = False
+
+    @classmethod
+    def price(cls, h: int) -> float:
+        return round(0.5 + 0.1 * ((5 * h + 3 if cls.other and h > 1 else h) % 7), 3)
+
+    @classmethod
+    def temperature(cls, h: int) -> float:
+        return -9.0 - (h % 4) if cls.other and h > 1 else -3.0 - (h % 5)
 
 
 class _AnyDatetime(type):
@@ -101,6 +119,8 @@ HOUSES = {
     "rooms": {**SENSED, "room_temperature_entities": ["sensor.room_a", "sensor.room_b"]},
     "valve_manual": {**TWO, "mixing_valve_mode": "manual", "mixing_valve_target": 22.0},
     "valve_read": {**TWO, "mixing_valve_mode": "smart_read", "mixing_valve_target_entity": "number.valve"},
+    "two_slabs": {**TWO, "zone_emitters": {"upper": [{"kind": "floor"}], "lower": [{"kind": "floor"}]}},
+    "valve_write": {**TWO, "mixing_valve_mode": "smart_write", "mixing_valve_target_entity": "number.valve"},
     "valve_one_zone": {**SENSED, "mixing_valve_mode": "manual", "mixing_valve_target": 22.0},
     "curve_topic": {**SENSED, "ecl110_displace_set_topic": "a/set", "ecl110_state_topic": "a/state"},
     "curve_state_only": {**SENSED, "ecl110_state_topic": "a/state"},
@@ -143,7 +163,7 @@ def seed(hass, *, prices: bool = True) -> None:
     hour = datetime.fromtimestamp(Clock.now, UTC).replace(minute=0, second=0, microsecond=0)
     if prices:
         hass.states.async_set("sensor.prices", "0.5", {"unit_of_measurement": "SEK/kWh", "raw_today": [
-            {"start": (hour + timedelta(hours=h)).isoformat(), "value": round(0.5 + 0.1 * (h % 7), 3)} for h in range(48)]},
+            {"start": (hour + timedelta(hours=h)).isoformat(), "value": Ahead.price(h)} for h in range(48)]},
             force_update=True)
     else:
         hass.states.async_remove("sensor.prices")
@@ -199,9 +219,9 @@ async def core(config_dir: str, calls: list):
 
     async def forecasts(call):
         hour = datetime.fromtimestamp(Clock.now, UTC).replace(minute=0, second=0, microsecond=0)
-        rows = [{"datetime": (hour + timedelta(hours=h)).isoformat(), "temperature": -3.0 - (h % 5), "wind_speed": 10.0,
+        rows = [{"datetime": (hour + timedelta(hours=h)).isoformat(), "temperature": Ahead.temperature(h), "wind_speed": 10.0,
                  "humidity": 85, "cloud_coverage": 60, "condition": "cloudy",
-                 "solar_irradiance": 500.0 if 8 <= (hour + timedelta(hours=h)).hour < 14 else 0.0} for h in range(60)]
+                 "solar_irradiance": (150.0 if Ahead.other else 500.0) if 8 <= (hour + timedelta(hours=h)).hour < 14 else 0.0} for h in range(60)]
         asked = call.data["entity_id"]
         return {asked if isinstance(asked, str) else asked[0]: {"forecast": rows}}
 
@@ -352,6 +372,7 @@ async def walk(args) -> dict:
         await asyncio.sleep(0.6)
         await settle(hass)
 
+    Ahead.other = args.other_day
     stored = hass.config_entries.async_entries(DOMAIN)
     if stored:
         entry = stored[0]
@@ -415,6 +436,7 @@ async def walk(args) -> dict:
         keep("all_on")
         if args.walk == "off":  # switched off, then looked at each day, every input still reporting
             await coordinator().async_set_mode("off", refresh=False)
+            Ahead.other = False
             for day in range(4):
                 Clock.advance(hours=24 if day else 0, minutes=1)
                 seed(hass)
@@ -425,13 +447,14 @@ async def walk(args) -> dict:
         for name, mode, hours in () if args.walk == "off" else (("off_now", "off", 0), ("off_3h", None, 3), ("comfort_3h", "comfort", 0), ("boost_3h", "boost", 0),
                                   ("economy", "economy", 0), ("auto", "auto", 0)):
             Clock.advance(hours=hours, minutes=1)
+            Ahead.other = args.other_day and name in ("off_now", "economy", "auto")
             seed(hass)
             if mode:
                 await coordinator().async_set_mode(mode, refresh=False)
             await coordinator().async_refresh()
             await settle(hass)
             keep(name)
-            if name in ("off_3h", "boost_3h", "economy"):
+            if name in ("off_3h", "comfort_3h", "boost_3h", "economy"):
                 phases[name]["plan_facts"] = plan_facts(hass, entry)
         solved = coordinator().async_run_optimization
 
@@ -443,10 +466,12 @@ async def walk(args) -> dict:
             return out
         coordinator().async_run_optimization = failing
         Clock.advance(hours=3)
+        Ahead.other = False
         seed(hass)
         await coordinator().async_refresh()
         await settle(hass)
         keep("auto_failing_3h")
+        phases["auto_failing_3h"]["plan_facts"] = plan_facts(hass, entry)
         coordinator().async_run_optimization = solved
         seed(hass, prices=False)
         Clock.advance(hours=72)
@@ -543,6 +568,7 @@ def main() -> int:
     one.add_argument("--later", type=float, default=1.0, help="hours between the stored run and this one")
     one.add_argument("--pref-off", action="store_true", help="'Enable newly added entities' is off for the entry")
     one.add_argument("--no-prices", action="store_true", help="the first refresh finds no price")
+    one.add_argument("--other-day", action="store_true", help="each plan is made for other hours ahead")
     two = sub.add_parser("compare")
     two.add_argument("base")
     two.add_argument("head")
