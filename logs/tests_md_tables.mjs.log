@@ -1,0 +1,13 @@
+04b1515cfc1898970e51d47c228030ee41f2e3e3
+CMD: nice -n 18 node tests/md_tables.mjs
+START: 2027-01-02T13:37:22Z
+RESULT self_test_swallowed=2 count
+RESULT self_test_orphaned=2 count
+RESULT self_test_fires=true
+RESULT doc_files_checked=8 count
+RESULT doc_swallowed_prose_lines=0 count
+RESULT doc_orphaned_table_rows=0 count
+RESULT doc_misrendered_lines=0 count
+
+ELAPSED: 1s
+0
