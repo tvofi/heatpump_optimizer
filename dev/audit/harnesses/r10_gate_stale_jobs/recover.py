@@ -1,4 +1,4 @@
-"""For each attempt whose every stale job was really success (a false red): the run's later attempts and outcome."""
+"""For each attempt, labelled by whether every stale job was success (a false red): the run's later attempts and outcome."""
 import json,subprocess,re,sys
 R="tvofi/heatpump_optimizer"
 rows=[json.loads(x) for x in open(sys.argv[1] if len(sys.argv) > 1 else 'reasons.jsonl')]

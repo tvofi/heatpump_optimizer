@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_async_owed_back GUARD_OFF 6034a9c5",
+  "killed_by": "tests/features_cycle.py",
+  "old": "    if coord._refresh_task is not None:  # None from the unload's start",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # None from the unload's start`) took tests/features_cycle.py from rc=0 failed=0 to rc=1 failed=1."
+}

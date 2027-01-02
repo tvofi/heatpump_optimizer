@@ -20,7 +20,7 @@ probe's owner-like two-zone config through two production paths:
 
 The null control for both is the same sweep in single-zone mode, where the
 coefficient must move each output (a harness that reads zero there is blind).
-The field is inert in two-zone mode only when every two_zone_* line is 0;
+The field is inert in two-zone mode only when each two_zone_* line reads as below;
 until then the UI must keep offering it.
 
   two_zone_max_dkw       largest |planned power| difference, kW (two zones)

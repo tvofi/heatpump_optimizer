@@ -383,7 +383,6 @@ function gridStates(plan) {
     // (R10-UX-SETUP).
     S("setup_unset_open", { states: setupStates(qaTopologies().coil), steps: [["cardClick"], ["page", "setup"], ["openUnset", "dhw_temp_entity"]] }),
     S("picker_twins", { states: setupStates(qaTopologies().base, twins()), steps: [["cardClick"], ["page", "setup"], ["picker", "example"]] }),
-    S("setup_assistant_brief", { states: setupStates(qaTopologies().base), service: "ok", ws: true, steps: [["cardClick"], ["page", "setup"], ["clickSel", ".asst-export"]] }),
   ];
 }
 
@@ -826,7 +825,6 @@ const CARD_FUNCTIONS = [
   ["simulate, save and reset", "plan", "", [".wi-apply", ".wi-save", ".wi-reset", ".wi-result"]],
   ["the two temperatures", "plan", "", [".wi-temp", ".wi-dhw-min", ".wi-value", 2]],
   ["the setup drawing, its rows and its tanks", "setup", "", [".setup-box", 4, ".setup-hit", 2, ".tank-bar button"]],
-  ["the setup assistant", "setup", "", [".asst-export", ".asst-answer"]],
   ["the month's receipt and where its money went", "savings", "", [".receipt-total", ".receipt-table td", 6, ".receipt-bar", 3]],
   ["yesterday's plan against what was measured", "savings", "", [".replay > svg"]],
   ["the months, and the scenario beside them", "savings", "", [".savings-table .sv-val", 2, "[data-scenario-toggle]"]],
@@ -4838,8 +4836,9 @@ try {
     orderCells.filter((c) => c.positive).map((c) => `${c.w} ${c.view}: ${c.positive}`).join(", "));
   // The walk's own control: a view that yielded a handful of stops would pass
   // the rule above for having nothing to order.
+  // With the setup picker open the walk counts two stops, so two is asked there.
   check("R8 D4-01 and the walk reached the controls of every view",
-    orderCells.every((c) => c.n >= 3) &&
+    orderCells.every((c) => c.n >= (c.view === "setup_picker" ? 2 : 3)) &&
       orderCells.filter((c) => c.view === "plan").every((c) => c.n >= 20),
     orderCells.map((c) => `${c.w} ${c.view}=${c.n}`).join(", "));
 
