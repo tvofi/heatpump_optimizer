@@ -1,6 +1,6 @@
-b23403f34ee0bc4bc089eb25f54cde1b73355051
-START=2027-01-02T14:17:53Z
-CMD: env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/hastub TMPDIR=<tmp> nice -n 18 <venv-python> tests/doc_claims.py
+SHA: ccf6ba31bc4ee7b1cc43b00bd609990f36d3155c
+CMD: env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/hastub PATH=<venv-bin>:/usr/local/bin:/usr/bin:/bin <venv-python> tests/doc_claims.py
+START: 2027-01-02T15:59:23Z
 <wt>/tests/doc_claims.py:131: DeprecationWarning: 'maxsplit' is passed as positional argument
   return [re.split(r"[<>=!~\[]", r, 1)[0].strip() for r in manifest["requirements"]]
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -643,7 +643,7 @@ RuntimeError: planted solve failure
   ok   zone_solver.py says zone_solver is free of Home Assistant imports, and it imports without it (D5-s3-01)
   ok   a module importing no Home Assistant itself imports without it, but for ADR-002's named glue-reached set (D7-s1-06)
   ok   every entry of ADR-002's glue-reached set still needs Home Assistant (a cleared entry leaves the set)
-  RESULT base=463533c559bf files=279 long_units_base=1833 long_units_head=1819
+  RESULT base=371bff4f1b40 files=279 long_units_base=1844 long_units_head=1819
   ok   comment ratchet self-test (40-word rule, per-file and total compares, --text-only arms)
   ok   no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)
 
@@ -677,5 +677,5 @@ RuntimeError: planted solve failure
   ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
 
 ALL 493 checks PASSED
-END=2027-01-02T14:53:39Z
-0
+END: 2027-01-02T16:52:47Z
+EXIT: 0

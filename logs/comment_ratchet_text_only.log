@@ -1,6 +1,6 @@
-b23403f34ee0bc4bc089eb25f54cde1b73355051
-START=2027-01-02T14:14:55Z
-CMD: env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/hastub TMPDIR=<tmp> nice -n 18 <venv-python> tests/comment_ratchet.py --text-only 463533c559bff0b71d7bbfaf04ce4f56f1624565
+SHA: ccf6ba31bc4ee7b1cc43b00bd609990f36d3155c
+CMD: env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/hastub PATH=<venv-bin>:/usr/local/bin:/usr/bin:/bin <venv-python> tests/comment_ratchet.py --text-only 463533c559bff0b71d7bbfaf04ce4f56f1624565
+START: 2027-01-02T15:52:11Z
 SHIFTED tests/card_rig.mjs 1
 SHIFTED tests/closure.py 2
 SHIFTED tests/env_drift.py 2
@@ -13,7 +13,7 @@ SHIFTED tests/issue996_count.py 2
 SHIFTED tests/lane_skip.py 2
 SHIFTED tests/layout.py 2
 SHIFTED tests/manual_plan.py 1
-SHIFTED tests/nightly_status.py 2
+SHIFTED tests/nightly_status.py 1
 SHIFTED tests/plan_view.py 1
 SHIFTED tests/rolling.py 1
 SHIFTED tests/throwaway_git.py 1
@@ -21,6 +21,6 @@ SHIFTED tests/typing_ruler.py 1
 SHIFTED tests/validate.py 3
 SHIFTED tests/wood_advisor.py 3
 SHIFTED tests/worker_deadlines.py 3
-RESULT code_changed_files=0 line_shifted_hunks=33
-END=2027-01-02T14:15:13Z
-0
+RESULT code_changed_files=0 line_shifted_hunks=32
+END: 2027-01-02T15:52:47Z
+EXIT: 0

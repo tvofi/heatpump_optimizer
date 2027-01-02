@@ -1,6 +1,6 @@
-b23403f34ee0bc4bc089eb25f54cde1b73355051
-START=2027-01-02T14:12:44Z
-CMD: env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/hastub TMPDIR=<tmp> nice -n 18 <venv-python> tests/closure.py no-copies
+SHA: ccf6ba31bc4ee7b1cc43b00bd609990f36d3155c
+CMD: env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/hastub PATH=<venv-bin>:/usr/local/bin:/usr/bin:/bin <venv-python> tests/closure.py no-copies
+START: 2027-01-02T15:52:47Z
 closure: no test file defines a symbol production also defines
-END=2027-01-02T14:13:13Z
-0
+END: 2027-01-02T15:53:53Z
+EXIT: 0

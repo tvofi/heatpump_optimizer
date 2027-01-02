@@ -1,6 +1,6 @@
-b23403f34ee0bc4bc089eb25f54cde1b73355051
-START=2027-01-02T14:13:13Z
-CMD: env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/hastub TMPDIR=<tmp> nice -n 18 <venv-python> tests/structure.py
+SHA: ccf6ba31bc4ee7b1cc43b00bd609990f36d3155c
+CMD: env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/hastub PATH=<venv-bin>:/usr/local/bin:/usr/bin:/bin <venv-python> tests/structure.py
+START: 2027-01-02T17:19:50Z
 ########## counting-rule self-check ##########
   ok   115 counting rules hold
 ########## classes over 300 LOC (evidence; max_class_loc is the row) ##########
@@ -343,5 +343,5 @@ RESULT thread_factor=1.0 ratio
   ok   unloaded_package_imports 0 <= 0
 
 STRUCTURE RATCHET PASSED
-END=2027-01-02T14:17:53Z
-0
+END: 2027-01-02T17:20:39Z
+EXIT: 0

@@ -1,9 +1,6 @@
-b23403f34ee0bc4bc089eb25f54cde1b73355051
-START=2027-01-02T14:12:44Z
-CMD: nice -n 18 bash -c for f in tests/card_rig.mjs tests/dom_stub.mjs tests/md_tables.mjs; do echo "node --check $f"; node --check "$f" || exit $?; done; echo "Checked 3 .mjs files: PASS"
-node --check tests/card_rig.mjs
-node --check tests/dom_stub.mjs
-node --check tests/md_tables.mjs
+SHA: ccf6ba31bc4ee7b1cc43b00bd609990f36d3155c
+CMD: bash -c node --check tests/card_rig.mjs tests/dom_stub.mjs tests/md_tables.mjs && echo 'Checked 3 .mjs files: PASS'
+START: 2027-01-02T15:52:10Z
 Checked 3 .mjs files: PASS
-END=2027-01-02T14:12:44Z
-0
+END: 2027-01-02T15:52:11Z
+EXIT: 0

@@ -1,6 +1,6 @@
-b23403f34ee0bc4bc089eb25f54cde1b73355051
-START=2027-01-02T14:12:03Z
-CMD: env PYTHONDONTWRITEBYTECODE=1 TMPDIR=<tmp> nice -n 18 <venv-python> <job>/rev_ast_check.py 463533c559bff0b71d7bbfaf04ce4f56f1624565 b23403f34ee0bc4bc089eb25f54cde1b73355051
+SHA: ccf6ba31bc4ee7b1cc43b00bd609990f36d3155c
+CMD: env PYTHONDONTWRITEBYTECODE=1 PATH=<venv-bin>:/usr/local/bin:/usr/bin:/bin <venv-python> <work>/rev_ast_check.py 463533c559bff0b71d7bbfaf04ce4f56f1624565 ccf6ba31bc4ee7b1cc43b00bd609990f36d3155c
+START: 2027-01-02T15:50:40Z
 OK   tests/card_rig.mjs: JS non-comment code identical (595 non-empty code lines)
 OK   tests/case_select.py: AST+tokens equal (excl. docstrings/comments); 1290 non-doc strings, 23 directives unchanged
 OK   tests/ci_ratchet.py: AST+tokens equal (excl. docstrings/comments); 1170 non-doc strings, 3 directives unchanged
@@ -42,5 +42,5 @@ OK   tests/validate.py: AST+tokens equal (excl. docstrings/comments); 184 non-do
 OK   tests/wood_advisor.py: AST+tokens equal (excl. docstrings/comments); 337 non-doc strings, 4 directives unchanged
 OK   tests/worker_deadlines.py: AST+tokens equal (excl. docstrings/comments); 305 non-doc strings, 12 directives unchanged
 Checked 40 file(s) (36 .py, 3 .mjs, 1 .txt, 0 other): PASS
-END=2027-01-02T14:12:44Z
-0
+END: 2027-01-02T15:51:40Z
+EXIT: 0
