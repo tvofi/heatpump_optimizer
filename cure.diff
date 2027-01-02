@@ -1,0 +1,42 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 4b8f2bf5cb..9312221493 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -898,7 +898,8 @@ def _settlement_tracks(
+         tracks |= {"upper_floor_temperature": as_list(trajectories.upper), "lower_floor_temperature": as_list(trajectories.lower)}
+     if buffer_temps is not None and len(buffer_temps) > n_steps:
+         tracks["buffer_tank_temperature"] = as_list(buffer_temps)
+-    air: list[Any] = [[value] for value in tracks["lower_floor_temperature" if p.two_zone_enabled else "room_temperature"]]
++    air: list[Any] = ([list(pair) for pair in zip(tracks["upper_floor_temperature"], tracks["lower_floor_temperature"])]
++                      if p.two_zone_enabled else [[value] for value in tracks["room_temperature"]])
+     if zone_walk is not None:
+         air, slab = (as_list(track.T) for track in zone_walk)
+         tracks |= {"zone_temperatures": [tuple(row) for row in air], "zone_slab_temperatures": [tuple(row) for row in slab]}
+diff --git a/custom_components/heatpump_optimizer/tariff.py b/custom_components/heatpump_optimizer/tariff.py
+index 513ce2b8fd..71e04c26e7 100644
+--- a/custom_components/heatpump_optimizer/tariff.py
++++ b/custom_components/heatpump_optimizer/tariff.py
+@@ -283,7 +283,9 @@ class PeakTracker:
+             # nothing in it.
+             self._close_window(tariff)
+             self._clear_window()
+-            held = (self.closed_peaks, self.closed_days) if month == self.closed_month else ([], [])
++            kept = [(kw, day) for kw, day in zip(self.closed_peaks, self.closed_days)
++                    if month == self.closed_month and day <= when.strftime("%Y-%m-%d")]
++            held = ([kw for kw, _ in kept], [day for _, day in kept])
+             if self.month:
+                 self.closed_month, self.closed_peaks, self.closed_days = self.month, self.peaks, self.peak_days
+             self.month, (self.peaks, self.peak_days) = month, held
+diff --git a/custom_components/heatpump_optimizer/zone_solver.py b/custom_components/heatpump_optimizer/zone_solver.py
+index b562ac00f1..b098f5d033 100644
+--- a/custom_components/heatpump_optimizer/zone_solver.py
++++ b/custom_components/heatpump_optimizer/zone_solver.py
+@@ -531,7 +531,7 @@ def shortfall_kw(
+     zones = zone_table(model.params)
+     out, *sky = weather
+     room = (0.0,) * len(zones) if room_kw is None else zone_room_heat(zones, room_kw)
+-    judged = range(len(zones)) if model.params.nzone_active else range(len(zones) - 1, len(zones))
++    judged = range(len(zones))
+     terms, targets = demand_terms(model, zones, *sky), per_zone(target, zones)
+     short = 0.0
+     for k, before, after in zip(judged, *air):
