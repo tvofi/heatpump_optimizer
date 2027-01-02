@@ -727,11 +727,12 @@ def wrong_prices(planned: Any, known: Any, spot: Any, fees: Any, times: list[dat
         f"where the day's price and fee are {spot[wrong[0]] + fees[wrong[0]]:.2f}"]
 
 
+#: The end of a plan that is not looked at for cold rooms, hours: the pump rests there, and a new plan comes long before.
+PLAN_END_H = 1.0
 #: How far a room may be under its stored minimum while the pump has power left, °C. Over the hand-made houses a plan goes 0.4
 #: under at most, on the way back from a morning at silent power.
 UNDER_FLOOR_K = 0.5
-#: The hours before a cold room in which the pump must have given all it may, and what part of it is all: a pump that is too small
-#: still rests in the last step or two of a plan.
+#: The hours before a cold room in which the pump must have given all it may, and what part of it is all.
 LAGS_H, FLAT_OUT = 2.0, 0.8
 
 
@@ -745,11 +746,11 @@ def cold_rooms(
     """
     lag = max(1, round(LAGS_H * 3600.0 / (times[1] - times[0]).total_seconds()))
     faults = []
-    for room, track in rooms.items():  # one step is no cold room: a plan's last one is never carried out
+    for room, track in rooms.items():
         short = np.asarray(lows[room], dtype=float) - np.asarray(track, dtype=float)
         left = [k for k in np.flatnonzero(short > slack)
                 if np.sum(drawn[max(0, k + 1 - lag):k + 1]) < FLAT_OUT * np.sum(allowed[max(0, k + 1 - lag):k + 1])]
-        if len(left) > 1:
+        if left:
             k = max(left, key=lambda step: short[step])
             faults.append(f"{room} {track[k]:.1f} °C at {dt_util.as_local(times[k]):%a %H:%M} where the settings allow {lows[room][k]:g}, "
                           f"with the pump at {drawn[k]:.1f} of {allowed[k]:.1f} kW ({len(left)} steps)")
@@ -1496,8 +1497,10 @@ def _plan_faults(
     if (caps := inputs.limits.power_caps_extra) is not None:
         allowed = np.minimum(allowed, np.resize(np.asarray(caps, dtype=float), len(drawn)))
     lows = {room: [stored_band(cfg, at, away_c, groups.get(room))[0] for at in times] for room in rooms}
-    faults += [f"cold in the plan: {cold}" for cold in
-               cold_rooms({room: track[1:] for room, track in rooms.items()}, lows, drawn, allowed, times)]
+    kept = len(times) - round(PLAN_END_H * 3600.0 / (times[1] - times[0]).total_seconds())
+    faults += [f"cold in the plan: {cold}" for cold in cold_rooms(
+        {room: track[1:kept + 1] for room, track in rooms.items()}, {room: low[:kept] for room, low in lows.items()},
+        drawn[:kept], allowed[:kept], times[:kept])]
     return faults
 
 
