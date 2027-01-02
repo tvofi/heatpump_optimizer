@@ -2,7 +2,7 @@ A what-if that changed nothing could cost up to 2.55 SEK more or 2.14 SEK less t
 
 One function, `solve_record.limits_for`, now builds the limits of both from one record of readings, `SolveReadings`. An ask tightens or moves a limit that is there and never drops one; asked firewood is added to the heat already forecast. A background ask (a price tile, the fuse advisor) takes the readings of the plan it follows; the card's are taken when it asks. Both are solved in one pricing step that holds the solve slot itself, and the slot a solve spent holds its answer, a failure too.
 
-Two figures follow from that. A minimum temperature asked for is lowered by economy and an open window as the same figure configured is (`widened_floor`), whatever the 15 C limit has cut. And the steady pair, whose difference is read as a month's and which the fuse advisor keeps for 7 days, is solved without what ends within the horizon (`SolveReadings.lasting`): manual pins, free heat, a fired stove.
+Two figures follow from that. A minimum temperature asked for is lowered by economy and an open window as the same figure configured is (`widened_floor`), whatever the 15 C limit has cut. And the steady pair, whose difference is read as a month's and which the fuse advisor keeps for 7 days, is solved without what ends within the horizon (`SolveReadings.lasting`): manual pins, free heat, a fired stove, and the load the rest of the house draws this minute, so its ceiling is the fuse and the learned capacity alone. The plan that prices the far end of a schedule's range is solved the same way, one more solve, only where such a limit bounds the plan. The fuse advice is a verdict about the house, so all of its ask is.
 
 The silent-mode ceiling is now judged once per set of readings, by the coordinator's live reader, and kept as a number. So Home Assistant's memory of which sources poll still decides, a state repeated between the plan's solve and a tile's moves nothing, and a silent-mode slot an older release stored as a list plans as one not set. On main every what-if in a house with such a slot raises.
 
@@ -14,7 +14,7 @@ Closes #5221
 
 ## Head
 
-019d5f8fe52e2df69340234f716c6b12b6fa0fbf
+390f304b2c4554fb933aadfd2a376ed0fc96f531
 
 ## Mutation proof
 
@@ -44,8 +44,10 @@ The plan itself does not move: its configuration, house and inputs hash the same
 - What that is worth, solved: 7 of 12 houses answer other than 0 on main (manual pins -2.14, fuse 1.52, learned capacity 1.54, free heat 2.55, economy 0.62, a silent flag whose source died -0.28 SEK, and the one that raises), 0 here; with the pins taken away again, 1. `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_solve_inputs.py answer`
 - The call after a failed what-if answers the success before it: 1 on main, 0 here, 1 with the failure taken away. `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_solve_inputs.py stale`. The finder's own script is on no ref of origin that was searched; this arm rebuilds the rule #5221 states and reads its figures.
 - The plan's inputs, main against here: 0 of 85 lines differ. `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_solve_inputs.py plan`
+- A floor's, a cap's and a schedule's monthly figure, both ends of the range: the same in a quiet house, with a car on charge, a manual plan and a fire, and the same as main's, line by line. `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r13_solve_inputs.py month`
+- The fuse advice from 20 A to 16 A at -18 C with a masonry stove at 62 C: not feasible, 0.56 C short, as on main; feasible before the repair. With the stove cold 0.53 C short on all.
 - A cap of 3 kW in a one-zone house, a month: 34.02 SEK with no manual plan, with pins for 3 h or 20 h and with a fire of 2 h, as on main; before the repair 5.53, 14.77 and 29.95. Asked floors against the same floor configured, 36 rows over four floors, three asks and three modes: 0 differ, 8 before. Both are the reviewer's `probe_floor_pins.py` on `probe/pre-t-review-r13-solve-inputs`.
-- Architecture score against the merge base: dS +0.0049. `python3 tools/audit/archscore/score.py --diff origin/main`
+- Architecture score against the merge base: dS +0.0028. `python3 tools/audit/archscore/score.py --diff origin/main`
 - Structure: no row rises against main; the coordinator's class, its module excess and the seam cut fall. `python3 tests/structure.py`
 
 What changes for a user: the card's what-if, the price tiles and the fuse advisor give other figures in a house with a limit of its own. No plan changes.

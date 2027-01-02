@@ -1,0 +1,5 @@
+HOUSE quiet: {'floor 18': (-12.18, None), 'cap 3 kW': (52.54, None), 'schedule 22': (33.34, 26.85)}
+HOUSE a car on charge: {'floor 18': (-12.18, None), 'cap 3 kW': (52.54, None), 'schedule 22': (33.34, 26.85)}
+HOUSE manual plan: {'floor 18': (-12.18, None), 'cap 3 kW': (52.54, None), 'schedule 22': (33.34, 26.85)}
+HOUSE a fire: {'floor 18': (-12.18, None), 'cap 3 kW': (52.54, None), 'schedule 22': (33.34, 26.85)}
+RESULT month_figures_moved=0 count
