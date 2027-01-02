@@ -611,7 +611,7 @@ wood did not heat, and only where too few of those were metered is it scaled
 by the whole month, upwards only. A month whose booked baseline used under
 half the energy the meter recorded (`METER_FLOOR` in `ledger.py`, over at least
 1 kWh metered) keeps its two columns and states no saving, with the reason in
-the table and on the receipt. So does a month booked partly or wholly against an earlier baseline (`REFERENCE_BASIS` in `ledger.py`), badged *old basis*. When an update changes baseline booking, every month up to that update stops stating a saving. That is a low-side check, not a validation of
+the table and on the receipt. So does a month booked partly or wholly against an earlier baseline (`REFERENCE_BASIS` in `ledger.py`), badged *old basis*. When an update changes baseline booking, every month up to that update stops stating a saving. The half-the-meter rule is a low-side check, not a validation of
 the figure: a baseline above it can still be wrong.
 
 Under the table, the newest month that states a saving is shown in parts that add up to it to the cent:
