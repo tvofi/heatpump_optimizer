@@ -1,0 +1,35 @@
+base|sunA-base|--sun 1.0 --hours 36
+head|sunA-head|--sun 1.0 --hours 36
+base|sunA-own|--sun 1.0 --hours 36 --arm own
+v12|up-v12|--start2 18 --hours 5 --save SAVE/v12.json
+head|silent-gone|--start2 18 --hours 7 --silent 2 --show
+head|silent-stale|--start2 19 --hours 10 --silent 1 --how stale --show
+head|silent-pair|--start2 19 --hours 4 --silent 1 --pair --show
+base|null-one|--house one --hours 4
+head|null-one|--house one --hours 4
+base|null-floors|--house floors --hours 4
+head|null-floors|--house floors --hours 4
+base|null-bare2|--bare --start2 19 --hours 4
+head|null-bare2|--bare --start2 19 --hours 4
+base|null-bare3|--house three --bare --hours 4
+head|null-bare3|--house three --bare --hours 4
+base|null-own2|--arm own --start2 19 --hours 4
+head|null-own2|--arm own --start2 19 --hours 4
+base|null-coolbare|--house cool --bare --out 27 --start2 24 --hours 4
+head|null-coolbare|--house cool --bare --out 27 --start2 24 --hours 4
+base|null-valvebare|--house valve --bare --start2 19 --hours 4
+base|null-valvebare-again|--house valve --bare --start2 19 --hours 4
+head|null-valvebare|--house valve --bare --start2 19 --hours 4
+base|three|--house three --start2 18 --hours 8
+head|three|--house three --start2 18 --hours 8
+base|valve|--house valve --start2 18 --hours 8
+head|valve|--house valve --start2 18 --hours 8
+base|tanks|--house tanks --start2 18 --hours 8
+head|tanks|--house tanks --start2 18 --hours 8
+base|combi|--house combi --start2 18 --hours 8
+head|combi|--house combi --start2 18 --hours 8
+base|cool|--house cool --out 27 --start2 24 --hours 8
+head|cool|--house cool --out 27 --start2 24 --hours 8
+base|sunB-base|--sun 1.0 --out 1 --hours 36
+head|sunB-head|--sun 1.0 --out 1 --hours 36
+base|sunB-own|--sun 1.0 --out 1 --hours 36 --arm own
