@@ -17146,11 +17146,19 @@ R.check("heating alone: the plan from either start runs the pump and pays under 
 _ls_hot = [_ls_paid(k, _ls_floors(500.0, True, (1.1, 6.9), 11.4, (0.1, 0.119), (2.88, 6.84))) for k in (0, 1)]
 R.check("with hot water, where the search has its own path, either start's plan ends under 90, where the search without the easing ends at 94",
         all(total < 90.0 for _, _, total in _ls_hot), repr(_ls_hot))
-_ls_groups = _ls_paid(1, replace(
-    _tr_tm.ThermalParameters.from_config(_ls_house(
-        two_zone_mode="off", dhw=False, dhw_enabled=False, mixing_valve_mode="manual", buffer_tank_volume=150.0, heat_pump_max_power=7.5, heat_pump_min_power=0.8, window_area=15.8)),
-    dhw_enabled=False, heat_loss_coefficient=0.137, room_thermal_mass=6.99, slab_thermal_mass=6.05,
-    zone_groups=(_tr_zg.ZoneGroupSpec("g0", "g0", thermal_mass_kwh_per_k=2.0),
+
+
+def _ls_level(pump_kw, window, loss, masses, **more):
+    """A house of one level, heating alone, a 150 l tank."""
+    return replace(_tr_tm.ThermalParameters.from_config(_ls_house(
+        two_zone_mode="off", dhw=False, dhw_enabled=False, mixing_valve_mode="manual", buffer_tank_volume=150.0, heat_pump_max_power=pump_kw[1],
+        heat_pump_min_power=pump_kw[0], window_area=window)), dhw_enabled=False, heat_loss_coefficient=loss, room_thermal_mass=masses[0], slab_thermal_mass=masses[1], **more)
+
+
+_ls_one = [_ls_paid(k, _ls_level((1.5, 7.3), 19.4, 0.189, (6.83, 8.11))) for k in (2, 7)]
+R.check("one floor: either start's plan ends under 82, where the search without an eased start ends at 85",
+        all(total < 82.0 for _, _, total in _ls_one), repr(_ls_one))
+_ls_groups = _ls_paid(1, _ls_level((0.8, 7.5), 15.8, 0.137, (6.99, 6.05), zone_groups=(_tr_zg.ZoneGroupSpec("g0", "g0", thermal_mass_kwh_per_k=2.0),
                  _tr_zg.ZoneGroupSpec("g1", "g1", thermal_mass_kwh_per_k=3.0, emitter_kind="slab", slab_mass_kwh_per_k=3.0, slab_transfer_kw_per_k=0.4))))
 R.check("two zone groups, whose search is a third path: the plan runs the pump and ends under 3465, where one that never runs it ends at 3470",
         _ls_groups[1] > 3.0 and _ls_groups[2] < 3465.0, repr(_ls_groups))

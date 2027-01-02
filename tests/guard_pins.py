@@ -15524,6 +15524,14 @@ def _brc_55c2_vs_pins() -> dict[str, bool]:
         NS(model=NS(params=NS(several_zones=True)), _source_limited=limited, _breach_width_k=0.0, _source_eased=False), flat[2], flat[1], flat[0], 5, width=0.0)]]
         for limited in (False, True))
     out["optimizer _with_continuation: a width of zero moves starts for a limited source alone"] = (still, moves) == ([False], [True])
+    widths = set()
+    lone = NS(model=NS(params=NS(several_zones=False)), _source_limited=True, _breach_width_k=0.0, _source_eased=False)
+    law = flat[2][0], lambda rows: np.sum(rows, axis=1) + 0.0 * bool(widths.add((lone._breach_width_k, lone._source_eased)))
+    beside = om._with_continuation(lone, law, flat[1], flat[0], 5)
+    lone._source_limited = False
+    out["optimizer _with_continuation: one floor adds its lowest moved start beside its own, over its own corners, for a limited source alone"] = (
+        len(beside) == 3 and beside[0] is flat[0][0] and beside[1] is flat[0][1] and float(np.sum(beside[2])) < 1e-6
+        and widths == {(0.0, True)} and om._with_continuation(lone, law, flat[1], flat[0], 5) is flat[0])
     eases = []
     for limited in (False, True):
         seen, grouped = set(), NS(model=NS(params=NS(several_zones=True)), _source_limited=limited, _source_eased=False, _floor_l1_scale=1.0)

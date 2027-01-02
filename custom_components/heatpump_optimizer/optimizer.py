@@ -1580,19 +1580,19 @@ def _with_continuation(
     cands: list[np.ndarray], maxiter: int, score_batch: Callable[..., Any] | None = None, width: float = _CONTINUATION_WIDTH_K,
 ) -> list[np.ndarray]:
     """Move two-zone starts over rounded comfort corners, returning the lowest ``_CONTINUATION_KEPT`` (R9-F2.1).
-
-    A limited source is eased on the way (:func:`eased_source`, #5254); without one a ``width`` of zero moves nothing."""
-    if not opt.model.params.several_zones or not (width or opt._source_limited):
+    A limited source is eased on the way (:func:`eased_source`, #5254). Without one a ``width`` of zero moves nothing.
+    One floor moves for such a source alone, over its own corners, and keeps the lowest beside ``cands``."""
+    if not (((several := opt.model.params.several_zones) and width) or opt._source_limited):
         return cands
-    opt._breach_width_k, opt._source_eased = width, True
+    opt._breach_width_k, opt._source_eased = width if several else 0.0, True
     try:
         with _one_blas_thread():  # as in ``_multi_start_minimize``
             moved = side_by_side([partial(_moved_start, pair, start, bounds, maxiter) for start in cands])
     finally:
         opt._breach_width_k, opt._source_eased = 0.0, False
-    if score_batch is not None:
-        return [moved[i] for i in sorted(range(len(moved)), key=batch_scores(moved, pair[0], score_batch).__getitem__)[:_CONTINUATION_KEPT]]
-    return sorted(moved, key=pair[0])[:_CONTINUATION_KEPT]
+    scores = [pair[0](end) for end in moved] if score_batch is None else batch_scores(moved, pair[0], score_batch)
+    ranked = [moved[i] for i in sorted(range(len(moved)), key=scores.__getitem__)]
+    return ranked[:_CONTINUATION_KEPT] if several else [*cands, ranked[0]]
 
 
 def _with_group_continuation(
