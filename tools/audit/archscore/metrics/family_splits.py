@@ -20,7 +20,7 @@ Details: per-language splits, the legacy en/sv lead-token counts, the TRAIL
 partition (last English word) for reference only -- the owner declined
 renames for it at #797 -- and the extra runs.
 
-Reads all shipped catalogues (JSON) and const.py (AST); stdlib only.
+Reads all shipped catalogues (JSON), const.py (AST), and package .py files (AST via overrides()); stdlib only.
 """
 from __future__ import annotations
 

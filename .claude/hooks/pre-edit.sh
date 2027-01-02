@@ -6,7 +6,7 @@
 # broken -- the cheapest detector for "a branch moved VERSION" was the release
 # stamp, which is forty minutes and one merge away.
 #
-#   VERSION, the manifest version, a RELEASE_NOTES.md heading, off `main`
+#   VERSION, manifest.json (any edit), RELEASE_NOTES.md, off `main`
 #       CLAUDE.md rule 4: versions are assigned after the merge by
 #       tools/release/stamp.py. On `main` the stamp itself does this, so the
 #       branch check is the whole condition.
@@ -171,8 +171,8 @@ if [ "$SELF_TEST" = 1 ]; then
   # AND THE SCRIPT ITSELF, end to end, over its real stdin. Every case above
   # drives `decide`; none of them touches the wrapper that reads the payload,
   # asks git for the branch and turns a message into an exit status -- which is
-  # exactly where this hook was inert while the cases above all passed. Two
-  # cases are enough, and both are branch-independent so neither needs a test
+  # exactly where this hook was inert while the cases above all passed. Five
+  # branch-independent cases cover generated refusals and one allow (plus more below); none needs a test
   # seam in production code: a generated file is refused on every branch, and
   # production code is allowed on every branch.
   # Absolute, as settings.json calls it: decide reads its program from $0 after the cd.

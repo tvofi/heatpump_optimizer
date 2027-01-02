@@ -253,7 +253,7 @@ class Flow:
         """The engine's seed, and C14: a parameter annotated with a package class (``X``, or ``X`` and
         ``None`` in any spelling ``annotation_members`` takes apart) holds an instance of it, the role
         a method's own ``self`` has,
-        so ``state.as_dict()`` on ``state: away_mode.AwayState`` reaches the method whose dict is
+        so ``state.as_dict()`` on ``state: away.AwayState`` reaches the method whose dict is
         published (ARCH-s3, round 10: ten away keys were invisible; attempt 16)."""
         env = self.eng.seed_env(fn)
         a = fn.node.args

@@ -9,7 +9,7 @@ Census. PUBLIC = no leading underscore.
     inside the package and that are not Protocol / TypedDict / NamedTuple
     declarations. A class with an external base (entity, flow, coordinator)
     exposes its public members to the framework, not to the package, so they
-    are out of this census (dead_by_reachability prices them instead).
+    are out of this census (dead_members prices them instead).
 
 USE by another module:
   * module-level ``N`` of ``m``: another module imports it (``from .m import

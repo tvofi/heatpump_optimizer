@@ -852,7 +852,7 @@ def verdict_levels(prs: list, readback: dict, newest: dict, dispatch: dict, pars
                                                 dispatch ref over STALL_MINUTES old, no probe ref;
       REVIEW RETURNED: #N <head8> probe <p8> <m>m  the same with probe/rev-<N>-<nonce8> pushed: the
                                                 review is back (relay-held), not to be re-fired; unflagged.
-    A draft, DIRTY, BEHIND, UNKNOWN or an unsettled check (one_pr's) prints no merge level."""
+    A draft, DIRTY, BEHIND, UNKNOWN or an unsettled check (one_pr's) prints no APPROVAL-OWED/UNLEVELLED level (CLEAN/UNSTABLE still print MERGE-READY)."""
     out = []
     for pr in sorted(prs, key=lambda p: p["number"]):
         n, head = pr["number"], pr.get("headRefOid") or ""
@@ -900,8 +900,8 @@ def verdict_levels(prs: list, readback: dict, newest: dict, dispatch: dict, pars
 
 
 def discharge_arms() -> "dict[str, list[tuple[str, bool]]]":
-    """The repair-discharges-line arms (R10-RCA-TICK-BLIND section 2) of every owed-family kind
-    this module decides: each arm prints its line before the repair and none after it. The
+    """The repair-discharges-line arms (R10-RCA-TICK-BLIND section 2) for the owed-family kinds
+    covered here (excluding DESIGN-BUILD and DESIGN-REVIEW OWED): each arm prints its line before the repair and none after it. The
     tick's census reads this table, so no kind it holds is debt."""
     A, B, H = "a" * 40, "b" * 40, "c" * 40
     now = datetime.datetime(2026, 11, 11, 21, tzinfo=datetime.timezone.utc)

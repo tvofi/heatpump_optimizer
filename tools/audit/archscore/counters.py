@@ -7,8 +7,8 @@ or a gate-only tripwire, so that the move reads as nothing or as inadmissible.
 C1  an ``Any`` / ``object`` key is untyped              ``metrics/untyped_payload_keys.is_any``; C1b
     any other spelling of one (a union member, ``Optional``, ``Annotated``, a string, an alias)
 C2  ``reflective_writes``, C2b ``computed_attr_access``  here; gate-only, weight 0. A write spelled
-    reflectively is a write; the role engine does not yet read one as a write, so these
-    only stop the count falling by re-spelling. They retire when it does.
+    reflectively is a write; these gate-only counts stop re-spelling games (``Engine.write_sites``
+    also reads ``setattr``/``delattr``, unbound builtin mutators, and ``operator.setitem``).
 C3  a clone window is any two statements of a block in order  ``gapped_clones``; replaces the shared
     census in the score's copy only (``vector.py``), so nothing interleaved splits a clone
 C4  the coordinator is its whole package class hierarchy  ``flatten``
@@ -211,7 +211,7 @@ def gapped_clones(S, trees, gap: int | None = None) -> list[list[tuple[str, str,
     into it -- any spelling, any count, an effect or none -- leaves the original's pairs intact and the
     clone joined: the interleaving game (attempt 04 and every variant) fails by construction rather than
     by an enumeration of junk. Its adjacent pairs are the shared census's windows (the same copies at gap
-    0, pinned by ``tests/arch_score.py``), so the score's count is a superset of the ratchet's. Nested
+    0, pinned by ``tests/arch_score_head.py``), so the score's count is a superset of the ratchet's. Nested
     definitions sit outside every window, as in the census. An annotation runs nothing, so it is
     neither a difference nor a node (counter C26): labelling a copy hides no pair and lifts none over the
     threshold. ``gap`` bounds the statements a window skips; ``0`` is the shared census, which ``tests/arch_score_head.py`` holds it to."""

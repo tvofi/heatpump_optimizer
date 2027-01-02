@@ -1,6 +1,6 @@
 #!/bin/bash
 # SessionStart. Prints the facts about THIS clone that a seat otherwise assumes,
-# and installs the one thing a clone needs and no clone has by default.
+# and installs the per-clone hooks/drivers a clone lacks by default (claim driver, ledger driver, pre-push guard).
 #
 # WHY THESE. Each is a trap the handover records paying for:
 #
@@ -114,8 +114,8 @@ report() {
     driver=$(git config --get merge.claimnotes.driver 2>/dev/null)
     [ -n "$driver" ] && driver="$driver (installed just now)"
   fi
-  # The ledger driver is the same per-clone config, for the three measured
-  # JSON ledgers (tools/merge/ledger_merge.py). Installed silently: its
+  # The ledger driver is the same per-clone config, for the measured
+  # ledgers and claims files (tools/merge/ledger_merge.py). Installed silently: its
   # absence only restores the plain text merge.
   if [ -z "$(git config --get merge.ledgermerge.driver 2>/dev/null)" ]; then
     python3 tools/merge/ledger_merge.py --install >/dev/null 2>&1

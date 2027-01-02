@@ -16,11 +16,10 @@ dead-member census and one import graph:
     import_cycle_modules           structure.import_cycle_modules
     dead_members                   structure's dead_methods + dead_top_level_symbols
 
-Three things are done to that copy and never to ``tests/structure.py`` itself, because each is a
-red-team counter and the ratchet must not move with it (``counters.py``): a clone window is any two
-statements of a block in order (C3), a passthrough property reads as its private (C5),
-and the seam cut is stubbed -- it needs a seam-map entry for every coordinator method, which a
-planted or a historic tree does not carry, and no score metric uses it.
+That copy is adapted without changing ``tests/structure.py`` itself (``counters.py``): a clone
+window is any two statements of a block in order (C3), a passthrough property reads as its private
+(C5), ``S.module_trees`` is replaced, ``S.in_function_copies`` and ``S.unloaded_package_imports``
+are stubbed, and the seam cut is stubbed (it needs a seam-map entry for every coordinator method).
 
 The metrics structure.py has no row for (the hub and shared-object write censuses, the payload
 contract, the entity families, the unused public surface and the coordinator footprint) come from

@@ -67,7 +67,7 @@ RULES = True
 #: Normalized tokens a rule's run needs, its values one token each and its operands joined by one: the
 #: live-state guard ``v0 === "unavailable" || v0 === "unknown"`` carries 7, the smallest of ARCH2-s5's rules.
 RULE_TOKENS = 7
-#: Globals and keywords a rule's run keeps as spelled (every other name not after ``.`` is numbered).
+#: Globals and keywords a rule's run keeps as spelled (``this`` and every other name not after ``.`` are numbered).
 KEEP = frozenset("typeof instanceof in void new delete null undefined true false this super NaN Infinity "
                  "Number Math Array Object String Boolean Date JSON isFinite isNaN parseFloat parseInt".split())
 #: Tokens that end a rule's run at its own depth (a block's braces and its own brackets end it too).
@@ -250,7 +250,7 @@ def _matching(toks: list[str], i: int) -> int:
 def functions(toks: list[str]) -> list[tuple[str, int, int, int]]:
     """``(name, params start, body start, body end)`` for each function: ``function f(..) {``, a class
     member ``name(..) {`` (``get``/``set``/``static``/``async`` before it), and an arrow ``(..) => {``
-    bound to a name. Nested functions are their own entries."""
+    (unbound callbacks named ``<arrow>``). Nested functions are their own entries."""
     out = []
     for i, t in enumerate(toks):
         if t != "(" or i == 0:

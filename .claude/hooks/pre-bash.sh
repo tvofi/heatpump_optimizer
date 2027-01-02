@@ -1,14 +1,15 @@
 #!/bin/bash
 # PreToolUse on Bash.
 #
-# WHAT IT REFUSES: a process killed by NAME at command position -- `pkill`,
+# WHAT IT REFUSES: (1) a process killed by NAME at command position -- `pkill`,
 # `killall`, or `kill` fed by `pgrep`. The seat preamble says "kill only by
 # PID" and nothing enforced it at the moment it was broken: a seat ran
 # `pkill -f` with an empty pattern while restarting its watch loop, and on
 # 2026-10-15 a fixer's `pkill -f tests/entities.py` killed every seat's run of
 # that script on the shared host. The rule lived in process state only.
 # `kill 1234`, `kill $!` and `kill $(cat run.pid)` stay allowed: that is the
-# rule's own alternative.
+# rule's own alternative. (2) git checkout/switch/reset/pull/merge/rebase/
+# stash/clean/restore targeting the orchestrator checkout (HPO_PRE_BASH_GUARD_PY).
 #
 # AT COMMAND POSITION means the word runs: at the start, or after `;` `&&` `||`
 # `|` `&` `(` `$(` a backtick, a newline, and past `sudo`, `xargs`, `env` and
@@ -191,7 +192,7 @@ SELF_TEST=0
 # # them (2026-10-31, gap 4 of R10-FLY-STANDING-CONTRACTS). It reads the parse
 # # block's `cmds` -- so `bash -c`, `eval`, `( )` and `$( )` bodies are seen --
 # # following `cd` and `pushd` in the order the commands appear (a `cd` inside a subshell is
-# # carried past its close, which can only refuse more). INERT unless
+# # carried past its close, which can refuse either more or less). INERT unless
 # # $HPO_STATE_DIR/orch-checkout names a directory; fails open on anything odd.
 # MOVERS = {"checkout", "switch", "reset", "pull", "merge", "rebase", "stash", "clean", "restore"}
 # try:
@@ -437,8 +438,8 @@ sys.exit(not (len(found) == 1 and sorted(ast.literal_eval(found[0])) == sorted(m
   rm -f "$gtmp/state/orch-checkout"
   gst allow  'git pull'                         "$gtmp/orch"  "guard: inert without the marker file (null control)"
   rm -rf "$gtmp"
-  # AND THE SCRIPT ITSELF, end to end over its real stdin: every case above
-  # drives `decide`, none of them the wrapper that reads the payload and turns a
+  # AND THE SCRIPT ITSELF, end to end over its real stdin: the cases above
+  # drive `decide` (except drive() rows, which run the script); e2e checks the wrapper that reads the payload and turns a
   # message into an exit status -- where pre-edit.sh was inert once.
   e2e() { # want-rc, payload, label
     limit bash "$0" >/dev/null 2>&1 <<<"$2"

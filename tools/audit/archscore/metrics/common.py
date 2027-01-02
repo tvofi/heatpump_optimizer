@@ -6,7 +6,7 @@ The helpers follow ``tests/structure.py``'s style: small pure functions over
 parsed trees, stable ordering, file:line evidence.
 
 The one non-trivial piece is the ROLE engine (``propagate``), shared by
-hub_solve_writes, shared_inplace_writes and private_reach. A role says what an
+hub_solve_writes, shared_inplace_writes, footprint, and untyped_payload_keys. A role says what an
 expression evaluates to, as far as the coordinator is concerned:
 
   ("coord",)              the coordinator instance (``self`` in its class,
@@ -82,7 +82,7 @@ SCALARS = frozenset({"float", "int", "bool", "str", "None", "datetime", "date", 
                      "np.ndarray", "numpy.ndarray", "np.floating"})
 _INPLACE_DUNDERS = {"__ior__": "update", "__iadd__": "extend"}
 
-# Names Home Assistant reaches by convention (tests/structure.py's lists).
+# Names Home Assistant reaches by convention (superset of tests/structure.py's lists).
 HA_CONVENTION_NAMES = frozenset({
     "async_setup", "async_setup_entry", "async_unload_entry",
     "async_migrate_entry", "async_get_options_flow", "async_remove_entry",
@@ -212,7 +212,7 @@ def _decorator_names(node: ast.AST) -> set[str]:
 
 
 # ---------------------------------------------------------------------------
-# bindings: the one walker of what a statement binds, shared by every metric that follows a name
+# bindings: shared walker of what a statement binds (literal_clones uses its own _local_specs)
 
 #: Every ``(node class, field)`` of Python's grammar that stores to a target expression, and what the
 #: target gets of the bound value. ``binding_spellings`` in ``tests/arch_score.py`` derives the same set
@@ -493,7 +493,7 @@ class Pkg:
         for c in self.classes.values():
             self._bind_attributes(c)
         # ``other_module.hook = local_function`` at import time (dependency
-        # injection, e.g. ``setpoint_check.dhw_gated = dhw_gated``): a call of
+        # injection): a call of
         # ``hook`` inside other_module reaches local_function.
         self.injected: dict[tuple[str, str], str] = {}
         for m in self.mods.values():
@@ -888,7 +888,7 @@ NAMED_METHODS = True
 
 
 def engine(pkg: Pkg, seed_params: bool = True, indirect: bool = False) -> "Engine":
-    """One Engine per (package, seeding, reach) -- run_all shares it across metrics."""
+    """One Engine per (package, seeding, reach), shared across callers such as hub_solve_writes, shared_inplace_writes, and footprint."""
     key = (id(pkg), seed_params, indirect)
     if key not in _ENGINES or _ENGINES[key].pkg is not pkg:
         _ENGINES[key] = Engine(pkg, seed_params=seed_params, indirect=indirect)

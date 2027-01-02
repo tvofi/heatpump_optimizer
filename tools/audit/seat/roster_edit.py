@@ -77,7 +77,7 @@ whose brief text the linter refuses is refused at the same gate, before
 anything reaches GitHub.
 
 Structural ops (wire-issue, unwire-issue, edit-brief, append-carry, set-after,
-drop-carry, set-source) run only through roster_queue.py, which sets
+drop-carry, set-source, set-field, move-finding) run only through roster_queue.py, which sets
 HPO_ROSTER_LANE.
 
 Ops (all group ids must exist, except append-group which must not):
@@ -3189,8 +3189,8 @@ def _self_test() -> int:
     check("append-carry to an absorbed group with no host still refuses",
           rc == 2 and "R9-WN is absorbed" in out, (rc, out[-300:]))
     # THE SINK BARRIER (R10-CARRY-SINK-BARRIER, tvofi 2026-11-10): a group whose PR
-    # merged (carries-open), a refuted one and a receiver-only one (no PR, brief,
-    # issue or fix) take no carry; the refusal names the rule.
+    # merged (carries-open), a refuted one and a receiver-only one (no PR,
+    # issue or fix and files []) take no carry; the refusal names the rule.
     wedit("append-group", "R9-WC", jgroup(
         "R9-WC", resume={"stage": "carries-open", "branch": "handoff/wc", "pr": 77}))
     wedit("append-group", "R9-WR", jgroup(

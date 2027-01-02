@@ -8,14 +8,14 @@
 # ran after the push". Process state (b): the process existed and was not
 # followed. A Stop hook is the only surface that fires exactly then.
 #
-# SCOPED, so an ordinary code turn pays nothing. It runs only when the branch's
-# three-dot diff touches a policy or workflow path, which is the same set
+# SCOPED, so an ordinary code turn pays nothing. It runs when the branch's
+# three-dot diff, worktree, staged, or untracked changes touch a policy or workflow path, the same set
 # `policy_lint` measures. On every other turn it exits 0 having run `git diff
 # --name-only`, which is milliseconds.
 #
 # IT FIRES ONCE. `stop_hook_active` is true when a previous Stop hook already
 # forced this turn to continue; re-firing then would loop a seat that cannot fix
-# the finding. So the second pass through always exits 0 and says so -- the
+# the finding. So the second pass through always exits 0 silently -- the
 # refusal is a prompt to look, not a cage.
 #
 #   .claude/hooks/stop-selfcheck.sh --self-test
@@ -164,11 +164,8 @@ if [ "${1:-}" = "--self-test" ]; then
     # what a stopped fixer leaves between breaking a check and restoring it. The
     # turn must still END (it is a report, not a cage) and the path must be
     # NAMED. Both halves, because a report nobody prints is the same as none.
-    # Green stub first: this case is about the REPORT. With the red stub from the
-    # case above still in place, both arm cases FAIL outright -- rc 2 where 0 is
-    # wanted, hit counts still right -- which #671's round 1 measured, correcting
-    # my claim that they would pass silently. A red self-test is the honest
-    # failure mode; the stub is still required, for the smaller reason.
+    # Green stub first to isolate the REPORT (optimizer.py does not match
+    # POLICY_PREFIXES, so the linter is skipped here regardless of stub exit).
     printf 'process.exit(0)\n' >"$LINT"
     mkdir -p "$T/custom_components/heatpump_optimizer"
     printf 'x = 1\n' >"$T/custom_components/heatpump_optimizer/optimizer.py"

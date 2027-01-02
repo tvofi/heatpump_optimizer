@@ -10,7 +10,7 @@ out of the solve into a step before it is the same site, not a removed one
 (R9-EG-A4: the #1887 round-1 review's probe, red-team attempt 14); the name
 stays, because the frozen weights key on it. Everything reachable from them through calls and
 callback references, in any module, with roles propagated through arguments
-(see _common). A site is an assignment / augmented assignment / ``del`` /
+(see common.py). A site is an assignment / augmented assignment / ``del`` /
 ``setattr`` / item store / container mutation whose base evaluates to a hub
 or to anything under one -- however spelled: ``self.X``, ``ctx.X`` with
 ``ctx = getattr(self, "_ctx", self)``, ``self._ctx.X``, a local alias, a
@@ -37,7 +37,7 @@ never calls it (``_LOGGER.debug("%r", self.method)``): the census over-counts su
 (#2311 review F2) rather than miss a subscription it cannot tell from it.
 
 Headline: distinct write sites (file:line, hub, field). Details: distinct
-fields, per-root split, sites inside a ``finally``-reached restore helper.
+fields, per-root split, per-hub split, sites by function, sites, and derived aliases.
 """
 from __future__ import annotations
 

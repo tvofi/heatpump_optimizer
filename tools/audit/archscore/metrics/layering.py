@@ -44,8 +44,8 @@ module and would take the edge a second time (attempts 38, 39). A name COMPUTED 
 ``__init__``'s platform loader.
 
 LAYERS is a design choice, stated: Home Assistant is the integration's glue edge (model, optimizer and
-learner modules take no ``homeassistant`` import, fixer.md step 17), and scipy is the solver's dependency.
-numpy is used by nearly every module and is no boundary.
+learner modules add no ``homeassistant`` import, fixer.md step 17), and scipy is the solver's dependency.
+numpy is not treated as a boundary.
 """
 from __future__ import annotations
 
@@ -295,8 +295,8 @@ def _package_of(mod: str) -> str:
 def _module_const(mod: C.Mod, node: ast.AST) -> ast.Constant | None:
     """The string constant a module-level name holds, or None: ``_MOD = ".optimizer"`` is statically
     readable, so an ``import_module`` naming it is the constant-name call it spells, in either
-    module-level spelling: ``_MOD = "..."`` or ``_MOD: str = "..."`` (attempts 37, 40). A name rebound,
-    a name that is not a module-level assignment, and one holding anything but a string are all None."""
+    module-level spelling: ``_MOD = "..."`` or ``_MOD: str = "..."`` (attempts 37, 40). A name not
+    assigned at module level or holding anything but a string is None (mod.tops keeps the first assignment)."""
     name = node.id if isinstance(node, ast.Name) else None
     assign = mod.tops.get(name) if name is not None else None
     if not isinstance(assign, (ast.Assign, ast.AnnAssign)):
@@ -375,8 +375,8 @@ def graph(pkg: C.Pkg) -> tuple[dict[str, set[str]], dict[str, set[str]], set[str
         # id of each node -> its parent: a dotted chain's intermediate nodes are steps, not reads, and
         # only the node the chain ENDS on takes the edge (round-4 review).
         parent = {id(c): n for n in C.walk(mod.tree) for c in ast.iter_child_nodes(n)}
-        # id of each constant-name dynamic import's call -> the module it names. The walk reaches a call
-        # before the attribute read off it, so the private arm resolves from this table, not from order.
+        # id of each constant-name dynamic import's call -> the module it names.
+        # The private arm resolves from this table, not from BFS walk order.
         dynamic = _dynamic_imports(mod)
         for n in C.walk(mod.tree):
             if isinstance(n, (ast.Import, ast.ImportFrom)):
