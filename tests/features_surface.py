@@ -493,9 +493,9 @@ _br_table("a hot-water leg runs its minimum before the pump changes over and yie
           (("dhw", "space", -1.0), "space"), (("space", "dhw", 0.0), "dhw"), (("space", "dhw", 5.0, _br_duty.pump_mode.MODE_DHW), "space"),
           (("space", "dhw", 10.0, _br_duty.pump_mode.MODE_DHW), "dhw"))
 _br_legs_of = ((("space", 10.0), ("dhw", 20.0)), (("idle", 5.0), ("space", 25.0)))
-_br_table("the minutes the plan gives the run of a duty that covers now: its whole length, idle time with it, over the steps",
+_br_table("the minutes the plan gives the run of a duty that covers now: hot water whole, heating what is left and a minute, idle time with it, over the steps",
           lambda minutes, duty: _br_round(_br_duty._planned_minutes(_br_legs_of, _R9F13_NOW, _br_min(minutes), duty)),
-          ((0, "space"), 10.0), ((4, "space"), 10.0), ((10, "space"), 0.0), ((12, "space"), 0.0),
+          ((0, "space"), 10.0), ((4, "space"), 7.0), ((10, "space"), 0.0), ((12, "space"), 0.0),
           ((10, "dhw"), 25.0), ((15, "dhw"), 25.0), ((30, "dhw"), 25.0), ((9, "dhw"), 0.0),
           ((-5, "space"), 10.0), ((-5, "dhw"), 0.0), ((35, "space"), _br_math.inf))
 
@@ -2985,7 +2985,7 @@ _cr_old = _cr_ctx._ctx
 _cr_old_cfg = (_cr_old._opt_config.target_temp, _cr_old._opt_config.comfort_weight)
 _cr_aio.run(_cr_ctx.async_set_target_temperature(_cr_old_cfg[0] + 1.0))
 _cr_mid = _cr_ctx._ctx
-_cr_ctx._comfort_weight = lambda: _cr_old_cfg[1] + 2.0
+_cr_ctx._comfort_learner.configured_weight = _cr_old_cfg[1] + 2.0
 _cr_ctx._apply_comfort_weight()
 R.check(
     "D7-s2-03: a target change and a comfort-weight change each publish a new context; a holder of "
@@ -6195,7 +6195,7 @@ import re as _cp_re  # noqa: E402
 
 sys.path.insert(0, str(_fl_pathlib.Path(__file__).resolve().parent.parent / "tools/audit/archscore"))
 from metrics.card import tokenize as _cp_tokenize  # noqa: E402
-from heatpump_optimizer import const as _cp_const, currency as _cp_currency, wood_fuel as _cp_wood  # noqa: E402
+from heatpump_optimizer import const as _cp_const, currency as _cp_currency, thermal_model as _cp_thermal, wood_fuel as _cp_wood  # noqa: E402
 
 #: Each slider and number field of the card, by class, and the setting it edits.
 _CP_SETTING = {"wi-temp": "comfort_temp_day", "wi-dhw-min": "dhw_min_temperature",
@@ -6698,6 +6698,21 @@ def _cp_planted(old, new, kind, *words):
     return any(p.startswith(f"card:{line} ") and all(w in p for w in words) for p in fresh)
 
 
+#: Numbers the card types at its top level for a rule the program owns.
+_CP_RULE = {"RUNNING_KW": _cp_const.MIN_RUNNING_DRAW_KW, "CHANNEL_ACTIVE_KW": _cp_thermal.CHANNEL_ACTIVE_KW}
+
+
+def _cp_rule_problems(src):
+    """Each such number that is not the program's; one the card no longer types is a problem too."""
+    typed = _CpCard(src).numbers
+    return [f"{n} is {typed.get(n)}, the program's is {v}" for n, v in _CP_RULE.items() if typed.get(n) != v]
+
+
+R.check("R13: the card calls a step, and a circuit of it, running from the program's own draws (D7-s3-03)",
+        _cp_rule_problems(_cp_src) == []
+        and _cp_rule_problems(_cp_src.replace("const RUNNING_KW = 0.1;", "const RUNNING_KW = 0.05;")) != []
+        and _cp_rule_problems(_cp_src.replace("const CHANNEL_ACTIVE_KW = 0.05;", "const CHANNEL_ACTIVE_KW = 0.1;")) != []
+        and _cp_rule_problems(_cp_src.replace("RUNNING_KW", "RUNS_KW")) != [], f"{_cp_rule_problems(_cp_src)}")
 _cp_live = _cp_problems(_cp_src)
 R.check("R13: every slider and number field of the card has the limits of the settings page and the service forms, "
         "and a step that reaches each value they offer", _cp_live[0] == [], f"{_cp_live[0]}")
