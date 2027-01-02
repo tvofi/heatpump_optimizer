@@ -565,7 +565,7 @@ def _shows(hass: HomeAssistant, entity_id: str, value: Any) -> bool:
     if value is None or text is None:
         return False
     if value in MODES:
-        return resolve(text) == value
+        return bool(resolve(text) == value)
     if entity_id.startswith(_ON_OFF):
         return reads_on(text, entity_id) is bool(value)
     own = getattr(number_reading(hass, entity_id), "value", None)  # in the entity's unit, as a frequency is held
