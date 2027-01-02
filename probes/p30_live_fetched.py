@@ -4,12 +4,13 @@ the replay of that download (p28_beside.py with STEP=15).
 
     python3 p30_live_fetched.py whole|hole|reload LIVE.json DOWNLOAD.json [fee]
 
-The committed install-away.json, 15:00-19:00Z every quarter. The home is told the price list a price
+HOME_DOC=tank (default): the committed synthetic-dhw-only.json with its price fetched, 03:00Z on, every half hour;
+HOME_DOC=heated: install-away.json, 15:00Z on, every quarter. CYCLES: how many. The home is told the price list a price
 service gives (today and, from 13 o'clock, tomorrow); its price sensor shows the quarter's own price some
 seconds after the quarter begins. hole: Home Assistant off for 40 minutes, no recorder row. reload: an
 options save on a cycle's instant. fee: the home also pays a grid fee by rules.
 """
-import json, math, sys, tempfile
+import json, math, os, sys, tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -23,10 +24,19 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 replay.SETTLE_S = 600.0
 arm, live_to, download_to, fee = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), "fee" in sys.argv[4:]
-doc = json.loads(Path("tests/replay/install-away.json").read_text())
-ts, minute, step = datetime.fromisoformat, timedelta(minutes=1), timedelta(minutes=15)
+HEATED, CYCLES = os.environ.get("HOME_DOC", "tank") == "heated", int(os.environ.get("CYCLES", "12"))
+doc = json.loads(Path("tests/replay", "install-away.json" if HEATED else "synthetic-dhw-only.json").read_text())
+ts, minute, step, quarter = datetime.fromisoformat, timedelta(minutes=1), timedelta(minutes=15 if HEATED else 30), timedelta(minutes=15)
 dt_util.DEFAULT_TIME_ZONE = ZoneInfo(doc["time_zone"])
-START = datetime(2026, 10, 30, 15, tzinfo=timezone.utc); END = START + 16 * step
+START = datetime(2026, 10, 30, 15, tzinfo=timezone.utc) if HEATED else datetime(2026, 1, 15, 3, tzinfo=timezone.utc)
+END = START + CYCLES * step
+if not HEATED:  # the same home, its price fetched: the sensor shows the hour's price, some seconds late
+    for rows in doc["states"].values():
+        for r in rows: r[0] = (ts(r[0]) + timedelta(seconds=17, microseconds=82000)).isoformat()
+    for k in ("price_entity",): doc["entry"]["data"].pop(k, None); doc["entry"]["options"].pop(k, None)
+    doc["entry"]["data"]["price_source"] = "tibber"; doc["entry"]["options"].pop("price_source", None)
+    doc["price_series_entity"] = "sensor.price"
+    for r in doc["states"]["sensor.price"]: r[2] = {"unit_of_measurement": "SEK/kWh"} if r[2] is not None else None
 OFF, BACK = START + 6 * step + 4 * minute, START + 9 * step - minute
 AGAIN = START + 9 * step
 SAVE = START + 8 * step
@@ -36,7 +46,7 @@ for eid, rows in doc["states"].items():
     attrs, out = None, []
     for r in rows:
         attrs = r[2] if r[2] is not None else attrs
-        if ts(r[0]) <= END: out.append([r[0], r[1], attrs or {}, r[3] if len(r) > 3 else None])
+        if ts(r[0]) <= END or eid == "select.heat_pump_mode": out.append([r[0], r[1], attrs or {}, r[3] if len(r) > 3 else None])
     if arm == "hole":
         cut = []
         for r in out:
@@ -51,7 +61,7 @@ rec = replay.Recording(filled)
 whole = replay.Recording({e: [[r[0], r[1], r[2], None] for r in rows] for e, rows in doc["states"].items()})
 def true_price(t):
     """The price of the quarter that begins at ``t``: what the sensor showed in it, else a made curve."""
-    inside = [float(r[1]) for r in whole.rows[SENSOR] if t <= r[0] < t + step and replay._num(r[1]) is not None]
+    inside = [float(r[1]) for r in whole.rows[SENSOR] if t <= r[0] < t + quarter and replay._num(r[1]) is not None]
     if inside: return inside[-1]
     stood = [float(r[1]) for r in whole.rows[SENSOR] if r[0] <= t and replay._num(r[1]) is not None]
     if stood and t <= whole.rows[SENSOR][-1][0]: return stood[-1]
@@ -59,7 +69,7 @@ def true_price(t):
 def price_list(now):
     day0 = dt_util.as_utc(dt_util.as_local(now).replace(hour=0, minute=0, second=0, microsecond=0))
     days = 2 if dt_util.as_local(now).hour >= 13 else 1
-    return [{"total": true_price(day0 + n * step), "starts_at": dt_util.as_local(day0 + n * step).isoformat(), "level": "NORMAL"}
+    return [{"total": true_price(day0 + n * quarter), "starts_at": dt_util.as_local(day0 + n * quarter).isoformat(), "level": "NORMAL"}
             for n in range(96 * days)]
 class Hass(replay.Loop, FakeHass): pass
 config = {**doc["entry"]["data"], **doc["entry"]["options"]}

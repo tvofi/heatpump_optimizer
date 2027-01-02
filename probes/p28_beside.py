@@ -56,5 +56,12 @@ if os.environ.get("TOLD"):  # the outdoor forecast each plan was made on, and wh
         off = [abs(x - y) for x, y in pairs]
         print("RESULT told", at[11:16], "outdoor steps", len(pairs), "off by over 0.5", sum(o > 0.5 for o in off), "worst", round(max(off or [0]), 2), "last five in the replay", [y for _x, y in pairs[-5:]], "in the home", [x for x, _y in pairs[-5:]],
               "cost", a.get(".predicted_cost"), b.get(".predicted_cost"), "first dhw slot", a.get(".dhw_plan.slots[0].start"), b.get(".dhw_plan.slots[0].start"))
+if live.get("prices"):  # the price list the home had at each cycle beside the one the replay fetched
+    for at, a in sorted(live["prices"].items()):
+        b = {str(k): v for k, v in (lists.get(at) or {}).items()}
+        ahead = {k: v for k, v in a.items() if float(k) >= ts(at).timestamp() - 900}
+        wrong = {k: (v, b.get(k)) for k, v in ahead.items() if b.get(k) is None or abs(b[k] - v) > 6e-4}
+        print("RESULT prices", at[11:16], "ahead", len(ahead), "missing", sum(k not in b for k in ahead), "another price", sum(k in b for k in wrong), "extra", len(set(b) - set(a)),
+              [(datetime.fromtimestamp(float(k), ts(at).tzinfo).strftime("%d %H:%M"), v) for k, v in sorted(wrong.items()) if k in b][:3])
 extra = sorted(set(seen) - set(live["published"]))
 print("RESULT cycles the live home never ran:", [e[11:16] for e in extra])
