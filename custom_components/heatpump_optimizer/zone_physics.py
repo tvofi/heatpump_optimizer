@@ -24,7 +24,7 @@ from contextlib import suppress
 from dataclasses import dataclass, fields, replace
 from functools import lru_cache
 from itertools import islice
-from operator import attrgetter
+from operator import itemgetter
 from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 import numpy as np
@@ -866,7 +866,7 @@ def _editable(value: Any) -> bool:
     return True
 
 
-def _own_copy(p: ThermalParameters) -> tuple[ThermalParameters, attrgetter[Any]]:
+def _own_copy(p: ThermalParameters) -> tuple[ThermalParameters, itemgetter[Any]]:
     """A copy of ``p`` that no edit of ``p`` reaches, and what reads the fields to compare at each step.
 
     Judged by value, so that a field added later is covered: what can be edited in place is copied, the rest is shared. A cache, ``_...``, is never read."""
@@ -874,7 +874,7 @@ def _own_copy(p: ThermalParameters) -> tuple[ThermalParameters, attrgetter[Any]]
     inside = {n: copy.deepcopy(v) for n, v in held.items() if type(v) not in _SCALARS and _editable(v)}
     own = object.__new__(type(p))
     own.__dict__.update(held, **inside)
-    return own, attrgetter(*(f.name for f in fields(own) if f.compare))
+    return own, itemgetter(*(f.name for f in fields(own) if f.compare))
 
 
 class _PreparedPlant:
@@ -891,7 +891,7 @@ class _PreparedPlant:
     def __init__(self, model: ThermalModel, emitter_factor: float) -> None:
         p = model.params
         (self.params, self.watch), self.emitter_factor = _own_copy(p), emitter_factor
-        self.seen = self.watch(self.params)
+        self.seen = self.watch(self.params.__dict__)
         zones = zone_arrays(p.zones)
         self.zones, self.circuits = zones, zone_circuits(p, emitter_factor)
         self.places = zones.heated if self.circuits.places is None else self.circuits.places
@@ -983,7 +983,7 @@ class _PreparedPlant:
 def _prepared_plant(model: ThermalModel, emitter_factor: float) -> _PreparedPlant:
     p = model.params
     cached: _PreparedPlant | None = model._prepared_plant
-    if cached is not None and cached.emitter_factor == emitter_factor and cached.watch(p) == cached.seen:
+    if cached is not None and cached.emitter_factor == emitter_factor and cached.watch(p.__dict__) == cached.seen:
         return cached
     plant = _PreparedPlant(model, emitter_factor)
     model._prepared_plant = plant
