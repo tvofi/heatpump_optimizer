@@ -4,7 +4,7 @@ Docs: docs/configuration.md line 2210 and debugger.py line 16 say five self-test
 Live review of R13-REPLAY-HOME against base 4989674191, done while the fix was built. FOUND.tsv holds each finding and the run that closed it, probes/ the commands. Each result is from my own run unless it says otherwise.
 
 1. Findings: 11, all sent before the freeze. Seven would have held the merge (F1 to F5, F7, F8; F5 in two halves), four are notes. Ten are repaired, each closed by my own rerun. F9 stays as a named limit: past the recording's end the forecast is the last recorded weather, the tool prints WEATHER ENDS (seen in my run at the head) and the pull request names it.
-2. Writes: under an audit hook a replay of 12 cycles opened no file by name for writing, opened no socket and started no process (p2_audit.py, at the head of 00:19Z; I read every change after it, and none writes). The stores, learners and entities it changes are those of its stand-in home.
+2. Writes: under an audit hook a replay of 12 cycles opened no file by name for writing, opened no socket and started no process (p2_audit.py, run at an earlier head, 01f8bb21cd at the latest; I read every change after it, and none writes). The stores, learners and entities it changes are those of its stand-in home.
 3. Private content: the answer goes to the owner's side alone, whatever it is, as the rule for that dimension asks.
 4. A home I ran cycle by cycle, then its own download replayed, about 2800 fields compared in each cycle:
    - prices from an entity, 12 cycles: 0 fields differ; options saved at a cycle's instant: 0.
@@ -21,4 +21,4 @@ Note: seeded from the snapshot ring, as for a cut window, the first cycle differ
 Note: install_replay.py --baseline v11.2.0, the example in its docstring, cannot run on this tree: that release lacks a constant tests/harness.py reads. It says so and exits 1; the same at base.
 Note: SETTLE_S is 20 s of wall time; whether a loaded machine can pass it is not measured.
 
-Left, not run to the end by me: no_default_units of 5414 (the builder reports 6, then 0; I read the code), install_replay.py --self-test (stopped at 900 s, no failed check by then), --baseline v12.0.0, the mutation ledger at the head, mut_run2.py, a heated home on fetched prices replayed from its own stores, and the ten more days read for each entity on a real large recorder.
+Left, not run to the end by me: no_default_units of 5414 (the builder reports 6, then 0; I read the code), install_replay.py --self-test (stopped at 900 s on a loaded machine, before it printed a result), --baseline v12.0.0, the mutation ledger at the head, mut_run2.py, a heated home on fetched prices replayed from its own stores, and the ten more days read for each entity on a real large recorder.
