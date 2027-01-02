@@ -12,10 +12,10 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from . import draw_range, quiet_windows, rooms
+from . import ceilings, draw_range, quiet_windows, rooms
 from .const import MOLD_SURFACE_RH_LIMIT
 from .entry_config import EntryConfig
-from .payload import REASON_IDLE_CAPACITY, REASON_IDLE_FUSE
+from .payload import REASON_IDLE_CAPACITY
 from .tariff import CapacityTariff
 from .thermal_model import ThermalParameters, levels_clamped, mold_safe_room_floor, probe_install
 
@@ -64,6 +64,12 @@ class SolveReadings:
     space_blocked: bool
     dhw_blocked: bool
     away_floor_drop_c: float | None
+    #: The rooms and the tank under a person's own block: no limit gives way for what nobody may heat.
+    user_blocked: tuple[bool, bool]
+    #: Another automation's limit on the pump, kW; None without one, or with one its source stopped writing.
+    outside_kw: float | None
+    #: How long a plan may stay in force, minutes (``coordinator.plan_stale_limit_minutes``): what that limit binds for.
+    plan_life_min: float
     #: What economy and an open window each lower the comfort floor by, °C.
     widen_by: tuple[float, ...]
     #: The configured comfort target, which no away setback lowers, °C.
@@ -81,14 +87,14 @@ class SolveReadings:
 
     def lasting(self) -> SolveReadings:
         """These without what ends within the horizon, for a solve whose cost is read as a month's: no manual
-        pins, no heat of a fire, no load the rest of the house draws now."""
-        return replace(self, space_pins=None, dhw_pins=None, external_heat_kw=None, room_heat_kw=None,
+        pins, no heat of a fire, no load the rest of the house draws now, no limit of another automation."""
+        return replace(self, space_pins=None, dhw_pins=None, external_heat_kw=None, room_heat_kw=None, outside_kw=None,
                        caps=self.lasting_caps[0], cap_reasons=self.lasting_caps[1])
 
     def passing(self, p_max: float) -> bool:
         """Whether :meth:`lasting` leaves out anything that bounds a pump of ``p_max`` kW."""
         now, always = (np.minimum(p_max if caps is None else caps, p_max) for caps in (self.caps, self.lasting_caps[0]))
-        return bool(np.any(now != always)) or any(
+        return bool(np.any(now != always)) or (self.outside_kw is not None and self.outside_kw < p_max) or any(
             v is not None for v in (self.space_pins, self.dhw_pins, self.external_heat_kw, self.room_heat_kw))
 
 
@@ -174,12 +180,12 @@ def capped_floors(floors: np.ndarray | None, cap_c: float) -> np.ndarray | None:
     return None if floors is None else np.asarray(np.minimum(floors, cap_c))
 
 
-def mold_floors_for(outdoor: np.ndarray, rh: float | None, room: float | None, frsi: float) -> np.ndarray | None:
+def mold_floors_for(outdoor: np.ndarray, e_hpa: float | None, frsi: float) -> np.ndarray | None:
     """Uncapped per-step room floor keeping every surface under mold RH (#54, #4479)."""
-    if rh is None or room is None or not np.isfinite(room):
+    if e_hpa is None:
         return None
     return np.array(
-        [mold_safe_room_floor(float(room), rh, float(t), frsi, MOLD_SURFACE_RH_LIMIT) for t in outdoor],
+        [mold_safe_room_floor(e_hpa, float(t), frsi, MOLD_SURFACE_RH_LIMIT) for t in outdoor],
         dtype=float,
     )
 
@@ -193,18 +199,17 @@ def limits_for(
     An ask tightens or moves a limit that ``r`` already holds and never drops
     one, so an ask that changes nothing is bounded as the plan is.
     """
-    caps, reasons = r.caps, r.cap_reasons
-    if "power_cap_kw" in overrides:
-        caps, reasons = quiet_windows.tighten_caps(
-            caps, reasons, np.full(n_steps, float(overrides["power_cap_kw"])), REASON_IDLE_FUSE)
-    quiet = quiet_windows.compose_with_silent(
-        caps, quiet_windows.overridden_config(r.config_raw, overrides), r.quiet_states.get,
-        start, n_steps, config.dt_hours, params.max_electrical_power,
-        optimizer_active=r.optimizer_active, cap_reasons=reasons, measure=lambda: r.silent_ceiling_kw,
-    )
+    lowest = ceilings.lowest_kw(params)
+    stopped = r.outside_kw is not None and r.outside_kw < lowest - ceilings.LEVEL_SLACK_KW
+    quiet = ceilings.fold(r, config, params, start, n_steps, overrides, 0.0 if stopped else r.outside_kw)
+    relief = None
+    if stopped:
+        lifted = ceilings.fold(r, config, params, start, n_steps, overrides, lowest)
+        rooms_off, tank_off = r.user_blocked
+        relief = ceilings.Relief(lifted.caps, lifted.cap_reasons, not rooms_off, not tank_off)
     return dict(
         space_pins=r.space_pins, dhw_pins=r.dhw_pins,
-        power_caps_extra=quiet.caps, power_caps_reasons=quiet.cap_reasons,
+        power_caps_extra=quiet.caps, power_caps_reasons=quiet.cap_reasons, relief=relief, outside_kw=r.outside_kw,
         # T5 (#16 #54): the comfort floor's gated adjustments; None is byte-inert.
         **rooms.floor_limits(r.lift, r.margins, config, start, n_steps),
         min_temp_floors=capped_floors(r.mold_floors, r.mold_cap_c(overrides)),

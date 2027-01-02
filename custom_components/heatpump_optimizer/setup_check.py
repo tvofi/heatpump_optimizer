@@ -38,6 +38,7 @@ ROLES: Mapping[str, str] = {
 NOT_JUDGED: Mapping[str, str] = {
     const.CONF_LOWER_FLOOR_TEMP_ENTITY: "any_room",
     const.CONF_ROOM_TEMPERATURE_ENTITIES: "any_room",
+    const.CONF_INDOOR_HUMIDITY_TEMP_ENTITY: "any_room",
     const.CONF_ZONE_GROUPS: "any_room",
     const.CONF_VALVE_OUTLET_TEMP_ENTITY: "blended_water",
     const.CONF_WOOD_TANK_TOP_ENTITY: "fire_heated",
