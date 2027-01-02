@@ -7513,7 +7513,7 @@ R.check("one that has stood at a running figure for longer than half a day is gi
 R.check("null: what stands at nothing, or at a standby draw up to the running threshold, is never refused for its age",
         [_sr_dead(w) for w in ("0", "40", "100", "-40")] == [None] * 4 and _sr_dead("101") == 24.5)
 _sr_steps = {step: [ok for h, ok, *_ in _sr_walk(_SR_W, lambda m: str(1500 + step * (m // 30 % 3)) if m < 2880 else shown, 120) if h >= 48]
-             for step, shown in ((1000, "1000"), (100, "1000"), (99, "1000"))}
+             for step, shown in ((1000, "1000"), (125, "1250"), (124, "1250"))}
 R.check("null: an empty house on a meter in whole kilowatts, or at ten of its steps, is not taken for a dead meter; at more than ten it is",
         [all(v) for v in _sr_steps.values()] == [True, True, False], str({k: v.count(False) for k, v in _sr_steps.items()}))
 R.check("a meter that never changed its figure has shown no step, and has no limit",
