@@ -3,12 +3,19 @@
 Seat: second finder of D3, parts s1-twin, s2-twin, s3-twin, s4-twin. Baseline 9b111749abb52c7e075c7b6c1f5afe1ebb2d0894.
 Independent: never read the other finder's refs or folders (no -twin), nothing about planted faults, no issues.
 
-## PAUSED since Fri 2027-01-01 21:25 UTC by the owner's order (both machines serve the fixing phase)
-No process of this search runs anywhere. Nothing is half written: every row comes from a run that ended by itself.
-- Done 194 of 7,529 sites against their recorded script (173 killed, 21 let live: 9 of those killed by another script,
-  12 with the follow-up open). 0 finding candidates. Left: 7,335 sites. 589 further sites have no recorded killer.
-- What is left, in order: resume/left.tsv (place in the order, run or follow, scripts, site).
-- Seed: resume/order.json is the one random order, Python's random.Random(13) over the sites; do not draw it again.
+## RUNNING since Sat 2027-01-02 on a third machine (12 cores, until Sat 17:35 UTC)
+- bin2/run.sh starts super.py, which keeps the workers of pass2.py alive by itself, gives a dead worker's sites back, and
+  writes work/cpu.jsonl (CPU seconds and rows every 5 minutes). No new site after 17:00, all stopped 17:35 UTC.
+- collect.sh (owner-side folder) is one round of collecting and pushing; every two hours, the last one at 17:45 UTC.
+- Order now: reorder.py sorts the one random order into tiers (see its docstring): files that command the pump, a valve
+  or the hot water first, and among them those the round's groups change; text last. Within a tier it stays random, so a
+  rate may be quoted per tier, never over all sites done. order.orig.json is the order as drawn.
+- Rows of this machine carry "machine": "third".
+
+### A fault of the old plain runner, repaired (found 2027-01-01 23:31 UTC)
+features.py had no clean row; its base came from a traced run with one failure, so a mutant that CRASHED the script (one
+failure too) was booked as survived. 20 rows "survived" (19 features.py, 1 entities.py) are withdrawn by `void` rows and
+run again. "killed" rows are not touched by it. The rule now: a script red when clean must print its closing line.
 
 ### To resume, on any Linux machine (resume/ on the s1-twin ref)
 1. `git clone` the repository, full history; `git fetch` the four refs. Python 3.14.11 with the packages of the suite's
@@ -87,3 +94,19 @@ Message the coordinator at most once a day, or when something breaks that the se
 Triage survivors (equivalent vs gap vs wrong ledger script), D3.M1/M3/M4/M5, answer C1..C28, REPORT.md +
 REPORT.json (dev/audit/config/finding.schema.json), ids D3-sN-71.., check_report.mjs clean, no machine paths,
 under seats/D3-sN-twin/. Known open, do not re-report: D3-s1-01, D3-s3-02..05.
+
+## Numbers at Sat 00:06 UTC
+```
+tier 0 {'sites': 1634, 'done': 42, 'stale': 0, 'left': 1586, 'owed plain': 6}
+tier 1 {'sites': 1561, 'done': 42, 'stale': 0, 'left': 1516, 'owed plain': 3}
+tier 2 {'sites': 1833, 'left': 1790, 'stale': 2, 'done': 36, 'owed plain': 7}
+tier 3 {'sites': 1445, 'done': 32, 'stale': 1, 'left': 1409, 'owed plain': 4}
+tier 4 {'sites': 931, 'done': 21, 'stale': 0, 'left': 909, 'owed plain': 1}
+tier 5 {'sites': 125, 'done': 3, 'stale': 0, 'left': 122}
+done 176 of 7529 | stale 3 killed by another script 1 follow-up open 2 every script lets it live 0
+workers 0 tracebacks 0 rows 3826 nulls 49 red 0
+ 00:06:48 up 53 min,  1 user,  load average: 32.10, 31.77, 29.23
+Mem:           23464       12159         481         499       11749       11304
+tail: cannot open '' for reading: No such file or directory
+tail: cannot open '' for reading: No such file or directory
+```
