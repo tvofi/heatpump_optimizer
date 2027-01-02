@@ -2853,7 +2853,11 @@
         "forecast_sun": "Sonne: letzte Antwort {at}.",
         "notices_no_record": "Nicht bekannt, bis die Sensoren einmal gelesen wurden.",
         "notices_open": "{notice}. Es steht unter Reparaturen in Home Assistant.",
-        "notices_none": "Keine."
+        "notices_none": "Keine.",
+        "name_refused": "Was abgelehnt wurde",
+        "refused_unread": "Seit dem Start nicht gelesen.",
+        "refused_refused": "{action}, am {at}.",
+        "refused_none": "Seit dem Start nichts. Was davor war, wird nicht gespeichert."
       }
     },
     "help_symptom": {

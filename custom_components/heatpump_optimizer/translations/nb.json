@@ -2853,7 +2853,11 @@
         "forecast_sun": "Sol: siste svar {at}.",
         "notices_no_record": "Ikke kjent før sensorene er lest én gang.",
         "notices_open": "{notice}. Det står under Reparasjoner i Home Assistant.",
-        "notices_none": "Ingen."
+        "notices_none": "Ingen.",
+        "name_refused": "Hva som ble avvist",
+        "refused_unread": "Ikke lest siden start.",
+        "refused_refused": "{action}, {at}.",
+        "refused_none": "Ingenting siden start. Det som skjedde før, lagres ikke."
       }
     },
     "help_symptom": {

@@ -31,6 +31,7 @@ from . import (
     pump_slots,
     quick_setup,
     quiet_windows,
+    refusals,
     rooms,
     setup_check,
 )
@@ -312,6 +313,7 @@ def _kept(src: PageSource) -> dict[str, Any]:
     return {
         "setup_check": asdict(check) if check else None,
         "links": {name: link._asdict() for name, link in link_log.links(src.entry).items()},
+        "refused": [r._asdict() for r in refusals.of(src.hass, src.entry.entry_id)],
         "notices": {"at": read, "open": issues.up_now(src.hass, src.entry.entry_id)},
     }
 
@@ -356,12 +358,14 @@ class _Words:
     def __init__(
         self, words: Mapping[str, str], labels: Mapping[str, str], reasons: Mapping[str, str],
         rules: Mapping[str, str] = MappingProxyType({}), notices: Mapping[str, str] = MappingProxyType({}),
+        actions: Mapping[str, str] = MappingProxyType({}), refusals: Mapping[str, str] = MappingProxyType({}),
     ) -> None:
-        self._words, self._labels, self._own = words, labels, {"reason": reasons, "rule": rules, "notice": notices}
+        self._words, self._labels, self._own = words, labels, {"reason": reasons, "rule": rules, "notice": notices, "action": actions}
+        self._refusals = refusals
 
     def codes(self) -> frozenset[str]:
         """The program's own words: the only ones a report prints."""
-        return frozenset((*WORDS, *_REFUSALS, *_PAUSES, *self._labels, *self._own["reason"], *self._own["rule"], *self._own["notice"], *_LINK_ERRORS))
+        return frozenset((*WORDS, *_REFUSALS, *_PAUSES, *self._labels, *self._own["reason"], *self._own["rule"], *self._own["notice"], *self._own["action"], *self._refusals, *_LINK_ERRORS))
 
     def __call__(self, key: str) -> str:
         return self._words.get(key, key)
@@ -390,7 +394,14 @@ class _Words:
             values["notice"] = _filled(str(values["notice"]), values.pop("given"))
         text = self(part.code if part.code in _ANY_ROW else f"{row_id}_{part.code}")
         text = _filled(text, values)
-        return f"{text} ({part.where})" if admin and part.where else text
+        return f"{text} ({self.where(part)})" if admin and part.where else text
+
+    def where(self, part: Part) -> str:
+        """What names the thing: an entity id, the pump's own words, or a refusal's own message."""
+        if not isinstance(part.where, tuple):
+            return str(part.where)
+        key, given = part.where
+        return _filled(self._refusals.get(str(key), "-"), given)
 
 
 def language_of(asked: Any, own: str) -> str:
@@ -401,7 +412,7 @@ def language_of(asked: Any, own: str) -> str:
 async def _words(hass: Any, language: str) -> _Words:
     text = {
         category: await async_get_translations(hass, language, category, {const.DOMAIN})
-        for category in ("selector", "options", "entity", "issues")
+        for category in ("selector", "options", "entity", "issues", "services", "exceptions")
     }
 
     def under(category: str, path: str) -> dict[str, str]:
@@ -414,6 +425,8 @@ async def _words(hass: Any, language: str) -> _Words:
         under("entity", "sensor.plan_narrative.state"),
         under("selector", "setup_check_rule.options"),
         {key.split(".")[-2]: words for key, words in text["issues"].items() if key.endswith(".title")},
+        {key.split(".")[-2]: words for key, words in text["services"].items() if key.count(".") == 4 and key.endswith(".name")},
+        {key.split(".")[-2]: words for key, words in text["exceptions"].items() if key.endswith(".message")},
     )
 
 
@@ -436,7 +449,7 @@ async def troubleshoot(
             "text": [say.say(row_id, p, admin) for p in parts],
         }
         if admin:
-            row["where"] = [p.where for p in parts if p.where]
+            row["where"] = [say.where(p) for p in parts if p.where]
         rows.append(row)
     lines = [f"**{row['name']}**: {row['result_text']}. {' '.join(row['text'])}" for row in rows]
     answer = {"symptom": symptom.lower(), "rows": rows, "text": "\n\n".join(lines)}

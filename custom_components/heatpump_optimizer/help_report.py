@@ -93,6 +93,7 @@ REPORT: dict[str, dict[str, dict[str, str]]] = {
     "bacteria": {"no_tank": {}, "off": {}, "switch": {}, "overdue": {"hours": NUM}, "unseen": {}, "done": {"hours": NUM}},
     "saving": {"none": {}, "not_comparable": {}, "month": {"money": NUM, "pct": NUM}},
     "efficiency": {"no_meter": {}, "unmeasured": {"refusal": CODE}, "lower": {}, "last": {"cop": NUM}, "as_before": {"cop": NUM}},
+    "refused": {"unread": {}, "refused": {"action": CODE, "reason": CODE}, "none": {}},
     "notices": {"no_record": {}, "open": {"notice": CODE}, "none": {}},
 }
 _FOOT = (

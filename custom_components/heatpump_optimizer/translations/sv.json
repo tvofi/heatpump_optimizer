@@ -2853,7 +2853,11 @@
         "forecast_sun": "Sol: senaste svar {at}.",
         "notices_no_record": "Inte känt förrän givarna har lästs en gång.",
         "notices_open": "{notice}. Det står under Reparationer i Home Assistant.",
-        "notices_none": "Inga."
+        "notices_none": "Inga.",
+        "name_refused": "Vad som nekades",
+        "refused_unread": "Inte läst sedan start.",
+        "refused_refused": "{action}, {at}.",
+        "refused_none": "Inget sedan start. Det som hände före sparas inte."
       }
     },
     "help_symptom": {

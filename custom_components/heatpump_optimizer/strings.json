@@ -2853,7 +2853,11 @@
         "forecast_sun": "Sun: last answer {at}.",
         "notices_no_record": "Not known until the sensors have been read once.",
         "notices_open": "{notice}. It stands under Repairs in Home Assistant.",
-        "notices_none": "None."
+        "notices_none": "None.",
+        "name_refused": "What was refused",
+        "refused_unread": "Not read since the start.",
+        "refused_refused": "{action}, at {at}.",
+        "refused_none": "Nothing since the start. What came before is not kept."
       }
     },
     "help_symptom": {

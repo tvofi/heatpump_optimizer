@@ -2853,7 +2853,11 @@
         "forecast_sun": "Aurinko: viimeisin vastaus {at}.",
         "notices_no_record": "Ei tiedossa ennen kuin anturit on luettu kerran.",
         "notices_open": "{notice}. Se on Home Assistantin Korjaukset-kohdassa.",
-        "notices_none": "Ei mitään."
+        "notices_none": "Ei mitään.",
+        "name_refused": "Mitä evättiin",
+        "refused_unread": "Ei luettu käynnistyksen jälkeen.",
+        "refused_refused": "{action}, {at}.",
+        "refused_none": "Ei mitään käynnistyksen jälkeen. Aiempaa ei säilytetä."
       }
     },
     "help_symptom": {

@@ -16088,6 +16088,9 @@ _HP_CASES = [
     ("plan_dhw", "D", {**_HP_KEEPS, "D__predictive_info__dhw_floor_breach_c": 2.0, "D__predictive_info__dhw_floor_breach_causes": ["fuse"]}, [("look_here", "breach")]),
     *_HP_STEP2,
     *_HP_STEP3,
+    ("refused", "J", {}, [("cannot_tell", "unread")]),
+    ("refused", "J", {"R__refused": []}, [("shown", "none")]),
+    ("refused", "J", {"R__refused": [{"key": "a", "given": {}, "action": "set_mode", "at": "x"}] * 5, "C__update_failed": True}, [("look_here", "refused")] * 3),
     ("plan_dhw", "D", {**_HP_KEEPS, "C__plan_start__tank": False, "D__predictive_info__dhw_floor_breach_c": 2.0, "D__predictive_info__dhw_floor_breach_causes": ["fuse"]}, [("cannot_tell", "breach_calculated")]),
     ("plan_dhw", "D", {**_HP_KEEPS, "D__predictive_info__dhw_floor_breach_c": 0.0}, [("fine", "kept")]),
     ("plan_dhw", "D", {**_HP_KEEPS, "C__plan_start__tank": False, "D__predictive_info__dhw_floor_breach_c": 0.0}, [("cannot_tell", "calculated")]),
@@ -16418,6 +16421,40 @@ R.check("the open notices are this house's: not another entry's, another integra
 R.check("a notice is named by its own title with its values, and one without a title by its key",
         [_hp_page._Words({"notices_open": "{notice}!"}, {}, {}, {}, {"late": "{minutes} min late"}).say("notices", _hp_checks.part("look_here", "open", notice=k, given={"minutes": "9"}), False) for k in ("late", "odd")]
         == ["9 min late!", "odd!"], "")
+from heatpump_optimizer import refusals as _hp_refusals
+from homeassistant.exceptions import ServiceValidationError as _HpSVE
+import functools as _hp_functools
+
+
+async def _hpr_handler(hass, call):
+    if call.data.get("bad"):
+        raise _HpSVE("no", translation_domain="d", translation_key=call.data["bad"], translation_placeholders={"entry_id": "sensor.secret"})
+    return "done"
+
+
+_hpr_rh = _hpr_h3.hass
+_hpr_kept = _hp_refusals.kept(_hpr_handler, _hpr_rh)
+_hpr_told = []
+for _hpr_data in ({}, {"bad": "k1"}, {"bad": "k2", "entry_id": "someone-else"}, {"bad": "config_entry_not_found", "entry_id": _hpr_nid}):
+    try:
+        _hpr_told.append(_hp_asyncio.run(_hpr_kept(SimpleNamespace(service="set_mode", data=_hpr_data))))
+    except _HpSVE as _hpr_err:
+        _hpr_told.append(_hpr_err.translation_key)
+_hpr_of = _hp_refusals.of(_hpr_rh, _hpr_nid)
+R.check("a refused action still refuses its caller, and is kept for the home it was for; a done one is not",
+        _hpr_told == ["done", "k1", "k2", "config_entry_not_found"] and [r.key for r in _hpr_of] == ["k1", "config_entry_not_found"]
+        and isinstance(_hpr_kept, _hp_functools.partial) and _hpr_kept.func is _hpr_handler, f"{_hpr_told} {_hpr_of}")
+for _hpr_n in range(40):
+    try:
+        _hp_asyncio.run(_hpr_kept(SimpleNamespace(service="set_mode", data={"bad": "k"})))
+    except _HpSVE:
+        pass
+R.check("the record is bounded", len(_hp_refusals.of(_hpr_rh, _hpr_nid)) == _hp_refusals.KEPT == 32, "")
+_hpr_rsay = _hp_page._Words({"refused_refused": "{action}"}, {}, {}, actions={"set_mode": "Set mode"}, refusals={"k": "no {entry_id}"})
+_hpr_rpart = _hp_checks.part("look_here", "refused", where=("k", {"entry_id": "sensor.x"}), action="set_mode", at="x")
+R.check("a refusal is named to everyone by its action, and its own message, which may hold an id, to an administrator alone",
+        (_hpr_rsay.say("refused", _hpr_rpart, False), _hpr_rsay.say("refused", _hpr_rpart, True)) == ("Set mode", "Set mode (no sensor.x)")
+        and _hpr_rsay.where(_hpr_rpart._replace(where=(None, {}))) == "-", "")
 R.check("the answer's language is one of the six shipped, else the home's own, and nothing else is ever loaded",
         [_hp_page.language_of(asked, "sv") for asked in ("de", None, "", "xx", "../en", "DE", 5)] == ["de", "sv", "sv", "sv", "sv", "sv", "sv"]
         and sorted(_hp_page.LANGUAGES) == sorted(p.stem for p in (_HP_PKG / "translations").glob("*.json")), "")

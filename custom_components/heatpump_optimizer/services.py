@@ -5,7 +5,7 @@ opener; the block used to be ``_async_register_services`` and the module
 constants above it). The handlers were nested closures over ``hass``; as
 module functions they take it explicitly -- the one signature change of the
 move, bodies byte-identical. ``async_register_services`` binds each handler
-to the registering ``hass`` with ``functools.partial``: the registry calls a
+to the registering ``hass`` with ``refusals.kept``, a ``functools.partial`` that keeps what was refused: the registry calls a
 handler with one argument (the ``ServiceCall``), as it did when the same
 functions were closures. Registration happens once, from ``async_setup``
 (through ``__init__._async_register_services``), and nothing is removed at
@@ -36,7 +36,7 @@ from . import comfort_band
 from . import debugger
 from . import help_page
 from . import mixing_valve
-from . import quiet_windows, room_source
+from . import quiet_windows, refusals, room_source
 from . import setup_slots
 from . import topology, valve_store, viewer
 from .currency import MAX_MONEY_SCALE
@@ -1512,31 +1512,31 @@ def async_register_services(hass: HomeAssistant) -> None:
     hass.services.async_register(
         DOMAIN,
         SERVICE_RUN_OPTIMIZATION,
-        partial(handle_run_optimization, hass),
+        refusals.kept(handle_run_optimization, hass),
         schema=SERVICE_SCHEMA_RUN_OPTIMIZATION,
     )
     hass.services.async_register(
         DOMAIN,
         SERVICE_SET_MODE,
-        partial(handle_set_mode, hass),
+        refusals.kept(handle_set_mode, hass),
         schema=SERVICE_SCHEMA_SET_MODE,
     )
     hass.services.async_register(
         DOMAIN,
         SERVICE_SET_AWAY,
-        partial(handle_set_away, hass),
+        refusals.kept(handle_set_away, hass),
         schema=SERVICE_SCHEMA_SET_AWAY,
     )
     hass.services.async_register(
         DOMAIN,
         SERVICE_SET_BOOST,
-        partial(handle_set_boost, hass),
+        refusals.kept(handle_set_boost, hass),
         schema=SERVICE_SCHEMA_SET_BOOST,
     )
     hass.services.async_register(
         DOMAIN,
         SERVICE_TROUBLESHOOT,
-        partial(handle_troubleshoot, hass),
+        refusals.kept(handle_troubleshoot, hass),
         schema=SERVICE_SCHEMA_TROUBLESHOOT,
         supports_response=SupportsResponse.ONLY,
     )
@@ -1544,13 +1544,13 @@ def async_register_services(hass: HomeAssistant) -> None:
         hass,
         DOMAIN,
         SERVICE_SET_THERMAL_PARAMS,
-        partial(handle_set_thermal_params, hass),
+        refusals.kept(handle_set_thermal_params, hass),
         schema=SERVICE_SCHEMA_SET_THERMAL_PARAMS,
     )
     hass.services.async_register(
         DOMAIN,
         SERVICE_SIMULATE_PLAN,
-        partial(handle_simulate_plan, hass),
+        refusals.kept(handle_simulate_plan, hass),
         schema=SERVICE_SCHEMA_SIMULATE_PLAN,
         supports_response=SupportsResponse.ONLY,
     )
@@ -1558,7 +1558,7 @@ def async_register_services(hass: HomeAssistant) -> None:
         hass,
         DOMAIN,
         SERVICE_APPLY_SCHEDULE,
-        partial(handle_apply_schedule, hass),
+        refusals.kept(handle_apply_schedule, hass),
         schema=SERVICE_SCHEMA_APPLY_SCHEDULE,
         supports_response=SupportsResponse.OPTIONAL,
     )
@@ -1566,7 +1566,7 @@ def async_register_services(hass: HomeAssistant) -> None:
         hass,
         DOMAIN,
         SERVICE_ASSIGN_ENTITY,
-        partial(handle_assign_entity, hass),
+        refusals.kept(handle_assign_entity, hass),
         schema=SERVICE_SCHEMA_ASSIGN_ENTITY,
         supports_response=SupportsResponse.OPTIONAL,
     )
@@ -1574,21 +1574,21 @@ def async_register_services(hass: HomeAssistant) -> None:
         hass,
         DOMAIN,
         SERVICE_APPLY_TOPOLOGY,
-        partial(handle_apply_topology, hass),
+        refusals.kept(handle_apply_topology, hass),
         schema=SERVICE_SCHEMA_APPLY_TOPOLOGY,
         supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(
         DOMAIN,
         SERVICE_APPLY_MANUAL_PLAN,
-        partial(handle_apply_manual_plan, hass),
+        refusals.kept(handle_apply_manual_plan, hass),
         schema=SERVICE_SCHEMA_APPLY_MANUAL_PLAN,
         supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(
         DOMAIN,
         SERVICE_CLEAR_MANUAL_PLAN,
-        partial(handle_clear_manual_plan, hass),
+        refusals.kept(handle_clear_manual_plan, hass),
         schema=SERVICE_SCHEMA_CLEAR_MANUAL_PLAN,
         supports_response=SupportsResponse.OPTIONAL,
     )
@@ -1596,7 +1596,7 @@ def async_register_services(hass: HomeAssistant) -> None:
         hass,
         DOMAIN,
         SERVICE_RESTORE_SNAPSHOT,
-        partial(handle_restore_snapshot, hass),
+        refusals.kept(handle_restore_snapshot, hass),
         schema=SERVICE_SCHEMA_RESTORE_SNAPSHOT,
         supports_response=SupportsResponse.OPTIONAL,
     )
@@ -1604,7 +1604,7 @@ def async_register_services(hass: HomeAssistant) -> None:
         hass,
         DOMAIN,
         SERVICE_RESET_HEAT_LOSS,
-        partial(handle_reset_heat_loss, hass),
+        refusals.kept(handle_reset_heat_loss, hass),
         schema=SERVICE_SCHEMA_RESET_HEAT_LOSS,
         supports_response=SupportsResponse.OPTIONAL,
     )
@@ -1612,14 +1612,14 @@ def async_register_services(hass: HomeAssistant) -> None:
         hass,
         DOMAIN,
         SERVICE_FACTORY_RESET,
-        partial(handle_factory_reset, hass),
+        refusals.kept(handle_factory_reset, hass),
         schema=SERVICE_SCHEMA_FACTORY_RESET,
         supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(
         DOMAIN,
         SERVICE_DIAGNOSE_INTERVAL,
-        partial(handle_diagnose_interval, hass),
+        refusals.kept(handle_diagnose_interval, hass),
         schema=SERVICE_SCHEMA_DIAGNOSE_INTERVAL,
         supports_response=SupportsResponse.OPTIONAL,
     )
@@ -1627,7 +1627,7 @@ def async_register_services(hass: HomeAssistant) -> None:
         hass,
         DOMAIN,
         SERVICE_DEBUG_COLLECT,
-        partial(handle_debug_collect, hass),
+        refusals.kept(handle_debug_collect, hass),
         schema=SERVICE_SCHEMA_DEBUG_COLLECT,
         supports_response=SupportsResponse.OPTIONAL,
     )

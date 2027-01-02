@@ -658,6 +658,17 @@ def notices(ev: Evidence) -> list[Part]:
     return [part(LOOK, "open", notice=key, given=given) for key, given in rest] or one(FINE, "none", ("R.notices.at",))
 
 
+def refused(ev: Evidence) -> list[Part]:
+    """Never Fine: what was refused before the last start is not kept."""
+    kept = ev("R.refused")
+    if kept is None:
+        return one(CANNOT, "unread")
+    return [
+        part(LOOK, "refused", where=(r["key"], r["given"]), action=r["action"], at=r["at"], reason=r["key"])
+        for r in kept[-3:]
+    ] or one(SHOWN, "none")
+
+
 #: (row id, the symptoms it belongs to, the row), in the order the page lists them.
 PAGE_ROWS: tuple[tuple[str, str, Row], ...] = (
     ("run_pump", "ABDEFGJK", run_pump),
@@ -685,11 +696,12 @@ PAGE_ROWS: tuple[tuple[str, str, Row], ...] = (
     ("saving", "E", saving),
     ("efficiency", "E", efficiency),
     ("notices", "ABCDEFGHIJK", notices),
+    ("refused", "JK", refused),
 )
 
 
 #: Rows that read what is known now, or say themselves that the update failed.
-_KNOWN_NOW = ("run_pump", "plan", "obeyed", "holds", "setup", "prices", "forecast", "notices")
+_KNOWN_NOW = ("run_pump", "plan", "obeyed", "holds", "setup", "prices", "forecast", "notices", "refused")
 
 
 def _after_failure(row_id: str, parts: list[Part]) -> list[Part]:
