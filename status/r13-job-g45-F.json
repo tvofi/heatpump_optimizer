@@ -1,7 +1,10 @@
 {
   "job_id": "r13-job-g45-F",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2027-01-02T16:50:50Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/probe/agy-review-F-r13-backup-heater"
+  ],
+  "updated_at": "2027-01-02T17:11:07Z",
+  "note": "commit 8f60894da5614aa02d6cebd31810bd5a407c7205 (orphan); Verdict: Fix review: request-changes de4f179cacce944d0b9befce6761129cb510ec2e (6 blocking findings); role_pack.py render fix-review rc=0 ''; structure.py rc=0 'STRUCTURE RATCHET PASSED'; env_drift --claims-only origin/main rc=0 'claims hygiene: origin/main ok'; env_drift --claims-only 27852e1871 rc=0 'claims hygiene: 27852e1871 ok'; plan_view.py rc=0 'plan reason codes, price provenance and slot energy OK'; features_surface.py rc=-1 (600s timeout) 'ALL 1509 FEATURE CHECKS PASSED'; card.mjs parallel rc=-1, solo timeout 180s rc=124 'UI-3 pill: a plan step active now reads heating'; doc_claims.py cancelled >420s; fs_bh_sections rc=0 'ALL 16 R13-BACKUP-HEATER SECTIONS PASSED'; merge-tree rc=1 (stacked conflicts); adversarial_probe.py rc=0 '_bhs_coord exists in dead tail: True'; probe1_base.py rc=0; mutation_probe.py rc=0; mutation_vs_pr_checks.py rc=0 'M10: ... SURVIVED | ALL 13 MUT PASSED'; loop_ledger.py rc=0; git push rc=0 '8f60894d -> probe/agy-review-F-r13-backup-heater'; NOT RUN: run.sh/replay.py/stress.py/env_drift --all/mutation_table.py/prepr.sh/entities.py/setup_check.py/block_duty.py/features*/card_browser.mjs/card_drift.mjs/archscore"
 }
