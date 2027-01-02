@@ -1,8 +1,8 @@
-ts=2027-01-02T13:29:45Z
+ts=2027-01-02T13:57:36Z
 killed_by_unique_rows=1335/1335 resolved_killed=1318 equiv_twin=1 stale_pin_guard_pins=1 unresolved_features_cells=16
 equiv_sites_verified=35/35 counterexamples=0 (break-one perturb=1)
 debt_p2=COMPLETE (21 drivers + env_drift 9/9 = 176 rows, killed=1: accuracy.py:235 by typing_ruler 29->30, errors=0)
-debt_other_rows=11 killed_sites=1 (debt:accuracy.py:235:GUARD_OFF:eb1bcbd4)
-listed_results_rows=362 killed_sites=21/36 (+5 prior = 26/41)
+debt_other_rows=12 killed_sites=1 (debt:accuracy.py:235:GUARD_OFF:eb1bcbd4)
+listed_results_rows=367 killed_sites=21/36 (+5 prior = 26/41)
 m5_card_drift=rc=0 wall=19.05s (identical in all 50 states)
-active_jobs=trace_features_16(running), listed_p1(setup_check+), debt_other(boost_drift_replay+)
+active_jobs=trace_features_16(~66%), listed_p1(config_flow_steps+), debt_other(boost_drift_replay+)
