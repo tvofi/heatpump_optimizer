@@ -1,2 +1,3 @@
 sent (UTC)	head	finding	blocking or note	probe	settled at	how checked
 00:35	b5d3054f28	M1 a message quiet hours hold back is lost for good over a restart whose check has not found its cause again at 07:00 (floor return dead: restart 05:45-06:59, or off over 07:00; a stale sensor that reads unavailable after any restart in the night)	blocking	p_quiet_restart.py, p_quiet_more.py		
+00:42	b5d3054f28	M2 house_cold in a healthy house: with a room list and no indoor sensor, the rooms of a zone without an emitter count in the mean and the floor (pump_schedule.measured_beside_floor:132), which floor_rails in the same file leaves out; living room 21.0, unheated zone 8.0 with target 16: mean 14.5 beside 17.2, alarm after 4.25 h and twice a day all winter	blocking	p_zone_cold.py		
