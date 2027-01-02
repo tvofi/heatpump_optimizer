@@ -1,7 +1,10 @@
 {
   "job_id": "r13-job-g42",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-3",
-  "updated_at": "2027-01-02T15:32:10Z",
-  "note": "claimed by cloud-3"
+  "pushed_refs": [
+    "refs/heads/handoff-wip/r13-step-pass-joined"
+  ],
+  "updated_at": "2027-01-02T17:15:58Z",
+  "note": "commit 92aa6055a0af3097d29f18a38250572b7922b216 (Part 1 d2c81c2a26 + merge 4f2718fc59); red-first slice rc=1 '1 of 2 RED-FIRST FAILED'; green slice rc=0 'ALL 3 GREEN-CHECK PASSED'; mutation served=False rc=0 '2 of 3 MUT-SERVED-FALSE FAILED'; join (a)/(b)/(c) slice rc=0 'ALL 3 JOIN-ABC PASSED'; mutation _plan_is_stale rc=0 '1 of 3 MUT-JOIN-A FAILED'; Part 1: circ.py/run_plants.py/day.py/structure.py rc=0 'STRUCTURE RATCHET PASSED', archscore --diff rc=0 'Architecture score: dS +0.0000 NULL', class_ratchet rc=0 'RESULT classes=27 controls_run=25 void=1 failed=0'; Part 2: structure.py rc=0 'STRUCTURE RATCHET PASSED', features_cycle.py rc=0 'ALL 157 FEATURE CHECKS (CYCLE SEAM) PASSED', r13_write_door_null.py rc=0 'RESULT seen_lost=144 count', features_actuation.py rc=-1 (600s timeout, log ended 'ALL 883 FEATURE CHECKS (ACTUATION SEAM) PASSED'), entities.py rc=-1 (600s timeout), doc_claims.py rc=-1 (600s timeout), git push rc=0 '92aa6055 -> handoff-wip/r13-step-pass-joined'; NOT RUN: Part 2 features.py/features_surface.py/class_ratchet/archscore/circ.py/day.py, prepr.sh/run.sh/replay.py/stress.py/mutant_run.py/body_push.sh, probe/agy-g42 & r13-step-pass-f1 push"
 }
