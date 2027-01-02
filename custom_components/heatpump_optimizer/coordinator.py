@@ -5556,7 +5556,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         what the system looks like. Pure over configuration — not part of
         the data dict, because it only changes when the config does.
         """
-        return topology.describe_setup(getattr(self, "_ctx", self)._config, self.hass.config.language)
+        return topology.held_setup(self, getattr(self, "_ctx", self)._config, self.hass.config.language)
 
     def _mixing_valve_view(self) -> MixingValveView:
         """The valve mode in force, and what a dumb valve should be set to.
