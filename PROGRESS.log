@@ -1,3 +1,4 @@
 1798883295 INIT r13-caps-and-floors
 1798883299 HB alive
 1798883523 CKPT core ported: fold, relief, limit memory, moisture mean snapshot 4e8d3e586212
+1798883667 CKPT core done, null arm same on 96 rows; surfaces next snapshot ba80d9c916d5
