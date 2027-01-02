@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:Outbox.next_s CMP_BOUND 7547f61f",
+  "killed_by": "tests/features_surface.py",
+  "old": "        return min((s for k, s in self._left(age_s).items() if s > 0 and messages.row_of(k).kind == \"notice\"), default=None)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return min((s for k, s in self._left(age_s).items() if s >= 0 and messages.row_of(k).kind == \"notice\"), default=None)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

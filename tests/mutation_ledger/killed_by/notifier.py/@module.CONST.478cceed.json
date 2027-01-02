@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:<module> CONST 478cceed",
+  "killed_by": "tests/features_surface.py",
+  "old": "UNREAD_S = 3600.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`UNREAD_S = 7200.0`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

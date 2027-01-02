@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:Told.as_record BOOLOP 595fb71f",
+  "killed_by": "tests/features_surface.py",
+  "old": "        return {\"key\": self.key, \"at\": self.at and self.at.isoformat(), \"times\": self.times}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return {\"key\": self.key, \"at\": self.at or self.at.isoformat(), \"times\": self.times}`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

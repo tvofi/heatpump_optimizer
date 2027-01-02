@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:Outbox.held_back.asked CLAMP_DROP 5edd6ff1",
+  "killed_by": "tests/features_surface.py",
+  "old": "            missed = max(0, math.ceil((since - at) / timedelta(days=1)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`missed = (0)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

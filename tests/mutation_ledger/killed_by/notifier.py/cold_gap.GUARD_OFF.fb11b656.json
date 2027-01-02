@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:cold_gap GUARD_OFF fb11b656",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if not (config.indoor_temp_entity and sensor_tells(groups) or listed):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

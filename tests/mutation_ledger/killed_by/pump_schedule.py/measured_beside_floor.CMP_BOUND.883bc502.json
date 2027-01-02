@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_schedule.py:measured_beside_floor CMP_BOUND 883bc502",
+  "killed_by": "tests/features_surface.py",
+  "old": "    first = next((floor for group, floor in zip(params.zone_groups, floors) if group.emitter_share > 0.0), floors[0])",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`first = next((floor for group, floor in zip(params.zone_groups, floors) if group.emitter_share >= 0.0), floors[0])`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

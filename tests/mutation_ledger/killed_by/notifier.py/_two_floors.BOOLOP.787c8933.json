@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:_two_floors BOOLOP 787c8933",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return two_zone_from_config(config) and not config.zone_groups",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return two_zone_from_config(config) or not config.zone_groups`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

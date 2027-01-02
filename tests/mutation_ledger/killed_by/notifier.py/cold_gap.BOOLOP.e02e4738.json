@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:cold_gap BOOLOP e02e4738",
+  "killed_by": "tests/features_surface.py",
+  "old": "    listed = set(config.room_temperature_entities) - unheated_rooms(groups) and not _two_floors(config)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`listed = set(config.room_temperature_entities) - unheated_rooms(groups) or not _two_floors(config)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

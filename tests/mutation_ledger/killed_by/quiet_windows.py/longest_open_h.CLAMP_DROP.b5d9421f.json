@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/quiet_windows.py:longest_open_h CLAMP_DROP b5d9421f",
+  "killed_by": "tests/features_surface.py",
+  "old": "            longest[day] = max(longest[day], run)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`longest[day] = (longest[day])`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

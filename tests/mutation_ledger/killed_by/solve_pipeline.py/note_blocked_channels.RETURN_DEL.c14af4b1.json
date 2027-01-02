@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_pipeline.py:note_blocked_channels RETURN_DEL c14af4b1",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return limits.dhw_blocked",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}
