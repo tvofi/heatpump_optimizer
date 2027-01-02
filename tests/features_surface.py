@@ -15356,7 +15356,7 @@ _w4931_audited = {
     "_await_off_loop", "_await_optimize", "_learning_ports", "_hybrid_replayed",
     "_sysid_step_off_loop", "estimate", "_with_sensor_advisor",
     "_async_update_data", "_pipeline", "async_diagnose_interval",
-    "_price_ask", "_held_solve",
+    "_price_ask", "_month_solve",
 }
 _w4931_run_wi_calls = [
     n for n in _w4931_ast.walk(_w4931_tree)
