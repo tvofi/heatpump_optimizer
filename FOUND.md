@@ -10,9 +10,10 @@ Settled by that head: 1, 2, 3, 4, 5, 7, 8, 11. Found right after all: 9, and 14 
    builder would build the one that loses. Wanted: "starts from the last plan, its pump heat and its ceilings", in all three places.
    The row you call not run: today's plan with the same extra start changes nothing there (120.13 twice, 108.72 twice on the corrected
    readings). The gain is the law's.
-15. **Correction: E3 lets in no room of the equal rooms either.** `_collinear` asks every room, the first too; four equal rooms are four twins. So
-   the weather that alone keeps the gate shut (+4.8) is a house that never comes to it. With only room 0 set, harness of e1f06b221fcb:
-   sunny room +3.2 (w0), +2.6 (w3), room at 17 -6.2 (w0). Those rows decide, run them first on your new rule 3.
+15. **Correction: E3 lets in nobody in the equal rooms.** By the harness's own calls (ten days of today's plan, w0) every room of four cells calls
+   all the time, `always_calling` for E3; only the sunny room stays under its 95 %, at 0.94. So the weather that alone keeps the gate shut
+   (+4.8) is a house that never comes to it. My earlier word for it, twins, was the wrong reason. With only room 0 set, harness of
+   e1f06b221fcb: sunny room +3.2 (w0), +2.6 (w3). Say for each row whom E3 admits and run those first, on your new rule 3.
 
 What follows was written against e1f06b221fcb.
 
@@ -40,11 +41,7 @@ What follows was written against e1f06b221fcb.
 13. **The fact is stored, the figure is not.** [read] Rule 1 stores "seen open and seen regulating" as E3 and E7. The shift lives in memory
    (`ValveCurveShift()` is made in thermal_learning.py, no store) and rule 4 does not say where the offset lives. After a restart the gate
    would be open with the correction gone, the state your own rows price at up to 28. Wanted: fact, offset and its slope stored as one.
-15. **The proof sets four rooms, entry admits at most one.** [read, run] The harness never passes `ctl`, so the law sets all four. E3 wants the
-   verdict `separable`, and `_collinear` looks at every room, the first too: rooms 1 to 3 call as one in every cell, equal rooms are four
-   twins. So the equal rooms' bad weather (+4.8) is a house E3 keeps out for good, as you say of the small emitter with open thermostats.
-   The sunny room's stays: with only room 0 set, your frozen harness gives +3.2 in w0 (130.74 to 133.90) where four rooms give +2.9. So the
-   gate is rightly shut, but by the sunny cell alone. Wanted: the five cells with the rooms E3 admits decide; four rooms as a yardstick.
+15. See above. The harness never passes `ctl`, so the law sets all four rooms.
 16. **The offset is the smallest gap ever seen, so noise and layers pull it one way and nothing brings it back.** [run, your `Scale` alone on a
    made tank and curve, true offset 2 K] Noise of 0.1, 0.3, 0.5 K: 1.8, 1.1, 0.8 found after ten days, 0.4 after sixty at 0.5 K. The tank's
    top 2 K warmer than its sensor while charging: 0.0 found; 4 K: -2.0, the wrong side, and an open valve reads as regulating again. "Noise,
