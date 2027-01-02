@@ -843,9 +843,9 @@ def _commit_runs(
     that projection.
     """
     if not _engaged(opt):
-        ends = np.atleast_2d(relaxed[0])
-        lowest = 0 if len(ends) == 1 else int(np.argmin(scope[2](ends, *(() if dhw is None else (dhw,)))))
-        return ends[lowest], scope
+        if np.ndim(ends := relaxed[0]) == 1:
+            return ends, scope
+        return ends[int(np.argmin(scope[2](ends, *(() if dhw is None else (dhw,)))))], scope
     _, hi, _, cycled = _stage_box(opt, scope[0], dhw)
     first = _projection(opt, np.atleast_2d(relaxed[0])[0], dhw, hi, cycled)
     try:

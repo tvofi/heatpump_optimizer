@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_lowest_arm RETURN_DEL 22a6a0cf",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return shipped if off is None or _failed(shipped.status) else _better_objective(shipped, off)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=9."
+}
