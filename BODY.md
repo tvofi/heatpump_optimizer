@@ -31,7 +31,7 @@ The class issues: #3748 loses two more ways in here (the valve target, and the h
 
 ## Head
 
-22b285255dcc5dc432e3059611dc44269b6b6971
+faee397a26cf4a4ad802545490b245a8a4930880
 
 ## Mutation proof
 
@@ -111,7 +111,7 @@ What changes for a user: fewer false sensor problems, and a dead house meter is 
 
 ## Red checks
 
-@REDS@
+None on GitHub yet. On the machine these runs were made on, `tests/replay.py` ends red at its CPU budgets; main does too: on `synthetic-dhw-only.json` it reads 3.09 to 3.17 and 0.244 to 0.250 there, this head 3.14 and 0.248, against budgets of 2.708 and 0.184. Every other check of that script passes.
 
 ## Forward-carry
 

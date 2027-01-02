@@ -8,7 +8,7 @@ Done
 - slot_use.py: one table of when anything stands on a slot. inputs.py: one reader with the caller's clock; a house meter that never repeats is held to its own record.
 - Null control: dev/audit/harnesses/r13_seam_readings.py houses, 73 installs, 0 plan inputs moved.
 - prework rows 3 (house meter), 8 and 9.
-- Live review, notes 1 to 12: all settled, each with a check in the tree.
+- Live review, notes 1 to 12: all settled; those on behaviour have a check in the tree, note 8 (files) and 11 (wording) none.
 
 Next
 - nothing of this group; the base branch has to merge first.
