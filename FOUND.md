@@ -76,3 +76,8 @@ Settled by it: 19. Open as before: 1, 2, 3, 4 with 9, 5 with 13, 6 with 11, 8, 1
 
 The smallest shape of the list above stands, with point 31's table behind its (b).
 33. N. #5438: with the pump capped at 60 % the repair does not run at all in four light houses (one and two zones with radiators, with and without a 200 l tank): same descents, same plan with `repair` 0 and 1. So its evidence is the finder's one house, where the score gets 0.05 worse. Add one more kind in which a plan does break its limit.
+
+## On the head 480e21cd34, where each point stands
+Settled there: 2, 4, 6, 7, 8, 9, 10, 11, 14, 15, 16, 18, 19, 20, 21, 25, 26, 27, 28, 31. Decisions still open: 1 and 24 (when a figure is shown; the what-if page's note still says otherwise), 12 (#5433, #5435, #5503), and the users ADR-R13-007 names. For the fixer: 3, 5, 13, 17, 22, 23, 29, 30, 32, 33. New there:
+34. N. "With nothing asked the rule is not applied": the solver cannot see that nothing was asked, nor that a setting was only restated. Let the caller say it, or score today's plan under the ask and compare.
+35. N. The first sign is to count hot water with the rooms' heat. Count them apart: with the hot-water set-point 5 K up the tank alone takes 1.3 to 1.6 kWh more, so the sum always "moved" and rooms that stood still go unseen. In four light houses the summed sign would hold back none, the tried one held back one.

@@ -14,6 +14,7 @@ Its new rows (`prototype/new/solves.jsonl`) counted again here: 71 new asks, 36 
 - "With nothing asked the rule is not applied": the solver cannot see that, nor that a setting was only restated. Let the caller say it, or score today's plan under the ask and compare.
 - The first sign is to count hot water too. Count the two apart: a hot-water ask moves the sum by 1.3 to 1.6 kWh by itself and hides rooms that stood still. It is another rule than the one tried, so the table is run again.
 - The page's own money figure (`settled_apart`) is not measured. Nor are the six and 24 hour house side by side, the share of each part of the whole solve per kind (the owner's carry), structure budgets and architecture score; the note says so.
+- Say what fills the end of a cut plan and how old a plan in hand may be (item 30). #5438's repair is shown in the finder's one house only, its score slightly worse; in four light houses with the pump capped at 60 % it never runs (item 33). Highest room temperature 1 K down, two zones with a 200 l tank: +0.49 a day whole, +2.63 quick, and called sure (item 32).
 
 ## Settled at this head
 One owner of the cut, as its own commit with a table to come; cap tile and fuse question whole (quick they read 224.0 a month for 179.4); the second background rule withdrawn; fields of `SolveInputs.plan`; the whole solve goes on from the quick answer; order with R13-SEAM-SOLVE-RECORD; null control restated.
@@ -23,3 +24,5 @@ The first 77 asks give the note's figures back: 44 held back, 4 of 33 sure ones 
 
 ## Unread
 The finders' harnesses; R13-SEAM-SPEED's build after 9a5637f84f; the room ceilings' own design. No security or privacy matter was met.
+
+Left: the three rulings above; the two notes to bring in line (what-if page, thermostat); the finders' harnesses on this shape; then only what changes in the next head.
