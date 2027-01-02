@@ -1,5 +1,5 @@
-Second review: no blocking finding 390f304b2c4554fb933aadfd2a376ed0fc96f531
-Group R13-SOLVE-INPUTS (#5221, D1-s3-82), the whole production change against its merge base 4989674191, called main below. I read six heads as they came. Four blocking findings went to the fixer and each is settled at this head, measured again by my own probes with main beside it on the same machine.
+Second review: no blocking finding d5b45ea6c6487a70e1c514bd6711b0dd24433801
+Group R13-SOLVE-INPUTS (#5221, D1-s3-82), the whole production change against its merge base 4989674191, called main below. I read seven heads as they came. My probes ran at 390f304b2c; the one line changed since is a test's (its list of the solve process's callers, which equals the code again). Four blocking findings went to the fixer and each is settled, measured again by my own probes with main beside it on the same machine.
 
 ## Blocking findings: sent, settled
 1. At 0c8e99a874, sent 23:04Z: a list or a dict stored in one of the four silent-mode slots ended every cycle without a plan (`quiet_windows.state_snapshot` made a set of the raw slot values); main plans that house. Settled at 075700fc9b.
@@ -29,7 +29,7 @@ Group R13-SOLVE-INPUTS (#5221, D1-s3-82), the whole production change against it
 ## Followed to the end and found right
 - One solve, one moment: `_solve_record`, `_solve_readings` and `_as_it_stands` read without an await in between, so no sensor can go away and no person can act between two reads; a manual plan set while a solve runs is not credited to it; the card's pins and arrays share one quarter when it turns inside the question.
 - No leak: with fuse, capacity, pins, fire, stove, silent and off windows at once, a live solve writes only the parameters' caches, and four kinds of question write nothing in the record and move no store. Twin houses, one asked between and during its solves and one never, 20 pairs over 12 installs, commands sent to the pump in 13 of them: the same solves, published values, commands and stores. A leak planted on purpose is seen.
-- The month: over 31 of the covering array's 73 installs, each quiet and with 9 kW, a manual plan, a fire and a stove at once, no month's figure moved and a question for nothing cost 0 (1769.6 on main in the one install I ran there; at 075700fc9b the same probe moves three figures). The degree tiles' comparison house equals main's in six installs and five states.
+- The month: over all 73 installs of the covering array, each quiet and with 9 kW, a manual plan, a fire and a stove at once, no month's figure moved and a question for nothing cost 0 (1769.6 on main in the one install I ran there; at 075700fc9b the same probe moves three figures). The degree tiles' comparison house equals main's in six installs and five states.
 - All 949 jobs of plan and questions over the 73 installs can be sent to the solve process, and none carries the entry's settings.
 - The group's harness, main against here: `ask` 84 of 85 houses differ / 0; `answer` 7 of 12 move / 0; `plan` 85 of 85 equal; `month` 0 / 0; `stale` 1 / 0.
 - Cooling (no fire, no stove, no source), blocked channels, mode off, economy, a slow computer's kept turn, a failed question's slot, `scenario_savings` and `scenario_offer` (take nothing from a solve), structure budgets (all lower).
@@ -40,3 +40,5 @@ Group R13-SOLVE-INPUTS (#5221, D1-s3-82), the whole production change against it
 
 ## Not read
 The mutation ledger's entries beyond their names. No suite, no mutation run and no browser of mine. A day of 23 or 25 hours only by reading: plan and question share one grid function.
+
+Left: nothing of this review is open and no finding is unsent. The five low findings are the fixer's to take or carry. A later head needs a read only where it changes `custom_components/`.
