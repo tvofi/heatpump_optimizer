@@ -16,3 +16,4 @@
 1798850852 CKPT repairing tests/features.py checks snapshot 8f5fa83821ce
 1798851138 HB alive
 1798851506 INBOX acked through 2
+1798851669 CKPT E1 confirmed and repaired: base's half-hour form of the settlement check is back; features.py fixtures, entities dispositions repaired; mutants being pinned snapshot a13ab0652559
