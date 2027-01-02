@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_ledger.py:_planned_rise CMP_BOUND e48eaff8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return None if at is None or curve is None or at + 1 >= len(curve) else float(curve[at + 1]) - float(curve[at])",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return None if at is None or curve is None or at + 1 > len(curve) else float(curve[at + 1]) - float(curve[at])`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

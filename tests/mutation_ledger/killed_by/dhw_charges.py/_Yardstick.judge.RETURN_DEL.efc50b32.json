@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:_Yardstick.judge RETURN_DEL efc50b32",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return self._judged(plan, self.planner._ctx_temps(self.ctx, *self.tank, plan))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=12."
+}

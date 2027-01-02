@@ -9877,7 +9877,8 @@ def _hot_water_settle_pins() -> dict[str, bool]:
     lazy = rule(np.ones(4), np.zeros(4), below=np.full(4, 50.5))
     out["the pump stands idle in a charge that opens on a warm tank; a step without one is no such step"] = (
         lazy.idle_steps(lazy.judge(np.array([1.0, 0.0, 1.0, 1.0]))).tolist() == [False, False, True, True]
-        and lazy.idle_steps(lazy.judge(np.array([1.0, 1.0, 1.0, 0.0]))).tolist() == [False] * 4)
+        and lazy.idle_steps(lazy.judge(np.array([1.0, 1.0, 1.0, 0.0]))).tolist() == [False] * 4
+        and not np.any((hot := rule(np.ones(4), np.zeros(4), start=60.0, below=np.full(4, 50.5))).idle_steps(hot.judge(np.zeros(4)))))
     split, run = lazy.judge(np.array([1.0, 0.0, 1.0, 0.0])), lazy.judge(np.array([1.0, 1.0, 1.0, 0.0]))
     out["a trial that idles the pump in a step the plan ran is refused; an idle step the plan already had is not held against it"] = (
         not lazy.may_replace(split, run) and lazy.may_replace(run, split) and lazy.may_replace(split, split)
@@ -9897,6 +9898,7 @@ def _hot_water_settle_pins() -> dict[str, bool]:
         tried_changes([1.0] * 4, [0.0, 1.0, 0.0, 0.0], need=(0.0, 0.0, 53.0, 0.0))[1:]
         == [[1.0, 1.0, 0.0, 0.0], [3.0, 1.0, 0.0, 0.0], [0.0, 3.0, 0.0, 0.0], [0.0, 1.0, 1.0, 0.0], [0.0, 1.0, 3.0, 0.0]]
         and tried_changes([1.0] * 4, [0.0, 1.0, 0.0, 0.0], need=(0.0, 0.0, 53.0, 0.0), served=(True, True, False, True)) == [[0.0] * 4]
+        and tried_changes([1.0] * 4, [0.0, 1.0, 0.0, 0.0], need=(0.0, 0.0, 51.0, 0.0)) == [[0.0] * 4]
         and tried_changes([1.0] * 4, [0.0] * 4, need=(0.0, 0.0, 53.0, 0.0), free=(True, False, True, True))
         == [[1.0, 0.0, 0.0, 0.0], [3.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 3.0, 0.0]])
     far = rule(np.ones(40), np.where(np.arange(40) == 30, 55.0, 0.0))
@@ -9917,7 +9919,27 @@ def _hot_water_settle_pins() -> dict[str, bool]:
         and settled(rule([1.0, 2.0], [0.0, 50.0], start=60.0, ceiling=50.5), [0.0, 1.0]) == [0.0, 0.0])
     out["a miss full power can end is heated for, one it cannot is left, and of two changes the cheaper is kept"] = (
         settled(rule([2.0, 1.0, 3.0], [0.0, 0.0, 54.0]), [0.0, 0.0, 0.0]) == [0.0, 4.0, 0.0]
+        and settled(rule([1.0], [54.0]), [0.0]) == [4.0]
         and settled(rule([1.0, 1.0], [0.0, 99.0], ceiling=99.0), [0.0, 0.0]) == [0.0, 0.0])
+    def walks(prices, need, plan):
+        walked.clear()
+        settled(rule(prices, need), plan)
+        return list(walked)
+
+    out["no walk is made for a plan without a miss but its own, nor for a change that costs more, nor for a second as cheap"] = (
+        walks([1.0, 1.0], [0.0, 0.0], [0.0, 0.0]) == [2] and walks([2.0, 3.0], [0.0, 50.5], [0.0, 0.5]) == [2, 1]
+        and walks([1.0, 1.0, 2.0], [0.0, 0.0, 51.0], [0.0, 0.0, 1.0]) == [3, 1, 3, 3])
+    seen = []
+    with mock.patch.object(dc, "settle", lambda r, plan, _free: seen.append(r.price_of.args[3].tolist()) or plan):
+        real = ThermalModel(ThermalParameters(dhw_enabled=True, min_electrical_power=1.0, max_electrical_power=4.0))
+        from heatpump_optimizer.dhw_planner import DhwPlanner, _DhwPlanContext
+        planner = DhwPlanner(real, SimpleNamespace(pv_export_price=0.0), charge_runs=dc.ChargeRuns(2.0, False, True))
+        ctx = _DhwPlanContext(prices=np.ones(4), import_prices=np.ones(4), outdoor_temps=np.zeros(4), humidity=None, n_steps=4, dt=0.25,
+                              store=real.params.dhw_store, p_dhw_max=3.0, min_run_power=0.6, max_lead_steps=4)
+        whole_kw = dc.ship_charges(planner, np.array([0.0, 0.7, 0.0, 0.0]), (ctx, 45.0, np.zeros(4)), (np.full(4, 45.5) * (np.arange(4) == 3), np.full(4, 60.0)), None, None,
+                                   np.array([-1.0, 2.0, 0.0, 0.0]))
+    out["what ships is whole charges, and a space draw under nothing is none"] = whole_kw.max() >= 1.0 and seen == [[0.0, 2.0, 0.0, 0.0]]
+    out["a cycle is shown from the credit's margin up"] = dc.shows_a_cycle([50.0, 59.5], 60.0) and not dc.shows_a_cycle([60.0, 59.4], 60.0)
     out["round follows round until nothing is left to save"] = settled(rule([1.0, 5.0, 4.0, 3.0], [0.0] * 4), [0.0, 1.0, 1.0, 1.0]) == [0.0] * 4
     return out
 
@@ -9941,6 +9963,14 @@ def _hot_water_step_pins() -> dict[str, bool]:
     out["a full tank refuses what it cannot take, an empty one stops at its floor, and both are booked"] = (
         full[0] == store.rating_max_temp and abs(full[1] - 30.0) < 1e-9 and dry[0] == min(store.inlet_c, 8.0) and dry[2] > 0.0
         and over[0] == store.rating_max_temp + 3.0 and over[1] == 0.0 and abs(over[2]) < 1e-12)
+    still = tm.store_step(store, 50.0, 3.0, 0.0, 20.0, 0.0)
+    out["a step of no length moves nothing and divides by nothing"] = (
+        still[0] == 50.0 and np.isfinite(still).all() and np.isfinite(tm.outlet_bounded_kw(p, store, 3.0, 50.0, 0.0)))
+    from heatpump_optimizer import cop_law
+    mapped = ThermalModel(replace(p, cop_map=cop_law.parse_map("-10 10\n35 3 4\n55 2 3")))
+    out["a COP comes back by either law"] = (
+        ThermalModel(p).compute_cop(0.0) > 1.0 and type(mapped.compute_cop_dhw(0.0, 45.0)) is float and mapped.compute_cop_dhw(0.0, 45.0) > 1.0
+        and mapped.compute_cop_dhw(0.0, np.array([45.0, 50.0]))[0] == mapped.compute_cop_dhw(0.0, 45.0))
     row = np.array(temps)
     charge = tm.dhw_charge_kw(model, row, 2.0, -5.0, 80.0, 3.0)
     out["a row's charge is each tank's own, held to the outlet limit, and nothing over it"] = (

@@ -2304,7 +2304,7 @@ def dhw_charges_kw(
     (start_c, draws), dhw = tank, np.asarray(dhw_kw, dtype=float)
     both = model.params.cop_partload_derate and not weather.dhw_alone and space_kw is not None
     beside = np.asarray(space_kw, dtype=float).T if both else None
-    heat, on = np.zeros((dhw.size, *(() if beside is None else beside.shape[1:]))), np.flatnonzero(dhw > 0.0)
+    heat, on = np.zeros((dhw.size, *(() if beside is None else beside.shape[1:]))), np.flatnonzero(dhw)
     # Nothing past the last charge's start is read.
     temps = model.simulate_dhw_only(
         start_c, dhw[:on[-1]] if on.size else dhw[:0], weather.outdoor_temps, draws, dt_hours, weather.humidity, beside)

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:_Yardstick.tried GUARD_OFF 27139544",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if np.any(temps[pos + 1: end + 1] > top[pos:end]) or self._missed(temps[: end + 1]) > kept.missed + 1e-6:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+}

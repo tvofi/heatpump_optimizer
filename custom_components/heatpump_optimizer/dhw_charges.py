@@ -678,8 +678,8 @@ class _Yardstick:
 
     def idle_steps(self, judged: _Judged) -> np.ndarray:
         """The charging steps of a plan that the pump would stand idle in: on its tank it starts no charge there."""
-        on: np.ndarray = judged.plan > 0.0
-        return on & ~startable_steps(judged.plan, judged.temps, self.start_below, self.running)
+        idle: np.ndarray = (judged.plan > 0.0) & ~startable_steps(judged.plan, judged.temps, self.start_below, self.running)
+        return idle
 
     def may_replace(self, trial: _Judged, kept: _Judged) -> bool:
         """Whether ``trial`` (:meth:`tried`) is no worse for the pump than ``kept``: no charge left a fragment, and no step
@@ -713,7 +713,7 @@ def _changes(rule: _Yardstick, kept: _Judged, free: np.ndarray, served: np.ndarr
     if short.size:
         for k in range(max(0, int(short[0]) - _ADDED_AHEAD), int(short[-1]) + 1):
             for level in (rule.lowest_kw, highest):
-                if free[k] and level > plan[k] + 1e-6:
+                if free[k] and level > plan[k]:
                     yield put(k, level)
 
 

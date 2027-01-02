@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._cop_law RETURN_DEL 8d06ba9c",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return _least_and_most(flow_temp)[1](cop, 1.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

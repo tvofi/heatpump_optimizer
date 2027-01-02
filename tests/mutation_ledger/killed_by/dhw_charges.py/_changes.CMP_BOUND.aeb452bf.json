@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_charges.py:_changes CMP_BOUND aeb452bf",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        for k in [k for k in idle[:_MOVED_TO] if prices[k] < prices[i]]:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`for k in [k for k in idle[:_MOVED_TO] if prices[k] <= prices[i]]:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=3."
+}
