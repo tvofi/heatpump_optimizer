@@ -19,3 +19,12 @@ Direction: offer in Quick setup only the answers it can finish, or let the judge
 Picking the row is accepted, because apply_catalog runs after the judge. The same home that later turns the capacity tariff off and on again under grid is refused on the off-peak factor: "At 1.0 the hours outside the peak count in full ... Enter less than 1.0 ... or clear both". There is nothing outside to discount, and the stored tariff is the published one.
 Shows it: PYTHONPATH=tests:tests/hastub:custom_components python3 -c "from heatpump_optimizer import setting_rules as r, grid_fee as g; row=g.apply_catalog('goteborg_energi_effekt_2026'); print(r.refusals({'peak_tariff_enabled': True}, {**row, 'peak_tariff_enabled': False}))"
 Direction: hours that cover the whole day are no limit; a check over every catalogue row would have caught it.
+6 1798848023 NOTE Live review of R13-SETTINGS-TABLE, head 6f6cb3bd418d, NOTE: the refusal #5111 adds tells a one-zone home that it runs two zones.
+
+services.py:636-642 judges the call on the configuration it would leave. In a one-zone home under "auto" (no floor figure stored) a set_thermal_parameters call with house_thermal_mass and upper_floor_thermal_mass is now refused, which is right, but with set_thermal_params_house_field_two_zone (strings.json:523): "{field} applies to a one-zone model only; this install runs two zones. Set upper_floor_thermal_mass and lower_floor_thermal_mass on this action, and each zone's heat loss on the options' Two-zone model page."
+
+This home runs ONE zone. Whoever follows the text sends both floor figures, which the service then accepts and which turns the home into a two-zone model (entry_config.two_zone_from_config: under "auto" any floor key present means two zones). The way out that keeps the home as it is, leaving the floor figure out of the call, is not named. Your own check at tests/features_surface.py:16110 pins the refusal but not what it says.
+
+Seen with: python3 tests/features_surface.py, the home of the #5111 check, print the raised error's translation_key and placeholders and read the text in strings.json:523 in any of the six languages.
+
+Settled when a home that runs one zone is told that the floor figure in the same call is what would turn two zones on (one sentence, or a key of its own), in six languages.
