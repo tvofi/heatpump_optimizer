@@ -1,6 +1,23 @@
 INCOMPLETE. Live design review of R13-SEAM-OBJECTIVE, findings for the designer. Read against the draft a38709f9a2 and the prototype 63118c3f11, on R13-SEAM-SOLVE-RECORD's head 80fbac41a8 (this group's ground, GROUPS `after`).
 "Measured" = a number from your own files or a probe; "read" = from the code.
 
+## Round 3: three more, and one figure corrected
+
+Correction to F6: seven of the twelve kinds measured are priced unlike after commit 5, not five: 35 l and 90 l behind a valve (one and two zones), and two zones without a valve at 35, 90 and 500 l.
+
+F10 [the note's claim is wrong] "Commits 5 and 6 only the saving." Commit 6 changes `_compute_baseline_power`, and that power is also the anchor and the energy of several starts: `_solve_with_dhw` sets `anchor_power = ref.baseline_power`, and `_space_only_starts` / `_dhw_space_starts` rank starts by the reference's kWh. A house with hot water whose pump is at its limit gets other starts, so its plan can move. Smallest change: say so, name these houses in the golden claim and in the null control, or hand the starts the reference without the limit. Reading: see "Raw readings".
+
+F11 [blocking: carries without an owner] HOT-WATER-STEP's design (760f1c82d3, line 123) hands carries 5, 6, 9, 12, 13, 14 and 17 to this group: "the rooms' descents and the one judgement of missed water". Your `carries.txt` says of the same seven "read, never written, here". Each side says the other builds them. Take each by number: built here in commit n, or back to that group with the reason, agreed with its designer.
+
+F12 [what its builder asks on the first day] The note orders the work after six groups in `optimizer.py`, and says of SOLVE-RECORD only "read how it carries the smoothing". That head is readable now (80fbac41a8): `_descent_pair`, `_peaks_can_tie`, `_committed_ends`, no `free_batch`, no second memo, one `descent` argument. Write `_smoothed`'s signature for that head; the one in the note (`true, pair, bounds, cands, maxiter, args, descent`) belongs to a tree the builder never sees.
+
+### Raw readings of this review
+    tariff day lived, today's peak fed as the product feeds it, chosen set against the base:
+    lt_set.json      1z no tank dhw|tariff        peak 4.33->4.37 kW | energy 94.78->108.73 | with peak, heat left settled -36.95->-27.60 = +9.35 | first plan's score -3.54
+    one cold day's plan, reference with and without the limit beside hot water:
+    1z small pump dhw cold schedule the same: True | steps moved 0 | score 401.178 401.178 | reference SEK 102.17 87.57 | saving % 8.10 2.14 | cpu 0 0
+    2z small pump valve dhw cold schedule the same: True | steps moved 0 | score 3604.556 3604.556 | reference SEK 102.41 87.58 | saving % 3.23 -4.12 | cpu 1 1
+
 ## Round 2 (01:30Z): what my probes changed
 
 F3 is NOT blocking any more; its half (b) is withdrawn, I was wrong. Measured on your prototype with `ref,refd`: a house run by the reference's own thermostat for four days, then scored as a plan (1z and 2z small pump with hot water, -20 to -4 C, daily swing x1 and x2, 36 cases). Where the pump stands at its limit the saving is 0.00. Else at most 0.22 SEK of 68 (one zone) and 0.95 of 62 (two zones, valve). Starting the held walk under the same limit moves it by 0.06 at most, so the full-pump start does no harm. What stays is (a): one function for the reference tank's flat kW, not a second copy.
@@ -10,7 +27,7 @@ F6 is measured and stands [blocking: class open]. The same end state, buffer 5 K
   500 l behind a valve, one zone 2.15 / 2.15, two zones 2.16 / 2.16 (the null control: your change is right there)
   35 l behind a valve (the default tank), one or two zones 0 / 0.10; 90 l behind a valve 0 / 0.26
   two zones without a valve: 35 l 0 / 0.10, 90 l 0 / 0.26, 500 l 0 / 1.43; one zone without a valve 0 / 0 at every size
-  So "priced alike, per kind of tank" is false after commit 5 in five kinds of house. Say which side moves. If the objective takes the row, the plans of the default tank move: name those houses in the null control. If the settlement drops it, their booked saving moves.
+  So "priced alike, per kind of tank" is false after commit 5 in seven of the twelve kinds above. Say which side moves. If the objective takes the row, the plans of the default tank move: name those houses in the null control. If the settlement drops it, their booked saving moves.
 
 F2, seen: your loop now raises the threshold by the executed hours. Two points left [blocking: evidence for commit 3].
   (a) You raise the month's threshold. The product raises today's alone until three days stand above it (`peak_today`, `tariff._window_thresholds`); with the month's raised, tomorrow's peak is free in the evening's plans.
