@@ -254,13 +254,14 @@ FLOW_UNIT_TO_KG_S: Final = {
 # the same physical plant in °F (#961); a device-class-less sensor can carry
 # the bare spellings some hubs publish. degC is the identity row so a metric
 # read passes through unchanged, bit-for-bit.
+_FAHRENHEIT_TO_C: Final = (-32.0, 5.0 / 9.0)
 TEMPERATURE_UNIT_TO_C: Final = {
     "°C": (0.0, 1.0),
     "C": (0.0, 1.0),
     "degC": (0.0, 1.0),
-    "°F": (-32.0, 5.0 / 9.0),
-    "F": (-32.0, 5.0 / 9.0),
-    "degF": (-32.0, 5.0 / 9.0),
+    "°F": _FAHRENHEIT_TO_C,
+    "F": _FAHRENHEIT_TO_C,
+    "degF": _FAHRENHEIT_TO_C,
     "K": (-273.15, 1.0),
 }
 

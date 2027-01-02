@@ -62,6 +62,14 @@ from .zone_groups import with_zone_temperatures, zone_arrays, zone_loss
 
 _LOGGER = logging.getLogger(__name__)
 
+# Refusals the one-state and two-state fits share.
+_TOO_FEW_SAMPLES = "not enough samples"
+_TOO_FEW_INTERVALS = "not enough usable intervals"
+_FIT_FAILED = "fit failed"
+_BAD_SIGNS = "fit gave implausible signs"
+_BAD_GAINS = "fitted gains outside plausible bounds"
+_BAD_PARAMETERS = "fitted parameters outside plausible bounds"
+
 PHASE_IDLE = "idle"
 PHASE_ARMED = "armed"
 PHASE_SETTLING = "settling"
@@ -654,6 +662,11 @@ _PROFILE_CHI2_95 = 3.8414588
 _Z_975 = 1.959963984540054
 
 
+def _no_result(reason: str) -> SysIdResult:
+    """A result that identified nothing, and why."""
+    return SysIdResult(completed=False, reason=reason)
+
+
 def slab_mode_tau_fast(c_r: float, c_s: float, k_s: float) -> float:
     """The slab-room fast mode's time constant, hours.
 
@@ -946,16 +959,12 @@ def _slab_refusal(
     gains into [0.0, 2.0] after this returns).
     """
     if ua <= 1e-6 or room_cap <= 1e-6:
-        return SysIdResult(completed=False, reason="fit gave implausible signs")
+        return _no_result(_BAD_SIGNS)
     if not (-0.5 <= gains_kw <= 2.0):
-        return SysIdResult(
-            completed=False, reason="fitted gains outside plausible bounds"
-        )
+        return _no_result(_BAD_GAINS)
     tau = (room_cap + slab_mass) / ua
     if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):
-        return SysIdResult(
-            completed=False, reason="fitted parameters outside plausible bounds"
-        )
+        return _no_result(_BAD_PARAMETERS)
     return None
 
 
@@ -1913,12 +1922,12 @@ class SystemIdentification:
         refused = why if kind is None else self.seed_from_plant(kind, plant)
         if kind is None or refused is not None:
             _LOGGER.info("System identification not armed: %s", refused)
-            self.result = SysIdResult(completed=False, reason=refused or why)
+            self.result = _no_result(refused or why)
             return False
         self.kind, self._step_hours, self._sweep = kind, self.config.step_hours, tuple(sweep or ())
         self.probe_missed = self.probe_missed and kind != KIND_FIT
         if why:
-            self.result = SysIdResult(completed=False, reason=f"armed the {KIND_LABELS[kind]}: {why}")
+            self.result = _no_result(f"armed the {KIND_LABELS[kind]}: {why}")
         self.phase = PHASE_ARMED
         self.phase_started = now
         self.samples = []
@@ -1957,7 +1966,7 @@ class SystemIdentification:
             return
         _LOGGER.info("Aborting system identification: %s", reason)
         self.phase = PHASE_ABORTED
-        self.result = SysIdResult(completed=False, reason=reason)
+        self.result = _no_result(reason)
 
     def stand_down(self, reason: str) -> None:
         """The learners' freeze: a started experiment aborts, since its
@@ -2181,7 +2190,7 @@ class SystemIdentification:
             if not ok:
                 if "converged" in reason:
                     self.phase = PHASE_IDLE
-                    self.result = SysIdResult(completed=False, reason=reason)
+                    self.result = _no_result(reason)
                 return None
             _LOGGER.info("Starting system identification (%s): %s", self.kind, reason)
             self.phase = PHASE_SETTLING
@@ -2250,7 +2259,7 @@ class SystemIdentification:
         self.phase = PHASE_DONE
         if self.kind != KIND_FIT:
             # Nothing is fitted: the meter's draws went to the draw store.
-            self.result = SysIdResult(completed=False, reason=_run_reason(self, now))
+            self.result = _no_result(_run_reason(self, now))
             return
         self.last_run = now
         # An experiment armed on a declared plant is fitted in the two-state
@@ -2273,7 +2282,7 @@ class SystemIdentification:
             # whatever shape the divergence takes next.
             _LOGGER.exception("System identification fit raised: %s", err)
             self._slab_fit_used = False
-            self.result = SysIdResult(completed=False, reason="fit raised")
+            self.result = _no_result("fit raised")
         if self.result.completed:
             _LOGGER.info(
                 "System identification complete: tau=%.2f h, UA=%.4f kW/°C, "
@@ -2326,7 +2335,7 @@ class SystemIdentification:
         """
         usable = self._usable_samples()
         if len(usable) < 6:
-            return SysIdResult(completed=False, reason="not enough samples")
+            return _no_result(_TOO_FEW_SAMPLES)
 
         rows = []
         targets = []
@@ -2355,7 +2364,7 @@ class SystemIdentification:
             row_dts.append(dt_h)
 
         if len(rows) < 5:
-            return SysIdResult(completed=False, reason="not enough usable intervals")
+            return _no_result(_TOO_FEW_INTERVALS)
 
         a = np.asarray(rows, dtype=float)
         b = np.asarray(targets, dtype=float)
@@ -2394,7 +2403,7 @@ class SystemIdentification:
             dof = max(len(rows) - n_cols, 1)
             s_noise = float(np.sqrt(np.sum(resid**2) / dof))
         except np.linalg.LinAlgError:
-            return SysIdResult(completed=False, reason="fit failed")
+            return _no_result(_FIT_FAILED)
         # --- D2-01: errors-in-variables correction -------------------------
         # The previous room reading (``usable[i - 1].room_temp``) sits on BOTH
         # sides of the regression -- in the rate (divided by dt) and in the
@@ -2451,10 +2460,7 @@ class SystemIdentification:
         n_rows = float(len(rows))
         x1_spread2 = float(np.var(a[:, 0])) * n_rows / max(n_rows - 1.0, 1.0)
         if sigma2 > 0.0 and sigma2 > x1_spread2 / 9.0:
-            return SysIdResult(
-                completed=False,
-                reason="sensor noise dominates the excursion",
-            )
+            return _no_result("sensor noise dominates the excursion")
         # --- end correction; solve via normal equations ---------------------
         # Column equilibration before the normal-equation solve: the columns
         # live at wildly different scales (delta ~20, power ~10, constant 1,
@@ -2519,21 +2525,18 @@ class SystemIdentification:
                     a, b, rcond=None
                 )
             except np.linalg.LinAlgError:
-                return SysIdResult(completed=False, reason="fit failed")
+                return _no_result(_FIT_FAILED)
             if rank < 2:
                 # Both regressors moved together, so they cannot be
                 # separated. This is exactly the ambiguity the experiment
                 # exists to break: the step was too small or too short.
-                return SysIdResult(
-                    completed=False,
-                    reason="step gave insufficient excitation",
-                )
+                return _no_result("step gave insufficient excitation")
             gains_kw = None
             drift_c_per_h = None
 
         ua_over_c, one_over_c = float(solution[0]), float(solution[1])
         if one_over_c <= 1e-6 or ua_over_c <= 1e-6:
-            return SysIdResult(completed=False, reason="fit gave implausible signs")
+            return _no_result(_BAD_SIGNS)
 
         capacity = 1.0 / one_over_c
         ua = ua_over_c * capacity
@@ -2564,10 +2567,7 @@ class SystemIdentification:
                 # Rejecting, not clipping: a triple whose intercept was
                 # clipped no longer satisfies the regression it came from,
                 # so UA and C would carry the unclipped intercept's bias.
-                return SysIdResult(
-                    completed=False,
-                    reason="fitted gains outside plausible bounds",
-                )
+                return _no_result(_BAD_GAINS)
             gains_kw = float(np.clip(gains_kw, 0.0, 2.0))
 
         # Confidence from how well the fit explains the data, tempered by how
@@ -2600,9 +2600,7 @@ class SystemIdentification:
         confidence *= _snr_weight(b, s_noise)
 
         if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):
-            return SysIdResult(
-                completed=False, reason="fitted parameters outside plausible bounds"
-            )
+            return _no_result(_BAD_PARAMETERS)
 
         # R3-D2-03: a drift the ridge shrank to ~0 leaves its ramp in UA
         # under clean rate residuals. The tell is a settle of three rows or
@@ -2619,10 +2617,7 @@ class SystemIdentification:
                 if abs(den) > 1e-6:
                     ua_ss = (last.power_kw + gains_kw) / den
                     if ua_ss > 0.0 and abs(ua_ss - ua) / ua > 0.10:
-                        return SysIdResult(
-                            completed=False,
-                            reason="the settle's own heat loss disagrees with the fit",
-                        )
+                        return _no_result("the settle's own heat loss disagrees with the fit")
 
         return SysIdResult(
             completed=True,
@@ -2658,12 +2653,10 @@ class SystemIdentification:
             return self.identify()
         usable = self._usable_samples()
         if len(usable) < 6:
-            return SysIdResult(completed=False, reason="not enough samples")
+            return _no_result(_TOO_FEW_SAMPLES)
         series = _slab_series(usable)
         if series is None:
-            return SysIdResult(
-                completed=False, reason="not enough usable intervals"
-            )
+            return _no_result(_TOO_FEW_INTERVALS)
         rooms, _, _, dts, _ = series
         slab_mass, slab_transfer = self._slab_pair
         ua0, cr0 = self._slab_prior
@@ -2681,7 +2674,7 @@ class SystemIdentification:
                 float(cr0), float(slab_mass), float(slab_transfer), self.config
             )
             if not one_state_ok:
-                return SysIdResult(completed=False, reason=one_state_why)
+                return _no_result(one_state_why)
             return SysIdResult(
                 completed=False,
                 reason=(
@@ -2715,7 +2708,7 @@ class SystemIdentification:
             if cost < best_cost:
                 best_x, best_cost = x, cost
         if best_x is None or not bool(np.all(np.isfinite(best_x))):
-            return SysIdResult(completed=False, reason="fit failed")
+            return _no_result(_FIT_FAILED)
         return self._slab_outcome(best_x, rooms, dts, error, slab_mass, slab_transfer, told_error)
 
     def _slab_outcome(

@@ -82,6 +82,9 @@ TEMP_EDGES: tuple[float, ...] = (-30.0, -5.0, 0.0, 2.0, 5.0, 8.0, 40.0)
 # Humidity split. Frost needs moisture; dry cold air barely frosts at all.
 HUMIDITY_EDGES: tuple[float, ...] = (0.0, 70.0, 101.0)
 
+_N_TEMP_BINS = len(TEMP_EDGES) - 1
+_N_HUMIDITY_BINS = len(HUMIDITY_EDGES) - 1
+
 # Each bucket's learned value is taken to live at its centre, and
 # :meth:`DefrostDerate.factor` interpolates bilinearly between centres. The
 # factor is a function of two continuous forecasts -- outdoor temperature and
@@ -90,11 +93,11 @@ HUMIDITY_EDGES: tuple[float, ...] = (0.0, 70.0, 101.0)
 # input (R6-D2-01). Centres, not edges: a bucket's value is a point estimate,
 # not a boundary condition.
 TEMP_CENTERS: tuple[float, ...] = tuple(
-    (TEMP_EDGES[i] + TEMP_EDGES[i + 1]) / 2.0 for i in range(len(TEMP_EDGES) - 1)
+    (TEMP_EDGES[i] + TEMP_EDGES[i + 1]) / 2.0 for i in range(_N_TEMP_BINS)
 )
 HUMIDITY_CENTERS: tuple[float, ...] = tuple(
     (HUMIDITY_EDGES[i] + HUMIDITY_EDGES[i + 1]) / 2.0
-    for i in range(len(HUMIDITY_EDGES) - 1)
+    for i in range(_N_HUMIDITY_BINS)
 )
 
 # The band whose under-delivery is attributed to frost. Two learners watch the
@@ -177,8 +180,8 @@ def _interp_position(value: float, centers: tuple[float, ...]) -> tuple[int, flo
 
 def _grid(fill: _T) -> list[list[_T]]:
     return [
-        [fill for _ in range(len(HUMIDITY_EDGES) - 1)]
-        for _ in range(len(TEMP_EDGES) - 1)
+        [fill for _ in range(_N_HUMIDITY_BINS)]
+        for _ in range(_N_TEMP_BINS)
     ]
 
 
@@ -493,8 +496,8 @@ class DefrostDerate:
         instance = cls()
         if not isinstance(data, dict):
             return instance
-        n_t = len(TEMP_EDGES) - 1
-        n_h = len(HUMIDITY_EDGES) - 1
+        n_t = _N_TEMP_BINS
+        n_h = _N_HUMIDITY_BINS
         reset = 0
 
         def _grid_of(
@@ -594,8 +597,8 @@ class DefrostDerate:
         MQTT transitions and nothing else on the row would show that.
         """
         out: list[DefrostBucket] = []
-        for t in range(len(TEMP_EDGES) - 1):
-            for h in range(len(HUMIDITY_EDGES) - 1):
+        for t in range(_N_TEMP_BINS):
+            for h in range(_N_HUMIDITY_BINS):
                 source, value, count = self._decide(t, h)
                 if source is None:
                     continue
