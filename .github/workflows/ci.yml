@@ -117,9 +117,12 @@ jobs:
       fast_shards: ${{ steps.derive.outputs.fast_shards }}
       fast_plan: ${{ steps.derive.outputs.fast_plan }}
     steps:
+      # `filter`: every branch, tag and commit, and an old file's contents only when
+      # something asks for them. tests/entities.py names the five jobs that check out so.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
       - name: Restore the programs from the base
         env:
@@ -142,7 +145,11 @@ jobs:
           if [ -n "$PINNED" ]; then
             git cat-file -e "$PINNED^{commit}" 2>/dev/null || git fetch -q --no-tags origin "$PINNED"
             # tests/closure.py is codeql_scope.py's changed-file producer (#2406).
-            git checkout "$PINNED" -- 'tools/ci/*.py' tools/pr/codeql_scope.py tests/closure.py
+            # Their contents may have to be fetched (`filter` above): a failed try is repeated once.
+            restore() {
+              git checkout "$PINNED" -- 'tools/ci/*.py' tools/pr/codeql_scope.py tests/closure.py
+            }
+            restore || { sleep 5; restore; }
             echo "programs restored from $PINNED"
           fi
       - name: Derive kind, PR, base, scope and legs
@@ -369,6 +376,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
       - name: Restore the programs from the base
         env:
@@ -381,7 +389,10 @@ jobs:
             PINNED=$(git rev-parse "refs/remotes/origin/$INPUT_BASE")
           fi
           if [ -n "$PINNED" ]; then
-            git checkout "$PINNED" -- 'tools/ci/*.py'
+            restore() {  # as in the prelude
+              git checkout "$PINNED" -- 'tools/ci/*.py'
+            }
+            restore || { sleep 5; restore; }
             echo "programs restored from $PINNED"
           fi
       # The API read is the program's last step and this job's (rev3, R3-1).

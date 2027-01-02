@@ -33999,6 +33999,34 @@ R.check(
     "`fetch-depth: 0`.",
 )
 
+# A checkout with `filter: blob:none` holds every branch, tag and commit, and
+# fetches an old file's contents when a command asks for them: seconds instead of
+# a minute and a half. For the five jobs that run one after another and compare
+# file names it answers as a full clone does. A job that runs test scripts keeps
+# every content: they clone the checkout and read old revisions, one fetch each.
+_BLOBLESS = {("ci.yml", "prelude"), ("ci.yml", "gate"), ("tests.yml", "closure-scope"),
+             ("tests.yml", "closures"), ("pr-contract.yml", "pr-contract")}
+
+
+def _filtered_checkouts(text: str) -> dict:
+    """{job: its checkouts' `with`} of the jobs with a filtered checkout."""
+    jobs = (_yaml.safe_load(text) or {}).get("jobs") or {}
+    found = {j: [s.get("with") or {} for s in (b or {}).get("steps") or []
+                 if str(s.get("uses", "")).startswith("actions/checkout@")] for j, b in jobs.items()}
+    return {j: w for j, w in found.items() if any("filter" in x for x in w)}
+
+
+_BLOBLESS_GOT = {(p.name, j): w for p in sorted(Path(".github/workflows").glob("*.yml"))
+                 for j, w in _filtered_checkouts(p.read_text()).items()}
+R.check(
+    "only the five jobs that compare file names check out without old file contents, and with all history",
+    set(_BLOBLESS_GOT) == _BLOBLESS
+    and all(len(w) == 1 and w[0].get("filter") == "blob:none" and w[0].get("fetch-depth") == 0
+            for w in _BLOBLESS_GOT.values()),
+    f"missing {sorted(_BLOBLESS - set(_BLOBLESS_GOT))}, unexpected {sorted(set(_BLOBLESS_GOT) - _BLOBLESS)}; "
+    f"{_BLOBLESS_GOT}",
+)
+
 _NS_JOB = _workflow_job(_TESTS_YML, "nightly-status")
 # The invocation lines: since #1589 the reporter runs inside the step that
 # restores it from the base, so the line is a `run: |` body line, not `run:`.
@@ -42241,6 +42269,17 @@ def _rch_run(**env: str):
         return _run, _reach, _mut.executable_lines(_t / _RCH_REL)
 
 
+# The coverage stage measures this script with coverage's own sys.monitoring tool.
+with tempfile.TemporaryDirectory() as _rch_d:
+    _RCH_BESIDE = _subprocess.run(
+        [sys.executable, "-c", "import sys; m = sys.monitoring\n"
+         "for i in (m.DEBUGGER_ID, m.COVERAGE_ID, m.PROFILER_ID, m.OPTIMIZER_ID): m.get_tool(i) or m.use_tool_id(i, 'x')\n"
+         "exec(sys.argv[1])", _mut.REACH_HOOK],
+        env={**os.environ, "HPO_REACH_OUT": _rch_d}, capture_output=True, text=True, timeout=60)
+R.check(
+    "the reach tracer starts beside a debugger, a coverage tool, a profiler and an optimizer",
+    _RCH_BESIDE.returncode == 0, _RCH_BESIDE.stderr[-300:],
+)
 _RCH_RUN, _RCH, _RCH_EXE = _rch_run()
 _rch_never = {ln: _mut.never_reaches(_RCH, _RCH_REL, ln, _RCH_EXE)
               for ln in (2, 6, 10)}
@@ -46139,7 +46178,8 @@ def _coverage_revalidation(
     the first unit the lanes' queue held (empty under one lane), and what the
     stage left: its exit status, whether it wrote coverage.json, the
     per/walls.tsv it wrote, the walls scripts.tsv measured, and the scripts
-    provenance.tsv calls `reused`. ``walls`` is the base's per/walls.tsv, the
+    provenance.tsv calls `reused`, and the COVERAGE_CORE each execution got
+    (the caller's own is `ctrace`). ``walls`` is the base's per/walls.tsv, the
     queue's order."""
     with _tempfile.TemporaryDirectory() as td:
         d = Path(td)
@@ -46161,7 +46201,7 @@ def _coverage_revalidation(
             "  tests/coverage_ratchet.py)\n"
             '    [ -n "$CTR_FLOOR_FAIL" ] && echo "  FAIL every module >= 95.0 %"'
             "\n    exit 0 ;;\n"
-            '  *) echo "$1" >> "$CTR_RAN"\n'
+            '  *) echo "$1" >> "$CTR_RAN"; echo "$COVERAGE_CORE" >> "$CTR_RAN.core"\n'
             '    if [ -n "$CTR_LATE" ] && mkdir "$CTR_LATE/once" 2> /dev/null; then\n'
             '      echo "$1" > "$CTR_LATE/who"\n'
             '      df=$(sed -n \'s/^data_file = //p\' "$COVERAGE_PROCESS_START")\n'
@@ -46177,7 +46217,7 @@ def _coverage_revalidation(
         env = {**_os.environ, "PYTHON": str(stub), "W5P_WORK": str(d / "work"),
                "W5P_SCOPE": str(d / "scope.json"), "W5P_REUSE": str(d / "reuse"),
                "W5P_LANES": lanes, "HPO_CI_METRICS": str(d / "m.tsv"),
-               "CTR_RAN": str(d / "ran"), "W5P_DESCENDANT_WAIT": str(wait_s),
+               "CTR_RAN": str(d / "ran"), "COVERAGE_CORE": "ctrace", "W5P_DESCENDANT_WAIT": str(wait_s),
                "CTR_LATE": str(d / "late") if late else "",
                "CTR_FLOOR_FAIL": "1" if floor_fails else ""}
         res = _subprocess.run(["bash", "tools/coverage/coverage_tree.sh", "fast"],
@@ -46220,13 +46260,14 @@ def _coverage_revalidation(
                 "coverage_json": (d / "work" / "out" / "coverage.json").is_file(),
                 "walls": dict(r.split("\t", 1) for r in (
                     wf.read_text().splitlines() if wf.is_file() else []) if r),
-                "measured_walls": measured_walls, "reused": reused}
+                "measured_walls": measured_walls, "reused": reused,
+                "cores": (d / "ran.core").read_text().split()}
     return (runs, ran, res.stdout[-400:] + res.stderr[-400:], ledgers, nodata,
             who, first_unit, left)
 
 
-_CRV_RUNS, _CRV_RAN, _CRV_OUT, _CRV_LEDGERS, _, _, _, _ = _coverage_revalidation(floor_fails=True)
-_CRV_NULL_RUNS, _CRV_NULL_RAN, _, _CRV_NULL_LEDGERS, _, _, _, _ = _coverage_revalidation(floor_fails=False)
+_CRV_RUNS, _CRV_RAN, _CRV_OUT, _CRV_LEDGERS, _, _, _, _CRV_LEFT = _coverage_revalidation(floor_fails=True)
+_CRV_NULL_RUNS, _CRV_NULL_RAN, _, _CRV_NULL_LEDGERS, _, _, _, _CRV_NULL_LEFT = _coverage_revalidation(floor_fails=False)
 R.check(
     "the coverage floor re-validation re-measures only the scripts it reused",
     len(_CRV_RUNS) >= 2 and set(_CRV_RUNS.values()) == {1}
@@ -46237,6 +46278,12 @@ R.check(
     "(want every script once: the reused one re-measured, no fresh one "
     f"twice); with the floor met: executions {_CRV_NULL_RAN} (want the "
     f"reused one absent, the null control); output: {_CRV_OUT!r}",
+)
+R.check(
+    "every script the coverage stage measures runs under sys.monitoring, the re-measured one too",
+    all(c == ["sysmon"] * sum(ran.values()) for c, ran in
+        ((_CRV_LEFT["cores"], _CRV_RAN), (_CRV_NULL_LEFT["cores"], _CRV_NULL_RAN))),
+    f"floor FAIL {_CRV_LEFT['cores']}, floor met {_CRV_NULL_LEFT['cores']}",
 )
 # The stage's two ledgers after a floor-FAIL re-validation: scripts.tsv (the
 # job summary's reuse count) and per/provenance.tsv (cached by a push as the

@@ -3287,9 +3287,10 @@ if _OUT:
     os.register_at_fork(after_in_parent=lambda: _emit("C", "fork"),
                         after_in_child=_start)
     _mon = sys.monitoring
-    _mon.use_tool_id(_mon.COVERAGE_ID, "hpo-reach")
-    _mon.register_callback(_mon.COVERAGE_ID, _mon.events.LINE, _line)
-    _mon.set_events(_mon.COVERAGE_ID, _mon.events.LINE)
+    _SLOT = 3  # named for no kind of tool: coverage holds its own while it measures a script
+    _mon.use_tool_id(_SLOT, "hpo-reach")
+    _mon.register_callback(_SLOT, _mon.events.LINE, _line)
+    _mon.set_events(_SLOT, _mon.events.LINE)
     sys.addaudithook(_audit)
 '''
 

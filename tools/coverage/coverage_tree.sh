@@ -130,6 +130,9 @@ source = $PWD/custom_components/heatpump_optimizer
 precision = 1
 RCEOF
 export COVERAGE_PROCESS_START="$WORK/coveragerc"
+# CPython's own line events (sys.monitoring, 3.12 on): the same lines as the C
+# tracer that coverage picks by itself on 3.13, in about two thirds of its time.
+export COVERAGE_CORE=sysmon
 export PYTHONPATH="$WORK/site:$PWD/tests:$PWD/tests/hastub"
 "$PY" -c "import coverage" || { echo "coverage not importable" >&2; exit 2; }
 
