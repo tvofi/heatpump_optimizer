@@ -65,7 +65,8 @@ instance by you counts toward the third. It runs in **its own seat**
 ## 4. The merge message is a second closing surface
 
 A pull request's closing references describe its **body**. You write the merge message at merge
-time, and GitHub parses it too; since `main` took to merge commits (`docs/decisions/0010-merge-commits-on-main.md`) its default body is the pull request's **title**, so a keyword in a title reaches `main` too.
+time, and GitHub parses it too; since `main` took to merge commits (`docs/decisions/0010-merge-commits-on-main.md`) its default body is the pull request's **title**, so a keyword in a title reaches `main` too. A pull request can show `[]` forever while its
+merge commit shuts an issue.
 
 Check both, roster text too. The wording, `preflight.sh`, no custom
 `--subject` and the closed-issue read-back are `standing-merge.md`'s, and bind you
@@ -164,7 +165,7 @@ restoring it leaves a production file broken in its worktree. Check
 
 ## 8. Fix it; if you cannot, verify it independently; only then file it
 
-`CLAUDE.md`'s fallback chain binds you (**if the two disagree, `CLAUDE.md` is the rule**). File only when you cannot act; out-of-scope findings propagate to their stage brief (section 10).
+`CLAUDE.md`'s fallback chain binds you (**if the two disagree, `CLAUDE.md` is the rule**).
 
 ## 9. The record, and the one living handover
 
