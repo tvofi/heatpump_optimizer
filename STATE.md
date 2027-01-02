@@ -5,6 +5,7 @@ Passed on earlier trees of the same code: features 6453, features_plan 723, feat
 Running: the scoped gate on 7638c5c400 against the base.
 Measured again after the base moved: houses, goldens, outlets, peaks (the moves since 9942c8099f are pins, docs and tests).
 F5: the emitter houses carry the option's words now ('radiators'), so a slab upstairs over radiators moves too: the houses are counted again after the gate.
+The three checks and two harness reads of live review F8 are in F8.patch on this ref (patch -p0 from the root), proven against their mutants; they go in after the gate.
 Next: the gate's result; houses and CPU on a quiet box; body; prepr scoped; handoff.
 Ruled out: the second continuation (`_with_group_continuation`): R13-SEAM-OBJECTIVE alone. params_over_10 rest (3): R13-STEP-INPUT.
 Edits coordinator.py: none.
