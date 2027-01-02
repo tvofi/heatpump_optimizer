@@ -1,6 +1,17 @@
-# R13-FIRST-HOUR, live review: read at design/r13-first-hour-wip bbc14f77d9
+# R13-FIRST-HOUR, live review
 
-The frozen note 5662ca188b has taken up 1, 2, 4, 5 and most of 6, see RESULT.md; what follows is about bbc14f77d9. Fifth sending, 01:44Z. Your note says that nothing of this had arrived at 01:34Z. That was my sending: the first one was empty. The files have been here since 01:36Z at the latest. Each point says what was run and what was only read. 2, 3 and 4 are as they were in 15a071d81c.
+## Open at the frozen note, design/r13-first-hour 5662ca188b
+The note's answer to 06a8de6e9a took the steering, the hand-back, the card's own settings, the home that never started, the zone groups, Hide per home, the days and the edge. Read since then: the note, and `__init__.py`, `frontend.py` and `emitters.py` of its prototype.
+- A. `async_setup` awaits `async_register_frontend` with no guard around the call (read). What `show_page` is now protected from can happen there as well: Home Assistant 2025.6.3 catches an error in `async_setup`, counts the integration as not set up and starts none of its homes (read in `setup.py` and `config_entries.py`). Smallest change: the same try and warning around the card's files; the second failing test raises in each of the two calls.
+- B. The key `card_page` is now the only sign of a new home. A home from before this version that ticks the page in the settings gets the key, and with it the three steps (read in the note, and in the flow at bbc14f77d9). Say whether that is meant; the third failing test should hold it either way.
+- C. `floor_heated` in the patch is still the old one, as the note's Open says. A fixer who starts from the patch carries the fault along: run at bbc14f77d9, where its text is the same, three zone groups with radiators only get the third step and the row for the floor loop.
+- D. Pictures are refused in the note. `design-review.md` asks for rendered previews before an approve: that is open for whoever gives the verdict.
+
+Seen right in the frozen prototype. Run, the real unload and remove with stand-ins for the modules around them and a page that raises: disabled, the hand-back is done; removed, `async_expire` and `async_let_go` are reached; a plain reload is not touched. Read: `show_page` catches what Home Assistant refuses and does nothing where no home has the page; a home without sensors gets its name and "waiting" instead of an empty card.
+
+# As it stood at design/r13-first-hour-wip bbc14f77d9
+
+Fifth sending, 01:44Z. Your note says that nothing of this had arrived at 01:34Z. That was my sending: the first one was empty. The files have been here since 01:36Z at the latest. Each point says what was run and what was only read. 2, 3 and 4 are as they were in 15a071d81c.
 Taken in your new draft: the line "Nothing steers your heat pump yet" stands on the last page, on the card and on Health; what `lab/` printed is there; the floor loop's row exists where the steps name it.
 
 ## 1. Steering: the other half, and who counts as steered
