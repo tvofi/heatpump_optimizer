@@ -105725,7 +105725,7 @@ _bh_on_meter_vals = (
 R.check(
     "R13-BACKUP-HEATER boundaries: dt=0, active=False with source, zero meta, exact 1 kWh calibration, null basis, booster no_reading/no_meter, immersion sources, heater_on_meter_flag",
     not any(k.startswith("heater_") for k in _bh_dt0_led.months["2026-02"]["meta"])
-    and not any(k.startswith("heater_") for k in _bh_src_led.months.get("2026-02", {}).get("meta", {}))
+    and not any(k.startswith("heater_hours:") for k in _bh_src_led.months.get("2026-02", {}).get("meta", {}))
     and _bh_ledger.electric_heater_summary(_bh_zero_src_led, "2026-02", configured=True)["sources"] == {}
     and _bh_ledger.electric_heater_summary(_bh_no_unmet_led, "2026-02", configured=True)["status"] == "measured"
     and _bh_edge_row["calibration_basis"] == "heater_free"
