@@ -1,6 +1,6 @@
 INCOMPLETE
 
-# Live review of R13-SEAM-LIFECYCLE, until 2027-01-02 01:45Z
+# Live review of R13-SEAM-LIFECYCLE, until 2027-01-02 01:48Z
 The branch has no frozen head yet, so this is no verdict. Base 84e9033049; newest head seen 13d027b189.
 Findings: two blocking, both sent early, both corrected, both closed by my own run. One note, not sent. Nothing blocking is open.
 - L1 (sent at c0ea6fb6b4, closed at 03728ac8fa, run again at 13d027b189): a failed set-up no longer moves the outage heartbeat; 180 min old, recovery window open, hot water held back, as at the base.
@@ -16,7 +16,7 @@ Findings: two blocking, both sent early, both corrected, both closed by my own r
    - A kill, and what the stores hold after an unload inside a real solve: not run.
 2. The mode. Off, comfort and boost pressed at each of the four writes of a cycle: 12 cells end as a press after the cycle does (03728ac8fa, 13d027b189; not run at the base).
 3. Energy before the last save: booked once, 29.5 to 29.7 h; L3 is the exception.
-4. No task left. Unload-race harness at 02794f2b06: 76 of 76 cells, 0 leaked registrations, 0 late writes, 0 coordinators alive, 0 escaped exceptions. At 13d027b189 one run was cut off after 170 s without a reading. Nothing is kept at idle (03728ac8fa).
+4. No task left. Unload-race harness at 02794f2b06: 76 of 76 cells, 0 leaked registrations, 0 late writes, 0 coordinators alive, 0 escaped exceptions. At 13d027b189: 76 cells reached, 0 leaked, 0 late writes, 0 alive, 0 escaped. Nothing is kept at idle (03728ac8fa).
 5. Against the hold ledger (359fca9573), by reading only: other store keys; at an unload the last saves end before the hand-back; at a stop the two run side by side.
 
 ## The finders' harnesses, base then head 03728ac8fa unless named
