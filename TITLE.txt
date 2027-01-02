@@ -1,0 +1,1 @@
+R13: remove the two AI set-up assistants

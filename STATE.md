@@ -1,5 +1,6 @@
 # R13-ASSISTANT-REMOVAL state
 
-Done: code removal (package, card, strings, documents, services.yaml), tests of the removed feature deleted or rewritten, update test, closures pruned, ledger rows of removed code deleted.
-Next: re-drive 11 ledger rows whose killer was tests/assistant.py; full card and surface lanes; scoped gate; structure, no-copies, doc_claims; architecture score; pictures; config_flow golden claim; pins.
-Ruled out: stub services for the two removed actions (design removes them).
+Done: removal, tests, documents, pictures, golden claims, ledger, structure record. Head 0b422d248b0ecd974b181d3047b406cca68de8d3.
+Left: review; harness_headers.py and a full gate at the head.
+Next command: GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=$(git merge-base origin/main HEAD) ./tests/run.sh
+Ruled out: stub services for the two removed actions; the browser lane's viewBox red (main has it too).
