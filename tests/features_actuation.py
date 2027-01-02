@@ -12541,10 +12541,23 @@ async def _hl_doubted():
             await u.give(only=())
             await u.arm()
             _hl_u[name], _HL_U[name] = (u.held.armed["_hl_u"].before, len(u.held.left)), want
-    shown = FakeHass({"select.m": FakeState("Heating"), "switch.s": FakeState("off"), "number.n": FakeState("38.04")})
+    shown = FakeHass({"select.m": FakeState("Heating"), "switch.s": FakeState("off"), "number.n": FakeState("38.04"), "number.o": FakeState("0")})
     _hl_u["what an entity shows"] = [_hl_or._shows(shown, e, v) for e, v in (
-        ("select.m", "heat"), ("select.m", "DHW"), ("switch.s", 0.0), ("switch.s", 1.0), ("number.n", 38.0), ("number.n", 37.0), ("number.x", 38.0))]
-    _HL_U["what an entity shows"] = [True, False, True, False, True, False, False]
+        ("select.m", "heat"), ("select.m", "DHW"), ("switch.s", 0.0), ("switch.s", 1.0), ("number.n", 38.0), ("number.n", 37.0), ("number.x", 38.0), ("number.o", 0.1))]
+    _HL_U["what an entity shows"] = [True, False, True, False, True, False, False, True]
+    for name, step in (("a start", lambda u: _hl_or.async_setup(u.hass, u.entry, u.cfg)),
+                       ("a cycle", lambda u: _hl_or.async_cycle(u.hass, u.entry, u.cfg, False, False))):
+        async with _HlUnit() as u:
+            await u.arm()
+            await _hl_or.landed(u.entry, "_hl_u", 7.0)
+            del u.hass.states._states["number.u"]
+            u.cfg["e"] = "number.v"
+            if name == "a cycle":
+                u.held.left = [("_hl_u", u.held.armed.pop("_hl_u"))]
+            await step(u)
+            u.entry = FakeEntry(entry_id=u.entry.entry_id)
+            await _hl_or._armed_record(u.hass, u.entry)
+            _hl_u[f"{name} saves the new name"], _HL_U[f"{name} saves the new name"] = u.armed(), ("number.v", 5.0)
 
 
 async def _hl_twice():
