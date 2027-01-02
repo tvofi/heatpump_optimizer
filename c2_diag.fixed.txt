@@ -1,0 +1,6 @@
+live (null control): room ['18.4'] outdoor ['-4.0'] tank ['48.0']; _reading_ok(indoor) True
+unavailable since the start: room ['None'] outdoor ['None'] tank ['None']; _reading_ok(indoor) False
+unavailable, a plan in force: room ['None'] outdoor ['None'] tank ['None']; _reading_ok(indoor) False
+live (null control): diagnosis record 'actual' 18.4; _reading_ok(indoor) True
+unavailable since the start: diagnosis record 'actual' None; _reading_ok(indoor) False
+unavailable, a plan in force: diagnosis record 'actual' None; _reading_ok(indoor) False

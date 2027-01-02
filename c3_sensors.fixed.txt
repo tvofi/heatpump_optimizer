@@ -1,0 +1,8 @@
+room, silent sensor past its limit from 01:00, no plan: [18.4, 18.4, 18.4, 18.4, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+room, the same with a plan in force: [18.4, 18.4, 18.4, 18.4, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+room, sensor that reports on change and holds still (null control): [18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, None, None, None, None]
+room, dead sensor beside a live room list of 20 and 21: [20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5, 20.5]
+room, sensors back an hour after a start: [None, None, None, None, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4, 18.4]
+on, meter at 0 W re-reported each cycle (null control): [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+on, meter at 0 W that reports on change only: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+meter age limits, minutes: polled 30.0 on change inf
