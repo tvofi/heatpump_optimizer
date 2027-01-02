@@ -13,3 +13,4 @@
 1798851818 CKPT L1 repaired: last saves are taken once the first refresh succeeded; check added snapshot c28befd7888c
 1798851945 HB alive
 1798852386 CKPT L2 repaired: the cut interval's second-source share is replayed, or the time stays unbooked snapshot ff986c52b597
+1798852408 HB waits for done
