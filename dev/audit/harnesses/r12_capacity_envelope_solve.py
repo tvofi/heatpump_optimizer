@@ -16,7 +16,7 @@ was delivered at (arm ``tankcop``, the fix's shape, in memory).
 Count key: the room trajectory the plan's own power schedule produces.
 
 Command (from the export root):
-    PYTHONPATH=tests/hastub:. python3 dev/audit/rounds/round12/D2/m2_capacity_solve.py [--climate=NAME ...]
+    PYTHONPATH=tests/hastub:. python3 dev/audit/harnesses/r12_capacity_envelope_solve.py [--climate=NAME ...]
 Null control: plant=direct (no valve) -> cap and nocap arms agree (no comfort cost).
 Expected at baseline 20d2f3a9e583cf61f8e76cfa9ff6b0c024b9d674 (tolerance 0.5 degree-steps on
 the solver's own float noise): winter_cold valve ua0.3 tlearn55 cap 43.412 / nocap 1.440 /

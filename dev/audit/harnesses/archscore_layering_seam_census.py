@@ -84,7 +84,7 @@ def relation(name: str) -> str | None:
 
 def keys() -> tuple[str, ...]:
     """The key set: the classifier's whole range, as the product of the statement slots against their
-    relations plus the dynamic and guard slots. Derived, so a slot or a relation added to the tables
+    relations plus the read, dynamic and guard slots. Derived, so a slot or a relation added to the tables
     above extends the census and the planted tree in one edit."""
     return (tuple(f"{slot}:{rel}" for slot, rels in SLOTS.items() for rel in rels)
             + tuple(f"dynamic:{d}" for d in DYNAMICS) + tuple(f"guard:{g}" for g in GUARDS)
@@ -286,8 +286,8 @@ def census(root: Path, arms: tuple[str, ...] = ARMS) -> dict[str, int]:
 def plant(root: Path) -> None:
     """A tree carrying one instance of every key the classifier can emit, generated from the same
     tables the classifier keys on. `snippet` is the one place a spelling appears, and it is written per
-    SLOT, instanced with a name chosen by the key's RELATION -- so a relation or a slot added above is
-    planted here without a second edit."""
+    SLOT, instanced with a name chosen by the key's RELATION -- so a relation added above is planted
+    here without a second edit; a new slot needs its spelling in `snippet`."""
     p = root / PKG / "silent_mode.py"
     src = p.read_text()
     anchor = "from .optimizer import _utc_step_starts\n"

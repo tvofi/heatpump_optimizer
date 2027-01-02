@@ -259,6 +259,11 @@ TELEMETRY_LINE = (
 )
 
 
+#: The line by which tools/ci/seats.py knows which session reviewed (fix-review.md).
+SEAT_LINE = ("`Seat: <hash>` as `python3 -I tools/ci/seats.py me` prints it in a checkout of `origin/main` (the reviewed "
+             "head may predate it; it refuses without a session id, and then there is no such line)")
+
+
 def _role_block(role: str) -> str:
     """The text every seat of `role` opens with, byte for byte, ending in SEAT_MARKER: it
     reads no seat input (no repo, PR, head, nonce, topic or brief), so two seats of one
@@ -354,14 +359,15 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
              "at non-obvious risk that CI would not detect, the verdict naming path and risk; an "
              "instrument, test, policy or body delta never widens it (fix-review.md step 12). " if reviewed_head else "") +
             "Verify each claim adversarially: mutate the fix and check the tests fail, and check "
-            "every figure in the body at this head. Check that it merges with origin/main "
+            "every figure in the body at this head. Do the docs reading of fix-review.md step 19: the bus refuses a "
+            "verdict without the `Docs:` line its change owes. Check that it merges with origin/main "
             "(`git merge-tree --write-tree origin/main <head>`); block on main only when that reports a "
             "conflict, never on a head that is behind main but merges cleanly (the train re-proves it on "
             "the current main). " + wait_ci +
             f"Output: in a fresh directory of your own (`W=$(mktemp -d)`), write verdict.md, whose first line is "
             f"exactly `Fix review: merge {head}` or `Fix review: blocked {head} <class>: <reason>` (no brackets; "
             f"the class is lower-case letters and dashes), in the format the role file gives, "
-            f"then a blank line, then `bus-nonce: {nonce}`, then the body in sections. A blocked verdict's "
+            f"then a blank line, then `bus-nonce: {nonce}`, then {SEAT_LINE}, then the body in sections. A blocked verdict's "
             f"block goes under `## Block`. Each finding this PR does not settle (a defect, a surviving "
             f"mutant, a deferral, a follow-up, a task owed after the merge) is its own bullet under "
             f"`## Findings` ending in its own `Carry: <GROUP> | #<issue> | O<n> | dismissed: <reason>` "
@@ -707,7 +713,7 @@ def group_brief(group: dict, roster: dict | None = None, *, fixer: bool = False)
     return "\n\n".join(p for p in parts if p) + "\n"
 
 
-#: fixer.md's "at most five findings", applied to a group's pending carries (triage P551).
+#: At most five of a group's pending carries go to one seat (triage P551).
 PART_CARRIES = 5
 #: The remainder a split folds into its last part rather than dispatching alone (P551: "one or two").
 PART_FOLD = 2
@@ -2241,6 +2247,8 @@ def self_test() -> int:
     check("the reviewer is told carry_audit reads Evidence and a merge verdict's other sections by shape (P308, P314)",
           "by its shape alone: a finding only when it opens with a lead word" in msg
           and "a defect you hand on goes under `## Findings`" in msg)
+    check("the reviewer is told to name its session under the nonce, by the command that prints the hash",
+          "`bus-nonce: abc123`, then `Seat: <hash>` as `python3 -I tools/ci/seats.py me` prints it" in msg)
     check("the reviewer is told to keep ev/ under 25 MB in all (#2563's HTTP 400)", "under 25 MB in all" in msg)
     check("the reviewer is given the unbracketed first-line grammar",
           "blocked " + head + " <class>: <reason>" in msg and "[class: reason]" not in msg)

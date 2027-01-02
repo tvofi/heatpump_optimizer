@@ -2,7 +2,7 @@
 """The room lift through the production solver (#3616, R11-OUTSIDE-ROOMS-P2's fixer's instrument).
 
 Owner report, no finder harness. Drives ``rooms.resolve`` and ``rooms.floor_limits`` with the
-design note's fixture (room A 18.0 under a 21.0 target, B and C at theirs, D
+design note's fixture (room A 18.0 under a 21.0 target, B near and C above theirs, D
 colder but switched off). It hands the array it returns to
 ``HeatPumpOptimizer.optimize`` as ``SolveLimits.min_temp_margins``. The run
 uses 24 h at 15 min from 12:00, floor 19.5, target 20.0 day and night, and
