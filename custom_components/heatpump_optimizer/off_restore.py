@@ -172,8 +172,8 @@ class Hold:
     ``before``: the value it goes back to, in its writer's unit, None where nothing was
     readable: nothing is written back then, and the entry only keeps a later reading from
     being taken for one. ``fixed``: ``before`` is the writer's ``neutral``, no reading.
-    ``written``: the last value that landed, kept in memory and saved with the next change of the
-    record. ``owed_since``: the first failed try to give it back.
+    ``written``: the last value that landed, None from the next write's arm until that one has landed.
+    ``owed_since``: the first failed try to give it back.
     """
 
     entity_id: str
@@ -492,14 +492,15 @@ async def async_arm(
             return False
         held.armed[key] = hold = Hold(restorer.entity_id, baseline, restorer.neutral is not None)
         await _save(held)
-    hold.owed_since = None
+    hold.owed_since = hold.written = None  # a command that raises may have arrived: until one lands, nobody knows
     return True
 
 
-def landed(entry: HeatPumpOptimizerConfigEntry, key: str, value: Any) -> None:
-    """``value`` arrived at ``key``'s entity: what its hold last wrote. A command that did not arrive is never told here."""
+async def landed(entry: HeatPumpOptimizerConfigEntry, key: str, value: Any) -> None:
+    """``value`` arrived at ``key``'s entity: what its hold last wrote, saved so that a restart knows it too."""
     if (held := _RECORDS.get(entry)) is not None and (hold := held.armed.get(key)) is not None:
         hold.written = value
+        await _save(held)
 
 
 def _leave(held: _Held, key: str, hold: Hold, restorer: Restorer) -> bool:

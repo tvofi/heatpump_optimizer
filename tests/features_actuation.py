@@ -11847,8 +11847,9 @@ def _hl_read(hass, entities=_HL_ENTITIES):
 
 
 async def _hl_pass(c, duties, minute=2):
-    """One controlling pass of every writer, at ``minute``; the device takes what it is sent."""
-    c._mode, c._optimization_result = "auto", _r11ar_plan(duties)
+    """One controlling pass of every writer, at ``minute``; the device takes what it is sent. 'x': the plan has run out."""
+    ended = _R11AR_T0 - timedelta(hours=4) if duties[0] == "x" else _R11AR_T0
+    c._mode, c._optimization_result = "auto", _r11ar_plan(duties.replace("x", "s"), ended)
     c._current_action = {"heat_pump_on": duties[0] != "-", "displace_value": 2.0, "valve_target": 20.0}
     _hl_learners(c).freq_map.recommend = lambda *_a, **_k: 45.0
     c._freq_last_write = None
@@ -12128,28 +12129,38 @@ R.check("a hold of each kind stored by v12.0.0 before the update is given back a
         and all(v[1:] in (([], True), ([],)) for v in _hl_up.values()), f"{_hl_up}")
 
 
-# The last value sent did not arrive: what the pump holds is the one before it.
-async def _hl_lost():
+# What the record says was written last is what the pump was last told: a write that raised, whether it arrived or not,
+# and a restart of Home Assistant without an unload, one of the two being the value to go back to.
+async def _hl_last(first, then, how):
     hass, entry = _hl_plant()
-    c = await _hl_start(hass, entry)
+    c = await _hl_start(hass, entry, first * 8)
     real, refused = hass.services.async_call, []
 
     async def call(domain, service, data=None, **kw):
         if service == "select_option" and not refused:
             refused.append(data["option"])
+            if how == "arrives":
+                await real(domain, service, data, **kw)
             raise RuntimeError("the cloud did not answer")
         return await real(domain, service, data, **kw)
-    hass.services.async_call = call
-    await _hl_pass(c, "bbbbbbbb", 20)
+    if how != "restart":
+        hass.services.async_call = call
+    await _hl_pass(c, then * 8, 20)
     before = hass.states.get("select.pump_mode").state
-    with _BrSwap(_hl_or, _names=_hl_or._names):
-        await _hl_off(hass, entry)
-    return refused, before, hass.states.get("select.pump_mode").state
+    if how == "restart":
+        states, entry = hass.states._states, FakeEntry(data=dict(entry.data), entry_id=entry.entry_id)
+        hass, _unused = _hl_plant()
+        hass.states._states.update(states)
+        await _rb_setup(_rb_integ, hass, entry)
+        _r11ar_settle(hass)
+    await _hl_off(hass, entry)
+    return before, hass.states.get("select.pump_mode").state
 
 
-_hl_ls = _hl_run(_hl_lost())
-R.check("a mode whose last write did not arrive is given back from the one the pump still holds, though the lost one was the value to give back",
-        isinstance(_hl_ls, tuple) and _hl_ls[1:] == ("Heating", _RB_HD) and len(_hl_ls[0]) == 1, f"{_hl_ls}")
+_hl_la = {(first, then, how): _hl_run(_hl_last(first, then, how))
+          for first, then, how in (("s", "x", "lost"), ("x", "s", "arrives"), ("x", "s", "restart"))}
+R.check("a mode is given back from the one the pump holds: after a write that did not arrive, one that raised and did, and a restart",
+        list(_hl_la.values()) == [("Heating", _RB_HD)] * 3, f"{_hl_la}")
 
 
 # An entity out of its slot while it did not answer, and in it again before it did.

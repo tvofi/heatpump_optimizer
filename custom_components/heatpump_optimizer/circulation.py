@@ -133,9 +133,9 @@ async def command(
     if sent:
         _LOGGER.info("Pump %s → %s: %s", entity_id, "turn_on" if on else "turn_off", reason)
         told.note(float(on), now, reading)
-        off_restore.landed(entry, pump, float(on))
         commanded(entry)[entity_id] = told
         off_restore.watch_change(hass, entry, entity_id, lambda: commanded(entry).get(entity_id), _shown, lambda: 0.0)
+        await off_restore.landed(entry, pump, float(on))
     else:
         told.unsent()
     return sent

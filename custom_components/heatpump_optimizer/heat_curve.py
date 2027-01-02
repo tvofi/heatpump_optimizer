@@ -469,7 +469,7 @@ async def write_displace(
             return False
     held.written, held.written_at = target, now
     held.writes.append(now)
-    off_restore.landed(entry, CONSUMER, target)
+    await off_restore.landed(entry, CONSUMER, target)
     return True
 
 
@@ -674,7 +674,7 @@ async def _write_persistent_target(
         if not await _saved_ahead(hass, entry, state, prior, still):
             return False
         if sent := await _send(hass, entry, entity_id, target):
-            off_restore.landed(entry, CONSUMER, target)
+            await off_restore.landed(entry, CONSUMER, target)
             return True
         if sent is Sent.HELD:  # never called: no dwell or day's write spent (D16-s1-77)
             await _take_back(hass, entry, state, prior)

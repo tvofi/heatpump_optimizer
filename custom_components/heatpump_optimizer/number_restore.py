@@ -119,11 +119,11 @@ async def command_valve(
     if sent is not Sent.HELD:
         log_held(entry, "valve_write", not sent, "Valve write entity %s %s", entity_id, valve.problem)
     if sent:
-        off_restore.landed(entry, VALVE_RESTORE, valve.commanded_c)
         off_restore.watch_change(
             hass, entry, entity_id, lambda: valve.standing, lambda shown: (setpoint_shown(hass, entity_id, shown) or (None,))[0],
             lambda: valve.half_step_k(setpoint_grid(hass, entity_id)))
         _LOGGER.info("Commanded mixing valve target %.1f °C via %s", valve.commanded_c, entity_id)
+        await off_restore.landed(entry, VALVE_RESTORE, valve.commanded_c)
     return write_door.owed(hass, entity_id) if sent is Sent.OWED else sent
 
 
@@ -144,6 +144,6 @@ async def command_frequency(
         return write_door.owed(hass, entity_id)
     if sent:
         log_held(entry, "freq_write", False)
-        off_restore.landed(entry, FREQUENCY_RESTORE, hz)
         _LOGGER.info("Commanded compressor frequency %.1f Hz via %s", hz, entity_id)
+        await off_restore.landed(entry, FREQUENCY_RESTORE, hz)
     return sent

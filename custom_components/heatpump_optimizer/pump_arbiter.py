@@ -1495,9 +1495,9 @@ async def _write(
             return slot not in held.retry
         if not await _send_slot(inp.hass, coord.entry, slot, entity, value):
             return False
-        off_restore.landed(coord.entry, HOLD_KEYS[slot], as_held(value))
         _loop_landed(held, slot, value)
         held.written[slot] = (value, now)
+        await off_restore.landed(coord.entry, HOLD_KEYS[slot], as_held(value))
     _report_write(duty_switch.record_for(coord), boost.held_for(coord), held, inp, slot, recorded, now, command, reason)
     await _persist(coord)
     return True
@@ -1896,12 +1896,12 @@ async def switch_supply(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: 
             if not await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY)):
                 return Sent.HELD
             if sent := await _send_supply(hass, entity_id, on):
-                off_restore.landed(entry, SUPPLY, float(on))
                 if on and switch_reads(hass, entity_id):  # the hold is over: a later off is not this one
                     await off_restore.async_disarm(hass, entry, SUPPLY)
                 log_held(entry, key, False)
                 if (coord := getattr(entry, "runtime_data", None)) is not None:
                     duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
+                await off_restore.landed(entry, SUPPLY, float(on))
             return sent
     except Exception as err:  # noqa: BLE001 -- the next tick writes again
         log_held(entry, key, True, "Error toggling heat pump switch %s: %s", entity_id, err, exc_info=err)
