@@ -27,36 +27,43 @@ if TYPE_CHECKING:
     from .thermal_model import ThermalParameters
 
 
+class PlanAsked(NamedTuple):
+    """What a plan was asked with, as far as its temperature limits go."""
+
+    config: Any
+    start_time: datetime
+    mould: Sequence[float] | None
+    n_steps: int
+
+    def steps(self) -> tuple[tuple[datetime, float, float], ...]:
+        """Each step's ``(start, lowest allowed, wanted)``, worked out when the page asks, never in the cycle.
+
+        Away, holiday, economy, the weekend and the mould guard are all in it; the
+        plan's own safety margins are not, being no limit of the user's.
+        """
+        out = []
+        times = utc_step_starts(self.start_time, self.n_steps, timedelta(hours=self.config.dt_hours))
+        for i, when in enumerate(times):
+            own, hour = self.config.in_force_at(when), when.hour + when.minute / 60.0
+            low = float(own.get_temp_bounds(hour, when)[0])
+            if self.mould is not None and i < len(self.mould):
+                low = max(low, float(self.mould[i]))
+            out.append((when, round(low, 2), round(float(own.get_comfort_temp(hour, when)), 2)))
+        return tuple(out)
+
+
 class PlanStart(NamedTuple):
-    """Three yes or no, as they stood when a plan was made."""
+    """Three yes or no, as they stood when a plan was made, and what that plan was asked with."""
 
     house: bool  # the house sensor, or the average of the rooms where that stands in
     lower_floor: bool
     tank: bool  # the sensor the store takes its hot water from
-    #: Each plan step's ``(start, lowest allowed, wanted)``, as the plan was asked for.
-    steps: tuple[tuple[datetime, float, float], ...] = ()
+    asked: PlanAsked | None = None
 
-    def with_steps_of(self, record: Any, n_steps: int) -> PlanStart:
-        """This, with the steps of the plan that was made from ``record``."""
-        return self._replace(steps=steps_of(record, n_steps))
-
-
-def steps_of(record: Any, n_steps: int) -> tuple[tuple[datetime, float, float], ...]:
-    """The lowest and wanted room temperature in force at each step of the plan ``record`` asked for.
-
-    Away, holiday, economy, the weekend and the mould guard are all in it; the
-    plan's own safety margins are not, being no limit of the user's.
-    """
-    config, mould = record.config, record.inputs.limits.min_temp_floors
-    out = []
-    times = utc_step_starts(record.inputs.start_time, n_steps, timedelta(hours=config.dt_hours))
-    for i, when in enumerate(times):
-        own, hour = config.in_force_at(when), when.hour + when.minute / 60.0
-        low = float(own.get_temp_bounds(hour, when)[0])
-        if mould is not None and i < len(mould):
-            low = max(low, float(mould[i]))
-        out.append((when, round(low, 2), round(float(own.get_comfort_temp(hour, when)), 2)))
-    return tuple(out)
+    def with_plan_asked(self, record: Any, n_steps: int) -> PlanStart:
+        """This, beside what the plan made from ``record`` was asked with."""
+        inputs = record.inputs
+        return self._replace(asked=PlanAsked(record.config, inputs.start_time, inputs.limits.min_temp_floors, n_steps))
 
 
 def reading_ok(health: InputHealth | None, key: str | None) -> bool:

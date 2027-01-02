@@ -44,7 +44,7 @@ if TYPE_CHECKING:
 
 _WORDS = "help_check"
 #: The languages the texts are shipped in.
-LANGUAGES = ("da", "de", "en", "fi", "nb", "sv")
+SHIPPED_LANGUAGES = ("da", "de", "en", "fi", "nb", "sv")
 #: These say the same whatever the row.
 _ANY_ROW = ("unproved", "check_failed", "old")
 #: Program codes that stand in a sentence, each with a ``word_`` text.
@@ -59,7 +59,7 @@ WORDS = frozenset((
 #: The values a sentence takes that may be such codes.
 _CODED = ("path", "what", "slots", "watched", "others", "last", "causes", "mode", "kind",
           "problem", "zone", "sensor", "phase", "reason")
-_QUIET = {"inside a quiet off window": "quiet_off", "inside a quiet silent window": "quiet_silent"}
+_WINDOW_WORDS = {"inside a quiet off window": "quiet_off", "inside a quiet silent window": "quiet_silent"}
 #: How a way to the device is set up: whether the program commands it or only reads it.
 _HOW = {"control": "commanded", "smart_write": "commanded", "observe": "watched", "smart_read": "watched"}
 _UNREAD = ("unavailable", "unknown")
@@ -210,7 +210,7 @@ def _fault_text(hass: HomeAssistant, entities: tuple[str, ...]) -> str | None:
     return "; ".join(said) or None
 
 
-def _answers(
+def _ways_answer(
     hass: HomeAssistant, cfg: Mapping[str, Any], targets: Mapping[str, str]
 ) -> tuple[dict[str, bool | None], list[str]]:
     """Whether each way answers, and pump control's settings that do not: it writes up to four."""
@@ -232,10 +232,10 @@ def _facts(src: PageSource) -> dict[str, Any]:
     reads = plan_start.of(health, stored, params, src.readings)
     trajectory = getattr(result, "dhw_temp_trajectory", None)
     signals = src.data.get("heat_pump_signals") or {}
-    answers, dead = _answers(src.hass, cfg, targets)
+    answers, dead = _ways_answer(src.hass, cfg, targets)
     quiet = quiet_windows.quiet_reason(cfg, now)
     return {
-        "plan_start": start._asdict() if start else None,
+        "plan_start": {"house": start.house, "lower_floor": start.lower_floor, "tank": start.tank} if start else None,
         "tank_read": reads.tank,
         "tank_set": plan_start.tank_key(stored, params) is not None,
         "paths": ways,
@@ -247,7 +247,7 @@ def _facts(src: PageSource) -> dict[str, Any]:
         "room_order": [r.entity_id for r in src.readings],
         "switch": bool(stored.heat_pump_switch_entity),
         "quiet_set": bool(stored.quiet_off_windows or stored.quiet_silent_windows),
-        "quiet": None if quiet is None else _QUIET.get(quiet, quiet),
+        "quiet": None if quiet is None else _WINDOW_WORDS.get(quiet, quiet),
         "failures": src.failures,
         "health_read": bool(health and health.readings),
         # from the set-point the PUMP has; with none known the program's target may not be its
@@ -266,7 +266,7 @@ def _facts(src: PageSource) -> dict[str, Any]:
         "mode_sensor": bool(stored.heat_pump_mode_entity),
         "mode_live": True if signals.get("mode_source") == "live" else None,
         **_group_facts(src, stored, now),
-        **_lowest_point(inputs.opt_config, src.data, result, start.steps if start else (), now),
+        **_lowest_point(inputs.opt_config, src.data, result, start.asked.steps() if start and start.asked else (), now),
     }
 
 
@@ -337,7 +337,7 @@ class _Words:
 
 def language_of(asked: Any, own: str) -> str:
     """The language an answer is given in: a shipped one that was asked for, else Home Assistant's ``own``."""
-    return asked if asked in LANGUAGES else own
+    return asked if asked in SHIPPED_LANGUAGES else own
 
 
 async def _words(hass: Any, language: str) -> _Words:

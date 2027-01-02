@@ -188,7 +188,7 @@ class SolvePipeline:
         self.effects.note_release(result, pinned)  # before the commit: if it raises, the old plan stands
         solve_gate.solve_finished(self.reads.gate(), result)
         if start is not None:
-            start = start.with_steps_of(record, len(result.power_schedule))
+            start = start.with_plan_asked(record, len(result.power_schedule))
         self.hub.commit(result, record.band, self.reads.clock(), start)
         self.effects.issued(solve_now, horizon, provenance)
         self.effects.landed(result, solve_now)
