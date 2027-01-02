@@ -240,6 +240,7 @@
   "coordinator._observe_heat_energy": "core",
   "coordinator._observe_hybrid_interval": "learning",
   "coordinator._plan_let_go": "core",
+  "coordinator.async_begin": "core",
   "coordinator._async_hand_back": "core",
   "coordinator._space_facts": "core",
   "coordinator._power_windows": "views",

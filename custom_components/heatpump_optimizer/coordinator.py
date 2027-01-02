@@ -663,14 +663,10 @@ def current_weather(forecast: list[dict[str, Any]], now: datetime) -> tuple[floa
     )
 
 
-# A failed solve keeps the last good plan published — deliberately, a solver
-# hiccup must not blank the entities — but a plan that keeps failing to
-# refresh eventually describes yesterday's prices and weather, not today's.
-# Stale = older than three missed solve cycles, floored at 90 minutes so even
-# the shortest update interval the options allow does not declare a plan stale
-# over one transient failure. A stale plan stops being actuated (the pump falls back
-# to its own curve, exactly as when no plan exists) and, after three
-# consecutive failures, raises a repair issue.
+# A failed solve keeps the last good plan published, so a solver hiccup blanks no entity; past this
+# age it describes yesterday's prices. Three missed cycles, floored so the shortest interval allowed
+# survives one transient failure. A stale plan is not actuated (the pump falls back to its own curve)
+# and, after three consecutive failures, raises a repair issue.
 PLAN_STALE_INTERVALS = 3
 PLAN_STALE_FLOOR_MINUTES = 90.0
 
@@ -678,9 +674,8 @@ PLAN_STALE_FLOOR_MINUTES = 90.0
 def plan_stale_limit_minutes(config: Any) -> float | None:
     """The plan age, in minutes, past which a plan solved every cycle is stale.
 
-    ``None`` when ``config`` carries no readable ``optimization_interval``:
-    a caller that only displays the verdict then keeps the one it was given
-    rather than inventing a limit.
+    ``None`` when ``config`` carries no readable ``optimization_interval``: a caller that
+    only displays the verdict then keeps the one it was given.
     """
     interval = getattr(config, "optimization_interval", None)
     if isinstance(interval, bool) or not isinstance(interval, (int, float)):
@@ -2517,17 +2512,9 @@ def _power_windows(coord: Any) -> tuple[list[float], list[float]]:
     sensor-gap advisor's house-power row ranks in, and the honest answer
     rather than the pump's own draw published under the house's name.
     """
-    accuracy = getattr(coord, "_accuracy", None)
+    samples = getattr(getattr(coord, "_accuracy", None), "samples", ())
     tracker = getattr(coord, "_peak_tracker", None)
-    pump = (
-        [
-            float(sample.actual_power_kw)
-            for sample in accuracy.samples
-            if sample.actual_power_kw is not None
-        ]
-        if accuracy is not None
-        else []
-    )
+    pump = [float(sample.actual_power_kw) for sample in samples if sample.actual_power_kw is not None]
     return pump, list(tracker.house_samples) if tracker is not None else []
 
 
@@ -2554,18 +2541,21 @@ def _space_facts(coord: Any, now: datetime) -> circulation.SpaceFacts:
 
 
 def _plan_let_go(coord: Any) -> bool:
-    """Whether the cycle has stopped actuating: a plan mode whose plan is stale.
+    """Whether the cycle has stopped actuating: the plan in hand is stale, or none was made in time.
 
-    The one let-go predicate: the supply, the space circulation pump, the
-    frequency and the valve are all cut from the plan, so all stop being
-    written on it, and ``off_restore.async_cycle`` hands them back.
+    In Comfort and Boost only while the action in hand is not that mode's own: chosen behind a cycle that hangs, or before a crash.
+    The one let-go predicate: supply, space pump, frequency and valve are cut from the plan; ``off_restore`` hands them back.
     """
-    return coord._mode in SOLVING_MODES and bool(coord._plan_is_stale())
+    never = getattr(coord, "_last_optimization", 0) is None
+    gone = off_restore.plan_overdue(coord.entry, plan_stale_limit_minutes(_ctx_of(coord)._config)) if never else coord._plan_is_stale()
+    return bool(gone) and (
+        coord._mode in SOLVING_MODES or coord._mode != MODE_OFF and boost.base_mode(coord) in (None, MODE_OFF))
 
 
 async def _async_hand_back(coord: Any) -> bool:
     """Off restore retry and stale hand-back; every cycle runs it (#4398). It reads the fault alarm: a hung cycle does not."""
     stale, off, config = _plan_let_go(coord), coord._mode == MODE_OFF, _ctx_of(coord)._config
+    frost_hold.let_go(pump_arbiter.state_for(coord), coord.arbiter_inputs, stale)
     faulted = fault_hold.holding(coord.entry, coord.hass, config, off=off, released=coord._entry_released)
     await off_restore.async_cycle(coord.hass, coord.entry, config, off, stale and not faulted)
     await number_restore.async_release_on_off(coord.hass, coord.entry, config)
@@ -2577,6 +2567,16 @@ async def _async_owed_back(coord: Any) -> None:
     and Home Assistant starts no other before it ends."""
     if coord._refresh_task is not None:  # None from the unload's start
         await _best_effort_cycle_step(functools.partial(_async_hand_back, coord), "Let-go hand-back skipped: %s")
+
+
+async def async_begin(coord: Any) -> None:
+    """Before the first refresh: hand back what a crash left, from a minute tick of its own until a cycle commands the pump."""
+    async def _back() -> None:
+        await boost.session_restored(coord)  # a boost or block kept over the crash: each retry would undo and redo it
+        if await _async_hand_back(coord):  # no cycle got as far as its pass: the mode and set-points too
+            await pump_arbiter.apply(coord)
+    await off_restore.async_begin(coord.hass, coord.entry, coord.effective_config, lambda: coord.tasks.run(
+        _best_effort_cycle_step(_back, "Start-up hand-back skipped: %s")), lambda: pump_arbiter.state_for(coord).supply is not None)
 
 
 def _space_let_go(coord: Any) -> bool:
@@ -2622,7 +2622,6 @@ def _freeze_facts(coord: Any, since: datetime | None = None) -> learning_freeze.
                                       reading=(seen := hybrid_source.observed(coord)).reading, interval=seen.interval),
         **room_source.freeze_fields(room_source.states_for(coord), config), space_pump=circulation.flow_of(coord),
     )
-
 
 
 def _learning_ports(coord: Any) -> thermal_learning.LearningPorts:
@@ -3854,7 +3853,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     await _publish_uncycled(self)  # THE READS AHEAD (solve_gate)
                 solve_gate.gate_for(self).reason = await self.async_run_optimization()
             elif self._mode in (MODE_COMFORT, MODE_BOOST, MODE_OFF):
-                boost.adopt_plan(self, self._fixed_mode_action())
+                boost.adopt_plan(self, self._fixed_mode_action(), self._mode)
             # #237: everything below writes to the world, and a plan cut
             # before a reload must not land on the instance that replaced us.
             if self._entry_released:
@@ -3889,16 +3888,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _schedule_next_cycle(self, await _run_what_if(solve_gate.gate_for(self), extras, _interval_in_force(self), self.hass))
             return await _with_sensor_advisor(self, self._build_data_dict())
         except (UpdateFailed, ConfigEntryAuthFailed):
-            # #216 (D10-09): the raiser — the Tibber outage latch — already
-            # logged this failure once, at the severity its state machine
-            # chose (ERROR on the transition, DEBUG after). Re-logging it
-            # here, with a traceback, on every poll defeated the latch: a
-            # day-long outage printed the same ERROR on every cycle.
+            # #216 (D10-09): the raiser -- the Tibber outage latch -- has logged this
+            # failure once. Logging it here on every poll would defeat the latch.
             raise
         except Exception as err:
             _fail_update_held(err)
         finally:
             if not (actuated or self._entry_released):  # failed read still hands back (#4398)
+                await _best_effort_cycle_step(functools.partial(boost.carry_out, self, self._mode, self._fixed_mode_action, self._actuate_plan), "Fixed mode skipped: %s")
                 await _best_effort_cycle_step(functools.partial(_async_hand_back, self), "Let-go hand-back skipped: %s")
             if not self._entry_released:  # a cycle that raised before its step tail still follows (#3897)
                 await _best_effort_cycle_step(functools.partial(self._legionella.follower.async_follow_missed, pump_arbiter.state_for(self).tail_lock), "Disinfection follower skipped: %s")
@@ -4137,7 +4134,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             prepare=lambda: self._resolve_away(),
             planning=lambda limits: self._note_blocked_channels(limits),
             run_solver=lambda optimizer, inputs: _await_optimize(self.hass, optimizer, inputs),
-            fixed_mode=lambda: boost.adopt_plan(self, self._fixed_mode_action()),
+            fixed_mode=lambda: boost.adopt_plan(self, self._fixed_mode_action(), self._mode),
             note_release=lambda result, pinned: _record_manual_release(result, pinned),
             issued=lambda at, horizon, meta: self._record_issued_forecast(at, horizon, meta),
             landed=lambda result, at: self._solve_landed(result, at),
@@ -5282,12 +5279,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if not self._current_action or self._mode == MODE_OFF:
             return
         if stale:
-            # The plan's "cheap hour" may now be the peak: stop actuating, as with
-            # no plan, and the pump's own curve holds comfort until a solve succeeds.
-            # DEBUG, not latched: EVENT_PLAN_STALE announces it.
+            # The plan's "cheap hour" may now be the peak. DEBUG, not latched: EVENT_PLAN_STALE announces it.
             _LOGGER.debug("Plan is %.0f minutes old after %d failed solves; "
-                          "holding comfort on the pump's own curve instead of "
-                          "actuating it",
+                          "holding comfort on the pump's own curve instead of actuating it",
                           self._plan_age_minutes() or 0.0, self._solve_failures)
             return
 
