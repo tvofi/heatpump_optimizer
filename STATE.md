@@ -1,1 +1,1 @@
-01:3xZ PREP.md first version; patches and runs next.
+PREP.md and RESULT.md hold everything read; patches are pushed when their runs pass.
