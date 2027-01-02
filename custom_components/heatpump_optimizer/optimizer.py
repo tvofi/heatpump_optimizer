@@ -256,7 +256,7 @@ def _descent_pair(
     its end, and a descent priced with it stays where its start lay
     (measured by Bankaifan, pull request 3529). The duty-switch operand
     stays: every summand of it is a level or the smaller of two, never a
-    product. Unengaged, the pair handed in, unless peaks can tie.
+    product. Unengaged, the pair handed in; where peaks can tie, with the peak term alone relaxed.
     """
     if not (_engaged(opt) or _peaks_can_tie(opt)):
         return objective, objective_batch
@@ -397,7 +397,7 @@ def _shipped_and_received(
     the combined grid draw of each: at the shipped level, then as received.
 
     The two differ where a run's first steps or a pause's draw the learned
-    approach (``runs.received``, true objective only). They differ too where a
+    approach (``runs.received``; an engaged descent leaves it out with the starts). They differ too where a
     priced stop then keeps the compressor off for part of a step
     (``duty_legs.delivered_space``). With neither (and no minimum-mode-level clamp), the received draw is the
     shipped array itself. Space is
@@ -408,7 +408,7 @@ def _shipped_and_received(
     if dhw is not None and opt.config.clamp_planned_levels and not descent:
         dhw = project_planned_levels(
             dhw, opt.model.params.min_electrical_power, opt.model.params.max_electrical_power)
-    received = space if descent else runs.received(space, 0.0 if dhw is None else dhw, opt._approach, dt=opt.config.dt_hours, p_max=opt.model.params.max_electrical_power)
+    received = space if descent and _engaged(opt) else runs.received(space, 0.0 if dhw is None else dhw, opt._approach, dt=opt.config.dt_hours, p_max=opt.model.params.max_electrical_power)
     if avail is not None and dhw is not None:
         received = duty_legs.delivered_space(received, dhw, avail, _duty_floor(opt))
     combined = _plus_term(space, dhw)

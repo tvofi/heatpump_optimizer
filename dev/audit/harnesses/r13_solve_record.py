@@ -108,13 +108,15 @@ def outlets(steps):
 
 
 def peaks(steps):
-    """Houses billed on the mean of their highest hours whatever the day: one and two zones, hot water, k, a start price or none, a flat
-    load beside the pump or an evening one."""
-    for zones, dhw, count, start, load, day in itertools.product((False, True), (False, True), (2, 3), (0.0, 0.5), ("flat", "evening"), ("winter_cold", "shoulder")):
-        yield (f"{2 if zones else 1} zone {'dhw' if dhw else 'no dhw'}, {'start price' if start else 'no start price'}/+k={count}, {load}, {day}",
+    """Houses billed on the mean of their highest hours whatever the day: one and two zones, hot water, k, a start price or none, a learned
+    approach or none, a flat load beside the pump or an evening one."""
+    for zones, dhw, count, start, load, day, approach in itertools.product(
+            (False, True), (False, True), (2, 3), (0.0, 0.5), ("flat", "evening"), ("winter_cold", "shoulder"), (False, True)):
+        yield (f"{2 if zones else 1} zone {'dhw' if dhw else 'no dhw'}, {'start price' if start else 'no start price'}{', approach' if approach else ''}"
+               f"/+k={count}, {load}, {day}",
                {"two_zone": zones, "dhw": dhw, "buffer_tank_volume": 0.0, "mixing_valve_mode": "none", "dhw_enabled": dhw, "two_zone_mode": "on" if zones else "off"},
                {"cycling_cost": start, "peak_price_per_kw": 60.0, "peak_threshold_kw": 2.0, "peak_count": count, "peak_distinct_days": False},
-               {"day": day, "load": load})
+               {"day": day, "load": load, "approach": approach})
 
 
 def exact_score(opt, result, n):

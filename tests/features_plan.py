@@ -13476,6 +13476,15 @@ _sr_pairs = [_sr_pair_moves(), _sr_pair_moves(peak_distinct_days=True, peak_coun
              _sr_pair_moves(peak_distinct_days=True), _sr_pair_moves(peak_price_per_kw=0.0)]
 R.check("only where the bill averages fewer peaks than the horizon offers does a solve without a start price leave the objective to descend (#5259)",
         _sr_pairs == [True, True, False, False, False], repr(_sr_pairs))
+def _sr_descent_heat(start_price):
+    opt = _DspOpt(_DspTM(_DspTP()), _DspCfg(cycling_cost=start_price))
+    opt._approach = _hdr_runs.Approach(np.array([3.0, 2.5]), np.array([1.0]), 0.0, 0.5)
+    plan = np.array([[0.0, 0.0, 2.0, 2.0, 2.0]])
+    return [np.array_equal(_dsp_om._shipped_and_received(opt, plan, None, None, descent)[2], plan) for descent in (None, _dsp_om._RELAXED)]
+
+
+R.check("a descent of a solve that prices no start takes the heat of the learned approach as the objective does; one that prices starts leaves it out",
+        [_sr_descent_heat(0.0), _sr_descent_heat(0.5)] == [[False, False], [False, True]], repr([_sr_descent_heat(0.0), _sr_descent_heat(0.5)]))
 _sr_ends_of = lambda count, dhw: _dsp_om._commit_runs(
     _DspOpt(_DspTM(_DspTP()), _DspCfg(peak_price_per_kw=60.0, peak_count=count, peak_distinct_days=False)), None,
     (None, None, lambda rows, *plan: np.sum(rows, axis=1) + len(plan), None), [np.array([[3.0, 3.0], [1.0, 2.0]]), np.zeros(2)], dhw, 1)[0].tolist()
