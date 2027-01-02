@@ -1,40 +1,19 @@
-Design review: revise 75aa7124c92b7260546219e78f402d2bb46a7e1b class-open
+Design review: revise e680d237d2afec86ae7735df026cb478e3f598d4 class-open
 
-Done. Live review, job e-one-record, base `main` 33fe6194ce. The change and the test for every open point stand in FOUND.md beside this file, under the same numbers.
-"Run": on the note's own `spike/jobs.py` at that commit with a scratch origin, or on the base's own code. "Read": by the text and the code.
-The shape holds: one queue, one record, one way out. The first six points are answered, and the answers hold. The note was frozen before the later ones were read. None asks for another shape: each is a check, a sentence or a reader that was missed.
+Done. Live review, job e-one-record, base `main` 33fe6194ce. Numbers, changes and tests: FOUND.md beside this file, written at the head before this one.
+The designer moved the note at 01:48Z and answered all 23 points it had read, each in the text, in the prototype or on the builder's list. Two sentences are left. Both reached it too late; neither asks for another shape.
 
 ## Blocks
 
-Part 1, the record and design reviews. 24, 3, 4 and 18 were tried together on a copy of the prototype (part1-changes.patch: 48 lines come, 8 go; part1-probe.py): their tests pass, and the designer's trials design, deliver, closerace, race and tell too.
-- 24 (Shape 3, 4). A reviewer that writes one more sign of life after `done`: the verdict leaves the board and the pass never closes it, so it is unseen again. It came with the answer to 1. The result must stand while RESULT.md is the one `done` pushed. Run.
-- 3 (Shape 3). A seat that types another's id: `say` and `done` never compare the seat with the claim. Its `done` is accepted, and the holder's STOP is shown to it and counts as read. Both must refuse. Run.
-- 4 (Shape 3). A seat whose call is cut after the push: a message counts as read before it is printed, and never comes again. Mark what the call before printed. Run.
-- 18 (Shape 1, 6). Every seat of a model, when one brief says `Rank: CP`: `take` ends in a traceback. `Silent: 1h` does it to `board`, which prints nothing and exits 1, the code for "something owed". `add` must refuse a wrong header. Run.
-- 6 (Order 1b). A design reviewer whose prompt (cloud_dispatch.py:448-452) names the command that 1b removes; prompts change in part 3. In part 3 replan.py:1023 reads `dispatch/<topic>` and is not in the list. Read.
-
-Part 3, the roster:
-- 7 (Shape 8). The lead, waiting for a second part: a group reads `in-progress` from its first claim until it is done, so after its first merge nobody is told that the next part is ready, and a merged group with an open carry loses the word `carries-open` that shows it. The word must end when the `Done:` commit is on main. Run for the line that stays silent (ledger.py), read for the other (roster_lib.py `derive_done`, replan.py:1209-1229).
-
-## Should change
-
-- 10. A reviewer whose head moves under him: `review_freeze` (cloud_relay.sh:588-611) reads `dispatched`, which goes, and is not in the list. Read.
-- 12. The refusals of `dispatch` and `dispatch_handoff` have no place before `add`. Read.
-- 14. The nonce also keeps two rounds' signed trees apart (bus.sh:656-660), and three programs read its line; none is listed. Read.
-- 15. A stop gets a second owner beside `BLOCKED.md`, which two programs read. Read.
-- 16. A refused `confirm` is tried for ever, on a merged pull request too; today three times, and never there. Read.
-- 17. An open job has no age; the claim needs a unique line, else two seats without a session id both win (run).
-- 19. `wait` has no limit, so a loop left in the background keeps a stopped seat alive and SILENT never comes; today's wait_for.sh ends after 270 s. Read.
-- 20. A seat behind the courier cannot claim: origin's answer comes minutes later, tonight more than ten. Read.
-- 21. Part 1 "waits for nobody", yet uses seat_name.sh and seats.py of R13-GATE-writer-reviewer, which are not on main. Two edges of the roster are not named. Read.
-- 22. The first promise (32 to 265 minutes) is never measured again. Read.
-- 23. The rules in CLAIM.md and what claim.sh adds to each brief lose their home in part 3. Read.
+- 24 (Shape 4), part 1. A reviewer that writes one more sign of life after `done`: the verdict leaves the board, the pass never closes it, and it is unseen again, which is what this group is to end. Run on this head's own `spike/jobs.py`, through its command line. The result must stand while RESULT.md is the one `done` pushed; only a `say` that changes RESULT.md takes it back. The change, tried: `result` in part1-changes.patch. Today's wait_for.sh has that stop.
+- 7, what is left (Shape 8), part 3. A group of several pull requests, this one for instance: it reads `handoff` from the close of its first fix job, also after that one is merged, so nobody is told that the next part is ready (ledger.py `design_builds` prints nothing at `handoff`, run), and a merged group with an open carry loses the word `carries-open`. The word must end when the `Done:` commit is on main; then the file and `derive_done` speak. Test: two parts, the first merged: owed again.
 
 decision: owner. No database at a count of 21 % against the line of 20 %: the designer chose so and says it; the brief of the group says the same. I did not count again.
 
 ## Followed and found right
 
-- 1 and 5, run again on the frozen prototype: a draft leaves the job held, and both wrong first lines are refused. 2, 8, 9 and 11 in the text; `confirm` is designed, not built, and the note says so.
+- Run again on this head's prototype, through the command line: 3, a stranger is refused; 4, a message cut off is shown again and `done` is refused while one is unread; 5, the grammar; 18, a wrong header is refused, and a broken brief stops neither `take` nor `board`.
+- In the text: 2, 8, 9, 11, 13 and 19; 6, 10, 12, 14 to 17 and 20 to 23 as work for the builder, with the part named. `confirm` and the derived stage are designed, not built, and the note says so.
 - Close moves queue, archive and design verdict in one push or not at all, each against its old commit; a record that moved is refused.
 - Two seats and one job: one wins, and a lost answer is read back. An origin that does not answer is exit 2.
 - The branch and file name of a delivered design verdict are those its readers use.
@@ -44,6 +23,6 @@ decision: owner. No database at a count of 21 % against the line of 20 %: the de
 
 ## Unread
 
-- Read but not run again: the replay of 250 jobs, the race, the sizes on disk. Not checked: the line counts under "Goes" (the functions it names are about 430 lines, so the other 1,500 must be tests, comments and pages), the 19 cases about a database, the new words of the policy pages, which do not exist yet.
+- The last version's text was read as a change against the one before, in two minutes, not whole. Read but not run again: the replay, the race, the sizes on disk. Not checked: the line counts under "Goes", the 19 cases about a database, the new words of the policy pages, which do not exist yet.
 
-Left: the designer's answers to the open points, then a second reading of only what changes.
+Left: those two sentences, then a second reading of only what changes.
