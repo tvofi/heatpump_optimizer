@@ -670,9 +670,9 @@ class ThermalLearning:
         )
         sample = emitter_learning.build_cycle_sample(params, state, cfg, reader, meter, watch=watch, separable=zone_learning.separable_zones(self, params), flags=flags)
         closed = self.emitter_learner.observe(params, sample)
-        strengths, evidence = self.emitter_learner.in_use(params)
-        if strengths and (strengths, evidence) != (params.emitter_output, params.emitter_evidence):
-            self._ports.publish(emitter_output=strengths, emitter_evidence=evidence)
+        strengths = self.emitter_learner.in_use(params)
+        if strengths and strengths != params.emitter_output:
+            self._ports.publish(emitter_output=strengths)
         if closed:
             await self.async_save()
 
@@ -814,8 +814,7 @@ class ThermalLearning:
             self.flow_bias = FlowCurveBias.from_dict(raw_flow)
         params = self._ports.params()
         self.emitter_learner.load(stored.get("emitter_output"), params, stored.get("emitter_evidence"), **_emitter_record_trust(self._ports.config()))
-        strengths, evidence = self.emitter_learner.in_use(params)
-        self._ports.publish(emitter_output=strengths, emitter_evidence=evidence)
+        self._ports.publish(emitter_output=self.emitter_learner.in_use(params))
 
     @_refuses_non_finite
     def _apply_cop_scale(self, scale: float) -> None:

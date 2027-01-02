@@ -935,7 +935,8 @@ def _bent_flows(
 def _written_flow_cap(p: ThermalParameters) -> float:
     """Maximum written flow cap: 45 C when any floor circuit sits behind the valve, 55 C otherwise."""
     h = house_emitters(p)
-    has_floor = any(c.slab is not None and not d for c, d in zip(h.circuits, h.direct))
+    has_floor = (any(g.emitter_kind == "slab" and not g.bypasses_valve for g in p.zone_groups) if p.nzone_active
+                 else any(c.slab is not None and not d for c, d in zip(h.circuits, h.direct)))
     cap = FLOOR_FLOW_MAX_C if has_floor else RADIATOR_FLOW_MAX_C
     return min(cap, p.pump_max_outlet_c or cap)
 
@@ -978,11 +979,10 @@ def nzone_flow_set(
         flows = _bent_flows(p, circs, zone_loss_kw_k, outdoor, targets, default, room_heat_kw)
     else:
         flows = _straight_flows(p, circs, zone_loss_kw_k, outdoor, targets, default, room_heat_kw)
-    if (p.emitter_evidence <= 0.0 and not p.emitter_output) or not p.valve_flow_written:
+    if p.emitters_rated or not p.valve_flow_written:
         return flows
-    limit, today = _written_flow_cap(p), replace(p, emitter_evidence=0.0, emitter_output=())
-    base = nzone_flow_set(today, zone_loss_kw_k, outdoor, valve_targets, room_heat_kw)
-    return [min(f, max(limit, b)) for f, b in zip(flows, base)]
+    cap = _written_flow_cap(p)
+    return [min(f, cap) for f in flows]
 
 
 def _nzone_steady(
