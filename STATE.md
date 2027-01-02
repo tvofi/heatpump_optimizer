@@ -1,16 +1,14 @@
 # State, R13-NZONE-VALVE-HOUSES (design)
 
 Done
-- Read: the brief, ADR-R13-013, the room law's approved design with both verdicts and its recut for valve houses, main's emitter learner and valve delivery, the notes on bare valves, known emitters and the thermostat.
-- Harness: `valve_houses.py` beside the room law's own `spike.py` and `kernel.c`. Same plant, weathers and law; the product's `EmitterLearner` and `ValveCurveShift` run in the loop; a plan every 30 minutes; ten days of today's code first. Its kernel gives the same numbers as the room law's (greatest difference 0.0). On `design/r13-nzone-valve-houses-wip`.
-- First rows, two weathers of nine: lifting the gate alone makes the small-emitter cell 17.6 and the sun cell 20.5 worse than today. With three readings put right (the thermostat's opening, the valve's curve from its outlet, the sun in the day's balance) the learner comes within 0-4 % of the truth in every cell; small emitter, small emitter at wanted and one room at 17 are then no worse than today, equal rooms and the sun are still open.
+- The note at 1597c59d6340c1b3d0609e72dbee5e6aa82e6364 on design/r13-nzone-valve-houses. Five cells over nine weathers at 30 minutes, with the gate of the note, a floor from both sides, the outlet 2 K low and high, seven days of history, the real valve 3 K off.
+- Both versions of the live review answered in the note.
+- The sunny row that read +2.68 against +1.53 on record: the approved spike itself prints +2.68 on this machine, so the loop here is right.
 
-Next
-- The five cells over the nine weathers (running), then the sun cell taken apart: the curve known exactly, the curve held longer than an hour, and the law with one figure wrong at a time.
-- The note, then RESULT.md.
+Next, for the fixer
+- Re-run the proof on the merged base, controlling only the rooms E3 admits; then the equal rooms at weather 0 (+4.8: the house is 15 % lighter than its options say).
+- The rows named open in the note.
 
 Ruled out
-- A second learner (the decision record says no). Lifting the gate by the house's name. Main's published bound for "known" (0.30) as the gate: three of four rooms stay above it after ten days though they are right within a few per cent.
-
-Open
-- Sun cell, weather 0, a plan every 2 h: today's code matches the record, the law reads +2.68 against +1.53 on record. Cause not known; the room law's own script is queued for that row.
+- A second learner. Main's bound of 0.30 for "known". Commands that may fall at every plan (1 to 2 in the sunny cell). The sun in the day's balance: it pays nothing. Main's limit of the curve's shift to rooms under target: it cost 2.9 in the sunny cell.
+- Two forms of the outlet rule that lean on the learned slope: they found 13.8 and 8.4 K instead of 2.0.
