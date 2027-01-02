@@ -675,7 +675,8 @@ def watch_change(
     @callback
     def _changed(event: Any) -> None:
         old, new = (event.data.get(key) for key in ("old_state", "new_state"))
-        if (held := standing()) is not None:
+        held: Standing | None = standing()
+        if held is not None:
             away = getattr(new, "state", None) in (None, "unavailable", "unknown")
             held.saw(shown(old), shown(new), by_person(new), away, tolerance(), dt_util.utcnow().timestamp())
     unsubscribe = async_track_state_change_event(hass, [entity_id], _changed)
