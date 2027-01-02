@@ -16556,6 +16556,18 @@ R.check("step 2 edges: no planned starts before a plan or without a count; what 
         and _hpr_codes("setup", R={"setup_check": _HP_CHECK}, C={"update_failed": True}) == ["no_finding"]
         and [_hp_report._shown("number", v, ()) for v in (True, None, 2, 2.50, "x")] == [None, None, "2", "2.5", None] and _hp_report._shown("code", True, {"True"}) is None, "")
 
+
+async def _hpr_texts(hass, language, category, integrations=None):
+    return {"services": {"component.heatpump_optimizer.services.set_mode.name": "Set Optimizer Mode", "component.heatpump_optimizer.services.set_mode.description": "no",
+                         "component.heatpump_optimizer.services.set_mode.fields.mode.name": "no"},
+            "exceptions": {"component.heatpump_optimizer.exceptions.k.message": "Refused."}}.get(category, {})
+
+
+with _hp_patch(_hp_page, "async_get_translations", _hpr_texts):
+    _hpr_own4 = _hp_asyncio.run(_hp_page._words(_hpr_rh, "en"))
+R.check("an action is named by its own name, never by a field's, and a refusal by its message",
+        _hpr_own4._own["action"] == {"set_mode": "Set Optimizer Mode"} and _hpr_own4._refusals == {"k": "Refused."}, f"{_hpr_own4._own['action']}")
+
 from heatpump_optimizer import services as _ar_services  # noqa: E402
 
 
