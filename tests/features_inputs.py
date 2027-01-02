@@ -7348,21 +7348,11 @@ R.check(
 )
 
 # --- R13-SEAM-READINGS: when a slot is in use, and one reader for its value, its age and whether it can be true
-import inspect as _sr_inspect  # noqa: E402
-import math as _sr_math  # noqa: E402
-from types import SimpleNamespace as _sr_NS  # noqa: E402
-from heatpump_optimizer import coordinator as _sr_cm, cycle_draw as _sr_cd, fault_hold as _sr_fh, flow_lift as _sr_fl  # noqa: E402
-from heatpump_optimizer import flow_meter as _sr_fm, inputs as _sr_in, pump_arbiter as _sr_pa, pv_forecast as _sr_pvf  # noqa: E402
-from heatpump_optimizer import quiet_windows as _sr_quiet, room_source as _sr_rs, setup_slots as _sr_slots, slot_use as _sr_use  # noqa: E402
-from heatpump_optimizer.battery import VirtualBattery as _SrBattery  # noqa: E402
-from heatpump_optimizer.defrost import derate_from_duty as _sr_derate  # noqa: E402
-from heatpump_optimizer.dhw_schedule import overlap_fraction as _sr_overlap  # noqa: E402
-from heatpump_optimizer.rooms import RoomReading as _SrRoom  # noqa: E402
-from heatpump_optimizer.thermal_model import ThermalState as _sr_State  # noqa: E402
-from heatpump_optimizer import zone_learning as _sr_zl  # noqa: E402
+R.section("an optional slot's failure is a problem while something stands on it, and its reading is delivered either way")
+from heatpump_optimizer import coordinator as _sr_cm, inputs as _sr_in, room_source as _sr_rs  # noqa: E402
+from heatpump_optimizer import setup_slots as _sr_slots, slot_use as _sr_use  # noqa: E402
 from heatpump_optimizer.zone_groups import ZoneGroupSpec as _SrGroup  # noqa: E402
 
-R.section("an optional slot's failure is a problem while something stands on it, and its reading is delivered either way")
 #: The page leaves the detection's own box ticked when the furnace is unticked.
 _SR_COLD = {"wood_furnace_enabled": False, "external_heat_detection_enabled": True}
 _SR_FIRE, _SR_HYBRID = {"wood_furnace_enabled": True, "external_heat_detection_enabled": True}, {"hybrid_source_enabled": True}
@@ -7552,6 +7542,9 @@ for _sr_kw_at in (0.1, 0.101, -0.1, -0.101):
 R.check("a stand counts only over the standby threshold, drawn or fed in", _sr_stands == [0.0, 9.0, 0.0, 9.0], str(_sr_stands))
 
 R.section("one reader, one clock")
+import inspect as _sr_inspect  # noqa: E402
+from heatpump_optimizer import fault_hold as _sr_fh, pump_arbiter as _sr_pa, quiet_windows as _sr_quiet  # noqa: E402
+
 R.check("the entity reader has no clock of its own: a caller that hands none is refused (D14-s3-02)",
         _sr_inspect.signature(_sr_in.entry_reader).parameters["now"].default is _sr_inspect.Parameter.empty)
 _sr_makers = sorted(p.name for p in _OvPath(_sr_in.__file__).parent.glob("*.py") if _ov_re.search(r"(?<!class )\bInputReader\(", p.read_text()))
@@ -7572,6 +7565,8 @@ R.check("the silent ceiling asked without a cycle's reader still reads its meter
         _sr_quiet._power_entity_kw("sensor.p", FakeHass({"sensor.p": FakeState("2", unit="kW", last_updated=datetime.now(UTC))}).states.get) == 2.0)
 
 R.section("what a reading may be, and what a lost one leaves")
+from heatpump_optimizer import cycle_draw as _sr_cd, flow_lift as _sr_fl, flow_meter as _sr_fm, pv_forecast as _sr_pvf  # noqa: E402
+
 _SR_TP = {_in_const.CONF_THERMAL_POWER_ENTITY: "sensor.h"}
 _sr_heat = {run: _sr_fm.read_heat_output_kw(_InReader(FakeHass({"sensor.h": FakeState("9", unit="kW")}), _SR_TP), _SR_TP, None, run)
             for run in (_sr_fm.RUN_UNSEEN, _sr_fm.RUN_METERED, _sr_fm.RUN_STOPPED, None)}
@@ -7694,7 +7689,11 @@ R.check("the floor return seeds the slab by this cycle's mode: in the first heat
         _sr_slabs["DHW", "heat"][0] == 0.0 and _sr_slabs["DHW", "heat"][1] == _sr_slabs["heat", "heat"][0] > 1.0
         and _sr_slabs["heat", "DHW"][1] == 0.0 < _sr_slabs["heat", "heat"][1], str(_sr_slabs))
 
-R.section("rooms, room sources and one clamp")
+R.section("a zone is read by its rooms")
+from heatpump_optimizer import zone_learning as _sr_zl  # noqa: E402
+from heatpump_optimizer.rooms import RoomReading as _SrRoom  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalState as _sr_State  # noqa: E402
+
 _SR_ZONES = (_SrGroup("a", "A", rooms=("climate.a",)), _SrGroup("b", "B", rooms=("climate.b", "climate.c")), _SrGroup("c", "C"),
              _SrGroup("d", "D", rooms=("climate.b",), sensor_entity="sensor.d"))
 _SR_LIST = (_SrRoom("climate.a", 19.0), _SrRoom("climate.b", 20.0), _SrRoom("climate.c", 22.0))
@@ -7725,6 +7724,10 @@ R.check("what the plan starts on keeps the living room's reading where the learn
         == [(21.0, 20.0, 18.5, 18.0), (21.0, 20.7, 18.5, 18.0)]
         and _sr_zl.carry(_sr_zp, replace(_sr_base, zone_temperatures=None), {}, _sr_gw.seen)["zone_temperatures"] is None, str(_sr_gw.seen))
 
+R.section("both room sources through one reader, and one clamp")
+import math as _sr_math  # noqa: E402
+from heatpump_optimizer.defrost import derate_from_duty as _sr_derate  # noqa: E402
+from heatpump_optimizer.dhw_schedule import overlap_fraction as _sr_overlap  # noqa: E402
 _SR_HW = {"sensor.as": "70", "sensor.bs": "50", "sensor.ap": "1", "sensor.bp": "2", "binary_sensor.af": "on", "binary_sensor.bf": "off"}
 
 

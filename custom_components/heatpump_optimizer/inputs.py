@@ -236,7 +236,7 @@ class InputHealth:
             out.append(
                 {
                     "input": reading.key,
-                    "entity_id": reading.entity_id,
+                    "entity_id": str(reading.entity_id),
                     "problem": reading.problem,
                     "age_minutes": (
                         round(reading.age_minutes, 1)
