@@ -82,6 +82,7 @@ A14  setup does not block the event loop                   1           partial
 A15  the loop keeps ticking through the options flow       #1758       done
 A16  the debug bundle through HA's serializer, capped      #1940       done
 A17  a finished solve is published before anything else    v11.1.1     done
+A18  a notice reaches an automation's event, in words       ADR-011     done
 ===  ====================================================  ==========  =======
 
 A3's named set is the §4 A3 row of the production-escape analysis, counted at
@@ -277,6 +278,7 @@ A11_INSIDE = (
 A12_INSIDE = ("a12:migrates",)
 A13_INSIDE = ("a13:currency",)
 A16_INSIDE = ("a16:debug_inline", "a16:debug_capped")
+A18_INSIDE = ("a18:message_told", "a18:message_waits")
 # Demanded by name from tests/entities.py.
 PUB_INSIDE = (
     "pub:quiet",
@@ -406,6 +408,7 @@ INSIDE_CHECKS = (
     *A12_INSIDE,
     *A13_INSIDE,
     *A16_INSIDE,
+    *A18_INSIDE,
     *PUB_INSIDE,
     *HB_INSIDE,
 )
@@ -455,7 +458,7 @@ DEPRECATED_USE = re.compile(r"The deprecated \w+ \S+ was \w+ from (\w+)\.")
 # "the integration raised nothing", because a defaults-only entry with no
 # lower-floor sensor and no legionella schedule legitimately raises others, and
 # a check that failed on those would become pressure to weaken it later.
-# solve_worker_fallback is #515's: with an in-process fallback in place a
+# solve_worker_fallback is #515's, a line held in the log (``messages``): with an in-process fallback in place a
 # worker that can unpickle nothing still produces a plan, so without this the
 # plan checks alone would call a degraded install healthy.
 SOLVE_REPAIRS = frozenset({"solve_failures", "solve_worker_fallback"})
@@ -1910,6 +1913,28 @@ async def _async_service_raised(hass, service: str, data: dict) -> bool:
     return False
 
 
+async def _async_check_a18(checks: Checks, hass, entry) -> None:
+    """A notice raised between two cycles: the registry's own event, the loaded texts and the action, none of which the stub has."""
+    from homeassistant.core import callback
+    from homeassistant.util import dt as dt_util
+
+    issues, notifier, messages = _prod_mod("issues"), _prod_mod("notifier"), _prod_mod("messages")
+    steady, messages.STEADY = messages.STEADY, timedelta(0)
+    told, since = [], dt_util.utcnow()
+    stop = hass.bus.async_listen(notifier.EVENT_MESSAGE, callback(lambda event: told.append(dict(event.data))))
+    issues.set_issue(hass, "freq_watchdog", True, entry_id=entry.entry_id)
+    await asyncio.sleep(1.0)
+    reply = await hass.services.async_call(
+        PACKAGE_NAME, "get_messages", {"since": since.isoformat(), "groups": ["pump"]}, blocking=True, return_response=True)
+    stop()
+    messages.STEADY = steady
+    issues.clear_issue(hass, "freq_watchdog", entry.entry_id)
+    said = [m for m in told if "freq_watchdog" in m["id"]]
+    title = json.loads((Path(issues.__file__).parent / "strings.json").read_text())["issues"]["freq_watchdog"]["title"]
+    checks.check("a18:message_told", len(said) == 1 and title in said[0]["message"], f"told {told}")
+    checks.check("a18:message_waits", [m["id"] for m in reply["messages"]] == ["freq_watchdog"], f"answered {reply}")
+
+
 async def _async_check_a11(checks: Checks, hass) -> None:
     check_a11_raised(
         checks,
@@ -3239,6 +3264,8 @@ def _check_plan(checks: Checks, hass, entry) -> None:
         repair for (domain, key) in ir.async_get(hass).issues for repair in SOLVE_REPAIRS
         if domain == PACKAGE_NAME and key.startswith(f"{repair}_")
     }
+    latch = importlib.import_module(f"custom_components.{PACKAGE_NAME}.log_latch")
+    raised |= {repair for key in latch._HELD_CONDITIONS.get(hass, {}) for repair in SOLVE_REPAIRS if key.startswith(f"{repair}:")}
     checks.check(
         "plan:no_solve_repair",
         not (raised & SOLVE_REPAIRS),
@@ -3281,6 +3308,7 @@ async def _inside(seed: dict, budget: float) -> int:
         entry = await _async_check_a9(checks, hass, entry)
         await _async_check_pub(checks, hass, entry)
         await _async_check_a11(checks, hass)
+        await _async_check_a18(checks, hass, entry)
         await _async_check_a8(checks, hass, seed, entry)
     _write_probe_marker(BLOCKING_PROBE_BEGIN)
     _provoke_lazy_on_loop()

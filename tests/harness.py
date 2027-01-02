@@ -36,6 +36,7 @@ for _d in (_TESTS_DIR, _HASTUB_DIR):
 os.environ["PYTHONPATH"] = os.pathsep.join(_env_pp)
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.core import CoreState
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from heatpump_optimizer.thermal_model import ThermalParameters
 
@@ -179,6 +180,15 @@ class FakeBus:
 
     def __init__(self) -> None:
         self.listeners: list[tuple[str, object]] = []
+        #: every event fired, as ``(type, data)``; no listener is called
+        self.fired: list[tuple[str, dict]] = []
+
+    def async_fire(self, event_type, event_data=None):
+        self.fired.append((event_type, dict(event_data or {})))
+
+    def async_listen(self, event_type, listener):
+        """A standing listener, kept and removed as a one-shot one is."""
+        return self.async_listen_once(event_type, listener)
 
     def async_listen_once(self, event_type, listener):
         entry = (event_type, listener)
@@ -245,6 +255,7 @@ class FakeHass:
         # of the two an import goes through, so a fake that merged them
         # could not tell a fixed call site from the blocking one.
         self.import_jobs = []
+        self.state = CoreState.running
 
     def async_create_task(self, coro, name=None, eager_start=True):
         # Upstream's signature (``name``, ``eager_start``); either way the task
@@ -649,6 +660,13 @@ def notice_key(issue_id: str) -> str:
     """The notice a registry id is, less the entry that owns it (``issues.notice_id``): one a test built."""
     return next((issue_id.removesuffix(f"_{e}") for e in sorted(ENTRY_IDS, key=len, reverse=True)
                  if issue_id.endswith(f"_{e}")), issue_id)
+
+
+def log_rows(hass, row: str) -> list[str]:
+    """The lines ``hass`` holds in the log now for a log row of ``messages`` (``issues.set_issue``), by their keys."""
+    # one latch a spelling of the package a test imported it under
+    latches = [m for name, m in list(sys.modules.items()) if name.endswith("heatpump_optimizer.log_latch")]
+    return sorted(key for latch in latches for key in latch._HELD_CONDITIONS.get(hass, {}) if key.startswith(row))
 
 
 class FakeEntry:

@@ -1,8 +1,30 @@
 """Minimal stand-in for ``homeassistant.core``."""
 
 
+import enum
+
+
+class CoreState(enum.Enum):
+    """Upstream's states of a run."""
+
+    not_running = "NOT_RUNNING"
+    starting = "STARTING"
+    running = "RUNNING"
+    stopping = "STOPPING"
+    final_write = "FINAL_WRITE"
+    stopped = "STOPPED"
+
+
 class HomeAssistant:
     pass
+
+
+class Event:
+    """One fired event: its type and its data."""
+
+    def __init__(self, event_type, data=None) -> None:
+        self.event_type = event_type
+        self.data = data or {}
 
 
 class Context:

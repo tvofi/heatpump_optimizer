@@ -16,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 
 from harness import (
     ENTRY_IDS,
+    log_rows,
     notice_key,
     SEPARATE_TANK, named, _LEARN_OLD, LEARNERS_CODE, learners_of, EndedTask, FakeHass, FakeState, Results, UTC, SHIPPED_CATALOGUES, TRANSLATED_LANGS, learn_lower, lower_split, minutes_ago,
     set_lower_split, with_config, with_rows, horizon as _rows_horizon,
@@ -10957,23 +10958,20 @@ R.check(
 
 # 9. And the user is told the zone is modelled rather than measured, because a
 #    plausible number with nothing behind it is what made this hard to see.
-_owner_issues = [
-    i for i in getattr(_owner.hass, "issues", [])
-    if notice_key(i[1]) == "lower_floor_modelled"
-]
+from heatpump_optimizer import notifier as _lfm_notifier  # noqa: E402
+
+
+def _lfm_setup(coord):
+    """What the entry's set-up says of a configuration that leaves something unmeasured."""
+    _lfm_notifier.note_unmeasured(coord.hass, coord.entry, coord.effective_config)
+
+
+_lfm_setup(_owner)
 R.check(
-    "an unmeasured lower zone raises the repair issue",
-    len(_owner_issues) == 1
-    and _owner_issues[0][2].get("translation_key") == "lower_floor_modelled",
-    f"{_owner_issues}",
-)
-_asyncio.run(_owner._update_current_state())
-R.check(
-    "raised once, not once per cycle",
-    len([
-        i for i in getattr(_owner.hass, "issues", [])
-        if notice_key(i[1]) == "lower_floor_modelled"
-    ]) == 1,
+    "an unmeasured lower zone is said in the log, and raises no repair",
+    log_rows(_owner.hass, "lower_floor_modelled") != []
+    and not [i for i in getattr(_owner.hass, "issues", []) if notice_key(i[1]) == "lower_floor_modelled"],
+    f"{log_rows(_owner.hass, 'lower_floor_modelled')}",
 )
 _measured_coord = _zone_coord(
     {**_owner_states, "sensor.lower": FakeState("20.4", unit="°C")},
@@ -10981,12 +10979,10 @@ _measured_coord = _zone_coord(
     lower_floor_temp_entity="sensor.lower",
 )
 _asyncio.run(_measured_coord._update_current_state())
+_lfm_setup(_measured_coord)
 R.check(
     "a configured thermometer raises nothing",
-    not [
-        i for i in getattr(_measured_coord.hass, "issues", [])
-        if notice_key(i[1]) == "lower_floor_modelled"
-    ],
+    log_rows(_measured_coord.hass, "lower_floor_modelled") == [],
 )
 _single = _Coord(
     _FakeHass(dict(_BASE)),
@@ -10998,12 +10994,10 @@ _single = _Coord(
     }),
 )
 _asyncio.run(_single._update_current_state())
+_lfm_setup(_single)
 R.check(
     "a single-zone house is never told about a zone it does not have",
-    not [
-        i for i in getattr(_single.hass, "issues", [])
-        if notice_key(i[1]) == "lower_floor_modelled"
-    ],
+    log_rows(_single.hass, "lower_floor_modelled") == [],
 )
 # 10. Clearing it, through the transition the integration ACTUALLY performs.
 #
@@ -11020,9 +11014,10 @@ _reload_states = {**_owner_states, "sensor.lower": FakeState("20.4", unit="°C")
 _before_reload = _zone_coord(_reload_states, floor_return_temp_entity="sensor.ret")
 _asyncio.run(_before_reload._update_current_state())
 _reload_hass = _before_reload.hass
+_lfm_setup(_before_reload)
 R.check(
-    "the notice is up before the sensor is assigned",
-    [notice_key(i[1]) for i in getattr(_reload_hass, "issues", [])] == ["lower_floor_modelled"],
+    "the line is held before the sensor is assigned",
+    len(log_rows(_reload_hass, "lower_floor_modelled")) == 1,
 )
 _after_reload = _Coord(
     _reload_hass,
@@ -11038,12 +11033,10 @@ _after_reload = _Coord(
     }),
 )
 _asyncio.run(_after_reload._update_current_state())
+_lfm_setup(_after_reload)
 R.check(
     "and assigning one clears it across the reload that follows",
-    not [
-        i for i in getattr(_reload_hass, "issues", [])
-        if notice_key(i[1]) == "lower_floor_modelled"
-    ],
+    log_rows(_reload_hass, "lower_floor_modelled") == [],
     "a fresh coordinator's flag starts False, so the clear must not be "
     "gated on it",
 )
@@ -28616,6 +28609,7 @@ _HPO_SERVICE_MAP = {
     "debug_collect": "handle_debug_collect",
     "reset_heat_loss_learners": "handle_reset_heat_loss", "factory_reset": "handle_factory_reset",
     "export_tuning_brief": "handle_export_tuning_brief", "suggest_settings": "handle_suggest_settings",
+    "get_messages": "handle_get_messages",
 }
 _hpo_hass = FakeHass()
 _asyncio.run(_ha_setup_component(_integ, _hpo_hass))
@@ -31041,9 +31035,9 @@ _tib._tibber_outage_cycles = 0
 _tib._prices = _pf_rows((-1, 0, 1, 2))
 _pf_raised = _pf_fetch("reauth", _pf_mod.PriceFailure("token refused", "auth", 401))
 R.check(
-    "null control: a refused token fails the update although prices still cover now, and raises no price_feed_stale repair",
-    type(_pf_raised).__name__ == "ConfigEntryAuthFailed" and "price_feed_stale" not in _pf_issue_ids(),
-    f"raised {_pf_raised!r}, issues {_pf_issue_ids()}",
+    "null control: a refused token fails the update although prices still cover now, and its repair does not say that planning goes on",
+    type(_pf_raised).__name__ == "ConfigEntryAuthFailed" and [i[2]["translation_key"] for i in _tib.hass.issues] == ["price_token_refused"],
+    f"raised {_pf_raised!r}, issues {_tib.hass.issues}",
 )
 _logging_pf.getLogger("heatpump_optimizer").removeHandler(_pf_handler)
 _tib.hass.issues = []
@@ -32800,7 +32794,7 @@ async def _st_failures():
         answer = await _st_ask(coord, {"min_temp": 18.5}, steady=True)
         out["streak"] = _st_cmod.solve_gate.gate_for(coord).worker_fallbacks - before
         out["unavailable_answer"] = (seams.counts(), _ST_KEY in answer, answer.get("error"))
-    _st_cmod._clear_worker_fallback(coord.hass, entry_id)
+    _st_cmod.issues.clear_issue(coord.hass, "solve_worker_fallback", entry_id)
     # The pair times out: the answer stands without the figure, nothing kept.
     coord = await _st_coord(extra={"main_fuse_amperes": 20, "main_fuse_phases": 3})
     record = _solve_record_now(coord)
@@ -42586,6 +42580,7 @@ _GER_REQUIRED = {
     "debug_collect": {"action": "status"},
     "assign_entity": {"key": "outdoor_temp_entity", "entity_id": ""},
     "apply_topology": {"layout": "no_valve"}, "factory_reset": {"scope": "settings"}, "suggest_settings": {"answer": "{}"},
+    "get_messages": {"since": "2027-01-01T22:00:00+00:00"},
 }
 _ger_actions = sorted(_et_idle.services.async_services()[_DOMAIN])
 _ger_bad, _ger_unreached = [], []
@@ -42982,7 +42977,8 @@ for _et_label, _et_path in (
     ),
 ):
     with open(_et_path, encoding="utf-8") as _et_fh:
-        _ET_FILES[_et_label] = _et_json.load(_et_fh).get("exceptions", {})
+        _ET_FILES[_et_label] = {  # less the notifier's sentences, which nothing raises (tests/features_surface.py)
+            k: v for k, v in _et_json.load(_et_fh).get("exceptions", {}).items() if not k.startswith("message_")}
 
 R.check(
     "every raised exception key exists in strings.json and every translation",
@@ -46631,7 +46627,7 @@ class _G511LogSink(_g511_logging.Handler):
 def _g511_solve(coord, optimizer):
     """``_await_optimize`` with the warnings it emitted and the hass it used."""
     hass, sink = _G511Hass(), _G511LogSink()
-    logger = _g511_logging.getLogger(coord.__name__)
+    logger = _g511_logging.getLogger(coord.__package__)
     logger.addHandler(sink)
     try:
         outcome = _asyncio.run(coord._await_optimize(hass, optimizer, "STATE"))
@@ -46647,7 +46643,7 @@ def _g511_quiet(coord, hass, warned):
     return (
         hass.jobs == [coord._run_in_process]
         and warned == []
-        and [i for i in hass.issues if notice_key(i[1]) == "solve_worker_fallback"] == []
+        and log_rows(hass, "solve_worker_fallback") == []
     )
 
 
@@ -46668,23 +46664,10 @@ R.check(
     and "_G511LocalOptimizer" in _g511_warned[0].getMessage(),
     f"got {[r.getMessage() for r in _g511_warned]!r}",
 )
-_g511_notice = [i for i in _g511_hass.issues if notice_key(i[1]) == "solve_worker_fallback"]
 R.check(
-    "and raises a repair notice the way solve_failures does",
-    len(_g511_notice) == 1
-    and _g511_notice[0][2].get("translation_key") == "solve_worker_fallback"
-    and _g511_notice[0][2].get("is_persistent") is True
-    and _g511_notice[0][2].get("severity") == "warning"
-    and "_G511LocalOptimizer"
-    in _g511_notice[0][2].get("translation_placeholders", {}).get("cause", ""),
-    f"got {_g511_notice!r}",
-)
-R.check(
-    "and that notice carries a documentation link",
-    _g511_notice
-    and _g511_notice[0][2].get("learn_more_url")
-    == "https://github.com/tvofi/heatpump_optimizer",
-    f"got {_g511_notice!r}",
+    "and it is a line in the log, held while it lasts, not a repair: nothing in it waits for the owner (ADR-R13-011)",
+    log_rows(_g511_hass, "solve_worker_fallback") != [] and _g511_hass.issues == [],
+    f"{log_rows(_g511_hass, 'solve_worker_fallback')} {_g511_hass.issues}",
 )
 
 # Null control: with a job the child CAN resolve, the process route must still
@@ -46826,7 +46809,7 @@ R.section("#1755 — the worker-fallback streak and cause are per entry, not per
 # The #783 cap counted consecutive in-process fallbacks in
 # one hass.data slot and latched the repair-issue cause in the
 # module global _WORKER_FALLBACK_CAUSE -- BOTH one per hass. A successful
-# process solve in entry B ran _clear_worker_fallback, which reset entry A's
+# process solve in entry B ended the line, which reset entry A's
 # streak and deleted A's issue. With two entries on one hass and a failure
 # specific to A's job, A's cap never engaged: A held the GIL every interval,
 # unbounded, and its issue flapped. Keying both by entry id makes A cap on its
@@ -46859,7 +46842,7 @@ def _g1755_run(coord, hass, order):
                 inproc += 1
             if isinstance(err, _G783Failed):
                 capped += 1
-    issue = any(i[1] == "solve_worker_fallback_A" for i in hass.issues)
+    issue = log_rows(hass, "solve_worker_fallback:A") != []
     return inproc, capped, issue
 
 
@@ -46876,10 +46859,9 @@ R.check(
     f"so A solved in-process all {_g783_cap + 2} intervals and never capped",
 )
 R.check(
-    "and A's repair issue survives B's successes rather than flapping (#1755)",
+    "and A's log line stays held through B's successes rather than flapping (#1755)",
     _g1755_issue,
-    "the cause latch was per hass, so B's _clear_worker_fallback deleted A's "
-    "issue every interval; each entry's notice is its own",
+    "B's recovery ended A's line; each entry's is its own",
 )
 R.check("#4469: neither entry's streak is held in hass.data", not {"A", "B"} & {
     k for held in getattr(_g1755_hass, "data", {}).values() if isinstance(held, dict) for k in held})
@@ -46894,85 +46876,54 @@ R.check(
     f"solo in-process={_g1755_solo_inproc}, capped={_g1755_solo_capped}",
 )
 
-# Review round 1, item 3: an entry REMOVED while its worker-fallback cause was
-# latched left the key in _WORKER_FALLBACK_CAUSES forever -- nothing cleared it on
-# unload -- so the shared solve_worker_fallback issue could never be withdrawn by
-# the surviving entries, and one key leaked per removed entry. The "A's issue
-# survives B's successes" check above cannot tell *survives because A still fails*
-# from *survives because A is gone*; this drives the unload path to separate them.
-# A latches, A is released, then a surviving entry B fails and recovers: the issue
-# must withdraw and no key may leak. Uses the harness-spelling module that
-# _solve_coord's Coord is built from, so the latch dict is the one its
-# _release_registrations clears.
+# An entry removed while its worker had failed leaves no line held, and a surviving entry's failure still ends.
 from heatpump_optimizer import coordinator as _g1755leak  # noqa: E402
 
 
 def _g1755_leak():
-    coord = _solve_coord()
-    hass = coord.hass
-    eid = coord.entry.entry_id
-    cm = _g1755leak
-    cm._WORKER_FALLBACK_CAUSES.clear()
-    hass.issues = []
-    # A latches its cause (and the shared issue) on a fallback.
-    cm._note_worker_fallback(hass, cm.ProcessWorkerUnavailable("A boom"), eid)
-    latched = eid in cm._WORKER_FALLBACK_CAUSES
-    # A is REMOVED: the unload path runs (async_on_unload and async_shutdown both
-    # route through _release_registrations).
+    coord, cm = _solve_coord(), _g1755leak
+    hass, eid = coord.hass, coord.entry.entry_id
+    cm.issues.note_worker_fallback(hass, cm.ProcessWorkerUnavailable("A boom"), eid)
+    seen = [log_rows(hass, "solve_worker_fallback")]
     coord._release_registrations()
-    cm.issues.withdraw(hass, eid)
-    leaked = eid in cm._WORKER_FALLBACK_CAUSES
-    # A surviving entry B fails then recovers; with A's latch dropped the shared
-    # issue must withdraw and no key may remain.
-    cm._note_worker_fallback(hass, cm.ProcessWorkerUnavailable("B boom"), "B")
-    cm._clear_worker_fallback(hass, "B")
-    issue_survives = any(i[1].startswith("solve_worker_fallback") for i in hass.issues)
-    keys = sorted(map(str, cm._WORKER_FALLBACK_CAUSES))
-    cm._WORKER_FALLBACK_CAUSES.clear()  # leave no residue for later checks
-    return latched, leaked, issue_survives, keys
+    seen.append(log_rows(hass, "solve_worker_fallback"))
+    cm.issues.note_worker_fallback(hass, cm.ProcessWorkerUnavailable("B boom"), "B")
+    seen.append(log_rows(hass, "solve_worker_fallback"))
+    cm.issues.clear_issue(hass, "solve_worker_fallback", "B")
+    return eid, [*seen, log_rows(hass, "solve_worker_fallback")]
 
 
-_g1755_latched, _g1755_leaked, _g1755_issue_survives, _g1755_keys = _g1755_leak()
+_g1755_eid, _g1755_rows = _g1755_leak()
 R.check(
-    "a released entry drops its worker-fallback latch, so a removed entry cannot "
-    "hold the shared issue or leak a key (#1755, review round 1)",
-    _g1755_latched and not _g1755_leaked and not _g1755_issue_survives
-    and _g1755_keys == [],
-    f"A latched={_g1755_latched}; after release A's key leaked={_g1755_leaked}; "
-    f"issue survives all-live-healthy={_g1755_issue_survives}; latched keys="
-    f"{_g1755_keys}. At round-1 head _release_registrations left the latch, so "
-    "A's key leaked and B's recovery could not withdraw the issue.",
+    "a released entry holds no worker-fallback line, and a surviving entry's ends with its recovery (#1755)",
+    _g1755_rows == [[f"solve_worker_fallback:{_g1755_eid}"], [], ["solve_worker_fallback:B"], []],
+    f"{_g1755_rows}",
 )
 
 
-# The notice is raised once per distinct cause PER ENTRY. Two entries failing
-# each hold a notice of their own, and re-raising one on every interval would
-# be an update event and a store save per interval in real HA (#1755). The stub
-# replaces an issue in place, so count the calls to set_issue.
+# Two entries failing each cycle say so once per cause and entry.
 def _g1755_raises():
-    cm, hass, causes = _g1755leak, _G511Hass(), []
-    real = cm.issues.set_issue
-    cm._WORKER_FALLBACK_CAUSES.clear()
-    cm.issues.set_issue = lambda *a, **k: (
-        causes.append(k["placeholders"]["cause"]), real(*a, **k))
+    import logging
+    cm, hass, lines = _g1755leak, _G511Hass(), []
+    sink = logging.Handler(logging.WARNING)
+    sink.emit = lambda record: lines.append(record.getMessage())
+    logger = logging.getLogger("heatpump_optimizer.log_latch")
+    logger.addHandler(sink)
     try:
-        for _ in range(3):
+        for cause in ("boom", "boom", "other"):
             for eid in ("A", "B"):
-                err = cm.ProcessWorkerUnavailable(f"{eid} boom")
-                cm._note_worker_fallback(hass, err, eid)
+                cm.issues.note_worker_fallback(hass, cm.ProcessWorkerUnavailable(f"{eid} {cause}"), eid)
     finally:
-        cm.issues.set_issue = real
-        cm._WORKER_FALLBACK_CAUSES.clear()
-    return causes
+        logger.removeHandler(sink)
+    return lines
 
 
-_g1755_causes = _g1755_raises()
+_g1755_lines = _g1755_raises()
 R.check(
-    "two failing entries raise their notices once per cause, not once per "
-    "interval (#511's latch, keyed per entry by #1755)",
-    _g1755_causes == ["ProcessWorkerUnavailable: A boom",
-                      "ProcessWorkerUnavailable: B boom"],
-    f"set_issue causes over 3 intervals: {_g1755_causes!r}",
+    "two failing entries log once per cause, not once per interval (#511, #1755)",
+    [next((c for c in ("A boom", "B boom", "A other", "B other") if c in line), line) for line in _g1755_lines]
+    == ["A boom", "B boom", "A other", "B other"],
+    f"{_g1755_lines!r}",
 )
 
 # ---------------------------------------------------------------------------
@@ -47017,7 +46968,7 @@ def _g524_solve(optimizer):
     check that only asks "is it an exception" passes with the bug present.
     """
     hass, sink = _G511Hass(), _G511LogSink()
-    logger = _g511_logging.getLogger(_g511_coord.__name__)
+    logger = _g511_logging.getLogger(_g511_coord.__package__)
     logger.addHandler(sink)
     try:
         try:
@@ -47043,7 +46994,7 @@ R.check(
     _g524_hass.jobs == [_g511_coord._run_in_process]
     and not isinstance(_g524_err, _g511_unavailable)
     and _g524_warned == []
-    and [i for i in _g524_hass.issues if notice_key(i[1]) == "solve_worker_fallback"] == [],
+    and log_rows(_g524_hass, "solve_worker_fallback") == [],
     f"jobs={_g524_hass.jobs!r} raised={type(_g524_err).__name__} "
     f"warned={len(_g524_warned)} issues={_g524_hass.issues!r}",
 )
@@ -47487,7 +47438,7 @@ def _f15_spawn_fallback():
     return (
         out,
         [r.getMessage() for r in sink.records],
-        [i for i in hass.issues if notice_key(i[1]) == "solve_worker_fallback"],
+        log_rows(hass, "solve_worker_fallback"),
     )
 
 
@@ -47504,9 +47455,8 @@ R.check(
     f"outcome={_f15_fb_out!r} warnings={_f15_fb_warned!r}",
 )
 R.check(
-    "D1-s2-55: and the repair notice is raised, like every worker fallback",
-    len(_f15_fb_notice) == 1
-    and _f15_fb_notice[0][2].get("translation_key") == "solve_worker_fallback",
+    "D1-s2-55: and its line is held, like every worker fallback",
+    len(_f15_fb_notice) == 1,
     f"notices={_f15_fb_notice!r}",
 )
 
@@ -75124,24 +75074,11 @@ _UX4_ROOT = _ux4_Path(__file__).resolve().parent.parent
 _UX4_NOW = datetime(2026, 10, 2, 12, 0, tzinfo=timezone.utc)
 
 
-class _Ux4Bus:
-    def __init__(self):
-        self.fired = []
-
-    def async_fire(self, event_type, event_data=None):
-        self.fired.append((event_type, dict(event_data or {})))
-
-
-class _Ux4Hass:
-    def __init__(self):
-        self.bus = _Ux4Bus()
-
-
 class _Ux4Rig:
     """A notifier over a recording bus; persistence tasks are awaited in line."""
 
     def __init__(self, entry_id="ux4"):
-        self.hass = _Ux4Hass()
+        self.hass = FakeHass()
         self.entry_id = entry_id
         self.pending = []
         self.notifier = _ux4_mod.Notifier(self.hass, entry_id, self.pending.append)
@@ -75448,7 +75385,7 @@ R.check(
     "UX-4 a plan with no readable room temperature fires nothing; a stored "
     "value that is not text is dropped on load and the store stays at version 1",
     _ux4["blank_steps"] == [] and _ux4["blank_none"] == []
-    and _ux4["disk_after"] == {"sent": {}} and _ux4["disk_version"] == 1,
+    and _ux4["disk_after"]["sent"] == {} and _ux4["disk_version"] == 1,
     str((_ux4["blank_steps"], _ux4["disk_after"], _ux4["disk_version"])),
 )
 R.check(
@@ -75500,15 +75437,20 @@ R.check(
 def _ux4_wiring():
     class _Coord:
         def __init__(self):
-            self.listeners = []
+            self.listeners, self.entry = [], None
             self.data = _ux4_payload()
 
         def async_add_listener(self, cb, context=None):
             self.listeners.append(cb)
             return lambda: self.listeners.remove(cb)
 
+        effective_config = EntryConfig.from_mapping({"indoor_temp_entity": "sensor.indoor"})
+
+        def measured_beside_floor(self, now):
+            return 21.0, 20.0
+
     class _Entry:
-        entry_id = "ux4_wire"
+        entry_id, title = "ux4_wire", "Home"
 
         def __init__(self):
             self.unloads = []
@@ -75523,13 +75465,13 @@ def _ux4_wiring():
             return EndedTask()
 
     async def go():
-        hass, coord, entry = _Ux4Hass(), _Coord(), _Entry()
+        hass, coord, entry = FakeHass(), _Coord(), _Entry()
         await _ux4_mod.async_setup_notifier(hass, entry, coord)
         registered = len(coord.listeners)
         coord.data = _ux4_payload(plan_stale=True)
         for cb in list(coord.listeners):
             cb()
-        fired = list(hass.bus.fired)
+        fired = [e for e in hass.bus.fired if e[0] in _ux4_mod.EVENT_DATA]
         for fn in entry.unloads:
             fn()
         return registered, fired, len(coord.listeners)
@@ -75550,21 +75492,21 @@ _ux4_docs = (_UX4_ROOT / "docs/automations.md").read_text()
 _ux4_bp = (_UX4_ROOT / "blueprints/automation/notifications.yaml").read_text()
 R.check(
     "UX-4 every event the notifier can fire is documented in "
-    "docs/automations.md with each key of its data, and routed by the blueprint",
+    "docs/automations.md with each key of its data, and the blueprint routes the message, which holds them all",
     len(tuple(_ux4_mod.EVENT_DATA)) == 5
-    and all(f"`{ev}`" in _ux4_docs and f"event_type: {ev}" in _ux4_bp
-            for ev in tuple(_ux4_mod.EVENT_DATA))
+    and all(f"`{ev}`" in _ux4_docs for ev in (*_ux4_mod.EVENT_DATA, _ux4_mod.EVENT_MESSAGE))
     and all(f"`{key}`" in _ux4_docs
-            for keys in _ux4_mod.EVENT_DATA.values() for key in keys),
+            for keys in (*_ux4_mod.EVENT_DATA.values(), _ux4_mod.Message.__annotations__) for key in keys)
+    and f"event_type: {_ux4_mod.EVENT_MESSAGE}" in _ux4_bp,
     "an event or one of its data keys is missing from the docs or the blueprint",
 )
 R.check(
-    "UX-4 the blueprint takes a notify target, one toggle per event and quiet "
-    "hours that the comfort alert passes through",
+    "UX-4 the blueprint takes a notify target, a toggle for each kind of message and quiet "
+    "hours that what the owner must act on passes through",
     "notify_entity:" in _ux4_bp
     and _ux4_bp.count("selector:\n        boolean") >= 5
     and "quiet_start:" in _ux4_bp and "quiet_end:" in _ux4_bp
-    and _ux4_mod.EVENT_COMFORT_AT_RISK in _ux4_bp,
+    and "act_now" in _ux4_bp,
     "blueprints/automation/notifications.yaml lacks an input",
 )
 
@@ -102436,9 +102378,9 @@ def _sg_fallback_probe(stopping):
     async def _dead(*_a):
         raise _sg_cm.ProcessWorkerUnavailable("killed by the stop")
 
-    real = (_sg_cm._await_process, _sg_cm._note_worker_fallback)
+    real = (_sg_cm._await_process, _sg_cm.issues.note_worker_fallback)
     _sg_cm._await_process = _dead
-    _sg_cm._note_worker_fallback = lambda *a: notes.append(a)
+    _sg_cm.issues.note_worker_fallback = lambda *a: notes.append(a)
     if stopping:
         hass.data[solve_gate.WORKER_STOPPING] = True
     try:
@@ -102446,7 +102388,7 @@ def _sg_fallback_probe(stopping):
     except _sg_cm.ProcessWorkerUnavailable:
         out = "raised"
     finally:
-        _sg_cm._await_process, _sg_cm._note_worker_fallback = real
+        _sg_cm._await_process, _sg_cm.issues.note_worker_fallback = real
     return out, len(notes), hass.executor_jobs
 
 
@@ -102460,28 +102402,19 @@ R.check(
 )
 
 
-def _sg_clear_probe(latched):
-    deleted = []
-    real_delete, causes = _sg_cm.issues.ir.async_delete_issue, dict(_sg_cm._WORKER_FALLBACK_CAUSES)
-    _sg_cm.issues.ir.async_delete_issue = lambda _h, _d, issue: deleted.append(issue)
-    _sg_cm._WORKER_FALLBACK_CAUSES.clear()
-    _sg_cm._WORKER_FALLBACK_CAUSES.update(latched)
-    try:
-        _sg_cm._clear_worker_fallback(_SgHass(), "entry-a")
-    finally:
-        _sg_cm.issues.ir.async_delete_issue = real_delete
-        _sg_cm._WORKER_FALLBACK_CAUSES.clear()
-        _sg_cm._WORKER_FALLBACK_CAUSES.update(causes)
-    return deleted
-
-
-_sg_restored = _sg_clear_probe({})
-_sg_other = _sg_clear_probe({"entry-b": "OSError: x"})
+# A notice an earlier version left in Repairs for what is a log line now goes at the set-up, for every entry; the other
+# persistent ones keep their entry (``issues.adopt``).
+_sg_old = _SgHass()
+_sg_old.issues = [("heatpump_optimizer", i, {"translation_key": i, "is_persistent": True, "severity": "warning"})
+                  for i in ("solve_worker_fallback", "lower_floor_modelled", "accuracy_drift")]
+_sg_old.config_entries = FakeHass().config_entries
+_sg_old.config_entries.entries[:] = [FakeEntry(entry_id=e) for e in ("entry-a", "entry-b")]
+_sg_cm.issues.adopt(_sg_old)
 R.check(
-    "D1-s1-01: a healthy solve clears a fallback notice restored from before a restart, "
-    "with no cause latched in this process; null control, another entry's notice is never its to clear",
-    _sg_restored == _sg_other == ["solve_worker_fallback_entry-a"],
-    f"restored {_sg_restored}, other entry latched {_sg_other}",
+    "D1-s1-01: a fallback notice restored from before a restart leaves Repairs at the set-up; null control, "
+    "a notice that still is one goes to each entry",
+    sorted(i[1] for i in _sg_old.issues) == ["accuracy_drift_entry-a", "accuracy_drift_entry-b"],
+    f"{_sg_old.issues}",
 )
 
 

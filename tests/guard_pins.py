@@ -32,7 +32,7 @@ sys.path.insert(0, "custom_components")
 
 import heatpump_optimizer.legionella as legionella_mod
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
-from harness import ENTRY_IDS, notice_key, with_learners, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
+from harness import ENTRY_IDS, log_rows, notice_key, with_learners, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, UTC, learn_lower
 from heatpump_optimizer.dhw_learning import DhwProfileLearner
 from heatpump_optimizer.optimizer import _Horizon
 from heatpump_optimizer.thermal_model import ThermalState
@@ -2275,9 +2275,9 @@ def _crp_fallbacks(broken, cycles=10, user=False):
             mock.patch.object(co, "optimize_in_process",
                               lambda *a: solves.append(1) or "inproc-plan"):
         carried, ended = asyncio.run(run())
-    # The notice's cause latches under the solving entry, and only when it fell back.
-    latched = "crp" in co._WORKER_FALLBACK_CAUSES
-    co._clear_worker_fallback(hass, "crp")
+    # The line in the log is held under the solving entry, and only when it fell back.
+    latched = log_rows(hass, "solve_worker_fallback") == ["solve_worker_fallback:crp"]
+    co.issues.clear_issue(hass, "solve_worker_fallback", "crp")
     return len(solves), carried, ended if latched is broken and bool(gate.worker_fallbacks) is broken else (
         f"latched={latched} streak={gate.worker_fallbacks}")
 
@@ -16305,10 +16305,10 @@ def _r12_slow_device_last17_pins() -> dict[str, bool]:
         except coord_mod.ProcessWorkerUnavailable as exc:
             c1460_ok = "pipe dead" in str(exc)
 
-    # coordinator.py:1650 worker_stopping re-raises ProcessWorkerUnavailable without _note_worker_fallback
+    # coordinator.py:1650 worker_stopping re-raises ProcessWorkerUnavailable without a note of it
     noted = []
     async def _chk_c1650():
-        with mock.patch.object(coord_mod, "_await_process", lambda *_a: (_ for _ in ()).throw(coord_mod.ProcessWorkerUnavailable("gone"))),              mock.patch.object(solve_gate, "worker_stopping", lambda _h: True),              mock.patch.object(coord_mod, "_note_worker_fallback", lambda *_a: noted.append(1)):
+        with mock.patch.object(coord_mod, "_await_process", lambda *_a: (_ for _ in ()).throw(coord_mod.ProcessWorkerUnavailable("gone"))),              mock.patch.object(solve_gate, "worker_stopping", lambda _h: True),              mock.patch.object(coord_mod.issues, "note_worker_fallback", lambda *_a: noted.append(1)):
             try:
                 await coord_mod._await_optimize(None, None, None)
             except coord_mod.ProcessWorkerUnavailable:

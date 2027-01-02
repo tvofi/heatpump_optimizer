@@ -459,6 +459,11 @@ INVENTORY: dict[str, Entry] = {
         "reads the attribute an optimistic template select publishes (#4243)"
     ),
     # -- core ---------------------------------------------------------------
+    "homeassistant.core.CoreState": H("upstream's enum members and values"),
+    "homeassistant.core.Event": S(
+        "the event's type and data; upstream's origin, time and context are left out",
+        absent=("as_dict",),
+    ),
     "homeassistant.core.HomeAssistant": S(
         "a bare marker class. Tests use harness.FakeHass, never this",
         absent=("states", "config", "bus", "async_add_executor_job"),
@@ -599,6 +604,10 @@ INVENTORY: dict[str, Entry] = {
         "float(), which accepts a negative",
         issue="#577",
     ),
+    "homeassistant.helpers.config_validation.datetime": F(
+        "a datetime as it is, text by util.dt.parse_datetime, anything else vol.Invalid; "
+        "read at 2025.6.0 helpers/config_validation.py datetime"
+    ),
     "homeassistant.helpers.config_validation.config_entry_only_config_schema": S(
         "returns the configuration unchanged. Upstream logs an error and raises "
         "a repair issue when YAML carries the domain key, both of which need a "
@@ -698,6 +707,13 @@ INVENTORY: dict[str, Entry] = {
         "tracker does. Upstream needs an event loop, so what is pinned is the "
         "stub's own wiring"
     ),
+    # -- helpers.start ------------------------------------------------------
+    "homeassistant.helpers.start.async_at_started": U(
+        "calls back at once where hass.state is running, else records the callback on "
+        "hass.at_started for a test to fire, and returns a cancel that removes it. "
+        "Upstream listens for EVENT_HOMEASSISTANT_STARTED on a live bus, so what is "
+        "pinned is the stub's own wiring; tests/nightly_ha.py starts the real one"
+    ),
     # -- helpers.dispatcher -------------------------------------------------
     "homeassistant.helpers.dispatcher.async_dispatcher_connect": U(
         "records the target on hass.dispatchers under its signal and returns a "
@@ -713,6 +729,9 @@ INVENTORY: dict[str, Entry] = {
     ),
     # -- helpers.issue_registry ---------------------------------------------
     "homeassistant.helpers.issue_registry.IssueSeverity": H("string constants, probed"),
+    "homeassistant.helpers.issue_registry.EVENT_REPAIRS_ISSUE_REGISTRY_UPDATED": H(
+        "the event's name, as upstream's; the stub's registry fires none, a test calls the listener"
+    ),
     "homeassistant.helpers.issue_registry.async_create_issue": U(
         "re-creating an existing (domain, issue_id) REPLACES it rather than "
         "appending, so a chatty detector shows as one issue and not a pile. "
@@ -2629,6 +2648,53 @@ def _call_later_cancel():
     except TypeError:
         return
     raise AssertionError("an untagged plain timer action was accepted")
+
+
+@contract(
+    "homeassistant.helpers.start.async_at_started",
+    "a running core calls back at once; before, the callback waits, and the returned callable cancels it, twice harmless",
+    cite="helpers/start.py -- _async_at_core_state runs the job at once in the state, else listens for the event",
+    expect="stub",
+)
+def _at_started():
+    from homeassistant.core import CoreState, callback
+    from homeassistant.helpers.start import async_at_started
+
+    class _Hass:
+        state = CoreState.running
+
+    called = []
+    heard = callback(lambda hass: called.append(hass))
+    async_at_started(_Hass(), heard)()
+    assert len(called) == 1
+    hass = _Hass()
+    hass.state = CoreState.starting
+    cancel = async_at_started(hass, heard)
+    assert len(called) == 1 and len(hass.at_started) == 1
+    cancel()
+    cancel()
+    assert hass.at_started == []
+
+
+@contract(
+    "homeassistant.helpers.config_validation.datetime",
+    "text is read with its offset, a datetime passes, and what is none is refused",
+    cite="helpers/config_validation.py -- def datetime: isinstance, parse_datetime, vol.Invalid",
+)
+def _cv_datetime():
+    import datetime as dt
+
+    import voluptuous as vol
+    from homeassistant.helpers import config_validation as cv
+
+    when = cv.datetime("2027-01-01 22:00:00+01:00")
+    assert when == dt.datetime(2027, 1, 1, 21, tzinfo=dt.timezone.utc) and cv.datetime(when) is when
+    for bad in ("soon", 5, None):
+        try:
+            cv.datetime(bad)
+        except vol.Invalid:
+            continue
+        raise AssertionError(bad)
 
 
 # -- helpers.dispatcher ------------------------------------------------------
