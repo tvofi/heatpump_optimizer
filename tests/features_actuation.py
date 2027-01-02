@@ -11278,10 +11278,11 @@ class _CrMode:
 
 with _lc_mock.patch.object(_rb_or, "plan_overdue", lambda *_a: True), _lc_mock.patch.object(_lc_cm, "_ctx_of", lambda _c: SimpleNamespace(_config=None)), \
         _lc_mock.patch.object(_rb_boost, "base_mode", lambda c: c.base):
-    _cr_lets = {(mode, base) for mode in ("auto", "economy", "comfort", "boost", "off") for base in (None, mode)
+    _cr_lets = {(mode, base) for mode in ("auto", "economy", "comfort", "boost", "off") for base in (None, mode, "off")
                 if _lc_cm._plan_let_go(_CrMode(mode, base))}
-R.check("... an overdue plan lets go in a plan mode and in Comfort or Boost no cycle has carried out; not in one carried out, and not in Off",
-        _cr_lets == {("auto", None), ("auto", "auto"), ("economy", None), ("economy", "economy"), ("comfort", None), ("boost", None)}, f"{_cr_lets!r}")
+R.check("... an overdue plan lets go in a plan mode and in Comfort or Boost no cycle has carried out, Off before them or nothing; not in one carried out, and not in Off",
+        _cr_lets == {("auto", None), ("auto", "auto"), ("economy", None), ("economy", "economy"), ("comfort", None), ("boost", None),
+                     ("auto", "off"), ("economy", "off"), ("comfort", "off"), ("boost", "off")}, f"{_cr_lets!r}")
 _cr_left = [_cr(m, (89,)) for m in _CR_FAULTS]
 R.check("... and a try that failed leaves no tick behind: one stands where the setup goes on, none where it failed",
         [g[4] for g in _cr_left] == [1, 1, 1, 0], f"{_cr_left!r}")
