@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:_sensors_now GUARD_OFF 6320a6c3",
+  "killed_by": "tests/help_checks.py",
+  "old": "    if ev(\"C.health_live\"):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

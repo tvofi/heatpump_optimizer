@@ -2603,7 +2603,7 @@
         "run_pump_commands": "Kyllä. Ohjaus: {path}.",
         "plan_mode": "Tilassa {mode} ei tehdä suunnitelmaa.",
         "plan_failed": "Viimeisin laskenta epäonnistui, {n} peräkkäin. Syy on kohdassa \"Lataa vianmääritys\".",
-        "plan_none": "Käynnistyksen jälkeen ei ole tehty suunnitelmaa. Ensimmäinen voi kestää muutaman minuutin.",
+        "plan_none": "Käynnistyksen jälkeen ei ole tehty suunnitelmaa.",
         "plan_stale": "Tehty {age} min sitten, vanhempi kuin sallittu. Ohjelma ei lähetä sen perusteella mitään.",
         "plan_short": "Lyhennetty: laite ei ehtinyt laskea koko pituutta ajoissa.",
         "plan_made": "Tehty {age} min sitten, täysi pituus.",
@@ -2637,7 +2637,7 @@
         "pump_dhw_blocked": "Sen oma tila pitää käyttöveden pois.",
         "pump_mode_ok": "Sen tila sallii sen.",
         "holds_frost": "Pidetään päällä: ulkona on kylmä, eikä virraton pumppu voi suojata itseään.",
-        "holds_frost_no_reading": "Pidetään päällä suojaksi: ulkoanturi ei vastaa.",
+        "holds_frost_no_reading": "Pidetään päällä suojaksi: ulkolämpötilaa ei tiedetä.",
         "holds_frost_unread": "Pakkasta ei voi arvioida: ei ulkolämpötilaa.",
         "holds_frost_off": "Ei pidetä päällä pakkasen takia.",
         "holds_fault": "Komennot odottavat, kunnes vika poistuu.",
@@ -2700,8 +2700,8 @@
         "symptom_j": "Muutoksellani ei ollut vaikutusta tai se hylättiin",
         "symptom_k": "Mitään ei tapahdu uudelleenkäynnistyksen jälkeen",
         "not_loaded": "Integraatio ei ole käynnissä, joten näytettävää ei ole. Korjaa pysäyttäjä ja yritä uudelleen.",
-        "run_pump_update_failed": "Viimeisin päivitys epäonnistui, joten sivun tiedot voivat olla vanhoja. Ei tiedetä, lähetetäänkö nyt mitään.",
-        "plan_update_failed": "Viimeisin päivitys epäonnistui; muualla näkyvä suunnitelma luettiin sitä ennen.",
+        "run_pump_update_failed": "Yksikään päivitys ei ole onnistunut {read} alkaen, joten sivun tiedot voivat olla vanhoja. Ei tiedetä, lähetetäänkö nyt mitään.",
+        "plan_update_failed": "Yksikään päivitys ei ole onnistunut {read} alkaen; muualla näkyvä suunnitelma on ajalta ennen sitä.",
         "run_pump_plans_only_bare": "Ei: pumppu noudattaa omia säätimiään, eikä suunnitelma säästä mitään ennen kuin pumpun ohjaustapa on valittu.",
         "sensors_problem_now": "{role}: {problem}.",
         "sensors_room_dead": "Huoneen lämpömittari {n}: {problem}.",
@@ -2712,7 +2712,7 @@
         "rooms_average_only": "{c} °C, huoneiden keskiarvo.",
         "rooms_average_low": "{c} °C, huoneiden keskiarvo, alle tämän tunnin alimman sallitun, {lo} °C.",
         "obeyed_missed_nostart": "Ei {n}/{m} askeleessa. Viimeisin: {last}.",
-        "obeyed_unmeasured_wait": "Yhtään askelta ei ole vielä arvioitu.",
+        "obeyed_unmeasured_wait": "Yksikään askel ei vielä näytä, tekeekö se niin.",
         "obeyed_delivered_part": "Havaittu {n}/{m} viime askeleessa; kaikkia muita ei voitu arvioida.",
         "hot_water_now_plain": "Säiliössä {c} °C.",
         "plan_cold_breach_unknown": "Ei: jopa {gap} °C sen alle. Syyksi ei tiedetä yksittäistä rajaa.",
@@ -2761,6 +2761,7 @@
         "word_missing_entity": "entiteettiä ei löydy",
         "word_unavailable": "ei saatavilla",
         "word_stale": "vanhentunut",
+        "word_start": "käynnistyksestä",
         "word_not_numeric": "ei luku",
         "word_implausible": "epäuskottava arvo",
         "word_unknown_value": "tuntematon arvo",
@@ -2778,7 +2779,7 @@
         "word_step": "käynnissä",
         "word_relax": "jäähtyy",
         "hot_water_unread": "Ei ole luettu käynnistyksen jälkeen.",
-        "old": "Viimeisin päivitys epäonnistui, joten tätä ei juuri nyt tiedetä.",
+        "old": "Yksikään päivitys ei ole onnistunut {read} alkaen, joten tätä ei juuri nyt tiedetä.",
         "rooms_room_below": "Huone {n}: {c} °C, alle tämän tunnin alimman sallitun, {lo} °C.",
         "rooms_group_now": "Vyöhykeryhmä {n}: {c} °C; tämän tunnin alin sallittu on {lo} °C.",
         "rooms_group_below": "Vyöhykeryhmä {n}: {c} °C, alle tämän tunnin alimman sallitun, {lo} °C.",
@@ -4239,7 +4240,7 @@
         },
         "language": {
           "name": "Kieli",
-          "description": "Vastauksen kieli. Tyhjä: Home Assistantin kieli."
+          "description": "Vastauksen kieli: da, de, en, fi, nb tai sv. Tyhjä: Home Assistantin kieli; muuhun vastataan englanniksi."
         }
       }
     }
