@@ -57,7 +57,7 @@ traced() { # <trace file> <command...>: run the command under strace into the fi
   exec strace -f -q -y --seccomp-bpf -e trace="$SYSCALLS" -o "$out" -- "$@"
 }
 COUNTED='(^|[^0-9.])[1-9][0-9]*(/[0-9]+)? (checks?|pins|passed|arms|check\(s\)|assertion\(s\)|probe\(s\)|gated step\(s\))([^a-z]|$)|(^| )passed=[1-9]'
-LOST='(^|[^0-9.])[1-9][0-9]* (failed|FAILED)([^a-zA-Z]|$)|(^| )failed=[1-9]'
+LOST='(^|[^0-9.=])[1-9][0-9]* (failed|FAILED)([^a-zA-Z]|$)|(^| )failed=[1-9]'
 CHECK_LINE='^[[:space:]]*(ok|PASS|killed)([[:space:]]|$)'
 TALLIES=          # a file, a line per program that showed one: a step pipes its programs into tee
 RUN=()            # what starts the program: nothing, or the tracer
@@ -138,6 +138,9 @@ if [ "${1:-}" = --self-test ]; then
   ck "a program that counts a failure and exits 0 is refused" 'LOST VERDICT' 'python3 lost.py --self-test'
   ck "and behind a pipe" 'LOST VERDICT' 'python3 lost.py --self-test | tee log'
   ck "a mutant run that prints a child's failures above its own summary passes (null control)" 0 'python3 nested.py --self-test'
+  say keyed '"passed=7 failed=0"'; say keyedlost '"passed=7 failed=1"'
+  ck "a summary of key=value pairs passes with failed=0 (null control)" 0 'python3 keyed.py --self-test'
+  ck "and is refused with failed=1 and an exit of 0" 'LOST VERDICT' 'python3 keyedlost.py --self-test'
   ck "an emptied --self-check is refused" 'named no check it ran' $'python3 good.py --self-test\npython3 silent.py --self-check'
   ck "a red self-test is red behind a pipe: pipefail holds" red 'python3 red.py --self-test | tee log'
   ck "a step stops at its first failed command: -e holds" red $'false\npython3 good.py --self-test'
