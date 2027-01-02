@@ -9,8 +9,9 @@
   key kept), `set-size <group> <size> [--cite <ref>@<sha>]` (size must be in
   the durations model; old size and cite go to `resume.note`),
   `set-files <group> [--add <path>...] [--set-files <p,p|->] [--set-hot <p,p|->]
-  [--cite <ref>@<sha>]` (a new path must be in the tree at origin/main or at the
-  cited sha; a hot token a basename of the group's files or a known hot token;
+  [--set-new <p,p|->] [--cite <ref>@<sha>]` (a new path must be in the tree at
+  origin/main or at the cited sha, unless `--set-new` lists it as still to be
+  written, which is what `brief_lint.mjs` asks of a path the tree lacks; a hot token a basename of the group's files or a known hot token;
   a value already held writes nothing),
   `set-after <group> <G1,G2,...|->` (replaces the after-edges whole, `-` for
   none), `set-source <group> <outside|->` (a word of `roster_lib.SOURCES`, or
@@ -29,7 +30,8 @@
   after-graph, for `drop-carry` an absent carry, an out-of-range index, no
   match and an ambiguous match, and for `set-resume` an empty
   value on the non-null fields (`stage`, `branch`) or a non-sha on
-  `--field commit`; an empty value on a nullable field clears it to null.
+  `--field commit`, `--field stage absorbed` (`set-stage --into` does that, and
+  refuses a host that does not wait for what the absorbed group waits for); an empty value on a nullable field clears it to null.
   `--roster-ref` defaults to `main` and `--branch` to the round's
   `handoff/audit-r<N>-roster`, never main itself; `--roster-path` overrides
   the newest roster.
