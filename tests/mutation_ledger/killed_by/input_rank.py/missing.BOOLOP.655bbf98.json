@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/input_rank.py:missing BOOLOP 655bbf98",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if (page and row.key not in page) or row.key in seen:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if (page or row.key not in page) or row.key in seen:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

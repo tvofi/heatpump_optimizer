@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/input_rank.py:_unmetered_power_alone BOOLOP 415ca759",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return learner_unmetered(house.config) is not None and not _freq_helps(house)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return learner_unmetered(house.config) is not None or not _freq_helps(house)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

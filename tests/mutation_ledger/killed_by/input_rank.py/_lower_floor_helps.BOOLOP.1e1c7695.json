@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/input_rank.py:_lower_floor_helps BOOLOP 1e1c7695",
+  "killed_by": "tests/features_surface.py",
+  "old": "        house.deferred and house.config.get(CONF_TWO_ZONE_MODE, TWO_ZONE_MODE_AUTO) == TWO_ZONE_MODE_AUTO",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`house.deferred or house.config.get(CONF_TWO_ZONE_MODE, TWO_ZONE_MODE_AUTO) == TWO_ZONE_MODE_AUTO`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

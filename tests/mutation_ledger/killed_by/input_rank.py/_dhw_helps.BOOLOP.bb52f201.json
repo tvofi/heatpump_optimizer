@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/input_rank.py:_dhw_helps BOOLOP bb52f201",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if house.params.one_store and house.config.get(CONF_BUFFER_TANK_TEMP_ENTITY):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if house.params.one_store or house.config.get(CONF_BUFFER_TANK_TEMP_ENTITY):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

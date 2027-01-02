@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/topology.py:missing_inputs RETURN_DEL 7fd127fb",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return word_missing(config, rows, language, params=p, setup_labels=bool(page))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

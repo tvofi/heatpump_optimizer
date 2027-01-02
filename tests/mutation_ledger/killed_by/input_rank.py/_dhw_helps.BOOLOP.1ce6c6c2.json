@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/input_rank.py:_dhw_helps BOOLOP 1ce6c6c2",
+  "killed_by": "tests/features.py",
+  "old": "        house.deferred and CONF_DHW_ENABLED not in house.config",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`house.deferred or CONF_DHW_ENABLED not in house.config`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
+}

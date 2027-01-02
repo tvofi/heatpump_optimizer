@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/topology.py:word_missing GUARD_OFF 1cb525c8",
+  "old": "    if not items:",
+  "reason": "Equivalent early-return optimization: when `items` is empty, dropping `if not items: return []` only computes the pure local `labels` dict (either from `_SLOTS` or `_slot_labels(p, _zone_emitters(...))`, which mutates nothing and raises nothing for valid `ThermalParameters`) and then evaluates an empty list comprehension, returning `[]` identically.",
+  "verdict": "equivalent"
+}

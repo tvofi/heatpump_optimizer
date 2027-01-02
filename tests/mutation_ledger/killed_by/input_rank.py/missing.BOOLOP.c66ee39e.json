@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/input_rank.py:missing BOOLOP c66ee39e",
+  "killed_by": "tests/features.py",
+  "old": "        if (all_absent or not config.get(row.key)) and row.helps(house):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if (all_absent or not config.get(row.key)) or row.helps(house):`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
+}

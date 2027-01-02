@@ -5073,6 +5073,48 @@ R.check("input_rank: every loses sentence, heading and note is translated in all
         all(not missing for missing in _ir_untrans.values()),
         str(_ir_untrans))
 
+# Deferred lower-floor gate requires both an open setup page and auto two-zone mode.
+_ir_lf_page = (_ir_c.CONF_LOWER_FLOOR_TEMP_ENTITY,)
+_ir_lf_off = _ir_keys({_ir_c.CONF_TWO_ZONE_MODE: _ir_c.TWO_ZONE_MODE_OFF}, page=_ir_lf_page)
+_ir_lf_closed = _ir_keys({_ir_c.CONF_TWO_ZONE_MODE: _ir_c.TWO_ZONE_MODE_AUTO})
+_ir_lf_open = _ir_keys({_ir_c.CONF_TWO_ZONE_MODE: _ir_c.TWO_ZONE_MODE_AUTO}, page=_ir_lf_page)
+R.check("input_rank: lower floor prompt needs both deferred setup page and auto two-zone mode",
+        _ir_c.CONF_LOWER_FLOOR_TEMP_ENTITY not in _ir_lf_off
+        and _ir_c.CONF_LOWER_FLOOR_TEMP_ENTITY not in _ir_lf_closed
+        and _ir_c.CONF_LOWER_FLOOR_TEMP_ENTITY in _ir_lf_open,
+        f"off={_ir_lf_off} closed={_ir_lf_closed} open={_ir_lf_open}")
+
+# cache() returns the stored tuple and describe_setup() surfaces topology with cached rows.
+from heatpump_optimizer import coordinator as _ir_co  # noqa: E402
+class _IrOwner:
+    pass
+_ir_cache_owner = _IrOwner()
+_ir_cache_p = _ir_TP.from_config({})
+_ir_cache_ret = _ir.cache(_ir_cache_owner, {}, _ir_cache_p)
+_ir_coord_hass = FakeHass({"sensor.indoor": FakeState("21.0"), "sensor.outdoor": FakeState("0.0")})
+_ir_coord_entry = FakeEntry(entry_id="ir_desc", data={
+    _ir_c.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
+    _ir_c.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
+})
+_ir_coord = _ir_co.HeatPumpOptimizerCoordinator(_ir_coord_hass, _ir_coord_entry)
+_ir_desc = _ir_coord.describe_setup()
+R.check("input_rank: cache returns stored rows and coordinator describe_setup returns topology with them",
+        isinstance(_ir_cache_ret, tuple)
+        and _ir_cache_ret == _ir.cached(_ir_cache_owner)[0]
+        and isinstance(_ir_desc, dict)
+        and [r["key"] for r in _ir_desc["sensor_gaps"]] == [r.key for r in _ir.cached(_ir_coord)[0]],
+        f"ret={_ir_cache_ret!r} desc={type(_ir_desc).__name__}")
+
+# word_missing keeps setup labels when setup_labels=True or params=None.
+_ir_buf_row = _ir_miss({_ir_c.CONF_BUFFER_TANK_TEMP_ENTITY: None}, page=(_ir_c.CONF_BUFFER_TANK_TEMP_ENTITY,))
+_ir_wm_setup = _ir_topo.word_missing({}, _ir_buf_row, "en", params=None, setup_labels=True)
+_ir_wm_live = _ir_topo.word_missing({}, _ir_buf_row, "en", params=_ir_cache_p, setup_labels=False)
+R.check("topology.word_missing: setup_labels or params=None uses setup slot labels",
+        len(_ir_wm_setup) == 1
+        and len(_ir_wm_live) == 1
+        and _ir_wm_setup[0]["label"] != _ir_wm_live[0]["label"],
+        f"setup={_ir_wm_setup!r} live={_ir_wm_live!r}")
+
 # Every STORED optional row in OPTION_ROWS starts with Optional. (localized), weather_entity starts Required.,
 # and the three typed "recommended" texts are gone in all six languages.
 _ir_pkg = _ir_Path(_ir_topo.__file__).parent

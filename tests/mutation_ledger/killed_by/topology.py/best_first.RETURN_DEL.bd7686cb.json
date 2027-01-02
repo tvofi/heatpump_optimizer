@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/topology.py:best_first RETURN_DEL bd7686cb",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return \"\\n\\n\".join(sections)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}
