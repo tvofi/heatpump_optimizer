@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:Notifier._standing BOOLOP a29c0f9f",
+  "killed_by": "tests/features_surface.py",
+  "old": "                          if not occurrence.kept and (not occurrence.slight or oid in self._outbox.told)}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not occurrence.kept or (not occurrence.slight or oid in self._outbox.told)}`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}
