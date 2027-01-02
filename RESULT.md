@@ -1,4 +1,4 @@
-Design done: (next push)
+Design done: 357080e8c33c512bb78bc9ccd649fd0fdb74716b
 
 Group R13-NZONE-ROOM-LAW. The note is dev/audit/rounds/round13/DESIGN/r13-nzone-room-law/design.md on design/r13-nzone-room-law, its harness and every table under spike/. Measured on handoff-wip/r13-chain-trial 1813587dc4 and on the approved design's own plant.
 
