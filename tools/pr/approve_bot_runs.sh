@@ -41,12 +41,11 @@ main() { # <approved-file>
   [ -n "${RUNS_PEM:-}" ] && [ -n "${RUNS_APPID:-}" ] || {
     echo "::notice::HPO_RUNS_PEM or HPO_RUNS_APPID is not set; leaving action_required runs for a human (fail-soft)"; exit 0; }
   umask 077
-  HPO_IDENTITY_DIR=$(mktemp -d) || die "no private directory"
+  HPO_IDENTITY_DIR=$(mktemp -d) && cd "$HPO_IDENTITY_DIR" || die "no private directory"
   # the mint's own trap would leave the key file: this one removes both
   MINT_TRAP=caller MINT_ID=hpo-runs
   trap 'mint_cleanup; rm -rf "$HPO_IDENTITY_DIR"' EXIT
   trap 'exit 130' INT TERM HUP
-  cd "${HPO_IDENTITY_DIR:?}" || die "no private directory"
   printf '%s\n' "$RUNS_PEM" > "${HPO_IDENTITY_DIR:?}/hpo-runs.pem"
   printf '%s\n' "$RUNS_APPID" > "${HPO_IDENTITY_DIR:?}/hpo-runs.appid.txt"
   mint_identity

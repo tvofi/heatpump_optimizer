@@ -1333,17 +1333,19 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
         passed, failed = passed + ok, failed + (not ok)
         print(f"  {'ok  ' if ok else 'FAIL'} {name}")
 
-    # The untraced wrapper is the runner's `-eo pipefail`: the first script sees -e, the second pipefail.
+    # The untraced wrapper is the runner's `-eo pipefail`, for a step it judges and for one it hands on: the first
+    # script sees -e, the second pipefail.
     with tempfile.TemporaryDirectory() as d:
         env = {k: v for k, v in os.environ.items() if k != "SELFTEST_TRACE"}
         rcs = []
         tally = "bash -c 'echo 1 checks'\n"
-        for body in (f"false\n{tally}", f"{tally}false | true\n", f"true\n{tally}"):
-            script = Path(d, "s.sh")
-            script.write_text(body)
-            rcs.append(subprocess.run(["bash", str(wrapper), str(script)], env=env).returncode)
+        for sid in ("a", UNGATED[0]):
+            for body in (f"false\n{tally}", f"{tally}false | true\n", f"true\n{tally}"):
+                script = Path(d, "s.sh")
+                script.write_text(body)
+                rcs.append(subprocess.run(["bash", str(wrapper), str(script)], env={**env, "GITHUB_ACTION": sid}).returncode)
         ck("the untraced wrapper fails a step on a failed command and on a failed pipe",
-           rcs[0] != 0 and rcs[1] != 0 and rcs[2] == 0)
+           [bool(rc) for rc in rcs] == [True, True, False] * 2)
 
     wf = (
         "jobs:\n"

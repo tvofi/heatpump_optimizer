@@ -2160,6 +2160,16 @@ def _self_test() -> int:
         check("L3: a count that cannot be saved escalates at the first unread result; a clean read still reads 0",
               globals()["unread"].tally(no, "k", True) >= globals()["unread"].ESCALATE_AFTER
               and globals()["unread"].tally(no, "k", False) == 0)
+    with tempfile.TemporaryDirectory() as d:
+        v, said = Path(d) / "verdict.md", io.StringIO()
+        of = argparse.Namespace(verdict=str(v), main="no-such-ref", head="0" * 40, reviewed_head=None)
+        v.write_text("Fix review: approve\n")
+        with contextlib.redirect_stdout(said):
+            rc_no = docs_line(of)
+        v.write_text("Docs: the limit is 4 | limit | none\n")
+        check("docs-line: a verdict without its line is refused where the change cannot be read; one with it passes",
+              rc_no == 1 and said.getvalue().startswith("no `Docs:` line, and the change alters the meaning of a change this checkout cannot read")
+              and docs_line(of) == 0)
     ust = unread_state()
     check("unread_state strips the trailing newline from git rev-parse",
           "\n" not in str(ust) and "\r" not in str(ust) and ust.name == "hpo-unread.json")
