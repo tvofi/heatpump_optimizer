@@ -1164,8 +1164,6 @@ async def _async_undo_factory_reset(coord: Any, snap: dict[str, Any]) -> bool:
 
     if not await _async_rewrite_entry(coord, spent, undone_settings(coord.entry.data, coord.entry.options, undo)):
         raise HomeAssistantError(
-            f"The factory reset of {coord.entry.entry_id} was not undone: Home Assistant refused to unload "
-            "the entry; settings and learned state are unchanged",
             translation_domain=DOMAIN, translation_key="restore_learned_snapshot_undo_refused",
             translation_placeholders={"entry_id": coord.entry.entry_id})
     return True
@@ -1648,8 +1646,7 @@ async def _await_optimize(
         log_held(hass, f"process_worker_timeout:{entry_id}", True,
                  "%s; keeping the last plan, a fresh worker starts next cycle", err)
         killed = isinstance(err, worker_pipe.ProcessWorkerKilled)
-        _raise_update_failed("process_worker_killed" if killed else "process_worker_timeout",
-                             f"{err}; the last plan stays in effect", err,
+        _raise_update_failed("process_worker_killed" if killed else "process_worker_timeout", err,
                              **({} if killed else {"minutes": f"{PROCESS_REPLY_TIMEOUT_S / 60:.0f}"}))
     except ProcessWorkerUnavailable as err:
         if solve_gate.worker_stopping(hass):
@@ -1658,9 +1655,7 @@ async def _await_optimize(
         n = gate.worker_fallbacks = gate.worker_fallbacks + 1
         if n > WORKER_FALLBACK_CAP:
             _raise_update_failed(
-                "process_worker_unusable", f"The optimization worker failed for {n} consecutive cycles; "
-                "the last plan stays in effect", err, cycles=str(n),
-            )
+                "process_worker_unusable", err, cycles=str(n))
         return await hass.async_add_executor_job(
             optimize_in_process, optimizer, inputs
         )
@@ -3317,13 +3312,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         an accepted thermostat ``override`` is saved first (#4457).
         """
         if finite_float(temperature) is None:  # "nan" passes HA's min/max test
-            raise ServiceValidationError("The target temperature is not a finite number",
-                                         translation_domain=DOMAIN, translation_key="target_temperature_not_finite")
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="target_temperature_not_finite")
         found = comfort_band.violations({CONF_TARGET_TEMP: float(temperature)}, _ctx_of(self)._config)
         if found:
             raise ServiceValidationError(
-                comfort_band.describe(found), translation_domain=DOMAIN,
-                translation_key=f"comfort_band_{found[0].variant}",
+                translation_domain=DOMAIN, translation_key=f"comfort_band_{found[0].variant}",
                 translation_placeholders=comfort_band.numbers(found))
         CoordinatorContext.publish_config(_ctx_of(self), self, target_temp=temperature)
         if override:  # the learner's own gate refuses it with learning off
@@ -8155,7 +8148,7 @@ def _capture_whatif(coord: HeatPumpOptimizerCoordinator, horizon: Any, base: sol
 HeatPumpOptimizerConfigEntry = ConfigEntry[HeatPumpOptimizerCoordinator]
 
 
-def _raise_auth_failed(key: str, message: str, **placeholders: str) -> NoReturn:
+def _raise_auth_failed(key: str, **placeholders: str) -> NoReturn:
     """Refuse the credential so Home Assistant starts reauthentication (D10-s1-03).
 
     ConfigEntryAuthFailed, not UpdateFailed: at setup Home Assistant stops
@@ -8163,7 +8156,6 @@ def _raise_auth_failed(key: str, message: str, **placeholders: str) -> NoReturn:
     the base class latches the failure and starts the flow itself.
     """
     raise ConfigEntryAuthFailed(
-        message,
         translation_domain=DOMAIN,
         translation_key=key,
         translation_placeholders=placeholders,
@@ -8178,23 +8170,23 @@ def _fail_update_held(err: Exception) -> NoReturn:
     recovery twice. The traceback is kept at DEBUG for diagnosis.
     """
     _LOGGER.debug("Error updating Heat Pump Optimizer: %s", err, exc_info=err)
-    _raise_update_failed("update_failed", f"Error updating data; technical detail: {err}", err, error=str(err))
+    _raise_update_failed("update_failed", err, error=str(err))
 
 
 def _raise_price_failed(failure: PriceFailure, auth: bool) -> NoReturn:
     """A failed price fetch as its class's translated error (#3798): a refused token, else UpdateFailed."""
     if auth:
-        _raise_auth_failed("tibber_auth_failed", failure, **failure.price_placeholders())
-    _raise_update_failed(f"tibber_fetch_failed{failure.price_suffix}", failure, None, **failure.price_placeholders())
+        _raise_auth_failed("tibber_auth_failed", **failure.price_placeholders())
+    _raise_update_failed(f"tibber_fetch_failed{failure.price_suffix}", None, **failure.price_placeholders())
 
 
 def _raise_update_failed(
-    key: str, message: str, cause: BaseException | None, **placeholders: str
+    key: str, cause: BaseException | None, **placeholders: str
 ) -> NoReturn:
     """Fail the update with an error the frontend can render translated (#1546).
 
-    ``message`` stays the English text the log and ``last_exception`` show;
-    ``key`` names the strings.json ``exceptions`` entry. Every coordinator
+    ``key`` names the strings.json ``exceptions`` entry; the log and
+    ``last_exception`` show its English text (#5172). Every coordinator
     UpdateFailed is raised here, outside the class, so none can omit the
     translation; tests/doc_claims.py counts each call as a raise site.
     ``cause`` is what the call site's ``raise ... from`` named. The Tibber
@@ -8203,7 +8195,6 @@ def _raise_update_failed(
     log line changes.
     """
     raise UpdateFailed(
-        message,
         translation_domain=DOMAIN,
         translation_key=key,
         translation_placeholders=placeholders,
