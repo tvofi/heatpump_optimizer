@@ -196,20 +196,20 @@ def note(history: History, period: Period | None, now_min: int,
 
 # --- the store: one comma-joined string per column (a JSON list is three times the size)
 
-def _pack(column: Sequence[int | None]) -> str:
+def pack(column: Sequence[int | None]) -> str:
     return ",".join("" if v is None else str(v) for v in column)
 
 
-def _unpack(text: Any, name: str, width: int) -> list[int | None] | None:
+def unpack(text: Any, bounds: tuple[float, float], width: int) -> list[int | None] | None:
     """A column, or None when any cell is unparsable, out of range or the length is wrong."""
     if not isinstance(text, str):
         return None
-    lo, hi = _RANGES[name]
+    lo, hi = bounds
     try:
         cells = [None if c == "" else int(c) for c in text.split(",")] if width else []
     except ValueError:
         return None
-    if len(cells) != width or any(c is not None and not lo * SCALE <= c <= hi * SCALE for c in cells):
+    if len(cells) != width or any(c is not None and not lo <= c <= hi for c in cells):
         return None
     return cells
 
@@ -217,9 +217,9 @@ def _unpack(text: Any, name: str, width: int) -> list[int | None] | None:
 def stored(history: History) -> dict[str, Any]:
     """The store document."""
     return {
-        "times": _pack(history.times),
-        "rooms": {e: {f: _pack(c[f]) for f in ROOM_FIELDS} for e, c in history.rooms.items()},
-        "house": {f: _pack(history.house[f]) for f in HOUSE_FIELDS},
+        "times": pack(history.times),
+        "rooms": {e: {f: pack(c[f]) for f in ROOM_FIELDS} for e, c in history.rooms.items()},
+        "house": {f: pack(history.house[f]) for f in HOUSE_FIELDS},
     }
 
 
@@ -238,7 +238,7 @@ def _columns(columns: Any, fields: Sequence[str], width: int) -> dict[str, list[
     """One room's (or the house's) columns, or None when any of them is bad."""
     parsed: dict[str, list[int | None]] = {}
     for name in fields:
-        column = _unpack(columns.get(name), name, width) if isinstance(columns, Mapping) else None
+        column = unpack(columns.get(name), (_RANGES[name][0] * SCALE, _RANGES[name][1] * SCALE), width) if isinstance(columns, Mapping) else None
         if column is None:
             return None
         parsed[name] = column

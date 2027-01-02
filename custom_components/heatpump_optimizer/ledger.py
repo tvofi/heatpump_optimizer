@@ -207,6 +207,7 @@ class Piece(NamedTuple):
     fee: float | None
     scenario_price: float | None
     surplus: float | None
+    start: datetime | None = None
 
 
 #: (hours, price per kWh, PV surplus kW) stretches a draw is priced over.
@@ -258,6 +259,11 @@ class Metered(NamedTuple):
     #: The resistive carve-out's line and kWh, ``("", 0.0)`` with none.
     resistive: tuple[str, float]
     draw_kw: float
+
+    def totals(self) -> dict[str, float]:
+        """The running kWh totals this interval adds to."""
+        return {"space_energy_kwh": self.energy_kwh - self.dhw_kwh, "dhw_energy_kwh": self.dhw_kwh,
+                "total_energy_kwh": self.energy_kwh}
 
 
 def drawn(triples: Triples, export_price: float | None, draw_kw: float) -> tuple[float, float | None]:
@@ -353,7 +359,7 @@ def interval_parts(
         when = utc_shift(start, timedelta(seconds=lo))
         values = [finite_float(v) for v in row[1:]]
         key = (month_key(when), *(v is None for v in values[:3]))
-        groups.setdefault(key, []).append((when, Piece((hi - lo) / 3600.0, *values)))
+        groups.setdefault(key, []).append((when, Piece((hi - lo) / 3600.0, *values, when)))
     return [_part_of(pieces) for pieces in groups.values()]
 
 
