@@ -1,5 +1,5 @@
 {
- "_comment": "Exact counts of work that may only fall (tools/policy/budget_raise_gate.py). replayed_day: the package calls of tests/replay.py's counted day. houses: one gradient's sub-steps behind a valve, the schedules in them and the package's function calls, on a day of 96 quarters, and a whole plan's seconds on a Raspberry Pi 4, good to 10 % on one machine; another kind of processor can end on up to 29 % more gradients. A plan should take under 60 s in every house: one over it says what takes the time and what would lower it next. Re-record: dev/audit/harnesses/r13_slow_houses.py --all --record.",
+ "_comment": "Exact counts of work that may only fall (tools/policy/budget_raise_gate.py). replayed_day: the package calls of tests/replay.py's counted day. houses: one gradient's sub-steps behind a valve, the schedules in them and the package's function calls, on a day of 96 quarters, and a whole plan's seconds on a Raspberry Pi 4, good to 10 % on one machine; another kind of processor can end on up to 29 % more gradients. A plan should take under 60 s in every house: one over it says what takes the time and what would lower it next. quick_s: the slowest quick answer (R13-QUICK-SOLVE) of four asks; plain: the same two figures of the kinds without a small tank. A quick answer should take under 9 s; a kind over it may only fall. Re-record those with dev/audit/harnesses/r13_quick_solve.py --all --jobs 3 --record. Re-record the rest: dev/audit/harnesses/r13_slow_houses.py --all --record.",
  "replayed_day": {
   "synthetic-dhw-only.json": 4370420
  },
@@ -12,7 +12,8 @@
    "gradients": 1080,
    "us_per_sub_step": 141,
    "largest_part": "the sub-step's some 25 numpy calls on small arrays: the draw 39 %, the pump's heat 17 %, the nodes 15 %",
-   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round"
+   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round",
+   "quick_s": 151.4
   },
   "one tank, 20 l": {
    "sub_steps": 1536,
@@ -22,7 +23,8 @@
    "gradients": 1011,
    "us_per_sub_step": 139,
    "largest_part": "the sub-step's some 25 numpy calls on small arrays: the draw 39 %, the pump's heat 17 %, the nodes 15 %",
-   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round"
+   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round",
+   "quick_s": 40.2
   },
   "one tank, 35 l": {
    "sub_steps": 864,
@@ -30,7 +32,8 @@
    "calls": 12849,
    "pi4_s": 52,
    "gradients": 925,
-   "us_per_sub_step": 151
+   "us_per_sub_step": 151,
+   "quick_s": 35.4
   },
   "one tank, 60 l": {
    "sub_steps": 576,
@@ -38,7 +41,8 @@
    "calls": 8817,
    "pi4_s": 38,
    "gradients": 933,
-   "us_per_sub_step": 161
+   "us_per_sub_step": 161,
+   "quick_s": 20.2
   },
   "one tank, 100 l": {
    "sub_steps": 384,
@@ -46,7 +50,8 @@
    "calls": 6129,
    "pi4_s": 22,
    "gradients": 736,
-   "us_per_sub_step": 178
+   "us_per_sub_step": 178,
+   "quick_s": 15.8
   },
   "one tank, 200 l": {
    "sub_steps": 192,
@@ -54,7 +59,8 @@
    "calls": 3441,
    "pi4_s": 16,
    "gradients": 789,
-   "us_per_sub_step": 225
+   "us_per_sub_step": 225,
+   "quick_s": 10.6
   },
   "one tank, 750 l": {
    "sub_steps": 96,
@@ -62,7 +68,8 @@
    "calls": 2097,
    "pi4_s": 7,
    "gradients": 540,
-   "us_per_sub_step": 327
+   "us_per_sub_step": 327,
+   "quick_s": 4.7
   },
   "one tank, one zone, 10 l": {
    "sub_steps": 3379,
@@ -72,7 +79,8 @@
    "gradients": 283,
    "us_per_sub_step": 147,
    "largest_part": "the sub-step's some 25 numpy calls on small arrays: the draw 39 %, the pump's heat 17 %, the nodes 15 %",
-   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round"
+   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round",
+   "quick_s": 41.8
   },
   "one tank, one zone, 35 l": {
    "sub_steps": 1125,
@@ -80,7 +88,8 @@
    "calls": 18729,
    "pi4_s": 22,
    "gradients": 309,
-   "us_per_sub_step": 156
+   "us_per_sub_step": 156,
+   "quick_s": 10.2
   },
   "one tank, one zone, 100 l": {
    "sub_steps": 384,
@@ -88,7 +97,8 @@
    "calls": 6074,
    "pi4_s": 6,
    "gradients": 175,
-   "us_per_sub_step": 157
+   "us_per_sub_step": 157,
+   "quick_s": 5.6
   },
   "one tank, hot water, 10 l": {
    "sub_steps": 2976,
@@ -98,7 +108,8 @@
    "gradients": 725,
    "us_per_sub_step": 130,
    "largest_part": "the sub-step's some 25 numpy calls on small arrays: the draw 39 %, the pump's heat 17 %, the nodes 15 %",
-   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round"
+   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round",
+   "quick_s": 83.2
   },
   "one tank, hot water, 35 l": {
    "sub_steps": 864,
@@ -106,7 +117,8 @@
    "calls": 12849,
    "pi4_s": 41,
    "gradients": 748,
-   "us_per_sub_step": 147
+   "us_per_sub_step": 147,
+   "quick_s": 19.9
   },
   "two tanks, 10 l": {
    "sub_steps": 3038,
@@ -116,7 +128,8 @@
    "gradients": 1287,
    "us_per_sub_step": 255,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
-   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit"
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit",
+   "quick_s": 294.9
   },
   "two tanks, 35 l": {
    "sub_steps": 936,
@@ -126,7 +139,8 @@
    "gradients": 1750,
    "us_per_sub_step": 306,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
-   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit"
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit",
+   "quick_s": 115.2
   },
   "two tanks, 60 l": {
    "sub_steps": 618,
@@ -136,7 +150,8 @@
    "gradients": 2493,
    "us_per_sub_step": 303,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
-   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit"
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit",
+   "quick_s": 79.5
   },
   "two tanks, 100 l": {
    "sub_steps": 408,
@@ -146,7 +161,8 @@
    "gradients": 1678,
    "us_per_sub_step": 332,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
-   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit"
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit",
+   "quick_s": 57.5
   },
   "two tanks, 200 l": {
    "sub_steps": 198,
@@ -154,7 +170,8 @@
    "calls": 5017,
    "pi4_s": 37,
    "gradients": 1434,
-   "us_per_sub_step": 392
+   "us_per_sub_step": 392,
+   "quick_s": 19.2
   },
   "two tanks, 750 l": {
    "sub_steps": 96,
@@ -162,7 +179,8 @@
    "calls": 2827,
    "pi4_s": 17,
    "gradients": 909,
-   "us_per_sub_step": 480
+   "us_per_sub_step": 480,
+   "quick_s": 8.9
   },
   "two tanks, one zone, 35 l": {
    "sub_steps": 1125,
@@ -170,7 +188,8 @@
    "calls": 18741,
    "pi4_s": 24,
    "gradients": 309,
-   "us_per_sub_step": 166
+   "us_per_sub_step": 166,
+   "quick_s": 12.4
   },
   "two tanks, one zone, 100 l": {
    "sub_steps": 384,
@@ -178,7 +197,8 @@
    "calls": 6086,
    "pi4_s": 6,
    "gradients": 175,
-   "us_per_sub_step": 156
+   "us_per_sub_step": 156,
+   "quick_s": 5.7
   },
   "two tanks, hot water, 35 l": {
    "sub_steps": 936,
@@ -188,7 +208,8 @@
    "gradients": 1171,
    "us_per_sub_step": 300,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
-   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit"
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit",
+   "quick_s": 51.7
   },
   "two tanks, hot water, 100 l": {
    "sub_steps": 408,
@@ -196,7 +217,8 @@
    "calls": 9550,
    "pi4_s": 38,
    "gradients": 625,
-   "us_per_sub_step": 327
+   "us_per_sub_step": 327,
+   "quick_s": 23.4
   },
   "joined tanks, 35 l": {
    "sub_steps": 3360,
@@ -206,7 +228,8 @@
    "gradients": 986,
    "us_per_sub_step": 347,
    "largest_part": "what the two tanks can back, 26 %, and the flow that joins them, 12 %",
-   "next_step": "fold the joining flow's constants once a step, then ask the heat-pump tank's store after the run"
+   "next_step": "fold the joining flow's constants once a step, then ask the heat-pump tank's store after the run",
+   "quick_s": 197.4
   },
   "joined tanks, 100 l": {
    "sub_steps": 1248,
@@ -216,7 +239,8 @@
    "gradients": 821,
    "us_per_sub_step": 354,
    "largest_part": "what the two tanks can back, 26 %, and the flow that joins them, 12 %",
-   "next_step": "fold the joining flow's constants once a step, then ask the heat-pump tank's store after the run"
+   "next_step": "fold the joining flow's constants once a step, then ask the heat-pump tank's store after the run",
+   "quick_s": 135.4
   },
   "joined tanks, 200 l": {
    "sub_steps": 672,
@@ -226,7 +250,8 @@
    "gradients": 1010,
    "us_per_sub_step": 370,
    "largest_part": "what the two tanks can back, 26 %, and the flow that joins them, 12 %",
-   "next_step": "fold the joining flow's constants once a step, then ask the heat-pump tank's store after the run"
+   "next_step": "fold the joining flow's constants once a step, then ask the heat-pump tank's store after the run",
+   "quick_s": 51.5
   },
   "joined tanks, 750 l": {
    "sub_steps": 192,
@@ -234,7 +259,8 @@
    "calls": 5633,
    "pi4_s": 28,
    "gradients": 894,
-   "us_per_sub_step": 460
+   "us_per_sub_step": 460,
+   "quick_s": 11.1
   },
   "upper valved, slab direct, 10 l": {
    "sub_steps": 2976,
@@ -244,7 +270,8 @@
    "gradients": 550,
    "us_per_sub_step": 143,
    "largest_part": "the sub-step's some 25 numpy calls on small arrays: the draw 39 %, the pump's heat 17 %, the nodes 15 %",
-   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round"
+   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round",
+   "quick_s": 128.0
   },
   "upper valved, slab direct, 35 l": {
    "sub_steps": 864,
@@ -252,7 +279,8 @@
    "calls": 12849,
    "pi4_s": 53,
    "gradients": 825,
-   "us_per_sub_step": 167
+   "us_per_sub_step": 167,
+   "quick_s": 39.0
   },
   "valve set by the plan, 35 l": {
    "sub_steps": 864,
@@ -260,7 +288,8 @@
    "calls": 12849,
    "pi4_s": 53,
    "gradients": 925,
-   "us_per_sub_step": 153
+   "us_per_sub_step": 153,
+   "quick_s": 40.5
   },
   "COP map, 10 l": {
    "sub_steps": 2976,
@@ -270,7 +299,8 @@
    "gradients": 740,
    "us_per_sub_step": 246,
    "largest_part": "reading the COP table in each sub-step, 38 to 46 %",
-   "next_step": "look the table's row up once while the tank stays inside it, and clip by ufunc in place of np.clip"
+   "next_step": "look the table's row up once while the tank stays inside it, and clip by ufunc in place of np.clip",
+   "quick_s": 128.2
   },
   "COP map, 35 l": {
    "sub_steps": 864,
@@ -280,7 +310,8 @@
    "gradients": 984,
    "us_per_sub_step": 236,
    "largest_part": "reading the COP table in each sub-step, 38 to 46 %",
-   "next_step": "look the table's row up once while the tank stays inside it, and clip by ufunc in place of np.clip"
+   "next_step": "look the table's row up once while the tank stays inside it, and clip by ufunc in place of np.clip",
+   "quick_s": 78.2
   },
   "two tanks, COP map, 100 l": {
    "sub_steps": 408,
@@ -290,7 +321,8 @@
    "gradients": 2245,
    "us_per_sub_step": 454,
    "largest_part": "what the two tanks can back, 24 %, and reading the COP table, 23 %",
-   "next_step": "look the table's row up once while the tank stays inside it, and clip by ufunc in place of np.clip"
+   "next_step": "look the table's row up once while the tank stays inside it, and clip by ufunc in place of np.clip",
+   "quick_s": 63.2
   },
   "two tanks, COP map, 200 l": {
    "sub_steps": 200,
@@ -300,7 +332,8 @@
    "gradients": 1580,
    "us_per_sub_step": 561,
    "largest_part": "what the two tanks can back, 24 %, and reading the COP table, 23 %",
-   "next_step": "look the table's row up once while the tank stays inside it, and clip by ufunc in place of np.clip"
+   "next_step": "look the table's row up once while the tank stays inside it, and clip by ufunc in place of np.clip",
+   "quick_s": 28.2
   },
   "bent emitters, 10 l": {
    "sub_steps": 1248,
@@ -310,7 +343,8 @@
    "gradients": 952,
    "us_per_sub_step": 204,
    "largest_part": "the sub-step's some 25 numpy calls on small arrays: the draw 39 %, the pump's heat 17 %, the nodes 15 %; and the emitters' bent output, a power in each circuit",
-   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round"
+   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round",
+   "quick_s": 58.4
   },
   "bent emitters, 35 l": {
    "sub_steps": 384,
@@ -318,7 +352,8 @@
    "calls": 8447,
    "pi4_s": 30,
    "gradients": 841,
-   "us_per_sub_step": 231
+   "us_per_sub_step": 231,
+   "quick_s": 17.9
   },
   "bent emitters, two tanks, 35 l": {
    "sub_steps": 416,
@@ -328,7 +363,8 @@
    "gradients": 1384,
    "us_per_sub_step": 396,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share; and the emitters' bent output, a power in each circuit",
-   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit"
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit",
+   "quick_s": 39.1
   },
   "two zone groups, 35 l": {
    "sub_steps": 864,
@@ -338,7 +374,8 @@
    "gradients": 1100,
    "us_per_sub_step": 148,
    "largest_part": "the sub-step's some 25 numpy calls on small arrays: the draw 39 %, the pump's heat 17 %, the nodes 15 %",
-   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round"
+   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round",
+   "quick_s": 47.7
   },
   "two zone groups, two tanks, 35 l": {
    "sub_steps": 936,
@@ -348,7 +385,8 @@
    "gradients": 2488,
    "us_per_sub_step": 319,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
-   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit; and fewer descents: groups with comfort limits of their own take 1.4 times the gradients of two floors"
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit; and fewer descents: groups with comfort limits of their own take 1.4 times the gradients of two floors",
+   "quick_s": 149.4
   },
   "two zone groups, two tanks, 100 l": {
    "sub_steps": 408,
@@ -358,7 +396,8 @@
    "gradients": 2313,
    "us_per_sub_step": 361,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
-   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit; and fewer descents: groups with comfort limits of their own take 1.4 times the gradients of two floors"
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit; and fewer descents: groups with comfort limits of their own take 1.4 times the gradients of two floors",
+   "quick_s": 47.8
   },
   "three zones, 35 l": {
    "sub_steps": 864,
@@ -368,7 +407,8 @@
    "gradients": 1129,
    "us_per_sub_step": 162,
    "largest_part": "the sub-step's some 25 numpy calls on small arrays: the draw 39 %, the pump's heat 17 %, the nodes 15 %",
-   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round"
+   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round",
+   "quick_s": 56.7
   },
   "two tanks, three zones, 100 l": {
    "sub_steps": 408,
@@ -378,7 +418,8 @@
    "gradients": 1711,
    "us_per_sub_step": 367,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
-   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit"
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit",
+   "quick_s": 72.2
   },
   "eight zones, 35 l": {
    "sub_steps": 864,
@@ -388,7 +429,8 @@
    "gradients": 1101,
    "us_per_sub_step": 241,
    "largest_part": "the sub-step's some 25 numpy calls on small arrays: the draw 39 %, the pump's heat 17 %, the nodes 15 %; and more of each array, one row a group",
-   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round"
+   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round",
+   "quick_s": 76.8
   },
   "second source, 35 l": {
    "sub_steps": 864,
@@ -398,7 +440,8 @@
    "gradients": 475,
    "us_per_sub_step": 1289,
    "largest_part": "the source's own steps inside each sub-step (_step_series_lift), 63 %",
-   "next_step": "lift all circuits in one array operation, and skip the source in a sub-step whose tank alone meets the curve"
+   "next_step": "lift all circuits in one array operation, and skip the source in a sub-step whose tank alone meets the curve",
+   "quick_s": 134.5
   },
   "second source, 60 l": {
    "sub_steps": 576,
@@ -408,7 +451,8 @@
    "gradients": 392,
    "us_per_sub_step": 1109,
    "largest_part": "the source's own steps inside each sub-step (_step_series_lift), 63 %",
-   "next_step": "lift all circuits in one array operation, and skip the source in a sub-step whose tank alone meets the curve"
+   "next_step": "lift all circuits in one array operation, and skip the source in a sub-step whose tank alone meets the curve",
+   "quick_s": 89.2
   },
   "second source, 750 l": {
    "sub_steps": 96,
@@ -416,7 +460,8 @@
    "calls": 6642,
    "pi4_s": 20,
    "gradients": 339,
-   "us_per_sub_step": 1375
+   "us_per_sub_step": 1375,
+   "quick_s": 14.9
   },
   "wood coil, 35 l": {
    "sub_steps": 936,
@@ -426,7 +471,8 @@
    "gradients": 1040,
    "us_per_sub_step": 291,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
-   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit"
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit",
+   "quick_s": 239.2
   },
   "wood coil, 100 l": {
    "sub_steps": 408,
@@ -436,7 +482,8 @@
    "gradients": 1181,
    "us_per_sub_step": 348,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
-   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit"
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit",
+   "quick_s": 64.7
   },
   "combi store, layered, 300 l": {
    "sub_steps": 192,
@@ -444,7 +491,8 @@
    "calls": 3441,
    "pi4_s": 14,
    "gradients": 774,
-   "us_per_sub_step": 245
+   "us_per_sub_step": 245,
+   "quick_s": 7.1
   },
   "combi store, uniform, 300 l": {
    "sub_steps": 192,
@@ -452,7 +500,8 @@
    "calls": 3441,
    "pi4_s": 15,
    "gradients": 774,
-   "us_per_sub_step": 274
+   "us_per_sub_step": 274,
+   "quick_s": 7.6
   },
   "combi store, layered, one zone, 300 l": {
    "sub_steps": 192,
@@ -460,7 +509,8 @@
    "calls": 3386,
    "pi4_s": 4,
    "gradients": 165,
-   "us_per_sub_step": 243
+   "us_per_sub_step": 243,
+   "quick_s": 3.1
   },
   "pump on or off only, 35 l": {
    "sub_steps": 864,
@@ -470,7 +520,8 @@
    "gradients": 1024,
    "us_per_sub_step": 141,
    "largest_part": "the sub-step's some 25 numpy calls on small arrays: the draw 39 %, the pump's heat 17 %, the nodes 15 %",
-   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round; and fewer descents: with hot water a pump of one level takes up to twice the gradients of one that modulates"
+   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round; and fewer descents: with hot water a pump of one level takes up to twice the gradients of one that modulates",
+   "quick_s": 43.4
   },
   "pump on or off only, hot water, 35 l": {
    "sub_steps": 864,
@@ -480,7 +531,8 @@
    "gradients": 1023,
    "us_per_sub_step": 142,
    "largest_part": "the sub-step's some 25 numpy calls on small arrays: the draw 39 %, the pump's heat 17 %, the nodes 15 %",
-   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round; and fewer descents: with hot water a pump of one level takes up to twice the gradients of one that modulates"
+   "next_step": "the sub-step's own arrays written in place (out=) inside _valved_flows; a walk of that kind took a third less per batch in the design's first round; and fewer descents: with hot water a pump of one level takes up to twice the gradients of one that modulates",
+   "quick_s": 55.4
   },
   "pump on or off only, two tanks, 100 l": {
    "sub_steps": 408,
@@ -490,7 +542,8 @@
    "gradients": 1788,
    "us_per_sub_step": 340,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
-   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit; and fewer descents: with hot water a pump of one level takes up to twice the gradients of one that modulates"
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit; and fewer descents: with hot water a pump of one level takes up to twice the gradients of one that modulates",
+   "quick_s": 68.0
   },
   "pump on or off only, two tanks, hot water, 35 l": {
    "sub_steps": 936,
@@ -500,7 +553,8 @@
    "gradients": 1364,
    "us_per_sub_step": 290,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
-   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit; and fewer descents: with hot water a pump of one level takes up to twice the gradients of one that modulates"
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit; and fewer descents: with hot water a pump of one level takes up to twice the gradients of one that modulates",
+   "quick_s": 215.2
   },
   "pump on or off only, two tanks, hot water, 100 l": {
    "sub_steps": 408,
@@ -510,7 +564,8 @@
    "gradients": 1083,
    "us_per_sub_step": 316,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
-   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit; and fewer descents: with hot water a pump of one level takes up to twice the gradients of one that modulates"
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit; and fewer descents: with hot water a pump of one level takes up to twice the gradients of one that modulates",
+   "quick_s": 58.7
   },
   "four-way valve, two tanks, 100 l": {
    "sub_steps": 408,
@@ -520,7 +575,98 @@
    "gradients": 1678,
    "us_per_sub_step": 324,
    "largest_part": "what the two tanks can back, 32 %, a third of it the wood tank's share",
-   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit"
+   "next_step": "ask the heat-pump tank's store after the run too; the parts must then add up to the draw in its last bit",
+   "quick_s": 57.7
+  }
+ },
+ "plain": {
+  "one zone, floor": {
+   "pi4_s": 0.68,
+   "quick_s": 1.2
+  },
+  "one zone, radiators": {
+   "pi4_s": 2.7,
+   "quick_s": 1.4
+  },
+  "one zone, radiators, no hot water": {
+   "pi4_s": 2.32,
+   "quick_s": 1.1
+  },
+  "two zones": {
+   "pi4_s": 3.97,
+   "quick_s": 1.7
+  },
+  "two zones, radiators, pump on or off only": {
+   "pi4_s": 7.74,
+   "quick_s": 5.3
+  },
+  "two zones, no hot water, heavy floor": {
+   "pi4_s": 4.04,
+   "quick_s": 1.8
+  },
+  "two zones, a start costs": {
+   "pi4_s": 8.12,
+   "quick_s": 6.0
+  },
+  "two zones, hot water tank, 300 l": {
+   "pi4_s": 4.79,
+   "quick_s": 1.7
+  },
+  "one zone, leaky": {
+   "pi4_s": 4.41,
+   "quick_s": 2.7
+  },
+  "one zone, small pump": {
+   "pi4_s": 0.84,
+   "quick_s": 1.5
+  },
+  "one zone, no hot water, spring": {
+   "pi4_s": 2.02,
+   "quick_s": 1.3
+  },
+  "one zone, no hot water, prices under zero": {
+   "pi4_s": 1.61,
+   "quick_s": 1.0
+  },
+  "one zone, a day and a half": {
+   "pi4_s": 6.22,
+   "quick_s": 3.0
+  },
+  "two zones, a day and a half": {
+   "pi4_s": 11.62,
+   "quick_s": 2.7
+  },
+  "one zone, radiators, tank 200 l": {
+   "pi4_s": 12.03,
+   "quick_s": 5.7
+  },
+  "one zone, floor, tank 300 l": {
+   "pi4_s": 1.25,
+   "quick_s": 1.4
+  },
+  "two zones, tank 200 l": {
+   "pi4_s": 16.55,
+   "quick_s": 5.7
+  },
+  "one zone, tank 250 l, stops": {
+   "pi4_s": 18.03,
+   "quick_s": 7.7
+  },
+  "two zones, tank 500 l, summer prices": {
+   "pi4_s": 5.64,
+   "quick_s": 3.3
+  },
+  "one zone, tank 400 l, peak tariff": {
+   "pi4_s": 16.69,
+   "quick_s": 2.9
+  },
+  "one zone, tank 120 l, valve set by the plan": {
+   "pi4_s": 9.65,
+   "quick_s": 2.8
+  },
+  "two zones, tank 150 l, valve set by the plan": {
+   "pi4_s": 28.9,
+   "quick_s": 8.5
   }
  }
 }

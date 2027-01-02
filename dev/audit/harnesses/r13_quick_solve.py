@@ -12,6 +12,8 @@ Seconds are process CPU over ``stress.reference_solve`` times a Raspberry Pi 4's
 An answer is OFF where its settled money is over 5 % of the day's cost and over 0.1, or its coldest room over 0.3 K, from the whole solve's.
 PERTURBATION: STILL_SHARE and STILL_K of plan_in_hand.py at 0 and NEAR_SCORE at 0; more sure answers are off.
 NULL CONTROL: the ask "same", which a quick solve answers with today's plan.
+
+RESULT thread_factor: the most processor time a reference solve took over its one thread's; 1 wanted.
 """
 from __future__ import annotations
 
@@ -161,16 +163,17 @@ def solved(opt: Any, inputs: Any) -> tuple[Any, dict[str, Any]]:
     """One solve, and its row."""
     from stress import reference_solve
 
-    reference = [reference_solve()[1] for _ in range(3)]
+    references = [reference_solve() for _ in range(3)]
     began = time.process_time()
     plan = opt.optimize(inputs=inputs)
     cpu_ms = 1000.0 * (time.process_time() - began)
-    reference += [reference_solve()[1] for _ in range(3)]
+    references += [reference_solve() for _ in range(3)]
     return plan, {
-        "pi4_s": round(cpu_ms / float(np.median(reference)) * slow.PI4_REFERENCE_S, 2),
+        "pi4_s": round(cpu_ms / float(np.median([cpu for _, cpu, _ in references])) * slow.PI4_REFERENCE_S, 2),
         "score": float(plan.objective_value) + float(plan._ranked_dhw_breach_cost if plan._ranked_dhw_breach_cost is not None else plan.dhw_breach_cost),
         "cost": float(plan.predicted_cost), "settled": float(plan.predicted_cost) + float(plan.deferred_energy_cost),
-        "coldest": float(min(min(track) for track in ph.room_tracks(plan, opt.model.params))), "sure": plan.sure}
+        "coldest": float(min(min(track) for track in ph.room_tracks(plan, opt.model.params))), "sure": plan.sure,
+        "thread_factor": round(max(cpu / max(own, 1e-9) for _, cpu, own in references), 2)}
 
 
 def recorded() -> dict[str, dict[str, Any]]:
@@ -247,6 +250,7 @@ def table(rows: list[dict[str, Any]]) -> None:
         quick, whole = ([pair[k]["pi4_s"] for pair in asks] for k in (1, 2))
         print(f"| {kind} | {len(asks)} | {min(quick):.1f} to {max(quick):.1f} | {min(whole):.1f} to {max(whole):.1f} "
               f"| {max(q['score'] - w['score'] for _, q, w in asks):.2f} | {len(unsure)} | {', '.join(missed) or '-'} | {null:+.3f} |")
+    print(f"RESULT thread_factor={max(r.get('thread_factor', 1.0) for r in rows)} ratio")
     print(f"RESULT waits={waits} waits_right={right} sure={sure} sure_off={wrong} count")
 
 
@@ -263,7 +267,7 @@ def main() -> int:
     ap.add_argument("--one", action="store_true", help=argparse.SUPPRESS)
     args = ap.parse_args()
     if args.table:
-        table([json.loads(line) for path in sorted(Path(args.table).glob("*.jsonl")) for line in path.read_text().splitlines()])
+        table([json.loads(line) for path in sorted(Path(args.table).glob("*.jsonl")) for line in path.read_text().splitlines() if line.startswith("{")])
         return 0
     asks = list(TIMED) if args.record else args.asks.split(",")
     if args.one:
