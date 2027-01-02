@@ -1,8 +1,8 @@
-Design done: 9e9ccc4a76ea682c157678d2c8a4d8e043d17ef4
+Design done: c170d75e55b1b2db4b37925cd5f9199e25c4a6d6
 R13-PAUSE: `design.md` on `design/r13-pause`, base main 33fe6194ce6a; prototype 33972c6cc8 on `design/r13-pause-wip`, on hold ledger 09b6786556c7 + timed wish 4cc350532583. It never merges.
 The design: a pause is one wish in the timed wish's book; while it is there the mode in force is Off and the chosen mode is never overwritten, so the hold ledger's own Off gives everything back and taking the wish out is the whole way back.
 Measured: 28 presses in 7 houses give every value back as Off does and write nothing for two hours; stops and restarts at every step; 168 houses without a press: two new entities, nothing else moves. No structure budget passed.
-Parts marked (D) in the note come from the live review and are designed, not built or measured: 2, 6, 7 and 8 below, boost after a restart in a pause, the check on raw reads of the mode.
+Parts marked (D) in the note come from the live review and are designed, not built or measured: 2, 6, 7 and 8 below, boost after a restart in a pause, the check on raw reads of the mode, `lapse` passing over a pause.
 
 ## Decided in the owner's place
 1. The switch gives two hours, as a boost does; any other end by the time field. No new action to learn.
@@ -19,5 +19,5 @@ Parts marked (D) in the note come from the live review and are designed, not bui
 12. For houses kept under 15 C the lowest temperature no longer lies over the temperature they are kept at; this moves the limit of a block there too.
 
 ## Weakest points
-Without a room sensor nothing but the clock ends a pause. `lapse` by kind has to go into R13-TIMED-WISH before others build on it. The time field of Home Assistant may start a pause with its first part (day) already: try it in a browser.
+Without a room sensor nothing but the clock ends a pause. R13-TIMED-WISH's `lapse` has to pass over a pause, or a press of another wish ends it before Off has let go. The time field of Home Assistant may start a pause with its first part (day) already: try it in a browser.
 Not run: a real Home Assistant, a reload in a pause, the large test files.
