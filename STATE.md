@@ -1,2 +1,2 @@
 R13-SEAM-POWER-LOOP, design round 2: finished, the live review answered.
-Note: design/r13-power-loop at 5db77edc06. Tree of the spike: design/r13-power-loop-wip at a5370c456c. Nothing is running any more.
+Note: design/r13-power-loop at 4ee4999f4d. Tree of the spike: design/r13-power-loop-wip at 9bcb9d934a. Nothing is running any more.

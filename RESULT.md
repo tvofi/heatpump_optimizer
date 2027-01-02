@@ -1,7 +1,7 @@
-Design done: 5db77edc06e84f1dcd16341f2890698149be8fb7
-R13-SEAM-POWER-LOOP, round 2, on refs/heads/design/r13-power-loop, a fast-forward from 39bbaaeb0a. It answers the review beb7cb094c and the live review (FOUND.md of 01:28Z).
+Design done: 4ee4999f4d760a2d570a7df6d5b686cac0f1894f
+R13-SEAM-POWER-LOOP, round 2, on refs/heads/design/r13-power-loop, a fast-forward from 39bbaaeb0a. It answers the review beb7cb094c and the live review (FOUND.md of 01:35Z).
 Note: dev/audit/rounds/round13/DESIGN/r13-power-loop/design.md. The plan's safe default alone (ADR-R13-002): no new write under the water.
-Tree of the spike: refs/heads/design/r13-power-loop-wip, a5370c456c, on the write door at cac7ac6edc; read against its head ef20ecc172 and main 4989674191.
+Tree of the spike: refs/heads/design/r13-power-loop-wip, 9bcb9d934a, on the write door at cac7ac6edc; read against its head ef20ecc172 and main 4989674191.
 
 1. A limit under the held level. A solve takes the level up only where no step of its horizon is limited under it, asked of the solver's own predicate. Otherwise it is today's solve.
    One winter day, 3.2 kW held, limit 3.0 kW all day, kWh of heating today / round 1 / now: floor 15.8 / 0.0 / 15.8; two zones 24.7 / 0.0 / 24.7; radiators with hot water 10.7 / 0.0 / 10.7 (the tank 5.7 / 0.0 / 5.7).
@@ -10,7 +10,7 @@ Tree of the spike: refs/heads/design/r13-power-loop-wip, a5370c456c, on the writ
 2. Long-lived answers. The solves of the fuse advisor and of the 75 % tile never carry a level, and the advisor asks nothing while the plan in force is on one. On the real coordinator 0 of 10 checks fail; round 1's shape fails 3.
 3. The missing houses. Second heat source, wood stove with a four-way valve, one tank for both: limited to 3.0 kW they plan 35.9, 11.4 and 12.4 kWh, as today; round 1 planned 0.0. Their closed loops equal main, with a level in 1 of 132 solves.
 
-Live review, eleven objections, each answered in the note. Taken: A (as text), 2, 3 (as text), 4, 7 (measured), 9, 10. Refused or left open with the reason: B, 5, 6, 8.
+Live review, ten points A to J, each answered in the note. Taken: A and D as text, C, E, F, H (measured), I for the name. Refused or left open with the reason: B, G, I for the two minimums, J for a time limit.
 Run on the last code commit: the coordinator check, tests/structure.py (no row over its budget), architecture score 0.0000. Most table rows, the null houses and the finder's harness (mean 0.960 kW at 1 K, as today) ran before it; it only moves where the plan's stamp is read.
 
 Open
