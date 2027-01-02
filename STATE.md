@@ -89,14 +89,14 @@ A the one list and the nine houses. B devices, writes and releases judged. C set
 
 ## What ran for B
 
-16 houses with their devices, without their twins: 13 on the tree before the last three edits (score and bands of the groups, curve rule), 3 on d44c95b8fb. 14 have no fault from the judge, 2 have (Open 1 and 2). `twin_missing` in these rows comes from the probe, which leaves the twin out.
+18 houses with their devices, without their twins, until 01:41Z: 14 on the tree before the last three edits (score and bands of the groups, curve rule), 4 on d44c95b8fb. 15 have no fault from the judge, 3 have (Open 1 and 2). `twin_missing` in these rows comes from the probe, which leaves the twin out.
 
 Not run: `setup_outcomes.py --self-test`, the twins, the other houses, any mutation, structure.py, closure.py, any suite or gate. So it is not shown yet that the judge goes red when production is wrong.
 
 ## Open, cause not known
 
 1. groups_tank_for_both, 30 minutes from 06:00: the plan heats the rooms only, the mode stands at Heating + DHW and the water set-point at 25 °C, its do-not-heat value. Test or production: not decided.
-2. nv_dhw_power_tariff, 30 minutes from 06:45: curve offset 3.0 where the plan has 5. The peak guard's nudge is 2 K and would fit the number, but taking it off while the published `peak_guard_suppressing` is set did not clear the fault. That allowance is in the judge and no house is known to use it.
+2. The curve offset is 2 nearer to zero than the plan, in two houses: nv_dhw_power_tariff, 30 minutes from 06:45, 3.0 where the plan has 5; groups_store, 15 minutes from 07:15, -3.0 where the plan has -5. The peak guard's nudge takes 2 off, so it cannot explain the second, and allowing for it while the published `peak_guard_suppressing` is set did not clear the first. That allowance is in the judge and no house is known to use it.
 3. nv_room_source_b_instant: nothing was commanded in the cycles run.
 4. The score of the houses with two groups was built from the two floors too. Whether it moves with the repair has not been compared.
 
@@ -109,8 +109,8 @@ Not run: `setup_outcomes.py --self-test`, the twins, the other houses, any mutat
 
 ## Next command
 
-Two probes were still running at 01:36Z on hpo-burst3: stv_store_hybrid_dhw_tank and two_tank_wood_store into /tmp/fst-log/b2.jsonl, groups_store, groups_wood_tank, groups_wood_coil and groups_small_tank into /tmp/fst-log/b3.jsonl, one JSON line for each house. Read those first. Then, for Open 1 and 2:
+Two probes were still running at 01:41Z on hpo-burst3: two_tank_wood_store into /tmp/fst-log/b2.jsonl, groups_wood_tank, groups_wood_coil and groups_small_tank into /tmp/fst-log/b3.jsonl, one JSON line for each house. Read those first. Then, for Open 1 and 2:
 
-    cd /srv/ci/fix/fst && /srv/ci/venv-ci/bin/python /tmp/fst-log/run1.py /tmp/fst-log/b4.jsonl groups_tank_for_both nv_dhw_power_tariff
+    cd /srv/ci/fix/fst && /srv/ci/venv-ci/bin/python /tmp/fst-log/run1.py /tmp/fst-log/b4.jsonl groups_tank_for_both nv_dhw_power_tariff groups_store
 
 run1.py calls `setup_outcomes.run_curated_house(house, do_twin=False)` for each id named and writes its row. It is not in the repository.
