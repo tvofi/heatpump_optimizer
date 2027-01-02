@@ -817,6 +817,31 @@ def carried(rec: _Record, plan: Any, now: datetime, cfg: Any, blocked: bool = Fa
     return kept
 
 
+def served_plan(rec: _Record, plan: Any, now: datetime) -> Any:
+    """``plan`` without the hot-water run a pass judged closed (:func:`note_charge`), from the step judged to the run's end.
+
+    Draw and on-flag go together: the supply reads the flag, and either half left alone switches the pump on for
+    nothing (#5083). A step whose space draw runs the pump by itself keeps its flag. Only read here, never judged: a
+    step no pass has judged yet stands as booked.
+    """
+    i = None if plan is None or rec.run_open is not False else plan_step_index(plan, now)
+    if i is None or plan.timestamps[i] != rec.run_step:
+        return plan
+    served, dhw, floor = copy.copy(plan), list(plan.dhw_power_schedule or ()), getattr(plan, "duty_floor_kw", None)
+    served.dhw_power_schedule = kept = dhw_start.without_run(dhw, i)
+    if runs := list(getattr(plan, "heat_pump_on_schedule", None) or ()):
+        served.heat_pump_on_schedule = [
+            on and (k >= len(dhw) or kept[k] == dhw[k] or planned_draw_runs(plan.power_schedule[k], modulation_floor=floor))
+            for k, on in enumerate(runs)]
+    return served
+
+
+def plans(rec: _Record, plan: Any, now: datetime, cfg: Any, blocked: bool = False) -> dict[str, Any]:
+    """The plan every reader of the control's inputs takes, and the one it was ``booked`` as: :func:`carried`, then :func:`served_plan`."""
+    booked = carried(rec, plan, now, cfg, blocked)
+    return {"plan": served_plan(rec, booked, now), "booked": booked}
+
+
 def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.LegRule,
               legs: tuple[duty_legs.Legs, ...], start: datetime,
               observed: tuple[str, datetime | None] | None = None) -> str | None:

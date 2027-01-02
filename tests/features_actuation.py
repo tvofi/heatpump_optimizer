@@ -3373,13 +3373,13 @@ for _rb_lbl in ("observe", "off"):
 
 
 _rb_keeps = {d: {key for key in _rb_or.HOLDS if key.startswith("pump_arbiter_") and key != _ca_pa.SUPPLY
-                 and _rb_or._restorer(key, {"pump_duty_mode": d, "quiet_silent_windows": "22:00-06:00"}).ours}
+                 and _rb_or._restorer(key, {"pump_duty_mode": d, "dhw_enabled": True, "quiet_silent_windows": "22:00-06:00"}).ours}
              for d in ("control", "observe", "off")}
 R.check(
     "ruling B: only duty control keeps the arbiter's holds over a reload; observe and duty off do not; null: with no "
     "silent window control keeps neither the silent switch nor the night registers",
     _rb_keeps == {"control": set(_ca_pa.HOLD_KEYS.values()), "observe": set(), "off": set()}
-    and {key for key in _ca_pa.HOLD_KEYS.values() if _rb_or._restorer(key, {"pump_duty_mode": "control"}).ours}
+    and {key for key in _ca_pa.HOLD_KEYS.values() if _rb_or._restorer(key, {"pump_duty_mode": "control", "dhw_enabled": True}).ours}
     == {_ca_pa.HOLD_KEYS[slot] for slot in ("mode", "dhw_setpoint", "space_setpoint")},
     f"{_rb_keeps}",
 )
@@ -3688,7 +3688,7 @@ R.check(
     "control writes the step's mode either way",
     all(_rsp_got[(d, True)][0] and not _rsp_got[(d, False)][0] for d in ("observe", "off", "control"))
     and all(_rsp_got[(d, s)][1] == [] for d in ("observe", "off") for s in (False, True))
-    and _rsp_got[("control", False)][1] == _rsp_got[("control", True)][1] == [("select", "select_option", "Heating")],
+    and _rsp_got[("control", False)][1] == _rsp_got[("control", True)][1] == [("select", "select_option", "Heating + DHW")],  # no hot water here: out of DHW only, once (#5092)
     str(_rsp_got),
 )
 
@@ -8484,6 +8484,8 @@ def _al_dhw(tank=45.0, *, space=(0.0, 1.5, 1.5, 0.0), dhw=(0.0, 2.0, 2.0, 0.0), 
         extra["heat_pump_duty_entity"] = _AL_DUTY
     _al_cfg(coord, **extra)
     coord._thermal_params.dhw_cycle_temp, coord._thermal_params.dhw_enabled = None, True
+    coord._thermal_params.dhw_store = SimpleNamespace(store_temp_for_tap=lambda tap_c: tap_c)
+    coord._thermal_params.dhw_min_temp = 38.0
     coord._current_state = SimpleNamespace(
         outdoor_temperature=4.0, room_temperature=21.0, dhw_temperature=55.0 if tank is None else tank, dhw_start_hysteresis_k=hyst)
     rec = _al_ds.record_for(coord)
@@ -13752,6 +13754,87 @@ R.check(
     "#5236: a disinfection held over a heating step runs in hot water on a select with single duties only, and a house "
     "under its plan gets Heating back after the lease; null control: Heating + DHW where it is offered",
     _sp_dis == {"single": "DHW (Hot Water)", "tuya": "Heating + DHW", "cold house": "Heating"}, f"{_sp_dis!r}",
+)
+
+
+R.section("R13-SEAM-STEP-PASS: one pass a minute, in the cycle's own order, on the plan the pump serves")
+
+
+class _SpDay(_Sp):
+    """A house with real cuts: one cycle at minute 1, then the integration's own minute ticker, the device taking each write at once."""
+
+    async def day(self, upto, start=1, reasons=None, each=lambda _h, _m: None):
+        plan, c = self.c._optimization_result, self.c
+        plan.dhw_reasons = list(reasons or ["partial" if kw > 0 else "" for kw in plan.dhw_power_schedule])
+        plan.heat_pump_on_schedule = [a + b > 0 for a, b in zip(plan.power_schedule, plan.dhw_power_schedule)]
+        c._thermal_params.dhw_legionella_enabled, real = True, self.hass.services.async_call
+
+        async def lands(*a, **kw):
+            out = await real(*a, **kw)
+            self.sent += [(self.m, _r11ar_key(d), d.get("option", d.get("value", s))) for _do, s, d in _r11ar_settle(self.hass)]
+            return out
+        self.hass.services.async_call, held = lands, _ca_pa.state_for(c)
+        for self.m in range(start, upto):
+            _ca_dt.freeze(_R11AR_T0 + timedelta(minutes=self.m))
+            if self.m == start:
+                c._pump_signals = _ca_pa.own(c, _ca_pa.pump_signals.PumpSignals(  # this cycle's reading
+                    mode=_ca_pm.capability(self.read(_SP_MODE)), mode_observed=True))
+                c._cut_action()
+                await c._actuate_plan()
+            else:
+                if getattr(held.wiring, "row", None) is None:  # two tickers, the row's first
+                    await _ca_pa.apply(c)
+                await _ca_pa.supply_tick(held, held.wiring)
+            each(self, self.m)
+        return self
+
+
+async def _sp_refused(tank, switch, duties="dddd" + "-" * 8, select="Heating + DHW"):
+    """How the power switch stands after an hour of ``duties``."""
+    h = _SpDay(select, duties=duties, tank=tank, hysteresis=5.0, dhw_temp_entity="sensor.tank")
+    h.hass.states.set("sensor.tank", FakeState(str(tank), unit="°C"))
+    h.hass.states.get("switch.hp").state = switch
+    h.hass.states.get("switch.hp").last_changed = h.hass.states.get("switch.hp").last_updated = _R11AR_T0 - timedelta(hours=1)
+    await h.day(59)
+    return h.read("switch.hp")
+
+
+_sp_ref = {(t, s, d[0]): _sp(_sp_refused, t, s, d) for t in (47.0, 40.0) for s in ("on", "off") for d in ("dddd" + "-" * 8, "bbbb" + "-" * 8)}
+R.check(
+    "#5083: a hot-water run the pump would not start (tank 47, target 50 less 5) leaves the switch off, and turns one off that was on; null "
+    "control: a tank at 40 is charged, and a shared step heats the house either way",
+    _sp_ref == {(t, s, d): "off" if (t, d) == (47.0, "d") else "on" for t, s, d in _sp_ref}, f"{_sp_ref!r}",
+)
+
+
+async def _sp_disinfects(duties, reasons, select="Heating", follows=True, upto=44):
+    """The minutes of the commanded disinfection (from 15 on) the switch is not on, and the tank's set-point each minute."""
+    h, late, target = _SpDay(select, duties=duties, tank=40.0, hysteresis=None), [], {}
+    if not follows:
+        h.hass.states.get(_SP_MODE).attributes["options"] = ["Heating"]
+
+    def each(h, m):
+        target[m] = float(h.read(_SP_TANK))
+        if m >= 15 and h.read("switch.dis") != "on":
+            late.append(m)
+    await h.day(upto, reasons=reasons, each=each)
+    return late, target, h.c._legionella.disinfect.on_attempts
+
+
+_SP_LEG = ["", "legionella", "legionella", "partial"] + [""] * 4
+_sp_dis_on = _sp(_sp_disinfects, "sddd----", _SP_LEG)
+_sp_dis_held = _sp(_sp_disinfects, "sddd----", _SP_LEG, "Heating", False, 30)
+R.check(
+    "#5210: the disinfection switch goes on in the minute the disinfection step begins, after a heating step too, because its guard asks "
+    "the mode the select shows now; null control: a pump that makes no hot water is asked nothing and no try is used up",
+    isinstance(_sp_dis_on, tuple) and _sp_dis_on[0] == [] and _sp_dis_on[2] == 1
+    and isinstance(_sp_dis_held, tuple) and _sp_dis_held[0] == list(range(15, 30)) and _sp_dis_held[2] == 0,
+    f"{_sp_dis_on!r} held {_sp_dis_held!r}",
+)
+_sp_edge = _sp(_sp_disinfects, "dddd----", ["partial", "legionella", "partial", "partial"] + [""] * 4, "DHW (Hot Water)")
+R.check(
+    "#5211: at each step's first minute the tank is asked for that step's own temperature: 50, 60 from minute 15, and not the step's before",
+    isinstance(_sp_edge, tuple) and [_sp_edge[1][m] for m in (1, 14, 15, 16)] == [50.0, 50.0, 60.0, 60.0], f"{_sp_edge!r}",
 )
 
 
