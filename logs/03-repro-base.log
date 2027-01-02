@@ -1,0 +1,5 @@
+sha: 4a56951fdb79024aee6ab0f2222a0be2eccc716f
+cmd: PYTHONPATH=custom_components:tests:tests/hastub python3 repro_notices.py base
+=== repro_notices (base) ===
+[BASE] adopt=False withdraw=False settle=False notice_id=False Finding=False
+exit: 0

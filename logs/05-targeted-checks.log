@@ -1,0 +1,6 @@
+sha: 6a407a5f0d3ff32e03dae940ebb25a958358d17a
+cmd: targeted checks on setpoint_check._dhw, settle(keeps_document), and 6-lang translation parity
+setpoint_check._dhw: dhw_off=False dhw_on=True
+settle(cop_degradation): unread_kept=True read_kept=False
+translations_ok: 6/6 languages match strings.json issues keys
+exit: 0

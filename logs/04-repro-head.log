@@ -1,0 +1,13 @@
+sha: 6a407a5f0d3ff32e03dae940ebb25a958358d17a
+cmd: PYTHONPATH=custom_components:tests:tests/hastub python3 repro_notices.py head
+=== repro_notices (head) ===
+[N1] adopt w/ disabled A & enabled B -> after_adopt=['cop_degradation_entry_b'] after_B_settle=[]
+[N2a] deleted entry's dismissed setup_check after adopt -> [('setup_check_tank_level_dhw_12345678_deleted_entry_live_entry', True)]
+[N2b] dismissed non-persistent notice: after_adopt(active=True,ignored=True) -> after_settle(present=False,ignored=False) -> after_recur_ignored=False
+[N3] withdraw('home') -> remaining=[] handed_left=['dhw_legionella_unreachable_home']
+[N5] floor_return_silent after reload + input_problems=None settle -> still_up=False
+[N6] MIN_EVENT_SPACING_S=10.0 SIMULATE_MIN_INTERVAL_SECONDS=3.0 | clock -1s: power_guard.throttled=False (fwd+1s=True), whatif.limited_answer=None (fwd+1s=True)
+[N7] solve_shortened after reload with in_a_row=1 -> still_up=True
+[N8] judge_ignored(taken={'number.space'}, other slot retrying) -> still_up=True
+[OK] RunningCycle.bound setback: 2027-01-02T10:00:00+00:00 then 2027-01-02T10:00:00+00:00; waiting=True clamped_due=2027-01-02T11:05:00+00:00
+exit: 0

@@ -1,0 +1,30 @@
+sha: 4a56951fdb79024aee6ab0f2222a0be2eccc716f
+cmd: PYTHONPATH=tests/hastub python3 <head-wt>/dev/audit/harnesses/notice_lifecycle.py (run on base)
+RESULT raised=6 count
+RESULT removal_left=6 count
+RESULT unload_deletes=4 count
+still up with its feature off: ['cop_degradation', 'dhw_legionella_unreachable', 'dhw_legionella_unverified']
+RESULT feature_off_left=3 count
+RESULT stands_on=5 count
+RESULT overwritten=1 count
+RESULT dhw_off_writes_offered=1 count
+RESULT dhw_on_writes_offered=1 count
+RESULT thread_factor=1.000 ratio
+Traceback (most recent call last):
+  File "<head-wt>/dev/audit/harnesses/notice_lifecycle.py", line 189, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "<home>/.local/share/uv/python/cpython-3.14.7-macos-aarch64-none/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "<home>/.local/share/uv/python/cpython-3.14.7-macos-aarch64-none/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "<home>/.local/share/uv/python/cpython-3.14.7-macos-aarch64-none/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "<head-wt>/dev/audit/harnesses/notice_lifecycle.py", line 184, in main
+    print("RESULT swapins=" + open("/proc/vmstat").read().split("pswpin ")[1].split()[0] + " count")
+                              ~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/proc/vmstat'
+exit: 1

@@ -1,0 +1,32 @@
+sha: 6a407a5f0d3ff32e03dae940ebb25a958358d17a
+cmd: git diff version/manifest/notes + merge-tree + golden claim check
+=== VERSION/MANIFEST/NOTES ===
+(empty above means untouched)
+=== MERGE-TREE VS ORIGIN/MAIN ===
+CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/__init__.py
+CONFLICT (content): Merge conflict in tests/closures.json
+CONFLICT (content): Merge conflict in tests/golden/claimed_drift.txt
+CONFLICT (content): Merge conflict in tests/golden/coord_grid_fee.json
+CONFLICT (content): Merge conflict in tests/golden/coord_minimal.json
+CONFLICT (content): Merge conflict in tests/golden/coord_pv_forecast_sensor.json
+CONFLICT (content): Merge conflict in tests/golden/coord_two_zone.json
+CONFLICT (content): Merge conflict in tests/structure_budgets.json
+=== CLAIMED DRIFT DIFF ===
+diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
+index f30438a52f..e10ac7b2a8 100644
+--- a/tests/golden/claimed_drift.txt
++++ b/tests/golden/claimed_drift.txt
+@@ -70,6 +70,11 @@
+ # v12.0.0: Round 12. The stamp empties the list; the
+ # next branch restates its own footprint, claims included.
+ #
++coord_grid_fee  # no hot water (#5093): windows and next window empty, hold 28 to 0 h, no disinfection cycle; 9 leaves, no plan value
++coord_minimal  # no hot water (#5093): windows and next window empty, hold 28 to 0 h, no disinfection cycle; 9 leaves, no plan value
++coord_pv_forecast_sensor  # no hot water (#5093): windows and next window empty, hold 28 to 0 h, no disinfection cycle; 9 leaves, no plan value
++coord_two_zone  # no hot water (#5093): windows and next window empty, hold 28 to 0 h, no disinfection cycle; 9 leaves, no plan value
++#
+ # may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
+ # may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum
+ # may-drift: wood_two_tank_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
+=== CLEAN WORKTREES ===
+exit: 0
