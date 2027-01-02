@@ -126,8 +126,8 @@ class Kind:
 
 
 def _given_on(name: str, *also: str) -> Kind:
-    """A row given back on Off, at the unload -- after the grace where ``also`` names it -- and on removal, and on ``also``."""
-    return Kind(name, frozenset((OFF, REMOVE, *(() if GRACE in also else (UNLOAD,)), *also)))
+    """A row given back on Off, at the unload, on removal, and on ``also``; with :data:`GRACE` the unload waits for a setup first."""
+    return Kind(name, frozenset((OFF, UNLOAD, REMOVE, *also)))
 
 
 #: Which exit gives which hold back, in the order they are given back: the power switch
@@ -748,11 +748,11 @@ async def async_unload(
     setup takes over. Called once, after :meth:`~.entry_tasks.EntryTasks.end`: nothing can arm behind it.
     """
     held = await _armed_record(hass, entry)
-    await async_restore(hass, entry, config, UNLOAD, only=held.armed.copy() if final else None)
+    await async_restore(hass, entry, config, UNLOAD, only=None if final else {k for k in held.armed if GRACE not in _exits(k)})
 
     async def _due(_now: Any) -> None:
         _end_grace(held)
-        await async_restore(hass, entry, config, UNLOAD, only=held.armed.copy())
+        await async_restore(hass, entry, config, UNLOAD)
         _later()
 
     def _later() -> None:

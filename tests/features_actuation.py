@@ -793,7 +793,7 @@ R.check(
 # and a power switch the plan had off; the hot-water loop and the frequency serve hot water there too.
 _CW_EXITS = {
     _ca_pa.SUPPLY: "plan_stale cooling stop unload", _ca_pa.CONSUMER: "unload",
-    **{key: "grace" for slot, key in _ca_pa.HOLD_KEYS.items() if slot != "space_setpoint"},
+    **{key: "grace unload" for slot, key in _ca_pa.HOLD_KEYS.items() if slot != "space_setpoint"},
     _cw_hc.CONSUMER: "plan_stale cooling unload", _cw_hc.MQTT_CONSUMER: "plan_stale cooling unload",
     _cw_nr.FREQUENCY_RESTORE: "plan_stale unload", _cw_nr.VALVE_RESTORE: "plan_stale cooling unload",
     _cw_circ.SPACE: "plan_stale cooling unload", _cw_circ.DHW: "unload",
@@ -3440,7 +3440,7 @@ async def _rb_registry(ours, end):
 
     async def write(_hass, entity_id, value):
         sent.append((entity_id, value))
-    _rb_or.HOLDS[key] = _rb_or.Kind("a hold", frozenset(("mode_off", "remove", "grace")))
+    _rb_or.HOLDS[key] = _rb_or.Kind("a hold", frozenset(("mode_off", "unload", "remove", "grace")))
     _rb_or.register_consumer(key, lambda cfg: _rb_or.Restorer("number.g", write, neutral=5.0, ours=cfg.get("ours", True)))
     try:
         hass, entry = FakeHass({"number.g": FakeState("9")}), FakeEntry(data={}, entry_id=f"rb_reg_{next(_R11AR_IDS)}")

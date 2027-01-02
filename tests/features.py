@@ -66362,7 +66362,7 @@ R.check(
     "R10-ARBITER-OFF-RESTORE (D16 ruling 2026-11-15): switching the optimizer off returns each entity the "
     "arbiter wrote to its baseline once (space set-point 53, mode and tank to the baseline row), writes no "
     "other entity, its record saved once; null control: with the arbiter not controlling, off writes nothing",
-    _pa_ro_sent == 2 and _pa_space(_pa_ro) == [53.0]
+    _pa_ro_sent == 3 and _pa_space(_pa_ro) == [53.0]
     and sorted(_pa_ro.writes(), key=str) == [("number", "set_value", 53), ("select", "select_option", "Heating + DHW")]
     and _pa_ro_states == {"select.pump_mode": "Heating + DHW", "number.dhw_set": "48", "number.water_set": "53"}
     and {d["entity_id"] for _d, _sv, d in _pa_ro_calls} <= {"select.pump_mode", "number.dhw_set", "number.water_set"}
@@ -66380,7 +66380,7 @@ _pa_aio.run(_pa.release(_pa_ru))
 R.check(
     "R10-ARBITER-OFF-RESTORE: unloading restores the space baseline and the baseline row (off_restore, "
     "not the release, which writes nothing)",
-    _pa_ru_sent == 2 and _pa_space(_pa_ru) == [53.0]
+    _pa_ru_sent == 3 and _pa_space(_pa_ru) == [53.0]
     and ("select", "select_option", "Heating + DHW") in _pa_ru_before
     and _pa_ru.writes() == _pa_ru_before,
     f"{_pa_ru_sent=} {_pa_ru_before=} {_pa_ru.writes()=}",
@@ -66396,7 +66396,7 @@ _pa_rr2_sent = _pa_turn_off(_pa_rr2)
 R.check(
     "R10-ARBITER-OFF-RESTORE: the baseline survives a restart: off after it restores 53, not the 25 "
     "the optimizer wrote",
-    _pa_rr2_sent == 2 and _pa_space(_pa_rr2) == [53.0],
+    _pa_rr2_sent == 3 and _pa_space(_pa_rr2) == [53.0],
     f"{_pa_rr2_sent=} {_pa_rr2.writes()=}",
 )
 
@@ -66424,8 +66424,8 @@ R.check(
     "R10-ARBITER-OFF-RESTORE: a reading equal to the arbiter's own last write is never captured as "
     "the baseline: the baseline row's 35 is, and the write is sent; null control: a reading of the "
     "person's own is captured, written over, and restored on off",
-    _pa_up_first == [25.0] and _pa_up_sent == 2 and _pa_space(_pa_up) == [35.0]
-    and _pa_up_n_first == [25.0] and _pa_up_n_sent == 2 and _pa_space(_pa_up_n) == [31.0],
+    _pa_up_first == [25.0] and _pa_up_sent == 3 and _pa_space(_pa_up) == [35.0]
+    and _pa_up_n_first == [25.0] and _pa_up_n_sent == 3 and _pa_space(_pa_up_n) == [31.0],
     f"{_pa_up_first=} {_pa_up_sent=} {_pa_up.writes()=} / {_pa_up_n_first=} {_pa_up_n_sent=} "
     f"{_pa_up_n.writes()=}",
 )
@@ -67159,7 +67159,7 @@ R.check(
 )
 R.check(
     "registry (e) null control: the consumer that answered False was asked, and counted no restore",
-    _r11ar_ok(_r11ar_rel, lambda r: r["false"][:2] == (0, ["mode_off"]) and r["raises"][0] == 0),
+    _r11ar_ok(_r11ar_rel, lambda r: r["false"][:2] == (0, [1.0]) and r["raises"][0] == 0),
     f"{_r11ar_rel!r}",
 )
 
@@ -67521,12 +67521,12 @@ async def _r11ar_refused_arm_scn(busy):
 def _r11ar_neutrals():
     from heatpump_optimizer import pump_arbiter as _pa
     made = {
-        _r11ar_circ.DHW: _r11ar_or._FACTORIES[_r11ar_circ.DHW]({"vvc_pump_entity": "switch.v"}),
-        _r11ar_circ.SPACE: _r11ar_or._FACTORIES[_r11ar_circ.SPACE]({"space_circulation_pump_entity": "switch.s"}),
-        _pa.SUPPLY: _r11ar_or._FACTORIES[_pa.SUPPLY]({"heat_pump_switch_entity": "switch.hp"}),
+        _r11ar_circ.DHW: _r11ar_or._restorer(_r11ar_circ.DHW, {"vvc_pump_entity": "switch.v"}),
+        _r11ar_circ.SPACE: _r11ar_or._restorer(_r11ar_circ.SPACE, {"space_circulation_pump_entity": "switch.s"}),
+        _pa.SUPPLY: _r11ar_or._restorer(_pa.SUPPLY, {"heat_pump_switch_entity": "switch.hp"}),
     }
     return {k: (r.entity_id, r.neutral, r.baseline_of is not None) for k, r in made.items()}, \
-        _r11ar_or._FACTORIES[_r11ar_circ.DHW]({}), _r11ar_or._FACTORIES[_pa.SUPPLY]({})
+        _r11ar_or._restorer(_r11ar_circ.DHW, {}), _r11ar_or._restorer(_pa.SUPPLY, {})
 
 
 def _r11ar_space_drive(stale):
@@ -68112,7 +68112,7 @@ R.check(
     "(nothing armed, nothing restored) and On writes 55 at once, and a later Off restores the baseline "
     "row's 35, never the 25 the optimizer left; (c): a written 55 over a dropped own 25 with the entity "
     "reading 25 reaches 55; null control: a dropped 40 that is not the reading reaches 55 too",
-    _pa_stuck_cycle() == (0, 55.0, 2, [35.0])
+    _pa_stuck_cycle() == (0, 55.0, 3, [35.0])
     and _pa_dropped_over(55.0, 25.0) == 55.0 and _pa_dropped_over(55.0, 40.0) == 55.0,
     f"{_pa_stuck_cycle()=} {_pa_dropped_over(55.0, 25.0)=} {_pa_dropped_over(55.0, 40.0)=}",
 )
@@ -68120,7 +68120,7 @@ R.check(
     "R10-HOTFIX-FLOW-SETPOINT-STUCK: Optimizer off after the write a persisted own 25 no longer holds "
     "restores the baseline row's 35, never the 25 gate; null control: a value set by hand, 40, is "
     "restored as set",
-    _pa_stuck_off() == (2, [35.0]) and _pa_stuck_off("40") == (2, [40.0]),
+    _pa_stuck_off() == (3, [35.0]) and _pa_stuck_off("40") == (3, [40.0]),
     f"{_pa_stuck_off()=} {_pa_stuck_off('40')=}",
 )
 
@@ -68151,8 +68151,8 @@ R.check(
     "R10-ARBITER-OFF-RESTORE: a space set-point a person sets between writes becomes the baseline off "
     "restores; null controls: the reading the entity held before the write (a refused write) and a "
     "reading after the pump was switched off (its own reset) leave the baseline at 53",
-    _pa_between("40") == (2, [40.0]) and _pa_between("25") == (2, [53.0])
-    and _pa_between("40", switch_off=True) == (2, [53.0]),
+    _pa_between("40") == (3, [40.0]) and _pa_between("25") == (3, [53.0])
+    and _pa_between("40", switch_off=True) == (3, [53.0]),
     f"{_pa_between('40')=} {_pa_between('25')=} {_pa_between('40', switch_off=True)=}",
 )
 _pa_echo = _PaCoord(_PA_TUYA, duties="dds-s")
@@ -68174,14 +68174,14 @@ _pa_same_sent = _pa_turn_off(_pa_same)
 R.check(
     "R10-ARBITER-OFF-RESTORE: a reading inside the echo grace, and one that holds the write, are no "
     "edit: off restores 53",
-    _pa_echo_sent == 2 and _pa_space(_pa_echo) == [53.0]
-    and _pa_same_sent == 2 and _pa_space(_pa_same) == [53.0],
+    _pa_echo_sent == 3 and _pa_space(_pa_echo) == [53.0]
+    and _pa_same_sent == 3 and _pa_space(_pa_same) == [53.0],
     f"{_pa_echo_target=} {_pa_space(_pa_echo)=} {_pa_space(_pa_same)=}",
 )
 R.check(
     "R10-ARBITER-OFF-RESTORE: a second differing reading is a write the pump does not take, never a "
     "second edit: off restores the first edit, 40, not 41",
-    _pa_between("40", then="41") == (2, [40.0]),
+    _pa_between("40", then="41") == (3, [40.0]),
     f"{_pa_between('40', then='41')=}",
 )
 # #3402 item 5b825bae: an adopted baseline is a value the entity takes, or
@@ -68189,7 +68189,7 @@ R.check(
 R.check(
     "R10-ARBITER-OFF-RESTORE: an edit outside the entity's own range is adopted bounded to it: off "
     "restores 63 for a reading of 70; null control: 40, inside it, is restored as read",
-    _pa_between("70") == (2, [63.0]) and _pa_between("40") == (2, [40.0]),
+    _pa_between("70") == (3, [63.0]) and _pa_between("40") == (3, [40.0]),
     f"{_pa_between('70')=} {_pa_between('40')=}",
 )
 
@@ -68209,7 +68209,7 @@ def _pa_at_grace(after_s):
 R.check(
     "R10-ARBITER-OFF-RESTORE: a reading exactly ECHO_GRACE_S after the write is past the grace and "
     "adopted; null control: one a second inside it is not, and off restores 53",
-    _pa_at_grace(_pa.ECHO_GRACE_S) == (2, [40.0]) and _pa_at_grace(_pa.ECHO_GRACE_S - 1) == (2, [53.0]),
+    _pa_at_grace(_pa.ECHO_GRACE_S) == (3, [40.0]) and _pa_at_grace(_pa.ECHO_GRACE_S - 1) == (3, [53.0]),
     f"{_pa_at_grace(_pa.ECHO_GRACE_S)=} {_pa_at_grace(_pa.ECHO_GRACE_S - 1)=}",
 )
 # #3402 item 648c3c80, the write-ahead order: the baseline is on disk before
