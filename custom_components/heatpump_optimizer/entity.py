@@ -8,7 +8,7 @@ every entity on the coordinator's device. Those live here once now (issue
 instead of re-declaring them. The rule that derives an entity's three ids
 lives here too (#1742), and the platform file keeps only the values it feeds
 that rule: the unique-id key, the translation key and the platform. The
-plain-and-finite publication scrub lives here as well, so it covers all six
+plain-and-finite publication scrub lives here as well, so it covers all seven
 platforms rather than the sensor platform alone (#1541).
 
 Nothing here imports from the package, so the core never imports the surface

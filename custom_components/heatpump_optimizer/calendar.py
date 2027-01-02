@@ -19,7 +19,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 from .drift import stored_instant, utc_instant
-from .entity import KeyedHeatPumpOptimizerEntity
+from .entity import KeyedHeatPumpOptimizerEntity, PLAN_IN_FORCE, has_plan
 
 #: Coordinator-fed and read-only: nothing here waits on another entity (parallel-updates, Silver).
 PARALLEL_UPDATES = 0
@@ -55,6 +55,7 @@ class HeatingPlanCalendar(KeyedHeatPumpOptimizerEntity, CalendarEntity):
 
     _platform_domain = "calendar"
     _attr_entity_registry_enabled_default = False
+    _gates = (PLAN_IN_FORCE,)
 
     def __init__(self, coordinator: HeatPumpOptimizerCoordinator, entry: HeatPumpOptimizerConfigEntry) -> None:
         super().__init__(coordinator, entry, "heating_plan", "heating_plan")
@@ -69,7 +70,9 @@ class HeatingPlanCalendar(KeyedHeatPumpOptimizerEntity, CalendarEntity):
 
     def _slots(self) -> list[tuple[datetime, datetime, str]]:
         """Each planned slot's start and end as instants, and its event's name, in start order."""
-        data: Mapping[str, Any] = self.coordinator.data or {}
+        data: Mapping[str, Any] = self._data()
+        if not has_plan(data):
+            return []
         return sorted(
             (utc_instant(start), utc_instant(end), self._names[kind])
             # A house without hot water has only the defaults in that plan.

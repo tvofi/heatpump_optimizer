@@ -16077,7 +16077,7 @@ _sg_keys = {k for k in {*_sg_full, *_sg_bare} if _sg_full.get(k) != _sg_bare.get
 def _sg_published(data):
     """What Home Assistant would show of every entity over ``data``: nothing but the state of an unavailable one."""
     _sg_solved.data = type(_sg_solved.data)(data)
-    return {i: (e.available, *((next((getattr(e, n) for n in ("native_value", "is_on", "hvac_mode")
+    return {i: (e.available, *((next((getattr(e, n) for n in ("native_value", "is_on", "hvac_mode", "event")
                                       if hasattr(type(e), n)), None), e.extra_state_attributes) if e.available else ()))
             for i, e in _sg_all.items()}
 
@@ -16092,7 +16092,11 @@ def _sg_follow_plan(stale):
 
 #: The last solve's own outcome and limits, which its age does not undo: Last Optimization dates them.
 _SG_LAST_SOLVE = {"optimization_status", "optimizer_active", "learning_model_status", "heat_pump_optimizer"}
-_sg_fresh, _sg_stale = _sg_follow_plan(False), _sg_follow_plan(True)
+_sg_dt.freeze(_sg_t0)
+try:
+    _sg_fresh, _sg_stale = _sg_follow_plan(False), _sg_follow_plan(True)
+finally:
+    _sg_dt.freeze(None)
 R.check(
     "#5141: once the plan is too old no entity states anything of it but the last solve's own outcome; null: while it "
     "is in force the same payload change moves the plan, its money and its schedules",
@@ -16100,7 +16104,7 @@ R.check(
     and {"plan_space_heating", "plan_dhw_heating", "plan_predicted_savings", "plan_savings_percentage", "cost_predicted",
          "cost_baseline", "dhw_heating_cost", "plan_narrative", "dhw_heating_schedule", "optimization_schedule",
          "optimization_schedule_steps", "predictive_optimization_insight", "wood_cheaper",
-         "cost_monthly_peak_power", "cost_power_headroom"} <= _sg_fresh - _sg_stale,
+         "cost_monthly_peak_power", "cost_power_headroom", "heating_plan"} <= _sg_fresh - _sg_stale,
     f"fresh={sorted(_sg_fresh)} stale={sorted(_sg_stale)}",
 )
 _sg_runs = {**_sg_full["current_action"], "heat_pump_on": True, "power": 2.0, "dhw_power": 0.0}
@@ -16171,6 +16175,55 @@ R.check(
     "#5141: with no plan made since the start, as after a restart in Off, the plan's sensors are unavailable too",
     not any(_sg_none[f"sensor.heat_pump_optimizer_{k}"][0] for k in
             ("dhw_heating_cost", "cost_predicted", "optimization_schedule_steps", "predictive_optimization_insight")),
+)
+
+
+def _sg_cal_read(cal, now):
+    """(available, waiting_for, event, event_count) of ``cal`` at ``now`` (caller freezes clock)."""
+    events = _sg_asyncio.run(cal.async_get_events(cal.hass, now - timedelta(hours=1), now + timedelta(days=2)))
+    return (cal.available, (cal.extra_state_attributes or {}).get("waiting_for"), cal.event, len(events))
+
+
+_sg_cal = _sg_all["calendar.heat_pump_optimizer_heating_plan"]
+_sg_dt.freeze(_sg_t0)
+try:
+    _sg_published({**_sg_full, "plan_stale": False})
+    _sg_cal_fresh = _sg_cal_read(_sg_cal, _sg_t0)
+    _sg_published({**_sg_full, "plan_stale": True})
+    _sg_cal_stale = _sg_cal_read(_sg_cal, _sg_t0)
+    _sg_published({**_sg_bare, "plan_stale": False})
+    _sg_cal_restart = _sg_cal_read(_sg_cal, _sg_t0)
+    _sg_published({**_sg_full, "optimization_status": "not_run", "plan_stale": False})
+    _sg_cal_not_run_slots = _sg_cal_read(_sg_cal, _sg_t0)
+    _sg_mode_was, _sg_action_was, _sg_data_was = _sg_solved._mode, _sg_solved._current_action, _sg_solved.data
+    try:
+        _sg_asyncio.run(_sg_solved.async_set_mode("off", refresh=False))
+        _sg_t2 = _sg_t0 + timedelta(hours=2)
+        _sg_dt.freeze(_sg_t2)
+        _sg_solved.data = _sg_asyncio.run(_sg_solved._async_update_data())
+        _sg_off_data = _sg_solved.data
+        _sg_off_slots = len((_sg_off_data.get("space_plan") or {}).get("slots") or ()) + len(
+            (_sg_off_data.get("dhw_plan") or {}).get("slots") or ()
+        )
+        _sg_off_after = _sg_cal_read(_sg_cal, _sg_t2)
+    finally:
+        _sg_solved._mode = _sg_mode_was
+        _sg_solved._current_action = _sg_action_was
+        _sg_solved.data = _sg_data_was
+finally:
+    _sg_dt.freeze(None)
+R.check(
+    "#5141: the plan calendar is unavailable, names no event and returns no events when the plan is too old, "
+    "after Off for two hours, or before the first plan (even if slots remain in the payload); null: a plan in force shows them",
+    _sg_cal_fresh[0] is True and _sg_cal_fresh[1] is None and _sg_cal_fresh[2] is not None and _sg_cal_fresh[3] > 0
+    and _sg_cal_stale == (False, "new_plan", None, 0)
+    and _sg_cal_restart == (False, "new_plan", None, 0)
+    and _sg_cal_not_run_slots == (False, "new_plan", None, 0)
+    and _sg_off_data["plan_stale"] is True and _sg_off_slots > 0
+    and _sg_off_after == (False, "new_plan", None, 0),
+    f"fresh={_sg_cal_fresh} stale={_sg_cal_stale} restart={_sg_cal_restart} "
+    f"not_run_slots={_sg_cal_not_run_slots} off_stale={_sg_off_data['plan_stale']} "
+    f"off_slots={_sg_off_slots} off_after={_sg_off_after}",
 )
 _sg_advisor = _sg_all["sensor.heat_pump_optimizer_dhw_setpoint_advisor"]
 _sg_advice = []

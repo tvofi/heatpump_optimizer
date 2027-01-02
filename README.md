@@ -663,6 +663,8 @@ and the wood furnace.
 It also carries the one compatibility duplicate: Upper Floor
 Temperature republishes Indoor Temperature, so it ships off even though the
 ordinary install can produce its number.
+Heating Plan, the plan calendar, works on every install too: it ships off
+until you want it.
 That list assumes hot water itself is configured. Without a hot water tank
 (Finish setup now, or Quick setup with no tank) six more are disabled by
 default too, there being no hot-water plan, cost or schedule to report: DHW
