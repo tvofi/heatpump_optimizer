@@ -368,9 +368,12 @@ class _Source:
     #: How long its running figure had stood at the newest read, and the longest stand a later report ended, minutes.
     standing: float = 0.0
     silence: float = 0.0
+    #: The newest figure, kW, and the smallest change between two: no finer than the step the meter shows.
+    kw: float = 0.0
+    step_kw: float = math.inf
 
-    def see(self, stamp: datetime | None, age: float | None, resting: bool) -> None:
-        """One read of its state, reported at ``stamp`` and ``age`` minutes old.
+    def see(self, stamp: datetime | None, age: float | None, kw: float) -> None:
+        """One read of its figure ``kw``, reported at ``stamp`` and ``age`` minutes old.
 
         A stand at rest is no silence: a meter that reads nothing each night would
         otherwise be believed for days on the figure it died at.
@@ -379,11 +382,18 @@ class _Source:
             return
         if self.last is not None and utc_instant(stamp) > utc_instant(self.last):
             self.silence = max(self.silence, self.standing)
-        self.first, self.last, self.standing = self.first or stamp, stamp, 0.0 if resting else age
+            self.step_kw = min(self.step_kw, abs(kw - self.kw) or math.inf)
+        self.first, self.last, self.kw = self.first or stamp, stamp, kw
+        self.standing = age if abs(kw) > MIN_RUNNING_DRAW_KW else 0.0
 
     def patience(self) -> float | None:
-        """The age past which its silence is no habit of its own, minutes; ``None`` before a day was heard."""
+        """The age past which its silence is no habit of its own, minutes.
+
+        ``None`` before a day was heard, at rest, and where the figure is too few of the meter's steps to show a house move.
+        """
         if self.first is None or self.last is None or utc_instant(self.last) - utc_instant(self.first) < timedelta(minutes=SILENCE_LEAST_MINUTES):
+            return None
+        if abs(self.kw) <= max(MIN_RUNNING_DRAW_KW, SILENCE_STEPS * self.step_kw):
             return None
         return max(SILENCE_LEAST_MINUTES, SILENCE_FACTOR * self.silence)
 
@@ -399,12 +409,8 @@ _SOURCES: WeakKeyDictionary[Any, dict[str, _Source]] = WeakKeyDictionary()
 SILENCE_LEAST_MINUTES: Final = 1440.0
 #: How many times its own longest stand at a running figure a house meter may stand, where that is longer.
 SILENCE_FACTOR: Final = 2.0
-
-
-def _at_rest(state: Any) -> bool:
-    """Whether ``state`` shows nothing running, which may stand for weeks: 0, or a standby draw."""
-    kw = state_power_kw(state)
-    return finite_float(state.state) == 0.0 or (kw is not None and abs(kw) <= MIN_RUNNING_DRAW_KW)
+#: How many of the meter's own steps its figure must be: one in whole kilowatts shows an empty house as 1 kW for a week.
+SILENCE_STEPS: Final = 10.0
 
 
 #: What may go quiet past its limit without being an Input Problem (D14-s2-01): the pump's flags, pushed on
@@ -458,9 +464,8 @@ def age_limit_for(
     if owner is None or limit is not None or key != CONF_HOUSE_POWER_ENTITY:
         return limit
     source: _Source = _SOURCES[owner][entity_id]
-    resting = _at_rest(state)
-    source.see(state_stamp(state), age_minutes, resting)
-    own = None if resting else source.patience()
+    source.see(state_stamp(state), age_minutes, state_power_kw(state) or 0.0)
+    own = source.patience()
     return None if own is None else _scaled(own, scale)
 
 

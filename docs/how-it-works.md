@@ -1174,7 +1174,7 @@ change, and what one machine shows it may hold for as long as it runs steadily,
 so such a sensor has no limit. The whole-house meter is the exception: nothing holds a
 whole house at one figure for a day. Once it has been heard for a day, it is
 refused when it has stood at one figure over 100 W for a day, or for twice the longest stand it
-has shown, whichever is longer. This record is kept in memory and starts again when Home Assistant does. The **Input
+has shown, whichever is longer. A figure of ten of the meter's own steps or fewer is never refused. This record is kept in memory and starts again when Home Assistant does. The **Input
 Problem** binary sensor names which inputs are stale, how old they are, and why
 the learners paused. A sensor of a function that is switched off, or of something
 the house does not have, is not named there: nothing stands on it. It is on by default, because it protects everything else

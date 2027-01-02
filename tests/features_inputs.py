@@ -7497,7 +7497,7 @@ def _sr_dead(last="6399", days=2.0, rest_h=0.0, stand_h=0.0, hours=120, **kw):
         if m == end:
             return last
         h = m % 1440 / 60
-        return "0" if h < rest_h else "2000" if 12 <= h < 12 + stand_h else str(3000 + m)
+        return "0" if h < rest_h else "2000" if 12 <= h < 12 + stand_h else str(3000 + m // 10)
 
     late = [h - end / 60 for h, ok, _limit, _named in _sr_walk(_SR_W, trace, end / 60 + hours, **kw) if h > end / 60 and not ok]
     return late[0] if late else None
@@ -7512,6 +7512,12 @@ R.check("one that has stood at a running figure for longer than half a day is gi
         str([_sr_dead(days=3, stand_h=h) for h in (6, 11.5)]))
 R.check("null: what stands at nothing, or at a standby draw up to the running threshold, is never refused for its age",
         [_sr_dead(w) for w in ("0", "40", "100", "-40")] == [None] * 4 and _sr_dead("101") == 24.5)
+_sr_steps = {step: [ok for h, ok, *_ in _sr_walk(_SR_W, lambda m: str(1500 + step * (m // 30 % 3)) if m < 2880 else shown, 120) if h >= 48]
+             for step, shown in ((1000, "1000"), (100, "1000"), (99, "1000"))}
+R.check("null: an empty house on a meter in whole kilowatts, or at ten of its steps, is not taken for a dead meter; at more than ten it is",
+        [all(v) for v in _sr_steps.values()] == [True, True, False], str({k: v.count(False) for k, v in _sr_steps.items()}))
+R.check("a meter that never changed its figure has shown no step, and has no limit",
+        _sr_walk(_SR_W, lambda m: "2000" if m % 720 else "2000.0", 72)[-1][1:3] == (True, None))
 R.check("null: no limit before a whole day was heard", [_sr_dead(days=d) for d in (0.5, 0.99, 1.0)] == [None, None, 24.5],
         str([_sr_dead(days=d) for d in (0.5, 0.99, 1.0)]))
 R.check("the household's staleness scale stretches the limit", _sr_dead(scale=2.0) == 48.5)
@@ -7529,9 +7535,9 @@ _sr_steady = {key: [h for h, ok, limit, named in _sr_walk(key, lambda m: str(low
 R.check("a live sensor of one machine is never called dead: four days at one value after a day and a half of change", not any(_sr_steady.values()), str(_sr_steady))
 _sr_src = _sr_in._Source()
 for _sr_args in ((None, 5.0), (_FR_NOW, None), (_FR_NOW, -1.0)):
-    _sr_src.see(*_sr_args, False)
+    _sr_src.see(*_sr_args, 2.0)
 _sr_unseen = (_sr_src.first, _sr_src.last, _sr_src.standing)
-_sr_src.see(_FR_NOW, 0.0, False)
+_sr_src.see(_FR_NOW, 0.0, 2.0)
 R.check("a state with no stamp, no age or a stamp ahead of the clock teaches nothing of its source; one read as it reports does",
         _sr_unseen == (None, None, 0.0) and (_sr_src.first, _sr_src.last) == (_FR_NOW, _FR_NOW), str(_sr_unseen))
 
