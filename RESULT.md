@@ -5,18 +5,11 @@ Written 01:36Z on 2 January 2027. Base handoff-wip/r13-repairs-joined c30f79a4c5
 Joined by hand, region by region: 15 of 22, through SEAM-FEEDS (commit d12b1a693c9, sent as probe/pre-t-poc-r13-join-python-tree). The last 7 are joined by rule alone, the incoming side taken unread where no rule fits (coarse.txt): for counting, not for reading. No test has run on either tree; what was measured is named at each line.
 Beside this file: resolutions.txt (every region: file, line, rule or hand pick, why), dropped.txt (edits a move swallowed), A.txt B.txt C.txt (each head alone on the base; in order; every pair), the scripts.
 
-## Who clashes in text, and how it resolves
-git merge-tree of every pair of raw heads: 136 of 231 pairs conflict, 5 more are stacked (LEARN-EVIDENCE on LEARNER-LAWS, ONE-ENGINE-END and SEAM-SPEED on STEP-KERNEL, SOLVE-RECORD on COMFORT-MONEY, HOLD-LEDGER on WRITE-DOOR). Control: each head alone on the base is clean, but for tests/features_surface.py in four. Conflicting pairs per head: EMITTER-KNOWN 17, SEAM-FEEDS 17, SEAM-NOTICES 16, MESSAGE-PATH 16, ONE-ENGINE-END 16, NUMBER-DOOR 16, SEAM-LEARN-EVIDENCE 15, SEAM-SPEED 15, SYSID-ONE-FIT 13, HOT-WATER-STEP 13, DAY-RECORD 13, SEAM-ENTITIES 13, SEAM-LIFECYCLE 13, LEARNER-LAWS 12, SEAM-STEP-KERNEL 12, SEAM-SOLVE-RECORD 11, SEAM-READINGS 11, COP-LEARNER 9, COMFORT-MONEY 8, SEAM-HOLD-LEDGER 7, SEAM-WRITE-DOOR 6, SOLVE-INPUTS 3. Package files by pairs: coordinator.py 32, valve_store.py 12, pump_arbiter.py 8, __init__.py 5, thermal_learning.py 5, accuracy.py 5, emitters.py 4, repairs.py 4, thermal_model.py 4, fabric_learning.py 4, emitter_learning.py 4, optimizer.py 4.
-1. Sections appended to the end of tests/features_model.py, features_surface.py, features_cycle.py, entities.py, guard_pins.py (most pairs): both kept, the earlier branch first. STEP-KERNEL moved its own section from features_model.py to features_surface.py, so it leaves features_model.py.
-2. Import lists: the union, less what either side removed (utc_elapsed_seconds now comes from drift, finite_float and stored_count from const).
-3. Counted literals in tests/features_surface.py, len(_sf_keeps) and len(_sf_slows): 9 and 11 on NOTICES, 7 and 7 on MESSAGE-PATH. The trial wrote 8 and 10 unmeasured; they are counted on the joined tree, never added.
-4. A move against an edit in place: SEAM-FEEDS takes the weather feed, the price feed and the immersion watch out of coordinator.py and swallows 8 blocks of earlier edits (dropped.txt); each is owed again inside the moved code. _settle_defrost came back with FEEDS' old signature and was set to LEARN-EVIDENCE's by hand.
-5. Hand picks that keep both meanings (file and line in resolutions.txt, lines with HAND): __init__.py async_remove_entry and the unload path (DAY-RECORD x NOTICES); coordinator.py watch_plant beside watch_booster, and the at-rest return beside draw_with_element_kw (LEARN-EVIDENCE x COP-LEARNER); the stored-number readers in comfort_learning.py:296, dhw_learning.py:287, thermal_learning.py:246 (NUMBER-DOOR x COMFORT-MONEY and LEARN-EVIDENCE); sysid.py:452 (ONE-ENGINE-END x SYSID-ONE-FIT).
-6. Still open in the last 7, closed by rule only: SEAM-LIFECYCLE: __init__.py, coordinator.py x4, debugger.py; SEAM-WRITE-DOOR: circulation.py, early_cutoff.py, repairs.py; EMITTER-KNOWN: accuracy.py x3, coordinator.py x2, dhw_learning.py, emitter_learning.py x3, emitters.py, fabric_learning.py, slab_seed.py x2, thermal_learning.py, zone_learning.py; SEAM-SOLVE-RECORD: emitter_learning.py, valve_store.py; SEAM-SPEED: cop_law.py x3, optimizer.py, zone_physics.py; HOT-WATER-STEP: thermal_model.py x3; SEAM-HOLD-LEDGER: fault_hold.py x3, store_schema.py. One of them is known: _apply_comfort_weight (COMFORT-MONEY x SEAM-LIFECYCLE) is CoordinatorContext.publish_config(self, comfort_weight=self._comfort_learner.weight_in_force(...)).
+The clashes in text with the resolution of each, the regions still open and the order recommended are in POC.md.
 
 ## Who clashes in meaning
 a. COMFORT-MONEY x SEAM-FEEDS, no text conflict. _async_restate_comfort (coordinator.py:975, commit f4afefc454) reads coord._prices; FEEDS removed it for _price_feed.rows. Measured: the joined package reads ._prices once and sets it nowhere (attrs.py; the base has no such read, the COMFORT-MONEY head has 17 lines with it). The call sits in _best_effort_cycle_step, so each cycle logs that the restating was skipped, and a weight flagged by the 7.4 to 7.5 step is never restated. Solved by reading coord._price_feed.rows. Wrong if FEEDS keeps a _prices property.
-b. SEAM-LIFECYCLE x the rest: publish_config becomes a plain function (coord, /, **fields); the base and the 21 other heads define the method (self, coord, /, **fields), so a call in the old form hands two positional arguments. Measured on the rule-joined 22: two callers, both in the new form, and one reads self._comfort_weight(), which COMFORT-MONEY removed (attrs.py names it). Solved as in 6 above.
+b. SEAM-LIFECYCLE x the rest: publish_config becomes a plain function (coord, /, **fields); the base and the 21 other heads define the method (self, coord, /, **fields), so a call in the old form hands two positional arguments. Measured on the rule-joined 22: two callers, both in the new form, and one reads self._comfort_weight(), which COMFORT-MONEY removed (attrs.py names it). Solved as CoordinatorContext.publish_config(self, comfort_weight=self._comfort_learner.weight_in_force(...)).
 c. LEARNER-LAWS (also inside LEARN-EVIDENCE and EMITTER-KNOWN) x NUMBER-DOOR: both extract _stored_leads and _stored_pending in accuracy.py from the same 41 lines. One raises on a bad stored figure, the other reads None through finite_float and stored_count. The trial kept NUMBER-DOOR's; one owner has to be named.
 d. SEAM-READINGS x SEAM-LIFECYCLE: the replay-home change stands in both as its own commit (03b0099391 of 20:48Z, 5258ae0883 of 22:45Z); each moves the debug bundle's cycle_rows from 2 to 3 and replay from 1 to 2. Between the heads debugger.py differs by 22+/12-, tools/replay/home_download.py by 33+/8-, tests/replay.py by 95+/14-. Solved by one branch carrying it and the other dropping its edition before the merge.
 e. Humidity now: READINGS reads covering_forecast_row, LEARN-EVIDENCE the nearest row within HUMIDITY_ROW_MAX_H, FEEDS moves the reader into the weather feed. The trial kept READINGS' rule, then FEEDS' move; HUMIDITY_ROW_MAX_H is left unused.
@@ -31,15 +24,34 @@ i. A gate both narrow: none at these heads. LIFECYCLE alone changes what solve_g
 - DAY-RECORD adds a store at version 1. No head changes another store's version. Not run: the chain on stored v12.0.0 data.
 
 ## Budgets
-- Hand-joined 15, with the seam stand-in (rc=1, 16 lines ok): custom_components/heatpump_optimizer/coordinator.py:2384-7396  5013 LOC  219 methods  HeatPumpOptimizerCoordinator | custom_components/heatpump_optimizer/optimizer.py:3514-6213  2700 LOC  60 methods  HeatPumpOptimizer | custom_components/heatpump_optimizer/dhw_planner.py:314-2037  1724 LOC  26 methods  DhwPlanner | custom_components/heatpump_optimizer/thermal_learning.py:394-1703  1310 LOC  62 methods  ThermalLearning | custom_components/heatpump_optimizer/thermal_model.py:190-1191  1002 LOC  49 methods  ThermalParameters | custom_components/heatpump_optimizer/thermal_model.py:2713-3641  929 LOC  32 methods  ThermalModel | custom_components/heatpump_optimizer/config_flow.py:2730-3419  822 LOC  32 methods  HeatPumpOptimizerConfigFlow | custom_components/heatpump_optimizer/config_flow.py:3438-3975  761 LOC  31 methods  HeatPumpOptimizerOptionsFlow | custom_components/heatpump_optimizer/legionella.py:295-956  662 LOC  43 methods  LegionellaGuard
-- Rule-joined 22, with the seam stand-in (rc=1, 11 lines ok): custom_components/heatpump_optimizer/coordinator.py:2425-7398  4974 LOC  219 methods  HeatPumpOptimizerCoordinator | custom_components/heatpump_optimizer/optimizer.py:3490-5960  2471 LOC  57 methods  HeatPumpOptimizer | custom_components/heatpump_optimizer/dhw_planner.py:281-1979  1699 LOC  25 methods  DhwPlanner | custom_components/heatpump_optimizer/thermal_learning.py:395-1702  1308 LOC  62 methods  ThermalLearning | custom_components/heatpump_optimizer/thermal_model.py:190-1190  1001 LOC  49 methods  ThermalParameters | custom_components/heatpump_optimizer/thermal_model.py:2746-3658  913 LOC  33 methods  ThermalModel | custom_components/heatpump_optimizer/config_flow.py:2731-3420  822 LOC  32 methods  HeatPumpOptimizerConfigFlow | custom_components/heatpump_optimizer/config_flow.py:3439-3976  761 LOC  31 methods  HeatPumpOptimizerOptionsFlow | custom_components/heatpump_optimizer/legionella.py:299-960  662 LOC  43 methods  LegionellaGuard
+tests/structure.py on the two joined trees, with a stand-in seam for _await_first_plan; the lines it does not pass, as it printed them. Each branch alone was not run, so which of these one branch breaks by itself is open.
+- Hand-joined 15: rc=1, 16 lines ok, 310 not:
+  - class_excess_loc = 13196 (every class's span past 300, summed; the coordinator's 614 helper lines count in its span)
+  - inherited_excess_loc = 669 (what in-package bases add past it)
+  - max_method_loc = 308 (the worst one, budgeted; a count over a threshold stops pricing growth)
+  - custom_components/heatpump_optimizer/optimizer.py:4371  cc=42  optimize
+  - custom_components/heatpump_optimizer/defrost.py:471  cc=32  from_dict
+  - custom_components/heatpump_optimizer/coordinator.py:3871  cc=31  _update_current_state
+  - custom_components/heatpump_optimizer/optimizer.py:6105  cc=30  get_current_action
+  - custom_components/heatpump_optimizer/legionella.py:509  cc=25  async_track_cycle
+  - max_cc = 42 (the worst one, budgeted; sum_cc is refused -- see the module docstring)
+  - custom_components/heatpump_optimizer/config_flow.py: 509  > 50
+  - custom_components/heatpump_optimizer/entry_config.py: 228  > 50
+  - custom_components/heatpump_optimizer/thermal_model.py: 133  > 50
+- Rule-joined 22: rc=1, 11 lines ok, 347 not:
+  - class_excess_loc = 12912 (every class's span past 300, summed; the coordinator's 646 helper lines count in its span)
+  - inherited_excess_loc = 669 (what in-package bases add past it)
+  - max_method_loc = 308 (the worst one, budgeted; a count over a threshold stops pricing growth)
+  - custom_components/heatpump_optimizer/optimizer.py:4248  cc=42  optimize
+  - custom_components/heatpump_optimizer/defrost.py:471  cc=32  from_dict
+  - custom_components/heatpump_optimizer/coordinator.py:3923  cc=31  _update_current_state
+  - custom_components/heatpump_optimizer/optimizer.py:5852  cc=30  get_current_action
+  - custom_components/heatpump_optimizer/legionella.py:513  cc=25  async_track_cycle
+  - max_cc = 42 (the worst one, budgeted; sum_cc is refused -- see the module docstring)
+  - custom_components/heatpump_optimizer/config_flow.py: 510  > 50
+  - custom_components/heatpump_optimizer/entry_config.py: 228  > 50
+  - custom_components/heatpump_optimizer/thermal_model.py: 133  > 50
 - The ledger merge driver adds both sides' deltas in tests/structure_budgets.json and tests/closures.json, for a maximum (max_class_loc) too: the joined budget file is a sum, not a measurement.
-
-## Order recommended
-The HOT-FILES.md order as computed (order.txt) held for 15 merges. Three changes, none of them run again:
-1. LEARN-EVIDENCE directly after LEARNER-LAWS (it contains that head), and NUMBER-DOOR after both: between them it met the stored-number readers twice (6 files at its own merge, 4 more at LEARN-EVIDENCE's).
-2. The replay-home change in one branch only before READINGS and LIFECYCLE merge (d).
-3. FEEDS and LIFECYCLE stay after the branches that edit coordinator.py in place, and each merges the joined head into its own branch first: the swallowed blocks then fall to the builder who knows where each block went.
 
 ## First failing tests
 1. An entry at 7.4 with a comfort weight of the old scale and prices held: after one cycle the weight is restated. Fails on the join (a).

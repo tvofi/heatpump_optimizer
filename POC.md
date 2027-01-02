@@ -30,8 +30,33 @@ i. A gate both narrow: none at these heads. LIFECYCLE alone changes what solve_g
 - DAY-RECORD adds a store at version 1. No head changes another store's version. Not run: the chain on stored v12.0.0 data.
 
 ## Budgets
-- Hand-joined 15, with the seam stand-in (rc=1, 16 lines ok): custom_components/heatpump_optimizer/coordinator.py:2384-7396  5013 LOC  219 methods  HeatPumpOptimizerCoordinator | custom_components/heatpump_optimizer/optimizer.py:3514-6213  2700 LOC  60 methods  HeatPumpOptimizer | custom_components/heatpump_optimizer/dhw_planner.py:314-2037  1724 LOC  26 methods  DhwPlanner | custom_components/heatpump_optimizer/thermal_learning.py:394-1703  1310 LOC  62 methods  ThermalLearning | custom_components/heatpump_optimizer/thermal_model.py:190-1191  1002 LOC  49 methods  ThermalParameters | custom_components/heatpump_optimizer/thermal_model.py:2713-3641  929 LOC  32 methods  ThermalModel | custom_components/heatpump_optimizer/config_flow.py:2730-3419  822 LOC  32 methods  HeatPumpOptimizerConfigFlow | custom_components/heatpump_optimizer/config_flow.py:3438-3975  761 LOC  31 methods  HeatPumpOptimizerOptionsFlow | custom_components/heatpump_optimizer/legionella.py:295-956  662 LOC  43 methods  LegionellaGuard
-- Rule-joined 22, with the seam stand-in (rc=1, 11 lines ok): custom_components/heatpump_optimizer/coordinator.py:2425-7398  4974 LOC  219 methods  HeatPumpOptimizerCoordinator | custom_components/heatpump_optimizer/optimizer.py:3490-5960  2471 LOC  57 methods  HeatPumpOptimizer | custom_components/heatpump_optimizer/dhw_planner.py:281-1979  1699 LOC  25 methods  DhwPlanner | custom_components/heatpump_optimizer/thermal_learning.py:395-1702  1308 LOC  62 methods  ThermalLearning | custom_components/heatpump_optimizer/thermal_model.py:190-1190  1001 LOC  49 methods  ThermalParameters | custom_components/heatpump_optimizer/thermal_model.py:2746-3658  913 LOC  33 methods  ThermalModel | custom_components/heatpump_optimizer/config_flow.py:2731-3420  822 LOC  32 methods  HeatPumpOptimizerConfigFlow | custom_components/heatpump_optimizer/config_flow.py:3439-3976  761 LOC  31 methods  HeatPumpOptimizerOptionsFlow | custom_components/heatpump_optimizer/legionella.py:299-960  662 LOC  43 methods  LegionellaGuard
+tests/structure.py on the two joined trees, with a stand-in seam for _await_first_plan; the lines it does not pass, as it printed them. Each branch alone was not run, so which of these one branch breaks by itself is open.
+- Hand-joined 15: rc=1, 16 lines ok, 310 not:
+  - class_excess_loc = 13196 (every class's span past 300, summed; the coordinator's 614 helper lines count in its span)
+  - inherited_excess_loc = 669 (what in-package bases add past it)
+  - max_method_loc = 308 (the worst one, budgeted; a count over a threshold stops pricing growth)
+  - custom_components/heatpump_optimizer/optimizer.py:4371  cc=42  optimize
+  - custom_components/heatpump_optimizer/defrost.py:471  cc=32  from_dict
+  - custom_components/heatpump_optimizer/coordinator.py:3871  cc=31  _update_current_state
+  - custom_components/heatpump_optimizer/optimizer.py:6105  cc=30  get_current_action
+  - custom_components/heatpump_optimizer/legionella.py:509  cc=25  async_track_cycle
+  - max_cc = 42 (the worst one, budgeted; sum_cc is refused -- see the module docstring)
+  - custom_components/heatpump_optimizer/config_flow.py: 509  > 50
+  - custom_components/heatpump_optimizer/entry_config.py: 228  > 50
+  - custom_components/heatpump_optimizer/thermal_model.py: 133  > 50
+- Rule-joined 22: rc=1, 11 lines ok, 347 not:
+  - class_excess_loc = 12912 (every class's span past 300, summed; the coordinator's 646 helper lines count in its span)
+  - inherited_excess_loc = 669 (what in-package bases add past it)
+  - max_method_loc = 308 (the worst one, budgeted; a count over a threshold stops pricing growth)
+  - custom_components/heatpump_optimizer/optimizer.py:4248  cc=42  optimize
+  - custom_components/heatpump_optimizer/defrost.py:471  cc=32  from_dict
+  - custom_components/heatpump_optimizer/coordinator.py:3923  cc=31  _update_current_state
+  - custom_components/heatpump_optimizer/optimizer.py:5852  cc=30  get_current_action
+  - custom_components/heatpump_optimizer/legionella.py:513  cc=25  async_track_cycle
+  - max_cc = 42 (the worst one, budgeted; sum_cc is refused -- see the module docstring)
+  - custom_components/heatpump_optimizer/config_flow.py: 510  > 50
+  - custom_components/heatpump_optimizer/entry_config.py: 228  > 50
+  - custom_components/heatpump_optimizer/thermal_model.py: 133  > 50
 - The ledger merge driver adds both sides' deltas in tests/structure_budgets.json and tests/closures.json, for a maximum (max_class_loc) too: the joined budget file is a sum, not a measurement.
 
 ## Order recommended
