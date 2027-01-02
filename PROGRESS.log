@@ -55,3 +55,4 @@
 1798851220 INBOX acked through 6
 1798851352 HB waits for done-prepr
 1798851633 CKPT F2, F3 repaired, F4 in the body; prepr and the final gate run at 3e0d30ef30 snapshot aeea4b46305e
+1798851642 HB waits for done-gate
