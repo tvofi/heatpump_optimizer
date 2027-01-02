@@ -75,7 +75,7 @@ Fix: for a wish without an end the row says "the first day", and it is priced ag
 decision: owner, not among your three questions: a notch up in an app, where no end can be given, buys 1.3 to 2.5 K and keeps it: +73 to +76 on the first winter day, +9 to +17 on the third. Recommended: yes.
 
 ## F13. Two rows of "Houses" say something their own table does not
-- Valve set by hand: "the room stops half a degree over that figure (21.5 for 21)". Run with the valve at 21, until 22:00: asked 21.5, 22 and 22.5 the evening is 20.75 each time, 21.04 at most, for +29, +32 and +35 on 39. Every notch past the valve costs and gives nothing, and the answer, "not quite there", does not name the valve, so the person turns further. Fix: the true figure, and the valve's setting as the reason in the row.
+- Valve set by hand: "the room stops half a degree over that figure (21.5 for 21)". Run with the valve at 21: until 22:00, asked 21.5, 22, 22.5 and 23, the evening is 20.75 each time, 21.04 at most, for +29, +32, +35 and +52 on 39. For good: 20.75, 21.23 at most, +75 whatever was asked. So a wish past the valve is paid and not met, and the answer, "not quite there", does not name the valve; the person turns further. Fix: the true figure in the table, and the valve's setting as the reason in the row.
 - Slow machine: no figure. In your own sweep half a degree down takes 18.5 s of solving against 12.2 over seven houses, 16.7 times in the worst one, and the price solve comes on top.
 
 ## F14. The card's rooms are not this heat pump's rooms (read)

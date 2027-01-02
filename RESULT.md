@@ -11,7 +11,7 @@ By weight (who meets it; what happens; what should; how proven):
 7. F3 The day of a turn up reads as a loss of 1 to 19. Run, with the other reference beside it.
 8. F10 `tonight` said at 22:30 is tomorrow 22:00. Run.
 9. F11 Seven structure rows over the budget without a payment named. From the designer's own run, base against prototype.
-10. F13, F14, F7, F5, F8: a valve set by hand (every notch past it costs 3 and gives nothing); the card shows a second heat pump's rooms; three shapes of `wishes.py`; the learner; the release note's first line.
+10. F13, F14, F7, F5, F8: a valve set by hand at 21 gives 20.75 whether 21.5 or 23 is asked, for +29 to +52 until tonight, and the answer does not name it; the card shows a second heat pump's rooms; three shapes of `wishes.py`; the learner; the release note's first line.
 
 Followed and found right:
 - Ends are times of the schedule, kept over a restart; ended while down is dropped; none stays none; an unreadable one is dropped, not endless.
