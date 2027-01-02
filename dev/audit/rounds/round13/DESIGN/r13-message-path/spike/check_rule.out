@@ -1,0 +1,28 @@
+notice texts 91 all with a row; by urgency {'look': 82, 'log': 3, 'act_now': 6} by group {'prices': 10, 'pump': 15, 'plan': 8, 'sensors': 3, 'hot_water': 25, 'settings': 24, 'house': 6}
+notice rows with no text yet ['house_cold', 'cold_unwatched']
+ok   trouble first
+ok   new together: one message a group, with all of it
+ok   second act-now of a group is sent
+ok   a cold house silences the prediction
+ok   log is never sent
+ok   a new receipt month is sent
+ok   sent once
+ok   falling house alarms 11.0 h
+ok   no sensor: never
+ok   Off: never
+ok   sensor that reads one cycle in five alarms 11.666666666666666 h
+ok   floor raised 3 K: none
+ok   of 9900 pairs, silenced only where the one up explains the new one: [('house_cold', 'comfort'), ('house_cold', 'plan_below_comfort_floor'), ('plan_below_comfort_floor', 'comfort')]
+ok   hot_water: new together one message, one after the other two
+ok   house: new together one message, one after the other two
+ok   manual: new together one message, one after the other two
+ok   plan: new together one message, one after the other two
+ok   prices: new together one message, one after the other two
+ok   pump: new together one message, one after the other two
+ok   sensors: new together one message, one after the other two
+ok   settings: new together one message, one after the other two
+ok   21 C house, one 12 C reading, silent 3.5 h, one 12 C reading: none
+ok   21 C house, one 12 C reading, silent 4.5 h, one 12 C reading: none
+ok   21 C house, one 12 C reading, silent 10 h, one 12 C reading: none
+ok   stored and read back before every cycle: the same state throughout, 332 alarms
+ok   a store that is no state is a fresh start

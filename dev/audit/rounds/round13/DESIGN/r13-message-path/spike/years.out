@@ -1,0 +1,67 @@
+== all floor-memory 48 h, pause 1: 108 houses, hours >1 K under, median/max 19/255; deepest 5.9 K; 6s
+2.0 4 1000000000.0 alarms 0 houses 0 
+2.0 4 0 alarms 8 houses 6 {'light': 4, 'leaky': 0, 'tight': 4, 'default': 0, 'slab': 0, 'heavy slab': 0}
+2.0 0 1000000000.0 alarms 625 houses 105 {'light': 249, 'leaky': 70, 'tight': 115, 'default': 55, 'slab': 76, 'heavy slab': 60}
+1.5 3 1000000000.0 alarms 12 houses 12 {'light': 4, 'leaky': 0, 'tight': 1, 'default': 0, 'slab': 0, 'heavy slab': 7}
+   scalar cold_watch on 36 of the houses: alarms 0 difference from the simulation 0 6 us a step
+== awaylow floor-memory 48 h, pause 1: 108 houses, hours >1 K under, median/max 4/184; deepest 7.1 K; 5s
+2.0 4 1000000000.0 alarms 22 houses 13 {'light': 0, 'leaky': 0, 'tight': 0, 'default': 0, 'slab': 0, 'heavy slab': 22}
+2.0 4 0 alarms 23 houses 13 {'light': 0, 'leaky': 0, 'tight': 0, 'default': 0, 'slab': 0, 'heavy slab': 23}
+2.0 0 1000000000.0 alarms 98 houses 24 {'light': 71, 'leaky': 0, 'tight': 0, 'default': 0, 'slab': 0, 'heavy slab': 27}
+1.5 3 1000000000.0 alarms 30 houses 16 {'light': 0, 'leaky': 0, 'tight': 0, 'default': 0, 'slab': 0, 'heavy slab': 30}
+   scalar cold_watch on 36 of the houses: alarms 0 difference from the simulation 8 7 us a step
+== calm floor-memory 48 h, pause 1: 108 houses, hours >1 K under, median/max 0/159; deepest 2.7 K; 6s
+2.0 4 1000000000.0 alarms 0 houses 0 
+2.0 4 0 alarms 0 houses 0 
+2.0 0 1000000000.0 alarms 57 houses 8 {'light': 57, 'leaky': 0, 'tight': 0, 'default': 0, 'slab': 0, 'heavy slab': 0}
+1.5 3 1000000000.0 alarms 0 houses 0 
+   scalar cold_watch on 12 of the houses: alarms 0 difference from the simulation 0 7 us a step
+== away floor-memory 48 h, pause 1: 108 houses, hours >1 K under, median/max 0/151; deepest 5.3 K; 6s
+2.0 4 1000000000.0 alarms 0 houses 0 
+2.0 4 0 alarms 0 houses 0 
+2.0 0 1000000000.0 alarms 45 houses 7 {'light': 45, 'leaky': 0, 'tight': 0, 'default': 0, 'slab': 0, 'heavy slab': 0}
+1.5 3 1000000000.0 alarms 3 houses 3 {'light': 0, 'leaky': 0, 'tight': 0, 'default': 0, 'slab': 0, 'heavy slab': 3}
+   scalar cold_watch on 12 of the houses: alarms 0 difference from the simulation 0 7 us a step
+== air floor-memory 48 h, pause 1: 108 houses, hours >1 K under, median/max 9/264; deepest 5.9 K; 7s
+2.0 4 1000000000.0 alarms 0 houses 0 
+2.0 4 0 alarms 8 houses 6 {'light': 4, 'leaky': 0, 'tight': 4, 'default': 0, 'slab': 0, 'heavy slab': 0}
+2.0 0 1000000000.0 alarms 261 houses 39 {'light': 186, 'leaky': 4, 'tight': 66, 'default': 3, 'slab': 2, 'heavy slab': 0}
+1.5 3 1000000000.0 alarms 5 houses 5 {'light': 4, 'leaky': 0, 'tight': 1, 'default': 0, 'slab': 0, 'heavy slab': 0}
+   scalar cold_watch on 12 of the houses: alarms 0 difference from the simulation 0 7 us a step
+== night floor-memory 48 h, pause 1: 108 houses, hours >1 K under, median/max 0/159; deepest 2.7 K; 6s
+2.0 4 1000000000.0 alarms 0 houses 0 
+2.0 4 0 alarms 0 houses 0 
+2.0 0 1000000000.0 alarms 57 houses 8 {'light': 57, 'leaky': 0, 'tight': 0, 'default': 0, 'slab': 0, 'heavy slab': 0}
+1.5 3 1000000000.0 alarms 0 houses 0 
+   scalar cold_watch on 12 of the houses: alarms 0 difference from the simulation 0 8 us a step
+== trip floor-memory 48 h, pause 1: 108 houses, hours >1 K under, median/max 4/163; deepest 2.7 K; 6s
+2.0 4 1000000000.0 alarms 0 houses 0 
+2.0 4 0 alarms 0 houses 0 
+2.0 0 1000000000.0 alarms 441 houses 104 {'light': 136, 'leaky': 67, 'tight': 53, 'default': 52, 'slab': 74, 'heavy slab': 59}
+1.5 3 1000000000.0 alarms 0 houses 0 
+   scalar cold_watch on 12 of the houses: alarms 0 difference from the simulation 0 8 us a step
+== raise floor-memory 48 h, pause 1: 108 houses, hours >1 K under, median/max 0/156; deepest 3.6 K; 6s
+2.0 4 1000000000.0 alarms 0 houses 0 
+2.0 4 0 alarms 0 houses 0 
+2.0 0 1000000000.0 alarms 56 houses 8 {'light': 56, 'leaky': 0, 'tight': 0, 'default': 0, 'slab': 0, 'heavy slab': 0}
+1.5 3 1000000000.0 alarms 0 houses 0 
+   scalar cold_watch on 12 of the houses: alarms 0 difference from the simulation 0 7 us a step
+== coarse floor-memory 48 h, pause 1: 108 houses, hours >1 K under, median/max 0/100; deepest 2.7 K; 6s
+2.0 4 1000000000.0 alarms 0 houses 0 
+2.0 4 0 alarms 0 houses 0 
+2.0 0 1000000000.0 alarms 23 houses 5 {'light': 23, 'leaky': 0, 'tight': 0, 'default': 0, 'slab': 0, 'heavy slab': 0}
+1.5 3 1000000000.0 alarms 0 houses 0 
+   scalar cold_watch on 12 of the houses: alarms 0 difference from the simulation 0 6 us a step
+== dead floor-memory 48 h, pause 1: 108 houses, hours >1 K under, median/max 142/166; deepest 36.3 K; 0s
+2.0 4 1000000000.0 due 108 missed 0 h p50/p90/max [ 8.7 40.4 75.2] room p50/min 16.2 9.8
+2.0 4 0 due 108 missed 0 h p50/p90/max [ 8.7 40.4 75.2] room p50/min 16.2 9.8
+2.0 0 1000000000.0 due 108 missed 0 h p50/p90/max [ 4.7 34.5 69. ] room p50/min 17.9 13.7
+1.5 3 1000000000.0 due 108 missed 0 h p50/p90/max [ 6.7 32.8 60.8] room p50/min 17.1 11.3
+   not alarmed after the stop 0 of which already standing before it 0
+   scalar cold_watch on 12 of the houses: alarms 12 difference from the simulation 0 5 us a step
+== quietoff floor-memory 48 h, pause 1: 108 houses, hours >1 K under, median/max 2584/4396; deepest 15.1 K; 6s
+2.0 4 1000000000.0 alarms 54 houses 28 {'light': 0, 'leaky': 1, 'tight': 0, 'default': 5, 'slab': 36, 'heavy slab': 12}
+2.0 4 0 alarms 5426 houses 94 {'light': 1959, 'leaky': 1679, 'tight': 1367, 'default': 371, 'slab': 38, 'heavy slab': 12}
+2.0 0 1000000000.0 alarms 12974 houses 99 {'light': 4578, 'leaky': 3470, 'tight': 3354, 'default': 1498, 'slab': 57, 'heavy slab': 17}
+1.5 3 1000000000.0 alarms 306 houses 69 {'light': 2, 'leaky': 39, 'tight': 13, 'default': 133, 'slab': 96, 'heavy slab': 23}
+   scalar cold_watch on 12 of the houses: alarms 7 difference from the simulation 1 6 us a step

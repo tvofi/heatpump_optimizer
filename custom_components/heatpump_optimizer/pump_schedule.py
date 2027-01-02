@@ -118,6 +118,22 @@ def floor_rails(
     return [(float(z), floors[0]) for z in zones if z is not None]
 
 
+def measured_beside_floor(
+    params: Any, house_c: float | None, floors: Sequence[float], rooms: Sequence[RoomReading],
+) -> tuple[float | None, float]:
+    """The temperature thermometers read of the house this cycle, and the floor in force where they stand, °C.
+
+    ``house_c`` is the indoor sensor's reading, None where it gave none: it stands in the first zone. Without it, the
+    listed rooms' mean, None under their quorum, beside the mean of their own zones' floors; a room in no zone is held
+    to the first's."""
+    mean = measured_c(rooms, params.two_floors) if house_c is None else None
+    if mean is None:
+        return house_c, floors[0]
+    own = {name: floor for group, floor in zip(params.zone_groups, floors) for name in group.rooms}
+    beside = [own.get(room.entity_id, floors[0]) for room in rooms if usable_c(room) is not None]
+    return mean, sum(beside) / len(beside)
+
+
 def space_pump_should_run(
     *,
     plan_heat_now: bool,

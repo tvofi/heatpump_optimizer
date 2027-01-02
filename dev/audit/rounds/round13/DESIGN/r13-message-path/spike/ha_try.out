@@ -1,0 +1,7 @@
+automations {'automation.day': 'on', 'automation.button': 'on', 'automation.night': 'on', 'automation.off': 'on', 'automation.wait': 'on'}
+act_now pump  : [('entity', 'fault', None), ('phone', 'fault', 'heatpump_optimizer_fault'), ('entity', 'fault', None)]
+look prices   : [('entity', 'old prices', None), ('phone', 'old prices', 'heatpump_optimizer_old prices')]
+log plan      : []
+look settings : []
+quiet hours end: [('entity', 'receipt\nold prices', 'Home')] asked since 2027-01-01 20:10:36 quiet start was 20:10:36 | a waiting automation that was stopped sent: False
+registry events for same, same, changed, deleted: [('update', 'x_e'), ('create', 'x_e'), ('remove', 'x_e')]

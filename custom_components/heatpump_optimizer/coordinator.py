@@ -469,7 +469,7 @@ from .log_latch import async_call_held, forget_entry, log_held  # noqa: E402
 
 
 #: Each (fence message, cause) pair already surfaced once at WARNING.
-#: Module-level state on ``_WORKER_FALLBACK_CAUSES``'s precedent: the fence
+#: Module-level state: the fence
 #: belongs to the process, not to one coordinator instance, and the set is
 #: bounded by the distinct causes an install actually sees (D1-s2-04).
 _FENCED_CAUSES: dict[tuple[str, str], None] = {}
@@ -1284,10 +1284,6 @@ _PROCESS_WORKER: "subprocess.Popen[bytes] | None" = None
 _JOB_LOCK = threading.Lock()
 _JOB_IN_WORKER: "tuple[threading.Event, subprocess.Popen[bytes]] | None" = None
 _PROCESS_ATEXIT = False
-# #1755: the cause latch is keyed by config-entry id, not one per process —
-# entry B's recovery must not withdraw entry A's notice. ``None`` is the key
-# for a caller that does not name an entry (the pre-#1755 per-hass behaviour).
-_WORKER_FALLBACK_CAUSES: dict[Any, str] = {}
 
 def _worker_env() -> dict[str, str]:
     """Make the package importable in the child under BOTH of its names.
@@ -1582,39 +1578,13 @@ async def _with_sensor_advisor(coordinator: Any, data: Payload) -> Payload:
     return data
 
 
-def _note_worker_fallback(
-    hass: HomeAssistant, err: BaseException, entry_id: Any = None
-) -> None:
-    """Say that the plan came from the slow route, and why (#511).
-
-    Silence here is what let a worker that could unpickle nothing ship in
-    v6.3.15. The warning repeats every cycle because the log is where the
-    cause is read; the notice is raised once per distinct cause so its
-    timestamp still says when the failures started, as ``solve_failures`` does,
-    latched per entry (``_WORKER_FALLBACK_CAUSES``).
-    """
-    cause = f"{type(err).__name__}: {err}"
-    _LOGGER.warning(
-        "Process-solve worker unusable (%s); solving in this process instead. "
-        "The plan is correct, but the solve holds the GIL (#199 #290 #511).",
-        cause,
-    )
-    if _WORKER_FALLBACK_CAUSES.get(entry_id) == cause:
-        return
-    _WORKER_FALLBACK_CAUSES[entry_id] = cause
-    # Persistent: a worker that cannot start is a property of the install,
-    # so the notice must survive the restart that does not fix it.
-    issues.set_issue(
-        hass, "solve_worker_fallback", True, persistent=True, placeholders={"cause": cause}, entry_id=entry_id)
+def _note_worker_fallback(hass: HomeAssistant, err: BaseException, entry_id: Any = None) -> None:
+    """Say in the log that the plan came from the slow route, and why (#511): once per cause while it lasts."""
+    issues.set_issue(hass, "solve_worker_fallback", True, placeholders={"cause": f"{type(err).__name__}: {err}"}, entry_id=entry_id)
 
 
 def _clear_worker_fallback(hass: HomeAssistant, entry_id: Any = None) -> None:
-    """This entry's process route carried a solve again; withdraw its notice.
-
-    Also when nothing was latched: a notice restored from before a restart
-    has no cause in this process and would otherwise never clear (D1-s1-01).
-    """
-    _WORKER_FALLBACK_CAUSES.pop(entry_id, None)
+    """This entry's process route carried a solve again."""
     issues.clear_issue(hass, "solve_worker_fallback", entry_id)
 
 
@@ -2817,7 +2787,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         running_signal.detach(running_signal.signal_for(self))
         cycle_draw.detach(self)
         pump_signals.detach_booster(self.entry)
-        _WORKER_FALLBACK_CAUSES.pop(self.entry.entry_id, None)  # #1755 r1: no key outlives its entry
         issues.release(self.hass, self.entry.entry_id)
         self._input_returns.release()
         forget_entry(self.hass, self.entry)  # its latches re-warn after a reload; another entry's stay
@@ -4281,7 +4250,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             state.lower_floor_temperature = lower_floor.value
         else:
             state.lower_floor_temperature = state.room_temperature
-        self._audit_lower_floor_sensor()
         self._audit_comfort_band()
 
         # A smart valve's target, when the integration can see it: where the
@@ -5087,26 +5055,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         notices.report(self.hass, "grid_fee_sign", lowest if lowest < 0.0 else None, {
             "rate": f"{lowest:.2f}", "source": sign_source, "currency": currency})
 
-    def _audit_lower_floor_sensor(self) -> None:
-        """Tell the user when the lower zone's temperature is not measured.
-
-        Two-zone planning judges the lower zone against the same comfort
-        bounds as the upper one, so its temperature is an input the plan acts
-        on. Without ``lower_floor_temp_entity`` there is nothing to read and
-        the room sensor stands in for the whole downstairs — good enough to
-        plan from, but not a measurement, and the published trace says
-        "lower floor" either way. Say so once, rather than letting an
-        estimate pass for a reading.
-
-        Silent unless two-zone is actually running: a single-zone house has no
-        lower zone to measure, and the field is not even shown to it.
-        """
-        ctx = getattr(self, "_ctx", self)
-        wanted = bool(
-            ctx._thermal_params.two_floors
-            and not ctx._config.lower_floor_temp_entity
-        )
-        self._config_notices.report(self.hass, "lower_floor_modelled", True if wanted else None)
     def _audit_comfort_band(self) -> None:
         """Say so when the STORED comfort band contradicts itself.
 
@@ -6226,6 +6174,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         return away_mode.delivered_floors_c(ctx._opt_config, self._away_state, now, away_mode.holiday_dates(
             self.hass, ctx._config.holiday_calendar_entity, now), ctx._current_state.outdoor_temperature, self._mold_floor_series)
+
+    def measured_beside_floor(self, now: datetime) -> tuple[float | None, float]:
+        """The house as thermometers read it this cycle, None where none did, beside the floor in force there."""
+        ctx = _ctx_of(self)
+        return pump_schedule.measured_beside_floor(
+            ctx._thermal_params, ctx._current_state.room_temperature if self._reading_ok(CONF_INDOOR_TEMP_ENTITY) else None,
+            self.comfort_floors_c(now), rooms.readings_of(self))
+
     async def _async_peak_guard_transition(self) -> None:
         """Actuate one suppression transition — and only transitions.
 

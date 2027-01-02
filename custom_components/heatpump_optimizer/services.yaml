@@ -668,3 +668,32 @@ suggest_settings:
       default: false
       selector:
         boolean: null
+get_messages:
+  fields:
+    since:
+      required: true
+      selector:
+        datetime: null
+    until:
+      selector:
+        datetime: null
+    groups:
+      selector:
+        select:
+          multiple: true
+          options:
+            - house
+            - hot_water
+            - pump
+            - prices
+            - plan
+            - sensors
+            - settings
+            - money
+            - manual
+    entry_id:
+      selector:
+        text: null
+    reader:
+      selector:
+        text: null
