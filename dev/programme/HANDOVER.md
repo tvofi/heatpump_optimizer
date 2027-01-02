@@ -26,11 +26,17 @@ The reader is any orchestrator or seat resuming cold.
   `hpo-approver`; only the orchestrator writes to GitHub. A seat pushes refs
   only: a fixer `handoff/<topic>` and `handoff-body/<topic>`
   (`tools/audit/seat/body_push.sh`), a reviewer its verdict on the probe ref its
-  brief names. **Commits take the author from the environment**: set
-  `GIT_AUTHOR_*` and `GIT_COMMITTER_*` to `hpo-fixer` and the noreply address
-  in every shell that commits, because the session environment can pre-set them
-  to the owner and beats `git config` and `-c`. Check `git log -1
-  --format='%an <%ae>'` after each commit.
+  brief names. **Commits take the author from the environment**, which beats
+  `git config` and `-c`: the session-start hook sets `GIT_AUTHOR_*` and
+  `GIT_COMMITTER_*` to the noreply address and a name ending in the session's
+  hash, `hpo-fixer 0123456789ab` (`hpo_exec.sh` does in an Antigravity seat).
+  The hash is of the session's random id and names no person; `tools/ci/seats.py`
+  tells by it whether one session wrote and reviewed. Never set the plain name
+  over it. Start the relay and the train from a session's shell: they inherit its
+  id, and without one their merges name no session. A `seat name:` line says no
+  hash could be had and the plain name stands: commit on. With none of the four
+  set, `eval` the hook's `--env-lines`. Check `git log -1 --format='%an <%ae>'`
+  after each commit.
 - **Standing seats**, each on its own contract in `dev/governance/roles/`, all
   sharing the terms in `standing.md`: `standing-merge.md` (operates the train,
   never chooses what merges) and `standing-dispatch.md` (dispatch, relay,

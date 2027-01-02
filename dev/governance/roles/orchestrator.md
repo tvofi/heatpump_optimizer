@@ -65,13 +65,10 @@ instance by you counts toward the third. It runs in **its own seat**
 ## 4. The merge message is a second closing surface
 
 A pull request's closing references describe its **body**. You write the merge message at merge
-time, and GitHub parses it too; since `main` took to merge commits (`docs/decisions/0010-merge-commits-on-main.md`) its default body is the pull request's **title**, so a keyword in a title reaches `main` too. A pull request can show `[]` forever while its
-merge commit shuts an issue. **GitHub discards the negation**; only the keyword
-and the number matter.
+time, and GitHub parses it too; since `main` took to merge commits (`docs/decisions/0010-merge-commits-on-main.md`) its default body is the pull request's **title**, so a keyword in a title reaches `main` too.
 
-Check both surfaces, and write so the construction cannot arise: "**leaves #N
-open**", never the negated form. Roster text applies too. `preflight.sh` as a filter and the
-closed-issue read-back after the merge are `standing-merge.md`'s, and bind you
+Check both, roster text too. The wording, `preflight.sh`, no custom
+`--subject` and the closed-issue read-back are `standing-merge.md`'s, and bind you
 whenever you merge.
 
 ## 5. Before dispatching a seat
@@ -144,7 +141,11 @@ opener, never a fresh implementer.
 When both sides carry real content, **union rather than take a side**, and prove
 it: reconstruct both parents and read the merged result back for each side's
 clauses. Run `git merge-tree --write-tree origin/main HEAD`
-before believing any conflict is real (`DIRTY`: `claim-files.md`).
+before believing any conflict is real (`DIRTY`: `claim-files.md`). A claim
+file's verdict is the `MERGE-CLAIM` marker, `resolved` or `refused` and the path, in that
+command's stderr (once per conflicting claim file, if installed), never paths or
+wording: `resolved` settles that file, a non-zero exit beside it is another
+path's, and `refused` is yours to hand-resolve, not the author's.
 
 ## 7. You hold the freeze
 
@@ -219,13 +220,13 @@ Through the `roster-drain` queue; `roster_edit.py`'s lint gate binds.
 - **Merge routing (`tools/ci/prelude.py`)**:
   - **Track A** (`LIGHT`, `coverage` stood down: no `PRODUCTION_PREFIXES`, `PRODUCTION_FILES`, `NEVER_LIGHT`, `LIGHT_LANES["coverage"]`): `train.sh`/`merge_train.py batch` (proved batches merge while `main`'s tree matches the proof; one entry merges unproved, gated by `main`'s FULL push run) or pure Track A batch.
   - **Track B** (production or `tests/`/`tools/coverage/`): bounded joined batch (`2–4` groups, `<= 45` prod files, `<= 3,500` gross changed prod LOC) via `batch_build.py` + `merge_pr.sh --merge`.
-  - **Track S** (serial exception: `*_budgets.json` cap raise, code-owned policy path, `tests/golden/*claimed_drift.txt`): never auto-batched; serial `merge_train.py` (`--pre-flight` parks for owner/mandate review).
+  - **Track S** (serial exception: `*_budgets.json` cap raise, code-owned policy path, `tests/golden/*claimed_drift.txt`): never auto-batched; `standing-merge.md`'s serial route.
 - **Track B recovery (1-repair-then-evict)**: at most 1 repair commit for obvious join/formatting defects (+ `batch_build.py check` and join review); on cross-member, golden, or repeat red, bisect with scoped `run.sh`, rebuild via `batch_build.py plan --member <remaining>...`, re-check (+ join review if resolutions changed), and park the offender serially. Never bypass `gate`.
 - **Concurrency, freeze & pre-push pinning**: cap in-flight Track B prod PRs at `<= 2` (`3` only when `CI-main` and Track A are idle). Freeze branches at handoff and pass final `BODY-*.md` at `open_pr.sh`/`update_pr.sh` time. Before `app_push.sh` on Track B, run `tests/mutation_table.py --scope changed --base <base> --pin-killed` then `--max 0` (triage survivors per `ci-autofix.md`).
 - **An owed red on a required check is answered in the body**, or the reviewer
   returns `root-cause-unanswered` at a settled head (`fix-review.md` step 11,
   `defect-root-cause.md`).
-- The merge message passes section 4; never a custom `--subject` (#2423).
+- The merge message passes section 4.
 - Approval: `tools/pr/app_approve.sh <owner/repo> <pr> <sha>`, or the owner's
   review on a code-owned path; then merge with `--match-head-commit <sha>`.
 - Then `main` is green after it. If a merge reddens main: a behaviour change in

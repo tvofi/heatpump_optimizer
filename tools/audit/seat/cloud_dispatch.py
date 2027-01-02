@@ -259,6 +259,11 @@ TELEMETRY_LINE = (
 )
 
 
+#: The line by which tools/ci/seats.py knows which session reviewed (fix-review.md).
+SEAT_LINE = ("`Seat: <hash>` as `python3 -I tools/ci/seats.py me` prints it in a checkout of `origin/main` (the reviewed "
+             "head may predate it; it refuses without a session id, and then there is no such line)")
+
+
 def _role_block(role: str) -> str:
     """The text every seat of `role` opens with, byte for byte, ending in SEAT_MARKER: it
     reads no seat input (no repo, PR, head, nonce, topic or brief), so two seats of one
@@ -362,7 +367,7 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"Output: in a fresh directory of your own (`W=$(mktemp -d)`), write verdict.md, whose first line is "
             f"exactly `Fix review: merge {head}` or `Fix review: blocked {head} <class>: <reason>` (no brackets; "
             f"the class is lower-case letters and dashes), in the format the role file gives, "
-            f"then a blank line, then `bus-nonce: {nonce}`, then the body in sections. A blocked verdict's "
+            f"then a blank line, then `bus-nonce: {nonce}`, then {SEAT_LINE}, then the body in sections. A blocked verdict's "
             f"block goes under `## Block`. Each finding this PR does not settle (a defect, a surviving "
             f"mutant, a deferral, a follow-up, a task owed after the merge) is its own bullet under "
             f"`## Findings` ending in its own `Carry: <GROUP> | #<issue> | O<n> | dismissed: <reason>` "
@@ -2242,6 +2247,8 @@ def self_test() -> int:
     check("the reviewer is told carry_audit reads Evidence and a merge verdict's other sections by shape (P308, P314)",
           "by its shape alone: a finding only when it opens with a lead word" in msg
           and "a defect you hand on goes under `## Findings`" in msg)
+    check("the reviewer is told to name its session under the nonce, by the command that prints the hash",
+          "`bus-nonce: abc123`, then `Seat: <hash>` as `python3 -I tools/ci/seats.py me` prints it" in msg)
     check("the reviewer is told to keep ev/ under 25 MB in all (#2563's HTTP 400)", "under 25 MB in all" in msg)
     check("the reviewer is given the unbracketed first-line grammar",
           "blocked " + head + " <class>: <reason>" in msg and "[class: reason]" not in msg)

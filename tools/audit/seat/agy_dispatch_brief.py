@@ -68,8 +68,10 @@ def build_subagent_brief(name: str, content: str, sha: str | None, prompt_md: st
         f"# Antigravity Seat Brief (ported from fires-pending `{name}`)",
         "",
         "## Execution Environment",
-        "- Wrap shell commands with `bash tools/audit/seat/hpo_exec.sh '<cmd>'` (or `${HPO_PLUGIN_ROOT}/scripts/hpo_exec.sh`; "
-        "sets seat Python 3.14, shims, `HPO_STATE_DIR`, `tvofi` noreply git identity, and bash).",
+        "- Wrap shell commands with `env -u CLAUDE_CODE_SESSION_ID -u CLAUDE_CODE_REMOTE_SESSION_ID HPO_SEAT_ID=<id8> bash tools/audit/seat/hpo_exec.sh '<cmd>'` "
+        "(sets seat Python 3.14, shims, `HPO_STATE_DIR`, `tvofi` noreply git identity with your session's hash, and bash). "
+        "`<id8>` is the first 8 characters of your own conversation's id, the same in every call; never invent one: "
+        "without an id leave `HPO_SEAT_ID=` out and say so in your result.",
         "- Work ONLY in a fresh detached worktree under a seat-private scratch directory (`$HPO_STATE_DIR/orch-scratch/`); "
         "NEVER edit `$HPO_REPO_DIR` main checkout or `$HPO_STATE_DIR/orch-checkout` directly.",
         "- Never touch owner-only external DX0 hosts/sandboxes. Never post directly to GitHub — push git refs only "
@@ -159,6 +161,9 @@ def self_test() -> int:
             "hpo_exec.sh" in brief and "Delta review brief" in brief and "never touch" in brief.lower()
             and not any(tok in brief for tok in bad_tok),
         )
+        ck("the brief gives the seat's own id to the repository's hpo_exec.sh, and names no copy of it",
+           "env -u CLAUDE_CODE_SESSION_ID -u CLAUDE_CODE_REMOTE_SESSION_ID HPO_SEAT_ID=<id8> bash tools/audit/seat/hpo_exec.sh" in brief
+           and "HPO_PLUGIN_ROOT" not in brief)
         ck("missing commit returns None (null control)", read_prompt_md(repo, "0" * 40) is None)
         import contextlib
         import io

@@ -121,7 +121,7 @@ if [ -e "$WT/.git" ]; then git -C "$WT" merge --abort 2>/dev/null || :; fi
 RE=; if [ -e "$WT/.git" ] && git -C "$WT" checkout -q -f -B "$BR" "origin/$BR" 2>/dev/null && git -C "$WT" clean -fdq 2>/dev/null; then RE=1; fi  # mut:updreusewt
 if [ -z "$RE" ]; then [ ! -d $WT ] || git worktree remove --force $WT; git worktree add -q -B "$BR" $WT origin/$BR; fi
 cd $WT
-G="git -c user.name=tvofi -c user.email=70032254+tvofi@users.noreply.github.com"
+pr_seat_name  # asked here, so the merge, the row and the check below hold one answer
 LIVE=$(git rev-parse HEAD)  # the pull request's head as origin holds it
 N=${PR_N:-$(gh pr list -R $R --head "$BR" --state open --json number -q '.[0].number')}
 [ -n "$N" ] || { echo "no open pull request at $BR, so no row to check"; exit 1; }
@@ -182,7 +182,7 @@ E
   echo "update_pr: BODY-ONLY: #$N at $H, the head unmoved"
   echo "HEAD=$H"; exit 0
 fi
-[ "$(git log -1 --format=%an)" = tvofi ] || { echo "author wrong"; exit 1; }
+pr_seat_name; [ "$(git log -1 --format=%an)" = "$SEAT_WHO" ] || { echo "author wrong"; exit 1; }  # mut:updauthor
 PYTHONPATH="$PRT" python3 - $B $H "$NOTE" $M "$ROW" "$MAIN" <<'E'
 import sys; from head_note import prefix
 p,H,N,M,R,MM=sys.argv[1:7]; s=open(p).read()

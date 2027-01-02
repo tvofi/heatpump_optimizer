@@ -28,7 +28,8 @@ R=tvofi/heatpump_optimizer; TIP="origin/$BR"; SRC=$BR
 SEAT=$(cd "$(dirname -- "$0")" && pwd)
 PL=$B.push.log; pr_exit_trap 'declare -F mint_cleanup >/dev/null && mint_cleanup; test -n "${KEEP:-}" || rm -f "$PL"'
 cd "$(git -C "$(dirname -- "$0")" rev-parse --show-toplevel)" || exit 1
-export GIT_AUTHOR_NAME=tvofi GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.github.com GIT_COMMITTER_NAME=tvofi GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com
+pr_seat_name
+export GIT_AUTHOR_NAME="$SEAT_WHO" GIT_AUTHOR_EMAIL=70032254+tvofi@users.noreply.github.com GIT_COMMITTER_NAME="$SEAT_WHO" GIT_COMMITTER_EMAIL=70032254+tvofi@users.noreply.github.com
 # A failed merge is aborted before the stop (P276: #2935, #2936): left conflicted, the worktree kept
 # the branch, merge_train.py's unforced release_worktrees could not remove it, and the next recarry's
 # `worktree add -B` found the branch checked out. The merge started at origin/$BR and merged only

@@ -1686,6 +1686,14 @@ jobs:
           python3 -I tools/ci/shards.py --self-test | tee "$RUNNER_TEMP/shards-self-test.txt"
           grep -Eq '^shards self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/shards-self-test.txt"
 
+      - name: Show seats.py telling the session that wrote from the one that reviewed
+        id: seats
+        if: ${{ !cancelled() && steps.scope.outputs.seats == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I tools/ci/seats.py --self-test | tee "$RUNNER_TEMP/seats-self-test.txt"
+          grep -Eq '^seats self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/seats-self-test.txt"
+
       - name: Show the gate predicate (tools/ci/gate.py) refusing its own fixtures
         id: gate-predicate
         if: ${{ !cancelled() && steps.scope.outputs.gate-predicate == 'true' }}
@@ -2546,4 +2554,4 @@ jobs:
             echo "REFUSED does not fail this job (card C5): a rowless merge is the batch interval"
             echo "the record protocol promises, cleared by the next \`record:\` beat writing"
             echo "the row. The job is not a required context and must not become one."
-          } | tee /dev/stderr >> "$GITHUB_STEP_SUMMARY"
+          } | while IFS= read -r l; do printf '%s\n' "$l" >> "$GITHUB_STEP_SUMMARY"; printf '%s\n' "$l" >&2; done
