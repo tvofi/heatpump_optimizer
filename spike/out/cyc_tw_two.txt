@@ -1,0 +1,8 @@
+## two - two asks: an evening bath and a later one; then the dial
+first 19:00/52: plan at 19 52.4 answer {'e1': {'replaced': None, 'expected': 40.2}} HotWaterBy(by=datetime.datetime(2026, 1, 14, 19, 0, tzinfo=datetime.timezone.utc), until=datetime.datetime(2026, 1, 14, 19, 15, tzinfo=datetime.timezone.utc), tap_c=52.0)
+second 22:00/45: plan at 19 40.2 at 22 45.7 answer {'e1': {'replaced': {'by': '2026-01-14T19:00:00+00:00', 'temperature': 52.0}, 'expected': 45.7}} HotWaterBy(by=datetime.datetime(2026, 1, 14, 22, 0, tzinfo=datetime.timezone.utc), until=datetime.datetime(2026, 1, 14, 22, 15, tzinfo=datetime.timezone.utc), tap_c=45.0)
+dial to 44 with 19:00/52 standing: plan at 19 42.4 HotWaterBy(by=datetime.datetime(2026, 1, 14, 12, 7, tzinfo=datetime.timezone.utc), until=datetime.datetime(2026, 1, 14, 13, 7, tzinfo=datetime.timezone.utc), tap_c=44.0) {'now': 42.0, 'target': 44.0, 'state': 'eco', 'away': False, 'attrs': {'hot_water_by': '2026-01-14T12:07:00+00:00'}}
+  12:22 tank=45.09 {'dhw': 0.0, 'space': 5.0, 'dhw_reason': 'idle_other_channel', 'mode': 'Heating', 'setp': '55'} wish=None heater_target=55.0
+  12:37 tank=44.99 {'dhw': 0.0, 'space': 5.0, 'dhw_reason': 'idle_other_channel', 'mode': 'Heating', 'setp': '55'} wish=None heater_target=55.0
+  12:52 tank=44.89 {'dhw': 0.0, 'space': 5.0, 'dhw_reason': 'idle_other_channel', 'mode': 'Heating', 'setp': '55'} wish=None heater_target=55.0
+then: plan at 19 43.1 None errors []

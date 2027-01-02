@@ -1,0 +1,52 @@
+## block - a hot-water block pressed until late, then a wish inside it
+block on, tank 38.0 min 40, wish 50 at 19: expected 50.2 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} {'heater': {'now': 38.0, 'target': 50.0, 'state': 'eco', 'away': False, 'attrs': {'hot_water_by': '2026-01-14T19:00:00+00:00'}}, 'plan': ('4 slots planned', {}), 'issues': [], 'events': []}
+  17:17 tank=37.90 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  17:32 tank=37.80 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  17:47 tank=37.70 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  18:02 tank=37.60 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  18:17 tank=37.50 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  18:32 tank=37.40 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  18:47 tank=37.30 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  19:02 tank=37.20 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  19:17 tank=37.10 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  19:32 tank=37.00 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  19:47 tank=36.90 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  20:02 tank=36.80 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=None heater_target=55.0
+  20:17 tank=36.70 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=None heater_target=55.0
+  20:32 tank=36.60 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=None heater_target=55.0
+  20:47 tank=36.50 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=None heater_target=55.0
+  seen at the end {'heater': {'now': 36.5, 'target': 55.0, 'state': 'eco', 'away': False, 'attrs': {}}, 'plan': ('3 slots planned', {}), 'issues': [], 'events': []} errors []
+block on, tank 42.0 min 40, wish 50 at 19: expected 51.6 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} {'heater': {'now': 42.0, 'target': 50.0, 'state': 'eco', 'away': False, 'attrs': {'hot_water_by': '2026-01-14T19:00:00+00:00'}}, 'plan': ('4 slots planned', {}), 'issues': [], 'events': []}
+  17:17 tank=41.90 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  17:32 tank=41.80 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  17:47 tank=41.70 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  18:02 tank=41.60 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  18:17 tank=41.50 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  18:32 tank=41.40 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  18:47 tank=41.30 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  19:02 tank=41.20 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  19:17 tank=41.10 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  19:32 tank=41.00 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  19:47 tank=40.90 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  20:02 tank=40.80 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=None heater_target=55.0
+  20:17 tank=40.70 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=None heater_target=55.0
+  20:32 tank=40.60 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=None heater_target=55.0
+  20:47 tank=40.50 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=None heater_target=55.0
+  seen at the end {'heater': {'now': 40.5, 'target': 55.0, 'state': 'eco', 'away': False, 'attrs': {}}, 'plan': ('4 slots planned', {}), 'issues': [], 'events': []} errors []
+block on, tank 47.0 min 40, wish 50 at 19: expected 50.2 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} {'heater': {'now': 47.0, 'target': 50.0, 'state': 'eco', 'away': False, 'attrs': {'hot_water_by': '2026-01-14T19:00:00+00:00'}}, 'plan': ('4 slots planned', {}), 'issues': [], 'events': []}
+  17:17 tank=46.90 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  17:32 tank=46.80 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  17:47 tank=46.70 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  18:02 tank=46.60 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  18:17 tank=46.50 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  18:32 tank=46.40 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  18:47 tank=46.30 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  19:02 tank=46.20 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  19:17 tank=46.10 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  19:32 tank=46.00 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  19:47 tank=45.90 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=('19:00', 50.0) heater_target=50.0
+  20:02 tank=45.80 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=None heater_target=55.0
+  20:17 tank=45.70 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=None heater_target=55.0
+  20:32 tank=45.60 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=None heater_target=55.0
+  20:47 tank=45.50 {'dhw': 0.0, 'space': 0.0, 'dhw_reason': 'block', 'mode': 'Heating + DHW', 'setp': '40'} wish=None heater_target=55.0
+  seen at the end {'heater': {'now': 45.5, 'target': 55.0, 'state': 'eco', 'away': False, 'attrs': {}}, 'plan': ('3 slots planned', {}), 'issues': [], 'events': []} errors []

@@ -1,0 +1,223 @@
+diff --git a/custom_components/heatpump_optimizer/dhw_charges.py b/custom_components/heatpump_optimizer/dhw_charges.py
+index 7c4e47919e..6163335539 100644
+--- a/custom_components/heatpump_optimizer/dhw_charges.py
++++ b/custom_components/heatpump_optimizer/dhw_charges.py
+@@ -67,6 +67,7 @@ class Requirement(np.ndarray):
+     the way to the cycle, which each build places by itself, so no plan pays for the way, only for the cycle it misses and its hold."""
+ 
+     owed: np.ndarray
++    own: np.ndarray  # without a person's dated wish
+ 
+ 
+ def owed_gaps(requirement: Any, temps: Any, *, dead_band: float = SHORTFALL_K) -> np.ndarray:
+diff --git a/custom_components/heatpump_optimizer/dhw_planner.py b/custom_components/heatpump_optimizer/dhw_planner.py
+index cf7a4db89f..a7d76979b5 100644
+--- a/custom_components/heatpump_optimizer/dhw_planner.py
++++ b/custom_components/heatpump_optimizer/dhw_planner.py
+@@ -22,7 +22,7 @@ from __future__ import annotations
+ 
+ import logging
+ from dataclasses import dataclass
+-from datetime import datetime
++from datetime import datetime, timedelta, timezone
+ from functools import partial
+ from typing import Any, Callable, Iterator, NamedTuple, Protocol
+ 
+@@ -38,6 +38,7 @@ from .dhw_charges import (
+ )
+ from .dhw_draws import window_label as draw_window_label
+ from .dhw_schedule import (
++    _normalize,
+     FULL_DAY,
+     Window,
+     binding_windows,
+@@ -111,7 +112,10 @@ def _dhw_next_window_hours(
+     else:
+         nxt = None if weekdays is None else [cyclic_span(int(d), int(d) + 1, 7)[-1] for d in weekdays[1:2]]
+         tomorrow = _dhw_windows_at(params, nxt, 0, windows, None)
+-    return hours_until_next_window(start, binding_windows(today, dt), binding_windows(tomorrow, dt))
++    def whole(own: list[Window], days: int) -> list[Window]:
++        wish = params.dhw_wish
++        return binding_windows(own if wish is None else _normalize([*own, *wish.on((start + timedelta(days=days)).date(), start.tzinfo or timezone.utc)]), dt)
++    return hours_until_next_window(start, whole(today, 0), whole(tomorrow, 1))
+ 
+ 
+ #: Steps the DHW min-run repair extends a raised slot by before it checks the
+@@ -779,6 +783,7 @@ class DhwPlanner:
+         n_steps: int,
+         wood_temps: np.ndarray | None,
+         holiday_flags: np.ndarray | None = None,
++        start: datetime | None = None,
+     ) -> tuple[
+         DhwStore, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray
+     ]:
+@@ -863,6 +868,16 @@ class DhwPlanner:
+             # The tank must be ready by the END of the step before the window.
+             ready_idx = max(0, start_idx - 1)
+             ready_temps[ready_idx] = max(ready_temps[ready_idx], required_ready)
++        own = np.maximum(floor_temps, ready_temps)  # before the wish: what may lift a person's Off
++        wish = params.dhw_wish
++        if wish is not None and start is not None and (span := wish.steps(start, dt, n_steps)) is not None:
++            least = min(store.store_temp_for_tap(wish.tap_c), params.dhw_reach_c)
++            first, end = max(0, span[0]), span[1]
++            in_window[first:end] = True
++            floor_temps[first:end] = np.maximum(floor_temps[first:end], least)
++            if span[0] >= 0:
++                ready_idx = max(0, first - 1)
++                ready_temps[ready_idx] = max(ready_temps[ready_idx], least)
+         return (
+             store,
+             hours_mod,
+@@ -871,6 +886,7 @@ class DhwPlanner:
+             draw_rates,
+             floor_temps,
+             ready_temps,
++            own,
+         )
+ 
+     def _build_dhw_requirements(
+@@ -924,7 +940,7 @@ class DhwPlanner:
+             raw_draw_rates,
+             draw_rates,
+             floor_temps,
+-            ready_temps,
++            ready_temps, own,
+         ) = self._dhw_window_floors(
+             params,
+             windows,
+@@ -934,6 +950,7 @@ class DhwPlanner:
+             n_steps,
+             wood_temps,
+             holiday_flags,
++            h.start_time,
+         )
+ 
+         # An external per-step cap (fuse guard, envelope, silent window) bounds
+@@ -978,6 +995,7 @@ class DhwPlanner:
+         requirement = np.maximum(owed, runup_temps).view(Requirement)
+         owed[legionella_step:] = requirement[legionella_step:]  # the hold a cycle is credited on is the cycle
+         requirement.owed = owed
++        requirement.own = np.maximum(own, runup_temps)
+ 
+         # Known before the placement, so the energy is bought in the steps that remain.
+         forced_off = with_placement_ban(forced_off_steps(dhw_pins, blocked, off_steps, n_steps), placement_ban, n_steps)
+@@ -1103,6 +1121,9 @@ class DhwPlanner:
+             # out of hot water because a fire was assumed to keep burning is
+             # exactly the asymmetric failure the detector is biased against.
+             covered = free_temps[1:] >= requirement - 0.5
++            wish = params.dhw_wish
++            if wish is not None and (span := wish.steps(h.start_time, dt, n_steps)) is not None and not covered[max(0, span[0])]:
++                covered[:max(0, span[0])] = False  # the run-up to a wish nothing else will meet is needed, not discretionary
+             horizon = min(n_steps, max(1, int(round(2.0 / max(dt, 1e-6)))))
+             mask = np.zeros(n_steps, dtype=bool)
+             mask[:horizon] = covered[:horizon]
+diff --git a/custom_components/heatpump_optimizer/dhw_schedule.py b/custom_components/heatpump_optimizer/dhw_schedule.py
+index 6c49491026..f8ff650e7f 100644
+--- a/custom_components/heatpump_optimizer/dhw_schedule.py
++++ b/custom_components/heatpump_optimizer/dhw_schedule.py
+@@ -54,10 +54,11 @@ override, else the holiday overlay, else the default spec's own structure.
+ from __future__ import annotations
+ 
+ import logging
++import math
+ import re
+ from collections.abc import Collection, Mapping
+ from datetime import date, datetime, time, timedelta, timezone, tzinfo
+-from typing import Any, Final
++from typing import Any, Final, NamedTuple
+ 
+ import numpy as np
+ 
+@@ -73,6 +74,29 @@ _LOGGER = logging.getLogger(__name__)
+ 
+ _TIME_RE = re.compile(r"^(\d{1,2})(?::(\d{1,2}))?$")
+ 
++class HotWaterBy(NamedTuple):
++    """One dated demand window: hot water of ``tap_c`` at the tap from ``by``, asked for until ``until``."""
++
++    by: datetime
++    until: datetime
++    tap_c: float
++
++    def steps(self, start: datetime, dt: float, n_steps: int) -> tuple[int, int] | None:
++        """The plan's steps it asks for, first and end: from the step ``by`` falls in, as a window binds (``binding_windows``); below 0 while under way."""
++        first, end = (utc_elapsed_seconds(at, start) / (3600.0 * dt) for at in (self.by, self.until))
++        lo, hi = math.floor(first + 1e-9), min(n_steps, math.ceil(end - 1e-9))
++        return (lo, hi) if lo < n_steps and hi > 0 else None
++
++    def on(self, day: date, zone: tzinfo) -> list[Window]:
++        """Its hours on ``day``'s clock."""
++        a, b = (utc_instant(t).astimezone(zone) for t in (self.by, self.until))
++        if not a.date() <= day <= b.date():
++            return []
++        lo = a.hour + a.minute / 60.0 if a.date() == day else 0.0
++        hi = b.hour + b.minute / 60.0 if b.date() == day else 24.0
++        return [(lo, hi)] if hi > lo else []
++
++
+ # Full-day window used when the user asks for "always available".
+ FULL_DAY: Window = (0.0, 24.0)
+ 
+@@ -452,6 +476,7 @@ def windows_in_force(
+     holiday_dates: Collection[date] = (),
+     days: int = 0,
+     binding: bool = False,
++    wish: HotWaterBy | None = None,
+ ) -> list[Window]:
+     """The hot-water demand windows in force at ``when`` (D17-s3-51); with ``binding``, as the plan binds them (#4242).
+ 
+@@ -481,6 +506,8 @@ def windows_in_force(
+         holiday=day in holiday_dates,
+         day_overrides=getattr(params, "dhw_day_windows", None),
+     )
++    if wish is not None:
++        windows = _normalize([*windows, *wish.on(day, when.tzinfo or timezone.utc)])
+     return binding_windows(windows) if binding else windows
+ 
+ 
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 61453bcd53..399786e683 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -4979,7 +4979,7 @@ class HeatPumpOptimizer:
+                     release_space.append(j)
+ 
+         release_dhw: list[int] = []
+-        req = result._dhw_requirement
++        req = getattr(result._dhw_requirement, "own", result._dhw_requirement)
+         if dhw_pins is not None and req is not None:
+             traj = result.dhw_temp_trajectory
+             for i in range(min(len(result.dhw_power_schedule), len(req))):
+diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
+index 1554df29d6..385f0dc655 100644
+--- a/custom_components/heatpump_optimizer/thermal_model.py
++++ b/custom_components/heatpump_optimizer/thermal_model.py
+@@ -135,6 +135,7 @@ from .zone_physics import (
+ from .dhw_schedule import (
+     DHWWindowError,
+     FULL_DAY,
++    HotWaterBy,
+     Window,
+     overlap_fraction,
+     parse_day_overrides,
+@@ -539,6 +540,8 @@ class ThermalParameters:
+     #: Holiday-profile windows (#700). None unless the user stored a spec.
+     dhw_holiday_windows: list[Window] | None = None
+     dhw_idle_min_temp: float = DEFAULT_DHW_IDLE_MIN_TEMP  # °C outside windows
++    #: What a person asked for by a time; only a solve's own copy carries it.
++    dhw_wish: HotWaterBy | None = None
+ 
+     dhw_legionella_enabled: bool = DEFAULT_DHW_LEGIONELLA_ENABLED
+     dhw_legionella_temp: float = DEFAULT_DHW_LEGIONELLA_TEMP  # °C
+@@ -968,6 +971,11 @@ class ThermalParameters:
+         inlet = self.dhw_inlet_reference
+         return self._one_store_limit(max(self.dhw_setpoint, inlet + (self.dhw_min_temp + const.COMBI_TAP_MARGIN_K - inlet) / _clamp_effectiveness(self.dhw_effectiveness)))
+ 
++    @property
++    def dhw_reach_c(self) -> float:
++        """The warmest the pump can make the tank for everyday use: the set-point, or its own hottest water where that is lower."""
++        return min(self.dhw_tank_setpoint, self.pump_max_outlet_c or self.dhw_tank_setpoint)
++
+     @property
+     def dhw_hard_max_temp(self) -> float:
+         """Hottest tank rating: cycle temperature where one runs, else everyday ceiling."""

@@ -1,0 +1,200 @@
+diff -ru -x __pycache__ -x '*.pyc' -x .git twb/custom_components/heatpump_optimizer/boost.py tw/custom_components/heatpump_optimizer/boost.py
+--- twb/custom_components/heatpump_optimizer/boost.py	2027-01-02 01:16:01.085244410 +0000
++++ tw/custom_components/heatpump_optimizer/boost.py	2027-01-02 01:20:56.788481585 +0000
+@@ -1031,7 +1031,7 @@
+ def _window_open(snap: Any, now: datetime) -> bool:
+     holidays = away_mode.holiday_dates(
+         getattr(snap, "hass", None), getattr(getattr(snap, "config", None), "holiday_calendar_entity", None), now)
+-    windows = windows_in_force(snap.params, snap.plan, now, holidays, binding=True, wish=getattr(snap, "hot_water_by", None))
++    windows = windows_in_force(snap.params, snap.plan, now, holidays, binding=True)
+     return hour_in_windows(now.hour + now.minute / 60.0, windows)
+ 
+ 
+diff -ru -x __pycache__ -x '*.pyc' -x .git twb/custom_components/heatpump_optimizer/coordinator.py tw/custom_components/heatpump_optimizer/coordinator.py
+--- twb/custom_components/heatpump_optimizer/coordinator.py	2027-01-02 01:16:01.093244388 +0000
++++ tw/custom_components/heatpump_optimizer/coordinator.py	2027-01-02 01:20:56.792481575 +0000
+@@ -3242,7 +3242,7 @@
+             entry_released=self._entry_released, state=st, thermal=self._thermal_model, params=ctx._thermal_params, action=self._current_action,
+             measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config), defrosting=self._pump_signals.defrosting, opt_config=ctx._opt_config,
+             draw=self._accuracy.draw, **self._legionella.arbiter_view(), outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
+-            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None, tank_measured=self._reading_ok(CONF_DHW_TEMP_ENTITY), hot_water_by=hot_water_by.window(self), lower_measured=ctx._thermal_params.two_floors and self._reading_ok(CONF_LOWER_FLOOR_TEMP_ENTITY))
++            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY) or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_floors) is not None, tank_measured=self._reading_ok(CONF_DHW_TEMP_ENTITY), lower_measured=ctx._thermal_params.two_floors and self._reading_ok(CONF_LOWER_FLOOR_TEMP_ENTITY))
+ 
+     def diagnostics_state(self) -> CoordinatorDiagnostics:
+         """What diagnostics may read about this instance, as one view (#1739)."""
+diff -ru -x __pycache__ -x '*.pyc' -x .git twb/custom_components/heatpump_optimizer/dhw_planner.py tw/custom_components/heatpump_optimizer/dhw_planner.py
+--- twb/custom_components/heatpump_optimizer/dhw_planner.py	2027-01-02 01:16:01.097244377 +0000
++++ tw/custom_components/heatpump_optimizer/dhw_planner.py	2027-01-02 01:16:59.013089662 +0000
+@@ -167,6 +167,7 @@
+     the way to the cycle, which each build places by itself, so no plan pays for the way, only for the cycle it misses and its hold."""
+ 
+     owed: np.ndarray
++    own: np.ndarray  # without a person's dated wish
+ 
+ 
+ def owed_gaps(requirement: Any, temps: Any, *, dead_band: float = SHORTFALL_K) -> np.ndarray:
+@@ -901,9 +902,10 @@
+             # The tank must be ready by the END of the step before the window.
+             ready_idx = max(0, start_idx - 1)
+             ready_temps[ready_idx] = max(ready_temps[ready_idx], required_ready)
++        own = np.maximum(floor_temps, ready_temps)  # before the wish: what may lift a person's Off
+         wish = params.dhw_wish
+         if wish is not None and start is not None and (span := wish.steps(start, dt, n_steps)) is not None:
+-            least = min(store.store_temp_for_tap(wish.tap_c), dhw_setpoint)
++            least = min(store.store_temp_for_tap(wish.tap_c), params.dhw_reach_c)
+             first, end = max(0, span[0]), span[1]
+             in_window[first:end] = True
+             floor_temps[first:end] = np.maximum(floor_temps[first:end], least)
+@@ -918,6 +920,7 @@
+             draw_rates,
+             floor_temps,
+             ready_temps,
++            own,
+         )
+ 
+     def _build_dhw_requirements(
+@@ -971,7 +974,7 @@
+             raw_draw_rates,
+             draw_rates,
+             floor_temps,
+-            ready_temps,
++            ready_temps, own,
+         ) = self._dhw_window_floors(
+             params,
+             windows,
+@@ -1026,6 +1029,7 @@
+         requirement = np.maximum(owed, runup_temps).view(Requirement)
+         owed[legionella_step:] = requirement[legionella_step:]  # the hold a cycle is credited on is the cycle
+         requirement.owed = owed
++        requirement.own = np.maximum(own, runup_temps)
+ 
+         # Known before the placement, so the energy is bought in the steps that remain.
+         forced_off = with_placement_ban(forced_off_steps(dhw_pins, blocked, off_steps, n_steps), placement_ban, n_steps)
+@@ -1151,6 +1155,9 @@
+             # out of hot water because a fire was assumed to keep burning is
+             # exactly the asymmetric failure the detector is biased against.
+             covered = free_temps[1:] >= requirement - 0.5
++            wish = params.dhw_wish
++            if wish is not None and (span := wish.steps(h.start_time, dt, n_steps)) is not None and not covered[max(0, span[0])]:
++                covered[:max(0, span[0])] = False  # the run-up to a wish nothing else will meet is needed, not discretionary
+             horizon = min(n_steps, max(1, int(round(2.0 / max(dt, 1e-6)))))
+             mask = np.zeros(n_steps, dtype=bool)
+             mask[:horizon] = covered[:horizon]
+diff -ru -x __pycache__ -x '*.pyc' -x .git twb/custom_components/heatpump_optimizer/hot_water_by.py tw/custom_components/heatpump_optimizer/hot_water_by.py
+--- twb/custom_components/heatpump_optimizer/hot_water_by.py	2027-01-02 01:16:01.121244312 +0000
++++ tw/custom_components/heatpump_optimizer/hot_water_by.py	2027-01-02 01:20:56.788481585 +0000
+@@ -40,17 +40,28 @@
+ 
+ def most_c(params: Any) -> float:
+     """The warmest tap water the tank's everyday charge gives: the most a wish may ask."""
+-    return float(params.dhw_store.tap_temp_for_store(params.dhw_tank_setpoint))
++    return float(params.dhw_store.tap_temp_for_store(params.dhw_reach_c))
+ 
+ 
+-async def ask(coord: Any, by: datetime | None, tap_c: float | None = None) -> None:
+-    """Hot water of ``tap_c`` (a full tank when omitted) by ``by``; ``None`` takes the wish back."""
++async def ask(coord: Any, by: datetime | None, tap_c: float | None = None) -> wishes.Wish | None:
++    """Hot water of ``tap_c`` (a full tank when omitted) by ``by``; ``None`` takes the wish back. Returns the wish it replaced."""
+     await boost.session_restored(coord)
+     book, now = wishes.book_of(coord), dt_util.now()
+     book.lapse(now)
++    old = book.get(wishes.HOT_WATER_BY, DHW)
+     if by is None:
+         book.take(wishes.HOT_WATER_BY, DHW)
+     else:
+         top = most_c(coord.thermal_params)
+         book.put(wishes.Wish(wishes.HOT_WATER_BY, DHW, None, utc_shift(max(by, now, key=datetime.timestamp), wishes.HELD), top if tap_c is None else min(tap_c, top)))
+     await boost.persist(coord)
++    return old
++
++
++def expected_c(coord: Any, at: datetime) -> float | None:
++    """What the plan in hand gives at the tap at ``at``; ``None`` where no plan reaches it."""
++    plan = coord._optimization_result
++    for when, tank in zip(plan.timestamps, plan.dhw_temp_trajectory) if plan is not None else ():
++        if when.timestamp() + STEP.total_seconds() > at.timestamp():
++            return round(float(coord.thermal_params.dhw_store.tap_temp_for_store(float(tank))), 1)
++    return None
+diff -ru -x __pycache__ -x '*.pyc' -x .git twb/custom_components/heatpump_optimizer/optimizer.py tw/custom_components/heatpump_optimizer/optimizer.py
+--- twb/custom_components/heatpump_optimizer/optimizer.py	2027-01-02 01:16:01.117244324 +0000
++++ tw/custom_components/heatpump_optimizer/optimizer.py	2027-01-02 01:20:56.788481585 +0000
+@@ -5133,7 +5133,7 @@
+         release_dhw: list[int] = []
+         if dhw_pins is not None and self._dhw_requirement is not None:
+             traj = result.dhw_temp_trajectory
+-            req = self._dhw_requirement
++            req = getattr(self._dhw_requirement, "own", self._dhw_requirement)
+             for i in range(min(len(result.dhw_power_schedule), len(req))):
+                 temp = traj[i + 1] if traj and i + 1 < len(traj) else 0.0
+                 if temp >= float(req[i]) - 0.5:
+diff -ru -x __pycache__ -x '*.pyc' -x .git twb/custom_components/heatpump_optimizer/pump_arbiter.py tw/custom_components/heatpump_optimizer/pump_arbiter.py
+--- twb/custom_components/heatpump_optimizer/pump_arbiter.py	2027-01-02 01:16:01.121244312 +0000
++++ tw/custom_components/heatpump_optimizer/pump_arbiter.py	2027-01-02 01:20:56.788481585 +0000
+@@ -363,7 +363,6 @@
+     #: The outdoor reading the frost hold judges, °C (``frost_hold.outdoor_reading``); ``None`` is none.
+     outdoor_c: float | None = None
+     house_measured: bool = True  # ``state.room_temperature`` is measured, not ``coordinator.house_level``'s stand-in
+-    hot_water_by: Any = None
+     tank_measured: bool = True  # likewise ``state.dhw_temperature``, not the model's first guess
+     lower_measured: bool = False  # likewise ``state.lower_floor_temperature``, in a house of two floors
+     cycle_duty: str | None = None  # ``LegionellaGuard.cycle_duty``
+diff -ru -x __pycache__ -x '*.pyc' -x .git twb/custom_components/heatpump_optimizer/services.py tw/custom_components/heatpump_optimizer/services.py
+--- twb/custom_components/heatpump_optimizer/services.py	2027-01-02 01:16:01.137244270 +0000
++++ tw/custom_components/heatpump_optimizer/services.py	2027-01-02 01:20:56.792481575 +0000
+@@ -31,7 +31,7 @@
+ 
+ from . import assistant, assistant_flow, process_plant
+ from . import away as away_mode
+-from . import boost, hot_water_by
++from . import boost, hot_water_by, wishes
+ from .drift import stored_instant
+ from . import comfort_band
+ from . import debugger
+@@ -738,12 +738,20 @@
+                           name="heatpump_optimizer_action_refresh"))
+ 
+ 
+-async def handle_hot_water_by(hass: HomeAssistant, call: ServiceCall) -> None:
++async def handle_hot_water_by(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
++    answer: dict[str, Any] = {}
+     by = stored_instant(call.data["by"], dt_util.DEFAULT_TIME_ZONE) if call.data.get("by") else None
+     for entry in _loaded_entries(hass, call.data.get("entry_id")):
+         _refuse_hot_water_without_tank([(entry.entry_id, entry.runtime_data)], "boost_no_hot_water", "there is no tank to heat")
+-        await hot_water_by.ask(entry.runtime_data, by, call.data.get("temperature"))
+-        await entry.runtime_data.async_request_refresh()
++        coord, want = entry.runtime_data, call.data.get("temperature")
++        if by is not None and want is not None and want > (most := hot_water_by.most_c(coord.thermal_params)):
++            raise ServiceValidationError(f"The pump can give {most:.1f} C at the tap at most", translation_domain=DOMAIN,
++                                         translation_key="hot_water_by_too_warm", translation_placeholders={"most": f"{most:.1f}"})
++        old = await hot_water_by.ask(coord, by, want)
++        await coord.async_request_refresh()
++        answer[entry.entry_id] = {"replaced": None if old is None else {"by": (old.until - wishes.HELD).isoformat(), "temperature": old.value},
++                                  "expected": None if by is None else hot_water_by.expected_c(coord, by)}
++    return answer
+ 
+ 
+ async def handle_set_mode(hass: HomeAssistant, call: ServiceCall) -> None:
+@@ -1642,7 +1650,7 @@
+         schema=SERVICE_SCHEMA_SET_BOOST,
+     )
+     hass.services.async_register(
+-        DOMAIN, "set_hot_water_by", partial(handle_hot_water_by, hass),
++        DOMAIN, "set_hot_water_by", partial(handle_hot_water_by, hass), supports_response=SupportsResponse.OPTIONAL,
+         schema=vol.Schema({vol.Optional("by"): str, vol.Optional("temperature"): vol.Coerce(float), vol.Optional("entry_id"): str}),
+     )
+     async_register_admin_service(
+diff -ru -x __pycache__ -x '*.pyc' -x .git twb/custom_components/heatpump_optimizer/thermal_model.py tw/custom_components/heatpump_optimizer/thermal_model.py
+--- twb/custom_components/heatpump_optimizer/thermal_model.py	2027-01-02 01:16:01.153244226 +0000
++++ tw/custom_components/heatpump_optimizer/thermal_model.py	2027-01-02 01:16:59.005089683 +0000
+@@ -972,6 +972,11 @@
+         return self._one_store_limit(max(self.dhw_setpoint, inlet + (self.dhw_min_temp + const.COMBI_TAP_MARGIN_K - inlet) / _clamp_effectiveness(self.dhw_effectiveness)))
+ 
+     @property
++    def dhw_reach_c(self) -> float:
++        """The warmest the pump can make the tank for everyday use: the set-point, or its own hottest water where that is lower."""
++        return min(self.dhw_tank_setpoint, self.pump_max_outlet_c or self.dhw_tank_setpoint)
++
++    @property
+     def dhw_hard_max_temp(self) -> float:
+         """Hottest tank rating: cycle temperature where one runs, else everyday ceiling."""
+         top = self.dhw_cycle_temp
