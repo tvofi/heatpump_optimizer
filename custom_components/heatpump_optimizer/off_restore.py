@@ -434,7 +434,7 @@ async def guarded(
         return await may_write(hass, entry) and await write()
 
 
-async def _quiet(held: _Held, key: str) -> None:
+async def _writes_ended(held: _Held, key: str) -> None:
     """Wait until no write is in flight on ``key``."""
     while marks := held.writing.get(key):
         await next(iter(marks)).wait()
@@ -442,7 +442,7 @@ async def _quiet(held: _Held, key: str) -> None:
 
 async def async_landed(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str) -> None:
     """Wait until no write by consumer ``key`` is in flight; it still arms and writes afterwards."""
-    await _quiet(await _armed_record(hass, entry), key)
+    await _writes_ended(await _armed_record(hass, entry), key)
 
 
 async def async_close(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
@@ -456,7 +456,7 @@ async def async_close(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) 
     late = asyncio.get_running_loop().call_later(entry_tasks.END_WAIT_S, _warn_waiting, held)
     try:
         while held.writing:
-            await _quiet(held, next(iter(held.writing)))
+            await _writes_ended(held, next(iter(held.writing)))
     finally:
         late.cancel()
 
@@ -702,7 +702,7 @@ async def _restore_one(
     held.busy.add(mark)  # a write not yet armed is refused from here on
     try:
         if past is None:  # an entity its slot has left has no write in flight
-            await _quiet(held, key)
+            await _writes_ended(held, key)
         # either may have been given back meanwhile
         hold = held.armed.get(key) if past is None else next((h for _was, h in held.left if h is past), None)
         if hold is None:
