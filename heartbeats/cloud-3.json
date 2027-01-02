@@ -1,6 +1,6 @@
 {
   "worker": "cloud-3",
-  "updated_at": "2027-01-02T17:17:06Z",
+  "updated_at": "2027-01-02T17:25:44Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
@@ -9,7 +9,7 @@
     "r13-job-g45-C",
     "r13-job-g45-A"
   ],
-  "load_avg": "13.14,10.63,10.49",
-  "mem_free_mb": 9570,
+  "load_avg": "18.50,14.96,12.54",
+  "mem_free_mb": 10229,
   "note": "running r13-job-g45-D, r13-job-g45-C, r13-job-g45-A (38 jobs done)"
 }
