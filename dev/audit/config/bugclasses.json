@@ -218,7 +218,7 @@
       "barriered_any": true,
       "class_rca_on_record": true
     },
-    "residual": "80 seam(s) at 96384820e3, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3757)"
+    "residual": "35 seam(s) at 11f8384ac5, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3757)"
   },
   "P2": {
     "kind": "production",
@@ -418,7 +418,7 @@
     "non_round_instances": [
       "#1747 the DHW mode block passed to the first DHW build and missing at its sibling, the co-optimisation replan (R9-RCA-1747; fixed by R9-EG-B8, #1786)"
     ],
-    "residual": "33 seam(s) at 99eb4ec1c3, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3744)"
+    "residual": "31 seam(s) at 11f8384ac5, each printed by name by tests/class_ratchet.py: what the barrier freezes and does not yet close (#3744)"
   },
   "P3": {
     "kind": "production",

@@ -19973,6 +19973,14 @@ def _r13_number_places_pins() -> dict[str, bool]:
         held.hass = NS(config=NS(latitude=59.5, longitude=17.5), data={})
         return held._solar_location()
 
+    def position(value):
+        from heatpump_optimizer import services
+        place = sorted(topology.POSITION_PLACES)[0]
+        try:
+            return services.SERVICE_SCHEMA_APPLY_TOPOLOGY({"positions": {place: [value, 2]}})["positions"][place]
+        except services.vol.Invalid:
+            return None
+
     def cold(value):
         return bool(notifier._comfort({"min_temperature": 18.0, "horizon": {"t": ["x"], "room": [value], "space_reason": ["x"]}}))
 
@@ -20036,6 +20044,8 @@ def _r13_number_places_pins() -> dict[str, bool]:
             lambda v: diagnostics._over_age({"problem": "p", "age_minutes": v, "max_age_minutes": 0}), typed_bad, False, 1, True),
         "cold notice, a room step: no warning": (cold, typed_bad, False, 17, True),
         "night register: no reading": (night, number_bad, None, "7.0", 7),
+        "plant diagram position in a service call: refused": (
+            lambda v: position(v), [v for v in number_bad if v is not None], None, "4", [4.0, 2.0]),
         "sensor advisor: a hole is dropped": (
             lambda v: topology.rank_sensor_advisor({}, [v, 2.0]) == topology.rank_sensor_advisor({}, [2.0]), typed_bad, True, 9.0, False),
         "store scrub: the leaf goes (D7-s3-80)": (

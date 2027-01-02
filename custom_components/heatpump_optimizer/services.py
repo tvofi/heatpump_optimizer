@@ -90,6 +90,7 @@ from .const import (
     OPERATION_MODES,
     POSITIVE_PARAM_FLOOR,
     topology_layout_valid,
+    finite_float,
 )
 from .config_flow import assistant_runtime, identity_update, option_range
 from .entity import has_hot_water
@@ -188,6 +189,13 @@ SERVICE_SCHEMA_SET_MODE = vol.Schema(
     }
 )
 
+def _finite_number(value: Any) -> float:
+    """A service field's number; ``vol.Coerce(float)`` admits ``"nan"`` and ``"inf"``."""
+    if (number := finite_float(value)) is None:
+        raise vol.Invalid("expected a finite number")
+    return number
+
+
 def _set_away_requires_a_field(data: dict[str, Any]) -> dict[str, Any]:
     if "active" not in data and "return_time" not in data:
         raise vol.Invalid("at least one of active or return_time is required")
@@ -260,7 +268,7 @@ SERVICE_SCHEMA_APPLY_TOPOLOGY = vol.Schema(
         vol.Optional("positions"): vol.Schema(
             {
                 vol.In(sorted(topology.POSITION_PLACES)): vol.All(
-                    [vol.Coerce(float)], vol.Length(min=2, max=2)
+                    [_finite_number], vol.Length(min=2, max=2)
                 ),
             }
         ),
