@@ -111,6 +111,13 @@ class ZoneGroupSpec:
     from_house: bool = False
 
 
+def bare_valved(group: ZoneGroupSpec) -> bool:
+    """Whether a person chose this group's valves for control, and nothing else closes them: one room with a sensor, no thermostat in it."""
+    slot = group.actuation_slot
+    return (slot is not None and slot.control_mode == "valve" and bool(slot.valve_entities) and not slot.climate_entities
+            and len(group.rooms) == 1 and not group.rooms[0].startswith("climate."))
+
+
 #: Every key a stored group, and its actuation slot, may hold.
 _KEYS = frozenset(one.name for spec in (ZoneGroupSpec, ZoneActuationSlot) for one in fields(spec))
 

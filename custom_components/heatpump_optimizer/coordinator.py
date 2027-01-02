@@ -543,8 +543,8 @@ async def _plan_rooms(coord: "HeatPumpOptimizerCoordinator", record: solve_recor
     """The rooms' ceilings, planned behind the live plan and shown in diagnostics (``room_alloc.review``)."""
     await room_alloc.review(
         coord, solve_gate.gate_for(coord), record, coord._optimization_result, _ctx_of(coord)._config, bool(coord._pump_signals.mode.cooling),
-        lambda: read_setpoints(_live_reader(coord), record.params.zone_groups),
-        functools.partial(_publish_uncycled, coord), functools.partial(_await_process, coord.hass))
+        lambda: read_setpoints(_live_reader(coord), record.params.zone_groups), functools.partial(_publish_uncycled, coord), functools.partial(_await_process, coord.hass),
+        lambda: rooms.Outlook(coord.arbiter_inputs().outdoor_c, coord._weather_forecast, coord._weather_stale_since is not None))
 
 
 def _note_solve_failure(coord: "HeatPumpOptimizerCoordinator", err: Exception) -> None:
