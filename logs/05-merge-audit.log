@@ -1,0 +1,37 @@
+SHA=ea61fa1b8c0ad220834ce4a046da6c0e8d30302f
+role_diff_vs_origin_main_lines: 0
+merge_tree_7eca3ea9ae_rc: 1
+  conflict: custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+  conflict: docs/dashboard-card.md
+  conflict: tests/features_model.py
+  conflict: tests/features_plan.py
+  driver: LEDGER-MERGE: resolved tests/structure_budgets.json
+  driver: MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+  driver: LEDGER-MERGE: resolved tests/closures.json
+MERGE_KEEP custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: p1_absent=19 p2_absent=0
+MERGE_KEEP docs/dashboard-card.md: p1_absent=1 p2_absent=4
+MERGE_KEEP tests/features_model.py: p1_absent=0 p2_absent=0
+MERGE_KEEP tests/features_plan.py: p1_absent=0 p2_absent=0
+MERGE_KEEP tests/golden/claimed_drift.txt: p1_absent=0 p2_absent=0
+MERGE_KEEP tests/structure_budgets.json: p1_absent=2 p2_absent=1
+MERGE_KEEP tests/closures.json: p1_absent=0 p2_absent=0
+MERGE_KEEP tests/card.mjs: p1_absent=5 p2_absent=0
+MERGE_KEEP tests/card_browser.mjs: p1_absent=1 p2_absent=0
+MERGE_KEEP tests/features_surface.py: p1_absent=2 p2_absent=0
+assistant_resurrected_rc: 1 lines: 0
+setupFrame_identical_to_463533c559bf: True
+version_manifest_notes_diff_vs_463533c559bf: ''
+claims_for: ['# claims-for: 12.0.0']
+VERSION: 12.0.0
+tariff_lines_base_head: 1408 1408
+origin_main_sha: 5d4513b465e22e06619aaa85cc5be2b5debe917a
+merge_tree_origin_main_rc: 1
+  driver: LEDGER-MERGE: resolved tests/structure_budgets.json
+  driver: MERGE-CLAIM: refused tests/golden/claimed_drift.txt
+  driver: LEDGER-MERGE: resolved tests/closures.json
+  conflict: tests/features_cycle.py
+  conflict: tests/features_surface.py
+  conflict: tests/golden/claimed_drift.txt
+  conflict: Auto-merging README.md
+SUMMARY merge_audit=ok
+EXIT_CODE=0

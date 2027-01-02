@@ -1,0 +1,11 @@
+SHA=ea61fa1b8c0ad220834ce4a046da6c0e8d30302f
+BASE 27852e18712c                        -> {'strayed': [5.0, 2.0], 'back': [1.0, 2.0], 'same_day': [5.0, 4.0]}
+HEAD ea61fa1b8c                          -> {'strayed': [5.0, 2.0], 'back': [5.0, 2.0], 'same_day': [5.0, 4.0]}
+MUT _dated_by RETURN_DEL 0ca374e5        -> {'strayed': 'EXC:TypeError:cannot unpack non-iterable NoneType object', 'back': 'EXC:TypeError:cannot unpack non-iterable NoneType object', 'same_day': 'EXC:TypeError:cannot unpack non-iterable NoneType object'}
+MUT _dated_by CMP_BOUND e3996a05         -> {'strayed': [5.0, 2.0], 'back': [5.0, 2.0], 'same_day': [5.0, 1.0]}
+MUT observe CMP_BOUND 743ba3d9           -> {'strayed': [5.0, 2.0], 'back': [5.0, 2.0], 'same_day': [5.0, 4.0]}
+MUT observe FLIP month > self.month      -> {'strayed': [5.0, 9.0], 'back': [1.0, 2.0], 'same_day': [5.0, 4.0]}
+MUT observe drop month<self.month arm    -> {'strayed': [5.0, 2.0], 'back': [1.0, 2.0], 'same_day': [5.0, 4.0]}
+MUT observe != to ==                     -> {'strayed': [1.0, 2.0], 'back': [1.0, 2.0], 'same_day': [1.0, 1.0]}
+SUMMARY cases=8
+EXIT_CODE=0

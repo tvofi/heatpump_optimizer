@@ -1,0 +1,84 @@
+SHA=ea61fa1b8c0ad220834ce4a046da6c0e8d30302f
+=== BASE 27852e18712c ===
+PASS | hs_strayed | (5.0, 2.0)
+FAIL | hs_strayed_back | (1.0, 2.0)
+PASS | hs_strayed_same_day | (5.0, 4.0)
+PASS | same-month 1min r=False dd=True | 2026-10=5.0
+PASS | same-month 1min r=False dd=False | 2026-10=5.0
+PASS | same-month 1min r=True dd=True | 2026-10=5.0
+PASS | same-month 1min r=True dd=False | 2026-10=5.0
+PASS | same-month 1h r=False dd=True | 2026-10=5.0
+PASS | same-month 1h r=False dd=False | 2026-10=5.0
+PASS | same-month 1h r=True dd=True | 2026-10=5.0
+PASS | same-month 1h r=True dd=False | 2026-10=5.0
+PASS | same-month 1d r=False dd=True | 2026-10=5.0
+PASS | same-month 1d r=False dd=False | 2026-10=5.0
+PASS | same-month 1d r=True dd=True | 2026-10=5.0
+PASS | same-month 1d r=True dd=False | 2026-10=5.0
+PASS | midnight 1min r=False dd=True | 2026-10=5.0
+PASS | midnight 1min r=False dd=False | 2026-10=5.0
+PASS | midnight 1min r=True dd=True | 2026-10=5.0
+PASS | midnight 1min r=True dd=False | 2026-10=5.0
+PASS | midnight 1h r=False dd=True | 2026-10=5.0
+PASS | midnight 1h r=False dd=False | 2026-10=5.0
+PASS | midnight 1h r=True dd=True | 2026-10=5.0
+PASS | midnight 1h r=True dd=False | 2026-10=5.0
+PASS | midnight 1d r=False dd=True | 2026-10=5.0
+PASS | midnight 1d r=False dd=False | 2026-10=5.0
+PASS | midnight 1d r=True dd=True | 2026-10=5.0
+PASS | midnight 1d r=True dd=False | 2026-10=5.0
+PASS | Europe/Stockholm DST fold + month-end -1min | 6.0,4.0
+FAIL | repeated bounces across month end | 2026-10=1.0 2026-11=4.0
+PASS | settle after -1min back | {'2026-11': 4.0, '2026-10': 5.0}
+PASS | legacy store without closed_days | 2026-11 [4.0]
+PASS | step-back reading itself higher | {'2026-10': 8.0, '2026-11': 4.0}
+PASS | no list aliasing | 
+PASS | close_ended ignores stepped-back clock | 
+PASS | window_snapshot after -1min back | 
+INFO | nov2->oct31->nov1 | 2026-10=5.0 2026-11=2.0
+INFO | fwd+1h_month_end | 2026-10=5.0 2026-11=9.0
+PASS | fwd +2d across month end drops 9.0 | 5.0,2.0
+INFO | 2m_back | state=(2026-11,[4.0],2026-09,[1.0])
+SUMMARY passed=34 failed=2
+=== HEAD ea61fa1b8c ===
+PASS | hs_strayed | (5.0, 2.0)
+PASS | hs_strayed_back | (5.0, 2.0)
+PASS | hs_strayed_same_day | (5.0, 4.0)
+PASS | same-month 1min r=False dd=True | 2026-10=5.0
+PASS | same-month 1min r=False dd=False | 2026-10=5.0
+PASS | same-month 1min r=True dd=True | 2026-10=5.0
+PASS | same-month 1min r=True dd=False | 2026-10=5.0
+PASS | same-month 1h r=False dd=True | 2026-10=5.0
+PASS | same-month 1h r=False dd=False | 2026-10=5.0
+PASS | same-month 1h r=True dd=True | 2026-10=5.0
+PASS | same-month 1h r=True dd=False | 2026-10=5.0
+PASS | same-month 1d r=False dd=True | 2026-10=5.0
+PASS | same-month 1d r=False dd=False | 2026-10=5.0
+PASS | same-month 1d r=True dd=True | 2026-10=5.0
+PASS | same-month 1d r=True dd=False | 2026-10=5.0
+PASS | midnight 1min r=False dd=True | 2026-10=5.0
+PASS | midnight 1min r=False dd=False | 2026-10=5.0
+PASS | midnight 1min r=True dd=True | 2026-10=5.0
+PASS | midnight 1min r=True dd=False | 2026-10=5.0
+PASS | midnight 1h r=False dd=True | 2026-10=5.0
+PASS | midnight 1h r=False dd=False | 2026-10=5.0
+PASS | midnight 1h r=True dd=True | 2026-10=5.0
+PASS | midnight 1h r=True dd=False | 2026-10=5.0
+PASS | midnight 1d r=False dd=True | 2026-10=5.0
+PASS | midnight 1d r=False dd=False | 2026-10=5.0
+PASS | midnight 1d r=True dd=True | 2026-10=5.0
+PASS | midnight 1d r=True dd=False | 2026-10=5.0
+PASS | Europe/Stockholm DST fold + month-end -1min | 6.0,4.0
+PASS | repeated bounces across month end | 2026-10=5.0 2026-11=4.0
+PASS | settle after -1min back | {'2026-11': 4.0, '2026-10': 5.0}
+PASS | legacy store without closed_days | 2026-11 [4.0]
+PASS | step-back reading itself higher | {'2026-10': 8.0, '2026-11': 4.0}
+PASS | no list aliasing | 
+PASS | close_ended ignores stepped-back clock | 
+PASS | window_snapshot after -1min back | 
+INFO | nov2->oct31->nov1 | 2026-10=5.0 2026-11=2.0
+INFO | fwd+1h_month_end | 2026-10=5.0 2026-11=9.0
+PASS | fwd +2d across month end drops 9.0 | 5.0,2.0
+INFO | 2m_back | state=(2026-11,[4.0],2026-09,[1.0])
+SUMMARY passed=36 failed=0
+EXIT_CODE=0

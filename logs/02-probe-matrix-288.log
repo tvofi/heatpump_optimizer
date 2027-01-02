@@ -1,0 +1,6 @@
+SHA=ea61fa1b8c0ad220834ce4a046da6c0e8d30302f
+3-peak-oct-nov-minus1min: [('2026-10', 4.0), ('2026-11', 6.0)]
+nov1-0005-oct31-2355-nov1-0000: [('2026-10', 3.0), ('2026-11', 4.0)]
+invalid-kw-dated-back: 2026-11 [] 2026-10 [5.0]
+SUMMARY checked=288 fails=0
+EXIT_CODE=0

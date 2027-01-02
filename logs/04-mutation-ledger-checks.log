@@ -1,0 +1,12 @@
+SHA=ea61fa1b8c0ad220834ce4a046da6c0e8d30302f
+CANON tests/mutation_ledger/survivor_triage/tariff.py/PeakTracker.observe.CMP_BOUND.743ba3d9.json: True
+CANON tests/mutation_ledger/killed_by/tariff.py/_dated_by.RETURN_DEL.0ca374e5.json: True
+CANON tests/mutation_ledger/killed_by/tariff.py/_dated_by.CMP_BOUND.e3996a05.json: True
+SITE L203 RETURN_DEL custom_components/heatpump_optimizer/tariff.py:_dated_by RETURN_DEL 0ca374e5 killed_by=tests/features_plan.py triage=None
+SITE L284 GUARD_OFF custom_components/heatpump_optimizer/tariff.py:PeakTracker.observe GUARD_OFF 2cb8e485 killed_by=tests/features.py triage=None
+SITE L293 GUARD_OFF custom_components/heatpump_optimizer/tariff.py:PeakTracker.observe GUARD_OFF 0a0302b0 killed_by=tests/features.py triage=None
+SITE L297 CLAMP_DROP custom_components/heatpump_optimizer/tariff.py:PeakTracker.observe CLAMP_DROP b900b305 killed_by=tests/features.py triage=None
+SITE L202 CMP_BOUND custom_components/heatpump_optimizer/tariff.py:_dated_by CMP_BOUND e3996a05 killed_by=tests/features_plan.py triage=None
+SITE L292 CMP_BOUND custom_components/heatpump_optimizer/tariff.py:PeakTracker.observe CMP_BOUND 743ba3d9 killed_by=None triage=equivalent
+SUMMARY {'layout_problems': 0, 'ledger_form_problems': 0, 'triage_problems': 0, 'verdict_form_problems': 0, 'stale_pins': 0}
+EXIT_CODE=0
