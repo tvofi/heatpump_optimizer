@@ -886,52 +886,26 @@ def _float_list(values: Any, keep: bool = True) -> list[float]:
     return [float(v) for v in values] if values is not None and keep else []
 
 
-def _settlement_tracks(
-    p: ThermalParameters, n_steps: int, trajectories: Tracks | DhwTracks,
-    buffer_temps: np.ndarray | None, zone_walk: tuple[np.ndarray, np.ndarray] | None, as_list: Callable[[Any], list[Any]],
-) -> tuple[dict[str, list[Any]], list[Any]]:
-    """Per-boundary state tracks and settled air vector for :func:`_settlement_schedule`."""
-    tracks: dict[str, list[Any]] = {"room_temperature": as_list(trajectories.room), "slab_temperature": as_list(trajectories.slab)}
-    if trajectories.upper_slab is not None:
-        tracks["upper_slab_temperature"] = as_list(trajectories.upper_slab)
-    if p.two_zone_enabled:
-        tracks |= {"upper_floor_temperature": as_list(trajectories.upper), "lower_floor_temperature": as_list(trajectories.lower)}
-    if buffer_temps is not None and len(buffer_temps) > n_steps:
-        tracks["buffer_tank_temperature"] = as_list(buffer_temps)
-    air: list[Any] = [[value] for value in tracks["lower_floor_temperature" if p.two_zone_enabled else "room_temperature"]]
-    if zone_walk is not None:
-        air, slab = (as_list(track.T) for track in zone_walk)
-        tracks |= {"zone_temperatures": [tuple(row) for row in air], "zone_slab_temperatures": [tuple(row) for row in slab]}
-    return tracks, air
+def _settled_air(p: ThermalParameters, trajectories: Tracks | DhwTracks, zone_walk: tuple[np.ndarray, np.ndarray] | None) -> list[list[float]]:
+    """The air the comfort shortfall is read from at each step boundary, one figure per heated zone."""
+    air = trajectories.lower if p.two_zone_enabled else trajectories.room
+    rows: list[list[float]] = np.asarray(zone_walk[0].T if zone_walk is not None else np.asarray(air)[:, None], dtype=float).tolist()
+    return rows
 
 
 def _settlement_schedule(
     opt: "HeatPumpOptimizer",
     h: "_Horizon",
     trajectories: Tracks | DhwTracks,
-    buffer_temps: np.ndarray | None,
     baseline_power: np.ndarray | None,
     zone_walk: tuple[np.ndarray, np.ndarray] | None = None,
+    dhw_kw: np.ndarray | float = 0.0,
 ) -> list[CurrentAction]:
-    """Per step, the savings settlement's readings: the thermostat's
-    ``baseline_kw``, the store's heat change ``stored_kw_th``, the comfort
-    shortfall ``comfort_kw`` (kW_e) and the ``steady_cop``.
-
-    The month row settles the house's stored heat (owner ruling,
-    2026-11-04): heat the plan drew from the house is heat it did not
-    buy, and a thermostat held at the target draws none. Each step books
-    its own change of ``_stored_thermal_energy``, so the steps telescope
-    to the store's change over the row. Uncapped, unlike the horizon's
-    settlement: each plan's caps follow its own mean outdoor, and a cap
-    that moves between plans breaks the telescope (a slab charged above
-    one plan's cap and drawn under the next one's books only the draw).
-    Passive heat telescopes out the same way. The wood tank, whose
-    trajectory the result does not carry per boundary, stays at its start
-    temperature here and books nothing.
-
-    Thermal, converted by the row at one COP (``ledger.savings_months``):
-    at each step's own COP a store charged in a warm hour and drawn in a
-    cold one would book the COP-timing saving back as a draw.
+    """Per step, what the savings settlement reads of the plan: the thermostat's
+    target ``reference_target`` and hot water ``reference_dhw_kw``, the comfort
+    shortfall ``comfort_kw`` (kW_e) and the ``steady_cop``. ``baseline_kw`` is the
+    plan's own forecast of the thermostat's draw; the settlement books the carried
+    house's (``saving_house``), which alone knows where that house stands.
 
     The comfort shortfall is the steady thermostat at the step's comfort
     target less at the room the plan delivered (the slab-fed zone, at
@@ -956,31 +930,27 @@ def _settlement_schedule(
     def _l(x: Any) -> list[Any]:
         return list(np.asarray(x, dtype=float).tolist())
 
-    tracks, air = _settlement_tracks(p, h.n_steps, trajectories, buffer_temps, zone_walk, _l)
+    air = _settled_air(p, trajectories, zone_walk)
     outs, winds, precs, suns = _l(h.outdoor_temps), _l(h.wind_speeds), _l(h.precipitation), _l(h.solar_radiation)
-    baseline, schedule, compute_cop, dt = _baseline_power_list(baseline_power), [], model.compute_cop, h.dt
+    baseline, schedule, compute_cop = _baseline_power_list(baseline_power), [], model.compute_cop
+    water = np.broadcast_to(np.asarray(dhw_kw, dtype=float), h.n_steps).tolist()
     n_base = len(baseline)
 
-    def stored_at(j: int) -> float:
-        return opt._stored_thermal_energy(replace(h.initial_state, **{name: track[j] for name, track in tracks.items()}))
-
-    before = stored_at(0)
     for i in range(h.n_steps):
         out = outs[i]
         cop = max(compute_cop(out, humidity=hums[i]), 1e-3)
-        after = stored_at(i + 1)
         short = shortfall_kw(
             model, targets[i], (air[i], air[i + 1]), (out, winds[i], precs[i], suns[i]),
             None if room_heat_series is None else _l(room_heat_series[i]))
         step: CurrentAction = {
-            "stored_kw_th": (after - before) / dt,
+            "reference_target": targets[i],
+            "reference_dhw_kw": water[i],
             "comfort_kw": short / cop,
             "steady_cop": cop,
         }
         if i < n_base:
             step["baseline_kw"] = baseline[i]
         schedule.append(step)
-        before = after
     return schedule
 
 
@@ -999,6 +969,11 @@ def _settlement_at(result: "OptimizationResult", i: int) -> CurrentAction:
 
 #: The wood side of a reference that has none: colder than any zone it could feed.
 _NO_WOOD_TANK_C = 0.0
+
+
+def without_wood(state: ThermalState) -> ThermalState:
+    """``state`` with its wood tank empty: the reference's, and no store of the month's settlement."""
+    return state if state.wood_tank_temperature is None else replace(state, wood_tank_temperature=_NO_WOOD_TANK_C)
 
 
 def _sharing_wood_side(reference: ThermalState, plan: ThermalState) -> ThermalState:
@@ -3469,6 +3444,7 @@ class _Solved:
     stamped: Mapping[str, Any] = field(default_factory=dict)
     ranked_dhw_breach_cost: float | None = None
     zone_walk: tuple[np.ndarray, np.ndarray] | None = None
+    reference_dhw_kw: np.ndarray | float = 0.0
 
 
 def _framed(opt: HeatPumpOptimizer, h: _Horizon, solve: Callable[[_Reference], _Solved]) -> OptimizationResult:
@@ -3989,7 +3965,7 @@ class HeatPumpOptimizer:
             lower_setpoints=lower_setpoints,
             dhw_power_schedule=_float_list(plan.dhw_power),
             baseline_power_schedule=_baseline_power_list(plan.baseline_power),
-            settlement_schedule=_settlement_schedule(self, h, plan.trajectories, plan.buffer_temps, plan.baseline_power, plan.zone_walk),
+            settlement_schedule=_settlement_schedule(self, h, plan.trajectories, plan.baseline_power, plan.zone_walk, plan.reference_dhw_kw),
             dhw_temp_trajectory=_float_list(dhw_temps),
             dhw_heating_cost=dhw_cost,
             space_cop=heat_price.space_cops(
@@ -5551,6 +5527,7 @@ class HeatPumpOptimizer:
             end_caps=self._settlement_caps(
                 outdoor_temps, dhw_cap=float(dhw_floor_temps[-1]), humidity=h.humidity, room_heat_kw=h.room_heat_kw),
             baseline_power=ref.baseline_power + baseline_dhw,
+            reference_dhw_kw=baseline_dhw,
             baseline_cost=baseline_cost,
             predicted_cost=predicted_cost,
             run_why=slot_drivers.judge_runs(

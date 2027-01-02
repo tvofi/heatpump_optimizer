@@ -223,7 +223,7 @@ from . import topology
 from . import pv as pv_model
 from . import presets
 from . import running_signal
-from . import scenario_offer, scenario_savings
+from . import saving_house, scenario_offer, scenario_savings
 from .accuracy import (
     PAIR_MAX_H,
     cop_observability,
@@ -286,7 +286,7 @@ from .emitters import slab_reading_flags, slabs
 from .drift import not_ahead, utc_shift
 from .drift import EvidenceLog, comparable_ts, departed, stored_instant, utc_step_starts
 from .ledger import (
-    SETTLEMENT_KEYS,
+    PLAN_SETTLEMENT_KEYS,
     Metered,
     MonthlyLedger,
     PriceReads,
@@ -7086,7 +7086,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             unplanned = heat_energy.meter_of(self).pending_unplanned_charge(pending.get("split"), ctx._thermal_params.dhw_store.capacity_kwh_per_c)  # #3760: one verdict per interval
             if _accuracy_freeze_allows_sample(indoor_frozen, unplanned):
                 self._accuracy.record(sample)
-            self._accumulate_energy(sample, elapsed, pending)
+            self._ledger.house, reference = saving_house.settled(self._ledger.house, HeatPumpOptimizer(self._thermal_model, ctx._opt_config), pending, ctx._current_state, elapsed, _longest_h(self, PAIR_MAX_H))
+            self._accumulate_energy(sample, elapsed, {**pending, **reference})
 
             # T6 #52: the settled triple the diagnosis button re-runs.
             _settle_interval_diag(self, sample, pending, elapsed, now)
@@ -7127,7 +7128,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "solar": ctx._current_state.solar_radiation,  # #2223, the sample's
             # T6 #52: the assumptions this interval starts under, for the
             # diagnosis re-run when it settles.
-            "diag": self._capture_diagnosis_inputs(), **{k: self._current_action.get(k) for k in SETTLEMENT_KEYS},
+            "diag": self._capture_diagnosis_inputs(), **{k: self._current_action.get(k) for k in PLAN_SETTLEMENT_KEYS},
             # On a wood house, whether wood heats it and, where it does, its fuel.
             **wood_settlement(ctx._config, self._external_heat.state.heating(), self._external_heat.state.free_heat_kw),
             **scenario_offer.pending_scenario_field(self.hass, ctx._config, steps[0][1], now, owner=self.entry),
@@ -7552,10 +7553,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return None
         now = dt_util.now()
         try:
-            planned_wind, _ = self._current_weather()
+            planned_wind, planned_rain = self._current_weather()
         except Exception:  # noqa: BLE001 - wind is optional evidence
             _LOGGER.debug("Diagnosis wind not captured; recorded as 0", exc_info=True)
-            planned_wind = 0.0
+            planned_wind = planned_rain = 0.0
         return {
             "state": state,
             "planned": {
@@ -7567,6 +7568,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 ),
                 "outdoor_temp": ctx._current_state.outdoor_temperature,
                 "wind_speed": planned_wind,
+                "precipitation": planned_rain,
                 "solar_radiation": ctx._current_state.solar_radiation,
                 "external_heat_kw": 0.0,
                 "humidity": self._current_humidity(),

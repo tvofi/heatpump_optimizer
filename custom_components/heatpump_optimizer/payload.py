@@ -238,10 +238,11 @@ class CurrentAction(TypedDict, total=False):
     valve_target: float
     solar_gain_kw: float
     baseline_kw: float
-    # The step's stored-heat change (kW_th), comfort shortfall (kW_e) and
+    # The thermostat's target and hot water, comfort shortfall (kW_e) and
     # steady COP, for the month row's settlement
     # (``OptimizationResult.settlement_schedule``).
-    stored_kw_th: float
+    reference_target: Any
+    reference_dhw_kw: float
     comfort_kw: float
     steady_cop: float
     dhw_power: float

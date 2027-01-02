@@ -164,6 +164,7 @@ _PROFILE = "normalize_profile renormalises to mean 1, and quarantines a non-fini
 _REFIT = "Cusum.load drops a fit with any unreadable cell, and the detector re-seeds it"
 _LEADS = tuple(str(h) for h in LEAD_BUCKETS)
 #: R9-UX-6: a receipt's total and basis are re-derived from its lines on load.
+_HOUSE = "the gap of one house at one instant (ledger._clean_house)"
 _RESTATED = "ledger.restate_total re-derives them from the receipt's own lines on load"
 #: The DHW profile: normalize_profile's clip is [0.2, 3.5]. Fresh installs
 #: seed via normalize_profile (dhw_learning.py); floor stays zero for stored
@@ -467,6 +468,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "since": _DAY0, "last_tick": _AT._replace(ahead_told=True),
     },
     "ledger": {
+        "ledger/house": _ABSENT,  # none yet; else one record (ledger._clean_house)
+        "ledger/house/at": Domain("instant", whole=_HOUSE), "ledger/house/gap/~": _TEXT,
+        "ledger/house/gap/*": _R._replace(whole=_HOUSE), "ledger/house/gap/*/#": _R._replace(whole=_HOUSE),
         "ledger/months/~": _MONTH, "ledger/months/*/lines/~": _TEXT,
         # MonthlyLedger.add bounds a line to finite only: its kWh are unsigned.
         # A line and a meta mean are each one record (ledger._clean_month).

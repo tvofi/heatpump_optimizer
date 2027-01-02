@@ -90,7 +90,8 @@ REFERENCE_BASIS_META = "reference_basis"
 #: priced a tank's stored heat at one COP (released in v10.1.5), where
 #: R12-SEAM-solver-tank-credit opens it settled and prices the span.
 #: 6 stepped the reference's air and slabs explicitly, where R12-ONE-ENGINE's step is exact.
-REFERENCE_BASIS = 7
+#: 7 set the thermostat's house back to its target at every plan (released in v12.0.0), where ``saving_house`` carries it.
+REFERENCE_BASIS = 8
 
 #: What ``migrate_ledger_v1`` stamps: every month a v1 store booked savings in predates it.
 OLD_REFERENCE_BASIS = 0
@@ -105,9 +106,10 @@ SAVINGS_STORED_LINE = "savings_stored"
 #: The steady COP of the settled intervals, folded per interval.
 STEADY_COP_META = "steady_cop"
 
-#: The plan step's readings a pending snapshot carries for the savings
-#: settlement (``optimizer.get_current_action``), each named as
-#: ``add_savings_settlement``'s keyword.
+#: The plan step's readings a pending snapshot carries for the savings settlement (``optimizer.get_current_action``).
+PLAN_SETTLEMENT_KEYS = ("baseline_kw", "reference_target", "reference_dhw_kw", "comfort_kw", "steady_cop")
+
+#: What the settlement books, each named as ``add_savings_settlement``'s keyword; the first two are ``saving_house.settled``'s.
 SETTLEMENT_KEYS = ("baseline_kw", "stored_kw_th", "comfort_kw", "steady_cop")
 
 #: The steady thermostat at the comfort target less at the room the plan
@@ -568,11 +570,22 @@ def _clean_month(value: Any) -> tuple[dict[str, Any] | None, int]:
     return {"lines": kept_lines, "meta": kept_meta}, dropped
 
 
+def _clean_house(raw: Any) -> dict[str, Any] | None:
+    """The stored thermostat's house, whole or not at all: an unreadable one starts anew."""
+    try:
+        gap = {str(k): [_leaf(x) for x in v] if isinstance(v, list) else _leaf(v) for k, v in raw["gap"].items()}
+        return {"at": str(raw["at"]), "gap": gap}
+    except (TypeError, ValueError, KeyError, AttributeError, OverflowError):
+        return None
+
+
 @dataclass
 class MonthlyLedger:
     """``months[month]["lines"][name] = {"kwh": …, "sek": …}`` plus meta."""
 
     months: dict[str, dict[str, Any]] = field(default_factory=dict)
+    #: The thermostat's house as the last settled interval left it (``saving_house.settled``).
+    house: dict[str, Any] | None = None
 
     def _month(self, key: str) -> dict[str, Any]:
         month = self.months.get(key)
@@ -846,13 +859,14 @@ class MonthlyLedger:
     # -- persistence --------------------------------------------------------
 
     def as_dict(self) -> dict[str, Any]:
-        return {"months": self.months}
+        return {"months": self.months, "house": self.house}
 
     @classmethod
     def from_dict(cls, data: dict[str, Any] | None) -> "MonthlyLedger":
         ledger = cls()
         if not isinstance(data, dict):
             return ledger
+        ledger.house = _clean_house(data.get("house"))
         months = data.get("months")
         if isinstance(months, dict):
             clean: dict[str, dict[str, Any]] = {}
