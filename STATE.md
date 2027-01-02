@@ -12,7 +12,7 @@ Base: handoff-wip/r13-write-door-wip, last merged at 8f403f0679. Code: handoff-w
 ## Done
 All nine findings. The live review's F1 to F11, the home reader's rename finding and the six carries of the roster are in or answered, each with a check that fails before it. The finders' harnesses, the null control and the class counts were rerun after the last merge of the base.
 ## Next
-The pins, the scoped gate, the last two commits (everything, then coordinator.py alone), the handoff.
+Nothing. Frozen at a7838d0513 on handoff-wip/r13-hold-ledger.
 ## Ruled out
 - The config entry's or the store's own version step for the migration: it needs the entry's options and the arbiter's store.
 - Refusing the write to a new entity until the old one took its value back: a device deleted for good would block it for ever.

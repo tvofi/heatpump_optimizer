@@ -34,7 +34,7 @@ Closes #5246
 
 ## Head
 
-`@HEAD@`
+`a7838d05138e012526f7f80f4865cf921c6f77d2`
 
 ## Figures
 
@@ -91,11 +91,27 @@ The edits of `coordinator.py` are one last commit of their own. The commit befor
 
 ## Mutation proof
 
-@PROOF@
+The new section of `tests/features_actuation.py` on the package of the base: 17 of its 20 checks go red, among them
+
+- `#5238: an entity taken out of its slot while the plan holds it is given back as the new configuration starts`
+- `#5239, #5246: with one entity unavailable every other is given back at Off and at a disable`
+- `#5243: what a fault kept an unload from giving back is given back once the alarm clears`
+- `a hold of each kind stored by v12.0.0 before the update is given back after it`
+- `the device put in the place of one that is gone is commanded at once, and gets its own value back at Off`
+
+Three stay green: one null control, and two that hold what the base did right (a renamed entity, a hot-water set-point changed in the options). Three breaks at the head:
+
+- `_follow` no longer says that a hold moved: `the ledger's rules one at a time` reads the old name after a restart.
+- a command that raised leaves the value last written as it was: `a mode is given back from the one the pump holds` reads Heating in place of Heating + DHW.
+- `_slot_holds` keeps a mode read from a sensor: `the ledger's rules one at a time` names `sensor.pump_mode`.
+
+Each of the 140 mutation sites the change adds is killed by a named script, or judged equivalent with its reason: `python3 tests/mutation_table.py --scope changed --max 0`.
 
 ## Architecture score
 
-@ARCH@
+Architecture score: dS +0.0056 IMPROVES
+
+The gain is `coord_footprint`, 2066 to 2058. The wider gain is not in the score: eight tables and two side records are one table and one record.
 
 No budget is raised. Two fall: `max_class_loc` and `module_excess_loc`.
 
