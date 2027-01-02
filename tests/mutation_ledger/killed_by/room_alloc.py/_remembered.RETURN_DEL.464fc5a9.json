@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/room_alloc.py:_remembered RETURN_DEL 464fc5a9",
-  "killed_by": "tests/features_plan.py",
-  "old": "    return tuple(t if t.answers else t._replace(setpoint_c=shadow.setpoints.get(g.group_id, t.setpoint_c)) for g, t in zip(groups, read))",
-  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, its header and the R13-NZONE-ROOM-LAW section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=2."
-}

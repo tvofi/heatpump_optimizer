@@ -24,6 +24,7 @@ Pure but for :func:`review`, whose reads and effects are handed in: no Home Assi
 from __future__ import annotations
 
 import asyncio
+import logging
 import math
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -49,6 +50,8 @@ if TYPE_CHECKING:
     from .thermal_model import ThermalParameters
     from .zone_groups import ZoneGroupSpec
 
+_LOGGER = logging.getLogger(__name__)
+
 #: Hours of a block. A thermostat's setpoint falls at most once in one, so a day wears its battery four times.
 BLOCK_HOURS = 6
 #: The gain, in parts of the plan's objective, under which ceilings are left alone: two houses short of heat lost by less.
@@ -58,6 +61,8 @@ SETPOINT_STEP_K = 0.5
 #: How far a ceiling, and a node's start, is moved to see what it changes, kelvin.
 _CEILING_PROBE_K, _NODE_PROBE_K = 1e-3, 0.05
 _DESCENT = {"maxiter": 60, "ftol": 1e-6}
+#: The pause after a run that failed, hours: doubled by each one more in a row, and at most the second.
+_PAUSE_H, _LONGEST_PAUSE_H = 1, 24
 
 
 def controlled(group: ZoneGroupSpec) -> bool:
@@ -186,6 +191,12 @@ class Ask(NamedTuple):
     last: RoomPlan | None
 
 
+def _ask(live: Any, thermostats: tuple[Thermostat, ...], last: RoomPlan | None) -> Ask:
+    """The ask beside the published ``live`` plan."""
+    hot_water = live.dhw_power_schedule
+    return Ask(np.asarray(live.power_schedule, dtype=float), None if hot_water is None else np.asarray(hot_water, dtype=float), thermostats, last)
+
+
 class Day:
     """One day of the house as :func:`choose` asks about it: the product's own solver, objective and walk, on the horizon ``h``
     of a solve. The hot-water plan stands as it is, zeros without one. ``tests/room_plant.py`` brings another, of a plant of its own."""
@@ -205,11 +216,12 @@ class Day:
         self.ceilings = self._bounds(said, ours)
 
     def _bounds(self, said: list[float], ours: np.ndarray) -> Ceilings:
-        """A ceiling takes surplus and never heat a room still asks for. So it is at least the warmest a person wants there on any day,
-        away left out, plus half the thermostat's band, where it stands fully open. At most it is the room's maximum, and that
-        at least in a block with heat the pump cannot turn down, which needs every emitter."""
+        """A ceiling takes surplus and never heat a room still asks for. So it is at least the warmest a person wants there on any day
+        at home, whatever mode lowers that now, plus half the thermostat's band, where it stands fully open. At most it is
+        the room's maximum, and that at least in a block with heat the pump cannot turn down, which needs every emitter."""
         count = int(self.block[-1]) + 1
-        own = zone_configs(replace(self.opt.config, zone_bands=()))
+        config = self.opt.config
+        own = zone_configs(replace(config, **config.home_fields, zone_bands=()))
         high = np.array([one.max_temp for one in own])
         low = np.array([max(t for t in schedule_targets(one).values() if t is not None) for one in own]) + 0.5 * BAND_K
         high = np.tile(np.maximum(low, high), (count, 1))
@@ -303,10 +315,13 @@ class RoomShadow:
     """One coordinator's last run, in memory: a restart begins with a whole search."""
 
     plan: RoomPlan | None = None
-    #: Why there are no ceilings: ``refusal``'s, ``shortened_plan``, ``too_slow``, ``no_gain``; None while there are, or nothing ran yet.
+    #: Why there are no ceilings: ``refusal``'s, ``shortened_plan``, ``too_slow``, ``no_gain``, or the fault of a run that
+    #: failed; None while there are, or nothing ran yet.
     reason: str | None = None
     #: The day and block the last finished run belongs to.
     block: Any = None
+    #: Runs that failed in a row, and the start of the last of them.
+    failed: tuple[int, Any] = (0, None)
     #: The last setpoint each group reported, for a thermostat that falls silent.
     setpoints: dict[str, float] = field(default_factory=dict)
 
@@ -315,9 +330,15 @@ _SHADOWS: WeakKeyDictionary[Any, RoomShadow] = WeakKeyDictionary()
 
 
 def _remembered(shadow: RoomShadow, groups: Sequence[ZoneGroupSpec], read: Sequence[Thermostat]) -> tuple[Thermostat, ...]:
-    """``read``, each group that does not answer at the last setpoint it reported whole, else at what it does tell."""
-    shadow.setpoints |= {g.group_id: t.setpoint_c for g, t in zip(groups, read) if t.answers and t.setpoint_c is not None}
-    return tuple(t if t.answers else t._replace(setpoint_c=shadow.setpoints.get(g.group_id, t.setpoint_c)) for g, t in zip(groups, read))
+    """``read``, each group that does not tell its setpoint at the last one it reported whole, else at what it does tell."""
+    shadow.setpoints |= {g.group_id: t.setpoint_c for g, t in zip(groups, read) if (t.answers or t.stale) and t.setpoint_c is not None}
+    return tuple(t if t.answers or t.stale else t._replace(setpoint_c=shadow.setpoints.get(g.group_id, t.setpoint_c)) for g, t in zip(groups, read))
+
+
+def _spent(shadow: RoomShadow, start: Any, block: Any) -> bool:
+    """Whether this cycle's turn is left to others: the block has had its run, or the runs that failed have a pause."""
+    row, last = shadow.failed
+    return shadow.block == block or row > 0 and 0.0 <= utc_elapsed_seconds(start, last) < 3600.0 * min(_PAUSE_H * 2 ** (row - 1), _LONGEST_PAUSE_H)
 
 
 async def review(
@@ -326,8 +347,9 @@ async def review(
 ) -> None:
     """Plan the rooms once in this block of the day, behind the published ``live`` plan that ``record`` made.
 
-    The block is spent by a run that finished, or that took the whole interval. One that another ask ended, or that
-    failed, is tried again next cycle. ``run`` carries :func:`plan_rooms` to the worker.
+    The block is spent by a run that finished, or that took the whole interval. One that another ask ended is
+    tried again next cycle, and one that failed after a pause that grows, which leaves the turn to the what-ifs behind it.
+    ``run`` carries :func:`plan_rooms` to the worker.
     """
     if not any(map(controlled, record.params.zone_groups)):
         return
@@ -339,18 +361,22 @@ async def review(
     start = record.inputs.start_time
     assert start is not None  # the live solve's record always names it
     block = (start.date(), start.hour // BLOCK_HOURS)
-    if shadow.block == block or not solve_gate.admit_yielding(gate):
+    if _spent(shadow, start, block) or not solve_gate.admit_yielding(gate):
         return
     await solve_gate.Turn().announce(tell)
-    ask = Ask(np.asarray(live.power_schedule, dtype=float), None if live.dhw_power_schedule is None else np.asarray(live.dhw_power_schedule, dtype=float),
-              _remembered(shadow, record.params.zone_groups, read()), shadow.plan)
+    ask = _ask(live, _remembered(shadow, record.params.zone_groups, read()), shadow.plan)
     try:
         plan = await solve_gate.until_asked(gate, run(plan_rooms, HeatPumpOptimizer(ThermalModel(record.params), record.config), record.inputs, ask))
     except asyncio.CancelledError:
         if not gate.trailing and gate.what_if is not None and gate.what_if.expired():
             shadow.block, shadow.reason = block, "too_slow"
         raise
+    except Exception as err:  # noqa: BLE001 - it is no one's plan: its fault counts towards no failure of the live solve
+        _LOGGER.debug("The room plan failed: %s", err)
+        shadow.failed, shadow.reason = (shadow.failed[0] + 1, start), f"{type(err).__name__}: {err}"
+        return
     if plan is not None:
+        shadow.failed = (0, None)
         shadow.plan, shadow.block, shadow.reason = plan, block, "no_gain" if plan.ceilings is None else None
 
 

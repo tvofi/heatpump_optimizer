@@ -517,17 +517,13 @@ def give_way() -> None:
 
 
 async def until_asked[T](gate: SolveGate, solve: Awaitable[T]) -> T | None:
-    """``solve``'s result, or None where another ask ended it (``give_way``) or it failed: it is no one's plan, so a fault of
-    its worker counts towards no failure of the live solve. The caller's own cancel is raised."""
+    """``solve``'s result, or None where another ask ended it (``give_way``). Its own fault and the caller's own cancel are raised."""
     job = gate.yielding = asyncio.ensure_future(solve)
     try:
         return await job
     except asyncio.CancelledError:
         if (task := asyncio.current_task()) is not None and task.cancelling():
             raise
-        return None
-    except Exception as err:  # noqa: BLE001 - whatever failed, there is no plan
-        _LOGGER.debug("A background solve that gives way failed: %s", err)
         return None
     finally:
         gate.yielding = None

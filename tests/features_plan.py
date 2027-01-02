@@ -14175,6 +14175,30 @@ R.check("past the end of the last run stands the same clock time a day before",
 _rv_bounds = _rv_asked()[0].ceilings
 R.check("a ceiling is at least the warmest its person wants, and half the band, and at most the room's maximum",
         _rv_bounds.low.tolist() == [[21.5, 16.5]] * 2 and _rv_bounds.high.tolist() == [[23.0, 18.0]] * 2 and np.isinf(_rv_bounds.found).all(), str(_rv_bounds))
+
+
+def _rv_lowest(bare, state=None, widen=(), **house):
+    """The lowest ceilings of a run in the house as its mode leaves it; ``bare``: its rooms on the house's own figures."""
+    p = _rv_opt.model.params
+    figures = ("comfort_day_c", "comfort_night_c", "comfort_min_c", "comfort_max_c")
+    groups = tuple(replace(g, **dict.fromkeys(figures)) for g in p.zone_groups) if bare else p.zone_groups
+    home = replace(_rv_opt.config, **{"target_temp": 21.0, "comfort_temp_day": 21.0, "comfort_temp_night": 20.0, "min_temp": 19.0, "max_temp": 23.0, **house},
+                   zones=_rv_comforts(groups))
+    bands = _nz_away.solve_bands(home, p, state, widen)[0]
+    return _rv_asked(opt=type(_rv_opt)(type(_rv_opt.model)(replace(p, zone_groups=groups)), replace(home, **bands)))[0].ceilings.low[0].tolist()
+
+
+from heatpump_optimizer.zone_solver import zone_comforts as _rv_comforts  # noqa: E402
+
+_rv_away = {hours: _nz_away.AwayState(active=True, target_temperature=16.0, setback_temperature=16.0, hours_until_return=hours,
+                                      return_time=None if hours is None else _rv_in.start_time + timedelta(hours=hours)) for hours in (None, 12.0, 72.0)}
+_rv_lows = {bare: [_rv_lowest(bare, state) for state in (None, *_rv_away.values())] for bare in (True, False)}
+R.check("away, with a return in the plan, after it or none known, the lowest ceiling is the one at home: for rooms on the house's figures and on their own",
+        _rv_lows == {True: [[21.5, 21.5]] * 4, False: [[21.5, 16.5]] * 4}, str(_rv_lows))
+_rv_lows = [_rv_lowest(True, _rv_away[None], comfort_temp_day_weekend=22.0, comfort_temp_night_weekend=20.0), _rv_lowest(False, None, (1.5, 1.0), min_temp=21.2),
+            _rv_lowest(False, None, (), min_temp=21.2)]
+R.check("so are the weekend's wish, and the floor of the house that an economy or an open window lowers",
+        _rv_lows[0] == [22.5, 22.5] and _rv_lows[1] == _rv_lows[2], str(_rv_lows))
 _rv_over_slab = _rv_asked(opt=_rv_plant.chosen(slabs=(1,))[0])[0]
 _rv_still, _rv_moved = _rv_over_slab.played(_rv_live, _rv_over_slab.ceilings.found), [_rv_over_slab.played(_rv_live, _rv_over_slab.ceilings.found, (k, 1.0))[1] for k in range(3)]
 _rv_kept = np.array(_rv_moved) - _rv_still[1]
@@ -14389,7 +14413,26 @@ def _rvr_broken():
 
 _rvr_own2, _rvr_g2 = _RvrOwner(), _rvr_gate.SolveGate()
 _asyncio.run(_rvr_review(_rvr_own2, _rvr_g2, _rvr_record(), _rvr_broken))
-R.check("a worker that fails is no plan and no failure of the live solve's", _rvr_state(_rvr_own2) == (None, False, False) and _rvr_g2.worker_fallbacks == 0 and _rvr_g2.yielding is None)
+R.check("a worker that fails is no plan and no failure of the live solve's, and says why",
+        _rvr_state(_rvr_own2) == ("ProcessWorkerUnavailable: planted", False, False) and _rvr_g2.worker_fallbacks == 0 and _rvr_g2.yielding is None)
+
+
+def _rvr_tried(hours, run):
+    """The hours at which a run was tried, of ``hours``, each one cycle, and the cycles whose turn was left to the tile behind it."""
+    owner, gate, tried, left = _RvrOwner(), _rvr_gate.SolveGate(), [], 0
+    for hour in hours:
+        tried += [hour] if _asyncio.run(_rvr_review(owner, gate, _rvr_record(hour), lambda: run(hour))) else []
+        left += not gate.background_taken
+    return tried, left, _rvr_state(owner)
+
+
+_rvr_got = _rvr_tried([0.5 * n for n in range(200)], lambda hour: _rvr_broken())
+R.check("a run that fails every time is tried again after a pause that doubles up to a day, and leaves the other cycles' turns to the price tile",
+        _rvr_got == ([0.0, 1.0, 3.0, 7.0, 15.0, 31.0, 55.0, 79.0], 192, ("ProcessWorkerUnavailable: planted", False, False)), str(_rvr_got))
+_rvr_got = _rvr_tried([0.5 * n for n in range(28)], lambda hour: _rvr_plan(hour) if hour == 3.0 else _rvr_broken())
+R.check("one that finished ends the row: the next to fail is tried again after the first pause", _rvr_got[0] == [0.0, 1.0, 3.0, 6.0, 7.0, 9.0, 13.0], str(_rvr_got))
+_rvr_got = _rvr_tried([5.0, 5.0, 2.0, 2.5, 3.0], lambda hour: _rvr_broken())
+R.check("a clock set back does not lengthen the pause, which begins with the failed run's own step", _rvr_got[0] == [5.0, 2.0], str(_rvr_got))
 
 # A thermostat that falls silent is planned at the last setpoint it told.
 _rvr_own3, _rvr_g3 = _RvrOwner(), _rvr_gate.SolveGate()
@@ -14398,10 +14441,14 @@ _rvr_logs = [_asyncio.run(_rvr_review(_rvr_own3, _rvr_g3, _rvr_record(hours), _r
 R.check("a silent thermostat is planned at the setpoint it last told, at what its neighbours in the group tell where it never did, and as open where none does",
         [log[1].thermostats for log in _rvr_logs] == [(_RvStat(20.0), _RvStat(None, False)), (_RvStat(20.0, False), _RvStat(19.0, False)),
                                                      (_RvStat(20.0, False), _RvStat(18.0)), (_RvStat(20.0, False), _RvStat(18.0, False))], str([log[1].thermostats for log in _rvr_logs]))
+_rvr_log = _asyncio.run(_rvr_review(_rvr_own3, _rvr_g3, _rvr_record(24.0), _rvr_plan, read=lambda: [_RvStat(23.0, False, stale=True), _RvStat(None, False)]))
+_rvr_log += _asyncio.run(_rvr_review(_rvr_own3, _rvr_g3, _rvr_record(30.0), _rvr_plan, read=lambda: [_RvStat(None, False)] * 2))
+R.check("one without a fresh room temperature is planned at what it is set to now, and that is the last it told",
+        [_rvr_log[1].thermostats[0], _rvr_log[3].thermostats[0]] == [_RvStat(23.0, False, stale=True), _RvStat(23.0, False)], str(_rvr_log))
 
 
-def _rvr_climate(target, mode="heat", celsius=20.0):
-    return FakeState(mode, attributes={"temperature": target, "current_temperature": celsius})
+def _rvr_climate(target, mode="heat", celsius=20.0, hours=0.0):
+    return FakeState(mode, last_reported=datetime.now(timezone.utc) - timedelta(hours=hours), attributes={"temperature": target, "current_temperature": celsius})
 
 
 def _rvr_read(states, **group):
@@ -14416,6 +14463,13 @@ _rvr_got = [
     _rvr_read({"climate.r0": _rvr_climate(21.5)}, **_rvr_two), _rvr_read({}, rooms=("sensor.c",), actuation_slot=None)]
 R.check("a group's setpoint is the lowest of its thermostats that run; off only where all are; silent where one does not read or tells none; open without one",
         _rvr_got == [_RvStat(21.5), _RvStat(None, False), _RvStat(None, True, True), _RvStat(None, False), _RvStat(19.0), _RvStat(21.5), _RvStat(21.5, False), _RvStat(None)], str(_rvr_got))
+
+_rvr_old = _rvr_in.QUIET_STORE_MAX_AGE_MINUTES / 60.0
+_rvr_got = [_rvr_read({"climate.r0": _rvr_climate(21.5, **room)}) for room in (
+    {"celsius": None}, {"celsius": 85.0}, {"hours": _rvr_old + 0.1}, {"hours": _rvr_old - 0.1}, {"mode": "off", "celsius": None})]
+_rvr_got.append(_rvr_read({"climate.r0": _rvr_climate(21.5), "climate.b": _rvr_climate(19.0, celsius=None)}, **_rvr_two))
+R.check("a thermostat whose room temperature is missing, a fault code or too old does not answer, by the rule of every room thermometer; what it is set to is kept",
+        _rvr_got == [_RvStat(21.5, False, stale=True)] * 3 + [_RvStat(21.5), _RvStat(None, False, True, True), _RvStat(19.0, False, stale=True)], str(_rvr_got))
 
 # In the coordinator: after the fuse question and before the price tile, through the worker, seen in diagnostics alone.
 _rvr_coord = _br_co.HeatPumpOptimizerCoordinator(FakeHass({}), _DsFakeEntry(data={**_RVR_DATA, _br_const.CONF_PUMP_DUTY_MODE: "control"}, entry_id="rs"))
@@ -14441,7 +14495,7 @@ R.check("diagnostics show a series for each room with a thermostat, the gain and
 _rvr_empty = [_rva.diagnostics_view(_RvrOwner(), _rvr_groups), _rva.diagnostics_view(_rvr_coord, [_br_replace(g, actuation_slot=None) for g in _rvr_groups])]
 R.check("null: nothing is shown for a house that never had a run due, or with no room chosen", _rvr_empty == [None, None] and "room_plan" in dict(_rvr_diag._VIEWS), str(_rvr_empty))
 _rvr_waits = _rva.diagnostics_view(_rvr_own2, _rvr_groups)
-R.check("before its first plan a house shows the reason alone", _rvr_waits is not None and set(_rvr_waits.values()) == {None}, str(_rvr_waits))
+R.check("before its first plan a house shows the reason alone", _rvr_waits is not None and {name: value for name, value in _rvr_waits.items() if value is not None} == {"reason": "ProcessWorkerUnavailable: planted"}, str(_rvr_waits))
 
 
 R.section("R13-HOTFIX-LIVE-1: why now names what raised the lower limit, and from which setting (#5066)")

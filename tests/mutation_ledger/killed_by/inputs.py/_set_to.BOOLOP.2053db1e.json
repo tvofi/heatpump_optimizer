@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:_set_to BOOLOP 2053db1e",
+  "killed_by": "tests/features_plan.py",
+  "old": "    told = len(said) == len(on) and all(r.hvac_mode is not None for r in reads)",
+  "reason": "Recorded by the R13-NZONE-ROOM-LAW fixer (tests/features_plan.py, the R13-NZONE-ROOM-LAW sections' second R13-NZONE-ROOM-LAW section run alone): BOOLOP (`told = len(said) == len(on) or all(r.hvac_mode is not None for r in reads)`) took it from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -49,6 +49,7 @@ class Thermostat(NamedTuple):
     setpoint_c: float | None  #: the lowest setpoint among them; None where there is none or none has ever said
     answers: bool = True  #: False counts nothing towards the pump's least flow
     off: bool = False  #: closed, whatever its setpoint
+    stale: bool = False  #: it would answer but for a fresh room temperature: what it is set to still holds
 
 
 class RoomLaw(NamedTuple):
