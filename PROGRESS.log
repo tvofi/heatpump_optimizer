@@ -97,3 +97,4 @@
 1798853550 HB waits for done-f7
 1798853901 HB waits for done-f7
 1798854339 CKPT paused at a clean point: N13 built, state on the result ref snapshot 4efab43697a7
+1798854342 DONE paused, INCOMPLETE: pins, full suite and body left, see STATE.md
