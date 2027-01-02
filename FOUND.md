@@ -53,6 +53,7 @@ One thing missing: what the person must *do*. First line of the release note: lo
 
 ## F9. The thermostat shows one figure, the plan aims at another (title and section 5)
 Asked for good at night, 20.5: at 14:00 it shows 20.5, the plan aims at 21.0. Asked for good by day, 20.5: at 03:00 it shows 20.5, the plan aims at 19.5 (row 3 of "A person's view", "the night as before", does not say that the night *shows* 20.5; your last events run has it, 23:09). `shown_c` gives the wish, `get_comfort_temp` the wish and the schedule: two owners of "what is aimed at now". Fix: show `asked.over(schedule now)`, the row keeps "20.5 asked". Or say in section 5 that it shows the wish also where the schedule wins.
+In the draft of 01:39Z this is weak point 3, named and not measured. If it stays, say in section 5 which of the two the thermostat promises: the title says the plan's aim.
 
 ## F10. `tonight`, asked after the night has begun, is tomorrow evening
 `end_of(..., "tonight")` at 22:30 or 23:59 gives tomorrow 22:00: a night and a day of warmth for somebody who said "tonight". The buttons do it right (07:00). Fix: once the night runs, `tonight` ends with it, as `rest_of` does, or the action refuses and names both clock times.
@@ -70,8 +71,9 @@ Architecture score -0.027 with one figure moved, and a payment named for each st
 | heavy without, +0.5 | +73 on 23 | +30 on 47 | +17 on 55 |
 | heavy without, +1.5 | +96 | +27 | +20 |
 | everything on, +0.5 | +68 on 58 | +26 on 80 | +25 on 80 |
+| everything on, +1.5 | +103 | +41 | +40 |
 
-(Each day is planned by itself and coasts at its end, so read the direction, not the last krona.) The climb is paid once; what stays is a third to an eighth of the figure the card keeps showing, and people take back a wish that costs them little.
+(Each day is planned by itself and coasts at its end, so read the direction, not the last krona.) The climb is paid once; what stays is 12 to 39 % of the figure the card keeps showing, and people take back a wish that costs them little.
 Fix: for a wish without an end the row says "the first day", and it is priced again each morning. Weak point 1 needs the later days beside the first.
 decision: owner, not among your three questions: a notch up in an app, where no end can be given, buys 1.3 to 2.5 K and keeps it: +68 to +76 on the first winter day, +9 to +25 on the third. Recommended: yes.
 

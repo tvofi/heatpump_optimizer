@@ -1,12 +1,14 @@
 INCOMPLETE
 Live design review of R13-THERMOSTAT (design/r13-thermostat-wip at 831e49ed933b, prototype with the 01:19Z commit, draft note of 01:39Z). Not frozen. Every finding with its figures and its fix: FOUND.md on this ref.
 
+As it stood at 01:39Z it would be `revise`: F6 (a kind of house gets worse), F1 (class open: a wish is kept, answered and dead), F2 (calls lost without a word). The rest are lines to write or one owner question.
+
 By weight (who meets it; what happens; what should; how proven):
 1. F6 Homes with room groups. One degree up at night takes a room set back to 17 to 20.5 with a floor of 20.0; one down takes a bathroom without set-back 2.5 K down. Should: the distance of the two schedules in that step. Run on `zone_configs`.
 2. F1 Anyone who asks for the figure shown, with an end. Kept, answered "there, costs 0", and the plan falls to 20.1. Should: a floor of the wish less 0.5 K in every step unless it is a turn down; tried: 20.59 and 20.52 instead of 18.64 and 19.51, every other turn unchanged to 0.000 kW. Run: 4 houses, and the events rig.
 3. F2 Automations at the schedule's switch, and anyone in the first minute after a start. The call is dropped without a word. Should: only a whole degree beside a shown half. Run on the climate entity, both orders.
-4. F12 A wish without an end: the card keeps the first day's cost for good. Three days run in two heavy houses: +94, +21, +12 and +96, +27, +20. Should: say "the first day", price again each morning. One question for the owner.
-5. F9 The thermostat shows 20.5 where the plan aims at 21.0 by day or 19.5 at night. Run on the configuration.
+4. F12 A wish without an end: the card keeps the first day's cost for good. Three days run in a row, two heavy houses +94, +21, +12 and +96, +27, +20; a house with everything on +103, +41, +40. Should: say "the first day", price again each morning. One question for the owner.
+5. F9 The thermostat shows 20.5 where the plan aims at 21.0 by day or 19.5 at night. Run on the configuration; the draft now names it as weak point 3.
 6. F4 A heavy house: met seven hours after the end, the answer does not say so. The note's table and the code.
 7. F3 The day of a turn up reads as a loss of 1 to 19. Run, with the other reference beside it.
 8. F10 `tonight` said at 22:30 is tomorrow 22:00. Run.
