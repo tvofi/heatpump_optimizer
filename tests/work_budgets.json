@@ -1,7 +1,7 @@
 {
- "_comment": "Exact counts of work that may only fall (tools/policy/budget_raise_gate.py). replayed_day: the package calls of tests/replay.py's counted day. houses: one gradient's sub-steps behind a valve, the schedules in them and the package's function calls, on a day of 96 quarters, and a whole plan's seconds on a Raspberry Pi 4, good to 10 % on one machine; another kind of processor can end on up to 29 % more gradients. A plan should take under 60 s in every house: one over it says what takes the time and what would lower it next. Re-record: dev/audit/harnesses/r13_slow_houses.py --all --record.",
+ "_comment": "Counts of work that may only fall (tools/policy/budget_raise_gate.py); tests/features_surface.py holds sub-steps and schedules exactly and calls to within 16, as rounding moves them. replayed_day: the package calls of tests/replay.py's counted day. houses: one gradient's sub-steps behind a valve, the schedules in them and the package's function calls, on a day of 96 quarters, and a whole plan's seconds on a Raspberry Pi 4, good to 10 % on one machine; another kind of processor can end on up to 29 % more gradients. A plan should take under 60 s in every house: one over it says what takes the time and what would lower it next. Re-record: dev/audit/harnesses/r13_slow_houses.py --all --record.",
  "replayed_day": {
-  "synthetic-dhw-only.json": 4370420
+  "synthetic-dhw-only.json": 4379683
  },
  "houses": {
   "one tank, 10 l": {

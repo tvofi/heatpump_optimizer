@@ -15843,18 +15843,24 @@ _vh_budgets = _vh.budgets()["houses"]
 _vh_runs = {name: _vh_walks(name) for name in _vh.HOUSES}
 _vh_moved = [name for name, (shipped, asked, _) in _vh_runs.items() if not _vh_same(shipped, asked)]
 R.check("in every kind of house behind a valve the walk ends on the floats of one that asks in each sub-step (#5434)", _vh_moved == [], f"{_vh_moved}")
+#: How far each count may stand from its record. Sub-steps and schedules are exact. `calls` follows the last bit of a float: where a
+#: tank's two parts add up short of the draw in that bit, the stores are summed once more, and processors round that bit differently
+#: (up to 7 calls from the record over 51 starts a last bit apart). One call more in each run of steps adds 24 or more in every kind.
+_VH_SLACK = {"sub_steps": 0, "sub_step_rows": 0, "calls": 16}
 _vh_counts = {name: ({**seen, "calls": _vh.calls_of(_vh.built(name))}, _vh_budgets.get(name, {})) for name, (_, _, seen) in _vh_runs.items()}
 _vh_off = {name: f"{seen} against {({k: held.get(k) for k in seen})}" for name, (seen, held) in _vh_counts.items()
-           if any(held.get(k) != n for k, n in seen.items())}
-R.check("a gradient of each kind of house takes exactly the sub-steps, schedules and function calls tests/work_budgets.json holds, which may only "
-        "fall; where the calls fell, write the new counts there", _vh_off == {} and set(_vh_budgets) == set(_vh.HOUSES), f"{_vh_off}")
+           if any(k not in held or abs(n - held[k]) > _VH_SLACK[k] for k, n in seen.items())}
+R.check("a gradient of each kind of house takes exactly the sub-steps and schedules tests/work_budgets.json holds and its function calls to "
+        "within 16, which may only fall; where the calls fell, write the new counts there",
+        _vh_off == {} and set(_vh_budgets) == set(_vh.HOUSES), f"{_vh_off}")
 with _vh.asked_at_once():
     _vh_lost = {name: _vh.calls_of(_vh.built(name)) for name in _vh.HOUSES if not name.startswith("second source")}
 R.check("null: a walk that asks the bounds in every sub-step takes another number of calls in every kind, but for the second source, which always asks; "
         "more of them where no bound binds",
-        all(calls != _vh_budgets[name]["calls"] for name, calls in _vh_lost.items())
-        and all(_vh_lost[name] > _vh_budgets[name]["calls"] for name in ("one tank, 35 l", "upper valved, slab direct, 10 l", "joined tanks, 100 l")),
-        f"{[n for n, c in _vh_lost.items() if c == _vh_budgets[n]['calls']]}")
+        all(abs(calls - _vh_budgets[name]["calls"]) > _VH_SLACK["calls"] for name, calls in _vh_lost.items())
+        and all(_vh_lost[name] - _vh_budgets[name]["calls"] > _VH_SLACK["calls"]
+                for name in ("one tank, 35 l", "upper valved, slab direct, 10 l", "joined tanks, 100 l")),
+        f"{[n for n, c in _vh_lost.items() if abs(c - _vh_budgets[n]['calls']) <= _VH_SLACK['calls']]}")
 _vh_told = {name: (house["optimizer"].model.params, house["optimizer"].config, house["state"])
             for name, house in ((name, _vh.built(name)) for name in _vh.HOUSES)}
 _vh_twice = [(one, other) for k, one in enumerate(_vh_told) for other in list(_vh_told)[:k] if _vh_told[one] == _vh_told[other]]
