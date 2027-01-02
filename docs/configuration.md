@@ -120,7 +120,7 @@ whose controller takes nothing over MQTT never touches the topics.
 
 ### 3 · The finish menu — Finish setup now?
 
-After the optional sensors the flow asks **Finish setup now?** with four answers when adding a fresh entry: **Quick setup (recommended)**, **AI setup assistant**, **Continue setup** and **Finish setup now**, and a fifth, **AI setup assistant with an AI Task entity**, when Home Assistant has an AI Task entity that supports Generate data. **Quick setup** and its pre-fill return to this menu; **AI setup assistant** exports a redacted setup brief and parses a pasted `hpo-suggest/1` JSON answer to pre-fill **Quick setup** with suggested values (suggestions may be wrong, you review them before saving, and comfort and hot-water temperatures are never proposed); **Continue setup** runs the screens numbered 4 to 7 below; **Finish setup now** goes to the review. Nothing else on this menu has fields of its own.
+After the optional sensors the flow asks **Finish setup now?** with three answers when adding a fresh entry: **Quick setup (recommended)**, **Continue setup** and **Finish setup now**. **Quick setup** and its pre-fill return to this menu; **Continue setup** runs the screens numbered 4 to 7 below; **Finish setup now** goes to the review. Nothing else on this menu has fields of its own.
 
 ### The Quick setup screen
 
@@ -750,7 +750,7 @@ did not show, because its switch was off, is kept when the switch is turned on.
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | Price sensor | none | a price sensor | Required when the source is an entity. Typical attributes are `raw_today` and `raw_tomorrow`. A newly chosen sensor is read before saving and refused if it carries no price series; an unchanged one is not re-read. |
-| VAT multiplier | 1.0 | 0.5–2 | Applied to entity-sourced prices as value × VAT + surcharge. Enter 1.25 for 25 % VAT, not the rate itself: a value under 0.5 is refused, and one stored earlier raises a repair notice. 1.0 leaves the values unchanged; Tibber prices are used as delivered. |
+| VAT multiplier | 1.0 | 0–2 | Applied to entity-sourced prices as value × VAT + surcharge. Enter 1.25 for 25 % VAT, not the rate itself: a value under 0.5 is refused, and one stored earlier raises a repair notice. 1.0 leaves the values unchanged; Tibber prices are used as delivered. |
 | Surcharge per kWh | 0 | 0–2, scaled up for a small-unit currency | Added on top after the multiplier, in the same currency as your prices. 0 leaves the values unchanged. |
 | Indoor temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on [Optional sensors](#2--optional-sensors). Clearing it leaves the plan on its own model. |
 | Outdoor temperature sensor | the setup value | a temperature `sensor` or `number`, or an `input_number` | As on Optional sensors. |
@@ -1952,8 +1952,8 @@ logged-in user who is not an administrator fails with *Unauthorized* and
 changes nothing; a call with no user — an automation, a script — runs as
 before. The other eight are open to every user.
 
-The actions `export_tuning_brief` and `suggest_settings` no longer exist. Remove
-them from any automation or script that calls them.
+There is no `export_tuning_brief` or `suggest_settings` action: take either one out of
+any automation or script that calls it.
 
 The services are registered when the integration loads and stay registered
 while every entry is unloaded, so an automation that names one still validates.
