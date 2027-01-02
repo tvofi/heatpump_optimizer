@@ -1,7 +1,7 @@
 {
   "id": "r13-job-g18",
-  "state": "claimed",
+  "state": "done",
   "worker": "cloud-6",
-  "updated_at": "2027-01-02T13:53:13Z",
-  "note": "dispatched on cloud-6"
+  "updated_at": "2027-01-02T16:17:01Z",
+  "note": "062c53816ef9ae011ab10dffe1b2dd861d58118d - R13-LEARNER-LAWS joined onto r13-write-door-joined (probe/agy-g18 49d93a0621): features/features_model/features_surface/entities/doc_claims/structure/finite_boundary/guard_pins/mutation_table x3 all rc 0, archscore dS +0.0007 IMPROVES"
 }

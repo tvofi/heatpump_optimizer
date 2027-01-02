@@ -1,18 +1,18 @@
 {
   "worker": "cloud-6",
-  "updated_at": "2027-01-02T15:43:37Z",
+  "updated_at": "2027-01-02T16:17:01Z",
   "state": "busy",
   "max_slots": 3,
   "free_slots": 0,
   "active_jobs": [
-    "r13-job-g18",
     "r13-g11-d3-lot2-r2",
-    "r13-g11-d3-lot3-r2"
+    "r13-g11-d3-lot3-r2",
+    "r13-g11-d3-lot4-r2"
   ],
   "load_avg": [
-    3.31,
-    4.19,
-    5.29
+    5.8,
+    5.13,
+    4.36
   ],
-  "mem_free_mb": 13234
+  "mem_free_mb": 12974
 }
