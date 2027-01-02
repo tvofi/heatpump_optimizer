@@ -25,7 +25,7 @@ index f880339239..e8890ea635 100644
      heated_area_m2: float = _key(const.DEFAULT_HEATED_AREA, finite_float)
      house_heat_loss_coefficient: float = _key(const.DEFAULT_HOUSE_HEAT_LOSS_COEFFICIENT, finite_float)
 diff --git a/custom_components/heatpump_optimizer/off_restore.py b/custom_components/heatpump_optimizer/off_restore.py
-index 3d10f5e084..9c196d176b 100644
+index 9724b905fc..c5476a6dde 100644
 --- a/custom_components/heatpump_optimizer/off_restore.py
 +++ b/custom_components/heatpump_optimizer/off_restore.py
 @@ -113,6 +113,10 @@ OFF, UNLOAD, GRACE, REMOVE, STALE, COOLING, STOP = (
@@ -64,7 +64,7 @@ index 3d10f5e084..9c196d176b 100644
  
      def would_arm(self, hold: Hold) -> bool:
          """Whether ``hold`` is the one this config's writer would arm: its entity, and its kind of value."""
-@@ -637,8 +642,10 @@ async def _restore_one(
+@@ -651,8 +656,10 @@ async def _restore_one(
                  done = await _give_back(hass, entry, config, key, hold, restorer, reason)
          if done is not False:
              held.left = [row for row in held.left if row[1] is not hold]
@@ -76,7 +76,7 @@ index 3d10f5e084..9c196d176b 100644
          if done is not False or hold.as_row() != was:
              await _save(held)
          return done is True
-@@ -652,7 +659,7 @@ def _reads_off(hass: HomeAssistant, restorer: Restorer) -> bool:
+@@ -666,7 +673,7 @@ def _reads_off(hass: HomeAssistant, restorer: Restorer) -> bool:
  
  
  def _watch_hold(
@@ -85,7 +85,7 @@ index 3d10f5e084..9c196d176b 100644
  ) -> Callable[[], None]:
      """End ``key``'s hold when its switch comes on, whoever turned it on, or is turned off by a person.
  
-@@ -676,6 +683,8 @@ def _watch_hold(
+@@ -690,6 +697,8 @@ def _watch_hold(
              over = before is False
          else:  # a call the switch had already answered while on is not the one that turned it off
              over = before is True and by_person(new) and new.context != getattr(old, "context", None)
@@ -94,7 +94,7 @@ index 3d10f5e084..9c196d176b 100644
          if over:
              entry.async_create_task(hass, async_disarm(hass, entry, key))  # not the run's tasks: they end at its unload
  
-@@ -777,7 +786,7 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry,
+@@ -795,7 +804,7 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry,
          _LOGGER.warning("The last run ended without switching %s back on; the first plan decides on it now", _names(stood))
  
      _unwatch(held)  # what the last run left listening
@@ -105,14 +105,14 @@ index 3d10f5e084..9c196d176b 100644
      async def _stop() -> None:
 diff --git a/custom_components/heatpump_optimizer/power_switch.py b/custom_components/heatpump_optimizer/power_switch.py
 new file mode 100644
-index 0000000000..8080e3e8c9
+index 0000000000..ed4a05c4f1
 --- /dev/null
 +++ b/custom_components/heatpump_optimizer/power_switch.py
-@@ -0,0 +1,156 @@
+@@ -0,0 +1,157 @@
 +"""The pump's power switch: its one writer, and the time after which it comes on again without an order.
 +
 +The time (``heat_pump_switch_return_minutes``) is the switch's own: a relay's timer, or a script on the device. With none
-+entered an off that stands is sent every cycle. With one it is sent again each third of the time, so two orders may be lost,
++entered an off that stands is sent every cycle. With one it is sent again each quarter of the time, so two orders may be lost,
 +only while it is the optimizer's own off, and never where the switch is about to come on. Home Assistant gone, nobody sends
 +it, and the switch comes on. Seen once, that is the proof; until then no off is repeated, so the first long pause is the test.
 +"""
@@ -208,7 +208,7 @@ index 0000000000..8080e3e8c9
 +    if sent is None:
 +        return True  # a new run: its age is unknown
 +    age = now - sent
-+    return not time - MARGIN <= age <= time + LATE and age >= (time / 3 if _record(entry, config, now) else time)
++    return not time - MARGIN <= age <= time + LATE and age >= (time / 4 if _record(entry, config, now) else time)
 +
 +
 +async def switch_supply(hass: Any, entry: HeatPumpOptimizerConfigEntry, config: Any, entity_id: str, on: bool, reason: str) -> Sent:
@@ -237,7 +237,7 @@ index 0000000000..8080e3e8c9
 +    key = f"supply_write:{entity_id}"
 +    try:
 +        async with off_restore.writing(hass, entry, SUPPLY):  # armed and sent before any restore of it
-+            if not await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY, 0.0)):
++            if not await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY)):
 +                return Sent.HELD
 +            if on:
 +                _SENT.pop(entry, None)  # before it is sent: its own echo is no return
@@ -249,6 +249,7 @@ index 0000000000..8080e3e8c9
 +                log_held(entry, key, False)
 +                if (coord := getattr(entry, "runtime_data", None)) is not None:
 +                    duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
++                await off_restore.landed(entry, SUPPLY, float(on))
 +            return sent
 +    except Exception as err:  # noqa: BLE001 -- the next tick writes again
 +        log_held(entry, key, True, "Error toggling heat pump switch %s: %s", entity_id, err, exc_info=err)
@@ -266,7 +267,7 @@ index 0000000000..8080e3e8c9
 +        await wiring.write(False)
 +        held.supply_owed = False  # the next tick asks again; a retry would derive the command anew
 diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
-index 3321ca8a4b..3156b99c20 100644
+index 9abb4d001d..26ce4fc580 100644
 --- a/custom_components/heatpump_optimizer/pump_arbiter.py
 +++ b/custom_components/heatpump_optimizer/pump_arbiter.py
 @@ -167,7 +167,7 @@ from homeassistant.helpers.event import (
@@ -286,7 +287,7 @@ index 3321ca8a4b..3156b99c20 100644
  from .plan_step import PLAN_STEP_MINUTES, plan_step_index, plan_step_start, planned_value as _planned_room
  from .drift import utc_elapsed_seconds, utc_shift
  from .sysid import KIND_PROBE, KIND_SWEEP
-@@ -1868,44 +1869,6 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
+@@ -1869,45 +1870,6 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
          pump_signals.observed_duty(*pump_signals.read_duty(_reader(inp.hass, inp.config)), getattr(inp.params, "dhw_enabled", False)))
  
  
@@ -314,7 +315,7 @@ index 3321ca8a4b..3156b99c20 100644
 -        return Sent.OWED
 -    try:
 -        async with off_restore.writing(hass, entry, SUPPLY):  # armed and sent before any restore of it
--            if not await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY, 0.0)):
+-            if not await (off_restore.may_write(hass, entry) if on else off_restore.async_arm(hass, entry, config, SUPPLY)):
 -                return Sent.HELD
 -            if sent := await _send_supply(hass, entity_id, on):
 -                if on and switch_reads(hass, entity_id):  # the hold is over: a later off is not this one
@@ -322,6 +323,7 @@ index 3321ca8a4b..3156b99c20 100644
 -                log_held(entry, key, False)
 -                if (coord := getattr(entry, "runtime_data", None)) is not None:
 -                    duty_ledger.note_write(state_for(coord), dt_util.now(), "supply", entity_id, bool(on), reason)
+-                await off_restore.landed(entry, SUPPLY, float(on))
 -            return sent
 -    except Exception as err:  # noqa: BLE001 -- the next tick writes again
 -        log_held(entry, key, True, "Error toggling heat pump switch %s: %s", entity_id, err, exc_info=err)
@@ -331,7 +333,7 @@ index 3321ca8a4b..3156b99c20 100644
  async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> None:
      """The cycle's and the step tick's switch write: the step's mode first.
  
-@@ -2059,6 +2022,7 @@ async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime |
+@@ -2061,6 +2023,7 @@ async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime |
              await _step_writes(held, wiring, now)
      if EntryConfig.from_mapping(wiring.inputs().config).heat_pump_switch_entity:
          await _supply_half(held, wiring, step, now)
@@ -339,7 +341,7 @@ index 3321ca8a4b..3156b99c20 100644
  
  
  async def _supply_half(held: ArbiterState, wiring: SupplyWiring, step: datetime, now: datetime) -> None:
-@@ -2155,7 +2119,7 @@ def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
+@@ -2162,7 +2125,7 @@ def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
      never adopted as a person's edit: the space reading before the next
      write is forgotten here (:func:`_edited`), and the hot-water lease with it.
      """
@@ -348,7 +350,7 @@ index 3321ca8a4b..3156b99c20 100644
      if off:
          held.space_before = held.dhw_since = None
          held.space_off = _observed(inp, "space_setpoint")
-@@ -2227,15 +2191,15 @@ async def _load(coord: Any) -> None:
+@@ -2234,15 +2197,15 @@ async def _load(coord: Any) -> None:
  
  boost.bind_cold_lease(block_cold_lease)
  

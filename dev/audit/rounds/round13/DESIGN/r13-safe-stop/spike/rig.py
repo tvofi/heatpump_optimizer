@@ -431,7 +431,7 @@ async def restart(n, down):
     cfg = house("switch only", **{OPT: n})
     w = await World(cfg, timer=n, proof=n, plan="-" * 14, cycle=240, entry_id=f"restart_{n}_{down}_{next(IDS)}").up()
     await w.run(60)
-    while w.ends is not None and (w.ends - w.now).total_seconds() / 60 > 2 * n / 3 + 1 and w.m < 240:
+    while w.ends is not None and (w.ends - w.now).total_seconds() / 60 > 3 * n / 4 + 1 and w.m < 240:
         await w.minute()
     await OR.async_save_state(w.hass, w.entry)
     left = None if w.ends is None else (w.ends - w.now).total_seconds() / 60
@@ -450,7 +450,7 @@ async def restart(n, down):
 
 def part_restart():
     print("\n## A crash just before the next order, then a restart: what it costs")
-    for n, downs in ((30, (15, 18, 25)), (60, (30, 38, 45)), (120, (60, 78, 90))):
+    for n, downs in ((30, (15, 21, 26)), (60, (30, 44, 50)), (120, (60, 89, 95))):
         print(f"timer {n}:", {d: go(restart(n, d)) for d in downs})
 
 
@@ -475,6 +475,53 @@ def part_null():
         print(f"{kind:16}", go(trail(kind)))
     print(f"{'Off from 08:00':16}", go(trail("mixed", MODE_OFF)))
     print(f"{'helper, set':16}", go(trail("helper", **{OPT: 120})), "(the option on a helper does nothing)")
+
+
+async def tank(kind, n=120, days=2):
+    """The hot-water set-point a pump would find, were its switch to come on in a paused minute."""
+    w = await World(house(kind, **{OPT: n}), days=days, timer=120, proof=n).up()
+    seen = {}
+    for _ in range(days * 1440):
+        await w.minute()
+        if not w.trace[-1][0]:
+            value = w.hass.states.get("number.dhw_set").state
+            seen[value] = seen.get(value, 0) + 1
+    hold = (await OR._armed_record(w.hass, w.entry)).armed.get("pump_arbiter_dhw_setpoint")
+    return {"everyday": None if hold is None else hold.before, "paused min at": seen,
+            "writes a day": {k: sum(1 for c in w.calls if c[1] == k) / days for k in ("select.pump_mode", "number.water_set", "number.dhw_set")}}
+
+
+def part_tank():
+    print("\n## The hot-water set-point in a pause, two days")
+    for kind in ("mode and water", "mixed"):
+        print(f"{kind} | option unset:", go(tank(kind, n=None)))
+        if TO:
+            print(f"{kind} | option, the tank not lent:", go(tank(kind)))
+            key = "pump_arbiter_dhw_setpoint"
+            kept = OR.HOLDS[key]
+            OR.HOLDS[key] = OR.Kind(kept.name, kept.exits | {OR.TIMED})
+            try:
+                print(f"{kind} | option, the tank lent too:", go(tank(kind)))
+            finally:
+                OR.HOLDS[key] = kept
+
+
+def part_kinds():
+    """The option set in every kind of house: what its relay does in a day, and what a crash leaves."""
+    print("\n## Every kind of house with a 120 min relay: (off orders, starts) a day and paused minutes back to heat")
+    for kind in HOUSES:
+        row = []
+        for n in (None, 120):
+            w = go(_day(kind, n))
+            off = [x for x in w.trace if not x[0]]
+            row.append((w.n("turn_off"), starts_of([x[0] for x in w.trace]), f"{sum(1 for x in off if x[1])} of {len(off)}"))
+        print(f"{kind:16} unset {row[0]}  set {row[1]}")
+
+
+async def _day(kind, n):
+    w = await World(house(kind, **{OPT: n}), timer=120, proof=n).up()
+    await w.run(1440)
+    return w
 
 
 PARTS = {k[5:]: v for k, v in list(globals().items()) if k.startswith("part_")}
