@@ -254,7 +254,7 @@ def _dhw_row(price_window: np.ndarray, outdoor: float, recent: float | None) -> 
     params.dhw_enabled = True
     params.dhw_setpoint = 60.0
     stub = SimpleNamespace(
-        _thermal_params=params, _prices=[{"total": float(p)} for p in price_window],
+        _thermal_params=params, _price_feed=SimpleNamespace(rows=[{"total": float(p)} for p in price_window]),
         _current_state=SimpleNamespace(outdoor_temperature=outdoor),
         _dhw_learner=SimpleNamespace(draw_stats=_Draws()), _thermal_model=deg.ThermalModel(params))
     sweep_fn = HeatPumpOptimizerCoordinator._dhw_setpoint_sweep

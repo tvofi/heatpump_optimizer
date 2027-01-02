@@ -171,7 +171,7 @@ def day() -> None:
         return fn(*a)
 
     async def fetch():
-        coord._prices = prices(dt_util.now())
+        coord._price_feed.rows = prices(dt_util.now())
 
     record = price_tiles.record
 

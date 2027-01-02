@@ -428,7 +428,7 @@ def shortened_solves(R, make_coord):
             mod._await_optimize = saved
 
     told = [_asyncio.run(_pressed(["kill", "ok"])), _asyncio.run(_pressed(["kill"])), _asyncio.run(_pressed(["ok"]))]
-    asked_now._prices = []
+    asked_now._price_feed.rows = []
     told.append(_asyncio.run(_pressed([])))
     R.check("Optimize Now reports no failure where the shortened solve that followed the killed one left a plan, and does where none did",
             told == [None, "solve_failed", None, "no_prices"], f"{told}")
@@ -473,7 +473,7 @@ def shortened_solves(R, make_coord):
     turned = _fresh()
     _slow_cycles(turned, mod, ["kill", "ok"], seconds=5000.0)
     kept = turned._optimization_result
-    turned._prices = [{**row, "total": 0.8} for row in turned._prices]
+    turned._price_feed.rows = [{**row, "total": 0.8} for row in turned._price_feed.rows]
     then = _slow_cycles(turned, mod, ["kill"], seconds=5000.0)
     R.check(
         "a house refused while a shortened plan is in force keeps it, is solved in full next, and says why",

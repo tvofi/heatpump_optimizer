@@ -391,10 +391,10 @@ def run_month(
             before_untagged = coord._ledger.line(MONTH_KEY, "reason:untagged")["kwh"]
 
             if is_edge and i == 4:
-                prev_imm = coord._immersion_active
+                prev_imm = coord._immersion.active
                 prev_sig = coord._pump_signals
                 orig_add = coord._ledger.add
-                coord._immersion_active = True
+                coord._immersion.active = True
                 coord._pump_signals = pump_signals.PumpSignals(
                     electric_heat=pump_signals.PumpElectricHeat(dhw_booster=True)
                 )
@@ -409,7 +409,7 @@ def run_month(
                     coord._accumulate_energy(sample, DT_HOURS, pending)
                 finally:
                     coord._ledger.add = orig_add
-                    coord._immersion_active = prev_imm
+                    coord._immersion.active = prev_imm
                     coord._pump_signals = prev_sig
                 expected_resistive_kwh += BOOST_EXCESS_KW * DT_HOURS
             else:

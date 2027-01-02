@@ -83,12 +83,12 @@ class Gate:
 def install_inputs():
     async def prices(self):
         start = dt_util.now().replace(minute=0, second=0, microsecond=0)
-        self._prices = [{"total": round(0.6 + 0.5 * (h % 12) / 12.0, 4),
+        self._price_feed.rows = [{"total": round(0.6 + 0.5 * (h % 12) / 12.0, 4),
                          "starts_at": (start + timedelta(hours=h)).isoformat(),
                          "level": "NORMAL"} for h in range(36)]
     async def weather(self):
         start = dt_util.now().replace(minute=0, second=0, microsecond=0)
-        self._weather_forecast = [{"datetime": (start + timedelta(hours=h)).isoformat(),
+        self._weather.rows = [{"datetime": (start + timedelta(hours=h)).isoformat(),
                                    "temperature": -5.0, "wind_speed": 3.0,
                                    "precipitation": 0.0, "humidity": 85.0}
                                   for h in range(36)]

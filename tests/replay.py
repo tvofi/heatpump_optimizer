@@ -3702,7 +3702,7 @@ def run_fixture(path: Path, step_minutes: int | None, inject: str | None = None)
                     t += timedelta(minutes=15)
                 if not rows:
                     raise UpdateFailed("the fixture records no price series")
-                coord._prices = rows
+                coord._price_feed.rows = rows
 
             coord._fetch_tibber_prices = recorded_prices
 

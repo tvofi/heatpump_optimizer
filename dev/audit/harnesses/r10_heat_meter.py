@@ -124,7 +124,7 @@ class Gate:
         self._cop_samples = 0
         self._cop_ratio_ewma = None
         self._measured_cop = MeasuredCop()
-        self._immersion_active = False
+        self._immersion.active = False
         self._flow_bias = flow_lift.FlowCurveBias()
         self._config = {}
         self._last_house_sample = None

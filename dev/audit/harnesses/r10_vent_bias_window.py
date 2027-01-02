@@ -168,7 +168,7 @@ def run(days, seed, delivery, ua_true, control, vent_w_k, hours, step_day=None):
                        outdoor_temperature=t_out, solar_radiation=irr)
         dt_util.freeze(now)
         c._current_state = seen
-        c._weather_forecast = [{"wind_speed": 0.0, "precipitation": 0.0}]
+        c._weather.rows = [{"wind_speed": 0.0, "precipitation": 0.0}]
         loop.run_until_complete(c._async_learn_lower_floor_loss(learners_of(c)._close_interval()))
         loop.run_until_complete(learners_of(c)._async_learn_house(learners_of(c)._close_interval()))
         c._refresh_model_corrections()

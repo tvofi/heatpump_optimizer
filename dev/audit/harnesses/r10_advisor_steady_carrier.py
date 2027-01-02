@@ -162,7 +162,7 @@ async def _one(hour):
     coord = _solve_coord()  # noqa: F821
     if STEP:
         day0 = dt_util.now().date()
-        for row in coord._weather_forecast:
+        for row in coord._weather.rows:
             if dt_util.parse_datetime(row["datetime"]).date() > day0:
                 row["temperature"] = -5.0 + STEP
     coord._fuse_advisor_due = dt_util.now() + timedelta(days=7)

@@ -23,6 +23,7 @@ from .ledger import (
     book_priced,
     drawn,
     SAVINGS_COMFORT_LINE,
+    SCENARIO_LINE_PREFIX,
     SETTLED_HOURS_META,
     MonthlyLedger,
     build_savings_row,
@@ -38,7 +39,6 @@ from .thermal_model import ThermalModel, power_for_heat_kw
 if TYPE_CHECKING:
     from .optimizer import OptimizationConfig
 
-SCENARIO_LINE_PREFIX = "scenario_"
 SCENARIO_BASELINE_LINE = "scenario_baseline"
 SCENARIO_ACTUAL_LINE = "scenario_actual"
 SCENARIO_COMFORT_LINE = "scenario_comfort"

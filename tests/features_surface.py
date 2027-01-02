@@ -23,6 +23,7 @@ from harness import ha_setup_entry as _fl_setup_entry, ha_unload_entry as _fl_un
 import heatpump_optimizer as _fl_integ
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
 from heatpump_optimizer import device_prefill as _fl_dp
+from heatpump_optimizer import event_watch
 from heatpump_optimizer import modbus_prefill as _fl_mp
 from datetime import datetime, timedelta, timezone
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
@@ -378,7 +379,7 @@ def _br_closed(minutes):
 _br_table("an interval teaches the house from nine minutes to an hour and a half long, both ends included",
           _br_closed, ((8.9,), None), ((9,), 0.15), ((30,), 0.5), ((90,), 1.5), ((90.1,), None))
 _br_table("a heartbeat gap is an outage past the limit, not at it, and one ahead of the clock always",
-          lambda minutes, ahead: _br_co._outage_reading(_br_min(-minutes).isoformat(), _R9F13_NOW, ahead, 60.0),
+          lambda minutes, ahead: event_watch.outage_reading(_br_min(-minutes).isoformat(), _R9F13_NOW, ahead, 60.0),
           ((60.0, False), None), ((61.0, False), "Update gap of 61 minutes"), ((0.0, False), None),
           ((-1.0, False), "A heartbeat ahead of the clock"), ((5.0, True), "A heartbeat ahead of the clock"))
 
@@ -3515,7 +3516,7 @@ async def _fh_run(duties, switch, events, out, *, until=20, extra=None, sensor=T
     coord = Coord(hass, FakeEntry(data=data))
     coord._mode = "auto"
     coord._input_health = None if callable(out) else _fh_health(out, None if out is not None else "stale")
-    coord._weather_forecast = forecast or []
+    coord._weather.rows = forecast or []
     coord._current_state.outdoor_temperature = 5.0  # the back-fill a stale sensor leaves
     coord._optimization_result = _r11ar_plan(duties, _SA_T0)  # a real result: the step tick's re-cut reads prices, reasons and the rest
     writes = []
@@ -4669,7 +4670,7 @@ def _hs_p4_coord_loop():
     c = _hs_cm.HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
     c._mode = "auto"
     t0 = datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc)
-    c._prices = [{"starts_at": (t0 + timedelta(hours=h)).isoformat(), "total": 1.0, "price": 1.0} for h in range(30)]
+    c._price_feed.rows = [{"starts_at": (t0 + timedelta(hours=h)).isoformat(), "total": 1.0, "price": 1.0} for h in range(30)]
     opt = SimpleNamespace(
         room_temp_trajectory=[21.0] * 97, upper_temp_trajectory=[], zone_temps={},
         power_schedule=[1.0] * 96, dhw_power_schedule=[0.0] * 96,
@@ -4744,7 +4745,7 @@ def _hs_r3_coord(boiler="on", cost=0.5, mode_entity=False):
     c = _hs_cm.HeatPumpOptimizerCoordinator(FakeHass(states), FakeEntry(data=cfg))
     c._mode = "auto"
     t0 = datetime(2026, 1, 10, 12, 0, tzinfo=timezone.utc)
-    c._prices = [{"starts_at": (t0 + timedelta(hours=h)).isoformat(), "total": 2.0, "price": 2.0} for h in range(48)]
+    c._price_feed.rows = [{"starts_at": (t0 + timedelta(hours=h)).isoformat(), "total": 2.0, "price": 2.0} for h in range(48)]
     opt = SimpleNamespace(
         timestamps=[t0 + timedelta(minutes=15 * i) for i in range(97)], room_temp_trajectory=[20.5] * 97,
         slab_temp_trajectory=[21.5] * 97, upper_temp_trajectory=[], zone_temps={}, power_schedule=[1.0] * 96,
@@ -5756,12 +5757,12 @@ for _tk_slot_row, _tk_key in (
         f"plan={_tk_planned} got {_tk_got!r}",
     )
 # A plan with no prices to price a what-if against: its own key, not no_plan.
-_tk_prices = _tk_entry.runtime_data._prices
-_tk_entry.runtime_data._prices = []
+_tk_prices = _tk_entry.runtime_data._price_feed.rows
+_tk_entry.runtime_data._price_feed.rows = []
 try:
     _tk_got = _tk_refusal("simulate_plan", {"target_temp": 21.0})
 finally:
-    _tk_entry.runtime_data._prices = _tk_prices
+    _tk_entry.runtime_data._price_feed.rows = _tk_prices
 R.check(
     "simulate_plan with a plan but no prices is refused as simulate_plan_no_prices "
     "(#3798)",
@@ -11068,9 +11069,9 @@ def _pb_coord(config, hass=None, entry_id="one"):
         "outdoor_temp_entity": "sensor.o", "house_power_entity": f"sensor.h_{entry_id}",
         "heat_pump_power_entity": "sensor.p", **config}))
     c.entry.title = f"House {entry_id}"
-    c._prices = [{"total": 1.0, "level": "NORMAL", "starts_at": (_PB_NOW + _pb_td(hours=k - 26)).isoformat()}
+    c._price_feed.rows = [{"total": 1.0, "level": "NORMAL", "starts_at": (_PB_NOW + _pb_td(hours=k - 26)).isoformat()}
                  for k in range(74)]
-    c._weather_forecast = [{"datetime": (_PB_NOW + _pb_td(hours=k)).isoformat(), "temperature": -15.0, "wind_speed": 2.0,
+    c._weather.rows = [{"datetime": (_PB_NOW + _pb_td(hours=k)).isoformat(), "temperature": -15.0, "wind_speed": 2.0,
                             "precipitation": 0.0, "humidity": 80.0} for k in range(48)]
     c._fetch_tibber_prices = c._fetch_weather_forecast = c._fetch_solar_forecast = _pb_none
     return c
@@ -12573,7 +12574,7 @@ def _ms_cop(now: datetime, hours: list[datetime]):
     for t in hours:
         coord._ledger.add(t, "spot", kwh=1.0, sek=1.0)
         coord._ledger.observe_meta_mean(t, _MS_SETTLED, 1.0)
-    coord._prices = [{"total": 1.0}]
+    coord._price_feed.rows = [{"total": 1.0}]
     learners_of(coord).measured_cop = SimpleNamespace(cop=2.0)
     with _ms_mock.patch.object(_nh_cm.dt_util, "now", lambda *a: now):
         coord._raise_cop_issue(4.0)

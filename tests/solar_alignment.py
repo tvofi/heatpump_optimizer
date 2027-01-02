@@ -59,7 +59,6 @@ def make_coordinator(open_meteo, weather_solar: float = 0.0, n_steps: int = 96):
     c._config = EntryConfig()
     c._current_state = ThermalState(outdoor_temperature=0.0)
     c._solar_radiation = 0.0
-    c._solar_radiation_forecast = []
     c._open_meteo = open_meteo
     # The learned price prior and the PV surplus model are both consulted
     # while the forecast arrays are built.
@@ -77,11 +76,11 @@ def make_coordinator(open_meteo, weather_solar: float = 0.0, n_steps: int = 96):
     now = dt_util.now()
     midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
     # Prices carry their hours: an untimestamped row is placed nowhere (R10 #2236).
-    c._prices = [{"total": 1.0, "starts_at": (midnight + timedelta(hours=h)).isoformat()}
+    c._price_feed.rows = [{"total": 1.0, "starts_at": (midnight + timedelta(hours=h)).isoformat()}
                  for h in range(48)]
     # An hourly weather forecast starting at the current hour, carrying its own
     # irradiance so the override can be distinguished from the fallback.
-    c._weather_forecast = [
+    c._weather.rows = [
         {
             "datetime": (midnight + timedelta(hours=h)).isoformat(),
             "temperature": 0.0,
@@ -266,9 +265,9 @@ coord_fb = Coord(
 )
 coord_fb._open_meteo = _CurrentIrradiance()
 _fb_midnight = dt_util.now().replace(hour=0, minute=0, second=0, microsecond=0)
-coord_fb._prices = [{"total": 1.0, "starts_at": (_fb_midnight + timedelta(hours=h)).isoformat()}
+coord_fb._price_feed.rows = [{"total": 1.0, "starts_at": (_fb_midnight + timedelta(hours=h)).isoformat()}
                     for h in range(48)]
-coord_fb._weather_forecast = []
+coord_fb._weather.rows = []
 asyncio.run(coord_fb._update_current_state())
 ctx_fb = getattr(coord_fb, "_ctx", coord_fb)
 check(

@@ -98,7 +98,7 @@ def sweep(params: ThermalParameters, prices, law=None) -> int | None:
     stub = SimpleNamespace(
         _thermal_params=params,
         _current_state=SimpleNamespace(outdoor_temperature=5.0),
-        _prices=list(prices),
+        _price_feed=SimpleNamespace(rows=list(prices)),
         _dhw_learner=SimpleNamespace(
             draw_stats=SimpleNamespace(quantile=lambda *_: None)),
         _thermal_model=model,

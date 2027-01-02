@@ -248,10 +248,10 @@ class PriceShape(Lead):
     def setup(self, c, store): c._price_model_store = store
     def loader(self, c): return c._async_load_price_model
     def payload(self): return {"model": {}, "days_seen": ["2026-01-01"], "quarter_days_seen": []}
-    def open_gate(self, c): c._prices = _full_day_entries(self.DAY)
+    def open_gate(self, c): c._price_feed.rows = _full_day_entries(self.DAY)
 
     def writer(self, c):
-        c._prices = _full_day_entries(self.DAY)
+        c._price_feed.rows = _full_day_entries(self.DAY)
         return c._async_learn_price_shape
 
     def reading(self, c): return int(self.DAY in c._price_learner.days_seen)

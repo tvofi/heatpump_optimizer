@@ -118,7 +118,7 @@ _br_table("a house of groups carries every interval's replay and hands it to the
 def _bb_space_kw(metered, planned):
     """The power an interval counts for the rooms, 2 kW asked for half of it."""
     coord = _bb_ns(_pump_signals=_bb_ns(space_heat=None, mode_observed=None, electric_heat=_bb_ns(resistive_heat=False)), _measured_power=None,
-                   _commanded_split=lambda: (2.0, 0.0), _accuracy=_bb_ns(draw=None), _immersion_active=False,
+                   _commanded_split=lambda: (2.0, 0.0), _accuracy=_bb_ns(draw=None), _immersion=_bb_ns(active=False),
                    _ctx=_bb_ns(_thermal_params=_bb_ns(dhw_store=_bb_ns(capacity_kwh_per_c=None))))
     meter = _bb_ns(slab_space_split=lambda *_args: _bb_ns(space=2.0, dhw=0.0, served=0.5))
     with _BrSwap(LEARNERS_CODE, _longest_h=lambda _coord: 1.5), _BrSwap(_br_co.heat_energy, meter_of=lambda _coord: meter), \
@@ -323,7 +323,7 @@ _br_table("a fee from an entity is unknown while the entity says nothing, and no
 
 def _bb_prices(fees):
     """Two steps' prices at 1 a kWh, the known ones marked, and their fees."""
-    house = _bb_ns(_prices=[1], _known_prices_for=lambda steps: [1.0] * len(steps), _price_prior=lambda: None, _fee_series=lambda _steps: _br_np.array(fees))
+    house = _bb_ns(_price_feed=_bb_ns(rows=[1], known_for=lambda steps: [1.0] * len(steps)), _price_prior=lambda: None, _fee_series=lambda _steps: _br_np.array(fees))
     with _BrSwap(_br_co, log_held=lambda _owner, _key, active, *_args: active,
                  extend_price_series=lambda known, *_args: (_br_np.array(known), _br_np.ones(2), _br_np.zeros(2))):
         return [column.tolist() for column in _bb_co._price_series(house, 2, _R9F13_NOW, 0)]
@@ -480,12 +480,12 @@ _c_489 = _cm_489.HeatPumpOptimizerCoordinator(_h_489, FakeEntry(data={
 _dtu_489.freeze(_now_489)
 try:
     _asyncio.run(_c_489._fetch_tibber_prices())
-    _held_489 = len(_c_489._prices)
+    _held_489 = len(_c_489._price_feed.rows)
     _h_489.states.set("sensor.price", _FakeState_489("2.0", last_updated=_now_489, unit="SEK/kWh", attributes={
         "raw_today": _stale_489, "unit_of_measurement": "SEK/kWh"
     }))
     _asyncio.run(_c_489._fetch_tibber_prices())
-    _after_stale_489 = (len(_c_489._prices), _c_489._tibber_outage_cycles,
+    _after_stale_489 = (len(_c_489._price_feed.rows), _c_489._price_feed.outage.cycles,
                         any(i[1] == "price_feed_stale" for i in _h_489.issues))
     _dtu_489.freeze(_now_489 + _td_489(days=2))
     _raised_489 = False
@@ -643,7 +643,7 @@ try:
         _asyncio.run(_c_vnd_t._fetch_tibber_prices())
     _clean_warns_4502 = [m for lvl, m in _cap_4502.records if lvl == _log_4502.WARNING]
     _cap_4502.records.clear()
-    _pm_4502 = _cm_489.pull_prices.__globals__["_keep_plausible_rows"]
+    _pm_4502 = _cm_489.pull_prices.__globals__["prices_from_entity_state"].__globals__["keep_plausible_rows"]
     _bad_4502 = [{"total": 1e300, "starts_at": _day0_489.isoformat()}]
     _good_4502 = [{"total": 1.5, "starts_at": _day0_489.isoformat()}]
     _pm_4502(_bad_4502, 1000.0, owner=_c_vnd_t.entry)
@@ -657,11 +657,11 @@ finally:
     _dtu_489.freeze(None)
 R.check(
     "VND coordinator keeps unitless entity and Tibber prices above 1000 and latches dropped-row warnings (#4502)",
-    len(_c_vnd_e._prices) == 24 and _c_vnd_e._prices[0]["total"] == 2500.0
-    and len(_c_vnd_t._prices) == 24 and _c_vnd_t._prices[0]["total"] == 2500.0
+    len(_c_vnd_e._price_feed.rows) == 24 and _c_vnd_e._price_feed.rows[0]["total"] == 2500.0
+    and len(_c_vnd_t._price_feed.rows) == 24 and _c_vnd_t._price_feed.rows[0]["total"] == 2500.0
     and not _clean_warns_4502
     and _latch_lvls_4502 == [_log_4502.WARNING, _log_4502.INFO, _log_4502.WARNING],
-    f"ent={len(_c_vnd_e._prices)} tib={len(_c_vnd_t._prices)} clean_warns={_clean_warns_4502!r} lvls={_latch_lvls_4502!r}",
+    f"ent={len(_c_vnd_e._price_feed.rows)} tib={len(_c_vnd_t._price_feed.rows)} clean_warns={_clean_warns_4502!r} lvls={_latch_lvls_4502!r}",
 )
 
 R.section("#4398: a cycle that fails in its reads still hands back a stale plan's writes (coordinator, off_restore)")
@@ -900,18 +900,18 @@ _ff_unav, _ff_unav_series = _ff_first_fetch(_FF_State("unavailable"))
 R.check(
     "an unavailable weather entity at the first fetch fabricates nothing: the "
     "solve plans on the measured outdoor temperature, marked stale (#4492)",
-    not _ff_unav._weather_forecast and not _ff_unav._solar_radiation_forecast
-    and _ff_unav._weather_stale_since is not None and _ff_unav_series == [-15.0] * 8,
-    f"entries {len(_ff_unav._weather_forecast)}, series {_ff_unav_series}",
+    not _ff_unav._weather.rows
+    and _ff_unav._weather.outage.since is not None and _ff_unav_series == [-15.0] * 8,
+    f"entries {len(_ff_unav._weather.rows)}, series {_ff_unav_series}",
 )
 _ff_live, _ff_live_series = _ff_first_fetch(
     _FF_State("cloudy", attributes={"temperature": -8.0, "temperature_unit": "°C"}))
 R.check(
     "null control: an entity with a temperature still fabricates its constant "
     "trajectory under the same refusal, stale from birth (#4492)",
-    len(_ff_live._weather_forecast) == 48 and _ff_live._solar_radiation_forecast == [0.0] * 48
-    and _ff_live._weather_stale_since is not None and set(_ff_live_series) == {-8.0},
-    f"entries {len(_ff_live._weather_forecast)}, series {_ff_live_series}",
+    len(_ff_live._weather.rows) == 48 and _ff_live._weather.fabricated
+    and _ff_live._weather.outage.since is not None and set(_ff_live_series) == {-8.0},
+    f"entries {len(_ff_live._weather.rows)}, series {_ff_live_series}",
 )
 
 R.section("#4446: no-forecast solar sensor supplies only step 0, never night steps")
@@ -930,11 +930,12 @@ R.check(
     f"series {_s0_none!r}, empty {_s0_empty!r}",
 )
 # Null controls: forecast present ignores live sensor across later steps; sensor unset stays 0.0.
-_s0_coord._weather_forecast = [
+_s0_coord._weather.rows = [
     {"datetime": (_s0_t0.replace(hour=12 + i)).isoformat(), "temperature": 15.0}
     for i in range(4)
 ]
-_s0_coord._solar_radiation_forecast = [120.0, 0.0, 0.0, 0.0]
+for _row, _sun in zip(_s0_coord._weather.rows, [120.0, 0.0, 0.0, 0.0]):
+    _row["solar_irradiance"] = _sun
 _s0_fc = list(_s0_coord._weather_series(8, _s0_t0, 0)[3])
 _s0_unset = _FF_Coord(FakeHass(), FakeEntry(data={_ff_const.CONF_WEATHER_ENTITY: _FF_WX}))
 _s0_unset_ser = list(_s0_unset._weather_series(4, _s0_t0, 0)[3])
@@ -966,11 +967,11 @@ for _ms_spot, _ms_paid, _ms_what in (
         (1.0, 1.0, "a price known at capture is what the interval pays, whatever is quoted at settlement"),
         (None, 4.0, "null control: the same interval without a price at capture pays that quote")):
     _ms_c = _ms_coord()
-    _ms_c._prices = [{"total": 4.0, "starts_at": _ms_at(1, 10, hour).isoformat()} for hour in (10, 11)]
+    _ms_c._price_feed.rows = [{"total": 4.0, "starts_at": _ms_at(1, 10, hour).isoformat()} for hour in (10, 11)]
     _ms_settle(_ms_pending(_ms_t, [(_ms_t, _ms_spot, 0.0, None)]), 0.5, coord=_ms_c)
     R.check(_ms_what, _ms_close(_ms_line(_ms_c, "spot")["sek"], _ms_paid), repr(_ms_line(_ms_c, "spot")))
 _ms_c = _ms_coord()
-_ms_c._prices = [{"total": 4.0, "starts_at": _ms_at(1, 10, 11).isoformat()}]
+_ms_c._price_feed.rows = [{"total": 4.0, "starts_at": _ms_at(1, 10, 11).isoformat()}]
 _ms_settle(_ms_pending(_ms_t, [(_ms_t, 1.0, 0.0, None), (_ms_at(1, 10, 11), None, 0.0, None)]), 0.5, coord=_ms_c)
 R.check(
     "a price unpublished at capture is read at settlement",

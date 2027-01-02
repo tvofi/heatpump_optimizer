@@ -83,7 +83,7 @@ class Gate:
         self._cop_samples = 0
         self._cop_ratio_ewma = None
         self._measured_cop = MeasuredCop()
-        self._immersion_active = False
+        self._immersion.active = False
         self._flow_bias = flow_lift.FlowCurveBias()
 
     def _learning_frozen(self, *keys, room_air=True):

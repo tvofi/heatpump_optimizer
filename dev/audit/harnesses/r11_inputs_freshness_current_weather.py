@@ -67,9 +67,9 @@ def _covering_wind(rows, now):
 
 def _covering_current_weather(self):
     # The perturbation: the same body, indexed by the class's helper.
-    if self._weather_forecast:
+    if self._weather.rows:
         now = dt_util.now()
-        w = _covering_wind(self._weather_forecast, now)
+        w = _covering_wind(self._weather.rows, now)
         return (0.0 if w is None else max(0.0, float(w)), 0.0)
     return 0.0, 0.0
 
@@ -95,7 +95,7 @@ def main() -> int:
         now = dt_util.now()
         # Half an hour into the hour, so no instant sits on a row boundary.
         rows = _rows(now - timedelta(hours=h, minutes=30))
-        coord._weather_forecast = rows
+        coord._weather.rows = rows
         got = coord._current_weather()[0]
         want = _covering_wind(rows, now)
         ok = (got == want) if want is not None else (got == 0.0)

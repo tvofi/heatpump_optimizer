@@ -159,8 +159,8 @@ def one(root: str, name: str, N: int, fault: bool) -> None:
         hass.states.set("number.space", FakeState("21", last_updated=t, unit="°C", attributes={"min": 10, "max": 30, "step": 0.5}))
         folds["cooling"] = folds.get("cooling", 0) + (mode == "Cooling")
         for e, v in (("number.curve", "0"), ("number.valve", "21")): hass.states.set(e, FakeState(v, last_updated=t))
-        c._prices = [{"starts_at": (t.replace(hour=0, minute=0) + timedelta(hours=k)).isoformat(), "total": 1 + .1 * (k % 4)} for k in range(48)]
-        c._weather_forecast = [{"datetime": (t.replace(minute=0) + timedelta(hours=k)).isoformat(), "temperature": out, "wind_speed": 3.0} for k in range(48)]
+        c._price_feed.rows = [{"starts_at": (t.replace(hour=0, minute=0) + timedelta(hours=k)).isoformat(), "total": 1 + .1 * (k % 4)} for k in range(48)]
+        c._weather.rows = [{"datetime": (t.replace(minute=0) + timedelta(hours=k)).isoformat(), "temperature": out, "wind_speed": 3.0} for k in range(48)]
         if i and "heat_pump_power_entity" in cfg:  # the meter moved between two cycles: the interval's mean is not the closing reading
             cycle_draw.draw_of(c).note(t - timedelta(minutes=9), .6 * drawn + .2); cycle_draw.draw_of(c).note(t - timedelta(minutes=4), float(f"{drawn:.3f}"))
         run(c._update_current_state())

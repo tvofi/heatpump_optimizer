@@ -2,7 +2,7 @@
 
 The plants are the round-10 fix review's (probe/rev-2620-654004be, ev/plant_p2.diff
 and ev/plant_p3.diff), re-anchored to the text they edit rather than to line numbers.
-The alias binds ``prices = self._prices`` in ``_raise_cop_issue``; the getter adds a
+The alias binds ``prices = self._price_feed.rows`` in ``_raise_cop_issue``; the getter adds a
 ``_cop_state`` in the learning seam returning ``(self._cop_baseline,
 self._cop_health_cusum)`` and makes ``_scores_view`` read through it. Each is parsed
 from the tree's own ``coordinator.py`` and priced by the tree's own
@@ -64,8 +64,8 @@ ALIAS = (
      '        """One repair issue with the money the shortfall costs per month."""\n',
      "    def _raise_cop_issue(self, baseline: float) -> None:\n"
      '        """One repair issue with the money the shortfall costs per month."""\n'
-     "        prices = self._prices\n"),
-    ('for p in self._prices]))\n            if self._prices\n',
+     "        prices = self._price_feed.rows\n"),
+    ('for p in self._price_feed.rows]))\n            if self._price_feed.rows\n',
      "for p in prices]))\n            if prices\n"),
 )
 GETTER_BODIES = {

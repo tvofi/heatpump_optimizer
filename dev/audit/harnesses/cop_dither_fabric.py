@@ -148,7 +148,7 @@ def run(true: float, cycles: int = CYCLES, outdoor_c: float = 2.0, two_zone: boo
             coord._current_state = state
             coord._current_action = {"power": ASKED_KW, "dhw_power": 0.0}
             coord._measured_power = drawn
-            coord._weather_forecast = [{"wind_speed": 0.0, "precipitation": 0.0}]
+            coord._weather.rows = [{"wind_speed": 0.0, "precipitation": 0.0}]
             draw_range.fold(coord._accuracy.draw, drawn, coord._commanded_split(), coord._thermal_params,
                             frozen=False, distorted=False, defrost=False)
             asyncio.run(learners_of(coord).async_learn(prior, slab_unsensed=False))

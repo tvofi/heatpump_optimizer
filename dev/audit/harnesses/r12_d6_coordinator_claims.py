@@ -215,16 +215,17 @@ def _seed_coordinator(preset: str = "minimal", config_overrides: dict[str, Any] 
     entry.state = ConfigEntryState.LOADED
     hass.config_entries.entries.append(entry)
     coord = HeatPumpOptimizerCoordinator(hass, entry)
-    coord._prices = [
+    coord._price_feed.rows = [
         {"total": round(0.6 + 0.5 * (h % 12) / 12.0, 4), "starts_at": (NOW + timedelta(hours=h)).isoformat(), "level": "NORMAL"}
         for h in range(48)
     ]
-    coord._weather_forecast = [
+    coord._weather.rows = [
         {"datetime": (NOW + timedelta(hours=h)).isoformat(), "temperature": -5.0 + 3.0 * (h % 24) / 24.0,
          "wind_speed": 3.0, "precipitation": 0.0, "humidity": 85.0}
         for h in range(48)
     ]
-    coord._solar_radiation_forecast = [max(0.0, 200.0 * (1 - abs(12 - (h % 24)) / 12.0)) for h in range(48)]
+    for _row, _sun in zip(coord._weather.rows, [max(0.0, 200.0 * (1 - abs(12 - (h % 24)) / 12.0)) for h in range(48)]):
+        _row["solar_irradiance"] = _sun
     entry.runtime_data = coord
     return hass, entry, coord
 
