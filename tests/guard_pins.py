@@ -20056,7 +20056,7 @@ def _r13_number_bounds_pins() -> dict[str, bool]:
     from heatpump_optimizer import (
         accuracy, arbiter_record, boost, comfort_learning, coordinator, cop_law, curve_learning, dhw_approach,
         defrost, dhw_draws, dhw_learning, draw_range, drift, driving_grade, duty_legs, duty_switch, emitter_learning, entity,
-        fabric_learning, flow_lift, freq_control, grid_fee, issued_forecasts, learner_progress, ledger, open_meteo, plan_breach,
+        fabric_learning, flow_lift, freq_control, grid_fee, heat_curve, issued_forecasts, learner_progress, ledger, open_meteo, plan_breach,
         price_model, pump_arbiter, scenario_offer, store, store_schema, tariff, thermal_learning, thermal_model, wear,
     )
     from heatpump_optimizer import const, entry_config
@@ -20319,6 +20319,8 @@ def _r13_number_bounds_pins() -> dict[str, bool]:
         "flow command": (flow_command, [(45, (45.0, 20.0)), ("45", None), (nan, None), (True, None)]),
         "energy total": (totals, [(5, 5.0), (0.5, 1.0), (True, 1.0), (nan, 1.0), ("5", 1.0)]),
         "operation score": (score, [(50, 50.0), (500, 100.0), (True, None), ("50", None), (nan, None)]),
+        "curve writes today": (lambda v: heat_curve.writes_today({"day": v[0] or heat_curve._local_day(now), "count": v[1]}, now), [
+            ((None, 2), 2), ((None, None), 0), (("2026-01-01", 2), 0)]),
         "drift statistic": (cusum, [(1.0, 1.0), (-1, 0.0), (1e9, 2.0 * drift.STAT_CAP_FACTOR), ("x", 0.0)]),
         "day book": (lambda over: book(**over), [({}, (2.0, 3.0, 1.0)), ({"sek": "x"}, (0.0, 0.0, 1.0)), ({"kwh": 9}, (0.0, 0.0, 1.0))]),
         "switch prices": (lambda v: duty_legs.priced_pair(v, 1.0), [([1.0, 0.5], (1.0, 0.5)), ([1.1, -1], (0.0, 0.0)), ([1], (0.0, 0.0)), (None, (0.0, 0.0)), ((1, "x"), (1.0, 0.0))]),
