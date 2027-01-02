@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/moisture.py:MoistureMean.restore CLAMP_DROP d2e4080c",
+  "killed_by": "tests/features_plan.py",
+  "old": "            self.e_hpa, self.at, self.hours = values[0], min(values[1], now), min(max(values[2], 0.0), MOISTURE_MEAN_HOURS)",
+  "reason": "CLAMP_DROP (`self.e_hpa, self.at, self.hours = values[0], (values[1]), min(max(values[2], 0.0), MOISTURE_MEAN_HOURS)`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

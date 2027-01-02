@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/early_cutoff.py:_exempt GUARD_OFF eb0e261d",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if boosts.running(CHANNEL_SPACE, now) or boosts.running(CHANNEL_DHW, now):",
+  "reason": "GUARD_OFF (`if False:`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

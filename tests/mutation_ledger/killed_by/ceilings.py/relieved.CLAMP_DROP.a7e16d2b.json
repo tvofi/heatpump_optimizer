@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/ceilings.py:relieved CLAMP_DROP a7e16d2b",
+  "killed_by": "tests/features_plan.py",
+  "old": "    last = max(0, int(np.argmax(short)) - runs.steps_at_least(GIVES_WAY_AHEAD, dt))",
+  "reason": "CLAMP_DROP (`last = (0)`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

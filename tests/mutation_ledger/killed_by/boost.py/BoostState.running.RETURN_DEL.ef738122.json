@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:BoostState.running RETURN_DEL ef738122",
+  "killed_by": "tests/features_plan.py",
+  "old": "        return not self.fuse.full and self.active(channel, now)",
+  "reason": "RETURN_DEL (`pass`) reddened the R13-CAPS-AND-FLOORS section of tests/features_plan.py, run alone with and without the mutant (green without)."
+}

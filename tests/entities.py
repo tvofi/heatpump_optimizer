@@ -4556,9 +4556,9 @@ def _p2_registry(sources):
                      "masks the 24-hour draw profile by each hour's window coverage, "
                      "the day-agnostic profile the weekday pattern multiplies; no instant",
                  # The planner's own fallback, which its per-step chain resolves.
-                 "dhw_planner.py::DhwPlanner._effective_dhw_windows":
+                 "dhw_schedule.py::effective_windows":
                      "the fallback set the planner's per-step windows_for_day chain "
-                     "(_dhw_windows_at) resolves; windows_in_force is that chain for a clock; "
+                     "(windows_at_step) resolves; windows_in_force is that chain for a clock; "
                      "every consumer of its return is the flat-consumers census's",
                  # Stats tables keyed by the flat windows' labels.
                  "dhw_learning.py::DhwProfileLearner.async_fold_draw_stats":
@@ -5283,7 +5283,7 @@ R.check(
 
 # D17-s3-51's consumers census (R11-SEAM-entity-service). dhw_window_in_force's
 # rule matches the flat set's attribute loads, function by function. So a
-# value that leaves a dispositioned site -- a return (`_effective_dhw_windows`),
+# value that leaves a dispositioned site -- a return (`effective_windows`),
 # a local, a same-module parameter -- reached an instant test unread: the
 # planner's next window read the flat union on a weekend. This follows every
 # flat value from those loads to the call that consumes it. A resolver
@@ -5295,7 +5295,7 @@ R.check(
 # same site rides its disposition.
 _FW_ATTRS = ("dhw_windows", "dhw_demand_windows")
 _FW_WRAPS = ("list", "tuple", "sorted")
-_FW_RESOLVERS = ("windows_for_day", "_dhw_windows_at", "windows_in_force")
+_FW_RESOLVERS = ("windows_for_day", "windows_at_step", "window_floors", "windows_in_force")
 _FW_DISPOSITIONS = {
     "thermal_model.py::ThermalParameters.dhw_demand_windows -> <Return>":
         "the flat set itself (a source)",
@@ -5305,7 +5305,7 @@ _FW_DISPOSITIONS = {
         "the draw mask's cache key; no instant",
     "thermal_model.py::ThermalParameters._windowed_draw_pattern -> overlap_fraction":
         "each hour's coverage of the day-agnostic 24-hour profile; no instant",
-    "dhw_planner.py::DhwPlanner._effective_dhw_windows -> <Return>":
+    "dhw_schedule.py::effective_windows -> <Return>":
         "the planner's fallback set (a source)",
     "dhw_planner.py::DhwPlanner._build_dhw_requirements -> _dhw_window_floors":
         "entered: its per-step chain resolves the set",
@@ -5426,7 +5426,7 @@ R.check(
     "parameters, is a resolver or a dispositioned no-instant read; none stale, "
     "and the walk found its two sources (its own precondition)",
     not _fw_stray and not _fw_stale
-    and {"_effective_dhw_windows", "dhw_demand_windows"} <= _fw_srcs,
+    and {"effective_windows", "dhw_demand_windows"} <= _fw_srcs,
     f"SEAM {[(k, _fw_out[k]) for k in _fw_stray]} STALE {_fw_stale} sources={sorted(_fw_srcs)}",
 )
 # Null controls: the pre-fix countdown, a flat set returned and tested by a
@@ -8929,6 +8929,7 @@ _UNPUBLISHED_ROLES = {
     const.CONF_HOLIDAY_CALENDAR_ENTITY: _HOUSEHOLD,
     const.CONF_AWAY_PRESENCE_ENTITY: _HOUSEHOLD,
     const.CONF_AWAY_RETURN_ENTITY: _HOUSEHOLD,
+    const.CONF_POWER_LIMIT_ENTITY: "a limit another automation writes, not a reading of the plant",
     const.CONF_SPACE_SETPOINT_ENTITY: _MODE_BOUND,
     const.CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY: _MODE_BOUND,
     const.CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY: _MODE_BOUND,
@@ -9251,6 +9252,7 @@ _P3_ROLE_WANT = {
         ("dhw_tank", None, ("switch", "input_boolean")),
     const.CONF_BUFFER_ROOM_TEMP_ENTITY: ("buffer_tank", "temperature", ("sensor",)),
     const.CONF_INDOOR_HUMIDITY_ENTITY: ("upper_zone", "humidity", ("sensor",)),
+    const.CONF_INDOOR_HUMIDITY_TEMP_ENTITY: ("upper_zone", "temperature", ("sensor",)),
 }
 _p3_cells = list(itertools.product(
     (False, True),  # hybrid source
@@ -9545,6 +9547,7 @@ _dc_expected = {
     const.CONF_DHW_INLET_ENTITY: "temperature",
     const.CONF_BUFFER_ROOM_TEMP_ENTITY: "temperature",
     const.CONF_INDOOR_HUMIDITY_ENTITY: "humidity",
+    const.CONF_INDOOR_HUMIDITY_TEMP_ENTITY: "temperature",
     const.CONF_ROOM_SOURCE_A_SURFACE_ENTITY: "temperature",
     const.CONF_ROOM_SOURCE_A_POWER_ENTITY: "power",
     const.CONF_ROOM_SOURCE_B_SURFACE_ENTITY: "temperature",
@@ -32732,8 +32735,8 @@ _ACTION_PRODUCERS = {
     "coordinator.py": {"_fixed_mode_action"},
     # The experiment's command over the plan (R10-DRAW-MAP-EVIDENCE part B).
     "sysid.py": {"override_action"},
-    # The boost and block overlay on the action copy.
-    "boost.py": {"overlay", "_zero_blocked"},
+    # The boost and block overlay on the action copy, and a fixed mode's row held to the main fuse.
+    "boost.py": {"overlay", "_zero_blocked", "within_fuse"},
     # A comfort or boost row under the manual pins.
     "manual_plan.py": {"apply_fixed_pin"},
 }
@@ -50068,6 +50071,7 @@ _egb3_resolve = {
     "extheat.view(self._external_heat, boost.extheat_block_ignored(self))": ("external_heat", "view"),
     # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
     "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
+    "power_limit.published(ctx._config, _live_reader(self), power_limit.source_for(self), ctx._thermal_params, result if data['mode'] in SOLVING_MODES and (not data['plan_stale']) else None, plan_stale_limit_minutes(ctx._config) or PLAN_STALE_FLOOR_MINUTES, boost.drawn(data['current_action'], boost.held_for(self)), data.get('current_price'))": ("power_limit", "published"),
     "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
     "scenario_offer.grid_view_bundle(self.hass, _ctx_of(self)._config, self._ledger, spot, dt_util.now(), owner=self.entry)": ("scenario_offer", "grid_view_bundle"),
     "hybrid_source.coordinator_payload(ctx._config, flags=hybrid_source.flags_of(self), observed_state=hybrid_source.observed(self), reader_of=lambda: _live_reader(self), thermal_params=ctx._thermal_params, result=result, cooling=cooling, dt_hours=ctx._opt_config.dt_hours)": ("hybrid_source", "coordinator_payload"),
@@ -53894,6 +53898,7 @@ _R11_CL_REGISTRY = {
     ('slab_keep.py', 'SlabKeep._persist'): ('learner', _R11_CL_WHY["learn"]),
     ('solve_pipeline.py', 'HubWriteBuffer.commit'): ('non_parameter', 'stores the landed plan with the band it was solved in; no learned parameter'),
     ('snapshots.py', 'SnapshotRing.from_dict'): ('no_fold', _R11_CL_WHY["restore"]),
+    ('ceilings.py', 'fold'): ('non_parameter', 'folds the ceilings on the pump into one series; learns no parameter'),
     ('snapshots.py', 'SnapshotRing.observe_bias'): ('non_parameter', 'diagnostic bias history ring; learns no parameter'),
     ('snapshots.py', 'SnapshotRing.observe_health'): ('non_parameter', 'diagnostic health history ring; learns no parameter'),
     ('snapshots.py', 'SnapshotRing.start_day'): ('non_parameter', _R11_CL_WHY["ledger"]),

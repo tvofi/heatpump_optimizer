@@ -448,7 +448,7 @@ def f14(T):
                 continue
             if fn.name in ("_dhw_effective_windows", "dhw_demand_windows", "configured_dhw_windows"):
                 continue
-            ok = "windows_for_day" in body or "_dhw_windows_at" in body or "weekly" in body
+            ok = "windows_for_day" in body or "windows_at_step" in body or "weekly" in body
             fn_, sym = _fn(fn.body[0], par)
             out.append(site("F14_flat_windows", file, fn, sym, not ok,
                             "per-weekday windows" if ok else f"time test over the flat union (`{m.group(0)}`)"))
