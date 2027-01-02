@@ -1827,18 +1827,19 @@ def _served(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime, rec
     if state_for(coord).frost_holding:
         return "space"
     duty = boost.unblocked(boost.held_for(coord), duty if _sweep_tank_cold(inp) else _share(coord, inp, duty, now, rec), now)
-    return "dhw" if _tank_turn(inp, rec or duty_switch.record_for(coord), duty) else duty
+    asked = boost.held_for(coord).active(boost.CHANNEL_DHW, now)
+    return "dhw" if _tank_turn(inp, rec or duty_switch.record_for(coord), duty, asked) else duty
 
 
-def _tank_turn(inp: ArbiterInputs, rec: Any, duty: str | None) -> bool:
+def _tank_turn(inp: ArbiterInputs, rec: Any, duty: str | None, asked: bool) -> bool:
     """Whether a select that offers one duty at a time serves the tank for ``duty`` (#5236).
 
-    It does under a held disinfection. It does for both duties or the baseline while the tank is short of the tap or the
-    charge it began runs. :func:`_leased` bounds it."""
+    It does under a held disinfection. It does for both duties or the baseline while a person's boost ``asked`` for hot
+    water, the tank is short of the tap or the charge it began runs. :func:`_leased` bounds it."""
     if not inp.reach.one_at_a_time or duty == "idle":
         return False
     begun = rec.charge and pump_mode.resolve(getattr(_slot_state(inp, "mode"), "state", None)) == pump_mode.MODE_DHW
-    return inp.disinfecting or duty != "space" and bool(begun or _tap_short(inp))
+    return inp.disinfecting or duty != "space" and bool(asked or begun or _tap_short(inp))
 
 
 def _tap_short(inp: ArbiterInputs) -> bool:
@@ -2245,11 +2246,14 @@ def _blocked(_hass: Any, entry: HeatPumpOptimizerConfigEntry, _config: Any, reas
 
 
 def _supply_restored(entry: HeatPumpOptimizerConfigEntry, entity: str, _value: float) -> None:
-    """The restore switched the pump on: the step tick's record of the switch goes."""
+    """The restore switched the pump on: the step tick's record of the switch goes, and the row has its own ticker again."""
     if (held := _recorded(entry, entity, lambda config: config.heat_pump_switch_entity)) is not None:
         release_supply(held)
         held.supply = None
         held.end_hold()
+        inp = entry.runtime_data.arbiter_inputs()
+        if duty_mode(inp.config) != DUTY_OFF and not inp.entry_released:
+            _listen(entry.runtime_data)
 
 
 def _restorer(config: EntryConfig) -> off_restore.Restorer:

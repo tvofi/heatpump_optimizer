@@ -13766,6 +13766,18 @@ R.check(
 )
 
 
+async def _sp_boosted(options):
+    """A hot-water boost over a heating step on a warm tank: what the select is sent."""
+    h = _Sp("Heating", options, "s" * 8, tank=47.0)
+    _ca_boost.held_for(h.c).until[_ca_boost.CHANNEL_DHW] = _R11AR_T0 + timedelta(hours=2)
+    return (await h.run(1, 2)).to(_SP_MODE)
+
+
+_sp_bo = {k: _sp(_sp_boosted, _SP_SELECTS[k]) for k in ("single", "tuya")}
+R.check("#5236: a hot-water boost over a heating step gets its hot water on a select with single duties only; null control: Heating + DHW where it is offered",
+        _sp_bo == {"single": ["DHW (Hot Water)"], "tuya": ["Heating + DHW"]}, f"{_sp_bo!r}")
+
+
 R.section("R13-SEAM-STEP-PASS: one pass a minute, in the cycle's own order, on the plan the pump serves")
 
 

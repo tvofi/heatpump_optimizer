@@ -2563,7 +2563,9 @@ async def _async_owed_back(coord: Any) -> None:
     """The minute tick's hand-back while a cycle is in flight: one behind a call that never returns hands nothing back,
     and Home Assistant starts no other before it ends."""
     if coord._refresh_task is not None:  # None from the unload's start
-        await _best_effort_cycle_step(functools.partial(_async_hand_back, coord), "Let-go hand-back skipped: %s")
+        stale = await _best_effort_cycle_step(functools.partial(_async_hand_back, coord), "Let-go hand-back skipped: %s")
+        if stale and not (coord.data or {}).get("plan_stale"):  # once: what is published says so from then on
+            await _best_effort_cycle_step(functools.partial(_publish_uncycled, coord), "Let-go publication skipped: %s")
 
 
 def _space_let_go(coord: Any) -> bool:
