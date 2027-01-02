@@ -61,3 +61,6 @@
 1798892156 DONE finished
 1798894732 INIT r13-plan-one-date
 1798894751 HB alive
+1798894860 CKPT one blocking point published snapshot c72d00d8d86d
+1798894914 CKPT live pages drawn; second date found snapshot d49f8b64aaa3
+1798895010 HB faults planted
