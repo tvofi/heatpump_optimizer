@@ -12,7 +12,7 @@ name = sys.argv[1]; hours = float(sys.argv[2]) if len(sys.argv) > 2 else 1.5
 part = sys.argv[3] if len(sys.argv) > 3 else ""
 doc = json.loads(Path("tests/replay", name).read_text())
 ts = datetime.fromisoformat
-start = ts(doc["window"]["start"]).astimezone(timezone.utc) + timedelta(hours=12)
+start = ts(doc["window"]["start"]).astimezone(timezone.utc) + timedelta(hours=12 if name.startswith("synthetic") else 1)
 doc["window"] = {"start": start.isoformat(), "end": (start + timedelta(hours=hours)).isoformat()}
 doc["controls"] = {}
 at = start + timedelta(minutes=40)
