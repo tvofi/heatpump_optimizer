@@ -85,11 +85,11 @@ Run: the 14 kinds of `lab/steps.py`, from nothing chosen over hot water, two flo
 - **R13-INPUT-RANKING:** `best_first` as its own text; `floor_heated` for its own gate.
 - **R13-CARD-HOUSE:** a place under the house, and `openSetupSlot` kept.
 - **R13-FAMILY-VIEW:** its switch in the entry or on the card itself. The page has no card configuration, so a switch kept only there could never be reached on it.
-- **Planner:** the edge after R13-HELP-PAGE; files beyond the group's list: `__init__.py`, `frontend.py`, `const.py`, `setting_ranges.py`, `entry_config.py`, `emitters.py`, `input_rank.py`, `topology.py`, six translations.
+- **Planner:** the edge after R13-HELP-PAGE; `setup_page.py` off the group's list; files beyond the group's list: `__init__.py`, `frontend.py`, `const.py`, `setting_ranges.py`, `entry_config.py`, `emitters.py`, `input_rank.py`, `topology.py`, six translations.
 
-## The live review, answered (194f149c61)
+## The live review, answered (06a8de6e9a)
 
-1 steering: taken, with its list of ways. 2 the page can stop the hand-back: taken, in the prototype. 3 the card's own settings: taken; title, hours and parts stay with a card the user places, the family view as above. 4 a home that never started: taken, in the prototype. 5: the menu's right name, Hide per home, no limit in days and the edge: taken; pictures: refused here, they belong to the fixer's build in the new front (`lab/lab.mjs` and `lab/page.mjs` take them). 6 zone groups of radiators: taken, in `floor_heated`.
+1 steering: taken, with its list of ways. 2 the page can stop the hand-back: taken, in the prototype. 3 the card's own settings: taken; title, hours and parts stay with a card the user places, the family view as above. 4 a home that never started: taken, in the prototype. 5: the menu's right name, Hide per home, no limit in days and the edge: taken; pictures: refused here, they belong to the fixer's build in the new front (`lab/lab.mjs` and `lab/page.mjs` take them). `setup_page.py`: taken, untouched; it judges ten days of history, so it has nothing to say in the first hour. 6 zone groups of radiators: taken, in `floor_heated`. 7 what the steps cost (2.3 ms each time, as the review measured): taken; they are kept with the configuration, the only thing that changes them.
 
 ## Open
 
