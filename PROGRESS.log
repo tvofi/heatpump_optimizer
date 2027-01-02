@@ -34,3 +34,4 @@
 1798889408 CKPT ledger pinned snapshot 2f7379a0ff7b
 1798889604 HB alive
 1798889798 CKPT setattr removed; full run 2 snapshot 63adfb4607eb
+1798889805 HB waits for done-gate
