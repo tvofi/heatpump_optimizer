@@ -932,8 +932,8 @@ def book_metered(
 def _saving_parts(saved: float, hours_sek: float, stored_sek: float, comfort_sek: float) -> SavingsMonth:
     """A stated saving, before its fuel, as cheaper hours, cooler rooms and the rest; ``stored_sek`` is the fourth part."""
     fewer_kwh = saved - stored_sek - hours_sek
-    # A pump too small leaves the thermostat cold as well, and the sun warms rooms for nothing: cooler rooms are worth
-    # no more than the heat the house went without, warmer ones no more than the heat it got beyond the thermostat's.
+    # A pump too small leaves the thermostat cold as well, and the sun warms rooms for nothing.
+    # Cooler rooms are worth no more than the heat gone without, warmer ones no more than the heat bought beyond it.
     spared = fewer_kwh + stored_sek
     cooler = round(min(max(comfort_sek, min(spared, 0.0)), max(spared, 0.0)), 2)
     return {"cheaper_hours_sek": hours_sek, "cooler_rooms_sek": cooler, "less_energy_sek": round(fewer_kwh - cooler, 2)}

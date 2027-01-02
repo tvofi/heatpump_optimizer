@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:_gap_probe_terms CLAMP_DROP 8f504ce8",
+  "killed_by": "tests/features_model.py",
+  "old": "    duty = sum(value > 0.0 for value in hp_vals) / max(len(hp_vals), 1)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`duty = sum(value > 0.0 for value in hp_vals) / (len(hp_vals))`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
