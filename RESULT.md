@@ -18,6 +18,8 @@ that the hour before has left at a low priority is started again after it. In th
    `tests/mutation_ledger/killed_by/pump_arbiter.py/` only;
 2. write `Fix done: <that sha>` as the first line of this file, put that sha under `## Head` in BODY.md, and publish both again. BODY.md is written
    for the state with the ledger commit: its last mutation paragraph is not true before.
+3. tell the reviewer that sha and the closing line of the actuation file: `grep -h 'FEATURE CHECKS' out/logs/q_features_actuation.txt out/join/actuation.txt`
+   (771 checks).
 
 **Not whole:**
 
@@ -49,7 +51,8 @@ Not in the list: `tests/stress.py` (a pull request's gate runs it only when the 
 While the pump is kept in the other duty than the plan step's, no frequency is written or shown for the step's own; it is sent in the minute the
 step's duty begins. `pump_arbiter.barred` asks the arbiter which duty a pass at this instant serves, on copies of what that latches, and compares it
 with what the action books. It covers a minimum leg, a held disinfection, a sweep's stand-down for a cold tank, and a restart inside a leg the
-actual-duty sensor shows. `_command_frequency` reports such a write as owed, so the minute tick repeats it. No new state.
+actual-duty sensor shows. `_command_frequency` reports such a write as owed, so the minute tick repeats it; through a power sweep the tick
+writes nothing, and the next cycle sends it. No new state.
 
 ## Commits since 0d53f2b9b139
 
@@ -89,5 +92,7 @@ actual-duty sensor shows. `_command_frequency` reports such a write as owed, so 
 - The whole of `tests/features_actuation.py` on 6b117bc4d6 is running; if it has not ended by 02:00Z it is the first job of the list.
 - The mode slot also takes a read-only `sensor`. `pump_arbiter.own` marks its heating and hot-water modes as the optimizer's although it cannot write
   them, so since 0d53f2b9b139 such a mode no longer cuts the frequency as in v12.0.0. Read in the code, not measured, not changed here.
+- After a change from Off to a plan mode a shared step's frequency waits for the cycle that change starts itself: until then the signals are the old
+  ones, whose mode is not marked as the optimizer's (the reviewer's reading of the code).
 - The learners' forecast of 0 kW at a change of duty (D15-s3-05, #5346) stays as it is.
 - BODY.md describes #5209 alone; the joined repairs' own text stands with their result.
