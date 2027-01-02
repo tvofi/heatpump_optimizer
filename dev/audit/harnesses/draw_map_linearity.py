@@ -49,8 +49,8 @@ same if it were false.
 Inputs. Default: the synthetic fixture, seeded, shaped like the measured
 install (a 0.5 to 4.0 kW band, asks piled at the floor, drawn 1.75 x
 ask**0.7, a shallow closed-loop draw on set-point). Option ``--bundle PATH``
-takes a diagnostics download's store rows and cycle rows only (no entity id is
-read). Option ``--minutes CSV`` adds minute rows ``setpoint_c,draw_kw,inlet_c,ok``
+takes a diagnostics download's store rows, cycle rows, ``data.config`` limits
+and last sweep (no entity id is read). Option ``--minutes CSV`` adds minute rows ``setpoint_c,draw_kw,inlet_c,ok``
 a seat extracted from the bundle's replay out of tree (``ok`` 1 for a steady
 heating minute, no booster, defrost or hot-water charge).
 
@@ -112,7 +112,7 @@ def loo_rmse(x, y, deg):
 
 
 def synthetic(rng):
-    """(config, store rows, minute rows, cycle rows) shaped like the measured install."""
+    """(config, store rows, minute rows, cycle rows, planted sweep) shaped like the measured install."""
     cfg = {"p_min": 0.5, "p_max": 4.0, "heat_c": 55.0, "lift": 10.0}
     asks = ([0.5] * 46 + [0.55 + 0.4 * i / 23 for i in range(24)] + [1.05 + 0.4 * i / 8 for i in range(9)]
             + [1.6, 1.9, 2.2, 2.4, 2.9] + [3.1 + 0.8 * i / 5 for i in range(6)])

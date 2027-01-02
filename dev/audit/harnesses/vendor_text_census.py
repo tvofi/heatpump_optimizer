@@ -21,7 +21,7 @@ by hand at main b3831ff64e. A name it lacks is a hit this census misses, so
 a new vendor named in the text joins the list in the same change.
 
 Perturbation: add the word `Thermia` to any README line and `--counts`
-prints `thermia 1` and a total one higher.
+prints `Thermia 1` and a total one higher.
 """
 from __future__ import annotations
 

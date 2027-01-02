@@ -20,7 +20,7 @@ Write it so no negated closing keyword can arise ("**leaves #N open**"), and
 never with a custom `--subject`: four readers parse it (#2423).
 
 **Run `tools/pr/preflight.sh <intended>...` on stdin before merge as a filter,
-not proof** (empty stdin exits 0 silently; held-open stdin blocks; checks are
+not proof** (on empty stdin it checks no keyword and exits 0; held-open stdin blocks; checks are
 per number, not occurrence; newline-split keywords are invisible to it).
 
 **The load-bearing check is after the merge**: read which issues the merge
