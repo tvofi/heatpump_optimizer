@@ -90,3 +90,4 @@
 1798851633 HB waits for done-pin
 1798852188 CKPT N10 N11 N12 built; probe matrix rerunning snapshot aab58746f232
 1798852194 HB waits for done-pr
+1798852960 CKPT structure paid without a raise; N12 holds: p_keep refused-swapped raises by hand without the entity_id the production text always names, with it the notice goes at +2; probe matrix then pins snapshot 2816b3fbcc21
