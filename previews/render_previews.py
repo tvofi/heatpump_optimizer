@@ -18,8 +18,6 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from playwright.sync_api import sync_playwright
-
 HOUR_MS = 3_600_000
 ISO_RE = re.compile(r"^\d{4}-\d\d-\d\dT")
 
@@ -67,30 +65,33 @@ def solar_forecast_for(plan: dict[str, Any]) -> list[dict[str, Any]]:
     return [{"t": row["t"], "ghi": row.get("ghi", 0)} for row in plan.get("solar_forecast", [])]
 
 
-def plan_states(plan: dict[str, Any]) -> dict[str, Any]:
+def plan_states(plan: dict[str, Any], *, include_solar: bool = True, zone_groups: bool = False) -> dict[str, Any]:
     sp = plan["space_plan"]
     dhw = plan["dhw_plan"]
-    return {
-        SOLAR_ID: {
-            "state": "120",
-            "attributes": {
-                "forecast": solar_forecast_for(plan),
-                "source": "open_meteo",
-                "friendly_name": "Solar Irradiance",
-                "plan_kind": "solar",
-            },
-        },
+    space_attrs: dict[str, Any] = {
+        "forecast": sp["forecast"],
+        "slots": sp["slots"],
+        "total_energy_kwh": sp["total_energy_kwh"],
+        "total_cost": sp["total_cost"],
+        "active_now": sp["active_now"],
+        "friendly_name": "Space Heating Plan",
+        "plan_kind": "space",
+    }
+    if zone_groups:
+        n = len(sp["forecast"])
+        space_attrs["setup_topology"] = {"zone_emitters": {"zone_up": None, "zone_down": None}}
+        space_attrs["zones"] = [
+            {"group_id": "up", "label": "Upper floor", "measured": True},
+            {"group_id": "down", "label": "Lower floor", "measured": True},
+        ]
+        space_attrs["zone_forecast"] = {
+            "up": [round(20.5 + 0.5 * ((i % 24) / 24), 2) for i in range(n)],
+            "down": [round(21.4 - 0.3 * ((i % 24) / 24), 2) for i in range(n)],
+        }
+    out: dict[str, Any] = {
         SPACE_ID: {
             "state": "3 slots planned",
-            "attributes": {
-                "forecast": sp["forecast"],
-                "slots": sp["slots"],
-                "total_energy_kwh": sp["total_energy_kwh"],
-                "total_cost": sp["total_cost"],
-                "active_now": sp["active_now"],
-                "friendly_name": "Space Heating Plan",
-                "plan_kind": "space",
-            },
+            "attributes": space_attrs,
         },
         DHW_ID: {
             "state": "4 slots planned",
@@ -105,6 +106,17 @@ def plan_states(plan: dict[str, Any]) -> dict[str, Any]:
             },
         },
     }
+    if include_solar:
+        out[SOLAR_ID] = {
+            "state": "120",
+            "attributes": {
+                "forecast": solar_forecast_for(plan),
+                "source": "open_meteo",
+                "friendly_name": "Solar Irradiance",
+                "plan_kind": "solar",
+            },
+        }
+    return out
 
 
 def make_empty_day(template: dict[str, Any], day: str) -> dict[str, Any]:
@@ -143,9 +155,9 @@ def build_scenarios(answers_dir: Path, raw_plan: dict[str, Any]) -> list[dict[st
     )
     fn_empty_tpl = fortnight["2026-11-29"]
 
-    def make_shifted(anchor_ms: int) -> dict[str, Any]:
+    def make_shifted(anchor_ms: int, **kw: Any) -> dict[str, Any]:
         plan_first = parse_ms(raw_plan["space_plan"]["forecast"][0]["t"])
-        return plan_states(shift_iso_tree(raw_plan, anchor_ms - plan_first))
+        return plan_states(shift_iso_tree(raw_plan, anchor_ms - plan_first), **kw)
 
     def single_day_scenario(
         name: str,
@@ -154,8 +166,14 @@ def build_scenarios(answers_dir: Path, raw_plan: dict[str, Any]) -> list[dict[st
         steps: int = 2,
         save: bool = False,
         at_offset_h: int = 9,
+        include_solar: bool = True,
+        zone_groups: bool = False,
+        langs: list[str] | None = None,
+        clear_sun: bool = False,
     ) -> dict[str, Any]:
         d = read(answer_name)
+        if clear_sun:
+            d = {**d, "sun": []}
         day = d["day"]
         if name == "missing_day":
             # Use the record's own empty-day answer (`before_the_record.json`)
@@ -171,16 +189,48 @@ def build_scenarios(answers_dir: Path, raw_plan: dict[str, Any]) -> list[dict[st
             answers = {day: d, today: make_empty_day(fn_empty_tpl, today)}
         return {
             "name": name,
-            "states": make_shifted(parse_ms(d["through"]) if d.get("through") else at_ms),
+            "states": make_shifted(
+                parse_ms(d["through"]) if d.get("through") else at_ms,
+                include_solar=include_solar,
+                zone_groups=zone_groups,
+            ),
             "answers": answers,
             "today": today,
             "at_ms": at_ms,
             "steps": steps,
             "to_oldest": False,
             "save": save,
+            "refuse": False,
+            "langs": langs or ["en", "de"],
         }
 
     fn_states = make_shifted(through_ms)
+    # Rule 3 today seam: record ends 60 min before the clock's quarter (4 empty quarters).
+    today_rec = fortnight[today_fn]
+    seam_cut_ms = through_ms - 60 * 60_000
+    seam_cut_iso = datetime.fromtimestamp(seam_cut_ms / 1000, timezone.utc).isoformat()
+    today_seam = {
+        **today_rec,
+        "through": seam_cut_iso,
+        "space": [r for r in today_rec["space"] if parse_ms(r["t"]) < seam_cut_ms],
+        "dhw": [r for r in today_rec["dhw"] if parse_ms(r["t"]) < seam_cut_ms],
+        "sun": [r for r in today_rec["sun"] if parse_ms(r["t"]) < seam_cut_ms],
+        "runs": [
+            {**r, "end": min(r["end"], seam_cut_iso)}
+            for r in today_rec["runs"]
+            if parse_ms(r["start"]) < seam_cut_ms
+        ],
+        "totals": {
+            **today_rec["totals"],
+            "known_h": max(0.0, today_rec["totals"]["known_h"] - 1.0),
+            "metered_h": max(0.0, today_rec["totals"]["metered_h"] - 1.0),
+            "priced_h": max(0.0, today_rec["totals"]["priced_h"] - 1.0),
+        },
+    }
+    today_gap_answers = {**fortnight, today_fn: today_seam}
+    clock_q_ms = (now_fn_ms // (15 * 60_000)) * (15 * 60_000)
+
+    none_yet_day = make_empty_day({**fn_empty_tpl, "first": None, "through": None}, today_fn)
     return [
         {
             "name": "yesterday",
@@ -191,6 +241,8 @@ def build_scenarios(answers_dir: Path, raw_plan: dict[str, Any]) -> list[dict[st
             "steps": 2,
             "to_oldest": False,
             "save": False,
+            "refuse": False,
+            "langs": ["en", "de"],
         },
         {
             "name": "save_note",
@@ -201,6 +253,8 @@ def build_scenarios(answers_dir: Path, raw_plan: dict[str, Any]) -> list[dict[st
             "steps": 2,
             "to_oldest": False,
             "save": True,
+            "refuse": False,
+            "langs": ["en", "de"],
         },
         {
             "name": "two_weeks_back",
@@ -211,20 +265,69 @@ def build_scenarios(answers_dir: Path, raw_plan: dict[str, Any]) -> list[dict[st
             "steps": 0,
             "to_oldest": True,
             "save": False,
+            "refuse": False,
+            "langs": ["en", "de"],
         },
         single_day_scenario("three_missing_hours", "hole", steps=2),
         single_day_scenario("missing_day", "before_the_record", steps=2),
         single_day_scenario("day_23h", "change_March", steps=2),
         single_day_scenario("day_25h", "change_October", steps=2),
+        # Additional required states (G45-E revise point 1)
+        {
+            "name": "today",
+            "states": make_shifted(clock_q_ms),
+            "answers": today_gap_answers,
+            "today": today_fn,
+            "at_ms": now_fn_ms,
+            "steps": 1,
+            "to_oldest": False,
+            "save": False,
+            "refuse": False,
+            "langs": ["en", "de"],
+        },
+        {
+            "name": "unread",
+            "states": fn_states,
+            "answers": fortnight,
+            "today": today_fn,
+            "at_ms": now_fn_ms,
+            "steps": 1,
+            "to_oldest": False,
+            "save": False,
+            "refuse": True,
+            "langs": ["en", "de"],
+        },
+        {
+            "name": "none_yet",
+            "states": fn_states,
+            "answers": {today_fn: none_yet_day},
+            "today": today_fn,
+            "at_ms": now_fn_ms,
+            "steps": 1,
+            "to_oldest": False,
+            "save": False,
+            "refuse": False,
+            "langs": ["en", "de"],
+        },
+        single_day_scenario("no_hot_water", "plain_no_hot_water", steps=2),
+        single_day_scenario("no_meter", "house_no_meter_frequency", steps=2),
+        single_day_scenario("partial_meter", "partial_meter", steps=2),
+        single_day_scenario("two_floors", "two_floors", steps=2),
+        single_day_scenario("zone_groups", "zone_groups", steps=2, zone_groups=True),
+        single_day_scenario("no_room_sensor", "house_no_sensor_at_all", steps=2),
+        single_day_scenario("no_solar", "house_meter_one_zone_hot_water", steps=2, include_solar=False, clear_sun=True),
+        single_day_scenario("fi_long_date", "fi_long_date", steps=2, langs=["fi"]),
     ]
 
 
 INSPECT_AND_MOUNT_JS = r"""
 async (cfg) => {
-  const { themeCss, dark, lang, states, answers, today, steps, toOldest, save } = cfg;
+  const { themeCss, dark, lang, states, answers, today, steps, toOldest, save, refuse } = cfg;
+  // Do NOT set `color-scheme: dark` on `html`, so `.day-text` and other controls
+  // prove they carry explicit theme colors rather than leaning on UA defaults.
   const style = document.createElement("style");
   style.textContent =
-    `html{${themeCss};background:var(--primary-background-color);color-scheme:${dark ? "dark" : "light"}}` +
+    `html{${themeCss};background:var(--primary-background-color)}` +
     `body{margin:0;padding:8px;font-family:"Liberation Sans",Arial,sans-serif;color:var(--primary-text-color);` +
     `background:var(--primary-background-color)}` +
     `ha-card{display:block;background:var(--card-background-color);color:var(--primary-text-color);` +
@@ -248,6 +351,7 @@ async (cfg) => {
     callService: async (_domain, _service, data) => {
       const day = data.day || today;
       asked.push(data.day || "today");
+      if (refuse) throw new Error("refused");
       const d = answers[day];
       if (!d) throw new Error("missing fixture day " + day);
       return { response: { days: { e1: d } } };
@@ -322,6 +426,12 @@ MEASURE_JS = r"""
     fg[2] * fg[3] + bg[2] * (1 - fg[3]),
     1,
   ];
+  const fgOf = (el, cs, bg) => {
+    const c = rgba(cs.color);
+    const op = parseFloat(cs.opacity);
+    const a = Number.isFinite(op) ? c[3] * op : c[3];
+    return blend([c[0], c[1], c[2], a], bg);
+  };
   const r2 = (n) => Math.round(n * 100) / 100;
 
   const daybar = dlg.querySelector(".daybar");
@@ -331,7 +441,7 @@ MEASURE_JS = r"""
         const r = el.getBoundingClientRect();
         const cs = getComputedStyle(el);
         const bg = bgOf(el);
-        const fg = blend(rgba(cs.color), bg);
+        const fg = fgOf(el, cs, bg);
         return {
           cls: [...el.classList].join("."),
           tag: el.tagName.toLowerCase(),
@@ -453,6 +563,13 @@ MEASURE_JS = r"""
     }
   }
 
+  const activeEl = root.activeElement;
+  const focusCls = activeEl ? ([...activeEl.classList].join(".") || activeEl.tagName.toLowerCase()) : null;
+  const laneMoreCount = svg ? svg.querySelectorAll(".lane-more").length : 0;
+  const actionedBands = svg ? svg.querySelectorAll(".actioned-band").length : 0;
+  const legendChips = legend ? [...legend.querySelectorAll(".chip")].map((c) => (c.textContent || "").trim()) : [];
+  const legendNotes = [...dlg.querySelectorAll(".legend-note")].map((el) => (el.textContent || "").trim());
+
   return {
     viewportW: window.innerWidth,
     docScrollW: Math.ceil(document.documentElement.scrollWidth),
@@ -464,10 +581,16 @@ MEASURE_JS = r"""
     daybarRect: daybarRect ? { w: r2(daybarRect.width), h: r2(daybarRect.height), right: r2(daybarRect.right) } : null,
     barItems,
     barOverlaps: overlaps,
+    focusCls,
     notes,
     taInfo,
     dlInfo,
     legendInfo,
+    legendChips,
+    legendNotes,
+    laneMoreCount,
+    actionedBands,
+    xTickLabels: xTicks.filter((t) => !t.cls && t.y > (svgRect ? svgRect.bottom - 35 : 0)).map((t) => t.text),
     hasChart: !!svg,
     svgClippedTexts: xTicks.filter((t) => t.clipped).map((t) => t.text),
     svgTextOverlaps: svgOverlaps,
@@ -496,22 +619,25 @@ def main() -> int:
     if args.chrome:
         launch_kw["executable_path"] = args.chrome
 
+    from playwright.sync_api import sync_playwright
+
     with sync_playwright() as p:
         browser = p.chromium.launch(**launch_kw)
         try:
             for sc in scenarios:
                 for width in (360, 1000):
                     for theme in ("light", "dark"):
-                        for lang in ("en", "de"):
+                        for lang in sc["langs"]:
                             fname = f"{sc['name']}_{width}_{theme}_{lang}.png"
                             out_path = args.out / fname
+                            locale_map = {"de": "de-DE", "fi": "fi-FI", "en": "en-US"}
                             ctx = browser.new_context(
                                 viewport={"width": width, "height": 900},
                                 device_scale_factor=1,
                                 color_scheme=theme,
                                 reduced_motion="reduce",
                                 timezone_id="Europe/Stockholm",
-                                locale="de-DE" if lang == "de" else "en-US",
+                                locale=locale_map.get(lang, "en-US"),
                             )
                             ctx.clock.set_fixed_time(datetime.fromtimestamp(sc["at_ms"] / 1000, timezone.utc))
                             page = ctx.new_page()
@@ -532,10 +658,11 @@ def main() -> int:
                                         "steps": sc["steps"],
                                         "toOldest": sc["to_oldest"],
                                         "save": sc["save"],
+                                        "refuse": sc["refuse"],
                                     },
                                 )
                                 scrolls_at_900 = info["dlgScrollH"] > info["dlgClientH"] + 2
-                                target_h = max(420, min(2200, info["dlgScrollH"] + 80))
+                                target_h = max(420, min(2200, int((info["dlgScrollH"] + 100) / 0.90)))
                                 if target_h != 900:
                                     page.set_viewport_size({"width": width, "height": target_h})
                                     page.wait_for_timeout(80)

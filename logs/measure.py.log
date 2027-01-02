@@ -1,23 +1,23 @@
 == the day's totals against the ledger's running totals, two days from a local midnight
-meter, one zone, hot water   kWh  38.475/ 38.475 cost  53.653/ 53.653 ran [10080.0, 10080.0] of 20160 metered 24.0 known 24.0 of 24.0 dhw rows 96 modes ['idle', 'optimizing']
-no sensor at all             kWh  38.000/ 38.000 cost  52.599/ 52.599 ran [10080.0, 10080.0] of 20160 metered 0.0 known 24.0 of 24.0 dhw rows 96 modes ['idle', 'optimizing']
-no meter, frequency          kWh  38.000/ 38.000 cost  52.599/ 52.599 ran [10080.0, 10080.0] of 20160 metered 0.0 known 24.0 of 24.0 dhw rows 96 modes ['idle', 'optimizing']
-two floors, buffer, valve    kWh  38.475/ 38.475 cost  53.653/ 53.653 ran [10080.0, 10080.0] of 20160 metered 24.0 known 24.0 of 24.0 dhw rows 96 modes ['idle', 'optimizing']
-solar cells, fee             kWh  38.475/ 38.475 cost  53.653/ 53.653 ran [10080.0, 10080.0] of 20160 metered 24.0 known 24.0 of 24.0 dhw rows 96 modes ['idle', 'optimizing']
-wood stove and buffer        kWh  38.475/ 38.475 cost  53.653/ 53.653 ran [10080.0, 10080.0] of 20160 metered 24.0 known 24.0 of 24.0 dhw rows 96 modes ['idle', 'optimizing']
-mixing valve written         kWh  38.475/ 38.475 cost  53.653/ 53.653 ran [10080.0, 10080.0] of 20160 metered 24.0 known 24.0 of 24.0 dhw rows 96 modes ['idle', 'optimizing']
-no hot water                 kWh  38.475/ 38.475 cost  53.653/ 53.653 ran [10080.0, 10080.0] of 20160 metered 24.0 known 24.0 of 24.0 dhw rows 96 modes ['idle', 'optimizing']
-capacity tariff              kWh  38.475/ 38.475 cost  53.653/ 53.653 ran [10080.0, 10080.0] of 20160 metered 24.0 known 24.0 of 24.0 dhw rows 96 modes ['idle', 'optimizing']
-room list                    kWh  38.475/ 38.475 cost  53.653/ 53.653 ran [10080.0, 10080.0] of 20160 metered 24.0 known 24.0 of 24.0 dhw rows 96 modes ['idle', 'optimizing']
+meter, one zone, hot water   kWh  38.475/ 38.475 cost  53.653/ 53.653 ran [10080.0, 10080.0] of 20160 metered 24.0 known 24.0 of 24.0 dhw rows 96 modes ['hot_water', 'idle', 'normal', 'pre_heat']
+no sensor at all             kWh  38.000/ 38.000 cost  52.599/ 52.599 ran [10080.0, 10080.0] of 20160 metered 0.0 known 24.0 of 24.0 dhw rows 96 modes ['hot_water', 'idle', 'normal', 'pre_heat']
+no meter, frequency          kWh  38.000/ 38.000 cost  52.599/ 52.599 ran [10080.0, 10080.0] of 20160 metered 0.0 known 24.0 of 24.0 dhw rows 96 modes ['hot_water', 'idle', 'normal', 'pre_heat']
+two floors, buffer, valve    kWh  31.075/ 31.075 cost  43.640/ 43.640 ran [10080.0, 10080.0] of 20160 metered 24.0 known 24.0 of 24.0 dhw rows 0 modes ['idle', 'normal', 'pre_heat']
+solar cells, fee             kWh  38.475/ 38.475 cost  53.653/ 53.653 ran [10080.0, 10080.0] of 20160 metered 24.0 known 24.0 of 24.0 dhw rows 96 modes ['hot_water', 'idle', 'normal', 'pre_heat']
+wood stove and buffer        kWh  38.475/ 38.475 cost  53.653/ 53.653 ran [10080.0, 10080.0] of 20160 metered 24.0 known 24.0 of 24.0 dhw rows 96 modes ['hot_water', 'idle', 'normal', 'pre_heat']
+mixing valve written         kWh  38.475/ 38.475 cost  53.653/ 53.653 ran [10080.0, 10080.0] of 20160 metered 24.0 known 24.0 of 24.0 dhw rows 96 modes ['hot_water', 'idle', 'normal', 'pre_heat']
+no hot water                 kWh  31.075/ 31.075 cost  43.640/ 43.640 ran [10080.0, 10080.0] of 20160 metered 24.0 known 24.0 of 24.0 dhw rows 0 modes ['idle', 'normal', 'pre_heat']
+capacity tariff              kWh  38.475/ 38.475 cost  53.653/ 53.653 ran [10080.0, 10080.0] of 20160 metered 24.0 known 24.0 of 24.0 dhw rows 96 modes ['hot_water', 'idle', 'normal', 'pre_heat']
+room list                    kWh  38.475/ 38.475 cost  53.653/ 53.653 ran [10080.0, 10080.0] of 20160 metered 24.0 known 24.0 of 24.0 dhw rows 96 modes ['hot_water', 'idle', 'normal', 'pre_heat']
 largest difference over 30 runs: kWh 0.0001 cost 0.0 ; kWh summed from the rows' two decimals 0.001
 == rows are the plan's rows
-no key of its own but 'partial', space {'partial', 'ran_s'} hot water {'partial'}
+no key of its own but 'partial', space {'ran_s', 'partial'} hot water {'partial'}
 == clock changes
 October rows 100 of_h 25.0 known_h 25.0 start 2026-10-24T22:00:00+00:00 end 2026-10-25T23:00:00+00:00 each once True in order True
 March rows 92 of_h 23.0 known_h 23.0 start 2027-03-27T23:00:00+00:00 end 2027-03-28T22:00:00+00:00 each once True in order True
 == days with no data, and a part
 before the record    rows 0 runs 0 totals {'space': None, 'dhw': None, 'cost': None, 'ran_s': None, 'of_h': 24.0, 'known_h': 0.0, 'metered_h': 0.0, 'priced_h': 0.0} first row None
-from 09:20 on        rows 59 runs 30 totals {'space': 12.0667, 'dhw': 0.075, 'cost': 18.0556, 'ran_s': 6300.0, 'of_h': 24.0, 'known_h': 14.75, 'metered_h': 14.75, 'priced_h': 14.75} first row 2026-12-01T08:15:00+00:00
+from 09:20 on        rows 59 runs 34 totals {'space': 12.0667, 'dhw': 0.075, 'cost': 18.0556, 'ran_s': 6300.0, 'of_h': 24.0, 'known_h': 14.75, 'metered_h': 14.75, 'priced_h': 14.75} first row 2026-12-01T08:15:00+00:00
 not come yet         rows 0 runs 0 totals {'space': None, 'dhw': None, 'cost': None, 'ran_s': None, 'of_h': 24.0, 'known_h': 0.0, 'metered_h': 0.0, 'priced_h': 0.0} first row None
 a zero where nothing is known: False
 == a hole of three hours in the middle
@@ -30,7 +30,7 @@ day 15 rows 55 known_h 13.75 first 2026-12-01T13:00:00+00:00 through 2026-12-15T
 day 16 rows 0 known_h 0.0 first 2026-12-01T13:00:00+00:00 through 2026-12-15T12:45:00+00:00
 == what the answer weighs and costs
 the plan's memo is left alone: True True
-as rows 43613 bytes, packed 2375 ; as columns 8162 ; ms 2.78 largest 3.69
+as rows 43885 bytes, packed 2426 ; as columns 8162 ; ms 1.28 largest 2.01
 == yesterday's replay beside the day: one interval, one cost
 replay 29.057 over 24.0 h; day 29.0574 over 24.0 h; room None [None, None, None, None]
 == who ran, where the house can tell
@@ -46,6 +46,11 @@ None off 0.0 0.0 -> off
 == a house without hot water, and one with no source of irradiance
 no hot water                 dhw rows 0 total None upper/lower {(False, False)} sun 48 {None}
 two floors, buffer, valve    dhw rows 0 total None upper/lower {(False, False)} sun 48 {None}
+== extra preview fixtures: partial_meter, zone_groups, fi_long_date
+partial_meter metered_h 12.0 known_h 23.75
+zone_groups keys ['down', 'up'] len {'up': 95, 'down': 95}
+fi_long_date 2026-03-11 rows 95
+two_floors upper 90 lower 87 dhw 0
 == the action itself, one house, its own facts
 meter, one zone, hot water   no sun in the plan   keys ['day', 'dhw', 'end', 'first', 'runs', 'space', 'start', 'sun', 'through', 'totals', 'version', 'zones'] as the reader gives it True sun 0 []
 meter, one zone, hot water   sun in the plan      keys ['day', 'dhw', 'end', 'first', 'runs', 'space', 'start', 'sun', 'through', 'totals', 'version', 'zones'] as the reader gives it True sun 48 [None]

@@ -1,64 +1,64 @@
  heatpump-optimizer-card  v12.0.0 
 ok   the inline card asks for nothing and has no day bar 
 ok   the large view's plan has the bar and asks for nothing | &#9664;| The plan| &#9654;|
-today: | &#9664;| Today, Tuesday, December 15| &#9654;| Heating 11.7 kWh · Hot water 0.1 kWh · 17.31 SEK · ran for 1 h 38 min · recorded for 13.75 of 24 hours| Save this day|
+today: | &#9664;| Today, Tuesday, December 15| &#9654;| Heating 11.7 kWh| Hot water 0.1 kWh| 17.31 SEK| ran for 1 h 38 min| recorded for 13.75 h of 24 h| Save this day|
 ok   one question 
 ok   midnight to midnight 2026-12-14T23:00:00.000Z 2026-12-15T23:00:00.000Z
 ok   record then plan, no instant twice, no step missed 97 points
 series of the plan price,dhw_slots,space_slots,outdoor,dhw_temp,house_temp,solar,heat_space,heat_dhw ; of today price,dhw_slots,space_slots,actioned,outdoor,dhw_temp,house_temp,solar,heat_space,heat_dhw
 ok   fourteen days back, each drawn as it was answered, then the arrow is off 14 steps to 2026-12-01; asked 15
-oldest: | &#9664;| Tuesday, December 1| &#9654;| Heating 7.9 kWh · Hot water 0.0 kWh · 12.15 SEK · ran for 1 h 10 min · recorded for 10 of 24 hours| Save this day|
+oldest: | &#9664;| Tuesday, December 1| &#9654;| Heating 7.9 kWh| Hot water &lt;0.1 kWh| 12.15 SEK| ran for 1 h 10 min| recorded for 10 h of 24 h| Save this day|
 ok   a settled day is not asked twice 15
 ok   forward ends at the plan 
 ok   what the pan cannot reach is dropped with the dialog 3
  heatpump-optimizer-card  v12.0.0 
-hover, idle: 01:00 AM / / Electricity price: 0.88 SEK/kWh / / / / DHW heating: 0.1 kW / / / / Space heating: 0 kW / / / / Outdoor temperature: -4 °C / / / / DHW tank temperature: 48 °C / / / / House temperature: 21 °C / / / / Actioned: optimizing, ran 7 of 15 min / / / Charging the tank inside a hot water window / Cheapest hours / 01:00 AM–01:15 AM · Space heating off. Because: / this hour is pricier than the hours the plan uses / /
-hover, running: 12:00 AM / / Electricity price: 0.69 SEK/kWh / / / / DHW heating: 0 kW / / / / Space heating: 1.9 kW / / / / Outdoor temperature: -4 °C / / / / DHW tank temperature: 48 °C / / / / House temperature: 21 °C / / / / Actioned: optimizing, ran 7 of 15 min / / / Cheapest hours /
+hover, idle: 01:00 AM / / Electricity price: 0.88 SEK/kWh / / / / DHW heating: 0.1 kW / / / / Space heating: 0 kW / / / / Outdoor temperature: -4 °C / / / / DHW tank temperature: 48 °C / / / / House temperature: 21 °C / / / / Actioned: hot_water, ran 7 of 15 min / / / Charging the tank inside a hot water window / Cheapest hours / 01:00 AM–01:15 AM · Space heating off. Because: / this hour is pricier than the hours the plan uses / /
+hover, running: 12:00 AM / / Electricity price: 0.69 SEK/kWh / / / / DHW heating: 0 kW / / / / Space heating: 1.9 kW / / / / Outdoor temperature: -4 °C / / / / DHW tank temperature: 48 °C / / / / House temperature: 21 °C / / / / Actioned: pre_heat, ran 7 of 15 min / / / Cheapest hours /
 ok   zoom stays inside the day 
 ok   nothing of now on a past day 
  heatpump-optimizer-card  v12.0.0 
 ok   the sentence and the text come before the file 
-ok   the file is the service's answer 43027 bytes
+ok   the file is the service's answer 43303 bytes
  heatpump-optimizer-card  v12.0.0 
 ok   the pan back reads the same record today,2026-12-14; 96 points, from 2026-12-14T06:45:00.000Z
 ok   one scale across the pan 
 ok   the pan stops at 48 h today,2026-12-14,2026-12-13
  heatpump-optimizer-card  v12.0.0 
-ok   a new plan asks again for today, once, and no quarter is missing between today,today; 96 steps
+ok   a new plan asks again for today, once, leaving rule 3 gap before and none after today,today; 96 steps
  heatpump-optimizer-card  v12.0.0 
 ok   an unsaved try waits while a day is looked at 
  heatpump-optimizer-card  v12.0.0 
-ok   three hours missing window 24 h, 83 points in 2 stretches | | &#9664;| Tuesday, December 1| &#9654;| Heating 15.7 kWh · Hot water 0.1 kWh · 24.25 SEK · ran for 2 h 27 min · recorded for 20.75 of 24 hours| Save this day|
+ok   three hours missing window 24 h, 83 points in 2 stretches | | &#9664;| Tuesday, December 1| &#9654;| Heating 15.7 kWh| Hot water 0.1 kWh| 24.25 SEK| ran for 2 h 27 min| recorded for 20.75 h of 24 h| Save this day|
  heatpump-optimizer-card  v12.0.0 
-ok   25 hours window 25 h, 100 points in 1 stretches | | &#9664;| Sunday, October 25| &#9654;| Heating 21.5 kWh · Hot water 0.1 kWh · 32.43 SEK · ran for 2 h 55 min| Save this day|
+ok   25 hours window 25 h, 100 points in 1 stretches | | &#9664;| Sunday, October 25 (25 h, 02:00 AM twice)| &#9654;| Heating 21.5 kWh| Hot water 0.1 kWh| 32.43 SEK| ran for 2 h 55 min| Save this day|
  heatpump-optimizer-card  v12.0.0 
-ok   23 hours window 23 h, 92 points in 1 stretches | | &#9664;| Sunday, March 28| &#9654;| Heating 18.6 kWh · Hot water 0.1 kWh · 25.14 SEK · ran for 2 h 41 min| Save this day|
+ok   23 hours window 23 h, 92 points in 1 stretches | | &#9664;| Sunday, March 28 (23 h)| &#9654;| Heating 18.6 kWh| Hot water 0.1 kWh| 25.14 SEK| ran for 2 h 41 min| Save this day|
  heatpump-optimizer-card  v12.0.0 
-ok   recorded from 09:20 window 24 h, 59 points in 1 stretches | | &#9664;| Tuesday, December 1| &#9654;| Heating 12.1 kWh · Hot water 0.1 kWh · 18.06 SEK · ran for 1 h 45 min · recorded for 14.75 of 24 hours| Save this day|
+ok   recorded from 09:20 window 24 h, 59 points in 1 stretches | | &#9664;| Tuesday, December 1| &#9654;| Heating 12.1 kWh| Hot water 0.1 kWh| 18.06 SEK| ran for 1 h 45 min| recorded for 14.75 h of 24 h| Save this day|
  heatpump-optimizer-card  v12.0.0 
-house_capacity_tariff.json               ok price,dhw_slots,space_slots,actioned |  Heating 18.7 kWh · Hot water 0.1 kWh · 24.57 SEK · ran for 2 h 48 min · recorded for 23.75 of 24 hours| Save this day|
+house_capacity_tariff.json               ok price,dhw_slots,space_slots,actioned |  recorded for 23.75 h of 24 h| Save this day|
  heatpump-optimizer-card  v12.0.0 
-house_meter_one_zone_hot_water.json      ok price,dhw_slots,space_slots,actioned,outdoor,dhw_temp,house_temp |  Heating 18.7 kWh · Hot water 0.1 kWh · 24.57 SEK · ran for 2 h 48 min · recorded for 23.75 of 24 hours| Save this day|
+house_meter_one_zone_hot_water.json      ok price,dhw_slots,space_slots,actioned,outdoor,dhw_temp,house_temp |  recorded for 23.75 h of 24 h| Save this day|
  heatpump-optimizer-card  v12.0.0 
-house_mixing_valve_written.json          ok price,dhw_slots,space_slots,actioned,house_temp |  Heating 18.7 kWh · Hot water 0.1 kWh · 24.57 SEK · ran for 2 h 48 min · recorded for 23.75 of 24 hours| Save this day|
+house_mixing_valve_written.json          ok price,dhw_slots,space_slots,actioned,house_temp |  recorded for 23.75 h of 24 h| Save this day|
  heatpump-optimizer-card  v12.0.0 
-house_no_hot_water.json                  ok price,dhw_slots,space_slots,actioned,house_temp |  Heating 18.7 kWh · Hot water 0.1 kWh · 24.57 SEK · ran for 2 h 48 min · recorded for 23.75 of 24 hours| Save this day|
+house_no_hot_water.json                  ok price,space_slots,actioned,house_temp |  recorded for 23.75 h of 24 h| Save this day|
  heatpump-optimizer-card  v12.0.0 
-house_no_meter_frequency.json            ok price,dhw_slots,space_slots,actioned,house_temp |  Heating 16.0 kWh · Hot water 3.0 kWh · 25.16 SEK · ran for 2 h 48 min · energy asked for, not measured · recorded for 23.75 of 24 hours| Save this day|
+house_no_meter_frequency.json            ok price,dhw_slots,space_slots,actioned,house_temp |  recorded for 23.75 h of 24 h| Save this day|
  heatpump-optimizer-card  v12.0.0 
-house_no_sensor_at_all.json              ok price,dhw_slots,space_slots,actioned |  Heating 16.0 kWh · Hot water 3.0 kWh · 25.16 SEK · ran for 2 h 48 min · energy asked for, not measured · recorded for 23.75 of 24 hours| Save this day|
+house_no_sensor_at_all.json              ok price,dhw_slots,space_slots,actioned |  recorded for 23.75 h of 24 h| Save this day|
  heatpump-optimizer-card  v12.0.0 
-house_room_list.json                     ok price,dhw_slots,space_slots,actioned |  Heating 18.7 kWh · Hot water 0.1 kWh · 24.57 SEK · ran for 2 h 48 min · recorded for 23.75 of 24 hours| Save this day|
+house_room_list.json                     ok price,dhw_slots,space_slots,actioned |  recorded for 23.75 h of 24 h| Save this day|
  heatpump-optimizer-card  v12.0.0 
-house_solar_cells_fee.json               ok price,dhw_slots,space_slots,actioned |  Heating 18.7 kWh · Hot water 0.1 kWh · 24.57 SEK · ran for 2 h 48 min · recorded for 23.75 of 24 hours| Save this day|
+house_solar_cells_fee.json               ok price,dhw_slots,space_slots,actioned |  recorded for 23.75 h of 24 h| Save this day|
  heatpump-optimizer-card  v12.0.0 
-house_two_floors_buffer_valve.json       ok price,dhw_slots,space_slots,actioned,house_temp |  Heating 18.7 kWh · Hot water 0.1 kWh · 24.57 SEK · ran for 2 h 48 min · recorded for 23.75 of 24 hours| Save this day|
+house_two_floors_buffer_valve.json       ok price,space_slots,actioned,house_temp |  recorded for 23.75 h of 24 h| Save this day|
  heatpump-optimizer-card  v12.0.0 
-house_wood_stove_and_buffer.json         ok price,dhw_slots,space_slots,actioned,house_temp |  Heating 18.7 kWh · Hot water 0.1 kWh · 24.57 SEK · ran for 2 h 48 min · recorded for 23.75 of 24 hours| Save this day|
+house_wood_stove_and_buffer.json         ok price,dhw_slots,space_slots,actioned,house_temp |  recorded for 23.75 h of 24 h| Save this day|
  heatpump-optimizer-card  v12.0.0 
 ok   an empty day is a sentence and no chart | &#9664;| Today, Sunday, December 20| &#9654;|
  heatpump-optimizer-card  v12.0.0 
-ok   a day opens with no plan today | &#9664;| Monday, December 14| &#9654;| Heating 19.6 kWh · 
+ok   a day opens with no plan today | &#9664;| Monday, December 14| &#9654;| Heating 19.6 kWh| H
  heatpump-optimizer-card  v12.0.0 
 ok   a refused question leaves the plan and says so | &#9664;| The plan| &#9654;|
 ok   and the next press asks again 

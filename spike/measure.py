@@ -6,6 +6,15 @@ from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 source = open(sys.argv[1]).read().split('print("== the record against')[0]  # its houses and its two-day run
+# Emit real optimizer action modes (matching optimizer.py) instead of "optimizing",
+# and do not synthesize DHW draws on houses with dhw_enabled=False.
+source = source.replace(
+    'dhw = (k * minutes // 15) % 24 in (4, 5)',
+    'dhw = bool(cfg.get("dhw_enabled", True)) and (k * minutes // 15) % 24 in (4, 5)',
+).replace(
+    '"mode": "optimizing"',
+    '"mode": ("pre_heat" if kw and price(t) < 0.7 else "normal" if kw else "hot_water" if dhw else "idle")',
+)
 exec(compile(source, "record_houses", "exec"))
 from heatpump_optimizer import accuracy, look_back as lb, plan_rows
 OUT = sys.argv[2]
@@ -120,13 +129,55 @@ print(lb.zone_rows(hist, groups, range(q0, q0 + 10)))
 
 print("== a house without hot water, and one with no source of irradiance")
 none = {}
-exec(compile(source.replace("dhw = (k * minutes // 15) % 24 in (4, 5)", "dhw = False"), "no_hot_water", "exec"), none)
+exec(compile(source.replace('dhw = bool(cfg.get("dhw_enabled", True)) and (k * minutes // 15) % 24 in (4, 5)', "dhw = False"), "no_hot_water", "exec"), none)
 for name in ("no hot water", "two floors, buffer, valve"):
     c, rec, _ = none["house"](name, 30, start=start, days=1)
     c._dhw = None
     d = ask(c, rec, date(2026, 12, 1))
     print(f"{name:28s} dhw rows {len(d['dhw'])} total {d['totals']['dhw']} upper/lower", {(r.get("upper") is not None, r.get("lower") is not None) for r in d["space"]}, "sun", len(d["sun"]), {r["ghi"] for r in d["sun"]})
     json.dump(d, open(f"{OUT}/plain_{name.split(',')[0].replace(' ', '_')}.json", "w"))
+
+print("== extra preview fixtures: partial_meter, zone_groups, fi_long_date")
+c_pm, rec_pm, _ = house("meter, one zone, hot water", 30, start=start, days=1)
+q0_pm = int(start.timestamp()) // 900
+for q in range(q0_pm + 48, q0_pm + 96):
+    rec_pm.ring.cells["metered"][q % dr.QUARTERS] = 0
+d_pm = ask(c_pm, rec_pm, date(2026, 12, 1))
+json.dump(d_pm, open(f"{OUT}/partial_meter.json", "w"))
+print("partial_meter metered_h", d_pm["totals"]["metered_h"], "known_h", d_pm["totals"]["known_h"])
+
+from heatpump_optimizer.room_history import History as _ZoneHist
+c_zg, rec_zg, _ = house("meter, one zone, hot water", 30, start=start, days=1)
+t0_zg = int(start.timestamp()) // 60
+zh = _ZoneHist(
+    times=[t0_zg + 30 * k for k in range(48)],
+    rooms={
+        "up_bed": {"t": [round((20.4 + 0.6 * math.sin(k / 7)) * 100) for k in range(48)]},
+        "down_living": {"t": [round((21.6 + 0.4 * math.cos(k / 6)) * 100) for k in range(48)]},
+    },
+)
+zgroups = [SimpleNamespace(group_id="up", rooms=("up_bed",)), SimpleNamespace(group_id="down", rooms=("down_living",))]
+d_zg = ask(c_zg, rec_zg, date(2026, 12, 1), history=zh, groups=zgroups)
+json.dump(d_zg, open(f"{OUT}/zone_groups.json", "w"))
+print("zone_groups keys", sorted(d_zg["zones"]), "len", {k: len(v) for k, v in d_zg["zones"].items()})
+
+fi_start = datetime(2026, 3, 11, tzinfo=STOCKHOLM).astimezone(timezone.utc)
+c_fi, rec_fi, _ = house("meter, one zone, hot water", 30, start=fi_start, days=1)
+d_fi = ask(c_fi, rec_fi, date(2026, 3, 11))
+json.dump(d_fi, open(f"{OUT}/fi_long_date.json", "w"))
+print("fi_long_date", d_fi["day"], "rows", len(d_fi["space"]))
+
+# Ensure two_floors fixture actually sets thermal_params.two_zone_enabled and populates upper/lower.
+c_2f, rec_2f, _ = house("two floors, buffer, valve", 30, start=start, days=1)
+q0_2f = int(start.timestamp()) // 900
+for q in range(q0_2f, q0_2f + 96):
+    if rec_2f.ring.has(q):
+        i = q - q0_2f
+        rec_2f.ring.cells["room"][q % dr.QUARTERS] = round((21.2 + 0.4 * math.sin(i / 8)) * 100)
+        rec_2f.ring.cells["lower"][q % dr.QUARTERS] = round((19.7 + 0.3 * math.cos(i / 9)) * 100)
+d_2f = ask(c_2f, rec_2f, date(2026, 12, 1), two_zone=True, hot_water=False)
+json.dump(d_2f, open(f"{OUT}/two_floors.json", "w"))
+print("two_floors upper", sum(r.get("upper") is not None for r in d_2f["space"]), "lower", sum(r.get("lower") is not None for r in d_2f["space"]), "dhw", len(d_2f["dhw"]))
 
 print("== the action itself, one house, its own facts")
 import asyncio
