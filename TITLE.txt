@@ -1,0 +1,1 @@
+Savings: the month's saving in parts that add up to it, one length of a month, and a peak window closed by the clock
