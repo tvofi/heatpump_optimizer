@@ -113,7 +113,7 @@ AWAY_ENTITY_KEYS = frozenset({
 #: blanking an internal label a future summary adds is a far cheaper failure
 #: than publishing a household name, and a privacy control fails safe. The away
 #: options' entities go by key whatever their domain (``AWAY_ENTITY_KEYS``).
-TO_REDACT = {CONF_TIBBER_TOKEN, CONF_NAME, *LOCATION_KEYS, *AWAY_ENTITY_KEYS}
+TO_REDACT = {CONF_TIBBER_TOKEN, CONF_NAME, "feel_days", *LOCATION_KEYS, *AWAY_ENTITY_KEYS}  # feel_days: when somebody was home and cold
 
 #: The input watchdog's published keys (the coordinator's input health view).
 INPUT_KEYS = (

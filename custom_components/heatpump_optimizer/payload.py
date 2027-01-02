@@ -186,6 +186,7 @@ RAISED_BY_NOTHING = "none"
 RAISED_BY_FORECAST_MARGIN = "forecast_margin"
 RAISED_BY_ROOM_LIFT = "room_lift"
 RAISED_BY_MOLD_GUARD = "mold_guard"
+RAISED_BY_WISH = "wish"
 
 
 class WhyNowFloor(TypedDict):
