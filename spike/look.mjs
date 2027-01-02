@@ -70,7 +70,7 @@ const plain = (h) => h.replace(/<\/(div|li|span)>/g, " / ").replace(/<[^>]+>/g, 
   ok("one question", asked.join() === "today");
   const w = [c._plot.windowStart, c._plot.windowEnd].map((t) => new Date(t).toISOString());
   ok("midnight to midnight", w[0] === fortnight[todayIs].start.replace("+00:00", ".000Z") && w[1] === fortnight[todayIs].end.replace("+00:00", ".000Z"), w.join(" "));
-  const t = points(c, "space_power").map((p) => p[0]);
+  const t = points(c, "space_slots").map((p) => p[0]);
   ok("record then plan, no instant twice, no step missed", new Set(t).size === t.length && t.every((x, i) => !i || x - t[i - 1] === 900000), `${t.length} points`);
   say("series of the plan", planKeys.join(), "; of today", keys(c).join());
   let steps = 0;
@@ -81,7 +81,7 @@ const plain = (h) => h.replace(/<\/(div|li|span)>/g, " / ").replace(/<[^>]+>/g, 
     await c.dayBar.go(-1);
     names.push(c.dayBar.day);
     const d = fortnight[c.dayBar.day];
-    const drawn = points(c, "space_power").map((p) => p[1]);
+    const drawn = points(c, "space_slots").map((p) => p[1]);
     if (JSON.stringify(drawn) !== JSON.stringify(d.space.map((r) => r.space_power)) || bad(c)) say("FAIL drawn as answered", d.day, drawn.length, bad(c));
   }
   ok("fourteen days back, each drawn as it was answered, then the arrow is off", true, `${steps} steps to ${names.at(-1)}; asked ${asked.length}`);
@@ -98,8 +98,8 @@ const plain = (h) => h.replace(/<\/(div|li|span)>/g, " / ").replace(/<[^>]+>/g, 
   await c.dayBar.go(-1); await c.dayBar.go(-1);
   const d = fortnight[c.dayBar.day];
   const idle = d.space.find((r) => r.reason === "idle_dearer" && r.space_power < 0.1), runs = d.space.find((r) => r.space_power > 1);
-  say("hover, idle:", plain(hover(c, Date.parse(idle.t))).slice(0, 420));
-  say("hover, running:", plain(hover(c, Date.parse(runs.t))).slice(0, 320));
+  say("hover, idle:", plain(hover(c, Date.parse(idle.t))).slice(0, 1200));
+  say("hover, running:", plain(hover(c, Date.parse(runs.t))).slice(0, 1200));
   c.view.zoom(0.5, null); await new Promise((r) => setTimeout(r, 40));
   ok("zoom stays inside the day", c._plot.windowStart >= Date.parse(d.start) && c._plot.windowEnd <= Date.parse(d.end) && c._plot.windowEnd - c._plot.windowStart < 24 * HOUR);
   const big = dialogHtml(c);
@@ -117,7 +117,7 @@ const plain = (h) => h.replace(/<\/(div|li|span)>/g, " / ").replace(/<[^>]+>/g, 
 {
   const { c, asked } = make(); c._onCardClick({});
   c.view.panBy(-30 * HOUR); for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 20));
-  const t = points(c, "space_power").map((p) => p[0]);
+  const t = points(c, "space_slots").map((p) => p[0]);
   ok("the pan back reads the same record", asked.join() === `today,${Object.keys(fortnight).filter((k) => k < todayIs).sort().at(-1)}` && t.every((x, i) => !i || x - t[i - 1] === 900000), `${asked.join()}; ${t.length} points, from ${new Date(t[0]).toISOString()}`);
   ok("one scale across the pan", !!c._series && !bad(c));
   c.view.panBy(-400 * HOUR); for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 20));
@@ -128,8 +128,8 @@ for (const [file, day, label] of [["hole", "2026-12-01", "three hours missing"],
   const at = Date.parse(d.end) + 30 * 60000 + 9 * HOUR;
   const { c } = make({ answers: { [day]: d, x: d }, today: new Date(Date.parse(`${day}T12:00Z`) + 24 * HOUR).toISOString().slice(0, 10), at });
   c._onCardClick({}); await c.dayBar.go(-1); await c.dayBar.go(-1);
-  const sp = c._series.find((s) => s.key === "space_power");
-  const pts = points(c, "space_power");
+  const sp = c._series.find((s) => s.key === "space_slots");
+  const pts = points(c, "space_slots");
   ok(label, c.dayBar.day === day && !bad(c) && (c._plot.windowEnd - c._plot.windowStart) / HOUR === (Date.parse(d.end) - Date.parse(d.start)) / HOUR, `window ${(c._plot.windowEnd - c._plot.windowStart) / HOUR} h, ${pts.length} points in ${sp.lines.length} stretches | ${bar(c)}`);
 }
 for (const file of fs.readdirSync(dir).filter((f) => f.startsWith("house_")).sort()) {
@@ -149,7 +149,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.startsWith("house_")).sor
   for (const st of Object.values(none)) st.attributes.forecast = [];
   const { c } = make({ states: none }); c._onCardClick({}); c.dialog.page = "plan"; c._render();
   await c.dayBar.go(-1); await c.dayBar.go(-1);
-  ok("a day opens with no plan today", points(c, "space_power").length === 96 && dialogHtml(c).includes("chartwrap big"), bar(c).slice(0, 60));
+  ok("a day opens with no plan today", points(c, "space_slots").length === 96 && dialogHtml(c).includes("chartwrap big"), bar(c).slice(0, 60));
 }
 {
   const { c, asked, state } = make({ refuse: true }); c._onCardClick({});

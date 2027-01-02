@@ -79,7 +79,7 @@ for q in range(q0 + 40, q0 + 52):
     rec.ring.cells["lap"][q % dr.QUARTERS] = dr.NONE
 d = ask(c, rec, date(2026, 12, 1))
 hole = d["space"][40:52]
-print("rows", len(d["space"]), "the twelve", {json.dumps({k: v for k, v in r.items() if k not in ("t", "price_known", "partial")}) for r in hole} == {json.dumps({k: None for k in hole[0] if k not in ("t", "price_known", "partial")})}, "known_h", d["totals"]["known_h"], "runs over it", [r for r in d["runs"] if r["start"] < hole[6]["t"] < r["end"]])
+print("rows", len(d["space"]), "the twelve without energy, price or run", len(hole) == 12 and all(r[k] is None for r in hole for k in ("space_power", "price", "ran_s")), "and, after the reading that closed the quarter before, without a temperature", all(r.get(k) is None for r in hole[1:] for k in ("room", "outdoor")), "the row before and after not", all(d["space"][i]["space_power"] is not None for i in (39, 52)), "known_h", d["totals"]["known_h"], "runs over it", [r for r in d["runs"] if r["start"] < hole[6]["t"] < r["end"]])
 json.dump(d, open(f"{OUT}/hole.json", "w"))
 
 print("== fifteen days in a ring of fourteen")
@@ -127,6 +127,24 @@ for name in ("no hot water", "two floors, buffer, valve"):
     d = ask(c, rec, date(2026, 12, 1))
     print(f"{name:28s} dhw rows {len(d['dhw'])} total {d['totals']['dhw']} upper/lower", {(r.get("upper") is not None, r.get("lower") is not None) for r in d["space"]}, "sun", len(d["sun"]), {r["ghi"] for r in d["sun"]})
     json.dump(d, open(f"{OUT}/plain_{name.split(',')[0].replace(' ', '_')}.json", "w"))
+
+print("== the action itself, one house, its own facts")
+import asyncio
+import homeassistant.helpers.config_validation as cv
+cv.date = date.fromisoformat  # the stub has none; Home Assistant has
+from heatpump_optimizer import services
+def call(c, **data):
+    services._loaded_coordinators = lambda hass, entry=None: [("e1", c)]
+    return asyncio.run(services.handle_get_day(None, SimpleNamespace(data=data)))["days"]["e1"]
+for name in ("meter, one zone, hot water", "two floors, buffer, valve"):
+    c, rec, _ = house(name, 30, start=start, days=2)
+    c.integration_version, c.update_interval = "x", timedelta(minutes=30)
+    for data, what in (({}, "no sun in the plan"), ({"solar_forecast": [{"t": "x", "ghi": 1.0}]}, "sun in the plan")):
+        c.data = data
+        a = call(c, day=date(2026, 12, 1))
+        same = {k: v for k, v in a.items() if k not in ("version", "sun")} == {k: v for k, v in ask(c, rec, date(2026, 12, 1)).items() if k != "sun"}
+        print(f"{name:28s} {what:20s} keys {sorted(a)} as the reader gives it {same} sun {len(a['sun'])} {sorted({r['ghi'] for r in a['sun']}, key=str)[:3]}")
+    print("JSON as Home Assistant writes it", len(json.dumps(a)) > 1000)
 
 print("== a temperature that moves: how far the drawn line is from it, in minutes of the curve's own steepest stretch")
 from bisect import bisect_left

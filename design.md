@@ -1,7 +1,7 @@
 # R13-LOOK-BACK: one day back at a time, on the plan's own chart
 
-Base: `handoff-wip/r13-card-helpers` at `4fca91e5d5`, with the day record as built on top (`handoff-wip/r13-day-record` at `3ee691acdd`; its design `0fb1b3e8d284` is approved).
-R13-CARD-HOUSE has pushed nothing yet. Plan: `plan/r13` at `c789cdac7b`, decisions ADR-R13-011 and -012. No finding and no finder harness: the owner's accepted card `look-back`
+Base: `handoff-wip/r13-card-helpers` at `4fca91e5d5` joined with the day record as built, `handoff-wip/r13-day-record` at `3ee691acdd` (its design `0fb1b3e8d284` is approved); they join without a conflict,
+and so does this prototype with `handoff-wip/r13-card-house-wip` at `76c4a1b833`. Plan: `plan/r13` at `c789cdac7b`, decisions ADR-R13-011 and -012. No finding and no finder harness: the owner's accepted card `look-back`
 ("Arrows step back at least two weeks on the same chart: warmth, runs, price and the reason at the time. A button saves a day for a fault report."). The harness is this design's:
 `spike/measure.py` (the answer, ten kinds of house), `spike/look.mjs` (the card over those answers). `spike/prototype.patch` proves the shape and never merges.
 
@@ -39,7 +39,7 @@ Rules the code keeps:
 2. **A day is a window.** Its edges go in as the chart's default window; zoom, pan and hover are the chart's own. The day is a date held as text, moved by dates, so neither midnight nor a clock change moves it. Forward from the day that holds the clock is the plan.
 3. **Whole quarters.** The newest settled quarter is still open and is left out; the plan's own step covers it.
 4. **A reading stands once, when it was taken.** The record writes an interval's one temperature on all its quarters. `readings` keeps one an interval, at its end, so a tank does not warm before its run.
-5. **What ran, not what was asked**, where the house can tell (`on`); else what was asked. A quarter says how many of its minutes ran.
+5. **What ran, not what was asked**, where the house can tell (`on`); else what was asked. The hover box says "ran 7 of 15 min" where a quarter ran in part.
 6. **Unknown is said.** An empty cell breaks the line. A day without rows is a sentence and no chart. The totals say how many hours they rest on, "asked for, not measured" where no meter answered, and never show a zero for nothing known.
 7. **A total is worked out once**, in `look_back.py`, from the cells drawn. The card writes it in the reader's locale. Month figures stay the ledger's.
 8. **Nothing of now on another day**: no tiles, no boost, no what-if, no "now" temperature, no lanes to edit.
@@ -58,8 +58,10 @@ Rules the code keeps:
 | three hours missing | twelve empty rows, "21 of 24 hours", no run drawn across |
 | a day before the record, a day to come | no row, every total empty, no zero |
 | yesterday's replay on the Savings tab against the day, same 24 hours | 29.057 and 29.0574: one figure. The replay counts from its promise's start, the day from midnight, so on a real page the spans differ and each says its own |
-| one answer | 46 KB as rows, 2.4 KB packed as Home Assistant sends it; 1.8 ms of processor time on the test server |
-| the card file | 270 lines shorter with one language, about 190 with six |
+| fourteen days stepped back in the card | each drawn as it was answered, asked once; the arrow rests at the first recorded day; forward ends at the plan |
+| where a temperature is drawn, against a curve that moves | 30 min intervals: 36 minutes off as the record holds it, 7 with one reading an interval; 120 min: 84 and 20 |
+| panning back on the same record | one line, no instant twice, no step missed; stops at 48 h |
+| one answer | 45 KB as rows, 2.5 KB packed as Home Assistant sends it; 1.8 ms of processor time on a calm test server, 2.7 on a busy one |
 
 ## 4. Kinds of house
 
@@ -74,12 +76,12 @@ Rules the code keeps:
 | wood stove, second heat source | the pump's own energy only, as the record has it; the warmth shows in the temperatures |
 | mixing valve read, written or none | no difference: the record holds no valve fact |
 | Off, Away | the mode says so; a run is drawn only if the compressor ran |
-| no source of irradiance | no sun curve. The settled sample holds 0 there, so the record takes the published reading, which is empty |
+| no source of irradiance | no sun curve, as today: the answer has one only where the plan has. A source that does not answer leaves a gap, since the record takes the coordinator's reading and not the settled sample's 0 |
 | intervals from 10 to 120 min | one reading an interval |
 | two pumps | the card asks with its own entry; when it cannot tell which, it shows no day |
 | recorder off | a past where there was none |
 
-**Null control.** Nothing pressed: the folded card and every other page have the same markup, the Plan page differs by the bar alone, and nothing is asked. No solver input moves, so no golden does.
+**Null control, measured** (`card_drift.mjs`, 51 states): 30 are the same byte for byte, the folded card and every page but the large plan among them, because the bar's style travels with the bar as the boost row's does; 16 differ by the bar's nine lines and nothing else; 5 are the pan's own. Nothing pressed, nothing asked. No solver input moves, so no golden does.
 
 ## 5. Privacy, and what a home sees on updating
 
@@ -89,7 +91,7 @@ The record ships two releases earlier, so a home that follows the releases opens
 
 ## 6. Refused, and why
 
-- **Keep the recorder beside the record.** One quarter would have two figures: the recorder's commanded draw, whole on one circuit and without a reason, and the record's settled energy, split, priced and explained. It also keeps 450 lines.
+- **Keep the recorder beside the record.** One quarter would have two figures: the recorder's commanded draw, whole on one circuit and without a reason, and the record's settled energy, split, priced and explained. It also keeps the 530 lines this removes.
 - **Columns in the answer** (8 KB): the card would need the row builder a second time. **A sensor attribute**: stored and sent every cycle for a page opened now and then. **An address to download from**: a second door to the same facts.
 - **The reader on the coordinator**: `coord_footprint` has no room, and nothing there needs it.
 - **Saying that a run was not asked for.** A quarter keeps the action that held it longest, so a run that starts five minutes before a quarter ends would be accused.
