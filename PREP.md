@@ -37,6 +37,8 @@ The group's after-list names 30 groups. I have not compared it with these branch
 
 ## 2. Text that can be corrected now
 
+Already in comments-free-files.patch, against main 33fe6194ce6a, with the code unchanged: edge.py, the two stub files, env_drift 1, env_drift 2, first line, env_drift 3, env_drift 4, env_drift 6, env_drift 7, env_drift 8, env_drift 9, env_drift 10, env_drift 11, env_drift 12, env_drift 15, env_drift 17, gate_lock wait_bound_for, gate_lock needs_lease, first line, gate_lock needs_lease, delivery_status 1, delivery_status 2, delivery_status 3, coverage_ratchet, env_drift 16, card_rig, names, card_rig, count, env_drift 2, standing statement. The numbers are those of the list below. Whatever is not named here is still to be written.
+
 ### tests/env_drift.py, r13 D5-s1-34, 17 units
 
 1. Module docstring, 496c995876 [F]. Now: "So if this tree claims exactly what the baseline claims, same names, same reasons, the list was written ..., and the run fails." Write: "So if this branch edited the file and still claims exactly what the baseline claims, same names, same reasons, the list was written for the baseline's diff rather than this one, and the run fails. A file left byte-identical to the fork point's passes; its lines excuse nothing here." Further down "must leave both lists empty" becomes "must leave both files as it found them", and the condition also names "nor a capture source".
@@ -171,7 +173,7 @@ hastub exceptions.py, r12 D5-k3-137 [U]: async_on_load is async_on_unload.
 
 ## 7. Missing
 
-- The patch holds three of the eight free files. env_drift, gate_lock, card_rig, delivery_status and coverage_ratchet are sentences above, not a patch.
+- The patch touches all eight free files. Not in it: env_drift 5, 13 and 14, the second phrase of env_drift 2, and the reclaim comment of gate_lock (cfb4509a94).
 - Nothing has been run: no test, no ratchet, no probe.
 - No sentences yet for: r12 D5-k1-34, r13 D5-s7-01 (63 units), D5-s7-02 (16), D5-s3-10 (9), D5-s3-59 (21), D5-s10-08 (40), 82 units of D5-s10-06, and card_drift.mjs k2-3.
 - One carry of the group has no seat: late-review-carries.md, line 33, a comment about the requirements CI that is out of date.

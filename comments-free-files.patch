@@ -1,3 +1,77 @@
+diff --git a/tests/card_rig.mjs b/tests/card_rig.mjs
+index 1af0c3d55e..1b9b6ca66b 100644
+--- a/tests/card_rig.mjs
++++ b/tests/card_rig.mjs
+@@ -1,5 +1,5 @@
+ // The shared rig for the Node card harnesses: tests/card.mjs,
+-// tests/setup_qa_render.mjs and tests/card_drift.mjs.
++// tests/card_browser.mjs, tests/setup_qa_render.mjs and tests/card_drift.mjs.
+ //
+ // Issue #101 taught the lesson once: the renderer carried a verbatim copy of
+ // an EARLIER revision of card.mjs's DOM stub and drifted with every
+@@ -7,8 +7,8 @@
+ // does the same for the rest of what a harness needs to run the card in
+ // Node. That is the vm context with its window/document/localStorage/timer shims,
+ // the plan-sensor states built from plan_view.py's payload, the three
+-// setup-page topologies designers review, and the frozen clock. One copy,
+-// three importers, so the markup gate and the test cannot disagree about
++// setup-page topologies designers review, and the frozen clock. One copy
++// for every importer, so the markup gate and the test cannot disagree about
+ // what the card was given.
+ //
+ // Not a test. Excluded from the "every script is wired" accounting in
+diff --git a/tests/coverage_ratchet.py b/tests/coverage_ratchet.py
+index ad6ae4723a..bcb7cd6a0c 100644
+--- a/tests/coverage_ratchet.py
++++ b/tests/coverage_ratchet.py
+@@ -1,8 +1,9 @@
+ #!/usr/bin/env python3
+ """A one-sided ratchet on package statement coverage and on `# pragma: no cover`.
+ 
+-Three numbers, all recorded in ``tests/coverage_budgets.json``, all moving in
+-one direction only.
++The numbers in ``tests/coverage_budgets.json``: the package's floor and its
++ceiling, the count of pragmas, the config flow's floor and the lowest module's
++floor. The floors only rise and the pragmas only fall.
+ 
+ **Coverage tightens until it reaches its ceiling, then stops.** Below the
+ ceiling an improvement must be re-recorded, exactly as ``tests/structure.py``
+diff --git a/tests/delivery_status.py b/tests/delivery_status.py
+index a0123ee279..7331ecebb5 100644
+--- a/tests/delivery_status.py
++++ b/tests/delivery_status.py
+@@ -4,8 +4,9 @@
+ WHY THIS REPLACES A RED TICK
+ ----------------------------
+ `record` (in `.github/workflows/governance.yml`) refuses a merged pull request
+-with no disposition row, and it is correct. `tests/record_status.py` then
+-reported main's `record` conclusion as a red check on every open pull request,
++with no disposition row, and it is correct. `tests/record_status.py`,
++since deleted, then reported main's `record` conclusion as a red check on every
++open pull request,
+ so that the cost of a missing row landed on somebody rather than on nobody.
+ 
+ Measured over main's last 40 commits on 2026-09-12: **`record` concluded
+@@ -22,8 +23,8 @@ while the protocol promises
+ 
+ and #541's root-cause seat already costed the pre-merge alternative and refused
+ it at five false refusals per true one, for exactly that reason. A check that is
+-red 70 % of the time by design is the shape `record_status.py`'s own docstring
+-warns about: the first red one teaches everybody to ignore it.
++red 70 % of the time by design is the shape that script's own docstring
++warned about: the first red one teaches everybody to ignore it.
+ 
+ So the predicate changes rather than the reporting. This measures what the
+ protocol actually promises -- nothing has been waiting too long -- and it
+@@ -33,7 +34,7 @@ tick never was.
+ THE THRESHOLD IS MEASURED, NOT CHOSEN
+ -------------------------------------
+ A rowless merge is OVERDUE once ``STALE_AFTER_COMMITS`` commits have landed on
+-main after it. The unit is commits and not hours for `record_status.py`'s own
++main after it. The unit is commits and not hours for that script's own
+ reason: `record` runs on every push to main, so a quiet week is not staleness,
+ and what makes a row late is the merges that went past it. The number is set
+ from the measurement above -- longest observed streak 8, median 4 -- with room
 diff --git a/tests/edge.py b/tests/edge.py
 index 539cf10481..a7956f9cc1 100644
 --- a/tests/edge.py
@@ -16,6 +90,244 @@ index 539cf10481..a7956f9cc1 100644
  _R3_START = datetime(2026, 1, 15, 0, 0, tzinfo=UTC)
  
  
+diff --git a/tests/env_drift.py b/tests/env_drift.py
+index c59ae7d802..e94adea9e3 100644
+--- a/tests/env_drift.py
++++ b/tests/env_drift.py
+@@ -68,14 +68,16 @@ A claim describes exactly ONE diff, and two rules keep it that way:
+     401db6e and 2248f64 all carry 4.0.0, and the ten v4.0.0 T* tranche
+     merges all carry 3.16.0 (the release they were building towards is
+     in their titles, not in VERSION). Across any of those an inherited
+-    file carries a matching stamp and sails through. So if this tree
+-    claims exactly what the baseline
+-    claims — same names, same reasons — the list was written for the
+-    baseline's diff rather than this one, and the run fails. An empty
+-    list is always fine; it is a statement, not an inheritance. The same
+-    comparison is applied to the card claim file. A three-dot that touches
+-    neither integration Python nor the bundled card must leave both lists
+-    empty -- that is the record-PR rule, and `tests/run.sh` always runs
++    file carries a matching stamp and sails through. So if this branch
++    edited the file and it still claims exactly what the baseline claims
++    — same names, same reasons — the list was written for the baseline's
++    diff rather than this one, and the run fails. A file left
++    byte-identical to the fork point's passes, and its lines excuse
++    nothing here. An empty list is always fine; it is a statement, not an
++    inheritance. The same comparison is applied to the card claim file. A
++    three-dot that touches neither integration Python nor the bundled
++    card nor a capture source must leave both files as it found them.
++    That is the record-PR rule, and `tests/run.sh` always runs
+     `--claims-only` so `GATE_SCOPE=auto` cannot skip it the way it skipped
+     `card_drift.mjs` on #493.
+ 
+@@ -220,9 +222,9 @@ RUNNER_CONDITIONAL_1207 = (
+ #: power_schedule, predicted_cost) under the SkylakeX OpenBLAS kernel
+ #: only. Under Haswell, Sandybridge and Nehalem it is byte-identical, so
+ #: the runner's BLAS, not the diff, decides which runner sees it move.
+-#: MAY_DRIFT_JUDGED_KEYS still fail on it, and `may_drift_error`
+-#: refuses a claim naming it. Remove when drift lanes are pinned to one
+-#: BLAS kernel, or if the owner does not confirm the ruling.
++#: MAY_DRIFT_JUDGED_KEYS still fail on it. A claim naming it suspends this
++#: entry for the release (`_may_drift`). Remove when drift lanes are pinned
++#: to one BLAS kernel, or if the owner does not confirm the ruling.
+ RUNNER_CONDITIONAL_4183 = {
+     "confidence_margins": (
+         "#4183 runner-conditional (SkylakeX kernel), mandate 6893738184, "
+@@ -259,8 +261,9 @@ CARD_JS = os.path.join(
+     "heatpump-optimizer-card.js",
+ )
+ CLAIM_VERSION_MARKER = "claims-for:"
+-#: Declares a SENSITIVE fixture whose drift is judged per machine rather than
+-#: per release. See `_may_drift` for why an ordinary claim cannot do this job.
++#: Declares a ``MAY_DRIFT_ALLOWED`` fixture whose drift is judged per machine
++#: rather than per release. See `_may_drift` for why an ordinary claim cannot
++#: do this job.
+ MAY_DRIFT_MARKER = "may-drift:"
+ VERSION_FILE = "VERSION"
+ #: The git merge driver `.gitattributes` routes both claim files to. See
+@@ -335,7 +338,7 @@ MAY_DRIFT_JUDGED_KEYS = frozenset({
+ #
+ # DRIFT_NO_CACHE=1 skips the cache entirely, read and write.
+ #
+-# How this sits with the may-drift category. Those five fixtures are judged
++# How this sits with the may-drift category. Those fixtures are judged
+ # on whether they moved BETWEEN the two captures, and a cached baseline
+ # changes nothing about that: it is the bytes a capture on this machine
+ # already produced, under a key that pins the interpreter, the installed
+@@ -365,10 +368,11 @@ CACHE_KEEP_DEFAULT = 24
+ #: baseline.
+ WARM_ENV = "DRIFT_WARM_CACHE"
+ 
+-#: Environment variables that can change what a capture computes: the
+-#: timezone and locale, every BLAS/OpenMP threading knob, and the
+-#: interpreter's own switches -- read by libraries, so prefix-matched and a
+-#: knob added upstream is covered without an edit here.
++#: Environment variables that can change what a capture computes. The numpy,
++#: scipy, BLAS/OpenMP and ``LC_`` ones are read by libraries, so they are
++#: matched by prefix and a knob added upstream is covered without an edit
++#: here. The timezone, the language and the interpreter's switches are matched
++#: by exact name below (``CACHE_ENV_NAMES``), so a new one needs an edit.
+ CACHE_ENV_PREFIXES = (
+     "NPY_", "NUMPY_", "SCIPY_",
+     "OPENBLAS_", "MKL_", "OMP_", "NUMEXPR_", "VECLIB_", "BLIS_", "GOTOBLAS_",
+@@ -1448,7 +1452,10 @@ def _claimed_full_at(repo: str, ref: str, relpath: str) -> tuple[str | None, dic
+ 
+ 
+ def _may_drift(repo: str) -> dict[str, str]:
+-    """SENSITIVE fixtures this branch may or may not move, and why.
++    """Fixtures this branch may or may not move, and why.
++
++    The code-declared runner-conditional ones, and every may-drift line of
++    the claim file.
+ 
+     An ordinary claim asserts "this scenario moved". For the five fixtures in
+     ``SENSITIVE`` that assertion is not a property of the branch at all: they
+@@ -1485,7 +1492,7 @@ def _may_drift(repo: str) -> dict[str, str]:
+     Written as comment lines (``# may-drift: <name> -- <reason>``) so that
+     `_claimed`, which reads any non-comment line as a claim, is untouched --
+     and so that the entries stay out of the inherited-claims comparison,
+-    which is right: this is a standing statement about five fixtures, not a
++    which is right: this is a standing statement about a fixture, not a
+     claim about one release's diff, and it does not expire with VERSION.
+     """
+     path = os.path.join(repo, CLAIM_FILE)
+@@ -1522,12 +1529,10 @@ def may_drift_error(
+     a real regression:
+ 
+     * it may only name fixtures in ``MAY_DRIFT_ALLOWED``: the five in
+-      ``SENSITIVE`` this script declares non-reproducible, plus the
+-      owner-sanctioned ``RUNNER_CONDITIONAL_1208`` movers (ruling #1208
+-      comment 208bed25, with its removal condition in each entry) and
+-      the ``RUNNER_CONDITIONAL_1207`` set (owner directive #1207 comment
+-      c1329fe, same removal condition). Anywhere else, a moved fixture
+-      is the branch's doing and has to be claimed;
++      ``SENSITIVE``, which do not reproduce, and the
++      ``RUNNER_CONDITIONAL_*`` sets, each with its ruling and its removal
++      condition at its constant. Anywhere else, a moved fixture is the
++      branch's doing and has to be claimed;
+     * a name cannot be both claimed and may-drift, because the two say
+       different things about the same scenario and only one can be checked.
+     """
+@@ -1612,8 +1617,8 @@ def claim_version_error(repo: str) -> str | None:
+     """Why the claim file is not stamped for this tree — None when it is.
+ 
+     Public on purpose: tests/entities.py calls it too, so the rule holds in
+-    every GOLDEN_MODE, including the strict runs where run.sh skips this
+-    script entirely because the comparison ref is unreachable.
++    every GOLDEN_MODE. Where run.sh skips the capture because the comparison
++    ref is unreachable, its ``--claims-only`` run still applies it.
+     """
+     version = _repo_version(repo)
+     declared, _ = _claimed(repo)
+@@ -2542,8 +2547,9 @@ def record_pr_claims_error(
+     """Why a docs/roster three-dot changed a claim file — None when it did not.
+ 
+     If the three-dot touches neither integration Python nor the bundled
+-    card, it cannot have moved a claimed fixture, so it must leave both
+-    files EXACTLY AS IT FOUND THEM -- in either direction.
++    card nor a capture source (``CAPTURE_SOURCES``), it cannot have moved a
++    claimed fixture. So it must leave both files EXACTLY AS IT FOUND THEM --
++    in either direction.
+ 
+     The rule used to be "both lists must be empty", and that is the same
+     rule whenever the baseline claims nothing, which is why every existing
+@@ -2588,8 +2594,7 @@ def three_dot_files(repo: str, ref: str) -> list[str]:
+     ``stdout`` without ``returncode`` returned an EMPTY list for a failure and
+     for a genuinely unchanged tree alike, and the caller reads empty as "no file
+     needs a claim". Measured: a ref that RESOLVES but shares no history with
+-    HEAD -- a shallow clone with graft roots is exactly that, and this
+-    repository's own handover records the shape as trap 11 -- makes
++    HEAD -- a shallow clone with graft roots is exactly that -- makes
+     ``git diff ref...HEAD`` exit 128 with "no merge base", and
+     ``check_claims_hygiene`` then returned None, which is its all-clear.
+     The caller's ``_rev`` guard does not cover it: ``_rev`` asks whether the ref
+@@ -2637,8 +2642,8 @@ def stale_claims_judged(repo: str, ref: str) -> bool:
+ #: never at column 0.
+ RUNNER_CONDITIONAL_INSTANCE_MARKER = "996-instance:"
+ 
+-#: How many recorded instances the 2026-09-13 decision priced before
+-#: declining the grammar extension: v5.1.7's search-path chaos and #992's
++#: The instance count at which the 2026-09-13 decision to decline the grammar
++#: extension reopens. It priced two: v5.1.7's search-path chaos and #992's
+ #: valve_storage_small_tank, both seeded into the #996 thread as marker
+ #: lines. The thread is the ledger; this constant is only the threshold.
+ RUNNER_CONDITIONAL_REOPEN_AT = 3
+@@ -2654,9 +2659,10 @@ def branch_authored_stale_claims(
+     line: the line exists because the branch's own evidence expected drift,
+     and this capture found none. A claim the baseline already carries --
+     same name, same reason lines -- was written for another diff; that is
+-    yesterday's staleness, it keeps the generic message, and an exactly
+-    inherited list never gets this far (`inherited_claims_error` refuses it
+-    first, in the modes that check). A rewritten or ADDED reason line is a
++    yesterday's staleness and it keeps the generic message. A list edited
++    but still the baseline's never gets this far (`inherited_claims_error`
++    refuses it), and `excusing_claims` drops lines the branch did not write.
++    A rewritten or ADDED reason line is a
+     rewritten claim (#1255's parse), so it counts as authored; a baseline
+     with no claim file at all cannot have written any of them.
+     """
+@@ -2955,9 +2961,9 @@ def main() -> int:
+ 
+     if len(sys.argv) >= 2 and sys.argv[1] == "--fixtures":
+         # Levels 1-3 against the committed fixtures and nothing else: no
+-        # reference tree, no baseline capture, no claim file. What the
+-        # nightly runs for its level 3 report, and what a human runs before
+-        # and after `golden.py --record`.
++        # reference tree, no baseline capture, no claim file. What a human
++        # runs before and after `golden.py --record`. The nightly's level 3
++        # report is `--all` with DRIFT_VALUE_REPORT=1 instead.
+         repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+         rest = sys.argv[2:]
+         return check_fixtures(repo, rest[0] if rest else None)
+@@ -3127,9 +3133,9 @@ def main() -> int:
+ 
+     tmp = tempfile.mkdtemp(prefix="env_drift_")
+     # The worktree is built even on a hit: it costs a second or two against
+-    # the twenty minutes the capture costs, and it keeps the inherited-claims
+-    # check reading the baseline's claim file from a real checkout, exactly as
+-    # it did before there was a cache.
++    # the twenty minutes the capture costs, and `stamp_claims_error` below
++    # reads the baseline's VERSION from it. The baseline's claim files are read
++    # with `git show` (`_claimed_at`), not from here.
+     # Checked out at the SHA the key was computed from, not at the ref NAME.
+     # These two are resolved a second or so apart -- long enough for a
+     # `git fetch` in another worktree sharing this .git to move origin/main
+diff --git a/tests/gate_lock.py b/tests/gate_lock.py
+index 78f6107709..590da28e5c 100644
+--- a/tests/gate_lock.py
++++ b/tests/gate_lock.py
+@@ -638,9 +638,10 @@ def _speed_scale() -> float:
+ 
+ 
+ def wait_bound_for(scope_run: str) -> float:
+-    """The wait bound for the script(s) in run.sh's SCOPE_RUN file: the longest
+-    recorded duration among them, so a bound is never shorter than the run it
+-    waits behind; ``LEASE_SECONDS`` when a name is unnamed or unrecorded.
++    """The wait bound for the script(s) a scope file names (run.sh's ``leased``
++    writes one per step): the longest recorded duration among them, so a bound
++    is never shorter than the run it waits behind. It is ``LEASE_SECONDS`` when
++    a name is unnamed or unrecorded.
+     Scaled by ``host_probe.runner_speed_factor`` when ``HPO_PROBE_S`` is set."""
+     scale = _speed_scale()
+     try:
+@@ -1078,13 +1079,14 @@ def _recorded_seconds(script: str) -> float | None:
+ 
+ 
+ def needs_lease(scope_run: str) -> str:
+-    """``lease``, ``slot`` or ``none`` for the script(s) in run.sh's SCOPE_RUN.
++    """``lease``, ``slot`` or ``none`` for the script(s) a scope file names.
+ 
+     The rule (gate-scoping.md): a script that MEASURES the machine runs alone,
+     under the exclusive lease; one that is multi-minute CPU-bound joins the
+-    four slots; one that takes seconds runs unleased. ``scope_run`` is run.sh's
+-    SCOPE_RUN file; empty means MODE: FULL, whose suite carries stress.py, so
+-    an empty scope is the exclusive lease.
++    four slots; one that takes seconds runs unleased. ``scope_run`` is the
++    path of that file: run.sh's ``leased`` writes one per step, holding that
++    step's one script, and never asks for a step without a script. An empty
++    path or an unreadable file is the exclusive lease.
+ 
+     Two fail-closed arms, deliberately different. A scope that names a
+     MACHINE_MEASURING script is leased whatever the recordings say. And a name
 diff --git a/tests/hastub/homeassistant/components/sensor.py b/tests/hastub/homeassistant/components/sensor.py
 index 0358c998ca..57863e34a0 100644
 --- a/tests/hastub/homeassistant/components/sensor.py

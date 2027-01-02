@@ -12,7 +12,7 @@ Read at main 33fe6194ce6a. [M] I checked it against the code there. [F] it rests
 5. [F] tests/features_model.py has a check after a return; it never runs. r13 D5-s10-01.
 6. [F] tests/features.py has two refill-coil checks that compare one call with itself. r13 D5-s7-02.
 7. [M] The group has two lists: 84 round-12 findings in the live roster, 80 round-13 findings in the plan. Some id strings are in both. A builder who reads only the roster misses half.
-8. [M] Two comments in the test stubs call 2025.2.0 the declared floor; hacs.json says 2025.6.0. In the patch.
+8. [M] Comments in the eight files no branch touches: the patch corrects them, the code is unchanged (syntax tree compared). Two of them call 2025.2.0 the declared floor; hacs.json says 2025.6.0.
 9. Some 300 units of comment text are false or stale, most of them line numbers that have moved. PREP.md gives the sentences I have.
 
 ## Followed and found right
@@ -26,4 +26,4 @@ Read at main 33fe6194ce6a. [M] I checked it against the code there. [F] it rests
 - Whether the branches in flight already change the comments listed.
 - Whether another group owns the code faults 1 to 6.
 
-Left: the patch for env_drift, gate_lock, card_rig, delivery_status and coverage_ratchet; the tests for faults 1 and 3 run once; the unread sentences; the requirements-CI carry.
+Left: env_drift items 5, 13 and 14 and one gate_lock comment; the fixes for the code faults; the unread sentences; the requirements-CI carry.
