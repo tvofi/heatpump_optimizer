@@ -1,0 +1,393 @@
+"""One temperature ceiling a room and block of the day, and whether the house gains by them.
+
+In a house without a throttling valve a room that is warm enough still takes
+its part of the pump's heat. A lower setpoint on its thermostat sends that heat to
+the rooms that need it. This module plans those setpoints, and nothing acts on
+them yet: the result is shown in diagnostics, and the plan that runs is the
+one it always was.
+
+ONE RUN (:func:`choose`). The *first plan* is the pump's heat with every
+thermostat where it was found. Then, with that heat held, the ceilings that cost least, and the
+pump solved again beside them: the *candidate*. The last run's ceilings, moved on, give a second one.
+
+THE JUDGE takes a candidate only if it gains ``MARGIN`` of the plan's objective
+twice: by the objective itself, and again with the heat left at the day's end at what it is worth
+to the day after (:func:`worth`), not at the price of electricity. In a house short of heat it is worth far more.
+
+WHEN. After the live plan is published, once a block of the day, in the worker
+process (:func:`review`). Another solve's or a person's ask ends the run, and it is tried again next cycle.
+
+A house without a room chosen for control (:func:`controlled`) is never read. :func:`refusal` names the others that stay out.
+
+Pure but for :func:`review`, whose reads and effects are handed in: no Home Assistant import.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+import math
+from collections.abc import Awaitable, Callable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from functools import partial
+from typing import TYPE_CHECKING, Any, NamedTuple, NoReturn, Protocol
+from weakref import WeakKeyDictionary
+
+import numpy as np
+from scipy.optimize import minimize
+
+from . import mixing_valve, slot_drivers, solve_gate
+from .emitters import nzone_start_uas
+from .optimizer import HeatPumpOptimizer, SolveInputs
+from .room_law import BAND_K, RoomLaw, Thermostat, command_shift
+from .thermal_model import ThermalModel, WeatherSeries, _nzone_pump_heat
+from .zone_groups import with_zone_temperatures, zone_arrays, zone_temperatures
+from .zone_solver import schedule_targets, zone_configs
+
+if TYPE_CHECKING:
+    from .entry_config import EntryConfig
+    from .solve_record import SolveRecord
+    from .thermal_model import ThermalParameters
+    from .zone_groups import ZoneGroupSpec
+
+_LOGGER = logging.getLogger(__name__)
+
+#: Hours of a block. A thermostat's setpoint falls at most once in one, so a day wears its battery four times.
+BLOCK_HOURS = 6
+#: The gain, in parts of the plan's objective, under which ceilings are left alone: two houses short of heat lost by less.
+MARGIN = 0.01
+#: A thermostat's own step, kelvin. Ceilings are rounded up to it: more heat is the safe side.
+SETPOINT_STEP_K = 0.5
+#: How far a ceiling, and a node's start, is moved to see what it changes, kelvin.
+_CEILING_PROBE_K, _NODE_PROBE_K = 1e-3, 0.05
+_DESCENT = {"maxiter": 60, "ftol": 1e-6}
+
+
+def controlled(group: ZoneGroupSpec) -> bool:
+    """Whether a person chose this group's one thermostat for control: one room, one thermostat."""
+    slot = group.actuation_slot
+    return slot is not None and slot.control_mode == "climate" and len(group.rooms) == 1 == len(slot.climate_entities)
+
+
+def refusal(p: ThermalParameters, config: EntryConfig, *, cooling: bool) -> str | None:
+    """Why this house plans no ceilings, or None: its plumbing, or a pump that would not follow the plan."""
+    shares = [0.0 if g.actuation_slot is None else g.actuation_slot.min_flow_share for g in p.zone_groups]
+    return next((why for why, holds in (
+        ("throttled_valve", mixing_valve.is_throttling(p.mixing_valve_mode)),
+        ("minimum_flow", sum(shares) < 1.0),
+        ("pump_not_driven", cooling or config.pump_duty_mode != "control"
+         or (bool(config.space_setpoint_entity) and config.space_setpoint_unit == "indoor")),
+    ) if holds), None)
+
+
+class Ceilings(NamedTuple):
+    """The setpoints a day may use, ``[blocks, K]`` degC: as ``found``, and between ``low`` and ``high`` where ``ours``, ``[K]``."""
+
+    found: np.ndarray
+    low: np.ndarray
+    high: np.ndarray
+    ours: np.ndarray
+
+
+class Day(Protocol):
+    """One day of one house, as :func:`choose` asks about it. ``House`` is the product's; the tests bring a plant of their own."""
+
+    ceilings: Ceilings
+
+    def pump(self, start: np.ndarray, setpoints: np.ndarray, whole: bool) -> tuple[np.ndarray, float]:
+        """The heat plan that costs least under ``setpoints``, searched from ``start``, and its objective."""
+
+    def scores(self, heat: np.ndarray, setpoints: np.ndarray) -> np.ndarray:
+        """The objective of ``heat`` under each of ``setpoints``, ``[B, blocks, K]``."""
+
+    def warmest(self, heat: np.ndarray) -> np.ndarray:
+        """Each room's highest temperature in each block under ``heat`` and the thermostats as found, ``[blocks, K]``."""
+
+    def played(self, heat: np.ndarray, setpoints: np.ndarray, moved: tuple[int, float] | None = None) -> tuple[float, np.ndarray]:
+        """What the day costs without its credit for heat left over, and where each node ends; with node ``moved[0]`` started ``moved[1]`` K off."""
+
+
+class Choice(NamedTuple):
+    """What :func:`choose` settled on: the heat plan, its ceilings or None, and the best candidate's gain over the first plan."""
+
+    heat: np.ndarray
+    ceilings: np.ndarray | None
+    gain: float
+
+
+def _least_cost_ceilings(day: Day, heat: np.ndarray, start: np.ndarray) -> np.ndarray:
+    """The ceilings that cost least with ``heat`` held, by descent from ``start``, rounded up to a thermostat's step.
+
+    The last block is probed first, so that the probes of a block share the walk up to it."""
+    found, low, high, ours = day.ceilings
+    places = [(b, k) for b in reversed(range(len(found))) for k in np.flatnonzero(ours).tolist()]
+    probes = np.zeros((len(places) + 1, *found.shape))
+    for row, place in enumerate(places, 1):
+        probes[(row, *place)] = _CEILING_PROBE_K
+    at = tuple(np.array(places).T)
+
+    def slope(free: np.ndarray) -> tuple[float, np.ndarray]:
+        setpoints = found.copy()
+        setpoints[at] = free
+        costs = day.scores(heat, setpoints + probes)
+        return float(costs[0]), (costs[1:] - costs[0]) / _CEILING_PROBE_K
+
+    begun = np.clip(start, low, high)[at]
+    best = minimize(slope, begun, jac=True, method="L-BFGS-B", bounds=list(zip(low[at], high[at])), options=_DESCENT).x
+    out = found.copy()
+    out[at] = np.minimum(np.ceil(best / SETPOINT_STEP_K - 1e-9) * SETPOINT_STEP_K, high[at])
+    return out
+
+
+def worth(day: Day, heat: np.ndarray, ends: np.ndarray) -> np.ndarray:
+    """What a kelvin in each node is worth at a day's start, if every later day is like this one and ``heat`` runs in each.
+
+    A kelvin changes what its own day costs, and what is left of it at the end changes the next: ``worth = saved + carried @ worth``,
+    by each node moved a little to both sides. ``ends`` names the nodes."""
+    saved, carried = np.empty(len(ends)), np.empty((len(ends), len(ends)))
+    for node in range(len(ends)):
+        up, down = (day.played(heat, day.ceilings.found, (node, step)) for step in (_NODE_PROBE_K, -_NODE_PROBE_K))
+        saved[node] = (down[0] - up[0]) / (2.0 * _NODE_PROBE_K)
+        carried[node] = (up[1] - down[1]) / (2.0 * _NODE_PROBE_K)
+    return np.asarray(np.linalg.solve(np.eye(len(ends)) - carried, saved))
+
+
+def choose(day: Day, start: np.ndarray, last: np.ndarray | None, whole: bool) -> Choice:
+    """The first plan, or the best candidate the judge takes. ``start`` is the heat plan in hand, ``last`` the ceilings
+    that ran with it, ``whole`` asks for the pump's whole search instead of one from the plan in hand."""
+    found = day.ceilings.found
+    first, cost = day.pump(start, found, whole)
+    candidates = []
+    for heat, begun in [(first, day.warmest(first)), *([] if last is None else [(start, last)])]:
+        setpoints = _least_cost_ceilings(day, heat, begun)
+        candidates.append((*day.pump(heat, setpoints, whole), setpoints))
+    candidates.sort(key=lambda one: one[1])
+    gain, margin = cost - candidates[0][1], MARGIN * abs(cost)
+    if gain > margin:
+        paid, ends = day.played(first, found)
+        kelvin = worth(day, first, ends)
+        for heat, objective, setpoints in candidates:
+            other, left = day.played(heat, setpoints)
+            if cost - objective > margin and paid - other + float(kelvin @ (left - ends)) > margin:
+                return Choice(heat, setpoints, cost - objective)
+    return Choice(first, None, gain)
+
+
+@dataclass(frozen=True)
+class RoomPlan:
+    """One finished run: the heat plan, kW by the horizon's steps, and the setpoints beside it, ``[n, K]`` degC, None where the first plan stood."""
+
+    start: Any
+    step_hours: float
+    heat: np.ndarray
+    ceilings: np.ndarray | None
+    gain: float
+    command_shift: np.ndarray | None
+
+    def moved_on(self, start: Any, steps: int) -> tuple[np.ndarray, np.ndarray | None]:
+        """Its heat and ceilings for a horizon of ``steps`` from ``start``: past its own end, the same clock time a day before."""
+        day = round(24.0 / self.step_hours)
+        at = np.arange(steps) + round((start - self.start).total_seconds() / 3600.0 / self.step_hours)
+        over = np.maximum(0, -((len(self.heat) - 1 - at) // day))
+        at = np.clip(at - over * day, 0, len(self.heat) - 1)
+        return self.heat[at], None if self.ceilings is None else self.ceilings[at]
+
+
+class Ask(NamedTuple):
+    """What a run is given besides the live solve's own optimizer and inputs: today's plan, kW, the thermostats, the last run."""
+
+    heat: np.ndarray
+    hot_water: np.ndarray | None
+    thermostats: tuple[Thermostat, ...]
+    last: RoomPlan | None
+
+
+class House:
+    """A :class:`Day` of the product: its own solver, objective and walk, on the horizon ``h`` of a solve. The hot-water plan stands as it is."""
+
+    def __init__(self, optimizer: HeatPumpOptimizer, h: Any, ask: Ask) -> None:
+        self.opt, self.h, self.hot_water = optimizer, h, ask.hot_water
+        p = optimizer.model.params
+        blocks = np.asarray(h.step_hours) // BLOCK_HOURS
+        self.block = np.cumsum(np.diff(blocks, prepend=blocks[0]) != 0)
+        said = [(-math.inf if t.off else math.inf if t.setpoint_c is None else t.setpoint_c) for t in ask.thermostats]
+        ours = np.array([controlled(g) and t.answers and not t.off for g, t in zip(p.zone_groups, ask.thermostats)])
+        slots = [(g.actuation_slot, t) for g, t in zip(p.zone_groups, ask.thermostats)]
+        flow = np.array([slot.min_flow_share if slot is not None and t.answers else 0.0 for slot, t in slots])
+        self.law = RoomLaw(np.empty(0), np.array(nzone_start_uas(p)), flow, ours)
+        self.slabs = np.flatnonzero(zone_arrays(p.zones).is_slab)
+        self.ceilings = self._bounds(said, ours)
+
+    def _bounds(self, said: list[float], ours: np.ndarray) -> Ceilings:
+        """A ceiling takes surplus and never heat a room still asks for: at least the warmest a person wants there on any day, away left
+        out, and half the thermostat's band, where it stands fully open; at most the room's maximum. Heat the pump cannot turn down needs every emitter: the maximum."""
+        count = int(self.block[-1]) + 1
+        own = zone_configs(replace(self.opt.config, zone_bands=()))
+        high = np.array([one.max_temp for one in own])
+        low = np.array([max(t for t in schedule_targets(one).values() if t is not None) for one in own]) + 0.5 * BAND_K
+        high = np.tile(np.maximum(low, high), (count, 1))
+        free = np.zeros(len(self.block)) if self.h.external_heat_kw is None else np.asarray(self.h.external_heat_kw)
+        given = np.array([np.any(free[self.block == b] > 0.0) for b in range(count)])
+        return Ceilings(np.tile(said, (count, 1)), np.where(given[:, None], high, low), high, ours)
+
+    def under(self, setpoints: np.ndarray, **changed: Any) -> Any:
+        """The horizon with the thermostats at ``setpoints``, ``[..., blocks, K]``."""
+        return replace(self.h, rooms=self.law._replace(ceilings=setpoints[..., self.block, :]), **changed)
+
+    def pump(self, start: np.ndarray, setpoints: np.ndarray, whole: bool) -> tuple[np.ndarray, float]:
+        # ``few_starts`` is R13-QUICK-SOLVE's: the plan in hand beside the one best usual start. Without it every solve is whole.
+        few = {"few_starts": True} if not whole and hasattr(self.h, "few_starts") else {}
+        if self.hot_water is None:
+            plan = self.opt._optimize_space_only(self.under(setpoints, extra_starts=(start,), **few))
+            heat, objective, status = np.asarray(plan.power_schedule, dtype=float), plan.objective_value, plan.status
+        else:
+            h = self.under(setpoints, extra_starts=(start,) if whole else None)
+            _, one, batch, _ = self.opt._solve_objectives(h)
+            heat, status, objective = self.opt._solve_space(
+                self.hot_water, None if whole else start, h, self.opt.model.params.max_electrical_power, start, start, one, batch)
+        if status.startswith("failed"):
+            raise RuntimeError(f"the room plan's pump solve {status}")
+        return heat, objective
+
+    def _beside(self) -> tuple[Any, ...]:
+        """What the objective takes after the space plan: the hot water's, and the availability its last solve was scored with."""
+        return () if self.hot_water is None else (self.hot_water, self.opt._space_avail)
+
+    def scores(self, heat: np.ndarray, setpoints: np.ndarray) -> np.ndarray:
+        rows = np.broadcast_to(heat, (len(setpoints), len(heat)))
+        return np.asarray(self.opt._solve_objectives(self.under(setpoints))[2](rows, *self._beside()))
+
+    def _rooms(self, h: Any, heat: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Every room's air and every node's temperature through the day, ``[..., n + 1]``."""
+        walk = self.opt._zone_walk(h, heat, self.hot_water)
+        assert walk is not None  # a house with a room chosen for control has zone groups
+        return walk[0], np.concatenate([walk[0], walk[1][self.slabs]])
+
+    def warmest(self, heat: np.ndarray) -> np.ndarray:
+        air = self._rooms(self.under(self.ceilings.found), heat)[0][:, 1:]
+        return np.array([air[:, self.block == b].max(axis=1) for b in range(len(self.ceilings.found))])
+
+    def played(self, heat: np.ndarray, setpoints: np.ndarray, moved: tuple[int, float] | None = None) -> tuple[float, np.ndarray]:
+        h = self.under(setpoints)
+        if moved is not None:
+            p, (node, kelvin) = self.opt.model.params, moved
+            air, slab = (np.array(t, dtype=float) for t in zone_temperatures(p, h.initial_state))
+            if node < len(air):
+                air[node] += kelvin
+            else:
+                slab[self.slabs[node - len(air)]] += kelvin
+            h = replace(h, initial_state=with_zone_temperatures(p, h.initial_state, air, slab))
+        score = slot_drivers.scored(self.opt._solve_objectives(h)[1], heat, *self._beside())
+        return score.total - score.terms[("end_heat", "")], self._rooms(h, heat)[1][:, -1]
+
+    def plan(self, choice: Choice) -> RoomPlan:
+        """``choice`` by the horizon's steps, with what the pump would have to be told."""
+        setpoints, shift = None, None
+        if choice.ceilings is not None:
+            h, model, setpoints = self.under(choice.ceilings), self.opt.model, choice.ceilings[self.block]
+            level = choice.heat if self.hot_water is None else choice.heat + self.hot_water
+            heat_kw = _nzone_pump_heat(model, choice.heat[None], level[None], WeatherSeries.from_horizon(h)).known
+            air, nodes = self._rooms(h, choice.heat)
+            assert heat_kw is not None  # no valve throttles here, so no tank is read
+            shift = command_shift(model, h.rooms, heat_kw[:, 0], air[:, :-1], nodes[zone_arrays(model.params.zones).heated, :-1])
+        return RoomPlan(self.h.start_time, self.h.dt, choice.heat, setpoints, choice.gain, shift)
+
+
+class _Planned(Exception):
+    """Carries the finished run out of ``optimize``, as ``whatif.reference_cost`` carries its price."""
+
+
+def _in_its_place(ask: Ask, optimizer: HeatPumpOptimizer, h: Any, planner: Any) -> NoReturn:
+    """The run, in the place of the live solve's descent on its own horizon ``h``. The first run of a day searches whole."""
+    house, heat, ceilings, whole = House(optimizer, h, ask), ask.heat, None, True
+    if ask.last is not None:
+        whole = ask.last.start.date() != h.start_time.date()
+        heat, by_step = ask.last.moved_on(h.start_time, h.n_steps)
+        if by_step is not None:
+            ceilings = by_step[np.unique(house.block, return_index=True)[1]]
+    raise _Planned(house.plan(choose(house, heat, ceilings, whole)))
+
+
+def plan_rooms(optimizer: HeatPumpOptimizer, inputs: SolveInputs, ask: Ask) -> RoomPlan:
+    """One run on the live solve's own ``inputs``. Picklable, for the worker process."""
+    try:
+        optimizer.optimize(inputs=replace(inputs, instead=partial(_in_its_place, ask)))
+    except _Planned as done:
+        plan: RoomPlan = done.args[0]
+        return plan
+    raise RuntimeError("the solve ended before the room plan was made")
+
+
+@dataclass
+class RoomShadow:
+    """One coordinator's last run, in memory: a restart begins with a whole search."""
+
+    plan: RoomPlan | None = None
+    #: Why there are no ceilings: ``refusal``'s, ``shortened_plan``, ``too_slow``, ``no_gain``; None while there are, or nothing ran yet.
+    reason: str | None = None
+    #: The day and block the last finished run belongs to.
+    block: Any = None
+    #: The last setpoint each group reported, for a thermostat that falls silent.
+    setpoints: dict[str, float] = field(default_factory=dict)
+
+
+_SHADOWS: WeakKeyDictionary[Any, RoomShadow] = WeakKeyDictionary()
+
+
+def shadow_for(owner: Any) -> RoomShadow:
+    """``owner``'s shadow, created on first use."""
+    return _SHADOWS.setdefault(owner, RoomShadow())
+
+
+def _remembered(shadow: RoomShadow, groups: Sequence[ZoneGroupSpec], read: Sequence[Thermostat]) -> tuple[Thermostat, ...]:
+    """``read``, each silent thermostat at the last setpoint it reported."""
+    shadow.setpoints |= {g.group_id: t.setpoint_c for g, t in zip(groups, read) if t.answers and t.setpoint_c is not None}
+    return tuple(t if t.answers else t._replace(setpoint_c=shadow.setpoints.get(g.group_id)) for g, t in zip(groups, read))
+
+
+async def review(
+    shadow: RoomShadow, gate: solve_gate.SolveGate, record: SolveRecord, live: Any, *, refused: Callable[[], str | None],
+    read: Callable[[], Sequence[Thermostat]], tell: Callable[[], Awaitable[Any]], run: Callable[..., Awaitable[RoomPlan]],
+) -> None:
+    """Plan the rooms once in this block of the day, behind the published ``live`` plan that ``record`` made.
+
+    The block is spent by a run that finished, or that took the whole interval. One that another ask ended, or that
+    failed, is tried again next cycle. ``run`` carries :func:`plan_rooms` to the worker.
+    """
+    shortened = record.inputs.limits.work_budget is not None
+    if (why := refused() or ("shortened_plan" if shortened else None)) is not None:
+        shadow.reason = why
+        return
+    start = record.inputs.start_time
+    assert start is not None  # the live solve's record always names it
+    block = (start.date(), start.hour // BLOCK_HOURS)
+    if shadow.block == block or not solve_gate.admit_yielding(gate):
+        return
+    await solve_gate.Turn().announce(tell)
+    ask = Ask(np.asarray(live.power_schedule, dtype=float), None if live.dhw_power_schedule is None else np.asarray(live.dhw_power_schedule, dtype=float),
+              _remembered(shadow, record.params.zone_groups, read()), shadow.plan)
+    try:
+        plan = await solve_gate.until_asked(gate, run(plan_rooms, HeatPumpOptimizer(ThermalModel(record.params), record.config), record.inputs, ask))
+    except asyncio.CancelledError:
+        if not gate.trailing and gate.what_if is not None and gate.what_if.expired():
+            shadow.block, shadow.reason = block, "too_slow"
+        raise
+    if plan is not None:
+        shadow.plan, shadow.block, shadow.reason = plan, block, "no_gain" if plan.ceilings is None else None
+
+
+def _series(values: np.ndarray) -> list[float]:
+    return [round(float(v), 2) for v in values]
+
+
+def diagnostics_view(owner: Any, groups: Sequence[ZoneGroupSpec]) -> Mapping[str, Any] | None:
+    """The last run as diagnostics show it; None for a house without a room chosen for control, or before its first look."""
+    if (shadow := _SHADOWS.get(owner)) is None or not any(map(controlled, groups)):
+        return None
+    plan = shadow.plan
+    shown = {"reason": shadow.reason, "room_ceilings": None, "room_gain": None, "command_shift": None, "planned_at": None}
+    if plan is None:
+        return shown
+    ceilings = None if plan.ceilings is None else {
+        g.group_id: _series(series) for g, series in zip(groups, plan.ceilings.T) if np.isfinite(series).all()}
+    return {**shown, "room_ceilings": ceilings, "room_gain": round(plan.gain, 3), "planned_at": plan.start.isoformat(),
+            "command_shift": None if plan.command_shift is None else _series(plan.command_shift)}

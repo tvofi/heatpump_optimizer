@@ -184,6 +184,8 @@ class SolveGate:
     slow: bool = False
     #: What this cycle's what-if is asked under; a paced one begun under another is started over.
     asked: Any = None
+    #: A running solve that gives way to any other ask (``until_asked``).
+    yielding: asyncio.Future[Any] | None = None
     #: The admitted what-if; a paced one stays until its last solve.
     turn: Turn | None = None
     #: Each what-if's measured seconds (the interval, for one it ended), when, and whether they were one solve's alone.
@@ -289,6 +291,7 @@ def begin_solve(gate: SolveGate, mode: str = "") -> bool:
     if absorb_request(gate, False):
         return False
     gate.solving = True
+    give_way()
     gate.solve_began = time.monotonic()
     gate.entry_mode = mode
     gate.background_taken = False
@@ -492,6 +495,41 @@ def admit_background(gate: SolveGate, name: str) -> Turn | None:
     return turn
 
 
+def admit_yielding(gate: SolveGate) -> bool:
+    """Whether a solve that gives way may take this cycle's background budget. It has no ``Turn``, so its time never
+    makes the machine slow for the what-ifs; one of those under way goes first."""
+    if gate.background_taken or under_way(gate) is not None:
+        return False
+    gate.background_taken = True
+    if gate.what_if is not None:
+        gate.what_if.reschedule(asyncio.get_running_loop().time() + gate.limit_s)
+    return True
+
+
+def give_way() -> None:
+    """End every entry's yielding solve: all of them share one worker, and an ask that someone waits for now needs it."""
+    for gate in list(_GATES.values()):
+        if gate.yielding is not None:
+            gate.yielding.cancel()
+
+
+async def until_asked[T](gate: SolveGate, solve: Awaitable[T]) -> T | None:
+    """``solve``'s result, or None where another ask ended it (``give_way``) or it failed: it is no one's plan, so a fault of
+    its worker counts towards no failure of the live solve. The caller's own cancel is raised."""
+    job = gate.yielding = asyncio.ensure_future(solve)
+    try:
+        return await job
+    except asyncio.CancelledError:
+        if (task := asyncio.current_task()) is not None and task.cancelling():
+            raise
+        return None
+    except Exception as err:  # noqa: BLE001 - whatever failed, there is no plan
+        _LOGGER.debug("A background solve that gives way failed: %s", err)
+        return None
+    finally:
+        gate.yielding = None
+
+
 @asynccontextmanager
 async def user_slot(gate: SolveGate, user: bool = True) -> AsyncIterator[bool]:
     """Wait for the user what-if in flight; yield whether this ask may solve.
@@ -504,6 +542,7 @@ async def user_slot(gate: SolveGate, user: bool = True) -> AsyncIterator[bool]:
     if not user:
         yield True
         return
+    give_way()
     freed = gate.user_freed
     gate.user_waiting += 1
     ticket = gate.user_waiting

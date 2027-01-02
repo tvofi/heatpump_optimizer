@@ -176,6 +176,7 @@ from .inputs import (
     on_entity_grid,
     parse_bool,
     read_groups,
+    read_setpoints,
     read_rooms,
     read_start_hysteresis,
     reading_price,
@@ -244,7 +245,7 @@ from .worker_pipe import ProcessWorkerTimeout, ProcessWorkerUnavailable as Proce
 from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, pump_signals, supply_hold
 from . import issues, setpoint_check
 from . import quiet_windows
-from . import room_record, rooms, slab_keep, slab_seed, tank_memory
+from . import room_alloc, room_record, rooms, slab_keep, slab_seed, tank_memory
 from .tank_memory import open_loop_plan_value as _open_loop_plan_value, tank_levels
 from . import price_tiles
 from . import solve_gate, whatif, work
@@ -536,6 +537,16 @@ async def _run_what_if(gate: solve_gate.SolveGate, extras: solve_gate.Steps, int
         for run, skipped in () if gate.trailing else extras:
             await _best_effort_cycle_step(run, skipped, hass=hass)
     return spent()
+
+
+async def _plan_rooms(coord: "HeatPumpOptimizerCoordinator", record: solve_record.SolveRecord) -> None:
+    """The room law's run behind the live plan (``room_alloc.review``), in a house with a room chosen for control."""
+    if any(map(room_alloc.controlled, record.params.zone_groups)):
+        await room_alloc.review(
+            room_alloc.shadow_for(coord), solve_gate.gate_for(coord), record, coord._optimization_result,
+            refused=lambda: room_alloc.refusal(record.params, _ctx_of(coord)._config, cooling=bool(coord._pump_signals.mode.cooling)),
+            read=lambda: read_setpoints(_live_reader(coord), record.params.zone_groups),
+            tell=functools.partial(_publish_uncycled, coord), run=functools.partial(_await_process, coord.hass))
 
 
 def _note_solve_failure(coord: "HeatPumpOptimizerCoordinator", err: Exception) -> None:
@@ -4162,6 +4173,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # Run once the plan is out: the weekly fuse advisor (#3), else one price tile (T6 #39).
         solve_gate.gate_for(self).asked = price_tiles.asked_under(self._mode, self._prices, record.config)
         solve_gate.gate_for(self).extras = ((functools.partial(self._maybe_run_fuse_advisor, record), "Fuse advisor skipped: %s"),
+                                            (functools.partial(_plan_rooms, self, record), "Room plan skipped: %s"),
                                             (functools.partial(self._maybe_refresh_price_tile, record), "Price tile skipped: %s"))
         await _best_effort_cycle_step(
             self._record_quiet_comfort_period, "Quiet comfort learning skipped: %s")

@@ -58,6 +58,7 @@ from .valve_store import (
     nzone_flow_set, zone_bypasses_valve,
 )
 from .mixing_valve import MODE_NONE as MIXING_VALVE_MODE_NONE
+from .room_law import RoomLaw
 from .const import (
     WATER_SPECIFIC_HEAT as _WATER_SPECIFIC_HEAT,
     BUFFER_STORE_MIN_VOLUME,
@@ -2740,6 +2741,7 @@ class WeatherSeries:
     #: The heat the hot-water plan's charges leave in the buffer tank, kW (:func:`charge_below_kw`); ``None`` off.
     store_below_kw: np.ndarray | None = None
     step_hours: Sequence[float] | np.ndarray | None = None
+    rooms: RoomLaw | None = None  #: the thermostats the walk plans with (``room_law``)
 
     @classmethod
     def from_horizon(cls, h: Any) -> "WeatherSeries":
@@ -2754,7 +2756,7 @@ class WeatherSeries:
             humidity=h.humidity,
             external_heat_kw=h.external_heat_kw,
             second_source=h.second_source,
-            room_heat_kw=getattr(h, "room_heat_kw", None),
+            room_heat_kw=getattr(h, "room_heat_kw", None), rooms=getattr(h, "rooms", None),
         )
 
 
@@ -3533,7 +3535,7 @@ class ThermalModel:
         """
         # In the record's field order, the arrays by reference: ``astuple`` would copy each of them.
         (outdoor_temps, wind_speeds, precipitation, solar_radiation,
-         humidity, external_heat_kw, _, room_kw, _, dhw_alone, _, _) = vars(weather).values()
+         humidity, external_heat_kw, _, room_kw, _, dhw_alone, *_) = vars(weather).values()
         n_steps = len(space_power_schedule)
         wind_speeds, precipitation, solar_radiation = weather_or_calm(n_steps, wind_speeds, precipitation, solar_radiation)
         # The caller's step clock, never start + i * dt across a DST day (P7, #3786).

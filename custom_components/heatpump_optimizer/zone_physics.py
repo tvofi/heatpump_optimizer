@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 import numpy as np
 
-from . import mixing_valve
+from . import mixing_valve, room_law
 from .const import WOOD_TANK_MAX_TEMP
 from .emitters import floor_slabs, buffer_capacity, house_emitters, valve_ua, zone_conductances
 from .valve_store import (
@@ -456,6 +456,7 @@ class _SpanPlan(NamedTuple):
     fed: Any
     track_flows: Sequence[int]
     reach: _Reach
+    rooms: room_law.RoomLaw | None = None
 
 
 def _direct_span(
@@ -548,10 +549,11 @@ def _stored(plan: _SpanPlan, span: _Span, at: int, tank: np.ndarray, books: dict
 def _standing_span(span: _Span, state: _SpanState, plan: _SpanPlan, books: dict[int, np.ndarray]) -> tuple[_SpanState, _SpanTracks]:
     """A span without a valve: the nodes walk at once, and the tank only stands, cools and takes the hot water's heat."""
     now, buffer, wood = state
-    after = _direct_span(span, now, (buffer, wood), plan, books if 0 in plan.track_flows else books.copy())
+    booked = books if 0 in plan.track_flows else books.copy()
+    after = _direct_span(span, now, (buffer, wood), plan, booked) if plan.rooms is None else room_law.open_span(span, now, buffer, plan, plan.rooms, booked)
     if plan.store_below_kw is None:
         return (after[-1], buffer, wood), (after, None, None)
-    stood, cooled = np.empty((len(after), len(buffer))), _standing(plan.p, plan.dt)
+    stood, cooled = np.empty((len(after), len(buffer))), _standing(plan.p, plan.dt * plan.n_sub)
     for at in range(len(after)):
         stood[at] = buffer = _stored(plan, span, at, cooled(buffer), books)
     return (after[-1], buffer, wood), (after, stood, None if wood is None else np.broadcast_to(wood, stood.shape))
@@ -738,11 +740,15 @@ def simulate_nzone(
     throttled = plant.throttled
     two_tank = two_tank_active(p, start)
     n_sub = nzone_substeps(p, zones, dt_hours, two_tank)
+    if (rooms := room_law.lawful(weather.rooms, throttled)) is not None:
+        n_sub = max(1, math.ceil(room_law.fastest_rate(p, zones, rooms.uas) * dt_hours / EULER_MONOTONE_MAX_RATIO))
+        if (own := rooms.apart) is not None and apart is not None:
+            apart = np.minimum(apart, parted(own) // len(zones.c_air))
     dt = dt_hours / n_sub
     sky, ext_arr, ops, laws, rise = plant.horizon_ops(model, weather, n, dt)
 
     lift = weather.second_source if source_lifts(p, throttled, two_tank) else None
-    curve = nzone_flow_set(p, sky.loss, sky.outdoor, valve_targets, sky.room) if throttled else [math.inf] * n
+    curve = nzone_flow_set(p, sky.loss, sky.outdoor, valve_targets, sky.room) if throttled else [math.inf] * n if rooms is None else room_law.priced_curve(model, sky.outdoor)
     circuits = plant.circuits
     places = plant.places
     track_flows: Sequence[int] = range(6) if full_tracks else ((2,) if lift is not None else ())
@@ -753,7 +759,7 @@ def simulate_nzone(
         if p.buffer_tank_heat_loss_coefficient == 0.0:
             stood_1d = np.full(n + 1, b_cur)
         else:
-            stood_1d, cooled = np.empty(n + 1), _standing(p, dt)
+            stood_1d, cooled = np.empty(n + 1), _standing(p, dt_hours)
             stood_1d[0] = b_cur
             for i in range(n):
                 stood_1d[i + 1] = b_cur = cooled(b_cur)
@@ -765,7 +771,7 @@ def simulate_nzone(
         None if start.wood_tank_temperature is None else np.array([float(start.wood_tank_temperature)]))
     span_plan = _SpanPlan(
         p, circuits, throttled, sky, ext_arr, laws, rise, curve, lift, limits,
-        weather.store_below_kw, two_tank, n_sub, dt, pump_heat, len(air), len(opened), places, _run_of(places), track_flows, _Reach())
+        weather.store_below_kw, two_tank, n_sub, dt, pump_heat, len(air), len(opened), places, _run_of(places), track_flows, _Reach(), rooms)
 
     def walked(state: _SpanState) -> Iterator[_SpanRecord]:
         for span in _horizon_spans(apart, rows, n):

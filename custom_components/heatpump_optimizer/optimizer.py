@@ -70,6 +70,7 @@ from .drift import utc_step_starts
 from .ledger import savings_pct
 from .plan_slots import restate_dhw_cost
 from .published_plan import dhw_plan_info
+from .room_law import RoomLaw
 from .entry_config import EntryConfig
 from .fd_gradient import (
     BlasThreadController,
@@ -2953,6 +2954,7 @@ class _Horizon:
     #: booking it as savings. ``None`` means none.
     external_heat_kw: np.ndarray | None = None
     room_heat_kw: np.ndarray | None = None
+    rooms: RoomLaw | None = None  #: the thermostats ``room_alloc`` plans with; no other solve sets it
     #: The priced source and its cost per kWh of heat per step
     #: (``valve_store.priced_source``, #4001); ``None`` off.
     second_source: SecondSource | None = None

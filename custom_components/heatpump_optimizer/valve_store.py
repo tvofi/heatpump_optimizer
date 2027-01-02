@@ -254,6 +254,11 @@ def direct_limits(p: ThermalParameters, dt_hours: float, held: bool = True, hous
     return StepLimits(ua, ceiling, sure * (1.0 - 1e-9), -math.inf)
 
 
+def circuit_supply(heat_kw: Any, ua: Any, held_kw: Any) -> Any:
+    """The water, degC, at which circuits of ``ua`` kW/K together pass ``heat_kw``: ``held_kw`` is the sum of each one's conductance times what it heats, degC."""
+    return (heat_kw + held_kw) / ua
+
+
 def direct_excess_kw(
     heat_kw: Any, temp: Any, ua: float, ceiling_c: float, mass: float, dt_hours: float,
 ) -> Any:

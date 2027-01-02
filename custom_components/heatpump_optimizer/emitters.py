@@ -451,6 +451,11 @@ def nzone_first_ua(p: ThermalParameters, group: Any) -> float:
     return _series_first(want, group.slab_transfer_kw_per_k) if is_slab and group.slab_transfer_kw_per_k > 0.0 else want
 
 
+def nzone_start_uas(p: ThermalParameters) -> list[float]:
+    """Each zone group's kW/K before any sample: the weaker of its two figures, the nameplate's where a group loses nothing."""
+    return [min(nameplate, nzone_first_ua(p, group) or nameplate) for nameplate, group in zip(nzone_nameplate_uas(p), p.zone_groups)]
+
+
 def nzone_nameplate_uas(p: ThermalParameters) -> list[float]:
     """Each zone group's part of the nameplate conductance, kW/K, by its ``emitter_share``."""
     total = sum(group.emitter_share for group in p.zone_groups)
