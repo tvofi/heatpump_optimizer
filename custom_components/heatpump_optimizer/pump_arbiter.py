@@ -2119,7 +2119,7 @@ def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetim
 async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | None = None) -> None:
     """The minute pass, in the cycle's own order (ADR-R13-002): the hand-back owed while a cycle is in flight; the row, which
     cuts a new step's action first (:func:`_cut_step`); the supply; the tail (:func:`_step_writes`: a new step, a write owed,
-    a pump in the other duty). One that finds a tail holding the lock ends after the row, so passes never queue.
+    a pump in the other duty). One that finds a row under way goes past it, and one that finds a tail ends there, so passes never queue.
 
     The cycle writes once per interval, so a step change would otherwise reach the pump up to one interval late (#2492).
     The supply half writes a change, a held write or one the cooling gate refused (``cooling_asked``), no early cut-off.
@@ -2127,7 +2127,7 @@ async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | 
     if wiring.owed_back is not None:  # ahead of the lock: a write that never returns holds it
         await wiring.owed_back()
     now = now or dt_util.now()
-    if wiring.row is not None:
+    if wiring.row is not None and not held.lock.locked():  # a row in a call that does not return keeps neither supply nor tail
         await wiring.row()
     if held.tail_lock.locked():
         return  # the cycle's tail runs: the next minute decides again
@@ -2164,7 +2164,10 @@ async def _supply_half(held: ArbiterState, wiring: SupplyWiring, step: datetime,
         held.end_hold(now)  # a held write dies with its command, an owed one too
         held.supply_told.asked = None
         return
-    last, held.supply = held.supply[1], (step, on)
+    last = held.supply[1]
+    if on and held.lock.locked() and (not last or retry):
+        return  # a switch-on leads with the mode, which the row under way holds: the next minute's, and the tail waits for neither
+    held.supply = step, on
     if on != last or retry:
         held.supply_told.asked = None  # unless this write asks again (:func:`write_supply`)
         await wiring.write(on)

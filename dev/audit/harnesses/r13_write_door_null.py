@@ -14,6 +14,8 @@ number; a compressor frequency and circulation pumps on every second house.
 RESULT houses, houses_with_calls: the matrix, and how much of it sends anything.
 RESULT calls: the calls of the tree before.
 RESULT moved: houses whose list differs. 0 wanted.
+RESULT moved_in_minute: houses that send other calls in some minute, whatever the order inside it. 0 wanted, also where the
+order of a minute's writers is what changed (ADR-R13-002: the tick takes the cycle's).
 RESULT seen_lost: houses that differ when this tree's devices lose every value at minute 50; 0
 would mean the comparison sees nothing.
 
@@ -28,6 +30,7 @@ import json
 import os
 import subprocess
 import sys
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -103,7 +106,7 @@ def drive(rows, lose):
             "sensor.tank": FakeState("42", unit="°C"), "sensor.indoor": FakeState("20.5", unit="°C"), "sensor.outdoor": FakeState("2.0", unit="°C"),
             "sensor.power": FakeState("0.05", unit="kW")}
 
-    async def house(config):
+    async def house(name, config):
         dt_util.freeze(t0)
         hass = FakeHass(states())
         sent, now = [], [0]
@@ -125,7 +128,7 @@ def drive(rows, lose):
             "space_setpoint_entity": "number.space", "space_setpoint_unit": "flow", "dhw_temp_entity": "sensor.tank", "dhw_tank_volume": 200.0,
             "dhw_setpoint": 50.0, "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
             "heat_pump_power_entity": "sensor.power", "heat_pump_min_power": 1.0, "heat_pump_max_power": 4.0, "staleness_watchdog_enabled": False,
-            "mode_leg_heat_min_minutes": 0, "mode_leg_dhw_min_minutes": 0, **config}, entry_id="null")
+            "mode_leg_heat_min_minutes": 0, "mode_leg_dhw_min_minutes": 0, **config}, entry_id=name)  # its own: the stored holds of one house are no other's
         coord = HeatPumpOptimizerCoordinator(hass, entry)
         entry.runtime_data, coord._mode = coord, "auto"
         water = config["dhw_enabled"]
@@ -165,7 +168,7 @@ def drive(rows, lose):
 
     for name, config in rows:
         try:
-            out = asyncio.run(house(config))
+            out = asyncio.run(house(name, config))
         except Exception as err:  # noqa: BLE001 - a house that cannot run is told, and compared as such
             out = f"{type(err).__name__}: {err}"
         print("HOUSE " + json.dumps([name, out]), flush=True)
@@ -198,12 +201,20 @@ def main():
     before, after, lost = run(args.before), run(args.after), run(args.after, "--lose")
     broken = [name for name, out in {**before, **after}.items() if isinstance(out, str)]
     moved = [name for name in before if before[name] != after[name]]
+    def minutes(calls):
+        return sorted(map(tuple, calls))
+
+    others = [name for name in moved if minutes(before[name]) != minutes(after[name])]
+    for name in others:
+        was, now = (Counter(minutes(tree[name])) for tree in (before, after))
+        print(f"OTHER {name}: gone {sorted((was - now).elements())} new {sorted((now - was).elements())}")
     for name in moved[:10]:
         print(f"MOVED {name}: {next(((a, b) for a, b in itertools.zip_longest(before[name], after[name]) if a != b), None)}")
     for name in broken[:5]:
         print(f"BROKEN {name}: {before[name] if isinstance(before[name], str) else after[name]}")
     print(f"RESULT houses={len(before)} count\nRESULT broken={len(broken)} count")
     print(f"RESULT houses_with_calls={sum(bool(v) for v in before.values())} count\nRESULT calls={sum(map(len, before.values()))} count")
+    print(f"RESULT moved_in_minute={len(others)} count")
     print(f"RESULT moved={len(moved)} count\nRESULT seen_lost={sum(after[k] != lost[k] for k in after)} count")
     return 1 if moved or broken else 0
 
