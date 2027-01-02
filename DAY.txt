@@ -1,0 +1,65 @@
+=== Stress and economics ===
+starts 2026-01-15 00:00:00
+Thu 00:30 update ok True, own age 0.0, stale False, optimal
+   run_pump    fine           Yes, through power_switch.
+   plan        fine           Made 0.0 min ago, full length.
+   sensors     fine           No problem seen in 3.
+   why_heat    shown          Cheapest hours
+   why_water   shown          Charging the tank ahead of the hot water windows. Next hot water hours in 5.5 h.
+   obeyed      cannot_tell    Not checked: pump control is off, and only it compares the pump with the plan.
+   pump        not_in_this_house No connection, fault or mode sensor is set up.
+   holds       fine           Not kept on for frost.
+   your_choice fine           Away is off. No plan of your own is in force. No extra heat and no block is in force. No test of the house runs or waits.
+   rooms       shown          house: 21.0 °C, wanted 21.0 °C by day.
+   hot_water   shown          50.0 °C, about 33.3 min of shower.
+   plan_cold   shown          No limit holds the pump back in this plan. Where it comes nearest your limit it is 19.93 °C, and the lowest allowed at that hour is 17.0 °C.
+   plan_dhw    shown          No limit holds the pump back in this plan. The tank's lowest point is 42.83 °C; outside your hot water hours it may fall to 20.0 °C.
+Thu 01:00 update ok True, own age 0.0, stale False, optimal
+   why_water   shown          The other channel has the capacity. Next hot water hours in 5.0 h.
+Thu 01:30 update ok True, own age 0.0, stale False, optimal
+   why_water   shown          Charging the tank ahead of the hot water windows. Next hot water hours in 4.5 h.
+Thu 02:00 update ok True, own age 0.0, stale False, optimal
+   why_water   shown          The other channel has the capacity. Next hot water hours in 4.0 h.
+Thu 02:30 update ok True, own age 0.0, stale False, optimal
+   why_heat    shown          The other channel has the capacity
+   why_water   shown          Charging the tank ahead of the hot water windows. Next hot water hours in 3.5 h.
+Thu 03:00 update ok True, own age 0.0, stale False, optimal
+   why_heat    shown          Above the floor, coasting
+   why_water   shown          Above the floor, coasting. Next hot water hours in 3.0 h.
+Thu 03:30 update ok True, own age 0.0, stale False, optimal
+   why_heat    shown          More expensive than the hours used
+Thu 05:30 update ok True, own age 0.0, stale False, optimal
+   why_heat    shown          The other channel has the capacity
+   why_water   shown          Charging the tank ahead of the hot water windows. Next hot water hours in 0.5 h.
+Thu 06:00 update ok True, own age 0.0, stale False, optimal
+   why_water   shown          Getting the tank ready. Next hot water hours in 0.0 h.
+   hot_water   look_here      50.0 °C, below the 55.0 °C the plan needs now.
+Thu 06:30 update ok True, own age 0.0, stale False, optimal
+   why_water   shown          Heating hot water inside a hot water window. Next hot water hours in 0.0 h.
+   hot_water   shown          50.0 °C, about 33.3 min of shower.
+Thu 07:30 update ok True, own age 0.0, stale False, optimal
+   why_heat    shown          More expensive than the hours used
+   why_water   shown          Above the floor, coasting. Next hot water hours in 0.0 h.
+Thu 08:00 update ok True, own age 0.0, stale False, optimal
+   why_water   shown          More expensive than the hours used. Next hot water hours in 0.0 h.
+Thu 10:00 update ok True, own age 0.0, stale False, optimal
+   sensors     look_here      Hot water tank temperature sensor: unavailable, last value - min ago.
+   hot_water   cannot_tell    The tank sensor does not answer.
+   plan_dhw    cannot_tell    The plan started from a calculated temperature: the tank sensor was not read when it was made.
+Thu 12:00 update ok True, own age 0.0, stale False, optimal
+   why_heat    shown          Above the floor, coasting
+   why_water   shown          Above the floor, coasting. Next hot water hours in 5.0 h.
+   your_choice look_here      Away is on: the house is kept cooler. No plan of your own is in force. No extra heat and no block is in force. No test of the house runs or waits.
+Thu 13:00 update ok True, own age 0.0, stale False, optimal
+   why_heat    shown          More expensive than the hours used
+Thu 13:30 update ok True, own age 0.0, stale False, optimal
+   why_heat    shown          Above the floor, coasting
+Thu 16:00 update ok True, own age 0.0, stale False, optimal
+   sensors     fine           No problem seen in 3.
+   hot_water   shown          50.0 °C, about 33.3 min of shower.
+   plan_dhw    shown          No limit holds the pump back in this plan. The tank's lowest point is 42.48 °C; outside your hot water hours it may fall to 20.0 °C.
+Thu 20:00 update ok True, own age 0.0, stale False, optimal
+   why_heat    shown          More expensive than the hours used
+   your_choice fine           Away is off. No plan of your own is in force. No extra heat and no block is in force. No test of the house runs or waits.
+Thu 21:00 update ok True, own age 0.0, stale False, optimal
+   why_water   shown          More expensive than the hours used. Next hot water hours in 0.0 h.

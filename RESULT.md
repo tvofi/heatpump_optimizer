@@ -49,7 +49,7 @@ Note to the builder's topic with points 1 to 6: not found on origin; the send wa
 - All ten sensor names met in eight houses have a Swedish label (probe roles).
 
 ## Not read or not run
-- No home was walked through a whole day: single moments were run, with a dead price source, dead set-points, a restart, a reload and a change of mode. A sensor dying in the middle of a day, a boost or an own plan, and the first day after the update from v12.0.0 were not run.
+- One home was walked in half hours from midnight to 13:30 (day.py): the tank sensor silent from 10:00, Away by its presence entity from 12:00. The plan, sensors, tank and choice rows followed each change in the same cycle. One fault: "unavailable, last value - min ago." for a sensor that had answered half an hour before, a hole of the kind the first reviewer lists. The other seven were run at single moments only.
 - A failed update from other causes than the price: by reading the same path, not run. A zone's own thermometer dying: not tried. Points 1 to 11 in Norwegian, Danish, German and Finnish: not read.
 - Changes to tests/entities.py, tests/doc_claims.py and the budgets, and the newer base handoff-wip/r13-assistant-removal-wip at 56c7f9fb1bb0, which this head does not hold.
-Left: seven of the eight homes hour by hour, a boost or an own plan in the middle of a day, and the first day after the update from v12.0.0 with its stored data.
+Left: the rest of that day, the other seven homes hour by hour, a boost or an own plan in the middle of a day, and the first day after the update from v12.0.0 with its stored data.
