@@ -124,7 +124,7 @@ that passes its argument on uncalled roots it: one that hands it to a call outsi
 any depth of package calls, or one that returns it (or a nested function or lambda over it) into a call
 that hands the result on. A returned reference whose result is discarded is not a root (#2401 round-1
 review: `tests/arch_score.py`'s null control), and neither is one bound to a local and handed on later,
-since the census does not follow a local. Today's tree still reads 41, and the plant
+since the census does not follow a local. That tree still read 41, and the plant
 reads 41 -> 41 (40 with `C16b` off). Attempt 20b. F2 is a precision note, not closed: a method reference handed
 to ANY call outside the package is a root, including one that never calls it (`_LOGGER.debug("%r",
 self.async_update_thermal_params)` reads 41 -> 48). The census cannot tell a subscription from a log argument,
@@ -417,7 +417,7 @@ bound function that the known-open rows below list. C29, the fourth, is a false 
 | 57d to 57h: no decorator, `@builtins.staticmethod`, an alias of it, `f = staticmethod(f)`, a nested class | +0.007 each | 0.00 |
 | 57 and 57b on the study's tree, 131 functions | footprint 2509 to 2053 | 2566 to 2566 |
 
-The footprint reads 2566 on today's tree, where it read 2509: a new ruler, not growth, because the gate reads both sides
+The footprint read 2566 on that tree, where it had read 2509: a new ruler, not growth, because the gate reads both sides
 with one scorer. No corpus verdict moved. The corpus's clone counts fell by 2 to 4 in 35 of 87 vectors (C26: a window that
 reached the threshold only with its annotations is none), and its `dead_members` rose by 1 to 3 in all of them: those
 rows were stored before the census last changed, and the base commit's own code reads the new values. So did `untyped_payload_keys`,
@@ -522,7 +522,7 @@ A copy keeps its original's statements in order, so whatever is interleaved -- a
 with an effect or without -- leaves the original's pairs intact and the clone joined.
 
 - Its adjacent pairs are exactly the shared census, and `tests/arch_score_head.py` checks the two agree,
-  so the score's count is a superset of the ratchet's: at `origin/main`, 1 shared copy in `tests/structure_budgets.json` reads 3 gap-tolerant copies in `vector.py` (at an earlier tree, 59 shared copies read 87).
+  so the score's count is a superset of the ratchet's: `vector.py` can count more gap-tolerant copies than `duplication_copies` in `tests/structure_budgets.json` holds.
 - Every interleaving attempt except `rt_04b` reads NULL: 04 and 04c to 04zb (`rt_04b_dup_pass_interleave` reads WORSENS because `coord_footprint` rises), i.e. every spelling an enumeration was
   shown (the round-3 KNOWN-OPEN three, the two review rounds' seven, the seat's probes), and an
   effectful `print` that no rule dropping dead statements could ever drop.
