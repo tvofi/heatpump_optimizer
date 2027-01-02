@@ -972,8 +972,12 @@ async function themeMismatch({ browser, check, plan }) {
             if (r < (text ? 4.5 : 3)) chart.low.push(`${el.getAttribute("class")}${el.dataset.key ? ":" + el.dataset.key : ""} ${r.toFixed(2)}:1`);
           }
         }
-        // The browser draws a field's calendar and clock itself, in the scheme the field names.
-        const fields = view === "plan" ? [...scope.querySelectorAll("input[type=time], input[type=date], input[type=datetime-local], .whatif select")].map((e) => getComputedStyle(e).colorScheme) : [];
+        // The browser draws a field's calendar and clock itself, near black or white by the scheme the field names:
+        // whatever the theme says, they and the field's text have to read on the ground the field really has.
+        const fields = view === "plan" ? [...scope.querySelectorAll("input[type=time], input[type=date], input[type=datetime-local], .whatif select")].map((e) => {
+          const s = getComputedStyle(e), ground = rgba(s.backgroundColor), icon = s.colorScheme === "dark" ? [255, 255, 255] : [0, 0, 0];
+          return { scheme: s.colorScheme, icon: +ratio(icon, ground).toFixed(1), text: +ratio(rgba(s.color), ground).toFixed(1) };
+        }) : [];
         return { view, seen, runs, low, tabs, panel: !!panel, chart, fields,
           tiles: root.querySelectorAll(".tile").length, stats: root.querySelectorAll(".hl-stat").length,
           idle: !!root.querySelector('.status-pill[data-status="idle"]') };
@@ -992,8 +996,8 @@ async function themeMismatch({ browser, check, plan }) {
       check(`D4-s3-72 the editor's chart, lane labels included, clears the same floors with ${c.name}`,
         first.panel && first.chart.seen >= 12 && first.chart.low.length === 0,
         `${first.chart.seen} measured; under the floor: ${first.chart.low.slice(0, 6).join(", ")}`);
-      check(`a field's own calendar and clock are drawn for the card's scheme with ${c.name}`,
-        first.fields.length >= 2 && first.fields.every((s) => s === (c.dark ? "dark" : "light")), first.fields.join(" "));
+      check(`a field's text, and the calendar and clock the browser draws in it, read on its ground with ${c.name}`,
+        first.fields.length >= 2 && first.fields.every((f) => f.icon >= 4.5 && f.text >= 4.5), JSON.stringify(first.fields));
       const failed = await mount("failed");
       check(`D4-s3-71 a refused save, a refused pin and a warning clear 4.5:1 with ${c.name}`,
         Object.keys(failed.runs).filter((k) => /dearer|wi-warn/.test(k)).length >= 3 && failed.low.length === 0,

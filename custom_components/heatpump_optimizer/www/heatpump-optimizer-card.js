@@ -10576,8 +10576,9 @@ ${DIALOG_SCALED_TOKENS.map((name) =>
         font: inherit; width: 100%; min-width: 0;
         padding: var(--hpo-space-1, 4px) var(--hpo-space-2, 8px); border-radius: var(--hpo-radius-s, 6px);
         border: 1px solid var(--hpo-divider, #e0e0e0);
-        background: var(--hpo-surface, #ffffff);
-        color: var(--hpo-text, #212121); color-scheme: ${darkMode ? "dark" : "light"};
+        /* Ground, text and the browser's own calendar from one switch; a theme's ground may not match its darkMode. */
+        background: var(--hpo-plot, #ffffff);
+        color: var(--hpo-ink, #212121); color-scheme: ${darkMode ? "dark" : "light"};
       }
       /* A list of fields is one grid: the names in the first column, the fields in the second. */
       .whatif .wi-fields, .whatif .wi-sliders {
