@@ -35,6 +35,7 @@ import numpy as np
 from .const import finite_float
 from .drift import comparable_ts, utc_elapsed_seconds, utc_step_starts
 from .payload import Room, RoomLift, Rooms, RoomsView
+from .plan_step import covering_index
 from .zone_solver import zone_configs
 
 if TYPE_CHECKING:
@@ -485,7 +486,10 @@ def _rows_ahead(outlook: Outlook, now: datetime) -> list[tuple[float, float]]:
     """The forecast from the row that stands for ``now``, ``(hours from now, degC)``; empty unless it ``_covers`` the time ahead."""
     stamped = [(comparable_ts(row.get("datetime"), now), finite_float(row.get("temperature"), math.nan)) for row in outlook.rows]
     rows = sorted((utc_elapsed_seconds(at, now) / 3600.0, value) for at, value in stamped if at is not None)
-    first = max((i for i, (at, _) in enumerate(rows) if at <= 0.0), default=0)
+    hours = [at for at, _ in rows]
+    first = 0 if hours and hours[0] > 0.0 else covering_index(hours, 0.0, 1.0)
+    if first is None:
+        return []
     rows = [row for row in rows[first:] if row[0] < rows[first][0] + AHEAD_HOURS]
     return rows if _covers(rows) and not outlook.stale else []
 

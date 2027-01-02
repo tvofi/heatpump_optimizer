@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/rooms.py:_rows_ahead BOOLOP 55ee8a00",
-  "killed_by": "tests/features_actuation.py",
+  "killed_by": "tests/features_inputs.py",
   "old": "    return rows if _covers(rows) and not outlook.stale else []",
-  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): BOOLOP (`return rows if _covers(rows) or not outlook.stale else []`) took it from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_inputs.py, the R13-NZONE-BARE-VALVES section): BOOLOP (`return rows if _covers(rows) or not outlook.stale else []`) took it from rc=0 failed=0 to rc=1 failed=1."
 }

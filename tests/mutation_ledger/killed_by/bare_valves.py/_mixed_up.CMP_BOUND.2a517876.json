@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/bare_valves.py:_mixed_up CMP_BOUND 2a517876",
-  "killed_by": "tests/features_actuation.py",
+  "killed_by": "tests/features_inputs.py",
   "old": "    return one.room.air_c is not None and one.room.air_c < one.room.least_c and not one.stands_low",
-  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): CMP_BOUND (`return one.room.air_c is not None and one.room.air_c <= one.room.least_c and not one.stands_low`) took it from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_inputs.py, the R13-NZONE-BARE-VALVES section): CMP_BOUND (`return one.room.air_c is not None and one.room.air_c <= one.room.least_c and not one.stands_low`) took it from rc=0 failed=0 to rc=1 failed=1."
 }

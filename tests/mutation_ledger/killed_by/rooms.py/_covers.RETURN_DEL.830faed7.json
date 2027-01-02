@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/rooms.py:_covers RETURN_DEL 830faed7",
-  "killed_by": "tests/features_actuation.py",
+  "killed_by": "tests/features_inputs.py",
   "old": "    return rows[0][0] <= 1.0 and max(steps) <= _ROW_HOURS and round(rows[-1][0] + steps[-1] - rows[0][0], 6) >= AHEAD_HOURS",
-  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_inputs.py, the R13-NZONE-BARE-VALVES section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=1."
 }

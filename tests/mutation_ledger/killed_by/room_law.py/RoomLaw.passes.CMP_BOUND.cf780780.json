@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/room_law.py:RoomLaw.passes CMP_BOUND cf780780",
-  "killed_by": "tests/features_actuation.py",
+  "killed_by": "tests/features_inputs.py",
   "old": "        want = own & (air > setpoints) & (least < 1.0)",
-  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): CMP_BOUND (`want = own & (air > setpoints) & (least <= 1.0)`) took it from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_inputs.py, the R13-NZONE-BARE-VALVES section): CMP_BOUND (`want = own & (air > setpoints) & (least <= 1.0)`) took it from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
 }

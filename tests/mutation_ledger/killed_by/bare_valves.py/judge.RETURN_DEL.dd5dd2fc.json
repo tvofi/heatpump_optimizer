@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/bare_valves.py:judge RETURN_DEL dd5dd2fc",
-  "killed_by": "tests/features_actuation.py",
+  "killed_by": "tests/features_inputs.py",
   "old": "    return [one.order_for(house.now, bool(stays)) for one, stays in zip(known, down)]",
-  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_inputs.py, the R13-NZONE-BARE-VALVES section): RETURN_DEL (`pass`) took it from rc=0 failed=0 to rc=1 failed=1."
 }

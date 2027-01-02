@@ -5984,7 +5984,6 @@
    "tests/hastub/homeassistant/util/dt.py",
    "tests/plants.py",
    "tests/profiles.py",
-   "tests/room_plant.py",
    "tests/solve_state.py"
   ],
   "tests/features_cycle.py": [
@@ -6544,6 +6543,7 @@
    "tests/hastub/homeassistant/util/dt.py",
    "tests/plants.py",
    "tests/profiles.py",
+   "tests/room_plant.py",
    "tests/solve_state.py"
   ],
   "tests/features_model.py": [

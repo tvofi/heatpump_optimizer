@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/bare_valves.py:_is_news CMP_BOUND 4ad81b00",
-  "killed_by": "tests/features_actuation.py",
+  "killed_by": "tests/features_inputs.py",
   "old": "    return room.air_c is not None and math.isfinite(room.air_c) and room.still_hours is not None and 0.0 <= room.still_hours < NEWS_HOURS",
-  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): CMP_BOUND (`return room.air_c is not None and math.isfinite(room.air_c) and room.still_hours is not None and 0.0 < room.still_hours < NEWS_HOURS`) took it from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_inputs.py, the R13-NZONE-BARE-VALVES section): CMP_BOUND (`return room.air_c is not None and math.isfinite(room.air_c) and room.still_hours is not None and 0.0 < room.still_hours < NEWS_HOURS`) took it from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
 }

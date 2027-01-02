@@ -7210,6 +7210,576 @@ R.check(
     repr(_eh2_pub),
 )
 
+
+R.section("R13-NZONE-BARE-VALVES: a valve without a thermostat is turned down only as far, and as many at once, as the weather and the house allow")
+
+import asyncio as _bv_aio  # noqa: E402
+import importlib as _bv_lib  # noqa: E402
+import itertools as _bv_it  # noqa: E402
+import pickle as _bv_pickle  # noqa: E402
+from types import SimpleNamespace as _BvNs  # noqa: E402
+from unittest import mock as _bv_mock  # noqa: E402
+
+import room_plant as _bv_plant  # noqa: E402
+from harness import _LC_DATA as _BV_DATA  # noqa: E402
+from heatpump_optimizer import bare_valves as _bv, inputs as _bv_in, room_alloc as _bva, room_law as _bvl, rooms as _bvr  # noqa: E402
+
+_BV_NOW = datetime(2027, 1, 12, 6, 40, tzinfo=UTC)
+_BV_HOUR = _BV_NOW.replace(minute=0)
+
+
+def _bv_rows(temps, begin=0, every=1):
+    return [{"datetime": (_BV_HOUR + timedelta(hours=begin + i * every)).isoformat(), "temperature": t} for i, t in enumerate(temps)]
+
+
+def _bv_sky(c=8.0, reading=None, hours=168, at=None, stale=False):
+    """An outlook of ``c`` degC throughout, with hour ``at[0]`` at ``at[1]``."""
+    temps = [c] * hours
+    if at is not None:
+        temps[at[0]] = at[1]
+    return _bvr.Outlook(c if reading is None else reading, _bv_rows(temps), stale)
+
+
+def _bv_cold(outlook):
+    return _bvr.coldest_ahead(outlook, _BV_NOW)
+
+
+# --- How cold it is: the reading and every hour of the next seven days ---
+_bv_got = {
+    "the reading": _bv_cold(_bv_sky(reading=4.0)), "the first hour": _bv_cold(_bv_sky(at=(0, 3.0))), "the last hour of seven days": _bv_cold(_bv_sky(at=(167, -3.0))),
+    "the hour after them": _bv_cold(_bv_sky(hours=169, at=(168, -3.0))), "an hour that is over": _bv_cold(_bvr.Outlook(8.0, _bv_rows([-3.0] + [8.0] * 168, begin=-1), False)),
+}
+R.check("the coldest ahead is the lower of the reading and each hour of the next seven days, no other hour",
+        _bv_got == {"the reading": 4.0, "the first hour": 3.0, "the last hour of seven days": -3.0, "the hour after them": 8.0, "an hour that is over": 8.0}, str(_bv_got))
+_bv_hole = _bv_rows([8.0] * 168)
+_bv_got = {
+    "no reading": _bv_cold(_bv_sky()._replace(reading_c=None)), "a reading that is no number": _bv_cold(_bv_sky(reading=float("nan"))), "an hour short of seven days": _bv_cold(_bv_sky(hours=167)),
+    "two days": _bv_cold(_bv_sky(hours=48)), "one row": _bv_cold(_bv_sky(hours=1)), "none": _bv_cold(_bv_sky(hours=0)), "stale, or made up after a failed fetch": _bv_cold(_bv_sky(stale=True)),
+    "an hour without a figure": _bv_cold(_bv_sky(at=(90, None))), "a hole of seven hours": _bv_cold(_bvr.Outlook(8.0, _bv_hole[:50] + _bv_hole[56:], False)),
+    "one that begins tomorrow": _bv_cold(_bvr.Outlook(8.0, _bv_rows([8.0] * 200, begin=24), False)), "one that ended": _bv_cold(_bvr.Outlook(8.0, _bv_rows([8.0] * 200, begin=-201), False)),
+    "no times": _bv_cold(_bvr.Outlook(8.0, [{"temperature": 8.0}] * 200, False)),
+}
+R.check("no reading, no forecast, or one that is short, stale or holed is no weather at all", set(_bv_got.values()) == {None}, str(_bv_got))
+_bv_got = [_bv_cold(_bvr.Outlook(8.0, _bv_hole[:50] + _bv_hole[55:], False)), _bv_cold(_bvr.Outlook(8.0, _bv_rows([8.0] * 56, every=3), False)), _bv_cold(_bvr.Outlook(8.0, _bv_rows([8.0] * 55, every=3), False))]
+R.check("null: a hole of six hours stands, and so do three-hourly rows over seven days", _bv_got == [8.0, 8.0, None], str(_bv_got))
+_bv_got = [_bvr.coldest_ahead(_bvr.Outlook(8.0, _bv_rows(temps, begin=begin), False), _BV_HOUR) for begin, temps in ((1, [8.0] * 168), (-1, [-3.0] + [8.0] * 168), (-1, [8.0] * 168 + [-3.0]))]
+R.check("on the hour a forecast that begins with the next one will do, the row that ended is over, and the seven days are counted from now", _bv_got == [8.0, 8.0, -3.0], str(_bv_got))
+_bv_steps = [_BV_NOW + timedelta(hours=h) for h in (0, 12, 30)]
+_bv_got = [_bvr.coldest_by_step(o, _bv_steps) for o in (_bv_sky(reading=1.0, at=(20, -4.0)), _bv_sky(hours=167))]
+R.check("each later step of a plan looks as far as the forecast reaches, and without one every step is as if cold", _bv_got == [[-4.0, -4.0, 8.0], [None] * 3], str(_bv_got))
+
+# --- How far one valve may close ---
+_bv_far = {(kind, sure): [_bvr.may(kind, sure, c).opening_pct for c in (None, -40.0, 1.99, 2.0, 4.99, 5.0)] for kind in ("switch", "position") for sure in (False, True)}
+R.check("not proven, an open-or-shut valve is shut from +5 C and one with positions goes under 75 % from +2 C, neither in weather nobody knows; proven, in any weather",
+        _bv_far == {("switch", False): [100.0] * 5 + [0.0], ("switch", True): [0.0] * 6, ("position", False): [75.0] * 3 + [25.0] * 3, ("position", True): [25.0] * 6}, str(_bv_far))
+_bv_got = [(_bvr.may(k, False, c).share) for k, c in (("switch", 5.0), ("switch", 4.0), ("position", 2.0), ("position", 1.0))]
+R.check("the plan reckons with none of the heat behind a shut valve, 70 % at 25 % open and 90 % at 75 %", _bv_got == [0.0, 1.0, 0.7, 0.9], str(_bv_got))
+_bv_got = [_bvr.very_cold(c) for c in (None, -5.01, -5.0, 8.0)]
+R.check("very cold is under -5 C, or unknown", _bv_got == [True, True, False, False], str(_bv_got))
+
+
+# --- The judgement ---
+def _bv_valve(name="a", kind="switch", at=100.0, **kw):
+    valve = _bv.Valve(f"valve.{name}", f"id-{name}", kind, at, **kw)
+    return valve if "accepted" in kw else valve._replace(accepted=_bv.acceptance(valve))
+
+
+def _bv_silence(begun, after=1.0, **kw):
+    return _bv.Silence(**{"began": begun, "lowest_pct": 0.0, "opened": begun + timedelta(hours=after), "opened_pct": 100.0, "ordered": False, "pipe_warm": True, **kw})
+
+
+def _bv_proof(valve, days=3.0, **kw):
+    begun, low = _BV_NOW - timedelta(days=days), 25.0 if valve.kind == "position" else 0.0
+    return _bv.Proof(**{"entity_id": valve.entity_id, "registry_id": valve.registry_id, "opens_itself": True, "alone": _bv_silence(begun - timedelta(hours=4), lowest_pct=low),
+                        "cut": _bv_silence(begun, lowest_pct=low, power_cut=True), **kw})
+
+
+def _bv_sure(valve, days=3.0, **kw):
+    return valve._replace(proof=_bv_proof(valve, days, **kw), on_battery=False)
+
+
+def _bv_room(*valves, over=2.0, **kw):
+    """A room ``over`` its ceiling by so much, its sensor speaking, each valve open."""
+    return _bv.BareRoom(**{"valves": valves or (_bv_valve(),), "flow_share": 1.0, "air_c": 21.0 + over, "still_hours": 0.5, "ceiling_c": 21.0, "least_c": 18.0, **kw})
+
+
+_BV_GOOD = {_BV_NOW.date() - timedelta(days=i): True for i in range(1, 8)}
+
+
+def _bv_house(c=8.0, **kw):
+    return _bv.House(**{"now": _BV_NOW, "coldest_c": c, "other_rooms": 0, "other_radiators": 0, "days": _BV_GOOD, **kw})
+
+
+def _bv_orders(rooms, c=8.0, other_rooms=0, other_radiators=0, **house):
+    """The orders to ``rooms`` beside one more, cool and open, which carries the pump's least flow and is taken off both counts."""
+    return _bv.judge(_bv_house(c, other_rooms=other_rooms - 1, other_radiators=other_radiators - 1, **house), [*rooms, _bv_room(_bv_valve("open", "position"), over=-2.0)])[:-1]
+
+
+def _bv_told(rooms, **house):
+    return [(o.reason, None if o.opening_pct is None else list(o.opening_pct)) for o in _bv_orders(rooms, **house)]
+
+
+def _bv_down(orders):
+    """Which rooms are turned down, by place."""
+    return [i for i, o in enumerate(orders) if o.opening_pct is not None and min(o.opening_pct) < 100.0]
+
+
+def _bv_low(rooms, **house):
+    return _bv_down(_bv_orders(rooms, **house))
+
+
+def _bv_many(n, make=lambda name: _bv_valve(name), **kw):
+    """``n`` rooms too warm, the last one most."""
+    return [_bv_room(make(f"r{i}"), over=1.0 + i / 10.0, **kw) for i in range(n)]
+
+
+R.check("null: a house without such a valve is told nothing", _bv.judge(_bv_house(), []) == [])
+_bv_got = {n: _bv_low(_bv_many(n)) for n in (1, 2, 3, 4, 5)}
+R.check("of unproven open-or-shut valves at most half of the radiators are shut, rounded down, and the coolest rooms open first",
+        _bv_got == {1: [], 2: [1], 3: [2], 4: [2, 3], 5: [3, 4]}, str(_bv_got))
+_bv_got = [_bv_low(_bv_many(2), other_radiators=n, other_rooms=n) for n in (1, 2)]
+R.check("the thermostats' radiators count among them: two of three are too many, two of four are not", _bv_got == [[1], [0, 1]], str(_bv_got))
+_bv_loops = lambda n: _bv_room(*(_bv_valve(f"loop{i}") for i in range(n)), over=3.0)  # noqa: E731
+_bv_got = [_bv_low([_bv_loops(n), *_bv_many(3)]) for n in (5, 3)]
+R.check("each floor loop is a radiator and they move together: five beside three are never shut, and three beside three cooler rooms are",
+        _bv_got == [[1, 2, 3], [0]], str(_bv_got))
+_bv_got = [_bv_low(_bv_many(4, lambda name: _bv_valve(name, kind))) for kind in ("position", "switch")] + [_bv_low(_bv_many(4, lambda name: _bv_sure(_bv_valve(name))))]
+R.check("null: valves with positions, and proven ones, are not counted as shut", _bv_got == [[0, 1, 2, 3], [2, 3], [0, 1, 2, 3]], str(_bv_got))
+
+_bv_cells = {(kind, sure, c): _bv_told([_bv_room(_bv_sure(_bv_valve(kind=kind)) if sure else _bv_valve(kind=kind))], c=c, other_rooms=3, other_radiators=3)[0]
+             for kind in ("switch", "position") for sure in (False, True) for c in (5.0, 4.9, 2.0, 1.9, None)}
+R.check("the limits reach the order: open, 75 %, 25 % or shut by kind, proof and weather", _bv_cells == {
+    **{("switch", False, c): ("over_ceiling", [0.0]) if c == 5.0 else ("too_cold", [100.0]) for c in (5.0, 4.9, 2.0, 1.9, None)}, **{("switch", True, c): ("over_ceiling", [0.0]) for c in (5.0, 4.9, 2.0, 1.9, None)},
+    **{("position", False, c): ("over_ceiling", [25.0 if c is not None and c >= 2.0 else 75.0]) for c in (5.0, 4.9, 2.0, 1.9, None)},
+    **{("position", True, c): ("over_ceiling", [25.0]) for c in (5.0, 4.9, 2.0, 1.9, None)}}, str(_bv_cells))
+_bv_mixed = [_bv_told([_bv_room(_bv_valve("s"), _bv_valve("p", "position"))], c=c, other_rooms=3, other_radiators=3)[0] for c in (5.0, 4.9)]
+R.check("where one valve of a room may not be turned down the whole room stays open", _bv_mixed == [("over_ceiling", [0.0, 25.0]), ("too_cold", [100.0, 100.0])], str(_bv_mixed))
+
+_bv_place = lambda name: _bv_valve(name, "position")  # noqa: E731
+_bv_got = {c: (_bv_low(_bv_many(4, _bv_place), c=c), _bv_low(_bv_many(5, lambda name: _bv_sure(_bv_valve(name))), c=c)) for c in (-5.0, -5.1, None)}
+R.check("in very cold weather at most half of the rooms are turned down at once, rounded down, the proven ones too",
+        _bv_got == {-5.0: ([0, 1, 2, 3], [0, 1, 2, 3, 4]), -5.1: ([2, 3], [3, 4]), None: ([2, 3], [3, 4])}, str(_bv_got))
+_bv_got = [_bv_low(_bv_many(2, _bv_place), c=-20.0, other_rooms=n) for n in (0, 1, 2)]
+R.check("the other rooms count among them", _bv_got == [[1], [1], [0, 1]], str(_bv_got))
+
+_bv_got = [_bv_down(_bv.judge(_bv_house(), _bv_many(4, _bv_place, flow_share=share))) for share in (1.0, 0.5, 0.34, 0.25)]
+R.check("what stands open carries the pump's least flow", _bv_got == [[1, 2, 3], [2, 3], [3], []], str(_bv_got))
+
+_bv_got = [[_bv_told([_bv_room(over=over, is_lowered=was)], other_rooms=3, other_radiators=3)[0][1] for over in (-0.5, -0.49, 0.49, 0.5)] for was in (False, True)]
+R.check("turned down half a band over the ceiling, opened half a band under it, and between them as it was",
+        _bv_got == [[[100.0], [100.0], [100.0], [0.0]], [[100.0], [0.0], [0.0], [0.0]]], str(_bv_got))
+
+_bv_rest = {"other_rooms": 3, "other_radiators": 3}
+_bv_got = {name: _bv_told([_bv_room(**kw)], **_bv_rest)[0] for name, kw in {
+    "news": {"still_hours": 1.99}, "this moment's": {"still_hours": 0.0}, "two hours old": {"still_hours": 2.0}, "no age": {"still_hours": None}, "ahead of the clock": {"still_hours": -0.1}, "no reading": {"air_c": None},
+    "no number": {"air_c": float("nan")}, "no ceiling": {"ceiling_c": None}, "held open": {"held_open": True}}.items()}
+_bv_silent = _bv_valve(at=None)
+R.check("without news from the room, a ceiling, or while a limit holds it open, the valve is open", _bv_got == {
+    **{n: ("over_ceiling", [0.0]) for n in ("news", "this moment's")}, **{n: ("no_news", [100.0]) for n in ("two hours old", "no age", "ahead of the clock", "no reading", "no number")},
+    "no ceiling": ("no_ceiling", [100.0]), "held open": ("held_open", [100.0])}, str(_bv_got))
+_bv_got = [_bv_told([_bv_room(is_lowered=True)], stands_open=why, **_bv_rest)[0] for why in ("off", "cooling", "stale_plan", "free_heat")]
+R.check("off, cooling, a stale plan and heat the pump did not make open every valve, whatever was ordered last", _bv_got == [(why, [100.0]) for why in ("off", "cooling", "stale_plan", "free_heat")], str(_bv_got))
+
+# A valve that does not do what it is told counts as it stands.
+_bv_lost = _bv_room(_bv_valve("lost", at=None), over=5.0, is_lowered=True)
+_bv_stuck = _bv_room(_bv_valve("stuck", at=0.0), over=-1.0)
+_bv_warm = _bv_many(3)
+_bv_got = [_bv_told([_bv_lost, *_bv_warm])[0], _bv_low([_bv_lost, *_bv_warm]), _bv_low([_bv_stuck, *_bv_warm]), _bv_low([_bv_room(_bv_valve("fine"), over=-1.0), *_bv_warm])]
+R.check("a valve that fell silent while it was shut, and one that is still shut when it should be open, take a place among the half; it is told to open again and again",
+        _bv_got == [("silent", [100.0]), [3], [3], [2, 3]], str(_bv_got))
+_bv_got = [_bv_down(_bv.judge(_bv_house(), [_bv_room(_bv_valve("lost", at=at), over=-1.0), _bv_room(_bv_place("b"))])) for at in (None, 100.0)]
+R.check("and a silent valve carries no flow", _bv_got == [[], [1]], str(_bv_got))
+_bv_got = [_bv_low([_bv_room(_bv_valve("near", at=at), over=-1.0), *_bv_warm]) for at in (73.0, 72.9)]
+R.check("open means three quarters, less a device's rounding", _bv_got == [[2, 3], [3]], str(_bv_got))
+
+# A room under its minimum whose valve reads open: two valves are swapped, or one lies.
+_bv_got = [_bv_told([_bv_room(_bv_valve("x", at=at), over=-4.0, least_c=17.0 + gap), _bv_room(_bv_valve("y"))], **_bv_rest)[1] for at, gap in ((100.0, 0.1), (100.0, 0.0), (0.0, 0.1))]
+R.check("a room under its minimum behind a valve that reads open opens every valve of the house; at its minimum, or behind one that reads shut, it does not",
+        _bv_got == [("cold_room", [100.0]), ("over_ceiling", [0.0]), ("over_ceiling", [0.0])], str(_bv_got))
+
+# --- No yes, no order ---
+_bv_plain, _bv_yes = _bv_valve()._replace(accepted=None), _bv.acceptance(_bv_valve())
+_bv_no = {name: _bv_told([_bv_room(_bv_plain._replace(accepted=said))], **_bv_rest)[0] for name, said in {
+    "yes": _bv_yes, "none": None, "another entity": _bv_yes._replace(entity_id="valve.b"), "the same name, another device": _bv_yes._replace(registry_id="id-b"), "older words": _bv_yes._replace(words="0" * 12),
+    "the words of another kind": _bv.acceptance(_bv_valve(kind="position"))}.items()}
+R.check("no order without a person's yes to these words for this valve", _bv_no == {"yes": ("over_ceiling", [0.0]), **{n: ("not_accepted", None) for n in _bv_no if n != "yes"}}, str(_bv_no))
+_bv_got = [_bv_told([_bv_room(_bv_valve(accepted=None), is_lowered=True)], **_bv_rest), _bv_told([_bv_room(by_hand=True)], **_bv_rest), _bv_told([_bv_room(by_hand=True, is_lowered=True)], **_bv_rest)]
+R.check("a yes that is gone opens what we had turned down; what a person moved stands", _bv_got == [[("not_accepted", [100.0])], [("by_hand", None)], [("by_hand", None)]], str(_bv_got))
+
+# --- Seven good days of the last ten ---
+_bv_day = lambda *ago: {_BV_NOW.date() - timedelta(days=i): True for i in ago}  # noqa: E731
+_bv_got = [_bv.good_days(d, _BV_NOW.date()) for d in (_bv_day(*range(10)), _bv_day(*range(4, 11)), _bv_day(9), _bv_day(10), _bv_day(-1), {**_bv_day(1, 2), _BV_NOW.date(): False})]
+R.check("good days are counted over the last ten, today among them, and none that is still to come", _bv_got == [10, 6, 1, 0, 0, 2], str(_bv_got))
+_bv_got = [_bv_told([_bv_room()], days=_bv_day(*range(1, n + 1)), early=early, **_bv_rest)[0][0] for n, early in ((7, None), (6, None), (0, _bv.EARLY_START), (6, _bv.EARLY_START._replace(words="0" * 12)))]
+R.check("room control starts after seven of them, or earlier where a person accepted today's warning", _bv_got == ["over_ceiling", "not_started", "over_ceiling", "not_started"], str(_bv_got))
+_bv_early = {c: [_bv_orders(_bv_many(5, make), c=c, days=days, early=early) for make in (lambda n: _bv_valve(n), _bv_place)
+                 for days, early in ((_BV_GOOD, None), ({}, _bv.EARLY_START))] for c in (8.0, 3.0, 0.0, -9.0, None)}
+R.check("an early start lifts no limit: each order is the one after seven good days", all(a == b and c == d for a, b, c, d in _bv_early.values()), str(_bv_early))
+
+# --- Proven ---
+# The 96 installations of the first design review (``proof.py`` at ``8020af479a6e``): what opens the valve, its relay after a power cut, the actuator's rest, the helper, the report.
+_BV_KINDS = list(_bv_it.product(("relay", "hub", "assistant", "none"), ("off", "on", "before"), ("rests open", "rests shut"), (True, False), ("reported", "assumed")))
+
+
+class _BvRelay:
+    def __init__(self, timer, power, rest, helper, report):
+        self.timer, self.power, self.rest, self.report = timer, power, rest, report
+        self.on_opens = (rest == "rests shut") is helper  # which relay state the entity calls open
+        self.on, self.shown, self.asked = self.on_opens, True, False
+
+    def order(self, opens):
+        self.on, self.shown, self.asked = self.on_opens if opens else not self.on_opens, opens, False
+
+    def wait(self, steered=True):
+        """Two hours: a timer switches the relay off after it went on; one in Home Assistant by an order, and only while that runs."""
+        if self.on and (self.timer in ("relay", "hub") or (self.timer == "assistant" and steered)):
+            self.on, self.asked = False, self.timer == "assistant"
+            self.shown = not self.on_opens if self.asked else self.shown
+
+    def cut(self):
+        self.on = {"off": False, "on": True, "before": self.on}[self.power]
+
+    def part(self, power):
+        """One time of the test, as it is written down."""
+        self.order(False)
+        shut = not self.reads_open
+        if power:
+            self.cut()
+        self.wait()
+        return _bv_silence(_BV_NOW - timedelta(days=1), lowest_pct=0.0 if shut else 100.0, opened=_BV_NOW - timedelta(hours=23) if self.reads_open else None, ordered=self.asked,
+                           pipe_warm=self.water, power_cut=power)
+
+    @property
+    def reads_open(self):
+        return self.shown if self.report == "assumed" else self.on == self.on_opens
+
+    @property
+    def water(self):
+        return self.on if self.rest == "rests shut" else not self.on
+
+
+def _bv_truth(kind):
+    """Whether water flows once Home Assistant is gone: after it was ordered shut, and after a power cut then."""
+    out = []
+    for cut in (False, True):
+        relay = _BvRelay(*kind)
+        relay.order(False)
+        if cut:
+            relay.cut()
+        relay.wait(steered=False)
+        out.append(relay.water)
+    return all(out)
+
+
+_bv_passes = []
+for _bv_kind in _BV_KINDS:
+    _bv_relay, _bv_v = _BvRelay(*_bv_kind), _bv_valve()
+    _bv_v = _bv_sure(_bv_v, opens_itself=_bv_kind[0] == "relay", alone=_bv_relay.part(False), cut=_bv_relay.part(True))
+    if _bv.proven(_bv_v, _BV_NOW):
+        _bv_passes.append(_bv_kind)
+R.check("of 96 ways to wire a valve three are proven by the test, and each of them lets water through by itself",
+        len(_BV_KINDS) == 96 and len(_bv_passes) == 3 and all(map(_bv_truth, _bv_passes)), str(_bv_passes))
+
+_bv_switch, _bv_pos = _bv_sure(_bv_valve()), _bv_sure(_bv_valve(kind="position"))
+_BV_AGO = _BV_NOW - timedelta(days=2)
+
+
+def _bv_if(valve, part="alone", **kw):
+    """Whether ``valve`` is proven with one thing of one part of its test otherwise."""
+    return _bv.proven(valve._replace(proof=valve.proof._replace(**{part: getattr(valve.proof, part)._replace(**kw)})), _BV_NOW)
+
+
+_bv_from = _bv_switch.proof.alone.began
+_bv_got = {
+    "as it was": _bv.proven(_bv_switch, _BV_NOW) and _bv.proven(_bv_pos, _BV_NOW), "two hours": _bv_if(_bv_switch, opened=_bv_from + timedelta(hours=2)), "75 % open": _bv_if(_bv_pos, opened_pct=75.0),
+    "at once": _bv_if(_bv_switch, opened=_bv_from), "this moment": _bv_if(_bv_switch, "cut", began=_BV_NOW - timedelta(hours=1), opened=_BV_NOW), "a device's rounding": _bv_if(_bv_pos, lowest_pct=27.0)}
+R.check("a valve that opened by itself within two hours to three quarters, and again after a power cut, is proven", all(_bv_got.values()), str(_bv_got))
+_bv_got = {
+    "no test": _bv.proven(_bv_valve(), _BV_NOW), "over two hours": _bv_if(_bv_switch, opened=_bv_from + timedelta(hours=2, seconds=1)), "open before it was left": _bv_if(_bv_switch, opened=_bv_from - timedelta(minutes=1)),
+    "opened to 50 %": _bv_if(_bv_pos, opened_pct=50.0), "to 74 %": _bv_if(_bv_pos, opened_pct=74.0), "never opened": _bv_if(_bv_switch, opened=None, opened_pct=None), "no position told": _bv_if(_bv_switch, opened_pct=None),
+    "not as far down as it would be": _bv_if(_bv_pos, lowest_pct=27.1), "an order meanwhile": _bv_if(_bv_switch, ordered=True), "a cold pipe": _bv_if(_bv_switch, pipe_warm=False),
+    "no power cut": _bv_if(_bv_switch, "cut", power_cut=False), "a cut in both parts": _bv_if(_bv_switch, power_cut=True), "an order after the cut": _bv_if(_bv_switch, "cut", ordered=True),
+    "still to come": _bv_if(_bv_switch, "cut", began=_BV_NOW, opened=_BV_NOW + timedelta(hours=1)),
+    "set in Home Assistant": _bv.proven(_bv_sure(_bv_valve(), opens_itself=False), _BV_NOW), "another valve's": _bv.proven(_bv_sure(_bv_valve(), entity_id="valve.b"), _BV_NOW),
+    "another device's": _bv.proven(_bv_sure(_bv_valve(), registry_id="id-b"), _BV_NOW),
+    "a repeat that failed": _bv.proven(_bv_sure(_bv_valve(), repeated=_bv_silence(_BV_AGO, opened=None)), _BV_NOW)}
+R.check("and anything less is not", not any(_bv_got.values()), str(_bv_got))
+_bv_got = [_bv.proven(_bv_switch._replace(on_battery=battery, battery_pct=pct), _BV_NOW) for battery, pct in ((False, None), (True, 20.0), (True, 19.9), (True, None))]
+R.check("on a battery it is proven only while it reports 20 % or more, and a valve nobody spoke of is taken to be on one",
+        _bv_got == [True, True, False, False] and _bv_valve().on_battery and _bv.Silence(_BV_NOW, 0.0, None, None, False) == (_BV_NOW, 0.0, None, None, False, False, False), str(_bv_got))
+_bv_due = [_bv_orders([_bv_room(v)], c=-20.0, **_bv_rest)[0] for v in (
+    _bv_sure(_bv_valve(), 30.0), _bv_sure(_bv_valve(), 30.0 + 1.0 / 24.0), _bv_sure(_bv_valve(), 60.0, repeated=_bv_silence(_BV_AGO, pipe_warm=False)), _bv_valve(kind="position"))]
+R.check("the order to a proven valve is sent again each cycle; after thirty days the next one is not, and a repeat, which nobody feels, begins the month anew",
+        [(o.reason, o.repeat) for o in _bv_due] == [("over_ceiling", True), ("repeat_test", False), ("over_ceiling", True), ("over_ceiling", False)], str(_bv_due))
+
+# --- The words ---
+_bv_said = {kind: " ".join(_bv.warning(_bv_valve(kind=kind), "VALVE", "ROOM", _BV_NOW)) for kind in ("switch", "position")}
+_bv_need = {"switch": ("stays shut", "5 °C or warmer", "next 7 days", "more than half of the house's radiators"), "position": ("2 °C or warmer", "next 7 days", "25 %", "75 %", "Below -5 °C", "half of the rooms")}
+_bv_both = ("the room can freeze, and water pipes in it too", "If Home Assistant stops", "open this valve by hand", "can become colder than that", "forecast that is too warm makes it worse", "accept it for VALVE", "ROOM gets")
+R.check("the warning names the valve and the room, says that the room can freeze, and carries each limit",
+        all(part in _bv_said[kind] for kind, need in _bv_need.items() for part in need + _bv_both) and not any("{" in text for text in _bv_said.values()), str(_bv_said))
+_bv_early_said = " ".join(_bv.EARLY_WARNING)
+R.check("the early start's warning says what it skips and that no limit is lifted", "7 good days of the last 10" in _bv_early_said and "lifts none of those limits" in _bv_early_said, _bv_early_said)
+with _bv_mock.patch.dict(_bvr.LOWER_FROM_C, {"switch": 4.0}):
+    _bv_got = [_bv.acceptance(_bv_valve(kind=kind)) == yes for kind, yes in (("switch", _bv_yes), ("position", _bv_valve(kind="position").accepted))]
+R.check("a moved limit changes the words, so they are asked again; the other kind's stand", _bv_got == [False, True] and len(_bv_yes.words) == 12, str(_bv_got))
+_bv_got = _bv.warning(_bv_switch, "VALVE", "ROOM", _BV_NOW)
+R.check("once proven it says what was seen, and that the room can still freeze", len(_bv_got) == 1 and "by itself 60 minutes after" in _bv_got[0] and "can still freeze" in _bv_got[0], str(_bv_got))
+
+# The figures in the words are the simulated house's at the limits in force.
+_bv_worst = {"switch": ([0, 0, 100, 100], "linear"), "position": ([25] * 4, "equal percentage")}
+_bv_got = {kind: (_bvr.LOWER_FROM_C[kind], _bvr.AHEAD_HOURS) for kind in _bv_worst}
+R.check("the figures in the words belong to the limits in force", _bv_got == {kind: figures[0] for kind, figures in _bv.FIGURES.items()}, str(_bv_got))
+_bv_steady = {kind: tuple(round(float(_bv_plant.stopped(stood, [_bvr.LOWER_FROM_C[kind]] * 336, curve)[h - 1])) for h in (24, 72, 336)) for kind, (stood, curve) in _bv_worst.items()}
+R.check("and are what a stop leaves in that house after a day, three days and two weeks", _bv_steady == {kind: figures[1] for kind, figures in _bv.FIGURES.items()}, str(_bv_steady))
+
+
+# --- Home Assistant stops ---
+def _bv_stop(make, weather, ahead=None):
+    """Four rooms too warm are judged; then nobody steers them and ``weather``, by the hour, goes on. The coldest room by the hour. ``ahead`` is the forecast, the truth if not told."""
+    forecast = weather if ahead is None else ahead
+    coldest = _bv_cold(_bvr.Outlook(weather[0], _bv_rows(list(forecast[:200])), False))
+    orders = _bv_orders(_bv_many(4, make), c=coldest)
+    return _bv_plant.stopped([o.opening_pct[0] for o in orders], weather)
+
+
+_BV_MAKES = {"switch": lambda name: _bv_valve(name), "position": _bv_place}
+_BV_COLDS = (-25.0, -15.0, -5.1, 1.9, 2.0, 4.9, 5.0, 8.0)
+_bv_half_day = {(kind, c): float(_bv_stop(make, [c] * 336)[11]) for kind, make in _BV_MAKES.items() for c in _BV_COLDS}
+R.check("Home Assistant gone for twelve hours with the valves as they stood: no room under 10 C, at 25 C of frost or in mild weather", min(_bv_half_day.values()) >= 10.0, str(_bv_half_day))
+_bv_any = {"switch": _bv_mock.patch.dict(_bvr.LOWER_FROM_C, {"switch": -99.0}), "position": _bv_mock.patch.dict(_bvr.LOWER_FROM_C, {"position": -99.0})}
+_bv_got = {}
+for _bv_kind, _bv_patch in _bv_any.items():
+    with _bv_patch:
+        _bv_got[_bv_kind] = float(_bv_stop(_BV_MAKES[_bv_kind], [-15.0] * 336)[11])
+R.check("null: without the limit by weather the same twelve hours take a room under 10 C", max(_bv_got.values()) < 10.0, str(_bv_got))
+_bv_week = {(kind, c): float(_bv_stop(make, [c] * 336)[167]) for kind, make in _BV_MAKES.items() for c in _BV_COLDS}
+R.check("and gone for a week, no room under 5 C", min(_bv_week.values()) >= 5.0, str(_bv_week))
+
+# The weather turns from mild to cold after the stop, and the forecast was three kelvin too warm.
+_bv_turn = [6.0] * 72 + [6.0 - i / 4.0 for i in range(64)] + [-10.0] * 200
+_bv_warmer = [t + 3.0 for t in _bv_turn]
+_bv_front = {kind: [round(float(_bv_stop(make, _bv_turn, ahead)[167]), 1) for ahead in (None, _bv_warmer)] for kind, make in _BV_MAKES.items()}
+with _bv_mock.patch.object(_bvr, "AHEAD_HOURS", 24):
+    _bv_short = {kind: round(float(_bv_stop(make, _bv_turn, _bv_warmer)[167]), 1) for kind, make in _BV_MAKES.items()}
+R.check("from mild to ten degrees of frost after the stop: no room under 5 C within a week, the forecast right or 3 K too warm", min(min(v) for v in _bv_front.values()) >= 5.0, str(_bv_front))
+R.check("null: looking one day ahead instead of seven takes a room under 5 C in that week", max(_bv_short.values()) < 5.0, str(_bv_short))
+
+# --- One loop for the plan and for the house ---
+def _bv_by_hand(rooms, coldest, others):
+    """The three limits room by room, written apart from ``lowered``. ``rooms``: (radiators, unproven open-or-shut, over its ceiling, share of the flow, silent and shut)."""
+    every, count = sum(r[0] for r in rooms) + others, len(rooms) + others
+    most = count // 2 if coldest else count
+    down = {i for i, r in enumerate(rooms) if r[4] or (r[2] > 0.0 and not (r[1] and 2 * r[0] > every))}
+    while True:
+        half = 2 * sum(rooms[i][0] for i in down if rooms[i][1]) > every
+        beyond = half or len(down) > most or sum(r[3] for i, r in enumerate(rooms) if i not in down and not r[4]) < 1.0 - 1e-9
+        can = [i for i in down if not rooms[i][4] and (rooms[i][1] or not half)]
+        if not beyond or not can:
+            return down
+        down.discard(min(can, key=lambda i: rooms[i][2]))
+
+
+_bv_rng, _bv_apart, _bv_cases, _bv_over_limit = np.random.default_rng(13), [], 0, 0
+for _bv_n in range(1, 6):
+    for _ in range(160):
+        _bv_some = [(int(_bv_rng.integers(1, 4)), bool(_bv_rng.random() < 0.6), float(_bv_rng.normal(1.0, 1.5)), float(_bv_rng.choice([0.2, 0.5, 1.0])), bool(_bv_rng.random() < 0.15)) for _ in range(_bv_n)]
+        for _bv_freeze, _bv_more in _bv_it.product((False, True), (0, 2)):
+            _bv_col = [np.array(c) for c in zip(*_bv_some, (_bv_more, False, 0.0, 0.0, False))]
+            _bv_warmth, _bv_quiet, _bv_total = _bv_col[2], _bv_col[4], _bv_n + _bv_more
+            _bv_most = _bv_total // 2 if _bv_freeze else _bv_total
+            _bv_down = _bvl.lowered(np.stack([(_bv_warmth > 0.0) | _bv_quiet, _bv_quiet], axis=1), np.stack([_bv_warmth] * 2, axis=1), _bv_col[3], _bv_col[0], _bv_col[1], ~_bv_quiet, np.full(2, _bv_most))
+            _bv_cases += 1
+            if set(np.flatnonzero(_bv_down[:-1, 0]).tolist()) != _bv_by_hand(_bv_some, _bv_freeze, _bv_more) or not np.array_equal(_bv_down[:, 1], _bv_quiet):
+                _bv_apart.append((_bv_some, _bv_freeze, _bv_more))
+R.check("in 3200 houses of up to five rooms the limits leave the rooms that the rule written room by room leaves", _bv_cases == 3200 and not _bv_apart, f"{_bv_cases} {_bv_apart[:2]}")
+
+_bv_same, _bv_open = 0, 0
+for _ in range(400):
+    _bv_k = int(_bv_rng.integers(2, 9))
+    _bv_set = _bv_rng.choice([17.0, 20.0, 21.0, np.inf, -np.inf], (_bv_k, 1)) + _bv_rng.normal(0, 0.5, (_bv_k, 16))
+    _bv_air, _bv_flow, _bv_ours = 21.0 + _bv_rng.normal(0, 1.5, (_bv_k, 16)), _bv_rng.random(_bv_k) * 4 / _bv_k, _bv_rng.random(_bv_k) < 0.7
+    _bv_law = _bvl.RoomLaw(_bv_set.T[:, None], np.ones(_bv_k), _bv_flow, _bv_ours)
+    _bv_same += np.array_equal(_bv_law.passes(0, _bv_set, _bv_air), _bvl.openings(_bv_set, _bv_air, _bv_flow, _bv_ours))
+    _bv_one = np.arange(_bv_k) == 0
+    _bv_shutless = _bvl.BareValves(_bv_one, np.ones((1, _bv_k)), np.array([_bv_k]), np.ones(_bv_k), _bv_one, _bv_one)
+    _bv_inf = np.where(_bv_one[:, None], np.inf, _bv_set)
+    _bv_open += np.array_equal(_bv_law._replace(valves=_bv_shutless).passes(0, _bv_set, _bv_air), _bvl.openings(_bv_inf, _bv_air, _bv_flow, _bv_ours & ~_bv_one))
+R.check("null: without such a valve the law of the thermostats is the same to the last bit, and one that may not be turned down is a room that is open", (_bv_same, _bv_open) == (400, 400), f"{_bv_same} {_bv_open}")
+_bv_law = _bvl.RoomLaw(np.full((2, 3), 21.0), np.ones(3), np.full(3, 1.0), np.ones(3, dtype=bool), _bvl.BareValves(
+    np.ones(3, dtype=bool), np.array([[0.7] * 3, [0.9] * 3]), np.array([3, 1]), np.ones(3), np.zeros(3, dtype=bool), np.ones(3, dtype=bool)))
+_bv_air = np.array([[23.0, 21.2, 20.0], [23.0, 23.1, 23.2]])
+_bv_got = [_bv_law.passes(0, _bv_law.ceilings[0][:, None], _bv_air[i][:, None])[:, 0].round(3).tolist() for i in (0, 1)] + [_bv_law.passes(1, _bv_law.ceilings[1][:, None], _bv_air[1][:, None])[:, 0].tolist(),
+    _bv_law.passes(slice(None), _bv_law.ceilings.T, np.stack([_bv_air[1]] * 2, axis=1)).tolist()]
+R.check("in the plan a valve passes what the band says and never under its share, one that a limit keeps open is open, and each step has its own weather",
+        _bv_got == [[0.7, 0.7, 1.0], [1.0, 0.7, 0.7], [1.0, 1.0, 0.9], [[1.0, 1.0], [0.7, 1.0], [0.7, 0.9]]], str(_bv_got))
+_bv_pair = lambda count, **kw: _bvl.BareValves(**{"bare": np.ones(count, dtype=bool), "least": np.zeros((1, count)), "most": np.array([count]), "radiators": np.ones(count),  # noqa: E731
+                                                 "unproven": np.zeros(count, dtype=bool), "answers": np.ones(count, dtype=bool), **kw})
+_bv_got = [_bvl.RoomLaw(np.empty(0), np.ones(len(air)), np.ones(len(air)), np.ones(len(air), dtype=bool), valves).passes(0, np.full((len(air), 1), 21.0), np.array(air)[:, None])[:, 0].tolist()
+           for air, valves in (([23.0, 22.0], _bv_pair(2, least=np.array([[1.0, 0.7]]))), ([21.0], _bv_pair(1, unproven=np.ones(1, dtype=bool))))]
+R.check("a valve that may not be turned down stands open for the others, and a room at its ceiling asks for nothing yet", _bv_got == [[1.0, 0.7], [0.5]], str(_bv_got))
+
+# --- The plan: the same limits at each step, in the product's own house ---
+_bv_three = {"wants": (21.0, 21.0, 16.0), "sun": (0.3, 0.3, 4.0), "mode": "valve"}  # the room wanted cooler is the one the sun heats
+_bv_opt, _bv_inputs = _bv_plant.chosen(**_bv_three)
+_bv_live = np.asarray(_bv_opt.optimize(inputs=_bv_inputs).power_schedule)
+
+
+def _bv_found(kind, at=100.0, air=21.0, n=3):
+    return (_bvl.Thermostat(None, at is not None, bare=_bvl.BareReading((_bvl.ValveReading(kind, at),), air, 0.5)),) * n
+
+
+def _bv_ahead(c, drop=None):
+    """Seven days of ``c`` from the plan's start, and one more; from hour ``drop[0]`` on ``drop[1]``."""
+    rows = [{"datetime": (_bv_inputs.start_time + timedelta(hours=h)).isoformat(), "temperature": c if drop is None or h < drop[0] else drop[1]} for h in range(200)]
+    return _bvr.Outlook(c, rows, False)
+
+
+def _bv_ask(kind, outlook=_bva.NO_OUTLOOK, **found):
+    return _bva.Ask(_bv_live, None, _bv_found(kind, **found), None, outlook)
+
+
+def _bv_law_of(ask):
+    """The law a day is walked under."""
+    seen = []
+    with _bv_mock.patch.object(_bva, "choose", lambda day, *a: seen.append(day) or _bva.Choice(a[0], None, 0.0)):
+        _bva.plan_rooms(_bv_opt, _bv_inputs, ask)
+    return seen[0].law
+
+
+_bv_got = {name: (law.valves.least[0].tolist(), int(law.valves.most[0]), law.valves.unproven.tolist()) for name, law in {
+    "shut, mild": _bv_law_of(_bv_ask("switch", _bv_ahead(5.0))), "shut, cool": _bv_law_of(_bv_ask("switch", _bv_ahead(4.9))), "positions, mild": _bv_law_of(_bv_ask("position", _bv_ahead(2.0))),
+    "positions, cold": _bv_law_of(_bv_ask("position", _bv_ahead(-6.0))), "positions, nothing known": _bv_law_of(_bv_ask("position"))}.items()}
+R.check("a day is planned under the limits by kind and weather", _bv_got == {
+    "shut, mild": ([0.0] * 3, 3, [True] * 3), "shut, cool": ([1.0] * 3, 3, [True] * 3), "positions, mild": ([0.7] * 3, 3, [False] * 3), "positions, cold": ([0.9] * 3, 1, [False] * 3),
+    "positions, nothing known": ([0.9] * 3, 1, [False] * 3)}, str(_bv_got))
+_bv_law = _bv_law_of(_bv_ask("position", _bv_ahead(-6.0, drop=(3, 8.0))))
+R.check("a later step has the weather after it: once the cold hours are over the plan may go further", _bv_law.valves.least[:, 0].tolist() == [0.9] * 6 + [0.7] * 18 and _bv_law.valves.most.tolist() == [1] * 6 + [3] * 18, str(_bv_law.valves))
+_bv_law = _bv_law_of(_bva.Ask(_bv_live, None, (*_bv_found("switch", n=1), *_bv_found("switch", at=None, n=1), *_bv_found(None, at=None, n=1)), None, _bv_ahead(8.0)))
+R.check("a valve that does not answer, or is none, is an open room that is not ours and carries no flow",
+        _bv_law.valves.bare.tolist() == [True, False, False] and _bv_law.ours.tolist() == [True, False, False] and _bv_law.flow.tolist() == [1.0, 0.0, 0.0] and _bv_law.valves.least[0].tolist() == [0.0, 1.0, 1.0], str(_bv_law))
+R.check("a house with such valves runs the plan it ran: what goes to the pump does not know them",
+        _bv_plant.chosen(**{**_bv_three, "mode": "monitor"})[0].optimize(inputs=_bv_inputs).power_schedule == _bv_opt.optimize(inputs=_bv_inputs).power_schedule)
+R.check("the ask crosses to the worker process", _bv_pickle.loads(_bv_pickle.dumps(_bv_ask("switch", _bv_ahead(8.0)))).outlook == _bv_ahead(8.0))
+
+
+_bv_heat, _bv_track = np.full(24, 3.0), np.full((3, 25), 22.0)
+_bv_model = _bv_opt.model
+_bv_shifts = [_bvl.command_shift(_bv_model, _bv_law_of(_bv_ask("switch", _bv_ahead(c)))._replace(ceilings=np.tile([np.inf, np.inf, 21.0], (24, 1))), _bv_heat, _bv_track, _bv_track) for c in (8.0, 4.0)]
+R.check("the water rises for the rooms left open where a valve is shut, and not where the weather keeps it open", _bv_shifts[0].min() > 1.0 and not _bv_shifts[1].any(), str(_bv_shifts))
+
+
+_bv_shared = _bv_mock.Mock(side_effect=lambda day, *a: _bva.Choice(a[0], None, float(day.law.valves is None)))
+with _bv_mock.patch.object(_bva, "choose", _bv_shared):
+    _bv_got = [_bva.plan_rooms(_bv_opt, _bv_inputs, ask).gain for ask in (_bva.Ask(_bv_live, None, (_bvl.Thermostat(20.0),) * 3, None), _bv_ask("switch", at=None), _bv_ask("switch"))]
+R.check("null: with no such valve to lower the law of the walk is the thermostats' alone", _bv_got == [1.0, 1.0, 0.0], str(_bv_got))
+
+
+# --- Behind the live plan ---
+class _BvOwner:
+    """What the shadow hangs on."""
+
+
+_bv_gate_of = _bv_lib.import_module("heatpump_optimizer.solve_gate")
+_BV_DRIVEN = _bv_lib.import_module("heatpump_optimizer.entry_config").EntryConfig.from_mapping({"pump_duty_mode": "control"})
+
+
+def _bv_review(owner, opt, days, found, gains, outlook):
+    """One finished run on each of ``days``, with ceilings where ``gains``."""
+    async def run(fn, optimizer, inputs, ask):
+        return _bva.RoomPlan(inputs.start_time, 0.5, np.ones(24), np.full((24, 3), 20.0) if gains else None, 0.25, None)
+
+    async def tell():
+        return None
+
+    async def turn(day):
+        gate = _bv_gate_of.SolveGate()
+        record = _BvNs(params=opt.model.params, config=opt.config, inputs=replace(_bv_inputs, start_time=_bv_inputs.start_time + timedelta(days=day)))
+        async with _bv_gate_of.what_if_time(gate, 30.0):
+            await _bva.review(owner, gate, record, _BvNs(power_schedule=[1.0] * 24, dhw_power_schedule=None), _BV_DRIVEN, False, lambda: found, tell, run, outlook)
+
+    for day in days:
+        _bv_aio.run(turn(day))
+    return _bva.diagnostics_view(owner, opt.model.params.zone_groups)
+
+
+_bv_own, _bv_asked = _BvOwner(), []
+_bv_view = _bv_review(_bv_own, _bv_opt, [0], _bv_found("switch"), True, lambda: _bv_asked.append(1) or _bv_ahead(8.0))
+_bv_rows_shown = _bv_view["valves_without_thermostat"]
+R.check("diagnostics show what each valve would be told, how far it may go, and what a person reads first",
+        {k: (v["order"], v["reason"], v["lowest_opening"], v["coldest_ahead"]) for k, v in _bv_rows_shown.items()} == {
+            "g0": ((100.0,), "limits", [0.0], 8.0), "g1": ((100.0,), "limits", [0.0], 8.0), "g2": ((0.0,), "over_ceiling", [0.0], 8.0)}
+        and "R2 gets no heat" in " ".join(_bv_rows_shown["g2"]["warning"][0]) and _bv_view["early_start_warning"] == _bv.EARLY_WARNING and _bv_view["good_days"] == 1, str(_bv_view))
+_bv_counts = [_bv_review(_bv_own, _bv_opt, [day], _bv_found("switch"), gains, lambda: _bv_ahead(8.0))["good_days"] for day, gains in ((1, False), (2, True), (9, True), (10, True), (30, False))]
+R.check("a day is good when a plan had ceilings on it, and it is forgotten after ten", _bv_counts == [1, 2, 3, 3, 0] and len(_bva._SHADOWS[_bv_own].days) == 1, f"{_bv_counts} {_bva._SHADOWS[_bv_own].days}")
+_bv_mixed = replace(_bv_opt.model.params, zone_groups=(*_bv_opt.model.params.zone_groups[:1], *_bv_plant.chosen((21.0, 21.0, 16.0))[0].model.params.zone_groups[1:]))
+_bv_view = _bv_review(_BvOwner(), _BvNs(model=_BvNs(params=_bv_mixed), config=_bv_opt.config), [0], [*_bv_found("position", air=23.0, n=1), *[_bvl.Thermostat(20.0)] * 2], False, lambda: _bv_ahead(8.0))
+R.check("beside thermostats only the valves are judged, and a plan without ceilings leaves them open", {k: (v["order"], v["reason"]) for k, v in _bv_view["valves_without_thermostat"].items()} == {"g0": ((100.0,), "no_ceiling")}, str(_bv_view))
+_bv_climate, _bv_none = _bv_plant.chosen(**{**_bv_three, "mode": "climate"})[0], []
+_bv_two = _BvOwner()
+for _bv_day_on in (0, 10):
+    _bv_review(_bv_two, _bv_opt, [_bv_day_on], _bv_found("switch"), True, lambda: _bv_ahead(8.0))
+R.check("a day ten days back is no longer one of the last ten", len(_bva._SHADOWS[_bv_two].days) == 1, str(_bva._SHADOWS[_bv_two].days))
+_bv_rooms_of = [replace(_bv_opt.model.params.zone_groups[0], rooms=names) for names in (("sensor.a", "sensor.b", "sensor.c"), (), ("sensor.a",))]
+R.check("a group counts for each of its rooms, and for one where it names none", [_bva._room_count([g]) for g in _bv_rooms_of] == [3, 1, 1] and _bva._room_count(_bv_rooms_of) == 5)
+_bv_view = _bv_review(_BvOwner(), _bv_climate, [0], [_bvl.Thermostat(20.0)] * 3, True, lambda: _bv_none.append(1) or _bv_ahead(8.0))
+R.check("null: a house whose valves all have a thermostat is asked for no weather and shows what it showed",
+        _bv_asked == [1] and _bv_none == [] and set(_bv_view) == {"reason", "room_ceilings", "room_gain", "command_shift", "planned_at"}, str(_bv_view))
+
+# --- What a valve reads ---
+_bv_group = _bv_opt.model.params.zone_groups[0]
+
+
+def _bv_read(states, **slot):
+    group = replace(_bv_group, actuation_slot=replace(_bv_group.actuation_slot, **slot))
+    return _bv_in.read_setpoints(_bv_in.InputReader(FakeHass({"sensor.r0": FakeState("21.4", last_updated=_BV_NOW - timedelta(minutes=90), last_reported=_BV_NOW, unit="°C"), **states}), {}, now=lambda: _BV_NOW), [group])[0]
+
+
+def _bv_one(entity, state, **attributes):
+    return tuple(_bv_read({} if state is None else {entity: FakeState(state, attributes=attributes)}, valve_entities=(entity,)).bare.valves[0])
+
+
+_bv_got = {
+    "position": _bv_one("valve.a", "open", supported_features=7, current_position=40), "no position told": _bv_one("valve.a", "open", supported_features=4), "no positions": _bv_one("valve.a", "closed", supported_features=3),
+    "open": _bv_one("valve.a", "open"), "moving": _bv_one("valve.a", "opening"), "relay": _bv_one("switch.a", "on"), "relay off": _bv_one("switch.a", "off"), "percent": _bv_one("number.a", "65", unit_of_measurement="%"),
+    "a number of something else": _bv_one("number.a", "65"), "a helper": _bv_one("input_number.a", "65", unit_of_measurement="%"), "gone": _bv_one("switch.a", None), "unavailable": _bv_one("number.a", "unavailable")}
+R.check("a valve reads as one with positions or one that is open or shut, or as none; silent where it tells no position", _bv_got == {
+    "position": ("position", 40.0), "no position told": ("position", None), "no positions": ("switch", 0.0), "open": ("switch", 100.0), "moving": ("switch", None), "relay": ("switch", 100.0), "relay off": ("switch", 0.0),
+    "percent": ("position", 65.0), "a number of something else": (None, None), "a helper": (None, None), "gone": ("switch", None), "unavailable": ("position", None)}, str(_bv_got))
+_bv_got = _bv_read({"switch.a": FakeState("on"), "switch.b": FakeState("unavailable")}, valve_entities=("switch.a", "switch.b"))
+R.check("a room answers while each of its valves does, and its news is as old as its sensor's last change, not its last report",
+        _bv_got.answers is False and _bv_got.setpoint_c is None and _bv_got.bare.air_c == 21.4 and _bv_got.bare.still_hours == 1.5
+        and _bv_read({"switch.a": FakeState("on")}, valve_entities=("switch.a",)).answers is True, str(_bv_got))
+_bv_got = [_bv_read({"switch.a": FakeState("on"), "sensor.r0": state}, valve_entities=("switch.a",)) for state in (
+    FakeState("unavailable"), FakeState("21.4", last_updated=_BV_NOW - timedelta(days=5), last_reported=_BV_NOW - timedelta(days=5), unit="°C"))]
+R.check("a room whose sensor is gone or days old does not answer, whatever its valve says", [(r.answers, r.bare.air_c) for r in _bv_got] == [(False, None)] * 2, str(_bv_got))
+_bv_chosen = _bv_lib.import_module("heatpump_optimizer.zone_groups").bare_valved
+_bv_slot = _bv_group.actuation_slot
+_bv_got = [_bv_chosen(g) for g in (_bv_group, replace(_bv_group, actuation_slot=None), *(replace(_bv_group, actuation_slot=replace(_bv_slot, **kw)) for kw in (
+    {"control_mode": "monitor"}, {"valve_entities": ()}, {"climate_entities": ("climate.a",)})), replace(_bv_group, rooms=()), replace(_bv_group, rooms=("sensor.a", "sensor.b")), replace(_bv_group, rooms=("climate.a",)))]
+R.check("it is a valve without a thermostat where a person chose it, for one room with a sensor and no thermostat", _bv_got == [True] + [False] * 7, str(_bv_got))
+
+# --- In the coordinator ---
+_bv_co, _bv_sent = _bv_lib.import_module("heatpump_optimizer.coordinator"), []
+_bv_coord = _bv_co.HeatPumpOptimizerCoordinator(FakeHass({}), FakeEntry(data=dict(_BV_DATA), entry_id="bv"))
+_bv_coord._weather_forecast = _bv_rows([7.0] * 200)
+with _bv_mock.patch.object(_bv_co.room_alloc, "review", _bv_mock.AsyncMock(side_effect=lambda *a: _bv_sent.append((a[6](), [f.func for f in a[7:9]], a[9]())))), _bv_mock.patch.object(_bv_co.dt_util, "now", lambda: _BV_NOW):
+    for _bv_since in (None, _BV_NOW):
+        _bv_coord._weather_stale_since = _bv_since
+        _bv_aio.run(_bv_co._plan_rooms(_bv_coord, _BvNs(params=_bv_opt.model.params)))
+R.check("the coordinator hands over the readers of its thermostats, the way to its worker, its outdoor reading, its forecast and whether that is stale",
+        [(len(said), ways) for said, ways, _ in _bv_sent] == [(3, [_bv_co._publish_uncycled, _bv_co._await_process])] * 2 and
+        [(o.reading_c, o.rows is _bv_coord._weather_forecast, o.stale) for *_, o in _bv_sent] == [(7.0, True, False), (7.0, True, True)] and [_bv_cold(o) for *_, o in _bv_sent] == [7.0, None], str(_bv_sent)[:400])
+
+# --- What the plan makes of it ---
+_bv_plans = {name: _bva.plan_rooms(_bv_opt, _bv_inputs, ask) for name, ask in {
+    "shut, mild": _bv_ask("switch", _bv_ahead(8.0)), "shut, cold": _bv_ask("switch", _bv_ahead(4.0)), "positions, cold": _bv_ask("position", _bv_ahead(-20.0))}.items()}
+_bv_gain = {name: round(plan.gain, 3) for name, plan in _bv_plans.items()}
+R.check("the room wanted cooler gets a ceiling where its valve may close, the more so the further it may; where none may close no plan has one",
+        _bv_plans["shut, mild"].ceilings is not None and _bv_plans["shut, mild"].ceilings[:, 2].max() < _bv_plans["shut, mild"].ceilings[:, :2].min() and _bv_plans["shut, cold"].ceilings is None
+        and _bv_gain["shut, mild"] > _bv_gain["positions, cold"] > 0.0 and abs(_bv_gain["shut, cold"]) < 1e-3, str(_bv_gain))
+
+
 R.section("R12-SURV-b3-inputs: exact age boundaries and unknown-unit debug log in inputs.py")
 _ib3_now = datetime(2026, 6, 1, 12, 0, tzinfo=UTC)
 _ib3_limit = 10.0

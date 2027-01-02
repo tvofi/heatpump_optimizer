@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/bare_valves.py:_Known.wants CMP_BOUND 53c827e1",
-  "killed_by": "tests/features_actuation.py",
+  "killed_by": "tests/features_inputs.py",
   "old": "        return self.over_k > -0.5 * BAND_K if self.room.is_lowered else self.over_k >= 0.5 * BAND_K",
-  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): CMP_BOUND (`return self.over_k >= -0.5 * BAND_K if self.room.is_lowered else self.over_k >= 0.5 * BAND_K`) took it from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_inputs.py, the R13-NZONE-BARE-VALVES section): CMP_BOUND (`return self.over_k >= -0.5 * BAND_K if self.room.is_lowered else self.over_k >= 0.5 * BAND_K`) took it from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
 }

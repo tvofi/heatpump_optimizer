@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/rooms.py:coldest_by_step CMP_BOUND d2dfd18b",
-  "killed_by": "tests/features_actuation.py",
+  "killed_by": "tests/features_inputs.py",
   "old": "    left = [[value for (_, value), until in zip(ahead, [at for at, _ in ahead[1:]] + [math.inf]) if until > offset] for offset in offsets]",
-  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): CMP_BOUND (`left = [[value for (_, value), until in zip(ahead, [at for at, _ in ahead[1:]] + [math.inf]) if until >= offset] for offset in offsets]`) took it from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_inputs.py, the R13-NZONE-BARE-VALVES section): CMP_BOUND (`left = [[value for (_, value), until in zip(ahead, [at for at, _ in ahead[1:]] + [math.inf]) if until >= offset] for offset in offsets]`) took it from rc=0 failed=0 to rc=1 failed=1."
 }

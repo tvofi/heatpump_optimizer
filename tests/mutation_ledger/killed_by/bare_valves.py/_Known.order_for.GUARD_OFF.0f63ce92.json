@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/bare_valves.py:_Known.order_for GUARD_OFF 0f63ce92",
-  "killed_by": "tests/features_actuation.py",
+  "killed_by": "tests/features_inputs.py",
   "old": "        if not (self.wants and stays):",
-  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_actuation.py, the R13-NZONE-BARE-VALVES section): GUARD_OFF (`if False:`) took it from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "Recorded by the R13-NZONE-BARE-VALVES fixer (tests/features_inputs.py, the R13-NZONE-BARE-VALVES section): GUARD_OFF (`if False:`) took it from rc=0 failed=0 to rc=1 failed=1."
 }
