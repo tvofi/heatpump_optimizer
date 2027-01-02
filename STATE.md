@@ -91,4 +91,4 @@ A the one list and the nine houses. B devices, writes and releases judged. C set
 
 ## Next
 
-The whole night once for its faults and CPU seconds; the followed days of all houses; then structure, closures, the scoped gate, pins, body.
+Nothing in this job: the head is frozen and RESULT.md has the outcome. For the review and the lead: an issue for the hot water that is planned in short shares and never made, its number into `KNOWN_RED` of tests/setup_outcomes.py.
