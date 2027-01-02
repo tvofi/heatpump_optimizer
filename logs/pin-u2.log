@@ -1,0 +1,99 @@
+CMD: nice -n 18 /srv/ci/venv-ci/bin/python3 tests/mutation_table.py --pin-killed --base origin/main --shard 2/2 --jobs 2 --scripts tests/wood_advisor.py,tests/boost_duration.py,tests/solar_alignment.py,tests/plan_view.py,tests/debug_collect.py,tests/deployment_shape.py,tests/features_cycle.py,tests/assistant.py,tests/block_duty.py,tests/manual_plan.py,tests/guard_pins.py,tests/validate.py,tests/features_inputs.py
+START: 2027-01-02T11:11:31Z
+  117 unpinned site(s) of 13731 candidate sites, 0 at the ratchet base 33fe6194ce6a07596ec3d4f69a6a3cf71daa6a65; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 21 production file(s) whose code this diff adds or modifies
+pin drivers: 13 of 13 recorded closures (scope changed: the scoped gate's selection; --scope full drives every closure)
+PIN SHARD 2/2 -- 56 of 117 site(s), split by anchor
+PIN KILLED -- 56 new unpinned site(s) against 33fe6194ce6a07596ec3d4f69a6a3cf71daa6a65 to drive
+  56 mutant(s) over 21 file(s); drivers in play: tests/assistant.py, tests/block_duty.py, tests/boost_duration.py, tests/debug_collect.py, tests/deployment_shape.py, tests/features_cycle.py, tests/features_inputs.py, tests/guard_pins.py, tests/manual_plan.py, tests/plan_view.py, tests/solar_alignment.py, tests/validate.py, tests/wood_advisor.py
+  null control: custom_components/heatpump_optimizer/coordinator.py:372 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  tests/assistant.py: baseline and null control deferred until a mutant run of it is red
+  tests/block_duty.py: baseline and null control deferred until a mutant run of it is red
+  tests/boost_duration.py: baseline and null control deferred until a mutant run of it is red
+  tests/debug_collect.py: baseline and null control deferred until a mutant run of it is red
+  tests/deployment_shape.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_cycle.py: baseline and null control deferred until a mutant run of it is red
+  tests/features_inputs.py: baseline and null control deferred until a mutant run of it is red
+  tests/guard_pins.py: baseline and null control deferred until a mutant run of it is red
+  tests/manual_plan.py: baseline and null control deferred until a mutant run of it is red
+  tests/plan_view.py: baseline and null control deferred until a mutant run of it is red
+  tests/solar_alignment.py: baseline and null control deferred until a mutant run of it is red
+  tests/validate.py: baseline and null control deferred until a mutant run of it is red
+  tests/wood_advisor.py: baseline and null control deferred until a mutant run of it is red
+  null control custom_components/heatpump_optimizer/coordinator.py:372 NULL_COMMENT survived every driver
+  baseline tests/features_inputs.py: rc=0 failed=0 88s
+  null control custom_components/heatpump_optimizer/coordinator.py:372 NULL_COMMENT survived tests/features_inputs.py
+  baseline tests/guard_pins.py: rc=0 failed=0 43s
+  null control custom_components/heatpump_optimizer/coordinator.py:372 NULL_COMMENT survived tests/guard_pins.py
+  baseline tests/features_cycle.py: rc=0 failed=0 10s
+  null control custom_components/heatpump_optimizer/coordinator.py:372 NULL_COMMENT survived tests/features_cycle.py
+  REACH SKIP: 30 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+  tests/assistant.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/block_duty.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/boost_duration.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/debug_collect.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/deployment_shape.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/manual_plan.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/plan_view.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/solar_alignment.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/validate.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  tests/wood_advisor.py: LAZY AND NEVER RUN -- every mutant run of it was green, so no verdict read its baseline; a red one would have made it INCONCLUSIVE, a killed null REFUSED
+  UNPINNED custom_components/heatpump_optimizer/coordinator.py:1059 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/coordinator.py:3592 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/coordinator.py:5804 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/coordinator.py:6865 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/coordinator.py:6913 RETURN_DEL -- lives
+  pinned   custom_components/heatpump_optimizer/coordinator.py:7038 GUARD_OFF -- killed by tests/features_inputs.py
+  UNPINNED custom_components/heatpump_optimizer/dhw_learning.py:277 GUARD_OFF -- lives
+  pinned   custom_components/heatpump_optimizer/dhw_learning.py:309 GUARD_OFF -- killed by tests/guard_pins.py
+  UNPINNED custom_components/heatpump_optimizer/draw_range.py:816 RETURN_DEL -- lives
+  UNPINNED custom_components/heatpump_optimizer/fabric_learning.py:480 CMP_BOUND -- lives
+  pinned   custom_components/heatpump_optimizer/fabric_learning.py:482 RETURN_DEL -- killed by tests/features_inputs.py
+  pinned   custom_components/heatpump_optimizer/fabric_learning.py:712 RETURN_DEL -- killed by tests/guard_pins.py
+  UNPINNED custom_components/heatpump_optimizer/fabric_learning.py:723 GUARD_OFF -- lives
+  pinned   custom_components/heatpump_optimizer/fabric_learning.py:751 RETURN_DEL -- killed by tests/guard_pins.py
+  UNPINNED custom_components/heatpump_optimizer/heat_energy.py:54 CONST -- lives
+  pinned   custom_components/heatpump_optimizer/heat_energy.py:224 GUARD_OFF -- killed by tests/features_inputs.py
+  pinned   custom_components/heatpump_optimizer/heat_energy.py:228 GUARD_OFF -- killed by tests/features_inputs.py
+  pinned   custom_components/heatpump_optimizer/heat_energy.py:236 BOOLOP -- killed by tests/features_inputs.py
+  pinned   custom_components/heatpump_optimizer/heat_energy.py:238 GUARD_OFF -- killed by tests/features_inputs.py
+  pinned   custom_components/heatpump_optimizer/heat_energy.py:240 GUARD_OFF -- killed by tests/features_inputs.py
+  UNPINNED custom_components/heatpump_optimizer/heat_energy.py:400 CMP_BOUND -- killed by tests/features_inputs.py, but its anchor also covers a site no run killed
+  UNPINNED custom_components/heatpump_optimizer/heat_energy.py:400 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/heat_energy.py:683 CMP_BOUND -- lives
+  pinned   custom_components/heatpump_optimizer/heat_energy.py:685 RETURN_DEL -- killed by tests/features_inputs.py
+  UNPINNED custom_components/heatpump_optimizer/heat_energy.py:723 GUARD_OFF -- lives
+  pinned   custom_components/heatpump_optimizer/heat_energy.py:732 BOOLOP -- killed by tests/features_inputs.py
+  pinned   custom_components/heatpump_optimizer/heat_energy.py:732 RETURN_DEL -- killed by tests/features_inputs.py
+  UNPINNED custom_components/heatpump_optimizer/heat_energy.py:741 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/heat_energy.py:772 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/learning_freeze.py:171 RETURN_DEL -- lives
+  UNPINNED custom_components/heatpump_optimizer/learning_freeze.py:236 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/learning_freeze.py:244 CONST -- lives
+  UNPINNED custom_components/heatpump_optimizer/learning_freeze.py:272 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/learning_freeze.py:285 BOOLOP -- lives
+  UNPINNED custom_components/heatpump_optimizer/learning_freeze.py:292 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/learning_freeze.py:298 RETURN_DEL -- lives
+  UNPINNED custom_components/heatpump_optimizer/learning_freeze.py:302 RETURN_DEL -- lives
+  UNPINNED custom_components/heatpump_optimizer/learning_freeze.py:308 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/learning_freeze.py:312 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/learning_freeze.py:315 CMP_BOUND -- lives
+  pinned   custom_components/heatpump_optimizer/learning_freeze.py:323 RETURN_DEL -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/pump_signals.py:657 BOOLOP -- killed by tests/features_inputs.py
+  UNPINNED custom_components/heatpump_optimizer/pump_signals.py:668 RETURN_DEL -- lives
+  UNPINNED custom_components/heatpump_optimizer/pump_signals.py:680 RETURN_DEL -- lives
+  UNPINNED custom_components/heatpump_optimizer/pump_signals.py:686 BOOLOP -- lives
+  UNPINNED custom_components/heatpump_optimizer/pump_signals.py:691 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/pump_signals.py:692 BOOLOP -- lives
+  UNPINNED custom_components/heatpump_optimizer/pump_signals.py:693 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/pump_signals.py:733 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/pump_signals.py:743 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/pump_signals.py:751 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/thermal_learning.py:245 GUARD_OFF -- lives
+  pinned   custom_components/heatpump_optimizer/thermal_learning.py:476 CLAMP_DROP -- killed by tests/guard_pins.py
+  pinned   custom_components/heatpump_optimizer/thermal_learning.py:1503 RETURN_DEL -- killed by tests/guard_pins.py
+  UNPINNED custom_components/heatpump_optimizer/zone_learning.py:50 CONST -- lives
+  pinned   custom_components/heatpump_optimizer/zone_learning.py:361 GUARD_OFF -- killed by tests/features_inputs.py
+
+PIN KILLED: 18 pinned, 38 left unpinned (38 survived, 0 not started for the budget, 0 exclusive tails cut, 0 timed out, 0 skipped) -- a survivor needs a killing check or a survivor_triage verdict, which no tool writes
+END: 2027-01-02T12:44:24Z RC=1

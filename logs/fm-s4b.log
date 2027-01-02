@@ -1,0 +1,31 @@
+CMD: nice -n 18 /srv/ci/venv-ci/bin/python3 tests/mutation_table.py --pin-killed --base origin/main --shard 8/8 --jobs 4 --scripts tests/features_model.py
+START: 2027-01-02T12:17:41Z
+  117 unpinned site(s) of 13731 candidate sites, 0 at the ratchet base 33fe6194ce6a07596ec3d4f69a6a3cf71daa6a65; the ledger agrees with the deterministic inventory
+MUTATION TABLE -- scope changed: 21 production file(s) whose code this diff adds or modifies
+pin drivers: 1 of 1 recorded closures (scope changed: the scoped gate's selection; --scope full drives every closure)
+PIN SHARD 8/8 -- 14 of 117 site(s), split by anchor
+PIN KILLED -- 14 new unpinned site(s) against 33fe6194ce6a07596ec3d4f69a6a3cf71daa6a65 to drive
+  14 mutant(s) over 21 file(s); drivers in play: tests/features_model.py
+  null control: custom_components/heatpump_optimizer/coordinator.py:372 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  tests/features_model.py: baseline and null control deferred until a mutant run of it is red
+  null control custom_components/heatpump_optimizer/coordinator.py:372 NULL_COMMENT survived every driver
+  baseline tests/features_model.py: rc=0 failed=0 423s
+  null control custom_components/heatpump_optimizer/coordinator.py:372 NULL_COMMENT survived tests/features_model.py
+  REACH SKIP: 0 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+  pinned   custom_components/heatpump_optimizer/coordinator.py:7038 GUARD_OFF -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/dhw_learning.py:309 GUARD_OFF -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/fabric_learning.py:480 CMP_BOUND -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/heat_energy.py:240 GUARD_OFF -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/heat_energy.py:400 CMP_BOUND -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/heat_energy.py:400 CMP_BOUND -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/heat_energy.py:683 CMP_BOUND -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/heat_energy.py:772 CMP_BOUND -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/learning_freeze.py:292 CLAMP_DROP -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/learning_freeze.py:308 GUARD_OFF -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/learning_freeze.py:323 RETURN_DEL -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/pump_signals.py:657 BOOLOP -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/pump_signals.py:751 GUARD_OFF -- killed by tests/features_model.py
+  pinned   custom_components/heatpump_optimizer/thermal_learning.py:1503 RETURN_DEL -- killed by tests/features_model.py
+
+PIN KILLED: 14 pinned, 0 left unpinned
+END: 2027-01-02T12:55:26Z RC=0
