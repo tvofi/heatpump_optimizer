@@ -272,6 +272,8 @@ class _Held:
     let_go_by: float | None = None
     #: When a plan was first asked for, monotonic: the first setup since an unload, tried or done, or a plan mode entered.
     begun: float | None = None
+    #: The setups tried, by which the tick of an earlier one knows it is over (:func:`async_refused`).
+    tries: int = 0
     #: Consumer keys allowed one stop-time write while their ``before_stop`` hook runs.
     stopping: set[str] = field(default_factory=set)
 
@@ -765,6 +767,7 @@ async def _async_open(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
     """A setup's start, tried or done: writes are taken again and the held switch is watched."""
     held = await _armed_record(hass, entry)
     held.closing = False
+    held.tries += 1
     held.begun = time.monotonic() if held.begun is None else held.begun
     await _disarm_unwatched(hass, entry, config)
     _unwatch(held)  # what the last run left listening
@@ -794,6 +797,25 @@ async def async_begin(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
     ended.append(async_track_time_interval(hass, _tick, _START_TICK))
     entry.async_on_unload(_end)  # a failed setup runs these too
     await hand_back()
+
+
+async def async_refused(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, limit: float | None) -> None:
+    """A setup whose sign-in was refused: Home Assistant does not try it again until a person signs in. Where the last run
+    left a write owed, it is tried once the plan is overdue, each minute until :func:`async_begin`'s hand-back has landed."""
+    held = await _armed_record(hass, entry)
+    if not held.armed:
+        return
+    tries = held.tries
+
+    async def _tick(_now: Any = None) -> None:  # over once the entry is set up again, disabled or removed
+        stands = held.tries == tries and entry.disabled_by is None and hass.config_entries.async_get_entry(entry.entry_id) is entry
+        if stands and not plan_overdue(entry, limit):
+            return
+        end()
+        if stands:
+            await hass.config_entries.async_reload(entry.entry_id)
+
+    end = async_track_time_interval(hass, _tick, _START_TICK, cancel_on_shutdown=True)
 
 
 def plan_overdue(entry: HeatPumpOptimizerConfigEntry, limit: float | None) -> bool:
