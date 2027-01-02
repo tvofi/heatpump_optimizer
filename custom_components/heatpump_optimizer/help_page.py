@@ -399,24 +399,21 @@ def language_of(asked: Any, own: str) -> str:
 
 
 async def _words(hass: Any, language: str) -> _Words:
-    mine = await async_get_translations(hass, language, "selector", {const.DOMAIN})
-    options = await async_get_translations(hass, language, "options", {const.DOMAIN})
-    rules = f"component.{const.DOMAIN}.selector.setup_check_rule.options."
-    entity = await async_get_translations(hass, language, "entity", {const.DOMAIN})
-    notices = await async_get_translations(hass, language, "issues", {const.DOMAIN})
-    prefix = f"component.{const.DOMAIN}.selector.{_WORDS}.options."
-    narrative = f"component.{const.DOMAIN}.entity.sensor.plan_narrative.state."
-    labels = {
-        key.rsplit(".", 1)[1]: text
-        for key, text in options.items()
-        if ".data." in key
+    text = {
+        category: await async_get_translations(hass, language, category, {const.DOMAIN})
+        for category in ("selector", "options", "entity", "issues")
     }
+
+    def under(category: str, path: str) -> dict[str, str]:
+        prefix = f"component.{const.DOMAIN}.{category}.{path}."
+        return {key[len(prefix):]: words for key, words in text[category].items() if key.startswith(prefix)}
+
     return _Words(
-        {k[len(prefix):]: v for k, v in mine.items() if k.startswith(prefix)},
-        labels,
-        {k[len(narrative):]: v for k, v in entity.items() if k.startswith(narrative)},
-        {k[len(rules):]: v for k, v in mine.items() if k.startswith(rules)},
-        {k.split(".")[-2]: v for k, v in notices.items() if k.endswith(".title")},
+        under("selector", f"{_WORDS}.options"),
+        {key.rsplit(".", 1)[1]: words for key, words in text["options"].items() if ".data." in key},
+        under("entity", "sensor.plan_narrative.state"),
+        under("selector", "setup_check_rule.options"),
+        {key.split(".")[-2]: words for key, words in text["issues"].items() if key.endswith(".title")},
     )
 
 
