@@ -8967,8 +8967,8 @@ def _valved_walk_pins() -> dict[str, bool]:
             and after(*[met] * 9) == (64, 64, 2) and after(met, clear) == (1, 1, 4) and after(clear, clear) == (0, 1, 32)),
         "a step that asked and met a bound has the next one ask too; one that met none counts down": (
             after(met, bound) == (1, 2, 2) and after(met, loose) == (0, 2, 2) and after(met, met, loose) == (1, 4, 2) and after(met, met, bound) == (1, 4, 2)),
-        "a free walk keeps at most 72 sub-steps and goes one step at least": (
-            [reach.steps(n) for n in (1, 9, 10, 72, 73, 200)] == [8, 8, 7, 1, 1, 1]),
+        "a free walk keeps at most 18 sub-steps and goes one step at least": (
+            [reach.steps(n) for n in (1, 3, 9, 18, 19, 200)] == [8, 6, 2, 1, 1, 1]),
         "the first sub-step is named in which a row's draw passes what its tank holds, or its tank passes its ceiling": (
             asked([one, one], [1.0, 1.0], [0.0, 0.0]) is None and asked([one, one, one], [1.0, store_kw + 1e-6, 99.0], [0.0] * 3) == 1
             and asked([one], [store_kw - 1e-6], [0.0]) is None
