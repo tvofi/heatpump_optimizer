@@ -44,3 +44,4 @@ tests/env_drift.py	0	NO UNCLAIMED DRIFT: 57 scenario(s) checked against 4a56951f
 tests/features_plan.py	0	ALL 709 FEATURE CHECKS (PLAN SEAM) PASSED	1025	hpo-burst2
 tests/stress.py	0	ALL 139 STRESS CHECKS PASSED	315	hpo-burst2
 tests/harness_headers.py	0	ALL 123 HARNESS HEADER CHECKS PASSED	126	hpo-burst2
+tests/features.py	1	1 of 6454 FEATURE CHECKS FAILED	6141	hpo-burst

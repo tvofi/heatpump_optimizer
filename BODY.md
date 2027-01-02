@@ -6,7 +6,7 @@ All 5 ready heads finished every scoped script (plus clean reruns where bench se
 |---|---|---|---|---|---|---|
 | notices | 6a407a5f0d3ff32e03dae940ebb25a958358d17a | 4a56951fdb79 | `probe/agy-bench-notices` `29336e781c` | 45/45 done | PASS (0/8, 1402s, unpinned=0) | 0 (`features.py` 1.07s red on `main` too) |
 | learn-evidence | f5163930b9d8a451659efbbb244d2d67c6adce75 | 463533c559bf | `probe/agy-bench-learn-evidence` `c38483623c` | 44/44 green | G9 owns 117 pins (4s rc=1) | 0 |
-| message-path | 04b1515cfc1898970e51d47c228030ee41f2e3e3 | 4a56951fdb79 | `probe/agy-bench-message-path` `ed9a4406e1` | 46/46 done | PASS (0/8, 1691s, unpinned=0) | 0 (`features.py` 0.77s red on `main` too) |
+| message-path | 04b1515cfc1898970e51d47c228030ee41f2e3e3 | 4a56951fdb79 | `probe/agy-bench-message-path` `da9d4970c1` | 46/46 done | PASS (0/8, 1691s, unpinned=0) | 0 (`features.py` 0.77s red on `main` too) |
 | freq-split-4 | 22d6a213f683e595dd8dc0ce8a57decf6fd26566 | 463533c559bf | `probe/agy-bench-freq-split-4` `39bcdec925` | 42/42 green | PASS (0/8, 2050s, unpinned=0) | 0 |
 | settings-table | 94c26a12f483601548fd569f0e57822ca9e401bb | 463533c559bf | `probe/agy-bench-settings-table` `0555b60aa5` | 45/45 done | PASS (0/8, 1643s, unpinned=0) | 2 (`#5184` in `features_model.py`, `features_cycle.py`) |
 
