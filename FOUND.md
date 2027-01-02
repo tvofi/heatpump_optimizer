@@ -28,3 +28,12 @@ Should: set and not live, nothing is taken in and there is no floor, as for a de
 `inputs.normalize_power_kw` answers None without a unit, and a number helper has none unless its owner types one. Run: a helper at "2" reads None. The note says only "kW or W, by its unit". The same silence holds when the limit has ended by age.
 Should: the options page refuses an entity whose unit is not a power's, and the plan sensor says which limit it holds now, or why none (no unit, too old, unavailable).
 
+## 6. A measuring experiment runs straight through the limit. Blocking. 01:28
+`sysid.hold_reason` (sysid.py:1823) stands an experiment down inside a silent or Off window because its action replaces the plan's and "would not honour" it (its own text). The fit, the ceiling probe and the power sweep command their level, the probe the pump's maximum, through `pump_arbiter._experiment_kw` before the plan is read. The outside limit is in no such exit: neither `sysid.py` nor `pump_arbiter.py` is in the prototype or in the note's sites.
+Who meets it: every home that lets the optimizer measure its house, on the night an automation sets 0 kW for the car: the pump runs at the probe's level for hours, and the plan sensor says "stopped by the limit".
+Should: one exit beside `quiet_reason`: an experiment stands down while an outside limit stands, and none starts under one. Test: a started probe, limit set to 0, next cycle stands it down.
+Ask for the note too: does a person's boost (`boost.overlay`, the pump's maximum) pass the limit? One line; today it passes the fuse plan as well.
+
+## 7. What is the limit a limit on? Note for the builder, one sentence in the note. 01:28
+A plan step is a quarter of an hour's mean. A modulating pump steered by its water set-point only, or an on/off pump left on "automatic", may draw more than the step asks for (R13-SEAM-POWER-LOOP measured a pump that held 3.9 kW on an ask of 0.6). The silent windows have `silent_unenforceable` for this; the limit has nothing. Should: say in the help text that the limit is what the plan may ask for, and that only a pump stopped by it is certain to draw less.
+
