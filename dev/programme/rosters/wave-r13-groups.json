@@ -5208,7 +5208,7 @@
    "brief": "Home Assistant dependencies, two pull requests.",
    "carry": [],
    "resume": {
-    "stage": "carries-open",
+    "stage": "in-progress",
     "branch": "",
     "commit": null,
     "last_step": "",
