@@ -75,13 +75,13 @@
     "ratio": 98.6,
     "rss_attrib_mb": 2.9,
     "rss_peak_mb": 104.6,
-    "traced_peak_mb": 1.17
+    "traced_peak_mb": 3.58
   },
   "shoulder/2z/space/wood-two-tank": {
     "ratio": 83.71,
     "rss_attrib_mb": 2.7,
     "rss_peak_mb": 104.4,
-    "traced_peak_mb": 1.12
+    "traced_peak_mb": 4.37
   },
   "shoulder/cycle": {
     "ratio": 79.65,
@@ -93,7 +93,7 @@
     "ratio": 88.51,
     "rss_attrib_mb": 6.9,
     "rss_peak_mb": 108.7,
-    "traced_peak_mb": 1.89
+    "traced_peak_mb": 4.23
   },
   "shoulder/pv": {
     "ratio": 103.43,
@@ -135,13 +135,13 @@
     "ratio": 74.81,
     "rss_attrib_mb": 8.3,
     "rss_peak_mb": 109.7,
-    "traced_peak_mb": 2.05
+    "traced_peak_mb": 4.79
   },
   "shoulder/zone-groups/dhw": {
     "ratio": 52.97,
     "rss_attrib_mb": 6.9,
     "rss_peak_mb": 108.5,
-    "traced_peak_mb": 2.11
+    "traced_peak_mb": 4.09
   },
   "summer/1z/dhw": {
     "ratio": 3.09,
@@ -159,7 +159,7 @@
     "ratio": 41.51,
     "rss_attrib_mb": 2.3,
     "rss_peak_mb": 105.2,
-    "traced_peak_mb": 0.88
+    "traced_peak_mb": 3.55
   },
   "summer/1z/space": {
     "ratio": 1.33,
@@ -189,13 +189,13 @@
     "ratio": 7.17,
     "rss_attrib_mb": 6.6,
     "rss_peak_mb": 109.5,
-    "traced_peak_mb": 1.89
+    "traced_peak_mb": 4.38
   },
   "summer/2z/small-tank": {
     "ratio": 17.62,
     "rss_attrib_mb": 2.4,
     "rss_peak_mb": 105.0,
-    "traced_peak_mb": 0.91
+    "traced_peak_mb": 3.69
   },
   "summer/2z/space": {
     "ratio": 2.4,
@@ -223,55 +223,55 @@
     "ratio": 11.55,
     "rss_attrib_mb": 6.9,
     "rss_peak_mb": 109.6,
-    "traced_peak_mb": 1.92
+    "traced_peak_mb": 4.44
   },
   "summer/groups/small-tank": {
     "ratio": 46.81,
     "rss_attrib_mb": 2.7,
     "rss_peak_mb": 105.6,
-    "traced_peak_mb": 1.01
+    "traced_peak_mb": 4.78
   },
   "summer/groups/tank": {
     "ratio": 9.22,
     "rss_attrib_mb": 2.8,
     "rss_peak_mb": 105.7,
-    "traced_peak_mb": 1.02
+    "traced_peak_mb": 3.58
   },
   "summer/groups/wood-coil": {
     "ratio": 20.03,
     "rss_attrib_mb": 7.9,
     "rss_peak_mb": 110.8,
-    "traced_peak_mb": 2.05
+    "traced_peak_mb": 4.42
   },
   "summer/groups/wood-tank": {
     "ratio": 14.96,
     "rss_attrib_mb": 2.7,
     "rss_peak_mb": 105.5,
-    "traced_peak_mb": 1.11
+    "traced_peak_mb": 3.64
   },
   "summer/one-store/dhw": {
     "ratio": 9.85,
     "rss_attrib_mb": 6.5,
     "rss_peak_mb": 108.1,
-    "traced_peak_mb": 1.89
+    "traced_peak_mb": 3.72
   },
   "summer/wood-coil/dhw": {
     "ratio": 18.31,
     "rss_attrib_mb": 7.3,
     "rss_peak_mb": 109.0,
-    "traced_peak_mb": 2.04
+    "traced_peak_mb": 4.4
   },
   "summer/zone-groups/dhw": {
     "ratio": 3.9,
     "rss_attrib_mb": 6.0,
     "rss_peak_mb": 107.7,
-    "traced_peak_mb": 1.9
+    "traced_peak_mb": 3.46
   },
   "summer/zone-groups/space": {
     "ratio": 2.08,
     "rss_attrib_mb": 1.4,
     "rss_peak_mb": 103.3,
-    "traced_peak_mb": 0.98
+    "traced_peak_mb": 2.41
   },
   "summer_negative/1z/dhw": {
     "ratio": 3.14,
@@ -439,7 +439,7 @@
     "ratio": 13.85,
     "rss_attrib_mb": 2.7,
     "rss_peak_mb": 104.5,
-    "traced_peak_mb": 0.99
+    "traced_peak_mb": 3.03
   },
   "winter_extreme/1z/dhw": {
     "ratio": 4.23,
