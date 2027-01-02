@@ -582,7 +582,7 @@ def _override_payload(state: AwayState) -> dict[str, Any]:
 def apply_override_payload(coord: Any, state: AwayState, payload: dict[str, Any]) -> AwayState:
     """The stored switch onto the book; ``state`` with the time set ahead in it, itself not written."""
     parsed = parse_return_time(payload.get("return_time"))
-    on = bool(payload.get("active"))  # pressed under a release that kept the switch here
+    on = payload.get("active") is True  # pressed under a release that kept the switch here
     if on:
         wishes.book_of(coord).put(wishes.Wish(wishes.AWAY, wishes.HOUSE, None, parsed))
     return replace(state, next_return_iso=parsed.isoformat() if parsed and not on else None,

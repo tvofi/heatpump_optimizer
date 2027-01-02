@@ -9159,8 +9159,8 @@ R.check(
     f"cap={_s1a_cap_h} two={_s1a_two} z={_s1a_zstep} tiny={_s1a_tiny} calls={_s1a_m05.calls} eq1={_s1a_eq1}",
 )
 
-# expire_override (1144eb54), holiday_dates (bb12be10, d21d8d20), _holiday_span (db3d0dd6 both)
-_s1a_exp = _s1a_away.expire_override(True, _S1A_NOW, _S1A_NOW)
+# Wish.ended (1144eb54), holiday_dates (bb12be10, d21d8d20), _holiday_span (db3d0dd6 both)
+_s1a_exp = [_s1a_away.wishes.Wish("away", "house", None, _S1A_NOW + timedelta(seconds=s)).ended(_S1A_NOW) for s in (0, 1)]
 _s1a_hol_calls = []
 _s1a_fhass = SimpleNamespace(states=SimpleNamespace(
     get=lambda eid: (_s1a_hol_calls.append(eid), SimpleNamespace(state="on", attributes={"start": "2026-01-10T00:00:00+00:00", "end": "2026-01-11T00:00:00+00:00"}))[1]))
@@ -9169,8 +9169,8 @@ _s1a_hnos = _s1a_away.holiday_dates(SimpleNamespace(states=None), "calendar.h", 
 _s1a_sp_noon = _s1a_away._holiday_span({"start": "2026-01-10T10:00:00+00:00", "end": "2026-01-12T12:00:00+00:00"}, _S1A_NOW)
 _s1a_sp_tie = _s1a_away._holiday_span({"start": "2026-01-10T23:00:00-01:00", "end": "2026-01-11T00:00:00+00:00"}, _S1A_NOW)
 R.check(
-    "expire_override ends at exact return, holiday_dates skips empty/missing states, _holiday_span respects noon and tz-tied midnight",
-    _s1a_exp == (False, None) and _s1a_hnone == frozenset() and _s1a_hol_calls == []
+    "an Away ends at its exact return, holiday_dates skips empty/missing states, _holiday_span respects noon and tz-tied midnight",
+    _s1a_exp == [True, False] and _s1a_hnone == frozenset() and _s1a_hol_calls == []
     and _s1a_hnos == frozenset()
     and _s1a_sp_noon == (_s1a_date(2026, 1, 10), _s1a_date(2026, 1, 12))
     and _s1a_sp_tie == (_s1a_date(2026, 1, 10), _s1a_date(2026, 1, 11)),
@@ -11150,5 +11150,615 @@ R.check(
     "#5079 null: a heating leg the plan or a person asked for keeps its ten minutes, in frost and without",
     set(map(tuple, _fl_kept.values())) == {((0, "dhw"), (10, "heat"), (20, "dhw"))}, f"{_fl_kept}",
 )
+
+R.section("One record of what a person asked for until when (R13-TIMED-WISH)")
+from dataclasses import replace as _tw_replace  # noqa: E402
+
+from harness import FakeHass as _TwHass, ha_setup_entry as _tw_setup, ha_unload_entry as _tw_unload  # noqa: E402
+from homeassistant.helpers import storage as _tw_disk  # noqa: E402
+from homeassistant.helpers.update_coordinator import UpdateFailed as _TwNoPrice  # noqa: E402
+from heatpump_optimizer import (  # noqa: E402
+    away as _tw_away, coordinator as _tw_cm, const as _tw_const, off_restore as _tw_or, optimizer as _tw_opt, rooms as _tw_rooms,
+    store as _tw_store, switch as _tw_sw, wishes as _tw_w, work as _tw_work)
+from heatpump_optimizer import boost as _tw_b  # noqa: E402
+import json as _tw_json  # noqa: E402
+
+_TW_T0 = datetime(2026, 1, 14, 12, 7, tzinfo=UTC)
+_TW_M, _TW_H = timedelta(minutes=1), timedelta(hours=1)
+# One row for each place a wish can lie and each column a row has. They are not the kinds later groups build:
+# what is pinned is that a row is enough, whatever it says.
+_TW_ROWS = {
+    "on_plan": _tw_w.Kind("plan", endless=True, waits=(_tw_w.OFF, _tw_w.AWAY, _tw_w.BLOCK, _tw_w.BOOST), figures=("value",)),
+    "on_house": _tw_w.Kind(_tw_w.ON_HOUSE, mode="off", waits=()),
+    "early": _tw_w.Kind("plan", wakes=_TW_H, waits=(_tw_w.OFF,)),
+}
+
+
+class _TwRig:
+    """One entry set up as Home Assistant does: tasks run, timers fire by elapsed minutes, number, select and switch echo."""
+
+    def __init__(self, cfg=None, drop=(), t_out=-15.0):
+        base = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+                "outdoor_temp_entity": "sensor.outdoor", "dhw_enabled": True, "dhw_tank_volume": 200.0, "dhw_temp_entity": "sensor.tank",
+                "heat_pump_switch_entity": "switch.hp", "heat_pump_mode_entity": "select.mode", "dhw_setpoint_entity": "number.dhw",
+                "space_setpoint_entity": "number.flow", "space_setpoint_unit": "flow", "heat_pump_return_temp_entity": "sensor.ret",
+                "heat_pump_supply_temp_entity": "sensor.sup", "pump_duty_mode": "control", "frost_hold": False, "price_prior_enabled": False}
+        _tw_disk._reset_store_disk()
+        self.entry = FakeEntry(data={**{k: v for k, v in base.items() if k not in drop}, **(cfg or {})}, entry_id="tw")
+        self.now, self.t_out, self.prices, self.solver, self.errors, self.born = _TW_T0, t_out, True, True, [], {}
+        self.vals = {"sensor.indoor": "21.0", "sensor.outdoor": str(t_out), "sensor.tank": "50", "sensor.ret": "30", "sensor.sup": "35"}
+        self.pump = {"switch.hp": ("on", {}), "select.mode": ("Heating + DHW", {"options": ["Heating", "DHW (Hot Water)", "Heating + DHW"]}),
+                     "number.dhw": ("50", {"min": 40, "max": 63, "step": 1}), "number.flow": ("35", {"min": 20, "max": 55, "step": 1})}
+        self.flags, self.since = {}, {}
+
+    c = property(lambda self: self.entry.runtime_data)
+    held = property(lambda self: _tw_b.held_for(self.c))
+
+    def touch(self):
+        _ca_dt.freeze(self.now)
+        for e, v in {**self.vals, **self.flags}.items():
+            self.hass.states.set(e, FakeState(v, unit="°C" if e.startswith("sensor") else None, last_updated=self.now))
+        for e, (v, a) in self.pump.items():
+            state = FakeState(v, attributes=a, last_updated=self.now)
+            if self.since.get(e, ("",))[0] != v:  # last_changed moves with the state alone, and the pump ran before the test
+                self.since[e] = v, self.now if e in self.since else self.now - 6 * _TW_H
+            state.last_changed = self.since[e][1]
+            self.hass.states.set(e, state)
+
+    def _feed(self, c):
+        def hours(n):
+            at = self.now.replace(minute=0, second=0, microsecond=0)
+            return [at + k * _TW_H for k in range(-2, n)]
+
+        async def prices():
+            c._prices = [{"total": 3.0 if h.hour < 22 else 0.2, "level": "NORMAL", "starts_at": h.isoformat()} for h in hours(34)] if self.prices else []
+            if not self.prices:
+                raise _TwNoPrice("no price covers now")
+
+        async def weather():
+            c._weather_forecast = [{"datetime": h.isoformat(), "temperature": self.t_out, "wind_speed": 2.0, "precipitation": 0.0, "humidity": 80.0}
+                                   for h in hours(48)]
+
+        async def nothing():
+            return None
+        c._fetch_tibber_prices, c._fetch_weather_forecast, c._fetch_solar_forecast = prices, weather, nothing
+
+    async def start(self):
+        self.hass, self.born = _TwHass(), {}
+        self.live, self.hass.bus.async_fire = [], lambda *_a, **_k: None
+
+        def task(coro, name=None, eager_start=True):
+            self.live.append(_asyncio.ensure_future(coro))
+            return self.live[-1]
+        self.hass.async_create_task = self.hass.async_create_background_task = task
+
+        def echo(value):
+            async def put(call):
+                e = call.data["entity_id"]
+                e = e[0] if isinstance(e, list) else e
+                self.pump[e] = (value(call), self.pump.get(e, ("", {}))[1])
+                self.touch()
+            return put
+        for domain, service, value in (("number", "set_value", lambda c: str(c.data["value"])), ("select", "select_option", lambda c: c.data["option"]),
+                                       ("switch", "turn_on", lambda c: "on"), ("switch", "turn_off", lambda c: "off")):
+            self.hass.services.async_register(domain, service, echo(value))
+        self.touch()
+        await self.load()
+        return self
+
+    async def load(self):
+        real = _tw_cm.HeatPumpOptimizerCoordinator.__init__
+
+        def init(c, *a, **k):
+            real(c, *a, **k)
+            self._feed(c)
+        _tw_cm.HeatPumpOptimizerCoordinator.__init__ = init
+        try:
+            await _tw_setup(_rb_integ, self.hass, self.entry)
+        finally:
+            _tw_cm.HeatPumpOptimizerCoordinator.__init__ = real
+        await self.drain()
+        self.switches = {}
+        await _tw_sw.async_setup_entry(self.hass, self.entry, lambda es, *_a, **_k: self.switches.update({e._attr_unique_id.split("_", 1)[1]: e for e in es}))
+
+    async def drain(self):
+        while self.live:
+            tasks, self.live = self.live, []
+            for done in await _asyncio.gather(*tasks, return_exceptions=True):
+                if isinstance(done, Exception):
+                    self.errors.append(repr(done))
+
+    async def settle(self):
+        await self.drain()
+        await self.c.async_refresh()
+        await self.drain()
+
+    async def go(self, minutes, every=30, each=None):
+        """``minutes`` pass: the timers due fire, and a cycle runs each ``every``."""
+        for m in range(1, minutes + 1):
+            for t in getattr(self.hass, "timers", []):
+                self.born.setdefault(id(t), (self.now, t))
+            self.now += _TW_M
+            self.touch()
+            for t in [t for t in getattr(self.hass, "timers", []) if getattr(t[1], "__name__", "") == "_due"]:
+                delay = t[0].total_seconds() if hasattr(t[0], "total_seconds") else t[0]
+                if self.now >= self.born.setdefault(id(t), (self.now, t))[0] + timedelta(seconds=delay):
+                    self.hass.timers.remove(t)
+                    t[1](self.now)
+            await self.drain()
+            if not m % every:
+                await self.c.async_refresh()
+                await self.drain()
+            if each:
+                each()
+
+    async def reload(self):
+        await _tw_unload(_rb_integ, self.hass, self.entry)
+        await self.drain()
+        self.touch()
+        await self.load()
+
+    async def restart(self, minutes):
+        """The process ends with nothing handed back, and starts ``minutes`` later on the same disk."""
+        for cb in list(self.entry._on_unload):
+            if _asyncio.iscoroutine(got := cb()):
+                got.close()
+        self.entry._on_unload.clear()
+        del self.entry.runtime_data
+        self.entry.state = _tw_cm.ConfigEntryState.NOT_LOADED if hasattr(_tw_cm, "ConfigEntryState") else type(self.entry.state).NOT_LOADED
+        self.now += minutes * _TW_M
+        await self.start()
+
+    async def call(self, service, **data):
+        await self.hass.services.async_call("heatpump_optimizer", service, data)
+        await self.settle()
+
+    async def ask(self, wish):
+        """What a press of any kind does: the newest ask, the store, the mode, a cycle."""
+        old = _tw_w.book_of(self.c).put(wish)
+        await _tw_b.persist(self.c)
+        await self.c._mode_moved()
+        await self.settle()
+        return old
+
+    def told(self):
+        return "/".join(v for v, _a in self.pump.values())
+
+
+async def _tw_solve(_hass, optimizer, inputs, *_a, **_k):
+    """The least search there is: who writes when is asked here, not how good the plan is."""
+    if not _tw_solve.ok:
+        raise RuntimeError("no plan")
+    return _tw_opt.optimize_in_process(optimizer, _tw_replace(inputs, limits=_tw_replace(inputs.limits, work_budget=_tw_work.LEAST_UNITS / 4)))
+
+
+def _tw_run(scene, *args):
+    """``scene(*args)`` with the least solver and the test's own rows beside the real ones."""
+    real, _tw_cm._await_optimize, _tw_solve.ok = _tw_cm._await_optimize, _tw_solve, True
+    _tw_w.KINDS.update(_TW_ROWS)
+    logging.disable(logging.CRITICAL)
+    try:
+        return _asyncio.run(_asyncio.wait_for(scene(*args), 120))
+    except Exception as err:  # noqa: BLE001 - a scene that raises is a red cell with its reason
+        return f"raised {err!r}"
+    finally:
+        logging.disable(logging.NOTSET)
+        for kind in _TW_ROWS:
+            _tw_w.KINDS.pop(kind, None)
+        _tw_cm._await_optimize = real
+        _ca_dt.freeze(None)
+
+
+def _tw_wish(kind, target, until=None, value=None, start=None):
+    return _tw_w.Wish(kind, target, start, until, value)
+
+
+# -- a change of the mode in force while no plan can be made ---------------------------------------
+async def _tw_outage(chosen, how, fault):
+    """The pump half an hour after an Away ends, as the plan of the empty house had it off, and whether it is given back."""
+    presence = {"away_enabled": True, "away_presence_entity": "input_boolean.away"} if how == "presence" else {}
+    r = _TwRig(presence)
+    r.flags = {"input_boolean.away": "off"} if presence else {}
+    await r.start()
+    r.vals["sensor.indoor"] = "23.5"
+    await r.go(30)
+    await r.call("set_mode", mode=chosen)
+    if presence:
+        r.flags["input_boolean.away"] = "on"
+        r.touch()
+        await r.settle()
+    else:
+        await r.call("set_away", active=True, **({"return_time": (r.now + 100 * _TW_M).isoformat()} if how == "clock" else {}))
+    await r.go(60)
+    away = r.told(), r.c.plan_mode
+    r.prices, _tw_solve.ok = fault != "prices", fault != "solver"
+    await r.go(30)
+    if how == "hand":
+        await r.call("set_away", active=False)
+    if presence:
+        r.flags["input_boolean.away"] = "off"
+        r.touch()
+    await r.go(60)
+    return away[1], away[0].split("/")[0], r.told().split("/")[0], r.c.mode, r.c.plan_mode, r.c._plan_is_stale()
+
+
+_tw_n1 = {(m, how, fault): _tw_run(_tw_outage, m, how, fault)
+          for m, how, fault in (("comfort", "clock", "prices"), ("comfort", "hand", "prices"), ("comfort", "presence", "prices"),
+                                ("boost", "clock", "prices"), ("boost", "presence", "solver"), ("auto", "presence", "prices"))}
+R.check(
+    "an Away over while no plan can be made gives the pump back within the hour, in Comfort and Boost too, however it "
+    "ends; with a solver that fails these two have an action of their own",
+    all(got == ("auto", "off", "on", m, m, fault == "prices") for (m, _h, fault), got in _tw_n1.items()), f"{_tw_n1}",
+)
+
+
+async def _tw_chosen(was, now):
+    """Whether the plan in hand is let go when ``now`` is chosen over ``was`` and no plan comes."""
+    r = await _TwRig().start()
+    await r.call("set_mode", mode=was)
+    await r.go(30)
+    r.prices = _tw_solve.ok = False
+    await r.call("set_mode", mode=now)
+    return r.held.void
+
+
+_tw_moves = {(a, b): _tw_run(_tw_chosen, a, b) for a, b in (("auto", "economy"), ("auto", "comfort"), ("comfort", "auto"), ("auto", "auto"))}
+R.check("a mode chosen while no plan can be made lets the old plan go; null: two modes that share a plan, and no change",
+        _tw_moves == {("auto", "economy"): False, ("auto", "comfort"): True, ("comfort", "auto"): True, ("auto", "auto"): False}, f"{_tw_moves}")
+
+
+# -- a reload after a plan was let go ---------------------------------------------------------------
+async def _tw_reloaded(wish, fault):
+    """A reload after an Away ended with no plan to follow it: set up, the plan shown stale, no Away shown, the pump's mode given back."""
+    r = await _TwRig().start()
+    await r.go(60)
+    if wish:
+        await r.call("set_away", active=True, return_time=(r.now + 40 * _TW_M).isoformat())
+    r.prices, _tw_solve.ok = fault != "prices", fault != "solver"
+    await r.go(60)
+    await r.reload()
+    shown = r.c.data.get("plan_stale"), r.c.data.get("away_active"), r.c.data.get("last_optimization") is not None
+    await r.go(30)
+    return shown, r.c._plan_is_stale(), r.told().split("/")[1]
+
+
+_tw_n3 = {(wish, fault): _tw_run(_tw_reloaded, wish, fault) for wish in (True, False) for fault in ("prices", "solver")}
+R.check(
+    "a reload after an Away ended in an outage is set up at once, its plan let go and no Away shown, and stays let go; the same with a solver that fails",
+    _tw_n3[True, "prices"] == ((True, False, True), True, "Heating + DHW")
+    and isinstance(_tw_n3[True, "solver"], tuple) and _tw_n3[True, "solver"][0][1] is False and _tw_n3[True, "solver"][1:] == (True, "Heating + DHW"),
+    f"{_tw_n3}",
+)
+R.check("null: with no wish over, the plan from before the reload is published as it was",
+        _tw_n3[False, "prices"][0] == (False, False, True) and _tw_n3[False, "prices"][1] is False, f"{_tw_n3}")
+
+
+# -- what each row says of its end ------------------------------------------------------------------
+def _tw_ends(now_min, cycle):
+    held = _tw_b.BoostState()
+    for kind, target in (("boost", "space"), ("away", "house"), ("on_plan", "zone:a"), ("on_house", "house"), ("early", "dhw")):
+        held.book.put(_tw_wish(kind, target, _TW_T0 + _TW_H, 21.0 if kind == "on_plan" else None, _TW_T0 if kind == "boost" else None))
+    gone = [w.kind for w in held.expire(_TW_T0 + now_min * _TW_M, cycle=cycle)]
+    return sorted(gone), held.owes_plan, held.unsaved
+
+
+async def _tw_table():
+    return {(m, cycle): _tw_ends(m, cycle) for m in (59, 60) for cycle in (False, True)}
+
+
+_tw_when = _tw_run(_tw_table)
+R.check(
+    "what lies on the action ends at its minute, what lies on a plan or on the house with the cycle after it; a state of the house owes a plan",
+    _tw_when == {(59, False): ([], False, False), (59, True): ([], False, False), (60, False): (["boost"], False, True),
+                 (60, True): (["away", "boost", "early", "on_house", "on_plan"], True, True)}, f"{_tw_when}",
+)
+
+
+async def _tw_debts():
+    """Who owes a plan at its end, and that a plan made clears it: the plan's own wish owes none."""
+    out = {}
+    for kind, target in (("boost", "space"), ("block", "space"), ("on_plan", "zone:a"), ("on_house", "house"), ("away", "house")):
+        held = _tw_b.BoostState()
+        held.book.put(_tw_wish(kind, target, _TW_T0 + _TW_H, start=_TW_T0))
+        held.finish(kind, target, _TW_T0 + 30 * _TW_M)
+        out[kind] = held.owes_plan, held.space_settle_until is not None, held.finish(kind, target, _TW_T0) is None
+    return out
+
+_tw_debt = _tw_run(_tw_debts)
+R.check("one ended early is paid by the same door, once: the learners' rest for a space wish, a plan for a state of the house",
+        _tw_debt == {"boost": (False, True, True), "block": (False, True, True), "on_plan": (False, False, True),
+                     "on_house": (True, False, True), "away": (True, False, True)}, f"{_tw_debt}")
+
+
+async def _tw_waiting():
+    """The first word of its row that holds, for each kind, and where it stands on the other duty."""
+    book, now = _tw_w.Wishes(), _TW_T0
+    both = ("space", "dhw")
+    boost, room, early = _tw_wish("boost", "space", now + _TW_H, start=now), _tw_wish("on_plan", "zone:a", None, 21.0), _tw_wish("early", "dhw", now + _TW_H)
+    out = [book.waits_for(w, now, {}) for w in (boost, room, early)]
+    out.append(book.waits_for(boost, now, {"off": both, "pause": both, "pump_mode": both}))
+    out.append(book.waits_for(boost, now, {"pause": both, "pump_mode": both}))
+    out += [book.waits_for(boost, now, {"pump_mode": (d,)}) for d in both]
+    out.append(book.waits_for(early, now, {"pause": both, "away": both}))
+    book.put(boost)
+    out.append(book.waits_for(room, now, {}))
+    book.put(_tw_wish("block", "space", now + _TW_H, start=now))
+    out.append(book.waits_for(room, now, {}))
+    out.append(book.waits_for(room, now, {"away": both}))
+    out.append(book.waits_for(room, now + _TW_H, {}))
+    out.append(book.waits_for(early, now, {"pump_mode": both}))
+    return out
+
+_tw_waits = _tw_run(_tw_waiting)
+R.check(
+    "a wish waits for the first word of its row that holds, on its own duty: Off before a pause before the pump's mode, a room's before a boost for a block",
+    _tw_waits == [None, None, None, "off", "pause", "pump_mode", None, None, "boost", "block", "away", None, None], f"{_tw_waits}",
+)
+
+
+async def _tw_puts():
+    book = _tw_w.Wishes()
+    out = [sorted((w.target, w.value) for w in book.put(_tw_wish("on_plan", t, None, v)))
+           for t, v in (("zone:a", 20.0), ("zone:b", 19.0), ("zone:a", 21.0), ("house", 23.0), ("zone:b", 18.0))]
+    return out, sorted((w.target, w.value) for w in book.held.values())
+
+
+_tw_put = _tw_run(_tw_puts)
+R.check("the newest ask of a kind stands and names the one it replaced; the house's takes every room's, and a room asked after it stands beside it",
+        _tw_put == ([[], [], [("zone:a", 20.0)], [("zone:a", 21.0), ("zone:b", 19.0)], []], [("house", 23.0), ("zone:b", 18.0)]), f"{_tw_put}")
+
+
+async def _tw_wakes():
+    """The one timer's next call, (minutes from now, whether a cycle): one end, two equal ends both ways, a wish that wakes early."""
+    def at(*ws):
+        book = _tw_w.Wishes()
+        for w in ws:
+            book.put(w)
+        wake = book.next_wake(_TW_T0)
+        return wake and ((wake.at - _TW_T0) / _TW_M, wake.cycle)
+    boost, away = _tw_wish("boost", "dhw", _TW_T0 + _TW_H, start=_TW_T0), _tw_wish("away", "house", _TW_T0 + _TW_H)
+    return [at(), at(_tw_wish("away", "house")), at(boost), at(away), at(boost, away), at(away, boost),
+            at(_tw_wish("early", "dhw", _TW_T0 + 3 * _TW_H)), at(_tw_wish("early", "dhw", _TW_T0 + _TW_H)), at(_tw_wish("early", "dhw", _TW_T0 + 30 * _TW_M))]
+
+
+_tw_wake = _tw_run(_tw_wakes)
+R.check("the timer is set for the first end; at two equal ends for the cycle, which does the overlay's work too; for a wish that wakes early, an hour before",
+        _tw_wake == [None, None, (60.0, False), (60.0, True), (60.0, True), (60.0, True), (120.0, True), (60.0, True), (30.0, True)], f"{_tw_wake}")
+
+
+# -- the store --------------------------------------------------------------------------------------
+async def _tw_kept():
+    """What is written, and what a start reads of it: each kind, with and without an end and its figure."""
+    held = _tw_b.BoostState()
+    for w in (_tw_wish("boost", "space", _TW_T0 + 4 * _TW_H, start=_TW_T0), _tw_wish("block", "dhw", _TW_T0 + 2 * _TW_H, start=_TW_T0),
+              _tw_wish("away", "house", _TW_T0 + 96 * _TW_H), _tw_wish("on_plan", "zone:a", None, 21.5), _tw_wish("early", "dhw", _TW_T0 + 9 * _TW_H)):
+        held.book.put(w)
+    doc = _tw_json.loads(_tw_json.dumps(_tw_b._store_payload(held)))
+    again = _tw_b.BoostState()
+    _tw_b._adopt_stored(again, {**doc, "wishes": {**doc["wishes"], "of_a_later_release": {"house": {"until": 1.0}}}}, _TW_T0)
+    # What v12.0.0 does to a stored date it has no declaration for: shortened to its store's lead of eight hours.
+    cut = _tw_store._bound_instants(doc, _TW_T0 + 8 * _TW_H, "x")
+    return doc, again.book.held == held.book.held, cut == doc
+
+
+_tw_doc = _tw_run(_tw_kept)
+R.check(
+    "boost and block keep v12.0.0's keys and dates, every later kind stands under its own name with its end as a number, which v12.0.0 leaves as it is; "
+    "a start reads all of it back, and nothing of a kind it does not know",
+    isinstance(_tw_doc[0], dict) and _tw_doc[0] == {
+        "space": {"until": (_TW_T0 + 4 * _TW_H).isoformat(), "hours": 4.0}, "block_dhw": {"until": (_TW_T0 + 2 * _TW_H).isoformat()},
+        "wishes": {"away": {"house": {"until": (_TW_T0 + 96 * _TW_H).timestamp()}}, "on_plan": {"zone:a": {"until": None, "value": 21.5}},
+                   "early": {"dhw": {"until": (_TW_T0 + 9 * _TW_H).timestamp()}}}} and _tw_doc[1:] == (True, True), f"{_tw_doc}")
+
+
+async def _tw_unreadable():
+    """Which of these records is a wish: of Away, which may have no end, of a wish that may not, and of a boost."""
+    end, iso = (_TW_T0 + _TW_H).timestamp(), (_TW_T0 + _TW_H).isoformat()
+    records = {"end": {"until": end}, "none": {"until": None}, "missing": {}, "text": {"until": "soon"}, "empty": {"until": ""}, "date": {"until": iso},
+               "flag": {"until": True}, "far": {"until": 1e300}, "nan": {"until": float("nan")}, "no record": None, "list": [end]}
+    read = lambda kind, rec, parse: _tw_w.read_record(kind, "house", rec, parse) is not None  # noqa: E731
+    out = {name: (read("away", rec, _tw_b._parse_epoch), read("early", rec, _tw_b._parse_epoch), read("boost", rec, _tw_b._parse_until))
+           for name, rec in records.items()}
+    figures = [read("on_plan", {"until": None, **f}, _tw_b._parse_epoch) for f in ({"value": 21}, {}, {"value": None}, {"value": "21"}, {"value": True})]
+    return out, figures
+
+
+_tw_bad = _tw_run(_tw_unreadable)
+R.check(
+    "an end nobody can read, or none where the kind needs one, is no wish and never an endless one; nor is a wish without its figure",
+    _tw_bad == ({"end": (True, True, False), "none": (True, False, False), "missing": (False,) * 3, "text": (False,) * 3, "empty": (False,) * 3,
+                 "date": (False, False, True), "flag": (False,) * 3, "far": (False,) * 3, "nan": (False,) * 3, "no record": (False,) * 3, "list": (False,) * 3},
+                [True, False, False, False, False]), f"{_tw_bad}")
+
+
+async def _tw_moved():
+    """The Away switch of a v12.0.0 disk, the two files after the first start, and v12.0.0's own word after a step back."""
+    def disk(name):
+        raw = _tw_disk._DISK.get(f"heatpump_optimizer_tw_{name}")
+        doc = _tw_json.loads(raw) if raw else {}
+        return doc.get("data", doc)
+
+    def write(name, data):
+        _tw_disk._DISK[f"heatpump_optimizer_tw_{name}"] = _tw_json.dumps(data)
+    r, back = _TwRig(), (_TW_T0 + 90 * _TW_H).isoformat()
+    write("away", {"active": True, "return_time": back, "migrated_helpers": True})
+    await r.start()
+    first = r.switches["away"].is_on, disk("away"), disk("boost").get("wishes")
+    await r.restart(5)
+    second = r.switches["away"].is_on, r.c.away_state.return_iso(_tw_away.wish_of(r.c)) == back
+    out = []
+    for active in (False, True):  # v12.0.0 wrote its file after the step back: the mark is gone
+        write("away", {"active": active, "return_time": None, "migrated_helpers": True})
+        await r.restart(5)
+        out.append(r.switches["away"].is_on)
+    await r.call("set_away", active=False)
+    await r.restart(5)
+    return first, second, out, r.switches["away"].is_on, r.errors
+
+
+_tw_move = _tw_run(_tw_moved)
+R.check(
+    "the Away switch of v12.0.0 moves to the record at the first start, its own file keeps it off; what v12.0.0 writes after a step back is the newer word",
+    _tw_move == ((True, {"active": False, "return_time": None, "wish": True, "migrated_helpers": True},
+                  {"away": {"house": {"until": (_TW_T0 + 90 * _TW_H).timestamp()}}}), (True, True), [False, True], False, []), f"{_tw_move}")
+
+
+# -- the action ------------------------------------------------------------------------------------
+def _tw_overlay(boosts=(), no_duty=(False, False), off=False, **action):
+    held = _tw_b.BoostState()
+    for channel in boosts:
+        held.set(channel, True, _TW_T0)
+    act = {"power": 1.0, "dhw_power": 0.5, "dhw_heating_active": True, "power_normalized": 0.25, "heat_pump_on": True, "mode": "eco", **action}
+    was = dict(act)
+    _tw_b.overlay(act, held, _tw_b.BoostOverlay(6.0, 24.0, 8.0, off=off, no_duty=no_duty), _TW_T0)
+    return {k: round(v, 3) if isinstance(v, float) else v for k, v in act.items() if was.get(k, "-") != v}
+
+
+_tw_act = {
+    "both": _tw_overlay(("space", "dhw")), "water": _tw_overlay(("dhw",)), "water, rooms at 5": _tw_overlay(("dhw",), power=5.0, power_normalized=0.833),
+    "off": _tw_overlay(("space", "dhw"), off=True), "nothing": _tw_overlay(), "nothing, over the pump": _tw_overlay(power=5.9),
+    "no water": _tw_overlay(no_duty=(False, True)), "no rooms": _tw_overlay(no_duty=(True, False)),
+    "no duty, none planned": _tw_overlay(no_duty=(True, True), power=0.0, dhw_power=0.0)}
+R.check(
+    "two boosts share one pump's 6 kW, and the share said is the share given; a boost of hot water cuts the rooms to what is left and no lower; "
+    "nothing is laid on Off, nor without a boost",
+    {k: _tw_act["both"][k] for k in ("power", "dhw_power", "power_normalized")} == {"power": 1.2, "dhw_power": 4.8, "power_normalized": 0.2}
+    and "power" not in _tw_act["water"] and "power_normalized" not in _tw_act["water"]
+    and (_tw_act["water, rooms at 5"]["power"], _tw_act["water, rooms at 5"]["power_normalized"]) == (1.2, 0.2)
+    and _tw_act["off"] == _tw_act["nothing"] == _tw_act["nothing, over the pump"] == {}, f"{_tw_act}")
+R.check(
+    "a duty the pump's own mode cannot serve is not booked in any mode, and says why; one that was not planned says nothing",
+    _tw_act["no water"] == {"dhw_power": 0.0, "dhw_heating_active": False, "dhw_reason": "pump_mode"}
+    and _tw_act["no rooms"] == {"power": 0.0, "power_normalized": 0.0, "mode": "hot_water", "space_reason": "pump_mode"}
+    and _tw_act["no duty, none planned"] == {}, f"{_tw_act}")
+
+
+async def _tw_off():
+    """A boost pressed in Off: what the switch says, what is written, and that it acts once Auto is chosen; then its own minute."""
+    r = await _TwRig().start()
+    await r.go(30)
+    await r.call("set_mode", mode="off")
+    r.hass.services.calls.clear()
+    await r.switches["boost_space"].async_turn_on()
+    await r.settle()
+    sw = r.switches["boost_space"]
+    wrote = [c for c in r.hass.services.calls if c[0] in ("number", "select", "switch")]
+    waiting = sw.is_on, (sw.extra_state_attributes or {}).get("boost_waits"), r.held.active("space", r.now), r.c.data["current_action"].get("power"), wrote
+    await r.call("set_mode", mode="auto")
+    acting = sw.is_on, "boost_waits" in sw.extra_state_attributes, r.held.active("space", r.now), r.c.data["current_action"]["mode"]
+    end, seen = r.held.wish("space").until, []
+    await r.go(125, every=1000, each=lambda: seen.append((r.now >= end, r.c._current_action.get("mode") == "boost")))
+    return waiting, acting, sorted(set(seen)), r.errors
+
+
+_tw_in_off = _tw_run(_tw_off)
+R.check(
+    "#5109: a boost pressed in Off stays pressed, says it waits for Off and writes nothing; in Auto it acts, and it ends on its minute with no cycle",
+    _tw_in_off == ((True, "off", False, 0.0, []), (True, False, True, "boost"), [(False, True), (True, False)], []), f"{_tw_in_off}")
+
+
+# -- a block's floors ------------------------------------------------------------------------------
+def _tw_zones(groups=None, room=20.0, lower=None, listed=()):
+    """(air, its own floor) of each zone read: groups as (share, rooms)."""
+    params = SimpleNamespace(nzone_active=groups is not None, zone_groups=[SimpleNamespace(emitter_share=s, rooms=e) for s, e in groups or ()])
+    snap = SimpleNamespace(params=params, state=SimpleNamespace(lower_floor_temperature=18.0), lower_measured=lower is not None, room_c=lambda: room)
+    return _tw_b.zones_read(snap, [_tw_rooms.RoomReading(e, v) for e, v in listed], [19.0, 17.0, 16.0])
+
+
+_tw_two = [(0.6, ("a", "b")), (0.4, ("c",)), (0.0, ("d",))]
+_tw_air = {
+    "one floor": _tw_zones(), "two floors": _tw_zones(lower=18.0), "no thermometer": _tw_zones(room=None),
+    "groups": _tw_zones(_tw_two, listed=(("a", 20.0), ("b", 22.0), ("c", 15.0), ("d", 5.0))),
+    "first group unread": _tw_zones(_tw_two, listed=(("c", 15.0),)), "second unread": _tw_zones(_tw_two, listed=(("a", 20.0),)),
+    "first without a radiator": _tw_zones([(0.0, ("a",)), (1.0, ("c",))], listed=(("a", 5.0), ("c", 15.0)))}
+R.check(
+    "each zone a thermometer reads is paired with its own floor: a group by its rooms' mean, the first by the house's thermometer where its "
+    "rooms say nothing or it has no radiator, a later one with neither left out",
+    _tw_air == {"one floor": [(20.0, 19.0)], "two floors": [(20.0, 19.0), (18.0, 19.0)], "no thermometer": [], "groups": [(21.0, 19.0), (15.0, 17.0)],
+                "first group unread": [(20.0, 19.0), (15.0, 17.0)], "second unread": [(20.0, 19.0)],
+                "first without a radiator": [(20.0, 19.0), (15.0, 17.0)]}, f"{_tw_air}")
+_tw_tank = [_tw_b._dhw_floor(SimpleNamespace(data={}), SimpleNamespace(
+    disinfecting=False, cycle_refused=False, plan=None, hass=None, config={}, state=SimpleNamespace(dhw_temperature=30.0),
+    params=SimpleNamespace(dhw_min_temp=45.0, dhw_demand_windows=[(6.0, 22.0)], dhw_store=SimpleNamespace(store_temp_for_tap=float)), **read), _TW_T0)
+    for read in ({"tank_measured": True}, {"tank_measured": False})]
+R.check("#5110: a cold tank lifts a hot-water block only where a thermometer reads it", _tw_tank == [_tw_b.RELEASE_TANK, None], f"{_tw_tank}")
+
+
+# -- days of 23 and 25 hours ------------------------------------------------------------------------
+async def _tw_day(year, month, day):
+    """True hours from a press an hour before the clock changes to its end, its length as stored and read again, and what is left an hour on."""
+    from zoneinfo import ZoneInfo
+    zone, held = ZoneInfo("Europe/Stockholm"), _tw_b.BoostState()
+    now = datetime(year, month, day, 1, 30, tzinfo=zone)
+    keep, _ca_dt.DEFAULT_TIME_ZONE = _ca_dt.DEFAULT_TIME_ZONE, zone
+    try:
+        held.set("space", True, now, duration=4 * _TW_H)
+        held.book.put(_tw_wish("away", "house", now.replace(hour=5)))
+        again = _tw_b.BoostState()
+        _tw_b._adopt_stored(again, _tw_json.loads(_tw_json.dumps(_tw_b._store_payload(held))), now)
+        hours = lambda w, at: (w.until.astimezone(UTC) - at.astimezone(UTC)) / _TW_H  # noqa: E731
+        boost, away = again.wish("space"), _tw_w.Wishes.get(again.book, "away", "house")
+        last = (now.astimezone(UTC) + 4 * _TW_H).astimezone(zone)
+        return hours(held.wish("space"), now), hours(boost, now), boost.length / _TW_H, hours(away, now), away.until == now.replace(hour=5), \
+            again.active("space", (last.astimezone(UTC) - _TW_M).astimezone(zone)), again.active("space", last)
+    finally:
+        _ca_dt.DEFAULT_TIME_ZONE = keep
+
+
+_tw_days = [_tw_run(_tw_day, *d) for d in ((2026, 3, 29), (2026, 10, 25), (2026, 1, 14))]
+R.check("on a day of 23 hours and of 25 a length pressed is so many true hours, and a return time is that time of day, over the store too",
+        _tw_days == [(4.0, 4.0, 4.0, 3.0, True, True, False), (4.0, 4.0, 4.0, 5.0, True, True, False), (4.0, 4.0, 4.0, 4.0, True, True, False)], f"{_tw_days}")
+
+
+# -- one end for two, over a restart, and a mode that is not the one chosen --------------------------
+async def _tw_equal(first):
+    """A boost of hot water and an Away with one end, pressed in either order: minutes past it in which either still stands."""
+    r = await _TwRig().start()
+    await r.go(5)
+    end, late = r.now + _TW_H, []
+    for what in (first, "away" if first == "boost" else "boost"):
+        if what == "boost":
+            r.held.set("dhw", True, r.now)
+            r.held.book.put(_tw_wish("boost", "dhw", end, start=r.now))
+            await _tw_b.persist(r.c)
+            await r.settle()
+        else:
+            await r.call("set_away", active=True, return_time=end.isoformat())
+    await r.go(90, each=lambda: late.append(r.now) if r.now > end and (r.c.data["away_active"] or r.held.wish("dhw")) else None)
+    return len(late), r.errors
+
+
+_tw_even = [_tw_run(_tw_equal, first) for first in ("boost", "away")]
+R.check("a boost and an Away with one end are both over at it, whichever was pressed first", _tw_even == [(0, []), (0, [])], f"{_tw_even}")
+
+
+async def _tw_down():
+    """A mode's wish and a figure's kept over a restart inside them; over while down: gone, the chosen mode back, told once by the cycle."""
+    r = await _TwRig().start()
+    await r.go(30)
+    await r.call("set_mode", mode="comfort")
+    await r.ask(_tw_wish("on_house", "house", r.now + 2 * _TW_H))
+    await r.ask(_tw_wish("on_plan", "zone:a", None, 22.0))
+    inside = r.c.mode, r.c.plan_mode, r.told().split("/")[0]
+    await r.restart(30)
+    again = r.c.mode, r.c.plan_mode, r.c.data["mode"], r.c.data["mode_in_force"], _tw_w.book_of(r.c).get("on_plan", "zone:a").value
+    told, real = [], _tw_b.begin_cycle
+    def telling(c, now):
+        over = real(c, now)
+        told.append([w.kind for w in over])
+        return over
+    _tw_b.begin_cycle = telling
+    try:
+        await r.restart(180)
+        await r.go(30)
+    finally:
+        _tw_b.begin_cycle = real
+    return inside, again, (r.c.mode, r.c.plan_mode, sorted(k for k, _t in _tw_w.book_of(r.c).held)), [t for t in told if t], r.errors
+
+
+_tw_gone = _tw_run(_tw_down)
+R.check(
+    "a wish that sets a mode leaves the chosen one as it was, over a restart inside it and one past it; ended while down it is told once, by the first cycle",
+    _tw_gone == (("comfort", "off", "on"), ("comfort", "off", "comfort", "off", 22.0), ("comfort", "comfort", ["on_plan"]), [["on_house"]], []), f"{_tw_gone}")
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
