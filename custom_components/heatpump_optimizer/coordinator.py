@@ -2548,17 +2548,18 @@ def _plan_let_go(coord: Any) -> bool:
 
 
 async def _async_hand_back(coord: Any) -> bool:
-    """Off restore retry and stale hand-back (fault-held); every cycle runs it (#4398)."""
-    stale = _plan_let_go(coord)
-    await off_restore.async_cycle(coord.hass, coord.entry, _ctx_of(coord)._config, coord._mode == MODE_OFF, stale and not fault_hold.held(coord.entry))
-    await number_restore.async_release_on_off(coord.hass, coord.entry, _ctx_of(coord)._config)
+    """Off restore retry and stale hand-back; every cycle runs it (#4398). It reads the fault alarm: a hung cycle does not."""
+    stale, off, config = _plan_let_go(coord), coord._mode == MODE_OFF, _ctx_of(coord)._config
+    faulted = fault_hold.holding(coord.entry, coord.hass, config, off=off, released=coord._entry_released)
+    await off_restore.async_cycle(coord.hass, coord.entry, config, off, stale and not faulted)
+    await number_restore.async_release_on_off(coord.hass, coord.entry, config)
     return stale
 
 
 async def _async_owed_back(coord: Any) -> None:
     """The minute tick's hand-back while a cycle is in flight: one behind a call that never returns hands nothing back,
     and Home Assistant starts no other before it ends."""
-    if coord._refresh_task is not None and not coord._entry_released:
+    if coord._refresh_task is not None:  # None from the unload's start
         await _best_effort_cycle_step(functools.partial(_async_hand_back, coord), "Let-go hand-back skipped: %s")
 
 

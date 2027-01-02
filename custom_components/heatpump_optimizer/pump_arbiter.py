@@ -2037,8 +2037,8 @@ def note_supply(held: ArbiterState, wiring: SupplyWiring, on: bool, now: datetim
 
 
 async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime | None = None) -> None:
-    """At a step boundary, the step half (:func:`_step_writes`, every install, a
-    new step or a pending target), then the supply half (a switch configured).
+    """The hand-back owed while a cycle is in flight; then, at a step boundary, the step half (:func:`_step_writes`, every
+    install, a new step or a pending target), then the supply half (a switch configured).
     A tick that finds a tail holding the lock returns, so ticks never queue.
 
     The cycle writes once per interval, so a step change would otherwise
