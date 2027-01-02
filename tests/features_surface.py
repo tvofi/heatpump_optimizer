@@ -13687,6 +13687,14 @@ R.check(
 )
 
 
+_sf_at = _sf_dt(2026, 1, 15, 14, tzinfo=_sf_tz.utc)
+_sf_ends = [(_sf_power.GuardState(_last_event=_sf_at).throttled(_sf_at + _sf_td(seconds=sec)),
+             _sf_snapshots.SnapshotRing([{"taken_at": _sf_at.isoformat()}]).due(_sf_at + _sf_td(days=days)))
+            for sec, days in ((0, 0), (10, _sf_snapshots.SNAPSHOT_INTERVAL_DAYS))]
+R.check("each of the two limits holds from the stamp itself to just before its end",
+        _sf_ends == [(True, False), (False, True)], f"{_sf_ends}")
+
+
 def _sf_due_now():
     """The countdown's age the instant a cycle completes, and the overdue notice ten days later with a probe and without."""
     out = []
