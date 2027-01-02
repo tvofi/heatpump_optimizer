@@ -450,6 +450,10 @@ value it rests on was read; the two checks of whether the plan keeps your lowest
 temperatures go by what was read when that plan was made. The same answer is
 available to every signed-in member through the `troubleshoot` action.
 
+Below the checks stands a report to copy when you ask for help. It holds numbers
+and the program's own words alone: no entity id, room name, fault text, hours or
+whether you are away. A low room temperature is in it, and may hint at an absence.
+
 ### Set-up check
 
 No fields on the first screen, and nothing is changed unless you confirm a
@@ -2171,8 +2175,8 @@ fails and nothing is changed. Within a week of it, `restore_learned_snapshot` un
 the same checks as the *Why is it not as expected?* page, returned as the
 response. It takes `symptom` (`a`–`k`, default `a`), `language` (default Home
 Assistant's) and an optional `entry_id`. It only reads. Every signed-in member
-may call it; entity ids and the pump's fault text are returned to administrators
-alone.
+may call it; entity ids, the pump's fault text and the `report` are returned to
+administrators alone.
 
 **`diagnose_interval`** attributes the last interval's temperature error
 input by input and publishes the result on the Prediction Accuracy sensor.
