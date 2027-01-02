@@ -134,7 +134,7 @@ SEAMS = {
             "duty_legs duty_switch dhw_approach wear runs driving_grade process_worker room_alloc",
     "dhw": "dhw_planner dhw_schedule dhw_draws dhw_start disinfection legionella draw_range wood_fuel circulation running_cycle",
     "actuation": "pump_arbiter mixing_valve supply_hold flow_limit power_guard boost away off_restore "
-                 "number_restore slot_drivers pump_schedule manual_plan climate switch datetime button",
+                 "number_restore slot_drivers pump_schedule manual_plan climate switch datetime button bare_valves",
     "surface": "store",
 }
 ORDER = ("inputs", "model", "plan", "dhw", "actuation", "surface")
