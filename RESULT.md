@@ -15,4 +15,4 @@ NOTES
 - Conflicts with main: the same seven files conflict for the base alone. Carry: dismissed: inherited from R13-HONEST-SAVING
 RIGHT: no heater field and no over-draw, alone and with combi store, hybrid source, wood, two zones and all four: month and row byte-same. Plan code, learned efficiency and its gates are not in the diff. Flagged heater with a hybrid source, a combi store or wood 8 h a day: same figures as alone; fault 1 stands in all three. A second pump is its own entry (read). Six languages complete; block fits at 390 and 1280 px, light and dark (en, de; my pictures, the build has none).
 Docs: new block, its cost, scaling rule, meter answer | heater, immersion, booster, calibrat, power meter, thermostat | dashboard-card.md wood sentence false; configuration.md:837 incomplete
-NOT RUN: gate, golden, mutation table. Figures of 1 to 5 come from one run each. No seat line: seats.py cannot start in this box.
+NOT RUN: gate, golden, mutation table; tests/features.py on the two faults of 6 was stopped unfinished after 20 min. Figures of 1 to 5 come from one run each. No seat line: seats.py cannot start in this box.
