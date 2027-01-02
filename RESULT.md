@@ -1,7 +1,7 @@
 INCOMPLETE
 # Live design review of R13-FIRST-HOUR
 
-Read at 15a071d81c of design/r13-first-hour-wip, the first full draft, over the prototypes of the ranking, the settings table and the card helpers. There is no design/r13-first-hour yet, so there is no verdict. As it stands points 1 (`class-open`) and 2 (`architecture-unsound`) would be `revise`. FOUND.md has every point with its evidence and the smallest change.
+Read at bbc14f77d9 of design/r13-first-hour-wip (earlier at 15a071d81c). There is no design/r13-first-hour yet, so there is no verdict. As it stands points 1 and 2 would be `revise`. FOUND.md has every point with its evidence and the smallest change.
 
 ## Findings by weight
 1. Every new home: neither the last setup page nor the box says whether the heat pump is steered. Without a switch or set-point the plan is only advice; with a switch it is steered from the first plan on. Run for the box, read for the pages.
