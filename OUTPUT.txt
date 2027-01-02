@@ -163,6 +163,18 @@
    fi run_pump_off: Tila on Pois | sensor state Pois
    fi your_choice_none_asked: Lisälämpöä tai estoa ei ole voimassa. | switches Tilalämmityksen tehostus, Käyttövesi: tehostus | second source Toinen lämmönlähde
 
+# missed_start
+   ledger: {'delivered': 2, 'no-rise': 3}
+## hot water, no start hysteresis set up [symptom d, member]
+   en obeyed      shown             Not in 3 of 5 steps. Last: no-rise. The pump starts heating water by itself only below - °C.
+   sv obeyed      shown             Inte i 3 av 5 steg. Senast: no-rise. Pumpen börjar värma vatten själv först under - °C.
+
+# restart
+   plan: not_run commands sent: 0
+## just restarted [symptom a, member]
+   en run_pump    fine              Yes, through power_switch.
+   en plan        cannot_tell       No plan has been made since the start. The first can take some minutes.
+
 # weekend
 ## a Saturday at 09:00, 23 wanted at weekends, 21 on weekdays [symptom a, member]
    en rooms       shown             house: 21.0 °C, wanted 21.0 °C by day.
