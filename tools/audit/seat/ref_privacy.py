@@ -682,6 +682,9 @@ PUSHERS = {
                                        "a permanent name from a branch it does not fix (round 2)"),
     "tools/audit/seat/ci_probe.py": (GUARDED, "pushes only ci-probe/<name> refs, the name and the log line through "
                                      "ref_privacy.refusal; its self-test pushes go to a temp bare repository"),
+    "tools/ci/record.py": (GUARDED, "the test box's testbox/<pr>/<head>/<n>: ref, message and emails through "
+                           "ref_privacy.refusal, every log through content_guard.refusal"),
+    "tools/ci/record_selftest.py": ("fixture", "its pushes go into the throwaway bare repository it makes"),
     "tools/pr/merge_main_bot.py": ("republishes", "pushes a merge onto a pull request's own branch, "
                                    "a name the remote already holds, under the constant SUBJECT"),
     "tools/audit/seat/merge_train.py": ("republishes", "deletes merged branches the remote already "

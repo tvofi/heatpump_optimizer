@@ -20114,6 +20114,41 @@
     "merge-base"
    ]
   },
+  "test-record": {
+   "run_sha": "0fa6278f950d2c3dd781a9d8912cf2b5a54adca7dff2cd4e9d85b89663ca97e6",
+   "files": [
+    "dev/audit/config/scopes.json",
+    "tests/throwaway_git.py",
+    "tools/audit/seat/content_guard.py",
+    "tools/audit/seat/ref_privacy.py",
+    "tools/ci/gate.py",
+    "tools/ci/ghapi.py",
+    "tools/ci/prelude.py",
+    "tools/ci/record.py",
+    "tools/ci/record_selftest.py",
+    "tools/ci/shards.py"
+   ],
+   "probes": [
+    ".",
+    "config",
+    "objects",
+    "packed-refs",
+    "refs",
+    "tests",
+    "tools",
+    "tools/audit",
+    "tools/audit/seat",
+    "tools/ci"
+   ],
+   "dirs": [
+    "tests",
+    "tools/audit/seat",
+    "tools/ci"
+   ],
+   "index": false,
+   "objects": false,
+   "git": []
+  },
   "throwaway-git-helper": {
    "run_sha": "68c3bdf117aad5a466e83779a2b5f643b465304ea3009e5867df077a08b6a7f9",
    "files": [

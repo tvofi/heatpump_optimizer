@@ -1694,6 +1694,14 @@ jobs:
           python3 -I tools/ci/seats.py --self-test | tee "$RUNNER_TEMP/seats-self-test.txt"
           grep -Eq '^seats self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/seats-self-test.txt"
 
+      - name: Show record.py refusing a forged, a missing and a stale test record
+        id: test-record
+        if: ${{ !cancelled() && steps.scope.outputs.test-record == 'true' }}
+        run: |
+          set -o pipefail
+          python3 -I tools/ci/record.py --self-test | tee "$RUNNER_TEMP/record-self-test.txt"
+          grep -Eq '^record self-test: [1-9][0-9]* checks, 0 failed$' "$RUNNER_TEMP/record-self-test.txt"
+
       - name: Show the gate predicate (tools/ci/gate.py) refusing its own fixtures
         id: gate-predicate
         if: ${{ !cancelled() && steps.scope.outputs.gate-predicate == 'true' }}
