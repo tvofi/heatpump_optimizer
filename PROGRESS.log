@@ -26,3 +26,4 @@
 1798875988 HB waits for done-red
 1798876281 HB alive
 1798876404 HB waits for done-red
+1798876410 CKPT failing test red, fix applied snapshot f106595579c2
