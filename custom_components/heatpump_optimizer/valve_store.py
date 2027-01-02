@@ -455,11 +455,13 @@ class SourceStep:
     ``hold_temp_c`` is the temperature it holds its section at, ``None`` for
     one that only tops the flow up to the curve. ``design_spread_k`` is the
     emitters' flow-to-return spread at the design point, kelvin.
+    ``eased`` is for the search alone: the tank takes the source's heat before the circuits have theirs.
     """
 
     capacity_kw: float
     hold_temp_c: float | None
     design_spread_k: float
+    eased: bool = False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -470,13 +472,14 @@ class SecondSource:
     capacity_kw: np.ndarray
     hold_temp_c: float | None = None
     design_spread_k: float
+    eased: bool = False
 
     def at(self, i: int) -> SourceStep | None:
         """Step ``i``'s source, ``None`` where its capacity is zero (off)."""
         cap = float(self.capacity_kw[i])
         if not cap > 0.0:
             return None
-        return SourceStep(cap, self.hold_temp_c, self.design_spread_k)
+        return SourceStep(cap, self.hold_temp_c, self.design_spread_k, self.eased)
 
 
 def source_steps(
@@ -552,6 +555,17 @@ def source_lifts(p: ThermalParameters, throttled: bool, two_tank: bool) -> bool:
 def zone_bypasses_valve(p: ThermalParameters) -> bool:
     """Whether any zone circuit drinks raw tank water around the valve."""
     return any(group.bypasses_valve for group in p.zones)
+
+
+def eased_source(series: SecondSource | None, p: ThermalParameters, state: ThermalState) -> SecondSource | None:
+    """The source as a search may ease it (``SourceStep.eased``), ``None`` where it has no limit or lifts no valve's flow.
+
+    Under a limit the circuits have the source's heat first, so the pump's heat earns nothing until the tank is
+    warmer than the water coming back: a start that leaves the pump off has no slope to follow (#5254)."""
+    if series is None or not np.isfinite(series.capacity_kw).any() or not source_lifts(
+            p, mixing_valve.is_throttling(p.mixing_valve_mode), two_tank_active(p, state)):
+        return None
+    return replace(series, eased=True)
 
 
 def _cap_store(stores: list[Any], bound: Callable[[Any], Any]) -> list[Any]:
@@ -643,7 +657,7 @@ def series_lift(
         total_kw = circuit_total(sources)
         clip = source.capacity_kw / np.maximum(total_kw, max(source.capacity_kw, 1e-9))  # a source of 0 kW is off
         sources = [src * clip for src in sources]
-        stores = [np.maximum(st, np.minimum(0.0, q - src)) for (q, *_), st, src in zip(prep, stores, sources)]
+        stores = [np.maximum(st, -src if source.eased else np.minimum(0.0, q - src)) for (q, *_), st, src in zip(prep, stores, sources)]
     return (_cap_store(stores, bound) if bound is not None else stores), sources
 
 
@@ -1183,7 +1197,7 @@ def _lifted_delivery(
     )
     got = ZoneDelivery(np.array(stores), np.array(sources))
     behind = circuit_total(stores) + circuit_total(sources) < circuit_total(asked) * (1.0 - 1e-9)
-    if not math.isfinite(source.capacity_kw) or not behind.any():  # the curve is the most any source or tank gives
+    if source.eased or not math.isfinite(source.capacity_kw) or not behind.any():  # the curve is the most any source or tank gives
         return got
     unaided = nzone_valve_delivery(p, circuits, node, tanks, flow_set, supply_kw, dt_hours, None).stores
     return _at_one_water(got, np.array(asked), node, flow_set, unaided, behind,

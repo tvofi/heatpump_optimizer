@@ -135,7 +135,7 @@ from .thermal_model import (
 )
 from .emitters import opened_house
 from .valve_store import (
-    HELD_BISECTIONS, SecondSource, buffer_loss_kw, cap_deferred_cost, end_price, fuel_cost, fuel_report, priced_source,
+    HELD_BISECTIONS, SecondSource, buffer_loss_kw, cap_deferred_cost, eased_source, end_price, fuel_cost, fuel_report, priced_source,
     settled_floors, source_planned_sek, valve_charge_demand, valve_hold_temperature, valve_top_draw, valve_top_equilibrium,
 )
 from .tariff import (
@@ -265,12 +265,11 @@ def _descend(
     """One multi-start on ``descent``."""
     bounds, objective, objective_batch, _ = scope
     pair = _descent_pair(opt, objective, objective_batch, descent)
-    res = _multi_start_minimize(
-        pair[0], starts, bounds, args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
-        free_batch=partial(pair[1], held=False),
-        **({"move_starts": partial(_with_group_continuation, opt, 0, pair, bounds, args=(dhw_plan,))}
-           if opt.model.params.nzone_active else {}))
-    return res
+    move = partial(_with_group_continuation, opt, 0, pair, bounds, args=(dhw_plan,)) if opt.model.params.nzone_active else partial(
+        _with_continuation, opt, (partial(pair[0], dhw_plan_power=dhw_plan), partial(pair[1], dhw_plan_power=dhw_plan, held=False)),
+        bounds, width=0.0)
+    return _multi_start_minimize(pair[0], starts, bounds, args=(dhw_plan,), maxiter=300, batch_objective=pair[1],
+                                 free_batch=partial(pair[1], held=False), move_starts=move)
 
 
 def _committed_ends(opt: HeatPumpOptimizer, res: Any) -> np.ndarray:
@@ -1578,17 +1577,19 @@ def _moved_start(pair: tuple[Any, Any], start: np.ndarray, bounds: list[tuple[fl
 
 def _with_continuation(
     opt: HeatPumpOptimizer, pair: tuple[Any, Any], bounds: list[tuple[float, float]],
-    cands: list[np.ndarray], maxiter: int, score_batch: Callable[..., Any] | None = None,
+    cands: list[np.ndarray], maxiter: int, score_batch: Callable[..., Any] | None = None, width: float = _CONTINUATION_WIDTH_K,
 ) -> list[np.ndarray]:
-    """Move two-zone starts over rounded comfort corners, returning the lowest ``_CONTINUATION_KEPT`` (R9-F2.1)."""
-    if not opt.model.params.several_zones:
+    """Move two-zone starts over rounded comfort corners, returning the lowest ``_CONTINUATION_KEPT`` (R9-F2.1).
+
+    A limited source is eased on the way (:func:`eased_source`, #5254); without one a ``width`` of zero moves nothing."""
+    if not opt.model.params.several_zones or not (width or opt._source_limited):
         return cands
-    opt._breach_width_k = _CONTINUATION_WIDTH_K
+    opt._breach_width_k, opt._source_eased = width, True
     try:
         with _one_blas_thread():  # as in ``_multi_start_minimize``
             moved = side_by_side([partial(_moved_start, pair, start, bounds, maxiter) for start in cands])
     finally:
-        opt._breach_width_k = 0.0
+        opt._breach_width_k, opt._source_eased = 0.0, False
     if score_batch is not None:
         return [moved[i] for i in sorted(range(len(moved)), key=batch_scores(moved, pair[0], score_batch).__getitem__)[:_CONTINUATION_KEPT]]
     return sorted(moved, key=pair[0])[:_CONTINUATION_KEPT]
@@ -3518,6 +3519,7 @@ class HeatPumpOptimizer:
 
     #: Continuation breach-corner width (K) and zone-group linear floor price scale.
     _breach_width_k, _floor_l1_scale = 0.0, 1.0
+    _source_limited, _source_eased = False, False  # this solve's source has a limit; the search eases it now
 
     def __init__(
         self,
@@ -5187,11 +5189,7 @@ class HeatPumpOptimizer:
         return out
 
     def _solve_objectives(self, h: _Horizon) -> tuple[
-        Callable[..., Any],
-        Callable[..., float],
-        Callable[..., np.ndarray],
-        Callable[..., Any],
-    ]:
+        Callable[..., Any], Callable[..., float], Callable[..., np.ndarray], Callable[..., Any]]:
         """Both solve paths' trajectory, objective, batch twin and price (#1743).
 
         The price is the bill's, on ``h.money_prices`` (D2-s3-01).
@@ -5203,6 +5201,8 @@ class HeatPumpOptimizer:
         )
         outdoor_temps = h.outdoor_temps
         weather = WeatherSeries.from_horizon(h)
+        eased = eased_source(weather.second_source, self.model.params, initial_state)
+        skies, self._source_limited = (weather, replace(weather, second_source=eased) if eased else weather), eased is not None
         temp_min_bounds = h.temp_min_bounds
 
         # How far the user is willing to let the house drift below target. The
@@ -5222,7 +5222,7 @@ class HeatPumpOptimizer:
             return self.model.simulate_trajectory(
                 initial_state=initial_state,
                 power_schedule=power_schedule,
-                weather=_with_dhw_power(weather, dhw_kw, self.model, space_power_kw=power_schedule),
+                weather=_with_dhw_power(skies[self._source_eased], dhw_kw, self.model, space_power_kw=power_schedule),
                 dt_hours=dt,
                 valve_targets=h.valve_targets,
                 step_hours=h.step_hours,
@@ -5295,7 +5295,7 @@ class HeatPumpOptimizer:
             traj = self.model.simulate_trajectory_batch(
                 initial_state=initial_state,
                 power_matrix=heat_matrix,
-                weather=_with_dhw_power(weather, dhw_plan_power, self.model, space_power_kw=heat_matrix),
+                weather=_with_dhw_power(skies[self._source_eased], dhw_plan_power, self.model, space_power_kw=heat_matrix),
                 dt_hours=dt,
                 valve_targets=h.valve_targets,
                 step_hours=h.step_hours,
@@ -5310,10 +5310,7 @@ class HeatPumpOptimizer:
                 energy_cost_of=energy_cost_of, terminal_cost_batch=terminal_cost_batch,
                 comfort=comfort, fuel_cost_of=fuel_cost_of, scored=scored)
 
-        return (
-            _space_traj, objective, objective_batch,
-            self._energy_cost_fn(h.money_prices, dt),
-        )
+        return _space_traj, objective, objective_batch, self._energy_cost_fn(h.money_prices, dt)
 
     def _zone_walk(
         self, h: _Horizon, heat_power: np.ndarray, dhw_power: np.ndarray | None = None,
