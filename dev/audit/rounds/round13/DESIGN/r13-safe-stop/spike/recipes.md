@@ -1,6 +1,6 @@
 # Facts for the recipes of commit 4, from the makers' public documents
 
-None is tried by us. Each recipe on the page says who tried it and when; until somebody has, it says "not tried yet", and the check row is the test at home.
+None is tried by us. Each recipe on the page says who tried it and when; until somebody has, it says "not tried yet", and the line in the settings check is the test at home.
 
 **What a recipe must do:** every `turn_off` of the switch entity Home Assistant shows starts the time again; at its end the contact closes without Home Assistant; the entity shows the contact as it is, never the last order.
 
@@ -15,7 +15,7 @@ None is tried by us. Each recipe on the page says who tried it and when; until s
 | Zigbee, Tuya, others | nothing established | | | |
 | a helper (`input_boolean`) in front of the relay | never: an unchanged helper fires no state change, so the repeat does not reach the relay | | | `homeassistant/components/input_boolean` |
 
-Not stated by the maker and to be seen in the first long pause: whether a Shelly's running `toggle_after` starts again on a repeated off.
+Not stated by the maker, and to be seen in the second long pause, the first in which an off is repeated: whether a Shelly's running `toggle_after` starts again on a repeated off.
 
 **The second ESPHome form covers what no relay can**: it may also put a mode select back to heating, so a stop in a hot-water run is covered as well. It is the one to offer where the pump is steered through ESPHome.
 

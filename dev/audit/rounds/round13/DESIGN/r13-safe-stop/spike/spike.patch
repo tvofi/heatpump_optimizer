@@ -25,10 +25,10 @@ index f880339239..e8890ea635 100644
      heated_area_m2: float = _key(const.DEFAULT_HEATED_AREA, finite_float)
      house_heat_loss_coefficient: float = _key(const.DEFAULT_HOUSE_HEAT_LOSS_COEFFICIENT, finite_float)
 diff --git a/custom_components/heatpump_optimizer/off_restore.py b/custom_components/heatpump_optimizer/off_restore.py
-index 9724b905fc..176f28a12c 100644
+index bb69edaa64..f9b16de79b 100644
 --- a/custom_components/heatpump_optimizer/off_restore.py
 +++ b/custom_components/heatpump_optimizer/off_restore.py
-@@ -113,6 +113,10 @@ OFF, UNLOAD, GRACE, REMOVE, STALE, COOLING, STOP = (
+@@ -117,6 +117,10 @@ OFF, UNLOAD, GRACE, REMOVE, STALE, COOLING, STOP = (
      "mode_off", "unload", "grace", "remove", "plan_stale", "cooling", "stop")
  #: Every cycle's reason for a hold its config does not command any more.
  NOT_OURS = "not_ours"
@@ -39,25 +39,25 @@ index 9724b905fc..176f28a12c 100644
  #: The exits that run once the entry's writers are closed.
  _CLOSING_REASONS = (UNLOAD, STOP, REMOVE)
  
-@@ -137,14 +141,14 @@ def _given_on(name: str, *also: str) -> Kind:
+@@ -143,14 +147,14 @@ def _given_on(name: str, *also: str, unit: str = "") -> Kind:
  #: it is, the house would have no heat.
  HOLDS: dict[str, Kind] = {
      "pump_arbiter_supply": _given_on("the heat pump's power switch", STALE, COOLING, STOP),
 -    "pump_arbiter_mode": _given_on("the heat pump's mode", GRACE),
--    "pump_arbiter_dhw_setpoint": _given_on("the heat pump's hot-water set-point", GRACE),
+-    "pump_arbiter_dhw_setpoint": _given_on("the heat pump's hot-water set-point", GRACE, unit=_CELSIUS),
 +    "pump_arbiter_mode": _given_on("the heat pump's mode", GRACE, TIMED),
-+    "pump_arbiter_dhw_setpoint": _given_on("the heat pump's hot-water set-point", GRACE, TIMED),
++    "pump_arbiter_dhw_setpoint": _given_on("the heat pump's hot-water set-point", GRACE, TIMED, unit=_CELSIUS),
      "pump_arbiter_silent": _given_on("the heat pump's silent switch", GRACE),
      "pump_arbiter_night_start_hour": _given_on("the heat pump's night mode", GRACE),
      "pump_arbiter_night_start_minute": _given_on("the heat pump's night mode", GRACE),
      "pump_arbiter_night_end_hour": _given_on("the heat pump's night mode", GRACE),
      "pump_arbiter_night_end_minute": _given_on("the heat pump's night mode", GRACE),
--    "pump_arbiter_space": _given_on("the heating set-point"),
-+    "pump_arbiter_space": _given_on("the heating set-point", TIMED),
+-    "pump_arbiter_space": _given_on("the heating set-point", unit=_CELSIUS),
++    "pump_arbiter_space": _given_on("the heating set-point", TIMED, unit=_CELSIUS),
      "heat_curve": _given_on("the heat-curve entity", STALE, COOLING),
      "heat_curve_mqtt": _given_on("the heat curve's MQTT topic", STALE, COOLING),
      "compressor_frequency": _given_on("the compressor frequency", STALE),  # the compressor serves hot water in cooling too
-@@ -222,6 +226,7 @@ class Restorer:
+@@ -228,6 +232,7 @@ class Restorer:
      theirs: Callable[[HomeAssistant, str], bool] | None = None
      same_stands: bool = False
      before_stop: BeforeStop | None = None
@@ -65,7 +65,7 @@ index 9724b905fc..176f28a12c 100644
  
      def would_arm(self, hold: Hold) -> bool:
          """Whether ``hold`` is the one this config's writer would arm: its entity, and its kind of value."""
-@@ -311,10 +316,15 @@ async def _armed_record(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry
+@@ -317,10 +322,15 @@ async def _armed_record(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry
      return held
  
  
@@ -84,7 +84,7 @@ index 9724b905fc..176f28a12c 100644
  
  
  async def async_disarm(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str) -> None:
-@@ -651,8 +661,10 @@ async def _restore_one(
+@@ -671,8 +681,10 @@ async def _restore_one(
                  done = await _give_back(hass, entry, config, key, hold, restorer, reason)
          if done is not False:
              held.left = [row for row in held.left if row[1] is not hold]
@@ -96,7 +96,7 @@ index 9724b905fc..176f28a12c 100644
          if done is not False or hold.as_row() != was:
              await _save(held)
          return done is True
-@@ -666,7 +678,7 @@ def _reads_off(hass: HomeAssistant, restorer: Restorer) -> bool:
+@@ -686,7 +698,7 @@ def _reads_off(hass: HomeAssistant, restorer: Restorer) -> bool:
  
  
  def _watch_hold(
@@ -105,7 +105,7 @@ index 9724b905fc..176f28a12c 100644
  ) -> Callable[[], None]:
      """End ``key``'s hold when its switch comes on, whoever turned it on, or is turned off by a person.
  
-@@ -690,6 +702,8 @@ def _watch_hold(
+@@ -710,6 +722,8 @@ def _watch_hold(
              over = before is False
          else:  # a call the switch had already answered while on is not the one that turned it off
              over = before is True and by_person(new) and new.context != getattr(old, "context", None)
@@ -114,7 +114,7 @@ index 9724b905fc..176f28a12c 100644
          if over:
              entry.async_create_task(hass, async_disarm(hass, entry, key))  # not the run's tasks: they end at its unload
  
-@@ -795,7 +809,7 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry,
+@@ -814,7 +828,7 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry,
          _LOGGER.warning("The last run ended without switching %s back on; the first plan decides on it now", _names(stood))
  
      _unwatch(held)  # what the last run left listening
@@ -292,7 +292,7 @@ index 0000000000..dd3abaec52
 +        await wiring.write(False)
 +        held.supply_owed = False  # the next tick asks again; a retry would derive the command anew
 diff --git a/custom_components/heatpump_optimizer/pump_arbiter.py b/custom_components/heatpump_optimizer/pump_arbiter.py
-index 9abb4d001d..26ce4fc580 100644
+index 4a3ee0bc75..81ea0d91e0 100644
 --- a/custom_components/heatpump_optimizer/pump_arbiter.py
 +++ b/custom_components/heatpump_optimizer/pump_arbiter.py
 @@ -167,7 +167,7 @@ from homeassistant.helpers.event import (
@@ -312,7 +312,7 @@ index 9abb4d001d..26ce4fc580 100644
  from .plan_step import PLAN_STEP_MINUTES, plan_step_index, plan_step_start, planned_value as _planned_room
  from .drift import utc_elapsed_seconds, utc_shift
  from .sysid import KIND_PROBE, KIND_SWEEP
-@@ -1869,45 +1870,6 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
+@@ -1871,45 +1872,6 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
          pump_signals.observed_duty(*pump_signals.read_duty(_reader(inp.hass, inp.config)), getattr(inp.params, "dhw_enabled", False)))
  
  
@@ -358,7 +358,7 @@ index 9abb4d001d..26ce4fc580 100644
  async def write_supply(coord: Any, entity_id: str, on: bool, reason: str) -> None:
      """The cycle's and the step tick's switch write: the step's mode first.
  
-@@ -2061,6 +2023,7 @@ async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime |
+@@ -2063,6 +2025,7 @@ async def supply_tick(held: ArbiterState, wiring: SupplyWiring, now: datetime |
              await _step_writes(held, wiring, now)
      if EntryConfig.from_mapping(wiring.inputs().config).heat_pump_switch_entity:
          await _supply_half(held, wiring, step, now)
@@ -366,7 +366,7 @@ index 9abb4d001d..26ce4fc580 100644
  
  
  async def _supply_half(held: ArbiterState, wiring: SupplyWiring, step: datetime, now: datetime) -> None:
-@@ -2162,7 +2125,7 @@ def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
+@@ -2164,7 +2127,7 @@ def _pump_off(inp: ArbiterInputs, held: ArbiterState) -> bool:
      never adopted as a person's edit: the space reading before the next
      write is forgotten here (:func:`_edited`), and the hot-water lease with it.
      """
@@ -375,7 +375,7 @@ index 9abb4d001d..26ce4fc580 100644
      if off:
          held.space_before = held.dhw_since = None
          held.space_off = _observed(inp, "space_setpoint")
-@@ -2234,15 +2197,15 @@ async def _load(coord: Any) -> None:
+@@ -2236,15 +2199,15 @@ async def _load(coord: Any) -> None:
  
  boost.bind_cold_lease(block_cold_lease)
  
