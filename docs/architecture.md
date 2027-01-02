@@ -143,6 +143,8 @@ custom_components/heatpump_optimizer/
 │                         #   a relaxed plan ship, and the shortest run and pause
 ├── solve_pipeline.py     # One solve from horizon to action, and the buffer that alone writes what it leaves
 ├── solve_lead.py         # The steps that are over when a slow solve's plan lands, and what each leg is held to there
+├── ceilings.py           # Every ceiling on the pump folded with its reason, and when a limit
+│                         #   under the pump's lowest level gives way for the rooms or the tank
 ├── solve_record.py       # What bounds a solve, read once, and its limits for the plan and every what-if
 ├── fuse_advisor.py       # The monthly fuse what-if: its verdict and when it is due again
 ├── published_plan.py     # The solved half of the payload: the plan's horizon, slots and totals
@@ -303,6 +305,7 @@ custom_components/heatpump_optimizer/
 │                         #   the heat/DHW split from the pump's mode dwell
 ├── silent_mode.py        # The pump's silent-mode schedule as a ceiling on
 │                         #   the plan's power
+├── moisture.py           # The slow mean of the moisture indoors, which the mold guard's floor is made from
 ├── plan_breach.py        # What a plan under a floor says: the figure's reader, its
 │                         #   cause, when it is worth a notice
 ├── quiet_windows.py      # The user's silent and off windows: per-step
@@ -323,6 +326,8 @@ custom_components/heatpump_optimizer/
 │
 │   # People, safety and actuation
 ├── away.py               # Away state, return time and deadline-driven recovery
+├── power_limit.py        # Another automation's limit: what its source said of late, when a change
+│                         #   of it asks for a new plan, and what the sensors say of it
 ├── boost.py              # Timed maximum-heat overlays, hot water or space
 ├── hybrid_source.py      # The hybrid second source: its two switches, availability, freeze facts
 ├── manual_plan.py        # Pinned run slots, and what safety may still release
@@ -388,7 +393,7 @@ These modules import `homeassistant` at module level: `__init__`,
 `config_flow`, `coordinator`, `open_meteo`, `frontend`, the six entity
 platforms `sensor`, `binary_sensor`, `button`, `climate`, `switch`, `datetime`,
 and the supporting modules `accuracy`, `arbiter_record`, `away`, `boost`, `circulation`, `cycle_draw`, `debugger`, `defrost`,
-`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `setup_history`, `setup_page`, `slab_keep`,
+`dhw_learning`, `diagnostics`, `duty_switch`, `early_cutoff`, `entity`, `fault_hold`, `fault_log`, `frost_hold`, `heat_curve`, `issues`, `legionella`, `legionella_notices`, `notifier`, `number_restore`, `off_restore`, `power_limit`, `pump_arbiter`, `pump_slots`, `repairs`, `room_record`, `running_signal`, `scenario_offer`, `services`, `settings_index`, `setup_history`, `setup_page`, `slab_keep`,
 `store`, `supply_hold`, `tank_memory`, `thermal_learning`, `zone_flow`. No module outside that set imports it on load; `currency` names its `HomeAssistant` type for type checking only. `inputs` takes
 its clock from its caller, and falls back to the standard library's UTC now.
 

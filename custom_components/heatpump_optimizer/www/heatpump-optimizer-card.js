@@ -207,6 +207,8 @@ const STRINGS = {
     "health.input_holiday_calendar_entity": "Holiday-profile calendar",
     "health.input_house_power_entity": "Whole-house power meter",
     "health.input_indoor_humidity_entity": "Indoor humidity sensor",
+    "health.input_indoor_humidity_temp_entity": "Temperature beside the humidity sensor",
+    "health.input_power_limit_entity": "Power limit from another automation",
     "health.input_indoor_temp_entity": "Indoor temperature sensor",
     "health.input_lower_floor_temp_entity": "Lower floor temperature sensor",
     "health.input_mixing_valve_target_entity": "Valve target sensor",
@@ -540,6 +542,9 @@ const STRINGS = {
     "boost.free_dhw": "Hot water is not blocked",
     "boost.free_space": "Heating is not blocked",
     "boost.held": "Held off: {reason}",
+    "boost.over_limit": "Over the power limit of {limit}: {energy} above it, about {cost}",
+    "boost.over_limit_hourly": "Over the power limit of {limit}: {energy} above it each hour, about {cost} an hour",
+    "boost.waits_fuse": "Waits for room under the main fuse",
     "boost.cooling_continues": "Cooling continues: no heat pump on/off switch is configured",
     "boost.no_entry": "This card cannot tell which heat pump it belongs to, so it sent no boost; reload the page and try again",
     "setup.tanks": "Tanks",
@@ -657,6 +662,7 @@ const STRINGS = {
     "why.sub_fuse": "the fuse limit caps heating",
     "why.sub_silent": "silent mode caps heating",
     "why.sub_capacity": "the learned capacity limit caps heating",
+    "why.sub_power_limit": "another automation's power limit caps heating",
     "why.sub_solar": "the plan is waiting for solar",
     "why.sub_dearer": "this hour is pricier than the hours the plan uses",
     "why.sub_coasting": "the temperature is above the floor, so the plan is coasting",
@@ -1368,6 +1374,8 @@ const STRINGS = {
     "health.input_holiday_calendar_entity": "Lovprofilkalender",
     "health.input_house_power_entity": "Effektmätare för hela huset",
     "health.input_indoor_humidity_entity": "Inomhusfuktsensor",
+    "health.input_indoor_humidity_temp_entity": "Temperatur intill fuktsensorn",
+    "health.input_power_limit_entity": "Effektgräns från en annan automation",
     "health.input_indoor_temp_entity": "Inomhusgivare",
     "health.input_lower_floor_temp_entity": "Givare för temperaturen på nedre plan",
     "health.input_mixing_valve_target_entity": "Givare för ventilens börvärde",
@@ -1694,6 +1702,9 @@ const STRINGS = {
     "boost.free_dhw": "Varmvattnet är inte blockerat",
     "boost.free_space": "Värmen är inte blockerad",
     "boost.held": "Hålls av: {reason}",
+    "boost.over_limit": "Över effektgränsen på {limit}: {energy} över den, ungefär {cost}",
+    "boost.over_limit_hourly": "Över effektgränsen på {limit}: {energy} över den varje timme, ungefär {cost} i timmen",
+    "boost.waits_fuse": "Väntar på plats under huvudsäkringen",
     "boost.cooling_continues": "Kylan fortsätter: ingen strömbrytare för värmepumpen är konfigurerad",
     "boost.no_entry": "Kortet kan inte avgöra vilken värmepump det hör till, så ingen boost skickades; ladda om sidan och försök igen",
     "setup.tanks": "Tankar",
@@ -1786,6 +1797,7 @@ const STRINGS = {
     "why.sub_fuse": "säkringen begränsar värmen",
     "why.sub_silent": "tyst läge begränsar värmen",
     "why.sub_capacity": "den uppmätta kapacitetsgränsen begränsar värmen",
+    "why.sub_power_limit": "en annan automations effektgräns begränsar värmen",
     "why.sub_solar": "planen väntar på sol",
     "why.sub_dearer": "denna timme är dyrare än de timmar planen använder",
     "why.sub_coasting": "temperaturen ligger över golvet, så planen går på sparad värme",
@@ -2477,6 +2489,8 @@ const STRINGS = {
     "health.input_holiday_calendar_entity": "Kalender für Feiertagsprofil",
     "health.input_house_power_entity": "Leistungsmesser des ganzen Hauses",
     "health.input_indoor_humidity_entity": "Raumfeuchtesensor",
+    "health.input_indoor_humidity_temp_entity": "Temperatur neben dem Feuchtesensor",
+    "health.input_power_limit_entity": "Leistungsgrenze aus einer anderen Automation",
     "health.input_indoor_temp_entity": "Innentemperatursensor",
     "health.input_lower_floor_temp_entity": "Temperatursensor Untergeschoss",
     "health.input_mixing_valve_target_entity": "Zielwert-Sensor des Ventils",
@@ -2788,6 +2802,9 @@ const STRINGS = {
     "boost.free_dhw": "Warmwasser ist nicht gesperrt",
     "boost.free_space": "Die Heizung ist nicht gesperrt",
     "boost.held": "Ausgesetzt: {reason}",
+    "boost.over_limit": "Über der Leistungsgrenze von {limit}: {energy} darüber, etwa {cost}",
+    "boost.over_limit_hourly": "Über der Leistungsgrenze von {limit}: {energy} darüber je Stunde, etwa {cost} pro Stunde",
+    "boost.waits_fuse": "Wartet auf Platz unter der Hauptsicherung",
     "boost.cooling_continues": "Kühlung läuft weiter: kein Ein/Aus-Schalter der Wärmepumpe konfiguriert",
     "boost.no_entry": "Die Karte kann nicht erkennen, zu welcher Wärmepumpe sie gehört, daher wurde kein Boost gesendet; lade die Seite neu und versuche es erneut",
     "setup.tanks": "Speicher",
@@ -2856,6 +2873,7 @@ const STRINGS = {
     "why.sub_fuse": "die Sicherungsgrenze das Heizen begrenzt",
     "why.sub_silent": "der Flüstermodus das Heizen begrenzt",
     "why.sub_capacity": "die gelernte Leistungsgrenze das Heizen begrenzt",
+    "why.sub_power_limit": "die Leistungsgrenze einer anderen Automation das Heizen begrenzt",
     "why.sub_solar": "der Plan auf Solarstrom wartet",
     "why.sub_dearer": "diese Stunde teurer ist als die Stunden, die der Plan nutzt",
     "why.sub_coasting": "die Temperatur über der Untergrenze liegt und der Plan daher ausläuft",
@@ -3406,6 +3424,8 @@ const STRINGS = {
     "health.input_holiday_calendar_entity": "Lomaprofiilin kalenteri",
     "health.input_house_power_entity": "Koko talon tehomittari",
     "health.input_indoor_humidity_entity": "Sisäilman kosteusanturi",
+    "health.input_indoor_humidity_temp_entity": "Lämpötila kosteusanturin vieressä",
+    "health.input_power_limit_entity": "Toisen automaation tehoraja",
     "health.input_indoor_temp_entity": "Sisälämpötila-anturi",
     "health.input_lower_floor_temp_entity": "Alakerran lämpötila-anturi",
     "health.input_mixing_valve_target_entity": "Venttiilin tavoiteanturi",
@@ -3715,6 +3735,9 @@ const STRINGS = {
     "boost.free_dhw": "Käyttövettä ei ole estetty",
     "boost.free_space": "Lämmitystä ei ole estetty",
     "boost.held": "Pidätetty: {reason}",
+    "boost.over_limit": "Yli tehorajan {limit}: {energy} yli, noin {cost}",
+    "boost.over_limit_hourly": "Yli tehorajan {limit}: {energy} yli joka tunti, noin {cost} tunnissa",
+    "boost.waits_fuse": "Odottaa tilaa pääsulakkeen alla",
     "boost.cooling_continues": "Jäähdytys jatkuu: lämpöpumpun on/off-kytkintä ei ole määritetty",
     "boost.no_entry": "Kortti ei voi päätellä, mihin lämpöpumppuun se kuuluu, joten tehostusta ei lähetetty; lataa sivu uudelleen ja yritä uudelleen",
     "setup.tanks": "Varaajat",
@@ -3783,6 +3806,7 @@ const STRINGS = {
     "why.sub_fuse": "sulakeraja rajoittaa lämmitystä",
     "why.sub_silent": "äänetön tila rajoittaa lämmitystä",
     "why.sub_capacity": "opittu kapasiteettiraja rajoittaa lämmitystä",
+    "why.sub_power_limit": "toisen automaation tehoraja rajoittaa lämmitystä",
     "why.sub_solar": "suunnitelma odottaa aurinkoa",
     "why.sub_dearer": "tämä tunti on kalliimpi kuin suunnitelman käyttämät tunnit",
     "why.sub_coasting": "lämpötila on alarajan yläpuolella, joten suunnitelma liukuu",
@@ -4333,6 +4357,8 @@ const STRINGS = {
     "health.input_holiday_calendar_entity": "Kalender for helligdagsprofil",
     "health.input_house_power_entity": "Effektmåler for hele huset",
     "health.input_indoor_humidity_entity": "Fuktighetssensor innendørs",
+    "health.input_indoor_humidity_temp_entity": "Temperatur ved fuktighetssensoren",
+    "health.input_power_limit_entity": "Effektgrense fra en annen automasjon",
     "health.input_indoor_temp_entity": "Innetemperatursensor",
     "health.input_lower_floor_temp_entity": "Temperatursensor for nedre etasje",
     "health.input_mixing_valve_target_entity": "Sensor for ventilens mål",
@@ -4642,6 +4668,9 @@ const STRINGS = {
     "boost.free_dhw": "Varmtvann er ikke blokkert",
     "boost.free_space": "Oppvarming er ikke blokkert",
     "boost.held": "Holdes igjen: {reason}",
+    "boost.over_limit": "Over effektgrensen på {limit}: {energy} over den, omtrent {cost}",
+    "boost.over_limit_hourly": "Over effektgrensen på {limit}: {energy} over den hver time, omtrent {cost} i timen",
+    "boost.waits_fuse": "Venter på plass under hovedsikringen",
     "boost.cooling_continues": "Kjøling fortsetter: ingen av/på-bryter for varmepumpen er konfigurert",
     "boost.no_entry": "Kortet kan ikke avgjøre hvilken varmepumpe det tilhører, så ingen boost ble sendt; last siden på nytt og prøv igjen",
     "setup.tanks": "Tanker",
@@ -4710,6 +4739,7 @@ const STRINGS = {
     "why.sub_fuse": "sikringsgrensen begrenser oppvarmingen",
     "why.sub_silent": "stille modus begrenser oppvarmingen",
     "why.sub_capacity": "lært kapasitetsgrense begrenser oppvarmingen",
+    "why.sub_power_limit": "en annen automasjons effektgrense begrenser oppvarmingen",
     "why.sub_solar": "planen venter på sol",
     "why.sub_dearer": "denne timen er dyrere enn timene planen bruker",
     "why.sub_coasting": "temperaturen ligger over minimum, så planen går på lagret varme",
@@ -5260,6 +5290,8 @@ const STRINGS = {
     "health.input_holiday_calendar_entity": "Kalender for helligdagsprofil",
     "health.input_house_power_entity": "Effektmåler for hele huset",
     "health.input_indoor_humidity_entity": "Sensor for fugtighed indendørs",
+    "health.input_indoor_humidity_temp_entity": "Temperatur ved fugtsensoren",
+    "health.input_power_limit_entity": "Effektgrænse fra en anden automatisering",
     "health.input_indoor_temp_entity": "Sensor for indetemperatur",
     "health.input_lower_floor_temp_entity": "Sensor for temperatur på nederste etage",
     "health.input_mixing_valve_target_entity": "Sensor for ventilens mål",
@@ -5569,6 +5601,9 @@ const STRINGS = {
     "boost.free_dhw": "Varmt brugsvand er ikke blokeret",
     "boost.free_space": "Opvarmning er ikke blokeret",
     "boost.held": "Holdt tilbage: {reason}",
+    "boost.over_limit": "Over effektgrænsen på {limit}: {energy} over den, cirka {cost}",
+    "boost.over_limit_hourly": "Over effektgrænsen på {limit}: {energy} over den hver time, cirka {cost} i timen",
+    "boost.waits_fuse": "Venter på plads under hovedsikringen",
     "boost.cooling_continues": "Køling fortsætter: der er ikke konfigureret nogen til/fra-kontakt til varmepumpen",
     "boost.no_entry": "Dette kort kan ikke se, hvilken varmepumpe det hører til, så det sendte intet boost; genindlæs siden og prøv igen",
     "setup.tanks": "Beholdere",
@@ -5637,6 +5672,7 @@ const STRINGS = {
     "why.sub_fuse": "sikringsgrænsen begrænser opvarmningen",
     "why.sub_silent": "lydsvag tilstand begrænser opvarmningen",
     "why.sub_capacity": "lært effektgrænse begrænser opvarmningen",
+    "why.sub_power_limit": "en anden automatiserings effektgrænse begrænser opvarmningen",
     "why.sub_solar": "planen venter på solenergi",
     "why.sub_dearer": "denne time er dyrere end de timer, planen bruger",
     "why.sub_coasting": "temperaturen er over bunden, så planen ruller på restvarmen",
@@ -13646,6 +13682,7 @@ const IDLE_SUB_LINE = {
   idle_fuse: "why.sub_fuse",
   idle_silent_mode: "why.sub_silent",
   idle_capacity: "why.sub_capacity",
+  idle_power_limit: "why.sub_power_limit",
   idle_other_channel: "why.sub_other",
   idle_solar: "why.sub_solar",
   idle_dearer: "why.sub_dearer",
@@ -14394,7 +14431,7 @@ class BoostStrip {
   signature() {
     const parts = this.resolve().map(({ row, sw, block }) =>
       [row.channel, stateSignature(sw), JSON.stringify(attrsOf(sw)), stateSignature(block)].join(":"));
-    parts.push(String(optimizerMode(this.plan)));
+    parts.push(String(optimizerMode(this.plan)), JSON.stringify(this._powerLimit() || null));
     parts.push(JSON.stringify(Object.keys(this.pending)), JSON.stringify(this.errors));
     return parts.join(",");
   }
@@ -14477,11 +14514,27 @@ class BoostStrip {
       }
     } else if (block && block.state === "on") lines.push(L(`boost.blocked_${row.channel}`));
     if (modeBoost && row.channel === "space") lines.push(L("boost.mode_on"));
+    if (attrsOf(sw).waits_for_fuse) lines.push(L("boost.waits_fuse"));
+    else if (state === "running" || (modeBoost && row.channel === "space")) lines.push(...this._overLimit());
     if (this.errors[row.channel]) lines.push(this.errors[row.channel]);
     return `<div class="boost-row" data-boost-row="${row.channel}" data-boost-state="${state}">`
       + `<span class="boost-label" id="${id}">${esc(label)}</span>${body}`
       + lines.map((t) => `<div class="boost-line">${esc(t)}</div>`).join("")
       + "</div>";
+  }
+
+  /** What a running boost draws over another automation's power limit, off the plan sensor. */
+  _overLimit() {
+    const limit = this._powerLimit();
+    const over = limit && limit.boost;
+    if (!over) return [];
+    const cost = finiteNum(over.cost) ? fmtMoney(over.cost, this.plan.currency()) : "—";
+    return [L(over.until ? "boost.over_limit" : "boost.over_limit_hourly", {
+      limit: fmtUnit(limit.limit_kw, 1, "kW"), energy: fmtUnit(over.energy_kwh, 1, "kWh"), cost })];
+  }
+
+  _powerLimit() {
+    return ["space", "dhw"].map((k) => attrsOf(this.plan.stateOf(this.plan.resolveEntity(k))).power_limit).find(Boolean);
   }
 
   _leftText(win, now) {
