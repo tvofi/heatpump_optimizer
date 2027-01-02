@@ -170,7 +170,7 @@ custom_components/heatpump_optimizer/
 ├── fault_log.py          # The pump's fault record: each fault's code, start and end, its store, the diagnostics view
 ├── rooms.py              # The room thermometer list: its reading record, mean and spread
 │                         #   and the lift a cold room gives the planned comfort floor
-├── issues.py             # The repair-notice writer: raise, clear, the docs link
+├── issues.py             # The repair-notice writer: raise, clear, keep over a reload, hand over at an update
 ├── log_latch.py          # The transition latch for persisting conditions logged at WARNING
 ├── entry_tasks.py        # One entry's background work: what an unload refuses, cancels and awaits
 ├── comfort_band.py       # The band's cross-field rules, shared by the config
