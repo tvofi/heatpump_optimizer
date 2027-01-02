@@ -1,26 +1,36 @@
 """Whether a room reading is the room: one judgement, for the notice and for every learner (ADR-R13-008).
 
-Pure. When the heat into a zone steps, its air can rise at once by a bounded amount per W/m2 of its floor, whatever the
-house weighs or loses: the rest goes into surfaces (ISO 13790: 15.5 W/m2K of floor between them). A reading that jumps
-further follows the emitter, a pipe or the air it blows, not the room. Measured per step as the change of the reading's own
-trend over the change of the heat; two in three of the last :data:`KEPT` rises, and of as many falls, must pass.
-An airing, a stove or the sun hits one direction, or some steps; a light house jumps less.
+Pure. When the heat into a zone steps, its air can rise within the hour by a bounded amount per W/m2 of its floor, whatever
+the house weighs or loses: the rest goes into the surfaces (ISO 13790: 15.5 W/m2K of floor between them). A reading that
+jumps further follows the emitter, a pipe or the air it blows, not the room. Two in three of the last :data:`KEPT` rises,
+and of as many falls, must pass: an airing, a stove or the sun spoils some steps or one direction, a light house jumps less.
 """
 from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import datetime
 from typing import Any
 
 SWINGS = "swings_with_heating"
-CEILING = 0.14                 # K per W/m2 of floor over an hour: above every true room of the spike with radiators or a floor
-CEILING_AIR = 0.21             # the same where the emitter gives all its heat to the air (a fan coil)
+CEILING = 0.14                 # K per W/m2 of floor in an hour; the highest true room of the spike with radiators or a floor 0.13
+CEILING_AIR = 0.21             # the same where the emitter gives all its heat to the air (a fan coil): 0.174
 CLEAR = 0.85                   # of the ceiling: a standing verdict ends under it
-STEP = 0.2                     # a step counts from this share of the zone's mean heat
 KEPT, LEAST = 24, 12           # steps kept, and needed, each way
-LONGEST_H = 1.05               # a look joins whole intervals up to one hour; a longer one is no look
-MEAN_H = 72.0                  # the mean heat's memory
+BIG, STEADY = 0.5, 0.25        # of the mean heat: a heat step that counts, and how still the heat stands for the hour on each side
+BIG_WATER = 0.2                # a buffer spreads the steps: two reads of its water an hour apart
+SHORTEST_H, LONGEST_H = 0.75, 1.05   # the hour on each side is a whole number of intervals between these
+MEAN_H, FIRST_H = 72.0, 24.0   # the mean heat's memory; no step is read before the second
+
+
+@dataclass(frozen=True)
+class Look:
+    """One closed interval: what the reading ended at and the heat into its zone, W/m2."""
+
+    hours: float
+    temp_c: float
+    heat: float                # the interval's mean; of ``water``, what the water at its end gives by the mean heat
+    dark: bool
+    water: bool = False
 
 
 def lower_third(values: list[float]) -> float:
@@ -34,29 +44,42 @@ class Reading:
 
     rises: list[float] = field(default_factory=list)
     falls: list[float] = field(default_factory=list)
-    mean: float | None = None                          # W/m2, over MEAN_H
+    mean: float = 0.0
     hours: float = 0.0
     misplaced: bool = False
-    looks: list[tuple[float, float, bool]] = field(default_factory=list)   # the last two (reading, heat, dark); not stored
+    looks: list[Look] = field(default_factory=list)      # the last two hours; not stored
 
     def jump(self) -> float | None:
         """K per W/m2, the smaller of the rises' and the falls'; None until both have :data:`LEAST`."""
         return min(lower_third(self.rises), lower_third(self.falls)) if min(len(self.rises), len(self.falls)) >= LEAST else None
 
-    def look(self, temp_c: float, heat: float, hours: float, dark: bool, ceiling: float) -> None:
-        self.hours = min(MEAN_H, self.hours + hours)
-        self.mean = heat if self.mean is None else self.mean + (heat - self.mean) * hours / self.hours
-        self.looks.append((temp_c, heat, dark))
-        if len(self.looks) < 3:
+    def see(self, look: Look | None, ceiling: float) -> None:
+        if look is None:                                 # an interval that is no evidence breaks the run
+            self.looks.clear()
             return
-        (r0, _, d0), (r1, h1, d1), (r2, h2, d2) = self.looks[-3:]
-        self.looks = self.looks[-2:]
-        step = h2 - h1
-        if self.hours < 24.0 or not (d0 and d1 and d2) or abs(step) <= STEP * self.mean:
+        self.hours = min(MEAN_H, self.hours + look.hours)
+        self.mean += (look.heat - self.mean) * look.hours / self.hours
+        n = max(1, round(1.0 / look.hours))
+        self.looks = [*self.looks, look][-(2 * n + 1):]
+        if len(self.looks) <= 2 * n or self.hours < FIRST_H:
+            return
+        first, before, after = self.looks[0], self.looks[1:n + 1], self.looks[n + 1:]
+        spans = [sum(x.hours for x in side) for side in (before, after)]
+        if not (SHORTEST_H <= min(spans) and max(spans) <= LONGEST_H and first.dark and before[-1].dark and after[-1].dark):
+            return
+        if look.water:
+            step, counts = after[-1].heat - before[-1].heat, BIG_WATER * self.mean
+        else:
+            step, counts = (sum(x.heat for x in after) - sum(x.heat for x in before)) / n, BIG * self.mean
+            if max(max(x.heat for x in side) - min(x.heat for x in side) for side in (before, after)) > STEADY * self.mean:
+                return
+        if abs(step) <= counts or self.mean <= 0.0:
             return
         kept = self.rises if step > 0 else self.falls
-        kept.append((r2 - 2.0 * r1 + r0) / step)
+        kept.append((after[-1].temp_c - 2.0 * before[-1].temp_c + first.temp_c) / step / spans[1])
         del kept[:-KEPT]
+        if look.water:
+            self.looks = self.looks[n:]                  # one step an hour, not one an interval
         seen = self.jump()
         if seen is not None:
             self.misplaced = seen > ceiling * (CLEAR if self.misplaced else 1.0)
@@ -67,20 +90,14 @@ class RoomTrust:
     """Every reading the learners take for a room, by entity; a sensor swapped for another starts anew."""
 
     readings: dict[str, Reading] = field(default_factory=dict)
-    _open: dict[str, tuple[float, float]] = field(default_factory=dict)      # entity -> (hours, W h/m2) of the look not closed yet
 
-    def close(self, hours: float | None, seen: Mapping[str, tuple[float | None, float | None]], dark: bool, ceiling: float = CEILING) -> None:
-        """One closed interval: entity -> (reading, heat into its zone in W/m2). ``hours`` None, or a value that is None, breaks the run."""
-        self.readings = {e: r for e, r in self.readings.items() if e in seen}
-        for entity, (temp_c, heat) in seen.items():
-            kept = self.readings.setdefault(entity, Reading())
-            had, wh = self._open.pop(entity, (0.0, 0.0))
-            if hours is None or temp_c is None or heat is None or had + hours > LONGEST_H:
-                kept.looks.clear()
-            elif had + 2.0 * hours <= LONGEST_H:
-                self._open[entity] = had + hours, wh + heat * hours
-            else:
-                kept.look(temp_c, (wh + heat * hours) / (had + hours), had + hours, dark, ceiling)
+    def close(self, seen: Mapping[str, tuple[Look | None, float]]) -> bool:
+        """One closed interval, entity -> (its look, its zone's ceiling). Whether a verdict began: what such a reading taught goes."""
+        self.readings = {e: self.readings.get(e, Reading()) for e in seen}
+        stood = {e for e, r in self.readings.items() if r.misplaced}
+        for entity, (look, ceiling) in seen.items():
+            self.readings[entity].see(look, ceiling)
+        return any(r.misplaced and e not in stood for e, r in self.readings.items())
 
     def misplaced(self, entities: Mapping[str, str | None]) -> dict[str, str]:
         """``learning_freeze.Facts.misplaced`` for settings key -> entity."""

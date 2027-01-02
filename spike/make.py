@@ -29,6 +29,8 @@ K["true 0.5 K sensor"] = dict(TRUE, quant=.5); K["true 1 K sensor"] = dict(TRUE,
 K["bad .15 0.5 K sensor"] = dict(TRUE, quant=.5, near=.15); K["bad .15 1 K sensor"] = dict(TRUE, quant=1., near=.15)
 K["true mild"] = dict(TRUE); K["light mild"] = dict(LIGHT); K["bad .15 mild"] = dict(TRUE, near=.15)
 K["true cold"] = dict(TRUE); K["light cold"] = dict(LIGHT); K["bad .15 cold"] = dict(TRUE, near=.15)
+for who, base in (("true", TRUE), ("light", LIGHT), ("bad .15", dict(TRUE, near=.15)), ("bad .25", dict(TRUE, near=.25))):
+    K[f"{who} cycle"] = dict(base, control="cycle")
 K["moved"] = dict(TRUE, near=.15)
 T_OUT = {"mild": 8.0, "cold": -12.0}
 

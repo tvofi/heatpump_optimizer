@@ -18,8 +18,9 @@ r.put = misplaced; first = None
 for d in range(14):
     order = np.argsort(rng.random(24))
     for h in range(48):
-        r.cycle(); on = order[h // 2] < 12; need = r.hold(); p = float(np.clip(2 * need, 0, 5)) if on else 0.0
-        r.interval(p); E[0] = p / 2 / max(.3, need)
+        r.cycle()
+        if h % 2 == 0: p = float(np.clip(2 * r.hold(), 0, 5)) if order[h // 2] < 12 else 0.0
+        r.interval(p); E[0] = p / 5.0
     got = L.room_trust.readings["sensor.indoor"]
     if got.misplaced and first is None: first = d + 1
 j = got.jump()
@@ -27,9 +28,10 @@ print(f"two zones, near {near}: upper verdict day {first}, jump {None if j is No
       f"indoor asks: {L._ports.frozen('indoor_temp_entity')}; lower alone asks: {L._ports.frozen('lower_floor_temp_entity')}")
 seq = np.random.default_rng(1); a = T.RoomTrust(); b = None; heat = 0.0; out = []
 for i in range(48 * 9):
-    heat = 40.0 if seq.random() < .5 else 0.0; temp = round(21 + .11 * heat + seq.normal(0, .03), 1)
+    if i % 2 == 0: heat = 40.0 if seq.random() < .5 else 0.0
+    temp = round(21 + .2 * heat + seq.normal(0, .03), 1)
     for x in (a, b):
-        if x is not None: x.close(.5, {"s": (temp, heat)}, True)
+        if x is not None: x.close({"s": (T.Look(.5, temp, heat, True), T.CEILING)})
     if i in (100,):
         b = T.RoomTrust({e: T.Reading(**v) for e, v in json.loads(json.dumps(a.as_dict())).items()})
     if i % 48 == 47: out.append((a.readings["s"].misplaced, b.readings["s"].misplaced if b else None))

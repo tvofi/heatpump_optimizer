@@ -34,10 +34,11 @@ edit("thermal_learning.py", [
         seen = {}
         if cfg.indoor_temp_entity:
             area = params.heated_area_m2 * (params.upper_floor_area_ratio if params.two_floors else 1.0)
-            seen[cfg.indoor_temp_entity] = state.room_temperature, None if heat is None else 1000.0 * heat * (split[0] / total if params.two_floors else 1.0) / area
-        stood = {e for e, r in self.room_trust.readings.items() if r.misplaced}
-        self.room_trust.close(hours if before is not None else None, seen, not is_sunlit_interval(state.solar_radiation))
-        if any(r.misplaced and e not in stood for e, r in self.room_trust.readings.items()):
+            share = split[0] / total if params.two_floors else 1.0
+            look = None if heat is None or hours is None else room_trust.Look(
+                hours, state.room_temperature, 1000.0 * heat * share / area, not is_sunlit_interval(state.solar_radiation))
+            seen[cfg.indoor_temp_entity] = look, room_trust.CEILING
+        if self.room_trust.close(seen):
             self._void((HEAT_LOSS_LEARNERS[0],), (), "its room sensor swings with the heating")
 
     def _close_interval(self) -> FabricInterval | None:

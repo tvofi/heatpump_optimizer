@@ -36,7 +36,7 @@ def run(h, days=21, t_out=0.0, move_day=None, near_after=0.0):
     air_on = rng.random((days, 2, n)) < (h["airing"] / 2); boost_on = rng.random((days, n)) < h["boost"]
     on = np.zeros(n); u = np.zeros(n)
     out = {k: np.zeros((steps, n), np.float32) for k in ("read", "air", "water", "heat", "kw", "sun", "out")}
-    near = h["near"].copy(); blocks_, onoff_ = np.equal(h["control"], "blocks"), np.equal(h["control"], "onoff")
+    near = h["near"].copy(); blocks_, onoff_ = np.equal(h["control"], "blocks"), np.equal(h["control"], "onoff"); cycle_ = np.equal(h["control"], "cycle")
     for i in range(steps):
         t = i * DT; d = int(t // 24); hr = t % 24; H = int(hr)
         if move_day is not None and d >= move_day:
@@ -55,6 +55,9 @@ def run(h, days=21, t_out=0.0, move_day=None, near_after=0.0):
             u = np.where(h["synced"] & (h["stove"] > 0), ((hr >= stove_h[d]) & (hr < stove_h[d] + 3)) * .9 + (hr < 5) * base, u)
             u = np.where(h["synced"] & (h["sunny"] > 0), ((hr >= 9) & (hr < 15)) * np.minimum(1, base * 2.2), u)
             u = np.where(boost_on[d] & (17 <= hr < 20), 1.0, u)
+        if cycle_.any():                                             # a pump that runs 45-minute cycles, on for the share it needs
+            base = np.clip((ua * (21 - To) - .4) / design + .25 * (21 - r), 0, 1)
+            u = np.where(cycle_, ((t * 60 / 45 + np.arange(n) / n) % 1 < base) * 1.0, u)
         want = u ** (1 / bend) * excess
         tank = np.where(h["tank"], tank + DT / 1.5 * (want - tank), want)   # a buffer smooths it over 1.5 h
         E = E + DT / lag_e * (tank - E)
