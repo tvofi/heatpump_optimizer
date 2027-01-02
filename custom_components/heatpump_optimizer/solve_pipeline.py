@@ -11,11 +11,12 @@ import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import numpy as np
 
 from . import issued_forecasts, solve_gate, solve_lead
+from .ledger import pct_text
 from .payload import CurrentAction
 from .plan_step import plan_step_start
 
@@ -25,6 +26,15 @@ if TYPE_CHECKING:
     from .solve_record import SolveRecord
 
 _LOGGER = logging.getLogger(__name__)
+_T = TypeVar("_T")
+
+
+class _Overtaken(Exception):
+    """The entry was let go (``reason`` says so), or a fixed mode commanded, during an await of the solve."""
+
+    def __init__(self, reason: str | None) -> None:
+        super().__init__(reason)
+        self.reason = reason
 
 
 @dataclass
@@ -119,6 +129,21 @@ class SolvePipeline:
             optimizer._prev_shipped_plan = np.asarray(self.hub.result.power_schedule, dtype=float).copy()
         return optimizer
 
+    async def _still(self, step: Awaitable[_T]) -> _T:
+        """``step``'s result, if the entry still lives and its mode still plans: the one way this solve awaits.
+
+        An await is up to minutes wide. An options save inside it unloads the entry (#237), and a fixed
+        mode set inside it outranks the plan (D1-s1-02), which then commands nothing more.
+        """
+        result = await step
+        if self.reads.released():
+            _LOGGER.debug("Solve overtaken by the shutdown; discarding it")
+            raise _Overtaken("shutdown")
+        if solve_gate.mode_superseded(self.reads.gate(), self.reads.mode()):
+            self.effects.fixed_mode()
+            raise _Overtaken(None)
+        return result
+
     async def run_solve(self) -> str | None:
         """Solve once; ``None`` when it completed or was recorded behind a running one, else why not (#294)."""
         _LOGGER.info("Running heat pump optimization (predictive MPC)")
@@ -126,9 +151,12 @@ class SolvePipeline:
             _LOGGER.debug("An optimization is already in flight; one refresh follows it")  # #1754
             return None
         reason: str | None = None
+        fixed = False
         try:
             self.effects.announce()  # inside the try: a raising listener must still free the gate (#4360)
             reason = await self._plan_and_commit()
+        except _Overtaken as end:
+            reason, fixed = end.reason, end.reason is None
         except Exception as err:
             if self.reads.stopping():
                 reason = "shutdown"  # the stop killed the worker; not a solve failure
@@ -138,7 +166,7 @@ class SolvePipeline:
                 reason = "solve_failed"
         finally:
             gate = self.reads.gate()
-            solve_gate.end_solve(gate, self.reads.mode())
+            solve_gate.end_solve(gate, fixed)
             rerun = solve_gate.take_rerun(gate)
             if not self.reads.released():
                 self.effects.announce()
@@ -160,21 +188,14 @@ class SolvePipeline:
         _LOGGER.debug("%s", issued_forecasts.format_horizon_log(
             len(horizon.prices), int(np.sum(horizon.price_known)), horizon.wind_speeds, horizon.precipitation,
             horizon.solar_radiation))
-        await self.effects.prepare()  # away resolves before the record reads it
+        await self._still(self.effects.prepare())  # away resolves before the record reads it
         pinned = self.reads.pinned()  # #1754: the override the pins come from, by identity
         # #5065: nothing is booked in what is over of a step when this plan lands, but what runs there already.
         record = solve_lead.held_record(self.reads.build_record(solve_now, horizon), self.hub.result, now,
                                         solve_gate.expected_s(self.reads.gate()))
         self.effects.planning(record.inputs.limits)
         optimizer = self._optimizer(record)
-        result = await self.effects.run_solver(optimizer, record.inputs)
-        # #237: the await is seconds wide, and an options save inside it unloads the entry.
-        if self.reads.released():
-            _LOGGER.debug("Solve finished after shutdown; discarding it")
-            return "shutdown"
-        if solve_gate.mode_superseded(self.reads.gate(), self.reads.mode()):
-            self.effects.fixed_mode()  # D1-s1-02: a fixed mode set during the await outranks this plan
-            return None
+        result = await self._still(self.effects.run_solver(optimizer, record.inputs))
         if str(result.status).startswith("failed"):  # #1644: a blown solve comes back as a plan
             raise RuntimeError(f"solver returned a failed plan: {result.status}")
         result = solve_lead.landed(result, record.inputs.limits, optimizer)
@@ -184,10 +205,10 @@ class SolvePipeline:
         self.effects.issued(solve_now, horizon, provenance)
         self.effects.landed(result, solve_now)
         self.cut(optimizer)
-        await self.effects.experiment(horizon.prices)  # a step-response experiment overrides the plan while it runs
-        await self.effects.tail(record)
+        await self._still(self.effects.experiment(horizon.prices))  # a step-response experiment overrides the plan while it runs
+        await self._still(self.effects.tail(record))
         _LOGGER.info(
             "Optimization complete: savings=%s%%, cost=%.2f, status=%s, dhw_enabled=%s, starts=%d, peak=%.1f kW",
-            result.savings_percentage, result.predicted_cost, result.status, record.params.dhw_enabled,
+            pct_text(result.savings_percentage), result.predicted_cost, result.status, record.params.dhw_enabled,
             result.compressor_starts, result.projected_peak_kw)
         return None

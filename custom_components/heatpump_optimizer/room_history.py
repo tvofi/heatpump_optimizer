@@ -88,6 +88,13 @@ class History:
         default_factory=lambda: {f: [] for f in HOUSE_FIELDS})
 
 
+def snapshot(history: History) -> History:
+    """A copy that later notes do not reach, for a reader off the event loop."""
+    return History(
+        list(history.times), {room: {f: list(col) for f, col in cols.items()} for room, cols in history.rooms.items()},
+        {f: list(col) for f, col in history.house.items()})
+
+
 @dataclass
 class Period:
     """The open half hour's running tallies."""

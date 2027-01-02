@@ -15,18 +15,18 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any
 from weakref import WeakKeyDictionary
 
-from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
-from .room_history import History, House, Period, drop_ahead, identifiability_report, loaded, note, stored
+from .room_history import History, House, Period, drop_ahead, identifiability_report, loaded, note, snapshot, stored
 from .rooms import RoomReading
 from .store import QuarantiningStore, save_held
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
+    from .entry_tasks import EntryTasks
 
-__all__ = ["House", "async_flush", "async_note_and_refresh", "async_note_cycle", "async_refresh_report", "identifiability_report", "record_of", "report_of"]
+__all__ = ["House", "async_note_and_refresh", "async_note_cycle", "async_refresh_report", "identifiability_report", "record_of", "report_of"]
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -56,22 +56,18 @@ def record_of(coord: Any) -> _Record | None:
     return _RECORDS.get(coord)
 
 
-def _new_record(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> _Record:
-    """An empty record over the entry's store, saved at Home Assistant's stop, which unloads no entry."""
+def _new_record(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, tasks: EntryTasks) -> _Record:
+    """An empty record over the entry's store, whose last save is the entry's to run."""
     rec = _Record(hass, QuarantiningStore(
         hass, ROOM_HISTORY_STORE_VERSION, f"{DOMAIN}_{entry.entry_id}_room_history"))
-
-    async def _stop(_event: Any) -> None:
-        await _flush(rec)
-
-    entry.async_on_unload(hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _stop))
+    tasks.at_end("the room history", lambda: _flush(rec))
     return rec
 
 
 def _record_for(coord: Any) -> _Record:
     rec = _RECORDS.get(coord)
     if rec is None:
-        rec = _RECORDS[coord] = _new_record(coord.hass, coord.entry)
+        rec = _RECORDS[coord] = _new_record(coord.hass, coord.entry, coord.tasks)
     return rec
 
 
@@ -114,10 +110,18 @@ async def async_note_cycle(coord: Any, now: datetime, readings: Sequence[RoomRea
         await _persist(rec)
 
 
+def _key(history: History) -> tuple[int, int]:
+    """What the ring holds: its length and its newest row."""
+    return len(history.times), history.times[-1] if history.times else 0
+
+
 async def _refresh(rec: _Record, run_report: Callable[[History], Awaitable[dict[str, Any]]]) -> None:
-    key = (len(rec.history.times), rec.history.times[-1] if rec.history.times else 0)
+    """The report of a copy of the ring, kept only while the ring is still the one copied (D1-s1-72)."""
+    key = _key(rec.history)
     if rec.cached is None or rec.cached[0] != key:
-        rec.cached = (key, await run_report(rec.history))
+        report = await run_report(snapshot(rec.history))
+        if _key(rec.history) == key:
+            rec.cached = (key, report)
 
 
 async def async_refresh_report(
@@ -141,13 +145,6 @@ async def _flush(rec: _Record) -> None:
     """Save what the last save missed; a record not yet read has nothing to save."""
     if rec.loaded and rec.unsaved:
         await _persist(rec)
-
-
-async def async_flush(coord: Any) -> None:
-    """The unload's save."""
-    rec = _RECORDS.get(coord)
-    if rec is not None:
-        await _flush(rec)
 
 
 def report_of(coord: Any) -> dict[str, Any] | None:

@@ -944,7 +944,7 @@ async def restore_room_source(coord: Any, config: Mapping[str, Any]) -> None:
 
 
 async def persist_room_source(coord: Any, config: Mapping[str, Any], *, throttle: bool = True) -> None:
-    """Persist room-source stored state hourly during cycles or at unload."""
+    """Persist room-source stored state hourly during cycles or at the entry's end."""
     if not room_source.configured(config):
         return
     await session_restored(coord)
@@ -992,6 +992,8 @@ def spawn_restore_session(
     ends, and at once where ``spawn`` returns no task: a coroutine closed or
     cancelled before its first step never runs a ``finally``.
     """
+    if room_source.configured(config):
+        coord.tasks.at_end(_ROOM_SOURCE, lambda: persist_room_source(coord, coord.effective_config, throttle=False))
     gate = _RESTORES[coord] = asyncio.Event()
     task = spawn(restore_session(coord, adopt_away, config, read_entity))
     if task is None:
