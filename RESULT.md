@@ -1,4 +1,4 @@
-Done: x4-pages (01:42Z): the contradictions between the ten designs and their builds by weight, the shared names as one table, what each later builder must know. The section of 01:38Z near the end overrules 1 and 11 and adds 12.
+Done: x4-pages (01:46Z): the contradictions between the ten designs and their builds by weight, the shared names as one table, what each later builder must know. The section of 01:38Z near the end overrules 1 and 11 and adds 12.
 # Do the pages' designs fit together? One way to tell the person, one place for a day, one list of settings
 Heads: designs message-path da1a06c1d6, all-well f42d3fac78, look-back 01eb205172, day-record 0fb1b3e8d2, one-record 769347bf79, input-ranking 7cec675c63, help-page 1670858cb9; first-hour 4456bb57c5 (prototype, no note yet). Builds: message-path f11caab3fb (holds notices 01a849b88d), day-record d7448ece2b, help-page c226d3c9c0, settings-table 76ab98b615, write-door e36625c888.
 
