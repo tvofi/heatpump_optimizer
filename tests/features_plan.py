@@ -1204,6 +1204,44 @@ R.check(
     all(got == ((late, max(15 - late, m)) if 15 - max(late - 1, 0) >= m else (None, 0)) for (m, late), got in _ml_late_heat.items()),
     str(_ml_late_heat),
 )
+# A step planned both is served by the split stored at its first pass. A re-plan inside it may leave hot water alone.
+_ml_both, _ml_all_dhw = _ds_plan((0, 1.9, 0.6), (900, 1.9, 0.0), (1800, 1.9, 0.0)), _ds_plan((0, 0.0, 3.8), (900, 1.9, 0.0), (1800, 1.9, 0.0))
+_ml_even = _ds_plan((0, 1.9, 1.9), (900, 1.9, 0.0), (1800, 1.9, 0.0))
+_ml_then_dhw = [_ds_plan((0, 1.9, kw), (900, 0.0, 3.8), (1800, 1.9, 0.0)) for kw in (1.9, 0.0)]
+
+
+def _ml_replanned(plans, before=_ML_H):
+    """Runs of the duty served, ``duty:minutes``, over 30 min, the pump in mode ``before`` for an hour; ``plans`` is minute -> plan."""
+    rec, cfg = _ds_mod._Record(None, None, leg=(before, _DS_T0 - timedelta(minutes=60), None)), _DsConfig.from_mapping(_ML_ON)
+    rec.loaded, runs, plan = True, [], None
+    for minute in range(30):
+        now, plan = _DS_T0 + timedelta(minutes=minute), plans.get(minute, plan)
+        duty = _ds_mod.served_leg(rec, plan, minute // 15, _sa_pa.step_duty(plan, now), now, cfg, 15.0)
+        mode = _ML_D if duty == "dhw" else _ML_H
+        if mode != rec.leg[0]:
+            rec.leg = (mode, now, rec.leg[0])
+        runs = [*runs[:-1], (duty, runs[-1][1] + 1)] if runs and runs[-1][0] == duty else [*runs, (duty, 1)]
+    return " ".join(f"{duty}:{minutes}" for duty, minutes in runs)
+
+
+_ml_steps = {
+    "hot water alone at 7 min": _ml_replanned({0: _ml_both, 7: _ml_all_dhw}),
+    "and both again at 9 min": _ml_replanned({0: _ml_both, 7: _ml_all_dhw, 9: _ml_both}),
+    "changing each minute": _ml_replanned({m: (_ml_both, _ml_all_dhw)[m % 2] for m in range(15)}),
+    "another split at 7 min": _ml_replanned({0: _ml_both, 7: _ml_even}),
+    "no re-plan": _ml_replanned({0: _ml_both}),
+    "that split alone": _ml_replanned({0: _ml_even}),
+    "heating alone at 1 min": _ml_replanned({0: _ml_then_dhw[0], 1: _ml_then_dhw[1]}, before=_ML_D),
+}
+R.check(
+    "a re-plan that leaves a both step hot water alone is served at once, not at the next step, and a plan that turns back "
+    "inside the step moves the pump no second time before its shortest run; null control, a step that stays both keeps the "
+    "split of its first pass, whatever split the re-plan holds, and one left heating alone does not cut the charge in two",
+    _ml_steps == {"hot water alone at 7 min": "space:7 dhw:10 space:13", "and both again at 9 min": "space:7 dhw:10 space:13",
+                  "changing each minute": "space:1 dhw:11 space:18", "another split at 7 min": "space:30", "no re-plan": "space:30",
+                  "that split alone": "dhw:10 space:20", "heating alone at 1 min": "dhw:30"},
+    str(_ml_steps),
+)
 # Heating's share of a step never goes below 0. Take a step whose heating leg
 # the hot-water minimum shortened from 10 to 5 min, moving 1/3 of it. Charged a
 # stop's lost time of 0.8 of a step, it keeps 0, not -0.13.
