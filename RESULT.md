@@ -24,4 +24,4 @@ The build note is PREP.md; what was run, and the patches that passed, stand at i
 - plan_check.py's self-test passes at the new path: 40 checks, 0 failed. New files there need no closure entry (read).
 - The base's grader accepts audit-verify.js's new roster path: its line 2142 asks for the basename only (read).
 
-Left: the three Python tools' changes (find verb, the judge's record as input, self-tests, the computed target) are described, not written; the grader's full run on both workflows where PREP.md does not show it; whether archscore already computes the new target.
+Left: the three Python tools' changes (find verb, the judge's record as input, self-tests, the computed target) are described, not written; whether archscore already computes the new target.

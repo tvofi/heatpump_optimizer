@@ -90,9 +90,7 @@ brief_lint.mjs's default folder (D5-s10-03) is R13-CHECKS-SAY-RED's, built at ce
 - The number plan_check.py reads out of the contract, by round:
   - main {12: 22.7, 13: 22.2, 14: 22.2}
   - handoff-wip/r13-policy-standin {12: None, 13: 22.2, 14: None}
-- The trial's test with two new checks: today's script ok   a fixer that returns nothing twice: NO-RESULT
-trial_test_failures=2, the changed script ok   a fixer that returns nothing twice: NO-RESULT
-trial_test_failures=0.
+- The trial's test with two new checks: today's script trial_test_failures=2, the changed script trial_test_failures=0.
 - R13-CHECKS-SAY-RED's wiring check with the three tools in place:
   - UNWIRED tools/audit/seat/p3/plan_check.py: no workflow run line names its self-test
   - UNCONTROLLED tools/audit/seat/p3/make_packs.py: no self-test, and no tool with one drives it; give it one or delete it
