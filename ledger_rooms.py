@@ -135,12 +135,45 @@ for way, want in WANTED.items():
     print(f"{way:34s}{want:8d}" + "".join(f"{rows[m][way]:20d}{'' if rows[m][way] == want else ' WRONG':6s}" for m in MODES))
 print(f"saves of the store for one write to each of {N} rooms: {len(saves)}; the record's size at the end {saves[-1]} characters")
 as_it_stands()
-SCALE = 100.0
-L.STOP_WAIT_S /= SCALE
+
+
+class Clock(asyncio.SelectorEventLoop):
+    """A loop whose clock jumps to the next timer: a wait costs no time, and a busy machine changes no figure."""
+
+    now = 0.0
+
+    def time(self):
+        return self.now
+
+    def _run_once(self):
+        if not self._ready and self._scheduled:
+            self.now = max(self.now, self._scheduled[0].when())
+        super()._run_once()
+
+
+def on_clock(coro):
+    with asyncio.Runner(loop_factory=Clock) as runner:
+        return runner.run(coro)
+
+
 print("removal, one call after another: rooms still at ours, by seconds a thermostat takes to answer")
 for s in (0.1, 0.25, 0.5, 1.0, 2.0, 5.0):
     async def gone():
-        hass, entry, cfg, _ = await start(delay=s / SCALE)
+        hass, entry, cfg, _ = await start(delay=s)
         await L.async_let_go(hass, entry, cfg, L.REMOVE)
         return N - back(hass)
-    print(f"  {s:5.2f} s: {asyncio.run(gone())}")
+    print(f"  {s:5.2f} s: {on_clock(gone())}")
+
+
+async def together(hass, entry, config, reason, *, only=None, still=lambda: True):
+    held = await L._armed_record(hass, entry)
+    keys = [k for k in held.armed.keys() | held.writing.keys() if (reason in L._exits(k) if only is None else k in only)]
+    return sum(await asyncio.gather(*(L._restore_one(hass, entry, config, held, k, None, reason) for k in keys)))
+L.async_restore = together
+print("the same, all calls at once")
+for s in (1.0, 5.0):
+    print(f"  {s:5.2f} s: {on_clock(gone())}")
+print("a thermostat that states no step: the lower bound of C3 (wanted + 0.5) as it is sent, nearest and up")
+for wanted in (19.0, 20.0, 20.5, 21.0, 22.0):
+    hass = FakeHass({"climate.a": FakeState("heat", attributes={"temperature": FOUND, "min_temp": 5, "max_temp": 30})})
+    print(f"  {wanted + .5:4.1f}:", *(inputs.quantise_setpoint_c(hass, "climate.a", wanted + .5, rounding=r) for r in ("nearest", "up")))

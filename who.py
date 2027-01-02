@@ -7,8 +7,9 @@ C6       the approved design (r13-per-room-r5): a reading that is neither our co
          a rise not reported is sent again each cycle of 30 min; a person's change stands to the boundary, 2 h at least.
 door     write_record.Standing of the tree under test, turned by hand, fed each change and asked each minute; what it calls
          theirs stands while it does, to the boundary at most.
-door+R1  the same and one rule: the first value shown after a write that is none we sent is the thermostat's form of it, when
-         it is within half a degree of it, or comes within 2 min and lies between the value before and it (its own limit).
+door+    the same and two rules. R1: the first value shown after a write that is none we sent is the thermostat's form of it,
+         when it is within half a degree of it, or comes within 2 min and lies between the value before and it (its own limit).
+         R2: back from an outage with a value that is neither ours nor one from before ours, it was turned meanwhile.
 Run from the root of a tree with the door: PYTHONPATH=tests/hastub python3 who.py
 """
 import os
@@ -54,8 +55,8 @@ class Device:
         for at, kind, v in s.events:
             if at != t:
                 continue
-            if kind == "away":
-                out.append((None, False))
+            if kind in ("away", "unseen"):  # unseen: turned while nobody hears it
+                out += [(None, False)] if kind == "away" else []
                 continue
             s.show = s.held if v is None else v
             if kind != "window":
@@ -84,7 +85,7 @@ def run(rule, dev, plan):
         for v, app in dev.step(t):
             away, old = v is None, None if was_away else shown
             if not away and sent:
-                if rule == "door+R1" and all(abs(v - x) > TOL for x in sent):
+                if rule == "door+" and all(abs(v - x) > TOL for x in sent):
                     low, high = sorted((before, sent[-1]))
                     if abs(v - sent[-1]) <= 0.5 or (low < v < high and t - last <= 2):
                         st.written = cmd = v
@@ -92,9 +93,11 @@ def run(rule, dev, plan):
                 elif abs(v - sent[-1]) <= TOL:
                     sent.clear()
             st.saw(old, v, app, away, TOL, t * 60.0)
+            if rule == "door+" and was_away and not away and all(x is None or abs(v - x) > TOL for x in (st.written, st.before, st.earlier)):
+                st.theirs, st.gone = True, False  # R2
             was_away, shown = away, shown if away else v
         for at, kind, v in dev.events:
-            if at == t and kind in ("hand", "app"):
+            if at == t and kind in ("hand", "app", "unseen"):
                 wish, wish_until = v, until_of(t)
         if wish is not None and t >= wish_until:
             wish = None
@@ -132,6 +135,7 @@ CASES = [
     ("turned back to the found 21.0 at the wheel", dict(events=[(EV, "hand", FOUND)]), P),
     ("turned to 19.0 one minute after our write", dict(events=[(AT + 2, "hand", 19.0)]), P),
     ("turned to 19.0, away 10 min, back with 19.0", dict(events=[(EV, "hand", 19.0), (EV + 5, "away", None), (EV + 15, "back", 19.0)]), P),
+    ("away 10 min, turned to 19.0 meanwhile", dict(events=[(EV, "away", None), (EV + 5, "unseen", 19.0), (EV + 10, "back", 19.0)]), P),
     ("holds 0.5, states 0.1: 22.3 reads 22.5", dict(grid=0.5), {AT: 22.3}),
     ("holds 1.0, states 0.5: 22.5 reads 22.0", dict(grid=1.0), P),
     ("its own limit of 22, not stated", dict(top=22.0), P),
@@ -144,7 +148,7 @@ CASES = [
     ("answers after 20 min, two commands 5 min apart", dict(delay=20), {AT: CMD, AT + 5: 23.0}),
     ("shown at once, not heard, corrected after 5 min", dict(deaf=1, holds=5), P),
 ]
-RULES = ("C6", "door", "door+R1")
+RULES = ("C6", "door", "door+")
 if __name__ == "__main__":
     print(f"{'':50s}" + "".join(f"{r:>20s}" for r in RULES))
     print(f"{'behaviour':50s}" + f"{'writes lost false':>20s}" * 3)
