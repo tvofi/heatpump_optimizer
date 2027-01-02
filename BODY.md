@@ -26,6 +26,7 @@ Closes #5246
 - **When the watchdog stands frequency control down, the register gets its value from before control back** (#5241). The watchdog rests while a pump fault holds the optimizer (#5245).
 - **A pump switched off for an idle step is switched on when its mode is turned to cooling** (#5242). With both channels blocked it stays off.
 - **An entity that is gone for good ends with a repair notice** after seven days. It names the entity and the value to set by hand. The notice clears when the entity is commanded again or given back.
+- **A set-point that arrived by a call that raised is not taken for a person's edit**, so Off gives the person's own value back.
 - **An update from v12.0.0 keeps what was held.** The old record is read once, as one hold per entity.
 
 ## Head

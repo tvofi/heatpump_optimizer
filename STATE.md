@@ -1,5 +1,5 @@
 # State of R13-SEAM-HOLD-LEDGER
-Base: handoff-wip/r13-write-door-wip, last merged at e36625c888. Code: handoff-wip/r13-hold-ledger-wip.
+Base: handoff-wip/r13-write-door-wip, last merged at a278a0e0cd (docs only since e36625c888). Code: handoff-wip/r13-hold-ledger-wip.
 
 ## Shapes the groups after this one may rely on
 - `off_restore.HOLDS`: the one table. Key -> name and the exits that give it back (`mode_off`, `unload` or `grace`, `plan_stale`, `cooling`, `stop`, `remove`).
@@ -10,7 +10,7 @@ Base: handoff-wip/r13-write-door-wip, last merged at e36625c888. Code: handoff-w
 - Unchanged: `ArbiterState.written`, `dropped`, `retry`, `misses`; `writing`, `in_flight`, `guarded`, `may_write`.
 
 ## Done
-All nine findings. The live review's F1 to F7 are in, each with a check that fails before it. The finders' harnesses, the null control and the class counts were rerun after the last merge of the base.
+All nine findings. The live review's F1 to F11 are in, each with a check that fails before it. The finders' harnesses, the null control and the class counts were rerun after the last merge of the base.
 ## Next
 The pins, the scoped gate, the last two commits (everything, then coordinator.py alone), the handoff.
 ## Ruled out
