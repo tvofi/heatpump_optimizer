@@ -1,4 +1,4 @@
-# State at eac1b48c75 (refs/heads/handoff-wip/r13-honest-saving-wip)
+# State at 510d4965bf (refs/heads/handoff-wip/r13-honest-saving-wip)
 
 Base origin/main 33fe6194ce, design 891bd3afc2, card helpers 4fca91e5d5 merged in. The coordinator edit is the last commit, alone with its test. BODY.md here still holds two marks to fill: `@HEAD@` and `@PINS@`.
 
@@ -7,19 +7,19 @@ Base origin/main 33fe6194ce, design 891bd3afc2, card helpers 4fca91e5d5 merged i
 - **H1 of the live review is repaired** (b4597e8f5f): warmer rooms cost no more than the room heat bought. Its summer month reads 0.00 and 68.45, where it read -50.19 and 118.64.
 - Of H2 only this group's own sentence in docs/dashboard-card.md is corrected: the heat line is what the plans expected, not what was measured. The total is as on main.
 
-## Measured at 13a949ad93 (since then only mutation pins were added)
+## Measured at 13a949ad93 (since then only mutation pins and a shorter text in docs/dashboard-card.md)
 - The finders' scripts at both ends (run before H1, which touches none of them): 0.15, 6.0 kW and 800 SEK on main; 0 here.
 - 50 golden houses, 150 rows: largest gap 0.00, no part in the null arm, no other key moved.
 - `env_drift.py --all origin/main`: no unclaimed drift, no stale fixture.
 - 18 hand mutants, each caught. 20 of 22 new checks fail on main's code; the other two are nulls.
-- Gate: 27 scripts run, all green, entities, features, surface, model, cycle, finite_boundary, guard_pins, doc_claims, harness_headers and structure among them.
+- Gate: 35 scripts run, all green: every script the scope names but features_plan and arch_score.
 - Before H1, on c1bae4d094 or earlier: the whole browser lane, features_plan. H1 changes neither the card nor tariff.py.
 
 ## Left
 1. Pins: 11 sites pinned. Open: `price_tiles.py` CONST, `sensor.py` CLAMP_DROP, three at `tariff.py` close_ended. Hand mutants show the month constant and the close_ended comparison are caught.
    `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --scope changed --pin-killed --jobs 2 --per-file 9 --max 20 --timeout 4000 --scripts tests/features_model.py,tests/features_plan.py`, then `--max 0`. features_plan takes about 20 minutes a mutant.
-2. The gate's last scripts: optimality, card.mjs, card_drift, setup_check, solar_alignment, typing_ruler, validate, wood_advisor, features_plan, arch_score (over 50 minutes on a busy box: it hit my own limit once and has no verdict).
-3. `tools/pr/prepr.sh` scoped, the two marks in BODY.md, the push to refs/heads/handoff-wip/r13-honest-saving, and `Fix done:`.
+2. The gate's last two scripts, features_plan and arch_score (over 50 minutes on a busy box: it hit my own limit once and has no verdict), and doc_claims once more for the shortened text. `stress.py` is left to CI.
+3. `tools/pr/prepr.sh` scoped: my one run was cut off by my own time limit after its check scopes step, which refused D6 s8 at 4509 of 4500 units. The text is cut and that step now passes at 4499; the steps after it have not run. One more sentence in README.md, docs/dashboard-card.md or another file of that scope goes over again. Then the two marks in BODY.md, the push to refs/heads/handoff-wip/r13-honest-saving, and `Fix done:`.
 
 ## For the lead
 - "Cheaper hours" has no second word below zero, as "Less electricity" now has. The design does not ask for one; not built.
