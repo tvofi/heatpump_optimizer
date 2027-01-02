@@ -4,8 +4,10 @@ R13-HONEST-SAVING on refs/heads/handoff-wip/r13-honest-saving, base main 33fe619
 
 ## For whoever opens it
 
-- **R13-CARD-HELPERS and R13-CARD-DRAWINGS go first.** The branch holds the helpers at 4fca91e5d5.
+- **R13-CARD-HELPERS and R13-CARD-DRAWINGS go first.** The branch holds the helpers at 4fca91e5d5, its newest head when the card part was built.
 - **The licence box in BODY.md is not ticked.** It certifies three points in the name of the person who opens the pull request. It is the only thing the pre-PR check refuses without.
+- **Main has moved since, to 4a56951fdb, and one file conflicts: `tests/features_surface.py`**, where both sides add a section at the end. Keep both, this group's and main's. The rest merges by itself; the ratchet driver gives `module_excess_loc` 16617, to be checked with `tests/structure.py`. The head is frozen, so it is not merged here.
+- The card helpers have moved to 35a397450c. That merges without a conflict; the card suite has not run on the two together.
 - The edit of coordinator.py is the last commit, alone with its test.
 - One text check has one unit of room left: D6 s8 holds 4499 of 4500. Another sentence in its files goes over, also one that comes with a merge.
 
