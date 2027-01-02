@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:_proved RETURN_DEL aa66d922",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return p if all(map(ev.proved, p.proof)) else p._replace(result=CANNOT, code=\"unproved\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

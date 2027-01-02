@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:bacteria RETURN_DEL cbc085b8",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return one(FINE, \"done\", (\"D.dhw_legionella_last_confirmed\", \"D.dhw_legionella_due_in_hours\"), hours=due)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

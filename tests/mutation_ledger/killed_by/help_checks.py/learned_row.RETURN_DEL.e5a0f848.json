@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_checks.py:learned_row RETURN_DEL e5a0f848",
+  "killed_by": "tests/help_checks.py",
+  "old": "    return paused + one(SHOWN, \"as_learned\" if ev(\"D.house_heat_loss_learned\") else \"learning\", n=samples)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}

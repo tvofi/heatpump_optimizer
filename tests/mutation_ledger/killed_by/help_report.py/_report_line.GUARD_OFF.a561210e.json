@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/help_report.py:_report_line GUARD_OFF a561210e",
+  "killed_by": "tests/help_checks.py",
+  "old": "    if fields is None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/help_checks.py from rc=0 failed=0 to rc=1 failed=1."
+}
