@@ -1,0 +1,16 @@
+written 1254440
+phone light [["well",85],["learning",102],["well",67],["room_not_measured",88],["cannot_see",70],["look",102],["act_now",67],["too_cold",70]]
+phone dark [["well",85],["learning",102],["well",67],["room_not_measured",88],["cannot_see",70],["look",102],["act_now",67],["too_cold",70]]
+line light 320: contrast text 16.1, cause 4.8, mark 4.8 | text to the header above 8.0, to the figures below 12.0 px | saving's share of the row 1.0 | score on the front false | pill heating
+line light 390: contrast text 16.1, cause 4.8, mark 4.8 | text to the header above 8.0, to the figures below 12.0 px | saving's share of the row 1.0 | score on the front false | pill heating
+line light 900: contrast text 16.1, cause 4.8, mark 4.8 | text to the header above 8.0, to the figures below 12.0 px | saving's share of the row 1.0 | score on the front false | pill heating
+line dark 320: contrast text 13.0, cause 6.1, mark 5.9 | text to the header above 8.0, to the figures below 12.0 px | saving's share of the row 1.0 | score on the front false | pill heating
+line dark 390: contrast text 13.0, cause 6.1, mark 5.9 | text to the header above 8.0, to the figures below 12.0 px | saving's share of the row 1.0 | score on the front false | pill heating
+line dark 900: contrast text 13.0, cause 6.1, mark 5.9 | text to the header above 8.0, to the figures below 12.0 px | saving's share of the row 1.0 | score on the front false | pill heating
+health phone light {"score":true,"parts":3,"line":true,"wide":0}
+health desktop light {"score":true,"parts":3,"line":true,"wide":0}
+health phone dark {"score":true,"parts":3,"line":true,"wide":0}
+health desktop dark {"score":true,"parts":3,"line":true,"wide":0}
+width 320: lines of the sentence at most, height of the block, cut: en 3 (starting), 105 px, over 0 | sv 2 (too_cold), 105 px, over 0 | de 3 (starting), 105 px, over 0 | fi 2 (too_cold), 105 px, over 0 | nb 2 (too_cold), 105 px, over 0 | da 2 (too_cold), 105 px, over 0
+width 390: lines of the sentence at most, height of the block, cut: en 2 (too_cold), 105 px, over 0 | sv 2 (too_cold), 88 px, over 0 | de 2 (too_cold), 88 px, over 0 | fi 2 (too_cold), 105 px, over 0 | nb 2 (too_cold), 105 px, over 0 | da 2 (too_cold), 105 px, over 0
+width 900: lines of the sentence at most, height of the block, cut: en 1 (too_cold), 50 px, over 0 | sv 1 (too_cold), 50 px, over 0 | de 1 (too_cold), 50 px, over 0 | fi 1 (too_cold), 50 px, over 0 | nb 1 (too_cold), 50 px, over 0 | da 1 (too_cold), 50 px, over 0

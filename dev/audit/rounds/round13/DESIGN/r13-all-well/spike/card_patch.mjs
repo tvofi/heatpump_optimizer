@@ -8,7 +8,7 @@ const swap = (a, b) => {
 };
 // The line: the sensor's own sentence, what stands behind it in words that already have a home, and the plan's figures.
 swap("/** The compact stats row under the header, or nothing at all.", `const HOUSE_TONE = { too_cold: "crit", act_now: "crit", no_plan: "warn", cannot_see: "warn", look: "warn",
-  off: "idle", starting: "idle" };
+  off: "idle", starting: "idle", room_not_measured: "idle", unwatched: "idle" };
 const HOUSE_MARK = {
   ok: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.6"/>',
   idle: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
@@ -25,6 +25,7 @@ function allWellHtml(plan) {
   const a = attrsOf(st);
   const say = (b) => b.notice
     ? hass.localize(\`component.heatpump_optimizer.issues.\${b.notice}.title\`, b.placeholders || {})
+    : b.entity_id ? attrsOf(hass.states[b.entity_id]).friendly_name || b.entity_id
     : healthInputLabel(b.input, plan.attrRaw("setup_topology", null)) || b.input;
   const because = Array.isArray(a.because) ? a.because : [];
   const learning = st.state === "learning" && learnerPhase(((healthModelAttrs(plan) || {}).learner_progress || {}).house);

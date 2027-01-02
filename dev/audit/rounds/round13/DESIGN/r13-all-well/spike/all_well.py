@@ -10,20 +10,22 @@ from collections.abc import Mapping
 from datetime import datetime, timedelta
 from typing import Any, Final, NamedTuple
 
-from custom_components.heatpump_optimizer.const import MODE_OFF, SOLVING_MODES
+from custom_components.heatpump_optimizer.const import (
+    CONF_INDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_PV_PRODUCTION_ENTITY, CONF_ROOM_TEMPERATURE_ENTITIES, CONF_ZONE_GROUPS, MODE_OFF, SOLVING_MODES,
+)
 from custom_components.heatpump_optimizer.plan_rows import horizon_of
 from custom_components.heatpump_optimizer.plan_step import PLAN_STEP
-from custom_components.heatpump_optimizer.thermal_model import probe_install
+from custom_components.heatpump_optimizer.thermal_model import is_sunlit_interval, probe_install
 
 #: How often the line is read again beside the updates: a cycle that hangs sends none.
 REREAD: Final = timedelta(minutes=10)
 
 #: The line's states, worst first.
 STATES: Final = ("too_cold", "act_now", "off", "starting", "no_plan", "cannot_see", "look",
-                 "room_not_measured", "away", "learning", "well")
+                 "room_not_measured", "unwatched", "away", "learning", "well")
 #: The states that ask something of the owner. In every other one nothing is wrong.
 ASKS: Final = frozenset({"too_cold", "act_now", "no_plan", "cannot_see", "look"})
-#: What a standing notice makes of the line, by the longest key its id starts with; None: a question or an offer
+#: What a standing notice makes of the line, by the longest key its text's key starts with; None: a question or an offer
 #: about the settings, which is counted and changes nothing. In production this is a column of ``messages.MESSAGES``.
 SAYS: Final[Mapping[str, str | None]] = {
     "house_cold": "too_cold",
@@ -53,8 +55,10 @@ class Facts(NamedTuple):
     tried: bool = True                 #: a plan has been solved since the start
     measured: bool | None = True       #: the house's thermometers read; None: none is chosen
     silent: tuple[str, ...] = ()       #: input slots that give no usable reading now
-    notices: Mapping[str, bool] = {}   #: what stands, by id: does the owner ignore it
+    notices: Mapping[str, bool] = {}   #: what stands, or stood before a restart and is not judged again yet, by the key of its text: does the owner ignore it
     away: bool = False
+    unwatched: bool = False            #: the cold alarm can never judge this house (``notifier.cold_gap``)
+    room_read: bool = True             #: a thermometer gave the plan its rooms' start
     learned: bool = True               #: the house's heat loss is measured, or no meter is there to measure it by (``probe_install``)
 
 
@@ -66,47 +70,75 @@ class Line(NamedTuple):
 
 
 def line(f: Facts) -> Line:
-    """The first state that holds. Ignoring a notice silences a ``look`` only: what must be acted on has not ended."""
+    """The first state that holds. Ignoring a notice silences it, but for the cold house: that is measured now."""
     by: dict[str | None, tuple[str, ...]] = {}
     for key, ignored in f.notices.items():
         word = says(key)
-        if not ignored or word in ("too_cold", "act_now", "no_plan"):
+        if not ignored or word == "too_cold":
             by[word] = (*by.get(word, ()), key)
+    waited = any(says(key) == "no_plan" for key in f.notices)     # ignored or not, the time for a first plan is over
     none = f.solving and not f.planned
-    unread = (*f.silent, *(("room",) if f.measured is False else ()), *by.get("cannot_see", ()))
+    first = none and not f.tried and not waited     # the first plan since the start is still being made
+    unread = (*f.silent, *by.get("cannot_see", ()))
     asked = (
         ("too_cold", "too_cold" in by, by.get("too_cold", ())),
         ("act_now", "act_now" in by, by.get("act_now", ())),
         ("off", f.off, ()),
-        ("cannot_see", not f.heard, ("update",)),
-        ("starting", none and not f.tried and "no_plan" not in by, ()),
-        ("no_plan", none, by.get("no_plan", ())),
-        ("cannot_see", bool(unread), unread),
+        ("cannot_see", not f.heard, ()),
+        ("starting", first and not by.keys() & {"cannot_see", "look"}, ()),     # what stood before a restart is said at once
+        ("no_plan", none and not first, by.get("no_plan", ())),
+        ("cannot_see", bool(unread) or f.measured is False, unread),
         ("look", "look" in by, by.get("look", ())),
         ("room_not_measured", f.measured is None, ()),
+        ("unwatched", f.unwatched, ()),
         ("away", f.away, ()),
         ("learning", not f.learned, ()),
     )
     return next((Line(state, why) for state, holds, why in asked if holds), Line("well"))
 
 
+def _rooms(config: Any, room_c: float | None, silent_rooms: tuple[str, ...], gap: str | None) -> tuple[bool | None, set[str]]:
+    """Whether a room is read, None where no sensor is chosen, and which are silent; rooms the alarm cannot use are not."""
+    if not (any(config.get(key) for key in (CONF_INDOOR_TEMP_ENTITY, CONF_ROOM_TEMPERATURE_ENTITIES, CONF_LOWER_FLOOR_TEMP_ENTITY))
+            or any(zone.get("sensor_entity") for zone in config.get(CONF_ZONE_GROUPS) or ())):
+        return None, set()
+    dark = room_c is None and gap != "cold_unwatched"
+    return not dark, (set(silent_rooms) or {CONF_INDOOR_TEMP_ENTITY}) if dark else set()
+
+
 def facts(
     data: Mapping[str, Any], config: Any, notices: Mapping[str, bool], now: datetime, *,
-    answered: bool, limit_minutes: float | None, planned: bool, room_c: float | None, unwatched: bool,
+    answered: bool, limit_minutes: float | None, planned: bool, room_c: float | None, silent_rooms: tuple[str, ...] = (), gap: str | None = None,
 ) -> Facts:
     """The facts of this moment: the payload's, the notices', and what the caller asked each owner."""
     meter = probe_install(config)
+    measured, silent = _rooms(config, room_c, silent_rooms, gap)
+    asleep = set() if is_sunlit_interval(data.get("solar_radiation")) else {CONF_PV_PRODUCTION_ENTITY}     # an inverter may read unavailable all night
+    silent |= {problem["input"] for problem in data.get("input_problems") or ()} - asleep
     read_at = data.get("input_ages_at")
     late = read_at is not None and limit_minutes is not None and now - read_at > timedelta(minutes=limit_minutes)
     forecast = ("weather_entity",) if data.get("weather_forecast_stale_hours") is not None else ()
     return Facts(
         solving=data.get("mode") in SOLVING_MODES, off=data.get("mode") == MODE_OFF,
         heard=answered and not late, planned=planned, tried=data.get("optimization_status") != "not_run",
-        measured=None if unwatched else room_c is not None,
-        silent=(*sorted({problem["input"] for problem in data.get("input_problems") or ()}), *forecast),
+        measured=measured, silent=(*sorted(silent), *forecast), unwatched=gap is not None, room_read=room_c is not None,
         notices=notices, away=bool(data.get("away_active")),
         learned=bool(data.get("house_heat_loss_learned")) or not (meter.measured_power or meter.measured_heat),
     )
+
+
+def _ahead(h: Mapping[str, Any], series: str, now: datetime) -> list[tuple[str, float]]:
+    """The planned values from the step that covers ``now`` to a day on, each with its time; the first one's is ``now``."""
+    rows = [(t, c) for t, c in zip(h.get("t", ()), h.get(series, ()))
+            if now - PLAN_STEP < datetime.fromisoformat(t) < now + timedelta(hours=24)]
+    return [(t if i else "now", c) for i, (t, c) in enumerate(rows) if c is not None]
+
+
+def _heating(data: Mapping[str, Any], now: datetime) -> str:
+    """When the plan next heats the rooms: ``now``, a time, or ``resting``."""
+    runs = [run for run in (data.get("space_plan") or {}).get("slots", ()) if datetime.fromisoformat(run["end"]) > now]
+    opens = runs[0]["start"] if runs else "resting"
+    return "now" if runs and datetime.fromisoformat(opens) <= now else opens
 
 
 def figures(data: Mapping[str, Any], f: Facts, now: datetime) -> dict[str, Any]:
@@ -114,22 +146,13 @@ def figures(data: Mapping[str, Any], f: Facts, now: datetime) -> dict[str, Any]:
     if not (f.heard and f.planned):
         return {}
     h, out = horizon_of(data), {}
-
-    def ahead(series: str) -> list[tuple[str, float]]:
-        """The planned values from the step that covers ``now`` to a day on, each with its time; the first one's is ``now``."""
-        rows = [(t, c) for t, c in zip(h.get("t", ()), h.get(series, ()))
-                if now - PLAN_STEP < datetime.fromisoformat(t) < now + timedelta(hours=24)]
-        return [(t if i else "now", c) for i, (t, c) in enumerate(rows) if c is not None]
-
-    if f.measured and (rooms := [c for _, c in ahead("room")]):
+    if f.room_read and (rooms := [c for _, c in _ahead(h, "room", now)]):
         out["next_day"] = [round(min(rooms), 1), round(max(rooms), 1)]
     if data.get("dhw_enabled") and (data.get("reading_ok") or {}).get("dhw_temperature"):
-        warm = [t for t, c in ahead("dhw_temp") if c >= data["dhw_min_temperature"]]
+        warm = [t for t, c in _ahead(h, "dhw_temp", now) if c >= data["dhw_min_temperature"]]
         out |= {"hot_water_ready": t for t in warm[:1]}
     if f.solving and h.get("t"):
-        runs = [run for run in (data.get("space_plan") or {}).get("slots", ()) if datetime.fromisoformat(run["end"]) > now]
-        opens = runs[0]["start"] if runs else "resting"
-        out["heating_next"] = "now" if runs and datetime.fromisoformat(opens) <= now else opens
+        out["heating_next"] = _heating(data, now)
     return out
 
 
