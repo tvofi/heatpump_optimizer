@@ -8,9 +8,11 @@ the next plan. Pure over its arguments. In memory only.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, NamedTuple
+from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 from . import rooms
+from .drift import utc_step_starts
 from .const import (
     CONF_BUFFER_TANK_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
@@ -31,6 +33,26 @@ class PlanStart(NamedTuple):
     house: bool  # the house sensor, or the average of the rooms where that stands in
     lower_floor: bool
     tank: bool  # the sensor the store takes its hot water from
+    #: Each plan step's ``(start, lowest allowed, wanted)``, as the plan was asked for.
+    steps: tuple[tuple[datetime, float, float], ...] = ()
+
+
+def steps_of(record: Any, n_steps: int) -> tuple[tuple[datetime, float, float], ...]:
+    """The lowest and wanted room temperature in force at each step of the plan ``record`` asked for.
+
+    Away, holiday, economy, the weekend and the mould guard are all in it; the
+    plan's own safety margins are not, being no limit of the user's.
+    """
+    config, mould = record.config, record.inputs.limits.min_temp_floors
+    out = []
+    times = utc_step_starts(record.inputs.start_time, n_steps, timedelta(hours=config.dt_hours))
+    for i, when in enumerate(times):
+        own, hour = config.in_force_at(when), when.hour + when.minute / 60.0
+        low = float(own.get_temp_bounds(hour, when)[0])
+        if mould is not None and i < len(mould):
+            low = max(low, float(mould[i]))
+        out.append((when, round(low, 2), round(float(own.get_comfort_temp(hour, when)), 2)))
+    return tuple(out)
 
 
 def reading_ok(health: InputHealth | None, key: str | None) -> bool:

@@ -15865,7 +15865,7 @@ def _hp_says(row, symptom="A", **edits):
     return [(p.result, p.code) for p in parts]
 
 
-_HP_ON = {"D__mode": "auto", "C__paths": {"power_switch": "commanded"}, "C__answers__power_switch": True}
+_HP_ON = {"D__mode": "auto", "D__plan_age_minutes": 5.0, "C__paths": {"power_switch": "commanded"}, "C__answers__power_switch": True}
 _HP_PLAN = {"D__mode": "auto", "D__optimization_status": "optimal", "D__plan_age_minutes": 5.0}
 _HP_KEEPS = {"D__mode": "auto", "C__plan_start": {"house": True, "lower_floor": True, "tank": True},
              "C__notice_above_k": 0.5, "D__dhw_enabled": True}
@@ -15933,7 +15933,7 @@ _HP_CASES = [
     ("pump", "A", {"C__mode_sensor": True, "D__heat_pump_signals": {"mode_source": "live", "space_blocked": True}}, [("look_here", "space_blocked")]),
     ("pump", "D", {"C__mode_sensor": True, "D__heat_pump_signals": {"mode_source": "live", "dhw_blocked": True}}, [("look_here", "dhw_blocked")]),
     ("pump", "F", {"C__mode_sensor": True, "D__heat_pump_signals": {"mode_source": "live", "dhw_blocked": True}}, [("look_here", "dhw_blocked")]),
-    ("pump", "A", {"C__mode_sensor": True, "C__mode_live": True, "D__heat_pump_signals": {"mode_source": "live", "dhw_blocked": True}}, [("fine", "mode_ok")]),
+    ("pump", "A", {"C__mode_sensor": True, "C__mode_live": True, "D__heat_pump_signals": {"mode_source": "live", "dhw_blocked": True}}, [("shown", "dhw_blocked")]),
     ("holds", "A", {}, [("not_in_this_house", "none_set")]),
     ("holds", "B", {"C__switch": True, "V__frost_hold": {"enabled": True, "holding": True, "reading_c": -9.0}}, [("look_here", "frost")]),
     ("holds", "A", {"C__switch": True, "V__frost_hold": {"enabled": True, "holding": True, "reading_c": None}}, [("shown", "frost_no_reading")]),
@@ -15960,15 +15960,16 @@ _HP_CASES = [
     ("rooms", "A", {"H__indoor_temp_entity__ok": False}, [("cannot_tell", "silent")]),
     ("rooms", "A", {"D__reading_ok__upper_floor_temperature": True, "D__upper_floor_temperature": 16.0, "C__room_floor": 18.0}, [("look_here", "below")]),
     ("rooms", "A", {"D__reading_ok__upper_floor_temperature": True, "D__upper_floor_temperature": 21.0, "C__room_floor": 18.0}, [("shown", "now")]),
-    ("rooms", "A", {"D__rooms__average": 16.0, "C__room_floor": 18.0}, [("look_here", "average")]),
-    ("rooms", "A", {"D__rooms": {"average": 20.0, "per_room": {"a": {"temperature": 20.0, "target": 21.0}}}}, [("shown", "average"), ("shown", "room")]),
+    ("rooms", "A", {"D__rooms__average": 16.0, "C__room_floor": 18.0}, [("look_here", "average_low")]),
+    ("rooms", "A", {"D__rooms": {"average": 20.0, "per_room": {"a": {"temperature": 20.0, "target": 21.0}}}}, [("shown", "average_only"), ("shown", "room")]),
     ("rooms", "A", {"D__two_zone_enabled": True, "D__reading_ok__upper_floor_temperature": True, "D__upper_floor_temperature": 21.0,
                     "D__reading_ok__lower_floor_temperature": True, "D__lower_floor_temperature": 20.0}, [("shown", "now"), ("shown", "now")]),
     ("hot_water", "D", {}, [("not_in_this_house", "no_tank")]),
     ("hot_water", "D", {"D__dhw_enabled": True}, [("cannot_tell", "no_sensor")]),
     ("hot_water", "D", {"D__dhw_enabled": True, "C__tank_set": True}, [("cannot_tell", "silent")]),
-    ("hot_water", "D", {"D__dhw_enabled": True, "C__tank_read": True, "D__dhw_temperature": 50.0}, [("shown", "now")]),
-    ("hot_water", "D", {"D__dhw_enabled": True, "C__tank_read": True, "D__dhw_temperature": 40.0,
+    ("hot_water", "D", {"D__dhw_enabled": True, "C__tank_read": True, "D__dhw_temperature": 50.0}, [("shown", "now_plain")]),
+    ("hot_water", "D", {**{"D__dhw_enabled": True, "C__tank_read": True, "D__dhw_temperature": 50.0}, "D__dhw_mixed__shower_minutes": 12.0}, [("shown", "now")]),
+    ("hot_water", "D", {"D__dhw_enabled": True, "C__tank_read": True, "D__mode": "auto", "D__dhw_temperature": 40.0,
                         "D__predictive_info__dhw_required_temperature_now": 48.0, "D__two_zone_enabled": True, "C__one_store": True,
                         "C__dhw_start": 45.0, "D__dhw_draw_stats": {"a": {"p90_kwh": 2.0}, "b": {"p90_kwh": None}}},
      [("look_here", "below"), ("look_here", "known_weakness"), ("shown", "start"), ("shown", "use")]),
@@ -15976,21 +15977,41 @@ _HP_CASES = [
     ("plan_cold", "C", {**_HP_KEEPS, "D__mode": "off"}, [("cannot_tell", "no_plan")]),
     ("plan_cold", "C", _HP_KEEPS, [("shown", "no_limit")]),
     ("plan_cold", "C", {**_HP_KEEPS, "D__predictive_info__power_cap_breach_c": 0.0}, [("fine", "kept")]),
-    ("plan_cold", "C", {**_HP_KEEPS, "D__predictive_info__power_cap_breach_c": 0.4}, [("shown", "breach")]),
-    ("plan_cold", "C", {**_HP_KEEPS, "D__predictive_info__power_cap_breach_c": 0.6}, [("look_here", "breach")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "D__predictive_info__power_cap_breach_c": 0.4, "D__predictive_info__power_cap_breach_causes": ["fuse"]}, [("shown", "breach")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "D__predictive_info__power_cap_breach_c": 0.6, "D__predictive_info__power_cap_breach_causes": ["fuse"]}, [("look_here", "breach")]),
     ("plan_cold", "A", {**_HP_KEEPS, "C__one_store": True}, [("shown", "no_limit"), ("shown", "combi_cooler")]),
     ("plan_cold", "C", {**_HP_KEEPS, "C__plan_start__house": False}, [("cannot_tell", "calculated")]),
-    ("plan_cold", "C", {**_HP_KEEPS, "C__plan_start__house": False, "D__predictive_info__power_cap_breach_c": 2.0}, [("cannot_tell", "breach_calculated")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "C__plan_start__house": False, "D__predictive_info__power_cap_breach_c": 2.0, "D__predictive_info__power_cap_breach_causes": ["fuse"]}, [("cannot_tell", "breach_calculated")]),
     ("plan_cold", "C", {**_HP_KEEPS, "D__two_zone_enabled": True, "C__plan_start__lower_floor": False,
                         "D__predictive_info__power_cap_breach_c": 0.0}, [("cannot_tell", "calculated")]),
     ("plan_cold", "C", {**_HP_KEEPS, "C__zone_groups": True, "D__predictive_info__power_cap_breach_c": 0.0}, [("cannot_tell", "groups")]),
     ("plan_cold", "C", {**_HP_KEEPS, "C__zone_groups": True, "C__plan_start__house": False,
-                        "D__predictive_info__power_cap_breach_c": 2.0}, [("look_here", "breach")]),
+                        "D__predictive_info__power_cap_breach_c": 2.0, "D__predictive_info__power_cap_breach_causes": ["fuse"]}, [("look_here", "breach")]),
     ("plan_dhw", "D", {}, [("not_in_this_house", "no_tank")]),
+    ("pump", "A", {"C__mode_sensor": True, "C__mode_live": True, "D__heat_pump_signals": {"mode_source": "live"}}, [("fine", "mode_ok")]),
+    ("rooms", "A", {"D__rooms__average": 20.0, "H__indoor_temp_entity": {"ok": False}}, [("shown", "average")]),
+    ("run_pump", "A", {**_HP_ON, "C__update_failed": True}, [("look_here", "update_failed")]),
+    ("run_pump", "A", {"D__mode": "auto", "C__paths": {}}, [("look_here", "plans_only_bare")]),
+    ("plan", "A", {**_HP_PLAN, "C__update_failed": True}, [("look_here", "update_failed")]),
+    ("sensors", "A", {"D__input_health": "ok", "D__input_problems": [{"entity_id": "s", "input": "indoor_temp_entity", "problem": "unavailable", "age_minutes": None}]}, [("look_here", "problem_now")]),
+    ("sensors", "A", {"D__input_health": "ok", "D__rooms__dropped": {"sensor.a": "unavailable"}}, [("look_here", "room_dead")]),
+    ("rooms", "A", {"D__rooms": {"average": 20.0, "per_room": {"b": {"temperature": 20.0, "target": None}}, "dropped": {"a": "unavailable"}}}, [("shown", "average_only"), ("shown", "room_bare"), ("look_here", "room_dead")]),
+    ("rooms", "A", {"D__upper_floor_temperature": 16.0, "D__reading_ok__upper_floor_temperature": True, "C__zone_groups": True}, [("shown", "zone_now"), ("cannot_tell", "groups_floor")]),
+    ("obeyed", "A", {"V__pump_duty": {"duty_mode": "control", "retrying": [], "ledger": {"steps": [{"verdict": "no-rise"}]}}, "C__paths": {"pump_control": "commanded"}}, [("shown", "missed_nostart")]),
+    ("obeyed", "A", {"V__pump_duty": {"duty_mode": "control", "retrying": [], "ledger": {"steps": [{"verdict": "unmeasured"}]}}, "C__paths": {"pump_control": "commanded"}, "C__power_sensor": True}, [("cannot_tell", "unmeasured_wait")]),
+    ("obeyed", "A", {"V__pump_duty": {"duty_mode": "control", "retrying": [], "ledger": {"steps": [{"verdict": "delivered"}, {"verdict": "unmeasured"}]}}, "C__paths": {"pump_control": "commanded"}}, [("shown", "delivered_part")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "D__predictive_info__power_cap_breach_c": 0.6, "D__predictive_info__power_cap_breach_causes": []}, [("look_here", "breach_unknown")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "C__plan_start__house": False, "D__predictive_info__power_cap_breach_c": 2.0, "D__predictive_info__power_cap_breach_causes": []}, [("cannot_tell", "breach_calculated_unknown")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "C__low_room": 19.0, "C__low_room_floor": 20.0}, [("look_here", "under")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "D__two_zone_enabled": True, "D__predictive_info__power_cap_breach_c": 0.0, "C__low_lower": 16.0, "C__low_lower_floor": 19.0}, [("look_here", "lower_under")]),
+    ("plan_cold", "C", {**_HP_KEEPS, "D__two_zone_enabled": True, "D__predictive_info__power_cap_breach_c": 0.0}, [("shown", "kept_upper")]),
+    ("plan_dhw", "D", {**_HP_KEEPS, "D__predictive_info__dhw_floor_breach_c": 2.0, "D__predictive_info__dhw_floor_breach_causes": []}, [("look_here", "breach_unknown")]),
+    ("plan_dhw", "D", {**_HP_KEEPS, "C__plan_start__tank": False, "D__predictive_info__dhw_floor_breach_c": 2.0, "D__predictive_info__dhw_floor_breach_causes": []}, [("cannot_tell", "breach_calculated_unknown")]),
+    ("plan_dhw", "D", {**_HP_KEEPS, "C__low_tank": 30.0, "C__low_tank_floor": 40.0}, [("look_here", "under")]),
     ("plan_dhw", "D", {"D__dhw_enabled": True, "D__mode": "auto"}, [("cannot_tell", "no_plan")]),
     ("plan_dhw", "D", _HP_KEEPS, [("shown", "no_limit")]),
-    ("plan_dhw", "D", {**_HP_KEEPS, "D__predictive_info__dhw_floor_breach_c": 2.0}, [("look_here", "breach")]),
-    ("plan_dhw", "D", {**_HP_KEEPS, "C__plan_start__tank": False, "D__predictive_info__dhw_floor_breach_c": 2.0}, [("cannot_tell", "breach_calculated")]),
+    ("plan_dhw", "D", {**_HP_KEEPS, "D__predictive_info__dhw_floor_breach_c": 2.0, "D__predictive_info__dhw_floor_breach_causes": ["fuse"]}, [("look_here", "breach")]),
+    ("plan_dhw", "D", {**_HP_KEEPS, "C__plan_start__tank": False, "D__predictive_info__dhw_floor_breach_c": 2.0, "D__predictive_info__dhw_floor_breach_causes": ["fuse"]}, [("cannot_tell", "breach_calculated")]),
     ("plan_dhw", "D", {**_HP_KEEPS, "D__predictive_info__dhw_floor_breach_c": 0.0}, [("fine", "kept")]),
     ("plan_dhw", "D", {**_HP_KEEPS, "C__plan_start__tank": False, "D__predictive_info__dhw_floor_breach_c": 0.0}, [("cannot_tell", "calculated")]),
 ]
@@ -16044,7 +16065,8 @@ _HP_CODES = {(row, code) for row, _sym, _edits, want in _HP_CASES for _res, code
 _HP_TEXTS = {lang: _fl_json.loads((_HP_PKG / name).read_text(encoding="utf-8"))["selector"]["help_check"]["options"]
              for lang, name in [("source", "strings.json")] + [(n, f"translations/{n}.json") for n in ("en", "sv", "da", "nb", "de", "fi")]}
 _HP_WANTED = ({f"{r}_{c}" for r, c in _HP_CODES} | {f"name_{r}" for r in _HP_ROWIDS} | {f"result_{r}" for r in _hp_checks.ORDER}
-              | {f"symptom_{s.lower()}" for s in _hp_checks.SYMPTOMS} | {"unproved", "check_failed", "not_loaded", "run_pump_commands"})
+              | {f"symptom_{s.lower()}" for s in _hp_checks.SYMPTOMS} | {"unproved", "check_failed", "not_loaded", "run_pump_commands"}
+              | {f"word_{w}" for w in _hp_page.WORDS})
 _HP_GAPS = {lang: sorted(_HP_WANTED - set(t)) for lang, t in _HP_TEXTS.items() if _HP_WANTED - set(t)}
 _HP_EXTRA = sorted(set(_HP_TEXTS["source"]) - _HP_WANTED)
 _HP_FIELDS = {lang: [k for k in t if sorted(_hp_re.findall(r"\{(\w+)\}", t[k])) != sorted(_hp_re.findall(r"\{(\w+)\}", _HP_TEXTS["source"][k]))]
@@ -16084,7 +16106,7 @@ def _hp_page_of(coord, symptom="D"):
 
 _hp_live, _hp_dead = _hp_house(), _hp_house(silent=("sensor.tank", "sensor.in"))
 R.check("a plan keeps what was read when it was made: both sensors for a live house, neither where they were silent",
-        tuple(_hp_live.plan_read) == (True, False, True) and tuple(_hp_dead.plan_read) == (False, False, False),
+        tuple(_hp_live.plan_read)[:3] == (True, False, True) and tuple(_hp_dead.plan_read)[:3] == (False, False, False),
         f"{_hp_live.plan_read} {_hp_dead.plan_read}")
 _hp_dead.hass.states.set("sensor.tank", FakeState("50.0"))
 _hp_asyncio.run(_hp_dead._update_current_state())
@@ -16159,6 +16181,63 @@ R.check("the options menu's help page shows the whole page as text",
         _hp_shown.get("step_id") == "help_page" and _hp_shown["description_placeholders"]["page"].count("**") == 2 * len(_HP_ROWIDS),
         f"{_hp_shown}"[:300])
 
+
+# --- the review findings of step 1: each case is a house the page got wrong
+def _hpr(rows, symptom="A", **tree):
+    ev = _hp_checks.Evidence({"D": {}, "H": {}, "V": {}, "C": {}, "R": {}, **tree}, symptom)
+    return {row: [(p.result, p.code) for p in _hp_checks.judge_page(ev)[row][1]] for row in rows}
+
+
+def _hpr_codes(row, symptom="A", **tree):
+    return [code for _r, code in _hpr((row,), symptom, **tree)[row]]
+
+
+R.check("A2 a stale plan is an alarm only in a mode that solves: Comfort commands the pump without one",
+        _hpr_codes("run_pump", D={"mode": "comfort", "plan_stale": True}, C={"paths": {"power_switch": "commanded"}, "answers": {"power_switch": True}}) == ["commands"]
+        and _hpr_codes("run_pump", D={"mode": "auto", "plan_stale": True}, C={"paths": {"power_switch": "commanded"}}) == ["stale"], "")
+R.check("B1 while the last update fails the rows that read the payload say so, and no row is Fine",
+        _hpr_codes("run_pump", D={"mode": "auto", "plan_age_minutes": 45.0}, C={"update_failed": True, "paths": {"power_switch": "commanded"}, "answers": {"power_switch": True}}) == ["update_failed"]
+        and _hpr_codes("plan", D={"mode": "auto", "plan_age_minutes": 45.0, "optimization_status": "optimal"}, C={"update_failed": True}) == ["update_failed"]
+        and "fine" not in [r for r, _c in _hpr(("pump",), D={"heat_pump_signals": {"online": True}}, H={"heat_pump_online_entity": {"ok": True}}, C={"update_failed": True})["pump"]], "")
+R.check("B7 just after a restart, before the first plan, the pump's row is not Fine",
+        "fine" not in [r for r, _c in _hpr(("run_pump",), D={"mode": "auto"}, C={"paths": {"power_switch": "commanded"}, "answers": {"power_switch": True}})["run_pump"]], "")
+_hpr_plans_only = _hpr_codes("run_pump", D={"mode": "auto"}, C={"paths": {}})
+R.check("A15 a house that only plans gets a sentence with nothing missing, and a dead sensor no dash for its age",
+        _hpr_plans_only == ["plans_only_bare"]
+        and _hpr_codes("sensors", D={"input_health": "ok", "input_problems": [{"entity_id": "s", "input": "indoor_temp_entity", "problem": "unavailable", "age_minutes": None}]}) == ["problem_now"]
+        and _hpr_codes("obeyed", V={"pump_duty": {"duty_mode": "control", "retrying": [], "ledger": {"steps": [{"verdict": "no-rise"}]}}}, C={"paths": {"pump_control": "commanded"}}) == ["missed_nostart"], f"{_hpr_plans_only}")
+_hpr_led = lambda *v: {"pump_duty": {"duty_mode": "control", "retrying": [], "ledger": {"steps": [{"verdict": x} for x in v]}}}
+R.check("A note: two delivered steps among unmeasured ones are not Fine, and a set-up power sensor is not advised",
+        _hpr(("obeyed",), V=_hpr_led("delivered", "unmeasured"), C={"paths": {"pump_control": "commanded"}})["obeyed"] == [("shown", "delivered_part")]
+        and _hpr_codes("obeyed", V=_hpr_led("unmeasured"), C={"paths": {"pump_control": "commanded"}, "power_sensor": True}) == ["unmeasured_wait"], "")
+R.check("A7 a blocked mode the symptom does not ask about is still named, never 'its mode allows it'",
+        _hpr_codes("pump", "A", D={"heat_pump_signals": {"mode_source": "live", "dhw_blocked": True}}, C={"mode_sensor": True}) == ["dhw_blocked"]
+        and _hpr_codes("pump", "A", D={"heat_pump_signals": {"mode_source": "live"}}, C={"mode_sensor": True, "mode_live": True}) == ["mode_ok"], "")
+R.check("B9 a meter on the heat pump alone does not say how much of the fuse is free",
+        _hpr_codes("holds", D={"power_headroom": {"available": True, "limit_source": "fuse", "baseline_source": "heat pump meter only (baseline load invisible)", "limit_kw": 13.8, "headroom_kw": 11.8}}) == ["no_meter"], "")
+_hpr_plan = lambda gap, causes, **more: _hpr_codes("plan_cold", D={"mode": "auto", "predictive_info": {"power_cap_breach_c": gap, "power_cap_breach_causes": causes}, **more},
+                                                  C={"plan_start": {"house": True, "lower_floor": False, "tank": True}, "notice_above_k": 0.1, "low_room": 20.0, "low_room_floor": 20.0})
+R.check("A5 B3 a shortfall with no known cause names none, and no sentence has a hole",
+        _hpr_plan(1.13, []) == ["breach_unknown"] and _hpr_plan(1.13, ["pump_mode"]) == ["breach"], f"{_hpr_plan(1.13, [])}")
+R.check("A11 A note: with no shortfall figure a plan under its lowest is said to be under it",
+        _hpr_plan(None, [], ) == ["no_limit"]
+        and _hpr_codes("plan_cold", D={"mode": "auto", "predictive_info": {}}, C={"plan_start": {"house": True, "lower_floor": False, "tank": True}, "low_room": 19.18, "low_room_floor": 20.0}) == ["under"], "")
+_hpr_two = lambda low: _hpr_codes("plan_cold", D={"mode": "auto", "two_zone_enabled": True, "predictive_info": {"power_cap_breach_c": 0.0}},
+                                  C={"plan_start": {"house": True, "lower_floor": True, "tank": True}, "low_lower": low, "low_lower_floor": 19.5})
+R.check("B2 with two floors the figure judges the upper one: a cold lower floor is never Fine",
+        _hpr_two(16.7) == ["lower_under"] and _hpr_two(None) == ["kept_upper"] and _hpr_two(20.0) == ["kept"], f"{_hpr_two(16.7)}")
+_hpr_rooms = lambda **c: _hpr_codes("rooms", D={"rooms": {"average": 20.0, "per_room": {}, "dropped": {}}}, H={}, C={"room_floor": 19.0, **c})
+R.check("A12 with no house sensor set up the average does not claim one fell silent", _hpr_rooms() == ["average_only"], f"{_hpr_rooms()}")
+_hpr_dead = _hpr(("rooms", "sensors"), D={"input_health": "ok", "rooms": {"average": 20.0, "per_room": {"sensor.b": {"temperature": 20.0, "target": None}}, "dropped": {"sensor.a": "unavailable"}}},
+                 C={"room_order": ["sensor.a", "sensor.b"]})
+R.check("A13 A15 a dead room thermometer is named in both rows, the rest keep their numbers, and a plain sensor wants nothing",
+        ("look_here", "room_dead") in _hpr_dead["rooms"] and ("shown", "room_bare") in _hpr_dead["rooms"] and ("look_here", "room_dead") in _hpr_dead["sensors"]
+        and [p.values["n"] for p in _hp_checks.judge_page(_hp_checks.Evidence({"D": {"rooms": {"per_room": {"sensor.b": {"temperature": 20.0, "target": None}}, "dropped": {"sensor.a": "x"}}}, "C": {"room_order": ["sensor.a", "sensor.b"]}}))["rooms"][1] if p.code in ("room_bare", "room_dead")] == [2, 1], f"{_hpr_dead}")
+R.check("B5 with zone groups one lowest temperature is not judged against every sensor",
+        _hpr_codes("rooms", D={"upper_floor_temperature": 16.0, "reading_ok": {"upper_floor_temperature": True}}, C={"zone_groups": True, "room_floor": 19.0}) == ["zone_now", "groups_floor"], "")
+_hpr_water = lambda celsius, mode="auto", need=45.0: _hpr_codes("hot_water", "D", D={"dhw_enabled": True, "mode": mode, "dhw_temperature": celsius, "predictive_info": {"dhw_required_temperature_now": need}, "dhw_mixed": {"shower_minutes": 16.7}}, C={"tank_read": True})
+R.check("A14 B4 a lukewarm tank promises no minutes of shower, and a mode with no plan states no need",
+        _hpr_water(30.0, need=None) == ["now_plain"] and _hpr_water(48.0) == ["now"] and _hpr_water(44.0, "comfort") == ["now"] and _hpr_water(44.0) == ["below"], "")
 
 from heatpump_optimizer import services as _ar_services  # noqa: E402
 

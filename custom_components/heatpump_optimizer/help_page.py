@@ -6,7 +6,7 @@ texts live once, in ``strings.json`` under ``selector.help_check``.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.helpers.translation import async_get_translations
@@ -34,6 +34,19 @@ if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerCoordinator
 
 _WORDS = "help_check"
+#: Program codes that stand in a sentence, each with a ``word_`` text.
+WORDS = frozenset((
+    "armed auto block boost boost_dhw boost_space circulation comfort comfort_mode compressor_speed dhw-instead "
+    "dhw_reason dhw_setpoint disinfection economy fault heat_curve house idle-instead idle_capacity idle_fuse "
+    "idle_silent_mode implausible lower missing_entity mixing_valve mode no-rise no_flow none not-startable "
+    "not_boolean not_configured not_numeric off online power_switch pump_control pump_mode quiet_off quiet_silent "
+    "relax settling silent space-instead space_reason space_setpoint stale step system_identification unavailable "
+    "unknown_unit unknown_value upper"
+).split())
+#: The values a sentence takes that may be such codes.
+_CODED = ("path", "what", "slots", "watched", "others", "last", "causes", "mode", "kind",
+          "problem", "zone", "sensor", "phase", "reason")
+_QUIET = {"inside a quiet off window": "quiet_off", "inside a quiet silent window": "quiet_silent"}
 #: How a way to the device is set up: whether the program commands it or only reads it.
 _HOW = {"control": "commanded", "smart_write": "commanded", "observe": "watched", "smart_read": "watched"}
 _UNREAD = ("unavailable", "unknown")
@@ -73,20 +86,44 @@ def _has_state(coord: HeatPumpOptimizerCoordinator, target: str) -> bool | None:
     return state is not None and state.state not in _UNREAD
 
 
-def _lowest_point(opt_config: Any, data: Mapping[str, Any], result: Any, now: datetime) -> dict[str, Any]:
-    """The plan's step nearest its floor, and the floor in force then, on the series the breach figure is judged on."""
+def _nearest(planned: Any, floors: list[float]) -> tuple[float | None, float | None]:
+    """The step of ``planned`` nearest its floor, and that floor."""
+    pairs = [(round(float(c), 2), floor) for c, floor in zip(list(planned)[1:], floors)]
+    return min(pairs, key=lambda pair: pair[0] - pair[1], default=(None, None))
 
-    def floor(when: datetime) -> float:
-        bounds = opt_config.in_force_at(when).get_temp_bounds(when.hour + when.minute / 60, when)
-        return round(float(bounds[0]), 2)
 
-    planned = list(result.sensor_trajectory(bool(data.get("two_zone_enabled"))))[1:] if result else []
-    pairs = [
-        (round(float(c), 2), floor(now + timedelta(minutes=PLAN_STEP_MINUTES * i)))
-        for i, c in enumerate(planned)
-    ]
-    near = min(pairs, key=lambda pair: pair[0] - pair[1], default=(None, None))
-    return {"room_floor": floor(now), "low_room": near[0], "low_room_floor": near[1]}
+def _lowest_point(
+    opt_config: Any, data: Mapping[str, Any], result: Any, steps: tuple[Any, ...], now: datetime
+) -> dict[str, Any]:
+    """The lowest and wanted temperature in force now, and each floor's step nearest it.
+
+    From the plan's own steps, so away, holiday, economy, the weekend and the
+    mould guard count and a clock change moves nothing. With no plan step
+    covering now, from the settings.
+    """
+    at = now.timestamp()
+    covering = [s for s in steps if s[0].timestamp() <= at < s[0].timestamp() + PLAN_STEP_MINUTES * 60]
+    if covering:
+        floor, wanted = covering[0][1], covering[0][2]
+    else:
+        own, hour = opt_config.in_force_at(now), now.hour + now.minute / 60
+        floor = round(float(own.get_temp_bounds(hour, now)[0]), 2)
+        wanted = round(float(own.get_comfort_temp(hour, now)), 2)
+        if data.get("configured_min_temperature") is not None:
+            floor = data["min_temperature"]
+    two = bool(data.get("two_zone_enabled"))
+    floors = [s[1] for s in steps]
+    low = _nearest(result.sensor_trajectory(two), floors) if result else (None, None)
+    zones = result.zone_trajectories(two) if result else None
+    lower = _nearest(zones[1], floors) if zones else (None, None)
+    return {"room_floor": floor, "room_wanted": wanted, "low_room": low[0], "low_room_floor": low[1],
+            "low_lower": lower[0], "low_lower_floor": lower[1]}
+
+
+def _fault_text(coord: HeatPumpOptimizerCoordinator, entities: tuple[str, ...]) -> str | None:
+    states = [coord.hass.states.get(entity) for entity in entities]
+    said = [s.state for s in states if s is not None and s.state not in (*_UNREAD, "")]
+    return "; ".join(said) or None
 
 
 def _facts(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
@@ -101,17 +138,31 @@ def _facts(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
     reads = plan_start.of(health, config, params, rooms.readings_of(coord))
     trajectory = getattr(result, "dhw_temp_trajectory", None)
     signals = (coord.data or {}).get("heat_pump_signals") or {}
+    answers = {name: _has_state(coord, target) for name, target in targets.items()}
+    # pump control writes up to four settings, and each has to answer
+    dead: list[str] = []
+    if "pump_control" in targets:
+        slots = [entity for entity in pump_slots.entities(cfg).values() if entity]
+        dead = [entity for entity in slots if _has_state(coord, entity) is False]
+        answers["pump_control"] = not dead
+    quiet = quiet_windows.quiet_reason(cfg, now)
     return {
         "plan_start": start._asdict() if start else None,
         "tank_read": reads.tank,
         "tank_set": plan_start.tank_key(config, params) is not None,
         "paths": ways,
-        "answers": {name: _has_state(coord, target) for name, target in targets.items()},
+        "answers": answers,
+        "dead": {"pump_control": ", ".join(dead)},
+        "update_failed": not getattr(coord, "last_update_success", True),
+        "fault_text": _fault_text(coord, stored.heat_pump_fault_text_entities),
+        "power_sensor": bool(stored.heat_pump_power_entity),
+        "room_order": [r.entity_id for r in rooms.readings_of(coord)],
         "switch": bool(stored.heat_pump_switch_entity),
         "quiet_set": bool(stored.quiet_off_windows or stored.quiet_silent_windows),
-        "quiet": quiet_windows.quiet_reason(cfg, now),
+        "quiet": None if quiet is None else _QUIET.get(quiet, quiet),
         "failures": coord.solve_failures,
-        "dhw_start": pump_arbiter.next_charge_start_c(inputs),
+        "dhw_start": pump_arbiter.next_charge_start_c(
+            inputs, pump_slots.observed(coord.hass, cfg, "dhw_setpoint")),
         "notice_above_k": plan_breach.NOTICE_ABOVE_K,
         "low_tank": round(float(min(trajectory[1:])), 2)
         if trajectory is not None and len(trajectory) > 1
@@ -123,7 +174,7 @@ def _facts(coord: HeatPumpOptimizerCoordinator) -> dict[str, Any]:
         "unanswered": [q for q in quick_setup.FIELD_QUESTIONS if q not in quick_setup.stored_answers(cfg)],
         "mode_sensor": bool(stored.heat_pump_mode_entity),
         "mode_live": True if signals.get("mode_source") == "live" else None,
-        **_lowest_point(inputs.opt_config, coord.data or {}, result, now),
+        **_lowest_point(inputs.opt_config, coord.data or {}, result, start.steps if start else (), now),
     }
 
 
@@ -141,9 +192,15 @@ def gather(coord: HeatPumpOptimizerCoordinator, symptom: str = "A") -> Evidence:
         "fault_hold": fault_hold.diagnostics_view(coord.entry),
         "frost_hold": frost_hold.diagnostics_view(pump_arbiter.state_for(coord), coord.arbiter_inputs()),
     }
-    return Evidence(
-        {"D": coord.data or {}, "H": readings, "V": views, "C": _facts(coord), "R": {}}, symptom
-    )
+    data = dict(coord.data or {})
+    # the payload's age is the age at its cycle: measure it when asked
+    age = coord._plan_age_minutes()
+    if age is not None:
+        data["plan_age_minutes"], data["plan_stale"] = age, coord._plan_is_stale()
+    facts = _facts(coord)
+    if data.get("comfort_temp_day") is not None:
+        data["comfort_temp_day"] = facts["room_wanted"]
+    return Evidence({"D": data, "H": readings, "V": views, "C": facts, "R": {}}, symptom)
 
 
 def is_admin(user: Any) -> bool:
@@ -168,13 +225,21 @@ class _Words:
     def label(self, field: str) -> str:
         return self._labels.get(field, field)
 
+    def word(self, name: str, value: Any) -> Any:
+        """``value`` in the user's words: a plan reason or a program code has one; anything else stands."""
+        if isinstance(value, list):
+            return ", ".join(str(self.word(name, item)) for item in value)
+        if name == "reason" and str(value) in self._reasons:
+            return self._reasons[str(value)]
+        if name in _CODED and str(value) in WORDS:
+            return self(f"word_{value}")
+        if name == "until":
+            when = dt_util.parse_datetime(str(value))
+            return value if when is None else dt_util.as_local(when).strftime("%Y-%m-%d %H:%M")
+        return value
+
     def say(self, row_id: str, part: Part, admin: bool) -> str:
-        values = {
-            name: ", ".join(map(str, v)) if isinstance(v, list) else "-" if v is None else v
-            for name, v in part.values.items()
-        }
-        if "reason" in values:
-            values["reason"] = self._reasons.get(str(values["reason"]), values["reason"])
+        values = {name: "-" if v is None else self.word(name, v) for name, v in part.values.items()}
         if "role" in values:
             values["role"] = self.label(str(values["role"]))
         # these two say the same whatever the row
