@@ -107,7 +107,7 @@ def day(opt, inputs, whole, count, loss):
     for j in range(WINDOW):
         def rolled(part):
             own = {f.name: getattr(part, f.name) for f in fields(part)}
-            return replace(part, **{k: np.roll(v, -j, axis=0) for k, v in own.items() if np.shape(v)[:1] and len(v) in (STEPS,)})
+            return replace(part, **{k: np.roll(v, -j, axis=0) for k, v in own.items() if np.shape(v)[:1] == (STEPS,)})
 
         def pinned(pins):
             return None if pins is None else np.r_[pins[j:], np.full(j, np.nan)]
@@ -214,5 +214,5 @@ def main():
         print(f"RESULT moved_unpinned={sum(not houses.same(before[n]['plan'], after[n]['plan']) for n in quiet)} of {len(quiet)}")
 
 
-if __name__ != "r13_seam_pins":
+if __name__ == "__main__":
     main()
