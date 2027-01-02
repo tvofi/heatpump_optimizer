@@ -42,7 +42,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError, 
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
-from homeassistant.helpers.event import async_call_later, async_track_state_change_event
+from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import REQUEST_REFRESH_DEFAULT_COOLDOWN, DataUpdateCoordinator, UpdateFailed
 from .entity import action_heating_channels, device_naming
 from .payload import (
@@ -80,7 +80,7 @@ from .payload import (
     ThermalView,
 )
 from .fuse_advisor import EVERY as FUSE_ASK_EVERY, FuseQuestion, FuseWatch
-from .solve_pipeline import SolveEffects, SolvePipeline, SolveReads
+from .solve_pipeline import SolveEffects, SolvePipeline, SolveReads, note_blocked_channels
 from .store import LedgerStore, QuarantiningStore, load_mapping, save_held
 from .store_schema import admitted
 from .entry_config import EntryConfig, factory_settings, parsed_key, undo_point, undone_settings
@@ -238,7 +238,7 @@ from . import worker_pipe
 from .entry_tasks import EntryTasks
 from .worker_pipe import ProcessWorkerTimeout, ProcessWorkerUnavailable as ProcessWorkerUnavailable
 from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, pump_signals, supply_hold
-from . import issues, setpoint_check
+from . import issues
 from . import quiet_windows
 from . import room_record, rooms, slab_keep, slab_seed, tank_memory
 from .tank_memory import open_loop_plan_value as _open_loop_plan_value, tank_levels
@@ -279,7 +279,7 @@ from .legionella import LegionellaGuard, cycle_interrupt, planned_cycle, watch_t
 from .disinfection import DisinfectionSwitch
 from .currency import adopted_currency, feed_currency, figure_currency, price_level, resolve_currency
 from .emitters import slab_reading_flags, slabs
-from .drift import not_ahead, utc_shift
+from .drift import age_seconds, not_ahead, utc_shift
 from .drift import EvidenceLog, comparable_ts, departed, stored_instant, utc_step_starts
 from .ledger import (
     SETTLEMENT_KEYS,
@@ -312,7 +312,6 @@ from .power_guard import GuardState, has_lever, project_window_mean
 from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
 from .learner_progress import FreezeRecord, learner_progress_view
 from . import pump_schedule
-from homeassistant.helpers import issue_registry as ir
 from .open_meteo import OpenMeteoSolar, overlay_humidity_snow
 from .wood_fuel import (
     WOOD_SOURCE,
@@ -371,7 +370,6 @@ if TYPE_CHECKING:  # annotations only; tests/hastub carries neither name
     from homeassistant.helpers.event import EventStateChangedData
 
 _LOGGER = logging.getLogger(__name__)
-_create_issue = issues.create_issue
 
 # Forecast wind speed arrives in whatever unit the user's Home Assistant is
 # configured for, so it has to be converted explicitly rather than guessed.
@@ -468,9 +466,8 @@ from .log_latch import async_call_held, forget_entry, log_held  # noqa: E402
 
 
 #: Each (fence message, cause) pair already surfaced once at WARNING.
-#: Module-level state on ``_WORKER_FALLBACK_CAUSES``'s precedent: the fence
-#: belongs to the process, not to one coordinator instance, and the set is
-#: bounded by the distinct causes an install actually sees (D1-s2-04).
+#: Module-level state: the fence belongs to the process, not to one coordinator
+#: instance, and the set is bounded by the distinct causes an install sees (D1-s2-04).
 _FENCED_CAUSES: dict[tuple[str, str], None] = {}
 #: The newest causes kept; one dropped warns again if it returns.
 _FENCED_CAUSES_MAX = 64
@@ -1265,10 +1262,6 @@ _PROCESS_WORKER: "subprocess.Popen[bytes] | None" = None
 _JOB_LOCK = threading.Lock()
 _JOB_IN_WORKER: "tuple[threading.Event, subprocess.Popen[bytes]] | None" = None
 _PROCESS_ATEXIT = False
-# #1755: the cause latch is keyed by config-entry id, not one per process —
-# entry B's recovery must not withdraw entry A's notice. ``None`` is the key
-# for a caller that does not name an entry (the pre-#1755 per-hass behaviour).
-_WORKER_FALLBACK_CAUSES: dict[Any, str] = {}
 
 def _worker_env() -> dict[str, str]:
     """Make the package importable in the child under BOTH of its names.
@@ -1563,53 +1556,6 @@ async def _with_sensor_advisor(coordinator: Any, data: Payload) -> Payload:
     return data
 
 
-def _note_worker_fallback(
-    hass: HomeAssistant, err: BaseException, entry_id: Any = None
-) -> None:
-    """Say that the plan came from the slow route, and why (#511).
-
-    Silence here is what let a worker that could unpickle nothing ship in
-    v6.3.15. The warning repeats every cycle because the log is where the
-    cause is read; the notice is raised once per distinct cause so its
-    timestamp still says when the failures started, as ``solve_failures`` does,
-    latched per entry (``_WORKER_FALLBACK_CAUSES``).
-    """
-    cause = f"{type(err).__name__}: {err}"
-    _LOGGER.warning(
-        "Process-solve worker unusable (%s); solving in this process instead. "
-        "The plan is correct, but the solve holds the GIL (#199 #290 #511).",
-        cause,
-    )
-    if _WORKER_FALLBACK_CAUSES.get(entry_id) == cause:
-        return
-    _WORKER_FALLBACK_CAUSES[entry_id] = cause
-    _create_issue(
-        hass,
-        DOMAIN,
-        "solve_worker_fallback",
-        is_fixable=False,
-        # Persistent: a worker that cannot start is a property of the install,
-        # so the notice must survive the restart that does not fix it.
-        is_persistent=True,
-        severity=ir.IssueSeverity.WARNING,
-        translation_key="solve_worker_fallback",
-        translation_placeholders={"cause": cause},
-    )
-
-
-def _clear_worker_fallback(hass: HomeAssistant, entry_id: Any = None) -> None:
-    """This entry's process route carried a solve again; withdraw its notice.
-
-    Per entry (#1755): delete the shared repair issue only once NO entry has
-    a latched cause left -- so entry B's success does not flap A's notice.
-    """
-    _WORKER_FALLBACK_CAUSES.pop(entry_id, None)
-    # Also when nothing was latched: a notice restored from before a restart
-    # has no cause in this process and would otherwise never clear (D1-s1-01).
-    if not _WORKER_FALLBACK_CAUSES:
-        ir.async_delete_issue(hass, DOMAIN, "solve_worker_fallback")
-
-
 async def _await_optimize(
     hass: HomeAssistant, optimizer: Any, inputs: SolveInputs
 ) -> Any:
@@ -1640,7 +1586,7 @@ async def _await_optimize(
     except ProcessWorkerUnavailable as err:
         if solve_gate.worker_stopping(hass):
             raise  # the stop killed the worker: no notice, no in-process rerun
-        _note_worker_fallback(hass, err, entry_id)
+        issues.note_worker_fallback(hass, err, entry_id)
         n = gate.worker_fallbacks = gate.worker_fallbacks + 1
         if n > WORKER_FALLBACK_CAP:
             _raise_update_failed(
@@ -1649,7 +1595,7 @@ async def _await_optimize(
             optimize_in_process, optimizer, inputs
         )
     gate.worker_fallbacks = 0
-    _clear_worker_fallback(hass, entry_id)
+    issues.clear_issue(hass, "solve_worker_fallback", entry_id)
     log_held(hass, f"process_worker_timeout:{entry_id}", False)
     return result
 
@@ -2043,16 +1989,9 @@ def _audit_price_units(hass: HomeAssistant, config: Mapping[str, Any], entry_id:
         if state is None or normalize_price_per_kwh(1.0, unit) is not None:
             issues.clear_issue(hass, f"price_unit_{slot}", entry_id)
             continue
-        _create_issue(
-            hass,
-            DOMAIN,
-            f"price_unit_{slot}",
-            entry_id,
-            is_fixable=False,
-            severity=ir.IssueSeverity.WARNING,
-            translation_key="price_unit_unrecognised",
-            translation_placeholders={"entity": str(entity_id), "unit": str(unit)},
-        )
+        issues.set_issue(
+            hass, f"price_unit_{slot}", True, translation_key="price_unit_unrecognised",
+            placeholders={"entity": str(entity_id), "unit": str(unit)}, entry_id=entry_id)
     # #1657: the feed denominates every money figure, and the sensors say so
     # (``unit_of_measurement`` and the ``currency`` attribute), and the money
     # fields in the options dialog are labelled in the feed's currency too
@@ -2062,15 +2001,9 @@ def _audit_price_units(hass: HomeAssistant, config: Mapping[str, Any], entry_id:
     if declared is None or declared == resolve_currency(hass):
         issues.clear_issue(hass, "price_currency", entry_id)
         return
-    _create_issue(
-        hass,
-        DOMAIN,
-        "price_currency",
-        entry_id,
-        is_fixable=False,
-        severity=ir.IssueSeverity.WARNING,
-        translation_key="price_currency_mismatch",
-        translation_placeholders={
+    issues.set_issue(
+        hass, "price_currency", True, translation_key="price_currency_mismatch", entry_id=entry_id,
+        placeholders={
             "entity": str(price_feed(config)),
             "feed": declared,
             "configured": resolve_currency(hass),
@@ -2775,7 +2708,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._dhw_learner.async_load_draws,
             self._legionella.async_load,
             tanks.async_restore,
-            self._learned.async_load,
+            self._learned.async_start,
             self._async_load_price_model,
             self._async_load_accuracy,
             self._async_load_energy_totals,
@@ -2791,7 +2724,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self, self._spawn, self._adopt_away_override, config, self._entity_state
         )
         away_mode.watch_away_inputs(hass, entry, config, self.async_request_refresh)
-        pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, lambda at: pump_signals.record_immersion(self._immersion_events, at))
+        pump_signals.watch_booster(self.entry, hass, config.heat_pump_dhw_booster_entity, _track_states, dt_util.now, self._record_rescue)
         self._input_returns = InputReturnWatch(functools.partial(_track_states, hass), lambda:
             entry.async_create_background_task(hass, self.async_request_refresh(), name=f"{DOMAIN}_refresh"), 60.0 * config.optimization_interval)
         watch_tank(hass, entry, self._legionella, lambda: pump_arbiter.state_for(self).tail_lock, self.async_request_refresh)
@@ -2815,9 +2748,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         running_signal.detach(running_signal.signal_for(self))
         cycle_draw.detach(self)
         pump_signals.detach_booster(self.entry)
-        # #1755 r1: a released entry drops its worker-fallback latch, so a removed
-        # entry cannot hold the shared repair issue or leak a key after it is gone.
-        _clear_worker_fallback(self.hass, self.entry.entry_id)
         issues.release(self.hass, self.entry.entry_id)
         self._input_returns.release()
         forget_entry(self.hass, self.entry)  # its latches re-warn after a reload; another entry's stay
@@ -2987,8 +2917,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._grid_fee_cache: "tuple[Any, GridFeeSchedule] | None" = None
         # The standing configuration warnings (fee magnitude and sign, the
         # modelled lower zone, a contradictory band): raised once per
-        # offending value, cleared unconditionally (setpoint_check.ConfigNotices).
-        self._config_notices = setpoint_check.ConfigNotices(entry.entry_id)
+        # offending value, cleared unconditionally (issues.ConfigNotices).
+        self._config_notices = issues.ConfigNotices(entry.entry_id)
         self._fuse = FuseWatch()
         self._ledger = MonthlyLedger()
         self._ledger_store: LedgerStore[dict[str, Any]] = LedgerStore(
@@ -3755,9 +3685,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         still be in the mode it was last seen in. This is the half the user
         can act on, by fixing or clearing the entity.
         """
-        expired = (
-            self._pump_signals.mode_source == pump_signals.MODE_SOURCE_EXPIRED
-        )
+        source = self._pump_signals.mode_source
+        if source == pump_signals.MODE_SOURCE_ABSENT and _ctx_of(self)._config.heat_pump_mode_entity:
+            # This load never read it: what the load before said stands until a reading.
+            self._pump_mode_expired_notice |= issues.keep(self.hass, "pump_mode_unreadable", self.entry.entry_id)
+            return
+        expired = source == pump_signals.MODE_SOURCE_EXPIRED
         if expired == self._pump_mode_expired_notice:
             return
         if not expired:
@@ -3854,7 +3787,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # Before the what-if, whose time comes off the wait: the next cycle is due one interval from here either way.
             self._pipeline.hub.schedule_next(utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self))))
             _schedule_next_cycle(self, await _run_what_if(solve_gate.gate_for(self), extras, _interval_in_force(self), self.hass))
-            return await _with_sensor_advisor(self, self._build_data_dict())
+            return issues.settle(self.hass, self.entry, await _with_sensor_advisor(self, self._build_data_dict()), lambda: {
+                "cop_degradation": self._learned.cop_health_cusum.tripped, "freq_watchdog": self._freq_fallback, "accuracy_drift": self._snapshot_ring.alarmed})
         except (UpdateFailed, ConfigEntryAuthFailed):
             # #216 (D10-09): the raiser -- the Tibber outage latch -- has logged this
             # failure once. Logging it here on every poll would defeat the latch.
@@ -3897,6 +3831,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def _async_read_inputs(self) -> None:
         """Every refresh's reads, in order: sensors, prices, weather, irradiance, price shape."""
         await self._update_current_state()
+        await _best_effort_cycle_step(functools.partial(rooms.was_read, self), "Cold watch skipped: %s", hass=self.hass)
         # Raises UpdateFailed once no published price covers now -- see _fetch_tibber_prices.
         recovered = await self._fetch_tibber_prices()
         issues.log_price_recovered(recovered, self.last_update_success)
@@ -3924,11 +3859,13 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         handover, self._reload_handover = self._reload_handover, None
         await boost.session_restored(self)
+        unplanned = functools.partial(issues.await_first_plan, self.hass, self.entry, solve_gate.gate_for(self), 2.0 * _interval_in_force(self), lambda: self._mode)
         if handover is not None and away_mode.published_under(self._away_state, handover):
             _LOGGER.debug(
                 "First refresh republishes the pre-reload plan; the real "
                 "solve follows in the background"
             )
+            if handover.get("last_optimization") is None: unplanned()
             return _republish_handover_ages(self, handover)
 
         try:
@@ -3937,8 +3874,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 "First refresh completed without a solve; the real solve "
                 "follows in the background"
             )
-            late = functools.partial(issues.async_warn_unplanned, self.hass, solve_gate.gate_for(self), self.entry.title, 2.0 * _interval_in_force(self), lambda: self._mode)
-            self.entry.async_on_unload(async_call_later(self.hass, 120.0 * _interval_in_force(self), late))
+            unplanned()
             return solve_gate.mark_first_solve_pending(self._build_data_dict(), timedelta(minutes=_interval_in_force(self), seconds=PROCESS_REPLY_TIMEOUT_S))
         except (UpdateFailed, ConfigEntryAuthFailed):
             raise  # #216, as in _async_update_data: the price latch logged it once
@@ -4066,7 +4002,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ), SolveEffects(
             announce=lambda: self.async_update_listeners(),
             prepare=lambda: self._resolve_away(),
-            planning=lambda limits: self._note_blocked_channels(limits),
+            planning=lambda limits: self._legionella.check_mode_block(note_blocked_channels(limits, self._pump_signals.mode.label)),
             run_solver=lambda optimizer, inputs: _await_optimize(self.hass, optimizer, inputs),
             fixed_mode=lambda: boost.adopt_plan(self, self._fixed_mode_action(), self._mode),
             note_release=lambda result, pinned: _record_manual_release(result, pinned),
@@ -4084,18 +4020,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def async_run_optimization(self) -> str | None:
         """Solve once through the pipeline; ``None`` or a short reason the service handler reports (#294)."""
         return await self._pipeline.run_solve()
-
-    def _note_blocked_channels(self, limits: SolveLimits) -> None:
-        """Say which channel the pump's mode takes out of this horizon.
-
-        A suppressed channel's comfort floor is deliberately left UNMET rather than
-        quietly relaxed: the plan then shows the shortfall and labels the slots
-        ``pump_mode``, so the user can see that the mode costs them comfort.
-        """
-        if limits.space_blocked or limits.dhw_blocked:
-            blocked = " and ".join(name for name, on in (("space heating", limits.space_blocked), ("hot water", limits.dhw_blocked)) if on)
-            _LOGGER.info("Heat pump reports mode %s: planning without %s for this horizon", self._pump_signals.mode.label, blocked)
-        self._legionella.check_mode_block(limits.dhw_blocked)
 
     def _solve_landed(self, result: OptimizationResult, solve_now: datetime) -> None:
         """A committed plan's bookkeeping: the repair, the filed promises (T5 #16)."""
@@ -4233,7 +4157,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             state.lower_floor_temperature = lower_floor.value
         else:
             state.lower_floor_temperature = state.room_temperature
-        self._audit_lower_floor_sensor()
         self._audit_comfort_band()
 
         # A smart valve's target, when the integration can see it: where the
@@ -4331,12 +4254,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._learned.observe_water(reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)),
                                     pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None)
         self._check_pump_mode_expired()
-        # The arbiter's own gate, wired here: the coordinator owns both
-        # sides of the seam, so setpoint_check needs no import-time hook
-        # back into pump_arbiter (#1739).
-        setpoint_check.evaluate(
-            self, gated=lambda pump: pump_arbiter.dhw_gated(self, pump)
-        )
+        pump_arbiter.check_setpoints(self)
         issues.sync_combi_store_issue(self.hass, getattr(self, "entry", None), _ctx_of(self)._thermal_params.one_store, _ctx_of(self)._config.combi_store)
         # Flag level once per cycle; the listener only sees transitions.
         self._defrost_window.observe(dt_util.now(), self._pump_signals.defrosting)
@@ -4580,8 +4498,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         else:
             _LOGGER.debug("Weather forecast still failing (%s)", reason)
         self._weather_outage_cycles += 1
-        if self._weather_stale_since is None:
-            self._weather_stale_since = dt_util.now()
+        self._weather_stale_since = not_ahead(self._weather_stale_since, now := dt_util.now()) or now
 
     def _weather_fetch_recovered(self) -> None:
         """Clear the outage and the staleness after a successful fetch."""
@@ -4594,16 +4511,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._weather_stale_since = None
 
     def weather_stale_hours(self) -> float | None:
-        """How long the forecast has been stale, in hours; None when fresh.
+        """How long the forecast has been stale, in hours; None when fresh, or when the clock was set back since.
 
         Published in the data dict so the card, sensors and diagnostics
         can disclose it -- the whole point of M2 is that a plan built on
         stale weather must be able to say so.
         """
-        if self._weather_stale_since is None:
-            return None
-        stale_s = _utc_age_seconds(dt_util.now(), self._weather_stale_since)
-        return max(0.0, round(stale_s / 3600.0, 1))
+        stale_s = age_seconds(self._weather_stale_since, dt_util.now())
+        return None if stale_s is None else round(stale_s / 3600.0, 1)
 
     def _solar_forecast_source(self) -> str:
         """Configured irradiance source."""
@@ -4807,8 +4722,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 idx = max(0, bisect_right(starts, step_start) - 1)
                 rows.append(timed[idx][1])
         else:
-            # No timestamps at all: the old positional assumption, hourly
-            # entries starting now.
+            # No timestamps at all: the old positional assumption, hourly entries starting now.
             for _, row in parsed:
                 rows.extend((row,) * 4)
         outdoor, wind, precipitation, solar, humidity = np.reshape(rows, (-1, 5)).T.tolist()
@@ -5045,26 +4959,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         notices.report(self.hass, "grid_fee_sign", lowest if lowest < 0.0 else None, {
             "rate": f"{lowest:.2f}", "source": sign_source, "currency": currency})
 
-    def _audit_lower_floor_sensor(self) -> None:
-        """Tell the user when the lower zone's temperature is not measured.
-
-        Two-zone planning judges the lower zone against the same comfort
-        bounds as the upper one, so its temperature is an input the plan acts
-        on. Without ``lower_floor_temp_entity`` there is nothing to read and
-        the room sensor stands in for the whole downstairs — good enough to
-        plan from, but not a measurement, and the published trace says
-        "lower floor" either way. Say so once, rather than letting an
-        estimate pass for a reading.
-
-        Silent unless two-zone is actually running: a single-zone house has no
-        lower zone to measure, and the field is not even shown to it.
-        """
-        ctx = getattr(self, "_ctx", self)
-        wanted = bool(
-            ctx._thermal_params.two_floors
-            and not ctx._config.lower_floor_temp_entity
-        )
-        self._config_notices.report(self.hass, "lower_floor_modelled", True if wanted else None)
     def _audit_comfort_band(self) -> None:
         """Say so when the STORED comfort band contradicts itself.
 
@@ -5182,10 +5076,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         return await number_restore.command_valve(
             self.hass, self.entry, ctx._config, self._valve_target, target, self._arm_step) is Sent.OWED
     def _plan_age_minutes(self) -> float | None:
-        """Minutes since the last successful solve; None before the first."""
-        if self._last_optimization is None:
-            return None
-        return max(0.0, _utc_age_seconds(dt_util.now(), self._last_optimization) / 60.0)
+        """Minutes since the last successful solve; None before the first, or where its stamp is ahead of the clock."""
+        age_s = age_seconds(self._last_optimization, dt_util.now())
+        return None if age_s is None else age_s / 60.0
 
     def _plan_is_stale(self) -> bool:
         """True when the plan is older than three solve cycles (min 90 min)."""
@@ -5296,12 +5189,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "dhw_setpoint": params.dhw_setpoint,
             "dhw_min_temperature": params.dhw_min_temp,
             "dhw_usage_profile": self._dhw_learner.hourly_profile,
-            "dhw_hold_hours": round(self._thermal_model.dhw_hold_hours(), 1),
-            "dhw_windows": planned_windows
-            or format_windows(params.dhw_demand_windows),
+            # Without hot water there is nothing to hold and no window to hold it for.
+            "dhw_hold_hours": round(self._thermal_model.dhw_hold_hours(), 1) if params.dhw_enabled else 0.0,
+            "dhw_windows": (planned_windows or format_windows(params.dhw_demand_windows)) if params.dhw_enabled else "",
             "dhw_schedule_enabled": params.dhw_schedule_enabled,
-            "dhw_in_demand_window": self._dhw_in_demand_window(),
-            "dhw_next_window_in_hours": self._dhw_next_window_in_hours(),
+            "dhw_in_demand_window": params.dhw_enabled and self._dhw_in_demand_window(),
+            "dhw_next_window_in_hours": self._dhw_next_window_in_hours() if params.dhw_enabled else None,
             "dhw_idle_min_temperature": params.dhw_idle_min_temp,
             "dhw_legionella_enabled": params.dhw_legionella_enabled,
             "dhw_legionella_cycle_active": params.legionella_cycle_active,
@@ -6164,6 +6057,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         return away_mode.delivered_floors_c(ctx._opt_config, self._away_state, now, away_mode.holiday_dates(
             self.hass, ctx._config.holiday_calendar_entity, now), ctx._current_state.outdoor_temperature, self._mold_floor_series)
+
+    def measured_beside_floor(self, now: datetime) -> tuple[float | None, float] | None:
+        """The house as thermometers read it this cycle, None where none did, beside the floor in force there; None in mode off, which holds none."""
+        ctx = _ctx_of(self)
+        return None if self._mode == MODE_OFF else pump_schedule.measured_beside_floor(
+            ctx._thermal_params, ctx._current_state.room_temperature if self._reading_ok(CONF_INDOOR_TEMP_ENTITY) else None,
+            self.comfort_floors_c(now), rooms.readings_of(self))
+
     async def _async_peak_guard_transition(self) -> None:
         """Actuate one suppression transition — and only transitions.
 
@@ -6343,7 +6244,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     f"measured {measured:.1f} kW over {params.max_electrical_power:.1f} kW "
                     "nameplate; immersion element running",
                 )
-                pump_signals.record_immersion(self._immersion_events, now)
+                self._record_rescue(now)
                 _LOGGER.info(
                     "Immersion element detected (%.1f kW measured, %.1f kW "
                     "nameplate)",
@@ -6357,7 +6258,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 self._immersion_active = False
                 self._immersion_log.note(now, "draw back under nameplate; released")
         if pump_signals.claim_cycle_booster_edge(self.entry, self._pump_signals.electric_heat.dhw_booster, self._pump_signals.electric_heat.dhw_booster_started):
-            pump_signals.record_immersion(self._immersion_events, now)
+            self._record_rescue(now)
+
+    def _record_rescue(self, at: datetime) -> None:
+        """Remember an electric rescue, saved at once: in summer no learner saves the store for it (D17-s1-04)."""
+        self._immersion_events = pump_signals.record_immersion(self._immersion_events, at)
+        self._spawn(self._learned.async_save())
 
     # -- T5 comfort floors (#16 #54), both gated ---------------------------
 

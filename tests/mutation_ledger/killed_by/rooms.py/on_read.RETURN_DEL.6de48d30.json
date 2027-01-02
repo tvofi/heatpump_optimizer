@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/rooms.py:on_read RETURN_DEL 6de48d30",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return _end",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

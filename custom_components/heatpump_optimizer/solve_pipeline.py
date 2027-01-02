@@ -21,7 +21,7 @@ from .plan_step import plan_step_start
 
 if TYPE_CHECKING:
     from .draw_range import SolveBand
-    from .optimizer import HeatPumpOptimizer, OptimizationResult
+    from .optimizer import HeatPumpOptimizer, OptimizationResult, SolveLimits
     from .solve_record import SolveRecord
 
 _LOGGER = logging.getLogger(__name__)
@@ -55,6 +55,19 @@ class HubWriteBuffer:
 
     def schedule_next(self, at: datetime) -> None:
         self.next_at = at
+
+
+def note_blocked_channels(limits: SolveLimits, mode: str) -> bool:
+    """Say which channel the pump's ``mode`` takes out of this horizon; whether hot water is one.
+
+    A suppressed channel's comfort floor is deliberately left UNMET rather than
+    quietly relaxed: the plan then shows the shortfall and labels the slots
+    ``pump_mode``, so the user can see that the mode costs them comfort.
+    """
+    if limits.space_blocked or limits.dhw_blocked:
+        blocked = " and ".join(name for name, on in (("space heating", limits.space_blocked), ("hot water", limits.dhw_blocked)) if on)
+        _LOGGER.info("Heat pump reports mode %s: planning without %s for this horizon", mode, blocked)
+    return limits.dhw_blocked
 
 
 @dataclass(frozen=True)

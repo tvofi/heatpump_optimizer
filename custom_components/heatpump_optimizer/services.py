@@ -1,4 +1,4 @@
-"""The domain's sixteen services: schemas, handlers and registration.
+"""The domain's seventeen services: schemas, handlers and registration.
 
 Moved verbatim from ``__init__.py`` (#222, the decomposition program's
 opener; the block used to be ``_async_register_services`` and the module
@@ -33,6 +33,7 @@ from . import boost
 from . import comfort_band
 from . import debugger
 from . import mixing_valve
+from . import notifier
 from . import quiet_windows, room_source
 from . import setup_slots
 from . import topology, valve_store
@@ -46,7 +47,7 @@ from .const import (
     MANUAL_PLAN_WINDOW_HOURS, CONF_MAX_TEMP, CONF_MIN_TEMP, FACTORY_RESET_SCOPES, HEAT_LOSS_LEARNERS,
     CONF_TOPOLOGY_LAYOUT, CONF_TOPOLOGY_POSITIONS, SERVICE_APPLY_SCHEDULE, SERVICE_APPLY_TOPOLOGY,
     SERVICE_ASSIGN_ENTITY, SERVICE_APPLY_MANUAL_PLAN, SERVICE_CLEAR_MANUAL_PLAN, SERVICE_DEBUG_COLLECT,
-    SERVICE_DIAGNOSE_INTERVAL, SERVICE_FACTORY_RESET, SERVICE_RESET_HEAT_LOSS, SERVICE_RESTORE_SNAPSHOT,
+    SERVICE_DIAGNOSE_INTERVAL, SERVICE_FACTORY_RESET, SERVICE_GET_MESSAGES, SERVICE_RESET_HEAT_LOSS, SERVICE_RESTORE_SNAPSHOT,
     SERVICE_RUN_OPTIMIZATION, SERVICE_SET_AWAY, SERVICE_SET_BOOST, SERVICE_SET_MODE, SERVICE_SET_THERMAL_PARAMS,
     SERVICE_SIMULATE_PLAN, WOOD_PACKINGS, WOOD_TYPES, OPERATION_MODES, POSITIVE_PARAM_FLOOR,
     topology_layout_valid,
@@ -317,6 +318,16 @@ SERVICE_SCHEMA_DEBUG_COLLECT = vol.Schema(
     {
         vol.Required("action"): vol.In(debugger.DEBUG_ACTIONS),
         vol.Optional("entry_id"): cv.string,
+    }
+)
+
+SERVICE_SCHEMA_GET_MESSAGES = vol.Schema(
+    {
+        vol.Required("since"): cv.datetime,
+        vol.Optional("until"): cv.datetime,
+        vol.Optional("groups"): [cv.string],
+        vol.Optional("entry_id"): cv.string,
+        vol.Optional("reader"): cv.string,
     }
 )
 
@@ -1242,6 +1253,15 @@ async def handle_debug_collect(hass: HomeAssistant, call: ServiceCall) -> dict[s
     }}
 
 
+async def handle_get_messages(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
+    """What quiet hours held back and still stands, of each entry (``notifier.waiting``)."""
+    data, now = call.data, dt_util.utcnow() + timedelta.resolution  # what was told this instant is past
+    since, until = dt_util.as_utc(data["since"]), min(now, dt_util.as_utc(data.get("until") or now))
+    return {"messages": [message for entry in _loaded_entries(hass, data.get("entry_id"))
+                         for message in notifier.waiting(entry, since, until, data.get("groups"), data.get("reader"))]}
+
+
+
 def async_register_services(hass: HomeAssistant) -> None:
     """The service handlers, registered by ``async_setup``.
 
@@ -1250,8 +1270,8 @@ def async_register_services(hass: HomeAssistant) -> None:
     entries Home Assistant holds and their state, never from anything
     captured at setup.
 
-    Eight actions, those that write options or stored state, are registered
-    through ``async_register_admin_service``. A logged-in non-administrator is refused with
+    Nine actions are registered through ``async_register_admin_service``: the
+    eight that write options or stored state, and ``get_messages``, which answers what was told on past days. A logged-in non-administrator is refused with
     ``Unauthorized`` before the handler runs; a call with no user runs.
     The helper passes ``supports_response`` through and returns the handler's
     response from Home Assistant 2025.6.0, the floor ``hacs.json`` declares.
@@ -1372,4 +1392,8 @@ def async_register_services(hass: HomeAssistant) -> None:
         partial(handle_debug_collect, hass),
         schema=SERVICE_SCHEMA_DEBUG_COLLECT,
         supports_response=SupportsResponse.OPTIONAL,
+    )
+    async_register_admin_service(
+        hass, DOMAIN, SERVICE_GET_MESSAGES, partial(handle_get_messages, hass),
+        schema=SERVICE_SCHEMA_GET_MESSAGES, supports_response=SupportsResponse.ONLY,
     )

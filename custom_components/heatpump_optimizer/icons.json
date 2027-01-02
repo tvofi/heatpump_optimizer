@@ -409,6 +409,9 @@
     },
     "simulate_plan": {
       "service": "mdi:chart-timeline-variant"
+    },
+    "get_messages": {
+      "service": "mdi:message-text-clock-outline"
     }
   }
 }

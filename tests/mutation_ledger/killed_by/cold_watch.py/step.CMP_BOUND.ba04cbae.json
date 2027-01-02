@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cold_watch.py:step CMP_BOUND ba04cbae",
+  "killed_by": "tests/features_surface.py",
+  "old": "    rising = room_c >= min(c for _, c in readings) + RISING_K",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`rising = room_c > min(c for _, c in readings) + RISING_K`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

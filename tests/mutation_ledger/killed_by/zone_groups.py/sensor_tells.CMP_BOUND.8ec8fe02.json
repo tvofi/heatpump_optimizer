@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/zone_groups.py:sensor_tells CMP_BOUND 8ec8fe02",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return not groups or groups[0].emitter_share > 0.0",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return not groups or groups[0].emitter_share >= 0.0`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

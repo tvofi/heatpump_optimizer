@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/quiet_windows.py:_week_actions RETURN_DEL 1d9f18a3",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return step_actions(datetime(2026, 1, 5, tzinfo=timezone.utc), 7 * _DAY_STEPS, PLAN_STEP_HOURS, silent_spec, off_spec)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

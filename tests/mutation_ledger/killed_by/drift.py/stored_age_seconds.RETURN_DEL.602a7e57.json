@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/drift.py:stored_age_seconds RETURN_DEL 602a7e57",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return age_seconds(stored_instant(raw), now)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

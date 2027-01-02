@@ -103,7 +103,7 @@ Every picker on this second screen is optional; skip any you do not have. Withou
 | Solar irradiance source | Weather entity | `Weather entity` reads irradiance from your weather integration, which often does not publish any. `Open-Meteo` fetches a free forecast for the location below; no account needed. |
 | Solar irradiance location | your Home Assistant home location | The coordinate Open-Meteo is asked about. Only used when the source is Open-Meteo. |
 | Floor or radiator loop return temperature sensor | none | Water coming back from the floor loops (on a lower floor heated by radiators, from the radiator loop). Used to gauge how much heat that loop is holding. Where the lower floor has no floor heating, the reading is shown but does not change the plan. |
-| Lower floor temperature sensor | none | Two-zone houses only. Without it the lower zone is modelled from the main room sensor and labelled as modelled on the plan chart; a repair notice says so. |
+| Lower floor temperature sensor | none | Two-zone houses only. Without it the lower zone is modelled from the main room sensor and labelled as modelled on the plan chart; a line in the log says so. |
 | Hot water tank temperature sensor | none | Recommended. Lets a manual hot-water boost reset the anti-legionella timer, and unlocks the learned draw quantiles. Without one, a disinfection cycle the plan commands resets the countdown but is recorded as an *attempt* rather than a verified cycle, and a note in Repairs says the cycle cannot be verified. |
 | Buffer tank temperature sensor | none | When set, the tank's cooling rate is learned instead of assumed. |
 | Heat pump operating mode | none | The pump's own mode selector — cooling, heating, hot water, or a combination of two. Read only, unless **Pump duty control** is set to Control or **No cooling circuit** is on. Left empty, the optimizer assumes the pump can do everything. A mode `select` built in ESPHome or a template: see [A mode select you built yourself](#a-mode-select-you-built-yourself). |
@@ -1942,21 +1942,22 @@ its typical value and sends only the answers you change, with **Save plumbing**.
 
 ## Services
 
-16 services are registered under the `heatpump_optimizer` domain. The twelve
+17 services are registered under the `heatpump_optimizer` domain. The thirteen
 that act on a specific config entry also accept an `entry_id`: optional on
-eleven, where omitting it applies the call to every loaded entry, and required
-on `factory_reset`. Of those twelve,
+twelve, where omitting it applies the call to every loaded entry, and required
+on `factory_reset`. Of those thirteen,
 `assign_entity`, `apply_topology`, `apply_schedule`, `debug_collect`,
 `factory_reset` and `set_thermal_parameters` write configuration back into the entry —
 `debug_collect`'s start turns the collection option on, which reloads the
-entry — and the other six
+entry — `get_messages` only answers, and the other six
 act on the running coordinator. `run_optimization`, `set_away`, `set_mode` and
 `simulate_plan` always act on every loaded entry.
 
-Eight services need an administrator: `set_thermal_parameters`,
+Nine services need an administrator: `set_thermal_parameters`,
 `apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`,
 `debug_collect` (all three of its actions, `status` included),
-`reset_heat_loss_learners` and `restore_learned_snapshot`. A call from a
+`reset_heat_loss_learners`, `restore_learned_snapshot` and `get_messages` (what
+was told on past days). A call from a
 logged-in user who is not an administrator fails with *Unauthorized* and
 changes nothing; a call with no user — an automation, a script — runs as
 before. The other eight are open to every user.
@@ -2207,6 +2208,8 @@ on its seventh day, against under 2 MB without the minute readings. The forecast
 rows come on top: about 1.1 to 1.8 kB for each plan, which at 48 plans a day is roughly
 8 to 13 MB more written on the seventh day. So leave the option off when no bug report
 needs it.
+
+**`get_messages`** (administrator only, returns response) answers with `messages`: what the `heatpump_optimizer_message` event has told from `since` until `until` (now, if left out), as far as it still applies and did not need you at once. Each has the event's own data ([docs/automations.md](automations.md)). `groups` and `entry_id` limit it. A named `reader` is given each message once; without one nothing is changed.
 
 ---
 

@@ -1,0 +1,46 @@
+== as designed: SETTLE_S 3 h
+UPDATE, store without told; three notices and a predicted cold stood before it
+  a registry event before the first payload, a new notice         ['price_feed_stale']
+  first payload: last month's receipt, no plan yet                []
+  first plan: the predicted cold, and the fault latched again      []
+  the floor sensor's 60 minutes are over                           []
+  the fault and the cold ended, and come anew                      ['pump_fault_hold', 'plan_below_comfort_floor']
+RESTARTS of a home that has the sketch
+  told before                                                      ['pump_fault_hold', 'plan_below_comfort_floor', 'floor_return_silent']
+  restart 1: each up again after its own time                      []
+  restart 2: each up again after its own time                      []
+  COST: fault repaired while down, a new one after 100 min         []
+  the same, the new one after 190 min                              ['pump_fault_hold']
+FRESH install
+  a month closed before the install                                []
+  two inputs and a notice of one group at once                     ['cold_unwatched + input_stale:outdoor + input_stale:tank']
+  one more of that group while they stand                          ['floor_return_silent']
+COLD house at 16, floor 20, 10 min cycles; restart after the hours given; alarm up at, told
+  None  [(False, 0.0), (True, 4.2)] ['house_cold']
+  1     [(False, 0.0), (True, 4.2)] ['house_cold']
+  3     [(False, 0.0), (True, 4.2)] ['house_cold']
+  4     [(False, 0.0), (True, 4.2)] ['house_cold']
+  13    [(False, 0.0), (True, 4.2)] ['house_cold']
+== control: SETTLE_S 0
+UPDATE, store without told; three notices and a predicted cold stood before it
+  a registry event before the first payload, a new notice         ['price_feed_stale']
+  first payload: last month's receipt, no plan yet                ['cold_unwatched']
+  first plan: the predicted cold, and the fault latched again      ['pump_fault_hold', 'plan_below_comfort_floor']
+  the floor sensor's 60 minutes are over                           ['floor_return_silent']
+  the fault and the cold ended, and come anew                      ['pump_fault_hold', 'plan_below_comfort_floor']
+RESTARTS of a home that has the sketch
+  told before                                                      ['pump_fault_hold', 'plan_below_comfort_floor', 'floor_return_silent']
+  restart 1: each up again after its own time                      ['pump_fault_hold', 'plan_below_comfort_floor', 'floor_return_silent']
+  restart 2: each up again after its own time                      ['pump_fault_hold', 'plan_below_comfort_floor', 'floor_return_silent']
+  COST: fault repaired while down, a new one after 100 min         ['pump_fault_hold']
+  the same, the new one after 190 min                              ['pump_fault_hold']
+FRESH install
+  a month closed before the install                                []
+  two inputs and a notice of one group at once                     ['cold_unwatched + input_stale:outdoor + input_stale:tank']
+  one more of that group while they stand                          ['floor_return_silent']
+COLD house at 16, floor 20, 10 min cycles; restart after the hours given; alarm up at, told
+  None  [(False, 0.0), (True, 4.2)] ['house_cold']
+  1     [(False, 0.0), (True, 4.2)] ['house_cold']
+  3     [(False, 0.0), (True, 4.2)] ['house_cold']
+  4     [(False, 0.0), (True, 4.2)] ['house_cold']
+  13    [(False, 0.0), (True, 4.2)] ['house_cold']

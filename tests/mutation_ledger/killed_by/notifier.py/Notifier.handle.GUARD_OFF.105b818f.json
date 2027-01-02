@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:Notifier.handle GUARD_OFF 105b818f",
+  "killed_by": "tests/features_surface.py",
+  "old": "                if adopt and prefix == \"receipt\":  # a month that closed before the install is no news",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # a month that closed before the install is no news`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

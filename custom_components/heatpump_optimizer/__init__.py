@@ -300,6 +300,9 @@ async def async_setup_entry(
         hass, entry.entry_id, _handover_interval_minutes(config)
     )
     await (await _async_lazy(hass, "entry_tasks")).settled(entry)
+    notices = await _async_lazy(hass, "issues")
+    notices.adopt(hass)  # before the coordinator, whose loads judge what it is given
+    notices.release(hass, entry.entry_id)  # what a write still running at the unload said is the load before's too
     coordinator_module = await _async_lazy(hass, "coordinator")
     coordinator = coordinator_module.HeatPumpOptimizerCoordinator(
         hass,
@@ -455,13 +458,14 @@ async def async_unload_entry(
         )
         await coordinator.slab_keep.async_flush()
         await (await _async_lazy(hass, "fault_log")).async_close(entry)
-        (await _async_lazy(hass, "issues")).note_plan_breaches(hass, entry, None)
+        if final:
+            (await _async_lazy(hass, "issues")).put_down(hass, entry)
 
     return unload_ok
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
-    """Drop a leftover reload handover, the off-restore and day records and the set-up check's repairs, when the entry is deleted.
+    """Drop a leftover reload handover, the off-restore and day records and the entry's repairs, when the entry is deleted.
 
     What the optimizer still holds is given back first (its restore failed, waits out
     the unload's grace, or the entry was not loaded): a removal is final.
@@ -476,4 +480,6 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     await (await _async_lazy(hass, "day_record")).async_forget(hass, entry)
     (await _async_lazy(hass, "setup_history")).forget(hass, entry.entry_id)
     faultless = (await _async_lazy(hass, "setting_rules")).standing({})
-    (await _async_lazy(hass, "issues")).sync_setting_faults(hass, entry.entry_id, faultless)
+    issues_mod = await _async_lazy(hass, "issues")
+    issues_mod.sync_setting_faults(hass, entry.entry_id, faultless)
+    issues_mod.withdraw(hass, entry.entry_id)

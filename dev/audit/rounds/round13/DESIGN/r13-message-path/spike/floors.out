@@ -1,0 +1,46 @@
+plain                        healthy             payload          19.0..19.0  alarms   1 in   1 of 100 houses
+plain                        healthy             delivered        19.0..19.0  alarms   1 in   1 of 100 houses
+plain                        dead pump at h 720  delivered        19.0..19.0  found 100, h median/90%/max 11.0/54.8/77.2
+first zone at 16.5           healthy             payload          19.0..19.0  alarms  20 in  20 of 100 houses, standing before 80
+first zone at 16.5           healthy             delivered        16.0..16.0  alarms   0 in   0 of 100 houses
+first zone at 16.5           dead pump at h 720  delivered        16.0..16.0  found 100, h median/90%/max 12.0/61.6/88.8
+holiday dates at 16          healthy             payload          19.0..19.0  alarms  81 in  80 of 100 houses
+holiday dates at 16          healthy             delivered        16.0..19.0  alarms   1 in   1 of 100 houses
+holiday dates at 16          dead pump at h 480  delivered        16.0..19.0  found 100, h median/90%/max 24.9/107.7/161.8
+holiday dates at 16          dead pump at h 720  delivered        16.0..19.0  found 100, h median/90%/max 11.0/54.5/77.0
+weekday absences at 16       healthy             payload          16.0..19.0  alarms   0 in   0 of 100 houses
+weekday absences at 16       healthy             delivered        16.0..19.0  alarms   0 in   0 of 100 houses
+weekday absences at 16       dead pump at h 720  delivered        16.0..19.0  found 100, h median/90%/max 19.7/96.8/124.3
+absences and holiday dates   healthy             payload          16.0..19.0  alarms  68 in  68 of 100 houses
+absences and holiday dates   healthy             delivered        16.0..19.0  alarms   0 in   0 of 100 houses
+absences and holiday dates   dead pump at h 480  delivered        16.0..19.0  found 100, h median/90%/max 24.4/100.0/152.8
+absences and holiday dates   dead pump at h 720  delivered        16.0..19.0  found 100, h median/90%/max 19.7/95.9/124.3
+10 days away at 15           healthy             payload          15.0..19.0  alarms   1 in   1 of 100 houses
+10 days away at 15           healthy             delivered        15.0..19.0  alarms   1 in   1 of 100 houses
+10 days away at 15           dead pump at h 720  delivered        15.0..19.0  found 100, h median/90%/max 12.4/65.1/95.3
+night 3 K lower              healthy             payload          19.0..19.0  alarms  11 in   9 of 100 houses
+night 3 K lower              healthy             delivered        19.0..19.0  alarms  11 in   9 of 100 houses
+night 3 K lower              dead pump at h 720  delivered        19.0..19.0  found 100, h median/90%/max 8.8/41.7/62.5
+first zone at 16.5, holiday  healthy             payload          19.0..19.0  alarms  20 in  20 of 100 houses, standing before 80
+first zone at 16.5, holiday  healthy             delivered        16.0..16.0  alarms   0 in   0 of 100 houses
+first zone at 16.5, holiday  dead pump at h 480  delivered        16.0..16.0  found 100, h median/90%/max 13.1/61.0/90.7
+first zone at 16.5, holiday  dead pump at h 720  delivered        16.0..16.0  found 100, h median/90%/max 12.0/61.6/88.8
+first zone at 16.5, away     healthy             payload          15.0..19.0  alarms 120 in 100 of 100 houses, standing before 80
+first zone at 16.5, away     healthy             delivered        15.0..16.0  alarms   0 in   0 of 100 houses
+first zone at 16.5, away     dead pump at h 720  delivered        15.0..16.0  found 100, h median/90%/max 11.9/46.9/72.3
+first zone at 22             healthy             payload          19.0..19.0  alarms   1 in   1 of 100 houses
+first zone at 22             healthy             delivered        21.5..21.5  alarms   4 in   4 of 100 houses
+first zone at 22             dead pump at h 720  payload          19.0..19.0  found 100, h median/90%/max 18.4/89.2/113.3
+first zone at 22             dead pump at h 720  delivered        21.5..21.5  found 100, h median/90%/max 10.2/51.2/72.3
+list mean, zones 21 and 12   healthy             payload          19.0..19.0  alarms  34 in  34 of 100 houses, standing before 66
+list mean, zones 21 and 12   healthy             delivered        20.5..20.5  alarms  20 in  20 of 100 houses, standing before 80
+list mean, zones 21 and 12   healthy             delivered, mean  16.0..16.0  alarms   0 in   0 of 100 houses
+list mean, zones 21 and 12   dead pump at h 720  delivered        20.5..20.5  found 0, standing before 100
+list mean, zones 21 and 12   dead pump at h 720  delivered, mean  16.0..16.0  found 100, h median/90%/max 12.0/62.4/90.5
+list mean, holiday           healthy             payload          19.0..19.0  alarms  34 in  34 of 100 houses, standing before 66
+list mean, holiday           healthy             delivered        16.0..20.5  alarms 121 in 100 of 100 houses, standing before 80
+list mean, holiday           healthy             delivered, mean  13.8..16.0  alarms   0 in   0 of 100 houses
+list mean, holiday           dead pump at h 480  delivered        16.0..20.5  found 100, h median/90%/max 13.2/61.0/91.3
+list mean, holiday           dead pump at h 480  delivered, mean  13.8..16.0  found 100, h median/90%/max 24.9/107.5/173.0
+list mean, holiday           dead pump at h 720  delivered        16.0..20.5  found 0, standing before 100
+list mean, holiday           dead pump at h 720  delivered, mean  13.8..16.0  found 100, h median/90%/max 12.0/62.3/89.8

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/issues.py:row RETURN_DEL 6981c6d2",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return ir.async_get(hass).issues.get((DOMAIN, notice_id(issue_id, entry_id)))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:keep_ignored BOOLOP a42a98e3",
+  "killed_by": "tests/block_duty.py",
+  "old": "    if controls and issues.keep(hass, ISSUE_IGNORED, entry_id):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if controls or issues.keep(hass, ISSUE_IGNORED, entry_id):`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -17,6 +17,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from datetime import datetime, timedelta
+from functools import partial
 from typing import TYPE_CHECKING, Any, Awaitable, Callable, Mapping, NamedTuple, cast
 
 from homeassistant.core import HomeAssistant
@@ -45,7 +46,7 @@ from .legionella_notices import CREDIT_INSTANT_MARGIN_K, OffStepNotice, credit_m
 from .payload import REASON_LEGIONELLA, REASON_MANUAL, CurrentAction, LegionellaView
 from .running_cycle import RunningCycle, SensorStep, Verdict, judge
 from .plan_step import PLAN_STEP_MINUTES, plan_step_start
-from .issues import clear_issue, create_issue, set_issue
+from .issues import LOST_SWITCH, clear_issue, create_issue, set_issue
 from .thermal_model import ThermalParameters
 
 if TYPE_CHECKING:
@@ -83,7 +84,7 @@ def watch_tank(
     under the step tail's lock, and one refresh is asked for.
     """
     params = guard._params()
-    if not (guard._has_probe() and params.dhw_enabled and params.legionella_cycle_active):
+    if not (guard._has_probe() and params.legionella_cycle_active):
         return
     held = [False]
 
@@ -273,8 +274,17 @@ def predates(plan_start: datetime | None, credit: datetime | None) -> bool:
     return plan_start is not None and credit is not None and utc_elapsed_seconds(plan_start, credit) < 0
 
 
+def _cycle_ahead(guard: LegionellaGuard) -> bool:
+    """Whether a cycle is still to come: disinfection runs, and the optimizer, whose action is empty at Off, plans."""
+    return guard._params().legionella_cycle_active and bool(guard._action())
+
+
 async def _close_disabled(guard: LegionellaGuard) -> None:
-    """Clear a running cycle when disinfection is disabled, persisting a cleared stored start."""
+    """Clear a running cycle when disinfection is disabled, persisting a cleared stored start.
+
+    What it said of a cycle goes with it: no later cycle will clear it (D10-s2-02).
+    """
+    guard.clear_attempt_notices()
     had_shown = guard.cycle is not None and guard.cycle.shown
     guard.cycle = None
     if not await guard._drive_switch(False) and had_shown:
@@ -409,6 +419,8 @@ class LegionellaGuard:
         """Load the cycle record; a fresh install counts from now, confirming nothing."""
         try:
             self._adopt(read_record(await self.store.async_load() or {}))
+            legionella_notices.judge_handed(
+                self.hass, self.entry_id, self.disinfect.lost, self._has_probe(), self.attempt is not None)
         except Exception as err:
             _LOGGER.debug("Could not load DHW legionella timestamp: %s", err)
         if self.anchor is None:
@@ -495,8 +507,7 @@ class LegionellaGuard:
         # "cannot reach temperature" notice down with it.
         self.attempt = None
         self.attempt_peak = None
-        self.clear_unreachable_issue()
-        self.clear_unverified_issue()
+        self.clear_attempt_notices()
         self.check_overdue()
         _LOGGER.info("DHW anti-legionella cycle observed at %.1f°C, timer reset", dhw_temp)
         await self.async_save()
@@ -631,7 +642,7 @@ class LegionellaGuard:
         switch = self.disinfect
         now = dt_util.now()
         for entity_id in switch.recover():
-            clear_issue(self.hass, f"dhw_disinfection_switch_lost_{entity_id}", self.entry_id)
+            clear_issue(self.hass, LOST_SWITCH + entity_id, self.entry_id)
         reported = list(switch.lost)
         # The pump's own programme that ran and ended itself is not restarted.
         ended = self.cycle is not None and self.cycle.programme_went_off
@@ -646,7 +657,7 @@ class LegionellaGuard:
             create_issue(
                 self.hass,
                 DOMAIN,
-                f"dhw_disinfection_switch_lost_{entity_id}",
+                LOST_SWITCH + entity_id,
                 is_fixable=False,
                 # Persistent: the switch may still be on after a restart, and
                 # nothing raises it again until ``recover`` takes it down.
@@ -660,11 +671,12 @@ class LegionellaGuard:
         changed = (switch.dump(), self.switch_latched) != self._switch_saved
         if changed:
             await self.async_save()
+        ahead = partial(_cycle_ahead, self)
         if not ended:
             self.reverted_notice = legionella_notices.reverted(
-                self.hass, self.entry_id, switch, self.reverted_notice)
+                self.hass, self.entry_id, switch, self.reverted_notice, ahead)
         self.write_failed_notice = legionella_notices.write_failed(
-            self.hass, self.entry_id, switch, self.write_failed_notice)
+            self.hass, self.entry_id, switch, self.write_failed_notice, ahead)
         return changed
 
     async def async_release_switch(self) -> None:
@@ -729,7 +741,6 @@ class LegionellaGuard:
             and not self._credited(started)
             and utc_elapsed_seconds(dt_util.now(), started) < DHW_LEGIONELLA_BOOST_MAX_HOURS * 3600.0
             and params.legionella_cycle_active
-            and params.dhw_enabled
             and self._interrupted(started) is None
             and not cast(RunningCycle, self.cycle).given_up(dt_util.now())
         )
@@ -797,13 +808,10 @@ class LegionellaGuard:
             peak, target, cause, self.disinfect.entity_id, started,
             max_outlet_c=outlet_c, store_max_c=store_c)
 
-    def clear_unreachable_issue(self) -> None:
-        """Take the notice down once a cycle actually reaches temperature."""
-        clear_issue(self.hass, "dhw_legionella_unreachable", self.entry_id)
-
-    def clear_unverified_issue(self) -> None:
-        """Take it down once a cycle is actually observed at temperature."""
-        clear_issue(self.hass, "dhw_legionella_unverified", self.entry_id)
+    def clear_attempt_notices(self) -> None:
+        """Take down what a cycle that fell short said: one is observed at temperature, or none runs any more."""
+        for issue_id in ("dhw_legionella_unreachable", "dhw_legionella_unverified"):
+            clear_issue(self.hass, issue_id, self.entry_id)
 
     def hours_since(self) -> float | None:
         """The countdown's age in hours, which the planner places the cycle by.
@@ -828,9 +836,8 @@ class LegionellaGuard:
             interval_h = max(0.0, float(self._params().dhw_legionella_interval_days) * 24.0)
             age = interval_h - self._retry_hours() + utc_elapsed_seconds(now, attempt) / 3600.0
             since = age if since is None else min(since, age)
-        if since is None:
-            return None
-        return max(0.0, since)
+        # A stamp ahead of the clock has an unknowable age, never 0.
+        return None if since is None or since < 0.0 else since
 
     def _pending_attempt(self) -> datetime | None:
         """The attempt newer than the last completion, which the retry serves."""
@@ -879,8 +886,7 @@ class LegionellaGuard:
             self.anchor,
             dt_util.now(),
             interval,
-            watched=bool(params.dhw_enabled and params.legionella_cycle_active)
-            and self._has_probe(),
+            watched=params.legionella_cycle_active and self._has_probe(),
         )
         periods = 0 if days is None else int(days // max(interval, 1.0))
         if periods > self.overdue_periods:
@@ -934,8 +940,7 @@ class LegionellaGuard:
         overdue_days: int | None = None
         if (
             dhw_blocked
-            and bool(params.dhw_enabled)
-            and bool(params.legionella_cycle_active)
+            and params.legionella_cycle_active
             and due is not None
             and due < 0.0
         ):

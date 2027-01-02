@@ -21,7 +21,7 @@ Free of Home Assistant imports: the coordinator passes the readings in.
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, NotRequired, TypedDict
@@ -129,6 +129,25 @@ def record(owner: Any, readings: Sequence[RoomReading]) -> None:
 def readings_of(owner: Any) -> tuple[RoomReading, ...]:
     """``owner``'s last readings; () before the first cycle or with no list."""
     return _READINGS.get(owner, ())
+
+
+#: Who is called, by owner, each time a cycle has read the rooms: a cycle that fails after its reads has no listener.
+_WATCHES: WeakKeyDictionary[Any, Callable[[], None]] = WeakKeyDictionary()
+
+
+def on_read(owner: Any, watch: Callable[[], None]) -> Callable[[], None]:
+    """Call ``watch`` from each of ``owner``'s cycles that has read the rooms; the answer ends it."""
+    _WATCHES[owner] = watch
+
+    def _end() -> None:
+        _WATCHES.pop(owner, None)
+    return _end
+
+
+def was_read(owner: Any) -> None:
+    """``owner``'s cycle has read the rooms, and every other sensor."""
+    if (watch := _WATCHES.get(owner)) is not None:
+        watch()
 
 
 def whole_c(readings: Sequence[RoomReading], two_zone: bool) -> float | None:

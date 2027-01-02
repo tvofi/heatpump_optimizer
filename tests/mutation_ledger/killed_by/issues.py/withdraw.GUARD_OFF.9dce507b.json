@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/issues.py:withdraw GUARD_OFF 9dce507b",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if domain == DOMAIN and f\"_{entry_id}_\" in f\"{issue_id}_\":  # a store's notice names its entry midway",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:  # a store's notice names its entry midway`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

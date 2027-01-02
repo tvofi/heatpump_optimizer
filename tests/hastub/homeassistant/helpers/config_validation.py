@@ -28,3 +28,22 @@ def config_entry_only_config_schema(domain):
         return config
 
     return validator
+
+
+def datetime(value):
+    """Upstream's: a ``datetime`` as it is, text by ``parse_datetime``, anything else refused."""
+    import datetime as dt
+
+    import voluptuous as vol
+
+    from homeassistant.util.dt import parse_datetime
+
+    if isinstance(value, dt.datetime):
+        return value
+    try:
+        found = parse_datetime(value)
+    except TypeError:
+        found = None
+    if found is None:
+        raise vol.Invalid(f"Invalid datetime specified: {value}")
+    return found

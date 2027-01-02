@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:told_before RETURN_DEL 9e08cc72",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return {oid: Told(key) for oid, key in (dict.fromkeys((*known, ISSUE_COLD_UNWATCHED), \"up\") | dict(sent)).items()}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

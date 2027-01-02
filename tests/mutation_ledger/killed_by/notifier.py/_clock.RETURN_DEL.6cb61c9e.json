@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:_clock RETURN_DEL 6cb61c9e",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return str(at) if when is None else dt_util.as_local(when).strftime(\"%H:%M\")",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

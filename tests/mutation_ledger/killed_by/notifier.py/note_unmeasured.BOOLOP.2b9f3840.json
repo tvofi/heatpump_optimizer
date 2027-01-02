@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:note_unmeasured BOOLOP 2b9f3840",
+  "killed_by": "tests/features_surface.py",
+  "old": "    set_issue(hass, \"lower_floor_modelled\", _two_floors(config) and not config.lower_floor_temp_entity, entry_id=entry.entry_id)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`set_issue(hass, \"lower_floor_modelled\", _two_floors(config) or not config.lower_floor_temp_entity, entry_id=entry.entry_id)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

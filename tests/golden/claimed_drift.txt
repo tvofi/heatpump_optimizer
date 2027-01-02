@@ -79,10 +79,10 @@
 # entry shorter (finish setup 4 -> 3, overview and setup 7 -> 6).
 coord_all_features  # the added waiting_for leaves; no plan, so no plan's facts
 coord_dhw  # the added waiting_for leaves; no plan, so no plan's facts
-coord_grid_fee  # the added waiting_for leaves; no plan, so no plan's facts
-coord_minimal  # the added waiting_for leaves; no plan, so no plan's facts
-coord_pv_forecast_sensor  # the added waiting_for leaves; no plan, so no plan's facts
-coord_two_zone  # the added waiting_for leaves; no plan, so no plan's facts
+coord_grid_fee  # the added waiting_for leaves; no plan, so no plan's facts; no hot water (#5093): windows empty, hold 28 to 0 h
+coord_minimal  # the added waiting_for leaves; no plan, so no plan's facts; no hot water (#5093): windows empty, hold 28 to 0 h
+coord_pv_forecast_sensor  # the added waiting_for leaves; no plan, so no plan's facts; no hot water (#5093): windows empty, hold 28 to 0 h
+coord_two_zone  # the added waiting_for leaves; no plan, so no plan's facts; no hot water (#5093): windows empty, hold 28 to 0 h
 valve_storage_flat_prices  # space_reasons: cheap_price -> later_floor or scheduled
 # may-drift: valve_storage_smart_write -- machine-sensitive; the DHW plan can reach it, per local optimum
 # may-drift: wood_two_tank -- machine-sensitive; the DHW plan can reach it, per local optimum

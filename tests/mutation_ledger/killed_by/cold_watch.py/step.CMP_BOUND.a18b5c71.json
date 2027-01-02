@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cold_watch.py:step CMP_BOUND a18b5c71",
+  "killed_by": "tests/features_surface.py",
+  "old": "        return Cold(floors, readings, None, room_c < floor - CLEAR_K, gained)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return Cold(floors, readings, None, room_c <= floor - CLEAR_K, gained)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

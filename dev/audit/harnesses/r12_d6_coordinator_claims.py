@@ -435,7 +435,7 @@ def probe_echo_grace(perturb: bool = False) -> dict[str, Any]:
             coord = _Coord(hass)
             held = pump_arbiter.state_for(coord)
             held.written["dhw_setpoint"] = (55.0, NOW)
-            pump_arbiter.hold(coord, NOW + timedelta(seconds=dt_s))
+            pump_arbiter.hold(pump_arbiter.state_for(coord), coord.arbiter_inputs(), NOW + timedelta(seconds=dt_s))
             counted[dt_s] = "dhw_setpoint" not in held.written
         suppressed = sum(1 for v in counted.values() if not v)
         return _probe("echo_grace", suppressed, "suppressed_offsets", {"echo_grace_s": pump_arbiter.ECHO_GRACE_S, "counted": counted})

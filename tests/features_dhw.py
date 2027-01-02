@@ -22,7 +22,7 @@ from unittest import mock as _lim_mock
 import numpy as np
 from homeassistant.util import dt as _dh_dt
 
-from harness import FakeEntry, FakeHass, FakeState, Results, UTC, with_config
+from harness import ENTRY_IDS, notice_key, FakeEntry, FakeHass, FakeState, Results, UTC, with_config
 
 from heatpump_optimizer import away as _dh_away
 import solve_state  # noqa: E402,F401  (setters for the pipeline's read-only names)
@@ -330,7 +330,7 @@ def _dh_judge(unhonoured, held=False) -> tuple[_dh_leg_mod.LegionellaGuard, list
         _asyncio.run(guard.async_track_cycle(54.0))
     finally:
         _dh_dt.now = real_now
-    issues = [i[1] for i in getattr(coord.hass, "issues", [])]
+    issues = [notice_key(i[1]) for i in getattr(coord.hass, "issues", [])]
     return guard, issues
 
 
@@ -401,7 +401,7 @@ def _dh_run(probe, steps, control=False, memo=True):
             seen.append((guard.boost_active, guard.attempt, guard.boost_peak))
     finally:
         _dh_dt.now = real_now
-    issues = [i[1] for i in getattr(coord.hass, "issues", [])]
+    issues = [notice_key(i[1]) for i in getattr(coord.hass, "issues", [])]
     return guard, seen, issues
 
 
@@ -1141,6 +1141,7 @@ class _R12Rig:
                                         dhw_legionella_temp=60.0, dhw_setpoint=52.0)
         self.service = _DhService()
         self.config = {"dhw_temp_entity": "sensor.tank", **(config or {})}
+        ENTRY_IDS.add(entry_id)
         self.guard = _dh_leg_mod.LegionellaGuard(
             self.hass, entry_id, lambda: self.params, self.config, action=lambda: {**self.action, "plan_start": self.planned, "cycle_shown": self.shown},
             disinfect=_dh_dis.DisinfectionSwitch(self.config, self.service, self.service.read_state),
@@ -1159,7 +1160,7 @@ class _R12Rig:
         return self
 
     def notice(self, issue="dhw_legionella_unreachable"):
-        found = [i[2] for i in getattr(self.hass, "issues", []) if i[1] == issue]
+        found = [i[2] for i in getattr(self.hass, "issues", []) if notice_key(i[1]) == issue]
         return found[0]["translation_key"] if found else None
 
 
@@ -1805,7 +1806,7 @@ def _r12_max_outlet_week(setting_c, free=True, shown=False):
                 rig.at(float(h) + DHW_LEGIONELLA_BOOST_MAX_HOURS, 53.0, "idle")
         if guard.attempt is not None and guard.attempt != last_a:
             attempts, last_a = attempts + 1, guard.attempt
-    found = [i[2] for i in getattr(rig.hass, "issues", []) if i[1] == "dhw_legionella_unreachable"]
+    found = [i[2] for i in getattr(rig.hass, "issues", []) if notice_key(i[1]) == "dhw_legionella_unreachable"]
     if not found:
         return attempts, None, None, None
     ph = found[-1]["translation_placeholders"]
@@ -1892,7 +1893,7 @@ def _r12_ceiling(dhw, setpoint, again=False):
     for _ in range(2 if again else 1):
         getattr(rig.hass, "issues", []).clear()
         _asyncio.run(guard.async_observe(None, _DhReader(rig.service)))
-    return sum(1 for i in getattr(rig.hass, "issues", []) if i[1] == "dhw_legionella_above_setpoint")
+    return sum(1 for i in getattr(rig.hass, "issues", []) if notice_key(i[1]) == "dhw_legionella_above_setpoint")
 
 
 _r12_table("R12: the charge-limit notice: only with hot water on and the cycle above the set-point, and once",
@@ -2273,7 +2274,7 @@ def _r12_stall(plant, minutes):
     rig = _r12_piped(plant, f"r12_stall_{plant}_{minutes}").start(50.0)
     rig.at(0.5, 52.0)
     rig.at(0.5 + minutes / 60.0, 52.0)
-    found = [i[2] for i in getattr(rig.hass, "issues", []) if i[1] == "dhw_legionella_unreachable"]
+    found = [i[2] for i in getattr(rig.hass, "issues", []) if notice_key(i[1]) == "dhw_legionella_unreachable"]
     said = (found[0]["translation_key"], found[0]["translation_placeholders"]) if found else (None, {})
     return (rig.guard.holding, rig.guard.cycle_duty, rig.guard.boost_active, said[0], said[1].get("hours"),
             rig.guard.last_cycle)
@@ -2380,7 +2381,7 @@ def _r12_late_bound():
         rig.at(hour - 0.1, 40.0 + hour * 1.2)
     rig.at(15.0, 56.5)
     return [i[2]["translation_placeholders"]["hours"] for i in rig.hass.issues
-            if i[1] == "dhw_legionella_unreachable"]
+            if notice_key(i[1]) == "dhw_legionella_unreachable"]
 
 
 _r12_table("R12: a timed-out notice names the bound, not the hours the cycle ran", _r12_late_bound, ((), ["12"]))
@@ -2390,7 +2391,7 @@ def _r12_write_failed(failed, raised):
     """(state returned, notices created) for a switch whose write ``failed``."""
     hass = FakeHass()
     switch = SimpleNamespace(failed=failed, failed_entity=_DH_SWITCH)
-    said = _dh_leg_mod.legionella_notices.write_failed(hass, "r12_write", switch, raised)
+    said = _dh_leg_mod.legionella_notices.write_failed(hass, "r12_write", switch, raised, lambda: True)
     return said, len(getattr(hass, "issues", []))
 
 
@@ -2578,7 +2579,7 @@ def _r12_programme(control, seen_on=True, restart=False, stop=None):
     held = (len(service.on_calls()), rig.guard.holding, rig.guard.cycle_duty)
     rig.at(DHW_LEGIONELLA_BOOST_MAX_HOURS, 53.0)
     said = sorted(i[2]["translation_key"] for i in getattr(rig.hass, "issues", [])
-                  if i[1].startswith("dhw_disinfection") or i[1] == "dhw_legionella_unreachable")
+                  if notice_key(i[1]).startswith("dhw_disinfection") or notice_key(i[1]) == "dhw_legionella_unreachable")
     rig.at(DHW_LEGIONELLA_BOOST_MAX_HOURS + 1, 53.0)
     ended = len(service.on_calls())
     rig.at(24.0 * 8, 53.0, _DH_LEG)
@@ -3055,7 +3056,7 @@ def _al_cycle(coord, minute, reason="idle"):
 
 
 def _al_lost(coord):
-    return [i[1] for i in coord.hass.issues if i[2].get("translation_key") == "dhw_disinfection_switch_lost"]
+    return [notice_key(i[1]) for i in coord.hass.issues if i[2].get("translation_key") == "dhw_disinfection_switch_lost"]
 
 
 def _al_doc(coord):
@@ -3491,7 +3492,7 @@ def _r3f3_notice(buffer_max_c, outlet_c=None):
     guard.counted_from = _R12_T0 - timedelta(days=8)
     rig.start(53.0)
     rig.at(0.5, 53.0)
-    found = [i[2] for i in getattr(rig.hass, "issues", []) if i[1] == "dhw_legionella_unreachable"]
+    found = [i[2] for i in getattr(rig.hass, "issues", []) if notice_key(i[1]) == "dhw_legionella_unreachable"]
     ph = found[-1]["translation_placeholders"] if found else {}
     return guard.attempt_stalled, rig.notice(), ph.get("store_max"), ph.get("max_outlet")
 

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:Notifier._show_cold BOOLOP 2a05daae",
+  "killed_by": "tests/features_surface.py",
+  "old": "        issues.set_issue(self._hass, ISSUE_HOUSE_COLD, self._cold.standing and bool(self._cold.readings), entry_id=self._entry_id,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`issues.set_issue(self._hass, ISSUE_HOUSE_COLD, self._cold.standing or bool(self._cold.readings), entry_id=self._entry_id,`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

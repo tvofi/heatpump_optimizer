@@ -26,7 +26,7 @@ from homeassistant.config_entries import ConfigEntryState  # noqa: E402
 from homeassistant.exceptions import ServiceValidationError  # noqa: E402
 from homeassistant.helpers import storage as storage_stub  # noqa: E402
 
-from harness import FakeEntry, FakeHass, Results  # noqa: E402
+from harness import ENTRY_IDS, notice_key, FakeEntry, FakeHass, Results  # noqa: E402
 from heatpump_optimizer import boost as boost_mod  # noqa: E402
 from heatpump_optimizer import const as const_mod  # noqa: E402
 from heatpump_optimizer import services as services_mod  # noqa: E402
@@ -569,10 +569,11 @@ def _disinfection_store_max() -> None:
           and j(58.0, None).notice == "unshown" and j(None, 55.0, "programme_off").notice == "programme_off")
 
     h1, h2 = FakeHass(), FakeHass()
+    ENTRY_IDS.update(("e1", "e2"))
     ln_mod.mark_unreachable(h1, "e1", True, 53.0, 60.0, "store_max", None, store_max_c=55.0)
     ln_mod.mark_unreachable(h2, "e2", True, 53.0, 60.0, "store_max", None, store_max_c=None)
-    i1 = [i[2] for i in getattr(h1, "issues", []) if i[1] == "dhw_legionella_unreachable"][-1]
-    i2 = [i[2] for i in getattr(h2, "issues", []) if i[1] == "dhw_legionella_unreachable"][-1]
+    i1 = [i[2] for i in getattr(h1, "issues", []) if notice_key(i[1]) == "dhw_legionella_unreachable"][-1]
+    i2 = [i[2] for i in getattr(h2, "issues", []) if notice_key(i[1]) == "dhw_legionella_unreachable"][-1]
     check("R3 F3: mark_unreachable sets store_max placeholder only when cause is store_max and value is present",
           lambda: i1["translation_key"] == "dhw_legionella_unreachable_store_max"
           and i1["translation_placeholders"].get("store_max") == "55"

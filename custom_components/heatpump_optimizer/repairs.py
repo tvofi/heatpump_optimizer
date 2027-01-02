@@ -26,10 +26,16 @@ from .const import (
 from .comfort_band import combi_store_keys
 from .currency import adopted_currency, figure_currency
 from .inputs import SETPOINT_SERVICES, write_setpoint
-from .issues import clear_issue
+from .issues import clear_issue, notice_id
 from .price_model import price_feed
 from .schema_lib import vol
-from .setpoint_check import ISSUE_DHW, ISSUE_SPACE
+from .setpoint_check import ISSUE_DHW
+
+
+def _raised_for(data: dict[str, str | int | float | None] | None) -> str | None:
+    """The entry a fixable notice was raised for (``issues.set_issue``), ``None`` for one of the domain's."""
+    entry_id = (data or {}).get("entry_id")
+    return None if entry_id is None else str(entry_id)
 
 
 class DhwSetpointRepairFlow(RepairsFlow):
@@ -52,10 +58,10 @@ class DhwSetpointRepairFlow(RepairsFlow):
         # ``value`` is the target in the entity's own unit (#1513); a notice
         # raised before it existed carries only the degC ``target``.
         value = data.get("value", target)
-        if value is not None and str(entity_id).split(".", 1)[0] in SETPOINT_SERVICES \
+        if entity_id and value is not None and str(entity_id).split(".", 1)[0] in SETPOINT_SERVICES \
                 and not await write_setpoint(self.hass, str(entity_id), float(value)):
             return self.async_abort(reason="not_written", description_placeholders=told)  # the notice stays (D1-s3-03)
-        clear_issue(self.hass, ISSUE_DHW)
+        clear_issue(self.hass, ISSUE_DHW, _raised_for(data))
         return self.async_create_entry(data={})
 
 
@@ -195,12 +201,11 @@ async def async_create_fix_flow(
     issue_id: str,
     data: dict[str, str | int | float | None] | None,
 ) -> RepairsFlow:
-    if issue_id == ISSUE_DHW:
+    entry_id = _raised_for(data)
+    if issue_id == notice_id(ISSUE_DHW, entry_id):
         return DhwSetpointRepairFlow()
-    if issue_id == ISSUE_COMBI_STORE_LAYERED:
+    if issue_id == notice_id(ISSUE_COMBI_STORE_LAYERED, entry_id):
         return CombiStoreRepairFlow()
-    if issue_id == "scenario_external_offer":
+    if issue_id == scenario_offer.ISSUE_EXTERNAL_OFFER:
         return ScenarioExternalOfferRepairFlow()
-    if issue_id == ISSUE_SPACE:
-        return ConfirmRepairFlow()
     return ConfirmRepairFlow()

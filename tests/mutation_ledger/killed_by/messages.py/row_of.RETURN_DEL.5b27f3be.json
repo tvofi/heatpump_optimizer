@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/messages.py:row_of RETURN_DEL 5b27f3be",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return MESSAGES.get(max((k for k in MESSAGES if key.startswith(k)), key=len, default=\"\"), UNLISTED)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

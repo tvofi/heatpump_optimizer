@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:Outbox._wait_over CMP_BOUND b47069d6",
+  "killed_by": "tests/features_surface.py",
+  "old": "        return wait is not None and told.at is not None and not timedelta(0) <= now - told.at < wait",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return wait is not None and told.at is not None and not timedelta(0) < now - told.at < wait`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

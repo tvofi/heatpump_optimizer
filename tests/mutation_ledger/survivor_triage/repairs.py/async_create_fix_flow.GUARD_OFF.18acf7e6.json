@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/repairs.py:async_create_fix_flow GUARD_OFF 18acf7e6",
-  "old": "    if issue_id == ISSUE_SPACE:",
-  "reason": "async_create_fix_flow's ISSUE_SPACE arm returns ConfirmRepairFlow(), and with the guard off control falls through to the final `return ConfirmRepairFlow()` -- runtime behaviour is identical (tests/features.py rc=0 at 25497c4b), but tests/structure.py fails because ISSUE_SPACE becomes an unused import.",
-  "verdict": "equivalent"
-}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/arbiter_record.py:judge_ignored GUARD_OFF 65bc0163",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if held.ignored is not None and not held.retry and (held.ignored in taken or held.ignored not in written):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

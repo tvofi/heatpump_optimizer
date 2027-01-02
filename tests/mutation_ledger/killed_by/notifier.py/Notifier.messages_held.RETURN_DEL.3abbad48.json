@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/notifier.py:Notifier.messages_held RETURN_DEL 3abbad48",
+  "killed_by": "tests/features_surface.py",
+  "old": "        return [self._message([oid]) for oid in held if oid in standing]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}
