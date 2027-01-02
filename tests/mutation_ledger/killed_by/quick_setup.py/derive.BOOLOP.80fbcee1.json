@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/quick_setup.py:derive BOOLOP 80fbcee1",
+  "killed_by": "tests/features_surface.py",
+  "old": "        **{key: answers[key] for key in WOOD_PROBES if wood_tank and answers.get(key)},",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`**{key: answers[key] for key in WOOD_PROBES if wood_tank or answers.get(key)},`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slab_seed.py:tank_read_as_loop CMP_BOUND 641bf0a1",
+  "killed_by": "tests/features_surface.py",
+  "old": "        EntryConfig.from_mapping(config).buffer_tank_volume >= BUFFER_STORE_MIN_VOLUME)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`EntryConfig.from_mapping(config).buffer_tank_volume > BUFFER_STORE_MIN_VOLUME)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

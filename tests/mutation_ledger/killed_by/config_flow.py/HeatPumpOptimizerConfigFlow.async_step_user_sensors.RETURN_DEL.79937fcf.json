@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow.async_step_user_sensors RETURN_DEL 79937fcf",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "        return self.async_show_form(step_id=\"user_sensors\", errors=errors, data_schema=schema)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

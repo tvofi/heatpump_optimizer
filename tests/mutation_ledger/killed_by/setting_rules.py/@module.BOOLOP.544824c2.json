@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setting_rules.py:<module> BOOLOP 544824c2",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "         lambda config: bool(config.get(c.CONF_GRID_FEE_RULES)) and config.get(c.CONF_GRID_FEE_MODE, c.DEFAULT_GRID_FEE_MODE) == grid_fee.MODE_NONE),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`lambda config: bool(config.get(c.CONF_GRID_FEE_RULES)) or config.get(c.CONF_GRID_FEE_MODE, c.DEFAULT_GRID_FEE_MODE) == grid_fee.MODE_NONE),`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=10."
+}

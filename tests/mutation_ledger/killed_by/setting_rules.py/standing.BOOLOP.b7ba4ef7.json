@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/setting_rules.py:standing BOOLOP b7ba4ef7",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return {rule.code: rule.broken(entry) and rule.stands(entry) for rule in RULES if rule.stands is not None}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return {rule.code: rule.broken(entry) or rule.stands(entry) for rule in RULES if rule.stands is not None}`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}
