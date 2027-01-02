@@ -66199,7 +66199,7 @@ R.check(
     "R11-OWNER-FLOWCAP: the option row offers 30 to 70 degC with no default, and a stored 80 widens it and "
     "is named for stored_value_out_of_range; null control: a stored 46 widens nothing",
     len(_fl_row) == 1 and (_fl_row[0].widget.config["min"], _fl_row[0].widget.config["max"]) == (30.0, 70.0)
-    and _fl_row[0].default is _pa_cf._STORED and _fl_fit == [_FL_KEY] and _fl_fit_in == [],
+    and _fl_row[0].default is _pa_cf.STORED and _fl_fit == [_FL_KEY] and _fl_fit_in == [],
     f"{_fl_row=} {_fl_fit=} {_fl_fit_in=}",
 )
 
