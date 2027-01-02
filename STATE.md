@@ -1,2 +1,2 @@
 # State
-Head pushed with review finding F1 repaired (one bisect a row; pinned by a count of looks a row). Left: the long checks again at this head, then the result.
+Head pushed with review findings F1 to F8 repaired. Left: the long checks at this head, then the result.
