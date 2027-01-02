@@ -1,7 +1,8 @@
 INCOMPLETE
 Second reader from the home's side, group R13-SEAM-LIFECYCLE. Read at 02794f2b06 (base 84e9033049), and the production changes from there to
-fc872feaf2, which touch none of the findings. Two probes ran at 02794f2b06 on the finders' rig, without a solve: p_fuse.py and p_slow.py, beside
-this file (they need rig.py and house.py of handoff/audit-r13-find-B4 and the first reviewer's lv.py). All else is by reading. No suite, no gate.
+fc872feaf2, which repair none of the findings. Two probes ran at 02794f2b06 on the finders' rig, without a solve: p_fuse.py and p_slow.py, beside
+this file (they need rig.py and house.py of handoff/audit-r13-find-B4 and the first reviewer's lv.py).
+In both the cause is set by hand: the advice is written into the store, the replay is made to sleep. All else is by reading. No suite, no gate.
 
 ## Findings by weight (none blocking: none of them changes what the pump is told)
 1. Carry R13-INTAKE-R12-RESIDUE#84 is half built. By path. Who: anyone who changes a set point. The entry reloads and the old plan is
