@@ -16,7 +16,7 @@ The production rule is imported, never re-implemented (tests/README.md).
 Perturbation: `pair 1f7c59ebc4 333aba9074` (#3651's main and #3635's head,
 the #3661 collision) prints `tools/audit/seat/orchestrator_tick.py
 ['SEAT_WINDOW_MIN']`; the same read with the hotfix's text is clean.
-Exit 0 always: an enumerator, not a gate.
+Exit 0 but on a usage error: an enumerator, not a gate.
 """
 import importlib.util
 import subprocess
