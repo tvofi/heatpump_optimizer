@@ -208,6 +208,10 @@ TEMPLATES: dict[str, dict[str, str]] = {
 ZERO_ENERGY_REASONS = IDLE_REASONS
 
 
+def _empty_totals() -> dict[str, float]:
+    return {"kwh": 0.0, "sek": 0.0, "hours": 0.0}
+
+
 def group_by_reason(
     powers: list[float],
     prices: list[float],
@@ -241,7 +245,7 @@ def group_by_reason(
             if kwh - solar > 1e-9:
                 parts.append((REASON_SCHEDULED, kwh - solar, p * price * dt_hours - solar * export_price))
         for code, energy, money in parts:
-            entry = groups.setdefault(code, {"kwh": 0.0, "sek": 0.0, "hours": 0.0})
+            entry = groups.get(code) or groups.setdefault(code, _empty_totals())
             entry["kwh"] += energy
             entry["sek"] += money
             entry["hours"] += dt_hours
@@ -274,9 +278,7 @@ def build(
             export_price,
         )
         for reason, entry in groups.items():
-            into = merged.setdefault(
-                reason, {"kwh": 0.0, "sek": 0.0, "hours": 0.0}
-            )
+            into = merged.get(reason) or merged.setdefault(reason, _empty_totals())
             into["kwh"] += entry["kwh"]
             into["sek"] += entry["sek"]
             # Hours are WALL CLOCK, so they do not add across channels the

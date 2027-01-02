@@ -25,6 +25,7 @@ from . import mixing_valve
 from . import const
 from .const import FREQ_MODE_CONTROL, FREQ_MODE_OBSERVE, finite_float, typed_number
 from .plan_step import PLAN_STEP_MINUTES
+from .setting_ranges import readers_in_use
 from .zone_groups import ZoneGroupSpec, is_valid_group_id, validate_zone_groups_payload
 
 _LOGGER = logging.getLogger(__name__)
@@ -704,11 +705,13 @@ def factory_settings(
     so the defaults have one home. The topology a dropped key implied -- the
     caller's parsed parameters, ``two_zone`` ``dhw`` ``wood`` -- is pinned
     first: an auto-mode house is two-zone by its zone masses, and dropping
-    those would make it single-zone; the DHW and wood flags likewise.
+    those would make it single-zone; the DHW and wood flags likewise. A mode
+    that reads an assigned entity stays with it (``setting_ranges.READ_BY``):
+    the entity is kept, and its default would leave it unread.
     """
     pinned = dict(zip(FACTORY_PINNED, (const.TWO_ZONE_MODE_ON if two_zone else const.TWO_ZONE_MODE_OFF, dhw, wood)))
     data_side, options_side = with_settings((data, {**options, **pinned}), ({}, {}))
-    return placed({**data_side, **options_side})
+    return placed({**data_side, **options_side, **readers_in_use({**data, **options})})
 
 
 #: The fields only one topology reads. On two zones every reader takes the

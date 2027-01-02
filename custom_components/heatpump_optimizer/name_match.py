@@ -144,6 +144,9 @@ def family(unit: str | None) -> str | None:
     return None
 
 
+_TEMPERATURE_SENSOR = Role(("sensor",), ("temperature",), "temperature")
+_TEMPERATURE_NUMBER = Role(("number",), (), "temperature")
+
 #: The roles the fallback can reach: a role is here only when its option reads
 #: a physical quantity, and every one of these is also the unit a Home
 #: Assistant state already carries, so the resolved scale is 1.0.
@@ -153,19 +156,17 @@ def family(unit: str | None) -> str | None:
 #: mode and the flag slots (no unit), and the capacity-limited switch. A name
 #: is no evidence for any of them.
 ROLE_FILTERS: dict[str, Role] = {
-    CONF_OUTDOOR_TEMP_ENTITY: Role(("sensor",), ("temperature",), "temperature"),
-    CONF_DHW_TEMP_ENTITY: Role(("sensor",), ("temperature",), "temperature"),
-    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: Role(
-        ("sensor",), ("temperature",), "temperature"),
-    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: Role(
-        ("sensor",), ("temperature",), "temperature"),
+    CONF_OUTDOOR_TEMP_ENTITY: _TEMPERATURE_SENSOR,
+    CONF_DHW_TEMP_ENTITY: _TEMPERATURE_SENSOR,
+    CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: _TEMPERATURE_SENSOR,
+    CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: _TEMPERATURE_SENSOR,
     CONF_COMPRESSOR_FREQ_SENSOR: Role(("sensor",), ("frequency",), "frequency"),
     # The GCHV package's own roles, which a device may carry as a set-point
     # entity instead: register 404 is the hot water set-point, 405 the
     # anti-legionella set-point and 406 the hot water minimum.
-    "r404": Role(("number",), (), "temperature"),
-    "r405": Role(("number",), (), "temperature"),
-    "r406": Role(("number",), (), "temperature"),
+    "r404": _TEMPERATURE_NUMBER,
+    "r405": _TEMPERATURE_NUMBER,
+    "r406": _TEMPERATURE_NUMBER,
     # The package's unit-capacity reading, which the plan's power figure is
     # derived from. A rating, so a measured power or an energy total is not it.
     "unit_capacity": Role(("sensor",), (), "power"),

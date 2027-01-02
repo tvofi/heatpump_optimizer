@@ -17,10 +17,14 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any, Final
 
 from . import presets
-from .const import finite_float
+from .const import (
+    BUFFER_STORE_MIN_VOLUME, CONF_BUFFER_TANK_TEMP_ENTITY, CONF_FLOOR_RETURN_TEMP_ENTITY, CONF_MIXING_VALVE_MODE, finite_float,
+)
 from .drift import stored_instant, utc_elapsed_seconds
+from .entry_config import EntryConfig
 from .emitters import Slab, loop_stopped as loop_stopped, slabs
 from .freq_control import defrost_interval
+from .mixing_valve import is_throttling
 
 if TYPE_CHECKING:
     from .thermal_model import ThermalParameters
@@ -47,6 +51,19 @@ REFUSED_DEFROST: Final = "defrost"
 REFUSED_NO_FLOW: Final = "no_flow"
 
 
+def tank_read_as_loop(config: Any) -> bool:
+    """Whether one sensor is named both for the buffer tank and for the floor loop's return, on a plant where the two
+    are different water (D15-s2-80).
+
+    They are behind a blending valve, and around a tank large enough to be a store. A small tank without a valve may sit
+    in the return pipe itself, where one sensor does read both, so there the pair is allowed.
+    """
+    loop = config.get(CONF_FLOOR_RETURN_TEMP_ENTITY)
+    apart = is_throttling(config.get(CONF_MIXING_VALVE_MODE)) or (
+        EntryConfig.from_mapping(config).buffer_tank_volume >= BUFFER_STORE_MIN_VOLUME)
+    return bool(loop) and loop == config.get(CONF_BUFFER_TANK_TEMP_ENTITY) and apart
+
+
 def above_room_limit(config: Any, params: Any) -> float:
     """How far above the room this install's loop return may read, K.
 
@@ -56,8 +73,11 @@ def above_room_limit(config: Any, params: Any) -> float:
     the heating curve's flow temperature. Any other store is a floor's, whatever
     the emitter answer says, and :data:`SLAB_SEED_MAX_ABOVE_ROOM_K` holds. So it
     does where the model sends the pump's heat past that store, with zone groups
-    or radiators alone on two floors: a reading there would add heat to nothing.
+    or radiators alone on two floors: a reading there would add heat to nothing. A sensor that is the tank's
+    (:func:`tank_read_as_loop`) says nothing of the loop, however close to the room it reads: no reading is under the limit.
     """
+    if tank_read_as_loop(config):
+        return -math.inf
     house = presets.preset_from_config(config, config)
     fed = not params.zone_groups and not (params.two_zone_enabled and (params.radiator_power_fraction >= 1.0 or house.upper_emitter in (presets.EMITTER_RADIATORS,)))
     radiators = (fed and house.lower_emitter == presets.EMITTER_RADIATORS

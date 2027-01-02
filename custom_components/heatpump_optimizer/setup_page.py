@@ -20,9 +20,16 @@ APPLY_STEP = "setup_check_apply"
 #: The page that asks the building questions, the emitters among them, and the one that asks what is on the power meter.
 _BUILDING, _METER = "building_preset", "entities_pump"
 _STATES = (setup_check.QUESTION, setup_check.FITS, setup_check.UNCHECKED)
-_CONFIRM_SCHEMA = vol.Schema({vol.Required("confirm", default=False): selector.BooleanSelector()})
 _Validate = Callable[[dict[str, Any], dict[str, Any]], tuple[dict[str, str], dict[str, Any]]]
 _NOTE_REFUSALS = frozenset({"transient_ceiling_cap", "out_of_widget_range", "still_learning", "cop_unmeasured", "scale_at_limit"})
+
+
+def confirm_field() -> dict[Any, Any]:
+    """The explicit confirmation a form asks for before it acts."""
+    return {vol.Required("confirm", default=False): selector.BooleanSelector()}
+
+
+_CONFIRM_SCHEMA = vol.Schema(confirm_field())
 
 
 async def proposals(hass: HomeAssistant, proposed: Mapping[str, str]) -> str:
@@ -242,5 +249,5 @@ def bind_steps(cls: type[Any], nodes: Sequence[Any], fields: Sequence[Any], vali
     """Attach the set-up check, confirm step, and all four ``take_over_<key>`` steps to ``cls``."""
     cls.async_step_setup_check = check_step(nodes, fields, validate)
     cls.async_step_setup_check_apply = apply_step(nodes, validate)
-    for key in setup_check.SUGGESTED_SPECS:
+    for key in setup_check.SUGGESTED_KEYS:
         setattr(cls, f"async_step_take_over_{key}", take_over_step(key, nodes, validate))

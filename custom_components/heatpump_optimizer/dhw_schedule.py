@@ -76,6 +76,7 @@ _TIME_RE = re.compile(r"^(\d{1,2})(?::(\d{1,2}))?$")
 # Full-day window used when the user asks for "always available".
 FULL_DAY: Window = (0.0, 24.0)
 
+_WEEKDAYS = (0, 1, 2, 3, 4)
 #: Two-letter day tokens, Monday-first to match ``datetime.weekday()``.
 _DAY_TOKENS = ("mo", "tu", "we", "th", "fr", "sa", "su")
 
@@ -123,7 +124,7 @@ def _parse_day_selector(token: str) -> list[int]:
         return list(range(7))
     # Case-insensitive tokens: selectors are typed by humans.
     if t == "weekdays":
-        return [0, 1, 2, 3, 4]
+        return list(_WEEKDAYS)
     if t in ("weekend", "weekends"):
         return [5, 6]
     m = _DAY_SELECTOR_RE.match(t)
@@ -152,7 +153,7 @@ def format_day_selector(days: list[int]) -> str:
     if len(days) == 7:
         return "daily"
     ordered = sorted(set(days))
-    if ordered == [0, 1, 2, 3, 4]:
+    if ordered == list(_WEEKDAYS):
         return "weekdays"
     if ordered == [5, 6]:
         return "weekend"

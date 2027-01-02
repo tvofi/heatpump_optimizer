@@ -31,18 +31,17 @@ from typing import Any
 
 import numpy as np
 
-from .const import finite_float
+from .const import CONF_COMFORT_WEIGHT, finite_float
 from .drift import utc_elapsed_seconds
 from .drift import stored_instant
 from .payload import ComfortLearning
+from .setting_ranges import option_range
 
 _LOGGER = logging.getLogger(__name__)
 
-# Bounds on the learned value. Outside these the optimizer either ignores price
-# entirely or ignores comfort entirely, and neither is a preference anyone
-# actually holds.
-COMFORT_WEIGHT_MIN = 1.0
-COMFORT_WEIGHT_MAX = 40.0
+#: Bounds on the learned value: what the settings offer, so turning learning on
+#: leaves every weight the user may enter as it is (D7-s3-02).
+COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX = option_range(CONF_COMFORT_WEIGHT)
 
 # How fast the value moves per unit of net evidence. Deliberately small: this
 # is a preference, not a measurement, and a wrong step is felt directly.

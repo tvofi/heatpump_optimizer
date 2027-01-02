@@ -343,6 +343,8 @@ async def async_setup_entry(
     unknown = unknown_kinds(config)
     (await _async_lazy(hass, "issues")).set_issue(
         hass, "emitter_kind_unknown", bool(unknown), placeholders={"kinds": ", ".join(unknown)}, entry_id=entry.entry_id)
+    for fault, held in (await _async_lazy(hass, "setting_rules")).standing(config).items():
+        (await _async_lazy(hass, "issues")).set_issue(hass, f"setting_{fault}", held, entry_id=entry.entry_id)
     # The pump's fault record (R11-OWNER-FAULT-TEXT): its own listener and store.
     await (await _async_lazy(hass, "fault_log")).async_setup(
         hass, entry, EntryConfig.from_mapping(config), coordinator.tasks.spawn)

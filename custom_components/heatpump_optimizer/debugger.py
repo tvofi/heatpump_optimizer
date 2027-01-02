@@ -520,6 +520,11 @@ def collection_window(rows: list[dict[str, Any]], now: datetime) -> dict[str, An
     }
 
 
+def _elapsed_ms(began: float) -> float:
+    """Milliseconds since ``began``, a ``time.monotonic`` reading."""
+    return round((time.monotonic() - began) * 1000.0, 1)
+
+
 async def _solver_smoke(coordinator: Any, rows: list[dict[str, Any]]) -> dict[str, Any]:
     """One what-if solve with no override, which the live plan should equal.
 
@@ -531,7 +536,7 @@ async def _solver_smoke(coordinator: Any, rows: list[dict[str, Any]]) -> dict[st
     began = time.monotonic()
     result = await coordinator.async_simulate({}, limited=False)
     return {
-        "wall_ms": round((time.monotonic() - began) * 1000.0, 1),
+        "wall_ms": _elapsed_ms(began),
         "error": result.get("error"),
         "cost_delta": result.get("cost_delta"),
         "week_solve_ms": spread(
@@ -563,7 +568,7 @@ async def run_self_tests(
             outcome = {"error": "timeout"}
         except Exception as err:  # noqa: BLE001 - one broken self-test must not hide the rest
             outcome = {"error": repr(err)}
-        out[name] = {**outcome, "ms": round((time.monotonic() - began) * 1000.0, 1)}
+        out[name] = {**outcome, "ms": _elapsed_ms(began)}
     return out
 
 
@@ -1119,12 +1124,7 @@ def async_command(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, acti
     if collector is None or (action == "stop" and collector.final):
         if action == "status":
             return dict(_IDLE)
-        raise ServiceValidationError(
-            f"No debug collection is running for {entry.entry_id}",
-            translation_domain=DOMAIN,
-            translation_key="debug_collect_inactive",
-            translation_placeholders={"entry_id": entry.entry_id},
-        )
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="debug_collect_inactive", translation_placeholders={"entry_id": entry.entry_id})
     if action == "stop":
         collector.finalize(entry.runtime_data)
     elif action == "start" and collector.final:
