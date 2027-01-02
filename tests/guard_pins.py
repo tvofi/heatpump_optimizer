@@ -18205,7 +18205,9 @@ def _r12_late_repairs_pins() -> dict[str, bool]:
     _v_np = _lr_np.diagnostics_view(_p_combi_out)
     _lr_badcnt = el.EmitterLearner(); _lr_badcnt.load({**_lr_src.as_dict(), "count": True}, _p_mig, metered=True)
     # emitter_learning.py:807 (REST Note 8: exact 15% boundary keeps residuals, >15% clears & uses post-update scale)
-    _lr_res = el.EmitterLearner(); _lr_res.ensure_specs(_p_mig)
+    # Radiators: no modelled slab adds its own error to the window's.
+    _lr_res = el.EmitterLearner(); _lr_res.ensure_specs(ThermalParameters(
+        mixing_valve_mode="manual", buffer_tank_volume=500.0, lower_floor_emitter="radiators", zone_emitters=(("house", (em.Emitter("radiators"),)),)))
     _lr_res.on_residuals = [0.25]; _lr_res.off_residuals = [-0.25]
     # Exact 15% IEEE-754 step (0.2 -> 0.23, |0.23 - 0.2| == 0.15 * 0.2): must NOT clear existing residuals
     _s_res = el.make_sample(_p_mig, 1.0, tank_c=40.0, outlet_c=35.0, rooms_c=(21.0,), outdoor_c=-5.0,
