@@ -800,6 +800,9 @@
     "pause_end_not_ahead": {
       "message": "The end of the pause must lie ahead."
     },
+    "pause_is_off": {
+      "message": "The optimizer is off already. Choose a mode first."
+    },
     "pause_room_too_cold": {
       "message": "A thermometer reads the room at the lowest temperature this house is allowed, so a pause would end at once. Choose Off if the optimizer is to stay out anyway."
     }

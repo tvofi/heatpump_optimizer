@@ -52,15 +52,12 @@ def _too_cold(coord: Any, now: datetime) -> bool:
     return boost.room_at_lowest(coord.comfort_floors_c(now)[0], coord.arbiter_inputs())
 
 
-def comes_back(chosen: str, wish: wishes.Wish | None) -> str:
-    """The mode after ``wish``: the one chosen, Auto where a pause is pressed in Off."""
-    return MODE_AUTO if wish is not None and chosen == MODE_OFF else chosen
-
-
 def put(coord: Any, wish: wishes.Wish | None, now: datetime) -> Awaitable[None]:
     """``wish`` in place of the pause and of an earlier one's notice, and the save still to be awaited. Refused where it would end at once."""
     book = wishes.book_of(coord)
     if wish is not None:
+        if coord.mode == MODE_OFF and wish_of(coord) is None:
+            raise _refusal("pause_is_off", "The optimizer is off already: choose a mode first")
         if wish.ended(now):
             raise _refusal("pause_end_not_ahead", "The end of the pause must lie ahead")
         if _too_cold(coord, now):

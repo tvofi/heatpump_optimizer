@@ -1,7 +1,7 @@
 """The pause on the real entry: what is given back, when it ends, what ends it, and what a stop of Home Assistant leaves.
 
 command: PYTHONPATH=tests/hastub python3 spike/pause_runs.py <section> ...   (needs the finder's D17/s3/rig.py)
-sections: press away others window gap inflight turnon crash restart cold line prices; each prints its own table.
+sections: press away others window gap inflight turnon inoff crash restart cold line prices; each prints its own table.
 """
 import os, sys  # noqa: E401
 sys.path.insert(0, "dev/audit/rounds/round13/D17/s3")
@@ -331,6 +331,29 @@ async def _turnon(mode, which):
     await ent.async_turn_on()
     await r.drain(); await r.settle()
     return f"paused {paused}, turned on {after}, turned off and on without a pause {r.c.mode} {r.errors[:1]}"
+
+
+async def _inoff(which):
+    """Pressed while the optimizer is off, then taken back: refused, nothing chosen and nothing written."""
+    r = await booted("off")
+    writes(r)
+    try:
+        if which in ("switch",):
+            await r.ents["switch.pause"].async_turn_on()
+        else:
+            await r.ents["datetime.pause_until"].async_set_value(r.now + timedelta(hours=3))
+        said = "accepted"
+    except Exception as err:  # noqa: BLE001
+        said = f"refused {getattr(err, 'translation_key', err)!s}"
+    await r.drain(); await r.settle()
+    await r.ents["switch.pause"].async_turn_off()
+    await r.drain(); await r.settle()
+    return f"{said}; after the second tap mode {r.c.mode}, written {writes(r)}"
+
+
+def inoff():
+    for which in ("switch", "time"):
+        print(f"in Off, {which:7s}: {asyncio.run(_inoff(which))}")
 
 
 def turnon():

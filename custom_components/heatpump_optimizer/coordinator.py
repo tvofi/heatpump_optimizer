@@ -4172,7 +4172,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Choose the operation mode (None: as chosen), once the startup loads have landed (R6); Off until a pause ``after`` which it runs ends."""
         await self._accuracy_store.async_wait_for_read()
         was, saved = self.mode, pause.put(self, after, dt_util.now())
-        self._mode = mode or pause.comes_back(self._mode, after)  # before the await: a choice made while Off restores is the newer one (#4751)
+        self._mode = mode or self._mode  # before the await: a choice made while Off restores is the newer one (#4751)
         await saved  # the record first: a stop during the hand-back goes on with it
         await self.mode_moved(was)
         _LOGGER.info("Operation mode set to: %s", self._mode)
