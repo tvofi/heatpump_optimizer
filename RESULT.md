@@ -27,13 +27,13 @@ Newest head when written: 1660b4bd65. Of the files the findings rest on, changed
 - No other branch in flight adds a use of a name removed here (`carnot_ratio`, `priced`, `run_sequentially`, `assign_dropping_stamp`): counted by grep in production code, not in tests.
 - 229 walks from odd openings on both trees (tanks unread, cold or over their ceiling, rooms at 5 or 35 degrees, a missing outdoor or free-heat value, a second source, 1 to 100 steps): all equal to the bit in every track. In a first run 62 of the 183 with a missing value differed; run twice more they are equal; the cause of that first difference is not found.
 
-## Suspected, not settled
+## Two suspicions, looked up
 
-- The tank's track without a valve, and the flows a plant has not, are now read-only views. Whether anything writes into them is unread.
-- `_prepared_plant` now compares every compared field at each step. A field holding an array would raise there; whether one exists is unread.
+- The tank's track without a valve and the flows a plant has not are read-only views now: no production line writes into a run's track (by grep), and of 500 odd walks, with and without a valve, 97 raised at 5622f51bc1.
+- `_prepared_plant` compares every compared field at each step; a field holding an array would raise. None of the 110 holds one, by type and by value in a house with a valve, a wood tank and two floors.
 
 ## Unread
 
-- The changes in guard_pins, features_plan and features_model, the mutation rows, `house_tracks`, `solve_lead`, the store loader, and every commit after 5622f51bc1.
+- The changes in guard_pins, features_plan and features_model, the mutation rows, `house_tracks`, `solve_lead`, the store loader, and every commit after 5622f51bc1; the newest head changes `zone_physics.py`, `valve_store.py`, `cop_law.py`, the list and its budgets.
 
-Left: send findings 1 and 2 to the builder; walk the eight homes hour by hour (only the slow computer and the update day were played); settle the two suspicions; look for the same repeated work in the hot-water program and in houses without a valve.
+Left: send findings 1 and 2 to the builder (not sent); walk the eight homes hour by hour (only the slow computer and the update day were played); read the commits after 5622f51bc1; look for the same repeated work in the hot-water program and in houses without a valve.
