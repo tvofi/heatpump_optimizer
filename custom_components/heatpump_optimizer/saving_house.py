@@ -3,8 +3,8 @@
 Kept as its gap to the real house, K per store: what the model did not foresee (a window,
 guests, a loss it has wrong) then happens to both, and a house run as the thermostat would
 run it has no gap and states no saving. Two parts of it follow from how warm the house was run and are
-not shared: a large loss in a house warmer than the thermostat's, and a room that answers quicker or
-slower than the model says. One settled interval moves it one step; the ledger
+not shared: a large loss in a house warmer than the thermostat's, and the part of a room's move
+that follows from its answering quicker than the model says. One settled interval moves it one step; the ledger
 stores it (``MonthlyLedger.house``) beside the lines it books.
 """
 from __future__ import annotations
@@ -12,7 +12,7 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, Any, Mapping, NamedTuple, Sequence
+from typing import TYPE_CHECKING, Any, Mapping, NamedTuple
 
 import numpy as np
 
@@ -33,13 +33,16 @@ _OPENED_K = 0.3
 #: How long an interval teaches the room's pace, h, and the spread (K squared) below which it teaches little.
 _PACE_H, _PACE_RIDGE = 240.0, 0.1
 
+#: A room six times as quick as its model is a wrong reading.
+_QUICKEST = 5.0
+
 #: Colder than any zone it could feed: the thermostat's house has no wood.
 _NO_WOOD_C = 0.0
 
 Gap = Mapping[str, Any]
 
-#: Nothing known of the room's pace: the running sums of ``_told``.
-NO_PACE = (0.0,) * 5
+#: Per room, the five running sums of ``_told``.
+Pace = list[list[float]]
 
 
 class Step(NamedTuple):
@@ -48,7 +51,7 @@ class Step(NamedTuple):
     gap: dict[str, Any]
     kw: float
     stored_kwh: float
-    pace: list[float]
+    pace: Pace | None
 
 
 def _plus(a: Any, b: Any, sign: float = 1.0) -> Any:
@@ -75,23 +78,26 @@ def _rooms(opt: HeatPumpOptimizer) -> tuple[str, ...]:
     return ("upper_floor_temperature", "lower_floor_temperature") if opt.model.params.two_zone_enabled else ("room_temperature",)
 
 
-def _quicker(pace: Sequence[float]) -> float:
-    """How much more a room moves than the model says, as a share: the surprise's slope on the modelled change."""
-    n, x, y, xx, xy = pace
-    return 0.0 if n < 1.0 else min(5.0, max(-0.9, (xy - x * y / n) / (xx - x * x / n + _PACE_RIDGE)))
+def _quicker(pace: Pace) -> np.ndarray:
+    """Per room, how much more it moves than the model says, as a share: the surprise's slope on the modelled change.
+    A room that moves less is left at 0: the saving then reads low, never high."""
+    n, x, y, xx, xy = np.asarray(pace, dtype=float)
+    n = np.maximum(n, 1.0)
+    return np.clip((xy - x * y / n) / (xx - x * x / n + _PACE_RIDGE), 0.0, _QUICKEST)
 
 
-def _told(pace: Sequence[float], change: np.ndarray, surprise: np.ndarray, hours: float) -> list[float]:
+def _told(pace: Pace, change: np.ndarray, surprise: np.ndarray, hours: float) -> Pace:
     """``pace`` after one more interval; one where a window opened teaches nothing."""
     if surprise.min() < -_OPENED_K:
-        return list(pace)
-    fresh = (change.size, change.sum(), surprise.sum(), (change * change).sum(), (change * surprise).sum())
-    return [old * math.exp(-hours / _PACE_H) + float(new) for old, new in zip(pace, fresh)]
+        return pace
+    fresh = np.array([np.ones_like(change), change, surprise, change * change, change * surprise])
+    kept: Pace = (np.asarray(pace, dtype=float) * math.exp(-hours / _PACE_H) + fresh).tolist()
+    return kept
 
 
 def step(
     opt: HeatPumpOptimizer, gap: Gap, opening: ThermalState, closing: ThermalState, plan: Mapping[str, Any],
-    hours: float, target: Any, *, fire: bool, fuel_kw: float, source: SourceStep | None = None, pace: Sequence[float] = NO_PACE,
+    hours: float, target: Any, *, fire: bool, fuel_kw: float, source: SourceStep | None = None, pace: Pace | None = None,
 ) -> Step:
     """Both houses over one interval, under ``plan``'s weather: the real one as it was commanded, the other under
     its thermostat. While a fire heats the real house its surprise is the fire's, not both houses'."""
@@ -114,13 +120,15 @@ def step(
         modelled, was, shut, other_was, other = (
             np.hstack([np.asarray(vars(s)[name], dtype=float) for name in _rooms(opt)]) for s in (foreseen, opening, closing, start, end))
         change, surprise, apart = modelled - was, shut - modelled, other - modelled
+        if pace is None or len(pace[0]) != change.size:
+            pace = [[0.0] * change.size] * 5
         kept = np.where((surprise < -_OPENED_K) & (apart < 0.0), np.maximum(surprise, apart), 0.0)
         kept -= _quicker(pace) * (other - other_was - change)
         pace, left = _told(pace, change, surprise, hours), iter((apart - kept).tolist())
         moved |= {name: [next(left) for _ in k] if isinstance(k := moved[name], list) else next(left) for name in _rooms(opt)}
     heat = opt._stored_thermal_energy
     gained = heat(_without_wood(closing)) - heat(_without_wood(opening)) - heat(beside(closing, moved)) + heat(start)
-    return Step(moved, float(np.mean(kw)), gained, list(pace))
+    return Step(moved, float(np.mean(kw)), gained, pace)
 
 
 def settled(house: dict[str, Any] | None, opt: HeatPumpOptimizer, pending: Mapping[str, Any], closing: ThermalState,
@@ -139,7 +147,7 @@ def settled(house: dict[str, Any] | None, opt: HeatPumpOptimizer, pending: Mappi
     fuel_kw = sum(float(kw) for kw, _cost in (pending.get("fuel") or {}).values() if kw is not None)
     source, known = ran
     now = step(opt, gap, opening, closing, {**diag["planned"], "valve_target": pending.get("valve_target")}, hours, target,
-               fire=pending.get("wood_heated") is True or not known, fuel_kw=fuel_kw, source=source, pace=(house or {}).get("pace") or NO_PACE)
+               fire=pending.get("wood_heated") is True or not known, fuel_kw=fuel_kw, source=source, pace=(house or {}).get("pace"))
     return {**pending, "reference_house": {"at": utc_shift(when, timedelta(hours=hours)).isoformat(), "gap": now.gap, "pace": now.pace},
             "baseline_kw": now.kw + float(pending.get("reference_dhw_kw") or 0.0), "stored_kw_th": now.stored_kwh / hours}
 

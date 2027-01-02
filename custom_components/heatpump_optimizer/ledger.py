@@ -574,8 +574,9 @@ def _clean_house(raw: Any) -> dict[str, Any] | None:
     """The stored thermostat's house, whole or not at all: an unreadable one starts anew."""
     try:
         gap = {str(k): [_leaf(x) for x in v] if isinstance(v, list) else _leaf(v) for k, v in raw["gap"].items()}
-        pace = [_leaf(x) for x in raw["pace"]]
-        return {"at": str(raw["at"]), "gap": gap, "pace": pace} if len(pace) == 5 else None
+        pace = raw["pace"] and [[_leaf(x) for x in row] for row in raw["pace"]]
+        whole = pace is None or len(pace) == 5 and len({len(row) for row in pace}) == 1
+        return {"at": str(raw["at"]), "gap": gap, "pace": pace} if whole else None
     except (TypeError, ValueError, KeyError, AttributeError, OverflowError):
         return None
 
