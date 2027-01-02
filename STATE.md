@@ -1,10 +1,10 @@
 # State, R13-SEAM-LEARN-EVIDENCE
 
-Code: `handoff-wip/r13-learn-evidence` at 4c7fd0635c (two commits on `handoff-wip/r13-learner-laws-wip` d9b0998dd0, coordinator.py alone in the last); the same tree with its history on `handoff-wip/r13-learn-evidence-wip`. Edit on the wip twin, then rebuild the two commits from its tree: the first is the tree with the base's coordinator.py, the second the tree itself.
+Code: `handoff-wip/r13-learn-evidence` at 9b480a0796 (two commits on `handoff-wip/r13-learner-laws-wip` d9b0998dd0, coordinator.py alone in the last); the same tree with its history on `handoff-wip/r13-learn-evidence-wip`. Edit on the wip twin, then rebuild the two commits from its tree: the first is the tree with the base's coordinator.py, the second the tree itself.
 
 ## Done
 
-- All production parts, docs, 44 checks at the end of tests/features_model.py, the harness dev/audit/harnesses/r13_learn_evidence.py, structure re-recorded lower. The design review's three carries are built.
+- All production parts, docs, 45 checks at the end of tests/features_model.py, the harness dev/audit/harnesses/r13_learn_evidence.py, structure re-recorded lower. The design review's three carries are built.
 - Live review L1 to L12 and the second reader's charge-between-two-reads finding answered, each with a check that fails without it. Run again on both trees with the reviewer's own probes: twowords, drops (every drop pattern equals the base), pairlost (1.000 after a replaced meter, 0.997 four days on). needless.py was not on the probe branch when looked for; the table `_LE_INSTALLS` holds its cases.
 - The predecessor's two later states (59395ad308, 44c950a210) are merged; where its new drift gates and `passed` meet, a passing state still leaves the promises standing.
 
@@ -24,7 +24,7 @@ Code: `handoff-wip/r13-learn-evidence` at 4c7fd0635c (two commits on `handoff-wi
 
 ## Left, in order
 
-0. Frozen at 4c7fd0635c; its gate is running.
+0. Frozen at 9b480a0796; its gate is running.
 1. tests/features.py, tests/features_model.py and tests/entities.py on the head (see "Open runs").
 2. The full scoped gate on the head: take the lease, `GATE_SCOPE=auto GOLDEN_MODE=drift ./tests/run.sh`, about 55 minutes.
 3. `python3 tests/mutation_table.py --scope changed --base origin/handoff-wip/r13-learner-laws-wip --pin-killed`; about 107 added sites. What is not driven is named under "Unpinned sites" in the body.
@@ -34,4 +34,4 @@ Code: `handoff-wip/r13-learn-evidence` at 4c7fd0635c (two commits on `handoff-wi
 
 R13-COP-LEARNER: one reading a cycle, the COP slope's default, unconfirmed self-modulating readings. R13-LEARNER-LAWS: unknown gains. R12-SIMPLIFY-P11: the removed code still on main. R13-EMITTER-KNOWN: the valve's false shift, the emitter record's count rule. Two live-bundle figures are unmeasured: their texts are not in the tree.
 
-From the predecessor's own commits: `tests/closure.py no-copies` refuses `_in_band` in tests/features.py (the name of snapshots._in_band, new in 44c950a210), and the comment ratchet counts three sentences over 40 words: draw_range.running_kw, drift.DriftDays.follow and drift.DriftDays.closed_day_error.
+From the predecessor's own commits: `tests/closure.py no-copies` refuses `_in_band` in tests/features.py (the name of snapshots._in_band, new in 44c950a210), and the comment ratchet counts three sentences over 40 words: draw_range.running_kw, drift.DriftDays.follow and drift.DriftDays.closed_day_error. Typing counts one error more: `_aperture_slope` in fabric_learning.py returns Any (d9b0998dd0).
