@@ -81,6 +81,8 @@ def one(job):
             goal=float(want[q]); day=P[k-q:k-q+48]; r=np.argsort(np.argsort(day,kind="stable"),kind="stable")[q]
             aim=goal+(0. if ctl=="plain" else o["up"] if r<16 else -o["down"] if r>=32 else 0.)
             kw=float(np.mean(opt._compute_baseline_power(ser(x,y),s,.25,np.full(2,aim),start=s)[0]))
+            if o.get("vt"): vt=aim; kw=kw if r>=16 else min(opt.model.params.max_electrical_power,kw*1.5+.5)
+            if SRC and (r>=24 or ctl=="plain"): src=SRC.at(0); kw*=.5
         tkw=float(np.mean(opt._compute_baseline_power(ser(x,y),t,.25,np.full(2,goal),start=t)[0]))
         held=float(np.mean(opt._compute_baseline_power(ser(x,y),s,.25,np.full(2,goal))[0]))
         pred=s
@@ -90,6 +92,7 @@ def one(job):
         pend={"when":when,"diag":{"state":s,"planned":{"electrical_power":kw,"outdoor_temp":x,"wind_speed":wind,"precipitation":0.,"solar_radiation":y,"external_heat_kw":0.,"humidity":None}},
               "reference_target":goal,"reference_dhw_kw":WATER,"comfort_kw":0.,"steady_cop":cop,"power":kw+WATER,"spot_price":pr,"grid_fee":0.,"wood_heated":None}
         so=opt
+        if o.get("fuel") and gas>0: pend["fuel"]={"hybrid":[gas,GP]}
         if o["fix"]:  # the same step told what was really commanded
             so=copy.copy(opt); so.model=copy.copy(opt.model); sim=type(opt.model).simulate_step
             so.model.simulate_step=lambda *A,_m=so.model,**K:sim(_m,*A,**K,**({"valve_target":vt,"source":src} if "external_heat_kw" in K else {}))
@@ -108,6 +111,9 @@ def one(job):
 
 W={"opens":23.}
 SETS={
+"solved":[("jan, the solver's own plan","jan","mine","solver",{"days":8}),("jan, solver, model as house (null)","jan","exact","solver",{"days":8}),("apr, solver, opens 23","apr","mine","solver",{"days":8,"opens":23.}),("jan, solver, seed 5","jan","mine","solver",{"days":8,"seed":5})],
+"fuel":[(f"{1+z}z gas, its kW in the fuel entry","jan","exact","shift",{"fuel":1,"conf":{**{"buffer_tank_volume":500.,"mixing_valve_mode":"manual","gas":True},"two_zone":z}}) for z in(False,True)]+[("apr +1/-1 opens 23, 2nd seed","apr","mine","shift",{"opens":23.,"seed":5}),("apr +2/-1 opens 23, 2nd seed","apr","mine","shift",{"opens":23.,"up":2.,"seed":5}),("jul shift 2nd seed","jul","mine","shift",{"opens":23.,"seed":5}),("jul shift +2 opens 23","jul","mine","shift",{"opens":23.,"up":2.})],
+"fast":[(f"{n}{' told' if f else ''}","jan","exact","shift",{"fix":f,"conf":{**c,"two_zone":z},**e}) for z in(False,True) for n,c,e in((f"{1+z}z written valve",{"buffer_tank_volume":500.,"mixing_valve_mode":"smart_write","mixing_valve_write_entity":"number.v"},{"vt":1}),(f"{1+z}z gas",{"buffer_tank_volume":500.,"mixing_valve_mode":"manual","gas":True},{})) for f in(False,True)],
 "fit":[(f"jan shift, model room mass {m}","jan","mine","shift",{"mass":m}) for m in(3.5,5.,7.,9.,11.5)]+[("jan shift 21 flat, mass 7","jan","mine","shift",{"mass":7.,"night":21.}),("apr +2/-1 opens 23, mass 7","apr","mine","shift",{"mass":7.,"up":2.,"opens":23.}),("apr +1/-1 opens 23 21 flat mass 7","apr","mine","shift",{"mass":7.,"night":21.,"opens":23.})],
 "why":[("jan shift, model itself as house (null)","jan","exact","shift",{})]+[(f"jan shift, wall conductance {w}","jan","mine","shift",{"kw":w}) for w in(0.,.35,.7,1.5,3.)]+[("jan shift, as model +2/-2 (null)","jan","exact","shift",{"up":2.,"down":2.}),("apr shift +2/-1, model (null)","apr","exact","shift",{"up":2.})],
 "split":[(f"jan shift 19.5: {n}","jan","mine","shift",c) for n,c in(("windows at 23",{"opens":23.}),("windows never",{}),("windows at 24.5",{"opens":24.5}),("windows at 22",{"opens":22.}),("no window, +2/-1",{"up":2.}),("windows 23, +1/0",{"opens":23.,"down":0.}),("no window seed 5",{"seed":5}),("windows 23 seed 5",{"opens":23.,"seed":5}))],
