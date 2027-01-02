@@ -21,7 +21,7 @@ Part of #4734, which groups more repeated rules than these and stays open.
 - **Work with no reader (#5454).** A step behind a valve no longer computes limits it never used, and two more names bound and never read are gone.
 - **The joined tanks' text (#5159).** The law stays; its docstring promised more than it holds. The flux alone never takes the buffer below the wood tank. What the emitters draw in the same step may. The judge's refinement showed no fault of the step.
 
-Root cause of #5254, process state (c): followed without the intended result. The second source came with #4001, and its check pinned the fault as intended: emitters at 0 and the source's 1 kW in the store. No check compared a source with none. Cheaper detector, built here: 400 states over ten houses, each emitter with six capacities against no source, about 3 s in `tests/features_model.py`, which the gate runs already.
+Root cause of #5254, process state (c): followed without the intended result. The second source came with #4001, and its check pinned the fault as intended: emitters at 0 and the source's 1 kW in the store. No check compared a source with none. Cheaper detector, built here: 400 states over ten houses, each emitter with six capacities against no source, about 3 s in `tests/features_surface.py`, which the gate runs already.
 
 ## Which houses move
 
@@ -43,18 +43,18 @@ Root cause of #5254, process state (c): followed without the intended result. Th
 
 ## Head
 
-`43f5790635d15fbad63a097fa1931b96197fa49a`
+`696222f63be0a7b842de07785a25aa5b996f62be`
 
 Main at `4989674191b5`.
 
 ## Mutation proof
 
 ```
-python3 tools/audit/seat/mutant_run.py --probe --diff origin/main...HEAD --mutant 'custom_components/heatpump_optimizer/valve_store.py:642 LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub python3 tests/guard_pins.py'
-PROOF custom_components/heatpump_optimizer/valve_store.py:642 LINE_REVERT: killed by tests/guard_pins.py, which the diff changed; green on the head and on an inert edit
+python3 tools/audit/seat/mutant_run.py --probe --diff origin/main...HEAD --mutant 'custom_components/heatpump_optimizer/valve_store.py:640 LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub python3 tests/guard_pins.py'
+PROOF custom_components/heatpump_optimizer/valve_store.py:640 LINE_REVERT: killed by tests/guard_pins.py, which the diff changed; green on the head and on an inert edit
 ```
 
-The checks of `tests/features_model.py` under "One step kernel", run on main's production code: five of the seven are red (the parity of #5114, the ceiling by emitter, the unused limits, each emitter with a capped source against none, the source's first kilowatts). The sixth, a capped source stepped and run whole, guards the new split. The last one pins the sentence of #5159, which was always true of the flux alone.
+The checks of `tests/features_surface.py` under "One step kernel", run on main's production code: five of the seven are red (the parity of #5114, the ceiling by emitter, the unused limits, each emitter with a capped source against none, the source's first kilowatts). The sixth, a capped source stepped and run whole, guards the new split. The last one pins the sentence of #5159, which was always true of the flux alone.
 
 ## Null control
 
@@ -79,11 +79,28 @@ The finders' harnesses are the round's, cited by sha1, run from their own files 
 #5159 reads the same at both ends on purpose: the law was right and its text was not.
 
 - Houses moved, the capped source's rooms and the control: `python3 dev/audit/harnesses/r13_step_kernel_equal.py --before <tree of main>`
-- By commit, with `--before` and `--after`: the refactor `280f306130` 0 in every row; #5114 `d590685be7` 3, 8, 0, 9, 3, 5 and 0 in the table's order; the ceiling rule `2e5dbb55d4` 0 in every row; #5254 `50e85a9b76` and its split `ac0f661fe1` only the capped row. The later fold of the last three spellings, `7cff53f5ae`, 0 in every row.
-- Time of one step against main, `--time` of the same harness, the least of 60 walks: @@T@@
+- By commit, with `--before` and `--after`: the refactor `280f306130` 0 in every row; #5114 `d590685be7` 3, 8, 0, 9, 3, 5 and 0 in the table's order; the ceiling rule `2e5dbb55d4` 0 in every row; #5254 `50e85a9b76` and its split `ac0f661fe1` only the capped rows. The later fold of the last three spellings, `7cff53f5ae`, 0 in every row.
+- Time of one step against main, `--time` of the same harness, the least of 60 walks:
+
+  | house | one step, no source | batch, no source | one step, 1 kW source | batch, 1 kW source |
+  |---|---|---|---|---|
+  | one floor, no valve | 1.03 | 0.99 | | |
+  | two floors, no valve | 1.03 | 1.02 | | |
+  | one floor behind a valve | 0.97 | 1.00 | 0.99 | 1.07 |
+  | two floors behind a valve | 0.98 | 1.01 | 0.99 | 1.13 |
+  | three zone groups behind a valve | 1.03 | 1.02 | 1.01 | 1.16 |
+
+  Two runs of the same tree differ by 1 to 3 % here.
+
 - The slab in series, `a * b / (a + b)`: `tests/entities.py` now finds every spelling by its shape. Five sites, two owners (`valve_store.through_slab`, `emitters.in_series`) and three that are no conductance (two tanks' capacities, a share of time, the vapour fit).
-- New mutation sites: `tests/guard_pins.py` kills all but one, which only a tie reaches and which is marked equivalent; `python3 tests/mutation_table.py --scope changed --base origin/main --max 0` counts 0.
+- New mutation sites: `tests/guard_pins.py` kills all but two, which are marked equivalent: a bound only a tie reaches, and an early end of a loop; `python3 tests/mutation_table.py --scope changed --base origin/main --max 0` counts 0.
 - `tests/structure.py`: no row rises, `module_excess_loc` 16625 to 16620.
+
+## What it costs
+
+Houses without a capped second source: no change in time, one step or a batch. With one, the batch the solver runs takes 7 % more (one emitter circuit), 13 to 14 % (two floors) and 16 to 19 % (three zone groups); a single step takes the same. It is the price of giving each emitter its own heat.
+
+A whole solve can take longer by more than that, because the plan is another one and the search for it is longer. The reviewer's 12 hour solves: with a source of 10 kW 1.09 of main's time; with 1 kW 0.94 on one floor and 1.65 on two floors (7.2 s on main), most of it 411 batches where main ran 261. A longer search was not worked on here. R13-SEAM-SPEED owns the time of a solve.
 
 ## Architecture score
 
@@ -106,7 +123,7 @@ none
 
 ## Forward-carry
 
-none
+- A solve of a two-floor house with a 1 kW second source asks the batch 411 times where main asks 261: whether that search can be shorter goes to the group's entry in `dev/programme/rosters/wave-r13-groups.json` on `handoff/audit-r13-roster`. Carry: R13-SEAM-SPEED
 
 ## Friction
 
