@@ -17,6 +17,7 @@ from unittest import mock
 import asyncio
 import time
 import contextlib
+import contextvars
 import dataclasses
 import logging
 import math
@@ -20203,8 +20204,8 @@ def _r13_quick_solve_pins() -> dict:
         return opt._sure(in_hand([1.0] * 4, t0).at(t0, 4, 0.25), made, np.full(4, 19.0), source, ())
 
     def said(**how):
-        """What a solve of one hour from a plan in hand says of its answer."""
-        return opt.optimize(inputs=om.SolveInputs(
+        """What a solve of one hour from a plan in hand says of its answer; its work meter stays in a context of its own."""
+        return contextvars.copy_context().run(opt.optimize, inputs=om.SolveInputs(
             state=om.ThermalState(room_temperature=20.0, slab_temperature=22.0), start_time=t0, plan=in_hand([1.0] * 4, t0, room=20.0),
             forecast=om.ForecastSeries(prices=np.array([1.0, 2.0, 1.5, 0.8]), outdoor_temps=np.zeros(4)), **how)).sure
 
