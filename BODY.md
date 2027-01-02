@@ -33,23 +33,26 @@ Part of #3758: its three tool instances (an empty section in the ingest, a gener
 **The replay** (`tests/replay.py`)
 
 - What the integration starts runs as real tasks of one loop, to its end before the next cycle. A task that fails or hangs is a failure of the replay (`spawned`). #5471, #5472
-- Each recorded change between two cycles is set at its own instant and handed to the listeners. The booked energy and cost must equal the recorded meter and price to 1 % (`booked`). #5470
+- Each recorded change between two cycles is set at its own instant and handed to the listeners. The booked energy and cost must equal the recorded meter and price to 1 %, over the spans the meter covers (`booked`). #5470
 - The entry goes through the integration's own migration first, and the clock is the home's. #5345
-- Past the recording's end a home that fetches its own prices plans on the prices its own solves were issued; without them those steps are unknown, no longer one repeated price. #5376
+- A home that fetches its own prices plans each quarter on the price its sensor wrote in that quarter; before, each got the one before it, as the sensor writes just after the quarter begins. Where the sensor wrote none, and past the recording's end, it plans on the price its own solves were issued. Past the end without them a step is unknown, no longer one repeated price. #5376
+- A one-shot timer that falls due between two cycles fires, so a compressor run shorter than a cycle is counted.
+- A row whose attributes alone changed keeps its time of change, as Home Assistant keeps it, and a published price already at the sensor's next value is not called frozen. #5411
 - The checks read the home: readings in °F, money in the home's currency, and a fixed setting near the price is no frozen value. #5414, #5476, #5411
 
 **One reader of a download** (`tools/replay/home_download.py`), used by the ingest, both replays, the cost audit and the grade harness
 
-- It opens Home Assistant's wrapper, pairs real and masked entity ids, reads watts as watts, applies VAT, surcharge and grid fee, and says "not recorded" where it was zero. #5382, #5415, #5381
+- It opens Home Assistant's wrapper, pairs real and masked entity ids, reads watts as watts, applies VAT, surcharge and grid fee, and says "not recorded" where it was zero, also for the cost of energy bought while the price was missing. #5382, #5415, #5381
+- A meter's reading ends where the integration would call it stale, so the time Home Assistant was off is not metered. `debug_replay.py` counts the starts inside the window.
 - The ingest fails on a missing or empty replay half and on a stored number replaced by text. #5429
 
 **The download** (`replay_doc.py`, `debugger.py`, `setup_history.py`)
 
-- Settings written in a grammar (windows, quiet hours, fee rules, peak months, COP map, building age) are read into numbers, days and months and written again from those, never passed as text. What does not read is dropped. #5428
+- Settings written in a grammar (windows, quiet hours, fee rules, peak months, COP map, building age) are read into numbers, days and months and written again from those, never passed as text. What does not read is dropped. A grid company's product keeps the year of its price list. #5428
 - The seven per-day hot-water windows were never on the list of settings to keep: the list was built from single names and they share one. Found here, closed here.
 - `withheld` in the replay half names each setting, state and option list it does not carry whole. An option that holds a digit is still left out, by the exporter's rule against house numbers; now its select is named.
 - Rows say when a sensor last reported, and a select's rows carry its options. Home Assistant's recorder gives neither in the call used before. #5420, #5421
-- A damaged store no longer puts NaN in the file; a cycle that publishes three times counts once; self-tests cut off by a reload run at the next start. #5266, #5413, #5320
+- A damaged store no longer puts NaN in the file; a cycle that publishes three times counts once, in the feed, sensor and solver tests alike; self-tests cut off by a reload run once the next start has done a cycle of its own. #5266, #5413, #5320
 - An interval record without its time is skipped. #5335
 
 **The other checks**
@@ -61,7 +64,7 @@ Part of #3758: its three tool instances (an empty section in the ingest, a gener
 
 ## Head
 
-`5258ae0883f90fa4df5be010eec7553f4e3da9bb`
+`08c11494b81cf482f8b8258b740f578d51ec0f3c`
 
 ## Figures
 
@@ -91,13 +94,13 @@ Random texts of each grammar, each read by the product's own parser before and a
 ## Null control
 
 - `tests/debug_collect.py` seals every registered house on every special day, 84 in all: the thermal model and the grid fee read the same house from the replay half as from the running entry.
-- `python3 tools/replay/install_replay.py --baseline 4989674191b5`, all twelve registered houses (radiators and floors, one to three zones, one tank, two tanks and combi, manual and written valves, with and without hot water): a plain day and a day with own solar at 30 minutes, and a plain day at 120 minutes. Every price, comfort figure and number of starts is `same` as with the integration on main.
+- `python3 tools/replay/install_replay.py --baseline 4989674191b5`, all twelve registered houses (radiators and floors, one to three zones, one tank, two tanks and combi, manual and written valves, with and without hot water): a plain day and a day with own solar at 30 minutes, and a plain day at 120 minutes. Every price, comfort figure and number of starts is `same` as with the integration on main. The first was run at this head, the other two at `5258ae0883`; the integration differs between the two in the debug collection alone.
 - The seven houses that ran on main before give the same plan figures here with the new replay.
 - Golden fixtures are untouched and both claim files are as on main.
 
 ## Mutation proof
 
-Each planted by hand on this head, with the check that refuses it. The unmutated tree passes all four drivers.
+Each planted by hand, with the check that refuses it. The unmutated tree passes every driver named. The last four are the code as it stood before review, under the checks added for them.
 
 | planted | refused by |
 |---|---|
@@ -110,6 +113,10 @@ Each planted by hand on this head, with the check that refuses it. The unmutated
 | a stored number turned to text passes | `debug_ingest` gate check, `tests/entities.py` |
 | rows of one cycle are not told apart | `tests/debug_collect.py` |
 | no last report in a row | `tests/debug_collect.py` |
+| every recorded report walked for every row | `tests/debug_collect.py`, 576 looks a row against 20 |
+| the cut-off self-tests start before a solve | `tests/debug_collect.py` |
+| sensor and solver self-tests count rows, not cycles | `tests/debug_collect.py` |
+| a quarter takes the price standing at its first instant | `control:prices` in `tests/replay.py`, run by `tests/entities.py` |
 
 The card gate against itself: with one piece of markup changed in the picker, the gate on main reads all 50 states as identical and this one reports drift on both states.
 
@@ -119,7 +126,7 @@ None. `python3 tests/mutation_table.py --scope changed --max 0` passes on an emp
 
 ## Architecture score
 
-Architecture score: dS +0.0000 NULL
+Architecture score: dS +0.0007 IMPROVES
 
 No budget is raised: `python3 tests/structure.py`. `N-silent-zero` seams fall below the recorded count, `python3 tools/audit/classes/n_silent_zero.py`.
 
@@ -128,7 +135,8 @@ No budget is raised: `python3 tests/structure.py`. `N-silent-zero` seams fall be
 - **Last reports by a direct SQL query.** Exact for every row, but it reads the recorder's private tables. The public call misses rows that changed attributes alone; those say nothing, as before.
 - **The product's parsers in the exporter.** `export.py` loads `replay_doc.py` on the home's box with no sibling module, so the readers are its own, and `tests/debug_collect.py` holds each to the product's parser.
 - **Masking the ids in the stores at download time.** It would not help a download already made. The reader pairs them instead.
-- **Timers.** What runs on a timer alone is still not replayed; `tests/replay.py` says so.
+- **The forecast past the recording.** It is the last recorded weather, not the one the home was given, and the planned cost of a short window can lie some per cent off for it. The download's issued rows hold the real one, so a later change can lay it in as the prices are now. `debug_replay.py` says so on every run.
+- **Interval timers.** What runs on a fixed interval alone is still not replayed; `tests/replay.py` says so.
 
 ## Red checks
 
