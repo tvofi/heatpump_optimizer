@@ -1,0 +1,4 @@
+== predecessor
+mixed | old events 764 730c0d0891e6 {'comfort_at_risk': 198, 'input_stale': 385, 'plan_stale': 179, 'monthly_receipt': 2} | messages {} | house_cold up at the end False
+== with the sketch
+mixed | old events 764 730c0d0891e6 {'comfort_at_risk': 198, 'input_stale': 385, 'plan_stale': 179, 'monthly_receipt': 2} | messages {'comfort/look': 198, 'input_stale/look': 385, 'plan_stale/look': 179, 'receipt/look': 2} | house_cold up at the end False

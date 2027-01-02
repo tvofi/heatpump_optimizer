@@ -1,0 +1,455 @@
+diff --git a/custom_components/heatpump_optimizer/cold_watch.py b/custom_components/heatpump_optimizer/cold_watch.py
+new file mode 100644
+index 00000000000..1aa2de7dcb5
+--- /dev/null
++++ b/custom_components/heatpump_optimizer/cold_watch.py
+@@ -0,0 +1,65 @@
++"""PROTOTYPE: a measured room that stays cold. Pure; the notifier owns the state and stores it."""
++from __future__ import annotations
++from datetime import datetime, timedelta
++from typing import Any, NamedTuple
++
++BELOW_K, CLEAR_K, RISING_K = 2.0, 0.5, 0.2
++HOLD, SILENT, FLOOR_MEMORY = timedelta(hours=4), timedelta(hours=3), timedelta(days=5)
++
++
++class Cold(NamedTuple):
++    floors: tuple[tuple[datetime, float], ...] = ()    # (last in force at, floor)
++    readings: tuple[tuple[datetime, float], ...] = ()  # the last HOLD
++    since: datetime | None = None                      # cold without a break, an Off window or a silence over SILENT
++    standing: bool = False
++
++
++def _last(series: tuple[tuple[datetime, float], ...], now: datetime, span: timedelta) -> tuple[tuple[datetime, float], ...]:
++    return tuple(s for s in series if now - s[0] <= span)
++
++
++def step(was: Cold, now: datetime, room_c: float | None, floor_c: float | None, heat_allowed: bool = True) -> Cold:
++    """One cycle. ``room_c`` is a reading of this cycle, never a plan's or a held value; ``floor_c`` is the floor in
++    force, None where no mode holds one; ``heat_allowed`` is False in the owner's own Off windows."""
++    if floor_c is None:
++        return Cold()
++    floors = tuple(f for f in _last(was.floors, now, FLOOR_MEMORY) if f[1] != floor_c) + ((now, floor_c),)
++    if room_c is None:  # nothing measured: nothing starts, fires or ends
++        return was._replace(floors=floors)
++    if room_c >= floor_c - CLEAR_K:  # the room is back at the floor in force: an older, lower one excuses nothing more
++        floors = floors[-1:]
++    floor = min(c for _, c in floors)
++    readings = _last(was.readings, now, HOLD) + ((now, room_c),)
++    if was.standing:
++        return Cold(floors, readings, None, room_c < floor - CLEAR_K)
++    if room_c >= floor - BELOW_K or not heat_allowed:
++        return Cold(floors, readings)
++    heard = bool(was.readings) and now - was.readings[-1][0] <= SILENT
++    since = (was.since if heard else None) or now
++    rising = room_c >= min(c for _, c in readings) + RISING_K
++    return Cold(floors, readings, since, now - since > HOLD and not rising)
++
++
++def worth_keeping(was: Cold, now: Cold) -> bool:
++    """Whether a restart would lose something: always while the house is cold, else when the floors in memory changed."""
++    return now.since is not None or (was.standing, was.since is None, [f[1] for f in was.floors]) != (
++        now.standing, True, [f[1] for f in now.floors])
++
++
++def dump(cold: Cold) -> dict[str, Any]:
++    """``cold`` as the store holds it."""
++    def series(rows: tuple[tuple[datetime, float], ...]) -> list[list[Any]]:
++        return [[at.isoformat(), c] for at, c in rows]
++    return {"floors": series(cold.floors), "readings": series(cold.readings), "standing": cold.standing,
++            "since": cold.since and cold.since.isoformat()}
++
++
++def load(raw: Any, now: datetime) -> Cold:
++    """What :func:`dump` wrote, or a fresh start for anything else. The newest floor counts as in force until ``now``."""
++    def series(rows: Any) -> tuple[tuple[datetime, float], ...]:
++        return tuple((datetime.fromisoformat(at), float(c)) for at, c in rows)
++    try:
++        floors = series(raw["floors"])
++        return Cold(floors[:-1] + tuple((now, c) for _, c in floors[-1:]), series(raw["readings"]), datetime.fromisoformat(raw["since"]) if raw["since"] else None, raw["standing"] is True)
++    except (KeyError, TypeError, ValueError):
++        return Cold()
+diff --git a/custom_components/heatpump_optimizer/issues.py b/custom_components/heatpump_optimizer/issues.py
+index 39f214f2bc3..40c9dc814e6 100644
+--- a/custom_components/heatpump_optimizer/issues.py
++++ b/custom_components/heatpump_optimizer/issues.py
+@@ -15,7 +15,7 @@ from weakref import WeakKeyDictionary
+ 
+ from homeassistant.helpers import issue_registry as ir
+ 
+-from . import plan_breach
++from . import messages, plan_breach
+ from .const import (
+     COMBI_STORE_UNASKED,
+     DOMAIN,
+@@ -100,9 +100,14 @@ def set_issue(
+     if not raise_it:
+         clear_issue(hass, issue_id, entry_id)
+         return
++    row = messages.row_of(translation_key or issue_id)
++    if row.urgency == "log":
++        clear_issue(hass, issue_id, entry_id)
++        _LOGGER.info("%s %s", issue_id, placeholders or "")
++        return
+     kwargs: dict[str, Any] = {
+         "is_fixable": fixable,
+-        "severity": ir.IssueSeverity.WARNING,
++        "severity": ir.IssueSeverity.ERROR if row.urgency == "act_now" else ir.IssueSeverity.WARNING,
+         "translation_key": translation_key or issue_id,
+         "translation_placeholders": placeholders or {},
+     }
+@@ -214,6 +219,24 @@ async def async_warn_unplanned(hass: Any, gate: SolveGate, title: str, minutes:
+     gate.unplanned = lambda: clear_issue(hass, ISSUE_UNPLANNED, gate.entry_id)
+ 
+ 
++def standing(hass: Any, entry_id: str) -> dict[str, tuple[str, dict[str, str]]]:
++    """``entry_id``'s notices up now and not ignored: issue id -> its text's key and placeholders. Read from the registry."""
++    suffix = notice_id("", entry_id)
++    return {
++        issue_id.removesuffix(suffix): (found.translation_key or issue_id, found.translation_placeholders or {})
++        for (domain, issue_id), found in ir.async_get(hass).issues.items()
++        if domain == DOMAIN and issue_id.endswith(suffix) and found.active and found.dismissed_version is None
++    }
++
++
++def known(hass: Any, entry_id: str) -> set[str]:
++    """Every notice id the registry holds that may be ``entry_id``'s, up or remembered from before a restart.
++
++    Home Assistant keeps the id of a notice that was up when it stopped; up to v12.0.1 some carried no entry id.
++    """
++    return {issue_id.removesuffix(notice_id("", entry_id)) for domain, issue_id in ir.async_get(hass).issues if domain == DOMAIN}
++
++
+ def release(hass: Any, entry_id: str) -> None:
+     """At an entry's release, its notices stay up, for :func:`clear_unraised` of the next load to judge.
+ 
+diff --git a/custom_components/heatpump_optimizer/messages.py b/custom_components/heatpump_optimizer/messages.py
+new file mode 100644
+index 00000000000..97b96686806
+--- /dev/null
++++ b/custom_components/heatpump_optimizer/messages.py
+@@ -0,0 +1,69 @@
++"""the one table of what the owner is told. Pure: no Home Assistant import."""
++from __future__ import annotations
++from collections.abc import Mapping
++from typing import Final, Literal, NamedTuple
++
++Urgency = Literal["act_now", "look", "log"]
++RANK: Final = {"act_now": 0, "look": 1, "log": 2}
++
++
++class Row(NamedTuple):
++    kind: Literal["notice", "event"]   # shown in Repairs while it stands, or only told
++    urgency: Urgency
++    group: str
++    button: str | None                 # the page its button opens
++
++
++def _n(urgency, group, button="repairs"): return Row("notice", urgency, group, button)
++def _e(urgency, group, button="device"): return Row("event", urgency, group, button)
++
++
++#: By issue id or message id; a longer key wins over its own prefix.
++MESSAGES: Final[dict[str, Row]] = {
++    "house_cold": _n("act_now", "house"), "pump_fault_hold": _n("act_now", "pump"),
++    "pump_mode_cooling": _n("act_now", "pump"), "dhw_disinfection_switch_lost": _n("act_now", "hot_water"),
++    "plan_below_comfort_floor": _n("look", "house"), "comfort": _e("look", "house"),
++    "plan_below_hot_water_floor": _n("look", "hot_water"), "dhw_": _n("look", "hot_water"),
++    "pump_": _n("look", "pump"), "freq_watchdog": _n("look", "pump"), "cop_degradation": _n("look", "pump"),
++    "price_": _n("look", "prices"),
++    "solve_failures": _n("look", "plan"), "no_plan_after_start": _n("look", "plan"), "plan_stale": _e("look", "plan"),
++    "store_version": _n("look", "plan"), "accuracy_drift": _n("look", "plan"), "manual_plan": _e("look", "manual"),
++    "floor_return_silent": _n("look", "sensors"), "input_stale": _e("look", "sensors"), "cold_unwatched": _n("look", "sensors"),
++    "space_setpoint_unreadable": _n("look", "sensors"),
++    "receipt": _e("look", "money"),
++    "grid_fee_": _n("look", "settings"), "valve_target_above_comfort": _n("look", "settings"),
++    "comfort_band_contradiction": _n("look", "settings"), "quiet_silent_not_enforced": _n("look", "settings"),
++    "setup_check_": _n("look", "settings"), "emitter_kind_unknown": _n("look", "settings"),
++    "combi_store_layered": _n("look", "settings"), "scenario_external_offer": _n("look", "settings"),
++    "solve_shortened": _n("log", "plan"), "solve_worker_fallback": _n("log", "plan"), "lower_floor_modelled": _n("log", "sensors"),
++}
++
++UNLISTED: Final = _n("look", "other")
++
++
++def row_of(key: str) -> Row:
++    """``key``'s row; a notice no row names (one an older version left) belongs to no group a switch sends."""
++    return MESSAGES.get(max((k for k in MESSAGES if key.startswith(k)), key=len, default=""), UNLISTED)
++
++
++#: What a row says already, by id: the one above is the cause or the better words of the one below, so the one below is
++#: not sent while the one above stands. Nothing else silences a message.
++EXPLAINS: Final[dict[str, tuple[str, ...]]] = {
++    "house_cold": ("plan_below_comfort_floor", "comfort"), "plan_below_comfort_floor": ("comfort",),
++}
++
++
++def due(standing: Mapping[str, str], sent: Mapping[str, str]) -> list[list[str]]:
++    """What to send now, trouble first: each act-now by itself; what else is new, one message a group with all of it.
++
++    Both map a message's id to the key of its occurrence.
++    """
++    explained = {below for above in standing for below in EXPLAINS.get(above, ())}
++    new = [k for k in sorted(standing, key=lambda k: RANK[row_of(k).urgency])
++           if row_of(k).urgency != "log" and k not in explained and sent.get(k) != standing[k]]
++    out = [[k] for k in new if row_of(k).urgency == "act_now"]
++    rest: dict[str, list[str]] = {}
++    for k in new:
++        if row_of(k).urgency != "act_now":
++            rest.setdefault(row_of(k).group, []).append(k)
++    return out + list(rest.values())
+diff --git a/custom_components/heatpump_optimizer/notifier.py b/custom_components/heatpump_optimizer/notifier.py
+index 0a5f0abeb9a..06dcb5c8e6a 100644
+--- a/custom_components/heatpump_optimizer/notifier.py
++++ b/custom_components/heatpump_optimizer/notifier.py
+@@ -27,16 +27,19 @@ holds its clock and writes it through ``issues.set_issue``.
+ """
+ from __future__ import annotations
+ 
+-from collections.abc import Callable, Coroutine, Mapping
++from collections.abc import Callable, Container, Coroutine, Iterable, Mapping
+ from datetime import datetime
+ from typing import TYPE_CHECKING, Any, NamedTuple
+ 
+-from homeassistant.core import HomeAssistant
++from homeassistant.core import CoreState, HomeAssistant, callback
++from homeassistant.helpers import issue_registry as ir
++from homeassistant.helpers.event import async_call_later
++from homeassistant.helpers.start import async_at_started
+ from homeassistant.util import dt as dt_util
+ 
+-from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, DOMAIN
++from .const import CONF_FLOOR_RETURN_TEMP_ENTITY, DOMAIN, MODE_OFF
+ from .drift import utc_elapsed_seconds
+-from . import plan_rows
++from . import cold_watch, issues, messages, plan_rows, rooms
+ from .payload import InputProblem, Payload
+ from .issues import set_issue
+ from .wood_fuel import saving_includes_wood
+@@ -236,6 +239,27 @@ def floor_return_silence(
+     }
+ 
+ 
++ISSUE_HOUSE_COLD = "house_cold"
++
++
++def measured_beside_floor(coordinator: Any, data: Payload, now: datetime) -> tuple[float | None, float | None]:
++    """The temperature a thermometer read this cycle, never a plan's, and the floor in force where it was read, °C.
++
++    The indoor sensor stands in the first zone. Without one: the listed rooms' mean beside the mean of their own zones'
++    floors. No floor in mode off.
++    """
++    if data.get("mode") == MODE_OFF:
++        return None, None
++    floors, params = coordinator.comfort_floors_c(now), coordinator._ctx._thermal_params
++    if (data.get("reading_ok") or {}).get("upper_floor_temperature"):
++        return data.get("indoor_temperature"), floors[0]
++    readings = rooms.readings_of(coordinator)
++    mean = rooms.measured_c(readings, params.two_floors)
++    own = {name: floor for group, floor in zip(params.zone_groups, floors) for name in group.rooms}
++    beside = [own.get(r.entity_id, floors[0]) for r in readings if rooms.usable_c(r) is not None]
++    return mean, floors[0] if mean is None else sum(beside) / len(beside)
++
++
+ class FloorReturnWatch:
+     """Keeps :func:`floor_return_silence`'s clock and writes its repair."""
+ 
+@@ -258,6 +282,66 @@ class FloorReturnWatch:
+         )
+ 
+ 
++EVENT_MESSAGE = f"{DOMAIN}_message"
++#: After Home Assistant has started, s: older versions arm the automations only on the event that says so.
++ARMED_S = 60.0
++
++
++def once_heard(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, tell: Callable[[], None]) -> None:
++    """Call ``tell`` when an automation can hear it: now where Home Assistant runs, else ``ARMED_S`` after it has started."""
++    if hass.state is CoreState.running:
++        tell()
++        return
++
++    @callback
++    def _started(_hass: HomeAssistant) -> None:
++        entry.async_on_unload(async_call_later(hass, ARMED_S, callback(lambda _now: tell())))
++
++    entry.async_on_unload(async_at_started(hass, _started))
++
++
++#: How long a run may take to find again what stood before it, s: past the longest cycle (120 min) and a check's own clock
++#: (a fault latches after 10 min, a silent floor return after 60). Until then "not up" is no proof that it ended.
++SETTLE_S = 3 * 3600.0
++
++
++class Outbox:
++    """What the owner is told: the table's choice of what stands, each occurrence once, kept for the end of quiet hours."""
++
++    def __init__(self, told: dict[str, dict[str, Any]] | None = None) -> None:
++        self.told = told or {}
++        self._up: set[str] = set()
++
++    def sync(self, standing: Mapping[str, str], now: datetime, age_s: float, answered: Container[str]) -> tuple[list[list[str]], bool]:
++        """What to tell now, a list of ids a message, and whether the kept state changed.
++
++        An occurrence has ended once it was up in this run and is not now, or where it was not found again ``SETTLE_S``
++        into the run; an event's only once its detector, one of ``answered``, has spoken.
++        """
++        self._up |= set(standing)
++        ended = [k for k in self.told if k not in standing and (k in self._up or age_s >= SETTLE_S)
++                 and (messages.row_of(k).kind == "notice" or k.partition(":")[0] in answered)]
++        for oid in ended:
++            del self.told[oid]
++        new = messages.due(standing, {k: m["key"] for k, m in self.told.items()})
++        for oid in (o for message in new for o in message):
++            self.told[oid] = {"key": standing[oid], "at": now.isoformat()}
++        return new, bool(new or ended)
++
++    def waiting(self, since: datetime, standing: Container[str]) -> list[str]:
++        """The ids told after ``since`` that still stand and were not urgent: what quiet hours held back."""
++        return [oid for oid, m in self.told.items() if m["at"] and datetime.fromisoformat(m["at"]) >= since
++                and oid in standing and messages.row_of(oid).urgency != "act_now"]
++
++
++def told_before(sent: Mapping[str, str], known: Iterable[str]) -> dict[str, dict[str, Any]]:
++    """What a home that updates counts as told: the events the old version fired, and the notices it had up when it stopped.
++
++    ``cold_unwatched`` with them: a new notice about a house that did not change.
++    """
++    return {oid: {"key": key, "at": None} for oid, key in (dict.fromkeys((*known, "cold_unwatched"), "up") | dict(sent)).items()}
++
++
+ class Notifier:
+     """Fires the events, remembering what it has sent."""
+ 
+@@ -279,11 +363,20 @@ class Notifier:
+         )
+         self._sent: dict[str, str] = {}
+         self._baseline = True
++        self._outbox, self._born = Outbox(), hass.loop.time()
++        self._cold = cold_watch.Cold()
++        self._seen: dict[str, dict[str, Occurrence]] = {}
++        self.heard = False
+ 
+     async def async_load(self) -> None:
+         # A bad store only costs a repeat; one that is not a mapping is a bad store.
+         raw = await load_mapping(self._store, "notifier state")
+         sent = raw.get("sent") if raw else None
++        if raw:
++            told = raw.get("told")
++            self._outbox = Outbox(told if isinstance(told, dict) else told_before(
++                sent if isinstance(sent, dict) else {}, issues.known(self._hass, self._entry_id)))
++            self._cold = cold_watch.load(raw.get("cold"), dt_util.utcnow())
+         if isinstance(sent, dict):
+             self._sent = {
+                 k: v for k, v in sent.items()
+@@ -293,7 +386,8 @@ class Notifier:
+ 
+     async def _async_save(self) -> None:
+         await save_held(
+-            self._store, "notifier state", lambda: self._store.async_save({"sent": dict(self._sent)}),
++            self._store, "notifier state", lambda: self._store.async_save({"sent": dict(self._sent), "told": self._outbox.told,
++                                                                       "cold": cold_watch.dump(self._cold)}),
+         )
+ 
+     def handle(self, data: Payload) -> None:
+@@ -306,12 +400,15 @@ class Notifier:
+             seen = detect(data)
+             if seen is None:
+                 continue
++            self._seen[prefix] = seen
+             for oid, occurrence in seen.items():
+                 if self._sent.get(oid) == occurrence.key:
+                     continue
+                 self._sent[oid] = occurrence.key
+                 changed = True
+-                if not (adopt and prefix == "receipt"):
++                if adopt and prefix == "receipt":  # a month that closed before the install is no news
++                    self._outbox.told[oid] = {"key": occurrence.key, "at": None}
++                else:
+                     fields = {"entry_id": self._entry_id, **occurrence.data}
+                     self._hass.bus.async_fire(
+                         occurrence.event,
+@@ -323,6 +420,41 @@ class Notifier:
+         if changed:
+             self._spawn(self._async_save())
+ 
++    def watch_cold(self, room: float | None, floor: float | None, heat_allowed: bool) -> None:
++        """One cycle of the cold alarm, on what :func:`measured_beside_floor` read."""
++        was, self._cold = self._cold, cold_watch.step(self._cold, dt_util.utcnow(), room, floor, heat_allowed)
++        if cold_watch.worth_keeping(was, self._cold):
++            self._spawn(self._async_save())
++        if room is None and self._cold.standing:
++            return
++        set_issue(self._hass, ISSUE_HOUSE_COLD, self._cold.standing, entry_id=self._entry_id, placeholders={
++            "room": f"{room or 0.0:.1f}", "floor": f"{floor or 0.0:.1f}"})
++
++    def tell(self) -> None:
++        """Fire what the table says is due now; until an automation can hear it, nothing is fired and nothing marked told."""
++        if not self.heard:
++            return
++        new, changed = self._outbox.sync(self._standing(), dt_util.utcnow(), self._hass.loop.time() - self._born, self._seen)
++        for message in new:
++            self._hass.bus.async_fire(EVENT_MESSAGE, self._message(message))
++        if changed:
++            self._spawn(self._async_save())
++
++    def waiting(self, since: datetime) -> list[dict[str, Any]]:
++        """What quiet hours held back, in today's words."""
++        return [self._message([oid]) for oid in self._outbox.waiting(since, self._standing())]
++
++    def _standing(self) -> dict[str, str]:
++        notices = dict.fromkeys(issues.standing(self._hass, self._entry_id), "up")
++        return notices | {oid: o.key for seen in self._seen.values() for oid, o in seen.items()}
++
++    def _message(self, ids: list[str]) -> dict[str, Any]:
++        row = messages.row_of(ids[0])
++        up = issues.standing(self._hass, self._entry_id)
++        texts = [up[oid][0] if oid in up else oid for oid in ids]  # the sketch: a text's key stands for the text
++        return {"entry_id": self._entry_id, "id": ids[0], "urgency": row.urgency, "group": row.group, "button": row.button,
++                "message": "\n".join(texts)}
++
+ 
+ async def async_setup_notifier(
+     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, coordinator: Any
+@@ -336,11 +468,26 @@ async def async_setup_notifier(
+         ),
+     )
+     await notifier.async_load()
++    from . import services
+     floor_return = FloorReturnWatch(hass, entry.entry_id)
+ 
+     def _on_update() -> None:
+         if coordinator.data is not None:
+             notifier.handle(coordinator.data)
+             floor_return.handle(coordinator.data)
++            notifier.watch_cold(*measured_beside_floor(coordinator, coordinator.data, dt_util.now()), True)
++        notifier.tell()
++
++    def _heard() -> None:
++        notifier.heard = True
++        notifier.tell()
++
++    @callback
++    def _on_registry(event: Any) -> None:
++        if event.data["domain"] == DOMAIN:
++            notifier.tell()
+ 
+     entry.async_on_unload(coordinator.async_add_listener(_on_update))
++    entry.async_on_unload(hass.bus.async_listen(ir.EVENT_REPAIRS_ISSUE_REGISTRY_UPDATED, _on_registry))
++    once_heard(hass, entry, _heard)
++    services.offer_messages(hass, entry, notifier.waiting)
+diff --git a/custom_components/heatpump_optimizer/services.py b/custom_components/heatpump_optimizer/services.py
+index be0cc6dc5de..c85cb1a9da6 100644
+--- a/custom_components/heatpump_optimizer/services.py
++++ b/custom_components/heatpump_optimizer/services.py
+@@ -1731,3 +1731,10 @@ def async_register_services(hass: HomeAssistant) -> None:
+         hass, DOMAIN, SERVICE_SUGGEST_SETTINGS, partial(handle_suggest_settings, hass),
+         schema=SERVICE_SCHEMA_SUGGEST_SETTINGS, supports_response=SupportsResponse.ONLY,
+     )
++
++
++def offer_messages(hass: HomeAssistant, entry: Any, waiting: Any) -> None:
++    """SKETCH: the action the blueprint asks at the end of quiet hours."""
++    async def handle(call: ServiceCall) -> dict[str, Any]:
++        return {"messages": [m for m in waiting(call.data["since"]) if m["group"] in call.data["groups"]]}
++    hass.services.async_register(DOMAIN, "get_messages", handle, supports_response=SupportsResponse.ONLY)
