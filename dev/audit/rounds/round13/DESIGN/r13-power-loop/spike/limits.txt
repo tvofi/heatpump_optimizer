@@ -1,5 +1,5 @@
 One solve of a winter day with 3.2 kW held: kWh of heating (and hot water), coldest planned zone in degrees C.
-round 1: the level always; now: only where no step is limited under it.
+round 1: the level always; now: only where no step is limited under it. Two zones at 4.0 and the wood stove without a limit plan under their minimum of 17.0 on the level: by the note's rule both keep today's plan, which the spike does not do yet.
 
 | house | limit, kW | today | round 1 | now | coldest zone, now less today, K | time of the solve |
 |---|---|---|---|---|---|---|
