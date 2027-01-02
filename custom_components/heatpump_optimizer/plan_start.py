@@ -36,6 +36,10 @@ class PlanStart(NamedTuple):
     #: Each plan step's ``(start, lowest allowed, wanted)``, as the plan was asked for.
     steps: tuple[tuple[datetime, float, float], ...] = ()
 
+    def over(self, record: Any, n_steps: int) -> PlanStart:
+        """This, with the steps of the plan that was made from ``record``."""
+        return self._replace(steps=steps_of(record, n_steps))
+
 
 def steps_of(record: Any, n_steps: int) -> tuple[tuple[datetime, float, float], ...]:
     """The lowest and wanted room temperature in force at each step of the plan ``record`` asked for.
