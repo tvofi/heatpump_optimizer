@@ -824,7 +824,9 @@ does not replace the last good one. The plan goes on, marked stale, on:
 1. the last forecast, for as long as it still covers now;
 2. once that has ended, its last whole day repeated, moved to the temperature
    your outdoor sensor measures, or else the one the weather entity shows now;
-3. if no forecast ever arrived, a constant weather at that temperature.
+3. if no forecast ever arrived, a constant weather at that temperature, or with
+   neither of the two at the last outdoor temperature the house had, which a
+   restart keeps for a week.
 
 After six hours without a usable forecast a repair notice names the weather
 entity. It clears itself when a forecast arrives.

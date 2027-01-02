@@ -7,7 +7,8 @@ The plan stands on the first of these that there is:
    ended it lifts that forecast's last whole day (``plan_step.read_instants``)
    to today's level, as an outdoor thermometer does; where none was ever
    fetched it stands alone, as a constant trajectory;
-3. the last rows held, or with none the house's own last outdoor temperature.
+3. the last rows held, or with none the last outdoor temperature the house had,
+   a stored one after a restart (``coordinator._outdoor_level``).
 
 A reply replaces the held rows only when it can carry a plan
 (:func:`forecast_reply_problem`), and a gap in one that does is read off its
@@ -160,8 +161,8 @@ def _plausible_forecast_rows(forecast: Any) -> list[dict[str, Any]]:
     return rows
 
 
-def _fabricated_forecast(state: Any) -> list[dict[str, Any]]:
-    """48 constant hourly rows from a weather entity's current attributes.
+def _fabricated_forecast(state: Any, hours: int = 48) -> list[dict[str, Any]]:
+    """``hours`` constant hourly rows from a weather entity's current attributes.
 
     What a failed first fetch plans on, converted like a fetched forecast
     (#1513): the temperature in degC, the wind in m/s, scaled here only.
@@ -179,7 +180,7 @@ def _fabricated_forecast(state: Any) -> list[dict[str, Any]]:
             "wind_speed": attrs.get("wind_speed"),
             "precipitation": 0.0,
         }
-        for i in range(48)
+        for i in range(hours)
     ]))
     return [r for r in rows if r["temperature"] is not None]
 
@@ -270,8 +271,20 @@ class WeatherFeed:
         self.outage = FeedOutage()
         #: The rows are a constant trajectory, not a provider's.
         self.fabricated = False
-        #: While the feed fails: what the weather entity itself shows, degC.
+        #: What the weather entity itself shows, degC, from this cycle's look at it.
         self.live_c: float | None = None
+        #: The last outdoor temperature the house stood on, whoever knew it; ``None`` until one does.
+        self.level_c: float | None = None
+
+    def look(self, state: Any) -> None:
+        """See what the weather entity shows now: the one answer there is before the first forecast is asked for."""
+        shown = _fabricated_forecast(state, 1)
+        self.live_c = shown[0]["temperature"] if shown else None
+
+    def note_level(self, level_c: float) -> float:
+        """Remember the outdoor temperature this cycle stands on, and hand it back."""
+        self.level_c = level_c
+        return level_c
 
     async def async_refresh(self, hass: HomeAssistant, entity_id: str | None, entry_id: str) -> None:
         """Ask the weather entity for its hourly forecast; never raises."""
@@ -286,6 +299,8 @@ class WeatherFeed:
             self._failed(problem, hass.states.get(entity_id) if entity_id else None)
         issues.set_issue(
             hass, "weather_feed_stale", bool(entity_id) and (self.stale_hours() or 0.0) >= NOTICE_AFTER_H,
+            # A notice that there is an old forecast to plan on must not say so where none is held.
+            translation_key="weather_feed_stale_no_forecast" if self.fabricated or not self.rows else None,
             placeholders={"entity": str(entity_id)}, entry_id=entry_id)
 
     async def _async_fetch(self, hass: HomeAssistant, entity_id: str) -> str | None:
@@ -308,17 +323,22 @@ class WeatherFeed:
 
     def _failed(self, reason: str, state: Any) -> None:
         """Count one failed fetch, log the first, and see what the entity itself still shows."""
+        self.look(state)
+        if self.fabricated or not self.rows:
+            stand_in = _fabricated_forecast(state)
+            self.rows, self.fabricated = stand_in or self.rows, self.fabricated or bool(stand_in)
         if self.outage.failed(dt_util.now()) == 1:
-            _LOGGER.warning("%s. Plans continue on the last forecast, marked stale.", reason)
+            _LOGGER.warning("%s. Plans continue on %s, marked stale.", reason, self._stands_on())
         else:
             _LOGGER.debug("Weather forecast still failing (%s)", reason)
-        stand_in = _fabricated_forecast(state)
-        self.live_c = stand_in[0]["temperature"] if stand_in else None
-        if stand_in and (self.fabricated or not self.rows):
-            self.rows, self.fabricated = stand_in, True
+
+    def _stands_on(self) -> str:
+        """What the plan has while the feed fails, in the log's words."""
+        if not self.rows:
+            return "the last known outdoor temperature"
+        return "the weather entity's current temperature" if self.fabricated else "the last forecast"
 
     def _recovered(self) -> None:
-        self.live_c = None
         if cycles := self.outage.recovered():
             _LOGGER.info("Weather forecast recovered after %d failed cycle(s)", cycles)
 

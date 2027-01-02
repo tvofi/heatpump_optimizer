@@ -661,6 +661,29 @@ def _cop_fold_blocked(coord: Any) -> bool:
     )
 
 
+#: How old the last settled interval may be for its outdoor temperature to stand in after a restart.
+_STORED_LEVEL_MAX_AGE = timedelta(days=7)
+
+
+async def _outdoor_level(coord: HeatPumpOptimizerCoordinator, thermometer: InputReading, held: float) -> float:
+    """The outdoor temperature this cycle stands on, degC, which every reader of the state takes (D2-s1-51, #282).
+
+    The thermometer's; else what the weather feed knows, before its first
+    fetch what the weather entity itself shows; else the last one the house
+    had: ``held`` from an earlier cycle, or after a restart the newest settled
+    interval's. Only an install that never knew one is left on ``held``, the
+    model's default.
+    """
+    feed, now = coord._weather, dt_util.now()
+    entity_id = _ctx_of(coord)._config.weather_entity
+    feed.look(coord.hass.states.get(entity_id) if entity_id else None)
+    level = thermometer.value if thermometer.ok else feed.outdoor_now(now)
+    if level is None and feed.level_c is None:
+        await coord._accuracy_store.async_wait_for_read()
+        level = coord._accuracy.last_outdoor(now, _STORED_LEVEL_MAX_AGE)
+    return held if level is None else feed.note_level(level)
+
+
 async def _observe_hybrid_interval(coord: Any, interval: thermal_learning.FabricInterval | None, opening: Any = None,
                                    opening_at: datetime | None = None) -> None:
     """The executed interval replayed with the source it ran under, for the hybrid freeze rows
@@ -3961,15 +3984,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._learned.observe_groups(state, read_groups(
             reader, ctx._thermal_params.zone_groups, indoor.value if indoor.ok else None), rooms.readings_of(self))
 
-        outdoor = reader.read(CONF_OUTDOOR_TEMP_ENTITY)
-        if outdoor.ok:
-            state.outdoor_temperature = outdoor.value
-        elif (forecast_outdoor := self._weather.outdoor_now(dt_util.now())) is not None:
-            # D2-s1-51: this write feeds every reader of the outdoor
-            # state; firing only under ``if outdoor.ok`` left them all on
-            # the 5.0 default beside a plan solved on the forecast (#282).
-            # None (the feed knows nothing) keeps the last value the house had.
-            state.outdoor_temperature = forecast_outdoor
+        state.outdoor_temperature = await _outdoor_level(self, reader.read(CONF_OUTDOOR_TEMP_ENTITY), state.outdoor_temperature)
 
         floor_return = reader.read(CONF_FLOOR_RETURN_TEMP_ENTITY)
         loop = slab_seed.loop_of(reader, ctx._config, ctx._thermal_params)

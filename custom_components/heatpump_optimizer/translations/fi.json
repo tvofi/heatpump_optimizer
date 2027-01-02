@@ -2783,7 +2783,11 @@
     },
     "weather_feed_stale": {
       "title": "Sääennuste on katkennut",
-      "description": "{entity} ei ole toimittanut käyttökelpoista ennustetta ainakaan kuuteen tuntiin. Lämmitystä suunnitellaan edelleen korvikkeella: viimeisimmällä ennusteella, joka on siirretty sääentiteetin nyt näyttämään lämpötilaan, jos se näyttää sellaisen. Suunnitelmat ovat epätarkempia, kunnes ennuste palaa. Tarkista sääintegraatio. Ilmoitus poistuu itsestään heti, kun ennuste saapuu."
+      "description": "{entity} ei ole toimittanut käyttökelpoista ennustetta ainakaan kuuteen tuntiin. Lämmitystä suunnitellaan edelleen viimeisimmällä ennusteella. Kun se on päättynyt, sen viimeistä vuorokautta toistetaan siirrettynä lämpötilaan, jonka ulkoanturi mittaa tai sääentiteetti näyttää. Suunnitelmat ovat epätarkempia, kunnes ennuste palaa. Tarkista sääintegraatio. Ilmoitus poistuu itsestään heti, kun ennuste saapuu."
+    },
+    "weather_feed_stale_no_forecast": {
+      "title": "Sääennuste on katkennut",
+      "description": "{entity} ei ole toimittanut käyttökelpoista ennustetta ainakaan kuuteen tuntiin, eikä aiempaa ennustetta ole. Lämmitys suunnitellaan sen sijaan yhdellä ulkolämpötilalla: sillä, jonka ulkoanturi mittaa tai sääentiteetti näyttää, muuten viimeksi tunnetulla. Suunnitelmat eivät voi ennakoida, ennen kuin ennuste palaa. Tarkista sääintegraatio. Ilmoitus poistuu itsestään heti, kun ennuste saapuu."
     },
     "cop_degradation": {
       "title": "Lämpöpumpun hyötysuhde on laskenut",

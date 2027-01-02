@@ -2237,6 +2237,35 @@ try:
     R.check("with no forecast and nothing shown, the house's own last outdoor temperature stands in",
             set(_sf_outdoor(_sf_dark)) == {-7.0} and _sf_dark._weather.outdoor_now(_fh_dt.now()) is None)
 
+    # Before the first fetch of a start, and where nothing answers at all, no reader of the state stands on 5 degrees.
+    def _sf_start(live, samples=(), thermometer=None, cycles=1, hours=0.0):
+        """What the state's outdoor temperature is after ``cycles`` reads of a new instance that has fetched nothing."""
+        _fh_dt.freeze(_SF_T0 + timedelta(hours=hours))
+        hass = FakeHass({_SF_WX: FakeState("cloudy", attributes={} if live is None else {"temperature": live, "temperature_unit": "°C"}),
+                         **({} if thermometer is None else {"sensor.out": FakeState(str(thermometer), unit="°C")})})
+        coord = _FF_Coord(hass, FakeEntry(data={_ff_const.CONF_WEATHER_ENTITY: _SF_WX, "outdoor_temp_entity": "sensor.out"}))
+        for age_h, outdoor in samples:
+            coord._accuracy.record(_br_co.AccuracySample(when=_fh_dt.now() - timedelta(hours=age_h), outdoor_temp=outdoor))
+        for _ in range(cycles):
+            _asyncio.run(coord._update_current_state())
+        return coord._ctx._current_state.outdoor_temperature
+
+    _sf_starts = {
+        "the weather entity answers": _sf_start(-15.0, [(1, 3.0)]), "silent, a stored interval": _sf_start(None, [(30, -2.0), (5, -15.0), (4, None)], cycles=3),
+        "silent, a week old": _sf_start(None, [(168, -15.0)]), "silent, older": _sf_start(None, [(168.1, -15.0)]),
+        "silent, ahead of the clock": _sf_start(None, [(-1, -15.0)]), "a thermometer": _sf_start(-15.0, [(1, 3.0)], thermometer=-8.0)}
+    R.check("a start stands on what the weather entity shows before it has asked for a forecast, and where that is silent on the newest "
+            "settled interval of the last week; only a house that never knew one has the model's default (D1-s2-01)",
+            _sf_starts == {"the weather entity answers": -15.0, "silent, a stored interval": -15.0, "silent, a week old": -15.0, "silent, older": 5.0,
+                           "silent, ahead of the clock": 5.0, "a thermometer": -8.0}, f"{_sf_starts}")
+    with _SfWarnings() as _sf_said:
+        _sf_texts = [_sf_notice(_sf_weather([reply, [], []], live, [0, 1, 8]), "weather_feed_stale")[0][2]["translation_key"] for reply, live in (
+            (_sf_rows([-4.0] * 48), -5.0), ([], -5.0), ([], None))]
+    R.check("the log and the notice say a last forecast is planned on only where one is held",
+            _sf_texts == ["weather_feed_stale", "weather_feed_stale_no_forecast", "weather_feed_stale_no_forecast"]
+            and [t.split("continue on ")[1] for t in _sf_said if "continue on" in t] == [f"{x}, marked stale." for x in (
+                "the last forecast", "the weather entity's current temperature", "the last known outdoor temperature")], f"{_sf_texts} {_sf_said}")
+
     # A forecast that has ended: its last day's shape, lifted to the live level; a thermometer still wins.
     _sf_day = [-10.0 + 4.0 * (h % 24 >= 12) for h in range(24)]
     _sf_ended = {shown: _sf_weather([_sf_rows(_sf_day), []], [-10.0, shown], [0, 30]) for shown in (1.0, None)}
