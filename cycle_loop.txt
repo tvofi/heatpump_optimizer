@@ -110,3 +110,15 @@ shoulder exact room : 1 days, room 20.4..21.0, room heat bought 4.7 kWh/day, hot
    idle      books   -10.7 kWh: saving wrong by -7.12 a day, -214 a month
    whole row: paid 5.93, saving 5.23, of it heat left in the house -1.86, comfort -0.23
    model at the end: loss 0.1500 (start 0.1500), window area 10.00 (start 10.00)
+[head]
+mild leaky room two floors {'mixing_valve_mode': 'manual', 'buffer_tank_volume': 750.0, 'buffer_max_temperature': 70.0}: 1 days, room 17.7..21.8, room heat bought 18.5 kWh/day, hot water 5.0; cycles without a plan 0
+   booked as heat kept -27.7 kWh; the integration's own start states rose -35.4; the plant -39.8   (+7.7 kWh a day never kept)
+   the plan's weather beside the house's, largest gap in a step: sun 8 W/m2, outdoors 0.0 K
+   the thermostat's room heat: booked 28.14 kWh/day, a real one in this house 30.25; error of the thermostat's bill -12.53 a day
+   paid 17.61 a day at 0.75 per kWh, COP 3.02; kept beyond the thermostat house -31.9 kWh
+   planned   books   -27.7 kWh: saving wrong by -11.49 a day, -345 a month
+   measured  books   -35.4 kWh: saving wrong by -13.39 a day, -402 a month
+   idle      books   -27.7 kWh: saving wrong by -11.49 a day, -345 a month
+   whole row: paid 17.61, saving 27.64, of it heat left in the house -6.88, comfort 0.53
+   parts: {'stored_heat_sek': -6.88, 'cheaper_hours_sek': 17.13, 'cooler_rooms_sek': 0.53, 'less_energy_sek': 16.86} with the heat really kept: {'stored_heat_sek': -8.78}
+   model at the end: loss 0.1500 (start 0.1500), window area 10.00 (start 10.00)
