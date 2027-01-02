@@ -245,7 +245,8 @@ SERVICE_SCHEMA_ASSIGN_ENTITY = vol.Schema(
 # Store the layout the card's editor snapped to (v3.16.0). The schema only
 # admits selectable catalog keys — an unmodelled layout (slab_shunt) is
 # impossible by construction, not by handler vigilance. Positions are cosmetic
-# box coordinates, {place: [x, y]}, keyed by `topology.POSITION_PLACES`. That
+# box coordinates, {place: [x, y]}, keyed by `topology.POSITION_PLACES` or, for
+# a zone group's box, `topology.ZONE_POSITION`. The former
 # set comes from the slot table, because keying off a label map once made a
 # dragged Outside box unsaveable (#546). Free-form edges are never accepted
 # anywhere, which is the whole design.

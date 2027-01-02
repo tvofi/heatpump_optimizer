@@ -740,10 +740,10 @@ def _place_home(place: str, *, two_tank: bool) -> str:
 
 
 #: Every place a sensor slot can be homed at, under either re-homing. A box
-#: on the setup page is a titled list of those slots, so this is also every
-#: place the diagram can draw a box for — and therefore every place a saved
-#: box position may be filed under. ``apply_topology`` validates its
-#: ``positions`` argument against it.
+#: on the setup page is a titled list of those slots, so a saved box position
+#: is filed under one of these, or, for a zone group's box (which holds no
+#: slot), under a place matching :data:`ZONE_POSITION`. ``apply_topology``
+#: validates its ``positions`` argument against both.
 #:
 #: Derived from ``_SLOTS`` rather than listed beside it, because the listed
 #: version WAS the defect (#546): ``positions`` used to be validated against
@@ -753,9 +753,9 @@ def _place_home(place: str, *, two_tank: bool) -> str:
 #: page unsaveable — and the layout change rides the same call, so nothing on
 #: the page could be saved at all. That map went with the fix: the schema was
 #: its only reader, and the card's rejection line labels places from its own
-#: translation keys. A drawn box missing from this set now needs a box that
-#: holds no slots, which ``tests/features.py`` refuses.
-#: A zone group's box holds none: :data:`ZONE_POSITION` admits those.
+#: translation keys. Apart from the zone groups' boxes, a drawn box missing
+#: from this set needs a box that holds no slots, which ``tests/features.py``
+#: refuses.
 POSITION_PLACES: frozenset[str] = frozenset(
     _place_home(place, two_tank=two_tank)
     for _key, place, _label, _domains, _class in _SLOTS
