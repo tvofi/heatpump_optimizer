@@ -241,7 +241,6 @@ def _linux_loaded_libraries() -> list[str]:
                     seen.add(path)
     except OSError as err:
         _LOGGER.debug("Loaded libraries not read: %s", err)
-        return []
     return sorted(seen)
 
 
@@ -265,7 +264,6 @@ def _darwin_loaded_libraries() -> list[str]:
                 seen.add(path)
     except (OSError, AttributeError) as err:
         _LOGGER.debug("Loaded libraries not read: %s", err)
-        return []
     return sorted(seen)
 
 

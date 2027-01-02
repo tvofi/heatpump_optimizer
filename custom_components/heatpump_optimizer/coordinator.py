@@ -80,7 +80,7 @@ from .payload import (
     ThermalView,
 )
 from .fuse_advisor import FuseQuestion, FuseWatch
-from .solve_pipeline import SolveEffects, SolvePipeline, SolveReads
+from .solve_pipeline import HubWriteBuffer, SolveEffects, SolvePipeline, SolveReads
 from .store import LedgerStore, QuarantiningStore, load_mapping, save_held
 from .store_schema import admitted
 from .entry_config import EntryConfig, factory_settings, undo_point, undone_settings
@@ -545,7 +545,7 @@ def _note_solve_failure(coord: "HeatPumpOptimizerCoordinator", err: Exception) -
     screen (#1644, D1-s4-02 moved its third caller into it).
     """
     log_held(coord, "solve_failure", True, "Optimization failed: %s", err, exc_info=err)
-    if coord._pipeline.hub.fail() == SOLVE_FAILURE_ISSUE_COUNT:
+    if coord._plan_hub.fail() == SOLVE_FAILURE_ISSUE_COUNT:
         # Exactly-at, not at-or-above: the issue is idempotent to
         # re-create, but re-raising it every cycle would refresh its
         # timestamp and bury when the failures started. Persistent: the
@@ -718,7 +718,7 @@ def _republish_handover_ages(coord: Any, handover: Payload, bound: timedelta) ->
     """Overwrite frozen plan_age_minutes / plan_stale / next_optimization on a reload handover, marked as awaiting its solve for ``bound``."""
     last = handover.get("last_optimization")
     if isinstance(last, datetime):
-        coord._pipeline.hub.hand_over(last)
+        coord._plan_hub.hand_over(last)
     age = coord._plan_age_minutes()
     handover["plan_age_minutes"] = round(age, 1) if age is not None else None
     handover["plan_stale"] = coord._plan_is_stale()
@@ -2742,11 +2742,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     accuracy = _view("_accuracy")
     measured_cop = _view("_learned.measured_cop")
     solve_failures = _view("_solve_failures")
-    _optimization_result = _view("_pipeline.hub.result")
-    _last_optimization = _view("_pipeline.hub.solved_at")
-    _solve_failures = _view("_pipeline.hub.failures")
-    _next_optimization = _view("_pipeline.hub.next_at")
-    _current_action = _view("_pipeline.hub.action")
+    _optimization_result = _view("_plan_hub.result")
+    _last_optimization = _view("_plan_hub.solved_at")
+    _solve_failures = _view("_plan_hub.failures")
+    _next_optimization = _view("_plan_hub.next_at")
+    _current_action = _view("_plan_hub.action")
     _fuse_advisor = _view("_fuse.verdict")
 
     def __init__(
@@ -3238,7 +3238,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         and the boost overlay publishes its rebuilt copy here, so no foreign
         module assigns the slot (#1739).
         """
-        self._pipeline.hub.run_action(action)
+        self._plan_hub.run_action(action)
 
     def arbiter_inputs(self) -> pump_arbiter.ArbiterInputs:
         """One pass's read-only inputs for the pump arbiter (#1739).
@@ -3888,7 +3888,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await _best_effort_cycle_step(
                 self._async_watch_learning_drift, "Snapshot heartbeat skipped: %s")
             # Before the what-if, whose time comes off the wait: the next cycle is due one interval from here either way.
-            self._pipeline.hub.schedule_next(utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self))))
+            self._plan_hub.schedule_next(utc_shift(dt_util.now(), timedelta(minutes=_interval_in_force(self))))
             _schedule_next_cycle(self, await _run_what_if(solve_gate.gate_for(self), extras, _interval_in_force(self), self.hass))
             return await _with_sensor_advisor(self, self._build_data_dict())
         except (UpdateFailed, ConfigEntryAuthFailed):
@@ -4122,6 +4122,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if meta is not None and (listener := issued_forecasts.listener_for(self)) is not None:
             listener(solve_now, horizon, price_source=meta[2], step_minutes=PLAN_STEP_MINUTES, weather_stale_h=meta[0], weather_fabricated=meta[1])
 
+    _plan_hub = functools.cached_property(lambda self: HubWriteBuffer())
     @functools.cached_property
     def _pipeline(self) -> SolvePipeline:
         """The one solve pipeline, wired to this hub; it holds the callables and never the coordinator."""
@@ -4153,7 +4154,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             tail=lambda record: self._solve_tail(record),
             failed=lambda err: _note_solve_failure(self, err),
             keep_pace=lambda: boost.keep_pace(self.hass, self.entry.entry_id, solve_gate.gate_for(self)),
-        ))
+        ), self._plan_hub)
 
     async def async_run_optimization(self) -> str | None:
         """Solve once through the pipeline; ``None`` or a short reason the service handler reports (#294)."""
@@ -4235,10 +4236,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def async_shutdown(self, restore: Callable[[], Awaitable[None]] | None = None) -> None:
         """Shut down the coordinator.
 
-        The latch is set before anything is awaited, so every point that would command
-        the pump declines from here on (#237). Then the entry's work ends and its last
-        saves run (:meth:`~.entry_tasks.EntryTasks.end`), and only then is ``restore``,
-        the unload's hand-back, written.
+        The latch is set before anything is awaited, so nothing commands the pump from here on (#237).
+        Then the entry's work ends and its last saves run (:meth:`~.entry_tasks.EntryTasks.end`), and
+        only then is ``restore``, the unload's hand-back, written.
         """
         refresh, self._refresh_task = self._refresh_task, None
         self._entry_released = True
@@ -4262,7 +4262,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         now, solved_at = dt_util.now(), self._last_optimization
         if solved_at is not None and not_ahead(solved_at, now) is now:
-            self._pipeline.hub.hand_over(now)  # the clock was set back since
+            self._plan_hub.hand_over(now)  # the clock was set back since
         reader = _live_reader(self)
         self.currency = figure_currency(self.hass, price_feed(ctx._config), self.currency)
         # Read onto a copy, published whole before the first reader below;

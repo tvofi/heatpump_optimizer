@@ -16107,7 +16107,7 @@ import heatpump_optimizer as _sl_integration  # noqa: E402
 from harness import ha_setup_entry as _sl_setup, ha_stop_event as _sl_stop, ha_unload_entry as _sl_unload  # noqa: E402
 from heatpump_optimizer import coordinator as _sl_co, debugger as _sl_dbg, duty_switch as _sl_duty  # noqa: E402
 from heatpump_optimizer import emitters as _sl_emitters, fuse_advisor as _sl_fuse, ledger as _sl_ledger, legionella as _sl_leg  # noqa: E402
-from heatpump_optimizer import fault_log as _sl_fl, price_tiles as _sl_tiles, room_record as _sl_rr, sensor as _sl_sensor  # noqa: E402
+from heatpump_optimizer import fault_log as _sl_fl, fd_gradient as _sl_fd, price_tiles as _sl_tiles, room_record as _sl_rr, sensor as _sl_sensor  # noqa: E402
 from heatpump_optimizer import solve_gate as _sl_gate, solve_pipeline as _sl_sp, worker_pipe as _sl_pipe  # noqa: E402
 
 
@@ -16416,6 +16416,7 @@ async def _sl_bound(hangs):
                 pass
 
     tasks.spawn(_deaf())
+    tasks.spawn(gate.wait(), stop=True)
     tasks.at_end("a", lambda: _asyncio.sleep(0))
     with _sl_mock.patch.object(_ss_tasks, "END_WAIT_S", 0.4), _sl_mock.patch.object(_ss_tasks._LOGGER, "warning") as told:
         await tasks.end(_asyncio.sleep(0))
@@ -16538,9 +16539,9 @@ R.check("a setup whose first refresh fails saves no heartbeat: the next one stil
         _sl_got == ("ConfigEntryNotReady", True), f"{_sl_got}")
 
 
-async def _sl_hybrid(replay, beats):
+async def _sl_hybrid(replay, beats, minutes=12):
     """(kWh booked, hours the month holds unpriced) of a house with a priced second source whose interval a stop cuts."""
-    hass, _entry, coord = await _sl_up(f"sl_hybrid_{replay}", hybrid_source_enabled=True, hybrid_source_cost=0.9,
+    hass, _entry, coord = await _sl_up(f"sl_hybrid_{replay}_{minutes}", hybrid_source_enabled=True, hybrid_source_cost=0.9,
                                        hybrid_source_capacity_kw=6.0, mixing_valve_mode="smart_write", mixing_valve_target=35.0,
                                        buffer_tank_volume=300.0, topology_layout="single_tank_valve")
     t0, asked = _ss_dt.now(), []
@@ -16549,7 +16550,7 @@ async def _sl_hybrid(replay, beats):
         await coord._async_read_inputs()
         coord._record_accuracy()
         before = coord._energy_totals["total_energy_kwh"]
-        _ss_dt.freeze(t0 + _ss_td(minutes=12))
+        _ss_dt.freeze(t0 + _ss_td(minutes=minutes))
 
         async def _replayed(_hass, _fn, *args):
             asked.append(1)
@@ -16559,11 +16560,12 @@ async def _sl_hybrid(replay, beats):
                 raise _sl_pipe.ProcessWorkerUnavailable("stopping")
             return replay
 
-        with (_sl_mock.patch.object(_sl_co, "_await_off_loop", _replayed), _sl_mock.patch.object(_ss_tasks, "END_WAIT_S", 1.0)):
+        with (_sl_mock.patch.object(_sl_co, "_await_off_loop", _replayed), _sl_mock.patch.object(_ss_tasks, "END_WAIT_S", 1.0),
+              _sl_mock.patch.object(_sl_co, "_observe_heat_energy", wraps=_sl_co._observe_heat_energy) as metered):
             await _sl_stop(hass)
         beats.append(_ss_disk(coord.entry.entry_id, "energy").get("last_tick") == _ss_dt.now().isoformat())
         unpriced = sum(row.get("hybrid_unpriced_hours", 0.0) for row in _sl_find(coord._ledger.as_dict(), "hybrid_unpriced_hours"))
-        return round(coord._energy_totals["total_energy_kwh"] - before, 3), unpriced, len(asked)
+        return round(coord._energy_totals["total_energy_kwh"] - before, 3), unpriced, len(asked) if metered.called else "no meter read"
     finally:
         _ss_dt.freeze(None)
 
@@ -16578,20 +16580,21 @@ def _sl_find(node, key):
 _sl_beats = []
 _sl_got = {name: _asyncio.run(_sl_hybrid(replay, _sl_beats)) for name, replay in (
     ("replayed", (0.2, 0.0)), ("no replay", None), ("slow", "slow"))}
+_sl_got["no time"] = _asyncio.run(_sl_hybrid((0.2, 0.0), _sl_beats, minutes=0))
 R.check("a second source's share of the cut interval comes from its replay; with none the time stays unbooked and the month keeps its saving",
-        _sl_got == {"replayed": (0.4, 0, 1), "no replay": (0.0, 0, 1), "slow": (0.0, 0, 1)}, f"{_sl_got}")
+        _sl_got == {"replayed": (0.4, 0, 1), "no replay": (0.0, 0, 1), "slow": (0.0, 0, 1), "no time": (0.0, 0, "no meter read")}, f"{_sl_got}")
 R.check("a replay slower than half the end's wait costs its interval alone: the totals and the heartbeat are saved as with a quick one",
-        _sl_beats == [True] * 3, f"{_sl_beats}")
+        _sl_beats == [True] * 4, f"{_sl_beats}")
 
 
 _sl_cases = {"stop": ("stop", {}), "unload": ("unload", {}), "none open": ("stop", {"pending": False}),
-             "two minutes": ("unload", {"minutes": 2.0}), "too long a gap": ("stop", {"minutes": 300.0}),
+             "two minutes": ("unload", {"minutes": 2.0}), "too long a gap": ("stop", {"minutes": 300.0}), "the longest gap": ("stop", {"minutes": 120.0}),
              "cut inside a cycle": ("unload", {"read_min": 30.0, "minutes": 36.0}), "a last change unheard": ("unload", {"last_kw": "6.0"})}
 _sl_got = {name: _asyncio.run(_sl_books(how, **kw))[:2] for name, (how, kw) in _sl_cases.items()}
 R.check("the interval an entry's end cuts is booked once, as metered, at a stop and at an unload alike; a refresh cut between its "
         "reads and its settlement books each side on its own readings; null controls, none open and a gap too long book nothing (D15-s3-75)",
         _sl_got == {"stop": (0.4, 0.4), "unload": (0.4, 0.4), "none open": (0.0, 0.0), "two minutes": (0.0667, 0.0667),
-                    "too long a gap": (0.0, 0.0), "cut inside a cycle": (1.4, 1.4), "a last change unheard": (0.4, 0.4)}, f"{_sl_got}")
+                    "too long a gap": (0.0, 0.0), "the longest gap": (4.0, 4.0), "cut inside a cycle": (1.4, 1.4), "a last change unheard": (0.4, 0.4)}, f"{_sl_got}")
 
 
 # -- the ledger's document: what is saved is what a start restores (D15-s1-04) --
@@ -16867,7 +16870,8 @@ R.check("a fan flag whose polling source went silent on off stops holding the fa
 async def _sl_reloaded(shown):
     """The first-solve marker of a reload's first payload: (stated, its bound in minutes, cleared by a solve)."""
     hass, entry, coord = await _sl_up("sl_reload")
-    coord.data = {**coord.data, "last_optimization": _ss_dt.now()}
+    made = _ss_dt.now()
+    coord.data = {**coord.data, "last_optimization": made}
     coord.data.pop("first_solve_pending_since", None)
     await _sl_unload(_sl_integration, hass, entry)
     with _sl_mock.patch.object(_SsCoord, "async_request_refresh", _ss_nothing):
@@ -16880,14 +16884,14 @@ async def _sl_reloaded(shown):
         shown.append(("slot_count" in attributes and attributes["total_cost"] == 1.0,
                       [{data[k]: "given", "absent": "absent"}.get(attributes.get(k, "absent")) for k in _sl_gate.FIRST_SOLVE_PENDING_KEYS]))
     entry.runtime_data.data = data
-    return ("first_solve_pending_since" in data, round(data.get("first_solve_pending_bound_s", 0.0) / 60.0) >= 30,
+    return (data["last_optimization"] == made, "first_solve_pending_since" in data, round(data.get("first_solve_pending_bound_s", 0.0) / 60.0) >= 30,
             "first_solve_pending_since" in entry.runtime_data._build_data_dict())
 
 
 _sl_shown = []
 _sl_got = _asyncio.run(_sl_reloaded(_sl_shown))
 R.check("the plan a reload republishes says it waits for the first solve, and for how long at most; the payload after a solve does not",
-        _sl_got == (True, True, False), f"{_sl_got}")
+        _sl_got == (True, True, True, False), f"{_sl_got}")
 R.check("the plan sensor gives the marker beside that plan as beside none; null control, neither key once the payload has none",
         _sl_shown == [(True, ["given"] * 2), (False, ["given"] * 2), (True, ["absent"] * 2)], f"{_sl_shown}")
 
@@ -16906,6 +16910,10 @@ async def _sl_late_close():
     return held
 
 
+_sl_got = _asyncio.run(_ss_made("sl_hub"))
+R.check("the plan a coordinator shows is the one its solve writes, and another coordinator has its own",
+        _sl_got._pipeline.hub is _sl_got._plan_hub and _asyncio.run(_ss_made("sl_hub2"))._plan_hub is not _sl_got._plan_hub, f"{_sl_got}")
+R.check("a library that cannot be opened gives the solver no thread handle", _sl_fd._bind_handle(str(_CR_PKG / "no_such_library.so")) is None)
 _sl_got = _asyncio.run(_sl_late_close())
 R.check("a run's late last save lets go of its own fault record and not of the next run's", _sl_got == [True, False], f"{_sl_got}")
 
