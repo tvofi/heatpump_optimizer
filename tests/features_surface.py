@@ -16068,6 +16068,14 @@ R.check(
                     {**_sg_source, "status": "active"}],
     f"{_sg_sources}",
 )
+_sg_tank = {k: _sg_published({**_sg_full, "plan_stale": True, "dhw_in_demand_window": k, "dhw_min_temperature": 45.0,
+                              "dhw_idle_min_temperature": 20.0})["sensor.heat_pump_optimizer_dhw_temperature"][2]
+            ["dhw_required_temperature"] for k in (False, True)}
+R.check(
+    "#5141: with the plan too old the tank is asked for its idle minimum outside a demand window; null: for the "
+    "minimum inside one",
+    _sg_tank == {False: 20.0, True: 45.0}, f"{_sg_tank}",
+)
 _sg_none = _sg_published({**_sg_bare, "plan_stale": False})
 R.check(
     "#5141: with no plan made since the start, as after a restart in Off, the plan's sensors are unavailable too",
