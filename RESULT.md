@@ -18,7 +18,10 @@ The roster gives the group no finding and no carry, so there was none to check f
    - What should: an empty cell. The design names `sample.actual_temp` as the source of `room`, so the code follows its letter; what breaks is its
      rule 6 (an empty cell means no usable reading) and the rule it gives the other four temperatures (never the model's default).
    - Smallest change: the verdict exists, `house_measured` at coordinator.py:3241. `indoor_frozen` is not it: that also holds back good readings,
-     under an open window for one. A fix in `actual_now` by the `house_measured` test was tried in a copy and did not settle every case; see c3_sensors.fixed.txt and c2_diag.fixed.txt.
+     under an open window for one. Tried in a copy, `actual_now` None unless
+     that test holds: a dead, stale or late sensor leaves empty cells, 18.4 and 20.5 stand where measured, and finding 2 is gone
+     (c3_sensors.fixed.txt, c2_diag.fixed.txt). A sensor that reports on change only and holds still gets empty cells after the
+     integration's own limit for it, 6 hours. No test script was run on the copy.
    - Why no test sees it: the tests set `room_temperature = 20.5` by hand beside a sensor at 21.3, and expect 20.5.
    - The note with this finding is in the builder's inbox; the builder's head at this push is d7448ece2b.
 2. Not blocking for this group, and on main too. `_settle_interval_diag` (coordinator.py:907) stores the same value as the interval's `actual` room:
