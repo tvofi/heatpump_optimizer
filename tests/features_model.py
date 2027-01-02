@@ -18321,6 +18321,7 @@ R.check("D7-s2-75: in a house of two zones the heat curve learns nothing while t
         _le_cur == [[f"stale:{_la_c.CONF_LOWER_FLOOR_TEMP_ENTITY}"], [None], [None]], f"{_le_cur}")
 
 R.section("R13-EMITTER-KNOWN: whose loop a return sits in, a defrost at the valve, and what acts before a house is measured")
+import numpy as _ek_np  # noqa: E402
 from heatpump_optimizer import const as _ek_c  # noqa: E402
 from heatpump_optimizer import emitter_learning as _ek_el  # noqa: E402
 
@@ -18430,6 +18431,21 @@ def _ek_floor_strength(top):
 _ek_floor = [_ek_floor_strength(top) for top in (45.0, 27.0)]
 R.check("a floor's strength is learned within a quarter of its own from a tank that runs down between loads no heat meter reads, full or nearly as cool as the slab",
         all(n >= 3 and abs(got / own - 1.0) < 0.25 for got, own, n in _ek_floor), f"{_ek_floor}")
+
+
+def _ek_window_weight(kind, hours):
+    """What one window of the tank's balance adds to the learner's sum: 1 kWh drawn in ``hours``, so the longer, the less the water stood over the floor."""
+    p, lr = _ek_house(kind, buffer_tank_volume=500.0), _ek_el.EmitterLearner()
+    lr.ensure_specs(p)
+    lr.scales, lr._last_fade_h, held = _ek_np.array([1.0]), hours, float(lr.A[0, 0])
+    sample = _ek_el.make_sample(p, hours, tank_c=40.0, outlet_c=28.0, rooms_c=(20.0,), outdoor_c=-5.0, pump_heat_kw=0.0, pump_on=False, has_heat_meter=False, has_outlet=True)
+    lr._commit_store_window(sample, _ek_el._StoreWindow(0.0, 45.0, _ek_np.array([1.0])), hours, 1.0)
+    return float(lr.A[0, 0]) - held
+
+
+_ek_weights = {kind: [_ek_window_weight(kind, hours) for hours in (1.0, 4.0)] for kind in ("floor", "radiators")}
+R.check("a window of the tank's balance counts less the closer the water was to a floor's modelled slab; radiators have no slab",
+        _ek_weights["floor"][1] < 0.2 * _ek_weights["floor"][0] and len(set(_ek_weights["radiators"])) == 1, f"{_ek_weights}")
 
 
 def _ek_thaw(shift=8.0, pump=True, outlet=True, defrosted=True):

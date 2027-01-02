@@ -889,8 +889,8 @@ class EmitterLearner:
             return False
         prev_scales, h_vec = self.scales.copy(), w.unit_kwh
         self._fade(s.hour)
-        slab_kwh = SLAB_ERR_K * el * sum(float(x) * sp.first_total for x, sp in zip(self.scales, self._specs) if sp.has_slab)
-        var = STORE_CORR_FACTOR * ((STORE_ERR_BASE_KWH + STORE_ERR_DRAW_FRAC * drawn + slab_kwh + _unsure_kwh(drawn, float(h_vec @ self.scales))) ** 2)
+        slab_kwh = drawn * SLAB_ERR_K * el * sum(sp.first_total for sp in self._specs if sp.has_slab) / max(float(h_vec.sum()), 0.01)
+        var = STORE_CORR_FACTOR * ((STORE_ERR_BASE_KWH + STORE_ERR_DRAW_FRAC * drawn + _unsure_kwh(drawn, float(h_vec @ self.scales))) ** 2 + slab_kwh ** 2)
         self.A = self.A + np.outer(h_vec, h_vec) / var
         self.B = self.B + h_vec * drawn / var
         self.scales = self._solved()
