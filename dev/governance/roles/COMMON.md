@@ -44,8 +44,7 @@ A finding is a falsifiable claim about the baseline (naming the failed `owner_cr
    that satisfies the harness contract in the README (header, `RESULT`
    lines, thread pin, private temp paths).
 2. **An instrumented symbol**: the production `module:symbol` the harness
-   hooks or drives. A number derived from constants or from reading code is
-   not evidence.
+   hooks or drives.
 3. **A perturbation** (`dev/audit/README.md`, "The harness contract"). The judge
    runs it; a harness whose number does not move is voided.
    Key the count on the delivered value, never an input attribute an honest fix
@@ -56,7 +55,9 @@ A finding is a falsifiable claim about the baseline (naming the failed `owner_cr
 5. **A null control** whenever the claim is about cost, gain or time: the
    same measurement at the flat price profile, or the equivalent arm where
    the effect should vanish. A gain that survives at flat prices is an
-   artefact of the arms, not of the mechanism.
+   artefact of the arms, not of the mechanism. For a changed solver start the
+   null is not an identical plan but: never worse, and every flat-price move
+   lowers the objective (#2445).
 6. **Leave-one-out** whenever the number is an aggregate over a grid: at
    least five cells, the range across cells, and the value with the single
    most favourable cell dropped. A mean over hand-built scenarios is a
