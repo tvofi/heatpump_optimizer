@@ -45,12 +45,13 @@ Two fixes of test code came out of the round on 13d027b189, both committed: `fea
 | script | commit | read |
 |---|---|---|
 | features_surface, features_actuation | fc872feaf2 | rc 0 |
-| features_inputs, debug_collect, finite_boundary, guard_pins, features_cycle | 13d027b189 | rc 0 |
+| features_inputs, debug_collect, finite_boundary, guard_pins, features_cycle, features_dhw | 13d027b189 | rc 0 |
 | entities | 13d027b189 | 3 of 3554 failed, all three the learner census, fixed after; the repeat on 0213cd81b1 was still running |
-| features | f8aa68b9a4 | past the old stop at line 54927, no FAIL so far, not finished |
-| features_plan, features_dhw | 13d027b189 | no FAIL so far, not finished |
+| features | f8aa68b9a4 | past the old stop at line 54927, 4911 ok, no FAIL so far, not finished |
+| features_plan | 13d027b189 | no FAIL, cut at 1500 s under load: needs a longer limit |
+| block_duty | 13d027b189 | rc 1 after 20 s, cause not looked at; its base reading is not taken |
 | class_ratchet | 13d027b189 | rc 1, two classes, see below |
-| boost_drift_replay, replay, block_duty | 13d027b189 | not read to an end |
+| boost_drift_replay, replay | 13d027b189 | not read to an end |
 
 ### The two red classes: first thing to repair
 - P11, 73 flagged against 19 held (18 at the base): `python3 tools/audit/classes/p11_write_record.py`. Nearly all new lines are functions this branch does not touch (`assistant.py`, `config_flow.py`, `away.py`), so one new call makes the enumerator read many plain functions as writers. Unproven guess: the callable `EntryTasks.at_end` holds and `_last_save` awaits, by the rule "an awaited callable nothing names counts as a write". Renaming the nested `book` changed nothing. Of the new lines, `_book_open_interval`, `EntryTasks.at_end`, `EntryTasks.end` and `FuseWatch.review` are this branch's own.
