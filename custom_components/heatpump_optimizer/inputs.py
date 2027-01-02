@@ -568,9 +568,11 @@ def setpoint_and_unit(hass: Any, entity_id: str | None) -> tuple[float, Any] | N
     HVAC mode and its target the ``temperature`` attribute, in the
     instance's unit system.
     """
-    if not entity_id:
-        return None
-    state = hass.states.get(entity_id)
+    return setpoint_shown(hass, entity_id, hass.states.get(entity_id)) if entity_id else None
+
+
+def setpoint_shown(hass: Any, entity_id: str, state: Any) -> tuple[float, Any] | None:
+    """:func:`setpoint_and_unit` of one ``state`` of the entity, the present one or another."""
     raw = getattr(state, "state", None)
     if raw is None or str(raw).lower() in _NO_SETPOINT:
         return None

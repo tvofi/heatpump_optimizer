@@ -11113,14 +11113,16 @@ R.check("a send that keeps failing is owed each time and logged once; after one 
         isinstance(_wd_d, dict) and _wd_d["said"] == ["OWED"] * 5 + ["LANDED"] and len(_wd_d["rows"]) == 2, f"{_wd_d!r}")
 
 
-def _wd_standing(*passes, person=()):
-    """``resend``'s answer per ``(hours, reading)`` of a standing 1.0 written at 0, landing where due; ``person``: the passes a person set."""
+def _wd_standing(*passes, person=(), by_hand=False):
+    """``resend``'s answer per ``(hours, reading)`` of a standing 1.0 written at 0 over 0.0, landing where due; ``person``: the passes a person
+    set; an hour given as text: the entity went away before it."""
     held, out = _wr.Standing(), []
-    held.note(1.0, 0.0)
+    held.note(1.0, 0.0, 0.0)
     for i, (hours, reading) in enumerate(passes):
+        held.gone, hours = held.gone or isinstance(hours, str), float(hours)
         state = SimpleNamespace(context=SimpleNamespace(user_id="u" if i in person else None))
         try:
-            due = held.resend(state, reading, 0.25, hours * 3600.0)
+            due = held.resend(state, reading, 0.25, hours * 3600.0, by_hand=by_hand)
         except Exception as err:  # noqa: BLE001
             return [f"{type(err).__name__}: {err}"]
         if due:
@@ -11131,21 +11133,28 @@ def _wd_standing(*passes, person=()):
 
 _wd_s = {name: _wd_standing(*passes, person=(0,) if name == "a person's" else ()) for name, passes in {
     "holds": ((1, 1.0), (2, 1.25), (3, 0.75)),
-    "past the tolerance": ((1, 1.26),),
+    "past the tolerance": (("1", 1.26),),
     "inside the grace": ((89 / 3600, 0.0), (90 / 3600, 0.0)),
     "no reading": ((1, None), (9, None)),
     "never held": ((1, 0.0), (2, 0.0), (6.9, 0.0), (7, 0.0), (8, 0.0), (13, 0.0)),
     "lost again after it held": ((1, 0.0), (2, 1.0), (3, 0.0)),
     "lost each hour": [(h / 2, float(h % 2)) for h in range(2, 30)],
     "a person's": ((1, 0.0), (2, 0.0), (9, 0.0), (10, 1.0), (11, 0.0)),
+    "another value": ((1, 2.0), (2, 0.0), (3, 1.0), (4, 0.0)), "another value after it went away": (("1", 2.0), (2, 2.0), (9, 2.0)),
+    "within the tolerance of the one before": ((1, 0.25),), "past it": ((1, -0.26), (2, 0.0)),
     "first seen again after 6 h": ((1, 0.0), (2, 0.0), (8, 0.0)),
 }.items()}
-R.check("a standing value the entity lost is sent again once after the grace, then every 6 h; a reading inside the tolerance, none at all, or a person's "
-        "own change sends nothing, until the entity has shown the value again",
-        (_wd_s["first seen again after 6 h"], _wd_s["holds"], _wd_s["past the tolerance"], _wd_s["inside the grace"], _wd_s["no reading"], _wd_s["never held"], _wd_s["lost again after it held"],
+R.check("a standing value the entity lost is sent again once after the grace, then every 6 h. Lost is the value from before it, or any after the entity went "
+        "away; a reading inside the tolerance, none, or any other value sends nothing, until the entity has shown the value again",
+        (_wd_s["another value"], _wd_s["another value after it went away"], _wd_s["within the tolerance of the one before"], _wd_s["past it"])
+        == ([False, False, False, True], [True, False, False], [True], [False, False])
+        and (_wd_s["first seen again after 6 h"], _wd_s["holds"], _wd_s["past the tolerance"], _wd_s["inside the grace"], _wd_s["no reading"], _wd_s["never held"], _wd_s["lost again after it held"],
          _wd_s["a person's"])
         == ([True, False, True], [False] * 3, [True], [False, True], [False, False], [True, False, False, True, False, True], [True, False, True], [False, False, False, False, True]),
         f"{_wd_s!r}")
+_wd_h = [_wd_standing(*passes, by_hand=True) for passes in (((1, 0.0),), ((1, 1.0), (2, 0.0), (3, 0.0)), ((1, 1.0), ("2", 0.0), (3, 0.0)), ((0.02, 1.0), (1, 0.0)))]
+R.check("on a device turned by hand the value from before is a loss only where ours was never kept past the grace, or the entity went away since",
+        _wd_h == [[True], [False, False, False], [False, True, False], [False, True]], f"{_wd_h!r}")
 R.check("an entity that holds each value and loses it again gets it six times a day, no more",
         _wd_s["lost each hour"].count(True) == _wr.RESENDS_PER_DAY == 6, f"{_wd_s['lost each hour']!r}")
 
@@ -11153,12 +11162,12 @@ R.check("an entity that holds each value and loses it again gets it six times a 
 def _wd_unsent():
     """A resend that did not land is no miss: it is due again at once; one of a value not held stays latched."""
     held = _wr.Standing()
-    held.note(1.0, 0.0)
-    first = held.resend(None, 0.0, 0.25, 3600.0)
+    held.note(1.0, 0.0, 0.0)
+    first = held.resend(None, 0.0, 0.25, 3600.0, by_hand=False)
     held.unsent()
-    again = held.resend(None, 0.0, 0.25, 3660.0)
+    again = held.resend(None, 0.0, 0.25, 3660.0, by_hand=False)
     held.note(1.0, 3660.0)
-    latched = held.resend(None, 0.0, 0.25, 7200.0)
+    latched = held.resend(None, 0.0, 0.25, 7200.0, by_hand=False)
     held.unsent()
     return first, again, latched, held.misses
 
@@ -11219,12 +11228,12 @@ async def _wd_valve(unit, low, high, target_c, device, minutes=5):
 
 
 _wd_v = {name: _wd_run(_wd_valve(*args)) for name, args in {
-    "holds": ("°C", 15.0, 35.0, 24.0, None), "lost": ("°C", 15.0, 35.0, 24.0, "20"), "half a step off": ("°C", 15.0, 35.0, 24.0, "24.5"),
-    "°F holds": ("°F", 60.0, 95.0, 24.0, None), "°F lost": ("°F", 60.0, 95.0, 24.0, "68"), "within the grace": ("°C", 15.0, 35.0, 24.0, "20", 0.5),
+    "holds": ("°C", 15.0, 35.0, 24.0, None), "lost": ("°C", 15.0, 35.0, 24.0, "15"), "by hand": ("°C", 15.0, 35.0, 24.0, "30"), "half a step off": ("°C", 15.0, 35.0, 24.0, "24.5"),
+    "°F holds": ("°F", 60.0, 95.0, 24.0, None), "°F lost": ("°F", 60.0, 95.0, 24.0, "60"), "within the grace": ("°C", 15.0, 35.0, 24.0, "15", 0.5),
     "no reading": ("°C", 15.0, 35.0, 24.0, "unknown")}.items()}
-R.check("a valve that loses its target gets it again on the next pass, °C and °F; one that reads it within half its step, reads nothing, or had it less than "
-        "the grace ago does not (D16-s1-06)",
-        _wd_v == {"holds": (["LANDED", "HELD", "HELD"], [24]), "lost": (["LANDED", "LANDED", "HELD"], [24, 24]),
+R.check("a valve that loses its target gets it again on the next pass, °C and °F; one set by hand, one that reads it within half its step or reads nothing, and one that had it less than "
+        "the grace ago do not (D16-s1-06)",
+        _wd_v == {"holds": (["LANDED", "HELD", "HELD"], [24]), "lost": (["LANDED", "LANDED", "HELD"], [24, 24]), "by hand": (["LANDED", "HELD", "HELD"], [24]),
                   "half a step off": (["LANDED", "HELD", "HELD"], [24]), "°F holds": (["LANDED", "HELD", "HELD"], [75]),
                   "°F lost": (["LANDED", "LANDED", "HELD"], [75, 75]), "within the grace": (["LANDED", "HELD", "HELD"], [24]),
                   "no reading": (["LANDED", "HELD", "HELD"], [24])}, f"{_wd_v!r}")
@@ -11609,11 +11618,11 @@ def _wd_day():
     """Six resends, then one exactly 24 h after the first and one just past it."""
     held, out = _wr.Standing(), []
     for hours in (24.0, 24.001):
-        held.note(1.0, 0.0)
+        held.note(1.0, 0.0, 0.0)
         held.resent.clear()
         held.resent.extend([3600.0] + [7200.0] * 5)
         held.misses, held.written_at = 0, 7200.0
-        out.append(held.resend(None, 0.0, 0.25, 3600.0 + hours * 3600.0))
+        out.append(held.resend(None, 0.0, 0.25, 3600.0 + hours * 3600.0, by_hand=False))
     return out
 
 
@@ -11762,7 +11771,7 @@ async def _wd_drift():
     async def send(value):
         sent.append(value)
     for step in range(96):
-        await valve.command(22.0 + 0.1 * (step % 2), arm, send, None, None, 21.0 if step else None, step * 900.0)
+        await valve.command(22.0 + 0.1 * (step % 2), arm, send, None, None, 21.0, step * 900.0)
     return sent, valve.standing.misses
 
 
@@ -11771,60 +11780,67 @@ R.check("a valve that loses each write is sent its standing value within the day
         _wd_df == ([22.0] * 5, 2), f"{_wd_df!r}")
 
 
-async def _wd_person():
-    """A person's change on a climate valve and on a pump, then a report that names no one: whether it is theirs, and what is written an hour on."""
-    out = []
-    for entity, state, attrs, theirs in (("climate.v", "heat", {"min_temp": 15, "max_temp": 45, "target_temp_step": 0.5, "temperature": 21}, {"temperature": 30}),
-                                         ("switch.p", "off", {}, "off")):
-        for user, moves in (("u", True), (None, True), ("u", False)):
-            hass, entry = FakeHass({entity: FakeState(state, attributes=dict(attrs))}), FakeEntry(data={"vvc_pump_entity": "switch.p"})
-            hc_storage._reset_store_disk()
-            valve, calls = _wd_mv.ValveTarget(0.1), []
+async def _wd_who(entity, case):
+    """One output through its owner for a day of steps, its entity changed as ``case`` tells: (writes after the first, the listeners before and
+    after the unload). The change comes at minute 50, or with the write itself for a command that is lost."""
+    climate, pump = entity.startswith("climate."), entity == "switch.p"
+    attrs = {"min_temp": 15, "max_temp": 45, "target_temp_step": 0.5, "temperature": 21} if climate else {} if pump else {"min": 15, "max": 45, "step": 0.5}
+    old, default, hand = ("off",) * 3 if pump else (21, 18, 30)
+    hass, entry = FakeHass({entity: FakeState("heat" if climate else str(old), unit="°C", attributes=dict(attrs))}), FakeEntry(data={"vvc_pump_entity": "switch.p"})
+    hc_storage._reset_store_disk()
+    valve, calls = _wd_mv.ValveTarget(0.1), []
 
-            def put(text, attributes, who, hass=hass, entity=entity):
-                old, new = hass.states.get(entity), FakeState(text, attributes=attributes)
-                new.context = SimpleNamespace(user_id=who)
-                hass.states.set(entity, new)
-                for ids, heard in list(getattr(hass, "state_listeners", None) or []):
-                    if entity in ids:
-                        heard(SimpleNamespace(data={"entity_id": entity, "old_state": old, "new_state": new}))
+    def put(value, who=None, **more):
+        was = hass.states.get(entity)
+        now = FakeState("unavailable" if value is None else "heat" if climate else str(value), unit="°C", attributes={
+            **attrs, **({"temperature": value} if climate and value is not None else {}), **more})
+        now.context = SimpleNamespace(user_id=who)
+        hass.states.set(entity, now)
+        for ids, heard in list(getattr(hass, "state_listeners", None) or []):
+            if entity in ids:
+                heard(SimpleNamespace(data={"entity_id": entity, "old_state": was, "new_state": now}))
 
-            async def call(_domain, service, data=None, calls=calls, put=put, attrs=attrs, **_kw):
-                calls.append(service)
-                put("heat" if "temperature" in data else service[5:], {**attrs, **({"temperature": data["temperature"]} if "temperature" in data else {})}, None)
-            hass.services.async_call = call
+    async def call(_domain, service, data=None, **_kw):
+        calls.append(service)
+        if case != "lost" or len(calls) > 1:
+            put(service[5:] if pump else data.get("temperature", data.get("value")))
+    hass.services.async_call = call
 
-            async def arm(armed):
-                return await armed
+    async def arm(armed):
+        return await armed
+    with _WdClock() as clock:
+        for minute in range(0, 24 * 60, 5):
+            if minute == 50 and case.startswith("cut"):
+                put(None)
+            elif minute == 50 and case in ("before", "hand", "person", "touch"):
+                shown = "on" if pump else 24
+                put({"before": old, "hand": hand, "person": old, "touch": shown}[case], "u" if case in ("person", "touch") else None, fan=1)
+            if minute == 55 and case.startswith("cut"):
+                put(default if case == "cut default" else old)
+            elif minute == 55 and case == "touch":
+                put(old)
+            elif minute == 55 and case == "person":
+                put(old, room=20.1)
+            if minute % 15 == 0:
+                if pump:
+                    await _wd_ci.command(hass, entry, {"vvc_pump_entity": entity}, _wd_ci.DHW, True, "t")
+                else:
+                    await number_restore.command_valve(hass, entry, EntryConfig.from_mapping({"mixing_valve_write_entity": entity}), valve, 24.0, arm)
+            clock.on(minutes=5)
+    listening = len(hass.state_listeners)
+    for end in entry._on_unload:
+        end()
+    return len(calls) - 1, listening, len(hass.state_listeners)
 
-            async def command(hass=hass, entry=entry, valve=valve, entity=entity):
-                if entity == "switch.p":
-                    return await _wd_ci.command(hass, entry, {"vvc_pump_entity": entity}, _wd_ci.DHW, True, "t")
-                return await number_restore.command_valve(hass, entry, EntryConfig.from_mapping({"mixing_valve_write_entity": entity}), valve, 24.0, arm)
-            with _WdClock() as clock:
-                await command()
-                shown = hass.states.get(entity)
-                changed = {**attrs, **theirs} if isinstance(theirs, dict) else {}
-                if moves:
-                    put("heat" if changed else theirs, changed, user)
-                else:  # the person touches something else; the device loses the value itself
-                    put(shown.state, {**shown.attributes, "fan": 1}, user)
-                    put("heat" if changed else theirs, changed, None)
-                clock.on(minutes=3)
-                put(hass.states.get(entity).state, {**hass.states.get(entity).attributes, "current_temperature": 20.1}, None)
-                clock.on(minutes=60)
-                await command()
-            listening = len(hass.state_listeners)
-            for end in entry._on_unload:
-                end()
-            out.append((len(calls), listening, len(hass.state_listeners)))
-    return out
 
-
-_wd_pe = _wd_run(_wd_person())
-R.check("a value a signed-in person set on a climate valve or a pump is left alone after the device's next report names no one; null: the same change by no "
-        "one, and a person's touch of something else, are losses and the value is sent again; one listener, gone with the entry",
-        _wd_pe == [(1, 1, 0), (2, 1, 0), (2, 1, 0)] * 2, f"{_wd_pe!r}")
+_WD_CASES = ("none", "lost", "cut old", "cut default", "before", "hand", "person", "touch")
+_wd_wh = {e: [_wd_run(_wd_who(e, c)) for c in _WD_CASES] for e in ("climate.v", "switch.p", "number.v")}
+R.check("a thermostat and a pump are sent a command again that never arrived, and one lost to a power cut, back with the old value or the default; what is undone "
+        "or set there by hand later is left alone, whoever did it; null: nothing is sent where nothing changed; one listener, gone with the entry",
+        all(_wd_wh[e] == [(n, 1, 0) for n in (0, 1, 1, 1, 0, 0, 0, 0)] for e in ("climate.v", "switch.p")), f"{_wd_wh!r}")
+R.check("a valve behind a number is sent its target again after each of these, and where it reads the value from before the write; another value set by hand, "
+        "and a signed-in person's, are left alone",
+        _wd_wh["number.v"] == [(n, 1, 0) for n in (0, 1, 1, 1, 1, 0, 0, 1)], f"{_wd_wh!r}")
 
 
 async def _wd_cut(fail, spent=0, late=False):
