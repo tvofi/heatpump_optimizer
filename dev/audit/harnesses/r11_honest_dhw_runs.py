@@ -339,7 +339,7 @@ def _install_solve(clamp: bool, p_min: float, watch: Watch):
 
 def _tail_line(label: str, opt, res, watch: Watch, floor: float) -> None:
     space, dhw = np.asarray(res.power_schedule, float), np.asarray(res.dhw_power_schedule, float)
-    gap = float(np.max(np.asarray(opt._dhw_requirement) - np.asarray(res.dhw_temp_trajectory, float)[1:]))
+    gap = float(np.max(np.asarray(res._dhw_requirement if hasattr(res, "_dhw_requirement") else opt._dhw_requirement) - np.asarray(res.dhw_temp_trajectory, float)[1:]))
     planned = [b["out"] for b in watch.builds if "out" in b]
     print(f"{label}: hot-water steps under the floor as planned"
           f" {low(planned[-1], floor)[0] if planned else 'n/a'} as shipped {low(dhw, floor)[0]},"
