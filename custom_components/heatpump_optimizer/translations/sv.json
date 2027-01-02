@@ -799,6 +799,51 @@
     },
     "assistant_ai_task_failed": {
       "message": "AI Task-entiteten returnerade inget användbart svar inom 60 sekunder. Försök igen, eller använd kopiera-och-klistra-assistenten."
+    },
+    "message_comfort": {
+      "message": "Planen väntar sig att huset faller till {low} °C klockan {time}, under din minimitemperatur på {floor} °C."
+    },
+    "message_input_stale": {
+      "message": "{entity} har inte skickat något nytt på {age} minuter."
+    },
+    "message_input_ahead": {
+      "message": "{entity} anger en tid som ligger före klockan."
+    },
+    "message_plan_stale": {
+      "message": "Värmeplanen är {age} minuter gammal och ingen ny har gjorts."
+    },
+    "message_manual_space": {
+      "message": "Säkerhetsregler har släppt en del av din manuella värmeplan. Släppta steg: {steps}."
+    },
+    "message_manual_dhw": {
+      "message": "Säkerhetsregler har släppt en del av din manuella varmvattenplan. Släppta steg: {steps}."
+    },
+    "message_receipt_cost": {
+      "message": "Värmepumpens kostnader för {month}: {total} {currency}."
+    },
+    "message_receipt_saving": {
+      "message": "Värmepumpens kostnader för {month}: {total} {currency}, {saving} mindre än med en vanlig termostat."
+    },
+    "message_receipt_dearer": {
+      "message": "Värmepumpens kostnader för {month}: {total} {currency}, {saving} mer än med en vanlig termostat."
+    },
+    "message_receipt_wood_estimated": {
+      "message": "Sparandet drar av en uppskattad vedkostnad."
+    },
+    "message_receipt_wood_not_counted": {
+      "message": "Sparandet inkluderar värme från ved. Vedens kostnad räknas inte: dess pris eller givarna som uppskattar den saknas."
+    },
+    "message_receipt_below_meter": {
+      "message": "Inget sparande anges för en månad vars referens använde under hälften av den energi mätaren registrerade: en så låg referens är ett fel, inte ett sparande."
+    },
+    "message_button_repairs": {
+      "message": "Öppna Reparationer"
+    },
+    "message_button_integration": {
+      "message": "Öppna integrationen"
+    },
+    "message_input_silent": {
+      "message": "{entity} ger ingen avläsning."
     }
   },
   "options": {
@@ -2744,40 +2789,44 @@
   },
   "issues": {
     "price_feed_stale": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser (teknisk detalj: {error}). Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_feed_stale_no_token": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser: ingen Tibber-token är konfigurerad. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_feed_stale_http_status": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser: Tibbers API svarade med HTTP-status {status}. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_feed_stale_no_prices": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser: Tibber returnerade inga användbara priser. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_feed_stale_no_homes": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser: Tibberkontot har inget hem. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_feed_stale_several_homes": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser: hem {homes} i Tibberkontot har ett abonnemang men det första hemmet har inget, så inget hem valdes. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_feed_stale_network": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser: Tibber kunde inte nås över nätverket. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_feed_stale_entity_empty": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser: prisentiteten är tom. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "price_feed_stale_entity_no_series": {
-      "title": "Elpriserna är inaktuella",
+      "title": "Nya elpriser kommer inte",
       "description": "Priskällan levererade inga nya priser: prisentiteten publicerar ingen serie för i dag eller i morgon. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
+    },
+    "price_token_refused": {
+      "title": "Tibber godtar inte den sparade token",
+      "description": "Tills du loggar in igen görs ingen ny plan, och du får inget meddelande om huset blir kallt. Öppna \"Enheter och tjänster\" i inställningarna och följ begäran om att logga in. Meddelandet försvinner så snart priser kommer."
     },
     "cop_degradation": {
       "title": "Värmepumpens verkningsgrad har sjunkit",
@@ -2806,14 +2855,6 @@
     "solve_failures": {
       "title": "Optimeringen fortsätter att misslyckas; planen börjar bli inaktuell",
       "description": "De senaste {count} optimeringskörningarna misslyckades, så integrationen visar fortfarande — och agerade tills nyligen på — en plan beräknad {last_success}. När planen är äldre än några uppdateringsintervall lämnas värmepumpen tillbaka till sin egen värmekurva i stället för att styras efter ett föråldrat schema. De vanliga misstänkta är en tappad pris- eller väderanslutning, eller ett fel i loggen från själva lösaren. Meddelandet försvinner vid nästa lyckade optimering."
-    },
-    "solve_shortened": {
-      "title": "Den här datorn är för långsam för en full plan",
-      "description": "De senaste 48 värmeplanerna kortades, eftersom en full beräkning inte blir klar på den här datorn inom 30 minuter. Planerna är kompletta och håller dina temperaturer och ditt varmvatten, men de kan kosta något mer. Annat tungt arbete på samma dator, eller ett långsamt minneskort, kan vara orsaken; en snabbare dator löser det. Meddelandet försvinner av sig självt med den första fulla planen."
-    },
-    "solve_worker_fallback": {
-      "title": "Planeringen föll tillbaka på den långsamma lösaren i samma process",
-      "description": "Den separata lösarprocessen kunde inte användas, så optimeringen kördes i Home Assistants egen tolk i stället. Planen är korrekt, men lösningen håller tolklåset medan den körs, så Home Assistant kan kännas kortvarigt trögt vid varje optimering. Rapporterad orsak, teknisk detalj: {cause}. Bifoga gärna den raden och loggen i en rapport. Meddelandet försvinner när en lösning åter slutförs i den separata processen."
     },
     "floor_return_silent": {
       "title": "Givaren för golvvärmens returtemperatur rapporterar inte",
@@ -2922,10 +2963,6 @@
     "grid_fee_sign": {
       "title": "En konfigurerad nätavgift är negativ",
       "description": "Nätavgiftslagret innehåller en avgift på {rate} {currency}/kWh (från källan {source}). En överföringsavgift är en kostnad, så en negativ är nästan alltid ett teckenfel — och planen prissätter varje timme den gäller som subventionerad, och gynnar just de timmar nätbolaget tar betalt för. Ingenting ändras eller begränsas: planen fortsätter att prissätta med exakt det värde som konfigurerats. Rätta värdet på alternativsidan \"Överföringsavgifter och avtal\" (eller åtgärda avgiftssensorn) så försvinner meddelandet vid nästa planeringscykel."
-    },
-    "lower_floor_modelled": {
-      "title": "Temperaturen på nedre plan är modellerad, inte uppmätt",
-      "description": "Tvåzonsplanering är på och ingen givare för nedre plan är konfigurerad, så nedre zonen utgår från rumsgivaren och räknas därefter fram av den termiska modellen — kurvan \"Nedre plan (modellerad)\" i plandiagrammet. Så måste zonen planeras utan givare, och det är inget returgivaren kan bidra med: returvattnet ligger 3–9 K över rummet det värmer, så det används till uppskattningen av plattan, vilket är det som det verkligen är ett mått på. Det en modellerad zon inte kan göra är att korrigera sig själv, så under en lång köldperiod kan den glida ifrån det verkliga nedre planet. Ange \"Givare för temperaturen på nedre plan\" under \"Givare och entiteter\" så sluts den kretsen; då försvinner meddelandet."
     },
     "valve_target_above_comfort": {
       "title": "Ventilens börvärde över komfortintervallet",
@@ -3161,6 +3198,22 @@
           "combi_store_invalid": "Välj en av de tre tanktyperna."
         }
       }
+    },
+    "house_cold": {
+      "title": "Huset är för kallt: {room} °C",
+      "description": "Temperaturen i {name} har varit mer än 2 °C under din minimitemperatur i över 4 timmar. Den senaste avläsningen är {room} °C. Kontrollera att värmepumpen är på och inte visar något fel, att huset har ström och att inget fönster är öppet. Meddelandet försvinner när rummet åter är inom 0,5 °C från minimitemperaturen."
+    },
+    "cold_unwatched": {
+      "title": "Du får inget meddelande om huset blir kallt",
+      "description": "Köldlarmet för {name} har ingen termometer att gå efter, så det märks inte om huset kyls ut för att värmepumpen har stannat. Välj en \"Inomhusgivare\" under \"Givare och entiteter\". En termometer i en zon utan värmeavgivare räknas inte, och i ett hus med två våningar räcker det inte med en lista över rum. Meddelandet försvinner när det finns en; ignorera det om du inte vill ha något sådant meddelande."
+    },
+    "cold_unwatched_windows": {
+      "title": "Du får inget meddelande om huset blir kallt",
+      "description": "Av-fönstren för {name} lämnar någon dag mindre än {hours} timmar i följd utan av-fönster. På kortare tid ser en stannad värmepump ut som ett av-fönster, så det märks inte om huset kyls ut. Korta fönstren eller använd färre. Meddelandet försvinner när du gör det; ignorera det om du inte vill ha något sådant meddelande."
+    },
+    "cold_unread": {
+      "title": "Ingen innetemperatur går att läsa",
+      "description": "Ingen innetermometer i {name} har gett ett användbart värde på över en timme. Tills någon gör det får du inget meddelande om huset blir kallt. Kontrollera givaren: batteriet, radiolänken och att den finns kvar. Meddelandet försvinner när ett värde kommer."
     }
   },
   "device": {
@@ -4117,6 +4170,32 @@
         "stage": {
           "name": "Förbered för Konfigurera",
           "description": "Håll giltiga ändringar i minnet i fem minuter så att Konfigurera öppnar granskningsformuläret."
+        }
+      }
+    },
+    "get_messages": {
+      "name": "Hämta väntande meddelanden",
+      "description": "Returnerar de meddelanden som skickats sedan en viss tid, som fortfarande gäller och inte krävde dig genast. Aviseringsblueprinten frågar efter dem när de tysta timmarna slutar.",
+      "fields": {
+        "since": {
+          "name": "Sedan",
+          "description": "Bara meddelanden som skickats från den här tiden."
+        },
+        "until": {
+          "name": "Till",
+          "description": "Bara meddelanden som skickats före den här tiden. Utelämna för alla fram till nu."
+        },
+        "groups": {
+          "name": "Grupper",
+          "description": "Bara meddelanden i de här grupperna: house, hot_water, pump, prices, plan, sensors, settings, money, manual. Utelämna för alla."
+        },
+        "entry_id": {
+          "name": "Konfigurationspost",
+          "description": "Bara meddelanden från den här konfigurationsposten. Utelämna för alla."
+        },
+        "reader": {
+          "name": "Läsare",
+          "description": "Ett namn på den som frågar, till exempel automationens. Meddelandena ges då bara en gång till den läsaren, och ett som ännu inte har bekräftats efter en omstart skickas som ett nytt meddelande när det bekräftas. Utelämna för att bara titta."
         }
       }
     }

@@ -799,6 +799,51 @@
     },
     "assistant_ai_task_failed": {
       "message": "The AI Task entity did not return a usable answer within 60 seconds. Try again, or use the copy-and-paste assistant."
+    },
+    "message_comfort": {
+      "message": "The plan expects the house to fall to {low} °C at {time}, below your minimum of {floor} °C."
+    },
+    "message_input_stale": {
+      "message": "{entity} has sent nothing new for {age} minutes."
+    },
+    "message_input_ahead": {
+      "message": "{entity} reports a time that is ahead of the clock."
+    },
+    "message_plan_stale": {
+      "message": "The heating plan is {age} minutes old, and no new one has been made."
+    },
+    "message_manual_space": {
+      "message": "Safety rules have released part of your manual heating plan. Steps released: {steps}."
+    },
+    "message_manual_dhw": {
+      "message": "Safety rules have released part of your manual hot water plan. Steps released: {steps}."
+    },
+    "message_receipt_cost": {
+      "message": "The heat pump's costs in {month}: {total} {currency}."
+    },
+    "message_receipt_saving": {
+      "message": "The heat pump's costs in {month}: {total} {currency}, {saving} less than with a plain thermostat."
+    },
+    "message_receipt_dearer": {
+      "message": "The heat pump's costs in {month}: {total} {currency}, {saving} more than with a plain thermostat."
+    },
+    "message_receipt_wood_estimated": {
+      "message": "The saving subtracts an estimated firewood cost."
+    },
+    "message_receipt_wood_not_counted": {
+      "message": "The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing."
+    },
+    "message_receipt_below_meter": {
+      "message": "No saving is stated for a month whose baseline used under half the energy the meter recorded: a baseline that low is a fault, not a saving."
+    },
+    "message_button_repairs": {
+      "message": "Open Repairs"
+    },
+    "message_button_integration": {
+      "message": "Open the integration"
+    },
+    "message_input_silent": {
+      "message": "{entity} gives no reading."
     }
   },
   "options": {
@@ -2744,40 +2789,44 @@
   },
   "issues": {
     "price_feed_stale": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices (technical detail: {error}). The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_feed_stale_no_token": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: no Tibber token is configured. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_feed_stale_http_status": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: the Tibber API answered with HTTP status {status}. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_feed_stale_no_prices": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: Tibber returned no usable prices. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_feed_stale_no_homes": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: the Tibber account has no home. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_feed_stale_several_homes": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: homes {homes} of the Tibber account have a subscription and the first home has none, so no home was chosen. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_feed_stale_network": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: Tibber could not be reached over the network. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_feed_stale_entity_empty": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: the price entity is empty. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "price_feed_stale_entity_no_series": {
-      "title": "Electricity prices are outdated",
+      "title": "New electricity prices are not arriving",
       "description": "The price source did not deliver new prices: the price entity publishes no today/tomorrow series. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
+    },
+    "price_token_refused": {
+      "title": "Tibber does not accept the saved token",
+      "description": "Until you sign in again, no new plan is made, and you get no message if the house gets cold. Open \"Devices & services\" in the settings and follow the request to sign in. This notice clears as soon as prices arrive."
     },
     "cop_degradation": {
       "title": "Heat pump efficiency has dropped",
@@ -2806,14 +2855,6 @@
     "solve_failures": {
       "title": "Optimization keeps failing; the plan is going stale",
       "description": "The last {count} optimization runs failed, so the integration is still showing — and until recently acting on — a plan computed at {last_success}. Once the plan is older than a few update intervals the heat pump is handed back to its own heating curve rather than driven from an outdated schedule. The usual suspects are a lost price or weather connection, or an error in the log from the solver itself. This notice clears on the next successful optimization."
-    },
-    "solve_shortened": {
-      "title": "This computer is too slow for a full plan",
-      "description": "The last 48 heating plans were shortened, because a full calculation does not finish on this computer within 30 minutes. The plans are complete and keep your temperatures and hot water, but they can cost slightly more. Other heavy work on the same computer, or a slow memory card, can be the cause; a faster computer cures it. This notice clears by itself with the first full plan."
-    },
-    "solve_worker_fallback": {
-      "title": "Planning fell back to the slow in-process solver",
-      "description": "The separate solver process could not be used, so the optimization ran inside Home Assistant's own interpreter instead. The plan is correct, but the solve holds the interpreter lock while it runs, so Home Assistant may feel briefly unresponsive on each optimization. Reported cause, technical detail: {cause}. Please attach that line and the log to a report. This notice clears once a solve completes in the separate process again."
     },
     "floor_return_silent": {
       "title": "Floor return temperature sensor is not reporting",
@@ -2922,10 +2963,6 @@
     "grid_fee_sign": {
       "title": "A configured grid fee is negative",
       "description": "The grid fee layer contains a rate of {rate} {currency}/kWh (from the {source} input). A transfer fee is a charge, so a negative one is almost always a sign slip — and the plan is pricing every hour it applies to as subsidised, favouring exactly the hours the grid company charges for. Nothing is changed or capped: the plan keeps pricing with exactly the value configured. Correct the value on the \"Transfer fees and contract\" options page (or fix the fee sensor) and this notice clears on the next planning cycle."
-    },
-    "lower_floor_modelled": {
-      "title": "The downstairs temperature is modelled, not measured",
-      "description": "Two-zone planning is on and no lower-floor thermometer is configured, so the lower zone starts from the main room sensor and is carried forward by the thermal model — the \"Lower floor (modelled)\" trace on the plan chart. That is how the zone has to be planned without a sensor, and it is not something the floor-return sensor can supply: return water runs 3–9 K above the room it heats, so it drives the slab estimate, which is what it is genuinely a proxy for. What a modelled zone cannot do is correct itself, so over a long cold spell it can drift from the real downstairs. Assigning \"Lower floor temperature sensor\" under \"Sensors and entities\" closes that loop; this notice clears when you do."
     },
     "valve_target_above_comfort": {
       "title": "Valve target above comfort",
@@ -3161,6 +3198,22 @@
           "combi_store_invalid": "Choose one of the three tank types."
         }
       }
+    },
+    "house_cold": {
+      "title": "The house is too cold: {room} °C",
+      "description": "The temperature in {name} has been more than 2 °C below your minimum temperature for over 4 hours. The last reading is {room} °C. Check that the heat pump is on and shows no fault, that the house has power, and that no window is open. This notice clears when the room is within 0.5 °C of the minimum again."
+    },
+    "cold_unwatched": {
+      "title": "You get no message if the house gets cold",
+      "description": "The cold alarm of {name} has no thermometer to go by, so a house that cools down because the heat pump has stopped goes unnoticed. Choose an \"Indoor temperature sensor\" under \"Sensors and entities\". A thermometer in a zone without an emitter does not count, and in a house with two floors a list of rooms is not enough. This notice clears when there is one; if you want no such message, ignore it."
+    },
+    "cold_unwatched_windows": {
+      "title": "You get no message if the house gets cold",
+      "description": "The Off windows of {name} leave less than {hours} hours in a row without one on some day. In shorter stretches a stopped heat pump looks like an Off window, so a house that cools down goes unnoticed. Shorten the windows or use fewer of them. This notice clears when you do; if you want no such message, ignore it."
+    },
+    "cold_unread": {
+      "title": "No indoor temperature is being read",
+      "description": "No indoor thermometer of {name} has given a usable reading for over an hour. Until one does, you get no message if the house gets cold. Check the sensor: its battery, its radio link, and that it still exists. This notice clears when a reading comes."
     }
   },
   "device": {
@@ -4117,6 +4170,32 @@
         "stage": {
           "name": "Stage for Configure",
           "description": "Hold valid non-unchanged changes in memory for five minutes so opening Configure lands on the review form."
+        }
+      }
+    },
+    "get_messages": {
+      "name": "Get Waiting Messages",
+      "description": "Returns the messages sent since a given time that still apply and did not need you at once. The notification blueprint asks for them when quiet hours end.",
+      "fields": {
+        "since": {
+          "name": "Since",
+          "description": "Only messages sent from this time on."
+        },
+        "until": {
+          "name": "Until",
+          "description": "Only messages sent before this time. Leave it out for all up to now."
+        },
+        "groups": {
+          "name": "Groups",
+          "description": "Only messages of these groups: house, hot_water, pump, prices, plan, sensors, settings, money, manual. Leave it out for all."
+        },
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Only messages of this config entry. Leave it out for all."
+        },
+        "reader": {
+          "name": "Reader",
+          "description": "A name for who asks, such as the automation's. Messages are then given to this reader once, and one that a restart has not confirmed yet is sent as a new message when it is. Leave it out to only look."
         }
       }
     }

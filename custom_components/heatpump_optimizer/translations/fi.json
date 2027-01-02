@@ -799,6 +799,51 @@
     },
     "assistant_ai_task_failed": {
       "message": "AI Task -entiteetti ei palauttanut käyttökelpoista vastausta 60 sekunnissa. Yritä uudelleen tai käytä kopioi ja liitä -avustajaa."
+    },
+    "message_comfort": {
+      "message": "Suunnitelman mukaan talo jäähtyy lämpötilaan {low} °C kello {time}, alle vähimmäislämpötilasi {floor} °C."
+    },
+    "message_input_stale": {
+      "message": "{entity} ei ole lähettänyt mitään uutta {age} minuuttiin."
+    },
+    "message_input_ahead": {
+      "message": "{entity} ilmoittaa ajan, joka on kellon edellä."
+    },
+    "message_plan_stale": {
+      "message": "Lämmityssuunnitelma on {age} minuuttia vanha, eikä uutta ole tehty."
+    },
+    "message_manual_space": {
+      "message": "Turvasäännöt ovat vapauttaneet osan käsin tehdystä lämmityssuunnitelmastasi. Vapautettuja jaksoja: {steps}."
+    },
+    "message_manual_dhw": {
+      "message": "Turvasäännöt ovat vapauttaneet osan käsin tehdystä käyttövesisuunnitelmastasi. Vapautettuja jaksoja: {steps}."
+    },
+    "message_receipt_cost": {
+      "message": "Lämpöpumpun kustannukset, {month}: {total} {currency}."
+    },
+    "message_receipt_saving": {
+      "message": "Lämpöpumpun kustannukset, {month}: {total} {currency}, {saving} vähemmän kuin tavallisella termostaatilla."
+    },
+    "message_receipt_dearer": {
+      "message": "Lämpöpumpun kustannukset, {month}: {total} {currency}, {saving} enemmän kuin tavallisella termostaatilla."
+    },
+    "message_receipt_wood_estimated": {
+      "message": "Säästöstä vähennetään arvioitu polttopuukustannus."
+    },
+    "message_receipt_wood_not_counted": {
+      "message": "Säästö sisältää puusta saadun lämmön. Polttopuun kustannusta ei lasketa: sen hinta tai sitä arvioivat anturit puuttuvat."
+    },
+    "message_receipt_below_meter": {
+      "message": "Säästöä ei ilmoiteta kuukaudelle, jonka vertailukohta käytti alle puolet mittarin kirjaamasta energiasta: näin alhainen vertailukohta on vika, ei säästö."
+    },
+    "message_button_repairs": {
+      "message": "Avaa Korjaukset"
+    },
+    "message_button_integration": {
+      "message": "Avaa integraatio"
+    },
+    "message_input_silent": {
+      "message": "{entity} ei anna lukemaa."
     }
   },
   "options": {
@@ -2744,40 +2789,44 @@
   },
   "issues": {
     "price_feed_stale": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja (tekninen tieto: {error}). Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_no_token": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: Tibber-tunnusta ei ole määritetty. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_http_status": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: Tibber-rajapinta vastasi HTTP-tilakoodilla {status}. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_no_prices": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: Tibber ei palauttanut käyttökelpoisia hintoja. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_no_homes": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: Tibber-tilillä ei ole kotia. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_several_homes": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: Tibber-tilin kodeilla {homes} on sopimus, mutta ensimmäisellä kodilla ei ole, joten kotia ei valittu. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_network": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: Tibberiin ei saatu yhteyttä verkon kautta. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_entity_empty": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: hintaentiteetti on tyhjä. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "price_feed_stale_entity_no_series": {
-      "title": "Sähkön hinnat ovat vanhentuneita",
+      "title": "Uusia sähkön hintoja ei tule",
       "description": "Hintalähde ei toimittanut uusia hintoja: hintaentiteetti ei julkaise tämän päivän/huomisen sarjaa. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
+    },
+    "price_token_refused": {
+      "title": "Tibber ei hyväksy tallennettua tunnusta",
+      "description": "Ennen kuin kirjaudut uudelleen, uutta suunnitelmaa ei tehdä etkä saa viestiä, jos talo kylmenee. Avaa asetuksista \"Laitteet ja palvelut\" ja noudata kirjautumispyyntöä. Ilmoitus poistuu heti, kun hinnat saadaan."
     },
     "cop_degradation": {
       "title": "Lämpöpumpun hyötysuhde on laskenut",
@@ -2806,14 +2855,6 @@
     "solve_failures": {
       "title": "Optimointi epäonnistuu jatkuvasti; suunnitelma vanhenee",
       "description": "Viimeiset {count} optimointiajoa epäonnistuivat, joten integraatio näyttää — ja vielä äskettäin toimi — ajalla {last_success} lasketun suunnitelman mukaan. Kun suunnitelma on vanhempi kuin muutama päivitysväli, lämpöpumppu luovutetaan takaisin omalle lämmityskäyrälleen sen sijaan, että sitä ajettaisiin vanhentuneen aikataulun mukaan. Tavallisia syitä ovat menetetty hinta- tai sääyhteys tai virhe lokissa itse ratkaisimesta. Tämä ilmoitus poistuu seuraavan onnistuneen optimoinnin yhteydessä."
-    },
-    "solve_shortened": {
-      "title": "Tämä tietokone on liian hidas täyteen suunnitelmaan",
-      "description": "Viimeiset 48 lämmityssuunnitelmaa lyhennettiin, koska täysi laskenta ei valmistu tällä tietokoneella 30 minuutissa. Suunnitelmat ovat kokonaisia ja pitävät lämpötilasi ja lämpimän veden, mutta ne voivat maksaa hieman enemmän. Syynä voi olla muu raskas työ samalla tietokoneella tai hidas muistikortti; nopeampi tietokone korjaa asian. Tämä ilmoitus poistuu itsestään ensimmäisen täyden suunnitelman myötä."
-    },
-    "solve_worker_fallback": {
-      "title": "Suunnittelu palasi hitaaseen prosessinsisäiseen ratkaisimeen",
-      "description": "Erillistä ratkaisinprosessia ei voitu käyttää, joten optimointi ajettiin Home Assistantin omassa tulkissa. Suunnitelma on oikea, mutta ratkaisu pitää tulkin lukkoa käynnissä ollessaan, joten Home Assistant voi tuntua hetkellisesti reagoimattomalta jokaisen optimoinnin aikana. Ilmoitettu syy, tekninen tieto: {cause}. Liitä tämä rivi ja loki raporttiin. Tämä ilmoitus poistuu, kun ratkaisu taas valmistuu erillisessä prosessissa."
     },
     "floor_return_silent": {
       "title": "Lattian paluuveden lämpötila-anturi ei raportoi",
@@ -2922,10 +2963,6 @@
     "grid_fee_sign": {
       "title": "Määritetty verkkomaksu on negatiivinen",
       "description": "Verkkomaksukerros sisältää hinnan {rate} {currency}/kWh (lähteestä {source}). Siirtomaksu on veloitus, joten negatiivinen on lähes aina etumerkkivirhe — ja suunnitelma hinnoittelee jokaisen tunnin, jota se koskee, tuettuna, suosien juuri niitä tunteja, joista verkkoyhtiö veloittaa. Mitään ei muuteta tai rajata: suunnitelma hinnoittelee edelleen täsmälleen määritetyllä arvolla. Korjaa arvo \"Siirtomaksut ja sopimus\" -asetussivulla (tai korjaa maksuanturi), niin tämä ilmoitus poistuu seuraavalla suunnittelukierroksella."
-    },
-    "lower_floor_modelled": {
-      "title": "Alakerran lämpötila on mallinnettu, ei mitattu",
-      "description": "Kaksivyöhykesuunnittelu on päällä eikä alakerran lämpömittaria ole määritetty, joten alavyöhyke lähtee päähuoneanturista ja viedään eteenpäin lämpömallilla — \"Alakerta (mallinnettu)\" -käyrä suunnitelmakaaviossa. Näin vyöhyke on suunniteltava ilman anturia, eikä lattian paluuanturi voi sitä tarjota: paluuvesi on 3–9 K lämmitettyä huonetta lämpimämpää, joten se ohjaa laattaestimaattia, minkä todellinen sijaisarvo se on. Mitä mallinnettu vyöhyke ei voi tehdä, on korjata itseään, joten pitkän kylmän jakson aikana se voi ajautua pois todellisesta alakerrasta. \"Alakerran lämpötila-anturin\" määrittäminen sivulla \"Anturit ja entiteetit\" sulkee silmukan; tämä ilmoitus poistuu, kun teet niin."
     },
     "valve_target_above_comfort": {
       "title": "Venttiilin tavoite mukavuuden yläpuolella",
@@ -3161,6 +3198,22 @@
           "combi_store_invalid": "Valitse yksi kolmesta varaajatyypistä."
         }
       }
+    },
+    "house_cold": {
+      "title": "Talo on liian kylmä: {room} °C",
+      "description": "Kohteen {name} lämpötila on ollut yli 4 tuntia yli 2 °C vähimmäislämpötilasi alapuolella. Viimeisin lukema on {room} °C. Tarkista, että lämpöpumppu on päällä eikä näytä vikaa, että talossa on sähköt ja ettei mikään ikkuna ole auki. Tämä ilmoitus poistuu, kun huone on taas enintään 0,5 °C vähimmäislämpötilan alapuolella."
+    },
+    "cold_unwatched": {
+      "title": "Et saa viestiä, jos talo kylmenee",
+      "description": "Kohteen {name} kylmyyshälytyksellä ei ole lämpömittaria, jota seurata, joten jää huomaamatta, jos talo jäähtyy lämpöpumpun pysähdyttyä. Valitse \"Sisälämpötila-anturi\" sivulla \"Anturit ja entiteetit\". Lämpömittaria vyöhykkeessä, jossa ei ole lämmönluovutinta, ei lasketa, ja kaksikerroksisessa talossa huoneluettelo ei riitä. Tämä ilmoitus poistuu, kun mittari on; jos et halua tällaista viestiä, ohita ilmoitus."
+    },
+    "cold_unwatched_windows": {
+      "title": "Et saa viestiä, jos talo kylmenee",
+      "description": "Kohteen {name} poiskytkentäjaksot jättävät jonakin päivänä alle {hours} tuntia yhtäjaksoisesti ilman poiskytkentää. Lyhyemmässä ajassa pysähtynyt lämpöpumppu näyttää poiskytkentäjaksolta, joten talon jäähtyminen jää huomaamatta. Lyhennä jaksoja tai käytä niitä vähemmän. Tämä ilmoitus poistuu, kun teet niin; jos et halua tällaista viestiä, ohita ilmoitus."
+    },
+    "cold_unread": {
+      "title": "Sisälämpötilaa ei saada luettua",
+      "description": "Yksikään kohteen {name} sisälämpömittari ei ole antanut käyttökelpoista lukemaa yli tuntiin. Siihen asti et saa viestiä, jos talo kylmenee. Tarkista anturi: paristo, radioyhteys ja että se on yhä olemassa. Ilmoitus poistuu, kun lukema saadaan."
     }
   },
   "device": {
@@ -4117,6 +4170,32 @@
         "stage": {
           "name": "Valmistele Määritä-näkymään",
           "description": "Säilytä kelvolliset muutokset muistissa viisi minuuttia, jotta Määritä avaa tarkistuslomakkeen."
+        }
+      }
+    },
+    "get_messages": {
+      "name": "Hae odottavat viestit",
+      "description": "Palauttaa annetun ajan jälkeen lähetetyt viestit, jotka ovat yhä voimassa eivätkä vaatineet sinua heti. Ilmoitusten blueprint kysyy ne, kun hiljaiset tunnit päättyvät.",
+      "fields": {
+        "since": {
+          "name": "Alkaen",
+          "description": "Vain tästä ajasta alkaen lähetetyt viestit."
+        },
+        "until": {
+          "name": "Asti",
+          "description": "Vain ennen tätä aikaa lähetetyt viestit. Jätä pois, jos haluat kaikki tähän asti."
+        },
+        "groups": {
+          "name": "Ryhmät",
+          "description": "Vain näiden ryhmien viestit: house, hot_water, pump, prices, plan, sensors, settings, money, manual. Jätä pois, jos haluat kaikki."
+        },
+        "entry_id": {
+          "name": "Määritysmerkintä",
+          "description": "Vain tämän määritysmerkinnän viestit. Jätä pois, jos haluat kaikki."
+        },
+        "reader": {
+          "name": "Lukija",
+          "description": "Kysyjän nimi, esimerkiksi automaation. Tämä lukija saa silloin kunkin viestin vain kerran, ja viesti, jota ei ole uudelleenkäynnistyksen jälkeen vielä vahvistettu, lähetetään uutena, kun se vahvistuu. Jätä pois, jos haluat vain katsoa."
         }
       }
     }

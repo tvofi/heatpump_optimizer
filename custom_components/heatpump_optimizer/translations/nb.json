@@ -799,6 +799,51 @@
     },
     "assistant_ai_task_failed": {
       "message": "AI Task-entiteten ga ikke noe brukbart svar innen 60 sekunder. Prøv igjen, eller bruk kopier-og-lim-inn-assistenten."
+    },
+    "message_comfort": {
+      "message": "Planen venter at huset faller til {low} °C kl. {time}, under minimumstemperaturen din på {floor} °C."
+    },
+    "message_input_stale": {
+      "message": "{entity} har ikke sendt noe nytt på {age} minutter."
+    },
+    "message_input_ahead": {
+      "message": "{entity} oppgir et tidspunkt som er foran klokken."
+    },
+    "message_plan_stale": {
+      "message": "Varmeplanen er {age} minutter gammel, og det er ikke laget noen ny."
+    },
+    "message_manual_space": {
+      "message": "Sikkerhetsregler har frigitt en del av den manuelle varmeplanen din. Frigitte trinn: {steps}."
+    },
+    "message_manual_dhw": {
+      "message": "Sikkerhetsregler har frigitt en del av den manuelle varmtvannsplanen din. Frigitte trinn: {steps}."
+    },
+    "message_receipt_cost": {
+      "message": "Varmepumpens kostnader i {month}: {total} {currency}."
+    },
+    "message_receipt_saving": {
+      "message": "Varmepumpens kostnader i {month}: {total} {currency}, {saving} mindre enn med en vanlig termostat."
+    },
+    "message_receipt_dearer": {
+      "message": "Varmepumpens kostnader i {month}: {total} {currency}, {saving} mer enn med en vanlig termostat."
+    },
+    "message_receipt_wood_estimated": {
+      "message": "Besparelsen trekker fra en anslått vedkostnad."
+    },
+    "message_receipt_wood_not_counted": {
+      "message": "Besparelsen inkluderer varme fra ved. Vedens kostnad er ikke regnet med: prisen eller sensorene som anslår den mangler."
+    },
+    "message_receipt_below_meter": {
+      "message": "Ingen besparelse oppgis for en måned der referansen brukte under halvparten av energien måleren registrerte: en så lav referanse er en feil, ikke en besparelse."
+    },
+    "message_button_repairs": {
+      "message": "Åpne Reparasjoner"
+    },
+    "message_button_integration": {
+      "message": "Åpne integrasjonen"
+    },
+    "message_input_silent": {
+      "message": "{entity} gir ingen avlesning."
     }
   },
   "options": {
@@ -2744,40 +2789,44 @@
   },
   "issues": {
     "price_feed_stale": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser (teknisk detalj: {error}). Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "price_feed_stale_no_token": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: ingen Tibber-token er konfigurert. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "price_feed_stale_http_status": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: Tibber-API-et svarte med HTTP-status {status}. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "price_feed_stale_no_prices": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: Tibber returnerte ingen brukbare priser. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "price_feed_stale_no_homes": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: Tibber-kontoen har ikke noe hjem. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "price_feed_stale_several_homes": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: hjem {homes} i Tibber-kontoen har et abonnement, men det første hjemmet har ingen, så ingen hjem ble valgt. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "price_feed_stale_network": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: Tibber kunne ikke nås over nettverket. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "price_feed_stale_entity_empty": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: prisentiteten er tom. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
     },
     "price_feed_stale_entity_no_series": {
-      "title": "Strømprisene er utdaterte",
+      "title": "Nye strømpriser kommer ikke",
       "description": "Priskilden leverte ikke nye priser: prisentiteten publiserer ingen serie for i dag/i morgen. Optimalisereren fortsetter å planlegge på de sist publiserte prisene, som fortsatt dekker nåværende tidspunkt. Når de går ut, blir optimalisereren utilgjengelig til nye priser kommer. Dette varselet fjernes av seg selv så snart en henting lykkes."
+    },
+    "price_token_refused": {
+      "title": "Tibber godtar ikke det lagrede tokenet",
+      "description": "Før du har logget inn igjen, lages ingen ny plan, og du får ingen melding hvis huset blir kaldt. Åpne \"Enheter og tjenester\" i innstillingene og følg forespørselen om å logge inn. Varselet forsvinner så snart prisene kommer."
     },
     "cop_degradation": {
       "title": "Varmepumpens effektivitet har falt",
@@ -2806,14 +2855,6 @@
     "solve_failures": {
       "title": "Optimaliseringen feiler gjentatte ganger; planen blir utdatert",
       "description": "De siste {count} optimaliseringskjøringene feilet, så integrasjonen viser fortsatt — og handlet inntil nylig på — en plan beregnet {last_success}. Når planen er eldre enn noen få oppdateringsintervaller, overlates varmepumpen til sin egen varmekurve i stedet for å styres fra en utdatert plan. De vanlige mistenkte er tapt pris- eller værforbindelse, eller en feil i loggen fra selve løseren. Dette varselet fjernes ved neste vellykkede optimalisering."
-    },
-    "solve_shortened": {
-      "title": "Denne datamaskinen er for treg til en full plan",
-      "description": "De siste 48 varmeplanene ble forkortet, fordi en full beregning ikke blir ferdig på denne datamaskinen innen 30 minutter. Planene er komplette og holder temperaturene og varmtvannet ditt, men de kan koste litt mer. Annet tungt arbeid på samme datamaskin, eller et tregt minnekort, kan være årsaken; en raskere datamaskin løser det. Dette varselet fjernes av seg selv med den første fulle planen."
-    },
-    "solve_worker_fallback": {
-      "title": "Planleggingen falt tilbake til den trege løseren i samme prosess",
-      "description": "Den separate løserprosessen kunne ikke brukes, så optimaliseringen kjørte inne i Home Assistants egen tolk i stedet. Planen er riktig, men løsningen holder tolkens lås mens den kjører, så Home Assistant kan føles kort uresponsiv ved hver optimalisering. Meldt årsak, teknisk detalj: {cause}. Legg ved den linjen og loggen i en rapport. Dette varselet fjernes når en løsning igjen fullføres i den separate prosessen."
     },
     "floor_return_silent": {
       "title": "Sensoren for returtemperatur i gulvet melder ikke",
@@ -2922,10 +2963,6 @@
     "grid_fee_sign": {
       "title": "En konfigurert nettavgift er negativ",
       "description": "Nettavgiftslaget inneholder en sats på {rate} {currency}/kWh (fra inndata {source}). En overføringsavgift er en kostnad, så en negativ er nesten alltid en fortegnsfeil — og planen priser hver time den gjelder for som subsidiert, noe som favoriserer akkurat timene nettselskapet tar betalt for. Ingenting endres eller begrenses: planen fortsetter å prise med akkurat verdien som er konfigurert. Rett verdien på alternativsiden \"Overføringsavgifter og avtale\" (eller fiks avgiftssensoren), så fjernes dette varselet ved neste planleggingssyklus."
-    },
-    "lower_floor_modelled": {
-      "title": "Temperaturen i underetasjen er modellert, ikke målt",
-      "description": "Planlegging med to soner er på og ingen termometer for nedre etasje er konfigurert, så nedre sone starter fra hovedromssensoren og føres videre av den termiske modellen — sporet \"Nedre etasje (modellert)\" i plandiagrammet. Det er slik sonen må planlegges uten en sensor, og det er ikke noe gulvreturføleren kan levere: returvann ligger 3–9 K over rommet det varmer, så det styrer platenestimatet, som er det det egentlig er en stedfortreder for. Det en modellert sone ikke kan, er å korrigere seg selv, så over en lang kuldeperiode kan den drive bort fra den virkelige underetasjen. Å tildele \"Temperatursensor for nedre etasje\" under \"Sensorer og entiteter\" lukker den løkken; dette varselet fjernes når du gjør det."
     },
     "valve_target_above_comfort": {
       "title": "Ventilmålet er over komfort",
@@ -3161,6 +3198,22 @@
           "combi_store_invalid": "Velg en av de tre tanktypene."
         }
       }
+    },
+    "house_cold": {
+      "title": "Huset er for kaldt: {room} °C",
+      "description": "Temperaturen i {name} har vært mer enn 2 °C under minimumstemperaturen din i over 4 timer. Den siste avlesningen er {room} °C. Sjekk at varmepumpen er på og ikke viser noen feil, at huset har strøm, og at ingen vinduer står åpne. Dette varselet fjernes når rommet igjen er innenfor 0,5 °C av minimumstemperaturen."
+    },
+    "cold_unwatched": {
+      "title": "Du får ingen melding hvis huset blir kaldt",
+      "description": "Kuldealarmen for {name} har ikke noe termometer å gå etter, så det merkes ikke om huset kjøles ned fordi varmepumpen har stoppet. Velg en \"Innetemperatursensor\" under \"Sensorer og entiteter\". Et termometer i en sone uten varmeavgiver teller ikke, og i et hus med to etasjer er en liste over rom ikke nok. Dette varselet fjernes når det finnes et; ignorer det hvis du ikke vil ha en slik melding."
+    },
+    "cold_unwatched_windows": {
+      "title": "Du får ingen melding hvis huset blir kaldt",
+      "description": "Av-tidsrommene for {name} gir minst én dag under {hours} timer på rad uten et av-tidsrom. På kortere tid ser en stoppet varmepumpe ut som et av-tidsrom, så det merkes ikke om huset kjøles ned. Forkort tidsrommene eller bruk færre. Dette varselet fjernes når du gjør det; ignorer det hvis du ikke vil ha en slik melding."
+    },
+    "cold_unread": {
+      "title": "Ingen innetemperatur kan leses",
+      "description": "Ingen innetermometer i {name} har gitt en brukbar verdi på over en time. Til en gjør det, får du ingen melding hvis huset blir kaldt. Kontroller sensoren: batteriet, radioforbindelsen og at den fortsatt finnes. Varselet forsvinner når en verdi kommer."
     }
   },
   "device": {
@@ -4117,6 +4170,32 @@
         "stage": {
           "name": "Klargjør for Konfigurer",
           "description": "Hold gyldige endringer i minnet i fem minutter slik at Konfigurer åpner gjennomgangsskjemaet."
+        }
+      }
+    },
+    "get_messages": {
+      "name": "Hent ventende meldinger",
+      "description": "Returnerer meldingene som er sendt siden et gitt tidspunkt, fortsatt gjelder og ikke krevde deg med en gang. Varslings-blueprinten spør etter dem når de stille timene slutter.",
+      "fields": {
+        "since": {
+          "name": "Siden",
+          "description": "Bare meldinger sendt fra dette tidspunktet."
+        },
+        "until": {
+          "name": "Til",
+          "description": "Bare meldinger sendt før dette tidspunktet. Utelat for alle til nå."
+        },
+        "groups": {
+          "name": "Grupper",
+          "description": "Bare meldinger i disse gruppene: house, hot_water, pump, prices, plan, sensors, settings, money, manual. Utelat for alle."
+        },
+        "entry_id": {
+          "name": "Konfigurasjonsoppføring",
+          "description": "Bare meldinger fra denne konfigurasjonsoppføringen. Utelat for alle."
+        },
+        "reader": {
+          "name": "Leser",
+          "description": "Et navn på den som spør, for eksempel automatiseringens. Meldingene gis da bare én gang til denne leseren, og en som ennå ikke er bekreftet etter en omstart, sendes som en ny melding når den er det. Utelat for bare å se."
         }
       }
     }

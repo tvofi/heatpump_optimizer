@@ -765,7 +765,7 @@ that deliver them.
 
 ## Services
 
-18 services are registered under the `heatpump_optimizer` domain. Field-level
+19 services are registered under the `heatpump_optimizer` domain. Field-level
 detail for each — including all 31 fields of `set_thermal_parameters` — is in
 [docs/configuration.md](./docs/configuration.md). Worked automation examples — an
 EV charger following the Cost Power Headroom sensor, mode switching on price — are in
@@ -790,6 +790,7 @@ EV charger following the Cost Power Headroom sensor, mode switching on price —
 | `assign_entity` | Assign or clear one optional sensor slot | Optional |
 | `apply_topology` | Store the hydronic layout and the box positions from the setup editor | Optional |
 | `export_tuning_brief` | Return the redacted tuning brief and prompt for an AI assistant without writing options or stores | Always |
+| `get_messages` | Return the messages sent since a given time that still apply and did not need you at once; the *Notifications* blueprint asks for them when quiet hours end | Always |
 | `suggest_settings` | Validate an `hpo-suggest/1` JSON reply against the active catalog and plant-shape guard, optionally staging it for one Configure review | Always |
 
 **Ten of them need an administrator**: `set_thermal_parameters`,
@@ -833,7 +834,7 @@ from Settings → Automations & Scenes → Blueprints → Import Blueprint:
 - [Charge an EV from grid headroom](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml) — starts a charger switch while the Cost Power Headroom sensor sits above your start threshold and stops it below your stop threshold.
 - [Economy mode through the evening price peak](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/economy_mode_on_price_peak.yaml) — switches the optimizer's mode when the current electricity price crosses your expensive threshold, and back when it falls.
 - [Notify when a manual plan takes over](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_on_manual_plan.yaml) — raises a persistent notification while an `apply_manual_plan` override pins the heating slots.
-- [Notifications](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml) — sends the optimizer's documented events (monthly receipt, comfort at risk, stale input, stale plan, released manual plan) to a notify target, with quiet hours.
+- [Notifications](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml) — sends the optimizer's messages to your phone: a cold house, a heat pump fault, silent sensors, missing prices, the monthly receipt and the other notices. Quiet hours hold back what does not need you at once and send it when they end.
 - [Notify when wood beats the heat pump today](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_wood_cheaper_window.yaml) — a morning phone notification naming today's cheaper-than-pump windows and when to light the furnace, with an optional follow-up after a replan; silent on a day with none.
 
 Each blueprint takes the sensor and thresholds as inputs, so nothing is
@@ -984,17 +985,20 @@ min)`). Then press **Prediction Accuracy Diagnose Last Interval** and read the a
 ### Repair notices
 
 Some problems are raised as notices under **Settings → System → Repairs**.
-Each clears itself once the cause is gone.
+Each clears itself once the cause is gone. The *Notifications* blueprint
+([Blueprints](#blueprints)) sends them to your phone.
 
+- **The house is too cold: N °C** — a thermometer has read more than 2 °C below your minimum for over 4 hours and the room is not getting warmer. Check that the heat pump is on and shows no fault, that the house has power, and that no window is open. It is raised as an error, and a message about it is repeated after an hour and then every 12 hours while it lasts, from the third on outside quiet hours; ignore the notice to end that. After an absence or a holiday date with a lower temperature the house gets time to warm up first: as long as it is getting warmer, at most five days.
+- **You get no message if the house gets cold** — the alarm above cannot work in this house. Either no thermometer tells it how warm the heated rooms are (a list of rooms is enough, but not in a house with two floors, and a thermometer in a zone without an emitter does not count), or the Off windows leave too few hours in a row to tell a stopped heat pump from an Off window. Ignore the notice if you want no alarm.
+- **No indoor temperature is being read** — none of the indoor thermometers has given a usable reading for over an hour, so the alarm above has nothing to go by. Check the sensor's battery and radio link, and that the entity still exists.
 - **Heat pump efficiency has dropped** — the pump delivers noticeably less heat per kWh than it did under the same conditions, with the monthly cost once the month holds a day of data. Check the filter, the refrigerant and defrost.
 - **Learned model is drifting** — predictions have been off for several days. Check that the sensors read sensibly; the `restore_learned_snapshot` service rolls the learners back to the last healthy weekly snapshot.
 - **Learned model was restored from a snapshot** — the drift above happened while every input looked healthy, so the learners were rolled back automatically. Nothing is required.
 - **Frequency control stood down** — the compressor frequency kept diverging from the commanded value, so frequency control fell back to observe. Check the entity, then switch the frequency mode to observe, save, and back to control.
 - **Optimization keeps failing; the plan is going stale** — several solves in a row failed. Once the plan is a few intervals old the pump is handed back to its own heating curve. Look for a lost price or weather connection, or a solver error in the log.
-- **This computer is too slow for a full plan** — the last 48 plans were shortened because a full calculation does not finish within 30 minutes. A shortened plan is complete and keeps your temperatures and hot water, but it can cost slightly more. In some houses no shortened plan is used, because it was not shown to be at least as good as the pump on its own; the Optimization Status sensor's `plan_shortened_refused` attribute then says why.
 - **No heating plan N minutes after the start** — the first plan is not ready two update intervals after a start, so the pump follows its own heating curve. On a slow device the first calculation can take this long. The notice goes when the first plan is out; if it stays, look in the log for an optimization error.
-- **Electricity prices are outdated** — a price fetch failed, and the optimizer keeps planning on the last published prices while they still cover the current time. Once they run out it becomes unavailable until prices arrive again. Check the price source, its token or the price entity.
-- **Planning fell back to the slow in-process solver** — the separate solver process could not be used, so Home Assistant may feel briefly unresponsive on each solve. Attach the reported cause and the log to a bug report.
+- **New electricity prices are not arriving** — a price fetch failed, and the optimizer keeps planning on the last published prices while they still cover the current time. Once they run out it becomes unavailable until prices arrive again. Check the price source, its token or the price entity.
+- **Tibber does not accept the saved token** — no new plan is made and the cold alarm stands still until you sign in again. Follow Home Assistant's request under **Settings → Devices & services**.
 - **Floor return temperature sensor is not reporting** — the slab temperature is carried forward from the plan's prediction until the sensor reads again. Check the entity, or clear the slot.
 - **Heat pump operating mode entity is not reporting** — the plan stops being held to the last mode it read. Check the entity, or clear the slot.
 - **The pump's disinfection switch may still be on** — a disinfection switch the optimizer turned on cannot be read any more. Check the pump and turn the switch off by hand.
@@ -1028,7 +1032,6 @@ Each clears itself once the cause is gone.
 - **A price entity reports a unit the optimizer cannot read** — the number is used as published. Choose a sensor that prices per kWh, MWh or Wh in a currency or its hundredth.
 - **A configured grid fee looks 100× too large** — almost always öre or cents entered where whole currency was meant. Correct it on **Transfer fees and contract**.
 - **A configured grid fee is negative** — almost always a sign slip. Correct it on **Transfer fees and contract**.
-- **The downstairs temperature is modelled, not measured** — two-zone planning without a lower-floor thermometer. Assign the *Lower floor temperature sensor* to remove it.
 - **Your comfort temperatures contradict each other** — the stored band cannot all be met at once, for example a target above the warmest acceptable temperature. Fix the band on **Comfort and temperatures**.
 - **Valve target above comfort** — the mixing-valve target is read as the room temperature the circuit holds, not a water temperature, and it is above the top of your comfort band. Nothing is changed (it can be deliberate, for example slab charging); if it is a flow temperature, set the room temperature or 0 on **Mixing valve**.
 - **The heat pump's hot water set-point is below the configured temperature** — the pump's own set-point stops it reaching the disinfection or minimum temperature. The notice's fix writes that temperature to the pump's entity, on the entity's step and within its maximum, and says which value it writes.

@@ -799,6 +799,51 @@
     },
     "assistant_ai_task_failed": {
       "message": "Die AI-Task-Entität hat innerhalb von 60 Sekunden keine brauchbare Antwort geliefert. Versuchen Sie es erneut oder nutzen Sie den Kopieren-und-Einfügen-Assistenten."
+    },
+    "message_comfort": {
+      "message": "Der Plan erwartet, dass das Haus um {time} Uhr auf {low} °C fällt, unter deine Mindesttemperatur von {floor} °C."
+    },
+    "message_input_stale": {
+      "message": "{entity} hat seit {age} Minuten nichts Neues gesendet."
+    },
+    "message_input_ahead": {
+      "message": "{entity} meldet eine Zeit, die der Uhr voraus ist."
+    },
+    "message_plan_stale": {
+      "message": "Der Heizplan ist {age} Minuten alt, und es gibt keinen neuen."
+    },
+    "message_manual_space": {
+      "message": "Sicherheitsregeln haben einen Teil deines manuellen Heizplans freigegeben. Freigegebene Schritte: {steps}."
+    },
+    "message_manual_dhw": {
+      "message": "Sicherheitsregeln haben einen Teil deines manuellen Warmwasserplans freigegeben. Freigegebene Schritte: {steps}."
+    },
+    "message_receipt_cost": {
+      "message": "Kosten der Wärmepumpe im Monat {month}: {total} {currency}."
+    },
+    "message_receipt_saving": {
+      "message": "Kosten der Wärmepumpe im Monat {month}: {total} {currency}, {saving} weniger als mit einem einfachen Thermostat."
+    },
+    "message_receipt_dearer": {
+      "message": "Kosten der Wärmepumpe im Monat {month}: {total} {currency}, {saving} mehr als mit einem einfachen Thermostat."
+    },
+    "message_receipt_wood_estimated": {
+      "message": "Die Einsparung zieht geschätzte Brennholzkosten ab."
+    },
+    "message_receipt_wood_not_counted": {
+      "message": "Die Einsparung enthält Wärme aus Holz. Die Kosten für das Brennholz sind nicht berücksichtigt: Preis oder Sensoren für die Schätzung fehlen."
+    },
+    "message_receipt_below_meter": {
+      "message": "Für einen Monat, dessen Referenz weniger als die Hälfte der vom Zähler erfassten Energie verbraucht hat, wird keine Einsparung angegeben: Eine so niedrige Referenz ist ein Fehler, keine Einsparung."
+    },
+    "message_button_repairs": {
+      "message": "Reparaturen öffnen"
+    },
+    "message_button_integration": {
+      "message": "Integration öffnen"
+    },
+    "message_input_silent": {
+      "message": "{entity} liefert keinen Messwert."
     }
   },
   "options": {
@@ -2744,40 +2789,44 @@
   },
   "issues": {
     "price_feed_stale": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert (technisches Detail: {error}). Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_feed_stale_no_token": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Es ist kein Tibber-Token konfiguriert. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_feed_stale_http_status": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Tibber-API antwortete mit HTTP-Status {status}. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_feed_stale_no_prices": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Tibber hat keine verwendbaren Preise geliefert. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_feed_stale_no_homes": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Das Tibber-Konto enthält kein Zuhause. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_feed_stale_several_homes": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Zuhause {homes} im Tibber-Konto haben einen Vertrag, das erste Zuhause jedoch nicht, daher wurde keines ausgewählt. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_feed_stale_network": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Tibber war über das Netzwerk nicht erreichbar. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_feed_stale_entity_empty": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Preis-Entität ist leer. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "price_feed_stale_entity_no_series": {
-      "title": "Strompreise sind veraltet",
+      "title": "Neue Strompreise kommen nicht an",
       "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Preis-Entität veröffentlicht keine Reihe für heute oder morgen. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+    },
+    "price_token_refused": {
+      "title": "Tibber nimmt das gespeicherte Token nicht an",
+      "description": "Bis du dich neu anmeldest, wird kein neuer Plan erstellt, und du bekommst keine Nachricht, wenn das Haus kalt wird. Öffne „Geräte & Dienste“ in den Einstellungen und folge der Aufforderung zur Anmeldung. Der Hinweis verschwindet, sobald Preise kommen."
     },
     "cop_degradation": {
       "title": "Effizienz der Wärmepumpe ist gesunken",
@@ -2806,14 +2855,6 @@
     "solve_failures": {
       "title": "Die Optimierung schlägt wiederholt fehl; der Plan wird veraltet",
       "description": "Die letzten {count} Optimierungsläufe sind fehlgeschlagen, daher zeigt die Integration weiterhin – und bis vor Kurzem handelte sie auch danach – einen Plan, der um {last_success} berechnet wurde. Ist der Plan älter als einige Aktualisierungsintervalle, wird die Wärmepumpe wieder ihrer eigenen Heizkurve überlassen, statt nach einem veralteten Zeitplan gesteuert zu werden. Die üblichen Verdächtigen sind eine verlorene Preis- oder Wetterverbindung oder ein Fehler des Solvers selbst im Protokoll. Dieser Hinweis verschwindet bei der nächsten erfolgreichen Optimierung."
-    },
-    "solve_shortened": {
-      "title": "Dieser Rechner ist zu langsam für einen vollständigen Plan",
-      "description": "Die letzten 48 Heizpläne wurden gekürzt, weil eine vollständige Berechnung auf diesem Rechner nicht innerhalb von 30 Minuten fertig wird. Die Pläne sind vollständig und halten deine Temperaturen und dein Warmwasser ein, können aber etwas mehr kosten. Andere aufwendige Arbeit auf demselben Rechner oder eine langsame Speicherkarte können die Ursache sein; ein schnellerer Rechner behebt es. Dieser Hinweis verschwindet von selbst mit dem ersten vollständigen Plan."
-    },
-    "solve_worker_fallback": {
-      "title": "Die Planung ist auf den langsamen prozessinternen Solver zurückgefallen",
-      "description": "Der separate Solver-Prozess konnte nicht verwendet werden, daher lief die Optimierung stattdessen im eigenen Interpreter von Home Assistant. Der Plan ist korrekt, aber die Berechnung hält während ihrer Laufzeit die Interpreter-Sperre, sodass Home Assistant bei jeder Optimierung kurz träge wirken kann. Gemeldete Ursache, technisches Detail: {cause}. Bitte füge diese Zeile und das Protokoll einem Bericht bei. Dieser Hinweis verschwindet, sobald eine Berechnung wieder im separaten Prozess abgeschlossen wird."
     },
     "floor_return_silent": {
       "title": "Der Sensor für die Fußboden-Rücklauftemperatur meldet nichts",
@@ -2922,10 +2963,6 @@
     "grid_fee_sign": {
       "title": "Ein konfiguriertes Netzentgelt ist negativ",
       "description": "Die Netzentgelt-Ebene enthält einen Satz von {rate} {currency}/kWh (aus der Eingabe {source}). Ein Übertragungsentgelt ist eine Gebühr, ein negativer Wert daher fast immer ein Vorzeichenfehler – und der Plan bepreist jede betroffene Stunde als subventioniert und bevorzugt genau die Stunden, für die der Netzbetreiber Gebühren verlangt. Es wird nichts geändert oder begrenzt: Der Plan rechnet weiter genau mit dem konfigurierten Wert. Korrigiere den Wert auf der Optionsseite „Netzentgelte und Vertrag“ (oder repariere den Entgeltsensor), dann verschwindet dieser Hinweis im nächsten Planungszyklus."
-    },
-    "lower_floor_modelled": {
-      "title": "Die Temperatur im Untergeschoss wird modelliert, nicht gemessen",
-      "description": "Die Zwei-Zonen-Planung ist aktiv und es ist kein Thermometer für das Untergeschoss konfiguriert, daher startet die untere Zone vom Hauptraumsensor und wird vom thermischen Modell fortgeschrieben – die Kurve „Untergeschoss (modelliert)“ im Plandiagramm. So muss die Zone ohne Sensor geplant werden, und der Fußboden-Rücklaufsensor kann sie nicht ersetzen: Das Rücklaufwasser ist 3–9 K wärmer als der beheizte Raum und speist daher die Estrich-Schätzung, wofür es tatsächlich ein Stellvertreter ist. Eine modellierte Zone kann sich nicht selbst korrigieren und kann daher bei langer Kälte vom echten Untergeschoss abweichen. Weise unter „Sensoren und Entitäten“ den „Temperatursensor Untergeschoss“ zu, um diese Lücke zu schließen; dann verschwindet dieser Hinweis."
     },
     "valve_target_above_comfort": {
       "title": "Ventilziel über dem Komfortbereich",
@@ -3161,6 +3198,22 @@
           "combi_store_invalid": "Wähle eine der drei Speicherarten."
         }
       }
+    },
+    "house_cold": {
+      "title": "Das Haus ist zu kalt: {room} °C",
+      "description": "Die Temperatur in {name} liegt seit über 4 Stunden mehr als 2 °C unter deiner Mindesttemperatur. Der letzte Messwert ist {room} °C. Prüfe, ob die Wärmepumpe eingeschaltet ist und keine Störung zeigt, ob das Haus Strom hat und ob kein Fenster offen steht. Dieser Hinweis verschwindet, wenn der Raum wieder höchstens 0,5 °C unter der Mindesttemperatur liegt."
+    },
+    "cold_unwatched": {
+      "title": "Du bekommst keine Meldung, wenn das Haus auskühlt",
+      "description": "Der Kältealarm von {name} hat kein Thermometer, nach dem er sich richten kann. Kühlt das Haus aus, weil die Wärmepumpe steht, bleibt das unbemerkt. Wähle unter „Sensoren und Entitäten“ einen „Innentemperatursensor“. Ein Thermometer in einer Zone ohne Wärmeübergabe zählt nicht, und in einem Haus mit zwei Etagen genügt eine Liste von Räumen nicht. Dieser Hinweis verschwindet, sobald es eines gibt; möchtest du keine solche Meldung, ignoriere ihn."
+    },
+    "cold_unwatched_windows": {
+      "title": "Du bekommst keine Meldung, wenn das Haus auskühlt",
+      "description": "Die Auszeiten von {name} lassen an mindestens einem Tag weniger als {hours} Stunden am Stück ohne Auszeit. In kürzerer Zeit sieht eine stehende Wärmepumpe wie eine Auszeit aus, und ein auskühlendes Haus bleibt unbemerkt. Verkürze die Auszeiten oder nutze weniger. Dann verschwindet dieser Hinweis; möchtest du keine solche Meldung, ignoriere ihn."
+    },
+    "cold_unread": {
+      "title": "Es wird keine Innentemperatur gelesen",
+      "description": "Kein Innenthermometer von {name} hat in der letzten Stunde einen brauchbaren Wert geliefert. Bis eines es tut, bekommst du keine Nachricht, wenn das Haus kalt wird. Prüfe den Sensor: Batterie, Funkverbindung und ob es ihn noch gibt. Der Hinweis verschwindet, sobald ein Wert kommt."
     }
   },
   "device": {
@@ -4117,6 +4170,32 @@
         "stage": {
           "name": "Für Konfigurieren vormerken",
           "description": "Gültige Änderungen fünf Minuten im Speicher halten, sodass Konfigurieren das Prüfungsformular öffnet."
+        }
+      }
+    },
+    "get_messages": {
+      "name": "Wartende Meldungen abrufen",
+      "description": "Gibt die seit einem Zeitpunkt gesendeten Meldungen zurück, die noch gelten und nicht sofort jemanden brauchten. Der Benachrichtigungs-Blueprint fragt am Ende der Ruhezeit danach.",
+      "fields": {
+        "since": {
+          "name": "Seit",
+          "description": "Nur Meldungen, die ab diesem Zeitpunkt gesendet wurden."
+        },
+        "until": {
+          "name": "Bis",
+          "description": "Nur Meldungen, die vor diesem Zeitpunkt gesendet wurden. Weglassen für alle bis jetzt."
+        },
+        "groups": {
+          "name": "Gruppen",
+          "description": "Nur Meldungen dieser Gruppen: house, hot_water, pump, prices, plan, sensors, settings, money, manual. Weglassen für alle."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Nur Meldungen dieses Konfigurationseintrags. Weglassen für alle."
+        },
+        "reader": {
+          "name": "Empfänger",
+          "description": "Ein Name für den Abfragenden, etwa der der Automatisierung. Dieser Empfänger bekommt jede Meldung dann nur einmal, und eine, die nach einem Neustart noch nicht bestätigt ist, wird als neue Meldung gesendet, sobald sie es ist. Weglassen, um nur nachzusehen."
         }
       }
     }

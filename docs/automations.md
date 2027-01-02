@@ -142,8 +142,70 @@ slots are reported in the same `manual_override` attribute.
 
 ## Events: what the optimizer tells you
 
-The integration fires five Home Assistant events, each once per occurrence, so
-an automation decides where a message goes. Every event carries `entry_id`, the
+The integration tells an automation what you may want to know, in two ways:
+
+- The message event is a finished message in Home Assistant's language, about
+  any of the five events below and every notice in Repairs. Use it to send
+  messages. The *Notifications* blueprint does.
+- Five events carry the figures behind one kind of message each. Use them to
+  act on one.
+
+### The message event
+
+| Event | Fires when | Data |
+|---|---|---|
+| `heatpump_optimizer_message` | there is something to tell you | the keys below |
+
+| Data | What it is |
+|---|---|
+| `entry_id` | the config entry it is about |
+| `id` | the notice or event it is about; where a message holds several, the first one's |
+| `urgency` | `act_now`: heat or hot water is failing now and the optimizer cannot end it. `look`: all else, and a cold house from the third message on |
+| `group` | `house`, `hot_water`, `pump`, `prices`, `plan`, `sensors`, `settings`, `money` or `manual` |
+| `title` | the config entry's name |
+| `message` | the text, a line for each thing it is about |
+| `url`, `button` | the page that says more, and a label for a button that opens it |
+
+What needs you now is told at once, in a message of its own. Everything else is
+told when it has lasted an hour, so a sensor that is away for a moment sends
+nothing, and what is new at the same moment comes as one message per group. Each
+thing is told once, and again only after it has ended and come back. One message is
+repeated: a house that is measured to be too cold is told again after an hour
+and then every 12 hours while it lasts, three messages in its first day. From the
+third on it is a reminder, which quiet hours hold back. To end that, ignore the
+notice in Repairs. A notice you ignored is never sent.
+
+Nothing is sent before Home Assistant has started, because no automation would
+hear it: the first messages come a minute later. What already stood when this
+event first came to your installation is not announced.
+
+The `heatpump_optimizer.get_messages` action returns what was sent from `since`
+until `until` (now, if left out), still applies and did not need you at once.
+Limit it with `groups` and `entry_id`. An automation that keeps quiet hours asks
+it in the morning, so what was held back is sent then, and nothing that has
+ended. Name a `reader`, such as the automation, and it is given each message
+once, with what it missed in the same hours of earlier days. After a restart some
+checks need time to find again what stood before it, up to three hours: a message
+the reader asks for before that is sent as a new one when it is found.
+
+```yaml
+automation:
+  - alias: Wake me when heat or hot water fails
+    trigger:
+      - platform: event
+        event_type: heatpump_optimizer_message
+        event_data:
+          urgency: act_now
+    action:
+      - action: notify.mobile_app_phone
+        data:
+          title: "{{ trigger.event.data.title }}"
+          message: "{{ trigger.event.data.message }}"
+```
+
+### The five events with figures
+
+Each is fired once per occurrence. Every event carries `entry_id`, the
 config entry that fired it. What has been sent is remembered across restarts,
 so a condition that is still true after a restart is not announced again, and an
 unchanged refresh fires nothing. A condition that clears and comes back fires
@@ -176,7 +238,7 @@ automation:
             below your {{ trigger.event.data.floor_c }} °C minimum.
 ```
 
-The blueprint below turns all five into messages for one notify target.
+The blueprint below sends the message event, which speaks of all five.
 
 ## Blueprints
 
@@ -188,5 +250,5 @@ Blueprints → Import Blueprint:
 - [Charge an EV from grid headroom](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/charge_ev_from_grid_headroom.yaml) — from the first example above.
 - [Economy mode through the evening price peak](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/economy_mode_on_price_peak.yaml) — from the second example above.
 - [Notify when a manual plan takes over](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_on_manual_plan.yaml) — from the third example above.
-- [Notifications](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml) — sends the five events above to a notify target, one switch per event, with quiet hours that the comfort alert passes through. Where wood is configured, the monthly receipt's message says the saving subtracts an estimated firewood cost (`saving_wood_cost`). Where the price or estimating sensors are missing, it says the saving includes heat from wood and firewood's cost is not counted (`saving_includes_wood`).
+- [Notifications](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notifications.yaml) — sends the message event to a notify target, one switch for each kind of message. During quiet hours only what needs you now is sent; the rest comes as one message when they end, or a quarter of an hour after a start if Home Assistant was off then. A measured cold house gets through quiet hours; a cold the plan only expects waits for the morning. Name your phone's own notify action to get a button that opens the right page. Import it again to get a new version: your automation keeps its choices. Do not add a second automation beside it, or each message comes twice.
 - [Notify when wood beats the heat pump today](https://raw.githubusercontent.com/tvofi/heatpump_optimizer/main/blueprints/automation/notify_wood_cheaper_window.yaml) — one phone notification on a day the plan expects firewood to be cheaper than the heat pump. It names the cheaper windows (`cheaper_windows` on the Wood Cheaper Than Heat Pump sensor) and when to light the furnace (`lighting_start` to `lighting_end`, opened by the lead time on **Heating system and heat storage**). An optional follow-up fires when a replan adds a new non-overlapping window that is not yet open; a moved or split window sends nothing. No follow-up is sent after a configurable cutoff, 21:00 by default. Silent on a day with none.
