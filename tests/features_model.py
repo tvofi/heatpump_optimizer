@@ -42,6 +42,7 @@ import numpy as np
 
 from harness import record_owner, LEARNERS_CODE, learners_of, FakeEntry, FakeHass, FakeState, Results, learn_lower, lower_split, with_rows
 
+from heatpump_optimizer import dhw_schedule
 from heatpump_optimizer import const as _tr_const
 from heatpump_optimizer import battery as _tr_bat
 from heatpump_optimizer import config_flow as _tr_cf
@@ -1926,7 +1927,7 @@ def _tr_planner(room, **fields):
 
 def _tr_floors(room):
     planner = _tr_planner(room, dhw_tank_volume=1500.0, dhw_daily_consumption=50.0)
-    windows, _ = planner._effective_dhw_windows()
+    windows, _ = dhw_schedule.effective_windows(planner.model.params)
     n = 96
     return planner._dhw_window_floors(planner.model.params, windows, np.arange(n) * 0.25 % 24.0,
                                       None, 0.25, n, None)[6]
@@ -2179,7 +2180,7 @@ R.check("the reference thermostat buys a buffer's loss above its room only: half
 
 def _tr_ready_at(room, dhw_min):
     planner = _tr_planner(room, dhw_tank_volume=1500.0, dhw_daily_consumption=50.0, dhw_min_temp=dhw_min)
-    windows, _ = planner._effective_dhw_windows()
+    windows, _ = dhw_schedule.effective_windows(planner.model.params)
     ready = planner._dhw_window_floors(planner.model.params, windows, np.arange(96) * 0.25 % 24.0,
                                        None, 0.25, 96, None)[6]
     return ready[ready > 0.0] - dhw_min
@@ -14841,12 +14842,12 @@ R.check(
 )
 _tm2_es = _tm2_mod.saturation_vapor_pressure(20.0)
 _tm2_rh_edge = 1e-9 / _tm2_es * 100.0
-_tm2_ms_zero = _tm2_mod.mold_safe_room_floor(20.0, 0.0, 0.0, 0.7)
-_tm2_ms_edge = _tm2_mod.mold_safe_room_floor(20.0, _tm2_rh_edge, 0.0, 0.7)
-_tm2_ms_srh = _tm2_mod.mold_safe_room_floor(20.0, 50.0, 0.0, 0.7, surface_rh_limit=0.0)
-_tm2_ms_srh_ref = _tm2_mod.mold_safe_room_floor(20.0, 50.0, 0.0, 0.7, surface_rh_limit=0.05)
-_tm2_ms_frsi = _tm2_mod.mold_safe_room_floor(20.0, 50.0, 0.0, 0.0)
-_tm2_ms_frsi_ref = _tm2_mod.mold_safe_room_floor(20.0, 50.0, 0.0, 0.3)
+_tm2_ms_zero = _tm2_mod.mold_safe_room_floor(_tm2_mod.vapor_pressure(20.0, 0.0), 0.0, 0.7)
+_tm2_ms_edge = _tm2_mod.mold_safe_room_floor(_tm2_mod.vapor_pressure(20.0, _tm2_rh_edge), 0.0, 0.7)
+_tm2_ms_srh = _tm2_mod.mold_safe_room_floor(_tm2_mod.vapor_pressure(20.0, 50.0), 0.0, 0.7, surface_rh_limit=0.0)
+_tm2_ms_srh_ref = _tm2_mod.mold_safe_room_floor(_tm2_mod.vapor_pressure(20.0, 50.0), 0.0, 0.7, surface_rh_limit=0.05)
+_tm2_ms_frsi = _tm2_mod.mold_safe_room_floor(_tm2_mod.vapor_pressure(20.0, 50.0), 0.0, 0.0)
+_tm2_ms_frsi_ref = _tm2_mod.mold_safe_room_floor(_tm2_mod.vapor_pressure(20.0, 50.0), 0.0, 0.3)
 R.check(
     "thermal model: mold-safe floor handles bone-dry air (including e==1e-9) and clamps surface RH and fRsi",
     _tm2_ms_zero == -100.0 and _tm2_ms_edge == -100.0

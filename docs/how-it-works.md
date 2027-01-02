@@ -928,7 +928,16 @@ Four features act on power rather than energy, all inert until configured:
 - **The main fuse** (amperes and phases) caps planned space heating *plus* hot
   water together at every step, once **Keep the plan under the main fuse** is
   switched on. That guard is off by default, and entering the amperes alone caps
-  nothing.
+  nothing. A boost, the Comfort mode and a measuring experiment are held to it as
+  well, and wait while it leaves less than the pump's lowest level.
+- **A power limit from another automation** caps the plan for as long as that
+  plan may stay in force. Under the pump's lowest level it stops the pump, until
+  two hours before the rooms or the tank would leave their floor; then the pump
+  runs at its lowest level. Such a limit that always stands costs: in a simulated
+  house over two winter days the pump passed a limit of 0.5 kW for 21.5 of 48
+  hours and the bill went from 83 to 112 SEK. A boost you start passes this limit
+  and never the fuse. A solve that takes 20 minutes answers a limit set during it
+  only with the next plan, 27 minutes later in the simulation.
 - **Cost Power Headroom** publishes `min(fuse, billed threshold) − current draw` as a
   sensor an EV charger's dynamic circuit limit can follow.
 - **The fuse advisor** answers, monthly, whether this house — with its peaks
@@ -1561,7 +1570,9 @@ Four mechanisms sit alongside them:
 - **A mold guard** (opt-in, needs an indoor humidity sensor) computes the
   coldest surface in the house from the worst thermal bridge (fRsi) and the
   outdoor forecast, and keeps the room above the temperature at which that
-  surface would cross 80% relative humidity. It never heats past the comfort
+  surface would cross 80% relative humidity. The moisture is a slow mean over
+  about a day, each reading paired with the temperature where it is taken, so a
+  shower passes and a damp week counts. It never heats past the comfort
   target — persistent high indoor humidity is a ventilation problem, not a
   heating one.
 

@@ -1090,6 +1090,35 @@ class ExternalHeatView(TypedDict, total=False):
     external_heat: ExternalHeat
 
 
+class BoostOverLimit(TypedDict):
+    """What a person's boost draws over another automation's limit: to its end, or an hour of it where ``until`` is None."""
+
+    power_kw: float
+    until: str | None
+    energy_kwh: float
+    cost: float | None
+
+
+class PowerLimitView(TypedDict):
+    """Another automation's limit on the pump: the one held now, or why there is none (``problem``)."""
+
+    entity_id: str
+    limit_kw: float | None
+    problem: str | None
+    lowest_kw: float
+    #: Under the lowest level, in a mode that plans: the plan stops the pump until ``power_limit_gives_way_at``.
+    stops_pump: bool
+    #: How long the plan draws more than the limit within ``span_hours``.
+    over_hours: float
+    span_hours: float
+    boost: BoostOverLimit | None
+
+
+class PowerLimitPayload(TypedDict, total=False):
+    power_limit: PowerLimitView
+    power_limit_gives_way_at: str | None
+
+
 class RoomSourceSlot(TypedDict):
     kind: str
     zone: str
@@ -1259,6 +1288,7 @@ class Payload(
     Ecl110View,
     ExternalHeatView,
     RoomSourcesView,
+    PowerLimitPayload,
     InputHealthView,
     RoomsView,
     MixingValveView,

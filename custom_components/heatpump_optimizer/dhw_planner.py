@@ -38,15 +38,14 @@ from .dhw_charges import (
 )
 from .dhw_draws import window_label as draw_window_label
 from .dhw_schedule import (
-    FULL_DAY,
+    effective_windows,
+    window_floors,
+    windows_at_step,
     Window,
     binding_windows,
     cyclic_span,
     format_windows,
-    hour_in_windows,
     hours_until_next_window,
-    parse_windows,
-    windows_for_day,
 )
 from .dhw_start import dhw_start_temps, place_startable, startable_steps
 from .manual_plan import _pin_is_free
@@ -70,28 +69,6 @@ from .valve_store import dhw_coil_debit
 _LOGGER = logging.getLogger(__name__)
 
 
-def _dhw_windows_at(
-    params: ThermalParameters,
-    step_weekdays: np.ndarray | list[int] | None,
-    index: int,
-    windows: list[Window],
-    holiday_flags: np.ndarray | None,
-) -> list[Window]:
-    """The windows in force at entry ``index`` of the step arrays: ``params``' day tiers."""
-    weekday = None if step_weekdays is None else int(step_weekdays[index])
-    holiday = False
-    if holiday_flags is not None and index < len(holiday_flags):
-        holiday = bool(holiday_flags[index])
-    return windows_for_day(
-        params.dhw_weekly_windows,
-        weekday,
-        windows,
-        holiday_windows=getattr(params, "dhw_holiday_windows", None),
-        holiday=holiday,
-        day_overrides=getattr(params, "dhw_day_windows", None),
-    )
-
-
 def _dhw_next_window_hours(
     start: datetime, hours_mod: np.ndarray, weekdays: np.ndarray | None, windows: list[Window],
     params: ThermalParameters, holiday_flags: np.ndarray | None, dt: float,
@@ -104,13 +81,13 @@ def _dhw_next_window_hours(
     """
     if not len(hours_mod):
         return None  # no step to read a day from
-    today = _dhw_windows_at(params, weekdays, 1, windows, holiday_flags)
+    today = windows_at_step(params, weekdays, 1, windows, holiday_flags)
     wraps = np.nonzero(np.diff(hours_mod) < 0.0)[0]
     if len(wraps):
-        tomorrow = _dhw_windows_at(params, weekdays, int(wraps[0]) + 2, windows, holiday_flags)
+        tomorrow = windows_at_step(params, weekdays, int(wraps[0]) + 2, windows, holiday_flags)
     else:
         nxt = None if weekdays is None else [cyclic_span(int(d), int(d) + 1, 7)[-1] for d in weekdays[1:2]]
-        tomorrow = _dhw_windows_at(params, nxt, 0, windows, None)
+        tomorrow = windows_at_step(params, nxt, 0, windows, None)
     return hours_until_next_window(start, binding_windows(today, dt), binding_windows(tomorrow, dt))
 
 
@@ -406,40 +383,6 @@ class DhwPlanner:
     # ------------------------------------------------------------------
     # DHW demand-window planning
     # ------------------------------------------------------------------
-
-    def _effective_dhw_windows(self) -> tuple[list[Window], bool]:
-        """Return the demand windows to plan against and whether they're learned.
-
-        When the user configured explicit windows those are authoritative. When
-        the schedule is switched off, hot water is required around the clock —
-        the pre-2.3 behaviour. In between (schedule on but no windows entered)
-        the windows are derived from the learned hourly usage profile, so the
-        optimizer still avoids keeping the tank hot when nobody draws water.
-        """
-        params = self.model.params
-        if params.dhw_windows_active:
-            return list(params.dhw_windows), False
-        if not params.dhw_schedule_enabled:
-            return [FULL_DAY], False
-
-        pattern = params.effective_dhw_draw_pattern()
-        threshold = max(1.0, float(np.percentile(pattern, 60)))
-        busy_hours = [h for h in range(24) if pattern[h] >= threshold]
-        if not busy_hours:
-            return [FULL_DAY], True
-
-        learned: list[Window] = []
-        run_start = busy_hours[0]
-        prev = busy_hours[0]
-        for hour in busy_hours[1:]:
-            if hour == prev + 1:
-                prev = hour
-                continue
-            learned.append((float(run_start), float(prev + 1)))
-            run_start = hour
-            prev = hour
-        learned.append((float(run_start), float(prev + 1)))
-        return parse_windows(format_windows(learned)) or [FULL_DAY], True
 
     def _dhw_legionella_due(
         self,
@@ -802,38 +745,6 @@ class DhwPlanner:
             out[i] = left + dhw_coil_debit(float(wt[idx]), inlet, p.wood_tank_thermal_mass, coil, 1.0, dt)[1]
         return out
 
-    def _window_floors(
-        self, windows: list[Window], step_hours: np.ndarray, step_weekdays: np.ndarray | None, dt: float,
-        holiday_flags: np.ndarray | None,
-    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """Per step: inside a demand window, the step before it inside one, and the store's floor, °C."""
-        params, hours_mod = self.model.params, np.asarray(step_hours, dtype=float) % 24.0
-        store = params.dhw_store
-        dhw_min_temp = store.store_temp_for_tap(params.dhw_min_temp)
-        idle_min_temp = min(store.store_temp_for_tap(params.dhw_idle_min_temp), dhw_min_temp)
-
-        # Each step's windows are its own weekday's (#3), through the whole
-        # precedence chain (override #1260 > holiday > default) of
-        # `windows_for_day`; `step_weekdays` is None on a flat spec without
-        # overrides, which then reads the fallback, every day. A window binds
-        # from the step it opens in (#4242, ``binding_windows``).
-        def day(index: int) -> list[Window]:
-            return binding_windows(_dhw_windows_at(params, step_weekdays, index, windows, holiday_flags), dt)
-
-        in_window = np.array(
-            [hour_in_windows(float(h), day(i + 1)) for i, h in enumerate(hours_mod)], dtype=bool
-        )
-        prev_in_window = np.array(
-            [hour_in_windows(float(h) - dt, day(i)) for i, h in enumerate(hours_mod)], dtype=bool
-        )
-        return in_window, prev_in_window, np.where(in_window, dhw_min_temp, idle_min_temp).astype(float)
-
-    def tank_floors(
-        self, step_hours: np.ndarray, step_weekdays: np.ndarray | None, dt: float, holiday_flags: np.ndarray | None,
-    ) -> np.ndarray:
-        """The floor the plan keeps the store above per step, °C: the tap minimum inside its windows, the idle one outside them."""
-        return self._window_floors(self._effective_dhw_windows()[0], step_hours, step_weekdays, dt, holiday_flags)[2]
-
     def _dhw_window_floors(
         self,
         params: ThermalParameters,
@@ -857,7 +768,7 @@ class DhwPlanner:
         dhw_setpoint = params.dhw_tank_setpoint
 
         hours_mod = np.asarray(step_hours, dtype=float) % 24.0
-        in_window, prev_in_window, floor_temps = self._window_floors(windows, step_hours, step_weekdays, dt, holiday_flags)
+        in_window, prev_in_window, floor_temps = window_floors(params, windows, step_hours, step_weekdays, dt, holiday_flags)
         window_starts = np.where(in_window & ~prev_in_window)[0].tolist()
 
         raw_draw_rates = self.model.dhw_draw_rates(hours_mod)
@@ -966,7 +877,7 @@ class DhwPlanner:
         holiday_flags = h.holiday_flags
         humidity = h.humidity
         params = self.model.params
-        windows, learned_windows = self._effective_dhw_windows()
+        windows, learned_windows = effective_windows(self.model.params)
         (
             store,
             hours_mod,

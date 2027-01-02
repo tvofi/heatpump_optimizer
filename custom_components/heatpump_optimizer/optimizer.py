@@ -4471,8 +4471,7 @@ class HeatPumpOptimizer:
         if inputs.held_start:
             initial_state = _held_reference(self.model, initial_state, weather, comfort_targets, self.target, dt)
             self._stash_buffer_seed(initial_state)
-        limits = ceilings.relieved(self, limits, initial_state, weather, step_hours, temp_min_bounds, lambda: planner.tank_floors(
-            step_hours, step_weekdays, dt, holiday_flags))
+        limits = ceilings.relieved(self, limits, initial_state, weather, step_hours, temp_min_bounds, step_weekdays, holiday_flags)
         power_caps_extra = limits.power_caps_extra
         off_steps = runs.off_under_floor(limits.off_steps, power_caps_extra, _duty_floor(self))
 
