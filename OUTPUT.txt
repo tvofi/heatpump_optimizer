@@ -1,0 +1,160 @@
+=== Stress and economics ===
+# outage
+Error fetching heatpump_optimizer data: Price entity is empty
+   last good cycle 2026-01-16 23:45:00 age 45.0 status optimal
+   six hours later: last_update_success False | UpdateFailed Price entity is empty
+   the coordinator's own plan age 405.0 min, stale True | payload: age 45.0 stale False
+   service calls in the good cycle 8 | in the six hours after []
+## six hours without a price for now [symptom i, member]
+   en run_pump    fine              Yes, through power_switch.
+   en plan        fine              Made 45.0 min ago, full length.
+   en why_heat    shown             Above the floor, coasting
+   en why_water   shown             Above the floor, coasting. Next hot water hours in 6.25 h.
+   en holds       fine              Not kept on for frost.
+   en your_choice fine              Away is off. No plan of your own is in force. No extra heat and no block is in force. No test of the house runs or waits.
+   en hot_water   shown             50.0 °C, about 33.3 min of shower.
+   en plan_cold   shown             No limit holds the pump back in this plan. Where it comes nearest your limit it is 19.14 °C, and the lowest allowed at that hour is 16.5 °C.
+   en plan_dhw    shown             No limit holds the pump back in this plan. The tank's lowest point is 42.06 °C; outside your hot water hours it may fall to 20.0 °C.
+   sv run_pump    fine              Ja, via power_switch.
+   sv plan        fine              Gjord för 45.0 min sedan, full längd.
+   sv why_heat    shown             Över golvet, i medgång
+   sv why_water   shown             Över golvet, i medgång. Nästa varmvattentid om 6.25 h.
+   sv holds       fine              Hålls inte på för frostens skull.
+   sv your_choice fine              Bortaläget är av. Ingen egen plan gäller. Ingen extravärme och ingen spärr gäller. Inget test av huset körs eller väntar.
+   sv hot_water   shown             50.0 °C, ungefär 33.3 min dusch.
+   sv plan_cold   shown             Ingen gräns håller tillbaka pumpen i den här planen. Närmast din gräns är den 19.14 °C, och lägsta tillåtna vid den timmen är 16.5 °C.
+   sv plan_dhw    shown             Ingen gräns håller tillbaka pumpen i den här planen. Tankens lägsta punkt är 42.06 °C; utanför dina varmvattentider får den falla till 20.0 °C.
+=== Stress and economics ===
+# between
+   interval 30 asked 29 min after the plan; the coordinator's own age 29.0
+## 29 min after the plan [symptom a, member]
+   en plan        fine              Made 0.0 min ago, full length.
+   sv plan        fine              Gjord för 0.0 min sedan, full längd.
+   interval 60 asked 59 min after the plan; the coordinator's own age 59.0
+## 59 min after the plan [symptom a, member]
+   en plan        fine              Made 0.0 min ago, full length.
+   sv plan        fine              Gjord för 0.0 min sedan, full längd.
+=== Stress and economics ===
+# lower_cold
+   info {'power_cap_breach_c': 0.0} | lower floor planned: first 20.52 lowest 20.29 last 20.98 | upper lowest 19.5
+## two zones, fuse guard, upper 21.5, lower 20.5 [symptom a, member]
+   en rooms       shown             upper: 21.5 °C, wanted 21.0 °C by day. lower: 20.5 °C, wanted 21.0 °C by day.
+   en plan_cold   fine              Yes, at every step, though a limit is in force.
+   info {'power_cap_breach_c': 0.0} | lower floor planned: first 16.7 lowest 16.7 last 21.0 | upper lowest 19.5
+## two zones, fuse guard, upper 21.5, lower 16.5 [symptom a, member]
+   en rooms       look_here         upper: 21.5 °C, wanted 21.0 °C by day. lower: 16.5 °C, below the lowest allowed at this hour, 19.5 °C.
+   en plan_cold   fine              Yes, at every step, though a limit is in force.
+=== Stress and economics ===
+# no_cause
+   info {'power_cap_breach_c': 2.55}
+## fuse guard 20 A, room 17.0 at the start [symptom a, member]
+   en rooms       look_here         house: 17.0 °C, below the lowest allowed at this hour, 19.5 °C.
+   en plan_cold   look_here         No: up to 2.55 °C below it, because of -.
+   sv rooms       look_here         house: 17.0 °C, under lägsta tillåtna vid den här timmen, 19.5 °C.
+   sv plan_cold   look_here         Nej: upp till 2.55 °C under den, på grund av -.
+   info {'power_cap_breach_c': 0.673}
+## fuse guard 20 A, room 18.9 at the start [symptom a, member]
+   en rooms       look_here         house: 18.9 °C, below the lowest allowed at this hour, 19.5 °C.
+   en plan_cold   look_here         No: up to 0.67 °C below it, because of -.
+   sv rooms       look_here         house: 18.9 °C, under lägsta tillåtna vid den här timmen, 19.5 °C.
+   sv plan_cold   look_here         Nej: upp till 0.67 °C under den, på grund av -.
+=== Stress and economics ===
+# old_need
+   now 2026-01-15 11:15:00 mode comfort plan age 300.0 {'dhw_required_temperature_now': 45.0} in a hot water window: False windows 06:00-08:30, 17:00-22:00
+## Comfort since five hours, tank 44 [symptom d, member]
+   en plan        not_in_this_house No plan is made in mode comfort.
+   en hot_water   look_here         44.0 °C, below the 45.0 °C the plan needs now. The largest usual use is 0.0 kWh.
+   en plan_dhw    cannot_tell       No plan to judge: none has been made since the start, or this mode makes none.
+   sv plan        not_in_this_house Ingen plan görs i läget comfort.
+   sv hot_water   look_here         44.0 °C, under de 45.0 °C planen behöver nu. Den största vanliga förbrukningen är 0.0 kWh.
+   sv plan_dhw    cannot_tell       Ingen plan att bedöma: ingen har gjorts sedan starten, eller så gör det här läget ingen.
+=== Stress and economics ===
+# stopped_plan
+   mode comfort plan age 15.0 {'dhw_required_temperature_now': 20.0} tank 50.0 status optimal
+## comfort, one cycle after the last plan [symptom d, member]
+   en why_water   shown             comfort_mode. Next hot water hours in 5.75 h.
+   en your_choice fine              Away is off. No plan of your own is in force. No extra heat and no block is in force. No test of the house runs or waits.
+   en hot_water   shown             50.0 °C, about 33.3 min of shower.
+   en plan_dhw    cannot_tell       No plan to judge: none has been made since the start, or this mode makes none.
+   mode off plan age 15.0 {'dhw_required_temperature_now': 20.0} tank 50.0 status optimal
+## off, one cycle after the last plan [symptom d, member]
+   en why_water   shown             Outside the plan. Next hot water hours in 5.75 h.
+   en your_choice fine              Away is off. No plan of your own is in force. No extra heat and no block is in force. No test of the house runs or waits.
+   en hot_water   shown             50.0 °C, about 33.3 min of shower.
+   en plan_dhw    cannot_tell       No plan to judge: none has been made since the start, or this mode makes none.
+=== Stress and economics ===
+# groups
+   groups in force: ['a', 'b', 'c'] zone temps planned: {'a': 16.53, 'b': 21.49, 'c': 20.5} {'power_cap_breach_c': 0.999}
+## three zone groups: cellar 16 (lowest 12), living 21, bath 20 (lowest 22); house sensor in the cellar [symptom c, member]
+   en sensors     fine              No problem seen in 2.
+   en rooms       look_here         house: 16.0 °C, below the lowest allowed at this hour, 16.5 °C.
+   en plan_cold   look_here         No: up to 1.0 °C below it, because of -.
+=== Stress and economics ===
+# second_setting
+## pump control by set-points; the hot water set-point is unavailable [symptom d, member]
+   en run_pump    cannot_tell       pump_control is set up and does not answer. Yes, through power_switch.
+   en sensors     fine              No problem seen in 3.
+   en obeyed      cannot_tell       The pump reports nothing that shows it. A power or status sensor would.
+## mode select alive, both set-points unavailable [symptom d, member]
+   en run_pump    fine              Yes, through power_switch. Yes, through pump_control.
+   en sensors     fine              No problem seen in 4.
+=== Stress and economics ===
+# restart
+   plan_read None age 0.0 status optimal action True
+## after a reload, before its first plan [symptom k, member]
+   en run_pump    fine              Yes, through power_switch.
+   en plan        fine              Made 0.0 min ago, full length.
+   en sensors     not_in_this_house No sensor is set up.
+   en why_heat    shown             Cheapest hours
+   en why_water   shown             The other channel has the capacity. Next hot water hours in 6.0 h.
+   en obeyed      cannot_tell       Not checked: pump control is off, and only it compares the pump with the plan.
+   en pump        not_in_this_house No connection, fault or mode sensor is set up.
+   en holds       cannot_tell       Frost cannot be judged: no outdoor temperature.
+   en your_choice shown             Away is off. No plan of your own is in force. No extra heat and no block is in force. No test of the house runs or waits.
+   en rooms       shown             house: 21.0 °C, wanted 21.0 °C by day.
+   en hot_water   cannot_tell       The tank sensor does not answer.
+   en plan_cold   cannot_tell       No plan to judge: none has been made since the start, or this mode makes none.
+   en plan_dhw    cannot_tell       No plan to judge: none has been made since the start, or this mode makes none.
+   plan_read None age None status not_run action False
+## after a restart, before its first plan [symptom k, member]
+   en run_pump    fine              Yes, through power_switch.
+   en plan        cannot_tell       No plan has been made since the start. The first can take some minutes.
+   en sensors     fine              No problem seen in 3.
+   en why_heat    cannot_tell       No plan yet.
+   en why_water   cannot_tell       No plan yet.
+   en obeyed      cannot_tell       Not checked: pump control is off, and only it compares the pump with the plan.
+   en pump        not_in_this_house No connection, fault or mode sensor is set up.
+   en holds       fine              Not kept on for frost.
+   en your_choice cannot_tell       No plan yet.
+   en rooms       shown             house: 21.0 °C, wanted 21.0 °C by day.
+   en hot_water   shown             50.0 °C, about 33.3 min of shower.
+   en plan_cold   cannot_tell       No plan to judge: none has been made since the start, or this mode makes none.
+   en plan_dhw    cannot_tell       No plan to judge: none has been made since the start, or this mode makes none.
+=== Stress and economics ===
+# weekend
+    2026-01-17 10:00:00 Saturday the program's own wanted now: 23.0
+## Saturday 10:00, 21 by day, 23 by day at weekends, room 21.0 [symptom a, member]
+   en rooms       shown             house: 21.0 °C, wanted 21.0 °C by day.
+=== Stress and economics ===
+# pump_meter
+    {'available': True, 'limit_kw': 13.8, 'headroom_kw': 11.8, 'baseline_source': 'heat pump meter only (baseline load invisible)', 'limit_source': 'main fuse'}
+## 20 A fuse, a meter on the heat pump only [symptom a, member]
+   en holds       shown             11.8 of 13.8 kW are free.
+=== Stress and economics ===
+# dst2
+   (2026, 3, 29) steps at another floor than the plan's (time, page, plan): [('07:00', 17.0, 20.0), ('07:15', 17.0, 20.0), ('07:30', 17.0, 20.0), ('07:45', 17.0, 20.0), ('22:00', 20.0, 17.0), ('22:15', 20.0, 17.0), ('22:30', 20.0, 17.0), ('22:45', 20.0, 17.0)]
+      a plan 0.2 over its floor at every step reads: {'room_floor': 17.0, 'low_room': 17.2, 'low_room_floor': 20.0}
+   (2026, 10, 25) steps at another floor than the plan's (time, page, plan): [('06:00', 20.0, 17.0), ('06:15', 20.0, 17.0), ('06:30', 20.0, 17.0), ('06:45', 20.0, 17.0), ('21:00', 17.0, 20.0), ('21:15', 17.0, 20.0), ('21:30', 17.0, 20.0), ('21:45', 17.0, 20.0)]
+      a plan 0.2 over its floor at every step reads: {'room_floor': 17.0, 'low_room': 17.2, 'low_room_floor': 20.0}
+=== Stress and economics ===
+# roles
+   buffer_tank_temp_entity -> Temperaturgivare för buffertank 
+   dhw_temp_entity -> Givare för varmvattenberedarens temperatur 
+   heat_pump_mode_entity -> Värmepumpens driftläge 
+   heat_pump_power_entity -> Effektmätare för värmepumpen (valfritt) 
+   house_power_entity -> Effektmätare för hela huset (valfritt) 
+   indoor_temp_entity -> Inomhusgivare 
+   lower_floor_temp_entity -> Givare för temperaturen på nedre plan 
+   outdoor_temp_entity -> Utomhusgivare 
+   wood_tank_bottom_entity -> Vedtankens bottengivare (valfri) 
+   wood_tank_top_entity -> Vedtankens toppgivare (valfri) 
