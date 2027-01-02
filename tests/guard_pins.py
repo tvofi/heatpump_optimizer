@@ -19902,6 +19902,8 @@ def _r13_one_engine_pins() -> dict[str, bool]:
     stand = [mem.TankMemory.stand_in(SimpleNamespace(records={}), p, ec.EntryConfig.from_mapping({}), datetime(2026, 1, 3, tzinfo=UTC))("buffer")[1]
              for p in (groups, replace(groups, two_zone_enabled=False), replace(groups, zone_groups=groups.zone_groups[:1]), one)]
     setpoints = [len(HeatPumpOptimizer(ThermalModel(p), house)._zone_setpoints(np.zeros(2), [None, None])[0]) for p in (groups, kinds["radiators/floor"], one)]
+    edge = [zg.reanchor_zone_losses((1.0, (1.0,)), (1.0, (1.0,)), 1.0, (ratio,), (1.0, (sure,)), scale_bounds=(0.1, 9.0), ratio_bounds=(0.5, 2.0))[3]
+            for ratio, sure in ((0.5, 1.0), (2.0, 1.0), (0.4, 1.0), (2.5, 1.0), (0.4, 0.0))]
     zero = zg.reanchor_zone_losses((0.1, (0.1, 0.1)), (0.2, (0.0, 0.1)), 1.0, (1.0, 1.0), (1.0, (1.0, 1.0)), scale_bounds=(0.4, 2.0), ratio_bounds=(0.2, 5.0))
     lost = []
     for item in ({"group_id": "a", "label": "A", "floor": None}, {"group_id": "a", "label": "A", "sensor_entity": None}):
@@ -19934,6 +19936,8 @@ def _r13_one_engine_pins() -> dict[str, bool]:
             own(night_c=20.0, min_c=20.0) == {"comfort_temp_night": 20.0, "comfort_temp_night_weekend": 19.5, "holiday_comfort_night": 17.0}
             and own(night_c=20.0, min_c=20.0, from_house=True)["comfort_temp_night_weekend"] == 20.0
             and own(night_c=20.0)["comfort_temp_night_weekend"] == 19.0 and own(day_c=25.0, max_c=24.0)["comfort_temp_day"] == 24.0
+            and own(day_c=23.5, max_c=24.0)["target_temp"] == 23.5 and zs._own_targets(
+                replace(house, comfort_temp_day_weekend=22.0), zs.ZoneComfort("z", day_c=23.5, max_c=24.0))["comfort_temp_day_weekend"] == 24.0
             and own() == {}),
         "the learned level's terms: the first zone's alone, or with groups the whole house's": (
             fl.house_loss_terms(floors) == (floors.upper_floor_heat_loss, floors.upper_floor_thermal_mass)
@@ -19945,6 +19949,7 @@ def _r13_one_engine_pins() -> dict[str, bool]:
             view == [[("house", 5.0)], [("upper_floor", 3.0), ("lower_floor", 8.0)], [("house", one.room_thermal_mass)]]
             and stand == ["assumed", "assumed", None, None] and setpoints == [0, 2, 0]),
         "reanchor_zone_losses: a zone set to lose nothing leaves the house its total": abs(zero[0] * (0.2 + 0.1 * zero[1][1]) - 0.3) < 1e-12 and zero[1][0] == 1.0,
+        "reanchor_zone_losses: a ratio on a bound is kept, one past it with samples behind it is reset": edge == [frozenset()] * 2 + [frozenset({0})] * 2 + [frozenset()],
         "a stored group refuses an unknown key that holds nothing, and takes a known one": "unknown floor" in lost[0] and lost[1] == "",
         "learner_progress: an off learner keeps the reason as its wait": (off["phase"], off["waiting_for"]) == ("off", "no_sensor:b"),
     }

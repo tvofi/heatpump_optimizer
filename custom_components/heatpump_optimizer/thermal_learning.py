@@ -1501,7 +1501,8 @@ class ThermalLearning:
         fields = [field for field in slab_fields(params) if unsensed or field not in read_fields(params)]
         if not fields:
             return {}
-        if (carried := self._last_house_sample) is not None and carried.zone_slab_temperatures is not None:
+        carried = self._last_house_sample
+        if params.nzone_active and carried is not None and carried.zone_slab_temperatures is not None:
             return slab_estimates(fields, carried, None)
         since = self._space_interval(prior_at and slab_prior(prior, interval), prior_at)
         replayed = await self._replay_interval(since, "Slab estimate", self.measured_heat_kw()) if since is not None else None
