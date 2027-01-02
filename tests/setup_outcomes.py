@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# ruff: noqa: E402
 """Whole-house coordinator outcome checks, copy-free read proof, and PR reach selector.
 
 The setup tests of ``R12-OWNER-SETUP-TESTS`` (design ``40810414``):
@@ -56,45 +57,45 @@ import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
 
-import argparse  # noqa: E402
-import ast  # noqa: E402
-import asyncio  # noqa: E402
-import contextlib  # noqa: E402
-import copy  # noqa: E402
-import hashlib  # noqa: E402
-import json  # noqa: E402
-import logging  # noqa: E402
-import subprocess  # noqa: E402
-import sys  # noqa: E402
-import tempfile  # noqa: E402
-import time  # noqa: E402
-import traceback  # noqa: E402
-import warnings  # noqa: E402
-from collections import Counter  # noqa: E402
-from collections.abc import Iterator, Mapping  # noqa: E402
-from concurrent.futures import ProcessPoolExecutor, as_completed  # noqa: E402
-from dataclasses import fields, replace  # noqa: E402
-from datetime import datetime, timedelta, timezone  # noqa: E402
-from pathlib import Path  # noqa: E402
-from types import SimpleNamespace  # noqa: E402
-from typing import Any  # noqa: E402
+import argparse
+import ast
+import asyncio
+import contextlib
+import copy
+import hashlib
+import json
+import logging
+import subprocess
+import sys
+import tempfile
+import time
+import traceback
+import warnings
+from collections import Counter
+from collections.abc import Iterator, Mapping
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import fields, replace
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 
-from zoneinfo import ZoneInfo  # noqa: E402
+from zoneinfo import ZoneInfo
 
-import numpy as np  # noqa: E402
+import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 for _p in (str(ROOT / "tests" / "hastub"), str(ROOT / "tests"), str(ROOT / "custom_components")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import generality_matrix as M  # noqa: E402
-import house_devices  # noqa: E402
-import house_plant  # noqa: E402
-from harness import FakeEntry, FakeHass, FakeState, _process_on_unload  # noqa: E402
-from homeassistant.helpers import storage  # noqa: E402
-from homeassistant.util import dt as dt_util  # noqa: E402
-from heatpump_optimizer import (  # noqa: E402
+import generality_matrix as M
+import house_devices
+import house_plant
+from harness import FakeEntry, FakeHass, FakeState, _process_on_unload
+from homeassistant.helpers import storage
+from homeassistant.util import dt as dt_util
+from heatpump_optimizer import (
     away as away_mod,
     const as C,
     coordinator as cm,
@@ -114,9 +115,9 @@ from heatpump_optimizer import (  # noqa: E402
     thermal_model as TM,
     topology,
 )
-from heatpump_optimizer.duty_switch import DutySwitchLearner  # noqa: E402
-from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig  # noqa: E402
-from heatpump_optimizer.tariff import (  # noqa: E402
+from heatpump_optimizer.duty_switch import DutySwitchLearner
+from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
+from heatpump_optimizer.tariff import (
     CapacityTariff,
     PeakBilling,
     peak_cost,
@@ -124,7 +125,7 @@ from heatpump_optimizer.tariff import (  # noqa: E402
     peak_tariff_months,
     plan_window_days,
 )
-from profiles import comfort_rows, house_kind, prices, solve_inputs, unswept_kinds, weather  # noqa: E402
+from profiles import comfort_rows, house_kind, prices, solve_inputs, unswept_kinds, weather
 
 NOW = datetime(2026, 1, 15, 6, 0, tzinfo=timezone.utc)
 #: The zone of a house that names none, and the one the double's clock has outside a house.
@@ -285,8 +286,6 @@ class CopyFilter:
 
 
 class TrackedRaw(Mapping):
-    """Wrap ``EntryConfig.raw`` to record genuine single-key reads only."""
-
     def __init__(self, data: Mapping[str, Any], cf: CopyFilter) -> None:
         self._data = dict(data)
         self._cf = cf
@@ -340,8 +339,6 @@ class _FakeHttpResponse:
 
 
 class _FakeHttpSession:
-    """Outer-boundary aiohttp stub serving Tibber POST and Open-Meteo GET."""
-
     def __init__(self, tibber_payload: dict[str, Any], forecast_payload: dict[str, Any], observed_payload: dict[str, Any]) -> None:
         self._tibber_payload = tibber_payload
         self._forecast_payload = forecast_payload
@@ -373,7 +370,6 @@ def _quarters(now: datetime, days_on: int = 0) -> list[datetime]:
 
 
 def _tibber_payload(px: np.ndarray, now: datetime) -> dict[str, Any]:
-    """Build a Tibber GraphQL quarter-hour payload of today and tomorrow."""
     days = {
         name: [{"startsAt": at.isoformat(), "total": _reads(px, at), "level": "NORMAL"} for at in _quarters(now, on)]
         for name, on in (("today", 0), ("tomorrow", 1))
@@ -480,7 +476,6 @@ def _unit(key: str) -> str | None:
 
 
 def _extract_entities(cfg: Mapping[str, Any]) -> dict[str, list[str]]:
-    """Extract all mapped entity IDs, including list/tuple-valued entity keys."""
     out: dict[str, list[str]] = {}
     for key, val in cfg.items():
         if key not in ENTITY_KEYS:
@@ -506,7 +501,6 @@ def _install_outer_feeds(
     feed_solar: bool = False,
     price_factor: float = 1.0,
 ) -> tuple[_FakeHttpSession, np.ndarray, np.ndarray]:
-    """Wire entity states, weather.get_forecasts, and HTTP session stubs at the outer boundary."""
     ot, _, _, so = (np.asarray(x, dtype=float) for x in weather(climate, datetime(2026, 1, 15)))
     px = np.asarray(prices(price_shape, datetime(2026, 1, 15)), dtype=float) * price_factor
     local = dt_util.as_local(now)
@@ -783,7 +777,6 @@ def _expected_from_stored(
     *,
     seed_peaks: list[float] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any], np.ndarray | None]:
-    """Derive expected OptimizationConfig, ThermalParameters, and power_caps_extra from stored + HA state."""
     ec = ec_mod.EntryConfig.from_mapping(stored)
     want_oc = OptimizationConfig.from_mapping(stored)
     want_tp = TM.ThermalParameters.from_config(stored)
@@ -936,7 +929,6 @@ def _values_equal(got: Any, want: Any) -> bool:
 
 
 def check_copy_filter_self_test() -> dict[str, Any]:
-    """Prove dict/unpack/items/values/iter do NOT credit untouched keys as read."""
     log: set[str] = set()
     cf = CopyFilter(log)
     real_gi = ec_mod.EntryConfig.__getitem__
@@ -1017,7 +1009,6 @@ def check_copy_filter_self_test() -> dict[str, Any]:
 
 
 def _plan_of(answer: Any) -> Any:
-    """The plan in what a solve sent back."""
     answer = getattr(answer, "result", answer)
     return answer[0] if isinstance(answer, tuple) else answer
 
@@ -1529,7 +1520,6 @@ def proof(
     feed_solar: bool = False,
     seed_peaks: list[float] | None = None,
 ) -> dict[str, Any]:
-    """Compare stored config against coordinator execution of ``given``."""
     res = _run_coordinator_cycles(
         given,
         climate,
@@ -1615,7 +1605,6 @@ def classify_house(
     climate: str | None = None,
     day: str | None = None,
 ) -> dict[str, Any]:
-    """Compute both mechanical taxonomy axes for ``cfg``."""
     ec = ec_mod.EntryConfig.from_mapping(cfg)
     p = TM.ThermalParameters.from_config(cfg)
     return {
@@ -1626,7 +1615,6 @@ def classify_house(
 
 
 def load_curated_fixtures(repo: Path = ROOT) -> dict[str, Any]:
-    """Load static curated synthetic fixtures from ``dev/audit/config/setup_curated.json``."""
     path = repo / CURATED_REL
     data = json.loads(path.read_text())
     if not isinstance(data.get("houses"), list) or not isinstance(data.get("refused"), list):
@@ -1654,7 +1642,7 @@ def matrix_devices(cfg: Mapping[str, Any], table: Mapping[str, Any]) -> dict[str
                 k in DEVICE_KINDS and v != cfg.get(k, DEVICE_KINDS[k]) for k, v in device["config"].items()):
             continue
         attributes = dict(stands.get("attributes") or {})
-        if own.startswith("number.") and "temperature" in attributes:  # a room set-point that is a plain number
+        if own.startswith("number.") and "temperature" in attributes:
             stands = {"state": str(attributes["temperature"]), "unit": "°C"}
             attributes = {"min": attributes["min_temp"], "max": attributes["max_temp"], "step": attributes["target_temp_step"]}
         states.setdefault(own, {**stands, "attributes": attributes})
@@ -1662,7 +1650,6 @@ def matrix_devices(cfg: Mapping[str, Any], table: Mapping[str, Any]) -> dict[str
 
 
 def load_described_installs(repo: Path = ROOT) -> tuple[list[dict[str, Any]], str | None]:
-    """Load ``bundles.json`` ``described`` installs, or return ``([], 'PENDING_PREREQ')``."""
     path = repo / BUNDLES_REL
     if not path.is_file():
         return [], "PENDING_PREREQ"
@@ -1677,7 +1664,6 @@ def load_described_installs(repo: Path = ROOT) -> tuple[list[dict[str, Any]], st
 
 
 def described_install_to_config(entry: Mapping[str, Any]) -> dict[str, Any]:
-    """Convert one ``bundles.json`` ``described`` record into a synthetic config mapping."""
     install = str(entry.get("install", "described"))
     cfg: dict[str, Any] = {
         "name": f"Described {install}",
@@ -1711,7 +1697,6 @@ def compute_owner_one_number(
     coord_pv_surplus: np.ndarray | None = None,
     fee_entity_value: float | None = None,
 ) -> dict[str, Any] | None:
-    """Compute ``bill + comfort_terms - end_heat_value`` via production symbols."""
     pw = np.asarray(result.power_schedule, dtype=float)
     n_steps = len(pw)
     if n_steps == 0:
@@ -1826,7 +1811,6 @@ def _align_house_to_state(
     st: TM.ThermalState,
     tank0: float,
 ) -> None:
-    """Align jittered ``house_plant.House`` starting temperatures to ``st``."""
     room_t = float(st.room_temperature)
     if s.two:
         up_t = float(st.upper_floor_temperature if st.upper_floor_temperature is not None else room_t)
@@ -1982,14 +1966,12 @@ def check_plant_and_dhw_floor(
 
 
 def config_fingerprint(cfg: Mapping[str, Any]) -> str:
-    """Stable SHA-256 fingerprint of ``cfg`` excluding display ``name``."""
     stripped = {k: v for k, v in cfg.items() if k != "name"}
     blob = json.dumps(stripped, sort_keys=True, separators=(",", ":"), default=repr)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
 
 
 def outcome_signature(out: Mapping[str, Any]) -> str:
-    """Hash normalized outcome signature across energy, writes, status, and owner score."""
     cycles = out.get("cycles") or []
     write_counts = [int(c[2]) for c in cycles if isinstance(c, (list, tuple)) and len(c) >= 3]
     owner = out.get("owner_one_number")
@@ -2008,7 +1990,6 @@ def outcome_signature(out: Mapping[str, Any]) -> str:
 
 
 def detect_suspect_identical(records: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """Flag outcome signatures shared by two or more distinct ``config_hash`` entries."""
     buckets: dict[str, dict[str, list[str]]] = {}
     for rec in records:
         if rec.get("tier") == REFUSED_TIER:
@@ -2039,7 +2020,6 @@ def _ordinary_twin_cfg(cfg: Mapping[str, Any], day: str) -> dict[str, Any]:
 
 
 def run_refused_fixture(fixture: Mapping[str, Any]) -> dict[str, Any]:
-    """Assert ``run_config_validators()`` matches ``expected_refusals()``; never runs coordinator."""
     cfg = dict(fixture["config"])
     p = TM.ThermalParameters.from_config(cfg)
     actual = asyncio.run(M.run_config_validators(cfg))
@@ -2056,7 +2036,6 @@ def run_refused_fixture(fixture: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _realistic_failure_reasons(out: Mapping[str, Any]) -> list[str]:
-    """Enforce Part 1 floor plus DHW floor, hard limits, active twin, and owner objective checks."""
     errs = _house_failure_reasons(out)
     tier = out.get("tier")
     if tier == REALISTIC_COMMON and out.get("config_exercised_only"):
@@ -2121,7 +2100,6 @@ def _by_the_house(cfg: Mapping[str, Any], day: str, price_shape: str, solved: An
 
 
 def stands_in(entry: Mapping[str, Any]) -> dict[str, Any]:
-    """The zone of a hand-made house and its own clock at the first cycle, where it names them."""
     return {key: entry[key] for key in ("zone", "start") if entry.get(key)}
 
 
@@ -2130,7 +2108,6 @@ def run_curated_house(
     *,
     do_twin: bool = True,
 ) -> dict[str, Any]:
-    """Execute one curated realistic house under the full ``realistic`` assertion contract."""
     hid = str(entry["id"])
     tier = str(entry["tier"])
     clim = str(entry["climate"])
@@ -2380,7 +2357,6 @@ def run_house(
     *,
     do_twin: bool = True,
 ) -> dict[str, Any]:
-    """Execute one house: settled start, 3 cycles, cold rerun if idle, unconfounded twin, let-go."""
     clim = row["climate"]
     day = row["day"]
     cfg, dropped = M.gate_switches_by_forms(M.house_config(row, spec, apply_sizing=True, use_day=True))
@@ -2701,7 +2677,6 @@ def _run_cooling_case(spelling: str, no_cooling_circuit: bool) -> dict[str, Any]
 
 
 def check_cooling_all() -> dict[str, Any]:
-    """Verify all 8 ``pump_mode.cooling_spellings()`` across both ``no_cooling_circuit`` values."""
     spellings = pump_mode.cooling_spellings()
     hold_results = [_run_cooling_case(sp, False) for sp in spellings]
     return_results = [_run_cooling_case(sp, True) for sp in spellings]
@@ -2725,8 +2700,6 @@ def check_cooling_all() -> dict[str, Any]:
 
 
 class ReachRecorder:
-    """Record repo Python functions entered during execution via ``sys.monitoring``."""
-
     def __init__(self, repo_root: Path = ROOT) -> None:
         self._prefix = str((repo_root / REPO_PREFIX).resolve())
         self.hits: set[str] = set()
@@ -2867,7 +2840,6 @@ def compute_catalog_hash(
     breadth_rows: list[Mapping[str, Any]],
     curated_houses: list[Mapping[str, Any]],
 ) -> str:
-    """Compute SHA-256 over the materialized breadth rows and curated house fixtures."""
     payload = {
         "schema_version": REACH_SCHEMA_VERSION,
         "breadth_rows": list(breadth_rows),
@@ -2901,7 +2873,6 @@ def build_reach_artifact(
     curated_houses: list[Mapping[str, Any]],
     curated_reach: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Build nightly reach artifact v2 with materialized ``houses()`` and ``catalog_hash``."""
     return {
         "schema_version": REACH_SCHEMA_VERSION,
         "catalog_hash": compute_catalog_hash(breadth_rows, curated_houses),
@@ -2915,7 +2886,6 @@ def load_reach_artifact(
     path: Path | None,
     curated_houses: list[Mapping[str, Any]],
 ) -> tuple[dict[str, Any] | None, str | None]:
-    """Load and validate nightly reach artifact v2 against current curated catalog hash."""
     if path is None or not path.is_file():
         return None, "missing"
     try:
@@ -3012,7 +2982,7 @@ def select_pr_jobs(
             tax = classify_house(h["config"], climate=h.get("climate"), day=h.get("day"))
             ranked.append((tax["axis_a"] in seen_kinds, h, tax))
             seen_kinds.add(tax["axis_a"])
-        for _again, h, tax in sorted(ranked, key=lambda row: row[0]):  # a house of each kind first
+        for _again, h, tax in sorted(ranked, key=lambda row: row[0]):
             hid = str(h["id"])
             job = {"kind": "curated", "id": hid, "entry": dict(h), "axis_a": tax["axis_a"], "axis_b": tax["axis_b"]}
             if _try_add(job, 2.0, "pass1"):
@@ -3119,7 +3089,6 @@ CHECKS = ("refused", "cooling", "combi_24h", "combi_4942", "combi_4939_4941")
 
 
 def run_check(name: str) -> dict[str, Any]:
-    """One of ``CHECKS``."""
     if name == "refused":
         bad = [rr for fx in load_curated_fixtures(ROOT)["refused"] if not (rr := run_refused_fixture(fx))["ok"]]
         return {"ok": not bad, "bad": bad}
@@ -3313,7 +3282,6 @@ def judge_night(jobs: list[dict[str, Any]], rows: list[dict[str, Any]]) -> int:
 
 
 def reach_of(rows: list[dict[str, Any]], built: list[Mapping[str, Any]], curated: list[Mapping[str, Any]]) -> dict[str, Any]:
-    """The reach map of the houses that ran."""
     keys = ("tier", "axis_a", "axis_b", "cpu_s", "funcs")
     return build_reach_artifact(
         built, [{"i": r["i"], **{k: r[k] for k in keys}} for r in rows if r["kind"] == "breadth" and r["axis_a"]],
@@ -3324,7 +3292,7 @@ def run_pass0_probes() -> list[str]:
     """Pass 0: fast mandatory probes (CopyFilter, refused fixtures, cooling, combi checks); what each says is wrong."""
     fails = [] if (cf := check_copy_filter_self_test())["ok"] else [f"copy_filter: {cf}"]
     for name in CHECKS:
-        if name != "combi_24h":  # minutes: the night's
+        if name != "combi_24h":
             out = run_check(name)
             fails += split_known(name, [] if out["ok"] else [f"{name}: {json.dumps(out, default=str)[:2000]}"])[0]
     return fails
@@ -3434,7 +3402,6 @@ def _told_wrong_worker(args: tuple[Mapping[str, Any], str]) -> list[str]:
 
 
 def run_self_test() -> int:
-    """Fast deterministic self-test covering read proof, controls, outer feeds, cooling, reach, and D2 detector."""
     warnings.simplefilter("ignore")
     logging.disable(logging.CRITICAL)
     arms = 0
@@ -4237,7 +4204,6 @@ def _select(args: argparse.Namespace) -> int:
 
 
 def _nightly(args: argparse.Namespace) -> int:
-    """One shard of the night, or what the shards' parts show together."""
     shard, shards = (int(n) for n in args.shard.split("/"))
     curated = load_curated_fixtures(ROOT)["houses"]
     built = [] if args.only else M.houses()["houses"]
@@ -4250,7 +4216,7 @@ def _nightly(args: argparse.Namespace) -> int:
         if not args.merge:
             run_night(jobs[shard::shards], M.load_population()[2], parts / f"part-{shard}-{night}.jsonl", workers=args.workers)
             if shards > 1:
-                return 0  # the merge judges the night
+                return 0
         rows = [json.loads(line) for part in sorted(parts.rglob("part-*.jsonl")) for line in part.read_text().splitlines()]
     if args.emit_reach is not None:
         args.emit_reach.parent.mkdir(parents=True, exist_ok=True)
