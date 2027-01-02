@@ -243,6 +243,7 @@ for name in ("binary_sensor", "button"):
 from heatpump_optimizer import climate as _climate_platform
 from heatpump_optimizer import entity as _entity_base
 from heatpump_optimizer import datetime as datetime_mod
+from heatpump_optimizer import notifier as _msg_notifier
 from heatpump_optimizer import switch as _switch_platform
 
 for _module, _expected in (
@@ -3932,6 +3933,7 @@ _P2_CYCLE = {
 #: that loses its fence is still in the universe, so its bare call strays.
 _P2_FENCED = {
     "_async_hand_back", "early_cutoff.arm", "pump_arbiter.apply", "room_record.async_note_and_refresh",
+    "rooms.was_read",
     "self._async_drive_pumps", "self._async_save_accuracy",
     "self._async_save_energy_totals", "self._async_watch_learning_drift",
     "self._command_frequency", "self._command_valve_target",
@@ -20366,6 +20368,8 @@ R.check(
     f"brief={_asst_brief} sug={_asst_sug}",
 )
 
+with _hs_mock.patch.object(_msg_notifier.messages, "STEADY", timedelta(0)):  # told, as after an hour
+    _msg_notifier._NOTIFIERS[_svc_entry].tell()
 _msg_reply = _svc_call(const.SERVICE_GET_MESSAGES, {"since": datetime(2026, 1, 1, tzinfo=UTC)})
 R.check("get_messages answers with what the entry told and still stands: here, a house no thermometer reads",
         [m["id"] for m in _msg_reply["messages"]] == ["cold_unwatched"], f"{_msg_reply}")
