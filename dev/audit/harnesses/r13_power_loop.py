@@ -48,6 +48,7 @@ import sys  # noqa: E402
 import time  # noqa: E402
 import weakref  # noqa: E402
 from datetime import datetime, timedelta, timezone  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
 
 import numpy as np  # noqa: E402
 
@@ -60,7 +61,7 @@ pa._reader = pa._reader.__defaults__[0]
 
 from profiles import house, prices, solve_inputs, weather  # noqa: E402
 
-from heatpump_optimizer import draw_range, duty_switch, hybrid_source, solve_record  # noqa: E402
+from heatpump_optimizer import draw_range, duty_switch, hybrid_source, solve_gate, solve_lead, solve_record  # noqa: E402
 from heatpump_optimizer.thermal_model import levels_clamped, probe_install  # noqa: E402
 from heatpump_optimizer.entry_config import EntryConfig  # noqa: E402
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig, _refill_price  # noqa: E402
@@ -136,15 +137,43 @@ def arm_config(config, band):
 
 
 
-def planner_of(config, params, band, cfg, limits):
-    """The solve's optimizer under the arm in hand, and the level it was told. ``rule`` asks the spike's own two functions."""
+def planner_of(config, params, band, cfg, inputs, in_force, now):
+    """The solve's optimizer under the arm in hand, the level it was told and its inputs. ``rule`` asks the spike's own functions."""
     if PLANNER[0].startswith("rule"):
         own = dataclasses.replace(copy.deepcopy(params), **solve_record.band_fields(band))
-        level = solve_record.run_level(PINNED[0], cfg, own, limits.power_caps_extra)
+        level = solve_record.run_level(PINNED[0], cfg, own, inputs.limits.power_caps_extra)
+        inputs, level = led(config, own, inputs, band, level, in_force, now)
         config, own = solve_record.on_level(config, own, level)
-        return HeatPumpOptimizer(ThermalModel(own), config), level
+        return HeatPumpOptimizer(ThermalModel(own), config), level, inputs
+    inputs, _ = led(config, params, inputs, band, None, in_force, now)
     told = PINNED[0] if "now" in PLANNER[0] else None
-    return HeatPumpOptimizer(ThermalModel(dataclasses.replace(copy.deepcopy(params), **held_params(params, band))), arm_config(config, band)), told
+    return HeatPumpOptimizer(ThermalModel(dataclasses.replace(copy.deepcopy(params), **held_params(params, band))), arm_config(config, band)), told, inputs
+
+
+#: What a solve takes, s (``LEAD_S``): its plan lands that much later, through the product's own ``solve_lead`` and ``solve_gate``.
+LEAD_S = float(os.environ.get("LEAD_S", "0"))
+
+
+def expected_lead_s():
+    gate = solve_gate.SolveGate()
+    gate.lately_s.extend([LEAD_S] * solve_gate.LATELY_SOLVES)
+    return solve_gate.expected_s(gate)
+
+
+def led(config, params, inputs, band, level, in_force, now):
+    """The record the solve gets where the plan lands ``LEAD_S`` later. Arm ``rule asked`` is round 2's shape: the part of a
+    step that is gone counts at what the plan in force asked, on a level too."""
+    lead, asked = expected_lead_s() if in_force is not None else 0.0, "asked" in PLANNER[0]
+    record = solve_record.SolveRecord(config, params, inputs, dataclasses.replace(band, held_kw=None if asked else level))
+    record = solve_lead.held_record(record, in_force, now, lead)
+    return record.inputs, level if asked else record.band.held_kw
+
+
+def landed(plan, limits, optimizer, asked):
+    """``solve_lead.landed``; for ``rule asked`` with round 2's rule, which makes up the part that is gone on a level too."""
+    params = optimizer.model.params
+    was = SimpleNamespace(model=SimpleNamespace(params=dataclasses.replace(params, band_low_kw=None)))
+    return solve_lead.landed(plan, limits, was if asked else optimizer)
 
 
 def _derived(structure=STRUCTURE_TIMBER_SLAB, emitter=EMITTER_FLOOR):
@@ -386,6 +415,7 @@ def one(job):
         started, starts, gate_starts, partial_steps = time.monotonic(), pump.starts, 0, 0
         steps, k0 = (end - begin) // STEP, begin // STEP
         draw, floors = relearned(DRAWS["draw"]) if begin else draw_range.DrawRange(), []
+        lands, first_of = [], []  # the plans under way; what each asked where it landed, and the draw there and ten minutes on
         told = []  # (minute, the level held, the level the solve got)
         DRAWS["draw"] = DRAWS["draw"] if begin else draw
         booked, drawn, setpoints, plans = np.zeros(steps), np.zeros(steps), np.zeros(steps), []
@@ -417,19 +447,29 @@ def one(job):
                     inputs = dataclasses.replace(inputs, forecast=dataclasses.replace(inputs.forecast, **source))
                 if export:
                     config = dataclasses.replace(config, pv_export_price=export)
-                optimizer, got_kw = planner_of(config, params, band, cfg, inputs.limits)
+                optimizer, got_kw, inputs = planner_of(config, params, band, cfg, inputs, coord.plan, START + timedelta(minutes=m))
                 told.append((m, None if PINNED[0] is None else round(PINNED[0], 2), None if got_kw is None else round(got_kw, 2)))
                 if coord.plan is not None:  # coordinator._warm_seeded
                     optimizer._prev_shipped_plan = np.asarray(coord.plan.power_schedule, dtype=float).copy()
-                coord.opt_config = optimizer.config
                 band = DRAWS["band"]
-                coord.plan = optimizer.optimize(inputs=dataclasses.replace(inputs, compressor_running=pump.run))
-                coord.plan.solve_band = band.as_dict()
+                booked_plan = optimizer.optimize(inputs=dataclasses.replace(inputs, compressor_running=pump.run))
+                coming = landed(booked_plan, inputs.limits, optimizer, "asked" in PLANNER[0])
+                coming.solve_band = band.as_dict()
                 if "stamp" in PLANNER[0]:  # the trap: the arbiter maps and aims by the told level too
-                    coord.plan.solve_band["planned_min_kw"] = held_params(params, band).get("min_electrical_power", band.min_kw)
-                DRAWS["split"] = (float(coord.plan.power_schedule[0]), float(coord.plan.dhw_power_schedule[0]) if dhw else 0.0)
+                    coming.solve_band["planned_min_kw"] = held_params(params, band).get("min_electrical_power", band.min_kw)
+                lands.append((m + int(LEAD_S // 60) if coord.plan is not None else m, coming, optimizer.config, got_kw, booked_plan))
                 solve_s += time.monotonic() - began
                 solves += 1
+            while lands and lands[0][0] <= m:
+                _, coming, coord.opt_config, on_kw, booked_plan = lands.pop(0)
+                coord.plan = coming
+                DRAWS["split"] = (float(coming.power_schedule[0]), float(coming.dhw_power_schedule[0]) if dhw else 0.0)
+                j = int((START + timedelta(minutes=m) - coming.timestamps[0]).total_seconds() // (STEP * 60))
+                first_of.append({"m": m, "level": on_kw, "booked": round(float(booked_plan.power_schedule[j]), 3),
+                                 "asked": round(float(coming.power_schedule[j]), 3), "draw": round(float(pump.s if pump.run else 0.0), 3), "after": None})
+            for row in first_of:
+                if row["m"] + 10 == m:
+                    row["after"] = round(float(pump.s if pump.run else 0.0), 3)
             plan, now = coord.plan, START + timedelta(minutes=m)
             i = int((now - plan.timestamps[0]).total_seconds() // (STEP * 60))
             sp_kw = float(plan.power_schedule[i])
@@ -518,7 +558,7 @@ def one(job):
                 "solves": solves, "solve_s": solve_s / max(1, solves), "seconds": time.monotonic() - started,
                 "coldest": min(min(ends[z]) for z in (("upper", "lower") if params.two_zone_enabled else ("room",))),
                 "warmth": statistics.fmean(x for z in (("upper", "lower") if params.two_zone_enabled else ("room",)) for x in ends[z]),
-                "told": list(told),
+                "told": list(told), "landings": first_of,
                 "room_end": float(state.room_temperature), "slab_end": float(state.slab_temperature)}
 
     if first:
