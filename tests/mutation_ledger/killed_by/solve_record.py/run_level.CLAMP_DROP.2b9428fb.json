@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_record.py:run_level CLAMP_DROP 2b9428fb",
+  "killed_by": "tests/features_plan.py",
+  "old": "    level = min(held_kw, params.max_electrical_power)",
+  "reason": "CLAMP_DROP (`level = (held_kw)`), applied in a copy of the tree and the sections of tests/features_plan.py on this rule run alone, green before: FAIL #5064: a solve takes the level up only where no step of its horizon is limited under it (one step, a night's window), where it is over the pump's own lowes."
+}

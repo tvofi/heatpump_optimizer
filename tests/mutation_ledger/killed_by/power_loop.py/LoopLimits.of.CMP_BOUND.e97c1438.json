@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:LoopLimits.of CMP_BOUND e97c1438",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        cut_hi = rec.cut_hi_c if (rec.cut_hi_c or 0.0) >= self.lowest_c else None",
+  "reason": "CMP_BOUND (`cut_hi = rec.cut_hi_c if (rec.cut_hi_c or 0.0) > self.lowest_c else None`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL the loop's target stays within the gate, the controller's limits and its cuts, and 0.3 K under the water; an upper cut exactly on the lowest heating value ."
+}

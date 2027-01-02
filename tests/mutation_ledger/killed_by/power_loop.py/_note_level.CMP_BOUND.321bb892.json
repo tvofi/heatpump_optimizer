@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:_note_level CMP_BOUND 321bb892",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if over and rec.near_at is not None and age >= -METER_EVERY and p.now - max(age, timedelta(0)) - rec.near_at >= HELD_AFTER:",
+  "reason": "CMP_BOUND (`if over and rec.near_at is not None and age > -METER_EVERY and p.now - max(age, timedelta(0)) - rec.near_at >= HELD_AFTER:`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: the quarter of an hour runs to the meter's last report, so one report read again at each pass is no level, nor is one stamped ahead of the clock  [{. Each of the 2 sites under this anchor was killed."
+}

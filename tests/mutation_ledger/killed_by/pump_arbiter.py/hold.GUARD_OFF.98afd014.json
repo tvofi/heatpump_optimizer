@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:hold GUARD_OFF 98afd014",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        if not _differs(slot, observed, value) or _cut(held, slot, value, observed, at):",
+  "reason": "GUARD_OFF (`if False:`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064 closed loop, plan 0.5 kW, whole-degree step and sensor: the set-point does not climb (was 55), nor from a cold start at 33 (was 55), and two hours' m."
+}

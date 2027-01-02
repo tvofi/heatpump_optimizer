@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_record.py:on_level GUARD_OFF 2e7c974a",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if level_kw is None:",
+  "reason": "GUARD_OFF (`if False:`), applied in a copy of the tree and the sections of tests/features_plan.py on this rule run alone, green before: FAIL #5064: without a level a solve is given the same objects; on one it books whole runs from it, and the pump's efficiency and curve are read off its own band."
+}

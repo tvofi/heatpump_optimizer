@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:FeedbackRun.heard CMP_BOUND 4e408454",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        if self.reported is None or self.often_from is None or abs(at - self.reported) > METER_EVERY:",
+  "reason": "CMP_BOUND (`if self.reported is None or self.often_from is None or abs(at - self.reported) >= METER_EVERY:`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: a meter that reports less often than every 2 minutes keeps no value after a report either, so the set-point does not swing with its reports: the tar."
+}

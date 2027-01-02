@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:step GUARD_OFF b0155afc",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if rec is not None and utc_elapsed_seconds(p.now, rec.seen) > FEEDBACK_WINDOW.total_seconds():",
+  "reason": "GUARD_OFF (`if False:`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL pass_origin_and_gap_reset: start->feedback at 5 min, exact 3-min gap keeps run, 4-min gap resets while offset_k=0.06 persists  [([(0, 'feedback_start'), (2."
+}

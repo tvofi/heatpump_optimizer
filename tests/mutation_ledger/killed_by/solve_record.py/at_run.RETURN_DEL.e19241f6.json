@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_record.py:at_run RETURN_DEL e19241f6",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return replace(band, run_level_kw=run_level(held_kw, config, params, caps))",
+  "reason": "RETURN_DEL (`pass`), applied in a copy of the tree and the sections of tests/features_plan.py on this rule run alone, green before: AttributeError: 'NoneType' object has no attribute 'solve_band'."
+}

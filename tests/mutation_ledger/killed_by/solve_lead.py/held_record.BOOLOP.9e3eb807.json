@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:held_record BOOLOP 9e3eb807",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if record.band.run_level_kw is not None and not np.all((held[_SPACE] > 0.0) & (held[_DHW] <= 0.0)):",
+  "reason": "BOOLOP (`if record.band.run_level_kw is not None or not np.all((held[_SPACE] > 0.0) & (held[_DHW] <= 0.0)):`), applied in a copy of the tree and the sections of tests/features_plan.py on this rule run alone, green before: FAIL #5064: a plan that books the level the pump holds asks that level where it lands, however long its solve took  [{(5, 0): 3.2, (5, 60): 4.93, (5, 180): 3.2,."
+}

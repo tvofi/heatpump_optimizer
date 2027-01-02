@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_loop_pass CMP_BOUND 22dbcba7",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        _step_kw(inp.plan, now, switch, cfg) or 0.0, low, power if power >= ran_kw(inp) else 0.0, _loop_limits(inp), grid,",
+  "reason": "CMP_BOUND (`_step_kw(inp.plan, now, switch, cfg) or 0.0, low, power if power > ran_kw(inp) else 0.0, _loop_limits(inp), grid,`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL proportional feedback law: unit selection, unread supply, 1.1*low aim, top exit, lo clamp, offset sign and +-1.5 K bounds  [(29.0, 36.0, 1.0, 40.0, None, 4."
+}

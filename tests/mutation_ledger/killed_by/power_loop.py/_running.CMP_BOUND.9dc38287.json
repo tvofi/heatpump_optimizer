@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:_running CMP_BOUND 9dc38287",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    rec.ask_k = wanted if wanted * (out - level) > 0 and level >= p.limits.clear_c else 0.0",
+  "reason": "CMP_BOUND (`rec.ask_k = wanted if wanted * (out - level) >= 0 and level >= p.limits.clear_c else 0.0`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064 closed loop: over eight houses, steps, sensors and histories, the hysteresis read, the law never uses more energy, never starts more often and never . Each of the 2 sites under this anchor was killed."
+}

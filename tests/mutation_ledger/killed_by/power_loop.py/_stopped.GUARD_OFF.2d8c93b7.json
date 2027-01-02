@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:_stopped GUARD_OFF 2d8c93b7",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if rec.low:",
+  "reason": "GUARD_OFF (`if False:`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: a stop counts as one on a kept value only where the last pass kept it, not where that pass let it go  [[(35.0, 35.0, False), (35.0, 36.0, False)]]."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:wants RETURN_DEL 79b90539",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return state.run is not None and state.run.due is not None and state.run.due == value",
+  "reason": "RETURN_DEL (`pass`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: an unavailable set-point entity teaches the offset nothing (was -1.0 K in 20 minutes), and the first write after it moves as any other  [(0.0, -0.5)."
+}

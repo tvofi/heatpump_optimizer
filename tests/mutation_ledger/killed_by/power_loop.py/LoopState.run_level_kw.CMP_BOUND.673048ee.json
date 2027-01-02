@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:LoopState.run_level_kw CMP_BOUND 673048ee",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        return None if rec is None or utc_elapsed_seconds(now, rec.seen) > FEEDBACK_WINDOW.total_seconds() else rec.level_kw",
+  "reason": "CMP_BOUND (`return None if rec is None or utc_elapsed_seconds(now, rec.seen) >= FEEDBACK_WINDOW.total_seconds() else rec.level_kw`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: no pass for more than three minutes ends the level."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:_is_idle RETURN_DEL 41b53d86",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return drawn_kw is not None and is_plan_idle_reading(drawn_kw, split, float(params.min_electrical_power), blocked=blocked)",
+  "reason": "RETURN_DEL (`pass`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL a pump idling at 0.35 kW, above RUNNING_FLOOR_KW, on a surface no flow set-point drives: the plan's idle intervals learn the idle draw, so the space draw b."
+}

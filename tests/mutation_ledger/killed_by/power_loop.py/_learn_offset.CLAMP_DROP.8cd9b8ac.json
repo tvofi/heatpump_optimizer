@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:_learn_offset CLAMP_DROP 8cd9b8ac",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    minutes = min(max(0.0, utc_elapsed_seconds(now, rec.seen)), FEEDBACK_WINDOW.total_seconds())",
+  "reason": "CLAMP_DROP (`minutes = (max(0.0, utc_elapsed_seconds(now, rec.seen)))`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL proportional feedback law: unit selection, unread supply, 1.1*low aim, top exit, lo clamp, offset sign and +-1.5 K bounds  [(29.0, 36.0, 1.0, 40.0, None, 3. Each of the 2 sites under this anchor was killed."
+}

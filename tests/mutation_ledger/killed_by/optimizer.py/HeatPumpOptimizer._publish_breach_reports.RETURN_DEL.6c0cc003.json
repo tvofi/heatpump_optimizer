@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports RETURN_DEL 6c0cc003",
+  "killed_by": "tests/features_plan.py",
+  "old": "        return gaps if limited else None",
+  "reason": "RETURN_DEL (`pass`), applied in a copy of the tree and the sections of tests/features_plan.py on this rule run alone, green before: FAIL #5064: a plan says how far it goes under the comfort floor at its worst, past the state it starts from, under a limit or not; the gaps of each step go on o."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:_is_idle GUARD_OFF 9ebcb404",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if span is None or not span.plan_idle:",
+  "reason": "GUARD_OFF (`if False:`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL a span not marked plan_idle keeps the gate rule: twelve asked-nothing readings with no flow command learn no idle draw (the default is the flow-set-point r."
+}

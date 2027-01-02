@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:LoopState.run_level_kw RETURN_DEL 673048ee",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        return None if rec is None or utc_elapsed_seconds(now, rec.seen) > FEEDBACK_WINDOW.total_seconds() else rec.level_kw",
+  "reason": "RETURN_DEL (`pass`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: a draw that stays over what the plan asks for a quarter of an hour, where the step has no value under the water, is the level this run holds, until ."
+}

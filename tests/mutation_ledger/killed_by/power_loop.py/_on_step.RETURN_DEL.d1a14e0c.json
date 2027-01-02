@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:_on_step RETURN_DEL d1a14e0c",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return rec.placed(out, p.grid.bounded(floor, lo=floor, hi=hi), level, gap, short_kw, p.now) if gap else out",
+  "reason": "RETURN_DEL (`pass`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: TypeError: '<' not supported between instances of 'float' and 'NoneType'."
+}

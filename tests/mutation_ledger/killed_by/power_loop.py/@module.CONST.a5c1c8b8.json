@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:<module> CONST a5c1c8b8",
+  "killed_by": "tests/features_actuation.py",
+  "old": "FEEDBACK_DOWN_K = 0.3",
+  "reason": "CONST (`FEEDBACK_DOWN_K = 0.6`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL point1_ceiling_outer_clamp: LoopLimits keeps hi outer and _feedback never exceeds hi (offset + fractional step)  [((46.4, 44.0), 44.0, 44.0, (44.9, 44.0), ."
+}

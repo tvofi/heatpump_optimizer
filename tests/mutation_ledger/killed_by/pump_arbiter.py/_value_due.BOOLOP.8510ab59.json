@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_value_due BOOLOP 8510ab59",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    return not recorded or _differs(slot, recorded[0], value) or (slot == \"space_setpoint\" and power_loop.wants(held.loop, value))",
+  "reason": "BOOLOP (`return not recorded or _differs(slot, recorded[0], value) or (slot == \"space_setpoint\" or power_loop.wants(held.loop, value))`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL a feedback target is due however small its move, and the run books it as sent only once it landed (D16-s2-75)  [((None, None, 36.0, True), (36.1, 36.0, 36.."
+}

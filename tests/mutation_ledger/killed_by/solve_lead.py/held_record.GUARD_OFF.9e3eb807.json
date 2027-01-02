@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/solve_lead.py:held_record GUARD_OFF 9e3eb807",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if record.band.run_level_kw is not None and not np.all((held[_SPACE] > 0.0) & (held[_DHW] <= 0.0)):",
+  "reason": "GUARD_OFF (`if False:`), applied in a copy of the tree and the sections of tests/features_plan.py on this rule run alone, green before: FAIL #5064: a run that the plan in force stops, or turns to hot water, before the next plan lands leaves that plan the house's own; null: one it goes on with do."
+}

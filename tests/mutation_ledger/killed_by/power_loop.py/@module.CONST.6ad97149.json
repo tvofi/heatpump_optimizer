@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:<module> CONST 6ad97149",
+  "killed_by": "tests/features_actuation.py",
+  "old": "SENSOR_STEP_K = 1.0",
+  "reason": "CONST (`SENSOR_STEP_K = 2.0`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: a pump over its plan keeps the loop's last value and the water does not pull it up, as deep as its hysteresis of 5 K less 0.5; 0.4 kW under its plan."
+}

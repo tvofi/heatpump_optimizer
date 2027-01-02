@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:_running CLAMP_DROP 7f0e69d5",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    _note_level(rec, p, level <= min(out, p.grid.bounded(least, lo=least, hi=hi)))",
+  "reason": "CLAMP_DROP (`_note_level(rec, p, level <= (out))`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: a draw that stays over what the plan asks for a quarter of an hour, where the step has no value under the water, is the level this run holds, until ."
+}

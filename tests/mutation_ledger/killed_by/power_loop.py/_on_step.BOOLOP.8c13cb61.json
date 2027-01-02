@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:_on_step BOOLOP 8c13cb61",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    gap = state.coarse_gap_k(p.hyst_k, p.grid.step, p.now) if p.grid.step > FEEDBACK_DOWN_K and heard else 0.0",
+  "reason": "BOOLOP (`gap = state.coarse_gap_k(p.hyst_k, p.grid.step, p.now) if p.grid.step > FEEDBACK_DOWN_K or heard else 0.0`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: on a step of 0.5, 1 or 2 K a draw well over the plan never raises the last value, on one of 0.1 or 0.3 K it is written under the water, and a draw u."
+}

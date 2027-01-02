@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/power_loop.py:FeedbackRun.heard CMP_BOUND 2e1fa92a",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        return at - self.often_from >= METER_EVERY and abs(age) <= METER_EVERY",
+  "reason": "CMP_BOUND (`return at - self.often_from > METER_EVERY and abs(age) <= METER_EVERY`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL #5064: a draw the power entity reported over 2 minutes ago may hide a stop: the target rounds up as in the released version  [[36.0, 36.0, 36.0, 36.0, 36.0. Each of the 2 sites under this anchor was killed."
+}

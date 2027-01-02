@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:copied RETURN_DEL ff4e5801",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    return level_of(plan) is not None and planned_draw_runs(split[0], modulation_floor=0.0)",
+  "reason": "RETURN_DEL (`pass`), applied in a copy of the tree and the sections of tests/features_inputs.py on this rule run alone, green before: FAIL #5064: a level the plan copied from the draw proves nothing on whether the pump follows: with 90 % such intervals a pump that ignores its ask reads does_no."
+}

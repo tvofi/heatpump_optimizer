@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_feedback GUARD_OFF 4c2e4475",
+  "killed_by": "tests/features_actuation.py",
+  "old": "    if p is None:",
+  "reason": "GUARD_OFF (`if False:`), applied in a copy of the tree and the sections of tests/features_actuation.py on this rule run alone, green before: FAIL proportional feedback law: unit selection, unread supply, 1.1*low aim, top exit, lo clamp, offset sign and +-1.5 K bounds  [\"ERR:AttributeError:'NoneType' ."
+}
