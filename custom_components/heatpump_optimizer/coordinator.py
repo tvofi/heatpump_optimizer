@@ -7695,7 +7695,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 or fault_hold.held(self.entry):
             return False
         _reported, hz_min, hz_max, _source = self._freq_entity_reading()
-        kw, duty, step = await pump_arbiter.lead_kw(self, pump_arbiter.asked_split(self, self._pump_signals), self._pump_signals)
+        kw, duty, step = pump_arbiter.asked_kw(self, pump_arbiter.asked_split(self, self._pump_signals), self._pump_signals)
         target, barred = self._freq_watchdog.due(duty, step, self._learned.freq_map.recommend(kw, hz_min, hz_max)), duty != step
         hz_min, hz_max = step_bounds(self.hass, entity_id, hz_min, hz_max)  # the rounding below stays inside (D16-s1-03)
         if target is None or hz_min > hz_max:

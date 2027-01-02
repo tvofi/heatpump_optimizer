@@ -8807,11 +8807,11 @@ R.check(
 def _al_turn(key, owned, space, dhw):
     """The kW the frequency write, its view and its watchdog read, and the learners' split, where the mode read is ``key``, in a
     plan step of those draws,
-    which the select shows by now. Under Control each of these modes is the optimizer's own, so one that is not is read on Observe."""
+    which the select shows by now where the mode is the optimizer's own; one that is not is read on Observe, and still shown."""
     signals = {"mode": _ca_pa.pump_mode.MODES[key], "mode_observed": True, "mode_owned": owned}
     action = {"power": space, "dhw_power": dhw}
     asked, struck = _al_freq(40.0, signals, action, space=(0.0, space), dhw=(0.0, dhw), pump_duty_mode="control" if owned else "observe",
-                             mode="Heating" if space else _DHW_AL)
+                             mode="Heating" if (space if owned else key == "heat") else _DHW_AL)
     read = _ca_pa.pump_signals.PumpSignals(**signals)
     return asked, struck, Coord._commanded_split(SimpleNamespace(_current_action=action, _pump_signals=read))
 
@@ -8953,14 +8953,14 @@ _fk_shown = {
 }
 R.check(
     "#5209: a pump that does not take its mode, or whose mode is a read-only sensor, is sent and shown no frequency of the duty it is not "
-    "in; it is sent once the pump shows the step's mode, and a mode call that fails is made no more often than each minute after the first",
+    "in; it is sent once the pump shows the step's mode, and a mode call that fails is made once a minute",
     _fk_shown == {
         "the mode call changes nothing for five minutes": ([(0, 30.0, "Heating"), (22, 40.0, _DHW_AL)], [(0, 30.0), (15, None), (22, 40.0)]),
         "the same from hot water": ([(0, 40.0, _DHW_AL), (22, 30.0, "Heating")], [(0, 40.0), (15, None), (22, 30.0)]),
-        "the mode call fails for five minutes": ([(0, 30.0, "Heating"), (21, 40.0, _DHW_AL)], [(0, 30.0), (15, None), (20, 40.0)]),
+        "the mode call fails for five minutes": ([(0, 30.0, "Heating"), (20, 40.0, _DHW_AL)], [(0, 30.0), (15, None), (20, 40.0)]),
         "the mode is never taken": ([(0, 30.0, "Heating")], [(0, 30.0), (15, None)]),
         "a read-only sensor shows heating throughout": ([(0, 30.0, "Heating")], [(0, 30.0), (15, None)]),
-    } and _fk_calls == [0, 15, 15, 16, 17, 18, 19, 20],
+    } and _fk_calls == [0, 15, 16, 17, 18, 19, 20],
     f"{_fk_shown} {_fk_calls}",
 )
 

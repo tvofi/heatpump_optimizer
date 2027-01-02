@@ -219,7 +219,7 @@ from .inputs import (
     InputReader, SetpointGrid, on_entity_grid, read_dhw_running, read_setpoint, reads_back, setpoint_grid, switch_reads,
     plain_number, setpoint_range_c, write_setpoint_c,
 )
-from .log_latch import holds, log_held
+from .log_latch import log_held
 from .payload import REASON_LEGIONELLA, CurrentAction
 from .runs import supply_settled, switch_age
 from .write_record import Sent, delivers_to
@@ -1901,9 +1901,9 @@ def served_kw(coord: Any, split: tuple[float, float], signals: Any) -> float:
         duty_switch.record_for(coord), boost.held_for(coord), coord.arbiter_inputs(), split, dt_util.now())
 
 
-def _duties(coord: Any, split: tuple[float, float], signals: Any) -> tuple[str, str, str]:
-    """The modes of the one duty ``split`` books, the one the pump is in and the one a pass at this instant serves; "" for both
-    or none. The pump is in the duty it shows, else in the one served.
+def _duties(coord: Any, split: tuple[float, float], signals: Any) -> tuple[str, str]:
+    """The modes of the one duty ``split`` books and the one the pump is in; "" for both or none. The pump is in the duty it
+    shows, else in the one a pass at this instant serves.
 
     A minimum leg, a held disinfection and a sweep's stand-down for a cold tank serve another duty than the step's,
     read on copies of what the pass latches. A shared step's action books both (one level, #4654), a frost hold ends
@@ -1911,7 +1911,7 @@ def _duties(coord: Any, split: tuple[float, float], signals: Any) -> tuple[str, 
     """
     held, rec, inp, now = state_for(coord), duty_switch.record_for(coord), coord.arbiter_inputs(), dt_util.now()
     if not _controls(inp) or held.step_cut not in (None, plan_step_start(now)):
-        return "", "", ""
+        return "", ""
     inp = _effective(rec, boost.held_for(coord), inp, now)
     asked = _step_duty(coord, inp, now)
     served = None if held.frost_holding else _leased(inp, copy.copy(held), _served(coord, inp, asked, now, copy.copy(rec)), now, asked)
@@ -1920,25 +1920,20 @@ def _duties(coord: Any, split: tuple[float, float], signals: Any) -> tuple[str, 
     single = {(True, False): pump_mode.MODE_HEAT, (False, True): pump_mode.MODE_DHW}
     shown, serves = (key if key and key in single.values() else "" for key in (
         pump_mode.shown(_slot_state(inp, "mode"), signals, strict=True).key, _mode_for(inp, served)))
-    return single.get(books, ""), shown or serves, serves
+    return single.get(books, ""), shown or serves
 
 
 def barred(coord: Any, split: tuple[float, float], signals: Any) -> bool:
     """Whether the pump is in one duty and ``split`` books only the other, whose draw is then no command (#5209)."""
-    step, pump, _serves = _duties(coord, split, signals)
+    step, pump = _duties(coord, split, signals)
     return (step or pump) != (pump or step)
 
 
-async def lead_kw(coord: Any, split: tuple[float, float], signals: Any) -> tuple[float, str, str]:
+def asked_kw(coord: Any, split: tuple[float, float], signals: Any) -> tuple[float, str, str]:
     """For the frequency write, ``split``'s draw, the pump's duty and the draw's own, which differ while :func:`barred`.
 
-    A pump that is in, or is to serve, the other duty gets this minute's pass first (off, the lead of its switch-on), so
-    the frequency follows a mode taken at once in the same minute; a failing call is not repeated."""
-    step, pump, serves = _duties(coord, split, signals)
-    if step and {pump, serves} - {"", step} and not holds(coord.entry, "arbiter_write:mode"):
-        await _lead_mode(coord, True)
-        await apply(coord)
-    step, pump, _serves = _duties(coord, split, signals)
+    The pass's row has written the mode by then, so the frequency follows a mode taken at once in the same minute."""
+    step, pump = _duties(coord, split, signals)
     kw = _served_split_kw(duty_switch.record_for(coord), boost.held_for(coord), coord.arbiter_inputs(), split, dt_util.now())
     return kw, pump or step, step or pump
 
