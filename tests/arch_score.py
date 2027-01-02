@@ -807,6 +807,17 @@ def family_r12_spellings() -> None:
             got = F.measure(mk_tree(Path(t) / f"split_{lang}", names, clean_const))["value"]
             R.check(f"family_splits D7-k1-20: split in {lang}.json == 1", got == 1, f"got {got}")
 
+        # #5216: an entity that says `_attr_name = None` is shown under the device's name, whatever its catalogue name says.
+        for said, device, want in (("None", "Zebra", 6), ("None", "Heat P", 0), ("'x'", "Zebra", 0)):
+            dev = mk_tree(Path(t) / f"device_{want}_{said}_{device}", {}, clean_const)
+            pkg = dev / "custom_components" / "heatpump_optimizer"
+            (pkg / "climate.py").write_text(f"class C:\n    _attr_name = {said}\n    _attr_translation_key = 'heat_pump'\n")
+            for cat in (pkg / "translations").glob("*.json"):
+                cat.write_text(json.dumps({"device": {"heat_pump": {"name": device}}, "entity": {
+                    "climate": {"heat_pump": {"name": "Heat P"}}, "sensor": {"heat_a": {"name": "Heat A"}, "ice": {"name": "Ice"}}}}))
+            got = F.measure(dev)["value"]
+            R.check(f"family_splits: _attr_name = {said} under a device named {device} splits {want}", got == want, f"got {got}")
+
         ov_cases = [
             ("seen: literal dict", "ENTITY_FAMILY_OVERRIDES = {'fam_a': 'm7'}\n", 1),
             ("D7-k1-21: **dict.fromkeys spread",

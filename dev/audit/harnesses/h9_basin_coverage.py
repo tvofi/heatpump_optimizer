@@ -157,7 +157,7 @@ def covered(evals: dict, objective: dict) -> int:
             label: {"evals": evals[label], "objective": objective[label]}
             for label in evals
         }
-        return len(stress.work_drift_compare(evals, objective, baseline).covered)
+        return len(stress.work_drift_compare(evals, dict.fromkeys(evals, 0), objective, dict.fromkeys(evals, 0.0), baseline).covered)
     return sum(
         1 for label in evals
         if stress.matching_basin(TABLE, label, objective[label]) is not None
@@ -215,8 +215,8 @@ result("real.evals_ratio", moved_evals / max(plain_evals, 1), "ratio")
 # MACHINE chose, is that scenario still judged?
 if SHAPE == "captured-baseline":
     _judged = len(stress.work_drift_compare(
-        {VICTIM: moved_evals},
-        {VICTIM: moved_obj},
+        {VICTIM: moved_evals}, {VICTIM: 0},
+        {VICTIM: moved_obj}, {VICTIM: 0.0},
         {VICTIM: {"evals": moved_evals, "objective": moved_obj}},
     ).covered)
 else:

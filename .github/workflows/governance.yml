@@ -2486,6 +2486,16 @@ jobs:
       # that carry `always()` and are not. A filing lane whose trigger the
       # histogram produces and whose actor never runs is #959 option B
       # producing nothing, silently.
+      # The committed seat cut against the tree as it stands: a merge that grows a
+      # seat past its cap shows here, not first when a round starts (#4639). A
+      # warning: the merge has landed, and the cut is the next round's to repair.
+      - name: Grade the committed audit scopes on main
+        if: always()
+        run: |
+          set -o pipefail
+          python3 -I tools/audit/check_scopes.py --repo . | tee "$RUNNER_TEMP/scopes.txt" \
+            || echo "::warning title=AUDIT SCOPES::$(grep -c FAIL "$RUNNER_TEMP/scopes.txt") line(s) of check_scopes.py refuse dev/audit/config/scopes.json; re-cut the seats before the next round"
+
       - name: Show the friction filer refusing its own fixtures
         id: filer_selftest
         if: always()

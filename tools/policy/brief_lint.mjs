@@ -910,6 +910,18 @@ function checkShape(groups, findings) {
 export const CARRY_FILE_RE = /^carry-(\d+)\.json$/
 export const ROSTER_FILE_RE = /^wave-.*-groups\.json$/
 export const ROSTERS_DIR = path.join(ROOT, 'dev', 'programme', 'rosters')
+
+// The rosters a default run lints in ROSTERS_DIR: the newest round's, whose
+// briefs seats still open. An earlier round's is a record, and its pins name
+// code as it stood, so it is named as closed and not linted; one linted by name
+// still is (#5509). `{ live, closed }`, each a list of paths.
+export function roundRosters (dir = ROSTERS_DIR) {
+  const round = (f) => Number(/^wave-r(\d+)-groups\.json$/.exec(f)?.[1] ?? NaN)
+  const files = fs.readdirSync(dir).filter((f) => !Number.isNaN(round(f))).sort((a, b) => round(a) - round(b))
+  const at = (f) => path.join(dir, f)
+  return { live: files.slice(-1).map(at), closed: files.slice(0, -1).map(at) }
+}
+
 const CARRY_EFFECTS = new Set(['narrows', 'invalidates', 'removes'])
 const CARRY_FIELDS = ['from', 'effect', 'control', 'remeasure', 'brief']
 
@@ -1957,6 +1969,29 @@ function assertRepin() {
   return 0
 }
 
+function assertRoundRosters() {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rosters-'))
+  const names = (x) => JSON.stringify(x.map((f) => path.basename(f)))
+  const got = (...files) => {
+    for (const f of files) fs.writeFileSync(path.join(d, f), '{}')
+    const r = roundRosters(d)
+    return `${names(r.live)} ${names(r.closed)}`
+  }
+  const rows = [
+    ['an empty directory has no live roster', got(), '[] []'],
+    ['another file there is no roster', got('critical-path.json', 'wave-3l-groups.json'), '[] []'],
+    ['the highest round is live, by number and not by name', got('wave-r9-groups.json', 'wave-r10-groups.json'), '["wave-r10-groups.json"] ["wave-r9-groups.json"]'],
+  ]
+  fs.rmSync(d, { recursive: true })
+  const bad = rows.filter(([, g, w]) => g !== w)
+  for (const [n, g, w] of bad) console.log(`\nROSTERS VACUOUS: ${n}: got ${g}, want ${w}`)
+  const own = roundRosters().live.length
+  if (own !== 1) console.log(`\nROSTERS VACUOUS: ${own} live roster(s) under ${path.relative(ROOT, ROSTERS_DIR)}; the default run must lint one`)
+  if (bad.length || own !== 1) return 1
+  console.log(`\nROSTERS ok: ${rows.length} checks; the newest round's roster is linted, the closed ones are named`)
+  return 0
+}
+
 function assertDriverGuard() {
   const thrower = () => {
     throw new TypeError(GUARD_PROBE)
@@ -1981,8 +2016,9 @@ function main() {
   const repin = argv.includes('--repin')
   const args = argv.filter((a) => a !== '--repin')
   const defaultRun = args.length === 0
+  const round = roundRosters()
   const files = defaultRun
-    ? workflowFiles(ROSTER_FILE_RE)
+    ? [...workflowFiles(ROSTER_FILE_RE), ...round.live]
     : args
 
   // A carry file is linted with the carry rules whether it arrives from the
@@ -2015,6 +2051,7 @@ function main() {
     totalErrors += printReport(path.relative(ROOT, f), lintFileGuarded(f, { roster }, lintCarryFile))
   }
   if (defaultRun) totalErrors += printReport(PLAYBOOK_FILE, lintPlaybookFile(path.join(ROOT, PLAYBOOK_FILE)))
+  if (defaultRun) console.log(`\nCLOSED ROUNDS, not linted: ${round.closed.map((f) => path.relative(ROOT, f)).join(', ') || 'none'}`)
   // Printed even at zero, and named: a destination nobody has written to is a
   // fact a reviewer should read, not an absence they have to infer.
   console.log(`\nCARRY: ${carries.length} carry file(s) (dev/programme/carries/carry-<issue>.json)`)
@@ -2031,6 +2068,7 @@ function main() {
     acceptanceRc += assertLocateOldFirst()
     acceptanceRc += assertIssuelessWarning()
     acceptanceRc += assertRosterIssues()
+    acceptanceRc += assertRoundRosters()
     acceptanceRc += assertCarryFixtures()
     acceptanceRc += assertCarryControl()
     acceptanceRc += assertLegacyControl()

@@ -49,6 +49,11 @@ carries `maintenance.auto=false` (a `-c` on the clone, which writes it into
 the new repository's config) is accepted: it is the local layer, for a
 language with no twin.
 
+HOW TO TEST IT. The check reads the repository this file lives in, so a fixture
+is a shared clone of the real tree with the line planted and committed there.
+Spell a planted line in two halves (`"git in" + "it"`), or the check refuses
+the test that plants it.
+
 WHAT IT SCANS, at <ref> through `git grep`: the `.sh .py .mjs .js .cjs` files
 under `tools/`, `tests/`, `.claude/` and `dev/audit/harnesses/`, less the round
 evidence still kept under `tools/audit/round<n>/`: the instruments a later
