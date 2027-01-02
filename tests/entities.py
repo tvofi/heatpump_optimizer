@@ -11919,7 +11919,7 @@ def _r12_check_raised_issues_translated(pkg: Path, lang_docs: dict[str, dict[str
     def _resolve_static(fname: str, node: ast.AST) -> set[str] | None:
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
             return {node.value}
-        for owner in (fname, "const.py"):  # a name of its own, or one imported from const
+        for owner in (fname, "const.py", "arbiter_record.py"):  # a name of its own, or one imported from either
             if isinstance(node, ast.Name) and (owner, node.id) in consts:
                 return {consts[(owner, node.id)]}
         if isinstance(node, ast.IfExp):

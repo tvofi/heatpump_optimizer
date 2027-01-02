@@ -2760,7 +2760,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._dhw_learner.async_load_draws,
             self._legionella.async_load,
             tanks.async_restore,
-            functools.partial(thermal_learning.async_start, self._learned),
+            self._learned.async_start,
             self._async_load_price_model,
             self._async_load_accuracy,
             self._async_load_energy_totals,
@@ -3745,7 +3745,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         can act on, by fixing or clearing the entity.
         """
         source = self._pump_signals.mode_source
-        if source == pump_signals.MODE_SOURCE_ABSENT and self._config.heat_pump_mode_entity:
+        if source == pump_signals.MODE_SOURCE_ABSENT and _ctx_of(self)._config.heat_pump_mode_entity:
             # This load never read it: what the load before said stands until a reading.
             self._pump_mode_expired_notice |= issues.keep(self.hass, "pump_mode_unreadable", self.entry.entry_id)
             return
@@ -4603,7 +4603,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         else:
             _LOGGER.debug("Weather forecast still failing (%s)", reason)
         self._weather_outage_cycles += 1
-        # Not ahead: the clock may have been set back since the outage began.
         self._weather_stale_since = not_ahead(self._weather_stale_since, now := dt_util.now()) or now
 
     def _weather_fetch_recovered(self) -> None:

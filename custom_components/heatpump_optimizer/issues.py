@@ -391,7 +391,10 @@ def _hand_over(hass: Any, issue_id: str, old: Any, entry_id: str, kept: bool) ->
         severity=old.severity or ir.IssueSeverity.WARNING,
         translation_key=old.translation_key or issue_id, translation_placeholders=old.translation_placeholders)
     if old.dismissed_version is not None:
-        ir.async_ignore_issue(hass, DOMAIN, notice_id(issue_id, entry_id), True)
+        try:
+            ir.async_ignore_issue(hass, DOMAIN, notice_id(issue_id, entry_id), True)
+        except AttributeError:  # not checked at the oldest supported release: there the notice is shown again
+            _LOGGER.debug("Could not ignore %s again", issue_id)
     _HANDED.setdefault(hass, set()).add(notice_id(issue_id, entry_id))
     if not kept:
         _STANDING[hass][entry_id][issue_id] = False  # no load has raised it yet
