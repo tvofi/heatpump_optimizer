@@ -585,7 +585,7 @@ class MonthlyLedger:
 
     months: dict[str, dict[str, Any]] = field(default_factory=dict)
     #: The thermostat's house as the last settled interval left it (``saving_house.settled``).
-    house: dict[str, Any] | None = None
+    reference_house: dict[str, Any] | None = None
 
     def _month(self, key: str) -> dict[str, Any]:
         month = self.months.get(key)
@@ -654,6 +654,7 @@ class MonthlyLedger:
         row is set against carries the fee line (#2255 item 5). An
         interval whose fee cannot be read is not settled (``snapshot_price``).
         """
+        self.reference_house = pending.get("reference_house", self.reference_house)
         if dt > 0:
             self.observe_meta_mean(when, SETTLED_HOURS_META, dt)
         self.observe_meta_mean(when, SPOT_PRICE_META, spot)
@@ -859,14 +860,14 @@ class MonthlyLedger:
     # -- persistence --------------------------------------------------------
 
     def as_dict(self) -> dict[str, Any]:
-        return {"months": self.months, "house": self.house}
+        return {"months": self.months, "house": self.reference_house}
 
     @classmethod
     def from_dict(cls, data: dict[str, Any] | None) -> "MonthlyLedger":
         ledger = cls()
         if not isinstance(data, dict):
             return ledger
-        ledger.house = _clean_house(data.get("house"))
+        ledger.reference_house = _clean_house(data.get("house"))
         months = data.get("months")
         if isinstance(months, dict):
             clean: dict[str, dict[str, Any]] = {}

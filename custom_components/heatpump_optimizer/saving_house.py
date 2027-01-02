@@ -10,17 +10,22 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 from datetime import datetime, timedelta
-from typing import Any, Mapping, NamedTuple
+from typing import TYPE_CHECKING, Any, Mapping, NamedTuple
 
 import numpy as np
 
 from .drift import stored_instant, utc_elapsed_seconds, utc_shift
-from .optimizer import HeatPumpOptimizer, without_wood
 from .thermal_model import ThermalState, WeatherSeries
+
+if TYPE_CHECKING:
+    from .optimizer import HeatPumpOptimizer
 
 #: The stores that can differ: every room and slab, and the space tank. Hot water is held at its set-point.
 STORES = ("room_temperature", "slab_temperature", "upper_floor_temperature", "lower_floor_temperature",
           "upper_slab_temperature", "zone_temperatures", "zone_slab_temperatures", "buffer_tank_temperature")
+
+#: Colder than any zone it could feed: the thermostat's house has no wood.
+_NO_WOOD_C = 0.0
 
 Gap = Mapping[str, Any]
 
@@ -39,10 +44,14 @@ def _plus(a: Any, b: Any, sign: float = 1.0) -> Any:
     return [x + sign * y for x, y in zip(a, b)] if isinstance(a, (tuple, list)) else a + sign * b
 
 
+def _without_wood(state: ThermalState) -> ThermalState:
+    return state if state.wood_tank_temperature is None else replace(state, wood_tank_temperature=_NO_WOOD_C)
+
+
 def beside(real: ThermalState, gap: Gap) -> ThermalState:
     """The thermostat's house: the real one plus ``gap``, without its wood."""
-    moved = {name: _plus(getattr(real, name), k) for name, k in gap.items()}
-    return without_wood(replace(real, **{
+    moved = {name: _plus(vars(real)[name], k) for name, k in gap.items()}
+    return _without_wood(replace(real, **{
         name: tuple(v) if isinstance(v, list) else v for name, v in moved.items() if v is not None}))
 
 
@@ -65,28 +74,28 @@ def step(
             foreseen, plan["electrical_power"], plan["outdoor_temp"], plan["wind_speed"], plan["precipitation"],
             plan["solar_radiation"], dt, humidity=plan["humidity"], external_heat_kw=fuel_kw)
     real = closing if fire else foreseen
-    moved = {name: k for name in STORES if (k := _plus(getattr(end, name), getattr(real, name), -1.0)) is not None}
+    moved = {name: k for name in STORES if (k := _plus(vars(end)[name], vars(real)[name], -1.0)) is not None}
     heat = opt._stored_thermal_energy
-    gained = heat(without_wood(closing)) - heat(without_wood(opening)) - heat(beside(closing, moved)) + heat(start)
+    gained = heat(_without_wood(closing)) - heat(_without_wood(opening)) - heat(beside(closing, moved)) + heat(start)
     return Step(moved, float(np.mean(kw)), gained)
 
 
 def settled(house: dict[str, Any] | None, opt: HeatPumpOptimizer, pending: Mapping[str, Any], closing: ThermalState,
-            hours: float, longest_h: float) -> tuple[dict[str, Any] | None, dict[str, Any]]:
-    """(the stored house after ``pending``'s interval, the two readings it settles on).
+            hours: float, longest_h: float) -> dict[str, Any]:
+    """``pending`` with the two readings its interval settles on, and the stored house after it.
 
     The house starts anew, as the real one, where it has none, where more than ``longest_h`` went unsettled
     since, or where its stores are not this house's. An interval without a plan's target settles nothing."""
     diag, target, when = pending.get("diag"), pending.get("reference_target"), pending["when"]
     if diag is None or target is None:
-        return house, {}
+        return {**pending}
     opening = diag["state"]
     gap: Gap = house["gap"] if house and _fits(house, opening, when, longest_h) else {}
     fuel_kw = sum(float(kw) for kw, _cost in (pending.get("fuel") or {}).values() if kw is not None)
     now = step(opt, gap, opening, closing, diag["planned"], hours, target,
                fire=pending.get("wood_heated") is True, fuel_kw=fuel_kw)
-    return ({"at": utc_shift(when, timedelta(hours=hours)).isoformat(), "gap": now.gap},
-            {"baseline_kw": now.kw + float(pending.get("reference_dhw_kw") or 0.0), "stored_kw_th": now.stored_kwh / hours})
+    return {**pending, "reference_house": {"at": utc_shift(when, timedelta(hours=hours)).isoformat(), "gap": now.gap},
+            "baseline_kw": now.kw + float(pending.get("reference_dhw_kw") or 0.0), "stored_kw_th": now.stored_kwh / hours}
 
 
 def _fits(house: Mapping[str, Any], real: ThermalState, when: datetime, longest_h: float) -> bool:
@@ -94,5 +103,5 @@ def _fits(house: Mapping[str, Any], real: ThermalState, when: datetime, longest_
     at = stored_instant(house["at"], when.tzinfo)
     if at is None or not -60.0 <= utc_elapsed_seconds(when, at) <= longest_h * 3600.0:
         return False
-    held = {name: np.shape(v) for name in STORES if (v := getattr(real, name)) is not None}
+    held = {name: np.shape(v) for name in STORES if (v := vars(real)[name]) is not None}
     return {name: np.shape(k) for name, k in house["gap"].items()} == held

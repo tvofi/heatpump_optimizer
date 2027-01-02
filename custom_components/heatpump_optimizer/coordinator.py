@@ -7086,8 +7086,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             unplanned = heat_energy.meter_of(self).pending_unplanned_charge(pending.get("split"), ctx._thermal_params.dhw_store.capacity_kwh_per_c)  # #3760: one verdict per interval
             if _accuracy_freeze_allows_sample(indoor_frozen, unplanned):
                 self._accuracy.record(sample)
-            self._ledger.house, reference = saving_house.settled(self._ledger.house, HeatPumpOptimizer(self._thermal_model, ctx._opt_config), pending, ctx._current_state, elapsed, _longest_h(self, PAIR_MAX_H))
-            self._accumulate_energy(sample, elapsed, {**pending, **reference})
+            self._accumulate_energy(sample, elapsed, saving_house.settled(
+                self._ledger.reference_house, HeatPumpOptimizer(ThermalModel(replace(ctx._thermal_params)), ctx._opt_config), pending, ctx._current_state, elapsed, _longest_h(self, PAIR_MAX_H)))
 
             # T6 #52: the settled triple the diagnosis button re-runs.
             _settle_interval_diag(self, sample, pending, elapsed, now)

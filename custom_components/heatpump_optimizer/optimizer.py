@@ -971,11 +971,6 @@ def _settlement_at(result: "OptimizationResult", i: int) -> CurrentAction:
 _NO_WOOD_TANK_C = 0.0
 
 
-def without_wood(state: ThermalState) -> ThermalState:
-    """``state`` with its wood tank empty: the reference's, and no store of the month's settlement."""
-    return state if state.wood_tank_temperature is None else replace(state, wood_tank_temperature=_NO_WOOD_TANK_C)
-
-
 def _sharing_wood_side(reference: ThermalState, plan: ThermalState) -> ThermalState:
     """The reference with the plan's wood side: heat wood left, or brought, is no store to settle."""
     return replace(reference, wood_tank_temperature=plan.wood_tank_temperature)
