@@ -1,0 +1,1 @@
+Card: one grid for every block and field, and one colour each for heat, hot water and the price

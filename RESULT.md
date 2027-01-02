@@ -1,35 +1,31 @@
-Fix done: step 2 8ea3c509b6690bc321d37404da2448ac7ba0125a
+Fix done: step 1 1cc8529dce7461eb6549a16c97721d2a968b4162
 
-R13-CARD-HOUSE, step 2 (one grid), on refs/heads/handoff-wip/r13-card-house. It holds main at 8cc5845e0bf, with the card's helpers and drawings; merge-tree with main at 307d9a2dff is clean. BODY-step2.md and TITLE-step2.txt are ready for the pull request.
+R13-CARD-HOUSE, steps 2 (one grid, approved at 3db7703bb9) and 1 (colours), on refs/heads/handoff-wip/r13-card-house. BODY.md and TITLE.txt are for both as one pull request; BODY-step2.md and TITLE-step2.txt are for step 2 alone at 3db7703bb9. merge-tree with main at 307d9a2dff is clean.
+
+## What is new since 3db7703bb9
+
+- e5a4fa86be, colours: heat orange, hot water plum and striped, the price blue, the sun an ochre line without a fill, the heat price for rooms dark copper. The card's guide says what each stands for; its pictures and the two figures are drawn again.
+- 1cc8529dce, the note on the calendar icon: the field's ground and text now come from the same switch as its colour scheme. The check measures text and icon on the ground the field really has. It was red in the two pairings where theme and dark mode differ, and is green in all four.
 
 ## For whoever opens it
 
 - The licence box in the body is not ticked: it certifies three points in the name of the person who opens the pull request. It is the only thing the scoped pre-PR check refuses.
-- No budget is raised. tests/ci_budgets.json and tests/structure_budgets.json are as on main.
+- No budget is raised.
+- Two golden hashes of the process view in tests/card.mjs are recorded again, the dark theme only: the pipes' warm end is the dark card's own orange.
 
-## The finders' harnesses
+## What ran
 
-| issue | before step 2 | here |
-|---|---|---|
-| #5284 rows out of the page; non-admin overflow | 12; 565 px | 0; 0 px |
-| #5285 lowest control; violations with a finger | 21 px; 4 | 24 px; 0 |
-| #5286 cells that scroll the whole page | 17 | 0 |
-| #5287 languages that overflow; widest | 6; 97 px | 0; 0 px |
-| #5290 bars off their start | 36 of 36 | 0 of 36 |
-| #5293 away field against time field, light and dark | 3 and 4 | 0 and 0 |
-| #5306 scenario notice against wood notice | 4 | 0 |
+At 1cc8529dce7461eb6549a16c97721d2a968b4162: tests/card.mjs; tests/card_browser.mjs with the pictures redrawn (no change); card_drift against 8cc5845e0b (50 moved and claimed, 1 identical); structure; doc_claims (493); features_surface (1406); closure no-copies; archscore (dS +0.0000 against 8cc5845e0b); merged structure and ci_predict: all pass.
 
-Run at df918d44bd, before the last merge of main. For #5286 the whole harness read 0 at 570414e2b5. Main has since removed the setup assistant, and the harness stops when it looks for that table, after 0 in every savings row at 375 px.
+tests/entities.py was still running when this was written. This server has no zip program, and the release ZIP check in it has been red here for that reason before.
 
-## What ran at the head
+The finders' harnesses ran again at e5a4fa86be and every one that still has its subject finished; the figures in the body are step 2's. The one for the savings table stops at the setup assistant, which main has removed.
 
-tests/card.mjs, tests/card_browser.mjs with the pictures redrawn (no change), card_drift against 8cc5845e0bf, structure, doc_claims (493), features_surface (1406), closure no-copies, archscore (dS +0.0000 against 8cc5845e0bf), ci_predict and the merged structure inside the scoped pre-PR check: all pass.
-
-tests/entities.py is still running at the head. At df918d44bd it had one red, the release ZIP check, whose build step fails; the server has no zip program, which is the likely cause.
+Mutants: seven of the colours, each red, listed in the body.
 
 ## Limits
 
-- The editor: at 480 px every box is in reach again. At 320 px the third column is out of reach.
-- The comparison of twelve houses before and after was made before the drawings group was merged in.
-- Not built: a reason of its own for a disinfection release (the optimizer's size caps have no room); the iPhone download, untried on a phone; the combi store drawn as one tank (step 7).
-- Two suspicions, not checked here: a what-if time field may lose focus during a plan update; `_resolve` may take another pump's sensor when nothing is configured and the home's own renamed sensor is unavailable at page load.
+- The dark mark in the card has the lighter orange of the dark theme; the brand pictures under docs/img/brand keep the one orange.
+- Older than this branch and not cured, neither lies on the way of the colours: a plan that arrives moves the keyboard's focus from a control of the plan page to its tab (proposed for step 4, which redraws those parts); with nothing configured and the home's own renamed sensor unavailable at page load, the card takes another heat pump's sensor.
+- Nothing typed in the card that Python owns was met in the code touched here.
+- Not built: a reason of its own for a disinfection release; the iPhone download, untried on a phone; the combi store drawn as one tank (step 7).

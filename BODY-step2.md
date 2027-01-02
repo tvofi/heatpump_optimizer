@@ -1,7 +1,8 @@
 Fields, tables and bars of the card stood on edges of their own: the two lists of time windows had different columns, some rows ran out of a phone's page, a wide table moved the whole page, and the chart began and ended away from the text around it. Everything in the card and in each page now stands between one left edge and one right edge. The dimensions' criteria ask for this at every width from 320 px.
 
 - **Fields** share one rule and one set of columns in every list. The return time of the away box belongs to it, as do the wood fires and the silent windows. No row runs out of a phone's page.
-- **Wide tables** on the savings page scroll in a box of their own, which the keyboard reaches, with a line above that says so.
+- **Wide tables** on the savings page scroll in a box of their own, which the keyboard reaches, with a line above that says so. Its last column keeps one pixel of padding, because a browser scrolls a box by whole pixels only.
+- **The calendar and clock** of a date or time field follow the dark card. They were dark on dark.
 - **Every control** of the pages meets the 24 px floor for a mouse and 44 px for a finger.
 - **The chart** reaches from edge to edge. Lane names stand over their bars, and the zoom buttons of the enlarged view have a row of their own.
 - **A wide table keeps its place** and the keyboard's focus when a new plan arrives.
@@ -26,13 +27,13 @@ Closes #5306
 
 This is the first step of the house card, on top of R13-CARD-HELPERS and R13-CARD-DRAWINGS.
 
-Two known limits, not changed here. The download of the diagnostics file on an iPhone has not been tried on a phone. A release of the hot water for disinfection is still published under the reason "safety"; a reason of its own needs lines in the optimizer module, whose size caps have no room.
+Known limits, not changed here. When a plan arrives, the keyboard's focus leaves a control of the plan page and goes to the page's tab. With nothing configured, and the page loaded while the home's own renamed sensor is unavailable, the card takes another heat pump's sensor and keeps it. The download of the diagnostics file on an iPhone has not been tried on a phone. A release of the hot water for disinfection is still published under the reason "safety"; a reason of its own needs lines in the optimizer module, whose size caps have no room.
 
-At 320 px the editor shows the first column whole and part of the second. The third still needs a wider screen, as the guide says.
+At 320 px the editor shows the first column whole and part of the second. The third still needs a wider screen, as the guide says. At 375 px two of the editor's six boxes are out of a finger's reach too.
 
 ## Head
 
-8ea3c509b6690bc321d37404da2448ac7ba0125a
+3db7703bb9a7b8ef4fb8771ef2e816b03b1a43e9
 
 ## Mutation proof
 
@@ -45,6 +46,8 @@ each receipt bar has a grid of its own        FAIL  18 faults: the bars start at
 ```
 
 Of the later parts, each check was red on the code before its change: the "now" label, the table's place, the close button's row, reasons 6 to 13 px into their bars, the junction dots (seven of eleven houses), the editor's width and the titles (the German four-way house with its 750 L tank).
+
+Text of a wide table beyond its box's reach, over 40 letter spacings, English and Swedish, 360 px, two fonts: 56 of 160 cells without the pixel, 0 with it. The measurement itself is checked: a last column cut by 2 px has to be seen.
 
 ## Null control
 
