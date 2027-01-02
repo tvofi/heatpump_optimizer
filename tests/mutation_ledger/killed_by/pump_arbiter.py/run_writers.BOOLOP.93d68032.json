@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:run_writers BOOLOP 93d68032",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        if (not due or i in due) and await write():",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if (not due or i in due) or await write():`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

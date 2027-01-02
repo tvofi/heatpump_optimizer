@@ -6873,7 +6873,7 @@ def _w3_owed(make, entity, arm):
         asyncio.run(coord.async_publish_ecl110_command(2.0, True, boundary=True))
     finally:
         restore.async_arm, _w3_hc.publish = real_arm, real_publish
-    return answers, first, _w3_sent(coord)[len(first):]
+    return [bool(a) for a in answers], first, _w3_sent(coord)[len(first):]
 
 
 _w3_owes = {(kind, arm): _w3_owed(make, entity, arm)
@@ -6881,7 +6881,7 @@ _w3_owes = {(kind, arm): _w3_owed(make, entity, arm)
             for arm in ("null", "drop", "refused", "raise")}
 for _w3_kind, _w3_value in (("offset", 2), ("stored", 24)):
     R.check(
-        f"kind {_w3_kind}: publish answers False for an entity gone while the arm saves, and for a write the arm "
+        f"kind {_w3_kind}: publish lands nothing for an entity gone while the arm saves, and for a write the arm "
         "refuses, and the next step boundary sends it; null control: a landed write is not resent (#4744, #4406)",
         _w3_owes[_w3_kind, "null"] == ([True], [_w3_value], [])
         and _w3_owes[_w3_kind, "drop"] == ([False, True], [], [_w3_value])
@@ -14180,6 +14180,29 @@ R.check("a listed floor is drawn as its kind, or as several, and its loop's retu
             ({"upper_zone": _KL_FAN, "lower_zone": "radiators"}, "Radiator loop return"), ({"upper_zone": "radiators", "lower_zone": "several"}, "Floor loop return")]
         and _ze_topo.describe_setup({"two_zone_mode": "off", "zone_emitters": {"house": [{"kind": _KL_FAN}]}})["zone_emitters"] == {"upper_zone": _KL_FAN, "lower_zone": None}
         and len({_kl_described(lang, lower=[_KL_FAN])[1] for lang in ("en", "sv", "de", "fi", "nb", "da")}) == 6)
+
+# One key read alone is the key the whole parse gives.
+_pk_raw = [{}, *({"target_temperature": v} for v in (19, 21.5, "20.5", "warm", None, float("nan"), True))]
+R.check("parsed_key gives a key as the whole configuration's parse does, absent, text and unreadable values included",
+        [repr(_tr_ec.parsed_key(m, "target_temperature")) for m in _pk_raw]
+        == [repr(_tr_ec.EntryConfig.from_mapping(m).target_temperature) for m in _pk_raw])
+_st_p = _tr_tm.ThermalParameters()
+_st_p.__dict__["_stamp"] = _st_was = object()
+_st_p._lc_note = 1
+_st_kept = _st_p.__dict__["_stamp"] is _st_was
+_st_p.room_thermal_mass = _st_p.room_thermal_mass
+R.check("a cache written on the parameters keeps their stamp, and an assigned field renews it",
+        _st_kept and _st_p.__dict__["_stamp"] is not _st_was)
+
+# The description the card's sensor reads every cycle.
+_hs_cfg, _hs_new = (_tr_ec.EntryConfig.from_mapping({**_KL_TWO, **more}) for more in ({}, {"indoor_temp_entity": "sensor.i"}))
+_hs_own, _hs_plain = type("Owner", (), {})(), _ze_topo.describe_setup(dict(_hs_cfg), "sv")
+_hs_got = [_ze_topo.held_setup(_hs_own, *a) for a in (
+    (_hs_cfg, "sv"), (_hs_cfg, "sv"), (_hs_cfg, "en"), (_hs_new, "en"), (_hs_cfg, "sv"), *[(dict(_hs_cfg), "sv")] * 2)]
+R.check("held_setup is describe_setup, built once per configuration and language; a plain dict is described anew",
+        _hs_got[0] is _hs_got[1] and _hs_got[5] is not _hs_got[6]
+        and all(_hs_got[i] == _hs_plain for i in (0, 4, 5, 6)) and _hs_plain != _hs_got[2] != _hs_got[3]
+        and _hs_got[2] == _ze_topo.describe_setup(dict(_hs_cfg), "en") and _hs_got[3] == _ze_topo.describe_setup(dict(_hs_new), "en"))
 
 # The evidence.
 R.check("a zone of several kinds stays at the nameplate figure, by name; one of fan convectors does not, and a listed floor needs no answer",

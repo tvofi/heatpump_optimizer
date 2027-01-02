@@ -12,7 +12,7 @@ Surfaces enumerated (the whole package, not only the judged sites):
      value bound to a stored setting whose backend validator admits any float
      in range: probed in Chromium with that legal value (validity.stepMismatch
      or a value the range input sanitises away)
-  D  every hass.services.async_call in the package (AST): a numeric write
+  D  every hass.services.async_call, and every call of the write door, in the package (AST): a numeric write
      (set_value / set_temperature / SETPOINT_SERVICES) whose data does not flow
      from a step-snapping call (_on_step, quantise_setpoint_c) is a seam
 
@@ -26,8 +26,8 @@ Command: PYTHONPATH=tests/hastub python3 <this> [--tree DIR] [--perturb|--pertur
   --controls      the class ratchet's null control and perturbation (ratchet.py)
   --perturb-write  inputs.write_setpoint's _on_step(...) replaced by float(value) in memory (one-line
                    re-introduction of the pre-#setpoint_step shape): write seams +1
-  --perturb-freq   coordinator._command_frequency's on_entity_grid(...) removed in memory (the pre-D16-s1-01
-                   shape): write seams +1
+  --perturb-freq   number_restore.command_frequency's write_setpoint replaced in memory by a raw call of the write
+                   door (the pre-D16-s1-01 shape): write seams +1
   --null           run surfaces C and D on a clean fixture (a snapped write, an on-grid card input): 0
 """
 import ast
@@ -37,6 +37,9 @@ import re
 import subprocess
 import sys
 import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from service_calls import door_names, sent  # noqa: E402
 
 argv = sys.argv[1:]
 TREE = argv[argv.index("--tree") + 1] if "--tree" in argv else os.getcwd()
@@ -192,6 +195,7 @@ def write_seams(sources):
     seams, sites = [], []
     for rel, src in sources.items():
         tree = ast.parse(src)
+        door = door_names(tree)
         every = [f for f in ast.walk(tree) if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef))]
         funcs = {}  # name -> every function of that name: two classes of one file may share a method name
         for f in every:
@@ -217,9 +221,8 @@ def write_seams(sources):
                                 for inner in ast.walk(a.body):
                                     lambda_tainted.setdefault(id(inner), set()).update(params)
             for n in ast.walk(fn):
-                if not (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "async_call"):
-                    continue
-                if not (isinstance(n.func.value, ast.Attribute) and n.func.value.attr == "services"):
+                args = sent(n, door)
+                if args is None:
                     continue
                 consts = {c.value for c in ast.walk(n) if isinstance(c, ast.Constant) and isinstance(c.value, str)}
                 callee_consts = set()
@@ -234,7 +237,7 @@ def write_seams(sources):
                     sites.append((rel, fn.name, n.lineno, "non-numeric"))
                     continue
                 data_names = set()
-                for a in n.args[2:3] + [k.value for k in n.keywords if k.arg != "blocking"]:
+                for a in args[2:3] + [k.value for k in n.keywords if k.arg != "blocking"]:
                     data_names |= _names(a)
                 snapped = bool(data_names & (tainted | lambda_tainted.get(id(n), set()))) or bool(_calls(n) & SNAP)
                 sites.append((rel, fn.name, n.lineno, "snapped" if snapped else "UNSNAPPED"))
@@ -276,10 +279,10 @@ def package_sources():
         assert old in srcs[k]
         srcs[k] = srcs[k].replace(old, "float(value)")
     if "--perturb-freq" in argv:
-        k = "custom_components/heatpump_optimizer/coordinator.py"
-        old = "target = on_entity_grid(self.hass, entity_id, float(np.clip(target, hz_min, hz_max)))"
+        k = "custom_components/heatpump_optimizer/number_restore.py"
+        old = "lambda value: write_setpoint(hass, entity_id, value)"
         assert old in srcs[k]
-        srcs[k] = srcs[k].replace(old, "target = float(np.clip(target, hz_min, hz_max))")
+        srcs[k] = srcs[k].replace(old, "lambda value: write_door.call(hass, 'number', 'set_value', {'entity_id': entity_id, 'value': value})")
     return srcs
 
 

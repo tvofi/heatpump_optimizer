@@ -98,12 +98,14 @@ from weakref import WeakKeyDictionary
 
 from homeassistant.core import HassJob, HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event, async_track_time_interval
+from homeassistant.util import dt as dt_util
 
 from . import entry_tasks
 from .const import DOMAIN, MODE_OFF, SOLVING_MODES, finite_float
-from .inputs import delivers_to, reads_on, switch_reads
+from .inputs import reads_on, switch_reads
 from .log_latch import log_held
 from .store import QuarantiningStore, load_mapping, save_held
+from .write_record import Sent, Standing, by_person, delivers_to
 
 if TYPE_CHECKING:
     from .coordinator import HeatPumpOptimizerConfigEntry
@@ -144,7 +146,7 @@ class Restorer:
     an earlier release armed with no baseline restores; that entry is kept
     too, never replaced by a reading. None restores nothing there. ``is_entity``: True when
     the target is an HA entity (services skip it while unavailable per
-    :func:`inputs.delivers_to`, so it stays armed); False for MQTT topics.
+    :func:`write_record.delivers_to`, so it stays armed); False for MQTT topics.
     ``switch``: an on/off target whose ``neutral`` is on. Only an off the optimizer
     wrote is restored: one found off is not armed, and a hold ends when it comes on or
     when the change to off is a signed-in person's (:func:`_watch_hold`).
@@ -277,6 +279,8 @@ class _Held:
 
 
 _RECORDS: WeakKeyDictionary[HeatPumpOptimizerConfigEntry, _Held] = WeakKeyDictionary()
+#: Config entry -> the entities :func:`watch_change` listens to.
+_WATCHED: WeakKeyDictionary[HeatPumpOptimizerConfigEntry, set[str]] = WeakKeyDictionary()
 
 
 def _store(hass: HomeAssistant, entry_id: str) -> QuarantiningStore[dict[str, Any]]:
@@ -564,7 +568,8 @@ async def _land(
         if (restorer is None or restorer.is_entity) and not delivers_to(hass.states.get(entity_id)):
             sent, err = False, "the entity is unavailable, so Home Assistant would drop the call"
         else:
-            sent = await write(hass, entity_id, value) is not False or not refusable
+            answer = await write(hass, entity_id, value)
+            sent = answer is None or bool(answer) or not refusable
     except Exception as exc:  # noqa: BLE001 - a restore never raises into off or unload
         sent, err = False, exc
     if log_held(entry, f"off_restore_{key}", not sent,
@@ -622,12 +627,6 @@ def _reads_off(hass: HomeAssistant, restorer: Restorer) -> bool:
     return restorer.switch and switch_reads(hass, restorer.entity_id) is False
 
 
-def _named(state: Any) -> bool:
-    """Whether a signed-in person's call made this state write: the optimizer's own calls name no user."""
-    context = getattr(state, "context", None)
-    return context is not None and context.user_id is not None
-
-
 def _watch_hold(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, key: str, entity_id: str,
 ) -> Callable[[], None]:
@@ -652,11 +651,64 @@ def _watch_hold(
         if now:  # from off only: just after the off write a slow device still reads on
             over = before is False
         else:  # a call the switch had already answered while on is not the one that turned it off
-            over = before is True and _named(new) and new.context != getattr(old, "context", None)
+            over = before is True and by_person(new) and new.context != getattr(old, "context", None)
         if over:
             entry.async_create_task(hass, async_disarm(hass, entry, key))  # not the run's tasks: they end at its unload
 
     return async_track_state_change_event(hass, [entity_id], _changed)
+
+
+def watch_change(
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, entity_id: str,
+    standing: Callable[[], Standing | None], shown: Callable[[Any], float | None], tolerance: Callable[[], float],
+) -> None:
+    """Keep ``standing``'s marks of what happened to its entity: gone away, left by a person, or kept for a while.
+
+    Read from each change itself, never from the state as it stands at the next step: a
+    thermostat's next room reading names no one. ``shown`` is the value a state shows, in the
+    unit of the record. One listener per entry and entity, until the entry unloads.
+    """
+    watched = _WATCHED.setdefault(entry, set())
+    if entity_id in watched:
+        return
+
+    @callback
+    def _changed(event: Any) -> None:
+        old, new = (event.data.get(key) for key in ("old_state", "new_state"))
+        if (held := standing()) is not None:
+            away = getattr(new, "state", None) in (None, "unavailable", "unknown")
+            held.saw(shown(old), shown(new), by_person(new), away, tolerance(), dt_util.utcnow().timestamp())
+    unsubscribe = async_track_state_change_event(hass, [entity_id], _changed)
+    watched.add(entity_id)
+
+    def _end() -> None:
+        watched.discard(entity_id)
+        unsubscribe()
+    entry.async_on_unload(_end)
+
+
+def watch_switch(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, entity_id: str, standing: Callable[[], Standing | None]) -> None:
+    """:func:`watch_change` of an entity that is on or off (``inputs.reads_on``): 1.0 on, 0.0 off, None for neither."""
+    def shown(state: Any) -> float | None:
+        on = reads_on(getattr(state, "state", None), entity_id)
+        return None if on is None else float(on)
+    watch_change(hass, entry, entity_id, standing, shown, lambda: 0.0)
+
+
+async def tell_switch(
+    hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, entity_id: str, told: Standing, on: bool, write: Awaitable[Sent],
+) -> None:
+    """Await ``write``, which switches the entity ``on`` or off; ``told`` asks for it until it has landed or is held, and
+    where it is owed until the switch shows it or a person sets another value (:meth:`.Standing.saw`)."""
+    told.sending(float(on))
+    watch_switch(hass, entry, entity_id, lambda: told)
+    told.under_way += 1
+    try:
+        sent = await write
+    finally:
+        told.under_way -= 1
+    if sent is not Sent.OWED or switch_reads(hass, entity_id) is on:
+        told.asked = None
 
 
 def _stop_switches(config: Any) -> dict[str, Restorer]:
@@ -672,7 +724,7 @@ async def _disarm_unwatched(hass: HomeAssistant, entry: HeatPumpOptimizerConfigE
     """
     for key, restorer in _stop_switches(config).items():
         state: Any = hass.states.get(restorer.entity_id)
-        if _reads_off(hass, restorer) and _named(state) and state.last_changed == state.last_updated:
+        if _reads_off(hass, restorer) and by_person(state) and state.last_changed == state.last_updated:
             await async_disarm(hass, entry, key)
 
 
@@ -970,7 +1022,7 @@ async def async_forget(hass: HomeAssistant, entry_id: str) -> None:
         else:
             _LOGGER.warning("Removed with %s still armed: what it wrote keeps the optimizer's value", key)
     try:
-        await store.async_remove()
+        await store.async_erase()
     except Exception as err:  # noqa: BLE001
         _LOGGER.debug("Could not remove the off-restore store: %s", err)
 

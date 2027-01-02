@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/day_record.py:_tally RETURN_DEL 076fa9b2",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return {tuple(None if c is None else codes[c] for c in action): float(s) for *action, s in rows if s is not None}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

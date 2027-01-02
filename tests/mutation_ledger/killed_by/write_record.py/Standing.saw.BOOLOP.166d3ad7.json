@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/write_record.py:Standing.saw BOOLOP 166d3ad7",
+  "killed_by": "tests/features_actuation.py",
+  "old": "            late_call = self.raised_at is not None and now - self.raised_at < HELD_GRACE_S",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`late_call = self.raised_at is not None or now - self.raised_at < HELD_GRACE_S`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}

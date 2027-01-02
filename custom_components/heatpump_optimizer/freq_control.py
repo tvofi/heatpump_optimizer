@@ -45,6 +45,7 @@ from .entry_config import EntryConfig
 from .inputs import InputReader
 from .payload import FreqMapBucket
 from .thermal_model import declared_modulation, planned_draw_runs
+from .write_record import Sent
 
 #: Where the reading comes from. Only a number can be written, so control
 #: needs ``number``; a sensor alone (#1067: a Modbus package with no
@@ -375,21 +376,21 @@ class FrequencyWatchdog:
         self.grace = True
 
     async def command(
-        self, hz: float, arm: Callable[[], Awaitable[bool]], send: Callable[[float], Awaitable[Any]],
-    ) -> bool:
-        """The write's tail: dedupe against the last command, arm, send, record; True when sent.
+        self, hz: float, arm: Callable[[], Awaitable[bool]], send: Callable[[float], Awaitable[Sent]],
+    ) -> Sent:
+        """The write's tail: dedupe against the last command, arm, send, record what landed.
 
         ``arm`` arms the entity's restore and False refuses the write;
         ``send`` writes ``hz`` and raises where it fails, which nothing here
         catches and nothing records.
         """
         if self.commanded is not None and abs(hz - self.commanded) < FREQ_WRITE_EPSILON_HZ:
-            return False
+            return Sent.HELD
         if not await arm():
-            return False
-        await send(hz)
-        self.note_command(hz)
-        return True
+            return Sent.HELD
+        if sent := await send(hz):
+            self.note_command(hz)
+        return sent
 
     def stand_easy(self) -> None:
         """A restore wrote the entity's baseline: no command stands; a trip does."""

@@ -11711,7 +11711,7 @@ _r4f_parity(
 # A dumb valve needs a number to set. The recommendation is the top of the
 # comfort band: the building stores at room temperature for no COP penalty, so
 # it should fill first and the tank should take only the surplus.
-_rec = _mv.recommend_target(comfort_min=19.0, comfort_max=23.0)
+_rec = _mv.recommend_target(23.0)
 R.check(
     "a dumb valve is recommended the top of the comfort band",
     _rec.target == 23.0 and "surplus" in _rec.reason,
@@ -15571,7 +15571,7 @@ _FR_STORES = {
     "debug": "kept: a diagnostics collection",
     "off_restore": "kept: what the optimizer still owes an entity it wrote, at off or unload",
     "room_history": "kept: measured room readings; the report is re-derived on every read",
-    "fault_log": "kept: the pump's own fault reports, a record of what happened, nothing learned", "room_source": "kept: physical stove heat and firing clock, nothing learned",
+    "fault_log": "kept: the pump's own fault reports, a record of what happened, nothing learned", "room_source": "kept: physical stove heat and firing clock, nothing learned", "day_record": "kept: what the pump did",
 }
 _fr_found = set()
 for _fr_p in sorted(_FrPath("custom_components/heatpump_optimizer").glob("*.py")):
@@ -20899,7 +20899,7 @@ _c6._thermal_params.dhw_schedule_enabled = True
 from heatpump_optimizer.dhw_schedule import parse_windows as _parse_w
 
 _c6._thermal_params.dhw_windows = _parse_w("06:00-08:30")
-# The pump entity exists: a write to one with no state is never sent (D16-s1-05, inputs.delivers_to).
+# The pump entity exists: a write to one with no state is never sent (D16-s1-05, write_record.delivers_to).
 _c6.hass.states.set("switch.vvc", FakeState("off"))
 _asyncio.run(_c6._async_drive_pumps())
 _first_calls = len(_c6.hass.services.calls)
@@ -20924,12 +20924,12 @@ R.check(
 from heatpump_optimizer import circulation as _circ  # noqa: E402
 _c6b = _t2_coord(vvc_pump_entity="switch.vvc")
 _c6b._thermal_params.dhw_enabled = False
-_circ.commanded(_c6b.entry)["switch.vvc"] = False  # last schedule-driven command
+_circ.commanded(_c6b.entry)["switch.vvc"] = _circ.Standing(written=0.0)  # last schedule-driven command
 _c6b.hass.states.set("switch.vvc", FakeState("off"))  # a write to a stateless entity is never sent
 _asyncio.run(_c6b._async_drive_pumps())
 R.check(
     "hot water disabled leaves the loop pump ON, never stuck off",
-    _circ.commanded(_c6b.entry).get("switch.vvc") is True
+    _circ.commanded(_c6b.entry)["switch.vvc"].written == 1.0
     and len(_c6b.hass.services.calls) == 1
     and _c6b.hass.services.calls[0][1] == "turn_on",
     "a configured pump abandoned in its last commanded state is a "
@@ -21085,7 +21085,7 @@ import inspect as _d102_inspect  # noqa: E402
 from heatpump_optimizer import coordinator as _d102_mod  # noqa: E402
 
 _D102_VERBS = {"turn_on", "turn_off", "set_value", "set_temperature"}
-_D102_DIRECT = {"async_publish_current_action", "command", "_write_supply"}  # _write_supply: the supply write `_apply_action` sends
+_D102_DIRECT = {"async_publish_current_action", "command", "command_valve", "command_frequency", "_write_supply"}  # _write_supply: the supply write `_apply_action` sends
 _D102_FUNCS = (_d102_ast.FunctionDef, _d102_ast.AsyncFunctionDef)
 
 
@@ -31439,6 +31439,14 @@ finally:
     for _ho_name, _ho_fn in _ho_saved.items():
         setattr(Coord, _ho_name, _ho_fn)
 _ho_new = _ho_entry.runtime_data
+
+
+def _ho_handed_on(data, payload):
+    """Whether ``data`` is ``payload``, value by value the same object, but for the ages judged anew."""
+    ages = {"plan_age_minutes", "plan_stale", "next_optimization"}
+    return data.keys() == payload.keys() | ages and all(data[k] is v for k, v in payload.items() if k not in ages)
+
+
 R.check(
     "setup always pops the handover — it never outlives one reload",
     _ho_entry.entry_id not in _integ._plan_handovers(_ho_hass)
@@ -31447,8 +31455,8 @@ R.check(
 R.check(
     "the base-class first refresh publishes the handed-over plan itself, "
     "fetch-free (#924)",
-    _ho_new.data is _ho_payload,
-    f"published by identity: {_ho_new.data is _ho_payload}",
+    _ho_handed_on(_ho_new.data, _ho_payload),
+    f"not the value handed over: {[k for k, v in _ho_payload.items() if _ho_new.data.get(k) is not v]}",
 )
 R.check(
     "and the handover is single-use on the coordinator",
@@ -31902,7 +31910,7 @@ async def _solve_after_shutdown() -> tuple:
 
 async def _uninterrupted_cycle() -> tuple:
     """NULL CONTROL: with no shutdown, the same cycle still actuates and saves."""
-    coord = _solve_coord()
+    coord = _solve_coord(); coord.hass.states.set(str(coord.effective_config.heat_pump_switch_entity), FakeState("unknown"))
     hass = coord.hass
     saves_before = sum(_ha_storage.SAVE_COUNTS.values())
     await coord._async_update_data()
@@ -39918,7 +39926,7 @@ def _ac_calls(signals, heat_pump_on):
     with_config(c, {CONF_HEAT_PUMP_SWITCH_ENTITY: _ac_entity, "frost_hold": False})
     c._pump_signals = signals
     c._current_action = {"heat_pump_on": heat_pump_on, "power": 0.0}
-    c._mode = "comfort"
+    c._mode = "comfort"; c.hass.states.set(_ac_entity, FakeState("unknown"))  # a switch with no state hears no call
     _asyncio.run(c._apply_action())
     return [
         call
@@ -56932,9 +56940,9 @@ from heatpump_optimizer import circulation as _circ  # noqa: E402
 _t5_pump_fail = _t5_pumps(vvc_pump_entity="switch.vvc", fail=True)
 R.check(
     "a pump command that FAILED is not remembered as done",
-    dict(_circ.commanded(_t5_pump_fail.entry)) == {}
+    {k: bool(s.written) for k, s in _circ.commanded(_t5_pump_fail.entry).items() if s.written is not None} == {}
     and _t5_pump_fail._t5_escaped is None,
-    f"commanded {dict(_circ.commanded(_t5_pump_fail.entry))!r}, escaped "
+    f"commanded {list(_circ.commanded(_t5_pump_fail.entry).items())!r}, escaped "
     f"{_t5_pump_fail._t5_escaped!r} -- recording before the call succeeds "
     "leaves a briefly unavailable entity in the wrong state until the next "
     "transition, which may be hours",
@@ -56946,9 +56954,9 @@ _t5_pump_plan = _t5_pumps(
 )
 R.check(
     "the space pump follows a solved plan, indexed from the plan's own clock",
-    dict(_circ.commanded(_t5_pump_plan.entry)) == {"switch.space": True}
+    {k: bool(s.written) for k, s in _circ.commanded(_t5_pump_plan.entry).items() if s.written is not None} == {"switch.space": True}
     and _t5_pump_plan._t5_escaped is None,
-    f"{dict(_circ.commanded(_t5_pump_plan.entry))!r} from a plan heating at the "
+    f"{list(_circ.commanded(_t5_pump_plan.entry).items())!r} from a plan heating at the "
     "current step -- the index comes from the plan's first timestamp against "
     "the clock, not from position, so a stale plan cannot read as step 0",
 )
@@ -58765,7 +58773,6 @@ from heatpump_optimizer import process_worker as _g8_pw  # noqa: E402
 from heatpump_optimizer import setpoint_check as _g8_sp  # noqa: E402
 from heatpump_optimizer import issues as _g8_issues  # noqa: E402
 from heatpump_optimizer import inputs as _g8_inputs  # noqa: E402
-from heatpump_optimizer.mixing_valve import recommend_target as _g8_valve  # noqa: E402
 from heatpump_optimizer.const import (  # noqa: E402
     CONF_COMFORT_TEMP_DAY_WEEKEND as _G8_WKD_DAY,
     CONF_COMFORT_TEMP_NIGHT_WEEKEND as _G8_WKD_NIGHT,
@@ -58808,35 +58815,6 @@ R.check(
     f"{_g8_wkd_quiet!r} -- the null control: the pair function is ENTERED in "
     "both arms (a weekend key is present either way), so this is what "
     "separates 'the checks ran and found nothing' from 'the checks never ran'",
-)
-
-
-# -- mixing_valve: the two cases where the recommendation is not the default -
-_g8_valve_narrow = _g8_valve(comfort_min=20.5, comfort_max=21.0)
-_g8_valve_flat = _g8_valve(comfort_min=19.0, comfort_max=23.0, price_ratio=0.95)
-_g8_valve_wide = _g8_valve(comfort_min=19.0, comfort_max=23.0, price_ratio=0.2)
-R.check(
-    "a narrow band and a flat price both recommend the ceiling, for DIFFERENT reasons",
-    _g8_valve_narrow.target == 21.0
-    and _g8_valve_flat.target == 23.0
-    and _g8_valve_wide.target == 23.0
-    and len({_g8_valve_narrow.reason, _g8_valve_flat.reason,
-             _g8_valve_wide.reason}) == 3,
-    f"narrow -> {_g8_valve_narrow.target!r}; flat prices -> "
-    f"{_g8_valve_flat.target!r}; ordinary -> {_g8_valve_wide.target!r}; "
-    f"{len({_g8_valve_narrow.reason, _g8_valve_flat.reason, _g8_valve_wide.reason})} "
-    "distinct reasons. All three targets are the comfort ceiling, so the "
-    "TARGET cannot tell the three branches apart -- asserting it alone would "
-    "pass on a function with one branch, and the reason is the whole product "
-    "here: it is what the user reads to decide whether to trust the number",
-)
-R.check(
-    "and the recommendation never goes above the comfort ceiling",
-    all(r.target <= 23.0 for r in (_g8_valve_flat, _g8_valve_wide))
-    and _g8_valve_narrow.target <= 21.0,
-    "at the ceiling the valve has stopped preventing overshoot, and what "
-    "stands between a solver mistake and an overheated house is a SOFT "
-    "penalty that prices violations rather than refusing them",
 )
 
 
@@ -60928,7 +60906,7 @@ class _G8RepHass:
 
 def _g8_fix(data, user_input=None, refuse_clear=False):
     flow = _g8_rep.DhwSetpointRepairFlow()
-    flow.hass = _G8RepHass()
+    flow.hass = _G8RepHass(); flow.hass.states.set(str((data or {}).get("entity_id")), FakeState("unknown"))
     flow.data = data
     reg = _G8LegIssues(refuse=refuse_clear)
     real = _g8_issues.ir.async_delete_issue
@@ -62609,7 +62587,7 @@ import logging as _g5_logging  # noqa: E402
 
 from homeassistant.helpers import storage as _g5_storage  # noqa: E402
 
-from heatpump_optimizer import disinfection as _g5_dis  # noqa: E402
+from heatpump_optimizer import disinfection as _g5_dis, write_door as _g5_door  # noqa: E402
 from heatpump_optimizer.const import (  # noqa: E402
     CONF_DHW_DISINFECTION_MODE as _G5_MODE,
     CONF_DHW_DISINFECTION_SWITCH_ENTITY as _G5_ENTITY,
@@ -62731,7 +62709,7 @@ class _G5HaServices(_HarnessFakeServices):
 
 def _g5_unit(observed=False, **config):
     service = _G5Service()
-    switch = _g5_dis.DisinfectionSwitch(dict(config), service, service.read_state)
+    switch = _g5_dis.DisinfectionSwitch(dict(config), lambda *call, hass=SimpleNamespace(states=service.states, services=SimpleNamespace(async_call=service)): _g5_door.call(hass, *call), service.read_state)
     switch.observed = observed
     return switch, service
 
@@ -64294,7 +64272,7 @@ R.check(
     f"got {_p8_sp_c!r}",
 )
 _p8_flow = _sp_repairs.DhwSetpointRepairFlow()
-_p8_flow.hass = _FakeHass({})
+_p8_flow.hass = _FakeHass({(_p8_sp_f[0][2].get("data") or {}).get("entity_id") if _p8_sp_f else "": FakeState("122", unit="°F")})
 _p8_flow.data = dict(_p8_sp_f[0][2].get("data", {})) if _p8_sp_f else {}
 _asyncio.run(_p8_flow.async_step_confirm({}))
 R.check(
@@ -66843,14 +66821,14 @@ async def _r11ar_again_scn(off):
     between that and cycle 2, whose action asks for the same things."""
     hass, entry, c, _written = await _r11ar_plant(idle=False)
     action = {"heat_pump_on": True, "displace_value": 2.0, "valve_target": 20.0}
-    pre = (c._valve_target.commanded_c, c._freq_watchdog.commanded, dict(_r11ar_circ.commanded(entry)))
+    pre = (c._valve_target.commanded_c, c._freq_watchdog.commanded, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None})
     _r11ar_settle(hass)
     recorded = None
     if off:
         await c.async_set_mode(_R11AR_OFF, refresh=False)
         await _r11ar_cycle(c, 16)
         _r11ar_settle(hass)
-        recorded = (c._valve_target.commanded_c, c._freq_watchdog.commanded, dict(_r11ar_circ.commanded(entry)))
+        recorded = (c._valve_target.commanded_c, c._freq_watchdog.commanded, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None})
         await c.async_set_mode(_R11AR_AUTO, refresh=False)
     c._mode, c._current_action = _R11AR_AUTO, dict(action)
     c._freq_last_write = None  # no write inside the rate limit
@@ -67210,7 +67188,7 @@ async def _r11awc_release_scn(off):
         _r11ar_settle(hass)
         after = {
             "valve": c._valve_target.commanded_c, "freq": c._freq_watchdog.commanded,
-            "circ": dict(_r11ar_circ.commanded(entry)),
+            "circ": {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None},
             "arbiter": sorted(set(_r11awc_pa.state_for(c).written) - {"space_setpoint"}),
         }
         await c.async_set_mode(_R11AR_AUTO, refresh=False)
@@ -67475,10 +67453,10 @@ async def _r11ar_pump_stale_scn(pump, field, entity):
     await _r11ar_circ.command(hass, entry, config, pump, False, "r")
     _r11ar_settle(hass)
     off = hass.states.get(entity).state
-    held = dict(_r11ar_circ.commanded(entry))
+    held = {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None}
     await _r11ar_or.async_cycle(hass, entry, config, False, True)
     calls = _r11ar_settle(hass)
-    return off, held, hass.states.get(entity).state, dict(_r11ar_circ.commanded(entry)), _r11ar_n(calls, entity)
+    return off, held, hass.states.get(entity).state, {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None}, _r11ar_n(calls, entity)
 
 
 _r11ar_ps = _r11ar_try(_r11ar_aio.run, _r11ar_pump_stale_scn(
@@ -67511,7 +67489,7 @@ async def _r11ar_failed_cmd_scn(fail):
     hass.services.async_call = call
     config = {"vvc_pump_entity": "switch.vvc_pump"}
     await _r11ar_circ.command(hass, entry, config, _r11ar_circ.DHW, True, "r")
-    recorded = dict(_r11ar_circ.commanded(entry))
+    recorded = {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None}
     await _r11ar_circ.command(hass, entry, config, _r11ar_circ.DHW, True, "r")
     return recorded, attempts
 
@@ -67539,7 +67517,7 @@ async def _r11ar_refused_arm_scn(busy):
     if busy:  # the key's restore is in flight: the arm is refused
         held.busy.add(_r11ar_circ.DHW)
     await _r11ar_circ.command(hass, entry, config, _r11ar_circ.DHW, False, "r")
-    return [s for _d, s, _data in hass.services.calls], dict(_r11ar_circ.commanded(entry))
+    return [s for _d, s, _data in hass.services.calls], {k: bool(s.written) for k, s in _r11ar_circ.commanded(entry).items() if s.written is not None}
 
 
 def _r11ar_neutrals():
@@ -67609,13 +67587,13 @@ async def _r11ar_tail_scn(kind, last, target):
         return True
 
     async def send(value):
-        sent.append(value)  # the valve's send answers None: written
+        return sent.append(value) or (_r11ar_circ.Sent.LANDED if kind == "freq" else None)  # the valve's send answers None: written
     if kind == "freq":
         tail = FrequencyWatchdog()
         tail.commanded = last
     else:
-        tail = ValveTarget(epsilon_k=0.5, commanded_c=last)
-    return await tail.command(target, arm, send), sent
+        tail = ValveTarget(epsilon_k=0.5, standing=_r11ar_circ.Standing(written=last))
+    return bool(await tail.command(target, arm, send)), sent
 
 
 _r11ar_tails = {
@@ -70909,7 +70887,7 @@ def _p6_coord(states, **cfg):
 
 
 async def _p6_switch(eid):
-    coord = _p6_coord({}, **{hp_const.CONF_HEAT_PUMP_SWITCH_ENTITY: eid})
+    coord = _p6_coord({eid: FakeState("unknown")}, **{hp_const.CONF_HEAT_PUMP_SWITCH_ENTITY: eid})
 
     async def _no_publish(**_kw):
         return None
@@ -70960,7 +70938,7 @@ async def _p6_freq(eid):
 
 
 async def _p6_setpoint(eid):
-    hass = FakeHass({})
+    hass = FakeHass({eid: FakeState("50")})
     await _p6_inputs.write_setpoint(hass, eid, 55.0)
     return hass.services.calls
 
@@ -82605,7 +82583,7 @@ R.check(
 # maximum). A number's ``min``/``max``, a climate or water heater's
 # ``min_temp``/``max_temp``, in the entity's own unit; the maximum rounds
 # down onto the step and the minimum up, so the value sent is one the
-# entity accepts. A range with its ends crossed is clamped to the maximum.
+# entity accepts. Where its range holds none, ends crossed, nothing is sent (D16-s1-75).
 R.check(
     "a set-point above the entity's maximum is sent as the maximum, below its "
     "minimum as the minimum: a number's min/max and a climate's min_temp/max_temp",
@@ -82618,21 +82596,21 @@ R.check(
 )
 R.check(
     "the range ends land on the step the entity accepts: a maximum off the step "
-    "rounds down, a minimum off it rounds up; crossed ends send the maximum",
+    "rounds down, a minimum off it rounds up; crossed ends send nothing",
     _bst_sent(65.0, {"max": 63, "step": 5}) == [60]
     and _bst_sent(10.0, {"min": 22, "step": 5}) == [25]
-    and _bst_sent(50.0, {"min": 60, "max": 40}) == [40],
+    and _bst_sent(50.0, {"min": 60, "max": 40}) == [],
     f"{_bst_sent(65.0, {'max': 63, 'step': 5})} {_bst_sent(10.0, {'min': 22, 'step': 5})} "
     f"{_bst_sent(50.0, {'min': 60, 'max': 40})}",
 )
 R.check(
     "null control: a value inside the range, an entity stating no range, a "
-    "non-numeric bound and an entity with no state are sent unchanged",
+    "non-numeric bound are sent unchanged; an entity with no state is sent nothing",
     _bst_sent(45.0, {"min": 5, "max": 62}) == [45]
     and _bst_sent(65.0) == [65]
     and _bst_sent(65.0, {"max": "unknown"}) == [65]
     and (lambda h: (_bst_aio.run(_bst_in.write_setpoint(h, "number.bst_none", 65.0)),
-                    [d["value"] for _d, _s, d in h.services.calls])[1])(FakeHass({})) == [65],
+                    [d["value"] for _d, _s, d in h.services.calls])[1])(FakeHass({})) == [],
 )
 
 
@@ -82651,7 +82629,7 @@ R.check(
 
 
 def _bst_valve_sent(target_c, attrs):
-    from heatpump_optimizer import coordinator as _bst_cmod
+    from heatpump_optimizer import number_restore as _bst_cmod
     hass = FakeHass({"number.bst_valve": FakeState("40", unit="°C", attributes=attrs)})
     _bst_aio.run(_bst_cmod._valve_write_problem(hass, "number.bst_valve", target_c))
     return [data["value"] for _d, _s, data in hass.services.calls]
@@ -86786,7 +86764,7 @@ async def _al_reload(switch):
     new = _al_coord(hass, skip_first_solve=True, reload_handover=published)
     first = await new._async_update_data()
     await new._resolve_away()
-    return (first is published, first.get("away_override_active"), _al_bands(new),
+    return (_ho_handed_on(first, published), first.get("away_override_active"), _al_bands(new),
             new._opt_config.comfort_temp_day)
 
 
@@ -94631,7 +94609,7 @@ finally:
 R.check(
     "R10-HOTFIX-AWAY-PRESENCE the republished reload handover says the next solve "
     "is due now, not the pre-reload cycle's time",
-    _ap_first is _ap_published and _ap_first["next_optimization"] <= dt_util.now()
+    _ho_handed_on(_ap_first, _ap_published) and _ap_first["next_optimization"] <= dt_util.now()
     and _ap_first["next_optimization"] >= _ap_t0,
     f"{_ap_first.get('next_optimization')} vs {_ap_t0}",
 )
@@ -96454,8 +96432,8 @@ R.check(
 )
 # Roster Carry 8 of R10-ARBITER-OFF-RESTORE, live since #3405 merged: the off
 # restore's own-write refusal (_arm_space) reads the arbiter's last space
-# write, and a loop move drops that record so the move is sent (_note_sent).
-# The dropped record is the run's prev_c, kept until a write replaces it, so
+# write, and a loop move that landed replaces that record (_note_sent).
+# The record it replaced is the run's prev_c, kept until the next one, so
 # an unarmed key (an upgrade) never captures the optimizer's own 26.0 as the
 # person's baseline, after one loop move or a second one with no write
 # between. A restore ends the run with the record (_space_restored). Control:
@@ -96578,7 +96556,7 @@ R.check(
 # take it as the person's), and a written record becomes the dropped one.
 # Control: before each, the fact is held.
 _fb_wr_sent, _fb_wr_coord, _fb_wr_held = _fb_own([25.8], arm=False)
-_fb_wr_before = dict(_fb_wr_held.dropped)
+_fb_wr_before = dict(_fb_wr_held.dropped); _fb_pa._loop_due(_fb_wr_held, _fb_wr_held.feedback, 25.8, 26.4)
 _fb_wr_coord.hass.states.set(_FB_SET, FakeState("25.0", attributes={"min": 15, "max": 45, "step": 0.1}))
 _fb_aio.run(_fb_pa._write(_fb_wr_coord, _fb_wr_coord.arbiter_inputs(), "space_setpoint", 25.8, _FB_NOW))
 _fb_wr_written = _fb_wr_held.written.pop("space_setpoint", (None,))[0]

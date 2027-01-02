@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/day_record.py:Ring.longest CMP_BOUND 55f34e73",
+  "killed_by": "tests/features_surface.py",
+  "old": "        return all(held[action] > s for other, s in held.items() if other != action)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return all(held[action] >= s for other, s in held.items() if other != action)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

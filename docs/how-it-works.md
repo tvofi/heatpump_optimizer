@@ -760,6 +760,11 @@ Everything here is inert until configured or until evidence exists:
 - **Circulation pumps** (opt-in): a VVC loop pump runs only around your demand
   frames, with a lead (default 20 minutes) so the loop is hot when they open;
   with hot water off or no frames it is left on.
+  A pump, or a mixing valve the optimizer commands, that loses its command is told again,
+  at most six times a day. What you change by hand on a thermostat or a pump is left alone
+  until the plan changes its own command or Home Assistant restarts. Two changes by hand look
+  like a lost command and are put right: turning it back within a minute and a half of the
+  command, and a change made while Home Assistant could not reach the device.
   The space circulation pump pauses in provably idle, warm slots: no heat is
   planned and the heat curve is not being driven. Behind a mixing valve with an
   entered buffer tank of 100 litres or more that does not also make the hot

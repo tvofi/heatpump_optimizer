@@ -7,15 +7,19 @@ written is :mod:`pump_arbiter`'s.
 """
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import HomeAssistant
 
-from . import pump_mode, quiet_windows
+from . import pump_mode, quiet_windows, write_door
 from .arbiter_record import NIGHT_KEYS
 from .entry_config import EntryConfig
-from .inputs import parse_bool, read_setpoint
+from .inputs import parse_bool, read_setpoint, write_setpoint, write_setpoint_c
+from .log_latch import log_held
 from .modbus_prefill import night_mode_write_ids, package_prefix
+
+if TYPE_CHECKING:
+    from .coordinator import HeatPumpOptimizerConfigEntry
 
 #: A set-point reading this far from the value, K, still reads as the value.
 SETPOINT_TOLERANCE = 0.3
@@ -76,11 +80,26 @@ def differs(slot: str, observed: Any, value: Any) -> bool:
 
 
 def service(slot: str, state: Any, value: Any) -> tuple[str, dict[str, Any]] | None:
-    """The service and its data that write ``value`` to ``slot``; ``None`` for a set-point (``inputs.write_setpoint_c``)."""
+    """The service and its data that write ``value`` to ``slot``; ``None`` for a number, which ``inputs``' writers send."""
     if slot == "mode":
         return "select_option", {"option": pump_mode.option_for(state, value)}
     if slot == "silent":
         return ("turn_on" if value else "turn_off"), {}
-    if slot in NIGHT_KEYS:
-        return "set_value", {"value": value}
     return None
+
+
+async def send(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, slot: str, entity: str, state: Any, value: Any) -> bool:
+    """The slot's one service call; True once it landed. A failure is logged once and retried on the next tick."""
+    made = service(slot, state, value)
+    try:
+        if made is None:  # a night register in its own unit, a set-point in degC
+            sent = await (write_setpoint if slot in NIGHT_KEYS else write_setpoint_c)(hass, entity, value)
+        else:
+            sent = await write_door.call(hass, entity.split(".", 1)[0], made[0], {"entity_id": entity, **made[1]})
+        if not sent:
+            raise RuntimeError("it is away, or takes no value on its step in its range")
+    except Exception as err:  # noqa: BLE001 - retried on the next tick
+        log_held(entry, f"arbiter_write:{slot}", True, "Pump duty: writing %s to %s failed: %s", value, entity, err)
+        return False
+    log_held(entry, f"arbiter_write:{slot}", False)
+    return True
