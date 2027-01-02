@@ -1,0 +1,55 @@
+shortest run 10 min: sequences 1500, with a both step re-planned to hot water alone 737, served differently 484, of them without such a step 0
+   sq_lh2.json: mode changes 7100, left before 10 min 0, hot-water minutes 75105
+   sq_two.json: mode changes 7801, left before 10 min 0, hot-water minutes 79945
+shortest run 0 min: sequences 1500, with a both step re-planned to hot water alone 737, served differently 0, of them without such a step 0
+   sq_lh2.json: mode changes 14587, left before 10 min 8728, hot-water minutes 59989
+   sq_two.json: mode changes 14587, left before 10 min 8728, hot-water minutes 59989
+structure rc 0 0fba2bd3c4
+features_actuation rc 0 0fba2bd3c4
+block_duty rc 0 0fba2bd3c4
+features_cycle rc 0 0fba2bd3c4
+features_surface rc 0 0fba2bd3c4
+doc_claims rc 0 0fba2bd3c4
+guard_pins rc 0 0fba2bd3c4
+features rc 0 0fba2bd3c4
+features_plan rc 0 0fba2bd3c4
+merge base 4364db068bbd, head fb5a29fd8d
+Architecture score: dS +0.0000 NULL
+PASS: dS +0.0000 NULL, no gate metric rose
+shortest | solve | cold | first hot water | min under 45 | hot water refused | heating refused
+       0 | 0.017 |    2 |               0 |            5 |                 0 |               3
+       0 | 0.017 |    5 |               0 |            6 |                 0 |               5
+       0 | 0.017 |    8 |              10 |           13 |                 0 |               2
+       0 | 0.017 |   13 |               5 |            7 |                 0 |               2
+       0 |   0.3 |    2 |               0 |            9 |                 0 |               6
+       0 |   0.3 |    5 |               0 |            9 |                 0 |               0
+       0 |   0.3 |    8 |              11 |           14 |                 0 |               0
+       0 |   0.3 |   13 |               6 |            7 |                 0 |               1
+       0 |     5 |    2 |               9 |           13 |                 0 |               0
+       0 |     5 |    5 |               5 |            6 |                 0 |               0
+       0 |     5 |    8 |               5 |           14 |                 0 |               0
+       0 |     5 |   13 |               1 |           12 |                 0 |               0
+      10 | 0.017 |    2 |               5 |            7 |                 0 |              14
+      10 | 0.017 |    5 |               5 |            7 |                 0 |               6
+      10 | 0.017 |    8 |               5 |            7 |                 0 |              18
+      10 | 0.017 |   13 |              10 |           13 |                 0 |               0
+      10 |   0.3 |    2 |               6 |            7 |                 0 |              10
+      10 |   0.3 |    5 |               6 |            7 |                 0 |               4
+      10 |   0.3 |    8 |               6 |            7 |                 0 |              15
+      10 |   0.3 |   13 |              11 |           14 |                 0 |               5
+      10 |     5 |    2 |               5 |            6 |                 0 |               1
+      10 |     5 |    5 |               5 |            6 |                 0 |              10
+      10 |     5 |    8 |               5 |            6 |                 0 |              10
+      10 |     5 |   13 |               1 |           12 |                 0 |               0
+      15 | 0.017 |    2 |              10 |           13 |                 0 |              12
+      15 | 0.017 |    5 |              10 |           13 |                 0 |              11
+      15 | 0.017 |    8 |              10 |           13 |                 0 |              16
+      15 | 0.017 |   13 |              10 |           13 |                 0 |               6
+      15 |   0.3 |    2 |              11 |           14 |                 0 |              16
+      15 |   0.3 |    5 |              11 |           14 |                 0 |              19
+      15 |   0.3 |    8 |              11 |           14 |                 0 |               6
+      15 |   0.3 |   13 |              11 |           14 |                 0 |              12
+      15 |     5 |    2 |               5 |            6 |                 0 |              12
+      15 |     5 |    5 |               5 |            6 |                 0 |              23
+      15 |     5 |    8 |               5 |            6 |                 0 |               7
+      15 |     5 |   13 |               1 |           12 |                 8 |              13
