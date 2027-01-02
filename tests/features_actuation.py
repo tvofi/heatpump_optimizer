@@ -13778,7 +13778,7 @@ R.check("#5236: a hot-water boost over a heating step gets its hot water on a se
         _sp_bo == {"single": ["DHW (Hot Water)"], "tuya": ["Heating + DHW"]}, f"{_sp_bo!r}")
 
 
-R.section("R13-SEAM-STEP-PASS: one pass a minute, in the cycle's own order, on the plan the pump serves")
+# R13-SEAM-STEP-PASS: one pass a minute, in the cycle's own order, on the plan the pump serves.
 
 
 class _SpDay(_Sp):
@@ -13935,10 +13935,92 @@ _sp_hung = (_sp(_sp_hung_row, True), _sp(_sp_hung_row, False))
 R.check("a row in a call that does not return keeps neither the switch-off nor the tail of the new step waiting", _sp_hung == (["switch False", "tail"], ["tail"]), f"{_sp_hung}")
 
 
-R.section("R13-SEAM-STEP-PASS: an idle step stands the space pump, and only where nothing else gives the rooms heat")
+from heatpump_optimizer import pump_schedule as _sp_ps  # noqa: E402
+from heatpump_optimizer.legionella import FollowerCycle as _sp_Follower  # noqa: E402
 
-from heatpump_optimizer.optimizer import HeatPumpOptimizer as _SpOptimizer  # noqa: E402
 
+async def _sp_rules():
+    """The pass's rules one at a time, each at its edge."""
+    out, held, gone, released = {}, _ca_pa.ArbiterState(), [], [False]
+    wiring = {row: _step_pass.SupplyWiring(lambda: SimpleNamespace(hass=FakeHass({}), entry_released=released[0]), None, None, None,
+                                           row=(lambda: None) if row else None) for row in (False, True)}
+    for row in (False, True):
+        for had in (False, True):
+            held = _ca_pa.ArbiterState()
+            if had:
+                held.row_unsub = lambda: gone.append(1)
+                held.unsubs.append(held.row_unsub)
+            _step_pass.note_supply(held, wiring[row], True, _R11AR_T0)
+            out["a pass with the row ends the row's own ticker", row, had] = (len(gone), held.row_unsub is None, len(held.unsubs), held.ticks())
+            gone.clear()
+    follow = [0]
+
+    async def followed(_tank):
+        follow[0] += 1
+    out["a follow tells what it still owes"] = [await _sp_Follower(followed, lambda owes=owes: owes).async_follow() for owes in (True, False)]
+    plan = SimpleNamespace(timestamps=[_R11AR_T0 + timedelta(minutes=15 * i) for i in range(6)], power_schedule=[0.0, 1.5, 0.0, 0.0, 1.5, 1.5],
+                           dhw_power_schedule=[2.0, 2.0, 2.0, 0.0, 2.0], heat_pump_on_schedule=[True, True, True, False, True, True])
+    rec = SimpleNamespace(run_open=False, run_step=_R11AR_T0)
+    served = _al_ds.served_plan(rec, plan, _R11AR_T0)
+    out["a refused run goes with its flags, to its end and no further"] = (served.dhw_power_schedule, served.heat_pump_on_schedule)
+    out["a run judged on another step, open or unjudged, stands"] = [_al_ds.served_plan(SimpleNamespace(run_open=o, run_step=s), plan, _R11AR_T0) is plan
+                                                                     for o, s in ((False, None), (True, _R11AR_T0), (None, _R11AR_T0))]
+    c = _r11ar_coord(_r11ar_hass(), FakeEntry(data=_r11ar_config(), entry_id=f"sp_{next(_R11AR_IDS)}"))
+    c._mode, held, inp = _PA_AUTO, _ca_pa.state_for(c), c.arbiter_inputs()
+    inp.state.room_temperature, inp.state.outdoor_temperature = 15.0, 5.0
+    for served_duty, minutes in (("dhw", 90), ("dhw", 91), ("space", 5)):
+        held.dhw_since = _R11AR_T0
+        with _BrSwap(_ca_pa, _below_plan=lambda *_a: True):
+            out["the lease", served_duty, minutes] = (_ca_pa._leased(inp, held, served_duty, _R11AR_T0 + timedelta(minutes=minutes)), held.dhw_since is None)
+    _ca_pa._listen(c)
+    first = len(held.unsubs)
+    _ca_pa._listen(c)
+    out["a house is listened to once"] = len(held.unsubs) - first
+    for duty, gone_entry in (("control", False), ("control", True), ("off", False)):
+        c = _r11ar_coord(_r11ar_hass(), FakeEntry(data={**_r11ar_config(), "pump_duty_mode": duty}, entry_id=f"sp_{next(_R11AR_IDS)}"))
+        c._mode, c._entry_released = _PA_AUTO, gone_entry
+        _ca_pa.state_for(c)
+        _ca_pa._supply_restored(c.entry, "switch.hp", 1.0)
+        out["the row ticks again once the supply is handed back", duty, gone_entry] = _ca_pa.state_for(c).ticks()
+    for kept in (False, True):
+        held, ran = _ca_pa.ArbiterState(), []
+
+        async def write(name, ran=ran):
+            ran.append(name)
+        held.step_cut, held.step_pending, held.owing = _R11AR_T0, True, {1}
+        again = _step_pass.SupplyWiring(lambda: SimpleNamespace(entry_released=False), None, None, None, kept=lambda kept=kept: kept,
+                                        tail=lambda held=held: _ca_pa.run_writers(held, lambda: SimpleNamespace(entry_released=False), [lambda n=n: write(n) for n in range(3)]))
+        with _BrSwap(_step_pass, step_gate=lambda *_a: True), _BrSwap(_ca_pa, in_step=lambda *_a: True):
+            await _step_pass._step_writes(held, again, _R11AR_T0)
+        out["a write owed runs alone, unless the pump is in the other duty", kept] = ran
+    released[0] = True
+    out["a released entry commands no supply"] = _step_pass._supply_due(held, wiring[False], _R11AR_T0)
+    params = SimpleNamespace(one_store=False, buffer_tank_volume=100.0)
+    out["a tank of 100 litres feeds the rooms"] = [_sp_ps.fed_by_a_store(SimpleNamespace(**{**vars(params), "buffer_tank_volume": v}), {}) for v in (99.0, 100.0)]
+    idle = SimpleNamespace(power_schedule=[0.0] * 4, dhw_power_schedule=[0.0] * 4, timestamps=plan.timestamps[:4])
+    out["a curve moved by more than 0.01 is driven"] = [_sp_ps.space_pump_follows(idle, {"displace_value": d}, _R11AR_T0, 0.25, [(25.0, 20.0)], 10.0)[0] for d in (0.01, 0.02)]
+    return out
+
+
+_sp_ru = _sp(_sp_rules)
+_SP_RU = {
+    ("a pass with the row ends the row's own ticker", False, False): (0, True, 0, False), ("a pass with the row ends the row's own ticker", False, True): (0, False, 1, True),
+    ("a pass with the row ends the row's own ticker", True, False): (0, True, 0, True), ("a pass with the row ends the row's own ticker", True, True): (1, True, 0, True),
+    "a follow tells what it still owes": [True, False],
+    "a refused run goes with its flags, to its end and no further": ([0.0, 0.0, 0.0, 0.0, 2.0], [False, True, False, False, True, True]),
+    "a run judged on another step, open or unjudged, stands": [True] * 3,
+    ("the lease", "dhw", 90): ("dhw", False), ("the lease", "dhw", 91): (None, False), ("the lease", "space", 5): ("space", True),
+    "a house is listened to once": 0,
+    ("the row ticks again once the supply is handed back", "control", False): True, ("the row ticks again once the supply is handed back", "control", True): False,
+    ("the row ticks again once the supply is handed back", "off", False): False,
+    ("a write owed runs alone, unless the pump is in the other duty", False): [1],
+    ("a write owed runs alone, unless the pump is in the other duty", True): [0, 1, 2],
+    "a released entry commands no supply": None, "a tank of 100 litres feeds the rooms": [False, True], "a curve moved by more than 0.01 is driven": [False, True]}
+R.check("the pass's rules one at a time: its one ticker, what it owes, the plan it serves, the lease and the space pump's facts, each at its edge",
+        _sp_ru == _SP_RU, f"{ {k: (v, _SP_RU.get(k)) for k, v in _sp_ru.items() if v != _SP_RU.get(k, ...)} if isinstance(_sp_ru, dict) else _sp_ru }")
+
+
+# R13-SEAM-STEP-PASS: an idle step stands the space pump, and only where nothing else gives the rooms heat.
 
 def _sp_circ(name, duty="-", displace=-3.3, before=None, states=None, **extra):
     """What the space pump is told on a mild day with the rooms at 22 °C over a floor of 20, on a step of ``duty`` cut by the
@@ -13947,7 +14029,8 @@ def _sp_circ(name, duty="-", displace=-3.3, before=None, states=None, **extra):
                             **{"mixing_valve_mode": None, "buffer_tank_volume": None, **extra})
     plan = coord._optimization_result = _r11ar_plan(duty * 96, _TS_T0)
     plan.displace_schedule = [displace] * 96
-    coord._current_action = _SpOptimizer(coord._thermal_model, coord._ctx._opt_config).get_current_action(plan, _TS_T0)
+    _ca_dt.freeze(_TS_T0)
+    coord._cut_action()
     _ca_run(_ts_pass(coord, before=None if before is None else (lambda: before(coord))))
     return _rf_sent(hass)[-1][0]
 

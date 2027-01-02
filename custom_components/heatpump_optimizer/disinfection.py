@@ -164,16 +164,11 @@ class DisinfectionSwitch:
         entity_id = self.entity_id
         if entity_id is None or self.mode != FREQ_MODE_CONTROL:
             return False
-        if dhw_blocked:
-            if not self.waits:
-                self.waits = True
-                _LOGGER.warning(
-                    "Not turning on the disinfection switch %s: the heat "
-                    "pump's mode makes no hot water",
-                    entity_id,
-                )
+        self.waits = log_held(
+            self, "disinfection_waits", dhw_blocked,
+            "Not turning on the disinfection switch %s: the heat pump's mode makes no hot water", entity_id)
+        if self.waits:
             return False
-        self.waits = False
         if self.memo is True:
             return True
         if self.observed is True:

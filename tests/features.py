@@ -80367,12 +80367,12 @@ R.check(
     f"{_r11awg_tb}",
 )
 R.check(
-    "D16-s2-01 (note 10b): with no tick queued the cycle sends none of the action cut at the solve, and the tick after it "
-    "cuts again and writes the newer step (displace 9); 10c's experiment is the null control",
+    "D16-s2-01 (note 10b): with no tick queued the cycle's own row cuts again, so the cycle sends the newer step (displace 9) and "
+    "nothing of the action cut at the solve; 10c's experiment is the null control",
     _r11ar_ok(_r11awg_tbn, lambda r: r[2].get("displace_value") == 9.0
               and "9" in str(_r11awb_vals(r[1])[0].get("mqtt:ecl110/displace/set")))
-    and _r11ar_ok(_r11awg_tbo, lambda r: r[2].get("displace_value") == 2.0
-                  and not {"mqtt:ecl110/displace/set", "number.freq"} & set(_r11awb_vals(r[1])[0])),
+    and _r11ar_ok(_r11awg_tbo, lambda r: r[2].get("displace_value") == 9.0 and _r11awb_vals(r[1])[0].get("number.freq") == 60.0
+                  and "9" in str(_r11awb_vals(r[1])[0].get("mqtt:ecl110/displace/set"))),
     f"{_r11awg_tbn} {_r11awg_tbo}",
 )
 
@@ -80381,8 +80381,8 @@ _r11awg_tc = _r11ar_try(lambda: _r11ar_aio.run(_r11awg_queued(16, 14, 16, overri
 _r11awg_tcn = _r11ar_try(lambda: _r11ar_aio.run(_r11awg_queued(16, 14, 16, override=False)))
 R.check(
     "D16-s2-01 (note 10c): a tick after the experiment's override is refused by the gate (no re-cut, no tail): the "
-    "experiment's action stays and nothing but it is published",
-    _r11ar_ok(_r11awg_tc, lambda r: r[0] == [] and r[2].get("mode") == "system_identification"
+    "experiment's action stays and nothing but it is published; the row's own set-point is the tick's only write",
+    _r11ar_ok(_r11awg_tc, lambda r: [d["entity_id"] for _do, _s, d in r[0]] == ["number.water_set"] and r[2].get("mode") == "system_identification"
               and r[2].get("displace_value") == 7.0),
     f"{_r11awg_tc}",
 )
