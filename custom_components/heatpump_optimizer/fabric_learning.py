@@ -409,7 +409,7 @@ def _aperture_slope(m: Mapping[str, float]) -> float:
     as if apertures were entered within ``SOLAR_APERTURE_SPREAD``. Without noise it is the plain fit."""
     steady = SOLAR_APERTURE_ALPHA / (2.0 - SOLAR_APERTURE_ALPHA)
     past = m["k"] - 1.0 / SOLAR_APERTURE_ALPHA
-    held = min(m["k"], 1.0 / (steady + (SOLAR_APERTURE_ALPHA - steady) * (1.0 - SOLAR_APERTURE_ALPHA) ** (2.0 * past)))
+    held: float = min(m["k"], 1.0 / (steady + (SOLAR_APERTURE_ALPHA - steady) * (1.0 - SOLAR_APERTURE_ALPHA) ** (2.0 * past)))
     fit = m["cov"] / m["var"]
     noise = max(m["vy"] - fit * m["cov"], 0.0) / (held - 2.0)  # of a mean of ``held`` samples, kW2
     level = max((m["my"] - fit * m["mx"]) ** 2 - noise * (1.0 + m["mx"] ** 2 / m["var"]), 0.0)
