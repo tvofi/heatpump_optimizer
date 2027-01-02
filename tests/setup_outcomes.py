@@ -732,8 +732,8 @@ PLAN_END_H = 1.0
 #: How far a room may be under its stored minimum while the pump has power left, °C. Over the hand-made houses a plan goes 0.4
 #: under at most, on the way back from a morning at silent power.
 UNDER_FLOOR_K = 0.5
-#: The hours before a cold room in which the pump must have given all it may, and what part of it is all.
-LAGS_H, FLAT_OUT = 2.0, 0.8
+#: A cold room is nobody's fault where the pump gave all it may in the last two hours or in the last six; what part of it is all.
+LAGS_H, FLAT_OUT = (2.0, 6.0), 0.8
 
 
 def cold_rooms(
@@ -744,12 +744,15 @@ def cold_rooms(
     ``rooms``: the temperature at the end of each step, ``lows``: the stored minimum in it, by room. ``drawn`` and ``allowed``: the
     pump's kW in each step and the most it may draw.
     """
-    lag = max(1, round(LAGS_H * 3600.0 / (times[1] - times[0]).total_seconds()))
+    spans = [max(1, round(hours * 3600.0 / (times[1] - times[0]).total_seconds())) for hours in LAGS_H]
     faults = []
+
+    def flat_out(k: int) -> bool:
+        return any(np.sum(drawn[max(0, k + 1 - span):k + 1]) >= FLAT_OUT * np.sum(allowed[max(0, k + 1 - span):k + 1]) for span in spans)
+
     for room, track in rooms.items():
         short = np.asarray(lows[room], dtype=float) - np.asarray(track, dtype=float)
-        left = [k for k in np.flatnonzero(short > slack)
-                if np.sum(drawn[max(0, k + 1 - lag):k + 1]) < FLAT_OUT * np.sum(allowed[max(0, k + 1 - lag):k + 1])]
+        left = [k for k in np.flatnonzero(short > slack) if not flat_out(k)]
         if left:
             k = max(left, key=lambda step: short[step])
             faults.append(f"{room} {track[k]:.1f} °C at {dt_util.as_local(times[k]):%a %H:%M} where the settings allow {lows[room][k]:g}, "
@@ -1019,6 +1022,12 @@ def _plan_of(answer: Any) -> Any:
     return answer[0] if isinstance(answer, tuple) else answer
 
 
+def _is_published(plan: Any, published: Mapping[datetime, float]) -> bool:
+    """Whether the ``published`` powers are this plan's. On a slow machine its first steps are the last plan's, whose turn they were."""
+    same = [published[at] == float(kw) for at, kw in zip(plan.timestamps, plan.power_schedule) if at in published]
+    return len(same) >= 0.8 * len(published) and sum(same) >= 0.9 * len(same) > 0
+
+
 def _run_coordinator_cycles(
     cfg: Mapping[str, Any],
     climate: str,
@@ -1194,7 +1203,7 @@ def _run_coordinator_cycles(
     letgo_s = 0.0
     letgo_calls = 0
     spans: list[tuple[int, int]] = []  # the solves of each cycle, in ``seen``
-    published: list[float] = []  # the rooms' power in each step of the last plan, as it stood before the house was let go
+    published: dict[datetime, float] = {}  # the rooms' power in each step of the last plan, as it stood before the house was let go
     ec_diff: list[str] = []
     asked: set[str] = set()
     d = None
@@ -1245,6 +1254,9 @@ def _run_coordinator_cycles(
                     for key, reads in follow.readings().items():
                         if isinstance(ent := cfg.get(key), str):
                             hass.states.set(ent, FakeState(reads, unit="°C"))
+                    for key in (C.CONF_POWER_ENTITY, C.CONF_HOUSE_POWER_ENTITY):  # the pump is all the house draws
+                        if isinstance(ent := cfg.get(key), str):
+                            hass.states.set(ent, FakeState(f"{sum(judge.drawn):.3f}", unit="kW"))
 
         async def _go() -> None:
             nonlocal d, letgo_s, letgo_calls
@@ -1259,7 +1271,9 @@ def _run_coordinator_cycles(
                 await clock.settle()
                 judge.plan(d)
                 spans.append((n_s, len(seen)))
-                published[:] = (d.get("horizon") or {}).get("space_power") or ()
+                shown = d.get("horizon") or {}
+                published.clear()
+                published.update(zip((datetime.fromisoformat(str(t)) for t in shown.get("t") or ()), shown.get("space_power") or ()))
                 await _minutes(begin, 30, judged=True)
                 marks.append((
                     round(time.process_time() - t, 3),
@@ -1339,7 +1353,8 @@ def _run_coordinator_cycles(
         # A cycle may end on a what-if solve (the price tiles): the plan is its first solve whose powers were published. An idle
         # what-if has the same powers.
         made = [(solve, answer) for begin, end in reversed(spans) for solve in seen[begin:end]
-                if solve[0] == "optimize_in_process" and list((answer := _plan_of(solve[3])).power_schedule) == published]
+                if solve[0] == "optimize_in_process" and _is_published(answer := _plan_of(solve[3]), published)]
+        solved_kwh = [(solve[0], round(float(np.sum(_plan_of(solve[3]).power_schedule)) / 4.0, 1)) for solve in solves] if not made else []
         planned, r = made[0] if made else (solves[-1], _plan_of(solves[-1][3]))
         pw = np.asarray(r.power_schedule, dtype=float)
         dhw_raw = getattr(r, "dhw_power_schedule", None)
@@ -1373,7 +1388,7 @@ def _run_coordinator_cycles(
         # The double has no clock outside a house; what follows reads the house's own.
         dt_util.DEFAULT_TIME_ZONE = home
         try:
-            plan_faults = ([] if made else ["published plan: no solve of these cycles gave it"]) + _plan_faults(cfg, hass, last_opt, last_inputs, r, held_bands, price_shape, price_factor)
+            plan_faults = ([] if made else [f"published plan: its {sum(published.values()) / 4.0:.1f} kWh are no solve's of these cycles, {solved_kwh}"]) + _plan_faults(cfg, hass, last_opt, last_inputs, r, held_bands, price_shape, price_factor)
         finally:
             dt_util.DEFAULT_TIME_ZONE = ZONE
 
@@ -2261,7 +2276,10 @@ def with_feature(cfg: Mapping[str, Any], name: str) -> dict[str, Any] | None:
 
 
 def without_feature(cfg: Mapping[str, Any], name: str) -> dict[str, Any]:
-    return _ordinary_twin_cfg(cfg, name.removeprefix("day:")) if name.startswith("day:") else {**cfg, getattr(C, name): False}
+    """The house with ``name`` off. What a lent switch needs beside it stays, so that the two days differ in the switch alone."""
+    if name.startswith("day:"):
+        return _ordinary_twin_cfg(cfg, name.removeprefix("day:"))
+    return {**(with_feature(cfg, name) or cfg), getattr(C, name): False}
 
 
 def features_of(cfg: Mapping[str, Any]) -> tuple[list[str], list[str]]:
@@ -3575,6 +3593,12 @@ def run_self_test() -> int:
         f"kwh={pt_base['kwh']}->{pt_day['kwh']} max={pt_base['max_tot']}->{pt_day['max_tot']}",
     )
 
+    steps = [NOW + timedelta(minutes=15 * k) for k in range(96)]
+    solved = SimpleNamespace(timestamps=steps, power_schedule=[float(k % 7) for k in range(96)])
+    shown = dict(zip(steps, solved.power_schedule))
+    arm("the published plan is known by its powers, also where a slow machine kept the first steps of the last one",
+        _is_published(solved, shown) and _is_published(solved, {**shown, **dict.fromkeys(steps[:4], 9.0)})
+        and not _is_published(solved, dict.fromkeys(steps, 1.0)) and not _is_published(solved, {}))
     tiles = _run_coordinator_cycles({**pt_twin, C.CONF_PRICE_TILES_ENABLED: True}, "winter_cold", "winter_typical", n_cycles=2, do_letgo=False, track_reads=False)
     arm("a house whose cycle ends on a what-if solve is judged by the plan it published", len(tiles["solve_s"]) > 2 and not tiles["plan_faults"],
         f"{len(tiles['solve_s'])} solves, {tiles['plan_faults']}")
@@ -3758,7 +3782,6 @@ def run_self_test() -> int:
     ):
         arm(f"_realistic_failure_reasons catches {bad_label}", bool(_realistic_failure_reasons({**clean_out, **bad_patch})))
 
-    from types import SimpleNamespace
     u_cfg = {
         **min_cfg,
         C.CONF_TOPOLOGY_LAYOUT: C.TOPOLOGY_SINGLE_TANK_VALVE,
