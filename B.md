@@ -5,7 +5,7 @@
 ## Which homes, since when
 - Every home with zone groups made on the zone pages (setup or options), two zones or three. The zones suggested through an assistant are saved by the same `build_groups`, so they are the same (by reading).
 - Only a hand-written `sensor_entity` on a stored zone is read. One-zone homes and two-floor homes without zone groups are not touched.
-- Since v12.0.0, the first release with the zone pages (v11.3.5 has no page or service that writes zone groups; by grep of config_flow and assistant). main (33fe6194ce) has the same lines and the same figures.
+- Since v12.0.0, the first release with the zone pages (v11.3.5 has no page or service that writes zone groups; by grep of config_flow and assistant). main (33fe6194ce) has the same lines; run there (direct, -5 °C, two and three zones, two solves) it gives the same figures.
 
 ## Probe
 `zoneprobe.py` (beside this file; run from a tree root, argument `direct` or `slab`). The zones are made by driving the real setup-flow steps; then whole coordinator cycles (`_async_update_data`), 30 min apart, indoor 21.0, thermometer of zone two held at 18.0, made-up prices. "Reads it" is the same stored zones with `sensor_entity` filled in by hand. Control: the form's home with zone two at 21.0.
