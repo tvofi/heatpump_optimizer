@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g43",
+  "role": "designer",
+  "model": "pro",
+  "topic": "R13-SAVING-HOUSE-4",
+  "pr": null,
+  "head": "c132a69c226624867b07098c3b4015b2cc7dfcb3",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g43.md",
+  "return_refs": [
+    "refs/heads/design/r13-saving-house-4"
+  ],
+  "created_at": "2027-01-02T15:42:53Z"
+}
