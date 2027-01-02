@@ -7658,6 +7658,31 @@ R.check("a lost valve target hands the plan back the configured one, and a retur
 R.check("a lost hot water sensor leaves no reading behind", _sr_tank == [54.0, None], str(_sr_tank))
 R.check("the humidity is the covering row's, the first one's before it, and none past the forecast's end", _sr_damp == [60.0, 60.0, 70.0, None], str(_sr_damp))
 
+
+def _sr_slab(*modes):
+    """How far the slab moves in each cycle of ``modes`` with the floor return reading 27 degC."""
+    hass = FakeHass({})
+    c = _SlCoord(hass, _SlEntry(data={"tibber_token": "x", "weather_entity": "weather.home", "floor_return_temp_entity": "sensor.ret",
+                                      "heat_pump_mode_entity": "select.mode"}))
+    slab = [c._ctx._current_state.slab_temperature]
+    for i, mode in enumerate(modes):
+        at = _FR_NOW + timedelta(minutes=30 * i)
+        _ep_dt.freeze(at)
+        hass.states.set("sensor.ret", FakeState("27", unit="°C", last_updated=at, last_reported=at))
+        hass.states.set("select.mode", FakeState(mode, attributes={"options": ["heat", "DHW"]}, last_updated=at, last_reported=at))
+        _sl_asyncio.run(c._update_current_state())
+        slab.append(c._ctx._current_state.slab_temperature)
+    return [round(b - a, 4) for a, b in zip(slab, slab[1:])]
+
+
+try:
+    _sr_slabs = {modes: _sr_slab(*modes) for modes in (("DHW", "heat"), ("heat", "heat"), ("heat", "DHW"))}
+finally:
+    _ep_dt.freeze(None)
+R.check("the floor return seeds the slab by this cycle's mode: in the first heating cycle after hot water, and not in the first hot-water one (D2-s1-73)",
+        _sr_slabs["DHW", "heat"][0] == 0.0 and _sr_slabs["DHW", "heat"][1] == _sr_slabs["heat", "heat"][0] > 1.0
+        and _sr_slabs["heat", "DHW"][1] == 0.0 < _sr_slabs["heat", "heat"][1], str(_sr_slabs))
+
 R.section("rooms, room sources and one clamp")
 _SR_ZONES = (_SrGroup("a", "A", rooms=("climate.a",)), _SrGroup("b", "B", rooms=("climate.b", "climate.c")), _SrGroup("c", "C"),
              _SrGroup("d", "D", rooms=("climate.b",), sensor_entity="sensor.d"))
