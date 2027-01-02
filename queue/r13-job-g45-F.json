@@ -1,0 +1,14 @@
+{
+  "id": "r13-job-g45-F",
+  "role": "reviewer",
+  "model": "pro",
+  "topic": "rev-F-r13-backup-heater",
+  "pr": null,
+  "head": "de4f179cacce944d0b9befce6761129cb510ec2e",
+  "repo": "tvofi/heatpump_optimizer",
+  "prompt_file": "prompts/r13-job-g45-F.md",
+  "return_refs": [
+    "refs/heads/probe/agy-review-F-r13-backup-heater"
+  ],
+  "created_at": "2027-01-02T15:42:59Z"
+}
