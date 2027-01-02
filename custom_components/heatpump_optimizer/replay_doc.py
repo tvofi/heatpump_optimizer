@@ -85,11 +85,11 @@ ATTRIBUTE_KEYS = frozenset({
 })
 #: What an entity states of itself and Home Assistant's recorder never stores: a select's
 #: options, and the range and the step of a set-point, by the domain that states them.
-_NUMBER_STATES = ("min", "max", "step")
-_TARGET_STATES = ("min_temp", "max_temp", "target_temp_step")
+_NUMBER_DECLARES = ("min", "max", "step")
+_TARGET_DECLARES = ("min_temp", "max_temp", "target_temp_step")
 DECLARED: dict[str, tuple[str, ...]] = {
-    "select": ("options",), "number": _NUMBER_STATES, "input_number": _NUMBER_STATES,
-    "climate": _TARGET_STATES, "water_heater": _TARGET_STATES}
+    "select": ("options",), "number": _NUMBER_DECLARES, "input_number": _NUMBER_DECLARES,
+    "climate": _TARGET_DECLARES, "water_heater": _TARGET_DECLARES}
 KEY = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)?$")  # a key, or an entity id
 #: A host followed by a path, with or without a scheme ("nas.example.se/cam").
 HOST_PATH = re.compile(r"[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+/")
@@ -598,7 +598,7 @@ def _options(value: object) -> object:
             and not re.search(r"\d", v)]
 
 
-def _price_rows(value: list[Any]) -> list[Json]:
+def _series_rows(value: list[Any]) -> list[Json]:
     """The rows of a series that state more than a bare number, Tibber's ``startsAt`` as
     the ``starts_at`` the product reads the same: a key with a capital leaves no document."""
     return [{"starts_at" if key == "startsAt" else key: held for key, held in item.items()}
@@ -612,7 +612,7 @@ def _series(value: object) -> object:
     if not isinstance(value, list):
         return _DROP
     rows = []
-    for item in _price_rows(value):
+    for item in _series_rows(value):
         row = {k: v for k, v in item.items()
                if (k in SERIES_TIME_KEYS and isinstance(v, str) and ISO_TIME.match(v))
                or (k in SERIES_VALUE_KEYS and _number(v) is not _DROP)}
@@ -859,16 +859,16 @@ def unstated(entity_id: str, rows: Iterable[list[Any]], live: Mapping[str, Any] 
     return sorted(wanted - held)
 
 
-def _cut(before: Json, after: Json) -> set[str]:
+def _cut_series(before: Json, after: Json) -> set[str]:
     """The price series of ``before`` that ``after`` holds with fewer rows."""
     return {key for key, shape in ATTRIBUTE_SHAPES.items() if shape is _series and isinstance(before.get(key), list)
-            and len(_price_rows(before[key])) > len(after.get(key) or ())}
+            and len(_series_rows(before[key])) > len(after.get(key) or ())}
 
 
 def _lacking(eid: str, held: list[list[Any]], kept: list[list[Any]], live: Mapping[str, Any] | None) -> list[str]:
     """The attributes of a mapped entity that its ``kept`` rows do not state, or hold cut short."""
     return sorted({*unstated(eid, kept, live)}.union(
-        *(_cut(before[2], after[2]) for before, after in zip(held, kept) if before[2])))
+        *(_cut_series(before[2], after[2]) for before, after in zip(held, kept) if before[2])))
 
 
 def unread(raw: Json, sealed: Json, live: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
